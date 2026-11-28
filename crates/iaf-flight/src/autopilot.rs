@@ -2508,11 +2508,12 @@ impl Autopilot {
             ground,
             out: Out::default(),
             period: None,
-            // Ours: an AI jet on the 6-DoF flies its route, take-off, go-home, hold and slot loops on the circuit's path law
-            // and bank limit (the landing sets its own): the original pitch law pushed it to −3.5 g rolling out of an
-            // 80° bank (a structural failure). The player's autopilot (mode 0), the other modes (untested on the
-            // 6-DoF) and the original model keep the original laws.
-            real: v.circuit.filter(|_| matches!(self.mode, 7 | 8 | 9 | 10 | MODE_SLOT)),
+            // Ours: a jet on the 6-DoF flies its route, take-off, go-home, hold and slot loops and the player's
+            // autopilot (mode 0) on the circuit's path law and bank limit (the landing sets its own): the original
+            // pitch law pushed an AI jet to −3.5 g rolling out of an 80° bank (a structural failure), and its 80° bank
+            // at a fixed 1 / cos g bled the player's F-35I on NAV to 165 kt at its 50° α limit. The other AI modes
+            // (untested on the 6-DoF) and the original model keep the original laws.
+            real: v.circuit.filter(|_| matches!(self.mode, 0 | 7 | 8 | 9 | 10 | MODE_SLOT)),
             thr_i: 0.0,
             thr_last: Default::default(),
             thr_err: None,

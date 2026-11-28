@@ -1413,7 +1413,11 @@ compiled one): Modern IAF has no Rain switch, so its `Settings.rain` is `mission
 dry ([../../docs/rendering.md](../../docs/rendering.md) §10).
 
 `modern-iaf/tests/test_lessons_navigation.gd` checks the content for each jet, the cloud deck of lesson 3.3's mission,
-and flies lesson 3.1's route in the Barak and the Sufa on the NAV autopilot to its grades (the autopilot sinks about 500 ft in its turns and flies 382 kt, so only the steerpoints' distance is held to a grade). Open: the F-35I's route on the player's NAV autopilot, which bleeds to 165 kt in the first turn and stalls (the player's autopilot on the Adir's 6-DoF; the Adir's own tests fly the AI's autopilot); `training::tests::navigation_items_are_measured`
+and flies lesson 3.1's route in each jet on the NAV autopilot to its grades: the steerpoints passed within 0.8 NM; the
+autopilot sinks about 300 ft in its turns and flies the route 60–80 s late, so only the steerpoints' distance is held to
+a grade. On the 6-DoF the player's autopilot banks and pulls no more than the wing's lift at 15° α
+([../../docs/ai.md](../../docs/ai.md) "A jet on Modern IAF's 6-DoF"; `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`);
+`training::tests::navigation_items_are_measured`
 the items from synthetic flights; `calls::tests::the_steerpoint_and_failure_calls_fire_at_their_step` the calls.
 
 ### 16.11 Phase 7: air-to-air

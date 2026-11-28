@@ -678,10 +678,13 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   2026-11-19) saw a wingman released from echelon right on afterburner, just behind the player's jet in its 30° bank
   turn, about 1.5 s late: it passed 13–29 m from the player's jet in the game (34–36 m in the Rust case
   `rtb_from_a_turn_round_ramon`, now 50–55 m).
-- **An AI jet on Modern IAF's 6-DoF** (`ApView::circuit`, `ApView::sixdof`; the player's autopilot keeps its laws):
-  - Its route, take-off, go-home, hold and slot loops (modes 7, 8, 9, 10, 0x20) fly the landing circuit's path law
-    and bank limit (`REAL_CIRCUIT`). The original pitch law pushed the jet to −3.5 g rolling out of an 80° bank, a structural
-    failure. The other modes keep the original laws (not yet flown on the 6-DoF).
+- **A jet on Modern IAF's 6-DoF** (`ApView::circuit`, `ApView::sixdof`):
+  - Its route, take-off, go-home, hold and slot loops (modes 7, 8, 9, 10, 0x20) and the player's autopilot (mode 0:
+    LEVEL, NAV) fly the landing circuit's path law and bank limit (`REAL_CIRCUIT`). The original pitch law pushed the
+    jet to −3.5 g rolling out of an 80° bank, a structural failure; its 80° bank at a fixed 1 / cos g takes the
+    F-35I on NAV to its 50° α limit at 165 kt. The other modes keep the original laws (not yet flown on the
+    6-DoF). Test `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`: the three jets on NAV over four steerpoints at
+    15,000 ft hold 381 kt or more, 15° α or less and their height within 50 m.
   - Going home (mode 8) it opens the speed brake while its speed law is at idle and still 15 m/s fast (it entered the
     circuit at 235 m/s and lowered the gear at 390 kt); the final's speed sum runs only while the lever is inside its
     travel; it lands with the player's flare (`Landing::flares`).

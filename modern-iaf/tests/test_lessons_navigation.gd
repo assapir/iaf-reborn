@@ -3,20 +3,17 @@
 #     and naming the lesson, the briefing's eight sections in English and Hebrew, the notebook's Lesson tab, the calls
 #     (none in the check ride), the graded items with their standards; the instrument lesson's mission brings its
 #     weather (the cloud deck, Weather.level);
-#   - lesson 3.1's route flown in the Barak and the Sufa: the player's jet put in the air before steerpoint 1 at 15,000
+#   - lesson 3.1's route flown in each jet: the player's jet put in the air before steerpoint 1 at 15,000
 #     ft, the NAV autopilot flies the four steerpoints (standing in for the pilot), and the recording, its autopilot
 #     column cleared, is graded by the lesson's items (IafTraining.score): each flown, the steerpoints not
-#     Unsatisfactory (the autopilot holds neither the height in its 70°-bank turns nor the plan's 420 kt, so those two
-#     are only printed).
+#     Unsatisfactory (the autopilot sinks about 300 ft in its turns and flies the route a minute late, so those two are
+#     only printed).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_lessons_navigation.gd --log-file <temp>
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
 const SECTIONS := ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]
 const JETS := ["f16d", "f16i", "f35i"]
-## The jets whose route the player's NAV autopilot flies: the F-35I's bleeds to 165 kt in its first turn and stalls
-## (the player's autopilot on the Adir's 6-DoF, open in training.md §16.10).
-const ROUTE_JETS := ["f16d", "f16i"]
 ## The route's start: this far before steerpoint 1, m; its altitude (m) and speed (m/s, 420 kt).
 const BEFORE_M := 6000.0
 const ALT_M := 4572.0
@@ -31,7 +28,7 @@ func run() -> void:
 	for jet in JETS:
 		_lessons(jet)
 	await _weather()
-	for jet in ROUTE_JETS:
+	for jet in JETS:
 		if one == "" or one == jet:
 			await _route(jet)
 

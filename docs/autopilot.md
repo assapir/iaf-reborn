@@ -224,7 +224,8 @@ approach and the float before touchdown steer to the centreline with a damped la
 - **The circuit on Modern IAF's 6-DoF** (ours, `autopilot::REAL_CIRCUIT`): the legs before the final fly their own
   path, bank and speed laws there, and the final starts where the base turn ends
   ([modern-iaf/docs/flight-model.md](../modern-iaf/docs/flight-model.md) §9.6). The original model's circuit is the
-  one above, with every switch.
+  one above, with every switch. LEVEL and NAV on the 6-DoF fly the same path law and bank limit: the bank and the g
+  stay inside the lift of 15° α ([ai.md](ai.md) "A jet on Modern IAF's 6-DoF").
 
 **Ours, the overhead pattern (Modern IAF's instructor).** With `Autopilot::overhead` set (`IafFlight.ap_set_overhead`;
 the 1998 game never sets it) LandingCL flies the overhead pattern in place of the circuit: the initial along the

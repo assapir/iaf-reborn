@@ -662,4 +662,73 @@ mod tests {
         let bd = String::from_utf8_lossy(&files[0].1);
         assert!(bd.contains("[F-16]\r\n") && bd.contains("[F-15]\r\n"));
     }
+
+    /// Lesson 3.1's route (modern-iaf/docs/training.md §16.10) on the player's NAV autopilot over this data, on the
+    /// 6-DoF: four steerpoints at 15,000 ft planned at 420 kt with turns of 90° and more, each selected as the one
+    /// before is passed (Fly2Wp's own pass; the game selects by shared/controls/autopilot.gd's box rule). Every jet
+    /// holds its speed above 300 kt and its α under the circuit's 15° (`autopilot::REAL_CIRCUIT`): the original laws'
+    /// 80° bank at a fixed 1 / cos g takes the F-35I to 165 kt at its 50° α limit.
+    #[test]
+    fn the_sim_jets_fly_a_route_on_nav() {
+        use iaf_flight::autopilot::{Autopilot, Config, Host, Waypoint};
+        use iaf_flight::{DataSet, Start, Vec3, data_set::Blocks, fm::Fm};
+        let dir = std::env::temp_dir().join(format!("iaf-sim-nav-{}", std::process::id()));
+        let md = dir.join("resource/md");
+        std::fs::create_dir_all(&md).unwrap();
+        for (name, bytes) in super::build().0 {
+            std::fs::write(md.join(name), bytes).unwrap();
+        }
+        const ALT: f64 = 4572.0;
+        const V: f64 = 216.1;
+        let pts = [(0.0, 20000.0), (25000.0, 20000.0), (25000.0, -5000.0), (-5000.0, -20000.0)];
+        for jet in ["F-16", "F-16I", "F-35I"] {
+            let (params, env) = iaf_flight::load_in(&dir, jet, DataSet::Original, &mut Blocks::new()).unwrap();
+            let st = Start {
+                position: Vec3::new(0.0, 0.0, ALT),
+                pitch: 0.0,
+                roll: 0.0,
+                heading: 0.0,
+                velocity: Vec3::new(0.0, V, 0.0),
+                airborne: true,
+                engine_on: true,
+            };
+            let mut fm = Fm::start(jet, params, env, st);
+            assert!(matches!(fm, Fm::SixDof(_)), "{jet} on the 6-DoF");
+            fm.set_controls(iaf_flight::Controls { throttle: 0.8, gear_down: false, flaps: 0.0, ..fm.controls() });
+            let mut ap = Autopilot::new(Config::default());
+            let (mut t, mut last) = (0.0, (0.0, 0.0));
+            ap.route = pts
+                .iter()
+                .map(|&(x, y)| {
+                    t += f64::hypot(x - last.0, y - last.1) / V;
+                    last = (x, y);
+                    Waypoint { x, y, z: ALT, t, action: 3 }
+                })
+                .collect();
+            ap.player_mode(&mut fm, 2, 0);
+            let g = |_: f64, _: f64| 0.0f32;
+            let (mut wp, mut vmin, mut amax, mut dz) = (0, f32::MAX, 0.0f32, 0.0f64);
+            for _ in 0..(600 * 60) {
+                ap.step(&mut fm, &g);
+                fm.step(1.0 / 60.0);
+                let s = fm.state();
+                assert!(s.crashed.is_none(), "{jet} crashed");
+                vmin = vmin.min(s.speed);
+                amax = amax.max(s.alpha.to_degrees());
+                dz = dz.max((s.position[2] - ALT).abs());
+                if ap.stage() == "nav (passed)" {
+                    wp += 1;
+                    if wp == pts.len() {
+                        break;
+                    }
+                    ap.player_mode(&mut fm, 2, wp);
+                }
+            }
+            let kt = vmin / 0.514444;
+            println!("{jet}: {wp} steerpoints passed, speed ≥ {kt:.0} kt, α ≤ {amax:.1}°, altitude ±{dz:.0} m");
+            assert_eq!(wp, pts.len(), "{jet}: the route flown");
+            assert!(kt > 300.0 && amax < 15.5, "{jet}: {kt} kt, α {amax}°");
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }

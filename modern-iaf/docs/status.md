@@ -12,7 +12,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and runway (the steerpoints' passes, the times, the heights, the ILS's dots, the failures' steps); the call test
   `steerpoint:<n>`; a mission's own `weather`, which Modern IAF now draws (its rain setting `mission`). The
   instructor's clips (Kokoro `af_aoede`).
-  `course`, `training` and `calls` tests, `test_lessons_navigation.gd`.
+  `course`, `training` and `calls` tests, `test_lessons_navigation.gd` (lesson 3.1's route flown on the NAV
+  autopilot in the three jets and graded).
+- **The player's autopilot on the 6-DoF (2026-11-28, [../../docs/ai.md](../../docs/ai.md) "A jet on Modern IAF's
+  6-DoF"):** LEVEL and NAV bank and pull within the wing's lift at 15° α, as the AI's route loops: the three jets fly
+  a route on NAV at 380 kt or more.
+  Test `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`.
 - **The formation phase's lessons (2026-11-28, [training.md](training.md) §16.8, [training-plan.md](training-plan.md)
   §3 phase 4):** the six lessons of phase 4 for the Barak, the Sufa and the Adir: as number two behind an AI lead
   (the wingman lesson, tactical formation, at night), leading a pair and a four-ship, and check ride 4 as Kidon 1-3.
