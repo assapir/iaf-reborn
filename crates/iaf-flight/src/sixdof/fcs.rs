@@ -407,13 +407,8 @@ impl Fcs {
         self.lef_alpha_x += (s.alpha - self.lef_alpha_x) * (1.0 - (-7.25 * dt).exp());
         let alpha_lead = 2.0 * s.alpha - self.lef_alpha_x;
         let lef_cmd = match s.standby_gains {
-            Some(down) => {
-                if down {
-                    STANDBY_LEF_DEG.1
-                } else {
-                    STANDBY_LEF_DEG.0
-                }
-            }
+            Some(true) => STANDBY_LEF_DEG.1,
+            Some(false) => STANDBY_LEF_DEG.0,
             None => lef_schedule(alpha_lead, s.qbar, s.ps.max(1.0)),
         };
         let dlef = self.lef.step(1.0 / 0.136, 25.0, (0.0, 25.0), lef_cmd, dt);

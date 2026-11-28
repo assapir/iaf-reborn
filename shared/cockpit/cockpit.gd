@@ -127,8 +127,6 @@ var damage_flags: Array = []
 var pfl_acked: Array = []
 ## The F-16 autopilot's FLCS A/P FAIL and FLCS A/P DEGR (IafFlight.ap_state, cockpit3d.gd ap_inputs).
 var ap_faults := [false, false]
-## The fault list's index of the first lesson failure flag (failure_flags).
-const FAIL_FIRE := 34
 var twin_engines := false
 var gear_handle_down := true
 var gear_legs := [2, 2, 2]
@@ -632,7 +630,7 @@ func pfl_flags() -> Array:
 
 
 ## The fault list's flags of a lesson's failures (IafFlight.failures, crates/iaf-flight/src/sixdof/failures.rs), after
-## the autopilot's: FAIL_FIRE (34) the fire burning, 35 the engine failed for good, 36 a hydraulic system lost, 37 the
+## the autopilot's: 34 the fire burning, 35 the engine failed for good, 36 a hydraulic system lost, 37 the
 ## main generator, 38 the standby generator off line, 39 the FLCS on its standby gains, 40 the gear fault. All false
 ## without failures.
 func failure_flags() -> Array:

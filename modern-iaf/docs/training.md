@@ -1133,8 +1133,8 @@ The flight's tests read `ai_flights.gd flight_facts()`: `IafAi.facts` (`iaf_ai::
 
 A mission's `end` takes the tests the scorer reads from the recording (`training::END_TESTS`): `power_off`,
 `engine_off`, `idle`, `aligned`, `parked` (stopped within 30 m of the start), `item:`, `called:` and `tanker:`. A phase that
-needs a new test (a steerpoint reached, a kill, the tanker's contact) adds its name to `course.rs` `TESTS` (or an
-argument test to `ARG_TESTS`), its rule to the call engine (and to `training::holds` for an end) and its row here.
+needs a new test (a steerpoint reached, a kill, the tanker's contact) adds its name and rule to the call engine
+(`calls::Test::of`; to `training::holds` too for an end) and its row here.
 
 ### 16.4 Phase 1
 

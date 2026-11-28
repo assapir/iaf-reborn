@@ -29,7 +29,6 @@ var done := {}
 var section := -1
 var _seen := {}  # "prop=value": a position a control was put to (a test switch's moment)
 var _flown := false
-var _air_lesson := false
 var _ground_lesson := false  # a course lesson flown on the ground: its "landed" sections open on its spot
 var _spot = null  # the rig's first place (Vector3), a ground lesson's spot
 var _taxis := false  # a ground lesson with a runway: it taxis out and back
@@ -62,18 +61,19 @@ func _init(f: Node, plane: String, key := "sections") -> void:
 	# it) once the jet has left the spot and come back (modern-iaf/docs/training.md §16.2).
 	var asked: Array = f.rules.get("checklist", []) if String(f.rules.get("kind", "")) == "lesson" else []
 	if not asked.is_empty() and key == "sections":
+		var air := false
 		var kept := []
 		for sec: Dictionary in sections:
 			var items: Array = sec.items.filter(func(it): return it.id in asked)
 			if items.is_empty():
 				continue
 			if String(sec.get("when", "")) in ["air", "approach"]:
-				_air_lesson = true
+				air = true
 			var c := sec.duplicate()
 			c.items = sec.items.filter(func(it): return it.id in asked or not it.has("check"))
 			kept.append(c)
 		sections = kept
-		_ground_lesson = not _air_lesson
+		_ground_lesson = not air
 		_taxis = String(f.host.radio.runway) != ""
 	else:
 		# Outside a lesson the card leaves out its lesson-only items (a night lesson's lighting, "lesson": true).

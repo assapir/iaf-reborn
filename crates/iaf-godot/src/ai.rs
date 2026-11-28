@@ -127,11 +127,7 @@ impl IafAi {
     #[func]
     fn facts(&self) -> VarDictionary {
         let (in_slot, joined, landed) = self.flight.facts();
-        let mut d = VarDictionary::new();
-        d.set("in_slot", in_slot);
-        d.set("joined", joined);
-        d.set("landed", landed);
-        d
+        vdict! { "in_slot" => in_slot, "joined" => joined, "landed" => landed }
     }
 
     /// The lead's order `order` now (as `set_plan`'s), said by the AI lead. False: unknown or refused (a turn under

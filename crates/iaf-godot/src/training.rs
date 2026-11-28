@@ -236,11 +236,6 @@ impl IafTraining {
     }
 }
 
-/// `now["answers"]`: the tower's answer templates so far.
-fn answers(now: &VarDictionary) -> Vec<String> {
-    list(now, "answers")
-}
-
 /// `now[key]`, a PackedStringArray, as strings.
 fn list(now: &VarDictionary, key: &str) -> Vec<String> {
     now.get(key)
@@ -263,7 +258,7 @@ fn now_of(now: &VarDictionary) -> Now {
         rpm: f("rpm"),
         speed_kt: f("speed_kt"),
         heading: f("heading"),
-        cleared: training::Cleared::of(&answers(now), b("hot")),
+        cleared: training::Cleared::of(&list(now, "answers"), b("hot")),
     }
 }
 
@@ -277,7 +272,7 @@ fn radio_now(now: &VarDictionary) -> training::RadioNow {
         hot: b("hot"),
         lineup_m: now.get("lineup_m").and_then(|v| v.try_to::<f64>().ok()).unwrap_or(f64::INFINITY),
         hold_m: now.get("hold_m").and_then(|v| v.try_to::<f64>().ok()).unwrap_or(training::HOLDING_POINT_M),
-        answers: answers(now),
+        answers: list(now, "answers"),
     }
 }
 
@@ -344,7 +339,7 @@ impl IafCalls {
             engine_on: b("engine_on"),
             power: now.get("power").and_then(|v| v.try_to::<i64>().ok()).unwrap_or(0),
             items: list(&now, "items"),
-            cleared: training::Cleared::of(&answers(&now), b("hot")),
+            cleared: training::Cleared::of(&list(&now, "answers"), b("hot")),
             called: list(&now, "called"),
             aoa: f("aoa"),
             g: f("g"),
@@ -363,11 +358,9 @@ impl IafCalls {
         };
         let mut out = VarArray::new();
         for s in self.calls.as_mut().map_or(vec![], |c| c.tick(&n)) {
-            let mut d = VarDictionary::new();
-            d.set("call", s.call.as_str());
-            d.set("file", s.file.as_str());
-            d.set("en", s.en.as_str());
-            d.set("he", s.he.as_str());
+            let d = vdict! {
+                "call" => s.call.as_str(), "file" => s.file.as_str(), "en" => s.en.as_str(), "he" => s.he.as_str()
+            };
             out.push(&d.to_variant());
         }
         out

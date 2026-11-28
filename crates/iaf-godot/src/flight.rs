@@ -210,11 +210,23 @@ impl IafFlight {
         use iaf_flight::sixdof::failures::{Failure, When};
         let Some(f) = Failure::from_id(&id.to_string()) else { return "unknown_failure".into() };
         let Some(w) = When::parse(&on.to_string(), value) else { return "unknown_when".into() };
+        self.plan_checked(f, Some(w))
+    }
+
+    /// Plans `f` to come `w` (`None`: starts it now) unless the model or the jet refuses it ("" when done).
+    fn plan_checked(
+        &mut self,
+        f: iaf_flight::sixdof::failures::Failure,
+        w: Option<iaf_flight::sixdof::failures::When>,
+    ) -> GString {
         let Some(Fm::SixDof(s)) = self.aircraft.as_mut() else { return "original_model".into() };
         if let Err(e) = f.allowed(s.jet.epu) {
             return e.into();
         }
-        s.failures.plan(f, w);
+        match w {
+            Some(w) => s.failures.plan(f, w),
+            None => s.failures.start(f),
+        }
         GString::new()
     }
 
@@ -227,25 +239,16 @@ impl IafFlight {
         let Some((f, w)) = from_course(&id.to_string(), &at.to_string(), after_s, seed as u64) else {
             return "no_failure".into();
         };
-        let Some(Fm::SixDof(s)) = self.aircraft.as_mut() else { return "original_model".into() };
-        if let Err(e) = f.allowed(s.jet.epu) {
-            return e.into();
-        }
-        s.failures.plan(f, w);
-        GString::new()
+        self.plan_checked(f, Some(w))
     }
 
     /// Starts a lesson's failure now (the dev hook; `plan_failure`'s names and refusals).
     #[func]
     fn start_failure(&mut self, id: GString) -> GString {
-        let e = self.plan_failure(id.clone(), "time".into(), 0.0);
-        if e.is_empty()
-            && let (Some(Fm::SixDof(s)), Some(f)) =
-                (self.aircraft.as_mut(), iaf_flight::sixdof::failures::Failure::from_id(&id.to_string()))
-        {
-            s.failures.start(f);
-        }
-        e
+        let Some(f) = iaf_flight::sixdof::failures::Failure::from_id(&id.to_string()) else {
+            return "unknown_failure".into();
+        };
+        self.plan_checked(f, None)
     }
 
     /// The ALT GEAR handle pulled: the gear comes down with hydraulic system B lost (sixdof/failures.rs).
@@ -266,19 +269,16 @@ impl IafFlight {
         let mut d = VarDictionary::new();
         let Some(Fm::SixDof(s)) = self.aircraft.as_ref() else { return d };
         let f = &s.failures;
-        let names: PackedStringArray = iaf_flight::sixdof::failures::Failure::ALL
-            .iter()
-            .filter(|x| f.on(**x))
-            .map(|x| GString::from(x.id()))
-            .collect();
-        d.set("active", &names);
+        let ids = |warning_only: bool| -> PackedStringArray {
+            iaf_flight::sixdof::failures::Failure::ALL
+                .iter()
+                .filter(|x| f.on(**x) && (!warning_only || x.warning()))
+                .map(|x| GString::from(x.id()))
+                .collect()
+        };
+        d.set("active", &ids(false));
         // Of them, the ones that light a warning light (the voice's "Warning"; the rest "Caution").
-        let warnings: PackedStringArray = iaf_flight::sixdof::failures::Failure::ALL
-            .iter()
-            .filter(|x| f.on(**x) && x.warning())
-            .map(|x| GString::from(x.id()))
-            .collect();
-        d.set("warnings", &warnings);
+        d.set("warnings", &ids(true));
         d.set("fire", f.fire());
         d.set("seized", f.seized());
         let ([ha, hb], [gm, gs]) = (f.hyd_ok(), f.gens_ok());

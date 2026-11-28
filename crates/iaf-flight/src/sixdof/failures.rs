@@ -265,11 +265,6 @@ impl Failures {
         self.active & f.bit() != 0
     }
 
-    /// The active failures' bits ([`Failure::bit`]).
-    pub fn active(&self) -> u32 {
-        self.active
-    }
-
     /// The fire burns (ENG FIRE lit).
     pub fn fire(&self) -> bool {
         self.fire
@@ -361,7 +356,7 @@ mod tests {
         f.plan(Failure::HydA, When::Airborne(5.0));
         let roll = |kt| Inputs { on_ground: true, ground_kt: kt, lever: 1.0, fuel_cut: false };
         f.step(&roll(90.0), 9.0);
-        assert_eq!(f.active(), 0);
+        assert_eq!(f.active, 0);
         f.step(&roll(110.0), 2.0);
         assert!(f.on(Failure::GenMain) && f.on(Failure::EngineFire) && !f.on(Failure::HydA));
         assert_eq!(f.take_started(), Failure::GenMain.bit() | Failure::EngineFire.bit());

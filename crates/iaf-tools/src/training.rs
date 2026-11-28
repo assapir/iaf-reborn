@@ -30,7 +30,7 @@ use crate::sim_bases::{self, Base};
 /// §10.2), so idle comes 4 s after the engine starts. Used while the recorder has no RPM column.
 const IDLE_WINDUP_S: f64 = 60.0 / 15.0;
 /// The model's idle RPM, % (docs/flight-model.md §10.2), for a recording with an "rpm" column.
-const IDLE_RPM: f64 = 60.0;
+pub(crate) const IDLE_RPM: f64 = 60.0;
 /// The take-off roll starts at the slowest point before the jet last passes this speed ahead of the lift-off
 /// (inferred: above taxi speed).
 const ROLL_START_KT: f64 = 30.0;
@@ -418,7 +418,7 @@ pub fn rules(mission: &Value) -> Result<Option<Rules>> {
             for e in &end {
                 let name = e.split_once(':').map_or(e.as_str(), |(k, _)| k);
                 ensure!(
-                    course::test_ok(e) && END_TESTS.contains(&name),
+                    crate::calls::Test::of(e).is_ok() && END_TESTS.contains(&name),
                     "training: \"end\": {e} is no test the scorer reads ({END_TESTS:?}, training.md §16.3)"
                 );
             }
@@ -645,7 +645,7 @@ pub fn runway(airbase: &Value, designator: &str) -> Result<Runway> {
 }
 
 /// Signed difference a − b in degrees, in (−180, 180].
-fn angle(a: f64, b: f64) -> f64 {
+pub(crate) fn angle(a: f64, b: f64) -> f64 {
     180.0 - (b - a + 180.0).rem_euclid(360.0)
 }
 
@@ -670,7 +670,7 @@ fn noted(id: &'static str, value: Option<f64>, unit: &'static str, note: &'stati
     Item { id, value, text: None, unit, note: Some(note) }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Debrief {
     pub mission: String,
     pub kind: &'static str,
@@ -1038,18 +1038,12 @@ pub fn score(flight: &Flight, mission: &Value, airbases: &[Value]) -> Result<Deb
     let s = &flight.samples;
     for e in &flight.events {
         let Some(id) = hard_fail(std::slice::from_ref(e)) else { continue };
-        let t = e["t"].as_f64().unwrap_or(s[0].t);
-        d.faults.push(fault(s, s.partition_point(|x| x.t < t).min(s.len() - 1), id));
+        d.faults.push(fault(s, sample_of(s, e), id));
     }
     // Each fault once, at its first time.
     d.faults.sort_by(|a, b| a.t.total_cmp(&b.t));
-    let mut seen = vec![];
-    d.faults.retain(|f| {
-        !seen.contains(&f.id) && {
-            seen.push(f.id);
-            true
-        }
-    });
+    let mut seen = std::collections::HashSet::new();
+    d.faults.retain(|f| seen.insert(f.id));
     d.lesson = course::course().lesson_of(mission["start"]["unit"].as_str().unwrap_or(""), &d.mission);
     if flight.cut_lines > 0 {
         d.items.push(item("cut_lines", Some(flight.cut_lines as f64), ""));
@@ -1588,12 +1582,9 @@ fn startup(f: &Flight, mission: String, budget: f64) -> Debrief {
             item("throttle_moves", Some(throttle_moves(s)), ""),
             noted("faults", None, "", "none_modelled"),
         ],
-        goals: vec![],
         checks,
         combat: json!({}),
-        faults: vec![],
-        lesson: None,
-        graded: vec![],
+        ..Default::default()
     }
 }
 
@@ -1637,13 +1628,9 @@ fn holds(f: &Flight, i: usize, test: &str, count: usize) -> bool {
         // after its flight.
         "flight_landed" => {
             let mut landed: Vec<u64> = (f.events.iter().filter(before))
-                .filter(|e| e["event"] == "landed")
+                .filter(|e| e["event"] == "landed" || e["event"] == "flight_lost")
                 .filter_map(|e| e["number"].as_u64())
                 .collect();
-            let lost = (f.events.iter().filter(before))
-                .filter(|e| e["event"] == "flight_lost")
-                .filter_map(|e| e["number"].as_u64());
-            landed.extend(lost);
             landed.sort_unstable();
             landed.dedup();
             let flew = s[..=i].iter().any(|y| !y.on_ground);
@@ -1730,13 +1717,9 @@ fn lesson(
         kind: "lesson",
         pass: reasons.is_empty(),
         reasons,
-        items: vec![],
-        goals: vec![],
-        checks: vec![],
         combat: json!({}),
-        faults: vec![],
-        lesson: None,
         graded,
+        ..Default::default()
     })
 }
 
@@ -2152,11 +2135,14 @@ fn failures(f: &Flight) -> Vec<(String, usize)> {
     f.events
         .iter()
         .filter(|e| e["event"] == "failure")
-        .map(|e| {
-            let t = e["t"].as_f64().unwrap_or(s[0].t);
-            (e["failure"].as_str().unwrap_or("").to_string(), s.partition_point(|x| x.t < t).min(s.len() - 1))
-        })
+        .map(|e| (e["failure"].as_str().unwrap_or("").to_string(), sample_of(s, e)))
         .collect()
+}
+
+/// The sample at event `e`'s time (the first at or after it; the last after the recording's end).
+fn sample_of(s: &[Sample], e: &Value) -> usize {
+    let t = e["t"].as_f64().unwrap_or(s[0].t);
+    s.partition_point(|x| x.t < t).min(s.len() - 1)
 }
 
 /// The largest of `v` (value, sample) with its sample.
@@ -2182,7 +2168,7 @@ fn flown(
     // The pilot's touchdowns on a runway: (the end, the sample, the sink rate m/s).
     let touchdowns = || {
         f.events.iter().filter(|e| e["event"] == "touchdown").filter_map(|e| {
-            let i = s.partition_point(|x| x.t < e["t"].as_f64().unwrap_or(s[0].t)).min(s.len() - 1);
+            let i = sample_of(s, e);
             let rw = field.on(&s[i]).filter(|_| own(&s[i]))?;
             Some((rw, i, e["sink_ms"].as_f64().unwrap_or(0.0)))
         })
@@ -2502,12 +2488,9 @@ fn range(f: &Flight, mission: String, need: [usize; 2], budget: f64) -> Debrief 
             item("ground_kills", Some(got(false) as f64), ""),
             item("tower_calls", Some(f.events.iter().filter(|e| e["event"] == "radio").count() as f64), ""),
         ],
-        goals: vec![],
         checks,
         combat: json!({}),
-        faults: vec![],
-        lesson: None,
-        graded: vec![],
+        ..Default::default()
     }
 }
 
@@ -2616,12 +2599,9 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
             pass: false,
             reasons,
             items: vec![tower],
-            goals: vec![],
             checks,
             combat: json!({}),
-            faults: vec![],
-            lesson: None,
-            graded: vec![],
+            ..Default::default()
         };
     };
     let (roll, k) = roll_start(s, lift, rw);
@@ -2704,12 +2684,10 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
         pass: reasons.is_empty(),
         reasons,
         items,
-        goals: vec![],
         checks,
         combat: json!({}),
         faults,
-        lesson: None,
-        graded: vec![],
+        ..Default::default()
     }
 }
 
@@ -3868,13 +3846,8 @@ mod tests {
             kind: "takeoff",
             pass: false,
             reasons: vec![reason],
-            items: vec![],
-            goals: vec![],
-            checks: vec![],
             combat: json!({}),
-            faults: vec![],
-            lesson: None,
-            graded: vec![],
+            ..Default::default()
         };
         assert_eq!(d("no_liftoff").next().map(|n| n.0), Some("next_liftoff"));
         assert_eq!(d("no_start").next().map(|n| n.0), Some("next_start"));
@@ -3900,14 +3873,10 @@ mod tests {
             mission: "m".into(),
             kind: "lesson",
             pass: true,
-            reasons: vec![],
-            items: vec![],
-            goals: vec![],
-            checks: vec![],
             combat: json!({}),
-            faults: vec![],
             lesson: Some("ground.taxi".into()),
             graded: vec![g("taxi_speed", 28.0, Some([10.04, 20.0])), g("checklist_items", 100.0, None)],
+            ..Default::default()
         };
         let j = d.to_json();
         assert_eq!(j["grade"], "marginal");

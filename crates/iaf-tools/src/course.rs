@@ -25,47 +25,6 @@ const LESSONS: &[(&str, &str)] = &[
 pub const SECTIONS: [&str; 8] =
     ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"];
 
-/// The tests a call (and a lesson's end) waits for, by name (training.md §16.3): data for the instructor's call engine
-/// and, for an end, the scorer (`training::holds`).
-pub const TESTS: [&str; 22] = [
-    "start",
-    "idle",
-    "aligned",
-    "hold_point",
-    "lined_up",
-    "initial",
-    "over_runway",
-    "downwind",
-    "final_turn",
-    "final",
-    "touchdown_zone",
-    "climb_out",
-    "slowed",
-    "parked",
-    "engine_off",
-    "power_off",
-    "airborne",
-    "in_slot",
-    "flight_joined",
-    "flight_landed",
-    "fight_on",
-    "fight_done",
-];
-
-/// The tests with an argument after a colon: `item:<card item id>` (ticked on the jet's checklist card),
-/// `cleared:<phase>` (the tower's clearance, training::CLEARANCES), `called:<radio call id>` (the pilot made the call),
-/// `failure:<id>` (the flight's failure `<id>` started, training.md §15), and the figures held at least: `alt:<ft>`
-/// (the altitude above the field), `aoa:<deg>` (the angle of attack), `g:<g>` (the load factor), and
-/// `lead_order:<order>` (the AI lead gave the order: iaf_ai::LEAD_CALLS without "lead_"), and `tanker:<event>` (the
-/// tanker's event for the player's jet, one of `TANKER_EVENTS`), and `steerpoint:<n>` (in the air at the route's
-/// steerpoint `n`, 1 the first), and `kills:<n>` (the player has shot down at least n: drones, and aggressors by
-/// simulated shots).
-pub const ARG_TESTS: [&str; 11] =
-    ["item", "cleared", "called", "failure", "alt", "aoa", "g", "lead_order", "tanker", "steerpoint", "kills"];
-
-/// The argument tests whose argument is a number.
-const NUMBER_TESTS: [&str; 5] = ["alt", "aoa", "g", "steerpoint", "kills"];
-
 /// The tanker's events for the player's jet (`shared/ai/tanker.gd`, the flight's `tanker` events): within 1 NM of it
 /// (`joined`), then the boom operator's calls (`iaf_ai::tanker::Event`).
 pub const TANKER_EVENTS: [&str; 7] =
@@ -406,20 +365,6 @@ fn check_text(v: &Value, what: &str, jets: &Value) -> Result<()> {
     Ok(())
 }
 
-/// A test's name is one of `TESTS`, or `<one of ARG_TESTS>:<argument>`.
-pub fn test_ok(t: &str) -> bool {
-    match t.split_once(':') {
-        Some(("tanker", a)) => TANKER_EVENTS.contains(&a),
-        Some((k, a)) => {
-            ARG_TESTS.contains(&k)
-                && !a.is_empty()
-                && (!NUMBER_TESTS.contains(&k) || a.parse::<f64>().is_ok())
-                && (k != "steerpoint" || a.parse::<usize>().is_ok_and(|n| n > 0))
-        }
-        None => TESTS.contains(&t),
-    }
-}
-
 /// Lesson `key`'s content (training.md §16): every section of the briefing with a paragraph, the Execution's places and
 /// switches known, the notebook's lines, the calls' ids unique and their tests known; a check ride has no calls.
 fn check_content(key: &str, c: &Value, jets: &Value, check_ride: bool) -> Result<()> {
@@ -468,7 +413,7 @@ fn check_content(key: &str, c: &Value, jets: &Value, check_ride: bool) -> Result
         let when = strings(&call["when"], id)?;
         ensure!(!when.is_empty(), "{key}: call {id} needs \"when\"");
         for t in &when {
-            ensure!(test_ok(t), "{key}: call {id}: \"{t}\" is no test");
+            ensure!(crate::calls::Test::of(t).is_ok(), "{key}: call {id}: \"{t}\" is no test");
         }
         for j in strings(&call["jets"], id)? {
             ensure!(jets[&j].is_object(), "{key}: call {id}: \"jets\" names {j}, no jet of the course");
@@ -484,7 +429,7 @@ fn check_content(key: &str, c: &Value, jets: &Value, check_ride: bool) -> Result
 /// `v` for jet `jet` (`j`: its entry of `jets`): every array's entries whose `jets` leave it out dropped, at any
 /// depth, and in each `en` and `he` text `{jet}`, `{one}` and `{base}` the jet's name, "one" of it (the number agreeing
 /// in Hebrew: סופה אחת, ברק אחד) and its home base's name in that language.
-fn for_jet(v: &Value, jet: &str, j: &Value) -> Value {
+pub(crate) fn for_jet(v: &Value, jet: &str, j: &Value) -> Value {
     match v {
         Value::Array(a) => Value::Array(
             a.iter()

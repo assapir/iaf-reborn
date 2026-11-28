@@ -806,14 +806,10 @@ fn briefing(f: &File) -> Result<Value> {
             "{}: lesson {key} does not name this mission for {jet} (data/training/lessons)",
             f.name
         );
-        let lesson = c.to_json(jet).and_then(|j| {
-            j["phases"]
-                .as_array()?
-                .iter()
-                .flat_map(|p| p["lessons"].as_array().cloned().unwrap_or_default())
-                .find(|l| l["key"] == key)
-        });
-        let sections = lesson.map(|l| l["briefing"].clone()).unwrap_or_default();
+        let sections = match (c.find(key), c.jets.get(jet)) {
+            (Some((p, l)), Some(j)) => crate::course::for_jet(&c.phases[p].lessons[l].content["briefing"], jet, j),
+            _ => serde_json::Value::Null,
+        };
         let purpose = sections["target"][0].clone();
         ensure!(purpose["en"].is_string(), "{}: lesson {key} has no briefing for {jet}", f.name);
         return Ok(json!({"lesson": key, "sections": sections, "purpose": purpose, "how": sections["execution"]}));

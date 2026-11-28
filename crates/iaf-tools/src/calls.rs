@@ -6,11 +6,10 @@
 
 use crate::course::{self, Kind};
 use crate::sim_bases::{Base, Runway};
+use crate::training::{IDLE_RPM, PARKED_M, angle};
 use anyhow::{Context, Result, bail};
 use serde_json::Value;
 
-/// Engine idle, % RPM (training.md §3.1).
-const IDLE_RPM: f64 = 60.0;
 /// Stopped, kt (inferred: below brake creep).
 pub(crate) const STOPPED_KT: f64 = 3.0;
 /// The initial point: on the runway's extended centreline 2 to 6 NM out, within 1.5 km of it, on the runway's heading
@@ -36,12 +35,10 @@ const LOW_FT: f64 = 300.0;
 const CLIMB_FPM: f64 = 300.0;
 /// Slowed on the runway: at most this, kt (inferred: taxi speed plus a margin).
 const SLOWED_KT: f64 = 40.0;
-/// Back at the spot the flight started from, m (inferred: a shelter's pad).
-const PARKED_M: f64 = 30.0;
 /// At a steerpoint: within 1 NM of it, m (inferred: the HUD's steering turns the jet to the next leg about there).
 const STEER_M: f64 = 1_852.0;
 
-/// A test of the flight's state a call waits for (training.md §16.3; its names `course::TESTS`, `course::ARG_TESTS`).
+/// A test of the flight's state a call waits for (training.md §16.3; its names in `Test::of`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Test {
     /// Always: the lesson's start.
@@ -113,7 +110,7 @@ pub enum Test {
 }
 
 impl Test {
-    fn of(s: &str) -> Result<Test> {
+    pub(crate) fn of(s: &str) -> Result<Test> {
         Ok(match s {
             "start" => Test::Start,
             "idle" => Test::Idle,
@@ -227,32 +224,14 @@ pub fn runway_words(d: &str) -> [String; 3] {
     let digits: String = d.chars().take_while(char::is_ascii_digit).collect();
     let n = digits.trim_start_matches('0');
     let letter = &d[digits.len()..];
-    let side = |en: bool| match letter {
-        "L" => {
-            if en {
-                " left"
-            } else {
-                " שמאל"
-            }
-        }
-        "R" => {
-            if en {
-                " right"
-            } else {
-                " ימין"
-            }
-        }
-        "C" => {
-            if en {
-                " centre"
-            } else {
-                " מרכז"
-            }
-        }
-        _ => "",
+    let [en, he] = match letter {
+        "L" => [" left", " שמאל"],
+        "R" => [" right", " ימין"],
+        "C" => [" centre", " מרכז"],
+        _ => ["", ""],
     };
     let said: Vec<&str> = n.bytes().map(|b| DIGITS[(b - b'0') as usize]).collect();
-    [format!("{}{}", said.join(" "), side(true)), format!("{n}{}", side(true)), format!("{n}{}", side(false))]
+    [format!("{}{en}", said.join(" ")), format!("{n}{en}"), format!("{n}{he}")]
 }
 
 /// The clip of line `n` of call `call` of lesson `key` for runway end `rwy` (a line with {rwy}, else None), through
@@ -375,10 +354,6 @@ pub struct Calls {
     next: usize,
     /// A `new` call's tests failed since the call before it fired.
     armed: bool,
-}
-
-fn angle(a: f64, b: f64) -> f64 {
-    180.0 - (b - a + 180.0).rem_euclid(360.0)
 }
 
 impl Calls {
@@ -549,9 +524,6 @@ mod tests {
 
     #[test]
     fn every_test_has_its_rule_and_the_runway_its_words() {
-        for t in course::TESTS {
-            assert!(Test::of(t).is_ok(), "{t}");
-        }
         let args = ["item:batt", "cleared:taxi", "called:radio_check", "failure:flameout", "alt:9500", "aoa:15", "g:7"];
         for t in args.into_iter().chain([
             "called:fingertip:0",

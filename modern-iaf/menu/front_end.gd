@@ -936,11 +936,8 @@ func _page_missions() -> void:
 		var progress := []
 		if sec[0] == "training":
 			# The course of the Hangar's jet (training-plan.md §5): its phases' lessons passed of all.
-			var book := course_book()
-			progress = [0, 0]
-			for ph in book.get("phases", []):
-				progress = [progress[0] + int(ph.passed), progress[1] + int(ph.lessons_n)]
-			list = book.get("phases", [])
+			list = course_book().get("phases", [])
+			progress = course_total(list)
 		else:
 			built = built or not list.is_empty()
 			if not list.is_empty() and sec[0] != "fly_now":
@@ -1021,6 +1018,14 @@ func _section_card(parent: Control, n: int, title: String, progress: Array) -> B
 # --- Training: the course (training-plan.md §5) -----------------------------------------------------------------------
 
 
+## The course's lessons passed and lessons of all, over its phases (course_book's "phases").
+func course_total(phases: Array) -> Array:
+	var total := [0, 0]
+	for ph in phases:
+		total = [total[0] + int(ph.passed), total[1] + int(ph.lessons_n)]
+	return total
+
+
 ## The course of jet `unit` (the Hangar's by default; IafTraining.course) with the pilot's logbook of it
 ## (IafPilotLog.course_logbook) folded in: per phase its `passed` and `lessons`, per lesson its `best` grade ("pass",
 ## "marginal", "unsat" or null), its `date` and `attempts`. {} for a jet without a course.
@@ -1085,10 +1090,7 @@ func _page_phases() -> void:
 	var v := _vbox(_body(96, 104, 100), 16)
 	var book := course_book()
 	var phases: Array = book.get("phases", [])
-	var total := [0, 0]
-	for ph in phases:
-		total = [total[0] + int(ph.passed), total[1] + int(ph.lessons_n)]
-	_title(v, s("sec_training"), s("passed_of") % total)
+	_title(v, s("sec_training"), s("passed_of") % course_total(phases))
 	var grid := GridContainer.new()
 	grid.name = "Phases"
 	grid.columns = 4

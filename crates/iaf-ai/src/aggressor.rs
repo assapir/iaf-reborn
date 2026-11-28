@@ -244,11 +244,6 @@ impl Round {
         self.done || self.dead == Some(side) || self.kio.is_some()
     }
 
-    /// Whether "knock it off" was called in this engagement.
-    pub fn knocked_off(&self) -> bool {
-        self.kio.is_some()
-    }
-
     /// `by` launched a missile whose call is `fox` ("fox_1".."fox_3") at `now`: the call, unless `by` is out.
     pub fn fox(&mut self, now: f64, by: Side, fox: &'static str) -> bool {
         if self.out(by) {
@@ -416,11 +411,11 @@ mod tests {
         assert!(r.step(5.9, 1000.0, false).0.is_empty());
         assert_eq!(r.step(6.0, 1000.0, false).0, vec![Call { from: Side::Player, id: "kill" }]);
         assert_eq!(r.step(9.0, 1000.0, false).0, vec![Call { from: Side::Aggressor, id: "kio" }]);
-        assert!(r.knocked_off() && r.out(Side::Player));
+        assert!(r.kio.is_some() && r.out(Side::Player));
         assert_eq!(r.step(14.9, 1000.0, false).1, None);
         assert_eq!(r.step(15.0, 1000.0, false).1, Some(SetUp::Defensive));
         assert_eq!((r.engagements, r.kills), (1, [1, 0]));
-        assert!(!r.out(Side::Aggressor) && !r.knocked_off());
+        assert!(!r.out(Side::Aggressor) && !r.kio.is_some());
     }
 
     #[test]
