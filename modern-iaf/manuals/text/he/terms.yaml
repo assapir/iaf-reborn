@@ -17,6 +17,9 @@
 - {en: mission, he: משימה, from: game}
 - {en: Training, he: אימון, from: game}
 - {en: lesson, he: תרגול, from: plain, not: [שיעור]}
+- {en: training course (a jet's), he: הסבה, from: field, not: [מסלול האימון, קורס ההכשרה]}
+- {en: graded item, he: סעיף, from: game}
+- {en: check ride, he: טיסת מבחן, from: field}
 - {en: briefing, he: תדריך, from: game, not: [בריפינג]}
 - {en: debrief, he: תחקיר, from: game, not: [דיבריף, תדריך סיכום]}
 - {en: goal / objective, he: יעד, from: game}

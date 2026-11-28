@@ -12,4 +12,4 @@
   [1.5 Check ride 1], [Everything of phase 1 alone: start-up, radio, taxi, line-up, taxi back, shutdown.], [Every item of lessons 1.1 to 1.3.],
 )
 
-#idx("Check ride 1")Check ride 1 is flown by day, with no instructor's calls and no switch marks; the #term("notebook") is there as always. It has no emergency. A lesson passes when it reaches its end within its time and no item is graded "Unsatisfactory"; the #term("debrief") gives each item's grade (@debrief).
+#idx("Check ride 1")Check ride 1 is flown by day, with no instructor's calls and no switch highlights; the #term("notebook") is there as always. It has no emergency. How each lesson is graded is in @course-grades.

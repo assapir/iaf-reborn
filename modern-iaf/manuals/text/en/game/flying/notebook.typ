@@ -29,6 +29,8 @@ A flight starts with the notebook stowed.
   [#scr("nb_data")], [The mission, the base and its code, the flight's start time (in a Scramble, the one you set or the one drawn) and in a Scramble its date, the wind, the jet, the runway and the route's first point.],
 )
 
+#screen("notebook_training", [The #scr("nb_lesson") tab in lesson 1.3.])
+
 The pages name each switch and its place in the cockpit. Only the #scr("nb_weapons") tab names keys. Every key is on the #scr("keys_screen") screen (@keys-joystick).
 
 === Turning the pages <notebook-pages>

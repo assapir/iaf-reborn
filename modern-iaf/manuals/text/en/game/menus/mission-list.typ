@@ -21,11 +21,13 @@ A greyed card takes no click and no focus.
 
 === Training: the phases <mission-list-training>
 
-#idx("Training")#idx("Phases")Selecting #scr("sec_training") opens the picked jet's training course: 47 lessons in eight phases, flown in order. The title line shows how many of the course's lessons you passed, for example #strong(scr-text("passed_of").replace("%d", "5", count: 1).replace("%d", "47", count: 1)).
+#idx("Training")#idx("Phases")Selecting #scr("sec_training") opens the picked jet's training course: 47 lessons in eight phases (@course). The title line shows how many of the course's lessons you passed, for example #strong(scr-text("passed_of").replace("%d", "5", count: 1).replace("%d", "47", count: 1)).
 
 The eight phases stand as cards in two rows of four. Each card shows the phase's number, its title and, at its foot, how many of the phase's lessons you passed, with a bar. A #term("lesson") counts as passed with #scr("pass") or #scr("grade_marginal"). Each jet keeps its own count.
 
 Select a card, or press #keycap("Enter") on it, to open the phase's lessons.
+
+#screen("training", [The Training screen: the Sufa's course in eight phases.])
 
 === A phase's lessons <mission-list-lessons>
 
@@ -40,6 +42,8 @@ Select a card, or press #keycap("Enter") on it, to open the phase's lessons.
 )
 
 The panel beside the list tells more about the lesson under the focus or the pointer: its number (#strong(scr-text("lesson_n").replace("%d.%d", "2.1"))), its title, #scr("learn") and #scr("last_result") with its day.
+
+#screen("lessons", [Phase 2's lessons, with the panel on lesson 2.1.])
 
 Select a lesson, or press #keycap("Enter") on it, to open its briefing (@briefing-lesson). A lesson of a phase that has no flights yet opens nothing; its panel says #scr("coming_later").
 

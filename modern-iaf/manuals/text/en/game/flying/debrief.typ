@@ -86,6 +86,8 @@ A touchdown, a crash, a hit or an ejection shows as a line down all three graphs
 + *#scr("db_items")*: a row for each graded item: its mark (a pinned item its disc's number), the item with the instructor's comment under it, #scr("col_standard"), #scr("col_flown"), #scr("col_gap") and #scr("col_grade"). The grades are #scr("grade_above"), #scr("grade_average"), #scr("grade_below") (amber) and #scr("grade_unsat") (red).
 + *#scr("db_conclusions")*: the lesson's grade in a line, why a failed flight failed, and #scr("next_time") with a tip for each weak item.
 
+#screen("lesson_debrief", [A lesson's debrief: Marginal, with one item below average.])
+
 The lesson's grade is #scr("pass"), #scr("grade_marginal") (passed, with an item below average; the stamp reads #scr("stamp_marginal")) or #scr("grade_unsat"). #scr("back_missions") goes to the phase's lessons, #scr("fly_again") to the lesson's briefing and #scr("next_mission") to the next lesson of the course.
 
 === Where the debrief is kept <debrief-kept>

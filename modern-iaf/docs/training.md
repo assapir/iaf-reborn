@@ -789,7 +789,7 @@ with the gear up and sank into the ground at "landing step 5" (the 1998 landing 
 The course of each jet ([training-plan.md](training-plan.md) §3) is data, `modern-iaf/data/training/course.json`,
 built into the library and read by `crates/iaf-tools/src/course.rs` (module `course`). Its rules are the one place
 every screen and the flight read the course, the grades and the logbook from. The front end's Training screens show
-it ([front-end.md](front-end.md) §2.2). Each lesson's content and missions are in its phase's lesson file (§16); phases 1 and 7 have them. The training missions of §3 are
+it ([front-end.md](front-end.md) §2.2). Each lesson's content and missions are in its phase's lesson file (§16); phases 1, 2, 3, 4, 6 and 7 have them. The training missions of §3 are
 listed in no front-end section (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It
 replaces them"): their files stay for the automated tests and `--mission <id>` runs.
 
@@ -854,7 +854,7 @@ From check ride 2 on, a check ride gives one emergency already taught, at a rand
 ([training-plan.md](training-plan.md) §2.5): `Course::check_ride_emergency(jet, key, seed)` (`IafTraining.check_ride_emergency(jet, lesson, seed)`)
 picks one of the emergencies the lessons of this phase and the earlier ones teach in that jet, and a time inside its window after
 its moment, from `seed` (the same seed, the same pick). It answers the emergency, its moment and the time after it;
-none for check ride 1 or a lesson that is no check ride. The failures themselves are a later item of the plan.
+none for check ride 1 or a lesson that is no check ride. The failure itself is §15's.
 
 ### 13.5 The calls and checks
 `IafTraining.course(jet)` answers the jet's course for the screens (each lesson's `key`, `kind`, `night`, `title`,
@@ -945,8 +945,8 @@ random pick), which stays as it is; the cockpit shows both.
   seed)` takes its answer through `failures::from_course`: `engine_fire_roll` and `engine_fire` the fire (on the roll
   `after_s` into it, in the air after lift-off), `flameout`, `hydraulic` system A or B and `epu` both generators with
   or without the EPU's automatic start (`seed` picks), `electrical` the main generator, `flight_controls` the standby
-  gains, `gear_fault` the gear fault. No flight calls
-  it yet: a check ride's flight comes with the course's missions, which wait for the user's word on the screens.
+  gains, `gear_fault` the gear fault. `sim_flight.gd` `_check_ride_emergency` calls it at a check ride's start and
+  plans the answer with the mission's own failures.
 - The dev hook: `sim_flight.gd` `start_failure(id)` starts it at once (`IafFlight.start_failure`).
 
 The one rule for all three is `Failure::allowed`: the F-35I has no EPU and no F-16 hydraulic systems (its surfaces

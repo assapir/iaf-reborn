@@ -31,7 +31,7 @@ are whole. The Hangar's Manuals entry opens the four manuals, the game manual in
 Chapter 6 "Weapons and avionics" is written whole in the three jet manuals (§2 "Chapter 6"), with its pictures (the
 last two, the F-16s' gun funnel with a lock and the helmet, taken 19 November 2026).
 
-The game manual is written whole (§2 "The game manual"): six chapters, 34 sections, with the screens' pictures; no
+The game manual is written whole (§2 "The game manual"): six chapters, 39 sections, with the screens' pictures; no
 outline holds a planned section any more.
 
 The game manual has a Hebrew edition (§2.1), written whole on 18 November 2026. The user reads it before it counts as
@@ -430,7 +430,7 @@ without `_en`; a prefix per script): `_front_end_shot.gd` (no prefix), `_loadout
 `more_pilot` (24 November 2026, the combat logbook's sample flights). The setup wizard's (`setup_*`) and the loading screen's are the pictures of
 `_setup_wizard_shot.gd` (`setup_welcome`, `setup_imagery`, `setup_install`, and since 25 November 2026 the skipped
 step and the remove dialog, `setup_install_skipped` and `setup_install_remove`, staged on its Install page) and `front-end/loading_en.webp`. Only the pictures a section uses are
-kept. The pilot on them is the shot scripts' sample pilot, without a picture: the game's default, the name's initials (25 November 2026; the user: "use the current default"). Every screen picture of both editions but the ground's was taken again on 25 November 2026 (the logbook's `pilot`, `log` and `more_stats` with the Pilot screens, for the initials): those of 18 November showed the top bar from before the logo (19 November) and the screens from before the Hebrew wording fixes; `devices_joystick_two` (a second device) was added.
+kept. The pilot on them is the shot scripts' sample pilot, without a picture: the game's default, the name's initials (25 November 2026; the user: "use the current default"). Every screen picture of both editions but the ground's was taken again on 25 November 2026 (the logbook's `pilot`, `log` and `more_stats` with the Pilot screens, for the initials): those of 18 November showed the top bar from before the logo (19 November) and the screens from before the Hebrew wording fixes; `devices_joystick_two` (a second device) was added. The training screens (28 November 2026, from main on the Mac): `training` and `lessons` are `_training_screens_shot.gd`'s `phases` and `lessons`; `lesson_brief`, `lesson_debrief` and `notebook_training` (the LESSON tab) are `_training_lesson_shot.gd`'s `brief_top`, `debrief` and `nb_1`; `missions` was taken again with them. Open: `lesson_debrief` shows lesson 1.3 (Taxi and radio) over the shot's sample take-off recording, so its map and graphs show a lift-off; a ground-only recording in `_training_lesson_shot.gd` would match the lesson, and the caption names no lesson until then.
 
 **A screen's numbered parts** (the user, 18 November 2026: "in game manual: use numbers on the screen shot instead
 of where coulmn in the table"). The shot script writes beside a screen's picture `<screen>_<lang>.json`: `parts`, the

@@ -457,8 +457,7 @@ with their callsign. The clips (`plt_rb_*`, the pilot's voice through the helmet
 runway ends of the five towers' main runways (25R / 07L, 27 / 09, 33L / 15R, 28L / 10R, 26L / 08R) and Kidon 1 as one
 English clip ("Taxi to runway two five right, Kidon one."), the same without the callsign as one Hebrew clip
 (`he_only`), and each readback's head alone in both languages for another callsign or runway. The go-around is
-"הליכה סביב" in the tower's Hebrew line and the readback alike, the game manual's term (`text/he/terms.yaml`; the
-tower said "סיבוב נוסף" until 24 November 2026).
+"הליכה סביב" in the tower's Hebrew line and the readback alike, the game manual's term (`text/he/terms.yaml`).
 
 **The callsigns** are kidon style (the user, 20 November 2026: "Use kidon style, where kidon 1 is the first formation
 the second is kidon 2 etc"; [research/radio-terms.md](research/radio-terms.md)): the flight is "Kidon 1" ("כידון 1"),

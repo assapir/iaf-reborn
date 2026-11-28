@@ -1,8 +1,8 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Briefing")The briefing is the screen between the #scr("missions") screen (@mission-list) and the flight. It opens when you pick a mission. A map of the base fills the screen. The mission card lies over it on one side and the mission's text on the other.
+#idx("Briefing")The briefing is the screen between the #scr("missions") screen (@mission-list) and the flight. It opens when you pick a #term("lesson"). A map of the base fills the screen. The mission card lies over it on one side and the mission's text on the other.
 
-#screen("briefing_2012", [The briefing of a take-off from Ramon in the Sufa.])
+#screen("lesson_brief", [The briefing of lesson 1.3, Taxi and radio, in the Sufa.])
 
 === The mission card <briefing-card>
 
@@ -20,7 +20,7 @@ The card holds, from the top:
   [#scr("time_allowed")], [The minutes you have from the start of the flight to reach the objectives.],
 )
 
-- *#scr("objectives").* What the game checks, each beside an empty box. The same checks decide the result in the #term("debrief") (@debrief). The last line, #scr("obj_safe"), stands for the things that fail any mission at once.
+- *#scr("brief_mission") and #scr("brief_target")* in a lesson's briefing (@briefing-lesson); in place of them a mission shows *#scr("objectives")*: what the game checks, each beside an empty box. The same checks decide the result in the #term("debrief") (@debrief). The last line, #scr("obj_safe"), stands for the things that fail any mission at once.
 - *#scr("tab_arming").* The stores on the jet in short, the #scr("takeoff_weight") and #scr("edit"). The weight shows in the warning colour when it is over the jet's maximum. A #term("loadout") the jet cannot use in flight shows its reason here in one line (@loadout-rules).
 - *The buttons.* #scr("back"), #scr("tab_arming") and #scr("fly").
 

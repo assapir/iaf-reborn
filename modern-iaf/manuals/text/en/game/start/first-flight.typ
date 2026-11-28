@@ -7,4 +7,4 @@ From the #term("Hangar") to the cockpit takes four steps. The jet's own start-up
 + Select #scr("sec_fly_now"), and pick your flight, its start and its time (@mission-list-scramble).
 + Select #scr("fly"). The loading screen runs (@loading) and you sit in the cockpit.
 
-The #term("Notebook")'s checklist guides the flight (@notebook). #scr("sec_training") on the same screen holds the jet's training course, phase by phase (@mission-list-training); its lessons' flights come in a later version.
+The #term("Notebook")'s checklist guides the flight (@notebook). To learn the jet from its first start-up, fly its training course: #scr("sec_training") on the same screen, phase by phase, from #term("lesson") 1.1 (@course).

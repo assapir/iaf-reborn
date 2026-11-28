@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Formation lessons")#idx("Wingman")Phase 4 of the training course, Formation and flight lead, is the one phase that flies with other jets of your flight. Its six #term("lesson", shown: "lessons") are the same in the F-16D Barak, the F-16I Sufa and the F-35I Adir, each from its home base. In the F-16s the instructor rides in your back seat; in the F-35I the instructor flies the lead's jet, or your wingman's when you lead. Each jet's flight manual describes how to fly in formation; the briefing of each lesson gives its steps.
+#idx("Formation lessons")#idx("Wingman")Phase 4 of the training course, Formation and flight lead, is the one phase that flies with other jets of your flight. Its six #term("lesson", shown: "lessons") are the same in the F-16D Barak, the F-16I Sufa and the F-35I Adir, each from its home base. In the F-16s the instructor rides in your back seat; in the F-35I the instructor flies the lead's jet, or your wingman's when you lead. The briefing of each lesson gives its steps; your orders to your wingmen are in @radio-flight.
 
 #grid-table(
   (auto, auto, 1fr),

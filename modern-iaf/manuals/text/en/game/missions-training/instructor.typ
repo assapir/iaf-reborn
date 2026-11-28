@@ -4,7 +4,7 @@
 
 === The calls <instructor-calls>
 
-#idx("Instructor, calls")A call names the next task at the level of the checklist, for example "Follow the checklist to start the engine". It names the task; its switches are in the checklist. A call comes when you have finished the step before it, and it may be several lines long. Each line shows as a subtitle in the game's language while the instructor says it; the voice is English.
+#idx("Instructor, calls")The instructor talks you through the lesson in short spoken sentences, as "we", for example "Today we'll start the engine and align the INS, by the checklist, and then shut down again." A call names the next task; its switches are in the checklist. A call comes when you have finished the step before it, and it may be several lines long. Each line shows as a subtitle in the game's language while the instructor says it; the voice is English.
 
 - The first lessons name every step. Later lessons name only what changes.
 - Once you have passed every lesson of phase 1, the start-up is yours alone.

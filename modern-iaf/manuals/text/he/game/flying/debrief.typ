@@ -86,7 +86,9 @@
 + *#scr("db_items")*: שורה לכל סעיף: הסימון (בסעיף שסומן במפה, מספר העיגול), שם הסעיף והערת המדריך מתחתיו, #scr("col_standard"), #scr("col_flown"), #scr("col_gap") ו#scr("col_grade"). הציונים הם #scr("grade_above"), #scr("grade_average"), #scr("grade_below") (בכתום) ו#scr("grade_unsat") (באדום).
 + *#scr("db_conclusions")*: ציון התרגול, סיבת הכישלון אם נכשל, ו#scr("next_time") עם עצה לכל סעיף חלש.
 
-ציון התרגול: #scr("pass"), #scr("grade_marginal") (עבר, עם סעיף מתחת לממוצע; בחותמת #scr("stamp_marginal")) או #scr("grade_unsat"). #scr("back_missions") עובר לתרגולי השלב, #scr("fly_again") לתדריך של התרגול ו#scr("next_mission") לתרגול הבא במסלול.
+#screen("lesson_debrief", [תחקיר של תרגול: גבולי, עם סעיף מתחת לממוצע.])
+
+ציון התרגול: #scr("pass"), #scr("grade_marginal") (עבר, עם סעיף מתחת לממוצע; בחותמת #scr("stamp_marginal")) או #scr("grade_unsat"). #scr("back_missions") עובר לתרגולי השלב, #scr("fly_again") לתדריך של התרגול ו#scr("next_mission") לתרגול הבא בהסבה.
 
 === היכן התחקיר נשמר <debrief-kept>
 
