@@ -71,6 +71,13 @@ impl IafRounds {
         vector3(gun::shot_dir(vec3(nose), vec3(up)))
     }
 
+    /// The gun's lead point on a target at `tgt` (velocity `tgt_vel`) from `own` (velocity `own_vel`), all world
+    /// (`Motion::lead_point`: drag and drop with Weapon data Real only).
+    #[func]
+    fn lead_point(&self, own: Vector3, own_vel: Vector3, tgt: Vector3, tgt_vel: Vector3) -> Vector3 {
+        vector3(self.motion().lead_point(vec3(own), vec3(own_vel), vec3(tgt), vec3(tgt_vel)))
+    }
+
     #[func]
     fn aim_point(&self, p: Vector3, vel: Vector3, d: Vector3, ag_mode: bool) -> Vector3 {
         vector3(self.motion().aim_point(vec3(p), vec3(vel), vec3(d), ag_mode))

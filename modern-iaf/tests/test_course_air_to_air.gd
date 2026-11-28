@@ -131,11 +131,10 @@ func _fly_bfm(unit: String) -> void:
 		for st in u.stations:
 			st.count = 0  # Red 1 unarmed: the player's shot is the one judged
 		var v := Vector3(0, 200, 0)
-		var muzzle := float(w.gun.velocity_jump)
-		var t: float = ClassDB.class_call_static("IafRounds", "real_time_of_flight", muzzle, 600.0, 5000.0)
-		var lead := Vector3(0, 600, 0.5 * 9.81 * t * t)
-		var own := {"pos": Vector3(0, 0, 5000), "vel": v, "line": lead, "muzzle": muzzle}
-		agg.rules.track(2.0, own, Vector3(0, 600, 5000), v)
+		var pos := Vector3(0, 0, 5000)
+		var tgt := Vector3(0, 600, 5000)
+		var lead: Vector3 = w.gun.lead_point(pos, v, tgt, v)
+		agg.rules.track(2.0, {"pos": pos, "line": lead - pos, "lead": lead}, tgt)
 		var ir: Dictionary = {}
 		for i in w.stores.stations:
 			var st: Dictionary = w.stores.station(i)

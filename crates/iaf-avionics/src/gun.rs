@@ -184,6 +184,20 @@ impl Motion {
         }
     }
 
+    /// The gun's lead point: where a target at `tgt` (velocity `tgt_vel`) will be when a round fired now from `own`
+    /// (velocity `own_vel`) reaches it, all world (z up). Weapon data Real (`real_flight`): the round's time of flight
+    /// with drag, in the jet's frame, raised by its drop; otherwise the original round (`flight`): straight from the
+    /// muzzle at |own velocity| + velocityJump, no drop.
+    pub fn lead_point(&self, own: Vec3, own_vel: Vec3, tgt: Vec3, tgt_vel: Vec3) -> Vec3 {
+        let range = own.distance(tgt);
+        if self.real_hits {
+            let tof = real_time_of_flight(self.velocity_jump, range, real_drag_k(own.z));
+            (tgt + (tgt_vel - own_vel) * tof).raised(0.5 * G * tof * tof)
+        } else {
+            tgt + tgt_vel * self.flight_time(own_vel.length() + self.velocity_jump, range)
+        }
+    }
+
     /// The flight from `p0` with speed `s` to `a`, starting at `t0` (`FUN_005605c0` → `FUN_0047a1e2`).
     pub fn flight(&self, t0: f64, p0: Vec3, s: f64, a: Vec3) -> Flight {
         let d = a - p0;

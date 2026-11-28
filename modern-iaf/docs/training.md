@@ -813,7 +813,8 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   flight controls, a landing gear fault ([research/training.md](research/training.md) §2).
 
 The course has 31 day lessons, 8 night lessons and 8 check rides. A check ride grades every item of its phase's and
-the earlier phases' lessons, without the formation phase's except in its own check ride, a check ride by day also
+the earlier phases' lessons, without the formation phase's except in its own check ride and without an earlier phase's
+that has no lesson with a mission yet, a check ride by day also
 without the items only the night lessons grade (the night lighting), and a check ride's flight without the items only
 emergency lessons grade when none of their emergencies came (`Course::graded_items`). A jet's `airframe` names its aircraft definition, whose `course`
 figures the items are measured against (§16.6). The loader refuses an item
@@ -1454,8 +1455,8 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
 - **The recording** gets the player's air-to-air launches (`shot`, with the target's range and the DLZ) and the
   round's `fight`, `sim_kill` and `engagement` events ([../../docs/blackbox.schema.json](../../docs/blackbox.schema.json)),
   which the items of §16.2 read. The gun's tracking time counts while the gun's shot line is within 20 mil of
-  the lead point at 500 to 3,000 ft: the target where a round fired now meets it, by the gun's own time of flight
-  with drag at the jet's muzzle speed (`iaf_ai::aggressor::tracking`, `iaf_avionics::gun`; the window inferred).
+  the lead point at 500 to 3,000 ft: the target where a round fired now meets it, as the gun's own rounds fly
+  (with Weapon data Real: drag and drop; `iaf_ai::aggressor::tracking`, `gun::Motion::lead_point`; the window inferred).
 - **The diagrams** (§16.5): the intercept, the BVR start, the crank, the offensive and defensive set-ups, the
   pursuits, the yo-yos, the break turn, the guns jink, the reversal and the head-on pass.
 - **Hebrew.** The pursuits (lag, pure, lead), the crank and the guns jink stay in English in the Hebrew text: no

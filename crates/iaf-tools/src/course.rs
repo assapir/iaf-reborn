@@ -601,8 +601,9 @@ impl Course {
     }
 
     /// A lesson's graded items. A check ride's: every item of this phase's and the earlier phases' lessons, in course
-    /// order, without a phase's whose skills appear only in its own check ride (the formation phase); a day check ride
-    /// also without the items only the night lessons grade (the night lighting).
+    /// order, without a phase's whose skills appear only in its own check ride (the formation phase) and an earlier
+    /// phase's that has no flights yet (no lesson with a mission: nothing taught to grade); a day check ride also without
+    /// the items only the night lessons grade (the night lighting).
     pub fn items(&self, phase: usize, lesson: usize) -> Vec<String> {
         let l = &self.phases[phase].lessons[lesson];
         if l.kind != Kind::Check {
@@ -612,7 +613,7 @@ impl Course {
         let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons);
         let night_only = |i: &String| !lessons().any(|x| x.kind == Kind::Day && x.items.contains(i));
         for (pi, p) in self.phases[..=phase].iter().enumerate() {
-            if p.own_check_only && pi != phase {
+            if pi != phase && (p.own_check_only || p.lessons.iter().all(|x| x.missions.is_empty())) {
                 continue;
             }
             for i in p.lessons.iter().flat_map(|x| &x.items) {
@@ -985,6 +986,18 @@ mod tests {
         let (p5, l5) = c.find("ground_attack.check").unwrap();
         let ride5 = c.items(p5, l5);
         assert!(!ride5.contains(&"formation_position".to_string()) && ride5.contains(&"bomb_miss".to_string()));
+        // Check rides 6 and 7 can pass: each item they grade is one a lesson with a flight grades (an unflown item is
+        // Unsatisfactory); an earlier phase without missions (ground attack until its lessons fly) adds none.
+        let flown = |p: &Phase| p.lessons.iter().any(|x| !x.missions.is_empty());
+        for key in ["control.check", "air_to_air.check"] {
+            let (p, l) = c.find(key).unwrap();
+            let ride = c.items(p, l);
+            let flies = |i: &String| {
+                c.phases[..=p].iter().filter(|q| flown(q)).any(|q| q.lessons.iter().any(|x| x.items.contains(i)))
+            };
+            assert!(!ride.is_empty() && ride.iter().all(flies), "{key}: {ride:?}");
+            assert_eq!(ride.contains(&"bomb_miss".to_string()), flown(&c.phases[p5]), "{key}");
+        }
     }
 
     /// The overhead break of training.md §16.5 is a diagram the loader takes; a pin missing or a point off the frame

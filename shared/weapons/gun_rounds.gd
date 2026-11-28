@@ -51,6 +51,12 @@ func aim_point(p: Vector3, vel: Vector3, d: Vector3, ag_mode: bool) -> Vector3:
 	return _r.aim_point(p, vel, d, ag_mode)
 
 
+## The gun's lead point on a target at `tgt` (velocity `tgt_vel`) from `own` (velocity `own_vel`), all world: drag and
+## drop with Weapon data Real only, as the gun's own rounds fly.
+func lead_point(own: Vector3, own_vel: Vector3, tgt: Vector3, tgt_vel: Vector3) -> Vector3:
+	return _r.lead_point(own, own_vel, tgt, tgt_vel)
+
+
 ## The flight from `p0` at speed `s` to `a` from `t0` (the decoys: A cut at the `ground`): {p0, u, s, t0, t_end, A}.
 func flight(t0: float, p0: Vector3, s: float, a: Vector3) -> Dictionary:
 	return _r.flight(t0, p0, s, a, ground)
