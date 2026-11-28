@@ -15,6 +15,7 @@ extends Node
 const MissionRuntime := preload("res://shared/mission/mission_runtime.gd")
 const Kneeboard := preload("kneeboard.gd")
 const FreeCombat := preload("free_combat.gd")
+const TrainingRange := preload("range.gd")
 const Tanker := preload("res://shared/ai/tanker.gd")
 const Aggressor := preload("res://shared/ai/aggressor.gd")
 const Card := preload("card.gd")
@@ -312,6 +313,8 @@ func _ready() -> void:
 		_flight_spec = {"start": readable.get("start", {}), "plan": readable.get("lead_plan", [])}
 		if String(readable.get("category", "")) == "fly_now":
 			add_child(FreeCombat.new(host, host.radio.runway_base))  # Scramble's enemy and task (front-end.md §2.1)
+		if sim.get("range") is Dictionary:
+			add_child(TrainingRange.new(host, sim.range, bool(sim.get("range_threats", false))))  # data-formats.md §5.2
 	if not rules.is_empty():
 		trainer = ClassDB.instantiate("IafTraining")
 		var err: String = trainer.open(_readable(), Settings.disk_path("res://data/airbases"))
