@@ -1049,8 +1049,9 @@ A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) wi
   `time_budget_s`, `end_hold_s`, `goals` as every mission's. A check ride's emergency comes from §13.4.
 
 **The flight.** `sim_flight.gd` scores a lesson every 3 s from its start (`IafTraining.score`,
-`training::lesson`): it passes when its end came within `time_budget_s` and nothing failed (§3.0), else it goes on
-(`lesson_not_done`) until the budget. The scorer reads the end from the recording (`training::end_at`); the
+`training::lesson`): it passes when its end came within `time_budget_s`, nothing failed (§3.0) and no item is
+Unsatisfactory; an end with an item Unsatisfactory fails it at once (`item_unsat`): the flight flies on
+`end_hold_s`, then the debrief. Before its end it goes on (`lesson_not_done`) until the budget. The scorer reads the end from the recording (`training::end_at`); the
 recorder's version 2 has the `power` column for `power_off` (0 none, 1 the battery, 2 the displays up). The record's
 `graded` holds each of the lesson's course items (§13: a check ride's all, but a night lesson's by day and an emergency lesson's when none of its emergencies came: `Course::graded_items`) with its standard, what was flown, the gap
 and the grade, and the lesson's grade counts them; `at`, where it was flown (the engine frame, the sample its value
@@ -1174,8 +1175,9 @@ scale: every coordinate is on a 0 to 100 frame of its view, which the drawing st
 ```
 
 - **`points`:** the key points in order, numbered 1, 2 … on the drawing: each its name and what to hold there (`hold`:
-  the speed, height, G, "5 nm · 300 kt · 1,500 ft"). The legend lists them beside the top view on the briefing and in a
-  table under the drawing in the notebook.
+  the speed, height, G, "5 nm · 300 kt · 1,500 ft"). The legend lists them beside the top view on the briefing (its
+  left 40 %, the lines wrapped in it; the top view's frame scaled evenly into the rest) and in a table under the drawing
+  in the notebook (the drawing under the view's caption).
 - **`top`:** the view from above, x to the right and y down. `paths`: each a track of points, arrows along it;
   `kind` `own` (the default: the player's jet) or `other` (a lead, a wingman, an aggressor, the tanker: a thinner
   dashed line). `pins`: each point's place, in the order of `points`. `runway`: its two ends, the runway in use's name

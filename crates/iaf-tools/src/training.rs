@@ -74,6 +74,11 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("range", "Weapons range", "מטווח"),
     ("lesson", "Lesson", "תרגול"),
     ("lesson_not_done", "The lesson did not reach its end.", "התרגול לא הגיע לסופו."),
+    (
+        "item_unsat",
+        "An item was graded Unsatisfactory: the lesson is not passed.",
+        "פריט דורג \"לא מספק\": יש לחזור על התרגול.",
+    ),
     // Fail reasons.
     ("no_start", "The engine never started.", "המנוע לא הותנע."),
     ("over_time", "Not done within the time budget.", "לא הושלם בזמן שהוקצב."),
@@ -1715,7 +1720,11 @@ fn lesson(
             let at = at.map(|k| [f.samples[k].x, f.samples[k].y]);
             Some(Graded { label: i.label.clone(), standard: i.standard.clone(), flown, at, item: i.clone(), id })
         })
-        .collect();
+        .collect::<Vec<Graded>>();
+    // A lesson passes when no item is Unsatisfactory (training-plan.md §2.4): its end come with one is a fail.
+    if reasons.is_empty() && graded.iter().any(|g| g.standard.grade(g.flown) == Grade::Unsatisfactory) {
+        reasons.push("item_unsat");
+    }
     Ok(Debrief {
         mission: mission_id,
         kind: "lesson",
@@ -1741,7 +1750,7 @@ fn targets(mission: &Value) -> usize {
 
 /// A course item's flown value from the recording (training.md §16.2), with the sample it was flown at (None for an
 /// item of the whole flight); None: not flown, or no measure for the item yet (each phase adds its items' measures
-/// here).
+/// here). An item None is Unsatisfactory, which fails its lesson (`item_unsat`).
 fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -> (Option<f64>, Option<usize>) {
     let s = &f.samples;
     let t0 = s[0].t;

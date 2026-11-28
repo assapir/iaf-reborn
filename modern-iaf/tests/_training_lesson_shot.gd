@@ -7,6 +7,9 @@
 # Writes <dir>/{brief_top,brief_exec,brief_end,debrief,pilot,lessons_p2,nb_1…}_<lang>.png.
 extends "res://../tests/godot/base.gd"
 
+## The sample recording's line-up call (s): the taxi lesson's flight ends before it.
+const LINEUP_T := 528.0
+
 var dir := ""
 var vp: SubViewport
 
@@ -68,7 +71,7 @@ func run() -> void:
 ## Lesson 1.3 in the Sufa, Marginal, over the sample take-off's recording at Ramon: the taxi speed Below average where
 ## the taxi was fastest, the radio calls and the checklist above.
 func _log_debrief(s: Node) -> int:
-	var flight := ProjectSettings.globalize_path("res://tests/data/ramon_takeoff_flight.jsonl")
+	var flight := _taxi_only(ProjectSettings.globalize_path("res://tests/data/ramon_takeoff_flight.jsonl"))
 	var tr = JSON.parse_string(
 		IafTraining.track(
 			flight, s.disk_path("res://data/missions/f16i_ground_taxi.json"), s.disk_path("res://data/airbases")
@@ -112,6 +115,21 @@ func _log_debrief(s: Node) -> int:
 		"strings": {"en": {}, "he": {}},
 	}
 	return IafPilotLog.log_sortie(s.records_db(), s.pilot(), 3132, JSON.stringify(r))
+
+
+## The sample take-off's recording up to the line-up call (the start-up and the taxi, as a ground lesson flies them: no
+## lift-off on its map), written beside the pictures.
+func _taxi_only(path: String) -> String:
+	var out := dir.path_join("taxi_flight.jsonl")
+	var f := FileAccess.open(out, FileAccess.WRITE)
+	for line in FileAccess.get_file_as_string(path).split("\n", false):
+		var row = JSON.parse_string(line)
+		var t = row[0] if row is Array else (row.get("t") if row is Dictionary else null)
+		if t != null and float(t) >= LINEUP_T:
+			break
+		f.store_line(line)
+	f.close()
+	return out
 
 
 func _shot(name: String, lang: String) -> void:

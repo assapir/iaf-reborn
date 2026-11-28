@@ -139,7 +139,7 @@ const MENU_S := 6.0
 # ponytail: each score re-reads the whole recording (O(length)); a scorer fed sample by sample if it shows.
 const PAST_BUDGET := 5.0
 ## A take-off's fail reasons no later flying can mend: the mission ends on them once airborne.
-const FINAL := ["wrong_runway", "excursion", "over_time"]
+const FINAL := ["wrong_runway", "excursion", "over_time", "item_unsat"]
 
 var host: Node
 var open := false

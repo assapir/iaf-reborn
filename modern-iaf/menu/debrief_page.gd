@@ -12,6 +12,7 @@ const Look := preload("look.gd")
 const BriefingMap := preload("briefing_map.gd")
 const FlightGraphs := preload("flight_graphs.gd")
 const CombatPage := preload("combat_page.gd")
+const BriefingPage := preload("briefing_page.gd")
 const FileExport := preload("res://shared/util/file_export.gd")
 ## The sheet's width, the screen's edge, the gap between the columns, the columns' top and their room above the
 ## footer (px on the 1920 × 1080 canvas, the mock's).
@@ -167,11 +168,22 @@ static func _sheet(fe: Control, m: Dictionary, j: Dictionary, pins: Array) -> vo
 	holder.offset_right = holder.offset_left + SHEET_W
 	holder.anchor_bottom = 1.0
 	holder.offset_bottom = -BOTTOM
+	# A check ride's many items scroll inside the room above the footer (the wheel; with the focus, as the briefing's
+	# list: the arrows and Page Up / Down).
+	var scroll := ScrollContainer.new()
+	scroll.name = "SheetScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.focus_mode = Control.FOCUS_ALL
+	scroll.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	scroll.gui_input.connect(func(e: InputEvent): BriefingPage._scroll_keys(scroll, e))
+	holder.add_child(scroll)
 	var sheet := PanelContainer.new()
 	sheet.name = "Sheet"
 	sheet.add_theme_stylebox_override("panel", Look.box(Look.PAPER, Look.PAPER, 0, 5, Vector2.ZERO))
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sheet.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	holder.add_child(sheet)
+	scroll.add_child(sheet)
 	var v: VBoxContainer = fe._vbox(sheet, 0)
 	var band := PanelContainer.new()
 	var bb := Look.box(Look.NAVY, Look.NAVY, 0, 5, Vector2(22, 12))
@@ -633,5 +645,6 @@ static func _footer(fe: Control, m: Dictionary, map: Control) -> void:
 		for b in ring:
 			fe._nb(b, {"top": map})
 		ring.push_front(map)
+	ring.push_front(fe.find_child("SheetScroll", true, false))
 	fe._chain(ring)
 	fe._focus = acts[-1] if not acts[-1].disabled else back

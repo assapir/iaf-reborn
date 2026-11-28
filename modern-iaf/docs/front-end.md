@@ -318,9 +318,9 @@ cropped to fill the frame.
   Pilot log entry went (the user, 2026-11-11). A jet's line counts its flights, passes and fails in the singular for
   one ("1 flight", "טיסה אחת", "כישלון אחד"; `counted`, a string's `_1` form).
 - **The training course box** (Approvals A135, approved 28 November 2026): under a jet's counts, once a lesson of its
-  course was flown, a box titled Training course: the phase the pilot is in (the first not yet passed) of all, the
-  lessons passed of all with their bar, and "Last:" the lesson last flown, its best grade and day (`_course_box`, per
-  jet from `IafPilotLog.course_logbook`). The Hangar's jet card shows none.
+  course was flown, a box titled Training course ("הסבה", the course's term): the phase the pilot is in (the first
+  not yet passed) of all, the lessons passed of all with their bar, and "Last:" the lesson last flown, its best grade
+  and day (`_course_box`, per jet from `IafPilotLog.course_logbook`). The Hangar's jet card shows none.
 - **The combat logbook** (2026-11-24, `combat_page.gd`, the approved mock wt/logbook-mock c6c14055; the records'
   `combat`, [storage.md](storage.md) §5): once the pilot has flown combat, the logbook's list starts with "Combat" /
   "קרב" and four totals of every flight, each a tile with its figure, its name and a line under it: **Air kills** /
@@ -1503,7 +1503,9 @@ built by `menu/debrief_page.gd`:
   2026" / "2 בנובמבר 2026", and the mission clock from the start to the end), Mission, Result; GOALS, each row a mark
   (✓ met, ! off the mark with the mission passed, ✗ failed), the goal, its target ("25R", "max 22.6 m", "246° ±10")
   and the flown figure; REMARKS: the reason that failed it or that it passed, then "Next time:" with the scorer's
-  tip. All of it is the Rust scorer's record ([training.md](training.md) §4); the sheet ends after Remarks. Its cells'
+  tip. All of it is the Rust scorer's record ([training.md](training.md) §4); the sheet ends after Remarks. A sheet
+  longer than the room above the footer (a check ride's many items) scrolls there: the wheel, or with the focus on it
+  the arrows and Page Up / Down, as the briefing's list. Its cells'
   1 px rules are anti-aliased so they show at 1280 × 720. A flight with combat (2026-11-24) has COMBAT / "קרב" between
   GOALS and REMARKS: that flight's four totals as on the Pilot screen's logbook (the Pilot screen above), the jets lost
   in red when any.

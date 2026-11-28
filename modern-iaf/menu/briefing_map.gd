@@ -509,14 +509,14 @@ func _draw() -> void:
 			for d in [[str(r[5]), e[0] + out], [str(r[6]), e[1] - out]]:
 				var w: float = font.get_string_size(d[0], 0, -1, 17).x
 				_tag(font, d[0], d[1] + Vector2(-w / 2.0, 8.0), 17, taken)
-	elif show_labels:
-		_tag(font, base_label, at + Vector2(-60, 48), 22, taken)
 	if show_labels and runway_label != "" and route.size() >= 2 and _area_shown():
 		# Beside the take-off's first leg, a little past the lineup (in the room the cards leave).
 		var along := (route[1] - route[0]).normalized() * minf(route[0].distance_to(route[1]), 240.0)
 		_tag(font, runway_label, route[0] + along + Vector2(-40, -18), 20, taken)
 	# The track's pins and labels before the towns, which give way to them.
 	var track_labels := _draw_track(font, xf, taken)
+	if show_labels and k < DETAIL_K:
+		_tag(font, base_label, at + Vector2(-60, 48), 22, taken)  # after the track's plates: moved off them
 	if show_labels:
 		var flights: Array = data.get("flights", [])
 		for i in flights.size():
@@ -675,7 +675,7 @@ func _draw_track(font: Font, xf: Transform2D, taken: Array[Rect2]) -> Callable:
 		var at: Vector2 = at_of.call(pin)
 		var sz := Vector2(font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16, 30)
 		var tries := [at + Vector2(16, -15), at + Vector2(-16 - sz.x, -15), at + Vector2(-sz.x / 2, 16)]
-		tries.append(at + Vector2(-sz.x / 2, -16 - sz.y))
+		tries.append_array([at + Vector2(-sz.x / 2, -16 - sz.y), at + Vector2(16, 16), at + Vector2(-16 - sz.x, 16)])
 		var pick := Rect2()
 		for o in tries:
 			var r := Rect2(o, sz)

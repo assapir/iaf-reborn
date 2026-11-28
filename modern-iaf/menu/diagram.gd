@@ -9,8 +9,10 @@ extends Control
 const Look := preload("look.gd")
 ## The top view's share of the height.
 const TOP := 0.70
-## The briefing's legend: this share of the width at the left (the drawing never mirrors).
+## The briefing's legend: this share of the width at the left (the drawing never mirrors), its lines wrapped in it.
 const LEGEND := 0.40
+## The view's caption's room at the top (px), on paper (the briefing's drawing sits lower, beside the legend).
+const CAPTION_H := 32.0
 ## Arrows along a path, at these fractions of its length.
 const ARROWS := [0.1, 0.3, 0.5, 0.7, 0.9]
 
@@ -69,11 +71,19 @@ func _draw() -> void:
 			x0 = minf(x0, float(pt[0]))
 		x0 = maxf(x0 - 6.0, 0.0)
 	var px := func(x: float) -> float: return (x - x0) / (100.0 - x0) * w
-	var p := func(xy: Array) -> Vector2: return Vector2(px.call(float(xy[0])), float(xy[1]) / 100.0 * top_h)
+	# The briefing's legend at the left (LEGEND of the width); the top view beside it, its frame scaled down evenly into
+	# the rest (its shapes kept), in the middle of the height.
+	var lx := 10.0
+	var lines: Array = [] if paper else legend(def, lang)
+	var lw := 0.0 if paper else LEGEND * w
+	# On paper the whole width under the caption.
+	var k := Vector2.ONE * (1.0 - lw / w) if not paper else Vector2(1.0, (top_h - CAPTION_H) / top_h)
+	var at := Vector2(lw, top_h * (1.0 - k.y) / 2.0) if not paper else Vector2(0.0, CAPTION_H)
+	var p := func(xy: Array) -> Vector2: return at + Vector2(px.call(float(xy[0])), float(xy[1]) / 100.0 * top_h) * k
 	# The zones (a SAM's reach), the runway, the paths, the notes, the pins.
 	for z in top.get("zones", []):
 		var c: Vector2 = p.call(z.at)
-		var r := float(z.r) / (100.0 - x0) * w
+		var r := float(z.r) / (100.0 - x0) * w * k.x
 		draw_circle(c, r, Color(Look.WARN, 0.12) if not paper else Color(0, 0, 0, 0.06), true, -1.0, true)
 		draw_circle(c, r, Look.WARN if not paper else muted, false, 2.0, true)
 		draw_string(font, c + Vector2(-r * 0.5, -r + fs + 4), tr_text(z), HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 3, text)
@@ -88,21 +98,26 @@ func _draw() -> void:
 			pts.append(p.call(xy))
 		_path(pts, str(path.get("kind", "own")) == "own", line, muted)
 	for n in top.get("notes", []):
-		draw_string(font, p.call(n.at) + Vector2(4, -8), tr_text(n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 3, muted)
+		var nt := tr_text(n)
+		var na: Vector2 = p.call(n.at) + Vector2(4, -8)
+		na.x = minf(na.x, w - 6.0 - font.get_string_size(nt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 3).x)  # inside the box
+		draw_string(font, na, nt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 3, muted)
 	var pins: Array = top.get("pins", [])
 	for i in pins.size():
 		_pin(p.call(pins[i]), str(i + 1), fs)
 	# The legend at the left (the briefing's): each pin's number, its name and what to hold there.
-	var lx := 10.0
 	draw_string(bold, Vector2(lx, 24), captions[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, muted)
 	var y := 34.0
-	var lines: Array = [] if paper else legend(def, lang)
+	var room := lw - lx - 36.0
 	for i in lines.size():
 		_pin(Vector2(lx + 12, y + 14), str(i + 1), fs - 3, 11.0)
-		draw_string(bold, Vector2(lx + 30, y + 19), lines[i][0], HORIZONTAL_ALIGNMENT_LEFT, LEGEND * w, fs, text)
-		var hold_at := Vector2(lx + 30, y + 21 + fs)
-		draw_string(font, hold_at, lines[i][1], HORIZONTAL_ALIGNMENT_LEFT, LEGEND * w, fs - 2, muted)
-		y += 8 + 2 * (fs + 2)
+		y += 19.0
+		for row in [[bold, lines[i][0], fs, text], [font, lines[i][1], fs - 2, muted]]:
+			draw_multiline_string(
+				row[0], Vector2(lx + 30, y), row[1], HORIZONTAL_ALIGNMENT_LEFT, room, row[2], -1, row[3]
+			)
+			var h: float = row[0].get_multiline_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, room, row[2]).y
+			y += maxf(h, row[2] + 2.0) - 4.0
 	if side.is_empty():
 		return
 	# The side view: the height above the ground's line against the way.
