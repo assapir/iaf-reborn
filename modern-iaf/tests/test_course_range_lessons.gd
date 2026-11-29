@@ -198,7 +198,9 @@ func _screens() -> void:
 			check(fe.page == "mission", "%s: opens its briefing" % what)
 			var mission: RichTextLabel = fe.find_child("LessonMission", true, false)
 			check(mission != null and mission.get_parsed_text().length() > 20, "%s: the Mission paragraph" % what)
-			check(mission != null and not mission.get_parsed_text().begins_with("TEXT"), "%s: no placeholder text" % what)
+			check(
+				mission != null and not mission.get_parsed_text().begins_with("TEXT"), "%s: no placeholder text" % what
+			)
 			for k in ["enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]:
 				check(fe.find_child("Section_" + k, true, false) != null, "%s: the section %s" % [what, k])
 			var graded: Control = fe.find_child("Graded", true, false)
