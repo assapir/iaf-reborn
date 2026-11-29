@@ -1617,7 +1617,7 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 | 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
 | 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
 | 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
-| 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats` |
+| 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats`, and `altitude_error` for the level run-in at 25,000 ft |
 
 - **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
   one part of the site destroyed.

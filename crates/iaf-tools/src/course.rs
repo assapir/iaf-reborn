@@ -1191,11 +1191,12 @@ mod tests {
     }
 
     /// At night against the range's sites (`range_threats`), with GPS bombs for one; no target of the range, so no
-    /// pass is graded; the times shot down, as every sortie's after phase 7.
+    /// pass is graded; the times shot down, as every sortie's after phase 7; the level run-in at 25,000 ft its
+    /// altitude.
     #[test]
     fn check_ride_8_grades_the_sites() {
         let sites = ["sam_hits", "inside_sam_reach", "sam_site_destroyed", "times_killed"];
-        ride("threats.check", &[GROUND, &["night_lighting"], SORTIE, &["steerpoint_miss"], &sites]);
+        ride("threats.check", &[GROUND, &["night_lighting"], SORTIE, &["steerpoint_miss", "altitude_error"], &sites]);
     }
 
     /// The overhead break of training.md §16.5 is a diagram the loader takes; a pin missing or a point off the frame
