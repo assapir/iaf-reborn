@@ -6,7 +6,7 @@
   (auto, 1fr, 1fr),
   ([Lesson], [What it teaches], [How it is graded]),
   [8.1 The RWR and countermeasures], [Reading the threat display, and chaff and flares against a launch.], [Hits by the site.],
-  [8.2 Defeat a SAM], [Flying past a SAM site out of its sight, with the terrain between the jet and the site.], [Hits by the site; time in the site's sight.],
+  [8.2 Defeat a SAM], [Flying past a SAM site out of its sight, with the terrain between the jet and the site, and breaking its lock by flying across its line of sight.], [Hits by the site; time in the site's sight.],
   [8.3 Strike a SAM site], [A strike on Site 2 with GPS bombs released from outside its reach.], [SAM site destroyed; hits by the site; time in the site's sight.],
   [8.4 At night: SAM defence], [Lesson 8.2 by night, with the goggles or the helmet's night camera.], [Hits by the site; time in the site's sight.],
   [8.5 Check ride 8], [Everything of phases 1 to 8, at night: a strike on Site 2 with Site 3 close by.], [The items of phases 1 to 8 that it flies (@course-check).],

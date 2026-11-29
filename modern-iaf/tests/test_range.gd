@@ -1,8 +1,9 @@
 # The range by Ovda (modern-iaf/docs/data-formats.md §5.2, training-plan.md §1) in a flight that names it: Ramon's
 # start-up lesson (unscored) with the compiled range (ranges.json) and its threats in its sim key.
 #   - range.gd stands the bull and the four strafe hulks as mission entities inside the range's area, on the side
-#     against the player's, and spawns its three SAM sites (air_defence.gd);
-#   - with the jet over the range the hulks stand on the ground's finer heights (re-stood every 5 s).
+#     against the player's;
+#   - with the jet over the range the hulks stand on the ground's finer heights (re-stood every 5 s), and its three
+#     SAM sites (air_defence.gd) stand on the ground, spawned once the ground under them has loaded.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_range.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -36,7 +37,6 @@ func run() -> void:
 		await process_frame
 	var targets: Array = rg.placed.get("targets", [])
 	check(targets.size() == 5, "the bull and four strafe hulks (%d)" % targets.size())
-	check(rg.placed.get("sites", []).size() == 3, "three SAM sites (%d)" % rg.placed.get("sites", []).size())
 	var area: Array = ranges.ovda.area
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
@@ -62,3 +62,10 @@ func run() -> void:
 	for e in targets:
 		var g = tv.mission_ground(e.world)
 		check(g != null and absf(float(g) - e.world.z) < 1.0, "%s on the ground (%s, %.1f)" % [e.name, g, e.world.z])
+	# The sites stand once the ground under them has loaded (range.gd _sites_grounded), on that ground.
+	var sites: Array = rg.placed.get("sites", [])
+	check(sites.size() == 3, "three SAM sites (%d)" % sites.size())
+	for site in sites:
+		var e: Dictionary = site.ents[0]
+		var g = tv.mission_ground(e.world)
+		check(g != null and absf(float(g) - e.world.z) < 5.0, "%s on the ground (%s, %.1f)" % [e.name, g, e.world.z])

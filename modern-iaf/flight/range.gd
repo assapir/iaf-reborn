@@ -2,7 +2,7 @@
 # sim_flight.gd. Once the ground under the jet has loaded it stands the range's hulks on the ground (the bull at the
 # circle's centre and the strafe row, convoys.gd `vehicle`) and, when the mission asks for its threats
 # (`range_threats`), its SAM sites (air_defence.gd `spawn`). The positions are the compiled range's (sim.range: UTM
-# 36N, the mission frame).
+# 36N, the mission frame). The sites wait for the ground under them to load (_sites_grounded).
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -16,6 +16,8 @@ var threats := false
 ## What was placed (tests): {targets [entities], sites [site records]}; {} before.
 var placed := {}
 var _next_ground := 0.0
+## The sites still to place, once their ground has loaded (_sites_grounded).
+var _sites_due := false
 
 
 func _init(h: Node, range_spec: Dictionary, with_threats: bool) -> void:
@@ -28,6 +30,8 @@ func _init(h: Node, range_spec: Dictionary, with_threats: bool) -> void:
 func _process(_delta: float) -> void:
 	if placed.is_empty() and host.get("flight") != null and not host.waiting_for_ground and host.get("ai") != null:
 		place()
+	elif _sites_due and _sites_grounded():
+		_place_sites()
 	elif not placed.is_empty() and float(host.runtime.now) >= _next_ground:
 		# ponytail: the far ground's finer heights load as the jet nears; every 5 s re-stands the few hulks on them.
 		_next_ground = float(host.runtime.now) + 5.0
@@ -50,14 +54,27 @@ func place() -> Dictionary:
 		var ent: Dictionary = Convoys.vehicle(host, String(t.unit), key, FIRST_ID - i, at, float(t.heading), side)
 		ent.name = String(t.name)
 		placed.targets.append(ent)
-	if threats:
-		var ad: Node = AirDefence.of(host)
-		for s in spec.get("sites", []):
-			var ents: Array = ad.spawn(String(s.kind), Vector3(s.at[0], s.at[1], 0.0), float(s.heading))
-			if not ents.is_empty():
-				placed.sites.append(ad.site_of(ents[0]))
-	print("range %s: %d targets, %d sites" % [spec.get("id", ""), placed.targets.size(), placed.sites.size()])
+	_sites_due = threats and not spec.get("sites", []).is_empty()
+	if _sites_due and _sites_grounded():
+		_place_sites()
+	print("range %s: %d targets" % [spec.get("id", ""), placed.targets.size()])
 	return placed
+
+
+## Whether the ground under every site has loaded: a site stands its parts and sights from the height it is spawned
+## on, so it waits for that ground (the range lies 75 to 330 km from the home bases, beyond the first ground).
+func _sites_grounded() -> bool:
+	return spec.get("sites", []).all(func(s): return host.mission_ground(Vector3(s.at[0], s.at[1], 0.0)) != null)
+
+
+func _place_sites() -> void:
+	_sites_due = false
+	var ad: Node = AirDefence.of(host)
+	for s in spec.get("sites", []):
+		var ents: Array = ad.spawn(String(s.kind), Vector3(s.at[0], s.at[1], 0.0), float(s.heading))
+		if not ents.is_empty():
+			placed.sites.append(ad.site_of(ents[0]))
+	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])
 
 
 ## The point [x, y] on the ground (world).

@@ -560,7 +560,7 @@ checked. `data/ranges` is an input of the `sim-missions` stamp. In flight `moder
 hulks on the ground once the ground under the jet has loaded (`convoys.gd` `vehicle`: mission entities of the unit
 records, on the side against the player's, so the sensors, the weapons and the scorer take them as any ground unit),
 stands them again on the finer heights every 5 s as they load, and with `range_threats` spawns the sites
-(`air_defence.gd` `spawn`). The look is the existing models' on the existing ground. Checked by
+(`air_defence.gd` `spawn`) once the ground under them has loaded. The look is the existing models' on the existing ground. Checked by
 `sim::tests::the_ovda_range_compiles_inside_its_area` and `modern-iaf/tests/test_range.gd`.
 
 ## 6. Our damage scale

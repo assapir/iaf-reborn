@@ -8,27 +8,27 @@
       },
       "points": [
         {
-          "en": "Along the ridge",
-          "he": "לאורך הרכס",
+          "en": "Low, behind the terrain",
+          "he": "נמוך, מאחורי השטח",
           "hold": {
-            "en": "the ridge between the jet and the site",
-            "he": "הרכס בין המטוס לאתר"
+            "en": "the terrain between the jet and the site",
+            "he": "השטח בין המטוס לאתר"
           }
         },
         {
           "en": "Abeam the site",
           "he": "מול האתר",
           "hold": {
-            "en": "stay behind the ridge",
-            "he": "להישאר מאחורי הרכס"
+            "en": "at a lock: the site at 3 o'clock",
+            "he": "בנעילה: האתר בשעה 3"
           }
         },
         {
           "en": "Clear",
           "he": "הרחק מהאתר",
           "hold": {
-            "en": "out of its reach: 60 s or less in its sight",
-            "he": "מחוץ לטווחו: עד 60 שניות בשדה הראייה שלו"
+            "en": "past the site: 60 s or less in its sight",
+            "he": "אחרי האתר: עד 60 שניות בשדה הראייה שלו"
           }
         }
       ],
@@ -80,8 +80,8 @@
               45
             ],
             "r": 26,
-            "en": "the site's reach",
-            "he": "טווח האתר"
+            "en": "Site 2",
+            "he": "אתר 2"
           }
         ]
       }
@@ -96,24 +96,24 @@
           "en": "Run-in",
           "he": "כניסה",
           "hold": {
-            "en": "outside the site's reach",
-            "he": "מחוץ לטווח האתר"
+            "en": "25,000 ft, level, towards the site",
+            "he": "25,000 רגל, טיסה ישרה לעבר האתר"
           }
         },
         {
           "en": "Release",
           "he": "שחרור",
           "hold": {
-            "en": "level flight, the PRE target on the site",
-            "he": "טיסה ישרה, מטרת ה-PRE על האתר"
+            "en": "IN RNG, outside the reach",
+            "he": "IN RNG, מחוץ לטווח האתר"
           }
         },
         {
           "en": "Turn away",
           "he": "פנייה החוצה",
           "hold": {
-            "en": "away from the reach",
-            "he": "הרחק מהטווח"
+            "en": "at once, away from the site",
+            "he": "מיד, הרחק מהאתר"
           }
         },
         {
@@ -121,7 +121,7 @@
           "he": "פגיעה",
           "hold": {
             "en": "the site destroyed",
-            "he": "האתר מושמד"
+            "he": "האתר הושמד"
           }
         }
       ],
@@ -214,19 +214,30 @@
         "target": [
           {
             "en": "After this lesson you can read the threat display, tell a search from a lock and a launch, and drop chaff and flares against a launch, with no hit from the site.",
-            "he": "בסיום התרגול הזה תדעו לקרוא את צג האיומים, להבחין בין סריקה, נעילה ושיגור, ולשחרר מוץ ונורים בשיגור, תוך אפס פגיעות מהאתר."
+            "he": "בסיום התרגול הזה תדעו לקרוא את צג האיומים, להבחין בין סריקה, נעילה ושיגור, ולשחרר מוץ ונורים מול שיגור, תוך אפס פגיעות מהאתר."
           }
         ],
         "enemy": [
           {
-            "en": "Site 2, a Tor-M1 SAM site north-east of the bombing circle's centre: its radar searches, locks and fires.",
-            "he": "אתר 2, סוללת טילי Tor-M1 צפונית-מזרחית למרכז מעגל ההפצצה: המכ\"ם שלה סורק, נועל ומשגר."
+            "en": "Site 2, a Tor-M1 SAM site north-east of the bombing circle's centre: it searches with its radar, locks on and fires.",
+            "he": "אתר 2, סוללת Tor-M1 מצפון-מזרח למרכז מעגל ההפצצה: האתר סורק במכ\"ם, ננעל ומשגר."
           }
         ],
         "our_forces": [
           {
-            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
-            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+            "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
+            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
+            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "jets": [
+              "f35i"
+            ]
           }
         ],
         "weather_area": [
@@ -247,12 +258,23 @@
             "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1 במטווח עובדה."
           },
           {
-            "en": "Fly to steerpoint 1 and read the threat display on the way in ({key:113}): the site's symbol and its bearing. A search, a lock and a launch each look and sound different. At a launch drop chaff ({key:70}) and flares ({key:71}), then fly on through steerpoint 1 and out. MASTER ARM stays at OFF.",
-            "he": "יש לטוס לנקודת ציון 1 ולקרוא בדרך את צג האיומים ({key:113}): סמל האתר והכיוון אליו. סריקה, נעילה ושיגור נראים ונשמעים אחרת. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}), ולהמשיך דרך נקודת ציון 1 החוצה. MASTER ARM נשאר ב-OFF."
+            "en": "Fly to steerpoint 1 and watch the threat display, the round RWR scope left of the HUD, on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle and the launch tone. At a launch drop chaff ({key:70}) and flares ({key:71}), then fly on through steerpoint 1 and out. MASTER ARM stays at OFF.",
+            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, הצג העגול משמאל ל-HUD: סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב וצליל שיגור. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}) ולהמשיך דרך נקודת ציון 1 החוצה. MASTER ARM נשאר ב-OFF.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Fly to steerpoint 1 and watch the threat display, the TWD ({key:113}), on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle. At a launch drop chaff ({key:70}) and flares ({key:71}), then fly on through steerpoint 1 and out. MASTER ARM stays at OFF.",
+            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, ה-TWD ({key:113}): סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}) ולהמשיך דרך נקודת ציון 1 החוצה. MASTER ARM נשאר ב-OFF.",
+            "jets": [
+              "f35i"
+            ]
           },
           {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
@@ -263,8 +285,19 @@
         ],
         "signal": [
           {
-            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
-            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "jets": [
+              "f35i"
+            ]
           }
         ]
       },
@@ -291,7 +324,7 @@
         },
         {
           "en": "Back to {base}; full stop; shelter; shut down",
-          "he": "יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
@@ -344,8 +377,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and fly to steerpoint one, over the range.",
-              "he": "נמריא ונטוס לנקודת ציון 1, מעל המטווח."
+              "en": "Let's take off and fly to steerpoint one. On the way in, we keep an eye on the threat display.",
+              "he": "נמריא ונטוס לנקודת ציון 1. בדרך נעקוב אחרי צג האיומים."
             }
           ]
         },
@@ -356,8 +389,8 @@
           ],
           "lines": [
             {
-              "en": "Site 2 is up. Let's watch the threat display: a search, then a lock, then a launch. At a launch, chaff and flares, and we fly on out of its sight.",
-              "he": "אתר 2 פעיל. נעקוב אחרי צג האיומים: סריקה, אחר כך נעילה, ואחר כך שיגור. בשיגור נשחרר מוץ ונורים ונמשיך החוצה, מחוץ לשדה הראייה שלו."
+              "en": "We're inside Site two's reach. A square round its symbol means it has locked us; a flashing circle means a launch. At a launch, chaff and flares, and we fly on through and out.",
+              "he": "אנחנו בטווח של אתר 2. ריבוע סביב הסמל שלו: הוא ננעל עלינו; עיגול מהבהב: שיגור. בשיגור נשחרר מוץ ונורים ונמשיך דרך הנקודה החוצה."
             }
           ]
         },
@@ -403,20 +436,31 @@
         ],
         "target": [
           {
-            "en": "After this lesson you can fly past a SAM site out of its sight, with the terrain between you and it: no hit, and little time in its sight.",
-            "he": "בסיום התרגול הזה תדעו לטוס לצד סוללת טילים מחוץ לשדה הראייה שלה, כשהשטח מסתיר אתכם ממנה, תוך אפס פגיעות וזמן קצר בשדה הראייה שלה."
+            "en": "After this lesson you can fly past a SAM site out of its sight, with the terrain between you and it, and break its lock by flying across its line of sight: no hit, and little time in its sight.",
+            "he": "בסיום התרגול הזה תדעו לטוס לצד סוללת טילים מחוץ לשדה הראייה שלה, כשהשטח מסתיר אתכם ממנה, ולשבור את הנעילה שלה בטיסה בניצב לקו הראייה אליה, תוך אפס פגיעות וזמן קצר בשדה הראייה שלה."
           }
         ],
         "enemy": [
           {
-            "en": "Site 2, a Tor-M1 SAM site east of the route: its radar sees the jet whenever no terrain is in the way.",
-            "he": "אתר 2, סוללת טילי Tor-M1 ממזרח לנתיב: המכ\"ם שלה רואה את המטוס בכל פעם שאין שטח שמסתיר."
+            "en": "Site 2, a Tor-M1 SAM site east of the route. Its radar sees the jet whenever no terrain is in the way, and loses a jet that flies across its line of sight.",
+            "he": "אתר 2, סוללת Tor-M1 ממזרח לנתיב. מכ\"ם האתר רואה את המטוס בכל פעם שהשטח אינו מסתיר אותו, ומאבד מטוס שטס בניצב לקו הראייה אליו."
           }
         ],
         "our_forces": [
           {
-            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
-            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+            "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
+            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
+            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "jets": [
+              "f35i"
+            ]
           }
         ],
         "weather_area": [
@@ -438,12 +482,12 @@
           },
           {
             "diagram": "sam_masking",
-            "en": "From steerpoint 1 fly to steerpoint 2, keeping the terrain between the jet and Site 2. The time the site sees the jet is graded, and so is every hit. The threat display ({key:113}); chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
-            "he": "מנקודת ציון 1 יש לטוס לנקודת ציון 2 כשהשטח מסתיר את המטוס מאתר 2. הזמן שהאתר רואה את המטוס נבדק, וגם כל פגיעה. צג האיומים ({key:113}); בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
+            "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
           },
           {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
@@ -454,8 +498,19 @@
         ],
         "signal": [
           {
-            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
-            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "jets": [
+              "f35i"
+            ]
           }
         ]
       },
@@ -474,8 +529,8 @@
         },
         {
           "diagram": "sam_masking",
-          "en": "Steerpoint 2, with the terrain between the jet and the site",
-          "he": "יש לטוס לנקודת ציון 2 כשהשטח מסתיר את המטוס מהאתר",
+          "en": "Steerpoint 2, low behind the terrain; at a lock, the site at 3 or 9 o'clock",
+          "he": "יש לטוס נמוך לנקודת ציון 2 מאחורי השטח; בנעילה, האתר בשעה 3 או 9",
           "wait": {
             "en": "steerpoint 2 passed",
             "he": "נקודת ציון 2 נחצתה"
@@ -483,7 +538,7 @@
         },
         {
           "en": "Back to {base}; full stop; shelter; shut down",
-          "he": "יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
@@ -548,8 +603,8 @@
           ],
           "lines": [
             {
-              "en": "We're at the first steerpoint. Let's run north to steerpoint two, with the ridge between us and the site, and as little time in its sight as we can.",
-              "he": "הגענו לנקודת ציון 1. נטוס צפונה לנקודת ציון 2, כשהרכס מסתיר אותנו מהאתר, ונבלה כמה שפחות זמן בשדה הראייה שלו."
+              "en": "We're at the first steerpoint. Let's go down low and run north to steerpoint two, with the terrain between us and the site. If it locks us, we turn to put it at our three o'clock, and its radar loses us.",
+              "he": "הגענו לנקודת ציון 1. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא יינעל עלינו, נפנה עד שיהיה בשעה 3, והמכ\"ם שלו יאבד אותנו."
             }
           ]
         },
@@ -595,20 +650,31 @@
         ],
         "target": [
           {
-            "en": "After this lesson you can destroy a SAM site with GPS bombs released from outside its reach: the site destroyed, no hit, and little time in its sight.",
-            "he": "בסיום התרגול הזה תדעו להשמיד סוללת טילים בפצצות GPS שמשוחררות מחוץ לטווחה, תוך השמדת האתר, אפס פגיעות וזמן קצר בשדה הראייה שלו."
+            "en": "After this lesson you can destroy a SAM site with GPS bombs released from outside its reach, and turn away at once: the site destroyed, no hit, and little time in its sight.",
+            "he": "בסיום התרגול הזה תדעו להשמיד סוללת טילים בפצצות GPS בשחרור מחוץ לטווחה ולפנות מיד החוצה, תוך השמדת הסוללה, אפס פגיעות וזמן קצר בשדה הראייה שלה."
           }
         ],
         "enemy": [
           {
-            "en": "Site 2, a Tor-M1 SAM site: its radar searches, locks and fires at the jet in its reach.",
-            "he": "אתר 2, סוללת טילי Tor-M1: המכ\"ם שלה סורק, נועל ומשגר על המטוס בטווחה."
+            "en": "Site 2, a Tor-M1 SAM site: it searches with its radar, locks on and fires at a jet in its reach.",
+            "he": "אתר 2, סוללת Tor-M1: האתר סורק במכ\"ם, ננעל ומשגר על מטוס בטווחו."
           }
         ],
         "our_forces": [
           {
-            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
-            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+            "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
+            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
+            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "jets": [
+              "f35i"
+            ]
           }
         ],
         "weather_area": [
@@ -625,32 +691,32 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb and fly to steerpoint 1, south-west of the range and outside Site 2's reach; steerpoint 2 is on Site 2: the GPS bombs' PRE target.",
-            "he": "אחרי ההמראה יש לטפס ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח ומחוץ לטווח אתר 2; נקודת ציון 2 נמצאת על אתר 2: זו מטרת ה-PRE של פצצות ה-GPS."
+            "en": "After the take-off, climb to 25,000 ft and fly to steerpoint 1, south-west of the range and outside Site 2's reach; steerpoint 2 is on Site 2: the GPS bombs' PRE target.",
+            "he": "אחרי ההמראה יש לטפס ל-25,000 רגל ולטוס לנקודת ציון 1, מדרום-מערב למטווח ומחוץ לטווח אתר 2; נקודת ציון 2 נמצאת על אתר 2: זו מטרת ה-PRE של פצצות ה-GPS."
           },
           {
             "jets": [
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}), a GBU-31 selected ({key:65}), its PRE target ({key:206}) is steerpoint 2 on Site 2, MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש לעבור ל-A-G ({key:54}), לבחור GBU-31 ({key:65}), מטרת ה-PRE ({key:206}) היא נקודת ציון 2 על אתר 2, ולהעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}), a GBU-31 selected ({key:65}), its PRE target ({key:206}) is steerpoint 2 on Site 2, MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31. יש לעבור ל-A-G ({key:54}), לבחור GBU-31 ({key:65}), מטרת ה-PRE ({key:206}) היא נקודת ציון 2 על אתר 2, ולהעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "sam_strike",
-            "en": "The release on the site: approach from the south-west and release ({key:69}) in level flight before the jet is inside Site 2's reach, then turn away. The site's destruction is graded, and so are the hits and the time in its sight.",
-            "he": "שחרור על האתר: יש להתקרב מדרום-מערב ולשחרר ({key:69}) בטיסה ישרה לפני שהמטוס נכנס לטווח אתר 2, ואז לפנות החוצה. השמדת האתר נבדקת, וגם הפגיעות והזמן בשדה הראייה שלו."
+            "en": "The release: from steerpoint 1 fly level at 25,000 ft towards Site 2 and release ({key:69}) as soon as the HUD shows IN RNG. From that height IN RNG comes outside the site's reach, and its missile does not reach that high. Then turn away at once. The site's destruction is graded, and so are the hits and the time in its sight.",
+            "he": "השחרור: מנקודת ציון 1 יש לטוס ישר ב-25,000 רגל לעבר אתר 2 ולשחרר ({key:69}) ברגע שב-HUD מופיע IN RNG. מהגובה הזה IN RNG מופיע מחוץ לטווח האתר, והטיל שלו לא מגיע לגובה כזה. אחר כך יש לפנות מיד החוצה. השמדת האתר נבדקת, וכך גם הפגיעות והזמן בשדה הראייה שלו."
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
@@ -661,8 +727,19 @@
         ],
         "signal": [
           {
-            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
-            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "jets": [
+              "f35i"
+            ]
           }
         ]
       },
@@ -676,13 +753,13 @@
           }
         },
         {
-          "en": "Take-off; to steerpoint 1, south-west of the range",
-          "he": "יש להמריא ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח"
+          "en": "Take-off; climb to 25,000 ft; to steerpoint 1, south-west of the range",
+          "he": "יש להמריא, לטפס ל-25,000 רגל ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח"
         },
         {
           "diagram": "sam_strike",
-          "en": "Release on the PRE target from outside the reach; turn away",
-          "he": "יש לשחרר על מטרת ה-PRE מחוץ לטווח ולפנות החוצה",
+          "en": "Release on IN RNG, outside the reach; turn away at once",
+          "he": "יש לשחרר ב-IN RNG, מחוץ לטווח, ולפנות מיד החוצה",
           "wait": {
             "en": "the site destroyed",
             "he": "האתר הושמד"
@@ -690,7 +767,7 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
@@ -743,8 +820,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and fly to steerpoint one, south-west of the range.",
-              "he": "נמריא ונטוס לעבר נקודת ציון 1, מדרום-מערב למטווח."
+              "en": "Let's take off and climb to twenty-five thousand, towards steerpoint one, south-west of the range.",
+              "he": "נמריא ונטפס ל-25,000 רגל, לכיוון נקודת ציון 1, מדרום-מערב למטווח."
             }
           ]
         },
@@ -755,8 +832,8 @@
           ],
           "lines": [
             {
-              "en": "We're coming up on the site. Let's arm, select a GPS bomb, and release in level flight before we are inside its reach. Then we turn away and watch the site go.",
-              "he": "אנחנו מתקרבים לאתר. נחמש, נבחר פצצת GPS ונשחרר בטיסה ישרה לפני שנכנס לטווח שלו. אחר כך נפנה החוצה ונראה את האתר מושמד."
+              "en": "Here's the run-in point. Let's arm and select a GPS bomb: its target is the site. We stay level up here, release the moment the HUD shows in range, still outside its reach, and turn away at once.",
+              "he": "הגענו לנקודת הכניסה. נחמש ונבחר פצצת GPS: המטרה שלה היא האתר. נישאר ישר בגובה הזה, נשחרר ברגע שיופיע IN RNG ב-HUD, עוד מחוץ לטווח שלו, ונפנה מיד החוצה."
             }
           ]
         },
@@ -802,20 +879,31 @@
         ],
         "target": [
           {
-            "en": "After this lesson you can fly past a SAM site out of its sight by night, on the night picture: no hit, and little time in its sight.",
-            "he": "בסיום התרגול הזה תדעו לטוס בלילה לצד סוללת טילים מחוץ לשדה הראייה שלה, לפי תמונת הלילה, תוך אפס פגיעות וזמן קצר בשדה הראייה שלה."
+            "en": "After this lesson you can fly past a SAM site out of its sight by night, on the night picture, and break its lock by flying across its line of sight: no hit, and little time in its sight.",
+            "he": "בסיום התרגול הזה תדעו לטוס בלילה לצד סוללת טילים מחוץ לשדה הראייה שלה, לפי תמונת הלילה, ולשבור את הנעילה שלה בטיסה בניצב לקו הראייה אליה, תוך אפס פגיעות וזמן קצר בשדה הראייה שלה."
           }
         ],
         "enemy": [
           {
-            "en": "Site 2, a Tor-M1 SAM site east of the route: its radar sees the jet whenever no terrain is in the way, by night as by day.",
-            "he": "אתר 2, סוללת טילי Tor-M1 ממזרח לנתיב: המכ\"ם שלה רואה את המטוס בכל פעם שאין שטח שמסתיר, בלילה כמו ביום."
+            "en": "Site 2, a Tor-M1 SAM site east of the route. Its radar sees the jet whenever no terrain is in the way, by night as by day, and loses a jet that flies across its line of sight.",
+            "he": "אתר 2, סוללת Tor-M1 ממזרח לנתיב. מכ\"ם האתר רואה את המטוס בכל פעם שהשטח אינו מסתיר אותו, בלילה כמו ביום, ומאבד מטוס שטס בניצב לקו הראייה אליו."
           }
         ],
         "our_forces": [
           {
-            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
-            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+            "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
+            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
+            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "jets": [
+              "f35i"
+            ]
           }
         ],
         "weather_area": [
@@ -841,12 +929,12 @@
           },
           {
             "diagram": "sam_masking",
-            "en": "From steerpoint 1 fly to steerpoint 2, keeping the terrain between the jet and Site 2. The time the site sees the jet is graded, and so is every hit. The threat display ({key:113}); chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
-            "he": "מנקודת ציון 1 יש לטוס לנקודת ציון 2 כשהשטח מסתיר את המטוס מאתר 2. הזמן שהאתר רואה את המטוס נבדק, וגם כל פגיעה. צג האיומים ({key:113}); בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
+            "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
           },
           {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
@@ -857,8 +945,19 @@
         ],
         "signal": [
           {
-            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
-            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "jets": [
+              "f35i"
+            ]
           }
         ]
       },
@@ -877,8 +976,8 @@
         },
         {
           "diagram": "sam_masking",
-          "en": "Steerpoint 2, with the terrain between the jet and the site",
-          "he": "יש לטוס לנקודת ציון 2 כשהשטח מסתיר את המטוס מהאתר",
+          "en": "Steerpoint 2, low behind the terrain; at a lock, the site at 3 or 9 o'clock",
+          "he": "יש לטוס נמוך לנקודת ציון 2 מאחורי השטח; בנעילה, האתר בשעה 3 או 9",
           "wait": {
             "en": "steerpoint 2 passed",
             "he": "נקודת ציון 2 נחצתה"
@@ -886,7 +985,7 @@
         },
         {
           "en": "Back to {base}; full stop; shelter; shut down",
-          "he": "יש לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
@@ -951,8 +1050,8 @@
           ],
           "lines": [
             {
-              "en": "We're at the first steerpoint, in the dark. Let's run north to steerpoint two with the ridge between us and the site, and as little time in its sight as we can.",
-              "he": "הגענו לנקודת ציון 1, בחושך. נטוס צפונה לנקודת ציון 2, כשהרכס מסתיר אותנו מהאתר, ונבלה כמה שפחות זמן בשדה הראייה שלו."
+              "en": "We're at the first steerpoint, in the dark. Let's go down low and run north to steerpoint two, with the terrain between us and the site. If it locks us, we turn to put it at our three o'clock.",
+              "he": "הגענו לנקודת ציון 1, בחושך. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא יינעל עלינו, נפנה עד שיהיה בשעה 3."
             }
           ]
         },
@@ -1010,8 +1109,19 @@
         ],
         "our_forces": [
           {
-            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
-            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+            "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
+            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
+            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "jets": [
+              "f35i"
+            ]
           }
         ],
         "weather_area": [
@@ -1028,28 +1138,28 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb and fly to steerpoint 1, south-west of the range and outside Site 2's reach; steerpoint 2 is on Site 2: the GPS bombs' PRE target.",
-            "he": "אחרי ההמראה יש לטפס ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח ומחוץ לטווח אתר 2; נקודת ציון 2 נמצאת על אתר 2: זו מטרת ה-PRE של פצצות ה-GPS."
+            "en": "After the take-off, climb to 25,000 ft and fly to steerpoint 1, south-west of the range and outside Site 2's reach; steerpoint 2 is on Site 2: the GPS bombs' PRE target.",
+            "he": "אחרי ההמראה יש לטפס ל-25,000 רגל ולטוס לנקודת ציון 1, מדרום-מערב למטווח ומחוץ לטווח אתר 2; נקודת ציון 2 נמצאת על אתר 2: זו מטרת ה-PRE של פצצות ה-GPS."
           },
           {
             "jets": [
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}), a GBU-31 selected ({key:65}), its PRE target ({key:206}) is steerpoint 2 on Site 2, MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש לעבור ל-A-G ({key:54}), לבחור GBU-31 ({key:65}), מטרת ה-PRE ({key:206}) היא נקודת ציון 2 על אתר 2, ולהעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}), a GBU-31 selected ({key:65}), its PRE target ({key:206}) is steerpoint 2 on Site 2, MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31. יש לעבור ל-A-G ({key:54}), לבחור GBU-31 ({key:65}), מטרת ה-PRE ({key:206}) היא נקודת ציון 2 על אתר 2, ולהעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "sam_strike",
-            "en": "The strike on Site 2 with Site 3 close by: release the GPS bombs from outside Site 2's reach, and keep clear of Site 3's sight too. Chaff ({key:70}) and flares ({key:71}) at a launch.",
-            "he": "התקיפה על אתר 2 כשאתר 3 קרוב אליו: יש לשחרר את פצצות ה-GPS מחוץ לטווח אתר 2, ולהישאר גם מחוץ לשדה הראייה של אתר 3. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71})."
+            "en": "The strike on Site 2 with Site 3 close by: level at 25,000 ft, release the GPS bombs as soon as the HUD shows IN RNG, outside Site 2's reach, then turn away at once. Chaff ({key:70}) and flares ({key:71}) at a launch.",
+            "he": "התקיפה על אתר 2 כשאתר 3 קרוב אליו: בטיסה ישרה ב-25,000 רגל יש לשחרר את פצצות ה-GPS ברגע שב-HUD מופיע IN RNG, מחוץ לטווח אתר 2, ולפנות מיד החוצה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71})."
           },
           {
             "en": "This is a check ride: the instructor gives no calls in flight. An emergency you have already been taught may come, unannounced.",
@@ -1057,7 +1167,7 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
@@ -1068,8 +1178,19 @@
         ],
         "signal": [
           {
-            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
-            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "jets": [
+              "f16d",
+              "f16i"
+            ]
+          },
+          {
+            "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "jets": [
+              "f35i"
+            ]
           }
         ]
       },
@@ -1083,13 +1204,13 @@
           }
         },
         {
-          "en": "Take-off; to steerpoint 1, south-west of the range",
-          "he": "יש להמריא ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח"
+          "en": "Take-off; climb to 25,000 ft; to steerpoint 1, south-west of the range",
+          "he": "יש להמריא, לטפס ל-25,000 רגל ולטוס לעבר נקודת ציון 1, מדרום-מערב למטווח"
         },
         {
           "diagram": "sam_strike",
-          "en": "The strike on Site 2, clear of Site 3's sight",
-          "he": "יש לתקוף את אתר 2 בלי להיכנס לשדה הראייה של אתר 3",
+          "en": "The strike on Site 2: release on IN RNG, turn away",
+          "he": "יש לתקוף את אתר 2: שחרור ב-IN RNG ופנייה מיד החוצה",
           "wait": {
             "en": "the site destroyed",
             "he": "האתר הושמד"
@@ -1097,7 +1218,7 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"

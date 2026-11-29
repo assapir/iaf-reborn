@@ -3,9 +3,9 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
-- **Phases 5 and 8, air-to-ground and threats: everything but the texts (2026-11-29, the user: "ok do everything
-  beside the text, I will do it"; [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12,
-  §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
+- **Phases 5 and 8, air-to-ground and threats (2026-11-29, the user: "ok do everything beside the text, I will do
+  it", then "go with opus agnet on phases 5 and 8 wording and fix where you think it should";
+  [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12, §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
   a full sortie to the Ovda range: a mission per jet (menu ids 3511–3553, 3811–3853), the lesson files' structure
   (the briefing's sections, the Lesson tab's steps, the calls' triggers, five diagrams' geometry), the graded items
   measured from the recording, check rides 5 and 8, with their briefings, Lesson tab steps, calls, graded items'

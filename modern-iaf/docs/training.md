@@ -1615,16 +1615,20 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 |--------|------|-----------|----------|---------------------|--------|
 | 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks | the bull | `sam_hits` |
 | 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
-| 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2 at 4,200 m, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target) | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
+| 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
 | 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
 | 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats` |
 
 - **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
   one part of the site destroyed.
+- **Lesson 8.3's run-in** is at 7,600 m (25,000 ft), above the Tor-M1's 6 km height (`site.rs`): from there a
+  GBU-31 is IN RNG about 12 km from the site at the route's 800 km/h (13 km at 900 km/h) ([../../docs/weapons.md](../../docs/weapons.md) §13.3), outside the
+  launch range of a Medium crew (about 11 km). `modern-iaf/tests/test_strike_sam_flown.gd` flies it for each jet:
+  the release on IN RNG, the turn away, no launch at the jet, the site destroyed and the three items graded.
 - **Not graded:** the countermeasures of lesson 8.1 (the plan's "chaff and flares"): the recording has no
   countermeasure event, so 8.1 grades the hits only.
-- **The diagrams** (§16.5): `sam_masking` (the run past a site out of its sight, its reach a zone) and `sam_strike`
-  (the release from outside the reach, the bomb's path).
+- **The diagrams** (§16.5): `sam_masking` (the run past a site low behind the terrain, the turn that puts it at 3 o'clock at a
+  lock; the site a zone) and `sam_strike` (the release on IN RNG, the turn away, the bomb's path).
 - **The calls:** as phase 5's.
 
 `modern-iaf/tests/test_course_range_lessons.gd` checks both phases' content for each jet, loads

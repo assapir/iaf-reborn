@@ -23,13 +23,13 @@
     {
       "lat": 29.99,
       "lon": 34.77,
-      "alt_m": 4200,
+      "alt_m": 7600,
       "speed_kmh": 800
     },
     {
       "lat": 30.14,
       "lon": 34.91,
-      "alt_m": 3600,
+      "alt_m": 7600,
       "speed_kmh": 800,
       "target": true
     }
@@ -54,7 +54,7 @@
     "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
     "range": "the one range of every course by Ovda (data-formats.md §5.2); its sites picked by name (range_threats): Site 2; the S-300 left out, its reach covers the home bases",
     "loadout": "two GBU-31 on the target steerpoint (no pre: the route's target steerpoint is their PRE target)",
-    "route": "steerpoint 1 the run-in, about 21 km south-west of Site 2 at 4,200 m, outside its reach; steerpoint 2 on Site 2 at 3,600 m, the target steerpoint: the GPS bombs' PRE target",
+    "route": "steerpoint 1 the run-in, about 21 km south-west of Site 2, and steerpoint 2 on Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m (25,000 ft): above the Tor's 6 km height, so a GBU-31 is IN RNG at about 12 km, outside its launch range (inferred from gps.rs Kit::lar and site.rs; flown by tests/test_strike_sam_flown.gd)",
     "training.checklist": "the jet's whole checklist card (data/checklists), its items a lesson must ask for included",
     "training.time_budget_s": "the start-up, the taxi, the flight to the range (from Ramon about 75 km, Nevatim 125 km, Ramat David 330 km), the passes and the way home with time to spare (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
