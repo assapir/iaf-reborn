@@ -113,11 +113,25 @@ func _fly_lesson(unit: String, key: String) -> void:
 	var what := "%s %s" % [unit, key]
 	var tv := await _start("%s_%s" % [unit, key.replace(".", "_")])
 	var addon: Node = tv.addon
-	var card = addon.card
-	var calls: Array = addon.rules.calls
-	if "startup" in calls:
+	if "startup" in addon.rules.calls:
 		await _call(tv, "startup")
 	Engine.time_scale = TIME_SCALE
+	await work_card(tv, what)
+	var done := await _until(tv, func(): return not addon.result.is_empty(), 60.0)
+	check(done and bool(addon.result.get("pass", false)), "%s: a Pass (%s)" % [what, addon.result.get("reasons")])
+	for g in addon.result.get("graded", []):
+		check(String(g.grade) in GOOD, "%s: %s %s (%s)" % [what, g.id, g.grade, g.get("flown")])
+	Engine.time_scale = 1.0
+
+
+## The card worked from its current item to its end (each item by its controls, the tower's radio check before the
+## power goes off where the lesson calls it), the throttle to OFF and the power off by their switches; stops when the
+## lesson's result comes.
+func work_card(tv: Node, what: String) -> void:
+	var addon: Node = tv.addon
+	var card = addon.card
+	var calls: Array = addon.rules.calls
+	var unit: String = addon.plane
 	var checked := false
 	for n in 80:
 		await frames(1)
@@ -151,11 +165,6 @@ func _fly_lesson(unit: String, key: String) -> void:
 		if tv.cockpit.power == 0 or not addon.result.is_empty():
 			break
 		await _click_control(tv, sw, _moves(tv, sw))
-	var done := await _until(tv, func(): return not addon.result.is_empty(), 60.0)
-	check(done and bool(addon.result.get("pass", false)), "%s: a Pass (%s)" % [what, addon.result.get("reasons")])
-	for g in addon.result.get("graded", []):
-		check(String(g.grade) in GOOD, "%s: %s %s (%s)" % [what, g.id, g.grade, g.get("flown")])
-	Engine.time_scale = 1.0
 
 
 ## The radio menu's radio check, and the tower's answer.

@@ -49,14 +49,21 @@ Each figure has a source in the mission's `sources` (`"training.time_budget_s"` 
 | `end_hold_s` | a fail shows its reason this long before the debrief (a pass: the flight pauses for Continue or Debrief, §9) | the same | 5 s | inferred: time to see the result before the debrief |
 | `goals` | the debrief items the sheet shows, in order (§4) | the same | `[]` / `["runway", "liftoff_speed", "reference_speed", "max_centreline_offset", "tower_calls"]` | — (not a figure) |
 | `heading_tolerance_deg` | — | ± from the runway heading | 10° | inferred |
-| `empty_kg` | — | gross weight = this + the recorded fuel | F-16: 8,573 kg; F-35I: 13,290 kg | F-16C Block 50 / 52[^w-f16]; F-35A[^w-f35]; the IAF jets' own weights inferred the same |
+| `empty_kg` | — | gross weight = this + the recorded fuel in a recording without the lift-off's `mass_kg` (older ones) | F-16: 8,573 kg; F-35I: 13,290 kg | F-16C Block 50 / 52[^w-f16]; F-35A[^w-f35]; the IAF jets' own weights inferred the same |
 | `takeoff_kt` | — | reference take-off speed by gross weight: `[[kg, kt], …]`, linear between, held at the ends | F-16: [[9072, 130], [21772, 214]]; F-35I: [[13290, 165]] | F-16: 70 kt + 3 kt per 1000 lb[^bms]; F-35: about 165 kt[^wn] |
 
 The two take-off speed sources are weak (a forum post quoting a pilot's rule, a news photo page); no public flight
 manual gives the F-16's or the F-35's take-off speeds by weight (open). Checked once more against them on
 2026-11-02: at 30,000 lb the rule gives 160 kt, and the forum's figures (rotate at 170 kt with an air-to-air load,
 180 kt heavy[^bms]) lie 10–20 kt above it, as the rotation 10–15 kt before the take-off speed implies (inferred). The
-reference speed is a debrief number only; no rule fails on it.
+reference speed of a take-off mission is a debrief number only; no rule fails on it.
+
+The course grades the lift-off against its own reference (`liftoff_speed_error`, §16.6): each jet's
+`course.takeoff_kt` in its aircraft definition is the 6-DoF model's lift-off at military power with the pull from
+110 kt to 12° of pitch, the earliest it lifts (inferred; `crates/iaf-flight/tests/sixdof.rs`
+`takeoff_reference_is_the_model_s_lift_off` keeps them within 5 kt). The Barak: 147 kt at 9,072 kg, 197 kt at
+21,772 kg; the Sufa: 147 kt and 199 kt; the Adir: 153 kt at 13,290 kg, 181 kt at 21,568 kg, 202 kt at 29,000 kg.
+The forum's rule lies 16 kt under the model light, and below the model's earliest lift-off no pilot can fly it.
 
 ### 3.0 Every mission: fail at once
 Since 2026-11-08 (the user's Mac play test: a crash in the start-up still passed) any of these ends a training
@@ -251,7 +258,7 @@ a shorter stop is part of the taxi); the roll from its start (§3.2 on the missi
 | `roll_length` | m | the roll's start to the lift-off, along the centreline |
 | `runway_left` | m | from the lift-off to the far end's runway start |
 | `rotation_speed`, `liftoff_speed` | kt | true airspeed (the recorder's) |
-| `gross_weight`, `reference_speed` | kg, kt | `empty_kg` + fuel at the lift-off; `takeoff_kt` at that weight |
+| `gross_weight`, `reference_speed` | kg, kt | the jet's mass at the lift-off (the lift-off event's `mass_kg`; an older recording: `empty_kg` + fuel); `takeoff_kt` at that weight |
 | `gear_up_height`, `gear_up_time` | m, s | the first airborne sample with the gear up: height above the terrain, time after the lift-off |
 | `roll_heading_deviation`, `max_centreline_offset` | deg, m | the largest over the roll |
 | `tower_calls` | — | the `radio` events |
@@ -556,6 +563,22 @@ through each turn: off the pavement fails, §3.0), the roll on the centreline, t
 gear up, the debrief's goals), each ending in Pass, and a crash in the Sufa's start-up ending it at once in a Fail
 with the crash first. `-- --jet f16i` / `-- --only startup` narrow it. Item F adds the front end, Hebrew, the
 temp-root run and the other platforms.
+
+`modern-iaf/tests/_training_sweep.gd` (a probe, not a test; `tools/training_sweep.sh OUT [jet:lesson …]` runs it once
+per jet and lesson, `JOBS` at a time) flies a course lesson's mission from its cold start with a scripted pilot: lessons
+1.1 and 1.2 by the card; the others the card to AFTER START, the taxi call, BEFORE TAXI, the taxi to the holding point
+and, past phase 1, BEFORE TAKEOFF, the line-up, the take-off, `SWEEP_SECONDS` (1800) on the NAV autopilot along the route to its last steerpoint and
+the overhead pattern on the autopilot to a stop (the take-off at military power, rotating 10 kt before the
+reference speed, at ×1; the rest at the game's highest time compression, ×4); then the taxi back and the card to the shutdown, and the flight ended
+into the debrief. The tower's call the menu marks is made as it comes, and the radio call (the tower's or the AWACS') the lesson's
+next instructor call waits on. A wingman's lesson (`start.seat` past 1) is started and shut down on its spot: the
+probe's taxi and line-up are the lead's; `test_formation_lessons.gd` flies 4.1 and 4.2 end to end. Each lesson prints one `SWEEP` line: the live
+result, the instructor's calls said and the first not said with its tests (the calls come in order), the grades live
+and of the recording with the autopilot column cleared (the samples the autopilot flies are left out live), the sortie,
+the debrief page in English and Hebrew and the record's lesson; `SWEEP-CALLS` the calls' timeline. `SWEEP_LANG=he`
+flies in Hebrew, `SWEEP_KEEP` keeps the recordings. `SWEEP-VERDICT` sums it up: "ok", or the crash, lines without
+Hebrew, a missing debrief page or record, the items Unsatisfactory in the recording and the first call not said. What the autopilot cannot fly (the circuit after the instructor's
+demonstration, the formation slots, the tanker, the fights) stays with each phase's own test (§16).
 
 `./start-modern-iaf -- --mission <id>` flies one mission at once (`modern-iaf/flight/fly.gd`), then shows its debrief: 2011 / 2012 Ramon
 start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim.
@@ -1133,7 +1156,7 @@ comes from; null for an item of the whole flight), the debrief's pin; `comment`,
 | `tower_calls` | the % of the mission's `calls` made (the recording's `radio` events) |
 | `startup_time` | the time from the start to idle (60 % RPM) with the avionics up, s; placed where the later of the two came |
 | `ins_aligned` | 1 when the INS step reached NAV aligned before the taxi (moving 10 m), else 0; a jet whose lesson asks for no `ins` item (the F-35I): its self test's end |
-| `taxi_speed` | the highest ground speed on the ground, kt; placed at it |
+| `taxi_speed` | the highest ground speed on the ground off the runways (a take-off roll and a landing roll-out are no taxi), kt; placed at it |
 | `night_lighting` | 1 when the night items the mission asks for (`interior_lights`, `hmd_night`) are ticked, else 0 |
 | `awacs_checkin` | 1 when the first request to the AWACS was the check-in (`awacs:checkin`), else 0 |
 | `vector_heading_error` | each vector the AWACS gave (the heading in its answer): the mean distance of the jet's heading from it in the air, 30 to 90 s after it or to the next request; the mean over the vectors, deg (the times inferred) |
@@ -1163,7 +1186,8 @@ section is flown on the ground: its `landed` sections (the shutdown) open on the
 30 m of the spot it started from, and in a lesson with a `runway` (a taxi out and back) only once it has left the
 spot. A card item with `"lesson": true` (the night lighting: the F-16s' `interior_lights`, the F-35I's `hmd_night`)
 is only on a lesson's card that asks for it; elsewhere, and in the manuals, it is left out. The throttle to OFF with
-the engine running is the shutdown a lesson teaches when its `checklist` holds `throttle_off` (`Watch::step_fault`):
+the engine running is the shutdown a lesson teaches when its card holds `throttle_off`: its `checklist` names it, or
+it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`):
 no fault while the card's item to do now is `throttle_off`, so the lesson goes on; a cut-off earlier in the lesson,
 and any elsewhere, still fails the mission (§7.2).
 
@@ -1279,9 +1303,9 @@ the final's angle of attack, the slow flight's speed and the corner speed.
 
 | Jet | Empty mass | Take-off speed | Final AoA | Slow flight | Corner speed |
 |---|---|---|---|---|---|
-| F-16D Barak | 8,573 kg[^w-f16] | 130 kt at 9,072 kg to 214 kt at 21,772 kg[^bms] | 13° (the flight manual, p. 2-23) | 200 kt (inferred) | 355 kt (the game's, [docs/guides/f16.md](../../docs/guides/f16.md)) |
-| F-16I Sufa | as the Barak's (inferred) | as the Barak's | 13° | 200 kt (inferred) | 385 kt (the game's with full fuel, [docs/guides/f16i.md](../../docs/guides/f16i.md)) |
-| F-35I Adir | 13,290 kg[^w-f35] | 165 kt[^wn] | 13° (inferred: the 6-DoF's final) | 200 kt (inferred) | 360 kt (inferred: no F-35 figure is published, open) |
+| F-16D Barak | 8,573 kg[^w-f16] | 147 kt at 9,072 kg to 197 kt at 21,772 kg (the model's lift-off, inferred; §3) | 13° (the flight manual, p. 2-23) | 200 kt (inferred) | 355 kt (the game's, [docs/guides/f16.md](../../docs/guides/f16.md)) |
+| F-16I Sufa | as the Barak's (inferred) | 147 kt at 9,072 kg to 199 kt at 21,772 kg (the model's lift-off, inferred) | 13° | 200 kt (inferred) | 385 kt (the game's with full fuel, [docs/guides/f16i.md](../../docs/guides/f16i.md)) |
+| F-35I Adir | 13,290 kg[^w-f35] | 153 kt empty, 181 kt at 21,568 kg, 202 kt at 29,000 kg (the model's lift-off, inferred; WION's about 165 kt[^wn] between the first two) | 13° (inferred: the 6-DoF's final) | 200 kt (inferred) | 360 kt (inferred: no F-35 figure is published, open) |
 
 The samples the instructor flies (the player's autopilot on: the demonstration) are left out. Each item carries the sample it was flown at for the debrief's marker: the lift-off for the take-off's items, the worst touchdown for the landing's, the highest load, the failure's start. In a check ride an item only emergency lessons grade, not flown, is left out (`Course::emergency_only`: an airborne fire gives no abort to grade). Every figure below is
 inferred.
@@ -1289,7 +1313,7 @@ inferred.
 | Item | Measured |
 |---|---|
 | `max_centreline_offset` | the pilot's first take-off roll, from its start to the lift-off: the largest distance off the centreline |
-| `liftoff_speed_error` | the lift-off's speed against the jet's take-off speed at its gross mass |
+| `liftoff_speed_error` | the lift-off's calibrated airspeed against the jet's take-off speed at its mass as flown (the lift-off event's `mass_kg`: the jet's own empty mass, the fuel and the stores; an older recording: the course's empty mass and the fuel) |
 | `gear_up_time` | from the lift-off to the gear up |
 | `touchdown_distance`, `landing_centreline`, `sink_rate` | each touchdown on a runway of the base, the worst: from the threshold, off the centreline, the sink rate |
 | `pattern_altitude_error` | on the initial to the runway in use (2 to 6 NM before its threshold, within 1.5 km of its centreline, on its heading within 30°, the gear up: the call engine's `initial`, §17.2): the largest distance from 1,500 ft above the field's elevation |
@@ -1664,8 +1688,8 @@ the wind) along its centreline and across it. Every figure is inferred.
 | `start` | always: the lesson's start |
 | `idle` | the engine at 60 % RPM or more (the idle, §3.1) |
 | `aligned` | the INS aligned with the avionics on |
-| `hold_point` | on the ground, stopped (below 3 kt), within 150 m of the lineup point and off the runway |
-| `lined_up` | on the ground, stopped on the runway's first half, on its heading within 30° |
+| `hold_point` | on the ground, stopped (below 3 kt), within 150 m of the lineup point and not yet on the runway past the holding point (more than 50 m short of the lineup point: Nevatim's holding point lies on the centreline, §3.3's rule) |
+| `lined_up` | on the ground, stopped on the runway's first half no more than 50 m short of the lineup point, on its heading within 30° |
 | `initial` | in the air on the extended centreline 2 to 6 NM out, within 1.5 km of it, on the runway's heading within 30° |
 | `over_runway` | in the air over the runway, within 500 m of its centreline |
 | `downwind` | in the air on the reciprocal heading within 30°, 500 m to 4 km abeam the runway |

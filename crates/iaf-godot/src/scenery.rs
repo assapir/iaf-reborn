@@ -136,7 +136,9 @@ impl IafScenery {
     /// `far_light`: Far towns = Light (docs/scenery.md §3.1); `colours` as `colours()`.
     #[func]
     fn prepare(i: i64, j: i64, colours: i64, detailed: bool, far_light: bool) {
+        let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
+            let _busy = busy;
             let b = build(i, j, self::colours(colours), detailed, far_light);
             // A cell dropped meanwhile keeps nothing.
             if SCENERY.read().unwrap().cell(i, j).is_some() {

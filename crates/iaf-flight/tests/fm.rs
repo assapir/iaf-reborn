@@ -565,3 +565,63 @@ fn overhead_pattern_on_the_sixdof() {
         assert!(t.0 > -100.0 && s.0 < 2800.0 && s.1.abs() < 22.0, "{name}: on the runway {t:?} {s:?}");
     }
 }
+
+#[test]
+fn overhead_pattern_joined_fast() {
+    // The instructor's pattern joined at 550 kt (the autopilot sent home from a route's end at cruise speed): the Barak
+    // at Ramat David 9.5 km out, 1.1 km right of the centreline and crossing it at 13°, at 1,500 ft. It flies the steps
+    // to the downwind and lands. (In the game a jet joining so, from a route's end, reached the leg to the break point
+    // past it and circled it for 13 minutes, 2026-11-29: a point passed abeam now ends that leg, `Leg::Ka` in the
+    // overhead.)
+    use iaf_flight::airbase::Airbase;
+    use iaf_flight::autopilot::{Autopilot, Config, OVERHEAD, Waypoint};
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own") };
+    let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let b = bases.iter().find(|b| b.name == "David").unwrap().clone();
+    let z = b.lineup[2] as f64;
+    let (rs, rc) = (b.runway_deg as f64).to_radians().sin_cos();
+    // (m along the runway from the lineup, m right of the centreline, m up)
+    let at = |along: f64, right: f64, up: f64| {
+        Vec3::new(b.lineup[0] as f64 + along * rs + right * rc, b.lineup[1] as f64 + along * rc - right * rs, z + up)
+    };
+    let i = at(-OVERHEAD.initial as f64, 0.0, OVERHEAD.height);
+    let h = (b.runway_deg as f64 + 13.0).to_radians();
+    let st = Start {
+        position: at(-9_500.0, 1_100.0, OVERHEAD.height),
+        heading: h as f32,
+        velocity: Vec3::new(h.sin() * 286.0, h.cos() * 286.0, 0.0),
+        ..start()
+    };
+    let (p, e) = iaf_flight::load_with(&dir, "F-16", DataSet::Original).unwrap();
+    let mut fm = Fm::start("F-16", p, e, st);
+    let mut ap = Autopilot::new(Config::default());
+    ap.bases = vec![b.clone()];
+    ap.route = vec![Waypoint { x: i.x, y: i.y, z: i.z, t: 0.0, action: 7 }];
+    ap.overhead = true;
+    ap.player_flare = true;
+    ap.player_mode(&mut fm, 2, 0);
+    let mut steps = Vec::new();
+    let mut landed = false;
+    for _ in 0..600 * 60 {
+        let landing = ap.stage().starts_with("landing");
+        if let Fm::SixDof(s) = &mut fm {
+            s.set_ground_height(z as f32);
+            s.ap_landing = landing;
+        }
+        ap.step(&mut fm, &|_: f64, _: f64| z as f32);
+        fm.step(1.0 / 60.0);
+        let s = fm.state();
+        assert!(s.crashed.is_none(), "crashed ({:?}) in {}", s.crashed, ap.stage());
+        if let Some(n) = ap.phase().filter(|_| landing)
+            && steps.last() != Some(&n)
+        {
+            steps.push(n);
+        }
+        if s.on_ground && s.speed < 2.0 {
+            landed = true;
+            break;
+        }
+    }
+    println!("joined fast: steps {steps:?}, landed {landed}");
+    assert!(steps.contains(&7) && landed, "the downwind and the landing ({steps:?})");
+}

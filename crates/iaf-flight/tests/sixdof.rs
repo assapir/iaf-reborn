@@ -330,12 +330,17 @@ fn take_off(throttle: f32) -> (f64, f64) {
 
 /// [`take_off`] for any jet `j`.
 fn take_off_jet(j: Jet, throttle: f32) -> (f64, f64) {
+    take_off_at(j, throttle, 170.0)
+}
+
+/// [`take_off_jet`] with the pull at `rotate_kt`.
+fn take_off_at(j: Jet, throttle: f32, rotate_kt: f64) -> (f64, f64) {
     let mut f = flight(j, 0.0, 0.0, false);
     let x0 = f.state().position.y;
     let mut rotate = false;
     for _ in 0..60 * 60 {
         let s = f.state();
-        rotate |= s.speed as f64 >= 170.0 * KT;
+        rotate |= s.speed as f64 >= rotate_kt * KT;
         let pull = if rotate { (0.15 * (12.0 - s.pitch.to_degrees())).clamp(-1.0, 1.0) } else { 0.0 };
         let c = iaf_flight::Controls { throttle, stick_y: pull, gear_down: true, ..f.controls() };
         f.set_controls(iaf_flight::Controls { brakes: false, ..c });
@@ -372,6 +377,25 @@ fn sim_jets_take_off_rolls_between_the_sacs() {
         let (ft, kt) = take_off_jet(j, 1.0);
         println!("{}: lift-off at {kt:.0} kt after {ft:.0} ft ({:.0} m)", j.name, ft * FT);
         assert!((1_250.0..=2_380.0).contains(&ft), "{}: {ft} ft", j.name);
+    }
+}
+
+#[test]
+fn takeoff_reference_is_the_model_s_lift_off() {
+    // The training course's reference take-off speed by weight (each sim jet's airframe.json `course.takeoff_kt`,
+    // modern-iaf/docs/training.md §2) is the model's lift-off at military power with the pull from 110 kt to 12°: the
+    // earliest it lifts (an earlier pull does not lift it sooner), so a pilot who rotates 10 kt before it lifts off
+    // near it (lesson 2.1's `liftoff_speed_error`, ±15 kt). Within 5 kt at each of the table's weights.
+    let planes = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shared/extra/planes");
+    for (j, id) in [(jets::all()[0], "f16"), (jets::all()[1], "f16i"), (jets::all()[2], "f35i")] {
+        let def: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(planes.join(id).join("airframe.json")).unwrap()).unwrap();
+        for p in def["course"]["takeoff_kt"].as_array().unwrap() {
+            let (kg, kt) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+            let (_, lift) = take_off_at(j.at_weight(kg / 0.453_592_37), 0.74, 110.0);
+            println!("{} at {kg} kg: lift-off {lift:.0} kt, the reference {kt} kt", j.name);
+            assert!((lift - kt).abs() <= 5.0, "{} at {kg} kg: {lift} kt against {kt}", j.name);
+        }
     }
 }
 

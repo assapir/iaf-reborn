@@ -9,7 +9,7 @@
   "canopy_deg": 34,
   "rcs": { "front_m2": 1.2, "side_m2": 6.0, "rear_m2": 3.0, "store_m2": 0.5 },
   "receptacle": [-0.4, 0.0, 0.9],
-  "course": {"empty_kg": 8573, "takeoff_kt": [[9072, 130], [21772, 214]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 355},
+  "course": {"empty_kg": 8573, "takeoff_kt": [[9072, 147], [21772, 197]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 355},
   "notes": {
     "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on a side photo of an F-16AM with its canopy up (the frame's lower edge 32.7 deg over the sill's 2.5 deg, seen a little from ahead; Wikimedia Commons, F-16 Vipers NL Air Force Days 9320352297), matched on the Barak from the same camera (modern-iaf/tests/_canopy_shot.gd SHOT_FOV)",
     "receptacle": "on the spine's centreline behind the canopy (T.O. 1F-16A-1 p. 1-79): read off the model, 0.9 m behind the canopy's aft end on the spine's top (inferred)",
@@ -21,7 +21,7 @@
     "hud_3d": "the 3D cockpit's HUD (tools/f16d/cockpit3d.py HUDS): the Block 50's",
     "cockpit_3d": "the 3D cockpit (Extras Cockpit: 3D), the Barak's and the Sufa's: tools/f16d/cockpit3d.py from the FlightGear F-16",
     "course.empty_kg": "the F-16D's empty weight, 18,900 lb (Wikipedia, F-16 specifications; modern-iaf/docs/training.md [^w-f16]), as the take-off missions",
-    "course.takeoff_kt": "70 kt + 3 kt per 1000 lb (Falcon BMS forum, after the manual's charts; training.md [^bms]) at 20,000 lb (9,072 kg) and 48,000 lb (21,772 kg), linear between",
+    "course.takeoff_kt": "the 6-DoF Barak's lift-off at military power with the pull from 110 kt to 12 deg (crates/iaf-flight/tests/sixdof.rs takeoff_reference_is_the_model_s_lift_off; inferred): 147 kt at 9,072 kg, 197 kt at 21,772 kg, linear between. The forum's 70 kt + 3 kt per 1000 lb lies 16 kt under it light (training.md [^bms])",
     "course.final_aoa_deg": "13 deg on final (T.O. GR1F-16CJ-1 section II, Normal landing, p. 2-23; modern-iaf/manuals f16/ch2/landing.typ)",
     "course.slow_kt": "the high-AoA lesson's slow flight (inferred: well below the pattern's 300 kt, above the final's speed)",
     "course.corner_kt": "the corner speed at 9 g, about 355 kt in the game (docs/guides/f16.md; the real jet about 330-350 kt)"

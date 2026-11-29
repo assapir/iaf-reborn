@@ -2008,8 +2008,11 @@ func _cockpit_note(text: String) -> void:
 
 ## Subtitle console (FUN_0044a060): wrapped at the last space before 40 characters, first letter
 ## upper-cased; the newest 14 lines are shown (drawn by the cockpit HUD layer). `until`: the line's last clip (ours,
-## Modern IAF's band shows the line while it plays; radio.gd cue_subtitle).
-func _on_subtitle(text: String, until: Node = null) -> void:
+## Modern IAF's band shows the line while it plays; radio.gd cue_subtitle). Untyped: a queued line's last clip can be
+## freed before its first starts (a typed Node argument fails on the freed instance); then the band's own time.
+func _on_subtitle(text: String, until = null) -> void:
+	if not is_instance_valid(until):
+		until = null
 	# FUN_0044a060: first letter upper-cased, wrapped at the last space before 40 characters.
 	var t := text
 	if t == "" or not text_messages:
@@ -2737,7 +2740,10 @@ func _record(st: Dictionary, delta: float) -> void:
 	var air := not bool(st.on_ground)
 	if air != _log_air:
 		_log_air = air
-		_log_event(st, {"event": "lift-off"} if air else {"event": "touchdown", "sink_ms": snappedf(-_log_vs, 0.01)})
+		var e := {"event": "lift-off"} if air else {"event": "touchdown", "sink_ms": snappedf(-_log_vs, 0.01)}
+		if air and st.has("mass_kg"):
+			e["mass_kg"] = snappedf(float(st.mass_kg), 1.0)  # the course's lift-off reference by weight (training.rs)
+		_log_event(st, e)
 	if air:
 		_log_vs = float(st.get("vs_fpm", 0.0)) * 0.3048 / 60.0
 	var ap: int = autopilot.mode if autopilot != null else 0

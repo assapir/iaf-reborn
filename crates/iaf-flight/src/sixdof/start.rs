@@ -666,7 +666,8 @@ impl Start {
     /// length (the knob's mode as it started) and whether it is done.
     pub fn ins_status(&self, s: &StartSpec) -> (f64, f64, bool) {
         let ran = self.ins_at.map_or(0.0, |a| (self.t - a).clamp(0.0, self.ins_need.max(0.0)));
-        (ran, self.ins_need, self.ins_aligned || self.ins_done(s))
+        // A jet without an alignment step (the F-35I: `ins_align_s` 0) counts as aligned, as `avionics` does.
+        (ran, self.ins_need, s.ins_align_s <= 0.0 || self.ins_aligned || self.ins_done(s))
     }
 
     /// The knob at a position where the INS runs its alignment on (STOR HDG, NORM, NAV, IN FLT ALIGN).
@@ -1056,6 +1057,8 @@ mod tests {
         tick(&mut st, 91.0);
         assert!(st.ins_done(&JFS));
         assert_eq!(st.ins_status(&JFS), (90.0, 90.0, true));
+        // The F-35I has no alignment to wait for: aligned from the start (the instructor's `aligned` test).
+        assert!(Start::default().ins_status(&IPP).2);
         // The JFS off during the crank stops it; main power off stops it too.
         let mut st = Start::default();
         st.press(&JFS, "main_power").unwrap();

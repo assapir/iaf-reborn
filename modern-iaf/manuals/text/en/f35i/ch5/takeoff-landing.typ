@@ -13,7 +13,7 @@ In an accident in 2020 a jet held 202 kt on its approach, about 50 kt too fast, 
 The technique and the limits are open. In formation the wingman flies on the upwind side when the crosswind is above 5 kt#afi[paragraph 3.27.1.2].
 
 #in-sim[
-  - *Take-off.* The pedals steer the nose wheel. Ease the stick back at about 165 kt (@cold-start-takeoff).
+  - *Take-off.* The pedals steer the nose wheel. Ease the stick back about 10 kt before the take-off speed, about 170 kt at a full internal load (@cold-start-takeoff).
   - *Approach.* At 13° angle of attack and 36,000 lb the jet flies about 152 kt; the speed follows the weight. The flaperons droop by themselves with the gear handle down.
   - *Ground effect, wind and gusts.* Modelled as for every jet of the sim: the jet floats a little near the runway, and the wind moves it.
   - #term("Not modelled"): the F-35's own landing aids and control laws on the approach.

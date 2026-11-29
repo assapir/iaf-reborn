@@ -58,10 +58,13 @@ enum Job {
     /// The towns' glow over every cell.
     Glow,
 }
-static QUEUE: LazyLock<Mutex<Sender<Job>>> = LazyLock::new(|| {
-    let (tx, rx) = channel::<Job>();
+/// A job of the lights thread, counted busy from its sending (workers.rs).
+type Queued = (Job, crate::workers::Busy);
+/// The lights thread's queue.
+static QUEUE: LazyLock<Mutex<Sender<Queued>>> = LazyLock::new(|| {
+    let (tx, rx) = channel::<Queued>();
     std::thread::spawn(move || {
-        while let Ok(job) = rx.recv() {
+        while let Ok((job, _busy)) = rx.recv() {
             match job {
                 Job::Block(b, mesh) => {
                     let made = make(b, mesh);
@@ -107,7 +110,7 @@ pub fn want_glow(dir: &str) {
         IafCityLights::open(dir.into());
     }
     if !GLOW_ASKED.swap(true, Ordering::Relaxed) {
-        let _ = QUEUE.lock().unwrap().send(Job::Glow);
+        let _ = QUEUE.lock().unwrap().send((Job::Glow, crate::workers::Busy::start()));
     }
 }
 
@@ -215,7 +218,7 @@ impl IafCityLights {
     fn request(bi: i64, bj: i64, mesh: i64) {
         // The thread lives as long as the process (a std thread: nothing for Godot's pool to wait for at quit).
         let mesh = mesh.clamp(0, SHARES.len() as i64 - 1) as usize;
-        let _ = QUEUE.lock().unwrap().send(Job::Block((bi, bj), mesh));
+        let _ = QUEUE.lock().unwrap().send((Job::Block((bi, bj), mesh), crate::workers::Busy::start()));
     }
 
     /// The requested block: {} while it is made; {retry: true} when the terrain under it was not loaded (request
@@ -246,7 +249,7 @@ impl IafCityLights {
     #[func]
     fn request_glow() {
         GLOW_ASKED.store(true, Ordering::Relaxed);
-        let _ = QUEUE.lock().unwrap().send(Job::Glow);
+        let _ = QUEUE.lock().unwrap().send((Job::Glow, crate::workers::Busy::start()));
     }
 
     /// The towns' glow once made, else {}: {bytes: one per square (R8, row 0 north), w, h, x0: west edge, y1: north

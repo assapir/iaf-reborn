@@ -246,7 +246,9 @@ impl IafSetup {
     #[func]
     fn update_finish(pid: i64, app: GString) {
         let app = app.to_string();
+        let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
+            let _busy = busy;
             if iaf_setup::update::wait_exit(pid as u32, 300.0) {
                 iaf_setup::update::cleanup(app.as_ref());
             }
@@ -283,7 +285,9 @@ impl IafSetup {
         let jobs = self.jobs.clone();
         let stop = self.job_stop.clone();
         jobs.lock().unwrap().insert(job.clone(), None);
+        let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
+            let _busy = busy;
             let r = std::panic::catch_unwind(|| -> serde_json::Value {
                 // "preview#2": the kind before '#', the rest tells runs of the same kind apart.
                 match (job.split('#').next().unwrap_or_default(), args.as_slice()) {
@@ -627,7 +631,9 @@ impl IafSetup {
             .flatten();
         self.cancel = Arc::new(AtomicBool::new(false));
         let (shared, cancel) = (self.shared.clone(), self.cancel.clone());
+        let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
+            let _busy = busy;
             let sink = Sink(shared.clone(), prefix, file);
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| body(&sink, &cancel)));
             let mut sh = shared.lock().unwrap();

@@ -1136,10 +1136,12 @@ pub struct Watch {
 
 impl Watch {
     /// A start-up step's fault as this run counts it: the throttle to OFF with the engine running (`cutoff`'s
-    /// `shutdown`) is the shutdown a lesson asks for when its card holds `throttle_off` and the card's item to do now
-    /// (`current`) is it (training.md §16.2), no fault (""); any other fault stands, a cut-off earlier in the lesson too.
+    /// `shutdown`) is the shutdown a lesson asks for when its card holds `throttle_off` (its `checklist` names it, or a
+    /// lesson that names none flies the whole card) and the card's item to do now (`current`) is it (training.md
+    /// §16.2), no fault (""); any other fault stands, a cut-off earlier in the lesson too.
     pub fn step_fault<'a>(&self, step: &str, fault: &'a str, current: &str) -> &'a str {
-        let asked = self.rules.checklist.iter().any(|i| i == "throttle_off");
+        let whole_card = matches!(self.rules.kind, Kind::Lesson { .. }) && self.rules.checklist.is_empty();
+        let asked = whole_card || self.rules.checklist.iter().any(|i| i == "throttle_off");
         let taught = step == "cutoff" && fault == "shutdown" && asked && current == "throttle_off";
         if taught { "" } else { fault }
     }
@@ -1870,12 +1872,6 @@ fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -
                 r.checklist.iter().filter(|i| course::NIGHT_ITEMS.contains(&i.as_str())).collect();
             whole((!asked.is_empty()).then(|| if asked.iter().all(|i| ticked(i)) { 1.0 } else { 0.0 }))
         }
-        // ponytail: every sample on the ground counts; a lesson with a take-off roll needs the roll left out.
-        // Placed at the fastest sample.
-        "taxi_speed" => {
-            let k = (0..s.len()).filter(|k| s[*k].on_ground).max_by(|a, b| s[*a].speed_kt.total_cmp(&s[*b].speed_kt));
-            (k.map(|k| s[k].speed_kt), k)
-        }
         "awacs_checkin" => whole(Some(awacs_checkin(f))),
         "vector_heading_error" => whole(vector_heading_error(f)),
         "tanker_contact_time" => whole(tanker_contact_time(f)),
@@ -2291,6 +2287,17 @@ fn failures(f: &Flight) -> Vec<(String, usize)> {
         .collect()
 }
 
+/// The jet's mass (kg) at the lift-off at sample `lift` as flown: the lift-off event's `mass_kg` (its empty mass, the
+/// fuel and the stores); None in a recording without it.
+fn liftoff_mass(f: &Flight, lift: usize) -> Option<f64> {
+    let s = &f.samples;
+    f.events
+        .iter()
+        .filter(|e| e["event"] == "lift-off")
+        .find(|e| sample_of(s, e).abs_diff(lift) <= 2)
+        .and_then(|e| e["mass_kg"].as_f64())
+}
+
 /// The sample at event `e`'s time (the first at or after it; the last after the recording's end).
 fn sample_of(s: &[Sample], e: &Value) -> usize {
     let t = e["t"].as_f64().unwrap_or(s[0].t);
@@ -2343,7 +2350,11 @@ fn flown(
         }
         "liftoff_speed_error" => {
             let (Some((lift, _)), Some(fig)) = (takeoff, fig) else { return none };
-            at(Some(s[lift].speed_kt - interpolate(&fig.takeoff_kt, fig.empty_kg + s[lift].fuel_kg)), lift)
+            // The jet's mass at the lift-off as flown (its event's `mass_kg`: the jet's own empty mass, the fuel and the
+            // stores), else the course's empty mass and the fuel; calibrated, as the reference (the model's lift-off at
+            // sea level): Ramon's 2,100 ft adds 3 % true.
+            let kg = liftoff_mass(f, lift).unwrap_or(fig.empty_kg + s[lift].fuel_kg);
+            at(Some(kcas(&s[lift]) - interpolate(&fig.takeoff_kt, kg)), lift)
         }
         "gear_up_time" => {
             let Some((lift, _)) = takeoff else { return none };
@@ -2480,6 +2491,13 @@ fn flown(
             let Some(i) = after("flameout").next() else { return none };
             at(Some(if touchdowns().any(|(_, k, _)| k > i) { 1.0 } else { 0.0 }), i)
         }
+        // On the ground off the runways (a take-off roll or a landing's roll-out on a runway end's heading is no taxi).
+        "taxi_speed" => worst(
+            s.iter()
+                .enumerate()
+                .filter(|(_, x)| own(x) && x.on_ground && field.on(x).is_none())
+                .map(|(i, x)| (x.speed_kt, i)),
+        ),
         _ => none,
     }
 }
@@ -2833,7 +2851,7 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
             Some(_) => {}
         }
     }
-    let gross = t.empty_kg + s[lift].fuel_kg;
+    let gross = liftoff_mass(f, lift).unwrap_or(t.empty_kg + s[lift].fuel_kg);
     let reference = interpolate(t.takeoff_kt, gross);
     let used = runway_used(t.base, [s[roll].x, s[roll].y], [s[lift].x, s[lift].y]);
     let max = |g: &dyn Fn(&Sample) -> f64| rolls.iter().map(g).fold(0.0, f64::max);
@@ -3427,6 +3445,11 @@ mod tests {
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(50.0));
         f2.samples[20].power = Some(2);
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(100.0));
+        // The taxi speed: the landing's roll-out on the runway is no taxi; a taxi off it is.
+        let td_roll = Sample { t: 301.0, speed_kt: 140.0, ..f2.samples[f2.samples.len() - 1].clone() };
+        f2.samples.push(td_roll);
+        f2.samples.push(Sample { t: 400.0, x: x + 500.0, y: y + 500.0, speed_kt: 18.0, ..ground.clone() });
+        assert_eq!(flown(&f2, "taxi_speed", &field, None).0, Some(18.0));
         let came = vec![("gen_epu".to_string(), 5)];
         // A failure's minute: the altitude held from its start.
         f2.samples[6].alt_m = f2.samples[5].alt_m.map(|a| a - 30.0);
@@ -3948,6 +3971,21 @@ mod tests {
         assert_eq!(d.to_json()["strings"]["he"]["no_taxi_clearance"], "הסעה ללא אישור הסעה מהמגדל.");
     }
 
+    /// The lesson's shutdown is no fault at the card's throttle_off, in a lesson whose checklist names it (1.2) and in
+    /// one that names none (2.1: the whole card); elsewhere and earlier it stands.
+    #[test]
+    fn a_lesson_shutdown_at_its_card_item_is_no_fault() {
+        let data = data();
+        let open = |m: &str| Watch::open(&data.join(format!("missions/{m}.json")), &data.join("airbases")).unwrap();
+        for m in ["f16i_ground_engine", "f16i_pattern_first_flight", "f35i_air_to_air_drone"] {
+            let w = open(m);
+            assert_eq!(w.step_fault("cutoff", "shutdown", "throttle_off"), "", "{m}: the card's shutdown");
+            assert_eq!(w.step_fault("cutoff", "shutdown", "gear_up"), "shutdown", "{m}: a cut-off before it");
+            assert_eq!(w.step_fault("starter", "no_fuel", "throttle_off"), "no_fuel", "{m}: another fault");
+        }
+        assert_eq!(open("ramon_takeoff").step_fault("cutoff", "shutdown", "throttle_off"), "shutdown", "no lesson");
+    }
+
     #[test]
     fn a_wrong_runway_warns_lined_up_and_fails_at_the_roll() {
         let data = data();
@@ -4257,6 +4295,15 @@ mod tests {
         assert_eq!(j["graded"][1]["comment"], c.item("checklist_items").unwrap().comments.as_ref().unwrap()["above"]);
         assert!(j["graded"][1]["tip"].is_null() && j["graded"][1]["at"].is_null());
         assert_eq!(j["strings"]["he"]["grade_below"], "מתחת לממוצע");
+    }
+
+    #[test]
+    fn the_liftoff_mass_is_its_events() {
+        let at = |t: f64, on_ground: bool| Sample { t, on_ground, ..Default::default() };
+        let mut f = Flight { samples: vec![at(0.0, true), at(1.0, true), at(2.0, false)], ..Default::default() };
+        assert_eq!(liftoff_mass(&f, 2), None, "an older recording");
+        f.events.push(json!({"t": 2.0, "event": "lift-off", "mass_kg": 14333.0}));
+        assert_eq!(liftoff_mass(&f, 2), Some(14333.0));
     }
 
     #[test]

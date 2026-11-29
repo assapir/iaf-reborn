@@ -728,6 +728,25 @@ mod tests {
             println!("{jet}: {wp} steerpoints passed, speed ≥ {kt:.0} kt, α ≤ {amax:.1}°, altitude ±{dz:.0} m");
             assert_eq!(wp, pts.len(), "{jet}: the route flown");
             assert!(kt > 300.0 && amax < 15.5, "{jet}: {kt} kt, α {amax}°");
+            // Past the last steerpoint, passed in a 45° bank: the wings levelled and the height held.
+            let st = Start { roll: 45f32.to_radians(), ..st };
+            let (params, env) = iaf_flight::load_in(&dir, jet, DataSet::Original, &mut Blocks::new()).unwrap();
+            let mut fm = Fm::start(jet, params, env, st);
+            fm.set_controls(iaf_flight::Controls { throttle: 0.8, gear_down: false, flaps: 0.0, ..fm.controls() });
+            ap.route = vec![Waypoint { x: 0.0, y: 300.0, z: ALT, t: 1.4, action: 3 }];
+            ap.player_mode(&mut fm, 2, 0);
+            let mut passed = None;
+            for k in 0..(90 * 60) {
+                ap.step(&mut fm, &g);
+                fm.step(1.0 / 60.0);
+                if passed.is_none() && ap.stage() == "nav (passed)" {
+                    passed = Some(k);
+                }
+            }
+            let s = fm.state();
+            assert!(passed.is_some_and(|k| k < 20 * 60), "{jet}: the steerpoint passed ({passed:?})");
+            let (roll, dz) = (s.roll.to_degrees(), s.position[2] - ALT);
+            assert!(s.crashed.is_none() && roll.abs() < 5.0 && dz.abs() < 300.0, "{jet}: roll {roll}°, {dz} m");
         }
         std::fs::remove_dir_all(&dir).ok();
     }

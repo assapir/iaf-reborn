@@ -33,7 +33,14 @@ func _init(s: Node, lesson: String, jet: String, runway: String, startup_known: 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if calls == null or host.flight == null or _t < EVERY_S:
+	if _t >= EVERY_S:
+		poll()
+
+
+## The flight's state read now and its calls said (sim_flight.gd _finish: the call the lesson's end brings, said before
+## the pass's pause).
+func poll() -> void:
+	if calls == null or host.flight == null:
 		return
 	_t = 0.0
 	var st: Dictionary = host.flight.state()

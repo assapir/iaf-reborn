@@ -425,18 +425,22 @@ impl Calls {
         let agl = s.alt_ft - self.elevation_ft;
         let stopped = s.speed_kt < STOPPED_KT;
         let on_runway = cross <= r.width / 2.0 && (0.0..=r.length()).contains(&along);
+        // On the runway past the holding point, HOLDING_POINT_MARGIN_M short of the lineup point at most (training.rs
+        // `clearance`'s rule: Nevatim's holding point lies on the centreline, 86 m short of its lineup point).
+        let l = r.lineup(k);
+        let entered =
+            on_runway && along >= (l[0] - e[0]) * d[0] + (l[1] - e[1]) * d[1] - crate::training::HOLDING_POINT_MARGIN_M;
         match t {
             Test::Start => true,
             Test::Idle => s.rpm >= IDLE_RPM,
             Test::Aligned => s.ins_aligned,
             Test::HoldPoint => {
-                let l = r.lineup(k);
                 let near = (s.x - l[0]).hypot(s.y - l[1])
                     <= crate::training::HOLDING_POINT_M + crate::training::HOLDING_POINT_MARGIN_M;
-                s.on_ground && stopped && near && !on_runway
+                s.on_ground && stopped && near && !entered
             }
             Test::LinedUp => {
-                s.on_ground && stopped && on_runway && along < r.length() / 2.0 && off <= crate::training::LINED_UP_DEG
+                s.on_ground && stopped && entered && along < r.length() / 2.0 && off <= crate::training::LINED_UP_DEG
             }
             Test::Initial => {
                 air && (-INITIAL_M[1]..=-INITIAL_M[0]).contains(&along) && cross <= INITIAL_CROSS_M && off <= LEG_DEG
@@ -783,6 +787,28 @@ mod tests {
             "shelter",
         ];
         assert_eq!(flown, want);
+    }
+
+    /// Nevatim's holding point lies on 26L's centreline, 86 m short of the lineup point (its taxi-out path's last leg
+    /// runs down the runway): stopped there is the hold, not lined up; at the lineup point it is lined up.
+    #[test]
+    fn a_holding_point_on_the_runway_is_the_hold() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases");
+        let bases = crate::sim_bases::load(&dir).unwrap();
+        let nv = crate::sim_bases::by_name(&bases, "Nevatim").unwrap();
+        let mut c = Calls::open("ground.cockpit", "f35i", nv, "26L", false).unwrap();
+        c.elevation_ft = 0.0;
+        let (l, d, hdg) = (c.runway.lineup(c.end), c.runway.dir(c.end), c.runway.heading(c.end));
+        let at = |back: f64| Now {
+            on_ground: true,
+            x: l[0] - d[0] * back,
+            y: l[1] - d[1] * back,
+            heading: hdg,
+            ..Now::default()
+        };
+        let (hold, lined) = (Test::of("hold_point").unwrap(), Test::of("lined_up").unwrap());
+        assert!(c.holds(&hold, &at(86.0)) && !c.holds(&lined, &at(86.0)), "at the holding point");
+        assert!(!c.holds(&hold, &at(0.0)) && c.holds(&lined, &at(0.0)), "at the lineup point");
     }
 
     /// The downwind and the final turn lie on the runway end's circuit side: left of Nevatim's 26L, right of its 08R

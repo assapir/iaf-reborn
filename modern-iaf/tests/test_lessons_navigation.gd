@@ -133,8 +133,8 @@ func _route(jet: String) -> void:
 
 
 ## A copy of the recording `path` with its autopilot column cleared: the route the autopilot flew, graded as the
-## pilot's.
-func _pilot_flown(path: String) -> String:
+## pilot's; every other value as recorded.
+static func _pilot_flown(path: String) -> String:
 	var lines := FileAccess.get_file_as_string(path).split("\n")
 	var head = JSON.parse_string(lines[0])
 	var k: int = head.columns.find("ap_mode")
@@ -143,6 +143,9 @@ func _pilot_flown(path: String) -> String:
 		var v = JSON.parse_string(l) if l != "" else null
 		if v is Array and k >= 0:
 			v[k] = 0
+			# JSON's numbers parse as floats: the whole ones written back whole (an integer column, the power's, read
+			# as a float is no integer to the scorer).
+			v = v.map(func(x): return int(x) if x is float and x == roundf(x) and absf(x) < 1e15 else x)
 			l = JSON.stringify(v)
 		out.append(l)
 	var copy := path.get_basename() + "-pilot.jsonl"

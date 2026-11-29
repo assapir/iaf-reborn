@@ -1119,6 +1119,8 @@ func _finish(d: Dictionary) -> void:
 	# flies on end_hold_s (the radio's last line said), with nothing over the view (the user, 25 Nov 2026: only radio
 	# over the flight), then ends into the debrief, which names the reason.
 	if d["pass"]:
+		if instructor != null and instructor.is_inside_tree():
+			instructor.poll()  # the lesson's last call (its end's) queued before the pause waits on the speech
 		var snd = host.get("sounds")
 		if snd is Object and snd.has_method("phrase_cue") and snd.get("silenced") != true:
 			snd.phrase_cue(_accomplished)

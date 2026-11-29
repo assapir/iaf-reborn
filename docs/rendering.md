@@ -580,6 +580,19 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
     1 run in 37, so 30 clean runs make a natural hang unlikely but do not prove it gone; the shim test does.
 
   The guide shots (`crates/iaf-setup/src/guides.rs`) still stop a process 30 s after its RESULT and keep its pictures.
+- **Threads at exit.** The extension's own threads build the scenery's cells (`IafScenery.prepare`, a thread each), the
+  city lights' blocks and the road mask (one queue thread each). Godot unloads the library after its last deinit
+  stage. A job still running then runs on in unmapped code: on Windows the quit from a flight a few seconds old ended
+  in an access violation after the log's last line (exit code −1073741819, the event log's faulting module
+  `iaf_godot.dll_unloaded`; 2026-11-29, one quit in three on the PC). Each job holds a `workers::Busy` while it runs
+  (`crates/iaf-godot/src/workers.rs`); the last deinit stage (Scene) waits until none runs, 10 s at most, then 50 ms for
+  the thread's way back into its queue. A job counts from its sending. The setup wizard's threads count too (the run,
+  its background checks, the update's clean-up): a quit in the middle of a setup step cancels the run
+  (`setup_wizard.gd` `_exit_tree`), and the step ends at its next item. A queue thread idle in its `recv` is not woken
+  again. A job still running after the 10 s (a setup step between its items, the update's wait for the old copy to
+  quit) runs in mapped code to the end: in the game, not the editor (which reloads the library), the extension pins
+  itself at its Scene init (`workers::pin`: Windows `GetModuleHandleExW` with the PIN flag, Unix `dlopen` with
+  `RTLD_NODELETE`), so Godot's unload leaves it mapped and the thread ends with the process.
 - **The menus.** The preload's terrain runs 2 decode tasks (the flight's 4). A Fly while the flight scene or its
   first frame's art is still loading waits over menu frames (`ready_to_fly`), not in one frame.
 
@@ -2641,7 +2654,8 @@ The camera's place in the deck sets the look (`Weather.update` → `blend()`), s
 - No rain falls above the base: the drops and the canopy drops thin out over the base's blend.
 - **The floor** (Clouds Original, every tier): a flat opaque square 400 km wide at the deck's top under the camera,
   seen from above only (`deck_floor.gdshader`). It hides the ground under the deck. Its lumps are the original's
-  overcast cloud texture (Cloud256_5) read at 9 km, 2.2 km and 600 m, never finer than its mip level 2 (§2): the
+  overcast cloud texture (Cloud256_5; Modern IAF, without the 1998 art: seamless simplex noise of 256 texels with
+  Cloud256_5's alpha spread, mean 0.73 and sd 0.135, `Weather.own_floor`) read at 9 km, 2.2 km and 600 m, never finer than its mip level 2 (§2): the
   9 km scale as broad swells; the two smaller folded about the art's mean alpha (0.73) into cells, rounded lumps with
   soft troughs along the mean's contours, as stratocumulus tops seen from above. The art's alpha has 16 levels (flat
   terraces with steps between them), so it is read as the 1998 layer's smoothing does (four bilinear taps half a

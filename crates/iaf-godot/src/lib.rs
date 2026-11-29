@@ -47,6 +47,7 @@ mod surface;
 mod tanker;
 mod training;
 mod ufc;
+mod workers;
 mod world;
 
 struct IafExtension;
@@ -55,6 +56,10 @@ struct IafExtension;
 unsafe impl ExtensionLibrary for IafExtension {
     fn on_stage_init(stage: InitStage) {
         if stage == InitStage::Scene {
+            // In the game the library stays loaded to the end: a job still running at the quit (workers.rs).
+            if !godot::classes::Engine::singleton().is_editor_hint() {
+                workers::pin();
+            }
             // After godot-rust's own hook (the message and its file:line): the stack into the game log too, so a
             // player's log shows where a Rust panic came from (the release build keeps the function names).
             let prev = std::panic::take_hook();
@@ -68,10 +73,12 @@ unsafe impl ExtensionLibrary for IafExtension {
         }
     }
 
-    fn on_stage_deinit(_stage: InitStage) {
-        // The extension's last stage; Godot deletes its display server after it (exit_wake.rs).
-        #[cfg(target_os = "linux")]
-        if _stage == InitStage::Scene {
+    fn on_stage_deinit(stage: InitStage) {
+        // The extension's last stage: its threads' jobs done before Godot unloads it (workers.rs); Godot deletes its
+        // display server after it (exit_wake.rs).
+        if stage == InitStage::Scene {
+            workers::drain();
+            #[cfg(target_os = "linux")]
             exit_wake::start();
         }
     }

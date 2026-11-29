@@ -2721,6 +2721,11 @@ impl Autopilot {
                 {
                     l.stick(0.0, 0.0);
                     *f = None;
+                } else if f.is_none() && l.real.is_some() && level_wings(&mut l, 0.0035) == Leaf::Done {
+                    // Ours, on the 6-DoF ([`Laws::real`]): past its last waypoint the jet is flown wings level. The
+                    // centred stick held the bank it passed the point in: the Barak on NAV past a lesson's only
+                    // steerpoint at 45° bank spiralled into the sea at 650 kt (2026-11-29).
+                    l.stick(0.0, 0.0);
                 }
             }
             Loop::Dogchase => match self.target {
@@ -3909,7 +3914,20 @@ impl Landing {
                 }
                 r
             }
-            Leg::Ka(i, speed, r) => ka(l, pt[i], speed, r),
+            Leg::Ka(i, speed, r) => {
+                // Ours, the overhead on the 6-DoF: its 150 m capture lies inside a 45° turn's circle, so a point passed
+                // abeam within two turns' radius ends the leg (the Barak, sent to the initial from a route's end,
+                // circled the break point at 300 kt for 13 minutes, 2026-11-29).
+                let p = pt[i];
+                let th = track(&l.v);
+                let ahead = (p[0] - pos[0]) * th[0] + (p[1] - pos[1]) * th[1];
+                let radius = (l.v.speed as f64).powi(2) / 9.81;
+                if self.overhead && l.real.is_some() && ahead < 0.0 && dist2(pos, p[0], p[1]) < 2.0 * radius {
+                    Leaf::Done
+                } else {
+                    ka(l, p, speed, r)
+                }
+            }
             Leg::Turn(to, from, lim, vt, down) => {
                 *period = 0.2;
                 let mut climb = down.map_or(0.0, |j| {

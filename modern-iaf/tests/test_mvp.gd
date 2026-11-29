@@ -40,6 +40,11 @@ const ROTATE_KT := {"f16i": 155.0, "f16": 140.0, "f35i": 160.0}
 const CLIMB_PITCH := 10.0
 
 var out := ""
+## The back stick at the rotation speed (_roll).
+var rotate_stick := 0.5
+## The take-off's throttle and the rotation speed (_roll; a rotation speed 0: ROTATE_KT's).
+var takeoff_throttle := 1.0
+var rotate_kt := 0.0
 var fly_gd: GDScript
 
 
@@ -1259,8 +1264,9 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 	var dir := Vector2(sin(deg_to_rad(hdg)), cos(deg_to_rad(hdg)))
 	tv.brakes = false
 	tv.flight.set_switch("parking_brake", 0)  # a ground start is held by it
-	tv.throttle = 1.0
+	tv.throttle = takeoff_throttle
 	tv._throttle_event()
+	var rotate_at: float = rotate_kt if rotate_kt > 0.0 else ROTATE_KT[id]
 	var t0: float = tv._sim_time
 	var gear_at := INF
 	var gear_up_at := INF
@@ -1303,7 +1309,7 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 		if st.on_ground:
 			resettled = resettled or lift_kt >= 0.0
 			_drive_roll(tv, _bearing_err(tv, lineup + dir * (along + 300.0)))
-			tv.scripted_stick = Vector2(0, 0.5 if float(st.speed_kt) > ROTATE_KT[id] else 0.0)
+			tv.scripted_stick = Vector2(0, rotate_stick if float(st.speed_kt) > rotate_at else 0.0)
 		else:
 			if gear_at == INF:
 				gear_at = tv._sim_time + 2.0
@@ -1320,7 +1326,7 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 		await process_frame
 	Engine.time_scale = scale
 	check(
-		lift_kt >= ROTATE_KT[id] and not resettled,
+		lift_kt >= rotate_at and not resettled,
 		(
 			"%s: on the wheels until the rotation, off once (first airborne at %.0f kt, back on the ground %s)"
 			% [id, lift_kt, resettled]

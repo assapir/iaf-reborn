@@ -226,13 +226,18 @@ approach and the float before touchdown steer to the centreline with a damped la
   ([modern-iaf/docs/flight-model.md](../modern-iaf/docs/flight-model.md) §9.6). The original model's circuit is the
   one above, with every switch. LEVEL and NAV on the 6-DoF fly the same path law and bank limit: the bank and the g
   stay inside the lift of 15° α ([ai.md](ai.md) "A jet on Modern IAF's 6-DoF").
+- **NAV past its last waypoint on Modern IAF's 6-DoF** (ours): the jet is flown wings level and its pitch to the
+  horizon (`level_wings`, the ground watch on), the HUD's NAV still lit. The original model's NAV centres the stick
+  there; on the 6-DoF a centred stick holds the bank the waypoint was passed in, a spiral into the ground.
 
 **Ours, the overhead pattern (Modern IAF's instructor).** With `Autopilot::overhead` set (`IafFlight.ap_set_overhead`;
 the 1998 game never sets it) LandingCL flies the overhead pattern in place of the circuit: the initial along the
 centreline, a level 180° break over the touchdown zone, the downwind at least 1 NM abeam, a descending 180° base turn onto the
 final 1 NM out, then the same final, flare and StopPlane. The step numbers keep their meaning (7 the gear, 11 the turn
 to final, 13 the final). Points, figures and sources: [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md)
-§14.
+§14. On the 6-DoF the legs to the break point and to the downwind's end (their 150 m capture lies inside a
+45° turn's circle) also end once the point is behind the jet within two turns' radius: a jet that reached the leg past
+the point (sent home from a route's end at cruise speed) would circle it for good.
 
 **Ours, the circuit's side (Modern IAF's bases).** The original's circuit and the overhead turn left. A base whose
 iaf.ibx runway end is right-hand (`PatternSide=R`, `Airbase::pattern_right`; Modern IAF's Nevatim on its 08 ends) flies

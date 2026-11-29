@@ -129,7 +129,7 @@ The take-off is flown from memory. It is not on the card.
 + Get the take-off clearance.
 + Set full power: #key("Throttle military power"), or #key("Afterburner stage 2") with a heavy load.
 + Keep the jet on the centreline with the rudder.
-+ #idx("Lift-off speed")At about 165 kt (the sim's figure; the real jet's lift-off speed is open), ease the stick back and let the jet fly off.
++ #idx("Lift-off speed")At about 170 kt, 10 kt before the take-off speed (the sim's: about 181 kt at a full internal load; the real jet's lift-off speed is open), ease the stick back and let the jet fly off.
 + When the jet climbs, go on with the next phase.
 
 === After take-off <cold-start-after-takeoff>

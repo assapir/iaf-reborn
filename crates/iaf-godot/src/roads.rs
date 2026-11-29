@@ -109,14 +109,18 @@ type MadeMask = ([f64; 2], f64, Vec<u8>, Vec<u8>);
 static MASK: Mutex<Option<MadeMask>> = Mutex::new(None);
 /// The marking mask of the road mask handed over last, until `take_marks`: its centre and bytes.
 static MARKS: Mutex<Option<([f64; 2], Vec<u8>)>> = Mutex::new(None);
-static MASK_QUEUE: LazyLock<Mutex<Sender<[f64; 2]>>> = LazyLock::new(|| {
-    let (tx, rx) = channel::<[f64; 2]>();
+/// A centre asked of the mask thread, counted busy from its sending (workers.rs).
+type MaskJob = ([f64; 2], crate::workers::Busy);
+/// The mask thread's queue.
+static MASK_QUEUE: LazyLock<Mutex<Sender<MaskJob>>> = LazyLock::new(|| {
+    let (tx, rx) = channel::<MaskJob>();
     std::thread::spawn(move || {
-        while let Ok(mut c) = rx.recv() {
+        while let Ok(mut job) = rx.recv() {
             // Only the latest centre asked counts.
             while let Ok(n) = rx.try_recv() {
-                c = n;
+                job = n;
             }
+            let c = job.0;
             let m = mask_m();
             let half = MASK_N as f64 * m * 0.5;
             let parts = blocks([c[0] - half, c[1] - half], [c[0] + half, c[1] + half]);
@@ -301,7 +305,7 @@ impl IafRoads {
 
     #[func]
     fn request_mask(c: Vector2) {
-        let _ = MASK_QUEUE.lock().unwrap().send(xy(c));
+        let _ = MASK_QUEUE.lock().unwrap().send((xy(c), crate::workers::Busy::start()));
     }
 
     /// The road mask once made (then handed over once), else {}: {bytes (RG8, row 0 north: R the signed distance to

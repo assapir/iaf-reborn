@@ -37,6 +37,9 @@ const GROUND_TAU := 60.0
 ## 200 km each way) and the cloud texture it takes its lumps from (Cloud256_5, the overcast one).
 const FLOOR_SIZE := 400000.0
 const FLOOR_TEX := 5
+## Cloud256_5's alpha: its mean and spread (Modern IAF's own floor, own_floor).
+const FLOOR_MEAN := 0.73
+const FLOOR_SD := 0.135
 ## The drops' cube (m), their fall speed (m/s: about a 2 mm drop's terminal speed) and the drop's streak time (s).
 const BOX := 40.0
 const FALL := 7.0
@@ -61,6 +64,7 @@ static var into := 0.0
 static var out := 0.0
 static var ground_ref := 0.0
 static var _ground_set := false
+static var _own_floor: ImageTexture  # own_floor's, made once a run
 
 var streaks: MultiMeshInstance3D
 var canopy: ColorRect
@@ -220,7 +224,7 @@ func _ready() -> void:
 	plane.size = Vector2.ONE * FLOOR_SIZE
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shared/terrain/deck_floor.gdshader")
-	var tex := Img.load_texture(CloudLayer.path(FLOOR_TEX), true)
+	var tex: Texture2D = Img.load_texture(CloudLayer.path(FLOOR_TEX), true) if Settings.original_art() else own_floor()
 	if tex != null:
 		fm.set_shader_parameter("tex", tex)
 	deck_floor = MeshInstance3D.new()
@@ -230,6 +234,40 @@ func _ready() -> void:
 	deck_floor.visible = false
 	add_child(deck_floor)
 	set_level()
+
+
+## Modern IAF's floor texture (it has none of the 1998 art): seamless noise, 256 texels, its alpha spread as
+## Cloud256_5's (mean 0.73, sd 0.135: deck_floor.gdshader MEAN), mipmapped; made once a run.
+static func own_floor() -> ImageTexture:
+	if _own_floor != null:
+		return _own_floor
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.02
+	noise.fractal_octaves = 4
+	var img := noise.get_seamless_image(256, 256)
+	img.convert(Image.FORMAT_L8)
+	var v := img.get_data()
+	var mean := 0.0
+	for b in v:
+		mean += b
+	mean /= v.size()
+	var sd := 0.0
+	for b in v:
+		sd += (b - mean) * (b - mean)
+	sd = maxf(sqrt(sd / v.size()), 1.0)
+	var out := PackedByteArray()
+	out.resize(v.size() * 4)
+	for i in v.size():
+		var a := clampf(FLOOR_MEAN + (v[i] - mean) / sd * FLOOR_SD, 0.0, 1.0)
+		out[i * 4] = 255
+		out[i * 4 + 1] = 255
+		out[i * 4 + 2] = 255
+		out[i * 4 + 3] = int(a * 255.0)
+	var rgba := Image.create_from_data(256, 256, false, Image.FORMAT_RGBA8, out)
+	rgba.generate_mipmaps()
+	_own_floor = ImageTexture.create_from_image(rgba)
+	return _own_floor
 
 
 ## The chosen level's drop count and canopy drops.
