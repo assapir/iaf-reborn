@@ -7,6 +7,7 @@
 
 use crate::airbase::{Airbase, TaxiPt};
 use crate::aircraft::{Aircraft, ApView, Controls, G, sign, unit};
+use crate::sixdof::flight::NWS_ON_PEDAL;
 
 /// What the autopilot reads from and does to a flight model: the original's [`Aircraft`], or the Modern IAF sim's
 /// 6-DoF ([`crate::sixdof::flight::SixDof`]).
@@ -381,6 +382,23 @@ pub fn fly_up_clearance(v: &ApView, ground: Ground, n: f64) -> f64 {
     low
 }
 
+/// KeepAttitude2PtAtSpeed to `p` until within `r` (2-D): a LandingCL leg.
+fn ka(l: &mut Laws, p: Vec3, speed: f32, r: f64) -> Leaf {
+    if dist2(l.v.pos, p[0], p[1]) < r {
+        return Leaf::Done;
+    }
+    keep_attitude(l, p, Some(speed));
+    Leaf::Run
+}
+
+/// The highest ground (m) under the jet's track from now to `look_s` s ahead, one sample a second.
+fn ground_ahead(v: &ApView, ground: Ground, look_s: usize) -> f64 {
+    let th = track(v) * (v.speed as f64).max(50.0);
+    (0..=look_s)
+        .map(|i| ground(v.pos[0] + th[0] * i as f64, v.pos[1] + th[1] * i as f64) as f64)
+        .fold(f64::MIN, f64::max)
+}
+
 /// Ours, the terrain following's height (m) and its rate (m/s): the least height that clears the terrain
 /// [`FOLLOW_LOOK_S`] ahead along the track by `agl` when climbed to at [`FOLLOW_DEG`], now and a second on.
 pub fn follow_height(v: &ApView, ground: Ground, agl: f32) -> (f64, f64) {
@@ -468,6 +486,29 @@ const LINEUP_LOOK: f64 = 25.0;
 /// ... with up to this wheel (the rudder's share; elsewhere between the pivots 0.1): the leg is flown at or below the
 /// pivot's speed, slowing to [`LINEUP_WALK`].
 const LINEUP_WHEEL: f32 = 0.3;
+/// Ours, an AI jet's taxi on the 6-DoF ([`Taxi::follow`], inferred): the look-ahead along the path, m, and per m/s;
+/// the wheelbase the pursuit's wheel angle is figured on, m; the share of the tyres' side grip a turn may use; the
+/// least pedal that keeps the nose wheel steering past 30 kt (sixdof `NWS_ON_PEDAL`, 1.25 times it) past this
+/// heading error, deg.
+const FOLLOW_LOOK: (f64, f64) = (8.0, 2.0);
+const FOLLOW_WHEELBASE: f64 = 4.0;
+const FOLLOW_GRIP: f64 = 0.8 * 0.55 * 9.81;
+const FOLLOW_DEAD_DEG: f64 = 0.3;
+/// ... and the nose wheel's travel, deg (the F-16's ±32°).
+const FOLLOW_NWS_DEG: f64 = 32.0;
+/// ... the turn rate's error's share in the wheel;
+const FOLLOW_RATE_K: f64 = 1.5;
+/// ... a corner's speed, m/s (about 12 kt), and the speed below which the lever works in a turn too (the start);
+const FOLLOW_CORNER: f32 = 6.0;
+const FOLLOW_CREEP: f32 = 3.0;
+const FOLLOW_CREEP_DEG: f64 = 10.0;
+const FOLLOW_CREEP_THR: f32 = 0.15;
+/// ... the speed over the corner's a turn brakes from, m/s;
+const FOLLOW_TURN_OVER: f32 = 1.5;
+/// ... a point is passed this near the end of its leg, m;
+const FOLLOW_PASSED_M: f64 = 2.0;
+/// ... and the brakes and the lever work only while the nose wheel is within this of straight, deg.
+const FOLLOW_BRAKE_DEG: f64 = 2.0;
 /// The pivot onto the lineup ends this near the runway's heading, deg (elsewhere 0.5°): the pivot's wheel is still near
 /// full lock at 0.5°, and the 1.5° it swung on past put a pairs wingman 10 m wide by its lift-off.
 const LINEUP_TOL_DEG: f32 = 0.1;
@@ -480,7 +521,7 @@ const PAIR_NEAR_M: f64 = 200.0;
 /// the speed of the pivot's 30 m wheel turn (9 m/s on the tyres' side grip), braking at most `.1` m/s² from the taxi
 /// speed: at the 30 kt taxi speed it braked straight on into the turn and swung 40 m wide, into the next shelter's
 /// spot at Nevatim (2026-11-22).
-const PIVOT_IN: (f32, f32, f32) = (8.0, 1.5, 10.0);
+const PIVOT_IN: (f32, f32, f32) = (8.0, 1.0, 10.0);
 
 /// The flare's `FLARE_TAU`: the real final's on the 6-DoF ([`REAL_FINAL_LAWS`]).
 fn flare_tau(v: &ApView) -> f32 {
@@ -573,6 +614,8 @@ struct Laws<'a> {
     /// g that closes its error over [`PATH_TAU`], the bank and that g stay inside the wing's lift, the speed law
     /// sums its error and the gear-down legs keep the turn's speed.
     real: Option<(f32, f32)>,
+    /// The circuit's path law's least load factor (0: no push below 0 g; a formation lead's [`FORMATION_G`]).
+    n_min: f32,
     /// The speed law's summed error (m/s, [`Landing::thr_i`]); the last speed law's lever and error; this tick's
     /// error, kept only when the lever sent is that law's and inside its travel (no sum while a cap holds it).
     thr_i: f32,
@@ -624,7 +667,7 @@ impl<'a> Laws<'a> {
             let v = self.v;
             let n =
                 (v.att.pitch.cos() + v.speed / G * wrap(target - v.att.pitch) / PATH_TAU) / v.att.roll.cos().max(0.2);
-            return self.inv_g(n.clamp(0.0, avail.max(1.0)));
+            return self.inv_g(n.clamp(self.n_min, avail.max(1.0)));
         }
         let roll = self.v.att.roll;
         if (roll.abs() - PI / 2.0).abs() < 1e-5 {
@@ -1123,6 +1166,8 @@ struct Taxi {
     hangar: Option<(usize, usize)>,
     /// The 6-DoF's taxi lever summed ([`Laws::taxi_thr`]).
     thr_i: f32,
+    /// An AI jet on the 6-DoF: where it was when it set off along the path, the first leg's start ([`Taxi::follow`]).
+    from: Option<(f64, f64)>,
 }
 
 /// Loop states per mode.
@@ -1907,6 +1952,22 @@ pub const OVERHEAD: Overhead = Overhead {
 /// load factor the turns' speed allows for ([`turn_onto`]).
 const OVERHEAD_BANK: f32 = 40.0;
 
+/// Ours, a lead of Modern IAF's flights with a wingman in its slot ([`Autopilot::formation`]) on the 6-DoF: its
+/// route's and its way home's load factor within these, so its turns at most 60° of bank and its push-overs no lighter than half a g
+/// (inferred: what a wingman in fingertip can follow on its power and its lift; with turns at the wing's lift the
+/// Sufa's wingman fell 440 m off its slot in a 90° corner, and with a 0 g push-over into a 27° dive on its way home
+/// 880 m, rolled to 75° to follow it; the formation lessons' test pilot 2026-11-29).
+const FORMATION_G: (f32, f32) = (0.5, 2.0);
+
+/// Ours, the original circuit on Modern IAF's terrain ([`Landing::step`]): its points at least this far over the
+/// ground the jet flies over in the next this many seconds, m (inferred: about 500 ft, and the time a 60° turn at the
+/// circuit's speed takes to show the jet the ground it turns over).
+const CIRCUIT_CLEAR_M: f64 = 150.0;
+const CIRCUIT_LOOK_S: usize = 8;
+/// Below that height, the circuit's level turns climb at this flight path and bank at most this much, deg (inferred:
+/// the parade's 30° leaves the wing the lift to climb at the circuit's α).
+const CIRCUIT_LOW: (f32, f32) = (10.0, 30.0);
+
 /// The overhead's downwind spacing for this jet, m: at least [`OVERHEAD`]'s 1 NM, and on the 6-DoF twice the radius of
 /// a 40° bank ([`OVERHEAD_BANK`]) at its speed of 11° α level (`ApView::circuit`), so the base turn's half-circle meets
 /// the final at the circuit's α (inferred: a laden Sufa, 11° α at 200 kt, overshot the 1 NM final by 4.7 km).
@@ -1969,11 +2030,14 @@ struct Acu {
     vt: f32,
     done_latch: bool,
     acu: bool,
+    /// The flight path it flies, rad: the original's level turn (0); ours, low over Modern IAF's terrain, a climb
+    /// ([`CIRCUIT_LOW`]).
+    climb: f32,
 }
 
 impl Acu {
     fn new(entry_speed: f32, vt: Option<f32>) -> Self {
-        Acu { vt: vt.unwrap_or(entry_speed), done_latch: false, acu: true }
+        Acu { vt: vt.unwrap_or(entry_speed), done_latch: false, acu: true, climb: 0.0 }
     }
 
     fn step(&mut self, l: &mut Laws, p: Vec3, prev: Option<Vec3>, tol: f32, lim: f32, off: bool) -> Leaf {
@@ -2070,7 +2134,7 @@ impl Acu {
         }
         let thr = l.thr(self.vt).min(0.7);
         l.throttle(thr);
-        let y = l.pitch(0.0);
+        let y = l.pitch(self.climb);
         let x = l.roll(bank);
         // Watch-ground is skipped in modes 0 and 8 (the landing).
         l.out.rudder = Some(0.0);
@@ -2176,6 +2240,11 @@ pub struct Autopilot {
     /// to final (the throttle held under it, the speed brake out 15 m/s above it): its spacing behind the jet ahead
     /// in the circuit. None: the loops' own speeds.
     pub pace: Option<f32>,
+    /// Ours (Modern IAF's flights, set by `iaf_ai::apply`): a lead with a wingman in its slot. Its route's and its way
+    /// home's load factor within [`FORMATION_G`] and its throttle at most military power ([`crate::aircraft::MILITARY`]: the
+    /// afterburner is the wingman's margin); going home it keeps its speed brake in until its landing pattern: its
+    /// idle alone slows it as a wingman in close formation can follow.
+    pub formation: bool,
     /// The fly-up flies; the next prediction's time.
     fly_up: bool,
     fly_up_next: f64,
@@ -2220,6 +2289,7 @@ impl Autopilot {
             low: false,
             follow: None,
             pace: None,
+            formation: false,
             fly_up: false,
             fly_up_next: 0.0,
             mode: 0,
@@ -2386,6 +2456,7 @@ impl Autopilot {
                         first: true,
                         hangar: None,
                         thr_i: 0.0,
+                        from: None,
                     },
                     ka_target,
                     ka_speed,
@@ -2501,6 +2572,10 @@ impl Autopilot {
         if floor.is_none() {
             self.fly_up = false;
         }
+        // A lead with a wingman in its slot (`formation`) flies its route and its way home within FORMATION_G.
+        // (Not in its landing pattern, whose legs keep their own laws: a capped lead circled for good on its first.)
+        let en_route = matches!(self.lp, Loop::Nav { .. } | Loop::GoHome { land: None, .. });
+        let lead = if self.formation && en_route { FORMATION_G } else { (0.0, f32::MAX) };
         let mut l = Laws {
             c: &cfg,
             v: &v,
@@ -2514,7 +2589,11 @@ impl Autopilot {
             // pitch law pushed an AI jet to −3.5 g rolling out of an 80° bank (a structural failure), and its 80° bank
             // at a fixed 1 / cos g bled the player's F-35I on NAV to 165 kt at its 50° α limit. The other AI modes
             // (untested on the 6-DoF) and the original model keep the original laws.
-            real: v.circuit.filter(|_| matches!(self.mode, 0 | 7 | 8 | 9 | 10 | MODE_SLOT)),
+            real: v
+                .circuit
+                .filter(|_| matches!(self.mode, 0 | 7 | 8 | 9 | 10 | MODE_SLOT))
+                .map(|(g, s)| (g.min(lead.1), s)),
+            n_min: lead.0,
             thr_i: 0.0,
             thr_last: Default::default(),
             thr_err: None,
@@ -2561,6 +2640,12 @@ impl Autopilot {
                     }
                 } else if let Some(ld) = land {
                     ld.step(&mut l, self, &mut period, vmin1, vmin12);
+                }
+                // Ours (Modern IAF's flights): a lead's wingman in its slot. (With the speed brake out the Barak's AI lead
+                // slowed from 500 to 380 kt in 30 s on its way to the landing waypoint; its wingman, its own brake out
+                // and its engine at idle, fell 290 m behind and overshot 140 m ahead: the test pilot, 2026-11-29.)
+                if self.formation && land.is_none() {
+                    l.out.brakes = Some(false);
                 }
                 // Ours (Modern IAF's flights): the spacing's pace, until the turn to final.
                 if let Some(p) = self.pace.filter(|_| land.as_ref().is_none_or(|ld| ld.step < 11)) {
@@ -2730,6 +2815,11 @@ impl Autopilot {
                 l.throttle(thr);
                 period = period.min(BFM_PERIOD);
             }
+        }
+        // A formation lead: at most military power, the afterburner the wingman's margin (with it the Sufa's AI lead
+        // climbed away from its wingman after the pairs take-off, 230 m).
+        if lead.1 < f32::MAX {
+            l.out.thr = l.out.thr.map(|t| t.min(crate::aircraft::MILITARY));
         }
         let out = l.out;
         let real = l.real.is_some();
@@ -3359,9 +3449,23 @@ impl Taxi {
             l.throttle(0.0);
             return Leaf::Run;
         }
-        let mut vt = if !self.park && !free && !i_am_lead && near && lead_moving { lead_v } else { 15.4417 };
-        // Ours, an AI jet on the 6-DoF: slow before a pivot to its wheel turn's speed ([`PIVOT_IN`]).
         let ai6 = v.sixdof && l.mode != 0;
+        // Behind a moving leader its speed; ours, an AI jet on the 6-DoF: never above the taxi speed (a leader rolling
+        // for its take-off beside the taxiway ran its wingman to 68 kt there and into a ground loop, the Barak at Ramat
+        // David, 2026-11-29).
+        let behind = !self.park && !free && !i_am_lead && near && lead_moving;
+        let mut vt = match behind {
+            true if ai6 => lead_v.min(15.4417),
+            true => lead_v,
+            false => 15.4417,
+        };
+        // Ours, an AI jet on the 6-DoF: the path is followed (pure pursuit) up to the departure's last leg, the
+        // lineup's. (The original model keeps the 1998 pivots, its scripted arcs: its nose wheel has no grip to steer
+        // on, and on the pursuit's pedal the Barak's AI lead crept round Ramat David's taxiways for 20 minutes.)
+        if ai6 && !self.turning && (self.park || self.i + 1 < self.path.len()) {
+            return self.follow(l, vt);
+        }
+        // Ours, an AI jet on the 6-DoF: slow before a pivot to its wheel turn's speed ([`PIVOT_IN`]).
         let mut slow = false;
         if let Some(p) = self.path.get(self.i).filter(|_| ai6 && !self.turning) {
             let h = v.att.heading as f64;
@@ -3375,7 +3479,12 @@ impl Taxi {
                 vt = vt.min(cap);
             }
         }
-        // Ours, the 6-DoF: idle through a pivot (thrust in a tight wheel turn tipped the jet onto its tail).
+        // Ours, the 6-DoF: idle through a pivot (thrust in a tight wheel turn tipped the jet onto its tail), its speed
+        // held at the pivot's: the idle thrust ran it on to 9 m/s, the wheel turn's own limit, in every pivot.
+        if ai6 && self.turning {
+            let lineup = !self.park && self.i + 1 == self.path.len();
+            (vt, slow) = (vt.min(if lineup { LINEUP_WALK } else { PIVOT_IN.0 }), true);
+        }
         let mut thr = if ai6 && self.turning { 0.0 } else { l.taxi_thr(vt, &mut self.thr_i) };
         // Ours, an AI jet on the 6-DoF: its idle thrust runs it past the taxi speed (36 m/s on the taxiway); the
         // wheel brakes hold it within 3 m/s of it (inferred), and within 0.5 m/s of a pivot's speed.
@@ -3428,6 +3537,121 @@ impl Taxi {
             l.throttle(thr);
         }
         if done { Leaf::Done } else { Leaf::Run }
+    }
+
+    /// Ours, an AI jet on the 6-DoF: the path flown as a line (pure pursuit), in place of the original's pivots at
+    /// each point. The wheel aims at the point [`FOLLOW_LOOK`] ahead along the path from the jet's place on it, within
+    /// the turn its tyres' grip allows at its speed; before a corner of more than [`PIVOT_IN`]`.2` it slows to
+    /// `PIVOT_IN.0`. A point is passed once the look-ahead runs past it; the departure's last leg, to the lineup, is
+    /// [`Taxi::run`]'s; the arrival ends at its last point (the spot's way out), where ParkInHangar takes the jet in.
+    fn follow(&mut self, l: &mut Laws, vt: f32) -> Leaf {
+        let v = l.v;
+        let (px, py) = (v.pos[0], v.pos[1]);
+        let from = *self.from.get_or_insert((px, py));
+        let pt = |p: &TaxiPt| (p.x as f64, p.y as f64);
+        let start = |i: usize, path: &[TaxiPt]| if i == 0 { from } else { pt(&path[i - 1]) };
+        let look = FOLLOW_LOOK.0 + FOLLOW_LOOK.1 * v.speed as f64;
+        // The jet's place on leg i (from its start to point i) and what is left of the leg past it, m.
+        let left = |i: usize, path: &[TaxiPt]| {
+            let ((ax, ay), (bx, by)) = (start(i, path), pt(&path[i]));
+            let (dx, dy) = (bx - ax, by - ay);
+            let len = dx.hypot(dy).max(1e-6);
+            let t = (((px - ax) * dx + (py - ay) * dy) / len).clamp(0.0, len);
+            (len - t, (ax + dx * t / len, ay + dy * t / len))
+        };
+        let last = |i: usize| i + 1 == self.path.len();
+        // Past the point: the jet's place on the leg is at its end (the look-ahead runs on along the path before; the
+        // lineup's leg is run's). The arrival ends once the look-ahead reaches its last point.
+        while self.i < self.path.len() && !(last(self.i) && !self.park) && {
+            let rest = left(self.i, &self.path).0;
+            rest < FOLLOW_PASSED_M || last(self.i) && rest < look
+        } {
+            if last(self.i) {
+                // The arrival's end: ParkInHangar from here.
+                self.i = self.path.len();
+                l.out.rudder = Some(0.0);
+                l.throttle(0.0);
+                l.brakes(false);
+                return Leaf::Done;
+            }
+            self.i += 1;
+        }
+        if self.i >= self.path.len() {
+            return Leaf::Done;
+        }
+        if !self.park && last(self.i) {
+            return Leaf::Run; // the lineup's leg: run's from the next tick
+        }
+        // The look-ahead point: along the path from the jet's place on it.
+        let (rest, at) = left(self.i, &self.path);
+        let (mut x, mut y, mut k, mut go) = (at.0, at.1, self.i, look);
+        loop {
+            let (bx, by) = pt(&self.path[k]);
+            let d = (bx - x).hypot(by - y);
+            if d >= go || k + 1 >= self.path.len() {
+                let f = (go / d.max(1e-6)).min(1.0);
+                (x, y) = (x + (bx - x) * f, y + (by - y) * f);
+                break;
+            }
+            go -= d;
+            (x, y, k) = (bx, by, k + 1);
+        }
+        let h = v.att.heading as f64;
+        let alpha = crate::vec3::wrap_pi((x - px).atan2(y - py) - h);
+        let dist = (x - px).hypot(y - py).max(1.0);
+        // The bicycle's wheel for the arc through the point, within the grip's turn at this speed.
+        let speed = (v.speed as f64).max(1.0);
+        let grip_deg = (FOLLOW_WHEELBASE * FOLLOW_GRIP / (speed * speed)).atan().to_degrees();
+        // The pursuit's turn rate, and the wheel for it plus the error of the jet's own turn rate (its yaw lags the
+        // wheel about a second at taxi speed: on the pursuit alone it snaked ±50° along Nevatim's 2 km taxiway).
+        let r_want = 2.0 * speed * alpha.sin() / dist;
+        let r = r_want + FOLLOW_RATE_K * (r_want - v.rates[2] as f64);
+        let wheel = (FOLLOW_WHEELBASE * r / speed).atan().to_degrees().clamp(-grip_deg, grip_deg);
+        // The path turned back behind the jet (the runway's far end, a reversal): the turn about at full wheel.
+        let about = alpha.abs() > std::f64::consts::FRAC_PI_2;
+        let wheel = if about { alpha.signum() * grip_deg } else { wheel };
+        let mut pedal = (wheel / FOLLOW_NWS_DEG).clamp(-1.0, 1.0);
+        if pedal.abs() < 1.25 * NWS_ON_PEDAL as f64 && alpha.abs() > FOLLOW_DEAD_DEG.to_radians() {
+            pedal = pedal.signum() * 1.25 * NWS_ON_PEDAL as f64;
+        }
+        l.out.rudder = Some(pedal as f32);
+        // The speed: down to the corner's by the time the look-ahead reaches point i (the turn's start), braking at most
+        // PIVOT_IN.1 to there.
+        let leg = |a: (f64, f64), b: (f64, f64)| (b.0 - a.0).atan2(b.1 - a.1);
+        let corner = self.path.get(self.i + 1).map(|n| {
+            let (a, b) = (start(self.i, &self.path), pt(&self.path[self.i]));
+            crate::vec3::wrap_pi(leg(b, pt(n)) - leg(a, b)).abs()
+        });
+        let v0 = match corner {
+            // (A turn about, the runway's far end: at a walk, its full wheel within the runway's width.)
+            Some(c) if c > std::f64::consts::FRAC_PI_2 * 4.0 / 3.0 => FOLLOW_CREEP,
+            Some(c) if c > (PIVOT_IN.2 as f64).to_radians() => FOLLOW_CORNER,
+            Some(_) => vt,
+            None => LINEUP_WALK.max(PIVOT_IN.0 / 2.0),
+        };
+        let cap = (v0 * v0 + 2.0 * PIVOT_IN.1 * (rest - look).max(0.0) as f32).sqrt();
+        let vt = if about { vt.min(FOLLOW_CREEP) } else { vt.min(cap) };
+        let slow = cap < 15.4417;
+        // (Braked tyres keep little side grip: the lever only while the wheel is near straight, else idle.)
+        let straight = wheel.abs() < FOLLOW_BRAKE_DEG;
+        // (At a creep the lever also in a turn, the start, but past FOLLOW_CREEP_DEG of wheel at most FOLLOW_CREEP_THR:
+        // thrust in a tight wheel turn tips the jet onto its tail, as the Barak did behind its lead at Ramat David.)
+        let creep = v.speed < FOLLOW_CREEP;
+        let most = if wheel.abs() < FOLLOW_CREEP_DEG { 0.7 } else { FOLLOW_CREEP_THR };
+        let thr = if straight || creep { l.taxi_thr(vt, &mut self.thr_i).min(most) } else { 0.0 };
+        // (In a turn the idle thrust runs the jet on past the corner's speed: the brakes then from 1.5 m/s over it.)
+        l.brakes(
+            v.speed
+                > vt + if !straight {
+                    FOLLOW_TURN_OVER
+                } else if slow {
+                    0.5
+                } else {
+                    3.0
+                },
+        );
+        l.throttle(thr);
+        Leaf::Run
     }
 }
 
@@ -3612,7 +3836,21 @@ impl Landing {
             return Leaf::Done;
         };
         let pos = l.v.pos;
-        let pt = self.pts;
+        let mut pt = self.pts;
+        // Ours, the original circuit on Modern IAF's 6-DoF (its real terrain; the 1998 game keeps the original's
+        // heights): P1–P4 never lower than CIRCUIT_CLEAR_M over the ground the jet flies over in the next
+        // CIRCUIT_LOOK_S, and below that the level turns (CH) climb at CIRCUIT_LOW.0 with at most CIRCUIT_LOW.1 of
+        // bank. From the lineup's height alone the Barak's AI lead, sinking in its turn to final for runway 27 at the
+        // wing's lift, flew into the hills 1-8 km north-east of Ramat David, up to 300 m (2026-11-29). On flat ground
+        // nothing changes (the lowest point, P4, is 250 m up).
+        let mut low = None;
+        if l.v.circuit.is_some() && !self.overhead && self.step < 13 {
+            let floor = ground_ahead(l.v, l.ground, CIRCUIT_LOOK_S) + CIRCUIT_CLEAR_M;
+            for p in &mut pt[..4] {
+                p[2] = p[2].max(floor);
+            }
+            low = (pos[2] < floor).then_some(CIRCUIT_LOW);
+        }
         // Modern IAF's 6-DoF: the legs' own laws ([`REAL_CIRCUIT`]), and the final starts where the base turn ends,
         // on the centreline law (as World scale Real's, `align`): CH5 ends about 1 km before the lineup, where the
         // 3° path is 50 m up and the circuit 250–300 m.
@@ -3631,6 +3869,8 @@ impl Landing {
                 let prev = if i > 0 { Some(pt[i - 1]) } else { None };
                 let off = self.flares();
                 let acu = self.acu.get_or_insert_with(|| Acu::new(l.v.speed, vt));
+                let (climb, lim) = low.map_or((0.0, lim), |(c, b)| (c.to_radians(), lim.min(b.to_radians())));
+                acu.climb = climb;
                 acu.step(l, pt[i], prev, tol, lim, off)
             }
             Leg::Ca(i, r) => {
@@ -3669,7 +3909,7 @@ impl Landing {
                 }
                 r
             }
-            Leg::Ka(i, speed, r) => self.ka(l, i, speed, r),
+            Leg::Ka(i, speed, r) => ka(l, pt[i], speed, r),
             Leg::Turn(to, from, lim, vt, down) => {
                 *period = 0.2;
                 let mut climb = down.map_or(0.0, |j| {
@@ -3728,6 +3968,7 @@ impl Landing {
                     first: true,
                     hangar: None,
                     thr_i: 0.0,
+                    from: None,
                 });
                 t.step(l, ap, true)
             }
@@ -3763,14 +4004,6 @@ impl Landing {
                 _ => {}
             }
         }
-        Leaf::Run
-    }
-
-    fn ka(&mut self, l: &mut Laws, i: usize, speed: f32, r: f64) -> Leaf {
-        if dist2(l.v.pos, self.pts[i][0], self.pts[i][1]) < r {
-            return Leaf::Done;
-        }
-        keep_attitude(l, self.pts[i], Some(speed));
         Leaf::Run
     }
 
@@ -3966,10 +4199,12 @@ impl Landing {
         if v.sixdof {
             l.brakes(v.speed > 3.0);
         }
-        // Ours, the 6-DoF: the nose wheel steers at the hangar point, and the jet is set on it facing out (the ground
-        // crew's push into the shelter).
+        // Ours, the 6-DoF: the nose wheel steers at the hangar point by the pedal (at a walk its full travel turns on a
+        // few metres; the pivot's 30 m wheel turn swung the jet 5 m off the spot's pad), and the jet is set on it
+        // facing out (the ground crew's push into the shelter).
         if v.sixdof {
-            l.out.pivot = Some(Some(((x - v.pos[0]) as f32).atan2((y - v.pos[1]) as f32)));
+            let e = wrap(((x - v.pos[0]) as f32).atan2((y - v.pos[1]) as f32) - v.att.heading);
+            l.out.rudder = Some((3.0 * e).clamp(-1.0, 1.0));
         }
         if d > last || v.sixdof && d < 2.0 {
             l.throttle(0.0);

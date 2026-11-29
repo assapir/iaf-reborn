@@ -6,9 +6,15 @@
 # - each lesson loads: the lesson's rules, the player's number in the flight (start.seat) with an AI lead, the pairs
 #   take-off, the lead's plan taken, the record scored with the course's graded items;
 # - lesson 4.2 in the air: the AI lead's line abreast and tac turn said, recorded as lead_order events, the player's
-#   `formation` events recorded, the turn swapping the sides.
-#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
-#     -s ../modern-iaf/tests/test_formation_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
+#   `formation` events recorded, the turn swapping the sides;
+# - with `-- --full`, lessons 4.1 and 4.2 flown end to end by a test pilot (IafAi.pilot: the AI #2's tree flies the
+#   player's jet through its autopilot): the pairs take-off, the lead's orders and tac turns, the rejoin, home and the
+#   landing, parked with the engine off; the lesson's end (flight_landed among its end tests) and its graded items
+#   formation_position and rejoin_time with the values flown.
+# The flights' grades repeat only with a fixed frame time (`--fixed-fps 60`; else the ×4 time compression scales the
+# machine's own frame time: 38 and 44 m for one F-16I 4.2 on two machines).
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
+#     -s ../modern-iaf/tests/test_formation_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only] [-- --full]
 extends "res://tests/test_mvp.gd"
 
 const UNITS := ["f16d", "f16i", "f35i"]
@@ -59,6 +65,9 @@ func run() -> void:
 			await _loads(unit, le)
 		if not args.has("--load-only"):
 			await _tac_turn(unit)
+			if args.has("--full"):  # (the whole flights: 25 min a jet at --fixed-fps 60)
+				for l in ["wingman", "tactical"]:
+					await _full_flight(unit, l)
 	Engine.time_scale = 1.0
 
 
@@ -153,3 +162,64 @@ func _tac_turn(unit: String) -> void:
 	check(log.contains('"lead_order"') and log.contains('"tac_right"'), "%s: lead_order recorded" % what)
 	check(log.contains('"formation"') and log.contains('"slot_m"'), "%s: the player's slot recorded" % what)
 	tv.addon.result = {"pass": true}
+
+
+## The sim's clock in the whole flights: the game's own top time compression (TerrainView._set_time_factor, ×4), each
+## frame's sim time in that many flight model steps. (At ×12 by Engine.time_scale alone each flight model step was
+## 0.2 s: the Adir's taxi in ran off Nevatim's pavement in a corner; with ×12 steps the autopilot's 0.1 s laws ran
+## once a 0.2 s frame, and the Adir's final porpoised into the ground.)
+const FULL_SCALE := 4
+
+
+## Lesson `lesson` (4.1 wingman, 4.2 tactical) flown end to end with the player's jet under the test pilot: the
+## lesson ends, the lead's plan all given, and the graded items flown with their values.
+func _full_flight(unit: String, lesson: String) -> void:
+	var name := "%s_formation_%s" % [unit, lesson]
+	var m: Dictionary = settings().load_json("res://data/missions/%s.json" % name)
+	var tv := await _start(name)
+	tv._set_time_factor(FULL_SCALE)
+	var addon: Node = tv.addon
+	var fa = tv.ai.flight_ai
+	var seat := int(m.start.seat)
+	check(fa.pilot(seat, true), "%s: the test pilot flies #%d" % [name, seat])
+	var t0: float = tv._sim_time
+	var up := false
+	var said: Array = []
+	var landed := false
+	var next := 0.0
+	var result := {}
+	while result.is_empty() and tv._sim_time - t0 < float(m.training.time_budget_s) + 60.0:
+		# (A Pass pauses the flight under its panel; a fail leaves for the debrief: the flight scene goes.)
+		var t1: float = tv._sim_time
+		while is_instance_valid(addon) and addon.result.is_empty() and tv._sim_time - t1 < 1.0:
+			await process_frame
+		if not is_instance_valid(tv) or not is_instance_valid(addon):
+			break
+		result = addon.result.duplicate()
+		var st: Dictionary = tv.flight.state()
+		up = up or not st.on_ground
+		said = tv.ai.flight_facts().get("orders", [])
+		landed = bool(tv.ai.flight_facts().get("landed", false))
+		if tv._sim_time - t0 >= next:  # the flight's progress every 30 s (a failed run's trace)
+			next += 30.0
+			var me: Dictionary = fa.state(seat)
+			var rpm := [float(st.get("rpm", 0.0)) * 100.0, fa.state(1).stage, said]
+			var where := [name, tv._sim_time - t0, seat, me.stage, me.slot_error, st.speed] + rpm
+			print("%s %4.0f s: #%d %s, slot %.0f m, %.0f m/s, %.0f %% RPM; lead %s; %s" % where)
+	print("%s: %s" % [name, result.get("reasons")])
+	check(up, "%s: airborne" % name)
+	var plan: Array = m.lead_plan.map(func(p): return String(p.order))
+	check(plan.all(func(o): return o in said), "%s: the lead's plan given (%s of %s)" % [name, said, plan])
+	check(not result.is_empty(), "%s: the lesson ends" % name)
+	check(bool(result.get("pass", false)), "%s: a Pass (%s)" % [name, result.get("reasons")])
+	var got := {}
+	for g in result.get("graded", []):
+		got[String(g.id)] = g
+	for id in ["formation_position", "rejoin_time"] if "rejoin" in plan else ["formation_position"]:
+		var g: Dictionary = got.get(id, {})
+		check(g.get("flown") != null, "%s: %s flown (%s, %s)" % [name, id, g.get("flown"), g.get("grade")])
+	# (flight_landed is the lesson's end here, not a graded item: IafAi.facts gives it.)
+	check(landed, "%s: flight_landed" % name)
+	if result.is_empty() and is_instance_valid(addon):
+		addon.result = {"pass": true}  # not ended: no sortie logged at the exit
+	Engine.time_scale = 1.0

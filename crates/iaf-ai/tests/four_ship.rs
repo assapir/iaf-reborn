@@ -814,10 +814,12 @@ fn ground_run_with(ty: &str, base: &str, lead_stops: bool, into_wind: bool) {
     let order = |t: [Option<f64>; 4]| t.windows(2).all(|p| p[0].unwrap() < p[1].unwrap());
     assert!(order(airborne), "take-off in order");
     assert!(order(landed), "landing in order");
-    // The wingmen land some 15-60 s apart (SPACING's 30 s at the least on the way in; inferred), not a circuit apart.
+    // The wingmen land some 15-75 s apart (SPACING's 30 s at the least on the way in; inferred), not a circuit apart.
+    // (The taxi's corners at 12 kt, since 2026-11-29 the path followed on the pavement, put the take-offs up to 48 s
+    // apart and #2 and #3 64 s apart on the way home at Ramon.)
     let gaps: Vec<f64> = landed[1..].windows(2).map(|p| p[1].unwrap() - p[0].unwrap()).collect();
     // (Into the wind the jets left 3 km of backtrack apart, so they come home farther apart: up to 65 s at Ramon.)
-    let most = if into_wind { 90.0 } else { 60.0 };
+    let most = if into_wind { 90.0 } else { 75.0 };
     assert!(gaps.iter().all(|g| (15.0..most).contains(g)), "the wingmen's landings {gaps:?} s apart");
     // Nevatim's four shelters share one taxi-in path, where #4, swinging 40 m wide into its turn, came within 1 m of
     // #2 parked before the taxi slowed for its pivots (docs/ai.md §18.4).

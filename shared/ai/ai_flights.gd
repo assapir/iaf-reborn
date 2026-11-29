@@ -655,15 +655,17 @@ func lead_plan(plan: Array) -> bool:
 
 
 ## The player's place in the formation this second, for the recording's `formation` event (training.rs
-## formation_position): its slot error (m), the shape and a tactical turn under way; {} when the player leads or
-## no flight AI.
+## formation_position): its slot error (m), the shape and a turn under way (a tactical turn, or the lead's route turn
+## in line abreast: IafAi.state turning); {} when the player leads, the
+## lead flies its landing pattern, the flight goes home (its landing sequence) or no flight AI.
 func player_slot() -> Dictionary:
-	if flight_ai == null:
+	if flight_ai == null or bool(flight_ai.facts().get("circuit", false)):
 		return {}
 	for m in _ai_members:
 		if m[1] == runtime.player_entity():
 			var st: Dictionary = flight_ai.state(m[0])
-			if String(st.get("role", "")) != "wingman":
+			# (No slot once the flight goes home: the landing sequence's trail and the jets sent home one by one.)
+			if String(st.get("role", "")) != "wingman" or bool(st.get("rtb", false)) or bool(st.get("released", false)):
 				return {}
 			return {"slot_m": snappedf(float(st.slot_error), 0.1), "shape": st.shape, "turning": st.turning}
 	return {}

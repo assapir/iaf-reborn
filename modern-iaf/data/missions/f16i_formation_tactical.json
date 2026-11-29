@@ -70,7 +70,7 @@
     "wind_from": "calm: no direction",
     "start": "the base's parking spots for the unit (data/airbases, airbases.md §5), Kidon 1-1 on the first; the player flies Kidon 1-2, an AI jet leads (data-formats.md §5 start.seat)",
     "route": "the departure point of the Take-off lesson, then straight 20 km legs for the tactical turns, each leg the heading after the turn at 3,000 m above the field, and the last point 10 km out on runway 25R's extended centreline (`land`: the flight goes home from it)",
-    "training.time_budget_s": "forty minutes: the start-up, the taxi, the sortie of about 100 km and the landing (inferred)",
+    "training.time_budget_s": "forty-five minutes: the start-up, the taxi, the sortie of about 100 km with its turns, the landing and the taxi in (inferred; the test pilot flew it in 40 minutes at Ramat David)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
     "lead_plan": "the AI lead's orders, each once it has passed its waypoint (data-formats.md §5)"
   },
@@ -101,7 +101,7 @@
     ],
     "clearances": [],
     "calls": [],
-    "time_budget_s": 2400,
+    "time_budget_s": 2700,
     "end_hold_s": 5,
     "goals": []
   },

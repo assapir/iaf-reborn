@@ -31,6 +31,12 @@
     },
     {
       "lat": 30.91723,
+      "lon": 34.68806,
+      "alt_m": 3648,
+      "speed_kmh": 650
+    },
+    {
+      "lat": 30.91723,
       "lon": 34.81909,
       "alt_m": 3648,
       "speed_kmh": 650
@@ -63,7 +69,7 @@
     "wind_kt": "calm (inferred: the formation lessons need no wind)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spots for the unit (data/airbases, airbases.md §5), Kidon 1-1 on the first; the player flies Kidon 1-2, an AI jet leads (data-formats.md §5 start.seat)",
-    "route": "the departure point of the Take-off lesson, then a box of three legs of 20 to 25 km at 3,000 m above the field, and the last point 10 km out on runway 25R's extended centreline (`land`: the flight goes home from it)",
+    "route": "the departure point of the Take-off lesson, then a box of three legs of 20 to 25 km (the first one's middle a point of its own: the trail is ordered there and the rejoin at the box's second corner, so the flight has the last two legs to rejoin before it goes home) at 3,000 m above the field, and the last point 10 km out on runway 25R's extended centreline (`land`: the flight goes home from it)",
     "training.time_budget_s": "forty minutes: the start-up, the taxi, the sortie of about 100 km and the landing (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
     "lead_plan": "the AI lead's orders, each once it has passed its waypoint (data-formats.md §5)"

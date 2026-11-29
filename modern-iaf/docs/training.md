@@ -1402,9 +1402,12 @@ slots are mirrored after it. The AI wingmen fly the same rule; the player's turn
 every jet has turned within 10° of the new heading, at the latest after 120 s (inferred). A new shape or the rejoin
 flies the shape as drawn again.
 
-**The items.** `formation_position`: the mean distance from the player's slot (the recording's `formation` events, one
-a second in the air), counted from the first second within 50 m after each lead order and outside the turns (the 50 m at every spacing;
-the flight's own "in position" in flight, `IafAi.facts`, takes the close-up step's share of it).
+**The items.** `formation_position`: the mean distance from the player's slot (the recording's `formation` events, one a
+second in the air until the flight goes home: none once the lead flies its landing pattern, in the landing sequence's
+trail or once sent home), counted from the
+first second within 50 m after each lead order and outside the turns (the tactical turns, and the lead's route turns in line abreast, whose
+geometry moves the slots: `iaf_ai::Flight::spread_turn`; the 50 m at every spacing; the flight's own "in
+position" in flight, `IafAi.facts`, takes the close-up step's share of it).
 `rejoin_time`: from each `rejoin` order to the first second within 50 m, the longest. `flight_commands`: the share of
 the mission's `training.calls` that are flight commands (`<command>:<addressee>`) the player gave; `tower_calls`
 counts the others. An item with nothing asked (no tower call in a flight another jet leads) is met.
@@ -1419,7 +1422,13 @@ in flight.
 heading, the sides swapped) and the in-place turn (both at once), the plan's orders past their waypoints, and the lead
 waiting for the player's engine. `cargo test -p iaf-tools --lib course` loads the phase's lessons for every jet.
 `modern-iaf/tests/test_formation_lessons.gd` compiles and loads each lesson's mission per jet and checks its calls and
-items.
+items, then flies 4.1 and 4.2 end to end for each jet, at the game's ×4 time compression (run with `--fixed-fps 60`: the grades repeat only on a fixed frame time), under a test pilot: `IafAi.pilot` (`iaf_ai::Flight::pilot`) runs
+the AI wingman's tree on the player's jet, the same code that flies an AI #2, and its orders go to the player's
+autopilot, which moves the stick, the throttle, the gear and the brakes as the instructor's demonstration does. The
+player's rules stay (the lead waits for it, its slot is recorded) and the pilot says nothing. The run checks the
+pairs take-off, the lead's whole plan said, the lesson's end (parked, the engine off, `flight_landed`) with a Pass,
+and the graded `formation_position` (and 4.1's `rejoin_time`) with the values flown (`-- --full`: the flights, about 25 minutes a jet, are left out of the default run,
+`tools/test.sh`'s).
 
 [^tac]: CNATRA P-1221, Tactical Formation, Tac Turn ("The outside man ... will add power and execute a 14-unit AOA turn,
     using approximately 70 degrees AOB", 300 KIAS; "the inside man waits until the outside man is nose on"; the call

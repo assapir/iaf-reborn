@@ -403,6 +403,9 @@ pub fn all() -> [Jet; 4] {
 /// [`mig29a`].
 pub fn by_type(name: &str) -> Option<Jet> {
     let [barak, sufa, adir, raam] = all();
+    // (A type's model folder names it too, as the AI's pilots do: "f16" is the F-16; on that name alone the Barak's AI
+    // flew the original model beside a player on the 6-DoF, 2026-11-29.)
+    let name = crate::data_set::find_type(name).map_or(name, |t| t.name);
     match name.to_ascii_uppercase().as_str() {
         "F-16" => Some(barak),
         "F-16I" => Some(sufa),

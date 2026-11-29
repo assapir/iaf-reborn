@@ -686,8 +686,27 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     6-DoF). Test `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`: the three jets on NAV over four steerpoints at
     15,000 ft hold 381 kt or more, 15° α or less and their height within 50 m.
   - Going home (mode 8) it opens the speed brake while its speed law is at idle and still 15 m/s fast (it entered the
-    circuit at 235 m/s and lowered the gear at 390 kt); the final's speed sum runs only while the lever is inside its
+    circuit at 235 m/s and lowered the gear at 390 kt). The final's speed sum runs only while the lever is inside its
     travel; it lands with the player's flare (`Landing::flares`).
+  - A lead with a wingman in its slot (`Autopilot::formation`, inferred; an AI jet in its slot or the player as a
+    wingman): on its route and its way home it flies
+    within 0.5 and 2 g (`FORMATION_G`: its turns at no more than 60° of bank) at no more than military power, and going
+    home it keeps the speed brake in until its landing pattern begins (whose legs keep their own laws), so its idle
+    alone slows it. What the formation lessons' test pilot found without these: turns at the wing's lift took the
+    Sufa's wingman 440 m off its slot in a 90° corner, and a 0 g push-over into a 27° dive 880 m; the Sufa's lead on
+    afterburner climbed 230 m away from its wingman after the pairs take-off; with the brake out the Barak's lead
+    slowed from 500 to 380 kt in 30 s, and its wingman fell 290 m behind, then overshot 140 m. In line abreast its
+    route turns at 2 g still move the slot inside them at about 70 % of its speed (1,500 m inside at 550 kt), which no
+    wingman holds: the formation lessons leave those turns out of the position flown (`Flight::spread_turn`).
+    Tried and dropped (2026-11-29): turns no tighter than 5 or 10 times the widest slot's radius (48° and 29° of bank
+    at 550 kt). The lead circled its next waypoint for good, and with the waypoint passed within 1.5 turns' radius it
+    passed them early, during the tac turns. A slot far abeam flown in the leader's velocity (no turning frame) and a
+    slot speed at least 30 m/s under the leader's left the wingman 400–900 m off after the turns.
+  - The original circuit over real terrain (`Landing::step`; inferred): P1–P4 are never lower than 150 m over the
+    highest ground under the jet's track in the next 8 s, and below that the level turns (CH) climb at 10° with at
+    most 30° of bank. From the lineup's height alone (P3 300 m, P4 250 m up) the Barak's AI lead, sinking in its turn
+    to final at the wing's lift, flew into the hills 1–8 km north-east of Ramat David, up to 300 m, on runway 27. On
+    flat ground nothing changes; the overhead keeps its own rule (§8.3).
   - On the ground the taxi's speed law is a PI from idle (0.02 per m/s, 0.01 per m/s·s, at most 0.4): the original's
     0.7 lever is near the 6-DoF's military power. The wheel brakes hold the jet within 3 m/s of its taxi speed (its
     idle thrust ran it to 36 m/s); it idles through a pivot (thrust in the 30 m wheel turn tipped it onto its tail);
@@ -699,10 +718,13 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     past 210 kt once off the runway. At the original's 3° / 6° (until 2026-11-19) a Sufa with 2 t of stores was still
     on its wheels past the tyres' 225 kt and burst both main tyres; on its rims it stopped for good in its first
     taxi turn after landing (test_four_ship: 2 of 5 runs).
-  - Measured at Ramon from the four Sufa shelters, each with 2 t of stores: airborne at 174, 212, 238 and 303 s;
-    landed at 966, 1101, 1127 and 1234 s; each parked at its shelter with the engine off, no tyre burst; at the least
+  - Measured at Ramon from the four Sufa shelters, each with 2 t of stores: airborne at 183, 209, 229 and 277 s;
+    landed at 976, 1104, 1168 and 1209 s; each parked at its shelter with the engine off, no tyre burst; at the least
     142 m between jets on the ground and 46 m in the air. Once the landing sequence starts, the wingmen not yet sent home wait in trail, stepped down: in
-    fingertip through the lead's circuit (80° banks) #3 had come within 18.8 m of the lead.
+    fingertip through the lead's circuit (80° banks) #3 had come within 18.8 m of the lead. Before the gear, in the lead's
+    landing pattern's first turns (`Flight::lead_in_circuit`), the wingmen still hold their slots, 160–500 m off them
+    (the formation lessons' test pilot): the lessons' `formation_position` leaves that time out (`IafAi.facts`
+    `circuit`).
   - The landing sequence also starts when the lead is low (under 300 m above the ground) with the gear down, or on
     the ground again, anywhere: a wingman whose turn has not come then holds where it is (mode 10) until it is sent
     home. Measured with the lead landing at Ramon and the flight's home at Nevatim: all four landed at Ramon in order,
@@ -717,9 +739,10 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   short, at least 85 m/s, until the turn to final (`Autopilot::pace`: the throttle held under it, the speed brake out
   15 m/s above it; `flight::SPACING`) (§8.3; the flight flies no overhead break: the 1998 game has none and no
   source gives the IAF's; Modern IAF's instructor flies one, [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §14). Every figure in this list is inferred. Measured at Ramon (F-16I, 2 t of stores): landed
-  136, 57 and 36 s apart (the first is the lead's own way in before #2 is sent); at Nevatim (MiG-29A) 131, 55 and 28 s;
-  the lead landing away from home 239, 42 and 26 s. Jets in a circuit land some 15-40 s apart (inferred; no source
-  found for the IAF's). With the 20 s alone (until 2026-11-23) they landed 136, 23 and 21 s apart, and on the
+  128, 64 and 41 s apart (the first is the lead's own way in before #2 is sent); at Nevatim (MiG-29A) 125, 58 and 27 s;
+  the lead landing away from home 239, 41 and 26 s. Jets in a circuit land some 15-40 s apart (inferred; no source
+  found for the IAF's); the test allows up to 75 s, since the take-offs at Ramon, spread up to 48 s by the taxi's
+  corners, keep their spacing on the way home. With the 20 s alone (until 2026-11-23) they landed 136, 23 and 21 s apart, and on the
   laptop's build #4, sent 20 s after #3 and flying the circuit faster, landed first (1148 s against 1171 s). Tried and
   dropped (2026-11-23): sending the next only once the one before was on its circuit's second leg (in order, but
   109-137 s apart, a whole circuit), or once it had begun its circuit (#4 still landed first); spacing on whichever
@@ -732,20 +755,40 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     [../modern-iaf/docs/research/radio-terms.md](../modern-iaf/docs/research/radio-terms.md), in the wingman's voice.
     The words are the tower's lines the player hears; the tower addresses the wingman by its kidon-style callsign. The
     player asks for his own clearance on the radio menu.
-  - **The taxi's pivots** (an AI jet on the 6-DoF): a pivot begins at its turn's own lead, 40 m × tan(half the turn),
-    within 5–40 m, where the original began every pivot 30 m before its point; before a turn of more than 10° the jet
-    slows to 8 m/s, braking at most 1.5 m/s² from the taxi speed (the 30 m wheel turn's speed on the tyres' side grip
-    is 9 m/s), with the brakes within 0.5 m/s of that speed; it reaches the departure's last point, the lineup, at a
-    walk (2 m/s). At the 30 kt taxi speed the jet braked straight on into a 90° turn and swung 40 m wide: at Nevatim,
-    whose four spots turn off one taxi line 25 m apart, #4 swung into #2's spot and came within 1 m of it (found by
-    the ground run 2026-11-22). A 97° turn onto the runway at Ramon swung 15 m past the centreline; the last 2° pivot
-    onto the lineup stopped the jet 30 m short of it.
+  - **The taxi along the path** (an AI jet on the 6-DoF, `Taxi::follow`, 2026-11-29; the original model keeps the
+    1998 pivots, its scripted arcs): the jet follows the taxi path as
+    a line (pure pursuit) up to the departure's last leg and over the whole arrival. The nose wheel aims at the point
+    8 m + 2 s × the speed ahead along the path from the jet's place on it: the bicycle's wheel for the arc through that
+    point, plus 1.5 × the error of the jet's own turn rate, within the turn 0.8 of the tyres' side grip allows at its
+    speed (a wheelbase of 4 m). A point is passed 2 m before its leg's end. Before a corner of more than 10° the jet
+    slows to 6 m/s by the time the look-ahead reaches the corner, braking at most 1 m/s² on the plan; before a turn
+    about (more than 120°, the runway's far end on the arrival) to a walk of 3 m/s, and a path that turns back behind
+    the jet takes the full wheel. The lever works only while the wheel is within 2° of straight or below 3 m/s (the
+    start; there, past 10° of wheel, at most 0.15 of it: thrust in a tight wheel turn tipped the Barak onto its tail
+    behind its lead at Ramat David); the brakes hold it within 0.5 m/s of a corner's speed on a straight, within 3 m/s of the 30 kt taxi speed,
+    and in a turn from 1.5 m/s over. Past 30 kt a heading error over 0.3° takes at least 1.25 times the pedal that
+    keeps the nose wheel steering (0.02; under it the wheel castors). Behind a moving leader the jet taxies at its
+    speed, at most the taxi speed (a leader rolling for its take-off beside the taxiway ran its wingman to 68 kt and
+    into a ground loop at Ramat David). The arrival ends at its last point, the spot's
+    way out; ParkInHangar steers the last metres onto the spot by the pedal at a walk and sets the jet on it.
+    The departure's last leg is the lineup's (below): a pivot at the lineup point onto the runway's heading. A pivot
+    (the original's motion 0x16, the 6-DoF's wheel turn on a 30 m radius) brakes straight only past 1.5 times that
+    radius's grip speed (11 m/s) and holds the pivot's speed, 8 m/s (2 at the lineup), on its brakes.
+    `crates/iaf-tools/tests/taxi_paved.rs` taxis the Sufa, the Barak and the Adir from every spot of Ramat David, Nevatim and
+    Ramon to the lineup and from a landing back to the spot, every frame within 5 m of the pavement (the training
+    missions' margin), with no crash and no tail strike: at worst 2.6 m past its edge.
+    Tested and dropped (2026-11-28 and 29): the original's pivot at every point with the 6-DoF's wheel turn. Its 30 m
+    radius was also the tyres' grip limit at 9 m/s, which the jet's idle thrust reached in every pivot, the wheel then
+    on and off: the turns swung 33–47 m wide and the jets left Ramat David's and Nevatim's taxiways by 23 to 93 m (the
+    formation lessons' test pilot found it at Ramat David, the Barak's base). Slower pivots, a gentler braking plan,
+    steering every leg at its line, and the pursuit without the turn rate's term (it snaked ±50° along Nevatim's 2 km
+    taxiway, the jet's yaw lagging its wheel about a second) were tried on the way and dropped.
     The leg to the lineup (2026-11-23) steers at the runway's line through the lineup 25 m ahead of the jet, with up to
-    0.3 of the wheel (elsewhere 0.1), and its pivot onto the lineup ends within 0.1° of the runway's heading (elsewhere
-    0.5°). A pairs wingman's turn onto the runway at Nevatim swung it 13 m past its line; steering at the point with a
-    3° wheel, it came to the lineup 21° off, and the pivot, still near full lock at 0.5°, swung on 1.5° past: #2 rolled
-    9.6 m beside #1, not 15. A look-ahead that runs on past the lineup (10, 15 or 25 m) and the wider wheel alone were
-    tried and dropped: #2 ended 4 to 51 m beside #1.
+    0.3 of the wheel, and its pivot onto the lineup ends within 0.1° of the runway's heading. A pairs wingman's turn
+    onto the runway at Nevatim swung it 13 m past its line; steering at the point with a 3° wheel, it came to the lineup
+    21° off, and the pivot, still near full lock at 0.5°, swung on 1.5° past: #2 rolled 9.6 m beside #1, not 15. A
+    look-ahead that runs on past the lineup (10, 15 or 25 m) and the wider wheel alone were tried and dropped: #2 ended
+    4 to 51 m beside #1.
   - **The taxi in, spaced** (`Flight::taxi_hold`, `Autopilot::hold`): an AI jet taxiing in (to park, or creeping into
     its shelter) stops on its brakes while another jet of the flight with its engine running is on the ground in its
     way: within 150 m along its heading and 25 m across, or nearer than 60 m and not behind it. Two jets taxiing in
@@ -790,7 +833,10 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   - **An AI lead with the player in its flight** (ours, Modern IAF's formation lessons; a mission's `start.seat`,
     [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §16.8): the lead starts on the flight's
     clearance, taxis once every other jet has run its engine `TAXI_AFTER_S` (120 s), waits on the runway in a pairs
-    take-off for the player beside it (no time limit) and takes no avoiding action from the player. Its plan
+    take-off for the player beside it (no time limit) and takes no avoiding action from the player. An AI jet on the
+    original model has its engine on at once at its start (`iaf_ai::apply`; that model has no start sequence). The
+    AI's jets name their type by its model folder ("f16"); the 6-DoF takes that name as the type's
+    (`sixdof::jets::by_type`), so the Barak's AI flies the 6-DoF as the player's Barak does. Its plan
     (`Flight::set_plan`) gives an order once it has passed each waypoint (`Flight::lead_order`: a shape, the rejoin,
     close up, spread out, a tactical turn), said as `lead_*` calls. The tactical turns (`LeadStep::Turn`, CNATRA
     P-1221): the tac turn of 90°, the jet on the outside of the turn first at 70° of bank (`TAC_G` 2.9 g), the inside

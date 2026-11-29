@@ -95,6 +95,8 @@ const PARADE_SETTLE_S: f64 = 5.0;
 /// The indices of "line_abreast" and "trail" in [`SHAPES`].
 const LINE_ABREAST: usize = 1;
 const TRAIL: usize = 2;
+/// The lead's bank, deg, past which a turn in line abreast is one ([`Flight::spread_turn`]; inferred).
+const SPREAD_TURN_DEG: f32 = 15.0;
 /// Who leads when the lead is lost: #3 is the deputy (ai-plan F6).
 const PROMOTION: [u8; 4] = [1, 3, 2, 4];
 /// A split's point farther than this from the flight lead is refused: the elements' targets are in one area, m.
@@ -343,6 +345,8 @@ pub struct Order {
     pub follow: Option<f32>,
     /// Going home: the speed it flies at most, m/s, its spacing behind the jet ahead (`Autopilot::pace`).
     pub pace: Option<f32>,
+    /// The flight's lead with a wingman in its slot (`Autopilot::formation`).
+    pub formation: bool,
     /// The flight flies low ([`Flight::low`]): the ground collision avoidance in place of the watch-ground
     /// (`Autopilot::low`).
     pub low: bool,
@@ -354,6 +358,9 @@ pub struct Member {
     pub number: u8,
     /// Flown by the AI; false: the player.
     pub ai: bool,
+    /// The player's jet flown by the wingman's tree all the same, a test's pilot ([`Flight::pilot`]): every rule for
+    /// the player stays (`ai` false), and its calls are not said.
+    pub piloted: bool,
     pub alive: bool,
     pub skill: Skill,
     pub v: ApView,
@@ -464,6 +471,11 @@ pub struct Member {
 }
 
 impl Member {
+    /// Flown by the wingman's or the lead's tree: an AI jet, or the player's under a test's pilot.
+    pub fn flown(&self) -> bool {
+        self.ai || self.piloted
+    }
+
     /// The lead's order on targets ([`Tactic`]) and its ground attack ([`strike`]) over, with the bandit it fought.
     /// The two are one job at a time: each order begins here, so a tactic other than None means no attack, and an
     /// attack (its phase not None) means no tactic. Its weapon stays (the host's).
@@ -682,6 +694,7 @@ impl Flight {
         self.members.push(Member {
             number,
             ai,
+            piloted: false,
             alive: true,
             skill: Skill::WINGMAN,
             v,
@@ -750,6 +763,18 @@ impl Flight {
         });
         self.members.sort_by_key(|m| m.number);
         self.lead = 0;
+    }
+
+    /// A test's pilot (on): the player's jet `number` flown by the wingman's tree as an AI #2 is (start, taxi, take-off,
+    /// slot, the lead's turns, home and landing); the host applies its orders to the player's autopilot. False: no such
+    /// jet, or an AI one.
+    pub fn pilot(&mut self, number: u8, on: bool, ap: &mut Autopilot) -> bool {
+        let Some(m) = self.members.iter_mut().find(|m| m.number == number && !m.ai) else { return false };
+        m.piloted = on;
+        if on {
+            ap.release_takeoff(0.0);
+        }
+        true
     }
 
     pub fn member(&self, number: u8) -> Option<&Member> {
@@ -1270,6 +1295,12 @@ impl Flight {
         (self.shape, self.mirror)
     }
 
+    /// The flight's lead, in the air, flies its landing pattern (an AI lead's `Autopilot::phase` going home).
+    pub fn lead_in_circuit(&self) -> bool {
+        let l = &self.members[self.lead];
+        l.alive && l.airborne && !l.v.on_ground && l.mode == MODE_GO_HOME && l.phase.is_some()
+    }
+
     /// The flight for the instructor's calls (training.md §16.3): the player, a wingman, in its slot (within the
     /// in-position distance, no turn under way); every other live jet in position (in the air in its slot, not
     /// changing slots; the lead counts as in); every live jet down after its flight (an AI jet stopped after its
@@ -1289,6 +1320,14 @@ impl Flight {
     /// A tactical turn under way ([`LeadStep::Turn`]).
     pub fn turning(&self) -> bool {
         self.tac.is_some()
+    }
+
+    /// The lead turns on its route, banked past [`SPREAD_TURN_DEG`], with the flight in line abreast: the slots move
+    /// with its turn's geometry (one 1,500 m inside a 2 g turn at 550 kt at about 70 % of the lead's speed), as in a
+    /// tactical turn, so the formation lessons leave it out of the position flown (training.rs `formation_position`).
+    pub fn spread_turn(&self) -> bool {
+        let l = &self.members[self.lead];
+        self.shape == LINE_ABREAST && l.airborne && l.v.att.roll.abs() > SPREAD_TURN_DEG.to_radians()
     }
 
     /// The lead's order `step` at `now`, said by the lead ([`LEAD_CALLS`]) and acknowledged by each AI wingman in
@@ -1632,7 +1671,7 @@ impl Flight {
             .filter_map(|(i, m)| Some((sent(i, m), m.to_go?, m.v.speed)))
             .collect();
         for (i, m) in self.members.iter_mut().enumerate() {
-            let me = (m.ai && m.alive && m.airborne && !m.landed && m.released && i != lead_i)
+            let me = (m.flown() && m.alive && m.airborne && !m.landed && m.released && i != lead_i)
                 .then_some((m.released_at, m.to_go))
                 .and_then(|(t, d)| Some((t, d?)));
             let ahead = me.and_then(|(t, d)| {
@@ -1643,6 +1682,13 @@ impl Flight {
                 let short = SPACING.0 * v as f64 - gap;
                 (short > 0.0).then(|| (v - (SPACING.1 * short) as f32).max(SPACING.2))
             });
+        }
+        // (The player as a wingman counts in the air whatever its own autopilot's mode: hand-flown it is 0.)
+        let slotted = (self.members.iter().enumerate()).any(|(i, m)| {
+            i != lead_i && (!m.ai || m.mode == MODE_SLOT) && m.alive && m.airborne && !m.rtb && !m.released
+        });
+        for (i, m) in self.members.iter_mut().enumerate() {
+            m.order.formation = slotted && i == lead_i;
         }
         let tac = self.tac_step(now);
         // An AI lead with the player in its flight starts, taxies and takes off with it: it taxies once every other
@@ -1717,7 +1763,7 @@ impl Flight {
                     rejoin = Some(Steer { to: s, g: REJOIN.2, speed, thr_max: 1.0, fighter: false });
                 }
             }
-            if !m.ai {
+            if !m.flown() {
                 continue;
             }
             m.now = now;
@@ -1812,7 +1858,7 @@ impl Flight {
                 m.last_shot = now;
                 shooters.push(m.number);
             }
-            for id in m.calls.drain(..) {
+            for id in m.calls.drain(..).filter(|_| m.ai) {
                 self.calls.push((now + m.skill.reaction_s, Call { from: m.number, id }));
             }
         }
@@ -1955,7 +2001,7 @@ impl Flight {
     /// on its way ([`TAXI_HOLD_M`]). Two jets taxiing in that each have the other ahead (head on): the higher number
     /// holds.
     fn taxi_hold(&self, i: usize) -> bool {
-        let taxiing_in = |m: &Member| m.ai && m.alive && m.airborne && m.v.on_ground && m.mode == MODE_GO_HOME;
+        let taxiing_in = |m: &Member| m.flown() && m.alive && m.airborne && m.v.on_ground && m.mode == MODE_GO_HOME;
         let me = &self.members[i];
         if !taxiing_in(me) {
             return false;
@@ -1981,8 +2027,12 @@ impl Flight {
     fn backtrack_hold(&self, i: usize) -> bool {
         let me = &self.members[i];
         let Some(e) = self.entry else { return false };
-        let out =
-            me.ai && me.alive && me.v.on_ground && !me.airborne && me.mode == MODE_TAKE_OFF && me.lined_up.is_none();
+        let out = me.flown()
+            && me.alive
+            && me.v.on_ground
+            && !me.airborne
+            && me.mode == MODE_TAKE_OFF
+            && me.lined_up.is_none();
         if !out || (me.v.pos[0] - e[0]).hypot(me.v.pos[1] - e[1]) > BACKTRACK_HOLD_M {
             return false;
         }
@@ -2170,7 +2220,7 @@ impl Flight {
     /// whether they still close (the closest approach later than now).
     fn avoid(&self, i: usize) -> Option<(f64, Vec3, bool)> {
         let me = &self.members[i];
-        if !me.ai || !me.alive || me.v.on_ground {
+        if !me.flown() || !me.alive || me.v.on_ground {
             return None;
         }
         // (The look-ahead shrinks with the spacing: at the tight step, 0.8 s.)
@@ -2286,6 +2336,7 @@ pub fn apply(o: &Order, ap: &mut Autopilot, fm: &mut Fm) {
     ap.follow = o.follow;
     ap.pace = o.pace;
     ap.low = o.low;
+    ap.formation = o.formation;
     if o.steer.is_some() {
         ap.steer = o.steer;
     }
@@ -2294,6 +2345,11 @@ pub fn apply(o: &Order, ap: &mut Autopilot, fm: &mut Fm) {
     }
     if o.start_engine {
         fm.start_engine();
+        // The original model has no start sequence (its first throttle event starts it): the engine on at once. An AI
+        // jet waits for its engine before it moves a lever, so the Barak's AI lead sat cold on its spot (2026-11-28).
+        if fm.original().is_some() {
+            fm.set_engine_on(true);
+        }
     }
     if let Some(mode) = o.mode {
         ap.set_mode(fm, mode);

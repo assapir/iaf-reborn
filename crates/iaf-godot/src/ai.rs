@@ -69,6 +69,18 @@ impl IafAi {
         true
     }
 
+    /// A test's pilot (`iaf_ai::Flight::pilot`): the player's jet `number` flown by the wingman's tree, its orders set on
+    /// the player's autopilot each `step` (the host's autopilot mirrors them on the levers). False: no such jet, or an
+    /// AI one.
+    #[func]
+    fn pilot(&mut self, number: i64, on: bool) -> bool {
+        let n = number.clamp(1, 4) as u8;
+        let Some((_, jet, _)) = self.jets.iter_mut().find(|j| j.0 == n) else { return false };
+        let mut b = jet.bind_mut();
+        let Some((_, ap)) = b.parts() else { return false };
+        self.flight.pilot(n, on, ap)
+    }
+
     /// Jet `number` lost (shot down, crashed, ejected) or back: the lead's loss promotes the next (1 → 3 → 2 → 4).
     #[func]
     fn set_alive(&mut self, number: i64, alive: bool) {
@@ -104,7 +116,8 @@ impl IafAi {
                 ok = false;
                 continue;
             };
-            let wp = d.get("wp").and_then(|w| w.try_to::<i64>().ok()).unwrap_or(-1);
+            // (A JSON number: a float in Godot's parse.)
+            let wp = num(&d, "wp").unwrap_or(-1.0) as i64;
             let order = d.get("order").map(|o| o.to_string()).unwrap_or_default();
             match lead_step(&order) {
                 Some(step) if wp >= 0 => out.push((wp as usize, step)),
@@ -123,11 +136,13 @@ impl IafAi {
     }
 
     /// The flight for the instructor's calls (training.md §16.3, `Flight::facts`): `in_slot` (the player, a wingman,
-    /// in its slot), `joined` (every other live jet in position), `landed` (every live jet down after its flight).
+    /// in its slot), `joined` (every other live jet in position), `landed` (every live jet down after its flight),
+    /// `circuit` (the lead flies its landing pattern, `Flight::lead_in_circuit`).
     #[func]
     fn facts(&self) -> VarDictionary {
         let (in_slot, joined, landed) = self.flight.facts();
-        vdict! { "in_slot" => in_slot, "joined" => joined, "landed" => landed }
+        let circuit = self.flight.lead_in_circuit();
+        vdict! { "in_slot" => in_slot, "joined" => joined, "landed" => landed, "circuit" => circuit }
     }
 
     /// The lead's order `order` now (as `set_plan`'s), said by the AI lead. False: unknown or refused (a turn under
@@ -422,7 +437,7 @@ impl IafAi {
         let (ground, o) = (terrain(Some(ground)), Vec3::new(f64::from(origin.x), f64::from(origin.y), 0.0));
         let calls = self.flight.step_on(now, &|p| ground(p + o));
         for (n, jet, _) in &mut self.jets {
-            let Some(m) = self.flight.member(*n).filter(|m| m.ai) else { continue };
+            let Some(m) = self.flight.member(*n).filter(|m| m.flown()) else { continue };
             let order = m.order;
             if let Some((fm, ap)) = jet.bind_mut().parts() {
                 iaf_ai::apply(&order, ap, fm);
@@ -443,9 +458,10 @@ impl IafAi {
     /// while the lead manoeuvres past the parade's limits, iaf_ai `PARADE_LOOSE`), avoiding (it pulls away from
     /// another jet), task (element 2's lead on its split task), defending, tactic (the lead's order: "", cover, engage,
     /// sort, free), engaging, covering, holding (a sorted wingman holding its fire), foe (the bandit it fights, 0 none),
-    /// fuel_kg, bingo_kg, released (sent home), hold (it waits on the ground: taxiing in behind a jet, a pair's lead for
-    /// its wingman), strike (its attack's phase: "", wait, run, egress), profile (its run: level, dive, pop), low (the
-    /// flight flies low, docs/ai.md §20), refuelling (sent to the tanker); empty for an unknown number.
+    /// fuel_kg, bingo_kg, released (sent home), rtb (it wants to go home: the flight's landing sequence too), hold (it
+    /// waits on the ground: taxiing in behind a jet, a pair's lead for its wingman), strike (its attack's phase: "",
+    /// wait, run, egress), profile (its run: level, dive, pop), low (the flight flies low, docs/ai.md §20), refuelling
+    /// (sent to the tanker); empty for an unknown number.
     #[func]
     fn state(&self, number: i64) -> VarDictionary {
         let mut d = VarDictionary::new();
@@ -460,7 +476,8 @@ impl IafAi {
         let (shape, mirror) = self.flight.shape();
         d.set("shape", iaf_ai::SHAPES[shape].0);
         d.set("mirror", mirror);
-        d.set("turning", self.flight.turning());
+        // (A tactical turn, or the lead's route turn in line abreast: `Flight::spread_turn`.)
+        d.set("turning", self.flight.turning() || self.flight.spread_turn());
         d.set("close", self.flight.close_step() as i64);
         d.set("held", self.flight.held_step() as i64);
         d.set("avoiding", m.order.avoid.is_some());
@@ -481,6 +498,7 @@ impl IafAi {
         d.set("fuel_kg", m.fuel_kg);
         d.set("bingo_kg", m.bingo_kg);
         d.set("released", m.released);
+        d.set("rtb", m.rtb);
         d.set("hold", m.order.hold);
         d.set("phase", m.enemy.phase.name());
         d.set("committed", m.enemy.committed);

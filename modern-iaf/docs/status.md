@@ -42,7 +42,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   rejoin, close up and spread out, the tac turn and the in-place turn, said in the wingmen's voice); `start.pairs`
   the take-off in pairs. The tactical turns are the AI lead's (CNATRA P-1221: the outside jet first, the inside on
   its nose, the sides swapped). The items `formation_position`, `rejoin_time`, `flight_commands` and
-  `flight_landed` are measured from the recording. `crates/iaf-ai/tests/lead.rs`, `modern-iaf/tests/test_formation_lessons.gd`.
+  `flight_landed` are measured from the recording. `crates/iaf-ai/tests/lead.rs`,
+  `modern-iaf/tests/test_formation_lessons.gd` (4.1 and 4.2 flown end to end per jet by a test pilot, the AI
+  wingman's tree on the player's jet: `IafAi.pilot`).
   The lead's talk to the tower is not voiced.
 - **Phase 6's lessons (2026-11-28, [training-plan.md](training-plan.md) §3 phase 6; [training.md](training.md) §16.9):**
   the AWACS check-in and picture, the vectors to a contact with the hand-off (JUDY), air refuelling, the tanker at

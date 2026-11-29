@@ -2951,6 +2951,33 @@ mod tests {
         }
     }
 
+    /// The arrival taxi (the landing roll's end → each parking spot's taxi path → the spot) runs on the pavement
+    /// (`paved` with the training missions' margin): every metre of it, at every base.
+    #[test]
+    fn the_arrival_is_paved() {
+        for b in load(&data()).unwrap() {
+            let rt = routes(&b).unwrap();
+            for (spot, back) in b.parking.iter().zip(&rt.back) {
+                let path: Vec<[f64; 2]> = back.iter().copied().chain([spot.at]).collect();
+                for w in path.windows(2) {
+                    let n = dist(w[0], w[1]).ceil() as usize;
+                    for i in 0..=n {
+                        let f = i as f64 / n.max(1) as f64;
+                        let p = [w[0][0] + (w[1][0] - w[0][0]) * f, w[0][1] + (w[1][1] - w[0][1]) * f];
+                        assert!(
+                            b.paved(p, PAVEMENT_MARGIN_M),
+                            "{} {}: {p:?} on the leg {:?} → {:?} is off the pavement",
+                            b.icao,
+                            spot.unit,
+                            w[0],
+                            w[1]
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     /// The departure taxi (each parking spot → its way out → its taxi path → the lineup) runs on the pavement (`paved`
     /// with the training missions' margin): every metre of it, at every base.
     #[test]

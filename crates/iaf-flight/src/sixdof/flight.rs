@@ -36,13 +36,18 @@ const PROBE_MIN_KT: f64 = 60.0;
 const PROBE_TAU: f64 = 0.25;
 /// The autopilot's taxi turn radius, m: the original's pivot arc (`Aircraft::set_pivot`).
 const PIVOT_RADIUS: f64 = 30.0;
+/// The pivot brakes straight only past this many times [`PIVOT_RADIUS`]'s grip speed squared (inferred: 11 m/s); slower
+/// it steers on the wider radius the grip allows. With the bound at the radius itself (9 m/s) the jet's idle thrust
+/// held it there in every pivot, the wheel on and off, and its turns swung 47 m wide, 23 to 93 m off Ramat David's
+/// and Nevatim's taxiways (2026-11-29).
+const PIVOT_FAST: f64 = 1.5;
 /// The pedals' deflection (of 1) below which the nose-wheel steering is off and the nose wheel castors. The F-16's
 /// steering has no speed schedule (±32°), but the pilot engages it with a button when it is needed: "Use NWS until
 /// rudder is effective (approximately 70 knots)", "NWS should not be engaged above taxi speed unless required"
 /// (T.O. 1F-16A-1 pp. 2-20, 2-25). The game has no NWS button: the pedals engage it (inferred). With the steering
 /// held straight under full antiskid braking (the main tyres keep 0.15 of side grip) the jet yawed away into a ground
 /// loop (2026-11-16); a castoring nose wheel leaves it running straight on its mains.
-const NWS_ON_PEDAL: f32 = 0.02;
+pub(crate) const NWS_ON_PEDAL: f32 = 0.02;
 /// Below this ground speed, kt, the nose-wheel steering stays engaged with the pedals centred: the nose wheel follows
 /// the pedals back to straight, as when taxiing with NWS on. Castoring there let a ground turn run on after the pedals
 /// were centred (the user, 2026-11-17: the jet "keeps moving after I release", turning; the Sufa at 10 kt still
@@ -1273,7 +1278,7 @@ impl SixDof {
         let err = (target - self.body.att.euler().2 + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU)
             - std::f64::consts::PI;
         let max = (wheelbase / radius).atan().to_degrees();
-        let too_fast = v * v > grip * PIVOT_RADIUS;
+        let too_fast = v * v > grip * PIVOT_RADIUS * PIVOT_FAST;
         super::gear::Wheels {
             brake: if too_fast { 1.0 } else { brake },
             steer: if too_fast { 0.0 } else { (err.to_degrees() * 20.0).clamp(-max, max) },

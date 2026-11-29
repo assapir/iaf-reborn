@@ -1797,7 +1797,7 @@ fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -
         }
         // The player as a wingman (the recording's `formation` events, one a second in the air): the mean distance
         // from its slot once in position, within FORMATION_IN_M, after each of the lead's orders and outside its
-        // tactical turns; none before the first time in position.
+        // tactical turns and the lead's turns in line abreast (`turning`); none before the first time in position.
         "formation_position" => {
             let (mut settled, mut sum, mut n) = (false, 0.0, 0usize);
             for e in &f.events {
