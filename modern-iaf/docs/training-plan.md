@@ -352,17 +352,18 @@ capabilities. A builder checks each against [status.md](status.md) before a phas
 - SAM sites at the range;
 - a tanker (built, with its lights by night and its events in the recording, [training.md](training.md) §16.9).
 
-## 7. Open
+## 7. Without a public source
 
-- **The F-35I's lessons** where its procedures and stores differ from the F-16s' (§4): what is public is mapped to
-  each emergency lesson in [research/training.md](research/training.md) §2; the steps themselves are not public.
-- **The range:** its real name, place, targets and range control's callsign (searched 28 Nov 2026, in English and
-  Hebrew: none published); the sim's range is inferred (§1).
-- **The IAF's own briefing and debrief headings**, if a source gives them; the sections above follow the IDF's
-  general order and debrief.
-- **The IAF's own grading scale**, if a source is found (§2.4).
-- **The Hebrew names** of the phases and lessons: the terms found and the phase names built from them are in
-  [research/training.md](research/training.md) §3; the terms no source gives are listed there as open.
+Each of these was searched for (28 Nov 2026, in English and Hebrew) and no public source gives it; the course uses
+what the sections above name.
+
+- **The F-35I's own procedures** where they differ from the F-16s' (§4): what is public is mapped to each emergency
+  lesson in [research/training.md](research/training.md) §2; the steps beyond it are inferred.
+- **The range:** its real name, place, targets and range control's callsign; the sim's range is inferred (§1).
+- **The IAF's own briefing and debrief headings:** the sections above follow the IDF's general order and debrief.
+- **The IAF's own grading scale:** the course grades on the US Navy's flight-training scale (§2.4).
+- **Hebrew names** for some phases and lessons: the terms found and the phase names built from them are in
+  [research/training.md](research/training.md) §3, with the terms no source gives.
 
 ## Sources
 

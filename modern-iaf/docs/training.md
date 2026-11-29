@@ -243,7 +243,7 @@ a shorter stop is part of the taxi); the roll from its start (§3.2 on the missi
 | `time_to_idle` | s | from the flight's start; note `from_spool` while the recorder has no RPM column |
 | `time_to_avionics` | s | note `with_idle` while it has no avionics column |
 | `throttle_moves` | — | runs of samples in which the lever moves more than 0.005 |
-| `faults` | — | note `none_modelled`: the flight model has no hot or hung start |
+| `faults` | — | every fault the start-up switches and the cut-off recorded (`checklist` events with a `fault`, §7.1, §7.2) |
 | `taxi_time` | s | from the first sample above 1 kt to the roll's start |
 | `runway` | — | `text`: the runway end the roll ran on ("25R"), from the base's runways; note `not_reached` off every runway |
 | `lineup_heading_error` | deg | the lineup heading (§3.2) − the runway's |
@@ -269,12 +269,11 @@ flights as JSONL. `cargo test -p iaf-tools --test training_cli`: the CLI from an
 airbases folder and a `--json` without a file. `sim::tests::training_rules_are_checked`: a training figure without a source and an unknown kind
 are refused, an unknown goal is refused, and every take-off mission's runway is an end of its base's airbase file.
 
-## 6. Open
-- The F-16I's, F-16D's and F-35I's own empty weights and take-off speeds by weight (open).
-- A start-up fault model (hot / hung start): none in the flight model.
-- The roll's start and rotation thresholds checked against a real flight of each mission by the user.
-- Radio calls and the ground flow around the checklist are a manual topic (the pilot's manual, planned separately); the
-  card (§12) holds no radio call.
+## 6. Figures without a source
+- The F-16I's, F-16D's and F-35I's own empty weights and take-off speeds by weight: no public source gives them
+  (open); the rules use the F-16C Block 50 / 52's and the F-35A's (§3).
+- The card (§12) holds no radio call: the calls and the ground flow around the checklist are in the game manual's
+  tower section (`modern-iaf/manuals/text/*/game/flying/tower.typ`).
 
 ## 7. The start in the game
 A flight starts with a clean view, the flight running (the user, 2026-11-13; [front-end.md](front-end.md) §8). The
@@ -427,8 +426,7 @@ the clearance it follows (take-off before line-up, line-up before taxi, taxi bef
 `training::missing_before`) gets "Kidon 1, negative, hold position, request line-up first" ("כידון 1, שלילי, המתנה במקום,
 יש לבקש כניסה למסלול קודם"; `ACFT_NEGATIVE`) and clears nothing; a call repeated gets its answer again. A wrong call
 alone never fails a mission; acting without the clearance does (§3.3). No "say again" call exists;
-the air has only the landing call (open: the calls the landing and navigation lessons need, such as joining the
-pattern, final and go-around, have no tower lines yet). The list's first page is 1 Tower (the calls above), 2 Wingmen and 3 AWACS (the
+the air has only the landing call, which the pattern lessons make at the initial (§16.7). The list's first page is 1 Tower (the calls above), 2 Wingmen and 3 AWACS (the
 controller's requests: picture, bogey dope, declare, the vectors; [../../docs/ai.md](../../docs/ai.md) §24.5). In a four-ship ([ai-plan.md](ai-plan.md) F5) Wingmen lists the
 flight's addressees, each opening its page of commands to the wingmen (0 goes back; every line is also clickable;
 the game manual's "Commands to your wingmen").
@@ -616,9 +614,9 @@ the body is hidden ([cockpit.md](cockpit.md) §5.3). Pictures: `modern-iaf/tests
 | CHECKLIST | every start-up step of the Sufa, the Barak and the Adir: MAIN PWR, JFS, the four AVIONIC POWER switches, the INS knob; BATT, IPP, ENG / START, CANOPY; the throttle out of OFF by its keys or lever (no mouse since 2026-11-15); the F-16s' canopy switch and lock lever (since 2026-11-18) | yes, except the throttle ([cockpit.md](cockpit.md) §5.2, §5.6; `test_mvp.gd` clicks each, the F-35I's CANOPY included) |
 | LANDING | the landing gear handle (both cockpits) | yes since 2026-11-13: the G key's command, refused on the ground |
 | LANDING, EMERGENCY | the throttle to OFF over the idle detent | no: the throttle takes no mouse; OFF is Throttle OFF (Shift + 1) |
-| LANDING | the wheel brakes (the rudder pedals) | no: no pedal part answers the mouse (open) |
-| EMERGENCY | JFS OFF, MAIN PWR OFF, BATT OFF | the F-16s' yes: a click goes round to OFF, a drag down too (since 2026-11-16, [cockpit.md](cockpit.md) §5.2); the F-35I's BATT: a click turns it on only (open) |
-| EMERGENCY | the ejection handle | no: no part of the seat answers the mouse (open) |
+| LANDING | the wheel brakes (the rudder pedals) | no: the brakes are the Wheel brakes key (W, held) or the joystick's |
+| EMERGENCY | JFS OFF, MAIN PWR OFF, BATT OFF | the F-16s' yes: a click goes round to OFF, a drag down too (since 2026-11-16, [cockpit.md](cockpit.md) §5.2); the F-35I's BATT: a click goes round from ON to RESET, which is OFF to the start model ([cockpit.md](cockpit.md) §5.2) |
+| EMERGENCY | the ejection handle | no: the ejection is the Eject key (E, three times), as the original game's |
 | WEAPONS (ARMING) | FCR, RDR ALT | yes: their own switches on the SNSR PWR panel (cockpit.md §5.2); Ctrl+A turns them on with the avionics since 2026-11-17 |
 
 **The radio frequencies.** `data/notebook.json` `radio`, by base, in MHz. Published: Ramon APP 120.9[^oa-llrm],
@@ -663,9 +661,10 @@ RADIO holds Ramon's frequencies, the board at the right edge, the JFS step's mar
 stowed with the Sufa's start-up checklist and runway 25R on TAXI / T-O. `test_mvp.gd` and `test_flight_ui.gd` read the
 current step from the notebook.
 
-**Open.** The GUIDE tab (the jet's pilot guide from one source shared with the original game's guides, and the front
-end's Guides screen drawing the same pages) is the next part. Gauge rings for the other steps; the throttle OFF, the
-brakes, the ejection handle and the switches' OFF positions by the mouse.
+**The ring.** Every card item with a part in the 3D cockpit rings it (`control`), the throttle at OFF included. An item read off a
+display or a lamp, or worked by a key with no part of its own (the F-35I's self test and refuelling door, the F-16s'
+engine lights and speedbrakes), has no ring; its line says where to look. The notebook has no GUIDE tab:
+Modern IAF's pilot guides are planned with the user before any is written (CLAUDE.md).
 
 
 ## 12. The jet's checklist card
@@ -1151,6 +1150,9 @@ spot, the wind calm, the sky clear:
 | 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.5 Check ride 1 | 08:00 | 1.3's with BEFORE TAKEOFF | start-up, taxi, line-up | `parked`, `engine_off`, `power_off` |
 
+Lesson 1.2's briefing (a ground lesson's eight sections) and its calls (each naming the next card step and how it is
+done) are as built (Approvals A142; the user, 29 November 2026).
+
 1.3 to 1.5 taxi to the holding point of the take-off missions' runway (Ramon 25R and the like) and back; 1.5 also
 lines up (its `clearances` hold `takeoff`, so a roll fails it). The F-16s' 1.1 stays on the battery: the displays
 and the HUD need the engine's generators, which 1.2 brings. The instructor speaks as a person: short, warm sentences in the
@@ -1254,7 +1256,7 @@ final 1 NM out at 300 ft, 13° of angle of attack.
 | 2.8 Check ride 2 | the start-up, the level turns, the overhead pattern to a touch-and-go, a go-around, a full stop; the tower's four calls and the cards from the start to the shutdown | the check ride's emergency (§13.4) |
 
 The F-16s' lesson 2.2 calls are the script approved on Approvals A136, with the demonstration's two lines fitted to
-the demonstration as built, which lands and stops: "Touchdown zone." on the touchdown, and "Your controls" on the
+the demonstration as built, which lands and stops: "And down in the touchdown zone." on the touchdown, and "Your controls" on the
 runway once slowed, with the taxi back and the second take-off. The F-35I's instructor joins in the air (call
 `join`: `sim_flight.gd` `_on_call`, `instructor.gd chase`) and leads the pattern (call `follow_me`: `instructor.gd
 lead`). The file's nine
@@ -1264,8 +1266,7 @@ go-around, slow flight and the AoA limiter, the turn at the corner speed, the ta
 `flameout_pattern`), each with its points and what to hold there, the pattern's to the left as the sim flies it. The flameout pattern's heights are the F-16
 flight manual's (section III, pp. 3-99, 3-105); the F-35I flies the same (inferred: its figures are not public).
 
-Decided by default on 28 November 2026 (the user: "So resolve all of these. I will try to fly it and see"); his
-flight decides:
+Decided on Approvals A143 (the user, 28 and 29 November 2026):
 
 - Lesson 2.2's demonstration lands and stops; "your controls" comes on the runway once slowed, then the taxi back and
   a second take-off.
@@ -1463,8 +1464,7 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
   Hebrew source names them ([research/training.md](research/training.md) §3); "BFM", "BVR", "DLZ" and the panel's
   MASTER ARM positions as printed.
 
-Decided on Approvals A144 (the user, 28 Nov 2026: "So resolve all of these. I will try to fly it and see"), each as
-proposed:
+Decided on Approvals A144 (the user, 28 and 29 November 2026):
 
 - the training areas as above, 40 to 90 km from the base (inferred);
 - the pursuits, the crank and the guns jink in English in the Hebrew text; the yo-yo is יו-יו, the break turn פניית שבירה;

@@ -268,7 +268,6 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ("ev_hit", "hit", "פגיעה"),
     ("ev_eject", "ejection", "נטישה"),
     // Notes in place of a value.
-    ("none_modelled", "none modelled", "לא ממודל"),
     ("from_spool", "from the engine start and the model's wind-up", "מהתנעת המנוע וזמן ההאצה של המודל"),
     ("with_idle", "with the engine at idle: no avionics column", "עם המנוע בסרק: אין עמודת אוויוניקה"),
     ("not_reached", "not reached", "לא הושג"),
@@ -1523,6 +1522,11 @@ pub fn track_files(flight: &std::path::Path, mission: &std::path::Path, airbases
     Ok(track(&f, rw.as_ref()))
 }
 
+/// Every fault the start-up switches and the cut-off recorded (`checklist` events with a `fault`, start.rs `press`).
+fn start_faults(events: &[Value]) -> f64 {
+    events.iter().filter(|e| e["event"] == "checklist" && e["fault"].is_string()).count() as f64
+}
+
 /// Throttle movements: the runs of samples in which the lever moves.
 fn throttle_moves(s: &[Sample]) -> f64 {
     let mut moving = false;
@@ -1580,7 +1584,7 @@ fn startup(f: &Flight, mission: String, budget: f64) -> Debrief {
             idle_item,
             av_item,
             item("throttle_moves", Some(throttle_moves(s)), ""),
-            noted("faults", None, "", "none_modelled"),
+            item("faults", Some(start_faults(&f.events)), ""),
         ],
         checks,
         combat: json!({}),
@@ -3747,7 +3751,14 @@ mod tests {
         assert_eq!(skipped.reasons.len(), card.len());
         // A hot start fails it first.
         let hot = json!({"t": 21.0, "event": "checklist", "step": "engine", "fault": "hot_start"});
-        assert_eq!(scored(&with(&text, &[hot]), "ramon_startup").reasons, ["hot_start"]);
+        let hot_d = scored(&with(&text, &[hot]), "ramon_startup");
+        assert_eq!(hot_d.reasons, ["hot_start"]);
+        let faults = |d: &Debrief| d.items.iter().find(|i| i.id == "faults").and_then(|i| i.value);
+        assert_eq!(
+            (faults(&hot_d), faults(&scored(&text, "ramon_startup"))),
+            (Some(1.0), Some(0.0)),
+            "the faults counted"
+        );
         // The throttle to OFF with the engine running (the shutdown, start.rs `cut_off`) fails it too.
         let off = json!({"t": 30.0, "event": "checklist", "step": "cutoff", "fault": "shutdown"});
         assert_eq!(scored(&with(&text, &[off]), "ramon_startup").reasons, ["shutdown"]);

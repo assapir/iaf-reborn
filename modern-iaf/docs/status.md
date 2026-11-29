@@ -9,8 +9,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   north of Ovda, a bombing circle with a T-72 hulk as the bull, a strafe row of four truck hulks, an S-300, a Tor and a
   ZSU-23-4 site, and range control's station. A mission names it with `range` (and `range_threats` for the sites);
   in flight the hulks stand as ground units the sensors, weapons and scorer take, and the sites run as the enemy's
-  air defence. The real range's name and layout are not published: all of it is inferred. No mission names it yet:
-  the phase 5 and 8 lessons will. Checked by `modern-iaf/tests/test_range.gd`.
+  air defence. The real range's name and layout are not published: all of it is inferred. No mission names it: it is
+  for phases 5 and 8, whose lessons are not built (the open list below). Checked by `modern-iaf/tests/test_range.gd`.
 - **Phase 3's lessons, navigation and instruments (2026-11-28, [training-plan.md](training-plan.md) §3 phase 3;
   [training.md](training.md) §16.10):** the six lessons (waypoint navigation at 15,000 ft, low-level navigation at
   500 ft, the instrument approach in cloud by the TACAN fixes and the ILS, the systems failures one after the other,
@@ -1661,8 +1661,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The 6-DoF's wave drag is a fit ([C2](plan.md#c2-the-6-dof), the 6-DoF):** fit to each jet's published top speeds, not a sourced table; open: a public
   F-16 drag rise, the flaps' sourced aerodynamics and the approach speed
   ([flight-model.md](flight-model.md) §9.6, §9.16).
-- **[E3b](plan.md#e3-the-training-missions)'s open points** ([training.md](training.md) §6): the Hebrew voice (the user), the
-  pilot's request voice (sound.md §7).
+- **Training phases 5 and 8 (air-to-ground, threats and EW) have no lessons** ([training-plan.md](training-plan.md) §3):
+  building them stopped when the model API's safety flag refused the work; their lessons show
+  "Coming later" and the range waits for them.
 - **[E2](plan.md#e2-the-front-end)'s open points** ([front-end.md](front-end.md)): a pilot list (the name is the computer's user
   name); the debrief sheet and the pilot log in the original game ([shared.md](shared.md)).
 - **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their

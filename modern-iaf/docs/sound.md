@@ -427,7 +427,7 @@ the surface wind, the runway, "cleared for take-off"[^amc69]. The original's tem
 callsign, so its call is unchanged. The clips: `RWY` ("runway", `twr_to_rwy.ogg`, cut before the number), Kidon 1's
 calm head in English (`ALPHA_T+,+WIND_CALM+,+RWY`, "Kidon 1, wind calm, runway", `twr_to_kidon1_calm_rwy.ogg`) and
 the same words without the callsign in Hebrew (`he_only`, `twr_to_calm_rwy.ogg`); then the tower's runway clip, the
-pause and `TAKEOFF`. The four whole "Kidon N, cleared for take-off" clips were removed: no call plays them now.
+pause and `TAKEOFF`.
 
 **The readback** (24 November 2026; the user, 17 November 2026: "also "ramon tower, this is... request start" the
 readback and not only "roger""). The player reads each clearance back in the player's own voice, the callsign last,
@@ -470,10 +470,9 @@ a wingman say it in the tower's voice ("Kidon 1-2, cleared to land runway 25 rig
 `twr_kidon1_2.ogg`..`twr_kidon1_4.ogg`; [../../docs/ai.md](../../docs/ai.md) §8.7). Kokoro reads a bare "Kidon"
 as KID-ahn, so `say` carries its reading as a misaki link, `[Kidon](/kidˈOn/)` (kee-DOHN, the Hebrew stress).
 
-**Fluent phrases** (3 November 2026, item E1c; the user: the TTS is "not fluent between words"). E1b played a call
-as five to seven separate clips ("Kidon 1" "," "good morning" "," "taxi to runway" "two five" "right"), each said on
-its own. Since E1c a run of particles can be one clip, said in one breath: a joined particle, its key the parts'
-keys joined by "+" (`ALPHA_T+,+MORNING+,+TAXI_RWY`). `radio.gd` `joined_wavs()` plays the longest run of a call's
+**Fluent phrases** (3 November 2026, item E1c; the user: the TTS is "not fluent between words"). A run of particles
+can be one clip, said in one breath: a joined particle, its key the parts' keys joined by "+"
+(`ALPHA_T+,+MORNING+,+TAXI_RWY`). `radio.gd` `joined_wavs()` plays the longest run of a call's
 keys that has a joined clip (docs/radio.md §5); the original game's particle files have none. Every combination as
 one clip would be 8 callsigns × 24 spoken runways (the 22 real ends of the four bases plus Ramon's 24 and Ramat
 David's 26, which RunwayNumber / 10 gives) × 12 runway calls (taxi × 3 greetings, line up and land × calm and 3 winds,
@@ -513,7 +512,7 @@ flight are told apart:
 | `yael` | woman | 181 Hz | 62 % | the AWACS, a wingman |
 | `lily` | woman | 198 Hz | 63 % | the tower, a wingman |
 | `shira` | woman | 213 Hz | 62 % | the player's own calls, a wingman |
-| `tamar` | woman | 200 Hz | 56 % | kept for a Hebrew instructor, never a radio role (the user, 20 November 2026: "Always the same voice, female"); the instructor speaks English (`af_aoede`, §3) |
+| `tamar` | woman | 200 Hz | 56 % | in no cast (`he.instructor`; the user, 20 November 2026: "Always the same voice, female"); the instructor speaks English in both languages (`af_aoede`, §3, the user's pick of 28 November 2026) |
 
 **The casts** (`voices.json` `he.casts`): eight, each giving the tower, the AWACS, the player's calls (`pilot`) and
 the wingmen Kidon 1-2, 1-3 and 1-4 one voice each, three men and three women in every cast. Which cast a mission flies
@@ -762,7 +761,6 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
   and gap (§5.1; the clips on the approval page, item A5).
 - Loops as Ogg Vorbis: a looped ogg may click at its seam where the WAV did not (listen to the engine, the gun and the
   air-brake wind).
-- The instructor's Hebrew lines (voice `tamar`, §3.1): no instructor line exists yet.
 - The waypoint and flight-report phrases (`radio.gd`'s other templates have no particles yet, so they are silent).
   The wingman commands and the flight's calls are voiced since 20 November ([ai-plan.md](ai-plan.md) F5), the
   AWACS's contact calls since 17 November ([ews.md](ews.md) §7).
