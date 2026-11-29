@@ -2,7 +2,9 @@
 
 This page answers three questions of the training plan ([training-plan.md](../training-plan.md) §7): where each
 jet's new pilots are trained (§1), what public sources say about the F-35's emergencies (§2), and the Hebrew terms
-for the course, its phases and its lessons (§3). Research date: 28 November 2026.
+for the course, its phases and its lessons (§3). Research date: 28 November 2026. The conversion course's length
+and instructors (§4) and the terms of the pattern, instrument flight, BFM and electronic warfare (§5) were added on
+29 November 2026.
 
 Most answers were already in the repo; each is cited where it lives. Web sources are footnotes. "Inferred" marks our
 own reasoning; "open" means no source was found; "second-hand" means the fact is known only from a search engine's
@@ -19,6 +21,12 @@ quote of a page. Kan and Makor Rishon refused automated access, so they were lef
   landing gear fault.
 - **Hebrew terms:** most are already in the sim's strings and docs. The new sourced terms are הסבה (the course),
   שלב (a phase), טיסת מבחן (a check ride) and גיחה (a sortie).
+- **The conversion course (§4):** an F-16 pilot's conversion is about half a year in the operational squadron, after a
+  year in 102 Squadron[^iaf-after-course]. The F-35I's conversion takes about a year for new pilots and starts in the
+  simulator; the first flight in the jet is solo, with no instructor[^idf-adir-2020]. The sim's course matches both;
+  nothing in the game changed.
+- **Pattern, instruments, BFM, EW (§5):** the game's terms are those Hebrew pilots and Israel's aviation rules use;
+  nothing in the game changed.
 
 ## 1. Where each jet's new pilots train
 
@@ -34,8 +42,8 @@ Squadron's F-16 years ended in 2020[^hm-117]).
 | F-16I Sufa | Ramon | Each Sufa squadron for its own pilots[^mako-after]; the sim's 201 "The One" flies from Ramon ([airbases.md](../airbases.md) §3). 107 Squadron at Hatzerim also flies the Sufa | Right |
 | F-35I Adir | Nevatim | 117 "First Jet", reopened at Nevatim on 1 July 2021 as the Adir's training squadron: "the training of the new Adir pilots and a training framework for the pilots already flying it"[^hm-117][^jpost-117] ([airbases.md](../airbases.md) §3) | Right |
 
-The F-35I's instructor of the plan is a 117 Squadron pilot (inferred). Which F-16 squadron's pilots instruct a
-conversion, and its length beyond "a year", are open.
+The F-35I's instructor of the plan is a 117 Squadron pilot (inferred). The course's length and instructors are in
+§4.
 
 ## 2. The F-35's emergencies
 
@@ -103,9 +111,66 @@ The phase names built from these terms (ours, inferred, each from the terms abov
 | 7 Air-to-air | קרב אוויר ויירוט |
 | 8 Threats and electronic warfare | איומים ולוחמה אלקטרונית |
 
-Open: an IAF source for the pattern (the overhead break), instrument flight, BFM, an emergency procedure (as a
-noun), the threat lessons and electronic warfare; "שליטה בסיסית", "טיסת מכשירים", "קרב אוויר", "איומים" and
-"לוחמה אלקטרונית" are ours until one is found.
+Sources for the pattern, instrument flight, BFM and electronic warfare are in §5. Open: an IAF source for an
+emergency procedure (as a noun) and for the threat lessons; "שליטה בסיסית" and "איומים" are ours until one is found.
+
+## 4. The conversion course
+
+**The F-16s.** The IAF's site, on the path after the flight course: fighter pilots go to 102 Squadron at Hatzerim
+(the Lavi, M-346), fly "קא"ם של חצי שנה ואחריו קאמ"מ (קורס אימון מתקדם) של שישה חודשים נוספים", and are then
+"מפוזרים לטייסות המבצעיות לעוד חצי שנה של הסבה לכלי-הטיס"[^iaf-after-course]. The conversion to the F-16 is
+therefore about six months in the squadron itself; the "year of conversion and operational training" of §1[^mako-after]
+is that half year and the squadron's operational training after it (inferred: the two sources do not split the year).
+
+| Question | Answer | Source |
+|---|---|---|
+| Length | about six months of conversion in the operational squadron | [^iaf-after-course] |
+| Where | the squadron the pilot is posted to (§1) | [^iaf-after-course][^mako-after] |
+| Structure, phases | open: no source lists the F-16 conversion's phases or their order | searched 29 Nov 2026 in Hebrew ("הסבה לסופה", "הסבה מבצעית", "קורס הסבה") and English |
+| Instructor's seat | IAF instructors ride in the back seat of the two-seat trainers: a 1978 Fouga student ("ל. ישב בשקט במושב האחורי")[^pereg-fouga], an A-4 student's first solo check ("המדריך שישב בתא האחורי")[^pereg-a4]. The F-16D and the F-16I are two-seaters; an instructor in their back seat is inferred from that practice | [^pereg-fouga][^pereg-a4] |
+| A conversion's ground school | lectures on the jet and its procedures, the emergency procedures learned by heart, a written test at the end (the A-4's conversion, 1970s)[^pereg-a4] | [^pereg-a4] |
+
+**The F-35I.** Two accounts from the IAF's own people:
+
+- 2018, the first course held in Israel: "במשך שישה חודשי הכשרה עברה קבוצה מצומצמת של טייסי קרב הסבת 'אדיר'". The
+  course has two halves: "בחציה הראשון לומדים הטייסים לתפעל את המטוס בצורה מלאה", the second "מתמקד במחשבה טקטית
+  ובשאלה איך נלחמים באמצעות חמקן"[^mako-adir-2018]. These were pilots already flying fighters.
+- 2020, the commander of the Adir conversion: new pilots straight from the flight course and 102 Squadron come to a
+  conversion "הנמשכת כשנה". They spend much time in the simulator before the first take-off, and "הטיסה הראשונה של
+  טייס אדיר במטוס היא טיסת סולו, ללא מדריך"[^idf-adir-2020].
+
+**What this means for the sim's course.** The plan's course (8 phases, [training-plan.md](../training-plan.md) §3)
+flies the jet's handling in phases 1 to 4 and the fighting in phases 5 to 8, as the Adir course's two halves do. Its
+F-16 instructor in the back seat matches the IAF's practice, and its F-35I instructor in a second jet matches a first
+flight with no instructor on board. No source gives a phase order or a lesson count, so the course and its lessons
+stay as they are. Open: whether a chase jet flies with the Adir pilot's first sorties, and the F-16 conversion's
+phases.
+
+## 5. Terms of the pattern, instrument flight, BFM and electronic warfare
+
+The game's terms, with the sources found on 29 November 2026. No IAF publication was readable (the IAF's site refuses
+automated access); the sources are two IAF pilots' accounts, Israel's civil aviation rules (the Civil Aviation
+Authority's instrument test standard) and Hebrew Wikipedia.
+
+| Thing | The game's Hebrew | Source |
+|---|---|---|
+| The traffic pattern | הקפה | the A-4 and Fouga accounts ("כמה 'הקפות' של נחיתה", "טיסת הקפות")[^pereg-a4][^pereg-fouga] |
+| Downwind | עם הרוח (a label); צלע עם הרוח (in a sentence) | the IAF pilots say "עם הרוח" ("'עם הרוח' זה קטע מוגדר בהקפה"; the tower: "רשאי לעם הרוח")[^pereg-a4][^pereg-fouga]; Hebrew Wikipedia names the leg "צלע עם הרוח"[^hewiki-pattern] |
+| Upwind, crosswind, base | not used in the game | Hebrew Wikipedia: צלע נגד הרוח, צלע צולבת, צלע בסיס[^hewiki-pattern] |
+| Final | סופית; the final approach גישה סופית | Hebrew Wikipedia: "פיינל (הצלע הסופית)"[^hewiki-pattern]; "הגישה" in the Fouga account[^pereg-fouga] |
+| Go-around | הליכה סביב | the Fouga account ("לפעולה הזו קוראים 'הליכה סביב'")[^pereg-fouga]; the CAAI's standard ("הליכה-סביב")[^caai-ir] |
+| The overhead break, the break turn | שבירה; הקפה עם שבירה; פניית שבירה | the A-4 account: "שבירה מירבית – שהיא פניה חדה ככל האפשר"[^pereg-a4]; the break call in [radio-terms.md](radio-terms.md). "הקפה עם שבירה" for the pattern is ours (inferred) |
+| The initial point, straight-in, closed pattern, touch-and-go | נקודת הכניסה, גישה ישירה, הקפה סגורה, נגיעה והמראה | ours, inferred: open (no source found) |
+| Instrument flight | טיסת מכשירים | the CAAI's standard ("טיסת מכשירים בסיסית")[^caai-ir]; Hebrew Wikipedia's "כללי טיסת מכשירים" |
+| ILS, TACAN | ILS, TACAN (in Latin, as the displays) | the CAAI's standard writes "גישה מדויקת – גישת ILS"[^caai-ir]; no Hebrew word for TACAN was found |
+| Decision height, localizer, glideslope | גובה ההחלטה; Localizer, Glideslope (in Latin) | the CAAI's standard writes DA/DH and "מחוון ה-GS"[^caai-ir] |
+| Holding | not used in the game | the CAAI's standard: "ריתוק (Holding)"[^caai-ir] |
+| Air combat | קרב אוויר | the IDF's site on fighter pilots ("קרבות אוויר, תקיפות, הפלות, לוחמה אלקטרונית"), second-hand[^idf-iaf] |
+| BFM | BFM (in Latin) | ynet on fighter training writes "אימוני ה-BFM", second-hand[^ynet-bfm] |
+| Electronic warfare | לוחמה אלקטרונית | the IDF's site, second-hand[^idf-iaf]; mako on the fighters' self-protection system, its electronic warfare part, second-hand[^mako-ew] |
+
+Each game term is the term of the sources, or is ours where none was found, so no string changed. The manuals' term
+table (`modern-iaf/manuals/text/he/terms.yaml`) has a row for each term the manuals use.
 
 ## Sources
 
@@ -130,3 +195,23 @@ noun), the threat lessons and electronic warfare; "שליטה בסיסית", "ט
     https://recruits.iaf.co.il/2464-he/IAF.aspx?tabid=2467
 [^mako-course]: mako, "הדרך לכנפיים: קורס טיס", second-hand,
     https://www.mako.co.il/pzm-units/air-force/Article-d8df1ba9020e031006.htm
+[^iaf-after-course]: mako (from the IAF's site), Ili Pari, "מה קורה אחרי שמסיימים את קורס הטיס?", 1 March 2018,
+    read 29 November 2026, https://www.mako.co.il/pzm-magazine/Article-92ccab0b097d161006.htm
+[^mako-adir-2018]: mako (from the IAF's site), Carmel Stern, "מאמן החמקן: מה צופן העתיד למטוס ה'אדיר'?", 3 August
+    2018, read 29 November 2026, https://www.mako.co.il/pzm-units/air-force/Article-5eb2ea4a48bf461006.htm
+[^idf-adir-2020]: Israel Defense, Dan Arkin, "טייסת אדיר: הצצה לטייסת המתקדמת ביותר בחיל האוויר", 12 November 2020,
+    read 29 November 2026, https://www.israeldefense.co.il/node/46446
+[^pereg-fouga]: Alon Pereg, "לקראת ראשוני – סולו פוגה" (his IAF flight course on the Fouga, 1978), read
+    29 November 2026, https://alonpereg.co.il/ראשוני-סולו-פוגה
+[^pereg-a4]: Alon Pereg (IAF lieutenant colonel, reserve; airline captain), "סולו ראשון במטוס עיט", Markia
+    Shchakim, 10 June 2022, read 29 November 2026, https://sky-high.co.il/2022/06/10/סולו-ראשון-במטוס-עיט/
+[^hewiki-pattern]: Hebrew Wikipedia, "הקפה (תעופה)", read 29 November 2026, https://he.wikipedia.org/wiki/הקפה_(תעופה)
+[^caai-ir]: Civil Aviation Authority of Israel, "הגדר מכשירים ראשוני – אחידות ותקנים, מבחן מעשי" (AP 1.3.011A),
+    May 2021, read 29 November 2026,
+    https://www.gov.il/BlobFolder/dynamiccollectorresultitem/pel-1-3-011a/he/APs_1-3-011A.pdf
+[^idf-iaf]: IDF site, "חיל האוויר", second-hand (the page renders by script),
+    https://www.idf.il/אתרי-יחידות/חיל-האוויר/
+[^ynet-bfm]: ynet, "מנהיגות בשחקים – חלק רביעי", second-hand (the page answered 404),
+    https://www.ynet.co.il/entertainment/article/xfrtizfz6
+[^mako-ew]: mako, "'זה קסם': הטכנולוגיה החשאית שגרמה לטילי האויב להתפוצץ", second-hand,
+    https://www.mako.co.il/news-n12_magazine/63a5640d65f8c910/Article-ef2d70c5d4d8e91026.htm
