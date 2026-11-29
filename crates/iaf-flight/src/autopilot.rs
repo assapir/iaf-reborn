@@ -1874,11 +1874,12 @@ enum Leg {
 /// Ours, the overhead pattern's points (Modern IAF's instructor, [`Autopilot::overhead`]), in the runway's frame from
 /// the lineup, m: the initial along the centreline from 5 NM out at 1,500 ft above the field and 300 kt (inferred:
 /// the F-16 manual's initial is 300 kt, its height and length are not given); the break over the touchdown zone,
-/// 300 m past the lineup (the F-35A's rule: the break starts over the touchdown point); the downwind 1 NM to the
-/// left (inferred: the base turn's half-circle at the circuit's speed and a bank near 37°), descending to the perch
-/// abeam the roll-out at 800 ft (inferred: the base turn then descends about 3°; from 1,500 ft its 7° at the gear-down
-/// speed sank a laden Sufa into the ground in the turn), and the roll-out on final 1 NM out at 300 ft (the F-35A's rule:
-/// wings level about 1 mile out and 300 ft above the ground). modern-iaf/manuals/text/en/f35i/ch2/landing.typ, f16/ch2/landing.typ.
+/// 300 m past the lineup (the F-35A's rule: the break starts over the touchdown point); the downwind 1 NM abeam on
+/// the circuit's side (inferred: the base turn's half-circle at the circuit's speed and a bank near 37°), descending
+/// to the perch abeam the roll-out at 800 ft (inferred: the base turn then descends about 3°; from 1,500 ft its 7° at
+/// the gear-down speed sank a laden Sufa into the ground in the turn), and the roll-out on final 1 NM out at 300 ft
+/// (the F-35A's rule: wings level about 1 mile out and 300 ft above the ground).
+/// modern-iaf/manuals/text/en/f35i/ch2/landing.typ, f16/ch2/landing.typ.
 pub struct Overhead {
     pub initial: f32,
     pub brk: f32,
@@ -3431,8 +3432,11 @@ impl Taxi {
 }
 
 impl Landing {
-    /// LandingCL Init `5d2b30`: the left-hand pattern from G to the nearest base's lineup.
-    /// `overhead`: the overhead pattern ([`OVERHEAD`]) with its downwind this far left, m; None the original's circuit.
+    /// LandingCL Init `5d2b30`: the left-hand pattern from G to the nearest base's lineup; ours, on a base whose
+    /// circuit is right-hand ([`Airbase::pattern_right`], Modern IAF's bases) the same points mirrored across the
+    /// runway's axis (the original's file has no side, so the 1998 game flies the exe's left-hand circuit).
+    /// `overhead`: the overhead pattern ([`OVERHEAD`]) with its downwind this far abeam on the circuit's side, m; None
+    /// the original's circuit.
     fn new(
         bases: &[Airbase],
         origin: [f64; 2],
@@ -3454,7 +3458,10 @@ impl Landing {
         let lw = w(base.lineup[0] as f64, base.lineup[1] as f64);
         let th = std::f32::consts::PI * ((-base.runway_deg) % 360.0) / 180.0;
         let (s, c) = (-th.sin(), th.cos());
+        // x: across the runway, negative on the left (the exe's circuit side).
+        let m = if base.pattern_right { -1.0 } else { 1.0 };
         let at = |o: [f32; 2], x: f32, y: f32| {
+            let x = x * m;
             [(o[0] + (x * c + y * s)) as f64 - origin[0], (o[1] + (-x * s + y * c)) as f64 - origin[1]]
         };
         let side = if c130 { -9270.0 } else { -5562.0 };
@@ -4004,6 +4011,28 @@ mod tests {
         assert_eq!((p[1][0], p[2][0]), (363899.0, 363899.0), "base P2 → P3");
         assert_eq!((p[2][1], p[3][1], p[4][1]), (602383.0, 602383.0, 602383.0), "final P3 → P4 → P5");
         assert_eq!(p[3][0], 360191.0);
+    }
+
+    /// A right-hand base's circuit and overhead are the left-hand ones mirrored across the runway's axis: runway 270's
+    /// downwind lies south (y below the lineup's) on the left-hand base and as far north on the right-hand one.
+    #[test]
+    fn a_right_hand_base_flies_the_mirrored_pattern() {
+        let left = Airbase { lineup: [356483.0, 602383.0, 63.0], runway_deg: 270.0, ..Default::default() };
+        let right = Airbase { pattern_right: true, ..left.clone() };
+        let g = Vec3::new(351083.0, 602383.0, 1500.0);
+        for overhead in [None, Some(OVERHEAD.side)] {
+            let pl = Landing::new(std::slice::from_ref(&left), [0.0; 2], g, 0, true, overhead).unwrap().pts;
+            let pr = Landing::new(std::slice::from_ref(&right), [0.0; 2], g, 0, true, overhead).unwrap().pts;
+            let downwind = if overhead.is_some() { 1 } else { 0 };
+            assert!(pl[downwind][1] < 602383.0 - 1000.0, "{overhead:?}: the left-hand downwind south {pl:?}");
+            for (a, b) in pl.iter().zip(&pr) {
+                assert_eq!(a[0], b[0], "{overhead:?}: along the runway unchanged");
+                assert!((a[1] - 602383.0 + (b[1] - 602383.0)).abs() < 0.1, "{overhead:?}: mirrored {a:?} {b:?}");
+            }
+        }
+        // The tower turning the runway swaps the sides with the ends.
+        let r = Airbase { pattern_right_opposite: true, ..left }.reversed(None);
+        assert!(r.pattern_right && !r.pattern_right_opposite);
     }
 
     #[test]

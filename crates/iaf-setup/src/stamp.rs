@@ -443,7 +443,7 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
         ),
         "sim-airbases" => (
             a.join("converted/own/iaf.ibx"),
-            vec![data.join("airbases"), data.join("parking.json"), data.join("furniture")],
+            vec![data.join("airbases"), data.join("parking.json"), data.join("circuits.json"), data.join("furniture")],
         ),
         "sim-fm" => (a.join(iaf_tools::sim_fm0::MD_DIR).join("bd.ibx"), vec![]),
         "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![data.join("airbases")]),

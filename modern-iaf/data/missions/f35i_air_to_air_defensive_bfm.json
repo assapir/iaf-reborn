@@ -21,14 +21,26 @@
   "fixed_loadout": true,
   "route": [
     {
-      "lat": 30.95,
-      "lon": 35.0,
+      "lat": 31.35,
+      "lon": 34.68,
       "alt_m": 4572,
       "speed_kmh": 800
     },
     {
-      "lat": 30.6,
-      "lon": 35.0,
+      "lat": 30.45,
+      "lon": 34.72,
+      "alt_m": 4572,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 30.1,
+      "lon": 34.8,
+      "alt_m": 4572,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 31.35,
+      "lon": 34.68,
       "alt_m": 4572,
       "speed_kmh": 800
     }
@@ -43,8 +55,8 @@
       "defensive",
       "defensive"
     ],
-    "lat": 30.6,
-    "lon": 35.0,
+    "lat": 30.1,
+    "lon": 34.8,
     "heading": 180,
     "arm": {},
     "sources": {
@@ -74,8 +86,8 @@
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
     "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
     "loadout": "an air-to-air load on the jet's allowed stations (data/db/units)",
-    "route": "steerpoint 1 the drones' area, steerpoint 2 the fight's, at the lesson's height (inferred: training areas about 40 to 90 km from the base, away from towns; the IAF's own areas are not public)",
-    "training.time_budget_s": "the start-up, the taxi, the flight to the area, the lesson's engagements and the way home with time to spare (inferred)",
+    "route": "steerpoints 1 and 4 the transit round the Negev's prohibited areas (data/airspace.json), steerpoint 2 the drones' area, steerpoint 3 the fight's, at the lesson's height: the area south of Ramon, every base's (the user, 29 Nov 2026: \"All over negev\") (inferred: the IAF's own areas are not public)",
+    "training.time_budget_s": "the start-up, the taxi, the flight to the area (about 125 km out and 165 km back, round the prohibited areas), the lesson's engagements and the way home with time to spare (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
     "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)"
   },
@@ -110,7 +122,7 @@
     ],
     "calls": [],
     "checklist": [],
-    "time_budget_s": 3600,
+    "time_budget_s": 4500,
     "end_hold_s": 5,
     "goals": []
   }

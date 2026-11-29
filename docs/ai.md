@@ -710,7 +710,8 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
 - **The recovery, end to end** (2026-11-22, the user: "Finish landing"). The flight's home is the base nearest its
   route's last waypoint. Its landing order is the release order: the lead (the player) lands when he chooses, and
   once its gear is down again within 20 km of home, or low anywhere, the wingmen go home one every 20 s, #2, #3, #4,
-  each on the original's left-hand circuit. On the way in each keeps at least 30 s behind the jet sent home just before
+  each on the original's circuit (left-hand; on Modern IAF's bases the runway end's side,
+  [autopilot.md](autopilot.md) §2.3). On the way in each keeps at least 30 s behind the jet sent home just before
   it (an AI lead first; behind the player, whose own landing has no track, the 20 s alone), by the way left to the lineup along its track (`Autopilot::to_go`: to the route's last
   waypoint, then the pattern's points): short of that, or ahead of it, it flies that jet's speed less 0.02 m/s per m
   short, at least 85 m/s, until the turn to final (`Autopilot::pace`: the throttle held under it, the speed brake out

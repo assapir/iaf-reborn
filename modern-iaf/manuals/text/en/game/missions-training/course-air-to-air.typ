@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Training course, phase 7")#idx("Air-to-air")Phase 7, Air-to-air, has five #term("lesson")s by day, one at night and check ride 7, each a full sortie from the jet's home base to a training area and back. The fights are the training fight against Red 1 (@training-fight). The briefing in the game gives the lesson's steps, and the jet's flight manual gives the weapons: the #other("f16i", "aa-weapons"), the #other("f16d", "aa-weapons") and the #other("f35i", "aa-weapons").
+#idx("Training course, phase 7")#idx("Air-to-air")Phase 7, Air-to-air, has five #term("lesson")s by day, one at night and check ride 7, each a full sortie from the jet's home base to a training area over the Negev and back; from Ramat David the transit is about 255 km out and 295 km back. The fights are the training fight against Red 1 (@training-fight). The briefing in the game gives the lesson's steps, and the jet's flight manual gives the weapons: the #other("f16i", "aa-weapons"), the #other("f16d", "aa-weapons") and the #other("f35i", "aa-weapons").
 
 #grid-table(
   (auto, 1fr, 1fr),

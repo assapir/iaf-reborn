@@ -111,6 +111,8 @@ pub struct Runway {
     pub width: f64,
     /// The declared runway's start from each end (m along the centreline).
     pub starts: [f64; 2],
+    /// The traffic circuit from each end is right-hand (`circuits.json`, data-formats.md §10a); false: left-hand.
+    pub right: [bool; 2],
 }
 
 impl Runway {
@@ -215,6 +217,10 @@ impl Base {
             .enumerate()
             .find_map(|(i, r)| r.designators.iter().position(|d| d == designator).map(|k| (i, k)))
     }
+    /// The traffic circuit from runway end `designator` is right-hand (`circuits.json`); None without that end.
+    pub fn pattern_right(&self, designator: &str) -> Option<bool> {
+        self.end(designator).map(|(ri, k)| self.runways[ri].right[k])
+    }
     /// The end of `designator`'s runway the tower flies in a `knots` wind from `from_deg` (true or grid, as the
     /// mission gives it): the other end when the wind blows from more than 90° off `designator`'s heading
     /// (`iaf_flight::airbase::wind_reverses`, the tower's rule, docs/autopilot.md §2.4, on the heading iaf.ibx's
@@ -279,7 +285,8 @@ fn inside(poly: &[[f64; 2]], p: [f64; 2]) -> bool {
 
 /// The airbase files of `dir` (every `.json`), each with its parking spots from `<dir>/../parking.json` by ICAO code
 /// (airbases.md §5; their own file: the theatre's stamp hashes the airbase files, `sim_terrain::stamp`, and a moved
-/// spot leaves the theatre as built).
+/// spot leaves the theatre as built) and its runway ends' circuit sides from `<dir>/../circuits.json` (`circuits`,
+/// the same way; data-formats.md §10a).
 pub fn files(dir: &Path) -> Result<Vec<Value>> {
     let read = |p: &Path| -> Result<Value> {
         serde_json::from_slice(&std::fs::read(p).with_context(|| format!("{}", p.display()))?)
@@ -287,6 +294,8 @@ pub fn files(dir: &Path) -> Result<Vec<Value>> {
     };
     let spots = dir.with_file_name("parking.json");
     let spots = if spots.exists() { read(&spots)? } else { Value::Null };
+    let circuits = dir.with_file_name("circuits.json");
+    let circuits = if circuits.exists() { read(&circuits)? } else { Value::Null };
     let furniture = dir.with_file_name("furniture");
     let mut paths: Vec<_> = std::fs::read_dir(dir)
         .with_context(|| format!("{}", dir.display()))?
@@ -301,6 +310,11 @@ pub fn files(dir: &Path) -> Result<Vec<Value>> {
             let icao = v["icao"].as_str().unwrap_or("");
             ensure!(spots[icao].is_array(), "parking.json: no spots for {icao:?} ({})", p.display());
             v["parking"] = spots[icao].clone();
+        }
+        if !circuits.is_null() {
+            let icao = v["icao"].as_str().unwrap_or("");
+            ensure!(circuits[icao].is_object(), "circuits.json: no sides for {icao:?} ({})", p.display());
+            v["circuits"] = circuits[icao].clone();
         }
         let f = furniture.join(format!("{}.json", v["icao"].as_str().unwrap_or("").to_lowercase()));
         if f.exists() {
@@ -341,6 +355,7 @@ pub fn base(v: &Value, what: &str) -> Result<Base> {
             ends: [at(0)?, at(1)?],
             width: r["width_m"].as_f64().with_context(|| format!("{what}: a runway needs width_m"))?,
             starts: [0, 1].map(|k| e[k]["runway_start_m"].as_f64().unwrap_or(0.0)),
+            right: [0, 1].map(|k| v["circuits"][e[k]["designator"].as_str().unwrap_or("")] == "right"),
         });
     }
     let polys = |k: &str| -> Vec<Vec<[f64; 2]>> {
@@ -1763,6 +1778,9 @@ fn ibx_section(b: &Base, rt: &Routes, z: &mut dyn FnMut([f64; 2]) -> f64) -> Str
     // RunwayNumber / 10: Nevatim's 256° is "26L", not "25").
     s += &format!("RunwayDesignator={}\nRunwayDesignatorOpposite={}\n", r.designators[k], r.designators[1 - k]);
     s += &format!("GlidePath={GLIDE_PATH_DEG:.1}\n");
+    // Ours: the traffic circuit's side from the take-off end and from the other end (L or R).
+    let side = |right: bool| if right { "R" } else { "L" };
+    s += &format!("PatternSide={}\nPatternSideOpposite={}\n", side(r.right[k]), side(r.right[1 - k]));
     let path = |s: &mut String, prefix: &str, count: &str, p: &[[f64; 2]], last: f64| {
         *s += &format!("{count}={}\n", p.len());
         for (i, q) in p.iter().enumerate() {
@@ -2445,6 +2463,7 @@ mod tests {
             ends: [[0.0, 0.0], [3000.0, 0.0]],
             width: 45.0,
             starts: [300.0, 0.0],
+            right: [false; 2],
         };
         assert_eq!(r.entry_end([-50.0, 0.0]), Some(0));
         assert_eq!(r.entry_end([650.0, 30.0]), Some(0));
@@ -2680,6 +2699,160 @@ mod tests {
                     dist(f.at, way)
                 );
             }
+        }
+    }
+
+    /// Phase 7's training areas lie over the Negev (the user, 29 Nov 2026: "All over negev") and clear of its
+    /// prohibited areas (`data/airspace.json`, ENR 5.1), modern-iaf/docs/training.md §16.11: every point of an
+    /// air-to-air lesson's area (its steerpoints between the first and the last, the drones' tracks, the aggressor's
+    /// start) south of 31.3° N, and every leg flown (the base to steerpoint 1, steerpoint to steerpoint, the last one
+    /// back to the base, the drones' tracks) at least 10 km outside each area; a leg from or to a base nearer than that
+    /// (Nevatim, 9.5 km from LLP14) keeps the base's own distance, within 0.1 km.
+    #[test]
+    fn the_training_areas_keep_clear_of_prohibited_airspace() {
+        const CLEAR_KM: f64 = 10.0;
+        type P = [f64; 2];
+        let root = data().join("..");
+        let read = |p: &Path| -> Value { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() };
+        let air = read(&root.join("airspace.json"));
+        // Local km east / north (the areas' size: the flat-earth error is far below the margin).
+        let km = |lat: f64, lon: f64| -> P { [lon * 111.2 * 31f64.to_radians().cos(), lat * 111.2] };
+        let at = |v: &Value| km(v["lat"].as_f64().unwrap(), v["lon"].as_f64().unwrap());
+        let pt_seg = |p: P, a: P, b: P| {
+            let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+            let l = dx * dx + dy * dy;
+            let t = if l == 0.0 { 0.0 } else { (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l).clamp(0.0, 1.0) };
+            (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dy)
+        };
+        let side = |p: P, q: P, r: P| (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+        let crosses =
+            |a: P, b: P, c: P, d: P| side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0;
+        // An area: its id, its outline and the circles of its arcs (centre, radius km).
+        type Area = (String, Vec<P>, Vec<(P, f64)>);
+        let areas: Vec<Area> = air["prohibited"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| {
+                let poly =
+                    a["polygon"].as_array().unwrap().iter().map(|q| km(q[0].as_f64().unwrap(), q[1].as_f64().unwrap()));
+                let circles = a["circles"].as_array().into_iter().flatten().map(|c| {
+                    (
+                        km(c["centre"][0].as_f64().unwrap(), c["centre"][1].as_f64().unwrap()),
+                        c["r_km"].as_f64().unwrap(),
+                    )
+                });
+                (a["id"].as_str().unwrap().to_string(), poly.collect(), circles.collect())
+            })
+            .collect();
+        // The leg a → b's least distance to any area, km, and that area.
+        let clear = |a: P, b: P| -> (f64, String) {
+            let mut best = (f64::MAX, String::new());
+            for (id, poly, circles) in &areas {
+                let n = poly.len();
+                let inside = |p: P| {
+                    (0..n).fold(false, |c, i| {
+                        let (u, v) = (poly[i], poly[(i + n - 1) % n]);
+                        c ^ ((u[1] > p[1]) != (v[1] > p[1])
+                            && p[0] < (v[0] - u[0]) * (p[1] - u[1]) / (v[1] - u[1]) + u[0])
+                    })
+                };
+                let mut d = f64::MAX;
+                if inside(a) || inside(b) {
+                    d = 0.0;
+                }
+                for i in 0..n {
+                    let (c, e) = (poly[i], poly[(i + 1) % n]);
+                    let m = if crosses(a, b, c, e) {
+                        0.0
+                    } else {
+                        pt_seg(a, c, e).min(pt_seg(b, c, e)).min(pt_seg(c, a, b)).min(pt_seg(e, a, b))
+                    };
+                    d = d.min(m);
+                }
+                for (o, r) in circles {
+                    d = d.min((pt_seg(*o, a, b) - r).max(0.0));
+                }
+                if d < best.0 {
+                    best = (d, id.clone());
+                }
+            }
+            best
+        };
+        let bases: Vec<Value> = std::fs::read_dir(data()).unwrap().map(|f| read(&f.unwrap().path())).collect();
+        let mut legs_seen = 0;
+        for f in std::fs::read_dir(root.join("missions")).unwrap() {
+            let path = f.unwrap().path();
+            if !path.file_name().unwrap().to_string_lossy().contains("_air_to_air_") {
+                continue;
+            }
+            let name = path.display().to_string();
+            let m = read(&path);
+            let base = bases
+                .iter()
+                .find(|b| b["name"]["en"].as_str().unwrap().trim_end_matches(" Airbase") == m["start"]["base"])
+                .unwrap();
+            let home = at(&base["reference"]);
+            let home_clear = clear(home, home).0.min(CLEAR_KM);
+            let route: Vec<P> = m["route"].as_array().unwrap().iter().map(at).collect();
+            let mut area: Vec<P> = route[1..route.len() - 1].to_vec();
+            let mut legs: Vec<(P, P, f64)> =
+                vec![(home, route[0], home_clear), (route[route.len() - 1], home, home_clear)];
+            legs.extend(route.windows(2).map(|w| (w[0], w[1], CLEAR_KM)));
+            for d in m["drones"].as_array().into_iter().flatten() {
+                let track: Vec<P> =
+                    std::iter::once(&d["start"]).chain(d["route"].as_array().unwrap()).map(at).collect();
+                area.extend(&track);
+                legs.extend(track.windows(2).map(|w| (w[0], w[1], CLEAR_KM)));
+            }
+            if m["aggressor"].is_object() {
+                area.push(at(&m["aggressor"]));
+            }
+            for p in &area {
+                assert!(p[1] / 111.2 < 31.3, "{name}: an area point at {:.2} N, north of the Negev", p[1] / 111.2);
+                let (d, id) = clear(*p, *p);
+                assert!(d >= CLEAR_KM, "{name}: an area point only {d:.1} km from {id}");
+            }
+            for (a, b, need) in legs {
+                let (d, id) = clear(a, b);
+                // 0.1 km: a leg leaving the base may pass a little nearer than the base's reference point.
+                assert!(d >= need - 0.1, "{name}: a leg only {d:.2} km from {id} (needs {need:.2})");
+                legs_seen += 1;
+            }
+        }
+        assert!(legs_seen > 100, "the air-to-air lessons' legs ({legs_seen})");
+    }
+
+    /// Each base's traffic circuit side is its data's (circuits.json, every runway end), through iaf.ibx to the flight
+    /// model's reader, for the take-off end and, once the tower turns the runway, the other end: Nevatim's circuit
+    /// south of its runways (left-hand on 26L, right-hand on 08R), the other bases left-hand.
+    #[test]
+    fn each_bases_pattern_side_is_its_data() {
+        let want = [
+            ("Ramon", [false; 2]),
+            ("David", [false; 2]),
+            ("TelNof", [false; 2]),
+            ("Hatzerim", [false; 2]),
+            ("Nevatim", [false, true]),
+        ];
+        for b in &load(&data()).unwrap() {
+            let rt = routes(b).unwrap();
+            let a = &iaf_flight::airbase::Airbase::load_all(ibx_section(b, &rt, &mut |_| b.elevation).as_bytes())[0];
+            let (ri, k) = b.main;
+            let file: Value =
+                serde_json::from_str(&std::fs::read_to_string(data().with_file_name("circuits.json")).unwrap())
+                    .unwrap();
+            let sides = &file[b.icao.as_str()];
+            for r in &b.runways {
+                for d in &r.designators {
+                    assert!(["left", "right"].contains(&sides[d].as_str().unwrap_or("")), "{} {d}: a side", b.icao);
+                }
+            }
+            let right = |e: usize| sides[&b.runways[ri].designators[e]] == "right";
+            assert_eq!((a.pattern_right, a.pattern_right_opposite), (right(k), right(1 - k)), "{}", b.icao);
+            assert_eq!([a.pattern_right, a.pattern_right_opposite], want.iter().find(|w| w.0 == b.section).unwrap().1);
+            let r = a.reversed(None);
+            assert_eq!((r.pattern_right, r.pattern_right_opposite), (right(1 - k), right(k)), "{}: reversed", b.icao);
         }
     }
 

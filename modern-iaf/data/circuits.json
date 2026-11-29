@@ -1,0 +1,13 @@
+{
+ "about": "Each runway end's traffic circuit side, left- or right-hand (modern-iaf/docs/training.md §14.1, data-formats.md §10a): read by sim_bases::load with the airbase files and compiled into iaf.ibx (PatternSide); its own file, as parking.json, since the theatre's stamp hashes the airbase files.",
+ "LLRM": {"07L": "left", "25R": "left", "07R": "left", "25L": "left"},
+ "LLRD": {"11": "left", "29": "left", "15": "left", "33": "left", "09": "left", "27": "left"},
+ "LLEK": {"15L": "left", "33R": "left", "15R": "left", "33L": "left", "18": "left", "36": "left"},
+ "LLHB": {"10L": "left", "28R": "left", "10R": "left", "28L": "left", "10": "left", "28": "left"},
+ "LLNV": {"08L": "right", "26R": "left", "08R": "right", "26L": "left", "07": "right", "25": "left"},
+ "sources": {"LLRM": "icao_default", "LLRD": "icao_default", "LLEK": "icao_default", "LLHB": "icao_default", "LLNV": "nevatim_chart"},
+ "footnotes": {
+  "icao_default": "inferred: ICAO Annex 2, Rules of the Air, §3.2.5 c (an aircraft near an aerodrome makes all turns to the left when approaching for a landing and after taking off, unless otherwise indicated or instructed by ATC); no source names this base's own circuit",
+  "nevatim_chart": "IAF GCU HQ (Mador Ta'avura), Nevatim transport chart, 13 Oct 2025, in the Israel AIP on gov.il: \"Circle to land: southern circuit only\", the Nevatim circuit south of the runways, so left-hand from the westward ends and right-hand from the eastward ones (second-hand: a search engine's quote; the site refuses automated access; inferred: the chart's circling rule applied to the overhead and the circuit), https://www.gov.il/BlobFolder/guide/aip/he/NEVATIM%20TRANSPORT%20CHART%2028.pdf"
+ }
+}

@@ -1220,8 +1220,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: a radar intercept of two drones round steerpoint 1, guided by Eitam, and a live missile shot at each.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. יירוט מכ\"ם של שני מל\"טים בנקודת ציון 1 בהכוונת עיטם, טיל חי לכל מל\"ט."
+            "en": "One {jet} from {base}, runway {runway}, by day: a radar intercept of two drones round steerpoint 2, guided by Eitam, and a live missile shot at each.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. יירוט מכ\"ם של שני מל\"טים בנקודת ציון 2 בהכוונת עיטם, טיל חי לכל מל\"ט."
           }
         ],
         "target": [
@@ -1232,8 +1232,8 @@
         ],
         "enemy": [
           {
-            "en": "Two target drones, unarmed, flying racetracks round steerpoint 1 at 15,000 ft and 20,000 ft, about 430 kt, without manoeuvring.",
-            "he": "שני מל\"טי מטרה לא חמושים, בהקפות סביב נקודת ציון 1 ב-15,000 וב-20,000 רגל, כ-430 קשר, בלי תמרון."
+            "en": "Two target drones, unarmed, flying racetracks round steerpoint 2 at 15,000 ft and 20,000 ft, about 430 kt, without manoeuvring.",
+            "he": "שני מל\"טי מטרה לא חמושים, בהקפות סביב נקודת ציון 2 ב-15,000 וב-20,000 רגל, כ-430 קשר, בלי תמרון."
           }
         ],
         "our_forces": [
@@ -1258,16 +1258,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the drones' area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: אזור המל\"טים. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drones' area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"טים. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drones' area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"טים. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the drones' area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: אזור המל\"טים. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drones' area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"טים. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -1278,8 +1284,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 15,000 ft towards steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס לנקודת ציון 1."
+            "en": "After the take-off, climb to 15,000 ft towards steerpoint 2.",
+            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס לנקודת ציון 2."
           },
           {
             "en": "Ask Eitam for bogey dope ({key:47}, the AWACS page): the nearest contact's bearing, range and height. Turn to it.",
@@ -1312,8 +1318,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -1358,8 +1364,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 15,000 ft; steerpoint 1",
-          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 1"
+          "en": "Take-off; climb to 15,000 ft; steerpoint 2",
+          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 2"
         },
         {
           "wait": {
@@ -1457,8 +1463,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to fifteen thousand, towards steerpoint one.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 1."
+              "en": "Let's take off and climb to fifteen thousand, towards steerpoint two.",
+              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2."
             }
           ]
         },
@@ -1546,8 +1552,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: two BVR engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 2.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. שני קרבות BVR מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 2."
+            "en": "One {jet} from {base}, runway {runway}, by day: two BVR engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 3.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. שני קרבות BVR מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 3."
           }
         ],
         "target": [
@@ -1584,16 +1590,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -1604,8 +1616,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 20,000 ft towards steerpoint 2 by steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודת ציון 1 לנקודת ציון 2."
+            "en": "After the take-off, climb to 20,000 ft towards steerpoint 3 by steerpoints 1 and 2.",
+            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודות ציון 1 ו-2 לנקודת ציון 3."
           },
           {
             "jets": [
@@ -1624,8 +1636,8 @@
           },
           {
             "diagram": "bvr",
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "diagram": "bvr",
@@ -1655,8 +1667,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -1701,8 +1713,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 20,000 ft; steerpoint 2",
-          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 2"
+          "en": "Take-off; climb to 20,000 ft; steerpoint 3",
+          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 3"
         },
         {
           "en": "MASTER ARM for the fight",
@@ -1713,8 +1725,8 @@
             "en": "both jets in the air at the set-up",
             "he": "שני המטוסים באוויר בנקודת הפתיחה"
           },
-          "en": "10 NM from steerpoint 2: the set-up",
-          "he": "עשרה מייל מנקודת ציון 2 מתחילה נקודת הפתיחה"
+          "en": "10 NM from steerpoint 3: the set-up",
+          "he": "עשרה מייל מנקודת ציון 3 מתחילה נקודת הפתיחה"
         },
         {
           "diagram": "bvr",
@@ -1805,8 +1817,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to twenty thousand, towards steerpoint two.",
-              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 2."
+              "en": "Let's take off and climb to twenty thousand, towards steerpoint three.",
+              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -1817,8 +1829,8 @@
           ],
           "lines": [
             {
-              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint two.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 2."
+              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
+              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -1882,8 +1894,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: three offensive BFM engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 2.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. שלושה קרבות BFM התקפיים מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 2."
+            "en": "One {jet} from {base}, runway {runway}, by day: three offensive BFM engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 3.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. שלושה קרבות BFM התקפיים מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 3."
           }
         ],
         "target": [
@@ -1920,16 +1932,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -1940,8 +1958,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 15,000 ft towards steerpoint 2 by steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס דרך נקודת ציון 1 לנקודת ציון 2."
+            "en": "After the take-off, climb to 15,000 ft towards steerpoint 3 by steerpoints 1 and 2.",
+            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס דרך נקודות ציון 1 ו-2 לנקודת ציון 3."
           },
           {
             "jets": [
@@ -1959,8 +1977,8 @@
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
           },
           {
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "diagram": "offensive_setup",
@@ -2012,8 +2030,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -2058,8 +2076,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 15,000 ft; steerpoint 2",
-          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 2"
+          "en": "Take-off; climb to 15,000 ft; steerpoint 3",
+          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 3"
         },
         {
           "en": "MASTER ARM for the fight",
@@ -2070,8 +2088,8 @@
             "en": "both jets in the air at the set-up",
             "he": "שני המטוסים באוויר בנקודת הפתיחה"
           },
-          "en": "10 NM from steerpoint 2: the set-up",
-          "he": "עשרה מייל מנקודת ציון 2 מתחילה נקודת הפתיחה"
+          "en": "10 NM from steerpoint 3: the set-up",
+          "he": "עשרה מייל מנקודת ציון 3 מתחילה נקודת הפתיחה"
         },
         {
           "diagram": "offensive_setup",
@@ -2171,8 +2189,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to fifteen thousand, towards steerpoint two.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2."
+              "en": "Let's take off and climb to fifteen thousand, towards steerpoint three.",
+              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2183,8 +2201,8 @@
           ],
           "lines": [
             {
-              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint two.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 2."
+              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
+              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2248,8 +2266,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: three defensive BFM engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 2.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. שלושה קרבות BFM הגנתיים מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 2."
+            "en": "One {jet} from {base}, runway {runway}, by day: three defensive BFM engagements against Red 1, an aggressor F-16, with simulated shots, round steerpoint 3.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. שלושה קרבות BFM הגנתיים מול אדום 1 (F-16 יריב), ירי מדומה, בנקודת ציון 3."
           }
         ],
         "target": [
@@ -2286,16 +2304,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -2306,8 +2330,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 15,000 ft towards steerpoint 2 by steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס דרך נקודת ציון 1 לנקודת ציון 2."
+            "en": "After the take-off, climb to 15,000 ft towards steerpoint 3 by steerpoints 1 and 2.",
+            "he": "אחרי ההמראה יש לטפס ל-15,000 רגל ולטוס דרך נקודות ציון 1 ו-2 לנקודת ציון 3."
           },
           {
             "jets": [
@@ -2325,8 +2349,8 @@
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
           },
           {
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "diagram": "defensive_setup",
@@ -2362,8 +2386,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -2408,8 +2432,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 15,000 ft; steerpoint 2",
-          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 2"
+          "en": "Take-off; climb to 15,000 ft; steerpoint 3",
+          "he": "יש להמריא, לטפס ל-15,000 רגל ולטוס לנקודת ציון 3"
         },
         {
           "en": "MASTER ARM for the fight",
@@ -2420,8 +2444,8 @@
             "en": "both jets in the air at the set-up",
             "he": "שני המטוסים באוויר בנקודת הפתיחה"
           },
-          "en": "10 NM from steerpoint 2: the set-up",
-          "he": "עשרה מייל מנקודת ציון 2 מתחילה נקודת הפתיחה"
+          "en": "10 NM from steerpoint 3: the set-up",
+          "he": "עשרה מייל מנקודת ציון 3 מתחילה נקודת הפתיחה"
         },
         {
           "diagram": "defensive_setup",
@@ -2522,8 +2546,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to fifteen thousand, towards steerpoint two.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2."
+              "en": "Let's take off and climb to fifteen thousand, towards steerpoint three.",
+              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2534,8 +2558,8 @@
           ],
           "lines": [
             {
-              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint two.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 2."
+              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
+              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2599,8 +2623,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: two engagements against Red 1, a MiG-29, with simulated shots, round steerpoint 2: one BVR, one from a head-on pass.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. שני קרבות מול אדום 1 (MiG-29), ירי מדומה, בנקודת ציון 2: BVR ומעבר חזיתי."
+            "en": "One {jet} from {base}, runway {runway}, by day: two engagements against Red 1, a MiG-29, with simulated shots, round steerpoint 3: one BVR, one from a head-on pass.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. שני קרבות מול אדום 1 (MiG-29), ירי מדומה, בנקודת ציון 3: BVR ומעבר חזיתי."
           }
         ],
         "target": [
@@ -2637,16 +2661,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -2657,8 +2687,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 20,000 ft towards steerpoint 2 by steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודת ציון 1 לנקודת ציון 2."
+            "en": "After the take-off, climb to 20,000 ft towards steerpoint 3 by steerpoints 1 and 2.",
+            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודות ציון 1 ו-2 לנקודת ציון 3."
           },
           {
             "jets": [
@@ -2676,8 +2706,8 @@
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
           },
           {
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "diagram": "bvr",
@@ -2720,8 +2750,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -2766,8 +2796,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 20,000 ft; steerpoint 2",
-          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 2"
+          "en": "Take-off; climb to 20,000 ft; steerpoint 3",
+          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 3"
         },
         {
           "en": "MASTER ARM for the fight",
@@ -2778,8 +2808,8 @@
             "en": "both jets in the air at the set-up",
             "he": "שני המטוסים באוויר בנקודת הפתיחה"
           },
-          "en": "10 NM from steerpoint 2: the set-up",
-          "he": "עשרה מייל מנקודת ציון 2 מתחילה נקודת הפתיחה"
+          "en": "10 NM from steerpoint 3: the set-up",
+          "he": "עשרה מייל מנקודת ציון 3 מתחילה נקודת הפתיחה"
         },
         {
           "diagram": "bvr",
@@ -2866,8 +2896,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to twenty thousand, towards steerpoint two.",
-              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 2."
+              "en": "Let's take off and climb to twenty thousand, towards steerpoint three.",
+              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2878,8 +2908,8 @@
           ],
           "lines": [
             {
-              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint two.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 2."
+              "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
+              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2943,8 +2973,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by night: a radar intercept of a drone round steerpoint 1 with a live missile, then a BVR engagement against Red 1 round steerpoint 2.",
-            "he": "{jet}, {base}, מסלול {runway}, לילה. יירוט מכ\"ם של מל\"ט בנקודת ציון 1 בטיל חי, ואחריו קרב BVR מול אדום 1 בנקודת ציון 2."
+            "en": "One {jet} from {base}, runway {runway}, by night: a radar intercept of a drone round steerpoint 2 with a live missile, then a BVR engagement against Red 1 round steerpoint 3.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. יירוט מכ\"ם של מל\"ט בנקודת ציון 2 בטיל חי, ואחריו קרב BVR מול אדום 1 בנקודת ציון 3."
           }
         ],
         "target": [
@@ -2955,8 +2985,8 @@
         ],
         "enemy": [
           {
-            "en": "A target drone, unarmed, on a racetrack round steerpoint 1 at 15,000 ft. Then Red 1, an aggressor F-16I with AIM-120 and AIM-9M (simulated), head-on 40 NM apart at 20,000 ft.",
-            "he": "מל\"ט מטרה לא חמוש בהקפה סביב נקודת ציון 1, 15,000 רגל. אחריו אדום 1: F-16I יריב, AIM-120 ו-AIM-9M מדומים, פתיחה חזיתית, 40 מייל, 20,000 רגל."
+            "en": "A target drone, unarmed, on a racetrack round steerpoint 2 at 15,000 ft. Then Red 1, an aggressor F-16I with AIM-120 and AIM-9M (simulated), head-on 40 NM apart at 20,000 ft.",
+            "he": "מל\"ט מטרה לא חמוש בהקפה סביב נקודת ציון 2, 15,000 רגל. אחריו אדום 1: F-16I יריב, AIM-120 ו-AIM-9M מדומים, פתיחה חזיתית, 40 מייל, 20,000 רגל."
           }
         ],
         "our_forces": [
@@ -2981,16 +3011,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the drone's area, steerpoint 2 the fight's. The training area lies west of {base}, over the sea.",
-            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: אזור המל\"ט; נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drone's area, steerpoint 3 the fight's. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"ט; נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drone's area, steerpoint 3 the fight's. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"ט; נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the drone's area, steerpoint 2 the fight's. The training area lies south of {base}, over the Negev.",
-            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: אזור המל\"ט; נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drone's area, steerpoint 3 the fight's. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"ט; נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -3017,8 +3053,8 @@
             "he": "יש להתניע, להסיע ולהמריא כפי שנלמד, לפי הבד\"ח ({key:118}), ממסלול {runway}."
           },
           {
-            "en": "Climb to 15,000 ft towards steerpoint 1; ask Eitam for bogey dope ({key:47}, the AWACS page); MASTER ARM to ARM ({key:125}) in the area.",
-            "he": "יש לטפס ל-15,000 רגל ולטוס לנקודת ציון 1, לבקש מעיטם את המגע הקרוב ({key:47}, דף ה-AWACS), ובאזור להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "Climb to 15,000 ft towards steerpoint 2; ask Eitam for bogey dope ({key:47}, the AWACS page); MASTER ARM to ARM ({key:125}) in the area.",
+            "he": "יש לטפס ל-15,000 רגל ולטוס לנקודת ציון 2, לבקש מעיטם את המגע הקרוב ({key:47}, דף ה-AWACS), ובאזור להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "intercept",
@@ -3030,8 +3066,8 @@
             "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\"."
           },
           {
-            "en": "Then on to steerpoint 2, climbing to 20,000 ft.",
-            "he": "משם יש לטוס לנקודת ציון 2 ולטפס ל-20,000 רגל."
+            "en": "Then on to steerpoint 3, climbing to 20,000 ft.",
+            "he": "משם יש לטוס לנקודת ציון 3 ולטפס ל-20,000 רגל."
           },
           {
             "jets": [
@@ -3050,8 +3086,8 @@
           },
           {
             "diagram": "bvr",
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "diagram": "crank",
@@ -3068,8 +3104,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -3134,8 +3170,8 @@
             "en": "splash",
             "he": "הפלה"
           },
-          "en": "Steerpoint 1: bogey dope, lock, shoot",
-          "he": "בנקודת ציון 1 יש לבקש את המגע הקרוב, לנעול ולירות"
+          "en": "Steerpoint 2: bogey dope, lock, shoot",
+          "he": "בנקודת ציון 2 יש לבקש את המגע הקרוב, לנעול ולירות"
         },
         {
           "diagram": "bvr",
@@ -3143,8 +3179,8 @@
             "en": "\"knock it off\"",
             "he": "\"סיום קרב\""
           },
-          "en": "Steerpoint 2: BVR against Red 1",
-          "he": "בנקודת ציון 2 יש לטוס קרב BVR מול אדום 1"
+          "en": "Steerpoint 3: BVR against Red 1",
+          "he": "בנקודת ציון 3 יש לטוס קרב BVR מול אדום 1"
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
@@ -3167,8 +3203,8 @@
           ],
           "lines": [
             {
-              "en": "Tonight we take a drone at steerpoint one, then BVR against Red 1 at steerpoint two.",
-              "he": "הלילה נפיל מל\"ט בנקודת ציון 1, ואחר כך BVR מול אדום 1 בנקודת ציון 2."
+              "en": "Tonight we take a drone at steerpoint two, then BVR against Red 1 at steerpoint three.",
+              "he": "הלילה נפיל מל\"ט בנקודת ציון 2, ואחר כך BVR מול אדום 1 בנקודת ציון 3."
             }
           ]
         },
@@ -3217,8 +3253,8 @@
           ],
           "lines": [
             {
-              "en": "Let's take off and climb to fifteen thousand, towards steerpoint one, and ask Eitam for bogey dope.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 1, ונבקש מעיטם את המגע הקרוב."
+              "en": "Let's take off and climb to fifteen thousand, towards steerpoint two, and ask Eitam for bogey dope.",
+              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2, ונבקש מעיטם את המגע הקרוב."
             }
           ]
         },
@@ -3241,8 +3277,8 @@
           ],
           "lines": [
             {
-              "en": "Splash. Now on to steerpoint two, climbing to twenty thousand. Master arm for the fight.",
-              "he": "הופל. עכשיו לנקודת ציון 2, בטיפוס ל-20,000. נכין את MASTER ARM לקרב."
+              "en": "Splash. Now on to steerpoint three, climbing to twenty thousand. Master arm for the fight.",
+              "he": "הופל. עכשיו לנקודת ציון 3, בטיפוס ל-20,000. נכין את MASTER ARM לקרב."
             }
           ]
         },
@@ -3306,8 +3342,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: check ride 7. The start-up, the take-off, three engagements against Red 1 round steerpoint 2 (BVR, offensive, defensive) and the landing.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. טיסת מבחן 7: התנעה, המראה, שלושה קרבות מול אדום 1 בנקודת ציון 2 (BVR, התקפי, הגנתי), נחיתה."
+            "en": "One {jet} from {base}, runway {runway}, by day: check ride 7. The start-up, the take-off, three engagements against Red 1 round steerpoint 3 (BVR, offensive, defensive) and the landing.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. טיסת מבחן 7: התנעה, המראה, שלושה קרבות מול אדום 1 בנקודת ציון 3 (BVR, התקפי, הגנתי), נחיתה."
           }
         ],
         "target": [
@@ -3344,16 +3380,22 @@
             "jets": [
               "f16d"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies west of {base}, over the sea.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים ממערב ל{base}, מעל הים."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies over the Negev, south of Ramon, about 255 km from {base}: the transit there and back is part of the lesson. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים בנגב, מדרום לרמון, כ-255 ק\"מ מ{base}. הטיסה לאזור ובחזרה היא חלק מהתרגול. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           },
           {
             "jets": [
-              "f16i",
+              "f16i"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of {base}, over the Negev. Steerpoint 1 and the last steerpoint mark the way there and back.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב. נקודות הציון הראשונה והאחרונה מסמנות את הדרך לאזור ובחזרה."
+          },
+          {
+            "jets": [
               "f35i"
             ],
-            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the fight's area. The training area lies south of {base}, over the Negev.",
-            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור הקרב. אזור האימונים מדרום ל{base}, מעל הנגב."
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
           }
         ],
         "execution": [
@@ -3364,8 +3406,8 @@
           },
           {
             "at": "lineup",
-            "en": "After the take-off, climb to 20,000 ft towards steerpoint 2 by steerpoint 1.",
-            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודת ציון 1 לנקודת ציון 2."
+            "en": "After the take-off, climb to 20,000 ft towards steerpoint 3 by steerpoints 1 and 2.",
+            "he": "אחרי ההמראה יש לטפס ל-20,000 רגל ולטוס דרך נקודות ציון 1 ו-2 לנקודת ציון 3."
           },
           {
             "jets": [
@@ -3383,8 +3425,8 @@
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
           },
           {
-            "en": "Ten miles from steerpoint 2 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
-            "he": "עשרה מייל מנקודת ציון 2 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
+            "en": "Ten miles from steerpoint 3 the fight is on: both jets are put at the engagement's set-up in the air. A kill: \"kill\" on the radio, then \"knock it off\", and 6 s later the next set-up.",
+            "he": "עשרה מייל מנקודת ציון 3 הקרב מתחיל, ושני המטוסים מוצבים באוויר בנקודת הפתיחה. אחרי הפלה נשמעות בקשר הקריאות \"הפלה\" ו\"סיום קרב\", וכעבור 6 שניות מתחילה נקודת הפתיחה הבאה."
           },
           {
             "en": "The engagements: BVR head-on at 40 NM; at his six, 3,000 ft; Red 1 at your six, 3,000 ft.",
@@ -3400,8 +3442,8 @@
             "jets": [
               "f16d"
             ],
-            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Tel Nof. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
-            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: תל נוף. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
           },
           {
             "jets": [
@@ -3446,8 +3488,8 @@
           "he": "יש להתניע ולהסיע למסלול {runway}"
         },
         {
-          "en": "Take-off; climb to 20,000 ft; steerpoint 2",
-          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 2"
+          "en": "Take-off; climb to 20,000 ft; steerpoint 3",
+          "he": "יש להמריא, לטפס ל-20,000 רגל ולטוס לנקודת ציון 3"
         },
         {
           "en": "MASTER ARM for the fight",
@@ -3458,8 +3500,8 @@
             "en": "both jets in the air at the set-up",
             "he": "שני המטוסים באוויר בנקודת הפתיחה"
           },
-          "en": "10 NM from steerpoint 2: the set-up",
-          "he": "עשרה מייל מנקודת ציון 2 מתחילה נקודת הפתיחה"
+          "en": "10 NM from steerpoint 3: the set-up",
+          "he": "עשרה מייל מנקודת ציון 3 מתחילה נקודת הפתיחה"
         },
         {
           "diagram": "bvr",

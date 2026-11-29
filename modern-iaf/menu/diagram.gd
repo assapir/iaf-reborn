@@ -24,6 +24,9 @@ var font: Font
 var bold: Font
 ## The runway in use's name, at the runway's first end.
 var runway := ""
+## Its traffic circuit is right-hand (IafBriefing.pattern_words): the top view of a diagram with a runway is drawn
+## mirrored across the runway's line (the lesson files draw the left-hand circuit).
+var right := false
 ## The views' captions and the side view's ground: [top, side, ground] in the screen's language.
 var captions: Array = []
 
@@ -79,7 +82,10 @@ func _draw() -> void:
 	# On paper the whole width under the caption.
 	var k := Vector2.ONE * (1.0 - lw / w) if not paper else Vector2(1.0, (top_h - CAPTION_H) / top_h)
 	var at := Vector2(lw, top_h * (1.0 - k.y) / 2.0) if not paper else Vector2(0.0, CAPTION_H)
-	var p := func(xy: Array) -> Vector2: return at + Vector2(px.call(float(xy[0])), float(xy[1]) / 100.0 * top_h) * k
+	var ry := float(top.runway[0][1]) if right and top.get("runway") is Array else NAN
+	var p := func(xy: Array) -> Vector2:
+		var y := float(xy[1]) if is_nan(ry) else 2.0 * ry - float(xy[1])
+		return at + Vector2(px.call(float(xy[0])), y / 100.0 * top_h) * k
 	# The zones (a SAM's reach), the runway, the paths, the notes, the pins.
 	for z in top.get("zones", []):
 		var c: Vector2 = p.call(z.at)

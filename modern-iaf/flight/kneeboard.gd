@@ -295,10 +295,13 @@ func _lesson_sec() -> Dictionary:
 	var tab: Array = le.get("lesson_tab", [])
 	var drawn := []
 	var rw := _ltr(flight.runway_in_use())  # {runway}: the runway in use
+	var pw := _pattern_words()
+	var fill := func(t: String) -> String:
+		return t.replace("{runway}", rw).replace("{turn}", pw[0]).replace("{circuit}", pw[1])
 	for i in tab.size():
-		var wait := _esc(str(tab[i].wait[l])).replace("{runway}", rw) if tab[i].has("wait") else ""
+		var wait: String = fill.call(_esc(str(tab[i].wait[l]))) if tab[i].has("wait") else ""
 		var lines := ["[i]%s[/i]" % wait] if wait != "" else []
-		blocks.append(step(i, str(tab[i][l]).replace("{runway}", rw), lines, "", ""))
+		blocks.append(step(i, fill.call(str(tab[i][l])), lines, "", ""))
 		if tab[i].has("diagram") and not str(tab[i].diagram) in drawn:
 			drawn.append(str(tab[i].diagram))
 	for d in drawn:
@@ -342,6 +345,7 @@ func _diagram(id: String, def: Dictionary) -> Texture2D:
 	dia.font = board._fonts.get("normal")
 	dia.bold = board._fonts.get("bold")
 	dia.runway = flight.runway_in_use()
+	dia.right = _pattern_words()[2] == "R"
 	dia.use(def, lang(), s)
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	return vp.get_texture()
@@ -564,6 +568,12 @@ static func _latlon(lat: float, lon: float) -> String:
 
 func _fill(t: String, runway: String, tol: String) -> String:
 	return _esc(t).replace("{runway}", _ltr(runway)).replace("{tolerance}", tol)
+
+
+## The runway in use's traffic circuit words in the screen's language: [{turn}, {circuit}, "R" / "L"]
+## (IafBriefing.pattern_words, the briefing's).
+func _pattern_words() -> PackedStringArray:
+	return IafBriefing.pattern_words(Settings.disk_path("res://data/airbases"), _base(), flight.runway_in_use(), he())
 
 
 ## A Latin run (a callsign, a figure) kept whole and left to right in a Hebrew line.

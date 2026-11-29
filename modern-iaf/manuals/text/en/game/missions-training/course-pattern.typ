@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Phase 2")#idx("Pattern")Phase 2 of the training course, "Basic handling, the pattern and landing", takes you from your first take-off to the overhead pattern, the go-around and the emergencies of the take-off and the flight. It has eight #term("lesson")s: six day lessons, a night lesson and check ride 2. Each starts cold and dark on the parking spot and ends with the engine shut down on that spot. The briefing and the #term("notebook")'s Lesson tab give each lesson's steps and the figures to hold; the pattern itself is in each jet's flight manual: the #other("f16i", "landing"), the #other("f16d", "landing") and the #other("f35i", "landing").
+#idx("Phase 2")#idx("Pattern")Phase 2 of the training course, "Basic handling, the pattern and landing", takes you from your first take-off to the overhead pattern, the go-around and the emergencies of the take-off and the flight. It has eight #term("lesson")s: six day lessons, a night lesson and check ride 2. Each starts cold and dark on the parking spot and ends with the engine shut down on that spot. The briefing and the #term("notebook")'s Lesson tab give each lesson's steps and the figures to hold; the pattern flies to the runway's own circuit side, which the briefing names (left-hand on the lessons' runways at all three home bases); the pattern itself is in each jet's flight manual: the #other("f16i", "landing"), the #other("f16d", "landing") and the #other("f35i", "landing").
 
 === The lessons <pattern-lessons>
 

@@ -872,14 +872,14 @@ pattern and the landing. In the F-16s lesson 2.2's "My controls" call starts it 
 
 **The pattern** (`iaf_flight::autopilot::OVERHEAD`, set on a jet's autopilot by `IafFlight.ap_set_overhead`): the
 landing waypoint is the pattern's initial point (`ap_overhead_initial`), and the landing flies the overhead in place of
-the 1998 game's left-hand circuit, at the base nearest the waypoint and on the runway the tower uses. The steps keep the
-circuit's numbers (`ap_landing_step`):
+the 1998 game's circuit, at the base nearest the waypoint and on the runway the tower uses, on that runway end's
+circuit side (§14.1). The steps keep the circuit's numbers (`ap_landing_step`):
 
 | Step | Leg | Figures |
 |------|-----|---------|
 | 0–3 | the initial: onto the centreline, the pattern's height, the run to the break point | from 5 NM out, 1,500 ft above the field, 300 kt (inferred) |
 | 4 | the break: a level turn of 180° onto the downwind, throttle back | starts 300 m past the lineup, over the touchdown zone (the F-35A's rule) |
-| 5–7 | the downwind, descending to the perch abeam the roll-out; the gear and flaps down on entering step 7, once below 300 kt | 1 NM left of the runway, wider for a heavy jet (below); the perch 800 ft above the field (inferred) |
+| 5–7 | the downwind, descending to the perch abeam the roll-out; the gear and flaps down on entering step 7, once below 300 kt | 1 NM abeam the runway on the circuit's side, wider for a heavy jet (below); the perch 800 ft above the field (inferred) |
 | 11 | the base turn: a descending turn of 180° onto the final | rolls out 1 NM out at 300 ft (the F-35A's rule), farther out on the same 3° path behind a wider downwind |
 | 13, 14 | the final and the landing roll | the 6-DoF's real final ([flight-model.md](flight-model.md) §9.6) |
 
@@ -892,6 +892,28 @@ is twice the radius of a 40° bank at the jet's speed of 11° α level, at least
 1 NM downwind and a perch at 1,500 ft for every jet; the laden Sufa sank into the ground in the base turn at the
 11° α speed, and at a higher speed overshot the final by 4.7 km. The pattern's sources are the manuals' landing sections
 (`modern-iaf/manuals/text/en/f16/ch2/landing.typ`, `f35i/ch2/landing.typ`).
+
+### 14.1 The circuit's side
+
+Each runway end has its traffic circuit's side in the airbase data (`data/circuits.json`, "left" or "right",
+[data-formats.md](data-formats.md) §10a), compiled into iaf.ibx as `PatternSide` / `PatternSideOpposite` (§12). One
+path reads it: `iaf_flight::airbase::Airbase::pattern_right` turns the landing's points (the 1998 circuit and the
+overhead) across the runway's axis in LandingCL (`autopilot.rs` `Landing::new`), for the player's autopilot, the
+instructor's demonstration and the AI; a runway the tower turns into the wind takes the other end's side
+(`Airbase::reversed`). The grading's downwind and final turn (`calls.rs` `Test::Downwind`, `Test::FinalTurn`) count
+only on that side. A lesson text's `{turn}` and `{circuit}` are the side's words (`calls::pattern_words`: "left" /
+"left-hand", "שמאלה" / "שמאלית"), filled in by the briefing and the notebook (`IafBriefing.pattern_words`), and a
+diagram's top view is mirrored on a right-hand end.
+
+| Base | Circuit | Source |
+|------|---------|--------|
+| Ramat David | left-hand on every runway end | inferred: the ICAO default, turns to the left unless told otherwise[^icao-a2]; no source names its circuit |
+| Ramon | left-hand on every runway end | inferred, as Ramat David |
+| Nevatim | south of the runways: left-hand on 25, 26L and 26R, right-hand on 07, 08L and 08R | the IAF's Nevatim chart ("southern circuit only")[^nv-chart]; inferred: the chart's circling rule applied to the overhead and the circuit |
+| Tel Nof, Hatzerim (the alternates) | left-hand on every runway end | inferred, as Ramat David |
+
+The lessons fly the three home bases' take-off ends (Ramat David 27, Ramon 25R, Nevatim 26L) in a calm wind, so every
+lesson's circuit is left-hand; Nevatim's 08 ends, flown with a wind from the east, are right-hand.
 
 **The F-16s: "My controls"** (`demo`): the player's autopilot flies the player's jet through the pattern
 ([../../docs/autopilot.md](../../docs/autopilot.md) §2.3). The stick and the throttle in the 3D cockpit move with the
@@ -918,7 +940,7 @@ The hand-over's Hebrew is the course script's wording. Open: no Hebrew source wa
 **Checks.** `crates/iaf-flight/tests/fm.rs overhead_pattern_on_the_sixdof`: the Barak at Ramat David and the Sufa at
 Ramon on the player's autopilot (the Sufa also with full fuel and 2 t of stores), the Adir at Nevatim on the AI's (at
 half and at full fuel), from 12 km out on the centreline. Each flies the steps in order, breaks over the touchdown
-zone, lowers the gear under 300 kt, flies the downwind to the left, rolls out on final 1.5–2.5 km out at 100–155 m,
+zone, lowers the gear under 300 kt, flies the downwind to the left (the three bases' take-off ends are left-hand), rolls out on final 1.5–2.5 km out at 100–155 m,
 and lands at 1.6–3.0 m/s of sink, stopping on the runway.
 `modern-iaf/tests/test_instructor_demo.gd` (the Sufa's demonstration: the lines, the steps in order, the stick and the
 throttle moving, stopped on the runway) and `test_instructor_lead.gd` (the Adir's chase within 400 m after 60 s, then
@@ -1241,7 +1263,7 @@ Unsatisfactory.
 each jet's home base on the runway the take-off missions use (Ramat David 27, Ramon 25R, Nevatim 26L), by day at
 08:00, the night lesson at 19:30, the wind calm, with the tower's three clearances. Each lesson ends with the jet back
 on its spot and the engine off. The pattern is the one the sim flies (§14): the initial 5 NM out at 1,500 ft and
-300 kt, the break to the left over the touchdown zone, the downwind 1 NM abeam, the perch at 800 ft, wings level on
+300 kt, the break to the circuit's side (§14.1) over the touchdown zone, the downwind 1 NM abeam, the perch at 800 ft, wings level on
 final 1 NM out at 300 ft, 13° of angle of attack.
 
 | Lesson | The flight | Failures |
@@ -1263,15 +1285,18 @@ lead`). The file's nine
 diagrams (§16.5) are the overhead break, the straight-in, the level turns, the touch-and-go with the closed pattern, the
 go-around, slow flight and the AoA limiter, the turn at the corner speed, the take-off abort and the flameout pattern
 (`overhead`, `straight_in`, `level_turns`, `touch_and_go`, `go_around`, `slow_flight`, `corner_turn`, `abort`,
-`flameout_pattern`), each with its points and what to hold there, the pattern's to the left as the sim flies it. The flameout pattern's heights are the F-16
+`flameout_pattern`), each with its points and what to hold there. The files draw the left-hand circuit; on a right-hand runway end the
+briefing and the notebook draw the top view of a diagram with a runway mirrored across the runway's line
+(`menu/diagram.gd` `right`). The flameout pattern's heights are the F-16
 flight manual's (section III, pp. 3-99, 3-105); the F-35I flies the same (inferred: its figures are not public).
 
 Decided on Approvals A143 (the user, 28 and 29 November 2026):
 
 - Lesson 2.2's demonstration lands and stops; "your controls" comes on the runway once slowed, then the taxi back and
   a second take-off.
-- The pattern is flown to the left, as the sim's pattern flies it.
-- The alternates are built bases: Ramat David's Tel Nof, Ramon's Nevatim, Nevatim's Hatzerim.
+- The pattern is flown to each runway end's own side (§14.1; the user, 29 November 2026: "As in reality").
+- The alternates are built bases: Ramat David's Tel Nof (in phase 7, with the area over the Negev, Nevatim), Ramon's
+  Nevatim, Nevatim's Hatzerim.
 - "Knock it off" in Hebrew is the term list's סיום קרב.
 - The F-35I's instructor joins after the take-off and leads lesson 2.2's pattern ("follow me"); the pilot lands
   behind.
@@ -1434,18 +1459,27 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
 
 | Lesson | Time | What is in the area | Graded |
 |--------|------|---------------------|--------|
-| 7.1 Intercept a drone | 08:00 | two drones (`drone_f16`, brain `drone`) on racetracks round steerpoint 1, 15,000 and 20,000 ft | `targets_killed`, `shots_in_reach` |
+| 7.1 Intercept a drone | 08:00 | two drones (`drone_f16`, brain `drone`) on racetracks round steerpoint 2, 15,000 and 20,000 ft | `targets_killed`, `shots_in_reach` |
 | 7.2 BVR against aggressors | 08:00 | Red 1, a Sufa with AIM-120s: `bvr`, `bvr` | `targets_killed`, `shots_in_reach`, `times_killed` |
 | 7.3 Offensive BFM | 08:00 | Red 1: `offensive` three times | `tracking_time`, `targets_killed`, `times_killed` |
 | 7.4 Defensive BFM | 08:00 | Red 1: `defensive` three times | `times_killed`, `max_g` |
 | 7.5 Against enemy types | 08:00 | Red 1, a MiG-29A: `bvr`, `high_aspect` | `targets_killed`, `times_killed` |
-| 7.6 At night | 21:00 | a drone round steerpoint 1, then Red 1 with AIM-120s: `bvr` round steerpoint 2 | `targets_killed`, `shots_in_reach` |
+| 7.6 At night | 21:00 | a drone round steerpoint 2, then Red 1 with AIM-120s: `bvr` round steerpoint 3 | `targets_killed`, `shots_in_reach` |
 | 7.7 Check ride 7 | 08:00 | Red 1 with AIM-120s: `bvr`, `offensive`, `defensive`; the full card, the tower's four calls | phases 1 to 7 |
 
-- **The area.** Steerpoint 1 holds the drones, steerpoint 2 the fight, 40 to 90 km from the base: west of Ramat
-  David over the sea, south of Ramon and Nevatim over the Negev (inferred: the IAF's own areas are not public).
+- **The area.** Every base's training area lies over the Negev (the user, 29 November 2026: "All over negev"): the
+  one south of Ramon (30.45° N 34.72° E and 30.1° N 34.8° E), for all three jets. Steerpoint 2 holds the drones,
+  steerpoint 3 the fight. Steerpoint 1 and the last steerpoint are the way there and back: for the Adir and the Barak
+  31.35° N 34.68° E, west of the prohibited area LLP14, as Nevatim lies between LLP14 and the Dimona area LLP15, a
+  corridor about 5 km wide; for the Sufa 30.65° N 34.69° E, on its way. Every area point and every leg flown, from
+  the base and back, keeps at least 10 km clear of the Negev's prohibited areas[^enr51] (a leg from Nevatim, 9.5 km
+  from LLP14, keeps the base's own distance; check: `cargo test -p iaf-tools --lib
+  the_training_areas_keep_clear_of_prohibited_airspace`). For the Barak from Ramat David the area is about 255 km out
+  and 295 km back: the transit is part of the lesson, flown with full internal fuel and the two full 370 gal wing
+  tanks of its load, its time allowed 30 minutes longer than Nevatim's (some 260 km more, 20 minutes at 800 km/h, and
+  a margin for the climb with the tanks), and its alternate Nevatim (inferred: the IAF's own areas are not public).
 - **The round** is the mission's `aggressor` ([data-formats.md](data-formats.md) §5): `sim_flight.gd` starts it
-  once the jet flies within 10 NM of steerpoint 2 above the training floor ("fight's on", `IafAggressor.fights_on`);
+  once the jet flies within 10 NM of the fight's area (steerpoint 3) above the training floor ("fight's on", `IafAggressor.fights_on`);
   both jets are then put at the first set-up in the air ([../../docs/ai.md](../../docs/ai.md) §26). A lesson's round
   flies its set-ups once: after the last "knock it off" the aggressor stays out of the fight and the player flies
   home.
@@ -1466,13 +1500,13 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
 
 Decided on Approvals A144 (the user, 28 and 29 November 2026):
 
-- the training areas as above, 40 to 90 km from the base (inferred);
+- the training areas as above, over the Negev;
 - the pursuits, the crank and the guns jink in English in the Hebrew text; the yo-yo is יו-יו, the break turn פניית שבירה;
 - the F-35I's instructor talks on the radio, with no jet of his own in the fight;
 - at the area both jets are put at the set-up in the air (A138).
 
 `modern-iaf/tests/test_course_air_to_air.gd` checks the content for each jet, loads every lesson, and flies
-offensive BFM by a script from steerpoint 2: the round starts by itself, three engagements won, every graded item at
+offensive BFM by a script from steerpoint 3: the round starts by itself, three engagements won, every graded item at
 least Average. `cargo test -p iaf-tools --lib the_air_to_air_items_read_the_fight a_lessons_aggressor_is_compiled`.
 
 ## 17. The instructor's calls
@@ -1583,3 +1617,6 @@ the subtitles in English and Hebrew.
 [^aim-gs]: Wikipedia, "Instrument landing system", "ILS concept" (the glide slope "is normally transmitted to produce a
     centerline at an angle of 3 degrees above horizontal") and "Glide slope (G/S)" ("approximately 3° above horizontal");
     read 2026-11-28, <https://en.wikipedia.org/wiki/Instrument_landing_system>
+[^icao-a2]: ICAO Annex 2, "Rules of the Air", §3.2.5 c: an aircraft in the vicinity of an aerodrome makes all turns to the left when approaching for a landing and after taking off, unless otherwise indicated or instructed by ATC.
+[^nv-chart]: IAF GCU HQ (Mador Ta'avura), Nevatim transport chart, 13 October 2025, in the Israel AIP on gov.il ("Circle to land – southern circuit only"; the Nevatim circuit with its north and south entries); second-hand: a search engine's quote of the page, as the site refuses automated access, https://www.gov.il/BlobFolder/guide/aip/he/NEVATIM%20TRANSPORT%20CHART%2028.pdf
+[^enr51]: Israel AIP, ENR 5.1 "Prohibited, restricted and danger areas", AIRAC 6 August 2026 (LLP14, LLP15 and LLP19 in the Negev and by Gaza, each "H24"), https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-5.1-en-GB.html

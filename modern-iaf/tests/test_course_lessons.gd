@@ -90,6 +90,8 @@ func _loads(unit: String, le: Dictionary) -> void:
 	var steps: int = first.blocks.filter(func(b): return b is String and b.begins_with("[table=2][cell")).size()
 	check(String(first.id) == "lesson", "%s: LESSON is the notebook's first tab" % what)
 	check(not str(first.blocks).contains("{runway}"), "%s: the Lesson tab names the runway" % what)
+	for w in ["{turn}", "{circuit}"]:
+		check(not str(first.blocks).contains(w), "%s: the Lesson tab names the circuit's side (%s)" % [what, w])
 	check(nb.current_id() == "startup", "%s: it opens on the CHECKLIST page" % what)
 	check(steps >= le.lesson_tab.size(), "%s: the Lesson tab's steps and limits (%d)" % [what, steps])
 	var asked: Array = addon.rules.checklist

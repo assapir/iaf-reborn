@@ -445,6 +445,7 @@ static func _paragraphs(fe: Control, m: Dictionary, list: Control, how: Array, d
 			d.font = fe._theme.default_font
 			d.bold = fe._theme.get_font("font", "Strong")
 			d.runway = str(m.get("runway", ""))
+			d.right = pattern_words(fe, m)[2] == "R"
 			d.use(diagrams[str(how[i].diagram)], lang, Callable(fe, "s"))
 			d.custom_minimum_size = DIAGRAM
 			d.layout_direction = Control.LAYOUT_DIRECTION_LTR  # never mirrored (the map's rule)
@@ -584,13 +585,26 @@ static func _where(m: Dictionary, step: String, lang: String) -> String:
 	return ""
 
 
-## A briefing text as BBCode: {runway}, {tolerance} (the climb-out's ± degrees) and {minutes} (the time allowed)
-## filled in, {key:<record>} / {key:<record>:<pick>} as the key table's key as bound (the radio menu's pick after it)
-## in a key cap kept left to right; the text's own brackets escaped.
+## The mission's runway's traffic circuit words in the screen's language: [{turn}, {circuit}, "R" / "L"]
+## (IafBriefing.pattern_words, the runway end's side in data/circuits.json).
+static func pattern_words(fe: Control, m: Dictionary) -> PackedStringArray:
+	var base := str(m.get("start", {}).get("base", ""))
+	var dir := Settings.disk_path("res://data/airbases")
+	# m.runway is already the end the tower flies in the mission's wind (FrontEnd.into_wind).
+	return IafBriefing.pattern_words(dir, base, str(m.get("runway", "")), fe.he())
+
+
+## A briefing text as BBCode: {runway}, {turn} and {circuit} (the traffic circuit's side, pattern_words),
+## {tolerance} (the climb-out's ± degrees) and {minutes} (the time allowed) filled in, {key:<record>} /
+## {key:<record>:<pick>} as the key table's key as bound (the radio menu's pick after it) in a key cap kept left to
+## right; the text's own brackets escaped.
 static func fill_text(fe: Control, m: Dictionary, t: String) -> String:
 	var tr: Dictionary = m.get("training", {})
 	t = t.replace("[", "[lb]")
 	t = t.replace("{runway}", fe._ltr(str(m.get("runway", ""))))
+	if t.contains("{turn}") or t.contains("{circuit}"):
+		var pw := pattern_words(fe, m)
+		t = t.replace("{turn}", pw[0]).replace("{circuit}", pw[1])
 	t = t.replace("{tolerance}", str(int(tr.get("heading_tolerance_deg", 10))))
 	t = t.replace("{minutes}", str(int(float(tr.get("time_budget_s", 0)) / 60.0)))
 	var re := RegEx.create_from_string("\\{key:(\\d+)(?::(\\d+))?\\}")

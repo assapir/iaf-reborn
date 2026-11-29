@@ -55,9 +55,9 @@ pub enum Test {
     Initial,
     /// In the air over the runway.
     OverRunway,
-    /// In the air on the downwind leg.
+    /// In the air on the downwind leg, on the circuit's side (data/circuits.json).
     Downwind,
-    /// In the air abeam the threshold or past it on the downwind side: the final turn's start.
+    /// In the air abeam the threshold or past it on the circuit's side: the final turn's start.
     FinalTurn,
     /// In the air on final, wings level.
     Final,
@@ -234,6 +234,17 @@ pub fn runway_words(d: &str) -> [String; 3] {
     [format!("{}{en}", said.join(" ")), format!("{n}{en}"), format!("{n}{he}")]
 }
 
+/// A lesson text's words for the traffic circuit's side (`right`: right-hand), in Hebrew with `he`: `{turn}` the way
+/// the break and the circuit's turns go ("left", "שמאלה"), `{circuit}` the circuit itself ("left-hand", "שמאלית").
+pub fn pattern_words(right: bool, he: bool) -> [&'static str; 2] {
+    match (right, he) {
+        (false, false) => ["left", "left-hand"],
+        (true, false) => ["right", "right-hand"],
+        (false, true) => ["שמאלה", "שמאלית"],
+        (true, true) => ["ימינה", "ימנית"],
+    }
+}
+
 /// The clip of line `n` of call `call` of lesson `key` for runway end `rwy` (a line with {rwy}, else None), through
 /// the radio (`radio`: the F-35I's instructor in a second jet) or the intercom.
 pub fn file(key: &str, call: &str, n: usize, rwy: Option<&str>, radio: bool) -> String {
@@ -405,7 +416,10 @@ impl Calls {
         let (e, d) = (r.ends[k], r.dir(k));
         let (dx, dy) = (s.x - e[0], s.y - e[1]);
         let along = dx * d[0] + dy * d[1];
-        let cross = (dx * d[1] - dy * d[0]).abs();
+        let right = dx * d[1] - dy * d[0];
+        let cross = right.abs();
+        // How far out on the circuit's side (data/circuits.json): the downwind and the final turn lie there.
+        let out = if r.right[k] { right } else { -right };
         let off = angle(r.heading(k), s.heading).abs();
         let air = !s.on_ground;
         let agl = s.alt_ft - self.elevation_ft;
@@ -428,8 +442,8 @@ impl Calls {
                 air && (-INITIAL_M[1]..=-INITIAL_M[0]).contains(&along) && cross <= INITIAL_CROSS_M && off <= LEG_DEG
             }
             Test::OverRunway => air && (0.0..=r.length()).contains(&along) && cross <= OVER_RUNWAY_M,
-            Test::Downwind => air && 180.0 - off <= LEG_DEG && (DOWNWIND_M[0]..=DOWNWIND_M[1]).contains(&cross),
-            Test::FinalTurn => air && along <= 0.0 && (DOWNWIND_M[0]..=DOWNWIND_M[1]).contains(&cross),
+            Test::Downwind => air && 180.0 - off <= LEG_DEG && (DOWNWIND_M[0]..=DOWNWIND_M[1]).contains(&out),
+            Test::FinalTurn => air && along <= 0.0 && (DOWNWIND_M[0]..=DOWNWIND_M[1]).contains(&out),
             Test::Final => {
                 air && (-FINAL_M..=0.0).contains(&along)
                     && cross <= FINAL_CROSS_M
@@ -769,6 +783,32 @@ mod tests {
             "shelter",
         ];
         assert_eq!(flown, want);
+    }
+
+    /// The downwind and the final turn lie on the runway end's circuit side: left of Nevatim's 26L, right of its 08R
+    /// (the circuit south of the runways).
+    #[test]
+    fn the_downwind_is_on_the_circuits_side() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases");
+        let bases = crate::sim_bases::load(&dir).unwrap();
+        let nv = crate::sim_bases::by_name(&bases, "Nevatim").unwrap();
+        for (rwy, right) in [("26L", false), ("08R", true)] {
+            let mut c = Calls::open("ground.cockpit", "f35i", nv, rwy, false).unwrap();
+            c.elevation_ft = 0.0;
+            let (e, d) = (c.runway.ends[c.end], c.runway.dir(c.end));
+            let hdg = c.runway.heading(c.end) + 180.0;
+            // Abeam the runway, 1,800 m to its right (+) or left (-), flying the downwind's way.
+            let abeam = |cross: f64| Now {
+                x: e[0] + d[0] * 1500.0 + d[1] * cross,
+                y: e[1] + d[1] * 1500.0 - d[0] * cross,
+                alt_ft: 1500.0,
+                heading: hdg,
+                ..Now::default()
+            };
+            let s = if right { 1.0 } else { -1.0 };
+            assert!(c.holds(&Test::Downwind, &abeam(1800.0 * s)), "{rwy}: the circuit's side");
+            assert!(!c.holds(&Test::Downwind, &abeam(-1800.0 * s)), "{rwy}: the other side");
+        }
     }
 
     /// A `new` call waits for its tests to fail once after the call before it; `{rwy}` takes the runway.

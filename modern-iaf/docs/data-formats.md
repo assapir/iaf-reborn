@@ -689,6 +689,33 @@ Example (parts of `llrm.json`):
 Check: `cargo test -p iaf-tools --lib sim::tests::every_airbase_has_runways_with_two_ends_and_a_width` (every file
 parses, every runway has two ends with a place and a heading, and a width; every source resolves).
 
+### 10a. The circuit sides: `data/circuits.json`
+
+Each runway end's traffic circuit side, `"left"` or `"right"` (left-hand or right-hand), by ICAO code and designator,
+with `sources` (per base, a key of `footnotes`) and `footnotes`. Its own file, as `parking.json`: the theatre's stamp
+hashes the airbase files, and a side changed there would rebuild the theatre. `sim_bases::load` reads it with the
+airbase files (every end of a base needs a side once the file has the base); `iaf-sim airbases` compiles the take-off
+end's side and the other end's into iaf.ibx (§12 `PatternSide`). The sides and their sources:
+[training.md](training.md) §14.1. An excerpt:
+
+```json
+{
+ "LLRD": {"09": "left", "27": "left"},
+ "LLNV": {"08R": "right", "26L": "left"},
+ "sources": {"LLRD": "icao_default", "LLNV": "nevatim_chart"}
+}
+```
+
+Check: `cargo test -p iaf-tools --lib each_bases_pattern_side_is_its_data`.
+
+### 10b. The prohibited areas: `data/airspace.json`
+
+The prohibited areas over and by the Negev from the Israel AIP's ENR 5.1 (`prohibited`: each `id`, its `polygon` of
+[lat, lon] points, and an arc of its edge as a circle in `circles`: `centre`, `r_km`), with its `source`. No setup step
+reads it: the check `cargo test -p iaf-tools --lib the_training_areas_keep_clear_of_prohibited_airspace` keeps every
+point of the air-to-air lessons' areas over the Negev and every point and leg flown (from the base and back) at least 10 km outside each area
+([training.md](training.md) §16.11).
+
 ## 11. Drafts: `data/db/drafts/`
 A draft is a unit or weapon record that waits for the user's decision. It sits in `data/db/drafts/units/` or
 `data/db/drafts/weapons/`, in the same format as §3 / §4, with one more field:
@@ -731,6 +758,7 @@ their defaults without one). Nothing in it comes from the original's file: its k
 | `LineupLocX`, `LineupLocY`, `LineupLocZ` | the take-off end's lineup point; its ground height. A start within 100 m of it starts with the engine running |
 | `RunwayNumber` | the take-off grid heading, whole degrees (the reader truncates; written rounded) |
 | `GlidePath` | ours: the ILS glide path's angle above the horizon, 3° at every base (`sim_bases::GLIDE_PATH_DEG`; the usual ILS glide path[^aim-gs]; inferred for these bases, whose data has no ILS). The HUD's ILS lines, the ADI's ILS bars and the training's glide slope grade centre on it (`iaf_flight::airbase::ils`); the original's file has no `GlidePath`, and there the exe's 5° stays |
+| `PatternSide`, `PatternSideOpposite` | ours: the traffic circuit's side from the take-off end and from the other end, `L` or `R` (§10a). LandingCL mirrors its points on an `R` end (`iaf_flight::airbase::Airbase::pattern_right`, [training.md](training.md) §14.1); the original's file has none, and there the exe's left-hand circuit stays |
 | `RunwayDesignator`, `RunwayDesignatorOpposite` | ours: the take-off end's designator ("26L") and the other end's, the ones painted on the runway and on the signs (§10 `designators`). The tower says these (the opposite one when it turns the runway into the wind); without them it says RunwayNumber / 10, which at Nevatim (256°) gave "25" for the runway marked "26L" (fixed 2026-11-13) |
 | `TaxiWayPtsFrom`, `FromTaxiPtX<i>`, `FromTaxiPtY<i>`, `FromTaxiPtHdg<i>` | departure of the first spot: from its way out (the hub) along the taxiways to the take-off end's runway start, then the lineup; each point's heading is its leg's. The readers of one path take it (the radio's holding point, the tests) |
 | `TaxiWayPtsTo`, `ToTaxiPtX<i>`, `ToTaxiPtY<i>`, `ToTaxiPtHdg<i>` | arrival of the first spot: from 100 m past the other end's runway start (where a jet that landed rolls out) along the taxiways to its way out |

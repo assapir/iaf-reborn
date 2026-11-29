@@ -23,6 +23,7 @@ python3 -I tools/iaf-2026/osm_airbase.py overlay OUT_DIR [ICAO ...]   # the chec
 | field elevation, reference point, runway end elevations, published lengths, displaced thresholds, the widths of runways OSM gives without one | OurAirports[^oa] | `airports.csv` and `runways.csv`, kept in `assets/source/ourairports/`; a runway row is matched to the OSM way by place (both its ends within 150 m of the way's line) |
 | runway starts, designators of unnamed runways | inferred | §4 |
 | parking spots, Nevatim's tower | inferred, by eye on the pictures | §5 |
+| each runway end's circuit side (`data/circuits.json`) | Nevatim: the IAF's Nevatim chart (its southern circuit); the others: inferred, the ICAO default left | [training.md](training.md) §14.1, [data-formats.md](data-formats.md) §10a |
 
 The script asks the main Overpass server, then one mirror, once each; it never retries in a loop. Its User-Agent is
 `linux-iaf-airbases/1.0`. A rerun reads the cache; `--refetch` downloads again. The OSM data dates: Ramon 2026-07-24

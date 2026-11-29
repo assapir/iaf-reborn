@@ -2,6 +2,7 @@
 #   - each of the eight lessons in each jet (the Barak, the Sufa, the Adir) resolves: its mission compiled into the
 #     sim and naming the lesson, the briefing's eight sections in English and Hebrew, the notebook's Lesson tab, the
 #     calls (none in the check ride), the graded items with their standards;
+#   - the briefing's words for the circuit's side follow each base's runway end (IafBriefing.pattern_words);
 #   - lesson 2.2's mission flown in each jet: the player's jet put in the air before the initial, the autopilot flies
 #     the overhead pattern to a stop on the runway (instructor.gd demo, standing in for the pilot), and the recording,
 #     its autopilot column cleared, is graded by the lesson's items (IafTraining.score): each flown, none
@@ -20,6 +21,7 @@ func run() -> void:
 		return
 	for jet in JETS:
 		_lessons(jet)
+	_sides()
 	for jet in JETS:
 		await _overhead(jet)
 
@@ -53,6 +55,18 @@ func _lessons(jet: String) -> void:
 		check(not l.items.is_empty(), "%s: graded items" % what)
 		for i in l.items:
 			check(i.has("label") and i.has("standard"), "%s: item %s with its standard" % [what, i.get("id")])
+
+
+## The briefing's circuit words follow each base's runway end (data/circuits.json): left-hand at the three home bases'
+## take-off ends, right-hand on Nevatim's 08R (the circuit south of the runways).
+func _sides() -> void:
+	var dir: String = settings().disk_path("res://data/airbases")
+	for c in [["Ramat David", "27", "L"], ["Ramon", "25R", "L"], ["Nevatim", "26L", "L"], ["Nevatim", "08R", "R"]]:
+		var en: PackedStringArray = IafBriefing.pattern_words(dir, c[0], c[1], false)
+		var he: PackedStringArray = IafBriefing.pattern_words(dir, c[0], c[1], true)
+		var want := ["left", "left-hand"] if c[2] == "L" else ["right", "right-hand"]
+		check(en[2] == c[2] and en[0] == want[0] and en[1] == want[1], "%s %s: %s" % [c[0], c[1], en])
+		check(he[0] == ("שמאלה" if c[2] == "L" else "ימינה"), "%s %s: in Hebrew %s" % [c[0], c[1], he])
 
 
 ## Lesson 2.2 in `jet`, its pattern flown by the autopilot and graded.

@@ -229,10 +229,16 @@ approach and the float before touchdown steer to the centreline with a damped la
 
 **Ours, the overhead pattern (Modern IAF's instructor).** With `Autopilot::overhead` set (`IafFlight.ap_set_overhead`;
 the 1998 game never sets it) LandingCL flies the overhead pattern in place of the circuit: the initial along the
-centreline, a level 180° break over the touchdown zone, the downwind at least 1 NM left, a descending 180° base turn onto the
+centreline, a level 180° break over the touchdown zone, the downwind at least 1 NM abeam, a descending 180° base turn onto the
 final 1 NM out, then the same final, flare and StopPlane. The step numbers keep their meaning (7 the gear, 11 the turn
 to final, 13 the final). Points, figures and sources: [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md)
 §14.
+
+**Ours, the circuit's side (Modern IAF's bases).** The original's circuit and the overhead turn left. A base whose
+iaf.ibx runway end is right-hand (`PatternSide=R`, `Airbase::pattern_right`; Modern IAF's Nevatim on its 08 ends) flies
+the same points mirrored across the runway's axis, the turns the other way; a base turned into the wind takes the
+other end's side (`PatternSideOpposite`). The original's file has no side, so the 1998 game's circuit stays
+left-hand. Sides and sources: [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §14.1.
 
 ### 2.4 Runway into the wind (ours, Better physics "Wind and turbulence")
 **The original** flies every base one way, whatever the wind:

@@ -56,6 +56,20 @@ impl IafBriefing {
         b.end(&designator.to_string()).map_or(-1.0, |(ri, k)| b.runways[ri].heading(k).rem_euclid(360.0))
     }
 
+    /// The words for the traffic circuit's side from runway end `designator` at base `base` (a mission's
+    /// `start.base`; `sim_bases::Base::pattern_right`, data/circuits.json) in Hebrew with `he`, for a lesson text's
+    /// `{turn}` and `{circuit}` (`calls::pattern_words`); a right-hand flag third ("R" or "L"); left-hand without the
+    /// base or the end.
+    #[func]
+    fn pattern_words(airbases: GString, base: GString, designator: GString, he: bool) -> PackedStringArray {
+        let right = sim_bases::load(Path::new(&airbases.to_string())).ok().and_then(|bases| {
+            sim_bases::by_name(&bases, &base.to_string()).and_then(|b| b.pattern_right(&designator.to_string()))
+        });
+        let right = right.unwrap_or(false);
+        let [turn, circuit] = iaf_tools::calls::pattern_words(right, he);
+        [turn, circuit, if right { "R" } else { "L" }].iter().map(|w| GString::from(*w)).collect()
+    }
+
     /// The runway end the tower flies for runway end `designator` at base `base` (a mission's `start.base`) in a
     /// `knots` wind from `from_deg` (`sim_bases::Base::in_use`, docs/autopilot.md §2.4: the other end with the wind
     /// behind `designator`), from the airbase files in `airbases`; `designator` without the base or the end.

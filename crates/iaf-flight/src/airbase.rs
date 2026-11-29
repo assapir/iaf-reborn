@@ -39,6 +39,12 @@ pub struct Airbase {
     /// Ours (Modern IAF's iaf.ibx `GlidePath`, modern-iaf/docs/data-formats.md §12): the ILS glide path's angle
     /// above the horizon, deg; None (the original's file) is the exe's 5° ([`ILS_GLIDE_DEG`]).
     pub glide_path_deg: Option<f32>,
+    /// Ours (Modern IAF's iaf.ibx `PatternSide`, modern-iaf/docs/data-formats.md §12): the traffic circuit from the
+    /// take-off end is right-hand; false (the original's file) the exe's left-hand circuit.
+    pub pattern_right: bool,
+    /// The same from the runway's other end (`PatternSideOpposite`): the side once the tower turns the runway
+    /// ([`Airbase::reversed`]).
+    pub pattern_right_opposite: bool,
 }
 
 /// The sections, in the TowersManager's record order; Modern IAF's own iaf.ibx adds Hatzerim and Nevatim after them
@@ -102,6 +108,8 @@ impl Airbase {
             to_hangar_path: (0..nh).map(|h| pts(s, &format!("ToHangar{h}Pt"), n(&format!("HangarPtsTo{h}")))).collect(),
             backtrack: None,
             glide_path_deg: s.f32("GlidePath"),
+            pattern_right: s.get("PatternSide") == Some("R"),
+            pattern_right_opposite: s.get("PatternSideOpposite") == Some("R"),
         }
     }
 
@@ -245,6 +253,8 @@ impl Airbase {
             from_hangar_path,
             to_hangar_path,
             backtrack: Some(l),
+            pattern_right: self.pattern_right_opposite,
+            pattern_right_opposite: self.pattern_right,
             ..self.clone()
         }
     }

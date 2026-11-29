@@ -4,7 +4,7 @@
 #   diagrams (each one a step or a paragraph names), the calls (check ride 7 none), every `called:` a radio call or an
 #   AWACS request; its mission compiled, naming the lesson, its round (`sim.aggressor`) or drones there;
 # - each lesson loads as a lesson and its record holds the course's graded items;
-# - offensive BFM flown by a script: the jet put in the air at steerpoint 2, the round starts by itself ("fight's
+# - offensive BFM flown by a script: the jet put in the air at steerpoint 3, the round starts by itself ("fight's
 #   on"), three engagements each won by a simulated missile with a gun track before it, then the round over and the
 #   recording's items graded: every target shot down, never shot down, the gun's tracking time.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
@@ -97,7 +97,7 @@ func _a2a_loads(unit: String, le: Dictionary) -> void:
 	addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
 
 
-## Offensive BFM by a script: the tower's clearances given, the jet in the air at steerpoint 2; the round starts by
+## Offensive BFM by a script: the tower's clearances given, the jet in the air at steerpoint 3; the round starts by
 ## itself; in each engagement 2 s of gun track, then a simulated missile from 3,000 ft behind kills Red 1.
 func _fly_bfm(unit: String) -> void:
 	var what := "%s offensive BFM" % unit

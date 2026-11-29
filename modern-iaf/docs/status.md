@@ -88,8 +88,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   definition (the take-off speed, the final's AoA, the slow flight, the corner speed). A check ride plans its
   unannounced emergency and grades only the night and emergency items its flight gave occasion for. Lesson 2.5 has two
   engine fires. The F-35I's instructor joins after the take-off and leads lesson 2.2's pattern. Nine manoeuvre
-  diagrams (the overhead break, the go-around, the flameout pattern …) as data. `course`, `training` and `calls` tests,
-  `failures::a_lesson_has_a_fire_on_the_roll_then_one_in_flight`, `test_lessons_pattern.gd`.
+  diagrams (the overhead break, the go-around, the flameout pattern …) as data. Since 2026-11-29 each runway end has
+  its circuit side (`data/circuits.json`, [training.md](training.md) §14.1: Nevatim's circuit south of its runways,
+  the other bases left-hand): the autopilot, the AI and the grading's downwind follow it, the briefing and the
+  notebook name it and mirror the diagrams on a right-hand end. `course`, `training` and `calls` tests,
+  `each_bases_pattern_side_is_its_data`, `failures::a_lesson_has_a_fire_on_the_roll_then_one_in_flight`,
+  `test_lessons_pattern.gd`.
 - **Failures a lesson starts (2026-11-28, the training plan's §6):** a mission, a check ride's pick or the dev hook
   starts an engine fire (on the take-off roll or in flight), a flameout, hydraulic system A or B, the main generator,
   both generators (with or without the EPU's automatic start), the FLCS's standby gains or a gear fault, on the F-16D, the F-16I and
@@ -106,7 +110,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   The training missions grade the same way.
   `course` and `training` tests, `test_training_grades.gd`.
 - **The instructor flies (2026-11-28, [training-plan.md](training-plan.md) §2.3; [training.md](training.md) §14):** the
-  overhead pattern on the autopilot (the initial, the break over the touchdown zone, the downwind 1 NM left, the
+  overhead pattern on the autopilot (the initial, the break over the touchdown zone, the downwind 1 NM abeam on the circuit's side, the
   descending base turn onto a final 1 NM out, the landing). The F-16 instructor's "My controls" flies the player's jet
   through it, the stick and the throttle moving in the 3D cockpit, then "Your controls"; the F-35I instructor flies a
   second F-35I, as Kidon 1-2 beside the player or leading the pattern ("Follow me"). Dev hooks and subtitles only: no
@@ -211,7 +215,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Phase 7's lessons, air-to-air (2026-11-28; [training.md](training.md) §16.11):** for the three jets the drone
   intercept (two drones, Eitam's bogey dope, live missiles), BVR, offensive and defensive BFM against an aggressor
   Sufa, the MiG-29A, the drone and BVR at night, and check ride 7: each a full sortie from the jet's home base to a
-  training area and back, its briefing's eight sections, eleven diagrams, the Lesson tab and the instructor's calls.
+  training area over the Negev and back (the one south of Ramon for every jet, reached round the prohibited areas; from Ramat David about
+  255 km), its briefing's eight sections, eleven diagrams, the Lesson tab and the instructor's calls.
   A mission's `aggressor` starts the round at the area ("fight's on") and flies its set-ups once; the recording's
   shots (with the DLZ), simulated kills and gun tracking grade the targets shot down, the shots inside the reach, the
   times shot down, the tracking time and the highest G. The instructor's calls follow the round
