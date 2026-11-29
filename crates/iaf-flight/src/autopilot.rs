@@ -3919,7 +3919,7 @@ impl Landing {
                 // abeam within two turns' radius ends the leg (the Barak, sent to the initial from a route's end,
                 // circled the break point at 300 kt for 13 minutes, 2026-11-29).
                 let p = pt[i];
-                let th = track(&l.v);
+                let th = track(l.v);
                 let ahead = (p[0] - pos[0]) * th[0] + (p[1] - pos[1]) * th[1];
                 let radius = (l.v.speed as f64).powi(2) / 9.81;
                 if self.overhead && l.real.is_some() && ahead < 0.0 && dist2(pos, p[0], p[1]) < 2.0 * radius {
