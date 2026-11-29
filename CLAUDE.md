@@ -63,8 +63,11 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   setup steps).
 - A job is retired and re-briefed with a hand-over when its context grows large. A brief quotes the user's words with
   the date.
-- Every merge to main has: a review with a formal `VERDICT` line (MERGE / FIX), the findings fixed, the branch
-  rebased on main, one squash commit, CI green, and the worktree and branch removed (local and remote).
+- An agent stops every background job it started (test runs, watch loops, processes on the Mac or the PC) before its
+  final report; the orchestrator stops an agent once its work is merged, so no finished agent or shell keeps running.
+- Every merge to main, docs-only and chore changes included, has: a review with a formal `VERDICT` line (MERGE / FIX),
+  the findings fixed, the branch rebased on main, one squash commit, CI green, and the worktree and branch removed
+  (local and remote).
 
 ### What may merge without asking
 
