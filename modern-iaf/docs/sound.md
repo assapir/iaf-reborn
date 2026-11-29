@@ -410,7 +410,14 @@ the pilot's
 `ACFT_CLEAR_TO_START`, `ACFT_TAXI_TO_RUNWAY`, `ACFT_CLEAR_TO_LINEUP` / `_NW`, `ACFT_HOLD_POS`, `ACFT_CLEAR_TO_TAKEOFF`). Example: `ACFT_TAXI_TO_RUNWAY` = `%S1 , %S2 , TAXI_RWY %D1` → "Kidon 1, good morning, taxi
 to runway 25 right". The radio check (since 2026-11-28, [training.md](training.md) §8): the pilot's `REQ_RADIO_CHECK`
 ("radio check", `plt_req_radio_check.ogg`) and the tower's `ACFT_RADIO_CHECK` = `%S1 , READ_FIVE` ("Kidon 1, read you
-five", `twr_read_five.ogg`; Hebrew "שומע אותך חמש"). The particles cover the callsigns Kidon 1–8, the greetings, the winds 10 / 15 / 20 kt, every
+five", `twr_read_five.ogg`; Hebrew "שומע אותך חמש"). The overhead pattern's calls (since 2026-11-29,
+[training.md](training.md) §8): the pilot's `REQ_INITIAL`, `REQ_BREAK`, `REQ_DOWNWIND`, `REQ_FINAL_STOP`,
+`REQ_FINAL_TOUCH_GO`, `REQ_FINAL_LOW` (`plt_req_initial.ogg` …) and `REQ_GO_AROUND` (the readback's
+`plt_rb_go_around.ogg`, "Going around"); the tower's `ACFT_INITIAL` / `_NW` = `%S1 , RWY %D1 , %S3 %S2 , REPORT_BREAK`
+("Kidon 1, runway 25 right, wind calm, report the break"), `ACFT_REPORT_GEAR` ("report gear down"),
+`ACFT_REPORT_FINAL` ("report final"), `ACFT_CLEAR_TOUCH_GO` / `_NW` = `%S1 , RWY %D1 , TOUCH_GO , %S3 %S2`,
+`ACFT_CLEAR_LOW_APPROACH` / `_NW` = `%S1 , LOW_APPROACH_RWY %D1 , %S3 %S2` and `ACFT_TOWER_ROGER` (`TWR_ROGER`, the
+tower's "roger" to a pilot's go-around; `twr_roger.ogg`), each particle with its Hebrew line. The particles cover the callsigns Kidon 1–8, the greetings, the winds 10 / 15 / 20 kt, every
 runway number 1–36 (spoken digit by digit, "two five") and the letters `RWY_L` / `RWY_R` / `RWY_C`.
 
 **The wind** (24 November 2026) is said as the standard says it, its direction in 10° steps (360 for north) and its
@@ -445,6 +452,9 @@ original's "Roger" (the original game's table has none, so its answer stays "Rog
 | "Kidon 1, proceed to runway 25 right" | "Proceed to runway 25 right, Kidon 1" | `RB_ACFT_PROCEED_TO_RUNWAY` |
 | "Kidon 1, cleared to land runway 25 right, wind calm" | "Cleared to land runway 25 right, Kidon 1" | `RB_ACFT_CLEAR_TO_LAND` |
 | "Kidon 1, go around, runway not clear" | "Going around, Kidon 1" | `RB_ACFT_GO_AROUND_RUNWAY` |
+| "Kidon 1, runway 25 right, cleared touch-and-go, wind calm" | "Cleared touch-and-go, Kidon 1" | `RB_ACFT_CLEAR_TOUCH_GO` |
+| "Kidon 1, cleared low approach runway 25 right, wind calm" | "Cleared low approach, Kidon 1" | `RB_ACFT_CLEAR_LOW_APPROACH` |
+| "Kidon 1, runway 25 right, wind calm, report the break"; "report gear down"; "report final" | "Roger" | none: an instruction to report, not a clearance |
 | "Kidon 1, welcome back, taxi to parking" | "Taxi to parking, Kidon 1" | `RB_ACFT_TAXI_TO_PARK` |
 | "Kidon 1, check gear down" | "Roger" | none: an advisory, not a clearance |
 
@@ -457,7 +467,9 @@ with their callsign. The clips (`plt_rb_*`, the pilot's voice through the helmet
 runway ends of the five towers' main runways (25R / 07L, 27 / 09, 33L / 15R, 28L / 10R, 26L / 08R) and Kidon 1 as one
 English clip ("Taxi to runway two five right, Kidon one."), the same without the callsign as one Hebrew clip
 (`he_only`), and each readback's head alone in both languages for another callsign or runway. The go-around is
-"הליכה סביב" in the tower's Hebrew line and the readback alike, the game manual's term (`text/he/terms.yaml`).
+"הליכה סביב" in the tower's Hebrew line and the readback alike, the game manual's term (`text/he/terms.yaml`). The
+touch-and-go and low-approach readbacks name no runway, where the standard's name it (training.md §8): the pilot's
+voice says a runway only inside its joined clips, which those two do not have.
 
 **The callsigns** are kidon style (the user, 20 November 2026: "Use kidon style, where kidon 1 is the first formation
 the second is kidon 2 etc"; [research/radio-terms.md](research/radio-terms.md)): the flight is "Kidon 1" ("כידון 1"),

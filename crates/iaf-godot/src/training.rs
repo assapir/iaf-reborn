@@ -149,10 +149,17 @@ impl IafTraining {
     }
 
     /// The radio menu's calls, in menu order (`training::radio_calls`: "startup", "taxi", "lineup", "takeoff" on the
-    /// ground, "landing" in the air): `now` as next_call's.
+    /// ground, `training::AIR_CALLS` in the air): `now` as next_call's.
     #[func]
     fn radio_calls(now: VarDictionary) -> PackedStringArray {
         training::radio_calls(&radio_now(&now)).into_iter().map(GString::from).collect()
+    }
+
+    /// The tower's answer template to the overhead pattern's call `id` (`training::pattern_answer`: "initial",
+    /// "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around"), "" for another call.
+    #[func]
+    fn pattern_answer(id: GString, gear_down: bool, runway_clear: bool) -> GString {
+        GString::from(training::pattern_answer(&id.to_string(), gear_down, runway_clear).unwrap_or(""))
     }
 
     /// The call the moment expects next ("" none; `training::next_call`), marked in the menu: `now` = {on_ground,

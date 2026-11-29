@@ -982,7 +982,11 @@ mod tests {
                 .collect()
         };
         // The radio menu's calls (training.md §8; `called:` names them).
-        let tower = ["startup", "taxi", "lineup", "takeoff", "landing", "radio_check"];
+        let tower: Vec<&str> = crate::training::GROUND_CALLS
+            .into_iter()
+            .chain(["radio_check"])
+            .chain(crate::training::AIR_CALLS)
+            .collect();
         // A flight command, `<command>:<addressee>` (sim_flight.gd COMMANDS, SHAPES, SPACING; 0 the flight, 2..4 one
         // jet, 5 the second element).
         let commands = [

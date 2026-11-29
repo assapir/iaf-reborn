@@ -131,6 +131,11 @@
 - {en: traffic pattern, he: הקפה, from: field}
 - {en: downwind, he: עם הרוח, from: field, not: [רגל הרוח]}
 - {en: go-around, he: הליכה סביב, from: field, not: [סיבוב נוסף]}
+- {en: initial (the overhead pattern's entry point), he: נקודת כניסה, from: game}
+- {en: overhead break, he: שבירה, from: game}
+- {en: touch-and-go, he: נגיעה והמראה, from: game}
+- {en: low approach, he: גישה נמוכה, from: game}
+- {en: full stop, he: נחיתה עד עצירה, from: game}
 - {en: sortie, he: גיחה, from: field}
 - {en: threshold, he: סף, from: field}
 - {en: line-up, he: התיישרות על המסלול, from: plain}

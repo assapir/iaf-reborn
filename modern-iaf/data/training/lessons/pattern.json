@@ -225,13 +225,13 @@
           {"en": "Your controls. Let's taxi back to the end of {rwy}, take off again, and head for the initial.", "he": "השליטה אצלך. נסיע חזרה לתחילת מסלול {rwy}, נמריא שוב ונצא לנקודת הכניסה."}
         ]},
         {"id": "initial", "jets": ["f16d", "f16i"], "when": ["initial"], "new": true, "lines": [
-          {"en": "Your turn. Call the tower, and we break over the touchdown zone onto downwind.", "he": "תורך. נקרא למגדל ונבצע שבירה מעל אזור הנגיעה לצלע עם הרוח."}
+          {"en": "Your turn. Call the tower at the initial, and we break over the touchdown zone onto downwind.", "he": "תורך. נקרא למגדל בנקודת הכניסה ונבצע שבירה מעל אזור הנגיעה לצלע עם הרוח."}
         ]},
-        {"id": "downwind", "jets": ["f16d", "f16i"], "when": ["downwind"], "lines": [
-          {"en": "Good break. Gear down, landing checks, and at the perch we start the final turn.", "he": "שבירה טובה. נוריד כן, נעשה בדיקות לפני נחיתה, ובנקודת הפנייה נתחיל את הפנייה לסופית."}
+        {"id": "downwind", "jets": ["f16d", "f16i"], "when": ["downwind", "called:initial"], "lines": [
+          {"en": "Good break. Gear down, report it to the tower, landing checks, and at the perch we start the final turn.", "he": "שבירה טובה. נוריד כן ונדווח למגדל, נעשה בדיקות לפני נחיתה, ובנקודת הפנייה נתחיל את הפנייה לסופית."}
         ]},
-        {"id": "final", "jets": ["f16d", "f16i"], "when": ["final"], "lines": [
-          {"en": "Nice and steady on final. Let's land it in the touchdown zone.", "he": "יציב בסופית. ננחית באזור הנגיעה."}
+        {"id": "final", "jets": ["f16d", "f16i"], "when": ["final", "called:downwind"], "lines": [
+          {"en": "Nice and steady on final. Call final for a full stop, and let's land it in the touchdown zone.", "he": "יציב בסופית. נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
         ]},
         {"id": "rollout", "jets": ["f16d", "f16i"], "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
@@ -365,22 +365,22 @@
           {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
         ]},
         {"id": "initial", "when": ["initial"], "lines": [
-          {"en": "Call the tower and let's break. This first one's a touch-and-go.", "he": "נקרא למגדל ונשבור. הראשונה תהיה נגיעה והמראה."}
+          {"en": "Call the tower at the initial and let's break. This first one's a touch-and-go: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. הראשונה תהיה נגיעה והמראה, ונבקש אותה בסופית."}
         ]},
-        {"id": "touch", "when": ["touchdown_zone"], "lines": [
+        {"id": "touch", "when": ["touchdown_zone", "called:final_touch_go"], "lines": [
           {"en": "Touch. Power up, nose up, gear up, and we're off again.", "he": "נגיעה. דחף מלא, אף למעלה, איסוף כן, ושוב באוויר."}
         ]},
         {"id": "closed", "when": ["climb_out"], "lines": [
           {"en": "Now a closed pattern: up to fifteen hundred and around onto downwind.", "he": "עכשיו הקפה סגורה: נטפס ל-1,500 ונפנה לצלע עם הרוח."}
         ]},
         {"id": "go_around", "when": ["final"], "new": true, "lines": [
-          {"en": "This one we take around. At two hundred feet: power up, nose up, wings level.", "he": "את זו ניקח סביב. ב-200 רגל: דחף מלא, אף למעלה, כנפיים ישרות."}
+          {"en": "This one we take around. At two hundred feet: power up, nose up, wings level, and tell the tower we're going around.", "he": "את זו ניקח סביב. ב-200 רגל: דחף מלא, אף למעלה, כנפיים ישרות, ונודיע למגדל על הליכה סביב."}
         ]},
-        {"id": "after_go_around", "when": ["climb_out"], "new": true, "lines": [
+        {"id": "after_go_around", "when": ["climb_out", "called:go_around"], "new": true, "lines": [
           {"en": "Good go-around. Gear up, one more closed pattern, and this time we land.", "he": "הליכה סביב טובה. נאסוף כן, עוד הקפה סגורה, והפעם ננחת."}
         ]},
         {"id": "last_final", "when": ["final"], "new": true, "lines": [
-          {"en": "Let's put it down in the touchdown zone.", "he": "ננחית באזור הנגיעה."}
+          {"en": "Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
@@ -823,13 +823,13 @@
           {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
         ]},
         {"id": "initial", "when": ["initial"], "lines": [
-          {"en": "Call the tower and let's break. A touch-and-go first.", "he": "נקרא למגדל ונשבור. קודם נגיעה והמראה."}
+          {"en": "Call the tower at the initial and let's break. A touch-and-go first: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. קודם נגיעה והמראה, ונבקש אותה בסופית."}
         ]},
-        {"id": "closed", "when": ["climb_out"], "new": true, "lines": [
+        {"id": "closed", "when": ["climb_out", "called:final_touch_go"], "new": true, "lines": [
           {"en": "Good. A closed pattern, and this time we land.", "he": "טוב. הקפה סגורה, והפעם ננחת."}
         ]},
         {"id": "last_final", "when": ["final"], "new": true, "lines": [
-          {"en": "Fly the angle of attack, not the picture. Let's put it down in the touchdown zone.", "he": "נטוס לפי זווית ההתקפה, לא לפי התמונה. ננחית באזור הנגיעה."}
+          {"en": "Fly the angle of attack, not the picture. Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נטוס לפי זווית ההתקפה, לא לפי התמונה. נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}

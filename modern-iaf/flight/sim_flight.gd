@@ -2,7 +2,7 @@
 # training run (modern-iaf/docs/training.md §7–§9).
 # - The text over the flight in the sim's own look (flight_ui.gd): the radio lines, the panel, the key hint.
 # - The radio menu: the "Call the tower" key (Ctrl+T, command 107) opens a numbered list of the calls that fit the
-#   moment (IafTraining.radio_calls: start-up, taxi, line-up, take-off, contact the tower for landing); a number
+#   moment (IafTraining.radio_calls: start-up, taxi, line-up, take-off; in the air landing and the pattern); a number
 #   picks, any other key closes it. The tower answers by TTS (radio.gd request), each call a `radio` event in the
 #   recording; each line's subtitle shows as its voice starts (radio.gd cue_subtitle).
 # - A training mission (the compiled mission's `sim.training`): IafTraining (crates/iaf-tools training.rs) checks each
@@ -25,7 +25,8 @@ const InstructorCalls := preload("instructor_calls.gd")
 const Instructor := preload("instructor.gd")
 ## A pass pauses the flight under the front end's "accomplished" panel (training.md §9) once the radio's queued speech
 ## is said; a fail flies on end_hold_s with nothing over the view, then ends into the debrief.
-## The menu's lines: [request id, English, Hebrew] (radio.gd request; "landing": its Ctrl+T contact_tower).
+## The menu's lines: [request id, English, Hebrew] (radio.gd request; "landing": its Ctrl+T contact_tower; the overhead
+## pattern's calls from "initial" on: radio.gd pattern).
 const ITEMS := [
 	["startup", "Request start-up", "בקשת התנעה"],
 	["taxi", "Request taxi", "בקשת הסעה"],
@@ -33,6 +34,13 @@ const ITEMS := [
 	["takeoff", "Request take-off", "בקשת המראה"],
 	["landing", "Contact tower (landing)", "קריאה למגדל (נחיתה)"],
 	["radio_check", "Radio check", "בדיקת קשר"],
+	["initial", "Initial", "נקודת כניסה"],
+	["break", "In the break", "בשבירה"],
+	["downwind", "Downwind, gear down", "בצלע עם הרוח, כן נסע למטה"],
+	["final_stop", "Final, full stop", "בסופית, נחיתה עד עצירה"],
+	["final_touch_go", "Final, touch-and-go", "בסופית, נגיעה והמראה"],
+	["final_low", "Final, low approach", "בסופית, גישה נמוכה"],
+	["go_around", "Going around", "הליכה סביב"],
 ]
 ## The first page's lines: id, English, Hebrew (the user, 19 Nov: "1: tower ... 2: wingman's commands ... 3 will be
 ## AWACS"). AWACS opens the controller's requests (docs/ai.md §24.5).
@@ -120,7 +128,16 @@ const CALLS := {
 	"takeoff": ["ready for take-off", "בקשת המראה"],
 	"landing": ["request landing", "בקשת נחיתה"],
 	"radio_check": ["radio check", "בדיקת קשר"],
+	"initial": ["initial", "בנקודת הכניסה"],
+	"break": ["in the break", "בשבירה"],
+	"downwind": ["downwind, gear down", "בצלע עם הרוח, כן נסע למטה"],
+	"final_stop": ["final, full stop", "בסופית, נחיתה עד עצירה"],
+	"final_touch_go": ["final, touch-and-go", "בסופית, נגיעה והמראה"],
+	"final_low": ["final, low approach", "בסופית, גישה נמוכה"],
+	"go_around": ["going around", "הליכה סביב"],
 }
+## The overhead pattern's calls (IafTraining.pattern_answer): the air calls after the straight-in's "landing".
+const PATTERN := ["initial", "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around"]
 ## The call's address: "Ramon tower" / "מגדל רמון".
 const TOWER := {"en": "%s tower", "he": "מגדל %s"}
 ## The bases' names by their iaf.ibx section (the own iaf.ibx, sim_bases::BASES).
@@ -842,7 +859,7 @@ func pick(id: String) -> String:
 	var cs: String = r.formation_name(r._player_ent())
 	var said_cs: String = r.kidon(cs)
 	# The tower called: the one in range on the ground (request's), the radio's base in the air (contact_tower's).
-	var at: int = r.base if id == "landing" else r.base_at(r._pos())
+	var at: int = r.base if id == "landing" else r.base_at(r._pos())  # a pattern call: its tower within range
 	var has_tower: bool = at >= 0 and at < r.tower_count
 	var lines := ["%s, %s" % [said_cs, CALLS[id][0]], "%s, %s" % [said_cs.replace("Kidon", "כידון"), CALLS[id][1]]]
 	if has_tower:
@@ -861,6 +878,8 @@ func pick(id: String) -> String:
 	if need != "" and has_tower:
 		p = r.say("ACFT_NEGATIVE", [r._tower_callsign(), "FIRST_" + need.to_upper()])
 		r.readback("ACFT_HOLD_POS")  # "Holding, Kidon 1"
+	elif id in PATTERN:
+		p = r.pattern(id)
 	else:
 		p = r.request(id)
 	answers.append(String(p.template))

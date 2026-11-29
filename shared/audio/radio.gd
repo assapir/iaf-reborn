@@ -25,7 +25,7 @@ const IDLE_REPEAT := 30.0  # 0x60cb20
 const RUNWAY_ZONE := [1500.0, 30]
 const LINEUP_ZONE := [100.0, 4]
 const ZONE_FACTOR := 3.0  # 0x6006b8
-## Tower messages (551c20): code → template; 1 / 6 have a no-wind variant.
+## Tower messages (551c20): code → template; 1 / 6 (and ours, 13 / 16 / 17) have a no-wind variant.
 const MSG_TEMPLATES := {
 	0: "ACFT_TAXI_TO_RUNWAY",
 	1: "ACFT_CLEAR_TO_LINEUP",
@@ -37,6 +37,13 @@ const MSG_TEMPLATES := {
 	9: "ACFT_TAXI_TO_PARK",
 	10: "ACFT_GEARS_NOT_OPEN",
 	12: "ACFT_CLEAR_TO_START",  # ours: Modern IAF's start-up request (request)
+	# Ours: Modern IAF's overhead pattern calls (pattern, IafTraining.pattern_answer; modern-iaf/docs/training.md §8).
+	13: "ACFT_INITIAL",
+	14: "ACFT_REPORT_GEAR",
+	15: "ACFT_REPORT_FINAL",
+	16: "ACFT_CLEAR_TOUCH_GO",
+	17: "ACFT_CLEAR_LOW_APPROACH",
+	18: "ACFT_TOWER_ROGER",
 }
 const CLICK := 0xb  # 551c20 case 0xb: KCH2.WAV, no text
 const NO_MSG := 0xb
@@ -719,6 +726,41 @@ func request(kind: String) -> Dictionary:
 	return _speak(at, code)
 
 
+## Ours, Modern IAF's overhead pattern calls (modern-iaf/docs/training.md §8): the tower within TOWER_RANGE answers
+## the pilot's `kind` ("initial", "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around") by
+## IafTraining.pattern_answer, with the gear down and locked and the runway clear (no other aircraft stopped in the
+## runway zone). The full-stop call hands the jet to the original's approach (CLEARED): in the runway zone lined up
+## within 45° the landing clearance (last 6: "taxi to parking" once slowed, a go-around ordered if the runway is
+## blocked), else "proceed to runway" (last 5), which clears the landing once the jet is in the zone. Every other
+## answer ends a landing clearance; the pilot's go-around gets the tower's "roger" with no readback. Near no talking
+## tower: the click. Returns the answer (say's; {} for another kind).
+func pattern(kind: String) -> Dictionary:
+	var at := base_at(_pos())
+	if at < 0 or at >= tower_count:
+		var click := {"template": "KCH2", "text": "", "wavs": ["KCH2.WAV"]}
+		said.append(click)
+		play_wav("KCH2.WAV")
+		return click
+	base = at
+	_zone_check(RUNWAY_ZONE, true, at)  # sets runway_clear
+	var gear := absf(float(_st().get("gear", 1.0))) < 1e-5
+	var t := String(IafTraining.pattern_answer(kind, gear, runway_clear))
+	if t == "":
+		return {}  # no pattern call
+	var code: int = MSG_TEMPLATES.find_key(t)
+	if code == 6 and not _zone_check(RUNWAY_ZONE, false, at):
+		code = 5  # not yet lined up with the runway: "proceed to runway", the original's approach clears the landing
+	last = code
+	if code in [5, 6]:
+		state = Tower.CLEARED
+		_timer(1.0)
+	elif state == Tower.CLEARED:
+		state = Tower.AIRBORNE
+	if code == 18:  # the pilot's "going around": the tower's "roger" alone (AMC-69 §3.14.2), no answer to it
+		return say(MSG_TEMPLATES[code], [_tower_callsign()])
+	return _speak(at, code)
+
+
 ## FUN_00551c20: a tower message on the current base, then the pilot's "Roger"; sets the last message.
 func _say(code: int) -> void:
 	last = code
@@ -746,7 +788,7 @@ func _speak(at: int, code: int, cs := "", answer := []) -> Dictionary:
 		0:
 			var hour := int(float(_misc("0x460", 0.0)) + now) / 3600
 			p = say(t, [cs, Settings.tower_greeting(hour)], [rwy])
-		1, 6:
+		1, 6, 13, 16, 17:
 			if wind != 0:
 				p = say(t, [cs] + w, [rwy])
 			else:

@@ -426,7 +426,8 @@ the clearance it follows (take-off before line-up, line-up before taxi, taxi bef
 `training::missing_before`) gets "Kidon 1, negative, hold position, request line-up first" ("כידון 1, שלילי, המתנה במקום,
 יש לבקש כניסה למסלול קודם"; `ACFT_NEGATIVE`) and clears nothing; a call repeated gets its answer again. A wrong call
 alone never fails a mission; acting without the clearance does (§3.3). No "say again" call exists;
-the air has only the landing call, which the pattern lessons make at the initial (§16.7). The list's first page is 1 Tower (the calls above), 2 Wingmen and 3 AWACS (the
+the air has the straight-in's landing call and the overhead pattern's calls (the table below; the pattern lessons
+make them, §16.7). The list's first page is 1 Tower (the calls above), 2 Wingmen and 3 AWACS (the
 controller's requests: picture, bogey dope, declare, the vectors; [../../docs/ai.md](../../docs/ai.md) §24.5). In a four-ship ([ai-plan.md](ai-plan.md) F5) Wingmen lists the
 flight's addressees, each opening its page of commands to the wingmen (0 goes back; every line is also clickable;
 the game manual's "Commands to your wingmen").
@@ -439,6 +440,28 @@ the game manual's "Commands to your wingmen").
 | take-off | Request take-off | בקשת המראה | at the holding point or past it with line-up approved, take-off not yet | the original tower's rule on the ground (docs/radio.md §2 `ground()`): lined up in the lineup zone: "Kidon 1, wind calm, runway 25 right, cleared for take-off" (the wind and the runway ours, [sound.md](sound.md) §3); 200–400 m from the lineup point with the runway clear: "line up runway 25 right, wind calm"; else "hold position" |
 | landing | Contact tower (landing) | קריאה למגדל (נחיתה) | in the air | the original's Ctrl+T (docs/radio.md §2): "proceed to runway …" in the air |
 | radio check | Radio check | בדיקת קשר | never (lesson 1.1 asks for it; it needs no clearance and clears nothing) | "Kidon 1, read you five" / "כידון 1, שומע אותך חמש" (`ACFT_RADIO_CHECK`), no readback |
+| initial | Initial | נקודת כניסה | in the air (never marked) | "Kidon 1, runway 25 right, wind calm, report the break" / "כידון 1, מסלול 25 ימין, רוח שקטה, לדווח בשבירה" (`ACFT_INITIAL` / `_NW`) |
+| break | In the break | בשבירה | in the air (never marked) | "Kidon 1, report gear down" / "כידון 1, לדווח כן נסע למטה" (`ACFT_REPORT_GEAR`) |
+| downwind | Downwind, gear down | בצלע עם הרוח, כן נסע למטה | in the air (never marked) | with the gear down and locked "Kidon 1, report final" / "כידון 1, לדווח בסופית" (`ACFT_REPORT_FINAL`); else "Kidon 1, check gear down" (`ACFT_GEARS_NOT_OPEN`) |
+| final, full stop | Final, full stop | בסופית, נחיתה עד עצירה | in the air (never marked) | "Kidon 1, cleared to land runway 25 right, wind calm" / "כידון 1, אישור נחיתה במסלול 25 ימין, רוח שקטה" (`ACFT_CLEAR_TO_LAND`), then the original's approach: "taxi to parking" once slowed; not yet lined up with the runway (its zone, within 45°): "proceed to runway …" (`ACFT_PROCEED_TO_RUNWAY`), and the approach clears the landing once the jet is lined up |
+| final, touch-and-go | Final, touch-and-go | בסופית, נגיעה והמראה | in the air (never marked) | "Kidon 1, runway 25 right, cleared touch-and-go, wind calm" / "כידון 1, מסלול 25 ימין, אישור נגיעה והמראה, רוח שקטה" (`ACFT_CLEAR_TOUCH_GO`) |
+| final, low approach | Final, low approach | בסופית, גישה נמוכה | in the air (never marked) | "Kidon 1, cleared low approach runway 25 right, wind calm" / "כידון 1, אישור גישה נמוכה במסלול 25 ימין, רוח שקטה" (`ACFT_CLEAR_LOW_APPROACH`) |
+| go-around | Going around | הליכה סביב | in the air (never marked) | "Kidon 1, roger" / "כידון 1, רוג'ר" (`ACFT_TOWER_ROGER`), no readback |
+
+**The overhead pattern's calls** (since 2026-11-29) go to the tower
+within TOWER_RANGE (`radio.gd` `pattern`); `IafTraining.pattern_answer` gives the answer. Each of the three final
+calls is answered "go around, runway not clear" (`ACFT_GO_AROUND_RUNWAY`: the tower orders the go-around) while
+another aircraft stands stopped in the runway zone, and "check gear down" with the gear not down and locked; else the
+clearance it asks for. The full-stop clearance hands the jet to the original's approach (state CLEARED, docs/radio.md
+§2: "taxi to parking" once slowed, a go-around ordered if the runway is blocked); every other pattern answer ends a
+landing clearance. The pilot reads a touch-and-go or low-approach clearance back without the runway ("Cleared
+touch-and-go, Kidon 1": `RB_ACFT_CLEAR_TOUCH_GO`, `RB_ACFT_CLEAR_LOW_APPROACH`) and answers a "report …" with
+"Roger". The forms follow the UAE's radiotelephony standard, which follows ICAO's: the pilot's position reports
+"downwind" and "final", the tower's "report final", "runway xx cleared touch and go", "cleared low approach runway
+xx" and its "roger" to a pilot's "going around"[^amc69-c]; the initial, the break and the gear report are the
+overhead pattern's points (§14) in the same form (inferred: no phraseology source for them was read). The Hebrew
+repeats the course's terms (`text/he/terms.yaml`; "גישה נמוכה" for the low approach, inferred: no Hebrew source
+found).
 
 A call is approved by the tower's answer named in its row; "hold position" or "line up" leaves it unapproved, to ask
 again. The rules are in `crates/iaf-tools/src/training.rs` (`IafTraining.radio_calls`, `next_call`,
@@ -1300,6 +1323,12 @@ final 1 NM out at 300 ft, 13° of angle of attack.
 | 2.7 At night | an overhead pattern to a touch-and-go and a closed pattern to a full stop, with the goggles (the F-16s) or the helmet's night camera (the F-35I) | none |
 | 2.8 Check ride 2 | the start-up, the level turns, the overhead pattern to a touch-and-go, a go-around, a full stop; the tower's four calls and the cards from the start to the shutdown | the check ride's emergency (§13.4) |
 
+The instructor asks for the tower's pattern calls (§8) and waits for them (`called:`, §17.2): in lesson 2.2's own
+pattern (the F-16s) the downwind line comes once the initial was called and the final line once downwind was called;
+in lesson 2.3 "Touch" comes once the touch-and-go was called on final and the climb-out after the go-around once the
+go-around was called; in lesson 2.7 the closed pattern once the touch-and-go was called. Each final line asks for the
+full-stop call.
+
 The F-16s' lesson 2.2 calls are the script approved on Approvals A136, with the demonstration's two lines fitted to
 the demonstration as built, which lands and stops: "And down in the touchdown zone." on the touchdown, and "Your controls" on the
 runway once slowed, with the taxi back and the second take-off. The F-35I's instructor joins in the air (call
@@ -1643,3 +1672,4 @@ the subtitles in English and Hebrew.
 [^icao-a2]: ICAO Annex 2, "Rules of the Air", §3.2.5 c: an aircraft in the vicinity of an aerodrome makes all turns to the left when approaching for a landing and after taking off, unless otherwise indicated or instructed by ATC.
 [^nv-chart]: IAF GCU HQ (Mador Ta'avura), Nevatim transport chart, 13 October 2025, in the Israel AIP on gov.il ("Circle to land – southern circuit only"; the Nevatim circuit with its north and south entries); second-hand: a search engine's quote of the page, as the site refuses automated access, https://www.gov.il/BlobFolder/guide/aip/he/NEVATIM%20TRANSPORT%20CHART%2028.pdf
 [^enr51]: Israel AIP, ENR 5.1 "Prohibited, restricted and danger areas", AIRAC 6 August 2026 (LLP14, LLP15 and LLP19 in the Negev and by Gaza, each "H24"), https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-5.1-en-GB.html
+[^amc69-c]: General Civil Aviation Authority of the UAE, "AMC-69 UAE Radiotelephony Standards", issue 03 (1 February 2021), §3.9.2 ("XYZ DOWNWIND", "XYZ REPORT FINAL", "XYZ FINAL"), §3.10.4 ("UPS 36 CLEARED LOW APPROACH RUNWAY 09", read back "CLEARED FOR LOW APPROACH RUNWAY 09 UPS 36"), §3.10.5 ("XYZ RUNWAY xx CLEARED TOUCH AND GO"), §3.14 ("GO AROUND", "GOING AROUND", the pilot's go-around answered "ROGER"): https://www.gcaa.gov.ae/en/epublication/EPublications/Standalone%20AMC/AMC%20-%2069%20-%20UAE%20RADIOTELEPHONY%20STANDARDS%20-%20ISSUE%2003.pdf

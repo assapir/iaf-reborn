@@ -6718,6 +6718,118 @@
       "say": "read you five",
       "mode": "particle",
       "say_he": "שומע אותך חמש"
+    },
+    {
+      "file": "twr_report_break.ogg",
+      "voice": "tower",
+      "say": "report the break",
+      "mode": "particle",
+      "say_he": "לדווח בשבירה",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "twr_report_gear.ogg",
+      "voice": "tower",
+      "say": "report gear down",
+      "mode": "particle",
+      "say_he": "לדווח כן נסע למטה",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "twr_report_final.ogg",
+      "voice": "tower",
+      "say": "report final",
+      "mode": "particle",
+      "say_he": "לדווח בסופית",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "twr_roger.ogg",
+      "voice": "tower",
+      "say": "roger",
+      "mode": "particle",
+      "say_he": "רוג'ר",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "twr_touch_go.ogg",
+      "voice": "tower",
+      "say": "cleared touch-and-go",
+      "mode": "particle",
+      "say_he": "אישור נגיעה והמראה",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "twr_low_approach_rwy.ogg",
+      "voice": "tower",
+      "say": "cleared low approach runway",
+      "mode": "particle",
+      "say_he": "אישור גישה נמוכה במסלול",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_initial.ogg",
+      "voice": "pilot",
+      "say": "Initial.",
+      "mode": "helmet",
+      "say_he": "בנקודת הכניסה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_break.ogg",
+      "voice": "pilot",
+      "say": "In the break.",
+      "mode": "helmet",
+      "say_he": "בשבירה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_downwind.ogg",
+      "voice": "pilot",
+      "say": "Downwind, gear down.",
+      "mode": "helmet",
+      "say_he": "בצלע עם הרוח, כן נסע למטה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_final_stop.ogg",
+      "voice": "pilot",
+      "say": "Final, full stop.",
+      "mode": "helmet",
+      "say_he": "בסופית, נחיתה עד עצירה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_final_touch_go.ogg",
+      "voice": "pilot",
+      "say": "Final, touch-and-go.",
+      "mode": "helmet",
+      "say_he": "בסופית, נגיעה והמראה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_req_final_low.ogg",
+      "voice": "pilot",
+      "say": "Final, low approach.",
+      "mode": "helmet",
+      "say_he": "בסופית, גישה נמוכה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_rb_touch_go.ogg",
+      "voice": "pilot",
+      "say": "Cleared touch-and-go.",
+      "mode": "helmet",
+      "say_he": "אישור נגיעה והמראה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "plt_rb_low_approach.ogg",
+      "voice": "pilot",
+      "say": "Cleared low approach.",
+      "mode": "helmet",
+      "say_he": "אישור גישה נמוכה.",
+      "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
     }
   ],
   "particles": {
@@ -11459,6 +11571,81 @@
       "file": "flt_wng_l_in_place_left.ogg",
       "text": "in-place left",
       "text_he": "פנייה במקום שמאלה"
+    },
+    "REPORT_BREAK": {
+      "file": "twr_report_break.ogg",
+      "text": "report the break",
+      "text_he": "לדווח בשבירה"
+    },
+    "REPORT_GEAR": {
+      "file": "twr_report_gear.ogg",
+      "text": "report gear down",
+      "text_he": "לדווח כן נסע למטה"
+    },
+    "REPORT_FINAL": {
+      "file": "twr_report_final.ogg",
+      "text": "report final",
+      "text_he": "לדווח בסופית"
+    },
+    "LOW_APPROACH_RWY": {
+      "file": "twr_low_approach_rwy.ogg",
+      "text": "cleared low approach runway",
+      "text_he": "אישור גישה נמוכה במסלול"
+    },
+    "REQ_INITIAL": {
+      "file": "plt_req_initial.ogg",
+      "text": "initial",
+      "text_he": "בנקודת הכניסה"
+    },
+    "REQ_BREAK": {
+      "file": "plt_req_break.ogg",
+      "text": "in the break",
+      "text_he": "בשבירה"
+    },
+    "REQ_DOWNWIND": {
+      "file": "plt_req_downwind.ogg",
+      "text": "downwind, gear down",
+      "text_he": "בצלע עם הרוח, כן נסע למטה"
+    },
+    "REQ_FINAL_STOP": {
+      "file": "plt_req_final_stop.ogg",
+      "text": "final, full stop",
+      "text_he": "בסופית, נחיתה עד עצירה"
+    },
+    "REQ_FINAL_TOUCH_GO": {
+      "file": "plt_req_final_touch_go.ogg",
+      "text": "final, touch-and-go",
+      "text_he": "בסופית, נגיעה והמראה"
+    },
+    "REQ_FINAL_LOW": {
+      "file": "plt_req_final_low.ogg",
+      "text": "final, low approach",
+      "text_he": "בסופית, גישה נמוכה"
+    },
+    "RB_TOUCH_GO": {
+      "file": "plt_rb_touch_go.ogg",
+      "text": "cleared touch-and-go",
+      "text_he": "אישור נגיעה והמראה"
+    },
+    "RB_LOW_APPROACH": {
+      "file": "plt_rb_low_approach.ogg",
+      "text": "cleared low approach",
+      "text_he": "אישור גישה נמוכה"
+    },
+    "REQ_GO_AROUND": {
+      "file": "plt_rb_go_around.ogg",
+      "text": "going around",
+      "text_he": "הליכה סביב"
+    },
+    "TOUCH_GO": {
+      "file": "twr_touch_go.ogg",
+      "text": "cleared touch-and-go",
+      "text_he": "אישור נגיעה והמראה"
+    },
+    "TWR_ROGER": {
+      "file": "twr_roger.ogg",
+      "text": "roger",
+      "text_he": "רוג'ר"
     }
   },
   "templates": {
@@ -11512,7 +11699,18 @@
     "TNK_CALL": "%S1 , %S2",
     "TNK_CALL3": "%S1 , %S2 , %S3",
     "ACFT_RADIO_CHECK": "%S1 , READ_FIVE",
-    "LEAD_CALL": "%S1 , %S2"
+    "LEAD_CALL": "%S1 , %S2",
+    "ACFT_INITIAL": "%S1 , RWY %D1 , %S3 %S2 , REPORT_BREAK",
+    "ACFT_INITIAL_NW": "%S1 , RWY %D1 , WIND_CALM , REPORT_BREAK",
+    "ACFT_REPORT_GEAR": "%S1 , REPORT_GEAR",
+    "ACFT_REPORT_FINAL": "%S1 , REPORT_FINAL",
+    "ACFT_CLEAR_TOUCH_GO": "%S1 , RWY %D1 , TOUCH_GO , %S3 %S2",
+    "ACFT_CLEAR_TOUCH_GO_NW": "%S1 , RWY %D1 , TOUCH_GO , WIND_CALM",
+    "ACFT_CLEAR_LOW_APPROACH": "%S1 , LOW_APPROACH_RWY %D1 , %S3 %S2",
+    "ACFT_CLEAR_LOW_APPROACH_NW": "%S1 , LOW_APPROACH_RWY %D1 , WIND_CALM",
+    "RB_ACFT_CLEAR_TOUCH_GO": "RB_TOUCH_GO , %S1",
+    "RB_ACFT_CLEAR_LOW_APPROACH": "RB_LOW_APPROACH , %S1",
+    "ACFT_TOWER_ROGER": "%S1 , TWR_ROGER"
   },
   "he": {
     "engine": "BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS, git 91b1789): code and weights MIT, the RenikudPlus G2P Apache-2.0, the voices CC BY 4.0 (LibriTTS-R speakers), the vocoder OpenRAIL-M (modern-iaf/docs/research/hebrew-voices.md §4)",

@@ -245,6 +245,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   picture; the F-16's ANTI SKID, STBY GAINS and AR RDY lights read their systems; the F-16's card checks its speed
   brakes. The status data now count the F-35I 28 works, 4 partly, 20 moves; the F-16 273 works, 13 partly, 29 moves,
   37 lamps lit in the lamp test only, each with the reason it stays so. `test_gap_controls.gd`.
+- **The tower's pattern calls (2026-11-29, the user chose "Tower pattern calls"; [training.md](training.md) §8,
+  §16.7, [sound.md](sound.md) §3):** in the air the radio menu holds the straight-in's landing call and the overhead
+  pattern's: initial, in the break, downwind with the gear, final for a full stop, a touch-and-go or a low approach,
+  and going around. The tower answers "report the break", "report gear down", "report final", clears each final, orders
+  a go-around while the runway is blocked, warns of the gear and says "roger" to the pilot's go-around
+  (`training.rs` `pattern_answer`, `radio.gd` `pattern`); the pilot reads a touch-and-go or low approach back. Phase
+  2's instructor asks for the calls and waits for them. Tests: `training.rs the_pattern_calls_get_their_answers`,
+  `test_radio_calls.gd`, `test_lessons_pattern.gd`.
 - **The tower's readback and the runway for the wind (2026-11-24, the user, 17 Nov: "also "ramon tower, this is...
   request start" the readback and not only "roger""; 21 Oct: "can we do that the tower will give us the right runway
   for the wind?"; [sound.md](sound.md) §3, [training.md](training.md) §3.3, [../../docs/autopilot.md](../../docs/autopilot.md)

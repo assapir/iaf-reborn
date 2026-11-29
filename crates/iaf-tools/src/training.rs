@@ -1286,11 +1286,45 @@ pub struct RadioNow {
 /// The ground calls in their order (the clearances' order, training.md §8).
 pub const GROUND_CALLS: [&str; 4] = ["startup", "taxi", "lineup", "takeoff"];
 
+/// The air calls in menu order: the straight-in's "landing" (the original's Ctrl+T), then the overhead pattern's
+/// (training.md §8): the initial, the break, downwind with the gear, final for a full stop, a touch-and-go or a low
+/// approach, and the go-around.
+pub const AIR_CALLS: [&str; 8] =
+    ["landing", "initial", "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around"];
+
 /// The radio menu's calls, in menu order (the user, 2026-11-13: "all radio calls should always be available. on ground
 /// show only starting calls, in the air show landing"): every ground call and the radio check on the ground,
-/// "landing" in the air.
+/// AIR_CALLS in the air.
 pub fn radio_calls(s: &RadioNow) -> Vec<&'static str> {
-    if s.on_ground { GROUND_CALLS.iter().copied().chain(["radio_check"]).collect() } else { vec!["landing"] }
+    if s.on_ground { GROUND_CALLS.iter().copied().chain(["radio_check"]).collect() } else { AIR_CALLS.to_vec() }
+}
+
+/// The tower's answer (its template, radio.gd `MSG_TEMPLATES`) to the pattern call `id` (AIR_CALLS but "landing"),
+/// None for another call. Initial: the runway, the wind and "report the break"; the break: "report gear down";
+/// downwind: "report final", or "check gear down" with the gear up; final: with the runway not clear "go around,
+/// runway not clear" (the tower orders the go-around), with the gear up "check gear down", else the clearance the
+/// call asks for (to land, touch-and-go, low approach); the pilot's go-around: "roger" (AMC-69 §3.14.2).
+pub fn pattern_answer(id: &str, gear_down: bool, runway_clear: bool) -> Option<&'static str> {
+    let clear = |t| {
+        if !runway_clear {
+            "ACFT_GO_AROUND_RUNWAY"
+        } else if !gear_down {
+            "ACFT_GEARS_NOT_OPEN"
+        } else {
+            t
+        }
+    };
+    Some(match id {
+        "initial" => "ACFT_INITIAL",
+        "break" => "ACFT_REPORT_GEAR",
+        "downwind" if gear_down => "ACFT_REPORT_FINAL",
+        "downwind" => "ACFT_GEARS_NOT_OPEN",
+        "final_stop" => clear("ACFT_CLEAR_TO_LAND"),
+        "final_touch_go" => clear("ACFT_CLEAR_TOUCH_GO"),
+        "final_low" => clear("ACFT_CLEAR_LOW_APPROACH"),
+        "go_around" => "ACFT_TOWER_ROGER",
+        _ => return None,
+    })
 }
 
 /// The ground call a call `id` needs first, in GROUND_CALLS' order, while its clearance is missing (the tower then
@@ -3724,7 +3758,7 @@ mod tests {
         assert_eq!(next_call(&hot), Some("takeoff"));
         // The menu itself: every ground call on the ground, landing in the air.
         assert_eq!(radio_calls(&hot), ["startup", "taxi", "lineup", "takeoff", "radio_check"]);
-        assert_eq!(radio_calls(&RadioNow::default()), ["landing"]);
+        assert_eq!(radio_calls(&RadioNow::default()), AIR_CALLS);
         // A call out of order: the one it needs first.
         let a = |l: &[&str]| l.iter().map(|x| x.to_string()).collect::<Vec<_>>();
         assert_eq!(missing_before("takeoff", &[], false), Some("startup"));
@@ -3735,6 +3769,32 @@ mod tests {
         assert_eq!(missing_before("taxi", &a(&["ACFT_CLEAR_TO_START"]), false), None);
         assert_eq!(missing_before("startup", &[], false), None);
         assert_eq!(missing_before("takeoff", &[], true), None, "a hot start");
+    }
+
+    /// The overhead pattern's calls in order and the tower's answers (training.md §8): the initial, the break,
+    /// downwind with the gear, final for each of the three, the go-around; the gear up and a runway not clear.
+    #[test]
+    fn the_pattern_calls_get_their_answers() {
+        let seq = [
+            ("initial", true, true, "ACFT_INITIAL"),
+            ("break", false, true, "ACFT_REPORT_GEAR"),
+            ("downwind", false, true, "ACFT_GEARS_NOT_OPEN"),
+            ("downwind", true, true, "ACFT_REPORT_FINAL"),
+            ("final_touch_go", true, true, "ACFT_CLEAR_TOUCH_GO"),
+            ("final_low", true, true, "ACFT_CLEAR_LOW_APPROACH"),
+            ("final_low", true, false, "ACFT_GO_AROUND_RUNWAY"),
+            ("go_around", true, true, "ACFT_TOWER_ROGER"),
+            ("final_stop", false, true, "ACFT_GEARS_NOT_OPEN"),
+            ("final_stop", true, false, "ACFT_GO_AROUND_RUNWAY"),
+            ("final_stop", true, true, "ACFT_CLEAR_TO_LAND"),
+        ];
+        for (id, gear, clear, want) in seq {
+            assert_eq!(pattern_answer(id, gear, clear), Some(want), "{id} gear {gear} clear {clear}");
+        }
+        assert_eq!(pattern_answer("landing", true, true), None, "the straight-in keeps the original's Ctrl+T");
+        assert_eq!(pattern_answer("taxi", true, true), None);
+        let air = radio_calls(&RadioNow::default());
+        assert!(air.iter().skip(1).all(|c| pattern_answer(c, true, true).is_some()), "every pattern call answered");
     }
 
     #[test]

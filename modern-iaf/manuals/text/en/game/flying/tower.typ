@@ -25,6 +25,13 @@ The list holds the calls of the moment:
   [], [4], [Request take-off],
   [], [5], [Radio check],
   [In the air], [1], [Contact tower (landing)],
+  [], [2], [Initial],
+  [], [3], [In the break],
+  [], [4], [Downwind, gear down],
+  [], [5], [Final, full stop],
+  [], [6], [Final, touch-and-go],
+  [], [7], [Final, low approach],
+  [], [8], [Going around],
 )
 
 The tower that answers is the base nearest to you, within about 18 km.
@@ -78,12 +85,32 @@ A wrong or repeated call costs nothing. A repeated call gets its answer again.
 
 === The landing call <tower-landing>
 
-#idx("Landing call")In the air the list holds one call.
+#idx("Landing call")For a straight-in landing, make one call.
 
 + Press #key("Call the tower"), then #keycap("1").
   #then[Your pilot asks the nearest base for a landing. The tower answers "proceed to runway" with the runway to land on.]
 
-The tower has no calls for you yet for joining the pattern, the final approach or a go-around.
+=== The overhead pattern's calls <tower-pattern>
+
+#idx("Overhead pattern, calls")#idx("Go-around")For the overhead pattern, make a call at each of its points. Each call goes to the tower within about 18 km.
+
++ At the initial, 5 NM out on the runway's line, press #key("Call the tower"), then #keycap("2").
+  #then[The tower answers with the runway, the wind and "report the break" ("Kidon 1, runway 25 right, wind calm, report the break"). Your pilot answers "Roger".]
++ As you break over the touchdown zone, press #key("Call the tower"), then #keycap("3").
+  #then[The tower answers "Kidon 1, report gear down".]
++ On downwind, with the gear down and three green, press #key("Call the tower"), then #keycap("4").
+  #then[The tower answers "Kidon 1, report final".]
++ On final, press #key("Call the tower"), then the number of what you will do: #keycap("5") a full stop, #keycap("6") a touch-and-go, #keycap("7") a low approach.
+  #then[The tower clears it: "cleared to land runway ...", "runway ..., cleared touch-and-go" or "cleared low approach runway ...", with the wind. Your pilot reads it back. Called for a full stop before you are lined up with the runway, the tower answers "proceed to runway" and clears the landing once you are.]
+
+#grid-table(
+  (1fr, 1.3fr),
+  ([The tower says], [Meaning, and what to do]),
+  ["check gear down"], [Your gear is not down and locked on a downwind or final call. Lower the gear and call again.],
+  ["go around, runway not clear"], [An aircraft stands on the runway. Go around: full power, nose up, gear up, and fly the pattern again.],
+)
+
+To go around on your own, fly the go-around, then press #key("Call the tower") and #keycap("8"). Your pilot says "Kidon 1, going around", and the tower answers "Kidon 1, roger". A touch-and-go, a low approach or a go-around ends a landing clearance: call final again on the next pattern. After a full-stop clearance the tower says "taxi to parking" once you have slowed on the runway.
 
 #idx("Wingmen, landing calls")In a four-ship flight you also hear the tower talk to your wingmen as each comes home: "Kidon 1-2, cleared to land runway ..." as it turns onto its final approach and "Kidon 1-2, welcome back, taxi to parking" after its landing roll. Each answers with its callsign. These calls need nothing from you.
 

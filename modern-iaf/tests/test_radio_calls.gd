@@ -2,7 +2,8 @@
 # voice first (key_on, its clip, key_off), the 0.6 s gap (radio_gap.ogg), then the tower's answer; the band shows the
 # pilot's line then the tower's. The taxi greeting follows the mission's clock (misc 0x460 + the sim time, docs/radio.md
 # §2 code 0; the sim's table, Settings.tower_greeting): 08:00 good morning, 14:00 and 16:00 good afternoon, 20:00
-# and 23:00 good evening, 04:00 good evening.
+# and 23:00 good evening, 04:00 good evening. The overhead pattern's calls in the air (training.md §8): the tower's
+# answers, the pilot's readbacks and "Roger", the tower's "roger" to a go-around, the pilot's calls each a clip.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_radio_calls.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -60,10 +61,10 @@ func run() -> void:
 	)
 	check(not said.any(func(p): return p.template == "ACFT_ROGER"), "no roger after a clearance")
 	t0 = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 10000 and band[-1] != "Cleared to start, Kidon 1":
+	while Time.get_ticks_msec() - t0 < 10000 and band.back() != "Cleared to start, Kidon 1":
 		await process_frame
 		band = tv.addon.ui.band_texts()
-	check(band[-1] == "Cleared to start, Kidon 1", "the band: the readback as the player says it: %s" % [band])
+	check(band.back() == "Cleared to start, Kidon 1", "the band: the readback as the player says it: %s" % [band])
 	# The taxi greeting by the mission's clock.
 	var at: int = r.base_at(r._pos())
 	# Every clearance read back at Ramon's 25R; the take-off clearance with the wind and the runway (AMC-69 §3.6).
@@ -86,6 +87,7 @@ func run() -> void:
 			r.said.size() == n1 + 2 and back.wavs == [backs[code][0]] and back.text.begins_with(backs[code][1]),
 			"%s read back: %s %s" % [tw.text, back.wavs, back.text]
 		)
+	_pattern(tv, r)
 	var to: Dictionary = r._speak(at, 4)
 	check(
 		(
@@ -155,6 +157,7 @@ func _hebrew(tv: Node, r: Node, at: int) -> void:
 	var cast: Dictionary = table.cast()  # sound_table.gd: the cast the pilot's radio voice and the mission id draw
 	var plain := ["key_on.ogg", "key_off.ogg", "twr_pause.ogg", "radio_gap.ogg", "kch2.ogg"]
 	var calls := [[0, ""], [1, ""], [3, ""], [4, ""], [5, ""], [6, ""], [8, ""], [9, ""], [10, ""], [12, ""]]
+	calls += [[13, ""], [14, ""], [15, ""], [16, ""], [17, ""], [18, ""]]
 	for from in [2, 3, 4]:
 		for id in ["ack", "lead_change", "fuel_state"] + r.WING_WORDS.keys():
 			calls.append([from, id])
@@ -182,3 +185,44 @@ func _hebrew(tv: Node, r: Node, at: int) -> void:
 			check(table.hebrew("twr_kidon1.ogg").contains("/he/%s/" % cast.tower), "the cast's tower voice")
 	print("Hebrew: %d calls, %d clips" % [calls.size(), clips])
 	settings().language = "en"
+
+
+## The overhead pattern's calls (training.md §8): the menu in the air, the tower's answers (IafTraining.pattern_answer
+## through radio.gd pattern, the jet on Ramon's ground: gear down, runway clear), the readbacks, the pilot's clips.
+func _pattern(tv: Node, r: Node) -> void:
+	var air := Array(IafTraining.radio_calls({"on_ground": false}))
+	check(air == ["landing"] + tv.addon.PATTERN, "the air's calls: %s" % [air])
+	var want := {
+		"initial": ["ACFT_INITIAL_NW", "Kidon 1, runway 25 right, wind calm, report the break", "acft_roger.ogg"],
+		"break": ["ACFT_REPORT_GEAR", "Kidon 1, report gear down", "acft_roger.ogg"],
+		"downwind": ["ACFT_REPORT_FINAL", "Kidon 1, report final", "acft_roger.ogg"],
+		"final_touch_go":
+		["ACFT_CLEAR_TOUCH_GO_NW", "Kidon 1, runway 25 right, cleared touch-and-go, wind calm", "plt_rb_touch_go.ogg"],
+		"final_low":
+		[
+			"ACFT_CLEAR_LOW_APPROACH_NW",
+			"Kidon 1, cleared low approach runway 25 right, wind calm",
+			"plt_rb_low_approach.ogg"
+		],
+	}
+	for id in want:
+		var n1: int = r.said.size()
+		var p: Dictionary = r.pattern(id)
+		var back: Dictionary = r.said[-1]
+		check(
+			p.template == want[id][0] and p.text == want[id][1], "%s: the tower says %s %s" % [id, p.template, p.text]
+		)
+		check(r.said.size() == n1 + 2 and back.wavs[0] == want[id][2], "%s: the pilot answers %s" % [id, back.wavs])
+	var n2: int = r.said.size()
+	var ga: Dictionary = r.pattern("go_around")
+	check(ga.text == "Kidon 1, roger" and r.said.size() == n2 + 1, "go-around: the tower's roger alone (%s)" % ga.text)
+	var land: Dictionary = r.pattern("final_stop")
+	check(
+		land.template == "ACFT_PROCEED_TO_RUNWAY" and r.state == r.Tower.CLEARED,
+		"full stop off the runway's line: proceed to runway, the approach clears the landing (%s)" % land.template
+	)
+	r.pattern("final_touch_go")
+	check(r.state != r.Tower.CLEARED, "a touch-and-go ends the landing clearance")
+	for k in ["REQ_INITIAL", "REQ_BREAK", "REQ_DOWNWIND", "REQ_FINAL_STOP", "REQ_FINAL_TOUCH_GO", "REQ_FINAL_LOW"]:
+		var c: Dictionary = r.expand("PILOT_CALL", ["RAMON_TWR", "ALPHA_P", k])
+		check(c.wavs.back() == "plt_%s.ogg" % k.to_lower(), "%s: %s" % [k, c.wavs])
