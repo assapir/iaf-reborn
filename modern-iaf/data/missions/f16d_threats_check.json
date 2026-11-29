@@ -1,0 +1,163 @@
+{
+  "category": "training",
+  "time": "21:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f16d",
+    "base": "Ramat David",
+    "at": "parking",
+    "elevation_m": 56
+  },
+  "runway": "27",
+  "loadout": {
+    "1": "aim-9m",
+    "9": "aim-9m",
+    "3": "gbu-31",
+    "4": "tank-370",
+    "6": "tank-370",
+    "7": "gbu-31"
+  },
+  "fixed_loadout": true,
+  "range": "ovda",
+  "range_threats": [
+    "Site 2",
+    "Site 3"
+  ],
+  "route": [
+    {
+      "lat": 29.99,
+      "lon": 34.77,
+      "alt_m": 4200,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 30.14,
+      "lon": 34.91,
+      "alt_m": 3600,
+      "speed_kmh": 800,
+      "target": true
+    }
+  ],
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a night lesson after dark (training-plan.md §1: phase 5's night lesson and its check ride at night)",
+    "wind_kt": "calm (inferred: the passes are learnt without a wind to allow for)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "range": "the one range of every course by Ovda (data-formats.md §5.2); its sites picked by name (range_threats): Site 2, Site 3; the S-300 left out, its reach covers the home bases",
+    "loadout": "two GBU-31 on the target steerpoint (no pre: the route's target steerpoint is their PRE target)",
+    "route": "steerpoint 1 the run-in, about 21 km south-west of Site 2 at 4,200 m, outside its reach; steerpoint 2 on Site 2 at 3,600 m, the target steerpoint: the GPS bombs' PRE target",
+    "training.checklist": "the jet's whole checklist card (data/checklists), its items a lesson must ask for included with the night lighting",
+    "training.time_budget_s": "the start-up, the taxi, the flight to the range (from Ramon about 75 km, Nevatim 125 km, Ramat David 330 km), the passes and the way home with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLRD elevation 185 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f16d_threats_check",
+  "menu_id": 3851,
+  "lesson": "threats.check",
+  "title": {
+    "en": "Check ride 8",
+    "he": "טיסת מבחן 8"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [
+      "startup",
+      "taxi",
+      "lineup",
+      "landing"
+    ],
+    "checklist": [
+      "epu_norm",
+      "eng_feed",
+      "fuel_master",
+      "le_flaps",
+      "air_source",
+      "master_arm_off",
+      "gear_down",
+      "batt",
+      "flcs_pwr_test",
+      "main_power",
+      "interior_lights",
+      "starter",
+      "engine",
+      "jfs_off",
+      "engine_lights",
+      "probe_heat_test",
+      "fire_test",
+      "mal_ind_test",
+      "avionics",
+      "gps_dl",
+      "ins_align",
+      "hdpt",
+      "fcr",
+      "rdr_alt",
+      "hud",
+      "master_caution",
+      "flcs_bit",
+      "dbu",
+      "mpo",
+      "speedbrakes",
+      "epu_check",
+      "canopy",
+      "ext_lights",
+      "cmds",
+      "ins",
+      "taxi_light",
+      "parking_brake_off",
+      "alt_flaps",
+      "canopy_light",
+      "probe_heat",
+      "cautions",
+      "landing_light",
+      "gear_up",
+      "landing_light_off",
+      "landing_light_on",
+      "gear_down_ldg",
+      "probe_heat_off",
+      "speedbrakes_closed",
+      "taxi_light_in",
+      "arm_safe",
+      "ins_off",
+      "avionics_off",
+      "throttle_off",
+      "main_power_off"
+    ],
+    "time_budget_s": 6300,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

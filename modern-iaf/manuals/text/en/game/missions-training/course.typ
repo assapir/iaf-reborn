@@ -9,10 +9,10 @@
   [2 Basic handling, the pattern and landing], [The take-off, the overhead pattern, the landing, the take-off and flight emergencies.], [@course-pattern],
   [3 Navigation and instruments], [Steerpoints at altitude and at low level, the instrument approach, systems failures.], [@course-navigation],
   [4 Formation and flight lead], [Flying as a wingman, then leading a pair and a four-ship.], [@course-formation],
-  [5 Air-to-ground], [Bombs with CCIP, the gun on the ground, guided bombs. Its lessons come in a later version.], [],
+  [5 Air-to-ground], [Dive bombing, strafing and guided bombs at the range, by day and by night.], [@course-ground-attack],
   [6 #term("AWACS"), ground control, #term("tanker")], [Working with the AWACS and the tanker.], [@course-control],
   [7 Air-to-air], [The drone intercept, BVR, offensive and defensive BFM.], [@course-air-to-air],
-  [8 Threats and electronic warfare], [The RWR and countermeasures, defeating and striking a SAM. Its lessons come in a later version.], [],
+  [8 Threats and electronic warfare], [Reading the threat display and using countermeasures, keeping out of a SAM site's sight, and striking a site.], [@course-threats],
 )
 
 === A lesson <course-lesson>

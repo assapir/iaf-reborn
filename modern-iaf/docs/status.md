@@ -3,14 +3,22 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Phases 5 and 8, air-to-ground and threats: everything but the texts (2026-11-29, the user: "ok do everything
+  beside the text, I will do it"; [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12,
+  §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
+  a full sortie to the Ovda range: a mission per jet (menu ids 3511–3553, 3811–3853), the lesson files' structure
+  (the briefing's sections, the Lesson tab's steps, the calls' triggers, five diagrams' geometry), the graded items
+  measured from the recording, check rides 5 and 8, with their briefings, Lesson tab steps, calls, graded items'
+  texts and manual sections written in English and Hebrew. Checked by `course` and `training` tests
+  and `modern-iaf/tests/test_course_range_lessons.gd`.
 - **The training range by Ovda (2026-11-28, the user: "The range should be in the same place always";
   [training-plan.md](training-plan.md) §1, [data-formats.md](data-formats.md) §5.2):** one range for every course's
   air-to-ground and threat lessons, as world data (`data/ranges/ovda.json`, compiled by `iaf-sim missions`): its area
   north of Ovda, a bombing circle with a T-72 hulk as the bull, a strafe row of four truck hulks, an S-300, a Tor and a
   ZSU-23-4 site, and range control's station. A mission names it with `range` (and `range_threats` for the sites);
   in flight the hulks stand as ground units the sensors, weapons and scorer take, and the sites run as the enemy's
-  air defence. The real range's name and layout are not published: all of it is inferred. No mission names it: it is
-  for phases 5 and 8, whose lessons are not built (the open list below). Checked by `modern-iaf/tests/test_range.gd`.
+  air defence. The real range's name and layout are not published: all of it is inferred. Phases 5 and 8 fly to it.
+  Checked by `modern-iaf/tests/test_range.gd`.
 - **Phase 3's lessons, navigation and instruments (2026-11-28, [training-plan.md](training-plan.md) §3 phase 3;
   [training.md](training.md) §16.10):** the six lessons (waypoint navigation at 15,000 ft, low-level navigation at
   500 ft, the instrument approach in cloud by the TACAN fixes and the ILS, the systems failures one after the other,
@@ -1676,9 +1684,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The 6-DoF's wave drag is a fit ([C2](plan.md#c2-the-6-dof), the 6-DoF):** fit to each jet's published top speeds, not a sourced table; open: a public
   F-16 drag rise, the flaps' sourced aerodynamics and the approach speed
   ([flight-model.md](flight-model.md) §9.6, §9.16).
-- **Training phases 5 and 8 (air-to-ground, threats and EW) have no lessons** ([training-plan.md](training-plan.md) §3):
-  building them stopped when the model API's safety flag refused the work; their lessons show
-  "Coming later" and the range waits for them.
+- **Training phase 8's chaff and flares are not graded:** lesson 8.1 grades the hits only, as the recording has no
+  countermeasure event ([training.md](training.md) §16.13).
 - **[E2](plan.md#e2-the-front-end)'s open points** ([front-end.md](front-end.md)): a pilot list (the name is the computer's user
   name); the debrief sheet and the pilot log in the original game ([shared.md](shared.md)).
 - **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their

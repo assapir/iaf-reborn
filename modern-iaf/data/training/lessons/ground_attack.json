@@ -1,0 +1,1466 @@
+{
+  "about": "Phase 5's lessons (Air-to-ground); training.md §16.12, the diagrams §16.5. Read by crates/iaf-tools/src/course.rs.",
+  "diagrams": {
+    "dive_bomb": {
+      "title": {
+        "en": "The dive bomb pass",
+        "he": "מעבר הפצצה בצלילה"
+      },
+      "points": [
+        {
+          "en": "Entry",
+          "he": "כניסה",
+          "hold": {
+            "en": "level, bombs in CCIP, MASTER ARM at ARM",
+            "he": "טיסה ישרה, פצצות ב-CCIP, MASTER ARM ב-ARM"
+          }
+        },
+        {
+          "en": "Roll in",
+          "he": "כניסה לצלילה",
+          "hold": {
+            "en": "30° dive, the pipper on the target",
+            "he": "צלילה של 30°, הסמן על המטרה"
+          }
+        },
+        {
+          "en": "Release",
+          "he": "שחרור",
+          "hold": {
+            "en": "4,500 ft above the ground",
+            "he": "4,500 רגל מעל הקרקע"
+          }
+        },
+        {
+          "en": "Pull out",
+          "he": "יציאה",
+          "hold": {
+            "en": "clear of the ground, climbing away",
+            "he": "מעל הקרקע, בטיפוס החוצה"
+          }
+        }
+      ],
+      "top": {
+        "paths": [
+          {
+            "track": [
+              [
+                90,
+                30
+              ],
+              [
+                70,
+                30
+              ],
+              [
+                60,
+                40
+              ],
+              [
+                55,
+                55
+              ],
+              [
+                50,
+                65
+              ],
+              [
+                40,
+                72
+              ],
+              [
+                30,
+                70
+              ],
+              [
+                25,
+                55
+              ]
+            ]
+          }
+        ],
+        "pins": [
+          [
+            80,
+            30
+          ],
+          [
+            58,
+            47
+          ],
+          [
+            52,
+            62
+          ],
+          [
+            32,
+            71
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              45,
+              88
+            ],
+            "en": "the bombing circle",
+            "he": "מעגל ההפצצה"
+          }
+        ]
+      },
+      "side": {
+        "paths": [
+          {
+            "track": [
+              [
+                5,
+                90
+              ],
+              [
+                20,
+                90
+              ],
+              [
+                55,
+                45
+              ],
+              [
+                68,
+                32
+              ],
+              [
+                80,
+                35
+              ],
+              [
+                95,
+                55
+              ]
+            ]
+          }
+        ],
+        "pins": [
+          [
+            15,
+            90
+          ],
+          [
+            40,
+            64
+          ],
+          [
+            55,
+            45
+          ],
+          [
+            70,
+            32
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              88,
+              5
+            ],
+            "en": "the ground",
+            "he": "הקרקע"
+          }
+        ]
+      }
+    },
+    "strafe": {
+      "title": {
+        "en": "The strafe pass",
+        "he": "מעבר ירי תותח"
+      },
+      "points": [
+        {
+          "en": "Run-in",
+          "he": "כניסה",
+          "hold": {
+            "en": "from the east, level, MASTER ARM at ARM",
+            "he": "מהמזרח, טיסה ישרה, MASTER ARM ב-ARM"
+          }
+        },
+        {
+          "en": "Dive on the truck",
+          "he": "צלילה על המשאית",
+          "hold": {
+            "en": "the gun's pipper on the truck",
+            "he": "סמן התותח על המשאית"
+          }
+        },
+        {
+          "en": "Fire",
+          "he": "ירי",
+          "hold": {
+            "en": "short bursts on the truck",
+            "he": "צרורות קצרים על המשאית"
+          }
+        },
+        {
+          "en": "Pull out",
+          "he": "יציאה",
+          "hold": {
+            "en": "above 500 ft",
+            "he": "מעל 500 רגל"
+          }
+        }
+      ],
+      "top": {
+        "paths": [
+          {
+            "track": [
+              [
+                95,
+                50
+              ],
+              [
+                70,
+                50
+              ],
+              [
+                45,
+                50
+              ],
+              [
+                30,
+                50
+              ],
+              [
+                22,
+                40
+              ],
+              [
+                25,
+                25
+              ]
+            ]
+          }
+        ],
+        "pins": [
+          [
+            85,
+            50
+          ],
+          [
+            60,
+            50
+          ],
+          [
+            42,
+            50
+          ],
+          [
+            24,
+            36
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              10,
+              60
+            ],
+            "en": "the trucks",
+            "he": "המשאיות"
+          }
+        ]
+      },
+      "side": {
+        "paths": [
+          {
+            "track": [
+              [
+                95,
+                60
+              ],
+              [
+                85,
+                60
+              ],
+              [
+                45,
+                32
+              ],
+              [
+                35,
+                26
+              ],
+              [
+                25,
+                22
+              ],
+              [
+                10,
+                40
+              ]
+            ]
+          }
+        ],
+        "pins": [
+          [
+            85,
+            60
+          ],
+          [
+            62,
+            44
+          ],
+          [
+            45,
+            32
+          ],
+          [
+            25,
+            22
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              5,
+              5
+            ],
+            "en": "the ground",
+            "he": "הקרקע"
+          }
+        ]
+      }
+    },
+    "level_release": {
+      "title": {
+        "en": "A guided bomb's level release",
+        "he": "שחרור פצצה מונחית בטיסה ישרה"
+      },
+      "points": [
+        {
+          "en": "Run-in",
+          "he": "כניסה",
+          "hold": {
+            "en": "level, the bomb selected, MASTER ARM at ARM",
+            "he": "טיסה ישרה, הפצצה נבחרה, MASTER ARM ב-ARM"
+          }
+        },
+        {
+          "en": "Target set",
+          "he": "המטרה נקבעה",
+          "hold": {
+            "en": "PRE target picked, or the pod on the target",
+            "he": "מטרת PRE נבחרה, או הפוד על המטרה"
+          }
+        },
+        {
+          "en": "Release",
+          "he": "שחרור",
+          "hold": {
+            "en": "level flight, the cue on the target",
+            "he": "טיסה ישרה, הסמן על המטרה"
+          }
+        },
+        {
+          "en": "Impact",
+          "he": "פגיעה",
+          "hold": {
+            "en": "the bomb glides to the target",
+            "he": "הפצצה מתקדמת אל המטרה"
+          }
+        }
+      ],
+      "top": {
+        "paths": [
+          {
+            "track": [
+              [
+                50,
+                95
+              ],
+              [
+                50,
+                60
+              ],
+              [
+                50,
+                45
+              ],
+              [
+                60,
+                30
+              ],
+              [
+                80,
+                25
+              ]
+            ]
+          },
+          {
+            "track": [
+              [
+                50,
+                45
+              ],
+              [
+                50,
+                15
+              ]
+            ],
+            "kind": "other"
+          }
+        ],
+        "pins": [
+          [
+            50,
+            88
+          ],
+          [
+            50,
+            65
+          ],
+          [
+            50,
+            45
+          ],
+          [
+            50,
+            15
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              58,
+              10
+            ],
+            "en": "the target",
+            "he": "המטרה"
+          }
+        ]
+      },
+      "side": {
+        "paths": [
+          {
+            "track": [
+              [
+                5,
+                70
+              ],
+              [
+                45,
+                70
+              ],
+              [
+                95,
+                70
+              ]
+            ]
+          },
+          {
+            "track": [
+              [
+                45,
+                70
+              ],
+              [
+                65,
+                55
+              ],
+              [
+                80,
+                0
+              ]
+            ],
+            "kind": "other"
+          }
+        ],
+        "pins": [
+          [
+            10,
+            70
+          ],
+          [
+            30,
+            70
+          ],
+          [
+            45,
+            70
+          ],
+          [
+            80,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "lessons": {
+    "ccip": {
+      "missions": {
+        "f16d": "f16d_ground_attack_ccip",
+        "f16i": "f16i_ground_attack_ccip",
+        "f35i": "f35i_ground_attack_ccip"
+      },
+      "briefing": {
+        "mission": [
+          {
+            "en": "One {jet} from {base}, runway {runway}, by day: dive bomb passes with CCIP at the Ovda range, one target a pass, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי הפצצה בצלילה ב-CCIP במטווח עובדה, מעבר אחד לכל מטרה, וחזרה לבסיס."
+          }
+        ],
+        "target": [
+          {
+            "en": "After this lesson you can bomb a target in a dive with CCIP: a 30° dive, the release at 4,500 ft above the ground, and every bomb on its target.",
+            "he": "בסיום התרגול הזה תדעו להפציץ מטרה בצלילה ב-CCIP, בזווית צלילה של 30° ושחרור ב-4,500 רגל מעל הקרקע, תוך פגיעה במטרה בכל פצצה."
+          }
+        ],
+        "enemy": [
+          {
+            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre. The range's air defence is off.",
+            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
+          }
+        ],
+        "our_forces": [
+          {
+            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
+            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+          }
+        ],
+        "weather_area": [
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the centre of the Ovda range's bombing circle, in the southern Negev.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: מרכז מעגל ההפצצה במטווח עובדה, בדרום הנגב."
+          }
+        ],
+        "execution": [
+          {
+            "at": "start",
+            "en": "Start-up and taxi as taught, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.",
+            "he": "יש להתניע ולהסיע כפי שנלמד, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולהתיישרות על מסלול {runway}."
+          },
+          {
+            "at": "lineup",
+            "en": "After the take-off, climb and fly to steerpoint 1, the bombing circle's centre.",
+            "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i"
+            ],
+            "en": "The load is fixed: six Mk 82 on two triple racks. Cycle the master mode to A-G ({key:54}), select the bombs ({key:65}) in CCIP ({key:226}), and MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שש פצצות Mk 82 על שני מתלים משולשים. יש להעביר את מצב הנשק ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) במצב הטלה CCIP ({key:226}) ובמטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "en": "The load is fixed: four GBU-31. The F-35I carries no unguided bomb: it drops the GBU-31s on the CCIP cue, and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: ארבע פצצות GBU-31. ב-F-35I אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על סמן ה-CCIP; הן נספרות בסעיפי הצלילה של התרגול. יש לעבור ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) ובמטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "diagram": "dive_bomb",
+            "en": "The dive bomb pass, one target each: roll in with the CCIP pipper on the target, hold a 30° dive, release ({key:69}) at 4,500 ft above the ground and pull out.",
+            "he": "מעבר הפצצה, מטרה אחת בכל מעבר: יש להיכנס לצלילה כשסמן ה-CCIP על המטרה, להחזיק 30°, לשחרר ({key:69}) ב-4,500 רגל מעל הקרקע ולצאת מהצלילה."
+          },
+          {
+            "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          }
+        ],
+        "coordination": [
+          {
+            "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          }
+        ],
+        "signal": [
+          {
+            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
+            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+          }
+        ]
+      },
+      "lesson_tab": [
+        {
+          "en": "Start-up, taxi, runway {runway}",
+          "he": "יש להתניע ולהסיע למסלול {runway}",
+          "wait": {
+            "en": "the tower's clearance to take off",
+            "he": "אישור המגדל להמראה"
+          }
+        },
+        {
+          "en": "Take-off; steerpoint 1, the bombing circle",
+          "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "diagram": "dive_bomb",
+          "en": "Dive passes: CCIP on the target, 30°, release at 4,500 ft",
+          "he": "יש לטוס מעברי צלילה: CCIP על המטרה, 30°, שחרור ב-4,500 רגל",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engine off on the parking spot",
+            "he": "מנוע כבוי בעמדת החניה"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "id": "intro",
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Today we'll dive-bomb the range's targets with CCIP, one pass each.",
+              "he": "היום נפציץ את מטרות המטווח בצלילה ב-CCIP, מעבר לכל מטרה."
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי בד\"ח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "taxi",
+          "when": [
+            "idle",
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
+              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+            }
+          ]
+        },
+        {
+          "id": "lined_up",
+          "when": [
+            "lined_up"
+          ],
+          "lines": [
+            {
+              "en": "Let's take off and fly to steerpoint one, the bombing circle.",
+              "he": "נמריא ונטוס לנקודת ציון 1, מעגל ההפצצה."
+            }
+          ]
+        },
+        {
+          "id": "range",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's set A-G mode, select the bombs and arm. Then we roll in on a target, hold thirty degrees, release at forty-five hundred feet, and pull out.",
+              "he": "הגענו למטווח. נעבור למצב A-G, נבחר פצצות ונחמש. אחר כך ניכנס לצלילה על מטרה, נחזיק 30 מעלות, נשחרר ב-4,500 רגל ונצא מהצלילה."
+            }
+          ]
+        },
+        {
+          "id": "rollout",
+          "when": [
+            "slowed"
+          ],
+          "lines": [
+            {
+              "en": "Nice landing. Let's clear the runway and taxi back to the shelter.",
+              "he": "נחיתה יפה. נפנה את המסלול ונסיע חזרה לדת\"ק."
+            }
+          ]
+        },
+        {
+          "id": "shelter",
+          "when": [
+            "parked"
+          ],
+          "new": true,
+          "lines": [
+            {
+              "en": "Let's shut down by the checklist. See you in the debrief.",
+              "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
+            }
+          ]
+        }
+      ]
+    },
+    "strafe": {
+      "missions": {
+        "f16d": "f16d_ground_attack_strafe",
+        "f16i": "f16i_ground_attack_strafe",
+        "f35i": "f35i_ground_attack_strafe"
+      },
+      "briefing": {
+        "mission": [
+          {
+            "en": "One {jet} from {base}, runway {runway}, by day: gun strafe passes on the row of four trucks at the Ovda range, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי ירי תותח על שורת ארבע המשאיות במטווח עובדה, וחזרה לבסיס."
+          }
+        ],
+        "target": [
+          {
+            "en": "After this lesson you can strafe a truck with the gun: short bursts with the pipper on the target, and a pull-out above 500 ft after every pass.",
+            "he": "בסיום התרגול הזה תדעו לירות בתותח על משאית, בצרורות קצרים כשהסמן על המטרה, ולצאת מכל מעבר מעל 500 רגל."
+          }
+        ],
+        "enemy": [
+          {
+            "en": "The range's targets: a row of four retired trucks east of the bombing circle. The range's air defence is off.",
+            "he": "מטרות המטווח: שורה של ארבע משאיות מושבתות ממזרח למעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
+          }
+        ],
+        "our_forces": [
+          {
+            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
+            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+          }
+        ],
+        "weather_area": [
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the centre of the Ovda range's bombing circle, in the southern Negev.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: מרכז מעגל ההפצצה במטווח עובדה, בדרום הנגב."
+          }
+        ],
+        "execution": [
+          {
+            "at": "start",
+            "en": "Start-up and taxi as taught, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.",
+            "he": "יש להתניע ולהסיע כפי שנלמד, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולהתיישרות על מסלול {runway}."
+          },
+          {
+            "at": "lineup",
+            "en": "After the take-off, climb and fly to steerpoint 1, the bombing circle's centre.",
+            "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
+          },
+          {
+            "diagram": "strafe",
+            "en": "The strafe pass, one truck each: run in from the east over the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft.",
+            "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח מעל השורה, להעביר את MASTER ARM ל-ARM ({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל."
+          },
+          {
+            "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          }
+        ],
+        "coordination": [
+          {
+            "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          }
+        ],
+        "signal": [
+          {
+            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
+            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+          }
+        ]
+      },
+      "lesson_tab": [
+        {
+          "en": "Start-up, taxi, runway {runway}",
+          "he": "יש להתניע ולהסיע למסלול {runway}",
+          "wait": {
+            "en": "the tower's clearance to take off",
+            "he": "אישור המגדל להמראה"
+          }
+        },
+        {
+          "en": "Take-off; steerpoint 1, the bombing circle",
+          "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "diagram": "strafe",
+          "en": "Strafe passes on the trucks: short bursts, pull out above 500 ft",
+          "he": "יש לטוס מעברי ירי על המשאיות: צרורות קצרים, יציאה מעל 500 רגל",
+          "wait": {
+            "en": "the passes flown",
+            "he": "המעברים הושלמו"
+          }
+        },
+        {
+          "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engine off on the parking spot",
+            "he": "מנוע כבוי בעמדת החניה"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "id": "intro",
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Today we'll strafe the row of trucks with the gun.",
+              "he": "היום נירה בתותח על שורת המשאיות."
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי בד\"ח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "taxi",
+          "when": [
+            "idle",
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
+              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+            }
+          ]
+        },
+        {
+          "id": "lined_up",
+          "when": [
+            "lined_up"
+          ],
+          "lines": [
+            {
+              "en": "Let's take off and fly to steerpoint one, over the range.",
+              "he": "נמריא ונטוס לנקודת ציון 1, מעל המטווח."
+            }
+          ]
+        },
+        {
+          "id": "range",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
+              "he": "הגענו למטווח. נחמש ונכנס אל המשאיות מהמזרח. צרורות קצרים כשהסמן על המשאית, ונצא מוקדם, מעל 500 רגל."
+            }
+          ]
+        },
+        {
+          "id": "rollout",
+          "when": [
+            "slowed"
+          ],
+          "lines": [
+            {
+              "en": "Nice landing. Let's clear the runway and taxi back to the shelter.",
+              "he": "נחיתה יפה. נפנה את המסלול ונסיע חזרה לדת\"ק."
+            }
+          ]
+        },
+        {
+          "id": "shelter",
+          "when": [
+            "parked"
+          ],
+          "new": true,
+          "lines": [
+            {
+              "en": "Let's shut down by the checklist. See you in the debrief.",
+              "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
+            }
+          ]
+        }
+      ]
+    },
+    "guided": {
+      "missions": {
+        "f16d": "f16d_ground_attack_guided",
+        "f16i": "f16i_ground_attack_guided",
+        "f35i": "f35i_ground_attack_guided"
+      },
+      "briefing": {
+        "mission": [
+          {
+            "en": "One {jet} from {base}, runway {runway}, by day: level releases of guided bombs on the Ovda range's targets, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. שחרור פצצות מונחות בטיסה ישרה על מטרות מטווח עובדה, וחזרה לבסיס."
+          }
+        ],
+        "target": [
+          {
+            "en": "After this lesson you can release a guided bomb in level flight on its target, with a GPS PRE target or with the pod's laser, and hit it with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר פצצה מונחית בטיסה ישרה על המטרה, עם מטרת PRE של GPS או עם לייזר הפוד, תוך פגיעה במטרה בכל פצצה."
+          }
+        ],
+        "enemy": [
+          {
+            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre. The range's air defence is off.",
+            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
+          }
+        ],
+        "our_forces": [
+          {
+            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
+            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+          }
+        ],
+        "weather_area": [
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the centre of the Ovda range's bombing circle, in the southern Negev.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: מרכז מעגל ההפצצה במטווח עובדה, בדרום הנגב."
+          }
+        ],
+        "execution": [
+          {
+            "at": "start",
+            "en": "Start-up and taxi as taught, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.",
+            "he": "יש להתניע ולהסיע כפי שנלמד, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולהתיישרות על מסלול {runway}."
+          },
+          {
+            "at": "lineup",
+            "en": "After the take-off, climb and fly to steerpoint 1, the bombing circle's centre.",
+            "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i"
+            ],
+            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, Targets 3 and 4) and the Litening pod. GPS bomb: selected ({key:65}), its PRE target ({key:206}, the next one {key:207}), MASTER ARM to ARM ({key:125}). Laser bomb: the pod on the target, LASER ARM ({key:151}), the laser ({key:44}) until the bomb hits.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, מטרות 3 ו-4) ופוד Litening. פצצת GPS: יש לבחור ({key:65}), לבחור את מטרת ה-PRE ({key:206}, הבאה: {key:207}) ולהעביר את MASTER ARM ל-ARM ({key:125}). פצצת לייזר: יש לכוון את הפוד למטרה, להפעיל LASER ARM ({key:151}) ולהאיר ({key:44}) עד הפגיעה."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "en": "The load is fixed: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Each bomb selected ({key:65}), its PRE target ({key:206}, the next one {key:207}), MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}), לבחור את מטרת ה-PRE ({key:206}, הבאה: {key:207}) ולהעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "diagram": "level_release",
+            "en": "The level release, one bomb a target: fly level towards the target, with its PRE target set or the pod on it, and release ({key:69}) with the cue on the target. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה, כשמטרת ה-PRE נקבעה או הפוד על המטרה, ולשחרר ({key:69}) כשהסמן על המטרה. פצצה מונחית ששוחררה בצלילה אינה נספרת."
+          },
+          {
+            "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          }
+        ],
+        "coordination": [
+          {
+            "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          }
+        ],
+        "signal": [
+          {
+            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
+            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+          }
+        ]
+      },
+      "lesson_tab": [
+        {
+          "en": "Start-up, taxi, runway {runway}",
+          "he": "יש להתניע ולהסיע למסלול {runway}",
+          "wait": {
+            "en": "the tower's clearance to take off",
+            "he": "אישור המגדל להמראה"
+          }
+        },
+        {
+          "en": "Take-off; steerpoint 1, the bombing circle",
+          "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "diagram": "level_release",
+          "en": "Level releases: PRE target or the pod on the target, cue on the target, release",
+          "he": "יש לשחרר בטיסה ישרה: מטרת PRE או הפוד על המטרה, הסמן על המטרה, שחרור",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engine off on the parking spot",
+            "he": "מנוע כבוי בעמדת החניה"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "id": "intro",
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Today we'll release guided bombs on the range's targets, in level flight.",
+              "he": "היום נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה."
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי בד\"ח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "taxi",
+          "when": [
+            "idle",
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
+              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+            }
+          ]
+        },
+        {
+          "id": "lined_up",
+          "when": [
+            "lined_up"
+          ],
+          "lines": [
+            {
+              "en": "Let's take off and fly to steerpoint one, the bombing circle.",
+              "he": "נמריא ונטוס לנקודת ציון 1, מעגל ההפצצה."
+            }
+          ]
+        },
+        {
+          "id": "range",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's arm, select a bomb and set its target. We fly level at the target, and release when the cue is on it.",
+              "he": "הגענו למטווח. נחמש, נבחר פצצה ונקבע לה מטרה. נטוס ישר אל המטרה, ונשחרר כשהסמן עליה."
+            }
+          ]
+        },
+        {
+          "id": "rollout",
+          "when": [
+            "slowed"
+          ],
+          "lines": [
+            {
+              "en": "Nice landing. Let's clear the runway and taxi back to the shelter.",
+              "he": "נחיתה יפה. נפנה את המסלול ונסיע חזרה לדת\"ק."
+            }
+          ]
+        },
+        {
+          "id": "shelter",
+          "when": [
+            "parked"
+          ],
+          "new": true,
+          "lines": [
+            {
+              "en": "Let's shut down by the checklist. See you in the debrief.",
+              "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
+            }
+          ]
+        }
+      ]
+    },
+    "night": {
+      "missions": {
+        "f16d": "f16d_ground_attack_night",
+        "f16i": "f16i_ground_attack_night",
+        "f35i": "f35i_ground_attack_night"
+      },
+      "briefing": {
+        "mission": [
+          {
+            "en": "One {jet} from {base}, runway {runway}, by night: level releases of guided bombs on the Ovda range's targets, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. שחרור פצצות מונחות בטיסה ישרה על מטרות מטווח עובדה, וחזרה לבסיס."
+          }
+        ],
+        "target": [
+          {
+            "en": "After this lesson you can release a guided bomb in level flight on its target by night, on the pod's or the EOTS's picture, and hit it with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצה מונחית בטיסה ישרה על המטרה, לפי תמונת הפוד או ה-EOTS, תוך פגיעה במטרה בכל פצצה."
+          }
+        ],
+        "enemy": [
+          {
+            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre. The range's air defence is off.",
+            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
+          }
+        ],
+        "our_forces": [
+          {
+            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
+            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+          }
+        ],
+        "weather_area": [
+          {
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the centre of the Ovda range's bombing circle, in the southern Negev.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: מרכז מעגל ההפצצה במטווח עובדה, בדרום הנגב."
+          }
+        ],
+        "execution": [
+          {
+            "at": "start",
+            "en": "Start-up and taxi with the cockpit lighting as in phase 1's night lesson, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.",
+            "he": "יש להתניע ולהסיע בתאורת תא לילה, כבתרגול הלילה של שלב 1, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולהתיישרות על מסלול {runway}."
+          },
+          {
+            "at": "lineup",
+            "en": "After the take-off, climb and fly to steerpoint 1, the bombing circle's centre.",
+            "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i"
+            ],
+            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, Targets 3 and 4) and the Litening pod. GPS bomb: selected ({key:65}), its PRE target ({key:206}, the next one {key:207}), MASTER ARM to ARM ({key:125}). Laser bomb: the pod on the target, LASER ARM ({key:151}), the laser ({key:44}) until the bomb hits.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, מטרות 3 ו-4) ופוד Litening. פצצת GPS: יש לבחור ({key:65}), לבחור את מטרת ה-PRE ({key:206}, הבאה: {key:207}) ולהעביר את MASTER ARM ל-ARM ({key:125}). פצצת לייזר: יש לכוון את הפוד למטרה, להפעיל LASER ARM ({key:151}) ולהאיר ({key:44}) עד הפגיעה."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "en": "The load is fixed: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Each bomb selected ({key:65}), its PRE target ({key:206}, the next one {key:207}), MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}), לבחור את מטרת ה-PRE ({key:206}, הבאה: {key:207}) ולהעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "en": "What changes at night: the goggles down before the take-off ({key:255}) in the F-16s, the helmet's night camera on ({key:254}) in the F-35I. The range is dark: the targets show in the targeting pod's picture ({key:41}) in the F-16s and in the EOTS picture in the F-35I.",
+            "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). המטווח חשוך: את המטרות רואים בתמונת הפוד ({key:41}) ב-F-16 ובתמונת ה-EOTS ב-F-35I."
+          },
+          {
+            "diagram": "level_release",
+            "en": "The level release as by day, one bomb a target: fly level towards the target, with its PRE target set or the pod on it, and release ({key:69}) with the cue on the target. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה כמו ביום, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה, כשמטרת ה-PRE נקבעה או הפוד על המטרה, ולשחרר ({key:69}) כשהסמן על המטרה. פצצה מונחית ששוחררה בצלילה אינה נספרת."
+          },
+          {
+            "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          }
+        ],
+        "coordination": [
+          {
+            "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          }
+        ],
+        "signal": [
+          {
+            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
+            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+          }
+        ]
+      },
+      "lesson_tab": [
+        {
+          "en": "Cockpit lighting; start-up, taxi, runway {runway}",
+          "he": "יש לכוון את תאורת התא, להתניע ולהסיע למסלול {runway}",
+          "wait": {
+            "en": "the tower's clearance to take off",
+            "he": "אישור המגדל להמראה"
+          }
+        },
+        {
+          "en": "Take-off; goggles or night camera; steerpoint 1, the bombing circle",
+          "he": "יש להמריא, להפעיל אמר\"ל או מצלמת לילה ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "diagram": "level_release",
+          "en": "Level releases: PRE target or the pod on the target, cue on the target, release",
+          "he": "יש לשחרר בטיסה ישרה: מטרת PRE או הפוד על המטרה, הסמן על המטרה, שחרור",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engine off on the parking spot",
+            "he": "מנוע כבוי בעמדת החניה"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "id": "intro",
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Tonight we'll release guided bombs on the range's targets, in level flight.",
+              "he": "הלילה נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה."
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי בד\"ח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "taxi",
+          "when": [
+            "idle",
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
+              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+            }
+          ]
+        },
+        {
+          "id": "lined_up",
+          "when": [
+            "lined_up"
+          ],
+          "lines": [
+            {
+              "en": "Let's take off, goggles or night camera on, and fly to steerpoint one, the bombing circle.",
+              "he": "נמריא, נפעיל אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, מעגל ההפצצה."
+            }
+          ]
+        },
+        {
+          "id": "range",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range, in the dark. Let's find the targets on the pod's or the EOTS picture, arm, set each bomb's target, fly level, and release with the cue on the target.",
+              "he": "הגענו למטווח, בחושך. נאתר את המטרות בתמונת הפוד או ה-EOTS, נחמש, נקבע לכל פצצה מטרה, נטוס ישר ונשחרר כשהסמן על המטרה."
+            }
+          ]
+        },
+        {
+          "id": "rollout",
+          "when": [
+            "slowed"
+          ],
+          "lines": [
+            {
+              "en": "Nice landing. Let's clear the runway and taxi back to the shelter.",
+              "he": "נחיתה יפה. נפנה את המסלול ונסיע חזרה לדת\"ק."
+            }
+          ]
+        },
+        {
+          "id": "shelter",
+          "when": [
+            "parked"
+          ],
+          "new": true,
+          "lines": [
+            {
+              "en": "Let's shut down by the checklist. See you in the debrief.",
+              "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
+            }
+          ]
+        }
+      ]
+    },
+    "check": {
+      "missions": {
+        "f16d": "f16d_ground_attack_check",
+        "f16i": "f16i_ground_attack_check",
+        "f35i": "f35i_ground_attack_check"
+      },
+      "briefing": {
+        "mission": [
+          {
+            "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes, guided releases and strafe passes at the Ovda range, and the landing.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה."
+          }
+        ],
+        "target": [
+          {
+            "en": "This flight checks everything from phases 1 to 5. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
+            "he": "בסיום התרגול הזה תדעו להטיס גיחה מלאה לפי כל הנלמד בשלבים 1 עד 5, בלי הנחיות מהמדריך, תוך עמידה בתקן של כל סעיף. הפנקס זמין. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
+          }
+        ],
+        "enemy": [
+          {
+            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre, and a row of four retired trucks east of it. The range's air defence is off.",
+            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה, ושורה של ארבע משאיות מושבתות ממזרח לו. ההגנה האווירית של המטווח כבויה."
+          }
+        ],
+        "our_forces": [
+          {
+            "en": "One {jet}, Kidon 1, with the instructor. {base} tower and Range, the range's control, on the radio.",
+            "he": "כידון 1, {jet}, עם המדריך. בקשר: מגדל {base} ומטווח (בקרת המטווח)."
+          }
+        ],
+        "weather_area": [
+          {
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 1 is the centre of the Ovda range's bombing circle, in the southern Negev.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 1: מרכז מעגל ההפצצה במטווח עובדה, בדרום הנגב."
+          }
+        ],
+        "execution": [
+          {
+            "at": "start",
+            "en": "Start-up and taxi with the cockpit lighting as in phase 1's night lesson, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.",
+            "he": "יש להתניע ולהסיע בתאורת תא לילה, כבתרגול הלילה של שלב 1, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולהתיישרות על מסלול {runway}."
+          },
+          {
+            "at": "lineup",
+            "en": "After the take-off, climb and fly to steerpoint 1, the bombing circle's centre.",
+            "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i"
+            ],
+            "en": "The load is fixed: three Mk 82 for the dive passes, a GBU-31 (planned on Target 1), two GBU-12 and the Litening pod. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שלוש פצצות Mk 82 למעברי הצלילה, פצצת GBU-31 (מתוכננת על מטרה 1), שתי פצצות GBU-12 ופוד Litening. יש לעבור ל-A-G ({key:54}) ובמטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "en": "The load is fixed: two GBU-31 for the dive passes, on the CCIP cue, and four GBU-39 (planned on Targets 1, 2, 3 and 5). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 למעברי הצלילה, על סמן ה-CCIP, וארבע פצצות GBU-39 (מתוכננות על מטרות 1, 2, 3 ו-5). יש לעבור ל-A-G ({key:54}) ובמטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
+            "diagram": "dive_bomb",
+            "en": "The dive passes: CCIP, a 30° dive, the release at 4,500 ft above the ground.",
+            "he": "במעברי הצלילה יש לשחרר ב-CCIP, בצלילה של 30°, ב-4,500 רגל מעל הקרקע."
+          },
+          {
+            "diagram": "level_release",
+            "en": "The guided releases, in level flight, each bomb on its target.",
+            "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה."
+          },
+          {
+            "diagram": "strafe",
+            "en": "The strafe passes on the trucks: short bursts, then a pull-out above 500 ft.",
+            "he": "במעברי הירי על המשאיות יש לירות צרורות קצרים ולצאת מעל 500 רגל."
+          },
+          {
+            "en": "This is a check ride: the instructor gives no calls in flight. An emergency you have already been taught may come, unannounced.",
+            "he": "זו טיסת מבחן: המדריך לא נותן קריאות בטיסה. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
+          },
+          {
+            "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          }
+        ],
+        "coordination": [
+          {
+            "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          }
+        ],
+        "signal": [
+          {
+            "en": "Callsign Kidon 1; range control: Range. {base} tower: {key:47}. The instructor on the intercom in the F-16s, on the radio in the F-35I.",
+            "he": "אות קריאה: כידון 1; בקרת המטווח: מטווח. מגדל {base}: {key:47}. המדריך: באינטרקום ב-F-16, בקשר ב-F-35I."
+          }
+        ]
+      },
+      "lesson_tab": [
+        {
+          "en": "Cockpit lighting; start-up, taxi, runway {runway}",
+          "he": "יש לכוון את תאורת התא, להתניע ולהסיע למסלול {runway}",
+          "wait": {
+            "en": "the tower's clearance to take off",
+            "he": "אישור המגדל להמראה"
+          }
+        },
+        {
+          "en": "Take-off; steerpoint 1, the bombing circle",
+          "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "diagram": "dive_bomb",
+          "en": "Dive passes",
+          "he": "יש לטוס מעברי צלילה",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "diagram": "level_release",
+          "en": "Guided releases",
+          "he": "יש לשחרר פצצות מונחות",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "diagram": "strafe",
+          "en": "Strafe passes",
+          "he": "יש לטוס מעברי ירי תותח",
+          "wait": {
+            "en": "the passes flown",
+            "he": "המעברים הושלמו"
+          }
+        },
+        {
+          "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engine off on the parking spot",
+            "he": "מנוע כבוי בעמדת החניה"
+          }
+        }
+      ]
+    }
+  }
+}

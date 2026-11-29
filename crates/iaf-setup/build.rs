@@ -53,6 +53,8 @@ fn main() {
         "modern-iaf/data/training/lessons/formation.json",
         "modern-iaf/data/training/lessons/control.json",
         "modern-iaf/data/training/lessons/air_to_air.json",
+        "modern-iaf/data/training/lessons/ground_attack.json",
+        "modern-iaf/data/training/lessons/threats.json",
         // The check rides' missions built into course.rs (CHECK_MISSIONS).
         "modern-iaf/data/missions/f16d_ground_check.json",
         "modern-iaf/data/missions/f16i_ground_check.json",
@@ -72,6 +74,12 @@ fn main() {
         "modern-iaf/data/missions/f16d_air_to_air_check.json",
         "modern-iaf/data/missions/f16i_air_to_air_check.json",
         "modern-iaf/data/missions/f35i_air_to_air_check.json",
+        "modern-iaf/data/missions/f16d_ground_attack_check.json",
+        "modern-iaf/data/missions/f16i_ground_attack_check.json",
+        "modern-iaf/data/missions/f35i_ground_attack_check.json",
+        "modern-iaf/data/missions/f16d_threats_check.json",
+        "modern-iaf/data/missions/f16i_threats_check.json",
+        "modern-iaf/data/missions/f35i_threats_check.json",
         "tools/install-launcher.sh",
         "tools/windows/install-launcher.ps1",
     ];

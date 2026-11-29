@@ -1144,6 +1144,15 @@ comes from; null for an item of the whole flight), the debrief's pin; `comment`,
 | `shots_in_reach` | the % of the player's air-to-air missiles (`shot`) fired with the target's range inside the missile's DLZ then; a shot with no target locked (no range) counts as outside |
 | `times_killed` | the aggressor's simulated kills of the player and real shoot-downs (`sim_kill` by the aggressor, `shot_down`) |
 | `tracking_time` | the player's gun tracking time over the round's engagements (`engagement`'s `tracked_s`), s |
+| `bomb_hits` | the % of the bombs released in a dive (10° or more down at the release, from the `vs_ms` column; else the pitch) that burst on a target: each release's `impact` events of its weapon until that weapon's next release; placed at the first dive release |
+| `dive_angle_error` | the mean dive at those releases, deg (the standard: 30°) |
+| `release_height_error` | the mean height above the ground at those releases, ft (the standard: 4,500 ft) |
+| `guided_hits` | the % of the guided bombs (a GBU) released out of a dive that burst on a target |
+| `strafe_hits` | the % of the gun's bursts (`fire` with `gun`, written at the burst's end) with a gun `impact` from 5 s before the burst's end to 3 s after |
+| `recovery_height` | the lowest height above the ground in the 15 s after each pass (a burst, a dive release), ft; placed there |
+| `sam_hits` | the hits on the jet by an air-defence site's part (`hit` with an `ad:` key, the shooter: its missiles and guns); placed at the first; not flown without a site's `in_sight` |
+| `inside_sam_reach` | the time in the air a site's part saw the jet, s: from its `in_sight` to its `masked` (the recorder writes them for an enemy within its sensor or weapon reach with terrain line of sight; the jet leaving the reach, or the part destroyed, is a `masked`), any part counting; placed where it began |
+| `sam_site_destroyed` | the site's parts the player destroyed (`kill` with an `ad:` key) |
 
 An item without its measure here reads as not flown (Unsatisfactory): a phase adds its items' measures with its
 lessons.
@@ -1560,6 +1569,61 @@ Decided on Approvals A144 (the user, 28 and 29 November 2026):
 `modern-iaf/tests/test_course_air_to_air.gd` checks the content for each jet, loads every lesson, and flies
 offensive BFM by a script from steerpoint 3: the round starts by itself, three engagements won, every graded item at
 least Average. `cargo test -p iaf-tools --lib the_air_to_air_items_read_the_fight a_lessons_aggressor_is_compiled`.
+
+### 16.12 Phase 5: air-to-ground
+
+The five lessons of [training-plan.md](training-plan.md) §3, phase 5, each for the three jets at their home bases
+(`lessons/ground_attack.json`, the missions `<jet>_ground_attack_<lesson>`, menu ids 3511–3553), cold and dark on the
+spot, the wind calm, the sky clear. Each is a full sortie: start-up, take-off, the Ovda range
+([data-formats.md](data-formats.md) §5.2; steerpoint 1 its bull at 3,600 m), the way home, the landing and the
+shutdown; each ends `parked`, `engine_off`. The range's sites stay off.
+
+| Lesson | Time | The load (`fixed_loadout`) | The targets | Graded |
+|--------|------|----------------------------|-------------|--------|
+| 5.1 Unguided bombs with CCIP | 09:00 | the F-16s six Mk 82 on two triple racks; the F-35I four GBU-31 with no planned target | Targets 1 to 6, retired airframes 250 m round the bull | `bomb_hits`, `dive_angle_error`, `release_height_error` |
+| 5.2 Gun strafe | 09:00 | the gun (the F-16s two tanks, the F-35I two AIM-120) | the range's strafe row | `strafe_hits`, `recovery_height` |
+| 5.3 Guided bombs | 09:00 | the F-16s two GBU-31 (PRE Targets 1 and 2), two GBU-12 and the Litening pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1 to 6) | Targets 1 to 6 | `guided_hits` |
+| 5.4 At night | 21:00 | as 5.3 | as 5.3 | `guided_hits` |
+| 5.5 Check ride 5 | 21:00 | the F-16s three Mk 82, a GBU-31 (PRE Target 1), two GBU-12 and the pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1, 2, 3 and 5) | Targets 1 to 6 and the strafe row | the items its mission gives occasion for (§13): the passes' with the range's targets |
+
+- **The standards** (`course.json`, inferred: no IAF figure is public): a dive release at 30° and 4,500 ft above the
+  ground, 500 ft the lowest after a pass.
+- **The F-35I** carries no unguided bomb: in 5.1 and check ride 5 its dive passes release GBU-31s on the CCIP cue,
+  which count for the dive items, not for `guided_hits` (a guided bomb there is one released out of a dive).
+- **The diagrams** (§16.5): `dive_bomb`, `strafe` and `level_release`, each with a top and a side view.
+- **The calls:** the start-up, the taxi, the line-up, the range (`steerpoint:1`), the roll-out and the shelter.
+- **Check rides.** The passes' items have the occasion `ground_targets` (a mission's `targets`): only check ride 5
+  flies to the range's targets, so the later check rides leave them out.
+
+### 16.13 Phase 8: threats
+
+The five lessons of [training-plan.md](training-plan.md) §3, phase 8 (`lessons/threats.json`, the missions
+`<jet>_threats_<lesson>`, menu ids 3811–3853), from the same bases to the Ovda range with its sites on: the mission's
+`range_threats` names them ([data-formats.md](data-formats.md) §5), the S-300 left out (its reach covers the home
+bases). No target of the range's own is graded. Each ends `parked`, `engine_off`.
+
+| Lesson | Time | The sites | The load | The route (3,600 m unless noted) | Graded |
+|--------|------|-----------|----------|---------------------|--------|
+| 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks | the bull | `sam_hits` |
+| 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
+| 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2 at 4,200 m, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target) | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
+| 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
+| 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats` |
+
+- **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
+  one part of the site destroyed.
+- **Not graded:** the countermeasures of lesson 8.1 (the plan's "chaff and flares"): the recording has no
+  countermeasure event, so 8.1 grades the hits only.
+- **The diagrams** (§16.5): `sam_masking` (the run past a site out of its sight, its reach a zone) and `sam_strike`
+  (the release from outside the reach, the bomb's path).
+- **The calls:** as phase 5's.
+
+`modern-iaf/tests/test_course_range_lessons.gd` checks both phases' content for each jet, loads
+every lesson, writes recorded events (a strafe pass over the range; a site's part in sight, then destroyed) and checks
+their items graded, a dive release's items present (the test's airborne start flies level, so the dive's figures are
+checked by `the_air_to_ground_items_read_the_passes`), and opens lessons 5.1 and 8.1 on the lesson screen in both languages.
+`cargo test -p iaf-tools --lib the_air_to_ground_items_read_the_passes the_threat_items_read_the_sites check_ride_5
+check_ride_8 a_mission_picks_the_ranges_sites`.
 
 ## 17. The instructor's calls
 The instructor's calls in flight ([training-plan.md](training-plan.md) §2.3) are data: each lesson's `calls` in its

@@ -488,6 +488,8 @@ pub struct Sample {
     pub x: f64,
     pub y: f64,
     pub agl_m: Option<f64>,
+    /// The vertical speed, m/s (negative sinking), where the recording has the column.
+    pub vs_ms: Option<f64>,
     pub speed_kt: f64,
     /// The load factor (g), where the recording has the column.
     pub g: Option<f64>,
@@ -535,6 +537,7 @@ pub fn parse_flight(text: &str) -> Result<Flight> {
     let (ground, engine, throttle, gear, fuel) = (ground?, engine?, throttle?, gear?, fuel?);
     let (agl, g, rpm, avionics, power) = (col("agl_m"), col("g"), col("rpm"), col("avionics"), col("power"));
     let (aoa, ap_mode, alt) = (col("aoa"), col("ap_mode"), col("alt_m"));
+    let vs = col("vs_ms");
     let mut f = Flight::default();
     while let Some((i, l)) = lines.next() {
         let v: Value = match serde_json::from_str(l) {
@@ -556,6 +559,7 @@ pub fn parse_flight(text: &str) -> Result<Flight> {
             x: ox + n(x),
             y: oy - n(z),
             agl_m: agl.and_then(|i| r.get(i)?.as_f64()),
+            vs_ms: vs.and_then(|i| r.get(i)?.as_f64()),
             speed_kt: n(speed),
             g: g.and_then(|i| r.get(i)?.as_f64()),
             heading: n(heading),
@@ -1911,8 +1915,101 @@ fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -
                 .collect();
             whole((!t.is_empty()).then(|| t.iter().sum()))
         }
+        // The air-to-ground phase (§16.6): the dive deliveries' bombs on a target, their mean dive and height at the
+        // release, placed at the first.
+        "bomb_hits" | "dive_angle_error" | "release_height_error" => {
+            let rel = releases(f);
+            let dives: Vec<&Release> = rel.iter().filter(|r| r.dive_deg >= DIVE_MIN_DEG).collect();
+            let mean = |v: &dyn Fn(&Release) -> f64| dives.iter().map(|r| v(r)).sum::<f64>() / dives.len() as f64;
+            let v = match id {
+                "bomb_hits" => share(dives.iter().map(|r| (r.hits, r.n))),
+                _ if dives.is_empty() => None,
+                "dive_angle_error" => Some(mean(&|r| r.dive_deg)),
+                _ => Some(mean(&|r| s[r.k].agl_m.unwrap_or(0.0) * FT_PER_M)),
+            };
+            (v, dives.first().map(|r| r.k))
+        }
+        // The guided bombs (a GBU) released out of a dive, on a target.
+        "guided_hits" => {
+            let rel = releases(f);
+            let guided = rel.iter().filter(|r| r.weapon.starts_with("GBU-") && r.dive_deg < DIVE_MIN_DEG);
+            whole(share(guided.map(|r| (r.hits, r.n))))
+        }
+        // The gun's bursts with a round on a target: an `impact` of the gun from 5 s before the burst's end (the
+        // recorder writes a burst at its end) to 3 s after.
+        "strafe_hits" => {
+            let bursts: Vec<f64> =
+                f.events.iter().filter(|e| e["event"] == "fire" && e["gun"] == true).map(time).collect();
+            let hit = |t: &f64| {
+                f.events
+                    .iter()
+                    .any(|e| e["event"] == "impact" && e["gun"] == true && (t - 5.0..=t + 3.0).contains(&time(e)))
+            };
+            whole(
+                (!bursts.is_empty())
+                    .then(|| 100.0 * bursts.iter().filter(|t| hit(t)).count() as f64 / bursts.len() as f64),
+            )
+        }
+        // The lowest height above the ground in the 15 s after each pass (a burst, a dive delivery), ft; placed there.
+        "recovery_height" => {
+            let mut passes: Vec<f64> =
+                f.events.iter().filter(|e| e["event"] == "fire" && e["gun"] == true).map(time).collect();
+            passes.extend(releases(f).iter().filter(|r| r.dive_deg >= DIVE_MIN_DEG).map(|r| s[r.k].t));
+            let after = |k: &usize| passes.iter().any(|t| (*t..=t + 15.0).contains(&s[*k].t));
+            let low = (0..s.len()).filter(|k| !s[*k].on_ground && s[*k].agl_m.is_some() && after(k));
+            let k = low.min_by(|a, b| s[*a].agl_m.unwrap_or(0.0).total_cmp(&s[*b].agl_m.unwrap_or(0.0)));
+            (k.and_then(|k| s[k].agl_m).map(|m| m * FT_PER_M), k)
+        }
+        // The threats phase (§16.13): the hits on the jet by an air-defence site's part (`hit` keyed `ad:N`, the
+        // shooter; docs/ai.md §15), placed at the first; the time a site's part saw the jet in the air; the parts
+        // the player destroyed (`kill` of an `ad:` key).
+        // Not flown (None) without a site's `in_sight` or hit: the jet never came within a site's reach.
+        "sam_hits" => {
+            let seen = f.events.iter().any(|e| (e["event"] == "in_sight" || e["event"] == "hit") && site_key(e));
+            let hits: Vec<&Value> = f.events.iter().filter(|e| e["event"] == "hit" && site_key(e)).collect();
+            (seen.then_some(hits.len() as f64), hits.first().map(|e| sample_of(s, e)))
+        }
+        "inside_sam_reach" => seen_by_sites(f),
+        "sam_site_destroyed" => {
+            whole(Some(f.events.iter().filter(|e| e["event"] == "kill" && site_key(e)).count() as f64))
+        }
         _ => (None, None),
     }
+}
+
+/// An event about an air-defence site's part (docs/ai.md §15: its parts are the mission entities `ad:N`).
+fn site_key(e: &Value) -> bool {
+    e["key"].as_str().is_some_and(|k| k.starts_with("ad:"))
+}
+
+/// The time in the air a site's part saw the jet, s: from a part's `in_sight` to its `masked` (the recorder writes
+/// them for an enemy within its sensor or weapon reach; the jet leaving the reach is a `masked`), any part counting;
+/// placed where it began. None without a site's sight event.
+fn seen_by_sites(f: &Flight) -> (Option<f64>, Option<usize>) {
+    let sight: Vec<&Value> =
+        f.events.iter().filter(|e| (e["event"] == "in_sight" || e["event"] == "masked") && site_key(e)).collect();
+    if sight.is_empty() {
+        return (None, None);
+    }
+    let (mut seeing, mut next) = (std::collections::BTreeSet::new(), 0);
+    let (mut total, mut first) = (0.0, None);
+    for k in 1..f.samples.len() {
+        let x = &f.samples[k];
+        while next < sight.len() && time(sight[next]) <= f.samples[k - 1].t {
+            let key = sight[next]["key"].as_str().unwrap_or("");
+            if sight[next]["event"] == "in_sight" {
+                seeing.insert(key);
+            } else {
+                seeing.remove(key);
+            }
+            next += 1;
+        }
+        if !seeing.is_empty() && !x.on_ground {
+            total += x.t - f.samples[k - 1].t;
+            first.get_or_insert(k - 1);
+        }
+    }
+    (Some(total), first)
 }
 
 // --- The flown items of the pattern phase (training.md §16.6) -------------------------------------------------------
@@ -2461,6 +2558,56 @@ fn fuel_taken(f: &Flight) -> Option<f64> {
     let room = tanker_events(f).find(|e| e.1 == "contact")?.2["room_kg"].as_f64()?;
     let given = tanker_events(f).filter(|e| e.1 == "disconnect").filter_map(|e| e.2["kg"].as_f64()).fold(0.0, f64::max);
     (room > 0.0).then(|| (100.0 * given / room).min(100.0))
+}
+
+/// A release in a dive this steep or more is a dive delivery (CCIP); a shallower one a level release (inferred).
+const DIVE_MIN_DEG: f64 = 10.0;
+
+/// An event's time, s.
+fn time(e: &Value) -> f64 {
+    e["t"].as_f64().unwrap_or(0.0)
+}
+
+/// The % of bombs on a target over `(hits, released)` pairs; None with none released.
+fn share(v: impl Iterator<Item = (f64, f64)>) -> Option<f64> {
+    let (hits, n) = v.fold((0.0, 0.0), |(h, n), (a, b)| (h + a, n + b));
+    (n > 0.0).then(|| 100.0 * hits / n)
+}
+
+/// One of the player's store releases (a `fire` event, the gun's left out): its sample `k`, the dive of the flight
+/// path then (degrees down; from the climb rate, else the pitch), the bombs and those of them that burst on a target
+/// (`impact` events of the same weapon after it, each credited to the earliest release of it with a bomb not yet
+/// counted, so a pair's two impacts count for both).
+struct Release {
+    k: usize,
+    weapon: String,
+    n: f64,
+    hits: f64,
+    dive_deg: f64,
+}
+
+fn releases(f: &Flight) -> Vec<Release> {
+    let s = &f.samples;
+    let mut out: Vec<Release> = vec![];
+    for e in &f.events {
+        let weapon = e["weapon"].as_str().unwrap_or("").to_string();
+        let n = e["n"].as_f64().unwrap_or(1.0);
+        if e["event"] == "fire" && e["gun"] != true {
+            let k = s.partition_point(|x| x.t <= time(e)).saturating_sub(1);
+            let tas = s[k].speed_kt * 0.514444;
+            let dive = match s[k].vs_ms {
+                Some(vs) if tas > 1.0 => -(vs / tas).clamp(-1.0, 1.0).asin().to_degrees(),
+                _ => -s[k].pitch,
+            };
+            out.push(Release { k, weapon, n, hits: 0.0, dive_deg: dive });
+        } else if e["event"] == "impact"
+            && e["gun"] != true
+            && let Some(r) = out.iter_mut().find(|r| r.weapon == weapon && r.hits < r.n)
+        {
+            r.hits = (r.hits + n).min(r.n);
+        }
+    }
+    out
 }
 
 /// A weapons range: the recorder's `kill` events by the player, air (`"air": true`) and ground, against `need` [air,
@@ -3243,6 +3390,97 @@ mod tests {
         f2.samples[6].alt_m = f2.samples[5].alt_m.map(|a| a - 30.0);
         let a = nav.measure(&f2, "altitude_error", &came).unwrap().0.unwrap();
         assert!(a < -98.0, "{a}");
+    }
+
+    /// The air-to-ground items (training.md §16.6) read the passes: the dive deliveries apart from the level guided
+    /// releases, the bombs on a target by their weapon's impacts, the gun's bursts with a hit, the lowest height after.
+    #[test]
+    fn the_air_to_ground_items_read_the_passes() {
+        let at = |t: f64, vs: f64, agl: f64| Sample {
+            t,
+            vs_ms: Some(vs),
+            speed_kt: 450.0,
+            agl_m: Some(agl),
+            ..Sample::default()
+        };
+        // 450 kt = 231.5 m/s: -115.7 m/s is a 30° dive, -173.6 m/s 48.6°.
+        let samples = vec![
+            at(0.0, 0.0, 3000.0),
+            at(10.0, -115.7, 1372.0),
+            at(12.0, 0.0, 400.0),
+            at(20.0, -173.6, 1600.0),
+            at(25.0, 0.0, 120.0),
+            at(40.0, 0.0, 2000.0),
+            at(60.0, -40.0, 300.0),
+            at(64.0, 0.0, 90.0),
+            at(70.0, 0.0, 1000.0),
+        ];
+        let events = vec![
+            json!({"t": 10.0, "event": "fire", "weapon": "MK-82", "n": 1}),
+            json!({"t": 20.0, "event": "fire", "weapon": "MK-82", "n": 1}),
+            json!({"t": 30.0, "event": "impact", "weapon": "MK-82", "n": 1}),
+            json!({"t": 40.0, "event": "fire", "weapon": "GBU-31", "n": 1}),
+            json!({"t": 40.5, "event": "fire", "weapon": "GBU-12", "n": 1}),
+            json!({"t": 70.0, "event": "impact", "weapon": "GBU-31", "n": 1}),
+            json!({"t": 61.0, "event": "fire", "weapon": "20 MM", "n": 80, "gun": true}),
+            json!({"t": 60.5, "event": "impact", "weapon": "20 MM", "n": 4, "gun": true}),
+            json!({"t": 69.0, "event": "fire", "weapon": "20 MM", "n": 80, "gun": true}),
+        ];
+        let f = Flight { samples, events, cut_lines: 0 };
+        let r = rules(&json!({"lesson": "ground_attack.ccip", "training": {"kind": "lesson", "end": ["parked"],
+            "calls": [], "time_budget_s": 60, "end_hold_s": 5, "goals": []}}))
+        .unwrap()
+        .unwrap();
+        let m = |id| measure(&f, id, &json!({}), &r, &[]);
+        assert_eq!(m("bomb_hits"), (Some(50.0), Some(1)), "one of the two dive bombs, the later impact its own");
+        assert!((m("dive_angle_error").0.unwrap() - 39.3).abs() < 0.1, "{:?}", m("dive_angle_error"));
+        assert!((m("release_height_error").0.unwrap() - 4875.0).abs() < 1.0, "{:?}", m("release_height_error"));
+        assert_eq!(m("guided_hits").0, Some(50.0), "the GBU-31 on, the GBU-12 off; both level");
+        assert_eq!(m("strafe_hits").0, Some(50.0), "the first burst hit, the second not");
+        assert_eq!(m("recovery_height"), (Some(90.0 * FT_PER_M), Some(7)), "the lowest within 15 s of a pass");
+        // A pair: two releases a moment apart, then both impacts.
+        let mut pair = Flight { samples: f.samples.clone(), ..Flight::default() };
+        pair.events =
+            [10.0, 10.1].iter().map(|t| json!({"t": t, "event": "fire", "weapon": "MK-82", "n": 1})).collect();
+        pair.events.extend([30.0, 30.1].iter().map(|t| json!({"t": t, "event": "impact", "weapon": "MK-82", "n": 1})));
+        assert_eq!(measure(&pair, "bomb_hits", &json!({}), &r, &[]).0, Some(100.0), "both of a pair");
+        let none = Flight { samples: f.samples.clone(), ..Flight::default() };
+        for id in ["bomb_hits", "dive_angle_error", "guided_hits", "strafe_hits"] {
+            assert_eq!(measure(&none, id, &json!({}), &r, &[]).0, None, "{id}: no release, not flown");
+        }
+    }
+
+    /// The threat items (training.md §16.13) read the sites' events: the hits by a site's part (not another's), the
+    /// time in the air between a part's `in_sight` and its `masked`, the parts destroyed.
+    #[test]
+    fn the_threat_items_read_the_sites() {
+        let at = |t: f64, on_ground: bool| Sample { t, on_ground, speed_kt: 400.0, ..Sample::default() };
+        let samples = (0..=10).map(|k| at(10.0 * k as f64, k == 0)).collect();
+        let events = vec![
+            json!({"t": 5.0, "event": "in_sight", "key": "ad:3"}),
+            json!({"t": 12.0, "event": "in_sight", "key": "ad:4"}),
+            json!({"t": 22.0, "event": "masked", "key": "ad:3"}),
+            json!({"t": 33.0, "event": "masked", "key": "ad:4"}),
+            json!({"t": 55.0, "event": "in_sight", "key": "ad:3"}),
+            json!({"t": 61.0, "event": "masked", "key": "ad:3"}),
+            json!({"t": 41.0, "event": "hit", "key": "ad:4", "kind": "missile"}),
+            json!({"t": 45.0, "event": "hit", "key": "mig29:1", "kind": "missile"}),
+            json!({"t": 80.0, "event": "kill", "key": "ad:4"}),
+            json!({"t": 81.0, "event": "kill", "key": "target:2"}),
+        ];
+        let f = Flight { samples, events, cut_lines: 0 };
+        let r = rules(&json!({"lesson": "threats.defeat_sam", "training": {"kind": "lesson", "end": ["parked"],
+            "calls": [], "time_budget_s": 60, "end_hold_s": 5, "goals": []}}))
+        .unwrap()
+        .unwrap();
+        let m = |id| measure(&f, id, &json!({}), &r, &[]);
+        assert_eq!(m("sam_hits"), (Some(1.0), Some(5)), "the site's hit, at the sample after it");
+        // Seen over the samples 10 to 40 (ad:3 from 5, ad:4 to 33) and 60 to 70 (ad:3 from 55 to 61): 40 s.
+        assert_eq!(m("inside_sam_reach"), (Some(40.0), Some(1)));
+        assert_eq!(m("sam_site_destroyed").0, Some(1.0));
+        let none = Flight { samples: f.samples.clone(), ..Flight::default() };
+        assert_eq!(measure(&none, "inside_sam_reach", &json!({}), &r, &[]).0, None, "no site: not flown");
+        assert_eq!(measure(&none, "sam_hits", &json!({}), &r, &[]).0, None, "never in a site's sight: not flown");
     }
 
     /// Every lesson's `checklist` names items of its jet's checklist card (training.md §12), once each, in the card's

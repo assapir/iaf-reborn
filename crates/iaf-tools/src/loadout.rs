@@ -634,10 +634,20 @@ mod tests {
             let lo = match m["loadout"].as_object() {
                 Some(own) => {
                     let lo = parse(&u, &m["loadout"]);
+                    // A mission's PRE targets (`pre`) are its GPS stores' picks: each on a station the load fills.
+                    let pre = picks(&m["loadout"]);
+                    assert_eq!(
+                        pre.len(),
+                        own.get("pre").and_then(Value::as_object).map_or(0, |p| p.len()),
+                        "{id}: pre"
+                    );
+                    assert!(pre.iter().all(|p| lo.contains_key(&p.station)), "{id}: a PRE pick on an empty station");
+                    let own: Map<String, Value> =
+                        own.iter().filter(|(k, _)| *k != "pre").map(|(k, v)| (k.clone(), v.clone())).collect();
                     assert_eq!(lo.len(), own.len(), "{id}: a store its station does not take");
                     let godot = json!({"3": {"id": "mk-82", "count": 3.0}});
                     assert_eq!(parse(&unit("f16i"), &godot)[&3].1, 3, "a count as Godot's JSON writes it");
-                    for (st, e) in own {
+                    for (st, e) in &own {
                         let n = e["count"].as_u64().unwrap_or(1) as u32;
                         assert_eq!(lo[&st.parse().unwrap()].1, n, "{id}: station {st} holds fewer");
                     }

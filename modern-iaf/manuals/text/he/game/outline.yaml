@@ -49,8 +49,10 @@ chapters:
   - {id: course-pattern, title: "שלב 2: שליטה בסיסית, המראה ונחיתה", file: game/missions-training/course-pattern.typ}
   - {id: course-navigation, title: "שלב 3: ניווט וטיסת מכשירים", file: game/missions-training/course-navigation.typ}
   - {id: course-formation, title: "שלב 4: מבנה והובלה", file: game/missions-training/course-formation.typ}
+  - {id: course-ground-attack, title: "שלב 5: תקיפה", file: game/missions-training/course-ground-attack.typ}
   - {id: course-control, title: "שלב 6: בקרה ותדלוק אווירי", file: game/missions-training/course-control.typ}
   - {id: course-air-to-air, title: "שלב 7: קרב אוויר ויירוט", file: game/missions-training/course-air-to-air.typ}
+  - {id: course-threats, title: "שלב 8: איומים ולוחמה אלקטרונית", file: game/missions-training/course-threats.typ}
   - {id: training-fight, title: "קרב אימון", file: game/missions-training/training-fight.typ}
 - id: bases
   title: "בסיסים"

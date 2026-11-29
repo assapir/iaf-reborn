@@ -1,0 +1,230 @@
+{
+  "category": "training",
+  "time": "21:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f35i",
+    "base": "Nevatim",
+    "at": "parking",
+    "elevation_m": 405
+  },
+  "runway": "26L",
+  "loadout": {
+    "3": "gbu-31",
+    "4": {
+      "id": "gbu-39",
+      "count": 2
+    },
+    "8": {
+      "id": "gbu-39",
+      "count": 2
+    },
+    "9": "gbu-31",
+    "pre": {
+      "4-1": {
+        "target": 1
+      },
+      "4-2": {
+        "target": 2
+      },
+      "8-1": {
+        "target": 3
+      },
+      "8-2": {
+        "target": 5
+      }
+    }
+  },
+  "fixed_loadout": true,
+  "range": "ovda",
+  "route": [
+    {
+      "lat": 30.09,
+      "lon": 34.86,
+      "alt_m": 3600,
+      "speed_kmh": 800
+    }
+  ],
+  "flights": [],
+  "targets": [
+    {
+      "unit": "target_mig29",
+      "name": "Target 1",
+      "lat": 30.09225,
+      "lon": 34.86,
+      "alt_m": 0,
+      "heading": 60,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 2",
+      "lat": 30.09,
+      "lon": 34.8626,
+      "alt_m": 0,
+      "heading": 120,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_mig29",
+      "name": "Target 3",
+      "lat": 30.08775,
+      "lon": 34.86,
+      "alt_m": 0,
+      "heading": 180,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 4",
+      "lat": 30.09,
+      "lon": 34.8574,
+      "alt_m": 0,
+      "heading": 240,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_mig29",
+      "name": "Target 5",
+      "lat": 30.0916,
+      "lon": 34.8618,
+      "alt_m": 0,
+      "heading": 300,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 6",
+      "lat": 30.0884,
+      "lon": 34.8582,
+      "alt_m": 0,
+      "heading": 0,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    }
+  ],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a night lesson after dark (training-plan.md §1: phase 5's night lesson and its check ride at night)",
+    "wind_kt": "calm (inferred: the passes are learnt without a wind to allow for)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "range": "the one range of every course by Ovda (data-formats.md §5.2): its bull, the bombing circle's T-72 hulk, and its strafe row of four truck hulks; no SAM sites (range_threats false)",
+    "targets": "six retired airframes 250 m round the bull, one a pass, numbered for the GPS bombs' PRE picks (inferred: a hulk once destroyed takes no more hits)",
+    "loadout": "the sortie's three parts: the F-16s three Mk 82 for the dive passes, a GBU-31 on Target 1, two GBU-12 with the Litening pod; the F-35I two GBU-31 for the dive passes (no planned target) and four GBU-39 on Targets 1, 2, 3 and 5",
+    "route": "steerpoint 1 the bombing circle's bull, at 3,600 m (about 10,000 ft over the range's ground)",
+    "training.checklist": "the jet's whole checklist card (data/checklists), its items a lesson must ask for included with the night lighting",
+    "training.time_budget_s": "the start-up, the taxi, the flight to the range (from Ramon about 75 km, Nevatim 125 km, Ramat David 330 km), the passes and the way home with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f35i_ground_attack_check",
+  "menu_id": 3553,
+  "lesson": "ground_attack.check",
+  "title": {
+    "en": "Check ride 5",
+    "he": "טיסת מבחן 5"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [
+      "startup",
+      "taxi",
+      "lineup",
+      "landing"
+    ],
+    "checklist": [
+      "park_brake",
+      "master_arm_safe",
+      "alt_gear_norm",
+      "land_taxi_off",
+      "gear_down",
+      "main_power",
+      "starter",
+      "engine",
+      "selftest",
+      "hmd_night",
+      "icaw",
+      "canopy",
+      "seat_arm",
+      "taxi_light",
+      "park_brake_off",
+      "fcs_reset",
+      "cautions",
+      "landing_light",
+      "gear_up",
+      "landing_light_off",
+      "landing_light_on",
+      "gear_down_ldg",
+      "taxi_light_in",
+      "arm_safe",
+      "seat_safe",
+      "park_brake_on",
+      "throttle_off",
+      "batt_off"
+    ],
+    "time_budget_s": 5100,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

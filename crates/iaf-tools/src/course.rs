@@ -19,6 +19,8 @@ const LESSONS: &[(&str, &str)] = &[
     ("control", include_str!("../../../modern-iaf/data/training/lessons/control.json")),
     ("navigation", include_str!("../../../modern-iaf/data/training/lessons/navigation.json")),
     ("air_to_air", include_str!("../../../modern-iaf/data/training/lessons/air_to_air.json")),
+    ("ground_attack", include_str!("../../../modern-iaf/data/training/lessons/ground_attack.json")),
+    ("threats", include_str!("../../../modern-iaf/data/training/lessons/threats.json")),
 ];
 
 /// The check rides' missions (`modern-iaf/data/missions`), by readable id: what each gives occasion for decides the
@@ -42,6 +44,12 @@ const CHECK_MISSIONS: &[(&str, &str)] = &[
     ("f16d_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16d_air_to_air_check.json")),
     ("f16i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16i_air_to_air_check.json")),
     ("f35i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f35i_air_to_air_check.json")),
+    ("f16d_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16d_ground_attack_check.json")),
+    ("f16i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_attack_check.json")),
+    ("f35i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_attack_check.json")),
+    ("f16d_threats_check", include_str!("../../../modern-iaf/data/missions/f16d_threats_check.json")),
+    ("f16i_threats_check", include_str!("../../../modern-iaf/data/missions/f16i_threats_check.json")),
+    ("f35i_threats_check", include_str!("../../../modern-iaf/data/missions/f35i_threats_check.json")),
 ];
 
 /// The tasks a mission's plan flies that its data does not show otherwise (`training.tasks`): the occasion of the items
@@ -71,7 +79,8 @@ pub const NIGHT_ITEMS: [&str; 2] = ["interior_lights", "hmd_night"];
 /// (`flight`), the night cards asked (`night_cards`), a route (`route`), a leg between two steerpoints at one altitude,
 /// neither low (`level_leg`; as the altitude's measure), a leg between two low steerpoints (`low_leg`), a group the
 /// AWACS calls (`picture`: a drone `known`), a tanker, drones or aggressor set-ups to shoot (`air_targets`), aggressor
-/// set-ups (`engagements`), ground targets, SAM sites; else a task of its plan (`training.tasks`, `TASKS`).
+/// set-ups (`engagements`), ground targets, SAM sites (its own, or the range's by `range_threats`); else a task of its
+/// plan (`training.tasks`, `TASKS`).
 pub fn occasion(m: &Value, what: &str) -> bool {
     fn list(v: &Value) -> &[Value] {
         v.as_array().map_or(&[], Vec::as_slice)
@@ -90,7 +99,9 @@ pub fn occasion(m: &Value, what: &str) -> bool {
         "air_targets" => !list(&m["drones"]).is_empty() || occasion(m, "engagements"),
         "engagements" => !list(&m["aggressor"]["setups"]).is_empty(),
         "ground_targets" => !list(&m["targets"]).is_empty(),
-        "sam_sites" => !list(&m["sam_sites"]).is_empty(),
+        "sam_sites" => {
+            !list(&m["sam_sites"]).is_empty() || m["range_threats"] == true || !list(&m["range_threats"]).is_empty()
+        }
         task => list(&m["training"]["tasks"]).iter().any(|t| t == task),
     }
 }
@@ -1145,6 +1156,14 @@ mod tests {
         ride("formation.check", &[GROUND, SORTIE, &["steerpoint_miss", "altitude_error"], &four]);
     }
 
+    /// At night at the range: the dive, guided and strafe passes on its targets; one steerpoint, so no leg.
+    #[test]
+    fn check_ride_5_grades_the_passes() {
+        let passes =
+            ["bomb_hits", "dive_angle_error", "release_height_error", "strafe_hits", "recovery_height", "guided_hits"];
+        ride("ground_attack.check", &[GROUND, &["night_lighting"], SORTIE, &["steerpoint_miss"], &passes]);
+    }
+
     /// The AWACS picture and the tanker; no flight, so no formation item, and its climbing route no level leg.
     #[test]
     fn check_ride_6_grades_the_controller_and_the_tanker() {
@@ -1169,6 +1188,14 @@ mod tests {
     fn check_ride_7_grades_the_fight() {
         let fight = ["targets_killed", "shots_in_reach", "times_killed", "tracking_time"];
         ride("air_to_air.check", &[GROUND, SORTIE, &["steerpoint_miss", "altitude_error"], &fight]);
+    }
+
+    /// At night against the range's sites (`range_threats`), with GPS bombs for one; no target of the range, so no
+    /// pass is graded; the times shot down, as every sortie's after phase 7.
+    #[test]
+    fn check_ride_8_grades_the_sites() {
+        let sites = ["sam_hits", "inside_sam_reach", "sam_site_destroyed", "times_killed"];
+        ride("threats.check", &[GROUND, &["night_lighting"], SORTIE, &["steerpoint_miss"], &sites]);
     }
 
     /// The overhead break of training.md §16.5 is a diagram the loader takes; a pin missing or a point off the frame

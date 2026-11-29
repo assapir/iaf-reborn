@@ -2844,20 +2844,22 @@ func _log_threats() -> Array:
 
 
 ## Each armed enemy within its engage / sensor range: its terrain line of sight to the jet gained or lost (once a
-## second; the sites' own check, IafRadar.line_of_sight through combat.gd).
+## second; the sites' own check, IafRadar.line_of_sight through combat.gd); the jet leaving the reach in sight, or the
+## unit destroyed: lost.
 func _log_masking() -> void:
 	if ai == null or ai.get("combat") == null or runtime == null:
 		return
 	var me := player_world()
 	for u in ai.combat.units.values():
-		if u.air or int(u.ent.state) >= 3 or not enemy_of_player(u.ent):
+		if u.air or not enemy_of_player(u.ent):
 			continue
 		var at: Vector3 = runtime._world_of(u.ent)
 		var reach := maxf(u.sensor_r, u.range_m)
 		var key := String(u.ent.key)
-		if reach <= 0.0 or at.distance_to(me) > reach:
-			if _log_los.has(key):
-				_log_los.erase(key)
+		if int(u.ent.state) >= 3 or reach <= 0.0 or at.distance_to(me) > reach:
+			if _log_los.get(key, false):
+				blackbox_event({"event": "masked", "key": key})
+			_log_los.erase(key)
 			continue
 		var seen: bool = ai.combat.line_of_sight(at, me)
 		if _log_los.get(key, not seen) != seen:
