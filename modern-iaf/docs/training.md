@@ -800,9 +800,9 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   `title`, `line` (`{"en", "he"}`: one line on what it trains, the lesson list's), `kind` (`day` by default, `night`,
   `check`), `items` (its graded items' ids), `emergencies` (the ones it
   teaches) and `missions` (`{jet: readable mission id}`, the mission that flies it). A check ride has `night: true`
-  when it is flown at night (check rides 3, 5 and 8). A phase with `own_check_only` (the formation phase) keeps its
-  skills to its own check ride. A lesson's key is `<phase>.<lesson>` (`pattern.overhead`).
-- `items`: each graded item's `label` and `standard` (§13.2); `comments` (`above`, `below`, each `{"en", "he"}`) and
+  when it is flown at night (check rides 3, 5 and 8). A lesson's key is `<phase>.<lesson>` (`pattern.overhead`).
+- `items`: each graded item's `label` and `standard` (§13.2); `occasion`, what a check ride's mission must give for
+  the item to be graded there (none: every sortie gives it, the start-up, the take-off and the landing); `comments` (`above`, `below`, each `{"en", "he"}`) and
   `tip` (`{"en", "he"}`), the debrief's comment and "Next time" line (§16.2), written by the phase that measures the
   item.
 - `emergencies`: each emergency's `label`, `at` (the moment its time counts from: `roll`, the take-off roll's start,
@@ -811,11 +811,31 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   hydraulic failure and the flight on the EPU, and the F-35I, which has no EPU and no central hydraulics for its
   flight controls, a landing gear fault ([research/training.md](research/training.md) §2).
 
-The course has 31 day lessons, 8 night lessons and 8 check rides. A check ride grades every item of its phase's and
-the earlier phases' lessons, without the formation phase's except in its own check ride and without an earlier phase's
-that has no lesson with a mission yet, a check ride by day also
-without the items only the night lessons grade (the night lighting), and a check ride's flight without the items only
-emergency lessons grade when none of their emergencies came (`Course::graded_items`). A jet's `airframe` names its aircraft definition, whose `course`
+The course has 31 day lessons, 8 night lessons and 8 check rides. A check ride grades the items of its phase's and the
+earlier phases' lessons that its own mission gives occasion for (`Course::items`, `course::occasion`). Its flight
+leaves out the items only emergency lessons grade when none of their emergencies came, and grades an emergency
+lesson's item when one of its emergencies came, whatever the item's occasion: the altitude held after a systems
+failure, in a ride without a level leg (`Course::graded_items`). An
+item's `occasion` is read from the mission's data:
+
+| `occasion` | The mission has | Items |
+|---|---|---|
+| `flight` | more than one jet (`start.count`) | the formation phase's |
+| `night_cards` | a night card item in `training.checklist` | the night lighting |
+| `route` | a route | the steerpoints |
+| `level_leg` | two steerpoints in a row at one altitude, neither low | the altitude held |
+| `low_leg` | two low steerpoints in a row (`agl_ft`) | the low-level height |
+| `picture` | a drone group the AWACS knows (`known`) | the AWACS check-in, the vectors |
+| `tanker` | a tanker | the refuelling's |
+| `air_targets` | drones or aggressor set-ups | the kills, the shots in reach |
+| `engagements` | aggressor set-ups | the gun's tracking |
+| `ground_targets` | ground targets | the ground-attack phase's |
+| `sam_sites` | SAM sites | the threats phase's |
+| a task | the task in `training.tasks` | the overhead pattern (`overhead`), the go-around (`go_around`), slow flight (`slow_flight`), the corner-speed turn (`corner_turn`), the timed route (`timed_route`), the ILS (`ils`) |
+
+A task is a manoeuvre of the check ride's plan that the rest of its data does not show: check ride 2 flies `overhead`
+and `go_around`, check ride 3 `timed_route` and `ils`. So check ride 7 grades no tanker item, a check ride without a
+flight no formation item, and a check ride by day no night lighting. A jet's `airframe` names its aircraft definition, whose `course`
 figures the items are measured against (§16.6). The loader refuses an item
 or emergency not in the lists, a lesson without an item (check rides excepted), a phase that does not end with its one
 check ride, and a jet without a course in `missions` or `jets`. Every standard is inferred: no published IAF
@@ -1068,14 +1088,17 @@ A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) wi
 - `training.kind` `lesson` and its rules: `end` (tests, §16.3: the lesson ends once each has failed at least once
   since the start and all hold at once), `clearances` (§3.3), `calls` (the radio calls it asks for, the
   `tower_calls` item's count), `checklist` (the card items it asks for, the `checklist_items` item's count), and
-  `time_budget_s`, `end_hold_s`, `goals` as every mission's. A check ride's emergency comes from §13.4.
+  `time_budget_s`, `end_hold_s`, `goals` as every mission's; a check ride's `tasks` (§13.1). A check ride's emergency
+  comes from §13.4, its mission is built into the library (`course.rs` `CHECK_MISSIONS`) for the screens' items. A new check ride's
+  mission is added there and to the stamps' sources (`crates/iaf-setup` `build.rs`, `stamp.rs`); the loader refuses a
+  check ride whose mission is missing.
 
 **The flight.** `sim_flight.gd` scores a lesson every 3 s from its start (`IafTraining.score`,
 `training::lesson`): it passes when its end came within `time_budget_s`, nothing failed (§3.0) and no item is
 Unsatisfactory; an end with an item Unsatisfactory fails it at once (`item_unsat`): the flight flies on
 `end_hold_s`, then the debrief. Before its end it goes on (`lesson_not_done`) until the budget. The scorer reads the end from the recording (`training::end_at`); the
 recorder's version 2 has the `power` column for `power_off` (0 none, 1 the battery, 2 the displays up). The record's
-`graded` holds each of the lesson's course items (§13: a check ride's all, but a night lesson's by day and an emergency lesson's when none of its emergencies came: `Course::graded_items`) with its standard, what was flown, the gap
+`graded` holds each of the lesson's course items (§13: a check ride's those its mission gives occasion for, but an emergency lesson's when none of its emergencies came: `Course::graded_items`) with its standard, what was flown, the gap
 and the grade, and the lesson's grade counts them; `at`, where it was flown (the engine frame, the sample its value
 comes from; null for an item of the whole flight), the debrief's pin; `comment`, the instructor's comment (the item's
 `comments.above` when Above average, `comments.below` when Below average or Unsatisfactory, none when Average) and

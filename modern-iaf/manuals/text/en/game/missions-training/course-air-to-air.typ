@@ -11,7 +11,7 @@
   [7.4 Defensive BFM], [Surviving a fighter at your six o'clock and turning the fight round.], [Times shot down; the highest load.],
   [7.5 Against enemy types], [The BVR fight and the head-on pass against a MiG-29A.], [Targets shot down; times shot down.],
   [7.6 At night], [The drone intercept and a BVR fight by night.], [Targets shot down; shots inside the missile's reach.],
-  [7.7 Check ride 7], [Everything of phases 1 to 7: BVR, offensive and defensive engagements.], [The items of phases 1 to 7, as every check ride (@course-check).],
+  [7.7 Check ride 7], [Everything of phases 1 to 7: BVR, offensive and defensive engagements.], [The items of phases 1 to 7 that it flies (@course-check).],
 )
 
 #idx("Check ride 7")Check ride 7 is flown by day, with no instructor's calls and no switch highlights; the #term("notebook") is there as always. One emergency already taught may come, unannounced. How each lesson is graded is in @course-grades.

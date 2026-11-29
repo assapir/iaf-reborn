@@ -22,4 +22,4 @@ Each item is graded against its standard, with the jet's own figures. The emerge
 
 === Check ride 2 <pattern-check>
 
-#idx("Check ride")The instructor gives the briefing and the #term("debrief") only: no calls and no switch highlights in flight; the notebook stays with you. One emergency already taught (an engine fire on the roll or in flight, or a flameout) may come at a random time, unannounced. The ride grades the items of phases 1 and 2, but not the night lesson's, since it is flown by day, and an emergency's items only when that emergency came.
+#idx("Check ride")The instructor gives the briefing and the #term("debrief") only: no calls and no switch highlights in flight; the notebook stays with you. One emergency already taught (an engine fire on the roll or in flight, or a flameout) may come at a random time, unannounced. The ride grades the items of phases 1 and 2 that it flies (@course-check): not the night lighting, since it is flown by day, nor slow flight and the corner speed, which its plan does not fly; an emergency's items only when that emergency came.

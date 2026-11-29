@@ -21,6 +21,86 @@ const LESSONS: &[(&str, &str)] = &[
     ("air_to_air", include_str!("../../../modern-iaf/data/training/lessons/air_to_air.json")),
 ];
 
+/// The check rides' missions (`modern-iaf/data/missions`), by readable id: what each gives occasion for decides the
+/// items it grades (`Course::items`), on the screens as in the flight. A check ride's new mission is added here.
+const CHECK_MISSIONS: &[(&str, &str)] = &[
+    ("f16d_ground_check", include_str!("../../../modern-iaf/data/missions/f16d_ground_check.json")),
+    ("f16i_ground_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_check.json")),
+    ("f35i_ground_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_check.json")),
+    ("f16d_pattern_check", include_str!("../../../modern-iaf/data/missions/f16d_pattern_check.json")),
+    ("f16i_pattern_check", include_str!("../../../modern-iaf/data/missions/f16i_pattern_check.json")),
+    ("f35i_pattern_check", include_str!("../../../modern-iaf/data/missions/f35i_pattern_check.json")),
+    ("f16d_navigation_check", include_str!("../../../modern-iaf/data/missions/f16d_navigation_check.json")),
+    ("f16i_navigation_check", include_str!("../../../modern-iaf/data/missions/f16i_navigation_check.json")),
+    ("f35i_navigation_check", include_str!("../../../modern-iaf/data/missions/f35i_navigation_check.json")),
+    ("f16d_formation_check", include_str!("../../../modern-iaf/data/missions/f16d_formation_check.json")),
+    ("f16i_formation_check", include_str!("../../../modern-iaf/data/missions/f16i_formation_check.json")),
+    ("f35i_formation_check", include_str!("../../../modern-iaf/data/missions/f35i_formation_check.json")),
+    ("f16d_control_check", include_str!("../../../modern-iaf/data/missions/f16d_control_check.json")),
+    ("f16i_control_check", include_str!("../../../modern-iaf/data/missions/f16i_control_check.json")),
+    ("f35i_control_check", include_str!("../../../modern-iaf/data/missions/f35i_control_check.json")),
+    ("f16d_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16d_air_to_air_check.json")),
+    ("f16i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16i_air_to_air_check.json")),
+    ("f35i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f35i_air_to_air_check.json")),
+];
+
+/// The tasks a mission's plan flies that its data does not show otherwise (`training.tasks`): the occasion of the items
+/// only such a task gives (an item's `occasion`).
+pub const TASKS: [&str; 6] = ["overhead", "go_around", "slow_flight", "corner_turn", "timed_route", "ils"];
+
+/// The occasions read from a mission's own data (`occasion`).
+const OCCASIONS: [&str; 11] = [
+    "flight",
+    "night_cards",
+    "route",
+    "level_leg",
+    "low_leg",
+    "picture",
+    "tanker",
+    "air_targets",
+    "engagements",
+    "ground_targets",
+    "sam_sites",
+];
+
+/// The card items that set the cockpit for the night (data/checklists: the F-16s' interior lights, the F-35I's HMD),
+/// graded as the night lighting (`night_lighting`).
+pub const NIGHT_ITEMS: [&str; 2] = ["interior_lights", "hmd_night"];
+
+/// Mission `m` gives occasion for `what` (an item's `occasion`, training.md §13): a flight of more than one jet
+/// (`flight`), the night cards asked (`night_cards`), a route (`route`), a leg between two steerpoints at one altitude,
+/// neither low (`level_leg`; as the altitude's measure), a leg between two low steerpoints (`low_leg`), a group the
+/// AWACS calls (`picture`: a drone `known`), a tanker, drones or aggressor set-ups to shoot (`air_targets`), aggressor
+/// set-ups (`engagements`), ground targets, SAM sites; else a task of its plan (`training.tasks`, `TASKS`).
+pub fn occasion(m: &Value, what: &str) -> bool {
+    fn list(v: &Value) -> &[Value] {
+        v.as_array().map_or(&[], Vec::as_slice)
+    }
+    let route = list(&m["route"]);
+    let low = |p: &Value| p["agl_ft"].is_number();
+    let alt = |p: &Value| p["alt_m"].as_f64().unwrap_or(0.0);
+    match what {
+        "flight" => m["start"]["count"].as_u64().unwrap_or(1) > 1,
+        "night_cards" => list(&m["training"]["checklist"]).iter().any(|i| NIGHT_ITEMS.iter().any(|n| i == n)),
+        "route" => !route.is_empty(),
+        "level_leg" => route.windows(2).any(|w| level_leg([low(&w[0]), low(&w[1])], [alt(&w[0]), alt(&w[1])])),
+        "low_leg" => route.windows(2).any(|w| low(&w[0]) && low(&w[1])),
+        "picture" => list(&m["drones"]).iter().any(|d| d["known"] == true),
+        "tanker" => m["tanker"].is_object(),
+        "air_targets" => !list(&m["drones"]).is_empty() || occasion(m, "engagements"),
+        "engagements" => !list(&m["aggressor"]["setups"]).is_empty(),
+        "ground_targets" => !list(&m["targets"]).is_empty(),
+        "sam_sites" => !list(&m["sam_sites"]).is_empty(),
+        task => list(&m["training"]["tasks"]).iter().any(|t| t == task),
+    }
+}
+
+/// A leg between two steerpoints (`low`: each flown low, `agl_ft`; `alt_m`: each one's altitude) is flown level: at
+/// one altitude, neither low. The altitude's measure grades such legs (`training.rs` `Nav`).
+pub fn level_leg(low: [bool; 2], alt_m: [f64; 2]) -> bool {
+    !low[0] && !low[1] && (alt_m[0] - alt_m[1]).abs() < 30.0
+}
+
 /// The briefing's sections in their order (training-plan.md §2.2): each a list of paragraphs.
 pub const SECTIONS: [&str; 8] =
     ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"];
@@ -200,8 +280,6 @@ pub struct Lesson {
 pub struct Phase {
     pub id: String,
     pub title: Value,
-    /// Its skills appear only in its own check ride (the formation phase).
-    pub own_check_only: bool,
     pub lessons: Vec<Lesson>,
 }
 
@@ -226,6 +304,8 @@ impl Emergency {
 pub struct Item {
     pub label: Value,
     pub standard: Standard,
+    /// What a check ride's mission must give for the item to be graded there (`occasion`); None: every sortie gives it.
+    pub occasion: Option<String>,
     /// The instructor's comments on the item flown (`{"above", "below"}`, each `{"en", "he"}`: Above average; Below
     /// average or Unsatisfactory) and what to do next time (`tip`, `{"en", "he"}`); None for an item its phase has not
     /// written them for yet.
@@ -470,7 +550,14 @@ impl Course {
                 for k in ["above", "below"] {
                     text(&comments.as_ref().map_or(Value::Null, |c| c[k].clone()), k).transpose()?;
                 }
-                Ok((id.clone(), Item { label: label(&i["label"], id)?, standard, comments, tip }))
+                let occasion = i["occasion"].as_str().map(String::from);
+                if let Some(o) = &occasion {
+                    ensure!(
+                        OCCASIONS.contains(&o.as_str()) || TASKS.contains(&o.as_str()),
+                        "item {id}: \"occasion\" {o} is no occasion"
+                    );
+                }
+                Ok((id.clone(), Item { label: label(&i["label"], id)?, standard, occasion, comments, tip }))
             })
             .collect::<Result<Vec<_>>>()?;
         let emergencies = v["emergencies"]
@@ -519,8 +606,15 @@ impl Course {
                     missions = m.clone();
                 }
                 check_content(&key, &content, &v["jets"], kind == Kind::Check)?;
-                for jet in missions.keys() {
+                for (jet, m) in &missions {
                     ensure!(v["jets"][jet].is_object(), "{key}: \"missions\" names {jet}, no jet of the course");
+                    if kind == Kind::Check {
+                        let m = check_mission(m.as_str().unwrap_or(""))
+                            .with_context(|| format!("{key}: mission {m} is not in CHECK_MISSIONS"))?;
+                        for t in m["training"]["tasks"].as_array().into_iter().flatten() {
+                            ensure!(TASKS.iter().any(|k| t == k), "{key} {jet}: \"tasks\" {t} is no task");
+                        }
+                    }
                 }
                 lessons.push(Lesson {
                     night: kind == Kind::Night || l["night"] == true,
@@ -539,12 +633,7 @@ impl Course {
                     && lessons.iter().filter(|l| l.kind == Kind::Check).count() == 1,
                 "{pid}: a phase ends with its one check ride"
             );
-            phases.push(Phase {
-                title: label(&p["title"], &pid)?,
-                own_check_only: p["own_check_only"] == true,
-                id: pid,
-                lessons,
-            });
+            phases.push(Phase { title: label(&p["title"], &pid)?, id: pid, lessons });
         }
         for (id, j) in v["jets"].as_object().context("\"jets\"")? {
             label(&j["name"], &format!("jet {id}: \"name\""))?;
@@ -600,51 +689,56 @@ impl Course {
         self.items.iter().find(|i| i.0 == id).map(|i| &i.1)
     }
 
-    /// A lesson's graded items. A check ride's: every item of this phase's and the earlier phases' lessons, in course
-    /// order, without a phase's whose skills appear only in its own check ride (the formation phase) and an earlier
-    /// phase's that has no flights yet (no lesson with a mission: nothing taught to grade); a day check ride also without
-    /// the items only the night lessons grade (the night lighting).
-    pub fn items(&self, phase: usize, lesson: usize) -> Vec<String> {
+    /// A lesson's graded items. A check ride's, flown as mission `mission`: every item of this phase's and the earlier
+    /// phases' lessons, in course order, that the mission gives occasion for (the item's `occasion`, `occasion`: the
+    /// formation's items only with a flight, the tanker's only with a tanker, the night lighting only with the night
+    /// cards, an overhead pattern only when its plan flies one). Another lesson's: its own items.
+    pub fn items(&self, phase: usize, lesson: usize, mission: &Value) -> Vec<String> {
+        self.ride_items(phase, lesson, |i| self.given(i, mission))
+    }
+
+    /// Mission `mission` gives occasion for item `id` (its `occasion`; none: every sortie).
+    fn given(&self, id: &str, mission: &Value) -> bool {
+        self.item(id).is_some_and(|x| x.occasion.as_ref().is_none_or(|o| occasion(mission, o)))
+    }
+
+    /// A lesson's own items; a check ride's, the items of its phase's and the earlier phases' lessons that `keep`
+    /// keeps, in course order.
+    fn ride_items(&self, phase: usize, lesson: usize, keep: impl Fn(&String) -> bool) -> Vec<String> {
         let l = &self.phases[phase].lessons[lesson];
         if l.kind != Kind::Check {
             return l.items.clone();
         }
         let mut out: Vec<String> = vec![];
-        let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons);
-        let night_only = |i: &String| !lessons().any(|x| x.kind == Kind::Day && x.items.contains(i));
-        for (pi, p) in self.phases[..=phase].iter().enumerate() {
-            if pi != phase && (p.own_check_only || p.lessons.iter().all(|x| x.missions.is_empty())) {
-                continue;
-            }
-            for i in p.lessons.iter().flat_map(|x| &x.items) {
-                if !out.contains(i) && (l.night || !night_only(i)) {
-                    out.push(i.clone());
-                }
+        for i in self.phases[..=phase].iter().flat_map(|p| &p.lessons).flat_map(|x| &x.items) {
+            if !out.contains(i) && keep(i) {
+                out.push(i.clone());
             }
         }
         out
     }
 
-    /// The items a flight of lesson (`phase`, `lesson`) is graded on, with `failures` the flight's failures (their
-    /// flight ids, `iaf_flight::sixdof::failures::Failure::id`, and whether each came on the ground): `items`, without,
-    /// in a check ride, the items only emergency lessons grade when none of those lessons' emergencies came (an
-    /// emergency of the take-off roll comes on the ground, one of the flight in the air).
-    pub fn graded_items(&self, phase: usize, lesson: usize, failures: &[(&str, bool)]) -> Vec<String> {
-        let items = self.items(phase, lesson);
-        if self.phases[phase].lessons[lesson].kind != Kind::Check {
-            return items;
-        }
+    /// The items a flight of lesson (`phase`, `lesson`) as mission `mission` is graded on, with `failures` the flight's
+    /// failures (their flight ids, `iaf_flight::sixdof::failures::Failure::id`, and whether each came on the ground):
+    /// in a check ride, an item of a lesson without emergencies when the mission gives its occasion (`items`), one of an
+    /// emergency lesson when one of that lesson's emergencies came (an emergency of the take-off roll comes on the
+    /// ground, one of the flight in the air).
+    pub fn graded_items(&self, phase: usize, lesson: usize, mission: &Value, failures: &[(&str, bool)]) -> Vec<String> {
         let came = |e: &String| {
             let roll = self.emergency(e).is_some_and(|x| x.at == "roll");
             iaf_flight::sixdof::failures::from_course(e, "airborne", 0.0, 0)
                 .is_some_and(|(f, _)| failures.contains(&(f.id(), roll)))
         };
         let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons);
-        // An item is given when a lesson grading it teaches no emergency, or one of its emergencies came.
+        // An item is given when a lesson grading it teaches no emergency and the mission gives its occasion, or one of
+        // the lesson's emergencies came (a failure's altitude held, without a level leg).
         let given = |i: &String| {
-            lessons().any(|x| x.items.contains(i) && (x.emergencies.is_empty() || x.emergencies.iter().any(came)))
+            lessons().any(|x| {
+                x.items.contains(i)
+                    && if x.emergencies.is_empty() { self.given(i, mission) } else { x.emergencies.iter().any(came) }
+            })
         };
-        items.into_iter().filter(given).collect()
+        self.ride_items(phase, lesson, given)
     }
 
     /// Item `id` is graded by emergency lessons only, in phases up to `phase`: a check ride leaves it out when the
@@ -708,8 +802,9 @@ impl Course {
                     .iter()
                     .enumerate()
                     .map(|(li, l)| {
+                        let mission = l.missions.get(jet).and_then(Value::as_str).and_then(check_mission);
                         let items: Vec<Value> = self
-                            .items(pi, li)
+                            .items(pi, li, mission.unwrap_or(&Value::Null))
                             .iter()
                             .filter_map(|id| {
                                 let i = self.item(id)?;
@@ -813,6 +908,15 @@ pub fn lesson_execution(mission: &Value) -> Vec<Value> {
         return vec![];
     };
     for_jet(&c.phases[p].lessons[l].content["briefing"]["execution"], jet, j).as_array().cloned().unwrap_or_default()
+}
+
+/// The check ride's mission of readable id `id` built into the library (`CHECK_MISSIONS`).
+pub fn check_mission(id: &str) -> Option<&'static Value> {
+    static M: OnceLock<Vec<(&str, Value)>> = OnceLock::new();
+    let all = M.get_or_init(|| {
+        CHECK_MISSIONS.iter().map(|(k, t)| (*k, serde_json::from_str(t).expect("a check ride's mission"))).collect()
+    });
+    all.iter().find(|m| m.0 == id).map(|m| &m.1)
 }
 
 /// The course data built into the library (`modern-iaf/data/training/course.json`).
@@ -970,34 +1074,97 @@ mod tests {
         }
     }
 
-    #[test]
-    fn check_rides_cover_the_phases_so_far_and_formation_only_its_own() {
+    /// Check ride `key` grades `want` and the emergency's items in every jet, no emergency come: the items its mission
+    /// gives occasion for, each one its plan (its briefing) flies, so a sortie that flies the plan can pass it (an item
+    /// not flown is Unsatisfactory).
+    fn ride(key: &str, want: &[&[&str]]) {
         let c = course();
-        let (p2, l2) = c.find("pattern.check").unwrap();
-        let ride2 = c.items(p2, l2);
-        assert!(ride2.contains(&"startup_time".to_string()) && ride2.contains(&"touchdown_distance".to_string()));
-        let (p1, l1) = c.find("ground.check").unwrap();
-        assert!(!c.items(p1, l1).contains(&"night_lighting".to_string()), "a day check ride grades no night item");
-        let (p3, l3) = c.find("navigation.check").unwrap();
-        assert!(c.items(p3, l3).contains(&"night_lighting".to_string()), "a night check ride does");
-        assert!(!ride2.contains(&"steerpoint_miss".to_string()));
-        let (p4, l4) = c.find("formation.check").unwrap();
-        assert!(c.items(p4, l4).contains(&"formation_position".to_string()));
-        let (p5, l5) = c.find("ground_attack.check").unwrap();
-        let ride5 = c.items(p5, l5);
-        assert!(!ride5.contains(&"formation_position".to_string()) && ride5.contains(&"bomb_miss".to_string()));
-        // Check rides 6 and 7 can pass: each item they grade is one a lesson with a flight grades (an unflown item is
-        // Unsatisfactory); an earlier phase without missions (ground attack until its lessons fly) adds none.
-        let flown = |p: &Phase| p.lessons.iter().any(|x| !x.missions.is_empty());
-        for key in ["control.check", "air_to_air.check"] {
-            let (p, l) = c.find(key).unwrap();
-            let ride = c.items(p, l);
-            let flies = |i: &String| {
-                c.phases[..=p].iter().filter(|q| flown(q)).any(|q| q.lessons.iter().any(|x| x.items.contains(i)))
-            };
-            assert!(!ride.is_empty() && ride.iter().all(flies), "{key}: {ride:?}");
-            assert_eq!(ride.contains(&"bomb_miss".to_string()), flown(&c.phases[p5]), "{key}");
+        let (p, l) = c.find(key).unwrap();
+        let missions = &c.phases[p].lessons[l].missions;
+        assert_eq!(missions.len(), 3, "{key}: a mission per jet");
+        let mut want: Vec<&str> = want.concat();
+        want.sort();
+        for (jet, m) in missions {
+            let m = check_mission(m.as_str().unwrap()).unwrap();
+            let mut got = c.graded_items(p, l, m, &[]);
+            got.sort();
+            assert_eq!(got, want, "{key} {jet}");
         }
+    }
+
+    /// Phase 1's start-up, cards, tower calls and taxi.
+    const GROUND: &[&str] = &["checklist_items", "tower_calls", "startup_time", "ins_aligned", "taxi_speed"];
+    /// A sortie's take-off, landing and load.
+    const SORTIE: &[&str] = &[
+        "max_centreline_offset",
+        "liftoff_speed_error",
+        "gear_up_time",
+        "touchdown_distance",
+        "sink_rate",
+        "final_aoa_error",
+        "landing_centreline",
+        "max_g",
+    ];
+
+    /// By day: no night lighting.
+    #[test]
+    fn check_ride_1_grades_the_ground_phase() {
+        ride("ground.check", &[GROUND]);
+    }
+
+    /// The overhead pattern and the go-around of its plan; its level turns at 45° of bank give no corner speed, and it
+    /// flies no slow flight.
+    #[test]
+    fn check_ride_2_grades_the_pattern_it_flies() {
+        ride("pattern.check", &[GROUND, SORTIE, &["pattern_altitude_error", "go_around_height"]]);
+    }
+
+    /// At night: the night lighting; the timed route at altitude and low, the ILS to the landing.
+    #[test]
+    fn check_ride_3_grades_the_night_route_and_the_ils() {
+        let nav = [
+            "steerpoint_miss",
+            "altitude_error",
+            "time_on_target",
+            "low_level_height_error",
+            "localizer_deviation",
+            "glideslope_deviation",
+            "approach_speed_error",
+        ];
+        ride("navigation.check", &[GROUND, &["night_lighting"], SORTIE, &nav]);
+    }
+
+    /// The four-ship: the formation's items; the box of steerpoints at one altitude.
+    #[test]
+    fn check_ride_4_grades_the_formation() {
+        let four = ["formation_position", "rejoin_time", "flight_commands", "flight_landed"];
+        ride("formation.check", &[GROUND, SORTIE, &["steerpoint_miss", "altitude_error"], &four]);
+    }
+
+    /// The AWACS picture and the tanker; no flight, so no formation item, and its climbing route no level leg.
+    #[test]
+    fn check_ride_6_grades_the_controller_and_the_tanker() {
+        let control =
+            ["awacs_checkin", "vector_heading_error", "tanker_contact_time", "tanker_disconnects", "fuel_taken"];
+        ride("control.check", &[GROUND, SORTIE, &["steerpoint_miss"], &control]);
+    }
+
+    /// A systems failure in check ride 6 brings the altitude held after it, though the ride's route has no level leg.
+    #[test]
+    fn a_failure_brings_its_lessons_items_without_their_occasion() {
+        let c = course();
+        let (p, l) = c.find("control.check").unwrap();
+        let m = check_mission("f16i_control_check").unwrap();
+        let has = |f: &[(&str, bool)]| c.graded_items(p, l, m, f).contains(&"altitude_error".to_string());
+        let (hyd, _) = iaf_flight::sixdof::failures::from_course("hydraulic", "airborne", 0.0, 0).unwrap();
+        assert!(!has(&[]) && has(&[(hyd.id(), false)]));
+    }
+
+    /// Red 1's three engagements; no tanker and no picture, so neither's items.
+    #[test]
+    fn check_ride_7_grades_the_fight() {
+        let fight = ["targets_killed", "shots_in_reach", "times_killed", "tracking_time"];
+        ride("air_to_air.check", &[GROUND, SORTIE, &["steerpoint_miss", "altitude_error"], &fight]);
     }
 
     /// The overhead break of training.md §16.5 is a diagram the loader takes; a pin missing or a point off the frame
@@ -1024,15 +1191,16 @@ mod tests {
         assert!(c.is_check_ride("pattern.check") && !c.is_check_ride("pattern.overhead") && !c.is_check_ride("x.y"));
         let (p, l) = c.find("pattern.check").unwrap();
         let has = |v: &[String], i: &str| v.iter().any(|x| x == i);
-        let calm = c.graded_items(p, l, &[]);
+        let m = check_mission("f16i_pattern_check").unwrap();
+        let calm = c.graded_items(p, l, m, &[]);
         assert!(has(&calm, "touchdown_distance") && has(&calm, "startup_time"));
         assert!(!has(&calm, "night_lighting"), "a day ride: no night lesson's items");
         assert!(!has(&calm, "fire_throttle_time") && !has(&calm, "airstart_done"), "no emergency came");
-        let roll = c.graded_items(p, l, &[("engine_fire", true)]);
+        let roll = c.graded_items(p, l, m, &[("engine_fire", true)]);
         assert!(has(&roll, "fire_throttle_time") && has(&roll, "abort_stopped") && !has(&roll, "airstart_done"));
         assert!(c.emergency_only(p, "abort_stopped") && !c.emergency_only(p, "touchdown_distance"));
         let (p, l) = c.find("pattern.engine_fire").unwrap();
-        assert_eq!(c.graded_items(p, l, &[]), c.items(p, l), "a lesson grades its own items");
+        assert_eq!(c.graded_items(p, l, m, &[]), c.items(p, l, m), "a lesson grades its own items");
         assert!(c.figures("f35i").is_some_and(|f| f.final_aoa_deg == 13.0) && c.figures("f15").is_none());
     }
 

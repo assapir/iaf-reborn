@@ -1600,9 +1600,6 @@ const FORMATION_IN_M: f64 = 50.0;
 pub const END_TESTS: [&str; 9] =
     ["power_off", "engine_off", "idle", "aligned", "parked", "item", "called", "flight_landed", "tanker"];
 
-/// The card items that set the cockpit for the night (data/checklists: the F-16s' interior lights, the F-35I's HMD).
-const NIGHT_ITEMS: [&str; 2] = ["interior_lights", "hmd_night"];
-
 /// Parked: on the ground, stopped, within this of the spot the flight started from, m (inferred: a shelter's pad).
 pub const PARKED_M: f64 = 30.0;
 
@@ -1693,7 +1690,7 @@ fn lesson(
     let came = &came_at;
     let came: Vec<(&str, bool)> = came.iter().map(|x| (x.0.as_str(), f.samples[x.1].on_ground)).collect();
     let graded = c
-        .graded_items(p, l, &came)
+        .graded_items(p, l, mission, &came)
         .into_iter()
         .filter_map(|id| {
             let i = c.item(&id)?;
@@ -1831,7 +1828,8 @@ fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -
         }
         // The night lesson's lighting items (data/checklists' lesson-only items) the lesson asks for, all ticked.
         "night_lighting" => {
-            let asked: Vec<&String> = r.checklist.iter().filter(|i| NIGHT_ITEMS.contains(&i.as_str())).collect();
+            let asked: Vec<&String> =
+                r.checklist.iter().filter(|i| course::NIGHT_ITEMS.contains(&i.as_str())).collect();
             whole((!asked.is_empty()).then(|| if asked.iter().all(|i| ticked(i)) { 1.0 } else { 0.0 }))
         }
         // ponytail: every sample on the ground counts; a lesson with a take-off roll needs the roll left out.
@@ -2071,11 +2069,20 @@ impl Nav {
                 } else {
                     let level = |k: &usize| {
                         let (a, b) = (&self.route[k - 1], &self.route[*k]);
-                        a.agl_ft.is_none() && b.agl_ft.is_none() && (a.alt_m - b.alt_m).abs() < 30.0
+                        course::level_leg([a.agl_ft.is_some(), b.agl_ft.is_some()], [a.alt_m, b.alt_m])
                     };
+                    // A lesson's fight (the aggressor's round, its `fight` event) ends the route's legs.
+                    let fight = f
+                        .events
+                        .iter()
+                        .find(|e| e["event"] == "fight" && e["state"] == "on")
+                        .and_then(|e| e["t"].as_f64())
+                        .unwrap_or(f64::INFINITY);
                     worst(&mut (1..passes.len()).filter(level).flat_map(|k| {
                         let alt = self.route[k].alt_m;
-                        leg(k).map(move |i| ((s[i].alt_m.unwrap_or(0.0) - alt) * FT_PER_M, i))
+                        leg(k)
+                            .filter(move |&i| s[i].t < fight)
+                            .map(move |i| ((s[i].alt_m.unwrap_or(0.0) - alt) * FT_PER_M, i))
                     }))
                 }
             }
@@ -3139,6 +3146,15 @@ mod tests {
         let get = |id: &str, came: &[(String, usize)]| nav.measure(&f, id, came).unwrap().0.unwrap();
         assert!((get("steerpoint_miss", &[]) - 300.0 / 1852.0).abs() < 0.01, "{}", get("steerpoint_miss", &[]));
         assert!((get("altitude_error", &[]) - 50.0 * FT_PER_M).abs() < 1.0, "{}", get("altitude_error", &[]));
+        // A fight on the leg (check ride 7's, 5,000 ft lower) ends it: the altitude is graded up to the fight.
+        let mid = f.samples.len() / 2;
+        let fight = json!({"event": "fight", "state": "on", "t": f.samples[mid].t});
+        let mut fought = Flight { samples: f.samples.clone(), events: vec![fight], ..Default::default() };
+        for x in &mut fought.samples[mid..] {
+            x.alt_m = Some(4572.0 - 1524.0);
+        }
+        let a = nav.measure(&fought, "altitude_error", &[]).unwrap().0.unwrap();
+        assert!((a - 50.0 * FT_PER_M).abs() < 1.0, "{a}");
         assert!((get("time_on_target", &[]) - 10.0).abs() < 3.0, "{}", get("time_on_target", &[]));
         assert!(nav.measure(&f, "low_level_height_error", &[]).unwrap().0.is_none(), "no low leg in 3.1");
         // Lesson 3.3's final.

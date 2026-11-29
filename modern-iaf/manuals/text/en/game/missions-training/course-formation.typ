@@ -30,4 +30,4 @@ A lesson ends when you are parked with the engine off and every jet of the fligh
 
 === Check ride 4 <formation-check>
 
-#idx("Check ride 4")Check ride 4 grades the formation items above and every item of phases 1 to 3. The instructor gives the briefing and the #term("debrief", shown: "debrief") only: no calls in flight and no switch highlights; the #term("notebook", shown: "notebook") stays open to you. One emergency you have already been taught may come at any time, unannounced.
+#idx("Check ride 4")Check ride 4 grades the formation items above and the items of phases 1 to 3 that it flies (@course-check). The instructor gives the briefing and the #term("debrief", shown: "debrief") only: no calls in flight and no switch highlights; the #term("notebook", shown: "notebook") stays open to you. One emergency you have already been taught may come at any time, unannounced.

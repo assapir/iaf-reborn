@@ -49,4 +49,4 @@ The Training screens show your best grade in each lesson. The #scr("pilot") scre
 
 - From check ride 2 on, one emergency you have already been taught may come at a random time, unannounced. Its steps are on the notebook's #scr("nb_emergency") tab.
 - Check rides 3, 5 and 8 are flown at night, the others by day.
-- A check ride grades the items of its phase and of the earlier phases. It leaves out the formation phase's items (check ride 4 grades them), the night lighting in a check ride by day, and an emergency's items when that emergency did not come.
+- A check ride grades the items of its phase and of the earlier phases that its sortie flies: the tanker's items only with a tanker, the formation phase's only in a formation (check ride 4), the night lighting only at night, a manoeuvre such as the overhead pattern only when the briefing asks for it, and an emergency's items only when that emergency came.

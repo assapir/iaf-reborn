@@ -20,4 +20,4 @@ Each item is graded against its standard. The failures' steps are on the noteboo
 
 === Check ride 3 <navigation-check>
 
-#idx("Check ride")The instructor gives the briefing and the #term("debrief") only: no calls and no switch highlights in flight; the notebook stays with you. The ride flies at night: two steerpoints at altitude, two at low level, the two fixes and the ILS. One emergency already taught (from phases 2 and 3) may come at a random time, unannounced. The ride grades the items of phases 1 to 3, the night lighting included, and an emergency's items only when that emergency came.
+#idx("Check ride")The instructor gives the briefing and the #term("debrief") only: no calls and no switch highlights in flight; the notebook stays with you. The ride flies at night: two steerpoints at altitude, two at low level, the two fixes and the ILS. One emergency already taught (from phases 2 and 3) may come at a random time, unannounced. The ride grades the items of phases 1 to 3 that it flies (@course-check), the night lighting included, and an emergency's items only when that emergency came.

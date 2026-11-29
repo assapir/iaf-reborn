@@ -86,7 +86,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   briefing's eight sections, the notebook's Lesson tab and the instructor's calls in English and Hebrew; lesson 2.2's
   F-16 calls are the A136 script. Their items are measured from the recording against the jet's figures in its aircraft
   definition (the take-off speed, the final's AoA, the slow flight, the corner speed). A check ride plans its
-  unannounced emergency and grades only the night and emergency items its flight gave occasion for. Lesson 2.5 has two
+  unannounced emergency and grades only the items its mission gives occasion for (training.md §13.1: a tanker's items
+  with a tanker, the formation's with a flight, the night lighting at night) and the emergency items its flight gave
+  occasion for. Lesson 2.5 has two
   engine fires. The F-35I's instructor joins after the take-off and leads lesson 2.2's pattern. Nine manoeuvre
   diagrams (the overhead break, the go-around, the flameout pattern …) as data. Since 2026-11-29 each runway end has
   its circuit side (`data/circuits.json`, [training.md](training.md) §14.1: Nevatim's circuit south of its runways,
