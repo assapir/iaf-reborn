@@ -1494,7 +1494,7 @@ the systems failures add their steps there.
 
 | Item | Flown value |
 |------|-------------|
-| `steerpoint_miss` | the largest distance of a pass from its steerpoint, NM |
+| `steerpoint_miss` | the largest distance of a pass from its steerpoint, NM; a target steerpoint (`target`, a strike's aim released on from afar, as lesson 8.3's site) is left out |
 | `time_on_target` | the time from steerpoint 1's pass to the last's, less the planned time (each leg at the speed of the steerpoint it flies to), s |
 | `altitude_error` | after a failure in the air: the largest change of altitude in its first minute, ft; else on the legs between two steerpoints at one altitude, neither low, the largest difference from it, ft; the 1 NM round each steerpoint left out |
 | `low_level_height_error` | on the legs between two low steerpoints, the largest difference of the height above the ground from the leg's `agl_ft`, ft; the 1 NM round each steerpoint left out |

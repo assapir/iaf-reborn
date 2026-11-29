@@ -2091,13 +2091,15 @@ pub const APPROACH_KT: f64 = 300.0;
 const STBY_AOA_DEG: f64 = 12.0;
 const STBY_KT: [f64; 2] = [240.0, 650.0];
 
-/// A steerpoint of the mission's route: its place in the engine frame, its altitude (m), its planned speed (km/h)
-/// and, on a low-level leg, the height above the ground it is flown at (`agl_ft`, ft).
+/// A steerpoint of the mission's route: its place in the engine frame, its altitude (m), its planned speed (km/h),
+/// on a low-level leg the height above the ground it is flown at (`agl_ft`, ft), and whether it is the route's target
+/// (`target`: a strike's aim, released on from afar, not overflown).
 struct Steer {
     at: [f64; 2],
     alt_m: f64,
     kmh: f64,
     agl_ft: Option<f64>,
+    target: bool,
 }
 
 /// The mission's route and runway for the navigation phase's items (training.md §16.10), and the field's elevation (m).
@@ -2120,6 +2122,7 @@ impl Nav {
                 alt_m: p["alt_m"].as_f64().unwrap_or(0.0),
                 kmh: p["speed_kmh"].as_f64().unwrap_or(0.0),
                 agl_ft: p["agl_ft"].as_f64(),
+                target: p["target"].as_bool().unwrap_or(false),
             });
         }
         let runway = match mission["runway"].as_str() {
@@ -2181,7 +2184,14 @@ impl Nav {
                 .filter(move |&i| self.route.iter().all(|p| (s[i].x - p.at[0]).hypot(s[i].y - p.at[1]) > STEER_TURN_M))
         };
         let v = match id {
-            "steerpoint_miss" if !self.route.is_empty() => worst(&mut passes.iter().map(|&(i, d)| (d / 1852.0, i))),
+            // A target steerpoint is released on from afar (lesson 8.3's site), so its miss is not graded.
+            "steerpoint_miss" if !self.route.is_empty() => worst(
+                &mut passes
+                    .iter()
+                    .enumerate()
+                    .filter(|(k, _)| !self.route[*k].target)
+                    .map(|(_, &(i, d))| (d / 1852.0, i)),
+            ),
             "time_on_target" if whole => {
                 let (a, b) = (passes[0].0, passes[passes.len() - 1].0);
                 (Some(s[b].t - s[a].t - self.planned_s()), Some(b))
@@ -3294,6 +3304,38 @@ mod tests {
 
     fn value(d: &Debrief, id: &str) -> f64 {
         d.items.iter().find(|i| i.id == id).and_then(|i| i.value).unwrap_or(f64::NAN)
+    }
+
+    /// Check ride 8's route (training.md §16.13): steerpoint 1 passed 300 m off, then the run-in towards the site,
+    /// the release 12 km out and the turn away: the target steerpoint's 12 km is no miss, steerpoint 1's 300 m is.
+    #[test]
+    fn a_target_steerpoint_is_no_miss() {
+        let ab = airbases();
+        let m = mission("f16i_threats_check");
+        let ground =
+            Sample { alt_m: Some(648.0), agl_m: Some(0.0), on_ground: true, engine: true, ..Default::default() };
+        let mut f = Flight { samples: vec![ground.clone()], ..Default::default() };
+        let pts: Vec<[f64; 2]> = m["route"].as_array().unwrap().iter().map(|p| sim::place(p, "t").unwrap()).collect();
+        let (a, b) = (pts[0], pts[1]);
+        let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+        let air = Sample { on_ground: false, agl_m: Some(7000.0), alt_m: Some(7600.0), ..ground.clone() };
+        let mut t = 100.0;
+        let mut along = -5000.0;
+        while along < len - 12_000.0 {
+            let w = along / len;
+            f.samples.push(Sample {
+                t,
+                x: a[0] + (b[0] - a[0]) * w + 300.0,
+                y: a[1] + (b[1] - a[1]) * w,
+                ..air.clone()
+            });
+            along += 250.0;
+            t += 1.0;
+        }
+        let nav = Nav::of(&f, &m, &ab).unwrap();
+        let miss = nav.measure(&f, "steerpoint_miss", &[]).unwrap().0.unwrap();
+        assert!(miss < 0.2, "steerpoint_miss {miss} NM");
+        assert!(nav.route[1].target && !nav.route[0].target);
     }
 
     /// Phase 3's items from synthetic flights (training.md §16.10): lesson 3.1's route flown 300 m off each steerpoint,
