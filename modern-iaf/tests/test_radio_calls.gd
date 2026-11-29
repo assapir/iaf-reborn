@@ -42,14 +42,18 @@ func run() -> void:
 		not band.any(func(t): return "cleared to start" in t.to_lower()),
 		"the tower's line waits for its voice: %s" % [band]
 	)
+	# Each line shows from its voice's first clip to its last (A141, the user, 28 Nov 2026: "subtitles not sync with
+	# sound"): the pilot's line while the pilot speaks, then the tower's as the tower speaks.
+	var pilot_seen := false
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 10000:
 		band = tv.addon.ui.band_texts()
-		if band.size() >= 2 and "cleared to start" in band[-1].to_lower():
+		pilot_seen = pilot_seen or band.any(func(t): return "request start-up" in t)
+		if not band.is_empty() and "cleared to start" in band[-1].to_lower():
 			break
 		await process_frame
 	check(
-		band.size() >= 2 and "request start-up" in band[-2] and "cleared to start" in band[-1].to_lower(),
+		pilot_seen and not band.is_empty() and "cleared to start" in band[-1].to_lower(),
 		"the band: the pilot's line, then the tower's as it speaks: %s" % [band]
 	)
 	# The readback (the user, 17 Nov 2026: "the readback and not only "roger""): the player's own voice reads the
@@ -61,10 +65,10 @@ func run() -> void:
 	)
 	check(not said.any(func(p): return p.template == "ACFT_ROGER"), "no roger after a clearance")
 	t0 = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 10000 and band.back() != "Cleared to start, Kidon 1":
+	while Time.get_ticks_msec() - t0 < 10000 and not band.has("Cleared to start, Kidon 1"):
 		await process_frame
 		band = tv.addon.ui.band_texts()
-	check(band.back() == "Cleared to start, Kidon 1", "the band: the readback as the player says it: %s" % [band])
+	check(band.has("Cleared to start, Kidon 1"), "the band: the readback as the player says it: %s" % [band])
 	# The taxi greeting by the mission's clock.
 	var at: int = r.base_at(r._pos())
 	# Every clearance read back at Ramon's 25R; the take-off clearance with the wind and the runway (AMC-69 §3.6).
