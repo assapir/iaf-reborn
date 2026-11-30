@@ -879,10 +879,11 @@ item's `occasion` is read from the mission's data:
 | `engagements` | aggressor set-ups | the gun's tracking |
 | `ground_targets` | ground targets | the ground-attack phase's |
 | `sam_sites` | SAM sites | the threats phase's |
-| a task | the task in `training.tasks` | the overhead pattern (`overhead`), the go-around (`go_around`), slow flight (`slow_flight`), the corner-speed turn (`corner_turn`), the timed route (`timed_route`), the ILS (`ils`) |
+| a task | the task in `training.tasks` | the overhead pattern (`overhead`), the go-around (`go_around`), slow flight (`slow_flight`), the corner-speed turn (`corner_turn`), the timed route (`timed_route`), the ILS (`ils`), the countermeasures against a launch (`countermeasures`) |
 
 A task is a manoeuvre of the check ride's plan that the rest of its data does not show: check ride 2 flies `overhead`
-and `go_around`, check ride 3 `timed_route` and `ils`. So check ride 7 grades no tanker item, a check ride without a
+and `go_around`, check ride 3 `timed_route` and `ils`; no check ride flies `countermeasures`, so only lesson 8.1
+grades the countermeasure time. So check ride 7 grades no tanker item, a check ride without a
 flight no formation item, and a check ride by day no night lighting. A jet's `airframe` names its aircraft definition, whose `course`
 figures the items are measured against (§16.6). The loader refuses an item
 or emergency not in the lists, a lesson without an item (check rides excepted), a phase that does not end with its one
@@ -1178,6 +1179,7 @@ comes from; null for an item of the whole flight), the debrief's pin; `comment`,
 | `sam_hits` | the hits on the jet by an air-defence site's part (`hit` with an `ad:` key, the shooter: its missiles and guns); placed at the first; not flown without a site's `in_sight` |
 | `inside_sam_reach` | the time in the air a site's part saw the jet, s: from its `in_sight` to its `masked` (the recorder writes them for an enemy within its sensor or weapon reach with terrain line of sight; the jet leaving the reach, or the part destroyed, is a `masked`), any part counting; placed where it began |
 | `sam_site_destroyed` | the site's parts the player destroyed (`kill` with an `ad:` key) |
+| `countermeasure_time` | the time from a site's first `launch` at the jet (an `ad:` key) to the player's first `countermeasure` key at or after it, s; never pressed, to the recording's end; placed at the launch; not flown without a site's launch |
 
 An item without its measure here reads as not flown (Unsatisfactory): a phase adds its items' measures with its
 lessons.
@@ -1639,20 +1641,23 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 
 | Lesson | Time | The sites | The load | The route (3,600 m unless noted) | Graded |
 |--------|------|-----------|----------|---------------------|--------|
-| 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks | the bull | `sam_hits` |
+| 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks | the bull | `sam_hits`, `countermeasure_time` |
 | 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
 | 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
 | 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
 | 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats`, and `altitude_error` for the level run-in at 25,000 ft |
 
 - **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
-  one part of the site destroyed.
+  one part of the site destroyed; the countermeasures at most 3 s after the launch Above average, 6 s Average, 10 s
+  the limit (inferred: inside the about 13 s a Tor-M1 missile at 850 m/s takes from a Medium crew's 11 km launch,
+  [threats.md](threats.md)).
 - **Lesson 8.3's run-in** is at 7,600 m (25,000 ft), above the Tor-M1's 6 km height (`site.rs`): from there a
   GBU-31 is IN RNG about 12 km from the site at the route's 800 km/h (13 km at 900 km/h) ([../../docs/weapons.md](../../docs/weapons.md) §13.3), outside the
   launch range of a Medium crew (about 11 km). `modern-iaf/tests/test_strike_sam_flown.gd` flies it for each jet:
   the release on IN RNG, the turn away, no launch at the jet, the site destroyed and the three items graded.
-- **Not graded:** the countermeasures of lesson 8.1 (the plan's "chaff and flares"): the recording has no
-  countermeasure event, so 8.1 grades the hits only.
+- **The countermeasure key** (lesson 8.1): the recorder writes `countermeasure` when the player presses chaff (Insert),
+  flare (Delete), the CMS forward (P, the program) or right (Y, consent), whether or not a decoy leaves
+  ([../../docs/blackbox.schema.json](../../docs/blackbox.schema.json)).
 - **The diagrams** (§16.5): `sam_masking` (the run past a site low behind the terrain, the turn that puts it at 3 o'clock at a
   lock; the site a zone) and `sam_strike` (the release on IN RNG, the turn away, the bomb's path).
 - **The calls:** as phase 5's.
@@ -1661,8 +1666,8 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 every lesson, writes recorded events (a strafe pass over the range; a site's part in sight, then destroyed) and checks
 their items graded, a dive release's items present (the test's airborne start flies level, so the dive's figures are
 checked by `the_air_to_ground_items_read_the_passes`), and opens lessons 5.1 and 8.1 on the lesson screen in both languages.
-`cargo test -p iaf-tools --lib the_air_to_ground_items_read_the_passes the_threat_items_read_the_sites check_ride_5
-check_ride_8 a_mission_picks_the_ranges_sites`.
+`cargo test -p iaf-tools --lib the_air_to_ground_items_read_the_passes the_threat_items_read_the_sites
+the_countermeasure_time_reads_the_keys check_ride_5 check_ride_8 a_mission_picks_the_ranges_sites`.
 
 ## 17. The instructor's calls
 The instructor's calls in flight ([training-plan.md](training-plan.md) §2.3) are data: each lesson's `calls` in its

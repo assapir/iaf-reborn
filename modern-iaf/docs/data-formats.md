@@ -846,7 +846,8 @@ combat logbook's events (2026-11-24, [storage.md](storage.md) §5): `kill` also 
 or a site part's name), `shared` and `assist` (a friendly finished it after the player's hit); `shot_down` carries `by` (`sam`, `aaa`, `fighter`, `crashed`); `fire`
 `{"weapon", "n", "gun"}` for each store the player releases and each gun burst at its end; `impact` `{"weapon", "n",
 "gun"}` for a round or weapon of the player's that bursts on an enemy unit; `lost` `{"key", "by"}` for a jet of the
-player's flight.
+player's flight; `countermeasure` `{"input"}` (`chaff`, `flare`, `program` or `consent`) for each countermeasure key
+the player presses (training.md §16.13).
 The original game keeps version 1 (no change).
 
 **The records database**, `user://modern-iaf.sqlite` ([storage.md](storage.md) §5, `iaf_tools::pilot_log`): the table

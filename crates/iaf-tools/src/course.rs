@@ -54,7 +54,8 @@ const CHECK_MISSIONS: &[(&str, &str)] = &[
 
 /// The tasks a mission's plan flies that its data does not show otherwise (`training.tasks`): the occasion of the items
 /// only such a task gives (an item's `occasion`).
-pub const TASKS: [&str; 6] = ["overhead", "go_around", "slow_flight", "corner_turn", "timed_route", "ils"];
+pub const TASKS: [&str; 7] =
+    ["overhead", "go_around", "slow_flight", "corner_turn", "timed_route", "ils", "countermeasures"];
 
 /// The occasions read from a mission's own data (`occasion`).
 const OCCASIONS: [&str; 11] = [

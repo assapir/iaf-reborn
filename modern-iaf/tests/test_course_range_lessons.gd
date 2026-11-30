@@ -8,7 +8,8 @@
 #   `strafe_hits` at least Average, the dive's items graded rows (the airborne start trims the jet level, so the
 #   dive itself is checked by training.rs the_air_to_ground_items_read_the_passes); lesson 8.3 a
 #   site's part in sight for a moment, then destroyed: `sam_hits`, `inside_sam_reach`, `sam_site_destroyed` at least
-#   Average;
+#   Average; lesson 8.1 a site's launch at the jet, then the chaff key pressed through the key table (terrain_view.gd
+#   `_command`): its `countermeasure` event recorded and `countermeasure_time` at least Average;
 # - the front end: lessons 5.1 and 8.1 open their briefing with every section and graded item, in both languages.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_course_range_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
@@ -41,6 +42,7 @@ func run() -> void:
 			await _pass(unit, "ccip", [], ["bomb_hits", "dive_angle_error", "release_height_error"])
 			await _pass(unit, "strafe", ["strafe_hits"])
 			await _site(unit)
+			await _countermeasure(unit)
 	await _screens()
 	Engine.time_scale = 1.0
 
@@ -174,6 +176,48 @@ func _site(unit: String) -> void:
 	Engine.time_scale = 1.0
 
 
+## Lesson 8.1 above the range: a site's launch at the jet written into the recording, the chaff key (command 68)
+## pressed 1 s later; the recording holds the key's `countermeasure` event and `countermeasure_time` is graded.
+func _countermeasure(unit: String) -> void:
+	var what := "%s rwr" % unit
+	var tv := await _start("%s_%s_rwr" % [unit, THREATS], true)
+	var addon: Node = tv.addon
+	var rg: Node = addon.get_node_or_null("Range")
+	check(rg != null, "%s: the range in the flight" % what)
+	if rg == null:
+		return
+	var bull: Array = rg.spec.circle.at
+	var cfg := settings()
+	var flags := {
+		"airborne": true,
+		"engine_on": true,
+		"real_data": tv.real_data,
+		"f16_variant": cfg.f16_variant,
+		"f15_variant": cfg.f15_variant,
+		"sixdof_data": cfg.sixdof_data()
+	}
+	tv.rig.position = tv.world_to_scene(Vector3(float(bull[0]), float(bull[1]), 3600.0))
+	tv.flight.start(cfg.own_dir(), tv.player.fm_section, tv.rig.position, Vector3.ZERO, Vector3(0, 0, -231.5), flags)
+	tv.gear_down = false
+	await fly(tv, 1.0)
+	tv.blackbox_event({"event": "launch", "key": "ad:900", "weapon": "9M330", "type": 630})
+	await fly(tv, 1.0)
+	tv._command([68, 0, 0])
+	await fly(tv, 1.0)
+	var rec := FileAccess.get_file_as_string(tv._log.get_path_absolute())
+	check('"event":"countermeasure","input":"chaff"' in rec, "%s: the chaff key's countermeasure event recorded" % what)
+	var d: Dictionary = addon.score()
+	var x: Dictionary = {}
+	for g in d.get("graded", []):
+		if String(g.id) == "countermeasure_time":
+			x = g
+	check(
+		String(x.get("grade", "")) in GOOD, "%s: countermeasure_time %s (%s)" % [what, x.get("grade"), x.get("flown")]
+	)
+	addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
+	Engine.time_scale = 1.0
+
+
 ## Lesson 5.1's and 8.1's briefings on the lesson screen, in English and Hebrew: every section and graded item.
 func _screens() -> void:
 	var s := settings()
@@ -205,7 +249,7 @@ func _screens() -> void:
 				check(fe.find_child("Section_" + k, true, false) != null, "%s: the section %s" % [what, k])
 			var graded: Control = fe.find_child("Graded", true, false)
 			var rows := graded.get_children().filter(func(c): return c is HBoxContainer) if graded != null else []
-			check(rows.size() == (3 if at[0] == 4 else 1), "%s: its graded items (%d)" % [what, rows.size()])
+			check(rows.size() == (3 if at[0] == 4 else 2), "%s: its graded items (%d)" % [what, rows.size()])
 			fe.back()
 			await frames(2)
 	s.language = "en"

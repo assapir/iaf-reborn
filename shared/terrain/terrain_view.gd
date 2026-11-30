@@ -2873,6 +2873,12 @@ func _log_masking() -> void:
 		_log_los[key] = seen
 
 
+## The player's countermeasure key (chaff, flare; the CMS forward "program" or right "consent"), pressed: the
+## recorder's `countermeasure` event, whether or not a decoy leaves (training.md §16.13 `countermeasure_time`).
+func _log_countermeasure(input: String) -> void:
+	_log_event(_log_st, {"event": "countermeasure", "input": input})
+
+
 ## An event from another system (weapons, combat, runtime): a unit `key` gets its name, weapon and range to the jet.
 func blackbox_event(e: Dictionary) -> void:
 	if _log == null:
@@ -3310,8 +3316,10 @@ func _command(cmd: Array) -> bool:
 		72:
 			weapons.jettison()
 		68:
+			_log_countermeasure("chaff")
 			weapons.dispense(540)  # chaff (event 0x44)
 		69:
+			_log_countermeasure("flare")
 			weapons.dispense(550)  # flare (event 0x45)
 		98:
 			weapons.nav_key(p1)
@@ -3558,6 +3566,8 @@ func _command(cmd: Array) -> bool:
 				260:
 					e.interrogate(p1 == 1)
 				261:
+					if p1 != 1:
+						_log_countermeasure("program" if p1 == 0 else "consent")
 					e.cms(p1)
 				262:
 					e.cmds_mode()

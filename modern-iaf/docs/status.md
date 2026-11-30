@@ -8,7 +8,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12, §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
   a full sortie to the Ovda range: a mission per jet (menu ids 3511–3553, 3811–3853), the lesson files' structure
   (the briefing's sections, the Lesson tab's steps, the calls' triggers, five diagrams' geometry), the graded items
-  measured from the recording, check rides 5 and 8, with their briefings, Lesson tab steps, calls, graded items'
+  measured from the recording (lesson 8.1's countermeasure time from the recorder's `countermeasure` key event, 30 Nov), check rides 5 and 8, with their briefings, Lesson tab steps, calls, graded items'
   texts and manual sections written in English and Hebrew. Checked by `course` and `training` tests
   and `modern-iaf/tests/test_course_range_lessons.gd`.
 - **The training range by Ovda (2026-11-28, the user: "The range should be in the same place always";

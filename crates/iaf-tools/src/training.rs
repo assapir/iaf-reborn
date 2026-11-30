@@ -1959,6 +1959,16 @@ fn measure(f: &Flight, id: &str, mission: &Value, r: &Rules, calls: &[String]) -
             (seen.then_some(hits.len() as f64), hits.first().map(|e| sample_of(s, e)))
         }
         "inside_sam_reach" => seen_by_sites(f),
+        // Lesson 8.1: from a site's first launch at the jet (`launch` keyed `ad:N`, the game's launch warning) to the
+        // player's first countermeasure key at or after it (`countermeasure`), s; never pressed counts to the
+        // recording's end. Placed at the launch; not flown without a site's launch.
+        "countermeasure_time" => {
+            let Some(l) = f.events.iter().find(|e| e["event"] == "launch" && site_key(e)) else { return (None, None) };
+            let pressed =
+                f.events.iter().filter(|e| e["event"] == "countermeasure").map(time).filter(|t| *t >= time(l));
+            let end = s.last().map_or(time(l), |x| x.t);
+            (Some(pressed.reduce(f64::min).unwrap_or(end) - time(l)), Some(sample_of(s, l)))
+        }
         "sam_site_destroyed" => {
             whole(Some(f.events.iter().filter(|e| e["event"] == "kill" && site_key(e)).count() as f64))
         }
@@ -3545,6 +3555,38 @@ mod tests {
         let none = Flight { samples: f.samples.clone(), ..Flight::default() };
         assert_eq!(measure(&none, "inside_sam_reach", &json!({}), &r, &[]).0, None, "no site: not flown");
         assert_eq!(measure(&none, "sam_hits", &json!({}), &r, &[]).0, None, "never in a site's sight: not flown");
+    }
+
+    /// Lesson 8.1's countermeasure time: from a site's first launch to the first countermeasure key at or after it (a
+    /// key before it, or another unit's launch, does not count); never pressed, to the recording's end; no site's
+    /// launch, not flown.
+    #[test]
+    fn the_countermeasure_time_reads_the_keys() {
+        let samples: Vec<Sample> = (0..=10).map(|k| Sample { t: 10.0 * k as f64, ..Sample::default() }).collect();
+        let r = rules(&json!({"lesson": "threats.rwr", "training": {"kind": "lesson", "end": ["parked"],
+            "calls": [], "time_budget_s": 60, "end_hold_s": 5, "goals": []}}))
+        .unwrap()
+        .unwrap();
+        let cm = |events: Vec<Value>| {
+            measure(
+                &Flight { samples: samples.clone(), events, cut_lines: 0 },
+                "countermeasure_time",
+                &json!({}),
+                &r,
+                &[],
+            )
+        };
+        let launch = |t: f64, key: &str| json!({"t": t, "event": "launch", "key": key, "type": 630});
+        let key = |t: f64| json!({"t": t, "event": "countermeasure", "input": "chaff"});
+        let flown =
+            vec![key(5.0), launch(20.0, "mig29:1"), launch(31.0, "ad:3"), key(33.5), launch(40.0, "ad:3"), key(50.0)];
+        assert_eq!(
+            cm(flown),
+            (Some(2.5), Some(4)),
+            "the first key after the site's first launch, placed at the launch"
+        );
+        assert_eq!(cm(vec![key(5.0), launch(31.0, "ad:3")]).0, Some(69.0), "never pressed: to the recording's end");
+        assert_eq!(cm(vec![key(5.0), launch(20.0, "mig29:1")]).0, None, "no site's launch: not flown");
     }
 
     /// Every lesson's `checklist` names items of its jet's checklist card (training.md §12), once each, in the card's
