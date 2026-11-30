@@ -1075,11 +1075,11 @@ func devices_no_joystick(fe: Control) -> void:
 func _debrief_checks(fe: Control, lang: String, ids: Dictionary) -> void:
 	var he := lang == "he"
 	var want := (
-		["מטוס", "תוצאה", "יעדים", "הערות", "F-16I סופה", "רמון, מסלול 25R", "המראה ממסלול 25R", "160 קשר", "147 קשר"]
+		["מטוס", "תוצאה", "יעדים", "הערות", "F-16I סופה", "רמון, מסלול 25R", "המראה ממסלול 25R", "175 קשר", "157 קשר"]
 		if he
 		else (
 			["Plane flown", "Result", "GOALS", "REMARKS", "F-16I Sufa", "Ramon, runway 25R", "Take off from runway 25R"]
-			+ ["160 kt", "147 kt", "PASS"]
+			+ ["175 kt", "157 kt", "PASS"]
 		)
 	)
 	for t in want:
@@ -1094,7 +1094,7 @@ func _debrief_checks(fe: Control, lang: String, ids: Dictionary) -> void:
 		(
 			next_time != null
 			and next_time.get_parsed_text().begins_with("בפעם הבאה:" if he else "Next time:")
-			and next_time.get_parsed_text().contains("13 קשר מעל" if he else "13 kt above the reference speed")
+			and next_time.get_parsed_text().contains("18 קשר מעל" if he else "18 kt above the reference speed")
 		),
 		"%s: debrief: Next time from the scorer" % lang
 	)
@@ -1103,7 +1103,7 @@ func _debrief_checks(fe: Control, lang: String, ids: Dictionary) -> void:
 		map != null and map.track.size() > 100 and map.track_pins.size() == 3, "%s: debrief: the track and pins" % lang
 	)
 	check(
-		map != null and str(map.track_pins[1][1]) == ("ניתוק · 08:10:17" if he else "Lift-off · 08:10:17"),
+		map != null and str(map.track_pins[1][1]) == ("ניתוק · 08:10:20" if he else "Lift-off · 08:10:20"),
 		"%s: debrief: the lift-off pin's time" % lang
 	)
 	check(fe.find_child("Inset", true, false) != null, "%s: debrief: the base inset" % lang)

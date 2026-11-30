@@ -20,7 +20,7 @@
     "original_model": "the 1998 model file a variant's model replaces",
     "hud_3d": "the 3D cockpit's HUD (tools/f16d/cockpit3d.py HUDS): the Block 50's",
     "cockpit_3d": "the 3D cockpit (Extras Cockpit: 3D), the Barak's and the Sufa's: tools/f16d/cockpit3d.py from the FlightGear F-16",
-    "course.empty_kg": "the F-16D's empty weight, 18,900 lb (Wikipedia, F-16 specifications; modern-iaf/docs/training.md [^w-f16]), as the take-off missions",
+    "course.empty_kg": "the F-16D's empty weight, 18,900 lb (Wikipedia, F-16 specifications; modern-iaf/docs/training.md [^w-f16])",
     "course.takeoff_kt": "the 6-DoF Barak's lift-off at military power with the pull from 110 kt to 12 deg (crates/iaf-flight/tests/sixdof.rs takeoff_reference_is_the_model_s_lift_off; inferred): 147 kt at 9,072 kg, 197 kt at 21,772 kg, linear between. The forum's 70 kt + 3 kt per 1000 lb lies 16 kt under it light (training.md [^bms])",
     "course.final_aoa_deg": "13 deg on final (T.O. GR1F-16CJ-1 section II, Normal landing, p. 2-23; modern-iaf/manuals f16/ch2/landing.typ)",
     "course.slow_kt": "the high-AoA lesson's slow flight (inferred: well below the pattern's 300 kt, above the final's speed)",

@@ -16,7 +16,6 @@
 extends "res://tests/test_course_lessons.gd"
 
 const NavTest := preload("res://tests/test_lessons_navigation.gd")
-const MIL_THROTTLE := 0.74  # military power (test_card_landing.gd MIL)
 const MAX_TIME_SCALE := 4.0  # the game's highest time compression (terrain_view.gd _time_compress)
 ## The course's jet -> its airframe (test_mvp.gd JETS' keys).
 const AIRFRAME := {"f16d": "f16", "f16i": "f16i", "f35i": "f35i"}
@@ -306,30 +305,13 @@ func _ground(tv: Node, airframe: String, ground: bool) -> Array:
 	await _taxi(tv, [path[-1]], hdg)
 	_timeline.append("%d >takeoff" % int(tv._sim_time))
 	await _call(tv, "takeoff")
-	_takeoff_technique(tv, airframe)
+	_timeline.append("%d rotate at %.0f kt" % [int(tv._sim_time), _takeoff_technique(tv, airframe)])
 	Engine.time_scale = 1.0  # the roll and the rotation in real time, as flown (×4's long steps lift off late)
 	await _roll(tv, airframe, path[-1], hdg)
 	_note_live(tv)
 	tv.scripted_stick = null
 	tv.scripted_rudder = null
 	return back
-
-
-## The lessons' take-off (pattern.json's take-off notes): military power, the rotation 10 kt below the reference
-## take-off speed at the jet's weight (its airframe's course figures, training.rs liftoff_speed_error).
-func _takeoff_technique(tv: Node, airframe: String) -> void:
-	var c: Dictionary = (
-		JSON.parse_string(FileAccess.get_file_as_string("res://shared/extra/planes/%s/airframe.json" % airframe)).course
-	)
-	var kg := float(c.empty_kg) + float(tv.flight.state().get("internal_fuel_kg", 0.0))
-	var pts: Array = c.takeoff_kt
-	var ref := float(pts[0][1])
-	for i in pts.size() - 1:
-		if kg >= float(pts[i][0]):
-			ref = remap(kg, pts[i][0], pts[i + 1][0], pts[i][1], pts[i + 1][1])
-	takeoff_throttle = MIL_THROTTLE
-	rotate_kt = ref - 10.0
-	_timeline.append("%d rotate at %.0f kt" % [int(tv._sim_time), rotate_kt])
 
 
 ## The route on the NAV autopilot for `secs` s (or to its last steerpoint), then the overhead pattern on the autopilot

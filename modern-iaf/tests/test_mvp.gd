@@ -34,10 +34,12 @@ const TURN_MS := 2.5
 const TURN_M := 70.0
 const REACH_M := 6.0
 const LOOK_M := 12.0
-## The take-off: rotation speed (kt) per jet (about the mission's reference speed less 10 kt: training.md §3), the
-## climb's pitch.
+## The take-off: the default rotation speed (kt) per jet (_roll's callers without a technique; the take-off mission
+## rotates by _takeoff_technique), the climb's pitch, the rotation's pitch the pull stops at.
 const ROTATE_KT := {"f16i": 155.0, "f16": 140.0, "f35i": 160.0}
-const CLIMB_PITCH := 10.0
+const CLIMB_PITCH := 15.0
+const ROTATE_PITCH := 12.0
+const MIL_THROTTLE := 0.74  # military power (test_card_landing.gd MIL)
 
 var out := ""
 ## The back stick at the rotation speed (_roll).
@@ -164,6 +166,23 @@ func changed_loadout() -> void:
 		"loadout: after a release the other two still hang"
 	)
 	check(int(st.station(9).count) == 511, "loadout: the gun's 511 rounds")
+
+
+## The take-off as the course teaches it (pattern.json's take-off notes): military power, the rotation 10 kt below the
+## reference take-off speed at the jet's mass (its airframe's course figures, training.rs); the rotation speed.
+func _takeoff_technique(tv: Node, airframe: String) -> float:
+	var c: Dictionary = (
+		JSON.parse_string(FileAccess.get_file_as_string("res://shared/extra/planes/%s/airframe.json" % airframe)).course
+	)
+	var kg := float(tv.flight.state().mass_kg)
+	var pts: Array = c.takeoff_kt
+	var ref := float(pts[0][1])
+	for i in pts.size() - 1:
+		if kg >= float(pts[i][0]):
+			ref = remap(kg, pts[i][0], pts[i + 1][0], pts[i][1], pts[i + 1][1])
+	takeoff_throttle = MIL_THROTTLE
+	rotate_kt = ref - 10.0  # calibrated, against the state's true airspeed: at Ramon the pull comes about 3 % early
+	return rotate_kt
 
 
 func _press(tv: Node, k: Key, ctrl := false) -> void:
@@ -890,15 +909,19 @@ func takeoff(id: String) -> void:
 	tv.brakes = false
 	tv.flight.set_switch("parking_brake", 0)  # a ground start is held by it
 	tv.scripted_stick = Vector2.ZERO
-	# At the spot after taxi: every ground call listed, none marked; take-off (4) out of order: "negative, hold
-	# position, request line-up first", no clearance and no fail.
+	# At the spot after taxi: every ground call and the radio check listed, none marked; take-off (4) out of order:
+	# "negative, hold position, request line-up first", no clearance and no fail.
 	_press(tv, KEY_T, true)
 	_press(tv, KEY_1)  # Tower
-	var all: bool = tv.addon.shown == ["startup", "taxi", "lineup", "takeoff"] and tv.addon.next_call() == ""
+	var calls: Array = tv.addon.shown.duplicate()  # the pick below closes the menu
+	var none_next: bool = tv.addon.next_call() == ""
 	_press(tv, KEY_4)
 	await fly(tv, 0.5)
 	var neg: Dictionary = tv.radio.said[-2]
-	check(all, "%s: at the spot after taxi, every ground call, none next: %s" % [jet, tv.addon.shown])
+	check(
+		calls == ["startup", "taxi", "lineup", "takeoff", "radio_check"] and none_next,
+		"%s: at the spot after taxi, every ground call, none next: %s" % [jet, calls]
+	)
 	check(
 		neg.template == "ACFT_NEGATIVE" and "request line-up first" in String(neg.text),
 		"%s: take-off out of order -> %s" % [jet, neg.text]
@@ -914,15 +937,30 @@ func takeoff(id: String) -> void:
 	check(tv.addon.result.is_empty(), "%s: on the runway with line-up clearance: no fail" % jet)
 	a = await _call(tv, "takeoff")
 	check(a == "ACFT_CLEAR_TO_TAKEOFF", "%s: take-off request -> %s" % [jet, a])
+	# As the course teaches it: military power, a firm pull 10 kt before the reference, in real time.
+	_takeoff_technique(tv, id)
+	rotate_stick = 1.0
+	var scale := Engine.time_scale
+	Engine.time_scale = 1.0
 	await _roll(tv, id, path[-1], hdg)
+	Engine.time_scale = scale
+	takeoff_throttle = 1.0
+	rotate_kt = 0.0
+	rotate_stick = 0.5
 	var ok := await _until(tv, func(): return not tv.addon.result.is_empty(), 120.0)
 	var d: Dictionary = tv.addon.result
 	check(ok and bool(d.get("pass", false)), "%s: take-off scored %s %s" % [jet, d.get("pass"), d.get("reasons")])
 	var goals := ["runway", "liftoff_speed", "reference_speed", "max_centreline_offset", "tower_calls"]
 	check(d.get("goals", []) == goals, "%s: the debrief's goals %s" % [jet, d.get("goals")])
+	var shown := ["taxi_time", "roll_length", "liftoff_speed", "gross_weight", "reference_speed", "gear_up_height"]
 	for it in d.get("items", []):
-		if it.id in ["taxi_time", "roll_length", "liftoff_speed", "gear_up_height", "tower_calls"]:
+		if it.id in shown + ["tower_calls"]:
 			print("  %s %s %s" % [it.id, it.get("value"), it.get("unit", "")])
+	var lift: Array = d.get("checks", []).filter(func(c): return c.id == "goal_liftoff")
+	check(
+		lift.size() == 1 and lift[0].mark == "ok",
+		"%s: lift-off at the reference speed, no Warn: %s" % [jet, lift[0] if lift.size() == 1 else "none"]
+	)
 	_check_files(tv, jet)
 	tv.scripted_stick = null
 	tv.scripted_rudder = null
@@ -1309,7 +1347,9 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 		if st.on_ground:
 			resettled = resettled or lift_kt >= 0.0
 			_drive_roll(tv, _bearing_err(tv, lineup + dir * (along + 300.0)))
-			tv.scripted_stick = Vector2(0, rotate_stick if float(st.speed_kt) > rotate_at else 0.0)
+			# The pull held to the rotation's pitch (the reference's 12°, sixdof.rs take_off_at): no over-rotation.
+			var pull: bool = float(st.speed_kt) > rotate_at and float(st.pitch) < ROTATE_PITCH
+			tv.scripted_stick = Vector2(0, rotate_stick if pull else 0.0)
 		else:
 			if gear_at == INF:
 				gear_at = tv._sim_time + 2.0

@@ -3,7 +3,7 @@
 once a second) of mission ramon_takeoff, the debrief's sample for the Rust scorer's tests, the front end's tests and
 its pictures. The start-up on the Sufa's parking spot, the four tower calls, the taxi along the briefing map's taxi line
 (IafBriefing.map of ramon_takeoff: its `taxi` in the map's metres, the map's `extent` in UTM 36N), a hold at the
-holding point, the line-up and a stop on it, the roll lifting off 13 kt above the reference speed at 3,000 kg of fuel,
+holding point, the line-up and a stop on it, the roll lifting off 18 kt above the reference speed at 3,000 kg of fuel,
 the gear up 4 s later, a climb to 4,000 ft above the ground and a 1.8 g turn. Run: python3 -I sample_flight.py"""
 
 import json
@@ -24,9 +24,10 @@ RUNWAY_HEADING = math.degrees(math.atan2(END_07L[0] - END_25R[0], END_25R[1] - E
 ORIGIN = (650000.0, 3400000.0)
 KT = 1852.0 / 3600.0
 FT = 0.3048
-# The mission's training.empty_kg and takeoff_kt; the fuel at lift-off.
+# The Sufa's course figures (shared/extra/planes/f16i/airframe.json `course`: empty_kg, takeoff_kt); the fuel at
+# lift-off.
 EMPTY_KG, FUEL_KG = 8573.0, 3000.0
-REFERENCE_KT = 130.0 + (EMPTY_KG + FUEL_KG - 9072.0) / (21772.0 - 9072.0) * (214.0 - 130.0)
+REFERENCE_KT = 147.0 + (EMPTY_KG + FUEL_KG - 9072.0) / (21772.0 - 9072.0) * (199.0 - 147.0)
 COLUMNS = ["t", "x", "z", "agl_m", "speed_kt", "g", "heading", "pitch", "on_ground", "engine", "throttle", "gear",
            "fuel_kg", "rpm", "avionics"]
 
@@ -90,7 +91,8 @@ def main():
             event({"event": "radio", "call": "takeoff"})
         row(0.0, thr=0.1)
         tick()
-    # The roll at 2.5 m/s², the nose up from 10 kt below the reference, the lift-off 13 kt above it.
+    # The roll at 2.5 m/s², the nose up from 10 kt below the reference, the lift-off on the first second 13 kt or more
+    # above it (18 kt).
     v, pitch, h = 0.0, 0.0, math.radians(RUNWAY_HEADING)
     while v / KT < REFERENCE_KT + 13.0:
         v += 2.5
@@ -100,7 +102,7 @@ def main():
             pitch = min(pitch + 3.0, 10.0)
         row(v, g=1.4 if rotating and pitch <= 6.0 else 1.0, pitch=pitch, ground=v / KT < REFERENCE_KT + 13.0, thr=1.0)
         tick()
-    event({"event": "lift-off"})
+    event({"event": "lift-off", "mass_kg": EMPTY_KG + FUEL_KG})
     # The climb: the gear up after 4 s, to 300 kt and 4,000 ft, a 90° turn to the right a minute on.
     agl = 1.8
     for i in range(1, 216):

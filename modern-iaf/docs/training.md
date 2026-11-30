@@ -49,16 +49,18 @@ Each figure has a source in the mission's `sources` (`"training.time_budget_s"` 
 | `end_hold_s` | a fail shows its reason this long before the debrief (a pass: the flight pauses for Continue or Debrief, §9) | the same | 5 s | inferred: time to see the result before the debrief |
 | `goals` | the debrief items the sheet shows, in order (§4) | the same | `[]` / `["runway", "liftoff_speed", "reference_speed", "max_centreline_offset", "tower_calls"]` | — (not a figure) |
 | `heading_tolerance_deg` | — | ± from the runway heading | 10° | inferred |
-| `empty_kg` | — | gross weight = this + the recorded fuel in a recording without the lift-off's `mass_kg` (older ones) | F-16: 8,573 kg; F-35I: 13,290 kg | F-16C Block 50 / 52[^w-f16]; F-35A[^w-f35]; the IAF jets' own weights inferred the same |
-| `takeoff_kt` | — | reference take-off speed by gross weight: `[[kg, kt], …]`, linear between, held at the ends | F-16: [[9072, 130], [21772, 214]]; F-35I: [[13290, 165]] | F-16: 70 kt + 3 kt per 1000 lb[^bms]; F-35: about 165 kt[^wn] |
 
-The two take-off speed sources are weak (a forum post quoting a pilot's rule, a news photo page); no public flight
-manual gives the F-16's or the F-35's take-off speeds by weight (open). Checked once more against them on
-2026-11-02: at 30,000 lb the rule gives 160 kt, and the forum's figures (rotate at 170 kt with an air-to-air load,
-180 kt heavy[^bms]) lie 10–20 kt above it, as the rotation 10–15 kt before the take-off speed implies (inferred). The
-reference speed of a take-off mission is a debrief number only; no rule fails on it.
+A take-off mission's reference take-off speed and empty mass are its jet's (`start.unit`) course figures, the ones
+the course grades against (below); the mission file holds none. The debrief's lift-off speed is calibrated, as the
+reference, and lies within 10 kt of it or shows a Warn. The reference speed is a debrief number only; no rule fails
+on it.
 
-The course grades the lift-off against its own reference (`liftoff_speed_error`, §16.6): each jet's
+The two published take-off speed sources are weak (a forum post quoting a pilot's rule, a news photo page); no public
+flight manual gives the F-16's or the F-35's take-off speeds by weight (open). At 30,000 lb the rule gives 160 kt,
+and the forum's figures (rotate at 170 kt with an air-to-air load, 180 kt heavy[^bms]) lie 10–20 kt above it, as the
+rotation 10–15 kt before the take-off speed implies (inferred).
+
+The course grades the lift-off against the same reference (`liftoff_speed_error`, §16.6): each jet's
 `course.takeoff_kt` in its aircraft definition is the 6-DoF model's lift-off at military power with the pull from
 110 kt to 12° of pitch, the earliest it lifts (inferred; `crates/iaf-flight/tests/sixdof.rs`
 `takeoff_reference_is_the_model_s_lift_off` keeps them within 5 kt). The Barak: 147 kt at 9,072 kg, 197 kt at
@@ -257,8 +259,8 @@ a shorter stop is part of the taxi); the roll from its start (§3.2 on the missi
 | `roll_start_from_runway_start` | m | along the centreline from the runway start (100 m from the lineup point) |
 | `roll_length` | m | the roll's start to the lift-off, along the centreline |
 | `runway_left` | m | from the lift-off to the far end's runway start |
-| `rotation_speed`, `liftoff_speed` | kt | true airspeed (the recorder's) |
-| `gross_weight`, `reference_speed` | kg, kt | the jet's mass at the lift-off (the lift-off event's `mass_kg`; an older recording: `empty_kg` + fuel); `takeoff_kt` at that weight |
+| `rotation_speed`, `liftoff_speed` | kt | calibrated airspeed (the recorder's true airspeed at its altitude) |
+| `gross_weight`, `reference_speed` | kg, kt | the jet's mass at the lift-off (the lift-off event's `mass_kg`; an older recording: the course's `empty_kg` + fuel); its course `takeoff_kt` at that weight |
 | `gear_up_height`, `gear_up_time` | m, s | the first airborne sample with the gear up: height above the terrain, time after the lift-off |
 | `roll_heading_deviation`, `max_centreline_offset` | deg, m | the largest over the roll |
 | `tower_calls` | — | the `radio` events |

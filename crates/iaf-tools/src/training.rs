@@ -313,8 +313,9 @@ pub enum Kind {
     Startup,
     Takeoff {
         heading_tolerance_deg: f64,
+        /// The jet's empty mass and its (gross weight kg, reference take-off speed kt) by weight, interpolated, held
+        /// at the ends: its airframe's course figures (`start.unit`).
         empty_kg: f64,
-        /// (gross weight kg, reference take-off speed kt), by weight; interpolated, held at the ends.
         takeoff_kt: Vec<[f64; 2]>,
     },
     /// The kills the range asks for: drones, then ground targets.
@@ -378,22 +379,16 @@ pub fn rules(mission: &Value) -> Result<Option<Rules>> {
     let kind = match t["kind"].as_str() {
         Some("startup") => Kind::Startup,
         Some("takeoff") => {
-            let takeoff_kt: Vec<[f64; 2]> = t["takeoff_kt"]
-                .as_array()
-                .context("training: \"takeoff_kt\" must be a list of [kg, kt]")?
-                .iter()
-                .map(|p| match (p[0].as_f64(), p[1].as_f64()) {
-                    (Some(kg), Some(kt)) => Ok([kg, kt]),
-                    _ => bail!("training: \"takeoff_kt\": {p} is not [kg, kt]"),
-                })
-                .collect::<Result<_>>()?;
-            ensure!(!takeoff_kt.is_empty(), "training: \"takeoff_kt\" is empty");
-            ensure!(takeoff_kt.windows(2).all(|w| w[0][0] < w[1][0]), "training: \"takeoff_kt\" must rise in kg");
             ensure!(mission["runway"].is_string(), "training: a take-off mission needs \"runway\"");
+            // The reference by weight is the jet's own (its airframe's course figures, as the lessons'), one table.
+            let unit = mission["start"]["unit"].as_str().unwrap_or("");
+            let fig = course::course()
+                .figures(unit)
+                .with_context(|| format!("training: a take-off mission's jet {unit:?} has no course figures"))?;
             Kind::Takeoff {
                 heading_tolerance_deg: num("heading_tolerance_deg")?,
-                empty_kg: num("empty_kg")?,
-                takeoff_kt,
+                empty_kg: fig.empty_kg,
+                takeoff_kt: fig.takeoff_kt.clone(),
             }
         }
         Some("range") => {
@@ -456,14 +451,12 @@ pub fn rules(mission: &Value) -> Result<Option<Rules>> {
 }
 
 /// The rules' figures, each needing a source in the mission file (data-formats.md §1).
-pub const FIGURES: [&str; 7] = [
+pub const FIGURES: [&str; 5] = [
     "training.air_kills",
     "training.ground_kills",
     "training.time_budget_s",
     "training.end_hold_s",
     "training.heading_tolerance_deg",
-    "training.empty_kg",
-    "training.takeoff_kt",
 ];
 
 fn interpolate(table: &[[f64; 2]], x: f64) -> f64 {
@@ -2298,6 +2291,11 @@ fn liftoff_mass(f: &Flight, lift: usize) -> Option<f64> {
         .and_then(|e| e["mass_kg"].as_f64())
 }
 
+/// Sample `x`'s calibrated airspeed (kt): its speed at its altitude (the course's references are calibrated).
+fn kcas(x: &Sample) -> f64 {
+    iaf_avionics::release::kcas(x.speed_kt / 1.943_844, x.alt_m.unwrap_or(0.0))
+}
+
 /// The sample at event `e`'s time (the first at or after it; the last after the recording's end).
 fn sample_of(s: &[Sample], e: &Value) -> usize {
     let t = e["t"].as_f64().unwrap_or(s[0].t);
@@ -2339,7 +2337,6 @@ fn flown(
     let after = |id: &'static str| failures(f).into_iter().filter(move |(k, _)| k == id).map(|(_, i)| i);
     let idle = |x: &Sample| x.engine && x.rpm.unwrap_or(0.0) >= IDLE_RPM;
     let lever = iaf_flight::sixdof::failures::FIRE_MIN_LEVER;
-    let kcas = |x: &Sample| iaf_avionics::release::kcas(x.speed_kt / 1.943_844, x.alt_m.unwrap_or(0.0));
     let none = (None, None);
     match id {
         "max_centreline_offset" => {
@@ -2839,7 +2836,9 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
         reasons.push("excursion");
         faults.push(fault(s, roll + off, "excursion"));
     }
-    let rot = rotation(s, roll, lift).map(|i| s[i].speed_kt);
+    // Calibrated, as the reference (the model's lift-off at sea level): Ramon's 2,100 ft adds 3 % true.
+    let rot = rotation(s, roll, lift).map(|i| kcas(&s[i]));
+    let lift_kt = kcas(&s[lift]);
     let gear_up = s[lift..].iter().find(|x| !x.gear && !x.on_ground);
     // The first airborne sample with the gear up on the runway heading; the earliest, so the budget is checked on it.
     let climb = s[lift..].iter().find(|x| !x.on_ground && !x.gear && angle(x.heading, rw.heading).abs() <= tolerance);
@@ -2873,8 +2872,8 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
             args: vec![],
             target: Figure::value(reference.round(), "kt"),
             bound: Bound::Exact,
-            flown: Figure::value(s[lift].speed_kt.round(), "kt"),
-            mark: if (s[lift].speed_kt - reference).abs() > LIFTOFF_WARN_KT { Mark::Warn } else { Mark::Ok },
+            flown: Figure::value(lift_kt.round(), "kt"),
+            mark: if (lift_kt - reference).abs() > LIFTOFF_WARN_KT { Mark::Warn } else { Mark::Ok },
         },
     ];
     if reasons.contains(&"wrong_runway") {
@@ -2889,7 +2888,7 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
         item("roll_length", Some(s_lift - s_roll), "m"),
         item("runway_left", Some(rw.length_m - rw.far_start_m - s_lift), "m"),
         item("rotation_speed", rot, "kt"),
-        item("liftoff_speed", Some(s[lift].speed_kt), "kt"),
+        item("liftoff_speed", Some(lift_kt), "kt"),
         item("gross_weight", Some(gross), "kg"),
         item("reference_speed", Some(reference), "kt"),
         item("gear_up_height", gear_up.and_then(|x| x.agl_m), "m"),
@@ -3633,7 +3632,8 @@ mod tests {
         near("gear_up_height", 31.0, 2.0);
         near("max_centreline_offset", 0.0, 0.1);
         near("gross_weight", 8573.0 + 3000.0, 0.1);
-        near("reference_speed", 130.0 + 84.0 * (11573.0 - 9072.0) / 12700.0, 0.1);
+        // The Sufa's course figures (its airframe's `course.takeoff_kt`).
+        near("reference_speed", 147.0 + 52.0 * (11573.0 - 9072.0) / 12700.0, 0.1);
         let left = rw.length_m - rw.far_start_m - (rw.start_m + 100.0 + value(&d, "roll_length"));
         near("runway_left", left, 1.0);
         // The debrief record names every string it uses in both languages.
@@ -4178,7 +4178,7 @@ mod tests {
     }
 
     /// The debrief's sample flight (modern-iaf/tests/data/sample_flight.py writes it): a whole take-off at Ramon as
-    /// the game records it, lifting off 13 kt above the reference speed, with a 1.8 g turn in the climb.
+    /// the game records it, lifting off 18 kt above the reference speed, with a 1.8 g turn in the climb.
     fn sample_takeoff() -> String {
         std::fs::read_to_string(data().join("../tests/data/ramon_takeoff_flight.jsonl")).unwrap()
     }

@@ -18,8 +18,6 @@
     "wind_from": "inferred",
     "start.elevation_m": "oa",
     "route": "inferred",
-    "training.empty_kg": "w-f35-spec, inferred",
-    "training.takeoff_kt": "wn-f35",
     "training.time_budget_s": "inferred",
     "training.heading_tolerance_deg": "inferred",
     "training.end_hold_s": "inferred"
@@ -30,16 +28,12 @@
     "wind_from": "calm: no direction",
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
     "route": "the departure point: 10 km beyond runway 26L's far end on its heading, 900 m above the field",
-    "training.empty_kg": "the F-35A's empty weight; the F-35I's is not published (inferred the same)",
-    "training.takeoff_kt": "one figure for every weight: no public table by weight",
     "training.time_budget_s": "fifteen minutes from the mission's start for the start-up, the tower calls, the taxi and the take-off",
     "training.heading_tolerance_deg": "the climb-out on the runway heading within 10 degrees",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result"
   },
   "footnotes": {
-    "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv",
-    "wn-f35": "WION, \"How does the F-35 fighter jet stand out in take-off speed\" (minimum lift-off speed about 165 kt; weak), https://www.wionews.com/photos/how-does-the-f-35-fighter-jet-stand-out-in-takeoff-speed-and-design-here-s-its-minimum-lift-off-speed-1752767093279",
-    "w-f35-spec": "Wikipedia, \"Lockheed Martin F-35 Lightning II\", Specifications (F-35A): empty weight 29,300 lb (13,290 kg), https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II"
+    "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
   },
   "id": "nevatim_takeoff",
   "menu_id": 2032,
@@ -73,8 +67,8 @@
       },
       {
         "at": "lineup",
-        "en": "Request take-off: {key:47:4}, and wait for \"cleared for take-off\". Release the brakes and go to full power: military power {key:12}, or the afterburner, {key:13} and {key:14}. Hold the centreline with the rudder. Near the take-off speed, about 165 kt, raise the nose ({key:24}) and let the jet fly off the runway.",
-        "he": "לבקש המראה: {key:47:4}, ולהמתין ל\"אישור המראה\". לשחרר את הבלמים ולהעביר לכוח מלא: מצערת 100% {key:12}, או המבער, {key:13} ו־{key:14}. להחזיק את קו האמצע בהגה הכיוון. קרוב למהירות ההמראה, כ־165 קשר, להרים את האף ({key:24}) ולתת למטוס להתרומם מהמסלול."
+        "en": "Request take-off: {key:47:4}, and wait for \"cleared for take-off\". Release the brakes and go to military power, {key:12} (the debrief's reference speed is military power's; the afterburner lifts off at a higher speed). Hold the centreline with the rudder. Near the take-off speed (the heavier the jet, the faster; the debrief gives the reference) raise the nose ({key:24}) and let the jet fly off the runway.",
+        "he": "לבקש המראה: {key:47:4}, ולהמתין ל\"אישור המראה\". לשחרר את הבלמים ולהעביר למצערת 100%, {key:12} (מהירות הייחוס בתחקיר היא של מצערת 100%; במבער הניתוק במהירות גבוהה יותר). להחזיק את קו האמצע בהגה הכיוון. קרוב למהירות ההמראה (ככל שהמטוס כבד יותר, היא גבוהה יותר; התחקיר מציג את מהירות הייחוס) להרים את האף ({key:24}) ולתת למטוס להתרומם מהמסלול."
       },
       {
         "en": "Once climbing, raise the gear with {key:20} and climb out on the runway heading, within ±{tolerance}°. The mission passes when you are airborne, gear up and on that heading within {minutes} minutes of the start, with no crash, no damage and the wheels never off the pavement. The debrief shows your lift-off speed against the reference, how far you strayed from the centreline and your tower calls.",
@@ -168,13 +162,6 @@
     ],
     "time_budget_s": 900,
     "heading_tolerance_deg": 10,
-    "empty_kg": 13290,
-    "takeoff_kt": [
-      [
-        13290,
-        165
-      ]
-    ],
     "end_hold_s": 5,
     "goals": [
       "runway",
