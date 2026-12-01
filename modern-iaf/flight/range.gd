@@ -2,7 +2,10 @@
 # sim_flight.gd. Once the ground under the jet has loaded it stands the range's hulks on the ground (the bull at the
 # circle's centre and the strafe row, convoys.gd `vehicle`) and, when the mission asks for its threats
 # (`range_threats`), its SAM sites (air_defence.gd `spawn`). The positions are the compiled range's (sim.range: UTM
-# 36N, the mission frame). The sites wait for the ground under them to load (_sites_grounded).
+# 36N, the mission frame). The sites wait for the ground under them to load (_sites_grounded). They stand with their
+# radars off and the range switches each on as the jet comes within its search reach and a half (_switch_on): the
+# Tor's 10-minute duty cycle (docs/ai.md §15.1) then starts with the student's run, not with the take-off, so a pass
+# flown as briefed meets the site radiating and gets a launch (training.md §16.13).
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -18,6 +21,8 @@ var placed := {}
 var _next_ground := 0.0
 ## The sites still to place, once their ground has loaded (_sites_grounded).
 var _sites_due := false
+## The placed sites' records still off, each waiting for the jet (_switch_on).
+var _off := []
 
 
 func _init(h: Node, range_spec: Dictionary, with_threats: bool) -> void:
@@ -40,6 +45,8 @@ func _process(_delta: float) -> void:
 			if int(ent.state) < 3 and g != null:  # no ground loaded there: the last height stands
 				ent.world.z = float(g)
 				host.mission_entity_moved(ent)
+	if not _off.is_empty():
+		_switch_on()
 
 
 ## Stands the range's targets and (with `threats`) its sites; placed's record.
@@ -73,8 +80,24 @@ func _place_sites() -> void:
 	for s in spec.get("sites", []):
 		var ents: Array = ad.spawn(String(s.kind), Vector3(s.at[0], s.at[1], 0.0), float(s.heading))
 		if not ents.is_empty():
-			placed.sites.append(ad.site_of(ents[0]))
+			var rec: Dictionary = ad.site_of(ents[0])
+			rec.site.set_emcon("silent")
+			placed.sites.append(rec)
+			_off.append(rec)
 	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])
+
+
+## Each site still off switches its radars on once the jet is within one and a half times its search reach.
+func _switch_on() -> void:
+	var w: Vector3 = host.player_world()
+	var now := float(host.runtime.now)
+	for rec in _off.duplicate():
+		var reach_m: float = 1500.0 * rec.parts.map(func(p): return float(p.get("reach_km", 0.0))).max()
+		var at: Vector3 = rec.site.state(now).pos
+		# A site with no search radar (reach 0) radiates at once: nothing to wait for.
+		if reach_m <= 0.0 or Vector2(w.x, w.y).distance_to(Vector2(at.x, at.y)) <= reach_m:
+			rec.site.set_emcon("radiate")
+			_off.erase(rec)
 
 
 ## The point [x, y] on the ground (world).

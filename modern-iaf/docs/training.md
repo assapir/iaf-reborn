@@ -565,13 +565,13 @@ with the crash first. `-- --jet f16i` / `-- --only startup` narrow it. Item F ad
 temp-root run and the other platforms.
 
 `modern-iaf/tests/_training_sweep.gd` (a probe, not a test; `tools/training_sweep.sh OUT [jet:lesson …]` runs it once
-per jet and lesson, `JOBS` at a time) flies a course lesson's mission from its cold start with a scripted pilot: lessons
+per jet and lesson, `JOBS` at a time) flies a course lesson's mission, armed with its loadout as the game's Fly arms it, from its cold start with a scripted pilot: lessons
 1.1 and 1.2 by the card; the others the card to AFTER START, the taxi call, BEFORE TAXI, the taxi to the holding point
 and, past phase 1, BEFORE TAKEOFF, the line-up, the take-off, `SWEEP_SECONDS` (1800) on the NAV autopilot along the route to its last steerpoint and
 the overhead pattern on the autopilot to a stop (the take-off at military power, rotating 10 kt before the
 reference speed, at ×1; the rest at the game's highest time compression, ×4); then the taxi back and the card to the shutdown, and the flight ended
 into the debrief. The tower's call the menu marks is made as it comes, and the radio call (the tower's or the AWACS') the lesson's
-next instructor call waits on. A wingman's lesson (`start.seat` past 1) is started and shut down on its spot: the
+next instructor call waits on; at a missile launched at the jet it presses the chaff and the flare keys. A wingman's lesson (`start.seat` past 1) is started and shut down on its spot: the
 probe's taxi and line-up are the lead's; `test_formation_lessons.gd` flies 4.1 and 4.2 end to end. Each lesson prints one `SWEEP` line: the live
 result, the instructor's calls said and the first not said with its tests (the calls come in order), the grades live
 and of the recording with the autopilot column cleared (the samples the autopilot flies are left out live), the sortie,
@@ -1633,10 +1633,10 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 
 | Lesson | Time | The sites | The load | The route (3,600 m unless noted) | Graded |
 |--------|------|-----------|----------|---------------------|--------|
-| 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks | the bull | `sam_hits`, `countermeasure_time` |
-| 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
+| 8.1 The RWR and countermeasures | 09:00 | Site 2 (the Tor) | air-to-air missiles, tanks; the F-35I two AIM-120 in its bays and two AIM-9X on its outboard pylons (below) | the bull | `sam_hits`, `countermeasure_time` |
+| 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1; the F-35I its two AIM-120 only | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
 | 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
-| 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
+| 8.4 At night | 21:00 | Site 2 | as 8.2 | as 8.2 | `sam_hits`, `inside_sam_reach` |
 | 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats`, `times_killed`, `steerpoint_miss` (the target steerpoint left out, §16.10) and `altitude_error` for the level run-in at 25,000 ft |
 
 - **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
@@ -1647,6 +1647,15 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
   GBU-31 is IN RNG about 12 km from the site at the route's 800 km/h (13 km at 900 km/h) ([../../docs/weapons.md](../../docs/weapons.md) §13.3), outside the
   launch range of a Medium crew (about 11 km). `modern-iaf/tests/test_strike_sam_flown.gd` flies it for each jet:
   the release on IN RNG, the turn away, no launch at the jet, the site destroyed and the three items graded.
+- **The sites switch on for the run:** the range stands its sites with their radars off and switches each on as the
+  jet comes within one and a half times its search reach (`modern-iaf/flight/range.gd`; 37.5 km for the Tor). The
+  Tor's duty cycle, 10 min radiating then 10 min off ([../../docs/ai.md](../../docs/ai.md) §15.1), then starts with
+  the student's run: a pass flown as briefed meets the site radiating and gets a launch.
+- **The F-35I in lesson 8.1** carries two AIM-9X on its outboard pylons, and its briefing's Enemy section says why.
+  Clean, its radar cross-section (`airframe.json` `rcs`: 0.05 m² from the side) gives the Tor a track range of about
+  6 km. A straight run from Nevatim to the bull passes about 5 km (slant) from the site, inside that range for about
+  4 km only, so a launch would hang on a thin margin and a short window (inferred). Each loaded external station adds
+  0.5 m² ([../../docs/ai.md](../../docs/ai.md) §15.2), which brings the track range to about 13 km.
 - **The countermeasure key** (lesson 8.1): the recorder writes `countermeasure` when the player presses chaff (Insert),
   flare (Delete), the CMS forward (P, the program) or right (Y, consent), whether or not a decoy leaves
   ([../../docs/blackbox.schema.json](../../docs/blackbox.schema.json)).

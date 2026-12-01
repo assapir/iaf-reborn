@@ -11,7 +11,8 @@
 # pilot's (its autopilot column cleared: the samples the autopilot flies are left out live); the sortie logged, the
 # debrief page in English and Hebrew and the record's lesson. SWEEP_KEEP: a folder the recordings are copied to;
 # SWEEP_ROTATE: the back stick at the rotation speed (default 1, a firm pull). The radio calls the lesson's next
-# instructor call waits on (`called:`, the tower's and the AWACS') are made as they come; a wingman's lesson (start.seat
+# instructor call waits on (`called:`, the tower's and the AWACS') are made as they come, and the chaff and flare keys
+# at a missile launched at the jet (the RWR's launch flag); a wingman's lesson (start.seat
 # past 1) is started and shut down on its spot (test_formation_lessons.gd flies it end to end).
 extends "res://tests/test_course_lessons.gd"
 
@@ -26,6 +27,7 @@ var _made := {}  # tower call -> the sim time it was last made (_radio)
 var _tv: Node  # the flight flown now (_guard)
 var _lang := "en"  # the flight's language (SWEEP_LANG)
 var _calls := []  # the lesson's calls of this jet (_radio: the radio call the first unsaid one waits on)
+var _launched := false  # a missile launched at the jet is on the RWR (_countermeasures)
 
 
 func run() -> void:
@@ -57,6 +59,7 @@ func _sweep(jet: String, airframe: String, le: Dictionary, secs: float) -> void:
 	_live = []
 	_timeline = []
 	_made = {}
+	_launched = false
 	_calls = (le.calls if le.get("calls") is Array else []).filter(
 		func(c): return not c.has("jets") or c.jets == null or jet in c.jets
 	)
@@ -68,7 +71,7 @@ func _sweep(jet: String, airframe: String, le: Dictionary, secs: float) -> void:
 		_tv = tv
 		_note_live(tv)
 	else:
-		tv = await _start(String(le.mission))
+		tv = await _start(String(le.mission), true)  # armed with the mission's loadout, as the game's Fly (fly.gd arm)
 		_tv = tv
 		var parking: Vector3 = tv.player_world()
 		if tv.addon.instructor != null:
@@ -182,7 +185,19 @@ func _tick(tv: Node, radio := true) -> void:
 	await _continue_panel(tv)
 	if radio:
 		_radio(tv)
+	_countermeasures(tv)
 	await process_frame
+
+
+## A missile launched at the jet (the RWR's launch flag, rising): the chaff and the flare keys pressed through the key
+## table as the pilot does (lesson 8.1's `countermeasure_time`), once per launch.
+func _countermeasures(tv: Node) -> void:
+	var on: bool = tv.weapons.rwr.any_launch()
+	if on and not _launched:
+		_timeline.append("%d chaff and flare" % int(tv._sim_time))
+		tv._command([68, 0, 0])
+		tv._command([69, 0, 0])
+	_launched = on
 
 
 ## Each frame, whatever the script waits on: the time compression held to the game's highest; the live result noted;

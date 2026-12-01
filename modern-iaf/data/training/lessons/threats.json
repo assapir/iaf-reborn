@@ -221,6 +221,11 @@
           {
             "en": "Site 2, a Tor-M1 SAM site north-east of the bombing circle's centre: it searches with its radar, locks on and fires.",
             "he": "אתר 2, סוללת Tor-M1 מצפון-מזרח למרכז מעגל ההפצצה: האתר סורק במכ\"ם, ננעל ומשגר."
+          },
+          {
+            "en": "Today the {jet} carries two AIM-9X on its outboard pylons. External stores raise the jet's radar cross-section, so the site can lock on and launch.",
+            "he": "בתרגול זה נושא {jet} שני טילי AIM-9X בתחנות החיצוניות. חימוש חיצוני מגדיל את חתימת המכ\"ם של המטוס, ולכן האתר יכול להינעל עליו ולשגר.",
+            "jets": ["f35i"]
           }
         ],
         "our_forces": [

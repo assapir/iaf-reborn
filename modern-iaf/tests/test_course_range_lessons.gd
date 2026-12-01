@@ -8,8 +8,9 @@
 #   `strafe_hits` at least Average, the dive's items graded rows (the airborne start trims the jet level, so the
 #   dive itself is checked by training.rs the_air_to_ground_items_read_the_passes); lesson 8.3 a
 #   site's part in sight for a moment, then destroyed: `sam_hits`, `inside_sam_reach`, `sam_site_destroyed` at least
-#   Average; lesson 8.1 a site's launch at the jet, then the chaff key pressed through the key table (terrain_view.gd
-#   `_command`): its `countermeasure` event recorded and `countermeasure_time` at least Average;
+#   Average; lesson 8.1 flown as briefed from 60 km out: Site 2 silent, switched on as the jet nears (range.gd), its
+#   launch at the jet, then the chaff key pressed through the key table (terrain_view.gd `_command`): its
+#   `countermeasure` event recorded and `countermeasure_time` at least Average;
 # - the front end: lessons 5.1 and 8.1 open their briefing with every section and graded item, in both languages.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_course_range_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
@@ -176,8 +177,10 @@ func _site(unit: String) -> void:
 	Engine.time_scale = 1.0
 
 
-## Lesson 8.1 above the range: a site's launch at the jet written into the recording, the chaff key (command 68)
-## pressed 1 s later; the recording holds the key's `countermeasure` event and `countermeasure_time` is graded.
+## Lesson 8.1 flown as briefed: the jet 60 km out on the way to the bull at 3,600 m on the autopilot; Site 2 stands
+## silent until the jet is within its switch-on range (range.gd `_switch_on`), then launches at the jet; the chaff key
+## (command 68) pressed 1 s after the launch; the recording holds the key's `countermeasure` event and
+## `countermeasure_time` is graded.
 func _countermeasure(unit: String) -> void:
 	var what := "%s rwr" % unit
 	var tv := await _start("%s_%s_rwr" % [unit, THREATS], true)
@@ -186,7 +189,10 @@ func _countermeasure(unit: String) -> void:
 	check(rg != null, "%s: the range in the flight" % what)
 	if rg == null:
 		return
-	var bull: Array = rg.spec.circle.at
+	var bull := Vector2(float(rg.spec.circle.at[0]), float(rg.spec.circle.at[1]))
+	var site := Vector2(float(rg.spec.sites[0].at[0]), float(rg.spec.sites[0].at[1]))
+	var dir := Vector2(0.3, -1.0).normalized()  # from the north-north-west: a 7 km slant from the site
+	var start := bull - dir * 60000.0
 	var cfg := settings()
 	var flags := {
 		"airborne": true,
@@ -196,11 +202,32 @@ func _countermeasure(unit: String) -> void:
 		"f15_variant": cfg.f15_variant,
 		"sixdof_data": cfg.sixdof_data()
 	}
-	tv.rig.position = tv.world_to_scene(Vector3(float(bull[0]), float(bull[1]), 3600.0))
-	tv.flight.start(cfg.own_dir(), tv.player.fm_section, tv.rig.position, Vector3.ZERO, Vector3(0, 0, -231.5), flags)
+	tv.rig.position = tv.world_to_scene(Vector3(start.x, start.y, 3600.0))
+	var v := Vector3(dir.x, 0.0, -dir.y) * 231.5
+	tv.flight.start(cfg.own_dir(), tv.player.fm_section, tv.rig.position, Vector3.ZERO, v, flags)
 	tv.gear_down = false
-	await fly(tv, 1.0)
-	tv.blackbox_event({"event": "launch", "key": "ad:900", "weapon": "9M330", "type": 630})
+	addon.result = {"pass": true}  # the airborne start has no clearances: no lesson judged live
+	var beyond := bull + dir * 40000.0
+	tv.flight.ap_set_route(PackedFloat64Array([bull.x, bull.y, 3600.0, 0.0, 0.0, beyond.x, beyond.y, 3600.0, 0.0, 0.0]))
+	tv.flight.ap_engage(2, 0)
+	var t_place: float = tv._sim_time
+	while rg.placed.get("sites", []).is_empty() and tv._sim_time - t_place < 60.0:  # once its ground has loaded
+		await fly(tv, 1.0)
+	var sites: Array = rg.placed.get("sites", [])
+	check(sites.size() == 1, "%s: Site 2 placed" % what)
+	if sites.is_empty():
+		return
+	var phase := func(): return String(sites[0].site.state(float(tv.runtime.now)).phase)
+	check(phase.call() == "silent", "%s: Site 2 silent 60 km out (%s)" % [what, phase.call()])
+	var on_at := -1.0
+	var t0: float = tv._sim_time
+	while not tv.weapons.rwr.any_launch() and tv._sim_time - t0 < 400.0:
+		await fly(tv, 1.0)
+		if on_at < 0.0 and phase.call() != "silent":
+			var w: Vector3 = tv.player_world()
+			on_at = Vector2(w.x, w.y).distance_to(site)
+	check(on_at > 20000.0 and on_at <= 37600.0, "%s: Site 2 switched on %.0f m from the jet" % [what, on_at])
+	check(tv.weapons.rwr.any_launch(), "%s: Site 2 launched at the jet (%.0f s)" % [what, tv._sim_time - t0])
 	await fly(tv, 1.0)
 	tv._command([68, 0, 0])
 	await fly(tv, 1.0)
@@ -214,7 +241,6 @@ func _countermeasure(unit: String) -> void:
 	check(
 		String(x.get("grade", "")) in GOOD, "%s: countermeasure_time %s (%s)" % [what, x.get("grade"), x.get("flown")]
 	)
-	addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
 	Engine.time_scale = 1.0
 
 
