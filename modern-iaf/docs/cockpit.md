@@ -1172,10 +1172,9 @@ its own that does not jump on the ground, so the original game is unchanged. `te
   flight 1,500 m over the Negev west of Beersheba heading 060° (ahead, left, right, down, back and more;
   `C3D_HOUR=22` the night; `C3D_JET=f35i` the F-35I).
 
-### 6.1 The pictures (2026-11-09)
+### 6.1 The pictures (retaken 2026-12-01)
 
-Each picture: ahead, left (80° left, 30° down), right; back, down (25° down; the F-35I's 20°). The sim's key hint
-strip ("Esc Pause menu") is part of these pictures; it was removed from the flight on 2026-11-15 (front-end.md §8).
+Each picture: ahead, left (80° left, 30° down), right; back, down (25° down; the F-35I's 20°).
 
 ![The Sufa by day](pictures/cockpit/sufa_day.jpg)
 ![The Sufa at 22:00](pictures/cockpit/sufa_night.jpg)
@@ -1187,15 +1186,15 @@ strip ("Esc Pause menu") is part of these pictures; it was removed from the flig
 What each view shows, against the cockpit photos the docs use (docs/f16i.md, docs/f35i.md, docs/cockpit.md
 "3D cockpit"):
 - **Ahead (the F-16s):** the HUD's symbology in Hershey Simplex on the combiner, both MFDs live, the ICP, the DED and
-  the RWR scope; no 2D art. As the photos: the frame, the ICP over the two MFDs. These pictures predate the
-  HUD's light (§5.1): by day the HUD's green is the original's darkest; at night it is lifted and the flood light
-  and backlit labels are on.
-- **Left and right (the F-16s):** the side consoles under the canopy sill, the DASH helmet's cue and its numbers on
-  the canopy. As the photos' consoles; the panels are FlightGear's flat sheet (no depth in the knobs).
-- **Back (the F-16s):** the seat's headrest, the rear cockpit's helmet, the wing with the AIM-9Ms on 9, 8 and 7, the
-  canopy frame.
-- **Down (the F-16s):** the whole front panel, the gear panel left of the centre pedestal and the side-stick on the right console. The standby ADI ball is
-  the model's.
+  the RWR scope; no 2D art. As the photos: the frame, the ICP over the two MFDs. The HUD's light (§5.1) shows: by day
+  the P43 green at the day level; at night the night level, with the flood light and backlit labels on.
+- **Left and right (the F-16s):** the side consoles under the canopy sill, with the pilot's arms and knees in view
+  and the side-stick on the right console. As the photos' consoles; the panels are FlightGear's flat sheet (no depth
+  in the knobs).
+- **Back (the F-16s):** the seat's headrest, the rear cockpit's helmet, the clean wing (the free flight carries no
+  stores), the canopy frame.
+- **Down (the F-16s):** the whole front panel between the pilot's legs, the gear panel left of the centre pedestal
+  and the side-stick on the right console. The standby ADI ball is the model's.
 - **The F-35I:** the panoramic display's four portals (TSD, radar, stores, threat display), the helmet's symbology
   over the whole view (its thin green over bright sand is faint, as a real helmet display by day), the side consoles
   with the stick and throttle, the standby display. The back view's seat is a plain block (f35i.md §4.5).

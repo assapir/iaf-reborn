@@ -39,7 +39,9 @@ func run() -> void:
 		return
 	out = OS.get_environment("SHOW_OUT")
 	DirAccess.make_dir_recursive_absolute(out)
-	if OS.get_environment("C3D_SIM") == "1":  # first: the new script starts from its defaults
+	# Under --path modern-iaf the autoload already is the sim's Settings (set_script again would drop its timed log).
+	var sim_already: bool = settings().own_dir().ends_with("converted/own")
+	if OS.get_environment("C3D_SIM") == "1" and not sim_already:  # first: the new script starts from its defaults
 		var t: GDScript = load("res://../tests/godot/test_cockpit_no_panel.gd")
 		t.use_sim_settings(settings(), settings().assets_dir().path_join("converted/own/cockpits"))
 	var two_d := OS.get_environment("C3D_LOOK") == "2d"

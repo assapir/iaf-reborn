@@ -656,7 +656,7 @@ checks the layout at a start in each language and after a switch each way, and t
 
 | | English | Hebrew |
 |---|---|---|
-| the strip after a tower call (taken before 2026-11-15: the key hint since removed still shows) | ![A tower call in the band](pictures/front-end/band_en.webp) | ![A tower call in Hebrew](pictures/front-end/band_he.webp) |
+| the strip after a tower call | ![A tower call in the band](pictures/front-end/band_en.webp) | ![A tower call in Hebrew](pictures/front-end/band_he.webp) |
 | 10 s into the flight | ![The take-off 10 s in, no key hint](pictures/front-end/flight10_en.webp) | ![The take-off 10 s in, Hebrew](pictures/front-end/flight10_he.webp) |
 
 ## 9. Keys and Joystick
