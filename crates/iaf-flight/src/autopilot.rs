@@ -659,15 +659,19 @@ impl<'a> Laws<'a> {
         }
     }
 
+    /// The 6-DoF's path law: the load factor that turns the path at e / PATH_TAU, at this bank, within `avail`;
+    /// never a push below 0 g (inferred).
+    fn pitch_path(&self, target: f32, avail: f32) -> f32 {
+        let v = self.v;
+        let n = (v.att.pitch.cos() + v.speed / G * wrap(target - v.att.pitch) / PATH_TAU) / v.att.roll.cos().max(0.2);
+        self.inv_g(n.clamp(self.n_min, avail.max(1.0)))
+    }
+
     /// Pitch law A `5ca010` (pitch attitude target).
     fn pitch(&mut self, target: f32) -> f32 {
         self.clean();
         if let Some((avail, _)) = self.real {
-            // The load factor that turns the path at e / PATH_TAU, at this bank; never a push below 0 g (inferred).
-            let v = self.v;
-            let n =
-                (v.att.pitch.cos() + v.speed / G * wrap(target - v.att.pitch) / PATH_TAU) / v.att.roll.cos().max(0.2);
-            return self.inv_g(n.clamp(self.n_min, avail.max(1.0)));
+            return self.pitch_path(target, avail);
         }
         let roll = self.v.att.roll;
         if (roll.abs() - PI / 2.0).abs() < 1e-5 {
@@ -1889,6 +1893,8 @@ struct Landing {
     six: bool,
     /// ParkInHangar's lever summed on the 6-DoF ([`Laws::taxi_thr`]).
     park_thr: f32,
+    /// Ours, the overhead: the jet has come within [`OVERHEAD_JOIN_M`] of the initial (or past the initial's turn).
+    joined: bool,
 }
 
 /// A LandingCL child (docs/ai.md §8.3).
@@ -1948,6 +1954,14 @@ pub const OVERHEAD: Overhead = Overhead {
     initial_speed: 154.3,
 };
 
+/// The overhead's level turns (the initial's onto the centreline, the break) climb back to their line's height over
+/// this many seconds of flight, s (inferred).
+const OVERHEAD_LEVEL_S: f32 = 10.0;
+
+/// The overhead's initial turn begins as a turn onto the centreline within this of the initial; farther, it flies to
+/// the initial first, m (inferred: about a 300 kt turn's two radii at 60° of bank).
+const OVERHEAD_JOIN_M: f64 = 3000.0;
+
 /// The overhead's turns' bank on the 6-DoF, deg (inferred): the downwind's spacing ([`overhead_side`]) and the
 /// load factor the turns' speed allows for ([`turn_onto`]).
 const OVERHEAD_BANK: f32 = 40.0;
@@ -1997,14 +2011,12 @@ fn turn_onto(l: &mut Laws, q: Vec3, p: Vec3, lim: f32, vt: f32, climb: f32) -> L
     let r = (phi.abs() >= 0.3).then(|| (y.abs() / (1.0 - phi.cos()).max(1e-3)).max(1.0));
     let bank = if let Some(r) = r {
         let b = (speed * speed / (G * r)).atan().min(lim);
-        if y > 0.0 { -b } else { b }
+        // On the line itself (a line from the jet, `Leg::Turn` far from its start) the turn to the line's side.
+        if y > 0.0 || (y == 0.0 && phi < 0.0) { -b } else { b }
     } else {
         let want = wrap(line + (y / 8.0 / speed).clamp(-0.5, 0.5).asin());
         (wrap(want - v.att.heading) * l.c.change_head_k - l.c.change_head_beta * v.rates[2]).clamp(-DEG30, DEG30)
     };
-    if phi.abs() < 5f32.to_radians() && y.abs() < 300.0 && v.att.roll.abs() < 5f32.to_radians() {
-        return Leaf::Done;
-    }
     // On the 6-DoF never slower than the speed of the final's α (`ApView::final_speed`; before the gear the
     // circuit's 11°, `ApView::circuit`) at the load factor n of the circle `r` flown at that speed: tan b = u² / gr
     // and u² = f² n give n = 1 / √(1 − (f² / gr)²), at most a [`OVERHEAD_BANK`] turn's (inferred; at the level speed a
@@ -2017,10 +2029,15 @@ fn turn_onto(l: &mut Laws, q: Vec3, p: Vec3, lim: f32, vt: f32, climb: f32) -> L
     });
     let thr = l.thr(vt).min(0.7);
     l.throttle(thr);
-    let y = l.pitch(climb);
+    let pull = l.pitch(climb);
     let x = l.roll(bank);
     l.out.rudder = Some(0.0);
-    l.stick(y, x);
+    l.stick(pull, x);
+    // Done after the commands: the initial's turn flying to the initial (a line from the jet) ignores Done and keeps
+    // being flown.
+    if phi.abs() < 5f32.to_radians() && y.abs() < 300.0 && v.att.roll.abs() < 5f32.to_radians() {
+        return Leaf::Done;
+    }
     Leaf::Run
 }
 
@@ -3748,6 +3765,7 @@ impl Landing {
             touched: false,
             six: false,
             park_thr: 0.0,
+            joined: false,
         })
     }
 
@@ -3755,9 +3773,10 @@ impl Landing {
     /// height short of the lineup and the ground under the jet past it. The ground under the final can
     /// stand above the runway (Nevatim's, up to 12 m) and the runway can fall past the lineup (Nevatim's, 2 m in its
     /// first 240 m): over the ground the flare began 20 m up over the rise, levelled off 6 m over the runway, slowed
-    /// at idle and dropped onto it at 6 m/s (a crash on the sink rate). The player's flare keeps the ground's.
+    /// at idle and dropped onto it at 6 m/s (a crash on the sink rate). The player's flare keeps the ground's, except
+    /// on the overhead (the instructor's: its short final crosses Ramat David's ground up to 17 m above the runway).
     fn wheels_height(&self, v: &ApView) -> f32 {
-        if self.player || !self.six {
+        if (self.player && !self.overhead) || !self.six {
             return wheels_height(v);
         }
         let l = self.pts[4];
@@ -3780,7 +3799,7 @@ impl Landing {
             // perch (the gear on entering step 7), the descending base turn onto the final, the final.
             let (d80, d60) = (80f32.to_radians(), 60f32.to_radians());
             let mut v = vec![
-                Leg::Turn(0, 5, d80, OVERHEAD.initial_speed, None),
+                Leg::Turn(0, 5, d60, OVERHEAD.initial_speed, None),
                 Leg::Ca(0, 50.0),
                 Leg::Lw(OVERHEAD.initial_speed),
                 Leg::Ka(0, OVERHEAD.initial_speed, 150.0),
@@ -3930,10 +3949,27 @@ impl Landing {
             }
             Leg::Turn(to, from, lim, vt, down) => {
                 *period = 0.2;
-                let mut climb = down.map_or(0.0, |j| {
-                    let p = pt[j];
-                    ((p[2] - pos[2]) as f32).atan2(dist2(pos, p[0], p[1]).max(300.0) as f32)
-                });
+                // A level turn flies to its line's height over OVERHEAD_LEVEL_S, and never lower than the original
+                // circuit's floor over the ground ahead (CIRCUIT_CLEAR_M, CIRCUIT_LOOK_S). Held level wherever it began,
+                // the Barak's initial turn begun 35 km north of Ramat David flew level into the hills at 866 m, and
+                // one begun abeam the initial at 420 kt lost 145 m in its 77° bank (2026-12-01).
+                let mut climb = down.map_or_else(
+                    || {
+                        let floor = ground_ahead(l.v, l.ground, CIRCUIT_LOOK_S) + CIRCUIT_CLEAR_M;
+                        let dz = (pt[from][2].max(floor) - pos[2]) as f32 / (OVERHEAD_LEVEL_S * l.v.speed.max(50.0));
+                        dz.clamp(-0.17, 0.17).asin()
+                    },
+                    // The descending base turn aims at the lineup by way of the roll-out point, so it rolls out
+                    // still descending on about the final's glide path. Aimed at the roll-out point's height alone it
+                    // reached that height before the turn's end and rolled out level above the path: the final's
+                    // path law then dived at 9 m/s and its sink still swung ±2 m/s at the flare (the Barak with two
+                    // full tanks touched at 4.9 m/s, 2026-12-01).
+                    |j| {
+                        let (p, t) = (pt[j], pt[4]);
+                        let d = dist2(pos, p[0], p[1]).max(300.0) + dist2(p, t[0], t[1]);
+                        ((t[2] - pos[2]) as f32).atan2(d as f32)
+                    },
+                );
                 // Never lower than the roll-out's height above the ground under the jet (hills under the turn).
                 if pos[2] - ((l.ground)(pos[0], pos[1]) as f64) < OVERHEAD.roll_out {
                     climb = climb.max(0.0);
@@ -3946,7 +3982,16 @@ impl Landing {
                 {
                     r.1 = f;
                 }
-                turn_onto(l, pt[from], pt[to], lim, vt, climb)
+                // The initial's turn begun far from the initial flies to it first, then turns onto the centreline
+                // there: begun 35 km north of Ramat David it met the centreline 100 km beyond the field (2026-12-01).
+                let start = pt[from];
+                self.joined |= self.step > 0 || dist2(pos, start[0], start[1]) <= OVERHEAD_JOIN_M;
+                if !self.joined {
+                    turn_onto(l, pos, start, lim, vt, climb);
+                    Leaf::Run
+                } else {
+                    turn_onto(l, start, pt[to], lim, vt, climb)
+                }
             }
             Leg::Skip => Leaf::Done,
             Leg::Fa(r) => {
@@ -4082,7 +4127,15 @@ impl Landing {
         if v.final_speed.is_some() {
             pitch_deg = pitch_deg.min(0.0);
         }
-        let y = l.pitch(pitch_deg.to_radians());
+        // The overhead's short final on the 6-DoF flies the circuit's path law (`Laws::pitch_path`): the original
+        // pitch law, through the 6-DoF's g lag, swung the sink ±2 m/s for the whole 1 NM after the roll-out.
+        let y = match v.circuit.filter(|_| self.overhead) {
+            Some((avail, _)) => {
+                l.clean();
+                l.pitch_path(pitch_deg.to_radians(), avail)
+            }
+            None => l.pitch(pitch_deg.to_radians()),
+        };
         let x = l.roll(bank);
         l.stick(y, x);
         l.throttle(thr);

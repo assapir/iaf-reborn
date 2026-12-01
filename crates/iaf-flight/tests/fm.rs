@@ -625,3 +625,96 @@ fn overhead_pattern_joined_fast() {
     println!("joined fast: steps {steps:?}, landed {landed}");
     assert!(steps.contains(&7) && landed, "the downwind and the landing ({steps:?})");
 }
+
+#[test]
+fn overhead_pattern_laden_over_hills() {
+    // The training sweep's Barak (2026-12-01): two full 370-gal tanks, Ramat David's ground (a 58 m hill under the base
+    // turn, the ground rising to 12 m above the runway 2 km short of it, hills of 900 m to the north) and the game's ×4
+    // time (the autopilot ticks once per four 1/60 s steps). It flies the overhead from 12 km out on the centreline
+    // (lesson pattern.first_flight), from a join abeam the initial at 443 kt heading 005 at idle (ground_attack.night)
+    // and from its initial's turn begun 35 km north of the field (ground_attack.check). Each lands under the gear's
+    // 3.05 m/s, and the initial's turn holds its height within 60 m and 150 m over the
+    // ground. Before: the short final began level above the path
+    // and its sink still swung at the flare (3.1 m/s here, 4.9 in the game), the turn abeam lost 138 m at 77° of bank,
+    // and the turn in the north flew level into the hills.
+    use iaf_flight::airbase::Airbase;
+    use iaf_flight::autopilot::{Autopilot, Config, OVERHEAD, Waypoint};
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own") };
+    let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let b = bases.iter().find(|b| b.name == "David").unwrap().clone();
+    let z = b.lineup[2] as f64;
+    let (rs, rc) = (b.runway_deg as f64).to_radians().sin_cos();
+    // (m along the runway from the lineup, m right of the centreline)
+    let frame = |x: f64, y: f64| {
+        let (dx, dy) = (x - b.lineup[0] as f64, y - b.lineup[1] as f64);
+        (dx * rs + dy * rc, dx * rc - dy * rs)
+    };
+    let at = |along: f64, right: f64, up: f64| {
+        Vec3::new(b.lineup[0] as f64 + along * rs + right * rc, b.lineup[1] as f64 + along * rc - right * rs, z + up)
+    };
+    let ground = |x: f64, y: f64| -> f32 {
+        let (a, r) = frame(x, y);
+        let hill = 58.0 * (-((a + 3300.0).powi(2) + (r + 500.0).powi(2)) / (2.0 * 600.0f64.powi(2))).exp();
+        let rise = if a < 0.0 && r.abs() < 600.0 { (-a * 0.006).min(12.0) } else { 0.0 };
+        let north = if r > 38_000.0 { 900.0 - z } else { 0.0 };
+        (z + hill.max(rise).max(north)) as f32
+    };
+    let i = at(-OVERHEAD.initial as f64, 0.0, OVERHEAD.height);
+    // (the join, its place, heading deg, speed m/s, the route's end: the initial, or 1 km ahead of the join)
+    let joins = [
+        ("centreline", at(-12_000.0, 0.0, OVERHEAD.height), b.runway_deg as f64, 154.3, i),
+        ("abeam", at(-9_100.0, -1_144.0, 463.0), 5.0, 228.0, i),
+        ("north", at(-12_267.0, 35_126.0, 829.0), 10.9, 229.0, at(-12_541.0, 36_088.0, 829.0)),
+    ];
+    for (join, position, hdg, speed, end) in joins {
+        for stores in [0.0, 850.0] {
+            let h = hdg.to_radians();
+            let v = Vec3::new(h.sin() * speed, h.cos() * speed, 0.0);
+            let st = Start { position, heading: h as f32, velocity: v, ..start() };
+            let (p, e) = iaf_flight::load_with(&dir, "F-16", DataSet::Original).unwrap();
+            let mut fm = Fm::start("F-16", p, e, st);
+            if let Fm::SixDof(s) = &mut fm {
+                s.set_fuel_capacity(2240.0, 0.0);
+                s.set_stores(stores, 0.004, 0.004);
+            }
+            let mut ap = Autopilot::new(Config::default());
+            ap.bases = vec![b.clone()];
+            ap.route = vec![Waypoint { x: end.x, y: end.y, z: end.z, t: 0.0, action: 7 }];
+            ap.overhead = true;
+            ap.player_flare = true;
+            ap.player_mode(&mut fm, 2, 0);
+            // In the initial's turn: the height under the lower of the join's and the initial's, and over the ground.
+            let (mut last_sink, mut touch, mut low, mut agl) = (0.0, None, f64::MAX, f64::MAX);
+            for _ in 0..1500 * 15 {
+                let landing = ap.stage().starts_with("landing");
+                ap.step(&mut fm, &ground);
+                for _ in 0..4 {
+                    let pos = fm.state().position;
+                    if let Fm::SixDof(s) = &mut fm {
+                        s.set_ground_height(ground(pos.x, pos.y));
+                        s.ap_landing = landing;
+                    }
+                    fm.step(1.0 / 60.0);
+                }
+                let s = fm.state();
+                assert!(s.crashed.is_none(), "{join} {stores}: crashed ({:?}) in {}", s.crashed, ap.stage());
+                if ap.phase() == Some(0) {
+                    low = low.min(s.position.z - position.z.min(i.z));
+                    agl = agl.min(s.position.z - ground(s.position.x, s.position.y) as f64);
+                }
+                if s.on_ground {
+                    touch = (ap.phase() == Some(14)).then_some(last_sink);
+                    break;
+                }
+                last_sink = -s.velocity[2];
+            }
+            let sink = touch.unwrap_or_else(|| panic!("{join} {stores}: touched down on the runway"));
+            println!(
+                "{join}, {stores} kg of stores: the initial's turn {low:.0} m, {agl:.0} m over the ground; touchdown sink \
+                 {sink:.2} m/s"
+            );
+            assert!(low > -60.0 && agl > 150.0, "{join} {stores}: the initial's turn {low:.0} m, {agl:.0} m up");
+            assert!(sink < 3.05, "{join} {stores}: sink {sink:.2} m/s");
+        }
+    }
+}

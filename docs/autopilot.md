@@ -237,7 +237,13 @@ final 1 NM out, then the same final, flare and StopPlane. The step numbers keep 
 to final, 13 the final). Points, figures and sources: [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md)
 §14. On the 6-DoF the legs to the break point and to the downwind's end (their 150 m capture lies inside a
 45° turn's circle) also end once the point is behind the jet within two turns' radius: a jet that reached the leg past
-the point (sent home from a route's end at cruise speed) would circle it for good.
+the point (sent home from a route's end at cruise speed) would circle it for good. The initial's turn begun more than
+3 km from the initial (`OVERHEAD_JOIN_M`: the route's last leg can end far from it) flies to the initial first. The
+level turns bank at most 60° onto the initial's line and 80° in the break, fly back to their line's height over 10 s
+of flight (`OVERHEAD_LEVEL_S`) and keep the circuit's floor, 150 m over the ground ahead. The base turn descends
+toward the lineup by way of the roll-out point, so it rolls out descending on about the 3° path, and the overhead's
+final flies the circuit's path law (`Laws::pitch_path`) in place of the original pitch law. The flare of the
+overhead's final flies to the runway's height, as an AI jet's on the 6-DoF.
 
 **Ours, the circuit's side (Modern IAF's bases).** The original's circuit and the overhead turn left. A base whose
 iaf.ibx runway end is right-hand (`PatternSide=R`, `Airbase::pattern_right`; Modern IAF's Nevatim on its 08 ends) flies

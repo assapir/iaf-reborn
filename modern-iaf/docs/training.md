@@ -938,14 +938,23 @@ circuit side (§14.1). The steps keep the circuit's numbers (`ap_landing_step`):
 
 | Step | Leg | Figures |
 |------|-----|---------|
-| 0–3 | the initial: onto the centreline, the pattern's height, the run to the break point | from 5 NM out, 1,500 ft above the field, 300 kt (inferred) |
+| 0–3 | the initial: onto the centreline, the pattern's height, the run to the break point | from 5 NM out, 1,500 ft above the field, 300 kt (inferred); a jet more than 3 km from the initial flies to it first |
 | 4 | the break: a level turn of 180° onto the downwind, throttle back | starts 300 m past the lineup, over the touchdown zone (the F-35A's rule) |
 | 5–7 | the downwind, descending to the perch abeam the roll-out; the gear and flaps down on entering step 7, once below 300 kt | 1 NM abeam the runway on the circuit's side, wider for a heavy jet (below); the perch 800 ft above the field (inferred) |
 | 11 | the base turn: a descending turn of 180° onto the final | rolls out 1 NM out at 300 ft (the F-35A's rule), farther out on the same 3° path behind a wider downwind |
 | 13, 14 | the final and the landing roll | the 6-DoF's real final ([flight-model.md](flight-model.md) §9.6) |
 
-The two turns fly the circle through the jet that meets the line of the next leg, at most 80° of bank in the break and
-60° in the base turn, on a runway of any heading. In a turn the jet flies no slower than its final's speed (13° α;
+The turns fly the circle through the jet that meets the line of the next leg, at most 60° of bank onto the initial's
+line, 80° in the break and 60° in the base turn, on a runway of any heading. The level turns fly back to their line's
+height over 10 s of flight and never below 150 m over the ground ahead (the original circuit's floor): at 420 kt and
+idle an 80° turn onto the initial's line sank at up to 40 m/s. The base turn descends toward the lineup by way of the
+roll-out point, so it rolls out descending on about the 3° path; the final flies the circuit's path law (the g that
+closes the path's error over 5 s) and its flare flies to the runway's height, not the ground under the jet. With the
+original pitch law the 1 NM final's sink swung ±2 m/s up to the flare, and over Ramat David's rising ground short of
+the runway a Barak with two full tanks touched at 4.9 m/s (2026-12-01). Tried and dropped then (the laden Barak over Ramat David's
+ground): the flare's sum kept from going negative or from learning against the sink's error (3.7–3.8 m/s), the
+final's power held into the flare (4–9.6 m/s), a sink-rate term in the final's path law (up to 11 m/s), and the base
+turn descending at least at 3° (the laden Sufa's test landing at 4.5 m/s). In a turn the jet flies no slower than its final's speed (13° α;
 before the gear the circuit's 11° α) at the load factor of the circle it flies, at most a 40° bank's. The base turn's
 speed law keeps that speed, not the circuit's 11° α the other gear-down legs keep, and the final's speed law starts
 from the turn's summed error, so the final begins on speed and flies the jet's on-speed angle of attack. The downwind
@@ -1002,7 +1011,10 @@ The hand-over's Hebrew is the course script's wording. Open: no Hebrew source wa
 Ramon on the player's autopilot (the Sufa also with full fuel and 2 t of stores), the Adir at Nevatim on the AI's (at
 half and at full fuel), from 12 km out on the centreline. Each flies the steps in order, breaks over the touchdown
 zone, lowers the gear under 300 kt, flies the downwind to the left (the three bases' take-off ends are left-hand), rolls out on final 1.5–2.5 km out at 100–155 m,
-and lands at 1.6–3.0 m/s of sink, stopping on the runway.
+and lands at 1.0–2.4 m/s of sink, stopping on the runway. `overhead_pattern_laden_over_hills`: the Barak with two full
+tanks at Ramat David over a hill under the base turn, ground rising 12 m short of the runway and hills to the north,
+at the game's ×4 time, joined on the centreline, abeam the initial at 443 kt and 35 km north of it; it lands at
+1.7–2.1 m/s and its initial's turn holds its height within 35 m and 150 m over the ground.
 `modern-iaf/tests/test_instructor_demo.gd` (the Sufa's demonstration: the lines, the steps in order, the stick and the
 throttle moving, stopped on the runway) and `test_instructor_lead.gd` (the Adir's chase within 400 m after 60 s, then
 the lead's steps and its landing at Nevatim).

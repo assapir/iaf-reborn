@@ -126,8 +126,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   descending base turn onto a final 1 NM out, the landing). The F-16 instructor's "My controls" flies the player's jet
   through it, the stick and the throttle moving in the 3D cockpit, then "Your controls"; the F-35I instructor flies a
   second F-35I, as Kidon 1-2 beside the player or leading the pattern ("Follow me"). Dev hooks and subtitles only: no
-  lesson starts it yet, and the voice comes with the course's script. `overhead_pattern_on_the_sixdof`,
-  `test_instructor_demo.gd`, `test_instructor_lead.gd`.
+  lesson starts it yet, and the voice comes with the course's script. A laden jet over hilly ground, a join at 440 kt
+  abeam the initial and a join far from it fly it too (2026-12-01): every touchdown under the gear's 10 ft/s.
+  `overhead_pattern_on_the_sixdof`, `overhead_pattern_laden_over_hills`, `test_instructor_demo.gd`,
+  `test_instructor_lead.gd`.
 - **Hidden state machines, clarity: the start-up switches and the canopy (2026-11-25, the audit's #10 and #11):**
   MAIN PWR, the JFS and RDR ALT are each one position in the flight model, and the canopy's travel, its switch, the
   lock lever and the Canopy key's sequence moved into the flight model ([cockpit.md](cockpit.md) §5.2, §5.6); the
