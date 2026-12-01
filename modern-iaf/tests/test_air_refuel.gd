@@ -52,6 +52,9 @@ func run() -> void:
 	check(tk != null and tv.tanker == tk, "the tanker placed (hook)")
 	if tk == null:
 		return
+	# Its damage fields: every blast reads them on every entity (mission_runtime.gd area_damage).
+	check(tk.ent.damageable and tk.ent.size > 0.0, "the tanker takes damage")
+	tv.runtime.area_damage(tv.player_world() + Vector3(0, 0, 3000), 50.0, 30.0, {})
 	var pose: Dictionary = tk.tk.pose()
 	var pos: Vector3 = pose.position - pose.forward * 1000.0 + Vector3(-300.0, -50.0, 0.0)
 	tv.rig.position = pos

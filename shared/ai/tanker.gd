@@ -14,6 +14,10 @@ const DamageModel := preload("res://shared/mission/damage_model.gd")
 const ArDoor := preload("res://shared/aircraft/ar_door.gd")
 const NightLights := preload("res://shared/terrain/night_lights.gd")
 const CLASS_AIRCRAFT := 0x1c
+## Strength: our damage scale's fighter (300), as the Eitam's (eitam.gd; inferred: an unarmoured airliner is no
+## stronger). The spans (m): the KC-46A's 47.57 and the Boeing 707-320's 44.42 (Wikipedia).
+const STRENGTH := 300.0
+const SPANS := {"kc46": 47.57, "reem": 44.42}
 ## Each kind's model and the callsign the radio uses (radio.gd TANKERS).
 const MODELS := {
 	"kc46": "res://shared/extra/models/tanker/kc46.glb",
@@ -115,6 +119,8 @@ func _build() -> void:
 		_strobe = NightLights.add_lights_on(model, MODELS[kind], null)
 	var e := {"0x1e": -900, "0x2bc": kind, "0x2c6": -1, "0x2d0": _player_side(), "0x2e4": 0.0, "0x2ee": 0.0}
 	ent = MissionRuntime.entity(e, "tanker", -1, false)
+	# Its damage (area_damage reads every entity's): its size and strength; no collider (the receivers touch it).
+	MissionRuntime._init_damage(ent, {"0x56e": STRENGTH, "0x564": SPANS[kind], "0x514": kind})
 	ent.merge({"klass": CLASS_AIRCRAFT, "type_code": -1, "coll_radius": 20.0, "max_extent": 30.0, "node": model}, true)
 	ent.control = 2  # flown here, not by a brain (0 would leave it out of the AWACS picture: radio.gd awacs_contacts)
 	ent["tanker"] = true  # the AWACS's "vector to tanker"
