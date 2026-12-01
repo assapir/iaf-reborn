@@ -1,4 +1,4 @@
-# The throttle's afterburner detent (docs/controls.md §4 "Detent = MIL", modern-iaf/docs/front-end.md §9.2) end to
+# The throttle's afterburner detent (docs/controls.md §5.2 "Detent = MIL", modern-iaf/docs/front-end.md §9.2) end to
 # end on the 6-DoF engine: a fake joystick's lever set at its detent (Joystick.detent_choice, the Devices pages'
 # call), the setting through settings.cfg (write_config / read_config), then the lever around the detent through the
 # poller's GEV 9 into IafFlight: below and at the detent and in its hold dry (at most MIL, no afterburner stage),

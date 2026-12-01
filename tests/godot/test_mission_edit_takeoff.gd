@@ -1,4 +1,4 @@
-# The mission editor's "Flight takes off" rule (docs/mission-editor.md §18.3): a New mission (1998, Ramat David) gets
+# The mission editor's "Flight takes off" rule (docs/mission-editor.md §18.6): a New mission (1998, Ramat David) gets
 # Alpha in the air flying east, a tank 45 km ahead of it, two MiG-29s at Damascus and the rule "when Alpha comes within
 # 30 km of the tank → the MiG-29 flight takes off", built on the Scenario tab. Flown through the runtime
 # (Settings.mission_files_override, as Fly does), the MiGs stay parked past their usual 30 s until the rule fires,

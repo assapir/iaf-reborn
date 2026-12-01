@@ -1,4 +1,4 @@
-# Joystick (docs/controls.md §4): the original's DirectInput poller FUN_004df560 on Godot's joypad API, with
+# Joystick (docs/controls.md §5): the original's DirectInput poller FUN_004df560 on Godot's joypad API, with
 # a fake device (Joystick.fake_devices) and injected joypad events. No device: nothing changes. With one:
 # stick / throttle / rudder axes per the Devices page (linear ±100, 25 % dead zone on the stick and rudder; ours
 # Soft centre: 5 % and an expo curve),
