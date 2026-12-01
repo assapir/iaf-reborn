@@ -214,7 +214,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   command "Refuel": each refuels in turn and they rejoin. The AWACS's "Vector to tanker" answers with a tanker in
   the air. The notebook's AIR REFUEL tab (only with a tanker; the user: "the notebook should have air-refuling part
   for checklitst of it"): the jet's refuelling checklist, ticked in flight, the same steps in the jets' manuals
-  ([training.md](training.md) §11). `crates/iaf-ai/tests/tanker.rs`, `refuel.rs`, `test_air_refuel.gd`,
+  ([training.md](training.md) §11). The tanker can be shot down: a blast that brings it to the hit level ends its
+  requests, its Tanker page and its lights ([../../docs/ai.md](../../docs/ai.md) §25).
+  `crates/iaf-ai/tests/tanker.rs`, `refuel.rs`, `test_air_refuel.gd`,
   `test_awacs.gd`. Open: the flight controls' gains with the door open, the hose and drogue, the radio-silent
   procedure (research §8.5).
 - **The training fight against an aggressor (2026-11-28; [training-plan.md](training-plan.md) §3 phase 7,

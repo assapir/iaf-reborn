@@ -5,30 +5,36 @@
 # their number in the film:
 #   1 the Adir's nose and canopy, long lens, dawn (on Nevatim's runway, Scramble's runway start), engine spooling up;
 #   2 the Adir in silhouette against the sunrise, from low on the runway;
-#   3 the Adir's cockpit: Start engine, the canopy coming down, the panoramic display lighting (nevatim_startup);
+#   3 the Adir's cockpit on the runway, the panoramic display lit, the head panning from the canopy's frame to it;
 #   4 the Adir's take-off roll from the runway's edge, afterburner;
-#   5 / 6 the Sufa / the Barak in the four-ship, long lens from a camera ship (ramon_four_ship: Kidon 1-1 the Sufa
-#     flown, 1-2 the Barak, 1-3 the Adir, 1-4 a Sufa; in memory only);
-#   7 the four-ship, the camera pulling back over the Negev;
-#   8 the Re'em's boom from the Sufa's cockpit (the jet held on its station, as _refuel_shot.gd);
-#   9 the HUD's lock on a MiG-29A ahead; 10 the Python 5 off the rail, the camera trailing it; 11 a hard break with
-#     flares, from beside the wingtip; 12 a MiG-29A in the gun sight, a burst; 13 the four-ship's low pass overhead;
-#   15 the Adir climbing into the sun (the title card over it: "Modern IAF" and "הזרוע הארוכה" in Heebo);
-#   16 the Adir at night over Beersheba's lights.
-# PROMO_SHOTS=1,2,... films those only (default all); PROMO_STILLS=<dir> also saves each shot's middle frame
-# (<n>.png). A real render, one at a time:
+#   5 / 6 the Sufa from ahead and above / the Barak from ahead-right in the four-ship, long lens from a camera ship
+#     (ramon_four_ship in tight echelon left: Kidon 1-1 the Barak flown, 1-2 a Sufa, 1-3 the Adir, 1-4 a Sufa; in
+#     memory only);
+#   7 the four-ship, the camera pulling back low over the Negev;
+#   8 the Re'em's boom latched in the Barak's receptacle, from beside the jet (held on its station, as
+#     _refuel_shot.gd);
+#   9 the HUD's radar lock on a MiG-29A ahead (the gun selected); 10 the Python 5 off the rail at a second MiG, the
+#     camera trailing it, then the hit from abeam; 11 a hard break with flares, from beside the wingtip; 12 the gun on
+#     a MiG-29A, a burst; 13 the four-ship's low pass, from the ground beside its track;
+#   15 the Adir climbing into the sun (the title card over it: the game's two lockups, branding/bar_*_dark.png);
+#   16 the Adir at sunset.
+# The air shots from 5 to 13 are in the low sun of the morning (AIR); the speech bus is muted (the cut lays the same
+# game calls over the picture, ducking the engine under them). Each key moment prints "EV <kind> <frame>" for the cut.
+# PROMO_SHOTS=1,2,... films those only (default all); PROMO_STILLS=<dir> also saves three frames of each shot
+# (<n>_<frame>.png; shot 8: its contact). A real render, one at a time:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> \
 #     --resolution 1920x1080 --path modern-iaf --write-movie <out.avi> --fixed-fps 30 \
 #     -s ../modern-iaf/tests/_promo_movie.gd
 extends "res://../tests/godot/base.gd"
 
 const TimeOfDay := preload("res://shared/terrain/time_of_day.gd")
+const DamageModel := preload("res://shared/mission/damage_model.gd")
 const FPS := 30.0
 ## Each shot's length filmed (s): longer than the cut, so the cut can pick its part.
 const LEN := {
 	1: 6.0,
 	2: 6.0,
-	3: 30.0,
+	3: 6.0,
 	4: 7.0,
 	5: 7.0,
 	6: 6.0,
@@ -43,19 +49,27 @@ const LEN := {
 	16: 7.0
 }
 const DAWN := 6.1
-const MORNING := 7.0
-const NIGHT := 18.25
-## The night shot's pose: over Beersheba heading north (as _nvg_shot.gd's), UTM m.
-const NIGHT_AT := Vector3(668500, 3449000, 900)
-## The low pass: south of Beersheba on its plain, heading north, LOW_AGL m above the ground (UTM m).
+## The air shots' hour: the sun low in the east.
+const AIR := 6.35
+const DUSK := 16.9
+## The last shot's start: over Beersheba, UTM m.
+const SUNSET_AT := Vector3(668500, 3449000, 900)
+## The four-ship's start: south of Beersheba on its plain, heading north (the morning sun on the jets' right, the
+## cameras' side; the flight in echelon left), LOW_AGL m above the ground (UTM m).
 const LOW_AT := Vector3(664000, 3425000, 0)
-const LOW_AGL := 150.0
-## The receiver's head for the boom (deg; _refuel_shot.gd HEAD_BOOM).
-const HEAD_BOOM := Vector2(-12.0, 58.0)
+const NORTH := 0.0
+const LOW_AGL := 60.0
+## The four-ship's speed, m/s (about Mach 0.68).
+const HOLD_SPEED := 230.0
+## The boom shot's camera and its aim in the receiver's frame (x right, y up, z aft; m).
+const BOOM_EYE := Vector3(-17.0, 0.5, 9.0)
+const BOOM_LOOK := Vector3(0.0, 3.0, -1.0)
 ## sim.bdb's Objects ids (data/db/units/*.json "number").
 const SUFA := 1
 const BARAK := 2
 const ADIR := 3
+## The gun's station in the stores (player_weapons.gd gun_trigger).
+const GUN_STATION := 9
 
 var tv: Node
 ## flight/fly.gd, loaded at the run (it needs the Settings autoload).
@@ -63,12 +77,17 @@ var _fly: GDScript
 var _cam: Camera3D
 ## The shot's camera: a Callable giving [eye, look, fov] (world, deg) or a Transform3D and fov; empty: the game's.
 var _cam_fn := Callable()
+## Seconds into the shot being filmed.
+var _shot_t := 0.0
 var _black: ColorRect
 var _title: Control
 var _want: Array = []
 var _stills := ""
 var _tk: Node
 var _rc := Vector3.ZERO
+## The cockpit's HUD / helmet symbols hidden (shot 3: drawn flat on the screen, they float over the panel as the head
+## pans).
+var _no_hud := false
 ## The height above the ground the stick holds, m (-1: none).
 var _hold_agl := -1.0
 
@@ -102,14 +121,13 @@ func run() -> void:
 	_title = _make_title()
 	top.add_child(_title)
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
-	if _any([3]):
-		await _adir_startup()
-	if _any([1, 2, 4, 15]):
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("IafSpeech"), true)
+	if _any([1, 2, 3, 4, 15]):
 		await _adir_runway()
 	if _any([5, 6, 7, 8, 9, 10, 11, 12, 13]):
 		await _four_ship()
 	if _any([16]):
-		await _night()
+		await _sunset()
 	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
 	if is_instance_valid(tv):
 		tv.queue_free()
@@ -133,24 +151,32 @@ func _film(n: int, cam: Callable, each := Callable(), secs := -1.0, still := -1)
 	var f0 := Engine.get_process_frames()
 	_black.visible = false
 	for i in count:
+		_shot_t = i / FPS
 		if each.is_valid():
 			if each.call(i) == true:  # the shot's own end
 				break
-		if i == (count / 2 if still < 0 else still) and _stills != "":
-			RenderingServer.frame_post_draw.connect(_still.bind(n), CONNECT_ONE_SHOT)
+		if _stills != "" and (i == still or still < 0 and i in [count * 3 / 20, count / 2, count * 17 / 20]):
+			RenderingServer.frame_post_draw.connect(_still.bind("%d_%d" % [n, i]), CONNECT_ONE_SHOT)
 		await process_frame
 	print("SEG %d %d %d" % [n, f0, Engine.get_process_frames()])
 	_black.visible = true
 	_cam_fn = Callable()
 
 
-func _still(n: int) -> void:
+## A key moment of the film for the cut (its score's cues).
+func _ev(kind: String) -> void:
+	print("EV %s %d" % [kind, Engine.get_process_frames()])
+
+
+func _still(n: Variant) -> void:
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	img.save_png(_stills.path_join("%d.png" % n))
+	img.save_png(_stills.path_join("%s.png" % str(n)))
 
 
 func _pre_draw() -> void:
+	if _no_hud and is_instance_valid(tv):
+		tv.cockpit.hud.visible = false
 	if _hold_agl > 0.0 and is_instance_valid(tv):
 		# The height above the ground held by the stick (low over the plain).
 		var me: Vector3 = tv.player_world()
@@ -158,6 +184,11 @@ func _pre_draw() -> void:
 		var err: float = _ground(me) + _hold_agl - me.z
 		var want := clampf(err * 0.1, -35.0, 35.0)  # the climb or descent asked, m/s
 		tv.scripted_stick = Vector2(0.0, clampf(err * 0.002 + (want - vs) * 0.03, -0.35, 0.35))
+		# The speed held by the throttle: below the transonic vapour cone's onset (vapour_fx.gd, Mach 0.86) and slow
+		# enough for the wingmen to close up.
+		var spd: float = Vector3(tv.flight.state().velocity).length()
+		tv.throttle = clampf(0.45 + (HOLD_SPEED - spd) * 0.03, 0.05, 0.9)
+		tv._throttle_event()
 	if not _cam_fn.is_valid() or not is_instance_valid(_cam) or not is_instance_valid(tv):
 		return
 	var r: Array = _cam_fn.call()
@@ -250,61 +281,47 @@ func _start(id: int) -> void:
 	_view(false)
 
 
-## The title card: "MODERN IAF" and the Hebrew name under it, Heebo (the game's font), faded in by `_title_at`.
+## The title card: the game's name as the splash shows it, the English lockup over the Hebrew one at the same height
+## (front_end.gd splash, Wizard.logo), in the picture's upper third, the jet below it; faded in by the shot.
 func _make_title() -> Control:
+	var Wizard: GDScript = load("res://setup/wizard.gd")
+	var card := Control.new()
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# A soft shade behind the lockups (the dawn sky is bright): black at 40 % at the top, gone by mid-picture.
+	var shade := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(0, 0, 0, 0.4))
+	g.gradient.set_color(1, Color(0, 0, 0, 0.0))
+	g.fill_from = Vector2(0.5, 0.0)
+	g.fill_to = Vector2(0.5, 0.5)
+	shade.texture = g
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.add_child(shade)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_BEGIN
-	var gap := Control.new()  # the title in the picture's upper third, the jet below it
+	box.add_theme_constant_override("separation", 26)
+	card.add_child(box)
+	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 70)
 	box.add_child(gap)
-	var font := FontVariation.new()
-	var wght: int = TextServerManager.get_primary_interface().name_to_tag("wght")
-	font.base_font = (settings().display_font("ui") as FontVariation).base_font  # Heebo
-	font.variation_opentype = {wght: 800}
-	var thin := FontVariation.new()
-	thin.base_font = font.base_font
-	thin.variation_opentype = {wght: 500}
-	for t in [["MODERN IAF", font, 150, 24], ["הזרוע הארוכה", thin, 84, 0]]:
-		var l := Label.new()
-		l.text = t[0]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_override("font", t[1])
-		l.add_theme_font_size_override("font_size", t[2])
-		l.add_theme_constant_override("outline_size", 0)
-		l.add_theme_color_override("font_color", Color(1, 1, 1))
-		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-		l.add_theme_constant_override("shadow_offset_y", 4)
-		if t[3] > 0:
-			l.add_theme_constant_override("line_spacing", -t[3])
-		box.add_child(l)
-	box.modulate.a = 0.0
-	box.visible = false
-	return box
+	for lang in ["en", "he"]:
+		var name_of := str(settings().strings("res://setup/strings", lang).get("name", ""))
+		var logo: TextureRect = Wizard.logo(lang, 160.0, name_of)
+		logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(logo)
+	card.modulate.a = 0.0
+	card.visible = false
+	return card
 
 
 # --- The Adir at Nevatim -------------------------------------------------------------------------------------------
 
 
-## Shot 3: the cold Adir (nevatim_startup), the cockpit; Start engine brings the canopy down and lights the displays.
-func _adir_startup() -> void:
-	var id := sim_mission("nevatim_startup")
-	_fly.prepare(id)
-	await _start(id)
-	_hour(DAWN)
-	await ground_streamed(tv, 30000, 20)
-	await fly(tv, 3.0)
-	_view(true)
-	tv.views.set_head(Vector2(deg_to_rad(-25.0), deg_to_rad(-18.0)))
-	await fly(tv, 1.0)
-	var go := func(i: int):
-		if i == 15:
-			tv._command([200, 0, 0])  # Start engine: every step at once
-		return false
-	await _film(3, Callable(), go)
-
-
-## Shots 1, 2, 4 and 15: Scramble's runway start at Nevatim (the Adir lined up), at dawn.
+## Shots 1, 2, 3, 4 and 15: Scramble's runway start at Nevatim (the Adir lined up), at dawn.
 func _adir_runway() -> void:
 	var s := settings()
 	var fc := {"flight": 2, "area": "Hatzerim", "home": "Nevatim", "seed": 7, "start": "runway"}
@@ -341,6 +358,19 @@ func _adir_runway() -> void:
 		var eye: Vector3 = w - sflat * 140.0 + Vector3(-sflat.y, sflat.x, 0) * (t[0] * 1.5) + Vector3(0, 0, 0.8)
 		return [eye, w + Vector3(0, 0, 2.5), 16.0]
 	await _film(2, sil)
+	# 3: the cockpit, the panoramic display lit, the head panning from the canopy's frame down to it.
+	_view(true)
+	var pan := func(i: int):
+		var k := clampf(i / (LEN[3] * FPS), 0.0, 1.0)
+		k = k * k * (3.0 - 2.0 * k)
+		tv.views.set_head(Vector2(deg_to_rad(lerpf(-48.0, -14.0, k)), deg_to_rad(lerpf(-6.0, -22.0, k))))
+		return false
+	_no_hud = true
+	tv.cockpit.helmet_power = false  # the helmet's symbols too (cockpit.gd helmet_dark)
+	await _film(3, Callable(), pan)
+	tv.cockpit.helmet_power = true
+	_no_hud = false
+	_view(false)
 	# 4: the roll; the camera at the runway's edge where the jet passes about 2.5 s into the shot.
 	tv.throttle = 1.0
 	tv._throttle_event()
@@ -352,7 +382,9 @@ func _adir_runway() -> void:
 	var edge: Vector3 = at + right * 45.0
 	edge.z = _ground(edge) + 1.2
 	var roll := func() -> Array: return [edge, tv.player_world() + Vector3(0, 0, 1.5), 11.0]
-	var rotate := func(_i: int):
+	var rotate := func(i: int):
+		if i == 0:
+			_ev("ab")
 		var kt: float = float(tv.flight.state().get("speed_kt", 0.0))
 		tv.scripted_stick = Vector2(0.0, 0.35) if kt > 155.0 else null
 		return false
@@ -370,6 +402,8 @@ func _adir_runway() -> void:
 	var title := func(i: int):
 		climb.call(i)
 		var a := clampf((i - 45) / 30.0, 0.0, 1.0)
+		if i == 45:
+			_ev("title")
 		_title.visible = true
 		_title.modulate.a = a
 		return false
@@ -393,56 +427,74 @@ func _four_ship() -> void:
 	var s := settings()
 	var id := sim_mission("ramon_four_ship")
 	var db: String = s.records_db()
-	var rec := ProjectSettings.globalize_path("res://data/db/units/f16i.json")
-	var lo: String = IafBriefing.put(rec, "", 2, "python-5", true)
-	lo = IafBriefing.put(rec, lo, 3, "aim-120", true)
-	IafPilotLog.set_loadout(db, s.pilot(), "f16i", lo)
+	for u in ["f16i", "f16d"]:
+		var rec := ProjectSettings.globalize_path("res://data/db/units/%s.json" % u)
+		var lo: String = IafBriefing.put(rec, "", 2, "python-5", true)
+		lo = IafBriefing.put(rec, lo, 3, "aim-120", true)
+		IafPilotLog.set_loadout(db, s.pilot(), u, lo)
 	_fly.prepare(id)
-	IafPilotLog.set_loadout(db, s.pilot(), "f16i", "")
-	# Kidon 1-2 the Barak, 1-3 the Adir (the player's jet, the first, stays the Sufa).
+	# Kidon 1-1, the player's jet, the Barak (its own model: the AI's F-16s are drawn as the Sufa), 1-3 the Adir.
 	var m: Dictionary = s.mission_files_override[0].data
 	var n := 0
 	for e in m.entities.items:
 		if int(e.get("0x2c6", -1)) == SUFA:
 			n += 1
-			if n == 2:
+			if n == 1:
 				e["0x2c6"] = BARAK
 			elif n == 3:
 				e["0x2c6"] = ADIR
+	_fly.set_jet(m)  # the player's jet now the Barak: its model and cockpit
+	_fly.arm(m, s.load_json("res://data/missions/ramon_four_ship.json"))
+	for u in ["f16i", "f16d"]:
+		IafPilotLog.set_loadout(db, s.pilot(), u, "")
 	await _start(id)
 	print("four-ship: %s" % [_jets().map(func(e): return "%s %s" % [e.name, e.get("unit", "?")])])
-	_hour(MORNING)
+	_hour(AIR)
 	# Low over the flat Beersheba plain, heading north (the shots from 5 on keep the ground rushing by): put in the air
 	# higher (a low start puts the AI jets on the ground: IafFlight.is_airborne_start), then down.
-	await _in_air(900.0, 230.0, LOW_AT)
+	await _in_air(900.0, 230.0, LOW_AT, NORTH)
 	_hold_agl = LOW_AGL
 	tv.set_ap_switch(0, 0)  # PITCH: A/P OFF, the stick holds the height
 	var fa = tv.ai.flight_ai
-	_menu(["to:0", "formation", "fingertip"])
+	_menu(["to:0", "formation", "echelon_left"])
 	_menu(["to:0", "formation", "m:spacing", "close_up"])
+	_menu(["to:0", "formation", "m:spacing", "close_up"])  # again: tight (flight.rs CLOSE_STEPS)
+	tv.ai.flight_low(LOW_AGL)  # the wingmen low with the lead (ai_flights.gd flight_low)
 	await ground_streamed(tv, 30000, 10)
 	await fly(tv, 40.0)
+	var settled := func() -> bool: return [2, 3, 4].all(func(i): return float(fa.state(i).slot_error) < 4.0)
+	await _until(settled, 150.0)  # the wingmen in their slots
+	print(
+		(
+			"four-ship slots: %s, Mach %.2f"
+			% [
+				[2, 3, 4].map(func(i): return snappedf(float(fa.state(i).slot_error), 0.1)),
+				float(tv.flight.state().get("mach", 0.0))
+			]
+		)
+	)
 	var jets := _jets()
 	var lead: Dictionary = tv.runtime.player_entity()
-	if _any([13]):
-		await _low_pass()
-	# 5: the Sufa from the camera ship, long lens, ahead-right of the lead and above it, the ground rushing behind.
-	await _film(5, _ship.bind(lead, Vector3(150.0, 70.0, 22.0), 7.5))
-	# 6: the Barak (Kidon 1-2), from behind-left.
-	var barak: Dictionary = jets[1] if jets.size() > 1 else lead
-	await _film(6, _ship.bind(barak, Vector3(-120.0, -60.0, 12.0), 8.0))
-	# 7: the four-ship, the camera pulling back and up.
-	var pull := [0.0]
+	# 7 first, the flight just settled in its slots: the four-ship from its right rear quarter (the sun's side), the
+	# camera pulling back low, the horizon in the picture.
 	var wide := func() -> Array:
-		pull[0] = minf(pull[0] + 1.0 / FPS, 7.0)
-		var k: float = pull[0] / 7.0
+		var k: float = clampf(_shot_t / LEN[7], 0.0, 1.0)
 		var mid := Vector3.ZERO
 		for e in jets:
 			mid += tv.runtime._world_of(e) / jets.size()
 		var fr: Array = _flat(float(tv.flight.state().heading))
-		var d := lerpf(60.0, 900.0, k * k)
-		return [mid - fr[0] * d * 0.6 + fr[1] * d * 0.5 + Vector3(0, 0, d * 0.45), mid, lerpf(45.0, 55.0, k)]
+		var d := lerpf(55.0, 105.0, k * (2.0 - k))
+		return [mid - fr[0] * d * 0.6 + fr[1] * d * 0.8 + Vector3(0, 0, d * 0.18), mid, 40.0]
 	await _film(7, wide)
+	if _any([13]):
+		await _low_pass()
+	# 5: the Sufa (Kidon 1-2, behind the lead's left wing) from the camera ship ahead and above it, long lens: its
+	# conformal tanks and dorsal spine, the desert rushing under it, the camera ship drifting back.
+	var sufa: Dictionary = jets[1] if jets.size() > 1 else lead
+	await _film(5, _ship.bind(sufa, Vector3(45.0, -14.0, 22.0), Vector3(-3.0, 0.0, 0.0), 14.0))
+	# 6: the Barak, the lead, from ahead-right and a little above on the sun's side, the flight behind it, the horizon
+	# in the picture.
+	await _film(6, _ship.bind(lead, Vector3(34.0, 52.0, 7.0), Vector3(-4.0, 0.0, -0.4), 13.0))
 	print("four-ship slots: %s" % [[2, 3, 4].map(func(i): return snappedf(float(fa.state(i).slot_error), 0.1))])
 	_hold_agl = -1.0
 	await _let_go()
@@ -452,16 +504,16 @@ func _four_ship() -> void:
 		await _fight()
 
 
-## The lead put in the air `agl` m above the ground here (or at the world point `at`) at `speed` m/s heading north,
+## The lead put in the air `agl` m above the ground here (or at the world point `at`) at `speed` m/s on `heading` deg,
 ## the flight in its slots.
-func _in_air(agl: float, speed: float, at := Vector3.INF) -> void:
-	var heading := 0.0
+func _in_air(agl: float, speed: float, at := Vector3.INF, heading := 0.0) -> void:
 	var w: Vector3 = tv.player_world() if at == Vector3.INF else at
 	var pos: Vector3 = tv.world_to_scene(Vector3(w.x, w.y, _ground(w) + agl))
 	tv.frozen = false
 	tv.fm_stopped = false
 	tv.rig.position = pos
-	var vel := Vector3(speed, 0, 0)
+	var h := deg_to_rad(heading)
+	var vel := Vector3(sin(h), 0.0, -cos(h)) * speed  # Godot's frame (x east, z south)
 	tv.flight.start(settings().own_dir(), tv.player.fm_section, pos, Vector3(0, 0, heading), vel, airborne_flags())
 	tv.gear_down = false
 	tv.flaps = 0.0
@@ -475,7 +527,7 @@ func _in_air(agl: float, speed: float, at := Vector3.INF) -> void:
 	await frames(2)
 	tv.flight.set_ap_panel(false, false, false, 0.0, -1.0)
 	await ground_streamed(tv, 30000, 10)  # the lead's entity and the ground there first: the wingmen join it
-	check(tv.ai.flight_in_air(0.0), "the flight in the air")
+	check(tv.ai.flight_in_air(heading), "the flight in the air")
 	for e in _jets():
 		e.shield = true
 
@@ -484,11 +536,13 @@ func _jets() -> Array:
 	return tv.ai._ai_members.map(func(mm): return mm[1])
 
 
-## The camera ship: `off` (forward, right, up m) from the jet `e` in the lead's heading frame.
-func _ship(e: Dictionary, off: Vector3, fov: float) -> Array:
+## The camera ship: `off` (forward, right, up m) from the jet `e` in the lead's heading frame, moving by `drift` m a
+## second through the shot.
+func _ship(e: Dictionary, off: Vector3, drift: Vector3, fov: float) -> Array:
 	var at: Vector3 = tv.runtime._world_of(e)
 	var fr: Array = _flat(float(tv.flight.state().heading))
-	var eye: Vector3 = at + fr[0] * off.x + fr[1] * off.y + Vector3(0, 0, off.z)
+	var o := off + drift * _shot_t
+	var eye: Vector3 = at + fr[0] * o.x + fr[1] * o.y + Vector3(0, 0, o.z)
 	return [eye, at, fov]
 
 
@@ -526,24 +580,28 @@ func _refuel() -> void:
 	_rc = tv.receptacle()
 	tv.fm_stopped = true
 	_tk.test_player_state = _held
-	_view(true)
-	tv.views.set_head(Vector2(deg_to_rad(HEAD_BOOM.x), deg_to_rad(HEAD_BOOM.y)))
 	await ground_streamed(tv, 30000, 10)
 	var after := [-1]
 	var each := func(i: int):
 		if after[0] < 0 and _tk.in_contact():
 			after[0] = i
+			_ev("contact")
 			if _stills != "":
 				RenderingServer.frame_post_draw.connect(_still.bind(8), CONNECT_ONE_SHOT)
 		return after[0] >= 0 and i - after[0] > int(2.5 * FPS)
-	await _film(8, Callable(), each, -1.0, 1 << 30)
+	# From beside the Barak's left wing, a little low: the boom coming down into the receptacle behind the canopy, the
+	# Re'em's belly above, the ground far below.
+	var beside := func() -> Array:
+		var xf: Transform3D = tv.rig.global_transform
+		var eye: Vector3 = xf * BOOM_EYE
+		return [Transform3D(Basis.looking_at(xf * BOOM_LOOK - eye, Vector3.UP), eye), 34.0]
+	await _film(8, beside, each, -1.0, 1 << 30)
 	check(_tk.in_contact(), "on the boom (%s)" % [_tk.said])
 	_tk.test_player_state = null
 	tv.runtime.entities.erase(_tk.ent.key)
 	_tk.queue_free()
 	tv.tanker = null
 	_tk = null
-	_view(false)
 
 
 func _held(dt: float) -> Dictionary:
@@ -560,29 +618,32 @@ func _held(dt: float) -> Dictionary:
 	return {"position": centre, "velocity": p.velocity, "forward": fwd, "right": right, "up": Vector3.UP}
 
 
-## Shots 9 to 12: a MiG-29A put ahead of the Sufa for each shot (its first seconds straight: the AI jet starts level
+## Shots 9 to 12: a MiG-29A put ahead of the Barak for each shot (its first seconds straight: the AI jet starts level
 ## on the jet's heading): the lock and the Python 5, the break with flares, the gun.
 func _fight() -> void:
-	await _in_air(2500.0, 230.0)
+	await _in_air(2500.0, 230.0, Vector3.INF, NORTH)
 	await fly(tv, 3.0)
 	var w = tv.weapons
 	_tap(KEY_A, true)  # Shift + A, the master arm
 	w.safety_off = true
-	for i in 8:
-		if w.stores.current_name() == "PYTH-5":
-			break
-		_tap(KEY_BRACKETRIGHT)
-		await frames(2)
+	# The gun for the lock (its sight boxes the radar's target; the Python 5's would show the break X this close).
+	await _select_aa(func(): return w.stores.cur == GUN_STATION)
+	check(w.stores.cur == GUN_STATION, "the gun selected for the lock")
 	_tap(KEY_Q)  # the radar on
 	await fly(tv, 2.0)
-	# 9: the cockpit, a MiG 1.1 km ahead: bugged and locked during the shot.
-	var mig := _mig_ahead(500.0, 12.0)
+	# 9: the cockpit, a MiG 200 m ahead and a little below the boresight, inside the HUD: bugged and locked during the
+	# shot.
+	var mig := _mig_ahead(200.0, -8.0)
 	if mig.is_empty():
 		check(false, "a MiG-29A ahead")
 		return
 	_view(true)
 	tv.views.set_head(Vector2.ZERO)
+	var locked := [false]
 	var lock := func(i: int):
+		if not locked[0] and w.radar.has_lock():
+			locked[0] = true
+			_ev("lock")
 		if i == 20:
 			_tap(KEY_ENTER)
 		if i == 40 and not w.radar.has_lock():
@@ -592,9 +653,20 @@ func _fight() -> void:
 		return false
 	await _film(9, Callable(), lock)
 	print("lock: %s" % w.radar.locked().get("key", "none"))
+	# The Python 5's shot at a second MiG 450 m ahead (the first is inside its minimum range), 20 km on.
+	var fr: Array = _flat(float(tv.flight.state().heading))
+	await _in_air(2500.0, 230.0, tv.player_world() + fr[0] * 20000.0, NORTH)
+	_view(false)
+	await fly(tv, 1.0)
+	mig = _mig_ahead(450.0, -28.0)
+	await _select_aa(func(): return w.stores.current_name() == "PYTH-5")
+	check(w.stores.current_name() == "PYTH-5", "the Python 5 selected")
+	await fly(tv, 0.5)
+	w.radar.lock_key(String(mig.key))
 	_tap(KEY_M, true)  # Shift + M: uncage
 	await fly(tv, 0.3)
-	# 10: the launch, the camera trailing the missile.
+	# 10: the launch, the camera trailing the missile; 150 m short of the MiG the camera stops abeam of it on the sun's
+	# side, 240 m off, and watches the hit from there.
 	var before: int = w.missiles.size()
 	_key(KEY_SPACE, true)
 	var gone := await _until(func(): return w.missiles.size() > before, 2.0)
@@ -602,48 +674,77 @@ func _fight() -> void:
 	check(gone, "the Python 5 away")
 	if gone:
 		var mis = w.missiles.back()
+		var abeam := [Vector3.INF]
+		var dead := [false]
 		var trail := func() -> Array:
 			var now: float = w.now
 			var mp: Vector3 = mis.last_pos if mis.ended else mis.position(now)
+			var tp: Vector3 = tv.runtime._world_of(mig)
+			if not dead[0] and int(mig.state) >= 3:
+				dead[0] = true
+				_ev("kill")
+			if abeam[0] != Vector3.INF:
+				return [abeam[0], tp, 26.0]
 			var mv: Vector3 = mis.velocity(now) if not mis.ended else Vector3(0, 1, 0)
 			var d: Vector3 = mv.normalized() if mv.length() > 1.0 else Vector3(0, 1, 0)
 			var side := Vector3(d.y, -d.x, 0).normalized()
+			if mis.ended or (tp - mp).length() < 150.0:
+				abeam[0] = tp + side * 240.0 - d * 40.0 + Vector3(0, 0, 30.0)
+				_ev("abeam")
 			return [mp - d * 14.0 + side * 3.0 + Vector3(0, 0, 2.5), mp + d * 120.0, 40.0]
 		_view(false)
+		_ev("launch")
 		await _film(10, trail)
 	print("the MiG: state %d" % int(mig.state))
-	# 11: a hard break right with flares, from beside the left wingtip, the camera riding the jet.
+	# 11: a hard break left with flares, from beside the right wingtip (the sun's side), the camera riding the jet.
 	_view(false)
 	var brk := func(i: int):
-		tv.scripted_stick = Vector2(0.9, 0.0) if i < 18 else Vector2(0.1, 0.9)
+		tv.scripted_stick = Vector2(-0.9, 0.0) if i < 18 else Vector2(-0.1, 0.9)
 		if i % 6 == 0 and i > 6:
+			if i == 12:
+				_ev("flares")
 			w.dispense(w.Stores.FLARE)
 		return false
-	var tip := func() -> Array:  # behind the left wing, the horizon level
+	var tip := func() -> Array:  # behind the right wing, the horizon level
 		var xf: Transform3D = tv.rig.global_transform
-		var eye: Vector3 = xf.origin + xf.basis * Vector3(-14.0, 3.0, 26.0)
+		var eye: Vector3 = xf.origin + xf.basis * Vector3(14.0, 3.0, 26.0)
 		var b := Basis.looking_at(xf * Vector3(0.0, 0.0, -30.0) - eye, Vector3.UP)
 		return [Transform3D(b, eye), 50.0]
 	tv.throttle = 1.0
 	tv._throttle_event()
 	await _film(11, tip, brk)
 	await _let_go()
-	# 12: a second MiG in the gun sight 300 m ahead, a burst.
-	await _in_air(2500.0, 230.0)
-	_tap(KEY_Q)  # dogfight
+	# 12: the gun selected, a second MiG in the gun sight 260 m ahead, a burst.
+	await _in_air(2500.0, 230.0, Vector3.INF, NORTH)
+	await _select_aa(func(): return w.stores.cur == GUN_STATION)
+	check(w.stores.cur == GUN_STATION, "the gun selected (%s)" % w.stores.current_name())
 	await fly(tv, 1.0)
-	mig = _mig_ahead(260.0, 8.0)
+	mig = _mig_ahead(260.0, 5.0)
 	_view(true)
 	tv.views.set_head(Vector2.ZERO)
+	var killed := [false]
 	var burst := func(i: int):
 		if i == 15:
+			_ev("gun")
 			w.gun_trigger()
+		if not killed[0] and float(mig.damage) >= DamageModel.SMOKE_AT:  # the rounds' hits set it burning
+			killed[0] = true
+			_ev("kill")
 		if i == 60:
 			w.gun_stop()
 		return false
 	await _film(12, Callable(), burst)
 	w.gun_stop()
 	_view(false)
+
+
+## ']' through the air-to-air stores until `cond` holds for the one selected.
+func _select_aa(cond: Callable) -> void:
+	for i in 8:
+		if cond.call():
+			return
+		_tap(KEY_BRACKETRIGHT)
+		await frames(2)
 
 
 ## A MiG-29A `dist` m ahead of the player's jet and `up` m above, on its heading at its speed; its entity.
@@ -659,7 +760,8 @@ func _mig_ahead(dist: float, up: float) -> Dictionary:
 	return e
 
 
-## Shot 13: the four-ship low over the desert, the camera on the ground under its track looking up as it passes.
+## Shot 13: the four-ship low over the desert coming at the camera, on the ground 70 m beside its track on the sun's
+## side, panning as the flight passes, the lens just wide enough for the flight and the horizon (long while it is far).
 func _low_pass() -> void:
 	var lead: Dictionary = tv.runtime.player_entity()
 	var me: Vector3 = tv.player_world()
@@ -671,29 +773,48 @@ func _low_pass() -> void:
 	)
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var v: float = Vector3(tv.flight.state().velocity).length()
-	var cam: Vector3 = me + fr[0] * (v * 4.0) + fr[1] * 40.0
+	var cam: Vector3 = me + fr[0] * (v * 4.5) + fr[1] * 70.0
 	cam.z = _ground(cam) + 1.8
+	var jets := _jets()
+	var best := [INF, false]
 	var look := func() -> Array:
-		var j: Vector3 = tv.runtime._world_of(lead)
-		return [cam, j + Vector3(0, 0, -10.0), 30.0]
+		var mid := Vector3.ZERO
+		for e in jets:
+			mid += tv.runtime._world_of(e) / jets.size()
+		var dist: float = (mid - cam).length()
+		if dist < best[0]:
+			best[0] = dist
+		elif not best[1]:
+			best[1] = true  # the closest point passed
+			_ev("pass")
+		# The flight above the picture's middle and the horizon as far below it: the lens just wide enough for both.
+		var flat := Vector2(mid.x - cam.x, mid.y - cam.y).length()
+		var e := atan2(mid.z - cam.z, flat)
+		var fov := clampf(rad_to_deg(e + 2.0 * atan(24.0 / dist)) + 3.0, 8.0, 60.0)
+		var aim := Vector3(mid.x, mid.y, cam.z + flat * tan(e * 0.5))
+		return [cam, aim, fov]
 	await _film(13, look)
 
 
-# --- The Adir at night ---------------------------------------------------------------------------------------------
+# --- The Adir at sunset --------------------------------------------------------------------------------------------
 
 
-## Shot 16: the Adir over Beersheba at night, the chase camera behind and below its wing, the town's lights beneath.
-func _night() -> void:
+## Shot 16: the Adir over Beersheba at sunset heading west into the sun, the camera ahead of it on the sun's side
+## and a little above (the jet lit, the desert behind it: the volumetric clouds' temporal blend leaves trails behind a
+## jet crossing them), swinging slowly round its nose.
+func _sunset() -> void:
 	var s := settings()
-	var fc := {"flight": 2, "area": "Hatzerim", "home": "Nevatim", "seed": 7, "start": "air"}
+	var fc := {"flight": 1, "area": "Hatzerim", "home": "Nevatim", "seed": 7, "start": "air"}
 	var id := sim_mission("nevatim_free")
 	_fly.prepare_free(id, fc)
 	s.free_combat = fc
+	s.particle_effects = false  # no wingtip streamers (vapour_fx.gd) trailing in the orbit
 	await _start(id)
-	_hour(NIGHT)
-	var pos: Vector3 = tv.world_to_scene(NIGHT_AT)
+	_hour(DUSK)
+	var pos: Vector3 = tv.world_to_scene(SUNSET_AT)
 	tv.rig.position = pos
-	tv.flight.start(s.own_dir(), tv.player.fm_section, pos, Vector3.ZERO, Vector3(200.0, 0, 0), airborne_flags())
+	var vel := Vector3(-200.0, 0, 0)  # west, Godot's frame
+	tv.flight.start(s.own_dir(), tv.player.fm_section, pos, Vector3(0, 0, 270.0), vel, airborne_flags())
 	tv.gear_down = false
 	tv.throttle = 0.7
 	tv._throttle_event()
@@ -701,12 +822,14 @@ func _night() -> void:
 	tv._command([292, 0, 1])
 	tv._command([292, 1, 1])
 	await ground_streamed(tv, 30000, 20)
-	await fly(tv, 8.0)  # the towns' lights made
-	var t := [0.0]
+	await fly(tv, 8.0)
 	var orbit := func() -> Array:
-		t[0] += 1.0 / FPS
 		var j: Vector3 = tv.player_world()
 		var fr: Array = _flat(float(tv.flight.state().heading))
-		var a: float = 0.5 + t[0] * 0.05
-		return [j - fr[0] * 24.0 * cos(a) + fr[1] * 24.0 * sin(a) + Vector3(0, 0, -2.5), j + Vector3(0, 0, 3.0), 42.0]
-	await _film(16, orbit)
+		var a: float = 0.55 + _shot_t * 0.06
+		return [j + fr[0] * 26.0 * cos(a) - fr[1] * 26.0 * sin(a) + Vector3(0, 0, 7.0), j + Vector3(0, 0, -1.0), 40.0]
+	var go := func(i: int):
+		if i == 0:
+			_ev("button")
+		return false
+	await _film(16, orbit, go)

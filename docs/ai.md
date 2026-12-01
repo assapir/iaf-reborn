@@ -2783,6 +2783,11 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   §16.9).
 - **Its lights:** the navigation lights and the strobe of every Modern IAF jet (`NightLights.add_lights_on` on the
   model's outermost points), for the night tanker lesson.
+- **Its damage:** a target like any other unit (`MissionRuntime._init_damage`: the strength 300 of a fighter on our
+  damage scale, as the Eitam's; its span, 47.57 m for the KC-46A and 44.42 m for the Re'em, as its size; no collider,
+  so the receivers can touch it). A blast that brings it to the hit level (a missile's warhead among them) shoots it
+  down (`tanker.gd _shot_down`): every request is dropped, the wingmen sent to it rejoin the flight, its lights go out, the
+  radio menu's Tanker page and the AWACS's "Vector to tanker" go. Test: `test_air_refuel.gd` (a 1,000 blast on it).
 
 ## 26. Modern IAF's training fight against an aggressor (ours)
 

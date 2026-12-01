@@ -323,12 +323,14 @@ func _while(tv: Node, each: Callable, cond: Callable, limit: float) -> bool:
 	return true
 
 
-## Kidon 1-2 sent again, then the tanker fatally hit: no tanker, and the wingman rejoins.
+## Kidon 1-2 sent again, then the tanker fatally hit by a missile's blast on it: no tanker, and the wingman rejoins.
 func _shot_down(tv: Node, tk: Node) -> void:
 	var fa = tv.ai.flight_ai
 	check(_menu(tv, ["to:2", "refuel"]), "Refuel again to Kidon 1-2")
 	check(await _until(tv, func(): return bool(fa.state(2).refuelling), 10.0), "Kidon 1-2 refuelling")
-	tv.runtime.set_damage_level(tk.ent, 3)
+	var me: Dictionary = tv.runtime.player_entity()  # the shooter (a blast needs one: mission_runtime.gd _hit)
+	var hit: Array = tv.runtime.area_damage(tv.runtime._world_of(tk.ent), 1000.0, 20.0, me)
+	check(tk.ent in hit, "the blast hits the tanker")
 	check(
 		await _until(tv, func(): return tv.tanker == null and not fa.state(2).refuelling, 5.0),
 		"shot down: no tanker, #2 back"
