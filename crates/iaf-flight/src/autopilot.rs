@@ -2493,7 +2493,7 @@ impl Autopilot {
         self.nose_on = false;
     }
 
-    /// Ours, for the mission editor's "takes off" rule (docs/mission-editor.md §18.3; editor missions only): a
+    /// Ours, for the mission editor's "takes off" rule (docs/mission-editor.md §18.6; editor missions only): a
     /// take-off held by a late planned time at wp0 starts now. wp0's time becomes `now`, and a TaxiCL already waiting
     /// is timed as its FirstRun would time it then: the leader now, a wingman away from the lineup 10 s later.
     pub fn release_takeoff(&mut self, now: f64) {

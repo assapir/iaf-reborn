@@ -19,7 +19,7 @@ const ROLE_SURVIVE := 0
 const ROLE_TARGET := 1
 const DamageModel := preload("res://shared/mission/damage_model.gd")
 
-## Trigger op 40 (ours; no exe opcode): the mission editor's "takes off" rule (docs/mission-editor.md §18.3).
+## Trigger op 40 (ours; no exe opcode): the mission editor's "takes off" rule (docs/mission-editor.md §18.6).
 const OP_TAKEOFF := 40
 
 var host: Node

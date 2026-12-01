@@ -11,7 +11,7 @@ const ScenarioEditor := preload("res://editor/scenario_editor.gd")
 
 const UNDO_MAX := 50
 ## A take-off waypoint's planned time while its flight waits for a rule (mission_events.rs WAIT_T,
-## docs/mission-editor.md §18.3), and the time it gets back (the enemy flights' 30 s).
+## docs/mission-editor.md §18.6), and the time it gets back (the enemy flights' 30 s).
 const WAIT_T := 1.0e7
 const NO_WAIT_T := 30.0
 ## The Add picker's classes: label → bdb object classes (0x5aa).

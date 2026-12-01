@@ -1462,7 +1462,7 @@ func set_combat(ent: Dictionary, on: bool) -> void:
 		p.brain.disable_combat()
 
 
-## Ours (the mission editor's "takes off" rule, docs/mission-editor.md §18.3): every jet of `ent`'s flight that waits
+## Ours (the mission editor's "takes off" rule, docs/mission-editor.md §18.6): every jet of `ent`'s flight that waits
 ## on wp0's late planned time takes off now.
 func take_off(ent: Dictionary) -> void:
 	var f := _formation_of(ent)

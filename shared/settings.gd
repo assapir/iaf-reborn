@@ -198,7 +198,7 @@ var flight_controls := 1
 var rudder := 0
 var throttle := 0
 ## Ours (no page; settings.cfg [devices]): the Godot axis numbers of the original's DirectInput lX (stick x),
-## lY (stick y), lZ (throttle) and lRz (rudder), docs/controls.md §4.2.
+## lY (stick y), lZ (throttle) and lRz (rudder), docs/controls.md §5.2.
 var joy_axes := [0, 1, 2, 3]
 ## Gameplay page. ai_level: 0 Rookie, 1 Normal, 2 Expert.
 var no_wind := false

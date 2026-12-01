@@ -1,4 +1,4 @@
-# The joystick (autoload "Joystick"; docs/controls.md §4): the original's DirectInput poller FUN_004df560, run every
+# The joystick (autoload "Joystick"; docs/controls.md §5): the original's DirectInput poller FUN_004df560, run every
 # idle frame (FUN_004e1df0), ported onto Godot's joypad API (SDL). One device: the first connected joypad (the original
 # used the first DirectInput joystick its EnumDevices callback FUN_004e0f90 could open); in Modern IAF a role's axis may
 # sit on a second device (role_names). Each poll turns the axes into the original's game events, sent only when the
@@ -8,7 +8,7 @@
 extends Node
 
 ## The original's DirectInput axes lX, lY, lZ, lRz as Godot axis numbers: Settings.joy_axes
-## (default [0, 1, 2, 3]; ours: Godot / SDL hide the DirectInput axis names, docs/controls.md §4.2).
+## (default [0, 1, 2, 3]; ours: Godot / SDL hide the DirectInput axis names, docs/controls.md §5.2).
 ## DIPROP_DEADZONE 2500 (of 10000) on lX, lY and the rudder axis (@4e116f, 4e11f3, 4e12e2 / 4e1333); none on lZ
 const DEAD_ZONE := 0.25
 ## Ours (Devices page "Stick response" = Soft centre, Settings.stick_response "soft"; docs/controls.md §5): a 5 %
@@ -48,7 +48,7 @@ var tune: Array = []
 ## Ours: an unknown stick (no SDL gamepad mapping) reports its buttons by raw index and its hat as the D-pad
 ## buttons 11..14, so a 12th..15th button is the same event as a hat direction. Such a stick gets a mapping:
 ## buttons 0..10 keep their index, 11..16 move to 15..20 (misc1, paddles, touchpad), the hat stays on 11..14;
-## buttons from the 18th on are lost (Godot has 21 gamepad buttons). docs/controls.md §4.
+## buttons from the 18th on are lost (Godot has 21 gamepad buttons). docs/controls.md §5.2.
 const REMAP_BUTTONS := [
 	"a",
 	"b",
