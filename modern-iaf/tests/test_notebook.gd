@@ -1,5 +1,5 @@
 # The pilot's checklist notebook (modern-iaf/docs/training.md §11), headless: the start-up mission opens it raised at
-# START-UP with the first step current and no key named on it; the Checklist notebook key (K) stows and raises it; a
+# START-UP with the first step current and no key named on it; the Checklist notebook key (H) stows and raises it; a
 # step taken ticks it and marks the next; the tabs, the wheel, PgUp / PgDn and the page's ‹ › turn it, past a
 # section's end into the next; every section has a page; the RADIO page holds the base's frequencies; Hebrew mirrors
 # it (tabs on the left); the training ring finds the current step's switch; a take-off mission starts it stowed with

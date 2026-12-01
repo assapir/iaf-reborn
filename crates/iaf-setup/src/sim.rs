@@ -265,7 +265,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     add("sim-db", "units and weapons", &[]);
     add("sim-fm", "flight data: the jets' bd.ibx and envelopes", &[]);
     add("sim-own", "sounds, voices, keys and effects art", &[]);
-    add("sim-airbases", "airbases: Ramon, Hatzerim, Nevatim, Ramat David", &["sim-terrain"]);
+    add("sim-airbases", "airbases: Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof", &["sim-terrain"]);
     add("sim-missions", "training missions", &["sim-airbases", "sim-db"]);
     // Optional: the sim flies without it (no GDAL, offline, or left out).
     if inputs.scenery {

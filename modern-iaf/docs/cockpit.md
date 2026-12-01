@@ -980,14 +980,15 @@ the switches each frame; F-ACK and ALT GEAR are table rows with a `system` (`f16
 | MAX POWER (`SW_MAX_POWER`) | nothing: the switch is inoperative on the real jet too[^fm-maxpwr] |
 | ALT REL (`alt-rel-button`) | the alternate to the stick's WPN REL button[^d34-altrel]: its press and release are the release key's (commands 64 and 65), so it releases the selected weapon, and in selective jettison the selected store |
 | threat display's BRT (`IFF_button`, FlightGear's `f16/ews/rwr-int`, 0.2 to 2) | the azimuth display's light times its position (FlightGear's contrast on its display; inferred); it starts at FlightGear's 1, the light as before |
+| IFF IDENT (`EYEBROW_LEFT_iff`, the left eyebrow) | its release sends command 255, Alt + K's: the transponder replies with IDENT for 18 s and the DED's CNI page shows `I` ([ews.md](ews.md) §8) |
 
 The lamps and gauges they drive work too: EPU run, AIR, HYDRAZN, EPU GEN, EPU PMG, OXY LOW, EPU FUEL and LIQUID
 OXYGEN.
 
 These stay "moves only", each with its reason in the status data: AB RESET / ENG DATA, PBG test, TANK INERTING, COMM
 2, the clock's elapsed-time button, TEMP, LEFT HDPT, ENGINE ANTI-ICE, the two ANT SEL switches, the oxygen
-regulator's three levers, the KY-58's four knobs and PLAIN / CIPHER, the nuclear consent switch and its cover, IFF
-IDENT, the ICP's WX and FLIR rocker, EXT FUEL TRANS, and the CMDS's JMR, O1 and O2 (parked, or no system behind them);
+regulator's three levers, the KY-58's four knobs and PLAIN / CIPHER, the nuclear consent switch and its cover, the
+ICP's WX and FLIR rocker, EXT FUEL TRANS, and the CMDS's JMR, O1 and O2 (parked, or no system behind them);
 the HUD's TEST switch (ON the first of four test patterns, STEP the others, OFF the normal symbology[^d34-hudtest]: no
 picture of the patterns is public, so none is drawn) and GPS power (the GPS corrects the INS's errors[^fm-gps]; the
 sim's INS has none, and the GPS bombs take their own fix). The RF switch works: QUIET keeps the TFR in LPI, SILENT

@@ -41,7 +41,7 @@ The user has no HOTAS ([avionics-plan.md](avionics-plan.md) §8, decision 3), so
 | Alt + O | 264, 2 | TWP UNKNOWN: the unknown emitters shown |
 | Alt + J (held) | 264, 3 | TWP TGT SEP: overlapping symbols spread wider |
 | Ctrl + I | 264, 4 | TWP SYS TEST: a test pattern for 3 s |
-| Alt + K | 255 | IFF IDENT: the transponder's IDENT for 18 s (§8) |
+| Alt + K | 255 | IFF IDENT: the transponder's IDENT for 18 s (§8); the left eyebrow's IFF IDENT button sends it too |
 | — | — | the DL switch: a click on the 3D cockpit's DL switch only (ews.gd `link_power`) |
 
 Clickable (`shared/extra/models/cockpit3d/f16_controls.json`, each row's `system` in `cockpit3d_controls.gd`): the
@@ -180,7 +180,7 @@ as far as the sim has the data (inferred where they differ). A jet without these
 
 The transponder is a cockpit procedure: its modes and codes are set and shown, and nothing in the sim interrogates
 the jet. At power-up modes 1, 3/A and C are on, mode 3/A at 2000 (ICAO's code for none assigned; inferred). IFF IDENT
-(Alt + K; the model has no IDENT button) replies with IDENT for 18 s (inferred, within the 15–30 s transponders
+(Alt + K, or a click on the left eyebrow's IFF IDENT button) replies with IDENT for 18 s (inferred, within the 15–30 s transponders
 give it). The CNI page's IFF field (line 5, left) shows "M" and the modes on, with "I" during IDENT (inferred, after
 the DCS guide's CNI page). The real jet's crypto modes (4 and 5) are open.
 

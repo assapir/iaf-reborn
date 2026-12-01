@@ -280,31 +280,40 @@ def ogg(path, y):
 
 def main():
     dl = sys.argv[1]
-    rows, cuts = [], {}
+    cuts = {}
     for name, (sid, user, title, lic, a, b, level, loop, note) in CLIPS.items():
         x = decode(preview(dl, sid, user))
         x = x[int(a * SR): int((b + (XFADE if loop else 0)) * SR)]
         x = PROCESS.get(name, lambda y: y)(x)
         cuts[name] = x
         ogg(os.path.join(OUT, name + ".ogg"), finish(x, level, "loop" if loop else "once"))
+    for name, (src, what, fn, level) in DERIVED.items():
+        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(cuts[src]), level, "once"))
+    for name, (what, fn, level, loop) in TONES.items():
+        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(), level, "as-is" if loop else "once"))
+    with open(os.path.join(OUT, "SOURCES.md"), "w", encoding="utf-8") as f:
+        f.write(sources_md())
+    print(f"{len(CLIPS) + len(DERIVED) + len(TONES)} clips -> {OUT}")
+
+
+def sources_md():
+    """SOURCES.md as a whole, from the tables above and voices.json alone: a re-run writes the same file."""
+    rows = []
+    for name, (sid, user, title, lic, a, b, level, loop, note) in CLIPS.items():
         url = f"https://freesound.org/people/{user}/sounds/{sid}/"
         how = f"{a:g}-{b:g} s ({note}), {'loop, ' if loop else ''}{level} dB vrms"
         rows.append(f"| `{name}.ogg` | [{title}]({url}) | {user} | {lic} | {how} |")
     for name, (src, what, fn, level) in DERIVED.items():
-        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(cuts[src]), level, "once"))
         sid, user, title, lic = CLIPS[src][:4]
         url = f"https://freesound.org/people/{user}/sounds/{sid}/"
         rows.append(f"| `{name}.ogg` | [{title}]({url}) | {user} | {lic} | {what} (from `{src}`), {level} dB vrms |")
     for name, (what, fn, level, loop) in TONES.items():
-        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(), level, "as-is" if loop else "once"))
         rows.append(f"| `{name}.ogg` | {what} | Modern IAF (computed by this script) | {CC0} | "
                     f"{'loop, ' if loop else ''}{'' if level is None else f'{level} dB vrms'} |")
     with open(os.path.join(OUT, "voices.json"), encoding="utf-8") as f:
         v = json.load(f)
     vrows = [f"| {k} | [{d['model']}]({d['url']}) | {d['licence']} | {d['use']} |" for k, d in v["voices"].items()]
-    with open(os.path.join(OUT, "SOURCES.md"), "w") as f:
-        f.write(SOURCES_HEAD + "\n".join(rows) + "\n" + VOICES_HEAD + "\n".join(vrows) + "\n")
-    print(f"{len(rows)} clips -> {OUT}")
+    return SOURCES_HEAD + "\n".join(rows) + "\n" + VOICES_HEAD + "\n".join(vrows) + "\n"
 
 
 VOICES_HEAD = """
@@ -317,6 +326,13 @@ Kokoro-82M v1.0 and its voice packs are Apache-2.0; its training data is public-
 synthetic speech plus two CC BY sets, Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). `kch2` (the radio click),
 `key_on` / `key_off` (the press-to-talk click and the squelch tail around a call) and `twr_pause` (0.2 s of radio
 hiss) are computed.
+
+The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [BlueTTS BlueV3](https://github.com/maxmelichov/BlueTTS) through the same radio
+chain, made once by `iaf-sim voices --he` (`tools/iaf-2026/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
+clip's `say_he` in [voices.json](voices.json): the code and weights MIT (© 2025 Blue), the RenikudPlus Hebrew reader
+Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M
+(fine-tuned from Supertone's Supertonic-3). The cast's other English voices (`en/<voice>/<file>`: `af_bella`, `af_kore`,
+`af_sarah`) are Kokoro-82M voice packs, Apache-2.0, made by `iaf-sim voices` as the rest (modern-iaf/docs/sound.md §3.2).
 
 | voice | Kokoro voice | licence | speaks |
 |---|---|---|---|

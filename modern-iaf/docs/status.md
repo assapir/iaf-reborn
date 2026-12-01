@@ -751,7 +751,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   G2, G17, G18, G28, G29; [ufc.md](ufc.md)):** every DED page the sim can feed with data entry on keys and the 3D
   ICP (STPT editing, markpoints 26–30, BINGO, ALOW, CRUS, TIME, T-ILS with TACAN to the bases, INS, BULL, LASR,
   COM1 / COM2 and the backup UHF); the HUD control panel's switches, ALIGN, SIM and the SOI asterisk; no steering
-  until the INS navigates; DGFT / MSL OVRD on V / Shift + V; the EHSI's TCN.
+  until the INS navigates; DGFT / MSL OVRD on V / Shift + V; the EHSI's TCN. The break X (G2): steady on a lock inside
+  Rmin, flashing at the GAAF advisory from the radar altitude, none with RDR ALT off; the frame is reborn's F-16 Real
+  HUD's (`modern-iaf/tests/test_sim_hud.gd`).
 - **The F-16s' EW and identification (2026-11-17, avionics-plan.md slice 5 part B, E1, E2, E4, R15, N5, N6; G13,
   G19, G20, G30, G31; [ews.md](ews.md)):** the threat display on the 3D RWR scope after the dash-34 and the ALR-69
   (labels by class, diamond, lock square, launch circle, new-threat flash and tone, PRI / OPEN, UNKNOWN, TGT SEP,
@@ -759,7 +761,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   "M" with the seconds to impact); the CMDS panel, programs 1–4 and the CMS keys (P, Shift + P, Y; Shift + Y MODE,
   Ctrl + Y program) releasing through the game's dispense with the VMS's "Counter" and "Chaff flare low / out"; the
   Sufa's AIFF (O, Shift + O, TMS left in CRM: green circles, yellow squares); the data link on the HSD and the FCR (the
-  DL switch); the DED's EWS pages (programs, BINGO, REQCTR / BINGO / FDBK / REQJAM), IFF, DLNK and INTG; the transponder's modes, codes and IFF IDENT (Alt + K); the AWACS's contact calls voiced. Fixed the
+  DL switch); the DED's EWS pages (programs, BINGO, REQCTR / BINGO / FDBK / REQJAM), IFF, DLNK and INTG; the transponder's modes, codes and IFF IDENT (Alt + K or the left eyebrow's IFF IDENT button); the AWACS's contact calls voiced. Fixed the
   same day: the HUD's DED DATA overlapped its right column (now a block of character cells between the columns, the
   roll indicator off meanwhile), the threat symbols piled on the centre (now on rings by lethality, apart), the AIFF's
   circle sat below its FCR contact (now by slant range), the 3D DED showed 3 of its 5 lines and its columns did not

@@ -2494,9 +2494,8 @@ mod tests {
 
     /// `iaf-sim own`: every sound row's clip exists and parses as the game's format, every code the shared flight
     /// code plays has a row, every file it opens by name is there, the radio's templates name only particles with a
-    /// clip, a stale clip is removed, the key table compiles to the 126 records `key_table.gd` reads (the 117 of
-    /// docs/controls.md, Start engine, the Checklist notebook, the six start-up checklist steps and Master arm), and
-    /// the gun art is there.
+    /// clip, a stale clip is removed, the key table compiles to the 262 records `key_table.gd` reads (the 117 of
+    /// docs/controls.md and Modern IAF's own, listed in modern-iaf/data/keys.json's "about"), and the gun art is there.
     #[test]
     fn own_sounds_and_keys_compile() {
         let root = TempRoot(std::env::temp_dir().join(format!("iaf-sim-own-{}", std::process::id())));

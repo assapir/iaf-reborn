@@ -44,7 +44,7 @@
 "SW_LE_FLAPS_50": {"modelled": 1},
 "master_reset": {"system": "master_caution"},
 "CAUTION_RESET": {"system": "elec_reset"},
-"EYEBROW_LEFT_iff": {"lamp": "iff"},
+"EYEBROW_LEFT_iff": {"lamp": "iff", "click": [255, 0, 0]},
 "MFD2_MFDButtonGain": {"prop": "f16/avionics/mfd-r-gain"},
 "ASI_bug-left": {"min": 0, "max": 850},
 "ASI_bug-right": {"min": 0, "max": 850},

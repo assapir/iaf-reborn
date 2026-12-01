@@ -14,7 +14,7 @@
 //! - `db`: the units and weapons → `converted/missions/sim.bdb.json`, `converted/objects/objects.json` ("sim.bdb"),
 //!   `converted/own/resource/weaponsmotion/weapons.ibx`;
 //! - `missions`: the missions → `converted/modern-iaf/missions/<id>.json` + `missionlist.json`;
-//! - `airbases`: the four bases into the theatre's frame (modern-iaf/docs/airbases.md "In the game") →
+//! - `airbases`: the five bases into the theatre's frame (modern-iaf/docs/airbases.md "In the game") →
 //!   `converted/terrain/israel/airbases.json` + masks, `converted/own/iaf.ibx`, `converted/own/terraintype.dat`;
 //! - `scenery`: the buildings, trees, roads and city lights' stand-ins (modern-iaf/docs/scenery.md) →
 //!   `converted/terrain/israel/scenery/`, `converted/terrain/israel/roads/`; needs GDAL;

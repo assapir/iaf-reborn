@@ -169,8 +169,8 @@ spot's way out) in a straight line, across the sand at Hatzerim's Sufa row.
 runway edges red, taxiways cyan, stopways orange, aprons yellow, hangars and shelters magenta, lineup points green,
 parking spots red with a white nose line, the tower blue.
 
-**The Survey of Israel 2015 photo blanks three of the four bases.** Ramon, Hatzerim and Ramat David show desert or
-fields where the base is; only Nevatim shows. So every base is drawn on Sentinel-2 (ESA WorldCover's 2021 composite,
+**The Survey of Israel 2015 photo blanks Ramon, Hatzerim and Ramat David.** They show desert or fields where the base
+is; Nevatim shows. So every base is drawn on Sentinel-2 (ESA WorldCover's 2021 composite,
 10 m, CC BY 4.0[^wc]; the tiles the imagery step reads, [docs/imagery.md](../../docs/imagery.md)), and Nevatim also
 on the 2015 photo (`llnv_2015.png`).
 

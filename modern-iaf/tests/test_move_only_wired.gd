@@ -5,6 +5,7 @@
 #   - GND JETT ENABLE, VOICE MESSAGE INHIBIT (no Betty call), COMM 1 / INTERCOM / ILS at OFF reach their systems;
 #   - F-ACK: a fault's caution out and its message off the list; the next push recalls it;
 #   - the threat display's BRT knob sets its light; ALT REL fires as the stick's WPN REL;
+#   - IFF IDENT sends the transponder's IDENT (Alt + K's command 255);
 #   - the LG warning horn's loop starts and stops.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_move_only_wired.gd --log-file <temp>
@@ -109,6 +110,13 @@ func run() -> void:
 	ctl.release()
 	check(not w.releasing, "ALT REL let go: it stops")
 	w.master_arm = false
+	# IFF IDENT on the left eyebrow: its release is Alt + K's command 255, the transponder's IDENT for 18 s.
+	var tod := float(tv.cockpit.state.get("tod", 0.0))
+	var iff: Dictionary = ctl._controls.filter(func(x): return x[0].name == "EYEBROW_LEFT_iff")[0][1]
+	ctl.press(iff)
+	ctl.release()
+	var until := float(tv.cockpit.ufc.state().ident_until)
+	check(until > tod and until <= tod + 18.5, "IFF IDENT clicked: IDENT until %.1f (tod %.1f)" % [until, tod])
 	# The LG warning horn.
 	tv.sounds.gear_horn(true)
 	check(tv.sounds._horn != null and tv.sounds._horn.playing, "the horn sounds")

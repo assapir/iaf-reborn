@@ -181,7 +181,7 @@ Apache-2.0).
 
 The sim's data compiler (`iaf-sim`, modern-iaf/docs/data-formats.md) uses open data kept in the repo: OpenStreetMap
 runway and apron ways (© OpenStreetMap contributors, ODbL 1.0[^osm]) in `crates/iaf-flight/data/real_runways.csv` and
-the mission files, the four airbases' layouts in `modern-iaf/data/airbases/` (runways, taxiways, aprons, hangars and
+the mission files, the five airbases' layouts in `modern-iaf/data/airbases/` (runways, taxiways, aprons, hangars and
 shelters; modern-iaf/docs/airbases.md), and OurAirports' runway widths, lengths and field elevations (public domain).
 The attribution the sim shows for them: "Airbase and runway data © OpenStreetMap contributors, available under the
 Open Database Licence (ODbL) 1.0: openstreetmap.org/copyright". The sim's own setup wizard
@@ -207,9 +207,9 @@ also the canopy and the touchdown's tyre skid), LilMati, Rudmer_Rotteveel (also 
 an RNLAF F-16 take-off), pushkin, xkeril, elliott.klein, DeqstersLab, SoundDesignForYou and tranzfusion. The JFS
 whine is a tone we computed. Each clip's source page, licence and processing: `modern-iaf/data/sounds/SOURCES.md`.
 The sim's voices are Kokoro text to speech[^kokoro] (Kokoro-82M v1.0 by hexgrad, Apache-2.0; its voice packs ship in
-the same repository under the same licence) in the American voices af_heart, am_michael, am_puck, am_fenrir and am_eric. Its
-training data is public-domain, permissively licensed and synthetic speech, plus two CC BY sets it names: Koniwa
-`tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). Their texts and voices: `modern-iaf/data/sounds/voices.json`; made by
+the same repository under the same licence) in the American voices af_heart, af_aoede, af_bella, af_kore,
+af_sarah, am_michael, am_puck, am_fenrir, am_eric and am_onyx. Its training data is public-domain, permissively
+licensed and synthetic speech, plus two CC BY sets it names: Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). Their texts and voices: `modern-iaf/data/sounds/voices.json`; made by
 `iaf-sim voices` (modern-iaf/docs/sound.md §5). The Hebrew radio voices are machine-generated speech by BlueTTS BlueV3[^bluetts] (code and weights MIT, © 2025 Blue; the RenikudPlus Hebrew reader
 Apache-2.0; the voices david, ariel, jonathan, yael, lily, shira and tamar CC BY 4.0, from speakers of LibriTTS-R by
 Y. Koizumi et al.; the vocoder BigScience OpenRAIL-M, fine-tuned from Supertone's Supertonic-3), made once by

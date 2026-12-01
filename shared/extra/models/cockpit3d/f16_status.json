@@ -124,7 +124,7 @@
 "plain-switch": {"status": "moves", "note": "The sim has no secure voice."},
 "nuke-consent-cover": {"status": "moves", "note": "The sim has no nuclear stores."},
 "nuke-consent-switch": {"status": "moves", "note": "The sim has no nuclear stores."},
-"EYEBROW_LEFT_iff": {"status": "moves", "note": "The sim has no air traffic control to see an IFF IDENT reply."},
+"EYEBROW_LEFT_iff": {"status": "works", "note": "The transponder replies with IDENT for 18 s (the CNI page's I); nothing in the sim interrogates the jet."},
 "master_reset": {"status": "works"},
 "f-ack": {"status": "works"},
 "pri": {"status": "works"},

@@ -759,7 +759,8 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
 - **Sound effects** (freesound.org, CC0): ikbenraar, pillwave, 77Pacer, nuckan, qubodup, Seidhepriest,
   Jetrod, craigsmith (the USC Gold / Red / Sunset Editorial libraries), LilMati, Rudmer_Rotteveel, pushkin, xkeril,
   elliott.klein, DeqstersLab, SoundDesignForYou, tranzfusion.
-- **Voices:** Kokoro-82M v1.0 by hexgrad (Apache-2.0), the voices af_heart, am_michael, am_puck, am_fenrir and am_eric;
+- **Voices:** Kokoro-82M v1.0 by hexgrad (Apache-2.0), the voices af_heart, af_aoede, af_bella, af_kore, af_sarah,
+  am_michael, am_puck, am_fenrir, am_eric and am_onyx;
   trained on public-domain, permissively licensed and synthetic speech and on Koniwa tnc (CC BY 3.0) and SIWIS
   (CC BY 4.0).
 - **Hebrew voices** (machine-generated speech): BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS): the code and weights

@@ -589,8 +589,7 @@ Parts:
 - Found while writing chapter 6, the game's and listed, not changed here:
   - A GPS bomb's PRE target cannot be set in Modern IAF (avionics-plan.md G4): PRE has a target only when the route
     has a target steerpoint.
-  - HANDOFF and SYS TEST have no button in the cockpit, and IFF IDENT's (`EYEBROW_LEFT_iff`) only moves
-    (cockpit.md §5.11).
+  - HANDOFF and SYS TEST have no button in the cockpit.
 - The Adir's GPS bomb helmet picture (`d_helmet_gps`, `_adir_gps_shot.gd`, 19 November 2026) is taken level, inside the release range and outside the minimum range (inside the minimum range the HUD shows no TMR / IN RNG). PRE aims at the route's Target 1, and the radar point gets its own circle.
 - The Adir's pictures taken: the TFLIR with video
   (`d_tflir`, `_adir_tflir_shot.gd`, 18 November 2026).
