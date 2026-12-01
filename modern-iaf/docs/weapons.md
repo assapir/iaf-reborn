@@ -41,7 +41,7 @@ the PGU-47 / PGU-48). Figures, sources and tests: [../../docs/real-weapons.md](.
 | file | drawn as | look |
 |---|---|---|
 | `gunfire.tga` | the muzzle flash: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires | a flame white-hot at the muzzle, tapering forward to an orange tip |
-| `tracer.tga` | a tracer per round slot (one a tick): two crossed quads 0.4 m wide and 18 m long behind the round, and an orange head the same size on screen at any distance (about 5 px at 1080 lines; 15 px until 2026-11-17), so a round seen end on from the cockpit still shows; the tracer shows for the first 1 s of the round's flight (inferred; until 2026-11-17 its whole flight, the user: "flare of bullets stay for too long and are too big") | a hot head fading to a red-orange tail; near the muzzle the streak is no longer than the way flown |
+| `tracer.tga` | a tracer per round slot (one a tick): two crossed quads 0.4 m wide and 18 m long behind the round, and an orange head the same size on screen at any distance (about 5 px at 1080 lines), so a round seen end on from the cockpit still shows; the tracer shows for the first 1 s of the round's flight (inferred; the user, 2026-11-17: "flare of bullets stay for too long and are too big") | a hot head fading to a red-orange tail; near the muzzle the streak is no longer than the way flown |
 | `afterburn.png` | the afterburner: two nested cones from the nozzle, added (`afterburner.gd`) | a blue-white core at the nozzle, then yellow-white and orange fading to the tip, three shock diamonds as brighter bands |
 | `missflr.png` | a flare (`decoy_fx.gd`) and a missile's motor glow without Detailed effects (`trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
 | `chaff.png` | the chaff pieces (`decoy_fx.gd`) | grey foil with bright glints |
@@ -58,9 +58,6 @@ flight ([../../docs/weapons.md](../../docs/weapons.md) §10): the decoy leaves a
 (flare -40, chaff -150 m/s²) to 5 m/s, so it falls back behind the jet as drag would slow it. At 250 m/s a flare is
 about 20 m off the jet after 1 s and 80 m behind after 2 s, and burns to the 4 s cap; chaff stops in the air about 75 m
 behind after 1 s. A chase view behind the jet sees the flares leave under its tail.
-Until 2026-11-14 the decoys took the reader's gun-round defaults (1,200 m/s) and were never seen. From 2026-11-14 to
-2026-11-16 they flew 200 m aft at |V| + 10 m/s (the original's `_fireEndVec`) and ended there in about 0.85 s: seen
-from ahead, but from behind the jet (an F-35I picture shoot, 2026-11-16) they had passed the camera before any picture.
 `test_sim_gun.gd` checks both flights.
 Each burning flare trails a thin smoke ribbon (`trails.gd` `FLARE`: 0.2 m wide at the flare, 1.2 s, drawn with
 `trail.png`; `decoy_fx.gd` when not `original_art()`) in place of the original's white puffs (3.2 → 9.6 m every
@@ -73,15 +70,14 @@ Mk 82's 89 kg, 1.7 for a Mk 84's 429 kg): a lens flash; a fireball about 20 m ·
 white-hot fragments; 90 dark clods of earth and stones thrown up to about 60 m · k, falling back over 3 to 6 s; a skirt
 of dust rolling out and lifting along the ground; a wide stem of earth and smoke under a broad cauliflower crown about
 70 m · k up and wider than high, which thins out over half a minute and drifts with the wind. The column is drawn in
-the dust's brown-grey (`dust` in the smoke shader), as in the photograph: plain grey read blue under the sky's light,
-and the first version (crown 50 m · k, 26 m · k puffs) read small and narrow beside the photograph (the user,
-2026-11-25). The shape was matched to a photograph of three Mk 82s on the
+the dust's brown-grey (`dust` in the smoke shader), as in the photograph (plain grey reads blue under the sky's
+light). The shape was matched to a photograph of three Mk 82s on the
 Grayling range (a narrow dark stem, a wide crown, a low dust skirt)[^grayling]; the sizes are inferred. It draws with
 Graphics → MORE "Particle effects: Detailed" (on by default in the sim); with it off the original's look stands in.
-Pictures: `_effects_shot.gd` `EFX_ONLY=bomb` (`EFX_BOMB=original`: the old look, `EFX_BOMB_KG`: the charge).
+Pictures: `_effects_shot.gd` `EFX_ONLY=bomb` (`EFX_BOMB=original`: the original's look, `EFX_BOMB_KG`: the charge).
 
 A gun record without a model (the sim's `20mm.json`) draws its rounds as tracers; the original's gun
-record has a model and draws it as before.
+record has a model and draws it.
 
 A 1.2 s burst at Ramon, from the cockpit (top) and the chase view (bottom), the graphics options at their best
 (`modern-iaf/tests/_gun_shot.gd`):
@@ -91,13 +87,13 @@ A 1.2 s burst at Ramon, from the cockpit (top) and the chase view (bottom), the 
 ## 3. Master arm
 Every sim flight starts with the master arm safe (`Settings.starts_safe()`): the gun trigger (Tab) and the weapon
 release (Space) fire nothing. **Master arm** (Shift+A, record 125 of `data/keys.json`, command 202) switches between
-safe and armed; the MASTER ARM switch moves and the stores page shows ARM (no line in the band since 2026-11-19,
+safe and armed; the MASTER ARM switch moves and the stores page shows ARM (no line in the band,
 [front-end.md](front-end.md) §8). The original game has no master arm and no key sends
 command 202, so its weapons stay armed. The switch is one value of three positions, SIMULATE, OFF and ARM
 (`master::MasterArm` in `IafModes`; `player_weapons.gd` `master_arm` / `master_sim` read and set it), so it is never
 armed and at SIMULATE at once; from SIMULATE the key arms.
 
-The original's gear-down rule still holds when armed: with the gear handle down the gun fires only with Safety off
+The original's gear-down rule holds when armed: with the gear handle down the gun fires only with Safety off
 ([../../docs/weapons.md](../../docs/weapons.md) §3).
 
 ## 4. The original's fixes the sim keeps on
@@ -144,10 +140,10 @@ the gun.
 screen's jet, the Hangar's and in flight alike (`shared/weapons/stores.gd` `place` / `rack_layout`,
 `player_weapons.gd` `hang`): the Sufa's and the Barak's three Mk 82 hang on a TER-9/A, two on its shoulders turned
 45° toward it and one under it; two GBU-38 hang side by side under a BRU-57/A; the Adir's four GBU-39 sit on their
-BRU-61/A as before. The racks are our own models (`shared/extra/models/stores/ter9.glb`, `bru57.glb`, made by
+BRU-61/A. The racks are our own models (`shared/extra/models/stores/ter9.glb`, `bru57.glb`, made by
 `tools/stores/build.gd`; their sizes are inferred: no published dimensions were found). The original's slots
 ([../../docs/weapons.md](../../docs/weapons.md) §2.2) come from the original store model's `pilon` helper, which the sim has no install for: they put
-every store of a station on one point, so a full TER showed as one bomb (the user, 15 Nov: "if it includes 4 bombs
+every store of a station on one point, so a full TER would show as one bomb (the user, 15 Nov: "if it includes 4 bombs
 the visual show only 1"). A release takes the store of the last slot first (the TER's lower one); the others stay
 drawn, and the rack stays when the last one goes. Reborn keeps the original's layout.
 
@@ -176,7 +172,7 @@ shared SPICE record (1009) and leaves its bay as the other bay stores do, once t
 with the GPS bombs' rows ([../../docs/f35i.md](../../docs/f35i.md) §4.3).
 
 **The Delilah (2026-11-14).** Dropped for now (the user): no station lists it and no default carries it. It needs a
-powered cruise-missile flight class the engine does not have, and flew as a glide bomb. Its weapon record
+powered cruise-missile flight class the engine does not have. Its weapon record
 (`data/db/weapons/delilah.json`) and the shared record (`modern_weapons.gd` 1012) stay; the original game never
 offered it.
 
@@ -229,7 +225,7 @@ Sufa and the Barak (the F-16I carries all three and the Litening II[^sufa-at]). 
   the right intake (`sim.rs`
   `F16_SIM_STATIONS` StationE, `F16_SIM_LUGS`): from the model's right chin pylon (`PylonChinR`, FlightGear's
   fuselage pylon, shown while the station is loaded), where FlightGear hangs its Litening, 0.69 m right of the
-  centreline (2026-11-17; before, 0.3 m, against the intake's bottom with no pylon). The briefing's balance takes it
+  centreline. The briefing's balance takes it
   on the jet's middle (its 0.69 m offset, about a third of a wingtip AIM-9M's moment, inferred as negligible).
 - **The pod.** `player_weapons.gd` takes a store named TGP (or the 1998 game's FLIR) as the targeting pod: the TGP
   format ([../../docs/mfd.md](../../docs/mfd.md) §9 "Modern MFDs"), its picture, the track modes, the laser.
@@ -253,9 +249,8 @@ to use without them" ([research/pods.md](research/pods.md) §8, items P12–P14,
 - **The Loadout screen.** A load with an unmet need keeps Fly off (`briefing::arming`'s `blocked`; its `unmet` lists
   each such store, the store in the jet's inventory that gives the need and the first station that takes it). The
   footer shows one short warning-coloured line at the screen's notice size (16 px, as the balance warning): "GBU-12
-  needs the Litening pod" (Hebrew: "ל־GBU-12 נדרש פוד לייטנינג"). Until 17 November 2026 it was a wrapped sentence
-  ("… needs a targeting pod: load the Litening on station 5, or remove the …"); the user found it "too long and
-  big", so it names only what is missing. The front end's Hebrew says פוד for a pod (the user, 17 November 2026).
+  needs the Litening pod" (Hebrew: "ל־GBU-12 נדרש פוד לייטנינג"). It names only what is missing (the user, 17 November
+  2026, of a longer sentence: "too long and big"). The front end's Hebrew says פוד for a pod (the user, 17 November 2026).
 - **Presets.** Such a load is never saved as a preset: "+ Save this loadout" is off and the save stores nothing (the
   user, 17 November 2026: "don't allow to save presetting with laser that doesn't have it"). A preset saved before the
   rule loads with all its stores, shows the line, and keeps Fly and Save off until the pod is on.
@@ -264,16 +259,14 @@ to use without them" ([research/pods.md](research/pods.md) §8, items P12–P14,
   missiles). With fewer, `briefing::mission_arming` (the rule `IafBriefing.arming` asks with the mission's file) adds
   the unmet need `ground` and blocks the load; the line reads "The mission needs bombs: add a Mk 82 bomb" (Hebrew:
   "המשימה דורשת פצצות: יש להוסיף פצצת Mk 82"). A stored load or preset fit for one mission can be unfit for
-  another, so the check runs per mission on the Loadout screen, the briefing and Fly. Until 19 November 2026 the rule
-  saw only the stores, and a saved load with no bombs flew the range lesson (the user, 18 November 2026).
+  another, so the check runs per mission on the Loadout screen, the briefing and Fly (the user, 18 November 2026).
 - **Fly.** `front_end.gd` `fly_mission`, which every Fly button calls, refuses a `blocked` load, so no screen flies one.
   A `--mission` run (`modern-iaf/flight/fly.gd` `arm`, a development path past the front end) asks the same rule and
   flies the mission's own load in place of a blocked stored one.
 - **The briefing.** The Arming summary shows the same line under the stores in the small text, and its Fly is off.
 - **In flight.** A selected store whose need is unmet shows `NO LASER` on the SMS in RDY's place (ours: the public
   dash-34 legend for this case was not found) and the pickle releases nothing (`player_weapons.gd` `unmet_need`).
-  Before this rule a laser bomb with no pod was released and steered to its CCIP point. A jettisoned laser bomb falls
-  unguided, as before.
+  A jettisoned laser bomb falls unguided.
 - **Buddy lasing** (a wingman's or a ground team's laser) does not exist in the sim, so the jet's own pod is the only
   designator.
 - **The 1998 game** names no needs, so reborn is unchanged. Every unit's own load and every mission's own load (the range lessons') meets its needs:
@@ -287,7 +280,7 @@ procedure", bridged by `IafEo`). Wiring: `player_weapons.gd` `_update_pod`. Draw
 
 | step | what the player does / sees | control |
 |---|---|---|
-| Power-up | the pod powers with the avionics (MMC) and the SNSR PWR panel's RIGHT HDPT switch (since 2026-11-17; the checklist card's AFTER ENGINE START, [training.md](training.md) §12). It cools for 180 s (inferred), and the TGP page shows NOT TIMED OUT. A jet whose avionics are up from the start, or come up in the air, has a cooled pod | the avionics' and RIGHT HDPT's power |
+| Power-up | the pod powers with the avionics (MMC) and the SNSR PWR panel's RIGHT HDPT switch (the checklist card's AFTER ENGINE START, [training.md](training.md) §12). It cools for 180 s (inferred), and the TGP page shows NOT TIMED OUT. A jet whose avionics are up from the start, or come up in the air, has a cooled pod | the avionics' and RIGHT HDPT's power |
 | STBY / A-G | OSB 1 toggles STBY (the picture, no track, no laser) and A-G | TGP OSB 1 |
 | Fields of view and zoom | WIDE / NARO on OSB 2; the zoom steps 1, 2, 4, 8 (the digital expand) on OSB 20 / 19 | TGP OSB 2, 20, 19 |
 | Tracks | TMS up POINT (a unit under the cross) or AREA, TMS right AREA, TMS down slaved to the SPI; the legend AREA / POINT / INR (slewed). A POINT track whose unit is gone becomes an AREA track on its last point | the TMS keys |
@@ -337,7 +330,7 @@ navigation pod beneath its intake[^iaf-f16i], the F-16's navigation pod hangs on
   5R, when they hold a store (`f16_mfd.gd` `STATION_OSB`). The 1998 game's own arming tables (`mission_weapons.gd`, the CDMEWeaponLoadItem
   flags) keep their file format's nine.
 - **Jettison.** The emergency and selective jettisons keep every pod: the 1998 game's by name (FLIR, ECM) and Modern
-  IAF's by its record (`kind: pod`, compiled as `"pod": true`). Until now the Litening, named TGP, was jettisoned.
+  IAF's by its record (`kind: pod`, compiled as `"pod": true`), so the Litening, named TGP, stays.
 - **The functions:** the FLIR picture on the HUD and the Sufa's terrain following, §7.4 (pods part 2).
 - **Tests:** `crates/iaf-avionics/src/stores.rs` `left_chin_station_loads_weighs_and_drags_both_sides`,
   `centreline_tank_adds_fuel_and_drags_both_sides`, `crates/iaf-tools/src/loadout.rs`
@@ -374,7 +367,7 @@ The ICP's FLIR rocker moves only: the format's OSBs set the gain.
 | Manual TF | the HUD's TF box at the commanded flight path: the pilot flies the marker into it | — |
 | Automatic TF | ADV MODE selected: STBY lit, ACTIVE while the TFR flies the pitch (gear up); the pilot keeps the roll and the speed, and his pitch adds to the TFR's | ADV MODE (Shift + F8, or the button) |
 | Cues | LIMIT left of the TF box (the climb needed past the ride), NO TER right of it (terrain unknown ahead), the airspeed scale flashing outside 300–600 KCAS (ours) | — |
-| Fly-ups | 2 g (the source's "about 2 g"): FLY UP below half the SCP (ours), OBSTACLE when the path needed is 10° above the jet's, G-LIMIT past the ride for 1 s (ours); over once above the SCP with nothing ahead. The name flashes on the HUD and the voice calls "Pull up" (the GAAF's call). With automatic TF always; in manual TF with MANUAL TF FLYUP at ENABLE (DISABLE at the start, ours: no fly-up after take-off) | MANUAL TF FLYUP (Shift + 3) |
+| Fly-ups | 2 g (the source's "about 2 g"): FLY UP below half the SCP (ours), OBSTACLE when the path needed is 10° above the jet's, G-LIMIT past the ride for 1 s (ours); over once above the SCP with nothing ahead. The name flashes on the HUD and the voice calls "Pull up" (the GAAF's call). With automatic TF always; in manual TF with MANUAL TF FLYUP at ENABLE (DISABLE at the start, ours: no fly-up after take-off) | MANUAL TF FLYUP (Shift + F9) |
 | Paddle | held: no fly-up (the autopilot's paddle, one switch) | Shift + I (held) |
 | TF FAIL | the TFR stops (SILENT, the power lost) under automatic TF: wings level and a 2 g pull until ADV MODE is let go; the eyebrow's TF FAIL lamp lights | — |
 
@@ -389,7 +382,7 @@ select the missile, lock the target with the radar, uncage the IR missile's seek
 watch the post-launch cues until the hit. The missiles fly the physical missile (motor, drag, gravity, proportional
 navigation; [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.1, avionics-plan.md §7), launched through the
 shared flow ([../../docs/weapons.md](../../docs/weapons.md) §5, §11). Everything here is for Modern IAF's jets only (`Settings.modern_radar()`): the 1998 game's
-seeker, HUD and FCR are as before.
+seeker, HUD and FCR are the original's.
 
 | step | the Sufa / the Barak | the Adir | key (default) | key record |
 |---|---|---|---|---|
@@ -461,7 +454,7 @@ release at the solution lands on the target. The 1998 game and the Adir (GPS bom
 
 | submode | what the pilot does | what the jet does |
 |---|---|---|
-| CCIP | the impact point onto the target, then WPN REL (Space); off the HUD's bottom the delayed CCIP | as before ([../../docs/weapons.md](../../docs/weapons.md) §9) |
+| CCIP | the impact point onto the target, then WPN REL (Space); off the HUD's bottom the delayed CCIP | the shared CCIP ([../../docs/weapons.md](../../docs/weapons.md) §9) |
 | CCRP | selects the target: the radar's designated point, the targeting pod's track, else the steerpoint; flies the flight path marker onto the azimuth steering line; holds WPN REL | the TD box on the target, the time to release in the HUD's timer row, the solution cue down the steering line; the bomb leaves by itself when its impact reaches the target[^mlu-ag] |
 | DTOS | dives with the TD box (on the flight path marker) on the target, presses WPN REL (or TMS up) to designate; keeps it held through a dive or a pull-out | the box stays on the designated ground point; CCRP's steering and automatic release[^mlu-ag]; TMS down rejects the point |
 | LADD | runs in low (the guide plans 200 ft at 550 KTAS) on CCRP's steering, WPN REL held; pulls up at 4 g to a 45° climb when the cues meet the marker | over the last 10 s the pull-up anticipation cue above the marker and a bar below it; after the pull-up the bar at the 45° climb and the solution cue; the release by itself in the climb[^mlu-ag] |

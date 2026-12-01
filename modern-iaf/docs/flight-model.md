@@ -1,7 +1,7 @@
 # Modern IAF flight model, step FM-0: own data for the existing model
 
 **Terms:** FM = flight model; FM-0 = this step: our own data in the 1998 model's file formats, read by today's
-`crates/iaf-flight`; 6-DoF = the own six-degrees-of-freedom model (item C2, later); AB = afterburner; CD0 = drag
+`crates/iaf-flight`; 6-DoF = the own six-degrees-of-freedom model (item C2, §9); AB = afterburner; CD0 = drag
 coefficient at zero lift; CL = lift coefficient; K = lift-dependent drag factor (CD = CD0 + K·CL²); α = angle of
 attack; lef = the F-16's leading-edge flap; REAL row = a jet's row of public figures in
 `crates/iaf-flight/src/data_set.rs`; "inferred" = our own reasoning; "open" = a figure still to find; "model constant" = a
@@ -25,9 +25,9 @@ IAF_JET=F-16I IAF_INSTALL=$PWD/assets/converted/own cargo test --release -p iaf-
 every key the loader reads, each with its source as a comment.
 
 The Rust module is the port of the first version, the Python script `fm0.py` (2026-11-02, removed), and
-keeps its arithmetic: its sums are Python's compensated `sum()`, its rounding ties to even. Until commit 1c610001 the
-output equalled the script's last output (9 November 2026, Python 3.14.9) byte for byte. Since then the files'
-comments name `iaf-sim fm`. The test `sim_fm0::tests::output_matches_fixture` holds the SHA-256 of the output.
+keeps its arithmetic: its sums are Python's compensated `sum()`, its rounding ties to even. At commit 1c610001 its
+output equalled the script's last output (9 November 2026, Python 3.14.9) byte for byte; the files' comments name
+`iaf-sim fm`. The test `sim_fm0::tests::output_matches_fixture` holds the SHA-256 of the output.
 
 | sim jet | flies as (type, `data_set::TYPES`) | own section | on top: REAL row |
 |---|---|---|---|
@@ -337,8 +337,9 @@ dropped exact-military fit (§3) climbed 17,900 ft/min at 450 kt from 4,000 ft.
   maximum sideslip, the F-15's roll rate, speed brake and α limit.
 * `[Autopilot]` (the AI's and the player's autopilot gains): the autopilot runs on its built-in values
   ([docs/autopilot.md](../../docs/autopilot.md)).
-* The AI types (MiGs, transports): the own `bd.ibx` holds the four jets only, so another AI aircraft fails to load on
-  the own data (the threat set is item D1 / D2).
+* The AI types: the MiG-29A and the Eitam's G550 fly the 6-DoF through `data_set.rs` rows on the `[F-16]` section
+  (§9.21, §9.22); the own `bd.ibx` has no section for any other AI aircraft, so it fails to load on the own data (the
+  threat set is item D1 / D2).
 
 ## 9. C2: the own 6-DoF
 
@@ -493,6 +494,11 @@ budget, a real flight. Open:
   passes a waypoint 90° off the nose 1,000 m higher within 1.1–1.3 km (its pass radius is 1,852 m) at 8–10 m of its
   height, and NAV to a landing waypoint lands on Ramat David's centreline and stops, sinking 2.0–2.6 m/s at the
   touchdown (2026-11-16: Barak 2.6, Sufa 2.5, Adir 2.0; the test asserts under 3 m/s).
+  LEVEL and NAV (mode 0) fly the circuit's path law and bank limit (`autopilot::REAL_CIRCUIT`, below): the bank and
+  the g stay inside the lift of 15° α, so the Adir's turns on a route keep its speed. Past its last steerpoint the jet
+  flies wings level. Test `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`: on NAV over four steerpoints at
+  15,000 ft the Barak, the Sufa and the Adir stay above 300 kt and under 15.5° α, and after a last steerpoint passed
+  in a 45° bank they level the wings within 5° and hold the height within 300 m.
   **The real final** (2026-11-16, `autopilot::REAL_FINAL`): on the 6-DoF (its `ApView::final_speed` set with the gear
   down) the autopilot flies a 3° glide path (inferred: the usual ILS glide slope[^aim-gs]; the F-16 manual gives no
   angle) at the speed of 13° α, the manual's on-speed α ("arrive on final at 11 or 13 degrees AOA", T.O. GR1F-16CJ-1
@@ -560,7 +566,7 @@ budget, a real flight. Open:
   The weights: 30 % of the internal fuel (a landing weight), full internal fuel, full fuel with 3 t of stores. The
   limits the test holds: a sink under the gear's design 10 ft/s (3.05 m/s, [damage.md](../../docs/damage.md) §5.2),
   a touchdown no faster than the final's speed, a stop on Ramat David's 2,934 m runway within its 44 m width (all
-  on the centreline), and at every weight a pitch under the tail strike's 15° (since 2026-11-25).
+  on the centreline), and at every weight a pitch under the tail strike's 15°.
   **The heavy final and the flare's pitch ceiling** (2026-11-25, `Jet::final_alpha_at`, `autopilot::FLARE_PITCH_MAX`):
   above the landing weights the flare had ended at 15–19° of pitch (the Adir at full fuel 16.6°, with 3 t 17.7°),
   past the 15° of the tail strike. Now the final's α falls from 13° at a landing weight (30 % of the internal fuel)
@@ -577,7 +583,7 @@ budget, a real flight. Open:
   spins" reach only reborn's model: the 6-DoF has no scripted stall or spin to block, and the sim fixes both off.
 * **Not modelled, one plain log line per run when the game asks** (`IafFlight`, no warning): the drag chute. No F-16
   or F-35 has a drag chute: their definitions say `"drag_chute": false`, so the flight never asks for one, and the
-  sim's key table has no drag chute key (since 2026-11-18)
+  sim's key table has no drag chute key
   (`terrain_view.gd`). Also not
   modelled: Better physics' flight-model options other than ground effect, the gusts, the stores' moment and the roll
   trim (§9.12): they change the original model, which the sim's player never flies (the sim sets `wind` and the
@@ -600,8 +606,7 @@ budget, a real flight. Open:
   the travel, 50 % power; maximum 100 %); the power follows through a first-order lag whose rate is 1/s for steps up
   to 25 % and falls to 0.1/s for steps of 50 % or more, and 5/s inside the afterburner range; for a command above military from below
   it the target is 60 % until military is reached. Military itself (the game's lever 0.74, a joystick's afterburner
-  detent) is dry: its command is exactly 50 % and the power settles on it from below (fixed 2026-11-13: the figure's
-  64.94·0.77 = 50.004 had put military in the afterburner range, the burner lit with the lever in its detent). Thrust is idle → military over 0–50 % power, military → maximum over
+  detent) is dry: its command is exactly 50 % and the power settles on it from below (figure 66's own 64.94·0.77 = 50.004 would put military in the afterburner range and light the burner with the lever in its detent). Thrust is idle → military over 0–50 % power, military → maximum over
   50–100 %. Each engine stretches the lag so its idle → military time (to 95 % of military thrust, the way the public
   figures are taken, docs/flight-model.md §10.2) is its public one; figure 66's own is 3.88 s (to maximum 4.78 s).
 * **Angular momentum.** Appendix B's 160 slug-ft²/s, taken as the value at military (inferred), × the engine's
@@ -724,7 +729,7 @@ idle:
   straight on the take-off roll and the end of the landing roll. The take-off, landing, crosswind and full-pedal
   tests still pass unchanged.
 
-**The drawn wheels** (since 2026-11-15, the user: "the wheels of the plane are not strictly above ground but half on
+**The drawn wheels** (2026-11-15, the user: "the wheels of the plane are not strictly above ground but half on
 it"). The struts' lengths come from the jet's model: the game passes the model's `height` helper (its tyres' bottoms
 below the c.g.; `IafFlight.set_gear_clearance`), and the gear stands there at the flight's weight on level ground
 (`Gear::set_static_height`: each strut extended by its static sag, the loads shared by the wheels' places along the
@@ -759,7 +764,7 @@ yaw rates (1.8 and 4.9 deg/s) are higher than the test's because the rudder keys
 **Tyre friction and the antiskid (2026-11-15).** No public figure gives the F-16's or the F-35's tyre friction; the
 model takes NASA's antiskid tests on a DC-9 main-gear tyre (inferred for a fighter's): on the dry runway the tyre's
 peak drag-force friction coefficient is about 0.55, and the antiskid holds the braked tyre near that peak, averaging
-0.91–0.93 of it[^tp1051]. Full brakes give 0.92 × 0.55 = 0.51 (was 0.4, FM-0's). Braking and cornering share the
+0.91–0.93 of it[^tp1051]. Full brakes give 0.92 × 0.55 = 0.51 (FM-0's figure: 0.4). Braking and cornering share the
 peak (a friction circle): a fully braked tyre keeps at most √(0.55² − 0.53²) ≈ 0.15 of side grip, as the side force
 falls during antiskid braking in the same tests. No wet or icy runway: the missions fly in dry weather.
 
@@ -773,10 +778,12 @@ width; with the stiffer struts of 2026-11-16 the test's pilot needed twice the p
 
 **The autopilot's taxi turns** (`SixDof::set_pivot`, motion 0x16). The original model flies a scripted 30 m arc at
 the speed it has. The 6-DoF turns on its wheels: the nose wheel steers toward the target heading on that 30 m
-radius, wider where half the side grip cannot hold it at the speed, and the brakes slow it, straight, to the speed
-the radius allows (9.0 m/s, 17 kt; all inferred): a braked main tyre keeps little side grip, and turning under full
-brakes ground-looped the jet backwards onto its tail (2026-11-16). Test `taxi_pivot_turns_on_the_wheels`: from
-10 m/s a 90° turn ends in 7.0 s on about a 32 m radius, the heading and the position smooth. The AI jets on the original model keep their arc.
+radius, wider where half the side grip cannot hold it at the speed, and above 11 m/s (21 kt: `PIVOT_FAST` 1.5 on
+the radius's grip speed squared, 9.0 m/s) the brakes slow it, straight (all inferred): a braked main tyre keeps little
+side grip, and turning under full brakes ground-looped the jet backwards onto its tail (2026-11-16); braking from the
+radius's own 9.0 m/s held the jet there against its idle thrust and swung its turns 23 to 93 m off the taxiways
+(2026-11-29). Test `taxi_pivot_turns_on_the_wheels`: from 10 m/s a 90° turn ends within 10 s, 15–60 m on, the
+heading and the position smooth. The AI jets on the original model keep their arc.
 
 ### 9.9 The jets' data (stage (b))
 
@@ -940,7 +947,8 @@ SPD BRK switch to click (it sits on the throttle's grip, which takes no mouse). 
 `sixdof/flight.rs` (`SixDof`) is one flight: the jet, its control system, engines, gear, fuel and mass. `fm.rs`
 (`Fm { Original, SixDof }`) holds either model behind `IafFlight`; `Fm::start` takes the 6-DoF when the type's
 `bd.ibx` section has `Model = 6dof` (`iaf-sim fm` writes it into the sim's two sections) and the 6-DoF has
-the jet (`jets::by_type`: F-16 → Barak, F-16I → Sufa, F-35I → Adir, F-15I → Ra'am). The original game's sections have
+the jet (`jets::by_type`: F-16 → Barak, F-16I → Sufa, F-35I → Adir, F-15I → Ra'am, MiG-29A, G550; a model folder's
+name such as `f16` resolves to its type through `data_set::find_type`). The original game's sections have
 no `Model` key: `crates/iaf-flight/tests/fm.rs` checks every original type on both data sets flies the original model, bit for bit as
 before. The autopilot drives either through the `autopilot::Host` trait (the `Aircraft` calls it made before, unchanged).
 
@@ -986,7 +994,7 @@ before. The autopilot drives either through the `autopilot::Host` trait (the `Ai
   damage (7) freezes the gear lever in the shared `terrain_view.gd`, so the 6-DoF's gear stays where it is. Test
   `systems_damage_as_the_original_reads_it`.
 * **Lesson failures** (2026-11-28, [training.md](training.md) §15, `sixdof/failures.rs`): a fire kept above minimum
-  thrust takes hydraulic system A and then the engine (it no longer relights); a flameout runs the engine down as an
+  thrust takes hydraulic system A and then the engine (it does not relight); a flameout runs the engine down as an
   empty tank does; hydraulic system A holds the speed brakes where they are; system B leaves the gear to the ALT GEAR
   handle, the nose wheel castering and the brakes to the accumulators' 75 s; both generators failed hold the displays
   only on the emergency power (`start.rs` `gens_failed`); the standby gains give the control system the air data of
@@ -1044,7 +1052,8 @@ move them by a few per cent only. So the take-off now rotates at 170 kt, the rot
 air-to-air load (Falcon BMS forum, secondary)[^bms]; both rolls are within 10 %. A regression found on the same
 forum ("70 kt plus 3 kt per 1,000 lb of gross weight", 158 kt here, its chart unnamed) gives a roll 30 % shorter
 than both SAC figures and is not used. The F-16C/D's and F-16I's take-off speeds by weight are open (their
-performance supplements are not public).
+performance supplements are not public); the training course's reference is the model's own lift-off by weight at
+military power (each jet's `course.takeoff_kt`, test `takeoff_reference_is_the_model_s_lift_off`).
 
 **The sim's jets' take-off rolls (2026-11-25, test `sim_jets_take_off_rolls_between_the_sacs`).** The finish list's
 "the Sufa lifts off after about 465 m at 180 kt" (a probe of 2026-11-03, before the rotation moved to 170 kt) was
@@ -1136,7 +1145,7 @@ model (`fm_stopped`) and measures the rendering; it flies the original data, whi
 
 ### 9.14 A real flight on the 6-DoF
 
-The sim has no flying scene of its own yet (no terrain or missions: items B1, E2), so the flight ran as FM-0's did
+On 2026-11-03 the sim had no flying scene of its own (no terrain or missions: items B1, E2), so the flight ran as FM-0's did
 (§7): the original game's scene (`--path iaf-reborn`, headless, `IAF_DEFAULT_SETTINGS=1`) with `IAF_ASSETS_DIR`
 pointing at an overlay whose `install/resource/md` is the sim's own data, whose `[F-16]` section says `Model = 6dof`.
 Mission 311 at Ramat David with Extras "F-16 version" = Sufa: the 6-DoF Sufa with the mission's stores (45,210 lb).
@@ -1239,7 +1248,7 @@ makes at 5° α. Its ΔCX,sb (p. 51) gives the same speed brake a drag of only 0
 tail adds drag, not lift. The JSBSim / FlightGear F-16 model[^fg-f16], built on the same tables and the cross-check the
 plan names, takes both tables out ("TP 1538 is unreliable in this regard, these numbers makes no sense"; "Mistake in
 TP 1538") and flies NASA TN D-8176's speed brake: a drag of 0.05 along the flow, × 0.9333 for the reference area (TN
-D-8176 itself not read). The 6-DoF now does the same (`aero::SB_CD` = 0.0467 at 60°, × δsb/60); TP-1538's ΔCm,sb
+D-8176 itself not read). The 6-DoF does the same (`aero::SB_CD` = 0.0467 at 60°, × δsb/60); TP-1538's ΔCm,sb
 stays, as in the JSBSim model. The transcription is right: the JSBSim model's copy of the two tables has the same
 values.
 
@@ -1266,8 +1275,8 @@ ammunition and two tip AIM-120 (p. 1-7) are the test's three weights; the two AI
 | F-16D PX II, 21,600 lb | 140.8 / 148.8 kt | 119.7 kt | 137.7 / 148.4 kt |
 | F-16D PX III, 21,900 lb | 140.8 / 148.8 kt | 120.5 kt | 138.6 / 149.4 kt |
 
-(The "before" column scales the 19,600 lb run's 114.0 kt by √(W / 19,600).) In flight the approach at 13° α is
-about 20 kt faster than before, and opening the speed brake no longer adds lift: it only slows the jet.
+(The "before" column scales the 19,600 lb run's 114.0 kt by √(W / 19,600).) Opening the speed brake adds no lift:
+it only slows the jet.
 
 Open: FM-0 (§3) still takes TP-1538's ΔCX,sb at α 5° (0.036) as the speed brake's drag index; the speed brake's 43°
 limit with the gear down (§9.6).
@@ -1320,7 +1329,7 @@ keeps TP-1538's tables on the F-35A's wing (460 ft², 35 ft) and takes what diff
 | final approach | 152 KCAS at 13° α; 202 KCAS at 5.2° α; at 36,000 lb | sourced: speeds and α[^asf20]; inferred: the weight | `adir_flies_the_f35_figures`: both within 5 % (estimated on paper from the tables: about 147 and 208 kt) |
 | 1 g stall | 134 kt at 47,550 lb | inferred: the approach / 1.3, × √(47,550 / 36,000) | `flight::stall_speed` (the slowest trimmed 1 g level flight within the α limit, power off, clean): 128 kt, within the test's 10 % (the lift peaks near 38°, before the 50° limit). The same function measures every 6-DoF jet's stall row in validation since 2026-11-16 (Barak 125, Sufa 136, Ra'am 136 kt; the Ra'am is OFF against its 155 KCAS, open: the F-15E's own lift is not modelled): the 1 s pull it replaced started at 0 m and, since the ground and gear (F1), met the ground (every jet read 60 kt) |
 | g limits | +9 / −3 | sourced: +9 (docs/f35i.md §2.1); inferred: −3 (the F-16's) | `Jet::g_limits` |
-| roll | 240 deg/s at 688 deg/s², flaperons 62 deg/s | inferred: the F-16's; open: no public F-35 figure | `Jet::roll`: the F-16's production command with its feedforward (§9.11); `f16s_roll_at_the_shared_figure` now flies the Adir too (steady and peak within 5 %, 90° within 1.1 s at 350 kt, 1.0 s at 480 kt: inferred bounds for its inertia) |
+| roll | 240 deg/s at 688 deg/s², flaperons 62 deg/s | inferred: the F-16's; open: no public F-35 figure | `Jet::roll`: the F-16's production command with its feedforward (§9.11); `f16s_roll_at_the_shared_figure` flies the Adir too (steady and peak within 5 %, 90° within 1.1 s at 350 kt, 1.0 s at 480 kt: inferred bounds for its inertia) |
 | speed brake | the F-16's drag at 60°, no gear-down limit | sourced: the function (docs/f35i.md §2.1); inferred: the drag | finish list F12's `F35_SPEED_BRAKE` (`jets.rs`) |
 | top speeds | Mach 1.6 at 40,000 ft | sourced (docs/f35i.md §2.1) | unchanged: the wave-drag fit (§9.15) |
 | sustained turn 4.6 g, climb | — | sourced: 4.6 g, the F-35A's specification since 2012 (lowered from 5.3), and its 0.8 → 1.2 Mach acceleration 8 s longer than specified[^dote-2012]; open: the turn's Mach and altitude and the acceleration's time (not public; searched again 2026-11-25), no climb figure | not asserted: without its condition the 4.6 g cannot be flown |
@@ -1351,7 +1360,7 @@ original model never reaches these rules.
 | grade | load factor | speed | what happens |
 |---|---|---|---|
 | over | 9.5 / −3.2 g of the F-16's 9 / −3 (the same fractions on every jet) | past the limit | counted (the manual's over-g report and inspection, p. 5-3[^to-f16cj]); nothing breaks |
-| damage | 1.15 × the limit | 1.1 × the limit | the structure is damaged: drag +0.01 ΔCD, it now fails at 1.3 × the limit; the game shows "Structural damage", the master caution and Betty "Caution" |
+| damage | 1.15 × the limit | 1.1 × the limit | the structure is damaged: drag +0.01 ΔCD, it then fails at 1.3 × the limit; the game shows "Structural damage", the master caution and Betty "Caution" |
 | failure | 1.5 × the limit (once damaged: 1.3 ×, inferred) | 1.15 × the limit (flutter) | the airframe fails: crash reason `structure` |
 
 The structure carries its limit load "without detrimental permanent deformation"[^cfr25-305] and its ultimate load,

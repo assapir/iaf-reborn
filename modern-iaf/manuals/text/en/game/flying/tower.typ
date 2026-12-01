@@ -8,7 +8,9 @@ Each jet's manual gives the procedure between the calls: the #other("f16i", "col
 
 #idx("Call the tower")
 + Press #key("Call the tower").
-  #then[A short numbered list opens at the top corner of the screen, under the name of the tower you talk to.]
+  #then[A short numbered list opens at the top corner of the screen: 1 Tower, 2 Wingmen, 3 #term("AWACS") and, with a #term("tanker") on the flight, 4 Tanker.]
++ Press #keycap("1").
+  #then[The list shows the tower's calls of the moment, under the name of the tower you talk to. #keycap("0") goes back.]
 + Press the number of a call.
   #then[The list closes. Your pilot makes the call. The tower answers.]
 
@@ -40,16 +42,16 @@ The tower that answers is the base nearest to you, within about 18 km.
 
 #idx("Start-up clearance")#idx("Taxi clearance")#idx("Line-up clearance")#idx("Take-off clearance")Your callsign is Kidon 1 (kidon style: the first flight is Kidon 1, the next Kidon 2, and a flight's jets are Kidon 1-1, 1-2 and so on). The runway in the tower's answers is the runway in use: your mission's runway, or its other end when the wind blows from behind it (@tower-wind).
 
-+ With the engine off, on your parking spot, press #key("Call the tower"), then #keycap("1").
++ With the engine off, on your parking spot, press #key("Call the tower") and #keycap("1"), then #keycap("1").
   #then[The tower answers "Kidon 1, cleared to start", and your pilot reads it back: "Cleared to start, Kidon 1". You may start the engine.]
 + Start the jet by its checklist (@notebook-checklist). Wait for the engine at idle and the avionics up.
-+ Press #key("Call the tower"), then #keycap("2").
++ Press #key("Call the tower") and #keycap("1"), then #keycap("2").
   #then[The tower answers with a greeting and "taxi to runway" with your runway's number, and your pilot reads it back. You may leave the parking spot.]
 + Taxi to the runway and stop at the #term("holding point"), short of the runway (@ground-signs-hold).
-+ Press #key("Call the tower"), then #keycap("3").
++ Press #key("Call the tower") and #keycap("1"), then #keycap("3").
   #then[The tower answers "line up runway" with the runway's number and the wind ("wind 270 degrees, 10 knots", or "wind calm"), and your pilot reads it back. You may enter the runway.]
 + Taxi onto the runway and stop on its centreline, facing down the runway.
-+ Press #key("Call the tower"), then #keycap("4").
++ Press #key("Call the tower") and #keycap("1"), then #keycap("4").
   #then[The tower answers with the wind, the runway and "cleared for take-off" ("Kidon 1, wind calm, runway 25 right, cleared for take-off"), and your pilot reads it back. You may start the take-off roll.]
 
 #idx("Readback")Your pilot reads back every clearance in your pilot's voice: the clearance and its runway, then your callsign ("Taxi to runway 25 right, Kidon 1"). To "hold position" your pilot answers "Holding, Kidon 1", to a go-around "Going around, Kidon 1", and to the gear warning "Roger".
@@ -87,20 +89,20 @@ A wrong or repeated call costs nothing. A repeated call gets its answer again.
 
 #idx("Landing call")For a straight-in landing, make one call.
 
-+ Press #key("Call the tower"), then #keycap("1").
++ Press #key("Call the tower") and #keycap("1"), then #keycap("1").
   #then[Your pilot asks the nearest base for a landing. The tower answers "proceed to runway" with the runway to land on.]
 
 === The overhead pattern's calls <tower-pattern>
 
 #idx("Overhead pattern, calls")#idx("Go-around")For the overhead pattern, make a call at each of its points. Each call goes to the tower within about 18 km.
 
-+ At the initial, 5 NM out on the runway's line, press #key("Call the tower"), then #keycap("2").
++ At the initial, 5 NM out on the runway's line, press #key("Call the tower") and #keycap("1"), then #keycap("2").
   #then[The tower answers with the runway, the wind and "report the break" ("Kidon 1, runway 25 right, wind calm, report the break"). Your pilot answers "Roger".]
-+ As you break over the touchdown zone, press #key("Call the tower"), then #keycap("3").
++ As you break over the touchdown zone, press #key("Call the tower") and #keycap("1"), then #keycap("3").
   #then[The tower answers "Kidon 1, report gear down".]
-+ On downwind, with the gear down and three green, press #key("Call the tower"), then #keycap("4").
++ On downwind, with the gear down and three green, press #key("Call the tower") and #keycap("1"), then #keycap("4").
   #then[The tower answers "Kidon 1, report final".]
-+ On final, press #key("Call the tower"), then the number of what you will do: #keycap("5") a full stop, #keycap("6") a touch-and-go, #keycap("7") a low approach.
++ On final, press #key("Call the tower") and #keycap("1"), then the number of what you will do: #keycap("5") a full stop, #keycap("6") a touch-and-go, #keycap("7") a low approach.
   #then[The tower clears it: "cleared to land runway ...", "runway ..., cleared touch-and-go" or "cleared low approach runway ...", with the wind. Your pilot reads it back. Called for a full stop before you are lined up with the runway, the tower answers "proceed to runway" and clears the landing once you are.]
 
 #grid-table(
@@ -110,7 +112,7 @@ A wrong or repeated call costs nothing. A repeated call gets its answer again.
   ["go around, runway not clear"], [An aircraft stands on the runway. Go around: full power, nose up, gear up, and fly the pattern again.],
 )
 
-To go around on your own, fly the go-around, then press #key("Call the tower") and #keycap("8"). Your pilot says "Kidon 1, going around", and the tower answers "Kidon 1, roger". A touch-and-go, a low approach or a go-around ends a landing clearance: call final again on the next pattern. After a full-stop clearance the tower says "taxi to parking" once you have slowed on the runway.
+To go around on your own, fly the go-around, then press #key("Call the tower"), #keycap("1") and #keycap("8"). Your pilot says "Kidon 1, going around", and the tower answers "Kidon 1, roger". A touch-and-go, a low approach or a go-around ends a landing clearance: call final again on the next pattern. After a full-stop clearance the tower says "taxi to parking" once you have slowed on the runway.
 
 #idx("Wingmen, landing calls")In a four-ship flight you also hear the tower talk to your wingmen as each comes home: "Kidon 1-2, cleared to land runway ..." as it turns onto its final approach and "Kidon 1-2, welcome back, taxi to parking" after its landing roll. Each answers with its callsign. These calls need nothing from you.
 

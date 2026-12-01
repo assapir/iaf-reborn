@@ -11,7 +11,7 @@
   (auto, 1fr),
   ([No.], [Entry], [What it does]),
   ("CrumbOn", [#scr("hangar")], [The first breadcrumb on every screen. It opens the Hangar.]),
-  ("Settings", [#scr("preferences")], [Opens the settings: graphics, language, sound and devices (@settings).]),
+  ("Settings", [#scr("preferences")], [Opens the settings: graphics, language, updates, sound and devices (@settings).]),
   ("PilotBlock", [The pilot], [Your nickname, your name and your picture, as one button. It opens the #scr("pilot") screen, and from there the #scr("pilot_log") (@pilots).]),
   ("Jets", [#scr("aircraft")], [The jets. Selecting one picks it for every later screen (@hangar). The jets that come in a later version are greyed.]),
   ("Turntable", [The jet], [The picked jet, with the stores of its #term("loadout"). You can look at it from any side (@main-menu-jet).]),

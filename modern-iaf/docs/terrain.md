@@ -28,7 +28,7 @@ again, delete `meta.json` (and `.work/done_*` for the units to redo).
 | heights | Copernicus DEM GLO-30[^dem] | Copernicus WorldDEM-30 licence[^dem-licence]: free use, the notices of §5 | 1° tiles (Cloud-Optimised GeoTIFF, one band, about 40 MB) from the public AWS bucket `copernicus-dem-30m`[^dem-aws], downloaded once into `assets/source/dem/` (a `.none` mark for a cell with no tile: open sea) by the shared fetcher `imagery_run::fetch_dem` |
 | colour, whole box | ESA WorldCover 2021 Sentinel-2 RGBNIR composite, 10 m[^wc] | CC BY 4.0 | the 1° tiles (Cloud-Optimised GeoTIFF) in `assets/source/imagery/sentinel2/`, shared with `iaf-imagery sentinel2` (docs/imagery.md §2); four bands (red, green, blue, near infrared: the colour and the water test), 10 m, about 650 MB per tile. The 14 tiles under the 8 m nodes are downloaded whole there first (8.28 GB); the 7 read only at 32 m (west of 34° E: N29–N31 E033; north of 34° N: N34 E033–E036, 2.34 GB whole) are never downloaded whole: on the first build the theatre's window of each tile's 20 m overview is cut over the network (range reads) into `<tile>_20m.tif` beside them (about 0.34 GB for the 7, estimated 2026-11-09 from a local cut of N31E034; its `.ok` mark names the window), and every later build reads that file with no network; a tile the cache holds whole is used as it is |
 | colour, Israel | Survey of Israel orthophoto 2015, 2 m[^soi] | data.gov.il open licence | the sheet ZIPs already in `assets/source/imagery/mapi2015/` (`iaf-imagery fetch-mapi2015`); nothing is downloaded for this step |
-| airbase outlines | OpenStreetMap, the four bases' `boundary` in `modern-iaf/data/airbases/` ([airbases.md](airbases.md))[^osm] | ODbL 1.0 | §4 |
+| airbase outlines | OpenStreetMap, the five bases' `boundary` in `modern-iaf/data/airbases/` ([airbases.md](airbases.md))[^osm] | ODbL 1.0 | §4 |
 
 ### 1.1 The download cache
 
@@ -79,7 +79,7 @@ The box (`sim_terrain::BOX`), UTM 36N metres, corners on multiples of 1024 m:
 
 The theatre is the four bases with at least 150 km around each: Ramon (659,428 E, 3,405,964 N) and Hatzerim (658,381,
 3,456,728) set the west edge (−150.5 km), Ramon the south (−150.7 km), Ramat David (704,340, 3,616,248) the east
-(+150.7 km) and the north (+150.0 km); Nevatim (691,678, 3,454,398) lies inside all four. In lon / lat it spans about 33.08–36.84°
+(+150.7 km) and the north (+150.0 km); Nevatim (691,678, 3,454,398) and Tel Nof lie inside all four. In lon / lat it spans about 33.08–36.84°
 E and 29.38–34.04° N: the Sinai's north, Jordan to Amman's east, Lebanon to Beirut, Syria to Damascus.
 
 The box meets 21 WorldCover tiles. Seven lie outside the 8 m nodes and are read at 32 m only (2026-11-09, measured
@@ -178,7 +178,7 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
      had read over the network on 2026-11-03 (inferred: no file of them on disk before). A gain above 1 can take
      the brightest ground to white (255). The original game's Survey layer (`mapi2015_modern`) keeps its own levels.
    - **Airbases**: the published Survey photo paints the military bases over with made-up ground (checked at Ramon:
-     no runway in sheet SVT). Inside the four bases' OSM outlines and 160 m beyond, with the Survey fading back in
+     no runway in sheet SVT). Inside the five bases' OSM outlines and 160 m beyond, with the Survey fading back in
      over the next 160 m, the 8 m Sentinel-2 node shows instead (a 10 m mask: the outline rasterised, grown by 240 m,
      blurred over ± 80 m; a base counts for a unit when its outline's bounding box comes within 340 m).
      That Sentinel-2 is toned to the levelled photo around the base (2026-11-14, `BaseTone`; before, its own
@@ -459,8 +459,7 @@ What differed, and what the sim does now:
   [setup.md](setup.md)), where it relied on the original game's setup before. Farther out they now hold as the land
   cover's material at 8 × size, and a macro tint varies the ground (docs/rendering.md §1.4; §13.1).
 - **The close-up grain**: the same in both (Terrain close up on).
-- **The patches**: off in the sim since 2026-11-08 (the orange speckle at Ein Bokek); now on in tone only (§13). The
-  speckle stays gone (the pictures below, checked at full size).
+- **The patches**: the sim draws them as the original game does (§13, §15).
 - **The sea**: the sim's sea is Sentinel-2's, under the Levant sky's warm grey haze: grey-teal where the original's is
   a deep blue. Open: the Levant haze's colour over water.
 - **Double lighting**: the albedo knee above. Dark ground (the fields) changes little; the bright desert most.
@@ -504,7 +503,7 @@ build agree within 0.1 level on average).
 
 ## 10. Open
 
-- **Other censored sites**: the Survey photo also paints over military sites other than the four bases; there the
+- **Other censored sites**: the Survey photo also paints over military sites other than the five bases; there the
   made-up ground shows (open: no list of them).
 - **Survey and Sentinel-2 look**: the levelled 2 m photo (and its 4 m and 8 m levels) differs in colour from the
   Sentinel-2 ground around it; the step shows at the coverage's edge. At the airbases Sentinel-2 is toned to the
@@ -592,9 +591,9 @@ water, at 25 points or more; skipped on a theatre built before the coastline).
 ## 13. The ground close up
 
 The shared Terrain close up (docs/rendering.md §1.1, on in the sim's profile) adds a grain and normal detail near the
-camera, and in the original game also colour patches: about 40 m and 9 m, toward a deeper, more saturated version of
-the ground's colour or a paler one. The sim keeps the grain and the normal detail and draws no patches (the shader
-global `terrain_patches` is 0 in `modern-iaf/project.godot`, 1 in the original game's).
+camera, and colour patches: about 40 m and 9 m, toward a deeper, more saturated version of the ground's colour or a
+paler one. The sim draws all three as the original game does (the shader global `terrain_patches` is 1 in both
+projects' `project.godot`, §15).
 
 Measured 2026-11-08 at Ein Bokek, 300 m behind the jet over the Dead Sea shore (the same pose as [scenery.md](scenery.md)
 §7): the coarse orange speckle on the pale marl near the camera went away with the close up off, and with the patches
@@ -613,8 +612,8 @@ The ground textures (docs/rendering.md §1.4) pick a material per pixel: grass, 
 airbase asphalt and concrete. The sim's sources were checked for land-cover classes on 2026-11-09:
 
 - `terraintype.dat` and `IafSurface`: only water (0x2, 0x4, island 0x8) and runways (0x10). No land cover.
-- ESA WorldCover: setup reads the Sentinel-2 RGBNIR composite, not the class map. Three of its tiles are on disk
-  (`assets/source/imagery/sentinel2`, 1.2 GB); the rest are read over the network. The theatre's tiles keep red,
+- ESA WorldCover: setup reads the Sentinel-2 RGBNIR composite, not the class map (its tiles in
+  `assets/source/imagery/sentinel2`, §1.1). The theatre's tiles keep red,
   green and blue only, so the near-infrared band (an NDVI) is not there at run time either. The class map would be a
   new download (open).
 

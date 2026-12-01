@@ -40,7 +40,7 @@ lights and the lit labels at night); the panel's night art is not used.
   flight (records 192 / 193 of `data/keys.json`, command 205; the Keys screen's Views group); the body is shown at
   every flight's start. The body never takes the mouse (§5.3).
 - **Lean (2026-11-15; one hold control since 2026-11-18, approved):** hold Shift + Left / Right to lean the head 6 cm
-  left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift + = / Shift + −) 10 cm up / 15 cm down;
+  left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift + = / Shift + -) 10 cm up / 15 cm down;
   the head eases there in about 0.2 s and back to the seat on the release (records 126–131 of `data/keys.json`,
   command 204; the Keys screen's Views group rebinds them; `views.gd` `lean`). Forward held longer than 0.8 s goes on
   at 0.3 m/s to 30 cm: with the head down, the F-16's MAX POWER switch behind the throttle's grip. The F-35I's
@@ -51,10 +51,8 @@ lights and the lit labels at night); the panel's night art is not used.
   directions, nor passes through one (`cockpit3d.gd` `lean_clear`: the move tested against the cockpit's meshes
   within 60 cm of the eye, the answer kept while the head holds still). The pilot's body hides while the head is off
   the seat: it does not move with the head, and from the seat the left glove covers the ELEC panel's MAIN PWR and the
-  legs the lower pedestal. Until 2026-11-18 the keys moved the head at 0.3 m/s within 15 cm aside, 30 cm forward,
-  10 cm back, 10 cm up and 15 cm down, and it stayed where the release left it until Look forward; a second set of
-  hold keys (Shift + Q / E / K) was built beside them and dropped the same day (the user: "Why need lean in arrows
-  and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`, `_mfd_view_shot.gd`.
+  legs the lower pedestal. Tried and dropped (2026-11-18): a second set of hold keys (Shift + Q / E / K) beside these
+  (the user: "Why need lean in arrows and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`, `_mfd_view_shot.gd`.
 - **Full MFD view (2026-11-18, approved):** Shift + , shows the left MFD close up, Shift + . the right one (the caps
   marked < and >: left and right; records 198 / 199, command 207; on Shift + N / M for some hours, where Shift + N
   is the night-vision goggles' key, `terrain_view.gd` `_own_key`); in the F-35I either key shows the panoramic
@@ -145,16 +143,14 @@ side border, from 72 down, that holds at the wide view and zoomed in, in the pro
 The right side sets the sides' inset. The widest thing on the right is the altitude scale's index box ("49,990")
 beside the A-A layout's DLZ (inferred from the layout). The data columns do not follow the field: `DataColumns` puts
 them symmetric about the HUD centre, as far out as the glass holds the right column's widest row ("AL 10000") with
-1 px to spare, and they stay in place when the DLZ or a GPS bomb's cues move the altitude scale (2026-11-20; before,
-the right-hand column started 25 px inboard of the altitude scale's line and moved out with it). The left-hand column grows outward, but its texts
+1 px to spare, and they stay in place when the DLZ or a GPS bomb's cues move the altitude scale (2026-11-20). The left-hand column grows outward, but its texts
 have five characters at most, and the airspeed box has a fixed width. The glass is centred on the field to 1.2 px
-(0.1°, left of the centre), so both sides take the same inset. From 2026-11-19 to 20 the right-hand column started at
-the altitude scale and grew outward, and its widest rows ("R 49,990", "AL 10000") held the fields at 67 and 48 px.
+(0.1°, left of the centre), so both sides take the same inset.
 
 The first fit of the Barak's field (14 px off, 2026-11-19) and the Sufa's 72 px held the short values the checks saw
 ("R 660"). Those checks ran in a headless window of 64 × 64 px, where the HUD's font is rounded to 0 to 2 px: they
 measured no text at the wide view and too narrow a text zoomed in. `test_sim_mfd.gd` (NAV and A-G, each also with every
-readout at its widest in each master mode: `tests/godot/base.gd` `widest_real_hud_points`) now sizes the window as the
+readout at its widest in each master mode: `tests/godot/base.gd` `widest_real_hud_points`) sizes the window as the
 project's 1,920 × 1,080 first (`project_window`). With `test_sim_missiles.gd` (A-A at SHOOT) it checks that the field's
 corners and every Real HUD symbol lie inside the glass seen from the eye, and `test_sim_mfd.gd` that DED DATA's
 characters keep the text's own spacing there (`base.gd` `ded_packed`): the Barak's glass leaves less room between the
@@ -170,12 +166,12 @@ each its 512 px SubViewport). The F-35I's `Portals`: four, `[x, y, scale, page]`
 display's strip, scale 142 / 132 (an MFD page across its portal), pages TSD, radar, stores, RWR.
 
 `[PCD]` (the F-35I, `pcd.gd`, `cockpit3d.gd`), in the display's px, 28.4 per inch of its glass (the strip's 15 px are
-0.53 in, `FAB_H`; 26 px until 2026-11-17):
+0.53 in, `FAB_H`):
 
 | key | value | what it is |
 |---|---|---|
 | `Rect` | 0, 0, 568, 227 | the glass, 20 × 8 in (`tools/f35i/cockpit3d.py` `PCD`): a 1,704 × 681 px SubViewport at `PCD_PX` 3, the glass's own shape |
-| `Esis` | written by `cockpit3d.py` | the standby display, 62 × 49 mm (84 × 66 mm until 2026-11-17), its centre 44 mm right of the glass's (`cockpit3d.py` `ESIS`): a SubViewport of its size × `PCD_PX` |
+| `Esis` | written by `cockpit3d.py` | the standby display, 62 × 49 mm, its centre 44 mm right of the glass's (`cockpit3d.py` `ESIS`): a SubViewport of its size × `PCD_PX` |
 
 `[PANELRWR]` `Active` 1 (the F-16s): the jet has an RWR scope (the 3D model's), so the right MFD starts on the TSD
 (`cockpit.gd` `_create_mfds`).
@@ -239,15 +235,14 @@ command (a switch) or a `turn` command (a knob: the wheel, a drag); a guarded sw
 (`guard`): while the guard is closed a click only lifts it, the next sends the command (the F-35I's ENG switch,
 docs/f35i.md §4.5); a control's hit area is its mesh's own surface: the pointer finds the control whose surface its ray
 meets nearest the eye, so the area is never bigger than the part and never a neighbour's (the user, 2026-11-15:
-"smaller circles … on the exact shape of the instrument"; until then the mesh's box grown by 4 mm, of the boxes crossed
-the nearest centre, which reached past small switches into their neighbours). The surfaces are kept in millimetres:
+"smaller circles … on the exact shape of the instrument"). The surfaces are kept in millimetres:
 Godot's ray-triangle test takes a triangle a few millimetres across as parallel to every ray. The flight controls take
 no mouse: the throttle and the stick move by the keys and the joystick's stick and
 throttle axes only, and animate with them (the user, 2026-11-15: "shouldn't be able to move the throttle or stick from
-the mouse"; from 2026-11-13 the throttle grip took clicks, the wheel and drags). The
+the mouse"; tried and dropped: §5.2). The
 pointer over a control lights its rim (`material_overlay`, the shader `RIM`): a faint cool white, thin where the part faces
-the eye and thicker where its surface turns away, so its own colour and texture still show (2026-11-11; it was a warm
-yellow fill, which the user found "too yellowish" and hiding the SYM wheel's texture). The overlay is a mix of low
+the eye and thicker where its surface turns away, so its own colour and texture still show (2026-11-11; a warm
+yellow fill, tried first, the user found "too yellowish" and hiding the SYM wheel's texture). The overlay is a mix of low
 alpha, not an add: the cockpit's picture is composited by its alpha (`cockpit_composite.gdshader`), and an add pushed
 that alpha past 1 and darkened the part (tried 2026-11-11, dropped). The pointer's moves reach the layer in `_input`,
 before
@@ -281,8 +276,7 @@ pushes it down a step (the same command, `[123, ±25, 0]`); let go it springs ba
 of three positions it leaves the wheel to the view's zoom). The helmet's symbols follow the level in the P43 green, as the HUD (§5.1). The MFD BRT
 rocker at the strip's right end (`MFD_BRT`) steps the displays' brightness the same way, `Settings.mfd_brightness`
 (10–100 %, saved as the HUD's level; ours, command `[216, ±25, 0]`, no key): the PCD, the standby display and the
-MFDs of the 3D cockpit, the F-16s' too (their own BRT rockers are not bound). Until 2026-11-16 both were knobs that
-turned with the level.
+MFDs of the 3D cockpit, the F-16s' too (their own BRT rockers are not bound).
 
 The Sufa on Ramon's ILS final, a real render (`modern-iaf/tests/_sym_wheel_shot.gd`): the pointer over the wheel, then
 the wheel turned down 24 notches (100 % to 40 %) and the pointer moved away.
@@ -395,10 +389,9 @@ console aft of the throttle, research §2.5); the labels are its, the rest infer
 | take-off, landing | landing gear handle (`gear_handle`) | left forward panel under the display's left end, inboard | `[14, 0, 0]` | G | the handle's own animation |
 
 - **The canopy lever** is a flat arm with a T-grip striped yellow and black, on a black quadrant plate on the left wall
-  (CANOPY, CLOSE forward, OPEN aft; until round 2 of 2026-11-16 a yellow rod on a pivot block),
+  (CANOPY, CLOSE forward, OPEN aft),
   where IndiaFoxtEcho's F-35 has its "canopy control lever"[^ife-canopy] (a simulator, weak; no manual or photo of
-  the real jet's left wall was found, open). Its shape and travel are inferred. From 2026-11-09 to 2026-11-13 a
-  CANOPY toggle on a small panel of its own aft on the left console (inferred).
+  the real jet's left wall was found, open). Its shape and travel are inferred.
 - **The engine step** is the ENGINE switch as on the jet (command 212, which no key sends: the step's key stays the
   throttle up from OFF, [training.md](training.md) §7.1); the throttle stays where it is, and the engine runs to idle
   by itself. Moving the throttle up from OFF, or the IPP knob to START, takes the same step.
@@ -407,10 +400,7 @@ console aft of the throttle, research §2.5); the labels are its, the rest infer
   `cockpit3d_controls.gd` `_system_put`). The start model has no dry motoring and no battery reset: MOTOR and RESET
   move the switch and count as off (ENGINE at MOTOR shuts a running engine down, inferred). The IPP switches' legend
   is OFF/RESET, one position. Each switch shows the start model's state: a key moves it too.
-- **The IPP knob's spring:** only START springs back to AUTO; OFF latches (the control's `spring` list, `[2]`). Until
-  round 2 the layer sprang the whole control, OFF too.
-- **Until 2026-11-16** the start panel stood on the left console ahead of the throttle with BATT, IPP, ENG and a START
-  push button, all inferred.
+- **The IPP knob's spring:** only START springs back to AUTO; OFF latches (the control's `spring` list, `[2]`).
 
 #### Both ways (2026-11-13, the switches audit's M2)
 
@@ -462,15 +452,11 @@ things out of scenario". On the Sufa and the Barak the generators give the displ
 `power` 2, after a 3 s warm-up); each AVIONIC POWER and SNSR PWR switch then powers its own system, with its own 3 s
 warm-up when switched on (`iaf-flight` `start.rs` `Start::system`, the list `SYSTEMS`; `IafFlight` state
 `systems`; `cockpit.gd` `up`). The command is 219 for all eight, p1 the way (1 on, −1 off, 0 the other way), p2 the
-switch (`sim_flight.gd` `SYSTEMS`); no key sends it, Ctrl+A throws the four AVIONIC POWER switches. Since
-2026-11-17 Ctrl+A on also turns the SNSR PWR panel's FCR and RDR ALT on (Ctrl+A off leaves them on; `start.rs`
-`press("avionics")`): a start by the keys had left them off, so the radar stayed held at STBY and the Real HUD had no
-radar altitude for its break X (the user, 15 Nov: "radar isn't working? can't move out of stby?", "no x on pull
-up?!"; `test_sim_radar.gd`). Since the second fix of 17 Nov (the user: "it seems I can't power it", after a Training
-lesson by clicks) the key turns all eight on while any is off (`sim_flight.gd` `start_step`; before, with the four
-clicked on, it turned them off and never reached the FCR), and every start-up and power switch keeps working after a
-lesson's pass (before, `_set_switch` refused them once the lesson was scored, so the FCR could not be powered in the
-flight that went on; `test_radar_cold.gd`: each jet's take-off lesson by clicks, then the radar radiates). The avionics step is done while all four are on; one off undoes it, and the debrief
+switch (`sim_flight.gd` `SYSTEMS`); no key sends it, Ctrl+A throws the four AVIONIC POWER switches. Ctrl+A also
+turns the SNSR PWR panel's FCR and RDR ALT on (Ctrl+A off leaves them on; `start.rs` `press("avionics")`), so a start
+by the keys has the radar and the Real HUD's radar altitude (`test_sim_radar.gd`): the key turns all eight on while any
+is off (`sim_flight.gd` `start_step`). Every start-up and power switch keeps working after a lesson's pass
+(`test_radar_cold.gd`: each jet's take-off lesson by clicks, then the radar radiates). The avionics step is done while all four are on; one off undoes it, and the debrief
 reads that change as the step's.
 
 | switch | its system off | where | source |
@@ -492,7 +478,7 @@ reads that change as the step's.
 
 #### Every control (2026-11-15)
 
-The user: "just make all knobs in all planes act as they should". Every control of the F-16s' model is now its own part
+The user: "just make all knobs in all planes act as they should". Every control of the F-16s' model is its own part
 that moves, keeps its position and goes through all of its positions both ways, by one rule
 (`cockpit3d_controls.gd`, the model's `controls` in `f16.json`; the F-35I's in `f35i.json`, below):
 
@@ -513,7 +499,7 @@ that moves, keeps its position and goes through all of its positions both ways, 
   `cockpit3d.gd` `switches`, from the position the model shows it at.
 - **Left out:** the trim wheels and knob and the TRIM / AP DISC switch (trim stays as it is), the throttle and the
   stick (keys, joystick and throttle hardware only), the MFDs' push buttons (their own press path). The gear lever is
-  the node `GEAR_LEVER` (until 2026-11-15 the unnamed `anim023`).
+  the node `GEAR_LEVER`.
 - Most of these controls move with no system behind them yet ("moves; system not modelled").
 
 The controls of a system the game has work it (2026-11-16; `f16_controls.json` `system`, `cockpit3d_controls.gd`
@@ -579,8 +565,8 @@ crops are all alike as `STILL`.
 
 Finish list C4b (2026-11-17), the parts that proof still found alike:
 - A row's own property (`f16_controls.json` `prop`, laid over the model's) is read from the store as the model's are
-  (`cockpit3d.gd` `controls_props`). Until then the M button and the right MFD's GAIN rocker, the two rows whose property is not the model's,
-  did not move at all.
+  (`cockpit3d.gd` `controls_props`): the M button and the right MFD's GAIN rocker are the two rows whose property is
+  not the model's.
 - The MFDs' inboard rockers (the left MFD's CON, the right MFD's GAIN and BRT) sit on their bezels as the outboard
   ones do. The throttle's grip stands over MAX POWER from the eye. The MFDs' inboard buttons: "The MFDs from the seat"
   below.
@@ -599,7 +585,7 @@ photo's: ±7.0 cm beside the ICP's face, ±6.1 cm under it down to the hood's li
 hood's sides below frame the dials as drawn). Not changed: the seat's eye (the HUD's fit, §4), the MFDs'
 and the ICP's places, the AoA indexers.
 
-From the seat's eye, in the view the flight opens with, every push button and rocker of both MFDs is now seen and
+From the seat's eye, in the view the flight opens with, every push button and rocker of both MFDs is seen and
 clicked but for five: the top two inboard buttons of each MFD (the left MFD's OSBs 6 and 7, the right MFD's 20 and 19)
 and the right MFD's GAIN rocker beside them (and the left MFD's SYM rocker, drawn, not a control) stand behind the
 ICP's lower corners and its CONT wheel. The photo shows the same: from its camera, further back, the inboard column
@@ -624,9 +610,9 @@ full MFD view every one of that MFD's; the full view's return by its key and by 
 - The EHSI's HDG and CRS knobs are plain round knobs: their turn shows on the EHSI, which draws the heading bug and
   the course arrow where they set them (`cockpit3d_display.gd`; 0° until turned, the jet's setting at a cold start is
   open; the shapes inferred).
-- The ADV MODE button and its STBY / ACTIVE legends sat behind the face of FlightGear's Block 15 MISC panel: a
-  FlightGear `select` on a group hides the meshes in it, and the build hid only single objects
-  (`tools/f16d/cockpit3d.py`; the Block 15 panel face and autopilot switch base, the only meshes it left). The button
+- The ADV MODE button and its STBY / ACTIVE legends stand where FlightGear's Block 15 MISC panel face would cover
+  them: a FlightGear `select` on a group hides the meshes in it, and the build hides the whole group, the Block 15
+  face and its switch levers (`tools/f16d/cockpit3d.py`). The button
   goes 3.5 mm in and stays in while selected (FlightGear's), and STBY lights: FlightGear's sheet paints each legend lit
   beside its unlit one, and the cockpit shows the lit one (`f16_controls.json` `lamp`, `lit_uv`; `cockpit3d.gd`
   `_setup_legend_lamps`). With the Sufa's LANTIRN navigation pod, ACTIVE lights instead while automatic TF flies the jet
@@ -724,8 +710,8 @@ and the left on the throttle.
   the eye turned to the ELEC panel the left glove and sleeve cover MAIN PWR on the F-16s. The body takes no click
   or hover: the click test meets the controls only (`cockpit3d_controls.gd` `at`), so a click there reaches MAIN
   PWR; the player saw no switch to click. The first lesson rings its current switch and the body is hidden while it
-  covers that switch from the eye (`kneeboard.gd` `_covered`, `cockpit3d.gd` `body_covers`, `body_cue`); the
-  take-off lessons ring nothing, and Alt + H / Alt + G hide it there (§2). Pictures:
+  covers that switch from the eye (`kneeboard.gd` `_covered`, `cockpit3d.gd` `body_covers`, `body_cue`); every
+  cold-start lesson rings its switches, and Alt + H / Alt + G hide it there (§2). Pictures:
   `modern-iaf/tests/_body_shot.gd`; check: `modern-iaf/tests/test_lesson_clicks.gd`.
 
 Looking down-left (40° left), down and down-right, at the head's lowest. Top row before, bottom row after. A real
@@ -785,11 +771,9 @@ Lights Master button ([research/f35-cockpit.md](research/f35-cockpit.md) §2.8, 
 key: **Lights Master** (Alt + F6, record 258, command 302 p1 4; `cockpit3d.gd` `lights_master`) turns the wingtips'
 red and green, the tail's white and the strobe on or off together, on the generators as the F-16's MASTER; it rests
 off, so the jet starts dark. The PCD's light modes are not modelled. LAND/TAXI LIGHTS lights the lamp at the top of the
-nose gear's strut, facing ahead ([docs/f35i.md](../../docs/f35i.md) §4 row 2; the descriptor's `landing_light`):
-until 2026-11-25 the lamp stood at the F-16's spot moved by the fin top, beside the nose, and its cone fell off to one
-side.
+nose gear's strut, facing ahead ([docs/f35i.md](../../docs/f35i.md) §4 row 2; the descriptor's `landing_light`).
 
-The LE FLAPS switch rests at AUTO (it rested at LOCK, while the jet flies AUTO); at LOCK its caution lights.
+The LE FLAPS switch rests at AUTO; at LOCK its caution lights.
 
 **The night-vision goggles** (2026-11-19, the user on Approvals A66: "night googles: as suggested"; the options O1–O4
 of [research/nvg.md](research/nvg.md) §7). The Sufa and the Barak (their definitions' `nvg`, `data/planes/*.json`)
@@ -885,13 +869,11 @@ switch: closed and locked at once, the canopy coming down after it. The 1998 gam
 "Cockpit": 3D) shares the model and shows the lever down and the switch; it loads no controls, and its CANOPY light is
 as before.
 
-Since 2026-11-25 (the state machines audit's #11) the flight model (`start.rs`) holds the canopy's travel, the switch,
-the lever's interlock and the key's sequence. Before, `sim_flight.gd` held them: when the Start engine command put the
-lever down over an open canopy, the game put the lever back up the next frame and ran the key's sequence itself. The
-game still times the travel by its own frames (`IafFlight.canopy_tick`), so the canopy moves while the flight is
-frozen, stopped or crashed, as before. A hand other than the canopy's controls that puts the drawn canopy somewhere (a
-test, a picture's helper) hands that travel to the flight model (`IafFlight.set_canopy_open`). As before, a hot
-start's F-35I keeps its canopy shut when its switch goes to open (`canopy_hot`), a cold F-35I's canopy runs back up
+The flight model (`start.rs`) holds the canopy's travel, the switch, the lever's interlock and the key's sequence
+(the state machines audit's #11, 2026-11-25). The game times the travel by its own frames (`IafFlight.canopy_tick`),
+so the canopy moves while the flight is frozen, stopped or crashed. A hand other than the canopy's controls that puts
+the drawn canopy somewhere (a test, a picture's helper) hands that travel to the flight model
+(`IafFlight.set_canopy_open`). A hot start's F-35I keeps its canopy shut when its switch goes to open (`canopy_hot`), a cold F-35I's canopy runs back up
 when put shut, and the Start engine command over an open canopy records the lever up, then the lock.
 
 Test: `modern-iaf/tests/test_canopy_spider.gd` (both F-16s by the mouse and the key; the F-35I unchanged). Pictures:
@@ -908,8 +890,8 @@ state (`cockpit3d_controls.gd` `FUEL_SWITCHES`).
 | --- | --- | --- |
 | PARKING BRAKE / ANTI-SKID (`SW_PARKING_BRAKE`; the F-35I's `PARK_BRAKE`) | Shift + G | At PARKING BRAKE the wheel brakes are held on the ground with no brake key held, as with the pedals[^fm-brakes]. A ground start begins with it set (the brake key free); the checklist card's BEFORE TAXI releases it. The autopilot releases it when it takes over (inferred). The real jet has no lamp for it: the switch shows it. |
 | MASTER FUEL (`SW_MASTER_FUEL`, its guard `anim048` following it) | Ctrl + F | OFF closes the engine's fuel shut-off valve[^fm-fuel]: the engine flames out and winds down as on an empty tank (its generators off line). The throttle's idle step is refused while it is OFF (fault `no_fuel`). The Start engine command sets it to MASTER. |
-| ENG FEED (`SW_KNOB_ENG_FEED`: OFF, NORM, AFT, FWD) | Shift + E (next position) | NORM: the fuel flow proportioner takes half the engine's fuel from each system[^fm-transfer]. AFT / FWD: that system's pumps feed the engine and pump fuel into the other system ("CG moves forward" / "aft")[^fm-feed], here 4,300 lb/h into its reservoir and fuselage tanks (inferred from the timings of the manual's blown-tire landing: FWD empties the forward system in about 9 minutes on the D at 4,000 lb/h from 3,000 lb remaining, leaving about 2,400 lb in the aft[^fm-fwd]; these tanks do it in 9.0 minutes with 2,400 lb left at that rate). OFF: the electric pumps stop and the proportioner still feeds the engine[^fm-feed], so the engine runs on as at NORM (until 2026-11-18 OFF cut the fuel, a misreading). A system that runs dry leaves the rest of the flow to the other (inferred). |
-| FUEL QTY SEL (`FQS_sel-knob`: TEST, NORM, RSVR, INT WING, EXT WING, EXT CTR) | Shift + U (next position) | The FUEL QTY gauge's AL and FR pointers and totalizer at the selected tanks[^fm-fqs]: NORM the aft and forward fuselage fuel with their reservoirs; RSVR the reservoirs; INT WING the wing tanks (with the Sufa's conformal tanks: the "INT WING & CFT" position); EXT WING the external wing tanks; EXT CTR the centreline tank on FR (the F-16s' 300 gal tank, since 2026-11-20), AL at zero; TEST 2,000 lb on each pointer, 6,000 lb on the totalizer and both FUEL LOW lights on. The totalizer shows all the fuel at every position but TEST. NORM also runs the automatic forward fuel transfer[^fm-transfer]; the knob starts at NORM. Since 2026-11-18 the knob is the flight model's switch `fuel_qty_sel` (command 270 p1 3), as the other three. |
+| ENG FEED (`SW_KNOB_ENG_FEED`: OFF, NORM, AFT, FWD) | Shift + E (next position) | NORM: the fuel flow proportioner takes half the engine's fuel from each system[^fm-transfer]. AFT / FWD: that system's pumps feed the engine and pump fuel into the other system ("CG moves forward" / "aft")[^fm-feed], here 4,300 lb/h into its reservoir and fuselage tanks (inferred from the timings of the manual's blown-tire landing: FWD empties the forward system in about 9 minutes on the D at 4,000 lb/h from 3,000 lb remaining, leaving about 2,400 lb in the aft[^fm-fwd]; these tanks do it in 9.0 minutes with 2,400 lb left at that rate). OFF: the electric pumps stop and the proportioner still feeds the engine[^fm-feed], so the engine runs on as at NORM. A system that runs dry leaves the rest of the flow to the other (inferred). |
+| FUEL QTY SEL (`FQS_sel-knob`: TEST, NORM, RSVR, INT WING, EXT WING, EXT CTR) | Shift + U (next position) | The FUEL QTY gauge's AL and FR pointers and totalizer at the selected tanks[^fm-fqs]: NORM the aft and forward fuselage fuel with their reservoirs; RSVR the reservoirs; INT WING the wing tanks (with the Sufa's conformal tanks: the "INT WING & CFT" position); EXT WING the external wing tanks; EXT CTR the centreline tank on FR (the F-16s' 300 gal tank), AL at zero; TEST 2,000 lb on each pointer, 6,000 lb on the totalizer and both FUEL LOW lights on. The totalizer shows all the fuel at every position but TEST. NORM also runs the automatic forward fuel transfer[^fm-transfer]; the knob starts at NORM. The knob is the flight model's switch `fuel_qty_sel` (command 270 p1 3), as the other three. |
 
 **The tanks** (`sixdof/fuel.rs` `Tanks`, every 6-DoF jet). Two systems, aft (left) and forward (right), each a chain
 from the engine out: the reservoir (480 lb), the fuselage tanks (A-1: 2,330 lb; F-1 / F-2: 1,410 lb), the internal
@@ -1062,7 +1044,7 @@ Test: `modern-iaf/tests/test_f16_autopilot.gd`.
 The HUD remote control panel on the right console has eight switches in two rows: VV/VAH, ATT/FPM, DED DATA and DEPR
 RET on top; VELOCITY, ALT, DAY / AUTO BRT / NIGHT and TEST below. FlightGear's console models all eight in those places,
 but it turns DED DATA by a script and DEPR RET not at all, so `tools/f16d/cockpit3d.py` leaves both in the console's
-body and until 2026-11-19 they worked by their keys only. After a build `tools/f16d/split_control.py` (its header has
+body. After a build `tools/f16d/split_control.py` (its header has
 the commands) cuts each lever out of the body, as the DAY / AUTO BRT / NIGHT switch (`HUD_MODE`): the nodes
 `deddata-switch` and `depr-ret-switch` of `f16.glb`, each turning 35° a step about its base like its neighbours, the
 top position forward. Their records (property, three positions, modelled at the middle) are in `f16.json` `controls`
@@ -1093,7 +1075,7 @@ the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with 
 | F-35I | firing handle (`EJECT_HANDLE`) | with the seat at ARM each pull is one of the E key's three presses (within a second of the one before: a stray click never fires the seat); at SAFE or MOH it moves only[^mb-seat] (the key ejects at any position) |
 | F-35I | SAFE / ARM / MOH (`SEAT_SAFE`) | ARM lets the handle fire the seat; SAFE on a cold jet (parked, engine off: the table row's `cold`), ARM on a hot or airborne start; the card's SEAT – ARMED and SEAT – SAFE tick from it |
 | F-35I | LAND/TAXI LIGHTS (`LAND_TAXI`, OFF / TAXI / LAND) | the taxi or the landing light, as the F-16 panel's (`cockpit3d.gd` `ext_lights` with `land_only`: the F-16's other panel lights stay hidden on this jet): the lamp on the nose gear's strut and its cone on the ground, with the gear down at night and on the generators; the navigation lights and the strobe follow the Lights Master key (§5.5 "The F-35I's exterior lights") |
-| F-35I | JETTISON (`JETT_SEL`, ALL / EXT / SEL) | what EMER JETT drops (`player_weapons.gd` `jett_select`; the knob starts at ALL, the EMER JETT of before): ALL every station but the A-A missiles, EXT the external stations (the bays' stay), SEL the selected store's stations, as the F-16's selective jettison |
+| F-35I | JETTISON (`JETT_SEL`, ALL / EXT / SEL) | what EMER JETT drops (`player_weapons.gd` `jett_select`; the knob starts at ALL): ALL every station but the A-A missiles, EXT the external stations (the bays' stay), SEL the selected store's stations, as the F-16's selective jettison |
 | F-35I | COM A (`COM_A`) | the radio calls' volume, none at its stop, the game's level where the model shows it (0.5; inferred, as the F-16's COMM 1) |
 | F-35I | AUTO RECOVERY (`AUTO_RECOVERY`) | OFF silences the "Pull up" call (`flight_sounds.gd` `gcas_off`; the call is the automatic recovery's lineage, inferred); partly: the automatic fly-up is not modelled |
 | F-35I | IPP EMER OFF (`IPP_EMER_OFF`, guard `IPP_EMER_OFF_GUARD`) | the first click lifts the guard; the press shuts the IPP down (command 211 off, as the IPP switch at OFF) |
@@ -1308,9 +1290,9 @@ cloud whiteout and the goggles at −1 stay over it):
   "Cockpit": 3D) is drawn in its own world too while Upscaling is on (`terrain_view.gd` `_spawn_cockpit`), so it gets
   the same layer.
 
-The backlit labels' pass (`cockpit3d_backlight.gdshader`) lowered the picture's alpha (`blend_add`), so at night the
-ground showed through every backlit panel in the composite (the ICP and the gauges dark). It now adds its light as a
-premultiplied colour of no cover (alpha 0): the panels at night are whole with Upscaling off too.
+The backlit labels' pass (`cockpit3d_backlight.gdshader`) adds its light as a premultiplied colour of no cover
+(alpha 0), so the picture's alpha stays whole and the panels at night cover the ground in the composite, with
+Upscaling off too.
 
 Measured with `modern-iaf/tests/_cockpit_sharp_shot.gd` (the Sufa on Ramon's final, 1920 × 994, Upscaling Quality,
 Iris Xe, 20 s each, two interleaved rounds): the flight's viewport 19.37 / 19.09 ms GPU without the layer and

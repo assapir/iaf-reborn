@@ -62,11 +62,11 @@ lessons and adds three accident reports.
 | 2.6 Flameout, airstart, flameout landing | The engine-out pattern's calls "High key", "Low key", "Base key", "Gear"; it is practised in the simulator only. Its heights, speeds and the airstart are open (`ch3/engine.typ`) | The pattern by its keys; the IPP keeps the displays up (`ch3/engine.typ`). The airstart's steps are open |
 | 3.4 Electrical failure | An F-35B's electrical fault on 17 September 2023 took the helmet display and the panoramic display (at least three times), both main radios, the transponder, TACAN and ILS; the first statement said the standby flight instruments worked and the backup radio partly did[^aviationist-2023] | Fly on the standby display, the radio lost (`ch3/systems.typ`'s radio rules: 7600, hook, landing light) |
 | 3.4 Hydraulic failure | The flight controls have no central hydraulics (`ch1/hydraulic.typ`). The landing gear is hydraulic: in the Eielson crash of 28 January 2025, water in the struts' fluid froze, the gear did not retract, and the weight-on-wheels sensors put the flight controls into their on-ground mode in the air; the pilot ejected[^aviationist-2025] | A gear fault in place of the F-16's hydraulic failure: hold, then a planned full-stop landing (the report's lesson[^aviationist-2025]). The checklist is open |
-| 3.4 EPU | The F-35 has no EPU; the IPP gives emergency power in flight (`ch1/engine.typ`, `ch1/electrical.typ`) | No EPU step; the IPP's emergency power is not modelled (`ch1/electrical.typ`) |
+| 3.4 EPU | The F-35 has no EPU; the IPP gives emergency power in flight (`ch1/engine.typ`, `ch1/electrical.typ`) | No EPU step; the IPP keeps the displays up in the air ([../training.md](../training.md) §7.2) |
 | 3.4 Flight controls' backup modes | Land straight in with any flight control fault (`ch3/systems.typ`). The F-35B manual calls a jet out of control when it "fails to respond properly to pilot inputs", and says to eject when out of control below 6,000 ft above the ground; the 2023 board found the definition too broad[^aviationist-2023]. A departure recovery is open (`ch3/control.typ`) | A flight control fault and the straight-in landing; the backup modes' names are open |
 
 The sim's damage already produces ENG FIRE, ENGINE FAIL, ELEC FAIL, FCS DEGD, FCS FAIL and GEAR FAIL
-(`ch3/general.typ`); a lesson that starts a failure needs them on demand ([training-plan.md](../training-plan.md) §6).
+(`ch3/general.typ`); a lesson starts its failures on demand ([../training.md](../training.md) §15).
 
 ## 3. Hebrew terms
 

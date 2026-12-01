@@ -159,7 +159,9 @@ content is CC BY 4.0[^tasnim].
 Provenance check (2026-11-17, [research/models-catalogue.md](research/models-catalogue.md) §3.5): the uploader
 42manako marks one of its models "Model ripped from Squad", a commercial game, so its 3rd Khordad, Tor-M1, 1S91 and
 2T7 models above stay out until each one's provenance is shown. The catalogue lists the other target and airbase
-models found.
+models found. The models in use ([../../docs/credits.md](../../docs/credits.md)): the MiG-29A from another FlightGear
+MiG-29 9-12 (Mercenary_Mercury's on GitHub, GPL-3.0); the S-300 launcher and a Tor-M1 by xFORTUNAx and the
+ZSU-23-4 above, from Sketchfab (CC BY 4.0).
 
 ## 6. Recommendation
 
@@ -183,7 +185,8 @@ Open before item D2 can close: every g limit marked open, the 3rd Khordad missil
 the F-14A (TF30) figures, the AWG-9 and N019 ranges, and a licence statement from the FlightGear MiG-29 and F-14
 authors.
 
-The set's unit and weapon records are drafted in `modern-iaf/data/db/drafts/`, pending the user's decision:
+The set's unit and weapon records are drafted in `modern-iaf/data/db/drafts/`, pending the user's decision; the
+MiG-29A and its R-73, R-27R and 30 mm records are approved (`modern-iaf/data/db/units`, `weapons`).
 [threat-records.md](threat-records.md) lists them with their figures, sources and open points (item D2, 2026-11-03).
 
 [^w-2026war]: Wikipedia, "2026 Israeli–United States strikes on Iran", https://en.wikipedia.org/wiki/2026_Israeli%E2%80%93United_States_strikes_on_Iran (strikes began 28 February 2026).

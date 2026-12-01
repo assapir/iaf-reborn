@@ -392,11 +392,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   37 km of the lead); a jet attacking a wingman is fought uncommanded. Calls: engaged, Fox 1 / 2 / 3, guns, splash, winchester (voices from `iaf-sim voices`). Tests:
   `crates/iaf-ai/tests/wing_battle.rs`, `modern-iaf/tests/test_wing_battle.gd` (the four-ship put in the air by the
   dev hook `ai_flights.gd flight_in_air` against a MiG-29A pair). No mission places the enemy.
-- **AI jets' stores weight in kg (fixed 2026-11-25):** an AI jet's stores now weigh in kg as the player's (the stores
-  weight fix, [../../docs/weapons.md](../../docs/weapons.md) §2.5); they were pounds read as kg, so the MiG-29A with 2
-  R-27R and 4 R-73 weighed 16,540 kg instead of 15,426 kg ([flight-model.md](flight-model.md) §9.21). The
-  intercept's collision course now aims at the bogey's present height: led in height, the MiG pair and the Sufas fed
-  each other's climb ([../../docs/ai.md](../../docs/ai.md) §18.1). Tests: `modern-iaf/tests/test_mig29.gd`,
+- **AI jets' stores weight in kg (2026-11-25):** an AI jet's stores weigh in kg as the player's
+  ([../../docs/weapons.md](../../docs/weapons.md) §2.5): the MiG-29A with 2 R-27R and 4 R-73 weighs 15,426 kg
+  ([flight-model.md](flight-model.md) §9.21). The intercept's collision course aims at the bogey's present height, so
+  the MiG pair and the Sufas do not feed each other's climb ([../../docs/ai.md](../../docs/ai.md) §18.1). Tests: `modern-iaf/tests/test_mig29.gd`,
   `modern-iaf/tests/test_wing_battle.gd`.
 - **Countermeasures and jamming (2026-11-22, the user: "Yes start whatever you didn't finished"; [ai-plan.md](ai-plan.md)
   K8, K9; [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.3, [../../docs/ai.md](../../docs/ai.md)
@@ -1609,8 +1608,6 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
-- **The training course's lessons (2026-11-28, [training-plan.md](training-plan.md) §3):** phase 1's lessons fly; the
-  other phases' lesson files, missions and diagrams are their phases' work.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
 - **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new
@@ -1640,7 +1637,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   AWACS's clearance "רשאי לתקוף", and "מייל" is read as the mile ([sound.md](sound.md) §3.1).
   Built (20 Nov, A72): the radio menu's Tower / Wingmen / AWACS pages, the wingman commands through the menu.
 - **Missiles (avionics-plan.md §7.2):** step 5 built (25 Nov): the MiG-29A's R-73 and R-27R and the SAM sites' own
-  missiles (the S-300's 48N6E2, the Tor's 9M331, no longer the AIM-120's record) fly the physical missile, fitted to
+  missiles (the S-300's 48N6E2, the Tor's 9M331, each on its own record) fly the physical missile, fitted to
   their published speed and range ([../../docs/real-weapons.md](../../docs/real-weapons.md) §2.1; `sim.rs`,
   `sites.rs`, `modern-iaf/tests/test_threat_missiles.gd`). After a pull the db setup step recompiles the R-73's and
   R-27R's records. Open: the AIM-54A (a draft record, with the F-14A).
@@ -1686,10 +1683,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The 6-DoF's wave drag is a fit ([C2](plan.md#c2-the-6-dof), the 6-DoF):** fit to each jet's published top speeds, not a sourced table; open: a public
   F-16 drag rise, the flaps' sourced aerodynamics and the approach speed
   ([flight-model.md](flight-model.md) §9.6, §9.16).
-- **Training phase 8's chaff and flares are not graded:** lesson 8.1 grades the hits only, as the recording has no
-  countermeasure event ([training.md](training.md) §16.13).
-- **[E2](plan.md#e2-the-front-end)'s open points** ([front-end.md](front-end.md)): a pilot list (the name is the computer's user
-  name); the debrief sheet and the pilot log in the original game ([shared.md](shared.md)).
+- **[E2](plan.md#e2-the-front-end)'s open points** ([front-end.md](front-end.md)): the debrief sheet and the pilot log in the original
+  game ([shared.md](shared.md)).
 - **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their
   reference points stand in), one taxi hub per base. The temp-root run of item F finds any read of the
   original's data still left.

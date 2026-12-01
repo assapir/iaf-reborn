@@ -31,15 +31,15 @@ are whole. The Hangar's Manuals entry opens the four manuals, the game manual in
 Chapter 6 "Weapons and avionics" is written whole in the three jet manuals (§2 "Chapter 6"), with its pictures (the
 last two, the F-16s' gun funnel with a lock and the helmet, taken 19 November 2026).
 
-The game manual is written whole (§2 "The game manual"): six chapters, 39 sections, with the screens' pictures; no
-outline holds a planned section any more.
+The game manual is written whole (§2 "The game manual"): six chapters, 41 sections, with the screens' pictures; no
+outline holds a planned section.
 
 The game manual has a Hebrew edition (§2.1), written whole on 18 November 2026. The user reads it before it counts as
 final: no agent is a native reviewer.
 
 **Next, in this order.**
 
-1. Each row of section 1.2's F-16 tables against the flight manual's section I (§7); its text is now searchable
+1. Each row of section 1.2's F-16 tables against the flight manual's section I (§7); its text is searchable
    (§2 "Chapter 1's system sections").
 
 ## 2. The outline
@@ -84,8 +84,8 @@ system, the limit passed, the damage, and what the pilot does. An abnormal condi
 appears: what it is, why it matters, how the pilot recognises it, the action, and where else it has a use. Every
 term of the glossary (`text/en/glossary.yaml`) is a link to its entry at its first use in a written section
 (`term("…")`); the build stops otherwise (`glossary_links` in `tools/manuals.py`). The game's consequences are the
-game manual's: its outline carries the proposed section "Missions and training" (`proposed: true`, waiting for the
-user's yes), and a jet's procedure links to it for how the sim marks the procedure.
+game manual's: its chapter "Missions and training" (`missions-training`) holds them, and a jet's procedure links to it
+for how the sim marks the procedure.
 
 **Chapter 1's cockpit arrangement** (the user, 18 November 2026: "On cockpit arrangements don't show only the keys you
 think that are needed. Show arrows to all. Then the checklist/manual can refer to a key by number"). Section 1.2 shows
@@ -96,7 +96,7 @@ display.
 |---|---|
 | `text/en/<cockpit>/systems.json` `panels` | per panel its id, title, area (left, front, right) and rows; a row is a node of the control table or of the model (`nodes`: several parts under one number, a lamp's segments or a rocker's halves), its label as the panel writes it, the full name, the positions, what it does in the real jet, and `sim`, what the sim does with it |
 | `numbers.json` | cockpit → panel → node → the number on its arrow. `python3 -I tools/manuals.py --numbers` gives a new row its panel's next number; a number given stays, so a row added later renumbers nothing and a removed row's number is not used again |
-| `shared/extra/models/cockpit3d/<cockpit>_status.json` | per control, lamp, gauge and display its state in the sim, `status` (`works`, `partly`, `moves`, `none`) and a short `note`: the controls from the audit of 18 November 2026 (F-16: 98 work, 11 partly, 54 move only; F-35I: 10, 5, 32); on 2026-11-19 the F-16's 47 move-only controls went to 34, then 32 (cockpit.md §5.9), each left with its reason in the `note` or listed there as still to wire, the lamps, gauges and displays traced to the reader of their state (`cockpit3d.gd` `_lamp_on`, `_prop`, `_instrument_prop`) |
+| `shared/extra/models/cockpit3d/<cockpit>_status.json` | per control, lamp, gauge and display its state in the sim, `status` (`works`, `partly`, `moves`, `none`) and a short `note`: on 1 December 2026 the F-16's file holds 278 `works`, 12 `partly`, 29 `moves` and 36 `none`, the F-35I's 28, 4, 20 and 0 (cockpit.md §5.9), each part that only moves with its reason in the `note`, the lamps, gauges and displays traced to the reader of their state (`cockpit3d.gd` `_lamp_on`, `_prop`, `_instrument_prop`) |
 | `pictures/<cockpit>/p_<panel>.jpg`, `overview_all.jpg`, `marks.json` | the panel's picture with each row's box; the whole cockpit's picture with each panel's box (§4) |
 
 The layout (`control-tables`) draws first the overview, one figure of the whole cockpit from above the seat with every
@@ -130,7 +130,7 @@ content only (`sim: none`).
 
 | jet | chapter 2's sources |
 |---|---|
-| F-16 | the flight manual's section II, pages 2-2 to 2-30 (take-off 2-20 and 2-21, the checks in flight 2-22 and 2-23, the landing 2-23 to 2-27 with figure 2-3's approach speeds, the shutdown 2-27 to 2-30), the hot start on the ground page 3-26, air refuelling page 8-34. Section 2.2's footnotes now name these pages; its JFS and generator figures are the manual's (55 % and 60 %), with the sim's 52 % said beside them. |
+| F-16 | the flight manual's section II, pages 2-2 to 2-30 (take-off 2-20 and 2-21, the checks in flight 2-22 and 2-23, the landing 2-23 to 2-27 with figure 2-3's approach speeds, the shutdown 2-27 to 2-30), the hot start on the ground page 3-26, air refuelling page 8-34. Section 2.2's footnotes name these pages; its JFS and generator figures are the manual's (55 % and 60 %), with the sim's 52 % said beside them. |
 | F-35I | US Air Force Instruction 11-2F-35A Volume 3 (7 June 2012, no releasability restrictions), by paragraph: flying rules of the jet's development period (taxi speeds, the checks in flight, the fuel calls, the pattern, the approach category). It holds no checklist, and the manual says so; a copy and notes are kept outside the repo. The footnotes carry no link: the publisher's site refuses automated access. Climb schedule, approach speeds and the landing technique are "open". |
 
 **Chapter 3** (`text/en/f16/ch3/`, `text/en/f35i/ch3/`, a file a section, in the order of a flight: how an emergency
@@ -157,7 +157,7 @@ in supplements that are not public.
 | jet | chapters 4 and 5's sources |
 |---|---|
 | F-16 | the flight manual's section V (pages 5-1 to 5-5, figures 5-1 to 5-8 on pages 5-6 to 5-15) and section VI (pages 6-1 to 6-9), section I page 1-121 (the limiters) and 1-135 (the gains with the gear down), section II pages 2-21, 2-24, 2-26 and 2-27. Open, because they are in the supplements T.O. GR1F-16CJ-1-1 (performance), -1-2 (stores) and -5-2 (centre of gravity): the stores' categories as a list and every store's limits, the rolling g limits, the centre-of-gravity limits, the crosswind limits, the brake speeds, the take-off speeds and every performance chart; also the service ceiling, a landing weight, the touchdown sink rate, the nose tyre's limit for the Israeli builds and the arresting speeds (figure 5-5's first sheet is a picture in this copy). |
-| F-16D Barak | The sim's Barak is an F-16D Block 40 with the F110-GE-100 (`crates/iaf-flight/src/sixdof/jets.rs` `f110_100`, [flight-model.md](flight-model.md) §9.7; F-16.net for the Israeli F-16Ds). The public flight manual covers Blocks 50 and 52 with the F100-PW-229 and the F110-GE-129. The Barak's engine limits are therefore the manual's F110-GE-129 figures, each marked "inferred" for the F110-GE-100, whose own limits are open; the figures of the airframe are marked "inferred" for its blocks. Chapter 3 was corrected the same way: its engine section says that its signs and actions are the F100-PW-229's pages (inferred for the Barak), the hot start's 935 °C and the 10 s light-off are the F110-GE-129's, and the Barak's own air start is open. |
+| F-16D Barak | The sim's Barak is an F-16D Block 40 with the F110-GE-100 (`crates/iaf-flight/src/sixdof/jets.rs` `f110_100`, [flight-model.md](flight-model.md) §9.7; F-16.net for the Israeli F-16Ds). The public flight manual covers Blocks 50 and 52 with the F100-PW-229 and the F110-GE-129. The Barak's engine limits are therefore the manual's F110-GE-129 figures, each marked "inferred" for the F110-GE-100, whose own limits are open; the figures of the airframe are marked "inferred" for its blocks. Chapter 3 does the same: its engine section says that its signs and actions are the F100-PW-229's pages (inferred for the Barak), the hot start's 935 °C and the 10 s light-off are the F110-GE-129's, and the Barak's own air start is open. |
 | F-35I | The maker's product card (9 g), the 50° angle-of-attack limit (Second Line of Defense), US Air Force Instruction 11-2F-35A Volume 3 by paragraph. Every other limit, the control laws and the handling with stores are "open". Five footnotes (the top speeds, the Eglin accident's approach figures, a pilot's account of the handling, the lowered turn specification, the F135's response) carry sources taken from `docs/f35i.md` and [flight-model.md](flight-model.md) with the words "not read again for this chapter"; the F-16's Block 40 weight and NASA TM-4320 the same. |
 
 **Chapter 6** (`text/en/f16/ch6/`, `text/en/f35i/ch6/`, a file a section; `ch6/src.typ` holds the sources and the
@@ -182,8 +182,9 @@ A display's picture is `display("<name>", [caption])`: `pictures/<cockpit>/d_<na
 (what you need, setup, starting the game, flying a mission in four steps, the manuals), 2 The menus (the Hangar, pilots and the
 pilot log, jet and base, the Missions screen with Training's phases and lessons and Scramble, the briefing, the
 Loadout screen and its rules, Settings with every option, keys and joystick, language), 3 Flying a mission (loading,
-views, the pointer, the notebook, the tower and the radio flow, the AWACS, pause / time / leaving, the debrief), 4 Air
-bases, 5 Troubleshooting (setup faults, after an update, the crash page, slow flight, keys on a Mac). It is written from the game as built: the code, the data and the docs named in
+views, the pointer, the notebook, the tower and the radio flow, the AWACS, the tanker, pause / time / leaving, the
+debrief), 4 Missions and training (the training course, the instructor, its eight phases, the training fight), 5 Air
+bases, 6 Troubleshooting (setup faults, after an update, the crash page, slow flight, keys on a Mac). It is written from the game as built: the code, the data and the docs named in
 each section's brief.
 
 | part | rule |
@@ -331,11 +332,10 @@ with Ctrl, and each page says which modifier a Mac takes. The build stops on a k
 text ("Ctrl +", `hand_keys` in `tools/manuals.py`). The keyboards draw the default map; the laptop map's 21 moved
 commands show their macOS key in the tables.
 
-Faults of the game this found, for a Mac laptop's keyboard, fixed 2026-11-18 ([front-end.md](front-end.md) §9.1):
-Drop chaff and Drop flares sat on Insert and Delete, keys that keyboard lacks (now Ctrl + Z and Ctrl + X); the Keys
-screen showed ⌘ + Q for Leave mission and ⌘ + M for Mute, which macOS takes (it shows Ctrl + Q and Ctrl + M, which
-work); F11 (View from the weapon) is macOS's Show Desktop (now F2); the eight commands on Home, End, Page Up and Page
-Down have laptop keys. A test of the key table fails on a listed command with no key on that keyboard.
+For a Mac laptop's keyboard ([front-end.md](front-end.md) §9.1): Drop chaff and Drop flares are on Ctrl + Z and
+Ctrl + X; the Keys screen shows Ctrl + Q for Leave mission and Ctrl + M for Mute, which work on a Mac;
+View from the weapon is on F2; the eight commands on Home, End, Page Up and Page Down have laptop keys. A test of the
+key table fails on a listed command with no key on that keyboard.
 
 **Finding things in a PDF:** the contents, the bookmarks, every cross-reference, footnote and index entry are links.
 A link to another manual is a relative link to `<file>.pdf#<section id>` (Typst writes each section's label as a
@@ -406,7 +406,7 @@ November 2026), with the battery on and the lamp test held, so every lamp and le
 - The stick and the throttle are hidden in every picture but their own, the whole cockpit's and a panel's that
   marks them (the Adir's seat panel shows its stick) (`HIDE`): from the seat they stand before the panels beside
   them (the AIR SOURCE knob was behind the stick).
-- The stick, the throttle, the HUD and the DED's group are no flat panel: their pictures stay
+- The stick, the throttle, the HUD, the DED's group and the canopy's panel are no flat panel: their pictures stay
   from the pilot's eye (`EYE` in the script; the stick's with a lamp at the eye and the head leant, `LAMP`, `LEAN`).
 
 **The numbers on a panel's picture** stand in a column at each side with a leader to their mark. A number whose
@@ -430,7 +430,7 @@ without `_en`; a prefix per script): `_front_end_shot.gd` (no prefix), `_loadout
 `more_pilot` (24 November 2026, the combat logbook's sample flights). The setup wizard's (`setup_*`) and the loading screen's are the pictures of
 `_setup_wizard_shot.gd` (`setup_welcome`, `setup_imagery`, `setup_install`, and since 25 November 2026 the skipped
 step and the remove dialog, `setup_install_skipped` and `setup_install_remove`, staged on its Install page) and `front-end/loading_en.webp`. Only the pictures a section uses are
-kept. The pilot on them is the shot scripts' sample pilot, without a picture: the game's default, the name's initials (25 November 2026; the user: "use the current default"). Every screen picture of both editions but the ground's was taken again on 25 November 2026 (the logbook's `pilot`, `log` and `more_stats` with the Pilot screens, for the initials): those of 18 November showed the top bar from before the logo (19 November) and the screens from before the Hebrew wording fixes; `devices_joystick_two` (a second device) was added. The training screens (28 November 2026, from main on the Mac): `training` and `lessons` are `_training_screens_shot.gd`'s `phases` and `lessons`; `lesson_brief`, `lesson_debrief` and `notebook_training` (the LESSON tab) are `_training_lesson_shot.gd`'s `brief_top`, `debrief` and `nb_1`; `missions` was taken again with them. `lesson_debrief` shows lesson 1.3 (Taxi and radio) over the sample take-off recording cut at the line-up call (the start-up and the taxi), taken again on 29 November 2026.
+kept. The pilot on them is the shot scripts' sample pilot, without a picture: the game's default, the name's initials (25 November 2026; the user: "use the current default"). Every screen picture of both editions but the ground's was taken again on 25 November 2026 (the logbook's `pilot`, `log` and `more_stats` with the Pilot screens, for the initials), with the logo in the top bar and the Hebrew wording of that day; `devices_joystick_two` shows a second device. The training screens (28 November 2026, from main on the Mac): `training` and `lessons` are `_training_screens_shot.gd`'s `phases` and `lessons`; `lesson_brief`, `lesson_debrief` and `notebook_training` (the LESSON tab) are `_training_lesson_shot.gd`'s `brief_top`, `debrief` and `nb_1`; `missions` was taken again with them. `lesson_debrief` shows lesson 1.3 (Taxi and radio) over the sample take-off recording cut at the line-up call (the start-up and the taxi), taken again on 29 November 2026.
 
 **A screen's numbered parts** (the user, 18 November 2026: "in game manual: use numbers on the screen shot instead
 of where coulmn in the table"). The shot script writes beside a screen's picture `<screen>_<lang>.json`: `parts`, the
@@ -461,7 +461,7 @@ with `SHOT_LANG=he` (`_devices_shot.gd`). `flight_mfd_view` shows a display of t
 **Black captures** (found 18 November 2026). `_mfd_s4_shot.gd`, `_fcr_ag_shot.gd` and `_avionics_s5_shot.gd` put the
 jet in the air and then sent the "start engine" command (213). An air start has every system running; the command ran
 the start sequence again, so the AVIONIC POWER systems (MMC, ST STA, MFD, UFC) were off and the MFDs and the DED drew
-nothing until the script's next air start. The command is removed from the three scripts. The build stops on a picture
+nothing until the script's next air start. The three scripts put the jet in the air without it. The build stops on a picture
 under `pictures/` whose mean brightness is under 0.005 of white (`dark_pictures` in `tools/manuals.py`, measured with
 ImageMagick; the darkest good picture, the Adir's threat display with a missile warning, has 0.011).
 
@@ -524,32 +524,12 @@ Parts:
 ## 7. Open
 
 - Cross-manual links in macOS Preview: to check on the Mac.
-- Retaken 2026-11-18 on the Linux laptop, for the switches that now work: the F-16's `overview_all` (with the canopy
-  panel's own box), `elec`, `flt_control`, `p_fuel` (MASTER FUEL's guard down), `gear`, `p_gear` (PARKING BRAKE set)
-  and `p_right_aux` (the fuel indicator). The overview had come out turned 25° to the left since the lean control
-  (414a77af): the shot script set `views.lean`, which the lean keys' update pulls back to the seat each frame; it sets
-  `views.lean_to` now, which holds. The Adir's pictures were taken again and showed no change, so they stay.
-- Arrows checked at full size on 18 November 2026 (`elec`, `flt_control`, `gear`, `p_fuel`, `p_gear`, `p_right_aux`): all
-  pointed at their control but `p_gear`'s GND JETT and EMER JETT, which the cockpit's left wall hid (retaken with `TURN`), and
-  `elec` lacked FUEL MASTER's (step 3; `SW_MASTER_FUEL` is in its shot now).
 - The manuals' marks checked against the status data and the code on 2026-11-18: the F-16's CMDS O1, O2 and JMR
   switches only move (`cmds.rs` keeps their state and nothing reads it), so their status is `moves`.
 - The RPM indicator's picture for "Starting engine": the gauge's needle node (`anim069`) has no mesh the shot script
   can box; the text names its place instead.
-- Fixed 2026-11-18 (the faults the manuals exposed, group A): the F-16's airspeed dial reads indicated airspeed
-  (`cockpit3d.gd`, the HUD's and the Adir's displays already did); an empty tank flames the engine out
-  ([flight-model.md](flight-model.md) "Flame-out").
-- Fixed 2026-11-18 (group B, lamps): CABIN PRESS lights with AIR SOURCE at OFF, DUMP or RAM above 27,000 ft; MAIN
-  GEN, STBY GEN and ELEC SYS light after generator damage (flags 19, 21); FLCS FAULT, ADC / CADC and FLCS BIT FAIL
-  light from their modelled causes; the Adir's ICAWS writes FCS DEGD / FCS FAIL (`test_cockpit_lamps.gd`).
-- Fixed 2026-11-18 (the key faults): MANUAL PITCH, CAT III, the roll trim and the GPS bomb's keys are records of
-  `keys.json` (202–207), on the Keys screen and the key card; the key table has no drag chute; the speedbrakes have
-  their own switch keys (records 200 / 201) and the Wheel brakes (hold) key brakes the wheels only (on W, held, with the
-  waypoints on Shift + W / Shift + Q: the user, 2026-11-18; chapter 1's gear section and the cold starts say so); the
-  cards' "Throttle – OFF" and the F-16's "Throttle – IDLE" items carry their `key`, so the step tables show it.
-- Found while writing chapter 1, the game's and listed, not changed here: ALT FLAPS and the Flaps key move the game's flaps lever
-  while the 6-DoF flaps follow the gear handle, so chapter 1 says nothing of ALT FLAPS in the sim; the Manuals screen
-  names the game manual "Modern IAF".
+- Found while writing chapter 1, the game's and listed, not changed here: the Manuals screen names the game manual
+  "Modern IAF".
 - The Adir's `p_seat` picture is the one taken before `HIDE` (its throttle shows); it is taken again with the next
   pictures (`SHOT_ONLY=p_seat`).
 - The Adir's displays in a start by keys: the manual and [training.md](training.md) §7 say they light 3 s after the
@@ -558,28 +538,27 @@ Parts:
 - Open in chapter 1's sources: the AOA indexer's colours, the caution panel's count and the cabin pressure schedule
   (pictures in the flight manual); for the F-35 the tank layout, the gear and brake systems, the ICAWS categories'
   definitions and the cockpit switches' functions.
-- Found while writing chapter 2, the game's and listed, not changed here: the autopilot's PITCH and ROLL switches move only (the A key
-  is the only way); the F-16's FUEL QTY SEL knob showed RSVR and INT WING as NORM (one fuel tank; every position shows its tanks since
-  2026-11-18, cockpit.md §5.7); the card has no line for the speedbrakes or the altimeter before landing, which the real "Descent/before
-  landing" has.
+- Found while writing chapter 2, the game's and listed, not changed here: the card has no line for the speedbrakes or the
+  altimeter before landing, which the real "Descent/before landing" has.
 - Found while writing chapter 3, the game's and listed, not changed here:
-  - STORES CONFIG stayed dark: the sim had no data on which loads are category III (lights since 2026-11-18 on an
-    inferred rule, cockpit.md §5.7). FLCS BIT FAIL lights from the MFD's BIT only.
+  - STORES CONFIG lights on an inferred rule of which loads are category III (cockpit.md §5.7). FLCS BIT FAIL lights
+    from the MFD's BIT only.
   - The "engine cut out" damage (flag 2) is never picked, so its restart path is dead code.
   - An engine fire stops the thrust of a single-engine jet (`damage_bits`); the extinguisher (a 1998 function; the real
     jets have none in the cockpit procedure) restores the engine at once.
   - An ejection works at any height: the low limits (50 m, 200 m inverted) only mark the recording's `eject` event
     `short` (`Settings.eject_ends_sortie`).
   - "Bingo" is spoken at a fixed 1,000 lb and 500 lb; the HUD's FUEL cue uses the pilot's bingo.
-  - The hook and the F-35I's ENG FIRE push, FCS RESET, AUTO RECOVERY and ejection handle move only.
+  - The F-16's hook switch lights the HOOK caution only; the F-35I's hook and FCS RESET move only, and its AUTO
+    RECOVERY switch only silences the "Pull up" call (the cockpits' `_status.json`).
   - With the brakes damaged (flag 5) the wheel brake key does nothing, but the parking brake still holds the wheels
     (`flight.rs` reads it apart from the key; found 2026-11-18, the manuals say so).
   - The notebook's EMERGENCY pages (`modern-iaf/data/notebook.json`) hold steps the sim cannot do: motoring after a
     hot start, an engine fire on the ground, the ejection handle.
-  - No horn or light warns of a low speed. (The gear's horn and `horn_silencer`, the F-16's `alt-gear` and its EPU work
-    since 2026-11-19, cockpit.md §5.9.)
+  - No horn or light warns of a low speed. (The gear's horn and `horn_silencer`, the F-16's `alt-gear` and its EPU work,
+    cockpit.md §5.9.)
 - Found while writing chapters 4 and 5, the game's and listed, not changed here:
-  - Since 2026-11-19 the speed and g limits, the tyres, the brakes, the c.g. and the category III load have
+  - The speed and g limits, the tyres, the brakes, the c.g. and the category III load have
     consequences on the 6-DoF ([flight-model.md](flight-model.md) §9.20); the chapters say so.
   - The limits with the gear down (g, 15° angle of attack with stores, roll) and category I loads' rolling g limits are not there.
   - The control laws do not change with the gear handle down (read from flight-model.md §9.11, not from the code): the stick commands g on the approach, where the real
@@ -602,29 +581,21 @@ Parts:
 - Chapter 6's F-16 pictures are all taken. The last two, the gun's funnel with a lock (`d_hud_gun_lock`) and the
   helmet (`d_helmet`), on 19 November 2026 (`_f16_weapons_shot.gd`, `display` figures without numbered arrows): the jet
   is put behind the drone where its flight model has it (§4 "A drone in a picture"), the lock taken ahead, then the jet
-  moved. The script turns the head itself, the camera `VIEW_3D_LOOK_DOWN_DEG` below it on the drone. A padlock now
-  puts its target on the helmet's cross too (docs/views.md §4.3 "Padlock"; until 19 November 2026 it left it 12° above).
+  moved. The script turns the head itself, the camera `VIEW_3D_LOOK_DOWN_DEG` below it on the drone. A padlock puts
+  its target on the helmet's cross too (docs/views.md §4.3 "Padlock").
   The black ones are taken (§4 "Black captures").
 - Found by the black captures, the game's and listed, not changed here: the "start engine" command (213) sent in the
   air runs the start sequence again, so MMC, ST STA, MFD and UFC go off and the displays go dark until it ends.
 - Found while writing chapter 6, the game's and listed, not changed here:
   - A GPS bomb's PRE target cannot be set in Modern IAF (avionics-plan.md G4): PRE has a target only when the route
     has a target steerpoint.
-  - The CMDS MODE knob of the cockpit had three positions; SEMI, AUTO and BYP were on the key alone. Fixed
-    25 November 2026, with the PRGM knob added (cockpit.md §5.13).
-  - IFF IDENT, HANDOFF and SYS TEST have no button in the cockpit. DED DATA and DEPR RET got their switches on
-    19 November 2026 (cockpit.md §5.11).
-  - The Adir: `systems.json` says EMER_JETT "drops the external stores" while the code drops the bays' too; JETT_SEL
-    moves only. Fixed 2026-11-18: the function bar's SWAP and MENU and the portals' `CNTL>` work (the TFLIR's WIDE /
-    SPOT is on its CNTL page).
-- The Adir's GPS bomb helmet picture (`d_helmet_gps`, `_adir_gps_shot.gd`, 19 November 2026) is taken level, inside the release range and outside the minimum range. The 18 November try dived inside the minimum range (so no TMR / IN RNG) and its box sat on Target 1, not on the radar's point: PRE aims at the route's Target 1 and the radar point gets its own circle, as designed.
+  - HANDOFF and SYS TEST have no button in the cockpit, and IFF IDENT's (`EYEBROW_LEFT_iff`) only moves
+    (cockpit.md §5.11).
+- The Adir's GPS bomb helmet picture (`d_helmet_gps`, `_adir_gps_shot.gd`, 19 November 2026) is taken level, inside the release range and outside the minimum range (inside the minimum range the HUD shows no TMR / IN RNG). PRE aims at the route's Target 1, and the radar point gets its own circle.
 - The Adir's pictures taken: the TFLIR with video
   (`d_tflir`, `_adir_tflir_shot.gd`, 18 November 2026).
   The SMS and the MENU grid are taken (`d_sms`, `d_menu`); the default layout is `d_pcd`. Not verified in the game: how
   the gun is selected in A-A and A-G, the zoom keys and the cursor keys on the TFLIR, the dispenser's modes on the Adir.
-- Fixed 2026-11-18: the TFLIR stayed at NO VIDEO. The display set the TFLIR's page without starting the camera, and
-  the FLIR page key refused a page 6 already shown (`player_weapons.gd` `flir_on`). Now picking TFLIR, the key and a
-  click on the picture start it (`pcd.gd` `_start_flir`).
 - Owed after the game manual: nothing in pictures. The taxiway signs, the runway's markings (section 5.2) and the crash page (section 6.3) were taken on 18 November 2026 (§4). The full MFD view is taken
   (`flight_mfd_view`, `_mfd_view_shot.gd`). The review of 18 November 2026 checked the lessons, the
   tower, the Settings, the Loadout rules, setup and the bases against the code; the pilots, Hangar, keys and joystick
@@ -634,20 +605,11 @@ Parts:
     no text and blank buttons: `sim_settings.gd` `msgs()` is empty (`shared/terrain/flight_overlay.gd`,
     `shared/mission/render_box.gd`). The manual leaves both out.
   - `keys.json`: record 0 is labelled "Toggle map / cockpit" while Esc opens the pause menu; "Look forward" sends
-    the F1 command, so in the cockpit it toggles the HUD-only view; "Drag chute" has a group and no jet a chute.
-  - Fixed 2026-11-18: a range lesson's own loadout had no bombs while the lesson asks for two ground kills. Each
-    range mission carries its load now ([training.md](training.md) §3.4).
+    the F1 command, so in the cockpit it toggles the HUD-only view.
   - `strings_en.json` `shadow_reach_about` says "Far draws…" while the row is an Off / On switch; the fourth
     Antialiasing choice (FSR 2 / MetalFX) has no string key.
   - The Hangar's greyed Ra'am and Baz rows carry no "Coming later" text; the Keys screen's "Reset all" asks no
     confirmation.
-  - Fixed 2026-11-18: a range lesson's briefing said "four" ground targets while targets 5 and 6 count too; it
-    names the six (`modern-iaf/data/missions/*_range.json`).
-  - Docs behind the code: [setup.md](setup.md) §3 says "the four bases" (`data/airbases/` has five files);
-    `modern-iaf/README.md` says `./start-modern-iaf` opens "Home"; [cockpit.md](cockpit.md) §5.3 says the take-off
-    lessons ring nothing (`kneeboard.gd` rings in every cold-start lesson); [front-end.md](front-end.md) §8 gives
-    F12 as the info line (`keys.json`: I-mode); [training.md](training.md) §3's table gives the start-up's time as 120 s
-    (the missions: 600).
 
 ## 8. The footnotes checked at their sources
 
@@ -669,5 +631,5 @@ pages were fetched once each. A citation stays only where the source was seen to
   simulator manual's.
 - The Adir's downgraded: the grips' switch list (sam.gov), the helmet's frames (slideshare, four uses), a lift-off
   speed (WION). Removed: the bay doors' timing. One footnote stays second-hand and says so (Pratt & Whitney's page
-  returned no text). The real maximum take-off weight is now 65,918 lb; the sim's own 70,000 lb stays in its data.
+  returned no text). The real maximum take-off weight is 65,918 lb; the sim's own 70,000 lb stays in its data.
 - Of the Adir's 104 confirmed, one is the second-hand footnote.

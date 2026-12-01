@@ -49,16 +49,17 @@ Facts that hold for every jet (verified in the code, 17 November 2026):
   real).
 - The radar has the 1998 game's nine modes: OFF, STBY, STT, BORE, LRS, TWS, ACM, GMT, MAP
   ([../../docs/radar.md](../../docs/radar.md) §1). Every real mode below maps onto one of them or is new.
-- **The weapons range is the sim's only hostile set** (slice 1, built 17 Nov): each jet's range mission
+- **The hostile sets** (slice 1, built 17 Nov): each jet's range mission
   (`<base>_range`, [training.md](training.md) §3.4) has five drones (the sim's own F-16 and F-35 flown by the shared
   AI, red for the exercise, never shooting) and six ground targets (four retired airframes parked, a fifth towed, a
-  target barge). The threat records stay
-  drafts awaiting the user (`modern-iaf/data/db/drafts/`, [threat-records.md](threat-records.md)); the other
-  missions carry no targets.
+  target barge). The training lessons' Ovda range (`modern-iaf/data/ranges/ovda.json`, [data-formats.md](data-formats.md)
+  §5.2) adds a bull, strafe targets and three threat sites (S-300, Tor, ZSU), each mission picking its sites
+  (`range_threats`). The draft threat records await the user (`modern-iaf/data/db/drafts/`,
+  [threat-records.md](threat-records.md)).
 - The keys are the 1998 game's (`modern-iaf/data/keys.json`: Q radar mode, R A-A / A-G, S standby, `.` / `,` range,
   `\` boresight, Return / Shift+Return target, Backspace drop lock, M master mode, `[` / `]` weapons, Space release,
-  Tab gun, L laser, I / T / U / D pages). K and Shift+K (GPS PRE / VIS, next PRE target) are hard-wired in
-  `shared/terrain/terrain_view.gd`, so the Keys screen and the notebook do not list them.
+  Tab gun, L laser, I / T / U / D pages); K and Shift+K (GPS PRE / VIS, next PRE target) are its records 206 and
+  207.
 
 ## 2. F-16I Sufa
 
@@ -248,9 +249,9 @@ by the sim; **extend** = existing shared logic grown; **new** = new logic in a R
 
 | # | gap | size | kind | test |
 |---|---|---|---|---|
-| G5 | Selectable scan width (A6 / A3 / A1) and bars (B1–B4), antenna elevation, the cursor's altitude coverage | M | new (`radar.rs`: the scan volume becomes a setting; the hit test reads it) | Rust: a target outside ±10° is found with A6, not with A1; the FCR shows the coverage |
-| G6 | VSR; the (V)9's four-track situation mode (Sufa only) | M | new | Rust: VSR orders by closure; the situation mode keeps four tracks while searching |
-| G7 | ACM patterns 20 / 60 / SLEW / BORE | S | extend | Rust: each pattern's volume locks the target inside it |
+| G5 | Selectable scan width (A6 / A3 / A1) and bars (B1–B4), antenna elevation, the cursor's altitude coverage. **Built 17 Nov (slice 2; R3)** | M | new (`radar.rs`: the scan volume becomes a setting; the hit test reads it) | Rust: a target outside ±10° is found with A6, not with A1; the FCR shows the coverage |
+| G6 | VSR; the (V)9's four-track situation mode (Sufa only). **Built 17 Nov (slice 2; R6, R7)** | M | new | Rust: VSR orders by closure; the situation mode keeps four tracks while searching |
+| G7 | ACM patterns 20 / 60 / SLEW / BORE. **Built 17 Nov (slice 2; R8)** | S | extend | Rust: each pattern's volume locks the target inside it |
 | G8 | HOTAS layer: cursor slew, TMS (bug, lock, drop, AIFF), DMS (formats, SOI), CMS, uncage, DGFT / MSL override, expand; new keys and joystick buttons, listed on the Keys screen and in the notebook (K / Shift+K moved into `modern-iaf/data/keys.json`). **Cursor and TMS built with slice 2, DMS and the SOI with slice 4 (17 Nov); the F-35I's DMS, SOI and display keys with slice 7;** CMS, uncage, DGFT with G20, G26, G17 | M | new (a HOTAS state in Rust, keys in `modern-iaf/data/keys.json`) | `modern-iaf/tests/test_devices.gd` sees the new records; a sim test slews the cursor onto a blip and locks it with TMS up |
 | G9 | GM: DBS1 / DBS2, FZ, CZ, SP. **Built 17 Nov (slice 3)** with STP / TGT, the ground cursor, designation and FTT | S | extend (`radar.rs`, `f16_mfd.gd` `_ground_map`) | Rust: freeze holds the picture; the FCR test reads the legends |
 | G10 | SAR / DBS patch picture (F-16 GM DBS, F-35I ASR) from the terrain and the sim's imagery. **Built 17 Nov (slice 3)** for the F-16 (`radar.rs` `render`); the F-35I's ASR takes it, grey (slice 7, 17 Nov) | M–L | new (picture from the height field, `crates/iaf-avionics/src/heights.rs`) | a picture test: the patch shows the runway of the base under the cursor |
@@ -303,7 +304,7 @@ renders through `tools/godot_window.sh`, with every graphics setting on, from th
 | 2 Sufa radar A-A (built 17 Nov) | scan and bars, VSR, situation mode, ACM patterns with their HUD cues, cursor and TMS (keyboard keys first, §8.3), EXP, the CNTL page, NO RAD; G1's power-on STBY and weight on wheels | G5–G8 | L | `radar.rs`, `f16_mfd.rs` / `.gd`, `modern-iaf/data/keys.json` | modern-iaf/tests/test_sim_fcr.gd: each mode finds, bugs and locks a range target | the FCR in each mode with targets |
 | 3 Sufa radar A-G (built 17 Nov) | GM DBS / FZ / SP / CZ, the ground cursor, designation and FTT, SAR patch, SEA, AGR; a towed hulk and a barge on the range | G9–G12 (AGR) | M–L | `radar.rs`, `heights.rs`, `f16_mfd.gd` | the same test, A-G part | GM, DBS, SAR and SEA pictures |
 | 4 Sufa MFDs (built 17 Nov) | SOI and DMS (keys, §8.3), HSD CNTL / bullseye, SMS profiles and submode menu, the Litening pod, TGP and the GBU-10 / 12 / 16 (§8.2) | G8 (DMS), G14, G15, G24, G25 | M | `f16_mfd.rs` / `.gd`, the sim's pod and laser bomb records | `tests/godot/test_f16_mfd.gd`, a sim TGP run | each format, both MFDs |
-| 5 Sufa rest | DGFT, VVI, ALIGN / RDY, DED pages, TACAN, MAW, CMS programs, AIFF, data link, AWACS | G13, G17–G20, G28–G31 | L (two merges: HUD / nav first, EW / IFF / link second) | `master.rs`, `real_hud/f16.rs`, `start.rs`, `rwr.rs`, `fctrl.rs`, `cockpit3d_display.gd` | Rust tests per gap; a sim run per merge | HUD in DGFT, the DED pages, the MAW cue, AIFF symbols |
+| 5 Sufa rest (built 17 Nov) | DGFT, VVI, ALIGN / RDY, DED pages, TACAN, MAW, CMS programs, AIFF, data link, AWACS | G13, G17–G20, G28–G31 | L (two merges: HUD / nav first, EW / IFF / link second) | `master.rs`, `real_hud/f16.rs`, `start.rs`, `rwr.rs`, `fctrl.rs`, `cockpit3d_display.gd` | Rust tests per gap; a sim run per merge | HUD in DGFT, the DED pages, the MAW cue, AIFF symbols |
 | 6 Barak (built 17 Nov) | its rows of §3 as today's upgraded jet (§8.4), with the Litening pod and laser bombs (§8.2) | B1–B11 | S | data and switches on `Settings.airframe` | the Sufa's tests with the Barak | the Barak's MFDs and HUD |
 | 7 Adir (parts A and B built 17 Nov; part C, the PCD and the stores, 19 Nov: P1, P3, P4, P6–P11, S13, S15, N8; part D the DAS picture on the PCD and in the helmet (P9, G35) and part E the FLC (P12), 19 Nov; part F, the per-bomb PRE pick (S14, G4), built 19 Nov after A61) | SRCH / ASR with the SAR picture, combat ID, TWD with emitters, WPN-A / WPN-S, CNI, portal management (widen a portal over its half, enlarge it over its windows, the bar's SWAP, the 5 preset layouts; the default split is in since 2026-11-17), HOTAS cursor (keys, §8.3), GCAS mark, DAS warning, the SPICE 1000 (§8.6); last and low priority a simple DAS camera picture (§8.5); the self-protection jammer on the Sufa's rule since 25 Nov (G33) | A1–A7, P2, P5, P7–P12, H8, E5 | L (two merges: radar and PCD first, DAS second) | `pcd.gd`, `pcd_formats.gd`, `radar.rs`, `real_hud/f35.rs` | a PCD sim test against range targets | each portal format; the helmet with the GCAS mark |
 | 8 Missiles (built 18 Nov) | the employment flow on all three jets against range targets: select, uncage, lock, SHOOT, launch, post-launch cues, the F-35's bay; values from the existing shared model | G26, G27 | M | `sight.rs`, `missile.rs` (cues only), `real_hud/f16.rs`, `real_hud/f35.rs` | new test_sim_missiles.gd: each jet kills an air target with each of its missiles | the HUD and FCR at SHOOT and after launch |

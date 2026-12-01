@@ -1,7 +1,7 @@
 #import "/modern-iaf/manuals/text/en/f35i/ch2/src.typ": *
 #let caps = (gear_panel: [The gear panel, left of the display.])
 
-This section takes the #jet.name from the pattern to the end of the landing roll. The sim models it in part: the jet and its gear are modelled; the radio calls of the pattern are not. The F-35's approach speeds and landing technique are in its flight manual, which is not public: open. The rules here are the United States Air Force's for the F-35A; the technique is inferred.
+This section takes the #jet.name from the pattern to the end of the landing roll. The sim models it in part: the jet and its gear are modelled; the radio calls of the pattern are in the #other("game", "tower"). The F-35's approach speeds and landing technique are in its flight manual, which is not public: open. The rules here are the United States Air Force's for the F-35A; the technique is inferred.
 
 === Before you begin <landing-before>
 
@@ -30,7 +30,7 @@ The real pilot reports "gear down" to the controller before the jet crosses the 
 
 At night the normal landing is a straight-in approach on instruments#afi[paragraph 3.18.7]. For instrument approaches the F-35A counts as a category E aircraft, the fastest group; a missed approach is flown at 250 kt#afi[paragraph 4.7.2].
 
-#in-sim[The helmet shows the ILS lines of the runway (@navigation). #sym.arrow.r *Keep the flight path marker where the two lines cross.* Not modelled: the calls of the pattern.]
+#in-sim[The helmet shows the ILS lines of the runway (@navigation). #sym.arrow.r *Keep the flight path marker where the two lines cross.*]
 
 === Touchdown and the landing roll <landing-roll>
 

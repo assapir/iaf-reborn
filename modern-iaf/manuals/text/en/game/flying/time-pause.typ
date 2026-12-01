@@ -48,7 +48,7 @@ To leave a flight at any moment:
 
 + Press #keycap("Esc").
 + Select #scr("end_flight").
-  #then[The flight ends, and the #term("Hangar") opens.]
+  #then[The flight ends, and its #term("debrief") opens (@debrief).]
 
 === Ejecting <time-pause-eject>
 
@@ -57,4 +57,4 @@ To leave a flight at any moment:
 + Press #key("Eject (press 3 times)") three times.
   #then[The seat leaves the jet. Every sound and the radio stop. The view stays outside, on the seat and the jet.]
 
-The flight is over, and the Hangar opens. When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection") and the #other("f35i", "ejection").
+The flight is over; its debrief opens 5 seconds later (@debrief). When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection") and the #other("f35i", "ejection").

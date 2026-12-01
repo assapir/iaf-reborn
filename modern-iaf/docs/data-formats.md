@@ -18,7 +18,7 @@ cargo run -p iaf-setup --bin iaf-sim -- all [assets]   # or db / own / fm / airb
 | `iaf-sim missions` | `data/missions/*.json`, the units | `converted/modern-iaf/missions/<id>.json`, `converted/modern-iaf/missions/missionlist.json` (menu id → `[<id>]`) |
 | `iaf-sim airbases` | `data/airbases/*.json`, the terrain's heights (`converted/terrain/israel/`) | `converted/terrain/israel/airbases.json` and `airbases/<base>.png`, `converted/own/iaf.ibx`, `converted/own/terraintype.dat` (§12) |
 | `iaf-sim terrain` | `data/airbases/*.json` (the outlines); `source/dem/` (GLO-30), `source/imagery/sentinel2/` (WorldCover tiles and listings, shared with the original game's imagery setup), `source/imagery/mapi2015/` (the Survey sheets); what is missing in the first two is downloaded into them ([terrain.md](terrain.md) §1.1) | `converted/terrain/israel/` (`L<l>/c_*.jpg`, `L<l>/h_*.png`, `meta.json`, `.work/`) |
-| `iaf-sim own` | `data/sounds/soundprop.json`, `data/sounds/voices.json`, `data/sounds/*.wav`, `data/keys.json`, `data/planes/_shared/cockpit/`, `data/planes/<jet>/cockpit/` | `converted/own/resource/soundfiles/` (`soundprop.trx`, `phrasetemplates.trx`, `phraseparticalsdata.trx`, the clips; other files there are removed), `converted/own/keys.json` ([sound.md](sound.md)), `converted/own/planes/` (the F-16's and the MiG-29A's aircraft descriptors from our models, `shared/extra/models/f16/f16d.glb` and `shared/extra/models/mig29/mig29.glb`), `converted/own/cockpits/<jet>/` (§14) |
+| `iaf-sim own` | `data/sounds/soundprop.json`, `data/sounds/voices.json`, the clips `data/sounds/*.ogg` (with `en/` and `he/`), `data/keys.json`, `data/planes/_shared/cockpit/`, `data/planes/<jet>/cockpit/` | `converted/own/resource/soundfiles/` (`soundprop.trx`, `phrasetemplates.trx`, `phraseparticalsdata.trx`, the clips; other files there are removed), `converted/own/keys.json` and `keys_laptop.json` ([sound.md](sound.md)), `converted/own/planes/` (the F-16's and the MiG-29A's aircraft descriptors from our models, `shared/extra/models/f16/f16d.glb` and `shared/extra/models/mig29/mig29.glb`), `converted/own/cockpits/<jet>/` (§14) |
 | `iaf-sim fm` | nothing: NASA TP-1538 and the public figures are in `crates/iaf-tools/src/sim_fm0.rs` | `converted/own/resource/md/bd.ibx`, `f16.dat`, `f15.dat` ([flight-model.md](flight-model.md)) |
 
 `iaf-sim all` runs db, own, fm, airbases (once the terrain is built: `iaf-sim terrain`) and missions. Nothing is read
@@ -85,7 +85,8 @@ and up by their key ([cockpit.md](cockpit.md) §5.5).
 The three MVP jets: the Sufa (`f16i`, number 1, type 100), the Barak (`f16d`, 2, type 100) and the F-35I (`f35i`,
 3, type 1000). The Sufa and the Barak share the F-16's type code, which the shared code keys the F-16 family on;
 their aircraft definitions tell them apart. The F-15I (`f15i`, 5, type 110) has a record for the plane screen's
-Ra'am card, which is not flyable yet ([front-end.md](front-end.md)). `airframe::id_for(100, …)` picks `f16` or `f16i` by the F-16 switch alone, so the sim's settings set that switch from the player's Objects row's `"airframe"`: `Settings.set_jet(airframe)` in `modern-iaf/sim_settings.gd` (item A1, 2026-11-02). They carry the gun, chaff and flare; the F-35I carries no pylon stores. Their `model`
+Ra'am card, which is not flyable yet ([front-end.md](front-end.md)). `airframe::id_for(100, …)` picks `f16` or `f16i` by the F-16 switch alone, so the sim's settings set that switch from the player's Objects row's `"airframe"`: `Settings.set_jet(airframe)` in `modern-iaf/sim_settings.gd` (item A1, 2026-11-02). They carry the gun, chaff and flare; the F-35I's pylon stores are its two bay AIM-120s (below). The F-15C (`f15c`, 4,
+type 110) has a record for the Baz's card, which is not flyable yet either. The jets' `model`
 is empty: the player's jet is drawn from its aircraft definition, and the sim's own model index comes later.
 
 **The F-16s' loadout (2026-11-08).** The Sufa and the Barak carry an AIM-9M on each wingtip rail, stations 1 and 9
@@ -210,7 +211,7 @@ edge from the cockpit. Looking back right from the Sufa's 3D cockpit at Ramon:
 |---|---|
 | ![The Sufa's right wing seen from the cockpit, its wingtip rail empty](pictures/loadout/sufa_look_back_before.jpg) | ![The same view with AIM-9Ms on the wingtip rail and the two outer pylons and the tank beside the fuselage](pictures/loadout/sufa_look_back_after.jpg) |
 
-Example, `modern-iaf/data/db/units/f16i.json`:
+Example, parts of `modern-iaf/data/db/units/f16i.json`:
 ```json
 {
   "id": "f16i",
@@ -280,7 +281,7 @@ Example, `modern-iaf/data/db/units/f16i.json`:
 | `power`, `blast_m` | the warhead on our damage scale (§6) and the blast's zero-damage edge; a physical missile's proximity fuze fires within `blast_m` (docs/real-weapons.md §2.5) |
 | `empty_kg` | a tank's own empty weight: with the stores weight fix (the sim's) it loads the jet beside the tank's fuel until the tank is jettisoned (`stores.rs`) |
 | `drag` | the carriage drag on the jet |
-| `motion` | the weapons.ibx fields of its section (`_velocityJump`, `_absAcceleration`, `_reactionTime`, `_fireReleaseInterval`…, docs/weapons.md); a field left out takes the reader's default. Ours: `burn`, which `missile.rs` reads as Weapon data Real's burn (the zone from the distance really travelled); the physical missile's `_motorThrust` (N), `_motorBurn` (s), `_launchKg`, `_propellantKg`, `_diameterM`, `_dragScale`, `_maxTime` (s), `_maxG`, `_navConstant`, `_thrustVector` (1: thrust-vector control), `_loft` (1: lofts on long shots, docs/real-weapons.md §2.4), which replace the chase motion (docs/real-weapons.md §2.1) |
+| `motion` | the weapons.ibx fields of its section (`_velocityJump`, `_absAcceleration`, `_reactionTime`, `_fireReleaseInterval`…, docs/weapons.md); a field left out takes the reader's default. Ours: `burn`, which `missile.rs` reads as Weapon data Real's burn (the zone from the distance really travelled); the physical missile's `_motorThrust` (N), `_motorBurn` (s), `_launchKg`, `_propellantKg`, `_diameterM`, `_dragScale`, `_maxTime` (s), `_maxG`, `_navConstant`, `_thrustVector` (1: thrust-vector control), `_loft` (1: lofts on long shots, docs/real-weapons.md §2.4), `_decoyReject` (the seeker's rejection of decoys and jamming, 0 none to 1 all, `ecm.rs`), which replace the chase motion (docs/real-weapons.md §2.1) |
 | `range_km`, `min_range_km`, `ceiling_m`, `floor_m`, `speed_ms`, `mach`, `g_limit`, `warhead_kg` | the weapon's own figures (range, altitudes, speed, g limit, warhead), checked for sources, not compiled |
 | `sim` | optional: the `modern_weapons.gd` record (its id) the sim flies in this store's place, built on its base record (the AIM-9X's 1001, the Python 5's 1002, the GBU-31's 1003, the GBU-38's 1006, the GBU-39's 1007, the SPICE 1000's 1009, the SPICE 2000's 1011, the Delilah's 1012: the GPS class, its cruise as a long glide); the loadout editor hands it to the flight (`loadout::sim_load`) |
 | `role` | optional, `"ground"`: an air-to-ground store whose `kind` the engine has no better word for (the Delilah, a cruise missile, compiled as a bomb); the briefing's inventory lists it under air-to-ground |
@@ -305,7 +306,7 @@ generation-0 weapon of that code has its own; two weapons on one section are ref
 through `weapon_db.gd`, which takes weapons.ibx under `Settings.own_dir()`: `converted/own/` in the sim (item A1),
 the install in the original game.
 
-Example, `modern-iaf/data/db/weapons/aim-9m.json`:
+Example, parts of `modern-iaf/data/db/weapons/aim-9m.json`:
 ```json
 {
   "id": "aim-9m",
@@ -313,11 +314,11 @@ Example, `modern-iaf/data/db/weapons/aim-9m.json`:
   "name": "AIM-9M",
   "kind": "ir_missile",
   "generation": 3,
-  "model": "",
+  "model": "weapons/aim9/aim9_m.gltf",
   "kg": 86,
   "power": 400,
   "blast_m": 9,
-  "drag": 0,
+  "drag": 1.8,
   "motion": {
     "_chaseType": 2.0,
     "_absAcceleration": 120.0,
@@ -331,7 +332,7 @@ Example, `modern-iaf/data/db/weapons/aim-9m.json`:
     "kg": "ds-aim9",
     "power": "inferred",
     "blast_m": "ds-aim9",
-    "drag": "open",
+    "drag": "w-aim9, inferred",
     "motion._chaseType": "inferred",
     "motion._absAcceleration": "inferred",
     "motion._spiralAccelBeta": "inferred, ds-aim9",
@@ -346,7 +347,6 @@ Example, `modern-iaf/data/db/weapons/aim-9m.json`:
     "generation": "the third generation (weapons.ibx's generations: 1983-1995)",
     "power": "one hit destroys a fighter of strength 300 (our damage scale)",
     "blast_m": "the AIM-9A / B's effective kill radius, about 9 m (the AIM-9M's is not published)",
-    "drag": "carriage drag: none until a source gives one",
     "motion._chaseType": "2 = proportional navigation",
     "motion._absAcceleration": "Mach 0.7 to Mach 2.5 in about 5 s of motor burn (the burn time is open)",
     "motion._spiralAccelBeta": "top speed a / beta = Mach 2.5 (851 m/s): 120 / 851",
@@ -355,7 +355,8 @@ Example, `modern-iaf/data/db/weapons/aim-9m.json`:
   },
   "footnotes": {
     "ds-aim9": "designation-systems.net, \"Raytheon AIM-9 Sidewinder\" (AIM-9L / M 86 kg, Mach 2.5+; AIM-9A / B effective kill radius about 9 m), https://www.designation-systems.net/dusrm/m-9.html",
-    "f16net": "F-16.net, \"AIM-9 Sidewinder\" (AIM-9L / M / P 17.7 km), https://www.f-16.net/f-16_armament_article1.html"
+    "f16net": "F-16.net, \"AIM-9 Sidewinder\" (AIM-9L / M / P 17.7 km), https://www.f-16.net/f-16_armament_article1.html",
+    "w-aim9": "Wikipedia, \"AIM-9 Sidewinder\" (0.127 m body diameter), https://en.wikipedia.org/wiki/AIM-9_Sidewinder"
   }
 }
 ```
@@ -369,7 +370,7 @@ Example, `modern-iaf/data/db/weapons/aim-9m.json`:
 | `title`, `win`, `lose` | `{"en", "he"}`; the English title and win / lose texts fill the misc header, all three go to the compiled file's own `sim` key |
 | `briefing` | the briefing's text ([front-end.md](front-end.md) §10), to the compiled file's `sim` key: `purpose` (`{"en", "he"}`, two or three lines; a training mission's "what you will learn") and `how` (`[{"en", "he", "at", "switches"}]`, at least one: the explanation of what to do and how, a paragraph each; `at`, optional, the place it is done at, `start` (the parking spot), `hold` (the holding point) or `lineup`, the briefing map's pins from it on, a paragraph without one done where the one before it was; `switches`, optional, start-up step ids whose switch pictures follow it). In the texts `{key:<record>}` is a key of `data/keys.json` as bound, `{key:<record>:<pick>}` with the radio menu's number after it, `{runway}`, `{tolerance}` and `{minutes}` the mission's runway, `heading_tolerance_deg` and `time_budget_s` in minutes. The compiler refuses a missing language, an unknown place or step |
 | `category`, `time`, `wind_kt`, `wind_from` | the misc header: category, start time `HH:MM`, wind (`wind_kt` 0, 10, 15 or 20, the tower's winds; the compiler refuses another speed). A wind from more than 90° off the mission's `runway` turns the base to that runway's other end ([../../docs/autopilot.md](../../docs/autopilot.md) §2.4) |
-| `start` | the player's flight (Kidon 1): `unit`, `count` (1 to 4; three or four only at a parking start on the base's spots for the unit, Kidon 1-1 on the first, Kidon 1-2, 1-3 and 1-4 on the next in the base's `data/parking.json` order, [ai-plan.md](ai-plan.md) F1; a pair elsewhere has its wingman 50 m off the leader's left), `task` (optional, below), `base` (the airbase file's English name without " Airbase": "Ramon", "Ramat David", "Hatzerim", "Nevatim"), `elevation_m` (the altitude when the terrain is not built), and `at`: `"parking"` (the base's parking spot for `unit`, §10; or a spot of its own with `lat`, `lon`, `heading` true), or `"runway"` with `runway` (a designator end, "25R"); `pairs` (optional, true: the flight takes off in pairs, #2 beside #1 and #4 beside #3, [../../docs/ai.md](../../docs/ai.md) §8.7; two jets or more) and `seat` (optional, 1 to `count`, default 1: the player's number in the flight; at 2 or more an AI jet leads it, Kidon 1-1, and the player flies in its slot) |
+| `start` | the player's flight (Kidon 1): `unit`, `count` (1 to 4; three or four only at a parking start on the base's spots for the unit, Kidon 1-1 on the first, Kidon 1-2, 1-3 and 1-4 on the next in the base's `data/parking.json` order, [ai-plan.md](ai-plan.md) F1; a pair elsewhere has its wingman 50 m off the leader's left), `task` (optional, below), `base` (the airbase file's English name without " Airbase": "Ramon", "Ramat David", "Hatzerim", "Nevatim", "Tel Nof"), `elevation_m` (the altitude when the terrain is not built), and `at`: `"parking"` (the base's parking spot for `unit`, §10; or a spot of its own with `lat`, `lon`, `heading` true), or `"runway"` with `runway` (a designator end, "25R"); `pairs` (optional, true: the flight takes off in pairs, #2 beside #1 and #4 beside #3, [../../docs/ai.md](../../docs/ai.md) §8.7; two jets or more) and `seat` (optional, 1 to `count`, default 1: the player's number in the flight; at 2 or more an AI jet leads it, Kidon 1-1, and the player flies in its slot) |
 | `lead_plan` | an AI lead's orders (`start.seat` 2 or more): `[{"wp", "order"}]`, each given once the lead has passed route point `wp` (from 0): a shape (`fingertip`, `line_abreast`, `trail`, `echelon_right`, `echelon_left`, `diamond`, `vic`, `delta`), `rejoin`, `close_up`, `spread_out`, `tac_right`, `tac_left`, `in_place_right`, `in_place_left` ([training.md](training.md) §16.8) |
 | `route` | the player's waypoints: `lat`, `lon`, `alt_m`, and `speed_kmh` or `t_s`; `"target": true` marks the target steerpoint (action 5: the GPS bombs' PRE target without one set before the flight, [avionics-plan.md](avionics-plan.md) G4). `agl_ft`, optional, marks a low-level leg's steerpoint and its height above the ground (the course's low-level items, [training.md](training.md) §16.10; not compiled). The compiled waypoint holds the planned arrival time in sim seconds (docs/ai.md §7.2): `t_s`, else the time from the flight's start along the legs at each point's speed. No route gives set_flight's one point 20 km ahead |
 | `weather` | optional: the mission's own weather, `clear`, `light` or `heavy` (rain and its cloud deck, [../../docs/rendering.md](../../docs/rendering.md) §10), compiled into misc `weather`; without it the mission flies dry. The compiler refuses another |
@@ -429,7 +430,7 @@ sim's own (the user's decision of 17 Nov 2026, avionics-plan.md §8, item 1); no
   MiG-29 hulk towed on a ground route (the radar's GMT mover).
 - **Enemy ground targets** (`target_t72.json`, `target_ural.json`): a T-72 tank and a Ural-4320 truck (class
   `vehicle`, type −1, no brain), drawn with our models (`"model"`: their `res://shared/extra/models/…` file, which
-  `Gltf.objects_path` takes as it is; [../../docs/credits.md](../../docs/credits.md)). No mission places them yet.
+  `Gltf.objects_path` takes as it is; [../../docs/credits.md](../../docs/credits.md)). The Ovda range (§5.2) places them: the T-72 as its bull, the Urals as its strafe row.
 - **Sea target** (`target_barge.json`): class `ship` (15, a boat, which the radar's SEA mode lists), the MiG-29 hulk
   on a target barge, towed off the coast as each range's Target 6 (docs/radar.md §9.7). The repo has no ship model,
   so the barge is not drawn.
@@ -460,7 +461,7 @@ stands on its base's parking spot for its unit (B2b, 2026-11-03; [airbases.md](a
 one point 10 km beyond the runway's far end, 900 m above the field. Their pass rules are in `training`
 ([training.md](training.md)).
 
-Example, `modern-iaf/data/missions/ramon_takeoff.json`:
+Example, parts of `modern-iaf/data/missions/ramon_takeoff.json`:
 ```json
 {
   "category": "training",
@@ -471,28 +472,26 @@ Example, `modern-iaf/data/missions/ramon_takeoff.json`:
     "unit": "f16i",
     "base": "Ramon",
     "at": "parking",
-    "lat": 30.7699701,
-    "lon": 34.6595291,
-    "heading": 337,
     "elevation_m": 648
   },
   "flights": [],
   "targets": [],
   "sam_sites": [],
   "sources": {
-    "start.lat": "osm-apron",
-    "start.lon": "osm-apron",
-    "start.heading": "inferred",
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
     "start.elevation_m": "oa",
-    "route": "inferred"
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.heading_tolerance_deg": "inferred",
+    "training.end_hold_s": "inferred"
   },
   "notes": {
-    "start": "the centre of an apron by the runways until B2 gives the base's real parking spots",
-    "start.heading": "facing the nearest runway",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
     "route": "the departure point: 10 km beyond runway 25R's far end on its heading, 900 m above the field"
   },
   "footnotes": {
-    "osm-apron": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright: aeroway=apron way 1496591869 (its centre, Overpass API, 2026-11-02), https://www.openstreetmap.org/way/1496591869",
     "oa": "OurAirports, airports.csv (public domain; LLRM elevation 2126 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
   },
   "id": "ramon_takeoff",
@@ -634,7 +633,7 @@ item also holds `"osm"`, its element (`"way/188475529"`).
 | `holding_positions` | `osm`, `lat`, `lon` |
 | `aprons`, `shelters` | `osm`, `polygon`; a shelter's `kind` is `hangar` (OSM hangar) or `shelter` (OSM bunker) |
 | `tower` | `lat`, `lon`, or null (`sources.tower` "open") |
-| `lights` | PAPI / approach lights: `kind`, `osm`, `lat`, `lon` (none in OSM at the four bases) |
+| `lights` | PAPI / approach lights: `kind`, `osm`, `lat`, `lon` (none in OSM at the five bases) |
 | `parking` (in `modern-iaf/data/parking.json`, by ICAO code) | the start-up spots, a unit's leader first, then its wingmen: `unit` (a unit id, `f15i` for the F-15I), `lat`, `lon`, `heading` (the nose), `source`; or instead of the place `shelter`, the `ref` of a shelter row of the base's furniture file (`data/furniture/<icao>.json`): the jet starts at the shelter's middle, nose to its door, and the furniture's parked jet there is left out ([airbases.md](airbases.md) §5). The missions step reads the furniture files for that. Their own file since 2026-11-17: the theatre's stamp hashes the airbase files, and a moved spot leaves the theatre as built. An airbase file written before then holds the spot of that time under `parking`; `sim_bases::load` takes parking.json's |
 | `sources`, `footnotes` | the base's own sources and the full citations |
 
@@ -737,15 +736,16 @@ The first drafts are the threat set of [threats.md](threats.md) §6, listed with
 
 ## 12. The compiled airbases (`iaf-sim airbases`)
 
-`crates/iaf-tools/src/sim_bases.rs` turns the four files of §10 into the three shapes the shared readers take. Every
+`crates/iaf-tools/src/sim_bases.rs` turns the five files of §10 into the three shapes the shared readers take. Every
 place is UTM 36N metres (the theatre's world X / Y), every heading the grid's (clockwise from grid north; the true
 heading turned by the meridian convergence, about 1° over Israel). Each base has an iaf.ibx section name, which is
-also its `airbases.json` name: Ramon `Ramon`, Ramat David `David` (the original's names for these two), Hatzerim
-`Hatzerim`, Nevatim `Nevatim` (appended to `iaf_flight::airbase::SECTIONS`; the original's file has neither, so the
-original game reads the same ten bases as before).
+also its `airbases.json` name: Ramon `Ramon`, Ramat David `David`, Tel Nof `TelNof` (the original's names for these
+three), Hatzerim `Hatzerim`, Nevatim `Nevatim` (appended to `iaf_flight::airbase::SECTIONS`; the original's file has
+neither, so the original game reads its own ten bases).
 
 **Take-off end and lineup (inferred).** Each base takes off from one runway end: Ramon 25R, Ramat David 27, Nevatim
-26L (the missions' runways), Hatzerim 28L (its longest runway, into the prevailing westerly wind). A lineup point lies
+26L (the missions' runways), Hatzerim 28L (its longest runway, into the prevailing westerly wind), Tel Nof 33L (into
+the prevailing westerly wind; `sim_bases::BASES`). A lineup point lies
 on the centreline 100 m past the declared runway's start (`runway_start_m`, airbases.md §4) of its end.
 
 **`converted/own/iaf.ibx`**: one section per base, the keys `iaf_flight::airbase::Airbase::from_section` and the
@@ -759,7 +759,7 @@ their defaults without one). Nothing in it comes from the original's file: its k
 | `RunwayNumber` | the take-off grid heading, whole degrees (the reader truncates; written rounded) |
 | `GlidePath` | ours: the ILS glide path's angle above the horizon, 3° at every base (`sim_bases::GLIDE_PATH_DEG`; the usual ILS glide path[^aim-gs]; inferred for these bases, whose data has no ILS). The HUD's ILS lines, the ADI's ILS bars and the training's glide slope grade centre on it (`iaf_flight::airbase::ils`); the original's file has no `GlidePath`, and there the exe's 5° stays |
 | `PatternSide`, `PatternSideOpposite` | ours: the traffic circuit's side from the take-off end and from the other end, `L` or `R` (§10a). LandingCL mirrors its points on an `R` end (`iaf_flight::airbase::Airbase::pattern_right`, [training.md](training.md) §14.1); the original's file has none, and there the exe's left-hand circuit stays |
-| `RunwayDesignator`, `RunwayDesignatorOpposite` | ours: the take-off end's designator ("26L") and the other end's, the ones painted on the runway and on the signs (§10 `designators`). The tower says these (the opposite one when it turns the runway into the wind); without them it says RunwayNumber / 10, which at Nevatim (256°) gave "25" for the runway marked "26L" (fixed 2026-11-13) |
+| `RunwayDesignator`, `RunwayDesignatorOpposite` | ours: the take-off end's designator ("26L") and the other end's, the ones painted on the runway and on the signs (§10 `designators`). The tower says these (the opposite one when it turns the runway into the wind); without them it says RunwayNumber / 10 (at Nevatim's 256°, "25" for the runway marked "26L") |
 | `TaxiWayPtsFrom`, `FromTaxiPtX<i>`, `FromTaxiPtY<i>`, `FromTaxiPtHdg<i>` | departure of the first spot: from its way out (the hub) along the taxiways to the take-off end's runway start, then the lineup; each point's heading is its leg's. The readers of one path take it (the radio's holding point, the tests) |
 | `TaxiWayPtsTo`, `ToTaxiPtX<i>`, `ToTaxiPtY<i>`, `ToTaxiPtHdg<i>` | arrival of the first spot: from 100 m past the other end's runway start (where a jet that landed rolls out) along the taxiways to its way out |
 | `HangarsNum`, `HangarPtX<i>`, `HangarPtY<i>`, `HangarPtHdg<i>` | the parking spots (§10 `parking`, in the file's order), the nose's heading |
@@ -771,8 +771,7 @@ The taxi paths follow the shortest way on the OSM taxiway network (Dijkstra; way
 and along each runway between the taxiway points that lie on it: at Ramat David the taxiways meet only through the
 runways), thinned to the points that turn by more than 8 m (Ramer–Douglas–Peucker). A metre along a runway counts as
 four (`RUNWAY_TAXI_COST`, inferred, 2026-11-15): the departure keeps to the taxiways to the runway's start and crosses
-a runway rather than back-taxi on it. Before, Ramon's departure joined 07L/25R 1 km from the 07L end and back-taxied
-1.7 km to 25R's start, Tel Nof's and Ramat David's back-taxied on their take-off runway too.
+a runway rather than back-taxi on it.
 
 **`converted/terrain/israel/airbases.json`**: `{"bases": [...]}` in the shape `iaf-terrain airbases` writes for the
 original (`airbases.gd`, `airbase_lights.gd`, the tower's wind turn), found through `Settings.airbases_file()`:
@@ -800,8 +799,7 @@ the rest of each base's paved surface (taxiways, aprons, shelters' pads, stopway
 an 8 m grid, a cell paved when any of its pixels is; and the AI's taxi paths of every parking spot, 23 m wide, where
 OpenStreetMap maps no taxiway along them, as a spot's way out to its lane) with no flag (0x0: not land, so not the rough ground that
 destroys a jet rolling faster than 25.7 m/s; not runway, which the runways alone carry); land (0x1) elsewhere. Two
-equal sibling leaves are written as one. 13.4 MB, 429,000 nodes (the reader stops at a million; 3.7 MB before the
-coastline and the paved surface). GLO-30's missing tiles (open sea) are 0 m in the terrain's height nodes, so they
+equal sibling leaves are written as one. 14.9 MB (as built on 2026-11-30; the reader stops at a million nodes). GLO-30's missing tiles (open sea) are 0 m in the terrain's height nodes, so they
 count as sea; a cell outside every height node counts as land.
 
 The coastline and the inland water are cut from the OpenStreetMap extracts `sim_coast::water_extracts` lists (Israel and Palestine's

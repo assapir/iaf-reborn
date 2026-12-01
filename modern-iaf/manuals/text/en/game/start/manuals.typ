@@ -23,4 +23,4 @@ Where this manual refers to a jet's procedure, it links to the section of each j
   #then[The manual opens in the system's PDF viewer.]
 + Select #scr("back") or press #keycap("Esc") to go back to the Hangar.
 
-A manual whose file is missing is greyed. The manuals are in English in both of the game's languages (@language).
+A manual whose file is missing is greyed. The flight manuals are in English in both of the game's languages; with the game in Hebrew, the game manual opens in Hebrew (@language).

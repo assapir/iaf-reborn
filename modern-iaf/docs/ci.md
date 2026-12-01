@@ -11,10 +11,10 @@ to add. The recommendation (§5) is in the workflow since 2026-11-09 (§6). The 
 
 | job | systems | covers the sim? |
 |---|---|---|
-| lint: `cargo fmt --check`, clippy `-D warnings`, gdformat and gdlint on every tracked `.gd`, `tools/doclint.py` | Linux | yes: the sim's Rust (`iaf-sim`, `sim_*.rs`), every `.gd` under `modern-iaf/` and `shared/`, and the docs under `modern-iaf/docs/` |
-| rust: `cargo test --workspace` | Linux, macOS, Windows | yes: the `sim`, `sim_bases`, `sim_cockpit` tests compile `modern-iaf/data/` into a temporary folder and need no assets |
-| godot: build the extension, install Godot 4.7.2, import and parse-check `iaf-reborn`, 6 Godot tests | Linux, macOS, Windows | partly: `shared/` is parse-checked through `iaf-reborn`; `modern-iaf/` is neither imported nor parse-checked |
-| godot-sweep: every `tests/godot/test_*.gd` | Linux, macOS, Windows | no: `modern-iaf/tests/` is not in the sweep |
+| lint: `cargo fmt --check`, clippy `-D warnings`, gdformat and gdlint on every tracked `.gd`, `tools/doclint.py`, `tests/test_flight_timeline.py` | Linux | yes: the sim's Rust (`iaf-sim`, `sim_*.rs`), every `.gd` under `modern-iaf/` and `shared/`, and the docs under `modern-iaf/docs/` |
+| rust: `cargo test --workspace --no-fail-fast` | Linux, macOS, Windows | yes: the `sim`, `sim_bases`, `sim_cockpit` tests compile `modern-iaf/data/` into a temporary folder and need no assets |
+| godot: build the extension, install Godot 4.7.2, import and parse-check `iaf-reborn` and `modern-iaf`, `tools/check_uids.sh`, 8 Godot tests without data (`tools/ci_godot_tests.sh`) | Linux, macOS, Windows | yes: `modern-iaf/` is imported and parse-checked; `modern-iaf/tests/test_converted_gate.gd` and `test_setup_wizard.gd` are required |
+| godot-sweep (informational: on main, by hand, nightly, or a push whose message holds `[sweep]`): every `tests/godot/test_*.gd` and `modern-iaf/tests/test_*.gd` | Linux, macOS, Windows | yes: the sim's tests run in `modern-iaf` |
 
 ## 2. Each check without assets
 
@@ -34,7 +34,7 @@ to add. The recommendation (§5) is in the workflow since 2026-11-09 (§6). The 
   (`godot --headless --path modern-iaf --import`) and one more parse step.
 - **The sim's Godot tests.** `modern-iaf/tests/test_m0_boot.gd` and `test_mvp.gd` fly on the built theatre (the
   terrain, the airbases); with no assets they cannot fly. `test_front_end.gd` and `test_devices.gd` start the front
-  end, which reads the compiled missions; whether they finish with no assets is open until one CI run shows it.
+  end, which reads the compiled missions; with no assets they print `NEEDS DATA` (§6).
 
 ## 3. Runners
 

@@ -74,8 +74,7 @@ counter is not on the photos (open whether the real jet has one).
 
 A narrow stack under the PCD's centre: a strip of six controls across its top, then three radio knobs and a toggle on
 the left half and the SFD on the right half; a handle at its foot. About 0.19 m wide (measured on a simulator photo
-with its camera solved, round 6, 2026-11-17; inferred from a simulator photo[^usersim]); ours 0.20 m (0.27 m until
-then), its standby display 62 × 49 mm (84 × 66 mm until then).
+with its camera solved, round 6, 2026-11-17; inferred from a simulator photo[^usersim]); ours 0.20 m, its standby display 62 × 49 mm.
 
 | ID | Label as printed | Kind | Positions | Latch | What it does | Place | Conf. | Sources |
 |---|---|---|---|---|---|---|---|---|
@@ -114,12 +113,10 @@ lamps[^cf1]. A simulator cab shows it as a deep dark box over the PCD, with two 
 side of the centre (inferred from a simulator photo[^usersim]). Measured on that photo with its camera solved
 (round 6, 2026-11-17; docs/f35i.md §4.1 "Display and hood"): a thin lip on the glass's top edge, flush with the
 display's face; a chamfer rising 2.3 cm over 7 cm, then a level deck to 0.18 m back; 0.60 m wide at the lip, 0.36 m at
-its far edge; light flanks falling from its sides to the columns. Ours since round 6 as measured, six slots each side,
-a dark matte blue-grey as the in-flight frames show it (docs/f35i.md §4.1); the view over it 13.3° under the eye. Rounds
-4–5: a 0.74 m box with a 3 cm rear face standing proud of the display, its top falling 1 in 4 (16–17°). Past the PCD's
+its far edge; light flanks falling from its sides to the columns. Ours as measured, six slots each side,
+a dark matte blue-grey as the in-flight frames show it (docs/f35i.md §4.1); the view over it 13.3° under the eye. Past the PCD's
 ends its sides fall outboard to the side panels' columns (the simulator photo and the real jet's photo from behind
-the seat[^cf1]); nothing stands beside the PCD (ours had grey cheeks there until round 5, 2026-11-17, removed after
-the user's "they don't exist").
+the seat[^cf1]); nothing stands beside the PCD (the user, 2026-11-17: "they don't exist").
 
 ### 2.4a The PCD unit's shape
 
@@ -134,15 +131,14 @@ foreshortens the height): the unit about 1.1 times the gap between the side pane
 from a simulator photo): the dark frame about 4.5 cm beside the glass (3.2 cm left, 5.9 cm right), its top outer
 corners rounded, its sides tapering in over the lower part, 1.3 cm under the glass, the hood's lip on the glass's top
 edge; past the frame no panel, only the hood's flanks and the columns. The lean cannot be read off the photo (every
-lean from 10° to 26° fits with the camera moved). Ours since round 6: the frame 4.5 cm beside the glass with 1.2 cm
+lean from 10° to 26° fits with the camera moved). Ours: the frame 4.5 cm beside the glass with 1.2 cm
 rounded top corners, tapering in 1.6 cm over its lower 9.5 cm, 1.3 cm under the glass, 3.8 cm proud of a face that
-reaches 1 cm past it, leaning with the panel at 18°. Round 5: a 14 mm bezel, the corners cut 3.4 × 1.8 cm, the face
-0.40 m out.
+reaches 1 cm past it, leaning with the panel at 18°.
 
 The split of its glass in the simulator photo: a narrow bar along the top; the left half one large portal (the round
 tactical picture, its tabs along its foot); the right half two portals side by side over four small windows[^usersim].
 This matches LM's layouts of 4 portals over 8 secondary windows, a portal widened over its half and enlarged over its
-windows (docs/real-mfd.md "Layout"). Ours draws this split by default (since 2026-11-17). Cautions and warnings show on the PCD (ICAWS) and the helmet, with spoken cues[^lmpcd][^usmc]. No
+windows (docs/real-mfd.md "Layout"). Ours draws this split by default. Cautions and warnings show on the PCD (ICAWS) and the helmet, with spoken cues[^lmpcd][^usmc]. No
 master caution or fire lamp was found on any photo (open whether one exists).
 
 ### 2.5 Left console and wall

@@ -29,4 +29,4 @@ The same row is in the settings that the pause menu opens, so you can switch dur
 
 - *The warning voice.* The jet's own warning voice speaks English in both languages.
 - *The cockpit.* The labels of the switches and the displays are the real jets', in English.
-- *The manuals.* The four manuals are PDF files in English (@manuals).
+- *The flight manuals.* The three jets' manuals are PDF files in English. The game manual has a Hebrew edition, which the game opens in Hebrew (@manuals).

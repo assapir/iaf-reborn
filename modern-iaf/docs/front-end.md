@@ -6,8 +6,8 @@ on (the left / right in English, the right / left in Hebrew); debrief record = t
 
 The front end (item [E2](plan.md#e2-the-front-end)) is the sim's main scene, `modern-iaf/main.tscn`. `./start-modern-iaf` opens it.
 It builds the round-3 design the user approved on 3 November 2026: one screen per step, in Hebrew and English, with the
-Heebo font. Since 13 November 2026 it wears the roundel-blue theme (§4) and opens on the Hangar (§12), the first screen
-of the menu redesign the user approved then (A25).
+Heebo font. It wears the roundel-blue theme (§4) and opens on the Hangar (§12), the first screen of the menu redesign
+the user approved on 13 November 2026 (A25).
 
 ```sh
 ./start-modern-iaf                     # the Hangar (the first start: the Pilot screen makes the profile first)
@@ -44,7 +44,7 @@ the line or the theme changes.
 | Pilot log | the Pilot screen → Pilot log: every attempt, newest first, its day as the debrief writes it and the time ("2 Nov 2026 · 08:14", "2 בנובמבר 2026 · 08:14"); two filters, a jet and a mission (those flown, "All jets" / "All missions" first; with a jet picked, only its missions; a filter the pilot's log does not hold, kept from another pilot, falls back to All); a row opens its debrief; the footer's Back (Esc) to the Pilot screen | ![Pilot log](pictures/front-end/log_en.webp) | ![Pilot log, Hebrew](pictures/front-end/log_he.webp) |
 | More stats | the Pilot screen → More stats (every combat flight; a debrief's More stats shows that flight): air kills and ground targets by type, the weapons fired and their hits (missiles, bombs, the gun's rounds), the jets lost by cause as counts, how many of them were the flight's other jets, the ejections; from the Pilot screen also each combat flight; the footer's Back (Esc) (§3) | ![More stats](pictures/front-end/more_stats_en.webp) | ![More stats, Hebrew](pictures/front-end/more_stats_he.webp) |
 | Manuals | the four manuals' list ("מדריכים" in Hebrew; [manuals.md](manuals.md)); with the game in Hebrew the game manual's row opens its Hebrew edition (`manuals.json` `of`, `lang`), the jets' rows the English manuals, and the line under the title says so; the Hangar's foot opens it, a row opens its PDF in the system's PDF viewer (`OS.shell_open`; the PDFs of a source checkout, `modern-iaf/manuals/pdf/`), a row whose file is missing is greyed; the footer's Back (Esc) | ![Manuals](pictures/front-end/manuals_en.webp) | ![Manuals, Hebrew](pictures/front-end/manuals_he.webp) |
-| Attributions | the game's version under the title ("Version 0.2.0-nightly.…", "dev" in the checkout; docs/release.md §3); the setup wizard's list of sources and licences, the jet models with them; the Hangar's foot opens it ("קרדיטים ורישיונות" in Hebrew); the arrows and Page Up / Down scroll it (Down at its end reaches Back), and with the focus the list wears the rows' accent ring (look.gd `ListScroll`; none until 2026-11-16); the footer's Back (Esc) | ![Attributions](pictures/front-end/credits_en.webp) | ![Attributions, Hebrew](pictures/front-end/credits_he.webp) |
+| Attributions | the game's version under the title ("Version 0.2.0-nightly.…", "dev" in the checkout; docs/release.md §3); the setup wizard's list of sources and licences, the jet models with them; the Hangar's foot opens it ("קרדיטים ורישיונות" in Hebrew); the arrows and Page Up / Down scroll it (Down at its end reaches Back), and with the focus the list wears the rows' accent ring (look.gd `ListScroll`); the footer's Back (Esc) | ![Attributions](pictures/front-end/credits_en.webp) | ![Attributions, Hebrew](pictures/front-end/credits_he.webp) |
 | Hangar without data | a fresh install before `./modern-iaf-setup` (no missions built): the card says what is missing and the command (`./modern-iaf-setup`; Windows `.\modern-iaf-setup.ps1`) under the facts; Fly greyed and out of the focus, the picked jet focused; the F-16s' still pictures (§12) | ![Hangar without data](pictures/front-end/nodata_hangar_en.webp) | ![Hangar without data, Hebrew](pictures/front-end/nodata_hangar_he.webp) |
 | Loadout | Edit on the briefing's Arming summary (§10.1): the jet from beneath with a callout per station, the loadouts (the mission's, the pilot's saved ones), the take-off weight and the stores; Reset to the mission's, Briefing, Fly | ![Loadout](pictures/front-end/loadout_f16i_en.webp) | ![Loadout, Hebrew](pictures/front-end/loadout_f16i_he.webp) |
 | Missions without data | the same note under the title, every section greyed; the Hangar crumb focused | ![Missions without data](pictures/front-end/nodata_missions_en.webp) | ![Missions without data, Hebrew](pictures/front-end/nodata_missions_he.webp) |
@@ -58,21 +58,16 @@ At a training mission's goal the flight pauses under a panel in the pause menu's
 
 The panel waits until the radio has said every line already queued (the tower's last answer), so the pause never cuts
 a voice; the flight runs on meanwhile. The pilot's notebook (H) and the radio menu are put away when the panel opens.
-A fail ends the flight about 5 s later into its debrief, the reason first, with nothing over the view meanwhile (the
-fail banner went on 2026-11-25: only radio over the flight; [training.md](training.md) §9).
+A fail ends the flight about 5 s later into its debrief, the reason first, with nothing over the view meanwhile (only
+radio over the flight, the user 2026-11-25; [training.md](training.md) §9).
 
 Over a flight, Esc opens the pause menu: the mission and the jet flown ("Take-off · F-16I Sufa"), then Continue the
 flight, Settings, End the flight, Quit to desktop ("יציאה לשולחן העבודה"; it asks "Quit the sim?" first; the user,
 2026-11-17: "we don't have a quit button"). It is laid out on the
 front end's canvas scaled to the window and centred by a container, so it sits in the middle at any window size and in
-either language (the Mac run of 2026-11-08: in Hebrew in a 2560 × 1440 window the overlay mirrored its own position
-by its unscaled width and sat off the right edge, its buttons' labels outside the screen). Ending a training flight
+either language. Ending a training flight
 scores it as it stands and opens its debrief; a flight that was not scored goes back to the Hangar. The sheet shows only
 the record's `checks` ([training.md](training.md) §4); every other number stays in the record file.
-
-| the Hebrew pause menu before the fix (2026-11-08) | after |
-|---|---|
-| ![The pause menu shifted left, the dim cut off at the right](pictures/front-end/pause_he_before.webp) | ![The pause menu centred](pictures/front-end/pause_he.webp) |
 
 | screen | English | Hebrew |
 |---|---|---|
@@ -101,8 +96,7 @@ mission: its briefing); the picks are kept.
 The Hangar → Fly → Missions → a section → its list → the briefing (Arming ↔ the briefing) → Fly → the flight → the
 debrief → Next mission, Fly again or Back to missions (the user's menu flow, 15 November 2026: one list on one screen
 would not hold more than a few missions). Every start opens the Hangar with the jet picked last (flown or picked),
-else the first, the Sufa; the earlier rule of no jet picked on entry (2026-11-09, 2026-11-11) went with Home and Pick a
-plane, since the Hangar always shows a jet. Esc goes one step up: the briefing to its list, the list to Missions,
+else the first, the Sufa. Esc goes one step up: the briefing to its list, the list to Missions,
 Missions, the Settings and Attributions to the Hangar, the loadout screen to the briefing, the debrief to its section's
 list. The breadcrumbs: Hangar · the jet (Missions) · the section (its list) · the mission (the briefing) · Arming (the
 loadout screen) or Debrief.
@@ -129,14 +123,13 @@ loadout screen) or Debrief.
   the last one was flown, the first one not passed, else the first (`MissionList.after_last_flown`,
   `shared/mission/mission_list.gd`, the same rule reborn's Jump_In uses for the scramble missions). It is marked
   Next, tinted as a picked jet and focused; with every mission passed nothing is marked Next and the first is
-  focused (F6, 2026-11-16: the first one was marked Next again). Enter or a click on a row opens its briefing. The panel beside the list
+  focused. Enter or a click on a row opens its briefing. The panel beside the list
   follows the focus and the pointer: the mission's number and title, what you will learn (another section's: its
   purpose; the briefing's `briefing.purpose`, its keys as bound), its base, the time allowed, the last result with its
   day and the best time. It holds no map: the briefing's map is the briefing's own screen.
 - **Back:** the Missions screen and a section's list have Back in the footer, the same button as every other
   screen's footer Back (`back_button`); Esc does the same. Tab reaches it after the cards or the rows, Down from the
-  last row. No key cap on any button since 2026-11-16 (the user: "remove the back/esc hint"; until then Back carried
-  an "Esc" cap).
+  last row. No button carries a key cap (the user, 2026-11-16: "remove the back/esc hint").
 - **The debrief's buttons:** Next mission (the mission after the flown one in its section, `MissionList.next_in`,
   reborn's Next Mission rule; absent after the section's last one), focused when there; Fly again (the flown mission's
   briefing with Fly focused: Enter or a click on Fly starts the flight); Back to missions (the section's list). Each
@@ -286,8 +279,7 @@ cropped to fill the frame.
 - **A draft until Save.** The name, the nickname and a newly chosen picture change nothing until Save (primary, at
   the footer's end, greyed without a name), which stores them and opens the Hangar; the picture file is copied beside
   the database then. Back (and Esc) opens the Hangar, after a modal "Discard the changes?" (Discard / Keep editing) when
-  something changed; Change pilot and the Hangar crumb ask the same. The empty fields show hints ("Full name", "For example: Viper"): the nickname field used to show
-  the pilot's name in grey, which read as text that no click could edit.
+  something changed; Change pilot and the Hangar crumb ask the same. The empty fields show hints ("Full name", "For example: Viper").
 - **The enemy's skill** (2026-11-21, the user, 19 Nov: "wingman are always the same, it only effect enemeis, choosen
   from 3 options per player"): a row under the nickname, "Enemy skill" / "מיומנות האויב", three segments Low /
   Medium / High ("נמוכה / בינונית / גבוהה", the Settings' cost words). Part of the draft; Save stores it with the pilot
@@ -299,13 +291,11 @@ cropped to fill the frame.
   from before, has a man's voice. It picks the player's own voice and the flight's cast ([sound.md](sound.md) §3.2).
 - **The picture** opens the file dialog on a click, as Choose a picture… does. Without a picture the frame shows the
   name's initials as they are typed, and a head and shoulders (`Look.person_icon`) before there is a name (F1,
-  2026-11-14: the first start's frame was empty).
-- **The layout** (F6, 2026-11-16): one column holds the fields and the picture under them, and the logbook takes the
-  rest of the width. Before, the fields stood in a middle column with nothing under Nickname. Since 2026-11-24 (the
-  user: "you can make the left side (name, nick etc) a bit smaller, then choose pic button as the bottom of the pic")
-  the column is 520 px wide (it was 640), its titles 22 px (25), the picture 240 × 320 (255 × 340), and Choose a
-  picture… is the picture's bottom edge: as wide as the frame, right under it. Since 2026-11-25 the radio voice row
-  takes the height the picture gave up: the picture is 165 × 220 and Choose a picture… 17 px, so the column fits a
+  2026-11-14).
+- **The layout** (F6, 2026-11-16; the user, 2026-11-24: "you can make the left side (name, nick etc) a bit smaller,
+  then choose pic button as the bottom of the pic"): one column, 520 px wide with 22 px titles, holds the fields, the
+  radio voice row and the picture under them, and the logbook takes the rest of the width. The picture is 165 × 220
+  and Choose a picture… (17 px) is its bottom edge: as wide as the frame, right under it, so the column fits a
   1080-high window above the bottom bar.
 - **The keys:** Up and Down move between Name and Nickname (a text field keeps the arrows otherwise), Down from Nickname
   to the skill picked (a gamepad has no Tab). Tab goes the fields, the three skill segments, Choose a picture, More
@@ -373,8 +363,7 @@ centreline in the roll.
   the one accent `#5B8CFF` with `#001E50` on it, links `#A8C3FF`; the debrief paper `#f3efe6` with rules `#b9b09c`
   stays. Every text pair passes WCAG AA. All in `modern-iaf/menu/look.gd`, which builds the theme on the wizard's Heebo
   (`setup/wizard_theme.gd`); every sim screen (the front end, the loading screen, the pause menu, the flight's
-  overlays) takes its colours from there. The setup wizard keeps Godot's default dark theme (`wizard_theme.gd`). Until
-  2026-11-13: the round-3 slate (`#1d2025`, `#262a31`, accent `#6699ff`).
+  overlays) takes its colours from there. The setup wizard keeps Godot's default dark theme (`wizard_theme.gd`).
 - **The logo** (the user's pick of 2026-11-19, concept 4 with the roundel E3, medium disc: four F-35s over the two
   names, a faint roundel behind the jets and the big name; `modern-iaf/branding/`, drawn by `tools/iaf-2026/logo.py`,
   credits in docs/credits.md "Modern IAF's logo"). The screens show its horizontal lockup (`bar_<lang>_dark`, the
@@ -414,13 +403,13 @@ centreline in the roll.
   wing is the base, so it is left out). The tail number is the unit record's `tail`, the number painted on the jet's model
   ([data-formats.md](data-formats.md) §3); the squadron is its airbase file's
   ([airbases.md](airbases.md) §3).
-- **Settings** ("Preferences" until 2026-11-14, the approved mocks' word): one screen in the approved r3_settings layout (§14, the finish list's F7, 2026-11-16): the search, the sections with their counts at the inline start, the picked one's rows beside them (Graphics
+- **Settings** (the approved mocks' word): one screen in the approved r3_settings layout (§14, the finish list's F7, 2026-11-16): the search, the sections with their counts at the inline start, the picked one's rows beside them (Graphics
   until one is picked; the user, 2026-11-09, of the screen per section: "I liked it more before"), and the pane at the
   inline end telling about the hovered or focused setting. A row shows its name, its control (segmented buttons, a switch, a
   slider or a button) and, on Graphics, its cost chip; a greyed row says why (Scenery without its setup step, §4). The
   Graphics section fits between the bars at 1920 × 1080 with no row cut. Over a flight the Settings, Keys and Joystick screens have the front end's top bar (the
-  crumbs start at Paused, the pilot and the jet at the inline end) and a footer with Back (since 2026-11-16, finish
-  list F4; before, a bare title and no Back); Esc or Back on the Settings goes back to the pause menu, and the Keys
+  crumbs start at Paused, the pilot and the jet at the inline end) and a footer with Back (the finish list's F4,
+  2026-11-16); Esc or Back on the Settings goes back to the pause menu, and the Keys
   and Joystick screens go back to the Settings on Devices. Tried
   2026-11-08 and dropped 2026-11-09: one screen per section, the list as cards with the rows' names under each
   section. Realism and aids have no switch (plan.md "physics";
@@ -431,7 +420,7 @@ centreline in the roll.
   upscaling, long shadows, clouds, scenery, full screen, language) take their choices and when each can be picked from
   the same source as reborn's Extras page, `shared/util/pref_choices.gd`; the sim keeps only the list of its rows
   (`PREFS`) and names each choice by its own strings (`<setting>_<value>`). The temporal upscaler reads MetalFX on a
-  Mac and FSR 2 elsewhere (`RenderOptions.temporal_name()`; "FSR 2" everywhere before 2026-11-14). Volumetric clouds
+  Mac and FSR 2 elsewhere (`RenderOptions.temporal_name()`). Volumetric clouds
   are greyed where they cannot draw (`VolumetricClouds.supported()`). Graphics → "Buildings and trees" is the shared Scenery setting (Off / On / Detailed, On by
   default, [scenery.md](scenery.md) §6); without setup's optional scenery step it is greyed at Off, with a note
   naming that step. The HUD's brightness has no row: it is the cockpit's SYM wheel and its DAY / AUTO BRT / NIGHT
@@ -445,9 +434,9 @@ centreline in the roll.
 
 ## 5. The photos
 
-Six Wikimedia Commons photos of the jets shipped in modern-iaf/data/photos until 2026-11-16. No screen showed them
-after the debrief's redo (§13, 2026-11-15); Home, Pick a plane and Training, which showed them whole, had gone with
-the Hangar (2026-11-13). The finish list's F8 deleted them with their Attributions entry and their credits.
+The screens show the jets as our own renders of their models: the Hangar's and the Loadout screen's turntable (§12,
+§10.1), and where the model does not load the Hangar's stills, `modern-iaf/data/hangar/<unit>.webp`. The front end
+ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributions list none.
 
 ## 6. Checks
 
@@ -576,7 +565,7 @@ A main thread that draws no frame for 30 s gets `hang: no frame for 30 s; loadin
 the log's own thread (docs/logs.md §2): the line names what never returned.
 
 On 2026-11-10 a mission card opened at the start under the loading screen and froze the flight, so the loading never
-ended (the user's Mac). That card is gone since 2026-11-13; `modern-iaf/tests/test_start_watch.gd` checks that the
+ended (the user's Mac). The flight opens no such card; `modern-iaf/tests/test_start_watch.gd` checks that the
 loading finishes and the flight runs.
 
 In Hebrew the page is mirrored: the bar fills from the inline start, the right.
@@ -593,11 +582,10 @@ The sim draws its own text over the flight in the front end's look (`modern-iaf/
 palette, on the 1080-high canvas scaled to the window), mirrored in Hebrew; the original game's console and panels
 stay the original's (`terrain_view.gd _on_subtitle` hands each line to the flight add-on when it has a `subtitle()`).
 
-- **A clean start:** a flight starts with the flight running and nothing over it (the user, 2026-11-13; no key hint
-  since 2026-11-15, below). A start-up mission starts with the pilot's notebook raised; H (the Checklist notebook key) raises and stows it ([training.md](training.md) §11). The mission's goals
-  are in the briefing (§10), the completion message and the debrief ([training.md](training.md) §3). The panel's live
-  "To complete: …" line and the wrong-runway line went on 2026-11-25 (below; the tower still names a wrong runway). The in-flight mission card on H was
-  removed on 2026-11-13 (the user's order); H is the notebook's key since the same day (record 118).
+- **A clean start:** a flight starts with the flight running and nothing over it (the user, 2026-11-13; no key hint,
+  below). A start-up mission starts with the pilot's notebook raised; H (the Checklist notebook key) raises and stows it ([training.md](training.md) §11). The mission's goals
+  are in the briefing (§10), the completion message and the debrief ([training.md](training.md) §3). The tower's
+  call names a wrong runway (below). H is the notebook's key (record 118).
 - **The radio lines** show in a strip centred at the top, over the sky rather than the cockpit's panel,
   the newest at the bottom, three at most, wholly in the game's language ([training.md](training.md)
   §8). A radio line shows while its voice plays: from its first clip's start to its last clip's end, not at the menu's
@@ -610,10 +598,9 @@ stay the original's (`terrain_view.gd _on_subtitle` hands each line to the fligh
   line that is not a radio call (a switch's new state, a refusal, damage, a cheat) goes through
   `terrain_view.gd _cockpit_note`, which in Modern IAF (`Settings.cockpit_notes()` false) only writes it to the
   recorded flight. Radio calls (`radio.gd say`, `cue_subtitle`) and the mission's messages (`mission_runtime.gd`
-  `subtitle`) keep `_on_subtitle` and the strip. The original game keeps all its console lines. The autopilot's lines
-  went on 2026-11-25 (the user: "why the fuck there is still notes on a/p, I thought we removed them all?"): until then
-  a refused PITCH switch said "A/P OFF: …" (twice in the Scramble dusk pictures, with the sim's own autopilot
-  flying).
+  `subtitle`) keep `_on_subtitle` and the strip. The original game keeps all its console lines. The autopilot
+  has no line either (the user, 2026-11-25: "why the fuck there is still notes on a/p, I thought we removed them
+  all?").
 
   | Line | The strip | Why |
   |---|---|---|
@@ -648,29 +635,23 @@ stay the original's (`terrain_view.gd _on_subtitle` hands each line to the fligh
 - **The panel** at the inline-start top (the left in English, the right in Hebrew) holds the radio menu (Ctrl+T). A
   request that cannot be made now is dimmed and takes no click; no line says why (the user, 2026-11-25: "no need to
   write why something is disabled, this goes in game manual"); the game manual says when each is off. Its text runs in the language's direction; the panel itself keeps the root's direction and
-  takes its side from its anchors. Until 2026-11-13 the panel was set right-to-left too, and Godot mirrors such a
-  control's anchors, so in Hebrew the radio menu and "To complete" stood at the top left (the Mac run of 2026-11-13).
-- **The info line** (F12, at the top left): the mission's name and the frames per second (`Settings.info_line_full`
+  takes its side from its anchors (a right-to-left panel would have Godot mirror its anchors to the wrong side).
+- **The info line** (Ctrl + F12, record 221, at the top left): the mission's name and the frames per second (`Settings.info_line_full`
   false; the original game's line also holds the modes, the place, the speed and the controls).
 - **No key hint** (the user, 2026-11-15: "why are you still showing the hint when mission start (esc for menu)? we
   said to remove it completely"; 2026-11-13: "lets remove the kb hints"): nothing over the flight names a key, at the
-  start or later, in either language. From 2026-11-10 to 2026-11-15 a line at the bottom showed Esc and the pause menu
-  for the first 8 s and after a language change; it is gone. The keys are listed in the pilot's notebook (H) and on the
+  start or later, in either language. The keys are listed in the pilot's notebook (H) and on the
   Keys screen; the one line over the flight naming keys is the notebook's own help line in the pilot's first start-up
   mission (approved 2026-11-13, [training.md](training.md) §11). Esc still opens the pause menu.
-  `test_flight_ui.gd` checks that no hint shows. Pictures in these docs taken before 2026-11-15 may still show the
-  line.
+  `test_flight_ui.gd` checks that no hint shows.
 - **Under the front end** (the pause menu, its Settings, Keys and Joystick screens, Mission accomplished): only the
   frozen 3D view shows behind the dim. `terrain_view.gd _open_front_end` hides every 2D layer of the flight (this
-  text, the messages, the info line, the 2D cockpit) and `close_front_end` shows them again. Until 2026-11-16 the
-  radio band showed faintly through the Settings top bar. `test_flight_ui.gd` checks each of those screens.
+  text, the messages, the info line, the 2D cockpit) and `close_front_end` shows them again. `test_flight_ui.gd` checks each of those screens.
 
 A language switched over the flight (Esc → Settings → Language) applies at once to the panel (an
 open radio menu), the pilot's notebook ([training.md](training.md)
 §11) and the radio lines: `radio.gd` keeps each line it prints in both languages (`subtitles`, the pilot's call from
-`sim_flight.gd pick`), so a line shown, or still waiting for its voice, shows in the language of the moment.
-Before 2026-11-13 a line kept the language it was said in: the Mac's take-off pictures, switched to Hebrew after the
-calls, showed the tower's lines in English under a Hebrew "To complete" panel. `modern-iaf/tests/test_flight_ui.gd`
+`sim_flight.gd pick`), so a line shown, or still waiting for its voice, shows in the language of the moment. `modern-iaf/tests/test_flight_ui.gd`
 checks the layout at a start in each language and after a switch each way, and the band's lines after a switch.
 
 | | English | Hebrew |
@@ -692,7 +673,7 @@ top of the list lights as the list scrolls (`front_end.gd spy`; the Joystick scr
 Back in the bottom bar, as Esc, goes to the Settings on Devices; the top bar's breadcrumbs read Hangar · Settings ·
 Devices · Keys. A row shows the command and its key; on macOS a key with Ctrl shows as ⌘ and one with Alt as Option
 (`KeyTable.mac_symbols`, which the sim sets; the 1998 game keeps Cmd and Alt; docs/controls.md §2). Leave mission and
-Mute show Ctrl + Q and Ctrl + M there (since 2026-11-18): macOS takes ⌘ + Q and ⌘ + M itself, and Ctrl works. The
+Mute show Ctrl + Q and Ctrl + M there: macOS takes ⌘ + Q and ⌘ + M itself, and Ctrl works. The
 table's records without a group are the commands the sim lacks (the chat, the wingman orders, the debug keys, the
 screen capture): no row.
 
@@ -728,15 +709,15 @@ laptop map there. The commands it moves:
 
 Every listed command has a key on a Mac laptop's keyboard: iaf-tools' test
 `every_listed_command_has_a_key_on_a_mac_laptop` fails on a record whose key that keyboard lacks and that has no
-`laptop` key (nor another record for the same command). On every keyboard since 2026-11-18: Drop chaff on Ctrl + Z
-and Drop flares on Ctrl + X (were Insert and Delete), View from the weapon on F2 (was F11).
+`laptop` key (nor another record for the same command). On every keyboard Drop chaff is on Ctrl + Z, Drop flares on
+Ctrl + X and View from the weapon on F2.
 
 **One head-look set.** The sim's head look is the snap views (records 28–36: the numpad, Option + 1–9 on the laptop
 map; the hat sends the same views in its eight directions) and the mouse (the right button held). The 1998 game's duplicates are empty slots in
 the sim's table: F2 rear view (record 74, the same as Look back) and the free look on Shift + the numpad and Shift + the
 arrows (records 86–93). The 1998 game keeps all of them.
 
-**The switch keys (2026-11-18).** Commands that had a key and no row are records of the table now, listed and rebound as
+**The switch keys (2026-11-18).** These commands are records of the table, listed and rebound as
 any other: Speedbrakes open (hold) and Speedbrakes close (B, Shift + B: the SPD BRK switch,
 [flight-model.md](flight-model.md) §9.11; the user, 2026-11-18, "B should be the airbrake"), Wheel brakes (hold) (W: the
 wheels only, braking while the key is held), Parking brake (Shift + G; a ground start begins with it set), MASTER
@@ -796,8 +777,8 @@ switch and its place under its line, and no key ([training.md](training.md) §11
 | Pitch up rebound to K | ![The Keys screen: the Flight group, Pitch up on K with its Default](pictures/front-end/keys_en.jpg) | ![The Keys screen in Hebrew, mirrored](pictures/front-end/keys_he.jpg) |
 | K pressed for Pitch down | ![The conflict line under Pitch down: Swap, Use it here, Cancel](pictures/front-end/keys_conflict_en.jpg) | ![The conflict line in Hebrew](pictures/front-end/keys_conflict_he.jpg) |
 
-The pictures date from before 2026-11-18, when K had no command; K is GPS bomb PRE / VIS since, so the first rebind
-asks the same question about it.
+In the pictures K has no command; K runs GPS bomb PRE / VIS (record 206), so the first rebind also shows the conflict
+line.
 
 ### 9.2 Joystick
 
@@ -830,10 +811,8 @@ side list (Devices, Axes, Buttons) follows the scroll.
   joystick; the roles still on the old one are pinned to it by name first (`iaf_tools::devices::set_axis`). The bar shows the axis as the flight reads it (`Joystick.role_value`: the role's invert,
   dead zone and sense), so the dead zone is visible as the bar's still centre and the bar fills the way the jet
   responds: the throttle lever forward is a full bar (full power), the stick pushed forward a full pitch bar. The
-  throttle has no centre and no dead zone. Tested on the Mac 2026-11-11: the bars showed Godot's raw reading, where a
-  lever or stick pushed forward is −1, so the throttle's bar was empty at full power while the flight (and the 1998
-  game) read it right. The one sense now lives in `joystick.gd` (`SENSE`, `shaped`), which the poller and the bars both
-  read.
+  throttle has no centre and no dead zone. The one sense lives in `joystick.gd` (`SENSE`, `shaped`), which the poller
+  and the bars both read.
 - **Buttons:** the Keys screen's list with the joystick's buttons. Click a row, then press a button. Conflicts, Default and Reset all work as on the Keys screen.
   A button on another device (a throttle, pedals; since 2026-11-25) binds the same way and shows with the device's
   name ("Pedals · Button 3"). The store numbers such devices (`button_devices`, §9.4) and the binding is
@@ -842,8 +821,7 @@ side list (Devices, Axes, Buttons) follows the scroll.
   jet when Roll moves. The 1998 game reads the main joystick's buttons only. A second device without an SDL mapping
   gets the main joystick's (its 12th and later buttons off the hat's indices). The hat is the
   1998 game's POV, read by the same code (`Joystick.poll`), its eight directions the snap views (up, right, back, left
-  and the corner views front-right, back-right, back-left, front-left). Tested on the Mac 2026-11-11: the sim had
-  turned the hat into four buttons of its own, so the diagonals did nothing; reborn's hat had them all along.
+  and the corner views front-right, back-right, back-left, front-left).
 - **Reset all** puts the buttons and the axes back to the defaults.
 
 The Joystick screen has no rows for the Devices group's choices (Flight controls, Rudder, Throttle, Afterburner detent,
@@ -948,7 +926,7 @@ How the flight reads it:
   poller's stick y (+100 at +1, 0 inside the dead zone, +50 at 0.55); a button and the hat bound by pressing them;
   the axis mapping against the 1998 game's table (with the Hotas X's defaults every role sends reborn's event at five
   positions, every bar has its event's sign and size, the lever forward is a full throttle bar); the hat through the
-  1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 180 commands listed (no drag chute, the eight switch keys since 2026-11-18), one head-look set;
+  1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 227 commands listed (no drag chute), one head-look set;
   the Hotas X's map; with `Settings.laptop_keys` on, the laptop map: the rudder on Z / X, no key on two records, no
   numpad key, Ctrl + Q and Ctrl + M named with Ctrl on macOS, a stored key wins over it; a `devices.json` from before 2026-11-14 and a settings file with reborn's
   `[keys]` entries both load into `Settings.key_bindings`. `iaf-sim own`'s unit test checks the laptop table compiles
@@ -997,7 +975,7 @@ over it sit two cards and the map's chips (`menu/briefing_page.gd` lays them out
   ("0800"), the wind as pilots read it, direction and speed ("250° / 8 kt", "250° / 8 קשר"; calm is "000° / 0 kt"),
   from the mission's `wind_from` and `wind_kt`, the time allowed. Both languages keep the digits left to right.
   The heading is the grid one, the number the HUD and the compass read (the sim's world is grid north), as in the
-  pilot's notebook and airbases.json; before 2026-11-13 the briefing said true 247° for Ramon's 25R, the HUD 246°.
+  pilot's notebook and airbases.json.
 - **Objectives:** what the scorer judges ([training.md](training.md) §3), in the rules' figures, each beside an empty
   box: a start-up's engine at idle and avionics up; a take-off from its runway and the climb-out with the gear up on
   the runway heading (`heading_tolerance_deg`); then the time allowed and the at-once fails (§3.0).
@@ -1031,23 +1009,19 @@ pilot's notebook, H):
 
 The switch pictures are the switch cut from the jet's own 3D cockpit: as the cold jet has it, a ring in the accent
 colour round it. They are `modern-iaf/data/switches/<unit>/<step>.webp` (300 × 200, the step ids of `sim_flight.gd`
-`STEP_IDS`), committed beside the jet photos and made by `modern-iaf/tests/_switch_crops.gd` (its header) from each
+`STEP_IDS`), committed and made by `modern-iaf/tests/_switch_crops.gd` (its header) from each
 jet's start-up mission: for each step the head turns to the clickable controls whose command is the step's
 ([cockpit.md](cockpit.md) §5.2; the F-16's four AVIONIC POWER switches in one ring, the F-35I's engine step its ENGINE
 switch, the F-16's its throttle with the pilot's glove on it; the pilot's body hidden for the rest).
 A step without a picture has none under its paragraph. The F-16s' canopy picture shows its switch and lock lever
-([cockpit.md](cockpit.md) §5.6); the F-35I's its yellow canopy lever on the left wall aft of the throttle (since
-2026-11-25; before, the tool skipped it from when the lever sat behind the seat's side). Run the
-tool again when a cockpit model or a control's place changes. From 2026-11-10
-to 2026-11-15 the ORDER OF ACTIONS card listed the steps (a start-up's checklist, a take-off's `steps`) with their keys,
-a step with the focus opening to its wait and picture; the user found a checklist the wrong thing to read before the
-flight (2026-11-15).
+([cockpit.md](cockpit.md) §5.6); the F-35I's its yellow canopy lever on the left wall aft of the throttle. Run the
+tool again when a cockpit model or a control's place changes. Tried 2026-11-10 and dropped 2026-11-15: an ORDER OF
+ACTIONS card listing the steps with their keys; the user found a checklist the wrong thing to read before the flight.
 
 **The map's chips** at the top inline end: **Labels** (the towns, the runways' designators, the base and the pins'
 names) and **Photo** (the ground photo, else the TSD map's colours) each turn their layer off and on. The taxi and the
-route are always drawn, navy over a pale edge. Until 2026-11-15 a **Taxi route** chip turned them off; it worked, but
-the navy lines alone were lost on the dark photo, so the user saw it change nothing ("the taxi route button doesn't
-show anything I think it isn't needed at all") and it was removed; **Zoom + / −** zooms around the middle of the room between the cards.
+route are always drawn, navy over a pale edge (a **Taxi route** chip was tried and dropped on 2026-11-15: "the taxi
+route button doesn't show anything I think it isn't needed at all"); **Zoom + / −** zooms around the middle of the room between the cards.
 
 Focus: Tab runs the flights' tabs (several flights), Edit, Back, Arming, Fly, the chips, the map and the text, round;
 the arrows move the same way on the screen (down from a mission to Edit, then Fly; from Fly toward the inline end the
@@ -1067,11 +1041,9 @@ zoom: `Settings.zoom_steps` drops the reverse steps a Mac's scroll ends with), a
 scrolls, a double click shows the mission's area, fitted into the same room;
 on a trackpad a two-finger scroll (`InputEventPanGesture`, and a wheel's horizontal notches) scrolls and a pinch
 (`InputEventMagnifyGesture`) zooms around the pointer; with the focus, + and − zoom, the arrows scroll and 0 shows the
-mission's area. The view's centre stays on the theatre, so a drag moves it at every zoom, the whole theatre too. Until
-2026-11-15 the map held only the mission's area (the user's note after playing: "the map in briefing should
-dynamically load more and not only the 'relevant' place"). Fixed 2026-11-10, the Mac's P1: at 1× the view was held
-on the whole map, so a drag did nothing, and a trackpad's scroll and pinch arrive as gesture events, which the map
-did not handle, so it could not be zoomed in to make a drag move. It draws:
+mission's area. The view's centre stays on the theatre, so a drag moves it at every zoom, the whole theatre too (the user's note
+after playing, 2026-11-15: "the map in briefing should dynamically load more and not only the 'relevant' place"). It
+draws:
 - the theatre's ground colour, loaded by the view: the theatre's colour nodes ([terrain.md](terrain.md) §3, the
   flight's own tiles) at the level whose pixel is the largest within a screen pixel (2 m zoomed in on a base, 256 m
   for the whole theatre at 1080 px) and the two levels above it, coarser ones too where the finer have no node
@@ -1105,7 +1077,7 @@ did not handle, so it could not be zoomed in to make a drag move. It draws:
   a dark plate beside it ("Start", "Stop short of 25R", "Take-off · 246°"). The pins stay tied to the explanation:
   the places are Rust's (IafBriefing's `pins`): a paragraph's `at` in the mission's `briefing.how` (`start`, `hold`,
   `lineup`; [data-formats.md](data-formats.md) §5) moves the run there, a paragraph without one is done where the one
-  before it was. Until 2026-11-15 the steps' `at` placed them and a run showed "Steps 1–3" under its name. The start is the parking spot, the holding point the taxi's last
+  before it was. The start is the parking spot, the holding point the taxi's last
   point before the lineup (iaf.ibx's `TaxiWayPtsFrom`, as the flight's radio menu takes it), the lineup the runway's.
   A take-off: paragraphs 1–3 at the parking spot, 4 at the holding point, 5–6 at the lineup; a start-up: its whole
   text at the parking spot.
@@ -1115,16 +1087,13 @@ The mission's area holds the runways, the start and the routes (the other flight
 and a scale bar (100 m to 100 km, the longest within a quarter of the width) at its bottom beside the mission card
 follow the zoom. The map never mirrors; in Hebrew its north arrow and scale bar swap sides. Its credit, OpenStreetMap's,
 sits under the scale bar in 16 px type. Tested 2026-11-09 and dropped: the area beside a separate close-up of the base;
-one zoomable map shows both and leaves each the whole page (the user's A14, round 4). From 2026-11-09 to 2026-11-14 the
-briefing sat beside a list of the missions, in three tabs (Briefing, Map, Arming) switched by the arrow keys; the
-map-first screen replaced them (the user's A25 round 3), the Arming page moving to the loadout screen.
+one zoomable map shows both and leaves each the whole page (the user's A14, round 4). Tried 2026-11-09 and dropped 2026-11-14:
+the briefing beside a list of the missions, in three tabs (Briefing, Map, Arming) switched by the arrow keys (the
+user's A25 round 3 chose the map-first screen, with Arming on the loadout screen).
 
-Until 2026-11-25 the whole map's ground showed rectangles of other tones and a step at the border with Sinai: the
-Survey of Israel sheets' own levels and the end of its coverage, where Sentinel-2 alone goes on. The border has been
-toned since 2026-11-15 and the sheets to each other since 2026-11-25 ([terrain.md](terrain.md) §4).
-That is the theatre's colour as built, the same in flight, not the map's drawing (checked 2026-11-14 on the Mac's
-assets; inferred from the edges' places: not on the colour nodes' 32.8 km grid). Zoomed in on a base, the ground is
-the base's toned Sentinel-2 (terrain.md §4).
+The map's ground is the theatre's colour as built, the same in flight: the Survey of Israel sheets toned to each
+other and the border with Sinai, where Sentinel-2 alone goes on, toned to them ([terrain.md](terrain.md) §4). Zoomed
+in on a base, the ground is the base's toned Sentinel-2 (terrain.md §4).
 
 **The loadout screen:** Edit on the Arming summary opens the Loadout screen (§10.1).
 
@@ -1210,8 +1179,7 @@ The Sufa's take-off, its own loadout beside a saved one, the Adir's with its bay
   a switch under the wings' balance, off when the game starts and kept while it runs, makes each edit fill the mirror
   station too (3 with 7, 4 with 6, the Adir's 4 with 8; the stations numbered from the left wing tip, so station n's
   mirror is the highest + 1 − n) where that takes the store; back to STORES, the mirror's store goes too when it is the
-  same store; a move takes the pair along; the badge's count goes to both. Until 2026-11-15 every edit filled the
-  pair unless Shift was held; Shift does nothing now. The pair rule stays in `loadout.rs` (`pair`), the switch passes
+  same store; a move takes the pair along; the badge's count goes to both. Shift changes nothing. The pair rule stays in `loadout.rs` (`pair`), the switch passes
   it. An uneven load shows in the wings' balance ("Left wing heavier by 925 kg", amber past the limit); saved
   loadouts keep each station's store.
 - **The keyboard and the joystick.** Enter on a callout picks it and puts the focus on the first store its station
@@ -1345,7 +1313,7 @@ Arming and Fly stay as above. The texts are the lesson file's, for the jet ([tra
   text colour) in place of the objectives.
 - **The text card**, one scrolled list (scrolled as the mission's text): SITUATION: ENEMY, SITUATION: OUR FORCES,
   SITUATION: WEATHER AND AREA; EXECUTION, its paragraphs numbered as the map's pins with their switch pictures, a
-  paragraph's diagram (`menu/diagram.gd`, [training.md](training.md) §16.5) drawn above it: the top view with its
+  paragraph's diagram (`menu/diagram.gd`, [training.md](training.md) §16.5) drawn above it: the top view (mirrored on a runway end with a right-hand circuit, `data/circuits.json`) with its
   numbered points and their legend, the side view under it; GRADED ITEMS, each of the lesson's course items with its
   standard ("Highest taxi speed: max 25 kt") beside an empty box; COORDINATION AND SAFETY; COMMAND AND SIGNAL.
 
@@ -1429,7 +1397,7 @@ run. `test_start_watch.gd` checks that each name turns its feature off and that 
 ## 12. The Hangar
 
 The Hangar is the sim's first screen (the user's A25, 2026-11-13: "hanger is great idea"; "home should be replaced with
-hangar everywhere", Hebrew דת"ק). It replaces Home, Pick a plane and the jet's Training page. The mock-ups it follows:
+hangar everywhere", Hebrew דת"ק). The mock-ups it follows:
 round 3 of the menu ideas (`r3_hangar_en.png`, `r3_hangar_he.png`, outside the repo).
 
 | what | where, from what |
@@ -1473,8 +1441,7 @@ while it held a click's focus).
 
 **The gear** (`Look.gear_icon`): our own drawing of eight teeth round a hub, in the text colour, stroked as the radio
 rings; drawn at four times its size and mipmapped, so it stays crisp from 1280 × 720 to 2560 × 1440. It stands
-before Settings in the Hangar's top bar and on the pause menu, and before the Settings screen's title (it replaced a
-sun-like ring of rays, the user, 15 November 2026: "the sun icon on the setting button is wrong").
+before Settings in the Hangar's top bar and on the pause menu, and before the Settings screen's title (the user, 15 November 2026: "the sun icon on the setting button is wrong").
 
 **Frame cost** (`_hangar_shot.gd`, the user's Mac, 13 November 2026; measured with the jet turning, the same work as the view standing still or moving): the turntable adds about 1.3 ms of GPU time a
 frame at both 1920 × 1080 (its area 1070 × 800 px) and 2560 × 1440 (1426 × 1066 px), and 0.1 ms of the renderer's
@@ -1486,11 +1453,10 @@ would come in only if the whole frame passed 16 ms.
 **The focus** (F1, 2026-11-14): Tab goes Settings → the pilot → the jets → the jet's view → Fly → Attributions and
 round (the view by Tab only: with the focus, its arrows orbit the jet). Down from
 the top bar goes to the picked jet, Down from the last flyable jet to Attributions, toward the inline end from a jet to
-Fly, Up from Fly to Settings; Down from Fly stays (it went to the foot first, the inventory of 14 November).
+Fly, Up from Fly to Settings; Down from Fly stays.
 
 **Esc** on the Hangar asks "Quit the sim?" / "לצאת מהסימולטור?" (Cancel focused), and so does **Quit** / "יציאה" at
-the foot beside Attributions (2026-11-17, the user: "we don't have a quit button"; Home's Quit had gone with Home, with
-its greyed Guides). The window's close button and the system's quit key (Cmd+Q on a Mac, Alt+F4 elsewhere) quit at
+the foot beside Attributions (2026-11-17, the user: "we don't have a quit button"). The window's close button and the system's quit key (Cmd+Q on a Mac, Alt+F4 elsewhere) quit at
 once, from any screen and from a flight (`Settings._notification`: the window's close request, `Settings.quit`).
 
 

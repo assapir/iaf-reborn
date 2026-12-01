@@ -22,7 +22,7 @@ working folder; a missing folder stops the run with its name.
 `crates/iaf-tools/src/training.rs` (module `training`) and the bin `iaf-training`. The module sits in iaf-tools beside
 the georeference (`georef.rs`) and the mission compiler (`sim.rs`), whose data readers, source checks and `place()`
 it uses: the compiler checks the rules with the same parser the scorer uses. The module is plain Rust over JSON in
-and JSON out, ready for E3b to call through a small `iaf-godot` class.
+and JSON out; the game calls it through `iaf-godot`'s `IafTraining` (§9).
 
 ## 2. Positions: the engine frame
 The recorder logs scene metres (x east, z south) from the terrain's origin. The scorer turns each sample into the
@@ -45,7 +45,7 @@ Each figure has a source in the mission's `sources` (`"training.time_budget_s"` 
 |---|---|---|---|---|
 | `kind` | `"startup"` | `"takeoff"` | — | — |
 | `air_kills`, `ground_kills` | — | — (a range's, §3.4) | 2 and 2 in the range missions | inferred |
-| `time_budget_s` | idle with avionics up by then | airborne, gear up, on heading by then | 120 s / 900 s | inferred |
+| `time_budget_s` | idle with avionics up by then | airborne, gear up, on heading by then | 600 s / 900 s | inferred |
 | `end_hold_s` | a fail shows its reason this long before the debrief (a pass: the flight pauses for Continue or Debrief, §9) | the same | 5 s | inferred: time to see the result before the debrief |
 | `goals` | the debrief items the sheet shows, in order (§4) | the same | `[]` / `["runway", "liftoff_speed", "reference_speed", "max_centreline_offset", "tower_calls"]` | — (not a figure) |
 | `heading_tolerance_deg` | — | ± from the runway heading | 10° | inferred |
@@ -68,8 +68,8 @@ The course grades the lift-off against the same reference (`liftoff_speed_error`
 The forum's rule lies 16 kt under the model light, and below the model's earliest lift-off no pilot can fly it.
 
 ### 3.0 Every mission: fail at once
-Since 2026-11-08 (the user's Mac play test: a crash in the start-up still passed) any of these ends a training
-mission at once as a Fail, with its reason first in the debrief:
+Any of these ends a training mission at once as a Fail, with its reason first in the debrief (the user's Mac play
+test, 2026-11-08):
 
 | reason | the recording's event | the game's live check (`Watch::check`, `IafTraining.check`) |
 |---|---|---|
@@ -128,11 +128,10 @@ player in fingertip. The pass is the player's take-off above; the wingmen do not
 that looks a lesson up by base takes Ramon's Take-off lesson (2012), the first by menu id.
 
 ### 3.3 The tower's clearances and the runway
-Since 2026-11-13 (the user: "missions should fail if I start without tower permissions"; "I need to be able to call
-tower to align and for take off") a mission's `training.clearances` (mission data: the three take-off missions
-`["startup", "taxi", "takeoff"]`; since 2026-11-15 the three start-up missions `["startup", "taxi"]`, with the tower's
-start-up call as the briefing's first step, the user: "I started without tower permissions and the mission didn't
-failed") makes each phase wait for its clearance. Doing it first fails the mission at once (§3.0's pattern: the debrief 5 s later, the reason
+A mission's `training.clearances` (mission data: the take-off and range missions `["startup", "taxi", "takeoff"]`,
+the start-up missions `["startup", "taxi"]` with the tower's start-up call as the briefing's first step; the user,
+2026-11-13: "missions should fail if I start without tower permissions"; "I need to be able to call tower to align and
+for take off") makes each phase wait for its clearance. Doing it first fails the mission at once (§3.0's pattern: the debrief 5 s later, the reason
 first), the tower says so once (sound.md §3) and the recording gets `{"event": "clearance",
 "reason": …}`. `Watch::check` in `crates/iaf-tools/src/training.rs` decides; the clearances come from the tower's
 answers so far (`Cleared::of`, the same state the radio menu lists its calls from):
@@ -280,21 +279,22 @@ are refused, an unknown goal is refused, and every take-off mission's runway is 
 
 ## 6. Figures without a source
 - The F-16I's, F-16D's and F-35I's own empty weights and take-off speeds by weight: no public source gives them
-  (open); the rules use the F-16C Block 50 / 52's and the F-35A's (§3).
+  (open); the course figures use the F-16C Block 50 / 52's and the F-35A's empty weights and the 6-DoF model's
+  lift-off speeds (§3, §16.6).
 - The card (§12) holds no radio call: the calls and the ground flow around the checklist are in the game manual's
   tower section (`modern-iaf/manuals/text/*/game/flying/tower.typ`).
 
 ## 7. The start in the game
 A flight starts with a clean view, the flight running (the user, 2026-11-13; [front-end.md](front-end.md) §8). The
-objective is in the briefing ([front-end.md](front-end.md) §10). A start-up flight starts with the pilot's notebook raised at its START-UP
-page (§11; 2026-11-13, in place of the checklist card of the Mac play test, 2026-11-11).
+objective is in the briefing ([front-end.md](front-end.md) §10). A start-up flight starts with the pilot's notebook raised at its CHECKLIST
+page (§11).
 
 The sim's jet starts parked cold: on its spot (airbases.md §9), engine off, no RPM, no electrical power, every screen,
 the HUD and the lamps dark (`cockpit.power` 0). The throttle starts nothing (`Settings.throttle_starts_engine`, false
-in the sim; in the original game any throttle command starts the engine at once, as before, on either flight model).
+in the sim; in the original game any throttle command starts the engine at once, on either flight model).
 The start-up checklist by keys (§7.1) runs the jet's start sequence step by step; one command, **Start engine**
-(Ctrl+E, record 117 of the sim's own `keys.json`, command 200, `IafFlight.start_engine`, a hidden developer shortcut
-since 2026-11-08: not in the key list), runs it all at once
+(Ctrl+E, record 117 of the sim's own `keys.json`, command 200, `IafFlight.start_engine`, a hidden developer shortcut,
+not in the key list), runs it all at once
 (`crates/iaf-flight/src/sixdof/start.rs`), which the flight model steps every frame:
 
 | step | F-16I Sufa, F-16D Barak (JFS) | F-35I Adir (IPP) | source |
@@ -319,13 +319,13 @@ for the F-16s and 47 s / 92 s for the F-35I (the recorder samples 10 times a sec
 ### 7.1 The start-up checklist by keys
 Since 2026-11-08 (the user: "the first mission, which is just one click, is pointless") the start-up mission is the
 real start by keys, step by step. The pilot's notebook (§11) shows the steps among the card's items on its CHECKLIST
-page (§12; START-UP until 2026-11-17), in English and
+page (§12), in English and
 Hebrew: each step with its switch's name and place and the state to wait for, the steps taken ticked, the step to take
-now marked, and a fault in red under it. Since 2026-11-13 it names no key (the user: "lets remove the kb hints"): the
+now marked, and a fault in red under it. It names no key (the user, 2026-11-13: "lets remove the kb hints"): the
 briefing's How and the Keys screen list the keys. The F-16s' canopy step is its switch and its lock lever
 ([cockpit.md](cockpit.md) §5.6). Each step but the idle is a key of the sim's own
-`keys.json` (records 119–124,
-commands 210–215; `iaf-sim own` refuses a key bound twice) and a click on its switch in the 3D cockpit
+`keys.json` (records 119, 120 and 122–124,
+commands 210, 211 and 213–215; `iaf-sim own` refuses a key bound twice) and a click on its switch in the 3D cockpit
 ([cockpit.md](cockpit.md) §5.2). The flight model takes each step
 (`Start::press` in `crates/iaf-flight/src/sixdof/start.rs`, `IafFlight.start_step`); a step out of order has its
 consequence and returns a fault, which ends the mission at once as a Fail with that fault first (§3.0).
@@ -342,7 +342,7 @@ reads the same `checklist` event. The throttle goes back to OFF by its own key, 
 | 2 | JFS: START 2 | Ctrl+J | cranks the engine to 20 % RPM in 15 s, then holds there | before main power: nothing runs, `no_power` | [^chk]; the 15 s inferred |
 | 3 | Throttle to idle at 20 % RPM | the throttle up from OFF | light-off 5 s later, idle 15 s after it; the main generator at 52 %, the JFS off | below 20 %: a hot start, the engine shut down, `hot_start`; no rotation: no light-off, `no_rotation`; never: the JFS holds at 20 % | 20 % minimum[^chk]; 52 %[^f16net]; the times inferred |
 | 4 | Avionics power: the four AVIONIC POWER switches ON, after the generators | Ctrl+A (or a click on each; the key also turns the SNSR PWR panel's FCR and RDR ALT on; it turns the four off only with all six on) | each switch's system 3 s later ([cockpit.md](cockpit.md) §5.2 "One by one") | before the generators: no power, `avionics_early` | inferred (the avionics go on after the engine start in the checklist[^chk]) |
-| 5 | INS: STOR HDG, wait, then NAV | Ctrl+N or a click: the knob one position on (OFF, STOR HDG, NORM, NAV, …) | aligned 90 s after STOR HDG (ALIGN on the HUD, flashing when done; the DED's INS page, LIST then 6, counts it); the step is done at NAV once aligned (since 2026-11-17: until then the lesson's pass waited 90 s in silence after the last step) | without main power: `ins_no_power` | 90 s[^ins] (a full alignment takes about 8 minutes[^ins]) |
+| 5 | INS: STOR HDG, wait, then NAV | Ctrl+N or a click: the knob one position on (OFF, STOR HDG, NORM, NAV, …) | aligned 90 s after STOR HDG (ALIGN on the HUD, flashing when done; the DED's INS page, LIST then 6, counts it); the step is done at NAV once aligned | without main power: `ins_no_power` | 90 s[^ins] (a full alignment takes about 8 minutes[^ins]) |
 | 6 | Canopy: close and lock | Ctrl+K, or the canopy switch held and then the lock lever ([cockpit.md](cockpit.md) §5.6) | when the canopy is down and the lever goes down; the canopy, up 34° at the cold start, comes down over 10 s | any time; taxiing with it up has no consequence | [^chk]; 10 s[^fgcanopy]; 34° measured on a side photo[^f16canopy] (`shared/extra/planes/f16/airframe.json` `canopy_deg`) |
 
 | # | F-35I Adir | key | timing | out of order | source |
@@ -361,10 +361,9 @@ still misses, one line in blue, and the ring's label says the same (`kneeboard.g
 RPM so far of 20 %; a throttle not at OFF; the AVIONIC POWER switches still off; the INS's seconds left (NORM: its 8
 minutes), then the knob to NAV; with every step done, the F-35I's self test still running. A later step taken while an
 earlier one is open is ticked; the earlier step stays the current one, ringed, with its line of what is missing. The
-end: the INS's 90 s alignment, which came as a silent wait after the last step (about 89 s after the canopy, measured
-as the time from the canopy to the alignment's end), is now the INS step with its countdown; the pass comes at the
-next score (every 3 s) after the knob reaches NAV (0.7 s; `modern-iaf/tests/test_lesson_steps.gd`). Every Training lesson that starts cold rings the start-up's
-current switch (until 2026-11-17 only the start-up lesson did).
+INS's 90 s alignment is the INS step, with its countdown; the pass comes at the next score (every 3 s) after the knob
+reaches NAV (0.7 s; `modern-iaf/tests/test_lesson_steps.gd`). Every Training lesson that starts cold rings the
+start-up's current switch.
 
 Each step's `wait` (mission data) says the state to wait for before the next step, in the table's figures (the JFS's
 20 % RPM, the idle with the main generator, the displays, the INS's 90 s; the IPP's 10 s); the notebook shows it under the step. The briefing's text says the same in prose, its paragraphs with the steps'
@@ -415,22 +414,22 @@ The recording gets a `checklist` event with step `cutoff` and its fault: `shutdo
 training mission the fault fails it at once (§3.0) with "Engine shutdown: the throttle went to OFF with the engine
 running." first in the debrief. The mission passes when every card item it asks for is
 ticked (`skip_<step>` names a start-up step never taken, `skip_item` any other item), the engine idles and the avionics
-are up within the time budget (10 min since 2026-11-17, inferred), and nothing failed, at its end. The items' lines are
+are up within the time budget (10 min, inferred), and nothing failed, at its end. The items' lines are
 the jet's card (§12); the lesson's `training.checklist` names them ([data-formats.md](data-formats.md) §5). Each key
 press or switch is a `checklist` event in the recording (`step`, and `fault` when it was refused), each card item
-ticked or unticked one with `item`. The take-off missions still start cold: the same keys start the jet there, the notebook stowed.
+ticked or unticked one with `item`. The take-off missions start cold too: the same keys start the jet there, the notebook stowed.
 
 The notebook's pictures are in §11.
 
 ## 8. The radio menu and the tower
 The **Call the tower** key (Ctrl+T) opens a numbered list over the view; a call's number picks it, any other key
-closes the list, and since 2026-11-15 it closes by itself 6 s after it opened (or after a held key) when no call was picked
+closes the list, and it closes by itself 6 s after it opened (or after a held key) when no call was picked
 (`sim_flight.gd` `MENU_S`; the user: "the radio menu should disappear after few seconds if not in use"; the original
-game has no such menu, so the time is inferred). Opened again it lists the calls of that moment. Since 2026-11-13 (the user: "all radio calls should always be available. on ground show only starting
-calls, in the air show landing") the list holds every ground call on the ground (start-up, taxi, line-up, take-off and the radio check,
-always 1–5) and the landing call in the air (`training::radio_calls`). The menu marks no call: until 2026-11-17 the call a
-training mission expected next carried "(next)" / "(הבאה)" (the user: "remove the (next) from the raio menu");
-`training::next_call` (the "marked when" column) still tells the lesson which call comes next. A ground call made before
+game has no such menu, so the time is inferred). Opened again it lists the calls of that moment. The list holds every ground call on the ground (start-up, taxi,
+line-up, take-off and the radio check, always 1–5) and the landing call in the air (`training::radio_calls`; the user,
+2026-11-13: "all radio calls should always be available. on ground show only starting calls, in the air show
+landing"). The menu marks no call (the user, 2026-11-17: "remove the (next) from the raio menu");
+`training::next_call` (the "marked when" column) tells the lesson which call comes next. A ground call made before
 the clearance it follows (take-off before line-up, line-up before taxi, taxi before start-up;
 `training::missing_before`) gets "Kidon 1, negative, hold position, request line-up first" ("כידון 1, שלילי, המתנה במקום,
 יש לבקש כניסה למסלול קודם"; `ACFT_NEGATIVE`) and clears nothing; a call repeated gets its answer again. A wrong call
@@ -445,7 +444,7 @@ the game manual's "Commands to your wingmen").
 |---|---|---|---|---|
 | start-up | Request start-up | בקשת התנעה | on the ground with the engine off | "Kidon 1, cleared to start" (`ACFT_CLEAR_TO_START`) |
 | taxi | Request taxi | בקשת הסעה | on the ground with the engine running and the avionics up, taxi not yet (also after a start without start-up approval) | with the engine running: "Kidon 1, good morning, taxi to runway 25 right" (`ACFT_TAXI_TO_RUNWAY`); else "hold position" |
-| line-up | Request line-up | בקשת כניסה למסלול | on the ground at the holding point or past it (no farther from the lineup point than the holding point plus 50 m, inferred; the holding point is the base's taxi-out path's last point before the lineup, `iaf.ibx` `FromTaxiPt`; on a base turned into the wind the main end's lineup, where the backtrack starts) with taxi approved, line-up not yet (since 2026-11-13) | within 400 m of the lineup point (or, turned into the wind, of the runway's entry) with the runway clear: "line up runway 25 right, wind calm" (`ACFT_CLEAR_TO_LINEUP_NW`; ours: the original's band starts 200 m out, which leaves out the holding point); else "hold position" |
+| line-up | Request line-up | בקשת כניסה למסלול | on the ground at the holding point or past it (no farther from the lineup point than the holding point plus 50 m, inferred; the holding point is the base's taxi-out path's last point before the lineup, `iaf.ibx` `FromTaxiPt`; on a base turned into the wind the main end's lineup, where the backtrack starts) with taxi approved, line-up not yet | within 400 m of the lineup point (or, turned into the wind, of the runway's entry) with the runway clear: "line up runway 25 right, wind calm" (`ACFT_CLEAR_TO_LINEUP_NW`; ours: the original's band starts 200 m out, which leaves out the holding point); else "hold position" |
 | take-off | Request take-off | בקשת המראה | at the holding point or past it with line-up approved, take-off not yet | the original tower's rule on the ground (docs/radio.md §2 `ground()`): lined up in the lineup zone: "Kidon 1, wind calm, runway 25 right, cleared for take-off" (the wind and the runway ours, [sound.md](sound.md) §3); 200–400 m from the lineup point with the runway clear: "line up runway 25 right, wind calm"; else "hold position" |
 | landing | Contact tower (landing) | קריאה למגדל (נחיתה) | in the air | the original's Ctrl+T (docs/radio.md §2): "proceed to runway …" in the air |
 | radio check | Radio check | בדיקת קשר | never (lesson 1.1 asks for it; it needs no clearance and clears nothing) | "Kidon 1, read you five" / "כידון 1, שומע אותך חמש" (`ACFT_RADIO_CHECK`), no readback |
@@ -457,7 +456,7 @@ the game manual's "Commands to your wingmen").
 | final, low approach | Final, low approach | בסופית, גישה נמוכה | in the air (never marked) | "Kidon 1, cleared low approach runway 25 right, wind calm" / "כידון 1, אישור גישה נמוכה במסלול 25 ימין, רוח שקטה" (`ACFT_CLEAR_LOW_APPROACH`) |
 | go-around | Going around | הליכה סביב | in the air (never marked) | "Kidon 1, roger" / "כידון 1, רוג'ר" (`ACFT_TOWER_ROGER`), no readback |
 
-**The overhead pattern's calls** (since 2026-11-29) go to the tower
+**The overhead pattern's calls** go to the tower
 within TOWER_RANGE (`radio.gd` `pattern`); `IafTraining.pattern_answer` gives the answer. Each of the three final
 calls is answered "go around, runway not clear" (`ACFT_GO_AROUND_RUNWAY`: the tower orders the go-around) while
 another aircraft stands stopped in the runway zone, and "check gear down" with the gear not down and locked; else the
@@ -491,8 +490,8 @@ morning 05:00–12:00, good afternoon 12:00–17:00, good evening 17:00–05:00 
 only the runway numbers stay digits. The voice speaks the game's language too (sound.md §3.1). The
 tower is the base within 18.54 km: every base of the own `iaf.ibx` talks (Ramon, Ramat David, Hatzerim, Nevatim;
 `Settings.tower_bases`); the mission's base's tower names the mission's runway (`"runway"`), the others their own. A request leaves the tower's
-state machine as it is. In the menu the tower no longer talks on
-its own on the ground (the original game's tower is unchanged). Each pick is a `radio` event in the recording (§9),
+state machine as it is. On the ground the sim's tower speaks only to answer a call; the original game's tower keeps
+its own calls. Each pick is a `radio` event in the recording (§9),
 which the debrief counts as `tower_calls`. The scorer has no rule on the calls (a take-off without them still passes).
 
 A take-off mission's `training.steps` (mission data) lists the pilot's sequence for the notebook's TAXI / T-O page
@@ -514,21 +513,20 @@ mission `modern-iaf/data/missions/<id>.json` and the airbase files:
 - every frame `IafTraining.check` (§3.0) decides whether the mission failed; on a fail the mission ends at once
   (off the pavement: a `surface` event first);
 - a start-up is scored once the engine idles with the avionics up, a take-off once airborne (then every 3 s until it
-  passes; since 2026-11-13 also with the gear down, the user: "why I didn't get completed mission … after I
-  airborned?"). A goal still missing is named in the debrief (until 2026-11-25 also live in the panel, "To complete:
-  raise the gear."; the user then: only radio over the flight, [front-end.md](front-end.md) §8); a take-off that cannot pass any more (`wrong_runway`, `excursion`,
-  `over_time`) ends at once as a Fail; a pass is stored at once and kept (since 2026-11-13); 5 s past its time
+  passes, also with the gear down; the user, 2026-11-13: "why I didn't get completed mission … after I
+  airborned?"). A goal still missing is named in the debrief; over the flight only the radio shows (the user,
+  2026-11-25, [front-end.md](front-end.md) §8); a take-off that cannot pass any more (`wrong_runway`, `excursion`,
+  `over_time`) ends at once as a Fail; a pass is stored at once and kept; 5 s past its time
   budget it ends as scored;
 - the player ending the flight first (Esc → End the flight, Ctrl+Q) ends the mission there, scored as it stands;
-- at the goal (since 2026-11-15, the user: "it pause and show 'continue/debrief' buttons") the flight pauses under
+- at the goal (the user, 2026-11-15: "it pause and show 'continue/debrief' buttons") the flight pauses under
   the front end's panel "Mission accomplished" / "המשימה הושלמה בהצלחה" (`front_end.gd _page_accomplished`, opened
   by `sim_flight.gd _accomplished` through `terrain_view.gd _open_front_end("done")`): Continue the flight (also Esc)
   resumes it and the panel does not come back; Debrief ends the flight into the debrief. The panel opens once the
   radio's phrase channel has said what it had queued (`flight_sounds.gd phrase_cue`), so the pause never cuts a
   voice. No radio line announces the pass;
-- a fail: 5 s later (sim time since 2026-11-25: a pause holds it, `end_hold_s`) the flight ends into the debrief, the
-  reason first; nothing shows over the view meanwhile (until 2026-11-25 a banner with "Fail" and the reason; the user
-  then: only radio over the flight);
+- a fail: `end_hold_s` (5 s) of sim time later (a pause holds it) the flight ends into the debrief, the reason
+  first; meanwhile only the radio shows over the view (the user, 2026-11-25);
 - a run that cannot be scored (the scorer's error three times in a row, `SCORE_TRIES`) ends the same way, failed; the
   debrief's remark says the flight could not be scored (`no_score`). The run's state is one Rust value,
   `training::Run` (crates/iaf-tools/src/training.rs, kept by `IafTraining`): Flying, Ready (since when), Failing (the
@@ -537,11 +535,11 @@ mission `modern-iaf/data/missions/<id>.json` and the airbase files:
 - an ejection ends the sortie (`Settings.eject_ends_sortie`, the sim only): every sound and the radio stop at once
   (`flight_sounds.gd silence`, no radio menu), the view stays outside on the seat and the jet at any height (no
   FlyTSD), the recording gets an `eject` event and the mission fails with `ejected` first. The original game's
-  ejection runs as before (tests/godot/test_eject.gd);
+  ejection keeps its own rules (tests/godot/test_eject.gd);
 - `IafTraining.score(recording, mission, airbases)` runs `training::score_files` on the recording so far, with the
   live check's reason first;
 - the debrief record (§4, plus `flight`: the recording's path, `date`: the end, `elapsed_s`: the flight's length) is
-  stored as a sortie of the pilot (the default pilot 14 until E2's pilot list) in the records database
+  stored as a sortie of the active pilot (`Settings.pilot()`: the front end's pilot, else the default pilot 14) in the records database
   `user://modern-iaf.sqlite` (`IafPilotLog.log_sortie`, [storage.md](storage.md) §5), and `Settings.flown_sortie`
   names it for the front end;
 - ending the flight opens the front end's debrief sheet.
@@ -593,9 +591,8 @@ the second mock-up approved the same day) every flight of the sim carries a pape
 places it; `sim_flight.gd` holds one and passes it the key and the checklist's steps.
 
 **The key.** Checklist notebook, in Hebrew בד"ח (the user, 2026-11-13) (H; record 118 of the sim's `keys.json`, command 203; the Keys screen rebinds it as any
-other) raises it and stows it again. The flight keeps running. The notebook itself names no key. On 2026-11-13 it moved
-from K to its own key (the user: "Give notebook its own key"): K had shared it with the GPS bomb's PRE / VIS switch
-([weapons.md](../../docs/weapons.md) §13.2), which has K to itself again.
+other) raises it and stows it again. The flight keeps running. The notebook itself names no key. It has its own key (the user, 2026-11-13: "Give
+notebook its own key"); K is the GPS bomb's PRE / VIS switch ([weapons.md](../../docs/weapons.md) §13.2).
 
 **Stowed** it lies on the right thigh in the 3D cockpit, a 13 cm board (its place and tilt per cockpit model:
 `stowed` in `data/notebook.json`). The notebook is drawn into a texture only when its page changes (a step taken, a
@@ -611,12 +608,12 @@ edge, the text right to left.
 | tab (English / Hebrew) | the page | from |
 |---|---|---|
 | LESSON / תרגול (a course lesson only, its first tab; Approvals A134) | "LESSON 1.2 · F-16I": the lesson's steps in order, each with what to wait for in grey; each diagram a step names drawn in the notebook's ink (`menu/diagram.gd`, §16.5) with its points' table; then the lesson's graded items with their standards. No current-step band; a start-up lesson opens on CHECKLIST, the tab after it | the lesson file's `lesson_tab` and `diagrams` (§16), the course's items (§13), through `IafTraining.course` |
-| CHECKLIST / בד"ח (START-UP / התנעה until 2026-11-17) | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
+| CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
 | TAXI / T-O / הסעה / המראה | the radio calls, the taxi and the take-off as numbered steps, the runway's designator, heading, length and elevation | the take-off mission's `training.steps` (§8) of the flight's base (else its jet); the base's airbase file |
 | RADIO / קשר | the callsign, the base's frequencies (name, MHz, VHF / UHF), the five calls with the frequency to call on and the tower's answer | `data/notebook.json` `radio` and `calls`; the call names are the radio menu's (`sim_flight.gd` `ITEMS`) |
 | LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i>.landing` |
 | WEAPONS / חימוש | arming (ST STA on the F-16s, MASTER ARM, the gear up), air-to-ground (the stores from the Arming page, the master mode and the CCIP cue, the release, the jettison) and air-to-air (the master mode, the radar lock, the release, the gun); each step with its switch, its place and its key as bound: the one page with keys, as the weapons' controls have no switch to click (2026-11-14, [weapons.md](weapons.md) §5) | `pages.<family>.weapons` (`key`: a record of `data/keys.json`) |
-| AIR REFUEL / תדלוק אווירי (only with a tanker on the flight; since 2026-11-25) | the jet's air refuelling checklist: BEFORE CONTACT, CONTACT, AFTER REFUELLING, ticked as the CHECKLIST's items are (the item to do now on the yellow band), its read-and-acknowledge items with ○. F-16s: the real -1's normal air refuelling procedure in outline (the -1's air refuelling section, p. 8-34)[^haf]; F-35I: inferred from the F-16's and the two public rules of research/air-refuelling.md. With eight tabs each tab is shorter (68 px in place of 78) to stay on the board | the card file's `refuel` sections, a second `card.gd` (`sim_flight.gd` `refuel_card`); the user, 2026-11-25: "the notebook should have air-refuling part for checklitst of it" |
+| AIR REFUEL / תדלוק אווירי (only with a tanker on the flight) | the jet's air refuelling checklist: BEFORE CONTACT, CONTACT, AFTER REFUELLING, ticked as the CHECKLIST's items are (the item to do now on the yellow band), its read-and-acknowledge items with ○. F-16s: the real -1's normal air refuelling procedure in outline (the -1's air refuelling section, p. 8-34)[^haf]; F-35I: inferred from the F-16's and the two public rules of research/air-refuelling.md. With eight tabs each tab is shorter (68 px in place of 78) to stay on the board | the card file's `refuel` sections, a second `card.gd` (`sim_flight.gd` `refuel_card`); the user, 2026-11-25: "the notebook should have air-refuling part for checklitst of it" |
 | EMERGENCY / חירום (a red tab, a red strip down the page) | the hot start (the F-16s), an engine fire on the ground, the failures of §15 with their checklist steps (the F-16s: the fire on take-off and in flight, the air start, hydraulic system A and B, the generators, STBY GAIN; the F-35I: the fire, the air start, ELEC FAIL, FCS DEGD), the ejection | `pages.<family>.emergency` |
 | DATA / נתונים | the mission, the base and its ICAO code, the time, the wind, the jet, the runway, the route's first point | the mission's readable file; the airbase file |
 
@@ -627,8 +624,7 @@ heads (`notebook.gd` `HEADING`; the user, 28 Nov 2026). The pages turn by:
 - the page's own ‹ and › at its foot, with the section's page count between them ("1 / 2"; the user's "a clear way
   to move to the next page in the same section");
 - the mouse wheel over the notebook, and the notebook's page keys while it is raised (key-table records 222 / 223,
-  command 203 p1 -1 / 1: Page Up / Page Down, the laptop map's Option + Space / Shift + Space; since 2026-11-18, before
-  that keys `kneeboard.gd` read by itself).
+  command 203 p1 -1 / 1: Page Up / Page Down, the laptop map's Option + Space / Shift + Space).
 
 Past a section's last page the next section's first page opens; back from its first page, the previous section's
 last. ‹ dims on the notebook's first page, › on its last. On the CHECKLIST tab the page follows the item to do now.
@@ -641,15 +637,12 @@ remembers it.
 **The training highlight.** In a start-up training mission an outline (the sim's sky blue, 2 px on a dark 4.5 px edge)
 follows the shape of the current step's switch: the controls of the 3D cockpit that send its command
 (`<model>_controls.json`, the F-16's engine step the throttle grip; its avionics step the AVIONIC POWER switches still
-off, command 219, one fewer at each switch thrown: until 2026-11-15 that step showed nothing, its parts sought by the
-step's key command 213, which those switches never send; the user: "it never shows the avionics panel to turn it
-on"), each its mesh's points projected through the
+off, command 219, one fewer at each switch thrown), each its mesh's points projected through the
 cockpit's camera every frame, their convex hull drawn 3 px outside. A step may also watch a gauge (`gauges` in
 `data/notebook.json`: the F-16's RPM gauge for the idle step, labelled "RPM · watch 20 %"): its dial is drawn as the
 ellipse it shows, a circle of `radius_m` round its needle's turning centre in the plane square to the needle's axis
-(the model's animation, `f16.json`). Since 2026-11-15 (the user: "smaller circles around the thing … on the exact shape
-of the instrument"); until then a circle round the part's projected box, 6 px out with a 14 px glow, and the gauge's
-on the NOZ POS gauge above the RPM's (node `anim067`, now `anim069`). A part out of the view (or behind the eye) gets a
+(the model's animation, `f16.json`; the user, 2026-11-15: "smaller circles around the thing … on the exact shape
+of the instrument"). A part out of the view (or behind the eye) gets a
 pointer at the screen's edge toward it, with the step's line ("▼ Throttle to idle at 20 % RPM"). When the raised
 notebook would cover an outline, it slides down its side to 18 px below it (at least 220 px of it left on the screen),
 else up above it. While the pilot's body covers the ringed switch from the eye (the F-16s' left glove over MAIN PWR)
@@ -659,13 +652,13 @@ the body is hidden ([cockpit.md](cockpit.md) §5.3). Pictures: `modern-iaf/tests
 
 | page | step | clickable |
 |---|---|---|
-| CHECKLIST | every start-up step of the Sufa, the Barak and the Adir: MAIN PWR, JFS, the four AVIONIC POWER switches, the INS knob; BATT, IPP, ENG / START, CANOPY; the throttle out of OFF by its keys or lever (no mouse since 2026-11-15); the F-16s' canopy switch and lock lever (since 2026-11-18) | yes, except the throttle ([cockpit.md](cockpit.md) §5.2, §5.6; `test_mvp.gd` clicks each, the F-35I's CANOPY included) |
-| LANDING | the landing gear handle (both cockpits) | yes since 2026-11-13: the G key's command, refused on the ground |
+| CHECKLIST | every start-up step of the Sufa, the Barak and the Adir: MAIN PWR, JFS, the four AVIONIC POWER switches, the INS knob; BATT, IPP, ENG / START, CANOPY; the throttle out of OFF by its keys or lever (no mouse); the F-16s' canopy switch and lock lever | yes, except the throttle ([cockpit.md](cockpit.md) §5.2, §5.6; `test_mvp.gd` clicks each, the F-35I's CANOPY included) |
+| LANDING | the landing gear handle (both cockpits) | yes: the G key's command, refused on the ground |
 | LANDING, EMERGENCY | the throttle to OFF over the idle detent | no: the throttle takes no mouse; OFF is Throttle OFF (Shift + 1) |
 | LANDING | the wheel brakes (the rudder pedals) | no: the brakes are the Wheel brakes key (W, held) or the joystick's |
-| EMERGENCY | JFS OFF, MAIN PWR OFF, BATT OFF | the F-16s' yes: a click goes round to OFF, a drag down too (since 2026-11-16, [cockpit.md](cockpit.md) §5.2); the F-35I's BATT: a click goes round from ON to RESET, which is OFF to the start model ([cockpit.md](cockpit.md) §5.2) |
+| EMERGENCY | JFS OFF, MAIN PWR OFF, BATT OFF | the F-16s' yes: a click goes round to OFF, a drag down too ([cockpit.md](cockpit.md) §5.2); the F-35I's BATT: a click goes round from ON to RESET, which is OFF to the start model ([cockpit.md](cockpit.md) §5.2) |
 | EMERGENCY | the ejection handle | no: the ejection is the Eject key (E, three times), as the original game's |
-| WEAPONS (ARMING) | FCR, RDR ALT | yes: their own switches on the SNSR PWR panel (cockpit.md §5.2); Ctrl+A turns them on with the avionics since 2026-11-17 |
+| WEAPONS (ARMING) | FCR, RDR ALT | yes: their own switches on the SNSR PWR panel (cockpit.md §5.2); Ctrl+A turns them on with the avionics |
 
 **The radio frequencies.** `data/notebook.json` `radio`, by base, in MHz. Published: Ramon APP 120.9[^oa-llrm],
 Ramat David TWR 118.6 and APP 125.8[^oa-llrd], Nevatim APP 120.9[^oa-llnv]. Every other frequency (the ground and the
@@ -702,7 +695,7 @@ frame.
 
 Taken 2026-11-16 at 1920 x 1080 on this Linux laptop.
 
-**Checks.** `modern-iaf/tests/test_notebook.gd` (headless): the start-up mission raises it at START-UP with the first
+**Checks.** `modern-iaf/tests/test_notebook.gd` (headless): the start-up mission raises it at CHECKLIST with the first
 step current and no key on the page, the help line once, H stows it into the thigh's texture and raises it (K leaves it), a step
 ticks, a tab click, the wheel, PgUp / PgDn and the page's ‹ › turn it across the sections, every section has a page,
 RADIO holds Ramon's frequencies, the board at the right edge, the JFS step's mark, Hebrew mirrored, a take-off flight
@@ -757,19 +750,19 @@ describes the jet; what a lesson asks and how it is marked is the lesson's text 
 - The INS: the source aligns at NORM (about 8 minutes); the card aligns at STOR HDG (90 s), the source's quick-response
   alignment[^haf], then NAV in BEFORE TAXI as the source has it.
 - LEFT HDPT and RIGHT HDPT: the source has them "as required"; the card turns both on, for the chin pods the IAF
-  jets carry (the navigation pod on 5L, the targeting pod on 5R). Since this change the targeting pod has power only
+  jets carry (the navigation pod on 5L, the targeting pod on 5R). The targeting pod has power only
   with RIGHT HDPT on ([weapons.md](weapons.md) §7.2); both are switches of the flight model (`start.rs` `SYSTEMS`,
   [cockpit.md](cockpit.md) §5.2), on in a jet that starts hot, and Ctrl+A turns them on with the avionics.
 - The EPU check: the source runs it before take-off with the engine at a raised RPM; the card has the EPU switch to
-  OFF and back to NORM after the start (the source's items 31 and 33), as the sim has no EPU.
+  OFF and back to NORM after the start (the source's items 31 and 33), as the sim's EPU runs only in flight (§7.2).
 - The landing light: the source's take-off has none; the card turns LANDING on before take-off and off after it.
 - The F-35I's LAND/TAXI positions (OFF, TAXI, LAND) and its PARKING BRAKE are our cockpit's (research/f35-cockpit.md).
 
 **The sections and items.** F-16: BEFORE STARTING ENGINE, STARTING ENGINE, AFTER ENGINE START, BEFORE TAXI, TAXI,
 BEFORE TAKEOFF, AFTER TAKEOFF, BEFORE LANDING, AFTER LANDING, PRIOR TO ENGINE SHUTDOWN, ENGINE SHUTDOWN: 68 items, 53
 checked by the sim and 15 read and acknowledged. F-35I: the same sections less PRIOR TO ENGINE SHUTDOWN: 38 items, 28
-checked and 10 read and acknowledged (since 2026-11-25 the F-16's two speed brake items and the F-35I's two seat items
-are checked; [cockpit.md](cockpit.md) §5.12).
+checked and 10 read and acknowledged (the F-16's two speed brake items and the F-35I's two seat items checked;
+[cockpit.md](cockpit.md) §5.12).
 
 **An item** (`data/checklists/*.json`, [data-formats.md](data-formats.md) §5) has its line (`en`, `he`), how to do it
 when that is more than one action or a wait (`how`: "two clicks …", "WAIT for 20 % RPM"), the switch's place (`where`),
@@ -805,9 +798,8 @@ lessons' scorer reads.
 
 **The lessons.** A lesson keeps its own prompts (the tower calls and their waits, the TAXI / T-O page) and names the
 card's items it asks for: the start-up lessons' `training.checklist` lists every checked item from BEFORE STARTING
-ENGINE through BEFORE TAXI (36 for the F-16s, 15 for the F-35I), and their time budget is 10 minutes (it was 5 for the
-six steps). The scorer fails an item not ticked with its own line for the start-up's six steps and "Skipped: a
-checklist item" for the rest. The take-off lessons show and ring the same card; they are scored as before.
+ENGINE through BEFORE TAXI (36 for the F-16s, 15 for the F-35I), and their time budget is 10 minutes. The scorer fails an item not ticked with its own line for the start-up's six steps and "Skipped: a
+checklist item" for the rest. The take-off lessons show and ring the same card; they are scored by §3.2.
 
 **Checks.** `modern-iaf/tests/test_checklist_card.gd` (headless, each jet): the take-off lesson flown from a cold jet
 by exactly the card's items, each by real clicks on its controls (`test_mvp.gd` `_fly_card`), the taxi, BEFORE TAKEOFF
@@ -824,19 +816,18 @@ flares and stops on the runway. BEFORE LANDING is done by clicks in that descent
 SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway. It checks
 that BEFORE LANDING waits above 3,000 ft and opens on the descent, that each section's items tick in the card's order
 (an item whose control is already in place, as MASTER ARM at OFF, is ticked as its section opens), that every checked
-item of the card is ticked, and that the jet ends cold: the engine off, no electrical power, the displays dark. Its
-first runs found that BEFORE LANDING never opened in the air: the rule read a height above the ground from the flight's
-state, which holds none; `card.gd` now takes the ground under the jet from the terrain. With that mended, one dip
-after the take-off opened it for the rest of the flight; a climb above 3,000 ft closes it again. Tried and dropped
-(2026-11-18): the autopilot's NAV to a landing waypoint as the test's pilot. With the Sufa it slowed to 151 kt at idle
-with the gear up and sank into the ground at "landing step 5" (the 1998 landing circuit lands the 6-DoF jets since
-2026-11-18, [flight-model.md](flight-model.md) §9.6; the test keeps its own pilot).
+item of the card is ticked, and that the jet ends cold: the engine off, no electrical power, the displays dark.
+`card.gd` takes the height above the ground from the terrain under the jet (the flight's state holds none); a climb
+above 3,000 ft closes BEFORE LANDING again. Tried and dropped (2026-11-18): the autopilot's NAV to a landing waypoint
+as the test's pilot. With the Sufa it slowed to 151 kt at idle with the gear up and sank into the ground at "landing
+step 5" (the 1998 landing circuit lands the 6-DoF jets, [flight-model.md](flight-model.md) §9.6; the test keeps its
+own pilot).
 
 ## 13. The course, the grades and the logbook
 The course of each jet ([training-plan.md](training-plan.md) §3) is data, `modern-iaf/data/training/course.json`,
 built into the library and read by `crates/iaf-tools/src/course.rs` (module `course`). Its rules are the one place
 every screen and the flight read the course, the grades and the logbook from. The front end's Training screens show
-it ([front-end.md](front-end.md) §2.2). Each lesson's content and missions are in its phase's lesson file (§16); phases 1, 2, 3, 4, 6 and 7 have them. The training missions of §3 are
+it ([front-end.md](front-end.md) §2.2). Each lesson's content and missions are in its phase's lesson file (§16); all eight phases have one. The training missions of §3 are
 listed in no front-end section (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It
 replaces them"): their files stay for the automated tests and `--mission <id>` runs.
 
@@ -846,8 +837,9 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   Hebrew: "סופה אחת", "ברק אחד") and `base_name` (its home base's), each `{"en", "he"}`.
 - `phases`: the eight phases in order, each with `id`, `title` (`{"en", "he"}`) and `lessons`. A lesson has `id`,
   `title`, `line` (`{"en", "he"}`: one line on what it trains, the lesson list's), `kind` (`day` by default, `night`,
-  `check`), `items` (its graded items' ids), `emergencies` (the ones it
-  teaches) and `missions` (`{jet: readable mission id}`, the mission that flies it). A check ride has `night: true`
+  `check`), `items` (its graded items' ids) and `emergencies` (the ones it
+  teaches); its `missions` (`{jet: readable mission id}`, the mission that flies it) are in its phase's lesson file
+  (§16.1). A check ride has `night: true`
   when it is flown at night (check rides 3, 5 and 8). A lesson's key is `<phase>.<lesson>` (`pattern.overhead`).
 - `items`: each graded item's `label` and `standard` (§13.2); `occasion`, what a check ride's mission must give for
   the item to be graded there (none: every sortie gives it, the start-up, the take-off and the landing); `comments` (`above`, `below`, each `{"en", "he"}`) and
@@ -1216,7 +1208,7 @@ engine (§17.2, with its figures).
 | `power_off` | no electrical power: the jet dark |
 | `item:<id>` | the checklist card's item `<id>` ticked (§12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (§3.3) |
-| `called:<call>` | the pilot made the radio call `<call>` (§8); a flight command is `<command>:<addressee>` (`fingertip:0`) |
+| `called:<call>` | the pilot made the radio call `<call>` (§8); a flight command is `<command>:<addressee>` (`fingertip:0`), the AWACS's `awacs:<request>`, the tanker's request `tanker` |
 | `failure:<id>` | the failure `<id>` of §15 is on: the engine fire while it burns, any other once it has started |
 | `alt:<ft>` | in the air at least `<ft>` above the field |
 | `aoa:<deg>` | in the air at an angle of attack of at least `<deg>` |
@@ -1226,18 +1218,18 @@ engine (§17.2, with its figures).
 | `flight_joined` | every other jet of the flight in position: an AI jet's "in position" since its take-off, the player in its slot |
 | `flight_landed` | every jet of the flight on the ground after its flight |
 | `lead_order:<order>` | the AI lead gave the order `<order>` (§16.8: a shape, `rejoin`, `close_up`, `spread_out`, `tac_right`, …) |
-
-The flight's tests read `ai_flights.gd flight_facts()`: `IafAi.facts` (`iaf_ai::Flight::facts`: `in_slot`, `joined`,
-`landed`) and the lead's orders given.
-| `called:<call>` | the pilot made the radio call `<call>` (§8; the AWACS's `awacs:<request>`, the tanker's request `tanker`) |
 | `tanker:<event>` | the tanker's event for the player's jet came: `joined` (within 1 NM), `cleared_precontact`, `cleared_contact`, `contact`, `disconnect`, `breakaway`, `complete` ([../../docs/ai.md](../../docs/ai.md) §25) |
 | `steerpoint:<n>` | in the air within 1 NM of the route's steerpoint `<n>` (1 the first) |
 | `fight_on` | the lesson's aggressor round has started (§16.11) |
 | `fight_done` | the round's last engagement has ended |
 | `kills:<n>` | the player has shot down at least `n`: drones, and the aggressor by simulated shots |
 
+The flight's tests read `ai_flights.gd flight_facts()`: `IafAi.facts` (`iaf_ai::Flight::facts`: `in_slot`, `joined`,
+`landed`) and the lead's orders given.
+
 A mission's `end` takes the tests the scorer reads from the recording (`training::END_TESTS`): `power_off`,
-`engine_off`, `idle`, `aligned`, `parked` (stopped within 30 m of the start), `item:`, `called:` and `tanker:`. A phase that
+`engine_off`, `idle`, `aligned`, `parked` (stopped within 30 m of the start), `item:`, `called:`, `flight_landed` and
+`tanker:`. A phase that
 needs a new test (a steerpoint reached, a kill, the tanker's contact) adds its name and rule to the call engine
 (`calls::Test::of`; to `training::holds` too for an end) and its row here.
 
@@ -1621,7 +1613,7 @@ shutdown; each ends `parked`, `engine_off`. The range's sites stay off.
 | 5.2 Gun strafe | 09:00 | the gun (the F-16s two tanks, the F-35I two AIM-120) | the range's strafe row | `strafe_hits`, `recovery_height` |
 | 5.3 Guided bombs | 09:00 | the F-16s two GBU-31 (PRE Targets 1 and 2), two GBU-12 and the Litening pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1 to 6) | Targets 1 to 6 | `guided_hits` |
 | 5.4 At night | 21:00 | as 5.3 | as 5.3 | `guided_hits` |
-| 5.5 Check ride 5 | 21:00 | the F-16s three Mk 82, a GBU-31 (PRE Target 1), two GBU-12 and the pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1, 2, 3 and 5) | Targets 1 to 6 and the strafe row | the items its mission gives occasion for (§13): the passes' with the range's targets |
+| 5.5 Check ride 5 | 21:00 | the F-16s three Mk 82, a GBU-31 (PRE Target 1), two GBU-12 and the pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1, 2, 3 and 5) | Targets 1 to 6 and the strafe row | the items its mission gives occasion for (§13): the passes' with the range's targets, and `steerpoint_miss` |
 
 - **The standards** (`course.json`, inferred: no IAF figure is public): a dive release at 30° and 4,500 ft above the
   ground, 500 ft the lowest after a pass.
@@ -1645,7 +1637,7 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 | 8.2 Defeat a SAM | 09:00 | Site 2 | as 8.1 | the range area's south-west, then north-west corner | `sam_hits`, `inside_sam_reach` |
 | 8.3 Strike a SAM site | 09:00 | Site 2 | the F-16s two GBU-31 and tanks, the F-35I two GBU-31 | the run-in about 21 km south-west of Site 2, outside its reach, then Site 2, the target steerpoint (the GPS bombs' PRE target), both at 7,600 m | `sam_site_destroyed`, `sam_hits`, `inside_sam_reach` |
 | 8.4 At night | 21:00 | Site 2 | as 8.1 | as 8.2 | `sam_hits`, `inside_sam_reach` |
-| 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats`, and `altitude_error` for the level run-in at 25,000 ft |
+| 8.5 Check ride 8 | 21:00 | Sites 2 and 3 (the Tor, the ZSU-23-4) | as 8.3 | as 8.3 | the items its mission gives occasion for (§13): the sites' with `range_threats`, `times_killed`, `steerpoint_miss` (the target steerpoint left out, §16.10) and `altitude_error` for the level run-in at 25,000 ft |
 
 - **The standards** (`course.json`, inferred): no hit; the time seen at most 60 s Above average, 240 s the limit;
   one part of the site destroyed; the countermeasures at most 3 s after the launch Above average, 6 s Average, 10 s
@@ -1710,13 +1702,15 @@ the wind) along its centreline and across it. Every figure is inferred.
 | `power_off` | no electrical power (the flight model's power 0: not even the battery) |
 | `item:<id>` | the card's item `<id>` ticked (`card.gd` `done`, §12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (`Cleared::of`, §3.3) |
-| `called:<call>` | the pilot made the radio menu's call `<call>` (`sim_flight.gd` `called`, §8) |
 | `failure:<id>` | the failure `<id>` on (`IafFlight.failures` `active`); the engine fire only while it burns (`fire`), so a second fire is a new step |
 | `alt:<ft>` | in the air at least `<ft>` above the field's elevation |
 | `steerpoint:<n>` | in the air within 1 NM of the route's steerpoint `<n>` (1 the first; the frame's `route`, `terrain_view.gd` `route` in the engine frame) |
 | `aoa:<deg>` | in the air at an angle of attack of at least `<deg>` |
 | `g:<g>` | in the air at a load factor of at least `<g>` |
-| `called:<call>` | the pilot made the radio menu's call `<call>` (`sim_flight.gd` `called`, §8; an AWACS request answered `awacs:<request>`, the tanker's request `tanker`) |
+| `called:<call>` | the pilot made the radio menu's call `<call>` (`sim_flight.gd` `called`, §8; a flight command `<command>:<addressee>`, an AWACS request answered `awacs:<request>`, the tanker's request `tanker`) |
+| `airborne` | in the air |
+| `in_slot`, `flight_joined`, `flight_landed` | the flight's facts (`IafAi.facts`, §16.3, §16.8) |
+| `lead_order:<order>` | the AI lead gave the order `<order>` (§16.8) |
 | `tanker:<event>` | the tanker's event for the player's jet came (`tanker.gd` `player_events`, §16.3) |
 | `fight_on` | the lesson's aggressor round started (`instructor_calls.gd` `_fight`: the Aggressor node there) |
 | `fight_done` | the round's last engagement ended (the node's `done`) |

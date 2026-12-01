@@ -69,7 +69,7 @@ strings.
 | sort (the lead shares the bandits out) | none found. Ours around the sourced **מטרה**[^ynet-uav]: "כידון 1, חלוקת מטרות" | "Kidon 1, sort." | no IAF call found; NATO SORT, "assignment of responsibility within a GROUP"[^alsa] |
 | weapons free (hunt any bandit in an area) | "כידון 1, **אש חופשית**" (from an F-15 crew's clearance on the radio, "רשאי אש חופשית"[^ynet-uav]) | "Kidon 1, weapons free." | NATO WEAPONS FREE, "at targets not identified as FRIENDLY"[^alsa]; "search and destroy" is no brevity word |
 | targeted (a pair's lead has its group) | none found. Ours around **מטרה**: "כידון 1-3, יש מטרה" | "Kidon 1-3, targeted." | no IAF call found; NATO TARGETED, "fighter has acquired assigned GROUP and has assumed responsibility for it"[^alsa] |
-| cover me (now: defend the lead) | as the third search's row: "כידון 1-4, חיפוי" | "Kidon 1-4, cover me." | the word kept; the wingman now fights a jet that attacks the lead (docs/ai.md §8.11) |
+| cover me (defend the lead) | as the third search's row: "כידון 1-4, חיפוי" | "Kidon 1-4, cover me." | the word kept; the wingman fights a jet that attacks the lead (docs/ai.md §8.11) |
 | **Sixth search: the low level (23 November 2026, lowlevel)** | | | |
 | low level (the flight follows the terrain low) | "כידון 1, **גובה נמוך**" (from the press on IAF strike training: trainees "ילמדו להפעיל חימוש חכם ולהגיע **בגובה נמוך** מאוד ומאתגר", read on the page[^mako-kaz]) | "Kidon 1, low level." | no IAF call found; no NATO brevity word for the order; the English inferred |
 | back to altitude (the low level ends) | none found. Ours around **גובה**: "כידון 1, חזרה לגובה" | "Kidon 1, back to altitude." | no IAF or NATO call found; open |
@@ -91,7 +91,7 @@ strings.
 
 Count: 7 rows have an IAF term with a source (rejoin, close up, lead change, and the four terms). 7 formation names have
 a Hebrew term from Hebrew Wikipedia only (fingertip, line abreast, trail, echelon, diamond, vic, delta: its gallery,
-the user on 20 November 2026: "just pick others that has the Hebrew term"; the wedge, without one, is no longer
+the user on 20 November 2026: "just pick others that has the Hebrew term"; the wedge, without one, is not
 offered; the missing man is a memorial and is left out). 13 rows fall back to NATO / US
 English with Hebrew we wrote; of these, 6 have no NATO source either and are marked inferred or open. The flight's
 callsign follows Hebrew Wikipedia's kidon style (כידון 1, its jets כידון 1-1 to 1-4), the user's choice of 20 November 2026.
@@ -151,7 +151,7 @@ press writes **בגובה נמוך** for an IAF strike's low approach[^mako-kaz]
 - Line abreast: Hebrew Wikipedia names it **מבנה מקבילי**; the IAF site describes low flying "בשורה אופקית", which
   is a description, not a name.
 - Echelon: Hebrew Wikipedia gives three names (אלכסון, סולם, מדרג) and no IAF source settles between them. Its
-  gallery names the shape **מבנה אלכסון**, so the game uses that (20 November 2026; until then מדרג).
+  gallery names the shape **מבנה אלכסון**, so the game uses that (20 November 2026).
 - The wingman: **מספר 2** names the position, **בן הזוג** the partner; both are in IAF-related sources. The press
   writes the digit ("מספר 2"); the IAF site and the radio rules spell it out ("מספר שתיים").
 
@@ -174,8 +174,8 @@ exact hit, not for bomb release. bomb release, if can't find it, is "חימוש 
 - A runway's side is the noun: "25 ימין", "26 שמאל" (and "מרכז" for C), not the adjective "ימני" / "שמאלי": "it
   should be 25 ימין. Not 25 ימני".
 - The AWACS's clearance to attack ("free to engage") is **רשאי לתקוף**: "מותר לתקוף should be רשאי לתקוף". The
-  tower's clearances are "אישור התנעה", "אישור המראה" and the like. No Hebrew string, subtitle or voice line says
-  "מותר ל…" now; the manual's tower chapter did, and now says "יש אישור להתניע", "לעזוב", "להיכנס", "להתחיל" (20
+  tower's clearances are "אישור התנעה", "אישור המראה" and the like. Hebrew strings, subtitles and voice lines use "אישור" or "רשאי", never
+  "מותר ל…"; the manual's tower chapter says "יש אישור להתניע", "לעזוב", "להיכנס", "להתחיל" (20
   November 2026; "רשאי" would address the reader as a man, and the rule is gender-neutral Hebrew). Sources: the aviation radio guide's clearance examples "רשאי
   להמריא", "רשאי לנחות"[^omni-rt] and the Aviation Regulations' rule that "להמריא" is said only when the take-off is
   permitted[^takanot]. No IAF publication was found, so the manual's prose uses the neutral "יש אישור ל…" (inferred).

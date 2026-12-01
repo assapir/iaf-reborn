@@ -15,7 +15,7 @@ chapters:
   - {id: engine, title: Engine, sim: part, file: f16/ch1/engine.typ}
   - {id: fuel, title: Fuel system, sim: part, file: f16/ch1/fuel.typ}
   - {id: electrical, title: Electrical system, sim: part, file: f16/ch1/electrical.typ}
-  - {id: hydraulic, title: Hydraulic system, sim: none, file: f16/ch1/hydraulic.typ}
+  - {id: hydraulic, title: Hydraulic system, sim: part, file: f16/ch1/hydraulic.typ}
   - {id: gear, title: "Landing gear, brakes and steering", sim: part, file: f16/ch1/gear.typ}
   - {id: flight-controls, title: Flight control system, sim: part, file: f16/ch1/flight-controls.typ}
   - {id: instruments, title: Flight instruments, sim: full, file: f16/ch1/instruments.typ}

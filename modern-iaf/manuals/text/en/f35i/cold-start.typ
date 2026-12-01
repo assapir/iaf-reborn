@@ -115,7 +115,7 @@ Do these steps at the holding point or lined up, before the take-off clearance.
   "before_takeoff",
   captions: caps,
   notes: (
-    fcs_reset: [The button moves only: the sim's flight controls have no fault to reset.],
+    fcs_reset: [The button moves only: the sim's flight control faults stay after a reset.],
     landing_light: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.],
   ),
   figs: ("fcs_reset", "front", "gear_panel"),

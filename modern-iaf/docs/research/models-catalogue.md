@@ -32,17 +32,20 @@ out of scope (parked in this project).
 | MiG-29 9.12 | `shared/extra/models/mig29/` | FlightGear MiG-29 9-12 (Mercenary-Mercury), GPL-3.0 |
 | F-35I Adir | `shared/extra/planes/f35i/` | Sketchfab, andertan, CC BY 4.0 |
 | F-15C Baz, F-15I Ra'am | made by setup into `assets/converted/` | FlightGear F-15 (Zaretto), GPL-2.0-only: setup download |
-| 39 stores and pods | `shared/extra/models/stores/` | FlightGear F-16, MiG-21bis, MiG-29 9-12 (GPL); a few our own |
+| 40 stores and pods | `shared/extra/models/stores/` | FlightGear F-16, MiG-21bis, MiG-29 9-12 (GPL); a few our own |
+| S-300 5P85 launcher, 30N6E radar, Tor-M1, ZSU-23-4, Shahed-136, T-72, Ural-4320 | `shared/extra/models/<name>/` | Sketchfab, CC BY 4.0 (each folder's `license.txt`) |
+| 64N6E2, 96L6E and 30N6E2 radar trucks | `shared/extra/models/radar_*/` | our own (`tools/enemy_models/radars.py`) on a Sketchfab MAZ-543 chassis, CC BY 4.0 |
+| Eitam (G550 CAEW), KC-46A Gideon, 707 Re'em | `shared/extra/models/eitam/`, `shared/extra/models/tanker/` | our own (`tools/eitam/eitam.py`, `tools/tanker/build.py`) |
 
-**Units** (`modern-iaf/data/db/units/`): the five flyable or drone jets (`f15c`, `f15i`, `f16d`, `f16i`, `f35i`,
-`drone_f16`, `drone_f35`) and three range targets: `target_f16` and `target_mig29` (hulks drawn with our jet models)
-and `target_barge`, whose note says "The repo holds no ship model, so the hulk is drawn on the water and the barge is
-not drawn". No tank, truck, SAM vehicle, building or ship model exists.
+**Units** (`modern-iaf/data/db/units/`): the flyable and drone jets (`f15c`, `f15i`, `f16d`, `f16i`, `f35i`,
+`drone_f16`, `drone_f35`), the enemy `mig29a`, and five range targets: `target_f16` and `target_mig29` (hulks drawn
+with our jet models), `target_t72`, `target_ural`, and `target_barge`, whose note says "The repo holds no ship model,
+so the hulk is drawn on the water and the barge is not drawn". No ship model exists.
 
 **The bases** ([airbases.md](../airbases.md) §2, §9): Ramon, Hatzerim, Nevatim, Ramat David and Tel Nof. The airbases
-step draws runways, taxiways, aprons and signs, and paves the shelters' pads. It places no building: the hangars and
-shelters in the OSM data are outlines only, and the scenery step leaves the bases' footprints empty
-([scenery.md](../scenery.md) §4, §9 "The bases' buildings"). The only aircraft on a base is the player's jet.
+step draws runways, taxiways, aprons and signs, and paves the shelters' pads. Each base's shelters, hangars,
+buildings, parked jets and vehicles are our own shapes placed from `modern-iaf/data/furniture/<icao>.json`
+([base-furniture.md](../base-furniture.md)).
 
 **The units the plan wants** ([threats.md](../threats.md) §2–§4, [threat-records.md](../threat-records.md) §1), as
 unit types only: long-range SAM launcher, its search and fire-control radars (S-300PMU-2 family); medium SAM launcher
@@ -238,15 +241,15 @@ What public sources show of the real bases, in general terms:
 - **Everywhere**: fuel trucks, tugs, GPUs, crash tenders, fences, light poles, a wind sock and a tower (inferred:
   standard at any military airfield).
 
-What each of the sim's five bases lacks today:
+What each of the sim's five bases has and lacks:
 
 | base | what the sim has | lacks |
 |---|---|---|
-| Ramon | runways, taxiways, 7 aprons, a Sufa spot; since 2026-11-19 shelters, hangars, buildings, the tower, parked Sufas, vehicles ([base-furniture.md](../base-furniture.md), our own shapes) | Apaches |
-| Hatzerim | runways, 89 taxiways, 9 aprons, F-15I and Sufa spots | the sunshade rows, 21 hangars, the tower, parked F-15Is and Sufas, trainers, vehicles |
-| Nevatim | runways, 16 aprons, the tower point, an F-35I spot | 11 shelters, 19 hangars, the tower building, parked F-35Is, transports and tankers, vehicles |
-| Ramat David | runways, 52 taxiways, 1 apron, a Barak spot | 25 shelters, 15 hangars, the tower, parked Baraks, vehicles |
-| Tel Nof | runways, 26 taxiways, 1 apron placed by eye, a Baz spot | every building (OSM maps none), the tower, parked Baz jets, CH-53s, vehicles |
+| Ramon | runways, taxiways, 7 aprons, a Sufa spot; shelters, hangars, buildings, a sunshade, the tower, parked Sufas, vehicles ([base-furniture.md](../base-furniture.md), our own shapes) | Apaches |
+| Hatzerim | runways, 89 taxiways, 9 aprons, F-15I and Sufa spots; shelters, sunshades, hangars, buildings, parked Sufas, vehicles | the tower, parked F-15Is, trainers |
+| Nevatim | runways, 16 aprons, the tower point, an F-35I spot; shelters, sunshades, hangars, buildings, the tower, parked F-35Is, vehicles | transports and tankers |
+| Ramat David | runways, 52 taxiways, 1 apron, a Barak spot; shelters, sunshades, hangars, buildings, parked Baraks, vehicles | the tower |
+| Tel Nof | runways, 26 taxiways, 1 apron placed by eye, a Baz spot; shelters, hangars, buildings, vehicles | the tower, parked Baz jets, CH-53s |
 
 ## 7. Decisions (the user, 17 November 2026)
 

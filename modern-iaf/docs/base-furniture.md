@@ -29,7 +29,7 @@ The other four bases, from the same kinds of source:
 | base | picture | OpenStreetMap buildings inside the outline | Microsoft footprints |
 |---|---|---|---|
 | Hatzerim | Sentinel-2 (the 2015 photo shows desert there) | 21 hangars (the airbase file's) | 1 |
-| Nevatim | the Survey of Israel 2015 photo, 2 m[^soi]: Sentinel-2's tile `N31E035` is not on disk (only its download lock) | 17 hangars, 11 bunkers, 11 buildings, 65 houses | none |
+| Nevatim | the Survey of Israel 2015 photo, 2 m[^soi]: at the survey (2026-11-19) Sentinel-2's tile `N31E035` was not on disk | 17 hangars, 11 bunkers, 11 buildings, 65 houses | none |
 | Ramat David | Sentinel-2 (the 2015 photo shows fields) | 505 buildings, 25 bunkers, 22 munitions bunkers, 14 hangars | none |
 | Tel Nof | Sentinel-2 (the 2015 photo shows fields) | none | none |
 
@@ -187,7 +187,7 @@ copy of about 6,000 triangles and cast no shadow (they stand in the shelters' sh
 
 - Parked F-15s at Tel Nof and Hatzerim: they need an F-15 model of Modern IAF's own (§2.1).
 - Nevatim's places come from OSM and the 2015 photo: the newer north-east hangars stand as OSM maps them; Sentinel-2's
-  tile `N31E035` would show them as they are in 2021.
+  tile `N31E035`, on disk since 2026-11-25, shows them as they are in 2021 (a new survey of Nevatim from it is open).
 
 [^wc]: ESA WorldCover 2021 Sentinel-2 RGBNIR composite, "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" (CC BY 4.0), https://esa-worldcover.org
 [^soi]: Survey of Israel orthophoto 2015 (2 m), the sheets in `assets/source/imagery/mapi2015/` ([airbases.md](airbases.md) §6)

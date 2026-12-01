@@ -11,7 +11,7 @@ The #term("EPU") is a small turbine that starts by itself when both generators o
 #row("SW_EPU") has three positions under its guard: OFF, NORM (it starts when needed) and ON (it runs now). The #row("lamp_epu_run_0") is on while the EPU gives pressure#fm[page 1-99]\; #row("lamp_epu_hydrazine_0") and #row("lamp_epu_air_0") show what it runs on, and #row("anim108") how much hydrazine is left.
 
 #in-sim[
-  The hydraulic system is #term("not modelled") as a system: pressure is there while the engine runs.
+  The hydraulic system is modelled in part: pressure is there while the engine runs, and a set failure takes system A or B (@emergency-hydraulic). The pumps and the fluid are #term("not modelled").
   - HYD PRESS A and B rise with the #term("RPM") to 3,000 psi.
   - #sym.arrow.r *HYD/OIL PRESS is on while the engine is stopped or turns slowly*, and after battle damage to the hydraulics; that damage also weakens the stick's authority.
   - #row("SW_EPU") at ON #sym.arrow.r *the EPU runs: EPU run and AIR light; below 80~% #term("RPM") HYDRAZN lights too and EPU FUEL falls* (10 minutes from full). At NORM it starts by itself when the generators are off line in flight. Shutting the guard puts the switch at NORM.

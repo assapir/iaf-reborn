@@ -35,9 +35,9 @@ crew procedure, appearance and aircraft flight data are in scope.
 
 | type | pick | model | flight or site data | the main gap |
 |---|---|---|---|---|
-| long-range SAM | **S-300PMU-2** (SA-20): a 30N6E2 engagement radar, a 96L6E search radar and four towed 5P85TE2 launchers, as Iran's batteries were seen (§2.3) | none on disk; CC BY candidates for the launcher and the 30N6 radar; our own low-poly 96L6E, 64N6E2 and truck-borne 30N6E2 models (§6) | make-up well documented; procedure documented at the level of who searches, who designates, targets per radar, missiles per target, set-up time (§2.4) | the crew's timings between designation and launch; the Iranian command post's make-up |
-| short-range SAM | **Tor-M1** (SA-15): a self-contained tracked vehicle, four per battery with a Ranzhir CP (§2.5) | none on disk; one CC BY candidate built from scratch (§6) | make-up and the engagement sequence published, step by step (§2.6) | Iran's own Tor battery layout |
-| AAA | **ZSU-23-4 Shilka**, as drafted; Iran's towed guns later (§3) | none on disk; CC BY low-poly candidate (§6) | crew, radar and optical modes, burst rules, how it deploys (§3.1) | Iran's own employment of its ZSUs |
+| long-range SAM | **S-300PMU-2** (SA-20): a 30N6E2 engagement radar, a 96L6E search radar and four towed 5P85TE2 launchers, as Iran's batteries were seen (§2.3) | in the repo: the CC BY 5P85 launcher and 30N6E radar, our own low-poly 96L6E, 64N6E2 and truck-borne 30N6E2 models (§6) | make-up well documented; procedure documented at the level of who searches, who designates, targets per radar, missiles per target, set-up time (§2.4) | the crew's timings between designation and launch; the Iranian command post's make-up |
+| short-range SAM | **Tor-M1** (SA-15): a self-contained tracked vehicle, four per battery with a Ranzhir CP (§2.5) | in the repo: the CC BY model built from scratch (§6, row 5) | make-up and the engagement sequence published, step by step (§2.6) | Iran's own Tor battery layout |
+| AAA | **ZSU-23-4 Shilka**, as drafted; Iran's towed guns later (§3) | in the repo: the CC BY low-poly model (§6, row 6) | crew, radar and optical modes, burst rules, how it deploys (§3.1) | Iran's own employment of its ZSUs |
 | fighter | **MiG-29A (9.12)** | **on disk:** `shared/extra/models/mig29/mig29.glb`, GPL-3.0, no download (§4.1) | geometry, masses, engine and published performance; **no aerodynamic tables public** (§4.2) | lift, drag and moment tables; inertia; the α limit |
 | fighter, later | F-14A (not in the first set) | candidates in [../threats.md](../threats.md) §5 | **public wind-tunnel and engine data exist** (AFWAL, NASA) (§4.3) | the licence of the FlightGear F-14 that uses them |
 
@@ -331,9 +331,10 @@ batteries with the §11-35 track data; each battery's tree turns its own radar o
 
 ## 6. Models: the list for the user's word
 
-Already on disk: only the MiG-29 (§4.1). Searched on this machine: `assets/`, `~/.cache` (the FlightGear F-16 checkout,
+In the repo (`shared/extra/models/`, credits in [docs/credits.md](../../../docs/credits.md)): the MiG-29 (§4.1) and,
+from the list below, rows 2, 3, 4a, 5 and 6. The search of 19 November 2026 on this machine covered `assets/`, `~/.cache` (the FlightGear F-16 checkout,
 whose ramp props are base furniture, [models-catalogue.md](models-catalogue.md) §1), `tools/`, `shared/extra/models/`
-and the home folder: no SAM, radar or gun model. The 1998 game's own units are its data and are not used by Modern
+and the home folder, and found no SAM, radar or gun model. The 1998 game's own units are its data and are not used by Modern
 IAF. Candidates were found through Sketchfab's public search API (downloadable, CC BY or CC0) on 19 November
 2026[^sf-api]; sizes are the listing's glTF archive; a free Sketchfab account is needed, which the user accepted on 17
 November ([models-catalogue.md](models-catalogue.md) §7). Each download waits for his word.

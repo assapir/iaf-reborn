@@ -566,8 +566,8 @@ callsign particles (Kidon 5–8's, כידון חמש to כידון שמונה, f
 2026). A clip's
 Hebrew role is its `voice`, or its `role_he` where the two differ (none since 25 November 2026: the friendly-fire calls
 are the wingman's in both languages, and "Eject, eject, eject!", which plays when the player is hit, is the player's).
-1148 clips (tower 147 lines × 2 voices, AWACS 197 × 2,
-the player's calls, readbacks, requests to the AWACS and the ejection 110 × 2, the wingmen 40 × 6), as Ogg Vorbis,
+1354 clips (the tower's and the boom operator's 167 lines × 2 voices, the AWACS's 199 × 2,
+the player's calls, readbacks, requests to the AWACS and the ejection 131 × 2, the wingmen's 60 × 6), as Ogg Vorbis,
 committed: the setup only copies them.
 
 **In the game**: `iaf-sim own` copies them to `converted/own/resource/soundfiles/he/` with `voices_he.json` (the casts
@@ -607,20 +607,20 @@ AWACS, another flight's friendly-fire call, the ejection) in both languages for 
 speaker keeps one voice, that the player's has the gender picked and that no wingman takes it.
 
 ## 4. Keys
-`data/keys.json` holds 126 records: the 117 of docs/controls.md §3, our own Start engine (Ctrl+E, command 200, a
-hidden developer shortcut: [training.md](training.md) §7), the Checklist notebook (record 118 on H, command 203: [training.md](training.md) §11; the mission card's until
-2026-11-13), the six start-up checklist steps (Ctrl+B, J, I, A, N, K; commands 210–215: training.md §7.1) and Master arm
-(Shift+A, command 202: [weapons.md](weapons.md) §3), each with our own English and Hebrew labels, the default key as text ("Ctrl + Q"), the joystick button, the press / release commands and `shown`. `iaf-sim own` compiles it to
+`data/keys.json` holds 262 records (indices 0–261): the 117 of docs/controls.md §3 and our own after them, each
+with our own English and Hebrew labels, the default key as text ("Ctrl + Q"), the laptop map's key (`laptop`), the
+joystick button, the press / release commands, `shown` and the Keys screen's `group`. The file's `about` lists our
+records by number and command; the keys themselves are in [docs/controls.md](../../docs/controls.md). `iaf-sim own` compiles it to
 the shape of `iaf-convert keys`' output (records with `dik` / `modifiers` / `label` / `label_he`, `key_names`,
-`modifiers`, `button_format`). It refuses:
+`modifiers`, `button_format`), and the laptop map into `keys_laptop.json`. It refuses:
 - a key name outside our scancode table, which holds exactly the keys `key_table.gd` can press (a test reads the
   reader's `DIK_TO_KEY`);
 - two records on one key and modifier;
 - a shown record without a label. Records 115 and 116 have none, so the "All keys on the Keyboard page" list leaves
   them out, as the original's does.
 
-Records 108–114 (the original's cheats) are labelled by what they do (docs/controls.md §4), and records 92 / 93 by
-their press command (the doc's names for them look swapped).
+Records 108–114 (the original's cheats) are labelled by what they do (docs/controls.md §4). Records 74 and 86–93
+(the 1998 game's rear view and free look) are empty slots: the mouse looks around ([front-end.md](front-end.md) §9.1).
 
 ## 5. The voices: Kokoro, Betty's chain and the radio chain
 9 November 2026 (item A5). `iaf-sim voices` (`crates/iaf-tools/src/sim_voices.rs`) makes every speech clip:
@@ -630,10 +630,9 @@ their press command (the doc's names for them look swapped).
 3. ffmpeg writes it as 22050 Hz mono Ogg Vorbis, quality 4, into `modern-iaf/data/sounds/`, which ships the clips;
 4. `sim::own_sounds` compiles the sound folder into `assets/converted/own/resource/soundfiles/`, as `iaf-sim own`
    (the wizard's "sounds, voices, keys and effects art" step) does.
-The set is 374 clips (the AWACS's 97 `awx_*` since 17 November and Scramble's 11 `awx_task_*` since 24 November, `--only awx_task`; the four-ship's 45 `flt_*` since 19 November, `--only flt_`) plus four computed ones (`kch2`, `key_on`, `key_off`,
-`twr_pause`); every seat's whole calls and Kidon 5–8 since 25 November (`--only kidon5,kidon6,…`); the training
-fight's nine since 28 November (`--only plt_fox,plt_guns,plt_kill,plt_kio,flt_agr,flt_wng_kill,flt_wng_kio`,
-[../../docs/ai.md](../../docs/ai.md) §26): 746 clips in all.
+The folder holds (counted 1 December 2026) 939 clips of the voices and the computed ones (`kch2`, `key_on`,
+`key_off`, `twr_pause`, `radio_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
+`af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio).
 `iaf-sim voices --only <name part>[,<name part>…]` remakes the clips whose file name holds one of the parts (`--only
 awx` the AWACS's, about 1 minute). A line new in both languages needs both runs (`voices` and `voices --he`, in either
 order): the first run leaves the deploy (`sim::own_sounds`) to the second and says how many clips are still to make;
@@ -788,7 +787,7 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
 - `cargo test -p iaf-tools --lib sim::`: every row's clip and every particle's clip exists and is a 22050 Hz mono
   Ogg Vorbis file; every joined particle names particles, and the training missions' calls have their joined clips;
   every code the shared code plays has a row and every file it opens by name exists; the templates `radio.gd`
-  calls exist and name only particles; a stale file is removed; the key table has 120 records, labels where shown, no
+  calls exist and name only particles; a stale file is removed; the key table has 262 records, labels where shown, no
   key bound twice, and only keys the reader can press.
 - `cargo test -p iaf-flight --lib cockpit_sound`: the classes, the mass law and the low-pass's fit, the levels.
 - `modern-iaf/tests/test_mvp.gd`: the classes' buses, the low-pass and the engine's level from the cockpit, unmuffled

@@ -126,8 +126,9 @@ it. A scripted run (`IAF_DEFAULT_SETTINGS=1`) changes the menu only under an `IA
 the player's own.
 
 The icon files are drawn by `tools/iaf-2026/logo.py`: `icon.ico` holds the 16 to 256 px PNGs, `icon.icns` the 16 to
-1024 px ones, and the 48 px and larger PNGs use `icon.svg`, the smaller ones `icon_small.svg` (bigger jets). The repo
-has no Godot export preset; the project's `config/icon` is `icon_256.png`.
+1024 px ones, and the 48 px and larger PNGs use `icon.svg`, the smaller ones `icon_small.svg` (bigger jets). The project's
+`config/icon` is `icon_256.png`; its export presets (Linux, Windows, macOS) are `modern-iaf/export_presets.cfg`
+([docs/release.md](../../docs/release.md)).
 
 ### Time left
 The Install page has two estimates, labelled so they are not mixed up:
@@ -153,10 +154,13 @@ about 9 % of the step (13.8 MB/s assumed, `part_ends`) and the Survey's 2 m 75 m
 come to about 2:50 hours (inferred from `part_ends` and the log line). The 9 minutes were the download alone.
 
 The **Attributions** open from Welcome as a modal dialog over the page (Close or Esc closes it; it scrolls): every
-source with its licence line: the Copernicus DEM's two lines word for word ([terrain.md](terrain.md) §5), ESA
-WorldCover's Sentinel-2 line, the Survey of Israel, OpenStreetMap (ODbL), OurAirports, the freesound authors
-([sound.md](sound.md) §6), Kokoro and its voices, the FlightGear F-16 (GPL), the F-35I model (CC BY 4.0), NASA
-TP-1538, the Heebo font (OFL), the front end's jet photos (Wikimedia Commons, CC BY). The licence lines stay in
+source the sim is built from and every tool it is made with, with its licence lines (`shared/credits.json` `sim`, then
+`made_with`; `wizard.gd` `credits`): the Copernicus DEM's two lines word for word ([terrain.md](terrain.md) §5), ESA
+WorldCover's Sentinel-2 line, the Survey of Israel, OpenStreetMap (ODbL), OurAirports, the scenery's sources
+(Microsoft's building footprints, GHS-BUILT-H, the Global Canopy Height), ambientCG, the freesound authors
+([sound.md](sound.md) §6), Kokoro and BlueTTS, the models (the FlightGear F-16 and MiG-29, GPL; the F-35I, CC BY 4.0;
+the enemy's vehicles and sites; our Eitam and tankers), NASA TP-1538, the fonts (Heebo, OFL; Hershey), the Yale Bright
+Star Catalogue; then Godot, godot-rust, GDAL, PROJ and curl, Typst and DejaVu Sans Mono. The licence lines stay in
 English in the Hebrew dialog.
 
 The pages say only what the user decides or must know ([plan.md](plan.md) Rules).
@@ -194,8 +198,8 @@ dependency graph as the original game's setup: independent steps run at once, a 
 | `sim-terrain` | `iaf-sim terrain`: GLO-30 heights, Sentinel-2 colour, the Survey 2 m photo when chosen ([terrain.md](terrain.md)) | — |
 | `sim-db` | `iaf-sim db`: the units and weapons ([data-formats.md](data-formats.md)) | — |
 | `sim-fm` | `iaf-sim fm` (`crates/iaf-tools/src/sim_fm0.rs`): the jets' `bd.ibx` and envelopes ([flight-model.md](flight-model.md)) | — |
-| `sim-own` | `iaf-sim own`: the sounds, the voices and the keys ([sound.md](sound.md)) | — |
-| `sim-airbases` | `iaf-sim airbases`: the four bases on the terrain ([airbases.md](airbases.md) §9) | `sim-terrain` |
+| `sim-own` | `iaf-sim own`: the sounds, the voices, the keys and the effects' art ([sound.md](sound.md)) | — |
+| `sim-airbases` | `iaf-sim airbases`: the five bases (Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof) on the terrain ([airbases.md](airbases.md) §9) | `sim-terrain` |
 | `sim-missions` | `iaf-sim missions`: the training missions on the bases ([training.md](training.md)) | `sim-airbases`, `sim-db` |
 | `sim-scenery` (optional) | `iaf-sim scenery`: the buildings, trees, roads and city lights ([scenery.md](scenery.md)); skipped without GDAL's `ogr2ogr`, or offline with a file still to download; the sim flies without it; built without some optional sources (offline, a failed fetch) it ends "skipped" with "Built, incomplete: N sources" and Retry, writes no stamp, and the next run fetches only the missing files and builds again | `sim-airbases` |
 | `sim-textures` (optional) | the ambientCG CC0 materials (the original game's `textures` step, shared): the zips (about 310 MB) kept in `assets/source/ambientcg`, packed into `assets/thirdparty/ambientcg`: the Ground textures, the Model detail and the scenery trees' foliage; skipped offline, and up to date when the original game's setup already fetched them | — |
@@ -303,8 +307,8 @@ built the terrain before keeps), the Survey choice:
 | first | all six steps: `sim-terrain` found its `built_from` unchanged and ended at once; the units and weapons, the flight data, the sounds and keys, the airbases and the missions were built | 16 s |
 | second | none: all six up to date | 0.5 s |
 
-The M0 probe on that root: 41 PASS, 0 FAIL, and one NEEDS DATA, the cockpit check of that day (item E1's; since
-2026-11-08 it is a PASS / FAIL check). A terrain built from nothing takes the times of §4.
+The M0 probe on that root: 41 PASS, 0 FAIL, and one NEEDS DATA, the cockpit check of that day (item E1's, a PASS / FAIL
+check from 2026-11-08 on). A terrain built from nothing takes the times of §4.
 
 ## 7. Fresh-root run (2026-11-08)
 
@@ -323,8 +327,8 @@ tiles: their 2 min download skipped), Sentinel-2 everywhere.
 | the same steps from a terminal (§3): the terrain up to date, the rest rebuilt | 16 s |
 
 This run read Sentinel-2 online, tile by tile as the nodes needed it: the machine's network traffic during the
-Install was 8.3 GB (the laptop's whole traffic). Setup has since kept the tiles (main d7cf6757): the 21 tiles over the
-theatre, 11.4 GB, are downloaded once into `assets/source/imagery/sentinel2/`, and a run with all of them there uses
+Install was 8.3 GB (the laptop's whole traffic). Setup keeps the tiles (main d7cf6757): the tiles under the 8 m nodes
+are downloaded once into `assets/source/imagery/sentinel2/`, and a run with all of them there uses
 no network ([terrain.md](terrain.md) §1.1). The root then held the theatre (469 MB) and the sim's own files (8 MB).
 
 On that root:
@@ -336,15 +340,15 @@ On that root:
 | `modern-iaf/tests/test_mvp.gd` (both missions for the three jets, to their debriefs) | 57 PASS, `RESULT PASS`, 3 min 39 s |
 | `./start-modern-iaf` (Home) and `./start-modern-iaf -- --mission 2011` and `2012`, real render, 75 s each | the screen and both missions start; no script error |
 
-What a fresh machine hit, and what was fixed on branch `wt/iaf-2026-freshroot`:
+What a fresh machine hit in that run (each handled on branch `wt/iaf-2026-freshroot`):
 
 - The wizard's time left jumped (2 min, then 38 min) because the terrain's progress restarted at each part: one bar
-  over the parts now, each part by its expected seconds, the tiles' download by its bytes (§3).
+  over the parts handles it, each part by its expected seconds, the tiles' download by its bytes (§3).
 - The scripted way named `iaf-sim terrain` and `iaf-sim all` only; the flight data (then `fm0.py`) was a step of its own (§3). Since 9 November 2026 `iaf-sim all` writes it too (`iaf-sim fm`).
 - §4 and the first page said 26 min and 450 MB for Sentinel-2 everywhere: measured 16 min (with the DEM download)
   and 469 MB.
-- The first page's Download named the heights only: it names the Sentinel-2 tiles' one download too (11.4 GB),
-  and the disk use counts them. In Hebrew a size in a sentence showed its unit first ("MB 627"): each size is now one
+- The first page's Download named the heights only: it names the Sentinel-2 tiles' one download too (§1),
+  and the disk use counts them. In Hebrew a size in a sentence showed its unit first ("MB 627"): each size is one
   left-to-right piece.
 - `./start-modern-iaf` looked for the sim's data under `assets/` only, not under `IAF_ASSETS_DIR` as the game does.
 - macOS: Homebrew's rustup puts `cargo` in `opt/rustup/bin`, off the PATH; the launchers add it (§1).

@@ -32,7 +32,7 @@ The user has no HOTAS ([avionics-plan.md](avionics-plan.md) §8, decision 3): ev
 | Alt + Backspace | 250, 11 | RCL: the last digit, then all; on MISC: HMCS | RCL |
 | Alt + L | 250, 12 | LIST | LIST |
 | Alt + [ / Alt + ] | 250, 13 / 14 | COM1 (UHF) / COM2 (VHF) | COM1 / COM2 |
-| Alt + Page Up / Page Down (the laptop map: Ctrl + = / Ctrl + −) | 250, 16 / 17 | DCS up / down: the previous / next field | the DCS rocker |
+| Alt + Page Up / Page Down (the laptop map: Ctrl + = / Ctrl + -) | 250, 16 / 17 | DCS up / down: the previous / next field | the DCS rocker |
 | Alt + Home / Alt + End (the laptop map: Ctrl + , / Ctrl + .) | 250, 18 / 19 | DCS RTN (back to CNI) / SEQ (the page's next sub-page or mode) | the DCS rocker |
 | Alt + = / Alt + - | 250, 20 / 21 | INC / DEC: the steerpoint, the TACAN channel, the radio preset | the arrows rocker |
 | Alt + N | 253 | the EHSI's mode: NAV / TCN | the EHSI's M button |
@@ -44,7 +44,7 @@ The user has no HOTAS ([avionics-plan.md](avionics-plan.md) §8, decision 3): ev
 | Alt + F | 252, 1 | HUD FP MARKER: ATT/FPM / FPM / OFF | the HUD control panel's FP MARKER switch |
 | Alt + Z | 252, 2 | HUD VELOCITY: CAS / TAS / GND SPD | the HUD control panel's VELOCITY switch |
 | Alt + A | 252, 3 | HUD ALT: RADAR / BARO / AUTO (RADAR and AUTO need RDR ALT powered) | the HUD control panel's ALT switch |
-| — | — | RET DEPR: the standby reticle's depression, 0–260 mr (inferred range) | the ICP's RET DEPR wheel |
+| Ctrl + V / Alt + V | 291, 1 / -1 | RET DEPR: the reticle 5 mr down / up, 0–260 mr (inferred range) | the ICP's RET DEPR wheel |
 | V / Shift + V | 251, 1 / 2 | DGFT / MSL OVRD; the same key again centres the switch | — (the throttle is not clickable) |
 | Shift + A | 202 | MASTER ARM; the 3D switch's lower position is SIMULATE | MASTER ARM (three positions) |
 
@@ -55,8 +55,8 @@ Ctrl + digits rather than Alt + digits: the laptop map's look keys are Alt + 1 �
 Five lines of 24 characters, drawn on the 3D cockpit's DED (`cockpit3d_display.gd` `_ded`), dark without the UFC's
 power (the AVIONIC POWER panel's UFC switch). Each character has its own cell, so the columns line up as on the real
 display (the sim's display font is proportional). The drawing covers the whole screen: FlightGear's DED screen maps
-only the top two thirds of its texture, which hid lines 4 and 5 until 17 November (`cockpit3d.gd` `_attach_display`
-stretches the texture over the screen's UVs). The text keeps to the part of the screen the pilot sees from the
+only the top two thirds of its texture, so `cockpit3d.gd` `_attach_display` stretches the texture over the screen's
+UVs and lines 4 and 5 show. The text keeps to the part of the screen the pilot sees from the
 default eye (`DED_SEEN`, [../../docs/cockpit.md](../../docs/cockpit.md) "3D cockpit"): the ICP's right edge hides the
 screen's left fifth. The selected field shows between asterisks, with the digits typed in
 place of its value; ENTR enters them and moves to the next field; a wrong entry is refused (the value stays). A lone
@@ -108,7 +108,7 @@ runway at any frequency (the bases' ILS frequencies are not in the data).
 
 What `real_hud/f16.rs` draws from the panel ([../../docs/real-hud.md](../../docs/real-hud.md) "F-16C/D"):
 - SCALES: VV/VAH adds the vertical velocity scale inboard of the altitude scale (±1,500 fpm, labels in thousands,
-  ticks every 500 fpm, a moving triangle; the range inferred), VAH as before, OFF leaves only the boxes (inferred).
+  ticks every 500 fpm, a moving triangle; the range inferred), VAH the velocity, altitude and heading scales, OFF leaves only the boxes (inferred).
 - FP MARKER: ATT/FPM the ladder and the marker, FPM the marker alone, OFF neither.
 - VELOCITY: CAS (`C`), TAS (`T`) or ground speed (`G`); CAS with the gear down or in DGFT.
 - ALT: RADAR the radar altitude on the scale (`AR`), BARO, AUTO the radar altitude's thermometer below 1,200 ft, with
@@ -118,7 +118,7 @@ What `real_hud/f16.rs` draws from the panel ([../../docs/real-hud.md](../../docs
   second row down (inferred place; the real HUD's five windows sit lower in that gap, the last three under the
   columns, at the normal text size: [../../docs/real-hud.md](../../docs/real-hud.md) "What ours draws (status)"). Where the gap is narrower than the
   block (the Barak's, whose glass holds its columns closer together; [cockpit.md](cockpit.md) §4) the block is drawn smaller as a whole, its
-  characters, cells and rows, so the characters keep their spacing (2026-11-19). The roll indicator is not drawn
+  characters, cells and rows, so the characters keep their spacing. The roll indicator is not drawn
   meanwhile (the dash-34 as a simulator forum quotes it, [../../docs/real-hud.md](../../docs/real-hud.md) "F-16C/D").
   `f16.rs` `ded_data_overlaps_nothing_in_any_mode` checks that no cell touches another symbol in any HUD mode.
 - DEPR RET at STBY: the standby reticle, a 50 mr ring with its pipper, depressed by RET DEPR.

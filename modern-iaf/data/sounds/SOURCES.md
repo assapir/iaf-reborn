@@ -62,12 +62,15 @@ The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [Bl
 chain, made once by `iaf-sim voices --he` (`tools/iaf-2026/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
 clip's `say_he` in [voices.json](voices.json): the code and weights MIT (© 2025 Blue), the RenikudPlus Hebrew reader
 Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M
-(fine-tuned from Supertone's Supertonic-3).
+(fine-tuned from Supertone's Supertonic-3). The cast's other English voices (`en/<voice>/<file>`: `af_bella`, `af_kore`,
+`af_sarah`) are Kokoro-82M voice packs, Apache-2.0, made by `iaf-sim voices` as the rest (modern-iaf/docs/sound.md §3.2).
 
 | voice | Kokoro voice | licence | speaks |
 |---|---|---|---|
+| instructor | [af_aoede](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the training instructor's calls (the lesson files modern-iaf/data/training/lessons/, training.md §16, §17; the user picked af_aoede on Approvals A136, 28 November 2026): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; English in both languages, the subtitles in the screen's |
 | betty | [af_heart](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | Betty, the cockpit voice warnings: Betty's chain, +3 semitones |
 | tower | [am_michael](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the tower (radio chain) |
-| pilot | [am_puck](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the player, wingmen and other pilots (radio chain) |
-| awacs | [am_fenrir](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the AWACS controller (radio chain); no call has its clips yet |
-| wingman | [am_eric](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the four-ship's wingmen (radio chain): `flt_wng_*` |
+| pilot | [am_puck](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the player's own calls (radio and helmet chains) |
+| awacs | [am_fenrir](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the AWACS controller (radio chain): the contact calls ACFT_FCTRL_LONG / _SHORT and Scramble's task call AWX_TASK (docs/radio.md §4) |
+| wingman | [am_eric](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the player's wingmen Kidon 1-2 to 1-4 (radio chain): their answers and calls WNG_* (modern-iaf/docs/research/radio-terms.md) |
+| boom | [am_onyx](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the tanker's boom operator (radio chain): the calls TNK_* (radio.gd tanker_call, modern-iaf/docs/research/air-refuelling.md §8.4) |

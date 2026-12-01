@@ -50,7 +50,7 @@ TWP's `pri`, `unk` and `sep` buttons; the CMDS panel's `MODE_50_knob`, `PRGM_50_
 POWER panel's `dl-switch`; the THREAT and MSL volume knobs (`threat-vol-knob`, `msl-vol-knob`). A key moves its
 switch too (the switch shows the system's state each frame). The model has no HANDOFF, LAUNCH or SYS TEST button:
 those are keys only. The MODE knob has all six positions and the PRGM knob stops at the programs 1 to 4 (BIT is a
-painted mark); both were fixed or added after FlightGear's model ([cockpit.md](cockpit.md) §5.13).
+painted mark); both are ours over FlightGear's model ([cockpit.md](cockpit.md) §5.13).
 
 ## 2. The threat display (E1)
 
@@ -60,7 +60,7 @@ indicator") and the MLU's ALR-69[^mlu1]:
 - the ownship "+" in the centre, 12 ticks at 30° on the edge and the inner ring;
 - each threat at its bearing on the ring of its lethality: a launch at 0.3 of the scope's radius, a lock on the inner
   ring (0.58), a search radar at 0.9 (inferred: the ALR-69 class of sets places a symbol by lethality; the dash-34's
-  set places it by the range it estimates, which piled the range's close drones on the centre until 17 November);
+  set places it by the range it estimates, which would pile the range's close drones on the centre);
 - the label by class (`ews.rs` `identify`, inferred from figs. 1-133 / 1-134): an aircraft by its number under a hat
   ("16", "15", "35" for the F-35), a SAM by its digit ("2", "6", "H"), AAA "A" in a box, a ship "S"; anything else
   "U", shown only with UNKNOWN on;
@@ -83,8 +83,8 @@ indicator") and the MLU's ALR-69[^mlu1]:
 
 The THREAT knob scales the new-threat tone, the MSL knob the launch tone. On the modern F-16s the RWR hears an
 aircraft's radar from every side (`rwr.rs` `all_aspect`); the 1998 rule heard an aircraft only more than 120° off the
-nose. With that and the "35" label the range's radar drones (`drone_radar`, Drones 4) show on the scope: before this
-change their lock was listed but neither active from ahead nor drawn (the 1998 glyphs have no F-35).
+nose. With that and the "35" label the range's radar drones (`drone_radar`, Drones 4) show on the scope, also from
+ahead (the 1998 glyphs have no F-35).
 
 ## 3. The MAW (E2)
 
@@ -138,11 +138,11 @@ programs, the BINGO quantities and the options (§8).
 
 ## 5. The AIFF (R15)
 
-The Sufa only (`airframe.json` `ews.aiff`). After the MLU M1 guide[^mlu1] (docs/real-hud.md "IFF"): SCAN covers ±60°
+The Sufa and the Barak (`airframe.json` `ews.aiff`; the Barak's in `modern-iaf/data/planes/f16.json`). After the MLU M1 guide[^mlu1] (docs/real-hud.md "IFF"): SCAN covers ±60°
 in azimuth and elevation, LOS ±15° in azimuth about the FCR's cursor; a friend replies with a green circle, a reply of
 unknown nature with a yellow square, no reply shows nothing; the replies show where they came from, on the FCR's A-A
-format (at the reply's bearing and slant range, as the radar places its contacts: `f16_mfd.gd` `fcr_place`; the
-ground range drew it below its contact until 17 November) and the HSD, for 3 s (a simulator guide's figure); a SCAN blanks the FCR's own targets meanwhile (1 s, inferred).
+format (at the reply's bearing and slant range, as the radar places its contacts: `f16_mfd.gd` `fcr_place`, so a
+reply sits on its contact) and the HSD, for 3 s (a simulator guide's figure); a SCAN blanks the FCR's own targets meanwhile (1 s, inferred).
 The interrogator reaches 160 NM, the FCR's longest scale (inferred). In the sim a unit on the player's side is a
 friend and a hostile one does not reply; no unit answers "unknown" yet (the sim has no neutral aircraft).
 
@@ -161,7 +161,7 @@ The game's contact calls (docs/radio.md §4, `fctrl.rs`, `radio.gd` `_awacs`) ru
 flight, every 12 s, an aircraft within 35 NM: "Kidon 1, bearing 090, 15 miles, target, heading 270, free to engage". The
 range's drones are the calls' contacts. The sim's voices file holds their templates (`ACFT_FCTRL_LONG`, `_SHORT`) and
 97 particles in the AWACS's voice `am_fenrir`, with Hebrew subtitles; the `voices` step (Kokoro, [sound.md](sound.md)
-§5) made the `awx_*.ogg` clips on 17 November.
+§5) makes the `awx_*.ogg` clips.
 
 ## 8. The DED pages
 
@@ -174,7 +174,7 @@ as far as the sim has the data (inferred where they differ). A jet without these
 | EWS CONTROLS | LIST 7 | the chaff and flare counts, the CMDS mode; the options REQCTR ("Counter" in SEMI / AUTO), BINGO (the low / out calls), FDBK ("Chaff flare" as a program starts), REQJAM (shown and set only: the sim's jammer takes no request), each toggled by M-SEL (0, ENTR) |
 | CMDS BINGO | SEQ | the chaff and flare BINGO quantities (0–99) |
 | CMDS CHAFF / FLARE PRGM | SEQ, SEQ; INC / DEC the program 1–4 | BQ (0–99), BI (typed in thousandths: 20 = 0.020 s, to 10.000 s), SQ (0–99), SI (typed in hundredths: 50 = 0.50 s, to 150.00 s) |
-| IFF | the ICP's IFF button (a click on the 3D ICP only; the AIFF itself is on O / Shift + O) | the transponder (XPDR): modes 1, 2, 3/A and C, each on or off by M-SEL (0, ENTR), the codes of modes 1 (two octal digits), 2 and 3/A (four), IDENT while it replies; SEQ: the AIFF's SCAN and LOS volumes, reach and reply time, "NO INTERROGATOR" without one (the Barak) |
+| IFF | the ICP's IFF button (a click on the 3D ICP only; the AIFF itself is on O / Shift + O) | the transponder (XPDR): modes 1, 2, 3/A and C, each on or off by M-SEL (0, ENTR), the codes of modes 1 (two octal digits), 2 and 3/A (four), IDENT while it replies; SEQ: the AIFF's SCAN and LOS volumes, reach and reply time, "NO INTERROGATOR" without one |
 | DLNK | LIST ENTR | the DL switch, the flight's jets and the tracks on the link, its update time |
 | INTG | LIST RCL | the last interrogation (SCAN / LOS) and the friendly and unknown replies on show |
 

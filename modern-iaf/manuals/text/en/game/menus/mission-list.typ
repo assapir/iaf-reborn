@@ -45,7 +45,7 @@ The panel beside the list tells more about the lesson under the focus or the poi
 
 #screen("lessons", [Phase 2's lessons, with the panel on lesson 2.1.])
 
-Select a lesson, or press #keycap("Enter") on it, to open its briefing (@briefing-lesson). A lesson of a phase that has no flights yet opens nothing; its panel says #scr("coming_later").
+Select a lesson, or press #keycap("Enter") on it, to open its briefing (@briefing-lesson).
 
 #scr("back") or #keycap("Esc") goes one screen back: from the lessons to the phases, from the phases to the #scr("missions") screen, from there to the Hangar.
 

@@ -16,7 +16,7 @@ From the repo root:
 
 ```sh
 ./modern-iaf-setup     # the setup wizard: builds the sim's data into assets/ (docs/setup.md)
-./start-modern-iaf     # builds the extension and starts the sim: its front end, Home (docs/front-end.md)
+./start-modern-iaf     # builds the extension and starts the sim: its front end, the Hangar (docs/front-end.md)
 IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf -s ../modern-iaf/tests/test_m0_boot.gd --log-file <temp>
 ```
 
@@ -111,7 +111,7 @@ own paths; the original game's `shared/settings.gd` answers with the install's.
 | `install_dir()` | `assets/install` | `assets/iaf-2026-reads-no-install` (does not exist) |
 | `install(rel)`: every path under the install a shared script reads (the cockpit bitmaps, `cockpits.ibx`, the full-screen MFD, the arming screen's jets, the gun's muzzle flash, the effects' original sprites) | `assets/install/<rel>` | refused: a path under `install_dir()` (does not exist), an error naming the caller the first time, counted in `rejected` as `install/<rel>`; each reader takes its no-file case |
 | `own_dir()`: flight model, sounds, radio phrases, weapons' motion, `iaf.ibx`, `terraintype.dat`, the time of day's colours `defcolorset.tcs`, the missions' score file `resource/missions/scores.ibx` (the sim has neither yet: the flight's sky and light without the table, a bonus of 0) | `assets/install` | `assets/converted/own` |
-| `keys_file()` | `assets/converted/keys.json` | `assets/converted/own/keys.json` |
+| `keys_file()` | `assets/converted/keys.json` | `assets/converted/own/keys.json`; on macOS `keys_laptop.json` beside it (`laptop_keys`) |
 | `joy_maps_dir()`: the joystick maps | the install's `resource/menu/joy` (the `.joy` files) | `modern-iaf/data/devices` (the sim's JSON maps; the `.joy` reader finds none there) |
 | `joystick_connected(name)`: a joystick connected | nothing | the device map's buttons into `Joystick.default_buttons`; `apply_devices()`: the device map's and the store's axes, invert and dead zones into `joy_axes` and `Joystick.tune` |
 | `fm_section(type)`: the player's flight-model type (`PlayerAircraft.profile`) | "": the converted aircraft descriptor's `fm_section` | by type code on the own `bd.ibx` (`IafFlight.fm_type`, `iaf_flight::fm_name_in`): 100 `F-16`, 110 `F-15`, 1000 `F-35I`; a code whose section the own `bd.ibx` lacks flies as the `F-16` (a warning) |

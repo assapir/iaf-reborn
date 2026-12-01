@@ -2,7 +2,7 @@
 
 This is the plan for Modern IAF's training lessons: the course for each jet, what a lesson is, how the instructor
 works, and how a lesson is briefed and graded. The course's data, its grades and its first two screens are built
-(§5), and the lessons of phases 1, 2, 3, 4, 6 and 7 for the three jets ([training.md](training.md) §16.4, §16.7, §16.8, §16.9, §16.10, §16.11). The ten earlier training missions are not part of it: the course replaces them in
+(§5), and the lessons of all eight phases for the three jets ([training.md](training.md) §16.4, §16.7 to §16.13). The ten earlier training missions are not part of it: the course replaces them in
 the front end (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It replaces them"). The user decided it in a planning talk on 28 November 2026; the 12 and 13 November
 decisions that still stand are marked with their date.
 
@@ -237,6 +237,8 @@ The only phase with AI wingmen (the user, 28 Nov 2026).
 5. **At night:** formation and the rejoin by night.
 6. **Check ride 4.**
 
+Built ([training.md](training.md) §16.8): the AI lead and wingmen, the tactical turns and the flight's commands.
+
 ### Phase 5: Air-to-ground
 
 At the range (§1).
@@ -248,6 +250,8 @@ At the range (§1).
    bombs.
 5. **Check ride 5**, at night.
 
+Built ([training.md](training.md) §16.12) at the Ovda range.
+
 ### Phase 6: AWACS, ground control and the tanker
 
 1. **Check-in and the picture:** the AWACS check-in, picture calls, bogey dope.
@@ -256,6 +260,8 @@ At the range (§1).
    (the user, 28 Nov 2026: "Can phase 10 be fold into one lesson in other phase?").
 4. **At night:** the tanker by night.
 5. **Check ride 6.**
+
+Built ([training.md](training.md) §16.9).
 
 ### Phase 7: Air-to-air
 
@@ -274,7 +280,7 @@ Drones are shot down for real. Against a jet, shots are simulated as in real tra
 
 The BFM lessons (3 and 4) fly several engagements against an aggressor F-16. Each starts from a set-up in the air
 (for example "you at his six o'clock, 3,000 ft"); "knock it off" ends it and the next set-up starts (the user, 28 Nov
-2026). Phase 7 has five day lessons, by the user's choice.
+2026). Phase 7 has five day lessons, by the user's choice. Built ([training.md](training.md) §16.11).
 
 The aggressors are F-16s flown by the enemy AI with adversary tactics; the enemy types come only in lesson 5 (the
 user, 28 Nov 2026: "Aggressors first, enemy types later").
@@ -291,6 +297,8 @@ At the range (§1), with its SAM sites.
    ([research/anti-radiation.md](research/anti-radiation.md) §2, §4).
 4. **At night:** SAM defence by night.
 5. **Check ride 8**, at night: the course's last, a full sortie.
+
+Built ([training.md](training.md) §16.13) at the Ovda range, its S-300 site left out.
 
 The course has 31 day lessons, 8 night lessons and 8 check rides, 47 in all.
 
@@ -339,17 +347,18 @@ capabilities. A builder checks each against [status.md](status.md) before a phas
 - a grade for each item and fault markers on the debrief's track (the record holds both, [training.md](training.md)
   §13; the debrief page shows them: [front-end.md](front-end.md) §13.1);
 - the instructor's "what's next" calls, paced by the player's actions, and their script;
-- the overhead-break demonstration: the instructor flies the player's jet (built, started by dev hooks:
-  [training.md](training.md) §14);
+- the overhead-break demonstration: the instructor flies the player's jet (built, started by lesson 2.2's "My
+  controls" call: [training.md](training.md) §14);
 - time acceleration on the ground after phase 1;
 - failures that a lesson starts (engine fire, flameout, hydraulics, electrics): built ([training.md](training.md) §15);
-- instrument approaches and cloud; night with the goggles, the DAS night camera, the targeting pod and the tanker;
-- AI wingmen in formation; the flight's commands;
+- instrument approaches and cloud (built: lesson 3.3, [training.md](training.md) §16.10); night with the goggles,
+  the DAS night camera, the targeting pod and the tanker;
+- AI wingmen in formation; the flight's commands (built: [training.md](training.md) §16.8);
 - AWACS and ground-control calls (built: the check-in and JUDY on the AWACS page, [training.md](training.md) §16.9);
 - drone targets; aggressor F-16s; simulated shots with kill calls (built: the aggressor, the set-ups and the
   simulated shots, [../../docs/ai.md](../../docs/ai.md) §26; flown by phase 7's lessons, [training.md](training.md)
   §16.11);
-- SAM sites at the range;
+- SAM sites at the range (built: [training.md](training.md) §16.13);
 - a tanker (built, with its lights by night and its events in the recording, [training.md](training.md) §16.9).
 
 ## 7. Without a public source

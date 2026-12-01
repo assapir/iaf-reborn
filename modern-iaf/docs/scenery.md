@@ -81,21 +81,22 @@ How a cell is made is the original's (docs/scenery.md §1.2), with these differe
 - **The photo's water**: within 1 km of a water body, no tree on a blue-green photo pixel (green over red by 20 or
   more, blue at least red; inferred from the tiles). OpenStreetMap leaves part of the Dead Sea Works' pan at Ein Bokek
   unmapped, and the canopy map reads 33 m "trees" over it.
-- **The airbases**: outside each of the four bases' OSM outline (`boundary` in `modern-iaf/data/airbases/<icao>.json`).
+- **The airbases**: outside each of the five bases' OSM outline (`boundary` in `modern-iaf/data/airbases/<icao>.json`).
   The bases' own buildings (hangars, shelters, the tower) are left to the airbases' models (Detailed airbases).
 - **Paved ground** (the original's rule): no tree and no Microsoft footprint on OSM's roads, railways, runways,
   taxiways and aprons; OSM's own buildings stay.
 
 The road layer's pieces over the same zones keep the off-ground flag (the map draws them, the ground does not).
 
-The sim's missions place no units outside the bases yet, so there is no unit clearance (the original's
-`scenery::clears`); open: when the sim has ground units (item D2).
+The sim's ground units outside the bases (the Ovda range's hulks and sites, [data-formats.md](data-formats.md) §5.2)
+stand in open desert, so there is no unit clearance (the original's `scenery::clears`; `sim_scenery.rs` passes none);
+open: a clearance for units placed among buildings.
 
 ## 5. The step
 
 `iaf-sim scenery` (`crates/iaf-tools/src/sim_scenery.rs`):
 
-1. Reads the theatre's `meta.json` (it must be the UTM theatre), the sim's `terraintype.dat` and the four bases.
+1. Reads the theatre's `meta.json` (it must be the UTM theatre), the sim's `terraintype.dat` and the five bases.
 2. Downloads what the shared cache lacks (§1).
 3. The stamps: the road layer's and the cells' `made_from` each hash the scenery's release (the original's
    generator and pinned inputs), this step's version (`sim_scenery::VERSION`), the SHA-256 of each file that layer
@@ -452,7 +453,8 @@ Fixed on 2026-11-08 (the "before" pictures above):
   in straight blocks offshore, met a darker fill; the fill is now the composite's own open-sea tone
   ([terrain.md](terrain.md) §3, §12).
 - **The orange speckle near the camera at Ein Bokek**: the shared Terrain close up's colour patches, which turn pale
-  ground orange; the sim draws its grain and relief only ([terrain.md](terrain.md) §13).
+  ground orange. Since 2026-11-13 the sim draws the patches as the original game does, a brown mottle there under the
+  colour grading ([terrain.md](terrain.md) §13).
 
 ## 8. Checks
 
@@ -473,7 +475,7 @@ Fixed on 2026-11-08 (the "before" pictures above):
 
 ## 9. Open
 
-- **Unit clearances**: when the sim has ground units (§4).
+- **Unit clearances**: for units placed among buildings (§4).
 - **The rest of the theatre in the byte check**: `build_theatre` with `--near` stopped on PROJ's "moll: Invalid
   latitude" on main and on the branch alike (§8).
 - **Pictures in the repo**: Ramon from 500 m, Tel Aviv at night, Tel Aviv with Far towns Full and Light, and the

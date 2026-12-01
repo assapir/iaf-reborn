@@ -23,7 +23,7 @@
   #then[Only the steps whose inputs changed run. Most of them take seconds. The terrain step rebuilds from the downloaded files when its own inputs changed.]
 + Select #stp("start_game") on the #stp("page_done") page.
 
-#note[The game does not run setup's steps by itself as long as the missions exist. Open setup after every update, so that no step is left behind.]
+#note[On start the game finds the setup steps that an update left behind and offers to run them (@setup-updates). With #scr("update_mode") at #scr("update_mode_never") it does not look: then open setup after every update, so that no step is left behind.]
 
 === New keys, sounds or voices that are missing <after-update-own>
 

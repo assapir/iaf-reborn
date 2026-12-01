@@ -287,11 +287,11 @@ code reads ([data-formats.md](data-formats.md) §12):
 
 | base | section | take-off | lineup (UTM 36N) | taxi points out / in | tower |
 |---|---|---|---|---|---|
-| Ramon | `Ramon` | 25R, 246° | 660,563, 3,406,637 | 5 / 5 | the reference point (open) |
-| Ramat David | `David` | 27, 265° | 705,360, 3,616,494 | 12 / 9 | the reference point (open) |
-| Hatzerim | `Hatzerim` | 28L, 284° | 659,817, 3,455,824 | 6 / 13 | the reference point (open) |
-| Nevatim | `Nevatim` | 26L, 256° | 693,191, 3,454,815 | 10 / 11 | §5 |
-| Tel Nof | `TelNof` | 33L, 330° | 673,422, 3,522,971 | 9 / 9 | the reference point (open) |
+| Ramon | `Ramon` | 25R, 246° | 660,563, 3,406,637 | 6 / 7 | the reference point (open) |
+| Ramat David | `David` | 27, 265° | 705,360, 3,616,494 | 9 / 16 | the reference point (open) |
+| Hatzerim | `Hatzerim` | 28L, 284° | 659,817, 3,455,824 | 6 / 14 | the reference point (open) |
+| Nevatim | `Nevatim` | 26L, 256° | 693,191, 3,454,815 | 8 / 6 | §5 |
+| Tel Nof | `TelNof` | 33L, 330° | 673,422, 3,522,971 | 4 / 12 | the reference point (open) |
 
 The training missions fail a jet on the ground off the pavement (training.md §3.0); `sim_bases::Base::paved` tests
 the same shapes as the mask. `sim_bases::tests::the_departure_is_paved` checks every metre of the departure from each
@@ -318,10 +318,8 @@ first frames draw Ramon's runways and its paved mask.
 
 Open: the towers of Ramon, Hatzerim and Ramat David (their reference points stand in); the taxiways' names (no
 location signs until a source names them); Hatzerim's 10/28 (no taxiway joins it in OpenStreetMap, so no sign or
-route leads there); the shelters, hangars, tower building and parked jets of every base but Ramon
-([base-furniture.md](base-furniture.md)); the radio's tower list (`radio.gd BASES`) holds
-the original's ten names, so Hatzerim and Nevatim had no talking tower; since item E3b every base of the own
-`iaf.ibx` talks (`Settings.tower_bases`, [training.md](training.md) §8).
+route leads there). What stands on each base: [base-furniture.md](base-furniture.md). Every base of the own `iaf.ibx`
+has a talking tower (`Settings.tower_bases`, [training.md](training.md) §8).
 
 [^aim]: FAA, Aeronautical Information Manual 2-3-8 b (runway holding position sign: "15-33" puts runway 15's threshold on the left; at a taxiway meeting the beginning of the take-off runway only its designation may appear); 2-3-9 (a taxiway location sign collocated with a holding position sign); 2-3-10 (direction signs: on the left before the intersection, designations arranged clockwise from the pilot's left), https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, 2026-11-02)

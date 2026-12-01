@@ -469,7 +469,7 @@
       "LOCK"
      ],
      "does": "AUTO: the flight control system moves the leading-edge flaps with speed and angle of attack. LOCK holds them where they are.",
-     "sim": "Not modelled: the flaps always follow the flight control system."
+     "sim": "LOCK lights the LE FLAPS caution. The flaps always follow the flight control system: the lock is not modelled."
     },
     {
      "node": "SW_ALT_FLAPS_50",
@@ -824,7 +824,7 @@
       "ON"
      ],
      "does": "The EPU gives emergency electrical and hydraulic power when the engine's generators or pumps stop. NORM lets it start by itself, ON runs it, OFF keeps it from running on the ground. A guard holds the switch at NORM.",
-     "sim": "Not modelled: the sim has no EPU. The guard and the switch move."
+     "sim": "ON runs the EPU; NORM runs it in flight with the generators off line; its lights and EPU FUEL follow. Its power and pressure are not separate sources."
     },
     {
      "node": "SW_EPU_COVER",

@@ -203,7 +203,8 @@ operator's voice is a role of its own.
 
 ### 8.5 Built
 
-Built 25 November 2026: the tanker and its boom operator `crates/iaf-ai/src/tanker.rs` (`IafTanker`), the scene
+Built 25 November 2026: the tanker and its boom operator `crates/iaf-ai/src/tanker.rs` (its bridge `IafTanker`,
+`crates/iaf-godot/src/tanker.rs`), the scene
 `shared/ai/tanker.gd`, the models `tools/tanker/build.py`, the radio `modern-iaf/flight/sim_flight.gd` and
 `shared/audio/radio.gd`, the AI wingmen [../../../docs/ai.md](../../../docs/ai.md) §25. The figures this section calls
 inferred are those constants.

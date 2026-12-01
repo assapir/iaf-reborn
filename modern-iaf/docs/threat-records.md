@@ -7,16 +7,16 @@ found.
 
 **Status: every record here is a draft, pending the user's decision** (item D2, 2026-11-03), **except four approved
 with the MiG-29 on 2026-11-22** (the user, 21 Nov: "Ok, do it", ai-plan.md K2): `mig29a`, `r-73`, `r-27r` and `30mm`,
-now in `modern-iaf/data/db/units` and `weapons`. The records hold the
+in `modern-iaf/data/db/units` and `weapons`. The records hold the
 threat set that [threats.md](threats.md) §6 recommends, in the unit and weapon formats of
 [data-formats.md](data-formats.md) §3 and §4. They sit in `modern-iaf/data/db/drafts/`, which `iaf-sim db` does not
 read, so nothing in `assets/` changes until the user approves them. Approving a record is one move and one edit
 (data-formats.md §11).
 
-Since 2026-11-25 the approved R-73 and R-27R carry the physical missile's motor in their motion, and the S-300 and Tor
-sites fire their own 48N6E2 and 9M331, defined with the sites in `crates/iaf-ai/src/site.rs` from the figures below
-(docs/real-weapons.md §2.1). The drafts' chase-motion fields stay as they are; a draft approved later takes the
-physical fields of its site's missile.
+The approved R-73 and R-27R carry the physical missile's motor in their motion, and the S-300 and Tor sites fire
+their own 48N6E2 and 9M331, defined with the sites in `crates/iaf-ai/src/site.rs` from the figures below
+(docs/real-weapons.md §2.1). The drafts hold chase-motion fields; a draft approved later takes the physical fields of
+its site's missile.
 
 Every figure in a record names its source (data-formats.md §1). The sources below are the records' own footnotes,
 read on 2026-11-03.
@@ -25,14 +25,14 @@ read on 2026-11-03.
 
 | unit (file) | role | class, type | key figures | sources | open | model source (threats.md §5) |
 |---|---|---|---|---|---|---|
-| MiG-29A 9.12 (`mig29a`, approved) | fighter | `fighter`, 1020 (ours; until 2026-11-22 the 1998 MiG-29's 180) | Mach 2.3, 18,000 m, +9 g, 700 km combat range; GSh-30-1 150 rounds; 2 R-27R + 4 R-73 | [^w-mig29] | N019 range; chaff / flare counts (60 held); the stations | FlightGear "Mig-29" (GPL-2.0, "or later" open); Sketchfab "Mig 29 (9-13)" (CC BY) |
+| MiG-29A 9.12 (`mig29a`, approved) | fighter | `fighter`, 1020 (ours; the 1998 MiG-29 keeps 180) | Mach 2.3, 18,000 m, +9 g, 700 km combat range; GSh-30-1 150 rounds; 2 R-27R + 4 R-73 | [^w-mig29] | N019 range; chaff / flare counts (60 held); the stations | FlightGear "Mig-29" (GPL-2.0, "or later" open); Sketchfab "Mig 29 (9-13)" (CC BY) |
 | F-14A (`f14a`) | interceptor | `fighter`, 1010 (ours) | Mach 2.34, 16,154 m, +7.5 g (all F-14D); M61A1 675 rounds; 4 AIM-54A | [^w-f14] | the F-14A (TF30) figures; AWG-9 range; range; Iran's AIM-54 stock; an own flight-model row; type 1010's place in the type-keyed tables (§4) | FlightGear "f-14b" (licence open); Sketchfab "Grumman F-14B Tomcat" (CC BY) |
 | S-300PMU-2 TEL (`s300-tel`) | long-range SAM launcher | `radar_sam`, 310 | 3–200 km, 10 m–27 km; sensor 200 km held; four 48N6E2 | [^w-s300] | vehicle size (6 m held); missiles per TEL (4 inferred); the 30N6E2's range | Sketchfab "S-300 5P85 Launcher" (CC BY, a 9M83 to rework) |
 | 30N6E2 (`s300-30n6e2`) | S-300 fire-control radar | `radar_sam`, 310 | I/J band, 6 targets; 200 km held | [^w-s300] | range; vehicle size | as the TEL; Commons "S-300PMU2" photos |
 | 64N6E2 (`s300-64n6e2`) | S-300 search radar | `ground_radar`, −1 | — | [^w-s300] | range and band; vehicle size | Commons "S-300PMU2" photos |
 | 3rd Khordad TELAR (`khordad3-telar`) | medium SAM launcher | `radar_sam`, 320 | 105 km, to 30 km; sensor 105 km held; three Ta'er-2B | [^w-3kh] | minimum range; X-band radar range; vehicle size | Sketchfab "Iranian Sevom Khordad SAM" (CC BY) |
 | Bashir (`khordad3-bashir`) | 3rd Khordad search radar | `ground_radar`, −1 | S band, 350 km | [^w-3kh] | vehicle size | own modelling (no source found) |
-| Tor-M1 (`tor-m1`) | short SAM TELAR | `radar_sam`, 330 | 1.5–12 km, to 6 km; search 25 km; eight 9M331 | [^w-tor] | — | Sketchfab "9K331 Tor-M1" (CC BY) |
+| Tor-M1 (`tor-m1`) | short SAM TELAR | `radar_sam`, 330 | 1.5–12 km, to 6 km; search 25 km; eight 9M331 | [^w-tor] | — | in use: Sketchfab "Tor-M1 SAM with 9M331 Missiles (Animated)", xFORTUNAx (CC BY 4.0); 42manako's "9K331 Tor-M1" stays out (threats.md §5) |
 | Kub 2P25 / Fater-1 (`kub-2p25`) | medium SAM launcher | `radar_sam`, 320 | 4–24 km, 50–14,000 m; sensor 75 km (the 1S91's); three 3M9 | [^w-kub] | vehicle size (3.5 m held) | Sketchfab "2K12 Kub" (CC BY), "2T7 transloader" (CC BY) |
 | 1S91 (`kub-1s91`) | Kub radar | `radar_sam`, 320 | G/H band, 75 km | [^w-kub] | vehicle size | Sketchfab "1S91 Straight Flush radar" (CC BY) |
 | ZSU-23-4 (`zsu-23-4`) | AAA | `aaa`, 360 | 2.5 km, 1.5 km up; Ku band 20 km; 2,000 rounds | [^w-zsu] | reaction time; the rate of fire (no field) | Sketchfab "Lowpoly Zsu-23-4" (CC BY) |
@@ -107,9 +107,11 @@ These choices are ours (inferred); each record's `notes` repeats the one it uses
   (`cockpit.gd` `RWR_GLYPH`: aircraft 100–200), no SPO-15 lamp (`rwr.rs` `spo15_type`: 100–210), and no flight-model
   row, so it could not fly. Either it takes a 1998 code in 100–200 (the RWR would then show that jet's symbol) or
   these tables get a row for 1010 (open, the user decides).
-- **Models:** none yet. Each record's `model` is empty. The model sources are in §1 and threats.md §5, and the
+- **Models:** the S-300 TEL, the Tor-M1 and the ZSU-23-4 drafts carry our models (`shared/extra/models/`,
+  docs/credits.md); the other records' `model` is empty. The model sources are in §1 and threats.md §5, and the
   FlightGear licences are open.
-- **Flight models:** the MiG-29 and the F-14A need own rows in the sim's `bd.ibx` (as item C1's) before a mission can fly them.
+- **Flight models:** the MiG-29A flies on its own 6-DoF data (`data_set.rs`, flight-model.md §9.21); the F-14A needs
+  its own flight model before a mission can fly it.
 - **Missions:** red flights (`set_red_flight`) and SAM sites placed from these units come with the combat missions
   (a radar site's name holds "RADAR", §3).
 

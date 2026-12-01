@@ -159,18 +159,16 @@ Open: the term the fighter squadrons use for their goggles in speech (משקפו
   A full-screen shader over the 3D view and under the cockpit: the tube's spectrum, automatic gain, blur, halos,
   grain, the P43 green and a 40° vignette; the tube by the mission's year; cockpit glare where the jet's lighting does
   not suit the goggles (`goggles_lit`); the HUD in its brightest green while they are on.
-- **Modern IAF** (until 19 November 2026): Shift + N did nothing, because it needs `Settings.night_vision` and Modern
-  IAF has no Preferences row for it. Since then the Sufa and the Barak have goggles on a key-table record of their own
-  (O1–O4 below). As built first, the tubes' picture filled the whole screen, the 3D cockpit too; since the user's "fix"
-  of the same day it fills a round field 40° across (§4) on the head's forward line, in the view's upper part, and the
-  pilot sees the panel below it with the naked eye (§3, "In use"; [../cockpit.md](../cockpit.md) §5.5,
+- **Modern IAF**: the Sufa and the Barak have goggles on a key-table record of their own (record 255, Shift + N;
+  O1–O4 below). The tubes' picture fills a round field 40° across (§4) on the head's forward line, in the view's
+  upper part, and the pilot sees the panel below it with the naked eye (§3, "In use"; [../cockpit.md](../cockpit.md) §5.5,
   [../../../docs/rendering.md](../../../docs/rendering.md) §8).
 - **The F-35I** in Modern IAF: Alt + F7 steps the helmet's night camera, the DAS's video and off
   (`_helmet_video_step`, record 254; [../avionics-plan.md](../avionics-plan.md) P9). The night camera uses the same
   shader as the late Gen III tube; the DAS video the shader in grey. The DAS format's picture costs 1.83 ms GPU a frame
   on the Iris Xe while drawn ([../../../docs/rendering.md](../../../docs/rendering.md) §8.1).
 - **The F-16s**: the lighting panel's NVIS / NORMAL switch and the exterior lights panel work
-  ([../cockpit.md](../cockpit.md) §5.5); since 19 November 2026 the NVIS switch also sets the goggles' glare (§7), and
+  ([../cockpit.md](../cockpit.md) §5.5); the NVIS switch also sets the goggles' glare (§7), and
   at NVIS lights the cockpit's flood and backlit labels NVIS Green A (§3), shown as its hue at an sRGB screen's edge.
 
 ## 7. Options to build
