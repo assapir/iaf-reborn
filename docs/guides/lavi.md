@@ -5,7 +5,7 @@ display), the design figures of the real jet and the real weapons. The game's mo
 Technology Demonstrator of the game's Reference text. The Lavi stayed a prototype (cancelled in August 1987), so its
 Real flight data are the single-seat production design figures (Jane's 1987-88). Each HUD mode has its own section: when
 to use it, the keys, a picture whose numbered yellow callouts the list under it explains, and a worked example. Section
-14 explains the abbreviations.
+15 explains the abbreviations.
 
 ---
 

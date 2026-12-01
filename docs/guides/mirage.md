@@ -4,7 +4,7 @@ This guide covers what changes in the Mirage IIICJ Shahak when you switch on the
 gunsight in place of a HUD (head-up display), the real jet's numbers, the DEFA guns and the rear-aspect missiles. The
 game's model is the single-seat Mirage III in IAF (Israeli Air Force) camouflage; the Real flight data are the IIICJ as
 the IAF flew it, with the SEPR rocket removed. Each sight mode has its own section: when to use it, the keys, a picture
-whose numbered yellow callouts the list under it explains, and a worked example. Section 11 explains the abbreviations.
+whose numbered yellow callouts the list under it explains, and a worked example. Section 12 explains the abbreviations.
 
 ---
 
@@ -205,8 +205,8 @@ A-G (air-to-ground). The single display shows it.
 ## 6. IR missiles: Shafrir 2, AIM-9D
 
 **When**: behind a target, inside the missile's range. **Keys**: **]** to the missile, **Space** fires. With a radar
-lock (**R**, then **Return**) the seeker is slaved to the locked target within its 15° cone; otherwise it looks
-within 6° of the nose.
+lock (**R**, then **Return**) the seeker is slaved to the locked target within its cone (Shafrir 2 10°, AIM-9D 40°);
+otherwise it looks within 6° of the nose.
 
 | Missile | Real data |
 | --- | --- |

@@ -12,11 +12,11 @@ that need data skip themselves with a message.
 |---|---|---|---|
 | lint | Linux | 15 min | `cargo fmt --all --check`, clippy with warnings as errors, gdformat (`--line-length 120`) and gdlint on every tracked `.gd` file, `tools/doclint.py`, `tests/test_flight_timeline.py` |
 | rust | Linux, macOS (arm64), Windows | 15 min | `cargo test --workspace --no-fail-fast` (every crate runs, all failures in one log) |
-| godot | Linux, macOS (arm64), Windows | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot 4.7.2 build (`tools/ci_install_godot.sh`), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`) and runs the 8 Godot tests that pass without data |
+| godot | Linux, macOS (arm64), Windows | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot 4.7.2 build (`tools/ci_install_godot.sh`), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`), checks that every script and shader has its tracked `.uid` (`tools/check_uids.sh`) and runs the 8 Godot tests that pass without data |
 | godot-sweep | Linux, macOS (arm64), Windows | 20 min | on `main`, by hand (Run workflow), nightly at 03:17 UTC, and for a push whose commit message holds `[sweep]`: every Godot test without data (below); informational |
 
 Lint runs once, on Linux. The other systems run only what differs per system: the build, the tests, the Godot import
-and parse check. A push to a branch takes about 5 minutes.
+and parse check, the `.uid` check. A push to a branch takes about 5 minutes.
 
 The godot job keeps the built extension (`libiaf_godot.so`, `libiaf_godot.dylib`, `iaf_godot.dll`) as a workflow
 artifact for 7 days. The godot-sweep job uses that artifact instead of building again.
@@ -27,6 +27,10 @@ games' release bundles on the three systems and replaces the `nightly` pre-relea
 [The Manuals workflow](../.github/workflows/manuals.yml) is apart: it builds Modern IAF's manuals when their inputs
 change and, on `main`, commits the rebuilt PDFs ([manuals.md](../modern-iaf/docs/manuals.md) §3.1). Its Typst version
 and SHA-256 are `TYPST_VERSION` and `TYPST_SHA256` at its top.
+
+[The Pages workflow](../.github/workflows/pages.yml) is apart: on a push to `main` that changes Modern IAF's public
+showcase page (`site/`, the logo and font it copies, the workflow itself), or by hand, it builds the page
+(`site/src/build.py`) and publishes it on GitHub Pages.
 
 ## Godot tests without data
 
@@ -44,7 +48,7 @@ It exits 1 unless every test passes.
   workflow.
 
 "needs-data" means the test printed `NEEDS DATA`, or its errors name `assets/` (the boot splash's missing image does
-not count). `require_data()` in `tests/godot/base.gd` prints `NEEDS DATA` and quits at once when
+not count). `require_data()` in `tests/godot/base.gd` (its body is `shared/util/scene_script.gd`) prints `NEEDS DATA` and quits at once when
 `assets/converted/keys.json` or `assets/install` is missing; with the data it returns at once. `start_mission` calls
 it, and so do the tests that read data directly, just before their first read. A new test that reads data calls
 `await require_data()` there too. In Modern IAF (`Settings.own_dir()` apart from the install) it checks the sim's

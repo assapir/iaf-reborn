@@ -13,7 +13,7 @@ detail):
 |------|----------|
 | `<p>_h.xfr` | "frame file": materials plus the frame hierarchy, each part with its own mesh (high detail). Used for animation. |
 | `<p>_h.x`, `_m.x`, `_l.x` | one merged mesh with inline materials: high / medium / low LOD |
-| `<p>_bc.x` | the jet's exterior as seen from its own cockpit, shown in the cockpit views (`bc<p>.bmp` = seat back; bdb Objects `0x546`). It is a cockpit-view model; an old guess that it is a damaged model was wrong (docs/damage.md §2.2) |
+| `<p>_bc.x` | the jet's exterior as seen from its own cockpit, shown in the cockpit views (`bc<p>.bmp` = seat back; bdb Objects `0x546`). It is a cockpit-view model, not a damaged model (docs/damage.md §2.2) |
 | `*.bmp` | 8-bit paletted textures; palette colour **(0,255,255) cyan = transparent** |
 | `*.tga` | 32-bit RGBA textures (cockpit glass) |
 | `<p>_h.rtf` | reference card (dimensions, weights, performance) |

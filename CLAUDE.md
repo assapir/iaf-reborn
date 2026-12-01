@@ -157,9 +157,10 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   LZO, PE resources, the CD launcher's .rgn, the Mission Creator's .mcr…). Format notes in `docs/formats/`.
 - `crates/iaf-tools` — the converters, as CLIs and as the library the setup pipeline calls: `iaf-extract` (ISO → `assets/install`), `iaf-patch` (v1.1 RTPatch
   without Windows), `iaf-convert` (cockpits, menus, keys, missions, aircraft → `assets/converted`, plus
-  `plane-describe` / `plane-checklist`), `iaf-terrain`, `iaf-imagery`, `iaf-import-pack`, `iaf-mission-report`;
-  the library also builds the Mission Creator's mission 0x29a (`mission_creator.rs`) and holds the mission editor's
-  edits and checks (`mission_edit.rs`, docs/mission-editor.md).
+  `plane-describe` / `plane-checklist`), `iaf-terrain`, `iaf-imagery`, `iaf-import-pack`, `iaf-mission-report`,
+  `iaf-scenery`, `iaf-textures`, `iaf-training` (a recorded flight scored against a mission); the library also builds the Mission Creator's mission 0x29a (`mission_creator.rs`) and holds the mission editor's
+  edits and checks (`mission_edit.rs`, docs/mission-editor.md), Modern IAF's data compilers (`sim*.rs`) and its
+  training course (`course.rs`, `calls.rs`, `training.rs`; modern-iaf/docs/training.md).
   The setup-path bins are argument parsers over library modules (`convert`, `extract`, `patch`, `pack`, `terrain`,
   `imagery_run`): each entry point takes a `progress::Progress` and a cancel flag.
 - `crates/iaf-setup` — the setup pipeline in-process (docs/setup.md): `plan` (the steps with their
@@ -175,7 +176,8 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   scale (`hud.rs`), the per-jet Real HUD symbology (`real_hud/`) and the F-16's ground-avoidance cues (`gaaf.rs`). Modern IAF's F-16 systems (ours): the ICP / DED (`ufc.rs`), the MFD formats
   (`f16_mfd.rs`), the threat warning display and MAW (`ews.rs`), the countermeasures dispenser (`cmds.rs`), the AIFF
   interrogator (`aiff.rs`), the data link's picture (`datalink.rs`), GPS / INS guided bombs (`gps.rs`), the real Betty
-  calls (`betty.rs`); the world's data: the terrain frame (`frame.rs`), OpenStreetMap roads (`roads.rs`), buildings and
+  calls (`betty.rs`), the release submodes (`delivery.rs`), the countermeasures' effect (`ecm.rs`), the navigation pod
+  (`nav_pod.rs`), the goggles (`nvg.rs`), the F-35I's panoramic display (`pcd.rs`); the world's data: the terrain frame (`frame.rs`), OpenStreetMap roads (`roads.rs`), buildings and
   trees (`scenery.rs`), city lights at night (`city_lights.rs`). Their GDScript fronts in `shared/weapons/` (`radar.gd`,
   `gun_rounds.gd`, `missile.gd`, `guided.gd`, `ir_seeker.gd`, `stores.gd`, `bombs.gd`, `rwr.gd`,
   `eo_sensor.gd`, `harm_sensor.gd`; the modes in `player_weapons.gd`) keep the old interface. Their fields read the
@@ -184,16 +186,20 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   `predict_impact`); the rest of `IafBomb`, and `IafMrmSight`, callers call through `ClassDB.class_call_static`.
 - `crates/iaf-ai` — Modern IAF's AI, pure Rust (modern-iaf/docs/ai-plan.md): behaviour trees per role (`bt.rs`,
   `wingman.rs`) and the flight (`flight.rs`: the four-ship's slots, commands, calls and landing order) over
-  `iaf-flight`'s autopilot loops. Its GDScript front is `shared/ai/ai_flights.gd` (`Settings.new_ai()`); the 1998 game
+  `iaf-flight`'s autopilot loops; also the enemy fighters (`fighter.rs`, `bfm.rs`), the air defences (`site.rs`,
+  `net.rs`), drones (`drone.rs`, `target.rs`), convoys, the strike, the AWACS and Eitam, the tanker, Scramble
+  (`free_combat.rs`) and the training aggressor (`aggressor.rs`). Its GDScript front is `shared/ai/ai_flights.gd` (`Settings.new_ai()`); the 1998 game
   keeps its brain (`brain.gd`). Tests in `crates/iaf-ai/tests/`.
 - `crates/iaf-godot` — gdext bridge: `IafFlight` (`flight.rs`), `IafRadar` (`radar.rs`), `IafRounds` / `IafLcos`
   (`gun.rs`), `IafMissile` / `IafGuided` (`missile.rs`), `IafSeeker` / `IafMrmSight` (`sight.rs`), `IafStores`
-  (`stores.rs`), `IafBomb` / `IafModes` (`bombs.rs`), `IafRwr` (`rwr.rs`), `IafEo` / `IafHarm` (`sensors.rs`), `IafRelease` / `IafRipple` (`release.rs`), `IafRealHud` (`real_hud.rs`), `IafFlightController` (`fctrl.rs`, the AWACS and radio reports), `IafSetup` (`setup.rs`, the setup wizard's pipeline), `IafSurface` (`surface.rs`, terraintype.dat rasterised for the terrain shader), `IafEmf` (`emf.rs`, the TSD map's polygon fill), `IafHeights` (`heights.rs`), `IafImode` (`imode.rs`), `IafBases` (`bases.rs`, the base move), `IafMcr` (`mcr.rs`, the Mission Creator), `IafMissionEdit` (`mission_edit.rs`, the mission editor), `IafAutorun` (`autorun.rs`, the CD launcher), and for Modern IAF `IafUfc`, `IafF16Mfd`, `IafEws`, `IafAirframe` (the aircraft definitions), `IafBriefing` (the briefing map), `IafCockpitSound`, `IafDevices` (joystick axes store), `IafPilotLog` (records store), `IafTraining` (the training scorer), `IafAi` (`ai.rs`, the flight's AI), `IafScenery`, `IafRoads`, `IafCityLights`, `IafHid` (joystick axis count);
+  (`stores.rs`), `IafBomb` / `IafModes` (`bombs.rs`), `IafRwr` (`rwr.rs`), `IafEo` / `IafHarm` (`sensors.rs`), `IafRelease` / `IafRipple` (`release.rs`), `IafRealHud` (`real_hud.rs`), `IafFlightController` (`fctrl.rs`, the AWACS and radio reports), `IafSetup` (`setup.rs`, the setup wizard's pipeline), `IafSurface` (`surface.rs`, terraintype.dat rasterised for the terrain shader), `IafEmf` (`emf.rs`, the TSD map's polygon fill), `IafHeights` (`heights.rs`), `IafImode` (`imode.rs`), `IafBases` (`bases.rs`, the base move), `IafMcr` (`mcr.rs`, the Mission Creator), `IafMissionEdit` (`mission_edit.rs`, the mission editor), `IafAutorun` (`autorun.rs`, the CD launcher), and for Modern IAF `IafUfc`, `IafF16Mfd`, `IafEws`, `IafAirframe` (the aircraft definitions), `IafBriefing` (the briefing map), `IafCockpitSound`, `IafDevices` (joystick axes store), `IafPilotLog` (records store), `IafTraining` (the training scorer), `IafAi` (`ai.rs`, the flight's AI), `IafScenery`, `IafRoads`, `IafCityLights`, `IafHid` (joystick axis count), `IafSite` / `IafNet` / `IafGci` / `IafSalvo` / `IafConvoy` / `IafTargetDrone` /
+  `IafFreeCombat` / `IafAggressor` (`ai.rs`), `IafAwacs`, `IafTanker`, `IafDelivery`, `IafGpsBomb`, `IafNavPod`,
+  `IafGoggles`, `IafPcd`, `IafCalls` (the instructor's calls), `IafImage` (BC1 for the release bundles);
   `world.rs` converts the weapons' world frame. Handles the frame conversion: FM is ENU (east, north, up); Godot is
   X east, Y up, Z south. Loaded via `iaf-reborn/iaf.gdextension`.
 - `iaf-reborn/` — the original game's Godot project (entry page `iaf-reborn/README.md`): `menu` (the front end, TSD, pilots), `setup` (the wizard), `editor`
   (the mission editor, `./mission-editor`), `viewer`, `project.godot`, `iaf.gdextension`. Main scene
-  `menu/front_end.tscn`; autoloads `Settings` (`res://shared/settings.gd`) and `Joystick`. Flight scene is
+  `menu/startup.tscn` (then `menu/front_end.tscn`); autoloads `Settings` (`res://shared/settings.gd`) and `Joystick`. Flight scene is
   `res://shared/terrain/terrain_view.tscn`.
 - `shared/` — the engine GDScript, scenes and shaders every Godot project uses: `aircraft`, `ai`, `audio`, `cockpit`,
   `controls`, `extra`, `mission`, `terrain`, `util`, `weapons` (radar, RWR, stores), `settings.gd` (the `Settings`

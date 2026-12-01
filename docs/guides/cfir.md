@@ -3,7 +3,7 @@
 This guide covers what changes in the Kfir C7 when you switch on the realistic options: the Kfir's own HUD (head-up
 display), the real jet's numbers and the real weapons. The Kfir C7 is the single-seat delta of the game's model. Each
 HUD mode has its own section: when to use it, the keys, a picture whose numbered yellow callouts the list under it
-explains, and a worked example. The numbers come from the game's own data and tests. Section 13 explains the
+explains, and a worked example. The numbers come from the game's own data and tests. Section 14 explains the
 abbreviations.
 
 ---

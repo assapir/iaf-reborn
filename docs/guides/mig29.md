@@ -4,7 +4,7 @@ This guide covers what changes in the MiG-29 9.12 when you switch on the realist
 (head-up display) in kilometres per hour and metres, the Щель-3УМ helmet sight, the real jet's numbers and the
 Russian dials. The game's MiG-29 is an enemy jet that the player flies only in a Mission Creator mission (section 2).
 Each HUD mode has its own section: when to use it, the keys, a picture whose numbered yellow callouts the list under
-it explains, and a worked example. Section 14 explains the abbreviations.
+it explains, and a worked example. Section 15 explains the abbreviations.
 
 ---
 
@@ -17,7 +17,7 @@ it explains, and a worked example. Section 14 explains the abbreviations.
 | Flight data | The original's MiG-29: 20,000 lb, 15,000 / 25,000 lbf | MiG-29 9.12 (2 × RD-33): 24,030 lb empty, 22,220 / 36,600 lbf, 7,720 lb fuel |
 | Panel | The airspeed needle on the radar altimeter, the vertical speed on the AoA / g meter | Better cockpit: the radar altimeter with its 70 m warning, the AoA / g meter with a max-g needle, metric units (section 12) |
 | Radar | 45 NM search, track-while-scan | the same (Weapon data = Real keeps the MiGs' radar table) |
-| Gun | The game's 20 MM record, 140 rounds | Weapon data = Real: 6,000 rounds/min at 1,030 m/s, the same 140 rounds |
+| Gun | The game's 20 MM record, 140 rounds | Weapon data = Real: the GSh-30-1, 1,650 rounds/min at 860 m/s, 150 rounds |
 | Physics | The original's quirks: still air, instant thrust | Real touchdown limits, ground effect, realistic spins with mechanical controls, the tower's wind, the engines' real spool-up |
 
 ![The 1998 HUD in a Mission Creator MiG-29](shots/mig29/hud_original.png)
@@ -45,7 +45,7 @@ Set these on the Preferences screen before the flight. Every row starts at the 1
 | Tab | Row | Set to | What it changes |
 | --- | --- | --- | --- |
 | Extras | Flight data | Real aircraft | The MiG-29 9.12 numbers (section 4) |
-| Extras | Weapon data | Real weapons | The gun's rate and muzzle speed; the radar and the AA missiles keep the game's values |
+| Extras | Weapon data | Real weapons | The GSh-30-1 gun's rate, muzzle speed and rounds; the radar and the AA missiles keep the game's values |
 | Extras | HUD | Real | The ИЛС-31 HUD and the Щель-3УМ helmet sight |
 | Extras | Better cockpit | Better | The radar altimeter, the AoA / g meter, the tachometers, metric units (section 12) |
 | Extras | Mission Creator | Better | WIND and FROM boxes on the Mission Creator screen: the mission's wind |
@@ -266,8 +266,8 @@ AA-10, **Space** fires. It is semi-active: keep the lock until it hits.
 
 ## 9. Gun
 
-**When**: a target inside about 600 m. **Keys**: **]** to the gun, **Tab** fires. With Real data the game's 20 MM
-record fires 6,000 rounds/min at 1,030 m/s: the 140 rounds last about 1.4 s.
+**When**: a target inside about 600 m. **Keys**: **]** to the gun, **Tab** fires. With Real data the jet fires the
+GSh-30-1: 150 rounds at 1,650 rounds/min and 860 m/s[^gsh30], about 5.5 s of firing.
 
 ![The gun: a MiG-21 600 m ahead](shots/mig29/hud_gun.png)
 
@@ -276,9 +276,8 @@ record fires 6,000 rounds/min at 1,030 m/s: the 140 rounds last about 1.4 s.
 3. **Target diamond** on the locked MiG-21.
 
 **Example**: the MiG-21 is 600 m ahead and closing at 486 kt: the range bar covers half the ring. Put the cross on
-the MiG and fire a short burst: 0.5 s is 50 rounds. Without a lock the HUD draws a funnel for the real gun, the
-GSh-30-1, whose rounds leave at 860 m/s[^gsh30]. With Weapon data Real the game fires the GSh-30-1's rounds (860 m/s,
-150 of them), so the funnel lies on their path; with Original data the rounds are the 20 MM record's.
+the MiG and fire a short burst: 0.5 s is about 14 rounds. Without a lock the HUD draws a funnel for the GSh-30-1's
+860 m/s rounds: with Weapon data Real it lies on their path; with Original data the rounds are the 20 MM record's.
 
 ---
 

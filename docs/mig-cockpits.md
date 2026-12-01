@@ -46,8 +46,7 @@ resolution):
   "Gauges on their labelled dials" and "MiG gauges"):**
   * `dials_by_label` for both MiGs (`gauges.gd` `DIALS`): the MiG-23's Mach, EGT, litre and VVI needles on their
     faces, RPM / THROTTLE / the hydraulic needle off; the MiG-29's tachometer per engine, its airspeed and vertical
-    speed off the radar altimeter and the UUA. The scales were measured again on the art; they differ from the first
-    reading by up to 10°.
+    speed off the radar altimeter and the UUA. The scales are measured on the art.
   * `turning_compass` on the MiG-23's ПНП; `fuel_total`, `smooth_needles`, `crisp_mfd`, `engine_rpm`, `engine_temp`
     as for the other jets.
   * All six MiG-only items (§4): 4.1 `metric_gauges`, 4.2 `uua`, 4.3 `radar_alt`, 4.4 `spo15`, 4.5 `rsbn_counter`,

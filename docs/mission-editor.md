@@ -186,6 +186,8 @@ Missions go in and come back as JSON strings. Positions are engine world metres:
 | `set_scenery(dir)`, `has_scenery()` | the scenery folder the editor reads; whether setup made the scenery (§19) |
 | `scenery_at(x, y, r)`, `scenery_outlines(x0, y0, x1, y1, xf)` | the building at a point; the buildings' outlines in a box (§19) |
 | `scenery_target(mission, template, x, y, r)` | Set as target on the building there; returns `{"mission", "id"}` (§19) |
+| `place_issues(class, x, y)` | the ground check of a place before a unit of that bdb class stands there (§20) |
+| `rules(mission)`, `set_rules(mission, rules)`, `audio_list()` | the Scenario tab's rules and the bdb's messages (§18) |
 
 ### 5.1 Ids and references
 - A new row takes the placeholder row's id, and the placeholder moves one up. Ids are never reused, so an old
@@ -278,10 +280,11 @@ One height sample covers about 79 m (inferred from `meta.json`: 64 terrain units
   flight selected. When the flight ends, the editor opens the same file again (`Settings.editor_file`).
 
 ## 8. How Fly runs
-`Settings.fly_edited(id, files, briefing, flight, file)` flies the edited mission in the same window:
+`Settings.fly_edited(id, files, briefing, flight, file, year)` flies the edited mission in the same window:
 
 1. It sets `Settings.mission_files_override` (the whole file list, the main file first), `briefing_override`,
-   `return_to_editor`, `editor_flight` and `editor_file`. These are run-time only and never saved to settings.cfg.
+   `return_to_editor`, `editor_flight`, `editor_file` and `editor_year` (the mission's year, §12, which
+   `Settings.mission_year()` returns while it flies). These are run-time only and never saved to settings.cfg.
    It sets `mission_id` = the source id and `jet_id` = -1.
 2. The front end opens on that mission's TSD with the chosen flight selected (`tsd.select_flight`).
    - `MissionRuntime.mission_files` returns the override for any id while it is set.
@@ -350,10 +353,10 @@ The 10 errors are in the originals' data:
   coarse;
 - "battle against time" places Inshas' runway 03 outside the map.
 
-Before the tuning:
-- every unit on water was an error (89), and a ship on land was an error (9);
-- every unit on an airbase surface was a warning (441), because the `RUNWAY` flag covers the whole airbase, with its
-  buildings.
+Without the tuning:
+- every unit on water would be an error (89), and every ship on land an error (9);
+- every unit on an airbase surface would be a warning (441), because the `RUNWAY` flag covers the whole airbase, with
+  its buildings.
 
 ## 10. The TSD's edit mode
 
@@ -375,8 +378,7 @@ Each flight record also carries `formation`, the index of its formation in the m
 ## 11. Tests
 
 - `tests/godot/test_mission_editor.gd`: New by year (1967 offers Tel Nof and Ramat David and the
-  Mirage; 1973 adds Refidim; no Lavi without what-if), an enemy flight from Damascus, a flipped Refidim in 1967
-  1967, the year and the bases kept by Save and Open, the Refidim warning in 1990; then Fork's name, the name rules, a drag moving an Alpha jet, an added SA-6 at the
+  Mirage; 1973 adds Refidim; no Lavi without what-if), an enemy flight from Damascus, a flipped Refidim in 1967, the year and the bases kept by Save and Open, the Refidim warning in 1990; then Fork's name, the name rules, a drag moving an Alpha jet, an added SA-6 at the
   ground's height, Undo, an SA-6 in the sea as an error (red ring, Fly off), one selection shared by the list and the
   map, Esc clearing it, the empty panel hiding a unit's fields, a list row's hover marking its unit, a label placed
   clear of what is taken (farther out with a leader line when boxed in), hovering naming a unit, Add's ground check before the click (the sea an error, inland clear),
@@ -396,7 +398,7 @@ Each flight record also carries `formation`, the index of its formation in the m
   the roll, and its TSD shows only the known units and the link, which opens the model window (§14, §15).
 - `cargo test -p iaf-tools --lib mission_intel`: the TSD flag, the links of 115, a roll (chance 0 removes, 100 keeps,
   Alpha always appears, a spread unit within its radius on land at the ground's height, a flight moving as one with
-  its route, the same seed giving the same roll), the targets that do not appear no longer counted.
+  its route, the same seed giving the same roll), the targets that do not appear not counted.
 - `cargo test -p iaf-tools --lib mission_sanity`: the fuel estimate, a too-long route, the calibration on the
   originals (§16).
 - `tests/godot/test_mission_edit_clone.gd`: Duplicate, Copy / Paste (keys too), a fuel warning with its ring, a year
@@ -828,8 +830,8 @@ without 666 and 777) and fails when a count changes. 57 missions are clean; 16 w
 | a route without points | 2 | 215 (two units on a path with fewer than two points) |
 | no weapon for a target | 0 | |
 
-Before the tuning, with every SAM counted and the approach points 8 km out, 48 targets in 18 missions were "covered
-from every side". Leaving out the target's own site (5 km) and testing 15 km out left 11.
+With every SAM counted and the approach points 8 km out, 48 targets in 18 missions would be "covered from every
+side". Leaving out the target's own site (5 km) and testing 15 km out leaves 11.
 
 ## 17. Duplicate and Copy / Paste
 

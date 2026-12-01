@@ -1,4 +1,5 @@
-//! Godot extension entry point for iaf-reborn.
+//! Godot extension entry point for both games: iaf-reborn and Modern IAF load the same library through their
+//! `iaf.gdextension`.
 
 use godot::prelude::*;
 

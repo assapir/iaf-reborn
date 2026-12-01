@@ -1,5 +1,6 @@
 //! Flight model of Jane's IAF (1998), re-implemented from the reverse-engineered
-//! spec in `docs/flight-model.md`. Pure Rust, no engine dependencies.
+//! spec in `docs/flight-model.md`, with its AI autopilot; Modern IAF's six-degrees-of-freedom
+//! model (`sixdof`, modern-iaf/docs/flight-model.md §9). Pure Rust, no engine dependencies.
 
 pub mod airbase;
 pub mod aircraft;

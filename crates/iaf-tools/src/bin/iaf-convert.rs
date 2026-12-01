@@ -30,7 +30,14 @@
 //! `iaf-convert mig29-detailed <src-dir> <assets>/converted/planes/mig29 <out.glb>` — the detailed MiG-29 (a developer
 //! build, shipped in the repo; docs/aircraft-models.md §7).
 //! `iaf-convert f15-detailed <assets-dir>` — the detailed F-15: downloads the pinned FlightGear files into
-//! `source/f15` (kept) and converts them into `converted/models/f15/f15c.glb` (docs/aircraft-models.md §6).
+//! `source/f15` (kept) and converts them into `converted/models/f15/f15c.glb` and the F-15I's `f15i.glb`
+//! (docs/aircraft-models.md §6, §6.7).
+//!
+//! `iaf-convert objects <install-dir> <missions-dir> <out-dir>` — the mission objects' models (glTF,
+//! `objects.json`) and the decoy and trail sprites. `iaf-convert icon <install-dir> <out.png>` — the original
+//! icon from `iafjets.exe`. `iaf-convert arm-extra <menu-img-dir> <plane-arm-dir> <out-dir>` — an extra plane's
+//! arming art (docs/adding-a-plane.md §5). `iaf-convert extras <modern-iaf/data> <out-dir> [isr.bmp]` — Modern IAF's
+//! TSD map, ground-map picture, RWR symbols and ADI ball for the Extras options (docs/setup.md `extras`).
 //!
 //! `--upscale` resamples textures 4× (Lanczos).
 //! `--smooth` rounds the low-poly geometry (smooth normals + Phong tessellation).

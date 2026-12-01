@@ -1437,10 +1437,10 @@ So the Hebrew pages use the same rects as §12.3–§12.6.
 * Ours on the Graphics page, in the empty strip left of DEFAULT:
   * a VSYNC check (page rect 8,330,110,23), default on, reset by DEFAULT, stored in `[graphics]`;
   * **MORE** (page rect 230,330,110,23): our graphics options on the same tab (`GFX_MORE`, drawn like the Extras
-    page with the title GRAPHICS): Window, Anti-aliasing, Terrain close up, Sky, Upscaling, Night lights, Night
-    vision, Water, Models, Model detail, Rolling wheels, Particle effects, Airbases, Ground textures, Roads, Imagery Israel,
-    Scenery (under the Israel imagery it needs; docs/scenery.md §3) and Imagery outside Israel (`front_end.gd`
-    `GRAPHICS_KEYS`, docs/rendering.md, docs/imagery.md). The same spot reads BACK there and returns to the original page; DEFAULT
+    page with the title GRAPHICS): Window, Anti-aliasing, Upscaling, Terrain close up, Sky, Colour grading, Night
+    lights, Night vision, Water, Models, Model detail, Rolling wheels, Particle effects, Rain, Clouds, Airbases, Ground
+    textures, Roads, Imagery Israel, Scenery, Far towns and Building colours (under the Israel imagery they need;
+    docs/scenery.md §3), Imagery outside Israel and Shadow reach (`front_end.gd` `GRAPHICS_KEYS`, docs/rendering.md, docs/imagery.md). The same spot reads BACK there and returns to the original page; DEFAULT
     there resets those rows.
 * **Extras and Physics tabs** (ours). Two tabs below Gameplay at the panel's 44 px button spacing (Extras rect
   16,287,109,39; Physics 44 px lower). The original has no language setting: the Hebrew pack replaces the resource
@@ -1452,11 +1452,11 @@ So the Hebrew pages use the same rects as §12.3–§12.6.
     `gamep_0/_1`. Mirrored in Hebrew. Row rules are opaque and one page pixel thick, so the ones that fall on the
     background's grid lines look like the rest.
   * **Extras rows** (`front_end.gd` `EXTRAS` and `_extras_rows`, less the Graphics → MORE rows; each switch is in
-    deviations.md §2): Flight data, Weapon data, F-16 version (Barak (F-16D) / Sufa (F-16I), docs/f16i.md), Weapons (Original (1998) / Modern, docs/weapons.md §13), Language (English / Hebrew; Hebrew only when the pack is installed),
-    Flight info (Ctrl+F12), Blackbox, HUD pitch ladder, HUD (Original (1998) / Real), Real HUD bingo (500-5,000 lb, 1,500 by default), All keys on the Keyboard page,
+    deviations.md §2): Flight data, Weapon data, F-16 version (Barak (F-16D) / Sufa (F-16I), docs/f16i.md), F-15 version (Baz (F-15C) / Ra'am (F-15I), docs/f15i.md), Weapons (Original (1998) / Modern, docs/weapons.md §13), Language (English / Hebrew; Hebrew only when the pack is installed),
+    Flight info (Ctrl+F12), Blackbox, HUD pitch ladder, HUD (Original (1998) / Real), Real HUD view (Original (1998) / Real field of view), Real HUD bingo (500-5,000 lb, 1,500 by default), All keys on the Keyboard page,
     F-35I replaces (Off / one of the seven jets, docs/f35i.md), HARM targets, CD launcher (§18.1), Updates on start (Ask / Always download / Never, release.md §7), Mouse wheel
     (below), Better cockpit (`Settings.BETTER_COCKPIT`, docs/cockpit.md "Better cockpit"), Mission Creator
-    (Original / Better, §19.4), RWR (Original / Real, docs/rwr.md §7), Briefing map (Original (1998) / Modern, §8), Bomb release (Original / Real, docs/weapons.md §9.10), MFDs (F-16) (Original (1998) / Real: the Barak's real MFD formats; the Sufa has them always, docs/mfd.md §9), Cockpit (Original 2D / 3D: the F-16's 3D front cockpit, docs/cockpit.md "3D cockpit"), Extra sounds (Off / Modern IAF set, docs/sound.md §7), Real Betty (Off / Modern IAF voices, docs/real-betty.md §7; both "Not built" without Modern IAF's sound set), World scale (docs/world-scale.md), Settings file. 8 rows show, with the Keyboard
+    (Original / Better, §19.4), RWR (Original / Real, docs/rwr.md §7), Briefing map (Original (1998) / Modern, §8), Bomb release (Original / Real, docs/weapons.md §9.10), MFDs (F-16) (Original (1998) / Real: the Barak's real MFD formats; the Sufa has them always, docs/mfd.md §9), Cockpit (Original 2D / 3D: the F-16's 3D front cockpit, docs/cockpit.md "3D cockpit"), Extra sounds (Off / Modern IAF set, docs/sound.md §7), Real Betty (Off / Modern IAF voices, docs/real-betty.md §7; both "Not built" without Modern IAF's sound set), World scale (docs/world-scale.md), Town labels (Off / On, docs/scenery.md §3.5), Settings file. 8 rows show, with the Keyboard
     page's scrollbar beyond. DEFAULT resets every row except Language and Settings file.
   * **Settings file:** Export / Import through a native file dialog. Export writes the working copy as a
     settings.cfg; Import stores and saves the file's settings at once. The dialog, the export and the import are
@@ -2103,7 +2103,8 @@ of the frame.
 **Ours: Pilot guide** (docs/deviations.md §2).
 * **Button.** A record with a guide (`docs/guides/<dir>.md`, the record's directory lower-cased: `f16.md`) gets a
   **PILOT GUIDE** button. With Extras "F-16 version" on Sufa the F-16 record's guide is `f16i.md` (and its PDF
-  `f16i.pdf`; `reference.gd` `guide_name`).
+  `f16i.pdf`), with "F-15 version" on Ra'am the F-15 record's is `f15i.md` (the aircraft definition's `guide`;
+  `reference.gd` `guide_name`).
   * Place: the view column's next row under Pictures, at (15,362) 108×18 (the column's 18 px pitch).
   * Art: cut from the Pictures button's art, with its label blended out.
   * Label: in the place of the column's labels (button x 26–78; the Hebrew label at 30–100, clear of the light).

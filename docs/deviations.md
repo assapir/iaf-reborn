@@ -97,12 +97,12 @@ Each row: Original = the 1998 game; Ours = this port, for everyone.
 | EO centre point | the depth pick of the picture's centre pixel (terrain, buildings, units: what is drawn there) | the nearer of the terrain under the line of sight (ray-marched, 2 % steps, 8 halvings, 100 km) and the shown units' drawn model bounds (world-axis boxes, ray-tested) | the pick is a renderer read-back | player_weapons.gd `_eo_update`, eo.rs `unit_pick` |
 | NAV page distance | 3-D to the waypoint | horizontal (our route has no waypoint heights) | data | mfd.gd `_draw_nav` |
 | MAP / GMT cross-hair | drawn while the MFD owns the cursor (a click inside it first) | while the mouse is over the display | no cursor ownership in ours | mfd.gd `_cross_hair` |
-| Terrain line of sight (radar, HARM, ground units' sensors and fire) | `FUN_004020d0` (sampling not traced) | stepped by the clearance (at most 1.5 rise per metre assumed), at least every 20 m: no ridge is stepped over (before: every 100 m, the ground units capped at 32 samples, which saw through narrow ridges) | UNCERTAIN original sampling | radar.rs `line_of_sight`, radar.md §8 |
+| Terrain line of sight (radar, HARM, ground units' sensors and fire) | `FUN_004020d0` (sampling not traced) | stepped by the clearance (at most 1.5 rise per metre assumed), at least every 20 m: no ridge is stepped over | UNCERTAIN original sampling | radar.rs `line_of_sight`, radar.md §8 |
 | Decoy / rocket aim cut at the terrain | `FUN_004020d0` (sampling not traced) | steps of 2 % of the distance (at least 25 m), then 8 halvings | UNCERTAIN original sampling | gun.rs `terrain_cut`, weapons.md §10 |
 | Pilot records storage | `Pilots.dat` + `Pilots\<id>.mis` / `.bmp` next to the exe | the same data in SQLite through Modern IAF's store (`IafPilotLog`, `user://iaf-reborn.sqlite`; custom photo in `pictures/`); our JSON records of before (`user://pilots`) are imported once and left in place; original files are not imported | user decision; one store for both games (2026-11-14) | front-end.md §13.13 |
 | Pilot list box during panel slides | a frame child created after the slide-in (destroy order on leaving not traced) | drawn only while the left panel is fully in | order untraced | pilot_records.gd |
 | Pilot list / Dossier details | the scrollbar's track click page step not traced; an empty pilot list never occurs | track click pages 11 rows (as Arming / Controls); the last pilot is kept when the list is written even if blank | untraced / edge case | pilot_records.gd, pilots.gd |
-| Our keys Ctrl+F1 / F2 / F12 | — (no table record uses them) | quit box / cockpit ↔ external / info line (were on Esc, C, F2, F12 before those commands were built) | user decision | controls.md |
+| Our keys Ctrl+F1 / F2 / F12 | — (no table record uses them) | quit box / cockpit ↔ external / info line | user decision | controls.md |
 | FlyTSD Visit | sets the visual-record flag +8 of the unit and of the player's jet and clears the cockpit part's (UNCERTAIN: "drawn from outside") | no such flags: every model is drawn | no visual records in ours | views.md §1 |
 | Views: unknown conventions | — | fly-by offset axes (x right, y forward, z up), orbit signs, object size = largest scaled-model dimension, visual lock at the screen centre | UNCERTAIN in the trace | views.md §4.4 |
 | HUD-only view (F1 twice) | viewport grows to 480 rows (projection centre moves); the HUD drawn at scale 2 around (320, 240) (`FUN_00530b70` case 5) | the cockpit projection kept, no panel / MFDs drawn, the HUD at the cockpit scale and place | keeps the HUD registered | views.md §4.4 |
@@ -137,7 +137,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   unit (e.g. the invisible houses used as audio markers) and for a destroyed building or vehicle whose model
   vanished, so the jet can die on an invisible obstacle. Ours, with the switch: those colliders are skipped —
   damage.md §7.
-- **"Stores weight fix"**. Original: one store per station, pounds in the kg field, tank fuel = the pounds number as
+- **"Stores weight fix"** (`fix_stores_weight`). Original: one store per station, pounds in the kg field, tank fuel = the pounds number as
   kg. Ours, with the switch: every store counts in the stores weight, in kg, and the fuel tanks' fuel in kg, on the
   player's and the AI jets —
   weapons.md §2.5–2.6.
@@ -153,7 +153,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   `./modern-iaf-setup`) the 6-DoF choice reads "Not built", greyed; a saved 6-DoF choice then flies the original model
   and logs "Flight model 6-DoF: Modern IAF's data is not built". Each flight logs "Flight model: original|6dof".
   The autopilot's landing circuit flies its legs with laws of their own on the 6-DoF and lands it (2026-11-18,
-  modern-iaf/docs/flight-model.md §9.6; before, the 1998 circuit crashed the 6-DoF jets); on the original model the
+  modern-iaf/docs/flight-model.md §9.6); on the original model the
   circuit is the original's. Since 2026-11-25 its heavier final flies 12° α and its flare stops at 14.5° of pitch,
   under the tail strike (§9.6 there).
   On the 6-DoF the engine windmills in the air after a shutdown or flame-out and the throttle up from OFF relights
@@ -168,16 +168,14 @@ Each entry names the switch and where it lives, then the difference: "Original: 
 - **F-16 roll** (finish list F2). Original: the 1998 F-16 rolls at MaxRollRate 200 deg/s, RollAccel 270 deg/s².
   Ours, with the switch: the F-16 (and the F-16I Sufa, which takes its row always) rolls at the real jet's 240 deg/s
   clean, starting and stopping at 688 deg/s² (12 rad/s²), the figure Modern IAF's 6-DoF Barak and Sufa also fly
-  (`data_set::F16_ROLL`; sources and results: real-aircraft.md §8.2). Until 2026-11-14 the Real row gave 280 deg/s at
-  900 deg/s² (no source).
+  (`data_set::F16_ROLL`; sources and results: real-aircraft.md §8.2).
 - **Gear overspeed limit.** Original: the gear is damaged above 450 kt true airspeed with the gear down. Ours, with
   the switch: the jet's aircraft definition's `gear_limit` in calibrated airspeed and Mach (the F-16's 300 KCAS /
   Mach 0.65, T.O. 1F-16A-1; the F-35I's and the F-15I's the same, inferred); a jet without one keeps 450 kt true — damage.md
   §5.2.
 - **F-35I flight figures** (finish list F23; our jet, always on its Real row). The F-35I reads the one F-35I set
   Modern IAF's 6-DoF Adir also reads (`data_set::F35I`; sources: f35i.md §2.1): +9 / −3 g, the F-16's roll (240
-  deg/s at 688 deg/s², inferred) and a 134 kt minimum-speed floor (inferred from the approach). Until 2026-11-16 it
-  rolled at 280 deg/s at 900 deg/s² with a 122 kt floor (no source).
+  deg/s at 688 deg/s², inferred) and a 134 kt minimum-speed floor (inferred from the approach).
 - **RWR display.** Original: the display copies the first `count` slots without compacting, so an entry can vanish
   after a removal. Ours, with the switch: it lists every used slot — rwr.md §1.
 - **Autopilot landing gear.** Original: the NAV landing lowers the gear once, at step 7, and the lever refuses it
@@ -283,7 +281,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   as searching, inferred, so mission 322's dummy SA-2 stays a HARM target), the nearest 5, the nearest preselected,
   recaptured with the RWR's 2 s refresh and on a click (harm.rs `Source::Rwr`, mfd.md "HARM (10)"). Ctrl+Return
   steps either list.
-- **Flight data (Original / Real aircraft).**
+- **Flight data (Original / Real aircraft).** The Real rows are listed under "Flight data = Real" above.
 - **HUD pitch ladder.** Original: a linear 12 px/deg ladder, a few px off away from the marker. Ours, with the
   switch: conformal, each rung projected through the camera.
 - **"All keys on the Keyboard page".** Original: the page lists 92 of the 117 key records. Ours, with the switch: it
@@ -338,7 +336,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     unlabelled one, its EXH TEMP dial static. Better: each needle on the dial its label names (F-16: OIL pressure,
     NOZ POS, RPM, FTIT; Kfir: FUEL FLOW from the throttle, EXH TEMP), the F-16's oil pressure and nozzle from the RPM,
     the AB stage and the gear (constants inferred), the nozzle's needle (here and in the 3D cockpit, `cockpit_3d`)
-    following its value with a 0.8 s lag (inferred; since 2026-11-16: no 50 % jump at each AB stage); the F-16's
+    following its value with a 0.8 s lag (inferred), with no jump at each AB stage; the F-16's
     throttle needle goes (the real jet has no throttle dial). MiG-23: the airspeed on the Mach meter, RPM on the litre
     gauge, fuel on the EGT face, TEMP on the hydraulic gauge, THROTTLE on the wing-sweep indicator, the VVI off its
     marks; Better: the Mach number, the fuel in litres (0.78 kg/l, inferred), TEMP on the EGT face, the VVI on its
@@ -383,17 +381,15 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   The tower then says the real runway number (`b.rwy`); the numbers the install has no clip for (all but 03, 05,
   09, 15, 18, 21, 23, 27, 33) come from our TTS clips in `shared/extra/tower_numbers/` (radio.md §1). Original:
   the missing `NumNNN` is silent. The original bases' runways all have install clips, so Original never plays ours.
-- **Additions the original does not have:** flight info line (ORIGINAL, or a short tag per switch not at its original setting — FLT, WPN, HUD:<style>, 1:1, CKPT+, PHYS+ — SUFA, MODWPN — then the position, speed, G, throttle, the roll trim when set, fps), blackbox, language, Window (framed / full screen),
+- **Additions the original does not have:** flight info line (ORIGINAL, or a short tag per switch not at its original setting — FLT, WPN, HUD:<style>, 1:1, CKPT+, PHYS+ — SUFA, RAAM, MODWPN — then the position, speed, G, throttle, the roll trim when set, fps), blackbox, language, Window (framed / full screen; Graphics → MORE),
   "F-35I replaces" (the F-35I flies from a Jet list button, docs/f35i.md), "F-16 version" and "Weapons" (below), Settings file (export / import the
-  preferences, front_end.gd `_settings_file`). Later: extra sounds (roadmap.md).
+  preferences, front_end.gd `_settings_file`).
   - The F-35I's stations are the real F-35A's (docs/f35i.md §3.1). It carries the modern weapons whatever the
     "Weapons" switch: the AIM-9X on its outboard wing pylons (stations 1 / 11), the GBU-31, GBU-32 and GBU-39 in its
     bays (a GBU-31 in each by default) and the GBU-31 / GBU-32 on its heavy pylons (weapons.md §13).
   - The F-35I's radar has no switch: it comes up in STBY, does not radiate with weight on wheels and searches by itself
-    once airborne (radar.md §9.1).
+    once airborne (radar.md §9.1). Original: every radar starts OFF until Q or R.
   - The F-35I's helmet (HUD Real) draws the F-16's break X and pull-up cue (real-hud.md "Pull-up and break marks").
-    Original: the F-35I's helmet had no break X.
-    Original: every radar starts OFF until Q or R.
 - **"F-16 version" (Barak (F-16D) / Sufa (F-16I))** (ours, Extras; [f16i.md](f16i.md)). Original: the game's F-16D
   Barak. Ours, with Sufa: every F-16 (type 100: the player's, the AI's and the parked ones) is the IAF's F-16I Block
   52+ with conformal fuel tanks:
@@ -461,7 +457,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   voice (GAAF and CARA ALOW), the F-35I's "PULL UP", no voice for these on the F-15C; the Kurnass 2000 and the Lavi
   keep the game's Betty, and the original HUD's break X is not drawn (real-hud.md "Pull-up and break marks",
   real-betty.md).
-- **Anti-aliasing / Terrain close up / Sky** (ours, docs/rendering.md). Rendering only; the first choice of each is
+- **Anti-aliasing / Terrain close up / Sky** (ours, Graphics → MORE, docs/rendering.md). Rendering only; the first choice of each is
   the look before.
   - Anti-aliasing: MSAA 4× (as before) / + FXAA / TAA (replaces MSAA) / FSR 2 (the temporal upscaler anti-aliases:
     FSR 2.2, MetalFX temporal on Metal; replaces MSAA and TAA).
@@ -478,19 +474,19 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     a low sun, darker where thick; rendering.md §2), dark blue-grey at night. The original's cloud texture choice (one of six per
     mission, Cloud256_5 nearly overcast) is kept. The sky follows the time of day's sun (rendering.md §4); at night
     the gradient sky is drawn.
-    Sky: Levant (2026-11-09, the look study's proposal 4; Modern IAF's profile picked it until 2026-11-13) = the Atmospheric sky tuned
+    Sky: Levant (2026-11-09, the look study's proposal 4) = the Atmospheric sky tuned
     toward a dusty Levant summer, as in the study's Epic Fury reference: a slightly deeper blue up high, the haze in
     a thinner layer (scale height 800 m) with its own long path near the horizon and a warm dust term, so a pale
     warm band lies low on the horizon, and the haze over the far land warm brown-grey (most of the fog's colour
     from the ground's bounce in place of the original's blue fog colours). Constants only, no frame cost
     (rendering.md §1.2 "Sky Levant").
-- **Upscaling** (ours, docs/rendering.md). Rendering only; the default is Native (the 3D scene at the window's
+- **Upscaling** (ours, Graphics → MORE, docs/rendering.md). Rendering only; the default is Native (the 3D scene at the window's
   resolution).
   - Quality renders the 3D scene at 0.77 of the window, Balanced at 0.67. MetalFX spatial scales it up (FSR 1 on
     other drivers); with Anti-aliasing FSR 2 the temporal upscaler does, and at Native it only anti-aliases.
   - The cockpit, HUD and MFDs stay at the window's resolution.
   - It frees GPU time for heavier effects. Balanced turns one-pixel 3D lines into dots.
-- **Night lights** (ours, docs/rendering.md §5). Rendering only; the default is Original.
+- **Night lights** (ours, Graphics → MORE, docs/rendering.md §5). Rendering only; the default is Original.
   - Original: the original's light points, the `LT_` light sets drawn as one-pixel points (rendering.md §4).
   - Detailed: the light points glow. The home airbases (Ramat David, Ramon, Tel Nof) get their original light set at
     a night start. Every airbase has runway edge, threshold and end, approach, PAPI and blue taxiway lights, and sodium
@@ -504,21 +500,21 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     show through its gaps (rendering.md §2).
   - Detailed moonlight: colour (0.24, 0.27, 0.34) from azimuth 140°, elevation 38°, ambient 0.3. The original's
     night light is (20, 20, 60) / 255 straight down with ambient 0.2.
-- **Night vision** (ours, docs/rendering.md §8). Rendering only; the default is Off.
+- **Night vision** (ours, Graphics → MORE, docs/rendering.md §8). Rendering only; the default is Off.
   - Off: the original has no night vision.
   - Goggles: Shift+N in flight puts the goggles on and off: the 3D view turns green and image-intensified (automatic
     gain, halos around lights, grain), the HUD shows in its brightest green, the panel stays as it is. The tube follows
     the mission's year: none before 1972, Gen II, early Gen III from 1982, late Gen III from 1996 (rendering.md §8.1). A
     cockpit whose lighting does not suit goggles veils the picture; a view full of light washes it out bright and soft
     (§8.3).
-- **Models** (ours, [aircraft-models.md](aircraft-models.md)). Visual only; the default is Original.
+- **Models** (ours, Graphics → MORE, [aircraft-models.md](aircraft-models.md)). Visual only; the default is Original.
   - Original: the 1998 aircraft models.
   - Detailed: our F-16D (built from the FlightGear F-16, GPL) for every F-16: the player's, the AI's, parked ones and
     the Reference viewer; and the FlightGear F-16's stores in place of 16 original stores on every jet, on the pylons
     and in flight, and the FlightGear MiG-21bis's and MiG-29 9-12's AA-2, AA-8, AA-10, AA-11 and MiG-29 tank
     (aircraft-models.md §5). The laser bombs are 41–47 % longer than the original's (the real
     proportions); the other stores have the original's length and axis. The F-16's 370 and 300 gal tanks are the IAF
-    tanks' medium grey (since 2026-11-20; the livery's near-white before; aircraft-models.md §5).
+    tanks' medium grey (aircraft-models.md §5).
     The F-15 becomes the FlightGear F-15C (GPL-2.0-only) where setup could download and convert it
     (aircraft-models.md §6): grey with IAF roundels, its speed brake and hook shown also shut.
     Every MiG-29 becomes the FlightGear MiG-29 9-12 (GPL-3.0; aircraft-models.md §7), repainted as a Syrian jet
@@ -565,7 +561,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   - Rolling: on the ground, the wheels of a model with separate wheel frames turn at the ground speed over their
     radius; in the air they hold their angle. Only the F-35I has such frames (WheelsA–C); the original models and the
     detailed F-16D carry their wheels in the leg meshes, so their wheels stand still.
-- **Terrain imagery** (ours, docs/imagery.md): one row per region (Israel / outside Israel), default "Original".
+- **Terrain imagery** (ours, Graphics → MORE, docs/imagery.md): one row per region (Israel / outside Israel), default "Original".
   - Original: the 1998 ground texture everywhere.
   - Ours, with a converted modern layer (Sentinel-2 10 m outside Israel, Survey of Israel 2015 2 m in Israel at
     2.5 m per pixel, each in 1998 or modern colours; later SPOT 5): the layer replaces the original's ground texture
@@ -575,12 +571,12 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     credits on Quit (docs/credits.md).
   - Data only via `tools/setup-cli.sh --imagery …` (off by default).
 
-- **Water** (ours, docs/rendering.md §1.3). Rendering only; the default is Original (the photo's water, shaded flat).
+- **Water** (ours, Graphics → MORE, docs/rendering.md §1.3). Rendering only; the default is Original (the photo's water, shaded flat).
   - Detailed: the sea and lakes get moving waves, ripples and wind patches, the sun's glint (a sparkling glitter path)
     and the sky's reflection with Fresnel.
   - Water is the generated open sea plus the photo's blue-green pixels inside terraintype.dat's water within ≈ 12 km
     of the camera.
-- **Ground textures** (ours, docs/rendering.md §1.4). Rendering only; the default is Original (the imagery, with the
+- **Ground textures** (ours, Graphics → MORE, docs/rendering.md §1.4). Rendering only; the default is Original (the imagery, with the
   close up's noise when that is on).
   - ambientCG: within 300 m of the camera, CC0 photo textures (asphalt, concrete, sand, gravel, grass, soil, rock)
     modulate the imagery's colour, with their normal and roughness. The imagery's colour picks the texture per pixel.
@@ -591,8 +587,8 @@ Each entry names the switch and where it lives, then the difference: "Original: 
 - **Colour grading** (ours, Graphics → MORE, docs/rendering.md §1.9; 2026-11-09). Rendering only; the default is
   Original (the photo lit as it is). Natural: the imagery's albedo toward a real ground's reflectance (bright ground
   darkened most), a little contrast and saturation after the tone mapper, and with the Atmospheric sky an exposure
-  target for the darker ground. Modern IAF keeps Original (it had Natural from 2026-11-09 to 2026-11-13).
-- **Roads** (ours, docs/rendering.md §1.8). Rendering only; the default is Original (the imagery's own roads).
+  target for the darker ground. Modern IAF keeps Original.
+- **Roads** (ours, Graphics → MORE, docs/rendering.md §1.8). Rendering only; the default is Original (the imagery's own roads).
   - Detailed: within 1.5 km of the camera, OpenStreetMap's roads drawn on the ground (asphalt or dirt, at the road's
     width) where the imagery is too coarse to show them; over the Survey 2 m photo only the narrow streets and tracks.
     Up close the lane markings (white dashes, yellow edges, a dual carriageway's white median lines; a narrow median
@@ -600,7 +596,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   - Detailed with Night lights Detailed: lamps along the roads tagged lit and the main roads in towns (§5.1 there),
     outside Israel the streets of towns too; switched in flight, they come or go at once.
   - New content: the road layer is third-party (OpenStreetMap, ODbL), made by setup, credited as the map's roads.
-- **Scenery** (ours, docs/scenery.md). The default is Off (the flat photo, as the original: it has no generic
+- **Scenery** (ours, Graphics → MORE, docs/scenery.md). The default is Off (the flat photo, as the original: it has no generic
   buildings or trees).
   - On (or Detailed: the same with richer facades and roof clutter, scenery.md §3.3): buildings and trees generated
     by setup from open data (OpenStreetMap, Microsoft building footprints, building heights, tree canopy) stand on
@@ -631,7 +627,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     row "Long shadows", on by default): Far draws the sun's shadows to 2.5 km instead of 400 m and lets the near
     buildings cast them, so a town's blocks shade their streets (rendering.md §3.1). The original's shadow method
     is not used either way; Original keeps our renderer's 400 m.
-- **Particle effects** (ours, docs/rendering.md §6). Rendering only; the default is Original (the soft billboards and the
+- **Particle effects** (ours, Graphics → MORE, docs/rendering.md §6). Rendering only; the default is Original (the soft billboards and the
   trail ribbons).
   - Detailed: explosions, smoke and missile trails are GPU particles. Each original spawn keeps its time, place,
     speed, width and life; a fireball becomes rolling fire, sparks and dark smoke within the same spot and life.
@@ -661,16 +657,16 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     fly through them; the towns light them from below at night (Night lights Detailed). For strong GPUs (5–8 ms on an
     Iris Xe at 1080p; rendering.md §2.2); greyed out without a
     RenderingDevice (the Compatibility renderer).
-- **Airbases** (ours, docs/rendering.md §7). Rendering only; the default is Original (the 1998 imagery's painted
+- **Airbases** (ours, Graphics → MORE, docs/rendering.md §7). Rendering only; the default is Original (the 1998 imagery's painted
   runways).
-  - Detailed: within 28 km of the camera (faded from 20 km; 12 to 16 km on 2026-11-14 morning, 2.5 to 6 km before),
+  - Detailed: within 28 km of the camera (faded from 20 km),
     the nearest base's
     runways, taxiways and aprons get a procedural asphalt / concrete surface with ICAO markings sized to each runway:
     threshold stripes, designation numbers, centreline, touchdown zone and aiming point marks, edge lines, yellow
     chevrons before a displaced threshold, yellow taxi lines on the AI's taxi paths, tyre rubber, paving lanes and
     repairs, apron slabs.
   - Far away (2026-11-14) each runway's and taxiway's share of a pixel draws, so they stay visible to the fade's
-    end; the runway asphalt is darker (80 % toward the dark tone, was 60 %), as the real runways read from the air.
+    end; the runway asphalt is darker (80 % toward the dark tone), as the real runways read from the air.
   - The runway geometry comes from the 1998 art and iaf.ibx (`iaf-terrain airbases`); the flight model's runway
     surface stays terraintype.dat's.
   - Designation numbers: the runway's own heading over ten (Ramat David 03/21, 09/27, 15/33; Ramon 05/23). The 1998

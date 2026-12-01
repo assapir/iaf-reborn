@@ -1,4 +1,5 @@
-//! Shared code for the iaf-reborn command-line tools.
+//! Shared code for the command-line tools and the setup pipeline (`crates/iaf-setup`): the converters of the
+//! original game's data and Modern IAF's data compilers (`sim*`).
 
 pub mod airbases;
 pub mod aircraft;

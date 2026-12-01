@@ -115,6 +115,13 @@ The F-35I's skin, roundels, numbers, cockpit panel, 3D cockpit and displays are 
 detailed F-15's markings (F-15C 802: roundels, name, kill marks, numbers, the Baz bird, 133 Squadron's band; drawn
 from photos, `crates/iaf-tools/data/f15-livery/`).
 
+## Tower runway numbers
+
+The tower's runway-number clips the install lacks (`shared/extra/tower_numbers/`, docs/radio.md §1) are made by
+`tools/tower_numbers.py` with Piper TTS in the voice en_US-john-medium by Bryce Beattie (rhasspy/piper-voices, MIT),
+trained on LibriVox recordings (public domain). The clips are under the repository's licence; the folder's
+`README.md` names the voice, its revision and the attribution.
+
 ## Imagery credits (automatic)
 
 The `imagery` entry expands to "Terrain Imagery", followed by the `attribution` of every converted imagery layer
@@ -264,6 +271,9 @@ The briefing's Arming page draws each jet's front view and its stores' side view
 models (`modern-iaf/data/drawings/`, `modern-iaf/data/stores/`, `SOURCES.md` in each): the F-16s' from the FlightGear
 F-16 (GPL 2.0 or later), the F-35I's from andertan's model (CC BY 4.0), the stores from the FlightGear stores (GPL
 2.0 or later), each credited where its model is (§ Model credits, `shared/credits.json`) and in the page's footer.
+
+The briefing's start-up switch pictures (`modern-iaf/data/switches/`, `SOURCES.md` there) are cut from the jets' 3D
+cockpits: the F-16s' from the FlightGear F-16's cockpit (GPL 2.0 or later, § Model credits), the F-35I's from our own.
 
 ## Modern IAF's logo
 

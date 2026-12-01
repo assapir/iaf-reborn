@@ -814,11 +814,12 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     pairs wingman goes with its element lead. Measured at Ramon (F-16I, 2 t of stores, `ground_run_at_ramon_into_the_wind`):
     each lifted off on 07L's heading, the least distance between two jets on the ground 43.8 m (17.2 m, #3 on the
     runway as the lead rolled toward it, without the hold), the wingmen landing 65 and 41 s apart, all parked.
-  - **Pairs** (`Flight::pairs`, `IafAi.pairs`, the dev hook `ai_flights.gd flight_pairs`; no mission sets it yet;
-    the default is the stream): #2 lines up beside #1 and #4 beside #3, 15 m apart, on the side of its slot in the
-    shape (#2 left and #4 right in fingertip); its runway entry and lineup points move with it, so its last leg runs
-    beside its lead's. An AI element lead waits on the runway until its wingman is lined up, at most 90 s
-    (`Autopilot::hold`); the wingman rolls when its lead starts to roll (1 m/s, where the stream waits for 50 kt). The
+  - **Pairs** (`Flight::pairs`, `IafAi.pairs`, the dev hook `ai_flights.gd flight_pairs`; set by a mission's start
+    `pairs`, `sim_flight.gd`, and Scramble's runway start, §23; the default is the stream): #2 lines up beside #1 and #4
+    beside #3, 15 m apart, on the side of its slot in the shape (#2 left and #4 right in fingertip); its runway entry
+    and lineup points move with it, so its last leg runs beside its lead's. An AI element lead waits on the runway until
+    its wingman is lined up, at most 90 s (`Autopilot::hold`); the wingman rolls when its lead starts to roll (1 m/s,
+    where the stream waits for 50 kt). The
     lead rolls at military power and the wingman keeps beside it on the throttle (military, plus 0.03 per m the lead is
     ahead and 0.1 per m/s it is faster, at least 0.3) while the lead is within 200 m; a lead already gone, as the
     player who rolled first, leaves it at full power. The lead keeps military power until its own lift-off. The
@@ -1535,8 +1536,8 @@ locks, 430, condition 26).
 ## 15. Modern IAF's air-defence sites (ours)
 
 Modern IAF's sites run on the Rust site (`crates/iaf-ai/src/site.rs`, gdext `IafSite`), not on the 1998 brain; the 1998
-game keeps §14 as it is. No mission places a site yet. `shared/ai/air_defence.gd` is the dev and test hook:
-`AirDefence.of(host).spawn(kind, pos, heading, alternates)` (kind `s300`, `tor`, `zsu`, or a shoulder-fired team
+game keeps §14 as it is. No mission places a site; Scramble does (§23). `shared/ai/air_defence.gd` is the dev and test
+hook: `AirDefence.of(host).spawn(kind, pos, heading, alternates)` (kind `s300`, `tor`, `zsu`, or a shoulder-fired team
 `strela` or `igla`, §15.8) adds each part as a mission entity (`ad:N`) with its model or stand-in shape (§15.4) and arms
 each firing part as a combat.gd unit without a brain (`add_ground_unit`). The test is
 `modern-iaf/tests/test_enemy_sites.gd`; the Rust tests are `crates/iaf-ai/tests/sites.rs`. The procedure and its
@@ -1872,9 +1873,10 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
 
 The user, 19 November 2026: "we need to have the code for ai enemies. Just isn't reachable by mission yet"; the air
 threats of the later Epic Fury work are one-way attack drones of the Shahed-136 class. Each salvo runs on the Rust
-salvo (`crates/iaf-ai/src/drone.rs`, gdext `IafSalvo`). No mission launches one yet. `shared/ai/drones.gd` is the dev
-and test hook: `load("res://shared/ai/drones.gd").of(host).spawn(route, count, agl, interval)` launches `count` drones
-along `route` (world points; the last is the end point on the ground), `agl` m above the terrain (0: the type's),
+salvo (`crates/iaf-ai/src/drone.rs`, gdext `IafSalvo`). No mission launches one; Scramble does (§23).
+`shared/ai/drones.gd` is the dev and test hook: `load("res://shared/ai/drones.gd").of(host).spawn(route, count, agl,
+interval)` launches `count` drones along `route` (world points; the last is the end point on the ground), `agl` m above
+the terrain (0: the type's),
 `interval` s apart (−1: the type's).
 Each drone is a mission entity (`drone:N`, class 3: a fixed-wing mover) with the type's radar cross-section, so the
 player's radar, data link, AIFF, gun and missiles take it as any air contact, and the existing damage path brings it
@@ -2010,10 +2012,10 @@ MiG-29 first (modern-iaf/docs/ai-plan.md K2–K4). Step 1 (K2, 2026-11-22): the 
 - **The flight.** It flies under the shared autopilot's loops (§7–§8): start-up, taxi, take-off, the route, the
   landing, the taxi in and parking, on the 6-DoF. Its final approach flies its own α (`Jet::final_alpha`, 10°).
 - **The dev hook.** No mission places one (the user, 19 Nov: "we need to have the code for ai enemies. Just isn't
-  reachable by mission yet"): `ai_flights.gd` `spawn(unit, at, heading, route)` puts a jet of a bdb unit in the world
-  with its plane, flight model and model (a flyable unit, such as the Sufa, its plane from its aircraft
-  definition, as a mission's wingman), its route under its autopilot, on the player's enemy side; the caller sets
-  its modes (take-off 9, the waypoints 7, the landing 8), as a brain's rules would.
+  reachable by mission yet"; Scramble's MiG-29 pairs on CAP use it, §23): `ai_flights.gd` `spawn(unit, at, heading,
+  route)` puts a jet of a bdb unit in the world with its plane, flight model and model (a flyable unit, such as the
+  Sufa, its plane from its aircraft definition, as a mission's wingman), its route under its autopilot, on the player's
+  enemy side; the caller sets its modes (take-off 9, the waypoints 7, the landing 8), as a brain's rules would.
 - **Its damage.** A hit breaks one engine of two: the definition's `engines` 2 makes it a twin (`ai_flights.gd`
   `_twin`; the 1998 jets keep the type-code table `PlayerAircraft.TWIN`).
 - **On the scopes.** Type 1020 shows as the MiG-29 on the threat warning display ("29", `ews.rs`) and in the radio's
@@ -2171,7 +2173,7 @@ are ours (inferred). The skill's tactics (§17) pick the branches:
 
 2026-11-22. A pair can start parked at an airbase and scramble from there. The sim has no enemy airbase in its data
 (the user, 22 Nov: no enemy airbases yet), so any base in `iaf.ibx` stands in, named by the dev hook's argument. No
-mission places one.
+mission places one; Scramble's pairs on alert use it (§23).
 
 - **The dev hook.** `ai_flights.gd` `enemy_base(unit, base, count, station, net)` spawns up to `count` jets of the
   bdb unit in the base's shelters (`HangarPt*`), engines off, and makes them an enemy pair by `enemy_flight`. Their
@@ -2212,8 +2214,8 @@ mission places one.
 - **The flare's lead.** The MiG-29A's vertical acceleration follows the flare's command about 2 s late. On the sink of
   the moment the flare pushed while the jet still rose (0.5 m/s at 13° of pitch, 3 m up), and the push came on as it
   neared the runway: 2.3 m/s at the touch on level ground, and at Nevatim, where the runway falls about 2 m in its
-  first 240 m, a crash on the sink rate. The AI's flare now flies the sink 1 s ahead (`FLARE_LEAD_AI`: the vertical
-  acceleration × 1 s added; swept 0.5–2 s, 1.3 m/s at the touch at 1 s). The player's flare is unchanged.
+  first 240 m, a crash on the sink rate. The AI's flare flies the sink 1 s ahead (`FLARE_LEAD_AI`: the vertical
+  acceleration × 1 s added; swept 0.5–2 s, 1.3 m/s at the touch at 1 s). The player's flare has no lead.
 - **The arrival home.** GoHome's Fly2WayPt ends on passing its waypoint (KeepAttitude, PassWaypoint within 1,852 m).
   A wingman sent home abeam of the waypoint and near it circled it at KeepAttitude's 45° bank, 4 km off at 197 m/s,
   until its fuel ran out. On the 6-DoF the pass now counts within 1.5 × the 45° turn's radius (5.9 km at 197 m/s); the
@@ -2237,9 +2239,10 @@ mission places one.
 The user, 22 November 2026, on the order of the last enemy jobs: "Ok follow your suggested order", which named
 "ground units that move: convoys on roads; ground attack needs moving targets". A convoy is a column of T-72 tanks
 and Ural-4320 trucks (their unit records `target_t72`, `target_ural` and models, §15.4) run by the Rust convoy
-(`crates/iaf-ai/src/convoy.rs`, gdext `IafConvoy`). No mission places one yet. `shared/ai/convoys.gd` is the dev and
-test hook: `load("res://shared/ai/convoys.gd").of(host).spawn(ids, from, to, side)` makes a column of the records
-`ids` (head first) whose tail stands at `from` (world) and which drives to `to`. Each vehicle is a mission entity
+(`crates/iaf-ai/src/convoy.rs`, gdext `IafConvoy`). No mission places one; Scramble does (§23). `shared/ai/convoys.gd`
+is the dev and test hook: `load("res://shared/ai/convoys.gd").of(host).spawn(ids, from, to, side)` makes a column of the
+records `ids` (head first) whose tail stands at `from` (world) and which drives to `to`. Each vehicle is a mission
+entity
 (`convoy:N`, class 6, a vehicle) with its record's model, strength and size, so the player's sensors and weapons and
 the AI jets' attack (§8.10) take it as any ground unit. The test is `modern-iaf/tests/test_convoy.gd`; the Rust tests
 are `crates/iaf-ai/tests/convoy.rs`.
@@ -2674,10 +2677,10 @@ speed changes are the G550's; before, it was a point mass turned and sped up at 
   mover), strength 300 (our damage scale's fighter: one missile brings it down; inferred), its half span 14.25 m for
   the gun's hit test, its radar cross-section 10 m² from the front, 40 m² from the side, 15 m² from behind (a
   business jet's, larger than a fighter's: inferred, no public figure; `eitam::RCS`). The enemy's radars, sites and
-  fighters take it as any of ours (`air_defence.gd jets`, which now reads an entity's own `rcs` first: the Eitam's and the drones', so our
-  side's AI picture now sees a drone with its 0.01 m² rather than none). Its call for
-  help is said by the radio, and the group it names goes to the flight AI as a contact call does. Its entity
-  destroyed, `IafAwacs.eitam_down` ends the service.
+  fighters take it as any of ours (`air_defence.gd jets`, which reads an entity's own `rcs` first: the Eitam's and the
+  drones', so our side's AI picture sees a drone with its 0.01 m² rather than none). Its call for help is said by the
+  radio, and the group it names goes to the flight AI as a contact call does. Its entity destroyed,
+  `IafAwacs.eitam_down` ends the service.
 - **Model** (`Gltf.UNITS` "EITAM", `shared/extra/models/eitam/eitam.glb`): our own low-poly model
   (`tools/eitam/eitam.py`, Blender, 2,384 triangles), true length and span (29.39 m, 28.50 m[^w-g550]); the rest matched
   side by side to public photographs of the IAF's CAEW from the same angles (inferred; 25 November 2026, the user:

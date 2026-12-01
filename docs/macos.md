@@ -28,7 +28,7 @@ git clone https://github.com/assapir/iaf-reborn && cd iaf-reborn
 ## A monitor beside a Retina screen
 
 Godot 4.7 on macOS renders every window at the largest screen scale. With a MacBook's Retina screen attached, a
-game window on a plain (1×) monitor beside it rendered at twice the monitor's pixels across, and macOS halved the
+game window on a plain (1×) monitor beside it renders at twice the monitor's pixels across, and macOS halves the
 picture: four times the work, and every thin line halved. The game leaves it so: the halving acts as 2×
 supersampling, and the user preferred that cockpit (2026-11-15: "I think just revert this change"). From 14 to 15 Nov
 2026 the game turned hiDPI off on such a monitor, writing `display/window/dpi/allow_hidpi=false` into the project's

@@ -189,7 +189,9 @@ terrain units (`FUN_004053f0`): `X = tx·1.2411389 − 166850`, `Y = 1043780 −
   - **Skirts** (10 m + half a quad deep) hide the cracks between levels.
   - The sea is drawn at the data height like the original (ships are placed on it), only shaded flat.
 - **Streaming**:
-  - JPEG decode, mipmaps and BC1 texture compression run on worker threads, 6 at once. Each worker takes the next key
+  - Each colour node loads setup's pre-compressed BC1 `.dds` beside its JPEG (setup.md `bc1`); without one, the
+    JPEG decode, mipmaps and BC1 compression run there instead. Loading runs on worker threads, 4 at once
+    (`terrain.gd` `max_jobs`). Each worker takes the next key
     from the frame's nearest-first queue as soon as it finishes, so loading runs independently of the frame rate.
   - A split waits until all four children are loaded; the parent stays drawn meanwhile. Deeper levels are requested
     at the same time.

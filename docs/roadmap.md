@@ -62,7 +62,7 @@ ranked order: [graphics-research.md](graphics-research.md).
   - Research: when IAF fighter pilots began to fly with goggles, and which jets had goggle-compatible lighting (§8.2,
     §8.3).
 - **Rain** (wishlist, user 2026-10-21): built 2026-10-26 as Graphics → MORE "Rain: Off / Light / Heavy"
-  (rendering.md §10). Open: the mission editor's Mission tab setting the weather per mission; a darker overcast
+  (rendering.md §10). The mission editor's Mission tab sets the weather per mission (mission-editor.md). Open: a darker overcast
   in the clouds' look; `vapour_fx.gd` reading `Weather.humidity()`; rain hiss (no sample in the install).
 - **Four-ship flights** (wishlist, user 2026-10-22): a real flight of four (Extras). The original's flight is a pair:
   two member slots in the mission file (formats/mis.md) and a leader / wingman formation in the AI (ai.md §7.2); its
@@ -114,15 +114,15 @@ ranked order: [graphics-research.md](graphics-research.md).
     | Kfir, Lavi, F-35I | no open model found (only paid ones) | — |
 
 - **Pilot guides: the MFD and radar pages** (after "Real MFDs"): an annotated section per real page, with pictures,
-  as the HUD sections have. Until then the MFDs are the original pages, which the original manual covers (EN
-  4.12–4.24, manual-audit.md); the guides give only the values the realistic options change (e.g. the radar ranges,
-  guides/f16.md §14).
+  as the HUD sections have. Started: the F-16 and F-16I guides show the F-16's real MFD formats (guides/f16.md §5
+  "The real MFDs"). For the other jets the MFDs are the original pages, which the original manual covers (EN
+  4.12–4.24, manual-audit.md); their guides give only the values the realistic options change (e.g. the radar
+  ranges, guides/f16.md §5).
 
 ## Mission replayer (after the missions work)
-Today a recorded blackbox flight (`user://flights/*.jsonl` with its mission events and subtitles,
-blackbox.schema.json) replays into the mission runtime at 8× speed and prints every subtitle / pass / box with its
-time; `tools/flight_timeline.py` turns a flight into a timeline and summary. Goal: replay any mission's recorded
-flights as regression tests.
+Today the blackbox records each flight (`user://flights/*.jsonl` with its mission events and subtitles,
+blackbox.schema.json), and `tools/flight_timeline.py` turns a flight into a timeline and summary. Goal: replay any
+mission's recorded flights into the mission runtime as regression tests.
 
 ## AI debrief (later)
 An opt-in debrief after a flight, written by an LLM.
@@ -181,16 +181,14 @@ helmet"). Left:
 
 ## Setup wizard
 Built (`./setup`, `iaf-reborn/setup/`, setup.md); its pages are approved. Running setup again is the way to
-add an extra or redo a step; there is no setup button in the game (user decision).
+add an extra or redo a step: `./setup`, the CD launcher's INSTALL, or a release bundle's `--setup`. On each start the
+game offers the steps whose stamps no longer hold (setup.md "Running only what changed").
 
 ## Exported build (with the setup wizard)
-A packaged Linux and macOS build of the game (Godot export: one program and its game file, the Rust extension
-bundled), so players need no Godot, Rust or cargo and no `./iafjets` build step; with the setup wizard, no terminal
-at all.
-- **Needs:** Godot's export templates; the extension built and bundled per platform; the data folder beside the
-  program instead of `res://../assets`; macOS signing / notarisation (to check).
-- **Gain:** distribution. Run-time speed is the same (Godot compiles scripts to bytecode at load either way).
-- Development keeps running unexported; the export is built for releases.
+Built (2026-11-23, [release.md](release.md)): the nightly pre-release has both games for Linux, macOS (Apple silicon)
+and Windows, the Rust extension bundled, so players need no Godot, Rust or cargo and no terminal; the setup wizard
+opens from the game and keeps the data in a per-user folder. Open: macOS signing / notarisation (the bundle is
+unsigned). Development keeps running unexported.
 
 ## Keyboard stick option (maybe, post game)
 The original keyboard stick is full deflection at once (taps > ~0.45 s reach 3 g in the F-16; flight-model.md §8).
@@ -245,9 +243,10 @@ live play while recording at 4K. Two ways:
     spine, the IAF Sufa livery and markings), and its cockpit (colour MFDs);
   - its voice warnings ("Real Betty" option above).
 - **Steps:** 1. research (done: [f16i.md](f16i.md), with its open questions and build outline); 2. build it behind the
-  switch, the 1990s Barak unchanged: in progress. Built (2026-10-28): the Extras row "F-16 version", the flight data
-  row, the APG-68(V)9 radar for the player and the AI, the TSD name (f16i.md §11). Next: the model, the arming art,
-  the new weapons, then AIFF, helmet, HUD, RWR and voice.
+  switch, the 1990s Barak unchanged. Built: the Extras row "F-16 version", the flight data row, the APG-68(V)9 radar
+  for the player and the AI, the TSD name, the model and its tail numbers, the arming art, the new weapons (AIM-9X,
+  Python 5, JDAMs, GBU-39), the colour MFD formats, the 3D cockpit and its pilot guide (status.md "Flyable jets").
+  Open: f16i.md §11's open items (AIFF, the AIM-120C numbers, the SPICE 1000).
 
 ## F-15I Ra'am option (Extras switch, wishlist; user 2026-10-28)
 - **Switch:** the F-15 the same way as the F-16I Sufa above: the game's F-15 stays the default, and the switch flies
@@ -257,11 +256,12 @@ live play while recording at 4K. Two ways:
   Detailed F-15 (the Zaretto F-15C model, added 2026-10-28) with conformal tanks, the second seat and the IAF livery.
 - **Steps:** 1. research (done 2026-11-02: [f15i.md](f15i.md)). 2. built behind the switch, the 1990s Baz unchanged
   (2026-11-02, today's upgraded F-15I by the user's decision): flight row, radar range, gun, Python 5 and GBU-31(V)3,
-  Arming art, names, livery fixes, pilot guide (f15i.md §11). 3. next: the GBU-28 and SPICE 1000 (records with
-  sourced data), the F-15E HUD field (21° × 28°) and display formats, the missile-approach cue, IFF.
+  Arming art, names, livery fixes, pilot guide, then the GBU-28, the SPICE 1000 and the F-15E's Real HUD (f15i.md
+  §11, status.md "F-15I Ra'am"). 3. open: the F-15E display formats, the missile-approach cue, IFF (status.md).
 
 ## Modern aircraft and weapons (post everything)
-- Newer aircraft (e.g. F-16I Sufa, F-15I Ra'am, and modern threats; the F-35I Adir is built, f35i.md) together with
+- Newer aircraft (e.g. modern threats; the F-35I Adir, F-16I Sufa and F-15I Ra'am are built: f35i.md, f16i.md,
+  f15i.md) together with
   their weapons (e.g. AIM-120 AMRAAM, AIM-9X, Python 5, JDAM / SPICE / GBU families, Delilah, modern SAMs).
 - Follow adding-a-plane.md and the weapon data format from weapons.md; real public data with sources.
 - Needs new models and cockpits (the original data has none).
@@ -292,3 +292,6 @@ user decision: each saves about half a second of an 8.6–9.1 s start.
   ground; with warm caches: 8.6–8.8 s. The slowest of the first 120 frames was 19 ms in both cases, so the first
   flight does not stutter. A warm-up would save 0.3–0.5 s once, on the first flight after an install or a Godot or
   driver update.
+- Both were built later in other forms: setup's `bc1` step pre-compresses the colour tiles (setup.md), and the front
+  end warms the flight's materials on a first start, with the release bundles shipping baked shaders (rendering.md
+  §1.6 "The first start").

@@ -12,7 +12,7 @@ Cyprus over the Sentinel-2 layer), and the road layer of the whole theatre (§6)
 - Nothing stands at an original place: the sea, the airbases, the kept target insets, the missions' units and their
   routes, World scale Real's base sites. No tree stands on a road, a railway, a runway, a taxiway or an apron.
 - Related docs: the photo layer in docs/imagery.md §8; the warp into the game frame in docs/georef.md; the cell
-  format in `crates/iaf-avionics/src/scenery.rs`; IAF 2026 makes the same scenery in its own frame with this code
+  format in `crates/iaf-avionics/src/scenery.rs`; Modern IAF makes the same scenery in its own frame with this code
   (`scenery::Frame`, modern-iaf/docs/scenery.md).
 
 Terms used below:
@@ -157,9 +157,9 @@ A route is the unit's `Path` scripts' paths and its formation's waypoints, from 
 building's id is `<i>_<j>:<index>`, its place in the sorted cell; it is valid for one release. `made_from` adds the
 coverage and the converted files the scenery reads (`scenery::converted_inputs`): the missions, `airbases.json`,
 `objects.json` and the theatre's `meta.json` by content, the theatre's other files by size. When it matches, the step
-is up to date. Until 2026-11-02 it held the setup steps' stamps instead, which carry the converters' code
-fingerprint, so any pull that touched a converter made the scenery and its lights again (about 10 min) from the same
-files.
+is up to date. It holds the inputs' content, not the setup steps' stamps: those carry the converters' code
+fingerprint, so a pull that touched a converter would make the scenery and its lights again (about 10 min) from the
+same files.
 
 ### 1.6 Setup
 
@@ -346,7 +346,7 @@ Measured on this machine (Intel laptop, 8 threads, 2026-10-30), both kinds:
 `FAR_MIN_AREA` (1,000 m²) and up: the town's skyline and its halls. The low houses show from 2.5 km in, where the near
 model takes over; a sparser cell keeps every building. Inferred from the theatre's dense cells: 3,400–5,000
 buildings in Tel Aviv's and Beersheba's centre cells, 27 % and 9 % of them 15 m or taller. Full, the default, keeps
-every building. IAF 2026 picks Light (modern-iaf/docs/scenery.md §6 measures both). The counts are the sim's cells
+every building. Modern IAF picks Light (modern-iaf/docs/scenery.md §6 measures both). The counts are the sim's cells
 (2,048 m on a side, 4.19 km²); the original game's cells are 2,048 terrain units of 1.241 m (2,542 m, 6.46 km²), so
 there the same 2,000 buildings mean a sparser town (310 a km² against 477) and Light thins a little more of a town's
 edge (inferred).
@@ -778,7 +778,7 @@ docs/mission-editor.md §5.2.1), and Graphics → MORE "Roads" Detailed draws it
 lamps along the lit roads at night (docs/rendering.md §1.8, §5.1). The game does without it (an older setup): no
 road shows, and routes stay straight.
 
-The other countries' extracts are shared with IAF 2026 (`assets/source/roads/`): its airbases step downloads
+The other countries' extracts are shared with Modern IAF (`assets/source/roads/`): its airbases step downloads
 Lebanon's, Syria's, Jordan's and Egypt's for the coastline and the inland water (modern-iaf/docs/terrain.md §11, §12).
 When the original game's setup had left one of them out (each is optional here), the road layer's stamp finds it
 there on the next run, and the layer is made again with that country's roads.
@@ -843,7 +843,7 @@ Y north), no height. `max_class` keeps that class and the more important ones; u
 
 | Call | Answer |
 |---|---|
-| `open(dir)` | reads `main.bin` and the manifest's `frame` (the terrain frame the blocks are cut in: IAF 2026's UTM theatre, modern-iaf/docs/scenery.md; the 1998 frame without it); false without `main.bin` |
+| `open(dir)` | reads `main.bin` and the manifest's `frame` (the terrain frame the blocks are cut in: Modern IAF's UTM theatre, modern-iaf/docs/scenery.md; the 1998 frame without it); false without `main.bin` |
 | `roads_in_rect(min, max, max_class)` | the ways whose box meets the rect, as dictionaries: `points`, `class`, `link`, `width`, `bridge`, `tunnel`, `layer`, `paved`, `oneway`, `lit` (1, 0, −1 unknown), `off_ground`, `osm_id` |
 | `segments(min_class, max_class)` | `main.bin`'s segments as point pairs (the map's line meshes) |
 | `nearest(p, max_class)` | the nearest road point within 10 km (railways left out): `point`, `distance`, `class`, `osm_id` |

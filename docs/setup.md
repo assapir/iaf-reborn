@@ -13,9 +13,10 @@ Setup turns your own copy of Jane's IAF into everything the game reads under `as
   guides too (`--guides`).
 - `crates/iaf-setup`: the same steps in-process, for the setup wizard. Its small CLI is for testing:
   ```sh
-  cargo run --release -p iaf-setup --bin iaf-setup -- [--assets DIR] [--patch P] [--hebrew-iso ISO] [--imagery sentinel2,mapi2015] \
-      [--guides] [--scenery] [--scenery-kinds both|buildings|trees] [--redo-all] ["/path/to/Jane's IAF.iso" [Brief.zip] [Menu.zip]]
+  cargo run --release -p iaf-setup --bin iaf-setup -- [--assets DIR] [--patch P] [--hebrew-iso ISO] [--imagery sentinel2,mapi2015,mapi2015-bases] \
+      [--guides] [--scenery] [--scenery-kinds both|buildings|trees] [--refresh-imagery] [--redo-all] ["/path/to/Jane's IAF.iso" [Brief.zip] [Menu.zip]]
   cargo run --release -p iaf-setup --bin iaf-setup -- check <file>      # what a CD image, patch or pack is
+  cargo run --release -p iaf-setup --bin iaf-setup -- guides [--only name,…] [--force] [--game EXE] [jet …]   # the pilot guides
   ```
 
 ## What you give it
@@ -55,9 +56,10 @@ and each step uses every core inside.
 | `extras` | the install | `assets/converted/extras/cockpit`: Modern IAF's TSD map and ground-map picture compiled into the 1998 frame (the picture's terrain from the install's `isr.bmp`), its RWR symbols and ADI ball, for the Extras options (docs/deviations.md §2: Briefing map Modern, MFDs (F-16) Real); no stamp, it runs each time (about a second) |
 | `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (≈ 250 MB download; docs/rendering.md §1.4, §9) |
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am, with its front view `f15i_arm.png`, which `arm` composes (docs/aircraft-models.md §6, §6.7) |
-| `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases | `assets/converted/imagery` |
-| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1) |
-| `scenery` | mapi2015, scenery-fetch, missions, objects, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6); `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
+| `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/converted/imagery` |
+| `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
+| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1) |
+| `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6); `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
 | `bc1` | theatre, the imagery steps | a BC1 `.dds` beside each colour tile (docs/rendering.md §1.5) |
 | `guides` | the conversions and imagery | the pilot guides |
 
@@ -145,7 +147,7 @@ single checkout, `git pull` writes the changed files after the last build, so th
 | `extract` | `extract.rs`; iso9660, esa, ssf; `explode`; `crates/iaf-setup/src/bodies.rs` |
 | `patch` | `patch.rs`, `rtpatch.rs`, `exe.rs`; `bodies.rs` |
 | `hebrew` | `pack.rs` and extract's sources (the Hebrew CD); `bodies.rs` |
-| `fonts`, `cockpits`, `briefings`, `reference`, `menu`, `menu_he`, `keys`, `missions`, `aircraft`, `objects`, `icon` | `convert.rs` and what it reaches (`aircraft.rs`, `exe.rs`, `gltf.rs`, `mis.rs`, `plane.rs`, `smooth.rs`, `upscale.rs`; emf, ini, menu, model, refs, rtf, winfnt, xfile); `image` |
+| `fonts`, `cockpits`, `briefings`, `reference`, `menu`, `menu_he`, `keys`, `missions`, `aircraft`, `objects`, `icon` | `convert.rs` and what it reaches (`aircraft.rs`, `exe.rs`, `gltf.rs`, `mis.rs`, `plane.rs`, `sim_files.rs`, `smooth.rs`, `upscale.rs`; emf, ini, menu, model, refs, rtf, winfnt, xfile); `image` |
 | `arm` | as `cockpits`, and `bodies.rs` |
 | `theatre`, `airbases` | `terrain.rs`, `airbases.rs`, `georef.rs`, `imagery.rs`, `runway_fix.rs`, their two data files; ini, lzo, ptt; `image` |
 | `models` | `f15.rs`, `thirdparty.rs`, `data/f15-livery`; ac3d; `image` |
@@ -162,11 +164,6 @@ file that module reaches. `cargo test -p iaf-setup` checks that every stamped st
 exists, and that a row holds everything its files name (`crate::…`, `iaf_formats::…`, `include_str!` /
 `include_bytes!`).
 
-Before 2026-11-01 every step's stamp held one fingerprint of all of iaf-tools, iaf-formats, iaf-setup and
-`Cargo.lock`, so any code change redid every step. The first run after that change redoes every step once, because
-the old stamps hold the old fingerprint. After that, only the changed steps run. A setup run between that change
-and the move of the step bodies into `bodies.rs` (the same day) sees one more full redo.
-
 The imagery steps keep their own marks per work unit instead: a run converts only the units that are missing or
 were made under older rules, and is up to date when there are none. `scenery-fetch` is up to date when every file has
 its `.ok` mark, `scenery` when its manifest's `made_from` matches (docs/scenery.md §1.5). The guides decide per
@@ -177,8 +174,7 @@ try a failed transfer (a stall, a reset connection) 5 more times (`CURL_PATIENCE
 `crates/iaf-tools/src/thirdparty.rs`). `scenery-fetch` and the Survey sheets keep a failed file's `.part`, so the
 next run resumes it; a server that cannot resume starts the file again. A file that fails does not stop the others
 downloading beside it: they finish, the failure is logged with the file's name, and the rest of the theatre's
-scenery then tries only the failed files once more. Before 2026-11-01 one failure stopped the others and deleted their
-parts, so they started from zero again (a user's log: 124 MB at 0.1 MB/s).
+scenery then tries only the failed files once more.
 
 ## Uninstall
 
@@ -252,7 +248,7 @@ menus' colours. Pages:
    "Bring the imagery up to date" (only with imagery on disk; it shows how many units older rules made) and the
    pilot guides. Each shows its downloads and disk use (no download times: they depend on the network), and is
    greyed with the reason when a program it needs is missing:
-   - Survey of Israel, all of Israel: 79 sheets, about 17 GB of downloads (kept in `assets/source`), about 5 GB
+   - Survey of Israel, all of Israel: 79 sheets, about 17 GB of downloads (kept in `assets/source`), about 14 GB
      converted. Around the airbases: 9 sheets, about 2 GB of downloads. Sheets already downloaded are not
      downloaded again. Under the scope: how to give setup Firefox's data.gov.il pass before Install (paste a sheet's
      link into Firefox, cancel the download), what happens without it (the sheets open in the web browser, four at

@@ -371,7 +371,7 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
   unchanged; Real: the moved lineup on runway ground, the old one rough; the radio's base; the site flat at its
   elevation; the start rule; 311's start on the moved base on its wheels; 311's and 122's base units with their
   distances × k and headings turned; 237's SA-3 site at Ryak kept around its radar; the Detailed surface's moved
-  runways). `test_world_scale.gd`: kept layouts × k; its Real take-off now from Ramon's lineup (315); the autopilot
+  runways). `test_world_scale.gd`: kept layouts × k; its Real take-off from Ramon's lineup (315); the autopilot
   landing of 312 at the moved Ramat David.
 
 **Sweep (2026-10-20):** `SWEEP_WORLD_SCALE=real SWEEP_SECONDS=60 tools/mission_sweep.sh` over 20 missions on bases
@@ -408,8 +408,8 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
   leaves at some headings it still swings ±80 m at the threshold, and StopPlane's float keeps the wings level, so the
   jet drifts on (at Ramon, 247°: 78 m off at touchdown). In Real the final approach and the float steer the track to
   the centreline at −cross / 8 s (an intercept of at most 30°), the heading at 3× the original's gain, bank at most
-  30°. Touchdown at the moved Ramat David and Ramon: 0.0 m off the centreline (was −8 and 78 m). Original keeps the
-  exe's law. Tests: `crates/iaf-flight/tests/base_move.rs` (touchdown within 3 m of the centreline),
+  30°. Touchdown at the moved Ramat David and Ramon: 0.0 m off the centreline (with the original's law: −8 and 78 m).
+  Original keeps the exe's law. Tests: `crates/iaf-flight/tests/base_move.rs` (touchdown within 3 m of the centreline),
   `tests/godot/test_world_scale.gd`.
 - **No CH5 on a moved runway** (2026-11-01; `Leg::Ch(4, ..)` with `align`). The players' report: in 312, with the
   autopilot from the start, "the jet crashes as the brakes come out". On a runway off the axes (Ramat David's 266.6°)
@@ -418,7 +418,7 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
   the lineup, 450 m up, its pitch law (−0.3°/m above the path) dived 36° into the runway. Step 13 also puts the speed
   brake out, the "brakes" the players saw. Reproduced with the F-16, every Real choice and every Better physics switch
   on (2026-11-01); it depends on where CH4 ends, so a different load (Real weapons, modern weapons) decides it. In
-  Real, CH5 now ends at once and FinalApproach's centreline law above captures the line. Original keeps CH5. Tests:
+  Real, CH5 ends at once and FinalApproach's centreline law above captures the line. Original keeps CH5. Tests:
   `player_312_circuit_at_the_moved_ramat_david` (base_move.rs: four engage points at 20, 60 and 120 Hz; with CH5 all
   12 crash in step 13) and `tests/godot/test_autopilot_312_flow.gd` (the Jet list → TSD → Fly flow, the A key,
   every setting on; in Godot where CH4 ends varies from run to run, so this flow did not crash every time).

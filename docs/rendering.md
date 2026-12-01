@@ -30,7 +30,7 @@ TAA = temporal anti-aliasing, FSR = AMD FidelityFX Super Resolution.
 | Night lights | Original / Detailed | Original: the original's light points (§4). Detailed: glowing lights, the home airbases lit at night, the jets' navigation lights and strobe, stars, a moon and moonlight (§5), the towns' lights from the scenery's buildings (§5.1) |
 | Night vision (Shift+N) | Off / Goggles | Goggles: Shift+N in flight puts the night-vision goggles on and off: the 3D view turns into a green image-intensified picture, the cockpit stays as it is (§8) |
 | Water | Original / Detailed | in `terrain.gdshader`: waves, sun glint and the sky's reflection on the sea and on lakes (§1.3) |
-| Models | Original / Detailed | Detailed: our detailed aircraft models where one exists (today the F-16D), parsed once and shared, with runtime LODs ([aircraft-models.md](aircraft-models.md)) |
+| Models | Original / Detailed | Detailed: our detailed aircraft and store models where one exists (the F-16D, the F-15C, the MiG-29 and the stores), parsed once and shared, with runtime LODs ([aircraft-models.md](aircraft-models.md)) |
 | Model detail | Original / ambientCG | ambientCG: fine CC0 surface detail (normal, roughness and brightness: paint chips, scratches, grime, rubber grain) on the original models up close, over their own textures (§9). Greyed out ("Not downloaded") until setup has downloaded the materials. Takes effect when a model loads (the next flight) |
 | Particle effects | Original / Detailed | Detailed: explosions, smoke and missile trails as GPU particles, contrails above 9000 m and a heat haze behind each engine (§6). Takes effect at the next flight |
 | Rain | Off / Light / Heavy | Light / Heavy: rain as the weather: falling rain around the camera, drops on the canopy in the cockpit views, wet ground, a shorter visibility under an overcast, a dimmer sun (§10), all under a cloud deck the jet can climb above (§10.1). The original has no weather |
@@ -41,6 +41,8 @@ TAA = temporal anti-aliasing, FSR = AMD FidelityFX Super Resolution.
 | Roads | Original / Detailed | in `terrain.gdshader`: within 1.5 km of the camera, OpenStreetMap's roads (setup's road layer, [scenery.md](scenery.md) §6) drawn on the ground where the imagery is too coarse to show them: asphalt or dirt, at the road's width, with lane markings and railways up close (§1.8). With Night lights Detailed, lamps along the lit roads too (§5.1). Greyed out ("Not downloaded") until setup has made the road layer |
 | Scenery | Off / On / Detailed | On: buildings and trees over the Survey of Israel 2 m photo, streamed with the ground (`terrain/scenery.gd`, `scenery.gdshader`; [scenery.md](scenery.md) §3). Detailed: the same with the facades (recessed windows, shutters, loggias, AC units), the streets' occlusion, the roof clutter and the far walls in the photo's colour (`scenery_detailed.gdshader`, `scenery_roof.gdshader`; scenery.md §3.3); it costs about 18 % more GPU time low over a town (scenery.md §3.3). The row sits under Imagery Israel. "On" and "Detailed" are greyed out until setup has made the scenery (Detailed's place reads "Not downloaded"), and while the Israel imagery picked on the page is not a Survey 2 m layer ("Needs Survey 2 m"); picking another Israel imagery turns it off. A saved On or Detailed without either loads as Off. Takes effect at the next flight |
 | Far towns | Full / Light | Full (default): every building to the scenery's far end (4.5 km). Light: beyond the near model's 2.5 km a dense town (a cell of 2,000 buildings or more) draws only its buildings of 15 m or 1,000 m² and up, and the trees end at 1.2 km instead of 2 km ([scenery.md](scenery.md) §3.1). The row sits under Scenery and is greyed out until setup has made the scenery. Takes effect for the cells made from then on |
+| Building colours | Photo / Palette | the scenery's wall and roof colours: Photo takes the air photo's, Palette a set of building colours ([scenery.md](scenery.md) §3.4). The row sits under Far towns |
+| Shadow reach | Original / Far | Far: the sun's shadows reach 2.5 km instead of 400 m, and the scenery's near buildings cast them (§3.1 "Shadow reach") |
 
 ### 1.1 Terrain close up
 
@@ -51,7 +53,7 @@ treats three kinds of ground:
 - **Coloured ground** (chroma ≥ 0.05: fields, scrub, soil):
   - Patches (noise tile 420 m, ≈ 40 m features, plus the 9 m clumps) move the colour toward a deeper, more saturated
     version of itself (c²/luminance: growth, wet soil) or toward a paler, drier one (a fifth desaturated × 1.2, its
-    hue kept; until 2026-10-28 half-desaturated × 1.3, which turned pale rock and soil white). Their strength is the
+    hue kept; half-desaturated × 1.3, tried until 2026-10-28, turned pale rock and soil white). Their strength is the
     global `terrain_patches`, 1 in both projects (0 with Modern IAF's `IAF_SAFE=patches`). Modern IAF drew them at 0.4
     and in tone only (`terrain_patch_hue` 0) from 2026-11-09 to 2026-11-13; dropped when the sim took the original
     game's ground values (modern-iaf/docs/terrain.md §13, §15).
@@ -183,7 +185,7 @@ sky follows `LIGHT0_DIRECTION`.
 The art pipeline stays 4× Lanczos everywhere; nothing uses AI upscaling. The canopy frame and the HUD (head-up
 display) are the 2D cockpit art, so the 3D anti-aliasing does not touch them.
 
-**Sky Levant** (2026-11-09; the Sky row's third value; Modern IAF's profile until 2026-11-13, now Atmospheric; the look study's proposal 4). The
+**Sky Levant** (2026-11-09; the Sky row's third value; Modern IAF's profile takes Atmospheric; the look study's proposal 4). The
 Atmospheric sky with `RenderOptions.LEVANT`'s shader values, toward a dusty Levant summer as in the study's Epic
 Fury reference (a deeper blue overhead, a warm brown-grey haze low on the horizon over the far hills):
 
@@ -424,7 +426,7 @@ with the imagery layers on:
   made the workers fast. Now ≤ 4 ms a frame, the rest the next frames (`_finish_jobs`; the flight's `adopt` still
   takes them all);
 - the preload terrain's set-up (`_ready`: the layers' manifests, the node lists, the meshes, `terraintype.dat`;
-  ≈ 80 ms). Its pure part (`prepare()`) now runs on a worker thread before the node enters the tree;
+  ≈ 80 ms). Its pure part (`prepare()`) runs on a worker thread before the node enters the tree;
 - the choice of nodes (`_reselect`, ≈ 12 ms with the imagery layers) after every frame that brought data: now at
   most every 100 ms (`LOADED_RESELECT_MS`).
 
@@ -468,16 +470,15 @@ model with its LOD copies and the AI's jets (`mission_models`, the same list the
 They parse on low-priority pool tasks, which leave the decode tasks and the menu's threads free.
 
 - **Textures off the main thread.** A parse decodes each model's base colour image (the file beside the `.gltf`)
-  and makes its mipmaps on the worker (`Gltf._own_textures`). Finishing a model on the main thread used to read its
-  texture back from the GPU to add the mipmaps: ≈ 30 ms a model, one model a frame behind the loading screen (80
-  models in mission 224: ≈ 3 s). Now mission 224's 80 models finish inside its 0.8 s start. A model with an embedded image is parsed as Godot's import does.
+  and makes its mipmaps on the worker (`Gltf._own_textures`), so no texture is read back from the GPU on the main
+  thread (≈ 30 ms a model, one model a frame: ≈ 3 s for mission 224's 80 models). Mission 224's 80 models finish
+  inside its 0.8 s start. A model with an embedded image is parsed as Godot's import does.
 - **Detailed models.** With Models Detailed the list holds the detailed model in place of the original it stands
   in for: the player's jet, the AI's jets and the parked ones (`Gltf.object`). Its parse makes the LODs and the meshes
   on the worker too, and reads its embedded KTX2 base colour images itself (`Gltf._image`), so no texture is read
   back from the GPU. The prefetch sets the flight's OBJECT DETAIL level first (`Gltf.object_level`), so the materials
   are set for it on the worker; at another level `open()` sets them again on the main thread. The F-35I (an extra
-  plane, no detailed stand-in) parses ahead as before, and now its cockpit-view model too (`f35i_bc.gltf` in
-  `extra/planes`, which the prefetch looked for among the install's models).
+  plane, no detailed stand-in) parses ahead with its cockpit-view model (`f35i_bc.gltf` in `extra/planes`).
 - **One parse per jet type.** The AI's jets parsed their model once per jet in the first flying frame (1.3–3.3 s in
   mission 224); `Gltf.model` keeps one per file and OBJECT DETAIL level, shared like the units' models.
 - **One set held.** The parses are keyed by the mission, the flight and the jet. Another flight or jet drops the
@@ -503,20 +504,22 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
 
   | call site | what it does | waiter on the quit path |
   |---|---|---|
-  | `shared/terrain/terrain_preload.gd:39` | the preload terrain's `prepare()` (node lists, meshes), one at a time | `TerrainPreload.finish_prepare` (`terrain_preload.gd:52`) from `settings.gd:1189`, new 2026-11-09 |
-  | `shared/terrain/ground_textures.gd:46` | the Ground textures' decode, one at a time | `GroundTextures.finish_preload` (`ground_textures.gd:50`) from `settings.gd:1188` |
-  | `shared/util/gltf.gd:175` | a model parsed ahead, one per file | `Gltf.finish_ahead` (`gltf.gd:207`) from `settings.gd:1185` |
-  | `shared/util/img.gd:41` | an image prefetch, one per file and mipmap choice | `Img.finish_prefetch` (`img.gd:50`) from `settings.gd:1186` |
-  | `shared/util/model_detail.gd:116`, `:153` | a Model detail pack, one per material | `ModelDetail.finish_packs` (`model_detail.gd:122`) from `settings.gd:1187`; `:153` waits itself at once |
-  | `shared/terrain/airbase_lights.gd:105` | an airbase's mast search, one per base | `AirbaseLights._exit_tree` (`airbase_lights.gd:109`) |
-  | `shared/terrain/terrain.gd:582` | the terrain's decode tasks, up to `max_jobs` | `Terrain._exit_tree` → `_stop_jobs` (`terrain.gd:922`, `:774`) |
-  | `shared/terrain/scenery.gd:901` | the scenery's cell reads, up to `MAX_JOBS` | `Scenery._exit_tree` → `_stop_jobs` (`scenery.gd:1113`, `:1104`) |
+  | `shared/terrain/terrain_preload.gd` | the preload terrain's `prepare()` (node lists, meshes), one at a time | `TerrainPreload.finish_prepare` from `Settings`' quit path, new 2026-11-09 |
+  | `shared/terrain/ground_textures.gd` | the Ground textures' decode, one at a time | `GroundTextures.finish_preload` from `Settings`' quit path |
+  | `shared/util/gltf.gd` | a model parsed ahead, one per file | `Gltf.finish_ahead` from `Settings`' quit path |
+  | `shared/util/img.gd` | an image prefetch, one per file and mipmap choice | `Img.finish_prefetch` from `Settings`' quit path |
+  | `shared/util/model_detail.gd` (two sites) | a Model detail pack, one per material | `ModelDetail.finish_packs` from `Settings`' quit path; the second site waits itself at once |
+  | `shared/terrain/airbase_lights.gd` | an airbase's mast search, one per base | `AirbaseLights._exit_tree` |
+  | `shared/terrain/terrain.gd` | the terrain's decode tasks, up to `max_jobs` | `Terrain._exit_tree` → `_stop_jobs` |
+  | `shared/terrain/scenery.gd` | the scenery's cell reads, up to `MAX_JOBS` | `Scenery._exit_tree` → `_stop_jobs` |
+  | `modern-iaf/menu/briefing_map.gd` | the briefing map's tile decodes, up to `TILE_JOBS` | its `_exit_tree` |
 
   Two gaps were closed on 2026-11-09. The preload terrain's `prepare()` had no waiter: a quit from the mission
   screens while it ran left it running. A parse ahead dropped twice for the same file while still running
   (`Gltf.drop_ahead`) lost the first task's id, since `_stale` was keyed by the file; it is keyed by the task now.
-  The game posts pool tasks only with `add_task`. The one GDScript `Thread` is in the bench
-  `tests/godot/_stream_bench.gd`, which waits for it. The Rust threads (setup's pipeline, the scenery, roads and
+  The game posts pool tasks only with `add_task`. The GDScript `Thread`s are the log's watchdog
+  (`shared/util/timed_log.gd` `start_watch`, joined by `stop_watch` on `Settings`' quit path) and the bench
+  `tests/godot/_stream_bench.gd`, which waits for its own. The Rust threads (setup's pipeline, the scenery, roads and
   city lights loaders) are plain OS threads outside the pool; the pool's exit waits for its own workers only.
 - **The flight scene's loader thread** (2026-11-15, the user's Mac: "the godot process kept alive after I exited
   it", "6 ObjectDB instances were leaked at exit"). `TerrainPreload.preload_scene` compiles the flight's scripts on a
@@ -524,7 +527,7 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   headless on Linux with `--verbose` and fixed:
   - `gltf.gd`'s `_airframe_models` called `IafAirframe.models` in its static initializer; on the loader thread gdext
     panicked ("attempted to access binding from different thread than main thread; this is UB"), the list stayed
-    empty. Settings now fills it on the main thread at start-up (`Gltf.read_airframe_models`).
+    empty. Settings fills it on the main thread at start-up (`Gltf.read_airframe_models`).
   - A script compiled there that preloads a `.gdshader` leaks one engine-internal `RefCounted` per shader at exit
     (Godot 4.7; a shader already loaded on the main thread leaks nothing, a `.tscn` or script preload nothing): these
     are the six instances reported at the flight's quit. The shaders are loaded where they are used (`load(...)`; the
@@ -695,7 +698,7 @@ the loading screen (the bench marks each frame "loading" or "first flying"); wha
 - **Pipelines for the wrong sample count.** Godot compiles a mesh's pipelines in the background when it enters the
   scene, for the sample count of the project setting `rendering/anti_aliasing/quality/msaa_3d` (4×), not the
   viewport's. With TAA or the temporal upscaler the 3D view has no MSAA, so none fitted and each pipeline compiled
-  while drawing (`draw` in the counters). The setting now follows the anti-aliasing choice at run time
+  while drawing (`draw` in the counters). The setting follows the anti-aliasing choice at run time
   (`RenderOptions.sync_pipeline_samples`, from the mission screens' prefetch and `apply`; Godot reads it every frame).
 - **The motion-vector shaders.** The first frame drawn with TAA (the build's fourth, once `apply_render_options` sets
   it) switches on Godot's motion-vector shader group, and `ShaderRD::enable_group` then loads that group for every
@@ -1060,7 +1063,7 @@ Natural grades the picture in three parts (`shared/terrain/render_options.gd`, `
 - **Exposure** (with the Atmospheric sky's auto-exposure, §1.2): the target luminance × GRADE_EXPOSURE, so the
   darker ground does not raise the exposure back.
 
-Original (the default) leaves all three as before: the global is 0 and the Environment keeps its own adjustments.
+Original (the default) leaves all three untouched: the global is 0 and the Environment keeps its own adjustments.
 Modern IAF had Natural in its profile, with a gold tint on the land (`terrain_grade_tint` 0.86 / 0.78 / 0.43), from
 2026-11-09 to 2026-11-13; dropped for the original game's Original (modern-iaf/docs/terrain.md §15). The values were chosen on 2026-11-09 from six sets at four poses
 (modern-iaf/docs/terrain.md §9.1): GRADE 3.0, contrast 1.15, saturation 1.1, exposure 0.6. The knee costs +0.08 ms
@@ -1416,7 +1419,7 @@ sentinel2 imagery, at 1920×1080:
   - close up / FXAA / cloud layer ≈ 0.3–0.5 ms each;
   - the 2 m imagery: nothing measurable;
   - the original sky cost 1–4 ms more than the atmospheric one, because it rewrote its horizon colours every frame
-    (each write re-renders the sky radiance). It now writes them only on change, and the sky radiance is
+    (each write re-renders the sky radiance). It writes them only on change, and the sky radiance is
     incremental.
 
   The last two changes are not yet re-measured in a clean A/B on the Iris.
@@ -2226,8 +2229,8 @@ Only the nearest base is drawn, so two bases nearer than about 30 km to each oth
   from about 10 km, where their texels hold less than half, and popped back in on the way in.
 - **Surface**: the imagery blurred to ≈ 16 m gives the tone (so it fades into the imagery far away), pulled 80 %
   toward real asphalt's brightness (albedo 0.08) so the paint stands out on light and dark art alike (60 % toward
-  0.1 until 2026-11-14: on the bases' ground toned to the photo around, Modern IAF's runways went as grey as the
-  ground and faded out from about 10 km). Variation:
+  0.1, tried until 2026-11-14, left Modern IAF's runways as grey as the ground toned to the photo around, faded out
+  from about 10 km). Variation:
   patches (≈ 40 m), grain (≈ 2 m), 7.5 m paving lanes with dark seams, repaired patches (1 in 8 of 40 × 7.5 m cells).
   Aprons: 5 m concrete slabs along the base's first runway, each its own shade, dark joints. Roughness 0.88 (paint
   0.7), a faint aggregate relief within 300 m. The terrain close up's relief is the ground's, so the pavement drops it.

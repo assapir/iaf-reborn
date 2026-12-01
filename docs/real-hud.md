@@ -75,13 +75,13 @@ test-pilot accounts[^f16net].
   - Below it: the radar altitude box `R 19,500` and `AL 200` (ALOW, the low-altitude warning setting).
   - Below 1,200 ft the AUTO scale applies: a 0-1,500 ft thermometer, `AR` on the index; `AL` flashes below ALOW.
     Ours draws the radar altitude in the index box at the thermometer's middle, `AR` beside it, as ALT RADAR's
-    (`f16.rs` `index`). Until 2026-11-20 that box sat under the thermometer, over the right column's `R` row.
+    (`f16.rs` `index`), clear of the right column's `R` row.
   - When the A-A DLZ appears, the altitude scale moves outward.
 - Heading: at the **bottom of the HUD in NAV**; gear down it sits 50 mr above the FPM. At the top in the A-G modes,
   except strafe. Ticks every 5°; labels every 10°, in tens (`06 [070] 08`, the current heading boxed).
 - Vertical velocity (VV/VAH switch): a fixed scale inboard of the altitude scale with a moving triangle; ticks every
   500 fpm. Ours labels it `1` / `0` / `-1` (thousands, inferred) and leaves out the `0` while `AR` sits beside the
-  altitude index on that row (since 2026-11-20; the two covered each other).
+  altitude index on that row (the two would cover each other).
 - Roll indicator: tics on a 70 mr arc centred 50 mr below the FOV centre, every 10° to ±45°. With "Real HUD view"
   (see "Real view") it sits at that place. With the original view the glass is shorter than the real field, so ours
   raises the arc until its lowest tic stays inside the glass, but never so far that the pointer at 45° bank reaches
@@ -91,10 +91,8 @@ test-pilot accounts[^f16net].
     has its real 70 mr radius (48 px) on both jets. Its ±45° tics end 35.7 px from the centre: 30 px clear of the
     columns on the Sufa, 11 px on the Barak. A layout whose columns stand closer shrinks the arc the least that keeps
     its tics 2 px clear of them, the pointer at its size (`f16.rs` `roll_indicator`).
-  - History: until 2026-11-20 the tics crossed the right column's `AL` row on both jets and the Barak's slant range
-    row. The first fix (2026-11-20) shrank the arc to 41 px on the Sufa and 22 px on the Barak. The same day the user
-    asked for the block to be centred ("you have plenty of room in the left, center it as it should and there will be
-    enough room for the roll indicator"); since then the columns are symmetric and the arc has its real size.
+  - The columns are centred at the user's word (2026-11-20: "you have plenty of room in the left, center it as it
+    should and there will be enough room for the roll indicator").
 
 **Ladder / markers**[^dash34]
 - Pitch ladder ("attitude bars"): a bar every 5° to ±60°, compressed beyond.
@@ -108,10 +106,9 @@ test-pilot accounts[^f16net].
 - Gun / boresight cross: an incomplete plus at the fuselage reference line.
 - AoA bracket (gear down): the FPM at its top = 11°, centre 13°, bottom 15° (dash-1[^dash1]).
 - Steerpoint: a **6 mr diamond drawn on the ground at the steerpoint** (conformal); an X when limited at the FOV
-  edge. Ours holds the limited diamond inside the scales' ticks (`f16.rs` `steer_limit`), so it stays off their labels.
-  Before (2026-11-13) it was held at the glass's edge, and on the Barak's narrower glass its X drew over the altitude
-  scale's top label ("7,0" read as "7,8"). A steerpoint between a scale's ticks and the glass's edge now shows held, with the X,
-  though it is still on the glass.
+  edge. Ours holds the limited diamond inside the scales' ticks (`f16.rs` `steer_limit`), so it stays off their labels
+  (held at the glass's edge, on the Barak's narrower glass its X would cover the altitude scale's top label). A
+  steerpoint between a scale's ticks and the glass's edge shows held, with the X, though it is still on the glass.
 
 **Data windows** (dash-34 fig 1-115[^dash34])
 - Left column, under the airspeed scale: `ARM` / `SIM`; Mach `0.96`; max G `4.1`; the mode / weapon (`NAV`, `6 SRM`,
@@ -138,10 +135,6 @@ test-pilot accounts[^f16net].
 
   - On the Sufa the result is about the real place. On the Barak the glass ends 88 to 90.5 px from the centre at the rows' height (measured headless at the
     project's window size).
-  - Before (2026-11-20, the user's "Do the fix") the right column started 25 px inboard of the altitude scale's line
-    and moved out with it, and the left column stayed at the airspeed scale. The block was off-centre: Sufa −54 /
-    +33 px, Barak −40 / +19 px. Then the user asked for it centred ("you have plenty of room in the left, center it
-    as it should and there will be enough room for the roll indicator", 2026-11-20).
 - The original game's Real HUD keeps its left column at the airspeed scale and its right column starting at the
   altitude scale and growing outward.
 
@@ -167,10 +160,10 @@ test-pilot accounts[^f16net].
 | Character height | 9.8 mrad (window box) to 11.4 mrad (fig. 1-110's type) | 8.5 mrad (Hershey capital); 9.3 with the stroke |
 | Row pitch | 14.8 mrad (fig. 1-115) | 13.1 mrad (`ROW` 9 px) |
 | Airspeed scale height | 104 to 108 mrad | 105 mrad (`TAPE_HALF` 36 px) |
-| Scales from the centre | ±138 mrad (±7.9°) | Sufa ±85 mrad (±4.8°), Barak ±64 mrad (±3.7°); before 2026-11-20 ±77 / ±50 mrad |
-| Left column's inner edge | −92 mrad | Sufa −96, Barak −68 mrad (symmetric with the right one); before −79 / −58 |
-| Right column | +102 to +154 mrad: under the altitude scale, mostly inboard, ending at the scale's outer edge | Sufa +96, Barak +68 mrad on, the rows ending near the glass's edge; before +48 / +28 mrad on |
-| Gap between the columns | 194 mrad (25 characters; DED DATA's 24 fill it) | Sufa 192 mrad (124 px for DED DATA), Barak 137 mrad (86 px); before 127 / 86 mrad (79 / 51 px) |
+| Scales from the centre | ±138 mrad (±7.9°) | Sufa ±85 mrad (±4.8°), Barak ±64 mrad (±3.7°) |
+| Left column's inner edge | −92 mrad | Sufa −96, Barak −68 mrad (symmetric with the right one) |
+| Right column | +102 to +154 mrad: under the altitude scale, mostly inboard, ending at the scale's outer edge | Sufa +96, Barak +68 mrad on, the rows ending near the glass's edge |
+| Gap between the columns | 194 mrad (25 characters; DED DATA's 24 fill it) | Sufa 192 mrad (124 px for DED DATA), Barak 137 mrad (86 px) |
 | Text against the field | a character 2.2 % of the 20° IFOV, a row 6.3 % of the 13.5° | the same angles (the glass seen from the camera: Sufa ±8.9°, inferred from the fit; Barak ±7.4°) |
 
 - Result: our text and scales have the real angular size. Our characters are about as wide as the real ones and
@@ -180,12 +173,8 @@ test-pilot accounts[^f16net].
   the glass (modern-iaf/docs/cockpit.md §4) puts the scales at ±4.8° and ±3.7°. The data columns are not tied to the
   scales: on the Sufa they sit about at their real place, and the 24 characters of DED DATA (175 mrad at our size) fit
   between them; on the Barak they sit closer together and the block is drawn smaller.
-- 2026-11-20, the right column moved under the altitude scale as in the dash-34. The fields widened by the inset that
-  freed (Sufa 67 → 72 px, the original's full width; Barak 48 → 58), but the column moved in further than the field
-  widened. The gap for DED DATA narrowed: 96 → 79 px on the Sufa (the block at 66 %, was 80 %), 58 → 51 px on the
-  Barak (42 %, was 48 %).
-- 2026-11-20, later: the columns sit symmetric about the centre (see "Data windows"). The gap for DED DATA widened:
-  79 → 124 px on the Sufa (the block at its full size), 51 → 86 px on the Barak (72 %).
+- With the columns symmetric about the centre (see "Data windows") the gap for DED DATA is 124 px on the Sufa (the
+  block at its full size) and 86 px on the Barak (the block at 72 %).
 - To keep the real proportion inside our glass, the text and the layout would have to shrink to about 0.78× on the
   Sufa and 0.67× on the Barak: a capital 6 to 7 screen px tall in the wide view at 1,920 × 1,080, against 9 today.
   Not built (for the user to decide).
@@ -491,9 +480,9 @@ horizon / heading[^aloni].
   unreliable[^aloni].
 - Missiles: lock / in-zone lights in a column right of the glass (blue = lock)[^aloni]. The reticle has no missile
   symbols.
-- Colour: drawn as a lamp reflector sight, a deep orange (inferred from period practice). 2026-10-26: the first
-  build's light orange (RGB 1.0 / 0.62 / 0.2) all but vanished against a pale sky; now 1.0 / 0.45 / 0.05, drawn with
-  the thicker reticle pen ("What ours draws").
+- Colour: drawn as a lamp reflector sight, a deep orange (inferred from period practice): RGB 1.0 / 0.45 / 0.05 (`sights.rs`
+  `ORANGE`), drawn with the thicker reticle pen ("What ours draws"). Tried and dropped (2026-10-26): a light orange
+  (1.0 / 0.62 / 0.2), which all but vanished against a pale sky.
 
 ## F-35I Adir: Gen III helmet display (no HUD)
 
@@ -566,8 +555,7 @@ it (inferred), and the reticle's drawing is not public. Ours (`real_hud/mig23.rs
   2,000 m, inferred).
 - **A-G:** the CCIP / strafe pipper, the fall line from the fixed cross.
 - **Colour:** the HUD's (the real one is open), with the thicker reticle pen ("What ours draws").
-- **Looking aside:** nothing (the ML has no helmet sight: inferred). Until 2026-10-26 the original's helmet display
-  showed there, floating in the side view.
+- **Looking aside:** nothing (the ML has no helmet sight: inferred).
 - **Not drawn:** the radar / IRST mode names (БСВ, Т-I…), the «Лазурь» datalink commands, a close-combat scan.
 
 ## MiG-29 9.12: ИЛС-31 HUD and Щель-3УМ helmet sight
@@ -652,16 +640,18 @@ Helmet-Mounted Cueing System, its descendant), whose F-16 set is documented in a
 - **Dark**: the 3D F-16's HMCS SYM INT knob at OFF, and Modern IAF's night-vision goggles down
   (modern-iaf/docs/cockpit.md §5.5), leave the helmet display empty (`real_hud::Input` `helmet_off`, `goggles_down`).
   The goggles' rule follows the first JHMCS, which gives the pilot the helmet display or the goggles, never both
-  (modern-iaf/docs/research/nvg.md §2.2; inferred for the DASH). Until 2026-11-19 the knob's OFF hid only the original
-  HUD's helmet repeater, and the Real HUD's DASH symbols stayed on.
+  (modern-iaf/docs/research/nvg.md §2.2; inferred for the DASH).
 - Not public: the DASH's own fonts / positions, its horizon symbol, the Python-specific symbols, declutter levels.
   Ours leaves them out.
 
 ## IFF (identification friend or foe)
 
 This section says how each real jet tells the pilot that an aircraft is a friend. It is the reference for a future
-Real-mode IFF (not built). Today the Real HUD draws no friend mark: the original's friendly X on the target box is
-part of the original HUD, which Real mode hides (docs/radar.md §6).
+Real-mode IFF. The Real HUDs draw no friend mark: the original's friendly X on the target box is part of the original
+HUD, which Real mode hides (docs/radar.md §6). One exception, in Modern IAF: the F-35I's helmet draws its lock's
+target designator in the combat ID's shape (a friend a circle, an unknown a square, a hostile a diamond; `f35.rs`
+`lock_symbol`, `aiff.rs` `combat_id`; modern-iaf/docs/avionics-plan.md A7). Modern IAF's F-16s show the AIFF replies
+on the FCR (modern-iaf/docs/ews.md).
 
 Terms:
 - **Transponder**: the set that answers interrogations (every jet here has one).
@@ -751,7 +741,7 @@ Key facts:
 **Kurnass 2000, Kfir, Lavi, Mirage IIICJ.** No public document describes an interrogator or an IFF display for these
 jets. Searched: flight-manual text, Jane's, Flight International, IAI / Elbit material, simulator communities.
 
-### Build plan (user decisions 2026-10-17; not built yet)
+### Build plan (user decisions 2026-10-17)
 
 Only from the findings above, under the Real HUD switch only; the original HUD's friendly X and the original radar
 page stay as they are.
@@ -767,10 +757,12 @@ page stay as they are.
   docs/deviations.md.
 - **F-16**: the game's F-16D is the early-1990s Barak, which had no interrogator: its HUD and radar page stay as they
   are. Today's IAF F-16s have one, so AIFF (the APX-113 class: TMS left, green circle / yellow square on the FCR, as
-  in the MLU guides above) comes with the modern F-16's own switch ([f16i.md](f16i.md) §3).
+  in the MLU guides above) comes with the modern F-16's own switch ([f16i.md](f16i.md) §3). Modern IAF's F-16s have
+  it (modern-iaf/docs/ews.md).
 - **F-35I**: the helmet stays monochrome green with one target designator for every locked contact, as on the real
   jet. The friend / unknown / hostile colours and shapes belong on the panoramic display's radar and map formats, so
   they come with the Real MFDs (docs/roadmap.md "Real MFDs"), drawn in the real formats, not added to today's pages.
+  Modern IAF's F-35I draws them on its panoramic display (modern-iaf/docs/avionics-plan.md A7).
 - **Kurnass 2000, Kfir, Lavi, Mirage IIICJ**: nothing, and the pilot guides say the jet has no IFF display.
 
 ## Pull-up and break marks, and the dive / height voice (per jet)
@@ -843,15 +835,13 @@ Extras → "Real HUD view": Original (1998) / Real field of view. It acts with H
 | F-15A/C, Kfir, MiG-23ML, F-4E, Mirage IIICJ | 17.8° × 12° | open: inferred from a typical single-combiner refractive HUD[^avhandbook-hud] |
 | F-35I | — (the helmet's 40° × 30°: the original view stays) | Collins datasheet[^collins-hmds] |
 
-Until 2026-10-26 the F-35I took the F-16's Real view by mistake: `cockpit.gd` `focal_length()` passed only the cockpit
-folder's last part, and the F-35I's (`res://shared/extra/planes/f35i/cockpit`) ends in `cockpit`, which `Jet::of_cockpit`
-reads as the F-16. The view widened and the eye seemed to move between Real view off and on. It now passes the whole
-path (`test_hud.gd` checks it).
+`cockpit.gd` `focal_length()` passes the cockpit folder's whole path to `Jet::of_cockpit`, so the F-35I's
+(`res://shared/extra/planes/f35i/cockpit`, whose last part is `cockpit`) keeps the original view (`test_hud.gd` checks
+it).
 
-Until 2026-10-28 the Real view held in every cockpit view. Looking back over the canopy of an F-16, the wider view
-drew the seat and canopy frame smaller, as if further back, and showed the dark cut-off floor under the seat, below
-the part of the `f16_bc` model the original view shows. `test_hud.gd` and `test_views.gd` check the back view's
-focal length and eye.
+The look-around views keep the original view: held there, the wider view would draw the F-16's seat and canopy frame
+smaller, as if further back, and show the dark cut-off floor under the seat, below the part of the `f16_bc` model the
+original view shows. `test_hud.gd` and `test_views.gd` check the back view's focal length and eye.
 
 With Real view the view is wider (the F-16's about 78° across, the Lavi's about 88°), so the GPU draws more of the
 world. Measured on the Intel Iris Xe (2026-10-26, `_flight_bench.gd`, mission 311's F-16 at 1485×1041, default
@@ -884,7 +874,7 @@ GBU-39's attack-azimuth LAR2 (no setting built).
 
 ## Air-to-air missiles' seeker and post-launch cues (Modern IAF; ours)
 
-Modern IAF's jets only (modern-iaf/docs/weapons.md §8); the 1998 game draws as before:
+Modern IAF's jets only (modern-iaf/docs/weapons.md §8); the 1998 game draws none of them:
 
 | symbol | what it shows | F-16 | F-35I helmet |
 |---|---|---|---|
@@ -937,11 +927,11 @@ its scale. The original HUD keeps the original layout.
     one character per cell in that gap from the right column's second row down (inferred place), the block smaller as
     a whole where the gap is narrower than it (the characters never closer than the text's own spacing). At the normal
     size the 24 columns are 120 px. The columns, symmetric about the centre ("Data windows"), leave 124 px between
-    them on the Sufa (the block at its full size) and 86 px on the Barak (72 %) (2026-11-20; before, 79 and 51 px). The text has the real angular size; the Barak's
+    them on the Sufa (the block at its full size) and 86 px on the Barak (72 %). The text has the real angular size; the Barak's
     gap is narrower because its glass holds its columns closer together ("Data windows"). No
     roll indicator meanwhile ("not displayed [when] DED or
     PFLD data is displayed on the HUD", a simulator forum quoting the jet's manual[^dcs-roll]).
-  - `FUEL` below the bingo flashes in both games since 2026-11-17 (the dash-34's window 6; it was steady before).
+  - `FUEL` below the bingo flashes in both games (the dash-34's window 6).
   - Modern IAF's F-16s (2026-11-18, [../modern-iaf/docs/weapons.md](../modern-iaf/docs/weapons.md) §9; the MLU
     pilot's guide, figs. 6-8..6-16 and 6-33): CCRP's and LADD's TD box, azimuth steering line, time to the pull-up and
     to the release in the timer row, the pull-up anticipation cue above the marker and the bar below it over the last
@@ -971,7 +961,7 @@ its scale. The original HUD keeps the original layout.
 - ILS lines in Modern IAF (`Settings.hud_subpixel()`, on only in `modern-iaf/sim_settings.gd`; 2026-11-09, the Mac play
   test's finding 24): the lines sit at the exact 12 px per degree of deviation. The original game's rule (hud.gd
   `ils_lines`, `FUN_005309a0`) holds them at whole HUD pixels, 1/12° steps; on the 3D cockpit's HUD glass zoomed to
-  the true size one HUD pixel is about 5.5 screen pixels, so each step was a visible jump. The original game keeps
+  the true size one HUD pixel is about 5.5 screen pixels, so each step would show as a jump. The original game keeps
   the steps. The Real HUDs' own ILS cues (F-15, F-15E, Lavi) take the same positions. Same frame on Ramon's final
   (0.41° / 1.04°: 4 / 12 HUD px whole, 4.92 / 12.53 exact), before and after (`modern-iaf/tests/_ils_shot.gd`):
 
@@ -1041,17 +1031,16 @@ games draw over the scene with the same pen. The study behind it: the look study
   line, circle, arc and text of the Real HUD lies a halo at 22 % reaching half a HUD pixel (0.73 mrad) out on each side,
   and at least one physical pixel (`_halo_w`, `HALO_SIDE`, `HALO_ALPHA`; a text's outline the same): a collimated
   stroke's faint glow (inferred). In the 85° view the stroke is 0.87 mrad and the halo 0.73 mrad a side at every size
-  from 2,560 px across up; at 1,920 px both are the least, one pixel (0.95 mrad). Until 2026-11-13 the halo was one
-  physical pixel at every size, so it shrank in angle as the render grew: 0.36 mrad at 5,120 px. The earlier strokes were
+  from 2,560 px across up; at 1,920 px both are the least, one pixel (0.95 mrad). Tried and dropped (to 2026-11-13): a halo
+  of one physical pixel at every size, which shrank in angle as the render grew (0.36 mrad at 5,120 px). Wider strokes were
   tried and dropped on 2026-11-11, beside the original game's Real HUD at content scales 1 and 2: 0.08° (1.5 px, from
   an F-16 HUD video's[^gcas-video] 1–2 px of 720 across about 30°), first with a halo four times the stroke, then
   twice the stroke. Both read about twice as thick as the original's.
 - **Display scale.** The HUD draws as thin, as crisp and as large (in degrees) at every display scale (a window
   content scale of 2, as a 2× display's, or a stretched canvas): `hud.gd` takes the canvas units per physical pixel
   (`_dot`, from the viewport's final transform) and keeps the pen's and the dots' least width at one physical pixel and
-  draws the texts at their size in physical pixels, scaled back by `_dot`. Before (2026-11-11), at content scale 2 the
-  least pen width was one canvas unit (two pixels) and the texts were rasterised at half size and then enlarged, so the
-  HUD came out twice as thick and blurred; this held in both games. Check: `modern-iaf/tests/_hud_scale_shot.gd`
+  draws the texts at their size in physical pixels, scaled back by `_dot`, in both games. With a least width of one
+  canvas unit and texts rasterised in canvas units, content scale 2 would draw the HUD twice as thick and blurred. Check: `modern-iaf/tests/_hud_scale_shot.gd`
   (`SHOT_SCALE=1` / `2`).
 - **A 1× monitor beside a Retina screen (macOS).** With a Retina screen attached, Godot 4.7 on macOS renders every
   window at the largest screen scale (`display_server_macos.mm` `screen_get_max_scale`, fixed at start-up). On the

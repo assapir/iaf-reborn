@@ -73,7 +73,7 @@ Terms used on this page:
   Every other command is one-shot.
 * **Ours, the 6-DoF** (Physics "Flight model" 6-DoF, and Modern IAF): a rudder key moves the pedals from centre to
   full over 1 s (`terrain_view.gd` `PEDAL_RAMP_S`) and springs back to centre over 0.25 s when released
-  (`PEDAL_CENTRE_S`, since 2026-11-17; was 1 s), so a tap gives a little rudder and nose-wheel steering; a joystick
+  (`PEDAL_CENTRE_S`), so a tap gives a little rudder and nose-wheel steering; a joystick
   rudder axis stays direct. The original model keeps the original's jump to ±100 (modern-iaf/docs/flight-model.md
   §9.8).
 * **v1.1 changes**: the key table (all 117 records byte-identical, `0x64c3c8`; v1.0 `0x647ff8`), this dispatch and
@@ -111,9 +111,9 @@ Terms used on this page:
 
   | key | ours | the original's command on that key |
   |---|---|---|
-  | Ctrl+F1 | quit-mission box (msg 8); in Modern IAF a key-table record (219, command 134) | — (was on Esc, now the TSD toggle 122) |
-  | Ctrl+F2 | cockpit ↔ external; in Modern IAF a key-table record (220, command 272) | — (was on C, now time compression 119, and F2, now the back view) |
-  | Ctrl+F12 | flight-info line on / off; in Modern IAF a key-table record (221, command 273) | — (was on F12, now I-mode 124) |
+  | Ctrl+F1 | quit-mission box (msg 8); in Modern IAF a key-table record (219, command 134) | — |
+  | Ctrl+F2 | cockpit ↔ external; in Modern IAF a key-table record (220, command 272) | — |
+  | Ctrl+F12 | flight-info line on / off; in Modern IAF a key-table record (221, command 273) | — |
   | F1 | cockpit | Cockpit / HUD view (28,1) — the same, runs through the table |
   | V | the whole panel, or from there none; held (≥ 0.3 s), its release returns the panel (a glance down) | — |
   | PgUp / PgDn | slide the panel | — |
@@ -471,7 +471,9 @@ the same code).
 
 * **The poller** is `shared/controls/joystick.gd` (autoload `Joystick`). It uses **Godot's joypad API** (SDL3 since
   Godot 4.5; SDL: Simple DirectMedia Layer).
-  * Device: the **first connected joypad** (lowest id); one device only.
+  * Device: the **first connected joypad** (lowest id); one device only. Modern IAF can put a role's axis and buttons
+    on a second device and gives a known stick its own defaults (`role_names`, `button_devices`; device maps,
+    modern-iaf/docs/front-end.md §9.2–§9.3).
   * Hot-plug works: Godot reports it, the next poll uses the new device, and the last values are kept.
   * On macOS `./iafjets` sets `SDL_JOYSTICK_MFI=0`: SDL's GameController backend lists no stick that is not a
     gamepad (seen on the T.Flight Hotas X), while IOKit HID sees it. Run Godot by hand with the same variable.

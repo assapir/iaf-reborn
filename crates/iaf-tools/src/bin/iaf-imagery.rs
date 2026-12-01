@@ -1,8 +1,15 @@
 //! Modern terrain imagery layers (docs/imagery.md).
 //!
-//! `iaf-imagery sentinel2 <install-dir> <theatre-dir> <out-root> [--area lon0,lat0,lon1,lat1] [--dry-run] [--threads N]`
-//! `iaf-imagery mapi2015  <install-dir> <theatre-dir> <out-root> [--sheets DIR] [--area …] [--dry-run] [--threads N]`
+//! `iaf-imagery sentinel2 <install-dir> <theatre-dir> <out-root> [--area lon0,lat0,lon1,lat1]
+//!   [--dry-run] [--stale] [--threads N]`
+//! `iaf-imagery mapi2015  <install-dir> <theatre-dir> <out-root> [--sheets DIR] [--area …]
+//!   [--dry-run] [--stale] [--threads N]`
 //! `iaf-imagery fetch-mapi2015 <sheets-dir> [--bases]` (the Survey's sheets: iaf_tools::mapi2015_fetch)
+//! `iaf-imagery compare <theatre-dir> <layers-root> <level> <i> <j> <out.png>` (one node: the original beside each
+//! layer, docs/imagery.md §6); `iaf-imagery footprints <install-dir> <theatre-dir> <out-dir>` (the airbase footprints
+//! the layers leave to the 1998 insets, docs/imagery.md §3)
+//!
+//! `--stale` converts only the units made under older rules (docs/imagery.md §2).
 //!
 //! `sentinel2`: ESA WorldCover 2021 Sentinel-2 RGB (10 m, CC BY 4.0) for the land outside Israel, fetched by
 //! HTTP range reads through GDAL (`gdalbuildvrt` / `gdal_translate` over `/vsicurl/`), written at level 3.

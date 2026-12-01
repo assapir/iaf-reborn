@@ -1,7 +1,7 @@
-//! Modern IAF's data compilers (modern-iaf/data-formats.md), through setup's step graph: every step a command names
-//! runs as the setup wizard runs it (the steps before it first when they are not up to date), and writes the stamp the
-//! wizard reads, so a step built here is "up to date" there (modern-iaf/docs/setup.md §3). Outputs built before by a
-//! run that wrote no stamp are adopted when they are current (`iaf_setup::sim_adopt`).
+//! Modern IAF's data compilers (modern-iaf/docs/data-formats.md), through setup's step graph: every step a command
+//! names runs as the setup wizard runs it (the steps before it first when they are not up to date), and writes the
+//! stamp the wizard reads, so a step built here is "up to date" there (modern-iaf/docs/setup.md §3). Outputs built
+//! before by a run that wrote no stamp are adopted when they are current (`iaf_setup::sim_adopt`).
 //!
 //! `iaf-sim <terrain|db|missions|own|fm|airbases|scenery|textures|all> [assets-dir (assets)] [--redo]` (run from the
 //! repo root: the data is `modern-iaf/data`)

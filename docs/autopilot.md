@@ -399,7 +399,8 @@ downwind east at y ≈ −5.6 / −6.6, gear and flaps at x ≈ −1 → CH3 lef
 CH4 left at ~36° from (7.4, −1.8) onto the centreline at (5.8, 0) → final 6° at 172 kt → touchdown at x ≈ −1.8 (1.8 km
 down the runway; with the flare of §2.3, −0.3), 4 m off the centreline. From 5 / 15 km N, E, S, W, toward and away,
 500 and 3000 m AGL (32 starts) and with Flight data Real + every Physics option (Godot), the same corners within ~1 km,
-every step in order, all landings on the centreline. Test: `player_circuit_312_from_engage_points`.
+every step in order, all landings on the centreline. Test: `player_circuit_312_from_engage_points` (the 312 start
+and five of these engage points).
 
 **The cockpit cues.** NAV's HUD steering caret and waypoint marker point at the route's waypoint G ("Approach"), set
 by the NAV object (`FUN_00452e60`). After G the caret points back at G while the jet flies the circuit's corners, as

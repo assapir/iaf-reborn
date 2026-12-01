@@ -460,7 +460,7 @@ process cycles every mode 12 times, so load from other processes hits every mode
 ### 3.11 Night lighting — payoff 3, effort M — **done**
 - **Built** (docs/rendering.md §4–§5): the original's `LT_` light points by default, and Night lights = Detailed
   (glows, base and jet lights, stars, moon); below the frame-time noise.
-- Next: city lights from the imagery's built-up classes (WorldCover); the panel's floodlight in the 3D cockpit (#5).
+- City lights: built (docs/rendering.md §5.1). Next: the panel's floodlight in the 3D cockpit (#5).
 
 ### 3.12 Runway / airbase detail, buildings (OSM) — payoff 3, effort L
 - **Runways (built, docs/rendering.md §7):** Graphics → MORE → Airbases = Detailed draws a procedural surface with ICAO
@@ -469,7 +469,8 @@ process cycles every mode 12 times, so load from other processes hits every mode
   edges. Next: runway-holding markings and taxiway edge lines, signs, approach lights; the real layouts stay out
   (docs/imagery.md §9).
 - **OSM buildings:** the ODbL is share-alike on the *database*. The safe pattern is a derived 3D-building dataset
-  generated at setup and kept local in `assets/`, like the imagery.
+  generated at setup and kept local in `assets/`, like the imagery. Built this way: the scenery's buildings
+  (docs/scenery.md).
 - The original's object placement must stay, because missions place targets.
 
 ### 3.13 Detailed weapon and store models — payoff 3, effort L
@@ -643,13 +644,13 @@ The options of §3, ranked by payoff for effort.
 | 2 | Water shader — **done** | 3 | M | 0.23 ms at 1080p (measured) | cheap, visible on every coastal mission |
 | 3 | MetalFX upscaling row — **done** | perf | S | −0.6 / −4.6 ms (Quality, 4K, light / heavy) | headroom for 4–8 |
 | 4 | F-16D detailed model (FlightGear, GPLv2+) — **done** (stage 1, [aircraft-models.md](aircraft-models.md)) | 5 | L | +32 k primitives in 231 | the biggest visible jump; licence clean |
-| 5 | F-16D 3D cockpit with live MFDs / Real HUD on the glass, then clickables | 5 | L → XL | small | the "DCS feel"; fixes the real HUD FOV |
+| 5 | F-16D 3D cockpit with live MFDs / Real HUD on the glass, then clickables — **built** (§3.8 B, docs/cockpit.md "3D cockpit") | 5 | L → XL | small | the "DCS feel"; fixes the real HUD FOV |
 | 6 | GPU particle effects + heat haze — **done** | 3 | M | ≈ 0.3 ms at 1080p in a heavy burst (measured) | combat looks modern; Graphics → MORE Particle effects |
 | 7 | Modern DEM (Copernicus 30 m) | 4 | L | small | real relief; mission impact → opt-in |
-| 8 | Vegetation near the ground | 4 | L | 1–2 ms | low-level speed sense; after DEM |
+| 8 | Vegetation near the ground — **built** as the scenery's trees (docs/scenery.md §3.2) | 4 | L | 1–2 ms | low-level speed sense; after DEM |
 | 9 | Night lighting — **done** | 3 | M | +3–6 draw calls (≈ 2 per jet) | original light points; Extras glows, base / jet lights, stars, moon |
-| 10 | F-15C model + cockpit (after its licence is cleared) | 5 | L | small | second jet |
-| 11 | DCS-level weapon / store models (FlightGear GPLv2+ shapes + our PBR pass; §3.13) | 3 | L | small–medium | best done with #4 |
+| 10 | F-15C model + cockpit (after its licence is cleared) — model **built** (aircraft-models.md §6) | 5 | L | small | second jet |
+| 11 | DCS-level weapon / store models (FlightGear GPLv2+ shapes + our PBR pass; §3.13) — phases 1 and 2 **built** (§3.13) | 3 | L | small–medium | best done with #4 |
 | 12 | Detailed airbases with the paved mask — **done** (§3.12) | 3 | M | small | take-off and landing look |
 | 13 | Own jet in the cockpit views — **done** (§3.7) | 3 | S | small | wings and canopy frame when looking aside |
 | — | SSAO / SSIL / SDFGI | 1 now | S | +5 / +12 / +18 ms | nothing to shade over draped terrain; revisit with detailed models |

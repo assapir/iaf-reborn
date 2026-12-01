@@ -1,11 +1,11 @@
 # Real MFDs: per-aircraft reference (Extras, being built)
 
-The "Real MFDs" option is a planned Extras switch. With it on, each jet's MFDs (multi-function displays) draw that
-jet's real head-down formats in place of the original 1998 pages. With it off (the default), the MFDs draw the
-original pages ([mfd.md](mfd.md)). This file is the reference the option is built from: per jet, which real
-display stands for each game page, its layout, and the game state that drives it. Status: built for the F-35I (its
-panoramic display) and the F-16 (mfd.md §9: the Sufa always, in colour; the Barak with Extras "MFDs (F-16)" on Real,
-in green); the other jets are research only ([roadmap.md](roadmap.md) "Real MFDs").
+The "Real MFDs" option is an Extras switch, so far for the F-16 ("MFDs (F-16)", `real_mfds`). With it on, each
+jet's MFDs (multi-function displays) draw that jet's real head-down formats in place of the original 1998 pages.
+With it off (the default), the MFDs draw the original pages ([mfd.md](mfd.md)). This file is the reference the
+option is built from: per jet, which real display stands for each game page, its layout, and the game state that
+drives it. Status: built for the F-35I (its panoramic display) and the F-16 (mfd.md §9: the Sufa always, in colour;
+the Barak with Extras "MFDs (F-16)" on Real, in green); the other jets are research only ([roadmap.md](roadmap.md) "Real MFDs").
 
 Key facts:
 - Researched October 2026 from public sources. The repo keeps no source images.
@@ -115,11 +115,11 @@ its only one.
   - Tapping an item opens its pop-up format in the portal below it, marked by a magenta "POP UP" in the corner.
     Tapping the portal's upper left corner or the item again closes it[^ife] (pp. 34, 35).
   - SWAP "will swap the left and right sides of the top bar. The status of the portals will not be changed"[^ife]
-    (p. 34). Built: a click trades the strip's halves (`pcd.gd` `swap_fab`).
+    (p. 34). Built: a click trades the strip's halves (`IafPcd` `swap_bar`).
   - MENU opens "an additional MENU page" with CRUS ("will restore the PCD configuration to the default"), LITES (the
     lights page) and HMD (the helmet's off-boresight symbology)[^ife] (pp. 34, 59). Built: the page as a pop-up on
-    the portal under MENU with CRUS (`pcd.gd` `fab_menu`, `restore_layout`). LITES and HMD are left out: the sim has
-    no switchable exterior or console lights and no helmet off-boresight switch.
+    the portal under MENU with CRUS (`pcd.gd` `_fab_hits`, `restore_layout`). LITES and HMD are not built: the
+    sim's light switch is the throttle's Lights Master and its helmet picture has a key of its own (controls.md §2).
   The Driven picture shows the same order up to MENU: a round engine dial, purple fuel bars, `2 MRM / … SRM /
   2 BOMB-C`, a green planform, `ICAWS`, `AP` over `AT`, a diamond `SW AP`, COM `A U 1 / B U 1 / C U 1`, `RECORDER`, a
   grid icon `MENU`, then the time, `CABIN`, `GCAS`, `ALOW`[^driven].
@@ -140,8 +140,8 @@ its only one.
   aircraft planform[^codeone].
 - A simulator manual adds: cyan = active (and the option legends), white = on / selected, magenta = off-board
   navigation, grey = an info box or unavailable, light purple = fuel[^ife] (p. 33).
-- Ours paints the portals' background dark navy (`pcd.gd` `NAVY`), read off the demonstrator photo. Code One and the
-  Driven picture are black. Inferred: the Real MFDs use black.
+- Ours paints the glass black (`pcd.gd` `_draw`), as Code One and the Driven picture show it. The demonstrator photo
+  shows dark blue backgrounds.
 
 ### Formats
 
@@ -195,7 +195,7 @@ function bar's pop-ups are built in Modern IAF (2026-11-17, [f35i.md](f35i.md) �
 1. The real layouts of WPN-A / WPN-S, CNI and the low-value formats once a source shows them.
 2. The SRCH and TWD layouts once a source shows them (open).
 3. The DAS camera picture ([avionics-plan.md](../modern-iaf/docs/avionics-plan.md) §8 item 5).
-4. The MENU page's LITES and HMD: the sim has no lights page and no helmet settings to put on them.
+4. The MENU page's LITES and HMD pages (the lights and the helmet picture work from their keys, controls.md §2).
 
 ## F-16C/D Barak (Block 30/40)
 
@@ -204,8 +204,9 @@ Built (2026-10-30; mfd.md §9, `crates/iaf-avionics/src/f16_mfd.rs`, `shared/coc
 HSD, WPN (the Maverick, HAS, a GPS bomb's status), TGP and TEST. The F-16I Sufa draws them in colour (see "Colours
 and font"), the Barak in green. Built as decided where the sections below leave it open: HAS is offered (the WPN
 format with a HARM selected); the game's 5 NM radar range is kept; the game buttons map onto the real OSB numbers by
-their place (mfd.md §9); TEST lists the damage flags as fault lines. Not built: the CNTL pages, the RESET menu,
-BLANK, the data entry page, the bullseye, AIFF, the TGP's FLIR format.
+their place (mfd.md §9); TEST lists the damage flags as fault lines. Modern IAF's F-16s add the FCR's and the HSD's CNTL
+pages, the RESET menu, BLANK, DTE, FLCS, the bullseye, the AIFF's replies and the navigation pod's FLIR and TFR
+formats (mfd.md §9 "Modern MFDs"). Not built: the data entry page.
 
 Main source: the Hellenic AF F-16C/D Block 50 avionics manual (the dash-34, 1997)[^dash34]. It is a scan with no text
 layer, but every MFD figure is a clean black line drawing that can be traced. Page "1-N" is PDF page N + 16 (for
@@ -499,7 +500,8 @@ p. 1-235):
 - A box frames the page when the TGP is the SOI.
 - The TGP came with the LANTIRN on the Block 40 (inferred: the Block 30 had none).
 
-The FLIR format (the LANTIRN navigation pod's picture, pp. 1-241..1-249) is open: its layout was not traced.
+The FLIR format (the LANTIRN navigation pod's picture, pp. 1-241..1-249) is not traced; Modern IAF's is an inferred
+layout (modern-iaf/docs/weapons.md §7.4).
 
 **Driven by** (inferred): TV page → WPN: the camera picture under the cross and gate, the count and type from the
 selected store, `RDY` from the release state; the EO lock closes the gate on the target. FLIR page → TGP: the same

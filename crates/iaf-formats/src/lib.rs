@@ -1,4 +1,5 @@
-//! Parsers for the data files of Jane's IAF: Israeli Air Force (1998).
+//! Parsers for the data files of Jane's IAF: Israeli Air Force (1998), and a few outside formats the tools and the
+//! game read (FlightGear's AC3D models, USB HID report descriptors).
 
 pub mod ac3d;
 pub mod bytes;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A flight recording (the blackbox, docs/blackbox.schema.json) as a readable timeline and a summary.
 
-    python3 -I tools/flight_timeline.py <flight.jsonl> [--html out.html]
+    python3 -I tools/flight_timeline.py <flight.jsonl> [--html out.html] [--debrief record.json]
 
 Recordings are in the game's user folder (macOS: ~/Library/Application Support/Godot/app_userdata/iaf-reborn/flights).
 The timeline lists each event with the time, height above the terrain and speed; the summary gives, per leg of the

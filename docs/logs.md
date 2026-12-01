@@ -13,7 +13,7 @@ report.
 | game | `<user>/logs/godot.log` (the current run); older runs `godot<date>T<time>.log` beside it | the newest 30 |
 | blackbox | `<user>/flights/flight-<date>_<time>-m<mission>.jsonl` (one per flight, blackbox.schema.json) | the newest 10 |
 | setup wizard | `assets/logs/setup-<date>-<time>.log` (one per run, setup.md) | all |
-| guide pictures | `assets/logs/guide-shots-<date>-<time>-<pid>/` (one Godot log per process, guides/README.md) | only when one failed |
+| guide pictures | `assets/logs/guide-shots-<seconds>-<pid>/` (one Godot log per process, guides/README.md) | only when one failed |
 
 ## 2. The game log
 
@@ -48,7 +48,7 @@ single frame can compile shaders that long on a Mac. After a flight's first 10 f
 frame's time (`loading: first world frame drawn at <ms>`), a line per shader in use and `shaders: <n> in use, <n>
 failed, <n> shader errors logged`; `safe:` lines name the features IAF_SAFE turned off (modern-iaf/docs/front-end.md
 §11.1). A scripted run (`IAF_DEFAULT_SETTINGS=1`, with `--log-file`) gets Godot's log there,
-without the times. The original game's log is unchanged.
+without the times. The original game's log is Godot's own file log, without the times.
 
 A test or tool run with `--log-file` writes its log there instead; the startup line still names the default path
 (Godot does not show scripts that argument).

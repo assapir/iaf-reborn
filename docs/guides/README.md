@@ -54,8 +54,8 @@ the shot's own values.
 - [MiG-29](mig29.md): flown from the Mission Creator: the ИЛС-31 HUD in km/h and metres, the Щель-3УМ helmet sight, the
   radar altimeter and AoA / g meter.
 
-The file names follow the Reference screen's record folders (`f4`, `f42000`, `cfir`, `mig23`, `mig29`); `f16i` and
-`f35i` are ours.
+The file names follow the Reference screen's record folders (`f4`, `f42000`, `cfir`, `mig23`, `mig29`); `f16i`,
+`f15i` and `f35i` are ours.
 
 ## Markdown
 
@@ -83,16 +83,17 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
      the start (mission, airborne, dive, final approach, the briefing TSD with its GPS targets panel, or the Arming screen), a placed
      target, actions (a radar lock, a store, the MFDs' pages, a camera on the target, a radar-designated point, the GPS bombs' PRE
      target on it), an outside camera pinned beside the jet
-     (`camera`) and the crop: the whole frame, `hud`, an MFD, both MFDs (`mfds`), `compass` (the panel
-     compass dial) or `panel` (a box around `crop_at`, [x, y] panel px of the 1920-px strip). `hud` and `compass`
+     (`camera`) and the crop: the whole frame, `hud`, `dash` (the helmet display), an MFD (`mfd_left`, `mfd_right`),
+     both MFDs (`mfds`), `compass` (the panel compass dial), `panel` (a box around `crop_at`, [x, y] panel px of the
+     1920-px strip) or `box` (`crop_box`, [x0, y0, x1, y1] fractions of the frame). `hud` and `compass`
      take `crop_w` (the box's width as a fraction of the frame; smaller zooms in) and `crop_dy` (the box moved down
      by that fraction of the frame's height).
    - `annotations` draw numbered yellow callouts with arrows: to a symbol found in the Real HUD's own output (a
      `text:` regex ends on the box the HUD draws that text in, `hud.gd` `prim_text_box`) or to a point of the crop.
      A reading that moves by a few feet between renders takes a pattern, such as `text:^[89]\d\d$`, and the guide
      says "about". A symbol not found fails the shot.
-   - Each Godot process takes up to 4 shots, each from the default settings and a fresh mission; `GUIDE_JOBS` processes run at once (default half the cores, at most one per 2 GB of free memory). The
-     F-16's 13 shots take about 2.5 minutes on an 8-core laptop.
+   - Each Godot process takes up to 4 shots, each from the default settings and a fresh mission; `GUIDE_JOBS` processes run at once (default half the cores, at most one per 2 GB of free memory). Thirteen
+     shots take about 2.5 minutes on an 8-core laptop.
    - A picture whose stamp (`<name>.stamp`: its entry, the shot script, Godot's version, the frame size, the data's
      paths and sizes, without the scenery, roads and detailed models that no shot draws) still matches is kept;
      `--force` renders every one. Other game code is not in the stamp, so a game update keeps the pictures (in a

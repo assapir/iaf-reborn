@@ -496,10 +496,7 @@ occlusion, 2.0 MB; built by
     past the posts as a pale rectangle around the HUD (the user's "rectangle around the HUD"). The F-16I's plate is a
     rectangle with straight posts (above), so nothing shows past them.
   89.6 k triangles in the file, 129 materials (FlightGear's duplicates merged) and 478 surfaces, about 86 k triangles
-  drawn (one HUD; counted in the glTF, 2026-11-19: 87.3 k, 128 and 475 before Modern IAF's Barak's HUD, 2.3 k
-  triangles). Earlier counts: 68.5 k triangles (66.9 k before the ICP's whole thumbwheels and the start-up switches'
-  own nodes, 57.3 k before the whole knobs and throttle and the sills, 56.2 k before the Barak's new HUD posts and the
-  bevelled coaming, 54.8 k before the rounded HUD frames), 124 materials, 205 surfaces.
+  drawn (one HUD; counted in the glTF, 2026-11-19; Modern IAF's Barak's HUD is 2.3 k of the triangles).
 * Modern IAF's Barak's HUD (`HUD_arch`, 2026-11-19; the user: its own HUD, "on it's own";
   modern-iaf/docs/avionics-plan.md B9): the F-16C/D's combiner as the US Air Force's front-seat photo of a
   colour-display F-16C[^f16-photos] shows it, two slender grey posts, nearly parallel from the seat, joined at their
@@ -599,11 +596,11 @@ occlusion, 2.0 MB; built by
 * The tub's top border under the canopy sills (`cockpit.ac` `cockpit_border`, untextured light grey in the source)
   is near black (`cockpit3d.py` `sill`, 2026-11-02): in the sun it showed as a pale slab along the sill, looking left
   or right.
-* **Knobs and throttle** (`cockpit3d.py` `PLANAR`, `darken_knobs`, 2026-11-02). The consoles and the throttle were
-  decimated to 30–50 % of FlightGear's triangles: the knobs and the throttle's grip came out lumpy. Now their flat
+* **Knobs and throttle** (`cockpit3d.py` `PLANAR`, `darken_knobs`, 2026-11-02). The consoles' and the throttle's flat
   faces are merged within 3° (Blender's planar decimation, the UV seams, materials and sharp edges kept: the shape
-  stays, the knobs' knurls and bevels too), and only the parts still over 1,600 triangles are decimated (to 40 %: the
-  gear handle and its lamp, the alternate gear handle, the KY-58 plug). The knobs were also white: FlightGear maps
+  stays, the knobs' knurls and bevels too; decimated to 30–50 % as a whole, the knobs and the throttle's grip
+  come out lumpy), and only the parts still over 1,600 triangles are decimated (to 40 %: the
+  gear handle and its lamp, the alternate gear handle, the KY-58 plug). FlightGear's knobs are white: it maps
   their sides onto light grey patches of the console sheets (and the throttle's buttons onto a grey corner of its
   sheet), and the left console's three big rotary knobs (ENG FEED, IFF MASTER, C & I) and its switch guards are
   untextured light grey. The F-16's are black with white index lines, the guards dark grey (the
@@ -613,13 +610,12 @@ occlusion, 2.0 MB; built by
   FlightGear, their knobs painted light grey on the sheet (`panels-B50-left_console.png`): that sheet's round light
   grey areas are darkened the same way (`KNOBS_PAINTED`). An area filling more than 90 % of its bounding box is a
   square or a card, not a knob (`KNOB_PAINT_SQUARE`: the UHF channel card, the AUX COMM channel windows, the small grey
-  squares), and the ANTI-G panel's TEST button is a push button (`KNOB_PAINT_NOT`): these keep their paint (until
-  2026-11-02 the whole sheet's light grey was darkened, these too). The stick's boot (`F-16-FS.ac` `Grommet`, untextured white) is
+  squares), and the ANTI-G panel's TEST button is a push button (`KNOB_PAINT_NOT`): these keep their paint. The stick's boot (`F-16-FS.ac` `Grommet`, untextured white) is
   black rubber as the pedals.
-* **The canopy sills** (2026-11-02). FlightGear's sill is the tub's border strip under the canopy frame's skirt, and
-  the detailed F-16's cut model drew the frame's skirt flat gunship grey (`aircraft_model.gd` `F16_FRAME_COLOUR`):
-  looking left or right, bare grey slabs along each side, and beside and behind the eye, where the cut model leaves
-  its interior out (`F16_CONSOLE_AFT`), the fuselage's painted skin showed through under the sill. Now:
+* **The canopy sills** (2026-11-02). FlightGear's sill is the tub's border strip under the canopy frame's skirt; the
+  detailed F-16's cut model draws the frame's skirt flat gunship grey (`aircraft_model.gd` `F16_FRAME_COLOUR`) and
+  leaves its interior out beside and behind the eye (`F16_CONSOLE_AFT`), where the fuselage's painted skin would show
+  under the sill. So:
   * the tub's side walls and border run on 0.42 m behind the eye (`cockpit3d.py` `SIDE_CUT`, `SIDE_AFT`), over the
     gap; the walls above the consoles are near black (`sill_wall`), as the photos show them;
   * along each sill (`sills`): the canopy's black rubber seal, a 2.2 cm tube along the frame's foot, and under it the
@@ -628,7 +624,7 @@ occlusion, 2.0 MB; built by
   * with the 3D cockpit the canopy frame is dark grey inside (`F16_FRAME_INSIDE`), as an F-16's frame is seen from
     the seat and with the canopy open[^f16-photos].
   The look back (the seat, the canopy bow and the frame behind it) is the cut model's (aircraft-models.md §1.4), the
-  frame now dark. Since 2026-11-08 the front seat's headrest, the pitot tubes beside it, the parachute container
+  frame dark inside. Since 2026-11-08 the front seat's headrest, the pitot tubes beside it, the parachute container
   and the back structure round them are FlightGear's at full detail, the rear pilot's helmet (seen over the front
   headrest) is subdivided and smooth, and the canopy bow is a smooth arch (`tools/f16/base.py` `SEAT_SEEN`,
   `PILOT_WHOLE`, `REAR_SMOOTH`, `smooth_bow`). Before, the seat was decimated to 30 % as a whole, the helmet to 10 %
@@ -654,12 +650,12 @@ occlusion, 2.0 MB; built by
 **In the flight** (`cockpit3d.gd`, `terrain_view.gd` `_spawn_player`):
 * With Upscaling Quality or Balanced the cockpit-view model, the 3D cockpit in it, is drawn in its own world as
   Modern IAF's and laid again at the window's resolution over the upscaled view, so its labels stay sharp
-  (modern-iaf/docs/cockpit.md §6.2, §6.3). Upscaling off: drawn in the flight's world as before.
+  (modern-iaf/docs/cockpit.md §6.2, §6.3). Upscaling off: drawn in the flight's world.
 * The model hangs in the cockpit-view model (`own_bc`): with the 3D cockpit the F-16 always uses the detailed F-16's
   cut model (Models on Original too), kept whole ahead of the eye but for FlightGear's front tub (`aircraft_model.gd`
   `detailed_cockpit(path, whole)`), so the sills and forward fuselage show beside the panel. The model's tub ends at
-  the eye's plane; the cut model's tub and seat draw the rest. The cut model's own side consoles, which stood over
-  FlightGear's from the eye to 0.42 m behind it and hid them (the left console showed as a black slab), are left out
+  the eye's plane; the cut model's tub and seat draw the rest. The cut model's own side consoles, which stand over
+  FlightGear's from the eye to 0.42 m behind it and would hide them, are left out
   (`F16_CONSOLE_AFT`, `F16_CONSOLE_BELOW`: interior triangles inside the tub's width, 0.3 m and more under the eye).
   Its frame is the cut model's, so it sits at the eye and scales (Present scale ×2) and leans with it.
 * **The view**: the 2D cockpit keeps the original's projection (50° across 640 px, above). The 3D cockpit opens
@@ -672,7 +668,7 @@ occlusion, 2.0 MB; built by
   screen pixels (`true_scale_focal`): f = 0.6 m (`VIEW_DISTANCE_M`, inferred: a desk monitor or a laptop at arm's
   length) × the screen's density (`DisplayServer.screen_get_dpi`, 96 dpi when the system gives none) / 0.0254 m per
   inch × the viewport's px per window px, kept between the wide view and 20° across (`VIEW_3D_NARROW_DEG`) so each step
-  narrows the view (2026-11-11: on a screen whose true size was wider than 85° the steps widened it first). On a 15.6 in
+  narrows the view, also on a screen whose true size is wider than 85°. On a 15.6 in
   1080p laptop (141 dpi) that is 3,330 px: 32° across the screen; at 96 dpi 2,268 px, 46°. The true size alone as the
   default, tried and dropped (2026-11-01): looking ahead it showed only the HUD's frame, no panel. The wheel and the
   trackpad step the zoom through `Settings.zoom_steps`, one way per scroll.
@@ -734,10 +730,8 @@ occlusion, 2.0 MB; built by
   from the eye (`cockpit.gd` `hud_clip`, `hud_glass.gdshader`: the glass mesh's outline loop projected each frame, up
   to 32 corners, an even-odd test so the Sufa's plate's curved sides need not be convex). The Real
   HUD's symbols sit at infinity, so they stay on the world and the glass frames them (inferred). The DASH draws
-  everywhere once no part of the glass is on the screen (`cockpit.gd` `dash`; since 2026-11-11, Modern IAF's Mac play
-  test's finding 10: before, the 2D panel's pan bounds moved the HUD to the DASH 12° aside, with the glass and its
-  empty frame still in view). The glass is cut at the camera's near plane, so a glass half behind the eye keeps the
-  HUD on its part in view (it dropped the whole HUD before). A model without a glass (a helmet display) draws the HUD
+  everywhere once no part of the glass is on the screen (`cockpit.gd` `dash`; Modern IAF's Mac play test, 2026-11-11, finding 10). The glass is cut at the camera's near plane, so a glass half behind the eye keeps the
+  HUD on its part in view. A model without a glass (a helmet display) draws the HUD
   everywhere.
 * **The HUD on its glass** (2026-11-02): the HUD's boresight sits where the jet's axis meets the screen, and its
   symbology field ([HUD] borders) inside each jet's combiner seen from the eye, at every zoom and with the head turned
@@ -745,20 +739,20 @@ occlusion, 2.0 MB; built by
   eye parallel to the jet's axis meets the combiner (`Nasal/HUD/hud_math.nas` `centerOffset`: the canvas top less
   the view's height). Degrees below are from the eye, up from the jet's axis; the field reaches 28 px above the
   boresight and 107 px below it, 70 px either side, at the original's 686 px focal length: +2.3°, −8.9°, ±5.8°.
-  - **The cause** (fixed): the HUD drew its boresight at the 2D layout's row (`BorePositionY`, 135 px over the panel
-    top), 93 px over the projection centre at 686 px: 7.7° above the camera's line of sight. The camera looks 5.5°
-    under the jet's axis (`VIEW_LOOK_DOWN_DEG`), so the boresight and the whole field sat 2.2° above the axis: the
-    field reached +4.6° to −6.7°. The Barak's combiner reaches +2.5° to −15.3°, the Sufa's plate +1.3° to −14.0°:
-    both cut at the top with room to spare at the bottom. Looking around, the HUD also moved with the 2D panel's pan
-    (`head_pan`: 1,920 px per 90°) instead of with the nose: 3.8° off at 5° of yaw.
-  - **The fix:** `cockpit3d.gd` `_nose_shift` is the nose's place on the screen less the HUD's boresight
+  - **Why**: the 2D layout's boresight row (`BorePositionY`, 135 px over the panel top) is 93 px over the projection
+    centre at 686 px: 7.7° above the camera's line of sight. The 2D camera looks 5.5° under the jet's axis
+    (`VIEW_LOOK_DOWN_DEG`), so that row would put the boresight and the whole field 2.2° above the axis: +4.6° to
+    −6.7°. The Barak's combiner reaches +2.5° to −15.3°, the Sufa's plate +1.3° to −14.0°:
+    both would cut it at the top with room to spare at the bottom. The 2D panel's pan (`head_pan`: 1,920 px per 90°)
+    is 3.8° off the nose at 5° of yaw.
+  - **How:** `cockpit3d.gd` `_nose_shift` is the nose's place on the screen less the HUD's boresight
     (`cockpit.gd` `boresight`), and in 3D `hud_centre_screen` moves the HUD by it (`view_shift`) instead of the
     pan. The boresight (and with it the gun cross and the field) is on the nose; the flight path marker and the
-    ladder, projected through the camera, were already on the world.
+    ladder, projected through the camera, are on the world.
   - **The eye:** FlightGear's pilot view is 0.86 m up (`f16-base.xml` view 0); its Block 50 combiner's top stands 1 cm
     above that (1.3° from the eye), its wide-angle plate's top at it (0°: FlightGear's wide-angle HUD shows nothing
-    above the boresight). The game's eye was the detailed F-16's pilot (`aircraft_model.gd` `F16_EYE_IN_PILOT`), 9 mm
-    under FlightGear's view. With the boresight on the nose there the Sufa's plate still cut the field's top 1.1°.
+    above the boresight). The detailed F-16's pilot eye (`aircraft_model.gd` `F16_EYE_IN_PILOT`) is 9 mm under
+    FlightGear's view; from there the Sufa's plate would cut the field's top 1.1°.
     The F-16's seat moves up and down so the pilot sits at the cockpit's design eye[^aces-seat]: the 3D cockpit
     sits 1.1 cm lower (`F16_3D_SEAT_DOWN`), set so the Sufa's plate holds the field (inferred). From that eye the
     Sufa's plate reaches +2.6° to −12.3° (−12.8° before it leaned, 2026-11-18), the Barak's combiner +4.0° to −14.4° (their widths above). The field sits
@@ -768,7 +762,7 @@ occlusion, 2.0 MB; built by
   pitch) and bank index, the VSI, the standby ADI, RPM, FTIT, nozzle and oil pressure (`instruments` `engine_temp_c`,
   `nozzle_oil`), the magnetic compass, the fuel totaliser drums, the clock's hands (the time of day), the throttle
   (afterburner detent) and the stick (the flight model's stick: leaning aft with a pull, as FlightGear's elevator
-  is positive for a push; until 2026-11-02 it leaned forward). Also (`cockpit3d.gd` `_instrument_prop`): the gear
+  is positive for a push). Also (`cockpit3d.gd` `_instrument_prop`): the gear
   handle (down with `gear_handle_down`, at once), the AoA tape (the state's AoA, FlightGear's 0.0235 of the texture
   per degree), the fuel flow drums (hundreds, thousands, ten thousands of lb/h: `instruments` `fuel_flow_pph`, the
   flight model's fuel flow) and the fuel quantity indicator's FWD and AFT needles (each half the internal fuel:
@@ -827,15 +821,14 @@ occlusion, 2.0 MB; built by
   | the gear handle's red light | a leg not where the handle is (in transit, or held by gear damage) |
   | LAUNCH (RWR threat panel) | an active RWR entry with its launch flag, blinking at 300 ms as the 2D RWR symbols |
 
-  A lit lamp glows by its sheet × its FlightGear emission colour (`EMISSION_OP_MULTIPLY`). Until 2026-11-02 Godot's
-  default added the two: the AoA indexer's white emission lit its whole face white, a white square at the foot of the
-  left HUD post, by day and at night. An unlit lamp that stays in view (the gear lamps, the gear handle's light,
+  A lit lamp glows by its sheet × its FlightGear emission colour (`EMISSION_OP_MULTIPLY`; Godot's default adds the two, and the
+  AoA indexer's white emission would light its whole face white). An unlit lamp that stays in view (the gear lamps, the gear handle's light,
   LAUNCH) shows its sheet darkened by `LAMP_OFF` (70 %, inferred: an unlit lens): FlightGear's sheet paints the gear
-  lamps lit green and the handle's light is plain red, so until 2026-11-03 they read lit with the gear up or on a
+  lamps lit green and the handle's light is plain red, so undarkened they would read lit with the gear up or on a
   cold jet. The AoA indexer's and the AR / NWS lamps beside the HUD (2026-11-16, the user: barely visible; mostly their
   hoods hiding half of each symbol, "3D cockpit" HUD above): the sheet paints their symbols dim (at their brightest,
   in linear light, the slow chevron's red 0.33, the AR / NWS letters 0.07), and the unlit donut at 30 % read as lit
-  as the lit chevron. Lit by day the AoA lamps now glow at about 3 at their brightest (`INDEXER_GAIN`, × 3.5 to × 9;
+  as the lit chevron. Lit by day the AoA lamps glow at about 3 at their brightest (`INDEXER_GAIN`, × 3.5 to × 9;
   inferred: a lamp read in daylight), the AR / NWS letters at about 1 (× 15: more washed its lens pale), their black
   lenses staying dark; at night at the sheet's own level. Unlit they keep 8 % of the sheet (`INDEXER_OFF`), a dark
   lens. The 3D cockpit lights them whatever the Better cockpit items say (it is an
@@ -846,12 +839,12 @@ occlusion, 2.0 MB; built by
   FAIL lamps, STBY GAINS, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions ADC, AFT NOT
   ENGAGED, ANTI SKID, BUC, C ADC, EEC, FLT CONT SYS, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, OXY LOW,
   RADAR ALT, SEAT NOT ARMED, SEC, STORES CONFIG. LE FLAPS lights with the LE FLAPS switch at LOCK (part B, 2026-11-17:
-  the switch now rests at AUTO, as the jet flies; FlightGear's failures.nas). ANTI SKID stays test only (no anti-skid
+  the switch rests at AUTO, as the jet flies; FlightGear's failures.nas). ANTI SKID stays test only (no anti-skid
   system; the model's switch has the parking brake's two positions only), STORES CONFIG (the lamp shows no CAT I /
   CAT III category of the load), SEAT NOT ARMED (the model has no seat safety lever). The panels' legends of the ELEC,
-  EPU, FLCS, AVTR, ECM and threat warning panels keep their sheet while off (`SHEET_KEPT`), as before they were lamps.
+  EPU, FLCS, AVTR, ECM and threat warning panels keep their sheet while off (`SHEET_KEPT`).
   The exterior lights panel works only where the 3D cockpit's switches can be clicked (Modern IAF,
-  `Settings.cockpit_controls()`); in this game the jet's navigation lights and strobe stay on as before.
+  `Settings.cockpit_controls()`); in this game the jet's navigation lights and strobe stay on.
 * **Displays**, each a SubViewport whose texture lights its screen (emissive, as the MFDs; `cockpit3d_display.gd`):
   * the RWR azimuth indicator (256 px): the 2D panel's RWR symbols (`cockpit.gd` `draw_rwr_symbols`, the F-16
     panel dial's scale: 37,060 m at the rim) inside two printed rings; nothing with RWR damage (flag 14);
@@ -859,9 +852,9 @@ occlusion, 2.0 MB; built by
     (NM, top left; `hud.gd` `nav_cues`), "NAV" bottom left. The course arrow, the CDI and the heading bug are left
     out: the game has no selected course or heading;
   * the DED (384 x 128 px): the CNI page's steerpoint (line 1) and time of day (line 3), green. Its radio and IFF
-    fields are left out: the game has no radios to tune. Since 2026-11-17 the texture covers the whole screen
-    (`cockpit3d.gd` `_attach_display`): FlightGear's screen maps only the top two thirds of it, which hid lines 4 and 5
-    and drew the glyphs half as tall again as wide. The text keeps to the part the pilot sees from the default eye,
+    fields are left out: the game has no radios to tune. The texture covers the whole screen
+    (`cockpit3d.gd` `_attach_display`): FlightGear's screen maps only its top two thirds, which would hide lines 4 and
+    5 and draw the glyphs half as tall again as wide. The text keeps to the part the pilot sees from the default eye,
     22 to 97 % across and 6 to 94 % down (`cockpit3d_display.gd` `DED_SEEN`). FlightGear's DED sits 10 cm behind the
     ICP's face, so from the eye the ICP's right edge hides the screen's left fifth and the glareshield's lip its top
     and bottom edges (2026-11-17: rays cast from the eye to points across the screen through the model's triangles).
@@ -877,13 +870,11 @@ occlusion, 2.0 MB; built by
     modern-iaf/docs/training.md §15): FIRE, ENG FAIL, GEN MAIN FAIL and GEN STBY FAIL as above, ISA ALL FAIL for a
     hydraulic system (T.O. GR1F-16CJ-1 p. 3-123), STBY GAIN and FLCS ADC FAIL for the standby gains (p. 3-108). The F-16's "PFD" in FlightGear's model is this display, not a primary flight display.
 * **Light** (`cockpit3d.gd` `_lighting`, ours): FlightGear's ALS lights its interior with its own lights; with only
-  the scene's light the panel was dark blue-grey (the sun stays outside the glareshield and the tub, leaving the sky's
+  the scene's light the panel is dark blue-grey (the sun stays outside the glareshield and the tub, leaving the sky's
   blue ambient). The panels', consoles' and instruments' materials also glow by their own texture × a colour, a flat
   fill (not the lamps; the tub's floor, walls and pedal area, the air vents and the stick, `UNLIT`, at `TUB_FILL` 0.4
-  of it, where the full fill showed the floor texture's speckle; until 2026-11-02 at none, and the footwell under the
-  panel, which the sun does not reach, was a black void; they take no backlight at night): by day the sun's colour × 1.6 × its energy (`FILL`; 1.3 on FlightGear's
-  near-black paint before it was lifted, 0.8 before the baked occlusion, which takes about a quarter of it on
-  average, 1.0 until 2026-11-09), so the labels read and dusk dims it. At 1.0 the panel face under the glareshield
+  of it, where the full fill showed the floor texture's speckle; they take no backlight at night): by day the sun's colour × 1.6 × its energy (`FILL`; the baked occlusion takes about a quarter of it on
+  average), so the labels read and dusk dims it. At 1.0 the panel face under the glareshield
   measured sRGB 9–14 by day: black, its labels floating (the user: "very black"). At 1.6 it is about 25 and the side
   walls about 55, as a web F-16 shows them, dark grey with the surface and screws seen; 2.0 (33) washed out the
   keypad's grey keys and turned the gauges' black faces grey. Tried 1.0, 1.5, 2.0 and 3.0. Before (1.0) and after (1.6), by day:
@@ -901,22 +892,20 @@ occlusion, 2.0 MB; built by
   `NO_BACKLIGHT`, their light sky would glow as a label) keep the warm flood alone. On a translucent part the glow
   is × the texel's alpha (its clear texels stay dark); it follows a scrolled part's texture (the AoA tape's
   `uv1_offset`). The pass is hung on only at night.
-  Until 2026-11-02 the backlight's colour was added to the flood over every texel: the whole panel, the gauges' faces
-  and the ADI ball turned green. The lamps (lit by their state), the RWR scope, EHSI and DED (self-lit screens) are
+  The lamps (lit by their state), the RWR scope, EHSI and DED (self-lit screens) are
   as by day. The MFDs are turned down to 0.3 of their day brightness (`MFD_NIGHT`, ours, as a pilot turns the BRT
   rocker down), and the original TSD page's map fill is darkened by 0.65 (`MAP_NIGHT`; `mfd.gd` `map_dim`, the
   Sufa's HSD map by at least as much as its 0.62 by day): at full brightness the map pages' light grey land glared in
   the dark cockpit, and turned down alone the TSD's near-white land still read as a light grey slab. On the 2D panel
   the original TSD keeps its day colours at night, as the original's (`FUN_0052df40` darkens only the panel, its
   lights and the HUD glass). The Sufa's HSD map, ours, is darkened by 0.82 there at night (`MAP_NIGHT_2D`: the 2D
-  screens are not turned down, and at 0.65 its land stayed sRGB 70, a light slab on the darkened panel; until
-  2026-11-02 its day 0.62, sRGB 76). The Real HUD's greens are no darker than the fifth HUD colour at night (`hud.gd` `REAL_NIGHT_GREEN`,
+  screens are not turned down, and at 0.65 its land stayed sRGB 70, a light slab on the darkened panel). The Real HUD's greens are no darker than the fifth HUD colour at night (`hud.gd` `REAL_NIGHT_GREEN`,
   real-hud.md). Cost (`_flight_bench.gd`, Iris Xe, 1920×1080, `BENCH_SET=cockpit_3d=3d`,
   2026-11-01): GPU +0.3 ms at 150 m, +0.2 ms at 1,500 m by day, none at night; the backlit labels' pass: rendering.md
   §3.2.
 * **The sun's shadows** (2026-11-02; `cockpit3d.gd` `SPLIT_M`, set by `terrain_view.gd` `_shadow_fit`): the
-  scene's sun (`terrain_view.tscn` `Sun`, four shadow splits over 400 m, the 4096 px atlas, rendering.md §3.1) always
-  shadowed the cockpit, but its first split reached 40 m: 2 cm a texel, the shadows a blur the fill drowned. While the
+  scene's sun (`terrain_view.tscn` `Sun`, four shadow splits over 400 m, the 4096 px atlas, rendering.md §3.1) shadows
+  the cockpit; at its 40 m first split (2 cm a texel) the shadows are a blur the fill drowns. While the
   3D cockpit is drawn (the cockpit views) the first split ends at 4 m (`SPLIT_M`, × the Present scale): about 2 mm a
   texel, so the canopy sills, the seat, the HUD posts, the glareshield and the stick throw sharp shadows on the panel,
   the consoles and the floor, from where the sun is, moving as the jet turns. The second split then reaches from 4 m
@@ -924,7 +913,7 @@ occlusion, 2.0 MB; built by
   and its shadow (rendering.md §3.1 "The first split"). With the paint lifted
   (above), a sunlit panel reads light grey and a shaded one darker grey, as in the photos; the fill keeps the shade
   readable. The sun casts no shadows before 08:00 and after 17:00 (the original's SHADOWS hours, rendering.md §4) nor
-  with Graphics SHADOWS off: then it lights the cockpit unshadowed, as before.
+  with Graphics SHADOWS off: then it lights the cockpit unshadowed.
   - Considered and not built: a second DirectionalLight on the cockpit's own layer with a short shadow range. Godot
     draws each shadowed directional light into its own atlas slice: a second full shadow pass; tightening the first
     split costs no pass.
@@ -942,7 +931,7 @@ occlusion, 2.0 MB; built by
   above and behind the pilot (`RELIEF`: at most 35 % lighter or darker): the white labels, screw heads and bevelled
   panel edges FlightGear painted stand out of the paint. Glass and screens (their own materials), the lamps and the
   blended parts are left out. Cost below (rendering.md §3.2).
-  - The console sheets (`panels-*-console.png`, 1024 × 2048) are kept at full size (halved before): their labels
+  - The console sheets (`panels-*-console.png`, 1024 × 2048) are kept at full size: their labels
     read at the true-size view. Compressed at load (BC3), 2.8 MB each with mipmaps.
   - Tried and dropped (2026-11-02): one bake with the faces as FlightGear has them: the faces that point in baked
     black (about a third of the switches and the parts of the left auxiliary console), mean 0.59 against 0.71.
@@ -960,16 +949,15 @@ occlusion, 2.0 MB; built by
   * **The screens in front of their cases** (`cockpit3d.gd` `SCREEN_PULL`, `cockpit3d_screen.gdshader`, 2026-11-03):
     both screens draw 2.5 % of their distance nearer the eye along the eye's own ray: the same pixels, a nearer
     depth; they cast no shadow (the pull would move it in the light's view).
-    - **The cause** (fixed): the standby display stood 0.5 mm over its case's front face at the Present scale, and
-      0.25 mm at World scale Real 1:1 (`tools/f35i/cockpit3d.py`: the screen quad at 24.5 mm, the case's face at
-      24 mm, half size in the model). The world's coordinates are 32-bit floats about the flight's start
-      (`terrain_view.gd` `world_origin`): 17 km out they round to 2 mm steps, so each vertex lands up to 1 mm off and
-      the case won the depth test. In the test scene (mission 231, 20 km from the start) the display drew black by
-      day with World scale Real and flickered in Original; the night scene starts elsewhere (mission 311) and showed
-      it. A real render, the screen lifted along its normal: hidden at 1.0 mm, shown at 1.5 mm.
-    - **The fix**: the pull, 9.6 mm at the standby display at 1:1, keeps both screens ahead of their cases out to
-      100 km from the start, where the step is 7.8 mm (`test_cockpit3d.gd` checks it). Farther out every vertex of the
-      3D cockpit rounds to centimetres; a floating world origin is the whole fix (open).
+    - **Why**: the standby display stands 0.5 mm over its case's front face at the Present scale, and 0.25 mm at
+      World scale Real 1:1 (`tools/f35i/cockpit3d.py`: the screen quad at 24.5 mm, the case's face at 24 mm, half
+      size in the model). Godot draws in 32-bit floats: 17 km from its origin they round to 2 mm steps, so each vertex
+      lands up to 1 mm off and the case wins the depth test. Tested 2026-11-03 in mission 231 (20 km from the start):
+      the display drew black by day with World scale Real and flickered in Original; a real render with the screen
+      lifted along its normal hid it at 1.0 mm and showed it at 1.5 mm.
+    - The pull, 9.6 mm at the standby display at 1:1, keeps both screens ahead of their cases out to 100 km from
+      Godot's origin, where the step is 7.8 mm (`test_cockpit3d.gd` checks it). The floating origin (docs/rendering.md
+      §11, `terrain_view.gd` `REBASE_M`) keeps the drawn cockpit within 4,096 m of Godot's origin.
   * The lamps (`f35i.json` `lamps`): master caution, engine fire and the gear handle's red light in transit, by the
     rules of the F-16's above. The gear light means a leg not locked where the handle points (inferred, as the F-16's
     handle light; no F-35 source found); off, it is dark red paint. The gear handle (`gear_handle`) turns ±9.6° about a pivot behind the panel, up or
@@ -985,8 +973,7 @@ occlusion, 2.0 MB; built by
     `day_fill` besides the scene's light, so the panel reads as light and neutral as its render; the scene's light
     alone left it dark and sky-blue (2026-11-02). The F-16's fill (0.8, the plain colours alone) had made them twice
     as light as the render (2026-11-01). At night each glows by its colour × `night_flood` (the render's
-    neutral white floodlights, `FLOOD_RGB` × 0.4; the atlas × `night_atlas` more; until 2026-11-02 a faint blue 0.25–0.3
-    that left the panel nearly black) and the labels by `night_glow` (their green backlight); the F-16's
+    neutral white floodlights, `FLOOD_RGB` × 0.4; the atlas × `night_atlas` more) and the labels by `night_glow` (their green backlight); the F-16's
     night colour × each colour, tried first, turned the whole panel olive (2026-11-01).
   * 43.5 k triangles, 6 materials in one mesh plus the named parts, 3.0 MB.
 * **Fill light, tried and dropped (2026-11-01):** a shadowless OmniLight3D 25 cm above the eye (2.5 m range, the
@@ -1196,7 +1183,7 @@ the 1x original art and its 4x conversion; the art is small, so many dial faces 
   painted lit, and no `[LIGHT00x]` rect covers the HUD frame.
 * **Standby instruments:** every painted standby airspeed, altimeter and ADI is already live (the F-16's and Kfir's
   horizon discs; the F-15, F-4 2000 and Lavi have their ADI on an MFD page). The painted flight instruments with no
-  needle are the Mirage's VVI (now live, below) and the Kfir's likely VVI (its numbers are unreadable, so its scale is
+  needle are the Mirage's VVI (live with Better cockpit, below) and the Kfir's likely VVI (its numbers are unreadable, so its scale is
   unknown).
 
 ### Panel instruments per jet (reference)

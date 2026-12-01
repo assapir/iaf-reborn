@@ -4,7 +4,7 @@ This guide covers what changes in the MiG-23ML when you switch on the realistic 
 in place of the game's HUD (head-up display), the real jet's numbers, the metric dials and the SPO-15 warning lamps.
 The game's MiG-23 is an enemy jet that the player flies only in a Mission Creator mission (section 2). Each sight mode
 has its own section: when to use it, the keys, a picture whose numbered yellow callouts the list under it explains,
-and a worked example. Section 12 explains the abbreviations.
+and a worked example. Section 13 explains the abbreviations.
 
 ---
 
@@ -16,7 +16,7 @@ and a worked example. Section 12 explains the abbreviations.
 | Flight data | The original's MiG-23: 13,200 / 22,000 lbf, 12,500 lb fuel | MiG-23ML (R-35-300): 18,850 / 28,660 lbf, 7,496 lb fuel, 757 kt at sea level |
 | Panel | The needles of the Western jets on the wrong Russian dials: airspeed on the Mach meter, RPM on the fuel gauge, fuel on the exhaust-temperature dial | Better cockpit: each needle on its own dial, metric units, the SPO-15 lamps, the range counter, the HSI bars (section 10) |
 | Radar | 25 NM search, no track-while-scan | the same (Weapon data = Real keeps the MiGs' radar table) |
-| Gun | The game's DEFA record, 175 rounds | Weapon data = Real: 2 × 1,300 rounds/min at 815 m/s, the same 175 rounds |
+| Gun | The game's DEFA record, 175 rounds | Weapon data = Real: the GSh-23L, 3,400 rounds/min at 715 m/s, 200 rounds |
 | Physics | The original's quirks: still air, instant thrust | Real touchdown limits, ground effect, realistic spins with mechanical controls, the tower's wind, the engine's real spool-up |
 
 ![The 1998 HUD in a Mission Creator MiG-23](shots/mig23/hud_original.png)
@@ -42,7 +42,7 @@ Set these on the Preferences screen before the flight. Every row starts at the 1
 | Tab | Row | Set to | What it changes |
 | --- | --- | --- | --- |
 | Extras | Flight data | Real aircraft | The MiG-23ML numbers (section 4) |
-| Extras | Weapon data | Real weapons | The gun's rate and muzzle speed; the radar and the AA missiles keep the game's values |
+| Extras | Weapon data | Real weapons | The GSh-23L gun's rate, muzzle speed and rounds; the radar and the AA missiles keep the game's values |
 | Extras | HUD | Real | The АСП-17МЛ sight |
 | Extras | Better cockpit | Better | Each needle on its own dial, metric units, the SPO-15 lamps, the range counter, the HSI bars (section 10) |
 | Extras | Mission Creator | Better | WIND and FROM boxes on the Mission Creator screen: the mission's wind |
@@ -228,8 +228,8 @@ seeker sees only a jet with its afterburner lit.
 
 ## 7. Gun
 
-**When**: a target inside about 600 m. **Keys**: **]** to the gun, **Tab** fires. With Real data the game's DEFA
-record fires 2 × 1,300 rounds/min at 815 m/s: the 175 rounds last about 4 s.
+**When**: a target inside about 600 m. **Keys**: **]** to the gun, **Tab** fires. With Real data the jet fires the
+GSh-23L: 200 rounds at 3,400 rounds/min and 715 m/s, about 3.5 s of firing.
 
 ![The gun: a MiG-21 600 m ahead](shots/mig23/sight_gun.png)
 
@@ -238,7 +238,7 @@ record fires 2 × 1,300 rounds/min at 815 m/s: the 175 rounds last about 4 s.
 3. **The target**: a MiG-21.
 
 **Example**: the MiG-21 is 600 m ahead and closing at 486 kt; the range bar covers about a third of the ring. The MiG
-sits below the pipper: lower the nose until the pipper covers it, then fire a 1 s burst (43 rounds).
+sits below the pipper: lower the nose until the pipper covers it, then fire a 1 s burst (about 57 rounds).
 
 ---
 

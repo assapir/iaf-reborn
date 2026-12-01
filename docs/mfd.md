@@ -838,7 +838,7 @@ Each game page with a real counterpart draws that format; the others are not off
 | 0 NAV, 7 RWR, 9 ADI | not offered | a page set to one of them shows the HSD instead (the route is on the HSD) |
 
 **The frame** (dash-34 figs. 1-26, 1-43): the mnemonics sit by their OSBs, numbered as on the real jet, clockwise
-from the top left (`IafF16Mfd.real_osb`: the game's top 1–5 stay 1–5, bottom 6–10 are 15–11, left 11–15 are 20–16,
+from the top left (`f16_mfd.rs` `real_osb`: the game's top 1–5 stay 1–5, bottom 6–10 are 15–11, left 11–15 are 20–16,
 right 16–20 are 6–10). On every format the bottom row holds:
 - OSB 15 `SWAP`: the left and right MFDs trade formats and pages.
 - OSBs 14, 13, 12: the MFD's three formats, the shown one in an inverse box. Pressing another shows it. Pressing the
@@ -950,8 +950,9 @@ inferred for the Sufa. The logic is `crates/iaf-avionics/src/f16_mfd.rs` (`Mfd::
   MFD's A-G primary the SMS, as the 1998 game shows the stores page for the bombs (inferred: the real jet's come from
   its data cartridge). SWAP trades the current mode's formats.
 - The menu also offers BLANK (OSB 1), RESET (OSB 5, the RESET MENU), DTE (OSB 8) and FLCS (OSB 10), shown on page 11,
-  a page of their own the game's systems never set. HAD, RCCE, TFR and FLIR are not offered: the sim has no HARM
-  targeting system, recce pod, terrain-following mode (avionics-plan.md G12) or navigation FLIR pod.
+  a page of their own the game's systems never set. FLIR (OSB 16) shows with a navigation pod, TFR (OSB 17) with
+  the LANTIRN's (`nav_pod.gd`, modern-iaf/docs/weapons.md §7.4). HAD and RCCE are not offered: the sim has no HARM
+  targeting system or recce pod.
 - The sensor of interest (SOI): one of the HUD, the left MFD or the right MFD; it starts on the left MFD. The SOI MFD
   draws a box inside its edge; an FCR, HSD, TGP or WPN format that is not the SOI reads `NOT SOI` low. A format that
   cannot be the SOI (SMS, TEST, DTE, FLCS, BLANK, RESET, the menu) hands it to the HUD. The cursor keys (Ctrl +
@@ -978,11 +979,11 @@ bullseye is the route's first point, the home base (inferred: the sim's missions
 with a dot, the ownship's bearing and range from it in the lower left. While the HSD is the SOI its cursor (a cross)
 moves on the cursor keys; TMS up (`/`) on a steerpoint makes it the current one.
 
-**SMS.** The A-G page's OSB 2 opens the submode menu down the left from OSB 20, the current one boxed: CCIP, or a GPS
-bomb's PRE / VIS (the release has no CCRP, DTOS, LADD or MAN yet: avionics-plan.md G21 adds them). OSB 7 `PROF1` /
+**SMS.** The A-G page's OSB 2 opens the submode menu down the left from OSB 20, the current one boxed: CCIP, CCRP,
+DTOS, LADD and MAN (`ag_submodes`; the release: modern-iaf/docs/weapons.md §9), or a GPS bomb's PRE / VIS. OSB 7 `PROF1` /
 `PROF2`: each A-G weapon keeps two profiles of release pulses, interval and SGL / PAIR; a profile never set starts as
 a copy of the other, and a weapon selected again brings back its active profile. The GUN page reads `EEGS` (A-A) or
-`STRF` (A-G), as the HUD draws them (also the 1998 game's Real MFDs: until 2026-11-17 they read LCOS / EEGS).
+`STRF` (A-G), as the HUD draws them (also in the 1998 game's Real MFDs).
 
 **TGP** (the Litening pod, station 5 on the chin; modern-iaf/docs/weapons.md §7). The TGP format shows beside the WPN
 (the 1998 rule allows one EO page). Without the pod it reads `NO POD`. With the TGP the SOI:

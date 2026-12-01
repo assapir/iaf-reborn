@@ -590,7 +590,7 @@ Where our port differs from the original. Everything else follows §15 (status i
       weight in kg (a gun pod as one store), the arm the station attach point's lateral position in the model (glTF
       x, F-16 wingtip 4.78 m). A fuel tank counts at its full fuel × the share of the external fuel left
       (`aircraft::tank_share`: the one pool burns the fuel above the internal capacity first, docs/weapons.md "Fuel
-      tanks"), so an empty tank no longer rolls the jet (2026-11-14; before, a tank counted full all flight). The host
+      tanks"), so an empty tank adds no moment. The host
       sends the stores' and the tanks' moments with `set_stores_moment` after every release. The rolling moment is
       `Mₛ · g · n` (n = L / W, the load factor), as a coefficient `Clₛ = Mₛ·g·n / (q·S·b)`.
     * How the jet answers depends on what its stick does (`roll_control`):
@@ -2033,7 +2033,7 @@ The effective stall speed is the g0 speed of the **next** level up (F-16 sea lev
 46 kt). UNCERTAIN: float32/x87 rounding (the check used doubles).
 
 ### 15.10 Mismatches of an earlier port
-An audit of an earlier port found the 17 items of §15.11 (most important first). Each is now ported as the original.
+An audit of an earlier port found the 17 items of §15.11 (most important first). Each is ported as the original.
 Where the original looks wrong, a Better physics option adds the fix (**BP**, §10); the default stays the original.
 The 1 g hold has no item (§10 `flight_path_hold`).
 

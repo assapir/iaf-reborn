@@ -221,14 +221,15 @@ original at every game base, and the bases cannot be moved onto real imagery (im
 
 ### 4.6 Setup step, disk, runtime switch
 
-Built as `tools/setup-cli.sh --imagery <source>` → `iaf-imagery` (GDAL as a setup dependency, COG range reads through
-`/vsicurl/`), layers in `assets/converted/imagery/<id>/` with a manifest that carries the attribution (imagery.md §2,
+Built as `tools/setup-cli.sh --imagery <source>` → `iaf-imagery` (GDAL as a setup dependency; the WorldCover COGs
+downloaded whole into `assets/source/imagery/sentinel2/`, read by range through `/vsicurl/` when the disk has no room),
+layers in `assets/converted/imagery/<id>/` with a manifest that carries the attribution (imagery.md §2,
 §7). Nothing is committed; the user downloads the data. Disk: imagery.md §7 and §8 (measured).
 
 Runtime (imagery.md §5): Graphics → MORE "Imagery Israel" / "Imagery outside Israel"; terrain.gd takes a node's
 colour from the picked layer when the layer has it. Geometry already splits to L2 everywhere (`GEOM_MIN_LEVEL`), and
-heights are untouched. The credits roll the attribution: "Contains modified Copernicus Sentinel data 2021; ESA
-WorldCover project / VITO (CC BY 4.0)" (+ Copernicus DEM and OSM when used).
+heights are untouched. The credits roll the attribution: "Contains modified Copernicus Sentinel data (2021) processed by
+ESA WorldCover consortium; ESA WorldCover project 2021 (CC BY 4.0)".
 
 ### 4.7 Open questions
 
