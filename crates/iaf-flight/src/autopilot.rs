@@ -1962,6 +1962,13 @@ const OVERHEAD_LEVEL_S: f32 = 10.0;
 /// the initial first, m (inferred: about a 300 kt turn's two radii at 60° of bank).
 const OVERHEAD_JOIN_M: f64 = 3000.0;
 
+/// The overhead's final aims its glide path this far down the runway past the lineup, m (inferred: the flare's float
+/// then keeps every load inside the course's `touchdown_distance` Above, 0-300 m past the runway's start (the lineup),
+/// modern-iaf/data/training/course.json; test `overhead_pattern_laden_over_hills`: 115-275 m clean to 2 t of stores).
+/// Aimed at the lineup the Barak with its bombs touched Ramat David's ground 2 m above the runway 10 m short of it: a
+/// crash on the rough ground (ground_attack.night, 2026-12-01); at 150 m the 2 t jet floated to 330 m.
+const OVERHEAD_AIM_M: f64 = 100.0;
+
 /// The overhead's turns' bank on the 6-DoF, deg (inferred): the downwind's spacing ([`overhead_side`]) and the
 /// load factor the turns' speed allows for ([`turn_onto`]).
 const OVERHEAD_BANK: f32 = 40.0;
@@ -3790,6 +3797,16 @@ impl Landing {
         if self.player { self.flare } else { self.six }
     }
 
+    /// The final's aim point: the lineup, and on the overhead [`OVERHEAD_AIM_M`] down the runway from it.
+    fn aim(&self) -> Vec3 {
+        let l = self.pts[4];
+        if !self.overhead {
+            return l;
+        }
+        let (s, c) = ((self.rn as f64).sin(), (self.rn as f64).cos());
+        Vec3::new(l[0] + s * OVERHEAD_AIM_M, l[1] + c * OVERHEAD_AIM_M, l[2])
+    }
+
     /// The child list of LandingCL (ctor `5c6370`): CH1, CA1, LW1, KA1, CH2, CA2, LW2, KA2, CH3, CA3, KA3, CH4,
     /// [CA4: C-130], CH5, FinalApproach, StopPlane, TaxiCL (to park), ParkInHangar.
     fn legs(&self, c130: bool, cfg: &Config) -> Vec<Leg> {
@@ -3965,7 +3982,7 @@ impl Landing {
                     // path law then dived at 9 m/s and its sink still swung ±2 m/s at the flare (the Barak with two
                     // full tanks touched at 4.9 m/s, 2026-12-01).
                     |j| {
-                        let (p, t) = (pt[j], pt[4]);
+                        let (p, t) = (pt[j], self.aim());
                         let d = dist2(pos, p[0], p[1]).max(300.0) + dist2(p, t[0], t[1]);
                         ((t[2] - pos[2]) as f32).atan2(d as f32)
                     },
@@ -4006,7 +4023,8 @@ impl Landing {
                 // Adir at Nevatim, whose runway falls past the lineup, rolled to a stop still on the final, 10 m off
                 // the lineup point): the wheels on the ground end the final too.
                 let down = self.overhead && v.on_ground;
-                if early || down || dist2(pos, pt[4][0], pt[4][1]) < r {
+                let aim = self.aim();
+                if early || down || dist2(pos, aim[0], aim[1]) < r {
                     l.out.rudder = Some(0.0);
                     Leaf::Done
                 } else {
@@ -4070,10 +4088,10 @@ impl Landing {
         Leaf::Run
     }
 
-    /// FinalApproachCL `5d4c50`: the 6° glide path to the lineup.
+    /// FinalApproachCL `5d4c50`: the 6° glide path to the lineup (the overhead's: to [`Landing::aim`]).
     fn final_approach(&mut self, l: &mut Laws, vmin1: f32) {
         let v = l.v;
-        let p5 = self.pts[4];
+        let p5 = self.aim();
         let d = v.pos - p5;
         let (s, c) = ((self.rn as f64).sin(), (self.rn as f64).cos());
         let glide = if v.final_speed.is_some() { REAL_FINAL.1 } else { 6.0 };

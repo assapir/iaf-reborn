@@ -629,12 +629,15 @@ fn overhead_pattern_joined_fast() {
 #[test]
 fn overhead_pattern_laden_over_hills() {
     // The training sweep's Barak (2026-12-01): two full 370-gal tanks, Ramat David's ground (a 58 m hill under the base
-    // turn, the ground rising to 12 m above the runway 2 km short of it, hills of 900 m to the north) and the game's ×4
+    // turn, the ground 2 m above the runway at its threshold and rising to 12 m 1.25 km short of it, as the sweep's
+    // recordings measured it, hills of 900 m to the north) and the game's ×4
     // time (the autopilot ticks once per four 1/60 s steps). It flies the overhead from 12 km out on the centreline
     // (lesson pattern.first_flight), from a join abeam the initial at 443 kt heading 005 at idle (ground_attack.night)
     // and from its initial's turn begun 35 km north of the field (ground_attack.check). Each lands under the gear's
     // 3.05 m/s, and the initial's turn holds its height within 60 m and 150 m over the
-    // ground. Before: the short final began level above the path
+    // ground, and touches down on the runway within 300 m of the lineup (the course's touchdown_distance Above; aimed at
+    // the lineup the laden Barak touched the ground 10 m short of it in ground_attack.night). Before: the short final
+    // began level above the path
     // and its sink still swung at the flare (3.1 m/s here, 4.9 in the game), the turn abeam lost 138 m at 77° of bank,
     // and the turn in the north flew level into the hills.
     use iaf_flight::airbase::Airbase;
@@ -655,7 +658,7 @@ fn overhead_pattern_laden_over_hills() {
     let ground = |x: f64, y: f64| -> f32 {
         let (a, r) = frame(x, y);
         let hill = 58.0 * (-((a + 3300.0).powi(2) + (r + 500.0).powi(2)) / (2.0 * 600.0f64.powi(2))).exp();
-        let rise = if a < 0.0 && r.abs() < 600.0 { (-a * 0.006).min(12.0) } else { 0.0 };
+        let rise = if a < 0.0 && r.abs() < 600.0 { (2.0 - a * 0.008).min(12.0) } else { 0.0 };
         let north = if r > 38_000.0 { 900.0 - z } else { 0.0 };
         (z + hill.max(rise).max(north)) as f32
     };
@@ -667,7 +670,7 @@ fn overhead_pattern_laden_over_hills() {
         ("north", at(-12_267.0, 35_126.0, 829.0), 10.9, 229.0, at(-12_541.0, 36_088.0, 829.0)),
     ];
     for (join, position, hdg, speed, end) in joins {
-        for stores in [0.0, 850.0] {
+        for stores in [0.0, 850.0, 2000.0] {
             let h = hdg.to_radians();
             let v = Vec3::new(h.sin() * speed, h.cos() * speed, 0.0);
             let st = Start { position, heading: h as f32, velocity: v, ..start() };
@@ -684,7 +687,7 @@ fn overhead_pattern_laden_over_hills() {
             ap.player_flare = true;
             ap.player_mode(&mut fm, 2, 0);
             // In the initial's turn: the height under the lower of the join's and the initial's, and over the ground.
-            let (mut last_sink, mut touch, mut low, mut agl) = (0.0, None, f64::MAX, f64::MAX);
+            let (mut last_sink, mut touch, mut low, mut agl, mut along) = (0.0, None, f64::MAX, f64::MAX, 0.0);
             for _ in 0..1500 * 15 {
                 let landing = ap.stage().starts_with("landing");
                 ap.step(&mut fm, &ground);
@@ -704,6 +707,7 @@ fn overhead_pattern_laden_over_hills() {
                 }
                 if s.on_ground {
                     touch = (ap.phase() == Some(14)).then_some(last_sink);
+                    along = frame(s.position.x, s.position.y).0;
                     break;
                 }
                 last_sink = -s.velocity[2];
@@ -711,10 +715,11 @@ fn overhead_pattern_laden_over_hills() {
             let sink = touch.unwrap_or_else(|| panic!("{join} {stores}: touched down on the runway"));
             println!(
                 "{join}, {stores} kg of stores: the initial's turn {low:.0} m, {agl:.0} m over the ground; touchdown sink \
-                 {sink:.2} m/s"
+                 {sink:.2} m/s, {along:.0} m past the lineup"
             );
             assert!(low > -60.0 && agl > 150.0, "{join} {stores}: the initial's turn {low:.0} m, {agl:.0} m up");
             assert!(sink < 3.05, "{join} {stores}: sink {sink:.2} m/s");
+            assert!(along > 0.0 && along < 300.0, "{join} {stores}: touchdown {along:.0} m past the lineup");
         }
     }
 }

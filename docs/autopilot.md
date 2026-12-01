@@ -242,7 +242,8 @@ the point (sent home from a route's end at cruise speed) would circle it for goo
 level turns bank at most 60° onto the initial's line and 80° in the break, fly back to their line's height over 10 s
 of flight (`OVERHEAD_LEVEL_S`) and keep the circuit's floor, 150 m over the ground ahead. The base turn descends
 toward the lineup by way of the roll-out point, so it rolls out descending on about the 3° path, and the overhead's
-final flies the circuit's path law (`Laws::pitch_path`) in place of the original pitch law. The flare of the
+final flies the circuit's path law (`Laws::pitch_path`) in place of the original pitch law, on a path aimed 100 m
+down the runway past the lineup (`OVERHEAD_AIM_M`; the base turn's descent and the final's end aim there too). The flare of the
 overhead's final flies to the runway's height, as an AI jet's on the 6-DoF.
 
 **Ours, the circuit's side (Modern IAF's bases).** The original's circuit and the overhead turn left. A base whose

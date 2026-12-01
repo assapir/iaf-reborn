@@ -947,9 +947,12 @@ circuit side (§14.1). The steps keep the circuit's numbers (`ap_landing_step`):
 The turns fly the circle through the jet that meets the line of the next leg, at most 60° of bank onto the initial's
 line, 80° in the break and 60° in the base turn, on a runway of any heading. The level turns fly back to their line's
 height over 10 s of flight and never below 150 m over the ground ahead (the original circuit's floor): at 420 kt and
-idle an 80° turn onto the initial's line sank at up to 40 m/s. The base turn descends toward the lineup by way of the
+idle an 80° turn onto the initial's line sank at up to 40 m/s. The base turn descends toward the final's aim point by way of the
 roll-out point, so it rolls out descending on about the 3° path; the final flies the circuit's path law (the g that
-closes the path's error over 5 s) and its flare flies to the runway's height, not the ground under the jet. With the
+closes the path's error over 5 s) and its flare flies to the runway's height, not the ground under the jet. The final's
+3° path aims 100 m down the runway past the lineup (`OVERHEAD_AIM_M`, inferred), so the flare's float puts every load
+inside the course's `touchdown_distance` Above (0–300 m past the runway's start, the lineup): aimed at the lineup, the Barak with its
+bombs touched Ramat David's ground 2 m above the runway 10 m short of it, a crash on the rough ground (2026-12-01). With the
 original pitch law the 1 NM final's sink swung ±2 m/s up to the flare, and over Ramat David's rising ground short of
 the runway a Barak with two full tanks touched at 4.9 m/s (2026-12-01). Tried and dropped then (the laden Barak over Ramat David's
 ground): the flare's sum kept from going negative or from learning against the sink's error (3.7–3.8 m/s), the
@@ -1012,9 +1015,10 @@ Ramon on the player's autopilot (the Sufa also with full fuel and 2 t of stores)
 half and at full fuel), from 12 km out on the centreline. Each flies the steps in order, breaks over the touchdown
 zone, lowers the gear under 300 kt, flies the downwind to the left (the three bases' take-off ends are left-hand), rolls out on final 1.5–2.5 km out at 100–155 m,
 and lands at 1.0–2.4 m/s of sink, stopping on the runway. `overhead_pattern_laden_over_hills`: the Barak with two full
-tanks at Ramat David over a hill under the base turn, ground rising 12 m short of the runway and hills to the north,
-at the game's ×4 time, joined on the centreline, abeam the initial at 443 kt and 35 km north of it; it lands at
-1.7–2.1 m/s and its initial's turn holds its height within 35 m and 150 m over the ground.
+tanks at Ramat David over a hill under the base turn, the ground 2 m above the runway at its threshold and rising to
+12 m short of it, and hills to the north, at the game's ×4 time, clean, with 850 kg and with 2 t of stores, joined on
+the centreline, abeam the initial at 443 kt and 35 km north of it; it lands at 1.0–2.2 m/s, 115–275 m past the
+lineup, and its initial's turn holds its height within 35 m and 150 m over the ground.
 `modern-iaf/tests/test_instructor_demo.gd` (the Sufa's demonstration: the lines, the steps in order, the stick and the
 throttle moving, stopped on the runway) and `test_instructor_lead.gd` (the Adir's chase within 400 m after 60 s, then
 the lead's steps and its landing at Nevatim).
