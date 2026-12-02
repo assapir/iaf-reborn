@@ -289,7 +289,8 @@ user, 28 Nov 2026: "Aggressors first, enemy types later").
 
 At the range (§1), with its SAM sites.
 
-1. **The RWR and countermeasures:** reading the threat display, chaff and flares against a SAM.
+1. **The RWR and countermeasures:** reading the threat display, chaff, flares and the turn to 3 or 9 o'clock
+   against a SAM's launch.
 2. **Defeat a SAM:** the notch and terrain masking.
 3. **Strike a SAM site:** find the site with the RWR and the jet's sensors, stay outside its reach or behind
    terrain, and destroy it with GPS bombs. No jet in the sim carries an anti-radiation missile: the IAF strikes air

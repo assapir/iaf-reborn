@@ -1672,6 +1672,15 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
   6 km. A straight run from Nevatim to the bull passes about 5 km (slant) from the site, inside that range for about
   4 km only, so a launch would hang on a thin margin and a short window (inferred). Each loaded external station adds
   0.5 m² ([../../docs/ai.md](../../docs/ai.md) §15.2), which brings the track range to about 13 km.
+- **Lesson 8.1's defence:** at a launch, chaff and flares at once (graded by `countermeasure_time`), a hard turn that
+  puts the site at 3 or 9 o'clock, chaff each second as the missile closes until it has passed, then that heading held
+  until the jet is out of the site's reach. On the beam the Tor's pulse-Doppler radar loses the jet (`site.rs`
+  `sees_clear`), and a chaff bundle's chance is highest there (`ecm.rs` `decoy_chance`: 0.4 on the beam, 0.4 × 0.2
+  flying at the site or away from it, against the 9M331's rejection of 0.8). A hit fails the lesson (`training.rs`
+  `hard_fail`). Flown by the test, the defence met one salvo of two missiles and no hit in every run; a jet that flew
+  on at the site was hit, and so was one that circled the site or turned its tail to it inside its reach (a second
+  salvo, a chaff bundle's chance 0.1 to 0.2). The launch comes about 10 km from the site and 12 km before steerpoint
+  1, so the instructor's `range` call teaches the defence in the climb (`alt:3000`).
 - **The countermeasure key** (lesson 8.1): the recorder writes `countermeasure` when the player presses chaff (Insert),
   flare (Delete), the CMS forward (P, the program) or right (Y, consent), whether or not a decoy leaves
   ([../../docs/blackbox.schema.json](../../docs/blackbox.schema.json)).
@@ -1682,7 +1691,9 @@ bases). No target of the range's own is graded. Each ends `parked`, `engine_off`
 `modern-iaf/tests/test_course_range_lessons.gd` checks both phases' content for each jet, loads
 every lesson, writes recorded events (a strafe pass over the range; a site's part in sight, then destroyed) and checks
 their items graded, a dive release's items present (the test's airborne start flies level, so the dive's figures are
-checked by `the_air_to_ground_items_read_the_passes`), and opens lessons 5.1 and 8.1 on the lesson screen in both languages.
+checked by `the_air_to_ground_items_read_the_passes`), flies lesson 8.1's engagement (`_countermeasure`: from 60 km on the autopilot to a real launch, then the defence
+above by the stick) with no hit on the jet, and opens lessons 5.1 and 8.1 on the lesson screen in both languages. The
+decoy roll is random (`randf`): `-- --runs N` flies only that engagement N times per jet and prints its rate.
 `cargo test -p iaf-tools --lib the_air_to_ground_items_read_the_passes the_threat_items_read_the_sites
 the_countermeasure_time_reads_the_keys check_ride_5 check_ride_8 a_mission_picks_the_ranges_sites`.
 

@@ -213,8 +213,8 @@
         ],
         "target": [
           {
-            "en": "After this lesson you can read the threat display, tell a search from a lock and a launch, and drop chaff and flares against a launch, with no hit from the site.",
-            "he": "בסיום התרגול הזה תדעו לקרוא את צג האיומים, להבחין בין סריקה, נעילה ושיגור, ולשחרר מוץ ונורים מול שיגור, תוך אפס פגיעות מהאתר."
+            "en": "After this lesson you can read the threat display, tell a search from a lock and a launch, and defeat a launch with chaff, flares and a hard turn that puts the site at 3 or 9 o'clock, with no hit from the site.",
+            "he": "בסיום התרגול הזה תדעו לקרוא את צג האיומים, להבחין בין סריקה, נעילה ושיגור, ולהתגונן מפני שיגור במוץ, בנורים ובפנייה חדה שמביאה את האתר לשעה 3 או 9, תוך אפס פגיעות מהאתר."
           }
         ],
         "enemy": [
@@ -263,16 +263,16 @@
             "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1 במטווח עובדה."
           },
           {
-            "en": "Fly to steerpoint 1 and watch the threat display, the round RWR scope left of the HUD, on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle and the launch tone. At a launch drop chaff ({key:70}) and flares ({key:71}), then fly on through steerpoint 1 and out. MASTER ARM stays at OFF.",
-            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, הצג העגול משמאל ל-HUD: סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב וצליל שיגור. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}) ולהמשיך דרך נקודת ציון 1 החוצה. MASTER ARM נשאר ב-OFF.",
+            "en": "Fly to steerpoint 1 and watch the threat display, the round RWR scope left of the HUD, on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle and the launch tone. At a launch drop chaff ({key:70}) and flares ({key:71}) at once and turn hard until the site is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. As the missile closes, drop chaff each second until it has passed; then hold that heading until out of the site's reach. MASTER ARM stays at OFF.",
+            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, הצג העגול משמאל ל-HUD: סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב וצליל שיגור. בשיגור יש לשחרר מיד מוץ ({key:70}) ונורים ({key:71}) ולבצע פנייה חדה עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. כשהטיל מתקרב יש לשחרר מוץ בכל שנייה עד שיחלוף, ואחר כך להחזיק את הכיוון עד היציאה מטווח האתר. MASTER ARM נשאר ב-OFF.",
             "jets": [
               "f16d",
               "f16i"
             ]
           },
           {
-            "en": "Fly to steerpoint 1 and watch the threat display, the TWD ({key:113}), on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle. At a launch drop chaff ({key:70}) and flares ({key:71}), then fly on through steerpoint 1 and out. MASTER ARM stays at OFF.",
-            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, ה-TWD ({key:113}): סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}) ולהמשיך דרך נקודת ציון 1 החוצה. MASTER ARM נשאר ב-OFF.",
+            "en": "Fly to steerpoint 1 and watch the threat display, the TWD ({key:113}), on the way in: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle. At a launch drop chaff ({key:70}) and flares ({key:71}) at once and turn hard until the site is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. As the missile closes, drop chaff each second until it has passed; then hold that heading until out of the site's reach. MASTER ARM stays at OFF.",
+            "he": "יש לטוס לנקודת ציון 1 ולעקוב בדרך אחרי צג האיומים, ה-TWD ({key:113}): סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב. בשיגור יש לשחרר מיד מוץ ({key:70}) ונורים ({key:71}) ולבצע פנייה חדה עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. כשהטיל מתקרב יש לשחרר מוץ בכל שנייה עד שיחלוף, ואחר כך להחזיק את הכיוון עד היציאה מטווח האתר. MASTER ARM נשאר ב-OFF.",
             "jets": [
               "f35i"
             ]
@@ -320,11 +320,11 @@
           "he": "יש להמריא ולטוס לנקודת ציון 1 במטווח"
         },
         {
-          "en": "Read the threat display; chaff and flares at a launch",
-          "he": "יש לקרוא את צג האיומים ולשחרר מוץ ונורים בשיגור",
+          "en": "Read the threat display; at a launch, chaff and flares and the site at 3 or 9 o'clock",
+          "he": "יש לקרוא את צג האיומים; בשיגור, מוץ ונורים והאתר בשעה 3 או 9",
           "wait": {
-            "en": "steerpoint 1 passed",
-            "he": "נקודת ציון 1 נחצתה"
+            "en": "the jet out of Site 2's reach",
+            "he": "המטוס מחוץ לטווח אתר 2"
           }
         },
         {
@@ -390,12 +390,12 @@
         {
           "id": "range",
           "when": [
-            "steerpoint:1"
+            "alt:3000"
           ],
           "lines": [
             {
-              "en": "We're inside Site two's reach. A square round its symbol means it has locked us; a flashing circle means a launch. At a launch, chaff and flares, and we fly on through and out.",
-              "he": "אנחנו בטווח של אתר 2. ריבוע סביב הסמל שלו: הוא ננעל עלינו; עיגול מהבהב: שיגור. בשיגור נשחרר מוץ ונורים ונמשיך דרך הנקודה החוצה."
+              "en": "Site two will see us on the way to the range. A square round its symbol means it has locked us; a flashing circle means a launch. At a launch, chaff and flares, and a hard turn to put the site at our three or nine o'clock. As the missile closes, chaff each second until it has passed, then we hold that heading until we're out of the site's reach.",
+              "he": "אתר 2 יראה אותנו בדרך למטווח. ריבוע סביב הסמל שלו: הוא ננעל עלינו; עיגול מהבהב: שיגור. בשיגור נשחרר מוץ ונורים ונבצע פנייה חדה עד שהאתר יהיה בשעה 3 או 9. כשהטיל מתקרב נשחרר מוץ בכל שנייה עד שיחלוף, ואז נחזיק את הכיוון עד שנצא מטווח האתר."
             }
           ]
         },

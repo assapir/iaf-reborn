@@ -10,14 +10,18 @@
 #   site's part in sight for a moment, then destroyed: `sam_hits`, `inside_sam_reach`, `sam_site_destroyed` at least
 #   Average; lesson 8.1 flown as briefed from 60 km out: Site 2 silent, switched on as the jet nears (range.gd), its
 #   launch at the jet, then the chaff key pressed through the key table (terrain_view.gd `_command`): its
-#   `countermeasure` event recorded and `countermeasure_time` at least Average;
+#   `countermeasure` event recorded and `countermeasure_time` at least Average; then the briefed defence flown by the
+#   stick (the site at 3 or 9 o'clock, chaff as the missile closes, out of the site's reach) and no hit on the jet;
 # - the front end: lessons 5.1 and 8.1 open their briefing with every section and graded item, in both languages.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_course_range_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
+#     [-- --runs N: lesson 8.1's engagement only, flown N times per jet, its rate of runs with no hit]
 extends "res://tests/test_course_air_to_air.gd"
 
 const GA := "ground_attack"
 const THREATS := "threats"
+## Lesson 8.1's runs flown with no hit on the jet (`--runs N` flies the engagement N times: the decoy roll is random).
+var _survived := 0
 
 
 func run() -> void:
@@ -28,8 +32,15 @@ func run() -> void:
 	settings().language = "en"
 	var args := OS.get_cmdline_user_args()
 	var only := args[args.find("--jet") + 1] if args.has("--jet") else ""
+	var runs := int(args[args.find("--runs") + 1]) if args.has("--runs") else 0
 	for unit in UNITS:
 		if only != "" and unit != only:
+			continue
+		if runs > 0:
+			for _r in runs:
+				await _countermeasure(unit)
+			print("%s rwr: %d of %d runs with no hit" % [unit, _survived, runs])
+			_survived = 0
 			continue
 		var course = JSON.parse_string(IafTraining.course(unit))
 		for phase in [GA, THREATS]:
@@ -44,6 +55,9 @@ func run() -> void:
 			await _pass(unit, "strafe", ["strafe_hits"])
 			await _site(unit)
 			await _countermeasure(unit)
+	if runs > 0:
+		Engine.time_scale = 1.0
+		return
 	await _screens()
 	Engine.time_scale = 1.0
 
@@ -60,7 +74,7 @@ func _ga_content(unit: String, le: Dictionary) -> void:
 		if p.has("diagram") and not p.diagram in named:
 			named.append(p.diagram)
 	var diagrams: Dictionary = le.get("diagrams", {}) if le.get("diagrams") is Dictionary else {}
-	# 8.1 teaches the threat display, no manoeuvre: no diagram.
+	# 8.1's turn to 3 or 9 o'clock is drawn in 8.2 (`sam_masking`): no diagram of its own.
 	var drawn: bool = named.size() > 0 or String(le.key) == "threats.rwr"
 	check(drawn and named.all(func(d): return diagrams.has(d)), "%s: its diagrams %s" % [what, named])
 	var check_ride := String(le.kind) == "check"
@@ -179,8 +193,8 @@ func _site(unit: String) -> void:
 
 ## Lesson 8.1 flown as briefed: the jet 60 km out on the way to the bull at 3,600 m on the autopilot; Site 2 stands
 ## silent until the jet is within its switch-on range (range.gd `_switch_on`), then launches at the jet; the chaff key
-## (command 68) pressed 1 s after the launch; the recording holds the key's `countermeasure` event and
-## `countermeasure_time` is graded.
+## (command 68) and the flare key (69) pressed 1 s after the launch; the recording holds the key's `countermeasure`
+## event and `countermeasure_time` is graded. Then the briefed defence (`_defend`) and no hit on the jet.
 func _countermeasure(unit: String) -> void:
 	var what := "%s rwr" % unit
 	var tv := await _start("%s_%s_rwr" % [unit, THREATS], true)
@@ -228,9 +242,17 @@ func _countermeasure(unit: String) -> void:
 			on_at = Vector2(w.x, w.y).distance_to(site)
 	check(on_at > 20000.0 and on_at <= 37600.0, "%s: Site 2 switched on %.0f m from the jet" % [what, on_at])
 	check(tv.weapons.rwr.any_launch(), "%s: Site 2 launched at the jet (%.0f s)" % [what, tv._sim_time - t0])
+	var launched_at: Vector3 = tv.player_world()
 	await fly(tv, 1.0)
 	tv._command([68, 0, 0])
+	tv._command([69, 0, 0])
 	await fly(tv, 1.0)
+	var bull_km := Vector2(launched_at.x, launched_at.y).distance_to(bull) / 1000.0
+	var site_km := Vector2(launched_at.x, launched_at.y).distance_to(site) / 1000.0
+	print("%s: the launch %.1f km from the site, %.1f km from the bull" % [what, site_km, bull_km])
+	if not await _defend(tv, site, what):
+		check(false, "%s: no hit on the jet through the engagement (a hit ended the flight)" % what)
+		return
 	var rec := FileAccess.get_file_as_string(tv._log.get_path_absolute())
 	check('"event":"countermeasure","input":"chaff"' in rec, "%s: the chaff key's countermeasure event recorded" % what)
 	var d: Dictionary = addon.score()
@@ -241,7 +263,86 @@ func _countermeasure(unit: String) -> void:
 	check(
 		String(x.get("grade", "")) in GOOD, "%s: countermeasure_time %s (%s)" % [what, x.get("grade"), x.get("flown")]
 	)
+	var hit: bool = '"event":"hit"' in rec or "damage" in d.get("reasons", [])
+	_survived += 0 if hit else 1
+	check(not hit, "%s: no hit on the jet through the engagement (%s)" % [what, d.get("reasons", [])])
 	Engine.time_scale = 1.0
+
+
+## Lesson 8.1's defence as briefed, flown by the stick (a held test stick, terrain_view.gd scripted_stick; beyond ±51 %
+## the autopilot goes off): while a missile flies at the jet, a hard turn the short way to put the site at 3 or 9
+## o'clock, and chaff each second once a missile is within 3 km or its last 6 s (ecm.rs WINDOW_S); with none in the
+## air, that heading held straight on until the jet is out of the site's reach (14 km: the Tor's 12 km and a margin).
+## At most 200 s. False when a hit ended the flight.
+func _defend(tv: Node, site: Vector2, what: String) -> bool:
+	Engine.time_scale = 2.0
+	var w = tv.weapons
+	var me := String(w._me().get("key", ""))
+	var seen := {}
+	var last_chaff := -INF
+	var t0: float = tv._sim_time
+	var held := NAN  # the heading held once no missile flies at the jet
+	while true:
+		if not is_instance_valid(tv):
+			print("%s: the flight ended, %d missiles at the jet" % [what, seen.size()])
+			Engine.time_scale = TIME_SCALE
+			return false
+		if tv._sim_time - t0 > 200.0:
+			var q: Vector3 = tv.player_world()
+			check(
+				false,
+				"%s: out of the site's reach in 200 s (%.1f km)" % [what, site.distance_to(Vector2(q.x, q.y)) / 1000.0]
+			)
+			break
+		var p: Vector3 = tv.player_world()
+		var to_site := site - Vector2(p.x, p.y)
+		var inbound: Array = w.missiles.filter(func(m): return not m.ended and String(m.target_key) == me)
+		for m in w.missiles:
+			if String(m.target_key) == me or seen.has(m):
+				seen[m] = String(m.target_key)
+		if inbound.is_empty() and to_site.length() > 14000.0:
+			break
+		var st: Dictionary = tv.flight.state()
+		var hdg := float(st.heading)
+		var brg := rad_to_deg(atan2(to_site.x, to_site.y))
+		var a := wrapf(brg + 90.0 - hdg, -180.0, 180.0)
+		var b := wrapf(brg - 90.0 - hdg, -180.0, 180.0)
+		var err := a if absf(a) < absf(b) else b
+		if inbound.is_empty() and absf(err) < 10.0 and is_nan(held):
+			held = hdg
+		if not inbound.is_empty():
+			held = NAN
+		if not is_nan(held):
+			err = wrapf(held - hdg, -180.0, 180.0)
+		var bank := clampf(err * 4.0, -80.0, 80.0)
+		var pull := 0.9 if absf(err) > 10.0 else clampf((2.0 - float(st.pitch)) * 0.05, -0.3, 0.5)
+		tv.scripted_stick = Vector2(clampf((bank - float(st.roll)) * 0.04, -1.0, 1.0), pull)
+		var tgo := INF
+		var near := INF
+		for m in inbound:
+			var los: Vector3 = p - m.position(w.now)
+			var close: float = (m.velocity(w.now) - w.own().vel).dot(los.normalized())
+			near = minf(near, los.length())
+			if close > 0.0:
+				tgo = minf(tgo, los.length() / close)
+		if (tgo < 6.0 or near < 3000.0) and tv._sim_time - last_chaff >= 1.0:
+			var o: Dictionary = w.own()
+			var jet := {"pos": o.pos, "vel": o.vel, "ab": int(st.get("afterburner", 0)) > 0, "g": float(st.g)}
+			var ps := inbound.map(func(m): return snappedf(m.decoy_chance(false, false, w.now, jet), 0.01))
+			print(
+				(
+					"%s: chaff at %.1f km, %.1f s to go, %.1f g, the chance %s"
+					% [what, near / 1000.0, tgo, float(st.g), ps]
+				)
+			)
+			tv._command([68, 0, 0])
+			last_chaff = tv._sim_time
+		await process_frame
+	tv.scripted_stick = null
+	var decoyed := seen.values().filter(func(k): return String(k).begins_with("decoy:")).size()
+	print("%s: %d missiles at the jet, %d decoyed, %.0f s" % [what, seen.size(), decoyed, tv._sim_time - t0])
+	Engine.time_scale = TIME_SCALE
+	return true
 
 
 ## Lesson 5.1's and 8.1's briefings on the lesson screen, in English and Hebrew: every section and graded item.
