@@ -12,9 +12,10 @@
 # debrief page in English and Hebrew and the record's lesson. SWEEP_KEEP: a folder the recordings are copied to;
 # SWEEP_ROTATE: the back stick at the rotation speed (default 1, a firm pull). The radio calls the lesson's next
 # instructor call waits on (`called:`, the tower's and the AWACS') are made as they come, and the chaff and flare keys
-# at a missile launched at the jet (the RWR's launch flag); a wingman's lesson (start.seat
-# past 1) is started and shut down on its spot (test_formation_lessons.gd flies it end to end).
-extends "res://tests/test_course_lessons.gd"
+# at a missile launched at the jet (the RWR's launch flag); in lesson 8.1 the briefed defence is then flown
+# (test_course_range_lessons.gd _defend) and home from there; a wingman's lesson (start.seat past 1) is started and shut
+# down on its spot (test_formation_lessons.gd flies it end to end).
+extends "res://tests/test_course_range_lessons.gd"
 
 const NavTest := preload("res://tests/test_lessons_navigation.gd")
 const MAX_TIME_SCALE := 4.0  # the game's highest time compression (terrain_view.gd _time_compress)
@@ -28,6 +29,7 @@ var _tv: Node  # the flight flown now (_guard)
 var _lang := "en"  # the flight's language (SWEEP_LANG)
 var _calls := []  # the lesson's calls of this jet (_radio: the radio call the first unsaid one waits on)
 var _launched := false  # a missile launched at the jet is on the RWR (_countermeasures)
+var _key := ""  # the lesson flown now (_sweep)
 
 
 func run() -> void:
@@ -55,6 +57,7 @@ func run() -> void:
 func _sweep(jet: String, airframe: String, le: Dictionary, secs: float) -> void:
 	var key := String(le.key)
 	var what := "%s %s" % [jet, key]
+	_key = key
 	settings().language = _lang
 	_live = []
 	_timeline = []
@@ -348,6 +351,9 @@ func _air(tv: Node, secs: float, home: Vector2) -> void:
 		if on_last and Vector2(w.x, w.y).distance_to(last) < 3000.0 and tv._sim_time - t0 > 60.0:
 			break
 		await _tick(tv)
+		if _key == "threats.rwr" and _launched and is_instance_valid(tv):
+			await _defence(tv)
+			break
 	if not is_instance_valid(tv) or tv.crashed or tv.flight.state().on_ground:
 		return
 	var f = tv.flight
@@ -376,6 +382,21 @@ func _air(tv: Node, secs: float, home: Vector2) -> void:
 	f.ap_set_overhead(false)
 	f.ap_engage(0, 0)
 	await _watch(tv, 20.0)  # the calls after the landing
+
+
+## Lesson 8.1's defence at the launch, as briefed (test_course_range_lessons.gd _defend: a hard turn to put the site
+## at 3 or 9 o'clock, chaff each second as the missile closes, that heading held out of the site's reach); the way home
+## from there (_air).
+func _defence(tv: Node) -> void:
+	var rg: Node = tv.addon.get_node_or_null("Range")
+	if rg == null or rg.spec.sites.is_empty():
+		return
+	var at: Array = rg.spec.sites[0].at
+	_timeline.append("%d defence" % int(tv._sim_time))
+	var ok: bool = await _defend(tv, Vector2(float(at[0]), float(at[1])), _key)
+	if is_instance_valid(tv):
+		_timeline.append("%d out of reach %s" % [int(tv._sim_time), ok])
+		Engine.time_scale = MAX_TIME_SCALE  # _defend ends at TIME_SCALE: the way home compressed again
 
 
 ## Taxied along `path` to the parking spot `spot`, then the card worked to its end: the shutdown (test_course_lessons.gd
