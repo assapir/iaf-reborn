@@ -1218,8 +1218,9 @@ How it is drawn:
   (0.5) instead of reading it; past 12 km (`FAR_LIGHT`) the light toward the sun takes four steps (120 m, growing
   2.5×: the same 3 km reach) with the detail on the first only.
 - **Temporal reprojection**: each frame's ray start is jittered (interleaved gradient noise, shifted by the golden
-  ratio each frame) and blended 25 % into the last frames' result where the same cloud point was in the last frame;
-  refused off screen or where the scene's depth there changed by more than 5 % (something moved in front). The
+  ratio each frame) and blended 25 % into the last frames' result where the same cloud point was in the last frame:
+  bilinear over the four history pixels around that point, only those whose scene depth matches this pixel's within
+  5 % (a pixel under a jet holds no cloud); refused off screen or where none matches (something moved in front). The
   whole history is dropped (every pixel marches afresh) where it would show other clouds or another light: the
   camera moved more than 500 m since the last march (another jet's view, a mission's start), the sun turned by more
   than 2°, or the layer's coverage, extinction or kind changed (the rain set).
@@ -1263,6 +1264,10 @@ Tried and dropped (2026-10-30):
 - A 14 km shape tile at coverage 0.42: one grey sheet over half the sky, no separate cumulus.
 - The temporal history kept where the current ray had nothing to march (the scene in front of the layer): a veil
   of the deck stayed over the jet in front of it. Now such a pixel takes the current frame alone.
+- The history read bilinear over all four pixels around the point, the depth tested at the nearest only (tried until
+  2026-12-02): the pixels under a moving jet (cleared: no cloud) were filtered into the cloud beside it, lightening it,
+  and the blend fed on the result frame after frame: bright streaks trailing a low four-ship against a dark cloud
+  base (the promotional short's low pass). The depth test now weighs each of the four.
 - One effect and quad for every camera of the world: a screenshot helper's own viewport drew the flight view's
   clouds over its picture.
 

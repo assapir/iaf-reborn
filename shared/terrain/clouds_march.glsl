@@ -196,19 +196,39 @@ float jitter(vec2 px) {
 }
 
 // The last frames' result where the cloud point `wp` was in the last frame: false off screen or where the scene's
-// depth there changed (something moved in front, or out of the way).
+// depth there changed (something moved in front, or out of the way). Bilinear over the four history pixels around it,
+// only those of the same scene depth: a pixel under a jet holds no cloud (cleared), and filtered in with the others it
+// lightened the cloud beside a moving jet, a trail of bright streaks the blend fed on from frame to frame.
 bool history(vec3 wp, float scene, out vec4 col, out float dist) {
 	vec4 pc = p.prev_vp * vec4(wp, 1.0);
 	vec2 puv = pc.xy / pc.w * 0.5 + 0.5;
 	if (pc.w <= 0.0 || any(lessThan(puv, vec2(0.0))) || any(greaterThan(puv, vec2(1.0)))) {
 		return false;
 	}
-	vec2 hd = textureLod(prev_dist, puv, 0.0).rg;
-	if (!((scene > 5e8 && hd.g > 5e8) || abs(hd.g - scene) < 0.05 * scene)) {
+	ivec2 sz = textureSize(prev_dist, 0);
+	vec2 lp = puv * vec2(sz) - 0.5;
+	ivec2 b = ivec2(floor(lp));
+	vec2 f = fract(lp);
+	vec4 c = vec4(0.0);
+	float ds = 0.0;
+	float ws = 0.0;
+	for (int k = 0; k < 4; k++) {
+		ivec2 o = ivec2(k & 1, k >> 1);
+		ivec2 q = clamp(b + o, ivec2(0), sz - 1);
+		vec2 hd = texelFetch(prev_dist, q, 0).rg;
+		if (!((scene > 5e8 && hd.g > 5e8) || abs(hd.g - scene) < 0.05 * scene)) {
+			continue;
+		}
+		float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		c += texelFetch(prev_color, q, 0) * w;
+		ds += hd.r * w;
+		ws += w;
+	}
+	if (ws < 0.05) {
 		return false;
 	}
-	col = textureLod(prev_color, puv, 0.0);
-	dist = hd.r;
+	col = c / ws;
+	dist = ds / ws;
 	return true;
 }
 
