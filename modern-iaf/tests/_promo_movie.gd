@@ -18,11 +18,12 @@
 #   9 the HUD's radar lock on a MiG-29A ahead jinking hard (the gun selected), the cockpit's lens narrowed to the HUD;
 #     10 the Python 5 off the Barak's rail at a second MiG breaking toward the sun with flares, from a camera ship
 #     beside the Barak, then the MiG against the sky from a camera ship ahead of it, the missile turning after it, its
-#     fireball and break-up (_break_up); 11 a hard break with flares, from a camera ship above the turn; 12 a
-#     gun burst at a MiG-29A breaking and reversing, the Barak rolling and pulling lead after it, from over the
-#     Barak's wing, then the MiG's end from ahead of it, the Barak pulling up over the wreck (20 km on, clear of the
-#     flares). The MiGs (and the Barak in 11 and 12) are flown by the director (Kin: rate-limited roll and g, the
-#     path bent by lift and gravity), so every take is the same;
+#     fireball and break-up (_break_up); 11 a hard break, from a camera ship flying straight on behind it, then the
+#     flares from a camera ship above the turn; 12 a gun burst at a MiG-29A breaking and reversing, the Barak rolling
+#     and pulling lead after it, from beside and ahead of the Barak (the rounds streaming past the lens), then the
+#     MiG's end from ahead of it, the Barak pulling up over the wreck (20 km on, clear of the flares). The MiGs (and
+#     the Barak in 11 and 12) are flown by the director (Kin: rate-limited roll and g, the path bent by lift and
+#     gravity), so every take is the same;
 #   13 the four-ship's low pass, from a camera 90 m up beside its track;
 #   14 night over Beersheba through the Barak's goggles, the head turned to the wingman over the tail, the city's
 #     lights below (filmed last: the hour);
@@ -99,13 +100,21 @@ const GUN_UP := -2.5
 const GUN_BURST := 24
 ## The MiG's end this many frames into the burst (and the rounds' time of flight): its first rounds strike it first.
 const GUN_KILL := 18
-## The gun shot's burst camera: GUN_SIDE (aside, ahead, up m) from the Barak in its heading frame (over its left
-## wing, by the gun, the nose in the picture), its lens (deg); its hit camera: GUN_CAM (aside, ahead, up m) from the
-## MiG, looking back at it, its lens. The rounds past the MiG are not drawn (ROUNDS_SHOWN): the stream ends at it.
-const GUN_SIDE := Vector3(-3.0, -6.0, 2.0)
-const GUN_SIDE_FOV := 8.0
-const GUN_CAM := Vector3(20.0, 35.0, -3.0)
+## The gun shot's burst camera: GUN_SIDE (aside, ahead, up m) from the Barak in its frame (off its left side, ahead of
+## it, a little above: the rounds' stream passes the lens and runs to the MiG across the picture), its lens (deg);
+## its hit camera: GUN_CAM (aside, ahead, up m) from the MiG, looking back at it, its lens (the approved effects'
+## size, as KILL_FOV_HIT). The rounds past the MiG are not drawn (ROUNDS_SHOWN): the stream ends at it.
+const GUN_SIDE := Vector3(-6.0, 30.0, 2.0)
+const GUN_SIDE_FOV := 20.0
+const GUN_CAM := Vector3(30.0, 100.0, -6.0)
 const GUN_FOV := 32.0
+## The rounds' strikes on the MiG: the game's own strike (damage_effects.gd SMALL_FIRE_M, a 4 m fire), each frame over
+## the last GUN_STRIKES frames before its end.
+const GUN_STRIKE_M := 4.0
+const GUN_STRIKES := 12
+## The tracers drawn this many px wide (at 1080 lines; the game's 2.4, player_weapons.gd TRACER_SHADER px) for the gun
+## shot only: as a film camera's exposure blooms a tracer (the game's hairlines read faint in the cut).
+const GUN_TRACER_PX := 6.0
 ## The rounds' speed over the jet's (m/s; the M61's muzzle speed): their time of flight to GUN_AT sets the MiG's end.
 const ROUND_SPEED := 1030.0
 ## The share of the way to the MiG the rounds are drawn over (_pre_draw; all of it: the tracers' streaks, of a fixed
@@ -128,18 +137,21 @@ const RAIL_SIDE := -1.0
 ## The trigger pulled this many frames into shot 10.
 const LAUNCH_AT := 8
 ## The kill camera from the missile this far short of the MiG (m): KILL_OFF (aside on the sun's side, ahead, up m)
-## from the MiG in its heading frame, aimed KILL_AIM m above it, its lens (deg).
+## from the MiG in its heading frame, aimed KILL_AIM m above it, its lens (deg); from the hit the lens widens to
+## KILL_FOV_HIT over KILL_ZOOM s (eased): the break-up seen near the size the approved effects were judged at (A148:
+## about 120 m off in a 30° lens): its fragments' streaks and the missile's smoke in proportion.
 const KILL_SWITCH := 330.0
-const KILL_OFF := Vector3(18.0, 60.0, -7.0)
+const KILL_OFF := Vector3(22.0, 110.0, -9.0)
 const KILL_AIM := 2.0
 ## The kill camera aimed this far behind the MiG (m): the missile's way in kept in the picture.
 const KILL_LEAD := 25.0
-const KILL_FOV := 13.0
+const KILL_FOV := 17.0
+const KILL_FOV_HIT := 25.0
+const KILL_ZOOM := 0.4
 ## The kill cameras fly on from the hit at this share of the MiG's speed (shot 10; GUN_RECEDE shot 12's), looking back:
-## the break-up (fireball, smoke, the burning pieces) falls behind them to the size the approved effects were judged at
-## (A148: about 120 m off in a 30° lens a second after the kill), instead of filling the long lens.
-const KILL_RECEDE := 1.0
-const GUN_RECEDE := 0.5
+## the break-up drifting back from the approved size, not shrinking away.
+const KILL_RECEDE := 0.3
+const GUN_RECEDE := 0.3
 ## The missile shot's height above the ground (m).
 const KILL_AGL := 2500.0
 ## The break's first pair of flares, frames into shot 11 (the call first, then the roll), then a pair every
@@ -147,15 +159,26 @@ const KILL_AGL := 2500.0
 const FLARES_AT := 66
 const FLARE_EVERY := 3
 const FLARES := 6
-## The break (shot 11, the Barak flown by the director): straight until BREAK_AT frames in (the call before it), then
-## rolled to BREAK_BANK deg left at a fighter's roll rate and pulled to BREAK_G.
-const BREAK_AT := 45
-const BREAK_BANK := 80.0
+## The break (shot 11, the Barak flown by the director): straight until BREAK_AT frames in (the cut's first frames),
+## then a snap roll to BREAK_BANK deg left (BREAK_ROLL rad/s, 320°/s, reached at BREAK_ROLL_ACC rad/s²: past 80° in
+## 0.33 s) and a pull to BREAK_G at BREAK_ONSET g/s.
+const BREAK_AT := 28
+const BREAK_BANK := 90.0
 const BREAK_G := 7.5
-## The break's camera ship: BRK_CAM (aside, right positive; back; up m) from the Barak in its heading frame at the
-## break (moving with the jet, not turning with it), above the turn and inside it: the jet's back toward the lens as
-## it banks, its nose swinging round as it turns, the flares peeling away behind and outside the turn across the
-## picture; aimed BRK_AIM (aside, back m) from the jet, its lens (deg).
+const BREAK_ROLL := 5.6
+const BREAK_ROLL_ACC := 40.0
+const BREAK_ONSET := 15.0
+## The break's first camera ship, to the flares: BRK_CHASE (aside, right positive; back; up m) from the Barak at the
+## shot's start, flying straight on at its speed (not turning with it), its aim following the jet BRK_LAG s late: the
+## roll seen from the left rear quarter (inside the turn: the jet's back turns to the lens), the pull carrying the jet
+## across the picture and its nose round against the horizon; its lens (deg).
+const BRK_CHASE := Vector3(-25.0, 40.0, 10.0)
+const BRK_CHASE_FOV := 28.0
+const BRK_LAG := 0.2
+## From the flares on ("abeam", a cut of its own), the camera ship BRK_CAM (aside, right positive; back; up m) from the
+## Barak in its heading frame at the break (moving with the jet, not turning with it), above the turn and inside it:
+## the flares peeling away behind and outside the turn across the picture; aimed BRK_AIM (aside, back m) from the jet,
+## its lens (deg).
 const BRK_CAM := Vector3(-14.0, 34.0, 40.0)
 const BRK_AIM := Vector2(4.0, 10.0)
 const BRK_FOV := 34.0
@@ -893,9 +916,11 @@ func _fight() -> void:
 		if abeam[0] != Vector3.INF:
 			# Flying with the MiG (its offset fixed in its heading's frame) until the hit, then flying on (KILL_RECEDE).
 			var eye: Vector3 = tp + mf * KILL_OFF.y + mr * sun_side * KILL_OFF.x + Vector3(0, 0, KILL_OFF.z)
+			var fov := KILL_FOV
 			if dead[0] != Vector3.INF:
 				eye += mf * k10.v * KILL_RECEDE * (_shot_t - dead_t[0])
-			return [eye, tp - mf * KILL_LEAD + Vector3(0, 0, KILL_AIM), KILL_FOV]
+				fov = lerpf(KILL_FOV, KILL_FOV_HIT, ease(minf((_shot_t - dead_t[0]) / KILL_ZOOM, 1.0), 0.4))
+			return [eye, tp - mf * KILL_LEAD + Vector3(0, 0, KILL_AIM), fov]
 		var j: Vector3 = _me()
 		var e: Vector3 = j - fwd0 * LAUNCH_OFF.y + right0 * RAIL_SIDE * LAUNCH_OFF.x + Vector3(0, 0, LAUNCH_OFF.z)
 		return [e, j + fwd0 * 12.0 + right0 * RAIL_SIDE * 2.0, LAUNCH_FOV]
@@ -966,6 +991,10 @@ func _fight() -> void:
 	tv.throttle = 1.0
 	tv._throttle_event()
 	var k11 := _kin_me()
+	k11.roll_max = BREAK_ROLL
+	k11.roll_acc = BREAK_ROLL_ACC
+	k11.onset = BREAK_ONSET
+	var jumped := [false]
 	var brk := func(i: int):
 		if i < BREAK_AT:
 			_kin_step(k11, _bank(k11, 0.0), 1.0)
@@ -975,19 +1004,33 @@ func _fight() -> void:
 		if i >= FLARES_AT and (i - FLARES_AT) % FLARE_EVERY == 0 and i < FLARES_AT + FLARE_EVERY * FLARES:
 			if i == FLARES_AT:
 				_ev("flares")
+				_ev("abeam")
+				jumped[0] = true
 			_kin_flares(k11, "barak")
 		if i % 6 == 0:
 			print("KIN 11 %d Barak %.1f g, roll %.0f deg/s" % [i, k11.g, rad_to_deg(k11.roll)])
 		return false
-	# The camera ship above and behind the jet, inside the turn (BRK_CAM): the jet's back to the lens
-	# as it rolls, the flares peeling away behind it and outside the turn in the plane of the picture (from behind, a
+	# The roll and the pull from the chase (BRK_CHASE): behind the jet and off the inside of the turn, flying straight on,
+	# its aim lagging; at the flares the picture jumps to the camera ship above and behind the jet, inside the turn
+	# (BRK_CAM): the flares peeling away behind it and outside the turn in the plane of the picture (from behind, a
 	# flare falling back toward the lens stood still beside the jet; from the side its smoke drew straight lines).
 	var fl := Vector3(k11.f.x, -k11.f.z, 0.0).normalized()
 	var rt := Vector3(fl.y, -fl.x, 0.0)
+	var j0: Vector3 = _me()
+	var v0 := k11.v
+	var aim := [Vector3.INF, -1.0]  # the chase's lagging aim (from its eye) and the shot time it was last stepped at
 	var side := func() -> Array:
 		var j: Vector3 = _me()
-		var eye: Vector3 = j + rt * BRK_CAM.x - fl * BRK_CAM.y + Vector3(0, 0, BRK_CAM.z)
-		return [eye, j + rt * BRK_AIM.x - fl * BRK_AIM.y, BRK_FOV]
+		if jumped[0]:
+			var eye: Vector3 = j + rt * BRK_CAM.x - fl * BRK_CAM.y + Vector3(0, 0, BRK_CAM.z)
+			return [eye, j + rt * BRK_AIM.x - fl * BRK_AIM.y, BRK_FOV]
+		var e: Vector3 = j0 + fl * (v0 * _shot_t - BRK_CHASE.y) + rt * BRK_CHASE.x + Vector3(0, 0, BRK_CHASE.z)
+		if aim[0] == Vector3.INF:
+			aim[0] = j - e
+		elif _shot_t != aim[1]:
+			aim[0] += (j - e - aim[0]) * minf(1.0, 1.0 / (FPS * BRK_LAG))
+		aim[1] = _shot_t
+		return [e, e + aim[0], BRK_CHASE_FOV]
 	# The wingtips' streamers (vapour_fx.gd) and trails.gd's thin flare ribbons hidden for the shot: they drew straight
 	# bright lines hundreds of metres long across the picture.
 	if tv.trails != null:  # null with Smoke trails off
@@ -1040,10 +1083,11 @@ func _fight() -> void:
 		if i == 30:
 			_ev("gun")
 			w.gun_trigger()
-		if i >= 30 + GUN_KILL + tof - 9 and i < 30 + GUN_KILL + tof and i % 2 == 0 and tv.effects.gpu != null:
+		if i >= 30 + GUN_KILL + tof - GUN_STRIKES and i < 30 + GUN_KILL + tof and tv.effects.gpu != null:
 			# The rounds' strikes: the game's small fires (a round's strike, gpu_fx.gd fireball), on the MiG.
 			var p: Vector3 = tv._entity_scene_pos(mig)
-			tv.effects.gpu.fireball(p + Vector3(randf_range(-4, 4), randf_range(-0.5, 0.5), randf_range(-3, 3)), 2.0)
+			var at := p + Vector3(randf_range(-4, 4), randf_range(-0.5, 0.5), randf_range(-3, 3))
+			tv.effects.gpu.fireball(at, GUN_STRIKE_M)
 		if i == 30 + GUN_KILL + tof:
 			hit[0] = true
 			print(
@@ -1058,9 +1102,9 @@ func _fight() -> void:
 		if i == 30 + GUN_BURST:
 			w.gun_stop()
 		return false
-	# The burst from over the Barak's left wing, by its gun, rolling with the jet, the rounds streaming out toward the
-	# MiG ahead; at the hit the picture jumps ("abeam", a cut of its own) to a camera ahead of the MiG looking back,
-	# flying on from there (GUN_RECEDE): the break-up, the Barak pulling up over it.
+	# The burst from off the Barak's left side and ahead of it (GUN_SIDE), rolling with the jet, the rounds streaming
+	# past the lens toward the MiG ahead; at the hit the picture jumps ("abeam", a cut of its own) to a camera ahead of
+	# the MiG looking back, flying on from there (GUN_RECEDE): the break-up, the Barak pulling up over it.
 	var last := [_pos(mig)]
 	var held := [Vector3.INF]
 	var held_t := [0.0]
@@ -1086,7 +1130,13 @@ func _fight() -> void:
 	# on, read as flak. The strikes drawn are the director's, on the MiG (above).
 	var det: Callable = w.gun.detonate
 	w.gun.detonate = func(_r, _p, _c, _h): pass
+	var tmat: ShaderMaterial = w.get_script()._tracer_mat
+	var px0 = tmat.get_shader_parameter("px") if tmat != null else null
+	if tmat != null:
+		tmat.set_shader_parameter("px", GUN_TRACER_PX)
 	await _film(12, shoulder, burst)
+	if tmat != null:
+		tmat.set_shader_parameter("px", 2.4 if px0 == null else px0)
 	w.gun.detonate = det
 	_rounds_end = {}
 	w.gun_stop()
@@ -1207,6 +1257,9 @@ class Kin:
 	var v := 230.0  # m/s
 	var g := 1.0  # the load factor
 	var roll := 0.0  # rad/s
+	var roll_max := KIN_ROLL  # its full roll rate (rad/s), roll acceleration (rad/s²) and g onset (g/s)
+	var roll_acc := KIN_ROLL_ACC
+	var onset := KIN_ONSET
 	var a := Vector3.ZERO  # the last step's acceleration, m/s²
 	var peak_g := 1.0
 	var peak_roll := 0.0  # deg/s
@@ -1224,12 +1277,12 @@ func _kin_step(k: Kin, lift: Vector3, g_cmd: float) -> void:
 	if l.length() > 1e-4:
 		l = l.normalized()
 		var ang := atan2(k.u.cross(l).dot(k.f), k.u.dot(l))
-		var want := signf(ang) * minf(KIN_ROLL, minf(sqrt(2.0 * KIN_ROLL_ACC * absf(ang)), absf(ang) * 10.0))
-		k.roll = move_toward(k.roll, want, KIN_ROLL_ACC * dt)
+		var want := signf(ang) * minf(k.roll_max, minf(sqrt(2.0 * k.roll_acc * absf(ang)), absf(ang) * 10.0))
+		k.roll = move_toward(k.roll, want, k.roll_acc * dt)
 		if absf(ang) > PI / 3.0:
 			g_cmd = minf(g_cmd, 1.5)
 	k.u = k.u.rotated(k.f, k.roll * dt)
-	k.g = move_toward(k.g, g_cmd, KIN_ONSET * dt)
+	k.g = move_toward(k.g, g_cmd, k.onset * dt)
 	k.a = k.u * k.g * KIN_G + Vector3(0, -KIN_G, 0)
 	k.v += k.a.dot(k.f) * dt
 	k.f = (k.f + (k.a - k.f * k.a.dot(k.f)) / k.v * dt).normalized()
