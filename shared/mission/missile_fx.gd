@@ -39,6 +39,10 @@ const NOZZLE := 1.0
 const FLAME_LEN := 3.2
 const FLAME_W := 0.55
 const GLOW_D := 5.0
+## The motor's light: its energy, and (Modern IAF) the time it takes to grow to it from ignition, s: the launching
+## jet warms gradually as the motor lights.
+const LIGHT_ENERGY := 6.0
+const LIGHT_RAMP := 0.5
 
 ## The real motor's burn (s, boost + sustain) by bdb weapon name, where a public source gives one (docs/rendering.md
 ## §6): the smoke and flame stop then. Any other homing weapon burns its motor's (Missile.motor_left: the physical
@@ -374,7 +378,7 @@ func _make_flame(lit: bool) -> Dictionary:
 	if lit:
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.62, 0.3)
-		l.light_energy = 6.0
+		l.light_energy = LIGHT_ENERGY
 		l.omni_range = 25.0
 		l.shadow_enabled = false
 		l.light_specular = 0.3
@@ -460,6 +464,7 @@ func _new_trail(flare := false) -> Dictionary:
 		"pts": PackedVector3Array(),
 		"born": PackedFloat64Array(),
 		"along": 0.0,
+		"t0": _now,
 		"verts": PackedVector3Array(),
 		"custom": PackedFloat32Array(),
 		"uvs": PackedVector2Array(),
@@ -637,6 +642,8 @@ func _place_flame(f: Dictionary, tr: Dictionary) -> void:
 	var back: Vector3 = -_tangent(tr, n - 1)
 	var nozzle: Vector3 = tr.pts[n - 1] - back * NOZZLE
 	f.root.visible = true
+	if f.has("light") and _modern:
+		f.light.light_energy = LIGHT_ENERGY * smoothstep(0.0, LIGHT_RAMP, _now - float(tr.t0))
 	# In this node's frame, the scene's (the points').
 	f.root.transform = Transform3D(
 		Basis.looking_at(-back, Vector3.UP if absf(back.y) < 0.99 else Vector3.RIGHT), nozzle

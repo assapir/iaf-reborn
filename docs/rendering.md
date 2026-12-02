@@ -1977,8 +1977,9 @@ compression). The noise texture is generated at run time with FastNoiseLite.
 - **Flame**: at the nozzle (MissileFlareDistance, 1 m, ahead of the trail head) a 3.2 m plume along the flight path,
   white-hot (HDR, so AgX turns it white) to orange at the tip, flickering; a round glow at least 12 px wide, strongest
   seen from behind (5 m across from 150 m off, a quarter of that within 15 m, so a chase camera sees a bright nozzle,
-  not a white blob); and an orange light (25 m, no shadows) on the first 4 flames. The flame replaces the missFLR
-  sprite.
+  not a white blob); and an orange light (25 m, no shadows) on the first 4 flames. In Modern IAF the light grows to
+  its full strength over its first 0.5 s (`LIGHT_RAMP`), so the launching jet warms gradually as the motor lights. The
+  flame replaces the missFLR sprite.
 - **Burnout**: the smoke and flame stop when the motor burns out and the weapon coasts on clean; its flight is the
   original's either way. The burn is the real motor's, by weapon (`missile_fx.gd MOTOR_BURN`, table below); a
   weapon without a sourced figure uses its motion's burn (`time_left`, docs/weapons.md §5.3). Rockets (560) burn
