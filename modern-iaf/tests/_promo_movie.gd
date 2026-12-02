@@ -92,7 +92,7 @@ const ADIR := 3
 ## The gun's station in the stores (player_weapons.gd gun_trigger).
 const GUN_STATION := 9
 ## The gun shot's MiG this far ahead (m), GUN_UP m above the flight path (negative: below): the rounds pass just
-## over it (a round striking it draws the game's 1998 gun-hit fire, 57 m across; _break_up makes the MiG's end).
+## over it (the game's per-round strikes are swapped out for the shot; _break_up makes the MiG's end).
 const GUN_AT := 150.0
 const GUN_UP := -2.5
 ## The burst's length, frames.
@@ -135,12 +135,17 @@ const KILL_AIM := 2.0
 ## The kill camera aimed this far behind the MiG (m): the missile's way in kept in the picture.
 const KILL_LEAD := 25.0
 const KILL_FOV := 13.0
+## The kill cameras fly on from the hit at this share of the MiG's speed (shot 10; GUN_RECEDE shot 12's), looking back:
+## the break-up (fireball, smoke, the burning pieces) falls behind them to the size the approved effects were judged at
+## (A148: about 120 m off in a 30° lens a second after the kill), instead of filling the long lens.
+const KILL_RECEDE := 1.0
+const GUN_RECEDE := 0.5
 ## The missile shot's height above the ground (m).
 const KILL_AGL := 2500.0
 ## The break's first pair of flares, frames into shot 11 (the call first, then the roll), then a pair every
-## FLARE_EVERY frames, FLARES pairs in all.
-const FLARES_AT := 69
-const FLARE_EVERY := 6
+## FLARE_EVERY frames, FLARES pairs in all: a quick salvo as the pull builds, the whole of it inside the cut's 2 s.
+const FLARES_AT := 66
+const FLARE_EVERY := 3
 const FLARES := 6
 ## The break (shot 11, the Barak flown by the director): straight until BREAK_AT frames in (the call before it), then
 ## rolled to BREAK_BANK deg left at a fighter's roll rate and pulled to BREAK_G.
@@ -246,6 +251,7 @@ func run() -> void:
 	s.language = "en"
 	s.invulnerable = true
 	s.blackbox = false
+	s.ignore_close = true  # a close request mid-take (from the desktop) would quit the take at its load
 	var top := CanvasLayer.new()
 	top.layer = 128
 	root.add_child(top)
@@ -849,14 +855,14 @@ func _fight() -> void:
 	# 10: the launch from a camera ship off the launching rail's side and behind the Barak (the trigger pulled in the
 	# shot: the missile seen coming off the rail); KILL_SWITCH m short of the MiG the picture jumps ("abeam", a cut of
 	# its own) to a camera ship flying ahead of the MiG on its sun's side and below it, looking back at it against the
-	# sky (the missile closing in over its shoulder), held where it is at the hit. The MiG is shielded: the director
-	# makes its end (_break_up), a fireball of its size and its break-up, in place of the game's 1998 fireball, 256 m
-	# across (damage_effects.gd FIREBALL_WIDTH), which would fill the picture.
+	# sky (the missile closing in over its shoulder), flying on from the hit (KILL_RECEDE). The MiG is shielded (the
+	# director flies it): the director makes its end at the hit (_break_up, the game's own kill effects).
 	mig.shield = true
 	var before: int = w.missiles.size()
 	var mis := [null]
 	var abeam := [Vector3.INF]
 	var dead := [Vector3.INF]
+	var dead_t := [0.0]
 	var h0 := deg_to_rad(float(tv.flight.state().heading))
 	var fwd0 := Vector3(sin(h0), cos(h0), 0.0)
 	var right0 := Vector3(cos(h0), -sin(h0), 0.0)
@@ -885,8 +891,10 @@ func _fight() -> void:
 				abeam[0] = KILL_OFF  # the kill camera from here on
 				_ev("abeam")
 		if abeam[0] != Vector3.INF:
-			# Flying with the MiG (its offset fixed in its heading's frame) until the hit, then held there.
+			# Flying with the MiG (its offset fixed in its heading's frame) until the hit, then flying on (KILL_RECEDE).
 			var eye: Vector3 = tp + mf * KILL_OFF.y + mr * sun_side * KILL_OFF.x + Vector3(0, 0, KILL_OFF.z)
+			if dead[0] != Vector3.INF:
+				eye += mf * k10.v * KILL_RECEDE * (_shot_t - dead_t[0])
 			return [eye, tp - mf * KILL_LEAD + Vector3(0, 0, KILL_AIM), KILL_FOV]
 		var j: Vector3 = _me()
 		var e: Vector3 = j - fwd0 * LAUNCH_OFF.y + right0 * RAIL_SIDE * LAUNCH_OFF.x + Vector3(0, 0, LAUNCH_OFF.z)
@@ -927,6 +935,7 @@ func _fight() -> void:
 				)
 			)
 			dead[0] = _pos(mig)
+			dead_t[0] = _shot_t
 			if not m.ended:
 				w.missiles.erase(m)
 				w.semi_active.erase(m)
@@ -1045,15 +1054,17 @@ func _fight() -> void:
 			)
 			_ev("abeam")
 			_ev("kill")
-			_break_up(mig, false)
+			_break_up(mig)
 		if i == 30 + GUN_BURST:
 			w.gun_stop()
 		return false
 	# The burst from over the Barak's left wing, by its gun, rolling with the jet, the rounds streaming out toward the
-	# MiG ahead; at the hit the picture jumps ("abeam", a cut of its own) to a camera ahead of the MiG looking back, held
-	# there: the break-up large, the Barak pulling up over it.
+	# MiG ahead; at the hit the picture jumps ("abeam", a cut of its own) to a camera ahead of the MiG looking back,
+	# flying on from there (GUN_RECEDE): the break-up, the Barak pulling up over it.
 	var last := [_pos(mig)]
 	var held := [Vector3.INF]
+	var held_t := [0.0]
+	var held_f := [Vector3.ZERO]
 	var shoulder := func() -> Array:
 		if tv.runtime.entities.has(mig.key):
 			last[0] = _pos(mig)
@@ -1065,7 +1076,10 @@ func _fight() -> void:
 		if held[0] == Vector3.INF:
 			var f2: Array = _flat(rad_to_deg(atan2(me.f.x, -me.f.z)))
 			held[0] = last[0] + f2[0] * GUN_CAM.y + f2[1] * GUN_CAM.x + Vector3(0, 0, GUN_CAM.z)
-		return [held[0], last[0], GUN_FOV]
+			held_t[0] = _shot_t
+			held_f[0] = f2[0]
+		# Flying on from the hit (GUN_RECEDE), looking back at it.
+		return [held[0] + held_f[0] * k12.v * GUN_RECEDE * (_shot_t - held_t[0]), last[0], GUN_FOV]
 	_rounds_end = mig
 	# The game's own strikes (player_weapons.gd _gun_detonate: a 4 m fire and smoke puff per round where it struck) off
 	# for the shot: left in the air as the MiG flew on, their smoke merged into one brown cloud the camera ship closed
@@ -1131,28 +1145,17 @@ func _night() -> void:
 	tv.cockpit.focal_3d = 0.0
 
 
-## A shot-down jet's end: the game's own fireball of a fatal hit (terrain_view.gd _fatal_hit_effect: sized to the
-## jet, its fire tongues, sparks, fragments and dark smoke), the airframe broken up with its largest pieces trailing
-## smoke and burning (damage_effects.gd's model shatter, the game's own), the jet taken out of the world (its entity:
-## the radar drops it, as the tanker's end in _refuel). The game's own fall (the whole jet going down) is placed from
-## the world frame: it would jitter in the long lenses.
-func _break_up(e: Dictionary, burn := true) -> void:
-	var fx = tv.effects
-	var pos: Vector3 = tv._entity_scene_pos(e)
-	var g = tv.scene_ground(pos)
-	fx.explosion(pos, fx.F_FIREBALL, 4.0, 0.8, g if g != null else pos.y - 2500.0, maxf(float(e.get("size", 3.0)), 3.0))
+## A shot-down jet's end, as the game draws it (the approved weapon effects, A148): the fatal hit's fireball
+## (terrain_view.gd _fatal_hit_effect) and its class explosion (_class_explosion: an aircraft in the air, 0x407a: the
+## flash, a second fireball, the airframe shattered into its own polygons, the largest pieces trailing dark smoke and
+## burning, SFX_AIRCRAFT_EXPLODED), the jet taken out of the world (its entity: the radar drops it, as the tanker's end
+## in _refuel). The game's own fall (the whole jet going down) is left out: it would jitter in the long lenses.
+func _break_up(e: Dictionary) -> void:
+	tv._fatal_hit_effect(e)
+	tv._class_explosion(e)
 	if e.node != null:
-		# Burning pieces flare as the 1998 small fire, 38 m across: the missile's kill only, seen from afar.
-		# Without the pieces' smoke trails: their puffs (3 × SMOKE_WIDTH each at their end) merged into one round,
-		# see-through ball over the wreck. The gun's pieces at their own size (scale 3 threw shards across the picture).
-		var f: int = fx.F_SHATTER | (fx.F_BURN_PIECES if burn else 0)
-		fx._shatter_model(e.node, pos, f, 3.0 if burn else 1.0, 6.0, g if g != null else pos.y - 2500.0)
 		e.node.visible = false
 	tv.runtime.entities.erase(e.key)
-	var snd = tv.sounds.play("SFX_AIRCRAFT_EXPLODED")
-	if snd is Node3D:
-		snd.top_level = true
-		snd.global_position = tv.to_global(pos)
 
 
 ## ']' through the air-to-air stores until `cond` holds for the one selected.

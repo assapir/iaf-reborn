@@ -10,6 +10,9 @@ const BLACKBOX_DIR := "user://flights"
 const SCREENSHOT_DIR := "user://screenshots"
 const BLACKBOX_KEEP := 10
 var blackbox_file := ""
+## A scripted real render (a movie take) set this: the window's close request is logged and left unanswered, so the
+## take runs to its end.
+var ignore_close := false
 ## "Better physics" (Preferences > Physics), id -> label, in page order: the flight-model options
 ## (ids of iaf_flight::BetterPhysics::OPTIONS, docs/flight-model.md §10), then fixes of original
 ## gameplay bugs outside the flight model (docs/damage.md). All off = the original. Stored in the
@@ -1703,6 +1706,9 @@ func _notification(what: int) -> void:
 		if timed_log != null:
 			get_tree().process_frame.connect(func(): timed_log.frame_at = Time.get_ticks_msec())
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if ignore_close:
+			print("close request ignored (Settings.ignore_close)")
+			return
 		quit()
 
 
