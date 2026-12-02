@@ -1922,7 +1922,7 @@ with GPU particles. It takes effect at the next flight. What spawns, when, where
 
 | Pool | Size | Look |
 |---|---|---|
-| Smoke | 16 384 | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade) |
+| Smoke | 16 384 (Modern IAF: 32 768) | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade) |
 | Fire | 4 096 | additive; a temperature ramp (white-yellow core, orange, dark red) that cools with age and with the noise; drawn after the smoke, so it glows through it |
 | Sparks | 4 096 | additive streaks stretched along their velocity (0.08 s of travel), falling, white-hot to orange |
 
@@ -1983,7 +1983,11 @@ compression). The noise texture is generated at run time with FastNoiseLite.
   original's either way. The burn is the real motor's, by weapon (`missile_fx.gd MOTOR_BURN`, table below); a
   weapon without a sourced figure uses its motion's burn (`time_left`, docs/weapons.md §5.3). Rockets (560) burn
   1.07 s, the Hydra 70's Mk 66 motor of the LAU-61 pod[^hydra].
-- **Caps**: 24 ribbons (the oldest goes first), 640 points each (2 ribbon and 6 puff vertices a point: ≈ 123 000 vertices in all), 8 flames.
+- **Caps**: 24 ribbons (the oldest goes first), 1024 points each (2 ribbon and 6 puff vertices a point: ≈ 197 000
+  vertices in all), 8 flames; Modern IAF's flares' smoke has 32 ribbons of its own.
+- **Modern IAF** (modern-iaf/docs/weapons.md §2 "Missile smoke"): a point every 10 m of the way rather than one a
+  frame, each end-on puff a capsule reaching back to the point before it, a darker shadow side, earlier swelling and
+  a break-up into lumps with age (the shader's `modern`); the 1998 game's Detailed smoke is unchanged.
 - **No stutter**: both materials are drawn once behind the loading screen (`damage_effects.gd warm_up`), so the first
   missile compiles nothing.
 
@@ -2136,6 +2140,14 @@ its planform (half width and skin height per slice) and a top-view height map, a
 That is ≈ 0.13–0.15 ms per Mpx under this heavy burst: ≈ 0.3 ms at 1920 × 1080 and ≈ 1.2 ms at 3840 × 2160. The
 smoke's overdraw sets the cost; the trail spacing (1.5 m) and widths are the knobs. These measurements predate the
 missile smoke ribbons (not measured yet).
+
+Modern IAF's weapon effects (modern-iaf/docs/weapons.md §2: tracers, missile smoke, fireballs, flares), measured
+2026-12-02 on this laptop's Iris Xe at 2560 × 1440 with every graphics option at its best, from the cockpit in a busy
+fight (`modern-iaf/tests/_weapon_fx_shot.gd` `FXS=bench`: four MiG-29s, two Python 5s, gun bursts, a flare every
+2/3 s, a jet's explosion every 2 s; 900 frames): before, a frame median 42.2 ms (95th percentile 56.4 ms, GPU 29.6 /
+37.6 ms); after, 41.4 ms (47.7 ms, GPU 29.2 / 31.9 ms). The sized fireballs draw far less smoke and fire over the
+screen than the 1998 fireball's 256 m, which pays for the flares' and the denser trails' extra ribbons. Both runs have
+one hitch of 0.4–0.46 s in the bench, the same in both (its cause not identified).
 
 The missile smoke's cost (inferred, not measured): CPU, one `ArrayMesh` rebuild per burning missile per frame (up to
 640 points); GPU, the ribbons' alpha-blended overdraw (the end-on puffs only near the view axis), which is far smaller than the old puffs' (one layer, a few

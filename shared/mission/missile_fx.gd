@@ -7,15 +7,27 @@
 #   flame  a short white-hot plume along the flight path at the nozzle, a round glow at least a few pixels wide, and a
 #          small orange light, while the trail gets points.
 # The motion of the smoke is a closed form of its age in the vertex shader: the CPU only appends points.
+# Modern IAF (not original_art, ours): a point every SPACING_M of the way (births spread over the frame), each end-on
+# puff spanning the way back to the point before it (so seen down its length the smoke is one plume), the smoke shaded
+# with a darker shadow side and lumpier as it ages and breaking up into gaps; the flares' smoke (`point` with flare)
+# is the same smoke, thinner and shorter-lived, in its own FLARE_TRAILS ribbons.
 extends Node3D
 
 ## Smoke lifetime (s).
 const LIFE := 20.0
 ## A new ribbon point every 1/30 s; a point within that moves with the head.
 const SPACING := 1.0 / 30.0
-## Ribbon points kept per trail (LIFE at 30 Hz) and trails kept (the oldest goes first).
-const MAX_POINTS := 640
+## Ribbon points kept per trail (LIFE at 30 Hz; Modern IAF's 10 km of smoke) and trails kept (the oldest goes first):
+## missiles' and, apart, flares'.
+const MAX_POINTS := 1024
 const MAX_TRAILS := 24
+const FLARE_TRAILS := 32
+## Modern IAF: a point every SPACING_M m of the way. The flares' smoke: lifetime (s) and width (× a missile's).
+const SPACING_M := 10.0
+const FLARE_LIFE := 6.0
+const FLARE_WIDTH := 0.45
+## A flare's light (m across, flare_head).
+const FLARE_GLOW := 10.0
 ## Flames drawn at once, and how many of them light their surroundings.
 const MAX_FLAMES := 8
 const MAX_LIGHTS := 4
@@ -56,6 +68,9 @@ uniform vec3 wind = vec3(0.0);
 uniform vec3 sun_dir = vec3(0.3, 0.8, 0.5);
 uniform vec3 sun_col : source_color = vec3(1.0);
 uniform vec3 ambient : source_color = vec3(0.72, 0.78, 0.86);
+// Modern IAF's smoke (ours): the shadow side darker, lumpier with age, breaking up; `wscale` its width (a flare's).
+uniform bool modern = false;
+uniform float wscale = 1.0;
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 // The scalars, packed four to a varying (the driver's varying limit): set from the vertex function's locals of the
 // same names, read through the defines before fragment().
@@ -73,6 +88,9 @@ void vertex() {
 	float v_f, v_w, v_x, v_along, v_align, v_cover, v_px, v_near, v_y, v_disc, v_end;
 	float age = max(now - CUSTOM0.w, 0.0);
 	v_f = clamp(age / life, 0.0, 1.0);
+	// The tangent toward the head; a puff's is as long as the way back to the point before it.
+	float gap = length(CUSTOM0.xyz);
+	vec3 tng = gap > 1e-6 ? CUSTOM0.xyz / gap : vec3(0.0, 0.0, 1.0);
 	vec3 cam = INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz;  // the camera in model space
 	// 0.6 m at the nozzle, ≈ 10 m after 2 s, ≈ 14 m after 5 s, then spreading on (≈ 18 m at 10 s, ≈ 23 m at 20 s).
 	float s = UV.y;
@@ -82,7 +100,7 @@ void vertex() {
 	vec3 to_cam0 = normalize(cam - VERTEX);
 	// Seen along its length the ribbon is a stack of cross-sections: there no swelling (it shows as rings), and the
 	// smoke is softer and fainter.
-	float cos_view = abs(dot(CUSTOM0.xyz, to_cam0));
+	float cos_view = abs(dot(tng, to_cam0));
 	v_align = smoothstep(0.55, 0.95, cos_view);
 	// Within ≈ 30° of the view axis the round puffs fade in and the ribbon out.
 	v_end = smoothstep(0.82, 0.97, cos_view);
@@ -92,15 +110,16 @@ void vertex() {
 	// after 1 s, ≈ 4 m after 3 s, ≈ 8 m at 20 s; farther off, the wide trail for spotting.
 	float w_real = 0.35 + 3.0 * (1.0 - exp(-age / 0.8)) + 0.22 * age;
 	v_near = 1.0 - smoothstep(40.0, 250.0, length(cam - VERTEX));
-	float w = mix(w_far, w_real, v_near)
-		* (1.0 + (puff - 0.5) * 1.2 * smoothstep(0.0, 4.0, age) * (1.0 - v_align));
+	// Modern IAF: the swelling sets in within 1.5 s and is stronger: no even rod behind the motor.
+	float swell = modern ? 1.8 * smoothstep(0.0, 1.5, age) : 1.2 * smoothstep(0.0, 4.0, age);
+	float w = mix(w_far, w_real, v_near) * wscale * (1.0 + (puff - 0.5) * swell * (1.0 - v_align));
 	// The old trail meanders: slow, smooth drift along the length, growing with the age; warm smoke rises a little.
 	vec3 drift = vec3(sin(s * 0.011 + 1.3) + 0.5 * sin(s * 0.031 + 4.0),
 		0.6 * sin(s * 0.009 + 2.1) + 0.4,
 		sin(s * 0.013 + 0.4) + 0.5 * sin(s * 0.027 + 5.0)) * min(age, 15.0) * 0.3;
 	vec3 p = VERTEX + wind * age + drift;
 	vec3 to_cam = cam - p;
-	vec3 side = cross(CUSTOM0.xyz, to_cam);
+	vec3 side = cross(tng, to_cam);
 	side = length(side) > 1e-4 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
 	v_w = w;
 	v_x = UV.x;
@@ -115,18 +134,35 @@ void vertex() {
 	v_cover = w / wd;
 	v_px = wd / px;
 	VERTEX = p + side * UV.x * 0.5 * wd;
+	float v_cap = 0.0;
 	if (v_disc > 0.5) {
 		// A puff facing the camera, as wide as the smoke; off the view axis it has no area (nothing to draw).
 		v_side = INV_VIEW_MATRIX[0].xyz;
 		v_up = INV_VIEW_MATRIX[1].xyz;
 		v_x = UV2.x;
 		v_y = UV2.y;
-		VERTEX = p + (v_side * UV2.x + v_up * UV2.y) * 0.5 * wd * step(1e-3, v_end);
+		float hw = 0.5 * wd * step(1e-3, v_end);
+		VERTEX = p + (v_side * UV2.x + v_up * UV2.y) * hw;
+		if (modern) {
+			// Modern IAF: a capsule from the point back to the one before it (`gap` m along the tangent), drawn in
+			// the view's plane: seen down the smoke the puffs join into one plume instead of a row of discs.
+			vec2 ax = vec2(dot(-tng, v_side), dot(-tng, v_up)) * gap;
+			float l = length(ax);
+			vec2 a = l > 1e-4 ? ax / l : vec2(0.0, 1.0);
+			vec2 n = vec2(-a.y, a.x);
+			float along = UV2.y < 0.0 ? -hw : l + hw;
+			vec2 c = a * along + n * UV2.x * hw;
+			VERTEX = p + v_side * c.x + v_up * c.y;
+			v_side = v_side * n.x + v_up * n.y;
+			v_up = cross(v_view, v_side);
+			v_y = along / max(hw, 1e-4);
+			v_cap = l / max(hw, 1e-4);
+		}
 	}
 	v_pos = VERTEX + MODEL_MATRIX[3].xyz;  // global
 	v_a = vec4(v_f, v_w, v_x, v_along);
 	v_b = vec4(v_align, v_cover, v_px, v_near);
-	v_c = vec4(v_y, v_disc, v_end, 0.0);
+	v_c = vec4(v_y, v_disc, v_end, v_cap);
 }
 #define v_f v_a.x
 #define v_w v_a.y
@@ -139,10 +175,13 @@ void vertex() {
 #define v_y v_c.x
 #define v_disc v_c.y
 #define v_end v_c.z
+#define v_cap v_c.w
 void fragment() {
 	float x = v_x;
-	// The distance from the smoke's centre line (a ribbon) or centre (a puff), 0..1.
-	float r = length(vec2(x, v_y));
+	// The distance from the smoke's centre line (a ribbon) or centre (a puff; a capsule's axis, v_cap half widths
+	// long), 0..1.
+	float ys = v_disc > 0.5 ? sign(v_y) * max(max(-v_y, v_y - v_cap), 0.0) : v_y;
+	float r = length(vec2(x, ys));
 	// The noise in metres along and across the smoke, slowly churning with the age.
 	vec2 m = vec2(v_along + v_y * 0.5 * v_w, x * 0.5 * v_w);
 	float n1 = texture(noise, m * 0.02 + vec2(0.0, v_f * 0.15)).r;
@@ -162,7 +201,7 @@ void fragment() {
 	if (shape <= 0.0) { discard; }
 	float depth = sqrt(max(1.0 - r * r, 0.0));
 	// A tube's normal across the ribbon (a ball's on a puff), bumped by the noise.
-	vec3 out_dir = v_side * x + v_up * v_y;
+	vec3 out_dir = v_side * x + v_up * ys;
 	vec3 nrm = normalize(out_dir + v_view * (depth + 0.2) + v_side * (n2 - 0.5) * 0.8);
 	vec3 sun = normalize(sun_dir);
 	float lit = clamp(dot(nrm, sun) * 0.6 + 0.4, 0.0, 1.0);
@@ -171,11 +210,18 @@ void fragment() {
 	// White smoke scatters light many times: its shadow side stays bright (at least 55 % of the sunlit side), with
 	// the sky's light on top; the sun's colour warms the sun side and its rim, most looking toward the sun.
 	float rim = pow(1.0 - depth, 2.0) * max(dot(out_dir / max(r, 1e-3), sun), 0.0);
-	vec3 col = (sun_col * (0.55 + 0.45 * lit) + ambient * 0.45) * (0.88 + 0.24 * n)
+	// Modern IAF: the shadow side down to 30 % of the sunlit side (dense white smoke in a low sun), the billows'
+	// light and shade twice as strong.
+	float shadow = modern ? 0.3 : 0.55;
+	vec3 col = (sun_col * (shadow + (1.0 - shadow) * lit) + ambient * 0.45) * (modern ? 0.76 + 0.48 * n : 0.88 + 0.24 * n)
 		+ sun_col * (fwd * 0.9 + rim * 0.5);
 	// At least as bright as the original's flat white trail (for spotting a launch at dusk), keeping the hue.
-	// Up close the floor drops to 0.7: the tube's shading and the noise show instead of a flat white.
-	col *= max(1.0, mix(0.95, 0.7, v_near) / max(dot(col, vec3(0.3, 0.59, 0.11)), 1e-3));
+	// Up close the floor drops to 0.7: the tube's shading and the noise show instead of a flat white. Modern IAF lifts
+	// the whole smoke by its sunlit side's brightness, so the shadow side stays darker.
+	// Beyond ≈ 250 m (v_near 0) the floor stays per pixel, as in the 1998 game's: a far trail spots as a bright band.
+	float lum = mix(dot(col, vec3(0.3, 0.59, 0.11)), dot(sun_col + ambient * 0.45, vec3(0.3, 0.59, 0.11)),
+		modern ? v_near : 0.0);
+	col *= max(1.0, mix(0.95, 0.7, v_near) / max(lum, 1e-3));
 	// Spreading smoke thins out, but stays a dense band.
 	float thin = clamp(pow(2.0 / v_w, 0.3), 0.55, 1.0);
 	// The trail's first metres fade in: seen end-on its square start would show as a flat disc.
@@ -186,6 +232,10 @@ void fragment() {
 	// camera it fades out, so the eye never sits in a white card, and seen along its length from near it thins too.
 	float chord = v_w * depth;
 	float dens = mix(1.0, max(1.0 - exp(-chord * 2.5), 0.6) * (1.0 - 0.5 * v_align), v_near);
+	// Modern IAF: old smoke breaks up into lumps and gaps along its length.
+	float age = v_f * life;
+	float lumps = smoothstep(0.28, 0.62, texture(noise, vec2(v_along * 0.0045, 0.71 + v_f * 0.04)).r);
+	dens *= modern ? mix(1.0, lumps, smoothstep(0.4, 5.0, age) * 0.85) : 1.0;
 	float cam_d = length(v_pos - CAMERA_POSITION_WORLD);
 	float near_fade = smoothstep(0.5, 1.5 + v_w, cam_d);
 	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, cam_d, col);
@@ -267,6 +317,10 @@ var _owners := {}
 var _frame := 0
 var _now := 0.0
 var _smoke_mat: ShaderMaterial
+## The flares' smoke (Modern IAF): the smoke shader, thinner and shorter-lived.
+var _flare_mat: ShaderMaterial
+## Modern IAF's smoke (not original_art): points by the way flown, the modern shading.
+var _modern := false
 var _flame_mat: ShaderMaterial
 var _glow_mat: ShaderMaterial
 ## The flame pool: {root, flame, glow, light}.
@@ -284,6 +338,11 @@ func _ready() -> void:
 	_gpu_fx = load("res://shared/mission/gpu_fx.gd")
 	_smoke_mat.set_shader_parameter("noise", _gpu_fx.noise_texture())
 	_smoke_mat.set_shader_parameter("life", LIFE)
+	_modern = not Settings.original_art()
+	_smoke_mat.set_shader_parameter("modern", _modern)
+	_flare_mat = _smoke_mat.duplicate()
+	_flare_mat.set_shader_parameter("life", FLARE_LIFE)
+	_flare_mat.set_shader_parameter("wscale", FLARE_WIDTH)
 	var fs := Shader.new()
 	fs.code = FLAME_SHADER
 	_flame_mat = ShaderMaterial.new()
@@ -325,14 +384,17 @@ func _make_flame(lit: bool) -> Dictionary:
 	return f
 
 
-## The trail head of `key` (a missile, a rocket) is at `pos` this frame: its motor burns.
-func point(key, pos: Vector3) -> void:
+## The trail head of `key` (a missile, a rocket) is at `pos` this frame: its motor burns. `flare`: a burning flare's
+## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare).
+func point(key, pos: Vector3, flare := false) -> void:
 	var o: Dictionary = _owners.get(key, {})
 	var tr = o.get("trail")
 	if tr == null or _frame - int(o.frame) > GAP_FRAMES or not _trails.has(tr):
-		tr = _new_trail()
+		tr = _new_trail(flare)
 	var n: int = tr.pts.size()
-	if n <= 1 or _now - tr.born[n - 1] >= SPACING * 0.99:
+	if _modern and n >= 2:
+		_lay(tr, pos)
+	elif n <= 1 or _now - tr.born[n - 1] >= SPACING * 0.99:
 		_append(tr, pos)
 	else:
 		_move_head(tr, pos)
@@ -340,7 +402,7 @@ func point(key, pos: Vector3) -> void:
 	if tr.pts.size() >= 2:
 		_rebuild(tr)
 	var f = o.get("flame")
-	if f == null:
+	if f == null and not flare:
 		f = _free_flame()
 	if f != null:
 		_place_flame(f, tr)
@@ -358,14 +420,29 @@ func _free_flame():
 	return null
 
 
+## Modern IAF: a burning flare's light, the motor glow's halo FLARE_GLOW m across (at least its `min_px` wide), for
+## decoy_fx.gd to place on the flare and free when it burns out.
+func flare_head() -> MeshInstance3D:
+	var q := QuadMesh.new()
+	q.material = _glow_mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 50.0
+	mi.scale = Vector3(FLARE_GLOW, FLARE_GLOW, 1.0)
+	return mi
+
+
 ## Whether the motor of weapon `name` still burns at `age` s after launch; `motion_left` = its motion's time left.
 static func burning(name: String, age: float, motion_left: float) -> bool:
 	return age < float(MOTOR_BURN[name]) if MOTOR_BURN.has(name) else motion_left > 0.0
 
 
-func _new_trail() -> Dictionary:
-	if _trails.size() >= MAX_TRAILS:
-		var old: Dictionary = _trails.pop_front()
+func _new_trail(flare := false) -> Dictionary:
+	var same := _trails.filter(func(t): return t.flare == flare)
+	if same.size() >= (FLARE_TRAILS if flare else MAX_TRAILS):
+		var old: Dictionary = same[0]
+		_trails.erase(old)
 		old.mi.queue_free()
 	var mesh := ArrayMesh.new()
 	var mi := MeshInstance3D.new()
@@ -377,6 +454,9 @@ func _new_trail() -> Dictionary:
 	var tr := {
 		"mi": mi,
 		"mesh": mesh,
+		"flare": flare,
+		"life": FLARE_LIFE if flare else LIFE,
+		"mat": _flare_mat if flare else _smoke_mat,
 		"pts": PackedVector3Array(),
 		"born": PackedFloat64Array(),
 		"along": 0.0,
@@ -392,8 +472,40 @@ func _new_trail() -> Dictionary:
 	return tr
 
 
-## A new point: two vertices (both sides) at `pos`, tangent from the previous point.
-func _append(tr: Dictionary, pos: Vector3) -> void:
+## Modern IAF: the head moved to `pos`; points laid every SPACING_M of the way since the last one laid, their births
+## spread over the frame by the way, the newest following the head.
+func _lay(tr: Dictionary, pos: Vector3) -> void:
+	var n: int = tr.pts.size()
+	var prev: Vector3 = tr.pts[n - 2]
+	var tp: float = tr.born[n - 2]
+	var d := prev.distance_to(pos)
+	var k := 1
+	while d > SPACING_M * k:
+		var f := SPACING_M * k / d
+		if k == 1:
+			_move_head(tr, prev.lerp(pos, f))
+			_set_born(tr, tr.pts.size() - 1, lerpf(tp, _now, f))
+		else:
+			_append(tr, prev.lerp(pos, f), lerpf(tp, _now, f))
+		k += 1
+	if k == 1:
+		_move_head(tr, pos)
+	else:
+		_append(tr, pos)
+
+
+func _set_born(tr: Dictionary, i: int, b: float) -> void:
+	tr.born[i] = b
+	for v in range(2 * i, 2 * i + 2):
+		tr.custom[v * 4 + 3] = b
+	for v in range(6 * i, 6 * i + 6):
+		tr.pcustom[v * 4 + 3] = b
+
+
+## A new point: two vertices (both sides) at `pos`, tangent from the previous point, born at `born` (now).
+func _append(tr: Dictionary, pos: Vector3, born := -1.0) -> void:
+	if born < 0.0:
+		born = _now
 	var n: int = tr.pts.size()
 	if n >= MAX_POINTS:
 		var drop := 64
@@ -408,28 +520,32 @@ func _append(tr: Dictionary, pos: Vector3) -> void:
 		tr.pcustom = tr.pcustom.slice(24 * drop)
 		n -= drop
 	var t := Vector3.FORWARD
+	var gap := 0.0
 	if n > 0:
 		var d: Vector3 = pos - tr.pts[n - 1]
-		tr.along += d.length()
-		t = d.normalized() if d.length() > 1e-4 else _tangent(tr, n - 1)
+		gap = d.length()
+		tr.along += gap
+		t = d.normalized() if gap > 1e-4 else _tangent(tr, n - 1)
 	tr.pts.append(pos)
-	tr.born.append(_now)
+	tr.born.append(born)
+	# A puff's tangent is as long as the way back to the point before (its capsule, Modern IAF).
+	var pt := t * maxf(gap, 0.001)
 	for side in [-1.0, 1.0]:
 		tr.verts.append(pos)
 		tr.uvs.append(Vector2(side, tr.along))
-		tr.custom.append_array([t.x, t.y, t.z, _now])
+		tr.custom.append_array([t.x, t.y, t.z, born])
 	for c in PUFF_CORNERS:
 		tr.pverts.append(pos)
 		tr.puvs.append(Vector2(0.0, tr.along))
 		tr.puv2.append(c)
-		tr.pcustom.append_array([t.x, t.y, t.z, _now])
+		tr.pcustom.append_array([pt.x, pt.y, pt.z, born])
 	if n == 1:  # the first point takes the first segment's direction
 		for k in 2:
 			for c in 3:
 				tr.custom[k * 4 + c] = t[c]
 		for k in 6:
 			for c in 3:
-				tr.pcustom[k * 4 + c] = t[c]
+				tr.pcustom[k * 4 + c] = t[c] * 0.001
 
 
 ## The newest point follows the head until the next one is laid.
@@ -445,12 +561,13 @@ func _move_head(tr: Dictionary, pos: Vector3) -> void:
 		tr.uvs[v] = Vector2(tr.uvs[v].x, tr.along)
 		for c in 3:
 			tr.custom[v * 4 + c] = t[c]
+	var pt := t * maxf(d.length(), 0.001)
 	for k in 6:
 		var v := 6 * (n - 1) + k
 		tr.pverts[v] = pos
 		tr.puvs[v] = Vector2(0.0, tr.along)
 		for c in 3:
-			tr.pcustom[v * 4 + c] = t[c]
+			tr.pcustom[v * 4 + c] = pt[c]
 
 
 func _tangent(tr: Dictionary, i: int) -> Vector3:
@@ -471,16 +588,16 @@ func counts() -> Dictionary:
 func _process(delta: float) -> void:
 	_now += delta
 	_frame += 1
-	_smoke_mat.set_shader_parameter("now", _now)
-	_smoke_mat.set_shader_parameter("wind", _gpu_fx.wind)
+	_set_smoke("now", _now)
+	_set_smoke("wind", _gpu_fx.wind)
 	if _sun != null and is_instance_valid(_sun):
-		_smoke_mat.set_shader_parameter("sun_dir", _sun.global_basis.z)
+		_set_smoke("sun_dir", _sun.global_basis.z)
 		# The sun's colour at full strength while it is up: the time of day dims the light colour toward dusk (the
 		# original's pre-lighting of the ground), but sunlit smoke facing a low sun still glows warm.
 		var c: Color = _sun.light_color * minf(_sun.light_energy, 1.5)
 		var peak := maxf(maxf(c.r, c.g), maxf(c.b, 1e-3))
 		var up := clampf(_sun.global_basis.z.y * 10.0 + 0.5, 0.0, 1.0)
-		_smoke_mat.set_shader_parameter("sun_col", c * lerpf(1.0, maxf(peak, 0.9) / peak, up))
+		_set_smoke("sun_col", c * lerpf(1.0, maxf(peak, 0.9) / peak, up))
 		var env := get_world_3d().environment
 		if env != null:
 			# The sky light on the smoke: the gradient sky's colours, which the time of day sets (terrain_view.gd,
@@ -491,10 +608,10 @@ func _process(delta: float) -> void:
 				if sky is ProceduralSkyMaterial
 				else env.fog_light_color
 			)
-			_smoke_mat.set_shader_parameter("ambient", amb)
+			_set_smoke("ambient", amb)
 	for i in range(_trails.size() - 1, -1, -1):
 		var tr: Dictionary = _trails[i]
-		if tr.born.is_empty() or _now - tr.born[tr.born.size() - 1] > LIFE:
+		if tr.born.is_empty() or _now - tr.born[tr.born.size() - 1] > tr.life:
 			tr.mi.queue_free()
 			_trails.remove_at(i)
 	# Burnt out or gone (no point last frame): the flame goes out; the owner is forgotten after GAP_FRAMES.
@@ -506,6 +623,11 @@ func _process(delta: float) -> void:
 			o.flame = null
 		if gap > GAP_FRAMES or not _trails.has(o.trail):
 			_owners.erase(k)
+
+
+func _set_smoke(param: String, value) -> void:
+	_smoke_mat.set_shader_parameter(param, value)
+	_flare_mat.set_shader_parameter(param, value)
 
 
 func _place_flame(f: Dictionary, tr: Dictionary) -> void:
@@ -536,8 +658,8 @@ func _rebuild(tr: Dictionary) -> void:
 	puffs[Mesh.ARRAY_TEX_UV2] = tr.puv2
 	puffs[Mesh.ARRAY_CUSTOM0] = tr.pcustom
 	tr.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, puffs, [], {}, SMOKE_FORMAT)
-	tr.mesh.surface_set_material(0, _smoke_mat)
-	tr.mesh.surface_set_material(1, _smoke_mat)
+	tr.mesh.surface_set_material(0, tr.mat)
+	tr.mesh.surface_set_material(1, tr.mat)
 
 
 ## Draws the smoke and flame materials once, too small to see, under `parent` (damage_effects.gd `warm_up`'s node in

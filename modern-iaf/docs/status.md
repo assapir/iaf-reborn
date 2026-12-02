@@ -1471,7 +1471,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   air behind it, so both show from a chase view behind the jet too (weapons.md §2); the F-35I's dispensers sit on its
   lower aft fuselage. Since 2026-11-25 a bomb's hit on land is the sim's own: flash, fireball, thrown earth, a dust
   skirt and a broad brown-grey column ([weapons.md](weapons.md) §2 "Bomb hits"; widened and greyed 2026-11-25 after the
-  user's review: it was small, narrow and bluish against the photograph).
+  user's review: it was small, narrow and bluish against the photograph). Since 2026-12-02 (the user: "Redraw game
+  effects") the weapon effects are drawn anew ([weapons.md](weapons.md) §2): tracers as streaks along the rounds'
+  way, a fixed width on screen (the AI's and the anti-aircraft guns' rounds too); missile smoke laid by the way flown,
+  one plume when seen down its length, shaded and breaking up with age; fireballs sized to what burns, with fire
+  tongues, dark smoke, sparks and fragments; flares falling in arcs with smoke trails and a white-hot light. Pictures
+  wait on the Approvals page. `iaf-sim own` still draws `tracer.tga`, which nothing reads now.
 - **[A3](plan.md#a3-the-setup-wizard), the setup wizard (2026-11-03):** `./modern-iaf-setup` opens the wizard; it builds the terrain,
   the airbases, the units and weapons, the sounds and voices and the training missions as a step graph with stamps (a
   second run is all up to date), in English and Hebrew ([setup.md](setup.md)). Its look is Godot's default theme until

@@ -280,9 +280,10 @@ func _round_nodes(u: Unit, w: Dictionary) -> void:
 	u.round_scale = float(w.get("scale", 1.0))
 	var path := String(w.model_path)
 	var model = Gltf.object(path) if path != "" else null
-	if model != null:
+	# Modern IAF's gun records name no model: their rounds draw as tracers (player_weapons.gd tracer()).
+	if model != null or not Settings.original_art():
 		for i in u.rounds.pool.size():
-			var n: Node3D = Gltf.instance(model)
+			var n: Node3D = Gltf.instance(model) if model != null else PlayerWeapons.tracer()
 			n.visible = false
 			add_child(n)
 			u.nodes.append(n)
@@ -438,6 +439,8 @@ func update(now: float) -> void:
 					n.basis = Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.RIGHT).scaled(
 						Vector3.ONE * u.round_scale
 					)
+					if n.has_meta("tracer"):
+						PlayerWeapons.place_tracer(n, r, now, get_process_delta_time())
 
 
 ## The sensor scan (FUN_004af300): hostile units in range with terrain line of sight, score 100 / dist, the

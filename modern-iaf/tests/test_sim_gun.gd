@@ -96,3 +96,16 @@ func run() -> void:
 			off > d[2] and off < d[3] and life >= d[4],
 			"%s: %.0f m from the jet after 1 s, burns %.1f s" % [d[1], off, life]
 		)
+	# The flare's own flight (player_weapons.gd decoy_at, what it is drawn at and what a decoyed missile chases): from
+	# the jet's speed along its motion's line it slows as e^(-1.2 t) and falls toward 35 m/s: after 1 s about 134 m
+	# along (at 250 m/s + the motion's jump) and about 4.5 m below the line.
+	var fl: Dictionary = w.decoys.filter(func(x): return x.type == 550).back()
+	var at: Vector3 = w.decoy_at(fl, float(fl.r.t0) + 1.0)
+	var rel: Vector3 = at - fl.r.p0
+	var along: float = rel.dot(fl.r.u)
+	var want: float = float(fl.r.s) * (1.0 - exp(-1.2)) / 1.2
+	var below: float = (fl.r.p0 + fl.r.u * along).z - at.z
+	check(
+		absf(along - want) < 2.0 and below > 3.5 and below < 5.5,
+		"flare: %.0f m along its line after 1 s (%.0f expected), %.1f m below it" % [along, want, below]
+	)

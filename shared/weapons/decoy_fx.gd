@@ -10,7 +10,9 @@ extends Node3D
 ## Ours: the same at a fixed 30 Hz (the original's density follows its frame rate); the flare
 ## additive; the chaff pieces are one shader-driven MultiMesh (a ring of CAP pieces). Modern IAF (its own art, not
 ## original_art()) draws a flare's smoke as a thin trail ribbon (trails.gd FLARE) in place of the 1998 puffs, which
-## at its own sprites' scale read as a smoke cloud rather than flares (modern-iaf/docs/weapons.md §2).
+## at its own sprites' scale read as a smoke cloud rather than flares (modern-iaf/docs/weapons.md §2). With its
+## Detailed effects (always on) the flare is the missile smoke's (missile_fx.gd): a white-hot light (flare_head) and a
+## smoke trail along its falling path (`point` with flare).
 
 const Stores := preload("res://shared/weapons/stores.gd")
 const Img := preload("res://shared/util/img.gd")
@@ -65,6 +67,8 @@ void fragment() {
 var effects: Node
 ## trails.gd (Modern IAF's flare smoke trails); null = none.
 var trails: Node
+## missile_fx.gd (Modern IAF's flare light and smoke, Detailed effects); null = the sprite and trails.gd's ribbon.
+var _smoke: Node3D
 var _rng := RandomNumberGenerator.new()
 var _flare_tex: Texture2D
 var _flares := {}  # decoy (Dictionary) -> {node, next}
@@ -125,6 +129,8 @@ static func prefetch() -> void:
 ## the last call still emit up to their end), `pos_at(decoy, t)` = a decoy's scene position at time t.
 func update(now: float, decoys: Array, pos_at: Callable) -> void:
 	var step := 1.0 / RATE
+	if _smoke == null and effects != null and effects.get("gpu") != null and not Settings.original_art():
+		_smoke = effects.gpu.missiles
 	for dc in _flares.keys():
 		if not dc in decoys or now >= dc.end:
 			_flares[dc].node.queue_free()
@@ -138,11 +144,17 @@ func update(now: float, decoys: Array, pos_at: Callable) -> void:
 			if now >= dc.end:
 				continue
 			if not _flares.has(dc):
-				_flares[dc] = {"node": _flare_node(), "next": dc.r.t0}
+				var node: Node3D = _flare_node() if _smoke == null else _smoke.flare_head()
+				if _smoke != null:
+					add_child(node)
+				_flares[dc] = {"node": node, "next": dc.r.t0}
 			var f: Dictionary = _flares[dc]
 			var p: Vector3 = pos_at.call(dc, now)
 			f.node.position = p
 			var ribbon := trails != null and not Settings.original_art()
+			if _smoke != null:
+				_smoke.point(dc, p, true)
+				continue
 			if ribbon:
 				trails.emit(dc, p, trails.FLARE)
 			while f.next <= stop:

@@ -41,9 +41,9 @@ the PGU-47 / PGU-48). Figures, sources and tests: [../../docs/real-weapons.md](.
 | file | drawn as | look |
 |---|---|---|
 | `gunfire.tga` | the muzzle flash: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires | a flame white-hot at the muzzle, tapering forward to an orange tip |
-| `tracer.tga` | a tracer per round slot (one a tick): two crossed quads 0.4 m wide and 18 m long behind the round, and an orange head the same size on screen at any distance (about 5 px at 1080 lines), so a round seen end on from the cockpit still shows; the tracer shows for the first 1 s of the round's flight (inferred; the user, 2026-11-17: "flare of bullets stay for too long and are too big") | a hot head fading to a red-orange tail; near the muzzle the streak is no longer than the way flown |
+| `tracer.tga` | nothing: the game draws its tracers with a shader (below) | a hot head fading to a red-orange tail |
 | `afterburn.png` | the afterburner: two nested cones from the nozzle, added (`afterburner.gd`) | a blue-white core at the nozzle, then yellow-white and orange fading to the tip, three shock diamonds as brighter bands |
-| `missflr.png` | a flare (`decoy_fx.gd`) and a missile's motor glow without Detailed effects (`trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
+| `missflr.png` | a flare and a missile's motor glow without Detailed effects (`decoy_fx.gd`, `trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
 | `chaff.png` | the chaff pieces (`decoy_fx.gd`) | grey foil with bright glints |
 | `trail.png` | the smoke trails without Detailed effects, the wingtip trails (`trails.gd`) | white smoke, dense when young, wider and thinner with age |
 | `w_splash.png`, `w_circle.png` | a hit's splash and ring on the water (`damage_effects.gd`) | a spray column wide at the water; a foam ring |
@@ -55,13 +55,52 @@ original game, the file of the same name here.
 The chaff and flare records give their decoys a flight of their own (`motion`, inferred), through the shared decoy
 flight ([../../docs/weapons.md](../../docs/weapons.md) §10): the decoy leaves at the jet's speed toward an aim point
 2 km ahead and a little below (`_fireEndVec` 0, 2000, -60 for a flare, -30 for chaff) and slows at `_absAcceleration`
-(flare -40, chaff -150 m/s²) to 5 m/s, so it falls back behind the jet as drag would slow it. At 250 m/s a flare is
-about 20 m off the jet after 1 s and 80 m behind after 2 s, and burns to the 4 s cap; chaff stops in the air about 75 m
-behind after 1 s. A chase view behind the jet sees the flares leave under its tail.
-`test_sim_gun.gd` checks both flights.
-Each burning flare trails a thin smoke ribbon (`trails.gd` `FLARE`: 0.2 m wide at the flare, 1.2 s, drawn with
-`trail.png`; `decoy_fx.gd` when not `original_art()`) in place of the original's white puffs (3.2 → 9.6 m every
-1/30 s), which around the sim's sprites read as one cloud of smoke.
+(flare -40, chaff -150 m/s²) to 5 m/s. Chaff flies that line: it stops in the air about 75 m behind the jet after 1 s.
+A flare flies as a light, draggy pellet does (`player_weapons.gd` `decoy_at`, inferred from release footage): from the
+jet's speed along that line its speed falls as e^(−1.2 t) (a quarter left after 1.2 s), and it falls under gravity
+toward 35 m/s, never below the ground (the two rates are tuned to the footage, not derived from one drag). At 230 m/s a flare is about 135 m along its line after 1 s (the
+jet 95 m ahead of it), 5 m lower, and about 175 m along and 16 m lower after 2 s; it burns to the 4 s cap. Its smoke,
+laid where it flew, arcs down behind the jet. A missile decoyed by a flare flies to that same point (`target_state`,
+`decoy_position`). `test_sim_gun.gd` checks the decoy flights.
+
+**Flares** (`decoy_fx.gd`, `missile_fx.gd` `flare_head` and `point`, ours; 2026-12-02): each burning flare is a
+white-hot light, the missile motor's glow 10 m across and at least 12 px wide on screen, and trails the missiles'
+smoke (below), 0.45 of its width and fading out over 6 s: white-grey, thin at the flare, widening and breaking up as
+it ages. Flares have their own 32 smoke trails apart from the missiles' 24 (the oldest goes first). Without Detailed
+effects the flare is `missflr.png` with a thin `trail.png` ribbon (`trails.gd` `FLARE`: 0.2 m wide, 1.2 s) in place of
+the original's white puffs (3.2 → 9.6 m every 1/30 s), which around the sim's sprites read as one cloud of smoke.
+
+**Tracers** (`player_weapons.gd` `tracer` and `TRACER_SHADER`, ours; 2026-12-02): the rounds of a gun record without
+a model, the player's and the AI's and the anti-aircraft guns' alike, draw as one streak along the round's way. Its
+length is the way the round flew over the last frame (at most 1/45 s, and never past the muzzle), as a camera's exposure
+smears a real tracer. Its width is 2.4 px at 1080 lines (the same angle at any resolution), or its burning glow's
+0.12 m up close if wider; seen end on, from the cockpit, it is a round point that wide. It is an orange-hot core in a red edge, brightest at the round and fading toward the tail; it covers what is behind it where it is dense (premultiplied), so it stays orange against the daylit sky rather than adding up to white.
+A round's tracer shows for the first 1 s of its flight and fades out over the last 0.25 s of it (inferred; the user,
+2026-11-17: "flare of bullets stay for too long and are too big"). Until 2026-12-02 the tracer was `tracer.tga` on two
+crossed quads 18 m long with an orange billboard head of a fixed screen size: at a distance it read as an orange disc.
+
+**Missile smoke** (`missile_fx.gd`, Modern IAF's, ours; 2026-12-02; the shared smoke in
+[../../docs/rendering.md](../../docs/rendering.md) §6): a smoke point is laid every 10 m of the missile's way, their
+births spread over the frame by the way, rather than one a frame; seen down the trail, each round end-on puff reaches
+back to the point before it, so the trail is one plume rather than a row of discs. The smoke's shadow side is as dark
+as 30 % of its sunlit side, its billows' light and shade are twice as strong, it swells and narrows within 1.5 s of
+leaving the motor, and from 0.4 s on it breaks up along its length into lumps and gaps, fully by 5 s. Its sunlit side
+keeps the spotting brightness floor (0.95, 0.7 up close); beyond about 250 m the floor applies per pixel, as in the 1998 game's smoke.
+
+**Fireballs** (`damage_effects.gd` `_fire`, `gpu_fx.gd` `fireball`, ours; 2026-12-02; inferred from air-to-air kill and
+warhead test footage): every fireball and small fire of the shared explosions (a missile's burst, a hit unit's
+fireball, a destroyed unit's, a gun round's strike, a burning piece, a bomblet) is sized to what burns rather than to
+the 1998 sprite (256 m across for a fireball, 38 m for a small fire): 3.5 × the unit's size (half its record's radius;
+a missile's burst 21 m; at most 40 m), 4 m for a small fire. A fireball is a white-hot flash, 18 ragged tongues of fire thrown out
+unevenly and stretched along their way (up to 4 times as long as wide while fast), slowing and cooling from
+yellow-white to dark red over 1.4 to 2.6 s, then 10 balls of dark smoke boiling out of it and lingering 6 to 10 s,
+18 hot sparks and 14 dark fragments flung out and falling. A small fire is a 0.3–0.6 s flash with 5 sparks and a wisp of
+smoke. The times grow with the square root of the size. The smoke puffs of the shared damage rules (a hit unit's smoke,
+the broken pieces' and streamers' trails, a burst's puff) start at most 4 m wide (12 m at their end; the 1998 puff's
+12.8 m, 38 m at its end, merged a falling jet's trail into one wall), laid at most 2.4 m apart along the way of a moving unit, a broken piece or a streamer, so each trail is one band.
+
+Pictures and clips (`modern-iaf/tests/_weapon_fx_shot.gd`, before and after from the same cameras): the tracers, the
+smoke, the kills and the flares against the sky and the ground, a missile kill and a gun kill.
 
 **Bomb hits** (2026-11-25; `player_weapons.gd` `_explosion_effect`, `damage_effects.gd` `bomb_hit`, `gpu_fx.gd`
 `bomb_hit`): a bomb's hit on land (a burst within 10.5 m of the ground) is the sim's own; an air burst keeps the original's flash and streamers; on water it keeps the splash and ring, and the 1998 game keeps the
@@ -76,7 +115,7 @@ Grayling range (a narrow dark stem, a wide crown, a low dust skirt)[^grayling]; 
 Graphics → MORE "Particle effects: Detailed" (on by default in the sim); with it off the original's look stands in.
 Pictures: `_effects_shot.gd` `EFX_ONLY=bomb` (`EFX_BOMB=original`: the original's look, `EFX_BOMB_KG`: the charge).
 
-A gun record without a model (the sim's `20mm.json`) draws its rounds as tracers; the original's gun
+A gun record without a model (the sim's `20mm.json`) draws its rounds as tracers (above); the original's gun
 record has a model and draws it.
 
 A 1.2 s burst at Ramon, from the cockpit (top) and the chase view (bottom), the graphics options at their best

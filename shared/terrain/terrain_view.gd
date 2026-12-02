@@ -1777,7 +1777,7 @@ func mission_entity_state(ent: Dictionary) -> void:
 func _fatal_hit_effect(ent: Dictionary) -> void:
 	var pos := _entity_scene_pos(ent)
 	var ground = scene_ground(pos)
-	effects.explosion(pos, effects.F_FIREBALL, 4.0, 0.8, ground if ground != null else pos.y)
+	effects.explosion(pos, effects.F_FIREBALL, 4.0, 0.8, ground if ground != null else pos.y, maxf(ent.size, 3.0))
 
 
 ## The crash motion's ground contact (FUN_00496c12, ≤ 2 m above the ground): the class explosion

@@ -42,13 +42,78 @@ const Img := preload("res://shared/util/img.gd")
 
 ## The gun's shot timer period (DAT_0082f4e8 = 0.2 s, sim time).
 const GUN_PERIOD := 0.2
-## Ours: the tracer streak's length (m) for a gun round with no model (_tracer), about a frame's flight at 60 fps, its
-## head's screen size (a fixed-size billboard's quad: about 5 px at 1080 lines; 15 px until 2026-11-17), which shows the
-## round end on, and how long a round's tracer shows after it leaves the muzzle (s; inferred: about a kilometre at the
-## M61's 1,030 m/s). The user, 15 Nov: "flare of bullets stay for too long and are too big".
-const TRACER_M := 18.0
-const TRACER_DOT := 0.01
+## Ours: a gun round with no model (tracer()): how long its tracer shows after it leaves the muzzle (s; inferred:
+## about a kilometre at the M61's 1,030 m/s; the user, 15 Nov: "flare of bullets stay for too long and are too big"),
+## the last TRACER_FADE s of it fading out.
 const TRACER_S := 1.0
+const TRACER_FADE := 0.25
+## The tracer's streak (Modern IAF, ours; modern-iaf/docs/weapons.md §2): a line along the round's way, as long as the
+## way it flew over the frame (a camera's exposure smears a tracer so), at least `px` pixels wide at 1080 lines (more at
+## a higher resolution: the same angle) or its burning glow's width (`glow_m`) up close; seen end on, a round point that
+## wide. Light covering what is behind it (premultiplied), so the orange shows over the daylit sky: an orange-hot
+## core in a red edge, fading
+## along the streak from the round back.
+const TRACER_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include "res://shared/terrain/clouds_behind.gdshaderinc"
+uniform float px = 2.4;
+uniform float glow_m = 0.12;
+uniform float gain = 2.2;
+instance uniform float fade = 1.0;
+varying float v_x;
+varying float v_l;
+varying float v_len;
+varying float v_half;
+varying float v_dist;
+void vertex() {
+	// The round is the node's origin; its +Z axis (scaled to the streak's length) points back along its way.
+	vec4 vh = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
+	vec4 vt = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz, 1.0);
+	float nz = -0.3;
+	// Behind the camera: nothing to draw (the quad is pushed past the far plane below).
+	bool behind = vh.z > nz && vt.z > nz;
+	if (vh.z > nz && !behind) { vh = mix(vt, vh, (nz - vt.z) / (vh.z - vt.z)); }
+	if (vt.z > nz && !behind) { vt = mix(vh, vt, (nz - vh.z) / (vt.z - vh.z)); }
+	vec4 ch = PROJECTION_MATRIX * vh;
+	vec4 ct = PROJECTION_MATRIX * vt;
+	vec2 half_vp = 0.5 * VIEWPORT_SIZE;
+	vec2 sh = ch.xy / ch.w * half_vp;
+	vec2 st = ct.xy / ct.w * half_vp;
+	float len = length(st - sh);
+	vec2 a = len > 1e-3 ? (st - sh) / len : vec2(1.0, 0.0);
+	vec2 n = vec2(-a.y, a.x);
+	float wpx = max(px * VIEWPORT_SIZE.y / 1080.0, glow_m * PROJECTION_MATRIX[1][1] * half_vp.y / -vh.z);
+	float hw = 0.5 * wpx;
+	// The quad's corners: UV.y 0 at the round, 1 at the tail, each end pushed out by half a width (the round caps).
+	bool tail = UV.y > 0.5;
+	float along = tail ? len + hw : -hw;
+	vec2 sp = sh + a * along + n * (UV.x * 2.0 - 1.0) * hw;
+	vec4 c = tail ? ct : ch;
+	POSITION = behind ? vec4(0.0, 0.0, 2.0, 1.0) : vec4(sp / half_vp * c.w, c.z, c.w);
+	v_x = UV.x * 2.0 - 1.0;
+	v_l = along;
+	v_len = len;
+	v_half = hw;
+	v_dist = -(tail ? vt.z : vh.z);
+}
+void fragment() {
+	// The distance from the streak's centre line (round caps at both ends), in half widths.
+	float dl = max(max(-v_l, v_l - v_len), 0.0) / v_half;
+	float r = length(vec2(v_x, dl));
+	float core = exp(-r * r * 4.0);
+	float edge = exp(-r * r * 1.4) * (1.0 - smoothstep(0.85, 1.0, r));
+	// The round end brightest, the tail fading out.
+	float t = clamp(v_l / max(v_len, 1.0), 0.0, 1.0);
+	float along = (1.0 - t) * (1.0 - t * 0.5);
+	vec3 col = vec3(1.0, 0.5, 0.2) * core + vec3(0.9, 0.16, 0.03) * edge;
+	// Light over the sky behind it, and covering it where the core is dense (premultiplied): the orange survives
+	// against a bright sky instead of adding up to white.
+	float k = along * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * k * gain;
+	ALPHA = clamp(max(core, edge) * k, 0.0, 1.0);
+}
+"""
 ## Stores are drawn within 9000 m of the camera (0x638a08).
 const STORES_DRAW_DIST := 9000.0
 ## Weapon bays (ours, the F-35I): a bay station's release waits for its doors to open (0.47 s: aircraft_model.gd
@@ -202,6 +267,9 @@ var easy_aiming := false
 
 ## Visuals.
 var _round_nodes: Array = []
+## The tracers' material and quad (tracer()), made once.
+static var _tracer_mat: ShaderMaterial
+static var _tracer_quad: QuadMesh
 ## The round model's Present-record scale (gunsh: ×2), as every mission model.
 var _round_scale := 1.0
 var _flash: Node3D
@@ -1903,7 +1971,7 @@ func target_state(key: String, units: Dictionary) -> Dictionary:
 		if dc.is_empty():
 			return {}
 		var t: float = minf(now, float(dc.end))
-		return {"pos": _decoy_motion[dc.type].position(dc.r, t), "vel": Vector3.ZERO, "t": now}
+		return {"pos": decoy_at(dc, t), "vel": Vector3.ZERO, "t": now}
 	if key != "" and key == String(_me().get("key", "")):
 		var o := own()
 		return {"pos": o.pos, "vel": o.vel, "t": now}
@@ -3141,6 +3209,12 @@ func radar_snapshot() -> Dictionary:
 ## A decoy ends when it reaches its aim point A, at most 4.0 s after its release (FUN_004d7690: the
 ## motion's time left (+0x78 - now) capped at 4.0, _DAT_00605120); its pool object is busy until then.
 const DECOY_LIFE := 4.0
+## A flare's flight (decoy_at, Modern IAF): its drag's slowing (1/s: its speed e^(−kt), a quarter left after 1.2 s) and
+## the speed it falls at under gravity FLARE_G, m/s: the pair tuned to release footage (the flares fall back from the
+## jet within a second and drop away in arcs), not derived from one drag.
+const FLARE_DRAG := 1.2
+const FLARE_FALL_VT := 35.0
+const FLARE_G := 9.81
 ## Decoys in the air: {type, r (round record of the decoy motion), end}.
 var decoys: Array = []
 ## Every decoy released, by id (a missile chasing one keeps its key "decoy:<id>"; the record stays after the decoy
@@ -3291,13 +3365,27 @@ func _update_decoys() -> void:
 		decoy_fx.effects = host.get("effects")
 		decoy_fx.trails = host.get("trails")
 		host.add_child(decoy_fx)
-	decoy_fx.update(now, decoys, func(dc, t): return to_scene(_decoy_motion[dc.type].position(dc.r, t)))
+	decoy_fx.update(now, decoys, func(dc, t): return to_scene(decoy_at(dc, t)))
 	decoys = decoys.filter(func(dc): return now < dc.end)
 
 
 ## A decoy's world position now.
 func decoy_position(dc: Dictionary) -> Vector3:
-	return _decoy_motion[dc.type].position(dc.r, now)
+	return decoy_at(dc, now)
+
+
+## A decoy's world position at sim time `t`: its motion's straight line (FUN_005605c0). Ours, Modern IAF (not
+## original_art): a flare flies as a light, draggy pellet does, slowing from the jet's speed (its velocity e^(−kt),
+## k = FLARE_DRAG) and falling under gravity against its drag (its fall speed tending to FLARE_FALL_VT), never below the
+## ground: its smoke arcs down behind the jet.
+func decoy_at(dc: Dictionary, t: float) -> Vector3:
+	if dc.type != Stores.FLARE or Settings.original_art():
+		return _decoy_motion[dc.type].position(dc.r, t)
+	var a := maxf(t - float(dc.r.t0), 0.0)
+	var p: Vector3 = dc.r.p0 + dc.r.u * float(dc.r.s) * (1.0 - exp(-FLARE_DRAG * a)) / FLARE_DRAG
+	p.z -= FLARE_FALL_VT * (a - FLARE_FALL_VT / FLARE_G * (1.0 - exp(-FLARE_G * a / FLARE_FALL_VT)))
+	var g = host.mission_ground(p) if host != null else null
+	return Vector3(p.x, p.y, maxf(p.z, float(g))) if g != null else p
 
 
 # --- every frame ------------------------------------------------------------------------------------
@@ -3919,7 +4007,7 @@ func _build_visuals() -> void:
 	var gunsh := String(stores.station(9).get("w", {}).get("model_path", ""))
 	_round_scale = float(stores.station(9).get("w", {}).get("scale", 1.0))
 	for i in gun.pool.size():
-		var n := _instance(gunsh) if gunsh != "" else _tracer()
+		var n := _instance(gunsh) if gunsh != "" else tracer()
 		if n == null:
 			break
 		n.visible = false
@@ -3999,34 +4087,34 @@ func _muzzle_flash() -> Node3D:
 	return root
 
 
-## Ours: a gun round with no model (Modern IAF's gun record names none) draws as a tracer: the resource layout's
-## tracer.tga on two crossed quads TRACER_M long behind the round (child 0; _update_visuals shortens it near the
-## muzzle) and a glowing head the same size on screen at any distance (child 1). Blended, not added, so it shows over
-## the daylit ground and sky. Null without the art.
-func _tracer() -> Node3D:
-	var tex := _effect_art("tracer.tga")
-	if tex == null:
-		return null
-	var streak := _crossed_quads(tex, Vector2(0.4, TRACER_M), BaseMaterial3D.BLEND_MODE_MIX)
-	for mi in streak.get_children():
-		mi.position.z = TRACER_M / 2.0  # the tail behind the head (−z is the flight direction)
-	var head := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(TRACER_DOT, TRACER_DOT)
-	head.mesh = q
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.fixed_size = true
-	mat.albedo_texture = Img.soft_dot()
-	mat.albedo_color = Color(1.0, 0.55, 0.15)
-	head.material_override = mat
+## Ours: a gun round with no model (Modern IAF's gun records name none: the player's and the AI's) draws as a tracer, a
+## streak (TRACER_SHADER) placed each frame by place_tracer.
+static func tracer() -> Node3D:
+	if _tracer_mat == null:
+		var sh := Shader.new()
+		sh.code = TRACER_SHADER
+		_tracer_mat = ShaderMaterial.new()
+		_tracer_mat.shader = sh
+		_tracer_quad = QuadMesh.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _tracer_quad
+	mi.material_override = _tracer_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 100.0  # the shader draws the streak back along the round's way
 	var root := Node3D.new()
-	root.add_child(streak)
-	root.add_child(head)
+	root.add_child(mi)
 	root.set_meta("tracer", true)
 	return root
+
+
+## The tracer `n` of round `r` at sim time `now`, its node already placed on the round: shown for TRACER_S, its streak
+## as long as the way the round flew over the frame (`dt` s; at most the way flown since the muzzle).
+static func place_tracer(n: Node3D, r: Dictionary, now: float, dt: float) -> void:
+	var age := now - float(r.t0)
+	n.visible = n.visible and age < TRACER_S
+	var mi: MeshInstance3D = n.get_child(0)
+	mi.scale = Vector3(1.0, 1.0, maxf(minf(float(r.s) * clampf(dt, 1.0 / 120.0, 1.0 / 45.0), age * float(r.s)), 0.05))
+	mi.set_instance_shader_parameter("fade", clampf((TRACER_S - age) / TRACER_FADE, 0.0, 1.0))
 
 
 ## An effect image of the resource layout's 3dobjects folder as a texture; null when missing.
@@ -4035,14 +4123,12 @@ static func _effect_art(file: String) -> Texture2D:
 
 
 ## Two quads `size` (width, length) crossed along −z (the length points forward: horizontal, then turned 90° about z),
-## one unshaded material with `tex`, added (the original's flash) or blended.
-static func _crossed_quads(tex: Texture2D, size: Vector2, blend := BaseMaterial3D.BLEND_MODE_ADD) -> Node3D:
+## one unshaded material with `tex`, added (the original's flash).
+static func _crossed_quads(tex: Texture2D, size: Vector2) -> Node3D:
 	var root := Node3D.new()
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = blend
-	if blend == BaseMaterial3D.BLEND_MODE_MIX:
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.no_depth_test = false
 	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
@@ -4065,7 +4151,7 @@ func _update_visuals() -> void:
 	for k in _round_nodes.size():
 		var r: Dictionary = gun.pool[k]
 		var n: Node3D = _round_nodes[k]
-		n.visible = r.flying and (not n.has_meta("tracer") or now - float(r.t0) < TRACER_S)
+		n.visible = r.flying
 		if n.visible:
 			n.position = to_scene(gun.position(r, now))
 			var u: Vector3 = r.u
@@ -4073,9 +4159,8 @@ func _update_visuals() -> void:
 			n.basis = Basis.looking_at(du, Vector3.UP if absf(du.y) < 0.99 else Vector3.RIGHT).scaled(
 				Vector3.ONE * _round_scale
 			)
-			if n.has_meta("tracer"):  # no longer than the way flown: the tail never reaches back past the muzzle
-				var flown := clampf((now - float(r.t0)) * float(r.s) / TRACER_M, 0.02, 1.0)
-				n.get_child(0).scale = Vector3(1, 1, flown)
+			if n.has_meta("tracer"):
+				place_tracer(n, r, now, get_process_delta_time())
 	if _flash != null:
 		_flash.visible = firing
 		if firing:

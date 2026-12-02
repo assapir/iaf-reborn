@@ -93,6 +93,14 @@ void vertex() {
 	v_local = l;
 	float a = v_seed * 6.2832 + age * (v_seed - 0.5) * 0.6;
 	vec2 q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * vec2(l.x, -l.y);
+	// Stretched along its way (Modern IAF's fireball, `fireball`): MODEL_MATRIX[2].x widths more per m/s of its speed
+	// now (up to 3 more), the front kept where it is: a tongue of fire that rounds out as the drag slows it.
+	float k = 1.0 + min(MODEL_MATRIX[2].x * length(vel), 3.0);
+	vec2 dv = (mat3(VIEW_MATRIX) * vel).xy;
+	if (k > 1.001 && length(dv) > 1e-3) {
+		vec2 ax = normalize(dv);
+		q = vec2(-ax.y, ax.x) * l.x + ax * (-l.y * k + 1.0 - k);
+	}
 	vec3 v = c + vec3(q, 0.0) * 0.5 * v_w;
 	v_z = v.z;
 	v_view = v;
@@ -238,7 +246,8 @@ static var wind := Vector3.ZERO
 
 
 func _ready() -> void:
-	_smoke = _pool(16384, SMOKE_SHADER, 0.0, true)
+	# Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the smoke particles.
+	_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
 	_fire = _pool(4096, FIRE_SHADER, -3.0, false)
 	_sparks = _pool(4096, SPARK_SHADER, 15.0, false)
 	var streak := SPARK_SHADER.substr(0, SPARK_SHADER.find("void fragment()")).replace("blend_add", "blend_mix")
@@ -327,10 +336,12 @@ func _emit(
 	grey: float,
 	delay: float,
 	drag: float,
-	alpha: float
+	alpha: float,
+	stretch := 0.0
 ) -> void:
+	# `stretch`: drawn stretched along its way, this many widths more per m/s of its speed (the z column, VERTEX).
 	pool.emit_particle(
-		Transform3D(Basis(vel, Vector3.UP, Vector3.BACK), pos),
+		Transform3D(Basis(vel, Vector3.UP, Vector3(stretch, 0.0, 1.0)), pos),
 		Vector3.ZERO,
 		Color(grey, delay, drag, alpha),
 		Color(w0, w1, life, _now),
@@ -401,6 +412,73 @@ func puff(pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: i
 			delay + life * 0.4,
 			0.6,
 			0.85
+		)
+
+
+## Modern IAF's fireball (ours, modern-iaf/docs/weapons.md §2; inferred from air-to-air kill and warhead test footage),
+## `d` m across at `pos`: the flash's white-hot core; ragged tongues of fire thrown out unevenly, stretched along
+## their way, slowing, cooling from yellow-white to dark red and fading within two to three seconds (longer for a larger
+## one); dark smoke boiling out of the fire as it cools and lingering; hot sparks and dark fragments flung out and
+## falling. A fire under 6 m (a round's strike, a burning piece) is a short flash with a few sparks and a wisp of smoke.
+func fireball(pos: Vector3, d: float) -> void:
+	var t := sqrt(d / 20.0)  # the time scale: a larger fire burns longer
+	var big := d >= 6.0
+	_emit(_fire, "fire", pos, Vector3.ZERO, 0.25 * t, d * 0.3, d * 0.55, 1.4, 0.0, 6.0, 1.0)  # the flash
+	for i in 18 if big else 4:
+		var dir := _rand_dir().normalized()
+		dir = (dir + Vector3(0, 0.25, 0)).normalized()
+		var v := dir * d * _rng.randf_range(0.9, 2.6) / t
+		_emit(
+			_fire,
+			"fire",
+			pos + dir * d * 0.08,
+			v,
+			_rng.randf_range(1.4, 2.6) * t if big else _rng.randf_range(0.3, 0.6),
+			d * _rng.randf_range(0.12, 0.22),
+			d * _rng.randf_range(0.3, 0.55),
+			_rng.randf_range(1.6, 2.2) if big else 1.0,  # hotter: it stays yellow-orange longer as it cools
+			_rng.randf() * 0.15 * t,
+			2.2 / t,
+			1.0,
+			0.9 * t / maxf(d, 1.0)
+		)
+	for i in 18 if big else 5:
+		var dir := (_rand_dir().normalized() + Vector3(0, 0.3, 0)).normalized()
+		_emit(
+			_sparks,
+			"sparks",
+			pos,
+			dir * _rng.randf_range(25.0, 70.0) * (t if big else 0.5),
+			_rng.randf_range(0.4, 1.1) * (t if big else 0.4),
+			maxf(d * 0.012, 0.12),
+			maxf(d * 0.006, 0.06),
+			1.0,
+			0.0,
+			0.6,
+			1.0
+		)
+	if not big:
+		_emit(_smoke, "smoke", pos, Vector3(0, 1.0, 0), 1.5, d * 0.3, d * 0.9, 0.2, 0.08, 0.5, 0.5)
+		return
+	for i in 14:
+		var dir := _rand_dir().normalized()
+		var v := dir * _rng.randf_range(30.0, 90.0) * t
+		var w := _rng.randf_range(0.15, 0.5)
+		_emit(_debris, "debris", pos, v, _rng.randf_range(1.5, 3.0), w, w, _rng.randf_range(0.5, 1.0), 0.0, 0.25, 1.0)
+	for i in 10:
+		var dir := _rand_dir()
+		_emit(
+			_smoke,
+			"smoke",
+			pos + dir * d * 0.25,
+			dir * d * 0.6 / t + Vector3(0, 1.5, 0),
+			_rng.randf_range(6.0, 10.0) * t,
+			d * 0.2,
+			d * _rng.randf_range(0.55, 0.9),
+			_rng.randf_range(0.05, 0.11),
+			_rng.randf_range(0.5, 1.0) * t,
+			1.2,
+			0.9
 		)
 
 

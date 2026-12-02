@@ -32,6 +32,16 @@ const FIREBALL_WIDTH := 0.2 * 10.0 * 128.0
 const SMALL_FIRE_WIDTH := FIREBALL_WIDTH * 0.15
 const SMOKE_WIDTH := 0.2 * 1.0 * 64.0
 const FIREBALL_TIME := 1.2
+## Modern IAF's fireball (gpu_fx.gd fireball, ours): FIRE_PER_SIZE times the unit's size (explosion's `radius`: half
+## its record's radius; a missile's burst, 6 m: about 21 m, a warhead with the fuel it lights; at most FIRE_MAX_M),
+## a burning piece's, a gun round's and a bomblet's SMALL_FIRE_M across (inferred from air-to-air kill footage).
+const FIRE_PER_SIZE := 3.5
+## Modern IAF's fireball at most this wide (m): a ship's or a large building's size would make it the 1998 sprite's.
+const FIRE_MAX_M := 40.0
+const SMALL_FIRE_M := 4.0
+## Modern IAF's smoke puff (damage smoke, the pieces' and streamers' trails, a burst's puff) at most this wide at its
+## start (m; 3× at its end): the 1998 puff's 12.8 m, 38 m at its end, merged a falling jet's trail into one wall.
+const SMOKE_M := 4.0
 const PUFF_TIME := 2.5
 ## Water splash / ring (FUN_0058a420 sprite slots 10 / 11: w_splash.TGA 1.2 s, w_circle.TGA 2.4 s).
 const SPLASH_TIME := 1.2
@@ -150,6 +160,7 @@ var _streamers: Array = []
 var _columns: Array = []  # {pos, age, n, end}
 var _clusters: Array = []  # {age, end, subs: [{pos, delay, column, done}]}
 var _smokers := {}  # Node3D -> accumulated time (damage smoke, FUN_004d20a0)
+var _smoke_last := {}  # Node3D -> where its last puff was laid (Modern IAF)
 var _water: Array = []  # {node, ring, pos, age, life, scale}
 var _water_mats := {}  # ring? -> material
 var _mm_smoke: MultiMeshInstance3D
@@ -258,9 +269,9 @@ func explosion(
 		_flash(pos)
 	# The event ends at `duration` (FUN_004167b0 frees it), cutting a longer sprite animation short.
 	if flags & F_FIREBALL:
-		_add_puff(pos, Vector3.ZERO, minf(FIREBALL_TIME, duration), FIREBALL_WIDTH, FIREBALL_WIDTH, 250, true, 0.0)
+		_fire(pos, minf(FIREBALL_TIME, duration), FIREBALL_WIDTH, FIRE_PER_SIZE * radius)
 	if flags & F_SMALL_FIRE:
-		_add_puff(pos, Vector3.ZERO, minf(FIREBALL_TIME, duration), SMALL_FIRE_WIDTH, SMALL_FIRE_WIDTH, 250, true, 0.0)
+		_fire(pos, minf(FIREBALL_TIME, duration), SMALL_FIRE_WIDTH, SMALL_FIRE_M)
 	if flags & F_SPLASH:
 		_water_fx(pos, false, minf(SPLASH_TIME, duration), scale)
 	if flags & F_RING:
@@ -310,7 +321,7 @@ func _update_clusters(delta: float) -> void:
 		for b in c.subs:
 			if not b.done and c.age > b.delay:
 				b.done = true
-				_add_puff(b.pos, Vector3.ZERO, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_WIDTH, 250, true, 0.0)
+				_fire(b.pos, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_M)
 				if b.column:
 					_columns.append({"pos": b.pos, "age": 0.0, "n": 33 / (4 - column_detail), "born": 0, "end": 5.0})
 		if c.age >= c.end or c.subs.all(func(b): return b.done):
@@ -321,10 +332,22 @@ func _update_clusters(delta: float) -> void:
 ## ±2.4 m/s sideways jitter (no wind: the mission weather is not decoded). The flare's smoke (0x8000,
 ## docs/weapons.md §10) is the same puff with its own `life` and start `width`.
 func smoke_puff(pos: Vector3, white := false, life := PUFF_TIME, width := SMOKE_WIDTH) -> void:
+	if gpu != null and not Settings.original_art():
+		width = minf(width, SMOKE_M)
 	var v := Vector3((_rng.randi() & 15) - 8, 8.0 + ((_rng.randi() & 15) - 8) * 0.3, (_rng.randi() & 15) - 8)
 	v.x *= 0.3
 	v.z *= 0.3
 	_add_puff(pos, v, life, width, width * 3.0, 255 if white else 40, false, 0.0)
+
+
+## A fireball (0x10) or small fire (0x10000000) `width` m across (the 1998 sprite) living `life` s; Modern IAF's own
+## (gpu_fx.gd fireball) `d` m across: the size of what burns, not the 1998 sprite's.
+func _fire(pos: Vector3, life: float, width: float, d: float) -> void:
+	if gpu != null and not Settings.original_art():
+		spawned += 1
+		gpu.fireball(pos, minf(d, FIRE_MAX_M))
+		return
+	_add_puff(pos, Vector3.ZERO, life, width, width, 250, true, 0.0)
 
 
 func _add_puff(
@@ -347,6 +370,23 @@ func _add_puff(
 			"delay": delay
 		}
 	)
+
+
+## A moving thing's trail puff at `pos` (a piece's or streamer's, `owner` its record): Modern IAF's narrower puffs
+## (SMOKE_M) are laid at most 0.6 of a puff apart along its way since its last one, so the trail is one band of smoke.
+func _trail_puff(owner: Dictionary, pos: Vector3) -> void:
+	if gpu == null or Settings.original_art():
+		smoke_puff(pos)
+		return
+	_laid_puffs(owner.get("puff_at", pos), pos)
+	owner.puff_at = pos
+
+
+## Puffs along `from` → `pos`, at most 0.6 SMOKE_M apart (8 a step at most), the last at `pos`.
+func _laid_puffs(from: Vector3, pos: Vector3) -> void:
+	var n := clampi(ceili(from.distance_to(pos) / (SMOKE_M * 0.6)), 1, 8)
+	for k in n:
+		smoke_puff(from.lerp(pos, (k + 1.0) / n))
 
 
 ## 0x20000 splash (FUN_00418530) and 0x40000 ring (FUN_004188b0), drawn each frame at t = age / sprite time,
@@ -482,6 +522,12 @@ func warm_up(camera: Camera3D) -> Node3D:
 		mi.mesh = m
 		mi.position = Vector3(0.0, 0.0, -0.5)
 		n.add_child(mi)
+	# Modern IAF's tracer streak (player_weapons.gd tracer), loaded here: that script preloads this one.
+	if not Settings.original_art():
+		var tr: Node3D = load("res://shared/weapons/player_weapons.gd").tracer()
+		tr.position = Vector3(0.0, 0.0, -0.5)
+		tr.scale = Vector3.ONE * 0.001
+		n.add_child(tr)
 	camera.add_child(n)
 	if gpu != null:
 		gpu.warm_up(n)
@@ -717,9 +763,9 @@ func _update_shards(delta: float, step: float) -> void:
 				p.smoke_t -= step
 				var at: Vector3 = p.c + p.vel * t + Vector3(0, -0.5 * PIECE_G * t * t, 0)
 				if s.smoke:
-					smoke_puff(at)
+					_trail_puff(p, at)
 				if s.burn and _rng.randi() % 32 == 0:
-					_add_puff(at, Vector3.ZERO, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_WIDTH, 250, true, 0.0)
+					_fire(at, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_M)
 					p.burnt = true
 					break
 
@@ -751,6 +797,7 @@ func set_smoke(node: Node3D, on: bool) -> void:
 		_smokers[node] = 0.0
 	else:
 		_smokers.erase(node)
+		_smoke_last.erase(node)
 
 
 func _process(delta: float) -> void:
@@ -758,11 +805,17 @@ func _process(delta: float) -> void:
 	for node in _smokers.keys():
 		if not is_instance_valid(node):
 			_smokers.erase(node)
+			_smoke_last.erase(node)
 			continue
 		_smokers[node] += delta
 		while _smokers[node] >= step:
 			_smokers[node] -= step
-			smoke_puff(to_local(node.global_position))
+			var p := to_local(node.global_position)
+			if gpu == null or Settings.original_art():
+				smoke_puff(p)
+				continue
+			_laid_puffs(_smoke_last.get(node, p), p)
+			_smoke_last[node] = p
 	_update_pieces(delta, step)
 	_update_shards(delta, step)
 	_update_streamers(delta, step)
@@ -807,11 +860,9 @@ func _update_pieces(delta: float, step: float) -> void:
 			while p.smoke_t >= step:
 				p.smoke_t -= step
 				if p.smoke:
-					smoke_puff(node.position)
+					_trail_puff(p, node.position)
 				if p.burn and _rng.randi() % 32 == 0:
-					_add_puff(
-						node.position, Vector3.ZERO, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_WIDTH, 250, true, 0.0
-					)
+					_fire(node.position, FIREBALL_TIME, SMALL_FIRE_WIDTH, SMALL_FIRE_M)
 					p.age = p.life + 1.0
 
 
@@ -833,7 +884,7 @@ func _update_streamers(delta: float, step: float) -> void:
 			s.t -= step
 			for it in s.items:
 				if it.on:
-					smoke_puff(it.p)
+					_trail_puff(it, it.p)
 		if not live:
 			_columns.append({"pos": s.pos, "age": 0.0, "n": 33 / (4 - column_detail), "born": 0, "end": 9.0})
 			_streamers.remove_at(i)
