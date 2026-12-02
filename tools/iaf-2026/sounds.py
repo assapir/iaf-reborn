@@ -4,7 +4,8 @@ recordings and our own synthesised tones, and that folder's SOURCES.md.
 
 Every clip: 22050 Hz mono Ogg Vorbis, quality 4 (what the sim ships; its sound table opens ogg, docs/sound.md §1),
 named by its sound code. A recording: cut [start, end] s out of the freesound HQ preview (the original files need a login; the preview
-is a 44.1 / 48 kHz Ogg Vorbis), the tail below -50 dB of the peak cut, fades 5 ms in / FADE_OUT s out, or for a loop the last XFADE s cross-faded into the
+is a 44.1 / 48 kHz Ogg Vorbis), a one-shot's lead-in cut to LEAD s before its onset (`onset`), the tail below -50 dB
+of the peak cut, fades 5 ms in / FADE_OUT s out, or for a loop the last XFADE s cross-faded into the
 start (equal power) so it repeats with no seam; then the voiced RMS (vrms, the samples above 2 % of the peak) set to
 the row's level and a soft limit at -1 dBFS. A tone: computed here (`TONES`), ours (CC0).
 
@@ -32,6 +33,9 @@ CC0 = "CC0 1.0"
 FADE_OUT = 0.05
 XFADE = 0.25
 LIMIT = 0.89  # -1 dBFS
+ONSET_DB = -12  # a one-shot's onset (`onset`)
+LEAD = 0.010  # a one-shot recording keeps this much before its onset (the 5 ms fade in, then the attack's rise)
+ONSET_MAX = 0.020  # tests/test_sound_onsets.py: a one-shot clip's onset at most this far into the file
 
 # name: (freesound id, author, title, licence, start s, end s, level dB vrms, loop, note)
 CLIPS = {
@@ -245,6 +249,20 @@ def decode(path):
     return np.frombuffer(raw, np.int16).astype(float) / 32768
 
 
+def onset(x):
+    """The sample where the clip is first heard: its 5 ms RMS envelope reaching -12 dB of the envelope's peak (the
+    blast's crack, the flare's pop; a recording's quieter lead-in before it is not yet the event)."""
+    n = int(0.005 * SR)
+    env = np.sqrt(np.convolve(x * x, np.ones(n) / n, "same"))
+    return int(np.argmax(env >= env.max() * 10 ** (ONSET_DB / 20)))
+
+
+def lead_cut(x):
+    """A one-shot recording from LEAD s before its onset: the game plays a clip from its start, so the sound is heard
+    with the picture it belongs to (the explosion with its fireball, the flare's pop with the flare)."""
+    return x[max(onset(x) - int(LEAD * SR), 0):]
+
+
 def vrms(x):
     a = np.abs(x)
     return np.sqrt(np.mean(x[a > 0.02 * a.max()] ** 2))
@@ -285,6 +303,7 @@ def main():
         x = decode(preview(dl, sid, user))
         x = x[int(a * SR): int((b + (XFADE if loop else 0)) * SR)]
         x = PROCESS.get(name, lambda y: y)(x)
+        x = x if loop else lead_cut(x)
         cuts[name] = x
         ogg(os.path.join(OUT, name + ".ogg"), finish(x, level, "loop" if loop else "once"))
     for name, (src, what, fn, level) in DERIVED.items():
@@ -341,8 +360,9 @@ Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 202
 SOURCES_HEAD = """# Modern IAF sound clips: sources
 
 Every clip in this folder, where it comes from, its author and licence, and how it was made. The table is written
-by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, fades or
-loop cross-fade, the level as dB of the voiced RMS, a soft limit at -1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
+by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
+lead-in cut to 10 ms before its onset, fades or loop cross-fade, the level as dB of the voiced RMS, a soft limit at
+-1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
 The recordings are freesound's HQ previews (Ogg Vorbis, 44.1 / 48 kHz) of each sound; CC0 needs no credit, and we
 name every author anyway. "US Government video, public domain" is the uploader's statement of the recording's origin.
 The rows that use each clip: [soundprop.json](soundprop.json).

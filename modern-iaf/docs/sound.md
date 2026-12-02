@@ -34,9 +34,16 @@ clip made from one of them (the afterburner's light-off, §1.2) and 8 computed t
   opens a clip by its extension, and a name "x.wav" the code opens by name (`KCH2.WAV`, `EndWorld.wav`,
   `cock_g_02.wav`) falls back to "x.ogg". `iaf-sim own` refuses a clip in any other format. The scripts write the
   ogg directly; no WAV is kept in the repository.
-- **Processing** (`sounds.py`): the cut; 5 ms fade in and 50 ms fade out, or for a loop the last 0.25 s cross-faded
-  into the start (equal power); the tail below −50 dB of the peak cut; the level set as vrms; a soft limit at −1 dBFS.
+- **Processing** (`sounds.py`): the cut; for a one-shot recording the lead-in cut to 10 ms before its onset; 5 ms fade
+  in and 50 ms fade out, or for a loop the last 0.25 s cross-faded into the start (equal power); the tail below −50 dB
+  of the peak cut; the level set as vrms; a soft limit at −1 dBFS.
   The recordings are freesound's HQ previews (Ogg Vorbis, 44.1 / 48 kHz): the original files need a login.
+- **Onset:** the game plays a clip from its start, so a one-shot is heard with its picture only when its sound starts
+  at the file's start (the explosion with the fireball, the flare's pop with the flare). The onset is where the clip's
+  5 ms RMS envelope first reaches −12 dB of its peak (`sounds.py onset`). `tests/test_sound_onsets.py` fails a clip of
+  a `once` row whose onset is more than 20 ms into the file. Two kinds of `once` clip are left out: `sfx_ab_light`,
+  a swell that rises over 0.3 s by design (§1.2), and the speech clips, whose radio chain opens with its key click
+  (the radio calls `voc_*` 0.1–0.3 s, Betty's `voc_bbetty_*` 19–34 ms).
 - **Rows** (`soundprop.json`, 114 rows): the columns of docs/sound.md §1 by name (`category` engine / effect /
   speech, `play` loop / once, `3d`, `min_m` / `max_m`, `volume_in` / `volume_out`, `channel`). The weapon sub codes
   share clips by kind: every missile one launch, flight loop and explosion; every bomb one release, fall loop and
@@ -58,19 +65,19 @@ original's clips of the same codes were measured for level only: ours are mostly
 
 | clip | s | vrms dB | peak dB | listen for |
 |---|---|---|---|---|
-| `cock_g_02` | 3.27 | -22.0 | -11.6 | a man's effort grunts for the G strain; check it does not sound comic |
+| `cock_g_02` | 3.18 | -22.0 | -11.6 | a man's effort grunts for the G strain; check it does not sound comic |
 | `sfx_ab_light` | 1.20 | -19.0 | -8.1 | the light-off thump under the rising burner (§1.2) |
 | `sfx_afterburner_thrust` | 3.00 | -8.3 | -1.0 | two RNLAF F-16s taking off, equalised and flattened (§1.2) |
-| `sfx_aircraft_exploded` | 2.34 | -11.3 | -1.0 | a DoD video blast |
-| `sfx_aircraft_fired_weapon_ost_bomb` | 0.40 | -14.4 | -1.3 | a metal clonk as the rack release |
-| `sfx_aircraft_fired_weapon_ost_flare` | 1.00 | -14.0 | -4.5 | a vintage flare gun; the shells falling to the floor may be in the cut |
+| `sfx_aircraft_exploded` | 2.07 | -11.3 | -1.0 | a DoD video blast |
+| `sfx_aircraft_fired_weapon_ost_bomb` | 0.38 | -14.4 | -1.3 | a metal clonk as the rack release |
+| `sfx_aircraft_fired_weapon_ost_flare` | 0.72 | -14.0 | -4.5 | a vintage flare gun; the shells falling to the floor may be in the cut |
 | `sfx_aircraft_fired_weapon_ost_gunbullet` | 1.09 | -12.0 | -2.9 | M61A2 burst loop at 100 rounds a second (§1.5): check for a rhythm break at the seam |
 | `sfx_aircraft_fired_weapon_ost_heatmissile` | 3.00 | -13.3 | -1.1 | a ground anti-tank launch standing in for an air-launched missile |
-| `sfx_button` | 0.35 | -20.0 | -2.5 | a guitar-pedal toggle; longer than the original's 30 ms click |
+| `sfx_button` | 0.26 | -20.0 | -2.5 | a guitar-pedal toggle; longer than the original's 30 ms click |
 | `sfx_door_close` | 4.25 | -18.0 | -2.7 | cut by the loudness envelope only; check the lock thump is in it |
-| `sfx_door_open` | 3.75 | -18.0 | -4.2 | the canopy motor's second run (§1.7; USC vintage optical recording, noisy) |
+| `sfx_door_open` | 3.71 | -18.0 | -4.2 | the canopy motor's second run (§1.7; USC vintage optical recording, noisy) |
 | `sfx_entity_fired_weapon_ost_gunbullet` | 1.25 | -14.0 | -8.8 | Phalanx burst as the AI's gun and AAA |
-| `sfx_fire_extinguisher` | 1.20 | -17.2 | -1.2 | one burst of a real extinguisher |
+| `sfx_fire_extinguisher` | 1.19 | -17.2 | -1.2 | one burst of a real extinguisher |
 | `sfx_flaps` | 2.50 | -14.0 | -2.2 | 3 dB quieter than the original's; a steady motor, cut at 2.5 s with a fade |
 | `sfx_jfs` | 1.00 | -20.0 | -9.0 | our JFS whine (§1.4): check it does not sound like an organ |
 | `sfx_ir_lock` | 1.00 | -16.0 | -14.5 | our lock tone |
@@ -79,8 +86,8 @@ original's clips of the same codes were measured for level only: ours are mostly
 | `sfx_landing_gear` | 4.00 | -10.1 | -1.1 | 3 dB quieter than the original's; recorded for a flight sim (Aces High II) by its author |
 | `sfx_object_specific_ost_bomb` | 3.00 | -24.0 | -13.7 | a falling whistle looped: may sound odd when it repeats |
 | `sfx_object_specific_ost_heatmissile` | 3.00 | -20.0 | -10.8 | rocket roar loop for every missile's flight |
-| `sfx_screech` | 2.75 | -16.7 | -1.0 | a metal sheet scrape for a belly landing |
-| `sfx_speed_breakes` | 1.35 | -18.3 | -1.1 | a forklift's hydraulics: check it reads as an air brake |
+| `sfx_screech` | 2.65 | -16.7 | -1.0 | a metal sheet scrape for a belly landing |
+| `sfx_speed_breakes` | 1.29 | -18.3 | -1.1 | a forklift's hydraulics: check it reads as an air brake |
 | `sfx_speed_breakes_loop` | 6.00 | -20.0 | -8.8 | KC-135 camera wind (also SFX_WIND): check it is not too hissy in the cockpit |
 | `sfx_splash` | 2.17 | -13.0 | -1.0 | a mix of CC0 splashes |
 | `sfx_start_engine` | 3.00 | -14.0 | -2.4 | a parked F-16's idle; check it still sounds right pitched up to 1.375 at full dry power |
@@ -90,9 +97,9 @@ original's clips of the same codes were measured for level only: ours are mostly
 | `sfx_warning_wrn_missile_launch` | 1.00 | -20.0 | -17.0 | our warble |
 | `sfx_warning_wrn_new_guy` | 0.35 | -24.0 | -20.8 | our three beeps, much louder than the original's (-38 dB) |
 | `sfx_weapon_exploded_ost_bomb` | 1.68 | -10.3 | -1.1 | 1.7 s, shorter than the original's 5.5 s: may need a longer rumble |
-| `sfx_weapon_exploded_ost_gunbullet` | 0.45 | -12.5 | -1.1 | coins on a music stand pitched down (bullet hits) |
+| `sfx_weapon_exploded_ost_gunbullet` | 0.44 | -12.5 | -1.1 | coins on a music stand pitched down (bullet hits) |
 | `sfx_weapon_exploded_ost_rocket` | 0.85 | -14.9 | -1.0 | a firework bang for rocket, chaff and flare bursts |
-| `sfx_weapon_hit_target` | 3.62 | -14.9 | -1.0 | a debris crash |
+| `sfx_weapon_hit_target` | 3.60 | -14.9 | -1.0 | a debris crash |
 
 ### 1.2 The afterburner against a real F-16
 9 November 2026 (the Mac play test's finding 27: "is the AB start really sound like that?"). Measured with ffmpeg and

@@ -1,8 +1,9 @@
 # Modern IAF sound clips: sources
 
 Every clip in this folder, where it comes from, its author and licence, and how it was made. The table is written
-by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, fades or
-loop cross-fade, the level as dB of the voiced RMS, a soft limit at -1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
+by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
+lead-in cut to 10 ms before its onset, fades or loop cross-fade, the level as dB of the voiced RMS, a soft limit at
+-1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
 The recordings are freesound's HQ previews (Ogg Vorbis, 44.1 / 48 kHz) of each sound; CC0 needs no credit, and we
 name every author anyway. "US Government video, public domain" is the uploader's statement of the recording's origin.
 The rows that use each clip: [soundprop.json](soundprop.json).

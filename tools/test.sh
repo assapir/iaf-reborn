@@ -10,6 +10,8 @@ logs=$(mktemp -d "${TMPDIR:-/tmp}/iaf-logs.XXXXXX")
 fail=0
 echo "== tests/test_flight_timeline.py"
 python3 -I tests/test_flight_timeline.py || fail=1
+echo "== tests/test_sound_onsets.py"
+python3 -I tests/test_sound_onsets.py || fail=1
 echo "== cargo test"
 cargo test -q --workspace 2>&1 | grep -E "test result|FAILED|panicked" || fail=1
 cargo build -q --release -p iaf-godot || fail=1
