@@ -5,7 +5,7 @@
 #grid-table(
   (auto, 1fr, 1fr),
   ([Lesson], [What it teaches], [How it is graded]),
-  [8.1 The RWR and countermeasures], [Reading the threat display, and chaff and flares against a launch.], [Hits by the site; the time to chaff and flares after the launch warning.],
+  [8.1 The RWR and countermeasures], [Reading the threat display, and the defence against a launch: chaff and flares, a hard turn that puts the site at 3 or 9 o'clock, chaff each second until the missile has passed, then the heading held out of the site's reach.], [Hits by the site; the time to chaff and flares after the launch warning.],
   [8.2 Defeat a SAM], [Flying past a SAM site out of its sight, with the terrain between the jet and the site, and breaking its lock by flying across its line of sight.], [Hits by the site; time in the site's sight.],
   [8.3 Strike a SAM site], [A strike on Site 2 with GPS bombs released from outside its reach.], [SAM site destroyed; hits by the site; time in the site's sight.],
   [8.4 At night: SAM defence], [Lesson 8.2 by night, with the goggles or the helmet's night camera.], [Hits by the site; time in the site's sight.],

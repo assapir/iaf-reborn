@@ -207,8 +207,8 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: a pass over the Ovda range inside Site 2's reach, reading the threat display and using chaff and flares.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. מעבר מעל מטווח עובדה בתוך טווח אתר 2: קריאת צג האיומים ושימוש במוץ ובנורים."
+            "en": "One {jet} from {base}, runway {runway}, by day: a pass over the Ovda range inside Site 2's reach, reading the threat display and defeating the site's launch with chaff, flares and a hard turn.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעבר מעל מטווח עובדה בתוך טווח אתר 2: קריאת צג האיומים והתגוננות מפני שיגור במוץ, בנורים ובפנייה חדה."
           }
         ],
         "target": [
@@ -284,8 +284,8 @@
         ],
         "coordination": [
           {
-            "en": "Site 2 is up and fires at the jet in range: the hits count against you. At bingo fuel, head home to {base}.",
-            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. דלק בינגו: חזרה ל{base}."
+            "en": "Site 2 is up and fires at the jet in range: a hit fails the lesson. At bingo fuel, head home to {base}.",
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעה מכשילה את התרגול. דלק בינגו: חזרה ל{base}."
           }
         ],
         "signal": [
@@ -320,8 +320,16 @@
           "he": "יש להמריא ולטוס לנקודת ציון 1 במטווח"
         },
         {
-          "en": "Read the threat display; at a launch, chaff and flares and the site at 3 or 9 o'clock",
-          "he": "יש לקרוא את צג האיומים; בשיגור, מוץ ונורים והאתר בשעה 3 או 9",
+          "en": "Read the threat display on the way in",
+          "he": "יש לעקוב בדרך אחרי צג האיומים",
+          "wait": {
+            "en": "a launch: a flashing circle",
+            "he": "שיגור: עיגול מהבהב"
+          }
+        },
+        {
+          "en": "At a launch: chaff and flares, the site at 3 or 9 o'clock, chaff each second until the missile passes",
+          "he": "בשיגור יש לשחרר מוץ ונורים, לפנות עד שהאתר יהיה בשעה 3 או 9 ולשחרר מוץ בכל שנייה עד שהטיל יחלוף",
           "wait": {
             "en": "the jet out of Site 2's reach",
             "he": "המטוס מחוץ לטווח אתר 2"
