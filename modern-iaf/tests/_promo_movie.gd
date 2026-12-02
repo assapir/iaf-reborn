@@ -157,7 +157,8 @@ var tv: Node
 ## flight/fly.gd, loaded at the run (it needs the Settings autoload).
 var _fly: GDScript
 var _cam: Camera3D
-## The shot's camera: a Callable giving [eye, look, fov] (world, deg) or a Transform3D and fov; empty: the game's.
+## The shot's camera: a Callable giving [eye, look, fov] (the cameras' frame, _loc; deg) or a Transform3D and fov;
+## empty: the game's.
 var _cam_fn := Callable()
 ## Seconds into the shot being filmed.
 var _shot_t := 0.0
@@ -287,8 +288,8 @@ func _pre_draw() -> void:
 	if r[0] is Transform3D:
 		xf = r[0]
 	else:
-		var e3: Vector3 = tv.world_to_global(r[0])
-		xf = Transform3D(Basis.looking_at(tv.world_to_global(r[1]) - e3, Vector3.UP), e3)
+		var e3: Vector3 = tv.to_global(_sc(r[0]))
+		xf = Transform3D(Basis.looking_at(tv.to_global(_sc(r[1])) - e3, Vector3.UP), e3)
 	_cam.global_transform = xf
 	RenderingServer.camera_set_transform(_cam.get_camera_rid(), xf)
 	_cam.set_perspective(float(r[-1]), 0.5, 60000.0)
@@ -347,6 +348,38 @@ func _to_sun() -> Vector3:
 func _flat(h_deg: float) -> Array:
 	var h := deg_to_rad(h_deg)
 	return [Vector3(sin(h), cos(h), 0), Vector3(cos(h), -sin(h), 0)]
+
+
+## The cameras' frame: the scene's (where the jets are drawn; small numbers about the floating origin) in the world's
+## axis order (east, north, up). In the world frame a float32 coordinate 3,400 km north steps by 0.25 m: a camera
+## built there jittered by a frame's rounding against the jets.
+func _loc(scene: Vector3) -> Vector3:
+	return Vector3(scene.x, -scene.z, scene.y)
+
+
+## A cameras'-frame point in the scene frame.
+func _sc(l: Vector3) -> Vector3:
+	return Vector3(l.x, l.z, -l.y)
+
+
+## The player's jet where it is drawn, in the cameras' frame.
+func _me() -> Vector3:
+	return _loc(tv.rig.position)
+
+
+## A jet where it is drawn, in the cameras' frame.
+func _pos(e: Dictionary) -> Vector3:
+	return _loc(tv._entity_scene_pos(e))
+
+
+## A world point in the cameras' frame.
+func _locw(w: Vector3) -> Vector3:
+	return _loc(tv.world_to_scene(w))
+
+
+## The ground's height under a cameras'-frame point, in that frame.
+func _gnd(l: Vector3) -> float:
+	return _ground(tv.scene_to_world(_sc(l)))
 
 
 func _ground(w: Vector3) -> float:
@@ -413,7 +446,7 @@ func _adir_runway() -> void:
 	tv._throttle_event()
 	await ground_streamed(tv, 30000, 20)
 	await fly(tv, 4.0)
-	var w: Vector3 = tv.player_world()
+	var w: Vector3 = _me()
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var fwd: Vector3 = fr[0]
 	var right: Vector3 = fr[1]
@@ -442,7 +475,7 @@ func _adir_runway() -> void:
 	var sflat := Vector3(sun.x, sun.y, 0).normalized()
 	var mid: Vector3 = w
 	for e in _jets():
-		mid = (w + tv.runtime._world_of(e)) / 2.0
+		mid = (w + _pos(e)) / 2.0
 	var span: float = absf((mid - w).dot(Vector3(-sflat.y, sflat.x, 0))) * 2.0 + 16.0
 	var vfov := 2.0 * rad_to_deg(asin(sun.z)) + 1.2  # the sun in the picture's middle, the jets low in it
 	var dist: float = span / (0.7 * 2.0 * tan(deg_to_rad(vfov) / 2.0) * 16.0 / 9.0)
@@ -450,7 +483,7 @@ func _adir_runway() -> void:
 	var sil := func() -> Array:
 		t[0] += 1.0 / FPS
 		var eye: Vector3 = mid - sflat * dist + Vector3(-sflat.y, sflat.x, 0) * (t[0] * 0.4)
-		eye.z = _ground(eye) + 0.8
+		eye.z = _gnd(eye) + 0.8
 		var aim: Vector3 = eye + sflat * dist
 		aim.z = eye.z + dist * tan(deg_to_rad(vfov * 0.5 - 0.6))
 		return [eye, aim, vfov * (1.0 - PUSH_IN * t[0])]  # a slow push-in
@@ -489,9 +522,9 @@ func _adir_runway() -> void:
 		return up[0] >= 0 and i - up[0] > int(2.5 * FPS)
 	var lit := right * signf(sflat.dot(right))  # the runway's side toward the sun
 	var car := func() -> Array:
-		var j: Vector3 = tv.player_world()
+		var j: Vector3 = _me()
 		var eye: Vector3 = j + lit * 75.0 - fwd * 10.0
-		eye.z = maxf(_ground(eye) + 1.0, j.z - 0.5)  # low: the jet against the horizon, not the cloud base
+		eye.z = maxf(_gnd(eye) + 1.0, j.z - 0.5)  # low: the jet against the horizon, not the cloud base
 		return [eye, j + Vector3(0, 0, 1.6), 11.0]
 	await _film(4, car, roll)
 	await _let_go()
@@ -559,7 +592,7 @@ func _four_ship() -> void:
 	var wide := func() -> Array:
 		var mid := Vector3.ZERO
 		for e in jets:
-			mid += tv.runtime._world_of(e) / jets.size()
+			mid += _pos(e) / jets.size()
 		var fr: Array = _flat(float(tv.flight.state().heading))
 		# The camera ship overtaking the flight and climbing a little: the echelon turns in the picture.
 		var eye: Vector3 = mid + fr[1] * 70.0 - fr[0] * (66.0 - _shot_t * 8.0) + Vector3(0, 0, 1.0 + _shot_t * 1.5)
@@ -619,7 +652,7 @@ func _jets() -> Array:
 ## second through the shot.
 func _ship(e: Dictionary, off: Vector3, drift: Vector3, fov: float) -> Array:
 	# The player's jet where it is drawn (its entity is a frame ahead of the rig).
-	var at: Vector3 = tv.player_world() if e == tv.runtime.player_entity() else tv.runtime._world_of(e)
+	var at: Vector3 = _pos(e)
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var o := off + drift * _shot_t
 	var eye: Vector3 = at + fr[0] * o.x + fr[1] * o.y + Vector3(0, 0, o.z)
@@ -766,10 +799,10 @@ func _fight() -> void:
 	var to := _to_sun()
 	var sun_side := signf(Vector3(to.x, to.y, 0).dot(right0))
 	var trail := func() -> Array:
-		var tp: Vector3 = tv.runtime._world_of(mig) if dead[0] == Vector3.INF else dead[0]
+		var tp: Vector3 = _pos(mig) if dead[0] == Vector3.INF else dead[0]
 		var m = mis[0]
 		if m != null and abeam[0] == Vector3.INF:
-			var mp: Vector3 = m.last_pos if m.ended else m.position(w.now)
+			var mp: Vector3 = _locw(m.last_pos if m.ended else m.position(w.now))
 			if m.ended or (tp - mp).length() < KILL_SWITCH:
 				abeam[0] = KILL_OFF  # the kill camera from here on
 				_ev("abeam")
@@ -778,14 +811,14 @@ func _fight() -> void:
 		if (
 			m != null
 			and tv.effects.gpu != null
-			and (tp - (m.last_pos if m.ended else m.position(w.now))).length() < RIBBON_OFF
+			and (tp - _locw(m.last_pos if m.ended else m.position(w.now))).length() < RIBBON_OFF
 		):
 			tv.effects.gpu.missiles.visible = false
 		if abeam[0] != Vector3.INF:
 			# Flying with the MiG (its offset fixed) until the hit, then held there.
 			var eye: Vector3 = tp + fwd0 * KILL_OFF.y + right0 * sun_side * KILL_OFF.x + Vector3(0, 0, KILL_OFF.z)
 			return [eye, tp - fwd0 * KILL_LEAD + Vector3(0, 0, KILL_AIM), KILL_FOV]
-		var j: Vector3 = tv.player_world()
+		var j: Vector3 = _me()
 		var e: Vector3 = j - fwd0 * LAUNCH_OFF.y + right0 * RAIL_SIDE * LAUNCH_OFF.x + Vector3(0, 0, LAUNCH_OFF.z)
 		return [e, j + fwd0 * 12.0 + right0 * RAIL_SIDE * 2.0, LAUNCH_FOV]
 	# The trigger pulled LAUNCH_AT frames into the shot; the missile taken out of the game a frame before it arrives (its
@@ -807,7 +840,7 @@ func _fight() -> void:
 		var tp: Vector3 = tv.runtime._world_of(mig)
 		var close: bool = (tp - m.position(w.now)).length() < m.velocity(w.now).length() / FPS * 1.5
 		if m.ended or close:
-			dead[0] = tp
+			dead[0] = _pos(mig)
 			if not m.ended:
 				w.missiles.erase(m)
 				w.semi_active.erase(m)
@@ -835,7 +868,7 @@ func _fight() -> void:
 	var hd := deg_to_rad(float(tv.flight.state().heading))
 	var off := Vector3(-cos(hd), sin(hd), 0.0) * 9.0 - Vector3(sin(hd), cos(hd), 0.0) * 36.0 + Vector3(0, 0, 8.0)
 	var tip := func() -> Array:
-		var j: Vector3 = tv.player_world()
+		var j: Vector3 = _me()
 		return [j + off, j + Vector3(0, 0, -1.5), 28.0]
 	tv.throttle = 1.0
 	tv._throttle_event()
@@ -884,13 +917,13 @@ func _fight() -> void:
 	# The burst from over the Barak's left wing, by its gun, the rounds streaming out toward the MiG ahead; at the hit
 	# the picture jumps ("abeam", a cut of its own) to a camera ahead of the MiG looking back, held there: the break-up
 	# large, the Barak pulling up over it.
-	var last := [tv.runtime._world_of(mig)]
+	var last := [_pos(mig)]
 	var held := [Vector3.INF]
 	var shoulder := func() -> Array:
 		var f2: Array = _flat(float(tv.flight.state().heading))
 		if tv.runtime.entities.has(mig.key):
-			last[0] = tv.runtime._world_of(mig)
-			var j: Vector3 = tv.player_world()
+			last[0] = _pos(mig)
+			var j: Vector3 = _me()
 			var eye: Vector3 = j + f2[0] * GUN_SIDE.y + f2[1] * GUN_SIDE.x + Vector3(0, 0, GUN_SIDE.z)
 			return [eye, last[0], GUN_SIDE_FOV]
 		if held[0] == Vector3.INF:
@@ -971,28 +1004,28 @@ func _mig_ahead(dist: float, up: float) -> Dictionary:
 ## sun's side, panning as the flight passes, the lens just wide enough for the flight (long while it is far).
 func _low_pass() -> void:
 	var lead: Dictionary = tv.runtime.player_entity()
-	var me: Vector3 = tv.player_world()
+	var me: Vector3 = _me()
 	print(
 		(
 			"low pass: %.0f m above the ground, the jets %s m off"
-			% [me.z - _ground(me), _jets().map(func(e): return roundi((tv.runtime._world_of(e) - me).length()))]
+			% [me.z - _gnd(me), _jets().map(func(e): return roundi((_pos(e) - me).length()))]
 		)
 	)
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var v: float = Vector3(tv.flight.state().velocity).length()
 	var cam: Vector3 = me + fr[0] * (v * 4.5) + fr[1] * LOW_SIDE
-	cam.z = _ground(cam) + LOW_CAM_UP
+	cam.z = _gnd(cam) + LOW_CAM_UP
 	var jets: Array = _jets() + [lead]
 	var best := [INF, false]
 	var look := func() -> Array:
 		var mid := Vector3.ZERO
 		for e in jets:
-			mid += tv.runtime._world_of(e) / jets.size()
+			mid += _pos(e) / jets.size()
 		var dist: float = (mid - cam).length()
 		var to_mid: Vector3 = (mid - cam).normalized()
 		var ang := atan(8.0 / dist)  # the flight's half-width seen from the camera (at least a jet's)
 		for e in jets:
-			ang = maxf(ang, to_mid.angle_to((tv.runtime._world_of(e) - cam).normalized()))
+			ang = maxf(ang, to_mid.angle_to((_pos(e) - cam).normalized()))
 		if dist < best[0]:
 			best[0] = dist
 		elif not best[1]:
@@ -1048,7 +1081,7 @@ func _sunset() -> void:
 	# picture's lower part, the horizon and the cloud tops under it, the dusk sky above it for the title, the camera
 	# ship sliding slowly aft.
 	var card := func() -> Array:
-		var j: Vector3 = tv.player_world()
+		var j: Vector3 = _me()
 		var fr: Array = _flat(float(tv.flight.state().heading))
 		var side := signf(sun_flat.dot(fr[1]))
 		var a: float = 0.9 + _shot_t * 0.025
@@ -1060,7 +1093,7 @@ func _sunset() -> void:
 		return false
 	await _film(15, card, t0)
 	var orbit := func() -> Array:
-		var j: Vector3 = tv.player_world()
+		var j: Vector3 = _me()
 		var fr: Array = _flat(float(tv.flight.state().heading))
 		var side := signf(sun_flat.dot(fr[1]))  # the sun's side
 		var a: float = 0.1 + _shot_t * 0.22  # from the front quarter round toward abeam
