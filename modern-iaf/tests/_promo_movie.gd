@@ -16,10 +16,11 @@
 #   8 the Re'em's boom latched in the Barak's receptacle, from beside the jet (held on its station, as
 #     _refuel_shot.gd);
 #   9 the HUD's radar lock on a MiG-29A ahead (the gun selected), the cockpit's lens narrowed to the HUD; 10 the
-#     Python 5 off the rail at a second MiG, the camera trailing it, then the MiG from ahead and above as it arrives:
-#     its fireball and break-up (_break_up); 11 a hard break with flares, from a camera ship behind the jet;
-#     12 the gun on a MiG-29A over the Barak's shoulder, a burst, the MiG's end (20 km on, clear of the flares);
-#     13 the four-ship's low pass, from the ground beside its track;
+#     Python 5 off the Barak's rail at a second MiG, from a camera ship beside the Barak, then the MiG against the sky
+#     from a camera ship ahead of it, the missile closing in, its fireball and break-up (_break_up); 11 a hard break
+#     with flares, from a camera ship behind the jet; 12 a gun burst at a MiG-29A from over the Barak's wing, then
+#     the MiG's end from ahead of it, the Barak pulling up over the wreck (20 km on, clear of the flares);
+#   13 the four-ship's low pass, from a camera 90 m up beside its track;
 #   15 the Adir in the setting sun from its front quarter, the sky above it (the cut lays the title card over it);
 #   16 the Adir at sunset, the camera swinging toward abeam (15 and 16 above the cumulus, the sun SUN_DEG up).
 # The air shots from 5 to 13 are in the low sun of the morning (AIR); the speech bus is muted (the cut lays the same
@@ -84,27 +85,66 @@ const BARAK := 2
 const ADIR := 3
 ## The gun's station in the stores (player_weapons.gd gun_trigger).
 const GUN_STATION := 9
-## The gun shot's MiG this far ahead (m), GUN_UP m above the flight path (negative: below).
-const GUN_AT := 300.0
-const GUN_UP := -10.0
-## The rounds' time of flight to GUN_AT, frames: the MiG's end (_break_up) this long after the trigger.
-const GUN_TOF := 9
+## The gun shot's MiG this far ahead (m), GUN_UP m above the flight path (negative: below): the rounds pass just
+## over it (a round striking it draws the game's 1998 gun-hit fire, 57 m across; _break_up makes the MiG's end).
+const GUN_AT := 150.0
+const GUN_UP := -2.5
+## The burst's length, frames.
+const GUN_BURST := 24
+## The MiG's end this many frames into the burst (and the rounds' time of flight): its first rounds strike it first.
+const GUN_KILL := 18
+## The gun shot's burst camera: GUN_SIDE (aside, ahead, up m) from the Barak in its heading frame (over its left
+## wing, by the gun, the nose in the picture), its lens (deg); its hit camera: GUN_CAM (aside, ahead, up m) from the
+## MiG, looking back at it, its lens. The tracers' heads are billboards of a fixed screen size at the game's lens: the
+## burst camera's long lens would blow them up into discs, so only the stream's near part is drawn (ROUNDS_SHOWN).
+const GUN_SIDE := Vector3(-3.0, -6.0, 2.0)
+const GUN_SIDE_FOV := 8.0
+const GUN_CAM := Vector3(20.0, 35.0, -3.0)
+const GUN_FOV := 32.0
+## The rounds' speed over the jet's (m/s; the M61's muzzle speed): their time of flight to GUN_AT sets the MiG's end.
+const ROUND_SPEED := 1030.0
+## The share of the way to the MiG the rounds are drawn over (_pre_draw).
+const ROUNDS_SHOWN := 0.3
 ## The gun kill's fireball width (m).
-const GUN_FIRE := 12.0
+const GUN_FIRE := 20.0
 ## The HUD shots' focal length, times the 3D cockpit's wide view's (_hud_lens).
 const HUD_ZOOM := 4.0
-## The HUD shots' head raised this much, deg.
-const HUD_HEAD_DEG := 7.9
-## The missile kill's camera: KILL_OFF (aside, back, up m) from the MiG, its lens (deg). Ahead of the MiG and well
-## aside and above (back < 0), oblique to the missile's line; the missile's smoke is hidden for this view (_fight).
-const KILL_OFF := Vector3(200.0, -150.0, 110.0)
-const KILL_FOV := 18.0
+## The HUD shots' head raised this much, deg, and turned this much: the panel's two displays at the picture's foot
+## (left and right) just outside it, as the cut crops the picture's edges.
+const HUD_HEAD_DEG := 7.4
+const HUD_YAW_DEG := -0.4
+## The missile shot's MiG this far ahead of the Barak (m), KILL_UP m above it.
+const KILL_AT := 420.0
+const KILL_UP := -20.0
+## The launch camera: LAUNCH_OFF (aside on the rail's side, back, up m) from the Barak in its heading frame, its lens
+## (deg). RAIL_SIDE: the Python 5's rail, right (1) or left (-1) of the jet's centre line (printed at the launch).
+const LAUNCH_OFF := Vector3(12.0, 22.0, 4.0)
+const LAUNCH_FOV := 34.0
+const RAIL_SIDE := -1.0
+## The trigger pulled this many frames into shot 10.
+const LAUNCH_AT := 8
+## The kill camera from the missile this far short of the MiG (m): KILL_OFF (aside on the sun's side, ahead, up m)
+## from the MiG in its heading frame, aimed KILL_AIM m above it, its lens (deg).
+const KILL_SWITCH := 330.0
+## The missile's ribbon hidden this far short of the MiG (m).
+const RIBBON_OFF := 150.0
+const KILL_OFF := Vector3(18.0, 60.0, -7.0)
+const KILL_AIM := 2.0
+## The kill camera aimed this far behind the MiG (m): the missile's way in kept in the picture.
+const KILL_LEAD := 25.0
+const KILL_FOV := 13.0
 ## The missile kill's fireball width (m).
 const KILL_FIRE := 22.0
-## The missile shot's height above the ground (m): under the cloud deck.
-const KILL_AGL := 1200.0
+## The missile shot's height above the ground (m).
+const KILL_AGL := 2500.0
 ## The break's first flare, frames into shot 11 (the break's roll first, the call over it); four flares in all.
-const FLARES_AT := 54
+const FLARES_AT := 66
+## The break's roll this many frames into shot 11 (the jet straight before it, the call over it).
+const BREAK_AT := 24
+## The low pass's camera this far beside the flight's track (m), LOW_CAM_UP m above the ground (a little
+## above the flight: the desert behind the jets, not the sky).
+const LOW_SIDE := 140.0
+const LOW_CAM_UP := 90.0
 ## The four-ship shot's lens (deg).
 const WIDE_FOV := 28.0
 ## Shots 1 and 2: the lens narrowing by this share a second (a slow push-in); shot 1's faster (NOSE_PUSH), its camera
@@ -131,6 +171,8 @@ var _rc := Vector3.ZERO
 var _no_hud := false
 ## The height above the ground the stick holds, m (-1: none).
 var _hold_agl := -1.0
+## Shot 12's MiG while the gun fires: the rounds near and past it are not drawn (empty: all are).
+var _rounds_end: Dictionary = {}
 
 
 func run() -> void:
@@ -228,6 +270,16 @@ func _pre_draw() -> void:
 		var spd: float = Vector3(tv.flight.state().velocity).length()
 		tv.throttle = clampf(0.45 + (HOLD_SPEED - spd) * 0.03, 0.05, 0.9)
 		tv._throttle_event()
+	if not _rounds_end.is_empty() and is_instance_valid(tv):
+		# The rounds hidden from ROUNDS_SHOWN of the way to the MiG on, and all of them once it is gone: their heads,
+		# billboards of a fixed screen size, hung in the sky by and beyond it as discs (the game's look; the stream's
+		# near part shown, streaking).
+		var reach := -1.0
+		if tv.runtime.entities.has(_rounds_end.key):
+			reach = (tv._entity_scene_pos(_rounds_end) - tv.rig.position).length() * ROUNDS_SHOWN
+		for n in tv.weapons._round_nodes:
+			if n.visible and (n.position - tv.rig.position).length() > reach:
+				n.visible = false
 	if not _cam_fn.is_valid() or not is_instance_valid(_cam) or not is_instance_valid(tv):
 		return
 	var r: Array = _cam_fn.call()
@@ -274,8 +326,8 @@ func _hud_lens() -> void:
 ## against the sky).
 func _sway(i: int) -> void:
 	var t := i / FPS
-	var yaw := 1.4 * sin(t * 0.9) + 0.15 * sin(t * 11.0)
-	var pitch := HUD_HEAD_DEG + 0.5 * sin(t * 1.3) + 0.12 * sin(t * 13.0)
+	var yaw := HUD_YAW_DEG + 0.1 * sin(t * 0.9) + 0.08 * sin(t * 11.0)
+	var pitch := HUD_HEAD_DEG + 0.3 * sin(t * 1.3) + 0.1 * sin(t * 13.0)
 	tv.views.set_head(Vector2(deg_to_rad(yaw), deg_to_rad(pitch)))
 
 
@@ -685,77 +737,93 @@ func _fight() -> void:
 		return false
 	await _film(9, Callable(), lock)
 	print("lock: %s" % w.radar.locked().get("key", "none"))
-	# The Python 5's shot at a second MiG 450 m ahead (the first is inside its minimum range), 20 km on and KILL_AGL m
-	# above the ground: under the cloud, so the camera looking down on the hit has the ground behind it.
+	# The Python 5's shot at a second MiG KILL_AT m ahead (the first is inside its minimum range), 20 km on.
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	await _in_air(KILL_AGL, 230.0, tv.player_world() + fr[0] * 20000.0, NORTH)
 	_view(false)
 	await fly(tv, 1.0)
-	mig = _mig_ahead(450.0, -28.0)
+	mig = _mig_ahead(KILL_AT, KILL_UP)
 	await _select_aa(func(): return w.stores.current_name() == "PYTH-5")
 	check(w.stores.current_name() == "PYTH-5", "the Python 5 selected")
 	await fly(tv, 0.5)
 	w.radar.lock_key(String(mig.key))
 	_tap(KEY_M, true)  # Shift + M: uncage
 	await fly(tv, 0.3)
-	# 10: the launch, the camera trailing the missile; 150 m short of the MiG the camera stops off its sun's side, above
-	# it and looking down on it (the ground behind, no horizon), and watches the hit from there. The MiG is shielded:
-	# the director makes its end (_break_up), a fireball of its size and its break-up, in place of the game's 1998
-	# fireball, 256 m across (damage_effects.gd FIREBALL_WIDTH), which would fill the picture.
+	# 10: the launch from a camera ship off the launching rail's side and behind the Barak (the trigger pulled in the
+	# shot: the missile seen coming off the rail); KILL_SWITCH m short of the MiG the picture jumps ("abeam", a cut of
+	# its own) to a camera ship flying ahead of the MiG on its sun's side and below it, looking back at it against the
+	# sky (the missile closing in over its shoulder), held where it is at the hit. The MiG is shielded: the director
+	# makes its end (_break_up), a fireball of its size and its break-up, in place of the game's 1998 fireball, 256 m
+	# across (damage_effects.gd FIREBALL_WIDTH), which would fill the picture.
 	mig.shield = true
 	var before: int = w.missiles.size()
-	_key(KEY_SPACE, true)
-	var gone := await _until(func(): return w.missiles.size() > before, 2.0)
-	_key(KEY_SPACE, false)
-	check(gone, "the Python 5 away")
-	if gone:
-		var mis = w.missiles.back()
-		var abeam := [Vector3.INF]
-		var dead := [Vector3.INF]
-		var trail := func() -> Array:
-			var now: float = w.now
-			var mp: Vector3 = mis.last_pos if mis.ended else mis.position(now)
-			var tp: Vector3 = tv.runtime._world_of(mig) if dead[0] == Vector3.INF else dead[0]
-			if abeam[0] != Vector3.INF:
-				return [abeam[0], tp, KILL_FOV]
-			var mv: Vector3 = mis.velocity(now) if not mis.ended else Vector3(0, 1, 0)
-			var d: Vector3 = mv.normalized() if mv.length() > 1.0 else Vector3(0, 1, 0)
-			var side := Vector3(d.y, -d.x, 0).normalized()
-			if mis.ended or (tp - mp).length() < 150.0:
-				abeam[0] = tp + side * KILL_OFF.x - d * KILL_OFF.y + Vector3(0, 0, KILL_OFF.z)
+	var mis := [null]
+	var abeam := [Vector3.INF]
+	var dead := [Vector3.INF]
+	var h0 := deg_to_rad(float(tv.flight.state().heading))
+	var fwd0 := Vector3(sin(h0), cos(h0), 0.0)
+	var right0 := Vector3(cos(h0), -sin(h0), 0.0)
+	var to := _to_sun()
+	var sun_side := signf(Vector3(to.x, to.y, 0).dot(right0))
+	var trail := func() -> Array:
+		var tp: Vector3 = tv.runtime._world_of(mig) if dead[0] == Vector3.INF else dead[0]
+		var m = mis[0]
+		if m != null and abeam[0] == Vector3.INF:
+			var mp: Vector3 = m.last_pos if m.ended else m.position(w.now)
+			if m.ended or (tp - mp).length() < KILL_SWITCH:
+				abeam[0] = KILL_OFF  # the kill camera from here on
 				_ev("abeam")
-				# From the kill's camera the smoke ribbon (missile_fx.gd) read as an evenly wide rod ending square at
-				# the fireball, or along its line as a string of beads: hidden there, the chase before it shows it.
-				if tv.effects.gpu != null:
-					tv.effects.gpu.missiles.visible = false
-			return [mp - d * 14.0 + side * 3.0 + Vector3(0, 0, 2.5), mp + d * 120.0 - Vector3(0, 0, 32.0), 30.0]
-		# The missile taken out of the game a frame before it arrives (its own burst is the same 1998 fireball,
-		# player_weapons.gd _missile_detonate), the MiG's end made in its place; also when its fuze ended it first.
-		var hit := func(_i: int):
-			if dead[0] == Vector3.INF and mis.ended:
-				dead[0] = tv.runtime._world_of(mig)
-				_ev("kill")
-				_break_up(mig)
-			elif dead[0] == Vector3.INF:
-				var tp: Vector3 = tv.runtime._world_of(mig)
-				if (tp - mis.position(w.now)).length() < mis.velocity(w.now).length() / FPS * 1.5:
-					dead[0] = tp
-					w.missiles.erase(mis)
-					w.semi_active.erase(mis)
-					w._missile_remove(mis, mis.get_meta("owner", {}))
-					_ev("kill")
-					_break_up(mig)
-			return false
-		_view(false)
-		if _any([10]):
+		# The missile's smoke ribbon and glow (missile_fx.gd) hidden for its last RIBBON_OFF m: there the ribbon bunched
+		# into a row of round puffs behind the head; the missile's body closes in alone.
+		if (
+			m != null
+			and tv.effects.gpu != null
+			and (tp - (m.last_pos if m.ended else m.position(w.now))).length() < RIBBON_OFF
+		):
+			tv.effects.gpu.missiles.visible = false
+		if abeam[0] != Vector3.INF:
+			# Flying with the MiG (its offset fixed) until the hit, then held there.
+			var eye: Vector3 = tp + fwd0 * KILL_OFF.y + right0 * sun_side * KILL_OFF.x + Vector3(0, 0, KILL_OFF.z)
+			return [eye, tp - fwd0 * KILL_LEAD + Vector3(0, 0, KILL_AIM), KILL_FOV]
+		var j: Vector3 = tv.player_world()
+		var e: Vector3 = j - fwd0 * LAUNCH_OFF.y + right0 * RAIL_SIDE * LAUNCH_OFF.x + Vector3(0, 0, LAUNCH_OFF.z)
+		return [e, j + fwd0 * 12.0 + right0 * RAIL_SIDE * 2.0, LAUNCH_FOV]
+	# The trigger pulled LAUNCH_AT frames into the shot; the missile taken out of the game a frame before it arrives (its
+	# own burst is the same 1998 fireball, player_weapons.gd _missile_detonate), the MiG's end made in its place (also
+	# when its fuze ended it first); its smoke ribbon (missile_fx.gd) hidden from the hit on: it read as an evenly wide
+	# rod ending square at the fireball.
+	var shot := func(i: int):
+		if i == LAUNCH_AT:
+			_key(KEY_SPACE, true)
+		if mis[0] == null and w.missiles.size() > before:
+			mis[0] = w.missiles.back()
+			_key(KEY_SPACE, false)
 			_ev("launch")
-		await _film(10, trail, hit)
-		if tv.effects.gpu != null:
-			tv.effects.gpu.missiles.visible = true
+			var rel: Vector3 = mis[0].position(w.now) - tv.player_world()
+			print("python 5 off the rail: %.1f m right, %.1f m ahead" % [rel.dot(right0), rel.dot(fwd0)])
+		var m = mis[0]
+		if m == null or dead[0] != Vector3.INF:
+			return false
+		var tp: Vector3 = tv.runtime._world_of(mig)
+		var close: bool = (tp - m.position(w.now)).length() < m.velocity(w.now).length() / FPS * 1.5
+		if m.ended or close:
+			dead[0] = tp
+			if not m.ended:
+				w.missiles.erase(m)
+				w.semi_active.erase(m)
+				w._missile_remove(m, m.get_meta("owner", {}))
+			_ev("kill")
+			_break_up(mig)
+		return false
+	_view(false)
+	await _film(10, trail, shot)
+	_key(KEY_SPACE, false)
+	check(mis[0] != null or not _any([10]), "the Python 5 away")
 	# 11: a hard break left with flares.
 	_view(false)
 	var brk := func(i: int):
-		tv.scripted_stick = Vector2(-0.9, 0.0) if i < 18 else Vector2(-0.1, 0.9)
+		if i >= BREAK_AT:
+			tv.scripted_stick = Vector2(-0.9, 0.0) if i < BREAK_AT + 18 else Vector2(-0.1, 0.9)
 		if i % 6 == 0 and i >= FLARES_AT and i < FLARES_AT + 24:
 			if i == FLARES_AT:
 				_ev("flares")
@@ -765,19 +833,24 @@ func _fight() -> void:
 	# rolling with the jet): the jet rolls and pulls away from it, the flares falling back toward the lens, their smoke
 	# foreshortened (side-on the thin trails read as straight lines across the picture).
 	var hd := deg_to_rad(float(tv.flight.state().heading))
-	var off := Vector3(-cos(hd), sin(hd), 0.0) * 12.0 - Vector3(sin(hd), cos(hd), 0.0) * 55.0 + Vector3(0, 0, 12.0)
+	var off := Vector3(-cos(hd), sin(hd), 0.0) * 9.0 - Vector3(sin(hd), cos(hd), 0.0) * 36.0 + Vector3(0, 0, 8.0)
 	var tip := func() -> Array:
 		var j: Vector3 = tv.player_world()
-		return [j + off, j + Vector3(0, 0, -1.5), 32.0]
+		return [j + off, j + Vector3(0, 0, -1.5), 28.0]
 	tv.throttle = 1.0
 	tv._throttle_event()
-	# The flares' thin smoke trails (trails.gd FLARE) hidden for the shot: from any side they drew straight bright lines
-	# hundreds of metres long across the picture; the flares' glow and the wingtips' streamers stay.
+	# The flares' thin smoke trails (trails.gd FLARE) and the wingtips' streamers (vapour_fx.gd) hidden for the shot:
+	# from any side they drew straight bright lines hundreds of metres long across the picture; the flares' glow stays.
 	if tv.trails != null:  # null with Smoke trails off
 		tv.trails.visible = false
+	if tv.effects.gpu != null:
+		tv.effects.gpu.vapour.visible = false
 	await _film(11, tip, brk)
 	if tv.trails != null:
 		tv.trails.visible = true
+	if tv.effects.gpu != null:
+		tv.effects.gpu.vapour.visible = true
+		tv.effects.gpu.missiles.visible = true  # hidden from shot 10's hit on: its smoke behind the break
 	await _let_go()
 	# 12: the gun selected, a second MiG in the gun sight GUN_AT m ahead, a burst (20 km on: clear of shot 11's flares).
 	fr = _flat(float(tv.flight.state().heading))
@@ -787,36 +860,47 @@ func _fight() -> void:
 	await fly(tv, 1.0)
 	mig = _mig_ahead(GUN_AT, GUN_UP)
 	_view(false)
-	# Shielded, as the missile's MiG (_break_up): the rounds' strikes sparkling on it, then its end, GUN_TOF frames
-	# after the trigger (the rounds' time of flight to GUN_AT).
+	# Shielded, as the missile's MiG (_break_up): the rounds' strikes sparkling on it over the last frames before its
+	# end, GUN_KILL frames into the burst.
 	mig.shield = true
+	var tof := ceili(GUN_AT / ROUND_SPEED * FPS) + 1
 	var burst := func(i: int):
 		if i == 30:
 			_ev("gun")
 			w.gun_trigger()
-		if i >= 30 + GUN_TOF - 4 and i < 30 + GUN_TOF and tv.effects.gpu != null:
+		if i >= 30 + GUN_KILL + tof - 9 and i < 30 + GUN_KILL + tof and i % 2 == 0 and tv.effects.gpu != null:
+			# The rounds' strikes: small, short fire puffs.
 			var p: Vector3 = tv._entity_scene_pos(mig)
-			var d := Vector3(randf_range(-5, 5), randf_range(-0.5, 1.0), randf_range(-3, 3))
-			tv.effects.gpu.puff(p + d, Vector3.ZERO, 0.25, 2.5, 2.5, 250, true, 0.0)
-		if i == 30 + GUN_TOF:
+			var d := Vector3(randf_range(-4, 4), randf_range(-0.5, 0.5), randf_range(-3, 3))
+			tv.effects.gpu.puff(p + d, Vector3.ZERO, 0.2, 2.0, 2.0, 250, true, 0.0)
+		if i == 30 + GUN_KILL + tof:
+			_ev("abeam")
 			_ev("kill")
 			_break_up(mig, GUN_FIRE, false)
-		if i == 75:
+			tv.scripted_stick = Vector2(0.0, 0.8)  # the Barak pulls up over the wreck
+		if i == 30 + GUN_BURST:
 			w.gun_stop()
 		return false
-	# Over the Barak's shoulder from a camera ship behind and above it, the MiG ahead past its canopy (through the HUD it
-	# repeated shot 9's picture).
+	# The burst from over the Barak's left wing, by its gun, the rounds streaming out toward the MiG ahead; at the hit
+	# the picture jumps ("abeam", a cut of its own) to a camera ahead of the MiG looking back, held there: the break-up
+	# large, the Barak pulling up over it.
 	var last := [tv.runtime._world_of(mig)]
+	var held := [Vector3.INF]
 	var shoulder := func() -> Array:
-		var j: Vector3 = tv.player_world()
 		var f2: Array = _flat(float(tv.flight.state().heading))
-		var eye: Vector3 = j - f2[0] * (18.0 - _shot_t * 1.0) + f2[1] * 2.0 + Vector3(0, 0, 4.5)
 		if tv.runtime.entities.has(mig.key):
-			last[0] = tv.runtime._world_of(mig)  # after its end: where it was (its wreck)
-		# Aimed between the MiG and the Barak: the jet's spine and tail low in the picture, the MiG above the middle.
-		return [eye, last[0].lerp(j, 0.1), 20.0]
+			last[0] = tv.runtime._world_of(mig)
+			var j: Vector3 = tv.player_world()
+			var eye: Vector3 = j + f2[0] * GUN_SIDE.y + f2[1] * GUN_SIDE.x + Vector3(0, 0, GUN_SIDE.z)
+			return [eye, last[0], GUN_SIDE_FOV]
+		if held[0] == Vector3.INF:
+			held[0] = last[0] + f2[0] * GUN_CAM.y + f2[1] * GUN_CAM.x + Vector3(0, 0, GUN_CAM.z)
+		return [held[0], last[0], GUN_FOV]
+	_rounds_end = mig
 	await _film(12, shoulder, burst)
+	_rounds_end = {}
 	w.gun_stop()
+	await _let_go()
 	_view(false)
 
 
@@ -838,13 +922,13 @@ func _break_up(e: Dictionary, fire := KILL_FIRE, burn := true) -> void:
 		for i in 6:
 			var o := Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)) * fire * 0.35
 			var k := randf_range(0.3, 0.75)
-			fx.gpu.puff(pos + o + v * (0.04 + i * 0.05), v * 0.1, 0.8 + k, fire * k, fire * k, 250, true, i * 0.05)
+			fx.gpu.puff(pos + o + v * (0.02 + i * 0.02), v * 0.1, 0.8 + k, fire * k, fire * k, 250, true, i * 0.05)
 		for i in 14 if burn else 5:
 			var d := Vector3(randf_range(-1, 1), randf_range(-0.3, 0.6), randf_range(-1, 1))
 			# The dark smoke as the fire cools, trailing along the way on (later, fewer and smaller after the gun's: seen
 			# from behind, a full cloud of it read as one round ball).
 			var dl := 0.1 + i * 0.04 if burn else 0.4 + i * 0.04
-			var at := pos + d * fire * 0.25 + v * (i * 0.03)
+			var at := pos + d * fire * 0.25 + v * (i * 0.01)
 			var gr := 20 + randi() % 30
 			fx.gpu.puff(at, d * fire * 0.2 + v * 0.05, 3.5, fire * 0.3, fire * (1.2 if burn else 0.4), gr, false, dl)
 	if e.node != null:
@@ -883,8 +967,8 @@ func _mig_ahead(dist: float, up: float) -> Dictionary:
 	return e
 
 
-## Shot 13: the four-ship low over the desert coming at the camera, on the ground 40 m beside its track on the sun's
-## side, panning as the flight passes, the lens just wide enough for the flight (long while it is far).
+## Shot 13: the four-ship low over the desert coming at the camera, LOW_CAM_UP m up, LOW_SIDE m beside its track on the
+## sun's side, panning as the flight passes, the lens just wide enough for the flight (long while it is far).
 func _low_pass() -> void:
 	var lead: Dictionary = tv.runtime.player_entity()
 	var me: Vector3 = tv.player_world()
@@ -896,22 +980,27 @@ func _low_pass() -> void:
 	)
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var v: float = Vector3(tv.flight.state().velocity).length()
-	var cam: Vector3 = me + fr[0] * (v * 4.5) + fr[1] * 40.0
-	cam.z = _ground(cam) + 1.8
-	var jets := _jets()
+	var cam: Vector3 = me + fr[0] * (v * 4.5) + fr[1] * LOW_SIDE
+	cam.z = _ground(cam) + LOW_CAM_UP
+	var jets: Array = _jets() + [lead]
 	var best := [INF, false]
 	var look := func() -> Array:
 		var mid := Vector3.ZERO
 		for e in jets:
 			mid += tv.runtime._world_of(e) / jets.size()
 		var dist: float = (mid - cam).length()
+		var to_mid: Vector3 = (mid - cam).normalized()
+		var ang := atan(8.0 / dist)  # the flight's half-width seen from the camera (at least a jet's)
+		for e in jets:
+			ang = maxf(ang, to_mid.angle_to((tv.runtime._world_of(e) - cam).normalized()))
 		if dist < best[0]:
 			best[0] = dist
 		elif not best[1]:
 			best[1] = true  # the closest point passed
 			_ev("pass")
-		# The lens just wide enough for the flight, held in the middle (long while it is far, the jets filling it).
-		var fov := clampf(rad_to_deg(2.0 * atan(36.0 / dist)), 8.0, 60.0)
+		# The lens just wide enough for the flight (long while it is far, the jets filling it; the lens's angle is
+		# the height's), the flight in the picture's middle.
+		var fov := clampf(rad_to_deg(2.0 * ang / 0.65) * 9.0 / 16.0, 2.0, 60.0)  # the flight 65 % of the width
 		return [cam, mid, fov]
 	await _film(13, look)
 
