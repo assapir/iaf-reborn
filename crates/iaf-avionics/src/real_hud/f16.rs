@@ -199,6 +199,8 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
     let p = &mut fr.field;
     let delayed = w.delay.and_then(|d| d.target.map(|t| (d, t))).filter(|_| !gps && !computed);
     boresight_cross(p, i);
+    // The ladder, put in here once every text is drawn (`clear_of_text`).
+    let (mut rungs, rungs_at) = (Vec::new(), p.len());
     // The FP MARKER switch: ATT/FPM the ladder and the marker, FPM the marker alone, OFF neither.
     let fpm_at = i.fpm.filter(|_| pn.fpm != FpmSwitch::Off);
     if let Some(fpm) = fpm_at {
@@ -217,7 +219,7 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
             horizon_tabs: false,
         };
         if pn.fpm == FpmSwitch::AttFpm {
-            ladder(p, i, fpm, f, style);
+            ladder(&mut rungs, i, fpm, f, style);
         }
         if pn.flir_shift {
             dashed_marker(p, fpm, i.mr(5.0), i.mr(10.0), i.mr(5.0));
@@ -310,7 +312,23 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
         p.push(Prim::Dot { c, r: i.mr(1.0).max(0.8) });
     }
     ground_cues(p, i, f, dlz.is_some_and(|(t, z)| t.range_m < z.min));
+    clear_of_text(&mut rungs, &fr.outer);
+    fr.field.splice(rungs_at..rungs_at, rungs);
     fr
+}
+
+/// Leaves out the ladder's labels that would print on a text of the scales and data windows, 1 px clear (as `vvi`
+/// leaves out its `0` beside `AR`). The real scales stand ±138 mrad out, clear of the rungs' 4° (70 mrad) ends; the
+/// glass of Modern IAF's F-16s puts the scales inside them (the Barak's ±64 mrad), so a rung's labels land on the
+/// scales' labels (docs/real-hud.md "Ladder / markers"; the rule ours, inferred).
+fn clear_of_text(rungs: &mut Vec<Prim>, outer: &[Prim]) {
+    let taken: Vec<_> = outer.iter().filter(|t| matches!(t, Prim::Text { .. })).map(bbox).collect();
+    rungs.retain(|r| !matches!(r, Prim::Text { .. }) || !taken.iter().any(|b| near(bbox(r), *b)));
+}
+
+/// Two boxes (`bbox`) closer than 1 px.
+fn near(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
+    a.0 < b.2 + 1.0 && b.0 < a.2 + 1.0 && a.1 < b.3 + 1.0 && b.1 < a.3 + 1.0
 }
 
 /// The TFR's cues (modern-iaf/docs/weapons.md §7.4; research/pods.md §3.3, secondary; sizes and places ours): the TF
@@ -714,6 +732,23 @@ fn heading(p: &mut Vec<Prim>, y: f64, hdg: f64, bearing: Option<f64>) {
 /// The HUD's character cell (px): the text's average width (hud.gd `_gdi`, Arial h10 w5).
 const CHAR_W: f64 = 5.0;
 
+/// A primitive's box (x0, y0, x1, y1): a text by its 5 px cells and 7 px capitals above the baseline, at its size.
+fn bbox(p: &Prim) -> (f64, f64, f64, f64) {
+    match p {
+        Prim::Text { at, text, align, size } => {
+            let w = CHAR_W * size * text.chars().count() as f64;
+            let x0 = match align {
+                Align::Left => at.0,
+                Align::Centre => at.0 - w / 2.0,
+                Align::Right => at.0 - w,
+            };
+            (x0, at.1 - 7.0 * size, x0 + w, at.1)
+        }
+        Prim::Line { a, b } => (a.0.min(b.0), a.1.min(b.1), a.0.max(b.0), a.1.max(b.1)),
+        Prim::Circle { c, r } | Prim::Dot { c, r } | Prim::Arc { c, r, .. } => (c.0 - r, c.1 - r, c.0 + r, c.1 + r),
+    }
+}
+
 /// DED DATA's lines, one character per cell, centred in the gap `(left, right)` between the two data columns: a cell
 /// clear of the left column's right-aligned text, 3 px of the right column's left-aligned text (its letters start at
 /// their place). A cell is the text's own spacing (`CHAR_W`); a block wider than the gap (a narrow field) is drawn
@@ -892,21 +927,44 @@ mod tests {
         assert!(low.fold(f64::MIN, f64::max) <= FIELD.bottom, "a line below the glass");
     }
 
-    /// A primitive's box (x0, y0, x1, y1): a text by its 5 px cells and 7 px capitals above the baseline, at its size.
-    fn bbox(p: &Prim) -> (f64, f64, f64, f64) {
-        match p {
-            Prim::Text { at, text, align, size } => {
-                let w = CHAR_W * size * text.chars().count() as f64;
-                let x0 = match align {
-                    Align::Left => at.0,
-                    Align::Centre => at.0 - w / 2.0,
-                    Align::Right => at.0 - w,
-                };
-                (x0, at.1 - 7.0 * size, x0 + w, at.1)
+    #[test]
+    fn the_ladder_labels_stay_off_the_scale_labels() {
+        // The Sufa's and the Barak's fields with their columns, at the 3D cockpit's 12 px per degree (the promo film of
+        // 2026-12-02: the Barak in EEGS at 434 kt, 8,850 ft, the -5° rung's "5"s on the scales' "40" and "8,5").
+        let sufa = (Field { left: -72.0, top: -66.0, right: 72.0, bottom: 67.0 }, SUFA_COLUMNS);
+        let barak = (Field { left: -58.0, top: -61.0, right: 58.0, bottom: 67.0 }, BARAK_COLUMNS);
+        for (f, columns) in [sufa, barak] {
+            let mut drawn = 0;
+            for mode in [0, 3] {
+                for (dx, roll) in [(0.0, 0.0), (-10.0, 0.0), (10.0, 0.0), (0.0, 20.0), (0.0, -20.0)] {
+                    for hy in (-130..=130).map(f64::from) {
+                        let mut i = input(Jet::F16);
+                        i.columns = Some(columns);
+                        i.weapons.hud_mode = mode;
+                        (i.kcas, i.alt_ft, i.roll_deg) = (434.0, 8850.0, roll);
+                        i.horizon = (dx, hy);
+                        i.fpm = Some((dx, hy));
+                        let fr = frame(f, &i, 1.0, false);
+                        let labels: Vec<_> = fr
+                            .field
+                            .iter()
+                            .filter(|p| matches!(p, Prim::Text { text, .. } if text.parse::<i64>().is_ok()))
+                            .collect();
+                        drawn += labels.len();
+                        for (l, t) in labels.iter().flat_map(|l| {
+                            fr.outer.iter().filter(|t| matches!(t, Prim::Text { .. })).map(move |t| (l, t))
+                        }) {
+                            assert!(!near(bbox(l), bbox(t)), "{f:?} mode {mode} at {:?}: {l:?} on {t:?}", i.horizon);
+                        }
+                    }
+                }
             }
-            Prim::Line { a, b } => (a.0.min(b.0), a.1.min(b.1), a.0.max(b.0), a.1.max(b.1)),
-            Prim::Circle { c, r } | Prim::Dot { c, r } | Prim::Arc { c, r, .. } => (c.0 - r, c.1 - r, c.0 + r, c.1 + r),
+            assert!(drawn > 200, "{f:?}: the labels left out everywhere ({drawn})");
         }
+        // Clear of every text (the original game's field, the +5° rung above the g readout): both labels drawn.
+        let mut i = input(Jet::F16);
+        (i.horizon, i.fpm) = ((0.0, 0.0), Some((0.0, 0.0)));
+        assert_eq!(texts(&frame(FIELD, &i, 1.0, false).field), ["5", "5"]);
     }
 
     #[test]

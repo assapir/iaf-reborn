@@ -100,6 +100,11 @@ test-pilot accounts[^f16net].
     numbers at both ends.
   - **Bars bend toward the horizon increasingly with pitch** (test-pilot account[^f16net] + figure). The exact "half
     the angle" rule is MIL-STD-1787 convention, as the simulator references give it[^falconpedia][^fg-hud].
+  - The real scales stand ±138 mrad out, clear of the bars' ends at 4° (70 mrad) and their numbers. Ours stand
+    closer on Modern IAF's F-16s (Sufa ±85, Barak ±64 mrad; see "Text and symbol sizes"), so a bar's numbers can
+    land on the scales' labels or the data windows (on the original game's field, the g readout). Ours leaves out a bar's number that would print on any of the
+    HUD's texts, 1 px clear (`f16.rs` `clear_of_text`; inferred, as the vertical velocity scale leaves out its `0`
+    beside `AR`). The bar itself stays.
 - Zenith / nadir: straight up a star (a circle with eight spokes), straight down the earth (a circle with a cross),
   in place of the ±90° bars (inferred). This is the MIL-STD-1787 convention; no public F-16 figure shows them.
 - FPM: 10 mr circle, 10 mr wings, 5 mr tail; an X over it when limited.
