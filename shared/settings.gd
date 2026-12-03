@@ -1480,6 +1480,12 @@ func head_yaw_max() -> float:
 	return INF
 
 
+## The 3D cockpit's widest zoomed-out view (degrees across the viewport, cockpit.gd view_3d_focal): 85°, the wide view
+## it opens at, so the original game's wheel and keys zoom no wider. Modern IAF zooms out further (docs/views.md §4.4).
+func cockpit_widest_deg() -> float:
+	return 85.0
+
+
 ## The pilot's body in the 3D cockpit (shared/cockpit/cockpit3d.gd, <model>_pilot.glb): looking down shows the legs on
 ## the rudder pedals and the hands on the stick and throttle (modern-iaf/docs/cockpit.md §5.3). Modern IAF. The original
 ## game's 3D cockpit shows no body: looking down sees the seat and the floor.

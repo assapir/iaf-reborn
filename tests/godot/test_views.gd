@@ -33,6 +33,14 @@ func run() -> void:
 	check(v.snap == v.SNAPS[180], "3D cockpit: F2 still looks back")
 	var tv = await start_mission(311)
 	await frames(5)
+	# --- the zoom out stops at the original's 50° (docs/views.md §4.4; Modern IAF's 3D cockpit goes wider) ---
+	for i in 10:
+		tv._zoom_cockpit(-0.05)
+	var c: Control = tv.cockpit
+	check(
+		not c.three_d() and c.zoom == c.ZOOM_MIN,
+		"the zoom out stops at the art's widest, 50° projection (%.2f)" % c.zoom
+	)
 	# --- pause ---
 	var t0: float = tv._sim_time
 	press(tv, KEY_P, true)

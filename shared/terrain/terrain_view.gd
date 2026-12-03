@@ -3058,7 +3058,7 @@ func _zoom_cockpit(step: float, at = null) -> void:
 	):
 		ray = camera.project_local_ray_normal(at)
 	var f0: float = cockpit.focal_length()
-	cockpit.zoom = clamp(cockpit.zoom + step, cockpit.ZOOM_MIN, cockpit.zoom_limit())
+	cockpit.zoom = clamp(cockpit.zoom + step, cockpit.zoom_floor(), cockpit.zoom_limit())
 	if ray.z >= 0.0:
 		return
 	# The pointer's offset from the projection centre is f · tan(angle): at the new focal length the same offset is the

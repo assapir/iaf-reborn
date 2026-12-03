@@ -3,7 +3,8 @@
 # at ZOOM_MIN) with the head straight ahead, the F-16s' eye at the detailed model's pilot eye (the Barak's view as the
 # Sufa's: the Mac play test's P1 of 2026-11-11). The wheel: each step up narrows the view to the narrow end and stops
 # there; a step the other way within the scroll is dropped (macOS's end-of-scroll and momentum events), after a pause it
-# zooms out; the trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
+# zooms out, past the wide view to the widest (Settings.cockpit_widest_deg) and no further; the zoom keys the same; the
+# trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
 # stays under it. The lean keys (command 204), held, ease the eye to their side, the release brings it back to the
 # seat. The F-16s' pilot body: the right glove on the stick's grip.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
@@ -37,13 +38,42 @@ func run() -> void:
 			_left_glove(tv.cockpit_3d, jet)
 			_legs_still(tv.cockpit_3d, jet)
 			_indexers_whole(tv.cockpit_3d, jet)
+		await _zoom_out(tv, jet)
 		await _zoom_at_pointer(tv)
 		await _lean(tv, jet)
 		if jet == "f16i":
 			await _wheel(c)
+			c.zoom = c.ZOOM_MIN  # the padlock's checks at the wide view: 120° across still shows the HUD 70° aside
 		for up in [20.0, -20.0]:
 			await _padlock(tv, jet, up)
 		await _blanking(tv, jet)
+
+
+## The zoom out past the wide view (the user, 2026-12-03, docs/views.md §4.4): the zoom keys' steps (−) widen the view
+## to Settings.cockpit_widest_deg() (120°) across the screen, each step wider, and stop there; + steps back to the
+## wide view.
+func _zoom_out(tv: Node, jet: String) -> void:
+	var c: Control = tv.cockpit
+	var w: float = c.get_viewport_rect().size.x / 2.0
+	var widest: float = settings().cockpit_widest_deg()
+	var last: float = c.focal_length()
+	var wider := true
+	for i in 10:
+		tv._zoom_cockpit(-0.05)
+		wider = wider and (c.focal_length() < last - 0.001 or c.zoom == c.zoom_floor())
+		last = c.focal_length()
+	var fov := rad_to_deg(2.0 * atan(w / last))
+	check(widest > c.VIEW_3D_WIDE_DEG and wider, "%s: each zoom-out step widens the view" % jet)
+	check(
+		is_equal_approx(c.zoom, c.zoom_floor()) and absf(fov - widest) < 0.1,
+		"%s: the zoom out stops at the widest view (%.1f°)" % [jet, fov]
+	)
+	for i in 4:
+		tv._zoom_cockpit(0.05)
+	fov = rad_to_deg(2.0 * atan(w / c.focal_length()))
+	check(absf(fov - c.VIEW_3D_WIDE_DEG) < 0.1, "%s: four steps in, back at the wide view (%.1f°)" % [jet, fov])
+	c.zoom = c.ZOOM_MIN
+	await frames(2)
 
 
 ## Padlock in the 3D cockpit (docs/views.md §4.3): a point 70° left and `up`° up, 800 m out, ends on the helmet's
@@ -423,7 +453,11 @@ func _wheel(c: Control) -> void:
 	await create_timer(s.ZOOM_SETTLE_MS / 1000.0 + 0.05).timeout
 	for i in 40:
 		await _event(_wheel_event(MOUSE_BUTTON_WHEEL_DOWN))
-	check(c.zoom == c.ZOOM_MIN, "wheel down: stops at the wide view")
+	var fov := rad_to_deg(2.0 * atan(w / c.focal_length()))
+	check(
+		is_equal_approx(c.zoom, c.zoom_floor()) and absf(fov - s.cockpit_widest_deg()) < 0.1,
+		"wheel down: stops at the widest view (%.1f°)" % fov
+	)
 
 
 ## Key `k` held or let go, as the keyboard does (Input's pressed state for KeyTable.held).

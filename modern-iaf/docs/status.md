@@ -1076,6 +1076,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   ([cockpit.md](cockpit.md) §2). `test_sim_look.gd`.
 - **Head yaw limit (2026-12-03):** the mouse, the snap views and the padlock turn the head at most 155° to each side
   (docs/views.md §4.4); the 1998 game's head turns all the way round. `test_head_limit.gd`.
+- **Cockpit zoom out to 120° (2026-12-03):** − and the wheel zoom the 3D cockpit out past its opening 85° to 120°
+  across the screen, a pilot's binocular field (docs/views.md §4.4); the 1998 game keeps its limits.
+  `test_cockpit_view.gd`.
 - **The HUD stays on its glass (2026-11-11, the Mac play test's finding 10):** looking down or aside at the dash the
   HUD's symbols stay on the combiner glass while any of it is on the screen; the DASH takes over only once the glass
   is out of view ([cockpit.md](cockpit.md) §4, docs/cockpit.md "3D cockpit").

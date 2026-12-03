@@ -953,7 +953,7 @@ func release() -> void:
 		cockpit.hud_clip = null
 		cockpit.hud_on_glass = false
 		cockpit.helmet_blanked = false
-		cockpit.zoom = minf(cockpit.zoom, cockpit.ZOOM_MAX)  # the zoom past true size is the 3D cockpit's only
+		cockpit.zoom = clampf(cockpit.zoom, cockpit.ZOOM_MIN, cockpit.ZOOM_MAX)  # past the wide view or true size: 3D only
 		cockpit.hud.modulate.a = 1.0  # the BRT wheel's (_lighting)
 
 

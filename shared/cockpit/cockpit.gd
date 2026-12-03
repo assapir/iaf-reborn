@@ -763,6 +763,16 @@ const VIEW_3D_LOOK_DOWN_DEG := 12.0
 ## the viewport, the MFDs' pages readable from the seat (inferred).
 const VIEW_3D_NARROW_DEG := 20.0
 
+## Ours, the 3D cockpit's zoom out past the wide view: this much zoom below ZOOM_MIN (4 steps of the keys / wheel) to
+## Settings.cockpit_widest_deg() across the viewport (Modern IAF's 120°, docs/views.md §4.4).
+const ZOOM_OUT := 0.2
+
+
+## The zoom's lower bound: ZOOM_MIN (the wide view); in the 3D cockpit, where Settings.cockpit_widest_deg() is wider
+## than the wide view, ZOOM_OUT below it.
+func zoom_floor() -> float:
+	return ZOOM_MIN - ZOOM_OUT if three_d() and Settings.cockpit_widest_deg() > VIEW_3D_WIDE_DEG else ZOOM_MIN
+
 
 ## The zoom's upper bound: ZOOM_MAX (the true size); with the mouse look in the 3D cockpit as far again beyond it,
 ## on to the narrow view (view_3d_focal).
@@ -772,13 +782,17 @@ func zoom_limit() -> float:
 
 ## The 3D cockpit's focal length (px): the zoom keys / wheel (zoom, ZOOM_MIN..ZOOM_MAX) step from the wide view
 ## (VIEW_3D_WIDE_DEG) to the true-size one (true_scale_focal), evenly in the focal length's ratio; beyond ZOOM_MAX
-## (zoom_limit) on to the narrow view (VIEW_3D_NARROW_DEG) the same way.
+## (zoom_limit) on to the narrow view (VIEW_3D_NARROW_DEG) the same way; below ZOOM_MIN (zoom_floor) out to the widest
+## view (Settings.cockpit_widest_deg) the same way.
 func view_3d_focal(seat := false) -> float:
 	if focal_3d > 0.0 and not seat:
 		return focal_3d
 	var w := get_viewport_rect().size.x / 2.0
 	var wide := w / tan(deg_to_rad(VIEW_3D_WIDE_DEG) / 2.0)
 	var narrow := w / tan(deg_to_rad(VIEW_3D_NARROW_DEG) / 2.0)
+	if zoom < ZOOM_MIN:  # zoomed out past the wide view (zoom_floor), on to the widest, the same way
+		var widest := w / tan(deg_to_rad(maxf(Settings.cockpit_widest_deg(), VIEW_3D_WIDE_DEG)) / 2.0)
+		return wide * pow(widest / wide, minf((ZOOM_MIN - zoom) / ZOOM_OUT, 1.0))
 	var t := clampf((zoom - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN), 0.0, 2.0)
 	# The true size kept between the wide and the narrow view, so each zoom step narrows the view: where the true size
 	# was wider than the wide view (a big or low-density screen; 72 dpi where macOS does not know the display's size)
