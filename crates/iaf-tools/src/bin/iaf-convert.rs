@@ -35,7 +35,7 @@
 //!
 //! `iaf-convert objects <install-dir> <missions-dir> <out-dir>` — the mission objects' models (glTF,
 //! `objects.json`) and the decoy and trail sprites. `iaf-convert icon <install-dir> <out.png>` — the original
-//! icon from `iafjets.exe`. `iaf-convert arm-extra <menu-img-dir> <plane-arm-dir> <out-dir>` — an extra plane's
+//! icon from `iafjets.exe`. `iaf-convert arm-extra <menu-img-dir> <plane-arm-dir> <out.png>` — an extra plane's
 //! arming art (docs/adding-a-plane.md §5). `iaf-convert extras <modern-iaf/data> <out-dir> [isr.bmp]` — Modern IAF's
 //! TSD map, ground-map picture, RWR symbols and ADI ball for the Extras options (docs/setup.md `extras`).
 //!
@@ -90,7 +90,7 @@ fn main() -> Result<()> {
         [_, "plane-checklist", code] => plane_checklist(code, Path::new(".")),
         [_, "plane-checklist", code, repo] => plane_checklist(code, Path::new(repo)),
         _ => bail!(
-            "usage: iaf-convert [--upscale] [--smooth] model <file.x|file.xfr> <out-dir>\n       iaf-convert [--upscale] [--smooth] aircraft <install-dir> <missions-dir> <out-dir>\n       iaf-convert [--upscale] cockpit <install-dir> <cockpit> <out-dir>\n       iaf-convert [--upscale] menu <install-dir> <out-dir> [--pack <pack-dir>]\n       iaf-convert [--upscale] briefings <install-dir> <packs-dir> <out-dir>\n       iaf-convert keys <install-dir> <packs-dir> <out.json>\n       iaf-convert extras <modern-iaf/data> <out-dir> [<isr.bmp>]\n       iaf-convert plane-describe <model.gltf> <out-dir> [--type N] [--section NAME] [--label L]\n       iaf-convert plane-checklist <type> [repo-dir]"
+            "usage: iaf-convert [--upscale] [--smooth] model <file.x|file.xfr> <out-dir>\n       iaf-convert [--upscale] [--smooth] aircraft <install-dir> <missions-dir> <out-dir>\n       iaf-convert [--upscale] cockpit <install-dir> <cockpit> <out-dir>\n       iaf-convert [--upscale] menu <install-dir> <out-dir> [--pack <pack-dir>]\n       iaf-convert [--upscale] briefings <install-dir> <packs-dir> <out-dir>\n       iaf-convert keys <install-dir> <packs-dir> <out.json>\n       iaf-convert extras <modern-iaf/data> <out-dir> [<isr.bmp>]\n       iaf-convert arm-extra <menu-img-dir> <plane-arm-dir> <out.png>\n       iaf-convert f15-detailed <assets-dir>\n       iaf-convert mig29-detailed <src-dir> <orig-dir> <out.glb>\n       iaf-convert plane-describe <model.gltf> <out-dir> [--type N] [--section NAME] [--label L]\n       iaf-convert plane-checklist <type> [repo-dir]"
         ),
     }
 }

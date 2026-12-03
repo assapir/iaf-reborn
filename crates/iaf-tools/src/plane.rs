@@ -284,7 +284,7 @@ pub fn definitions(code: i64) -> Vec<&'static str> {
     ids
 }
 
-/// Type codes a new type must not take: skipped by the RWR (`rwr.gd` IGNORED_TYPES).
+/// Type codes a new type must not take: skipped by the RWR (`IGNORED_TYPES` in `crates/iaf-avionics/src/rwr.rs`).
 pub const RESERVED: &[i64] = &[220, 250, 270];
 
 /// One checklist row: the table, its 1-based line (None = anchor not found), whether the type
