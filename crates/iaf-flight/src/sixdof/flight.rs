@@ -1051,7 +1051,8 @@ impl SixDof {
     }
 
     /// Touchdowns and crashes: a gear-down touchdown inside the landing limits counts as a landing; outside them,
-    /// with the gear up, or the c.g. reaching the runway, it is a crash. The limits are the original model's real set
+    /// with the gear up, the c.g. reaching the runway, or the tail meeting it at any time ([`SixDof::tail_on_ground`]:
+    /// an over-rotation on the take-off roll too), it is a crash. The limits are the original model's real set
     /// ([`crate::aircraft::landing_limits`], Better physics `landing_limits`: sink 4 m/s, tail strike 15°, nose-down 5°,
     /// roll 10°, slope 10°; modern-iaf/docs/flight-model.md §9.12).
     fn check_ground(&mut self, was_on_ground: bool, gear_down: bool, ground_z: f64) {
@@ -1064,6 +1065,8 @@ impl SixDof {
         let touched = self.on_ground || height < self.jet.gear.struts[0].pos.z;
         let crash = if height < 0.5 || (!gear_down && height < self.jet.gear.struts[0].pos.z - 0.3) {
             Some(Crash::Landing)
+        } else if self.tail_on_ground(ground_z) {
+            Some(Crash::TailStrike)
         } else if self.ground_obstacle && touched {
             // Scenery under the jet (a roof, a tree top) met at any speed (as the original's).
             Some(Crash::Scenery)
@@ -1097,6 +1100,20 @@ impl SixDof {
         if !self.no_crashes {
             self.crashed = crash;
         }
+    }
+
+    /// The tail meets the runway at `ground_z`, at any time, on the wheels or not (the jet's `tail_strike`: its point
+    /// on the line `deg` up from the main wheels' bottoms with the jet standing on its struts at its weight, as a
+    /// pitch on the ground is measured; × 2 with Easy landing, as the touchdown's tail-strike limit). A firmer
+    /// press than the standing one strikes at a lower pitch. A jet without one: false.
+    fn tail_on_ground(&self, ground_z: f64) -> bool {
+        let Some(t) = self.jet.tail_strike else { return false };
+        let deg = if self.easy_landing { 2.0 * t.deg } else { t.deg };
+        let gear = &self.jet.gear;
+        let sag = gear.static_sag(self.mass() * G).map_or(0.0, |s| s[1]);
+        let main = gear.struts[1].pos;
+        let p = Vec3::new(main.x - t.aft_m, 0.0, main.z - sag - t.aft_m * deg.to_radians().tan());
+        self.jet.gear.depth(self.body.pos + self.body.att.rotate(p), ground_z) > 0.0
     }
 
     /// The state in the game's frame.
@@ -1466,8 +1483,10 @@ mod tests {
             let mut f = SixDof::start(params.clone(), Envelope::parse(b""), jets::all()[0], st);
             f.gear = 0.0;
             f.on_ground = true;
-            f.body.pos = Vec3::new(0.0, 0.0, -(f.jet.gear.struts[0].pos.z - 0.1).max(0.6));
             f.body.att = Quat::from_euler(roll.to_radians(), pitch.to_radians(), 0.0);
+            // The lower main wheel just on the runway (2 cm in), as at the touchdown's instant.
+            let low = f.jet.gear.struts[1..].iter().map(|s| f.body.att.rotate(s.pos).z).fold(0.0, f64::max);
+            f.body.pos = Vec3::new(0.0, 0.0, 0.02 - low);
             // Body velocity straight down the body z axis: at zero attitude that is the sink rate.
             f.body.vel = Vec3::new(0.0, 0.0, sink);
             tweak(&mut f);
@@ -1489,6 +1508,31 @@ mod tests {
         assert_eq!(touch(0.0, 0.0, 8.1, easy), Some(Crash::SinkRate));
         assert_eq!(touch(0.0, 0.0, 10.0, &|f| f.ap_landing = true), None, "the autopilot: the original's limits");
         assert_eq!(touch(0.0, 0.0, 30.0, &|f| f.no_crashes = true), None);
+    }
+
+    /// On the take-off roll (no touchdown), the main wheels on the runway: a normal rotation, 13° with the struts
+    /// pressed 5 cm past their standing sag, keeps the tail off it; past the jet's `tail_strike` angle the tail meets
+    /// it, a crash. The Barak, the Sufa and the Adir, from their airframe definitions.
+    #[test]
+    fn the_tail_meeting_the_runway_is_a_crash() {
+        let rolling = |jet: jets::Jet, pitch: f64, press: f64| {
+            let mut f = airborne(jet);
+            (f.gear, f.on_ground) = (0.0, true);
+            f.body.att = Quat::from_euler(0.0, pitch.to_radians(), 0.0);
+            let sag = f.jet.gear.static_sag(f.mass() * crate::units::G).unwrap()[1];
+            let main = f.jet.gear.struts[1].pos - Vec3::new(0.0, 0.0, sag + press);
+            f.body.pos = Vec3::new(0.0, 0.0, -f.body.att.rotate(main).z);
+            f.check_ground(true, true, 0.0);
+            f.crashed
+        };
+        let [barak, sufa, adir, _] = jets::all();
+        for jet in [barak, sufa, adir] {
+            let deg = jet.tail_strike.expect(jet.name).deg;
+            assert_eq!(rolling(jet, 13.0, 0.05), None, "{}: a normal rotation", jet.name);
+            assert_eq!(rolling(jet, deg - 0.2, 0.0), None, "{}", jet.name);
+            assert_eq!(rolling(jet, deg + 0.2, 0.0), Some(Crash::TailStrike), "{}: tail down", jet.name);
+        }
+        assert_eq!(barak.tail_strike.unwrap().deg, 15.0, "the F-16 manual's 15°");
     }
 
     fn airborne(jet: jets::Jet) -> SixDof {

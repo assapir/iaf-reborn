@@ -124,15 +124,24 @@ impl Gear {
     /// bottom `height` m below the c.g. (the model's wheels as drawn; the struts' static sag added to their extended
     /// length). The static loads share the weight by the wheels' places along the body.
     pub fn set_static_height(&mut self, height: f64, weight: f64) {
+        let Some(sag) = self.static_sag(weight) else { return };
+        for (s, sag) in self.struts.iter_mut().zip(sag) {
+            s.pos.z = height + sag;
+        }
+    }
+
+    /// Each strut's compression (m) standing on level ground at weight `weight` (N): the static loads share the
+    /// weight by the wheels' places along the body. None for a gear with the nose wheel not ahead of the mains.
+    pub fn static_sag(&self, weight: f64) -> Option<[f64; 3]> {
         let (nose_x, main_x) = (self.struts[0].pos.x, self.struts[1].pos.x);
         if nose_x - main_x <= 0.0 {
-            return;
+            return None;
         }
         let nose_share = -main_x / (nose_x - main_x);
-        for (n, s) in self.struts.iter_mut().enumerate() {
+        Some(std::array::from_fn(|n| {
             let share = if n == 0 { nose_share } else { (1.0 - nose_share) / 2.0 };
-            s.pos.z = height + weight * share / s.k;
-        }
+            weight * share / self.struts[n].k
+        }))
     }
 
     /// A strut's wheel on the runway at `ground_z` (at `ground_at`; under the wheel by `ground_slope`): the compressed
@@ -140,9 +149,8 @@ impl Gear {
     /// velocity, and its normal load (N); None in the air. The wheel is on the runway while its strut is compressed;
     /// the load is 0 while the damper holds an extending strut back.
     fn contact(&self, s: &Strut, b: &Body, ground_z: f64) -> Option<(Vec3, Vec3, Vec3, f64)> {
-        let w = b.pos + b.att.rotate(s.pos);
-        let ([north, east], [x, y]) = (self.ground_slope, self.ground_at);
-        let depth = w.z - (ground_z + north * (w.x - x) + east * (w.y - y));
+        let depth = self.depth(b.pos + b.att.rotate(s.pos), ground_z);
+        let [north, east] = self.ground_slope;
         if depth <= 0.0 {
             return None;
         }
@@ -154,6 +162,13 @@ impl Gear {
         // An extending strut damps harder (`REBOUND`).
         let c = if rate < 0.0 { s.c * REBOUND } else { s.c };
         Some((r, b.pos + b.att.rotate(r), v, (s.k * depth + c * rate).max(0.0)))
+    }
+
+    /// How far the world point `w` (NED) lies below the runway at `ground_z` (at `ground_at`, sloping by
+    /// `ground_slope`), m; negative above it.
+    pub fn depth(&self, w: Vec3, ground_z: f64) -> f64 {
+        let ([north, east], [x, y]) = (self.ground_slope, self.ground_at);
+        w.z - (ground_z + north * (w.x - x) + east * (w.y - y))
     }
 
     /// Weight on wheels: a strut is compressed (a wheel on the runway at `ground_z`).

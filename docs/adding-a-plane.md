@@ -99,6 +99,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `fly_by_wire` (bool) | `aircraft.rs` `fly_by_wire` | the F-16's roll-rate command, and the deep stall in place of the spin |
 | `canopy_deg` (number) | `aircraft_model.gd` | Modern IAF's cold start: the canopy's full opening about its hinge, in degrees (30 without; the F-16s' 34 measured on a photo) |
 | `drag_chute` (bool) | `terrain_view.gd` | `false`: the jet has no drag chute, so the flight never asks the flight model for one (every F-16 and F-35) |
+| `tail_strike` (`deg`, `aft_m`) | `iaf_flight::sixdof::jets` | the 6-DoF: the tail meets the runway at `deg` of pitch, its point `aft_m` behind the main wheels, a "tail strike" crash at any time on the ground (modern-iaf/docs/flight-model.md §9.12); without it only the touchdown's 15° limit |
 | `gear_limit` (`kcas`, `mach`) | `player_damage.gd` `gear_overspeed` | Flight data Real: the gear is damaged above this calibrated airspeed (kt) or Mach with the gear down; without it the 1998 450 kt true airspeed (docs/damage.md §5.2) |
 | `sixdof` (bool) | `data_set.rs` `sixdof` | Physics "Flight model" on 6-DoF flies it on Modern IAF's 6-DoF from the sim's data (deviations.md §2) |
 | `engine_spool` [4 numbers] | `spool.rs` `of_type` (via `lib.rs` `load_section`) | Better physics engine spool, before the type code's row: idle → military, military → idle, afterburner light-off, light-off → full (s) |

@@ -572,7 +572,8 @@ budget, a real flight. Open:
   past the 15° of the tail strike. Now the final's α falls from 13° at a landing weight (30 % of the internal fuel)
   to 12° at full internal fuel and above, inside the manual's two ("arrive on final at 11 or 13 degrees AOA",
   T.O. GR1F-16CJ-1 p. 2-23; 12° inferred: the pitch the heavier flare needs), and the flare stops pulling at
-  14.5° of pitch, 0.5° under the tail strike, with a 0.8 s lead on the pitch rate (its sum holds meanwhile). Every
+  14.5° of pitch, under the tail strike's 15° (the struts' press lowers the tail: §9.12 "The tail strike"), with a
+  0.8 s lead on the pitch rate (its sum holds meanwhile). Every
   case touches at 13.2–14.6° of pitch and 1.3–2.7 m/s of sink (the Sufa with 3 t: 14.4°, 1.75 m/s; the Adir at full
   fuel 14.4°, 1.5 m/s), the heavy finals 8–16 kt faster. Tried and dropped (the test's 21 landings): the ceiling
   alone at 13°–14.5° with gains of 20–100 /s² and leads of 0.5–1 s (the Sufa with 3 t at 3.1–4.4 m/s, the Adir
@@ -1021,9 +1022,21 @@ before. The autopilot drives either through the `autopilot::Host` trait (the `Ai
   exceeded"[^to-f16a]. Faster is a sink-rate crash, banked or nose-down a landing crash, nose-up a tail strike; Easy
   landing doubles the limits, the gear in transit cuts them (×0.2, sink ×0.25), and the autopilot's landing keeps the
   original's 40 m/s as on reborn's model (test `touchdowns_meet_the_shared_landing_limits`). The c.g. within 0.5 m of
-  the runway, or the belly with the gear up, is a crash. As the original's: water
-  under the wheels and rough ground above 25.7 m/s are crashes, a touchdown on more than 10° of slope a landing crash,
-  scenery under the jet (a roof, a tree top) a crash at any speed; "no crashes" and "invulnerable" pass everything.
+  the runway, or the belly with the gear up, is a crash. As the original's: water under the wheels and rough ground
+  above 25.7 m/s are crashes, a touchdown on more than 10° of slope a landing crash, scenery under the jet (a roof, a
+  tree top) a crash at any speed; "no crashes" and "invulnerable" pass everything.
+* **The tail strike.** At every step, on the take-off roll, at a touchdown and after it, the tail meeting the runway
+  is a "tail strike" crash. The tail is one point of the airframe definition's `tail_strike` (`deg`, `aft_m`): `aft_m`
+  behind the main wheels on the line that rises `deg` from their bottoms with the jet standing on its struts at its
+  weight, the slope under the jet included (`SixDof::tail_on_ground`). The Barak and the Sufa: 15°, the F-16
+  manual's[^to-f16a], 4.9 m behind (the tail's end on our model, inferred). The F-35I: 21°, 3.9 m behind, read off
+  our model (no public figure, inferred). The Ra'am and the AI-only jets have none: their touchdown's 15° limit
+  stands alone. The struts pressed past their standing sag bring the tail lower: a touchdown at 14° that sinks
+  3.9 m/s, or at 14.5° from 3 m/s, strikes; at 11–13° no sink inside the landing limits does, and a pull of 0.6 or a
+  full pull at 155 kt lifts the jet off at 7–11° of pitch (probe runs, 2026-12-03). Easy landing doubles the angle,
+  as it doubles the touchdown's limit. Test `the_tail_meeting_the_runway_is_a_crash`; the autopilot's landings
+  of `landing_circuit_on_the_sixdof` (13.2–14.7° of pitch at 1.2–2.6 m/s of sink, the F-16s at 14.5° from 1.55 m/s)
+  and the overhead patterns (tests/fm.rs) touch down clear of it.
 
 ### 9.13 Stage (c) results
 

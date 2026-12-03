@@ -52,6 +52,9 @@ pub struct Airframe {
     /// Flight data Real: the gear's airspeed limit; above it with the gear down the gear is damaged
     /// (`player_damage.gd` `gear_overspeed`; without it the 1998 450 kt true airspeed).
     pub gear_limit: Option<GearLimit>,
+    /// The 6-DoF's tail strike: where the tail meets the runway (`sixdof::SixDof::check_ground`); a jet without one
+    /// strikes only by the touchdown's pitch limit.
+    pub tail_strike: Option<TailStrike>,
     /// The engine's spool times in seconds, `[idle_mil, mil_idle, ab_light, ab_fill]` (spool.rs `Spool`).
     pub engine_spool: Option<[f32; 4]>,
     /// The engines' count: 2 is a twin for the damage model's engine systems (ai_flights.gd `_twin`); a jet without
@@ -139,6 +142,15 @@ pub struct Fcr {
 pub struct GearLimit {
     pub kcas: f64,
     pub mach: Option<f64>,
+}
+
+/// `tail_strike`: the airframe's lowest aft point, `aft_m` behind the main wheels, on the line that rises `deg` from
+/// their bottoms with the struts extended: the pitch at which it meets level ground.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TailStrike {
+    pub deg: f64,
+    pub aft_m: f64,
 }
 
 /// `course`: the jet's empty mass (kg) and its take-off speed by gross mass (`[[kg, kt]]`, linear between), the final's
@@ -393,8 +405,8 @@ mod tests {
     /// its HUD) and `drag_chute: false`, as the 1998 F-16 (its model has no `Parach` part, docs/part-animation.md),
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
-    /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), and `course`, which only Modern IAF's training
-    /// course reads (`iaf_tools::training`).
+    /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike`, which only the 6-DoF reads, and
+    /// `course`, which only Modern IAF's training course reads (`iaf_tools::training`).
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -417,6 +429,7 @@ mod tests {
                         "rcs",
                         "canopy_deg",
                         "receptacle",
+                        "tail_strike",
                         "course",
                     ]
                     .contains(k)

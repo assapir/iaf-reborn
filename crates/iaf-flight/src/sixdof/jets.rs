@@ -10,6 +10,7 @@ use super::gear::{Anchors, Gear, TYRES, Wheels};
 use super::limits::{self, Limits};
 use super::start::{IPP, JFS, StartSpec};
 use crate::Vec3;
+use crate::airframe::TailStrike;
 use crate::atmosphere::air;
 use crate::units::{FT, G, LB, LBF};
 
@@ -64,6 +65,14 @@ pub struct Jet {
     /// The tables' induced drag re-referenced to this jet's aspect ratio ([`aspect_drag`]): the G550's long wing;
     /// false: the tables' own F-16 wing (the fighters, aspect ratio 2.7 to 3.4: inferred near enough).
     pub high_aspect: bool,
+    /// Where the tail meets the runway (the airframe definition's `tail_strike`, `SixDof::check_ground`); None: the
+    /// touchdown's pitch limit only (the AI-only jets and the Ra'am: no figure).
+    pub tail_strike: Option<TailStrike>,
+}
+
+/// The airframe definition `id`'s tail strike (`shared/extra/planes/<id>/airframe.json`).
+fn tail_strike(id: &str) -> Option<TailStrike> {
+    crate::airframe::get(id)?.tail_strike
 }
 
 /// A jet's speed brake: its opening in flight and with the main gear down and locked, deg of the F-16's split
@@ -204,6 +213,7 @@ pub fn mig29a() -> Jet {
         nose_down: None,
         limits: limits::MIG29,
         high_aspect: false,
+        tail_strike: None,
     }
 }
 
@@ -261,6 +271,7 @@ pub fn g550() -> Jet {
         nose_down: None,
         limits: limits::G550,
         high_aspect: true,
+        tail_strike: None,
     }
 }
 
@@ -287,6 +298,7 @@ pub fn tp1538() -> Jet {
         nose_down: None,
         limits: limits::F16,
         high_aspect: false,
+        tail_strike: tail_strike("f16"),
     }
 }
 
@@ -318,6 +330,7 @@ pub fn all() -> [Jet; 4] {
             nose_down: None,
             limits: limits::F16,
             high_aspect: false,
+            tail_strike: tail_strike("f16"),
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
         Jet {
@@ -342,6 +355,7 @@ pub fn all() -> [Jet; 4] {
             nose_down: None,
             limits: limits::F16,
             high_aspect: false,
+            tail_strike: tail_strike("f16i"),
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
         // wheelbase 19.75 ft, track 14.24 ft (Mason, Virginia Tech, F-35A data).
@@ -369,6 +383,7 @@ pub fn all() -> [Jet; 4] {
             nose_down: Some(crate::data_set::F35I.nose_down),
             limits: limits::F35,
             high_aspect: false,
+            tail_strike: tail_strike("f35i"),
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
         // wheelbase 17.78 ft (the F-15 row, SAC), track 9 ft (TO 1F-15E-1, docs/f15i.md).
@@ -394,6 +409,7 @@ pub fn all() -> [Jet; 4] {
             nose_down: None,
             limits: limits::F15,
             high_aspect: false,
+            tail_strike: None,
         },
     ]
 }
