@@ -11,10 +11,24 @@ const TailNumber := preload("res://shared/aircraft/tail_number.gd")
 ## A shelter's arch: its height over its width (a TAB-VEE: 22 m wide, about 8.5 m high; inferred for the IAF's).
 const ARCH_RISE := 0.4
 const ARCH_STEPS := 24
-## A shelter (m, inferred): the shell's thickness, its cast sections' length, the headwall's thickness, the door's
-## opening as a share of the width, a door leaf's thickness, the liner's rib, a lamp row's spacing.
+## The liner's straight side walls under its arch: their height over the width (Ramon's and Uvda's shelters: precast
+## wall panels under a cast arch, modern-iaf/docs/base-furniture.md section 5).
+const WALL_RISE := 0.15
+## The earth over a shelter (m): over its crown (a buried shell, as Ramon's and Uvda's); at the ground it ends at the
+## footprint's sides, so shelters standing side by side keep their earth out of each other.
+const COVER := 1.5
+## The back wall's thickness and its exhaust opening, to one side (m, inferred from the photos).
+const BACK := 1.0
+## The earth's slope behind the back wall: metres back per metre down.
+const SLOPE := 0.8
+const EXHAUST_W := 3.5
+const EXHAUST_H := 4.0
+## The red and white hatched band across the floor inside the door: its depth and a stripe's width (m, inferred).
+const HATCH := 3.0
+const STRIPE := 0.5
+## A shelter (m, inferred): the liner's inset from the footprint's sides, the headwall's thickness, the door's opening
+## as a share of the width, a door leaf's thickness, the liner's rib, a lamp row's spacing.
 const SHELL := 0.9
-const POUR := 6.0
 const HEADWALL := 1.2
 const DOOR_W := 0.64
 const LEAF_T := 1.4
@@ -59,6 +73,8 @@ const JET_TRIS := 6000
 const CONCRETE := Color(0.72, 0.69, 0.63)
 ## The shelters' concrete, sand-coloured (as Uvda's: modern-iaf/docs/base-furniture.md section 5).
 const SAND := Color(0.8, 0.72, 0.6)
+## The earth over the shelters (as the desert ground round them).
+const EARTH := Color(0.5, 0.36, 0.2)
 const SHADOW := Color(0.16, 0.15, 0.14)
 const WALL := Color(0.83, 0.79, 0.70)
 const ROOF := Color(0.62, 0.62, 0.60)
@@ -68,7 +84,8 @@ const STEEL := Color(0.55, 0.56, 0.55)
 const OLIVE := Color(0.33, 0.36, 0.24)
 const YELLOW := Color(0.78, 0.62, 0.12)
 const RED := Color(0.62, 0.08, 0.06)
-const LINER := Color(0.46, 0.47, 0.45)
+## The liner: dark steel (Uvda's, Nevatim's: modern-iaf/docs/base-furniture.md section 5).
+const LINER := Color(0.09, 0.09, 0.085)
 const FLOOR := Color(0.6, 0.6, 0.58)
 const WHITE := Color(0.86, 0.86, 0.83)
 ## A lit surface (_shelter_material: an alpha under 0.25 is emissive).
@@ -190,7 +207,7 @@ static func lights(b: Dictionary) -> Array:
 		match String(f.kind):
 			"shelter":
 				var w := float(f.size[1])
-				out.append([at + d * float(f.size[0]) * 0.5, w * ARCH_RISE * 0.85, Color(1.0, 0.66, 0.32)])
+				out.append([at + d * float(f.size[0]) * 0.5, w * ARCH_RISE + 0.5, Color(1.0, 0.66, 0.32)])
 			"hangar":
 				out.append([at, HANGAR_RIDGE + 0.5, Color(1.0, 0.12, 0.06)])
 			"tower":
@@ -310,66 +327,116 @@ static func _mesh(kind: String) -> Mesh:
 	return st.commit()
 
 
-## A shelter of length `l` and width `w` (m) as [the shell, the inside]: the shell (seen from the air) is a concrete
-## arch ARCH_RISE times as high as it is wide, open at the back (the user, 20 Nov 2026: "completely open in the
-## back"), a headwall across the front with the door's opening, its two concrete leaves slid open to the sides on their
-## rails under a track beam, a lamp over the door; the inside (seen near) is the ribbed steel liner's lamps, the
-## floor, its markings and the ground equipment by the walls. Kept per size.
+## A shelter of length `l` and width `w` (m) as [the shell, the inside]: the shell (seen from the air) is the earth
+## over a buried arch, a flat headwall across the front with the door's opening, its two concrete leaves slid open to
+## the sides on their rails under a track beam, a lamp over the door, and a back wall with an exhaust opening to one
+## side (Ramon's and Uvda's shelters: modern-iaf/docs/base-furniture.md section 5); the inside (seen near) is the
+## ribbed steel liner on its straight side walls, its hanging lamps, the floor, its markings and the ground equipment
+## by the walls. Kept per size.
 static func _shelter(l: float, w: float) -> Array:
 	var key := Vector2(l, w)
 	if _shelter_meshes.has(key):
 		return _shelter_meshes[key]
-	var a := w / 2
 	var h := w * ARCH_RISE
-	var ai := a - SHELL
+	var ai := w / 2 - SHELL
 	var hi := h - SHELL
-	var zb := -l / 2  # the open back
+	var wi := w * WALL_RISE  # the liner's side walls' height
+	var ea := w / 2  # the earth's half width at the ground
+	var eh := h + COVER  # its crown
+	var zb := -l / 2  # the back wall's inner face
+	var zr := zb - BACK  # its outer face
 	var zf := l / 2  # the headwall's face
 	var zw := zf - HEADWALL  # the headwall's inner face
+	var d := HEADWALL / 2
 	# The door: as wide as DOOR_W of the shelter, as high as the liner allows at its sides.
 	var ow := minf(maxf(w * DOOR_W / 2, DOOR_HALF_MIN), ai - 0.4)  # half the opening
-	var jh := hi * sqrt(maxf(0.0, 1.0 - pow(ow / ai, 2)))  # the liner's height at the opening's sides
+	var jh := _arch(ow, ai, hi, wi)  # the liner's height at the opening's sides
 	var head := jh - 0.3 >= DOOR_HEAD_MIN
 	var oh := jh - 0.3 if head else jh  # the opening's sides' height
+	var lw := ow + 0.6  # a leaf's width
+	var reach := ow + lw
+	var fa := maxf(ea, reach + 0.35)  # the headwall's half width, over both leaves' pockets
+	var ft := eh + 0.3  # its flat top
+	# The exhaust opening through the back wall, right of the middle as seen from the door.
+	var ex0 := ai * 0.2
+	var ex1 := minf(ex0 + EXHAUST_W, ai - 0.8)
+	var exh := minf(EXHAUST_H, _arch(ex1, ai, hi, wi) - 0.4)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# The outer skin in cast sections (each a shade of its own), darker toward the ground; its lip round the back.
-	var bands := maxi(1, roundi(l / POUR))
-	for j in bands:
-		var z0 := zb + l * j / bands
-		var z1 := zb + l * (j + 1) / bands
-		var tint := 1.0 + 0.035 * (1 if j % 2 == 0 else -1)
-		for i in ARCH_STEPS:
-			var t0 := PI * i / ARCH_STEPS
-			var t1 := PI * (i + 1) / ARCH_STEPS
-			var p0 := Vector3(a * cos(t0), h * sin(t0), 0)
-			var p1 := Vector3(a * cos(t1), h * sin(t1), 0)
-			var n0 := Vector3(cos(t0) / a, sin(t0) / h, 0).normalized()
-			var n1 := Vector3(cos(t1) / a, sin(t1) / h, 0).normalized()
-			var c0 := SAND * tint * (0.86 + 0.14 * sin(t0))
-			var c1 := SAND * tint * (0.86 + 0.14 * sin(t1))
-			_quad4(
-				st,
-				[p0 + Vector3(0, 0, z0), p1 + Vector3(0, 0, z0), p1 + Vector3(0, 0, z1), p0 + Vector3(0, 0, z1)],
-				[n0, n1, n1, n0],
-				[c0, c1, c1, c0]
-			)
+	# The earth: from a metre under the ground (the pad's edge) over the crown, from the back wall to the headwall.
 	for i in ARCH_STEPS:
 		var t0 := PI * i / ARCH_STEPS
 		var t1 := PI * (i + 1) / ARCH_STEPS
-		var o0 := Vector3(a * cos(t0), h * sin(t0), zb)
-		var o1 := Vector3(a * cos(t1), h * sin(t1), zb)
-		var i0 := Vector3(ai * cos(t0), hi * sin(t0), zb)
-		var i1 := Vector3(ai * cos(t1), hi * sin(t1), zb)
-		_quad(st, o0, i0, i1, o1, Vector3.FORWARD, SAND * 0.95)
-	# The footings along both sides.
-	for sx in [-1.0, 1.0]:
-		_box(st, Vector3(sx * (a + 0.2), 0.3, 0), Vector3(1.0, 0.6, l), SAND * 0.82)
-	# The headwall: its face from the ground to the arch beside the opening and over it, its inner face to the liner,
-	# the opening's sides and head.
+		var p0 := Vector3(ea * cos(t0), _earth(ea * cos(t0), ea, eh), 0)
+		var p1 := Vector3(ea * cos(t1), _earth(ea * cos(t1), ea, eh), 0)
+		var n0 := _earth_normal(ea * cos(t0), ea, eh)
+		var n1 := _earth_normal(ea * cos(t1), ea, eh)
+		var c0 := EARTH * (0.9 + 0.1 * sin(t0))
+		var c1 := EARTH * (0.9 + 0.1 * sin(t1))
+		_quad4(
+			st,
+			[p0 + Vector3(0, 0, zr), p1 + Vector3(0, 0, zr), p1 + Vector3(0, 0, zw), p0 + Vector3(0, 0, zw)],
+			[n0, n1, n1, n0],
+			[c0, c1, c1, c0]
+		)
+	# The back: the earth sloping down to the ground behind, cut by the exhaust's outlet: a concrete face between two
+	# wing walls; the back wall's inner face to the liner, the exhaust opening's sides and head.
+	var px0 := ex0 - 1.0
+	var px1 := ex1 + 1.0
+	var xb := []
+	for k in ARCH_STEPS * 2 + 1:
+		xb.append(-ea + 2 * ea * k / (ARCH_STEPS * 2))
+	xb.append_array([-ai, ai, ex0, ex1, px0, px1])
+	xb.sort()
+	for k in xb.size() - 1:
+		var x0: float = xb[k]
+		var x1: float = xb[k + 1]
+		if x1 - x0 < 0.01:
+			continue
+		var y := exh if x0 >= ex0 - 0.001 and x1 <= ex1 + 0.001 else -1.0
+		var t0 := _earth(x0, ea, eh)
+		var t1 := _earth(x1, ea, eh)
+		var e0 := Vector3(x0, t0, zr)
+		var e1 := Vector3(x1, t1, zr)
+		if x0 >= px0 - 0.001 and x1 <= px1 + 0.001:
+			_quad(st, Vector3(x1, y, zr), Vector3(x0, y, zr), e0, e1, Vector3.FORWARD, SAND * 0.9)
+		else:
+			var g0 := Vector3(x0, -1.0, zr - SLOPE * (t0 + 1.0))
+			var g1 := Vector3(x1, -1.0, zr - SLOPE * (t1 + 1.0))
+			var n := (e1 - g0).cross(g1 - e0).normalized()
+			_quad(st, g1, g0, e0, e1, n if n.y > 0 else -n, EARTH * 0.85)
+		if x0 >= -ai - 0.001 and x1 <= ai + 0.001:
+			var y0 := maxf(y, 0.0)
+			var u0 := _arch(x0, ai, hi, wi)
+			var u1 := _arch(x1, ai, hi, wi)
+			_quad(
+				st,
+				Vector3(x0, y0, zb),
+				Vector3(x1, y0, zb),
+				Vector3(x1, u1, zb),
+				Vector3(x0, u0, zb),
+				Vector3.BACK,
+				SAND * 0.72
+			)
+	for px in [px0, px1]:
+		var top := _earth(px, ea, eh)
+		var lo := Vector3(px, -1.0, zr)
+		var peak := Vector3(px, top, zr)
+		var foot := Vector3(px, -1.0, zr - SLOPE * (top + 1.0))
+		if px == px0:
+			_tri(st, foot, peak, lo, Vector3.RIGHT, SAND * 0.8)
+		else:
+			_tri(st, lo, peak, foot, Vector3.LEFT, SAND * 0.8)
+	var b := BACK / 2
+	_face(st, Vector3(ex0, exh / 2, zb - b), Vector3(0, exh / 2, 0), Vector3(0, 0, b), SAND * 0.6)
+	_face(st, Vector3(ex1, exh / 2, zb - b), Vector3(0, 0, b), Vector3(0, exh / 2, 0), SAND * 0.6)
+	_face(st, Vector3((ex0 + ex1) / 2, exh, zb - b), Vector3((ex1 - ex0) / 2, 0, 0), Vector3(0, 0, b), SAND * 0.5)
+	# The headwall: flat, from the ground to its top, over the earth and both leaves' pockets; its faces beside the
+	# opening and over it (the inner one the liner's colour where it shows inside), its ends, its coping, the opening's
+	# sides and head.
 	var xs := []
 	for k in ARCH_STEPS * 2 + 1:
-		xs.append(-a + w * k / (ARCH_STEPS * 2))
+		xs.append(-fa + 2 * fa * k / (ARCH_STEPS * 2))
 	xs.append_array([-ow, ow, -ai, ai])
 	xs.sort()
 	for k in xs.size() - 1:
@@ -381,41 +448,29 @@ static func _shelter(l: float, w: float) -> Array:
 		var y0 := oh if door else 0.0
 		var y1 := y0
 		if door and not head:
-			y0 = hi * sqrt(maxf(0.0, 1.0 - pow(x0 / ai, 2)))
-			y1 = hi * sqrt(maxf(0.0, 1.0 - pow(x1 / ai, 2)))
-		var t0 := h * sqrt(maxf(0.0, 1.0 - pow(x0 / a, 2)))
-		var t1 := h * sqrt(maxf(0.0, 1.0 - pow(x1 / a, 2)))
-		var col := SAND * (0.9 + 0.08 * minf(t0, t1) / h)
-		_quad(st, Vector3(x0, y0, zf), Vector3(x1, y1, zf), Vector3(x1, t1, zf), Vector3(x0, t0, zf), Vector3.BACK, col)
-		if x0 >= -ai - 0.001 and x1 <= ai + 0.001 and (head or not door):
-			var u0 := hi * sqrt(maxf(0.0, 1.0 - pow(x0 / ai, 2)))
-			var u1 := hi * sqrt(maxf(0.0, 1.0 - pow(x1 / ai, 2)))
-			_quad(
-				st,
-				Vector3(x1, y0, zw),
-				Vector3(x0, y0, zw),
-				Vector3(x0, u0, zw),
-				Vector3(x1, u1, zw),
-				Vector3.FORWARD,
-				LINER
-			)
-	var d := HEADWALL / 2
+			y0 = _arch(x0, ai, hi, wi)
+			y1 = _arch(x1, ai, hi, wi)
+		_quad(
+			st, Vector3(x0, y0, zf), Vector3(x1, y1, zf), Vector3(x1, ft, zf), Vector3(x0, ft, zf), Vector3.BACK, SAND
+		)
+		var col := LINER if x0 >= -ai - 0.001 and x1 <= ai + 0.001 else SAND * 0.85
+		_quad(
+			st, Vector3(x1, y1, zw), Vector3(x0, y0, zw), Vector3(x0, ft, zw), Vector3(x1, ft, zw), Vector3.FORWARD, col
+		)
+	_face(st, Vector3(fa, ft / 2, zf - d), Vector3(0, ft / 2, 0), Vector3(0, 0, d), SAND * 0.85)
+	_face(st, Vector3(-fa, ft / 2, zf - d), Vector3(0, 0, d), Vector3(0, ft / 2, 0), SAND * 0.85)
+	_box(st, Vector3(0, ft + 0.2, zf - d + 0.1), Vector3(fa * 2 + 0.3, 0.4, HEADWALL + 0.5), SAND * 0.8)
 	_face(st, Vector3(ow, oh / 2, zf - d), Vector3(0, 0, d), Vector3(0, oh / 2, 0), SAND * 0.8)
 	_face(st, Vector3(-ow, oh / 2, zf - d), Vector3(0, oh / 2, 0), Vector3(0, 0, d), SAND * 0.8)
 	if head:
 		_face(st, Vector3(0, oh, zf - d), Vector3(ow, 0, 0), Vector3(0, 0, d), SAND * 0.7)
-	# The two concrete leaves slid open beside the opening, each into its pocket: a wall beyond the arch behind it, the
-	# track beam over both, the rails in the ground (as Uvda's shelters: modern-iaf/docs/base-furniture.md section 5).
-	var lw := ow + 0.6
+	# The two concrete leaves slid open beside the opening, each before its pocket in the headwall, the track beam over
+	# both, the rails in the ground (as Uvda's shelters: modern-iaf/docs/base-furniture.md section 5).
 	var lz := zf + 0.2 + LEAF_T / 2
-	var reach := ow + lw
-	var top := oh + 1.3
 	for sx in [-1.0, 1.0]:
 		var cx: float = sx * (ow + lw / 2)
 		_box(st, Vector3(cx, (oh + 0.5) / 2, lz), Vector3(lw, oh + 0.5, LEAF_T), SAND * 0.93)
 		_box(st, Vector3(cx, (oh + 0.5) / 2, lz + LEAF_T / 2 + 0.03), Vector3(0.12, oh + 0.5, 0.06), SAND * 0.7)
-		var px := (a + reach + 0.35) / 2
-		_box(st, Vector3(sx * px, top / 2, zf - d), Vector3(reach + 0.35 - a, top, HEADWALL), SAND)
 		if not head:  # the beam over the leaf only: the opening's top is the arch
 			_box(st, Vector3(cx, oh + 0.9, lz), Vector3(lw + 0.7, 0.8, LEAF_T + 0.2), SAND * 0.85)
 	if head:
@@ -424,25 +479,34 @@ static func _shelter(l: float, w: float) -> Array:
 	for dz in [-0.35, 0.35]:
 		_box(st, Vector3(0, 0.02, lz + dz), Vector3(reach * 2 + 0.7, 0.04, 0.1), STEEL * 0.5)
 	# The lamp over the door (lit at night: lights()).
-	_box(st, Vector3(0, h * 0.85, zf + 0.2), Vector3(0.9, 0.3, 0.4), LAMP)
+	_box(st, Vector3(0, h + 0.5, zf + 0.2), Vector3(0.9, 0.3, 0.4), LAMP)
 	var shell := st.commit()
-	# The inside: the liner's ribs (each other one turned a little, as corrugated steel), the floor, the markings.
+	# The inside: the liner's ribs over its walls and arch (each other one turned a little, as corrugated steel), the
+	# floor, the markings.
 	var ins := SurfaceTool.new()
 	ins.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prof := [[Vector3(ai, 0, 0), Vector3.LEFT]]  # the liner's section: [point, its normal (inward)]
+	for i in ARCH_STEPS + 1:
+		var t := PI * i / ARCH_STEPS
+		prof.append(
+			[
+				Vector3(ai * cos(t), _arch(ai * cos(t), ai, hi, wi), 0),
+				-Vector3(cos(t) / ai, sin(t) / (hi - wi), 0).normalized()
+			]
+		)
+	prof.append([Vector3(-ai, 0, 0), Vector3.RIGHT])
 	var zl := zw if head else zf  # a door with no head: the liner runs on under the headwall's arch
 	var ribs := maxi(1, roundi((zl - zb) / RIB))
 	for j in ribs:
 		var z0 := zb + (zl - zb) * j / ribs
 		var z1 := zb + (zl - zb) * (j + 1) / ribs
-		var tilt := 0.35 if j % 2 == 0 else -0.35
-		for i in ARCH_STEPS:
-			var t0 := PI * i / ARCH_STEPS
-			var t1 := PI * (i + 1) / ARCH_STEPS
-			var p0 := Vector3(ai * cos(t0), hi * sin(t0), 0)
-			var p1 := Vector3(ai * cos(t1), hi * sin(t1), 0)
-			var n0 := (-Vector3(cos(t0) / ai, sin(t0) / hi, 0).normalized() + Vector3(0, 0, tilt)).normalized()
-			var n1 := (-Vector3(cos(t1) / ai, sin(t1) / hi, 0).normalized() + Vector3(0, 0, tilt)).normalized()
-			var c := LINER * (1.0 if j % 2 == 0 else 0.9)
+		var tilt := Vector3(0, 0, 0.35 if j % 2 == 0 else -0.35)
+		var c := LINER * (1.0 if j % 2 == 0 else 0.9)
+		for i in prof.size() - 1:
+			var p0: Vector3 = prof[i][0]
+			var p1: Vector3 = prof[i + 1][0]
+			var n0: Vector3 = (prof[i][1] + tilt).normalized()
+			var n1: Vector3 = (prof[i + 1][1] + tilt).normalized()
 			_quad4(
 				ins,
 				[p1 + Vector3(0, 0, z0), p0 + Vector3(0, 0, z0), p0 + Vector3(0, 0, z1), p1 + Vector3(0, 0, z1)],
@@ -451,39 +515,72 @@ static func _shelter(l: float, w: float) -> Array:
 			)
 	_face(ins, Vector3(0, 0.04, (zb + zw) / 2), Vector3(0, 0, (zw - zb) / 2), Vector3(ai, 0, 0), FLOOR)
 	_face(ins, Vector3(0, 0.04, zf - d), Vector3(0, 0, d), Vector3(ow, 0, 0), FLOOR)
-	# The lead-in line from the back out over the door's apron, the nose wheel's stop bar, the wing tips' lane.
+	# The red and white hatched band inside the door, the lead-in line from the back out over the door's apron, the
+	# nose wheel's stop bar, the wing tips' lane.
+	var hb := ai - 0.3
+	var hz := zw - 0.5 - HATCH
+	_face(ins, Vector3(0, 0.05, hz + HATCH / 2), Vector3(0, 0, HATCH / 2), Vector3(hb, 0, 0), WHITE)
+	var sx0 := -hb
+	while sx0 + HATCH + STRIPE <= hb:
+		var p := Vector3(sx0, 0.06, hz)
+		var q := Vector3(sx0 + HATCH, 0.06, hz + HATCH)
+		_quad(ins, p, q, q + Vector3(STRIPE, 0, 0), p + Vector3(STRIPE, 0, 0), Vector3.UP, RED)
+		sx0 += STRIPE * 2
 	var lead := (zb + 1.5 + zf + LEAD_OUT) / 2
 	_face(ins, Vector3(0, 0.07, lead), Vector3(0, 0, (zf + LEAD_OUT - zb - 1.5) / 2), Vector3(0.08, 0, 0), YELLOW)
 	_face(ins, Vector3(0, 0.07, NOSE_STOP), Vector3(0, 0, 0.15), Vector3(1.0, 0, 0), YELLOW)
 	for sx in [-1.0, 1.0]:
 		_face(
 			ins,
-			Vector3(sx * ow, 0.07, (zb + 1.0 + zw - 0.5) / 2),
-			Vector3(0, 0, (zw - 0.5 - zb - 1.0) / 2),
+			Vector3(sx * ow, 0.07, (zb + 1.0 + hz) / 2),
+			Vector3(0, 0, (hz - zb - 1.0) / 2),
 			Vector3(0.06, 0, 0),
 			WHITE
 		)
-	# The lamps: two rows under the roof.
+	# The lamps: two rows hanging under the roof, each a shade on its cord, lit beneath.
 	var z := zb + 3.0
 	while z < zw - 2.0:
 		for t in [PI / 3, PI * 2 / 3]:
-			_box(ins, Vector3(ai * cos(t) * 0.97, hi * sin(t) - 0.35, z), Vector3(0.5, 0.15, 1.4), LAMP)
+			var x := ai * cos(t) * 0.97
+			var y := _arch(ai * cos(t), ai, hi, wi)
+			_box(ins, Vector3(x, y - 0.5, z), Vector3(0.04, 1.0, 0.04), SHADOW)
+			_box(ins, Vector3(x, y - 1.15, z), Vector3(0.6, 0.3, 0.6), STEEL * 0.6)
+			_box(ins, Vector3(x, y - 1.32, z), Vector3(0.5, 0.04, 0.5), LAMP)
 		z += LAMP_EVERY
-	_kit(ins, ai, hi, zb, zw, ow)
+	_kit(ins, ai, hi, wi, zb, zw, ow)
 	var inside := ins.commit()
 	_shelter_meshes[key] = [shell, inside]
 	return _shelter_meshes[key]
 
 
+## The earth's height at `x` over a shelter of half width `a`, its crown `h`: from a metre under the ground at the
+## footprint's sides, steep there and full over the liner (a cube superellipse).
+static func _earth(x: float, a: float, h: float) -> float:
+	return -1.0 + (h + 1.0) * pow(maxf(0.0, 1.0 - pow(absf(x) / a, 3)), 1.0 / 3.0)
+
+
+## The earth's outward normal at `x` (from its slope over a few centimetres; level at the crown).
+static func _earth_normal(x: float, a: float, h: float) -> Vector3:
+	var x0 := clampf(x - 0.05, -a, a)
+	var x1 := clampf(x + 0.05, -a, a)
+	var t := Vector3(x1 - x0, _earth(x1, a, h) - _earth(x0, a, h), 0)
+	return Vector3(-t.y, t.x, 0).normalized()
+
+
+## The height at `x` of an arch of half width `a` and crown `h` on straight sides `wall` high.
+static func _arch(x: float, a: float, h: float, wall: float) -> float:
+	return wall + (h - wall) * sqrt(maxf(0.0, 1.0 - pow(x / a, 2)))
+
+
 ## The ground equipment by the walls (inferred, as a maintenance shelter): a tool cabinet, a work bench, an
 ## extinguisher trolley on the left; the ground power cart, the nitrogen cart and a maintenance stand on the right; a
 ## fire-hose box each side on the headwall. Left out where the arch is too low beside the jet's wing tips.
-static func _kit(st: SurfaceTool, ai: float, hi: float, zb: float, zw: float, ow: float) -> void:
+static func _kit(st: SurfaceTool, ai: float, hi: float, wi: float, zb: float, zw: float, ow: float) -> void:
 	for sx in [-1.0, 1.0]:
 		_box(st, Vector3(sx * (ow + 1.4), 1.3, zw - 0.15), Vector3(0.8, 0.8, 0.3), RED)
 	if hi < KIT_ROOM:
 		return
-	var x := ai * sqrt(1.0 - pow(KIT_ROOM / hi, 2)) - 0.6
+	var x := ai * sqrt(1.0 - pow(maxf(0.0, KIT_ROOM - wi) / (hi - wi), 2)) - 0.6
 	if x - 0.6 < KIT_CLEAR:  # the widest item's inner side
 		return
 	# [kind, side, metres from the back, size, colour]

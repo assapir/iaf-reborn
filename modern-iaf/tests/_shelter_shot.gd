@@ -3,7 +3,8 @@
 # lesson's boxes hidden.
 # SHOT_DIR/<SHOT_NAME>_<view>.jpg: cockpit (the pilot's view), outside (from 45 m ahead of the nose, 3 m up, looking
 # back at the jet), front (75 m ahead, 4 m up: the shelter on its apron), behind (45 m behind it, 3 m up: the
-# shelter's open back) and above (90 m up, 60 m behind, looking down the nose's way: the way out). The site's base
+# shelter's back), inside, aft (inside, from by the door, looking at the back wall) and above (90 m up, 60 m behind,
+# looking down the nose's way: the way out). The site's base
 # pictures (site/full/bases_*_shelter_*) are outside (Ramon, day) and front (Nevatim, `--hour 22`). The same script
 # runs on main (before pictures). Night: `-- --hour 22`.
 # A real render:
@@ -64,6 +65,7 @@ func run() -> void:
 		["behind", Vector3(-45, 0, 3), Vector3.ZERO, 60.0],
 		["above", Vector3(-60, 0, 90), Vector3(40, 0, 0), 60.0],
 		["inside", Vector3(-9, -7, 2.5), Vector3(8, 0, 2), 60.0],
+		["aft", Vector3(10, 6, 2.5), Vector3(-15, 0, 3), 60.0],
 	]
 	if OS.get_environment("SHOT_FILM") != "":
 		# The start-up short's cameras (_startup_movie.gd): the opening, the nose from low, the flight controls' check,

@@ -1192,11 +1192,17 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   shelter's back is open, as wide and high as its door, with the same concrete lip ([base-furniture.md](base-furniture.md)
   §5). The shape is built in the game: no rebuild, nothing to download.
 - **Shelters as hardened aircraft shelters (2026-12-03, the user's "Fix all" on the start-up short's open points;
-  waiting on his approval):** the shelter is a sand-coloured concrete arch, its back open across the whole arch, a
+  approved):** the shelter is a sand-coloured concrete arch, its back open across the whole arch, a
   headwall over the door with two concrete leaves slid open into their pockets under a track beam, as the IAF's shelters
   at Uvda; inside a ribbed steel liner, two rows of lamps and two lights that reach the floor, a sealed floor with a
   yellow lead-in line, a nose wheel stop bar and wing-tip lane lines, and ground equipment by the walls
   ([base-furniture.md](base-furniture.md) §5, §6). Built in the game: no rebuild, nothing to download.
+- **Shelters buried, as the IAF's (2026-12-03, the user's "A150 approved, try to find israeli examples"; approved
+  3 Dec, A156):** after the Israeli sources (the U.S. Army Corps of Engineers' history of Ramon and Uvda, photos
+  from Uvda, Nevatim and the flight test centre): the arch is buried under earth behind a flat headwall over its full
+  width, the liner stands on straight side walls and is dark, the lamps hang on cords, a red and white hatched
+  band crosses the floor inside the door, and the back is a concrete wall with the exhaust's opening to one side ([base-furniture.md](base-furniture.md) §5, §6). Built in the game: no
+  rebuild, nothing to download.
 - **Start in a shelter (2026-11-19, the user's order of 17 Nov: "if there are shelters then start inside one"):** at Ramon,
   Nevatim, Ramat David, Tel Nof and (Sufas) Hatzerim the jets start cold inside shelters, nose to the door, four per unit (Ramon's Sufas in the loop-end
   shelters S2, S3, S1 and S5, the ground power unit and the extinguisher beside the leader's jet). Each parking spot has its own taxi route out of its door along the

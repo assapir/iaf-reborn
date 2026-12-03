@@ -134,26 +134,40 @@ stands on its pad.
 `shared/terrain/base_furniture.gd` builds the nearest base's furniture once the ground under it has loaded
 (`airbases.gd`, as the taxiway signs). Every shape is our own, in vertex colours with one material (the shelters with a small shader of their own whose
 lamps glow):
-- a shelter (one mesh per footprint size, built in metres, so nothing in it is stretched): a sand-coloured concrete
-  arch 0.4 times as high as it is wide (a TAB-VEE is about 22 m wide and 8.5 m high: inferred for the IAF's), 0.9 m
-  thick, cast in sections about 6 m long, darker toward the ground, on a footing along each side. Its back is open
-  across the whole arch, with a concrete lip (the user, 20 Nov 2026: "completely open in the back"; no photo of an IAF
-  shelter's back was found). Across the front stands a 1.2 m headwall with the door's opening: 0.64 of the width,
-  at least 13.8 m (an F-15I's span with room) where the liner allows; its flat head 0.3 m under the liner at its
-  sides, 6.0 m in a 24 m shelter. Where that head would be under 5.8 m (the shelters under about 22 m wide) the
-  opening has no head and follows the arch, so a jet's fin passes. The two concrete leaves stand slid open into
-  their pockets, walls beyond the arch on each side, under a track beam, with the rails in the ground. These follow
-  the IAF's shelters at Uvda: a flat sand-coloured front, thick concrete leaves, rails in the floor and a yellow
-  lead-in line[^uvda]. A lamp hangs over the door.
-- a shelter's inside (drawn out to 4 km from the middle of the shelters of its size, no shadow): a ribbed steel liner (corrugated: each other 0.6 m rib turned a
-  little), two rows of lamps under the roof (lit: the shader's emission) and two shadowless lights under the roof that
-  reach the floor and the jet but not the ground beside the walls, shown within 90–110 m of the camera (in practice
-  the one shelter the camera is in or before). A sealed floor carries a yellow lead-in line from the back out 12 m
-  over the door's apron, a nose wheel stop bar 4.5 m ahead of the middle and white lines for the wing tips' lane. By
-  the walls stands the ground equipment: a tool cabinet, a work bench and an extinguisher trolley on the left; the
-  ground power cart, the nitrogen cart and a maintenance stand on the right; a fire-hose box each side on the
-  headwall. The equipment, the lamps' places and the markings are inferred. The equipment stays out where the arch
-  is under 2.6 m high 5.3 m from the middle (clear of the wing tips);
+- a shelter (one mesh per footprint size, built in metres, so nothing in it is stretched): a buried arch, as the
+  IAF's shelters at Ramon and Uvda (built 1979–1982, ten complexes of six at each base): precast concrete walls under a
+  cast arch, the arch's steel form left in place as its liner, backfilled with earth, with blast doors in front and an
+  exhaust flume at the back[^usace]. In the game the earth ends at the footprint's sides at the ground, steep there, and
+  runs 2.4 m over the liner's crown, in an ochre near the ground's; shelters standing side by side keep their earth
+  out of each other. The liner stands 0.9 m inside the footprint's sides; its crown is 0.4 of the shelter's width
+  less 0.9 m high (8.7 m in a 24 m shelter; a TAB-VEE is about 22 m wide and 8.5 m high: inferred for the IAF's), on
+  straight side walls 0.15 of the width high (3.6 m in a 24 m
+  shelter; Uvda's walls stand about that high in the photos[^bf2019]). Its back is a 1 m concrete wall across the
+  arch with the exhaust's opening right of the middle (seen from the door), 3.5 m wide and 4 m high where the arch allows (2.5–3.8 m high in the shelters up to 17 m wide), as the back
+  walls in the photos from Uvda and Nevatim[^bf2019][^nv2017][^has]; outside, the earth slopes down behind it (0.8 m
+  back for each metre down, inferred) and the opening's outlet is a concrete face between two wing walls (inferred:
+  no photo of a shelter's back from outside was found). Across the front
+  stands a flat sand-coloured headwall, from the ground to 0.3 m over the earth's crown, as wide as the earth or the
+  leaves' pockets, with the door's opening: 0.64 of the width, at least 13.8 m (an F-15I's span with room) where the
+  liner allows; its flat head 0.3 m under the liner at its sides, 7.0 m in a 24 m shelter. Where that head would be
+  under 5.8 m (the shelters under about 21 m wide) the opening has no head and follows the arch, so a jet's fin
+  passes. The two concrete leaves stand slid open before their pockets, under a track beam, with the rails in the
+  ground. These follow the IAF's shelters at Uvda and an F-16I's shelter of the flight test centre: a flat
+  sand-coloured front with a rectangular opening, thick concrete leaves, rails in the floor and a yellow lead-in
+  line[^uvda][^bf2017][^idf2010]. A lamp hangs over the door.
+- a shelter's inside (drawn out to 4 km from the middle of the shelters of its size, no shadow): a dark ribbed steel
+  liner (each other 0.6 m rib turned a little; dark steel or dark concrete in every photo: Uvda's, Nevatim's and the
+  others[^bf2019][^nv2012][^nv2017][^idf2010][^has]), two rows of lamps hanging on cords under the roof, a shade
+  lit beneath (lit: the shader's emission; pendant lamps in every photo), and two shadowless lights under the roof
+  that reach the floor and the jet but not the ground beside the walls, shown within 90–110 m of the camera (in
+  practice the one shelter the camera is in or before). A sealed floor carries a red and white hatched band 3 m deep
+  across the floor inside the door (Uvda's band across the door, Nevatim's hatched boxes by the nose
+  wheel[^bf2019][^nv2017]), a yellow lead-in line from the back out 12 m over the door's apron, a nose wheel stop
+  bar 4.5 m ahead of the middle and white lines for the wing tips' lane. By the walls stands the ground equipment: a
+  tool cabinet, a work bench and an extinguisher trolley on the left; the ground power cart, the nitrogen cart and a
+  maintenance stand on the right; a fire-hose box each side on the headwall. The equipment, the lamps' places and the
+  markings' sizes are inferred. The equipment stays out where the arch is under 2.6 m high 5.3 m from the middle
+  (clear of the wing tips);
 - a hangar: walls to 10 m, a low gable roof to 13 m, a door in the front end; a building: a 6 m flat-roofed block;
 - the tower: a low building, a shaft and a glass cab at about 18 m (inferred);
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
@@ -209,8 +223,13 @@ lights included), default settings, 1600 × 900, the median of 300 frames, two r
 | Ramat David | 450 m up | −0.6 to +0.1 ms | +0.5 to +0.7 ms | 5 → 21 |
 
 The shelters cost up to about 1.5 ms more than the arch; in the cockpit inside the shelter the runs spread wider
-than the difference. The meshes are built once per size: about 2,000 vertices for a 30 × 24 m shell and 8,000 for
-its inside (the liner's ribs), about 0.35 MB a size, 4–5 MB for a base of 11–13 sizes.
+than the difference.
+
+The buried shelters (2026-12-03, Ramon, the same way, 1600 × 900, 60 m before the start shelter's door and 450 m up,
+300 m behind it, two runs each): shown against hidden +0.3 ms before the door (one run's warm-up read −4 ms) and +1.2
+to +1.6 ms from the air, against +0.7 and +0.8 to +1.0 ms for the shelters before them in the same runs; the draw
+calls are unchanged. The meshes are built once per size: about 1,800 vertices for a 30 × 24 m shell and 9,700 for its
+inside (the liner's ribs and walls, the hanging lamps), about 0.4 MB a size, 4.5–5 MB for a base of 11–13 sizes.
 
 Tried and dropped (2026-11-19): the parked jets as the full model (62k triangles each, with shadows) cost 11 ms more
 at both cameras (3.8 million more primitives a frame with the shadow passes). They are now the importer's simplified
@@ -225,4 +244,11 @@ copy of about 6,000 triangles and cast no shadow (they stand in the shelters' sh
 [^wc]: ESA WorldCover 2021 Sentinel-2 RGBNIR composite, "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" (CC BY 4.0), https://esa-worldcover.org
 [^soi]: Survey of Israel orthophoto 2015 (2 m), the sheets in `assets/source/imagery/mapi2015/` ([airbases.md](airbases.md) §6)
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+[^usace]: U.S. Army Corps of Engineers, "Building Air Bases in the Negev: The U.S. Army Corps of Engineers in Israel, 1979–1982" (a U.S. Government work, public domain), pp. 65, 69–70, 145–146: the shelters' design, their walls, arch, liner, earth cover, doors and exhaust flume, https://commons.wikimedia.org/wiki/File:Building_air_bases_in_the_Negev-_The_U.S._Army_Corps_of_Engineers_in_Israel,_1979-1982_-_USACE-p16021coll4-353.pdf (seen 2026-12-03)
+[^bf2019]: U.S. Air Force photos by A1C Kyle Cope, Blue Flag 2019 at Uvda (7 Nov 2019, 191107-F-YU906-0043 and -0091; public domain): the inside of a shelter, its walls, dark arch, hanging lamps, the back wall with an arched opening to one side, the red and white hatched floor, https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0043).jpg and https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0091).jpg (seen 2026-12-03; reference only)
+[^bf2017]: IDF Spokesperson's Unit, photo by Yuval Shmueli, Blue Flag 2017 at Uvda (7 Nov 2017; CC BY-SA 3.0): the front of two shelters, flat sand-coloured headwalls with rectangular openings, a red shelter number and a low building beside them, https://commons.wikimedia.org/wiki/File:Blue_Flag,_2017_(38300860496).jpg (seen 2026-12-03; reference only)
+[^idf2010]: IDF Spokesperson's Unit, "First Female Pilot to Fly F-16I (Sufa) Aircraft" (3 Feb 2010; CC BY 2.0): an F-16I of the flight test centre leaving its shelter (the base is inferred), the flat front with a rectangular opening and the door's pocket, inside the dark arch, hanging lamps and the back wall, https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg and its companion "(1)" (seen 2026-12-03; reference only)
+[^nv2012]: IDF Spokesperson's Unit, photo by Ori Shifrin, "Landing and Take-Off Exercise" at Nevatim (28 Aug 2012; CC BY-SA 3.0): an F-16 in a shelter with a corrugated steel liner and hanging lamps, https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Landing_and_Take-Off_Exercise_(2).jpg (seen 2026-12-03; reference only)
+[^nv2017]: U.S. Embassy Tel Aviv, "David Friedman visit to Nevatim Air Base, December 2017" (11 Dec 2017; CC BY 2.0): an F-35I in its shelter, a dark corrugated liner, hanging lamps, red and white hatched boxes on the floor, daylight through an opening at the back, https://commons.wikimedia.org/wiki/File:David_Friedman_visit_to_Nevatim_Air_Base,_December_2017_DSC_1933P_(25111398408).jpg (seen 2026-12-03; reference only)
+[^has]: Nehemia G, "IAF F-16B HAS" (23 Apr 2006; CC BY-SA 3.0): an F-16B of 116 Squadron in a shelter (the base is inferred), a corrugated liner, hanging lamps, the back wall with an opening to one side, https://commons.wikimedia.org/wiki/File:IAF_F-16B_HAS.jpg (seen 2026-12-03; reference only)
 [^uvda]: U.S. Air Force photos from Blue Flag 2021 at Uvda (17 Oct 2021, DVIDS 6891604 and 6891598; a U.S. Government work): F-16s towed into and out of the IAF's shelters, https://www.dvidshub.net/image/6891604 and https://www.dvidshub.net/image/6891598 (seen 2026-12-03; used as a reference only, nothing from them ships)
