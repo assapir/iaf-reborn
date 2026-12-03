@@ -2520,8 +2520,9 @@ func _page_pilot() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): draft.skill = i)
 	_spacer_px(f, 8)
-	# The player's own radio voice (modern-iaf/docs/sound.md §3.2): a man's or a woman's, a man's for a pilot who never
-	# picked; the wingmen and the tanker's boom operator take the cast's other voices.
+	# The pilot's gender (modern-iaf/docs/sound.md §3.2): a man's or a woman's, a man's for a pilot who never picked. It
+	# sets the player's own radio voice, how the Hebrew instructor addresses the pilot and the pilot's body in the
+	# cockpit; the wingmen and the tanker's boom operator take the cast's other voices.
 	_label(f, s("radio_voice"), "Strong").add_theme_font_size_override("font_size", 22)
 	var vs := _hbox(f, -1)
 	vs.name = "Voice"
@@ -2531,6 +2532,7 @@ func _page_pilot() -> void:
 		b.name = "Voice_%d" % i
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): draft.voice = i)
+	_text(f, s("radio_voice_about"), "Muted")
 	f.add_child(col)
 	_logbook(h, creating or first)
 	var save := _action(s("save"), "Primary", save_pilot)

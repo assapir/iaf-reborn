@@ -287,10 +287,10 @@ cropped to fill the frame.
   Medium / High ("נמוכה / בינונית / גבוהה", the Settings' cost words). Part of the draft; Save stores it with the pilot
   (`IafPilotLog.set_skill`); a pilot who never picked, and every pilot from before, has Medium. It sets the enemy
   crews' reaction, drills, aim and launch range, never the wingmen's ([../../docs/ai.md](../../docs/ai.md) §17).
-- **The radio voice** (2026-11-25, the user: "in the pilot preference, one should be picked male or female voice"):
-  a row under the enemy's skill, "Your radio voice" / "הקול שלך בקשר", two segments Man / Woman ("גבר / אישה"). Part
+- **Gender (the radio voice)** (2026-11-25, the user: "in the pilot preference, one should be picked male or female voice"):
+  a row under the enemy's skill, "Gender" / "מגדר", two segments Man / Woman ("גבר / אישה"), with a one-line note under it of what it sets. Part
   of the draft; Save stores it with the pilot (`IafPilotLog.set_voice`); a pilot who never picked, and every pilot
-  from before, has a man's voice. It picks the player's own voice and the flight's cast ([sound.md](sound.md) §3.2).
+  from before, has a man's voice. It picks the player's own radio voice, how the Hebrew instructor addresses the pilot, the pilot's body in the cockpit and the flight's cast ([sound.md](sound.md) §3.2).
 - **The picture** opens the file dialog on a click, as Choose a picture… does. Without a picture the frame shows the
   name's initials as they are typed, and a head and shoulders (`Look.person_icon`) before there is a name (F1,
   2026-11-14).

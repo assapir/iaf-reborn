@@ -685,7 +685,7 @@ mission, ok to change between".
 
 One function holds the rule for every radio voice in both languages: `sound_table.gd` `cast_voice(role, who)`, the
 voice of `role` said by member `who` in this flight's cast (`cast()`):
-- **The player's own voice** is the pilot's pick on the Pilot screen, "Your radio voice": a man's or a woman's
+- **The player's own voice** is the pilot's pick on the Pilot screen, "Gender" (מגדר): a man's or a woman's
   (stored in the pilot's record, `IafPilotLog.set_voice`, `Settings.radio_voice()`; a man's for a pilot who never
   picked, the voice the game had before). In Hebrew `ariel` or `shira`; in English `am_puck` or `af_sarah` (VOICES.md's
   C+, among the women graded best after Betty's `af_heart` and the AWACS's `af_bella`; on disk, no download).
