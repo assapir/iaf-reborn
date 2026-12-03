@@ -814,7 +814,11 @@ page in English and Hebrew, and a click ticks it. `test_mvp.gd`, `test_lesson_st
 `modern-iaf/tests/test_card_landing.gd` (headless, each jet) proves the rest of the card in the same flight. After
 AFTER TAKEOFF a scripted pilot (stick, throttle, rudder and brakes; no autopilot) climbs above 3,000 ft, flies 24 km
 back along the runway's line, descends to 750 m, turns onto the final, follows a 2.5° path at 13° angle of attack,
-flares and stops on the runway. BEFORE LANDING is done by clicks in that descent, then AFTER LANDING, PRIOR TO ENGINE
+flares with the pitch 2° under the jet's tail strike and the power only coming off, and stops on the runway. The
+final's speed follows the angle of attack slowly (0.3 kt/s a degree); faster, the speed and the throttle swing in a
+21 s cycle. It runs with `--fixed-fps 60`: its pilot acts once a frame, and its flare is stable at 0.1 s of flight a
+frame (free-running at 40 fps, 0.15 s a frame at the test's ×6, the flare swings into bounces and strikes the tail).
+BEFORE LANDING is done by clicks in that descent, then AFTER LANDING, PRIOR TO ENGINE
 SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway. It checks
 that BEFORE LANDING waits above 3,000 ft and opens on the descent, that each section's items tick in the card's order
 (an item whose control is already in place, as MASTER ARM at OFF, and an item with no `check` are ticked as its section

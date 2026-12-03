@@ -5,8 +5,10 @@
 # final, flares and stops on the runway. On the approach BEFORE LANDING is done by real clicks on the 3D cockpit's
 # controls, then AFTER LANDING, PRIOR TO ENGINE SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway: every item
 # of the card ticks (the not modelled ones as their section opens), the landing sections' in the card's order, and
-# the jet ends cold (no engine, no power).
-#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+# the jet ends cold (no engine, no power). The pilot acts once a frame: run it with `--fixed-fps 60` (0.1 s of flight
+# a frame at TIME_SCALE), where its flare is stable. Free-running at 40 fps a frame is 0.15 s: the pilot holds each
+# stick that long and the flare's pitch swings in a 4.5 s cycle into bounces and a tail strike.
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_card_landing.gd --log-file <temp> [-- --jet f16i]
 extends "res://tests/test_mvp.gd"
 
@@ -39,6 +41,8 @@ var _ground_fpm := 0.0
 var _thr_i := 0.0
 var _roll_i := 0.0
 var _final_kt := FINAL_KT
+## The highest pitch flown on the final: 2° under the jet's tail strike (its airframe definition's `tail_strike`).
+var _pitch_max := 16.0
 
 
 func run() -> void:
@@ -75,6 +79,7 @@ func _whole_card(id: String) -> void:
 	_thr_i = 0.0
 	_roll_i = 0.0
 	_final_kt = FINAL_KT
+	_pitch_max = float(settings().airframe(tv.player.type).get("tail_strike", {}).get("deg", 18.0)) - 2.0
 	_tv = tv
 	process_frame.connect(_pilot)
 	Engine.time_scale = TIME_SCALE
@@ -225,8 +230,12 @@ func _pilot() -> void:
 			want_h = LOW_M
 	var vs_want := clampf((want_h - h) * 20.0, -2500.0, 3000.0)
 	# The ground's own rise or fall under the jet (a sloping runway), from the height above it.
-	if _agl_was < 1.0e5 and agl < 1.0e5 and dt > 0.0:
-		_ground_fpm = lerpf(_ground_fpm, float(st.vs_fpm) - (agl - _agl_was) / dt * 196.85, clampf(dt / 0.5, 0.0, 1.0))
+	# Over the frame's own time: dt's 0.1 s cap would overstate the height's rate on a longer frame.
+	var frame: float = tv.get_process_delta_time()
+	if _agl_was < 1.0e5 and agl < 1.0e5 and frame > 0.0:
+		_ground_fpm = lerpf(
+			_ground_fpm, float(st.vs_fpm) - (agl - _agl_was) / frame * 196.85, clampf(dt / 0.5, 0.0, 1.0)
+		)
 	_agl_was = agl
 	if _leg == 2 and glide < LOW_M:
 		# On the path: its own descent rate plus the height error; near the ground the flare.
@@ -244,7 +253,10 @@ func _pilot() -> void:
 	var path := rad_to_deg(asin(clampf(vs_want * 0.00508 / maxf(float(st.speed), 40.0), -0.3, 0.3)))
 	var quick := 0.003 if _leg == 2 and agl < FLARE_M else 0.001  # the flare answers faster
 	var lift := (vs_want - float(st.vs_fpm)) * quick
-	var pitch_want := clampf(path + _alpha * cos(deg_to_rad(float(st.roll))) + lift, -12.0, 16.0)
+	# On the final the pitch stays under the tail strike: the tail on the runway is a crash, and with the struts pressed
+	# a touchdown under the jet's own angle meets it (the Sufa's at 14.4°; modern-iaf/docs/flight-model.md §9.12).
+	var top := minf(16.0, _pitch_max) if _leg == 2 else 16.0
+	var pitch_want := clampf(path + _alpha * cos(deg_to_rad(float(st.roll))) + lift, -12.0, top)
 	var herr := wrapf(want_hdg - float(st.heading), -180.0, 180.0)
 	var roll_want := clampf(herr * 1.5, -bank, bank)
 	# The bank asked for is held against a lopsided load: the roll error summed into the stick.
@@ -253,13 +265,18 @@ func _pilot() -> void:
 	tv.scripted_stick = Vector2(
 		clampf(roll_err * 0.03 + _roll_i, -0.5, 0.5), clampf((pitch_want - float(st.pitch)) * 0.1, -0.4, 0.6)
 	)
-	# The final's speed follows the angle of attack (13°: each jet at its own weight), once the gear is down.
+	# The final's speed follows the angle of attack (13°: each jet at its own weight), once the gear is down, slowly:
+	# at 1.5 kt/s a degree the target and the throttle chased each other, the Sufa's speed swinging 168-189 kt and its
+	# AoA 10.5-14.5° in a 21 s cycle, so the threshold's speed (and the touchdown's place) fell where the cycle was.
 	if _leg == 2 and tv.gear_down:
-		_final_kt = clampf(_final_kt + (float(st.aoa) - 13.0) * 1.5 * dt, 140.0, FINAL_KT)
+		_final_kt = clampf(_final_kt + (float(st.aoa) - 13.0) * 0.3 * dt, 140.0, FINAL_KT)
 	tv.scripted_rudder = 0.0
 	var kt_err: float = want_kt - float(st.speed_kt)
 	_thr_i = clampf(_thr_i + kt_err * 0.004 * dt, 0.0, 0.5)
-	tv.throttle = IDLE if _leg == 2 and agl < 6.0 else clampf(0.15 + _thr_i + kt_err * 0.02, IDLE, MIL)
+	var thr := IDLE if _leg == 2 and agl < 6.0 else clampf(0.15 + _thr_i + kt_err * 0.02, IDLE, MIL)
+	# In the flare the power only comes off: the speed held into it added power there (0.3 at 6 m), and the Sufa
+	# floated 900 m down the runway before its wheels touched at 173 kt (idle from the flare's top sank it at 3.9 m/s).
+	tv.throttle = minf(thr, tv.throttle) if _leg == 2 and agl < FLARE_M else thr
 
 
 ## The Throttle OFF item by its key's command (no pointer on the throttle), and MAIN PWR OFF once the RPM is below
