@@ -1163,7 +1163,12 @@ The Sufa's take-off, its own loadout beside a saved one, the Adir's with its bay
   onto STORES. While it is dragged, its picture (`modern-iaf/data/stores/<weapon id>.png`, our store models rendered by
   `modern-iaf/tests/_store_pictures.gd`) rides on the pointer, lifted a little over its shadow, and every callout whose
   station takes it, an empty one too, is framed in the accent colour and tinted, the others dimmed, so the player sees
-  where it can go before the drop. A store on a station that holds another sends that one back.
+  where it can go before the drop. A store on a station that holds another sends that one back. A callout's store
+  dropped anywhere else (on the jet, between the columns, outside the window) comes off its station, as the 1998
+  game's (`FUN_00506810`, [docs/front-end.md](../../docs/front-end.md) §15); Esc during the drag leaves it where it was.
+- **Right click.** A right click on a callout takes one store off it: a rack one store fewer, a single store off the
+  station (the 1998 game's `FUN_00506fd0`; its mirror's along with Mirror on). A trackpad's two-finger click and
+  Ctrl + click count as a right click.
 - **Racks.** Where the record's `allowed` gives a station a rack (three Mk 82 on a TER-9/A on the F-16s' 3 / 7 and
   4 / 6, two GBU-38 on a BRU-57/A on 3 / 7, four GBU-39 on a BRU-61/A in the Adir's bays 4 / 8), a drop hangs the full
   rack (as many as are left), drawn on the jet with each store in its place ([weapons.md](weapons.md) §5); the callout shows a "×3" badge at its bottom corner; the stores count per store; the weight adds each store and the rack's `rack_kg` (the TER-9/A 47.6 kg, the BRU-57/A 120.2 kg, the BRU-61/A

@@ -9,11 +9,12 @@
 # Reset to the mission's, Briefing, Fly.
 #
 # The editor's rules are arming_drawing.gd's and loadout.rs's: a store drags from STORES onto a callout, between
-# callouts and back; an edit changes that station only, and its mirror station too while "Mirror to the other wing" is
-# on (off by default); a station that does not take it shakes; a rack's "×n" badge cycles its count. The keyboard: Enter
-# on a callout picks it and moves to the first store it takes ("Empty" takes its store off), Enter there hangs it, Esc
-# leaves the callout as it was. The loadout is the pilot's per jet (IafPilotLog.loadout): the flight and the Hangar's
-# jet carry it. A mission with `fixed_loadout` shows its own, read-only.
+# callouts and back (dropped anywhere else, it comes off); a right click (Ctrl + click) takes one off a callout; an
+# edit changes that station only, and its mirror station too while "Mirror to the other wing" is on (off by default);
+# a station that does not take it shakes; a rack's "×n" badge cycles its count. The keyboard: Enter on a callout picks
+# it and moves to the first store it takes ("Empty" takes its store off), Enter there hangs it, Esc leaves the callout
+# as it was. The loadout is the pilot's per jet (IafPilotLog.loadout): the flight and the Hangar's jet carry it. A
+# mission with `fixed_loadout` shows its own, read-only.
 extends Control
 
 const Look := preload("res://menu/look.gd")

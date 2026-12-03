@@ -2,7 +2,8 @@
 # holds one callout per station (Slot, a drop target), the STORES the jet may carry (Item, a drag source) and their
 # column (Shelf, where a store dragged off a station goes back).
 #
-# A store drags from the stores onto a callout, from a callout onto another or back onto the stores; `on_drop`
+# A store drags from the stores onto a callout, from a callout onto another or back onto the stores, and a callout's
+# store dropped anywhere else comes off; a right click (Ctrl + click) takes one store off a callout; `on_drop`
 # (loadout_screen.gd) answers whether the record allows it, and a refused drop shakes the callout. While a store is
 # dragged, the callouts that take it are framed in the accent colour, the others dimmed, and the store's picture
 # (data/stores/<weapon id>.png, tests/_store_pictures.gd) follows the pointer. The keyboard: Enter on a callout picks it
@@ -58,13 +59,21 @@ class Slot:
 	func _gui_input(e: InputEvent) -> void:
 		if read_only:
 			return
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if e is InputEventMouseButton and e.pressed and _right_click(e):
+			# The original's right-click (FUN_00506fd0): one store fewer, at none the station empty.
+			accept_event()
+			get_parent().unload(station)
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			if badge_rect.has_area() and badge_rect.grow(4.0).has_point(e.position):
 				accept_event()
 				get_parent().on_cycle.call(station)
 		elif e.is_action_pressed("ui_accept"):
 			accept_event()
 			get_parent().on_pick.call(station)
+
+	## A right click: the right button, a trackpad's two-finger click, or Ctrl + click (the Mac's).
+	static func _right_click(e: InputEventMouseButton) -> bool:
+		return e.button_index == MOUSE_BUTTON_RIGHT or (e.button_index == MOUSE_BUTTON_LEFT and e.ctrl_pressed)
 
 	## A refused drop: a short shake with the frame in the warning colour, no text.
 	func shake() -> void:
@@ -146,6 +155,8 @@ var _dragged: Texture2D
 var _over: Control
 var _pointer := Vector2.ZERO
 var _pictures := {}
+## The drag under way from a callout ({store, from}), {} none: dropped off every station, its store comes off.
+var _lifted := {}
 
 
 func _ready() -> void:
@@ -161,6 +172,11 @@ func _input(e: InputEvent) -> void:
 	if _dragged != null and e is InputEventMouseMotion:
 		_pointer = e.position
 		_over.queue_redraw()
+	if get_viewport().gui_is_dragging() and e.is_action_pressed("ui_cancel"):
+		# Esc cancels the drag (the screen stays): a callout's store stays on it.
+		_lifted = {}
+		get_viewport().set_input_as_handled()
+		get_viewport().gui_cancel_drag()
 
 
 ## A drop on station `to` ("" the inventory); a refused one shakes the callout.
@@ -169,14 +185,34 @@ func dropped(data: Dictionary, to: String) -> void:
 		slots[to].shake()
 
 
+## A right click on a callout (FUN_00506fd0): a rack one store fewer, a last store off (its mirror's too while Mirror
+## is on).
+func unload(st: String) -> void:
+	var sl: Slot = slots.get(st)
+	if sl == null or sl.store.is_empty():
+		return
+	if int(sl.store[2]) > 1:
+		on_cycle.call(st)
+	else:
+		dropped({"store": str(sl.store[0]), "from": st}, "")
+
+
 ## While a store is dragged, each callout says whether its station takes it, and the stage shows the store's picture
-## over the pointer (drawn on a layer over the callouts).
+## over the pointer (drawn on a layer over the callouts). A callout's store dropped off every station and the STORES
+## comes off, as the original's (FUN_00506810: "dropping anywhere else leaves the weapon removed").
 func _notification(what: int) -> void:
 	if what not in [NOTIFICATION_DRAG_BEGIN, NOTIFICATION_DRAG_END] or read_only:
 		return
 	var d = get_viewport().gui_get_drag_data() if what == NOTIFICATION_DRAG_BEGIN else null
 	var id := str(d.store) if d is Dictionary and d.has("store") else ""
 	show_drag(id, _pointer if _dragged != null else get_viewport().get_mouse_position())
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_lifted = d if d is Dictionary and str(d.get("from", "")) != "" else {}
+	elif not _lifted.is_empty():
+		var lifted := _lifted
+		_lifted = {}
+		if not get_viewport().gui_is_drag_successful() and not is_queued_for_deletion():
+			dropped(lifted, "")
 
 
 ## The drag of store `id` ("" none) with the pointer at `at` (the viewport's coordinates): the callouts' hints and the
