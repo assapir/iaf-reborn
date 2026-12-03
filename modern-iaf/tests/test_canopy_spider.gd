@@ -8,7 +8,8 @@
 #   - the Canopy key (command 215) does the whole sequence each way: down then the lever, the lever then up;
 #   - a short tap's door sound stops with the canopy; in the air the lever stays down (key, lever, switch);
 #   - an air restart (Start engine in the air) and a stop() on a door sound that freed itself print no error.
-# The F-35I keeps its one CANOPY switch: its key closes and locks at once.
+# The F-35I keeps its one CANOPY switch: its key closes and locks at once. Every jet, up, moving and shut: no canopy
+# glass from the seat (clear), the outside model's tinted (cockpit.md §5.6).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_canopy_spider.gd --log-file <temp>
 extends "res://tests/test_switches_click.gd"
@@ -57,6 +58,7 @@ func _f16(tv: Node, id: String) -> void:
 		a.canopy_open == 1.0 and not f.start_on("canopy") and float(sw.get(SPIDER)) == 1.0 and c3d._lamp_on("canopy"),
 		"%s: cold: the canopy up, the lever up, CANOPY's condition (%s, %s)" % [id, a.canopy_open, sw.get(SPIDER)]
 	)
+	await _glass(tv, id, "up")
 	# The lever over an open canopy: it stays up.
 	var up := lever.transform
 	await _press_at(tv, lever)
@@ -75,6 +77,7 @@ func _f16(tv: Node, id: String) -> void:
 	check(
 		a.canopy_open < 0.8 and a.canopy_open > 0.5, "%s: held 3 s: the canopy part down (%.2f)" % [id, a.canopy_open]
 	)
+	await _glass(tv, id, "part down")
 	check(tv.sounds.played.has("SFX_DOOR_CLOSE/None"), "%s: the canopy's closing sound" % id)
 	vp.push_input(_click(at, false))
 	await frames(2)
@@ -85,6 +88,7 @@ func _f16(tv: Node, id: String) -> void:
 	check(tv.addon._canopy_snd == null, "%s: let go: the door sound stops with the canopy" % id)
 	vp.push_input(_click(at, true))
 	check(await _until(tv, func(): return a.canopy_open <= 0.0, 12.0), "%s: held again: the canopy down" % id)
+	await _glass(tv, id, "shut")
 	vp.push_input(_click(at, false))
 	await frames(2)
 	check(not f.start_on("canopy") and c3d._lamp_on("canopy"), "%s: down, not locked: CANOPY's condition holds" % id)
@@ -177,10 +181,37 @@ func _f16(tv: Node, id: String) -> void:
 ## The F-35I: one CANOPY switch, the key closes and locks at once (as before).
 func _adir(tv: Node) -> void:
 	check(not tv.cockpit_3d.clickable.has_system("canopy_lock"), "f35i: no lock lever")
+	await _glass(tv, "f35i", "up")
 	tv._command([215, 0, 0])
 	await frames(2)
 	check(tv.flight.start_on("canopy") and "canopy" in tv.addon.done, "f35i: the key closes and locks at once")
+	check(await _until(tv, func(): return tv.aircraft.canopy_open < 0.6, 12.0), "f35i: the canopy moving")
+	await _glass(tv, "f35i", "moving")
 	check(await _until(tv, func(): return tv.aircraft.canopy_open <= 0.0, 12.0), "f35i: the canopy comes down")
+	await _glass(tv, "f35i", "shut")
+
+
+## The canopy's glass by the viewer's side (cockpit.md §5.6): from the seat (the cockpit's own model) none is drawn, so
+## it looks clear; the outside model's glass is tinted.
+func _glass(tv: Node, id: String, stage: String) -> void:
+	await frames(2)
+	var seat := 0
+	for mi: MeshInstance3D in tv.own_bc.find_children("*", "MeshInstance3D", true, false):
+		if mi.is_visible_in_tree() and _tinted(mi):
+			seat += 1
+	var out := 0
+	for mi: MeshInstance3D in tv.aircraft.find_children("*", "MeshInstance3D", true, false):
+		if mi.visible and _tinted(mi):
+			out += 1
+	check(seat == 0 and out > 0, "%s: %s: no glass from the seat, the outside tinted (%d, %d)" % [id, stage, seat, out])
+
+
+func _tinted(mi: MeshInstance3D) -> bool:
+	for i in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+		var m := mi.get_active_material(i) as BaseMaterial3D
+		if m != null and m.resource_name == "canopy_glass" and m.albedo_color.a > 0.0:
+			return true
+	return false
 
 
 ## A left click on `mi`, the head turned to it.

@@ -247,19 +247,12 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 		var xf: Transform3D = root.transform * mi.transform if mi.get_parent() == root else root.transform
 		var keep := F16_SEAT_SURFACES if mi.name == "pilot" else mi.mesh.get_surface_count()
 		var cut := ArrayMesh.new()
-		var glass := ArrayMesh.new()
 		var open := ArrayMesh.new()
 		for s in keep:
 			if mi.mesh.surface_get_material(s).resource_name == "canopy_glass":
-				# As the original's cockpit flag hides the canopy: from inside, its glass fogs the view. Ours (Modern
-				# IAF): kept hidden as CanopyGlass, which sim_flight.gd shows while the canopy is open.
-				if mi.name == "Canopy":
-					glass.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(s))
-					var gm = mi.get_active_material(s)
-					if gm is BaseMaterial3D:
-						gm = gm.duplicate()
-						gm.cull_mode = BaseMaterial3D.CULL_DISABLED  # seen from under it
-					glass.surface_set_material(glass.get_surface_count() - 1, gm)
+				# As the original's cockpit flag hides the canopy: from inside, its glass fogs the view. In Modern IAF
+				# the canopy is clear from the seat in every state, its tint seen from outside only (the user,
+				# 3 Dec 2026).
 				continue
 			var a := mi.mesh.surface_get_arrays(s)
 			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -322,12 +315,6 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 		mi.mesh = cut
 		if open.get_surface_count() > 0:
 			mi.set_meta("open_mesh", open)
-		if glass.get_surface_count() > 0:
-			var g := MeshInstance3D.new()
-			g.name = "CanopyGlass"
-			g.mesh = glass
-			g.visible = false
-			mi.add_child(g)
 	return [node, eye - Vector3(0, F16_3D_SEAT_DOWN if whole else 0.0, 0)]
 
 

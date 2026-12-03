@@ -878,6 +878,16 @@ switch: closed and locked at once, the canopy coming down after it. The 1998 gam
 "Cockpit": 3D) shares the model and shows the lever down and the switch; it loads no controls, and its CANOPY light is
 as before.
 
+#### The canopy's glass by the viewer's side
+
+The user, 3 Dec 2026: "it looks clear from inside and the tint from
+outside". On all three jets, from the seat the canopy is clear in every state (shut, moving, open); from outside (the
+external views, and other jets' canopies seen from the cockpit) its glass shows its tint. The seat camera draws the
+cockpit's own model, and that model has no canopy glass: the F-16s' cut model leaves it out
+(`aircraft_model.gd` `detailed_cockpit`), and the F-35I's lid copy keeps only the frame (`sim_flight.gd`
+`_canopy_lid`). The outside model keeps its tinted glass. `test_canopy_spider.gd` checks both sides with the canopy up,
+moving and shut.
+
 The flight model (`start.rs`) holds the canopy's travel, the switch, the lever's interlock and the key's sequence
 (the state machines audit's #11, 2026-11-25). The game times the travel by its own frames (`IafFlight.canopy_tick`),
 so the canopy moves while the flight is frozen, stopped or crashed. A hand other than the canopy's controls that puts

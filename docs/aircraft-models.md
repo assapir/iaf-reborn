@@ -312,7 +312,8 @@ version on Barak it stays the original's `f16_bc`.
   out, so the nose, the instrument panel and the front of the canopy never show over the cockpit art.
 - **Left out**: the front pilot's body (the crew mesh's surfaces after the first `F16_SEAT_SURFACES`, the ACES II
   seat's; tools/f16/base.py `cockpit` joins seat then pilot), the canopy glass (from inside it fogs the whole view; the original hides
-  the canopy there too), the gear legs and the open gear doors. The closed doors show. With the 3D cockpit (both
+  the canopy there too; in Modern IAF the canopy is clear from the seat in every state, its tint seen from outside
+  only), the gear legs and the open gear doors. The closed doors show. With the 3D cockpit (both
   games, cockpit.md "Looking down at the pilot") also the interior in the front seat's well: 0.36 m either side of
   the centre line (`F16_SEAT_HALF_WIDTH`; the seat is 0.25), from 0.2 m under the eye (`F16_LAP_BELOW`) down, to
   `F16_CONSOLE_AFT` behind it. The rear cockpit's footwell runs on under the front seat (inferred from its place,

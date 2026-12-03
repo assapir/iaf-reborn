@@ -1309,23 +1309,16 @@ func _canopy(delta: float) -> void:
 	if part == null or part.axis == null:
 		return
 	for f: Node3D in _frames:
-		if is_instance_valid(f) and f.name == "canopy_frame" and part.has("hinge") and not f.has_node("CanopyGlass"):
-			_canopy_glass(f, part, a.desc.get("eye", []))
+		if is_instance_valid(f) and f.name == "canopy_frame" and part.has("hinge") and not f.has_node("CanopyLid"):
+			_canopy_lid(f, part, a.desc.get("eye", []))
 	var r := Basis(part.axis, a.canopy_open * a.canopy_up)
 	for f: Node3D in _frames:
 		if is_instance_valid(f):
 			f.transform = Transform3D(r * _frames[f].basis, _frames[f].origin)
 			a.aim_canopy_strut(f, _frames[f])  # the F-16's actuator in the cut model, held at both ends
-			var g := f.get_node_or_null("CanopyGlass") as Node3D
-			if g != null:
-				g.visible = a.canopy_open > 0.0
-				var over := g.get_node_or_null("FrameOverGlass") as MeshInstance3D
-				if over != null and g.visible:  # the frame's lighting (cockpit3d.gd _night_mats' emission) followed
-					for i in over.mesh.get_surface_count():
-						var m := over.get_surface_override_material(i) as BaseMaterial3D
-						var src := (f as MeshInstance3D).get_active_material(i) as BaseMaterial3D
-						if m != null and src != null:
-							m.emission = src.emission
+			var lid := f.get_node_or_null("CanopyLid") as Node3D
+			if lid != null:
+				lid.visible = a.canopy_open > 0.0  # the F-35I's lid frame, off its seat (as canopy_tips below)
 			var tips := f.get_node_or_null("canopy_tips") as Node3D
 			if tips != null:
 				# The F-35I's 3D-cockpit rails end short of the front hinge, shut (tools/f35i/cockpit3d.py
@@ -1338,12 +1331,13 @@ func _canopy(delta: float) -> void:
 				mi.mesh = mi.get_meta("open_mesh") if a.canopy_open > 0.0 else mi.get_meta("shut_mesh")
 
 
-## The F-35I's 3D cockpit has the canopy's rails and bow only: with the canopy up, the lid (its glass and frame, the
-## outside bow left out) shows from the seat as a copy of the outside model's canopy part (glass and canopy_frame.glb)
-## in the 3D cockpit's frame, the airframe's at the scale about the eye that puts the hinge where the frame node turns
-## (tools/f35i/cockpit3d.py PRESENT_SCALE), as `CanopyGlass` under the frame node, shown while the canopy is open; with
-## it `FrameOverGlass`, the frame node's rails and bow drawn again after the glass.
-func _canopy_glass(f: Node3D, part: Dictionary, eye_a: Array) -> void:
+## The F-35I's 3D cockpit has the canopy's rails and bow only: with the canopy up, the lid's frame shows from the seat
+## as a copy of the outside model's canopy part (canopy_frame.glb) in the 3D cockpit's frame, the airframe's at the
+## scale about the eye that puts the hinge where the frame node turns (tools/f35i/cockpit3d.py PRESENT_SCALE), as
+## `CanopyLid` under the frame node, shown while the canopy is open. The copy has no glass: from the seat the canopy is
+## clear in every state, its tint seen from outside only (the outside model's glass; the user, 3 Dec 2026: "it looks
+## clear from inside and the tint from outside").
+func _canopy_lid(f: Node3D, part: Dictionary, eye_a: Array) -> void:
 	if eye_a.size() < 3:
 		return
 	var eye := Vector3(eye_a[0], eye_a[1], eye_a[2])
@@ -1351,186 +1345,28 @@ func _canopy_glass(f: Node3D, part: Dictionary, eye_a: Array) -> void:
 	var at: Vector3 = _frames[f].origin
 	var k := (at - eye).length() / (hinge - eye).length()
 	var g := (part.node as Node3D).duplicate() as Node3D
-	g.name = "CanopyGlass"
+	g.name = "CanopyLid"
 	g.visible = false
 	# The bow from the seat is the 3D cockpit's own (canopy_arch, on the frame node): the copy's (canopy_bow_ext) sat
 	# lower and drew a second arch coming down onto it as the canopy closed (docs/f35i.md §4.1 "Canopy", 2026-11-25).
-	# It covers the slot between the glass's two sheets, so it stays, as glass: left out, the slot showed the sky
-	# untinted, a bright arch under the dark one (the user, Approvals A88, 2026-11-25). From the seat the slot shows
-	# wider than the bar (it lies 1 cm under the glass's face), so the bar is widened (_slot_bar); a stencil keeps the
-	# tint single: the glass marks its pixels and the bar tints only the others.
-	var bow := g.find_child("canopy_bow_ext", true, false) as MeshInstance3D
-	var glass := _glass_material(g)
-	if bow != null and not _glass_marks(g):
-		bow.free()
-	elif bow != null:
-		var m := _one_sheet(glass)
-		m.cull_mode = BaseMaterial3D.CULL_BACK
-		m.render_priority = 1  # after the glass
-		m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-		m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_READ | BaseMaterial3D.STENCIL_FLAG_WRITE
-		m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_NOT_EQUAL
-		m.stencil_reference = 1
-		bow.mesh = _slot_bar(bow.mesh)
-		for i in bow.mesh.get_surface_count():
-			bow.set_surface_override_material(i, m)
+	for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == "canopy_bow_ext" or _has_glass(mi):
+			mi.free()
 	# model -> 3D cockpit: p -> eye + (p - eye) k; then into the frame node (its origin `at`, unturned when shut).
 	var s := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), eye * (1.0 - k))
 	g.transform = Transform3D(Basis.IDENTITY, -at) * s * Transform3D(part.basis, part.origin)
 	f.add_child(g)
-	# The 3D cockpit's arch stands outside the copy's glass (its top 0.16 m over it, for the head clearance:
-	# tools/f35i/cockpit3d.py ARCH_TOP), so the glass tinted it as it rose. With the copy, the frame (rails, arch) is drawn
-	# once more after the glass, at its own depth: seen untinted, as a bow inside the glass. No shadow: the frame casts it.
-	var mi := f as MeshInstance3D
-	if mi != null and mi.mesh != null:
-		var over := MeshInstance3D.new()
-		over.name = "FrameOverGlass"
-		over.mesh = mi.mesh
-		over.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(i) as BaseMaterial3D
-			if m != null:
-				m = m.duplicate() as BaseMaterial3D
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.render_priority = 1
-				over.set_surface_override_material(i, m)
-		over.transform = g.transform.affine_inverse()
-		g.add_child(over)
 
 
-## The bow's arch in the canopy's frame (tools/f35i/canopy_frame.py: SEAM_FOOT, SEAM_TOP, AXIS_Z; Blender's +y nose is
-## the glTF's -z): at the angle a from the top about the axis, its middle stands SEAM_FOOT + (SEAM_TOP - SEAM_FOOT)
-## cos a ahead. SLOT_BAR: the slot bar's width as a share of the bow's 7 cm (21 cm: the slot from the seat, inferred
-## from the pictures).
-const SEAM_FOOT := 0.13
-const SEAM_TOP := 0.29
-const SEAM_AXIS := -0.15
-const SLOT_BAR := 3.0
-
-
-## The bow's mesh widened fore and aft about its middle line by SLOT_BAR: one bar, so no two layers meet in it.
-static func _slot_bar(mesh: Mesh) -> ArrayMesh:
-	var out := ArrayMesh.new()
-	for i in mesh.get_surface_count():
-		var a := mesh.surface_get_arrays(i)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		for j in v.size():
-			var mid := -(SEAM_FOOT + (SEAM_TOP - SEAM_FOOT) * cos(atan2(v[j].x, v[j].y - SEAM_AXIS)))
-			v[j].z = mid + (v[j].z - mid) * SLOT_BAR
-		a[Mesh.ARRAY_VERTEX] = v
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	return out
-
-
-## The canopy glass's material in `n` (the surface named canopy_glass), null without one.
-static func _glass_material(n: Node) -> BaseMaterial3D:
-	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(i)
-			if m is BaseMaterial3D and m.resource_name == "canopy_glass":
-				return m
-	return null
-
-
-## The glass's material for one of its two sheets (`_one_sheet_mesh`), tinting as both do.
-static func _one_sheet(glass: BaseMaterial3D) -> BaseMaterial3D:
-	var m := glass.duplicate() as BaseMaterial3D
-	m.albedo_color.a = 1.0 - pow(1.0 - m.albedo_color.a, 2.0)
-	return m
-
-
-## The copy's glass marks its pixels in the stencil (reference 1) for the slot's bars; false without glass.
-static func _glass_marks(n: Node) -> bool:
-	var found := false
-	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		if mi.name == "canopy_bow_ext":
-			continue
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(i)
-			if m is BaseMaterial3D and m.resource_name == "canopy_glass":
-				# One sheet, at both sheets' tint: the two sheets' edges, seen apart from the seat, left a one-sheet
-				# hairline at each edge of the slot (2026-11-25).
-				mi.mesh = _one_sheet_mesh(mi.mesh, i)
-				m = _one_sheet(m)
-				m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-				m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
-				m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
-				m.stencil_reference = 1
-				mi.set_surface_override_material(i, m)
-				found = true
-	return found
-
-
-## The download's glass is two sheets 1.4 cm apart, joined at their rims, both facing out, each side a mirror copy of
-## the other whose outer sheet's strips over the seam reach past it (the seam and the sheet beside it covered twice).
-## The copy from the seat keeps the outer sheet alone without those strips, each side's edge at the seam moved onto it
-## (corners under SEAM_SNAP from x = 0). A triangle with another one of the glass more than SHEET_OVERLAP and less than
-## SHEET_GAP farther on the ray from SHEET_FROM (a point under the glass in its mesh's frame) is on the inner sheet;
-## one seen edge-on from there (|cos| under SHEET_RIM) is a rim. SHEET_BIN: the bins (of the rays' unit direction's x
-## and z) the triangles are found in.
-const SHEET_GAP := 0.1
-const SHEET_OVERLAP := 0.002
-const SHEET_FROM := Vector3(0.0, -0.6, 0.0)
-const SHEET_RIM := 0.25
-const SHEET_BIN := 0.03
-const SEAM_SNAP := 0.02
-
-
-## `mesh` with surface `s`'s outer sheet alone, closed at the seam.
-static func _one_sheet_mesh(mesh: Mesh, s: int) -> ArrayMesh:
-	var a := mesh.surface_get_arrays(s)
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	var bin := func(p: Vector3) -> Vector2i:
-		var d := (p - SHEET_FROM).normalized()
-		return Vector2i(floori(d.x / SHEET_BIN), floori(d.z / SHEET_BIN))
-	var bins := {}
-	for t in idx.size() / 3:
-		var b0: Vector2i = bin.call(v[idx[t * 3]])
-		var b1 := b0
-		for k in [1, 2]:
-			var b: Vector2i = bin.call(v[idx[t * 3 + k]])
-			b0 = b0.min(b)
-			b1 = b1.max(b)
-		for x in range(b0.x, b1.x + 1):
-			for z in range(b0.y, b1.y + 1):
-				if not bins.has(Vector2i(x, z)):
-					bins[Vector2i(x, z)] = []
-				bins[Vector2i(x, z)].append(t)
-	var keep := PackedInt32Array()
-	var moved := v.duplicate()
-	for t in idx.size() / 3:
-		var tri := [v[idx[t * 3]], v[idx[t * 3 + 1]], v[idx[t * 3 + 2]]]
-		var xs: Array = tri.map(func(p: Vector3) -> float: return p.x)
-		if xs.min() < 0.0 and xs.max() > 0.0:
-			continue  # a strip over the seam
-		var c: Vector3 = (tri[0] + tri[1] + tri[2]) / 3.0
-		var dist := SHEET_FROM.distance_to(c)
-		var dir := (c - SHEET_FROM) / dist
-		var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
-		var drop := absf(n.dot(dir)) < SHEET_RIM
-		for o: int in [] if drop else bins.get(bin.call(c), []):
-			var h = Geometry3D.ray_intersects_triangle(
-				SHEET_FROM, dir, v[idx[o * 3]], v[idx[o * 3 + 1]], v[idx[o * 3 + 2]]
-			)
-			if o != t and h != null:
-				var e := SHEET_FROM.distance_to(h) - dist
-				drop = e > SHEET_OVERLAP and e < SHEET_GAP
-				if drop:
-					break
-		if not drop:
-			for k in 3:
-				var i := idx[t * 3 + k]
-				keep.append(i)
-				if absf(v[i].x) < SEAM_SNAP:
-					moved[i].x = 0.0
-	a[Mesh.ARRAY_VERTEX] = moved
-	a[Mesh.ARRAY_INDEX] = keep
-	var out := ArrayMesh.new()
-	for i in mesh.get_surface_count():
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a if i == s else mesh.surface_get_arrays(i))
-		out.surface_set_material(i, mesh.surface_get_material(i))
-	return out
+## True when `mi` draws canopy glass (a surface whose material is named canopy_glass).
+static func _has_glass(mi: MeshInstance3D) -> bool:
+	if mi.mesh == null:
+		return false
+	for i in mi.mesh.get_surface_count():
+		var m := mi.get_active_material(i)
+		if m != null and m.resource_name == "canopy_glass":
+			return true
+	return false
 
 
 ## The throttle up from OFF (its keys or the axis) takes the checklist's engine step once the starter step (JFS / IPP)
