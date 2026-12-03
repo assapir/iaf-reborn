@@ -315,7 +315,6 @@ normal_enabled = true
 ao_enabled = true
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#1"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qr64h"]
 resource_name = "f16d_paint"
@@ -326,21 +325,18 @@ normal_enabled = true
 ao_enabled = true
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#0"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kruwt"]
 resource_name = "ac_plain_3"
 albedo_color = Color(0.961202, 0.98265713, 1, 1)
 roughness = 0.5
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#124"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3lhn3"]
 resource_name = "ac_nozzle-ring.png_16"
 roughness = 0.5
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#125"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kn0e5"]
 resource_name = "ac_plain_25"
@@ -348,7 +344,6 @@ transparency = 4
 albedo_color = Color(1, 1, 1, 0.992)
 roughness = 0.5
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#126"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8w7mp"]
 resource_name = "ac_nozzle-GE.png_1_2s"
@@ -356,7 +351,6 @@ cull_mode = 2
 roughness = 0.5
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#131"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sjaen"]
 resource_name = "pylon_grey"
@@ -364,7 +358,6 @@ cull_mode = 2
 albedo_color = Color(0.6799757, 0.694361, 0.7014107, 1)
 roughness = 0.55
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#132"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2ovh"]
 resource_name = "canopy_glass"
@@ -373,7 +366,6 @@ cull_mode = 2
 albedo_color = Color(0.6799757, 0.6651851, 0.58383155, 0.28)
 roughness = 0.05
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/f16/f16d.glb#3"
 
 [sub_resource type="Shader" id="Shader_810c3"]
 code = "
@@ -1085,7 +1077,6 @@ emission = Color(2.24, 2.1461217, 2.0210323, 1)
 emission_operator = 1
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#0"
 
 [sub_resource type="Shader" id="Shader_ndmvm"]
 code = "// The 3D cockpit's baked light and relief (cockpit3d.gd _setup_baked_light): each opaque part drawn again over
@@ -1157,7 +1148,6 @@ emission = Color(2.24, 2.1461217, 2.0210323, 1)
 emission_operator = 1
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#2"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n5rqh"]
 resource_name = "ac_marked-iron.png_0_2s"
@@ -1171,7 +1161,6 @@ emission_energy_multiplier = 0.4
 emission_operator = 1
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#10"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ig641"]
 resource_name = "ac_faces1.png_19"
@@ -1183,7 +1172,6 @@ emission = Color(2.24, 2.1461217, 2.0210323, 1)
 emission_operator = 1
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#30"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dfigk"]
 render_priority = 0
@@ -1203,7 +1191,6 @@ albedo_color = Color(1, 1, 1, 0)
 metallic_specular = 0.25
 roughness = 0.8
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#38"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fy7tb"]
 render_priority = 0
@@ -1222,7 +1209,6 @@ albedo_color = Color(0, 0, 0, 0)
 metallic_specular = 0.25
 roughness = 0.8
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#44"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6vqa6"]
 albedo_color = Color(0, 0, 0, 1)
@@ -1249,7 +1235,6 @@ metallic_specular = 0.25
 roughness = 0.8
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#116"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kg5mn"]
 resource_name = "ac_plain_3"
@@ -1261,7 +1246,6 @@ emission = Color(1, 0, 0, 1)
 emission_energy_multiplier = 0.0
 emission_operator = 1
 texture_filter = 5
-metadata/model_key = "3:res://shared/extra/models/cockpit3d/f16.glb#16"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tebpf"]
 transparency = 2
@@ -1365,7 +1349,6 @@ alpha_antialiasing_mode = 0
 roughness = 0.85
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:/Users/assafsapir/code/private/iaf-reborn/assets/converted/planes/f16/f16_h.gltf#0"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dhyu1"]
 resource_name = "f16_2side"
@@ -1376,7 +1359,6 @@ cull_mode = 2
 roughness = 0.85
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:/Users/assafsapir/code/private/iaf-reborn/assets/converted/planes/f16/f16_h.gltf#8"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ea3d"]
 resource_name = "Material__1_4"
@@ -1384,7 +1366,6 @@ transparency = 4
 roughness = 0.77
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
-metadata/model_key = "3:/Users/assafsapir/code/private/iaf-reborn/assets/converted/planes/f16/f16_h.gltf#2"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_c73u0"]
 shader = ExtResource("9_7hfx7")

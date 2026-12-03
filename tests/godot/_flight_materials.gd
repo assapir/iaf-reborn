@@ -44,6 +44,9 @@ func run() -> void:
 			list.append(found[k])
 			keys[k] = true
 			added += 1
+	for m in list:  # Model detail's key holds the model's absolute path: a key of this machine only, not saved
+		if m.has_meta("model_key"):
+			m.remove_meta("model_key")
 	var res := Resource.new()
 	res.set_meta("materials", list)
 	var err := ResourceSaver.save(res, path)

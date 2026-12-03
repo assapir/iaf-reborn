@@ -1050,9 +1050,9 @@ games draw over the scene with the same pen. The study behind it: the look study
   (`SHOT_SCALE=1` / `2`).
 - **A 1× monitor beside a Retina screen (macOS).** With a Retina screen attached, Godot 4.7 on macOS renders every
   window at the largest screen scale (`display_server_macos.mm` `screen_get_max_scale`, fixed at start-up). On the
-  user's 2,560 x 1,440 Dell U2719DC beside his MacBook the game rendered 5,120 x 2,880 and the system halved the
-  picture (his play test's clicks reach x 4,354): four times the pixels, and every thin line, the HUD's halo and least
-  widths among them, halved on the monitor (found 2026-11-13). Tried 2026-11-14 (eec79eaf) and dropped 2026-11-15:
+  user's 2,560 x 1,440 monitor beside a MacBook's Retina screen the game rendered 5,120 x 2,880 and the system halved
+  the picture (the play test's clicks reach x 4,354): four times the pixels, and every thin line, the HUD's halo and
+  least widths among them, halved on the monitor (found 2026-11-13). Tried 2026-11-14 (eec79eaf) and dropped 2026-11-15:
   `settings.gd` turned hiDPI off (`display/window/dpi/allow_hidpi=false` in the project's `override.cfg`) while the
   window opened on a 1× screen beside a Retina one, with one restart. Measured on the Mac (M4 Pro, hidden window, the
   Sufa over volumetric cloud, vsync off): 5,120 x 2,576 at 75 ms a frame before, 2,560 x 1,288 at 26 ms with hiDPI

@@ -183,8 +183,8 @@ callsigns, "25 ימין"; [radio-terms.md](radio-terms.md)), which the game's li
   test[^rosehill], and the arena, which needs a Hugging Face login to listen and vote[^arena]. No public sample of
   Gemini 3.1 Flash TTS or Chirp 3 HD in Hebrew was found (open).
 
-**Downloaded for the samples** (the user, 19 November 2026: "Online is fine, we can download"), under
-`~/.cache/hebrew-tts-eval/`, 0.71 GB in all, outside the repository:
+**Downloaded for the samples** (the user, 19 November 2026: "Online is fine, we can download"), in a folder
+outside the repository (`IAF_BLUE_DIR`, [sound.md](../sound.md)), 0.71 GB in all:
 
 | file | licence | size |
 |---|---|---|

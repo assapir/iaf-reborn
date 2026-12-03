@@ -8,10 +8,10 @@ Kokoro (kokoro_tts.py). `ipa` replaces the G2P's reading of those words (voices.
 stdout, one {"out", "split": null} per line. Each line starts from the same seed, so a run repeats.
 
 Setup (once, outside the repo; modern-iaf/docs/research/hebrew-voices.md §6 lists each file with its licence):
-    IAF_BLUE_DIR (default ~/.cache/hebrew-tts-eval) holding src/BlueTTS (github.com/maxmelichov/BlueTTS, git 91b1789),
+    a folder named by IAF_BLUE_DIR (required) holding src/BlueTTS (github.com/maxmelichov/BlueTTS, git 91b1789),
     models/bluev3/{onnx,voices} (the BlueV3 ONNX release, int8 vector estimator) and
     models/renikudplus/model_int8.onnx (RenikudPlus G2P); a venv with onnxruntime, numpy, soundfile, renikud-plus.
-Run through iaf-sim:  IAF_BLUE_PYTHON=VENV/bin/python target/release/iaf-sim voices --he
+Run through iaf-sim:  IAF_BLUE_DIR=DIR IAF_BLUE_PYTHON=VENV/bin/python target/release/iaf-sim voices --he
 """
 
 import json
@@ -23,7 +23,7 @@ import sys
 import numpy as np
 import soundfile
 
-E = os.path.expanduser(os.environ.get("IAF_BLUE_DIR", "~/.cache/hebrew-tts-eval"))
+E = os.path.expanduser(os.environ.get("IAF_BLUE_DIR") or sys.exit("blue_tts: set IAF_BLUE_DIR to the BlueTTS folder"))
 sys.path.insert(0, f"{E}/src/BlueTTS")
 from src.blue_onnx import BlueTTS, load_voice_style  # noqa: E402
 from renikud_onnx import G2P  # noqa: E402

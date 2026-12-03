@@ -720,7 +720,7 @@ mod tests {
     #[test]
     fn windows_arguments_are_quoted_as_the_c_runtime_reads_them() {
         assert_eq!(quote_arg("--update-done"), "--update-done");
-        assert_eq!(quote_arg(r"D:\iaf\modern\Modern IAF"), r#""D:\iaf\modern\Modern IAF""#);
+        assert_eq!(quote_arg(r"C:\Games\Modern IAF"), r#""C:\Games\Modern IAF""#);
         assert_eq!(quote_arg(""), r#""""#);
         assert_eq!(quote_arg(r#"a "b" c"#), r#""a \"b\" c""#);
         assert_eq!(quote_arg(r"a dir\"), r#""a dir\\""#);

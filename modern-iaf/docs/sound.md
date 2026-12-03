@@ -776,11 +776,11 @@ The Hebrew clips (§3.1) are BlueTTS BlueV3[^blue]: the code and weights MIT, th
 voices CC BY 4.0 (made from LibriTTS-R speakers), the vocoder OpenRAIL-M ([research/hebrew-voices.md](research/hebrew-voices.md)
 §4 and §6 list each file, its licence and size). Like Kokoro it runs only where the clips are made, never at the
 player's setup or in the game: the clips ship in the repository and `iaf-sim own` deploys them.
-- **Setup** (once, outside the repo; `tools/iaf-2026/blue_tts.py`'s header): a folder (`IAF_BLUE_DIR`, by default
-  `~/.cache/hebrew-tts-eval`) with the BlueTTS code (git 91b1789), the BlueV3 ONNX files with the int8 vector
-  estimator and the voices, and the RenikudPlus model; a Python with onnxruntime, numpy, soundfile and renikud-plus
-  (`IAF_BLUE_PYTHON`); ffmpeg. Run: `IAF_BLUE_PYTHON=VENV/bin/python nice target/release/iaf-sim voices --he
-  [--only <part of a file name>]`: about 0.5 s a clip on this laptop's CPU, each line from the same seed.
+- **Setup** (once, outside the repo; `tools/iaf-2026/blue_tts.py`'s header): a folder (named by `IAF_BLUE_DIR`)
+  with the BlueTTS code (git 91b1789), the BlueV3 ONNX files with the int8 vector estimator and the voices, and the
+  RenikudPlus model; a Python with onnxruntime, numpy, soundfile and renikud-plus (`IAF_BLUE_PYTHON`); ffmpeg. Run:
+  `IAF_BLUE_DIR=DIR IAF_BLUE_PYTHON=VENV/bin/python nice target/release/iaf-sim voices --he [--only <part of a file
+  name>]`: about 0.5 s a clip on a laptop's CPU, each line from the same seed.
 - **Speed and delivery.** BlueTTS has no style control; each voice speaks at speed 1.0 (`he.voices`).
 
 **Earlier: Piper and SASPEECH (2–3 November 2026, not used).** Piper's only Hebrew voice is `he_IL-saspeech-medium`. It is trained on SASPEECH[^saspeech], whose licence is custom
