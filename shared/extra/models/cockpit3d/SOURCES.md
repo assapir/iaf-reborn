@@ -1,9 +1,10 @@
 # The 3D cockpits: sources and licence
 
 `f35i.glb`, `f35i.json` (`tools/f35i/cockpit3d.py --glb`) and `f35i_controls.json` (hand-written; docs/f35i.md §4.5), the F-35I's, are our own.
-The rest of this file is the F-16's.
+The rest of this file is the FlightGear F-16's, whose pilot's body is in both jets' cockpits (`f16_pilot.glb`,
+`f35i_pilot.glb`).
 
-`f16.glb`, `f16.json`, `f16_light.png`, `f16_pilot.glb` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
+`f16.glb`, `f16.json`, `f16_light.png`, `f16_pilot.glb`, `f35i_pilot.glb` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
 **GNU GPL, version 2 or (at your option) any later version**, as their source is. This repository distributes them
 under GPL-3.0-or-later.
 
@@ -32,7 +33,7 @@ under GPL-3.0-or-later.
 | `Models/Cockpit/Instruments/*` (ASI, AoA, ADI, VSI, EHSI, fuel flow, standby ADI, compass) | the instruments |
 | `Models/Cockpit/Main/engine.*`, `misc.*`, `eyebrow_*.*`, `panels_mlu_*.*` | the engine gauges, the eyebrow lamp panels, the four consoles (decimated) |
 | `Models/Cockpit/Main/stick.xml`, `F-16-FS.ac`, `throttle.*`, `rudder_pedals.*` | the stick, throttle and pedals |
-| `Models/Pilots/pilot_internalview.ac`, `Tex_0004_1.jpg`, `Tex_0008_1.jpg` | the pilot's body in `f16_pilot.glb` (Modern IAF): legs, arms, gloves, harness and vest, no head |
+| `Models/Pilots/pilot_internalview.ac`, `Tex_0004_1.jpg`, `Tex_0008_1.jpg` | the pilot's body in `f16_pilot.glb` and `f35i_pilot.glb` (Modern IAF): legs, arms, gloves, harness and vest, no head |
 | `Models/Cockpit/Textures/*`, `Textures/Block-panels/blck50-panels1.png`, `blck40-panels1.png` | the textures; the Block 50 panel sheet in the model (the Sufa's), the Block 40 one in `barak_panels.webp` (the Barak's) |
 
 ## Changes
@@ -103,7 +104,11 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
     posed (its pose fits FlightGear's stick, throttle and pedals, which `f16.glb` places where FlightGear does), placed
     as the cockpit; its materials matte (roughness 0.85), the suit's sheet halved to 1024 x 2048, both sheets as JPEG.
     Ours (2026-11-11): the left forearm and glove turned and moved onto the throttle's grip, and two shape keys
-    (`throttle_idle`, `throttle_full`) that turn them with the grip over its travel.
+    (`throttle_idle`, `throttle_full`) that turn them with the grip over its travel. Ours (2026-12-03): the legs
+    re-posed, each part turned whole (the thigh about the hip, the shin from the knee, the boot carried to the
+    ankle) and the thighs and shins narrowed to 84 % across; `f35i_pilot.glb`, the same body carried to the F-35I's
+    eye at its cockpit's half size, the arms turned at the shoulder and elbow onto its side-stick and throttle, the
+    legs onto its knees and pedals; the JPEGs' ICC profiles left out (Godot's loader refuses Blender 5.3's).
 20. Ours (2026-11-18, `canopy_controls`): the canopy switch (`CANOPY_SWITCH`) and the yellow canopy lock lever
     (`CANOPY_SPIDER`) with their fittings on the left side wall under the sill, our own geometry after photos of the
     real jet (modern-iaf/docs/cockpit.md §5.6); no FlightGear data.

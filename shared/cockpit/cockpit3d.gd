@@ -123,8 +123,6 @@ var _room := []
 ## The lean keeps the eye this far (m) from any surface: the canopy, the sill, the seat, the panel (past the camera's
 ## 0.1 m near plane).
 const LEAN_MARGIN := 0.13
-## The grip's turn either way that the body's shape keys throttle_idle / throttle_full hold (tools/f16d/pilot.py).
-const PILOT_THROTTLE_DEG := 40.0
 
 
 ## The 3D cockpit model of a jet of bdb type `type_code` (its aircraft definition's `cockpit_3d`), "" for its 2D
@@ -158,7 +156,8 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	var tips := n.find_child("canopy_tips", true, false) as Node3D
 	if tips != null:
 		tips.visible = false
-	# The pilot's body (<model>_pilot.glb, the F-16's: tools/f16d/pilot.py) in the model's frame, lit as the cockpit.
+	# The pilot's body (<model>_pilot.glb, the F-16's and the F-35I's: tools/f16d/pilot.py) in the model's frame, lit
+	# as the cockpit.
 	var body := path.get_basename() + "_pilot.glb"
 	if Settings.cockpit_pilot_body() and FileAccess.file_exists(Settings.readable(body)):
 		var pm = Gltf.open(body)
@@ -484,7 +483,8 @@ func _setup_light(model: Node3D) -> void:
 			var mat := mi.get_active_material(s) as BaseMaterial3D  # the AoA tape's own copy too
 			if mat == null or mat in _lit_mats or mat in lamp_mats:
 				continue
-			if meta.has("night_flood"):
+			# The pilot's body (pilot_) takes the dim fill below (TUB_FILL) in every jet: the same suit in each.
+			if meta.has("night_flood") and not mat.resource_name.begins_with("pilot_"):
 				if not mat.emission_enabled:  # not the screens
 					var f: Array = meta.night_flood
 					var g: Array = meta.get("night_glow", {}).get(mat.resource_name, [0, 0, 0])
@@ -1088,15 +1088,23 @@ func body_covers(p: Vector3) -> bool:
 	return false
 
 
-## The left glove turned with the throttle's grip: the body's shape keys by the grip's angle (f16.json's THROTTLE).
+## The left glove moved with the throttle's grip: the body's shape keys throttle_idle / throttle_full hold the glove at
+## the grip's idle and full ends (tools/f16d/pilot.py), weighted by the grip's place between the rest and that end: the
+## F-16's turn (f16.json's THROTTLE, degrees), the F-35I's slide (f35i.json's throttle, metres).
 func _pilot_throttle() -> void:
 	if _pilot == null:
 		return
-	var rec: Array = meta.get("animations", {}).get("THROTTLE", [])
-	var deg := _angle(rec[0]) if not rec.is_empty() else 0.0
-	var k := deg / PILOT_THROTTLE_DEG
-	_pilot.set_blend_shape_value(_pilot_keys[0], clampf(k, 0.0, 1.0))
-	_pilot.set_blend_shape_value(_pilot_keys[1], clampf(-k, 0.0, 1.0))
+	var anims: Dictionary = meta.get("animations", {})
+	var rec: Array = anims.get("THROTTLE", anims.get("throttle", []))
+	if rec.is_empty():
+		return
+	var r: Dictionary = rec[0]
+	var v := _angle(r)
+	var ends := (
+		[r.table[0][1], r.table[-1][1]] if r.has("table") else [float(r.offset), float(r.factor) + float(r.offset)]
+	)
+	_pilot.set_blend_shape_value(_pilot_keys[0], clampf(v / ends[0], 0.0, 1.0) if ends[0] != 0.0 else 0.0)
+	_pilot.set_blend_shape_value(_pilot_keys[1], clampf(v / ends[1], 0.0, 1.0) if ends[1] != 0.0 else 0.0)
 
 
 ## The nose's place on the screen against its place with the head straight ahead (cockpit.view_shift); zero when the

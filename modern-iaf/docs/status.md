@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The pilot's body in the F-35I; the legs re-posed in every jet (2026-12-03, the user on A155: "the legs seems a bit
+  strange"; "also in the adir there is no pilot, why?"; [cockpit.md](cockpit.md) §5.3):** the F-35I's 3D cockpit
+  shows the same FlightGear pilot as the F-16s (`f35i_pilot.glb`), the right glove on the side-stick, the left on the
+  throttle (following its slide), the feet on the pedals, the seat and harness on the US16E; it hides with the head
+  off the seat and on Alt + H / Alt + G, and the head bends forward over it looking down. In every jet the knees end
+  under the panel's lower edge and the legs are narrower. Test: `test_cockpit_view.gd`.
 - **The sim's music (2026-12-03, the user: "A152 is approved and very very awosome"; [sound.md](sound.md) §1.12):**
   the sting plays once at the start (as the splash gives way to the Hangar), then the main theme loops with no gap on every front-end screen; Fly
   fades it out over 6 s, and back in the front end it plays again. Our own music, CC BY-SA 4.0, played by the

@@ -6,7 +6,8 @@
 # zooms out, past the wide view to the widest (Settings.cockpit_widest_deg) and no further; the zoom keys the same; the
 # trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
 # stays under it. The lean keys (command 204), held, ease the eye to their side, the release brings it back to the
-# seat. The F-16s' pilot body: the right glove on the stick's grip.
+# seat. The pilot's body: the gloves on the stick's and the throttle's grips; the throttle's shape keys move the arm
+# only.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cockpit_view.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -36,8 +37,10 @@ func run() -> void:
 			check(tv._own_eye.is_equal_approx(f16_eye), "%s: the eye at the F-16's pilot eye (%s)" % [jet, tv._own_eye])
 			_right_glove(tv.cockpit_3d, jet)
 			_left_glove(tv.cockpit_3d, jet)
-			_legs_still(tv.cockpit_3d, jet)
 			_indexers_whole(tv.cockpit_3d, jet)
+		else:
+			_gloves_on_grips(tv.cockpit_3d, jet)
+		_legs_still(tv.cockpit_3d, jet)
 		await _zoom_out(tv, jet)
 		await _zoom_at_pointer(tv)
 		await _lean(tv, jet)
@@ -361,12 +364,18 @@ func _left_glove(c3d: Node3D, jet: String) -> void:
 
 
 ## The throttle's shape keys move the left arm and glove only (tools/f16d/pilot.py: the arms' own meshes; the user,
-## 2026-11-15: "moving the throttle change the left leg?"): no vertex below the thigh's top (y 0.25 in the body's
-## frame) moves.
+## 2026-11-15: "moving the throttle change the left leg?"): no vertex of the legs moves, in the body's frame the F-16s'
+## below the thigh's top (y 0.25), the F-35I's under it (y 0.87) inboard of the left arm (x −0.15).
 func _legs_still(c3d: Node3D, jet: String) -> void:
 	var body: MeshInstance3D = c3d._pilot
+	check(body != null, "%s: the pilot's body with its throttle keys" % jet)
 	if body == null:
 		return
+	var leg := (
+		(func(p: Vector3) -> bool: return p.y < 0.25)
+		if jet.begins_with("f16")
+		else (func(p: Vector3) -> bool: return p.x > -0.15 and p.y < 0.87)
+	)
 	var m: ArrayMesh = body.mesh
 	var moved := 0
 	var low := 0
@@ -378,11 +387,37 @@ func _legs_still(c3d: Node3D, jet: String) -> void:
 				var d: Vector3 = at[i] - base[i] if m.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else at[i]
 				if d.length() > 0.001:
 					moved += 1
-					low += int(base[i].y < 0.25)
+					low += int(leg.call(base[i]))
 	check(
 		moved > 1000 and low == 0,
 		"%s: the throttle's keys move the arm only (%d moved, %d below it)" % [jet, moved, low]
 	)
+
+
+## The F-35I's gloves on its grips (tools/f16d/pilot.py reach; the user, 2026-12-03: "in the adir there is no pilot,
+## why?"): seen from above, the centre of the body's vertices within 4 cm of each grip's centre (its node at rest)
+## within 1.5 cm of it (3 cm in the real jet: the model is at half size about the eye).
+func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
+	var body: MeshInstance3D = c3d._pilot
+	check(body != null, "%s: the pilot's body shown" % jet)
+	if body == null:
+		return
+	var to_model := c3d.global_transform.affine_inverse()
+	for name in ["side_stick", "throttle"]:
+		var mi: MeshInstance3D = c3d.find_child(name, true, false)
+		var rest: Transform3D = mi.transform
+		for a in c3d._anims:
+			if a[0] == mi:
+				rest = a[1]
+		var grip: Vector3 = (to_model * mi.get_parent().global_transform * rest) * mi.get_aabb().get_center()
+		var near := _points(
+			[body], to_model * body.global_transform, func(g: Vector3) -> bool: return g.distance_to(grip) < 0.04
+		)
+		var m := _mean(near)
+		check(
+			near.size() > 100 and Vector2(m.x - grip.x, m.z - grip.z).length() < 0.015,
+			"%s: the glove on the %s's grip (grip %s, glove %s, %d vertices)" % [jet, name, grip, m, near.size()]
+		)
 
 
 ## The centre of `meshes`' vertices right of x 0.2, y 0.29-0.35, z -3.6 to -3.3 (the stick's grip and the hand on it);

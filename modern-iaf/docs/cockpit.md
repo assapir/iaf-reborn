@@ -672,10 +672,13 @@ and the left on the throttle.
 
 - **The body** is FlightGear's internal-view pilot, `Models/Pilots/pilot_internalview.ac`: FlightGear's pilot without
   head, helmet and mask, made for the view from the seat (GPL-2.0-or-later, its 3D work by J Maverick 16;
-  `shared/extra/models/cockpit3d/SOURCES.md`). `tools/f16d/pilot.py` writes it as `f16_pilot.glb` in the 3D
-  cockpit's frame. FlightGear's cockpit no longer shows this pilot (`Models/Cockpit/Main/cockpit.xml` has it commented
-  out), so its hands were posed for older grips; its legs reach the pedals as they come. 17,090 triangles, 3.6 MB; the suit's sheet halved to 1024 × 2048, the harness sheet
-  2048 × 2048, both as JPEG (Basis Universal's blocks showed as blotches on the vest 0.2 m under the eye).
+  `shared/extra/models/cockpit3d/SOURCES.md`). `tools/f16d/pilot.py` writes it into each jet's 3D cockpit frame:
+  `f16_pilot.glb` for the Sufa and the Barak, `f35i_pilot.glb` for the F-35I (below). Each jet's grips, knees and
+  pedals are data in its `JETS` entry; the output's name picks the entry, and `<model>.json` gives the eye and the
+  model's scale. FlightGear's cockpit no longer shows this pilot (`Models/Cockpit/Main/cockpit.xml` has it commented
+  out), so its hands were posed for older grips; `pilot.py` poses the legs and hands onto each jet's (below). 17,090
+  triangles, 3.6 MB; the suit's sheet halved to 1024 × 2048, the harness sheet 2048 × 2048, both as JPEG (Basis
+  Universal's blocks showed as blotches on the vest 0.2 m under the eye).
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
   `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends. Turned about the eye alone, at
@@ -700,11 +703,36 @@ and the left on the throttle.
   none at the wrist to half its offset at the knuckles, and lowers the thumb 1.5 cm along the grip's inboard face.
   `test_cockpit_view.gd` checks, in the rest pose, the palm's centre within 3 cm of the head's top and no finger
   more than 2 cm inboard of the grip nor 2.5 cm ahead of it.
-- **The legs stay still (2026-11-15, the user: "moving the throttle change the left leg?")**: `pilot.py` weighted the
-  throttle's shape keys and the stick's nudge by place alone, so they took the left knee and boot too (272 of the
-  3,794 moved vertices), and the knee moved with the throttle. Now only the arms' own meshes take them: FlightGear's
-  groups `LL-arm` (the left forearm and glove) and `LR-armA` (the right arm), marked before the join. 3,352 vertices
-  move, none in a leg. `test_cockpit_view.gd` `_legs_still` checks that no vertex below the thigh's top moves.
+- **The legs stay still (2026-11-15, the user: "moving the throttle change the left leg?")**: the throttle's shape keys
+  and the stick's moves take only the arms' own meshes (weighted by place alone, they would take the left knee and
+  boot too): FlightGear's
+  groups `LL-arm` (the left arm and glove) and `LR-armA` (the right arm), marked before the join. In the F-16s 3,352
+  vertices move, none in a leg. `test_cockpit_view.gd` `_legs_still` checks in every jet that no leg vertex moves
+  (the F-16s': below the thigh's top; the F-35I's: under it, inboard of the left arm).
+- **The legs (2026-12-03, the user on A155: "the legs seems a bit strange")**: as FlightGear posed them, the legs run
+  nearly straight from the hip to the pedals, 21 cm across each thigh, the knees in the MFDs' lower edge: from the eye
+  two straight tubes running on into the panel, filling the lower screen at 120°. The real jet from the seat: the F-16
+  heritage flight's GoPro behind the pilot's left shoulder[^gopro] shows the right knee, a kneeboard strapped on the
+  thigh, ending just under the right MFD's lower edge, the shin out of sight under the panel; the F-35 full mission
+  simulator photographed from behind the pilot[^f35sim] shows the thighs nearly level on the seat, the knees under
+  the panoramic display's lower edge either side of the centre pedestal. No photo from the eye itself with a pilot in
+  was found on Wikimedia Commons, and none of an Israeli jet (open). `pilot.py` turns each leg's three parts whole
+  (`JETS` `knee`, `ankle`, `leg_width`): the thigh about the hip onto the knee, the shin from the knee onto the ankle,
+  the boot carried to the ankle unturned, the thighs and shins 84 % as wide across (about 17.5 cm). The F-16s'
+  knees sit 3 cm lower, 2.5 cm further aft and 2 cm further in, the feet on the pedals as before; the F-35I's are
+  placed as docs/f35i.md §4.1 "Eye position" step 6 puts them. Pictures below.
+- **The F-35I's body (2026-12-03, the user on A155: "also in the adir there is no pilot, why?")**: the same body
+  carried from the F-16's eye to the F-35I's (FlightGear's torso sits 0.72 m under its eye, the US16E's seat
+  reference point 0.79 m: the seat and harness fall on the F-35I's seat as they are), scaled to the cockpit's half
+  size about the eye (`f35i.json` `scale`). Its grips lie up to 0.2 m from FlightGear's, so each arm reaches its grip
+  as a two-bone chain from the fixed shoulder: the upper arm turns onto the solved elbow, the forearm and glove whole
+  onto the wrist, until the glove's centre sits on the grip's (`pilot.py` `reach`). The throttle slides on its rail:
+  the shape keys `throttle_idle` / `throttle_full` hold the glove reached to the slide's ends (`f35i.json`
+  `throttle`), and `cockpit3d.gd` `_pilot_throttle` weights them by the grip's place, a turn in the F-16s and a slide
+  in the F-35I. The look-down bend (`LOOK_DOWN_LEAN`) is scaled by the cockpit's `scale`, so the head bends as far
+  over the body as in the F-16s; the body hides with the head off the seat and on Alt + H / Alt + G as there, and
+  takes the same dim fill in every jet. `test_cockpit_view.gd` `_gloves_on_grips` checks each glove's centre within
+  3 cm (real) of its grip's.
 - **Where**: `cockpit3d.gd` hangs `<model>_pilot.glb` beside the model when `Settings.cockpit_pilot_body()` is true:
   true in Modern IAF, false in the original game, whose 3D cockpit stays as it was (docs/cockpit.md "Looking down at
   the pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`) and casts no shadow. The cut model leaves
@@ -713,7 +741,9 @@ and the left on the throttle.
 - **Cost** on the Iris Xe (1920 × 1080, `_cockpit3d_shot.gd` `C3D_ONLY=down`, the frame's GPU time with the body
   shown and hidden, 60 frames each, both viewports): the frame takes 27–30 ms either way. With the head bent the
   body fills most of the view, and per view it adds −0.5 to +2.0 ms, +1.3 ms on the mean of the six views (before
-  the bend −1.3 to +2.4 ms, +0.5 ms on the mean, within the run's noise). It draws only in the cockpit view.
+  the bend −1.3 to +2.4 ms, +0.5 ms on the mean, within the run's noise). In the F-35I (`C3D_JET=f35i`, the three
+  look-down views) the frame takes 28–30 ms with the body and without it: −0.8 to 0.0 ms per view, within the
+  run's noise. It draws only in the cockpit view.
 
 - **Over the switches (2026-11-17, the user: "I am unable to click the main power on the second traininig"):** from
   the eye turned to the ELEC panel the left glove and sleeve cover MAIN PWR on the F-16s. The body takes no click
@@ -1540,3 +1570,5 @@ openstreetmap.org/copyright" (also in [docs/credits.md](../../docs/credits.md)).
 [^cms-guide]: "TMS, DMS and CMS usage guide" (a flight simulator community guide, weak), chapter 5 "CMS – Countermeasures Management Switch": the program "is
     selected via the PRGM knob on the CMDS panel"; "Only Programs 1–4 are selectable"; "The PRGM knob has no effect in
     BYP or STBY", https://tms-dms-cms-usage-guide.readthedocs.io/en/latest/c5-cms/. Checked 25 November 2026.
+[^gopro]: US Air Force, Senior Airman Sean Sweeney, "GoPro footage from the F-16 during the Super Bowl LII Heritage Flight flyover" (public domain; frames at 0:30 and 6:00), https://commons.wikimedia.org/wiki/File:GoPro_footage_from_the_F-16_during_the_Super_Bowl_LII_Heritage_Flight_flyover..webm
+[^f35sim]: US Marine Corps, Cpl. Michael Thorn, "F-35 training system, logistic system ready for operations" (150630-M-EG514-000, public domain), https://commons.wikimedia.org/wiki/File:F-35_training_system,_logistic_system_ready_for_operations_150630-M-EG514-000.jpg

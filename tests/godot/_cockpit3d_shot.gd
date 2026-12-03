@@ -69,12 +69,7 @@ func run() -> void:
 			await _panel(variant)
 			continue
 		if OS.get_environment("C3D_ONLY") == "down":  # the look-down at the free look's limit (views.gd pitch_min)
-			for h in [["lookdown", 0.0, -60.0], ["lookdown_l", -40.0, -60.0], ["lookdown_r", 40.0, -60.0]]:
-				tv.views.snap = Vector2(deg_to_rad(h[1]), deg_to_rad(h[2]))
-				await _settle()
-				await _shot("f16_%s_%s" % [variant, h[0]], 0.0)
-				await _body_cost(variant + " " + h[0])
-			tv.views.snap = null
+			await _look_down("f16_" + variant)
 			continue
 		for h in HEADS.slice(1):
 			if OS.get_environment("C3D_ONLY") == "hud" and h[0] != "up":
@@ -96,9 +91,19 @@ func run() -> void:
 	settings().jet_id = -1
 
 
+## The head at its lowest, straight, 40° left and right: a picture and the pilot's body's cost in each.
+func _look_down(jet: String) -> void:
+	for h in [["lookdown", 0.0, -60.0], ["lookdown_l", -40.0, -60.0], ["lookdown_r", 40.0, -60.0]]:
+		tv.views.snap = Vector2(deg_to_rad(h[1]), deg_to_rad(h[2]))
+		await _settle()
+		await _shot("%s_%s" % [jet, h[0]], 0.0)
+		await _body_cost(jet + " " + h[0])
+	tv.views.snap = null
+
+
 ## The pilot's body's GPU cost in this view (cockpit3d.gd, Settings.cockpit_pilot_body).
 func _body_cost(view: String) -> void:
-	var body := tv.cockpit_3d.find_child("f16_pilot", true, false) as Node3D
+	var body: Node3D = tv.cockpit_3d.pilot_body
 	if body != null:
 		await _gpu_cost(body, "BODY " + view)
 
@@ -358,6 +363,11 @@ func _f35i(hour: float) -> void:
 			await _settle()
 			await _gpu_cost(tv.cockpit_3d, "COST %s %s" % [v[0], "night" if hour >= 20.0 else "day"])
 		tv.views.snap = null
+		settings().f35i_slot = -1
+		settings().jet_id = -1
+		return
+	if OS.get_environment("C3D_ONLY") == "down":
+		await _look_down("f35i")
 		settings().f35i_slot = -1
 		settings().jet_id = -1
 		return

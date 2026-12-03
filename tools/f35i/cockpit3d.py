@@ -1688,6 +1688,9 @@ def export_glb(out, eye_g, hinge_g):
             # The forward lean's first stop and far end (m, z aft; shared/terrain/views.gd lean_forward): 2 cm keeps
             # the display's bottom edge on a 16:9 screen (3 cm puts it 7 px under).
             "lean_forward": [-0.02, -0.02],
+            # The model against the real jet about the eye (PRESENT_SCALE): tools/f16d/pilot.py scales the pilot's
+            # body by it, terrain_view.gd the look-down bend.
+            "scale": 1.0 / PRESENT_SCALE,
             "day_fill": DAY_FILL, "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
             "night_atlas": NIGHT_ATLAS,
             "night_glow": {"label": [0.18, 0.6, 0.25]},
