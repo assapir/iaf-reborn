@@ -208,9 +208,7 @@ test-pilot accounts[^f16net].
 - Funnel: two curved lines. Each line's midpoint is the aim point at that range; the width = the set wingspan at that
   range. Top ≈ 600 ft, bottom ≈ 3,000 ft. Ours: the rounds fired one time of flight ago where they are now, seen from
   the jet (docs/real-weapons.md §1.4); it ends where the rounds stop gaining on the jet.
-- TD circle: a clock analog, 1,000 ft per hour; it unwinds below 2 NM. Ours draws the 25 mr circle whole about the
-  target with the range bar over it, thicker, from 12 o'clock (the bar on the circle, not the circle alone, is
-  inferred: at a 200 m gun lock the bar is a twentieth of the circle).
+- TD circle: a clock analog, 1,000 ft per hour; it unwinds below 2 NM.
 - LCOS (selectable): 1 mr pipper, 8 mr inner circle, 50 mr outer circle, range "L" at 1,000 ft per hour, closure
   caret, lag line.
 

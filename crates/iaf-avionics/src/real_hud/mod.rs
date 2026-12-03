@@ -1197,7 +1197,7 @@ mod tests {
 
     #[test]
     fn the_f16_display_is_unchanged() {
-        assert_eq!(f16_frames_hash(), 2_993_978_057_178_835_178, "the F-16 Real HUD changed");
+        assert_eq!(f16_frames_hash(), 7_513_012_786_498_543_356, "the F-16 Real HUD changed");
     }
 
     #[test]

@@ -861,8 +861,6 @@ fn target_box(p: &mut Vec<Prim>, i: &Input, f: Field, at: P, gun: bool, t: Targe
         let ft = t.range_m / FT;
         let sweep =
             if t.range_m > 2.0 * NM { std::f64::consts::TAU } else { (ft / 12_000.0).min(1.0) * std::f64::consts::TAU };
-        // The circle, and its range bar over it from 12 o'clock (drawn thicker).
-        p.push(Prim::Circle { c: at, r: h });
         p.push(Prim::Arc { c: at, r: h, from: 0.0, sweep });
         // The maximum effective range (3,000 ft: 3 o'clock) as a dot outside the circle.
         p.push(Prim::Dot { c: (at.0 + h + 3.0, at.1), r: 1.0 });
@@ -1436,11 +1434,6 @@ mod tests {
             .any(|p| matches!(p, Prim::Line { a, b } if (a.1 - b.1).abs() < 1e-9 && (b.0 - a.0) > i.mr(30.0)));
         assert!(long_bar, "the T-symbol's bars");
         assert!(l5.field.iter().any(|p| matches!(p, Prim::Dot { .. })), "the maximum-effective-range dot");
-        // A lock 200 m ahead (a twentieth of the range bar): the TD circle stays whole about the target.
-        i.target = Some(Target { range_m: 200.0, closure: 0.0, at: Some((5.0, 25.0)), aspect: None, ident: None });
-        let near = frame(FIELD, &i, 2.3, false);
-        let td = |p: &Prim| matches!(p, Prim::Circle { c, r } if *c == (5.0, 25.0) && (*r - i.mr(12.5)).abs() < 1e-9);
-        assert!(near.field.iter().any(td), "the TD circle on a close lock");
     }
 
     #[test]
