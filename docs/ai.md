@@ -2162,7 +2162,7 @@ are ours (inferred). The skill's tactics (§17) pick the branches:
   an autonomous Medium battery searching on); `modern-iaf/tests/test_dogfight.gd` (headless: a MiG-29A behind a scripted jet sees it, commits, flies a
   BFM move and fires its gun through combat.gd). The tests repeat: the Rust ones are deterministic (the laying
   error is a seeded hash).
-- **CPU:** 4.1–7.8 µs per jet per frame on the build Mac for the Rust part (two fighters in the BFM leaf; the 6-DoF,
+- **CPU:** 4.1–7.8 µs per jet per frame on the Mac for the Rust part (two fighters in the BFM leaf; the 6-DoF,
   the autopilot, the trees), against the intercept's 3.9.
 - **Each fighter fights its own bandit**: committed, the pair sorts the bogey's group (§8.11), so against two jets
   each takes one; against one both fly the leaf on it (the flight's collision avoidance keeps them apart). The bogey's turn is the one it shows, not its type's limits: a pilot sees the turn, not

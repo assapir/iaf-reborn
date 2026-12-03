@@ -63,7 +63,7 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   setup steps).
 - A job is retired and re-briefed with a hand-over when its context grows large. A brief quotes the user's words with
   the date.
-- An agent stops every background job it started (test runs, watch loops, processes on the Mac or the PC) before its
+- An agent stops every background job it started (test runs, watch loops, processes on the PC) before its
   final report; the orchestrator stops an agent once its work is merged, so no finished agent or shell keeps running.
 - Every merge to main, docs-only and chore changes included, has: a review with a formal `VERDICT` line (MERGE / FIX),
   the findings fixed, the branch rebased on main, one squash commit, CI green, and the worktree and branch removed
@@ -84,10 +84,10 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
 
 ### Building on the shared laptop
 
-- Agents do not run cargo on the Linux laptop. Rust is built and unit-tested on the build Mac over ssh (headless only:
-  cargo and headless Godot, no windows or renders, an own clone, nothing of the user's touched). When the Mac is
-  unreachable, an agent may run cargo on the laptop gently: one `nice` cargo at a time, narrow packages, its own small
-  target folder deleted after use, never under 5 GB free disk.
+- Agents do not run cargo on the Linux laptop. Rust is built and unit-tested on the Windows PC (`ssh win`, headless
+  or windowed, its own clone on `D:\iaf\<job>`, nothing of the user's touched). When the PC is unreachable, an agent
+  may run cargo on the laptop gently: one `nice` cargo at a time, narrow packages, its own small target folder deleted
+  after use, never under 5 GB free disk.
 - The laptop has one shared game library and tools build, `target/` of the main checkout. Only the orchestrator's
   build chore writes it. An agent commits, pushes and sends `READY_TO_BUILD <hash>` naming the stamped setup steps it
   needs; it aims for one round.

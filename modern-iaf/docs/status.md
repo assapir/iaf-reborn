@@ -450,7 +450,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   skill's tactics and its own turn from the 6-DoF (the corner speed), the energy heights and the bogey's turn as seen;
   it fires its 30 mm through combat.gd with its skill's laying error. A High MiG beats a Low one from head-on passes
   (`crates/iaf-ai/tests/dogfight.rs`, `modern-iaf/tests/test_dogfight.gd` through the dev hook `enemy_flight`). No
-  mission places one. CPU: 4.1–7.8 µs per jet per frame for the Rust part on the build Mac, 0.16–0.18 ms per AI jet per frame on the laptop. Our
+  mission places one. CPU: 4.1–7.8 µs per jet per frame for the Rust part on the Mac, 0.16–0.18 ms per AI jet per frame on the laptop. Our
   wingmen fly it too (the entry above). Fixed the same day: a level hard turn holds its height within 30 m (the fighter's
   turn laws: an 85° bank, a fast roll-in, the lift upward held; it climbed up to 1.6 km in 12 s), and behind a jet
   flying straight it controls its closure (throttle, speed brake) and settles 480 m behind instead of passing it.
@@ -461,14 +461,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   after its reaction time through combat.gd's launch, cranks, and defends against a missile by its tactics (beam, notch,
   drag, break) with chaff or flares (`crates/iaf-ai/tests/intercept.rs`, `modern-iaf/tests/test_intercept.gd` through
   the dev hook `ai_flights.gd` `enemy_flight`). No mission places one. CPU: about 3.9 µs per jet per frame for the Rust
-  part on the build Mac, 0.17 ms per AI jet per frame on the laptop (with the scripted jet and the network).
+  part on the Mac, 0.17 ms per AI jet per frame on the laptop (with the scripted jet and the network).
 - **Enemy fighter step 1: the MiG-29A flies (2026-11-22, the user, 21 Nov: "Ok finish all enemies things you can",
   "Ok, do it"; [ai-plan.md](ai-plan.md) K2, X2; [../../docs/ai.md](../../docs/ai.md) §18):** the MiG-29A is an AI type
   of its own aircraft definition (type 1020). Its 6-DoF set is TP-1538's tables on its wing with its masses, RD-33s and
   limits ([flight-model.md](flight-model.md) §9.21): Mach 1.24 at sea level and 2.30 at 40,000 ft (fit), 9.3 g, α 24–25°
   at full pull, a 280 m/s climb against the published 330. Its record and its 30 mm, R-73 and R-27R records are
   approved; it is drawn with our MiG-29 model. A four-ship of them starts up, takes off, flies the route, lands and
-  parks at Ramon in the Rust test, about 4.2 µs per jet per frame on the build Mac (0.149 ms with its model and sound on the laptop); one takes off, flies its route and
+  parks at Ramon in the Rust test, about 4.2 µs per jet per frame on the Mac (0.149 ms with its model and sound on the laptop); one takes off, flies its route and
   lands in the headless game (`modern-iaf/tests/test_mig29.gd`, the dev hook `ai_flights.gd` `spawn`). No mission
   places one. Open: its ceiling runs high (every 6-DoF jet's does: no thrust lapse figure for the engines aloft), its roll rate (a forum's 160 deg/s with no source named, not used; searched 2026-11-25) and gear geometry (no public figure).
 - **Enemy models (2026-11-22, the user's downloads of 22 Nov; [../../docs/ai.md](../../docs/ai.md) §15.4, §16.4;
