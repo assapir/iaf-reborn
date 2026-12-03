@@ -132,10 +132,28 @@ stands on its pad.
 ## 5. In the game
 
 `shared/terrain/base_furniture.gd` builds the nearest base's furniture once the ground under it has loaded
-(`airbases.gd`, as the taxiway signs). Every shape is our own, in vertex colours with one material:
-- a shelter: a concrete arch 0.4 times as high as it is wide (a TAB-VEE is about 22 m wide and 8.5 m high: inferred
-  for the IAF's), dark inside, open at both ends: the back is as wide and high as the door, with the same lip (the
-  user, 20 Nov 2026: "completely open in the back"; no photo of an IAF shelter's back was found);
+(`airbases.gd`, as the taxiway signs). Every shape is our own, in vertex colours with one material (the shelters with a small shader of their own whose
+lamps glow):
+- a shelter (one mesh per footprint size, built in metres, so nothing in it is stretched): a sand-coloured concrete
+  arch 0.4 times as high as it is wide (a TAB-VEE is about 22 m wide and 8.5 m high: inferred for the IAF's), 0.9 m
+  thick, cast in sections about 6 m long, darker toward the ground, on a footing along each side. Its back is open
+  across the whole arch, with a concrete lip (the user, 20 Nov 2026: "completely open in the back"; no photo of an IAF
+  shelter's back was found). Across the front stands a 1.2 m headwall with the door's opening: 0.64 of the width,
+  at least 13.8 m (an F-15I's span with room) where the liner allows; its flat head 0.3 m under the liner at its
+  sides, 6.0 m in a 24 m shelter. Where that head would be under 5.8 m (the shelters under about 22 m wide) the
+  opening has no head and follows the arch, so a jet's fin passes. The two concrete leaves stand slid open into
+  their pockets, walls beyond the arch on each side, under a track beam, with the rails in the ground. These follow
+  the IAF's shelters at Uvda: a flat sand-coloured front, thick concrete leaves, rails in the floor and a yellow
+  lead-in line[^uvda]. A lamp hangs over the door.
+- a shelter's inside (drawn out to 4 km from the middle of the shelters of its size, no shadow): a ribbed steel liner (corrugated: each other 0.6 m rib turned a
+  little), two rows of lamps under the roof (lit: the shader's emission) and two shadowless lights under the roof that
+  reach the floor and the jet but not the ground beside the walls, shown within 90–110 m of the camera (in practice
+  the one shelter the camera is in or before). A sealed floor carries a yellow lead-in line from the back out 12 m
+  over the door's apron, a nose wheel stop bar 4.5 m ahead of the middle and white lines for the wing tips' lane. By
+  the walls stands the ground equipment: a tool cabinet, a work bench and an extinguisher trolley on the left; the
+  ground power cart, the nitrogen cart and a maintenance stand on the right; a fire-hose box each side on the
+  headwall. The equipment, the lamps' places and the markings are inferred. The equipment stays out where the arch
+  is under 2.6 m high 5.3 m from the middle (clear of the wing tips);
 - a hangar: walls to 10 m, a low gable roof to 13 m, a door in the front end; a building: a 6 m flat-roofed block;
 - the tower: a low building, a shaft and a glass cab at about 18 m (inferred);
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
@@ -143,7 +161,8 @@ stands on its pad.
 - a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`, else its detailed model, else `<id>.gltf` in its folder) standing on its gear, each with its own tail number (docs/aircraft-models.md §1.6), every surface merged
   into one in its material's colour (the texture's average), simplified to about 6,000 triangles, no shadow (§6).
 
-One MultiMesh per kind: the whole base is about a dozen draw calls. The buildings show out to 15 km, the jets and
+One MultiMesh per kind, and the shelters two per footprint size (the shell; the inside): the whole base is a few dozen
+draw calls (Ramon has 11 shelter sizes, Ramat David 13). The buildings show out to 15 km, the jets and
 vehicles to 4 km, the fence to 2.5 km. Nothing collides: the flight model does not know them.
 
 At night (Night lights = Detailed, `airbase_lights.gd`) a sodium lamp shines over each shelter's door and a red
@@ -179,6 +198,20 @@ furniture shown and hidden in the same run (the pads and lamps stay in both):
 
 The furniture costs up to about 1 ms (Hatzerim from the air); the other differences are within the runs' spread.
 
+The hardened shelters (2026-12-03): the GPU time with the base's shelters shown and hidden in the same run (their
+lights included), default settings, 1600 × 900, the median of 300 frames, two runs each, against the arch before them:
+
+| base | camera | the arch before | the shelters now | draw calls added |
+|---|---|---|---|---|
+| Ramon (11 sizes) | 45 m before the start shelter's door | −0.4 to +0.3 ms | +0.7 to +1.5 ms | 5 → 39 |
+| Ramon | 450 m up, 300 m behind the start shelter | −0.3 to +1.2 ms | +0.8 to +1.6 ms | 5 → 28 |
+| Ramat David (13 sizes) | 45 m before the start shelter's door | −0.1 to +2.2 ms | −0.7 to +0.1 ms | 5 → 6 |
+| Ramat David | 450 m up | −0.6 to +0.1 ms | +0.5 to +0.7 ms | 5 → 21 |
+
+The shelters cost up to about 1.5 ms more than the arch; in the cockpit inside the shelter the runs spread wider
+than the difference. The meshes are built once per size: about 2,000 vertices for a 30 × 24 m shell and 8,000 for
+its inside (the liner's ribs), about 0.35 MB a size, 4–5 MB for a base of 11–13 sizes.
+
 Tried and dropped (2026-11-19): the parked jets as the full model (62k triangles each, with shadows) cost 11 ms more
 at both cameras (3.8 million more primitives a frame with the shadow passes). They are now the importer's simplified
 copy of about 6,000 triangles and cast no shadow (they stand in the shelters' shade).
@@ -192,3 +225,4 @@ copy of about 6,000 triangles and cast no shadow (they stand in the shelters' sh
 [^wc]: ESA WorldCover 2021 Sentinel-2 RGBNIR composite, "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" (CC BY 4.0), https://esa-worldcover.org
 [^soi]: Survey of Israel orthophoto 2015 (2 m), the sheets in `assets/source/imagery/mapi2015/` ([airbases.md](airbases.md) §6)
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+[^uvda]: U.S. Air Force photos from Blue Flag 2021 at Uvda (17 Oct 2021, DVIDS 6891604 and 6891598; a U.S. Government work): F-16s towed into and out of the IAF's shelters, https://www.dvidshub.net/image/6891604 and https://www.dvidshub.net/image/6891598 (seen 2026-12-03; used as a reference only, nothing from them ships)

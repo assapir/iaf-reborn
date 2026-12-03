@@ -14,13 +14,14 @@ extends "res://../tests/godot/base.gd"
 
 var _cam: Camera3D
 var _xf := Transform3D.IDENTITY
+var _fov := 60.0
 
 
 func _pre_draw() -> void:
 	if is_instance_valid(_cam):
 		_cam.global_transform = _xf
 		RenderingServer.camera_set_transform(_cam.get_camera_rid(), _xf)
-		_cam.set_perspective(60.0, 0.05, 30000.0)
+		_cam.set_perspective(_fov, 0.05, 30000.0)
 
 
 func _save(path: String) -> void:
@@ -48,19 +49,38 @@ func run() -> void:
 	tv.addon.ui.visible = false
 	tv.in_cockpit = true
 	await _save(dir.path_join(stem + "_cockpit.jpg"))
-	# The free camera, placed in the world's frame round the jet.
+	# The free camera, placed in the world's frame round the jet: [name, its place and the point it looks at (metres
+	# ahead, right and up of the jet), the vertical field of view (deg)].
 	var w: Vector3 = tv.player_world()
 	var h := deg_to_rad(float(tv.flight.state().heading))
-	var fwd := Vector2(sin(h), cos(h))
+	var fwd := Vector3(sin(h), cos(h), 0)
+	var right := Vector3(cos(h), -sin(h), 0)
 	tv.in_cockpit = false
 	_cam = tv.chase
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
-	for v in [["outside", 45.0, 3.0], ["front", 75.0, 4.0], ["behind", -45.0, 3.0], ["above", -60.0, 90.0]]:
-		var p := Vector3(w.x + fwd.x * v[1], w.y + fwd.y * v[1], w.z + v[2])
-		var pos: Vector3 = tv.world_to_scene(p)
-		var at: Vector3 = tv.world_to_scene(w)
-		if v[0] == "above":
-			at = tv.world_to_scene(Vector3(w.x + fwd.x * 40.0, w.y + fwd.y * 40.0, w.z))
+	var views := [
+		["outside", Vector3(45, 0, 3), Vector3.ZERO, 60.0],
+		["front", Vector3(75, 0, 4), Vector3.ZERO, 60.0],
+		["behind", Vector3(-45, 0, 3), Vector3.ZERO, 60.0],
+		["above", Vector3(-60, 0, 90), Vector3(40, 0, 0), 60.0],
+		["inside", Vector3(-9, -7, 2.5), Vector3(8, 0, 2), 60.0],
+	]
+	if OS.get_environment("SHOT_FILM") != "":
+		# The start-up short's cameras (_startup_movie.gd): the opening, the nose from low, the flight controls' check,
+		# the canopy, the jet at idle in the shelter's mouth. A portrait window (--resolution 608x1080) frames them.
+		views = [
+			["film_open", Vector3(40, -9, 1.2), Vector3(2, 0, 1.9), 24.0],
+			["film_nose", Vector3(12, 7, 0.8), Vector3(1, 0, 2.2), 38.0],
+			["film_controls", Vector3(30, 6, 2.4), Vector3(-2, 0, 1.5), 30.0],
+			["film_canopy", Vector3(13, -2.5, 3.6), Vector3(4, 0, 2), 34.0],
+			["film_mouth", Vector3(30, -13, 1.0), Vector3(2, 0, 1.8), 30.0],
+		]
+	for v in views:
+		var e: Vector3 = v[1]
+		var l: Vector3 = v[2]
+		var pos: Vector3 = tv.world_to_scene(w + fwd * e.x + right * e.y + Vector3(0, 0, e.z))
+		var at: Vector3 = tv.world_to_scene(w + fwd * l.x + right * l.y + Vector3(0, 0, l.z))
+		_fov = v[3]
 		_xf = Transform3D(Basis.looking_at(at - pos, Vector3.UP), pos)
 		await _save(dir.path_join("%s_%s.jpg" % [stem, v[0]]))
 	print("RESULT PASS")
