@@ -191,7 +191,7 @@ shut, still overlap by 0.17 m with the canopy at its full 34° (2.40 m; `canopy_
 which the build reads and checks). Shut, the actuator stands 4° from upright, the rod inside the body; at 34° it
 leans 14° aft. The game (`aircraft_model.gd` `aim_canopy_strut`) keeps both ends on: each frame the rod's top rides
 the canopy, the body stays on its foot, and both turn onto the line between the two, outside and in the cockpit
-view's own jet (§1.4). After an ejection the canopy is gone and the actuator stays on the airframe, shut. The
+view's own jet (§1.4). After an ejection the canopy is gone and the actuator stays on the airframe in its last pose. The
 F-35I has no such strut (docs/f35i.md §4.1 "Canopy").
 
 #### The colours against photographs (2026-10-29)

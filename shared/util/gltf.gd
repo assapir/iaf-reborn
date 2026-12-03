@@ -3,6 +3,8 @@ extends RefCounted
 
 const Img := preload("res://shared/util/img.gd")
 const ModelDetail := preload("res://shared/util/model_detail.gd")
+## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
+const SettingsBase := preload("res://shared/settings.gd")
 
 ## The renderer's OBJECT DETAIL level 1..3 (1 − ftol(−2·slider), FUN_004d8ce0 → 0x7d1924), set by the flight
 ## scene before it loads models. Besides the LOD switch (terrain_view.gd) it sets the render states of every
@@ -52,7 +54,7 @@ static func _parse(path: String) -> Array:
 ## The file read: its base colour images decoded by _own_textures, the other textures (a detailed model's normal and
 ## ORM maps, embedded) as Godot's import makes them.
 static func _parse_file(path: String) -> Array:
-	var file := Settings.readable(path)  # `path` stays the name the model is known by (is_detailed, the dirs below)
+	var file := SettingsBase.readable(path)  # `path` stays the name the model is known by (is_detailed, the dirs below)
 	if not FileAccess.file_exists(file):
 		return []
 	var doc := GLTFDocument.new()
@@ -179,7 +181,7 @@ static func _own_texture(state: GLTFState, ti, dir: String, made: Dictionary, pa
 ## A glTF image: its file in `dir`, or its buffer view (PNG, JPEG, KTX2); null when unreadable.
 static func _image(state: GLTFState, im: Dictionary, dir: String) -> Image:
 	if im.has("uri"):
-		return Image.load_from_file(Settings.readable(dir.path_join(String(im.uri).uri_decode())))
+		return Image.load_from_file(SettingsBase.readable(dir.path_join(String(im.uri).uri_decode())))
 	if not im.has("bufferView") or int(im.bufferView) >= state.get_buffer_views().size():
 		return null
 	var bytes: PackedByteArray = state.get_buffer_views()[int(im.bufferView)].load_buffer_view_data(state)
@@ -438,14 +440,14 @@ static func detailed(path: String) -> String:
 	var f := path.get_file()
 	# Ours: the model of the aircraft definition the Extras switches pick (variant_model), when it exists.
 	var own := variant_model(f)
-	if own != "" and FileAccess.file_exists(Settings.readable(own)):
+	if own != "" and FileAccess.file_exists(SettingsBase.readable(own)):
 		return own
 	if String(_settings().get("models")) != "detailed":
 		return ""
 	var hd: String = DETAILED.get(f, STORES_DIR + STORES[f] + ".glb" if STORES.has(f) else "")
 	if hd != "" and not hd.begins_with("res://"):
 		hd = _settings().converted(hd)
-	return hd if hd != "" and FileAccess.file_exists(Settings.readable(hd)) else ""
+	return hd if hd != "" and FileAccess.file_exists(SettingsBase.readable(hd)) else ""
 
 
 ## Every detailed store's file (parse_ahead before the flight: a loadout can carry any).

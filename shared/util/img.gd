@@ -1,6 +1,9 @@
 # Small image, font and screenshot helpers shared by the menus, the cockpit and the tools.
 extends RefCounted
 
+## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
+const SettingsBase := preload("res://shared/settings.gd")
+
 
 ## A soft white dot fading to clear at its rim: Modern IAF's stand-in for the original effects sprites
 ## (Settings.original_art()).
@@ -90,7 +93,7 @@ static func _prefetch_task(path: String, mipmaps: bool, key: String) -> void:
 
 
 static func _decode(path: String, mipmaps: bool) -> Image:
-	path = Settings.readable(path)
+	path = SettingsBase.readable(path)
 	var img := Image.load_from_file(path) if FileAccess.file_exists(path) else null
 	if img != null and mipmaps:
 		img.generate_mipmaps()
