@@ -686,7 +686,8 @@ occlusion, 2.0 MB; built by
   and pitch the same way, so in the 3D cockpit they are head poses: the camera turns, no panel pans.
 * **Looking down at the pilot** (Modern IAF, `Settings.cockpit_pilot_body()`, 2026-11-09;
   modern-iaf/docs/cockpit.md §5.3): at the head's lowest the camera looks 72° down. Modern IAF shows the pilot's body
-  there, FlightGear's internal-view pilot (`f16_pilot.glb`; the F-35I's `f35i_pilot.glb`): the legs to the rudder
+  there, a MakeHuman pilot in an IAF flight suit (`f16_pilot.glb`, the F-35I's `f35i_pilot.glb`, each with a woman's
+  beside it): the legs to the rudder
   pedals, the right hand on the stick, the left on the throttle; the head bends forward over it (`LOOK_DOWN_LEAN`).
   The original game shows no body: looking down it sees the seat's cushion and, ahead of it, the footwell down to
   the rudder pedals. In both games the rear cockpit's footwell, which runs on under the front seat, is left out of the seat's well

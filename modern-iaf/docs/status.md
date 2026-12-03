@@ -3,12 +3,19 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **A new pilot's body, a man's and a woman's (2026-12-03, the user: "can we try to find a better body model maybe? it
+  doesn't looks great", "see if we can have female body based on the character", "It should follow the female/male in
+  the pilot record"; [cockpit.md](cockpit.md) §5.3):** every jet's 3D cockpit shows a MakeHuman body (MPFB 2) in an
+  IAF sage flight suit with the zip, the velcro name field, the sleeve's pen pocket and the flag's plain patch, under
+  a grey-green G-suit with thigh pockets and a pale blue-grey harness; gloves on the grips, the kneeboard strapped on
+  the right thigh with the checklist card laid on it. A pilot whose Gender on the Pilot screen is Woman
+  flies with the woman's body. Test: `test_cockpit_view.gd`.
 - **Settings → General (2026-12-03, the user: "can we move updates and language to the same "general" settings
   page?", "and move it to the buttom"; [front-end.md](front-end.md) §14):** the last section holds the Language row and
   Updates on start. Test: `test_front_end.gd`.
 - **The pilot's body in the F-35I; the legs re-posed in every jet (2026-12-03, the user on A155: "the legs seems a bit
   strange"; "also in the adir there is no pilot, why?"; [cockpit.md](cockpit.md) §5.3):** the F-35I's 3D cockpit
-  shows the same FlightGear pilot as the F-16s (`f35i_pilot.glb`), the right glove on the side-stick, the left on the
+  shows the pilot's body as the F-16s do (`f35i_pilot.glb`), the right glove on the side-stick, the left on the
   throttle (following its slide), the feet on the pedals, the seat and harness on the US16E; it hides with the head
   off the seat and on Alt + H / Alt + G, and the head bends forward over it looking down. In every jet the knees end
   under the panel's lower edge and the legs are narrower. Test: `test_cockpit_view.gd`.

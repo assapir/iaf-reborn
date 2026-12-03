@@ -1,10 +1,10 @@
 # The 3D cockpits: sources and licence
 
 `f35i.glb`, `f35i.json` (`tools/f35i/cockpit3d.py --glb`) and `f35i_controls.json` (hand-written; docs/f35i.md §4.5), the F-35I's, are our own.
-The rest of this file is the FlightGear F-16's, whose pilot's body is in both jets' cockpits (`f16_pilot.glb`,
-`f35i_pilot.glb`).
+The pilot's bodies (`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`) have their
+own section, "The pilot's bodies", at the end. The rest of this file is the FlightGear F-16's.
 
-`f16.glb`, `f16.json`, `f16_light.png`, `f16_pilot.glb`, `f35i_pilot.glb` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
+`f16.glb`, `f16.json`, `f16_light.png` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
 **GNU GPL, version 2 or (at your option) any later version**, as their source is. This repository distributes them
 under GPL-3.0-or-later.
 
@@ -33,7 +33,6 @@ under GPL-3.0-or-later.
 | `Models/Cockpit/Instruments/*` (ASI, AoA, ADI, VSI, EHSI, fuel flow, standby ADI, compass) | the instruments |
 | `Models/Cockpit/Main/engine.*`, `misc.*`, `eyebrow_*.*`, `panels_mlu_*.*` | the engine gauges, the eyebrow lamp panels, the four consoles (decimated) |
 | `Models/Cockpit/Main/stick.xml`, `F-16-FS.ac`, `throttle.*`, `rudder_pedals.*` | the stick, throttle and pedals |
-| `Models/Pilots/pilot_internalview.ac`, `Tex_0004_1.jpg`, `Tex_0008_1.jpg` | the pilot's body in `f16_pilot.glb` and `f35i_pilot.glb` (Modern IAF): legs, arms, gloves, harness and vest, no head |
 | `Models/Cockpit/Textures/*`, `Textures/Block-panels/blck50-panels1.png`, `blck40-panels1.png` | the textures; the Block 50 panel sheet in the model (the Sufa's), the Block 40 one in `barak_panels.webp` (the Barak's) |
 
 ## Changes
@@ -100,18 +99,30 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
     (`*Guards*`) dark grey; the stick's boot (`F-16-FS.ac` `Grommet`) black.
 18. Ours (2026-11-02, `sills`): along each canopy sill a black seal tube and a dark grey rounded lip under it with a
     row of screw heads; the tub's side walls above the consoles (`COCKPIT`'s faces facing in) near black.
-19. The pilot's body (`f16_pilot.glb`, `tools/f16d/pilot.py`, 2026-11-09): FlightGear's internal-view pilot as it is
-    posed (its pose fits FlightGear's stick, throttle and pedals, which `f16.glb` places where FlightGear does), placed
-    as the cockpit; its materials matte (roughness 0.85), the suit's sheet halved to 1024 x 2048, both sheets as JPEG.
-    Ours (2026-11-11): the left forearm and glove turned and moved onto the throttle's grip, and two shape keys
-    (`throttle_idle`, `throttle_full`) that turn them with the grip over its travel. Ours (2026-12-03): the legs
-    re-posed, each part turned whole (the thigh about the hip, the shin from the knee, the boot carried to the
-    ankle) and the thighs and shins narrowed to 84 % across; `f35i_pilot.glb`, the same body carried to the F-35I's
-    eye at its cockpit's half size, the arms turned at the shoulder and elbow onto its side-stick and throttle, the
-    legs onto its knees and pedals; the JPEGs' ICC profiles left out (Godot's loader refuses Blender 5.3's).
+19. The pilot's body: no FlightGear part; "The pilot's bodies" below.
 20. Ours (2026-11-18, `canopy_controls`): the canopy switch (`CANOPY_SWITCH`) and the yellow canopy lock lever
     (`CANOPY_SPIDER`) with their fittings on the left side wall under the sill, our own geometry after photos of the
     real jet (modern-iaf/docs/cockpit.md §5.6); no FlightGear data.
 21. The CMDS panel's knobs (2026-11-25, `tools/f16d/cmds_knobs.py`, after each build): the PRGM knob
     (`PRGM_50_knob`), FlightGear's MODE knob mesh placed over the PRGM knob its Block 50 panel sheet paints, turning
     to the sheet's marks; the MODE knob's turn 30° a step over all six positions (modern-iaf/docs/cockpit.md §5.13).
+
+## The pilot's bodies
+
+`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb` and `f35i_pilot_female.glb` (Modern IAF's pilot in the
+3D cockpits, modern-iaf/docs/cockpit.md §5.3) are built by `tools/f16d/pilot.py` (Blender 5.2 LTS, MPFB 2.0.18) from:
+
+- the MakeHuman system assets (`makehuman_system_assets_cc0.zip`, makehumancommunity.org): the base body, its
+  game-engine skeleton and its skin's shape, **CC0 1.0**, made into the body with MPFB 2
+  (https://static.makehumancommunity.org/mpfb.html; MPFB's code is GPL-3.0-or-later, its output is not bound by it);
+- the flight suit: "elvs_male_coveralls_1" (a coverall) by **Elvaerwyn**, from the MakeHuman Suits03 asset pack
+  (https://static.makehumancommunity.org/assets/assetpacks/suits03.html), **CC BY** (its file and the pack page give
+  no version). Changed by us: refitted to each body by MPFB, its pieces welded, its back and every face never seen
+  from the eye cut away, its sheet recoloured sage with its printed patches flattened, the G-suit's area recoloured
+  and stood out.
+- Ours: the G-suit, harness, lap belt, leg loops, fittings, buckle, pockets, velcro field, sleeve pocket, flag patch,
+  gloves, boots and kneeboard (their shapes cut from the suit's surface or boxes, their colours after the IDF
+  Spokesperson's photos of IAF crews), the pose and the throttle's shape keys.
+
+The bodies are distributed under the coverall's CC BY terms, crediting Elvaerwyn (docs/credits.md, the setup's
+Attributions and the front end's Credits); MakeHuman's CC0 parts are credited there too.

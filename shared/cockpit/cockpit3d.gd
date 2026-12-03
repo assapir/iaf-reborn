@@ -156,13 +156,14 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	var tips := n.find_child("canopy_tips", true, false) as Node3D
 	if tips != null:
 		tips.visible = false
-	# The pilot's body (<model>_pilot.glb, the F-16's and the F-35I's: tools/f16d/pilot.py) in the model's frame, lit
-	# as the cockpit.
-	var body := path.get_basename() + "_pilot.glb"
-	if Settings.cockpit_pilot_body() and FileAccess.file_exists(Settings.readable(body)):
+	# The pilot's body (Settings.cockpit_pilot_body_file: the F-16's and the F-35I's, tools/f16d/pilot.py) in the
+	# model's frame, lit as the cockpit.
+	var body := Settings.cockpit_pilot_body_file(path)
+	if body != "":
 		var pm = Gltf.open(body)
 		if pm != null:
 			var pilot := Gltf.instance(pm)
+			pilot.name = body.get_file().get_basename()  # which body: f16_pilot, f16_pilot_female…
 			n.add_child(pilot)
 			pilot_body = pilot
 			# Casting, its rounded cloth shadowed itself in blotches (shadow acne at the sun's grazing angles).

@@ -6,8 +6,8 @@
 # zooms out, past the wide view to the widest (Settings.cockpit_widest_deg) and no further; the zoom keys the same; the
 # trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
 # stays under it. The lean keys (command 204), held, ease the eye to their side, the release brings it back to the
-# seat. The pilot's body: the gloves on the stick's and the throttle's grips; the throttle's shape keys move the arm
-# only.
+# seat. The pilot's body: the man's or the woman's by the pilot's Gender; the gloves on the stick's and the
+# throttle's grips; the throttle's shape keys move the arm only.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cockpit_view.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -41,6 +41,8 @@ func run() -> void:
 		else:
 			_gloves_on_grips(tv.cockpit_3d, jet)
 		_legs_still(tv.cockpit_3d, jet)
+		var body: Node3D = tv.cockpit_3d.pilot_body
+		check(body != null and body.name == _body(jet), "%s: the man's body (%s)" % [jet, body.name if body else ""])
 		await _zoom_out(tv, jet)
 		await _zoom_at_pointer(tv)
 		await _lean(tv, jet)
@@ -50,6 +52,32 @@ func run() -> void:
 		for up in [20.0, -20.0]:
 			await _padlock(tv, jet, up)
 		await _blanking(tv, jet)
+		await _woman(jet)
+
+
+## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
+func _body(jet: String, woman := false) -> String:
+	return ("f16" if jet.begins_with("f16") else "f35i") + ("_pilot_female" if woman else "_pilot")
+
+
+## The body follows the active pilot's Gender on the Pilot screen (Settings.cockpit_pilot_body_file; the user,
+## 2026-12-03: "It should follow the female/male in the pilot record"): a woman's voice, the woman's body, its gloves
+## on the grips and its legs still with the throttle; the man's voice again after.
+func _woman(jet: String) -> void:
+	var s := settings()
+	IafPilotLog.set_voice(s.records_db(), s.pilot(), 1)
+	var tv := await _start(JETS[jet])
+	var body: Node3D = tv.cockpit_3d.pilot_body
+	check(
+		body != null and body.name == _body(jet, true), "%s: the woman's body (%s)" % [jet, body.name if body else ""]
+	)
+	if jet.begins_with("f16"):
+		_right_glove(tv.cockpit_3d, jet + " (woman)")
+		_left_glove(tv.cockpit_3d, jet + " (woman)")
+	else:
+		_gloves_on_grips(tv.cockpit_3d, jet + " (woman)")
+	_legs_still(tv.cockpit_3d, jet)
+	IafPilotLog.set_voice(s.records_db(), s.pilot(), 0)
 
 
 ## The zoom out past the wide view (the user, 2026-12-03, docs/views.md §4.4): the zoom keys' steps (−) widen the view

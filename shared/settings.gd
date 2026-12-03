@@ -1493,6 +1493,19 @@ func cockpit_pilot_body() -> bool:
 	return false
 
 
+## The pilot's body beside the 3D cockpit's model `model` (tools/f16d/pilot.py), "" without one: the woman's
+## (<model>_pilot_female.glb) when the active pilot's Gender on the Pilot screen is Woman (radio_voice), else
+## the man's (<model>_pilot.glb; modern-iaf/docs/cockpit.md §5.3).
+func cockpit_pilot_body_file(model: String) -> String:
+	if not cockpit_pilot_body():
+		return ""
+	var base := model.get_basename() + "_pilot"
+	for f in ([base + "_female.glb"] if radio_voice() == 1 else []) + [base + ".glb"]:
+		if FileAccess.file_exists(readable(f)):
+			return f
+	return ""
+
+
 ## The afterburner lights and cuts like the real F-16's (modern-iaf/docs/sound.md §1.2): Modern IAF. The original game
 ## swaps the engine loop at once (flight_sounds.gd _update_engine, FUN_004c3e00).
 func ab_sound_real() -> bool:

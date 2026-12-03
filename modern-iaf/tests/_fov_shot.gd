@@ -3,7 +3,8 @@
 # SHOT_OUT/<SHOT_NAME>_85.png and _widest.png, and the frame's measured render time (CPU + GPU, ms, 60 frames' mean).
 # SHOT_DOWN=<deg>: the same again with the head that far down (_down_85.png, _down_widest.png); SHOT_LOOK=<name>:<yaw>:
 # <pitch> (deg, + right, + up): the same at that head (_<name>_85.png, _<name>_widest.png); SHOT_BODY=0: the pilot's
-# body hidden (cockpit3d.gd body_off). The notebook is stowed.
+# body hidden (cockpit3d.gd body_off); SHOT_VOICE=1: the pilot's Gender a woman (the woman's body). The notebook
+# is stowed.
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> SHOT_NAME=f16i \
 #     SHOT_MISSION=2011 -- --log-file <t> --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_fov_shot.gd \
 #     -- --at 672750 3537452 240 100 0
@@ -12,6 +13,8 @@ extends "res://../tests/godot/base.gd"
 
 func run() -> void:
 	settings().show_info = false
+	if _env("SHOT_VOICE", "") != "":
+		IafPilotLog.set_voice(settings().records_db(), settings().pilot(), int(_env("SHOT_VOICE", "0")))
 	load("res://flight/fly.gd").start(int(_env("SHOT_MISSION", "2011")))
 	var tv: Node = null
 	while tv == null or tv.get("flight") == null or tv.waiting_for_ground:

@@ -663,87 +663,76 @@ panel's BATT switch and the MFD BRT knob under the pointer.
 |---|---|
 | ![The F-35I's BATT switch lit under the pointer](pictures/cockpit/f35i_batt_hover.jpg) | ![The F-35I's MFD BRT knob lit under the pointer](pictures/cockpit/f35i_mfd_brt_hover.jpg) |
 
-### 5.3 The pilot's body (2026-11-09)
+### 5.3 The pilot's body
 
-The user (2026-11-09): "one can look on his own belly or something". At the head's lowest (60° down, the camera 72°
-with the 3D cockpit's own 12°) the Sufa's and the Barak's 3D cockpit showed the seat's well and a black slab where
-the pilot sits. A real F-16 pilot looking down sees the legs on the rudder pedals, the right hand on the side-stick
-and the left on the throttle.
+The user (2026-11-09): "one can look on his own belly or something". A real fighter pilot looking down sees the
+chest and harness, the legs on the rudder pedals, the right hand on the side-stick and the left on the throttle.
+Modern IAF shows that body in every jet's 3D cockpit; the original game shows none.
 
-- **The body** is FlightGear's internal-view pilot, `Models/Pilots/pilot_internalview.ac`: FlightGear's pilot without
-  head, helmet and mask, made for the view from the seat (GPL-2.0-or-later, its 3D work by J Maverick 16;
-  `shared/extra/models/cockpit3d/SOURCES.md`). `tools/f16d/pilot.py` writes it into each jet's 3D cockpit frame:
-  `f16_pilot.glb` for the Sufa and the Barak, `f35i_pilot.glb` for the F-35I (below). Each jet's grips, knees and
-  pedals are data in its `JETS` entry; the output's name picks the entry, and `<model>.json` gives the eye and the
-  model's scale. FlightGear's cockpit no longer shows this pilot (`Models/Cockpit/Main/cockpit.xml` has it commented
-  out), so its hands were posed for older grips; `pilot.py` poses the legs and hands onto each jet's (below). 17,090
-  triangles, 3.6 MB; the suit's sheet halved to 1024 × 2048, the harness sheet 2048 × 2048, both as JPEG (Basis
-  Universal's blocks showed as blotches on the vest 0.2 m under the eye).
+- **The body** is a MakeHuman body made with MPFB 2 (the MakeHuman system assets, CC0 1.0) in a coverall by
+  Elvaerwyn (MakeHuman's Suits03 pack, CC BY) as the flight suit, with our own G-suit, harness, gloves, boots and
+  kneeboard over it (`shared/extra/models/cockpit3d/SOURCES.md`). It has no head: the view is from the eye.
+  `tools/f16d/pilot.py` (Blender 5.2 LTS with MPFB 2.0.18) builds it and poses it per jet: `f16_pilot.glb` for the
+  Sufa and the Barak, `f35i_pilot.glb` for the F-35I, each beside a woman's (`_pilot_female.glb`: MakeHuman's
+  female body, the same suit refitted, the same gear and pose). Both bodies have a lean build (MakeHuman weight 0.4).
+- **Which body**: the active pilot's Gender on the Pilot screen (Man / Woman, `Settings.radio_voice()`, the pilot
+  record's `voice`; the user, 2026-12-03: "It should follow the female/male in the pilot record"). Woman
+  shows the woman's body, any other the man's. `Settings.cockpit_pilot_body_file` makes that choice for every
+  cockpit and for the flight's preload; the body's node is named after its file.
+- **The suit** reads as an IAF fighter pilot's flight suit after the IDF Spokesperson's photos of IAF crews (the
+  references below): grey-green sage (about #6B7563 in daylight, inferred), the coverall's folds kept and its printed
+  patches flattened away; its own centre zip dark; a plain velcro name field on the left chest; on the upper left
+  sleeve a zipped pen pocket and the flag's plain patch (no insignia). Over it the CSU-13B/P G-suit in a lighter grey-
+  green: the belly's bladder and each leg from the hip to above the ankle, the knees open, a flapped pocket on the
+  outer front of each thigh (the right one further out, clear of the kneeboard). The harness in pale blue-grey: the
+  shoulder straps down the chest to the Koch fittings, the lap belt and its buckle, a loop round each thigh. The
+  gloves grey-green Nomex (inferred: not seen in the photos), the boots black.
+- **Clean edges**: every gear outline is a set of planes (a band across a limb, a wedge round it, a strap's sides and
+  mitred corners). The suit is split along each plane before the faces are picked by their centres, so the edges are
+  straight. MakeHuman's coverall comes in pieces (its zip, collar and pockets apart), welded where they meet; it is
+  not decimated (a collapse opened tears along the zip). What no eye sees goes instead: the faces whose centres no
+  eye position reaches, in the rest pose and the throttle's two poses, kept two faces wide round what is seen. The
+  eye positions: upright, the head bent forward looking down (`LOOK_DOWN_LEAN`, at seven yaws) and leaned looking
+  back (`LOOK_BACK_LEAN`). The man's F-16 body has 29,131 triangles, the woman's 30,511; the F-35I's 28,287 and
+  29,732; each file about 1.7 MB.
+- **The pose**: MPFB's game-engine skeleton, the torso reclined as the seat (the F-16's ACES II 30°, the F-35I's US16E
+  18°), the neck and the head bent forward half the recline each so the head is upright, the eye on the cockpit's
+  eye (9 cm ahead of the head joint and 7.5 cm over it). The ankles are on the pedals and the knees out of the hip-ankle line by `JETS`
+  `knee_out` (F-16 7 cm, F-35I 8 cm), either side of the centre pedestal and under the panel's lower edge. The palms
+  sit on the stick's and the throttle's grips (each arm solved as a two-bone chain, the hand turned to the grip, the
+  fingers closed round it). Two shape keys (`throttle_idle`, `throttle_full`) hold the left arm re-posed onto the
+  throttle's grip at its travel's ends: a turn about its pivot in the F-16s, a slide in the F-35I
+  (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them. The F-35I's body is scaled to the cockpit's half
+  size about the eye (`f35i.json` `scale`).
+- **The kneeboard** is strapped on the right thigh: a black plate the size of the checklist card with a strap round the
+  thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's right, y
+  toward the knee). `kneeboard.gd` lays the stowed checklist card on it, so the card lies on the plate of whichever
+  body is shown; `data/notebook.json` "stowed" places it when there is no body. The card need not be readable there:
+  the checklist key raises it.
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
-  `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends. Turned about the eye alone, at
-  60° down the eye stood over the body's neck opening and looked into the torso (a dark V filled the lower half;
-  the coordinator's review, 2026-11-09). Blender renders from the eye: 0.15 m forward still showed a sliver of it,
-  0.2 m none. Leaving out the vest and collar instead showed the inside of the torso through the neck opening.
-- **The hands on the grips (2026-11-11, the Mac play test's finding 12)**: FlightGear posed the left glove for its
-  grip turned about 28° aft, 4 cm inboard of it and 3 cm over it, so it held nothing. `pilot.py` turns the left
-  forearm and glove about the throttle's pivot onto the grip's rest pose and moves them onto the grip, fading from the
-  elbow (unmoved) to the wrist. Two shape keys, `throttle_idle` and `throttle_full`, turn them 40° either way with
-  the grip, so the glove follows the throttle (`cockpit3d.gd` `_pilot_throttle`).
-- **The right glove on the stick (2026-11-13, the user: "hands still not on stick")**: FlightGear's fist closed 9 cm
-  ahead of the side-stick's grip and 2 cm inboard of it, so looking down the glove hung in the air over the grip.
-  `pilot.py` (`STICK_NUDGE`) moves the right forearm and glove onto the grip whole; the upper arm takes up the move,
-  from the elbow (all of it) to the shoulder (none). The stick moves a few degrees (a force stick), the glove stays.
-  `test_cockpit_view.gd` checks the glove's centre within 3 cm of the grip's on both F-16s. The left glove lay on
-  the console 2.5 cm outboard of the throttle's head; it moved 2.5 cm inboard and 1 cm up, the palm over the head.
-  At a cold start both hands stay on the grips (the left on the throttle at cutoff, turned with it), as in flight.
-- **The left fingers close on the throttle (2026-11-13, the Mac check)**: with the palm on the head, FlightGear's
-  thumb and index still spread 3 cm inboard of the grip, so in flight the fingers lay on the MANUAL PITCH and UHF CHAN
-  panel beside it. `pilot.py` (`GRIP_*`) draws whatever of the glove lies inboard of the head's middle toward it, from
-  none at the wrist to half its offset at the knuckles, and lowers the thumb 1.5 cm along the grip's inboard face.
-  `test_cockpit_view.gd` checks, in the rest pose, the palm's centre within 3 cm of the head's top and no finger
-  more than 2 cm inboard of the grip nor 2.5 cm ahead of it.
-- **The legs stay still (2026-11-15, the user: "moving the throttle change the left leg?")**: the throttle's shape keys
-  and the stick's moves take only the arms' own meshes (weighted by place alone, they would take the left knee and
-  boot too): FlightGear's
-  groups `LL-arm` (the left arm and glove) and `LR-armA` (the right arm), marked before the join. In the F-16s 3,352
-  vertices move, none in a leg. `test_cockpit_view.gd` `_legs_still` checks in every jet that no leg vertex moves
-  (the F-16s': below the thigh's top; the F-35I's: under it, inboard of the left arm).
-- **The legs (2026-12-03, the user on A155: "the legs seems a bit strange")**: as FlightGear posed them, the legs run
-  nearly straight from the hip to the pedals, 21 cm across each thigh, the knees in the MFDs' lower edge: from the eye
-  two straight tubes running on into the panel, filling the lower screen at 120°. The real jet from the seat: the F-16
-  heritage flight's GoPro behind the pilot's left shoulder[^gopro] shows the right knee, a kneeboard strapped on the
-  thigh, ending just under the right MFD's lower edge, the shin out of sight under the panel; the F-35 full mission
-  simulator photographed from behind the pilot[^f35sim] shows the thighs nearly level on the seat, the knees under
-  the panoramic display's lower edge either side of the centre pedestal. No photo from the eye itself with a pilot in
-  was found on Wikimedia Commons, and none of an Israeli jet (open). `pilot.py` turns each leg's three parts whole
-  (`JETS` `knee`, `ankle`, `leg_width`): the thigh about the hip onto the knee, the shin from the knee onto the ankle,
-  the boot carried to the ankle unturned, the thighs and shins 84 % as wide across (about 17.5 cm). The F-16s'
-  knees sit 3 cm lower, 2.5 cm further aft and 2 cm further in, the feet on the pedals as before; the F-35I's are
-  placed as docs/f35i.md §4.1 "Eye position" step 6 puts them. Pictures below.
-- **The F-35I's body (2026-12-03, the user on A155: "also in the adir there is no pilot, why?")**: the same body
-  carried from the F-16's eye to the F-35I's (FlightGear's torso sits 0.72 m under its eye, the US16E's seat
-  reference point 0.79 m: the seat and harness fall on the F-35I's seat as they are), scaled to the cockpit's half
-  size about the eye (`f35i.json` `scale`). Its grips lie up to 0.2 m from FlightGear's, so each arm reaches its grip
-  as a two-bone chain from the fixed shoulder: the upper arm turns onto the solved elbow, the forearm and glove whole
-  onto the wrist, until the glove's centre sits on the grip's (`pilot.py` `reach`). The throttle slides on its rail:
-  the shape keys `throttle_idle` / `throttle_full` hold the glove reached to the slide's ends (`f35i.json`
-  `throttle`), and `cockpit3d.gd` `_pilot_throttle` weights them by the grip's place, a turn in the F-16s and a slide
-  in the F-35I. The look-down bend (`LOOK_DOWN_LEAN`) is scaled by the cockpit's `scale`, so the head bends as far
-  over the body as in the F-16s; the body hides with the head off the seat and on Alt + H / Alt + G as there, and
-  takes the same dim fill in every jet. `test_cockpit_view.gd` `_gloves_on_grips` checks each glove's centre within
-  3 cm (real) of its grip's.
-- **Where**: `cockpit3d.gd` hangs `<model>_pilot.glb` beside the model when `Settings.cockpit_pilot_body()` is true:
-  true in Modern IAF, false in the original game, whose 3D cockpit stays as it was (docs/cockpit.md "Looking down at
-  the pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`) and casts no shadow. The cut model leaves
-  the rear cockpit's footwell out of the front seat's well (docs/aircraft-models.md §1.4): it stood out of the
-  pilot's lap.
-- **Cost** on the Iris Xe (1920 × 1080, `_cockpit3d_shot.gd` `C3D_ONLY=down`, the frame's GPU time with the body
-  shown and hidden, 60 frames each, both viewports): the frame takes 27–30 ms either way. With the head bent the
-  body fills most of the view, and per view it adds −0.5 to +2.0 ms, +1.3 ms on the mean of the six views (before
-  the bend −1.3 to +2.4 ms, +0.5 ms on the mean, within the run's noise). In the F-35I (`C3D_JET=f35i`, the three
-  look-down views) the frame takes 28–30 ms with the body and without it: −0.8 to 0.0 ms per view, within the
-  run's noise. It draws only in the cockpit view.
+  `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends; the F-35I's is scaled by its cockpit's `scale`. Turned about
+  the eye alone, at 60° down the eye stood over the neck opening and looked into the torso.
+- **Where**: `cockpit3d.gd` hangs the body beside the model when `Settings.cockpit_pilot_body()` is true: true in
+  Modern IAF, false in the original game, whose 3D cockpit stays as it was (docs/cockpit.md "Looking down at the
+  pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`), casts no shadow and hides with the head off
+  the seat and on Alt + H / Alt + G. The cut model leaves the rear cockpit's footwell out of the front seat's well
+  (docs/aircraft-models.md §1.4).
+- **Checks**: `test_cockpit_view.gd` in each jet: the man's body by default and the woman's with the Gender Woman;
+  on each body the right glove on the stick's grip and the left palm on the throttle's head (the F-35I: each glove
+  within 1.5 cm of its grip, 3 cm real), and the throttle's keys moving the arm only (`_legs_still`).
+- **Cost** on the Iris Xe (1920 × 1080, `modern-iaf/tests/_fov_shot.gd` in the F-35I, the frame's CPU + GPU time,
+  60 frames each, with the body and with `SHOT_BODY=0`): ahead 17.8 / 17.5 ms at 85° and 18.3 / 17.9 ms at 100°;
+  45° down 12.5 / 12.2 ms and 13.1 / 13.1 ms: at most 0.4 ms. It draws only in the cockpit view.
+- **References** for the gear (seen in each, the colours inferred from daylight photos): IDF Spokesperson's Unit (Ori
+  Shifrin), "Landing and Take-Off Exercise" (CC BY-SA 3.0, 8 Aug 2012), two IAF pilots in full gear from the front and
+  the side[^iafgear]: the grey-green sage suit, the centre zip, the zipped upper-left sleeve pocket, the flag patch,
+  the olive velcro chest field, the lighter G-suit with flapped thigh pockets, the pale blue-grey harness with steel
+  fittings; IDF, "First Female Pilot to Fly F-16I (Sufa) Aircraft" (CC BY 2.0, 3 Feb 2010), the harness from
+  behind[^iafsufa]. For the knees: the F-16 heritage flight's GoPro behind the pilot's right shoulder[^gopro] (the
+  right knee, a kneeboard strapped on the thigh, ending just under the right MFD's lower edge) and the F-35 full
+  mission simulator from behind the pilot[^f35sim] (the knees under the display's lower edge either side of the
+  centre pedestal).
 
 - **Over the switches (2026-11-17, the user: "I am unable to click the main power on the second traininig"):** from
   the eye turned to the ELEC panel the left glove and sleeve cover MAIN PWR on the F-16s. The body takes no click
@@ -753,11 +742,11 @@ and the left on the throttle.
   cold-start lesson rings its switches, and Alt + H / Alt + G hide it there (§2). Pictures:
   `modern-iaf/tests/_body_shot.gd`; check: `modern-iaf/tests/test_lesson_clicks.gd`.
 
-Looking down-left (40° left), down and down-right, at the head's lowest. Top row before, bottom row after. A real
-render, `tests/godot/_cockpit3d_shot.gd` with `C3D_SIM=1 C3D_ONLY=down`.
+The head 45° down at the opening 85° view, the man's body on the left, the woman's on the right. A real render,
+`modern-iaf/tests/_fov_shot.gd` with `SHOT_DOWN=45` (`SHOT_VOICE=1` for the woman's).
 
-![The Sufa looking down: before, the seat's well and a black slab; after, the pilot's legs, hands and vest](pictures/cockpit/lookdown_sufa.jpg)
-![The Barak looking down: before and after](pictures/cockpit/lookdown_barak.jpg)
+![The Sufa looking 45° down at 85°: the man's body and the woman's](pictures/cockpit/lookdown_sufa.jpg)
+![The Adir looking 45° down at 85°: the man's body and the woman's](pictures/cockpit/lookdown_adir.jpg)
 
 ### 5.5 Lighting (2026-11-17, the lights audit part B; approved 17 Nov)
 
@@ -1572,3 +1561,5 @@ openstreetmap.org/copyright" (also in [docs/credits.md](../../docs/credits.md)).
     BYP or STBY", https://tms-dms-cms-usage-guide.readthedocs.io/en/latest/c5-cms/. Checked 25 November 2026.
 [^gopro]: US Air Force, Senior Airman Sean Sweeney, "GoPro footage from the F-16 during the Super Bowl LII Heritage Flight flyover" (public domain; frames at 0:30 and 6:00), https://commons.wikimedia.org/wiki/File:GoPro_footage_from_the_F-16_during_the_Super_Bowl_LII_Heritage_Flight_flyover..webm
 [^f35sim]: US Marine Corps, Cpl. Michael Thorn, "F-35 training system, logistic system ready for operations" (150630-M-EG514-000, public domain), https://commons.wikimedia.org/wiki/File:F-35_training_system,_logistic_system_ready_for_operations_150630-M-EG514-000.jpg
+[^iafgear]: IDF Spokesperson's Unit, Ori Shifrin, "Landing and Take-Off Exercise" (CC BY-SA 3.0, 8 Aug 2012), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Landing_and_Take-Off_Exercise.jpg
+[^iafsufa]: IDF, "First Female Pilot to Fly F-16I (Sufa) Aircraft" (CC BY 2.0, 3 Feb 2010), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg

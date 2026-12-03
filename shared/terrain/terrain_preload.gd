@@ -186,8 +186,8 @@ static func prefetch_flight(id: int, flight := 0) -> void:
 	var c3d: String = _script("res://shared/cockpit/cockpit3d.gd").model_for(jet)
 	if c3d != "":
 		borrowed.append(c3d)
-		var body := c3d.get_basename() + "_pilot.glb"
-		if Settings.cockpit_pilot_body() and FileAccess.file_exists(body):
+		var body: String = Settings.cockpit_pilot_body_file(c3d)
+		if body != "":
 			borrowed.append(body)
 	gltf.drop_ahead(models + borrowed)  # the last choice's
 	gltf.parse_ahead(models)

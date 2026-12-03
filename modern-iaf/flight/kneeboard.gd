@@ -705,6 +705,11 @@ func _stowed_board() -> void:
 		_quad.position = Vector3(p[0], p[1], p[2])
 		_quad.rotation_degrees = Vector3(rot[0], rot[1], rot[2])
 		c3d.add_child(_quad)
+		# On the pilot's body: on its kneeboard's plate (tools/f16d/pilot.py's node `kneeboard`, the card's place on
+		# the thigh of the body shown, in real metres).
+		var mark: Node3D = c3d.pilot_body.find_child("kneeboard", true, false) if c3d.pilot_body != null else null
+		if mark != null:
+			_quad.transform = c3d.global_transform.affine_inverse() * mark.global_transform
 	if is_instance_valid(_quad):
 		_quad.visible = not raised
 
