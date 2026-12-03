@@ -298,7 +298,7 @@ Numpad snap keys turn the orbit: 8 / 2 pitch, 6 / 4 heading. F2 and 1 / 3 / 7 / 
   centre: not ported.)
 * **3D cockpit** (ours, Extras "Cockpit": 3D; cockpit.md "3D cockpit"): the cockpit views draw the jet's 3D cockpit
   in the cockpit-view model at the eye, 85° across, looking 12° down, zoomed by + / − to its true size (the screen's size and a 0.6 m
-  viewing distance), in Modern IAF also out to 120° (Zoom out, below); free look reaches 60° down (`views.gd` `pitch_min`); hat down and Numpad 2 look 20° down at the
+  viewing distance), in Modern IAF also out to 100° (Zoom out, below); free look reaches 60° down (`views.gd` `pitch_min`); hat down and Numpad 2 look 20° down at the
   panel instead of back (F2 still looks back) (`SNAP_DOWN_3D`, the user's 2026-11-08); the other snap views are unchanged; padlock puts the camera axis on its target (Padlock above); the helmet display's centre is the camera axis, not (320, 220).
 * **Head yaw limit** (Modern IAF; `Settings.head_yaw_max()`, `views.gd` `yaw_max` and `head_yaw`): the head turns at most
   155° each side of the nose. The mouse look, the pan keys and hat, the snap views and the padlock all stop there; more
@@ -313,28 +313,29 @@ Numpad snap keys turn the orbit: 8 / 2 pitch, 6 / 4 heading. F2 and 1 / 3 / 7 / 
   That gives about 150–160°; 155° is the middle. The limit is one value for every jet: all three cockpits' eyes sit on
   the jet's centreline. Pitch keeps its limits (−60°…+85°, the 3D cockpit's camera 12° below the head).
   `modern-iaf/tests/test_head_limit.gd`.
-* **Zoom out to 120°** (Modern IAF; the user, 2026-12-03: "zoom cockpit should allow zoom out more, so it will look
-  like actual person pov"; `Settings.cockpit_widest_deg()`, `cockpit.gd` `zoom_floor` and `view_3d_focal`): the 3D
+* **Zoom out to 100°** (Modern IAF; the user, 2026-12-03: "zoom cockpit should allow zoom out more, so it will look
+  like actual person pov"; the limit after comparing 85°, 100° and 120°: "lets stay with 85 by default allowed to
+  100"; `Settings.cockpit_widest_deg()`, `cockpit.gd` `zoom_floor` and `view_3d_focal`): the 3D
   cockpit still opens at its wide view, 85° across the screen. − / Numpad − and the wheel or trackpad down zoom out
-  4 more steps (`ZOOM_OUT`, evenly in the focal length's ratio, as the steps in) to 120° across, and stop there;
+  4 more steps (`ZOOM_OUT`, evenly in the focal length's ratio, as the steps in) to 100° across, and stop there;
   + steps back. Recentring (double right-click, F1) and the head yaw limit apply at every zoom. The 1998 game stops at its
   wide view: the 2D cockpit at the original's 50° across 640 px, the 3D cockpit extra at 85° (base `Settings`: 85).
   * **Horizontal**: the angle is across the viewport's width (`view_3d_focal` is half the width over tan(fov/2)); the
     camera's frustum (`terrain_view.gd`, `set_frustum`) takes the matching height, square pixels, so the vertical
-    angle follows the window's shape. At 120° across: 88.5° up and down on a 16:9 screen, 94.5° on 16:10. At 85°:
+    angle follows the window's shape. At 100° across: 67.7° up and down on a 16:9 screen, 73.4° on 16:10. At 85°:
     54.5° on 16:9, 59.6° on 16:10.
-  * **Why 120°**: the eyes' binocular field, the part both eyes see, is about 114° wide; the whole field, the side
-    vision included, slightly over 210°[^fov-human]. 120° shows the binocular field and a little of the side vision on
-    one screen; wider, a flat screen stretches the edges more than it adds (inferred). Established sims stop in the same range: DCS's F-16C
-    zooms out to 114°[^dcs-fov], and Falcon BMS users set its maximum (`g_fMaximumFOV`) to about 120° for wide
-    screens[^bms-fov].
-  * **At 120°** the HUD's symbols stay on the world: the HUD's layout scales with the focal length (`ui_scale`), so
+  * **Why 100°**: established sims let the view widen to about 110–120°: DCS's F-16C zooms out to 114°[^dcs-fov],
+    and Falcon BMS users set its maximum (`g_fMaximumFOV`) to about 120° for wide screens[^bms-fov]. The eyes' binocular
+    field, the part both eyes see, is about 114° wide; the whole field, the side vision included, slightly over
+    210°[^fov-human]. The user chose 100° (2026-12-03) after comparing 85°, 100° and 120° in the three jets (Approvals
+    A155): "lets stay with 85 by default allowed to 100".
+  * **At 100°** the HUD's symbols stay on the world: the HUD's layout scales with the focal length (`ui_scale`), so
     the flight-path marker and the pitch ladder keep their place on the horizon at every zoom, as does the F-35I's
     helmet horizon line. The MFDs show at about
-    half their size at 85°: their pages read only zoomed in. The cockpit model's near plane (0.1 m) is the same at
-    every zoom, and the 120° pictures of the three jets show no part of the cockpit cut. With the head 70° aside at
-    120° the HUD's glass stays on the screen, so the helmet display waits until it leaves (`dash`).
-  * **Frame time** on the laptop's Iris Xe, at 85° and at 120°: the F-16I 25.2 and 25.9 ms, the F-16D 21.8 and 21.5 ms,
+    three quarters of their size at 85°: their pages read only zoomed in. The cockpit model's near plane (0.1 m) is the same at
+    every zoom, and pictures of the three jets at 120°, wider than the limit, show no part of the cockpit cut. While the
+    HUD's glass is on the screen, the helmet display waits until it leaves (`dash`).
+  * **Frame time** on the laptop's Iris Xe, at 85° and at 120° (100° costs no more than 120°, inferred): the F-16I 25.2 and 25.9 ms, the F-16D 21.8 and 21.5 ms,
     the F-35I 22.8 and 24.4 ms (240 m up at the HUD study's Shoham pose, 1920 × 1080, default settings; the render's
     measured CPU + GPU time, `modern-iaf/tests/_fov_shot.gd`, 2026-12-03).
 * **EO camera** (slot 1, type 0xb): a SubViewport camera for the FLIR pod and the TV weapons, riding a launched one

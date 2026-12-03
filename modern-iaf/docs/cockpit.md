@@ -24,8 +24,8 @@ lights and the lit labels at night); the panel's night art is not used.
 
 ## 2. The views
 - **Ahead:** the 3D cockpit's wide view (85° across the screen, the head 12° down: the whole front panel in view), zoomed in by + / − and the mouse wheel.
-- **Zoom out (2026-12-03):** − and the wheel down go 4 steps past the wide view, to 120° across the screen (88.5°
-  up and down on 16:9), about a pilot's binocular field, and stop there; + steps back. The opening view stays 85°
+- **Zoom out (2026-12-03):** − and the wheel down go 4 steps past the wide view, to 100° across the screen (67.7°
+  up and down on 16:9), and stop there; + steps back. The opening view stays 85°
   (`Settings.cockpit_widest_deg()`, `cockpit.gd` `zoom_floor`; docs/views.md §4.4 has the sources, the HUD and the
   frame-time checks). `modern-iaf/tests/test_cockpit_view.gd`.
 - **Zoom:** + / − and the mouse wheel step from the wide view to the true size (the screen as a window 0.6 m from the

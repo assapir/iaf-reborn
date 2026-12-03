@@ -583,10 +583,10 @@ func head_yaw_max() -> float:
 	return deg_to_rad(155.0)
 
 
-## The cockpit zooms out to 120° across the screen, the eyes' binocular field (the user, 2026-12-03: "zoom cockpit
-## should allow zoom out more, so it will look like actual person pov"; docs/views.md §4.4).
+## The cockpit zooms out to 100° across the screen (the user, 2026-12-03, after comparing 85°, 100° and 120°: "lets
+## stay with 85 by default allowed to 100"; docs/views.md §4.4).
 func cockpit_widest_deg() -> float:
-	return 120.0
+	return 100.0
 
 
 ## The pilot's legs and hands seen looking down in the 3D cockpit (the user, 2026-11-09: "one can look on his own

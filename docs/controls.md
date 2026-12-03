@@ -122,7 +122,7 @@ Terms used on this page:
   | Alt + M (held), Alt + S | Modern IAF's 6-DoF: the MANUAL PITCH override, the STORES CONFIG switch CAT I / CAT III (modern-iaf/docs/flight-model.md §9.11); nothing on the original model | — |
   | K | the selected GPS bomb's mode PRE ↔ VIS (weapons.md §13.2) | — |
   | Shift+K | the next PRE target of the selected GPS bomb: the stored targets (picked on the briefing: reborn's TSD, Modern IAF's PRE targets panel, modern-iaf/docs/front-end.md §10.2, mouse only), then the steerpoints (weapons.md §13.2) | — |
-  | = / − / Numpad + / − | cockpit art zoom (cockpit views); Modern IAF's 3D cockpit zooms out past its opening 85° to 120° across the screen (views.md §4.4) | Zoom in / out (20 / 21): the orbit distance in the external views (views.md §4) |
+  | = / − / Numpad + / − | cockpit art zoom (cockpit views); Modern IAF's 3D cockpit zooms out past its opening 85° to 100° across the screen (views.md §4.4) | Zoom in / out (20 / 21): the orbit distance in the external views (views.md §4) |
 
   Modern IAF's key table holds the roll trim, MANUAL PITCH, STORES CONFIG and the GPS bomb's two keys as records
   (202–207, commands 230–234, since 2026-11-18), with the same default keys: its Keys screen lists and rebinds them,

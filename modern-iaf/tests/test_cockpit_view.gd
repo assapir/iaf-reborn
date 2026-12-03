@@ -46,14 +46,14 @@ func run() -> void:
 		await _lean(tv, jet)
 		if jet == "f16i":
 			await _wheel(c)
-			c.zoom = c.ZOOM_MIN  # the padlock's checks at the wide view: 120° across still shows the HUD 70° aside
+			c.zoom = c.ZOOM_MIN  # the padlock's checks at the wide view
 		for up in [20.0, -20.0]:
 			await _padlock(tv, jet, up)
 		await _blanking(tv, jet)
 
 
 ## The zoom out past the wide view (the user, 2026-12-03, docs/views.md §4.4): the zoom keys' steps (−) widen the view
-## to Settings.cockpit_widest_deg() (120°) across the screen, each step wider, and stop there; + steps back to the
+## to Settings.cockpit_widest_deg() (100°) across the screen, each step wider, and stop there; + steps back to the
 ## wide view.
 func _zoom_out(tv: Node, jet: String) -> void:
 	var c: Control = tv.cockpit

@@ -672,7 +672,7 @@ occlusion, 2.0 MB; built by
   1080p laptop (141 dpi) that is 3,330 px: 32° across the screen; at 96 dpi 2,268 px, 46°. The true size alone as the
   default, tried and dropped (2026-11-01): looking ahead it showed only the HUD's frame, no panel. The wheel and the
   trackpad step the zoom through `Settings.zoom_steps`, one way per scroll. Modern IAF zooms out 4 steps past the
-  wide view to 120° across (`zoom_floor`, `Settings.cockpit_widest_deg()`; views.md §4.4 "Zoom out to 120°").
+  wide view to 100° across (`zoom_floor`, `Settings.cockpit_widest_deg()`; views.md §4.4 "Zoom out to 100°").
   The camera looks 12° down with the head ahead (`VIEW_3D_LOOK_DOWN_DEG`; the original's 5.5° kept the eye on the
   horizon and the panel low on the screen, dropped 2026-11-08). A seated eye rests about 15° under the horizontal
   (inferred); the eye stays at the F-16's height, the panel's top about 15° under the nose, the F-16's quoted

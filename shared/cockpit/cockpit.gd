@@ -764,7 +764,7 @@ const VIEW_3D_LOOK_DOWN_DEG := 12.0
 const VIEW_3D_NARROW_DEG := 20.0
 
 ## Ours, the 3D cockpit's zoom out past the wide view: this much zoom below ZOOM_MIN (4 steps of the keys / wheel) to
-## Settings.cockpit_widest_deg() across the viewport (Modern IAF's 120°, docs/views.md §4.4).
+## Settings.cockpit_widest_deg() across the viewport (Modern IAF's 100°, docs/views.md §4.4).
 const ZOOM_OUT := 0.2
 
 
