@@ -1315,6 +1315,7 @@ func _canopy(delta: float) -> void:
 	for f: Node3D in _frames:
 		if is_instance_valid(f):
 			f.transform = Transform3D(r * _frames[f].basis, _frames[f].origin)
+			a.aim_canopy_strut(f, _frames[f])  # the F-16's actuator in the cut model, held at both ends
 			var g := f.get_node_or_null("CanopyGlass") as Node3D
 			if g != null:
 				g.visible = a.canopy_open > 0.0

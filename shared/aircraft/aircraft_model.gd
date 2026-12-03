@@ -165,6 +165,29 @@ static func detailed_descriptor(d: Dictionary, scene: Node3D) -> Dictionary:
 
 ## Part id of a detailed model's closed gear doors (ours).
 const LDG_DOORS_UP := 0x94
+## Ours: the two-seat F-16's canopy actuator (tools/f16/base.py canopy_strut; docs/aircraft-models.md "The canopy's
+## actuator"): the body, its origin on its foot on the airframe, and the rod, its origin at the canopy's bow.
+const CANOPY_STRUT := ["CanopyStrut", "CanopyRod"]
+
+
+## The canopy's actuator held at both ends while the canopy node `canopy` turns from `shut` (its transform shut): the
+## rod's top rides the canopy, the body stays on its foot, and both turn onto the line between the two. The actuator's
+## nodes are the canopy's siblings (the outside model, the cockpit view's cut model); none, nothing happens.
+static func aim_canopy_strut(canopy: Node3D, shut: Transform3D) -> void:
+	var body := canopy.get_parent().get_node_or_null(NodePath(CANOPY_STRUT[0])) as Node3D
+	var rod := canopy.get_parent().get_node_or_null(NodePath(CANOPY_STRUT[1])) as Node3D
+	if body == null or rod == null:
+		return
+	if not body.has_meta("shut"):  # never moved before this: their transforms shut
+		body.set_meta("shut", body.transform)
+		rod.set_meta("shut", rod.transform)
+	var foot: Transform3D = body.get_meta("shut")
+	var top0: Transform3D = rod.get_meta("shut")
+	var top := canopy.transform * (shut.affine_inverse() * top0.origin)
+	var turn := Basis(Quaternion((top0.origin - foot.origin).normalized(), (top - foot.origin).normalized()))
+	body.transform = Transform3D(turn * foot.basis, foot.origin)
+	rod.transform = Transform3D(turn * top0.basis, top)
+
 
 ## The front pilot's eye in the detailed F-16's `pilot` frame (FlightGear's pilot: between the eyes, under the visor).
 const F16_EYE_IN_PILOT := Vector3(0.026, 0.47, 0.28)
@@ -413,8 +436,9 @@ func setup(gltf_scene: Node3D, descriptor: Dictionary, type := -1, on_ground := 
 		var p = info.get(str(n.name))
 		if p == null:
 			# Not a part: the loader drops unknown frames and never draws helpers, stations,
-			# EndWing, Pilon / Camera, height (FUN_0041c270, FUN_0053da00).
-			n.visible = false
+			# EndWing, Pilon / Camera, height (FUN_0041c270, FUN_0053da00). Ours: the canopy's actuator is drawn
+			# (aim_canopy_strut).
+			n.visible = str(n.name) in CANOPY_STRUT
 			continue
 		var axis = null
 		if p.axis != null:
@@ -847,6 +871,9 @@ func _apply() -> void:
 		p.node.transform = Transform3D(b, at)
 		if ejected and p.id in [0x16, 0x17] and is_inside_tree():
 			p.node.global_position += global_basis.orthonormalized() * canopy_offset
+	var c = parts.get("Canopy")
+	if c != null and not ejected:
+		aim_canopy_strut(c.node, Transform3D(c.basis, c.origin))
 	# The wheels roll about their axle (the leg's X): one ground distance, each wheel's own radius.
 	for w in wheels:
 		w.node.transform.basis = Basis(Vector3.RIGHT, fmod(wheel_roll / w.radius, TAU)) * w.basis

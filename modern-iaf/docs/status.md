@@ -254,6 +254,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Foxtrot, Hotel, India) have their tower, pilot and AWACS particles and the tower's whole calls and heads, English
   and Hebrew. `iaf-sim voices --only` takes several name parts, and a line new in both languages is made by the two
   runs in either order. `test_radio_calls.gd`, `sim::tests` (every seat's particles), `sim_voices::tests`.
+- **The F-16s' canopy actuator (2026-12-03, the user: "when the cockpit is open, there is a bar holding it in the
+  middle"; [docs/aircraft-models.md](../../docs/aircraft-models.md) "The canopy's actuator"):** the Sufa and the
+  Barak hold the raised canopy on a telescopic strut from behind the front seat to the centre bow, its body and rod
+  turning with the canopy outside and from the seat. The F-35I has none (docs/f35i.md §4.1 "Canopy"). Pictures:
+  `_canopy_shot.gd`.
 - **The F-35I's canopy bow and exterior lights (2026-11-25, the user on Approvals A88 and A90; [cockpit.md](cockpit.md)
   §5.5, [docs/f35i.md](../../docs/f35i.md) §4.1 "Canopy"):** from the seat the raised canopy shows one dark arch, the
   slot between its two transparencies filled with glass (it showed as a bright arch), and since the same day the

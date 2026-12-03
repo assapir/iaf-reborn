@@ -320,6 +320,44 @@ def canopy_rails(body):
                                           skirt=lambda y: RAIL_SKIRT * smooth01((BOW_Y + SHIFT.y - y) / 0.1))
 
 
+# The canopy's actuator (2026-12-03): on the two-seat F-16 one telescopic strut on the centre line holds the canopy
+# at its centre bow: a near-black body rising from behind the front seat's headrest, a chromed rod running on up into
+# the bow's apex (photos: IAF F-16Is with the canopy up, side on and nose on, and a two-seat F-16IQ; docs/aircraft-
+# models.md "The canopy's actuator"). The body is STRUT_R in radius, the rod ROD_R (measured against the helmets). Its
+# foot is hidden on every photo: inferred under the deck, STRUT_FOOT (m ahead of the bow, height) in our frame, deep
+# enough that the two pieces, each 2 cm shorter than the strut shut, still overlap with the canopy at its full
+# opening (airframe.json canopy_deg). CanopyStrut (the body, its origin on the foot) and CanopyRod (its origin at the
+# bow) are nodes of their own: the game aims each along the line between the two ends as the canopy turns
+# (aircraft_model.gd aim_canopy_strut).
+STRUT_R, ROD_R, STRUT_FOOT, STRUT_IN_BOW, STRUT_OVERLAP = 0.03, 0.0175, (0.10, -0.20), 0.01, 0.06
+STRUT_COLOUR, ROD_COLOUR = (0.03, 0.03, 0.032), (0.80, 0.80, 0.80)
+
+
+def canopy_strut(body):
+    """CanopyStrut and CanopyRod in `body`, shut; returns their pivots (the foot, the top at the bow)."""
+    y = BOW_Y + SHIFT.y
+    top = Vector((0, y, BOW_AXIS_Z + (BOW_TOP[1] - BOW_AXIS_Z) * BOW_SINK - BOW_T + STRUT_IN_BOW))
+    foot = Vector((0, y + STRUT_FOOT[0], STRUT_FOOT[1]))
+    hinge = fg(CANOPY_HINGE) + SHIFT
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "../../shared/extra/planes/f16/airframe.json")) as f:
+        a = math.radians(json.load(f)["canopy_deg"])
+    up = hinge + Matrix.Rotation(a, 3, 'X') @ (top - hinge)  # the canopy's front turns up about +x
+    assert up.z > top.z
+    length = (top - foot).length - 0.02
+    opened = (up - foot).length
+    assert 2 * length >= opened + STRUT_OVERLAP, ("the canopy strut does not reach", length, opened)
+    d = (top - foot).normalized()
+    turn = [math.degrees(x) for x in d.to_track_quat('Z', 'Y').to_euler()]
+    for name, r, colour, metal, rough, start in (("CanopyStrut", STRUT_R, STRUT_COLOUR, 0.0, 0.5, foot),
+                                                 ("CanopyRod", ROD_R, ROD_COLOUR, 1.0, 0.2, top - d * length)):
+        body[name] = kit.cyl(name, start + d * length / 2, r, length, kit.material(name.lower(), colour, metal, rough),
+                             rot=turn, verts=16)
+        kit.bake_transforms([body[name]])
+    print("canopy strut: pieces", round(length, 3), "open", round(opened, 3))
+    return foot, top
+
+
 def lower_fin(body):
     for o in (body[n] for n in FIN):
         for v in o.data.vertices:
@@ -755,6 +793,7 @@ def build(variant):
     dorsal_spine(body, variant.SPINE_VENTS)
     variant.own_parts(body)
     canopy_rails(body)
+    strut = canopy_strut(body)
     if os.environ.get("F16D_DEBUG") == "1":
         for o in kit.scene().objects:
             if o.type == 'MESH':
@@ -768,7 +807,7 @@ def build(variant):
     parts["LdgDrUp"] = doors_up
     parts["pilot"] = crew_f
     parts["pilotB"] = crew_r
-    for name in CHIN_PYLONS.values():
+    for name in (*CHIN_PYLONS.values(), "CanopyStrut", "CanopyRod"):
         parts[name] = body.pop(name)
     for name, o in parts.items():
         o.name = o.data.name = name
@@ -792,6 +831,8 @@ def build(variant):
         rig.part(name, c, a)
     for name in ("LdgDr", "LdgDrUp", "pilot", "pilotB", *CHIN_PYLONS.values()):
         rig.place_centre(name)
+    rig.place("CanopyStrut", strut[0])
+    rig.place("CanopyRod", strut[1])
     # Every other helper of the original, at the original's position.
     hinge_names = {n + s for n in PARTS for s in "12"}
     for name, p in helpers.items():

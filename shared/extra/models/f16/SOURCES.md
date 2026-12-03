@@ -97,10 +97,21 @@ Made by `tools/f16/rig.py ... barak`: the F-16 base (`tools/f16/base.py`) with t
     (`art/`, `../tail_digits*.png`; docs/aircraft-models.md §1.6). References, not copied (no pixel is in the model):
     F-16D 034 by Zachi Evenor and MathKnight (CC BY 2.0,
     https://commons.wikimedia.org/wiki/File:F-16D--Our-IDF-2018-IZE-239.jpg) and 027 (change 2's photo).
+13. The canopy's actuator added (`base.py` `canopy_strut`, in both models): our own two cylinders on the centre line,
+    a near-black body from under the deck behind the front seat and a chromed rod up to the canopy's centre bow; the
+    game holds them between the airframe and the canopy as it opens (docs/aircraft-models.md "The canopy's
+    actuator"). References, not copied (no pixel is in the model): an F-16I with the canopy up by the IDF
+    Spokesperson's Unit (CC BY-SA 3.0,
+    https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen,_January_2025._XV.jpg), an F-16I in its shelter
+    by the Israel Defense Forces (CC BY 2.0,
+    https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg)
+    and an Iraqi F-16D by Senior Airman Jordan Castelan, U.S. Air Force (public domain,
+    https://commons.wikimedia.org/wiki/File:Iraqi_F-16_(3).JPG).
 
 The model contains about 60 helper positions measured from the original game model (where the game hangs stores,
 draws the afterburner and puts the wheels). They are coordinates only. Every mesh and texture comes from the
-FlightGear F-16, except the dorsal spine's mesh, which the script makes (its paint is FlightGear's livery), and,
+FlightGear F-16, except the dorsal spine's mesh, which the script makes (its paint is FlightGear's livery), the
+canopy's actuator, which the script makes too, and,
 in `f16d.glb`, the fin's camouflage, and in `f16i.glb`, the nose and spine fairings, the camouflage and the
 markings, which the script makes too.
 

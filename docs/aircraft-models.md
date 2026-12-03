@@ -24,11 +24,11 @@ them. Plans for more jets and stores: [graphics-research.md](graphics-research.m
 | item | value |
 |---|---|
 | source | FlightGear F-16 (`github.com/NikolaiVChr/f16`), GPL-2.0-or-later; credits and changes in `shared/extra/models/f16/SOURCES.md` |
-| triangles | 60 680 (original: 7 200); runtime LODs cut far jets to a fraction |
+| triangles | 60 800 (original: 7 200), the canopy's actuator 120 of them; runtime LODs cut far jets to a fraction |
 | textures | livery, occlusion / roughness / metallic and normal maps at 2048²; the nozzle, cockpit, seat and pilot textures at 512 px or less; KTX2 inside the glb (about 110 MB in video memory as RGBA8) |
-| file size | 4.25 MB |
+| file size | 4.26 MB |
 | livery | IAF desert camouflage (FlightGear's own livery and pattern; its 101 Squadron art and tail number 547 painted over, the fin and rudder repainted as F-16D 034 of 109 Squadron wears them: tan, grey-green over the top, a sand dome at the root; the game draws each jet's squadron art and number, §1.6) in the Barak's colours measured on photographs: faded tan, sand and grey-green down to the strakes, light grey below, camouflaged stabilator tops; IAF wing roundels: one above each wing, one under each wing |
-| crew | two pilots on two ACES II seats under a two-seat canopy: two transparencies on one narrow near-black bow just behind the front seat's headrest, both cockpits open under the glass |
+| crew | two pilots on two ACES II seats under a two-seat canopy: two transparencies on one narrow near-black bow just behind the front seat's headrest, both cockpits open under the glass; the canopy's actuator from behind the front seat up to the bow |
 | IAF features | the dorsal spine of Israel's F-16D Block 30 / 40 ("Brakeet"): the avionics hump, level from the canopy's rear edge to a box under the fin that ends round just aft of the nozzle, 0.25 m under the canopy's top, with its three vents; the fin and rudder stand on it |
 
 ### 1.1 How it fits the game
@@ -54,6 +54,8 @@ The game reads positions from the aircraft model. The detailed model keeps them 
   canopy about its own rear end, "The canopy's hinge against photographs" below). The
   hinge lines differ from the original's by up to 0.8 m (the hook) and 11° (the stabilators' anhedral);
   `tests/godot/test_detailed_models.gd` prints the offsets.
+  Ours: the canopy's actuator, `CanopyStrut` and `CanopyRod`, held between the airframe and the canopy (§1.2 "The
+  canopy's actuator").
 - **Wheels** are part of the gear legs' meshes, so they stay fixed, as on the original, also with Rolling wheels on
   (docs/part-animation.md §2.2).
 - **Sitting nose up** (ours): the nose oleo is built at its static compression (`NOSE_STATIC`, 0.041 m from
@@ -172,6 +174,26 @@ user's review, 2026-11-13: "like it opens sideways, missing the sides which are 
 on the glass, 2.5 cm deep, the whole arch over the last 0.10 m, and behind the bow a skirt 0.12 m under the glass
 that sits inside the airframe when shut. It is dark as the bow (the frame on the photos; its sizes inferred).
 
+#### The canopy's actuator against photographs (2026-12-03)
+
+The user, 3 Dec 2026: "when the cockpit is open, there is a bar holding it in the middle. it missing in our game".
+On the two-seat F-16 one telescopic actuator on the centre line holds the canopy at its centre bow, where the bow
+carries its yoke[^f16net]. With the canopy up it shows on IAF F-16Is side on[^yemenxv] and nose on[^sufashelter] and
+on a two-seat F-16D[^iraqf16d]: a near-black body rises from behind the front seat's headrest, and a slimmer chromed
+rod runs on from a collar about level with the headrest's top up into the bow's apex, leaning aft about 15° side on.
+Against the helmets the body is about 6 cm across and the rod about 3.5 cm. Its foot is hidden on every photo.
+
+`canopy_strut` (tools/f16/base.py, §2 step 7; both jets) builds it as two cylinders of our own: `CanopyStrut`, the
+body (`STRUT_R`, near black, satin), its origin on the foot, and `CanopyRod`, the rod (`ROD_R`, chrome), its origin
+at the bow's apex, 1 cm into the bow. The foot is inferred: under the deck, 0.10 m ahead of the bow and 0.2 m under
+the model's origin (`STRUT_FOOT`), deep enough that the two pieces, 1.28 m each, 2 cm shorter than the actuator
+shut, still overlap by 0.17 m with the canopy at its full 34° (2.40 m; `canopy_deg` of the aircraft definition,
+which the build reads and checks). Shut, the actuator stands 4° from upright, the rod inside the body; at 34° it
+leans 14° aft. The game (`aircraft_model.gd` `aim_canopy_strut`) keeps both ends on: each frame the rod's top rides
+the canopy, the body stays on its foot, and both turn onto the line between the two, outside and in the cockpit
+view's own jet (§1.4). After an ejection the canopy is gone and the actuator stays on the airframe, shut. The
+F-35I has no such strut (docs/f35i.md §4.1 "Canopy").
+
 #### The colours against photographs (2026-10-29)
 
 FlightGear's livery has an IAF pattern, but its pale green renders light blue (it is nearly its grey) and its
@@ -203,7 +225,7 @@ unchanged. `util/gltf.gd` `detailed()` returns it for `f16_h.gltf` whenever the 
 
 | item | value |
 |---|---|
-| triangles | 62 020: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the seven nose fairings and the four tail-box fairings |
+| triangles | 62 140: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the seven nose fairings and the four tail-box fairings |
 | textures | as the F-16D's; the livery repainted by the Sufa layer (`sufa.py` `livery`) |
 | file size | 4.45 MB (KTX2) |
 
@@ -298,7 +320,7 @@ version on Barak it stays the original's `f16_bc`.
 - **Kept**: the front seat with its headrest 0.56 m behind the eye (its headrest, pitot tubes, parachute container
   and back structure at FlightGear's full detail, `SEAT_SEEN`; the rest of both seats decimated to 30 %; both
   pilots' helmet and visor whole, `PILOT_WHOLE`, the rear pilot's helmet subdivided once and smooth, `REAR_SMOOTH`;
-  the rest of the pilots 10 %), the canopy frame and rails, the rear tub with its
+  the rest of the pilots 10 %), the canopy frame and rails, the canopy's actuator, the rear tub with its
   seat and pilot, the spine, wings, tail and the stores on their stations.
 - **Materials**: FlightGear gives the seat and tub roughness 0.5, which shone with sky-blue glare; the cockpit
   model's copies are matte (roughness 0.9, specular 0.2). FlightGear maps the canopy frame into the livery, so on
@@ -502,7 +524,8 @@ The steps:
    paint runs on unbroken at the foot (the fuselage's own UVs, spread over the section's arc, about twice the width
    under it, would stretch the panel lines and rivets to twice their height). The fuselage faces it covers are removed; FlightGear's aft light inside it is dropped; the blade antenna
    and the formation light are set onto it;
-7. joins the parts, puts each origin on its hinge, adds the helpers;
+7. joins the parts, puts each origin on its hinge, adds the helpers; adds the canopy's actuator as two nodes, the
+   body's origin on its foot and the rod's at the bow (`canopy_strut`, §1.2 "The canopy's actuator");
 8. sets the wing roundels (`wing_roundels`, constants `ROUNDEL_ART` and `ROUNDELS`): the livery's roundel above the
    left wing near the tip is painted over with the colours round it, and its art is drawn as a circle at each IAF
    position. Above each wing it sits on the fixed panel forward of the flaperon, mid-chord, 43 % of the way from the
@@ -1042,3 +1065,9 @@ three pylons under each wing and the centre line tank between the engines. What 
     (an F-16I in its shelter, the canopy up),
     https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg.
     Used only as a reference.
+[^yemenxv]: IDF Spokesperson's Unit, "Israeli attacks on Yemen, January 2025. XV.jpg", Wikimedia Commons, CC BY-SA
+    3.0 (an F-16I's two pilots under the raised canopy, from its right side: the actuator's body and rod),
+    https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen,_January_2025._XV.jpg. Used only as a reference.
+[^iraqf16d]: Senior Airman Jordan Castelan, U.S. Air Force, "Iraqi F-16 (3).JPG", Wikimedia Commons, public domain
+    (an Iraqi F-16D, the front cockpit from ahead and left with the canopy up: the actuator's body and rod),
+    https://commons.wikimedia.org/wiki/File:Iraqi_F-16_(3).JPG. Used only as a reference.
