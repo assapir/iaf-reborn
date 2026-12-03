@@ -576,6 +576,13 @@ func cockpit_mouse_look() -> bool:
 	return true
 
 
+## The head turns 155° each side at most: a strapped pilot's neck, eyes and torso twist (the user, 2026-12-03: "why I
+## can do 360 with my head via the mouse?"; docs/views.md §4.4). The mouse, the keys, the hat, the snap views and the
+## padlock stop there.
+func head_yaw_max() -> float:
+	return deg_to_rad(155.0)
+
+
 ## The pilot's legs and hands seen looking down in the 3D cockpit (the user, 2026-11-09: "one can look on his own
 ## belly or something"; modern-iaf/docs/cockpit.md §5.3).
 func cockpit_pilot_body() -> bool:

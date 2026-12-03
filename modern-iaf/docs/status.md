@@ -1073,6 +1073,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   to turn the head, double right-click to centre it; the wheel zooms from the wide view through the true size to a
   narrow 20° view for reading the MFDs. The left button stays on the switches. No head lean with the mouse
   ([cockpit.md](cockpit.md) §2). `test_sim_look.gd`.
+- **Head yaw limit (2026-12-03):** the mouse, the snap views and the padlock turn the head at most 155° to each side
+  (docs/views.md §4.4); the 1998 game's head turns all the way round. `test_head_limit.gd`.
 - **The HUD stays on its glass (2026-11-11, the Mac play test's finding 10):** looking down or aside at the dash the
   HUD's symbols stay on the combiner glass while any of it is on the screen; the DASH takes over only once the glass
   is out of view ([cockpit.md](cockpit.md) §4, docs/cockpit.md "3D cockpit").

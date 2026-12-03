@@ -2423,6 +2423,7 @@ func _fit_model_to_flight() -> void:
 
 ## The cockpit seen from inside the player's jet (_spawn_player's aircraft): the cockpit-view model, the 3D cockpit.
 func _spawn_cockpit() -> void:
+	views.yaw_max = Settings.head_yaw_max()  # the head's yaw limit (views.gd head_yaw), with or without a jet model
 	if aircraft == null:
 		return
 	# Seen from the cockpit (FUN_004d9d70 → FUN_004da060: display slot 4 = model [8], the *_BC.X, with the crew's

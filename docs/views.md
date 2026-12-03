@@ -300,6 +300,23 @@ Numpad snap keys turn the orbit: 8 / 2 pitch, 6 / 4 heading. F2 and 1 / 3 / 7 / 
   in the cockpit-view model at the eye, 85° across, looking 12° down, zoomed by + / − to its true size (the screen's size and a 0.6 m
   viewing distance); free look reaches 60° down (`views.gd` `pitch_min`); hat down and Numpad 2 look 20° down at the
   panel instead of back (F2 still looks back) (`SNAP_DOWN_3D`, the user's 2026-11-08); the other snap views are unchanged; padlock puts the camera axis on its target (Padlock above); the helmet display's centre is the camera axis, not (320, 220).
+* **Head yaw limit** (Modern IAF; `Settings.head_yaw_max()`, `views.gd` `yaw_max` and `head_yaw`): the head turns at most
+  155° each side of the nose. The mouse look, the pan keys and hat, the snap views and the padlock all stop there; more
+  input in the same direction holds the head at the stop, and a recentre (double right-click, F1) works as before. A
+  padlocked target in the 50° gap behind holds the head at the stop on its side, and within 10° of dead astern at the
+  stop the head is already on (`PADLOCK_TAIL`), so a target crossing the tail does not swing it. The 1998 game keeps the
+  original's unlimited yaw (base `Settings`: INF). The figure adds three parts:
+  * the neck turns about 72–73° each side (measured on 214 NASA astronaut candidates)[^hidh];
+  * the eyes turn about 35° more in their sockets (inferred);
+  * the torso twists about 45–50° against the harness with the inertia reel unlocked (inferred).
+
+  That gives about 150–160°; 155° is the middle. The limit is one value for every jet: all three cockpits' eyes sit on
+  the jet's centreline. Pitch keeps its limits (−60°…+85°, the 3D cockpit's camera 12° below the head).
+  `modern-iaf/tests/test_head_limit.gd`.
 * **EO camera** (slot 1, type 0xb): a SubViewport camera for the FLIR pod and the TV weapons, riding a launched one
   (terrain_view.gd `_update_eo_view`). The pages and the full-screen weapon MFD (Z): docs/mfd.md "FLIR (6), TV (5)"
   and "Full-screen weapon MFD".
+
+[^hidh]: NASA, *Human Integration Design Handbook* (NASA/SP-2010-3407/REV1, 2014), Appendix B, Table 2 "Joint
+    Movement Ranges for Males and Females": neck rotation right 73°, left 72° (data from NASA-JSC, 1979–1980).
+    <https://www.nasa.gov/sites/default/files/atoms/files/human_integration_design_handbook_revision_1.pdf>

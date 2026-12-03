@@ -72,7 +72,9 @@ lights and the lit labels at night); the panel's night art is not used.
   pointer stayed hidden after a look). A release the view does not see (a control under the pointer took it, the
   window lost the focus) and a pause or menu end the look too (`terrain_view.gd` `_look`).
   `Settings.cockpit_mouse_look()`: true in the sim; in the original game the right drag turns the external views only.
-- **Free look:** the hat and the mouse turn the head, down to 60° (the panel and consoles).
+- **Free look:** the hat and the mouse turn the head, down to 60° (the panel and consoles) and at most 155° to each
+  side: as far as a strapped pilot's neck, eyes and torso twist reach (the user, 2026-12-03: "why I can do 360
+  with my head via the mouse?"; `Settings.head_yaw_max()`, docs/views.md §4.4). The padlock stops there too.
 - **The F-key and Numpad snap views** (F2 back, Numpad 1–9, Alt + 1–9 in the laptop map of front-end.md §9.1; docs/views.md §2) are head poses: the head turns to the
   snap's yaw and pitch while the key is held, and the 3D cockpit turns with it. No 2D panel pans.
 

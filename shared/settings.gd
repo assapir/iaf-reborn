@@ -1474,6 +1474,12 @@ func cockpit_mouse_look() -> bool:
 	return false
 
 
+## The cockpit head's yaw limit each side (rad, views.gd yaw_max): INF, the original's free look turns all the way round
+## (FUN_00582370 has no yaw limit). Modern IAF stops it where a strapped pilot can look (docs/views.md §4.4).
+func head_yaw_max() -> float:
+	return INF
+
+
 ## The pilot's body in the 3D cockpit (shared/cockpit/cockpit3d.gd, <model>_pilot.glb): looking down shows the legs on
 ## the rudder pedals and the hands on the stick and throttle (modern-iaf/docs/cockpit.md §5.3). Modern IAF. The original
 ## game's 3D cockpit shows no body: looking down sees the seat and the floor.

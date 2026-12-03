@@ -715,7 +715,8 @@ Ctrl + X and View from the weapon on F2.
 **One head-look set.** The sim's head look is the snap views (records 28–36: the numpad, Option + 1–9 on the laptop
 map; the hat sends the same views in its eight directions) and the mouse (the right button held). The 1998 game's duplicates are empty slots in
 the sim's table: F2 rear view (record 74, the same as Look back) and the free look on Shift + the numpad and Shift + the
-arrows (records 86–93). The 1998 game keeps all of them.
+arrows (records 86–93). The 1998 game keeps all of them. Every head look stops at 155° to each side
+([cockpit.md](cockpit.md) §2); the 1998 game's turns all the way round.
 
 **The switch keys (2026-11-18).** These commands are records of the table, listed and rebound as
 any other: Speedbrakes open (hold) and Speedbrakes close (B, Shift + B: the SPD BRK switch,

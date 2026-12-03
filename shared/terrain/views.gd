@@ -24,6 +24,7 @@ const ZOOM_RATE := 60.0  # 0x610e1c: orbit distance m/s
 const HEAD_PITCH_MIN := -0.20944  # 0x610e5c (−12°)
 const HEAD_PITCH_MAX := 1.48353  # 0x610e58 (85°)
 const PADLOCK_DEAD := 0.0872665  # 0x610e98 (5°)
+const PADLOCK_TAIL := 0.1745329  # ours, the yaw limit: 10° either side of dead astern keeps the head's side
 const TRAIL_SAMPLES := 100
 const ORBIT_DMIN_CAP := 1500.0  # 0x610f50
 const SWOOP_BASE := 0.3  # 0x610e94
@@ -67,6 +68,10 @@ var head := Vector2.ZERO
 ## so the pilot can look down at the panel the 3D cockpit draws at its true size.
 var pitch_min := HEAD_PITCH_MIN
 const HEAD_PITCH_MIN_3D := -1.0471976  # −60°
+## The head's yaw limit each side (rad): INF, the original's free look, wraps all the way round; Modern IAF's
+## Settings.head_yaw_max() stops it where a strapped pilot's head, eyes and torso reach (docs/views.md §4.4). Every
+## head input goes through head_yaw(): the mouse, the pan keys and hat, the snap views and the padlock.
+var yaw_max := INF
 ## Ours, the 3D cockpit: the head moved off the seat's eye by the lean keys (Modern IAF's keys.json, command 204: Shift
 ## + arrows lean left / right / forward / back, Shift + Page Up / Page Down raise / lower the head), m in the jet's
 ## frame (x right, y up, z aft). While a key is held the head eases to that side's LEAN_MIN / LEAN_MAX in about LEAN_S
@@ -128,6 +133,11 @@ func cockpit_drawn() -> bool:
 
 func hud_only() -> bool:
 	return snap == null and type == HUD_ONLY
+
+
+## `x` as a head yaw: wrapped to ±π, or held within ±yaw_max.
+func head_yaw(x: float) -> float:
+	return wrapf(x, -PI, PI) if yaw_max >= PI else clampf(x, -yaw_max, yaw_max)
 
 
 ## The head angles the cockpit is panned by (slot 2 while a snap is held).
@@ -311,7 +321,7 @@ func look_by(d: Vector2) -> void:
 	_ret = {}
 	_pan_rate = Vector2.ZERO
 	type = FREE_LOOK
-	_pan_from = Vector2(wrapf(h.x + d.x, -PI, PI), clampf(h.y + d.y, pitch_min, HEAD_PITCH_MAX))
+	_pan_from = Vector2(head_yaw(h.x + d.x), clampf(h.y + d.y, pitch_min, HEAD_PITCH_MAX))
 	_pan_t0 = now
 	head = _pan_from
 
@@ -329,6 +339,8 @@ func snap_key(angle: int, digit := 2) -> void:
 		snap = SNAP_DOWN_3D
 		return
 	snap = SNAPS.get(angle) if angle >= 0 else null
+	if snap != null and yaw_max < PI:
+		snap = Vector2(head_yaw(snap.x), snap.y)
 
 
 # --- per frame -----------------------------------------------------------------------------------
@@ -351,7 +363,7 @@ func _free_look_head() -> Vector2:
 	var dt := now - _pan_t0
 	var f := 2.0 * dt * (1.0 - pow(0.9, dt))
 	var h := _pan_from + _pan_rate * f
-	h.x = wrapf(h.x, -PI, PI)
+	h.x = head_yaw(h.x)
 	h.y = clampf(h.y, pitch_min, HEAD_PITCH_MAX)
 	return h
 
@@ -391,6 +403,15 @@ func _padlock_step(dt: float) -> void:
 	elif padlock_raise != 0.0:
 		pitch = clampf(el + padlock_raise, HEAD_PITCH_MIN, PI / 2.0 + padlock_raise)
 	var k := pow(0.9, 10.0 * dt)
+	if yaw_max < PI:
+		# A limited head eases toward the target round the front, never through the back: a target in the gap behind
+		# holds it at the stop on the target's side, and within PADLOCK_TAIL of dead astern at the stop it is already
+		# on, so a target across the tail does not swing it from side to side.
+		if absf(yaw) > yaw_max:
+			var side := signf(head.x) if absf(yaw) > PI - PADLOCK_TAIL and head.x != 0.0 else signf(yaw)
+			yaw = yaw_max * side
+		head = Vector2(yaw - (yaw - head.x) * k, pitch - (pitch - head.y) * k)
+		return
 	head = Vector2(yaw - wrapf(yaw - head.x, -PI, PI) * k, pitch - (pitch - head.y) * k)
 
 
