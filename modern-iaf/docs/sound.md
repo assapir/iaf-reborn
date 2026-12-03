@@ -358,6 +358,29 @@ that plays its own click (the ICP's keys) plays only that one. The 1998 game's c
 original exe's clicks.
 `modern-iaf/tests/test_one_click.gd` checks a start-up key (Ctrl + B) and the INS knob sound once.
 
+### 1.12 The music
+The sim has its own music, approved by the user on 3 December 2026 (Approvals A152): a main theme and a short sting,
+both in `modern-iaf/data/music/`.
+- **The theme** (`theme.ogg`, 3:44, Ogg Vorbis 48 kHz stereo) loops in the front end on every screen: the Hangar,
+  the missions, the briefing, Arming, Preferences, the Debrief, the Pilot log. The file is a seamless loop, its seam
+  at its start and end, so Godot repeats it with no gap (`AudioStreamOggVorbis.loop`).
+- **The sting** (`sting.ogg`, 12 s) plays once at the start, as the splash gives way to the Hangar
+  ([front-end.md](front-end.md), the intro); the theme follows when it ends; Fly during the sting fades it out. A `--mission` start plays neither.
+- **Fly** fades the music out over 6 s and stops it, as the 1998 game fades its menu music when a mission loads
+  (FUN_004edec0, `shared/audio/menu_music.gd`). Back in the front end, the theme starts again from its start.
+  The pause menu over a frozen flight plays no music.
+- **Level:** the music plays on the Master bus at the stored music volume (`Settings.music_volume`, 1.0 by default),
+  silent with Mute; the Sound page's Mute switch silences it at once. The Sound page has no music slider.
+- **Code:** `modern-iaf/menu/music.gd` (the player sits on the tree's root, so the fade outlives the front end) over
+  `shared/audio/menu_music.gd`, which the 1998 game's front end and credits roll use for the same level and fade.
+- **Made by** `tools/iaf-2026/music/theme.py` from our own MIDI (`theme.mid`, `sting.mid` beside it), rendered with
+  FluidSynth and the FluidR3_GM SoundFont (Frank Wen, MIT), with synthesised booms, risers and a sub pulse, a
+  convolution hall, mastered to −14 LUFS. Key D minor, 135 BPM, 126 bars; its header gives the form and the
+  setup. The research behind it (other flight games' menu themes, how ours differs): [research/theme-music.md](research/theme-music.md). `python3 -I theme.py OUT [sting]` remakes both (or the sting only, bit for bit); `measure.sh` gives their
+  loudness and waveform pictures.
+- **Licence:** our own work, CC BY-SA 4.0 (`modern-iaf/data/music/LICENCE.txt`). The game ships the rendered audio,
+  not the SoundFont.
+
 ## 2. Earlier voice chains (2–8 November 2026, replaced)
 E1b (2 November) and E1c (3–8 November) made the voices with Piper text to speech and its `radio_voice.py`
 (removed on 9 November; in the history). The user's verdict of 3 November on them: Betty was not intense like the real
@@ -787,6 +810,8 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
   am_michael, am_puck, am_fenrir, am_eric and am_onyx;
   trained on public-domain, permissively licensed and synthetic speech and on Koniwa tnc (CC BY 3.0) and SIWIS
   (CC BY 4.0).
+- **Music:** the main theme and the sting, our own music (CC BY-SA 4.0), played by the FluidR3_GM SoundFont by
+  Frank Wen (MIT) (§1.12).
 - **Hebrew voices** (machine-generated speech): BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS): the code and weights
   MIT (© 2025 Blue), the RenikudPlus G2P Apache-2.0, the voices david, ariel, jonathan, yael, lily, shira and tamar
   CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M (fine-tuned from
@@ -820,6 +845,9 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
   model off, the category buses only.
 - `modern-iaf/tests/test_m0_boot.gd`: every row's clip and every particle's clip of the compiled tables opens in Godot
   as Ogg Vorbis, and `KCH2.WAV`, `EndWorld.wav`, `cock_g_02.wav` open their ogg (2026-11-03).
+- `modern-iaf/tests/test_music.gd`: the sting on the start, then the theme looped on the Master bus from the root's
+  player; the other screens keep it on; Fly fades it out and the flight has it stopped; back in the front end it plays
+  again (2026-12-03).
 - `modern-iaf/tests/test_radio_calls.gd`: the pilot's start-up call in one clip, framed by the keys, the gap, then
   the tower; the band's two lines in that order; the taxi greeting by the sim's table at 04, 08, 14, 16, 20 and
   23 h (2026-11-12).

@@ -21,7 +21,9 @@ in the normal text, then the Hebrew lockup with "הזרוע הארוכה — ב�
 `application/boot_splash/image`, `branding/splash.png`, scaled to the window keeping its shape). The front end then
 draws the same splash (`front_end.gd splash`, `_loading_line`) before it builds the first screen, so the window keeps
 showing it while the build and the first screen's shader compiles hold the main loop (about 3.5 s on the laptop's first
-start; a Mac compiles shaders about ten times slower, §7); the Hangar then takes its place.
+start; a Mac compiles shaders about ten times slower, §7); the Hangar then takes its place. The sim's sting plays
+once as the splash gives way to the Hangar, then the main theme loops on every screen of the front end until Fly fades it out
+([sound.md](sound.md) §1.12).
 `modern-iaf/tests/_splash_shot.gd` draws `branding/splash.png` from the front end's splash: run it again when the logo,
 the line or the theme changes.
 

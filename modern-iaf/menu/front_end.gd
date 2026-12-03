@@ -27,6 +27,7 @@ const FreeCombatPage := preload("res://menu/free_combat_page.gd")
 const MissionList := preload("res://shared/mission/mission_list.gd")
 const Turntable := preload("res://shared/aircraft/turntable.gd")
 const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
+const Music := preload("res://menu/music.gd")
 
 ## The settings file Export offers to write (Settings → footer, FileExport).
 const SETTINGS_FILE := "modern-iaf-settings.cfg"
@@ -253,6 +254,8 @@ func _ready() -> void:
 		await _loading_line()
 		if start_args(OS.get_cmdline_user_args()):
 			return
+		Music.sting()  # on the start's splash; the theme follows it
+	Music.theme()
 	if Settings.flown_sortie > 0:
 		var id := Settings.flown_sortie
 		Settings.flown_sortie = 0
@@ -1437,6 +1440,7 @@ func _page_free() -> void:
 func fly_free() -> void:
 	if missions.is_empty() or FreeCombatPage.refusal(self) != "":
 		return
+	Music.fade()
 	var fc: Dictionary = FreeCombatPage.picks(self)
 	fc.seed = randi()
 	fc.area = Fly.free_area(fc.home, fc.seed)
@@ -1643,6 +1647,7 @@ func fly_mission(m: Dictionary) -> void:
 	# over the maximum weight) is never flown.
 	if bool(arming(m, mission_loadout(m)).get("blocked", false)):
 		return
+	Music.fade()
 	if Fly.prepare(int(m.menu_id)):
 		TerrainPreload.fly(get_tree())
 	else:
@@ -2395,6 +2400,7 @@ func _set_pref(key: String, value: Variant) -> void:
 	_after_change(key)
 	if key in ["engine_volume", "sfx_volume", "speech_volume", "mute"]:
 		SoundBuses.apply()
+		Music.apply()
 	if SAMPLES.has(key):
 		play_sample(key)
 	if key == "language":

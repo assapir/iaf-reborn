@@ -8,6 +8,7 @@ extends Control
 signal finished
 
 const Img := preload("res://shared/util/img.gd")
+const MenuMusic := preload("res://shared/audio/menu_music.gd")
 const Layers := preload("res://shared/terrain/imagery_layers.gd")
 const Scenery := preload("res://shared/terrain/scenery.gd")
 const W := 640.0
@@ -77,9 +78,7 @@ func _ready() -> void:
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		s.loop_end = int(s.get_length() * s.mix_rate)
 		music.stream = s
-		music.volume_db = (
-			-80.0 if Settings.mute or Settings.music_volume <= 0.0 else linear_to_db(Settings.music_volume)
-		)
+		music.volume_db = MenuMusic.volume_db(Settings.music_volume, Settings.mute)
 		music.play()
 	# WM_SETCURSOR (FUN_004e81d0): no cursor over the roll.
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN

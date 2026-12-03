@@ -1,0 +1,13 @@
+Modern IAF's music: the main theme (theme.ogg, the front end's loop) and the sting (sting.ogg, the start).
+
+Our own work, by the Modern IAF project (github.com/assapir/iaf-reborn), 2026.
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Played by the FluidR3_GM SoundFont by Frank Wen (MIT licence): the instruments the score is rendered with. The game
+ships only the rendered audio, not the SoundFont.
+
+Made by tools/iaf-2026/music/theme.py from its own MIDI (theme.mid, sting.mid beside it); modern-iaf/docs/sound.md §1.12.
+
+FluidR3_GM: Copyright (c) 2000-2002, 2008 Frank Wen, MIT licence (the Debian / Arch package fluid-soundfont,
+https://tracker.debian.org/pkg/fluid-soundfont).

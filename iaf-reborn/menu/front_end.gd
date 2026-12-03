@@ -165,6 +165,7 @@ const ImageryLayers := preload("res://shared/terrain/imagery_layers.gd")
 const Scenery := preload("res://shared/terrain/scenery.gd")
 const PrefChoices := preload("res://shared/util/pref_choices.gd")
 const FileExport := preload("res://shared/util/file_export.gd")
+const MenuMusic := preload("res://shared/audio/menu_music.gd")
 
 ## Our own "Extras" tab (not in the original): directly below Gameplay at the panel's spacing
 ## (44 px). Drawn from the pPref art: the band holding the Gameplay button (panel coordinates, inside
@@ -655,7 +656,7 @@ static func _looped(s: AudioStreamWAV) -> AudioStreamWAV:
 func _apply_music_volume() -> void:
 	var w: Dictionary = pref_work if screen == "pref" else {}
 	var vol: float = w.get("music_volume", Settings.music_volume)
-	music.volume_db = -80.0 if w.get("mute", Settings.mute) or vol <= 0.0 else linear_to_db(vol)
+	music.volume_db = MenuMusic.volume_db(vol, w.get("mute", Settings.mute))
 
 
 # --- screen model -----------------------------------------------------------------------
@@ -2662,9 +2663,7 @@ func _load_mission() -> void:
 	loading = true
 	tsd_return = screen
 	_reset_tsd_checks()
-	var fade := create_tween()
-	fade.tween_property(music, "volume_db", -60.0, 6.0)
-	fade.tween_callback(music.stop)
+	MenuMusic.fade_out(music)
 	for i in 3:
 		await get_tree().process_frame
 	if Settings.mission_id >= 400 and Settings.mission_id <= 499:

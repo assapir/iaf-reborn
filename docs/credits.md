@@ -214,6 +214,12 @@ licensed and synthetic speech, plus two CC BY sets it names: Koniwa `tnc` (CC BY
 Apache-2.0; the voices david, ariel, jonathan, yael, lily, shira and tamar CC BY 4.0, from speakers of LibriTTS-R by
 Y. Koizumi et al.; the vocoder BigScience OpenRAIL-M, fine-tuned from Supertone's Supertonic-3), made once by
 `iaf-sim voices --he` and kept in `modern-iaf/data/sounds/he/` (modern-iaf/docs/sound.md §3.1). The lines the sim's setup wizard (item A3) and its credits roll need: modern-iaf/docs/sound.md §6.
+The sim's music (`modern-iaf/data/music/`, modern-iaf/docs/sound.md §1.12), the main theme and the sting, is our own
+work under CC BY-SA 4.0[^ccbysa] (`modern-iaf/data/music/LICENCE.txt`), made by `tools/iaf-2026/music/theme.py` from our
+own MIDI. It is played by the FluidR3_GM SoundFont by Frank Wen (Copyright (c) 2000-2002, 2008 Frank Wen, MIT)[^fluidr3]:
+the game ships only the rendered audio, not the SoundFont. The sim's setup wizard and Credits page list both
+(`shared/credits.json` `sim`: "Modern IAF music", "FluidR3_GM"); the original game's Attributions and credits roll
+list them as "Music (Modern IAF)".
 The sim's terrain (`iaf-sim terrain`, modern-iaf/docs/terrain.md) is converted from the Copernicus DEM GLO-30
 (Copernicus WorldDEM-30 licence[^cop-dem]), the ESA WorldCover 2021 Sentinel-2 composite (credited as "ESA WorldCover Sentinel-2", CC BY 4.0) and the Survey of
 Israel 2015 photo (data.gov.il). The DEM's licence asks for two lines verbatim, which the sim's setup wizard (item A3)
@@ -324,3 +330,5 @@ are Heebo (§ Modern IAF's font) set as paths; the roundel is a ring and a six-p
 [^krilla]: krilla, a PDF library: https://github.com/LaurenzV/krilla
 [^rustybuzz]: rustybuzz, a HarfBuzz port to Rust: https://github.com/harfbuzz/rustybuzz
 [^noto]: Noto Sans Mono, the Noto Project: https://github.com/notofonts/latin-greek-cyrillic
+[^ccbysa]: Creative Commons, "Attribution-ShareAlike 4.0 International": https://creativecommons.org/licenses/by-sa/4.0/
+[^fluidr3]: fluid-soundfont, the FluidR3_GM SoundFont's package and its MIT licence: https://tracker.debian.org/pkg/fluid-soundfont
