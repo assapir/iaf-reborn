@@ -59,8 +59,12 @@ const TURN_MS := 2.5
 const TURN_M := 70.0
 const REACH_M := 6.0
 const LOOK_M := 12.0
-## The clock in the black between shots (the taxi to the holding point).
+## The clock in the black between shots (the line-up).
 const FAST := 4.0
+## The clock in the black through a wait (the IPP's run-up, the crank, the self test, the canopy, the INS) and the taxi
+## to the holding point: the game's time compression (terrain_view.gd _set_time_factor: the flight model in steps of
+## a 30th of a second), fewer frames to write.
+const WAIT_FAST := 16
 ## The pitch it raises the nose to on the wheels at ROTATE_RATE deg/s (a normal rotation, held by
 ## the stick in proportion: no overshoot), the tail strike's pitch (crates/iaf-flight aircraft.rs landing_limits), the
 ## pitch held in the climb. The rotation's speed is the jet's (JETS); the tail strike's pitch is the airframe's
@@ -85,6 +89,8 @@ const READ := {
 ## An item's shot: a move every ACT_EVERY frames, the shot held HOLD s after the card ticks it.
 const ACT_EVERY := 12
 const HOLD := 1.0
+## The frames the 3D is drawn under the black before a shot (the exposure and the temporal filters settled).
+const WARM := 6
 ## A close-up's lens: at least LOOK_MIN_DEG across, its controls over LOOK_FILL of the picture's width.
 const LOOK_MIN_DEG := 24.0
 const LOOK_FILL := 0.6
@@ -92,6 +98,8 @@ const LOOK_FILL := 0.6
 ## The picture rendered at this many times the film's 1080 x 1920 (STARTUP_SCALE; the cut scales it down: every
 ## pixel of the film the mean of _scale² rendered ones, no shimmer on the fine cockpit and ground textures).
 var _scale := maxf(1.0, float(OS.get_environment("STARTUP_SCALE")))
+## The shots drawn (STARTUP_SHOTS "first-last"; empty: all).
+var _shots: Array = []
 var _jet: Dictionary = JETS[OS.get_environment("STARTUP_JET") if OS.get_environment("STARTUP_JET") in JETS else "f16i"]
 var _f35: bool = _jet.f35
 ## The sim time the IPP switch went on: the F-35I's IPP runs up from it, and its 90 s self test (start.rs ready_s)
@@ -111,6 +119,9 @@ func run() -> void:
 		check(false, "needs a window")
 		return
 	await require_data()
+	var r := OS.get_environment("STARTUP_SHOTS").split("-", false)
+	if r.size() == 2:
+		_shots = range(int(r[0]), int(r[1]) + 1)
 	_fly = load("res://flight/fly.gd")
 	for x in OS.get_environment("PROMO_SHOTS").split(",", false):
 		_want.append(int(x))
@@ -140,6 +151,7 @@ func run() -> void:
 	_black.color = Color.BLACK
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	top.add_child(_black)
+	root.disable_3d = true  # until the first shot (_shot)
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
 	RenderingServer.frame_pre_draw.connect(_log_sounds)
 	RenderingServer.frame_pre_draw.connect(_unlit)
@@ -246,11 +258,12 @@ func _startup() -> void:
 	)
 	tv.views.snap = null
 	_view(false)
-	Engine.time_scale = FAST
-	while not taxi.done:
-		taxi.step()
-		await process_frame
-	Engine.time_scale = 1.0
+	await _fast(
+		func():
+			taxi.step()
+			return taxi.done,
+		900.0
+	)
 	# BEFORE TAKEOFF at the holding point, then the line-up call.
 	for it: Dictionary in _items(["taxi", "before_takeoff"]):
 		await _item(it, w, fwd, right, up)
@@ -352,11 +365,40 @@ func _startup() -> void:
 	check(true, "the take done")
 
 
-## Films the next shot (_film) after its line for the cut: "SHOT <n> <kind> <what>".
+## `cond` waited for (at most `s` of sim time) on the WAIT_FAST clock.
+func _fast(cond: Callable, s: float) -> void:
+	tv._set_time_factor(WAIT_FAST)
+	await _until(cond, s)
+	tv._set_time_factor(1)
+
+
+## Films the next shot (_film) after its line for the cut: "SHOT <n> <kind> <what>". The 3D drawn only in a drawn shot:
+## the black between shots and a shot outside STARTUP_SHOTS ("BLIND <n>": worked in the black, the cut leaves it out)
+## cost a frame of 2D only; the 3D comes on WARM frames before its shot (the camera at its place, the picture still
+## black). A take of STARTUP_SHOTS quits after its last shot.
 func _shot(kind: String, what: String, cam: Callable, each := Callable(), secs := 2.0) -> void:
 	_n += 1
 	print("SHOT %d %s %s" % [_n, kind, what])
-	await _film(_n, cam, each, secs)
+	print("WALL %d %d %d" % [_n, Engine.get_process_frames(), Time.get_ticks_msec()])
+	if _shots.is_empty() or _n in _shots:
+		_cam_fn = cam
+		root.disable_3d = false
+		await frames(WARM)
+		await _film(_n, cam, each, secs)
+	else:
+		print("BLIND %d" % _n)
+		await _film(_n, cam, _blind.bind(each), secs)
+	root.disable_3d = true
+	print("WALL %d %d %d" % [_n, Engine.get_process_frames(), Time.get_ticks_msec()])
+	if not _shots.is_empty() and _n >= _shots.max():
+		print("RESULT %s" % ("FAIL" if failures > 0 else "PASS"))
+		await _quit(1 if failures > 0 else 0)
+
+
+## _film's `each` for a shot left out of the take: the picture kept black, `each` worked.
+func _blind(i: int, each: Callable) -> bool:
+	_black.visible = true
+	return each.call(i) == true if each.is_valid() else false
 
 
 ## The HUD shot (the lens on the glass, the head swaying), the shot's `what` and length.
@@ -394,7 +436,7 @@ func _item(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vector3
 				await _look(["IPP"])
 				await _shot("item", what, Callable(), _working.bind(it), 3.0)
 				# The IPP up to speed in the black; the displays on its power 3 s later (start.rs warmup_s).
-				await _until(func(): return tv._sim_time > _ipp_t + IPP_S, 20.0)
+				await _fast(func(): return tv._sim_time > _ipp_t + IPP_S, 20.0)
 				_body(true)
 				_lens(0.0)
 				tv.views.snap = Vector2(0.0, deg_to_rad(-20.0))
@@ -418,9 +460,7 @@ func _item(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vector3
 				await _lightoff(w, fwd, right, up)
 				return
 			"selftest":  # the 90 s from the IPP on the fast clock in the black; its end on the panoramic display
-				Engine.time_scale = FAST
-				await _until(func(): return tv._sim_time > _ipp_t + 86.0, 150.0)
-				Engine.time_scale = 1.0
+				await _fast(func(): return tv._sim_time > _ipp_t + 86.0, 150.0)
 				_body(true)
 				_lens(0.0)
 				tv.views.snap = Vector2(0.0, deg_to_rad(-20.0))
@@ -476,14 +516,13 @@ func _item(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vector3
 			var side := func() -> Array:
 				return [w + fwd * 13.0 - right * 2.5 + up * 3.6, w + fwd * 4.0 + up * 2.0, 34.0]
 			await _shot("canopy", what, side, _at(8, _press_ev.bind(KEY_K, "canopy")), 5.0)
-			await fly(tv, 11.0)  # the canopy down (10 s) and locked
+			var t0: float = tv._sim_time
+			await _fast(func(): return tv._sim_time > t0 + 11.0, 20.0)  # the canopy down (10 s) and locked
 			_view(true)
 			return
 		"ins":
 			# The stored-heading alignment's 90 s in the black, on the fast clock.
-			Engine.time_scale = FAST
-			await _until(func(): return bool(tv.flight.ins_status()[2]), 150.0)
-			Engine.time_scale = 1.0
+			await _fast(func(): return bool(tv.flight.ins_status()[2]), 150.0)
 	var ctl: Array = it.get("control", [])
 	if ctl.is_empty():
 		ctl = READ.get(id, [])
@@ -511,7 +550,7 @@ func _lightoff(w: Vector3, fwd: Vector3, right: Vector3, up: Vector3) -> void:
 			_ev("lightoff")
 		return lit[0] >= 0.0 and _shot_t > lit[0] + 2.5
 	if _f35:
-		await _until(func(): return String(tv.flight.state().get("start_phase", "")) == "light-off", 40.0)
+		await _fast(func(): return String(tv.flight.state().get("start_phase", "")) == "light-off", 40.0)
 	await fly(tv, 1.5)  # the light-off comes 5 s after the fuel on
 	await _shot("lightoff", "the light-off, low ahead of the intake", intake, light, 10.0)
 	_view(true)
