@@ -49,12 +49,13 @@ the §1 type-code tables stay for the 1998 jets.
 
 | id | plane | base | holds |
 |---|---|---|---|
-| `f16` | F-16D Barak, the 1998 F-16 (type 100) | — | the F-16 family's base: `original_model`, `cockpit_3d`, `hud_3d` |
-| `f16i` | F-16I Sufa | `f16` | Jet list name, flight-model type, model, radar, stations, Arming art, guide, TSD label, 3D HUD, MFD colours |
+| `f16` | F-16D Barak, the 1998 F-16 (type 100) | — | the F-16 family's base: `original_model`, `cockpit_3d`, `hud_3d`, `drag_chute`, `gear_limit`, `tail_strike`, `cg_aft_m`, `canopy_deg`, `rcs`, `receptacle`, `course` |
+| `f16i` | F-16I Sufa | `f16` | Jet list name, flight-model type, `sixdof`, model, radar, stations, Arming art, guide, TSD label, info tag, 3D HUD and its tint, MFD colours, `ews`, `jammer`, `course` |
 | `f15` | F-15C Baz, the 1998 F-15 (type 110) | — | the F-15 family's base: `original_model` |
-| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, model, radar range, gun rounds, stations, Arming art, guide, TSD label, info tag |
-| `f35i` | F-35I Adir | — | Jet list name, cockpit, 3D cockpit, HUD, voice, radar, gun, built-in FLIR, stations, Arming art, `flyable` |
-| `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |
+| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
+| `f35i` | F-35I Adir | — | Jet list name, `flyable`, `sixdof`, cockpit, 3D cockpit, HUD, voice, radar, `ews`, gun, built-in FLIR, fly-by-wire, engine spool, goggles, stations, Arming art, and the 6-DoF, radar-signature, jammer, refuelling and course fields |
+| `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, `engines`, gun rounds, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |
+| `eitam` | Eitam (G550 CAEW), Modern IAF's AI airborne early warning aircraft (type 1021) | — | flight-model type, `sixdof`, `engines`, model, `rcs`, `flyable` false (docs/ai.md) |
 
 **How the game reads a definition**
 - `crates/iaf-flight/src/airframe.rs` builds the files into the crate (the `FILES` list) and resolves the bases.
@@ -68,6 +69,7 @@ the §1 type-code tables stay for the 1998 jets.
   - 110 → `f15`, or `f15i` with Extras "F-15 version" on Ra'am;
   - 1000 → `f35i` (the Extras "F-35I replaces" slot flies type 1000);
   - 1020 → `mig29a` (Modern IAF's AI MiG-29A; the 1998 MiG-29, 180, keeps its tables);
+  - 1021 → `eitam` (Modern IAF's AI Eitam);
   - every other type → none: its tables decide.
 - Rust reads the struct's typed fields (`airframe::get(id)?.radar`). GDScript asks `Settings.airframe(type_code)`
   (through `IafAirframe`): a Dictionary of the struct, with only the fields the definition holds. Each reader takes
@@ -88,7 +90,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `fm` | `data_set::variant` | the flight-model type (`data_set.rs` `TYPES` / `REAL` row) |
 | `original_model`, `model` | `airframe::model_for`, `gltf.gd` `detailed` | `model` is drawn in place of the family's 1998 model file `original_model`, with Models on Original too |
 | `voice` {`betty` (bool), `real`, `real_betty`} | `flight_sounds.gd` `has_betty`, `real_voice`, `betty_set` | the voice warnings, the Real HUD's calls, Extras "Real Betty"'s voice set (`vms`, `f15`, `tones`) |
-| `radar` {`row` (int), `km`, `ai_nm` (numbers)} | `radar.gd`, `real_weapons.gd` `radar_nm`, `combat.gd` `sensor_nm` | the radar table row, the Real range, the AI's sensor range |
+| `radar` {`row` (int), `km`, `ai_nm` (numbers), `fcr` {`sam_tracks`}, `auto` (bool)} | `radar.gd`, `real_weapons.gd` `radar_nm`, `combat.gd` `sensor_nm`, `iaf_avionics::radar` `Fcr` | the radar table row, the Real range, the AI's sensor range; `fcr` the real F-16 fire-control radar's controls and the targets its situation-awareness mode tracks (docs/radar.md §9); `auto` a radar with no switch, run by the mission systems (the F-35I; docs/radar.md §9.1) |
 | `gun_rounds` (int) | `real_weapons.gd` `gun_rounds` | the Real gun rounds |
 | `gun` ({rpm, muzzle, guns}) | `real_weapons.gd` `jet_gun` | the jet's own gun's rate and muzzle velocity, where the record it fires stands in |
 | `flir` (bool) | `player_weapons.gd` | a built-in FLIR |
@@ -110,7 +112,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `jammer` (`burn_through`) | `iaf_avionics::ecm` (via `air_defence.gd`, `radar.gd`, `ai_flights.gd`) | Modern IAF's self-protection jammer: the share of an enemy radar's reach against 5 m² inside which it still sees the jet while the jammer is on (the player's J key, an AI jet's tree); without it the jet jams no radar (ai.md §15.6) |
 | `receptacle` | `shared/ai/tanker.gd` | the air refuelling receptacle, `[forward, right, up]` m from the model's centre: a jet with one takes fuel from a tanker's boom (its door, the boom's contact); without it the jet does not refuel (modern-iaf/docs/research/air-refuelling.md §8.2) |
 | `receptacle_door` | `shared/aircraft/ar_door.gd` | how the receptacle's door is drawn open on the model: `slipway` (the F-16's: its aft end down into the fuselage; the default) or `up` (the F-35's: up about its aft edge) |
-| `ews` | `shared/weapons/ews.gd` | the modern F-16s' AIFF (`aiff`) and missile approach warning (`maw`), [modern-iaf/docs/ews.md](../modern-iaf/docs/ews.md) |
+| `ews` {`aiff`, `maw`, `combat_id`} (bools) | `shared/weapons/ews.gd` | the AIFF interrogator (`aiff`), the missile approach warning (`maw`) and the F-35I's combat ID on every track (`combat_id`, `iaf_avionics::aiff::combat_id`), [modern-iaf/docs/ews.md](../modern-iaf/docs/ews.md) |
 | `mfd` | `settings.gd` `real_mfd` | the F-16's real MFD formats |
 | `guide` | `reference.gd` `guide_name` | the pilot guide (`docs/guides/<guide>.md`) |
 | `course` (`empty_kg`, `takeoff_kt`, `final_aoa_deg`, `slow_kt`, `corner_kt`) | `iaf_tools::training` | Modern IAF's training course: the figures a lesson's graded items are measured against (the lift-off speed, the final's angle of attack, the slow flight's speed, the corner speed; [modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §16.6); a jet without it has those items ungraded |
@@ -152,10 +154,8 @@ share this code space:
 | | `REAL` | Real flight data (by name) | yes (§3) |
 | `crates/iaf-flight/src/spool.rs` | `ENGINES` | engine spool-up times (better physics `engine_spool`) | yes (§3) |
 | `crates/iaf-flight/src/params.rs` | `SECTIONS` | original code ↔ section | no (`TYPES` overrides it) |
-| `crates/iaf-tools/src/aircraft.rs` | `fm_section()` | type → section in converted descriptors | no (hand-written descriptor) |
 | `crates/iaf-flight/src/aircraft.rs` | `type_code == 100` (flaps) | F-16 flaps at one third | review |
-| | `fbw_departure && matches!(…, 100 \| 140)` | fly-by-wire deep stall | if fly-by-wire |
-| | `matches!(p.type_code, 100 \| 140 …)` | fly-by-wire: no spin | if fly-by-wire |
+| | `fly_by_wire()` | fly-by-wire: roll-rate command, deep stall, no spin | if fly-by-wire |
 | `shared/aircraft/aircraft_model.gd` | `delta_wing`, pitch mixer, `part_pose()` | per-type part signs (§2.3) | review |
 | `shared/audio/flight_sounds.gd` | `BETTY_TYPES` | voice warnings (also the RWR's and the damage voice) | if it has them |
 | `shared/weapons/real_weapons.gd` | `RADAR_KM`, `GUN_ROUNDS` | Real weapon data | yes (§5) |
@@ -235,7 +235,7 @@ Hand-set after the run:
   part's frame (`aircraft_model.gd` `_land_on_part`): the lamp and its beam ride on the part (the F-35I's on its nose
   gear's strut) and the beam keeps the jet's axis. Without it the F-16's spot is used, moved by the fin top.
 - `"internal_stations"` (optional, letters A..I, e.g. `"CDFG"`): bay stations. Their stores are drawn only while
-  the `Bay*` doors are half open; a release from one first opens the doors (0.5 s), then keeps them open 2 s (`player_weapons.gd` `_bay_wait`).
+  the `Bay*` doors are half open; a release from one first opens the doors (0.47 s), then keeps them open 2 s (`player_weapons.gd` `_bay_wait`).
 
 Edit afterwards if needed:
 - `scale` (5.0, the clump scale);
@@ -293,7 +293,8 @@ A new type is defined in code; it needs no install file:
 4. **Engine spool-up:** a row in `crates/iaf-flight/src/spool.rs` `ENGINES` (idle → military, military → idle,
    afterburner light-off and fill, seconds; better physics `engine_spool`, flight-model.md §10.2). Without a row
    the type keeps the original's instant thrust.
-5. **Fly-by-wire:** add the code to the no-spin and deep-stall cases of `crates/iaf-flight/src/aircraft.rs` (§1).
+5. **Fly-by-wire:** add the code to `fly_by_wire()` in `crates/iaf-flight/src/aircraft.rs` (§1), or set the
+   aircraft definition's `fly_by_wire`.
 6. **Test:** a reference row in `crates/iaf-flight/tests/validation.rs` (top speeds, ceiling, g).
 
 A jet new to the game has only Real numbers of its own. List it in `data_set.rs` `NO_ORIGINAL` and it flies its Real
@@ -378,11 +379,11 @@ Options:
     `boxes` = a base jet's station boxes, `points` = the stations on the front view, `title`, `base_art`);
   - a front view setup must make on the user's machine (a model that may not ship: the F-15I's, aircraft-models.md
     §6.7) is `arm.json`'s `front`, a path under `converted/` with its `points` in the `.json` beside it;
-  - `iaf-convert arm-extra <converted menu>/img <arm dir> <out png>` (run by `tools/setup-cli.sh`) composes the screen
+  - `iaf-convert arm-extra <converted menu>/img <arm dir> <out png>` (run by the setup pipeline,
+    `crates/iaf-setup/src/bodies.rs`) composes the screen
     on the user's machine: the background from the original jets' images (per pixel the darkest colour two of them
     agree on, which drops each jet and its lines; where fewer than four agree, the wings' height most jets share,
-    painted over from the background round it: a low percentile there left a ghost of the wings, changed
-    2026-11-02), the base jet's boxes and bottom band, our front view and leader lines;
+    painted over from the background round it; tried and dropped: a low percentile there left a ghost of the wings), the base jet's boxes and bottom band, our front view and leader lines;
   - the game draws the title (`arming.gd`), reads `arm.json` (`mission_weapons.gd` `_extra_jet`); a jet picked on
     the Jet list arms as itself (art, stations, default load; the allowed counts stay the mission jet's, as the
     original's `FUN_0058f110` / `FUN_004ef8a0`; the F-35I keeps its own) with its chosen load used in flight

@@ -375,23 +375,27 @@ a time (kept quirk).
 - Airborne / landed: the AI autopilot's TakeoffCL / StopPlaneCL flags (`ap_airborne`, `ap_landed`) in
   `ai_flights.gd`; the player's autopilot landing in `controls/autopilot.gd`. Crashed / kill: posted by
   `mission_runtime.gd` `_set_damage` (`4a9e70`).
-- Modern IAF only (the original game is unchanged): the towers are every section of the sim's own iaf.ibx
-  (`Settings.tower_bases`; empty here, so the ten names above with the first four talking); its radio menu
+- Modern IAF: the towers are every section of the sim's own iaf.ibx (`Settings.tower_bases`; empty in the original
+  game, so the ten names above with the first four talking, or all ten with Extras
+  "Real Betty", [sound.md](sound.md) §7); its radio menu
   (`radio.request`, `menu`, `runway`) answers start-up / taxi / line-up / take-off requests and keeps the tower quiet on the
-  ground otherwise; the menu lists every ground call on the ground and landing in the air, the next call marked (`IafTraining.radio_calls`, `next_call`,
-  modern-iaf/docs/training.md §8).
-- IAF 2026 only: joined particles. A particle key made of other keys joined by "+" (`ALPHA_T+,+HOLD_POS`) is one
+  ground otherwise; the menu lists every ground call on the ground and the landing and pattern calls in the air
+  (`IafTraining.radio_calls`); `IafTraining.next_call` tells a lesson which call comes next (modern-iaf/docs/training.md
+  §8).
+- Modern IAF: the AWACS contact calls stop once the Eitam is lost and, while an Eitam flies, cover only what its radar
+  sees; the radio menu's AWACS page asks the controller (`IafAwacs`, [ai.md](ai.md) §24).
+- Modern IAF, and the original game with Extras "Real Betty" ([sound.md](sound.md) §7): joined particles. A particle key made of other keys joined by "+" (`ALPHA_T+,+HOLD_POS`) is one
   clip said in one breath; `Radio.joined_wavs()` plays, for each run of a phrase's keys, the longest run that has
   such a clip in the language spoken (in Hebrew a callsign is always its own clip, modern-iaf/docs/sound.md §3.1),
   else the keys one by one. The text stays the parts' texts. The original's particle file holds no
-  joined key, so its phrases play part by part as before (modern-iaf/docs/sound.md §3).
-- Modern IAF only: keyed calls. With `Settings.radio_key_clicks()` (true in the sim) `say()` plays `key_on.ogg`
+  joined key, so its phrases play part by part (modern-iaf/docs/sound.md §3).
+- Modern IAF, and the original game with Extras "Real Betty": keyed calls. With `Settings.radio_key_clicks()` `say()` plays `key_on.ogg`
   before a phrase's clips and `key_off.ogg` after them: the press-to-talk click and the squelch tail
-  (modern-iaf/docs/sound.md §5.2). The original game plays the particles alone.
+  (modern-iaf/docs/sound.md §5.2). Otherwise the original game plays the particles alone.
 
 ## UNCERTAIN
 - The phrase channel queues, because the parts of one phrase must follow each other. Whether a new phrase waits for
-  or cuts a running one is not traced; here it queues. Mission voices (`_voice`) still replace each other.
+  or cuts a running one is not traced; here it queues. Mission voices (`terrain_view.gd` `mission_voice`) replace each other.
 - The hangar entry −1 (uninitialised memory) read as "no hangar".
 - The tower's object lists: the port tests the player and the mission's class-0x1c units (AI jets at their flight
   model positions and speeds, others standing) against the zones; static wrecks (state 4) still count.

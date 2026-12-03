@@ -16,7 +16,7 @@ F-16s, parked F-16s and the Reference viewer; the **F-16I Sufa** (§1.3, `f16i.g
 with the Extras switch "F-16 version" on Sufa, whatever Models says; the **F-15C** (§6), which setup makes on your machine from the
 FlightGear F-15 and which stands in for every F-15 the same way; the **F-15I Ra'am** (§6.7), made by the same step, for
 every F-15 with the Extras switch "F-15 version" on Ra'am; the **MiG-29** (§7), from the FlightGear MiG-29 9-12, for
-every MiG-29; and 16 **stores** (§5) on every jet that carries
+every MiG-29; and the detailed **stores** (§5) on every jet that carries
 them. Plans for more jets and stores: [graphics-research.md](graphics-research.md) §3.7 and §3.13.
 
 ## 1. The F-16D model
@@ -24,9 +24,9 @@ them. Plans for more jets and stores: [graphics-research.md](graphics-research.m
 | item | value |
 |---|---|
 | source | FlightGear F-16 (`github.com/NikolaiVChr/f16`), GPL-2.0-or-later; credits and changes in `shared/extra/models/f16/SOURCES.md` |
-| triangles | 56 240 (original: 7 200; 56 228 until 2026-11-09, before the pylons' caps, §1.5; 51 500 until 2026-11-08, before the full-detail headrest, helmets and smooth canopy bow, §1.4); runtime LODs cut far jets to a fraction |
+| triangles | 60 680 (original: 7 200); runtime LODs cut far jets to a fraction |
 | textures | livery, occlusion / roughness / metallic and normal maps at 2048²; the nozzle, cockpit, seat and pilot textures at 512 px or less; KTX2 inside the glb (about 110 MB in video memory as RGBA8) |
-| file size | 4.25 MB (2026-11-19: the fin repainted, §1.6) |
+| file size | 4.25 MB |
 | livery | IAF desert camouflage (FlightGear's own livery and pattern; its 101 Squadron art and tail number 547 painted over, the fin and rudder repainted as F-16D 034 of 109 Squadron wears them: tan, grey-green over the top, a sand dome at the root; the game draws each jet's squadron art and number, §1.6) in the Barak's colours measured on photographs: faded tan, sand and grey-green down to the strakes, light grey below, camouflaged stabilator tops; IAF wing roundels: one above each wing, one under each wing |
 | crew | two pilots on two ACES II seats under a two-seat canopy: two transparencies on one narrow near-black bow just behind the front seat's headrest, both cockpits open under the glass |
 | IAF features | the dorsal spine of Israel's F-16D Block 30 / 40 ("Brakeet"): the avionics hump, level from the canopy's rear edge to a box under the fin that ends round just aft of the nozzle, 0.25 m under the canopy's top, with its three vents; the fin and rudder stand on it |
@@ -203,9 +203,9 @@ unchanged. `util/gltf.gd` `detailed()` returns it for `f16_h.gltf` whenever the 
 
 | item | value |
 |---|---|
-| triangles | 57 580: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the seven nose fairings and the four tail-box fairings |
+| triangles | 62 020: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the seven nose fairings and the four tail-box fairings |
 | textures | as the F-16D's; the livery repainted by the Sufa layer (`sufa.py` `livery`) |
-| file size | 4.15 MB (KTX2) |
+| file size | 4.45 MB (KTX2) |
 
 The camouflage: on every texel within `SUFA_BODY_X` (1 m) of the centre line (fuselage, CFTs, spine, tail box) the
 colour of the `SUFA_BLOTCHES` polygon its (y, z) lies in, sand outside them (`side_weights`, soft over 2 cm), both
@@ -365,8 +365,7 @@ one of its own, never the player's, and no two the same. The model's texture hol
 Each mark is two decals (Godot `Decal`), one a side, projected onto the faces looking out on that side (`normal_fade`
 0.5), so the far side of the fin stays clear; the number reads front to back on the left side, as on the real jet. On
 a flying model (`AircraftModel.create`) the decals hang on its root frame, so they turn with it as it sits nose up on
-its wheels (§1.1); until 2026-11-19 they hung on the glTF instance and stayed level, so on the ground the fin's number
-stood about 0.2 m above its place. A mark with a `normal` is a quad on each side instead, 5 mm off the face and seen
+its wheels (§1.1). A mark with a `normal` is a quad on each side instead, 5 mm off the face and seen
 from outside only: a decal would draw on both sides of a one-surface fin, mirrored on the far one. A mark fades out
 from 1.2 km (`FADE`; a digit is under a pixel there). The digits are ours (`tools/f16/digits.py`, a rounded sans
 traced from 846's 8, 4 and 6; the other digits drawn in the same hand), in one atlas,
@@ -411,8 +410,8 @@ The Sufa's number stands on the fin in black and on each intake in dark blue, as
 reaches out 0.7 m at most, short of the chin pylon and the pod on it.
 
 The Barak wears its squadron's markings, by its number (`squadrons`; the user, 19 November 2026: "Fix the Barak
-problem. Make sure the tail art match"). Until then the player's Barak was 547 of 101 Squadron, after the FlightGear
-livery: a real Barak's number, but a single-seat F-16C's (Block 40, USAF 90-0874)[^f16net-idfaf], and 101 Squadron
+problem. Make sure the tail art match"). The FlightGear livery's 547 of 101 Squadron is a real Barak's number, but a
+single-seat F-16C's (Block 40, USAF 90-0874)[^f16net-idfaf], and 101 Squadron
 flies F-16Cs only[^w101]. Ramat David's F-16Ds fly with 105 and 109 Squadrons; the player's is a 109 Squadron jet,
 034, whose left side a clear photo shows[^c-barak034]. The markings were measured on photos laid onto our fin (four
 corners of the fin, the photo's perspective taken out; about 0.1 m, inferred) and drawn by us:
@@ -429,8 +428,7 @@ dome on the root's aft half, over the livery's panel lines. Every Barak shows th
 The pale sand is the colour of the photos' eagle and scorpion against the fin's sand in the same light (027: the
 same; 034 and 682: a little lighter and greyer), sRGB (0.88, 0.81, 0.72).
 
-The Adir's is low-visibility pale grey, the whole number on each side of the nose (where `tools/f35i/rig.py` drew
-it until 2026-11-19) and again low on each fin's outer face, just above the root and ahead of the rudder hinge
+The Adir's is low-visibility pale grey, the whole number on each side of the nose and again low on each fin's outer face, just above the root and ahead of the rudder hinge
 (quads: the fins are one surface; docs/f35i.md §5.2).
 
 Check: `tests/godot/test_sufa_model.gd` (the player's jet 846, the AI's other numbers, none twice; the FlyTSD's Fly;
@@ -501,9 +499,8 @@ The steps:
    from the livery of the fuselage round it, unfolded at its true size: each section's arc is laid on the fuselage
    top from foot to foot, going out from each foot and folding back over the top (a mirror fold on each side, at
    a quarter of the arc's excess over the foot-to-foot width), so the panel lines and rivets keep their size and the
-   paint runs on unbroken at the foot. Until 2026-10-29 the spine took the UVs of the fuselage under it, spread over
-   the section: the section's arc is about twice the width under it, so the panel lines and rivets stood twice as
-   tall on its sides. The fuselage faces it covers are removed; FlightGear's aft light inside it is dropped; the blade antenna
+   paint runs on unbroken at the foot (the fuselage's own UVs, spread over the section's arc, about twice the width
+   under it, would stretch the panel lines and rivets to twice their height). The fuselage faces it covers are removed; FlightGear's aft light inside it is dropped; the blade antenna
    and the formation light are set onto it;
 7. joins the parts, puts each origin on its hinge, adds the helpers;
 8. sets the wing roundels (`wing_roundels`, constants `ROUNDEL_ART` and `ROUNDELS`): the livery's roundel above the
@@ -573,7 +570,7 @@ authors and changes in `SOURCES.md` there). They show on every jet that carries 
 | GBU-38 (the Sufa's) | GBU-54 (the laser JDAM: a GBU-38 with a laser nose) | 3 208 |
 | BLU109 (the GBU-31(V)3) | GBU-31, slimmer to the BLU-109's 370 mm | 2 944 |
 | GBU-32 (the Sufa's, the F-35I's) | GBU-31 at the GBU-32's 3.035 m | 2 944 |
-| PYTH-5, GBU-39 (with its BRU-61/A rack), POPEYE | ours (§5.6) | 1 060, 776 (+ 492), 888 |
+| PYTH-5, GBU-39 (with its BRU-61/A rack), POPEYE | ours (§5.6) | 1 060, 840 (+ 492), 888 |
 | AA-2 (and "Rockets", which shares its model) | R-3S (MiG-21bis) | 3 558 |
 | AA-8 | R-60M (MiG-29 9-12) | 1 601 |
 | AA-10 | R-27R (MiG-29 9-12) | 1 050 |
@@ -610,8 +607,7 @@ models keep FlightGear's proportions: their fins differ in span from the origina
 ### 5.2 Loading and drawing
 
 - The store models hang under the jet's `StoresMount` (`AircraftModel.stores_mount`, `PlayerWeapons.mount`), which
-  follows the airframe as it sits on its oleos on the ground (`Sit1` / `Sit2`), so a store stays on its pylon there;
-  before 2026-11-17 the stores kept the airborne pose under a pitched airframe (0.14 m off at the chin pylon).
+  follows the airframe as it sits on its oleos on the ground (`Sit1` / `Sit2`), so a store stays on its pylon there.
 - `Gltf.STORES` maps the original's file to the detailed one; `Gltf.object(path, allow_detailed)` opens it with the
   switch on. With the switch on, every detailed store is in the mission's model list
   (`TerrainPreload.mission_models`): worker threads parse them with their LODs on the mission screens, and the
@@ -625,7 +621,7 @@ models keep FlightGear's proportions: their fins differ in span from the origina
   ≈ 3 ms each): ≈ 3 MB of video memory for the first 16, against ≈ 23 MB uncompressed.
 - Cost (estimated, not measured): an F-16 with nine detailed stores draws ≈ 20–35 k more triangles close up, a few
   thousand at a distance (the LODs) and the original's few hundred beyond 800 m; one draw per store and texture as
-  before. Files: 4.9 MB in the repo (40 models; the five Soviet ones 0.65 MB, ours of §5.6 0.36 MB).
+  before. Files: 4.9 MB in the repo (41 models; the five Soviet ones 0.65 MB, ours of §5.6 0.44 MB).
 
 ### 5.3 Rebuilding the stores
 
@@ -661,7 +657,7 @@ IAF_DEFAULT_SETTINGS=1 godot --headless --path iaf-reborn -s ../tools/stores/bui
 
 ### 5.6 Our own stores
 
-No open model exists for the Python 5, the GBU-39, its BRU-61/A rack, the Popeye, the GBU-28, the SPICE kits or the Spike NLOS
+No open model exists for the Python 5, the GBU-39, its BRU-61/A rack, Modern IAF's TER-9/A and BRU-57/A racks, the Popeye, the GBU-28, the SPICE kits or the Spike NLOS
 (graphics-research.md §3.13; the FlightGear F-22's GBU-39 is GPL-2.0-only and marked "By FGUK's Davinci F-35", an
 unverified source). `tools/stores/build.gd` builds them from shapes in `tools/stores/ours.gd` (`parts()`): bodies of
 revolution with colour bands, fins and boxes, flat colours (no texture), each surface its own material. The lengths,
@@ -675,9 +671,10 @@ its original's length (4.69 m, the real one 4.82 m).
 | `pyth5` | shallow glass dome, two rows of four delta canards (X) right behind it, four long-chord rear wings (X) each with a trailing control surface, rail hangers; grey, darker guidance section, bare motor with red bands. Measured on a top-view photo: canard root chords 0.21 / 0.34 m, rear wing root 0.45 m plus 0.23 m of control surface; spans from the published 640 mm (inferred, the photo does not show X or +) | 16 surfaces against the 18 Wikipedia counts (open); no markings or rivets; the dome is dark glass (the real one clear, its seeker inside) |
 | `gbu39` | long ogive nose, squarish (flat-sided) section, dark grey with a yellow band and a darker tail section, the folded wing pack on top, four tail fins (X) | its section is a rounded square (the real one has flat panels and a flat top); no lugs or stencils; wings folded only |
 | `bru61` | squared beam with a keel below, at its real 3.63 m, the four bombs under it in two side-by-side pairs, fore and aft (`PlayerWeapons.RACK_PAIR`, inferred from the photos) | drawn only with Models Detailed over a station of four GBU-39s (`Gltf.RACKS`, `PlayerWeapons._rack`). The bombs are drawn there, not at the game's slots (4 m apart fore and aft, `BOMB_STATION_LENGTH`); each is still released from its slot, about 1 m from where it was drawn. No ejector pistons or sway braces |
+| `ter9`, `bru57` | Modern IAF's racks of three Mk 82 (TER-9/A) and two GBU-38 (BRU-57/A), drawn over a station of those stores (`Gltf.OWN_RACKS`, `stores.gd` `rack_layout`): grey beams and ejector housings | sizes inferred (no published dimensions found), set by the bombs they carry |
 | `gbu28` | the GBU-28 at its real 5.82 m (the MK-84's scale, on the MK-84L it stands in for): a slim grey Paveway III guidance section with a small dome and four canards (X), a long taper onto the olive BLU-113 body (368 mm) with a yellow band, a grey tail cone with four broad wings (X), two lugs; measured on the USAF photo of an F-15E releasing one | the wings' span is open (by eye); no stencils; wings shown open, as released |
 | `popeye` | glass dome (dark, the real one gold-tinted), small fins (X) behind the nose, long-chord swept tail fins (X), yellow band | no datalink pod or fairings; the original's length |
-| `spice1000`, `spice2000`, `spikenlos` | SPICE kits on the Mk 83 / Mk 84 (canards, mid-body strakes on the 2000, folded wings under the 1000, tail fins); Spike NLOS with its dark dome and long pop-out wings | `spice1000`: the `SPICE1` record's (weapons.md §13), its wings folded also after the release; `spice2000` and `spikenlos`: not in the game yet (real-weapons.md §1.8); lengths inferred from photos (open) |
+| `spice1000`, `spice2000`, `spikenlos` | SPICE kits on the Mk 83 / Mk 84 (canards, mid-body strakes on the 2000, folded wings under the 1000, tail fins); Spike NLOS with its dark dome and long pop-out wings | `spice1000`: the `SPICE1` record's (weapons.md §13), its wings folded also after the release; `spice2000`: the `SPICE2` record's (Modern IAF's F-16s on stations 3 / 7 and 4 / 6, `modern-iaf/data/db/units/f16i.json`); `spikenlos`: no record uses it (real-weapons.md §1.8); lengths inferred from photos (open) |
 
 The GBU-32 and GBU-31(V)3 reuse the FlightGear GBU-31 (`build.gd` `k`, `girth`): the GBU-32 scaled to 3.035 m, so
 its Mk 83 nose is the Mk 84's rounder one; the GBU-31(V)3 at 3.774 m and 0.804 of its girth, so its tail kit is
@@ -697,7 +694,7 @@ and converted on the player's machine, never committed or distributed (graphics-
 | download | 9 files, about 17 MB, into `assets/source/f15/` (kept; each checked against its pinned SHA-256): `f15c.ac`, the nozzles, the pilot, the front cockpit, the grey livery, `common.png`, the seat and the IAF patch |
 | triangles | 42 400 (original: 7 100); runtime LODs as the F-16D |
 | textures | the livery 2048² (JPEG), the gear / nozzle / intake atlas 1024², seat 512², pilot patch 512 × 256; compressed to BC1 / BC3 at the parse, about 5 MB of video memory (24 MB as RGBA8) |
-| file size | 3.3 MB |
+| file size | 3.4 MB |
 | livery | the IAF F-15C **802 "Panther"** (פנתר) of 133 Squadron (§6.2): FlightGear's grey F-15C (USAF 80-0007) with its US markings painted out (tail codes, fin-tip bands, fin flash, the USAF crests), tinted to the Baz's bluish grey, and our own markings: roundels on the nose and wings, the name, four kill marks, the tail number on the nose and fins, the Baz bird on the outer fins and 133 Squadron's black band with an eagle's head on the inner fins |
 | crew | one pilot (FlightGear's, with the IAF patch) on an ACES II seat in the front cockpit tub |
 
@@ -785,7 +782,7 @@ wheels flat), so a leg in transit takes a simpler path. `util/gltf.gd` maps `f15
 ### 6.4 Checks
 
 - `tests/godot/test_detailed_models.gd` `_check_f15` (skipped when setup has not made the file): with the switch off
-  the original; on, the setup's model with 30–60 k triangles, every node of the original, the helpers within 1 cm,
+  the original; on, the setup's model with 30–70 k triangles, every node of the original, the helpers within 1 cm,
   pivots on their parts with axes within 20° of the original's, the pylons under StationB / E / H (5 cm), two
   afterburners on the detailed nozzles, the livery compressed, the gear and doors' visibility, and the player's F-15
   in mission 311.
@@ -871,7 +868,7 @@ outer fins. What differs on ours (open):
   photo). The livery is flat paint now (sand blue / red 0.94; the blotches stand apart). The rest of the cool cast is
   the scene's sky light (open);
 - the rear cockpit's instrument panel is dark grey (its textures are SGI `.rgb` files, as the front's);
-- the cockpit view and the HUD stay the F-15C's; the rear seat's cockpit view is open.
+- the cockpit view stays the F-15C's (the Real HUD is the F-15E's, f15i.md §4); the rear seat's cockpit view is open.
 
 ## 7. The detailed MiG-29
 

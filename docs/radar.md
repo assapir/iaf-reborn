@@ -155,7 +155,8 @@ this frame. In STT the track re-makes the record every frame.
 ## 7. Damage
 Damage cases 0xf / 0x13 / 0x15 (`FUN_004adb20`) turn the radar OFF, and every later call is a no-op. Ours:
 `player_weapons.gd` calls `set_damaged` when the player's damage flag 15 is set. Generator failures 19 / 21 set it too
-(docs/damage.md §5.2).
+(docs/damage.md §5.2). In Modern IAF the F-16's FCR switch off holds it off the same way (modern-iaf/docs/cockpit.md
+§5.2); powered again it comes up in STBY (§9.1).
 
 ## 8. Ours
 - **ECM (electronic countermeasures):** the player's jammer is built (docs/weapons.md §10). AI units carry no ECM,
@@ -276,7 +277,7 @@ the target inside it):
   sight is lost (§9.8; thresholds inferred). The sim has no radar channels, marker intervals, band, pulse modes, altitude-line
   tracker or levels to act on, so those options step and change nothing; BCN DLY (OSB 9) is left off: there is no BCN
   mode (`radar.rs` `CNTL`).
-- **Range:** 10 to 160 NM in RWS / VSR, 10 to 80 NM in TWS (from 40 NM). The cursor bumps the scale: above 95 % up
+- **Range:** 10 to 160 NM in RWS / VSR, 10 to 80 NM in TWS (from 40 NM; the Adir's from 80 NM). The cursor bumps the scale: above 95 % up
   one, below 5 % down one. STT steps down below 40 % and up above 95 %; TWS and SAM step up when the bug passes 90 %,
   TWS down closer than 45 % (p. 1-131).
 
@@ -289,7 +290,7 @@ The keyboard is the first-class input (the user, 17 November 2026: "I don't have
 | `/` | TMS up: bug the target under the cursor, then lock it; ACM: BORE; A-G: track the return under the ground cursor, else designate its point (§9.7) |
 | Shift + `/` | TMS down: drop the lock or the bugs; ACM, and a lock taken in ACM: back to the 30 × 20; A-G: drop the track or the designation, the cursor back on the steerpoint |
 | `;` | TMS right: CRM's submode RWS → TWS → VSR (inferred: the real switch toggles RWS / TWS, VSR is on OSB 2); ACM: 10 × 60 |
-| Shift + `;` | TMS left: ACM SLEW (inferred); in CRM the AIFF later (avionics-plan.md G13) |
+| Shift + `;` | TMS left: ACM SLEW (inferred); in CRM and STT the AIFF's SCAN (modern-iaf/docs/ews.md §5) |
 | `'` | OSB 2: CRM's submode; ACM's pattern 20 → 60 → SLEW → BORE |
 | Shift + `'` | OSB 18: the azimuth scan |
 | Ctrl + `'` | OSB 17: the bars |
@@ -315,8 +316,9 @@ SLEW as a cross at its patch's centre, stabilised on the horizon; BORE as a cros
 boresight cross. The 30 × 20 draws nothing: it fills the HUD's field.
 
 ### 9.6 Later slices
-AIFF on TMS left (G13, slice 5); the SOI and DMS (G8's rest, slice 4). BCN and TF (avionics-plan.md G12) stay parked:
-the plan builds them only on the user's word, and the sim has no radar beacons.
+The AIFF on TMS left (modern-iaf/docs/ews.md §5) and the SOI and DMS ([mfd.md](mfd.md) §9 "Modern MFDs") are built.
+Terrain following comes from the navigation pod, not the radar (modern-iaf/docs/weapons.md §7.4). BCN
+(avionics-plan.md G12) stays parked: the plan builds it only on the user's word, and the sim has no radar beacons.
 
 ### 9.7 Air to ground: GM, GMT, SEA and AGR
 The real FCR's ground modes on the game's MAP (GM, SEA) and GMT (`radar.rs` "the real FCR's air-to-ground modes";
@@ -324,7 +326,7 @@ avionics-plan.md slice 3; the layout from the dash-34's GM, figs. 1-97 / 1-100, 
 modes"). Only the jets with `radar.fcr`; the original's MAP / GMT stay as §1–§8 describe.
 - **Modes (OSB 1):** OSB 2 reads `MAN`, the manual range option, and changes nothing (the range keys and OSBs 20 /
   19 set the scale). R from A-A gives GM first; Q steps GM → GMT → SEA → GM. GM to 80 NM (10, 20, 40, 80; it starts
-  at 40), GMT to 40 NM (p. 1-150). SEA lists ships only (classes 15 and 16); GMT movers only; GM every ground return.
+  at 40, the Adir's at 80), GMT to 40 NM (p. 1-150). SEA lists ships only (classes 15 and 16); GMT movers only; GM every ground return.
   The ground modes bug nothing by themselves (the original's nearest selection stays off); Return and Shift + Return
   still walk and lock as in §2.
 - **The display:** NORM is the PPI fan from (66, 109), 94 px = the range scale, heading-up about the jet. EXP, DBS1
@@ -336,7 +338,7 @@ modes"). Only the jets with `radar.fcr`; the original's MAP / GMT stay as §1–
 - **The picture** (`radar.rs` `render`, one per radar frame, 108 × 106 px over the window (12, 12)–(120, 118); inferred
   shading): the ground's return is its slope toward the radar against level ground's at that range (the receiver's
   gain follows the range): level ground reads one mid level near and far, a slope facing the radar brighter up to
-  full, one facing away darker; a fixed speckle; the towns bright by their built-up share (since 2026-11-25: the
+  full, one facing away darker; a fixed speckle; the towns bright by their built-up share (the
   scenery's town glow, `city_lights.rs` `Glow`, the night lights' map, made once on the lights thread when the radar
   starts, 125–250 m squares; until it is made, and where Setup made no scenery, no towns); water (the sea level) and
   the runways (`shared/terrain/airbases.gd`) return nothing; the terrain's shadow is dark (one march per 0.25° of

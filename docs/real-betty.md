@@ -71,7 +71,7 @@ setup, like the imagery):
    - F-35I: PULL UP and the generic set.
    - Kurnass 2000, Lavi: the game's Betty until a source says otherwise.
 2. Voices as in §4.
-3. Recorded in deviations.md and sound.md when built.
+3. Recorded in [deviations.md](deviations.md) §2 and [sound.md](sound.md) §7 (built: §7).
 
 ## 6. Open questions
 - Do IAF jets (Barak, Sufa, Baz, Ra'am, Adir) speak English or Hebrew? Next places to look: the IAF site and IAF

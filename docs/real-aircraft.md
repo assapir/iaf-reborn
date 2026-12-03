@@ -8,8 +8,9 @@ The flight model has two data sets (docs/flight-model.md §11, `crates/iaf-fligh
 * **Original**: the numbers Jane's IAF shipped. The reference version is **v1.1**: its flight data files are used
   when present (§1), else v1.0's.
 * **Real**: one table row per aircraft type, with public real-world values: the seven flyable jets in six rows (the
-  F-4E and the Kurnass 2000 share one), the F-35I (its data in [f35i.md](f35i.md) §2), the F-16I Sufa (§8.1) and
-  every AI type (§9). Anything a row leaves out keeps the original value.
+  F-4E and the Kurnass 2000 share one), the F-35I (its data in [f35i.md](f35i.md) §2), the F-16I Sufa (§8.1), the
+  F-15I Ra'am (§3.1) and every AI type (§9), Modern IAF's MiG-29A and G550 Eitam included (§9.13). Anything a row
+  leaves out keeps the original value.
 
 **Terms**
 - **AI**: computer-flown aircraft. **AB**: afterburner. **mil**: military (full dry) power. **SL**: sea level.
@@ -106,8 +107,8 @@ The original thrust and fuel model limits what a row can match:
   (g ≤ (V / floor)²). A jet whose FLCS limits AoA lower in a hard turn than near the landing AoA cannot match both;
   the rows set the floor from the landing side.
 * **Engine spool** (better physics, `spool.rs`) is keyed by type code, so variants on one code share it: the F-16I
-  flies type 100's (F100) times. A definition's own `engine_spool` goes first: the F-15I spools as the -229
-  (flight-model.md §10.2).
+  flies type 100's (F100) times. A definition's own `engine_spool` goes first: the F-15I spools as the -229, the
+  F-35I as the F135 (flight-model.md §10.2).
 
 ### 2.1 Service ceilings
 
@@ -170,6 +171,8 @@ With Flight data = Real, for every type (`Params::ias_low_speed_fix`, set by `da
   (air-to-air modes) and the MFD ADI page read 1.94 × the speed. Real returns the airspeed in m/s
   (`iaf_flight::instruments::ias`). From 50 kt up both sets are the same. (FM: flight model; HUD: head-up display;
   MFD: multi-function display; ADI: attitude director indicator.)
+* **Gear speed on the autopilot's landing** (`Params::gear_speed_wait`): the player's landing waits for 292 kt before
+  the gear comes down, so the gear stays under its 300 kt limit (docs/autopilot.md).
 
 ## 3. F-15C Baz (2 × F100-PW-220)
 
@@ -703,6 +706,13 @@ Fit: CD0 0.0834, no wave drag.
 * The MiG-17: 20,000 lb empty, "Kf 80 %".
 * The MiG-25: Mach 1.4 (real: Mach 2.8).
 * The MiG-21 and MiG-23: subsonic at sea level, and too much fuel.
+
+### 9.13 Modern IAF's own AI types
+
+Two rows serve Modern IAF's AI aircraft, on their own type codes (the 1998 types keep theirs): "MiG-29A" (1020, the
+MiG-29 9.12 on its 6-DoF; modern-iaf/docs/flight-model.md §9.21) and "G550" (1021, the Eitam; §9.22 there). Both
+start from the F-16 section and fly their Real row with either Flight data (`NO_ORIGINAL`). Their values and sources
+are in those sections and in the rows' comments in `data_set.rs`.
 
 ## 10. Sources
 
