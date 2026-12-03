@@ -794,6 +794,9 @@ pub const SIGN_APART_M: f64 = 8.0;
 const HIDE_SHARE: f64 = 0.75;
 /// The stretch of centreline (m before a sign) from which a jet reads it (inferred: a 0.45 m legend reads at 150 m).
 const READ_FROM_M: [f64; 2] = [15.0, 150.0];
+/// How far a holding sign's boards stand past it, where the holding position is this near a way out's turn (m;
+/// inferred: 30 m on, a board 24–32 m to the side is within 45° of the nose of a jet that has just turned).
+const HOLD_BOARDS_M: f64 = 30.0;
 
 impl Sign {
     /// The board's width (m), as `sign_boards.gd board()` builds it (0.3 m + 0.34 m a character + 0.6 m an arrow).
@@ -926,12 +929,13 @@ fn sign_spots(p: [f64; 2], d: [f64; 2], half: f64, paved: &dyn Fn([f64; 2]) -> b
 ///   on the way sends a jet along the same shortest taxi, so a jet that follows one end's boards from anywhere reaches
 ///   that end's start (`sim_bases::tests::following_the_signs_reaches_every_runway_start`).
 ///
-/// The sign stands DIRECTION_BACK_M before the junction on the jet's left, or, where the branch is shorter (a parking
-/// spot's way out, a short link), across the junction facing the jet, or where all that is paved farther out beside
-/// the way (inferred). Where the taxi turns on a runway, its boards stand before the holding position, beside the
-/// holding sign, or in the arrays of the holding signs on the taxis there where another junction lies between. The
-/// parking spots' ways out (taxi_lines) are branches too. OpenStreetMap names none of the bases' taxiways, so no
-/// location sign.
+/// The sign stands DIRECTION_BACK_M before the junction on the jet's left, or, where the branch is a parking spot's way
+/// out or shorter (a short link), across the junction facing the jet, or where all that is paved farther out beside the
+/// way (inferred). Where a way out meets its lane at the lane's end (no junction there), the jet's boards stand across
+/// that end, ahead of it as it leaves the spot. Where the taxi turns on a runway, its boards stand before the holding
+/// position, beside the holding sign, or in the arrays of the holding signs on the taxis there where another junction
+/// lies between. The parking spots' ways out (taxi_lines) are branches too. OpenStreetMap names none of the bases'
+/// taxiways, so no location sign.
 pub fn signs(b: &Base) -> Vec<Sign> {
     let lines = taxi_lines(b);
     let routed = Graph::new(&lines, &b.runways);
@@ -999,6 +1003,10 @@ pub fn signs(b: &Base) -> Vec<Sign> {
     // HOLD_M + 60 m before the junction (the holding signs on the way to a runway junction, below).
     type Approach = (Vec<usize>, Vec<[[f64; 2]; 2]>);
     let mut used: std::collections::BTreeMap<(usize, usize), Approach> = Default::default();
+    // The parking spots' points: a junction arrived at from one is that spot's way out.
+    let spot_nodes: Vec<usize> = b.parking.iter().filter_map(|s| routed.nearest(s.at)).collect();
+    // Where the spots' ways out meet their lanes.
+    let joints: Vec<usize> = spot_nodes.iter().filter_map(|&n| routed.adj[n].first().map(|a| a.0)).collect();
     for (e, (_, next)) in starts.iter().enumerate() {
         for s in &b.parking {
             let Some(mut cur) = routed.nearest(s.at) else { continue };
@@ -1038,8 +1046,8 @@ pub fn signs(b: &Base) -> Vec<Sign> {
             continue;
         }
         // Before the junction: DIRECTION_BACK_M back on the jet's left, else nearer or farther, either side;
-        // where the branch is shorter (a spot's way out, a short link), across the junction facing the jet, else
-        // beside the branch's last metres (inferred).
+        // where the branch is shorter (a short link) or is a parking spot's way out, across the junction facing the
+        // jet, else beside the branch's last metres (inferred).
         let d = unit(routed.pts[arrive], routed.pts[j]);
         let mut spots: Vec<([f64; 2], [f64; 2], f64)> = Vec::new();
         // Where the taxi turns on a runway, before the holding position (beside the holding sign).
@@ -1048,9 +1056,15 @@ pub fn signs(b: &Base) -> Vec<Sign> {
         } else {
             [DIRECTION_BACK_M, 30.0, 50.0, 20.0, 60.0]
         };
-        for back_m in backs {
-            if let Some((p, d)) = back(&routed, j, arrive, back_m) {
-                spots.extend(sign_spots(p, d, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])));
+        // A spot's way out (20–50 m) has no room before the junction: a board there stands level with the parked jet,
+        // beside its shelter's wall, unseen from the cockpit (Nevatim's S8, the user 2026-12-03: "the signs are in
+        // wrong place / direction"). Across the junction the pilot sees it ahead through the door.
+        let exit = spot_nodes.contains(&arrive);
+        if !exit {
+            for back_m in backs {
+                if let Some((p, d)) = back(&routed, j, arrive, back_m) {
+                    spots.extend(sign_spots(p, d, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])));
+                }
             }
         }
         let mut holds = Vec::new();
@@ -1117,9 +1131,58 @@ pub fn signs(b: &Base) -> Vec<Sign> {
         for (at, road, read, facing) in holds {
             let f = facing.to_radians();
             let dh = [-f.sin(), -f.cos()];
+            // A holding position within HOLD_BOARDS_M of where a way out meets its lane: the holding sign stands level with the
+            // turn, 50° or more off the nose (Hatzerim's spot 4, its 28L 17 m on). The boards stand on their own
+            // sign HOLD_BOARDS_M farther along the taxi, ahead of the jet once it has turned.
+            if joints.iter().any(|&k| dist(routed.pts[k], road) < HOLD_BOARDS_M) {
+                let p = [road[0] + dh[0] * HOLD_BOARDS_M, road[1] + dh[1] * HOLD_BOARDS_M];
+                // On the taxi still (no bend between): else the holding sign's array.
+                let on = approach.iter().any(|t| seg_dist(p, t[0], t[1]) < 1.0);
+                let spots = sign_spots(p, dh, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])).collect();
+                if on && place(&mut out, dh, spots, boards(dh)) {
+                    continue;
+                }
+            }
             place(&mut out, dh, vec![(at, road, read)], boards(dh));
         }
         place(&mut out, d, spots, boards(d));
+    }
+    // A way out that meets its lane at the lane's end (a stub, no choice there): no junction sign is the jet's first,
+    // and the next one may stand beside or behind the turn (Hatzerim's spot 4: the holding sign 17 m on, 51° right).
+    // The jet's boards stand across that end, ahead of it as it leaves the spot, like a way out's at a junction.
+    for &n in &spot_nodes {
+        let [(k, _)] = routed.adj[n][..] else { continue };
+        let mut ways: Vec<usize> = routed.adj[k].iter().map(|a| a.0).collect();
+        ways.sort();
+        ways.dedup();
+        if ways.len() != 2 {
+            continue;
+        }
+        let d = unit(routed.pts[n], routed.pts[k]);
+        let on: Vec<usize> = ways.iter().copied().filter(|&w| w != n).collect();
+        let mut panels: Vec<Panel> = starts
+            .iter()
+            .filter(|(_, next)| next[k] != usize::MAX)
+            .map(|(end, next)| Panel {
+                style: "direction",
+                text: end.to_string(),
+                arrow: Some(arrow(&routed, k, d, next[k], &on)),
+            })
+            .collect();
+        if panels.is_empty() {
+            continue;
+        }
+        panels.sort_by(|a, b| a.arrow.unwrap_or(0.0).total_cmp(&b.arrow.unwrap_or(0.0)).then(a.text.cmp(&b.text)));
+        let k0 = routed.pts[k];
+        let spots: Vec<_> = [0.0, 8.0, 18.0, 30.0, 45.0]
+            .into_iter()
+            .map(|m| half(k0) + SIGN_EDGE_M + m)
+            .map(|m| [k0[0] + d[0] * m, k0[1] + d[1] * m])
+            .flat_map(|far| [0.0, 6.0, -6.0, 12.0, -12.0].map(|s| [far[0] - d[1] * s, far[1] + d[0] * s]))
+            .filter(|q| [-2.0, 0.0, 2.0].iter().all(|w| !paved([q[0] + d[1] * w, q[1] - d[0] * w])))
+            .map(|q| (q, k0, dist(routed.pts[n], k0)))
+            .collect();
+        place(&mut out, d, spots, panels);
     }
     out
 }
@@ -2548,7 +2611,21 @@ mod tests {
                     straightest(&routed, prev, cur).ok_or("stuck on a runway")?
                 } else if branches.len() < 3 || live.len() < 2 {
                     chose = runway;
-                    *live.first().or(nexts.first()).ok_or_else(|| format!("a dead end at {here:?}"))?
+                    let way = *live.first().or(nexts.first()).ok_or_else(|| format!("a dead end at {here:?}"))?;
+                    // The boards across a stub's end, where the spot's way out meets it (signs()): they name this
+                    // turn, and the next junction's boards stand after it.
+                    let stub = |s: &&Sign| path.len() == 2 && dist(s.road, here) < 1.0;
+                    for s in all.iter().filter(stub) {
+                        let f = s.facing.to_radians();
+                        let sd = [-f.sin(), -f.cos()];
+                        for p in s.panels.iter().filter(|p| p.style == "direction" && p.text == end) {
+                            if (turn(sd, branch_dir(&routed, cur, way)) - p.arrow.unwrap_or(0.0)).abs() > 22.5 {
+                                return Err(format!("the board for {end} at {here:?} points off the way"));
+                            }
+                            chose = true;
+                        }
+                    }
+                    way
                 } else {
                     // Each board's way: the one nearest its arrow, clearly (10°) nearer than the next; boards read
                     // here must agree.

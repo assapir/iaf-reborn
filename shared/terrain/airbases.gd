@@ -205,10 +205,17 @@ static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
 		if h == null:
 			left.append(s)
 			continue
-		var n := SignBoards.board(s.panels)
-		var f := deg_to_rad(float(s.facing))
-		n.position = Vector3(p.x, float(h), p.y)
-		# Local +Z (the face) along the grid heading `facing`: Godot (sin, 0, −cos).
-		n.rotation.y = atan2(sin(f), -cos(f))
-		_signs.add_child(n)
+		_signs.add_child(sign_node(s, o, float(h)))
 	_signs_waiting = left
+
+
+## The sign `s` of airbases.json (sign_boards.gd board()) stood at ground height `h` for world origin `o`: its face
+## (local +Z) looks along the grid heading `facing`, toward the jet that reads it.
+static func sign_node(s: Dictionary, o: Vector2, h: float) -> Node3D:
+	var p := _godot(s.at, o)
+	var n := SignBoards.board(s.panels)
+	var f := deg_to_rad(float(s.facing))
+	n.position = Vector3(p.x, h, p.y)
+	# Local +Z along the grid heading `facing`: Godot (sin, 0, −cos).
+	n.rotation.y = atan2(sin(f), -cos(f))
+	return n

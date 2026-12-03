@@ -242,17 +242,27 @@ code reads ([data-formats.md](data-formats.md) §12):
   A jet that follows one end's boards from any parking spot reaches that end's start, past a holding sign naming
   that end: `sim_bases::tests::following_the_signs_reaches_every_runway_start` taxis it from every spot to every
   end at the five bases, and from the first spot the taxi is the departure the briefing draws (`departure`).
+  `modern-iaf/tests/test_taxi_signs.gd` reads the boards as the sim stands them: on each spot's taxi to the take-off
+  end, every board naming that end on a sign beside the taxi and facing the jet is readable from it (15–150 m ahead,
+  within 45° of the nose, its face toward the jet, no shelter wall between) and its arrow points along the taxi.
   OpenStreetMap joins none of the base's taxiways to Hatzerim's 10/28, so no board names 10 or 28 (the test says so).
   Junctions within 12 m of each other count as one (`JOIN_M`: Hatzerim's fillets, and two taxiways' points on a
   runway, as Nevatim's crossing of 08R/26L, whose sides join it 11 m apart). The parking spots' ways out
   (`taxi_lines`: from the spot along its nose to its lane) are branches too.
   A direction sign stands 40 m before its junction (inferred; Annex 14 5.4.3.30) on the jet's left, 12 m past the
-  taxiway's edge and 8 m or more from a runway's edge (Annex 14 Table 5-5); where the branch is shorter (a spot's way out), across the junction facing
-  the jet (inferred); where all of that is paved (a shelter's door apron), farther out beside the way, up to 36 m more
-  (until 2026-11-19 such a board stood on the concrete). Where a taxi turns on a runway and another junction lies
+  taxiway's edge and 8 m or more from a runway's edge (Annex 14 Table 5-5); where the branch is shorter (a short link),
+  and always at the end of a parking spot's way out, across the junction facing the jet (inferred: from a shelter the
+  pilot sees it ahead through the door, where a board before that junction would stand level with the parked jet,
+  beside its shelter's wall); where all of that is paved (a shelter's door apron), farther out beside the way, up to 36 m more
+  (until 2026-11-19 such a board stood on the concrete). Where a way out meets its lane at the lane's end (a stub, no
+  choice there; Hatzerim's, Ramat David's and Tel Nof's shelters), the jet's boards for every end stand across that end
+  facing it, 12–57 m past the taxiway's edge, ahead of the pilot leaving the shelter (inferred: the next sign on the
+  way may stand beside or behind the turn, as Hatzerim's 28L holding sign 17 m past spot 4's turn, 51° right). Where a taxi turns on a runway and another junction lies
   between the holding position and the runway (Hatzerim's 28L end, where the ways from the shelters meet 50–80 m
   from the centreline), the boards join the array of each holding sign for that runway on a taxi that arrives there,
-  their arrows taken along that sign's own taxiway.
+  their arrows taken along that sign's own taxiway. Where that holding position is less than 30 m from a way out's
+  turn onto its lane, the holding sign stands level with the turn, 50° or more off the nose; its boards then stand on
+  their own sign 30 m farther along the taxi (inferred; Hatzerim's spot 4 and its 28L).
   Signs stand apart (2026-11-13; before, at Ramon 25L and Nevatim 26L a holding sign stood 5–10 m in front of a
   direction sign and hid it): a holding sign and a direction sign facing the same way within 25 m become one array,
   the holding sign keeping its place in line with the holding position, the direction boards left to right in turn
