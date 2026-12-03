@@ -37,7 +37,7 @@ the line or the theme changes.
 | A phase's lessons | a phase card (§2.2): the phase's lessons numbered 1.1, 1.2 …, each with its title, one line on what it trains and the pilot's best grade (Pass, Marginal, Unsatisfactory, Not flown yet); beside the list a panel on the lesson under the focus or the pointer; the footer's Back (Esc) | ![A phase's lessons](pictures/front-end/lessons_en.webp) | ![A phase's lessons, Hebrew](pictures/front-end/lessons_he.webp) |
 | A section's list | Campaign's and Single missions' list (none built yet): the Hangar jet's missions of the section in order, numbered 1, 2 …: the title, the base and what it trains, the last result (Pass with the best time, Fail, Not flown yet); the next one to fly marked Next, tinted and focused (every mission passed: no Next, the first focused); beside the list a panel on the mission under the focus or the pointer (§2); the footer's Back (Esc) | ![A section's list](pictures/front-end/section_en.webp) | ![A section's list, Hebrew](pictures/front-end/section_he.webp) |
 | Briefing | the briefing, map first (§10): the map over the screen, opened on the base and the route with the pins; the mission card (the facts, the objectives, the Arming summary with Edit, Back to the section's list, Arming, Fly: Edit and Arming open the Loadout screen §10.1); what you will learn and how to fly it, the keys as bound; the map's chips | ![Briefing](pictures/front-end/mission_en.webp) | ![Briefing, Hebrew](pictures/front-end/mission_he.webp) |
-| Settings | the search; the sections Graphics, Language, Updates (Updates on start: Ask / Always download / Never, ../../docs/release.md §7), Sound and Devices with their counts at the inline start; the picked one's settings beside them as segmented buttons, switches and sliders, Graphics with its Preset row and a cost chip per row; the pane at the inline end on the hovered setting (§14; none on Updates: the game manual explains it, the user 25 Nov 2026); Devices has the afterburner detent (§9.2); the footer's Defaults, Export settings file / Import settings file (below) and Back to the hangar | ![Settings](pictures/front-end/prefs_graphics_en.webp) | ![Settings, Hebrew](pictures/front-end/prefs_graphics_he.webp) |
+| Settings | the search; the sections Graphics, Sound, Devices and General (the language, and Updates on start: Ask / Always download / Never, ../../docs/release.md §7) with their counts at the inline start; the picked one's settings beside them as segmented buttons, switches and sliders, Graphics with its Preset row and a cost chip per row; the pane at the inline end on the hovered setting (§14; none on Updates on start: the game manual explains it, the user 25 Nov 2026); Devices has the afterburner detent (§9.2); the footer's Defaults, Export settings file / Import settings file (below) and Back to the hangar | ![Settings](pictures/front-end/prefs_graphics_en.webp) | ![Settings, Hebrew](pictures/front-end/prefs_graphics_he.webp) |
 | Debrief | the sheet at the inline start (Plane flown, From, Time, Mission, Result; the goals with the target, the flown figure and ✓ / !; Remarks with "Next time:"), at the inline end the whole flight on the map and the flight's graphs (§13); Pilot log, Export flight data (below), Back to missions, Fly again, Next mission (§2) | ![Debrief](pictures/front-end/debrief_en.webp) | ![Debrief, Hebrew](pictures/front-end/debrief_he.webp) |
 | Pilot | the Hangar → the pilot: the name and the nickname, the enemy's skill (Low / Medium / High), under them the picture in a service ID photo's fixed 3:4 frame (a click on it, or Choose a picture…, opens the system's file dialog; without a picture the initials, or a head and shoulders before there is a name), and beside that column the logbook panel down to the bottom bar (§3) with its Pilot log button, and once the pilot has flown combat the four combat totals and More stats (§3); the footer's Reset the log, Delete profile, Change pilot, Back and Save (§3) | ![Pilot](pictures/front-end/pilot_en.webp) | ![Pilot, Hebrew](pictures/front-end/pilot_he.webp) |
 | Create your pilot | the first start, before the Hangar: the Pilot screen with Save only and no pilot in the top bar yet; the logbook panel says "No flights yet." (§3) | ![Create your pilot](pictures/front-end/pilot_first_en.webp) | ![Create your pilot, Hebrew](pictures/front-end/pilot_first_he.webp) |
@@ -91,7 +91,7 @@ mission: its briefing); the picks are kept.
 | Settings: Graphics | ![Graphics](pictures/front-end/prefs_graphics_en.webp) | ![Graphics, Hebrew](pictures/front-end/prefs_graphics_he.webp) |
 | Settings: Sound | ![Sound](pictures/front-end/prefs_sound_en.webp) | ![Sound, Hebrew](pictures/front-end/prefs_sound_he.webp) |
 | Settings: Devices | ![Devices](pictures/front-end/prefs_devices_en.webp) | ![Devices, Hebrew](pictures/front-end/prefs_devices_he.webp) |
-| Settings: Language | ![Language](pictures/front-end/prefs_language_en.webp) | ![Language, Hebrew](pictures/front-end/prefs_language_he.webp) |
+| Settings: General | ![General](pictures/front-end/prefs_general_en.webp) | ![General, Hebrew](pictures/front-end/prefs_general_he.webp) |
 
 ## 2. The flow
 
@@ -652,7 +652,7 @@ stay the original's (`terrain_view.gd _on_subtitle` hands each line to the fligh
   frozen 3D view shows behind the dim. `terrain_view.gd _open_front_end` hides every 2D layer of the flight (this
   text, the messages, the info line, the 2D cockpit) and `close_front_end` shows them again. `test_flight_ui.gd` checks each of those screens.
 
-A language switched over the flight (Esc → Settings → Language) applies at once to the panel (an
+A language switched over the flight (Esc → Settings → General → Language) applies at once to the panel (an
 open radio menu), the pilot's notebook ([training.md](training.md)
 §11) and the radio lines: `radio.gd` keeps each line it prints in both languages (`subtitles`, the pilot's call from
 `sim_flight.gd pick`), so a line shown, or still waiting for its voice, shows in the language of the moment. `modern-iaf/tests/test_flight_ui.gd`
@@ -1544,6 +1544,8 @@ The Settings follow the approved mock r3_settings (the finish list's F7, 2026-11
   once (`shared/util/pref_choices.gd` `PRESETS`); a choice this computer cannot pick (Volumetric clouds without their
   support, Buildings and trees without their setup step) is left at its default. Custom lights when the settings match
   no preset; it is never a pick.
+- **General** (the last section; the user, 3 Dec 2026: "can we move updates and language to the same "general"
+  settings page?", "and move it to the buttom"): the Language row, then Updates on start.
 
 | setting | Laptop | Balanced | High | Everything on |
 |---|---|---|---|---|

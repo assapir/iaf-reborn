@@ -1,7 +1,7 @@
 # Dev helper (not run by tools/test.sh): real-render pictures of the update on start (docs/release.md §7) in either
 # game, English and Hebrew, at 1920x1080, into SHOT_DIR: update_line_<lang> (a newer nightly offered, from a local
 # fake release), update_ticked_<lang> (the same, Don't ask me again ticked), setup_line_<lang> / setup_ticked_<lang>
-# (setup steps to run again), prefs_<lang> (Modern IAF's Settings → Updates; the
+# (setup steps to run again), prefs_<lang> (Modern IAF's Settings → General; the
 # remake's Extras row: _prefs_shot.gd PREF_PAGE=Extras PREF_ROW=update_mode), wizard_<lang> (Update: the wizard runs
 # the stale steps), back_<lang> (the front end after the run). IAF_ASSETS_DIR must be a scratch copy of the data: the
 # wizard writes into it (WIZARD_CANCEL=1: cancelled after its picture; IAF_LAUNCHER_ROOT=<scratch folder> keeps a
@@ -88,7 +88,7 @@ func run() -> void:
 			await shot("setup_ticked_" + lang)
 			u.queue_free()
 		if modern:
-			fe.pref_group = "updates"
+			fe.pref_group = "general"
 			fe.show_page("prefs")
 			await shot("prefs_" + lang)
 		fe.queue_free()

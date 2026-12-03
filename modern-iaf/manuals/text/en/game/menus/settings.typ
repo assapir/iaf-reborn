@@ -10,9 +10,9 @@
   (auto, 1fr),
   ([Part], [What it does]),
   [The search box], [Finds a setting by a word (@settings-search).],
-  [The sections], [#scr("graphics"), #scr("language"), #scr("updates"), #scr("sound") and #scr("devices"), each with the number of its settings. Selecting one shows its settings.],
+  [The sections], [#scr("graphics"), #scr("sound"), #scr("devices") and #scr("general"), each with the number of its settings. Selecting one shows its settings.],
   [The rows], [One setting a row: its name and its control. A control is a row of choices, a switch (#scr("off") or #scr("on")), or a slider from 0 to 100 % in steps of 5 %. A graphics row ends with its #term("Cost chip") (@settings-cost).],
-  [The pane], [Tells about the setting under the pointer or the focus: its name and what it does. For a graphics setting it also shows a picture (@settings-pictures) and the #term("Frame time") measured on this computer (@settings-frame). #scr("updates") has no pane: its setting is explained in @settings-updates.],
+  [The pane], [Tells about the setting under the pointer or the focus: its name and what it does. For a graphics setting it also shows a picture (@settings-pictures) and the #term("Frame time") measured on this computer (@settings-frame). #scr("update_mode") has no pane: its setting is explained in @settings-general.],
   [#scr("defaults")], [Puts the settings of the section shown back to their defaults (@settings-defaults).],
   [#scr("export_settings"), #scr("import_settings")], [Write the settings to a file and read them from one (@settings-file).],
   [#scr("back_hangar")], [Goes back to the Hangar. #keycap("Esc") does the same.],
@@ -115,31 +115,6 @@ The costs were measured once, on a laptop with Intel Iris Xe built-in graphics i
 
 Before the first flight the pane reads: #scr-text("frame_none")
 
-=== Language <settings-language>
-
-#settings-table(("language",))
-
-#grid-table(
-  (auto, 1fr, auto),
-  ([Setting], [Values], [Default]),
-  [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), or the language picked in setup],
-)
-
-What the language changes is in @language.
-
-=== Updates <settings-updates>
-
-#idx("Updates")
-#settings-table(("update_mode",))
-
-#grid-table(
-  (auto, 1fr, auto),
-  ([Setting], [Values], [Default]),
-  [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
-)
-
-What the game looks for on start, and what #strong(upd("update")) does, is in @setup-updates.
-
 === Sound <settings-sound>
 
 #idx("Sound settings")#idx("Volume")
@@ -184,6 +159,20 @@ During a flight #key("Mute / unmute sound") switches #scr("mute").
 With no joystick connected, the first three rows show #scr("keyboard") and their other choice is greyed; #scr("throttle_detent") and #scr("joystick_screen") are greyed and read #scr("joy_none") Your stored choices come back when a joystick is plugged in.
 
 #screen("prefs_devices", [The #scr("devices") section.], width: 80%)
+
+=== General <settings-general>
+
+#idx("Updates")
+#settings-table(("language", "update_mode"))
+
+#grid-table(
+  (auto, 1fr, auto),
+  ([Setting], [Values], [Default]),
+  [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), or the language picked in setup],
+  [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
+)
+
+What the language changes is in @language. What the game looks for on start, and what #strong(upd("update")) does, is in @setup-updates.
 
 === Searching for a setting <settings-search>
 

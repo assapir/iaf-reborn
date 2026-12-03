@@ -256,7 +256,7 @@ add auto update on startup for released assests", then "same for setup" (24 Nove
 Clicking outside dismiss it, have don't ask me again option. In setting, add option to always download and never ask or
 download" (25 November 2026).
 
-The setting "Updates on start" (`Settings.update_mode`; Modern IAF: Settings → Updates, Jane's IAF reborn: Extras)
+The setting "Updates on start" (`Settings.update_mode`; Modern IAF: Settings → General, Jane's IAF reborn: Extras)
 has three choices:
 
 | Choice | On start |

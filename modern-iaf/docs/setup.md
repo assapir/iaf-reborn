@@ -256,7 +256,7 @@ On each start, `./start-modern-iaf` and the downloaded game look for steps whose
 version changed their code, or added a step), and for Survey of Israel sheets still missing (step `mapi2015-fetch`,
 which keeps no stamp), and offer to run them: a dialog with Update / Later and the size of any new download.
 Update opens the wizard on Install, runs those steps with their progress and goes on to the Hangar
-([../../docs/release.md](../../docs/release.md) §7.2). Settings → Updates chooses Ask (the dialog), Always download
+([../../docs/release.md](../../docs/release.md) §7.2). Settings → General → Updates on start chooses Ask (the dialog), Always download
 (the steps run without asking) or Never.
 
 ## 4. Sizes and times

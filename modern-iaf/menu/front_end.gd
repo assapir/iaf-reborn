@@ -77,7 +77,8 @@ const SOON := [
 ## screen: keys_screen → keys). A row reborn shows too has no choices here: they come from
 ## shared/util/pref_choices.gd (pref_choices), each named by the string "<setting>_<value>", else "<value>". Realism
 ## and aids have no switch (plan.md "physics"; sim_settings.gd PROFILE). The first group is Graphics: its rows carry
-## the cost chips and open with the Preset row (§14.1).
+## the cost chips and open with the Preset row (§14.1). The last is General: the language and Updates on start (the
+## user, 3 Dec 2026).
 const PREFS := [
 	[
 		"graphics",
@@ -91,17 +92,6 @@ const PREFS := [
 			["scenery", "segments"],
 			["fullscreen", "switch"],
 			["vsync", "switch", []],
-		]
-	],
-	["language", [["language", "segments"]]],
-	[
-		"updates",
-		[
-			[
-				"update_mode",
-				"segments",
-				[["update_mode_ask", "ask"], ["update_mode_always", "always"], ["update_mode_never", "never"]]
-			]
 		]
 	],
 	[
@@ -124,6 +114,17 @@ const PREFS := [
 			["stick_response", "segments", [["linear", "linear"], ["soft", "soft"]]],
 			["keys_screen", "page", []],
 			["joystick_screen", "page", []],
+		]
+	],
+	[
+		"general",
+		[
+			["language", "segments"],
+			[
+				"update_mode",
+				"segments",
+				[["update_mode_ask", "ask"], ["update_mode_always", "always"], ["update_mode_never", "never"]]
+			],
 		]
 	],
 ]

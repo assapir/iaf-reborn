@@ -864,10 +864,14 @@ func prefs(fe: Control) -> void:
 	var refused: int = s.rejected.size()
 	fe.show_page("prefs")
 	await frames(2)
-	var sections := ["graphics", "language", "sound", "devices"]
+	var sections := ["graphics", "sound", "devices", "general"]
 	for g in sections:
 		check(fe.find_child("Section_" + g, true, false) != null, "prefs: the %s section on the list" % g)
 	check(fe.find_child("Section_physics", true, false) == null, "prefs: no Physics section (no aids)")
+	for g in ["language", "updates"]:
+		check(fe.find_child("Section_" + g, true, false) == null, "prefs: no %s section (in General)" % g)
+	var order: Array = fe.PREFS.map(func(g): return g[0])
+	check(order.back() == "general", "prefs: General is the last section (%s)" % [order])
 	# Each section opens beside the list on the same screen, its rows only, no line under an option.
 	var rows := {}
 	for g in sections:
@@ -937,12 +941,13 @@ func prefs(fe: Control) -> void:
 	for k in ["flight_controls", "rudder", "throttle", "stick_response"]:
 		check(rows.get(k) == "devices", "prefs: Devices has %s" % k)
 	await devices_no_joystick(fe)
-	check(rows.get("language") == "language", "prefs: Language has the language")
+	check(rows.get("language") == "general", "prefs: General has the language")
+	check(rows.get("update_mode") == "general", "prefs: General has Updates on start")
 	for k in [
 		"flight_data", "unlimited_fuel", "invulnerable", "no_crashes", "no_blackouts", "rain", "water", "ground_roads"
 	]:
 		check(not rows.has(k), "prefs: no %s row (no realism switch, no aid, nothing the profile fixes)" % k)
-	(fe.find_child("Section_language", true, false) as Button).pressed.emit()
+	(fe.find_child("Section_general", true, false) as Button).pressed.emit()
 	await frames(2)
 	(fe.find_child("Pref_language", true, false).find_child("Choice_he", true, false) as Button).pressed.emit()
 	await frames(2)
@@ -982,7 +987,7 @@ func prefs(fe: Control) -> void:
 func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
-	var counts := {"graphics": 9, "language": 1, "sound": 5, "devices": 7}
+	var counts := {"graphics": 9, "sound": 5, "devices": 7, "general": 2}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)
 		check(n.text == str(counts[g]), "settings: %s counts %d (%s)" % [g, counts[g], n.text])

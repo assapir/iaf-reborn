@@ -270,7 +270,7 @@
 	"sfx_volume": "Effects",
 	"speech_volume": "Radio voices",
 	"mute": "Mute",
-	"updates": "Updates",
+	"general": "General",
 	"update_mode": "Updates on start",
 	"update_mode_ask": "Ask",
 	"update_mode_always": "Always download",

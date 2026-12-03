@@ -10,9 +10,9 @@
   (auto, 1fr),
   ([חלק], [מה הוא עושה]),
   [תיבת החיפוש], [מוצאת הגדרה לפי מילה (@settings-search).],
-  [החלקים], [#scr("graphics"), #scr("language"), #scr("updates"), #scr("sound") ו#scr("devices"), כל אחד עם מספר ההגדרות שלו. בחירה בחלק מציגה את ההגדרות שלו.],
+  [החלקים], [#scr("graphics"), #scr("sound"), #scr("devices") ו#scr("general"), כל אחד עם מספר ההגדרות שלו. בחירה בחלק מציגה את ההגדרות שלו.],
   [השורות], [הגדרה בכל שורה: השם שלה והפקד שלה. פקד הוא שורת אפשרויות, מתג (#scr("off") או #scr("on")), או מחוון מ-0 עד 100% בצעדים של 5%. שורת גרפיקה מסתיימת ב#term("תווית העלות") שלה (@settings-cost).],
-  [החלונית], [מסבירה את ההגדרה שמתחת לסמן או במיקוד: השם שלה ומה היא עושה. להגדרת גרפיקה היא מציגה גם תמונה (@settings-pictures) ואת #term("זמן תמונה", shown: "זמן התמונה") שנמדד במחשב הזה (@settings-frame). ל#scr("updates") אין חלונית: ההגדרה שלו מוסברת ב-@settings-updates.],
+  [החלונית], [מסבירה את ההגדרה שמתחת לסמן או במיקוד: השם שלה ומה היא עושה. להגדרת גרפיקה היא מציגה גם תמונה (@settings-pictures) ואת #term("זמן תמונה", shown: "זמן התמונה") שנמדד במחשב הזה (@settings-frame). להגדרה #scr("update_mode") אין חלונית: היא מוסברת ב-@settings-general.],
   [#scr("defaults")], [מחזיר את ההגדרות של החלק המוצג לברירות המחדל שלהן (@settings-defaults).],
   [#scr("export_settings"), #scr("import_settings")], [כותבים את ההגדרות לקובץ וקוראים אותן מקובץ (@settings-file).],
   [#scr("back_hangar")], [חוזר לדת"ק. #keycap("Esc") עושה אותו דבר.],
@@ -115,31 +115,6 @@
 
 לפני הטיסה הראשונה החלונית מציגה: #scr-text("frame_none")
 
-=== שפה <settings-language>
-
-#settings-table(("language",))
-
-#grid-table(
-  (auto, 1fr, auto),
-  ([הגדרה], [ערכים], [ברירת מחדל]),
-  [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), או השפה שנבחרה בהתקנה],
-)
-
-מה השפה משנה מתואר ב@language.
-
-=== עדכונים <settings-updates>
-
-#idx("עדכונים")
-#settings-table(("update_mode",))
-
-#grid-table(
-  (auto, 1fr, auto),
-  ([הגדרה], [ערכים], [ברירת מחדל]),
-  [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
-)
-
-מה המשחק בודק בהפעלה, ומה עושה #strong(upd("update")), מתואר ב@setup-updates.
-
 === שמע <settings-sound>
 
 #idx("הגדרות שמע")#idx("עוצמת קול")
@@ -184,6 +159,20 @@
 כשאין ג'ויסטיק מחובר, שלוש השורות הראשונות מציגות #scr("keyboard") והאפשרות האחרת שלהן מעומעמת; #scr("throttle_detent") ו#scr("joystick_screen") מעומעמות ומציגות #scr("joy_none") הבחירות השמורות חוזרות כשמחברים ג'ויסטיק.
 
 #screen("prefs_devices", [החלק #scr("devices").], width: 80%)
+
+=== כללי <settings-general>
+
+#idx("עדכונים")
+#settings-table(("language", "update_mode"))
+
+#grid-table(
+  (auto, 1fr, auto),
+  ([הגדרה], [ערכים], [ברירת מחדל]),
+  [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), או השפה שנבחרה בהתקנה],
+  [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
+)
+
+מה השפה משנה מתואר ב@language. מה המשחק בודק בהפעלה, ומה עושה #strong(upd("update")), מתואר ב@setup-updates.
 
 === חיפוש הגדרה <settings-search>
 

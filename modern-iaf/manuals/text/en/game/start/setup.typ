@@ -33,7 +33,7 @@ The downloaded game keeps its data in a folder of your user account (@start-game
 
 #strong(upd("later")) closes the dialog, and so does a click outside it; the game asks again on the next start. During the download, its check or its unpacking, #strong(upd("cancel")) stops it and deletes the download; this version stays. Without the internet, the game finds no new version; the setup steps dialog still shows.
 
-The setting #scr("update_mode") (@settings-updates) decides whether the game asks:
+The setting #scr("update_mode") (@settings-general) decides whether the game asks:
 
 #grid-table(
   (auto, 1fr),

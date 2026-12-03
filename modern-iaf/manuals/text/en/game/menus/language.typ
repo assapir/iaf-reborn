@@ -5,13 +5,13 @@
 === Switching the language <language-switch>
 
 + On the #term("Hangar"), select #scr("preferences").
-+ Select the section #scr("language").
++ Select the section #scr("general").
 + In the row #scr("language"), select #scr("language_en") or #scr("language_he").
   #then[Every screen changes at once, the one you are on included.]
 
 The same row is in the settings that the pause menu opens, so you can switch during a flight.
 
-#screen("prefs_language", [The #scr("language") section.], width: 80%)
+#screen("prefs_general", [The #scr("general") section.], width: 80%)
 
 === What changes <language-changes>
 

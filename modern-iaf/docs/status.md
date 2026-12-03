@@ -3,6 +3,9 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Settings → General (2026-12-03, the user: "can we move updates and language to the same "general" settings
+  page?", "and move it to the buttom"; [front-end.md](front-end.md) §14):** the last section holds the Language row and
+  Updates on start. Test: `test_front_end.gd`.
 - **The pilot's body in the F-35I; the legs re-posed in every jet (2026-12-03, the user on A155: "the legs seems a bit
   strange"; "also in the adir there is no pilot, why?"; [cockpit.md](cockpit.md) §5.3):** the F-35I's 3D cockpit
   shows the same FlightGear pilot as the F-16s (`f35i_pilot.glb`), the right glove on the side-stick, the left on the
@@ -189,7 +192,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Only radio over the flight; no reason lines; no pane on Updates (2026-11-25, the user's third notes on A86, A98,
   A101; [front-end.md](front-end.md) §8, §14):** every in-flight line that is not a radio call (switch states,
   refusals, damage, cheats, the training's "To complete" and wrong-runway lines and its fail banner) is gone from the screen and kept in
-  the recorded flight; the AWACS page dims a request it cannot take without a reason line; Settings → Updates shows no
+  the recorded flight; the AWACS page dims a request it cannot take without a reason line; Settings → General → Updates on start shows no
   explanation pane. The game manual (English and Hebrew) explains each. The CMDS manual program shows on the CMDS
   panel's PRGM knob, added to the F-16 cockpit model on 2026-11-25 with the MODE knob's six positions
   ([cockpit.md](cockpit.md) §5.13).
@@ -375,7 +378,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [../../docs/release.md](../../docs/release.md) §7):** the bundle offers a newer nightly (download, size and SHA-256
   check, swap with the old version kept until the new one starts, rollback); the bundle and `./start-modern-iaf` offer
   the setup steps whose stamps no longer hold and run them in the wizard (a data folder never set up: none). A dialog
-  asks (a click outside is Later; Don't ask me again); Settings → Updates: Ask / Always download / Never (2026-11-25).
+  asks (a click outside is Later; Don't ask me again); Settings → General → Updates on start: Ask / Always download / Never (2026-11-25).
 - **The lead assigns targets (2026-11-23, the user, 22 Nov: "The leader (on our side) should assign targets to the
   other pair and to their wingman"; [ai-plan.md](ai-plan.md) F5; [../../docs/ai.md](../../docs/ai.md) §8.11):** with
   no order the wingmen keep their slots, call each new radar contact and fight only a jet that attacks them. Engage my
