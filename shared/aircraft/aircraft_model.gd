@@ -99,6 +99,8 @@ var sit := 0.0
 var _sit_angle := 0.0
 var _sit_pivot := Vector3.ZERO
 var _sit_base := Transform3D.IDENTITY
+## The 6-DoF's pitch over the ground (rad, update's ground_pitch); 0 for the 1998 flight model.
+var _ground_pitch := 0.0
 var _time := 0.0
 
 
@@ -512,9 +514,11 @@ func lights_off() -> void:
 ##   hook, chute (0 off, 1 armed, 2 deployed, 3 gone), on_ground, gear (the flight model's gear ramp, rad),
 ##   afterburner (stage 0..2), rpm (0..1.14), ab_damage ([left, right] afterburner damage flags 8 / 9),
 ##   bay_open (ours: the weapon bay doors), tef (ours: the 6-DoF's trailing-edge flaps, deg down: every jet's
-##   flaperons droop with them, in place of the flap lever).
+##   flaperons droop with them, in place of the flap lever), ground_pitch (ours: the 6-DoF's pitch over the ground,
+##   rad; it turns the jet on its struts itself, so the sitting angle gives way as it pitches up, _apply_sit).
 func update(input: Dictionary, delta: float) -> void:
 	_time += delta
+	_ground_pitch = float(input.get("ground_pitch", 0.0))
 	var on_ground: bool = input.get("on_ground", false)
 	# Events (FUN_0059fba0 / d170 / d370 / d570): retarget only when the lever moves.
 	if _lever("flaps", float(input.get("flaps", 0.0))):
@@ -811,11 +815,13 @@ func part_pose(id: int) -> Array:
 	return [0.0, false]
 
 
-## The drawn jet turned nose up about the main wheels by `sit` of its sitting angle (none without Sit1 / Sit2).
+## The drawn jet turned nose up about the main wheels by `sit` of its sitting angle (none without Sit1 / Sit2). Under
+## the 6-DoF, which stands level on its gear and turns on it, only the part of the angle its own pitch over the ground
+## has not reached: the drawn jet rests at the sitting angle and rotates with the flight model past it.
 func _apply_sit() -> void:
 	if _sit_angle == 0.0:
 		return
-	var r := Basis(Vector3.RIGHT, _sit_angle * sit)
+	var r := Basis(Vector3.RIGHT, clampf(_sit_angle - _ground_pitch, 0.0, _sit_angle) * sit)
 	root_frame.transform = _sit_base * Transform3D(r, _sit_pivot - r * _sit_pivot)
 	stores_mount.transform = root_frame.transform * _sit_base.affine_inverse()
 

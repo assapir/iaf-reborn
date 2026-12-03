@@ -571,9 +571,11 @@ func seeker_view() -> Dictionary:
 	}
 
 
-## A body point of the jet (descriptor glTF metres) in the world.
+## A body point of the jet (descriptor glTF metres) in the world: in the model as drawn, which the 6-DoF has ahead of
+## the rig (terrain_view.gd _fit_model_to_flight).
 func body_to_world(p: Vector3) -> Vector3:
-	return to_world(host.rig.transform * p)
+	var at: Vector3 = host.aircraft.position if host.aircraft != null else Vector3.ZERO
+	return to_world(host.rig.transform * (at + p))
 
 
 ## The mission's units the weapons see: every placed unit with a model other than the player, not

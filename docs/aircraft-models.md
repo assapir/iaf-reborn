@@ -62,7 +62,22 @@ The game reads positions from the aircraft model. The detailed model keeps them 
   and `Sit2` (the nose wheel) give the angle, 3.0°. The game holds the jet level on the ground (flight-model.md
   §14.5a) with the wheels at `height`, so `AircraftModel` turns only the drawn model nose up about `Sit1` while the
   jet is on its wheels with the gear down (`sit`), easing in and out over `SIT_TIME` (0.6 s). The cockpit view has
-  its own model and the flight model's attitude, so it stays level.
+  its own model and the flight model's attitude, so it stays level. Modern IAF's 6-DoF stands level on its gear
+  and turns on it, so on it the sitting angle gives way as the jet pitches up over the ground: the drawn jet rests
+  3.0° nose up and, once the 6-DoF passes 3.0° on the take-off roll, pitches with it (`ground_pitch`, `_apply_sit`).
+- **Drawn at the 6-DoF's c.g.** (ours): the model's origin is the original's, ahead of the c.g. The 6-DoF's main
+  wheels touch 12 % of its wheelbase behind its c.g. (0.483 m on the F-16s, 0.722 m on the F-35I; `sixdof/jets.rs`
+  `gear`); the drawn ones 1.547 m behind the model's origin (`Sit1`; the F-35I's 1.272 m). So the flight draws the
+  model `cg_aft_m` ahead of the flight model (the aircraft definition: 1.064 m on the F-16s, 0.550 m on the F-35I;
+  terrain_view.gd `_fit_model_to_flight`), and the jet turns about the wheels drawn: the ventral fins meet the
+  runway at 14.2° of the 6-DoF's pitch, near the F-16 manual's 15° (the 6-DoF's `tail_strike`), the F-35I's tail
+  at 21.3° (its 21°). Whatever hangs on the model (the stores, the receptacle's door, the lights) moves with it; the
+  weapons' release points and the gun (`PlayerWeapons.body_to_world`) and the tanker's aim at the receptacle
+  (`terrain_view.gd` `receptacle`) add the same offset. The cockpit view keeps its own model about the camera. The
+  drawn nose wheel stands 0.50 m behind the 6-DoF's on the F-16s (drawn wheelbase 3.52 m, the 6-DoF's the public
+  13.2 ft, 4.02 m) and 0.85 m ahead of it on the F-35I (6.87 m against 19.75 ft, 6.02 m): on the runway the nose
+  wheel only carries the jet level, so the drawn one stands on the runway all the same. The 1998 flight model
+  (reborn) draws the model at its own position, as before, and so do the AI's jets.
 
 ### 1.2 Loading
 

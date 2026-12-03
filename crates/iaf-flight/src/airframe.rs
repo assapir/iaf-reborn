@@ -55,6 +55,10 @@ pub struct Airframe {
     /// The 6-DoF's tail strike: where the tail meets the runway (`sixdof::SixDof::check_ground`); a jet without one
     /// strikes only by the touchdown's pitch limit.
     pub tail_strike: Option<TailStrike>,
+    /// The 6-DoF's c.g., m behind the model's origin: the flight draws the model this far ahead of the flight model's
+    /// position, so the drawn main wheels stand where the 6-DoF's touch (terrain_view.gd `_fit_model_to_flight`,
+    /// docs/aircraft-models.md §1.1); none: the model at the flight model's position.
+    pub cg_aft_m: Option<f32>,
     /// The engine's spool times in seconds, `[idle_mil, mil_idle, ab_light, ab_fill]` (spool.rs `Spool`).
     pub engine_spool: Option<[f32; 4]>,
     /// The engines' count: 2 is a twin for the damage model's engine systems (ai_flights.gd `_twin`); a jet without
@@ -405,8 +409,8 @@ mod tests {
     /// its HUD) and `drag_chute: false`, as the 1998 F-16 (its model has no `Parach` part, docs/part-animation.md),
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
-    /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike`, which only the 6-DoF reads, and
-    /// `course`, which only Modern IAF's training course reads (`iaf_tools::training`).
+    /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
+    /// 6-DoF reads, and `course`, which only Modern IAF's training course reads (`iaf_tools::training`).
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -430,6 +434,7 @@ mod tests {
                         "canopy_deg",
                         "receptacle",
                         "tail_strike",
+                        "cg_aft_m",
                         "course",
                     ]
                     .contains(k)

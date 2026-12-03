@@ -1036,7 +1036,9 @@ before. The autopilot drives either through the `autopilot::Host` trait (the `Ai
   full pull at 155 kt lifts the jet off at 7–11° of pitch (probe runs, 2026-12-03). Easy landing doubles the angle,
   as it doubles the touchdown's limit. Test `the_tail_meeting_the_runway_is_a_crash`; the autopilot's landings
   of `landing_circuit_on_the_sixdof` (13.2–14.7° of pitch at 1.2–2.6 m/s of sink, the F-16s at 14.5° from 1.55 m/s)
-  and the overhead patterns (tests/fm.rs) touch down clear of it.
+  and the overhead patterns (tests/fm.rs) touch down clear of it. The model is drawn at the 6-DoF's c.g. (the
+  definition's `cg_aft_m`, docs/aircraft-models.md §1.1), so its wheels turn where the 6-DoF's do and its tail meets
+  the runway as the 6-DoF's does (test_wheels.gd: the tail clear on the wheels up to the rotation's 12°).
 
 ### 9.13 Stage (c) results
 

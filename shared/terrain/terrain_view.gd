@@ -60,6 +60,8 @@ var stick := Vector2.ZERO  # x roll right+, y pull+
 var rudder := 0.0
 ## The 6-DoF flies (IafFlight's model): the rudder keys move the pedals over PEDAL_RAMP_S toward `_pedal_key`.
 var _sixdof := false
+## The ground's rise per metre east and north under the jet (_ground_gradient), as the flight model last had it.
+var _slope := Vector2.ZERO
 var _pedal_key = null
 ## Ours, the 6-DoF: a rudder key moves the pedals from centre to full in this time (s; inferred: a pilot's push on
 ## the pedals) instead of at once, so a tap gives a little rudder and nose-wheel steering; an axis stays direct.
@@ -525,10 +527,7 @@ func _ready() -> void:
 	var st: Dictionary = weapons.stores.stations
 	print("stores: %s" % ", ".join(st.keys().map(func(i): return "%d %s x%d" % [i, st[i].w.name, st[i].count])))
 	if flight != null and aircraft != null:
-		# The model's `height` helper: how far the wheels reach below the aircraft origin.
-		var h := aircraft.find_child("height", true, false) as Node3D
-		flight.set_gear_clearance(-h.position.y * aircraft.scale.y if h != null else 0.0)
-		flight.set_true_gear_clearance(-h.position.y if h != null else 0.0)
+		_fit_model_to_flight()
 	if not await _next_frame():
 		return
 	_lap("frame")
@@ -2374,6 +2373,13 @@ func _ground_normal_z(p: Vector3) -> float:
 	return Vector3(-g.x, 1.0, g.y).normalized().y
 
 
+## The 6-DoF's pitch over the ground under it (rad): its pitch less the ground's rise along the nose (_slope).
+func _ground_pitch(fs: Dictionary) -> float:
+	var f: Vector3 = fs.forward
+	var flat := Vector2(f.x, -f.z).normalized()  # east, north
+	return deg_to_rad(float(fs.pitch)) - atan(_slope.dot(flat))
+
+
 ## The terrain's slope at scene position `p`: its height's rise per metre east (x) and per metre north (y), from the
 ## heights 3 m to each side; zero where the terrain is not loaded.
 func _ground_gradient(p: Vector3) -> Vector2:
@@ -2401,6 +2407,18 @@ func _spawn_player() -> void:
 	# Your own jet rides on the rig; converted models face -Z like Godot, so no rotation needed.
 	rig.add_child(aircraft)
 	ArDoor.set_open(aircraft, Settings.airframe(player.get("type", 0)), refuel_door)  # a new jet: the door as it was
+
+
+## The flight model stands its gear at the model's `height` helper (how far the wheels reach below the aircraft origin).
+## The 6-DoF's c.g. lies its airframe definition's `cg_aft_m` behind the model's origin: the model is drawn that far
+## ahead of the rig, so its main wheels are where the 6-DoF's touch and the jet turns about them on the runway
+## (docs/aircraft-models.md §1.1). The 1998 flight model keeps the model at the rig.
+func _fit_model_to_flight() -> void:
+	var h := aircraft.find_child("height", true, false) as Node3D
+	flight.set_gear_clearance(-h.position.y * aircraft.scale.y if h != null else 0.0)
+	flight.set_true_gear_clearance(-h.position.y if h != null else 0.0)
+	var aft := float(Settings.airframe(player.get("type", 0)).get("cg_aft_m", 0.0)) if _sixdof else 0.0
+	aircraft.position = Vector3(0, 0, -aft * aircraft.scale.z)
 
 
 ## The cockpit seen from inside the player's jet (_spawn_player's aircraft): the cockpit-view model, the 3D cockpit.
@@ -3957,9 +3975,7 @@ func _take_over(target: Dictionary, old: Dictionary) -> void:
 	_spawn_player()
 	_spawn_cockpit()
 	if aircraft != null:
-		var h := aircraft.find_child("height", true, false) as Node3D
-		flight.set_gear_clearance(-h.position.y * aircraft.scale.y if h != null else 0.0)
-		flight.set_true_gear_clearance(-h.position.y if h != null else 0.0)
+		_fit_model_to_flight()
 	# The levers follow the new jet; the stick and throttle stay the player's (FUN_005a28c0: the input devices'
 	# current values go to the new jet).
 	gear_down = bool(st.gear_down)
@@ -4678,8 +4694,8 @@ func _process(delta: float) -> void:
 		# The terraintype.dat flags (FUN_005bb9f0: water, runway, rough ground, map edge).
 		var surface: int = terrain.surface_at(rig.position)
 		flight.set_ground_surface(_ground_normal_z(rig.position), surface)
-		var slope := _ground_gradient(rig.position)  # each wheel on the ground under itself (the 6-DoF)
-		flight.set_ground_slope(slope.x, slope.y)
+		_slope = _ground_gradient(rig.position)  # each wheel on the ground under itself (the 6-DoF)
+		flight.set_ground_slope(_slope.x, _slope.y)
 		sounds.on_runway = (surface & terrain.SURFACE_ANY_RUNWAY) != 0  # the belly screech (f & 0x30)
 		# The systems damage the flight model reads (docs/damage.md §5.3): thrust, stick, spin.
 		flight.set_damage(player_damage.flags, player_damage.twin)
@@ -4869,6 +4885,8 @@ func _process(delta: float) -> void:
 			for k in ["gear", "on_ground", "afterburner", "rpm", "stick_x", "stick_y"]:
 				parts_in[k] = fs[k]
 			parts_in["stick_x"] = fs.roll_stick  # ours: the ailerons show the roll trim too
+			if _sixdof:
+				parts_in["ground_pitch"] = _ground_pitch(fs)
 			if fs.has("tef"):
 				parts_in["tef"] = fs.tef  # the 6-DoF's trailing-edge flaps (modern-iaf/docs/flight-model.md §9.16)
 			parts_in["ground_speed"] = Vector2(fs.velocity.x, fs.velocity.z).length()  # the rolling wheels (ours)
@@ -5051,7 +5069,11 @@ var tanker: Node = null
 ## for a jet without one.
 func receptacle() -> Vector3:
 	var r: Array = Settings.airframe(player.get("type", 0)).get("receptacle", []) if not player.is_empty() else []
-	return Vector3(float(r[0]), float(r[1]), float(r[2])) if r.size() == 3 else Vector3.INF
+	if r.size() != 3:
+		return Vector3.INF
+	# Read off the model: from the flight model's c.g. it lies as far further forward as the model is drawn ahead.
+	var ahead: float = -aircraft.position.z if aircraft != null else 0.0
+	return Vector3(float(r[0]) + ahead, float(r[1]), float(r[2]))
 
 
 ## The jet has the F-16's autopilot switches: the 6-DoF and the F-16's 3D cockpit (the original model's F-16 cockpit
