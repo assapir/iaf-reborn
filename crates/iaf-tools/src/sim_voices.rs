@@ -607,21 +607,53 @@ pub fn voices_he(
 ) -> Result<()> {
     let sounds = data.join("sounds");
     let v: Value = serde_json::from_str(&std::fs::read_to_string(sounds.join("voices.json"))?)?;
-    let he = crate::sim::compile_voices_he(&v)?;
+    let said = crate::sim::instructor_he(data, &v)?;
+    let he = crate::sim::compile_voices_he(&v, &crate::sim::instructor_files_he(&said))?;
     let words = v["he"]["ipa"].as_object().context("voices.json: no \"he.ipa\"")?;
+    // A line to a woman reads its words as `he.ipa_f` gives them first ("איתך" ʔitˈaχ, a man's ʔitχˈa in `he.ipa`).
+    let her = v["he"]["ipa_f"].as_object().cloned().unwrap_or_default();
+    let fixes = |text: &str, sub: &str| -> Value {
+        let mut m: serde_json::Map<String, Value> =
+            words.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())).collect();
+        if sub == "f" {
+            m.extend(her.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())));
+        }
+        Value::Object(m)
+    };
+    // The instructor's calls (training.md §17.3): each line as said (sim.rs `instructor_he`), in the instructor's
+    // voice through the English clip's chain, and again under f/ where a woman is told it otherwise; after the radio's,
+    // so the radio clips' noise stays as it was.
+    let mut instructor: Vec<Value> = vec![];
+    for c in said.into_iter().filter(|c| picked(only, &c.file)) {
+        let mode = if c.radio { "radio" } else { "helmet" };
+        instructor.push(json!({"file": c.file, "say_he": c.say_he, "mode": mode, "sub": ""}));
+        if let Some(f) = c.say_he_f {
+            instructor.push(json!({"file": c.file, "say_he": f, "mode": mode, "sub": "f"}));
+        }
+    }
     let (mut jobs, mut lines) = (vec![], vec![]);
     for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
         let (Some(file), Some(text)) = (c["file"].as_str(), c["say_he"].as_str()) else { continue };
         if !picked(only, file) {
             continue;
         }
-        let ipa: serde_json::Map<String, Value> =
-            words.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())).collect();
         for voice in he.voices_of(crate::sim::role_he(c)) {
             let speed = v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
             jobs.push((c, file));
-            lines.push(Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Object(ipa.clone()) });
+            lines.push(Line { text: text.into(), voice: voice.into(), speed, ipa: fixes(text, "") });
         }
+    }
+    let voice = v["he"]["instructor"].as_str().context("voices.json: no \"he.instructor\"")?;
+    for c in &instructor {
+        let (file, text) = (c["file"].as_str().unwrap_or(""), c["say_he"].as_str().unwrap_or(""));
+        let speed = v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
+        jobs.push((c, file));
+        lines.push(Line {
+            text: text.into(),
+            voice: voice.into(),
+            speed,
+            ipa: fixes(text, c["sub"].as_str().unwrap_or("")),
+        });
     }
     let tmp = tmp_dir()?;
     check(cancel)?;
@@ -629,10 +661,15 @@ pub fn voices_he(
     let mut noise = Noise(SEED);
     for (i, (((c, file), l), (x, _))) in jobs.iter().zip(&lines).zip(&said).enumerate() {
         check(cancel)?;
-        let dir = sounds.join("he").join(&l.voice);
+        let dir = sounds.join("he").join(&l.voice).join(c["sub"].as_str().unwrap_or(""));
         std::fs::create_dir_all(&dir)?;
         let mode = Mode::of(c["mode"].as_str().unwrap_or(""))?;
-        let y = make(x, None, &json!({"say": l.text}), mode, &mut noise, &tmp.0)?;
+        let mut y = make(x, None, &json!({"say": l.text}), mode, &mut noise, &tmp.0)?;
+        // An instructor's clip on the intercom ends in a second of silence, as a radio call does (KEY.quiet_after; the
+        // user, 3 December 2026: "in the end, it missing a second of silence").
+        if c["sub"].is_string() && mode == Mode::Helmet {
+            y.extend(silence(KEY.quiet_after));
+        }
         write_ogg(&y, &dir.join(file), &tmp.0)?;
         pr.fraction((i + 1) as f32 / jobs.len() as f32);
     }
@@ -647,8 +684,8 @@ fn picked(only: Option<&str>, file: &str) -> bool {
 
 /// The clips voices.json names that are not made yet: `<file>` of a line with `say`, the Hebrew and the English
 /// other-gender clips (`compile_voices_he`'s files).
-fn unmade(sounds: &Path, v: &Value) -> Result<Vec<String>> {
-    let he = crate::sim::compile_voices_he(v)?;
+fn unmade(sounds: &Path, v: &Value, instructor: &[String]) -> Result<Vec<String>> {
+    let he = crate::sim::compile_voices_he(v, instructor)?;
     let mut out = vec![];
     for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
         let Some(file) = c["file"].as_str() else { continue };
@@ -666,8 +703,9 @@ fn unmade(sounds: &Path, v: &Value) -> Result<Vec<String>> {
 fn deploy(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let sounds = data.join("sounds");
     let v: Value = serde_json::from_str(&std::fs::read_to_string(sounds.join("voices.json"))?)?;
-    let mut left = unmade(&sounds, &v)?;
-    left.extend(crate::sim::instructor_files(data)?.into_iter().filter(|f| !sounds.join(f).exists()));
+    let clips = crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)?;
+    let mut left = unmade(&sounds, &v, &crate::sim::instructor_files_he(&clips))?;
+    left.extend(clips.into_iter().map(|c| c.file).filter(|f| !sounds.join(f).exists()));
     if let Some(first) = left.first() {
         log!(pr, "voices: {} clips still to make ({first}…): the run for the other language deploys", left.len());
         return Ok(());
@@ -801,16 +839,17 @@ mod tests {
                 {"file": "y.ogg", "voice": "pilot", "say": "y"}
             ]
         });
-        assert_eq!(unmade(&dir.0, &v).unwrap(), ["x.ogg", "y.ogg", "he/a/x.ogg"]);
+        assert_eq!(unmade(&dir.0, &v, &[]).unwrap(), ["x.ogg", "y.ogg", "he/a/x.ogg"]);
         std::fs::create_dir_all(dir.0.join("he/a")).unwrap();
         std::fs::write(dir.0.join("he/a/x.ogg"), b"").unwrap();
-        assert_eq!(unmade(&dir.0, &v).unwrap(), ["x.ogg", "y.ogg"], "the Hebrew run first");
+        assert_eq!(unmade(&dir.0, &v, &[]).unwrap(), ["x.ogg", "y.ogg"], "the Hebrew run first");
         std::fs::write(dir.0.join("x.ogg"), b"").unwrap();
         std::fs::write(dir.0.join("y.ogg"), b"").unwrap();
-        assert!(unmade(&dir.0, &v).unwrap().is_empty());
+        assert!(unmade(&dir.0, &v, &[]).unwrap().is_empty());
+        assert_eq!(unmade(&dir.0, &v, &["ins_a.ogg".into()]).unwrap(), ["he/i/ins_a.ogg"], "the instructor's Hebrew");
         // A role's English voice of the other gender: its clips under en/<model>/ are owed too.
         let mut w = v.clone();
         w["voices"] = json!({"pilot": {"model": "m", "other": {"model": "f1", "speed": 1.0, "gender": "f"}}});
-        assert_eq!(unmade(&dir.0, &w).unwrap(), ["en/f1/y.ogg"]);
+        assert_eq!(unmade(&dir.0, &w, &[]).unwrap(), ["en/f1/y.ogg"]);
     }
 }

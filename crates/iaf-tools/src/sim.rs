@@ -1564,6 +1564,72 @@ pub fn instructor_files(data: &Path) -> Result<Vec<String>> {
     Ok(crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)?.into_iter().map(|c| c.file).collect())
 }
 
+/// The instructor's Hebrew clips (training.md §17.3, sound.md §3.1): each clip's file and its line's `he` as spoken
+/// (`calls::Clip::say_he`): every English term in it read as `he.terms` gives it (whole words, case kept, the longest
+/// first: "MASTER ARM" before "ARM"; every figure too, its gender by its noun), "°" as "מעלות", ":" and ";" as the
+/// comma's pause. A Latin letter, a digit or a symbol left over is an error: every term has one reading.
+pub fn instructor_he(data: &Path, voices: &Value) -> Result<Vec<crate::calls::Clip>> {
+    let terms = voices["he"]["terms"].as_object().context("voices: no \"he.terms\"")?;
+    let mut keys: Vec<&String> = terms.keys().collect();
+    keys.sort_by_key(|k| std::cmp::Reverse(k.len()));
+    let clips = crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)?;
+    clips
+        .into_iter()
+        .map(|mut c| {
+            let said = |text: &str| -> Result<String> {
+                let mut t = text.to_string();
+                for k in &keys {
+                    t = replace_word(&t, k, terms[k.as_str()].as_str().unwrap_or(""));
+                }
+                t = joined_prefixes(&t.replace('°', " מעלות").replace([':', ';'], ","));
+                let left = t.contains(|ch: char| ch.is_ascii_alphanumeric() || "°:;{}()/".contains(ch));
+                ensure!(!left, "voices: {}: \"{t}\" holds a term without a reading in he.terms", c.file);
+                Ok(t)
+            };
+            c.say_he = said(&c.say_he)?;
+            c.say_he_f = c.say_he_f.as_deref().map(said).transpose()?;
+            Ok(c)
+        })
+        .collect()
+}
+
+/// The instructor's Hebrew clips' files under `he/<voice>/`: each clip's, and `f/<file>` for a line said otherwise to
+/// a woman (`Clip::say_he_f`; sound_table.gd `hebrew` plays it for a woman pilot).
+pub fn instructor_files_he(clips: &[crate::calls::Clip]) -> Vec<String> {
+    let her = clips.iter().filter(|c| c.say_he_f.is_some()).map(|c| format!("f/{}", c.file));
+    clips.iter().map(|c| c.file.clone()).chain(her).collect()
+}
+
+/// `text` with the hyphen after a word's prefix letters dropped where a Hebrew word follows ("ל-חמישה" as said,
+/// "לחמישה"): the hyphen is the writing's, the speaker joins them. A hyphen after a whole word stays ("דרום-מערב").
+fn joined_prefixes(text: &str) -> String {
+    const PREFIX: &str = "ובכלמשה";
+    let hebrew = |c: char| ('א'..='ת').contains(&c);
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::new();
+    for (i, &c) in chars.iter().enumerate() {
+        let head = chars[..i].iter().rev().take_while(|c| hebrew(**c)).count();
+        let prefix = (1..=3).contains(&head) && chars[i - head..i].iter().all(|c| PREFIX.contains(*c));
+        if !(c == '-' && prefix && chars.get(i + 1).is_some_and(|n| hebrew(*n))) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// `text` with every whole-word `word` (no letter, digit or apostrophe on either side) as `by`.
+fn replace_word(text: &str, word: &str, by: &str) -> String {
+    let part = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '\'');
+    let (mut out, mut rest) = (String::new(), text);
+    while let Some(i) = rest.find(word) {
+        out.push_str(&rest[..i]);
+        let whole = !part(out.chars().next_back()) && !part(rest[i + word.len()..].chars().next());
+        out.push_str(if whole { by } else { word });
+        rest = &rest[i + word.len()..];
+    }
+    out + rest
+}
+
 impl VoicesHe {
     pub fn voices_of(&self, role: &str) -> impl Iterator<Item = &str> {
         self.roles.get(role).into_iter().flatten().map(String::as_str)
@@ -1577,8 +1643,9 @@ pub fn role_he(clip: &Value) -> &str {
 }
 
 /// Compiles `he`: every cast names known voices, has men and women, keeps out the instructor's voice and gives every
-/// role a Hebrew clip has a voice.
-pub fn compile_voices_he(voices: &Value) -> Result<VoicesHe> {
+/// role a Hebrew clip has a voice; the instructor's clips `instructor` ([`instructor_files_he`]: a woman's under
+/// `f/`) are said in `he.instructor`'s voice in every cast (role `instructor`).
+pub fn compile_voices_he(voices: &Value, instructor_clips: &[String]) -> Result<VoicesHe> {
     let he = &voices["he"];
     let known = he["voices"].as_object().context("voices: no \"he.voices\"")?;
     let instructor = he["instructor"].as_str().context("voices: no \"he.instructor\"")?;
@@ -1626,7 +1693,13 @@ pub fn compile_voices_he(voices: &Value) -> Result<VoicesHe> {
             ensure!(cast.get(role).is_some(), "voices: cast {i} gives the role \"{role}\" no voice");
         }
     }
-    let json = serde_json::to_string(&json!({"casts": casts, "roles": by_file, "genders": genders, "en": en}))?;
+    for f in instructor_clips {
+        files.push(format!("he/{instructor}/{f}"));
+        by_file.insert(f.trim_start_matches("f/").into(), "instructor".into());
+    }
+    let json = serde_json::to_string(
+        &json!({"casts": casts, "roles": by_file, "genders": genders, "en": en, "instructor": instructor}),
+    )?;
     Ok(VoicesHe { roles, files, json })
 }
 
@@ -1667,11 +1740,13 @@ pub fn own_sounds(data: &Path, assets: &Path, cancel: &AtomicBool) -> Result<(us
     let trx = compile_soundprop(&table)?;
     let voices = read(&sounds.join("voices.json"))?;
     let radio = compile_radio(&voices)?;
-    let he = compile_voices_he(&voices)?;
+    // Every instructor line read whole (instructor_he refuses a term without a reading), its clips the Hebrew ones.
+    let said = instructor_he(data, &voices)?;
+    let he = compile_voices_he(&voices, &instructor_files_he(&said))?;
+    let instructor = said.into_iter().map(|c| c.file);
     let names = |k: &str| table[k].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(String::from));
     let rows = table["rows"].as_array().into_iter().flatten().filter_map(|r| r["file"].as_str().map(String::from));
-    let files: BTreeSet<String> =
-        rows.chain(names("by_name")).chain(radio.files.clone()).chain(instructor_files(data)?).collect();
+    let files: BTreeSet<String> = rows.chain(names("by_name")).chain(radio.files.clone()).chain(instructor).collect();
     std::fs::create_dir_all(&out).with_context(|| out.display().to_string())?;
     for f in &files {
         check(cancel)?;
@@ -2475,21 +2550,53 @@ mod tests {
             ]);
             json!({"he": {"voices": voices, "instructor": "i", "casts": casts}, "clips": clips})
         };
-        let he = compile_voices_he(&v(json!([{"tower": "a", "wingman": ["b"]}]))).unwrap();
+        let he = compile_voices_he(&v(json!([{"tower": "a", "wingman": ["b"]}])), &[]).unwrap();
         assert_eq!(he.files, ["he/a/x.ogg", "he/b/z.ogg"], "z in its Hebrew role's voice");
         // The tower's English voice of the other gender: each English tower clip again in it, named in the json.
         let mut w = v(json!([{"tower": "a", "wingman": ["b"]}]));
         w["clips"][1]["say"] = json!("y");
         w["voices"] = json!({"tower": {"model": "m1", "other": {"model": "f1", "speed": 1.1, "gender": "f"}}});
-        let he = compile_voices_he(&w).unwrap();
+        let he = compile_voices_he(&w, &[]).unwrap();
         assert_eq!(he.files, ["he/a/x.ogg", "he/b/z.ogg", "en/f1/y.ogg"]);
         let j: Value = serde_json::from_str(&he.json).unwrap();
         assert_eq!((&j["en"]["tower"]["f"], &j["genders"]["b"]), (&json!("f1"), &json!("f")));
-        assert!(compile_voices_he(&v(json!([{"tower": "a", "wingman": ["i"]}]))).is_err(), "the instructor's voice");
-        assert!(compile_voices_he(&v(json!([{"tower": "a", "wingman": ["a"]}]))).is_err(), "men only");
-        assert!(compile_voices_he(&v(json!([{"wingman": ["a", "b"]}]))).is_err(), "no voice for the tower");
+        assert!(
+            compile_voices_he(&v(json!([{"tower": "a", "wingman": ["i"]}])), &[]).is_err(),
+            "the instructor's voice"
+        );
+        assert!(compile_voices_he(&v(json!([{"tower": "a", "wingman": ["a"]}])), &[]).is_err(), "men only");
+        assert!(compile_voices_he(&v(json!([{"wingman": ["a", "b"]}])), &[]).is_err(), "no voice for the tower");
         let one_without = json!([{"tower": "a", "wingman": ["b"]}, {"tower": "b", "pilot": "a"}]);
-        assert!(compile_voices_he(&v(one_without)).is_err(), "a cast without the wingmen");
+        assert!(compile_voices_he(&v(one_without), &[]).is_err(), "a cast without the wingmen");
+        // The instructor's clips: in the instructor's voice, the role "instructor", which no cast names.
+        let he = compile_voices_he(&v(json!([{"tower": "a", "wingman": ["b"]}])), &["ins_x.ogg".into()]).unwrap();
+        assert_eq!(he.files.last().unwrap(), "he/i/ins_x.ogg");
+        let j: Value = serde_json::from_str(&he.json).unwrap();
+        assert_eq!((&j["roles"]["ins_x.ogg"], &j["instructor"]), (&json!("instructor"), &json!("i")));
+    }
+
+    /// The instructor's Hebrew lines as said (sound.md §3.1): every English term read, whole words only.
+    #[test]
+    fn instructor_he_reads_every_term() {
+        assert_eq!(replace_word("MASTER ARM ל-ARM, ARMED", "ARM", "ארם"), "MASTER ארם ל-ארם, ARMED");
+        assert_eq!(replace_word("ה-INS, IN RNG", "IN", "אין"), "ה-INS, אין RNG");
+        assert_eq!(
+            joined_prefixes("ל-חמישה, כשה-גלייד-סלופ, דרום-מערב, ל-ON"),
+            "לחמישה, כשהגלייד-סלופ, דרום-מערב, ל-ON"
+        );
+        let v = read_json(&data().join("sounds/voices.json")).unwrap();
+        let said = instructor_he(&data(), &v).unwrap();
+        assert_eq!(said.len(), instructor_files(&data()).unwrap().len());
+        let one = |f: &str| said.iter().find(|c| c.file == f).map(|c| c.say_he.as_str()).unwrap();
+        assert!(one("ins_pattern_overhead_taxi_0_25r.ogg").contains("שתיים חמש ימין"), "the runway said");
+        assert!(said.iter().any(|c| c.say_he.contains("מאסטר ארם לארם")), "MASTER ARM, then ARM alone");
+        // A line said otherwise to a woman: her clip under f/, its words read too.
+        let c = said.iter().find(|c| c.file == "ins_navigation_steerpoints_lined_up_0.ogg").unwrap();
+        assert!(c.say_he.starts_with("קח ") && c.say_he_f.as_deref().unwrap().starts_with("קחי "));
+        assert!(c.say_he_f.as_deref().unwrap().contains("חמישה עשר אלף"), "her line's terms read");
+        let files = instructor_files_he(&said);
+        assert!(files.contains(&"f/ins_navigation_steerpoints_lined_up_0.ogg".to_string()));
+        assert!(!files.contains(&"f/ins_ground_cockpit_intro_0.ogg".to_string()), "a line said alike: one clip");
     }
 
     /// `iaf-sim own`: every sound row's clip exists and parses as the game's format, every code the shared flight
@@ -2509,6 +2616,11 @@ mod tests {
         let he: Value = serde_json::from_slice(&std::fs::read(sounds.join("voices_he.json")).unwrap()).unwrap();
         assert_eq!(he["roles"]["twr_kidon1.ogg"], "tower");
         assert!(sounds.join("he").join(he["casts"][0]["tower"].as_str().unwrap()).join("twr_kidon1.ogg").exists());
+        // The instructor's: in the instructor's voice in every cast.
+        assert_eq!(he["roles"]["ins_ground_cockpit_intro_1.ogg"], "instructor");
+        assert!(
+            sounds.join("he").join(he["instructor"].as_str().unwrap()).join("ins_ground_cockpit_intro_1.ogg").exists()
+        );
         // The F-16's descriptor from our model: its hinges, stations and gun, the type, no original source.
         let f16: Value =
             serde_json::from_slice(&std::fs::read(root.0.join(PLANES_DIR).join("f16/aircraft.json")).unwrap()).unwrap();

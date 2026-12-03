@@ -1427,7 +1427,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -1440,7 +1440,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1452,7 +1452,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -1464,7 +1464,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to fifteen thousand, towards steerpoint two.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2."
+              "he": "נמריא ונטפס ל-15,000 רגל, לכיוון נקודת ציון 2."
             }
           ]
         },
@@ -1488,7 +1488,7 @@
           "lines": [
             {
               "en": "There's our contact. Let's turn to it, find it on the radar, lock it, master arm on, and shoot inside the reach.",
-              "he": "הנה המגע. נפנה אליו, נמצא אותו במכ\"ם, ננעל, MASTER ARM ל-ARM, ונירה בתוך טווח הטיל."
+              "he": "הנה המגע. נפנה אליו, נמצא אותו במכ\"ם וננעל עליו. נעביר את ה-MASTER ARM ל-ARM, ונירה כשנהיה בטווח."
             }
           ]
         },
@@ -1500,7 +1500,7 @@
           "lines": [
             {
               "en": "Splash one, well done. Bogey dope again for the second.",
-              "he": "אחד הופל, יפה מאוד. נבקש שוב את המגע הקרוב, בשביל השני."
+              "he": "המטרה נפלה, יפה מאוד. עכשיו נבקש שוב את המגע הקרוב, לשני."
             }
           ]
         },
@@ -1512,7 +1512,7 @@
           "lines": [
             {
               "en": "Both down. Master arm off, and let's head home.",
-              "he": "שניהם הופלו. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "שניהם נפלו. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },
@@ -1768,7 +1768,7 @@
           "lines": [
             {
               "en": "Today we fight Red 1 beyond visual range: two engagements, head-on from forty miles.",
-              "he": "היום נילחם באדום 1 מעבר לטווח הראייה: שני קרבות, פתיחה חזיתית מ-40 מייל."
+              "he": "היום נילחם באדום 1 מעבר לטווח ראייה: שני קרבות, וכל אחד מתחיל חזיתית מ-40 מייל."
             }
           ]
         },
@@ -1781,7 +1781,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -1794,7 +1794,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1806,7 +1806,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -1818,7 +1818,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to twenty thousand, towards steerpoint three.",
-              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 3."
+              "he": "נמריא ונטפס ל-20,000 רגל, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -1830,7 +1830,7 @@
           "lines": [
             {
               "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
+              "he": "בדרך נכין את ה-MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -1842,7 +1842,7 @@
           "lines": [
             {
               "en": "Fight's on. Let's find him on the radar, lock, and shoot inside the reach. Then we crank.",
-              "he": "Fight's on. נמצא אותו במכ\"ם, ננעל ונירה בתוך טווח הטיל. אחר כך crank."
+              "he": "הקרב התחיל. נמצא אותו במכ\"ם, ננעל ונירה כשנהיה בטווח. אחרי השיגור נסטה הצידה, ונשאיר אותו נעול."
             }
           ]
         },
@@ -1854,7 +1854,7 @@
           "lines": [
             {
               "en": "Knock it off for today. Master arm off, and let's head home.",
-              "he": "סיום קרב להיום. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },
@@ -2140,7 +2140,7 @@
           "lines": [
             {
               "en": "Today, offensive BFM: three times we start at Red 1's six. Let's stay there and shoot him down.",
-              "he": "היום BFM התקפי: שלוש פעמים נפתח בשעה 6 של אדום 1. נישאר שם ונפיל אותו."
+              "he": "היום BFM התקפי: שלוש פעמים נתחיל בשש של אדום 1. נישאר שם ונפיל אותו."
             }
           ]
         },
@@ -2153,7 +2153,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -2166,7 +2166,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -2178,7 +2178,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -2190,7 +2190,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to fifteen thousand, towards steerpoint three.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 3."
+              "he": "נמריא ונטפס ל-15,000 רגל, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2202,7 +2202,7 @@
           "lines": [
             {
               "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
+              "he": "בדרך נכין את ה-MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2214,7 +2214,7 @@
           "lines": [
             {
               "en": "Fight's on. We lag to stay behind him, lead for the shot, and guns when the pipper's on him.",
-              "he": "Fight's on. נשתמש ב-lag כדי להישאר מאחוריו, ב-lead לירי, ובתותח כשהכוונת עליו."
+              "he": "הקרב התחיל. נישאר קצת מאחוריו כדי לא לחלוף על פניו, ניתן הקדמה לירי, ונירה בתותח כשהכוונת עליו."
             }
           ]
         },
@@ -2226,7 +2226,7 @@
           "lines": [
             {
               "en": "Knock it off for today. Master arm off, and let's head home.",
-              "he": "סיום קרב להיום. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },
@@ -2497,7 +2497,7 @@
           "lines": [
             {
               "en": "Today, defensive BFM: three times Red 1 starts at our six. We break, defend and reverse.",
-              "he": "היום BFM הגנתי: שלוש פעמים אדום 1 פותח בשעה 6 שלנו. נשבור, נתגונן ונהפוך."
+              "he": "היום BFM הגנתי: שלוש פעמים אדום 1 מתחיל בשש שלנו. נשבור, נתגונן ונהפוך את היוצרות."
             }
           ]
         },
@@ -2510,7 +2510,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -2523,7 +2523,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -2535,7 +2535,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -2547,7 +2547,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to fifteen thousand, towards steerpoint three.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 3."
+              "he": "נמריא ונטפס ל-15,000 רגל, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2559,7 +2559,7 @@
           "lines": [
             {
               "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
+              "he": "בדרך נכין את ה-MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2571,7 +2571,7 @@
           "lines": [
             {
               "en": "Fight's on. We break now, into him, with flares. Let's watch for his overshoot.",
-              "he": "Fight's on. שוברים עכשיו לכיוונו, עם נורים. נחפש את העקיפה שלו."
+              "he": "הקרב התחיל. שוברים עכשיו לכיוונו ומשחררים נורים. נשים לב מתי הוא חולף על פנינו."
             }
           ]
         },
@@ -2583,7 +2583,7 @@
           "lines": [
             {
               "en": "Knock it off for today. Master arm off, and let's head home.",
-              "he": "סיום קרב להיום. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },
@@ -2847,7 +2847,7 @@
           "lines": [
             {
               "en": "Today Red 1 is a MiG-29. First BVR, then a head-on pass.",
-              "he": "היום אדום 1 הוא MiG-29. קודם BVR, ואחר כך מעבר חזיתי."
+              "he": "היום אדום 1 הוא MiG-29. קודם קרב מעבר לטווח ראייה, ואחר כך מעבר חזיתי."
             }
           ]
         },
@@ -2860,7 +2860,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -2873,7 +2873,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -2885,7 +2885,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -2897,7 +2897,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to twenty thousand, towards steerpoint three.",
-              "he": "נמריא ונטפס ל-20,000, לכיוון נקודת ציון 3."
+              "he": "נמריא ונטפס ל-20,000 רגל, לכיוון נקודת ציון 3."
             }
           ]
         },
@@ -2909,7 +2909,7 @@
           "lines": [
             {
               "en": "On the way, let's set master arm for the fight. The fight starts ten miles from steerpoint three.",
-              "he": "בדרך נכין את MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
+              "he": "בדרך נכין את ה-MASTER ARM לקרב. הקרב מתחיל עשרה מייל מנקודת ציון 3."
             }
           ]
         },
@@ -2921,7 +2921,7 @@
           "lines": [
             {
               "en": "Fight's on. Let's shoot first and crank; his missile doesn't reach as far as ours.",
-              "he": "Fight's on. נירה ראשונים ונבצע crank; הטיל שלו קצר טווח משלנו."
+              "he": "הקרב התחיל. נירה ראשונים ונסטה הצידה: הטיל שלו לא מגיע רחוק כמו שלנו."
             }
           ]
         },
@@ -2933,7 +2933,7 @@
           "lines": [
             {
               "en": "Knock it off for today. Master arm off, and let's head home.",
-              "he": "סיום קרב להיום. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },
@@ -3204,7 +3204,7 @@
           "lines": [
             {
               "en": "Tonight we take a drone at steerpoint two, then BVR against Red 1 at steerpoint three.",
-              "he": "הלילה נפיל מל\"ט בנקודת ציון 2, ואחר כך BVR מול אדום 1 בנקודת ציון 3."
+              "he": "הלילה נפיל מל\"ט בנקודת ציון 2, ואחר כך קרב מעבר לטווח ראייה מול אדום 1, בנקודת ציון 3."
             }
           ]
         },
@@ -3217,7 +3217,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -3230,7 +3230,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -3242,7 +3242,7 @@
           "lines": [
             {
               "en": "Before-take-off checks now, then we line up on runway {rwy}.",
-              "he": "עכשיו בדיקות לפני המראה, ואז נתיישר על מסלול {rwy}."
+              "he": "עכשיו בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -3254,7 +3254,7 @@
           "lines": [
             {
               "en": "Let's take off and climb to fifteen thousand, towards steerpoint two, and ask Eitam for bogey dope.",
-              "he": "נמריא ונטפס ל-15,000, לכיוון נקודת ציון 2, ונבקש מעיטם את המגע הקרוב."
+              "he": "נמריא ונטפס ל-15,000 רגל, לכיוון נקודת ציון 2, ונבקש מעיטם את המגע הקרוב."
             }
           ]
         },
@@ -3266,7 +3266,7 @@
           "lines": [
             {
               "en": "Let's lock the drone and shoot inside the reach.",
-              "he": "ננעל על המל\"ט ונירה בתוך טווח הטיל."
+              "he": "ננעל על המל\"ט ונירה כשנהיה בטווח."
             }
           ]
         },
@@ -3278,7 +3278,7 @@
           "lines": [
             {
               "en": "Splash. Now on to steerpoint three, climbing to twenty thousand. Master arm for the fight.",
-              "he": "הופל. עכשיו לנקודת ציון 3, בטיפוס ל-20,000. נכין את MASTER ARM לקרב."
+              "he": "המטרה נפלה. עכשיו לנקודת ציון 3, בטיפוס ל-20,000 רגל. נכין את ה-MASTER ARM לקרב."
             }
           ]
         },
@@ -3290,7 +3290,7 @@
           "lines": [
             {
               "en": "Fight's on. We lock him, shoot inside the reach, then crank.",
-              "he": "Fight's on. ננעל, נירה בתוך טווח הטיל, ואחר כך crank."
+              "he": "הקרב התחיל. ננעל עליו, נירה כשנהיה בטווח, ואז נסטה הצידה."
             }
           ]
         },
@@ -3302,7 +3302,7 @@
           "lines": [
             {
               "en": "Knock it off for today. Master arm off, and let's head home.",
-              "he": "סיום קרב להיום. MASTER ARM ל-OFF, וחוזרים הביתה."
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
           ]
         },

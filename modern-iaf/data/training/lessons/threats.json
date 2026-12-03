@@ -353,7 +353,7 @@
           "lines": [
             {
               "en": "Today we'll meet a SAM site at the range, read the threat display, and use chaff and flares.",
-              "he": "היום נכיר סוללת טילים במטווח, נקרא את צג האיומים ונשתמש במוץ ובנורים."
+              "he": "היום נכיר סוללת טילים במטווח, נלמד לקרוא את צג האיומים, ונשתמש במוץ ובנורים."
             }
           ]
         },
@@ -366,7 +366,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -379,7 +379,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -403,7 +403,7 @@
           "lines": [
             {
               "en": "Site two will see us on the way to the range. A square round its symbol means it has locked us; a flashing circle means a launch. At a launch, chaff and flares, and a hard turn to put the site at our three or nine o'clock. As the missile closes, chaff each second until it has passed, then we hold that heading until we're out of the site's reach.",
-              "he": "אתר 2 יראה אותנו בדרך למטווח. ריבוע סביב הסמל שלו: הוא ננעל עלינו; עיגול מהבהב: שיגור. בשיגור נשחרר מוץ ונורים ונבצע פנייה חדה עד שהאתר יהיה בשעה 3 או 9. כשהטיל מתקרב נשחרר מוץ בכל שנייה עד שיחלוף, ואז נחזיק את הכיוון עד שנצא מטווח האתר."
+              "he": "אתר 2 יראה אותנו בדרך למטווח. ריבוע סביב הסמל שלו אומר שהוא נעל עלינו; עיגול מהבהב אומר שיגור. בשיגור: מוץ ונורים, ופנייה חדה עד שהאתר בשעה 3 או 9. כשהטיל מתקרב, מוץ כל שנייה עד שהוא חולף, ואז מחזיקים את הכיוון עד שיוצאים מהטווח של האתר."
             }
           ]
         },
@@ -567,7 +567,7 @@
           "lines": [
             {
               "en": "Today we'll run past a SAM site with the terrain between us and it.",
-              "he": "היום נטוס לצד סוללת טילים כשהשטח מסתיר אותנו ממנה."
+              "he": "היום נעבור ליד סוללת טילים, כשהשטח מסתיר אותנו ממנה."
             }
           ]
         },
@@ -580,7 +580,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -593,7 +593,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -617,7 +617,7 @@
           "lines": [
             {
               "en": "We're at the first steerpoint. Let's go down low and run north to steerpoint two, with the terrain between us and the site. If it locks us, we turn to put it at our three o'clock, and its radar loses us.",
-              "he": "הגענו לנקודת ציון 1. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא יינעל עלינו, נפנה עד שיהיה בשעה 3, והמכ\"ם שלו יאבד אותנו."
+              "he": "הגענו לנקודת ציון 1. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא נועל עלינו, נפנה עד שהוא בשעה 3, והמכ\"ם שלו יאבד אותנו."
             }
           ]
         },
@@ -796,7 +796,7 @@
           "lines": [
             {
               "en": "Today we'll strike a SAM site with GPS bombs, from outside its reach.",
-              "he": "היום נתקוף סוללת טילים בפצצות GPS, מחוץ לטווחה."
+              "he": "היום נתקוף סוללת טילים בפצצות GPS, מחוץ לטווח שלה."
             }
           ]
         },
@@ -809,7 +809,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -822,7 +822,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -846,7 +846,7 @@
           "lines": [
             {
               "en": "Here's the run-in point. Let's arm and select a GPS bomb: its target is the site. We stay level up here, release the moment the HUD shows in range, still outside its reach, and turn away at once.",
-              "he": "הגענו לנקודת הכניסה. נחמש ונבחר פצצת GPS: המטרה שלה היא האתר. נישאר ישר בגובה הזה, נשחרר ברגע שיופיע IN RNG ב-HUD, עוד מחוץ לטווח שלו, ונפנה מיד החוצה."
+              "he": "הגענו לנקודת הכניסה. נחמש ונבחר פצצת GPS; המטרה שלה היא האתר. נישאר ישר ואופקי בגובה הזה, נשחרר ברגע שמופיע IN RNG ב-HUD, עוד מחוץ לטווח של האתר, ומיד נפנה ממנו."
             }
           ]
         },
@@ -1014,7 +1014,7 @@
           "lines": [
             {
               "en": "Tonight we'll run past a SAM site with the terrain between us and it.",
-              "he": "הלילה נטוס לצד סוללת טילים כשהשטח מסתיר אותנו ממנה."
+              "he": "הלילה נעבור ליד סוללת טילים, כשהשטח מסתיר אותנו ממנה."
             }
           ]
         },
@@ -1027,7 +1027,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -1040,7 +1040,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1052,7 +1052,7 @@
           "lines": [
             {
               "en": "Let's take off, goggles or night camera on, and fly to steerpoint one, the range's south-west corner.",
-              "he": "נמריא, נפעיל אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, הפינה הדרום-מערבית של המטווח."
+              "he": "נמריא, נדליק אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, הפינה הדרום-מערבית של המטווח."
             }
           ]
         },
@@ -1064,7 +1064,7 @@
           "lines": [
             {
               "en": "We're at the first steerpoint, in the dark. Let's go down low and run north to steerpoint two, with the terrain between us and the site. If it locks us, we turn to put it at our three o'clock.",
-              "he": "הגענו לנקודת ציון 1, בחושך. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא יינעל עלינו, נפנה עד שיהיה בשעה 3."
+              "he": "הגענו לנקודת ציון 1, בחושך. נרד נמוך ונטוס צפונה לנקודת ציון 2, כשהשטח מסתיר אותנו מהאתר. אם הוא נועל עלינו, נפנה מיד עד שהוא בשעה 3."
             }
           ]
         },

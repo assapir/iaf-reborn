@@ -1018,12 +1018,12 @@ autopilot's break-out. Then "Your controls", and the route is the mission's agai
 
 | Id | English | Hebrew |
 |----|---------|--------|
-| `my_controls` | My controls. | השליטה אצלי. |
-| `your_controls` | Your controls. | השליטה אצלך. |
-| `follow_me` | Follow me. | לעקוב אחריי. |
+| `my_controls` | My controls. | אני לוקחת. |
+| `your_controls` | Your controls. | קח את המטוס. (to a woman pilot: קחי את המטוס.) |
+| `follow_me` | Follow me. | אחריי. |
 
-The hand-over's Hebrew is the course script's wording. Open: no Hebrew source was found for the hand-over words
-(searched 28 November 2026).
+The hand-over's Hebrew is the instructor's calls' (§17.3): an IAF instructor taking the controls says "אני לוקח" (in the
+instructor's voice, a woman's, "אני לוקחת")[^pereg-a4-he]; "קח את המטוס" for the hand-back is inferred.
 
 **Checks.** `crates/iaf-flight/tests/fm.rs overhead_pattern_on_the_sixdof`: the Barak at Ramat David and the Sufa at
 Ramon on the player's autopilot (the Sufa also with full fuel and 2 t of stores), the Adir at Nevatim on the AI's (at
@@ -1736,7 +1736,8 @@ said one after the other. With `new` the call's tests must first fail after the 
 comes a second time, such as the initial point after the demonstration, or the jet dark at the end of a lesson that
 started dark). A call with `startup` is left out once the pilot has passed phase 1 (every lesson of the course
 logbook's first phase passed, §13.3), a call with `jets` is said only in those jets, and a check ride has no calls.
-In a line, `{rwy}` is the runway in use: said "two five right" and shown "25 right" / "25 ימין" (the tower's way,
+In a line, `{rwy}` is the runway in use: said "two five right" and shown "25 right" / "25 ימין"; in Hebrew a leading zero is said and shown ("אפס שבע
+שמאל", "07 שמאל") (the tower's way,
 [sound.md](sound.md) §3).
 
 ### 17.2 The tests
@@ -1789,18 +1790,34 @@ demonstration starts on `my_controls` (`sim_flight.gd` `_on_call`: `instructor.g
 2.2's hand-over call ("Your controls") comes as it rolls out (`slowed`), and the demonstration shows neither
 hand-over line a second time.
 
-**The voice:** Kokoro `af_aoede` at speed 1.0 (the role `instructor` in `voices.json`; [sound.md](sound.md) §3),
-English in both languages. The F-16s' instructor sits in the back seat on the intercom: the helmet chain, always
+**The voice:** in English Kokoro `af_aoede` at speed 1.0 (the role `instructor` in `voices.json`;
+[sound.md](sound.md) §3); in Hebrew BlueTTS's `tamar` saying each line's `he` text, its English terms and figures
+read as `he.terms` gives them ([sound.md](sound.md) §3.1). The F-16s' instructor sits in the back seat on the intercom: the helmet chain, always
 live, no key clicks. The F-35I's flies a second jet: the radio chain with the key clicks. `iaf-sim voices` says each
 line into `ins_<phase>_<lesson>_<call>_<n>.ogg` (`insr_…` on the radio), a line with `{rwy}` once for each runway end
-of each jet's home base (`…_25r.ogg`); `iaf-sim own` deploys them with the other clips. The debrief has no voice.
+of each jet's home base (`…_25r.ogg`), and `iaf-sim voices --he` each again into `he/tamar/` (the runway said digit by
+digit with its leading zero, "אפס שבע שמאל"); `iaf-sim own` deploys them with the other clips. In Hebrew
+`sound_table.gd` plays the Hebrew clip (`hebrew`, the role `instructor`), so the subtitle's time and the pass's pause
+follow its length. The debrief has no voice.
+
+**The Hebrew lines** are written as spoken Hebrew, the way an IAF instructor talks ([sound.md](sound.md) §3.1 lists the
+sources): the instructor speaks of the flight in the first person plural ("נמריא", "נבדוק") and of herself in the
+singular feminine ("אני לוקחת"), and tells the pilot in the singular, in the pilot's gender (the user, 3 December 2026:
+"as singular, but can we have female/male as they checked in their profile?"). A line that addresses the pilot has
+`he` (to a man) and `he_f` (to a woman), for example "קח את המטוס." / "קחי את המטוס."; a line said alike to both has
+`he` only. The gender is the voice picked on the Pilot screen (`Settings.radio_voice()`, the one the player's own radio
+calls take): `instructor_calls.gd` shows that line's subtitle (`IafCalls.tick`'s `he` or `he_f`, `calls.rs`
+`line_he`) and `sound_table.gd` `hebrew` plays its clip from `he/tamar/f/` for a woman.
 
 ### 17.4 Checks
 `cargo test -p iaf-tools --lib calls`: every test of §16.3 has its rule; lesson 1.1's calls in the Sufa, each at its
 checklist item, the radio check and the jet dark, and the Adir's own; the overhead pattern's tests flown as a script
 of frames, each call in order, once, at its step; a `new` call that waits for its step to come again; `{rwy}`; the
 start-up calls left out after phase 1, none in a check ride or another jet's; the runway's words and the clips' names
-(the intercom's and the radio's). `modern-iaf/tests/test_instructor_calls.gd` flies lesson 1.1's mission in the Sufa:
+(the intercom's and the radio's), the Hebrew runway's words with the leading zero, a line's Hebrew by the pilot's
+gender (`line_he`). `cargo test -p iaf-tools --lib sim::`: every instructor line said in Hebrew with every term read
+(`instructor_he`), a woman's line under `f/` and a line said alike once (`instructor_files_he`), the instructor's
+Hebrew clips in `voices_he.json`. `modern-iaf/tests/test_instructor_calls.gd` flies lesson 1.1's mission in the Sufa:
 the mission starts its calls by itself; a scripted frame per step gives the calls in order, one clip a line played,
 the subtitles in English and Hebrew.
 
@@ -1838,3 +1855,4 @@ the subtitles in English and Hebrew.
 [^nv-chart]: IAF GCU HQ (Mador Ta'avura), Nevatim transport chart, 13 October 2025, in the Israel AIP on gov.il ("Circle to land – southern circuit only"; the Nevatim circuit with its north and south entries); second-hand: a search engine's quote of the page, as the site refuses automated access, https://www.gov.il/BlobFolder/guide/aip/he/NEVATIM%20TRANSPORT%20CHART%2028.pdf
 [^enr51]: Israel AIP, ENR 5.1 "Prohibited, restricted and danger areas", AIRAC 6 August 2026 (LLP14, LLP15 and LLP19 in the Negev and by Gaza, each "H24"), https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-5.1-en-GB.html
 [^amc69-c]: General Civil Aviation Authority of the UAE, "AMC-69 UAE Radiotelephony Standards", issue 03 (1 February 2021), §3.9.2 ("XYZ DOWNWIND", "XYZ REPORT FINAL", "XYZ FINAL"), §3.10.4 ("UPS 36 CLEARED LOW APPROACH RUNWAY 09", read back "CLEARED FOR LOW APPROACH RUNWAY 09 UPS 36"), §3.10.5 ("XYZ RUNWAY xx CLEARED TOUCH AND GO"), §3.14 ("GO AROUND", "GOING AROUND", the pilot's go-around answered "ROGER"): https://www.gcaa.gov.ae/en/epublication/EPublications/Standalone%20AMC/AMC%20-%2069%20-%20UAE%20RADIOTELEPHONY%20STANDARDS%20-%20ISSUE%2003.pdf
+[^pereg-a4-he]: Alon Pereg (IAF lieutenant colonel, reserve), "סולו ראשון במטוס עיט", Markia Shchakim, 10 June 2022 (the instructor taking the controls: "אני לוקח"), read 3 December 2026, https://sky-high.co.il/2022/06/10/סולו-ראשון-במטוס-עיט/

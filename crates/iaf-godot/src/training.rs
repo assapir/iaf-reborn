@@ -366,7 +366,8 @@ impl IafCalls {
         let mut out = VarArray::new();
         for s in self.calls.as_mut().map_or(vec![], |c| c.tick(&n)) {
             let d = vdict! {
-                "call" => s.call.as_str(), "file" => s.file.as_str(), "en" => s.en.as_str(), "he" => s.he.as_str()
+                "call" => s.call.as_str(), "file" => s.file.as_str(), "en" => s.en.as_str(), "he" => s.he.as_str(),
+                "he_f" => s.he_f.as_str()
             };
             out.push(&d.to_variant());
         }

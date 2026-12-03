@@ -7,7 +7,7 @@
 use crate::course::{self, Kind};
 use crate::sim_bases::{Base, Runway};
 use crate::training::{IDLE_RPM, PARKED_M, angle};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use serde_json::Value;
 
 /// Stopped, kt (inferred: below brake creep).
@@ -218,9 +218,12 @@ pub fn all() -> Result<Vec<(String, Vec<Call>)>> {
 }
 
 /// The runway end `d` ("25R", "07L") as said ("two five right", "seven left"), shown in English ("25 right") and in
-/// Hebrew ("25 ימין"): the tower's way (modern-iaf/docs/sound.md §3).
-pub fn runway_words(d: &str) -> [String; 3] {
+/// Hebrew ("25 ימין", "07 שמאל"), and said in Hebrew ("שתיים חמש ימין", "אפס שבע שמאל": the tower's digit words); in
+/// Hebrew a leading zero is shown and said as [`RUNWAY_ZERO_HE`] sets: the tower's way (modern-iaf/docs/sound.md §3,
+/// §3.1).
+pub fn runway_words(d: &str) -> [String; 4] {
     const DIGITS: [&str; 10] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    const DIGITS_HE: [&str; 10] = ["אפס", "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע"];
     let digits: String = d.chars().take_while(char::is_ascii_digit).collect();
     let n = digits.trim_start_matches('0');
     let letter = &d[digits.len()..];
@@ -230,8 +233,24 @@ pub fn runway_words(d: &str) -> [String; 3] {
         "C" => [" centre", " מרכז"],
         _ => ["", ""],
     };
-    let said: Vec<&str> = n.bytes().map(|b| DIGITS[(b - b'0') as usize]).collect();
-    [format!("{}{en}", said.join(" ")), format!("{n}{en}"), format!("{n}{he}")]
+    let said = |t: &[&str; 10], n: &str| n.bytes().map(|b| t[(b - b'0') as usize]).collect::<Vec<_>>().join(" ");
+    let n_he = if RUNWAY_ZERO_HE { digits.as_str() } else { n };
+    [
+        format!("{}{en}", said(&DIGITS, n)),
+        format!("{n}{en}"),
+        format!("{n_he}{he}"),
+        format!("{}{he}", said(&DIGITS_HE, n_he)),
+    ]
+}
+
+/// The instructor says and shows a runway's leading zero in Hebrew ("אפס שבע שמאל", "07 שמאל", as the tower's "אפס
+/// שבע"; the user, 3 December 2026: "with I think", "the caption should say 07 שמאל").
+pub const RUNWAY_ZERO_HE: bool = true;
+
+/// Line `l`'s Hebrew for a pilot of gender `female` (the Pilot screen's voice, training.md §17.3): its `he_f` for a
+/// woman where the line has one, else its `he` (a man's, or a line said the same to both).
+pub fn line_he(l: &Value, female: bool) -> &str {
+    l["he_f"].as_str().filter(|_| female).or(l["he"].as_str()).unwrap_or("")
 }
 
 /// A lesson text's words for the traffic circuit's side (`right`: right-hand), in Hebrew with `he`: `{turn}` the way
@@ -257,11 +276,15 @@ fn on_radio(jet: &str) -> bool {
     course::course().jets.get(jet).is_some_and(|j| j["instructor"] == "lead")
 }
 
-/// One clip the voices step says: its file, the words said, and whether it goes through the radio chain (else the
-/// helmet's, the intercom).
+/// One clip the voices step says: its file, the words said in English and in Hebrew (the line's `he`, its runway
+/// said; `iaf-sim voices --he` reads its English terms, sim.rs `instructor_he`), to a woman where the line says it
+/// otherwise (`he_f`, its clip under `f/`), and whether it goes through the radio chain (else the helmet's, the
+/// intercom).
 pub struct Clip {
     pub file: String,
     pub say: String,
+    pub say_he: String,
+    pub say_he_f: Option<String>,
     pub radio: bool,
 }
 
@@ -278,14 +301,24 @@ pub fn clips(bases: &[Base]) -> Result<Vec<Clip>> {
                 let ends: Vec<&str> =
                     base.runways.iter().flat_map(|r| r.designators.iter().map(|d| d.as_str())).collect();
                 for (n, l) in call.lines.iter().enumerate() {
-                    let en = l["en"].as_str().unwrap_or("");
+                    let (en, he) = (l["en"].as_str().unwrap_or(""), l["he"].as_str().unwrap_or(""));
+                    let he_f = l["he_f"].as_str();
+                    ensure!(
+                        en.contains("{rwy}") == he.contains("{rwy}")
+                            && he_f.is_none_or(|f| f.contains("{rwy}") == he.contains("{rwy}")),
+                        "calls: {key} {}: {{rwy}} in one language only",
+                        call.id
+                    );
                     let rwys: Vec<Option<&str>> =
                         if en.contains("{rwy}") { ends.iter().map(|e| Some(*e)).collect() } else { vec![None] };
                     for r in rwys {
                         let f = file(&key, &call.id, n, r, on_radio(jet));
                         if out.iter().all(|x| x.file != f) {
-                            let say = r.map_or(en.to_string(), |r| en.replace("{rwy}", &runway_words(r)[0]));
-                            out.push(Clip { file: f, say, radio: on_radio(jet) });
+                            let w = r.map(runway_words);
+                            let say = w.as_ref().map_or(en.to_string(), |w| en.replace("{rwy}", &w[0]));
+                            let said_he = |h: &str| w.as_ref().map_or(h.to_string(), |w| h.replace("{rwy}", &w[3]));
+                            let (say_he, say_he_f) = (said_he(he), he_f.map(said_he));
+                            out.push(Clip { file: f, say, say_he, say_he_f, radio: on_radio(jet) });
                         }
                     }
                 }
@@ -341,13 +374,15 @@ pub struct Now {
     pub kills: i64,
 }
 
-/// A line said: its call, its clip, its English and Hebrew subtitles.
+/// A line said: its call, its clip, its English and Hebrew subtitles (the Hebrew to a man and to a woman, the same
+/// where the line does not change, [`line_he`]).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Said {
     pub call: String,
     pub file: String,
     pub en: String,
     pub he: String,
+    pub he_f: String,
 }
 
 /// A lesson's calls in one flight.
@@ -511,6 +546,7 @@ impl Calls {
                     file: file(&self.key, &c.id, n, has.then_some(rwy.as_str()), self.radio),
                     en: en.replace("{rwy}", &w[1]),
                     he: he.replace("{rwy}", &w[2]),
+                    he_f: line_he(l, true).replace("{rwy}", &w[2]),
                 });
             }
             self.next += 1;
@@ -555,8 +591,18 @@ mod tests {
         }
         assert!(Test::of("cleared:landing").is_err() && Test::of("nope").is_err() && Test::of("aoa:x").is_err());
         assert!(Test::of("tanker:nope").is_err() && Test::of("kills:two").is_err());
-        assert_eq!(runway_words("25R"), ["two five right".to_string(), "25 right".into(), "25 ימין".into()]);
+        assert_eq!(
+            runway_words("25R"),
+            ["two five right".to_string(), "25 right".into(), "25 ימין".into(), "שתיים חמש ימין".into()]
+        );
         assert_eq!(runway_words("07L")[0], "seven left");
+        assert_eq!(runway_words("07L")[3], "אפס שבע שמאל", "the leading zero said (RUNWAY_ZERO_HE)");
+        assert_eq!(runway_words("07L")[2], "07 שמאל", "the leading zero shown (RUNWAY_ZERO_HE)");
+        let l = json!({"en": "x", "he": "קח", "he_f": "קחי"});
+        assert_eq!(
+            (line_he(&l, false), line_he(&l, true), line_he(&json!({"he": "נמריא"}), true)),
+            ("קח", "קחי", "נמריא")
+        );
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases");
         let clips = clips(&crate::sim_bases::load(&dir).unwrap()).unwrap();
         assert!(clips.iter().any(|c| c.file == "ins_ground_cockpit_intro_1.ogg" && !c.radio), "the F-16s' intercom");

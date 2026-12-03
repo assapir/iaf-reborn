@@ -128,7 +128,8 @@ func tick(now: Dictionary) -> Array:
 	for s in calls.tick(now):
 		out.append(String(s.call))
 		var en := String(s.en)
-		var he := String(s.he)
+		# The Hebrew to the pilot's gender (the Pilot screen's voice; calls.rs line_he), as the clip (sound_table hebrew).
+		var he := String(s.he_f if Settings.radio_voice() == 1 else s.he)
 		host.radio.bilingual(en, he)
 		lines.append([en, he])
 		var clip: Node = host.radio.play_wav(String(s.file))

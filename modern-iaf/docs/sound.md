@@ -412,7 +412,7 @@ licence:
 | pilot | `am_puck`, 1.1 | the player's radio-menu calls (helmet chain, §5.2; the requests to the AWACS, "Eitam, Kidon 1, picture"), "Roger", the ejection; a woman's voice `af_sarah` for a pilot who picked it (§3.2) |
 | AWACS | `am_fenrir`, 1.1 | the contact calls `ACFT_FCTRL_LONG` / `_SHORT` ([ews.md](ews.md) §7); Scramble's task call `AWX_TASK` ([../../docs/ai.md](../../docs/ai.md) §23); the controller's answers to the radio menu's requests and the Eitam's call for help (`AWX_*`, [../../docs/ai.md](../../docs/ai.md) §24) |
 | wingman | `am_eric`, 1.1 | the four-ship's wingmen Kidon 1-2 to 1-4: their answers and calls (`WNG_*`, `radio.gd flight_call`; the words in [research/radio-terms.md](research/radio-terms.md)); the friendly-fire calls of the unit hit and of the shooter's wingman; the player's commands to them (`CMD_*`) are the pilot's; an AI lead's orders to the player's flight (`LEAD_CALL`: `WNG_KIDON1` and a `WNG_L_*` order, "Kidon 1, tac right", [training.md](training.md) §16.8) |
-| instructor | `af_aoede`, 1.0 | the training instructor's calls ([training.md](training.md) §17): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; English in both languages, picked by the user on 28 November 2026 from three voices no other role uses |
+| instructor | `af_aoede`, 1.0 | the training instructor's calls ([training.md](training.md) §17): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; in English, picked by the user on 28 November 2026 from three voices no other role uses (in Hebrew BlueTTS's `tamar`, §3.1) |
 | boom (the tanker's boom operator) | `am_onyx`, 1.1 | the tanker's boom operator: its clearances and calls (`TNK_*`, `radio.gd tanker_call`; the words in [research/air-refuelling.md](research/air-refuelling.md) §8.4); the player's request (`REQ_REFUEL`, its address `GIDEON_P` / `REEM_P`) and the command "Refuel" (`CMD_REFUEL`) are the pilot's. Its Hebrew voice in each cast is the tower's (the tower is far below at the tanker's height; 25 November 2026); in English a woman's voice `af_kore` (VOICES.md's C+, on disk) when the cast gives it a woman (§3.2) |
 
 **Choice** (9 November 2026; the user on 3 November: "less British", American or neutral voices). Kokoro's
@@ -574,7 +574,7 @@ flight are told apart:
 | `yael` | woman | 181 Hz | 62 % | the AWACS, a wingman |
 | `lily` | woman | 198 Hz | 63 % | the tower, a wingman |
 | `shira` | woman | 213 Hz | 62 % | the player's own calls, a wingman |
-| `tamar` | woman | 200 Hz | 56 % | in no cast (`he.instructor`; the user, 20 November 2026: "Always the same voice, female"); the instructor speaks English in both languages (`af_aoede`, §3, the user's pick of 28 November 2026) |
+| `tamar` | woman | 200 Hz | 56 % | the instructor, in no cast (`he.instructor`; the user, 20 November 2026: "Always the same voice, female"; Hebrew since 3 December 2026, the user: "so lets do it") |
 
 **The casts** (`voices.json` `he.casts`): eight, each giving the tower, the AWACS, the player's calls (`pilot`) and
 the wingmen Kidon 1-2, 1-3 and 1-4 one voice each, three men and three women in every cast. Which cast a mission flies
@@ -619,6 +619,58 @@ are the wingman's in both languages, and "Eject, eject, eject!", which plays whe
 1354 clips (the tower's and the boom operator's 167 lines × 2 voices, the AWACS's 199 × 2,
 the player's calls, readbacks, requests to the AWACS and the ejection 131 × 2, the wingmen's 60 × 6), as Ogg Vorbis,
 committed: the setup only copies them.
+
+**The instructor** (since 3 December 2026; the user asked "how complictaed it to generate the instractor also in
+hebrew?" and, after the plan, "so lets do it"): with the game in Hebrew the instructor's calls
+([training.md](training.md) §17) speak Hebrew in `tamar`'s voice, the same in every mission and cast; in English they
+stay `af_aoede`'s. Each line is its lesson file's `he` line as said (`sim.rs` `instructor_he`): the runway digit by
+digit with its leading zero ("שתיים חמש ימין", "אפס שבע שמאל", the tower's way, and the subtitle shows the zero too, "07 שמאל": `calls.rs`
+`RUNWAY_ZERO_HE`), "°" as "מעלות", ":" and ";" as a comma's pause, and every English term and figure read as
+`he.terms` gives it, one reading per term in every clip (whole words, the longest first). `iaf-sim own` refuses a line
+with a Latin letter, a digit or a symbol left over. The readings (inferred where no source is named):
+- the initials spelled in English letters, the way Hebrew speakers say them: INS "איי-אן-אס", IPP "איי-פי-פי", EPU
+  "אי-פי-יו", GPS "ג'י-פי-אס", BFM "בי-אף-אם", CCIP "סי-סי-איי-פי", EOTS "אי-או-טי-אס", A-G
+  "איי-ג'י", B "בי", IN RNG "אין-ריינג'"; the displays' and panels' labels stay in Latin in the subtitle (the
+  manuals' rule, `text/he/terms.yaml`);
+- the words said as words: MASTER ARM "מאסטר ארם", ON / OFF "און" / "אוף", HUD "האד", TACAN "טאקאן", Localizer
+  "לוקלייזר", Glideslope "גלייד-סלופ", MiG-29 "מיג עשרים ותשע", 1 G "ג'י אחד";
+- Judy "ג'ודי", the radio menu's request of that name;
+- the figures written out, their gender by their noun: altitudes and distances as numbers ("חמישה עשר אלף",
+  "ארבעת אלפים וחמש מאות רגל", "שלוש מאות קשר"), degrees in the feminine ("שתים עשרה מעלות"), a steerpoint or a
+  point by its number in the feminine ("נקודת ציון שתיים", "נקודה אחת"), a callsign as the radio's ("אדום אחד",
+  "כידון שתיים"), a clock bearing as the hour ("בשעה שלוש").
+The readings the user decides (3 December 2026) are each one `he.terms` row: A-G, EOTS, "1 G" and IN RNG, with their
+`he.ipa` rows where they have one (איי-ג'י, האי-או-טי-אס, אין-ריינג').
+The G2P's transcription of every instructor line was read word by word, each word in every line it is in (3 December 2026); `he.ipa` holds the
+spelled initials and the words it misread, among them ארם (ʔˈaʁm, not "Aram"), נכבה (neχabˈe), כיוון (kivˈun),
+הופל (hupˈal), ימינה (jamˈina), הקפה (hakafˈa, not "the coffee"), בלם (bˈelem), חזרה (χazaʁˈa), סרק (sʁˈak, the idle), מצערת (matsʔˈeʁet), הכן (hakˈan, the gear), נוריות
+(nuʁijˈot), נראה (niʁʔˈe) and נטוס (natˈus). A word the G2P reads two ways by its sense (נפנה: "nefane" the
+runway, "nifne" to turn) has no fixed reading; the one line it misread says "נפנה מיד".
+**The wording** (3 December 2026; the user: "make sure it sound natural", "no one say נזין חשמל. try to find how real
+people talk", "not יש לנו מצבר but המצבר עובד. don't do hebrish"). Each line is written from its meaning as an Israeli
+instructor says it, not translated clause by clause: "המצבר עובד", "נדליק חשמל", "לא נתניע היום", "קח את המטוס". Its
+terms are the game's own, the ones its screens and radio already use (`text/he/terms.yaml`, [research/radio-terms.md](research/radio-terms.md)):
+the tower's "כניסה למסלול" for the line-up ("ניכנס למסלול"), "המטרה נפלה" for a kill, "סיום קרב", "מבנה טור",
+"עיטם" for the AWACS, the radio menu's "Judy" and its page "המבנה", "כן" for the gear, "אמר"ל" for the goggles.
+Two IAF pilots' accounts give the spoken forms: the tower's "רשאי לעם הרוח" and "הליכה סביב", "התיישרנו על המסלול",
+"מוריד גלגלים", "שנפנה את המסלול"[^pereg-fouga]; "יש חשמל, יש רדיו" and the instructor taking the controls, "אני
+לוקח"[^pereg-a4]. Aircrew say a radar "נעל עלינו" (N12, [research/radio-terms.md](research/radio-terms.md)). The rest
+is ours (inferred, no source found): the brevity calls without a Hebrew call written out by their meaning ("Fight's
+on" "הקרב התחיל", "נדליק חשמל", crank "נסטה הצידה, ונשאיר אותו נעול", lag and lead "נישאר קצת מאחוריו… ניתן הקדמה לירי"), "קח
+את המטוס" for the hand-back, "האופק המלאכותי", "קצה המעטפת", "עודף דחף".
+
+**The address** (the user, 3 December 2026: "as singular, but can we have female/male as they checked in their
+profile?"): the instructor tells the pilot in the singular, in the gender of the voice picked on the Pilot screen
+(`Settings.radio_voice()`), and speaks of herself in the feminine ("אני לוקחת", "אני מובילה"). A line that addresses
+the pilot has a `he_f` beside its `he` (to a man): "קח את המטוס." / "קחי את המטוס."; a line said alike to both has
+`he` only, one clip. A woman's line is said again into `he/tamar/f/<file>` (`sim.rs` `instructor_files_he`), its
+words that are written alike and said otherwise (איתך, תורך) read as `he.ipa_f` gives them.
+
+The clips are `he/tamar/ins_*.ogg` and `he/tamar/insr_*.ogg`, the English clips' names, through the
+English clip's chain (the helmet's on the intercom, the radio's on the F-35I's radio); `voices_he.json` names them
+with the role `instructor` and the voice `instructor`, which `sound_table.gd` `cast_voice` gives in every cast. The
+subtitle is the line's `he` text (its `he_f` to a woman), shown while its clip plays, so its time and the pass's pause follow the Hebrew
+clip's length.
 
 **In the game**: `iaf-sim own` copies them to `converted/own/resource/soundfiles/he/` with `voices_he.json` (the casts
 and each Hebrew clip's role). `sound_table.gd` `hebrew()` swaps a clip for its Hebrew one when the language is Hebrew:
@@ -682,7 +734,8 @@ Records 108–114 (the original's cheats) are labelled by what they do (docs/con
    (the wizard's "sounds, voices, keys and effects art" step) does.
 The folder holds (counted 1 December 2026) 939 clips of the voices and the computed ones (`kch2`, `key_on`,
 `key_off`, `twr_pause`, `radio_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
-`af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio).
+`af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio), each again in Hebrew under
+`he/tamar/` (§3.1).
 `iaf-sim voices --only <name part>[,<name part>…]` remakes the clips whose file name holds one of the parts (`--only
 awx` the AWACS's, about 1 minute). A line new in both languages needs both runs (`voices` and `voices --he`, in either
 order): the first run leaves the deploy (`sim::own_sounds`) to the second and says how many clips are still to make;
@@ -784,7 +837,11 @@ player's setup or in the game: the clips ship in the repository and `iaf-sim own
   RenikudPlus model; a Python with onnxruntime, numpy, soundfile and renikud-plus (`IAF_BLUE_PYTHON`); ffmpeg. Run:
   `IAF_BLUE_DIR=DIR IAF_BLUE_PYTHON=VENV/bin/python nice target/release/iaf-sim voices --he [--only <part of a file
   name>]`: about 0.5 s a clip on a laptop's CPU, each line from the same seed.
-- **Speed and delivery.** BlueTTS has no style control; each voice speaks at speed 1.0 (`he.voices`).
+- **Speed and delivery.** BlueTTS has no style control (its guidance scale and step count change the voice's
+  grain, not its pace); each voice speaks at speed 1.0 (`he.voices`; the instructor's too, the user, 3 December
+  2026: "1.0 should be used"). `IAF_BLUE_SPEED` says a run at another speed (an approval sample's other pace).
+- **The instructor's ending.** An instructor's clip on the intercom ends in 1 s of silence (`KEY.quiet_after`), as a
+  radio call does after its key-off (the user, 3 December 2026: "in the end, it missing a second of silence").
 
 **Earlier: Piper and SASPEECH (2–3 November 2026, not used).** Piper's only Hebrew voice is `he_IL-saspeech-medium`. It is trained on SASPEECH[^saspeech], whose licence is custom
 and non-commercial: the recordings belong to the Israeli Public Broadcasting Corporation (Kan), the speaker is the
@@ -815,9 +872,9 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
   (CC BY 4.0).
 - **Music:** the main theme and the sting, our own music (CC BY-SA 4.0), played by the FluidR3_GM SoundFont by
   Frank Wen (MIT) (§1.12).
-- **Hebrew voices** (machine-generated speech): BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS): the code and weights
+- **Hebrew voices** (machine-generated speech: the radio and the instructor): BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS): the code and weights
   MIT (© 2025 Blue), the RenikudPlus G2P Apache-2.0, the voices david, ariel, jonathan, yael, lily, shira and tamar
-  CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M (fine-tuned from
+  (the radio and the instructor) CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M (fine-tuned from
   Supertone's Supertonic-3).
 
 ## 7. Open
@@ -905,3 +962,7 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
 [^f15d]: Matt Dunn, "F 15D Incentive Flight Strafing 20MM", YouTube, 19 December 2015 (reference only; the bursts at
     11:21 and 12:48): https://www.youtube.com/watch?v=5OxjiD3uaE8
 [^blue]: BlueTTS, GitHub repository at 91b1789 (19 November 2026), its model card and LICENSES.md: https://github.com/maxmelichov/BlueTTS
+[^pereg-fouga]: Alon Pereg, "לקראת ראשוני – סולו פוגה" (his IAF flight course on the Fouga, 1978), read
+    3 December 2026, https://alonpereg.co.il/ראשוני-סולו-פוגה
+[^pereg-a4]: Alon Pereg (IAF lieutenant colonel, reserve), "סולו ראשון במטוס עיט", Markia Shchakim, 10 June 2022,
+    read 3 December 2026, https://sky-high.co.il/2022/06/10/סולו-ראשון-במטוס-עיט/

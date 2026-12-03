@@ -198,8 +198,12 @@ func cast() -> Dictionary:
 ## (voices_he.json's name; its English model follows its gender, `english`) of `role` (tower, awacs, pilot, wingman, or
 ## a role a job adds to every cast) said by member `who` (a role of several speakers, an Array, gives member `who`
 ## the entry (who - 2) mod its size: Kidon 1-2 the first, another flight's member by its number). The same for the
-## whole mission, so a speaker's voice never changes inside it; "" where the cast has no such role.
+## whole mission, so a speaker's voice never changes inside it; "" where the cast has no such role. The instructor
+## (role "instructor", modern-iaf/docs/training.md §17.3) is in no cast: one voice in every mission (voices_he.json
+## `instructor`).
 func cast_voice(role: String, who := 0) -> String:
+	if role == "instructor":
+		return String(_he.get("instructor", ""))
 	var v = cast().get(role, "")
 	if v is Array:
 		v = v[posmod(who - 2, v.size())] if not v.is_empty() else ""
@@ -207,7 +211,8 @@ func cast_voice(role: String, who := 0) -> String:
 
 
 ## Ours: in Hebrew, the path of clip `key`'s Hebrew line in the voice its speaker (`speaker`) has in this flight's cast
-## (cast_voice); "" in English, for a clip without one, or not built.
+## (cast_voice), the instructor's to a woman pilot from its `f/` folder where the line has one (training.md §17.3); ""
+## in English, for a clip without one, or not built.
 func hebrew(key: String) -> String:
 	if Settings.language != "he" or _he.is_empty():
 		return ""
@@ -215,7 +220,12 @@ func hebrew(key: String) -> String:
 	var role: String = _he.roles.get(file, "")
 	if role == "":
 		return ""
-	var path := _he_dir.path_join(cast_voice(role, speaker)).path_join(file)
+	var dir := _he_dir.path_join(cast_voice(role, speaker))
+	# The instructor's line to a woman (the pilot's voice on the Pilot screen), where it is said otherwise: under f/.
+	var to_her := dir.path_join("f").path_join(file)
+	if role == "instructor" and Settings.radio_voice() == 1 and FileAccess.file_exists(to_her):
+		return to_her
+	var path := dir.path_join(file)
 	return path if FileAccess.file_exists(path) else ""
 
 

@@ -2,7 +2,8 @@
 # (f16i_ground_cockpit) starts the lesson's calls (lessons/ground.json) by itself; then a scripted flight, frame by
 # frame (instructor_calls.gd tick): the checklist's items ticked, the radio check made, the jet dark. Every call fires
 # in order, once, at its step; each line's clip plays on the speech queue and its subtitle is kept in English and
-# Hebrew; in Hebrew the subtitle shown is the Hebrew line. Each line's subtitle shows while its own clip plays.
+# Hebrew; in Hebrew the subtitle shown is the Hebrew line and the clip is the instructor's Hebrew one (he/tamar/,
+# modern-iaf/docs/sound.md §3.1). Each line's subtitle shows while its own clip plays, in both languages.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_instructor_calls.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -48,7 +49,7 @@ func run() -> void:
 	var line: Array = ins.lines[ORDER.find("main_power")]
 	var pair: Array = tv.radio.subtitles.get(line[0], [])
 	check(pair.size() == 2 and pair[1] == line[1] and String(line[1]) != "", "both languages: %s" % [pair])
-	# In Hebrew the line shows in Hebrew (the voice stays English).
+	# In Hebrew the line shows in Hebrew, and the instructor's Hebrew clip plays (voices_he.json: tamar in every cast).
 	s.language = "he"
 	sim.start_calls("ground.cockpit")
 	var he: Node = sim.instructor
@@ -60,13 +61,18 @@ func run() -> void:
 	tv.radio.host = tv
 	fake.free()
 	check(not he.lines.is_empty() and shown.has(he.lines[0][1]), "the Hebrew subtitle: %s" % [shown])
+	var clip := "ins_ground_cockpit_intro_0.ogg"
+	var path: String = tv.sounds.table.hebrew(clip)
+	check(path.ends_with("/he/tamar/" + clip), "the instructor's Hebrew clip: %s" % path)
+	await subtitles_follow_clips(tv, sim, 1)
 	s.language = "en"
-	await subtitles_follow_clips(tv, sim)
+	await subtitles_follow_clips(tv, sim, 0)
 
 
 ## The first call's first two lines (lesson 1.1's intro), on a quiet speech channel: each line's subtitle shows as its
-## own clip starts and goes as that clip ends (A141: "subtitles not sync with sound").
-func subtitles_follow_clips(tv: Node, sim: Node) -> void:
+## own clip starts and goes as that clip ends (A141: "subtitles not sync with sound"); `lang` 0 English, 1 Hebrew
+## (the line's text and its clip in the game's language).
+func subtitles_follow_clips(tv: Node, sim: Node, lang: int) -> void:
 	var c: Dictionary = tv.sounds._channels.get(101, {"cur": null, "queue": []})
 	for p in c.queue + [c.cur]:
 		if p is Node and is_instance_valid(p):
@@ -79,7 +85,9 @@ func subtitles_follow_clips(tv: Node, sim: Node) -> void:
 	sim.instructor.tick({"on_ground": true})
 	var clips: Array = tv.sounds._channels[101].queue.duplicate()
 	clips.push_front(tv.sounds._channels[101].cur)
-	var texts: Array = sim.instructor.lines.map(func(l): return String(l[0])[0].to_upper() + String(l[0]).substr(1))
+	var texts: Array = sim.instructor.lines.map(
+		func(l): return String(l[lang])[0].to_upper() + String(l[lang]).substr(1)
+	)
 	check(texts.size() >= 2 and clips.size() >= 2 and not clips.has(null), "two lines and their clips: %s" % [texts])
 	if texts.size() < 2 or clips.size() < 2 or clips.has(null):
 		return
@@ -106,8 +114,8 @@ func subtitles_follow_clips(tv: Node, sim: Node) -> void:
 			check(not (on and not plays and started_at[i] < 0), "line %d not shown before its clip" % i)
 		await process_frame
 	for i in 2:
-		var msg := "line %d: shown %.2f-%.2f s, its clip %.2f-%.2f s (%.2f s long)"
-		var info := msg % [i, shown_at[i], gone_at[i], started_at[i], ended_at[i], lens[i]]
+		var msg := "%s line %d: shown %.2f-%.2f s, its clip %.2f-%.2f s (%.2f s long)"
+		var info := msg % [["en", "he"][lang], i, shown_at[i], gone_at[i], started_at[i], ended_at[i], lens[i]]
 		print(info)
 		check(started_at[i] >= 0 and absf(shown_at[i] - started_at[i]) < 0.1, "shown as its clip starts: " + info)
 		check(ended_at[i] >= 0 and absf(gone_at[i] - ended_at[i]) < 0.1, "gone as its clip ends: " + info)

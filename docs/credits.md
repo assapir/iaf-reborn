@@ -210,7 +210,7 @@ The sim's voices are Kokoro text to speech[^kokoro] (Kokoro-82M v1.0 by hexgrad,
 the same repository under the same licence) in the American voices af_heart, af_aoede, af_bella, af_kore,
 af_sarah, am_michael, am_puck, am_fenrir, am_eric and am_onyx. Its training data is public-domain, permissively
 licensed and synthetic speech, plus two CC BY sets it names: Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). Their texts and voices: `modern-iaf/data/sounds/voices.json`; made by
-`iaf-sim voices` (modern-iaf/docs/sound.md §5). The Hebrew radio voices are machine-generated speech by BlueTTS BlueV3[^bluetts] (code and weights MIT, © 2025 Blue; the RenikudPlus Hebrew reader
+`iaf-sim voices` (modern-iaf/docs/sound.md §5). The Hebrew voices of the radio and the instructor are machine-generated speech by BlueTTS BlueV3[^bluetts] (code and weights MIT, © 2025 Blue; the RenikudPlus Hebrew reader
 Apache-2.0; the voices david, ariel, jonathan, yael, lily, shira and tamar CC BY 4.0, from speakers of LibriTTS-R by
 Y. Koizumi et al.; the vocoder BigScience OpenRAIL-M, fine-tuned from Supertone's Supertonic-3), made once by
 `iaf-sim voices --he` and kept in `modern-iaf/data/sounds/he/` (modern-iaf/docs/sound.md §3.1). The lines the sim's setup wizard (item A3) and its credits roll need: modern-iaf/docs/sound.md §6.

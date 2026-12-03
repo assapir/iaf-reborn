@@ -18,6 +18,15 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   FluidR3_GM SoundFont (credited on the wizard, the Credits page and the credits roll). It plays at the stored music
   volume and Mute; the Sound page's Music slider sets it, and the playing theme follows at once. Tests:
   `test_music.gd`, `test_front_end.gd`.
+- **The instructor speaks Hebrew (2026-12-03, the user: "so lets do it"; [sound.md](sound.md) §3.1,
+  [training.md](training.md) §17.3):** with the game in Hebrew every instructor call of every lesson plays in
+  BlueTTS's `tamar` (`he/tamar/ins_*.ogg`, `insr_*.ogg`), the subtitle its lesson file's Hebrew line; each English
+  term and figure in a line has one Hebrew reading (`voices.json` `he.terms`, `he.ipa`), and `iaf-sim own` refuses a
+  line with a term left unread. The lines are spoken Hebrew written from their meaning (sound.md §3.1 its sources), at speed 1.0, each clip ending
+  in 1 s of silence; they tell the pilot in the singular, in the gender picked on the Pilot screen (a line's `he_f`,
+  its clip under `he/tamar/f/`); a runway is said with its leading zero ("אפס שבע שמאל"). Tests:
+  `cargo test -p iaf-tools --lib sim:: calls`, `test_instructor_calls.gd` (the Hebrew clip, the subtitles' times in
+  both languages).
 - **Every cockpit switch clicks; a scripted stick reads the switches (2026-12-03, the user on the start-up film's
   findings: "Fix all"; [sound.md](sound.md) §1.11, [cockpit.md](cockpit.md) §5.2):** a start-up key (MAIN PWR, JFS,
   avionics, INS, canopy), every panel switch's key or joystick button and a click on the INS knob, the JFS switch or

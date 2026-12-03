@@ -78,35 +78,35 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Today we fly our first flight together: a take-off, a climb, a few level turns, and a straight-in landing.", "he": "היום נטוס יחד טיסה ראשונה: נמריא, נטפס, נעשה כמה פניות אופקיות ונחזור לנחיתה בגישה ישירה."}
+          {"en": "Today we fly our first flight together: a take-off, a climb, a few level turns, and a straight-in landing.", "he": "היום הטיסה הראשונה שלנו ביחד: המראה, טיפוס, כמה פניות אופקיות, ונחיתה בגישה ישירה."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "when": ["lined_up"], "lines": [
-          {"en": "All yours. Take off, gear up once we're climbing, and we'll climb straight ahead to ten thousand.", "he": "שלך. נמריא, נאסוף כן כשנטפס, ונמשיך ישר בכיוון המסלול עד 10,000 רגל."}
+          {"en": "All yours. Take off, gear up once we're climbing, and we'll climb straight ahead to ten thousand.", "he": "קח את המטוס. נמריא, נאסוף כן כשאנחנו בטיפוס, ונמשיך לטפס ישר עד 10,000 רגל.", "he_f": "קחי את המטוס. נמריא, נאסוף כן כשאנחנו בטיפוס, ונמשיך לטפס ישר עד 10,000 רגל."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "level", "when": ["alt:9500"], "lines": [
-          {"en": "Nice. Let's level off here. Now a turn to the left, forty-five degrees of bank, all the way round, then the same to the right.", "he": "יפה. נתיישר כאן. עכשיו נפנה שמאלה בהטיה של 45°, סיבוב שלם, ואחר כך אותו דבר ימינה."},
-          {"en": "Keep the nose on the horizon, a little back stick, and let the throttle hold the speed.", "he": "נשאיר את האף על האופק, קצת סטיק אחורה, והמצערת שומרת על המהירות."}
+          {"en": "Nice. Let's level off here. Now a turn to the left, forty-five degrees of bank, all the way round, then the same to the right.", "he": "יפה. נתייצב כאן. עכשיו פנייה שמאלה בהטיה של 45°, סיבוב שלם, ואחר כך אותו דבר ימינה."},
+          {"en": "Keep the nose on the horizon, a little back stick, and let the throttle hold the speed.", "he": "האף על האופק, קצת סטיק אחורה, והמצערת שומרת על המהירות."}
         ]},
         {"id": "home", "when": ["final"], "lines": [
-          {"en": "Good. Let's take her home. Gear down on final, thirteen degrees, and we put it down in the touchdown zone.", "he": "טוב. נחזור הביתה. בסופית נוריד כן, זווית התקפה 13°, וניגע באזור הנגיעה."}
+          {"en": "Good. Let's take her home. Gear down on final, thirteen degrees, and we put it down in the touchdown zone.", "he": "טוב. חוזרים הביתה. בסופית נוריד כן, זווית התקפה 13°, ונוחתים באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -134,8 +134,8 @@
           {"at": "start", "en": "Start-up and taxi as taught in phase 1, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.", "he": "יש להתניע ולהסיע כמו בשלב 1, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולכניסה למסלול {runway}."},
           {"jets": ["f16d", "f16i"], "at": "lineup", "en": "Take-off at military power: rotate 10 kt below the take-off speed, the nose 8° to 12° up; gear up once climbing, below 300 kt. Stay on the centreline.", "he": "יש להמריא בדחף צבאי, להרים אף 10 קשר לפני מהירות ההמראה ל-8° עד 12°, ולאסוף כן בטיפוס, מתחת ל-300 קשר. יש להישאר על קו המרכז."},
           {"jets": ["f35i"], "at": "lineup", "en": "Take-off at military power: rotate 10 kt below the take-off speed, the nose 8° to 10° up; gear up once climbing, below 300 kt. Stay on the centreline.", "he": "יש להמריא בדחף צבאי, להרים אף 10 קשר לפני מהירות ההמראה ל-8° עד 10°, ולאסוף כן בטיפוס, מתחת ל-300 קשר. יש להישאר על קו המרכז."},
-          {"jets": ["f16d", "f16i"], "en": "Climb on the runway heading and turn back to the initial. The instructor says \"my controls\" there and flies the pattern and the landing: watch the stick and the throttle. On the runway: \"your controls\".", "he": "יש לטפס בכיוון המסלול ולחזור לנקודת הכניסה. שם המדריך אומר \"השליטה אצלי\" ומטיס את ההקפה והנחיתה; יש לעקוב אחרי הסטיק והמצערת. על המסלול המדריך אומר \"השליטה אצלך\"."},
-          {"jets": ["f35i"], "en": "After the take-off the instructor joins on your left. At the initial: \"follow me\". Stay 2,000 ft behind the lead through the break and the downwind.", "he": "אחרי ההמראה המדריך מצטרף משמאל, ובנקודת הכניסה אומר \"לעקוב אחריי\". יש להישאר 2,000 רגל מאחורי המוביל בשבירה ובצלע עם הרוח."},
+          {"jets": ["f16d", "f16i"], "en": "Climb on the runway heading and turn back to the initial. The instructor says \"my controls\" there and flies the pattern and the landing: watch the stick and the throttle. On the runway: \"your controls\".", "he": "יש לטפס בכיוון המסלול ולחזור לנקודת הכניסה. שם המדריך אומר \"אני לוקחת\" ומטיס את ההקפה והנחיתה; יש לעקוב אחרי הסטיק והמצערת. על המסלול המדריך מחזיר את השליטה."},
+          {"jets": ["f35i"], "en": "After the take-off the instructor joins on your left. At the initial: \"follow me\". Stay 2,000 ft behind the lead through the break and the downwind.", "he": "אחרי ההמראה המדריך מצטרף משמאל, ובנקודת הכניסה אומר \"אחריי\". יש להישאר 2,000 רגל מאחורי המוביל בשבירה ובצלע עם הרוח."},
           {"jets": ["f16d", "f16i"], "en": "Taxi to the end of runway {runway}, take off again and fly to the initial.", "he": "יש להסיע לתחילת מסלול {runway}, להמריא שוב ולטוס לנקודת הכניסה."},
           {"diagram": "overhead", "en": "The overhead pattern: the initial 5 NM out on the runway heading, 1,500 ft above the field, 300 kt. Call the tower. Over the touchdown zone, the break: a level turn of 180° to the {turn}, 4 to 5 G, the throttle back.", "he": "יש להיכנס להקפה 5 מייל בחוץ בכיוון המסלול, 1,500 רגל מעל הבסיס, 300 קשר, ולקרוא למגדל. מעל אזור הנגיעה יש לשבור 180° {turn}, אופקית, ב-4 עד 5 G, ולהוריד מצערת."},
           {"en": "The downwind 1 NM abeam, descending to the perch, 800 ft above the field abeam the touchdown point: below 300 kt gear down, three green, the before-landing checks.", "he": "עם הרוח, מייל מהצד, יש לרדת לנקודת הפנייה, 800 רגל מעל הבסיס מול נקודת הנגיעה; מתחת ל-300 קשר להוריד כן, לוודא שלושה ירוקים ולבצע בדיקות לפני נחיתה."},
@@ -167,7 +167,7 @@
           "jets": ["f16d", "f16i"],
           "en": "Initial: the instructor's pattern; watch",
           "he": "בנקודת הכניסה יש לעקוב אחרי ההקפה של המדריך",
-          "wait": {"en": "\"your controls\" on the runway", "he": "\"השליטה אצלך\" על המסלול"}
+          "wait": {"en": "\"your controls\" on the runway", "he": "החזרת השליטה על המסלול"}
         },
         {"jets": ["f16d", "f16i"], "en": "Take off again; to the initial", "he": "יש להמריא שוב ולטוס לנקודת הכניסה"},
         {
@@ -192,64 +192,64 @@
       ],
       "calls": [
         {"id": "intro", "jets": ["f16d", "f16i"], "when": ["start"], "lines": [
-          {"en": "Today we work on the overhead break and the landing. I'll fly the first pattern, and you'll fly the next one.", "he": "היום נעבוד על שבירה מעל המסלול ונחיתה. את ההקפה הראשונה אני אטיס, ואת הבאה תטיסו אתם."}
+          {"en": "Today we work on the overhead break and the landing. I'll fly the first pattern, and you'll fly the next one.", "he": "היום נעבוד על הקפה עם שבירה ועל הנחיתה. את ההקפה הראשונה אני מטיסה, ואת השנייה תטיס.", "he_f": "היום נעבוד על הקפה עם שבירה ועל הנחיתה. את ההקפה הראשונה אני מטיסה, ואת השנייה תטיסי."}
         ]},
         {"id": "start", "jets": ["f16d", "f16i"], "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "jets": ["f16d", "f16i"], "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "jets": ["f16d", "f16i"], "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "jets": ["f16d", "f16i"], "when": ["lined_up"], "lines": [
           {"en": "Let's go. Take off, and we'll head out to the initial for {rwy}.", "he": "יוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
         ]},
         {"id": "my_controls", "jets": ["f16d", "f16i"], "when": ["initial"], "lines": [
-          {"en": "My controls.", "he": "השליטה אצלי."}
+          {"en": "My controls.", "he": "אני לוקחת."}
         ]},
         {"id": "demo_break", "jets": ["f16d", "f16i"], "when": ["over_runway"], "lines": [
           {"en": "Breaking now.", "he": "שוברים עכשיו."}
         ]},
         {"id": "demo_downwind", "jets": ["f16d", "f16i"], "when": ["downwind"], "lines": [
-          {"en": "Downwind. Gear down, landing checks.", "he": "עם הרוח. מורידים כן ועושים בדיקות לפני נחיתה."}
+          {"en": "Downwind. Gear down, landing checks.", "he": "עם הרוח. כן למטה, ובדיקות לפני נחיתה."}
         ]},
         {"id": "demo_final_turn", "jets": ["f16d", "f16i"], "when": ["final_turn"], "lines": [
-          {"en": "Here's the final turn.", "he": "וזו הפנייה לסופית."}
+          {"en": "Here's the final turn.", "he": "וזאת הפנייה לסופית."}
         ]},
         {"id": "demo_touchdown", "jets": ["f16d", "f16i"], "when": ["touchdown_zone"], "lines": [
-          {"en": "And down in the touchdown zone.", "he": "ונוגעים באזור הנגיעה."}
+          {"en": "And down in the touchdown zone.", "he": "ונוחתים באזור הנגיעה."}
         ]},
         {"id": "your_controls", "jets": ["f16d", "f16i"], "when": ["slowed"], "lines": [
-          {"en": "Your controls. Let's taxi back to the end of {rwy}, take off again, and head for the initial.", "he": "השליטה אצלך. נסיע חזרה לתחילת מסלול {rwy}, נמריא שוב ונצא לנקודת הכניסה."}
+          {"en": "Your controls. Let's taxi back to the end of {rwy}, take off again, and head for the initial.", "he": "קח את המטוס. נסיע חזרה לתחילת מסלול {rwy}, נמריא שוב ונצא לנקודת הכניסה.", "he_f": "קחי את המטוס. נסיע חזרה לתחילת מסלול {rwy}, נמריא שוב ונצא לנקודת הכניסה."}
         ]},
         {"id": "initial", "jets": ["f16d", "f16i"], "when": ["initial"], "new": true, "lines": [
-          {"en": "Your turn. Call the tower at the initial, and we break over the touchdown zone onto downwind.", "he": "תורך. נקרא למגדל בנקודת הכניסה ונבצע שבירה מעל אזור הנגיעה לצלע עם הרוח."}
+          {"en": "Your turn. Call the tower at the initial, and we break over the touchdown zone onto downwind.", "he": "עכשיו תורך. נקרא למגדל בנקודת הכניסה, ונשבור מעל אזור הנגיעה לצלע עם הרוח.", "he_f": "עכשיו תורך. נקרא למגדל בנקודת הכניסה, ונשבור מעל אזור הנגיעה לצלע עם הרוח."}
         ]},
         {"id": "downwind", "jets": ["f16d", "f16i"], "when": ["downwind", "called:initial"], "lines": [
           {"en": "Good break. Gear down, report it to the tower, landing checks, and at the perch we start the final turn.", "he": "שבירה טובה. נוריד כן ונדווח למגדל, נעשה בדיקות לפני נחיתה, ובנקודת הפנייה נתחיל את הפנייה לסופית."}
         ]},
         {"id": "final", "jets": ["f16d", "f16i"], "when": ["final", "called:downwind"], "lines": [
-          {"en": "Nice and steady on final. Call final for a full stop, and let's land it in the touchdown zone.", "he": "יציב בסופית. נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
+          {"en": "Nice and steady on final. Call final for a full stop, and let's land it in the touchdown zone.", "he": "יציבים בסופית. נבקש מהמגדל נחיתה עד עצירה, וננחת באזור הנגיעה."}
         ]},
         {"id": "rollout", "jets": ["f16d", "f16i"], "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "jets": ["f16d", "f16i"], "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]},
         {"id": "intro_f35", "jets": ["f35i"], "when": ["start"], "lines": [
-          {"en": "Today we work on the overhead break and the landing. I'll lead the pattern, and you follow me in and land behind me.", "he": "היום נעבוד על שבירה מעל המסלול ונחיתה. אני אוביל את ההקפה, ותבואו אחריי עד הנחיתה."}
+          {"en": "Today we work on the overhead break and the landing. I'll lead the pattern, and you follow me in and land behind me.", "he": "היום נעבוד על הקפה עם שבירה ועל הנחיתה. אני מובילה את ההקפה, ואחריי תיכנס ותנחת מאחוריי.", "he_f": "היום נעבוד על הקפה עם שבירה ועל הנחיתה. אני מובילה את ההקפה, ואחריי תיכנסי ותנחתי מאחוריי."}
         ]},
         {"id": "start_f35", "jets": ["f35i"], "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi_f35", "jets": ["f35i"], "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold_f35", "jets": ["f35i"], "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up_f35", "jets": ["f35i"], "when": ["lined_up"], "lines": [
           {"en": "Let's go. Take off and head for the initial for {rwy}. I'll join you once you're up.", "he": "יוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}. אצטרף אחרי ההמראה."}
@@ -258,22 +258,22 @@
           {"en": "Kidon 2, joining on your left.", "he": "כידון 2 מצטרף משמאל."}
         ]},
         {"id": "follow_me", "jets": ["f35i"], "when": ["initial"], "lines": [
-          {"en": "Follow me. Stay about two thousand feet behind me through the break.", "he": "אחריי. נשמור כ-2,000 רגל מאחוריי בשבירה."}
+          {"en": "Follow me. Stay about two thousand feet behind me through the break.", "he": "אחריי. תישאר בערך 2,000 רגל מאחוריי בשבירה.", "he_f": "אחריי. תישארי בערך 2,000 רגל מאחוריי בשבירה."}
         ]},
         {"id": "break_f35", "jets": ["f35i"], "when": ["over_runway"], "lines": [
-          {"en": "Your break comes where I broke. Now.", "he": "השבירה שלך באותה נקודה שבה שברתי. עכשיו."}
+          {"en": "Your break comes where I broke. Now.", "he": "תשבור באותה נקודה שבה שברתי. עכשיו.", "he_f": "תשברי באותה נקודה שבה שברתי. עכשיו."}
         ]},
         {"id": "downwind_f35", "jets": ["f35i"], "when": ["downwind"], "lines": [
-          {"en": "Gear down, landing checks, and turn final behind me.", "he": "נוריד כן, נעשה בדיקות לפני נחיתה, ונפנה לסופית אחריי."}
+          {"en": "Gear down, landing checks, and turn final behind me.", "he": "כן למטה, בדיקות לפני נחיתה, ופנייה לסופית אחריי."}
         ]},
         {"id": "final_f35", "jets": ["f35i"], "when": ["final"], "lines": [
-          {"en": "Land in the touchdown zone, on the other side of the runway from me.", "he": "ננחית באזור הנגיעה, בצד השני של המסלול ממני."}
+          {"en": "Land in the touchdown zone, on the other side of the runway from me.", "he": "תנחת באזור הנגיעה, בצד השני של המסלול ממני.", "he_f": "תנחתי באזור הנגיעה, בצד השני של המסלול ממני."}
         ]},
         {"id": "rollout_f35", "jets": ["f35i"], "when": ["slowed"], "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter_f35", "jets": ["f35i"], "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -347,46 +347,46 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Today we fly a touch-and-go, a go-around, and a couple of closed patterns.", "he": "היום נעשה נגיעה והמראה, הליכה סביב וכמה הקפות סגורות."}
+          {"en": "Today we fly a touch-and-go, a go-around, and a couple of closed patterns.", "he": "היום נעשה נגיעה והמראה, הליכה סביב, וכמה הקפות סגורות."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "when": ["lined_up"], "lines": [
           {"en": "Let's go. Take off, and we'll head out to the initial for {rwy}.", "he": "יוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "initial", "when": ["initial"], "lines": [
-          {"en": "Call the tower at the initial and let's break. This first one's a touch-and-go: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. הראשונה תהיה נגיעה והמראה, ונבקש אותה בסופית."}
+          {"en": "Call the tower at the initial and let's break. This first one's a touch-and-go: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. הראשונה היא נגיעה והמראה; נבקש אותה בסופית."}
         ]},
         {"id": "touch", "when": ["touchdown_zone", "called:final_touch_go"], "lines": [
-          {"en": "Touch. Power up, nose up, gear up, and we're off again.", "he": "נגיעה. דחף מלא, אף למעלה, איסוף כן, ושוב באוויר."}
+          {"en": "Touch. Power up, nose up, gear up, and we're off again.", "he": "נגיעה. מצערת קדימה, אף למעלה, כן למעלה, ושוב באוויר."}
         ]},
         {"id": "closed", "when": ["climb_out"], "lines": [
-          {"en": "Now a closed pattern: up to fifteen hundred and around onto downwind.", "he": "עכשיו הקפה סגורה: נטפס ל-1,500 ונפנה לצלע עם הרוח."}
+          {"en": "Now a closed pattern: up to fifteen hundred and around onto downwind.", "he": "עכשיו הקפה סגורה: נטפס ל-1,500 רגל ונפנה לצלע עם הרוח."}
         ]},
         {"id": "go_around", "when": ["final"], "new": true, "lines": [
-          {"en": "This one we take around. At two hundred feet: power up, nose up, wings level, and tell the tower we're going around.", "he": "את זו ניקח סביב. ב-200 רגל: דחף מלא, אף למעלה, כנפיים ישרות, ונודיע למגדל על הליכה סביב."}
+          {"en": "This one we take around. At two hundred feet: power up, nose up, wings level, and tell the tower we're going around.", "he": "בפעם הזאת הולכים סביב. ב-200 רגל: מצערת קדימה, אף למעלה, כנפיים ישרות, ונודיע למגדל שאנחנו הולכים סביב."}
         ]},
         {"id": "after_go_around", "when": ["climb_out", "called:go_around"], "new": true, "lines": [
-          {"en": "Good go-around. Gear up, one more closed pattern, and this time we land.", "he": "הליכה סביב טובה. נאסוף כן, עוד הקפה סגורה, והפעם ננחת."}
+          {"en": "Good go-around. Gear up, one more closed pattern, and this time we land.", "he": "הליכה סביב טובה. נאסוף כן, עוד הקפה סגורה, והפעם נוחתים."}
         ]},
         {"id": "last_final", "when": ["final"], "new": true, "lines": [
-          {"en": "Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
+          {"en": "Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נבקש מהמגדל בסופית נחיתה עד עצירה, וננחת באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -470,40 +470,40 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Today we explore the edges: slow flight, the limiters, and a hard turn at the corner speed.", "he": "היום נבדוק את הקצוות: טיסה איטית, המגבלים ופנייה חדה במהירות הפנייה המיטבית."}
+          {"en": "Today we explore the edges: slow flight, the limiters, and a hard turn at the corner speed.", "he": "היום נגיע לקצה המעטפת: טיסה איטית, המגבלים, ופנייה חדה במהירות הפנייה המיטבית."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "when": ["lined_up"], "lines": [
-          {"en": "Let's go. Take off and climb straight ahead to fifteen thousand.", "he": "יוצאים. נמריא ונטפס ישר ל-15,000."}
+          {"en": "Let's go. Take off and climb straight ahead to fifteen thousand.", "he": "יוצאים. נמריא ונטפס ישר ל-15,000 רגל."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "slow", "when": ["alt:14500"], "lines": [
-          {"en": "Let's level off. Throttle back, keep the height, and settle at two hundred knots.", "he": "נתיישר. נוריד מצערת, נשמור גובה ונתייצב על 200 קשר."}
+          {"en": "Let's level off. Throttle back, keep the height, and settle at two hundred knots.", "he": "נתייצב כאן. נוריד מצערת, נשמור על הגובה, וניתן למהירות לרדת ל-200 קשר."}
         ]},
         {"id": "limiter", "when": ["aoa:15"], "lines": [
-          {"en": "Good. Now idle, and bring the stick slowly all the way back. Feel the jet stop at the limit. Then we recover.", "he": "טוב. עכשיו סרק, והסטיק לאט אחורה עד הסוף. נרגיש איך המטוס נעצר בגבול. ואז נצא."}
+          {"en": "Good. Now idle, and bring the stick slowly all the way back. Feel the jet stop at the limit. Then we recover.", "he": "טוב. עכשיו סרק, והסטיק לאט אחורה עד הסוף. נרגיש איך המטוס עוצר בגבול, ואז נחזור לטיסה רגילה."}
         ]},
         {"id": "corner", "when": ["aoa:22"], "lines": [
-          {"en": "That's the limit. Let's recover, build up to the corner speed, and pull a level turn, stick to the stop.", "he": "זה הגבול. נצא, נאיץ למהירות הפנייה המיטבית ונמשוך פנייה אופקית, סטיק עד הסוף."}
+          {"en": "That's the limit. Let's recover, build up to the corner speed, and pull a level turn, stick to the stop.", "he": "זה הגבול. נחזור לטיסה רגילה, נאיץ למהירות הפנייה המיטבית, ונמשוך פנייה אופקית, סטיק עד הסוף."}
         ]},
         {"id": "home", "when": ["g:7"], "lines": [
-          {"en": "Hold the speed in there. One full turn, then roll out and take us home.", "he": "נחזיק את המהירות. סיבוב שלם, נצא מהפנייה ונחזור הביתה."}
+          {"en": "Hold the speed in there. One full turn, then roll out and take us home.", "he": "נחזיק את המהירות בפנייה. סיבוב שלם, נצא מהפנייה, ונחזור הביתה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -572,22 +572,22 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Today we handle engine fires: one on the take-off roll and one in the air. The steps are on the emergency tab.", "he": "היום נטפל באש במנוע: פעם אחת בריצת ההמראה ופעם אחת באוויר. הצעדים בלשונית החירום."}
+          {"en": "Today we handle engine fires: one on the take-off roll and one in the air. The steps are on the emergency tab.", "he": "היום נטפל באש במנוע: פעם בריצת ההמראה, ופעם באוויר. הצעדים בלשונית החירום."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "when": ["lined_up"], "lines": [
           {"en": "Let's go. Take off.", "he": "יוצאים. נמריא."}
         ]},
         {"id": "abort", "when": ["failure:engine_fire"], "lines": [
-          {"en": "Fire on the roll. Abort, abort.", "he": "אש בריצה. מבטלים המראה."}
+          {"en": "Fire on the roll. Abort, abort.", "he": "אש בריצה. מבטלים המראה, מבטלים."}
         ]},
         {"id": "stopped", "when": ["slowed"], "lines": [
           {"en": "We're stopped. Let's shut the engine down by the emergency tab.", "he": "עצרנו. נכבה את המנוע לפי לשונית החירום."}
@@ -596,22 +596,22 @@
           {"en": "Fire's out. Let's start up again with the checklist and taxi back to {rwy}.", "he": "האש כבתה. נתניע שוב לפי הבד\"ח ונסיע חזרה למסלול {rwy}."}
         ]},
         {"id": "again", "when": ["lined_up"], "new": true, "lines": [
-          {"en": "Once more. Take off and climb straight ahead to ten thousand.", "he": "עוד פעם. נמריא ונטפס ישר ל-10,000."}
+          {"en": "Once more. Take off and climb straight ahead to ten thousand.", "he": "עוד פעם. נמריא ונטפס ישר ל-10,000 רגל."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "fire", "when": ["failure:engine_fire"], "new": true, "lines": [
-          {"en": "Fire light. Let's work it by the emergency tab.", "he": "נורית אש. נטפל לפי לשונית החירום."}
+          {"en": "Fire light. Let's work it by the emergency tab.", "he": "נורית אש. נטפל בה לפי לשונית החירום."}
         ]},
         {"id": "land", "when": ["final"], "lines": [
-          {"en": "Fire's out. Let's go straight in and land in the touchdown zone.", "he": "האש כבתה. ניכנס בגישה ישירה וננחית באזור הנגיעה."}
+          {"en": "Fire's out. Let's go straight in and land in the touchdown zone.", "he": "האש כבתה. ניכנס בגישה ישירה וננחת באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -690,28 +690,28 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Today we lose the engine on purpose, start it again in the air, and fly the flameout pattern.", "he": "היום נאבד את המנוע באוויר, נתניע אותו מחדש ונטוס הקפת מנוע כבוי."}
+          {"en": "Today we lose the engine on purpose, start it again in the air, and fly the flameout pattern.", "he": "היום נכבה את המנוע בכוונה, נתניע אותו מחדש באוויר, ונטוס הקפת מנוע כבוי."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "when": ["lined_up"], "lines": [
-          {"en": "Let's go. Take off, climb straight ahead to fifteen thousand, then bring us back over the field.", "he": "יוצאים. נמריא, נטפס ישר ל-15,000 ונחזור מעל הבסיס."}
+          {"en": "Let's go. Take off, climb straight ahead to fifteen thousand, then bring us back over the field.", "he": "יוצאים. נמריא, נטפס ישר ל-15,000 רגל, ונחזור מעל הבסיס."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "flameout", "when": ["failure:flameout"], "lines": [
           {"en": "Flameout. Trade speed for height, then the air start from the emergency tab.", "he": "המנוע כבה. נמיר מהירות בגובה, ואז התנעה באוויר לפי לשונית החירום."}
         ]},
         {"id": "relit", "when": ["idle"], "new": true, "lines": [
-          {"en": "It's running. Throttle to idle and leave it there; we fly the flameout pattern to {rwy}, high key first.", "he": "המנוע פועל. נוריד לסרק ונשאיר שם; נטוס הקפת מנוע כבוי למסלול {rwy}, קודם לנקודת המפתח העליונה."}
+          {"en": "It's running. Throttle to idle and leave it there; we fly the flameout pattern to {rwy}, high key first.", "he": "המנוע עובד. מצערת לסרק, ונשאיר אותה שם. נטוס הקפת מנוע כבוי למסלול {rwy}, קודם לנקודת המפתח העליונה."}
         ]},
         {"id": "high_key", "when": ["over_runway"], "new": true, "lines": [
           {"en": "High key. Now one full turn, all the way round to low key.", "he": "נקודת המפתח העליונה. עכשיו סיבוב שלם, עד נקודת המפתח התחתונה."}
@@ -720,13 +720,13 @@
           {"en": "Low key. Gear down, and keep the speed up.", "he": "נקודת המפתח התחתונה. נוריד כן ונשמור על המהירות."}
         ]},
         {"id": "final", "when": ["final"], "lines": [
-          {"en": "Aim a third of the way down the runway, then bring it back to the touchdown point.", "he": "נכוון לשליש המסלול, ואז נחזור לנקודת הנגיעה."}
+          {"en": "Aim a third of the way down the runway, then bring it back to the touchdown point.", "he": "נכוון לשליש הראשון של המסלול, ואז נחזור לנקודת הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },
@@ -802,40 +802,40 @@
       ],
       "calls": [
         {"id": "intro", "when": ["start"], "lines": [
-          {"en": "Tonight we fly the pattern and land in the dark. Same as by day; trust the numbers.", "he": "הלילה נטוס את ההקפה וננחת בחושך. כמו ביום; נסמוך על המספרים."}
+          {"en": "Tonight we fly the pattern and land in the dark. Same as by day; trust the numbers.", "he": "הלילה נטוס הקפה וננחת בחושך. בדיוק כמו ביום; סומכים על המספרים."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
-          {"en": "Let's start up. We'll follow the checklist.", "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."}
+          {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
         ]},
         {"id": "taxi", "when": ["idle", "aligned"], "lines": [
-          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."}
+          {"en": "Engine's good. Let's call the tower and taxi to runway {rwy}.", "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."}
         ]},
         {"id": "hold", "when": ["hold_point"], "lines": [
-          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. נעשה בדיקות לפני המראה, ואז נעלה למסלול {rwy}."}
+          {"en": "We're at the hold. Before-take-off checks, then we line up on {rwy}.", "he": "הגענו לנקודת ההמתנה. בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."}
         ]},
         {"id": "lined_up", "jets": ["f16d", "f16i"], "when": ["lined_up"], "lines": [
-          {"en": "Goggles down, and let's go. Take off and head for the initial for {rwy}.", "he": "נוריד אמר\"ל ויוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
+          {"en": "Goggles down, and let's go. Take off and head for the initial for {rwy}.", "he": "נוריד אמר\"ל, ויוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
         ]},
         {"id": "lined_up_f35", "jets": ["f35i"], "when": ["lined_up"], "lines": [
-          {"en": "Night camera on, and let's go. Take off and head for the initial for {rwy}.", "he": "נפעיל את מצלמת הלילה ויוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
+          {"en": "Night camera on, and let's go. Take off and head for the initial for {rwy}.", "he": "נדליק את מצלמת הלילה, ויוצאים. נמריא ונצא לנקודת הכניסה של מסלול {rwy}."}
         ]},
         {"id": "join", "jets": ["f35i"], "when": ["climb_out"], "lines": [
-          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."}
+          {"en": "Kidon 2, joining on your left. Carry on, I'm with you.", "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.", "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."}
         ]},
         {"id": "initial", "when": ["initial"], "lines": [
-          {"en": "Call the tower at the initial and let's break. A touch-and-go first: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. קודם נגיעה והמראה, ונבקש אותה בסופית."}
+          {"en": "Call the tower at the initial and let's break. A touch-and-go first: call it on final.", "he": "נקרא למגדל בנקודת הכניסה ונשבור. קודם נגיעה והמראה; נבקש אותה בסופית."}
         ]},
         {"id": "closed", "when": ["climb_out", "called:final_touch_go"], "new": true, "lines": [
-          {"en": "Good. A closed pattern, and this time we land.", "he": "טוב. הקפה סגורה, והפעם ננחת."}
+          {"en": "Good. A closed pattern, and this time we land.", "he": "טוב. הקפה סגורה, והפעם נוחתים."}
         ]},
         {"id": "last_final", "when": ["final"], "new": true, "lines": [
-          {"en": "Fly the angle of attack, not the picture. Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נטוס לפי זווית ההתקפה, לא לפי התמונה. נקרא למגדל בסופית לנחיתה עד עצירה, וננחית באזור הנגיעה."}
+          {"en": "Fly the angle of attack, not the picture. Call final for a full stop, and let's put it down in the touchdown zone.", "he": "נטוס לפי זווית ההתקפה, לא לפי מה שרואים. נבקש מהמגדל בסופית נחיתה עד עצירה, וננחת באזור הנגיעה."}
         ]},
         {"id": "rollout", "when": ["slowed"], "new": true, "lines": [
           {"en": "Nicely done. Let's clear the runway and taxi back to the shelter.", "he": "יפה מאוד. נפנה את המסלול ונסיע חזרה לדת\"ק."}
         ]},
         {"id": "shelter", "when": ["parked"], "new": true, "lines": [
-          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."}
+          {"en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.", "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."}
         ]}
       ]
     },

@@ -11,12 +11,12 @@
 # The lines are subtitles only for now (the voice comes with the course's script).
 extends Node
 
-## Each line: English, Hebrew (radio.gd bilingual). The hand-over's Hebrew is the course script's (Approvals A136);
-## open: no Hebrew source was found for it (searched 28 Nov 2026).
+## Each line: English, Hebrew, and the Hebrew to a woman pilot where it differs (radio.gd bilingual; the lesson calls'
+## words, training.md §17.3). "אני לוקחת": an IAF instructor's "אני לוקח" (training.md §17.3).
 const LINES := {
-	"my_controls": ["My controls.", "השליטה אצלי."],
-	"your_controls": ["Your controls.", "השליטה אצלך."],
-	"follow_me": ["Follow me.", "לעקוב אחריי."],
+	"my_controls": ["My controls.", "אני לוקחת."],
+	"your_controls": ["Your controls.", "קח את המטוס.", "קחי את המטוס."],
+	"follow_me": ["Follow me.", "אחריי."],
 }
 ## The lead's place at its start, from the player's jet: m ahead, m left.
 const LEAD_AHEAD := 400.0
@@ -50,7 +50,7 @@ func say(id: String) -> void:
 	if id in voiced:
 		return
 	if host.get("radio") != null:
-		host.radio.bilingual(l[0], l[1])
+		host.radio.bilingual(l[0], l[2] if l.size() > 2 and Settings.radio_voice() == 1 else l[1])
 	host._on_subtitle(l[0])
 
 

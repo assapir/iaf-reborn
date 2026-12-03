@@ -270,11 +270,11 @@
           "lines": [
             {
               "en": "Good morning. Today we'll get to know the cockpit: we'll bring up the power, test the warning lights and check the radio. No engine today.",
-              "he": "בוקר טוב. היום נכיר את תא הטייס: נזין חשמל, נבדוק את נוריות האזהרה ונבדוק קשר. בלי מנוע היום."
+              "he": "בוקר טוב. היום נכיר את תא הטייס: נדליק חשמל, נבדוק את נוריות האזהרה ונעשה בדיקת קשר. לא נתניע היום."
             },
             {
               "en": "Let's take the checklist from the top, before engine start, one line at a time.",
-              "he": "ניקח את הבד\"ח מההתחלה, לפני התנעה, שורה אחרי שורה."
+              "he": "נעבור על הבד\"ח מההתחלה, עד לפני ההתנעה, שורה אחרי שורה."
             }
           ]
         },
@@ -290,7 +290,7 @@
           "lines": [
             {
               "en": "We've got the battery. Now let's test the flight control power.",
-              "he": "יש לנו מצבר. עכשיו נבדוק את החשמל של בקרת הטיסה."
+              "he": "המצבר עובד. עכשיו נבדוק את החשמל של בקרת הטיסה."
             }
           ]
         },
@@ -322,11 +322,11 @@
           "lines": [
             {
               "en": "We're on the battery now. The screens stay dark until the engine gives us the generators.",
-              "he": "עכשיו אנחנו על המצבר. המסכים יישארו כבויים עד שהמנוע ייתן לנו גנרטורים."
+              "he": "עכשיו אנחנו על המצבר. הצגים יישארו כבויים עד שהגנרטורים ייכנסו, אחרי ההתנעה."
             },
             {
               "en": "Next, let's test the warning lights.",
-              "he": "הבא, נבדוק את נוריות האזהרה."
+              "he": "עכשיו נבדוק את נוריות האזהרה."
             }
           ]
         },
@@ -341,7 +341,7 @@
           "lines": [
             {
               "en": "We've got the battery, and the self test is running. Next we'll start the IPP: it gives us power without the engine.",
-              "he": "יש לנו מצבר, והבדיקה העצמית רצה. עכשיו נפעיל את ה-IPP: הוא נותן לנו חשמל בלי מנוע."
+              "he": "המצבר עובד, והבדיקה העצמית רצה. עכשיו נפעיל את ה-IPP: הוא מספק חשמל גם כשהמנוע כבוי."
             }
           ]
         },
@@ -356,7 +356,7 @@
           "lines": [
             {
               "en": "Here come the screens. Let's set up the helmet and wait for the self test.",
-              "he": "המסכים עולים. נכוון את הקסדה ונחכה לבדיקה העצמית."
+              "he": "הצגים עולים. נכוון את הקסדה ונחכה שהבדיקה העצמית תסתיים."
             }
           ]
         },
@@ -371,7 +371,7 @@
           "lines": [
             {
               "en": "Now let's read the cautions. We want nothing lit.",
-              "he": "עכשיו נקרא את האזהרות. אנחנו רוצים שלא תדלוק אף נורית."
+              "he": "עכשיו נעבור על האזהרות. שום נורית לא אמורה לדלוק."
             }
           ]
         },
@@ -388,7 +388,7 @@
           "lines": [
             {
               "en": "Lights are good. Now let's check the radio with the tower.",
-              "he": "הנוריות תקינות. עכשיו נבדוק קשר עם המגדל."
+              "he": "הנוריות תקינות. עכשיו נעשה בדיקת קשר עם המגדל."
             }
           ]
         },
@@ -403,7 +403,7 @@
           "lines": [
             {
               "en": "No cautions. Now let's check the radio with the tower.",
-              "he": "אין אזהרות. עכשיו נבדוק קשר עם המגדל."
+              "he": "אין אזהרות. עכשיו נעשה בדיקת קשר עם המגדל."
             }
           ]
         },
@@ -419,7 +419,7 @@
           "lines": [
             {
               "en": "We hear them fine. The cockpit is up. Now let's power down.",
-              "he": "שומעים אותם טוב. תא הטייס מוכן. עכשיו נכבה חשמל."
+              "he": "שומעים אותם היטב. תא הטייס מוכן. עכשיו נכבה את החשמל."
             }
           ]
         },
@@ -434,7 +434,7 @@
           "lines": [
             {
               "en": "We hear them fine. The cockpit is up. Now let's power down: the battery off.",
-              "he": "שומעים אותם טוב. תא הטייס מוכן. עכשיו נכבה את המצבר."
+              "he": "שומעים אותם היטב. תא הטייס מוכן. עכשיו נכבה את המצבר."
             }
           ]
         },
@@ -447,7 +447,7 @@
           "lines": [
             {
               "en": "We're dark. Nicely done. Next time we start the engine.",
-              "he": "המטוס כבוי. עבודה טובה. בפעם הבאה נתניע את המנוע."
+              "he": "המטוס כבוי. יפה מאוד. בפעם הבאה נתניע את המנוע."
             }
           ]
         }
@@ -803,7 +803,7 @@
             },
             {
               "en": "First we'll ask the tower for start-up. Nothing turns before they clear us.",
-              "he": "קודם נבקש מהמגדל אישור התנעה. שום דבר לא מסתובב לפני שהם מאשרים."
+              "he": "קודם נבקש מהמגדל אישור התנעה. עד שהם לא מאשרים, שום דבר לא מסתובב."
             }
           ]
         },
@@ -815,7 +815,7 @@
           "lines": [
             {
               "en": "We're cleared to start. Checklist from the top.",
-              "he": "יש לנו אישור התנעה. הבד\"ח מההתחלה."
+              "he": "קיבלנו אישור התנעה. נעבור על הבד\"ח מההתחלה."
             }
           ]
         },
@@ -831,7 +831,7 @@
           "lines": [
             {
               "en": "Main power's on. Now the starter: it spins the engine up to twenty percent and holds it there.",
-              "he": "יש חשמל ראשי. עכשיו המתנע: הוא יסובב את המנוע לעשרים אחוז ויחזיק שם."
+              "he": "החשמל הראשי עובד. עכשיו המתנע: הוא מסובב את המנוע עד עשרים אחוז ומחזיק אותו שם."
             }
           ]
         },
@@ -847,7 +847,7 @@
           "lines": [
             {
               "en": "Let's watch the RPM. At twenty percent we bring the throttle to idle. Not before.",
-              "he": "נעקוב אחרי הסל\"ד. בעשרים אחוז נעביר את המצערת לסרק. לא לפני."
+              "he": "נעקוב אחרי הסל\"ד. בעשרים אחוז נעביר את המצערת לסרק, לא לפני."
             }
           ]
         },
@@ -863,7 +863,7 @@
           "lines": [
             {
               "en": "There's the light-off. It runs up to idle on its own; the starter drops off when the generator comes in.",
-              "he": "יש הצתה. המנוע עולה לסרק לבד; המתנע ייכבה כשהגנרטור ייכנס."
+              "he": "יש הצתה. המנוע עולה לסרק לבד, והמתנע מתנתק כשהגנרטור נכנס."
             }
           ]
         },
@@ -879,7 +879,7 @@
           "lines": [
             {
               "en": "Generators are in. Now the after-start checks, then the avionics.",
-              "he": "הגנרטורים בפנים. עכשיו הבדיקות שאחרי ההתנעה, ואז האוויוניקה."
+              "he": "הגנרטורים עובדים. עכשיו הבדיקות שאחרי ההתנעה, ואז האוויוניקה."
             }
           ]
         },
@@ -895,7 +895,7 @@
           "lines": [
             {
               "en": "Avionics are up. Let's start the INS alignment: ninety seconds. We'll carry on with the checks meanwhile.",
-              "he": "האוויוניקה עלתה. נתחיל את יישור ה-INS: תשעים שניות. בינתיים נמשיך בבדיקות."
+              "he": "האוויוניקה עלתה. נתחיל את יישור ה-INS, תשעים שניות. בינתיים נמשיך בבדיקות."
             }
           ]
         },
@@ -911,7 +911,7 @@
           "lines": [
             {
               "en": "We're aligned. INS to navigate, then let's close the canopy.",
-              "he": "היישור הושלם. ה-INS לניווט, ואז נסגור את החופה."
+              "he": "היישור הסתיים. ה-INS למצב ניווט, ואז נסגור את החופה."
             }
           ]
         },
@@ -928,7 +928,7 @@
           "lines": [
             {
               "en": "That's a jet ready to taxi. Not today: let's shut it down.",
-              "he": "זה מטוס מוכן להסעה. לא היום: נכבה אותו."
+              "he": "המטוס מוכן להסעה. אבל לא היום: נכבה אותו."
             }
           ]
         },
@@ -943,7 +943,7 @@
           "lines": [
             {
               "en": "We've got the battery, and the self test is running. Now the IPP: it powers us and it starts the engine.",
-              "he": "יש לנו מצבר, והבדיקה העצמית רצה. עכשיו ה-IPP: הוא נותן חשמל והוא מתניע את המנוע."
+              "he": "המצבר עובד, והבדיקה העצמית רצה. עכשיו ה-IPP: הוא מספק חשמל, והוא גם מתניע את המנוע."
             }
           ]
         },
@@ -988,7 +988,7 @@
           "lines": [
             {
               "en": "No cautions. Let's close the canopy and arm the seat.",
-              "he": "אין אזהרות. נסגור את החופה ונדרוך את הכיסא."
+              "he": "אין אזהרות. נסגור את החופה ונדרוך את כיסא המפלט."
             }
           ]
         },
@@ -1004,7 +1004,7 @@
           "lines": [
             {
               "en": "That's a jet ready to taxi. Not today: let's shut it down.",
-              "he": "זה מטוס מוכן להסעה. לא היום: נכבה אותו."
+              "he": "המטוס מוכן להסעה. אבל לא היום: נכבה אותו."
             }
           ]
         },
@@ -1016,7 +1016,7 @@
           "lines": [
             {
               "en": "Fuel's off. The engine takes about a minute to run down.",
-              "he": "הדלק נותק. המנוע ייקח בערך דקה לרדת."
+              "he": "הדלק נסגר. המנוע ייעצר תוך דקה בערך."
             }
           ]
         },
@@ -1032,7 +1032,7 @@
           "lines": [
             {
               "en": "The engine has stopped. Now main power off.",
-              "he": "המנוע עצר. עכשיו נכבה חשמל ראשי."
+              "he": "המנוע נעצר. עכשיו נכבה את החשמל הראשי."
             }
           ]
         },
@@ -1047,7 +1047,7 @@
           "lines": [
             {
               "en": "The engine has stopped. Now the battery off.",
-              "he": "המנוע עצר. עכשיו נכבה את המצבר."
+              "he": "המנוע נעצר. עכשיו נכבה את המצבר."
             }
           ]
         },
@@ -1060,7 +1060,7 @@
           "lines": [
             {
               "en": "We're dark. That's a start and a shutdown. Next time we taxi.",
-              "he": "המטוס כבוי. זאת התנעה וזה כיבוי. בפעם הבאה נסיע."
+              "he": "המטוס כבוי. זאת הייתה התנעה וכיבוי. בפעם הבאה נסיע."
             }
           ]
         }
@@ -1249,7 +1249,7 @@
           "lines": [
             {
               "en": "Let's start up like last time. The tower first.",
-              "he": "נתניע כמו בפעם הקודמת. קודם המגדל."
+              "he": "נתניע כמו בפעם הקודמת. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -1266,7 +1266,7 @@
           "lines": [
             {
               "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "אנחנו מוכנים להסעה. אור הסעה, בלם חניה משוחרר, ונבקש מהמגדל."
+              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
             }
           ]
         },
@@ -1282,7 +1282,7 @@
           "lines": [
             {
               "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "אנחנו מוכנים להסעה. אור הסעה, בלם חניה משוחרר, ונבקש מהמגדל."
+              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
             }
           ]
         },
@@ -1294,7 +1294,7 @@
           "lines": [
             {
               "en": "We're cleared to runway {rwy}. A touch of power to get rolling, then back to idle. Nice and slow on the line, slower still in the turns.",
-              "he": "יש אישור הסעה למסלול {rwy}. קצת כוח כדי לזוז, ואז חזרה לסרק. לאט ובנחת על הקו, ועוד יותר לאט בפניות."
+              "he": "קיבלנו הסעה למסלול {rwy}. קצת מצערת כדי לזוז, ואז בחזרה לסרק. לאט על הקו, ובפניות עוד יותר לאט."
             }
           ]
         },
@@ -1306,7 +1306,7 @@
           "lines": [
             {
               "en": "Here's the holding point. We stop short of the runway. This is where we'd ask for line-up; today we head back.",
-              "he": "זאת נקודת ההמתנה. עוצרים לפני המסלול. כאן היינו מבקשים כניסה למסלול; היום חוזרים."
+              "he": "זאת נקודת ההמתנה. עוצרים לפני המסלול. כאן היינו מבקשים כניסה למסלול, אבל היום חוזרים."
             }
           ]
         },
@@ -1319,7 +1319,7 @@
           "lines": [
             {
               "en": "We're back on the spot. Brakes on. The after-landing checks, then let's shut down.",
-              "he": "חזרנו לעמדה. בלמים. הבדיקות שאחרי הנחיתה, ואז נכבה."
+              "he": "חזרנו לעמדה. נפעיל בלם חניה. נעשה את הבדיקות שאחרי הנחיתה, ואז נכבה."
             }
           ]
         },
@@ -1331,7 +1331,7 @@
           "lines": [
             {
               "en": "The engine is running down.",
-              "he": "המנוע יורד."
+              "he": "המנוע מאט עד שייעצר."
             }
           ]
         },
@@ -1554,7 +1554,7 @@
           "lines": [
             {
               "en": "Tonight we'll start up and taxi in the dark: the same as by day, with the cockpit set for the night.",
-              "he": "הלילה נתניע ונסיע בחושך: כמו ביום, עם תא טייס מכוון ללילה."
+              "he": "הלילה נתניע ונסיע בחושך: כמו ביום, רק עם תא טייס מכוון ללילה."
             }
           ]
         },
@@ -1567,7 +1567,7 @@
           "lines": [
             {
               "en": "Let's start up like last time. The tower first.",
-              "he": "נתניע כמו בפעם הקודמת. קודם המגדל."
+              "he": "נתניע כמו בפעם הקודמת. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -1583,7 +1583,7 @@
           "lines": [
             {
               "en": "We have power. Let's set the cockpit for the night: the panel lighting up and the goggle setting on.",
-              "he": "יש חשמל. נכוון את התא ללילה: תאורת הלוחות ומצב משקפות ראיית הלילה."
+              "he": "יש חשמל. נכין את התא ללילה: נדליק את תאורת הלוחות ונעביר למצב אמר\"ל."
             }
           ]
         },
@@ -1598,7 +1598,7 @@
           "lines": [
             {
               "en": "Here come the screens. Let's set the helmet for the night, or the day setting will dazzle us.",
-              "he": "המסכים עולים. נכוון את הקסדה ללילה, אחרת הכיוון של יום יסנוור אותנו."
+              "he": "הצגים עולים. נעביר את הקסדה למצב לילה, אחרת מצב היום יסנוור אותנו."
             }
           ]
         },
@@ -1615,7 +1615,7 @@
           "lines": [
             {
               "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "אנחנו מוכנים להסעה. אור הסעה, בלם חניה משוחרר, ונבקש מהמגדל."
+              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
             }
           ]
         },
@@ -1631,7 +1631,7 @@
           "lines": [
             {
               "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "אנחנו מוכנים להסעה. אור הסעה, בלם חניה משוחרר, ונבקש מהמגדל."
+              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
             }
           ]
         },
@@ -1643,11 +1643,11 @@
           "lines": [
             {
               "en": "We're cleared to runway {rwy}. A touch of power, then back to idle, nice and slow.",
-              "he": "יש אישור הסעה למסלול {rwy}. קצת כוח, ואז חזרה לסרק, לאט ובנחת."
+              "he": "קיבלנו הסעה למסלול {rwy}. קצת מצערת, ואז בחזרה לסרק, לאט ובנחת."
             },
             {
               "en": "At night the taxi light is our eyes. Let's take the turns slowly; the edge lights show us the pavement.",
-              "he": "בלילה אור ההסעה הוא העיניים שלנו. ניקח את הפניות לאט; אורות השוליים מראים לנו את השטח הסלול."
+              "he": "בלילה אור ההסעה הוא העיניים שלנו. בפניות לאט; אורות השוליים מסמנים לנו איפה המשטח."
             }
           ]
         },
@@ -1672,7 +1672,7 @@
           "lines": [
             {
               "en": "We're back on the spot. Brakes on. The after-landing checks, then let's shut down.",
-              "he": "חזרנו לעמדה. בלמים. הבדיקות שאחרי הנחיתה, ואז נכבה."
+              "he": "חזרנו לעמדה. נפעיל בלם חניה. נעשה את הבדיקות שאחרי הנחיתה, ואז נכבה."
             }
           ]
         },
@@ -1684,7 +1684,7 @@
           "lines": [
             {
               "en": "The engine is running down.",
-              "he": "המנוע יורד."
+              "he": "המנוע מאט עד שייעצר."
             }
           ]
         },
@@ -1697,7 +1697,7 @@
           "lines": [
             {
               "en": "We're dark. That was the night taxi. Next comes check ride one.",
-              "he": "המטוס כבוי. זאת הייתה הסעה בלילה. הבא בתור: טיסת מבחן 1."
+              "he": "המטוס כבוי. זאת הייתה הסעת לילה. הבא בתור: טיסת מבחן 1."
             }
           ]
         }

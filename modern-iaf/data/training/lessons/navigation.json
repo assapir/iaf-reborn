@@ -214,7 +214,7 @@
           "lines": [
             {
               "en": "Today we navigate: four steerpoints at fifteen thousand feet, and we want to be on time at the last one.",
-              "he": "היום ננווט: ארבע נקודות ציון ב-15,000 רגל, ואנחנו רוצים להגיע בזמן לנקודה האחרונה."
+              "he": "היום ננווט: ארבע נקודות ציון ב-15,000 רגל, ונרצה להגיע לאחרונה בדיוק בזמן."
             }
           ]
         },
@@ -226,7 +226,7 @@
           "lines": [
             {
               "en": "Let's start up. We'll follow the checklist.",
-              "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."
+              "he": "נתניע לפי הבד\"ח."
             }
           ],
           "startup": true
@@ -240,7 +240,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -252,7 +252,8 @@
           "lines": [
             {
               "en": "All yours. After the take-off we turn to steerpoint one and climb to fifteen thousand, four twenty knots.",
-              "he": "שלך. אחרי ההמראה נפנה לנקודת ציון 1 ונטפס ל-15,000 רגל, 420 קשר."
+              "he": "קח את המטוס. אחרי ההמראה נפנה לנקודת ציון 1 ונטפס ל-15,000 רגל, 420 קשר.",
+              "he_f": "קחי את המטוס. אחרי ההמראה נפנה לנקודת ציון 1 ונטפס ל-15,000 רגל, 420 קשר."
             }
           ]
         },
@@ -264,7 +265,8 @@
           "lines": [
             {
               "en": "Kidon 2, joining on your left. Carry on, I'm with you.",
-              "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."
+              "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.",
+              "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."
             }
           ],
           "jets": [
@@ -279,7 +281,7 @@
           "lines": [
             {
               "en": "Steerpoint one, the clock's running. Let's step to two and follow the steering.",
-              "he": "נקודה 1, הזמן רץ. נעבור לנקודה 2 ונלך לפי ההיגוי."
+              "he": "נקודה 1, השעון רץ. נעבור לנקודה 2 ונטוס לפי ההיגוי."
             }
           ]
         },
@@ -303,7 +305,7 @@
           "lines": [
             {
               "en": "Three. Last leg. Let's check the time to go and fix the speed if we need to.",
-              "he": "נקודה 3. הקטע האחרון. נבדוק את הזמן שנשאר ונתקן מהירות אם צריך."
+              "he": "נקודה 3, הקטע האחרון. נבדוק כמה זמן נשאר, ונתקן מהירות אם צריך."
             }
           ]
         },
@@ -315,7 +317,7 @@
           "lines": [
             {
               "en": "Four, that's the route. Let's go home: a straight-in to {rwy}.",
-              "he": "נקודה 4, סיימנו את המסלול. נחזור הביתה בגישה ישירה למסלול {rwy}."
+              "he": "נקודה 4, סיימנו את הנתיב. חוזרים הביתה בגישה ישירה למסלול {rwy}."
             }
           ]
         },
@@ -339,7 +341,7 @@
           "lines": [
             {
               "en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.",
-              "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."
+              "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."
             }
           ],
           "new": true
@@ -552,7 +554,7 @@
           "lines": [
             {
               "en": "Today we go low: four steerpoints at five hundred feet above the ground. Eyes outside, the steering only a glance.",
-              "he": "היום יורדים נמוך: ארבע נקודות ציון ב-500 רגל מעל הקרקע. העיניים בחוץ, להיגוי רק מבט קצר."
+              "he": "היום יורדים נמוך: ארבע נקודות ציון ב-500 רגל מעל הקרקע. העיניים בחוץ, ועל ההיגוי רק מבט קצר."
             }
           ]
         },
@@ -564,7 +566,7 @@
           "lines": [
             {
               "en": "Let's start up. We'll follow the checklist.",
-              "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."
+              "he": "נתניע לפי הבד\"ח."
             }
           ],
           "startup": true
@@ -578,7 +580,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -590,7 +592,8 @@
           "lines": [
             {
               "en": "All yours. We'll climb to two thousand above the ground and head for steerpoint one.",
-              "he": "שלך. נטפס ל-2,000 רגל מעל הקרקע ונפנה לנקודת ציון 1."
+              "he": "קח את המטוס. נטפס ל-2,000 רגל מעל הקרקע ונפנה לנקודת ציון 1.",
+              "he_f": "קחי את המטוס. נטפס ל-2,000 רגל מעל הקרקע ונפנה לנקודת ציון 1."
             }
           ]
         },
@@ -602,7 +605,8 @@
           "lines": [
             {
               "en": "Kidon 2, joining on your left. Carry on, I'm with you.",
-              "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."
+              "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.",
+              "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."
             }
           ],
           "jets": [
@@ -617,7 +621,7 @@
           "lines": [
             {
               "en": "Steerpoint one. Five hundred feet from here on; let's follow the ground.",
-              "he": "נקודה 1. מכאן והלאה 500 רגל; נעקוב אחרי הקרקע."
+              "he": "נקודה 1. מכאן והלאה 500 רגל, צמוד לקרקע."
             }
           ]
         },
@@ -629,7 +633,7 @@
           "lines": [
             {
               "en": "Two. Watch the ridges ahead; we climb before them, not over them.",
-              "he": "נקודה 2. נשים לב לרכסים שלפנים; מטפסים לפניהם, לא מעליהם."
+              "he": "נקודה 2. נשים לב לרכסים לפנינו: מטפסים לפניהם, לא מעליהם."
             }
           ]
         },
@@ -641,7 +645,7 @@
           "lines": [
             {
               "en": "Three. Last low leg. Keep the turns shallow and the nose up a touch.",
-              "he": "נקודה 3. הקטע הנמוך האחרון. פניות רדודות, והאף קצת למעלה."
+              "he": "נקודה 3. הקטע הנמוך האחרון. פניות עדינות, והאף קצת למעלה."
             }
           ]
         },
@@ -677,7 +681,7 @@
           "lines": [
             {
               "en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.",
-              "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."
+              "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."
             }
           ],
           "new": true
@@ -880,7 +884,7 @@
           "lines": [
             {
               "en": "Today we fly in the weather. Once we're in the cloud we trust the instruments, not the feeling in our seat.",
-              "he": "היום טסים במזג אוויר. ברגע שנכנסים לענן סומכים על המכשירים, לא על התחושה בגוף."
+              "he": "היום נטוס בתוך עננים. מהרגע שנכנסים לענן, סומכים על המכשירים ולא על התחושה."
             }
           ]
         },
@@ -892,7 +896,7 @@
           "lines": [
             {
               "en": "Let's start up. We'll follow the checklist.",
-              "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."
+              "he": "נתניע לפי הבד\"ח."
             }
           ],
           "startup": true
@@ -906,7 +910,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's set the TACAN for the base, then call the tower and taxi to {rwy}.",
-              "he": "המנוע תקין. נכוון את ה-TACAN לבסיס, ואז נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נכוון את ה-TACAN לבסיס, ואז נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -918,7 +922,8 @@
           "lines": [
             {
               "en": "All yours. We climb straight ahead into the cloud. Eyes on the attitude.",
-              "he": "שלך. נטפס ישר קדימה לתוך הענן. העיניים על מד המצב."
+              "he": "קח את המטוס. נטפס ישר קדימה לתוך הענן. העיניים על האופק המלאכותי.",
+              "he_f": "קחי את המטוס. נטפס ישר קדימה לתוך הענן. העיניים על האופק המלאכותי."
             }
           ]
         },
@@ -930,7 +935,8 @@
           "lines": [
             {
               "en": "Kidon 2, joining on your left. Carry on, I'm with you.",
-              "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."
+              "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.",
+              "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."
             }
           ],
           "jets": [
@@ -945,7 +951,7 @@
           "lines": [
             {
               "en": "Good. Let's turn for steerpoint one and level at five thousand above the field, three hundred knots.",
-              "he": "טוב. נפנה לנקודת ציון 1 ונתיישר ב-5,000 רגל מעל הבסיס, 300 קשר."
+              "he": "טוב. נפנה לנקודת ציון 1 ונתייצב ב-5,000 רגל מעל הבסיס, 300 קשר."
             }
           ]
         },
@@ -969,7 +975,7 @@
           "lines": [
             {
               "en": "Fix two. The localizer should be centring. When the glide slope comes down, gear down and follow it.",
-              "he": "נקודה 2. ה-Localizer אמור להתמרכז. כשה-Glideslope יורד, מורידים כן ויורדים לאורכו."
+              "he": "נקודה 2. ה-Localizer אמור להגיע למרכז. כשה-Glideslope יורד, מורידים כן ויורדים איתו."
             }
           ]
         },
@@ -981,7 +987,7 @@
           "lines": [
             {
               "en": "Runway in sight? Then we land. If not at two hundred feet, we go around.",
-              "he": "המסלול נראה? אז נוחתים. אם לא, ב-200 רגל הולכים סביב."
+              "he": "רואים את המסלול? נוחתים. אם לא רואים אותו ב-200 רגל, הולכים סביב."
             }
           ]
         },
@@ -1005,7 +1011,7 @@
           "lines": [
             {
               "en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.",
-              "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."
+              "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."
             }
           ],
           "new": true
@@ -1251,7 +1257,7 @@
           "lines": [
             {
               "en": "Today things break. When they do, we fly the jet first, then the checklist, then we go home.",
-              "he": "היום דברים יתקלקלו. כשזה קורה, קודם מטיסים את המטוס, אחר כך הבד\"ח, ואז הביתה."
+              "he": "היום יהיו תקלות. כשמשהו קורה, קודם מטיסים את המטוס, אחר כך הבד\"ח, ואז חוזרים הביתה."
             }
           ]
         },
@@ -1263,7 +1269,7 @@
           "lines": [
             {
               "en": "Let's start up. We'll follow the checklist.",
-              "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."
+              "he": "נתניע לפי הבד\"ח."
             }
           ],
           "startup": true
@@ -1277,7 +1283,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1289,7 +1295,8 @@
           "lines": [
             {
               "en": "All yours. We head for steerpoint one at twelve thousand.",
-              "he": "שלך. נצא לנקודת ציון 1 ב-12,000 רגל."
+              "he": "קח את המטוס. נצא לנקודת ציון 1 ב-12,000 רגל.",
+              "he_f": "קחי את המטוס. נצא לנקודת ציון 1 ב-12,000 רגל."
             }
           ]
         },
@@ -1301,7 +1308,8 @@
           "lines": [
             {
               "en": "Kidon 2, joining on your left. Carry on, I'm with you.",
-              "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."
+              "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.",
+              "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."
             }
           ],
           "jets": [
@@ -1331,7 +1339,7 @@
           "lines": [
             {
               "en": "There it is. Level, one g, hold the height. Then the lights, and the emergency tab.",
-              "he": "הנה זה. ישר ואופקי, 1 G, נחזיק גובה. אחר כך הנוריות, ולשונית החירום."
+              "he": "הנה התקלה. קודם ישר ואופקי, 1 G, ונחזיק גובה. אחר כך הנוריות, ולשונית החירום."
             }
           ]
         },
@@ -1343,7 +1351,7 @@
           "lines": [
             {
               "en": "Flight controls now. Gentle hands, twelve degrees at most, and we turn for home.",
-              "he": "עכשיו בקרת הטיסה. ידיים עדינות, עד 12°, ונפנה הביתה."
+              "he": "עכשיו בקרת הטיסה. ידיים רכות, עד 12°, ונפנה הביתה."
             }
           ]
         },
@@ -1355,7 +1363,7 @@
           "lines": [
             {
               "en": "Displays gone. The EPU switch to on, and we fly the standby instruments until they're back.",
-              "he": "הצגים כבו. מתג ה-EPU ל-ON, ונטוס על מכשירי הגיבוי עד שיחזרו."
+              "he": "הצגים כבו. נעביר את מתג ה-EPU ל-ON, ונטוס על מכשירי הגיבוי עד שיחזרו."
             }
           ],
           "jets": [
@@ -1371,7 +1379,7 @@
           "lines": [
             {
               "en": "Hydraulics B. The gear won't come down the normal way; we'll use the alternate gear on final.",
-              "he": "הידראוליקה B. הכן לא ירד בדרך הרגילה; בסופית נוריד אותו בדרך החלופית."
+              "he": "הידראוליקה B. הכן לא ירד בדרך הרגילה, אז בסופית נוריד אותו בחירום."
             }
           ],
           "jets": [
@@ -1387,7 +1395,7 @@
           "lines": [
             {
               "en": "Straight in. Nice and steady, and we land the first time.",
-              "he": "גישה ישירה. יציב ורגוע, ונוחתים בפעם הראשונה."
+              "he": "גישה ישירה. בלי לחץ, ביציבות, ונוחתים כבר בפעם הראשונה."
             }
           ]
         },
@@ -1411,7 +1419,7 @@
           "lines": [
             {
               "en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.",
-              "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."
+              "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."
             }
           ],
           "new": true
@@ -1665,7 +1673,7 @@
           "lines": [
             {
               "en": "Tonight we fly the low route again, at a thousand feet. The ground is harder to read, so we trust the height.",
-              "he": "הלילה נטוס שוב את המסלול הנמוך, ב-1,000 רגל. קשה יותר לקרוא את הקרקע, ולכן סומכים על הגובה."
+              "he": "הלילה נטוס שוב בנתיב הנמוך, ב-1,000 רגל. קשה יותר לקרוא את הקרקע, ולכן סומכים על מד הגובה."
             }
           ]
         },
@@ -1677,7 +1685,7 @@
           "lines": [
             {
               "en": "Let's start up. We'll follow the checklist.",
-              "he": "נתחיל בהתנעה. נעבוד לפי הבד\"ח."
+              "he": "נתניע לפי הבד\"ח."
             }
           ],
           "startup": true
@@ -1691,7 +1699,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1703,7 +1711,8 @@
           "lines": [
             {
               "en": "All yours. After the take-off, goggles down, and we head for steerpoint one.",
-              "he": "שלך. אחרי ההמראה מורידים אמר\"ל, ונפנה לנקודת ציון 1."
+              "he": "קח את המטוס. אחרי ההמראה נוריד אמר\"ל ונפנה לנקודת ציון 1.",
+              "he_f": "קחי את המטוס. אחרי ההמראה נוריד אמר\"ל ונפנה לנקודת ציון 1."
             }
           ],
           "jets": [
@@ -1719,7 +1728,8 @@
           "lines": [
             {
               "en": "All yours. After the take-off, the night camera on, and we head for steerpoint one.",
-              "he": "שלך. אחרי ההמראה מצלמת הלילה, ונפנה לנקודת ציון 1."
+              "he": "קח את המטוס. אחרי ההמראה נדליק את מצלמת הלילה ונפנה לנקודת ציון 1.",
+              "he_f": "קחי את המטוס. אחרי ההמראה נדליק את מצלמת הלילה ונפנה לנקודת ציון 1."
             }
           ],
           "jets": [
@@ -1734,7 +1744,8 @@
           "lines": [
             {
               "en": "Kidon 2, joining on your left. Carry on, I'm with you.",
-              "he": "כידון 2 מצטרף משמאל. ממשיכים, אני איתך."
+              "he": "כידון 2 מצטרף משמאל. תמשיך, אני איתך.",
+              "he_f": "כידון 2 מצטרף משמאל. תמשיכי, אני איתך."
             }
           ],
           "jets": [
@@ -1749,7 +1760,7 @@
           "lines": [
             {
               "en": "Steerpoint one. A thousand feet from here on. Keep the radar altimeter in the scan.",
-              "he": "נקודה 1. מכאן והלאה 1,000 רגל. מד הגובה הרדיו בסריקה."
+              "he": "נקודה 1. מכאן והלאה 1,000 רגל. לא מורידים עין ממד גובה המכ\"ם."
             }
           ]
         },
@@ -1797,7 +1808,7 @@
           "lines": [
             {
               "en": "We're home. Let's shut down with the checklist, and I'll see you in the debrief.",
-              "he": "הגענו. נכבה לפי הבד\"ח, וניפגש בתחקיר."
+              "he": "הגענו. נכבה לפי הבד\"ח, ונתראה בתחקיר."
             }
           ],
           "new": true

@@ -643,7 +643,7 @@
           "lines": [
             {
               "en": "Today we'll dive-bomb the range's targets with CCIP, one pass each.",
-              "he": "היום נפציץ את מטרות המטווח בצלילה ב-CCIP, מעבר אחד לכל מטרה."
+              "he": "היום נפציץ בצלילה את המטרות במטווח, ב-CCIP, מעבר אחד על כל מטרה."
             }
           ]
         },
@@ -656,7 +656,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -669,7 +669,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -857,7 +857,7 @@
           "lines": [
             {
               "en": "Today we'll strafe the row of trucks with the gun.",
-              "he": "היום נירה בתותח על שורת המשאיות."
+              "he": "היום נתקוף בתותח את שורת המשאיות."
             }
           ]
         },
@@ -870,7 +870,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -883,7 +883,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -907,7 +907,7 @@
           "lines": [
             {
               "en": "We're over the range. Let's arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
-              "he": "הגענו למטווח. נחמש וניכנס אל המשאיות מהמזרח. צרורות קצרים כשהסמן על המשאית, ונצא מוקדם, מעל 500 רגל."
+              "he": "הגענו למטווח. נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 500 רגל."
             }
           ]
         },
@@ -1086,7 +1086,7 @@
           "lines": [
             {
               "en": "Today we'll release guided bombs on the range's targets, in level flight.",
-              "he": "היום נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה."
+              "he": "היום נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה ואופקית."
             }
           ]
         },
@@ -1099,7 +1099,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -1112,7 +1112,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1136,7 +1136,7 @@
           "lines": [
             {
               "en": "We're over the range. Let's arm and pick a bomb. We fly level towards its target, and release once we're in range.",
-              "he": "הגענו למטווח. נחמש ונבחר פצצה. נטוס ישר אל המטרה שלה, ונשחרר כשנהיה בטווח."
+              "he": "הגענו למטווח. נחמש ונבחר פצצה. נטוס ישר ואופקי לכיוון המטרה שלה, ונשחרר כשנהיה בטווח."
             }
           ]
         },
@@ -1319,7 +1319,7 @@
           "lines": [
             {
               "en": "Tonight we'll release guided bombs on the range's targets, in level flight.",
-              "he": "הלילה נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה."
+              "he": "הלילה נשחרר פצצות מונחות על מטרות המטווח, בטיסה ישרה ואופקית."
             }
           ]
         },
@@ -1332,7 +1332,7 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
-              "he": "נתניע לפי בד\"ח ההתנעה."
+              "he": "נתניע לפי הבד\"ח."
             }
           ]
         },
@@ -1345,7 +1345,7 @@
           "lines": [
             {
               "en": "We're ready. Let's call the tower and taxi to runway {rwy}.",
-              "he": "אנחנו מוכנים. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "מוכנים. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1357,7 +1357,7 @@
           "lines": [
             {
               "en": "Let's take off, goggles or night camera on, and fly to steerpoint one, the bombing circle.",
-              "he": "נמריא, נפעיל אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, מעגל ההפצצה."
+              "he": "נמריא, נדליק אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, מעגל ההפצצה."
             }
           ]
         },
@@ -1369,7 +1369,7 @@
           "lines": [
             {
               "en": "We're over the range, in the dark. The pod's or the EOTS picture shows us the targets. Let's arm, pick a bomb, fly level towards its target, and release once we're in range.",
-              "he": "הגענו למטווח, בחושך. את המטרות נראה בתמונת הפוד או ה-EOTS. נחמש, נבחר פצצה, נטוס ישר אל המטרה שלה ונשחרר כשנהיה בטווח."
+              "he": "הגענו למטווח, בחושך. את המטרות נראה בתמונה של הפוד או של ה-EOTS. נחמש, נבחר פצצה, נטוס ישר ואופקי לכיוון המטרה שלה ונשחרר כשנהיה בטווח."
             }
           ]
         },

@@ -12,6 +12,7 @@ Setup (once, outside the repo; modern-iaf/docs/research/hebrew-voices.md §6 lis
     models/bluev3/{onnx,voices} (the BlueV3 ONNX release, int8 vector estimator) and
     models/renikudplus/model_int8.onnx (RenikudPlus G2P); a venv with onnxruntime, numpy, soundfile, renikud-plus.
 Run through iaf-sim:  IAF_BLUE_DIR=DIR IAF_BLUE_PYTHON=VENV/bin/python target/release/iaf-sim voices --he
+IAF_BLUE_SPEED, when set, says every line at that speed instead of its voice's (an approval sample's other pace).
 """
 
 import json
@@ -64,7 +65,7 @@ def main():
             styles[v] = load_voice_style([f"{E}/models/bluev3/voices/{v}.json"])
         np.random.seed(SEED)
         x, sr = tts.synthesize(ipa(g2p, line["text"], line.get("ipa") or {}), lang="he", style=styles[v],
-                               speed=line["speed"], text_is_phonemes=True)
+                               speed=float(os.environ.get("IAF_BLUE_SPEED", line["speed"])), text_is_phonemes=True)
         raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
                               "-ar", str(SR), "-f", "f32le", "-"], input=np.asarray(x, np.float32).tobytes(),
                              capture_output=True, check=True).stdout

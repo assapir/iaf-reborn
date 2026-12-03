@@ -711,7 +711,7 @@
           "lines": [
             {
               "en": "Today we work with the AWACS. We climb out, check in with Eitam, take a picture, and come home on his vector.",
-              "he": "היום נעבוד עם ה-AWACS. נטפס, ניכנס לרשת של עיטם, נקבל תמונת מצב ונחזור בכיוון שלו."
+              "he": "היום נעבוד עם עיטם, מטוס הבקרה. נטפס, ניכנס לרשת שלו, נבקש תמונת מצב ונחזור הביתה בכיוון שהוא ייתן."
             }
           ]
         },
@@ -724,7 +724,7 @@
           "lines": [
             {
               "en": "Let's start up by the checklist. We call the tower first.",
-              "he": "נתניע לפי הבד\"ח. קודם נקרא למגדל."
+              "he": "נתניע לפי הבד\"ח. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -741,7 +741,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -757,7 +757,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -769,7 +769,7 @@
           "lines": [
             {
               "en": "Here we run the before-take-off checks, then line up on {rwy}.",
-              "he": "כאן נבצע בדיקות לפני המראה, ואחר כך נתיישר על מסלול {rwy}."
+              "he": "כאן נעשה בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -781,7 +781,7 @@
           "lines": [
             {
               "en": "All set. We take off and climb to the steerpoint, twenty thousand. Once we're level, we check in with Eitam.",
-              "he": "הכול מוכן. נמריא ונטפס לנקודת הציון, עשרים אלף. כשנתיישר, ניכנס לרשת של עיטם."
+              "he": "הכול מוכן. נמריא ונטפס לנקודת הציון, לעשרים אלף רגל. כשנתייצב בגובה, ניכנס לרשת של עיטם."
             }
           ]
         },
@@ -805,7 +805,7 @@
           "lines": [
             {
               "en": "Let's find them on our displays. Then a bogey dope: just the nearest group.",
-              "he": "נמצא אותם בתצוגות. אחר כך נבקש את המגע הקרוב: רק המבנה הקרוב."
+              "he": "נמצא אותם על הצגים. אחר כך נבקש את המגע הקרוב: רק המבנה הכי קרוב."
             }
           ]
         },
@@ -817,7 +817,7 @@
           "lines": [
             {
               "en": "Nice. Let's turn a little and ask again, and watch the bearing change. Then we ask for a vector home.",
-              "he": "יפה. נפנה מעט ונבקש שוב, ונראה איך הכיוון משתנה. אחר כך נבקש כיוון לבסיס."
+              "he": "יפה. נפנה קצת ונבקש שוב, ונראה איך הכיוון משתנה. אחר כך נבקש כיוון לבסיס."
             }
           ]
         },
@@ -829,7 +829,7 @@
           "lines": [
             {
               "en": "Let's fly that heading home and call the tower for landing.",
-              "he": "נטוס בכיוון הזה הביתה ונקרא למגדל לנחיתה."
+              "he": "נטוס בכיוון הזה הביתה ונבקש מהמגדל נחיתה."
             }
           ]
         },
@@ -1044,7 +1044,7 @@
           "lines": [
             {
               "en": "Today Eitam steers us to a contact. We fly his headings until we have it, then we call judy.",
-              "he": "היום עיטם יכוון אותנו אל מגע. נטוס בכיוונים שלו עד שנראה אותו, ואז נקרא Judy."
+              "he": "היום עיטם יכוון אותנו אל מגע. נטוס בכיוונים שהוא נותן עד שנמצא אותו, ואז נדווח Judy."
             }
           ]
         },
@@ -1057,7 +1057,7 @@
           "lines": [
             {
               "en": "Let's start up by the checklist. We call the tower first.",
-              "he": "נתניע לפי הבד\"ח. קודם נקרא למגדל."
+              "he": "נתניע לפי הבד\"ח. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -1074,7 +1074,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1090,7 +1090,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1102,7 +1102,7 @@
           "lines": [
             {
               "en": "Here we run the before-take-off checks, then line up on {rwy}.",
-              "he": "כאן נבצע בדיקות לפני המראה, ואחר כך נתיישר על מסלול {rwy}."
+              "he": "כאן נעשה בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -1126,7 +1126,7 @@
           "lines": [
             {
               "en": "Let's ask for a vector to the target. We turn onto it right away and hold it within five degrees.",
-              "he": "נבקש כיוון למטרה. נפנה אליו מיד ונחזיק אותו בתוך חמש מעלות."
+              "he": "נבקש כיוון למטרה. נפנה אליו מיד, ולא נסטה ממנו יותר מחמש מעלות."
             }
           ]
         },
@@ -1138,7 +1138,7 @@
           "lines": [
             {
               "en": "Every minute or so, and after every turn, we ask again. Keep an eye on the radar and the data link.",
-              "he": "בערך כל דקה, ואחרי כל פנייה, נבקש שוב. נשים עין על המכ\"ם ועל קישור הנתונים."
+              "he": "בערך כל דקה, ואחרי כל פנייה, נבקש שוב. ובינתיים נשים עין על המכ\"ם ועל קישור הנתונים."
             }
           ]
         },
@@ -1150,7 +1150,7 @@
           "lines": [
             {
               "en": "Judy. It's our intercept now. We close to two miles behind him, no closer, then ask for a vector home.",
-              "he": "Judy. היירוט שלנו עכשיו. נסגור עד שני מייל מאחוריו, לא קרוב יותר, ואחר כך נבקש כיוון לבסיס."
+              "he": "Judy. מעכשיו היירוט שלנו. נתקרב עד שני מייל מאחוריו, לא יותר קרוב, ואז נבקש כיוון לבסיס."
             }
           ]
         },
@@ -1162,7 +1162,7 @@
           "lines": [
             {
               "en": "Let's fly that heading home and call the tower for landing.",
-              "he": "נטוס בכיוון הזה הביתה ונקרא למגדל לנחיתה."
+              "he": "נטוס בכיוון הזה הביתה ונבקש מהמגדל נחיתה."
             }
           ]
         },
@@ -1426,7 +1426,7 @@
           "lines": [
             {
               "en": "Today we refuel in the air. Eitam takes us to the tanker, we join up, plug in and fill up.",
-              "he": "היום נתדלק באוויר. עיטם יביא אותנו למטוס התדלוק, נצטרף, נתחבר ונמלא."
+              "he": "היום נתדלק באוויר. עיטם יביא אותנו למטוס התדלוק, נצטרף אליו, נתחבר ונקבל דלק."
             }
           ]
         },
@@ -1439,7 +1439,7 @@
           "lines": [
             {
               "en": "Let's start up by the checklist. We call the tower first.",
-              "he": "נתניע לפי הבד\"ח. קודם נקרא למגדל."
+              "he": "נתניע לפי הבד\"ח. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -1456,7 +1456,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1472,7 +1472,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1484,7 +1484,7 @@
           "lines": [
             {
               "en": "Here we run the before-take-off checks, then line up on {rwy}.",
-              "he": "כאן נבצע בדיקות לפני המראה, ואחר כך נתיישר על מסלול {rwy}."
+              "he": "כאן נעשה בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -1508,7 +1508,7 @@
           "lines": [
             {
               "en": "Now let's ask Eitam for a vector to the tanker, and climb to two nine thousand.",
-              "he": "עכשיו נבקש מעיטם כיוון למטוס התדלוק ונטפס ל-29,000."
+              "he": "עכשיו נבקש מעיטם כיוון למטוס התדלוק, ונטפס ל-29,000 רגל."
             }
           ]
         },
@@ -1520,7 +1520,7 @@
           "lines": [
             {
               "en": "Let's call the tanker and ask for fuel. Then master arm off and the door open, by the notebook.",
-              "he": "נקרא למטוס התדלוק ונבקש תדלוק. אחר כך MASTER ARM כבוי ודלת פתוחה, לפי הפנקס."
+              "he": "נקרא למטוס התדלוק ונבקש דלק. אחר כך, לפי הפנקס: MASTER ARM ל-OFF, ונפתח את פתח התדלוק."
             }
           ]
         },
@@ -1532,7 +1532,7 @@
           "lines": [
             {
               "en": "Inside a mile. We match his speed and ease up to pre-contact, behind and a little below the boom. Small corrections.",
-              "he": "בתוך מייל. נשווה מהירות ונעלה בעדינות לטרום מגע, מאחורי הבום ומעט מתחתיו. תיקונים קטנים."
+              "he": "פחות ממייל. נשווה מהירות ונתקרב בעדינות לעמדת טרום-מגע, מאחורי הבום וקצת מתחתיו. תיקונים קטנים."
             }
           ]
         },
@@ -1544,7 +1544,7 @@
           "lines": [
             {
               "en": "We're cleared in. Gently forward, two or three knots. Eyes on the director lights, and we fly to the green.",
-              "he": "קיבלנו אישור למגע. קדימה בעדינות, שניים-שלושה קשר. העיניים על נורות ההכוונה, ונטוס אל הירוק."
+              "he": "קיבלנו אישור להתחבר. קדימה בעדינות, שניים-שלושה קשר. העיניים על נורות ההכוונה, ונטוס אל הירוק."
             }
           ]
         },
@@ -1556,7 +1556,7 @@
           "lines": [
             {
               "en": "Contact. Let's hold it right there, small and smooth. He'll fill us up.",
-              "he": "מגע. נחזיק בדיוק כאן, תנועות קטנות ורכות. הבומר ימלא אותנו."
+              "he": "מגע. נחזיק בדיוק כאן, בתנועות קטנות ורכות. הבומר יתדלק אותנו."
             }
           ]
         },
@@ -1568,7 +1568,7 @@
           "lines": [
             {
               "en": "We're full. Let's drop back, move to the right wing and close the door. Then a vector home.",
-              "he": "מלאים. נסוג, נעבור לכנף ימין ונסגור את הדלת. אחר כך נבקש כיוון לבסיס."
+              "he": "סיימנו לתדלק. ניסוג אחורה, נעבור לכנף ימין ונסגור את פתח התדלוק. אחר כך נבקש כיוון לבסיס."
             }
           ]
         },
@@ -1580,7 +1580,7 @@
           "lines": [
             {
               "en": "Let's fly that heading home and call the tower for landing.",
-              "he": "נטוס בכיוון הזה הביתה ונקרא למגדל לנחיתה."
+              "he": "נטוס בכיוון הזה הביתה ונבקש מהמגדל נחיתה."
             }
           ]
         },
@@ -1859,7 +1859,7 @@
           "lines": [
             {
               "en": "Tonight we refuel in the air. Eitam takes us to the tanker, we join up on its lights, plug in and fill up.",
-              "he": "הלילה נתדלק באוויר. עיטם יביא אותנו למטוס התדלוק, נצטרף לפי האורות, נתחבר ונמלא."
+              "he": "הלילה נתדלק באוויר. עיטם יביא אותנו למטוס התדלוק, נצטרף אליו לפי האורות שלו, נתחבר ונקבל דלק."
             }
           ]
         },
@@ -1872,7 +1872,7 @@
           "lines": [
             {
               "en": "Let's start up by the checklist. We call the tower first.",
-              "he": "נתניע לפי הבד\"ח. קודם נקרא למגדל."
+              "he": "נתניע לפי הבד\"ח. קודם נבקש מהמגדל אישור התנעה."
             }
           ]
         },
@@ -1889,7 +1889,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1905,7 +1905,7 @@
           "lines": [
             {
               "en": "Engine's good. Let's call the tower and taxi to runway {rwy}.",
-              "he": "המנוע תקין. נקרא למגדל ונסיע למסלול {rwy}."
+              "he": "המנוע תקין. נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
             }
           ]
         },
@@ -1917,7 +1917,7 @@
           "lines": [
             {
               "en": "Here we run the before-take-off checks, then line up on {rwy}.",
-              "he": "כאן נבצע בדיקות לפני המראה, ואחר כך נתיישר על מסלול {rwy}."
+              "he": "כאן נעשה בדיקות לפני המראה, ואז ניכנס למסלול {rwy}."
             }
           ]
         },
@@ -1941,7 +1941,7 @@
           "lines": [
             {
               "en": "Now let's ask Eitam for a vector to the tanker, and climb to two nine thousand.",
-              "he": "עכשיו נבקש מעיטם כיוון למטוס התדלוק ונטפס ל-29,000."
+              "he": "עכשיו נבקש מעיטם כיוון למטוס התדלוק, ונטפס ל-29,000 רגל."
             }
           ]
         },
@@ -1953,7 +1953,7 @@
           "lines": [
             {
               "en": "Let's call the tanker and ask for fuel. Then master arm off and the door open, by the notebook.",
-              "he": "נקרא למטוס התדלוק ונבקש תדלוק. אחר כך MASTER ARM כבוי ודלת פתוחה, לפי הפנקס."
+              "he": "נקרא למטוס התדלוק ונבקש דלק. אחר כך, לפי הפנקס: MASTER ARM ל-OFF, ונפתח את פתח התדלוק."
             }
           ]
         },
@@ -1965,7 +1965,7 @@
           "lines": [
             {
               "en": "Inside a mile. We match his speed and ease up to pre-contact, behind and a little below the boom. Small corrections.",
-              "he": "בתוך מייל. נשווה מהירות ונעלה בעדינות לטרום מגע, מאחורי הבום ומעט מתחתיו. תיקונים קטנים."
+              "he": "פחות ממייל. נשווה מהירות ונתקרב בעדינות לעמדת טרום-מגע, מאחורי הבום וקצת מתחתיו. תיקונים קטנים."
             }
           ]
         },
@@ -1977,7 +1977,7 @@
           "lines": [
             {
               "en": "We're cleared in. Gently forward, two or three knots. Eyes on the director lights, and we fly to the green.",
-              "he": "קיבלנו אישור למגע. קדימה בעדינות, שניים-שלושה קשר. העיניים על נורות ההכוונה, ונטוס אל הירוק."
+              "he": "קיבלנו אישור להתחבר. קדימה בעדינות, שניים-שלושה קשר. העיניים על נורות ההכוונה, ונטוס אל הירוק."
             }
           ]
         },
@@ -1989,7 +1989,7 @@
           "lines": [
             {
               "en": "Contact. Let's hold it right there, small and smooth. He'll fill us up.",
-              "he": "מגע. נחזיק בדיוק כאן, תנועות קטנות ורכות. הבומר ימלא אותנו."
+              "he": "מגע. נחזיק בדיוק כאן, בתנועות קטנות ורכות. הבומר יתדלק אותנו."
             }
           ]
         },
@@ -2001,7 +2001,7 @@
           "lines": [
             {
               "en": "We're full. Let's drop back, move to the right wing and close the door. Then a vector home.",
-              "he": "מלאים. נסוג, נעבור לכנף ימין ונסגור את הדלת. אחר כך נבקש כיוון לבסיס."
+              "he": "סיימנו לתדלק. ניסוג אחורה, נעבור לכנף ימין ונסגור את פתח התדלוק. אחר כך נבקש כיוון לבסיס."
             }
           ]
         },
@@ -2013,7 +2013,7 @@
           "lines": [
             {
               "en": "Let's fly that heading home and call the tower for landing.",
-              "he": "נטוס בכיוון הזה הביתה ונקרא למגדל לנחיתה."
+              "he": "נטוס בכיוון הזה הביתה ונבקש מהמגדל נחיתה."
             }
           ]
         },
