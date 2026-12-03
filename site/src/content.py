@@ -157,8 +157,10 @@ SECTIONS = [
         ],
         "figs": [
             ("ramatdavid_air", "Ramat David ahead.", "רמת דוד (כנף 1) לפנינו."),
-            ("bases_ramon_shelter_day", "A shelter at Ramon with its jet.", "דת\"ק ברמון עם המטוס שבו."),
-            ("bases_nevatim_shelter_night", "A Nevatim shelter at night.", "דת\"ק בנבטים בלילה."),
+            ("bases_ramon_shelter_day", "Inside a shelter at Ramon: the Sufa under the dark steel arch and its hanging lamps.",
+             "בתוך דת\"ק ברמון: הסופה מתחת לקשת הפלדה הכהה ולמנורות התלויות."),
+            ("bases_ramon_shelter_night", "A Ramon shelter at night, its door open and lit.",
+             "דת\"ק ברמון בלילה, הדלת פתוחה ומוארת."),
             ("bases_telnof_night", "Tel Nof at night.", "תל נוף בלילה."),
         ],
     },

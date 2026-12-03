@@ -5,7 +5,8 @@
 # back at the jet), front (75 m ahead, 4 m up: the shelter on its apron), behind (45 m behind it, 3 m up: the
 # shelter's back), inside, aft (inside, from by the door, looking at the back wall) and above (90 m up, 60 m behind,
 # looking down the nose's way: the way out). The site's base
-# pictures (site/full/bases_*_shelter_*) are outside (Ramon, day) and front (Nevatim, `--hour 22`). The same script
+# pictures (site/full/bases_ramon_shelter_*) are inside (day) and outside (`--hour 22`), with the Graphics
+# "everything" preset. The same script
 # runs on main (before pictures). Night: `-- --hour 22`.
 # A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> SHOT_NAME=<n> \
