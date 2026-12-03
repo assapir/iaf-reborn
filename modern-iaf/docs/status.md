@@ -13,7 +13,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the sting plays once at the start (as the splash gives way to the Hangar), then the main theme loops with no gap on every front-end screen; Fly
   fades it out over 6 s, and back in the front end it plays again. Our own music, CC BY-SA 4.0, played by the
   FluidR3_GM SoundFont (credited on the wizard, the Credits page and the credits roll). It plays at the stored music
-  volume and Mute; the Sound page has no music slider. Test: `test_music.gd`.
+  volume and Mute; the Sound page's Music slider sets it, and the playing theme follows at once. Tests:
+  `test_music.gd`, `test_front_end.gd`.
 - **Every cockpit switch clicks; a scripted stick reads the switches (2026-12-03, the user on the start-up film's
   findings: "Fix all"; [sound.md](sound.md) §1.11, [cockpit.md](cockpit.md) §5.2):** a start-up key (MAIN PWR, JFS,
   avionics, INS, canopy), every panel switch's key or joystick button and a click on the INS knob, the JFS switch or

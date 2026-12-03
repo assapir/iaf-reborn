@@ -919,8 +919,16 @@ func prefs(fe: Control) -> void:
 	for k in ["antialiasing", "upscaling", "shadows", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"]:
 		check(rows.get(k) == "graphics", "prefs: Graphics has %s" % k)
 	check(not rows.has("town_labels"), "prefs: no Town labels row")
-	for k in ["engine_volume", "sfx_volume", "speech_volume", "mute"]:
+	for k in ["music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"]:
 		check(rows.get(k) == "sound", "prefs: Sound has %s" % k)
+	# The Music slider: the playing theme follows it at once (menu/music.gd).
+	var mp: AudioStreamPlayer = root.get_node_or_null("MenuMusic")
+	fe._set_pref("music_volume", 0.5)
+	check(
+		mp != null and absf(mp.volume_db - linear_to_db(0.5)) < 0.01 and s.music_volume == 0.5,
+		"prefs: the Music slider sets the playing music's level"
+	)
+	fe._set_pref("music_volume", 1.0)
 	# The sim's clips are Ogg: each slider's sample plays (an AudioStreamWAV-typed slot raised a SCRIPT ERROR).
 	for k in ["engine_volume", "sfx_volume", "speech_volume"]:
 		fe.play_sample(k)
@@ -974,7 +982,7 @@ func prefs(fe: Control) -> void:
 func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
-	var counts := {"graphics": 9, "language": 1, "sound": 4, "devices": 7}
+	var counts := {"graphics": 9, "language": 1, "sound": 5, "devices": 7}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)
 		check(n.text == str(counts[g]), "settings: %s counts %d (%s)" % [g, counts[g], n.text])

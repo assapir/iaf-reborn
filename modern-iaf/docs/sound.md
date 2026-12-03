@@ -369,8 +369,11 @@ both in `modern-iaf/data/music/`.
 - **Fly** fades the music out over 6 s and stops it, as the 1998 game fades its menu music when a mission loads
   (FUN_004edec0, `shared/audio/menu_music.gd`). Back in the front end, the theme starts again from its start.
   The pause menu over a frozen flight plays no music.
-- **Level:** the music plays on the Master bus at the stored music volume (`Settings.music_volume`, 1.0 by default),
-  silent with Mute; the Sound page's Mute switch silences it at once. The Sound page has no music slider.
+- **Level:** the music plays on the Master bus at the music volume (`Settings.music_volume`, 1.0 by default), silent
+  with Mute. The Sound page's Music slider (its first row, as on the 1998 Sound page) sets that volume and saves it;
+  the playing music follows the slider and the Mute switch at once (`music.gd` `apply()`), a fade running keeps on.
+  The level is the player's own (`shared/audio/menu_music.gd` `volume_db`, the 1998 front end's music level), not a
+  bus: the fade at Fly moves the same player volume.
 - **Code:** `modern-iaf/menu/music.gd` (the player sits on the tree's root, so the fade outlives the front end) over
   `shared/audio/menu_music.gd`, which the 1998 game's front end and credits roll use for the same level and fade.
 - **Made by** `tools/iaf-2026/music/theme.py` from our own MIDI (`theme.mid`, `sting.mid` beside it), rendered with

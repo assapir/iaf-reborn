@@ -143,11 +143,12 @@ What the game looks for on start, and what #strong(upd("update")) does, is in @s
 === Sound <settings-sound>
 
 #idx("Sound settings")#idx("Volume")
-#settings-table(("engine_volume", "sfx_volume", "speech_volume", "mute"))
+#settings-table(("music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"))
 
 #grid-table(
   (auto, 1fr, auto),
   ([Setting], [Values], [Default]),
+  [#scr("music_volume")], [0 to 100 %], [100 %],
   [#scr("engine_volume")], [0 to 100 %], [80 %],
   [#scr("sfx_volume")], [0 to 100 %], [100 %],
   [#scr("speech_volume")], [0 to 100 %], [100 %],

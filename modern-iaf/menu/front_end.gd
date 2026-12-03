@@ -107,6 +107,7 @@ const PREFS := [
 	[
 		"sound",
 		[
+			["music_volume", "slider", []],
 			["engine_volume", "slider", []],
 			["sfx_volume", "slider", []],
 			["speech_volume", "slider", []],
@@ -1935,6 +1936,7 @@ func pref_defaults() -> void:
 				Settings.set(row[0], Settings.default_value(row[0]))
 	Settings.save()
 	SoundBuses.apply()
+	Music.apply()
 	_fill_prefs()
 
 
@@ -2226,6 +2228,7 @@ func import_settings(path: String) -> void:
 		Settings.sim_jet = who[1]
 		Settings.save()
 	SoundBuses.apply()
+	Music.apply()
 	show_page(page)
 
 
@@ -2398,7 +2401,7 @@ func _set_pref(key: String, value: Variant) -> void:
 	Settings.set(key, value)
 	Settings.save()
 	_after_change(key)
-	if key in ["engine_volume", "sfx_volume", "speech_volume", "mute"]:
+	if key in ["music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"]:
 		SoundBuses.apply()
 		Music.apply()
 	if SAMPLES.has(key):

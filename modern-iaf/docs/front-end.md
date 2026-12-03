@@ -432,7 +432,9 @@ centreline in the roll.
   the sim's own clips (`converted/own/resource/soundfiles`, `SoundTable`): Engine the engine
   (`SFX_START_ENGINE`), Effects the master caution tone (`SFX_WARNING` `WRN_MASTER`, the effects' class), Radio
   voices a tower call (`twr_takeoff.wav`). Betty's calls ride the Radio voices bus too, so the tower call stands for
-  them. A sample still playing follows the slider; another slider's starts in its place.
+  them. A sample still playing follows the slider; another slider's starts in its place. Music, the first Sound
+  slider (the 1998 Sound page's order), has no sample: the theme already playing follows it at once
+  ([sound.md](sound.md) §1.12).
 
 ## 5. The photos
 

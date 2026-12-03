@@ -143,11 +143,12 @@
 === שמע <settings-sound>
 
 #idx("הגדרות שמע")#idx("עוצמת קול")
-#settings-table(("engine_volume", "sfx_volume", "speech_volume", "mute"))
+#settings-table(("music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"))
 
 #grid-table(
   (auto, 1fr, auto),
   ([הגדרה], [ערכים], [ברירת מחדל]),
+  [#scr("music_volume")], [0 עד 100%], [100%],
   [#scr("engine_volume")], [0 עד 100%], [80%],
   [#scr("sfx_volume")], [0 עד 100%], [100%],
   [#scr("speech_volume")], [0 עד 100%], [100%],
