@@ -4,9 +4,10 @@
 #   notebook's Lesson tab and the instructor's calls (check ride 1 none), every call's tests known, each `item:` a
 #   card item of the jet, each `called:` a call of the radio menu; its mission compiled and naming the lesson;
 # - each lesson loads: the lesson's rules, its card (the items it asks for, the lesson-only items left out
-#   elsewhere; the not modelled items of the sections reached ticked), the notebook raised, the record scored with the
-#   course's graded items;
-# - lessons 1.1 and 1.2 flown by the card's switches to their end: a Pass, every graded item at least Average.
+#   elsewhere; the not modelled items of the sections reached ticked), no stores on the jet as Fly arms it, the
+#   notebook raised, the record scored with the course's graded items;
+# - lessons 1.1 and 1.2 flown, armed as Fly arms them, by the card's switches to their end: a Pass, every graded
+#   item at least Average.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_course_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
 extends "res://tests/test_mvp.gd"
@@ -82,9 +83,13 @@ func _content(unit: String, le: Dictionary, ids: Array, calls: Array) -> void:
 
 func _loads(unit: String, le: Dictionary) -> void:
 	var what := "%s %s" % [unit, le.key]
-	var tv := await _start(String(le.mission))
+	var tv := await _start(String(le.mission), true)
 	var addon: Node = tv.addon
 	check(String(addon.rules.get("kind", "")) == "lesson", "%s: loads as a lesson" % what)
+	# A basic lesson flies a clean jet, armed as Fly arms it (fly.gd arm): every station empty (training.md §16.2).
+	var arm: Array = settings().arm_loadouts.values()
+	var clean := arm.size() == 1 and Array(arm[0]).all(func(st): return int(st[1]) == 0)
+	check(clean, "%s: no stores (%s)" % [what, arm])
 	check(addon.kneeboard.raised, "%s: the notebook raised" % what)
 	var nb: Control = addon.kneeboard.board
 	var first: Dictionary = nb.sections[0]
@@ -120,7 +125,7 @@ func _loads(unit: String, le: Dictionary) -> void:
 ## the power off by their switches; it ends in a Pass with every graded item at least Average.
 func _fly_lesson(unit: String, key: String) -> void:
 	var what := "%s %s" % [unit, key]
-	var tv := await _start("%s_%s" % [unit, key.replace(".", "_")])
+	var tv := await _start("%s_%s" % [unit, key.replace(".", "_")], true)
 	var addon: Node = tv.addon
 	if "startup" in addon.rules.calls:
 		await _call(tv, "startup")
@@ -164,7 +169,8 @@ func work_card(tv: Node, what: String) -> void:
 		check(ticked, "%s: %s ticked" % [what, it.id])
 		if not ticked or not addon.result.is_empty():
 			break
-	# Lesson 1.1 ends dark: the power off by its switch, as the call says (the F-35I's BATT alone, which also stops the IPP).
+	# Lesson 1.1 ends dark: the power off by its switch, as the call says (the F-35I's BATT alone, which also stops
+	# the IPP).
 	var sw := "BATT" if unit == "f35i" else "MAIN_PWR"
 	for k in 4:
 		if tv.cockpit.power == 0 or not addon.result.is_empty():

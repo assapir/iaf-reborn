@@ -10,6 +10,8 @@
     "elevation_m": 56
   },
   "runway": "27",
+  "loadout": {},
+  "fixed_loadout": true,
   "route": [
     {
       "lat": 32.65998,
@@ -52,7 +54,8 @@
     "training.time_budget_s": "the start-up, the taxi and the lesson's flight with time to spare (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
     "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)",
-    "failures": "the fire on the roll at 100 kt (the abort's speed, inferred) and the second 180 s after the next lift-off, at the climb's height (inferred; training.md §15)"
+    "failures": "the fire on the roll at 100 kt (the abort's speed, inferred) and the second 180 s after the next lift-off, at the climb's height (inferred; training.md §15)",
+    "loadout": "a basic lesson flies a clean jet: no weapons, no external tanks (the user, 3 Dec 2026: \"also in basic lesson - no ammo\"; no fuel plan of the lesson needs a tank, inferred)"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLRD elevation 185 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"

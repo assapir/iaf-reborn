@@ -10,6 +10,8 @@
     "elevation_m": 405
   },
   "runway": "26L",
+  "loadout": {},
+  "fixed_loadout": true,
   "route": [
     {
       "lat": 31.18394,
@@ -43,7 +45,8 @@
     "failures": "none of its own: the check ride's unannounced emergency comes from training.md §13.4",
     "training.checklist": "the cards from the start to the shutdown: a check ride covers phase 1's start-up and taxi (data/checklists, training.md §12)",
     "training.calls": "the tower's four ground calls: phase 1's tower_calls item (training.md §3.3)",
-    "training.tasks": "the plan's manoeuvres the mission's data does not show: the overhead pattern and the go-around (a check ride grades the items its mission gives occasion for, training.md §13)"
+    "training.tasks": "the plan's manoeuvres the mission's data does not show: the overhead pattern and the go-around (a check ride grades the items its mission gives occasion for, training.md §13)",
+    "loadout": "a basic lesson flies a clean jet: no weapons, no external tanks (the user, 3 Dec 2026: \"also in basic lesson - no ammo\"; no fuel plan of the lesson needs a tank, inferred)"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"

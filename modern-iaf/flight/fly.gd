@@ -101,10 +101,11 @@ static func pre_targets(unit_file: String, weapons: String, lo: String, mission:
 
 
 ## The load the readable mission gives its player's jet (its "loadout", station -> store, the shape of a pilot's
-## loadout; modern-iaf/docs/data-formats.md §5) as JSON text; "": the unit record's own pylons.
+## loadout; modern-iaf/docs/data-formats.md §5) as JSON text, "{}" a clean jet (a basic lesson's); "": none written,
+## the unit record's own pylons.
 static func own_loadout(readable: Dictionary) -> String:
 	var lo = readable.get("loadout")
-	return JSON.stringify(lo) if lo is Dictionary and not lo.is_empty() else ""
+	return JSON.stringify(lo) if lo is Dictionary else ""
 
 
 ## The F-16 switch from the mission's player unit (its Objects row's "airframe", as the M0 probe).

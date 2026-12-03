@@ -27,7 +27,8 @@
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
     "training.time_budget_s": "thirty minutes: the start-up, the taxi to the holding point and back (a few km at 15-20 kt), the shutdown (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
-    "training.checklist": "the card items the lesson covers, in the card's order (data/checklists, training.md §12, §16.2)"
+    "training.checklist": "the card items the lesson covers, in the card's order (data/checklists, training.md §12, §16.2)",
+    "loadout": "a basic lesson flies a clean jet: no weapons, no external tanks (the user, 3 Dec 2026: \"also in basic lesson - no ammo\"; no fuel plan of the lesson needs a tank, inferred)"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
@@ -48,6 +49,8 @@
     "he": "התרגול נכשל. לטוס שוב."
   },
   "runway": "26L",
+  "loadout": {},
+  "fixed_loadout": true,
   "training": {
     "kind": "lesson",
     "end": [

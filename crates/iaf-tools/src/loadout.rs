@@ -616,6 +616,30 @@ mod tests {
         }
     }
 
+    /// The basic lessons (phases 1 and 2: the start-up, the taxi, the circuit) fly a clean jet, whatever the pilot
+    /// stored (the user, 3 Dec 2026: "also in basic lesson - no ammo"): their missions fix an empty load, which hangs
+    /// nothing on any station and carries no tank's fuel.
+    #[test]
+    fn the_basic_lessons_fly_a_clean_jet() {
+        let missions = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/missions");
+        let mut basic = 0;
+        for f in std::fs::read_dir(missions).unwrap() {
+            let m: Value = serde_json::from_slice(&std::fs::read(f.unwrap().path()).unwrap()).unwrap();
+            let lesson = m["lesson"].as_str().unwrap_or("");
+            if !(lesson.starts_with("ground.") || lesson.starts_with("pattern.")) {
+                continue;
+            }
+            let id = &m["id"];
+            assert_eq!((&m["loadout"], &m["fixed_loadout"]), (&json!({}), &json!(true)), "{id}: a fixed empty load");
+            let u = unit(m["start"]["unit"].as_str().unwrap());
+            let lo = parse(&u, &m["loadout"]);
+            assert!(sim_load(&u, &weapons(), &lo).iter().all(|s| s[1] == 0), "{id}: a store hung");
+            assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["tank_fuel_kg"], json!(0.0), "{id}: tank fuel");
+            basic += 1;
+        }
+        assert_eq!(basic, 39, "13 basic lessons × 3 jets");
+    }
+
     /// Every mission's load for its player's jet (its own `loadout`, else the unit record's) hangs as written, can
     /// be employed and flown, and a range lesson's can pass the lesson (the user, 2026-11-18: the range asked for
     /// two ground kills with no bomb aboard): a gun or a missile for each air kill, a bomb for each ground kill.

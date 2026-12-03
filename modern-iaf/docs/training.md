@@ -1143,7 +1143,11 @@ A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) wi
   refuses a mission whose lesson does not name it for its jet;
 - `category` `training`, `start` at the jet's home base (§13.1), `time` (a night lesson and the night check rides
   after dark), `wind_kt`, `wind_from`, and whatever the lesson flies with: `flights` (wingmen, aggressors, the
-  tanker), `drones`, `targets`, `sam_sites`, `route`, `loadout`;
+  tanker), `drones`, `targets`, `sam_sites`, `route`, `loadout`. The basic lessons, phases 1 and 2 (the start-up,
+  the taxi and the circuit), fly a clean jet: `loadout` `{}` with `fixed_loadout`, so no stores and no external tanks
+  hang on any station, whatever load the pilot stored (the user, 3 Dec 2026: "also in basic lesson - no ammo";
+  `loadout` test `the_basic_lessons_fly_a_clean_jet`). No lesson of the two phases has a fuel plan that needs a tank
+  (inferred). The gun's rounds, the chaff and the flares stay the unit record's;
 - `training.kind` `lesson` and its rules: `end` (tests, §16.3: the lesson ends once each has failed at least once
   since the start and all hold at once), `clearances` (§3.3), `calls` (the radio calls it asks for, the
   `tower_calls` item's count), `checklist` (the card items it asks for, the `checklist_items` item's count), and

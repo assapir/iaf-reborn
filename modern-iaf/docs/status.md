@@ -90,7 +90,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   graded; the card holds what a lesson asks for and opens a ground lesson's shutdown on its spot; the lesson's own
   shutdown is no fault; the tower's radio check (menu 5); the night lighting items; the recorder's `power` column.
   The calls are played by the call engine ([training.md](training.md) §17); the briefing's sections and the Lesson tab are shown by
-  the lesson screens (above). `course` and `training` tests, `test_course_lessons.gd`.
+  the lesson screens (above). `course` and `training` tests, `test_course_lessons.gd`. Phases 1 and 2 fly a clean
+  jet, no stores and no tanks, whatever the pilot stored (3 Dec 2026, [training.md](training.md) §16.2).
 - **The training course's screens (2026-11-28, Approvals A130 and A131; [front-end.md](front-end.md) §2.2,
   [training-plan.md](training-plan.md) §5):** Missions → Training opens the Hangar jet's course: eight phase cards in
   two rows of four, each with its number, title and lessons passed of its own, the title line the course's lessons
