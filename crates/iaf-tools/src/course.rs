@@ -495,6 +495,21 @@ fn check_content(key: &str, c: &Value, jets: &Value, check_ride: bool) -> Result
             label(&l["wait"], &what)?;
         }
     }
+    // A section shows each text once in each jet's lesson, in both languages (an entry for all jets and its copy for
+    // one jet showed the tower call twice in the Adir's lesson 1.2, 3 Dec 2026).
+    for (jet, j) in jets.as_object().into_iter().flatten() {
+        let c = for_jet(c, jet, j);
+        let secs = SECTIONS.iter().map(|s| (format!("briefing.{s}"), &c["briefing"][s]));
+        for (s, ps) in secs.chain([("lesson_tab".to_string(), &c["lesson_tab"])]) {
+            let ps = ps.as_array().map_or(&[][..], |a| a.as_slice());
+            for (i, p) in ps.iter().enumerate() {
+                for lang in ["en", "he"] {
+                    let twice = ps[..i].iter().any(|q| q[lang] == p[lang]);
+                    ensure!(!twice, "{key} {jet}: {s}[{i}] repeats an earlier {lang} text");
+                }
+            }
+        }
+    }
     let calls = c["calls"].as_array().map_or(&[][..], |a| a.as_slice());
     ensure!(!check_ride || calls.is_empty(), "{key}: a check ride has no calls");
     let mut ids: Vec<&str> = vec![];
@@ -1088,6 +1103,71 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A call that says what to do now names the control the lesson rings once it is said (kneeboard.gd `_marks`: the
+    /// first of the mission's `checklist` items still open), so the voice, its subtitle and the ring agree (3 Dec 2026:
+    /// lesson 1.1's power-down said "the IPP first" while BATT was ringed). The call's names are the capitals of the
+    /// card's "LABEL – POSITION" items in its text after its last "Now" or "Next"; the first named is the ringed item's.
+    #[test]
+    fn each_call_names_the_control_it_rings() {
+        let c = course();
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let read =
+            |p: std::path::PathBuf| -> Value { serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap() };
+        // The word `w` in `t` (not inside a longer word): the byte offsets of each time it stands there.
+        let words = |t: &str, w: &str| -> Vec<usize> {
+            let edge = |ch: Option<char>| !ch.is_some_and(|ch| ch.is_alphanumeric());
+            let whole = |i: &usize| edge(t[..*i].chars().next_back()) && edge(t[*i + w.len()..].chars().next());
+            t.match_indices(w).map(|(i, _)| i).filter(whole).collect()
+        };
+        let mut checked = 0;
+        for jet in ["f16d", "f16i", "f35i"] {
+            let card = read(data.join("checklists").join(if jet == "f35i" { "f35i.json" } else { "f16.json" }));
+            let items: Vec<Value> = card["sections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|s| s["items"].as_array().unwrap().clone())
+                .collect();
+            let label = |id: &str| -> Option<String> {
+                let it = items.iter().find(|i| i["id"] == id)?;
+                let (l, _) = it["en"].as_str()?.split_once(" – ")?;
+                l.chars()
+                    .all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || " /&".contains(ch))
+                    .then(|| l.into())
+            };
+            let labels: Vec<String> = items.iter().filter_map(|i| label(i["id"].as_str()?)).collect();
+            let j = c.to_json(jet).unwrap();
+            for le in j["phases"].as_array().unwrap().iter().flat_map(|p| p["lessons"].as_array().unwrap().clone()) {
+                let calls = le["calls"].as_array().cloned().unwrap_or_default();
+                let Some(id) = le["mission"].as_str().filter(|_| !calls.is_empty()) else { continue };
+                let m = read(data.join("missions").join(format!("{id}.json")));
+                let list = strings(&m["training"]["checklist"], id).unwrap();
+                let mut done = 0; // the items up to the last one a call so far waited for
+                for call in &calls {
+                    for t in strings(&call["when"], "").unwrap() {
+                        if let Some(p) = t.strip_prefix("item:").and_then(|i| list.iter().position(|x| x == i)) {
+                            done = done.max(p + 1);
+                        }
+                    }
+                    let lines = call["lines"].as_array().unwrap().iter().filter_map(|l| l["en"].as_str());
+                    let text = lines.collect::<Vec<_>>().join(" ");
+                    let Some(from) = ["Now", "Next"].iter().filter_map(|w| words(&text, w).pop()).max() else {
+                        continue;
+                    };
+                    let tail = &text[from..];
+                    let Some((_, named)) = labels.iter().filter_map(|l| Some((*words(tail, l).first()?, l))).min()
+                    else {
+                        continue;
+                    };
+                    let ringed = list.get(done).and_then(|i| label(i));
+                    assert_eq!(Some(named), ringed.as_ref(), "{} {jet}: call {} says {tail:?}", le["key"], call["id"]);
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 0, "no call named a control");
     }
 
     /// Check ride `key` grades `want` and the emergency's items in every jet, no emergency come: the items its mission

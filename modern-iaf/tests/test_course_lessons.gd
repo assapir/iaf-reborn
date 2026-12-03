@@ -156,8 +156,6 @@ func work_card(tv: Node, what: String) -> void:
 			await _until(
 				tv, func(): return not tv.flight.state().engine_on and float(tv.flight.state().rpm) < 0.01, 120.0
 			)
-			if it.id == "batt_off":  # the F-35I: the IPP off before the battery (lesson 1.1's call)
-				await _ipp_off(tv)
 			await _do_item(tv, it, false)
 		else:
 			await _do_item(tv, it, false)
@@ -166,9 +164,7 @@ func work_card(tv: Node, what: String) -> void:
 		check(ticked, "%s: %s ticked" % [what, it.id])
 		if not ticked or not addon.result.is_empty():
 			break
-	# Lesson 1.1 ends dark: the power off by its switches (the F-35I's IPP, then BATT).
-	if unit == "f35i" and addon.result.is_empty():
-		await _ipp_off(tv)
+	# Lesson 1.1 ends dark: the power off by its switch, as the call says (the F-35I's BATT alone, which also stops the IPP).
 	var sw := "BATT" if unit == "f35i" else "MAIN_PWR"
 	for k in 4:
 		if tv.cockpit.power == 0 or not addon.result.is_empty():
@@ -186,11 +182,3 @@ func _radio_check(tv: Node, what: String) -> void:
 	await fly(tv, 0.5)
 	var answered: bool = tv.radio.said.slice(-3).any(func(x): return String(x.template) == "ACFT_RADIO_CHECK")
 	check(answered, "%s: the tower reads us five" % what)
-
-
-## The F-35I's IPP switch clicked to OFF.
-func _ipp_off(tv: Node) -> void:
-	for k in 3:
-		if not tv.flight.start_on("starter"):
-			return
-		await _click_control(tv, "IPP", _moves(tv, "IPP"))

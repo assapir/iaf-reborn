@@ -1251,6 +1251,12 @@ A mission's `end` takes the tests the scorer reads from the recording (`training
 needs a new test (a steerpoint reached, a kill, the tanker's contact) adds its name and rule to the call engine
 (`calls::Test::of`; to `training::holds` too for an end) and its row here.
 
+Two checks keep the words and the screen in step. The course refuses a lesson whose briefing section or LESSON tab
+shows the same text twice in one jet's view, in English or Hebrew (`course::check_content`). A call that says what to
+do next names the control the kneeboard rings once it is said: in the call's English after its last "Now" or "Next",
+the first switch label of the jet's card (the capitals before " – " in a card line) is the label of the mission's first
+`checklist` item still open (`course` test `each_call_names_the_control_it_rings`).
+
 ### 16.4 Phase 1
 
 The five lessons of [training-plan.md](training-plan.md) §3, phase 1, each for the three jets at their home bases
@@ -1270,7 +1276,9 @@ done) are as built (Approvals A142; the user, 29 November 2026).
 
 1.3 to 1.5 taxi to the holding point of the take-off missions' runway (Ramon 25R and the like) and back; 1.5 also
 lines up (its `clearances` hold `takeoff`, so a roll fails it). The F-16s' 1.1 stays on the battery: the displays
-and the HUD need the engine's generators, which 1.2 brings. The instructor speaks as a person: short, warm sentences in the
+and the HUD need the engine's generators, which 1.2 brings. The F-35I's 1.1 powers down with BATT to OFF, the card's
+one power-down item (ENGINE SHUTDOWN, §12): BATT off takes all power and stops the IPP with it (inferred). The
+instructor speaks as a person: short, warm sentences in the
 first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task
 without its switches, with a word on what to wait for, mid-flight as the 1998 game's instructor talks a step through
 ([../../docs/autopilot.md](../../docs/autopilot.md) §3); 1.1 has the most. The budgets (15 minutes for 1.1 and 1.2,
