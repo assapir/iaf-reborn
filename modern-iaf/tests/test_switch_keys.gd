@@ -4,7 +4,7 @@
 # - the wheel-brake key (W, held: the user, 2026-11-18) in the air opens no speedbrake, and lets go with the key;
 #   the waypoints' keys are Shift + W (next) and Shift + Q (previous), and W under a Shift let go first brakes nothing;
 # - B held opens the speedbrakes at their own rate; let go, they stay; Shift + B closes them (the user, 2026-11-18:
-#   "B should be the airbrake");
+#   "B should be the airbrake"); with a scripted stick held (the start-up film's) the SPD BRK switch still works them;
 # - Alt + Right held moves the roll trim; Alt + M held is MPO; Alt + S flips STORES CONFIG;
 # - a key bound to one of them on the Keys screen works it, and its old key no longer does;
 # - no command of the table is the drag chute's; chaff, flares and the weapon view are on keys a Mac laptop has.
@@ -107,6 +107,17 @@ func run() -> void:
 	set_key(KEY_B, false)
 	await frames(2)
 	check(tv._speed_brake_deg < 0.1 and not tv.speed_brake_out(), "Shift + B: closed (%.1f)" % tv._speed_brake_deg)
+	# A scripted stick (the films' directors, the tests) takes the stick only: the SPD BRK switch is still read.
+	tv.scripted_stick = Vector2.ZERO
+	tv._command([206, 1, 0])
+	await fly(tv, 1.0)
+	tv._command([206, 0, 0])
+	var scripted: float = tv._speed_brake_deg
+	check(scripted > 20.0, "a scripted stick: the SPD BRK switch aft opens the speedbrakes (%.1f)" % scripted)
+	tv._command([206, -1, 0])
+	await fly(tv, 3.0)
+	tv.scripted_stick = null
+	check(tv._speed_brake_deg < 0.1, "a scripted stick: SPD BRK forward closes them (%.1f)" % tv._speed_brake_deg)
 	# The roll trim, MPO and STORES CONFIG by their records' keys.
 	set_key(KEY_ALT, true)
 	set_key(KEY_RIGHT, true)

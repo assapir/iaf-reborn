@@ -341,6 +341,23 @@ The review folder `~/.claude/iaf-2026-pages/sound/loops/` holds the plot and `be
 `sounds.py ogg()` clipped the 16-bit samples `finish` hands it to ±1, which would have written every clip as a
 square wave on the next run; it now writes them as they are (the committed tones remake bit for bit).
 
+### 1.11 The switch clicks
+Every panel switch, knob and button the pilot works plays `SFX_BUTTON`, the game's one click (the game has no
+separate toggle, knob or push-button clip), once a move:
+- a key or a joystick button (`terrain_view.gd` `_hand_press`; a held switch, MPO, on its press);
+- a click in the 3D cockpit (`cockpit3d_controls.gd` `put` for the panel's switches, the JFS switch and the canopy
+  among them; `_send` for the controls that only send a command: the INS knob, the AVIONIC POWER and SNSR PWR
+  toggles, HUD_MODE, the F-35I's IPP).
+
+Which commands click is one rule in Rust, `iaf_flight::cockpit_sound::switch_sound` (bridge
+`IafCockpitSound.switch_sound`): the start-up card's switches (commands 210–215, 219; 212 is the F-35I's ENG switch,
+the F-16's throttle step plays none), the fuel and brake switches (270), the HUD and display panels, the CMDS's knobs,
+the autopilot's switches and the rest of the panels. The stick's and the throttle's switches (SPD BRK, the TMS, the
+trim, the paddle, DGFT), the continuous wheels (SYM, MFD BRT) and the gear handle (its own sound) play none. A command
+that plays its own click (the ICP's keys) plays only that one. The 1998 game's commands play none here: it keeps the
+original exe's clicks.
+`modern-iaf/tests/test_one_click.gd` checks a start-up key (Ctrl + B) and the INS knob sound once.
+
 ## 2. Earlier voice chains (2–8 November 2026, replaced)
 E1b (2 November) and E1c (3–8 November) made the voices with Piper text to speech and its `radio_voice.py`
 (removed on 9 November; in the history). The user's verdict of 3 November on them: Betty was not intense like the real

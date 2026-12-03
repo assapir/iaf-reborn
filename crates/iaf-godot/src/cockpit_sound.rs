@@ -22,6 +22,13 @@ impl IafCockpitSound {
         Class::from_name(&class.to_string()).map_or(0.0, cockpit_sound::gain_db)
     }
 
+    /// The sound key-table command `command` makes as the hand works its cockpit control ("" none):
+    /// `iaf_flight::cockpit_sound::switch_sound`.
+    #[func]
+    fn switch_sound(command: i32) -> GString {
+        cockpit_sound::switch_sound(command).into()
+    }
+
     /// The cutoff of the 12 dB per octave low-pass (resonance 0.5) an outside class goes through, Hz.
     #[func]
     fn lowpass_hz(class: GString) -> f64 {

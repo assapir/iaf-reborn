@@ -3,6 +3,14 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Every cockpit switch clicks; a scripted stick reads the switches (2026-12-03, the user on the start-up film's
+  findings: "Fix all"; [sound.md](sound.md) §1.11, [cockpit.md](cockpit.md) §5.2):** a start-up key (MAIN PWR, JFS,
+  avionics, INS, canopy), every panel switch's key or joystick button and a click on the INS knob, the JFS switch or
+  a toggle play the game's switch click once (`IafCockpitSound.switch_sound`, one rule for the keys and the 3D
+  cockpit; the stick's and the throttle's switches play none). A test's or a film director's scripted stick takes the
+  stick and the rudder only: the SPD BRK switch, the trim, MPO and STORES CONFIG are read as in any flight (a player's
+  joystick and keyboard stick never skipped them). Tests: `test_one_click.gd` (Ctrl + B and the INS knob),
+  `test_switch_keys.gd` (the speedbrakes with a scripted stick), `cargo test -p iaf-flight cockpit_sound`.
 - **Phases 5 and 8, air-to-ground and threats (2026-11-29, the user: "ok do everything beside the text, I will do
   it", then "go with opus agnet on phases 5 and 8 wording and fix where you think it should";
   [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12, §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each

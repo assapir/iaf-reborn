@@ -170,7 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_drag = 0.0
 				_turned = false
 			elif r.has("click"):
-				get_parent().command.call(r.click)
+				_send(r.click)
 		MOUSE_BUTTON_WHEEL_UP:
 			_turn(r, 1.0)
 		MOUSE_BUTTON_WHEEL_DOWN:
@@ -237,11 +237,20 @@ func _toggle(r: Dictionary) -> void:
 	var sw: Dictionary = get_parent().switches
 	var on := not _is_on(r)
 	sw[r.prop] = float(r.on if on else r.off)
-	var tv: Object = get_parent().command.get_object()  # terrain_view.gd (_press)
-	if tv != null and tv.get("sounds") != null:
-		tv.sounds.play("SFX_BUTTON")
 	if r.has("click"):
-		get_parent().command.call([r.click[0], 1 if on else -1, r.click[2]])
+		_send([r.click[0], 1 if on else -1, r.click[2]])
+
+
+## Command `cmd` sent from a control (the key path: terrain_view.gd _press) with its control's click, as a key's
+## (terrain_view.gd switch_click): the INS knob, the AVIONIC POWER and SNSR PWR toggles, HUD_MODE, the F-35I's IPP
+## click as put's controls do.
+func _send(cmd: Array) -> void:
+	var tv: Object = get_parent().command.get_object()
+	var snd: Node = tv.get("sounds") if tv != null else null
+	var n: int = snd.played.size() if snd != null else 0
+	get_parent().command.call(cmd)
+	if tv != null and tv.has_method("switch_click"):
+		tv.switch_click(cmd, n)
 
 
 func _is_on(r: Dictionary) -> bool:
@@ -259,7 +268,10 @@ func _turn(r: Dictionary, way: float, drag := false) -> void:
 		return
 	var cmd: Array = r.turn.duplicate()
 	cmd[1] = int(cmd[1] * way)
-	get_parent().command.call(cmd)
+	if r.has("click"):
+		_send(cmd)  # a knob's step (the INS's); a wheel alone (SYM's) turns without a click
+	else:
+		get_parent().command.call(cmd)
 
 
 ## A control of the model's own `controls` alone: moved here, no command (a table row's "click", "turn" or "toggle"
@@ -319,8 +331,10 @@ func release() -> void:
 	if not _generic(r):
 		if r.get("mode", "") == "push":  # a push button with a command: back up, the command on its release
 			put(r, float(r.rest))
-		if not _turned and r.has("click"):
-			get_parent().command.call(r.click)
+			if not _turned and r.has("click"):
+				get_parent().command.call(r.click)  # its click was the press's (put): IFF IDENT
+		elif not _turned and r.has("click"):
+			_send(r.click)
 		return
 	if _springs(r, value(r)):
 		put(r, float(r.rest))

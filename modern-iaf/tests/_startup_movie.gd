@@ -440,7 +440,7 @@ func _outside(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vect
 			tv.scripted_rudder = sin((k - 4.0) * PI) if k >= 4.0 and k < 6.0 else 0.0
 			return false
 		await _shot("item", String(it.en), cam, cycle, 6.3)
-		await _let_go()  # the controls the pilot's again (a scripted stick leaves the SPD BRK switch unread)
+		await _let_go()  # the controls the pilot's again
 		tv.scripted_rudder = null
 		_view(true)
 		return
@@ -526,8 +526,8 @@ func _frame_i() -> int:
 	return int(round(_shot_t * FPS))
 
 
-## A click (press and release) on control `node`, with the game's switch click (a knob such as the INS's moves with
-## none of its own).
+## A click (press and release) on control `node`; the game plays the switch's click (cockpit3d_controls.gd put, _send),
+## and the director lays one in only where the game played none (a control the click did not move).
 func _click(node: String) -> void:
 	var n: int = tv.sounds.played.size()
 	if _mouse(node, true):

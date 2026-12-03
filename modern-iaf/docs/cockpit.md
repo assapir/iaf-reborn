@@ -320,8 +320,10 @@ switches as FlightGear models them.
   think"): a click on an ICP key entered its key once but sounded three clicks (`SFX_BUTTON` on the press, again from
   the key's command 250, again on the spring-back). A control's move sounds once: not on a push button's or a spring's
   way back to rest, and not when the command it sends played the click itself (`cockpit3d_controls.gd` `put`).
+  A control that only sends a command (the INS knob, the toggles, HUD_MODE) clicks in `_send`, and a key or a
+  joystick button for a cockpit switch clicks too (sound.md §1.11).
   `modern-iaf/tests/test_one_click.gd`: ICP digits through the pointer (one digit, one sound each), a toggle, MAIN
-  PWR, the INS knob.
+  PWR, the INS knob, the Ctrl + B key.
 - **The AVIONIC POWER switches** (2026-11-11, from the user's Mac; each its own system since 2026-11-13, "One by one"
   below): each is its own `toggle` in `f16_controls.json`. A click flips that switch alone, with its click
   (`SFX_BUTTON`), and sends its own command, `[219, 1, i]` on and `[219, -1, i]` off (i: MMC 0, ST STA 1, MFD 2,

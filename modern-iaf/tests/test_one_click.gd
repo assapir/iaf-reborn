@@ -1,7 +1,7 @@
 # One click, one action, one click sound (the user, 17 Nov: "the clicks on the panel are happens twice for every click
 # I think"): a press and release of the pointer, as the OS sends them (Input.parse_input_event), on the F-16's ICP
-# keys (a digit reaches the DED's scratchpad once), a toggle and MAIN PWR (one position a click) play SFX_BUTTON once a
-# click; the INS knob no more than once.
+# keys (a digit reaches the DED's scratchpad once), a toggle, MAIN PWR (one position a click) and the INS knob play
+# SFX_BUTTON once a click; a start-up key (Ctrl + B) once a press.
 extends "res://tests/test_mvp.gd"
 
 
@@ -23,7 +23,7 @@ func run() -> void:
 	check(_chan(tv) == "53", "ICP 3 clicked once: CHAN reads 53 (%s)" % _chan(tv))
 	check(_buttons(tv) - sounds_before == 2, "two ICP clicks: two click sounds (%d)" % (_buttons(tv) - sounds_before))
 	var power: int = tv.flight.start_position("main_power")
-	for node in ["AVIONICS_MMC", "MAIN_PWR"]:
+	for node in ["AVIONICS_MMC", "MAIN_PWR", "EYEBROW_LEFT_iff"]:
 		var n0: int = _buttons(tv)
 		await _os_click(tv, node)
 		check(_buttons(tv) - n0 == 1, "%s clicked once: one click sound (%d)" % [node, _buttons(tv) - n0])
@@ -33,7 +33,20 @@ func run() -> void:
 	check(now == (power + 1) % 3, "MAIN PWR one position a click: %d, then %d" % [power, now])
 	var n1: int = _buttons(tv)
 	await _os_click(tv, "INS")
-	check(_buttons(tv) - n1 <= 1, "the INS knob: no doubled click sound (%d)" % (_buttons(tv) - n1))
+	check(_buttons(tv) - n1 == 1, "the INS knob clicked once: one click sound (%d)" % (_buttons(tv) - n1))
+	# A start-up key (Ctrl + B, MAIN PWR) as the OS sends it: the switch moves, one click sound.
+	var n2: int = _buttons(tv)
+	var at: int = tv.flight.start_position("main_power")
+	for pressed in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = KEY_B
+		k.physical_keycode = KEY_B
+		k.ctrl_pressed = true
+		k.pressed = pressed
+		Input.parse_input_event(k)
+		await frames(2)
+	check(tv.flight.start_position("main_power") != at, "Ctrl + B moved MAIN PWR")
+	check(_buttons(tv) - n2 == 1, "Ctrl + B: one click sound (%d)" % (_buttons(tv) - n2))
 	tv.views.snap = Vector2.ZERO
 
 

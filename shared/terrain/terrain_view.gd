@@ -3146,7 +3146,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # RPM ± 5 / throttle presets while the throttle axis is used (FUN_004e0b80)
 		if rec in _held_records:
 			return  # polled in _read_controls, its press and its release (a tap within one frame is no press)
-		if rec >= 0 and _press(keys.records[rec].press):
+		if rec >= 0 and _hand_press(keys.records[rec].press):
 			return
 		_own_key(event)
 
@@ -3187,9 +3187,29 @@ func _joy_button(event: InputEventJoypadButton) -> void:
 		if not (ejected or fatal_hit):
 			_apply_held(rec, cmd)
 	elif event.pressed:
-		_press(cmd)
+		_hand_press(cmd)
 	else:
 		_release_command(cmd)
+
+
+## A key's or a joystick button's press (_press), with its cockpit control's click (switch_click). The 3D cockpit's
+## controls click in cockpit3d_controls.gd (put, _send).
+func _hand_press(cmd: Array) -> bool:
+	var n: int = sounds.played.size() if sounds != null else 0
+	var done := _press(cmd)
+	if not (ejected or fatal_hit):  # the jet takes no command then (_press): no switch moved
+		switch_click(cmd, n)
+	return done
+
+
+## The click of command `cmd`'s cockpit control (IafCockpitSound.switch_sound: Modern IAF's switches, knobs and
+## buttons; none for the 1998 game's commands) unless a click has played since the `n`th sound.
+func switch_click(cmd: Array, n: int) -> void:
+	if sounds == null or sounds.played.slice(n).has("SFX_BUTTON/None"):
+		return
+	var code := String(ClassDB.class_call_static("IafCockpitSound", "switch_sound", int(cmd[0])))
+	if code != "":
+		sounds.play(code)
 
 
 ## Runs a key-table command [id, p1, p2] (docs/controls.md: the ids reach the game as WM 0x532);
@@ -5114,13 +5134,6 @@ func _read_controls(delta: float) -> void:
 		return
 	if fatal_hit:
 		return  # control mode 0: the keys no longer move the stick
-	if scripted_stick != null:
-		# A held test stick acts like a joystick: within ±51 % the autopilot keeps the stick.
-		if autopilot == null or autopilot.stick_event(scripted_stick):
-			stick = scripted_stick
-		if scripted_rudder != null:
-			rudder = scripted_rudder
-		return
 	# Table records: roll GEV 2 x = p1, pitch GEV 3 y = p2, rudder GEV 10 x = p1, all ±100; the release
 	# records send 0. Original y +100 (Up arrow, "Pitch up") = our stick forward (−1).
 	for i in _held_records:
@@ -5147,6 +5160,14 @@ func _read_controls(delta: float) -> void:
 		rudder = move_toward(rudder, _pedal_key, delta / (PEDAL_CENTRE_S if _pedal_key == 0.0 else PEDAL_RAMP_S))
 		if rudder == _pedal_key:
 			_pedal_key = null
+	if scripted_stick != null:
+		# A held test stick acts like a joystick: within ±51 % the autopilot keeps the stick. It takes the stick and
+		# the rudder only: the switches below are read as in any flight (until 3 Dec 2026 it returned here, and the
+		# start-up film's SPD BRK switch went unread).
+		if autopilot == null or autopilot.stick_event(scripted_stick):
+			stick = scripted_stick
+		if scripted_rudder != null:
+			rudder = scripted_rudder
 	# Ours: the roll trim, from the throttle rocker (Devices page) and Alt + Left / Right (docs/controls.md); held
 	# still while the autopilot flies (it ignores the trim, so a change would land all at once when it lets go).
 	var trim := Joystick.rocker()
@@ -5210,6 +5231,8 @@ func _apply_held(i: int, cmd: Array) -> void:
 	match int(cmd[0]):
 		206, 230, 231, 293:
 			_switch_key(cmd)  # ours: the SPD BRK switch, the roll trim, MPO, the paddle (Modern IAF's keys.json)
+			if int(cmd[1]) != 0 and sounds != null:
+				switch_click(cmd, sounds.played.size())  # on the press: MPO's (switch_sound)
 			return
 		17:
 			_command(cmd)  # ours: the wheel brakes held (Modern IAF's keys.json)

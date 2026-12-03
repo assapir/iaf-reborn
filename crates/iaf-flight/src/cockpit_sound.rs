@@ -139,6 +139,31 @@ pub fn gain_db(c: Class) -> f64 {
     }
 }
 
+/// The sound a cockpit control's key-table command makes as the hand works it (modern-iaf/docs/sound.md §1.11): the
+/// game's one switch click, `SFX_BUTTON`, for each panel switch, knob and button the sim's keys and the 3D cockpit
+/// send (the game has no separate toggle, knob or push-button clip); "" for the rest: the flight controls, the stick's
+/// and the throttle's switches (under the glove: 206 SPD BRK, 221 / 225 / 227 the TMS, the antenna and EXP, 230 the
+/// trim, 251 DGFT, 261 CMS, 293 the paddle, 297 A/R DISC, 302 the F-35I's throttle), the F-35I's touch screen (300),
+/// the continuous wheels (123 SYM, 216 MFD BRT), the gear handle (14, its own sound) and every command of the 1998
+/// game's table (it plays its own clicks where the original exe did). A held switch clicks on its press only.
+pub fn switch_sound(command: i32) -> &'static str {
+    match command {
+        202 // MASTER ARM
+        | 210 | 211 | 212 | 213 | 214 | 215 // MAIN PWR, JFS / IPP, the F-35I's ENG, avionics, INS, the canopy
+        | 217 // the HUD's DAY / AUTO BRT / NIGHT
+        | 219 // AVIONIC POWER, SNSR PWR
+        | 222 | 223 | 224 | 226 | 228 // the FCR's OSBs
+        | 231 | 232 // MANUAL PITCH, STORES CONFIG
+        | 241 | 242 // LASER ARM, the TFR's ADV MODE and MAN TF FLYUP
+        | 252 | 253 | 254 | 255 // the HUD control panel and DRIFT C/O, the EHSI's M, the UHF knob, IFF IDENT
+        | 262 | 263 | 264 | 265 // the CMDS's knobs, the threat warning's buttons, the DL switch
+        | 270 | 271 // the fuel and brake switches, the display knobs
+        | 292 | 294 | 295 // the autopilot's PITCH and ROLL, TRIM/AP DISC, FLCS RESET
+        | 296 => "SFX_BUTTON", // AIR REFUEL
+        _ => "",
+    }
+}
+
 const ENGINE_DB: f64 = 6.9;
 const AIRFRAME_DB: f64 = 10.4;
 const WEAPONS_DB: f64 = -2.5;
@@ -170,6 +195,18 @@ mod tests {
         assert!(loss.windows(2).all(|w| w[1] > w[0]), "the loss rises with the frequency");
         let (fc, rms) = lowpass_fit();
         assert!((160.0..172.0).contains(&fc) && rms < 3.0, "fc {fc} rms {rms}");
+    }
+
+    #[test]
+    fn switch_clicks() {
+        // The start-up card's switches and the INS knob click; the stick, the throttle and the 1998 game's commands
+        // play none of their own here.
+        for c in [210, 211, 212, 213, 214, 215, 219, 270] {
+            assert_eq!(switch_sound(c), "SFX_BUTTON", "command {c}");
+        }
+        for c in [2, 9, 14, 17, 60, 123, 206, 221, 230, 250, 293] {
+            assert_eq!(switch_sound(c), "", "command {c}");
+        }
     }
 
     #[test]
