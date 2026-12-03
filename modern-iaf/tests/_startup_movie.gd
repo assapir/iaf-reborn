@@ -1,31 +1,32 @@
 # Dev helper (not run by tools/test.sh): the shots of Modern IAF's start-up short (a vertical phone film, 1080 x 1920)
-# from a scripted camera director, for Godot's movie writer: the F-16I Sufa's cold start at Ramon at dawn by the
-# start-up card's steps and keys (modern-iaf/docs/training.md §7.1), the tower's calls (§8), the taxi, the line-up and
-# the afterburner take-off. The director is _promo_movie.gd's, extended: each shot prints "SEG <n> <first frame>
-# <last frame>", each key moment "EV <kind> <frame>"; between shots the picture is black. The speech bus is muted:
-# each sound the game starts prints "PLAY <name> <frame>" and each radio line "SAID <template> <frame> <files>"; the
-# cut lays the calls in from the game's voice files. The shots:
-#   1 the Sufa parked in its shelter, canopy up, long lens, dawn; 2 the dark cockpit, the head panning down;
-#   3 MAIN PWR to MAIN (Ctrl+B); 4 the cockpit lit on the battery; 5 the JFS to START 2 (Ctrl+J); 6 the RPM gauge as
-#   the JFS cranks; 7 the throttle out of OFF to idle at 20 % (the 1 key, the pilot's hand on it); 8 the light-off,
-#   low ahead of the intake; 9 the engine gauges climbing; 10 the displays coming on with the generators; 11 the
-#   AVIONIC POWER switches (Ctrl+A); 12 the HUD alive; 13 the canopy closing (Ctrl+K); 14 the taxi out; 15 over the
-#   nose on the taxiway; 16 lined up, long lens up the runway; 17 the view down the runway over the HUD as the burner
-#   lights; 18 the burner from behind; 19 the roll and the lift-off from a camera car; 20 the climb-out (the title).
-# The tower calls are made between shots: start-up, taxi, line-up, take-off.
-# PROMO_SHOTS=1,2,... films those shots only; the start-up's steps run inside shots 3, 5, 7, 11 and 13 and the roll
-# inside 17 to 20, so those are always in the list. PROMO_STILLS=<dir> also saves three frames of each shot. The
-# movie writer's frame size is the project's viewport size, so a take sets it for the run in an override.cfg
-# (git-ignored) and removes it after. A real render, one at a time:
-#   printf '[display]\nwindow/size/viewport_width=1080\nwindow/size/viewport_height=1920\n' >modern-iaf/override.cfg
-#   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> \
-#     --resolution 1080x1920 --path modern-iaf --write-movie <out.avi> --fixed-fps 30 \
+# from a scripted camera director, for Godot's movie writer: the F-16I Sufa's whole cold start at Ramon in the morning,
+# as the training course teaches it (modern-iaf/docs/training.md §7.1, §12; the ground lessons' steps): the start-up
+# call to the tower first, then every item of the jet's checklist card from BEFORE STARTING ENGINE through BEFORE
+# TAKEOFF in the card's order, each its own short shot (the head turned to its controls, a lens that takes them in, the
+# pointer working them as the card says: the game's own click sound with each), the taxi call, the taxi, the line-up
+# call, the line-up, the take-off call and the afterburner take-off with a normal rotation (ROTATE_PITCH). An item the
+# card reads and does not check is shown by a look at its control (READ), or from outside where its result shows (the
+# flight controls, the speed brakes); one with neither is named in the log ("not filmed"). The opening, the cover shots
+# over each call (the cut lays the exchange in from the call's moment) and the take-off's shots are its own.
+# Each shot prints "SHOT <n> <kind> <what>" and "SEG <n> <first frame> <last frame>", each key moment "EV <kind>
+# <frame>"; between shots the picture is black. The speech bus is muted: each sound the game starts prints "PLAY <name>
+# <frame>" and each radio line "SAID <template> <frame> <files>"; the cut (the film folder's cut.py) lays the calls in
+# from the game's voice files. The settings: Graphics preset "everything" (the log's "graphics:" line says what this
+# machine gave). STARTUP_SCALE=1.5 renders the picture at 1620 x 2880 (the cut scales it down: no shimmer; 2 makes an
+# AVI over the writer's 4 GB). The movie writer's frame size is the project's viewport size, so a take sets it and the
+# shadow map's size for the run in an override.cfg (git-ignored) and removes it after. A real render, one at a time:
+#   printf '[display]\n%s\n%s\n[rendering]\n%s\n%s\n' window/size/viewport_width=1620 \
+#     window/size/viewport_height=2880 lights_and_shadows/directional_shadow/size=8192 \
+#     lights_and_shadows/directional_shadow/soft_shadow_filter_quality=5 >modern-iaf/override.cfg
+#   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 STARTUP_SCALE=1.5 -- \
+#     --log-file <temp> --resolution 1080x1920 --path modern-iaf --write-movie <out.avi> --fixed-fps 30 \
 #     -s ../modern-iaf/tests/_startup_movie.gd
 #   rm modern-iaf/override.cfg
 extends "res://tests/_promo_movie.gd"
 
-## The hour: the sun a few degrees up in the east, the jet lit gold.
-const START_HOUR := 6.45
+## The hour: the sun about 20 degrees up, the apron and the shelter's mouth in warm light (6:45 left the cockpit in the
+## shelter's shade).
+const START_HOUR := 7.75
 ## The taxi (test_mvp.gd's): speed (m/s), slower within TURN_M of a turn; a point passed within REACH_M; the jet steers
 ## to a point LOOK_M ahead on the leg.
 const TAXI_MS := 8.0
@@ -35,11 +36,40 @@ const REACH_M := 6.0
 const LOOK_M := 12.0
 ## The clock in the black between shots (the taxi to the holding point).
 const FAST := 4.0
-## The rotation (kt) and the pitch held after it (deg).
+## The rotation (kt), the pitch it raises the nose to on the wheels at ROTATE_RATE deg/s (a normal rotation, held by
+## the stick in proportion: no overshoot), the tail strike's pitch (crates/iaf-flight aircraft.rs landing_limits), the
+## pitch held in the climb.
 const ROTATE_KT := 155.0
+const ROTATE_PITCH := 11.0
+const ROTATE_RATE := 3.0
+const TAIL_STRIKE_DEG := 15.0
 const CLIMB_PITCH := 12.0
+## The card items read and not worked (no check) shown by a look at their control.
+const READ := {
+	"oxygen": ["O2", "SW_TEST_OXY"],
+	"altimeters": ["ASI_bug-left", "HSI_course-knob"],
+	"heading": ["HSI_hdg-knob", "HSI_course-knob"],
+	"trim": ["SW_TRIM_DISC_50"],
+	"iff": ["ICP_iff"],
+	"stores_config": ["SW_STORES_CONFIG"],
+	"seat_arm": ["lamp_caution_seat_not_armed_0"],
+}
+## An item's shot: a move every ACT_EVERY frames, the shot held HOLD s after the card ticks it.
+const ACT_EVERY := 12
+const HOLD := 1.0
+## A close-up's lens: at least LOOK_MIN_DEG across, its controls over LOOK_FILL of the picture's width.
+const LOOK_MIN_DEG := 24.0
+const LOOK_FILL := 0.6
 
+## The picture rendered at this many times the film's 1080 x 1920 (STARTUP_SCALE; the cut scales it down: every
+## pixel of the film the mean of _scale² rendered ones, no shimmer on the fine cockpit and ground textures).
+var _scale := maxf(1.0, float(OS.get_environment("STARTUP_SCALE")))
 var _played := 0
+var _card: Node
+var _n := 0  # the shots filmed
+var _moves := 0  # an item shot's moves made
+var _ticked := -1  # the item shot's frame its item was ticked
+var _release := {}  # a held control's release: {node, at (the shot's frame)}
 var _said := 0
 
 
@@ -63,11 +93,13 @@ func run() -> void:
 	s.invulnerable = true
 	s.blackbox = false
 	s.ignore_close = true  # a close request mid-take (from the desktop) would quit the take
+	var keys: Array = p.keys() + ["ground_textures", "model_detail", "ground_roads", "scenery_far", "sky", "water"]
+	print("graphics: %s" % ", ".join(keys.map(func(k): return "%s=%s" % [k, s.get(k)])))
 	# The picture rendered at the film's 1080 x 1920 whatever size the desktop gives the window (a window taller than
 	# the screen is maximized to a landscape one): the movie writer takes the root viewport's frames.
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	root.content_scale_size = Vector2i(1080, 1920)
+	root.content_scale_size = Vector2i(Vector2(1080, 1920) * _scale)
 	var top := CanvasLayer.new()
 	top.layer = 128
 	root.add_child(top)
@@ -77,10 +109,12 @@ func run() -> void:
 	top.add_child(_black)
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
 	RenderingServer.frame_pre_draw.connect(_log_sounds)
+	RenderingServer.frame_pre_draw.connect(_unlit)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("IafSpeech"), true)
 	await _startup()
 	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
 	RenderingServer.frame_pre_draw.disconnect(_log_sounds)
+	RenderingServer.frame_pre_draw.disconnect(_unlit)
 	Engine.time_scale = 1.0
 	if is_instance_valid(tv):
 		tv.queue_free()
@@ -112,139 +146,99 @@ func _startup() -> void:
 	_hour(START_HOUR)
 	await ground_streamed(tv, 30000, 20)
 	await fly(tv, 2.0)
+	_card = tv.addon.card
 	var w: Vector3 = _me()
 	var fr: Array = _flat(float(tv.flight.state().heading))
 	var fwd: Vector3 = fr[0]
 	var right: Vector3 = fr[1]
 	var up := Vector3(0, 0, 1)
-	# 1: the parked jet from its front quarter, a long lens pushing in.
+	# The opening, the start-up call over it (the lesson's first step: the tower, then the card).
 	var t := [0.0]
 	var front := func() -> Array:
 		t[0] += 1.0 / FPS
-		return [w + fwd * 46.0 - right * 7.0 + up * 1.5, w + fwd * 2.0 + up * 2.0, 26.0 * (1.0 - 0.025 * t[0])]
-	await _film(1, front, Callable(), 4.0)
-	# 2: the dark cockpit, the head panning from the canopy's bow down to the panel.
+		return [w + fwd * 40.0 - right * 9.0 + up * 1.2, w + fwd * 2.0 + up * 1.9, 24.0 * (1.0 - 0.03 * t[0])]
+	await _shot("open", "the Sufa in its shelter at Ramon, canopy up", front, _at(12, _radio.bind("startup")), 4.0)
+	var low := func() -> Array:
+		return [w + fwd * 12.0 + right * 7.0 + up * 0.8, w + fwd * 1.0 + up * 2.2, 38.0 + _shot_t * 1.5]
+	await _shot("open", "the jet's nose from low beside it", low, Callable(), 3.0)
 	_view(true)
 	_no_hud = true
 	tv.cockpit.helmet_power = false
+	_lens(0.0)
 	var pan := func(i: int):
-		var k := smoothstep(0.0, 1.0, i / (3.0 * FPS))
-		tv.views.snap = Vector2(deg_to_rad(lerpf(-28.0, -6.0, k)), deg_to_rad(lerpf(8.0, -16.0, k)))
+		var k := smoothstep(0.0, 1.0, i / (3.5 * FPS))
+		tv.views.snap = Vector2(deg_to_rad(lerpf(-26.0, -4.0, k)), deg_to_rad(lerpf(6.0, -15.0, k)))
 		return false
-	await _film(2, Callable(), pan, 3.0)
-	# 3: MAIN PWR to MAIN: the lamps and the engine gauges live.
-	_body(false)
-	await _close("MAIN_PWR", 16.0)
-	await _film(3, Callable(), _at(18, _press_ev.bind(KEY_B, "battery")), 3.0)
-	# The start-up call (the tower's clearance), then 4: the cockpit lit on the battery, the head drifting.
-	_lens(0.0)
-	_body(true)
-	tv.views.snap = Vector2(deg_to_rad(-10.0), deg_to_rad(-14.0))
-	await _call("startup")
-	var drift := func(i: int):
-		tv.views.snap = Vector2(deg_to_rad(-10.0 + i * 0.05), deg_to_rad(-14.0))
-		return false
-	await _film(4, Callable(), drift, 4.0)
-	# 5: the JFS to START 2: it cranks the engine.
-	_body(false)
-	await _close("JFS", 16.0)
-	await _film(5, Callable(), _at(18, _press_ev.bind(KEY_J, "jfs")), 3.0)
-	# 6: the RPM gauge as the JFS cranks it toward 20 %.
-	await _close("anim169", 10.0)
-	await _film(6, Callable(), Callable(), 4.0)
-	await _until(func(): return float(tv.flight.state().rpm) >= 0.2, 30.0)
-	# 7: the throttle out of OFF to idle (the pilot's hand on it): the fuel on.
-	_body(true)
-	await _close("THROTTLE", 50.0, Vector2(0.0, 0.1))
-	await _film(7, Callable(), _at(18, _idle_ev), 3.0)
-	# 8: the light-off, low ahead of the intake.
+	await _shot("open", "the dark cockpit, the head panning down to the panel", Callable(), pan, 3.5)
+	# The card from its top, item by item, to BEFORE TAKEOFF (training.md §7.1, §12).
+	for it: Dictionary in _items(["before_start", "start", "after_start", "before_taxi"]):
+		await _item(it, w, fwd, right, up)
+	tv.brakes = true  # the parking brake off: held on the toe brakes until the taxi
+	# The taxi call, its cover: the jet ready, lights on.
 	_view(false)
-	var tail := func() -> Array: return [w + fwd * 24.0 - right * 3.0 + up * 0.9, w + fwd * 3.0 + up * 1.3, 30.0]
-	var lit := [false]
-	var light := func(_i: int):
-		if not lit[0] and String(tv.flight.state().get("start_phase", "")) == "accel":
-			lit[0] = true
-			_ev("lightoff")
-		return false
-	await _film(8, tail, light, 6.0)
-	# 9: the engine gauges climbing to idle.
-	_view(true)
-	_body(false)
-	await _close("anim169", 16.0)
-	await _film(9, Callable(), Callable(), 3.0)
-	# 10: the displays coming on with the generators.
-	_lens(0.0)
-	_body(true)
-	tv.views.snap = Vector2(0.0, deg_to_rad(-20.0))
-	await _until(func(): return float(tv.flight.state().rpm) >= 0.5, 40.0)  # the displays 3 s after 52 %
-	var on := [false]
-	var displays := func(_i: int):
-		if not on[0] and tv.cockpit.power >= 2:
-			on[0] = true
-			_ev("displays")
-		return false
-	await _film(10, Callable(), displays, 5.0)
-	await _until(func(): return String(tv.flight.state().get("start_phase", "")) == "running", 30.0)
-	# 11: the AVIONIC POWER switches on.
-	_body(false)
-	await _close("AVIONICS_MMC", 16.0)
-	await _film(11, Callable(), _at(12, _press_ev.bind(KEY_A, "avionics")), 2.5)
-	_ctrl(KEY_N)  # the INS to STOR HDG: aligned in the taxi
-	# 12: the HUD alive.
-	_lens(0.0)
-	_body(true)
-	_no_hud = false
-	tv.cockpit.helmet_power = true
-	tv.views.snap = null
-	_hud_lens()
-	await frames(10)
-	await _film(12, Callable(), _swayed, 3.0)
-	tv.cockpit.zoom = tv.cockpit.ZOOM_MIN
-	tv.views.snap = null
-	# 13: the canopy closing and locking, from beside the cockpit.
-	_view(false)
-	var side := func() -> Array: return [w + fwd * 13.0 - right * 2.5 + up * 3.6, w + fwd * 4.0 + up * 2.0, 34.0]
-	await _film(13, side, _at(8, _press_ev.bind(KEY_K, "canopy")), 5.0)
-	await fly(tv, 11.0)  # the canopy down (10 s) and locked
-	# The taxi call, then 14: the taxi out, from the ground beside the first leg.
-	await _call("taxi")
+	var ready := func() -> Array: return [w + fwd * 34.0 + right * 12.0 + up * 1.1, w + fwd * 2.0 + up * 2.0, 28.0]
+	await _shot("cover", "ready to taxi, the lights on", ready, _at(10, _radio.bind("taxi")), 4.5)
+	var nose := func() -> Array: return [w + fwd * 12.0 + right * 7.0 + up * 0.8, w + fwd * 1.0 + up * 2.2, 40.0]
+	await _shot("cover", "the canopy closed, from low by the nose", nose, Callable(), 4.0)
+	var other := func() -> Array:
+		return [w + fwd * 30.0 - right * 13.0 + up * 1.0, w + fwd * 2.0 + up * 1.8, 30.0 - _shot_t]
+	await _shot("cover", "the jet at idle in the shelter's mouth", other, Callable(), 4.5)
+	# The taxi out.
 	var ibx: Dictionary = settings().load_ibx(settings().own_dir().path_join("iaf.ibx"))["Ramon"]
 	var path: Array = []
 	for i in int(ibx.TaxiWayPtsFrom):
 		path.append(Vector2(float(ibx["FromTaxiPtX%d" % i]), float(ibx["FromTaxiPtY%d" % i])))
 	var hdg := float(ibx.RunwayNumber)
 	tv.brakes = false
-	tv.flight.set_switch("parking_brake", 0)
 	tv.scripted_stick = Vector2.ZERO
 	var taxi := _taxi(path.slice(0, -1))
 	var out_eye: Vector3 = w + fwd * 55.0 + right * 14.0 + up * 1.4
 	var out := func() -> Array: return [out_eye, _me() + up * 1.8, 18.0]
-	await _film(14, out, _stepping.bind(taxi, "taxi"), 5.0)
-	# 15: over the nose on the taxiway.
+	await _shot("taxi", "the taxi out of the shelter", out, _stepping.bind(taxi, "taxi"), 5.0)
 	_view(true)
-	_no_hud = true
+	_lens(0.0)
 	tv.views.snap = Vector2(0.0, deg_to_rad(-4.0))
-	await _film(15, Callable(), _stepping.bind(taxi, ""), 3.0)
+	await _shot(
+		"taxi", "over the nose on the taxiway: brakes and nosewheel steering", Callable(), _stepping.bind(taxi, ""), 3.5
+	)
 	tv.views.snap = null
-	# The rest of the way in the black on a fast clock; the line-up call at the holding point, the INS to NAV.
 	_view(false)
 	Engine.time_scale = FAST
 	while not taxi.done:
 		taxi.step()
 		await process_frame
 	Engine.time_scale = 1.0
-	_ctrl(KEY_N)
-	_ctrl(KEY_N)
-	await _call("lineup")
+	# BEFORE TAKEOFF at the holding point, then the line-up call.
+	for it: Dictionary in _items(["taxi", "before_takeoff"]):
+		await _item(it, w, fwd, right, up)
+	_view(false)
+	var h0: Vector3 = _me()
+	var hf: Array = _flat(float(tv.flight.state().heading))
+	var hold := func() -> Array:
+		var eye: Vector3 = h0 + hf[0] * 70.0 - hf[1] * 18.0
+		eye.z = _gnd(eye) + 1.3
+		return [eye, h0 + up * 1.8, 14.0]
+	await _shot("cover", "at the holding point", hold, _at(10, _radio.bind("lineup")), 4.5)
+	await _hud_shot("the HUD at the holding point", 4.0)
+	_view(false)
+	var hold2 := func() -> Array:
+		var eye: Vector3 = h0 - hf[0] * 30.0 + hf[1] * 10.0
+		eye.z = _gnd(eye) + 1.6
+		return [eye, h0 + up * 1.6, 30.0]
+	await _shot("cover", "the burner can from behind, holding", hold2, Callable(), 4.5)
 	var lu := _taxi([path[-1]], hdg)
+	var onto := func() -> Array:
+		var eye: Vector3 = h0 + hf[0] * 60.0 + hf[1] * 25.0
+		eye.z = _gnd(eye) + 1.4
+		return [eye, _me() + up * 1.8, 26.0]
+	await _shot("taxi", "lining up on the runway", onto, _stepping.bind(lu, "lineup"), 4.0)
 	Engine.time_scale = FAST
 	while not lu.done:
 		lu.step()
 		await process_frame
 	Engine.time_scale = 1.0
-	await fly(tv, 2.0)
-	# The take-off call, then 16: lined up, from far up the runway.
-	await _call("takeoff")
+	await fly(tv, 1.0)
+	# Lined up: the take-off call over the runway.
 	var j0: Vector3 = _me()
 	var rf: Array = _flat(float(tv.flight.state().heading))
 	print("lined up: heading %.1f, runway %.1f" % [float(tv.flight.state().heading), hdg])
@@ -254,32 +248,41 @@ func _startup() -> void:
 		var eye: Vector3 = j0 + rdir * 260.0 + rside * 4.0
 		eye.z = _gnd(eye) + 1.4
 		return [eye, j0 + up * 1.8, 6.5]
-	await _film(16, ahead, Callable(), 6.0)
-	# 17: the view down the runway over the HUD as the burner lights and the roll starts.
+	await _shot("cover", "lined up, long lens from up the runway", ahead, _at(10, _radio.bind("takeoff")), 5.5)
+	await _hud_shot("the runway over the HUD", 4.5)
+	_view(false)
+	var back := func() -> Array:
+		var eye: Vector3 = j0 - rdir * 40.0 + rside * 6.0
+		eye.z = _gnd(eye) + 1.1
+		return [eye, j0 + up * 1.5, 16.0]
+	await _shot("cover", "the jet from behind on the runway", back, Callable(), 4.5)
+	# The burner, the roll, a normal rotation (ROTATE_PITCH, no tail contact), the lift-off and the climb.
 	_view(true)
 	_no_hud = false
+	_lens(0.0)
 	tv.views.snap = Vector2(0.0, deg_to_rad(-3.0))
 	var roll := _Roll.new(self, j0, rdir, float(tv.flight.state().heading))
 	var go := func(i: int):
-		if i == 60:
+		if i == 30:
 			tv.throttle = 1.0
 			tv._throttle_event()
 			tv.brakes = false
 			tv.flight.set_switch("parking_brake", 0)
 			_ev("ab")
-		if i >= 60:
+		if i >= 30:
 			roll.step()
 		return false
-	await _film(17, Callable(), go, 4.5)
+	await _shot("roll", "the throttle to full afterburner, down the runway", Callable(), go, 3.5)
 	tv.views.snap = null
-	# 18: the burner from behind as the jet rolls away.
 	_view(false)
 	var behind := func() -> Array:
 		var eye: Vector3 = j0 - rdir * 45.0 + rside * 7.0
 		eye.z = _gnd(eye) + 1.1
 		return [eye, _me() + up * 1.5, 12.0]
-	await _film(18, behind, _stepping.bind(roll, ""), 3.0)
-	# 19: the roll and the lift-off from a camera car ahead of the jet on its right, to 2.5 s after the lift-off.
+	await _shot("roll", "the afterburner from behind as the roll starts", behind, _stepping.bind(roll, ""), 3.0)
+	while float(tv.flight.state().speed_kt) < ROTATE_KT - 30.0:  # the middle of the roll in the black
+		roll.step()
+		await process_frame
 	var car := func() -> Array:
 		var j: Vector3 = _me()
 		var eye: Vector3 = j + rdir * 55.0 + rside * 38.0
@@ -292,15 +295,308 @@ func _startup() -> void:
 			lifted[0] = i
 			_ev("wheels_up")
 		return lifted[0] >= 0 and i - lifted[0] > int(2.5 * FPS)
-	await _film(19, car, lift, 30.0)
-	# 20: the climb-out from beside the runway, the lens narrowing to keep the jet's size (the cut's title over it).
+	await _shot("roll", "the rotation and the lift-off from a camera car", car, lift, 30.0)
 	var spot: Vector3 = _me() - rdir * 120.0 + rside * 45.0
 	spot.z = _gnd(spot) + 1.5
 	var away := func() -> Array:
 		var j: Vector3 = _me()
 		return [spot, j, clampf(rad_to_deg(2.0 * atan(14.0 / maxf(spot.distance_to(j), 1.0))), 2.0, 40.0)]
-	await _film(20, away, _stepping.bind(roll, "title"), 6.0)
+	await _shot("title", "the climb-out; the title card", away, _stepping.bind(roll, "title"), 6.0)
+	print("rotation: most pitch on the ground %.1f deg (tail strike at %.0f)" % [roll.ground_pitch, TAIL_STRIKE_DEG])
+	check(roll.ground_pitch < TAIL_STRIKE_DEG - 2.0, "a normal rotation, the tail clear of the runway")
 	await _let_go()
+	check(true, "the take done")
+
+
+## Films the next shot (_film) after its line for the cut: "SHOT <n> <kind> <what>".
+func _shot(kind: String, what: String, cam: Callable, each := Callable(), secs := 2.0) -> void:
+	_n += 1
+	print("SHOT %d %s %s" % [_n, kind, what])
+	await _film(_n, cam, each, secs)
+
+
+## The HUD shot (the lens on the glass, the head swaying), the shot's `what` and length.
+func _hud_shot(what: String, secs: float) -> void:
+	_view(true)
+	_body(true)
+	_no_hud = false
+	tv.cockpit.hud.visible = true
+	tv.cockpit.helmet_power = true
+	_lens(0.0)
+	var drift := func(i: int):
+		tv.views.snap = Vector2(deg_to_rad(-0.04 * i), deg_to_rad(-3.0))
+		return false
+	await frames(6)
+	await _shot("hud", what, Callable(), drift, secs)
+	tv.views.snap = null
+
+
+## The card's items of sections `ids`, in its order.
+func _items(ids: Array) -> Array:
+	return _card.flat.filter(func(it): return String(_card.sections[int(it.section)].id) in ids)
+
+
+## One card item, its own shot: the head turned to its controls, and the pointer working them as the item's line says
+## (_act); an item already as the card wants it, or one read and not worked (no check), a look at its control. The
+## start-up's own steps (the JFS, the idle, the canopy, the INS) and the items whose result shows outside have their
+## own shots.
+func _item(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vector3) -> void:
+	var id := String(it.id)
+	var what := String(it.en)
+	var c: Dictionary = it.get("check", {})
+	match id:
+		"starter":
+			await _look(["JFS"])
+			await _shot("item", what, Callable(), _working.bind(it), 3.0)
+			await _look(["anim169"], 10.0)
+			await _shot("jfs", "the RPM as the JFS cranks", Callable(), Callable(), 4.0)
+			await _until(func(): return float(tv.flight.state().rpm) >= 0.2, 30.0)
+			return
+		"engine":
+			_body(true)
+			await _close("THROTTLE", 50.0, Vector2(0.0, 0.1))
+			await _shot("item", what, Callable(), _at(15, _idle_ev), 2.5)
+			_view(false)
+			var intake := func() -> Array:
+				return [w + fwd * 22.0 - right * 3.0 + up * 0.9, w + fwd * 3.0 + up * 1.3, 32.0]
+			var lit := [-1.0]
+			var light := func(_i: int):
+				if lit[0] < 0.0 and String(tv.flight.state().get("start_phase", "")) == "accel":
+					lit[0] = _shot_t
+					_ev("lightoff")
+				return lit[0] >= 0.0 and _shot_t > lit[0] + 2.5
+			await fly(tv, 1.5)  # the light-off comes 5 s after the fuel on
+			await _shot("lightoff", "the light-off, low ahead of the intake", intake, light, 10.0)
+			_view(true)
+			return
+		"jfs_off":
+			await _until(func(): return float(tv.flight.state().rpm) >= 0.46, 40.0)
+			await _look(["JFS"])
+			await _shot("item", what + " (by itself at 52 % RPM)", Callable(), _held_till.bind(it, 0.8), 8.0)
+			return
+		"engine_lights":
+			_body(true)
+			_lens(0.0)
+			tv.views.snap = Vector2(0.0, deg_to_rad(-20.0))
+			await _until(func(): return float(tv.flight.state().rpm) >= 0.5, 40.0)  # the displays 3 s after 52 %
+			var on := [-1.0]
+			var displays := func(_i: int):
+				if on[0] < 0.0 and tv.cockpit.power >= 2:
+					on[0] = _shot_t
+					_ev("displays")
+				return on[0] >= 0.0 and _shot_t > on[0] + 1.8 and _card.done.has(id)
+			await _shot("item", what + "; the displays on", Callable(), displays, 8.0)
+			return
+		"engine_gauges":
+			await _look(["anim169"], 18.0)
+			await _shot("item", what, Callable(), Callable(), 2.0)
+			return
+		"flight_controls":
+			await _outside(it, w, fwd, right, up)
+			return
+		"speedbrakes":
+			await _outside(it, w, fwd, right, up)
+			return
+		"canopy":
+			_view(false)
+			var side := func() -> Array:
+				return [w + fwd * 13.0 - right * 2.5 + up * 3.6, w + fwd * 4.0 + up * 2.0, 34.0]
+			await _shot("canopy", what, side, _at(8, _press_ev.bind(KEY_K, "canopy")), 5.0)
+			await fly(tv, 11.0)  # the canopy down (10 s) and locked
+			_view(true)
+			return
+		"ins":
+			# The stored-heading alignment's 90 s in the black, on the fast clock.
+			Engine.time_scale = FAST
+			await _until(func(): return bool(tv.flight.ins_status()[2]), 150.0)
+			Engine.time_scale = 1.0
+	var ctl: Array = it.get("control", [])
+	if ctl.is_empty():
+		ctl = READ.get(id, [])
+	if ctl.is_empty():
+		print("not filmed: %s (read, no control)" % id)
+		return
+	await _look(ctl)
+	if c.is_empty() or _card.done.has(id):
+		await _shot("look", what, Callable(), Callable(), 1.2)
+	else:
+		await _shot("item", what, Callable(), _working.bind(it), 8.0)
+	if not c.is_empty() and not _card.done.has(id):
+		print("item not ticked: %s" % id)
+
+
+## The flight controls' check from outside, ahead of the jet in its shelter (the stick and the rudder cycled: the
+## flaperons, the stabilators and the rudder moving); the speed brakes' at the throttle, its SPD BRK switch (aft open,
+## then forward closed).
+func _outside(it: Dictionary, w: Vector3, fwd: Vector3, right: Vector3, up: Vector3) -> void:
+	if String(it.id) == "flight_controls":
+		_view(false)
+		var cam := func() -> Array: return [w + fwd * 30.0 + right * 6.0 + up * 2.4, w - fwd * 2.0 + up * 1.5, 30.0]
+		var cycle := func(i: int):
+			var k := i / FPS
+			tv.scripted_stick = Vector2(
+				sin(k * PI) if k < 2.0 else 0.0, sin((k - 2.0) * PI) if k >= 2.0 and k < 4.0 else 0.0
+			)
+			tv.scripted_rudder = sin((k - 4.0) * PI) if k >= 4.0 and k < 6.0 else 0.0
+			return false
+		await _shot("item", String(it.en), cam, cycle, 6.3)
+		await _let_go()  # the controls the pilot's again (a scripted stick leaves the SPD BRK switch unread)
+		tv.scripted_rudder = null
+		_view(true)
+		return
+	_body(true)
+	await _close("THROTTLE", 40.0, Vector2(0.0, 0.1))
+	var brakes := func(i: int):
+		if i == 10:
+			tv._command([206, 1, 0])
+		elif i == 70:
+			tv._command([206, 0, 0])
+			tv._command([206, -1, 0])
+		return i > 110 and _card.done.has(it.id)
+	await _shot("item", String(it.en), Callable(), brakes, 6.0)
+
+
+## _film's `each` for an item worked by the pointer: from frame 9, every ACT_EVERY frames the next move it still
+## needs (_act); the shot ends HOLD s after the card ticks it.
+func _working(i: int, it: Dictionary) -> bool:
+	if i == 0:
+		_moves = 0
+		_ticked = -1
+		_release = {}
+	if not _release.is_empty() and i >= int(_release.at):
+		_mouse(String(_release.node), false)
+		_release = {}
+	if _card.done.has(it.id):
+		if _ticked < 0:
+			_ticked = i
+		return _release.is_empty() and i - _ticked >= int(HOLD * FPS)
+	if i >= 9 and (i - 9) % ACT_EVERY == 0 and _release.is_empty() and _moves < 10:
+		_act(it)
+		_moves += 1
+	return false
+
+
+## _film's `each` that waits for the card to tick `it` (a switch the jet moves itself), then `hold` s.
+func _held_till(i: int, it: Dictionary, hold: float) -> bool:
+	if _card.done.has(it.id):
+		if _ticked < 0 or i == 0:
+			_ticked = i
+		return i - _ticked >= int(hold * FPS)
+	_ticked = -1
+	return false
+
+
+## The next move item `it` needs (test_mvp.gd _do_item's, by the pointer): a start-up step's switch, a test switch held
+## at its test position and let go, a switch clicked on to its place, a lit lamp's reset.
+func _act(it: Dictionary) -> void:
+	var c: Dictionary = it.check
+	var ctl: Array = it.get("control", [])
+	match String(c.get("step", "")):
+		"main_power", "starter":
+			_click(String(ctl[0]))
+			if c.step == "starter" and _moves == 0:
+				_ev("jfs")
+			return
+		"avionics":
+			_click(String(ctl[_moves % ctl.size()]))
+			return
+		"ins":
+			_click("INS")
+			return
+	for n in c.get("test", {}):
+		if not _card.seen(n, float(c.test[n])):
+			var r: Dictionary = _card.record(n)
+			if r.get("mode", "") == "push" or r.has("rest"):
+				_mouse(n, true)
+				_release = {"node": n, "at": _frame_i() + 14}
+			else:
+				_click(n)
+			return
+	for n in c.get("set", {}):
+		if not _card.at(n, c.set[n]):
+			_click(n)
+			return
+	if c.has("lamp_off") and not ctl.is_empty():
+		_click(String(ctl[0]))
+	elif c.has("gear") and not ctl.is_empty():
+		_click(String(ctl[0]))
+
+
+func _frame_i() -> int:
+	return int(round(_shot_t * FPS))
+
+
+## A click (press and release) on control `node`, with the game's switch click (a knob such as the INS's moves with
+## none of its own).
+func _click(node: String) -> void:
+	var n: int = tv.sounds.played.size()
+	if _mouse(node, true):
+		_mouse(node, false)
+	if not tv.sounds.played.slice(n).has("SFX_BUTTON/None"):
+		tv.sounds.play("SFX_BUTTON")
+
+
+## The head turned to the middle of controls `nodes` and the lens to take them all in, about LOOK_FILL of the picture's
+## width, at least `hdeg` across (the close-ups never narrower than the cockpit textures stand); the pilot's body off
+## (the arms stand in front of the side consoles).
+func _look(nodes: Array, hdeg := LOOK_MIN_DEG) -> void:
+	var mis: Array = []
+	for n in nodes:
+		var mi: Node3D = tv.cockpit_3d.find_child(String(n), true, false)
+		if mi != null:
+			mis.append(mi)
+	if mis.is_empty():
+		print("no controls %s" % [nodes])
+		return
+	_view(true)
+	_no_hud = true
+	_body(false)
+	var centre := func() -> Vector3:
+		var s := Vector3.ZERO
+		for mi: Node3D in mis:
+			s += _centre(mi)
+		return s / mis.size()
+	_lens(hdeg)
+	await _aim(centre)
+	var cam: Camera3D = tv.cockpit_3d.camera
+	var span := 0.0
+	for mi: Node3D in mis:
+		var d: Vector3 = cam.global_transform.affine_inverse() * _centre(mi)
+		span = maxf(span, absf(rad_to_deg(atan2(d.x, -d.z))))
+	_lens(clampf(2.0 * span / LOOK_FILL, hdeg, 60.0))
+	await frames(3)
+
+
+static func _centre(mi: Node3D) -> Vector3:
+	var m := mi as MeshInstance3D
+	return mi.global_transform * (m.get_aabb().get_center() if m != null else Vector3.ZERO)
+
+
+## The head turned until point `at` (a callable: the head moves the eye) is in the middle of the picture.
+func _aim(at: Callable, off := Vector2.ZERO) -> void:
+	var cam: Camera3D = tv.cockpit_3d.camera
+	var h := Vector2.ZERO
+	for i in 6:
+		tv.views.snap = h
+		await frames(3)
+		var d: Vector3 = cam.global_transform.affine_inverse() * at.call()
+		h += Vector2(-atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+	tv.views.snap = h + off
+	await frames(3)
+
+
+## The tower's call `id` by the radio menu (test_mvp.gd _call): the pilot's call, the tower's answer and the readback
+## queued (the cut lays them in from the PLAY lines after the event).
+func _radio(id: String) -> void:
+	_ctrl(KEY_T)
+	_tap(KEY_1)  # Tower
+	var i: int = tv.addon.shown.find(id)
+	if i < 0:
+		print("no call %s in %s" % [id, tv.addon.shown])
+		tv.addon.set_open(false)
+		return
+	_ev("call_" + id)
+	_tap(KEY_1 + i)
 
 
 ## Ctrl+`k` (the start-up card's step) and the event `kind`.
@@ -337,6 +633,28 @@ func _at(at: int, act: Callable) -> Callable:
 		return false
 
 
+## A left press (`down`) or its release on the 3D cockpit's control `node` where it shows in the picture, as the
+## pointer's (cockpit3d_controls.gd: the switch moves, its command and its click sound); false when it is not there.
+func _mouse(node: String, down: bool) -> bool:
+	var c3d = tv.cockpit_3d
+	var mi: MeshInstance3D = c3d.find_child(node, true, false)
+	if mi == null:
+		print("no control %s" % node)
+		return false
+	var e := InputEventMouseButton.new()
+	e.position = c3d.camera.unproject_position(mi.global_transform * mi.get_aabb().get_center())
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	c3d.clickable._unhandled_input(e)
+	return true
+
+
+## The pointer's light on the control under it taken off the picture (a film has no pointer).
+func _unlit() -> void:
+	if is_instance_valid(tv) and tv.cockpit_3d != null and is_instance_valid(tv.cockpit_3d.clickable._hover):
+		tv.cockpit_3d.clickable._hover.material_overlay = null
+
+
 func _ctrl(k: Key) -> void:
 	var e := InputEventKey.new()
 	e.keycode = k
@@ -368,32 +686,7 @@ func _close(node: String, hdeg: float, off := Vector2.ZERO) -> void:
 		print("no control %s" % node)
 		return
 	_lens(hdeg)
-	var cam: Camera3D = tv.cockpit_3d.camera
-	var at := func() -> Vector3:
-		var m := mi as MeshInstance3D
-		return mi.global_transform * (m.get_aabb().get_center() if m != null else Vector3.ZERO)
-	var h := Vector2.ZERO
-	for i in 6:
-		tv.views.snap = h
-		await frames(3)
-		var d: Vector3 = cam.global_transform.affine_inverse() * at.call()
-		h += Vector2(-atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
-	tv.views.snap = h + off
-	await frames(3)
-
-
-## The tower's call `id` by the radio menu (test_mvp.gd _call), its answer and the readback played out.
-func _call(id: String) -> void:
-	_ctrl(KEY_T)
-	_tap(KEY_1)  # Tower
-	var i: int = tv.addon.shown.find(id)
-	if i < 0:
-		print("no call %s in %s" % [id, tv.addon.shown])
-		tv.addon.set_open(false)
-		return
-	_ev("call_" + id)
-	_tap(KEY_1 + i)
-	await fly(tv, 9.0)
+	await _aim(func() -> Vector3: return _centre(mi), off)
 
 
 func _taxi(path: Array, hdg := INF) -> _Taxi:
@@ -467,6 +760,10 @@ class _Roll:
 	var dir: Vector2
 	var hdg: float
 	var gear_at := INF
+	var rotate_at := INF  # the sim time the rotation began
+	var ground_pitch := -INF  # the most pitch on the wheels (deg)
+	var _pitch := 0.0
+	var _t := INF
 
 	func _init(director, j0: Vector3, rdir: Vector3, h: float) -> void:
 		d = director
@@ -482,8 +779,17 @@ class _Roll:
 		var along := (Vector2(w.x, w.y) - line0).dot(dir)
 		if st.on_ground:
 			tv.scripted_rudder = clampf(_Taxi._err(tv, line0 + dir * (along + 300.0)) / 10.0, -1.0, 1.0)
-			var pull: bool = float(st.speed_kt) > ROTATE_KT and float(st.pitch) < CLIMB_PITCH
-			tv.scripted_stick = Vector2(0, 0.6 if pull else 0.0)
+			var pitch := float(st.pitch)
+			var now: float = tv._sim_time
+			var rate := (pitch - _pitch) / (now - _t) if now > _t else 0.0
+			_pitch = pitch
+			_t = now
+			ground_pitch = maxf(ground_pitch, pitch)
+			if rotate_at == INF and float(st.speed_kt) > ROTATE_KT:
+				rotate_at = now
+			var want := minf(ROTATE_PITCH, (now - rotate_at) * ROTATE_RATE) if rotate_at < INF else 0.0
+			var pull := clampf((want - pitch) * 0.12 - rate * 0.08, -0.2, 0.6) if rotate_at < INF else 0.0
+			tv.scripted_stick = Vector2(0, pull)
 			return
 		if gear_at == INF:
 			gear_at = tv._sim_time + 2.0
