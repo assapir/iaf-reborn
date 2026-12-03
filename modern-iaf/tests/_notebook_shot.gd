@@ -1,7 +1,8 @@
 # Dev helper (not run by tools/test.sh): the pilot's checklist notebook in a real render (modern-iaf/docs/training.md
 # §11): stowed on the right thigh, raised in English and Hebrew, the training ring with the board slid off it, the
 # edge pointer, the RADIO page, the page control (a section's second page, else the last page) and the first
-# start-up's help line, the EMERGENCY tab's pages (emergency). NB_SHOTS picks some (comma-separated names);
+# start-up's help line, the EMERGENCY tab's pages (emergency), the RPM ringed at a lesson's engine step
+# (rpm). NB_SHOTS picks some (comma-separated names);
 # SHOT_LANG=he takes the pictures that have no language of their own in Hebrew (the Hebrew game manual's); NB_MISSION
 # the mission (nevatim_startup: the F-35I).
 #   flock -o ~/.cache/iaf-gpu-bench.lock timeout -k 10 900 tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 \
@@ -55,6 +56,21 @@ func run() -> void:
 		settings().language = _env("SHOT_LANG", "en")
 		kb.board.open("startup", kb._cur_block)
 		if not only.is_empty() and only.all(func(n): return n == "emergency"):
+			return
+	# The RPM ringed at the engine step (training.md §11; NB_SHOTS=rpm with a lesson's NB_MISSION, e.g.
+	# f16i_ground_engine): the card flown to that step, the player's own view; NB_SHOTS=rpm alone stops there.
+	if _want("rpm"):
+		await _call(tv, "startup")
+		await _fly_card(tv, func(it): return it.id != "engine", true)  # by keys: a click can miss under the board
+		Engine.time_scale = 1.0
+		tv.views.snap = Vector2.ZERO
+		await fly(tv, 6.0)  # the F-16s' JFS cranking
+		if tv.addon.plane == "f35i":  # the IPP ready and the display lit (13 s), then ENG to NORM: the RPM rising
+			await fly(tv, 10.0)
+			tv._command([212, 0, 0])
+			await fly(tv, 8.0)
+		await _shot("rpm")
+		if only == ["rpm"]:
 			return
 	if _want("first_training"):
 		kb._help_line()

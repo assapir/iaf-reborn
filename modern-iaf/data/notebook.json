@@ -170,7 +170,15 @@
     "f35i": {"position": [0.145, 0.66, -5.52], "rotation_deg": [-58, 0, 0], "width_m": 0.13}
   },
   "gauges": {
-    "f16": {"engine": {"node": "anim069", "radius_m": 0.021, "label": {"en": "RPM · watch 20 %", "he": "סל\"ד · 20%"}}}
+    "f16": {
+      "starter": {"prop": "engines/engine[0]/n2", "radius_m": 0.021, "label": {"en": "RPM · watch 20 %", "he": "סל\"ד · 20%"}},
+      "engine": {"prop": "engines/engine[0]/n2", "radius_m": 0.021, "label": {"en": "RPM · watch 20 %", "he": "סל\"ד · 20%"}},
+      "main_power_off": {"prop": "engines/engine[0]/n2", "radius_m": 0.021, "label": {"en": "RPM · below 20 %", "he": "סל\"ד · מתחת ל-20%"}}
+    },
+    "f35i": {
+      "engine": {"pcd": [13.5, 7.5], "radius_px": 11.5, "label": {"en": "RPM · watch idle", "he": "סל\"ד · עד סרק"}},
+      "selftest": {"pcd": [13.5, 7.5], "radius_px": 11.5, "label": {"en": "RPM · watch idle", "he": "סל\"ד · עד סרק"}}
+    }
   },
   "sources": {
     "radio.Ramon.APP": "oa_llrm",
@@ -185,7 +193,7 @@
     "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15)",
     "pages.f35i": "inferred",
     "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13",
-    "gauges": "the F-16 model's RPM gauge: anim069, its needle on engines/engine[0]/n2 (f16.json animations); the dial's radius measured on a render (2026-11-15; until then anim067, the NOZ POS gauge above it)"
+    "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",

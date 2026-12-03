@@ -64,6 +64,8 @@ func hint() -> String:
 			if f.start_position("main_power") == 1 and flight.plane != "f35i":
 				return s("nb_hint_batt")
 		"engine":
+			if flight.plane == "f35i":
+				return ""  # the IPP cranks and lights it by itself: no 20 % to wait for
 			if "starter" in flight.done and float(f.state().get("rpm", 0.0)) < 0.2:
 				return s("nb_hint_rpm") % int(float(f.state().get("rpm", 0.0)) * 100.0)
 			if "starter" in flight.done and float(flight.host.throttle) > flight.THROTTLE_OFF:
@@ -757,14 +759,12 @@ func _marks() -> Array:
 			and parts.any(func(e): return c3d.body_covers(e[0].global_transform * e[0].get_aabb().get_center()))
 		)
 	var g: Dictionary = data.get("gauges", {}).get(_family(), {}).get(id, {})
-	var gauge := c3d.find_child(String(g.get("node", "-")), true, false) as Node3D
-	if gauge != null:
-		var meshes := [gauge] if gauge is MeshInstance3D else gauge.find_children("*", "MeshInstance3D", true, false)
-		var mi: Node = meshes.front() if not meshes.is_empty() else null
-		if mi != null:
-			out.append(
-				_mark([[mi, _dial(c3d, gauge, float(g.get("radius_m", 0.0)))]], String(g.label[lang()]), c3d.camera)
-			)
+	var gauge := _gauge(c3d, String(g.get("prop", "")))
+	var dial := _dial(c3d, gauge, float(g.radius_m)) if gauge != null else {}
+	if g.has("pcd") and not c3d._pcd.is_empty():  # a readout on the panoramic display: its circle on the glass
+		out.append(_mark([[c3d._pcd[2], _pcd_dial(c3d, g)]], String(g.label[lang()]), c3d.camera))
+	elif not dial.is_empty():
+		out.append(_mark([[gauge, dial]], String(g.label[lang()]), c3d.camera))
 	return out
 
 
@@ -789,7 +789,7 @@ func _avionic_off(i: int) -> bool:
 
 
 ## A gauge's dial for _mark: its needle `node`'s turning centre and axis (the model's animation, <model>.json) and the
-## dial's radius (m); without an animation the needle's own outline.
+## dial's radius (m); {} without an animation.
 static func _dial(c3d: Node, node: Node3D, radius: float) -> Dictionary:
 	for a in c3d._anims:
 		if a[0] == node and radius > 0.0 and node.get_parent() is Node3D:
@@ -799,6 +799,32 @@ static func _dial(c3d: Node, node: Node3D, radius: float) -> Dictionary:
 			var axis: Vector3 = (parent.basis * Vector3(r.axis[0], r.axis[1], r.axis[2])).normalized()
 			return {"ring": radius, "centre": c, "axis": axis}
 	return {}
+
+
+## The 3D cockpit's needle that reads property `prop` (its animation, <model>.json), null for none. By the property, as
+## the model's node names change when it is rebuilt.
+static func _gauge(c3d: Node, prop: String) -> Node3D:
+	for a in c3d._anims:
+		if prop != "" and String(a[2][0].get("prop", "")) == prop:
+			return a[0]
+	return null
+
+
+## A readout on the panoramic display for _mark, as a dial: gauge record `g`'s `pcd` [x, y] (panel px from the glass's
+## corner, the strip's x as unswapped) and `radius_px`, on the glass's plane (cockpit3d.gd _pcd, its UV frame).
+static func _pcd_dial(c3d: Node, g: Dictionary) -> Dictionary:
+	var e: Array = c3d._pcd
+	var screen: MeshInstance3D = e[2]
+	var rect: Array = c3d.cockpit.layout.PCD.Rect
+	var x: float = e[0].strip_x(float(g.pcd[0]))
+	var r: float = e[0].strip_x(float(g.pcd[0]) + float(g.radius_px)) - x  # narrowed with the strip's group
+	var at := Vector2(x / float(rect[2]), float(g.pcd[1]) / float(rect[3]))
+	var b := screen.global_transform.basis
+	return {
+		"ring": r / float(rect[2]) * (b * e[4]).length(),
+		"centre": screen.global_transform * (e[3] + e[4] * at.x + e[5] * at.y),
+		"axis": (b * e[4].cross(e[5])).normalized(),
+	}
 
 
 ## One mark round parts `parts` ([mesh, its record]): each part's outline on the screen (canvas px), or a pointer at the
@@ -815,7 +841,6 @@ func _mark(parts: Array, text: String, cam: Camera3D) -> Dictionary:
 	var polys := []
 	var names := parts.map(func(e): return String(e[0].name))
 	for e in parts:
-		var mi: MeshInstance3D = e[0]
 		var pts := PackedVector3Array()
 		if e[1].has("centre"):  # a dial: the circle round its needle's centre, in the dial's plane
 			var n: Vector3 = e[1].axis
@@ -825,6 +850,7 @@ func _mark(parts: Array, text: String, cam: Camera3D) -> Dictionary:
 				var t := TAU * j / DIAL_POINTS
 				pts.append(e[1].centre + u * cos(t) + v * sin(t))
 		else:
+			var mi: MeshInstance3D = e[0]
 			if not _points.has(mi.mesh):
 				var seen := {}
 				for p in mi.mesh.get_faces():

@@ -35,6 +35,10 @@ func run() -> void:
 	tv._command([211, 0, 0])  # the JFS: START 2
 	await fly(tv, 2.0)
 	check(hint.call().begins_with(kb.s("nb_hint_rpm").split("%")[0]), "cranking: wait for 20 %% RPM (%s)" % hint.call())
+	var rpm_label: String = kb.data.gauges.f16.engine.label[kb.lang()]
+	check(
+		kb.marks.any(func(m): return m.text == rpm_label), "cranking: the RPM gauge ringed, or pointed at out of view"
+	)
 	await _fly_card(tv, func(it): return it.id != "ins")
 	check(now.call() == "ins", "the card at INS NAV (%s)" % now.call())
 	var aligning := not bool(tv.flight.ins_status()[2])
@@ -61,6 +65,19 @@ func run() -> void:
 	await frames(3)
 	check(not tv.addon.kneeboard.marks.is_empty(), "the take-off lesson rings the card's first open item")
 	tv.addon.result = {"pass": true}  # not flown here: no score (and logged sortie) at the exit
+	# The F-35I's ENG step rings the RPM readout at the panoramic display's strip (the user, 3 Dec: "where do I see RPM").
+	tv = await _start("nevatim_startup")
+	await _call(tv, "startup")
+	Engine.time_scale = 1.0
+	kb = tv.addon.kneeboard
+	await _fly_card(tv, func(it): return it.id != "engine")
+	await frames(3)
+	rpm_label = kb.data.gauges.f35i.engine.label[kb.lang()]
+	check(
+		kb.marks.any(func(m): return m.text == rpm_label and m.parts == ["PCD"]),
+		"F-35I ENG: the PCD's RPM readout ringed"
+	)
+	tv.addon.result = {"pass": true}
 
 
 const SCORE_S := 4

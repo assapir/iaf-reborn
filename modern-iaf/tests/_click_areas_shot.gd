@@ -113,7 +113,11 @@ func _step(tv: Node, kb: Node, id: String, i: int) -> void:
 	var g: Dictionary = kb.data.get("gauges", {}).get(kb._family(), {}).get(
 		String(kb.checklist()[kb._current()].id), {}
 	)
-	var gauge := c3d.find_child(String(g.get("node", "-")), true, false) as MeshInstance3D
+	var needle: Node3D = kb._gauge(c3d, String(g.get("prop", "")))
+	var meshes := [] if needle == null else needle.find_children("*", "MeshInstance3D", true, false)
+	if needle is MeshInstance3D:
+		meshes = [needle]
+	var gauge: MeshInstance3D = meshes.front() if not meshes.is_empty() else null
 	if gauge != null:  # the gauge the step watches, its dial outlined
 		await _aim(tv, gauge)
 		await frames(5)

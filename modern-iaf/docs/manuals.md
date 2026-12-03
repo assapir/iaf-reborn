@@ -526,8 +526,6 @@ Parts:
 - Cross-manual links in macOS Preview: to check on the Mac.
 - The manuals' marks checked against the status data and the code on 2026-11-18: the F-16's CMDS O1, O2 and JMR
   switches only move (`cmds.rs` keeps their state and nothing reads it), so their status is `moves`.
-- The RPM indicator's picture for "Starting engine": the gauge's needle node (`anim069`) has no mesh the shot script
-  can box; the text names its place instead.
 - Found while writing chapter 1, the game's and listed, not changed here: the Manuals screen names the game manual
   "Modern IAF".
 - The Adir's `p_seat` picture is the one taken before `HIDE` (its throttle shows); it is taken again with the next

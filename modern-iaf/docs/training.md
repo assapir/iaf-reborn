@@ -358,7 +358,7 @@ screen").** Each line says the position wanted and how to get there when it is m
 clicks, OFF, BATT, MAIN PWR; the INS: one click to STOR HDG, then two on to NAV), and a wait for a value says WAIT
 before the next action (the JFS's 20 % RPM before the throttle). Under the current step the notebook says what it
 still misses, one line in blue, and the ring's label says the same (`kneeboard.gd` `hint`): at BATT one more click; the
-RPM so far of 20 %; a throttle not at OFF; the AVIONIC POWER switches still off; the INS's seconds left (NORM: its 8
+RPM so far of 20 % and a throttle not at OFF (the F-16s); the AVIONIC POWER switches still off; the INS's seconds left (NORM: its 8
 minutes), then the knob to NAV; with every step done, the F-35I's self test still running. A later step taken while an
 earlier one is open is ticked; the earlier step stays the current one, ringed, with its line of what is missing. The
 INS's 90 s alignment is the INS step, with its countdown; the pass comes at the next score (every 3 s) after the knob
@@ -639,10 +639,19 @@ follows the shape of the current step's switch: the controls of the 3D cockpit t
 (`<model>_controls.json`, the F-16's engine step the throttle grip; its avionics step the AVIONIC POWER switches still
 off, command 219, one fewer at each switch thrown), each its mesh's points projected through the
 cockpit's camera every frame, their convex hull drawn 3 px outside. A step may also watch a gauge (`gauges` in
-`data/notebook.json`: the F-16's RPM gauge for the idle step, labelled "RPM · watch 20 %"): its dial is drawn as the
-ellipse it shows, a circle of `radius_m` round its needle's turning centre in the plane square to the needle's axis
-(the model's animation, `f16.json`; the user, 2026-11-15: "smaller circles around the thing … on the exact shape
-of the instrument"). A part out of the view (or behind the eye) gets a
+`data/notebook.json`, by the card item's id): its dial is drawn as the ellipse it shows, a circle of `radius_m` round
+its needle's turning centre in the plane square to the needle's axis (the model's animation, `f16.json`; the user,
+2026-11-15: "smaller circles around the thing … on the exact shape of the instrument"). A readout on the F-35I's
+panoramic display (`pcd`: its place in panel px, `radius_px`) is circled the same way on the glass. The RPM is ringed
+while the step waits on it (the user, 2026-12-03: "where do I see RPM gets to 20? it shuold be circled"):
+
+| jet | step (card item) | ringed | label |
+|---|---|---|---|
+| F-16I, F-16D | JFS – START 2 (`starter`), Throttle – IDLE (`engine`) | the RPM gauge (the needle on `engines/engine[0]/n2`), on the engine instruments at the main panel's lower right | "RPM · watch 20 %" |
+| F-16I, F-16D | MAIN PWR – OFF, below 20 % RPM (`main_power_off`) | the RPM gauge | "RPM · below 20 %" |
+| F-35I | ENG – NORM (`engine`), the self test's wait (`selftest`), while the engine runs up to idle | the RPM dial and value at the left end of the panoramic display's top strip | "RPM · watch idle" |
+
+The F-16s' HUD shows no RPM. A part out of the view (or behind the eye) gets a
 pointer at the screen's edge toward it, with the step's line ("▼ Throttle to idle at 20 % RPM"). When the raised
 notebook would cover an outline, it slides down its side to 18 px below it (at least 220 px of it left on the screen),
 else up above it. While the pilot's body covers the ringed switch from the eye (the F-16s' left glove over MAIN PWR)

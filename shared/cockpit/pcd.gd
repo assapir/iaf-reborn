@@ -1010,11 +1010,7 @@ func _draw_fab(g: Rect2) -> void:
 ## and IFF the CNI. A swapped strip draws its left group after the seam, narrowed, and its right group from the glass's
 ## left edge (_draw_fab); the taps follow.
 func _fab_hits(g: Rect2, pw: float, cx: float, rx: float) -> void:
-	var k := minf(1.0, (pw - cx - 13.0) / FAB_LEFT_W)
-	var at := func(x: float) -> float:
-		if not bool(st.bar_swapped):
-			return x
-		return cx + 11.0 + x * k if x < cx else x - (cx + 13.0)
+	var at := func(x: float) -> float: return strip_x(x, pw, cx)
 	_hit(g.position, Rect2(cx - 11.0, 0, 22.0, FAB_H), func(): _do(func(): lay.swap_bar()))
 	var mx: float = at.call(cx + 108.0)
 	_hit(g.position, Rect2(mx, 0, 30.0, FAB_H), func(): _do(func(): lay.popup((mx + 8.0) / pw, "MENU")))
@@ -1035,6 +1031,18 @@ func _fab_hits(g: Rect2, pw: float, cx: float, rx: float) -> void:
 		var x1: float = at.call(float(it[1]))
 		var f: String = it[2]
 		_hit(g.position, Rect2(x0, 0, x1 - x0, FAB_H), func(): _do(func(): lay.popup((x0 + 4.0) / pw, f)))
+
+
+## Strip x `x` (panel px from the glass's left edge, unswapped) where the strip draws it: SWAP moves the left group
+## after the seam, narrowed, and the right group to the glass's left edge (_draw_fab). `pw` the glass's width, `cx` its
+## middle (panel px; default the 3D cockpit's glass).
+func strip_x(x: float, pw := -1.0, cx := -1.0) -> float:
+	if pw < 0.0:
+		pw = float(cockpit.layout.PCD.Rect[2])
+		cx = pw / 2.0
+	if not bool(st.get("bar_swapped", false)):
+		return x
+	return cx + 11.0 + x * minf(1.0, (pw - cx - 13.0) / FAB_LEFT_W) if x < cx else x - (cx + 13.0)
 
 
 func _fs(px: float) -> int:
