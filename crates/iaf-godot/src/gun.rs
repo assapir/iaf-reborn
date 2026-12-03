@@ -71,6 +71,12 @@ impl IafRounds {
         vector3(gun::shot_dir(vec3(nose), vec3(up)))
     }
 
+    /// The shot line `deg` above the nose (Modern IAF's jets: on their gun cross).
+    #[func]
+    fn shot_dir_at(nose: Vector3, up: Vector3, deg: f64) -> Vector3 {
+        vector3(gun::shot_dir_at(vec3(nose), vec3(up), deg))
+    }
+
     /// The gun's lead point on a target at `tgt` (velocity `tgt_vel`) from `own` (velocity `own_vel`), all world
     /// (`Motion::lead_point`: drag and drop with Weapon data Real only).
     #[func]

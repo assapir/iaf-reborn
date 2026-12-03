@@ -123,7 +123,7 @@ func run() -> void:
 		return w.ews.state.get("link", []).any(func(t): return t.key == d[0].key and t.kind == "hostile")
 	check(await _until(linked, 5.0), "the data link lists it as hostile (%s)" % [w.ews.state.get("link", [])])
 
-	# The gun: 200 m behind at 200 m/s, the shot line (IafRounds.shot_dir) on it all through the burst (the jet put
+	# The gun: 200 m behind at 200 m/s, the shot line (shot_line) on it all through the burst (the jet put
 	# back each 0.05 s: nobody flies it, and its nose would rise off the slow drone), the trigger.
 	_tap(KEY_A, true)
 	w.safety_off = true
@@ -134,7 +134,7 @@ func run() -> void:
 			_behind(d[0], 200.0, 200.0)
 			await frames(1)
 			var o: Dictionary = w.own()
-			_put(rt._world_of(d[0]) - w.GunRounds.shot_dir(o.fwd, o.up) * 200.0, float(d[0].heading), 200.0)
+			_put(rt._world_of(d[0]) - w.shot_line(o) * 200.0, float(d[0].heading), 200.0)
 			await fly(tv, 0.05)
 		_press(KEY_TAB, false)
 		await fly(tv, 1.0)

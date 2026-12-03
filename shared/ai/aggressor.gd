@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 	var w = host.get("weapons")
 	if w != null and combat != null:
 		var o: Dictionary = w.own()
-		var line: Vector3 = GunRounds.shot_dir(o.fwd, o.up)
+		var line: Vector3 = w.shot_line(o)
 		var lead: Vector3 = w.gun.lead_point(pw, o.vel, aw, combat._velocity_of(jet))
 		rules.track(delta, {"pos": pw, "line": line, "lead": lead}, aw)
 	var floor_m: float = IafAggressor.floor()

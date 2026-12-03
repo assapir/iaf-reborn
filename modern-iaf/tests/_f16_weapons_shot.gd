@@ -8,8 +8,8 @@
 #   caret with the time to release, then IN RNG;
 # - helmet.png: the Python 5 selected, Drone 1 locked 54° left of the nose and 15° up, the head turned to it: the
 #   helmet's cross, the radar's box and the seeker's diamond on the drone (the helmet's part of the frame);
-# - hud_gun_lock.png: the gun (EEGS) with Drone 1 locked 600 m ahead, the jet pulling: the funnel, the drone in it
-#   under the T-symbol and the 1 g pipper, the range arc and the 9 g pipper.
+# - hud_gun_lock.png: the gun (EEGS) with Drone 1 locked 600 m ahead (SHOT_GUN_M=<m>), the jet pulling: the funnel,
+#   the drone in it under the T-symbol and the 1 g pipper, the TD circle and its range bar, the 9 g pipper.
 # A drone flies where its own flight model is (moving its node does not move it), so the jet is put behind the drone
 # where it flies (`_behind`, as _fcr_shot.gd). SHOT_ONLY=aa takes the last two only; SHOT_DRY=1 runs headless, no
 # pictures.
@@ -215,7 +215,8 @@ func _aa() -> void:
 	_behind(d, 1000.0)
 	await fly(tv, 0.5)
 	locked = await _lock(d)
-	_behind(d, 600.0, 0.0, -90.0)
+	var gun_m := float(OS.get_environment("SHOT_GUN_M")) if OS.get_environment("SHOT_GUN_M") != "" else 600.0
+	_behind(d, gun_m, 0.0, -90.0 * gun_m / 600.0)
 	tv.scripted_stick = Vector2(0.0, 0.5)
 	await fly(tv, 0.8)
 	print("gun lock=", locked and w.radar.has_lock(), " g=", tv.flight.state().get("g"))

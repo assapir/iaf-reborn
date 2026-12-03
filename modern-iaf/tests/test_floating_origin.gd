@@ -164,7 +164,7 @@ func run() -> void:
 			_behind(drone, 200.0, 200.0)
 			await frames(1)
 			var o: Dictionary = w.own()
-			_put(tv.runtime._world_of(drone) - w.GunRounds.shot_dir(o.fwd, o.up) * 200.0, float(drone.heading), 200.0)
+			_put(tv.runtime._world_of(drone) - w.shot_line(o) * 200.0, float(drone.heading), 200.0)
 			await fly(tv, 0.05)
 		_press(KEY_TAB, false)
 		await fly(tv, 1.0)

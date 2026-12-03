@@ -804,9 +804,11 @@ const WINGSPAN_FT: f64 = 35.0;
 const MUZZLE: f64 = 1036.0;
 
 /// The EEGS funnel's centre at range `r_ft` for a load factor `g` (HUD px): where the rounds fired one time of flight
-/// ago are now — the gun line moved by the jet's pitch rate (n − cos φ)·g / V, and gravity — and the funnel's half
-/// width there (the wingspan at that range). The time of flight is Weapon data Real's round (`gun::real_time_of_flight`,
-/// drag at the jet's height), so the funnel and the real rounds agree.
+/// ago are now — the gun line moved by the jet's pitch rate ω = (n − cos φ)·g / V and, banked, its yaw rate
+/// g·sin φ / V (a coordinated turn), the jet carried ½·ω·V·t² off the rounds' line by its turn, and gravity (only
+/// along the jet's up: across it the jet and the rounds fall alike) — and the funnel's half
+/// width there (the wingspan at that range). The time of flight is Weapon data Real's round's to `r_ft` ahead of the
+/// jet (`gun::real_time_to_range`, drag at the jet's height), so the funnel and the real rounds agree.
 fn funnel_at(i: &Input, r_ft: f64, g: f64) -> (P, f64) {
     funnel_at_v(i, r_ft, g, MUZZLE)
 }
@@ -819,11 +821,10 @@ fn funnel_at_v(i: &Input, r_ft: f64, g: f64, muzzle: f64) -> (P, f64) {
     let r = r_ft * FT;
     // Rounded to the microsecond: libm's exp / powf differ in the last bit between platforms, and the HUD snapshot
     // tests hash the drawn floats.
-    let t =
-        (crate::gun::real_time_of_flight(muzzle + v, r, crate::gun::real_drag_k(i.alt_ft * FT)) * 1e6).round() / 1e6;
+    let t = (crate::gun::real_time_to_range(muzzle, v, r, crate::gun::real_drag_k(i.alt_ft * FT)) * 1e6).round() / 1e6;
     let drop = gravity_drop(t, r);
-    let down = (omega * t + drop * roll.cos()).to_degrees();
-    let side = (drop * roll.sin()).to_degrees();
+    let down = (omega * t + 0.5 * omega * v * t * t / r + drop * roll.cos()).to_degrees();
+    let side = -(G * roll.sin() / v * t).to_degrees();
     let half = ((WINGSPAN_FT * FT / 2.0) / r).atan().to_degrees();
     (add(i.gun_cross, (i.deg(side), i.deg(down))), i.deg(half))
 }
@@ -835,12 +836,12 @@ fn funnel(p: &mut Vec<Prim>, i: &Input, max_ft: f64) {
     funnel_v(p, i, max_ft, MUZZLE);
 }
 
-/// `funnel` for a gun of muzzle speed `muzzle` (m/s).
+/// `funnel` for a gun of muzzle speed `muzzle` (m/s), ending where the rounds stop gaining on the jet.
 fn funnel_v(p: &mut Vec<Prim>, i: &Input, max_ft: f64, muzzle: f64) {
     let mut left = Vec::new();
     let mut right = Vec::new();
     let mut r = 600.0;
-    while r <= max_ft {
+    while r <= max_ft.min(reach_ft(i, muzzle)) {
         let (c, half) = funnel_at_v(i, r, i.g, muzzle);
         left.push((c.0 - half, c.1));
         right.push((c.0 + half, c.1));
@@ -851,6 +852,11 @@ fn funnel_v(p: &mut Vec<Prim>, i: &Input, max_ft: f64, muzzle: f64) {
             p.push(line(w[0], w[1]));
         }
     }
+}
+
+/// The farthest the rounds of a gun of muzzle speed `muzzle` get ahead of the jet (ft; `gun::real_reach`).
+fn reach_ft(i: &Input, muzzle: f64) -> f64 {
+    crate::gun::real_reach(muzzle, i.tas_ms.max(50.0), crate::gun::real_drag_k(i.alt_ft * FT)) / FT
 }
 
 /// The angle (rad) a round falls below its line at range `r` after `t` seconds.
@@ -1191,7 +1197,7 @@ mod tests {
 
     #[test]
     fn the_f16_display_is_unchanged() {
-        assert_eq!(f16_frames_hash(), 1_216_368_392_025_057_412, "the F-16 Real HUD changed");
+        assert_eq!(f16_frames_hash(), 2_993_978_057_178_835_178, "the F-16 Real HUD changed");
     }
 
     #[test]
@@ -1223,20 +1229,111 @@ mod tests {
 
     #[test]
     fn the_funnel_and_the_real_rounds_agree() {
-        // Level 1 g at 250 m/s, 10,000 ft, wings level: at 1,000 m the funnel's centre sits where a Weapon data Real
-        // round fired along the gun line passes, within the M61A1's 4 mrad dispersion (GD-OTS).
-        use crate::gun::{Motion, real_time_of_flight};
+        // Level 1 g at 250 m/s, 10,000 ft, wings level: at 300 / 600 / 1,000 m the funnel's centre sits where a Weapon
+        // data Real round fired along the gun line is when it is that far ahead of the jet flying on (seen from the jet
+        // now: EEGS's stream), within 0.5 mr.
+        use crate::gun::Motion;
+        use crate::vec3::Vec3;
         let i = Input { g: 1.0, tas_ms: 250.0, alt_ft: 10_000.0, roll_deg: 0.0, ..input(Jet::F16) };
-        let r = 1000.0;
-        let (c, _) = funnel_at(&i, r / FT, 1.0);
-        let down_deg = (c.1 - i.gun_cross.1) / i.px_per_deg;
         let m = Motion { real_hits: true, velocity_jump: MUZZLE, ..Motion::default() };
-        let p0 = crate::vec3::Vec3::new(0.0, 0.0, 10_000.0 * FT);
-        let f = m.real_flight(0.0, p0, crate::vec3::Vec3::new(0.0, 250.0, 0.0), p0 + crate::vec3::Vec3::NORTH * 2781.0);
-        let pos = m.position(&f, real_time_of_flight(f.s, r, f.k));
-        let round_down_deg = ((p0.z - pos.z) / r).atan().to_degrees();
-        assert!(round_down_deg > 0.3, "{round_down_deg}: the round falls");
-        assert!((down_deg - round_down_deg).abs().to_radians() < 0.004, "funnel {down_deg} vs round {round_down_deg}");
+        let p0 = Vec3::new(0.0, 0.0, 10_000.0 * FT);
+        let vel = Vec3::new(0.0, 250.0, 0.0);
+        let f = m.real_flight(0.0, p0, vel, p0 + Vec3::NORTH * 2781.0);
+        let f = crate::gun::Flight { t_end: f64::INFINITY, ..f };
+        for r in [300.0, 600.0, 1000.0] {
+            let (c, _) = funnel_at(&i, r / FT, 1.0);
+            let down_deg = (c.1 - i.gun_cross.1) / i.px_per_deg;
+            // The time the round is r ahead of the jet (bisection over its first 5 s).
+            let ahead = |t: f64| m.position(&f, t).y - (p0 + vel * t).y;
+            let (mut lo, mut hi) = (0.0, 5.0);
+            for _ in 0..60 {
+                let mid = 0.5 * (lo + hi);
+                if ahead(mid) < r { lo = mid } else { hi = mid }
+            }
+            let jet = p0 + vel * lo;
+            let pos = m.position(&f, lo);
+            let round_down_deg = ((jet.z - pos.z) / r).atan().to_degrees();
+            assert!(round_down_deg > 0.05, "{r} m: {round_down_deg}: the round falls");
+            assert!(
+                (down_deg - round_down_deg).abs().to_radians() < 5e-4,
+                "{r} m: funnel {down_deg} vs {round_down_deg}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_funnel_follows_the_rounds_in_a_turn() {
+        // A 5 g pull at 200 m/s, 10,000 ft, wings level, held: the jet on a circle in the vertical plane turning at
+        // ω = (n − 1)·g / V, its gun line (its nose: AoA left out) turning with it. At 300 / 600 / 900 m ahead of the
+        // jet, the round's place below the gun line now is the funnel's centre there, within the M61A1's 4 mr dispersion
+        // (2.5 mr off at 900 m, 17° down: the small-angle sums). The jet's own ½·ω·V·t² off the rounds' line is
+        // about 2° of it at 900 m.
+        use crate::gun::Motion;
+        use crate::vec3::Vec3;
+        let (v, n) = (200.0, 5.0);
+        let i = Input { g: n, tas_ms: v, alt_ft: 10_000.0, roll_deg: 0.0, ..input(Jet::F16) };
+        let w = (n - 1.0) * G / v;
+        let p0 = Vec3::new(0.0, 0.0, 10_000.0 * FT);
+        let jet = |t: f64| p0 + Vec3::new(0.0, (w * t).sin(), 1.0 - (w * t).cos()) * (v / w);
+        let nose = |t: f64| Vec3::new(0.0, (w * t).cos(), (w * t).sin());
+        let up = |t: f64| Vec3::new(0.0, -(w * t).sin(), (w * t).cos());
+        let m = Motion { real_hits: true, velocity_jump: MUZZLE, ..Motion::default() };
+        let f = m.real_flight(0.0, p0, Vec3::new(0.0, v, 0.0), p0 + Vec3::NORTH * 2781.0);
+        let f = crate::gun::Flight { t_end: f64::INFINITY, ..f };
+        for r in [300.0, 600.0, 900.0] {
+            let (mut lo, mut hi) = (0.0, 5.0);
+            for _ in 0..60 {
+                let mid = 0.5 * (lo + hi);
+                if m.position(&f, mid).distance(jet(mid)) < r { lo = mid } else { hi = mid }
+            }
+            let d = m.position(&f, lo) - jet(lo);
+            let round_down_deg = (-d.dot(up(lo))).atan2(d.dot(nose(lo))).to_degrees();
+            let (c, _) = funnel_at(&i, r / FT, n);
+            let down_deg = (c.1 - i.gun_cross.1) / i.px_per_deg;
+            assert!(round_down_deg > 3.0, "{r} m: {round_down_deg}: the rounds fall behind the turn");
+            assert!(
+                (down_deg - round_down_deg).abs().to_radians() < 4e-3,
+                "{r} m: funnel {down_deg} vs {round_down_deg}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_funnel_follows_the_rounds_in_a_banked_turn() {
+        // A level coordinated turn to the right at 60° of bank (2 g) at 230 m/s, 10,000 ft: the jet on a horizontal
+        // circle, its nose on the circle, its up tilted into the turn. At 300 / 600 / 900 m ahead the round's place
+        // below and right of the gun line now is the funnel's centre there, within the 4 mr dispersion: the rounds
+        // lag outside the turn, toward the high wing.
+        use crate::gun::Motion;
+        use crate::vec3::Vec3;
+        let (v, phi) = (230.0f64, 60f64.to_radians());
+        let i = Input { g: 1.0 / phi.cos(), tas_ms: v, alt_ft: 10_000.0, roll_deg: 60.0, ..input(Jet::F16) };
+        let w = G * phi.tan() / v;
+        let p0 = Vec3::new(0.0, 0.0, 10_000.0 * FT);
+        let rad = v / w;
+        let jet = |t: f64| p0 + Vec3::new(rad * (1.0 - (w * t).cos()), rad * (w * t).sin(), 0.0);
+        let nose = |t: f64| Vec3::new((w * t).sin(), (w * t).cos(), 0.0);
+        let level_right = |t: f64| Vec3::new((w * t).cos(), -(w * t).sin(), 0.0);
+        let up = |t: f64| Vec3::UP * phi.cos() + level_right(t) * phi.sin();
+        let right = |t: f64| level_right(t) * phi.cos() - Vec3::UP * phi.sin();
+        let m = Motion { real_hits: true, velocity_jump: MUZZLE, ..Motion::default() };
+        let f = m.real_flight(0.0, p0, Vec3::new(0.0, v, 0.0), p0 + Vec3::NORTH * 2781.0);
+        let f = crate::gun::Flight { t_end: f64::INFINITY, ..f };
+        for r in [300.0, 600.0, 900.0] {
+            let (mut lo, mut hi) = (0.0, 5.0);
+            for _ in 0..60 {
+                let mid = 0.5 * (lo + hi);
+                if m.position(&f, mid).distance(jet(mid)) < r { lo = mid } else { hi = mid }
+            }
+            let d = m.position(&f, lo) - jet(lo);
+            let along = d.dot(nose(lo));
+            let (down, side) = ((-d.dot(up(lo))).atan2(along).to_degrees(), d.dot(right(lo)).atan2(along).to_degrees());
+            let (c, _) = funnel_at(&i, r / FT, i.g);
+            let (fx, fy) = ((c.0 - i.gun_cross.0) / i.px_per_deg, (c.1 - i.gun_cross.1) / i.px_per_deg);
+            assert!(side < -0.3, "{r} m: {side}: the rounds lag toward the high wing");
+            assert!((fx - side).abs().to_radians() < 4e-3, "{r} m: funnel {fx} right vs the round's {side}");
+            assert!((fy - down).abs().to_radians() < 4e-3, "{r} m: funnel {fy} down vs the round's {down}");
+        }
     }
 
     #[test]

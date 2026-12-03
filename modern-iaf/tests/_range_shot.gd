@@ -129,7 +129,7 @@ func _flight(id: int) -> void:
 		_put(tv, st.position - st.velocity.normalized() * 200.0, st.velocity, float(st.heading))
 		await frames(1)
 		var o: Dictionary = tv.weapons.own()
-		var aim: Vector3 = tv.weapons.GunRounds.shot_dir(o.fwd, o.up)
+		var aim: Vector3 = tv.weapons.shot_line(o)
 		_put(tv, tv.world_to_scene(d1.ent.world - aim * 200.0), d1.state().velocity, float(st.heading))
 		_key(tv, KEY_TAB)
 		await fly(tv, 0.6)

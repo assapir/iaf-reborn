@@ -125,10 +125,10 @@ pub fn fights_on(dist: f64, agl: f64) -> bool {
     dist <= FIGHTS_ON && agl >= FLOOR
 }
 
-/// Whether the gun tracks the other jet: the shooter at `own` with the gun's shot line `gun_line`
-/// (`iaf_avionics::gun::shot_dir`), the target at `tgt` and the gun's lead point on it `lead` (`gun::Motion::lead_point`:
-/// the gun's own rounds, drag and drop only with Weapon data Real), all world (z up). The gun tracks when its line is
-/// within [`TRACK_RAD`] of the lead point inside [`TRACK_RANGE`].
+/// Whether the gun tracks the other jet: the shooter at `own` with the gun's shot line `gun_line` (`player_weapons.gd`
+/// `shot_line`: `iaf_avionics::gun::shot_dir` / `shot_dir_at`), the target at `tgt` and the gun's lead point on it
+/// `lead` (`gun::Motion::lead_point`: the gun's own rounds, drag and drop only with Weapon data Real), all world (z up).
+/// The gun tracks when its line is within [`TRACK_RAD`] of the lead point inside [`TRACK_RANGE`].
 pub fn tracking(own: Vec3, gun_line: Vec3, lead: Vec3, tgt: Vec3) -> bool {
     let range = own.distance(tgt);
     let (Some(line), Some(to)) = (gun_line.try_normalize(), (lead - own).try_normalize()) else { return false };

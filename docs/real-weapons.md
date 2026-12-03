@@ -107,10 +107,24 @@ ends where it has flown the path to its aim point (2,781 m), at its own ballisti
 the real round's point at the original's lead time `_limitDist` / `_limitVel`, and the shot aims down the shot line.
 The AAA and the AI's fixed guns lead their target by the real time of flight and aim above it by the drop
 (`combat.gd`); the AI jets' guns fire down their shot line as the player's. The EEGS
-funnel (real_hud `funnel_at`) takes its time of flight from the same function, so the funnel and the rounds agree:
-test `the_funnel_and_the_real_rounds_agree` (within 4 mrad at 1,000 m); `real_rounds_slow_and_fall_as_the_m56`
-(1,000 m in 1.41 s at sea level from a still jet, against 0.97 s for the 1998 round). Before: the round flew a straight
-line with no gravity (docs/weapons.md §3.4) while the funnel predicted a drop, about 5 m low-side at 1,000 m.
+funnel (real_hud `funnel_at`) shows the rounds where they are now as seen from the jet: its time of flight to a range
+is the time the round takes to get that far ahead of the jet flying on (`gun::real_time_to_range`: the round's path
+less the jet's), longer than the time over the round's own path (at 230 m/s 3,000 m up: 1.37 s to 900 m ahead, against
+0.92 s over 900 m of path). The rounds stop gaining on the jet once they have slowed to its speed (`gun::real_reach`,
+about 1,600 m there), and the funnel ends there. In a turn the funnel adds the jet's own move off the rounds' line,
+½·ω·V·t² (ω the pitch rate); banked, the gun line also yaws into the turn at g·sin φ / V and the rounds lag
+toward the high wing. At 4 g and 900 m the jet's move is about 2°. Tests: `the_funnel_and_the_real_rounds_agree` (within
+0.5 mr at 300 / 600 / 1,000 m), `the_funnel_follows_the_rounds_in_a_turn` (5 g, within the 4 mr dispersion),
+`the_funnel_follows_the_rounds_in_a_banked_turn` (60°, 2 g, within 4 mr), `the_stream_ahead_of_the_jet`;
+`real_rounds_slow_and_fall_as_the_m56` (1,000 m in 1.41 s at sea level
+from a still jet, against 0.97 s for the 1998 round).
+
+Modern IAF's jets fire along their HUD's gun cross: the cockpit's `[HUD] GunElevationDeg` (−0.414°, the cross 5 px
+under the boresight; modern-iaf/docs/cockpit.md) in place of the original's nose 1° up (`player_weapons.gd`
+`shot_line`). Test: modern-iaf/tests/test_gun_aim.gd (the shot line within 1 mr of the cross; a round at 300 / 600 /
+900 m ahead within the 4 mr dispersion of the funnel's centre level, within 8 mr at about 4 g: 0.32° at 900 m, from
+the funnel's small-angle sums and the jet's changing g and speed, which the funnel, reading the present state only,
+leaves out).
 
 - **0.004 · range:** the M61A1 puts 80 % of its rounds inside an 8 mrad circle (diameter)[^gdots], a 4 mrad radius:
   2 m at 500 m, 4 m at 1000 m. The DEFA's dispersion is open; it uses the same value (inferred).

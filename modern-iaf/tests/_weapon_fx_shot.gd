@@ -107,7 +107,7 @@ func _frames(n: int, each: Callable, shots := []) -> void:
 ## A MiG `dist` m down the gun's shot line, on the jet's heading at its speed.
 func _mig_on_gun_line(dist: float) -> Dictionary:
 	var o: Dictionary = tv.weapons.own()
-	var at: Vector3 = o.pos + ClassDB.class_call_static("IafRounds", "shot_dir", o.fwd, o.up) * dist
+	var at: Vector3 = o.pos + tv.weapons.shot_line(o) * dist
 	var st: Dictionary = tv.flight.state()
 	var h := float(st.heading)
 	var fr: Array = _flat(h)

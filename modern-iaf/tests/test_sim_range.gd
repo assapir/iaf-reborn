@@ -131,12 +131,12 @@ func jet(mission: String, unit: String, load: int) -> void:
 	w.safety_off = true
 	var killed := false
 	for attempt in 3:
-		# At its speed, then moved so that the gun's shot line (IafRounds.shot_dir) runs through the drone 200 m out.
+		# At its speed, then moved so that the gun's shot line (shot_line) runs through the drone 200 m out.
 		st = d1.state()
 		_put(tv, st.position - st.velocity.normalized() * 200.0, st.velocity, float(st.heading))
 		await frames(1)
 		var o: Dictionary = w.own()
-		var aim: Vector3 = w.GunRounds.shot_dir(o.fwd, o.up)
+		var aim: Vector3 = w.shot_line(o)
 		var at: Vector3 = d1.ent.world - aim * 200.0
 		_put(tv, tv.world_to_scene(at), d1.state().velocity, float(st.heading))
 		_press(tv, KEY_TAB)

@@ -125,6 +125,7 @@ layout that borrows (`"Shared"`) or names art. The units:
 |---|---|---|---|
 | `BorePositionY` | 16 | 16 | the boresight: the nose, which the 3D camera sees 5.5° over the view's centre (`VIEW_LOOK_DOWN_DEG`): 686.2 · tan 5.5° = 66 px, less the 50; the 3D cockpit looks 12° down (`VIEW_3D_LOOK_DOWN_DEG`), so `view_shift` puts the HUD on the nose |
 | `GunRetPositionY` | 11 | 11 | the gun cross, 5 px (0.4°) under the boresight (inferred, as the F-35I's 2D cockpit) |
+| `GunElevationDeg` | −0.414 | −0.414 | the gun line, degrees above the nose: on the gun cross (atan(61 / 686.2) − atan(66 / 686.2)); the rounds leave along it (`player_weapons.gd` `shot_line`; without the key, the original's 1° up). Moving the cross moves this too: modern-iaf/tests/test_gun_aim.gd checks they agree |
 | `CenterY` | −26 | 16 | the HUD's centre: the F-16s' 3.5° (42 px) under the boresight, the middle of their field; the F-35I's on the boresight |
 | `LeftBorder`, `RightBorder` | 72 (the Barak 58) | 250 | the field's half width: the Sufa's ±6.0°, the Barak's ±4.8°, the F-35I's ±20° (its helmet's 40° field) |
 | `TopBorder`, `BottomBorder` | 66, 67 (the Barak 61, 67) | 184, 184 | the F-16s' field from 2° (the Barak's 1.6°) over the boresight to 9° under it; the F-35I's ±15° (the helmet's 30°) |

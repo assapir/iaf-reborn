@@ -46,6 +46,11 @@ static func shot_dir(nose: Vector3, up: Vector3) -> Vector3:
 	return ClassDB.class_call_static("IafRounds", "shot_dir", nose, up)
 
 
+## The shot line `deg` above the nose (Modern IAF's jets: on their gun cross, the cockpit's [HUD] GunElevationDeg).
+static func shot_dir_at(nose: Vector3, up: Vector3, deg: float) -> Vector3:
+	return ClassDB.class_call_static("IafRounds", "shot_dir_at", nose, up, deg)
+
+
 ## The aim point A: HUD mode 4 (AG gun) leads with gravity; any other mode 2781 m down the shot line.
 func aim_point(p: Vector3, vel: Vector3, d: Vector3, ag_mode: bool) -> Vector3:
 	return _r.aim_point(p, vel, d, ag_mode)

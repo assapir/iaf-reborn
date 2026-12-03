@@ -29,9 +29,10 @@ endless gun.
 
 The rounds fly the shared Weapon data Real ballistics (the sim fixes `weapon_data` "real"): the jet's velocity plus
 the muzzle velocity, the M56's drag (sea-level 3,450 → 1,677 ft/s over 1,000 m, fitted to the GD-OTS chart) scaled
-by the air density, and gravity. The HUD's EEGS funnel reads the same time of flight, so a round passes through the
-funnel's centre at its range. The GAU-22/A's 25 mm round flies the M56's drag (inferred: no public drag figure for
-the PGU-47 / PGU-48). Figures, sources and tests: [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.4.
+by the air density, and gravity. They leave along the HUD's gun cross (the cockpit's `[HUD] GunElevationDeg`), and
+the HUD's EEGS funnel reads the same ballistics, so a round passes through the funnel's centre at its range. The
+GAU-22/A's 25 mm round flies the M56's drag (inferred: no public drag figure for the PGU-47 / PGU-48). Figures,
+sources and tests: [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.4.
 
 ## 2. The gun's and the effects' art
 `iaf-sim own` draws the gun's art and the effects' sprites from formulas (no source image; ours: the gun's in

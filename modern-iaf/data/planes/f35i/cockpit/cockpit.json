@@ -4,6 +4,7 @@
  "HUD": {
   "BorePositionY": 16,
   "GunRetPositionY": 11,
+  "GunElevationDeg": -0.414,
   "CenterY": 16,
   "LeftBorder": 250,
   "RightBorder": 250,

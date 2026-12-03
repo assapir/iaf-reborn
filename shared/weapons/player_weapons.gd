@@ -1588,7 +1588,7 @@ func _gun_shot() -> bool:
 	if not gun.next_free():
 		return false
 	var o := own()
-	var d: Vector3 = GunRounds.shot_dir(o.fwd, o.up)
+	var d: Vector3 = shot_line(o)
 	# Weapon data Real: the round flies the shot line and falls by its own ballistics (no AG lead in the aim).
 	var a: Vector3 = gun.aim_point(o.pos, o.vel, d, hud_mode == 4 and not db.real)
 	var me := _me()
@@ -1610,6 +1610,14 @@ func _gun_shot() -> bool:
 	_gun_k = maxi(before - stores.displayed(9), 1)
 	_burst += _gun_k
 	return true
+
+
+## The player's shot line for `o` (own()): the original's nose 1° up (FUN_00456ff0), or the cockpit's [HUD]
+## GunElevationDeg (Modern IAF's jets: the rounds leave along the HUD's gun cross, docs/real-hud.md "A-A gun").
+func shot_line(o: Dictionary) -> Vector3:
+	var pit = host.get("cockpit")
+	var deg = pit.layout.get("HUD", {}).get("GunElevationDeg") if pit != null else null
+	return GunRounds.shot_dir(o.fwd, o.up) if deg == null else GunRounds.shot_dir_at(o.fwd, o.up, float(deg))
 
 
 func _gun_offset() -> Vector3:
@@ -3439,7 +3447,7 @@ func update(t: float) -> void:
 		agr = ag.target if ag.off else ag.impact  # the pipper's point (delayed: the one under the HUD-edge pipper)
 	elif not radar.real.is_empty() and hud_mode == 4:
 		var o := own()
-		agr = gun.aim_point(o.pos, o.vel, GunRounds.shot_dir(o.fwd, o.up), true)
+		agr = gun.aim_point(o.pos, o.vel, shot_line(o), true)
 	radar.set_agr(agr)
 	radar.update(now)
 	rwr.damaged = _flag(14)
@@ -3620,7 +3628,7 @@ func _publish() -> void:
 	if hud_mode == 3:
 		pip = lcos.offset() * rad_to_deg(1.0) * 12.0  # px from the gun cross
 	elif hud_mode == 4:
-		var d: Vector3 = GunRounds.shot_dir(o.fwd, o.up)
+		var d: Vector3 = shot_line(o)
 		pip = gun.aim_point(o.pos, o.vel, d, true)  # world point, projected by the HUD
 	c.radar = radar_snapshot()
 	c.eo = {

@@ -2844,8 +2844,9 @@ and the BFM lessons' engagements each start from a set-up in the air. Phase 7's 
   (`aggressor::fights_on`), with the mission's aggressor record (`unit`: an F-16I, or the MiG-29A of the enemy types
   lesson) and its stores (`arm`). It flies its set-ups once (`Round::once`): after the last engagement's "knock it
   off" the round is over (`Round::done`), the aggressor stays out of the fight (and shielded) and the player is free.
-  The gun's tracking time counts while both fight and the player's shot line (`gun::shot_dir`) is within 20 mil of
-  the lead point (the aggressor where a round fired now meets it, as the gun's own rounds fly: with Weapon data Real
+  The gun's tracking time counts while both fight and the player's shot line (`player_weapons.gd` `shot_line`,
+  along the gun cross in Modern IAF) is within 20 mil of the lead point (the aggressor where a round fired now meets
+  it, as the gun's own rounds fly: with Weapon data Real
   by the time of flight with drag, raised by the round's drop; otherwise the original straight round,
   `gun::Motion::lead_point`) at 500 to 3,000 ft (`aggressor::tracking`; the window inferred). The recording gets `fight` (on, done), `sim_kill` (by, how) and `engagement`
   (`tracked_s`) for the lesson's grades.

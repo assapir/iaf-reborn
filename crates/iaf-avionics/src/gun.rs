@@ -50,6 +50,41 @@ pub fn real_time_of_flight(s: f64, dist: f64, k: f64) -> f64 {
     if k > 0.0 { (k * dist).exp_m1() / (k * s.max(1.0)) } else { dist / s.max(1.0) }
 }
 
+/// Weapon data Real: the farthest a round fired at `muzzle` (m/s) over a jet flying straight on at `v` gets ahead of
+/// it, with drag `k` (m): the gap grows until the round has slowed to the jet's speed.
+pub fn real_reach(muzzle: f64, v: f64, k: f64) -> f64 {
+    let s = muzzle + v;
+    if k <= 0.0 || v <= 0.0 {
+        return f64::INFINITY;
+    }
+    real_path(s, (s / v - 1.0) / (k * s), k) - v * (s / v - 1.0) / (k * s)
+}
+
+/// Weapon data Real: the time a round fired at `muzzle` (m/s) over a jet flying straight on at `v` takes to get `r` m
+/// ahead of it, with drag `k` (the stream as the jet sees it, EEGS's funnel); beyond `real_reach`, the time it gets
+/// there. The round's own path is longer by the jet's `v`·t, so this is longer than `real_time_of_flight` over `r`.
+pub fn real_time_to_range(muzzle: f64, v: f64, r: f64, k: f64) -> f64 {
+    let s = muzzle + v;
+    if v <= 0.0 {
+        return real_time_of_flight(s, r, k);
+    }
+    let gap = |t: f64| real_path(s, t, k) - v * t;
+    let t_max = if k > 0.0 { (s / v - 1.0) / (k * s) } else { 2.0 * r / muzzle.max(1.0) + 1.0 };
+    if gap(t_max) <= r {
+        return t_max;
+    }
+    let (mut lo, mut hi) = (0.0, t_max);
+    for _ in 0..60 {
+        let mid = 0.5 * (lo + hi);
+        if gap(mid) < r {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
 /// Weapon data Real: the path a round launched at `s` with drag `k` has flown after `t` seconds.
 fn real_path(s: f64, t: f64, k: f64) -> f64 {
     if k > 0.0 { (k * s * t).ln_1p() / k } else { s * t }
@@ -92,7 +127,12 @@ pub fn launch_aim(m: &Motion, p0: Vec3, a: Vec3, no_candidates: bool, terrain: &
 
 /// The shot line (`FUN_00456ff0`): the nose rotated 1° up about the right wing (K = N × U), for the player only.
 pub fn shot_dir(nose: Vec3, up: Vec3) -> Vec3 {
-    nose.cross(up).try_normalize().map_or(nose, |k| nose.rotated(k, GUN_ELEVATION_DEG.to_radians()))
+    shot_dir_at(nose, up, GUN_ELEVATION_DEG)
+}
+
+/// The shot line `deg` above the nose (Modern IAF's jets: on their gun cross, the cockpit's `[HUD] GunElevationDeg`).
+pub fn shot_dir_at(nose: Vec3, up: Vec3, deg: f64) -> Vec3 {
+    nose.cross(up).try_normalize().map_or(nose, |k| nose.rotated(k, deg.to_radians()))
 }
 
 /// Motion data of weapons.ibx (the gun: [WEAPON019], type 565).
@@ -546,6 +586,25 @@ mod tests {
     fn shot_line_is_one_degree_up() {
         let d = shot_dir(Vec3::NORTH, Vec3::UP);
         assert!((d.z - 1f64.to_radians().sin()).abs() < 1e-12 && d.x.abs() < 1e-12);
+        let d = shot_dir_at(Vec3::NORTH, Vec3::UP, -0.4);
+        assert!((d.z + 0.4f64.to_radians().sin()).abs() < 1e-12 && d.x.abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_stream_ahead_of_the_jet() {
+        // A round fired at 1036 m/s over a jet at 230 m/s, 3,000 m up: `r` m ahead of the jet flying on (the round's
+        // path less the jet's) at the time found; longer than the round's own path time over `r`.
+        let k = real_drag_k(3000.0);
+        for r in [150.0, 600.0, 900.0] {
+            let t = real_time_to_range(1036.0, 230.0, r, k);
+            assert!((real_path(1266.0, t, k) - 230.0 * t - r).abs() < 1e-6, "{r} m: {t} s");
+            assert!(t > real_time_of_flight(1266.0, r, k), "{r} m");
+        }
+        // The stream never gets farther ahead than the reach; beyond, the time it gets there.
+        let reach = real_reach(1036.0, 230.0, k);
+        assert!((1500.0..1700.0).contains(&reach), "{reach}");
+        let t = real_time_to_range(1036.0, 230.0, 5000.0, k);
+        assert!((real_path(1266.0, t, k) - 230.0 * t - reach).abs() < 1e-6);
     }
 
     #[test]
