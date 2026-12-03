@@ -562,7 +562,7 @@ own time (`loading:   cockpit cut 213 ms`), and the end (`loading: done at 4199 
 **The watchdog.** The loading must end. The screen opens the crash page (§11) and logs `hang: the loading stopped at
 <step> (<why>); waiting for <what>` (the ground's share, the near nodes still blocked, the height under the jet, the
 scenery, the models left to parse, the views) when:
-- the flight is paused under it (only the player's own pause or menu may pause it);
+- the flight is paused under it (only the player's own pause or menu and the game's quit may pause it);
 - its step and progress do not change for 30 s while frames still run.
 
 A main thread that draws no frame for 30 s gets `hang: no frame for 30 s; loading step <step>, after <sub-step>` from

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs Godot with a real renderer (screenshots, benches) out of the user's way: on macOS as a hidden app that never takes
-# the focus (open -g -j: it renders, no window shows); on Linux under xvfb-run when it is installed, with the desktop's
-# WAYLAND_DISPLAY taken away (else Godot, finding no Vulkan present queue on Xvfb with Intel, opened on the desktop's
-# Wayland: docs/rendering.md §1.5; without it, it renders on the GPU inside Xvfb), else plainly.
+# Runs Godot with a real renderer (screenshots, benches): on macOS as a hidden app that never takes
+# the focus (open -g -j: it renders, no window shows); on Linux under xvfb-run when it is installed, with WAYLAND_DISPLAY
+# unset, else plainly. libwayland then still finds the desktop's wayland-0, so the window shows on the desktop and a
+# close request there quits the run (docs/rendering.md §1.5).
 # VAR=value words before `--` are passed to Godot's environment; the rest are Godot's arguments. --log-file is required:
 # Godot's output goes there (open has no stdout), and the script prints it when Godot exits.
 # The hidden window renders at the size it is given (--resolution); --fullscreen does not resize it. On a Mac with a

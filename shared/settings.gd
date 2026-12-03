@@ -1614,9 +1614,13 @@ func load_ibx(path: String) -> Dictionary:
 ## QUIT_AUDIO_S to drop their playbacks on its next mix (~0.1 s measured): a player that ever played still holds its
 ## playback when the audio server shuts down before the scene, reported as leaked at exit.
 const QUIT_AUDIO_S := 0.15
+## True from the quit's start (the window closed, the menu's Quit): the tree's pause that follows is the quit's, not a
+## hang (modern-iaf/flight/loading_screen.gd's watchdog).
+var quitting := false
 
 
 func quit() -> void:
+	quitting = true
 	await wait_for_loads()
 	_free_sounds()
 	get_tree().paused = true
@@ -1721,6 +1725,7 @@ func _notification(what: int) -> void:
 		if ignore_close:
 			print("close request ignored (Settings.ignore_close)")
 			return
+		print("quit: the window's close request")
 		quit()
 
 

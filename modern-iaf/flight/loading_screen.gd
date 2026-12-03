@@ -152,7 +152,8 @@ func _process(delta: float) -> void:
 
 
 ## The watchdog: a pause under this screen stops the loading for good (the mission card's freeze did, 2026-11-10; the
-## player's own pause, menu, front end and message box are theirs), and so does a step with no progress for STUCK_MS.
+## player's own pause, menu, front end and message box are theirs, and so is the quit's), and so does a step with no
+## progress for STUCK_MS.
 ## Either is logged with what the flight waits for and opens the crash page.
 func _watch(now: int) -> void:
 	var host := get_parent().get_parent() if get_parent() != null else null
@@ -163,7 +164,7 @@ func _watch(now: int) -> void:
 			host.get("paused") or host.get("menu_open") or host.get("fe_overlay") != null or host.get("_msgbox") != null
 		)
 	)
-	if get_tree().paused and players:
+	if (get_tree().paused and players) or Settings.quitting:
 		_moved_at = now
 		return
 	var frozen: bool = get_tree().paused and host != null and host.get("waiting_for_ground") == true

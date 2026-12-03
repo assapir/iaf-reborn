@@ -90,6 +90,20 @@ func run() -> void:
 	check(CrashPage.step_text("odd", he_s) == "odd", "an unknown step as logged")
 	_dismiss()
 
+	# A quit under the loading screen (the window's close request, Settings.quit: quitting, then the tree paused): the
+	# quit's pause, not a hang (2026-12-03: renders closed on the desktop read as Nevatim's loading hung).
+	_fly.start(2012)
+	tv = null
+	while tv == null or tv.get("_loading") == null or tv.get("flight") == null:
+		await process_frame
+		tv = current_scene
+	s.quitting = true
+	paused = true
+	await frames(3)
+	check(not s.crashed and not root.has_node("Crash"), "a quit under the loading screen opens no crash page")
+	s.quitting = false
+	_dismiss()
+
 	# An error logged during the loading (the Mac's cloud textures, 2026-11-11): the crash page once, over the loading,
 	# which stops under it (the tree paused); a second error opens no second page.
 	_fly.start(2012)

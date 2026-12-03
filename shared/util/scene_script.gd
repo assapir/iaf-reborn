@@ -19,6 +19,7 @@ func _initialize() -> void:
 func _quit(code: int) -> void:
 	await settings().wait_for_loads()  # as the game's quit: the flight scene's background load finishes first
 	settings()._free_sounds()  # as the game's quit (Settings.quit): no playback reported leaked at exit
+	settings().quitting = true  # as Settings.quit: the pause below is the quit's
 	paused = true
 	await create_timer(settings().QUIT_AUDIO_S, true, false, true).timeout
 	quit(code)
