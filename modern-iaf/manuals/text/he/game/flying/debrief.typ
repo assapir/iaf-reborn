@@ -83,7 +83,7 @@
 #idx("תחקיר תרגול")#term("תרגול") מתוחקר בשלושה חלקים ממוספרים, לפי סדר התחקיר הצבאי:
 
 + *#scr("db_happened")*: המפה כמו למעלה, וכל תקלה מסומנת בה בעיגול ממוספר במקום שבו קרתה: קודם הסעיפים שקיבלו #scr("grade_below") או #scr("grade_unsat"), אחריהם תקלות הטיסה.
-+ *#scr("db_items")*: שורה לכל סעיף: הסימון (בסעיף שסומן במפה, מספר העיגול), שם הסעיף והערת המדריך מתחתיו, #scr("col_standard"), #scr("col_flown"), #scr("col_gap") ו#scr("col_grade"). הציונים הם #scr("grade_above"), #scr("grade_average"), #scr("grade_below") (בכתום) ו#scr("grade_unsat") (באדום).
++ *#scr("db_items")*: שורה לכל סעיף: הסימון (בסעיף שסומן במפה, מספר העיגול), שם הסעיף והערת המדריכה מתחתיו, #scr("col_standard"), #scr("col_flown"), #scr("col_gap") ו#scr("col_grade"). הציונים הם #scr("grade_above"), #scr("grade_average"), #scr("grade_below") (בכתום) ו#scr("grade_unsat") (באדום).
 + *#scr("db_conclusions")*: ציון התרגול, סיבת הכישלון אם נכשל, ו#scr("next_time") עם עצה לכל סעיף חלש.
 
 #screen("lesson_debrief", [תחקיר של תרגול: גבולי, עם סעיף מתחת לממוצע.])

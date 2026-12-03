@@ -523,7 +523,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -531,7 +531,7 @@
           },
           {
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
               "f35i"
             ]
@@ -588,7 +588,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
               "f16i"
@@ -596,7 +596,7 @@
           },
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
               "f35i"
             ]
@@ -752,7 +752,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -760,7 +760,7 @@
           },
           {
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
               "f35i"
             ]
@@ -802,7 +802,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
               "f16i"
@@ -810,7 +810,7 @@
           },
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
               "f35i"
             ]
@@ -966,7 +966,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -974,7 +974,7 @@
           },
           {
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
               "f35i"
             ]
@@ -1031,7 +1031,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
               "f16i"
@@ -1039,7 +1039,7 @@
           },
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
               "f35i"
             ]
@@ -1195,7 +1195,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -1203,7 +1203,7 @@
           },
           {
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
               "f35i"
             ]
@@ -1264,7 +1264,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
               "f16i"
@@ -1272,7 +1272,7 @@
           },
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
               "f35i"
             ]
@@ -1416,7 +1416,7 @@
         "target": [
           {
             "en": "This flight checks everything from phases 1 to 5. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
-            "he": "בסיום התרגול הזה תדעו להטיס גיחה מלאה לפי כל הנלמד בשלבים 1 עד 5, בלי הנחיות מהמדריך, תוך עמידה בתקן של כל סעיף. הפנקס זמין. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
+            "he": "בסיום התרגול הזה תדעו להטיס גיחה מלאה לפי כל הנלמד בשלבים 1 עד 5, בלי הנחיות מהמדריכה, תוך עמידה בתקן של כל סעיף. הפנקס זמין. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
           }
         ],
         "enemy": [
@@ -1428,7 +1428,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -1436,7 +1436,7 @@
           },
           {
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך ומגדל {base}.",
+            "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
               "f35i"
             ]
@@ -1491,7 +1491,7 @@
           },
           {
             "en": "This is a check ride: the instructor gives no calls in flight. An emergency you have already been taught may come, unannounced.",
-            "he": "זו טיסת מבחן: המדריך לא נותן קריאות בטיסה. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
+            "he": "זו טיסת מבחן: המדריכה לא נותנת קריאות בטיסה. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -1507,7 +1507,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
               "f16i"
@@ -1515,7 +1515,7 @@
           },
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בקשר.",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
               "f35i"
             ]

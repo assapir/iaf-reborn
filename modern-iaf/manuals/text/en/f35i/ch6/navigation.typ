@@ -6,7 +6,7 @@ This section covers how the jet knows where it is, the route and its steerpoints
 
 After the engine start the real pilot starts a self test of the jet's systems with one button, and about 90 seconds later the jet reports itself ready#ayton. The pilot does not align the #term("INS") by hand (inferred).
 
-#in-sim[The 90 seconds start when the battery switch goes to ON (@cold-start).]
+#in-sim[The 90 seconds start when the #term("IPP") switch goes to ON (@cold-start).]
 
 === Steerpoints and the route <nav-route>
 

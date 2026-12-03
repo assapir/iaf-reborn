@@ -217,7 +217,7 @@
       "ON"
      ],
      "does": "Connects the battery: the first of the start's three switch selections.",
-     "sim": "OFF and RESET: no power; the lamps and the display are dark. ON: the lamps come alive and the 90-second self test starts. RESET moves the switch and counts as off."
+     "sim": "OFF and RESET: no power; the lamps and the display are dark. ON: the lamps come alive. RESET moves the switch and counts as off."
     },
     {
      "node": "IPP",
@@ -228,7 +228,7 @@
       "ON"
      ],
      "does": "Starts the IPP, the small turbine that powers the jet on the ground and turns the engine: the second selection.",
-     "sim": "Up to speed 10 seconds after ON; the display lights 3 seconds later on its power. Off during a crank: the crank stops."
+     "sim": "ON starts the 90-second self test. Up to speed 10 seconds after ON; the display lights 3 seconds later on its power. Off during a crank: the crank stops."
     },
     {
      "node": "START",

@@ -44,14 +44,14 @@
               "f16i"
             ],
             "en": "One {jet}, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "{one}. המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."
+            "he": "{one}. המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} tower on the radio.",
-            "he": "F-35I אחד. המדריך בקשר. מגדל {base} בקשר."
+            "he": "F-35I אחד. המדריכה בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -105,8 +105,8 @@
               "main_power",
               "starter"
             ],
-            "en": "BATT to ON, one click: the lamps come alive and the 90 s self test starts. Then IPP to ON, one click: the IPP runs up in 10 s and the display lights 3 s later. The IPP powers the jet without the engine.",
-            "he": "יש להעביר את BATT ל-ON בלחיצה אחת: הנוריות נדלקות והבדיקה העצמית של 90 שניות מתחילה. אחר כך יש להעביר את IPP ל-ON: הוא מאיץ תוך 10 שניות, והתצוגה עולה 3 שניות אחריו. ה-IPP מזין את המטוס בלי המנוע."
+            "en": "BATT to ON, one click: the lamps come alive. Then IPP to ON, one click: the 90 s self test starts, the IPP runs up in 10 s and the display lights 3 s later. The IPP powers the jet without the engine.",
+            "he": "יש להעביר את BATT ל-ON בלחיצה אחת: הנוריות נדלקות. אחר כך יש להעביר את IPP ל-ON: הבדיקה העצמית של 90 שניות מתחילה, וה-IPP מאיץ תוך 10 שניות, והתצוגה עולה 3 שניות אחריו. ה-IPP מזין את המטוס בלי המנוע."
           },
           {
             "jets": [
@@ -148,14 +148,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך באינטרקום."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה באינטרקום."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך בקשר, בתדר המגדל."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
           }
         ]
       },
@@ -218,8 +218,8 @@
           "en": "HMD – AUTO or DAY; brightness set",
           "he": "HMD – ‏AUTO או DAY; כיוון בהירות",
           "wait": {
-            "en": "the self test, 90 s from BATT",
-            "he": "בדיקה עצמית, 90 שנ' מ-BATT"
+            "en": "the self test, 90 s from IPP",
+            "he": "בדיקה עצמית, 90 שנ' מ-IPP"
           }
         },
         {
@@ -340,8 +340,8 @@
           ],
           "lines": [
             {
-              "en": "We've got the battery, and the self test is running. Next we'll start the IPP: it gives us power without the engine.",
-              "he": "המצבר עובד, והבדיקה העצמית רצה. עכשיו נפעיל את ה-IPP: הוא מספק חשמל גם כשהמנוע כבוי."
+              "en": "We've got the battery. Next we'll start the IPP: it gives us power without the engine.",
+              "he": "המצבר עובד. עכשיו נפעיל את ה-IPP: הוא מספק חשמל גם כשהמנוע כבוי."
             }
           ]
         },
@@ -496,14 +496,14 @@
               "f16i"
             ],
             "en": "One {jet}, with the instructor in the back seat on the intercom. {base} ground and tower on the radio.",
-            "he": "{one}. המדריך במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
+            "he": "{one}. המדריכה במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
-            "he": "F-35I אחד. המדריך בקשר. קרקע ומגדל {base} בקשר."
+            "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -572,8 +572,8 @@
               "main_power",
               "starter"
             ],
-            "en": "BEFORE STARTING ENGINE, from the top of the card, as in lesson 1.1. Then BATT to ON: the 90 s self test starts. IPP to ON: it runs up in 10 s.",
-            "he": "יש לעבור על BEFORE STARTING ENGINE מראש הכרטיס, כמו בתרגול 1.1, ואחר כך להעביר את BATT ל-ON: הבדיקה העצמית של 90 שניות מתחילה. אז יש להעביר את IPP ל-ON: הוא מאיץ תוך 10 שניות."
+            "en": "BEFORE STARTING ENGINE, from the top of the card, as in lesson 1.1. Then BATT to ON. IPP to ON: the 90 s self test starts, and the IPP runs up in 10 s.",
+            "he": "יש לעבור על BEFORE STARTING ENGINE מראש הכרטיס, כמו בתרגול 1.1, ואחר כך להעביר את BATT ל-ON. אז יש להעביר את IPP ל-ON: הבדיקה העצמית של 90 שניות מתחילה, וה-IPP מאיץ תוך 10 שניות."
           },
           {
             "jets": [
@@ -624,14 +624,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך באינטרקום."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה באינטרקום."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך בקשר, בתדר המגדל."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
           }
         ]
       },
@@ -942,8 +942,8 @@
           ],
           "lines": [
             {
-              "en": "We've got the battery, and the self test is running. Now the IPP: it powers us and it starts the engine.",
-              "he": "המצבר עובד, והבדיקה העצמית רצה. עכשיו ה-IPP: הוא מספק חשמל, והוא גם מתניע את המנוע."
+              "en": "We've got the battery. Now the IPP: it powers us and it starts the engine.",
+              "he": "המצבר עובד. עכשיו ה-IPP: הוא מספק חשמל, והוא גם מתניע את המנוע."
             }
           ]
         },
@@ -1098,14 +1098,14 @@
               "f16i"
             ],
             "en": "One {jet}, with the instructor in the back seat on the intercom. {base} ground and tower on the radio.",
-            "he": "{one}. המדריך במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
+            "he": "{one}. המדריכה במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
-            "he": "F-35I אחד. המדריך בקשר. קרקע ומגדל {base} בקשר."
+            "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -1178,14 +1178,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך באינטרקום."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה באינטרקום."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך בקשר, בתדר המגדל."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
           }
         ]
       },
@@ -1393,14 +1393,14 @@
               "f16i"
             ],
             "en": "One {jet}, with the instructor in the back seat on the intercom. {base} ground and tower on the radio.",
-            "he": "{one}. המדריך במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
+            "he": "{one}. המדריכה במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
-            "he": "F-35I אחד. המדריך בקשר. קרקע ומגדל {base} בקשר."
+            "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -1481,14 +1481,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך באינטרקום."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה באינטרקום."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך בקשר, בתדר המגדל."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
           }
         ]
       },
@@ -1735,14 +1735,14 @@
               "f16i"
             ],
             "en": "One {jet}, with the instructor in the back seat on the intercom. {base} ground and tower on the radio.",
-            "he": "{one}. המדריך במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
+            "he": "{one}. המדריכה במושב האחורי, באינטרקום. קרקע ומגדל {base} בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
-            "he": "F-35I אחד. המדריך בקשר. קרקע ומגדל {base} בקשר."
+            "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -1755,7 +1755,7 @@
           {
             "at": "start",
             "en": "The instructor gives no calls and the switches are not marked: the notebook ({key:118}) is yours as always.",
-            "he": "בטיסת המבחן המדריך לא נותן הוראות והמתגים לא מסומנים; הפנקס ({key:118}) זמין כרגיל."
+            "he": "בטיסת המבחן המדריכה לא נותנת הוראות והמתגים לא מסומנים; הפנקס ({key:118}) זמין כרגיל."
           },
           {
             "en": "The tower: request start-up, then the start-up by the checklist up to BEFORE TAXI. The tower again: request taxi, then taxi to the holding point of runway {runway}.",
@@ -1795,14 +1795,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך באינטרקום."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה באינטרקום."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריך בקשר, בתדר המגדל."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
           }
         ]
       },

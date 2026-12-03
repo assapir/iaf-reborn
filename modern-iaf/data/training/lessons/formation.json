@@ -33,14 +33,14 @@
        "f16i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."
+      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
-      "he": "שני F-35I: כידון 1-1, המדריך, מוביל; כידון 1-2, אתם. מגדל {base} בקשר."
+      "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -95,14 +95,14 @@
        "f16i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריך באינטרקום."
+      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
-      "he": "אות קריאה כידון 1: המדריך מוביל, כידון 1-1; אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
+      "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
      }
     ]
    },
@@ -304,14 +304,14 @@
        "f16i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."
+      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
-      "he": "שני F-35I: כידון 1-1, המדריך, מוביל; כידון 1-2, אתם. מגדל {base} בקשר."
+      "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -364,14 +364,14 @@
        "f16i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריך באינטרקום."
+      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
-      "he": "אות קריאה כידון 1: המדריך מוביל, כידון 1-1; אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
+      "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
      }
     ]
    },
@@ -532,14 +532,14 @@
        "f16i"
       ],
       "en": "Two {jet}: Kidon 1-1, yours, the lead, with the instructor in the back seat on the intercom; Kidon 1-2, your wingman, in the next shelter. {base} tower on the radio.",
-      "he": "שני {jet}: כידון 1-1, אתם, מוביל, המדריך במושב האחורי, באינטרקום; כידון 1-2, מספר 2, בדת\"ק הסמוך. מגדל {base} בקשר."
+      "he": "שני {jet}: כידון 1-1, אתם, מוביל, המדריכה במושב האחורי, באינטרקום; כידון 1-2, מספר 2, בדת\"ק הסמוך. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Two F-35I: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, flies as your wingman. {base} tower on the radio.",
-      "he": "שני F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריך, מספר 2. מגדל {base} בקשר."
+      "he": "שני F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -584,14 +584,14 @@
        "f16i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1. You talk to the tower for the whole flight; your wingmen answer \"Kidon 1-2\" and so on. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}). The instructor on the intercom.",
-      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריך באינטרקום."
+      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריכה באינטרקום."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1; the instructor flies as Kidon 1-2. You talk to the tower for the whole flight. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}).",
-      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריך כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
+      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריכה כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
      }
     ]
    },
@@ -798,14 +798,14 @@
        "f16i"
       ],
       "en": "Four {jet}: Kidon 1-1, yours, the lead, with the instructor in the back seat on the intercom; Kidon 1-2 your wingman; Kidon 1-3 leads the second pair with Kidon 1-4 on it, in the next shelters. {base} tower on the radio.",
-      "he": "ארבעה {jet}: כידון 1-1, אתם, מוביל, המדריך במושב האחורי, באינטרקום; כידון 1-2, מספר 2; כידון 1-3 מוביל את הזוג השני, כידון 1-4 עליו; בדת\"קים הסמוכים. מגדל {base} בקשר."
+      "he": "ארבעה {jet}: כידון 1-1, אתם, מוביל, המדריכה במושב האחורי, באינטרקום; כידון 1-2, מספר 2; כידון 1-3 מוביל את הזוג השני, כידון 1-4 עליו; בדת\"קים הסמוכים. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Four F-35I: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, your wingman; Kidon 1-3 and 1-4 the second pair, in the next shelters. {base} tower on the radio.",
-      "he": "ארבעה F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריך, מספר 2; כידון 1-3 ו-1-4, הזוג השני, בדת\"קים הסמוכים. מגדל {base} בקשר."
+      "he": "ארבעה F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2; כידון 1-3 ו-1-4, הזוג השני, בדת\"קים הסמוכים. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -851,14 +851,14 @@
        "f16i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1. You talk to the tower for the whole flight; your wingmen answer \"Kidon 1-2\" and so on. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}). The instructor on the intercom.",
-      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריך באינטרקום."
+      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריכה באינטרקום."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1; the instructor flies as Kidon 1-2. You talk to the tower for the whole flight. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}).",
-      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריך כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
+      "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריכה כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
      }
     ]
    },
@@ -1054,14 +1054,14 @@
        "f16i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."
+      "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
-      "he": "שני F-35I: כידון 1-1, המדריך, מוביל; כידון 1-2, אתם. מגדל {base} בקשר."
+      "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -1120,14 +1120,14 @@
        "f16i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
-      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריך באינטרקום."
+      "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
-      "he": "אות קריאה כידון 1: המדריך מוביל, כידון 1-1; אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
+      "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
      }
     ]
    },
@@ -1333,14 +1333,14 @@
        "f16i"
       ],
       "en": "Four {jet}: Kidon 1-1 leads with Kidon 1-2; Kidon 1-3, yours, with the instructor in the back seat, leads the second pair with Kidon 1-4 on your wing. {base} tower on the radio.",
-      "he": "ארבעה {jet}: כידון 1-1 מוביל, כידון 1-2 עליו; כידון 1-3, אתם, המדריך במושב האחורי, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
+      "he": "ארבעה {jet}: כידון 1-1 מוביל, כידון 1-2 עליו; כידון 1-3, אתם, המדריכה במושב האחורי, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
      },
      {
       "jets": [
        "f35i"
       ],
       "en": "Four F-35I: the instructor leads as Kidon 1-1 with Kidon 1-2; Kidon 1-3, yours, leads the second pair with Kidon 1-4 on your wing. {base} tower on the radio.",
-      "he": "ארבעה F-35I: כידון 1-1, המדריך, מוביל, כידון 1-2 עליו; כידון 1-3, אתם, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
+      "he": "ארבעה F-35I: כידון 1-1, המדריכה, מובילה, כידון 1-2 עליה; כידון 1-3, אתם, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -1378,7 +1378,7 @@
      },
      {
       "en": "No calls from the instructor on this flight, and no switch highlights: the notebook is open to you.",
-      "he": "בטיסה הזאת אין קריאות מהמדריך ואין הדגשת מתגים; הפנקס זמין."
+      "he": "בטיסה הזאת אין קריאות מהמדריכה ואין הדגשת מתגים; הפנקס זמין."
      }
     ],
     "signal": [

@@ -40,7 +40,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -48,7 +48,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -143,7 +143,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -151,7 +151,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]
@@ -376,7 +376,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -384,7 +384,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -483,7 +483,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -491,7 +491,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]
@@ -716,7 +716,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -724,7 +724,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -802,7 +802,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -810,7 +810,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]
@@ -1068,7 +1068,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -1076,7 +1076,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -1171,7 +1171,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -1179,7 +1179,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]
@@ -1465,7 +1465,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -1473,7 +1473,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -1587,7 +1587,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -1595,7 +1595,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]
@@ -1843,7 +1843,7 @@
         "our_forces": [
           {
             "en": "One {jet}, Kidon 1, with the instructor in the back seat, silent until the debrief. {base} ground and tower on the radio.",
-            "he": "כידון 1, {jet}; המדריך במושב האחורי, שותק עד התחקיר. קרקע ומגדל {base} בקשר.",
+            "he": "כידון 1, {jet}; המדריכה במושב האחורי, שותקת עד התחקיר. קרקע ומגדל {base} בקשר.",
             "jets": [
               "f16d",
               "f16i"
@@ -1851,7 +1851,7 @@
           },
           {
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which follows you and says nothing until the debrief. {base} ground and tower on the radio.",
-            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שעוקב אחריכם ולא מדבר עד התחקיר. קרקע ומגדל {base} בקשר.",
+            "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שעוקבת אחריכם ולא מדברת עד התחקיר. קרקע ומגדל {base} בקשר.",
             "jets": [
               "f35i"
             ]
@@ -1915,7 +1915,7 @@
         "signal": [
           {
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך באינטרקום. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f16d",
               "f16i"
@@ -1923,7 +1923,7 @@
           },
           {
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\".",
+            "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\".",
             "jets": [
               "f35i"
             ]

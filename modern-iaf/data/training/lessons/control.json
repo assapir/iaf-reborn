@@ -569,14 +569,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
-            "he": "כידון 1: {jet}, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+            "he": "כידון 1: {jet}, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
-            "he": "כידון 1: אדיר. כידון 2: אדיר המדריך, מצטרף אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+            "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           }
         ],
         "weather_area": [
@@ -639,14 +639,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אותות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."
+            "he": "אותות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -896,14 +896,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
-            "he": "כידון 1: {jet}, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+            "he": "כידון 1: {jet}, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
-            "he": "כידון 1: אדיר. כידון 2: אדיר המדריך, מצטרף אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+            "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           }
         ],
         "weather_area": [
@@ -967,14 +967,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אותות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."
+            "he": "אותות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1229,14 +1229,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: {jet}, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: {jet}, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: אדיר. כידון 2: אדיר המדריך, מצטרף אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -1328,14 +1328,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אותות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."
+            "he": "אותות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1647,14 +1647,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: {jet}, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: {jet}, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: אדיר. כידון 2: אדיר המדריך, מצטרף אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -1761,14 +1761,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אותות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."
+            "he": "אותות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2064,7 +2064,7 @@
         "target": [
           {
             "en": "This flight checks everything from phases 1 to 6 but the formation phase's. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
-            "he": "בסיום התרגול הזה תדעו לבצע את שלבים 1 עד 6, מלבד שלב המבנים, ללא עזרה, תוך עמידה בגבולות של כל תרגול. המדריך לא נותן הנחיות בטיסה, הפנקס זמין, וחירום אחד שכבר נלמד עלול להגיע בלי הודעה."
+            "he": "בסיום התרגול הזה תדעו לבצע את שלבים 1 עד 6, מלבד שלב המבנים, ללא עזרה, תוך עמידה בגבולות של כל תרגול. המדריכה לא נותנת הנחיות בטיסה, הפנקס זמין, וחירום אחד שכבר נלמד עלול להגיע בלי הודעה."
           }
         ],
         "enemy": [
@@ -2080,14 +2080,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: {jet}, המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: {jet}, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
-            "he": "כידון 1: אדיר. כידון 2: אדיר המדריך, מצטרף אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+            "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -2150,14 +2150,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, on the radio menu's AWACS page ({key:47:3}). The tanker: Gideon, on the radio menu's Tanker page ({key:47:4}) once it is in the air. The instructor on the tower's frequency. Code word: \"knock it off\".",
-            "he": "אותות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."
+            "he": "אותות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: תדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, בדף ה-AWACS בתפריט הקשר ({key:47:3}). מטוס תדלוק: גדעון, בדף מטוס התדלוק בתפריט הקשר ({key:47:4}), מרגע שהוא באוויר. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
           }
         ]
       },

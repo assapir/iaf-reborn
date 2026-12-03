@@ -968,7 +968,7 @@ mod tests {
     fn the_f35_ipp_sequence() {
         let (faults, av) = keys(&IPP, &[("main_power", 1.0), ("starter", 1.0), ("engine", 11.0)]);
         assert!(faults.is_empty(), "{faults:?}");
-        assert!((av.unwrap() - 92.0).abs() < 0.2, "the self test 90 s after the battery: {av:?}");
+        assert!((av.unwrap() - 92.0).abs() < 0.2, "the self test 90 s after the IPP: {av:?}");
         assert_eq!(keys(&IPP, &[("main_power", 1.0), ("engine", 1.0)]).0, ["no_ipp"]);
         assert_eq!(keys(&IPP, &[("main_power", 1.0), ("starter", 1.0), ("engine", 2.0)]).0, ["ipp_not_ready"]);
         // Lesson 1.1: the battery and the IPP alone bring the displays and, after the self test, the avionics up.

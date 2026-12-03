@@ -1243,14 +1243,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -1343,14 +1343,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1575,14 +1575,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -1692,14 +1692,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1917,14 +1917,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -2055,14 +2055,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2289,14 +2289,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -2411,14 +2411,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2646,14 +2646,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -2775,14 +2775,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2996,14 +2996,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -3129,14 +3129,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -3349,7 +3349,7 @@
         "target": [
           {
             "en": "This flight checks everything from phases 1 to 7. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
-            "he": "בסיום התרגול הזה תדעו להטיס גיחה מלאה לפי כל הנלמד בשלבים 1 עד 7, בלי הנחיות מהמדריך, תוך עמידה בתקן של כל סעיף. הפנקס זמין. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
+            "he": "בסיום התרגול הזה תדעו להטיס גיחה מלאה לפי כל הנלמד בשלבים 1 עד 7, בלי הנחיות מהמדריכה, תוך עמידה בתקן של כל סעיף. הפנקס זמין. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
           }
         ],
         "enemy": [
@@ -3365,14 +3365,14 @@
               "f16i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}, המדריך במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower and Eitam, the controller, on the radio.",
-            "he": "כידון 1, {jet}. בקשר: המדריך, מגדל {base} ועיטם (בקר)."
+            "he": "כידון 1, {jet}. בקשר: המדריכה, מגדל {base} ועיטם (בקר)."
           }
         ],
         "weather_area": [
@@ -3467,14 +3467,14 @@
               "f16i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the intercom. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך באינטרקום. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
-            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריך בקשר. מילת קוד: \"סיום קרב\"."
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },

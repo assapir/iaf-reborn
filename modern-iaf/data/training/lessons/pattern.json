@@ -25,8 +25,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The turns are flown over the field at 10,000 ft, within 10 NM.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הפניות מעל הבסיס, 10,000 רגל, עד 10 מייל."}
@@ -46,8 +46,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -114,8 +114,8 @@
       "missions": {"f16d": "f16d_pattern_overhead", "f16i": "f16i_pattern_overhead", "f35i": "f35i_pattern_overhead"},
       "briefing": {
         "mission": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet} from {base}, runway {runway}, by day. The instructor flies one overhead pattern and lands. Then you take off again and fly the pattern to a full stop.", "he": "{jet}, {base}, מסלול {runway}, יום. הקפה עם שבירה: הראשונה על המדריך, עד נחיתה. אחר כך המראה נוספת והקפה שלכם עד עצירה."},
-          {"jets": ["f35i"], "en": "Two F-35I from {base}, runway {runway}, by day. The instructor leads one overhead pattern; you follow it through the break and land behind the lead to a full stop.", "he": "שני F-35I, {base}, מסלול {runway}, יום. המדריך מוביל הקפה עם שבירה; אתם אחריו בשבירה ובנחיתה, עד עצירה."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet} from {base}, runway {runway}, by day. The instructor flies one overhead pattern and lands. Then you take off again and fly the pattern to a full stop.", "he": "{jet}, {base}, מסלול {runway}, יום. הקפה עם שבירה: הראשונה על המדריכה, עד נחיתה. אחר כך המראה נוספת והקפה שלכם עד עצירה."},
+          {"jets": ["f35i"], "en": "Two F-35I from {base}, runway {runway}, by day. The instructor leads one overhead pattern; you follow it through the break and land behind the lead to a full stop.", "he": "שני F-35I, {base}, מסלול {runway}, יום. המדריכה מובילה הקפה עם שבירה; אתם אחריה בשבירה ובנחיתה, עד עצירה."}
         ],
         "target": [
           {"en": "After this lesson you can fly the overhead break and land in the touchdown zone.", "he": "בסיום התרגול הזה תדעו לטוס הקפה עם שבירה ולנחות, תוך החזקת גובה ההקפה וזווית ההתקפה בסופית ונגיעה באזור הנגיעה."}
@@ -124,8 +124,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The pattern is {circuit}, within 5 NM of the field.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הקפה {circuit}, עד 5 מייל מהבסיס."}
@@ -134,8 +134,8 @@
           {"at": "start", "en": "Start-up and taxi as taught in phase 1, with the checklist ({key:118}): the tower for the start-up, the taxi and the line-up, runway {runway}.", "he": "יש להתניע ולהסיע כמו בשלב 1, לפי הבד\"ח ({key:118}), ולבקש מהמגדל אישור להתנעה, להסעה ולכניסה למסלול {runway}."},
           {"jets": ["f16d", "f16i"], "at": "lineup", "en": "Take-off at military power: rotate 10 kt below the take-off speed, the nose 8° to 12° up; gear up once climbing, below 300 kt. Stay on the centreline.", "he": "יש להמריא בדחף צבאי, להרים אף 10 קשר לפני מהירות ההמראה ל-8° עד 12°, ולאסוף כן בטיפוס, מתחת ל-300 קשר. יש להישאר על קו המרכז."},
           {"jets": ["f35i"], "at": "lineup", "en": "Take-off at military power: rotate 10 kt below the take-off speed, the nose 8° to 10° up; gear up once climbing, below 300 kt. Stay on the centreline.", "he": "יש להמריא בדחף צבאי, להרים אף 10 קשר לפני מהירות ההמראה ל-8° עד 10°, ולאסוף כן בטיפוס, מתחת ל-300 קשר. יש להישאר על קו המרכז."},
-          {"jets": ["f16d", "f16i"], "en": "Climb on the runway heading and turn back to the initial. The instructor says \"my controls\" there and flies the pattern and the landing: watch the stick and the throttle. On the runway: \"your controls\".", "he": "יש לטפס בכיוון המסלול ולחזור לנקודת הכניסה. שם המדריך אומר \"אני לוקחת\" ומטיס את ההקפה והנחיתה; יש לעקוב אחרי הסטיק והמצערת. על המסלול המדריך מחזיר את השליטה."},
-          {"jets": ["f35i"], "en": "After the take-off the instructor joins on your left. At the initial: \"follow me\". Stay 2,000 ft behind the lead through the break and the downwind.", "he": "אחרי ההמראה המדריך מצטרף משמאל, ובנקודת הכניסה אומר \"אחריי\". יש להישאר 2,000 רגל מאחורי המוביל בשבירה ובצלע עם הרוח."},
+          {"jets": ["f16d", "f16i"], "en": "Climb on the runway heading and turn back to the initial. The instructor says \"my controls\" there and flies the pattern and the landing: watch the stick and the throttle. On the runway: \"your controls\".", "he": "יש לטפס בכיוון המסלול ולחזור לנקודת הכניסה. שם המדריכה אומרת \"אני לוקחת\" ומטיסה את ההקפה והנחיתה; יש לעקוב אחרי הסטיק והמצערת. על המסלול המדריכה מחזירה את השליטה."},
+          {"jets": ["f35i"], "en": "After the take-off the instructor joins on your left. At the initial: \"follow me\". Stay 2,000 ft behind the lead through the break and the downwind.", "he": "אחרי ההמראה המדריכה מצטרפת משמאל, ובנקודת הכניסה אומרת \"אחריי\". יש להישאר 2,000 רגל מאחורי המובילה בשבירה ובצלע עם הרוח."},
           {"jets": ["f16d", "f16i"], "en": "Taxi to the end of runway {runway}, take off again and fly to the initial.", "he": "יש להסיע לתחילת מסלול {runway}, להמריא שוב ולטוס לנקודת הכניסה."},
           {"diagram": "overhead", "en": "The overhead pattern: the initial 5 NM out on the runway heading, 1,500 ft above the field, 300 kt. Call the tower. Over the touchdown zone, the break: a level turn of 180° to the {turn}, 4 to 5 G, the throttle back.", "he": "יש להיכנס להקפה 5 מייל בחוץ בכיוון המסלול, 1,500 רגל מעל הבסיס, 300 קשר, ולקרוא למגדל. מעל אזור הנגיעה יש לשבור 180° {turn}, אופקית, ב-4 עד 5 G, ולהוריד מצערת."},
           {"en": "The downwind 1 NM abeam, descending to the perch, 800 ft above the field abeam the touchdown point: below 300 kt gear down, three green, the before-landing checks.", "he": "עם הרוח, מייל מהצד, יש לרדת לנקודת הפנייה, 800 רגל מעל הבסיס מול נקודת הנגיעה; מתחת ל-300 קשר להוריד כן, לוודא שלושה ירוקים ולבצע בדיקות לפני נחיתה."},
@@ -148,8 +148,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -166,7 +166,7 @@
         {
           "jets": ["f16d", "f16i"],
           "en": "Initial: the instructor's pattern; watch",
-          "he": "בנקודת הכניסה יש לעקוב אחרי ההקפה של המדריך",
+          "he": "בנקודת הכניסה יש לעקוב אחרי ההקפה של המדריכה",
           "wait": {"en": "\"your controls\" on the runway", "he": "החזרת השליטה על המסלול"}
         },
         {"jets": ["f16d", "f16i"], "en": "Take off again; to the initial", "he": "יש להמריא שוב ולטוס לנקודת הכניסה"},
@@ -290,8 +290,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The pattern is {circuit}, within 5 NM of the field.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הקפה {circuit}, עד 5 מייל מהבסיס."}
@@ -313,8 +313,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise. The go-around starts no lower than 200 ft.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל. הליכה סביב לא מתחת ל-200 רגל."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -403,8 +403,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The exercises at 15,000 ft above the field, within 10 NM.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. התרגילים מעל הבסיס, 15,000 רגל, עד 10 מייל."}
@@ -429,8 +429,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise. The exercises above 10,000 ft only.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל. התרגילים רק מעל 10,000 רגל."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -520,8 +520,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The pattern is {circuit}, within 5 NM of the field.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הקפה {circuit}, עד 5 מייל מהבסיס."}
@@ -540,8 +540,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise. The fire kept burning above minimum thrust for a minute takes a hydraulic system, for two the engine: eject then.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל. אש מעל הדחף המזערי: אחרי דקה מערכת הידראולית, אחרי שתיים המנוע; אז נטישה."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -628,8 +628,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The air start over the field at 15,000 ft.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. ההתנעה באוויר מעל הבסיס, 15,000 רגל."}
@@ -650,8 +650,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise. No relight below 2,000 ft above the ground: eject.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל. אין התנעה מתחת ל-2,000 רגל מעל הקרקע: נטישה."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -744,8 +744,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Night, no moon, the wind calm, the sky clear. {base}, runway {runway}, its lights on; the jet starts cold on its parking spot. The pattern {circuit}, within 5 NM.", "he": "לילה בלי ירח, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, אורות דולקים. יציאה ממטוס קר בעמדת החניה. הקפה {circuit}, עד 5 מייל."}
@@ -767,8 +767,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise. The goggles up for the landing roll if the runway lights glare.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל. אורות המסלול מסנוורים: אמר\"ל למעלה בריצת הנחיתה."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [
@@ -852,8 +852,8 @@
           {"en": "None.", "he": "אין."}
         ],
         "our_forces": [
-          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריך במושב האחורי, באינטרקום. מגדל {base} בקשר."},
-          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריך), שמצטרף אחרי ההמראה ומדבר בקשר. מגדל {base} בקשר."}
+          {"jets": ["f16d", "f16i"], "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower on the radio.", "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."},
+          {"jets": ["f35i"], "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.", "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."}
         ],
         "weather_area": [
           {"en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The pattern is {circuit}, within 5 NM of the field.", "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הקפה {circuit}, עד 5 מייל מהבסיס."}
@@ -873,8 +873,8 @@
           {"jets": ["f35i"], "en": "Stay within 10 NM of {base} and below 20,000 ft. Bingo: 2,500 lb, then a full-stop landing. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.", "he": "עד 10 מייל מ{base}, מתחת ל-20,000 רגל. בינגו: 2,500 ליברות, ואז נחיתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."}
         ],
         "signal": [
-          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך באינטרקום. מילת קוד: \"סיום קרב\"."},
-          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריך כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריך בתדר המגדל. מילת קוד: \"סיום קרב\"."}
+          {"jets": ["f16d", "f16i"], "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the intercom. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום. מילת קוד: \"סיום קרב\"."},
+          {"jets": ["f35i"], "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the tower's frequency. Code word: \"knock it off\".", "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."}
         ]
       },
       "lesson_tab": [

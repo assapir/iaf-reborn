@@ -306,8 +306,8 @@ not in the key list), runs it all at once
 | to idle | 20 → 60 % in 15 s, then the engine runs (thrust, fuel flow) | the same | 60 %: the 6-DoF's idle (flight-model.md §9.7); the 15 s inferred |
 | main generator | at 52 % RPM: the engine self-sustaining, the JFS off | — | about 52 %[^f16net], the JFS cut at 50–54 %[^jfs50] |
 | displays and HUD up (`power` 2) | 3 s after the generator | 3 s after the IPP runs | the 3 s warm-up inferred |
-| avionics up (`avionics`) | with the displays | 90 s after the command | F-35: "after 90 seconds … ready"[^ayton] |
-| sum | idle and avionics at 35 s | displays 13 s, idle 45 s, avionics 90 s | |
+| avionics up (`avionics`) | with the displays | 90 s after the IPP switch | F-35: "after 90 seconds … ready"[^ayton]; counted from the IPP inferred (the source starts the test with a button in the cockpit, not named) |
+| sum | idle and avionics at 35 s | from the IPP switch: displays 13 s, idle 45 s, avionics 90 s | |
 | throttle to OFF (§7.2) | the fuel cut: the engine winds down, the generators off at 52 %, stopped after about a minute | the same | §7.2 |
 | engine stopped (`set_engine_on(false)`, the ejection) | winds down as after a flame-out (phase "rundown", then "off"): the ENGINE and HYD/OIL cautions light; a new command starts from the beginning | the same | inferred |
 
@@ -348,7 +348,7 @@ reads the same `checklist` event. The throttle goes back to OFF by its own key, 
 | # | F-35I Adir | key | timing | out of order | source |
 |---|---|---|---|---|---|
 | 1 | Battery: ON | Ctrl+B | at once | — | battery, IPP, engine[^ayton] |
-| 2 | IPP: START | Ctrl+J | runs 10 s, then holds for the engine start; the displays on its power 3 s later, the avionics after the self test (90 s from the battery) without the engine | before the battery: `no_power` | [^ayton]; the 10 s inferred |
+| 2 | IPP: START | Ctrl+J | runs 10 s, then holds for the engine start; the displays on its power 3 s later, the avionics after the self test (90 s from the IPP switch, inferred) without the engine | before the battery: `no_power` | [^ayton]; the 10 s inferred |
 | 3 | Throttle to idle: the engine starts | the throttle up from OFF (in the 3D cockpit also the ENGINE switch or the IPP knob to START, [cockpit.md](cockpit.md) §5.2) | cranks, lights and runs to idle by itself (the F-16's figures); the displays on the IPP's power | before the IPP: `no_ipp`; before the IPP is up to speed: `ipp_not_ready` | [^ayton]; inferred |
 | 4 | Canopy: close and lock | Ctrl+K | at once; the canopy, its aft end up 30° about its front hinge at the cold start, comes down over 10 s | any time; taxiing with it up has no consequence | inferred (front-hinged: [f35i.md](../../docs/f35i.md) §4; 30° and the time FlightGear's F-16's[^fgcanopy]) |
 
@@ -369,7 +369,7 @@ Each step's `wait` (mission data) says the state to wait for before the next ste
 20 % RPM, the idle with the main generator, the displays, the INS's 90 s; the IPP's 10 s); the notebook shows it under the step. The briefing's text says the same in prose, its paragraphs with the steps'
 switch pictures from the 3D cockpit ([front-end.md](front-end.md) §10).
 
-The avionics of the F-35I report ready 90 s after the battery[^ayton].
+The avionics of the F-35I report ready after a 90 s self test[^ayton], counted from the IPP switch (inferred: the source starts the test with a cockpit button it does not name; the sim has no such button).
 
 ### 7.2 The shutdown: the throttle to OFF
 **Throttle OFF** (Shift+1, record 121 of the sim's `keys.json`, command 218) moves the throttle over the idle-cutoff
@@ -752,7 +752,7 @@ altitude), בדיקה חיצונית אחרי הטיסה (the post-flight walk-a
 the panel does (IPP – ON, DIGITAL BACKUP – BACKUP, SEAT – ARMED, in Hebrew text too), with the panel's position
 names. Where the cockpit's data holds the reaction to an action (a lamp, a readout: the `sim` notes of
 `modern-iaf/manuals/text/en/<cockpit>/systems.json`), the "how" line states it: the RUN light with the JFS, the DBU
-ON lights, the radar altitude on the HUD, the F-35I's handle light and its display 3 s after the IPP. A card line
+ON lights, the radar altitude on the HUD, the F-35I's handle light and its display 3 s after the IPP has run up (13 s after the switch). A card line
 describes the jet; what a lesson asks and how it is marked is the lesson's text (§7, §10).
 
 **Where ours differs from the source** (all inferred):

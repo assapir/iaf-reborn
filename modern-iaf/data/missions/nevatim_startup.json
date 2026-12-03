@@ -74,8 +74,8 @@
         "switches": [
           "canopy"
         ],
-        "en": "Close and lock the canopy with {key:124}; it comes down over 10 s. Then wait: the avionics report ready 90 s after the battery went on. The mission passes when every step is done, the engine idles and the avionics are up within {minutes} minutes. A step out of order fails it at once, with the reason first in the debrief.",
-        "he": "לסגור ולנעול את החופה עם {key:124}; היא יורדת במשך 10 שניות. אחר כך להמתין: האוויוניקה מדווחת מוכנה 90 שניות אחרי הדלקת המצבר. המשימה מצליחה כשכל השלבים בוצעו, המנוע בסרק והאוויוניקה פועלת בתוך {minutes} דקות. שלב שבוצע שלא לפי הסדר מכשיל אותה מיד, והסיבה מופיעה ראשונה בתחקיר."
+        "en": "Close and lock the canopy with {key:124}; it comes down over 10 s. Then wait: the avionics report ready 90 s after the IPP went on. The mission passes when every step is done, the engine idles and the avionics are up within {minutes} minutes. A step out of order fails it at once, with the reason first in the debrief.",
+        "he": "לסגור ולנעול את החופה עם {key:124}; היא יורדת במשך 10 שניות. אחר כך להמתין: האוויוניקה מדווחת מוכנה 90 שניות אחרי הדלקת ה־IPP. המשימה מצליחה כשכל השלבים בוצעו, המנוע בסרק והאוויוניקה פועלת בתוך {minutes} דקות. שלב שבוצע שלא לפי הסדר מכשיל אותה מיד, והסיבה מופיעה ראשונה בתחקיר."
       }
     ]
   },

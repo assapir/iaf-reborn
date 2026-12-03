@@ -282,7 +282,9 @@ func _startup() -> void:
 		eye.z = _gnd(eye) + 1.6
 		return [eye, h0 + up * 1.6, 30.0]
 	await _shot("cover", "the burner can from behind, holding", hold2, Callable(), 4.5)
-	tv.scripted_stick = Vector2.ZERO  # the rudder is read with a scripted stick (the Adir's control check let it go)
+	# The rudder is read only with a scripted stick: the Adir's control check at the hold (`_outside` → `_let_go`)
+	# set it to null.
+	tv.scripted_stick = Vector2.ZERO
 	var lu := _taxi([path[-1]], hdg)
 	var onto := func() -> Array:
 		var eye: Vector3 = h0 + hf[0] * 60.0 + hf[1] * 25.0

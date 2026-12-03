@@ -9,7 +9,7 @@
 )
 #let ayton = [#footnote[Mark Ayton, "Blue Sky OPS", AIR International, 26 April 2012, quoted on F-16.net, "Engine start up procedure": three switch selections (battery, IPP, engine), and "After 90 seconds, if there are no problems, the aircraft declares itself ready for flight" (checked 18 November 2026), #link("https://www.f-16.net/forum/viewtopic.php?p=317934").]<ayton>]
 
-This procedure takes the #jet.name from a cold, dark jet on its parking spot to a climb with the gear up. It follows the jet's checklist card. The start takes about a minute and a half: the jet tests itself for 90 seconds from the moment the battery is on.
+This procedure takes the #jet.name from a cold, dark jet on its parking spot to a climb with the gear up. It follows the jet's checklist card. The start takes about a minute and a half: the jet tests itself for 90 seconds from the moment the #term("IPP") is on.
 
 #idx("Self test")#idx("Checklist card, sources")#note[No F-35 checklist is public. The one public description of the start gives three switch selections, battery, #term("IPP") and engine, and a 90-second self test#ayton. Those four steps of the card follow it. Every other step, and the order of the sections, is inferred from the F-16's normal procedures and from this cockpit.]
 
@@ -53,8 +53,8 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
   "start",
   captions: caps,
   seen: (
-    main_power: [The lamps come alive; the 90-second self test starts],
-    starter: [The IPP whines up to speed in 10 seconds; the display lights 3 seconds later],
+    main_power: [The lamps come alive],
+    starter: [The 90-second self test starts; the IPP whines up to speed in 10 seconds; the display lights 3 seconds later],
     engine: [The engine cranks, lights and runs up to idle in about 35 seconds],
     selftest: [The helmet shows steering when the test is done],
   ),
@@ -152,5 +152,5 @@ The take-off is flown from memory. It is not on the card.
   [The IPP switch does nothing.], [No electrical power.], [Set #ctl("BATT") to ON, then the IPP.],
   [The ENG switch does not move.], [Its guard is down.], [Click once to lift the guard, then click to MOTOR and to NORM.],
   [The start stops at ENG – NORM.], [The IPP was not running, or not yet up to speed.], [Start again from the IPP and wait 10 seconds.],
-  [The helmet shows no steering.], [The self test is still running, or the #ctl("HMD_MODE") is at OFF.], [Wait until 90 seconds after BATT; set the HMD knob to AUTO or DAY.],
+  [The helmet shows no steering.], [The self test is still running, or the #ctl("HMD_MODE") is at OFF.], [Wait until 90 seconds after IPP – ON; set the HMD knob to AUTO or DAY.],
 )
