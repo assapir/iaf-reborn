@@ -3,8 +3,9 @@
 # TAKEOFF by the card's items, then the way home in the same flight. A scripted pilot (_pilot: stick, throttle,
 # rudder and brakes, no autopilot) climbs above 3,000 ft, flies out along the runway's line, turns back onto a 2.5°
 # final, flares and stops on the runway. On the approach BEFORE LANDING is done by real clicks on the 3D cockpit's
-# controls, then AFTER LANDING, PRIOR TO ENGINE SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway: every checked
-# item of the card ticks, the landing sections' in the card's order, and the jet ends cold (no engine, no power).
+# controls, then AFTER LANDING, PRIOR TO ENGINE SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway: every item
+# of the card ticks (the not modelled ones as their section opens), the landing sections' in the card's order, and
+# the jet ends cold (no engine, no power).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_card_landing.gd --log-file <temp> [-- --jet f16i]
 extends "res://tests/test_mvp.gd"
@@ -121,8 +122,8 @@ func _whole_card(id: String) -> void:
 	await frames(2)
 	check(card.section == card.sections.size(), "%s: the card done to its end (%s)" % [id, sec.call()])
 	var checked: Array = card.flat.filter(func(it): return it.has("check")).map(func(it): return it.id)
-	var left: Array = checked.filter(func(i): return not card.done.has(i))
-	check(left.is_empty(), "%s: every checked item of the card ticked (left %s)" % [id, left])
+	var left: Array = card.flat.map(func(it): return it.id).filter(func(i): return not card.done.has(i))
+	check(left.is_empty(), "%s: every item of the card ticked, the not modelled too (left %s)" % [id, left])
 	# Cold: the engine off and wound down, no electrical power, the displays dark.
 	Engine.time_scale = TIME_SCALE
 	await _until(tv, func(): return float(tv.flight.state().rpm) < 0.1, 180.0)

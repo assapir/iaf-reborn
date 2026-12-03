@@ -1008,7 +1008,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   LANDING opens on the approach (it never did: the rule read a height above the ground the flight's state does not
   hold); `test_card_landing.gd` flies the card home to a cold jet. Since 2026-11-25 the F-16's speed brake items and the F-35I's seat items are checked
   ([cockpit.md](cockpit.md) §5.12); read and acknowledged stay the oxygen, the IFF, the trim (the sim has the roll trim
-  only) and the F-16's ejection safety lever (none in its cockpit model). The autopilot's landing circuit
+  only) and the F-16's ejection safety lever (none in its cockpit model); since 2026-12-03 they tick as their section
+  opens, so a check ride that lists the whole card can reach 100 % on `checklist_items`. The autopilot's landing circuit
   with the 6-DoF jets, which sank the Sufa into the ground here, lands since 2026-11-18 (the entry above on the
   autopilot's circuit).
 - **Every checklist switch by the mouse (2026-11-13, the switches audit's M1):** the throttle takes no mouse since

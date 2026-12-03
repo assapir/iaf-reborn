@@ -53,9 +53,9 @@ Each item of the card shows its line, how to do it (the clicks, the waits), and 
 #grid-table(
   (auto, 1fr),
   ([Mark], [Meaning]),
-  [A tick], [The item is done: its switch stands where the card wants it. Put the switch back, and the tick goes.],
+  [A tick], [The item is done: its switch stands where the card wants it. Put the switch back, and the tick goes. A read-and-acknowledge item gets its tick when its section opens.],
   [A yellow band with an arrow], [#idx("Yellow band")The item to do now. The page turns by itself to keep it in view.],
-  [A small ring (○)], [#idx("Read and acknowledge")An item you read and acknowledge. Its line reads: #scr-text("nb_ack"). The game ticks nothing for it and never makes it the item to do now.],
+  [A small ring (○)], [#idx("Read and acknowledge")An item you read and acknowledge. Its line reads: #scr-text("nb_ack"). The game ticks it when its section opens and never makes it the item to do now.],
   [A red line under an item], [The jet refused the step, and why.],
 )
 

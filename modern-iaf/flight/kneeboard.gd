@@ -378,14 +378,14 @@ func _sections() -> Array:
 			var sec: Dictionary = flight.card.sections[at_section]
 			blocks.append(Notebook.HEADING + "[b]%s[/b][/font_size]" % _esc(String(sec[l])))
 		var state := "done" if flight.card.done.has(c.id) else ("cur" if i == cur else "")
-		if not c.has("check"):
+		if not c.has("check") and state != "done":
 			state = "ack"
 		var lines := []
 		if c.has("how"):
 			lines.append("[i]%s[/i]" % _esc(String(c.how[l])))
 		if c.has("where"):
 			lines.append(_esc(String(c.where[l])))
-		if state == "ack":
+		if not c.has("check"):
 			lines.append("[i]%s[/i]" % s("nb_ack"))
 		var fault := ""
 		if state == "cur" and flight._fault_shown != "" and flight.trainer != null:
@@ -465,14 +465,14 @@ func _sections() -> Array:
 		for sec: Dictionary in rc.sections:
 			blocks.append(Notebook.HEADING + "[b]%s[/b][/font_size]" % _esc(String(sec[l])))
 			for it: Dictionary in sec.items:
-				var state := "ack" if not it.has("check") else ("done" if rc.done.has(it.id) else "")
+				var state := "done" if rc.done.has(it.id) else ("ack" if not it.has("check") else "")
 				if state == "" and it == now:
 					state = "cur"
 				var lines := []
 				for key in ["how", "where"]:
 					if it.has(key):
 						lines.append(("[i]%s[/i]" if key == "how" else "%s") % _esc(String(it[key][l])))
-				if state == "ack":
+				if not it.has("check"):
 					lines.append("[i]%s[/i]" % s("nb_ack"))
 				blocks.append(step(k, String(it[l]), lines, state, ""))
 				k += 1
@@ -585,8 +585,8 @@ static func _esc(t: String) -> String:
 	return t.replace("[", "[lb]")
 
 
-## A checklist item's block: its mark (✓ done, ▶ current, ○ read and acknowledge, else its number), its line in bold
-## and the lines under it small;
+## A checklist item's block: its mark (✓ done, ▶ current, ○ read and acknowledge before its section opens, else its
+## number), its line in bold and the lines under it small;
 ## the current item on a yellow band, a fault in red under it.
 func step(i: int, text: String, lines: Array, state: String, fault: String) -> String:
 	var mark := str(i + 1)

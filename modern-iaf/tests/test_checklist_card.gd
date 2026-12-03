@@ -29,9 +29,11 @@ func _ready_to_fight(id: String) -> void:
 	var tv := await _card_flight(id, id != "f35i")
 	var card = tv.addon.card
 	check(String(card.sections[card.section].id) == "before_landing", "%s: AFTER TAKEOFF done" % id)
-	var left: Array = card.flat.filter(func(it): return it.has("check") and int(it.section) < card.section)
-	left = left.filter(func(it): return not card.done.has(it.id))
-	check(left.is_empty(), "%s: every checked item up to here ticked (%s)" % [id, left.map(func(it): return it.id)])
+	var left: Array = card.flat.filter(func(it): return int(it.section) < card.section and not card.done.has(it.id))
+	check(
+		left.is_empty(),
+		"%s: every item up to here ticked, the not modelled too (%s)" % [id, left.map(func(it): return it.id)]
+	)
 	var w = tv.weapons
 	var c = tv.cockpit
 	var radiating := func() -> bool: return not w.radar.damaged and int(w.radar.mode) >= 2 and bool(w.radar.emit)

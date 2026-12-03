@@ -4,7 +4,8 @@
 #   notebook's Lesson tab and the instructor's calls (check ride 1 none), every call's tests known, each `item:` a
 #   card item of the jet, each `called:` a call of the radio menu; its mission compiled and naming the lesson;
 # - each lesson loads: the lesson's rules, its card (the items it asks for, the lesson-only items left out
-#   elsewhere), the notebook raised, the record scored with the course's graded items;
+#   elsewhere; the not modelled items of the sections reached ticked), the notebook raised, the record scored with the
+#   course's graded items;
 # - lessons 1.1 and 1.2 flown by the card's switches to their end: a Pass, every graded item at least Average.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_course_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
@@ -100,6 +101,14 @@ func _loads(unit: String, le: Dictionary) -> void:
 	var night_item := "hmd_night" if unit == "f35i" else "interior_lights"
 	check((night_item in on_card) == (String(le.kind) == "night"), "%s: the night lighting only at night" % what)
 	await fly(tv, 1.0)
+	# The not modelled items (no check) of the sections reached tick at once: none waits for a click (training.md §12).
+	var card = addon.card
+	var waiting: Array = card.flat.filter(
+		func(it): return not it.has("check") and int(it.section) <= card.section and not card.done.has(it.id)
+	)
+	check(
+		waiting.is_empty(), "%s: the not modelled items ticked (left %s)" % [what, waiting.map(func(it): return it.id)]
+	)
 	var d: Dictionary = addon.score()
 	check(String(d.get("lesson", "")) == String(le.key), "%s: the record's lesson (%s)" % [what, d.get("lesson")])
 	var graded: Array = d.get("graded", [])

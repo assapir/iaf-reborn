@@ -3,8 +3,8 @@
 # sim_flight.gd; the notebook's CHECKLIST page (kneeboard.gd) shows it.
 # - A card file's "refuel" sections are the air refuelling checklist (training.md §11): a second card of the same
 #   file (`key` "refuel"), run the same way, shown on the notebook's AIR REFUEL tab only with a tanker on the flight.
-# - Each item with a "check" is ticked from the cockpit's state every frame; an item without one is read and
-#   acknowledged (its system is not modelled): shown, never the current item.
+# - Each item with a "check" is ticked from the cockpit's state every frame; an item without one (its system is not
+#   modelled) is ticked as its section opens (and in its phase): shown, never the current item.
 # - The sections run in order. The first with an item still open is the current section; the sections before it stay
 #   done. A section with "when" waits for its phase ("air": airborne; "approach": descending below 3,000 ft above the
 #   ground, until the jet lands or climbs above it; "landed": on the ground after flying). Once airborne (or landed)
@@ -133,17 +133,14 @@ func update() -> bool:
 				break
 		for i in section:
 			for it: Dictionary in sections[i].items:
-				if it.has("check"):
-					done[it.id] = true
+				done[it.id] = true
 		changed = true
 	while section < sections.size():
 		var s: Dictionary = sections[section]
 		var on := _phase(String(s.get("when", "")), st)
 		var open := false
 		for it: Dictionary in s.items:
-			if not it.has("check"):
-				continue
-			var now := on and holds(it.check, st)
+			var now := on and holds(it.get("check", {}), st)
 			if now != done.has(it.id):
 				_tick(String(it.id), now)
 				changed = true

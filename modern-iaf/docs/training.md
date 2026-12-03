@@ -608,7 +608,7 @@ edge, the text right to left.
 | tab (English / Hebrew) | the page | from |
 |---|---|---|
 | LESSON / תרגול (a course lesson only, its first tab; Approvals A134) | "LESSON 1.2 · F-16I": the lesson's steps in order, each with what to wait for in grey; each diagram a step names drawn in the notebook's ink (`menu/diagram.gd`, §16.5) with its points' table; then the lesson's graded items with their standards. No current-step band; a start-up lesson opens on CHECKLIST, the tab after it | the lesson file's `lesson_tab` and `diagrams` (§16), the course's items (§13), through `IafTraining.course` |
-| CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
+| CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged until its section opens in its phase, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
 | TAXI / T-O / הסעה / המראה | the radio calls, the taxi and the take-off as numbered steps, the runway's designator, heading, length and elevation | the take-off mission's `training.steps` (§8) of the flight's base (else its jet); the base's airbase file |
 | RADIO / קשר | the callsign, the base's frequencies (name, MHz, VHF / UHF), the five calls with the frequency to call on and the tower's answer | `data/notebook.json` `radio` and `calls`; the call names are the radio menu's (`sim_flight.gd` `ITEMS`) |
 | LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i>.landing` |
@@ -782,8 +782,10 @@ it:
 | `ar` | the air refuelling door `open` or `closed`, or `contact`: the tanker's boom latched (the AIR REFUEL tab, §11) |
 
 An item with no `check` is read and acknowledged: its system is not modelled (the oxygen, the IFF, the trim, the
-F-16's ejection safety lever). The notebook shows it with ○ and "Read and acknowledge: not modelled in the sim"; it is never
-the current item.
+F-16's ejection safety lever). It ticks as its section opens and its phase is on, as an item whose control is already
+in place does (the user, 3 Dec 2026: "ok so tick also the not simulated ones"); a jet that starts cold ticks those of
+the first section at once. Before that the notebook shows it with ○; under its line "Read and acknowledge: not
+modelled in the sim". It is never the current item and never holds a section open.
 
 **How it runs.** The sections run in order. The current section is the first with a checked item still open, and its
 first open item is the current one: on a yellow band in the notebook and, in a Training lesson that starts cold, ringed
@@ -815,8 +817,8 @@ back along the runway's line, descends to 750 m, turns onto the final, follows a
 flares and stops on the runway. BEFORE LANDING is done by clicks in that descent, then AFTER LANDING, PRIOR TO ENGINE
 SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway. It checks
 that BEFORE LANDING waits above 3,000 ft and opens on the descent, that each section's items tick in the card's order
-(an item whose control is already in place, as MASTER ARM at OFF, is ticked as its section opens), that every checked
-item of the card is ticked, and that the jet ends cold: the engine off, no electrical power, the displays dark.
+(an item whose control is already in place, as MASTER ARM at OFF, and an item with no `check` are ticked as its section
+opens), that every item of the card is ticked, the read-and-acknowledged ones too, and that the jet ends cold: the engine off, no electrical power, the displays dark.
 `card.gd` takes the height above the ground from the terrain under the jet (the flight's state holds none); a climb
 above 3,000 ft closes BEFORE LANDING again. Tried and dropped (2026-11-18): the autopilot's NAV to a landing waypoint
 as the test's pilot. With the Sufa it slowed to 151 kt at idle with the gear up and sank into the ground at "landing
