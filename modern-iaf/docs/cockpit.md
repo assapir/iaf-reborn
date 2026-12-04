@@ -696,8 +696,8 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   not decimated (a collapse opened tears along the zip). What no eye sees goes instead: the faces whose centres no
   eye position reaches, in the rest pose and the throttle's two poses, kept two faces wide round what is seen. The
   eye positions: upright, the head bent forward looking down (`LOOK_DOWN_LEAN`, at seven yaws) and leaned looking
-  back (`LOOK_BACK_LEAN`). The man's F-16 body has 30,070 triangles, the woman's 31,533; the F-35I's 28,227 and
-  30,627; each file about 2 MB.
+  back (`LOOK_BACK_LEAN`). The man's F-16 body has 29,998 triangles, the woman's 31,529; the F-35I's 28,250 and
+  30,673; each file about 2 MB.
 - **The pose**: MPFB's game-engine skeleton, the torso reclined as the seat (the F-16's ACES II 30°, the F-35I's US16E
   18°), the neck and the head bent forward half the recline each so the head is upright, the eye on the cockpit's eye (9
   cm ahead of the head joint and 7.5 cm over it). The ankles are on the pedals and the knees out of the hip-ankle line
@@ -707,16 +707,17 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   foot up to 6 cm across its pedal or up to 8 cm back (the pedals adjusted toward a shorter pilot), the knee in or out,
   and the leg narrowed across from the knee down, eased in over the thigh's lower two thirds (the knee well beside the
   F-16's centre pedestal is 16 cm wide; MakeHuman's coverall with the G-suit over it measured 15 to 19 cm there). Both
-  legs take the narrower of the two answers. Each elbow is moved the same way at the throttle's rest and both ends, the
-  throttle's lever left out at the ends (the game moves it with the grip). The hands (the gloves and the cuffs over
-  them) and the feet within 12 cm of an ankle (the boots on the pedals) may touch. In the F-16s neither body cuts the
-  cockpit at the throttle's rest; at full throttle the left sleeve touches the canopy lever and the left console's edge
-  (the man 9 face pairs, the woman 18). The F-35I's knees and shins still cut its panel's lower face and the lamp
-  housing right of the centre pedestal: the open item in status.md. The palms sit on the stick's and the throttle's
-  grips (each arm solved as a two-bone chain, the hand turned to the grip, the fingers closed round it). Two shape keys
-  (`throttle_idle`, `throttle_full`) hold the left arm re-posed onto the throttle's grip at its travel's ends: a turn
-  about its pivot in the F-16s, a slide in the F-35I (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them.
-  The F-35I's body is scaled to the cockpit's half size about the eye (`f35i.json` `scale`).
+  legs take the narrower of the two answers. Each elbow is moved the same way; the left arm on its own at the throttle's
+  rest and at each end of its travel (each a shape key), its hand also turned up to 16° on the grip, the throttle's
+  lever left out away from its rest (the game moves it with the grip). The bodies are also checked half-way between (the
+  game blends the keys). The hands (the gloves and the cuffs over them) and the feet within 12 cm of an ankle (the boots
+  on the pedals) may touch. In the F-16s neither body cuts the cockpit at any of the throttle's places. The F-35I's
+  knees and shins still cut its panel's lower face and the lamp housing right of the centre pedestal: the open item in
+  status.md. The palms sit on the stick's and the throttle's grips (each arm solved as a two-bone chain, the hand turned
+  to the grip, the fingers closed round it). Two shape keys (`throttle_idle`, `throttle_full`) hold the left arm
+  re-posed onto the throttle's grip at its travel's ends: a turn about its pivot in the F-16s, a slide in the F-35I
+  (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them. The F-35I's body is scaled to the cockpit's half
+  size about the eye (`f35i.json` `scale`).
 - **The kneeboard** is strapped on the right thigh at the knee (2026-12-04, the user: "The board isn't on the knee"): a
   black plate the size of the checklist card, its centre 8 cm above the knee joint, its lower half over the knee, with a
   strap round the thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's

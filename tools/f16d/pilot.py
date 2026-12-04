@@ -807,6 +807,8 @@ def slim(s, k):
 
 # Each elbow's pole moves (m, about JETS' place): out, up, back.
 ARM_MOVES = {k: (0.0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.16) for k in ("elbow_out", "elbow_up", "elbow_back")}
+# The left hand may also turn on the throttle's grip (deg).
+LEFT_ARM_MOVES = dict(ARM_MOVES, wrist_pitch=(0.0, 8.0, -8.0, 16.0, -16.0), wrist_yaw=(0.0, 8.0, -8.0, 16.0, -16.0))
 # Each leg's moves from JETS (m; `girth` a factor), the first of each its rest; the least change that cuts nothing wins.
 # The feet stay on the pedals: at most 6 cm across, and up to 8 cm back with the pedals adjusted toward a shorter
 # pilot (the jets' pedal adjust).
@@ -875,11 +877,22 @@ print("PILOT legs' girth from the knee down", k)
 
 turn_l = hand["l"][1]
 q_rest = turn_l.rotation_quaternion.copy()
+e0_l = hand["l"][3]
+KEYS = ("throttle_idle", "throttle_full")
+# The left arm's moves at each of the throttle's places (None its rest, then its travel's ends), set by the search below:
+# the elbow's pole (m) and the hand turned on the grip (deg, about the body's across and up axes).
+ARM_AT = {}
 
 
 def throttle(name):
-    """The left glove on the throttle's grip at rest (None) or at its travel's end `name`."""
-    turn_l.rotation_quaternion = q_rest
+    """The left glove on the throttle's grip at rest (None) or at its travel's end `name`, the arm as ARM_AT has it."""
+    t = ARM_AT.get(name, {})
+    hand["l"] = hand["l"][:3] + (e0_l + blender(Vector((-t.get("elbow_out", 0.0), t.get("elbow_up", 0.0),
+                                                        t.get("elbow_back", 0.0)))),)
+    scene.objects["elbow_pole_l"].location = hand["l"][3]
+    q = (Matrix.Rotation(math.radians(t.get("wrist_pitch", 0.0)), 3, "X")
+         @ Matrix.Rotation(math.radians(t.get("wrist_yaw", 0.0)), 3, "Z")).to_quaternion() @ q_rest
+    turn_l.rotation_quaternion = q
     if name is None:
         return place_hand("l", target(JET["throttle"]))
     end = name == "throttle_full"
@@ -887,34 +900,34 @@ def throttle(name):
         piv = blender(JET["throttle_pivot"])
         deg = -JET["throttle_travel_deg"] if end else JET["throttle_travel_deg"]
         r = Matrix.Rotation(math.radians(deg), 3, "X")  # Godot's Basis(X, deg) is Blender's turn about X too
-        turn_l.rotation_quaternion = r.to_quaternion() @ q_rest
+        turn_l.rotation_quaternion = r.to_quaternion() @ q
         return place_hand("l", piv + r @ (target(JET["throttle"]) - piv))
     slide = META["animations"]["throttle"][0]["table"]
     z = slide[-1][1] if end else slide[0][1]
     return place_hand("l", target(JET["throttle"]) + blender(Vector((0.0, 0.0, -z / SCALE))))
 
 
-KEYS = ("throttle_idle", "throttle_full")
-for s, grip in (("r", "stick"), ("l", "throttle")):
-    e0 = hand[s][3]
-    arm = faces_on(("upperarm_" + s, "lowerarm_" + s))
+e0_r = hand["r"][3]
+arm_r = faces_on(("upperarm_r", "lowerarm_r"))
 
-    def place_arm(t, s=s, grip=grip, e0=e0):
-        hand[s] = hand[s][:3] + (e0 + blender(Vector((t["elbow_out"] * (-1.0 if s == "l" else 1.0), t["elbow_up"],
-                                                      t["elbow_back"]))),)  # the elbow's pole (the palm stays put)
-        scene.objects["elbow_pole_" + s].location = hand[s][3]
-        place_hand(s, target(JET[grip]))
 
-    def arm_cuts(s=s, arm=arm):
-        if s == "r":
-            return sum(clashes(arm).values())
-        n = 0
-        for name in KEYS + (None,):  # the left arm at each of the throttle's places
-            throttle(name)
-            n += sum(clashes(arm, skip=LEVER if name else ()).values())
-        return n
+def place_arm_r(t):
+    hand["r"] = hand["r"][:3] + (e0_r + blender(Vector((t["elbow_out"], t["elbow_up"], t["elbow_back"]))),)
+    scene.objects["elbow_pole_r"].location = hand["r"][3]
+    place_hand("r", target(JET["stick"]))
 
-    descend(s + " arm", ARM_MOVES, place_arm, arm_cuts)
+
+descend("r arm", ARM_MOVES, place_arm_r, lambda: sum(clashes(arm_r).values()))
+# The left arm at each of the throttle's places on its own (the shape keys hold each), the throttle's lever left out at
+# its ends (the game moves it with the grip).
+arm_l = faces_on(("upperarm_l", "lowerarm_l"))
+for name in (None,) + KEYS:
+    def place_arm_l(t, name=name):
+        ARM_AT[name] = t
+        throttle(name)
+
+    descend(f"l arm at {name or 'rest'}", LEFT_ARM_MOVES, place_arm_l,
+            lambda name=name: sum(clashes(arm_l, skip=LEVER if name else ()).values()))
 got_r = place_hand("r", target(JET["stick"]))
 got_l = throttle(None)
 print("PILOT right palm", godot(got_r) - EYE, "on the stick", JET["stick"])
@@ -927,9 +940,10 @@ for name in KEYS:
 got_l = throttle(None)
 pose = posed()
 ALL = [i for i in faces_on(("",)) if i not in FEET]
-for name, pts in [("rest", pose)] + list(keys.items()):
+half = {name + " half-way": [a.lerp(b, 0.5) for a, b in zip(pose, keys[name])] for name in KEYS}
+for name, pts in [("rest", pose)] + list(keys.items()) + list(half.items()):
     where = {}
-    print("PILOT clear of the cockpit,", name, ":", clashes(ALL, pts, LEVER if name in keys else (), where)
+    print("PILOT clear of the cockpit,", name, ":", clashes(ALL, pts, LEVER if name != "rest" else (), where)
           or "nothing cut", sorted(where.items(), key=lambda x: -x[1])[:6])
 # The kneeboard's card (kneeboard.gd) on the plate's top face: x the pilot's right, y toward the knee, z out of the
 # plate, as the thigh carries it. glTF's node axes are Blender's turned (x, z, -y).
