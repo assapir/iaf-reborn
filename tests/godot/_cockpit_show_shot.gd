@@ -2,7 +2,7 @@
 # the defaults, SHOW_LOOK=after (default) sets the showcase's AFTER (every graphics option at its best, the visual
 # Extras on). Each scene loads its mission afresh with the same cloud seed, clock, pose and head; the jet is put
 # airborne there (the flight model started, then held) so the instruments read the pose. The cockpit is drawn in the
-# window (godot_window.sh clamps it to the screen), the instructor text and info line hidden.
+# window (at the size asked), the instructor text and info line hidden.
 #   for look in before after; do flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 \
 #     SHOW_OUT=/tmp/cockpit SHOW_LOOK=$look -- --log-file /tmp/c_$look.log --resolution 1920x1080 --path iaf-reborn \
 #     -s ../tests/godot/_cockpit_show_shot.gd; done

@@ -50,8 +50,8 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   `--path modern-iaf`) once, or the extension won't load (`./iafjets` and `./start-modern-iaf` do this for you).
 - `tests/godot/_*_shot.gd` are real-render screenshot helpers (usage in each header). `tools/test.sh` skips them.
 - Run every real-render Godot process (screenshots, benches) through `tools/godot_window.sh VAR=value … -- <godot args>`:
-  on macOS it renders as a hidden app that never takes the user's focus. Plain `godot` without `--headless` opens a
-  window over the user's work.
+  on macOS it renders as a hidden app that never takes the user's focus, on Linux in a private headless compositor
+  (mutter) that no one sees. Plain `godot` without `--headless` opens a window over the user's work.
 
 ## How work is run
 

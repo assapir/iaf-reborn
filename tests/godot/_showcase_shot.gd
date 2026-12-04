@@ -16,7 +16,7 @@
 # shows the ground); the night ones need
 # `-- --hour 22`); SHOW_SET="key=value,..." sets more Settings after the look's (e.g. a variant of AFTER); SHOW_TAG
 # names the files <scene>_<look><tag>.png. Needs a window. The night glows are sized in the shot's rows (the
-# window's are smaller under xvfb). SHOW_NO_CITY=1 hides the city lights (a before picture with every other setting
+# window's can be smaller). SHOW_NO_CITY=1 hides the city lights (a before picture with every other setting
 # the same). SHOW_TOGGLE="key=value" switches that Setting in flight after each shot and shoots again (`_toggled`).
 extends "res://../tests/godot/base.gd"
 
@@ -264,7 +264,7 @@ func _scene(name: String, s: Array) -> void:
 
 ## A camera of ours, current every frame (the game's views keep taking it back otherwise), and its twin in a
 ## SHOW_SIZE (default 2560x1440) view of the same world with the flight viewport's render options: the window
-## cannot grow past the screen (Wayland; Vulkan does not present under Xvfb). The twin draws once the flight has
+## cannot grow past the screen of a desktop. The twin draws once the flight has
 ## settled, so the frame rate is the game's own.
 func _camera() -> void:
 	var keep := GDScript.new()

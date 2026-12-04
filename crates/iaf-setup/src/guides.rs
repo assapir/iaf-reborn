@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 /// The game's argument that runs the shot script (iaf-reborn/setup/guide_shots.gd, in the project so a bundle's .pck
@@ -249,10 +249,12 @@ fn parallel() -> usize {
 }
 
 /// The command for one process, its window never on the player's screen: on macOS the app started hidden (open -g -j:
-/// it renders, no window takes the focus); on Linux under xvfb-run with the desktop's WAYLAND_DISPLAY taken away, so
-/// Godot cannot fall back to the desktop's compositor (it did: docs/rendering.md §1.5) and renders on the GPU in the
-/// virtual X server. Linux without xvfb-run renders nothing: an error.
+/// it renders, no window takes the focus); on Linux inside a private headless GNOME compositor (mutter --headless in
+/// its own D-Bus session) on its Xwayland, Vulkan on the GPU, or else under xvfb-run with Mesa's software present path
+/// (the GPU renders, each frame is copied: slower). WAYLAND_DISPLAY names no socket, so Godot cannot fall back to the
+/// desktop's compositor (docs/rendering.md §1.5). Linux with neither renders nothing: an error.
 fn command(game: &Game, envs: &[(&str, String)], args: &[String]) -> Result<Command> {
+    static RUN: AtomicU32 = AtomicU32::new(0);
     let all: Vec<String> = game.args.iter().chain(args).cloned().collect();
     let exe = real_path(&game.exe).to_string_lossy().into_owned();
     if cfg!(target_os = "macos")
@@ -268,19 +270,29 @@ fn command(game: &Game, envs: &[(&str, String)], args: &[String]) -> Result<Comm
     }
     let mut c = if !cfg!(target_os = "linux") {
         Command::new(&game.exe)
+    } else if on_path("mutter") && on_path("dbus-run-session") {
+        // A virtual monitor twice the 3840 x 2160 frame: mutter neither shrinks nor maximizes the window.
+        let name = format!("iaf-hidden-{}-{}", std::process::id(), RUN.fetch_add(1, Ordering::Relaxed));
+        let mut c = Command::new("dbus-run-session");
+        c.env_remove("WAYLAND_DISPLAY");
+        c.args(["--", "mutter", "--headless", "--wayland", "--virtual-monitor", "7680x4320", "--wayland-display"]);
+        c.args([name.as_str(), "--", "env", "WAYLAND_DISPLAY=/nonexistent/iaf-no-desktop"]).arg(&game.exe);
+        c
     } else if on_path("xvfb-run") {
         let mut c = Command::new("xvfb-run");
-        c.arg("-a").arg(&game.exe);
+        c.args(["-a", "-s", "-screen 0 3840x2160x24"]).arg(&game.exe);
+        c.env("WAYLAND_DISPLAY", "/nonexistent/iaf-no-desktop").env("MESA_VK_WSI_DEBUG", "sw,linear");
         c
     } else {
-        bail!("the pictures render out of sight in xvfb-run: install it (the xvfb package)")
+        bail!("the pictures render out of sight in mutter (GNOME) or xvfb-run: install mutter or the xvfb package")
     };
+    if cfg!(target_os = "linux") {
+        c.args(["--display-driver", "x11"]);
+        c.env_remove("DISPLAY").env_remove("XAUTHORITY").env("NO_AT_BRIDGE", "1").env("GTK_A11Y", "none");
+    }
     c.args(&all);
     for (k, v) in envs {
         c.env(k, v);
-    }
-    if cfg!(target_os = "linux") {
-        c.env_remove("DISPLAY").env_remove("WAYLAND_DISPLAY");
     }
     // In the caller's process group, so a Ctrl-C or a stopped setup stops the renders too.
     Ok(c)
@@ -310,8 +322,8 @@ fn real_path(exe: &Path) -> PathBuf {
     std::fs::canonicalize(&p).unwrap_or(p)
 }
 
-/// Stops a process: Godot by its log file (under xvfb-run, which then ends and takes its Xvfb along; the hidden macOS
-/// app, which `open` only waits for), then the process itself if it is still there after 10 s.
+/// Stops a process: Godot by its log file (under mutter or xvfb-run, which then end and take their servers along; the
+/// hidden macOS app, which `open` only waits for), then the process itself if it is still there after 10 s.
 fn stop(child: &mut Child, log: &Path) {
     #[cfg(unix)]
     let _ = Command::new("pkill").args(["-KILL", "-f", "--", &format!("--log-file {}", log.display())]).status();

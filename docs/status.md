@@ -37,7 +37,7 @@ STBY / STT / BORE / LRS / TWS / ACM / GMT / MAP are the radar modes (radar.md).
 - Everything comes from the player's own ISO; the repo (github.com/assapir/iaf-reborn, GPL-3.0) holds no game data.
 - **Download (2026-11-23, [release.md](release.md)):** the nightly pre-release has the game for Linux, macOS (Apple
   silicon, unsigned) and Windows, version `1.1.0-nightly.<date>+<hash>`; the game opens its setup wizard and keeps
-  its data in a per-user folder; the bundle carries curl and GDAL for setup, and its wizards neither check nor list them. The macOS bundle needs macOS 14 or later on Apple silicon (the baked shaders, release.md); Intel Macs are not built for. The pilot guides are made in every bundle: the game renders the pictures (on Linux out of sight under `xvfb-run`, which it then needs), Rust draws the PDFs in Heebo (guides/README.md); the wizard's redo of the step renders them again. Open: Windows opens the render windows on the desktop, and the renders on Windows are not tested.
+  its data in a per-user folder; the bundle carries curl and GDAL for setup, and its wizards neither check nor list them. The macOS bundle needs macOS 14 or later on Apple silicon (the baked shaders, release.md); Intel Macs are not built for. The pilot guides are made in every bundle: the game renders the pictures (on Linux out of sight in a private headless `mutter`, else under `xvfb-run`), Rust draws the PDFs in Heebo (guides/README.md); the wizard's redo of the step renders them again. Open: Windows opens the render windows on the desktop, and the renders on Windows are not tested.
 - **Updates on start (2026-11-24, the user: "auto update on startup for released assests", "same for setup";
   [release.md](release.md) §7):** a bundle offers a newer nightly (download, size and SHA-256 check, swap with the old
   version kept until the new one starts, rollback); bundle and checkout offer the setup steps whose stamps no longer
@@ -157,10 +157,10 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   of every scene shader in one frame; drawn earlier it stalls the TSD instead, and switched on at launch the load
   stays, spread over the start's frames (tried 2026-11-01, dropped). rendering.md §1.6.
 - **Exit**: every pool task is waited for before the quit, as a task still queued at the quit hangs Godot 4.7.2
-  (rendering.md §1.5 "Pool tasks at exit"). In real-render runs on Wayland (also under xvfb-run, where Godot still
-  opens on Wayland) a race in Godot's own Wayland shutdown leaves its "Wayland Events" thread in `poll` while the main
-  thread waits for it (rendering.md §1.5 "Wayland at exit"); from the extension's last deinit stage a thread
-  interrupts that `poll` with a signal until the thread ends (`exit_wake.rs`). The engine bug itself is open upstream.
+  (rendering.md §1.5 "Pool tasks at exit"). In real-render runs with Godot's Wayland driver a race in Godot's own
+  Wayland shutdown leaves its "Wayland Events" thread in `poll` while the main thread waits for it (rendering.md
+  §1.5 "Wayland at exit"); from the extension's last deinit stage a thread interrupts that `poll` with a signal until
+  the thread ends (`exit_wake.rs`). The engine bug itself is open upstream.
 - **3D cockpit look-down (Modern IAF)**: the pilot's right glove stays still while the side-stick moves its few
   degrees (modern-iaf/docs/cockpit.md §5.3); the left glove follows the throttle.
 - **Scenery trees**: a forest is an even stand, a pine in every 10 m canopy cell of 4 m or more; the real Carmel and

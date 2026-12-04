@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Runs Godot with a real renderer (screenshots, benches): on macOS as a hidden app that never takes
-# the focus (open -g -j: it renders, no window shows); on Linux under xvfb-run when it is installed, with WAYLAND_DISPLAY
-# unset, else plainly. libwayland then still finds the desktop's wayland-0, so the window shows on the desktop and a
-# close request there quits the run (docs/rendering.md §1.5).
+# the focus (open -g -j: it renders, no window shows); on Linux inside a private headless GNOME compositor (mutter
+# --headless with a virtual monitor, its own D-Bus session) through its Xwayland: Godot's X11 driver, Vulkan on the GPU,
+# no screen of the user's, so nothing shows and no desktop close request reaches it. WAYLAND_DISPLAY names no socket, so
+# Godot cannot fall back to the desktop's Wayland (docs/rendering.md §1.5). Without mutter, or when Godot does not start
+# there, it fails (exit 1). The virtual monitor is twice --resolution, so mutter neither shrinks nor maximizes the
+# window.
 # VAR=value words before `--` are passed to Godot's environment; the rest are Godot's arguments. --log-file is required:
 # Godot's output goes there (open has no stdout), and the script prints it when Godot exits.
 # The hidden window renders at the size it is given (--resolution); --fullscreen does not resize it. On a Mac with a
@@ -36,20 +39,37 @@ if [[ $(uname) == Darwin ]]; then
 	for e in ${envs[@]+"${envs[@]}"}; do envargs+=(--env "$e"); done
 	open -W -g -j -n -a "$app" ${envargs[@]+"${envargs[@]}"} --args "${args[@]}"
 else
-	# Godot (and xvfb-run's Xvfb) must not outlive this script: a caller's `flock` lock fd is closed for them, so a
-	# Godot hung at quit can't hold ~/.cache/iaf-gpu-bench.lock after a `timeout` killed this script (2026-10-29: an
-	# orphaned Godot, then its Xvfb, stalled every session's renders), and they run in their own process group, which
-	# is killed when this script ends or is told to stop.
+	# Godot (and its mutter, Xwayland and dbus-daemon) must not outlive this script: a caller's `flock` lock fd is closed
+	# for them, so a Godot hung at quit can't hold ~/.cache/iaf-gpu-bench.lock after a `timeout` killed this script
+	# (2026-10-29: an orphaned Godot, then its X server, stalled every session's renders), and they run in their own
+	# process group, which is killed when this script ends or is told to stop.
 	for fd in "/proc/$$/fd/"*; do
 		fd=${fd##*/}
-		((fd > 2 && fd != 255)) && eval "exec $fd>&-"
-	done 2>/dev/null || true
-	run=(godot)
-	command -v xvfb-run >/dev/null && run=(env -u WAYLAND_DISPLAY xvfb-run -a godot)
-	env ${envs[@]+"${envs[@]}"} setsid "${run[@]}" "${args[@]}" >/dev/null 2>&1 &
+		# The redirection on the eval, not on the loop: bash keeps the loop's saved stderr on an fd this loop would close.
+		if ((fd > 2 && fd != 255)); then eval "exec $fd>&-" 2>/dev/null || true; fi
+	done
+	for c in mutter dbus-run-session; do
+		command -v $c >/dev/null || { echo "godot_window.sh: $c is required for a hidden render" >&2; exit 1; }
+	done
+	res=1920x1080
+	for ((i = 0; i < ${#args[@]} - 1; i++)); do [[ ${args[i]} == --resolution ]] && res=${args[i + 1]}; done
+	out=$(mktemp)
+	rm -f "$log"
+	env -u DISPLAY -u XAUTHORITY -u WAYLAND_DISPLAY NO_AT_BRIDGE=1 GTK_A11Y=none ${envs[@]+"${envs[@]}"} \
+		setsid dbus-run-session -- mutter --headless --wayland --wayland-display "iaf-hidden-$$" \
+		--virtual-monitor $((2 * ${res%x*}))x$((2 * ${res#*x})) \
+		-- env WAYLAND_DISPLAY=/nonexistent/iaf-no-desktop godot --display-driver x11 "${args[@]}" >"$out" 2>&1 &
 	pid=$!
-	trap 'kill -TERM -- -$pid 2>/dev/null || true' EXIT
+	# Stopping Godot ends mutter cleanly (its sockets gone); a mutter told to stop with Godot hung on (2026-12-04).
+	trap 'pkill -TERM -s $pid -x godot || true; for _ in 1 2 3; do kill -0 $pid 2>/dev/null && sleep 1; done
+		kill -KILL -- -$pid 2>/dev/null || true; rm -f "$out"' EXIT
 	trap 'exit 143' TERM INT
 	wait $pid || true
+	# Started there, on the GPU: not on the desktop, not on llvmpipe (software Vulkan).
+	if ! grep "Using Device" "$log" 2>/dev/null | grep -qv llvmpipe || grep -q "Display driver x11 failed" "$log"; then
+		cat "$log" "$out" 2>/dev/null || true
+		echo "godot_window.sh: Godot did not start in the hidden compositor (log $log)" >&2
+		exit 1
+	fi
 fi
 cat "$log"

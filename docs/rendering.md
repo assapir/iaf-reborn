@@ -548,19 +548,34 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   `poll`, every pool worker idle. Seen in 2 of 11 runs of the F-16I guide batch (`external`, `tsd_gps`, `mfd_radar`,
   `dash_9x`), 4 of about 12 runs of `_showcase_shot.gd` (2026-10-28), 2 of 6 runs of `_preload_bench.gd`
   (2026-11-01), never headless; the game's code plays no part in it.
-  `tools/godot_window.sh` does not avoid it: the project's driver is `wayland`, and with `--display-driver x11` under
-  Xvfb the Intel Vulkan driver finds no present queue ("None of the devices supports both graphics and present
-  queues"), so Godot falls back to the desktop's Wayland compositor.
+  `tools/godot_window.sh` avoids it: it runs Godot's X11 driver, not its Wayland one.
 
-  Real renders on Linux (2026-11-25, 2026-12-03): `tools/godot_window.sh` and the guide shots
-  (`crates/iaf-setup/src/guides.rs`) run Godot under Xvfb with WAYLAND_DISPLAY unset. libwayland then connects to
-  `wayland-0` under XDG_RUNTIME_DIR, the desktop's socket, so Godot renders in a window on the desktop (the run logs
-  `wayland_thread.cpp` warnings). A close request from the desktop quits such a run (`Settings.quit`); the loading
-  watchdog reads that quit as a quit, not as a hang (modern-iaf/docs/front-end.md §7). Tried and dropped:
-  WAYLAND_DISPLAY naming no socket (2026-12-03): Godot falls back to X11 on Xvfb and stops with "None of the devices
-  supports both graphics and present queues". GNOME's mutter as a private headless compositor (`mutter --headless
-  --virtual-monitor`, 2026-11-25): Godot's frames stopped after 1–3 s in 3 of 4 runs, a probe project's as well as
-  the game's.
+  Real renders on Linux (2026-12-04): `tools/godot_window.sh` starts a private GNOME compositor, `mutter --headless
+  --wayland --virtual-monitor <2 × --resolution>` in its own D-Bus session (`dbus-run-session`), and runs Godot inside
+  it with `--display-driver x11` on mutter's Xwayland. Godot renders with Vulkan on the GPU (the log's "Using Device
+  #0: Intel - Intel(R) Iris(R) Xe Graphics (TGL GT2)"); the compositor has no screen, so no window reaches the user's
+  desktop and no close request reaches Godot. WAYLAND_DISPLAY names no socket, so a failed X11 start cannot fall back to
+  the desktop's Wayland: the script then exits 1 with the log. The virtual monitor is twice the window, so mutter
+  neither shrinks the window nor maximizes it (a window nearly the monitor's size is maximized: 2560 × 1403 on a
+  2560 × 1440 monitor). A window on the desktop is no larger than the screen: on the laptop's 1920 × 1080 screen it
+  draws 1920 × 994 whatever is asked. Speed at that size (`modern-iaf/tests/_flight_bench.gd`, `BENCH_LEGS=500:150:15`,
+  runs interleaved, 2026-12-04): 34.7–35.7 ms a frame hidden, 33.4–33.5 ms on the desktop, the GPU's time the same
+  (24–25 ms). Hidden, the window is the size asked (2560 × 1440: 50–56 ms a frame; 3840 × 2160 starts too).
+
+  Why the earlier Xvfb path showed on the desktop: Xvfb has no DRI3, so the Intel Vulkan driver offers no present
+  queue there ("None of the devices supports both graphics and present queues"), Godot's X11 driver fails, and Godot
+  falls back to Wayland. With WAYLAND_DISPLAY unset, libwayland connects to `wayland-0` under XDG_RUNTIME_DIR, the
+  desktop's socket, and a close request there quit the run (`Settings.quit`; the loading watchdog reads that quit as a
+  quit, not a hang: modern-iaf/docs/front-end.md §7). The guide shots (`crates/iaf-setup/src/guides.rs`) run in the
+  same private mutter; where mutter is missing, under Xvfb with `MESA_VK_WSI_DEBUG=sw,linear` (below: slower, still
+  out of sight and on the GPU).
+
+  Tried and dropped (2026-12-04, Iris Xe, the bench above at 2560 × 1440 unless named):
+  - Xvfb with Mesa's software present path (`MESA_VK_WSI_DEBUG=sw`): Godot starts on X11 and renders on the GPU, but
+    each frame is copied to the CPU: 145 ms a frame; with `sw,linear` 80–92 ms, against 52 ms for the mutter path.
+  - Godot's Wayland driver inside the headless mutter: its frames stop in the Intel driver's
+    `drmSyncobjTimelineWait` (a probe project's first frame; 2026-11-25, after 1–3 s in 3 of 4 runs). With
+    `MESA_VK_WSI_DEBUG=nowlts` it runs, at 50–60 ms a frame, no faster than through Xwayland.
 
   The workaround (2026-11-01, `crates/iaf-godot/src/exit_wake.rs`): at the extension's last deinit stage (Scene,
   after the main loop and the pool, before Godot deletes its display server) a thread starts when a "Wayland Events"
@@ -790,7 +805,7 @@ Mac: the bundle's front-end start and the checkout's numbers with one
 material at a time. With the Mac's screen locked, a bundle started by `open -g -j` waits in `CAMetalLayer
 nextDrawable` and draws no frame (2026-11-26).
 
-Measured on the Linux laptop (Intel Iris Xe, Vulkan through Mesa, `tools/godot_window.sh` under Xvfb, 1920 × 1080;
+Measured on the Linux laptop (Intel Iris Xe, Vulkan through Mesa, `tools/godot_window.sh`, 1920 × 1080;
 cold: fresh `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `MESA_SHADER_CACHE_DIR` folders; warm: the
 same folders again), the same mission and probe:
 
