@@ -918,6 +918,37 @@ F12–F14). The 1998 game sets none of it. Every figure is inferred, tuned on th
   - Measured: the lock called and the beam flown 1.2 s after the lock; against an infrared missile behind it, the break
     left at up to 5.8 g with the throttle at most 0.74, flares, #4's `break_left` 1.4 s after the launch; against the
     lock no chaff (2026-11-22).
+- **The player's break** (the hook films' scripted pilot, `modern-iaf/tests/_hook_movie.gd`; researched 4 December
+  2026). Real pilots fly the break this way, and the director flies it so:
+  - It is "a maximum-g, defensive turn … designed to defeat an employed weapon or to destroy a bandit's firing
+    solution by forcing an overshoot"[^brk-p1218]. The lift vector goes "on (or slightly below) the bogey",
+    overbanking "while maintaining g"[^brk-p1222]: roll and pull together. The director puts in full roll stick and the
+    full pull in the same frame. It then holds the bank with small inputs: full opposite stick in a slow pull at the α
+    limit rolls the Sufa through inverted.
+  - The F-16 reaches "9 g in 1.5 seconds (6 g/sec onset rate)"[^brk-gwhiz] and holds the g while the threat lasts.
+  - Nose level to slightly low: "lift vector below horizon--helps turn performance"[^brk-p1230], so the bank is 100°.
+    Near the ground "care must be taken not to unload into the deck"[^brk-p1210]: below 700 m the bank is the level
+    turn's for the g pulled, acos(1/n), from 60° to 84°.
+  - The break is flown at full available power, "Don't bleed below your tactical airspeed"[^brk-p1210]. No source was
+    found for the throttle against an infrared missile (open). The director flies military power against one: a flare
+    beside a lit afterburner has a quarter of its chance (§15.6), as the reactions above. Once the missile is over it
+    goes to full afterburner.
+  - Flares go with the break: "break back into him. This, combined with use of expendables … will defeat his
+    shot"[^brk-p1210]. The pilot consents to SEMI's "Counter" at the break.
+  - The break lasts while the threat does. A real F-16's last ditch against a SAM ran about 9 s from its start to
+    "missile overshot", the pilot watching the missile throughout[^brk-aib]. After a missile break the pilot eases the
+    turn[^brk-p1222b]. Against a fighter "get right back to lift vector on"[^brk-p1210b], and "if the merge is close, a
+    reversal is a good option"[^brk-p1210]: the director keeps the lift vector on the MiG and reverses when it crosses
+    150 m to the other side. Against a gun attack in lead pursuit inside 700 m it breaks into the MiG.
+  - Measured in the game's flight model (the Sufa, at 30 frames a second; 4 December 2026):
+
+    | case | peak g | 8.5 g after | peak roll rate | peak turn rate | sources / flight-model.md |
+    |---|---|---|---|---|---|
+    | 1,600 m, 482 kt | 8.8 | 1.67 s | 229 deg/s | 21.5 deg/s | 9 g in 1.5 s; 240 deg/s; 24.6 deg/s at 9 g, 420 kt |
+    | 260 m, 295 kt | 4.8 | not reached | 139 deg/s | 16.9 deg/s | below corner speed: the lift limits the g |
+
+    The MiG-29A's BFM (§18) holds lag or goes to a rate fight rather than overshoot. From 500, 900, 1,200 and
+    1,500 m behind it never crossed the Sufa's 3/9 line within 600 m.
 - **The AWACS calls** (`Flight::awacs`, `IafAi.awacs`; `radio.gd` passes each call of `IafFlightController.scan`,
   which now also returns {bearing, miles, code}). For a hostile or unidentified contact, the first AI jet by number
   that holds the called point within 74 km and ±60° of its nose (a fighter radar's 40 NM) reports `contact` after its
@@ -2869,6 +2900,14 @@ Open questions in this document:
 - The leader flag gating the wingman's take-off roll; the taxi re-placement's 60 m sign; what happens after parking
   (the root timer keeps running ParkInHangar).
 
+[^brk-p1218]: CNATRA P-1218, T-45 Tactical Formation flight procedures, Maneuvering Turns, p. 19, https://navyflightmanuals.tpub.com/P-1218/Maneuvering-Turns-30.htm (a third-party copy; read 2026-12-04).
+[^brk-p1222]: CNATRA P-1222, T-45C Air Combat Maneuvering, Defensive Counters to High/Low Yo-yos, p. 28, https://navyflightmanuals.tpub.com/P-1222/Defensive-Counters-To-High-Low-Yo-Yo-S-P-12220039-39.htm (read 2026-12-04).
+[^brk-p1222b]: CNATRA P-1222, Break Turn Exercise Defense, p. 27, https://navyflightmanuals.tpub.com/P-1222/Break-Turn-Exercise-Defense-P-12220038-38.htm ("ease your turn, simulating the missile's defeat"; read 2026-12-04).
+[^brk-p1230]: CNATRA P-1230, T-45A ACM, Introduction to ACM, p. 1-10, https://navyflightmanuals.tpub.com/P-1230/Geometry-Of-Tactics-15.htm (read 2026-12-04).
+[^brk-p1210]: CNATRA P-1210, Air Combat Maneuvering, Break Turn Exercise Defense (continued), https://navyflightmanuals.tpub.com/P-1210/Break-Turn-Exercise-Defense-Cont-57.htm (read 2026-12-04).
+[^brk-p1210b]: CNATRA P-1210, Break Turn Exercise Defense, p. 41, https://navyflightmanuals.tpub.com/P-1210/Break-Turn-Exercise-Defense-P-12100056-56.htm (read 2026-12-04).
+[^brk-gwhiz]: "G Whiz", Machine Design, 1 November 2008, https://www.machinedesign.com/archive/article/21827646/g-whiz (read 2026-12-04).
+[^brk-aib]: USAF Accident Investigation Board, F-16CM T/N 88-0510, Italy, 28 January 2013, pp. 7–8 and 29, https://www.airandspaceforces.com/AircraftAccidentReports/Documents/2013/012813_F-16CM_Italy_full.pdf (read 2026-12-04).
 [^faa-acs]: FAA, "Private Pilot – Airplane Airman Certification Standards" (FAA-S-ACS-6), Area of Operation V, Task A, steep turns, https://www.faasafety.gov/files/events/GL/GL03/2016/GL0369764/private_airplane_acs.pdf (the entry altitude held within ±100 ft; read as quoted by a search engine on 2026-11-22, second-hand).
 [^apa-s300]: Carlo Kopp, Air Power Australia, "S-300PMU2 Favorit / SA-20 Gargoyle", updated to April 2012, https://www.ausairpower.net/APA-S-300PMU2-Favorit.html (the 83M6E2: the 54K6E2 command post and the 64N6E2 search radar, up to six batteries; the 40V6M "Semi-Mobile Mast System 24 Metre"; the 30N6E2 on a MAZ-79100 chassis; read 2026-11-19, 2026-11-22 and 2026-11-23).
 [^w-s300]: Wikipedia, "S-300 missile system", https://en.wikipedia.org/wiki/S-300_missile_system (the 64N6 Big Bird: "a maximum detection range of 300 km", "a scan once every twelve seconds"; read 2026-11-21).

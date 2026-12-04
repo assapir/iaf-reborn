@@ -232,8 +232,8 @@ var tv: Node
 ## flight/fly.gd, loaded at the run (it needs the Settings autoload).
 var _fly: GDScript
 var _cam: Camera3D
-## The shot's camera: a Callable giving [eye, look, fov] (the cameras' frame, _loc; deg) or a Transform3D and fov;
-## empty: the game's.
+## The shot's camera: a Callable giving [eye, look, fov] (the cameras' frame, _loc; deg), [eye, look, up, fov] (the
+## camera's up, the cameras' frame) or a Transform3D and fov; empty: the game's.
 var _cam_fn := Callable()
 ## Seconds into the shot being filmed.
 var _shot_t := 0.0
@@ -371,7 +371,8 @@ func _pre_draw() -> void:
 		xf = r[0]
 	else:
 		var e3: Vector3 = tv.to_global(_sc(r[0]))
-		xf = Transform3D(Basis.looking_at(tv.to_global(_sc(r[1])) - e3, Vector3.UP), e3)
+		var up: Vector3 = Vector3.UP if r.size() < 4 else tv.to_global(_sc(r[0] + r[2])) - e3
+		xf = Transform3D(Basis.looking_at(tv.to_global(_sc(r[1])) - e3, up), e3)
 	_cam.global_transform = xf
 	RenderingServer.camera_set_transform(_cam.get_camera_rid(), xf)
 	_cam.set_perspective(float(r[-1]), 0.5, 60000.0)

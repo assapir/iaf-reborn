@@ -3,19 +3,23 @@
 # weapons (HOOK_FILM):
 # - flares: the Sufa low over its weapons range, going away from a Strela-2M team (air_defence.gd spawn, the AI's own
 #   drill and launch at the tail, docs/ai.md §15.8); the MAW's warning and the CMDS in SEMI ("Counter" at the launch,
-#   modern-iaf/docs/ews.md §4); BREAK_REACT s after the launch the pilot breaks toward the missile's side on the
-#   scripted stick, in afterburner, and consents (Y): the program's flares; whether the break or a flare beats the
-#   missile is the game's own;
+#   modern-iaf/docs/ews.md §4); MAW_REACT s after the launch the pilot breaks toward the missile's side on the
+#   scripted stick and consents (Y): the program's flares in the pull; whether the break or a flare beats the missile
+#   is the game's own;
 # - rwr: the Sufa leading Ramon's four-ship (ramon_four_ship) with a MiG-29A (the dev hook ai_flights.gd spawn and
-#   enemy_flight, its own radar and missiles; its bogey the lead by the training fight's `vector`) MIG_BEHIND m behind:
-#   its lock and launch on the RWR, the wingman's real "break" call (crates/iaf-ai flight.rs: the element mate sees
-#   the launch), the CMDS in AUTO; the director breaks the jet BREAK_REACT s after the call is heard, toward it (or
-#   across the missile's side 4 s after the launch without one), in afterburner; a pilot's-eye shot through the canopy
-#   when the MiG comes within POV_M. The flight is not shielded: a hit is the game's own.
+#   enemy_flight, its own radar and missiles; its bogey the lead by the training fight's `vector`) MIG[0] m behind:
+#   its launch, the wingman's real "break" call (crates/iaf-ai flight.rs: the element mate sees the launch), the CMDS
+#   in SEMI; the director breaks the jet BREAK_REACT s after the call is heard, toward it (or across the missile's side
+#   4 s after the launch without one), and consents: the flares in the pull; after the missile the lift vector on the
+#   MiG (the reversal), and the guns defence against its gun pass; a pilot's-eye shot through the canopy when the MiG
+#   comes within POV_M. The flight is not shielded: a hit is the game's own.
+# The break is the real one (docs/ai.md §8.8 "The player's break", its sources): roll and pull together, the g held,
+# military power against an infrared missile; BRK lines log it and "BREAK FIGURES" sums it up.
 # Each take is one shot ("SHOT 1 action ..."; the start-up director's _shot) whose camera changes at the moments the
 # director sets ("EV cam_<name> <frame>"); the key moments print "EV <kind> <frame>" (launch, counter, consent, flare,
-# decoyed, call, break, miss, hit). The speech bus plays in the take and is also recorded alone (AudioEffectRecord,
-# HOOK_SPEECH=<wav>, "EV rec <frame>" its first frame): the cut lifts the game's own calls over the bed with it.
+# decoyed, call, break, miss, reverse, overshoot, hit). The speech bus plays in the take and is also recorded alone
+# (AudioEffectRecord, HOOK_SPEECH=<wav>, "EV rec <frame>" its first frame): the cut lifts the game's own calls over the
+# bed with it.
 # HOOK_DRY=1 runs the scenario headless (no camera; the timings and the outcome). The movie writer's frame is the
 # project's viewport size: a take sets it in an override.cfg (git-ignored) and removes it after. A real render, one at
 # a time:
@@ -34,16 +38,48 @@ const HOOK_HOUR := 8.5
 const LOW_AGL_M := 300.0
 const LOW_MS := 120.0
 const PAST_M := 800.0
-## The fight film: the player's height (m above the ground) and speed, the MiG's start behind the lead (m) and above.
-const FIGHT_AGL := 3500.0
-const FIGHT_MS := 230.0
-const MIG_BEHIND := 2500.0
-const MIG_UP := 300.0
-const MIG_SIDE := 1500.0
-## The break: the bank (deg), the pull (stick), the reaction after the call or the launch (s).
-const BREAK_BANK_DEG := 80.0
+## The fight film: the player's height (m above the ground: the wing vapour's humid air, vapour_fx.gd, fades above
+## 1,500 m above the sea) and speed (near the F-16A's 330–440 KIAS corner, modern-iaf/docs/flight-model.md §9.11);
+## the MiG's start behind the lead (m), to the side, above, and its speed (m/s). HOOK_MIG="behind,side,up,speed"
+## overrides it.
+const FIGHT_AGL := 1500.0
+const FIGHT_MS := 215.0
+const MIG := [1500.0, 300.0, 100.0, 300.0]
+## The break as real pilots fly it (docs/ai.md §8.8, "The player's break"): roll and pull at once, full stick, to the
+## bank that puts the lift vector on the threat, slightly nose low (BREAK_BANK_DEG), or near the ground the level
+## turn's bank for the g pulled, at most BREAK_BANK_LOW_DEG (never unload into the deck); the reaction after the call
+## or the launch (s); the throttle against an infrared missile (MIL, military: a flare beside a lit afterburner has a
+## quarter of its chance, docs/ai.md §15.6), full afterburner once the missile is over.
+const BREAK_BANK_DEG := 100.0
+const BREAK_BANK_LOW_DEG := 84.0
 const BREAK_PULL := 1.0
 const BREAK_REACT := 0.3
+const MIL := 0.74
+## The bank once reached is held with at most this much roll stick.
+const HOLD_STICK := 0.35
+## Below this height over the ground (m) the break is level (BREAK_BANK_LOW_DEG).
+const LOW_BREAK_AGL := 700.0
+## The flares film: the pilot's reaction to the MAW's warning (s; the AI's reaction time, docs/ai.md §8.8).
+const MAW_REACT := 1.0
+## The cut's shot lengths (s): the cockpit through the roll, the close wing and chase shots.
+const HUD_S := 1.3
+const WING_S := 2.0
+## The fight film: the shot beside the MiG at its launch lasts at most this (s), and the break keeps its lift vector on
+## the MiG (reversing to its side) within this range (m).
+const LAUNCH_S := 1.3
+## The wing and chase shots' camera rolls this part of the way with the jet (0: the horizon level, 1: the jet's).
+const CAM_ROLL := 0.6
+const REVERSE_M := 1500.0
+## The MiG crossed this far (m) to the other side of the jet: the reversal (at most one each 2 s).
+const REVERSE_SIDE_M := 150.0
+## The guns defence: the MiG this close behind (m) in its gun's lead pursuit.
+const GUNS_M := 700.0
+## The fight film: the throttle while the flight forms up (the jet near its corner speed at the MiG's start), and in a
+## dry run (HOOK_DRY: its radio clips play on the real clock, behind the sim's) the break this long after the launch
+## in place of the call (a render, its sound on the sim's clock, hears it about 1.4 s after the launch; plus
+## BREAK_REACT).
+const WAIT_THR := 0.3
+const DRY_CALL_S := 1.7
 ## The fight film's longest take after the MiG is put in the air (sim s).
 const HOOK_FIGHT_S := 45.0
 ## A hit ends the take this long after it (s): the jet's end, then no more.
@@ -52,15 +88,13 @@ const HIT_HOLD := 4.5
 const POV_M := 1300.0
 ## Its lens across (deg): the MiG at a kilometre still a jet in the picture.
 const POV_DEG := 45.0
-## The flares film: the pilot consents to the CMDS's "Counter" (SEMI) as the missile comes within this (m).
-const CONSENT_M := 600.0
 
 var _dry := OS.get_environment("HOOK_DRY") == "1"
 var _rec: AudioEffectRecord
-## The camera the action shot shows now (a name of _cams), and the RWR close-up's head and lens (set before the shot).
+## The camera the action shot shows now (a name of _cams; "hud", "look" and "pov" the cockpit's), and the break's side
+## (-1 left, 1 right) for the wing shot.
 var _camname := ""
-var _rwr_snap := Vector2.ZERO
-var _rwr_deg := 11.0
+var _brk_dir := -1.0
 
 
 func run() -> void:
@@ -130,42 +164,31 @@ func _cut_to(name: String) -> void:
 		return
 	_camname = name
 	_ev("cam_" + name)
-	if name == "rwr" or name == "hud" or name == "pov":
+	if name == "hud" or name == "look" or name == "pov":
+		# The cockpit: ahead through the HUD, or the head turned to the missile ("look") or the MiG ("pov"), the
+		# caller setting the head each frame.
 		_view(true)
-		_body(name != "rwr")
+		_body(true)
 		_no_hud = false
 		tv.cockpit.hud.visible = true
-		_lens(_rwr_deg if name == "rwr" else POV_DEG if name == "pov" else 0.0)
-		tv.views.snap = _rwr_snap if name == "rwr" else Vector2(0.0, deg_to_rad(-2.0))
-		if name == "pov":
-			tv.views.snap = _mig_snap()
+		_lens(0.0 if name == "hud" else POV_DEG)
+		tv.views.snap = Vector2(0.0, deg_to_rad(-2.0))
 		_cam_fn = Callable()
 	else:
 		_view(false)
 		_cam_fn = _cams.bind(name)
 
 
-## The pilot's head turned to the MiG (the cockpit's head angles: right and up, rad; the neck's reach kept).
-func _mig_snap() -> Vector2:
-	if _mig.is_empty() or not tv.runtime.entities.has(_mig.key):
-		return Vector2.ZERO
+## The pilot's head turned to the world point `at` (the cockpit's head angles: right and up, rad; the neck's reach
+## kept).
+func _snap_at(at: Vector3) -> Vector2:
 	var o: Dictionary = tv.weapons.own()
-	var rel: Vector3 = tv.runtime._world_of(_mig) - o.pos
+	var rel: Vector3 = at - o.pos
 	var f: float = rel.dot(o.fwd)
 	var r: float = rel.dot(o.right)
 	var u: float = rel.dot(o.up)
 	var yaw := clampf(atan2(r, f), deg_to_rad(-160.0), deg_to_rad(160.0))
 	return Vector2(yaw, clampf(atan2(u, Vector2(f, r).length()), deg_to_rad(-30.0), deg_to_rad(80.0)))
-
-
-## The RWR scope's close-up from the seat: the head and lens found while the picture is black.
-func _find_rwr() -> void:
-	_view(true)
-	_body(false)
-	await _close("RWR_scope", _rwr_deg)
-	_rwr_snap = tv.views.snap if tv.views.snap != null else Vector2.ZERO
-	print("RWR close-up: head %s" % _rwr_snap)
-	_view(false)
 
 
 ## The jet's own frame: [forward, right, up] (the cameras' frame, world axes).
@@ -192,52 +215,49 @@ func _mpos() -> Vector3:
 	return _locw(_m.last_pos if _m.ended else _m.position(tv.weapons.now))
 
 
-## The cameras by name: [eye, look, fov] in the cameras' frame.
+## The cameras by name: [eye, look, fov] or [eye, look, up, fov] in the cameras' frame. The shots of the jet in its
+## break keep to its upper side (its desert camouflage; its grey belly reads as another jet) and roll part
+## of the way with it (CAM_ROLL), so the bank shows as the horizon's tilt.
 func _cams(name: String) -> Array:
 	var j := _me()
 	var ax := _axes()
 	var f: Vector3 = ax[0]
 	var r: Vector3 = ax[1]
+	var u: Vector3 = ax[2]
 	var flat := Vector3(f.x, f.y, 0.0).normalized()
 	var side := Vector3(flat.y, -flat.x, 0.0)
+	var tilt := Vector3(0, 0, 1).lerp(u, CAM_ROLL).normalized()
 	match name:
 		"team":
-			# Beside the gunner, at a man's height over the ground there: the launch (the tube's flash and smoke), then
-			# the missile climbing after the jet.
+			# Behind the gunner, looking up at the jet against the sky with the gunner small in the picture's lower part:
+			# the launch (the tube's flash and smoke), then the missile climbing after the jet.
 			var tp: Vector3 = _locw(tv.runtime._world_of(_team))
 			var to: Vector3 = j - tp
 			var d := Vector3(to.x, to.y, 0.0).normalized()
-			var eye: Vector3 = tp - d * 7.0 + Vector3(d.y, -d.x, 0) * 9.0
-			eye.z = _gnd(eye) + 1.8
-			var gunner: Vector3 = tp + Vector3(0, 0, 1.6)
+			var eye: Vector3 = tp - d * 22.0 + Vector3(d.y, -d.x, 0) * 6.0
+			eye.z = _gnd(eye) + 4.0
+			var gunner: Vector3 = tp + Vector3(0, 0, 1.4)
 			var m := _mpos()
-			if m == Vector3.INF:
-				return [eye, gunner + d * 4.0, 34.0]
-			var k := clampf((m - tp).length() / 250.0, 0.0, 1.0)
-			return [eye, (gunner + d * 4.0).lerp(m.lerp(j, 0.15), k), lerpf(34.0, 30.0, k)]
-		"ahead":
-			# Ahead of the jet and off its wing, looking back past it: the flares falling away, the missile coming.
-			var eye2: Vector3 = j + flat * 30.0 + side * 4.0 + Vector3(0, 0, 7.0)
-			return [eye2, j - flat * 150.0 + Vector3(0, 0, -10.0), 42.0]
+			var tgt := j if m == Vector3.INF else m.lerp(j, 0.3)
+			var look: Vector3 = (tgt - eye).normalized() * 0.65 + (gunner - eye).normalized() * 0.35
+			return [eye, eye + look * 100.0, 50.0]
+		"launch":
+			# Beside the MiG's wing and a little behind, looking along its nose toward the jet: the missile off the rail.
+			var mp: Vector3 = _pos(_mig)
+			var fm: Vector3 = (j - mp).normalized()
+			var sm := Vector3(fm.y, -fm.x, 0.0).normalized()
+			var eye1: Vector3 = mp - fm * 24.0 + sm * 11.0 + Vector3(0, 0, 4.0)
+			var m1 := _mpos()
+			var look1: Vector3 = mp + fm * 300.0 if m1 == Vector3.INF else m1.lerp(j, 0.2)
+			return [eye1, look1, 40.0]
+		"wing":
+			# Close over the jet's high wing and a little behind: the bank, the vapour on the wing, the flares.
+			var eye2: Vector3 = j - f * 17.0 + u * 6.0 - r * float(_brk_dir) * 7.0
+			return [eye2, j + f * 12.0, tilt, 55.0]
 		"chase":
-			# Behind and above the jet, close: the break in the picture.
-			var eye3: Vector3 = j - f * 45.0 + Vector3(0, 0, 9.0) - r * 6.0
-			return [eye3, j + f * 30.0, 50.0]
-		"six":
-			# On the jet's far side from the missile (or the MiG), looking through the jet at it: the jet in front, what is
-			# after it behind.
-			var tgt: Vector3 = j - flat * 2000.0
-			if _m != null and _m_end == Vector3.INF:
-				tgt = _mpos()
-			elif not _mig.is_empty() and tv.runtime.entities.has(_mig.key):
-				tgt = _pos(_mig)
-			var dir: Vector3 = (j - tgt).normalized()
-			var eye4: Vector3 = j + dir * 38.0 + Vector3(0, 0, 6.0) + Vector3(dir.y, -dir.x, 0.0) * 6.0
-			return [eye4, j.lerp(tgt, 0.02), 34.0]
-		"miss":
-			# Beside where the missile ended, the jet flying on.
-			var e5: Vector3 = _mpos() if _m_end != Vector3.INF else j - flat * 200.0
-			return [e5 + side * 160.0 + Vector3(0, 0, 25.0), e5.lerp(j, 0.5), 45.0]
+			# Behind and above the jet's back: the break in the picture.
+			var eye3: Vector3 = j - f * 42.0 + u * 9.0
+			return [eye3, j + f * 30.0, tilt, 50.0]
 		"far":
 			# Far off and below, the jet's end against the sky.
 			var e6: Vector3 = _m_end if _m_end != Vector3.INF else j
@@ -324,37 +344,103 @@ func _track(st: Dictionary, i: int) -> void:
 			_ev("miss")
 
 
-## The break (st.dir: -1 left, 1 right) on the scripted stick: rolled to BREAK_BANK_DEG (damped by the roll rate) and
-## pulled; wings level again when `level`.
+## The break (st.dir: -1 left, 1 right) on the scripted stick, as real pilots fly it: full roll stick and the full
+## pull together from the first frame (the lift vector onto the threat at once; the control system's g onset), the
+## roll checked at st.bank by its rate; wings level again when `level`. Logs (BRK, each 5 frames) the time from the
+## break, the roll and its rate, the g, the turn rate (the velocity's), the speed, the height and the decoys out.
 func _break_stick(st: Dictionary, i: int, level: bool) -> void:
 	var fs: Dictionary = tv.flight.state()
 	var roll := float(fs.roll)
-	var want := 0.0 if level else BREAK_BANK_DEG * float(st.dir)
-	var rate := wrapf(roll - float(st.roll), -180.0, 180.0) * FPS if float(st.roll) > -999.0 else 0.0
+	var now: float = tv._sim_time
+	var dt: float = now - float(st.get("t_prev", now))
+	var vel: Vector3 = tv.weapons.own().vel
+	var rate := 0.0
+	var turn := 0.0
+	if dt > 0.0 and float(st.roll) > -999.0:
+		rate = wrapf(roll - float(st.roll), -180.0, 180.0) / dt
+		turn = rad_to_deg(Vector3(st.v).angle_to(vel)) / dt
 	st.roll = roll
+	st.t_prev = now
+	st.v = vel
+	_brk_dir = float(st.dir)
+	var bank := float(st.bank)
+	if st.get("low", false):  # near the ground the level turn's bank for the g pulled: the lift vector on the horizon
+		bank = clampf(rad_to_deg(acos(1.0 / maxf(float(fs.g), 1.2))), 60.0, BREAK_BANK_LOW_DEG)
+	var want := 0.0 if level else bank * float(st.dir)
 	var err := wrapf(want - roll, -180.0, 180.0)
-	var x := clampf(err * 0.02 - rate * 0.005, -1.0, 1.0)
-	var y := 0.1 if level else (BREAK_PULL if absf(err) < 35.0 else 0.15)
-	tv.scripted_stick = Vector2(x, y)
-	if i % 15 == 0:
+	# Full stick to the bank, then held with small inputs (HOLD_STICK): a full opposite stick in a slow pull at the α
+	# limit (270 kt) rolls the jet through inverted.
+	var phase := 0.0 if level else float(st.dir)
+	if float(st.get("hold_for", INF)) != phase:
+		st.hold_for = phase
+		st.held = false
+	if absf(err) < 12.0:
+		st.held = true
+	var x := clampf(err * 0.045 - rate * 0.007, -1.0, 1.0)
+	if st.held or level:  # the roll-out eased ("ease your turn": the missile defeated)
+		x = clampf(x, -HOLD_STICK, HOLD_STICK)
+	tv.scripted_stick = Vector2(x, 0.0 if level else BREAK_PULL)
+	if int(st.end) < 0 and not st.get("figures_done", false):  # the first break's figures, against the sources
+		st.peak_g = maxf(float(st.get("peak_g", 0.0)), float(fs.g))
+		if float(fs.g) >= 8.5 and float(st.get("g85_t", -1.0)) < 0.0:
+			st.g85_t = now - float(st.break_t)
+		st.peak_rate = maxf(float(st.get("peak_rate", 0.0)), absf(rate))
+		st.peak_turn = maxf(float(st.get("peak_turn", 0.0)), turn)
+	elif int(st.end) >= 0:
+		st.figures_done = true
+	if i % 5 == 0:
 		var g: Vector3 = tv.player_world()
 		print(
 			(
-				"BRK %d roll %.0f pitch %.0f g %.1f kt %.0f agl %.0f"
-				% [i, roll, float(fs.pitch), float(fs.g), float(fs.speed_kt), g.z - _ground(g)]
+				"BRK %d t %.2f roll %.0f rate %.0f g %.1f turn %.1f kt %.0f agl %.0f thr %.2f decoys %d"
+				% [
+					i,
+					now - float(st.break_t),
+					roll,
+					rate,
+					float(fs.g),
+					turn,
+					float(fs.speed_kt),
+					g.z - _ground(g),
+					tv.throttle,
+					tv.weapons.decoys.size()
+				]
 			)
 		)
 
 
-## The break started toward side `d` (-1 left, 1 right): the autopilot off, full afterburner.
-func _break_start(st: Dictionary, i: int, d: float) -> void:
+## The break started toward side `d` (-1 left, 1 right): the autopilot off, the throttle `thr` (MIL against an
+## infrared missile), the bank by the height (LOW_BREAK_AGL).
+func _break_start(st: Dictionary, i: int, d: float, thr: float) -> void:
 	st.dir = d
 	st.break = i
+	st.break_t = tv._sim_time
+	var g: Vector3 = tv.player_world()
+	st.low = g.z - _ground(g) < LOW_BREAK_AGL
+	st.bank = BREAK_BANK_LOW_DEG if st.low else BREAK_BANK_DEG
+	st.held = false  # each break rolls in with full stick
+	st.hold_for = INF
 	_ev("break")
 	tv.set_ap_switch(0, 0)
 	tv.set_ap_switch(1, 0)
-	tv.throttle = 1.0
-	tv._throttle_event()
+	_power(thr)
+
+
+func _power(thr: float) -> void:
+	if tv.throttle != thr:
+		tv.throttle = thr
+		tv._throttle_event()
+
+
+## The break's figures against the sources (docs/ai.md §8.8): the peak g and the time to 8.5 g, the peak roll and
+## turn rates.
+func _break_figures(st: Dictionary) -> void:
+	print(
+		(
+			"BREAK FIGURES peak g %.1f, 8.5 g after %.2f s, peak roll rate %.0f deg/s, peak turn %.1f deg/s"
+			% [st.get("peak_g", 0.0), st.get("g85_t", -1.0), st.get("peak_rate", 0.0), st.get("peak_turn", 0.0)]
+		)
+	)
 
 
 func _flares_film() -> void:
@@ -375,8 +461,6 @@ func _flares_film() -> void:
 	var site: Dictionary = ad.site_of(_team)
 	site.site.set_skill(2)  # the crew's "high" skill (a pilot's AI level setting)
 	await _cmds("SEMI", 4)
-	if not _dry:
-		await _find_rwr()
 	await fly(tv, 1.0)
 	await _put_low(Vector3(at.x, at.y + PAST_M, 0.0), LOW_AGL_M, LOW_MS)
 	await ground_streamed(tv, 30000, 4)
@@ -396,6 +480,8 @@ func _flares_film() -> void:
 		"decoyed": false,
 		"consent": false,
 		"break": -1,
+		"break_t": 0.0,
+		"bank": BREAK_BANK_DEG,
 		"dir": 0.0,
 		"roll": -1000.0,
 		"p0": tv.sounds.played.size()
@@ -408,32 +494,33 @@ func _flares_film() -> void:
 			_ev("launch")
 		var since: float = tv._sim_time - float(st.launch_t) if int(st.launch) >= 0 else -1.0
 		_track(st, i)
-		# The defence at the warning, BREAK_REACT s after the launch: the break toward the missile's side (into it) and
-		# the pilot's consent to SEMI's "Counter" (Y): the program's flares.
-		if int(st.break) < 0 and int(st.end) < 0 and since >= BREAK_REACT:
+		# The defence at the MAW's warning, after the pilot's reaction (MAW_REACT): the break toward the missile's side
+		# (into it), military power, and the consent to SEMI's "Counter" (Y): the program's flares in the pull; full
+		# afterburner once the missile is over.
+		if int(st.break) < 0 and int(st.end) < 0 and since >= MAW_REACT:
 			var rel: Vector3 = _m.position(tv.weapons.now) - tv.player_world()
-			_break_start(st, i, 1.0 if rel.dot(tv.weapons.own().right) >= 0.0 else -1.0)
+			_break_start(st, i, 1.0 if rel.dot(tv.weapons.own().right) >= 0.0 else -1.0, MIL)
 			st.consent = true
 			_tap(KEY_Y)
 			_ev("consent")
 		if int(st.break) >= 0:
+			if int(st.end) >= 0:
+				_power(1.0)
 			_break_stick(st, i, int(st.end) >= 0 and tv._sim_time - float(st.end_t) > 1.5)
-		# The cameras: the team's launch until 2.2 s after it, behind the jet as it breaks to 4.4 s, the cockpit to 6 s,
-		# then ahead of the jet looking back at the missile; after its end or pass, beside it, then behind the jet.
-		if int(st.end) >= 0:
-			_cut_to("chase")
-		elif since < 2.2:
+		# The cameras: the team's launch until the break, the cockpit through the roll (the horizon whipping round), then
+		# the close wing shot (the bank, the vapour, the flares) and the chase shot in turn, both on the jet's upper side.
+		var brk: float = tv._sim_time - float(st.break_t) if int(st.break) >= 0 else -1.0
+		if brk < 0.0:
 			_cut_to("team")
-		elif since < 4.4:
-			_cut_to("chase")
-		elif since < 6.0:
+		elif brk < HUD_S:
 			_cut_to("hud")
 		else:
-			_cut_to("six")
+			_cut_to("wing" if int((brk - HUD_S) / WING_S) % 2 == 0 else "chase")
 		if int(st.end) >= 0 and tv._sim_time - float(st.end_t) > 3.0:
 			return true
 		return since > 25.0
 	await _shot("action", "the Strela at the Sufa", _cams.bind("team"), each, 50.0)
+	_break_figures(st)
 	print(
 		(
 			"OUTCOME flares: counter %s, flares %s, decoyed %s, closest %.1f m, %s"
@@ -464,9 +551,8 @@ func _rwr_film() -> void:
 	await _in_air(FIGHT_AGL, FIGHT_MS, LOW_AT, NORTH)
 	for e in _jets():
 		e.shield = false  # _in_air shields the flight: here every hit is the game's own
-	await _cmds("AUTO", 2)
-	if not _dry:
-		await _find_rwr()
+	await _cmds("SEMI", 4)
+	_power(WAIT_THR)
 	tv._set_time_factor(WAIT_FAST)
 	await fly(tv, 40.0)
 	var fa = tv.ai.flight_ai
@@ -485,8 +571,18 @@ func _rwr_film() -> void:
 		var rel: Vector3 = rt._world_of(e) - o.pos
 		print("JET %s fwd %.0f right %.0f up %.0f" % [e.name, rel.dot(o.fwd), rel.dot(o.right), rel.z])
 	var away := -1.0 if (mid - o.pos).dot(o.right) > 0.0 else 1.0
-	var mpos: Vector3 = o.pos - o.fwd * MIG_BEHIND + o.right * away * MIG_SIDE + Vector3(0, 0, MIG_UP)
-	_mig = tv.ai.spawn("mig29a", mpos, float(tv.flight.state().heading), [])
+	var mg: Array = MIG.duplicate()
+	var env := OS.get_environment("HOOK_MIG").split_floats(",", false)
+	for k in mini(env.size(), mg.size()):
+		mg[k] = env[k]
+	print(
+		(
+			"MIG SETUP behind %.0f side %.0f up %.0f speed %.0f; the jet %.0f m/s"
+			% [mg[0], mg[1], mg[2], mg[3], o.vel.length()]
+		)
+	)
+	var mpos: Vector3 = o.pos - o.fwd * float(mg[0]) + o.right * away * float(mg[1]) + Vector3(0, 0, float(mg[2]))
+	_mig = tv.ai.spawn("mig29a", mpos, float(tv.flight.state().heading), [], -1, {}, float(mg[3]))
 	check(not _mig.is_empty(), "a MiG-29A behind")
 	if _mig.is_empty():
 		return
@@ -517,12 +613,15 @@ func _rwr_film() -> void:
 		"call": "",
 		"call_t": 0.0,
 		"break": -1,
+		"break_t": 0.0,
+		"bank": BREAK_BANK_DEG,
 		"dir": 0.0,
 		"p0": tv.sounds.played.size(),
 		"calls": 0,
 		"roll": -1000.0,
 		"shots": [],
 		"dead_t": -1.0,
+		"guns": false,
 		"cam_t": 0.0,
 		"pov_t": -1.0,
 		"closest": INF
@@ -554,7 +653,8 @@ func _rwr_film() -> void:
 							"near": INF,
 							"dist": INF,
 							"decoyed": false,
-							"break": -1
+							"break": -1,
+							"guns": false
 						},
 						true
 					)
@@ -580,13 +680,15 @@ func _rwr_film() -> void:
 				print("CALL heard %s" % clip)
 		_track(st, i)
 		# The break: toward the wingman's call (BREAK_REACT s after it), else across the missile's side 4 s after the
-		# launch; wings level again 2 s after the missile is over.
+		# launch; military power against an infrared missile, else full. Once the missile is over: full afterburner and
+		# the lift vector kept on the MiG (the guns defence: "lift vector on"), so the break reverses when it crosses to
+		# the other side (its overshoot); wings level 2 s after the missile when there is no MiG.
 		var called: bool = float(st.call_t) >= float(st.launch_t) and st.call != ""
 		if (
 			int(st.end) < 0
 			and int(st.break) < 0
 			and since >= 0.0
-			and (called and now - float(st.call_t) >= BREAK_REACT or since > 4.0)
+			and (called and now - float(st.call_t) >= BREAK_REACT or since > (DRY_CALL_S if _dry else 4.0))
 		):
 			var d := 0.0
 			if called and "right" in String(st.call):
@@ -596,29 +698,84 @@ func _rwr_film() -> void:
 			else:
 				var rel: Vector3 = _m.position(w.now) - tv.player_world()
 				d = 1.0 if rel.dot(w.own().right) >= 0.0 else -1.0
-			_break_start(st, i, d)
-		if int(st.break) >= 0:
-			_break_stick(st, i, int(st.end) >= 0 and now - float(st.end_t) > 2.0)
+			var ir: bool = int(_m.weapon.get("type", 0)) in w.DECOY_KINDS[w.Stores.FLARE]
+			_break_start(st, i, d, MIL if ir else 1.0)
+			_tap(KEY_Y)  # the consent to SEMI's "Counter": the program's flares in the pull
+			_ev("consent")
 		var mig_alive: bool = rt.entities.has(_mig.key) and int(_mig.state) < 3
 		var gap_now: float = rt._world_of(_mig).distance_to(tv.player_world()) if mig_alive else INF
+		var mig_rel: Vector3 = rt._world_of(_mig) - w.own().pos if mig_alive else Vector3.ZERO
+		# The guns defence: no missile at the jet and the MiG behind it inside GUNS_M with its nose on it (its gun's lead
+		# pursuit): the break into it at full power ("forcing an overshoot"), the lift vector kept on it.
+		if (
+			int(st.break) < 0
+			and (_m == null or int(st.end) >= 0)
+			and mig_alive
+			and gap_now < GUNS_M
+			and mig_rel.dot(w.own().fwd) < 0.0
+			and String(f.state(1).get("phase", "")) == "lead"
+		):
+			st.guns = true
+			_break_start(st, i, signf(mig_rel.dot(w.own().right)), 1.0)
+			print("GUNS DEFENCE break, the MiG %.0f m" % gap_now)
+		# Between a new missile's launch and its break the stick keeps its last position (the last break's pull).
+		if int(st.break) >= 0:
+			var over: bool = int(st.end) >= 0 and not st.hit or st.guns
+			if over:
+				_power(1.0)
+				var side: float = mig_rel.dot(w.own().right)
+				if (
+					mig_alive
+					and gap_now < REVERSE_M
+					and absf(side) > REVERSE_SIDE_M
+					and signf(side) != float(st.dir)
+					and now - float(st.get("rev_t", -INF)) > 2.0
+				):
+					st.rev_t = now
+					st.dir = signf(side)
+					_ev("reverse")
+					print("REVERSE toward the MiG, %.0f m, ahead %.0f" % [gap_now, mig_rel.dot(w.own().fwd)])
+			_break_stick(
+				st,
+				i,
+				(
+					over
+					and not (mig_alive and gap_now < REVERSE_M)
+					and now - maxf(float(st.end_t), float(st.break_t)) > 2.0
+				)
+			)
 		if mig_alive and gap_now < float(st.closest):
 			st.closest = gap_now
-		if i % 6 == 0 and gap_now < 1200.0:
-			var rel: Vector3 = rt._world_of(_mig) - w.own().pos
-			print("MIG %d gap %.0f ahead %.0f %s" % [i, gap_now, rel.dot(w.own().fwd), f.state(1).get("phase", "?")])
+		if mig_alive and gap_now < 1500.0:
+			var ahead := mig_rel.dot(w.own().fwd)
+			if float(st.get("ahead", 1.0)) < 0.0 and ahead >= 0.0 and gap_now < 600.0:
+				_ev("overshoot")
+				print("OVERSHOOT the MiG past, %.0f m" % gap_now)
+			st.ahead = ahead
+			if i % 6 == 0:
+				print("MIG %d gap %.0f ahead %.0f %s" % [i, gap_now, ahead, f.state(1).get("phase", "?")])
 		if not mig_alive and float(st.dead_t) < 0.0:
 			st.dead_t = now
 			_ev("mig_dead")
-		# The cameras: the RWR scope from the lock to 1.2 s after the wingman's call, behind the jet through the break,
-		# over its tail toward the missile, beside the missile's end; between missiles, over the tail toward the MiG
-		# and behind the jet in turn (3 s each).
-		if int(st.launch) >= 0 and int(st.end) < 0:
-			if since < 1.0 or called and now - float(st.call_t) < 1.2 and since < 3.0:
-				_cut_to("rwr")
-			elif since < 4.5:
-				_cut_to("chase")
-			elif now - float(st.cam_t) > 2.0 or _camname == "rwr":
-				_cut_to("six" if _camname != "six" else "chase")
+		# The cameras: beside the MiG before and at its launch (the missile off the rail), the pilot's eyes on the
+		# smoke over the shoulder until the break, the cockpit through the roll (the horizon whipping round), then the
+		# close wing shot (the bank, the vapour, the flares) and the chase shot in turn (WING_S each), both on the jet's
+		# upper side; the MiG close: the pilot's eyes on it through the canopy (at most 3 s).
+		var brk: float = now - float(st.break_t) if int(st.break) >= 0 else -1.0
+		var flying: bool = _m != null and int(st.end) < 0
+		if brk < 0.0 and (not flying or since < LAUNCH_S):
+			_cut_to("launch")
+		elif brk < 0.0:
+			_cut_to("look")
+			tv.views.snap = _snap_at(_m.position(w.now))
+		elif brk < HUD_S:
+			_cut_to("hud")
+		elif brk < HUD_S + WING_S:
+			_cut_to("wing")
+			st.cam_t = now
+		elif flying:
+			if now - float(st.cam_t) > WING_S:
+				_cut_to("chase" if _camname == "wing" else "wing")
 				st.cam_t = now
 		elif (
 			not st.hit
@@ -631,18 +788,12 @@ func _rwr_film() -> void:
 				st.pov_t = now
 				_ev("pov")
 			_cut_to("pov")
-			tv.views.snap = _mig_snap()
-			st.cam_t = now
-		elif int(st.end) >= 0 and now - float(st.end_t) < 2.2:
-			_cut_to("miss")
-			st.cam_t = now
+			tv.views.snap = _snap_at(rt._world_of(_mig))
 		elif st.hit:
 			_cut_to("far")
 			st.cam_t = now
-		elif int(st.lock) >= 0 and int(st.launch) < 0:
-			_cut_to("rwr")
-		elif now - float(st.cam_t) > 3.0:
-			_cut_to("chase" if _camname == "six" else "six")
+		elif now - float(st.cam_t) > WING_S or _camname == "pov":
+			_cut_to("chase" if _camname == "wing" else "wing")
 			st.cam_t = now
 		if i % 30 == 0:
 			var gap := -1.0
@@ -664,9 +815,11 @@ func _rwr_film() -> void:
 		if float(st.dead_t) >= 0.0 and now - float(st.dead_t) > 4.0:
 			return true
 		return now - t0 > HOOK_FIGHT_S
-	await _shot("action", "the MiG-29A at the Sufa", _cams.bind("six"), each, HOOK_FIGHT_S + 10.0)
+	await _shot("action", "the MiG-29A at the Sufa", _cams.bind("launch"), each, HOOK_FIGHT_S + 10.0)
 	if _m != null:
 		st.shots.append([String(_m.weapon.get("name", "?")), snappedf(float(st.near), 0.1), st.decoyed])
+	_break_figures(st)
+	print("MiG closest %.0f m" % st.closest)
 	var pe: Dictionary = rt.player_entity()
 	print(
 		(
