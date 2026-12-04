@@ -5,6 +5,7 @@
 #   the waypoints' keys are Shift + W (next) and Shift + Q (previous), and W under a Shift let go first brakes nothing;
 # - B held opens the speedbrakes at their own rate; let go, they stay; Shift + B closes them (the user, 2026-11-18:
 #   "B should be the airbrake"); with a scripted stick held (the start-up film's) the SPD BRK switch still works them;
+#   the jet's model draws them as they are (a ground start's open ones closed in the air);
 # - Alt + Right held moves the roll trim; Alt + M held is MPO; Alt + S flips STORES CONFIG;
 # - a key bound to one of them on the Keys screen works it, and its old key no longer does;
 # - no command of the table is the drag chute's; chaff, flares and the weapon view are on keys a Mac laptop has.
@@ -53,6 +54,11 @@ func run() -> void:
 	tv.throttle = 0.7
 	tv.brakes = false
 	await frames(10)
+	# The take-off's ground start draws the speedbrakes open (the model's start ramp); in the air with the switch
+	# centred they close in the picture too (until 4 Dec 2026 they stayed drawn open until the switch was worked).
+	await fly(tv, 3.0)
+	var drawn: float = tv.aircraft.ramps.speed_brake
+	check(drawn < 0.05 and not tv.speed_brake_out(), "closed speedbrakes drawn closed in the air (%.2f)" % drawn)
 	var keys = tv.keys
 	check(
 		not range(keys.size()).any(func(i): return keys.default_key(i) != 0 and keys.records[i].press[0] == 19),
@@ -94,6 +100,10 @@ func run() -> void:
 	await frames(2)
 	var half: float = tv._speed_brake_deg
 	check(half > 20.0 and half < 40.0 and tv.speed_brake_out(), "B held 1 s: half open (%.1f)" % half)
+	await fly(tv, 1.0)
+	var want: float = tv.aircraft.SPEED_BRAKE_MAX * tv._speed_brake_deg / tv.SPEED_BRAKE_FULL_DEG
+	var got: float = tv.aircraft.ramps.speed_brake
+	check(absf(got - want) < 0.05, "drawn as open as they are (%.2f of %.2f)" % [got, want])
 	await fly(tv, 1.0)
 	var stays: float = tv._speed_brake_deg
 	check(absf(stays - half) < 3.0, "let go: the speedbrakes stay (%.1f)" % stays)

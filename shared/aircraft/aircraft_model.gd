@@ -538,7 +538,12 @@ func update(input: Dictionary, delta: float) -> void:
 	if _lever("gear_down", gear_down):
 		_targets.gear = 0.0 if gear_down else GEAR_MAX
 	var brakes: bool = input.get("brakes", false)
-	if _lever("brakes", brakes):
+	if input.has("speed_brake_open"):
+		# Ours, the 6-DoF jets (Modern IAF): the speedbrakes drawn as open as the flight model has them (0..1) each
+		# frame, not moved by a lever event (a ground start's open ramp stayed open in the air until the switch was
+		# worked).
+		_targets.speed_brake = SPEED_BRAKE_MAX * clampf(float(input.speed_brake_open), 0.0, 1.0)
+	elif _lever("brakes", brakes):
 		_targets.speed_brake = SPEED_BRAKE_MAX if brakes else 0.0
 	var hook: bool = input.get("hook", false)
 	if _lever("hook", hook):

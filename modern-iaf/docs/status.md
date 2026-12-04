@@ -3,6 +3,15 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The speedbrakes drawn as they are, and no late radio calls (2026-12-04, the user on the hook films: "why the air
+  brake are open", "the AWACS voices are still going after the point"):** the jet's model draws the 6-DoF jets'
+  speedbrakes as open as the flight model has them each frame (`aircraft_model.gd` `speed_brake_open`); a ground start's open
+  speedbrakes no longer stay drawn open in the air until the switch is worked. The radio's phrase channel drops a
+  radio line, whole, whose turn comes more than 3 s after it was due on the flight's clock (calls queued on the fast
+  clock; the instructor's clips are never dropped), and
+  once the player's jet is destroyed the radio stops and stays off (`flight_sounds.gd` `_late`, `radio_stop`;
+  `Settings.radio_drops_late`, Modern IAF only; inferred: no source found). `test_switch_keys.gd`,
+  `test_radio_late.gd`.
 - **The pilot's body clear of the cockpit, its suit's cloth and the kneeboard at the knee (2026-12-04, the user on A164:
   "the body are passing through the central console", "The board isn't on the knee", "It is rendering but like a smooth
   without any fabric"; [cockpit.md](cockpit.md) §5.3):** in the F-16s neither body (the man's, the woman's) passes

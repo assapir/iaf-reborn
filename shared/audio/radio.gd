@@ -292,8 +292,8 @@ func joined_wavs(keys: Array[String]) -> Array[String]:
 ## place of the phrase's own text (the sim's pilot call).
 func say(template: String, strings: Array = [], ints: Array = [], print_it := true, subtitle := "") -> Dictionary:
 	var p := expand(template, strings, ints)
-	if host != null and host.get("sounds") is Object and host.sounds.get("silenced") == true:
-		return p  # the sortie ended (an ejection in IAF 2026): no more radio
+	if host != null and host.get("sounds") is Object and (host.sounds.get("silenced") or host.sounds.get("radio_off")):
+		return p  # the sortie ended (an ejection in IAF 2026) or the jet is down: no more radio
 	said.append(p)
 	var text: String = subtitle if subtitle != "" else (p.shown if print_it and p.text != "" else "")
 	if subtitle == "" and text != "":
@@ -302,6 +302,9 @@ func say(template: String, strings: Array = [], ints: Array = [], print_it := tr
 	if shown and not menu:
 		host._on_subtitle(text)
 	var clicks: bool = Settings.radio_key_clicks() and not p.wavs.is_empty()
+	var snd = host.get("sounds") if host != null else null
+	if snd is Object and snd.has_method("phrase_group"):
+		snd.phrase_group(true)  # the line said whole or not at all (Modern IAF: a late one goes unsaid)
 	if clicks:
 		play_wav("key_on.ogg")
 	var players: Array = []  # the voice's: the subtitle shows from its first word to its last
@@ -309,6 +312,8 @@ func say(template: String, strings: Array = [], ints: Array = [], print_it := tr
 		players.append(play_wav(w))
 	if clicks:
 		play_wav("key_off.ogg")
+	if snd is Object and snd.has_method("phrase_group"):
+		snd.phrase_group(false)
 	if shown and menu:
 		cue_subtitle(text, players)
 	return p

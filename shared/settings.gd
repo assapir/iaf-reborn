@@ -1368,6 +1368,13 @@ func throttle_starts_engine() -> bool:
 	return true
 
 
+## The radio's late and dead calls dropped: a phrase whose turn comes LATE_S s (flight_sounds.gd) after it was due goes
+## unsaid, and once the player's jet is destroyed no more radio is heard (Modern IAF's, sim_settings.gd). The original
+## game plays its phrase queue as it is.
+func radio_drops_late() -> bool:
+	return false
+
+
 ## An ejection ends the sortie at once: every sound and the radio stop, the view stays outside, an `eject` event is
 ## recorded (IAF 2026, modern-iaf/docs/training.md §3.0); the original game's ejection sequence runs as it is.
 func eject_ends_sortie() -> bool:

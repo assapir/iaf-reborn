@@ -4898,6 +4898,8 @@ func _process(delta: float) -> void:
 			"ab_damage": [player_damage.flags[8], player_damage.flags[9]],
 			"bay_open": weapons != null and weapons.bay_open()
 		}
+		if _own_keys_in_table and _sixdof:
+			parts_in["speed_brake_open"] = clampf(_speed_brake_deg / SPEED_BRAKE_FULL_DEG, 0.0, 1.0)  # as they are
 		if flight != null:
 			var fs: Dictionary = flight.state()
 			if drag_chute == 1 and fs.on_ground:
@@ -5055,6 +5057,8 @@ var _own_keys_in_table := false
 ## held and stay where it is let go; 0 centred; -1 forward, a detent: closed. And their opening, deg.
 var speed_brake_sw := 0
 var _speed_brake_deg := 0.0
+## The 6-DoF speedbrakes' full opening, deg (crates/iaf-flight sixdof/fcs.rs: 0 to 60): the drawn model's full opening.
+const SPEED_BRAKE_FULL_DEG := 60.0
 ## The roll trim key's way (-1 left, 1 right) and the MPO key held (commands 230 / 231).
 var _trim_key := 0.0
 var _mpo_key := false
