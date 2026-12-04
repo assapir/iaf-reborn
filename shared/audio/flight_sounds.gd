@@ -719,6 +719,7 @@ func play_phrase_wav(file: String) -> Node:
 		return null
 	played.append(name)
 	var p := AudioStreamPlayer.new()
+	p.set_meta("played", name)  # its clip's name (`played`'s), for the films' directors and the tests
 	p.bus = SoundBuses.SPEECH
 	p.stream = s
 	p.volume_db = linear_to_db(maxf(radio_gain, 0.0001))
