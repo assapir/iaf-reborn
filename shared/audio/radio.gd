@@ -290,7 +290,9 @@ func joined_wavs(keys: Array[String]) -> Array[String]:
 
 ## A phrase printed (FUN_0044a060) and spoken (FUN_004c5750); `print_it` false: spoken only. `subtitle`: printed in
 ## place of the phrase's own text (the sim's pilot call).
-func say(template: String, strings: Array = [], ints: Array = [], print_it := true, subtitle := "") -> Dictionary:
+func say(
+	template: String, strings: Array = [], ints: Array = [], print_it := true, subtitle := "", urgent := false
+) -> Dictionary:
 	var p := expand(template, strings, ints)
 	if host != null and host.get("sounds") is Object and (host.sounds.get("silenced") or host.sounds.get("radio_off")):
 		return p  # the sortie ended (an ejection in IAF 2026) or the jet is down: no more radio
@@ -304,7 +306,7 @@ func say(template: String, strings: Array = [], ints: Array = [], print_it := tr
 	var clicks: bool = Settings.radio_key_clicks() and not p.wavs.is_empty()
 	var snd = host.get("sounds") if host != null else null
 	if snd is Object and snd.has_method("phrase_group"):
-		snd.phrase_group(true)  # the line said whole or not at all (Modern IAF: a late one goes unsaid)
+		snd.phrase_group(true, urgent)  # said whole or not at all (Modern IAF: a late one goes unsaid)
 	if clicks:
 		play_wav("key_on.ogg")
 	var players: Array = []  # the voice's: the subtitle shows from its first word to its last
@@ -1242,7 +1244,8 @@ func flight_call(from: int, id: String, fuel_kg := 0.0, at := Vector3.INF) -> vo
 			say("LEAD_CALL", ["WNG_KIDON1", "WNG_L_" + id.trim_prefix("lead_").to_upper()])
 		"break_left", "break_right":
 			var mate := from + 1 if from % 2 == 1 else from - 1
-			say("WNG_CALL", [WING_NUMBERS[clampi(mate, 0, 4)], WING_WORDS[id]])
+			# Urgent (Modern IAF): ahead of the flight's routine calls waiting on the channel.
+			say("WNG_CALL", [WING_NUMBERS[clampi(mate, 0, 4)], WING_WORDS[id]], [], true, "", true)
 		_:
 			if WING_WORDS.has(id):
 				say("WNG_CALL", [n, WING_WORDS[id]])

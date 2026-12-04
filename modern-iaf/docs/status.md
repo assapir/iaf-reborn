@@ -8,7 +8,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   speedbrakes as open as the flight model has them each frame (`aircraft_model.gd` `speed_brake_open`); a ground start's open
   speedbrakes no longer stay drawn open in the air until the switch is worked. The radio's phrase channel drops a
   radio line, whole, whose turn comes more than 3 s after it was due on the flight's clock (calls queued on the fast
-  clock; the instructor's clips are never dropped), and
+  clock; the instructor's clips are never dropped), a wingman's "break" goes ahead of the routine calls waiting, and
   once the player's jet is destroyed the radio stops and stays off (`flight_sounds.gd` `_late`, `radio_stop`;
   `Settings.radio_drops_late`, Modern IAF only; inferred: no source found). `test_switch_keys.gd`,
   `test_radio_late.gd`.

@@ -398,7 +398,8 @@ a time (kept quirk).
   or cuts a running one is not traced; here it queues. Mission voices (`terrain_view.gd` `mission_voice`) replace each other.
   Modern IAF (`Settings.radio_drops_late`) drops a queued line (one `say()`: its clicks and words, whole) whose turn
   comes more than 3 s after it was due on the flight's clock, and stops the radio for good once the player's jet is destroyed (`flight_sounds.gd` `_late`,
-  `radio_stop`; ours, inferred); the original game's queue plays every part.
+  `radio_stop`; ours, inferred), and puts a wingman's "break" ahead of the lines waiting, right after the line being
+  said (`say(..., urgent)`); the original game's queue plays every part in order.
 - The hangar entry −1 (uninitialised memory) read as "no hangar".
 - The tower's object lists: the port tests the player and the mission's class-0x1c units (AI jets at their flight
   model positions and speeds, others standing) against the zones; static wrecks (state 4) still count.

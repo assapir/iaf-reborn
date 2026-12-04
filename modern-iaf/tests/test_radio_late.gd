@@ -6,6 +6,7 @@
 # - three queued, then the flight's clock 30 s ahead of the radio (as on the fast clock): only the line already
 #   started is said;
 # - three queued at time scale 2 (the clock running ahead of the speech): late lines dropped, none cut apart;
+# - three queued, then a wingman's "break": it is said right after the line being said, whole;
 # - the player's jet destroyed: the line being said stops, nothing is queued, a new call is not said.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_radio_late.gd --log-file <temp>
@@ -34,8 +35,13 @@ func _queued() -> Dictionary:
 	return out
 
 
+## The lines in the order they started (_said's).
+var order: Array = []
+
+
 ## Waits (at most 30 s) until the phrase channel is quiet; the parts started, by their line.
 func _said() -> Dictionary:
+	order = []
 	var seen := {}
 	var started := {}
 	var t0 := Time.get_ticks_msec()
@@ -45,6 +51,8 @@ func _said() -> Dictionary:
 			seen[p.get_instance_id()] = true
 			var g := int(p.get_meta("group"))
 			started[g] = int(started.get(g, 0)) + 1
+			if not g in order:
+				order.append(g)
 		await process_frame
 	return started
 
@@ -53,6 +61,13 @@ func _three() -> Dictionary:
 	for k in [2, 3, 4]:
 		tv.radio.flight_call(k, "in_position")
 	return _queued()
+
+
+## `q` with the break's line `brk` as said (its part count read from `said`).
+func _merge(q: Dictionary, brk: int, said: Dictionary) -> Dictionary:
+	var out := q.duplicate()
+	out[brk] = said.get(brk, -1)
+	return out
 
 
 func _whole(said: Dictionary, q: Dictionary) -> bool:
@@ -84,6 +99,17 @@ func run() -> void:
 	said = await _said()
 	Engine.time_scale = 1.0
 	check(_whole(said, q) and said.size() < 3, "time scale 2: late lines dropped whole (%s of %s)" % [said, q])
+	# A wingman's break goes ahead of the routine calls waiting.
+	q = _three()
+	var first: int = q.keys().min()
+	var before: Dictionary = _queued()
+	tv.radio.flight_call(2, "break_left")
+	var brk: int = _queued().keys().filter(func(g): return not before.has(g))[0]
+	said = await _said()
+	check(
+		order.size() >= 2 and order[0] == first and order[1] == brk and _whole(said, _merge(q, brk, said)),
+		"the break said next, whole (%s, break %d)" % [order, brk]
+	)
 	# The jet destroyed: the radio stops and stays off.
 	tv.radio.flight_call(2, "in_position")
 	check(_playing(), "a call on time is said")

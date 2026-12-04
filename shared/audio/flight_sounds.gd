@@ -194,6 +194,8 @@ var _group := 0
 var _group_due := 0.0
 var _group_seq := 0
 var _group_live := -1
+## Where the open urgent line's next part goes in the queue (-1: not urgent).
+var _urgent_at := -1
 ## Ours, the F-16's VOICE MESSAGE switch at INHIBIT (cockpit3d.gd _systems): no Betty call (T.O. GR1F-16CJ-1 p. 1-146:
 ## "Placing the switch to INHIBIT disables all voice messages").
 var vms_inhibit := false
@@ -750,13 +752,26 @@ func _phrase_backlog() -> float:
 ## Ours (Settings.radio_drops_late): the parts played from here to `open` false are one radio line (radio.gd say: the
 ## key clicks and the words), said whole or not at all; its turn is due after the speech queued ahead of it. Lines
 ## played outside one (the instructor's clips, the gaps of an exchange) are never dropped.
-func phrase_group(open: bool) -> void:
+## An `urgent` line (a wingman's "break") goes ahead of the lines waiting, right after the one being said.
+func phrase_group(open: bool, urgent := false) -> void:
+	_urgent_at = -1
 	if open and Settings.radio_drops_late():
 		_group_seq += 1
 		_group = _group_seq
 		_group_due = _now() + _phrase_backlog()
+		if urgent:
+			_urgent_at = _after_live()
 	else:
 		_group = 0
+
+
+## The queue's index right after the rest of the line being said (its parts still waiting).
+func _after_live() -> int:
+	var q: Array = _channels.get(101, {"queue": []}).queue
+	var i := 0
+	while i < q.size() and q[i] is Node and is_instance_valid(q[i]) and int(q[i].get_meta("group", -1)) == _group_live:
+		i += 1
+	return i
 
 
 ## Ours (Settings.radio_drops_late): the line whose first part is `p` comes too late to be said (its turn LATE_S past
@@ -863,7 +878,11 @@ func _channel_play(ch: int, p: Node) -> void:
 	var c: Dictionary = _channels.get(ch, {"cur": null, "queue": []})
 	_channels[ch] = c
 	if c.cur != null and is_instance_valid(c.cur) and c.cur.playing:
-		c.queue.append(p)
+		if ch == 101 and _group > 0 and _urgent_at >= 0:
+			c.queue.insert(mini(_urgent_at, c.queue.size()), p)
+			_urgent_at += 1
+		else:
+			c.queue.append(p)
 	else:
 		c.cur = p
 		_start(p)
