@@ -3,6 +3,7 @@
 # - three wingman calls queued at the normal clock: every line is said whole;
 # - three queued, then the flight's clock 30 s ahead of the radio (as on the fast clock): every line is still said;
 # - three queued, then a wingman's "break": it is said right after the line being said, whole;
+# - three queued on the fast clock: the radio speaks at the clock's rate (x4), followed mid-line (x2);
 # - the player's jet destroyed: the line being said stops, nothing is queued, a new call is not said.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_radio_late.gd --log-file <temp>
@@ -99,6 +100,28 @@ func run() -> void:
 	check(
 		order.size() >= 2 and order[0] == first and order[1] == brk and _whole(said, _merge(q, brk, said)),
 		"the break said next, whole (%s, break %d)" % [order, brk]
+	)
+	# The fast clock: the radio speaks at its rate, and a part being said follows a change mid-line.
+	tv._set_time_factor(4)
+	_three()
+	var t0 := Time.get_ticks_msec()
+	while (
+		_playing()
+		and String(_ch().cur.get_meta("played", "")).begins_with("key_")
+		and Time.get_ticks_msec() - t0 < 5000
+	):
+		await process_frame  # a word, not a click: long enough to change the rate in
+	await frames(1)
+	var part: Node = _ch().cur if _playing() else null
+	var x4: float = part.pitch_scale if part != null else 0.0
+	tv._set_time_factor(2)
+	await frames(1)
+	var x2: float = part.pitch_scale if is_instance_valid(part) and part == _ch().cur and part.playing else 0.0
+	await _said()
+	tv._set_time_factor(1)
+	check(
+		is_equal_approx(x4, 4.0) and is_equal_approx(x2, 2.0),
+		"the radio speaks x4, then x2 mid-line (%s, %s)" % [x4, x2]
 	)
 	# The jet destroyed: the radio stops and stays off.
 	tv.radio.flight_call(2, "in_position")

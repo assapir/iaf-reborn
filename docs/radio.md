@@ -404,6 +404,11 @@ a time (kept quirk).
     receives on 282.8 MHz[^prc90], not on the flight's frequency; a pilot shot down in 1999 called "Mayday" on Guard on
     his survival radio[^vega31].
   - Every line queued is said, in order: no rule for dropping a call that has waited was found in the sources above.
+  - The radio speaks at the clock's rate (the user, 2026-12-04: "if time is x4 then it should speak x4"): on time
+    compression every part on the phrase channel (the calls, the AWACS, the instructor, the units' voices, the key
+    clicks) plays at `pitch_scale` = `Engine.time_scale`, followed every frame, also mid-line (`flight_sounds.gd`
+    `_radio_rate`). The queue keeps pace with the flight's clock; the voice's pitch rises with the rate (x2: one
+    octave, x4: two). Engine, cockpit and warning sounds keep their own pitch.
 
 ## UNCERTAIN
 - The phrase channel queues, because the parts of one phrase must follow each other. Whether a new phrase waits for

@@ -238,6 +238,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if silenced:
 		return
+	_radio_rate(_channels.get(101, {}).get("cur"))
 	if engine_flight != null:
 		_engine_only()
 		return
@@ -830,11 +831,21 @@ func on_start(p: Node, f: Callable) -> void:
 func _start(p: Node) -> void:
 	if p.has_meta("group"):
 		_group_live = int(p.get_meta("group"))  # its line has started: all of it is said
+	if _channels.get(101, {}).get("cur") == p:
+		_radio_rate(p)
 	p.play()
 	if p.has_meta("on_start"):
 		var f: Callable = p.get_meta("on_start")
 		if f.is_valid():
 			f.call()
+
+
+## Modern IAF (Settings.real_radio_net): the radio speaks at the clock's rate (the user, 2026-12-04: "if time is x4 then
+## it should speak x4"). `p`, the phrase channel's part being said, plays at pitch_scale = Engine.time_scale, followed
+## every frame, so the queue keeps pace with the flight's clock; its pitch rises with it (x4: two octaves).
+func _radio_rate(p: Variant) -> void:
+	if is_instance_valid(p) and p is AudioStreamPlayer and Settings.real_radio_net():
+		p.pitch_scale = maxf(Engine.time_scale, 0.01)
 
 
 ## A logical channel plays one sound at a time; a new one waits for the current (UNCERTAIN: queue

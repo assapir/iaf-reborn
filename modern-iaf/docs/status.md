@@ -9,7 +9,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   speedbrakes no longer stay drawn open in the air until the switch is worked. On the radio a wingman's "break" is said
   right after the line being said, ahead of the lines waiting, and once the player's jet is destroyed the flight's
   net is no longer heard (`flight_sounds.gd` `phrase_group`, `radio_stop`; `Settings.real_radio_net`, Modern IAF only;
-  sources in [radio.md](../../docs/radio.md) §5). Every line queued is said in order. `test_switch_keys.gd`, `test_radio_late.gd`.
+  sources in [radio.md](../../docs/radio.md) §5). Every line queued is said in order, and on time compression the radio
+  speaks at the clock's rate (the user, 2026-12-04: "if time is x4 then it should speak x4"; `flight_sounds.gd`
+  `_radio_rate`, pitch_scale, so the voice's pitch rises with it). `test_switch_keys.gd`, `test_radio_late.gd`.
 - **The pilot's body clear of the cockpit, its suit's cloth and the kneeboard at the knee (2026-12-04, the user on A164:
   "the body are passing through the central console", "The board isn't on the knee", "It is rendering but like a smooth
   without any fabric"; [cockpit.md](cockpit.md) §5.3):** in the F-16s neither body (the man's, the woman's) passes
@@ -1698,10 +1700,6 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
-- **Radio calls heard late on the fast clock (2026-12-04, the user on the hook films: "the AWACS voices are still going
-  after the point"):** the radio says every queued line in order, so on the fast clock a call can still be heard after
-  the moment it reports. Blocked: no source was found for dropping a call that has waited ([radio.md](../../docs/radio.md)
-  §5).
 - **The F-35I's legs through its panel (2026-12-04, the user on A164: "the body are passing through the central
   console"):** the knees and shins still pass through the panel's lower face and the lamp housing right of the centre
   pedestal (master caution, engine fire and the blank insert under them, down to 0.63 m under the eye), in both bodies.
