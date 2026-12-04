@@ -118,8 +118,8 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
 - the flight suit: "elvs_male_coveralls_1" (a coverall) by **Elvaerwyn**, from the MakeHuman Suits03 asset pack
   (https://static.makehumancommunity.org/assets/assetpacks/suits03.html), **CC BY** (its file and the pack page give
   no version). Changed by us: refitted to each body by MPFB, its pieces welded, its back and every face never seen
-  from the eye cut away, its sheet recoloured sage with its printed patches flattened, the G-suit's area recoloured
-  and stood out.
+  from the eye cut away, its sheet recoloured sage with its printed patches flattened and our creases and heather
+  over it (its normal map too), the G-suit's area recoloured and stood out, the legs narrowed across from the knee down.
 - Ours: the G-suit, harness, lap belt, leg loops, fittings, buckle, pockets, velcro field, sleeve pocket, flag patch,
   gloves, boots and kneeboard (their shapes cut from the suit's surface or boxes, their colours after the IDF
   Spokesperson's photos of IAF crews), the pose and the throttle's shape keys.

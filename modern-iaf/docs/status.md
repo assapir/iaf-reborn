@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The pilot's body clear of the cockpit, its suit's cloth and the kneeboard at the knee (2026-12-04, the user on
+  A164: "the body are passing through the central console", "The board isn't on the knee", "It is rendering but like a
+  smooth without any fabric"; [cockpit.md](cockpit.md) §5.3):** in the F-16s neither body (the man's, the woman's)
+  passes through the centre pedestal, the panel or a console at the throttle's rest; the legs narrowed across from the
+  knee down, the woman's pedals adjusted back. The flight suit shows creases and a heather; the kneeboard sits over the
+  right knee. Built by `tools/f16d/pilot.py`, which prints what each body cuts.
 - **A new pilot's body, a man's and a woman's (2026-12-03, the user: "can we try to find a better body model maybe? it
   doesn't looks great", "see if we can have female body based on the character", "It should follow the female/male in
   the pilot record"; [cockpit.md](cockpit.md) §5.3):** every jet's 3D cockpit shows a MakeHuman body (MPFB 2) in an
@@ -1685,6 +1691,17 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
+- **The F-35I's legs through its panel (2026-12-04, the user on A164: "the body are passing through the central
+  console"):** the knees and shins still pass through the panel's lower face and the lamp housing right of the centre
+  pedestal (master caution, engine fire and the blank insert under them, down to 0.63 m under the eye), in both bodies.
+  Blocked: within the search's limits (the legs narrowed to 0.75, the feet up to 6 cm across and 8 cm back, the knees up
+  to 16 cm out or 12 cm in) no pose of the legs fits the knee well (`pilot.py`'s search leaves 756 face pairs for the man, 562
+  for the woman). A fix moves the F-35I cockpit's seat and eye or its lower panel (`tools/f35i/cockpit3d.py`), a look
+  change for the Approvals page (posted on A164 with before / after pictures).
+- **The left sleeve at full throttle in the F-16s (2026-12-04, A164):** at the throttle's full end the left sleeve
+  touches the canopy lever and the left console's edge (the man 9 face pairs, the woman 18); the elbow's moves in
+  `pilot.py` do not clear it, as the hand's place and turn on the grip set the forearm. Open: a re-turned hand on the
+  grip at full throttle.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
 - **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new

@@ -19,6 +19,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -347,7 +348,9 @@ for s in "lr":
     HARNESS += strap(pts, [Z, -Y + Z, -Y, -Y], 0.022, [[(Vector((0, 0, sh_z - 0.03)), Z)], [(Vector((0, 0.04, 0)), -Y)], front, front])
     HARNESS.append([ring(hip[s], knee[s], 0.1, 0.17) + half(s), hip[s].lerp(knee[s], 0.13), 0.2])
 HARNESS.append([box_planes((-0.2, None, hz - 0.035), (0.2, 0.0, hz + 0.01)), Vector((0, -0.1, hz)), 0.3])
-KNEEBOARD_T = 0.62  # the kneeboard's place down the right thigh (0 the hip, 1 the knee)
+# The kneeboard's place down the right thigh (0 the hip, 1 the knee): its plate's centre 8 cm above the knee joint, its
+# lower half over the knee (the user, 2026-12-04: "The board isn't on the knee").
+KNEEBOARD_T = 1.0 - 0.08 / (knee["r"] - hip["r"]).length
 parts = [shell("harness", HARNESS, 0.008, mats["pilot_harness"]),
          shell("kneeboard_strap", [[ring(hip["r"], knee["r"], KNEEBOARD_T - 0.22, KNEEBOARD_T - 0.17) + half("r"),
                                     hip["r"].lerp(knee["r"], KNEEBOARD_T - 0.2), 0.2]], 0.006, mats["pilot_strap"])]
@@ -386,7 +389,7 @@ def box(name, size, at, material, group):
 
 def front_of(p, r=0.06):
     """The suit's front surface nearest `p` (rest: the front is -Y)."""
-    near = [f.center for f in cloth.data.polygons if (f.center - p).length < r and f.normal.y < -0.4]
+    near = [f.center.copy() for f in cloth.data.polygons if (f.center - p).length < r and f.normal.y < -0.4]
     return min(near, key=lambda c: c.y) if near else p
 
 
@@ -403,22 +406,90 @@ top = front_of(Vector((kc.x, kc.y - 0.1, kc.z)), 0.15)
 board = box("board", (0.145, 0.01, 0.205), Vector((kc.x, top.y - 0.014, kc.z)), mats["pilot_board"], "thigh_r")
 parts.append(board)
 
-# The suit's own sheet made sage green (its weave and seams kept as the luminance), at most 2048².
+# The suit's own sheet made sage green (its seams and pocket outlines kept as the luminance), at most 2048², with our
+# own cloth over it (the user, 2026-12-04: "It is rendering but like a smooth without any fabric"; the coverall's own
+# normal map is flat but for its badges): creases (ridged noise, long and thin, 3 to 8 cm apart) darkening the
+# sheet and bent into its normal map, and a faint heather on the sheet. The material is matte and opaque (no coat, no
+# alpha blend).
+def noise(shape, size, rng):
+    """Smooth noise over `shape` (h, w), its features about `size` (sy, sx) texels: white noise through a Gaussian low
+    pass (no grid's lines), in 0..1."""
+    h, w = shape
+    fy, fx = np.fft.fftfreq(h)[:, None], np.fft.rfftfreq(w)[None, :]
+    lp = np.exp(-0.5 * ((fy * size[0]) ** 2 + (fx * size[1]) ** 2) * 4.0)
+    n = np.fft.irfft2(np.fft.rfft2(rng.standard_normal((h, w))) * lp, s=(h, w))
+    return 0.5 + 0.5 * np.clip(n / (3.0 * n.std()), -1.0, 1.0)
+
+
+def texel_m(o, size):
+    """The suit's mean size of one texel on the body (m)."""
+    uv = o.data.uv_layers.active.data
+    area = uv_area = 0.0
+    for p in o.data.polygons:
+        area += p.area
+        u = [uv[i].uv for i in p.loop_indices]
+        uv_area += abs(sum(u[i].x * u[i - 1].y - u[i - 1].x * u[i].y for i in range(len(u)))) / 2.0
+    return math.sqrt(area / (uv_area * size[0] * size[1]))
+
+
 for m in cloth.data.materials[:1]:
     m.name = "pilot_suit"
-    for node in m.node_tree.nodes:
-        if node.type == "TEX_IMAGE" and node.image is not None and "normal" not in node.image.name.lower():
-            img = node.image
-            if max(img.size) > 2048:
-                img.scale(min(img.size[0], 2048), min(img.size[1], 2048))
-            px = list(img.pixels)
-            lum = [0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2] for i in range(0, len(px), 4)]
-            mean = sum(lum) / len(lum)
-            for k, lu in enumerate(lum):
-                # The folds kept, the coverall's printed patches and badges flattened away (a plain suit).
-                f = min(max(lu / mean, 0.88), 1.06)
-                px[4 * k:4 * k + 3] = [c * f for c in SAGE_SHEET]
-            img.pixels = px
+    nodes = m.node_tree.nodes
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    for name, val in (("Alpha", 1.0), ("Roughness", 0.95), ("Coat Weight", 0.0), ("Specular IOR Level", 0.3)):
+        for link in list(bsdf.inputs[name].links):
+            m.node_tree.links.remove(link)
+        bsdf.inputs[name].default_value = val
+    m.surface_render_method = "DITHERED"
+    imgs = {("normal" if "normal" in n.image.name.lower() else "colour"): n.image
+            for n in nodes if n.type == "TEX_IMAGE" and n.image is not None}
+    for img in imgs.values():
+        if max(img.size) > 2048:
+            img.scale(min(img.size[0], 2048), min(img.size[1], 2048))
+    img = imgs["colour"]
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    lum = px[..., :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    # The seams and pocket outlines kept, the coverall's printed patches and badges flattened away (a plain suit).
+    base = np.clip(lum / lum.mean(), 0.75, 1.08)
+    rng = np.random.default_rng(1998)
+    t = texel_m(cloth, (w, h))
+
+    def folds(across, along, rot):
+        """Ridged noise: thin crease lines `across` m apart, each about `along` m long, running along x or y (`rot`)."""
+        size = (along / t, across / t)
+        n = noise((h, w), size if rot else size[::-1], rng)
+        return (1.0 - np.abs(2.0 * n - 1.0)) ** 5
+
+    # Creases both ways (the sheet's pieces lie at all angles on the body), long and thin, and a smaller set.
+    crease = np.clip(0.6 * folds(0.08, 0.3, 0) + 0.6 * folds(0.08, 0.3, 1) + 0.2 * folds(0.03, 0.08, 0), 0.0, 1.0)
+    heather = noise((h, w), (1.5, 1.5), rng) - 0.5
+    shade = base * (1.0 - 0.22 * crease) * (1.0 + 0.04 * heather)
+    shade *= base.mean() / shade.mean()  # the sheet's sage as bright as before
+    px[..., :3] = shade[..., None] * np.array(SAGE_SHEET, dtype=np.float32)
+    px[..., 3] = 1.0
+    img.pixels.foreach_set(px.ravel())
+    # The creases as a height (a fold rises about 3 mm round its line) bent into the normal map, over the coverall's.
+    height = crease * 0.003 / t  # in texels
+    gy, gx = np.gradient(height)
+    nimg = imgs["normal"]
+    nw, nh = nimg.size
+    npx = np.empty(nw * nh * 4, dtype=np.float32)
+    nimg.pixels.foreach_get(npx)
+    npx = npx.reshape(nh, nw, 4)
+    if (nw, nh) != (w, h):
+        gx = gx[np.linspace(0, h - 1, nh).astype(int)][:, np.linspace(0, w - 1, nw).astype(int)]
+        gy = gy[np.linspace(0, h - 1, nh).astype(int)][:, np.linspace(0, w - 1, nw).astype(int)]
+    n = npx[..., :3] * 2.0 - 1.0
+    n[..., 0] -= gx  # Blender's pixel rows run bottom up, as the tangent's +Y (OpenGL normal maps)
+    n[..., 1] -= gy
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    npx[..., :3] = n * 0.5 + 0.5
+    npx[..., 3] = 1.0
+    nimg.pixels.foreach_set(npx.ravel())
+    print("PILOT suit cloth: texel", round(t * 1000, 2), "mm, sheet", w, "x", h)
 skin.data.materials.clear()
 skin.data.materials.append(mats["pilot_glove"])
 skin.data.materials.append(mats["pilot_boot"])
@@ -576,21 +647,18 @@ def place_hand(s, palm_at):
     return palm(s)[0]
 
 
-got_r = place_hand("r", target(JET["stick"]))
-got_l = place_hand("l", target(JET["throttle"]))
-print("PILOT right palm", godot(got_r) - EYE, "on the stick", JET["stick"])
-print("PILOT left palm", godot(got_l) - EYE, "on the throttle", JET["throttle"])
-
-
 BONE_OF = {g.index: g.name for g in body.vertex_groups if g.name in rig.data.bones}
 
 
-def posed():
-    """The body's vertices as posed now (Blender, world): each skinned by its bones' weights (linear blend)."""
+def posed(vs=None):
+    """The body's vertices `vs` (all when None) as posed now (Blender, world): each skinned by its bones' weights
+    (linear blend); a list for all, else a dict by index."""
     bpy.context.view_layer.update()
     m = {b.name: rig.matrix_world @ b.matrix @ b.bone.matrix_local.inverted() for b in pb}
-    out = []
-    for v in body.data.vertices:
+    verts = body.data.vertices
+    out = {}
+    for i in range(len(verts)) if vs is None else vs:
+        v = verts[i]
         acc, tw = Vector(), 0.0
         for g in v.groups:
             name = BONE_OF.get(g.group)
@@ -598,27 +666,271 @@ def posed():
                 acc += (m[name] @ v.co) * g.weight
                 tw += g.weight
         assert tw > 0.0, f"vertex {v.index} on no bone"
-        out.append(acc / tw)
+        out[i] = acc / tw
+    return list(out.values()) if vs is None else out
+
+
+# --- Clear of the cockpit (the user, 2026-12-04: "the body are passing through the central console"): the cockpit's
+# meshes (<model>.glb beside the output), in real metres about the eye, as one tree; each leg's knee and ankle and each
+# arm's elbow are moved, within a few centimetres of JETS, to where none of the limb's faces cuts it. The hands may
+# touch: they close round the grips.
+def shapes_only(path):
+    """A copy of the GLB at `path` with its materials and images left out (only the shapes are needed; Blender's glTF
+    importer refuses the cockpits' KHR_texture_basisu)."""
+    d = open(path, "rb").read()
+    jlen = struct.unpack("<I", d[12:16])[0]
+    j = json.loads(d[20:20 + jlen])
+    for k in ("materials", "textures", "images", "samplers", "extensionsRequired", "extensionsUsed"):
+        j.pop(k, None)
+    for m in j.get("meshes", []):
+        for pr in m["primitives"]:
+            pr.pop("material", None)
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    rest = d[20 + jlen:]
+    out = OUT + ".shapes.glb"
+    with open(out, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + len(rest)))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js + rest)
     return out
 
 
-pose = posed()
-keys = {}
+def cockpit_tree():
+    before = set(bpy.data.objects)
+    shapes = shapes_only(os.path.join(os.path.dirname(OUT), MODEL + ".glb"))
+    bpy.ops.import_scene.gltf(filepath=shapes)
+    os.remove(shapes)
+    new = [o for o in bpy.data.objects if o not in before]
+    bm = bmesh.new()
+    dg = bpy.context.evaluated_depsgraph_get()
+    names = []
+    for o in new:
+        if o.type == "MESH":
+            t = bmesh.new()
+            t.from_object(o, dg)
+            t.transform(o.matrix_world)
+            me = bpy.data.meshes.new("cockpit_part")
+            t.to_mesh(me)
+            t.free()
+            n0 = len(bm.faces)
+            bm.from_mesh(me)
+            names += [o.name] * (len(bm.faces) - n0)
+            bpy.data.meshes.remove(me)
+    for o in new:
+        bpy.data.objects.remove(o)
+    for v in bm.verts:  # the model's frame (scaled about the eye) to real metres
+        v.co = eye_b + (v.co - eye_b) / SCALE
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree, names
+
+
+COCKPIT, COCKPIT_PART = cockpit_tree()
+POLYS = [tuple(p.vertices) for p in body.data.polygons]
+GLOVE = body.data.materials.find("pilot_glove")
+MAIN_BONE = []  # each vertex's bone of the most weight
+for v in body.data.vertices:
+    g = max((g for g in v.groups if g.group in BONE_OF), key=lambda g: g.weight)
+    MAIN_BONE.append(BONE_OF[g.group])
+
+
+def faces_on(bones_):
+    """The faces all of whose vertices hang mainly on one of `bones_` (name prefixes), the hands' left out: the gloves
+    and the sleeves' cuffs over them (every vertex on a hand's bones) hold the grips and may touch."""
+    hand = tuple(HAND)
+    return [i for i, f in enumerate(POLYS) if body.data.polygons[i].material_index != GLOVE
+            and all(MAIN_BONE[j].startswith(bones_) for j in f) and not all(MAIN_BONE[j].startswith(hand) for j in f)]
+
+
+# The throttle's lever: the game turns or slides it with the grip, so the arm at the throttle's ends (the shape keys) is
+# tested without it (the model holds it at rest).
+LEVER = {k for k, v in META["animations"].items() if any(a.get("prop") == "controls/engines/engine/throttle-movement"
+                                                         for a in v)}
+
+
+def clashes(faces, pts=None, skip=(), where=None):
+    """The cockpit's parts but `skip` that `faces` cut, as posed now (or at `pts`): {part: pairs}; with `where` (a
+    dict), the cut faces' centres too (about the eye, Godot's axes, to 5 cm) by count."""
+    vs = sorted({j for i in faces for j in POLYS[i]})
+    at = posed(vs) if pts is None else {j: pts[j] for j in vs}
+    ix = {j: k for k, j in enumerate(vs)}
+    tree = BVHTree.FromPolygons([at[j] for j in vs], [[ix[j] for j in POLYS[i]] for i in faces])
+    out = {}
+    for f, c in tree.overlap(COCKPIT):
+        if COCKPIT_PART[c] not in skip:
+            out[COCKPIT_PART[c]] = out.get(COCKPIT_PART[c], 0) + 1
+            if where is not None:
+                m = sum((at[j] for j in POLYS[faces[f]]), Vector()) / len(POLYS[faces[f]])
+                k = tuple(round(x * 20) / 20 for x in godot(m) - EYE)
+                where[k] = where.get(k, 0) + 1
+    return out
+
+
+REST = [v.co.copy() for v in body.data.vertices]
+# The feet: the boots press on the pedals and the suit's cuffs fold over them, so their faces within 12 cm of an ankle
+# joint (at rest) may touch the pedals.
+FEET = {i for i, f in enumerate(POLYS) if any(min((REST[j] - ankle[s]).length for s in "lr") < 0.12 for j in f)}
+
+
+RIGID = {body.data.materials.find(m) for m in ("pilot_board", "pilot_strap")}
+RIGID_V = {j for p in body.data.polygons if p.material_index in RIGID for j in p.vertices}
+
+
+def leg_weights(s):
+    out = []
+    for i, v in enumerate(body.data.vertices):
+        w = {BONE_OF.get(g.group): g.weight for g in v.groups}
+        wt, wc = w.get("thigh_" + s, 0.0), w.get("calf_" + s, 0.0)
+        if wt + wc > 0.0 and i not in RIGID_V:
+            out.append((i, wt, wc))
+    return out
+
+
+LEG_WEIGHTS = {s: leg_weights(s) for s in "lr"}
+
+
+def slim(s, k):
+    """Leg `s` narrowed across to `k` of its width about the bones' line (rest: x across) from the knee down, eased in
+    over the thigh's lower two thirds: the coverall and G-suit as tight there as a flight suit's, where the knee well
+    beside the centre pedestal is narrower than MakeHuman's loose coverall. The kneeboard stays as it is."""
+    verts = body.data.vertices
+    for i, wt, wc in LEG_WEIGHTS[s]:
+        p = REST[i]
+        on_thigh = wt >= wc
+        a, b = (hip[s], knee[s]) if on_thigh else (knee[s], ankle[s])
+        t = min(max((p - a).dot(b - a) / (b - a).length_squared, 0.0), 1.0)
+        c = a.lerp(b, t)
+        ease = min(max((t - 0.35) / 0.4, 0.0), 1.0) if on_thigh else 1.0
+        f = 1.0 - (1.0 - k) * min(wt + wc, 1.0) * ease
+        verts[i].co = Vector((c.x + (p.x - c.x) * f, p.y, p.z))
+
+
+# Each elbow's pole moves (m, about JETS' place): out, up, back.
+ARM_MOVES = {k: (0.0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.16) for k in ("elbow_out", "elbow_up", "elbow_back")}
+# Each leg's moves from JETS (m; `girth` a factor), the first of each its rest; the least change that cuts nothing wins.
+# The feet stay on the pedals: at most 6 cm across, and up to 8 cm back with the pedals adjusted toward a shorter
+# pilot (the jets' pedal adjust).
+LEG_MOVES = {"girth": (1.0, 0.9, 0.85, 0.8, 0.75), "foot_out": (0.0, 0.02, 0.04, 0.06, -0.02, -0.04, -0.06),
+             "foot_back": (0.0, 0.02, 0.04, 0.06, 0.08),
+             "knee_out": (0.0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.16)}
+
+
+def descend(name, moves, place, cuts, starts=()):
+    """The moves (one value of each of `moves`) at which the limb cuts least, the least change among equals: from the
+    best of the rest and `starts`, one move at a time, the others held, until no move helps (`place(t)` poses the limb,
+    `cuts()` counts)."""
+    change = lambda t: sum(abs(v - moves[k][0]) for k, v in t.items())
+    best = None
+    for u in [{k: v[0] for k, v in moves.items()}] + list(starts):
+        place(u)
+        score = (cuts(), change(u))
+        if best is None:
+            print("PILOT", name, "at rest cuts", score[0])
+        if best is None or score < best:
+            best, t = score, u
+    for _ in range(4):
+        before = best
+        for k, vals in moves.items():
+            for v in vals:
+                if v == t[k]:
+                    continue
+                u = dict(t, **{k: v})
+                place(u)
+                score = (cuts(), change(u))
+                if score < best:
+                    best, t = score, u
+        if best == before:
+            break
+    place(t)
+    print("PILOT", name, {k: round(v, 3) for k, v in t.items()}, "cuts", best[0])
+    return t
+
+
+girth, legs = {}, {}
+for s in "lr":
+    goal, pole = scene.objects["ankle_" + s], scene.objects["knee_pole_" + s]
+    g0, p0 = goal.location.copy(), pole.location.copy()
+    leg = [i for i in faces_on(("thigh_" + s, "calf_" + s, "pelvis")) if i not in FEET]  # the seat under the hips
+
+    def place_leg(t, s=s, goal=goal, pole=pole, g0=g0, p0=p0):
+        slim(s, t["girth"])
+        out = -1.0 if s == "l" else 1.0
+        # The foot across its pedal and back with it; the knee out (+) or in.
+        goal.location = g0 + blender(Vector((t["foot_out"] * out, 0.0, t["foot_back"])))
+        pole.location = p0 + Vector(((t["foot_out"] + t["knee_out"]) * out, 0.0, 0.0))
+        bpy.context.view_layer.update()
+
+    # Started also from the other leg's answer and from the pedals adjusted back, the knees out.
+    starts = list(legs.values()) + [dict({k: v[0] for k, v in LEG_MOVES.items()}, foot_back=b, knee_out=o)
+                                    for b in (0.04, 0.08) for o in (0.0, 0.08)]
+    legs[s] = descend(s + " leg", LEG_MOVES, place_leg, lambda leg=leg: sum(clashes(leg).values()), starts)
+    where = {}
+    clashes(leg, where=where)
+    print("PILOT", s, "leg's cuts at", sorted(where.items(), key=lambda x: -x[1])[:6])
+    girth[s] = legs[s]["girth"]
+k = min(girth.values())  # both legs the same
+for s in "lr":
+    slim(s, k)
+print("PILOT legs' girth from the knee down", k)
+
 turn_l = hand["l"][1]
 q_rest = turn_l.rotation_quaternion.copy()
-if "throttle_pivot" in JET:
-    piv = blender(JET["throttle_pivot"])
-    for name, deg in (("throttle_idle", JET["throttle_travel_deg"]), ("throttle_full", -JET["throttle_travel_deg"])):
+
+
+def throttle(name):
+    """The left glove on the throttle's grip at rest (None) or at its travel's end `name`."""
+    turn_l.rotation_quaternion = q_rest
+    if name is None:
+        return place_hand("l", target(JET["throttle"]))
+    end = name == "throttle_full"
+    if "throttle_pivot" in JET:
+        piv = blender(JET["throttle_pivot"])
+        deg = -JET["throttle_travel_deg"] if end else JET["throttle_travel_deg"]
         r = Matrix.Rotation(math.radians(deg), 3, "X")  # Godot's Basis(X, deg) is Blender's turn about X too
         turn_l.rotation_quaternion = r.to_quaternion() @ q_rest
-        place_hand("l", piv + r @ (got_l - piv))
-        keys[name] = posed()
-else:
+        return place_hand("l", piv + r @ (target(JET["throttle"]) - piv))
     slide = META["animations"]["throttle"][0]["table"]
-    for name, z in (("throttle_idle", slide[0][1]), ("throttle_full", slide[-1][1])):
-        place_hand("l", got_l + blender(Vector((0.0, 0.0, -z / SCALE))))
-        keys[name] = posed()
-turn_l.rotation_quaternion = q_rest
+    z = slide[-1][1] if end else slide[0][1]
+    return place_hand("l", target(JET["throttle"]) + blender(Vector((0.0, 0.0, -z / SCALE))))
+
+
+KEYS = ("throttle_idle", "throttle_full")
+for s, grip in (("r", "stick"), ("l", "throttle")):
+    e0 = hand[s][3]
+    arm = faces_on(("upperarm_" + s, "lowerarm_" + s))
+
+    def place_arm(t, s=s, grip=grip, e0=e0):
+        hand[s] = hand[s][:3] + (e0 + blender(Vector((t["elbow_out"] * (-1.0 if s == "l" else 1.0), t["elbow_up"],
+                                                      t["elbow_back"]))),)  # the elbow's pole (the palm stays put)
+        scene.objects["elbow_pole_" + s].location = hand[s][3]
+        place_hand(s, target(JET[grip]))
+
+    def arm_cuts(s=s, arm=arm):
+        if s == "r":
+            return sum(clashes(arm).values())
+        n = 0
+        for name in KEYS + (None,):  # the left arm at each of the throttle's places
+            throttle(name)
+            n += sum(clashes(arm, skip=LEVER if name else ()).values())
+        return n
+
+    descend(s + " arm", ARM_MOVES, place_arm, arm_cuts)
+got_r = place_hand("r", target(JET["stick"]))
+got_l = throttle(None)
+print("PILOT right palm", godot(got_r) - EYE, "on the stick", JET["stick"])
+print("PILOT left palm", godot(got_l) - EYE, "on the throttle", JET["throttle"])
+
+keys = {}
+for name in KEYS:
+    throttle(name)
+    keys[name] = posed()
+got_l = throttle(None)
+pose = posed()
+ALL = [i for i in faces_on(("",)) if i not in FEET]
+for name, pts in [("rest", pose)] + list(keys.items()):
+    where = {}
+    print("PILOT clear of the cockpit,", name, ":", clashes(ALL, pts, LEVER if name in keys else (), where)
+          or "nothing cut", sorted(where.items(), key=lambda x: -x[1])[:6])
 # The kneeboard's card (kneeboard.gd) on the plate's top face: x the pilot's right, y toward the knee, z out of the
 # plate, as the thigh carries it. glTF's node axes are Blender's turned (x, z, -y).
 thigh = rig.matrix_world @ pb["thigh_r"].matrix @ pb["thigh_r"].bone.matrix_local.inverted()
@@ -634,6 +946,7 @@ for v, p in zip(body.data.vertices, pose):
 body.shape_key_add(name="Basis", from_mix=False)
 for name, pts in keys.items():
     k = body.shape_key_add(name=name, from_mix=False)
+    k.value = 0.0  # at rest (the game sets them, cockpit3d.gd _pilot_throttle)
     for i, p in enumerate(pts):
         k.data[i].co = to_model @ p - ROOT_AT
 

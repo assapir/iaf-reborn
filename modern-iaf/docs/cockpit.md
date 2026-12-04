@@ -680,9 +680,12 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   shows the woman's body, any other the man's. `Settings.cockpit_pilot_body_file` makes that choice for every
   cockpit and for the flight's preload; the body's node is named after its file.
 - **The suit** reads as an IAF fighter pilot's flight suit after the IDF Spokesperson's photos of IAF crews (the
-  references below): grey-green sage (about #6B7563 in daylight, inferred), the coverall's folds kept and its printed
-  patches flattened away; its own centre zip dark; a plain velcro name field on the left chest; on the upper left
-  sleeve a zipped pen pocket and the flag's plain patch (no insignia). Over it the CSU-13B/P G-suit in a lighter grey-
+  references below): grey-green sage (about #6B7563 in daylight, inferred), the coverall's seams kept and its printed
+  patches flattened away; cloth over it, ours (2026-12-04, the user: "It is rendering but like a smooth without any
+  fabric"): long thin creases 3 to 8 cm apart, darkening the sheet and bent into its normal map (the coverall's own
+  normal map is flat but for its badges), and a faint heather on the sheet; the material matte (roughness 0.95) and
+  opaque; its own centre zip dark; a plain velcro name field on the left chest; on the upper left sleeve a zipped pen
+  pocket and the flag's plain patch (no insignia). Over it the CSU-13B/P G-suit in a lighter grey-
   green: the belly's bladder and each leg from the hip to above the ankle, the knees open, a flapped pocket on the
   outer front of each thigh (the right one further out, clear of the kneeboard). The harness in pale blue-grey: the
   shoulder straps down the chest to the Koch fittings, the lap belt and its buckle, a loop round each thigh. The
@@ -693,22 +696,33 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   not decimated (a collapse opened tears along the zip). What no eye sees goes instead: the faces whose centres no
   eye position reaches, in the rest pose and the throttle's two poses, kept two faces wide round what is seen. The
   eye positions: upright, the head bent forward looking down (`LOOK_DOWN_LEAN`, at seven yaws) and leaned looking
-  back (`LOOK_BACK_LEAN`). The man's F-16 body has 29,131 triangles, the woman's 30,511; the F-35I's 28,287 and
-  29,732; each file about 1.7 MB.
+  back (`LOOK_BACK_LEAN`). The man's F-16 body has 30,070 triangles, the woman's 31,533; the F-35I's 28,227 and
+  30,627; each file about 2 MB.
 - **The pose**: MPFB's game-engine skeleton, the torso reclined as the seat (the F-16's ACES II 30°, the F-35I's US16E
-  18°), the neck and the head bent forward half the recline each so the head is upright, the eye on the cockpit's
-  eye (9 cm ahead of the head joint and 7.5 cm over it). The ankles are on the pedals and the knees out of the hip-ankle line by `JETS`
-  `knee_out` (F-16 7 cm, F-35I 8 cm), either side of the centre pedestal and under the panel's lower edge. The palms
-  sit on the stick's and the throttle's grips (each arm solved as a two-bone chain, the hand turned to the grip, the
-  fingers closed round it). Two shape keys (`throttle_idle`, `throttle_full`) hold the left arm re-posed onto the
-  throttle's grip at its travel's ends: a turn about its pivot in the F-16s, a slide in the F-35I
-  (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them. The F-35I's body is scaled to the cockpit's half
-  size about the eye (`f35i.json` `scale`).
-- **The kneeboard** is strapped on the right thigh: a black plate the size of the checklist card with a strap round the
-  thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's right, y
-  toward the knee). `kneeboard.gd` lays the stowed checklist card on it, so the card lies on the plate of whichever
-  body is shown; `data/notebook.json` "stowed" places it when there is no body. The card need not be readable there:
-  the checklist key raises it.
+  18°), the neck and the head bent forward half the recline each so the head is upright, the eye on the cockpit's eye (9
+  cm ahead of the head joint and 7.5 cm over it). The ankles are on the pedals and the knees out of the hip-ankle line
+  by `JETS` `knee_out` (F-16 7 cm, F-35I 8 cm), either side of the centre pedestal and under the panel's lower edge.
+  **Clear of the cockpit** (2026-12-04, the user: "the body are passing through the central console"): `pilot.py` loads
+  the jet's cockpit model and tests the body's faces against it. Each leg takes the least change that cuts nothing: the
+  foot up to 6 cm across its pedal or up to 8 cm back (the pedals adjusted toward a shorter pilot), the knee in or out,
+  and the leg narrowed across from the knee down, eased in over the thigh's lower two thirds (the knee well beside the
+  F-16's centre pedestal is 16 cm wide; MakeHuman's coverall with the G-suit over it measured 15 to 19 cm there). Both
+  legs take the narrower of the two answers. Each elbow is moved the same way at the throttle's rest and both ends, the
+  throttle's lever left out at the ends (the game moves it with the grip). The hands (the gloves and the cuffs over
+  them) and the feet within 12 cm of an ankle (the boots on the pedals) may touch. In the F-16s neither body cuts the
+  cockpit at the throttle's rest; at full throttle the left sleeve touches the canopy lever and the left console's edge
+  (the man 9 face pairs, the woman 18). The F-35I's knees and shins still cut its panel's lower face and the lamp
+  housing right of the centre pedestal: the open item in status.md. The palms sit on the stick's and the throttle's
+  grips (each arm solved as a two-bone chain, the hand turned to the grip, the fingers closed round it). Two shape keys
+  (`throttle_idle`, `throttle_full`) hold the left arm re-posed onto the throttle's grip at its travel's ends: a turn
+  about its pivot in the F-16s, a slide in the F-35I (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them.
+  The F-35I's body is scaled to the cockpit's half size about the eye (`f35i.json` `scale`).
+- **The kneeboard** is strapped on the right thigh at the knee (2026-12-04, the user: "The board isn't on the knee"): a
+  black plate the size of the checklist card, its centre 8 cm above the knee joint, its lower half over the knee, with a
+  strap round the thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's
+  right, y toward the knee). `kneeboard.gd` lays the stowed checklist card on it, so the card lies on the plate of
+  whichever body is shown; `data/notebook.json` "stowed" places it when there is no body. The card need not be readable
+  there: the checklist key raises it.
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
   `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends; the F-35I's is scaled by its cockpit's `scale`. Turned about
@@ -720,7 +734,8 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   (docs/aircraft-models.md §1.4).
 - **Checks**: `test_cockpit_view.gd` in each jet: the man's body by default and the woman's with the Gender Woman;
   on each body the right glove on the stick's grip and the left palm on the throttle's head (the F-35I: each glove
-  within 1.5 cm of its grip, 3 cm real), and the throttle's keys moving the arm only (`_legs_still`).
+  within 1.5 cm of its grip, 3 cm real), and the throttle's keys moving the arm only (`_legs_still`). `pilot.py`
+  prints, per body, what it cuts at the throttle's rest and ends (`PILOT clear of the cockpit`).
 - **Cost** on the Iris Xe (1920 × 1080, `modern-iaf/tests/_fov_shot.gd` in the F-35I, the frame's CPU + GPU time,
   60 frames each, with the body and with `SHOT_BODY=0`): ahead 17.8 / 17.5 ms at 85° and 18.3 / 17.9 ms at 100°;
   45° down 12.5 / 12.2 ms and 13.1 / 13.1 ms: at most 0.4 ms. It draws only in the cockpit view.
