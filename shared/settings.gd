@@ -1368,10 +1368,10 @@ func throttle_starts_engine() -> bool:
 	return true
 
 
-## The radio's late and dead calls dropped: a phrase whose turn comes LATE_S s (flight_sounds.gd) after it was due goes
-## unsaid, and once the player's jet is destroyed no more radio is heard (Modern IAF's, sim_settings.gd). The original
-## game plays its phrase queue as it is.
-func radio_drops_late() -> bool:
+## A real flight's net (docs/radio.md §5): a wingman's "break" is said right after the line being said, and once the
+## player's jet is destroyed the flight's net is no longer heard (Modern IAF's, sim_settings.gd). The original game
+## plays its phrase queue in order.
+func real_radio_net() -> bool:
 	return false
 
 

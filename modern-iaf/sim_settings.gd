@@ -832,10 +832,8 @@ func eject_ends_sortie() -> bool:
 	return true
 
 
-## The radio's calls that the clock has overtaken (a call queued on the fast clock) or the jet's end made pointless are
-## not said (shared/settings.gd radio_drops_late; inferred: no source found on how late calls are handled, a call
-## that is no longer true is not made).
-func radio_drops_late() -> bool:
+## A real flight's net: a break said on time, the net gone with the jet (shared/settings.gd real_radio_net).
+func real_radio_net() -> bool:
 	return true
 
 

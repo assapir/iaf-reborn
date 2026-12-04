@@ -968,8 +968,8 @@ func _set_damage(ent: Dictionary, damage: float, level: int, source: Dictionary,
 	# FUN_004a9e70: the radio calls after a kill (docs/radio.md §4). With a killer the kill call 5 s later; an
 	# aircraft (class 0x1c) without one "… crashed" 2.5 s later.
 	var down: bool = ent.state in [DamageModel.DESTROYED, DamageModel.EXPLODED]
-	if down and ent.player and Settings.radio_drops_late() and host != null and host.get("sounds") != null:
-		host.sounds.radio_stop()  # ours (Modern IAF): the jet is down, the radio with it
+	if down and ent.player and Settings.real_radio_net() and host != null and host.get("sounds") != null:
+		host.sounds.radio_stop()  # Modern IAF: the jet is down, its radio with it (docs/radio.md §5)
 	var radio = host.get("radio") if host != null else null
 	if radio != null and down:
 		if not source.is_empty():

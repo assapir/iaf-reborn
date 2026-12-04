@@ -183,15 +183,10 @@ static func create_engine(view_host: Node, flight, ent: Dictionary) -> Node:
 
 ## Every sound stopped for good (`silence`, Settings.eject_ends_sortie): nothing plays any more.
 var silenced := false
-## Ours (radio_stop): no radio any more (the player's jet destroyed); and how late (s, the flight's clock) a queued
-## phrase part may come before it goes unsaid (Settings.radio_drops_late; inferred).
+## Modern IAF (radio_stop): the flight's net no longer heard (the player's jet destroyed; docs/radio.md §5).
 var radio_off := false
-const LATE_S := 3.0
-## The radio lines dropped as late (a count, for the tests); the open line's group and its due time (phrase_group), the
-## last group number given, and the group of the line being said.
-var dropped := 0
+## The open line's group (phrase_group), the last group number given, and the group of the line being said.
 var _group := 0
-var _group_due := 0.0
 var _group_seq := 0
 var _group_live := -1
 ## Where the open urgent line's next part goes in the queue (-1: not urgent).
@@ -727,39 +722,18 @@ func play_phrase_wav(file: String) -> Node:
 	p.finished.connect(_on_finished.bind(p))
 	if _group > 0:
 		p.set_meta("group", _group)
-		p.set_meta("due", _group_due)
 	_channel_play(101, p)
 	return p
 
 
-## Ours (Settings.radio_drops_late): the sim time now (the host's flight clock; 0 without one).
-func _now() -> float:
-	return float(host.get("_sim_time")) if host != null and host.get("_sim_time") != null else 0.0
-
-
-## The seconds of speech ahead of a new phrase part on the phrase channel: what is left of the one playing and every
-## one queued. A part's turn is due that long after it is queued, on the flight's clock.
-func _phrase_backlog() -> float:
-	var c: Dictionary = _channels.get(101, {"cur": null, "queue": []})
-	var t := 0.0
-	if c.cur != null and is_instance_valid(c.cur) and c.cur.playing and c.cur.stream != null:
-		t += maxf(c.cur.stream.get_length() - c.cur.get_playback_position(), 0.0)
-	for n in c.queue:
-		if n is AudioStreamPlayer and is_instance_valid(n) and n.stream != null:
-			t += n.stream.get_length()
-	return t
-
-
-## Ours (Settings.radio_drops_late): the parts played from here to `open` false are one radio line (radio.gd say: the
-## key clicks and the words), said whole or not at all; its turn is due after the speech queued ahead of it. Lines
-## played outside one (the instructor's clips, the gaps of an exchange) are never dropped.
-## An `urgent` line (a wingman's "break") goes ahead of the lines waiting, right after the one being said.
+## Modern IAF (Settings.real_radio_net): the parts played from here to `open` false are one radio line (radio.gd say:
+## the key clicks and the words). An `urgent` line (a wingman's "break") is said right after the line being said, ahead
+## of the lines waiting: on time, and not over a transmission (docs/radio.md §5).
 func phrase_group(open: bool, urgent := false) -> void:
 	_urgent_at = -1
-	if open and Settings.radio_drops_late():
+	if open and Settings.real_radio_net():
 		_group_seq += 1
 		_group = _group_seq
-		_group_due = _now() + _phrase_backlog()
 		if urgent:
 			_urgent_at = _after_live()
 	else:
@@ -775,16 +749,9 @@ func _after_live() -> int:
 	return i
 
 
-## Ours (Settings.radio_drops_late): the line whose first part is `p` comes too late to be said (its turn LATE_S past
-## its due time on the flight's clock: the clock ran on fast while the radio talked). A line already started plays on.
-func _late(p: Node) -> bool:
-	return (
-		p.has_meta("due") and int(p.get_meta("group", -1)) != _group_live and _now() - float(p.get_meta("due")) > LATE_S
-	)
-
-
-## Ours (Settings.radio_drops_late): the radio off for good (the player's jet destroyed): the line being said stops,
-## the queued ones go, and no new one is heard. Every other sound plays on.
+## Modern IAF (Settings.real_radio_net): the flight's net off for good (the player's jet destroyed: its radio with it;
+## docs/radio.md §5): the line being said stops, the queued ones go, and no new one is heard. Every other sound
+## plays on.
 func radio_stop() -> void:
 	radio_off = true
 	var ch: Dictionary = _channels.get(101, {"cur": null, "queue": []})
@@ -900,16 +867,6 @@ func _on_finished(p: Node) -> void:
 					if n.is_valid():
 						n.call()
 				elif is_instance_valid(n):
-					if _late(n):
-						# A line the clock overtook goes unsaid, whole (its subtitle with it).
-						var g := int(n.get_meta("group"))
-						n.queue_free()
-						while not c.queue.is_empty() and c.queue[0] is Node and is_instance_valid(c.queue[0]):
-							if int(c.queue[0].get_meta("group", -1)) != g:
-								break
-							c.queue.pop_front().queue_free()
-						dropped += 1
-						continue
 					c.cur = n
 					_start(n)
 					break

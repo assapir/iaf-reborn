@@ -392,14 +392,22 @@ a time (kept quirk).
 - Modern IAF, and the original game with Extras "Real Betty": keyed calls. With `Settings.radio_key_clicks()` `say()` plays `key_on.ogg`
   before a phrase's clips and `key_off.ogg` after them: the press-to-talk click and the squelch tail
   (modern-iaf/docs/sound.md §5.2). Otherwise the original game plays the particles alone.
+- Modern IAF (`Settings.real_radio_net()`): a real flight's net.
+  - A wingman's "break" (`say(..., urgent)`, `flight_sounds.gd` `phrase_group`) is said right after the line being
+    said, ahead of the lines waiting. A break call is a directive call[^p825-break], and "Directive comm always takes
+    precedence over descriptive comm"[^p825-directive]. That rule also says to interrupt descriptive comm; it is
+    written for the back-seat officer's calls to the pilot. On the flight's net the break waits for the line in
+    progress to end, because pilots on the net "Do not step on each other"[^p1230].
+  - Once the player's jet is destroyed, the flight's net is no longer heard (`radio_stop`, called from
+    `mission_runtime.gd`): the line being said stops, the waiting lines go, no new line is heard; every other sound
+    plays on. A downed pilot has only the survival radio, which works on the emergency frequency, 243.0 MHz, and
+    receives on 282.8 MHz[^prc90], not on the flight's frequency; a pilot shot down in 1999 called "Mayday" on Guard on
+    his survival radio[^vega31].
+  - Every line queued is said, in order: no rule for dropping a call that has waited was found in the sources above.
 
 ## UNCERTAIN
 - The phrase channel queues, because the parts of one phrase must follow each other. Whether a new phrase waits for
   or cuts a running one is not traced; here it queues. Mission voices (`terrain_view.gd` `mission_voice`) replace each other.
-  Modern IAF (`Settings.radio_drops_late`) drops a queued line (one `say()`: its clicks and words, whole) whose turn
-  comes more than 3 s after it was due on the flight's clock, and stops the radio for good once the player's jet is destroyed (`flight_sounds.gd` `_late`,
-  `radio_stop`; ours, inferred), and puts a wingman's "break" ahead of the lines waiting, right after the line being
-  said (`say(..., urgent)`); the original game's queue plays every part in order.
 - The hangar entry −1 (uninitialised memory) read as "no hangar".
 - The tower's object lists: the port tests the player and the mission's class-0x1c units (AI jets at their flight
   model positions and speeds, others standing) against the zones; static wrecks (state 4) still count.
@@ -411,3 +419,20 @@ a time (kept quirk).
 - The AWACS query leaves the units' collision radius out of its 96 km reach (at most 20 m).
 - A jet shot to state 3 explodes later on the ground with no killer key in the port, so it gets "… crashed", not a
   kill call. Which key the original's ground contact passes is not traced.
+
+[^p825-break]: CNATRA P-825 (07-14), *BFM and AWI Flight Training Instruction, Advanced UMFO T-45C/VMTS*, §309, p. 3-58:
+    "A break call is a directive call for the pilot to max perform the aircraft at 19-21 units in order to defend
+    against missile employment"; §301, p. 3-2: "Making a timely, appropriate "Break L/R Flares" and/or "Guns 'D'"
+    call is one of the major training goals for the syllabus." Mirror: https://falcon.blu3wolf.com/Docs/P-825.pdf
+[^p825-directive]: CNATRA P-825 (07-14), §603 Directive Communications, p. 6-4: "Directive comm always takes
+    precedence over descriptive comm. The SNFO should never hesitate to interrupt descriptive communication to give a
+    necessary directive command." Mirror: https://falcon.blu3wolf.com/Docs/P-825.pdf
+[^p1230]: CNATRA P-1230 (REV. 10-98), *T-45A Air Combat Maneuvering Flight Procedures, Flight Support Lecture Guide*,
+    p. 6-56, "Cadence": "Do not step on each other . . . . Listen to what your lead/wingman is saying; think, then
+    talk". Mirror: http://server.3rd-wing.net/public/Photun/Manual%20combat%20aerien_acm.pdf
+[^prc90]: US Navy, *Aircrew Survival Equipmentman 2*, the AN/PRC-90 survival radio: it gives "signals to guide rescue
+    aircraft to the downed aircrewman" on "the emergency frequency of 243.0 MHz"; a switch position "Turns on
+    alternate channel to receive on 282.8 MHz". https://navyaviation.tpub.com/14218/css/Operating-Procedure-112.htm
+[^vega31]: Darrel Whitcomb, "The Night They Saved Vega 31", *Air Force Magazine*, December 2006: "Zelko took out his
+    survival radio. 'Mayday, mayday, mayday, Vega 31,' he broadcast on the emergency 'Guard' frequency".
+    https://airandspaceforces.com/PDF/MagazineArchive/Documents/2006/December%202006/1206vega.pdf

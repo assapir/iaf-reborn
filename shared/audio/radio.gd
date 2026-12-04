@@ -306,7 +306,7 @@ func say(
 	var clicks: bool = Settings.radio_key_clicks() and not p.wavs.is_empty()
 	var snd = host.get("sounds") if host != null else null
 	if snd is Object and snd.has_method("phrase_group"):
-		snd.phrase_group(true, urgent)  # said whole or not at all (Modern IAF: a late one goes unsaid)
+		snd.phrase_group(true, urgent)  # one radio line (Modern IAF: a break goes next)
 	if clicks:
 		play_wav("key_on.ogg")
 	var players: Array = []  # the voice's: the subtitle shows from its first word to its last

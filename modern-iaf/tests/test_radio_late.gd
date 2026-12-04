@@ -1,11 +1,7 @@
-# Modern IAF's radio drops the calls that come too late (shared/settings.gd radio_drops_late, flight_sounds.gd
-# phrase_group, _late and radio_stop; the user, 4 Dec 2026: "the AWACS voices are still going after the point"),
-# headless on the Sufa's weapons range. A radio line (radio.gd say: its key clicks and words) is said whole or not
-# at all:
+# Modern IAF's radio net (shared/settings.gd real_radio_net, flight_sounds.gd phrase_group and radio_stop;
+# docs/radio.md §5), headless on the Sufa's weapons range. A radio line is radio.gd say's key clicks and words:
 # - three wingman calls queued at the normal clock: every line is said whole;
-# - three queued, then the flight's clock 30 s ahead of the radio (as on the fast clock): only the line already
-#   started is said;
-# - three queued at time scale 2 (the clock running ahead of the speech): late lines dropped, none cut apart;
+# - three queued, then the flight's clock 30 s ahead of the radio (as on the fast clock): every line is still said;
 # - three queued, then a wingman's "break": it is said right after the line being said, whole;
 # - the player's jet destroyed: the line being said stops, nothing is queued, a new call is not said.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
@@ -81,24 +77,18 @@ func run() -> void:
 	tv = await start_mission(id)
 	settings().mission_files_override = []
 	tv.addon.result = {"pass": true}
-	check(settings().radio_drops_late(), "Modern IAF drops late calls")
+	check(settings().real_radio_net(), "Modern IAF's radio net")
 	await fly(tv, 1.0)
 	await _said()
 	# The normal clock: every line whole.
 	var q := _three()
 	var said := await _said()
 	check(q.size() == 3 and said == q, "the normal clock: every line said whole (%s of %s)" % [said, q])
-	# The flight's clock 30 s ahead: only the line already started.
+	# The flight's clock 30 s ahead: no line dropped.
 	q = _three()
 	tv._sim_time += 30.0
 	said = await _said()
-	check(said.size() == 1 and _whole(said, q), "30 s late: the started line only (%s of %s)" % [said, q])
-	# Time scale 2: late lines dropped, none cut apart.
-	Engine.time_scale = 2.0
-	q = _three()
-	said = await _said()
-	Engine.time_scale = 1.0
-	check(_whole(said, q) and said.size() < 3, "time scale 2: late lines dropped whole (%s of %s)" % [said, q])
+	check(q.size() == 3 and said == q, "30 s late: every line still said whole (%s of %s)" % [said, q])
 	# A wingman's break goes ahead of the routine calls waiting.
 	q = _three()
 	var first: int = q.keys().min()
