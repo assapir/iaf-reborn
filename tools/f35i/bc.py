@@ -58,8 +58,8 @@ def seat(eye):
         out.append(kit.box(f"seat_rail{s}", (s * 0.145, -0.42, -0.26), (0.03, 0.05, 0.72), shell, bevel=0.006))
     for o in out:
         o.location += Vector((0, SEAT_BACK, 0))
-    # The cushion from the 3D cockpit's seat pan (its rear at the seat reference point, cockpit3d.py SRP) back under
-    # the head box.
+    # The cushion from the seat pan's rear at the neutral seat height (0.79 m under the eye) back under the head box.
+    # The 3D cockpit's pan sits 4.5 cm lower (cockpit3d.py SRP); the pilot's body hides the step between them.
     out.append(kit.box("seat_back", (0, -0.55, -0.80), (0.30, 0.80, 0.08), pad, bevel=0.02))
     kit.deselect()
     for o in out:

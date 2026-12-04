@@ -166,9 +166,10 @@ func _f35i_consoles(c: Control, tag: String) -> void:
 
 
 ## C3D_JET=f35i C3D_ONLY=match: the 3D cockpit through a camera fitted to a photo (C1b round 6, the user's simulator
-## photo; the fit: docs/f35i.md §4.1 "Display and hood"). C3D_MATCH = "x y z pitch yaw roll vfov": the camera's place
-## from the eye in the model's metres (x right, y ahead, z up), its aim (deg; pitch + up, yaw + right, roll + right
-## wing down) and its vertical field of view (deg), the photo's frame upright. The camera turns 90° so the portrait
+## photo; the fit: docs/f35i.md §4.1 "Display and hood"; C3D_BODY=0: without the pilot's body, as the photo's empty
+## cab). C3D_MATCH = "x y z pitch yaw roll vfov": the camera's place from the eye in the model's metres (x right, y
+## ahead, z up), its aim (deg; pitch + up, yaw + right, roll + right wing down) and its vertical field of view (deg),
+## the photo's frame upright. The camera turns 90° so the portrait
 ## frame fills a landscape window (--resolution 1920x1067 for a 1104 x 1986 photo frame): turn the picture 90° back
 ## (magick -rotate -90).
 func _f35i_match() -> void:
@@ -182,6 +183,8 @@ func _f35i_match() -> void:
 	m.process_priority = 2  # after the flight scene placed the camera, before cockpit_origin.gd (5) copies it
 	tv.add_child(m)
 	tv.cockpit.hud.visible = false
+	if OS.get_environment("C3D_BODY") == "0":
+		tv.cockpit_3d.body_off = true
 	await _settle()
 	await _shot("f35i_match", 0.0)
 	m.queue_free()

@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
+  photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
+  face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
+  pedestal as in the mock-up's photo; the master caution and engine fire lamps sit on a housing no taller than their
+  insert. The seat sits 4.5 cm down its height travel. Neither body (the man's, the woman's) cuts the cockpit at any
+  of the throttle's places (`pilot.py`'s `PILOT clear of the cockpit`).
 - **The speedbrakes drawn as they are, and no late radio calls (2026-12-04, the user on the hook films: "why the air
   brake are open", "the AWACS voices are still going after the point"):** the jet's model draws the 6-DoF jets'
   speedbrakes as open as the flight model has them each frame (`aircraft_model.gd` `speed_brake_open`); a ground start's open
@@ -1700,15 +1706,6 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
-- **The F-35I's legs through its panel (2026-12-04, the user on A164: "the body are passing through the central
-  console"):** the knees and shins still pass through the panel's lower face and the lamp housing right of the centre
-  pedestal (master caution, engine fire and the blank insert under them, down to 0.63 m under the eye), in both bodies.
-  Blocked: within the search's limits (the legs narrowed to 0.75, the feet up to 6 cm across and 8 cm back, the knees up
-  to 16 cm out or 12 cm in) no pose of the legs fits the knee well (`pilot.py`'s search leaves 756 face pairs for the
-  man, 562 for the woman). Tried and dropped (2026-12-04): a shorter pilot (MakeHuman's height setting 0.25 and 0; the
-  default is 0.5): 328 and 534 pairs, the right shin still through the lamp housing and, at 0, the thighs in the seat's
-  front. A fix moves the F-35I cockpit's seat and eye or its lower panel (`tools/f35i/cockpit3d.py`), a look change for
-  the Approvals page (on A164 with pictures).
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
 - **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new
