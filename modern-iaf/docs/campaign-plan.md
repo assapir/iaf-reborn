@@ -472,6 +472,9 @@ the review page for the user's word.
   ("Iran · Day by day"; proposal), and at the foot the player's state: "Not started", "Day 4 of 40" with the Training
   card's bar (the goals' progress), "Won" or "Lost" (proposal). A campaign without content is greyed with "Coming
   later" (the existing pattern).
+- **Syria 2025 and Gaza stay off the screen** (the user, 5 Dec 2026: "For now, remove Gaza and Syria from public
+  screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
+  with no title and no theatre line. Both campaigns stay in the internal plan (§5, §14) until the user says otherwise.
 - **The campaign panel** under the cards, for the focused card (proposal): the day and the date; the goals' progress,
   each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its one-line
   story and its length.
@@ -525,7 +528,7 @@ For the user's word on the mocks; each with the recommendation.
 3. **New campaign and Continue** in the footer (the mock) or on the panel? Recommended: the footer, as every screen's
    actions.
 4. **The near-future card's title** until its story exists: "Near future" / "עתיד קרוב". Recommended: keep it.
-5. **The Gaza card** ("maybe"): shown greyed, or hidden until decided? Recommended: shown greyed.
+5. **The Gaza card** ("maybe"): decided 5 Dec 2026, the user: no name on any screen; an empty "Coming soon" slot (§11.1).
 6. **The day's map:** a route sketch in the side panel (the mock) or a full map screen? Recommended: the sketch; the
    briefing's map is one step on.
 7. **TOT in Latin letters** on the Hebrew screen (no Hebrew term found). Recommended: keep it until a source is found.
