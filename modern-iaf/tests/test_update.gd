@@ -96,6 +96,18 @@ func run() -> void:
 	check(settings().update_mode == "never" and u.is_queued_for_deletion(), "Don't ask me again + Later: Never")
 	settings().update_mode = "ask"
 
+	# A settings file from before the three choices: the old switch's Off ([gameplay] update_check) reads as Never.
+	var kept: ConfigFile = settings().write_config()
+	var before := ConfigFile.new()
+	before.set_value("gameplay", "update_check", false)
+	settings().read_config(before)
+	check(settings().update_mode == "never", "the old switch's Off reads as Never")
+	before.set_value("gameplay", "update_check", true)
+	settings().update_mode = "ask"
+	settings().read_config(before)
+	check(settings().update_mode == "ask", "the old switch's On keeps Ask")
+	settings().read_config(kept)
+
 	# A wrong checksum: refused, the game stays.
 	entry.sha256 = "00" + entry.sha256.substr(2)
 	FileAccess.open(release.path_join("nightly.json"), FileAccess.WRITE).store_string(

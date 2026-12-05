@@ -762,7 +762,7 @@ func read_config(cfg: ConfigFile) -> void:
 					null if v[0] == null else int(v[0]), null if v[1] == null else int(v[1])
 				]
 	# The earlier on / off switch: Off is Never.
-	if cfg.get_value("graphics", "update_check", true) == false and not cfg.has_section_key("graphics", "update_mode"):
+	if cfg.get_value("gameplay", "update_check", true) == false and not cfg.has_section_key("gameplay", "update_mode"):
 		update_mode = "never"
 	if update_mode not in ["ask", "always", "never"]:
 		update_mode = "ask"
