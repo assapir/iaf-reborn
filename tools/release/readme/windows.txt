@@ -1,0 +1,157 @@
+@TITLE@ for Windows: how to install and start
+=======================================================================
+
+(עברית בהמשך)
+
+What you need
+- Windows 10 or 11, 64-bit.
+- A graphics card with Vulkan or Direct3D 12.
+- Free disk space and an internet connection for setup (below).
+
+1. Install
+Two downloads hold the same game. Take the installer if unsure.
+
+The installer: @PROJECT@-nightly-windows-x86_64-setup.exe
+- Double-click it.
+- Windows may show "Windows protected your PC". The game has no
+  paid signature, so Windows does not know it yet.
+  Press "More info", then "Run anyway".
+- If it asks for a language, pick one. Press Next, then Install.
+  It needs no administrator: it installs for you only, in
+  %LOCALAPPDATA%\Programs\@GAME@
+- It adds "@GAME@" to the Start menu and to the desktop (clear the
+  desktop box if you do not want it there).
+- At the end, press Finish: the game starts.
+
+Or the zip: @PROJECT@-nightly-windows-x86_64.zip
+- Right-click it and choose "Extract All...".
+- Choose a folder you own, such as Documents or C:\Games.
+  Not "Program Files": the game cannot update itself there.
+- Press Extract. The new folder holds the folder "@GAME@"
+  and this README.
+- Open the folder "@GAME@", then double-click the program
+  "@GAME@" (@GAME@.exe, with the game's icon).
+  Never start it from inside the zip.
+
+2. The first start
+- Windows may show "Windows protected your PC" for the game too.
+  Press "More info", then "Run anyway". Windows asks this once.
+
+3. Setup
+The first start opens the setup wizard. It builds the game's data.
+
+@SETUP_EN@
+
+The data goes to %LOCALAPPDATA%\IAF\assets (setup can choose another
+folder). This folder is shared by both games of this project.
+
+4. Play
+- Start "@GAME@" from the Start menu (installer), or double-click it
+  in its folder (zip).
+- On start, the game offers each new version: Update or Later.
+- To run setup again (to add an extra or redo a step):
+  double-click "Setup" (Setup.cmd) in the game's folder
+  (installer: %LOCALAPPDATA%\Programs\@GAME@).
+
+Uninstall
+- Installer: Settings > Apps > Installed apps (Windows 10: Apps &
+  features), then "@GAME@" > Uninstall.
+  Zip: delete the folder "@GAME@".
+- Both keep the data. To free the disk space too, delete
+  %LOCALAPPDATA%\IAF
+  (unless you keep the other game: it uses the same data folder).
+- Settings and pilots: %APPDATA%\Godot\app_userdata\@USERDIR@
+
+If something goes wrong
+- "Windows protected your PC" with no "Run anyway": press
+  "More info" first; the button shows after it.
+- Too little disk space: setup says so before Install. Free some
+  space, or press Change... on the first page and pick another disk.
+- A download failed or the connection broke: start setup again.
+  It goes on where it stopped and downloads only what is missing.
+- The logs (send them with a problem report):
+  the game: %APPDATA%\Godot\app_userdata\@USERDIR@\logs\godot.log
+  setup:    %LOCALAPPDATA%\IAF\assets\logs\@SETUPLOG@-<date>-<time>.log
+  (Paste the folder path into File Explorer's address bar.)
+- Report a problem: https://github.com/assapir/iaf-reborn/issues
+  (a free GitHub account). Say what you did, what happened, and
+  attach the logs.
+
+-----------------------------------------------------------------------
+
+@TITLE_HE@ ל-Windows: התקנה והפעלה
+=======================================================================
+
+מה צריך
+- Windows 10 או 11, ‏64 ביט.
+- כרטיס מסך עם Vulkan או Direct3D 12.
+- מקום פנוי בדיסק וחיבור לאינטרנט להתקנה (בהמשך).
+
+1. התקנה
+שתי ההורדות מכילות את אותו משחק. במקרה של ספק: תוכנית ההתקנה.
+
+תוכנית ההתקנה: @PROJECT@-nightly-windows-x86_64-setup.exe
+- ללחוץ עליה לחיצה כפולה.
+- ייתכן ש-Windows יציג "Windows protected your PC". למשחק אין חתימה
+  בתשלום, ולכן Windows עוד לא מכיר אותו.
+  ללחוץ על "More info" ואז על "Run anyway".
+- אם מופיעה בחירת שפה, לבחור שפה. ללחוץ על "הבא" ואז על "התקנה".
+  אין צורך בהרשאות מנהל: ההתקנה היא למשתמש הנוכחי בלבד, בתיקייה
+  %LOCALAPPDATA%\Programs\@GAME@
+- "@GAME@" נוסף לתפריט התחל ולשולחן העבודה (כדי לוותר על שולחן
+  העבודה, לבטל את הסימון שלו).
+- בסוף ללחוץ על "סיום": המשחק נפתח.
+
+או קובץ ה-zip: @PROJECT@-nightly-windows-x86_64.zip
+- ללחוץ עליו לחיצה ימנית ולבחור "Extract All...".
+- לבחור תיקייה שיש אליה גישת כתיבה, למשל Documents או C:\Games.
+  לא "Program Files": שם המשחק אינו יכול להתעדכן.
+- ללחוץ על Extract. בתיקייה החדשה נמצאות התיקייה "@GAME@"
+  והקובץ הזה.
+- לפתוח את התיקייה "@GAME@", ואז ללחוץ לחיצה כפולה על התוכנית
+  "@GAME@" (@GAME@.exe, עם הסמל של המשחק).
+  לא להפעיל את המשחק מתוך קובץ ה-zip.
+
+2. ההפעלה הראשונה
+- ייתכן ש-Windows יציג "Windows protected your PC" גם למשחק עצמו.
+  ללחוץ על "More info" ואז על "Run anyway". השאלה מופיעה פעם אחת.
+
+3. התקנה
+בהפעלה הראשונה נפתח אשף ההתקנה. הוא בונה את נתוני המשחק.
+
+@SETUP_HE@
+
+הנתונים נשמרים ב-%LOCALAPPDATA%\IAF\assets (בהתקנה אפשר לבחור תיקייה
+אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו.
+
+4. משחק
+- להפעיל את "@GAME@" מתפריט התחל (תוכנית ההתקנה), או בלחיצה כפולה
+  בתיקייה שלו (zip).
+- בכל הפעלה המשחק מציע גרסה חדשה, אם יש: "עדכון" או "אחר כך"
+  (באנגלית: Update או Later).
+- להרצת ההתקנה שוב (להוספת תוספת או להרצה מחדש של שלב):
+  לחיצה כפולה על "Setup" ‏(Setup.cmd) בתיקיית המשחק
+  (בתוכנית ההתקנה: %LOCALAPPDATA%\Programs\@GAME@).
+
+הסרה
+- תוכנית ההתקנה: Settings > Apps > Installed apps (ב-Windows 10:
+  Apps & features), ואז "@GAME@" > Uninstall.
+  zip: למחוק את התיקייה "@GAME@".
+- בשני המקרים הנתונים נשמרים. כדי לפנות גם את המקום בדיסק: למחוק את
+  %LOCALAPPDATA%\IAF
+  (אלא אם המשחק השני נשאר: הוא משתמש באותה תיקיית נתונים).
+- הגדרות וטייסים: %APPDATA%\Godot\app_userdata\@USERDIR@
+
+אם משהו לא עובד
+- "Windows protected your PC" בלי "Run anyway": קודם ללחוץ על
+  "More info", והכפתור יופיע.
+- אין די מקום בדיסק: ההתקנה אומרת זאת לפני "@INSTALL_HE@". לפנות מקום,
+  או ללחוץ על "@CHANGE_HE@" בעמוד הראשון ולבחור דיסק אחר.
+- הורדה נכשלה או שהחיבור נפל: להפעיל את ההתקנה שוב. היא ממשיכה
+  מהמקום שבו נעצרה ומורידה רק את מה שחסר.
+- היומנים (לצרף לדיווח על תקלה):
+  המשחק: %APPDATA%\Godot\app_userdata\@USERDIR@\logs\godot.log
+  ההתקנה: %LOCALAPPDATA%\IAF\assets\logs\@SETUPLOG@-<date>-<time>.log
+  (להדביק את נתיב התיקייה בשורת הכתובת של סייר הקבצים.)
+- דיווח על תקלה: https://github.com/assapir/iaf-reborn/issues
+  (חשבון GitHub בחינם). לכתוב מה נעשה, מה קרה, ולצרף את היומנים.

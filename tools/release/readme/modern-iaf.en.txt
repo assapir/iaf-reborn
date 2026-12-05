@@ -1,0 +1,31 @@
+What setup needs
+- About 26 GB of downloads, once: map heights, satellite pictures
+  and the Survey of Israel's aerial photos. Nothing downloads again later.
+- About 30 GB of free disk space for the data, and about 2 GB more
+  for the two optional steps (buildings, trees and roads; textures),
+  which are on by default.
+- Time: about 1 hour 42 minutes on an 8-thread laptop, plus the
+  download of the Survey's photos (17 GB: about 25 minutes at
+  100 Mbit/s). The wizard shows the time left.
+- An internet connection during setup.
+
+The setup wizard
+1. Choose the language. The page shows the data folder: the place
+   where the game keeps its data. To use another disk, press Change...
+   Press Next.
+2. The Imagery page: setup downloads the Survey of Israel's photos
+   from data.gov.il.
+   Faster: press "Copy a sheet's link", paste the link into Firefox's
+   address bar, and cancel the download that starts. Setup then
+   downloads the photos by itself.
+   Without Firefox, setup opens the photos in your web browser, four at
+   a time. Let each download finish; setup picks the files up by itself.
+   Press Next.
+3. Press Install and wait. You can use the computer meanwhile.
+   Cancel stops setup. Press Install again later: it goes on where it
+   stopped, and keeps what it downloaded.
+4. When the Done page shows, press "Start the game".
+
+The first time, the game opens "Create your pilot". Then the Hangar
+opens: pick a jet and press Fly. Training teaches the jet step by step.
+The manuals (PDF) are under Manuals, at the foot of the Hangar.

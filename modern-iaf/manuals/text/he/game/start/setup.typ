@@ -16,9 +16,9 @@
 + להפעיל את המשחק: `Modern IAF.x86_64` ב-Linux, את היישום ב-macOS, `Modern IAF.exe` ב-Windows.
   #then[עדיין אין למשחק נתונים, ולכן הוא פותח את אשף ההתקנה בעמוד הראשון שלו.]
 
-המשחק אינו חתום. ב-macOS ההפעלה הראשונה נחסמת: יש ללחוץ על היישום בתיקיית היישומים בלחצן הימני, לבחור Open, ושוב Open. ב-Windows, כשמופיע המסך "Windows protected your PC", יש לבחור More info ואז Run anyway.
+המשחק אינו חתום. ב-macOS ההפעלה הראשונה נחסמת: אז יש לפתוח את System Settings, ‏Privacy & Security, ולבחור Open Anyway ליד המשחק. ב-Windows, כשמופיע המסך "Windows protected your PC", יש לבחור More info ואז Run anyway.
 
-המשחק שהורד שומר את הנתונים שלו בתיקייה בחשבון המשתמש (@start-game-files); העמוד הראשון של האשף מציג אותה, ו#stp("change") בוחר תיקייה אחרת. כדי להריץ את ההתקנה שוב בהמשך, יש לפתוח את `setup` שבתיקיית המשחק ב-Linux או את `Setup.cmd` ב-Windows; ב-macOS, לפעול לפי הקובץ "Read me first.txt" שבתמונת הדיסק. שאר הסעיף זהה לשתי הדרכים.
+המשחק שהורד שומר את הנתונים שלו בתיקייה בחשבון המשתמש (@start-game-files); העמוד הראשון של האשף מציג אותה, ו#stp("change") בוחר תיקייה אחרת. כדי להריץ את ההתקנה שוב בהמשך, יש לפתוח את `setup` שבתיקיית המשחק ב-Linux או את `Setup.cmd` ב-Windows; ב-macOS, לפעול לפי הקובץ "README.txt" שבתמונת הדיסק. שאר הסעיף זהה לשתי הדרכים.
 
 === עדכונים בהפעלה <setup-updates>
 

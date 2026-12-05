@@ -1,0 +1,124 @@
+@TITLE@ for Linux: how to install and start
+=======================================================================
+
+(עברית בהמשך)
+
+What you need
+- Linux on a 64-bit PC (x86_64).
+- A graphics driver with Vulkan (Mesa for Intel and AMD; NVIDIA's own
+  driver). Most distributions install it with the desktop.
+- Free disk space and an internet connection for setup (below).
+
+1. Unpack the download
+- In your file manager, right-click @FILE@ and choose
+  "Extract Here" (or "Extract...").
+- Or in a terminal, in the folder that holds it:
+      tar -xzf @FILE@
+- You get the folder "@GAME@" (and this README). Move the folder
+  where you keep programs, such as ~/Games. Keep it in a folder you
+  can write to: the game updates itself there.
+
+2. Start the game
+- Open the folder and double-click "@GAME@.x86_64".
+- Or in a terminal:
+      cd "@GAME@" && ./"@GAME@.x86_64"
+Linux shows no warning for it.
+
+3. Setup
+The first start opens the setup wizard. It builds the game's data.
+
+@SETUP_EN@
+
+The data goes to ~/.local/share/IAF/assets (setup can choose another
+folder). This folder is shared by both games of this project.
+
+4. Play
+- Start "@GAME@.x86_64" from its folder.
+- On start, the game offers each new version: Update or Later.
+- To run setup again (to add an extra or redo a step): run "setup"
+  in the game's folder (./setup in a terminal).
+
+Uninstall
+- Delete the folder "@GAME@".
+- To free the disk space too, delete ~/.local/share/IAF
+  (unless you keep the other game: it uses the same data folder).
+- Settings and pilots: ~/.local/share/godot/app_userdata/@USERDIR@
+
+If something goes wrong
+- The game does not open, or opens black: install your distribution's
+  Vulkan driver (for example mesa-vulkan-drivers or vulkan-radeon /
+  vulkan-intel), then try again. "vulkaninfo" in a terminal checks it.
+- Double-click opens a text editor or does nothing: run it from a
+  terminal (above), or mark the file as executable in its Properties.
+- Too little disk space: setup says so before Install. Free some
+  space, or press Change... on the first page and pick another disk.
+- A download failed or the connection broke: start setup again.
+  It goes on where it stopped and downloads only what is missing.
+- The logs (send them with a problem report):
+  the game: ~/.local/share/godot/app_userdata/@USERDIR@/logs/godot.log
+  setup:    ~/.local/share/IAF/assets/logs/@SETUPLOG@-<date>-<time>.log
+- Report a problem: https://github.com/assapir/iaf-reborn/issues
+  (a free GitHub account). Say what you did, what happened, and
+  attach the logs.
+
+-----------------------------------------------------------------------
+
+@TITLE_HE@ ל-Linux: התקנה והפעלה
+=======================================================================
+
+מה צריך
+- Linux במחשב 64 ביט (x86_64).
+- מנהל התקן גרפי עם Vulkan ‏(Mesa ל-Intel ול-AMD; מנהל ההתקן של NVIDIA).
+  ברוב ההפצות הוא מותקן עם שולחן העבודה.
+- מקום פנוי בדיסק וחיבור לאינטרנט להתקנה (בהמשך).
+
+1. פתיחת ההורדה
+- במנהל הקבצים: לחיצה ימנית על @FILE@ ובחירה ב-"Extract Here"
+  (או "Extract...").
+- או במסוף, בתיקייה שבה הקובץ נמצא:
+      tar -xzf @FILE@
+- נוצרת התיקייה "@GAME@" (והקובץ הזה). אפשר להעביר אותה למקום של התוכנות, למשל
+  ~/Games. היא צריכה להישאר בתיקייה עם הרשאת כתיבה: המשחק מתעדכן שם.
+
+2. הפעלת המשחק
+- לפתוח את התיקייה וללחוץ לחיצה כפולה על "@GAME@.x86_64".
+- או במסוף:
+      cd "@GAME@" && ./"@GAME@.x86_64"
+ב-Linux לא מופיעה אזהרה.
+
+3. התקנה
+בהפעלה הראשונה נפתח אשף ההתקנה. הוא בונה את נתוני המשחק.
+
+@SETUP_HE@
+
+הנתונים נשמרים ב-~/.local/share/IAF/assets (בהתקנה אפשר לבחור תיקייה
+אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו.
+
+4. משחק
+- להפעיל את "@GAME@.x86_64" מהתיקייה שלו.
+- בכל הפעלה המשחק מציע גרסה חדשה, אם יש: "עדכון" או "אחר כך"
+  (באנגלית: Update או Later).
+- להרצת ההתקנה שוב (להוספת תוספת או להרצה מחדש של שלב): להפעיל את
+  "setup" בתיקיית המשחק (‎./setup במסוף).
+
+הסרה
+- למחוק את התיקייה "@GAME@".
+- כדי לפנות גם את המקום בדיסק: למחוק את ~/.local/share/IAF
+  (אלא אם המשחק השני נשאר: הוא משתמש באותה תיקיית נתונים).
+- הגדרות וטייסים: ~/.local/share/godot/app_userdata/@USERDIR@
+
+אם משהו לא עובד
+- המשחק לא נפתח, או נפתח שחור: להתקין את מנהל ההתקן של Vulkan
+  מההפצה (למשל mesa-vulkan-drivers או vulkan-radeon / vulkan-intel),
+  ולנסות שוב. הפקודה vulkaninfo במסוף בודקת אותו.
+- לחיצה כפולה פותחת עורך טקסט או לא עושה דבר: להפעיל מהמסוף (למעלה),
+  או לסמן את הקובץ כקובץ הרצה במאפיינים שלו.
+- אין די מקום בדיסק: ההתקנה אומרת זאת לפני "@INSTALL_HE@". לפנות מקום,
+  או ללחוץ על "@CHANGE_HE@" בעמוד הראשון ולבחור דיסק אחר.
+- הורדה נכשלה או שהחיבור נפל: להפעיל את ההתקנה שוב. היא ממשיכה
+  מהמקום שבו נעצרה ומורידה רק את מה שחסר.
+- היומנים (לצרף לדיווח על תקלה):
+  המשחק: ~/.local/share/godot/app_userdata/@USERDIR@/logs/godot.log
+  ההתקנה: ~/.local/share/IAF/assets/logs/@SETUPLOG@-<date>-<time>.log
+- דיווח על תקלה: https://github.com/assapir/iaf-reborn/issues
+  (חשבון GitHub בחינם). לכתוב מה נעשה, מה קרה, ולצרף את היומנים.

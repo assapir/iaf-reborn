@@ -153,7 +153,7 @@ jobs:
           notes=$(mktemp)
           {
             echo "Nightly build of main at ${GITHUB_SHA::7} (docs/release.md). Unsigned:"
-            echo "- macOS: right-click the app, Open; or \`xattr -dr com.apple.quarantine \"/Applications/<the game>.app\"\`."
+            echo "- macOS: open the app once, then System Settings, Privacy & Security, Open Anyway; or \`xattr -dr com.apple.quarantine \"/Applications/<the game>.app\"\`. Each download's README.txt has the steps."
             echo "- Windows: \`<game>-nightly-windows-x86_64-setup.exe\` installs the game for this user (Start menu, desktop, an uninstaller); the \`.zip\` is the same game to unpack. SmartScreen's \"Windows protected your PC\" (the installer, or the zip's game on its first start): More info, Run anyway."
             echo
             echo "Changes since the last nightly:"

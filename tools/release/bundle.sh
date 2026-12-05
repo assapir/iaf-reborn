@@ -20,11 +20,15 @@ godot=${GODOT:-godot}
 case $project in
 modern-iaf)
 	name="Modern IAF"
+	title="Modern IAF" title_he="הזרוע הארוכה (Modern IAF)" userdir="Modern IAF" setuplog=modern-iaf-setup
+	install_he="התקנה" change_he="שינוי…" # its wizard's Hebrew buttons
 	# What setup and the game read by path (Settings.disk_path, Settings.app_root): copied beside the game.
 	files=(modern-iaf/data modern-iaf/branding modern-iaf/manuals/manuals.json modern-iaf/manuals/pdf shared/extra)
 	;;
 iaf-reborn)
 	name="IAF Reborn"
+	title="Jane's IAF reborn" title_he="Jane's IAF reborn" userdir=iaf-reborn setuplog=setup
+	install_he=Install change_he="Change..." # its wizard is in English
 	files=(iaf-reborn/setup/icon.png iaf-reborn/branding shared/extra docs/guides)
 	;;
 *) echo "unknown project: $project" >&2; exit 2 ;;
@@ -104,20 +108,36 @@ if [[ -n ${IAF_TOOLS:-} ]]; then
 fi
 file="$out/$project-nightly-$os-$arch.$ext"
 rm -f "$file"
+# README.txt beside the game's folder (or app), for players: install, the warning, setup, uninstall (tools/release/readme/, English
+# then Hebrew): this OS's text with this game's setup part in it. On Windows CRLF and a UTF-8 BOM, for Notepad and
+# Inno Setup; a checkout's own line ends are dropped first.
+r=tools/release/readme eol= bom=
+if [[ $os == windows ]]; then eol='\r' bom='\357\273\277'; fi # awk's -v expands the escapes
+while IFS= read -r line; do
+	case ${line%$'\r'} in
+	@SETUP_EN@) cat "$r/$project.en.txt" ;;
+	@SETUP_HE@) cat "$r/$project.he.txt" ;;
+	*) printf '%s\n' "$line" ;;
+	esac
+done <"$r/$os.txt" | tr -d '\r' | sed -e "s|@TITLE@|$title|g" -e "s|@TITLE_HE@|$title_he|g" -e "s|@GAME@|$name|g" \
+	-e "s|@FILE@|$(basename "$file")|g" -e "s|@PROJECT@|$project|g" -e "s|@USERDIR@|$userdir|g" -e "s|@SETUPLOG@|$setuplog|g" \
+	-e "s|@INSTALL_HE@|$install_he|g" -e "s|@CHANGE_HE@|$change_he|g" |
+	awk -v eol="$eol" -v bom="$bom" '{print (NR == 1 ? bom : "") $0 eol}' >"$stage/README.txt"
+# A copy in the game's folder too: the Windows installer installs that folder, and an update replaces it.
+[[ $os == macos ]] || cp "$stage/README.txt" "$root/README.txt"
 case $os in
 linux)
 	printf '#!/bin/sh\n# The setup wizard again (to add an extra or redo a step).\nexec "$(dirname "$0")/%s" --setup "$@"\n' "$exe" >"$root/setup"
 	chmod +x "$root/setup" "$root/$exe"
-	tar -C "$stage" -czf "$file" "$name"
+	tar -C "$stage" -czf "$file" "$name" README.txt
 	;;
 windows)
 	printf '@rem The setup wizard again (to add an extra or redo a step).\r\n@start "" "%%~dp0%s" --setup\r\n' "$exe" >"$root/Setup.cmd"
-	(cd "$stage" && 7z a -tzip -bso0 "$(cygpath -w "$file")" "$name")
+	(cd "$stage" && 7z a -tzip -bso0 "$(cygpath -w "$file")" "$name" README.txt)
 	;;
 macos)
 	# Unsigned (the user, 23 Nov 2026): an ad-hoc signature only, which Apple silicon needs to run the code at all.
 	codesign --force --deep --sign - "$app"
-	sed "s/<the game>/$name/g" tools/release/macos-readme.txt >"$stage/Read me first.txt"
 	ln -s /Applications "$stage/Applications"
 	# hdiutil fails now and then on CI's Macs ("Resource busy"): up to three tries.
 	for try in 1 2 3; do

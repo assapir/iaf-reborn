@@ -1,0 +1,135 @@
+@TITLE@ for macOS: how to install and start
+=======================================================================
+
+(עברית בהמשך)
+
+What you need
+- A Mac with Apple silicon (M1 or later). Intel Macs are not supported.
+- macOS 14 or later.
+- Free disk space and an internet connection for setup (below).
+
+1. Install
+- Drag "@GAME@" onto the Applications folder in this window.
+- Eject the disk image (the eject button beside "@GAME@" in Finder).
+
+2. The first start
+The game has no paid Apple signature, so macOS stops it the first
+time ("cannot be opened", "not opened" or "Apple could not verify").
+Do this once:
+  1. Open the game from Applications. macOS refuses it. Press Done
+     (or OK).
+  2. Open System Settings > Privacy & Security.
+  3. Scroll down to the line saying "@GAME@" was blocked, and press
+     "Open Anyway".
+  4. Press "Open Anyway" (or Open) again, and enter your Mac's password
+     if it asks.
+- On macOS 14 this works too: in Applications, right-click (or
+  Control-click) "@GAME@", choose Open, then press Open again.
+- Or, on any version, once in Terminal:
+      xattr -dr com.apple.quarantine "/Applications/@GAME@.app"
+macOS asks this once. After that, the game opens like any app.
+
+3. Setup
+The first start opens the setup wizard. It builds the game's data.
+
+@SETUP_EN@
+
+The data goes to ~/Library/Application Support/IAF/assets (setup can
+choose another folder). This folder is shared by both games of this
+project.
+
+4. Play
+- Open "@GAME@" from Applications or Launchpad.
+- On start, the game offers each new version: Update or Later.
+- To run setup again (to add an extra or redo a step), in Terminal:
+      open -a "@GAME@" --args --setup
+
+Uninstall
+- Drag "@GAME@" from Applications to the Trash (Bin).
+- To free the disk space too, delete
+  ~/Library/Application Support/IAF
+  (unless you keep the other game: it uses the same data folder).
+- Settings and pilots:
+  ~/Library/Application Support/Godot/app_userdata/@USERDIR@
+(In Finder: Go > Go to Folder..., then paste the path.)
+
+If something goes wrong
+- "is damaged and can't be opened": run the xattr line above in
+  Terminal, then open the game again.
+- Too little disk space: setup says so before Install. Free some
+  space, or press Change... on the first page and pick another disk.
+- A download failed or the connection broke: start setup again.
+  It goes on where it stopped and downloads only what is missing.
+- The logs (send them with a problem report):
+  the game: ~/Library/Application Support/Godot/app_userdata/@USERDIR@/logs/godot.log
+  setup:    ~/Library/Application Support/IAF/assets/logs/@SETUPLOG@-<date>-<time>.log
+- Report a problem: https://github.com/assapir/iaf-reborn/issues
+  (a free GitHub account). Say what you did, what happened, and
+  attach the logs.
+
+-----------------------------------------------------------------------
+
+@TITLE_HE@ ל-macOS: התקנה והפעלה
+=======================================================================
+
+מה צריך
+- מק עם שבב Apple silicon ‏(M1 ואילך). מק עם מעבד Intel אינו נתמך.
+- macOS 14 ואילך.
+- מקום פנוי בדיסק וחיבור לאינטרנט להתקנה (בהמשך).
+
+1. התקנה
+- לגרור את "@GAME@" אל התיקייה Applications שבחלון הזה.
+- להוציא את תמונת הדיסק (כפתור ההוצאה ליד "@GAME@" ב-Finder).
+
+2. ההפעלה הראשונה
+למשחק אין חתימה בתשלום של Apple, ולכן macOS עוצר אותו בפעם הראשונה
+("cannot be opened",‏ "not opened" או "Apple could not verify").
+פעם אחת יש לפעול כך:
+  1. לפתוח את המשחק מ-Applications. ‏macOS מסרב. ללחוץ על Done (או OK).
+  2. לפתוח את System Settings > Privacy & Security.
+  3. לגלול למטה אל השורה שאומרת ש-"@GAME@" נחסם, וללחוץ על
+     "Open Anyway".
+  4. ללחוץ שוב על "Open Anyway" (או Open), ולהקליד את הסיסמה של המק
+     אם היא נדרשת.
+- ב-macOS 14 אפשר גם כך: ב-Applications, לחיצה ימנית (או Control
+  ולחיצה) על "@GAME@", לבחור Open, ואז ללחוץ שוב על Open.
+- או, בכל גרסה, פעם אחת ב-Terminal:
+      xattr -dr com.apple.quarantine "/Applications/@GAME@.app"
+השאלה מופיעה פעם אחת. מכאן המשחק נפתח כמו כל יישום.
+
+3. התקנה
+בהפעלה הראשונה נפתח אשף ההתקנה. הוא בונה את נתוני המשחק.
+
+@SETUP_HE@
+
+הנתונים נשמרים ב-~/Library/Application Support/IAF/assets (בהתקנה אפשר
+לבחור תיקייה אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו.
+
+4. משחק
+- לפתוח את "@GAME@" מ-Applications או מ-Launchpad.
+- בכל הפעלה המשחק מציע גרסה חדשה, אם יש: "עדכון" או "אחר כך"
+  (באנגלית: Update או Later).
+- להרצת ההתקנה שוב (להוספת תוספת או להרצה מחדש של שלב), ב-Terminal:
+      open -a "@GAME@" --args --setup
+
+הסרה
+- לגרור את "@GAME@" מ-Applications לפח.
+- כדי לפנות גם את המקום בדיסק: למחוק את
+  ~/Library/Application Support/IAF
+  (אלא אם המשחק השני נשאר: הוא משתמש באותה תיקיית נתונים).
+- הגדרות וטייסים:
+  ~/Library/Application Support/Godot/app_userdata/@USERDIR@
+(ב-Finder: ‏Go > Go to Folder..., ואז להדביק את הנתיב.)
+
+אם משהו לא עובד
+- "is damaged and can't be opened": להריץ ב-Terminal את שורת ה-xattr
+  שלמעלה, ואז לפתוח את המשחק שוב.
+- אין די מקום בדיסק: ההתקנה אומרת זאת לפני "@INSTALL_HE@". לפנות מקום,
+  או ללחוץ על "@CHANGE_HE@" בעמוד הראשון ולבחור דיסק אחר.
+- הורדה נכשלה או שהחיבור נפל: להפעיל את ההתקנה שוב. היא ממשיכה
+  מהמקום שבו נעצרה ומורידה רק את מה שחסר.
+- היומנים (לצרף לדיווח על תקלה):
+  המשחק: ~/Library/Application Support/Godot/app_userdata/@USERDIR@/logs/godot.log
+  ההתקנה: ~/Library/Application Support/IAF/assets/logs/@SETUPLOG@-<date>-<time>.log
+- דיווח על תקלה: https://github.com/assapir/iaf-reborn/issues
+  (חשבון GitHub בחינם). לכתוב מה נעשה, מה קרה, ולצרף את היומנים.

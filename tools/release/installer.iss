@@ -94,6 +94,8 @@ he.UninstalledMost=הסרת %1 הסתיימה.%n%nכמה פריטים לא הו�
 he.AdditionalIcons=קיצורי דרך נוספים:
 he.CreateDesktopIcon=קיצור דרך על &שולחן העבודה
 he.LaunchProgram=הפעלת %1
+en.ReadMe=Open the read-me file (README.txt)
+he.ReadMe=פתיחת קובץ ההסבר (README.txt)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -124,3 +126,5 @@ Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Name}.exe"; IconFilename: "{ap
 
 [Run]
 Filename: "{app}\{#Name}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+; The bundle's README.txt (tools/release/readme/): offered on the last page, unticked.
+Filename: "{app}\README.txt"; Description: "{cm:ReadMe}"; Flags: nowait postinstall shellexec skipifsilent unchecked

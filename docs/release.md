@@ -23,10 +23,11 @@ game (`IafSetup`), so no separate setup program ships.
   "Windows protected your PC", choose More info, then Run anyway: for the installer, or for the zip's game on its
   first start.
 - **macOS**: a disk image with the app (Godot's universal program, our library for Apple silicon only), a link to
-  Applications and "Read me first.txt". The app has an ad-hoc signature only (Apple silicon runs no code without one)
-  and is not notarised, so macOS stops its first start. Right-click the app, choose Open, then Open again; or run once
-  `xattr -dr com.apple.quarantine "/Applications/Modern IAF.app"`. It needs macOS 14 or later (the baked shaders,
-  "Baked shaders" below). Intel Macs are not built for.
+  Applications and `README.txt`. The app has an ad-hoc signature only (Apple silicon runs no code without one)
+  and is not notarised, so macOS stops its first start. After that refused start, System Settings → Privacy &
+  Security has **Open Anyway** for the app[^apple-open]; macOS 14 also takes right-click, Open, then Open again.
+  Or run once `xattr -dr com.apple.quarantine "/Applications/Modern IAF.app"`. It needs macOS 14 or later (the
+  baked shaders, "Baked shaders" below). Intel Macs are not built for.
 
 ### The Windows installer
 
@@ -38,7 +39,8 @@ SHA-256). It is in English or Hebrew, by Windows' language, with the game's icon
   `…\IAF Reborn`). The folder is fixed: the update on start (§7) finds the game by its folder's name.
 - It adds a Start menu shortcut and, unless its box is cleared, a desktop shortcut, both named "Modern IAF" (or
   "IAF Reborn"), and an entry in Settings → Apps with the nightly's version (§3).
-- Its last page offers to start the game. The game's first start opens its setup wizard, as from the zip.
+- Its last page offers to start the game and to open `README.txt` (below). The game's first start opens its setup
+  wizard, as from the zip.
 - A newer installer over an older install upgrades it in place: the bundle's own folders are replaced whole.
 - Uninstall (Settings → Apps) removes the program and its shortcuts. Its question says that the data folder,
   the settings and the pilot log stay: the data folder (§2), the per-user folder and Godot's user folder are left
@@ -50,6 +52,17 @@ An installed copy updates on start like the zip's (§7.1): it downloads the zip,
 puts it in place of the game's folder (`%LOCALAPPDATA%\Programs` is the player's own, so no admin prompt). The
 Start menu, the desktop shortcut and the uninstaller keep working; Settings → Apps shows the version installed by the
 installer until the next installer runs.
+
+### README.txt
+
+Each download holds `README.txt` for players, beside the game's folder and in it (in the disk image beside the app):
+how to unpack or install the game, the system's warning on the first start and the buttons that pass it, the setup
+wizard with its downloads, disk space and time, starting the game, uninstalling, what to do when something goes
+wrong (the logs, too little disk, a failed download) and where to report a problem. English first, then Hebrew.
+`bundle.sh` writes it from `tools/release/readme/`: the system's text (`linux.txt`, `macos.txt`, `windows.txt`) with
+the game's setup part in it (`<game>.en.txt`, `<game>.he.txt`). On Windows it has CRLF line ends and a UTF-8 BOM, so
+Notepad shows it right. The Windows installer installs it with the game's folder, and its last page offers to open
+it (unticked).
 
 ### Tested on
 
@@ -104,7 +117,7 @@ Both bundles also carry `licenses/` with the licences of the fonts built into th
 On Windows a program started by name is looked up in `System32` before the PATH, so setup runs Windows'
 own curl there (it takes the same CA file); GDAL's programs come from the bundle. On macOS the game also clears
 the download's quarantine flag on its tools folder (`xattr -dr com.apple.quarantine`), so Gatekeeper does not stop
-the programs that the player's right-click, Open did not cover. The checkout is unchanged: it uses the installed GDAL and curl. The Microsoft footprints' `.csv.gz` are read
+the programs that the player's Open Anyway did not cover. The checkout is unchanged: it uses the installed GDAL and curl. The Microsoft footprints' `.csv.gz` are read
 in-process (flate2), so no gzip either.
 
 Tried and dropped (23 November 2026): GDAL's work in Rust (GeoTIFF and Cloud Optimized GeoTIFF reads over HTTP,
@@ -393,4 +406,5 @@ sources stay under `assets/source` by name.
   per-user folder (Linux: `XDG_DATA_HOME`), then the test release deleted (`gh release delete nightly-test
   --cleanup-tag`).
 
+[^apple-open]: Apple Support, "Safely open apps on your Mac": <https://support.apple.com/en-us/102445>
 [^godot-req]: Godot Engine documentation, "System requirements", the desktop exports: <https://docs.godotengine.org/en/latest/about/system_requirements.html>

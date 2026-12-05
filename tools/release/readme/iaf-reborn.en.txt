@@ -1,0 +1,33 @@
+You need your own copy of the original game
+This program is a new engine for Jane's IAF: Israeli Air Force (1998).
+It holds none of the original game's data. Setup takes it from your
+own English CD of the game, as an image file (an .iso file).
+If you have only the disc, first make an .iso file of it with a
+disc-imaging program.
+
+What setup needs
+- The English CD image (.iso) of Jane's IAF.
+  Optional: the v1.1 patch, and the Hebrew CD or its Hebrew packs.
+- About 5 GB of free disk space for the game's data.
+- A small download: textures (about 250 MB) and a jet model
+  (about 20 MB).
+- The optional extras on the Extras page need more. Each shows its
+  download and disk size there; with every extra it is about 55 GB.
+- The wizard shows each long step's time left.
+
+The setup wizard
+1. Welcome: press Next.
+2. Requirements: what this computer has. Press Next.
+3. Your CD: press Browse... and pick the CD image (.iso).
+   Or press "Find in a folder..." and pick the folder that holds it:
+   setup finds the CD image, the patch and the Hebrew packs by itself.
+   Press Next.
+4. Optional: the v1.1 patch and the Hebrew CD, if you have them.
+   Press Next.
+5. Extras: modern ground photos, buildings and trees, the pilot guides.
+   All are optional; you can add them later. Press Next.
+6. Summary: check the disk size line. Press Next.
+7. Install: press Install, then wait for every step to finish.
+   If a step fails, the page says what to do. Do it, press Back, then
+   Install again: the finished steps are kept.
+8. Done: press "Start the game".
