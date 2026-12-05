@@ -78,11 +78,14 @@ plan.
 | launcher (a ballistic missile's) | משגר | plain Hebrew; the IAF's own term is open |
 | aircrew | צוותי אוויר | the press: "צוותי האוויר"[^n12-telnof] |
 | day by day / real time (a campaign's type) | יום אחר יום / זמן אמת | plain Hebrew |
+| missing (a crew) | נעדרים | plain Hebrew |
+| home front | עורף | plain Hebrew |
+| drop tank | בידון | terms.yaml (game) |
 | TOT | TOT, in Latin letters | open: no Hebrew term found; kept as the screens keep AWACS |
-| ATO | open | no IAF or press source found (searched 5 December 2026) |
-| package | open | not found; "חבילה עוברת" is an operation's name, not the term[^kipa-package] |
-| SEAD | open | not found in IAF sources; an encyclopedia writes "דיכוי הגנה אווירית"[^hamichlol-sead] (not IAF) |
-| push point | open | not found |
+| ATO | open | the IAF magazine calls an operation order "פקודת מבצע" (פ"מ), second-hand from a search engine's quote of iaf.org.il (the site refuses automated reading)[^iaf-sead]; that is an order for one operation, not the daily list, so the ATO's term stays open |
+| package | open | not found: searched iaf.org.il and the press, 5 December 2026; "חבילה עוברת" is an operation's name, not the term[^kipa-package] |
+| SEAD | דיכוי נ"מ | the IAF magazine (on 1973 and on Kosovo 1999), second-hand from a search engine's quote[^iaf-sead]; an encyclopedia has "דיכוי הגנה אווירית"[^hamichlol-sead] |
+| push point | open | not found: searched iaf.org.il and the press, 5 December 2026 |
 | Epic Fury | שאגת הארי (Israel's name for the operation) | IDF Spokesperson's Unit[^idf-rl] |
 
 ## 3. What Epic Fury was
@@ -117,7 +120,7 @@ Other counts in the press differ (for example 5,700 combat sorties over Iran); t
 this plan quotes them and does not reconcile them.
 
 **Who flew what.**
-- From Tel Nof, F-15 crews flew three or four sorties a day, 1,500 km from home, with air refuelling "in close
+- From Tel Nof, an F-15 flew three or four sorties a day, 1,500 km from home, with air refuelling "in close
   co-operation with the US"[^n12-telnof]. A fighter pilot gave flights of 1,800 to 2,000 km[^walla-sorties].
 - Israel's tankers refuelled the fighters on the way to Iran (IDF footage)[^jdn-tanker]. A US KC-135 was lost in
   western Iraq on 12 March 2026, in "friendly airspace" (CENTCOM, second-hand from a search engine's quote; open).
@@ -432,7 +435,7 @@ All figures are estimates from today's measured build (inferred unless marked):
 
 | | **A. One frame, extended** | **B. Start at the push point** | **C. Hybrid** |
 |---|---|---|---|
-| what | UTM 36N box widened along a route (37–45° E, 31–35° N) and over the targets (45–53° E, 31–39° N) | a second theatre over Iran in its own frame (UTM 39N), 44–53° E × 31–38.5° N; the flight starts in the air at the push point and ends at the egress point | today's theatre for the take-off and the landing, B's theatre for the fight; the transit between is a cut with the clock and fuel moved on |
+| what | UTM 36N box widened along a route (37–45° E, 31–35° N) and over the targets (45–53° E, 31–39° N); the build takes one rectangle, so the build's own box would be larger still | a second theatre over Iran in its own frame (UTM 39N), 44–53° E × 31–38.5° N; the flight starts in the air at the push point and ends at the egress point | today's theatre for the take-off and the landing, B's theatre for the fight; the transit between is a cut with the clock and fuel moved on |
 | cells | about 93 new land cells | about 65 | about 65 |
 | download | GLO-30 2.8 GB, colour 14.9 GB (3.7 GB at 40 m), OSM 0.3 GB: **about 18 GB** (6.8 GB at 40 m) | GLO-30 2.0 GB, colour 10.4 GB (2.6 GB), OSM 0.3 GB: **about 12.7 GB** (4.9 GB) | as B |
 | output on disk | about 0.85 GB | about 0.6 GB | about 0.6 GB |
@@ -491,8 +494,10 @@ the review page for the user's word.
 
 ### 11.3 Picking a flight
 
-A row of the list picks the flight (Enter or a click). The player leads it as Kidon N-1; the rest of the package keeps
-its callsigns. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
+A row of the list picks the flight (Enter or a click). The player's flight is always Kidon 1 (the user, 20 November
+2026), so the list numbers the picked flight Kidon 1 and the others after it, again at each pick (proposal). Only a
+four-ship of a jet the sim flies can be picked (the role is a four-ship's lead); the other rows (pairs, the tanker,
+the F-15I while it is not flyable) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
 on one line (the one load rule). The briefing is the existing one, fed by the generated mission.
 
 ### 11.4 The day's results
@@ -524,6 +529,10 @@ For the user's word on the mocks; each with the recommendation.
 6. **The day's map:** a route sketch in the side panel (the mock) or a full map screen? Recommended: the sketch; the
    briefing's map is one step on.
 7. **TOT in Latin letters** on the Hebrew screen (no Hebrew term found). Recommended: keep it until a source is found.
+8. **Callsigns:** the picked flight renumbered Kidon 1 at each pick (the mock), or the ATO's numbers kept and the
+   20 November rule changed for campaigns? Recommended: renumber.
+9. **Which flights can be picked:** only four-ships of a flyable jet, the rest dimmed (the mock), or pairs too?
+   Recommended: four-ships only, as decided.
 
 ## 12. The near-future campaign: a real-time war (direction only)
 
@@ -577,7 +586,7 @@ Each with the recommendation.
 9. **The jet:** a campaign's card on every jet's Missions screen, the flight picked setting the jet? Recommended: yes.
 10. **The English title:** "Epic Fury" (the US name, the user's) or "Roaring Lion" (Israel's)? Recommended: Epic Fury
     in English, שאגת הארי in Hebrew.
-11. **The open Hebrew terms:** ATO, package, SEAD, push point. Recommended: leave them off the screens (§11.2 words
+11. **The open Hebrew terms:** ATO, package, push point (SEAD is דיכוי נ"מ, second-hand). Recommended: leave them off the screens (§11.2 words
     around them) until a source is found or the user picks.
 12. **Quitting a flight midway:** count what it did, its jets home? Recommended: yes.
 13. **A package's size:** a few live flights out of a real wave of 100 or more jets. Recommended: the player's package
@@ -593,10 +602,14 @@ Each with the recommendation.
 [^inn-wave]: Arutz Sheva, a headline "גל תקיפות באיראן" with IDF Spokesperson footage, second-hand from a search
     engine's quote, https://www.israelnationalnews.com/news/423562
 [^kipa-package]: Kipa, on the IAF strike in Sanaa named "חבילה עוברת", https://www.kipa.co.il/1212316-0
+[^iaf-sead]: IAF magazine on iaf.org.il: "הלקח הגדול מכולם" (1973: "דיכוי נ"מ", "פקודת מבצע") and the article on
+    Operation Allied Force (1999), second-hand from a search engine's quote; the site refused automated reading,
+    https://www.iaf.org.il/9608-56208-he/IAF.aspx, https://www.iaf.org.il/512-18977-he/IAF.aspx
 [^hamichlol-sead]: Hamichlol, "ויילד ויזל" ("דיכוי, חסימה והטעיה", "תקיפה והשמדה"),
     https://www.hamichlol.org.il/ויילד_ויזל
-[^idf-rl]: IDF Spokesperson's Unit, "Operation Roaring Lion", 4 March 2026, as cited in
-    [../../docs/f16i.md](../../docs/f16i.md); the N12 caption "מבצע "שאגת הארי"" above.
+[^idf-rl]: IDF Spokesperson's Unit, "Operation Roaring Lion", 4 March 2026, CC BY-SA 3.0,
+    https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg (as cited in
+    [../../docs/f16i.md](../../docs/f16i.md)); the N12 caption "מבצע "שאגת הארי"" above.
 [^centcom-29]: US Department of Defense, "Operation Epic Fury fact sheet: the first 29 days", 29 March 2026,
     https://media.defense.gov/2026/Mar/29/2003904283/-1/-1/1/OPERATION-EPIC-FURY-FACT-SHEET-THE-FIRST-29-DAYS.PDF
     (the dates and figures through a search engine's summary; the PDF itself was not read).
@@ -617,7 +630,8 @@ Each with the recommendation.
 [^jdn-tanker]: JDN, IDF Spokesperson's footage of Israeli tankers refuelling fighters on the way to Iran,
     https://www.jdn.co.il/video/2428992/ (through a search engine's summary).
 [^janes35]: Janes, "Iran conflict 2026: Israeli F-35 claims type's first combat kill against manned aircraft",
-    4 March 2026, as cited in [../../docs/real-weapons.md](../../docs/real-weapons.md).
+    4 March 2026,
+    https://www.janes.com/osint-insights/defence-news/defence/iran-conflict-2026-israeli-f-35-claims-types-first-combat-kill-against-manned-aircraft
 [^fpri]: G. Plopsky, FPRI, "Rising Lion's Air Offensive: Part I", 12 March 2026 (the June 2025 war),
     https://www.fpri.org/article/2026/03/rising-lions-air-offensive-part-i/
 [^w-falcon]: Wikipedia, "Falcon 4.0", https://en.wikipedia.org/wiki/Falcon_4.0
