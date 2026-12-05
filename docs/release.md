@@ -7,10 +7,10 @@ nightly builds only, both games, the Mac build unsigned.
 
 ## 1. The downloads
 
-| game | Linux | macOS (Apple silicon) | Windows |
-|---|---|---|---|
-| Modern IAF | `modern-iaf-nightly-linux-x86_64.tar.gz` | `modern-iaf-nightly-macos-arm64.dmg` | `modern-iaf-nightly-windows-x86_64.zip` |
-| Jane's IAF reborn | `iaf-reborn-nightly-linux-x86_64.tar.gz` | `iaf-reborn-nightly-macos-arm64.dmg` | `iaf-reborn-nightly-windows-x86_64.zip` |
+| game | Linux | macOS (Apple silicon) | Windows: installer | Windows: zip |
+|---|---|---|---|---|
+| Modern IAF | `modern-iaf-nightly-linux-x86_64.tar.gz` | `modern-iaf-nightly-macos-arm64.dmg` | `modern-iaf-nightly-windows-x86_64-setup.exe` | `modern-iaf-nightly-windows-x86_64.zip` |
+| Jane's IAF reborn | `iaf-reborn-nightly-linux-x86_64.tar.gz` | `iaf-reborn-nightly-macos-arm64.dmg` | `iaf-reborn-nightly-windows-x86_64-setup.exe` | `iaf-reborn-nightly-windows-x86_64.zip` |
 
 A bundle holds its game only: the exported Godot game (program and `.pck`), the shared library (`libiaf_godot`), the
 project files that setup and the Rust side read by path, `LICENSE` and `credits.md`. The setup steps run inside the
@@ -18,13 +18,38 @@ game (`IafSetup`), so no separate setup program ships.
 
 - **Linux**: a folder with `Modern IAF.x86_64` (or `IAF Reborn.x86_64`) and `setup`, which starts the game's wizard
   again.
-- **Windows**: a folder with `Modern IAF.exe` (or `IAF Reborn.exe`) and `Setup.cmd`. The program is unsigned: on
-  SmartScreen's "Windows protected your PC", choose More info, then Run anyway.
+- **Windows**: the zip is a folder with `Modern IAF.exe` (or `IAF Reborn.exe`) and `Setup.cmd`. The installer
+  (`…-setup.exe`) holds the same folder; see "The Windows installer" below. Both are unsigned: on SmartScreen's
+  "Windows protected your PC", choose More info, then Run anyway: for the installer, or for the zip's game on its
+  first start.
 - **macOS**: a disk image with the app (Godot's universal program, our library for Apple silicon only), a link to
   Applications and "Read me first.txt". The app has an ad-hoc signature only (Apple silicon runs no code without one)
   and is not notarised, so macOS stops its first start. Right-click the app, choose Open, then Open again; or run once
   `xattr -dr com.apple.quarantine "/Applications/Modern IAF.app"`. It needs macOS 14 or later (the baked shaders,
   "Baked shaders" below). Intel Macs are not built for.
+
+### The Windows installer
+
+The user's choice (5 December 2026): one installer per game, built in the same workflow. It is made with Inno
+Setup (`tools/release/installer.sh` and `installer.iss`; the workflow pins Inno Setup's release and checks its
+SHA-256). It is in English or Hebrew, by Windows' language, with the game's icon.
+
+- It installs for the current user, with no admin prompt, into `%LOCALAPPDATA%\Programs\Modern IAF` (or
+  `…\IAF Reborn`). The folder is fixed: the update on start (§7) finds the game by its folder's name.
+- It adds a Start menu shortcut and, unless its box is cleared, a desktop shortcut, both named "Modern IAF" (or
+  "IAF Reborn"), and an entry in Settings → Apps with the nightly's version (§3).
+- Its last page offers to start the game. The game's first start opens its setup wizard, as from the zip.
+- A newer installer over an older install upgrades it in place: the bundle's own folders are replaced whole.
+- Uninstall (Settings → Apps) removes the program and its shortcuts. Its question says that the data folder,
+  the settings and the pilot log stay: the data folder (§2), the per-user folder and Godot's user folder are left
+  as they are. The uninstaller itself is kept in `%LOCALAPPDATA%\IAF\uninstall\<game>`, outside the game's folder,
+  because the update on start replaces that folder.
+- Silent: `<installer> /VERYSILENT` installs with the defaults (both shortcuts) and starts nothing.
+
+An installed copy updates on start like the zip's (§7.1): it downloads the zip, which `nightly.json` lists, and
+puts it in place of the game's folder (`%LOCALAPPDATA%\Programs` is the player's own, so no admin prompt). The
+Start menu, the desktop shortcut and the uninstaller keep working; Settings → Apps shows the version installed by the
+installer until the next installer runs.
 
 ### Tested on
 
@@ -156,10 +181,12 @@ The Nightly workflow runs every day at 02:41 UTC:
 1. **changed**: compares `main` with the commit of the `nightly` tag; when they are the same, nothing else runs.
 2. **bundle**, on Linux, macOS (arm64) and Windows: builds the extension, installs Godot 4.7.2 and this system's
    export templates (`tools/ci_install_godot.sh templates`, the templates file cached), imports both projects, runs
-   `tools/release/bundle.sh` for each game and starts each bundle headless (`tools/release/smoke.sh`). The bundles
-   stay as the run's artifacts for 7 days.
+   `tools/release/bundle.sh` for each game and starts each bundle headless (`tools/release/smoke.sh`). On Windows it
+   then installs Inno Setup and builds each game's installer from its zip (`tools/release/installer.sh`). The
+   bundles stay as the run's artifacts for 7 days.
 3. **publish**, on `main` only: deletes the `nightly` pre-release and its tag, then creates them again at this commit
-   with the six bundles. The notes list the commits since the last nightly and the two unsigned-program notes.
+   with the six bundles, the two Windows installers and `nightly.json`. The notes list the commits since the last
+   nightly and the two unsigned-program notes.
 
 Run workflow (by hand) builds the bundles from any branch as artifacts; its "publish" box also replaces the
 pre-release, on `main` only. Its "tag" field (default `nightly`) names the release to replace: another tag, a test
@@ -216,6 +243,7 @@ From a checkout with the extension built and the project imported, and Godot wit
 tools/release/tools_env.sh /some/tools              # setup's GDAL and curl (optional; needs curl, jq, a network)
 IAF_TOOLS=/some/tools tools/release/bundle.sh modern-iaf /some/out   # or iaf-reborn; prints the bundle's path
 tools/release/smoke.sh /some/out/modern-iaf-nightly-linux-x86_64.tar.gz
+ISCC=<Inno Setup>/ISCC.exe tools/release/installer.sh /some/out/modern-iaf-nightly-windows-x86_64.zip /some/out   # Windows, Git Bash
 ```
 
 `smoke.sh` unpacks the bundle and runs it headless for 900 frames on an empty data folder: the game opens its setup
@@ -243,7 +271,12 @@ IAF_ASSETS_DIR=<built data> tools/release/smoke.sh <bundle> --quit-after 3000 --
 - Linux and macOS: each bundle built by the workflow, then run here (§5): `smoke.sh`; Modern IAF's setup unattended
   into a data folder that holds only the built terrain (so the offline steps run: units and weapons, flight data,
   sounds and voices, airbases, missions; scenery and textures left out); a mission flown on the laptop's data.
-- Windows: the workflow's smoke run.
+- Windows: the workflow's smoke run. Both installers on a Windows 11 PC (5 December 2026): a silent install
+  without an admin prompt (the files, both shortcuts and the Apps entry), the installed game started headless, an
+  older build upgraded in place (one Apps entry, its version raised), and an uninstall that removes the program,
+  its shortcuts and the uninstaller and keeps the data folder. For Modern IAF also the update on start's swap done
+  by hand on the installed copy (the folder renamed aside, the newer zip's folder put in its place): the game then
+  started at the newer version, and the uninstall still removed it.
 
 ## 7. Updates on start
 

@@ -25,7 +25,7 @@ modern-iaf)
 	;;
 iaf-reborn)
 	name="IAF Reborn"
-	files=(iaf-reborn/setup/icon.png shared/extra docs/guides)
+	files=(iaf-reborn/setup/icon.png iaf-reborn/branding shared/extra docs/guides)
 	;;
 *) echo "unknown project: $project" >&2; exit 2 ;;
 esac
