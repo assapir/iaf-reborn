@@ -391,7 +391,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
-8. **The terrain beyond the box** and a second frame (§10); the Iranian bases, targets and roads as data.
+8. **The terrain beyond the box** (§10.4; recommended: extra trees in today's frame); the Iranian bases, targets and
+   roads as data.
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,
    Delilah, GBU-31 / 38 / 39 have records.
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
@@ -401,55 +402,163 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 ## 10. The map problem
 
 Today's theatre is a box in UTM 36N, about 33.1–36.8° E and 29.4–34.0° N, 347 × 511 km
-([terrain.md](terrain.md) §2). Tehran and Natanz are about 1,600 km from Nevatim (great circle, inferred from their
-coordinates); the press gives 1,500 km and flights of 1,800–2,000 km[^n12-telnof][^walla-sorties].
+([terrain.md](terrain.md) §2). Tehran and Natanz are about 1,600 km from Nevatim, Tabriz 1,283 km and Kermanshah
+1,180 km (geodesic, PROJ's `geod`, 5 December 2026); the press gives 1,500 km and flights of 1,800–2,000
+km[^n12-telnof][^walla-sorties]. The user asked of the push-point option (5 December 2026): "How would you fly if the
+middle is missing?", and then for the full cost of every option, a whole-route option (D) included.
 
 ### 10.1 The frame
 
 The world's frame is UTM zone 36N (central meridian 33° E): engine X and Y are the easting and northing
-(`crates/iaf-avionics/src/frame.rs` `utm36n`; about 20 source files use it). Tehran is 18.4° east of that meridian.
-Measured with `gdaltransform` on 5 December 2026: there a 0.01° step east is 936 m of grid against about 905 m on the
-ground, a scale of about 1.034, and the grid north is turned by about 11° from true north. In zone 39N (central
-meridian 51° E) the same step is 905 m. So in one UTM 36N frame every distance over Iran is about 3 % long and the grid
-headings about 11° off true. Sensor and weapon ranges, the flight model's ground track and the maps would all carry
-it. The series' own accuracy that far from the meridian is open (its comment gives under 1 mm inside the zone).
+(`crates/iaf-avionics/src/frame.rs` `utm36n`; about 20 source files use it). The sim's headings are grid headings: over
+Israel the grid is turned by about 1° from true north, and the airbases' runway headings are converted for it
+(`sim_bases.rs`). Measured with PROJ 9.9 (`proj -V`, `geod`) on 5 December 2026:
+
+| place | UTM 36N: scale, grid north off true | UTM 38N | UTM 39N | Lambert conic 30.5° / 36.5° N, 43° E |
+|---|---|---|---|---|
+| Nevatim | 1.0001, 1.0° | 1.0108, −5.2° | 1.0287, −8.4° | 0.9994, −4.4° |
+| east Jordan (39° E, 32.5° N) | 1.0035, 3.2° | 1.0035, −3.2° | 1.0154, −6.5° | 0.9988, −2.2° |
+| over Iraq (43° E, 33° N) | 1.0104, 5.5° | 1.0000, −1.1° | 1.0065, −4.4° | 0.9987, 0.0° |
+| Kermanshah | 1.0205, 8.0° | 1.0000, 1.2° | 1.0012, −2.2° | 0.9987, 2.2° |
+| Arak | 1.0275, 9.3° | 1.0015, 2.4° | 0.9999, −1.0° | 0.9987, 3.4° |
+| Natanz | 1.0375, 10.7° | 1.0044, 3.7° | 0.9997, 0.4° | 0.9986, 4.8° |
+| Tehran | 1.0343, 11.0° | 1.0037, 3.7° | 0.9996, 0.2° | 0.9994, 4.6° |
+| Isfahan | 1.0382, 10.3° | 1.0044, 3.6° | 0.9996, 0.4° | 0.9987, 4.8° |
+| Tabriz | 1.0164, 8.3° | 0.9998, 0.8° | 1.0017, −2.9° | 1.0019, 1.8° |
+
+Over a whole route the scale averages out: Nevatim to Natanz is 1,594 km on the ground and 1,616 km on the UTM 36N
+grid (+1.4 %), to Kermanshah 1,180 and 1,189 km (+0.8 %). The grid's turn from true north is exact and known at every
+point, so the instruments can show the true heading (grid heading plus the turn; inferred: one function of the
+position, as the runways use now). The scale cannot be corrected that way: the flight model, the sensors and the
+weapons all move in grid metres.
+
+The world is flat: there is no Earth curvature in any option (the clouds' comment in
+`shared/terrain/clouds_march.glsl`); the view reaches 200 km (`terrain.gd` `view_range`).
 
 ### 10.2 How the sizes are worked out
 
-All figures are estimates from today's measured build (inferred unless marked):
+Measured on 5 December 2026, by bucket listings and by reading the files' headers with HTTP range requests (no pixel
+data downloaded):
 
-- **Sources per 1° cell of land** (about 10,000 km² at 33° N):
-  - Copernicus GLO-30 heights, about 30 MB (measured: the theatre's 21 tiles are 627 MB, terrain.md §7).
-  - Colour for 32 m from WorldCover's 20 m overview, cut over the network: about 0.16 GB (inferred: a quarter of
-    the 650 MB 10 m tile). Reading the coarser 40 m overview instead would be about 0.04 GB (inferred) and slightly
-    softer than 32 m.
-- **Output per 1° cell** at 32 m colour and 64 m heights: about 9 MB, from today's `israel` theatre (its 32 m level
-  averages about 350 KB per 32.8 km node on land; its 64 m heights about 1.5 MB per 65.5 km node; the coarser levels
-  add about a third).
-- **OpenStreetMap** for the sites' roads: Iran 220 MB, Iraq 88 MB (Geofabrik's list, 5 December 2026)[^geofabrik].
-- **Times:** today's DEM rate (627 MB in 2 min) and the WorldCover rate (4.6 MB/s per transfer, three at once);
-  processing about a minute per 131 km unit at 32 m (inferred from the 21 min of today's Sentinel-2 step).
-- **Disk:** the development laptop had 5.8 GB free on 5 December 2026; every option needs room made first.
+- **Tile sizes:** the WorldCover Sentinel-2 composite (1° tiles, 10 m)[^aws-wc], Copernicus GLO-30 and GLO-90 (1°
+  tiles)[^aws-dem], every cell from 29° to 39° N and 33° to 53° E. A WorldCover tile is 544–713 MB over the route and
+  Iran; a GLO-30 tile 28–47 MB; a GLO-90 tile about 5 MB.
+- **The overviews' share of a file** (from the tile headers of N32E043, N33E050, N34E046 and N35E051; within 1 % of
+  each other): WorldCover's 20 m overview 23.5 %, 40 m 6.9 %, 80 m 1.95 % of the file. GLO-30's 60 m overview 19 %,
+  120 m 4.9 %. A coarse area is read from these overviews by range requests, as the edge tiles of today's theatre
+  are (terrain.md §1), so its download is that share of the tile.
+- **The GLO-30 gap:** the public GLO-30 bucket has no tile for N38E045, N38E046, N38E048 and N38E049 (north-west Iran
+  by Armenia and Azerbaijan, and the Caspian shore); GLO-90 has all four[^aws-dem]. Tabriz is in N38E046. The pipeline
+  takes a missing tile for open sea (terrain.md §4), so it would build Tabriz flat at 0 m: every option that covers it
+  needs a GLO-90 fallback (a small job).
+- **Output per 1° cell** (about 10,300 km² at 33° N), from today's built `israel` theatre (5 December 2026): the 32 m
+  colour level averages 220 KB per 32.8 km node, the 64 m heights 0.88 MB per 65.5 km node. So a cell at 32 m colour
+  and 64 m heights is about 5.6 MB with its coarser levels; at 64 m colour 3.5 MB; at 128 m colour 3.1 MB (the
+  heights dominate; inferred from the per-node sizes).
+- **OpenStreetMap** for the target areas' roads: Iran 220 MB, Iraq 88 MB (Geofabrik's list)[^geofabrik].
+- **Times** (inferred from terrain.md §7): downloads 2.2–3.5 min per GB (4.6 MB/s per transfer, three at once);
+  colour processing about 0.6 min per cell at 32 m and about 0.15 min at 64–128 m; heights about 6 s per tile. The
+  build machine (a 4-core desktop) is taken as the laptop's time + 20 % (inferred). It has no GDAL installed: the
+  terrain step on Windows is not yet tested ([../../docs/windows.md](../../docs/windows.md)), so installing GDAL there
+  is part of the build job.
+- **Coarse colour sources considered:** WorldCover's own 40 m and 80 m overviews (CC BY 4.0, the source the terrain
+  already credits; chosen); EOX's Sentinel-2 cloudless, not used: its licence needs a commercial agreement for
+  commercial use and forbids sub-licensing[^eox]. **Coarse heights:** GLO-30's own 60 m overview (chosen: the same
+  file and licence), or GLO-90 (the Copernicus DEM licence, as GLO-30's; terrain.md §5) where GLO-30 has no tile.
 
-### 10.3 The options
+### 10.3 The areas
 
-| | **A. One frame, extended** | **B. Start at the push point** | **C. Hybrid** |
-|---|---|---|---|
-| what | UTM 36N box widened along a route (37–45° E, 31–35° N) and over the targets (45–53° E, 31–39° N); the build takes one rectangle, so the build's own box would be larger still | a second theatre over Iran in its own frame (UTM 39N), 44–53° E × 31–38.5° N; the flight starts in the air at the push point and ends at the egress point | today's theatre for the take-off and the landing, B's theatre for the fight; the transit between is a cut with the clock and fuel moved on |
-| cells | about 93 new land cells | about 65 | about 65 |
-| download | GLO-30 2.8 GB, colour 14.9 GB (3.7 GB at 40 m), OSM 0.3 GB: **about 18 GB** (6.8 GB at 40 m) | GLO-30 2.0 GB, colour 10.4 GB (2.6 GB), OSM 0.3 GB: **about 12.7 GB** (4.9 GB) | as B |
-| output on disk | about 0.85 GB | about 0.6 GB | about 0.6 GB |
-| build | about 1.5 h for the new area, plus a rebuild of today's whole theatre (1 h 42 min, terrain.md §7): the box is part of the build's stamp | about 1 h, a theatre of its own with its own stamp; today's theatre untouched | as B |
-| frame | Iran 3 % long, grids 11° off (§10.1); positions 1,600 km from the start (the floating origin is tested to 300 km) | exact over Iran | exact in both |
-| the flight | the whole sortie flown: about 1 h 45 min each way, 27 min each way at the top time compression of x4 ([../../docs/views.md](../../docs/views.md) §2) | the fight only: no take-off, landing or tanker from home | the whole sortie, with two loading pauses (out and back); the transit takes seconds, or the player flies it on the fast clock to the box's edge |
-| code | small for the terrain; the 3 % error stays | a second theatre in the frame code (the projection per theatre: `frame.rs` holds the shifts per theatre already, the zone is fixed), a mission's air start | B's, plus moving a flight between theatres mid-sortie |
-| Iris Xe | drawing cost unchanged: the terrain streams the nodes near the camera; distant units cost little (K12); disk only | as A | as A, plus the two loads (each about a flight's start, measure open) |
+The cells by their south-west corner (I = today's theatre, untouched; T = full detail, as today outside Israel: 32 m
+colour, heights from the whole GLO-30 tiles; w = Iran at the coarse detail; m = the middle at the coarse detail):
 
-**Recommendation: C, built as B first.** Phase one flies the fight from the push point (B: the smaller download, no
-rebuild of today's theatre, an exact frame); phase two adds the legs from home and back on today's theatre and the cut
-between them (C). It keeps the take-off and the landing at the real bases, which training teaches, without hours of
-transit. A is not recommended: the biggest download, a rebuild of today's theatre, and a frame 3 % wrong over the
-targets. The user decides; nothing is downloaded.
+```text
+      33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52  °E
+38°N   .  .  .  .  .  .  .  .  .  .  .  w  T  T  w  w  w  w  w  w
+37°N   .  .  .  .  .  .  .  .  .  .  .  w  T  T  w  w  w  w  w  w
+36°N   .  .  .  .  .  .  .  .  .  .  .  w  w  w  w  w  w  w  w  w
+35°N   .  .  .  .  m  m  m  m  m  m  m  w  w  w  w  w  w  T  T  w
+34°N   I  I  I  I  m  m  m  m  m  m  m  w  w  T  T  T  T  T  T  w
+33°N   I  I  I  I  m  m  m  m  m  m  m  w  w  T  T  T  T  T  T  w
+32°N   I  I  I  I  m  m  m  m  m  m  m  w  w  w  w  w  w  T  T  w
+31°N   I  I  I  I  m  m  m  m  m  m  m  w  w  w  w  w  w  w  w  w
+30°N   I  I  I  I  m  m  m  m  m  m  m  .  .  .  .  .  .  .  .  .
+```
+
+- **T, the target areas (20 cells):** Tehran, Qom and Fordow (50–52° E × 34–36° N); Natanz, Kashan and Isfahan
+  (50–52° E × 32–34° N); the west, Kermanshah, Hamadan, Khorramabad and Arak (46–50° E × 33–35° N); Tabriz (45–47° E
+  × 37–39° N). The named targets of §3 are all inside. The routes and tanker tracks are open (§3), so the middle is a
+  wide band: 37–44° E × 30–36° N (42 cells, Jordan, Syria's south and Iraq's west), and the rest of Iran's box
+  44–53° E × 31–39° N (52 cells).
+- **A** covers the route band 37–45° E × 31–35° N and Iran 45–53° E × 31–39° N, all at T's detail (96 cells). Built
+  as one rectangle, as the pipeline takes its box today, it would hold every land cell of 37–53° E × 29–39° N
+  (158 cells).
+- **B** and **C** cover Iran's box 44–53° E × 31–39° N at T's detail (72 cells).
+- **D** and **E** cover the map above: T at full detail, m and w coarse. D's eastern theatre also overlaps today's by
+  one column of cells (36° E, coarse), so the view across the frame's seam has ground.
+
+### 10.4 The options
+
+Download sizes are measured (§10.2); the output, times and frame figures inferred unless marked. "Coarse" is 64 m
+colour; the figure in brackets is 128 m colour.
+
+| | **A. One frame, extended** | **B. Start at the push point** | **C. Hybrid** | **D. Whole route, tiered, the frame switched** | **E. Whole route, tiered, one frame** |
+|---|---|---|---|---|---|
+| what | today's theatre's box widened over the route and Iran, one UTM 36N frame, full detail | a second theatre over Iran in UTM 39N; the flight starts in the air at the push point | today's theatre for take-off and landing, B's for the fight, a cut between | today's theatre; one eastern theatre (UTM 38N) with the target areas at full detail and the rest coarse; the world's frame switches once each way, over the Jordan–Syria desert at about 38.5° E | D's areas as extra trees in today's UTM 36N frame, beside today's theatre: no switch; the instruments show true heading |
+| colour | 14.3 GB (40 m colour: 4.2 GB) | 10.6 GB (3.1 GB) | as B | T 2.9 GB, coarse 4.4 GB (1.2 GB) | T 2.9 GB, coarse 4.2 GB (1.2 GB) |
+| heights | GLO-30 3.4 GB | GLO-30 2.5 GB | as B | T 0.7 GB, coarse 0.7 GB (60 m overview), GLO-90 0.02 GB | as D |
+| OSM | 0.3 GB | 0.3 GB | as B | Iran 0.2 GB | as D |
+| **download** | **18.1 GB** (8.0 GB); as one rectangle about 30 GB | **13.5 GB** (6.0 GB) | **13.5 GB** (6.0 GB) | **9.0 GB** (5.8 GB) | **8.7 GB** (5.7 GB) |
+| output on disk | 0.54 GB, and today's theatre (4.7 GB) rebuilt in place | 0.40 GB | 0.40 GB | 0.45 GB | 0.44 GB |
+| build, laptop | about 3–3.5 h: download 40–65 min, the new cells 70 min, today's theatre again 1 h 25 min (the box is in its stamp) | about 1.5 h | as B | about 1–1.2 h | as D |
+| build, build machine | +20 %, after GDAL is installed there | as left | as B | as left | as D |
+| scale at the targets | 1.016–1.038; the route +0.8 to +1.4 % | 0.9996–1.0017 | as B; the legs at home exact | 0.9998–1.0044 (UTM 38N); with a second switch to UTM 39N at 48° E, 0.9996–1.0001 | as A: 1.016–1.038, the route +1.4 % |
+| heading | grid north 8–11° off true over Iran; true in the instruments after the heading job | 0.2–2.9° off; small | as B | 0.8–3.7° off; small | as A, true in the instruments |
+| the flight | the whole sortie, at full detail everywhere: about 1 h 45 min each way, 27 min at the top time compression of × 4 ([../../docs/views.md](../../docs/views.md) §2); the tanker over Iraq flown | the fight only: no take-off, tanker or landing | take-off and landing at home; the transit and the tanker are cut (a load each way) | the whole sortie as A; the middle and Iran outside the target areas are soft (64 m) when flown low; a load at each switch unless it is hidden | as D, with no switch |
+| Iris Xe | as today: the terrain streams the nodes within 200 km of the camera, so the map's size costs disk only; coarse areas stream fewer, smaller nodes; at × 4 a new 32.8 km node every 30 s (inferred) | as today | two loads per sortie | as A, plus the switch's reload of the nodes in view (about a flight start's ground load; measure open) | as A |
+| dev jobs | 5: wider box and Israel's rebuild; origin re-base; true heading; GLO-90 fallback; build | 4: second theatre and frame per theatre; air start; GLO-90 fallback; build | 5: B's, plus the cut between theatres | 7: tiered areas; second theatre; origin re-base; frame switch (two jobs); GLO-90 fallback; build | 5: tiered trees in one frame; origin re-base; true heading; GLO-90 fallback; build |
+| main risk | today's theatre built again: the border tones depend on which 10 m tiles were whole when it was built (terrain.md §4), so Israel's look may change | a missed `utm36n` caller puts something km off | the hand-over of the flight's state | the switch: one missed position, track or missile jumps by kilometres | the 2–4 % scale over Iran stays |
+
+The jobs, each about one agent's job:
+
+- **Origin re-base** (A, D, E): the positions the scene keeps are 32-bit about the flight's start
+  (`terrain.world_origin`, [../../docs/rendering.md](../../docs/rendering.md) §11): at 1,600 km a step of 0.125 m
+  (inferred from the float format), against 31 mm at the 300 km the test covers. The flight's start must move with
+  the jet: every kept position shifted at a quiet moment, as the drawing shift is now. Test: `test_floating_origin.gd`
+  at 1,600 km.
+- **True heading** (A, E): the HUD, HSI, DED, the moving map and the kneeboard read the true heading (the grid heading
+  plus the convergence at the jet); the wind and the sun checked the same way. Small.
+- **GLO-90 fallback** (all): a land cell with no GLO-30 tile takes GLO-90 (§10.2). Small.
+- **Build** (all; mechanical): GDAL on the build machine, the stamped run there, the output copied to the laptop and
+  its stamp accepted there.
+- **Second theatre** (B, C, D): the theatre per mission (`theatre_dir()` is fixed today), the frame's zone per theatre
+  (`frame.rs` holds the shifts per theatre; the zone is fixed); each of the `utm36n` callers takes the theatre's
+  frame.
+- **Tiered areas** (D, E): `iaf-sim terrain` builds areas with their own finest colour level (coarse from the 40 m or
+  80 m overviews, heights from the 60 m overview), each area with its own stamp, so today's theatre is not built again;
+  `terrain.gd` and `IafHeights` read several trees (E: in one frame; D: per theatre). A node with no colour of its own
+  already draws its parent's (the 32 m ground outside Israel today), so a coarse area needs no new drawing (inferred;
+  checked in the job).
+- **Frame switch** (D, two jobs): at the switch every kept position, speed and heading is converted between the two
+  frames at one instant: the jets, the AI's state in Rust, the missiles, the radar's and the AWACS's tracks, the data
+  link, the steerpoints, the sounds and effects, the flight recorder; the next theatre's nodes in view are loaded first.
+- **The cut** (C): the sortie as two flights (out, back) with the state, the fuel and the clock handed over; the
+  debrief joins them.
+- **Air start** (B, C): a mission that starts its package in the air at the push point.
+
+**Disk.** The laptop has 5.8 GB free, under the 5 GB that a tile download must leave free
+(`imagery_run::S2_KEEP_FREE`). So every option is downloaded and built on the build machine, which has room for all
+of them, and only the output (0.40–0.54 GB; A also its 4.7 GB rebuilt theatre) is copied to the laptop. The sources
+stay on the build machine.
+
+**Recommendation: E, with the 64 m coarse colour (8.7 GB to download, 0.44 GB on disk, five jobs).** It answers the
+user's question: the whole sortie is flown, from the take-off at home, through the tanker over Iraq, to the target and
+back, with the ground under the jet all the way. It has the smallest download and needs no frame switch, the job most
+likely to leave something kilometres off. Today's theatre is not built again. The cost is a scale 2–4 % too large over
+Iran (1.4 % on the whole route), with the headings made true in the instruments. If the user wants exact distances
+over Iran later, D is an upgrade on top of E: it reuses E's sources (nothing new to download but the overlap column),
+its tiered areas and its re-base, and adds the second theatre and the switch. B and C leave the middle out, which is
+the user's objection; A costs twice E's download and rebuilds today's theatre for the same error. The user decides;
+nothing is downloaded.
 
 ## 11. The screens
 
@@ -561,11 +670,12 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 1. **The core without a flight:** the record format, the compiler step, the state, the planner, the resolver, the
    enemy's turn and the goals; a whole campaign resolved by numbers in a headless test.
 2. **The screens:** the Campaign screen, the day and the day's results on the core, after the user approves the mocks.
-3. **The Iran theatre at the push point** (§10, B): the terrain after the user's word on the download, the second
-   frame, the air start, the Iranian targets and sites as data.
+3. **The route and Iran's terrain** (§10, the option the user picks; recommended E): the terrain after the user's
+   word on the download, the jobs of §10.4, the Iranian targets and sites as data.
 4. **Placing the enemy from a mission** and the missing flight tasks (§9.4 items 2–3), the launchers (item 4).
 5. **The player's flight live:** the package to mission, the bubble, the results by unit id (§9.4 item 6).
-6. **The legs from home** (§10, C): take-off and landing on today's theatre, the cut between.
+6. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
+   time compression; with D, the frame switch (§10.4).
 7. **Tuning:** the resolver's numbers against the sources and play; the length; the goals.
 8. **Later:** Syria 2025 and Gaza as data; the near-future campaign's real-time work (§12).
 
@@ -573,10 +683,11 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 
 Each with the recommendation.
 
-1. **The map** (§10): A, B or C? Recommended: C, built as B first (about 12.7 GB to download, 4.9 GB with the 40 m
-   colour; 0.6 GB on disk).
-2. **The colour's detail over Iran:** the 20 m overview (12.7 GB) or the 40 m one (4.9 GB)? Recommended: 40 m for
-   the theatre, the targets' areas later at 8 m only if the look needs it.
+1. **The map** (§10.4): A, B, C, D or E? Recommended: E, the whole route in one frame with full detail over the
+   target areas (8.7 GB to download on the build machine, 0.44 GB on disk); D later if exact distances over Iran are
+   wanted.
+2. **The coarse colour on the route and in Iran outside the target areas:** 64 m (E: 8.7 GB) or 128 m (5.7 GB)?
+   Recommended: 64 m; the target areas at 32 m, and at 8 m later only if the look needs it.
 3. **The near-future campaign's story:** open; no story is written here.
 4. **Syria 2025 and Gaza:** day by day? Recommended: day by day, both inside today's terrain box.
 5. **Iranian manned jets:** the press reports an F-35I kill of a manned aircraft on 4 March 2026[^janes35]. Keep "no
@@ -655,3 +766,12 @@ Each with the recommendation.
     engine's summary of its documentation.
 [^geofabrik]: Geofabrik, "Asia" downloads list (file sizes only; nothing downloaded),
     https://download.geofabrik.de/asia/index.html
+[^aws-wc]: ESA WorldCover Sentinel-2 composite, the public bucket's listing (`rgbnir/2021/N29/` to `N39/`, sizes only)
+    and the headers of four tiles read by range requests, 5 December 2026,
+    https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/?list-type=2&prefix=rgbnir/2021/
+[^aws-dem]: Copernicus DEM GLO-30 and GLO-90, the public buckets' listings (sizes only) and the headers of three GLO-30
+    tiles read by range requests, 5 December 2026, https://copernicus-dem-30m.s3.amazonaws.com/ and
+    https://copernicus-dem-90m.s3.amazonaws.com/
+[^eox]: EOX, "Sentinel-2 cloudless: license summary" (commercial use under the "EOX Commercial
+    Attribution-RestrictedUse 1.2 License"; "Sub-licensing or any kind of direct resale is not permitted by default"),
+    https://cloudless.eox.at/documentation/license
