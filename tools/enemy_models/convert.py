@@ -52,7 +52,8 @@ MODELS = {
     "shahab3": ("shahab-3.zip", ("y", 16.58), 1.0, 0.0, 512, None),
     # Paveh: its length is open; the Soumar's 7.24 m (CSIS Missile Threat) taken (inferred).
     "paveh": ("paveh.zip", ("y", 7.24), 1.0, 180.0, 512, None),
-    # The launchers' sizes are not published: each is scaled from its canisters (inferred), sized to hold the missile.
+    # The launchers' sizes are not published (CSIS Missile Threat, Army Recognition, Rafael and Wikipedia give none,
+    # checked 6 Dec 2026): each is scaled from its canisters (inferred), sized to hold the missile.
     # Iron Dome: the 20-cell box 3.3 m long for the 3 m Tamir; 6.6 m overall.
     "irondome_launcher": ("iron_dome_missile_defense_system.zip", ("y", 6.6), 1.0, 180.0, 1024, None),
     # Arrow: the canisters 7 m tall for the 6.8-7 m Arrow 2 (Wikipedia "Arrow (missile family)"); 12.1 m overall.
@@ -66,9 +67,10 @@ PITCH = {"tamir": -90.0}
 # Flying models: the origin at the middle of the body, not on the ground.
 AIR = ("tamir", "emad", "ghadr1", "shahab3", "paveh")
 # The most triangles a model keeps (the whole model collapsed to it after the join): missiles are seen for a second,
-# launchers from the air.
+# launchers from the air. The Arrow's and David's Sling's lower, so that with their added row (ROWS) they stay
+# within 12,000.
 TRIS = {"shahab3": 6000, "emad": 3000, "ghadr1": 3000, "paveh": 3000, "irondome_launcher": 12000,
-        "arrow_launcher": 12000, "davids_sling_launcher": 12000}
+        "arrow_launcher": 9000, "davids_sling_launcher": 10000}
 BIG = 1500
 # Parts cut by name: the S-300's spare 9M83 hidden inside the chassis at the origin, the T-72's helper sphere.
 DROP = {"s300_5p85": ("Object_4",), "t72": ("Icosphere",)}
@@ -119,6 +121,324 @@ def meshes():
     return [o for o in bpy.context.scene.objects if o.type == "MESH"]
 
 
+def loose_parts(bm):
+    """Each connected piece of the bmesh as a list of its vertices."""
+    bm.verts.ensure_lookup_table()
+    seen, parts = set(), []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, part = [v], []
+        seen.add(v.index)
+        while stack:
+            x = stack.pop()
+            part.append(x)
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y.index not in seen:
+                    seen.add(y.index)
+                    stack.append(y)
+        parts.append(part)
+    return parts
+
+
+def material_colour(name, rgb):
+    """A plain material's base colour (sRGB 0-255) set, its texture links cut."""
+    m = bpy.data.materials[name]
+    bsdf = m.node_tree.nodes["Principled BSDF"]
+    for link in list(bsdf.inputs["Base Color"].links):
+        m.node_tree.links.remove(link)
+    lin = [(c / 255) ** 2.2 for c in rgb]
+    bsdf.inputs["Base Color"].default_value = (*lin, 1.0)
+
+
+def sketchup_clean(objs, back, small):
+    """A SketchUp export's back faces (their own meshes in `back` materials, lying on the front faces: they flicker
+    through them), its edge lines (meshes with no faces) and its parts under `small` (source units: bolts, nuts)
+    cut. Returns the meshes left."""
+    keep = []
+    for o in objs:
+        a, b = bounds([o])
+        if not o.data.polygons or any(m and m.name in back for m in o.data.materials) or (b - a).length < small:
+            bpy.data.objects.remove(o)
+        else:
+            keep.append(o)
+    return keep
+
+
+# The Iron Dome launcher's box in the source (Blender axes after the import, source units; measured from its side
+# view): its long axis lies at IRON_DOME_TILT degrees in the y-z plane, its cells towards -y; s runs along the axis to
+# the cells, t across it upwards, IRON_DOME_BOX their ranges.
+IRON_DOME_TILT = 26.4
+IRON_DOME_BOX = ((-0.67, 0.40), (-0.105, 0.47))
+# Its lower rear corner (y, z) and the s of its cell face.
+IRON_DOME_CORNER = (0.55, -0.36)
+IRON_DOME_FACE = 0.362
+# The cradle and rails the box rests on, just under it.
+IRON_DOME_CRADLE = 0.08
+# The box raised to IRON_DOME_ELEVATION (degrees) about its lower rear corner, then moved so that corner sits at
+# IRON_DOME_PIVOT (y, z): over the rear frame, clear of the bed, as in Iron_Dome_Battery_Deployed_Near_Ashkelon.jpg.
+IRON_DOME_ELEVATION = 68.0
+IRON_DOME_PIVOT = (0.37, -0.33)
+# The erector struts (foot, top; y, z), which would no longer reach the box, give way to two hydraulic rams of ours
+# (the photograph's silver cylinders) from their feet, IRON_DOME_RAM_X either side, to the box's underside at
+# IRON_DOME_LIFT (the s where they push it up), IRON_DOME_RAM their radius.
+IRON_DOME_STRUT = ((0.20, -0.52), (-0.205, 0.015))
+IRON_DOME_LIFT = -0.25
+IRON_DOME_RAM_X = 0.08
+IRON_DOME_RAM = 0.012
+# The launcher's body: the sand of the IDF's air-defence vehicles, sampled from the sunlit box in that photograph
+# and lifted to a surface colour (sRGB).
+IRON_DOME_SAND = (182, 160, 108)
+# Its radio mast, ours (the photograph's thin pole rising behind the box with a small antenna on top): foot (x, y,
+# z) on the rear frame, height and radius (source units).
+IRON_DOME_MAST = ((0.27, 0.62, -0.40), 1.38, 0.008)
+# Filled in by fix_irondome, printed in the model's frame: the middle of the cell face and the box's axis.
+LAUNCH = {}
+
+
+def fix_irondome(objs):
+    import bmesh
+    import numpy as np
+
+    a = math.radians(IRON_DOME_TILT)
+    u = Vector((0.0, -math.cos(a), math.sin(a)))
+    n = Vector((0.0, math.sin(a), math.cos(a)))
+    (s0, s1), (t0, t1) = IRON_DOME_BOX
+    corner = Vector((0.0, *IRON_DOME_CORNER))
+    turn = Matrix.Rotation(math.radians(IRON_DOME_TILT - IRON_DOME_ELEVATION), 4, "X")
+    box_m = Matrix.Translation(Vector((0.0, *IRON_DOME_PIVOT))) @ turn @ Matrix.Translation(-corner)
+    foot, top = (Vector((0.0, *p)) for p in IRON_DOME_STRUT)
+    d, lift = top - foot, box_m @ (u * IRON_DOME_LIFT + n * t0)
+
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = []
+        for part in loose_parts(bm):
+            c = sum((v.co for v in part), Vector()) / len(part)
+            zs = [v.co.z for v in part]
+            s, t = c.dot(u), c.dot(n)
+            # The arrow-headed mast on the box's top: not on the real launcher (its thin mast stands behind the box).
+            if abs(c.x) < 0.12 and 0.15 < c.y < 0.32 and min(zs) > 0.395:
+                gone += part
+            # A piece floating clear above the cabinet.
+            elif c.y < -0.8 and min(zs) > -0.15:
+                gone += part
+            elif t < t0 and -0.05 < (c - foot).dot(d) / d.length_squared < 1.05 and (
+                    c - foot - d * ((c - foot).dot(d) / d.length_squared)).yz.length < 0.06:
+                gone += part
+            # The box and the cradle under it (IRON_DOME_CRADLE deep) go up together.
+            elif s0 < s < s1 and t0 - IRON_DOME_CRADLE < t < t1:
+                for v in part:
+                    v.co = box_m @ v.co
+        bmesh.ops.delete(bm, geom=list(set(gone)), context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+        # The import's own normals stay where the parts were: smooth by angle instead.
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
+    # Our parts: the mast and the rams, plain sand.
+    (mx, my, mz), mh, mr = IRON_DOME_MAST
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, segments=8, radius1=mr, radius2=mr * 0.6, depth=mh,
+                          matrix=Matrix.Translation((mx, my, mz + mh / 2)))
+    bmesh.ops.create_cone(bm, segments=8, radius1=mr * 3, radius2=mr * 3, depth=mr * 6,
+                          matrix=Matrix.Translation((mx, my, mz + mh)))
+    for x in (-IRON_DOME_RAM_X, IRON_DOME_RAM_X):
+        a, b = Vector((x, foot.y, foot.z)), Vector((x, lift.y, lift.z))
+        q = (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, segments=8, radius1=IRON_DOME_RAM, radius2=IRON_DOME_RAM * 0.7,
+                              depth=(b - a).length, matrix=Matrix.Translation((a + b) / 2) @ q)
+    me = bpy.data.meshes.new("ours")
+    bm.to_mesh(me)
+    bm.free()
+    m = bpy.data.materials.new("ours")
+    m.use_nodes = True
+    me.materials.append(m)
+    material_colour("ours", IRON_DOME_SAND)
+    o = bpy.data.objects.new("ours", me)
+    bpy.context.scene.collection.objects.link(o)
+    o["group"] = "irondome_launcher"
+    LAUNCH["face"] = box_m @ (u * IRON_DOME_FACE + n * (t0 + t1) / 2)
+    LAUNCH["axis"] = (turn.to_3x3() @ u).normalized()
+    # The blotched brown texture evened to the sand: its panel lines and shading kept (each pixel against its
+    # surroundings), its large stains gone.
+    im = bpy.data.images["material_0_baseColor.png"]
+    w, h = im.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    lum = px[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+    def blur(x, r):
+        for _ in (0, 1):
+            c = np.cumsum(np.pad(x, ((r + 1, r), (0, 0)), mode="edge"), axis=0)
+            x = ((c[2 * r + 1:] - c[:-2 * r - 1]) / (2 * r + 1)).T
+        return x
+
+    detail = np.clip(lum / np.maximum(blur(blur(lum, 12), 12), 1e-3), 0.25, 1.25) ** 0.7
+    px[..., :3] = np.array(IRON_DOME_SAND, dtype=np.float32) / 255 * detail[..., None]
+    im.pixels.foreach_set(px.ravel())
+    im.update()
+
+
+# The Shahab-3's and the Ghadr-1's paint in Iranian photographs (sRGB), on the body and fins: the Shahab-3 the
+# yellow of Sacred_Defence_Week_parade,_2009,_in_Tehran_(010).jpg (its source a deeper gold), the Ghadr-1 the khaki
+# of Ghaqr_F_Missile_at_the_Anniversary_of_Islamic_Revolution_2018_01.jpg (its source grey); both Wikimedia
+# Commons, CC BY 4.0.
+SHAHAB_YELLOW = (228, 212, 118)
+GHADR_KHAKI = (178, 165, 112)
+
+
+# The Shahab-3's four fins: the source's are rounded shells of about 21,800 triangles each, which the budget's
+# collapse tears open. Each is rebuilt as a plate on the source's outline (source units, inches: root chord from the
+# tail end, tip chord, span beyond the body, thickness), its axis at SHAHAB_AXIS (x, z). In the 2009 parade
+# photograph the fins reach about half a body width out and run about an eighth of the length, as these do.
+SHAHAB_FIN = (-300.7, 64.5, 30.0, 23.0, 2.87)
+SHAHAB_AXIS = (0.0, 290.43)
+
+
+def fix_shahab3(objs):
+    import bmesh
+
+    for o in objs:
+        a, b = bounds([o])
+        if sum(len(p.vertices) - 2 for p in o.data.polygons) > 20000 and (b - a).y < 70:
+            bpy.data.objects.remove(o)
+    objs = sketchup_clean(meshes(), ("Translucent_Glass_Blue",), 2.0)
+    material_colour("Color_D07", SHAHAB_YELLOW)
+    tail, root, tip, span, t = SHAHAB_FIN
+    bm = bmesh.new()
+    for roll in (0, 90, 180, 270):
+        fin(bm, tail, tail, root, tip, span, roll, r0=24.6, t=t)
+    bmesh.ops.translate(bm, vec=(SHAHAB_AXIS[0], 0, SHAHAB_AXIS[1]), verts=bm.verts)
+    me = bpy.data.meshes.new("fins")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials["Color_D07"])
+    o = bpy.data.objects.new("fins", me)
+    bpy.context.scene.collection.objects.link(o)
+    o["group"] = "shahab3"
+
+
+def fix_ghadr1(objs):
+    objs = sketchup_clean(objs, (), 2.0)
+    for name in ("material_0", "material"):
+        material_colour(name, GHADR_KHAKI)
+
+
+def add_row(o, move, copy, shift, zmin):
+    """One more row of canisters along the length (metres, the model's frame, front +y): the parts between `move`
+    (y range) shifted by `shift`, the row between `copy` copied into the gap, all above `zmin`."""
+    import bmesh
+
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+
+    def inside(co, r):
+        return r[0] < co.y < r[1] and co.z > zmin
+
+    # Whole pieces, so no face is stretched across the cut: those wholly in `copy` copied, those centred in `move`
+    # shifted.
+    parts = loose_parts(bm)
+    faces = list({f for p in parts if all(inside(v.co, copy) for v in p) for v in p for f in v.link_faces})
+    moving = [v for p in parts if inside(sum((v.co for v in p), Vector()) / len(p), move) for v in p]
+    new = bmesh.ops.duplicate(bm, geom=faces)["geom"]
+    bmesh.ops.translate(bm, vec=(0, shift, 0), verts=[g for g in new if isinstance(g, bmesh.types.BMVert)] + moving)
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+# Launchers whose source has a row of canisters too few (metres, the model's frame): the Arrow's launcher holds six
+# missiles (CSIS Missile Threat, "Arrow 2"), the source four (2 x 2); David's Sling's holds twelve (CSIS Missile
+# Threat, "David's Sling"), the source eight (4 x 2). Each gets a third row along the trailer: the Arrow's front row
+# and erector top moved forward, David's Sling's rear row moved back (its cabin stands in front). The layouts
+# (2 x 3, 4 x 3) are inferred: David-Sling-0016.jpg (Wikimedia Commons) shows one face of the pack, three across.
+ROWS = {
+    "arrow_launcher": ((-4.39, -2.4), (-5.6, -4.39), 1.165, 2.0),
+    "davids_sling_launcher": ((0.9, 2.07), (2.07, 2.95), -0.82, 1.35),
+}
+
+
+# The Paveh against Sacred_Defence_Week_parade,_2023,_in_Tehran_(107).jpg (Wikimedia Commons, CC BY 4.0): its tail
+# is four tan fins in an X and a swept fin stands on its back mid-way; the source has one blue fin under the tail,
+# two stubs beside it and no dorsal fin, and its right side's lettering mirrored. Source units (the body 0.072 in
+# radius, the nose at -y); the fins (root y, tip y, root chord, tip chord, span) ours.
+PAVEH_TAIL = (0.80, 0.86, 0.13, 0.06, 0.15)
+PAVEH_DORSAL = (-0.16, -0.06, 0.16, 0.07, 0.13)
+PAVEH_TAN = (222, 190, 95)
+PAVEH_BLUE = (112, 160, 196)
+# The mirrored lettering on the texture (pixels of the 2,048 px base colour: x range, then each block's y range),
+# each block flipped along the body.
+PAVEH_MIRRORED = ((273, 421), ((455, 671), (1115, 1525)))
+
+
+def fin(bm, root_y, tip_y, root, tip, span, roll, r0=0.07, t=0.006):
+    """A swept plate fin on the body's surface: root chord at root_y back, tip chord at tip_y, `span` out,
+    turned `roll` degrees about the body's axis from straight up."""
+    import bmesh
+
+    pts = [(root_y, 0), (root_y + root, 0), (tip_y + tip, span), (tip_y, span)]
+    q = Matrix.Rotation(math.radians(roll), 3, "Y")
+    vs = [bm.verts.new(q @ Vector((side, y, r0 + h))) for side in (-t, t) for y, h in pts]
+    faces = [bm.faces.new([vs[i] for i in f])
+             for f in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0))]
+    # Facing out: the Shahab-3's materials are one-sided.
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+
+
+def fix_paveh(objs):
+    import bmesh
+    import numpy as np
+
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        gone = []
+        for part in loose_parts(bm):
+            c = sum((v.co for v in part), Vector()) / len(part)
+            # The fin under the tail and the two stubs beside it.
+            if c.y > 0.68 and (c.z < -0.06 or (abs(c.z - 0.01) < 0.01 and abs(c.x) > 0.07)):
+                gone += part
+        bmesh.ops.delete(bm, geom=gone, context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+    for name, rgb, fins in (("paveh_tail", PAVEH_TAN, [(PAVEH_TAIL, r) for r in (45, 135, 225, 315)]),
+                            ("paveh_dorsal", PAVEH_BLUE, [(PAVEH_DORSAL, 0)])):
+        bm = bmesh.new()
+        for f, roll in fins:
+            fin(bm, *f, roll)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        me.materials.append(m)
+        material_colour(name, rgb)
+        o = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(o)
+        o["group"] = "paveh"
+    im = bpy.data.images["material_0_baseColor.png"]
+    w, h = im.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    (x0, x1), blocks = PAVEH_MIRRORED
+    for y0, y1 in blocks:
+        # The image's rows run from the bottom: y counted from the top as in an image viewer.
+        a, b = h - y1, h - y0
+        px[a:b, x0:x1] = px[a:b, x0:x1][::-1].copy()
+    im.pixels.foreach_set(px.ravel())
+    im.update()
+
+
+# Fixes to a source's parts, made in its own units after the import, before the join.
+FIX = {"paveh": fix_paveh, "irondome_launcher": fix_irondome, "shahab3": fix_shahab3, "ghadr1": fix_ghadr1}
+
+
 def convert(mid, src_dir, out_root):
     zname, (axis, real), ratio, turn, side, cut = MODELS[mid]
     tmp = tempfile.mkdtemp()
@@ -166,6 +486,9 @@ def convert(mid, src_dir, out_root):
     bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
     bpy.ops.object.make_single_user(object=True, obdata=True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if mid in FIX:
+        FIX[mid](objs)
+        objs = meshes()
     # Each part's flat faces merged (lossless: one polygon per plane, the UV seams kept); a big part (over BIG
     # triangles: the hull, the wheels) collapsed to `ratio`, the small ones (barrels, antennas, rails) left whole, as
     # a collapse turns a thin part into scattered points.
@@ -228,6 +551,8 @@ def convert(mid, src_dir, out_root):
     for o in whole:
         o.data.transform(place)
         o.matrix_world = Matrix.Identity(4)
+    if mid in ROWS:
+        add_row(whole[0], *ROWS[mid])
     # Each moving part in its pivot's frame (the source node's place and rest rotation, scaled with the model), hung
     # on its parent.
     for name, _, _ in parts:
@@ -259,6 +584,11 @@ def convert(mid, src_dir, out_root):
     shutil.copy(os.path.join(tmp, "license.txt"), os.path.join(out, "license.txt"))
     mn, mx = bounds(whole)
     tris = sum(len(p.vertices) - 2 for o in whole for p in o.data.polygons)
+    if mid == "irondome_launcher":
+        # The cell face's middle and the box's axis in the glTF frame (x, y up, z back), for the launch.
+        f, ax = place @ turn_m @ LAUNCH["face"], turn_m.to_3x3() @ LAUNCH["axis"]
+        print("LAUNCH face", [round(v, 3) for v in (f.x, f.z, -f.y)],
+              "axis", [round(v, 4) for v in (ax.x, ax.z, -ax.y)])
     print("MODEL", mid, "scale %.4f" % k, "size", [round(v, 2) for v in mx - mn], "tris", tris)
     shutil.rmtree(tmp)
 

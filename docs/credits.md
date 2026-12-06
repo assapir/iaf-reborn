@@ -93,9 +93,21 @@ and committed, so setup never needs a Sketchfab login. Changes: scaled to the re
 Ghadr-1 15.86 m, the Shahab-3 16.58 m; the Paveh's length is open, the Soumar's 7.24 m taken; the launchers, whose sizes
 are not published, scaled from canisters that hold their missiles); turned nose or front along -Z (glTF), the missiles
 centred on their middle and the launchers set on the ground; joined into one mesh and collapsed to at most 3,000
-triangles a missile (6,000 for the Shahab-3), 12,000 a launcher; the textures shrunk to 512 px (missiles) and 1,024 px
-(launchers) and stored as JPEG (the Ghadr-1 and the Shahab-3 have plain colours, no textures). The four Chenzoss models arrive at about 120,000 triangles each with one 2,048 px
-texture set; their origin is not stated on their pages.
+triangles a missile (6,000 for the Shahab-3), 12,000 a launcher; the textures shrunk to 512 px
+(missiles) and 1,024 px (launchers) and stored as JPEG (the Ghadr-1 and the Shahab-3 have plain colours, no textures).
+Matched by us to photographs on Wikimedia Commons (not shipped): "Iron Dome Battery Deployed Near Ashkelon.jpg"
+(CC BY 2.0), "Sacred Defence Week parade, 2023, in Tehran (107).jpg" (the Paveh), "Sacred Defence Week parade, 2009, in
+Tehran (010).jpg" (the Shahab-3) and "Ghaqr F Missile at the Anniversary of Islamic Revolution 2018 01.jpg" (the
+Ghadr-1), these three CC BY 4.0. The Iron Dome launcher's box raised from about 26° to 68° on its frame with the cradle
+under it, its erector struts replaced by two rams of ours, its arrow-headed mast by a thin one of ours, its blotched
+brown texture evened to the IDF's sand; the Arrow launcher given a third row of canisters (six missiles, the source
+four) and David's Sling's a third row (twelve, the source eight), the counts after CSIS Missile Threat; the Paveh's
+single fin under the tail and the stubs beside it replaced by four tan tail fins in an X, a dorsal fin added, and the
+mirrored lettering on its right side turned to read correctly; the Shahab-3's fins rebuilt as flat plates on their
+outline (the source's rounded fins tore open when collapsed), its back faces and bolts left out; the Shahab-3 and the
+Ghadr-1 painted the yellow and the khaki of those photographs (the sources gold and grey). The four
+Chenzoss models arrive at about 120,000 triangles each with one 2,048 px texture set; their origin is not stated on
+their pages.
 
 ## Texture credits
 
