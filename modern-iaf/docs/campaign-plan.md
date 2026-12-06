@@ -993,13 +993,12 @@ On disk now (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credi
   not Israeli interceptors; not used.
 
 Needed: seven missiles (an Iranian ballistic body, a cruise missile, the Shahed-238, the Tamir, the Stunner, Arrow 2,
-Arrow 3) and three launchers (Iron Dome, David's Sling, Arrow). Nothing is downloaded without the user's word; the candidates found are in §16.9.
-**Recommendation:** our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
+Arrow 3) and three launchers (Iron Dome, David's Sling, Arrow). The user's decision (§18 q19): downloaded where a model is available, the rest our own; the eight in the game are in §16.9.
+**For the rest:** our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
 `tools/enemy_models/radars.py`): each missile is a body of revolution with its fins and stages, a few hundred
 triangles, shaped and painted after photographs (not shipped), and each launcher a box of canisters on a truck or
 trailer (the Ural-4320 on disk as the truck). A missile is seen up close for a second at most and at night mostly as
-its light, so the light and the smoke matter more than the shape (inferred). Downloaded models only where the user
-picks one from §16.9.
+its light, so the light and the smoke matter more than the shape (inferred).
 
 ### 16.3 The effects
 
@@ -1087,22 +1086,23 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
 
 The user's word, 6 December 2026: "Download where available". Eight Sketchfab models are downloaded (the user's own
 download, the same day), each CC BY 4.0 by its page and its `license.txt`[^sf-models]. They are converted and committed
-on branch `wt/missile-models` (not merged; `tools/enemy_models/convert.py`, credited in docs/credits.md, the setup
-wizard's Attributions and the credits roll). Each is checked beside a photograph on Wikimedia Commons[^commons-refs]:
+under `shared/extra/models/` (`tools/enemy_models/convert.py`, credited in docs/credits.md, the setup wizard's
+Attributions and the credits roll). Each is checked beside a photograph on Wikimedia Commons[^commons-refs] and
+changed by us where it differs:
 
 | model | id in the game | author | source faces | in the game | real size used | beside the photographs |
 |---|---|---|---|---|---|---|
 | Tamir | `tamir` | netanel246135 | 2,618 | 2,490 triangles, 156 KB | 3 m[^w-dome] | matches: the body, the canards, the dark nose |
 | Emad | `emad` | JamesMartinCNS | 5,704 | 3,000, 224 KB | 15.86 m (15.86–16.6 m[^csis-emad]) | matches: the slim body, the cone nose, the fins |
-| Ghadr-1 | `ghadr1` | JamesMartinCNS | 19,476 | 3,000, 136 KB | 15.86 m (15.5–16.58 m[^w-ghadr]; inferred) | the shape matches; the model is light grey, the photograph pale yellow |
-| Shahab-3 | `shahab3` | JamesMartinCNS | 143,624 | 6,000, 252 KB | 16.58 m[^csis-shahab] | the shape matches (the cone nose of the early Shahab-3); its fins speckle where front and back faces overlap |
-| Paveh | `paveh` | Chenzoss | 120,000 | 3,000, 152 KB | 7.24 m, the Soumar's[^csis-soumar] (the Paveh's is open) | matches the 2023 parade: the blue body, the wings, the engine pod |
-| Iron Dome launcher | `irondome_launcher` | Chenzoss | 119,999 | 12,000, 820 KB | 6.6 m long (inferred: the box sized for the 3 m Tamir) | the towed frame and the 20-cell box match; the box is brown camouflage and raised about 25° where photographs show it tan and steeper |
-| Arrow launcher | `arrow_launcher` | Chenzoss | 119,998 | 12,000, 924 KB | 12.1 m long (inferred: the canisters 7 m for the 6.8–7 m Arrow 2[^w-arrow]) | matches: the trailer, the six upright canisters |
-| David's Sling launcher | `davids_sling_launcher` | Chenzoss | 120,002 | 12,000, 964 KB | 11.9 m long (inferred: the canisters 5 m for the 4.95 m Stunner[^w-ds]) | matches: the upright canister box on its trailer, the shelter |
+| Ghadr-1 | `ghadr1` | JamesMartinCNS | 19,476 | 3,000, 136 KB | 15.86 m (15.5–16.58 m[^w-ghadr]; inferred) | the shape matches; painted the photograph's khaki (the source light grey) |
+| Shahab-3 | `shahab3` | JamesMartinCNS | 143,624 | 6,000, 252 KB | 16.58 m[^csis-shahab] | the shape and the fins' size match the 2009 parade; the fins rebuilt as plates (the source's tore open when reduced), its back faces dropped, painted the parade's yellow |
+| Paveh | `paveh` | Chenzoss | 120,000 | 3,000, 152 KB | 7.24 m, the Soumar's[^csis-soumar] (the Paveh's is open) | the blue body, the wings and the engine pod above match the 2023 parade; one fin under the tail replaced by four tan tail fins in an X, a dorsal fin added, the mirrored lettering on the right side turned |
+| Iron Dome launcher | `irondome_launcher` | Chenzoss | 119,999 | 12,000, 820 KB | 6.6 m long (inferred: the box sized for the 3 m Tamir; no launcher size is published[^csis-def]) | the towed frame and the 20-cell box match; the box raised from about 26° to 68° with its struts, its brown camouflage evened to sand, the arrow-headed mast replaced by a thin one |
+| Arrow launcher | `arrow_launcher` | Chenzoss | 119,998 | 12,000, 924 KB | 12.1 m long (inferred: the canisters 7 m for the 6.8–7 m Arrow 2[^w-arrow]) | the trailer matches; the source holds four canisters (2 × 2), a third row added for six[^csis-def] |
+| David's Sling launcher | `davids_sling_launcher` | Chenzoss | 120,002 | 12,000, 964 KB | 11.9 m long (inferred: the canisters 5 m for the 4.95 m Stunner[^w-ds]) | the trailer and the shelter match; the source holds eight canisters (4 × 2), a third row added for twelve[^csis-def] |
 
 - **Budgets** (for the Iris Xe): 3,000 triangles a missile, 6,000 the Shahab-3 (its many small parts collapse badly
-  below that), 12,000 a launcher; textures 512 px a missile and 1,024 px a launcher, as JPEG; 3.6 MB for all eight.
+  below that), 12,000 a launcher (14,000–15,000 with the added canisters); textures 512 px a missile and 1,024 px a launcher, as JPEG; 3.6 MB for all eight.
 - **The Chenzoss models** each arrive at about 120,000 triangles with one texture set; their origin is not stated
   on their pages.
 - **Not taken:** Chenzoss's "Iron Dome Launcher" (2a93a9f0…), a US 8×8 truck with a Patriot-style box, not the Iron
@@ -1182,9 +1182,7 @@ Each with the recommendation.
     (§13.2)? Recommended: yes; friendly tracks on the data link later, if wanted.
 18. **The grading:** the share of the sector's threats destroyed, 90 % excellent, under 50 % failed (§13.2)?
     Recommended: yes, tuned in play.
-19. **The models** (§16.2, §16.9): our own for all seven missiles and three launchers, or the Tamir and Emad from
-    Sketchfab ("CC Attribution", small; to download after the user's word) and our own for the rest? Recommended: our
-    own for all, one look and no download.
+19. **The models** (§16.2, §16.9): decided by the user (6 Dec 2026): "Download where available", the rest our own.
 20. **Iron Beam and THAAD in Epic Fury:** both stood in 2026 (§15.1). Recommended: both in the war state; THAAD as an
     allied layer with its own stock; neither in the prologue.
 21. **The effects' budget** (§16.6): 2 ms GPU and 1 ms CPU on the Iris Xe for the whole air-defence picture, the
@@ -1326,8 +1324,9 @@ Each with the recommendation.
     not downloaded by the same search, https://sketchfab.com/jamesmartincns, https://sketchfab.com/Chenzoss,
     https://sketchfab.com/3d-models/kh-55-air-launched-cruise-missile-low-poly-8a75b43ab65e43b39507d0d1d4ae2c03
 [^commons-refs]: Wikimedia Commons: "IDF Iron Dome 2021.jpg" (CC BY-SA 3.0), "Emad missile by Tasnimnews 01.jpg" (CC BY
-    4.0), "Ghadr-missile.jpg" (CC BY 3.0), "Shahab 3 MRBM.jpg" (CC BY 3.0), "Sacred Defence Week parade, 2023, in Tehran
-    (020).jpg" (CC BY 4.0), "Iron Dome Battery Deployed Near Ashkelon.jpg" (CC BY 2.0), "Arrow missile trinity.jpg"
+    4.0), "Ghadr-missile.jpg" (CC BY 3.0), "Shahab 3 MRBM.jpg" (CC BY 3.0), "Sacred Defence Week parade, 2009, in Tehran (010).jpg" (CC BY 4.0),
+    "Ghaqr F Missile at the Anniversary of Islamic Revolution 2018 01.jpg" (CC BY 4.0), "Sacred Defence Week parade, 2023,
+    in Tehran (020).jpg" and "(107).jpg" (CC BY 4.0), "Iron Dome Battery Deployed Near Ashkelon.jpg" (CC BY 2.0), "Arrow missile trinity.jpg"
     (public domain), "David-Sling-0016.jpg" (CC BY-SA 3.0), https://commons.wikimedia.org/wiki/File:<name>; not shipped
 [^w-dome]: Wikipedia, "Iron Dome" (the Tamir: 3 m, 160 mm, 90 kg, after Jane's), https://en.wikipedia.org/wiki/Iron_Dome
 [^w-ghadr]: Wikipedia, "Ghadr-110" ("a length of 15.5 to 16.58 meters"), https://en.wikipedia.org/wiki/Ghadr-110
@@ -1337,6 +1336,8 @@ Each with the recommendation.
 [^csis-emad]: CSIS Missile Threat, "Emad" (length 15.86–16.6 m), https://missilethreat.csis.org/missile/emad/
 [^csis-shahab]: CSIS Missile Threat, "Shahab-3" (length 16.58 m), https://missilethreat.csis.org/missile/shahab-3/
 [^csis-soumar]: CSIS Missile Threat, "Soumar" (length 7.24 m), https://missilethreat.csis.org/missile/soumar/
+[^csis-def]: CSIS Missile Threat, "Iron Dome" (20 Tamirs a launcher), "Arrow 2" (6 missiles a launcher), "David's Sling" (up
+    to 12); none gives a launcher's dimensions; read 6 December 2026, https://missilethreat.csis.org/defsys/
 [^w-apr24]: Wikipedia, "April 2024 Iranian strikes on Israel" (the names, the IDF spokesman's counts, the types, the
     damage; read 6 December 2026), https://en.wikipedia.org/wiki/April_2024_Iranian_strikes_on_Israel
 [^ynet-zero]: R. Ben-Yishai, Ynetnews, "Zero hits: Israel's historic achievement…", about 14 April 2024 (the page shows
