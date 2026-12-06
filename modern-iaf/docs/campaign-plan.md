@@ -571,7 +571,7 @@ nothing is downloaded.
 All screens reuse the front end's patterns ([front-end.md](front-end.md) §1–§2):
 - the top bar with its breadcrumbs and the pilot;
 - the H1 title and the Sub line;
-- the cards of the Missions screen and their "Coming later" chip;
+- the cards of the Missions screen and their "Coming soon" / "בקרוב" chip;
 - the list rows and the side panel of a phase's lessons;
 - the footer with Back (Esc);
 - the mirrored layout in Hebrew;
@@ -586,7 +586,8 @@ the review page for the user's word.
 - **One card per campaign** (the Missions card's look): number, title, the theatre and the type on one Small line
   ("Iran · Day by day"; proposal), and at the foot the player's state: "Not started", "Day 4 of 40" with the Training
   card's bar (the goals' progress), "Won" or "Lost" (proposal). A campaign without content is greyed with "Coming
-  later" (the existing pattern).
+  soon" / "בקרוב" (the existing pattern; the user, 6 Dec 2026: "not יגיע בהמשך but like the other בקרוב, also in
+  english - use the same term"). Every unbuilt slot, the Near future card included, shows this one badge.
 - **Syria 2025 and Gaza stay off the screen** (the user, 5 Dec 2026: "For now, remove Gaza and Syria from public
   screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
   with no title and no theatre line. Both campaigns stay in the internal plan (§5, §14) until the user says otherwise.
@@ -608,7 +609,10 @@ the review page for the user's word.
   its TOT, and each flight a row: callsign, jet, count, task, base, take-off time.
 - **The side panel** on the focused flight: its task, target, route length, tanker, the threats on its route, its
   loadout's summary and whether the flight can fly (the refusal line when not).
-- **The footer:** Back (Esc), Arming (the Loadout screen), Briefing, Fly. Fly is the briefing's Fly.
+- **The footer:** Back (Esc), Briefing, Fly. Fly is the briefing's Fly. Arming is reached from the briefing only (the user,
+  6 Dec 2026: "arming button inside briefing, no need to put it outside also").
+- **Hebrew days in running text** are ordinal words: "נראה ביום השלישי", not "ביום 3" (the user, 6 Dec 2026: "not נראה ביום 3
+  but נראה ביום השלישי"). Titles and counters such as "יום 4" and "יום 4 מתוך 40" stay digits.
 
 ### 11.3 Picking a flight
 
@@ -628,7 +632,7 @@ on one line (the one load rule). The briefing is the existing one, fed by the ge
 
 ### 11.5 The flow
 
-The Hangar → Missions → Campaign (§11.1) → the day (§11.2) → a flight → Arming ↔ the briefing → Fly → the debrief → the
+The Hangar → Missions → Campaign (§11.1) → the day (§11.2) → a flight → the briefing (Arming ↔ the briefing) → Fly → the debrief → the
 day's results (§11.4) → the next day (§11.2). Esc goes one step up, as on every screen. The breadcrumbs: Hangar · the
 jet · Campaign · Epic Fury · Day 4.
 
