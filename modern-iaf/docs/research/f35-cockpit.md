@@ -76,6 +76,11 @@ A narrow stack under the PCD's centre: a strip of six controls across its top, t
 the left half and the SFD on the right half; a handle at its foot. About 0.19 m wide (measured on a simulator photo
 with its camera solved, round 6, 2026-11-17; inferred from a simulator photo[^usersim]); ours 0.20 m, its standby display 62 × 49 mm.
 
+Either side of it the knee wells are open from under the PCD down to the floor, with nothing standing beside the
+pedestal: the mock-up's photo shows a seated man's right knee beside the radio panel, under the PCD's lower
+edge[^bsda]; the simulator cab shows a row of slats under the PCD and the wells open below them[^usersim]. Ours, measured
+with that camera: [docs/f35i.md](../../../docs/f35i.md) §4.1 "Knee wells".
+
 | ID | Label as printed | Kind | Positions | Latch | What it does | Place | Conf. | Sources |
 |---|---|---|---|---|---|---|---|---|
 | P1 | BRT (HMD) | rocker | up / down | spring (inferred) | helmet display brightness | top strip, 1st from left | medium | [^bsda][^ife] |

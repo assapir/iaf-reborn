@@ -68,6 +68,10 @@ PCD_EAR = 0.012
 PCD_CHAMFER = (0.016, 0.095)
 FACE_BACK = 0.030
 FACE_RIM = 0.010
+# The face's bottom edge (face height; 0.56 m under the eye): where the slats under the display end in the simulator
+# cab's photo and the knee wells open, fitted with its camera (docs/f35i.md §4.1 "Knee wells"; until
+# 2026-12-04 -0.51, into the shins).
+FACE_BOTTOM = -0.46
 # The glareshield (round 6): a hood whose thin lip sits on the glass's top edge, flush with the unit's face (no
 # overhang toward the pilot), HOOD_LIP thick, HOOD_HALF out (the unit's top corners); from the lip a front chamfer
 # rises HOOD_CREASE (back, up) to a level deck HOOD_DEPTH deep, HOOD_DECK_HALF out at the crease and HOOD_FAR_HALF at
@@ -118,6 +122,7 @@ ESIS_D = PED_D + 0.0085  # its glass's depth
 # Master caution, engine fire: centre x, z, on their housing LAMP_D proud of the face right of the pedestal.
 LAMPS = {"LIGHT000": (0.182, -0.394), "LIGHT001": (0.237, -0.394)}
 LAMP_W, LAMP_D = 0.040, 0.024
+LAMP_FOOT = -0.438  # the lamps' housing's bottom edge (face height): 4 mm under their insert's lip
 GEAR_TRAVEL = 0.018  # the knob's travel either side of the slot's centre (m)
 # The side-stick's x, y on the right console: by the seat cushion's front corner, its base measured on the user's
 # simulator photo with the fitted camera (round 6, 2026-11-17; inferred from a simulator photo). Round 4 (0.30, 0.26),
@@ -290,7 +295,7 @@ def build(mats, rail_3d=False):
     # tops), its top inside the hood; beyond it the hood's flanks and the consoles' columns.
     fz = -0.31
     rim = PCD[0] / 2 + PCD_SIDE + FACE_RIM
-    face = [(-rim, -0.51), (rim, -0.51), (rim, -0.125), (-rim, -0.125)]
+    face = [(-rim, FACE_BOTTOM), (rim, FACE_BOTTOM), (rim, -0.125), (-rim, -0.125)]
     prism("face", [(x, (z - fz) * FZ) for x, z in face], face_m(0, fz, 0), -FACE_BACK - 0.03, -FACE_BACK, mats.panel,
           bevel=0.006)
     # The PCD (round 5, 2026-11-17, after the user's simulator photo: "pay attention to the shape of the display"): one
@@ -371,12 +376,18 @@ def build(mats, rail_3d=False):
     placed(gear_m(), lambda: kit.box("gear_slot", (0, 0, 0.0005), (0.010, 2 * GEAR_TRAVEL + 0.016, 0.003), mats.seal,
                                    bevel=0.001))
 
-    # Right of the pedestal: the master caution and engine fire push-lights (our lamps LIGHT000 / LIGHT001) on their
-    # housing, a blank insert under them.
+    # Right of the pedestal: the master caution and engine fire push-lights (our lamps LIGHT000 / LIGHT001) on a
+    # housing no taller than their insert. Under it the right knee well is open up to the display's lower edge, as in
+    # the mock-up's and the simulator cab's photos (docs/f35i.md §4.1 "Knee wells"); until 2026-12-04 the housing
+    # and a blank insert under it reached 0.63 m under the eye, into the right knee.
     lx, lz = (LAMPS["LIGHT000"][0] + LAMPS["LIGHT001"][0]) / 2, LAMPS["LIGHT000"][1] - 0.006
-    face_box("lamp_housing", lx, -0.448, 0.120, 0.168, LAMP_D, mats.housing, d0=-0.03, bevel=0.005)
+    # Its foot a separate block rounded 12 mm (1 mm behind the upper one's face), clear of the right knee; the upper
+    # block keeps the edges the panel art shows.
+    top, mid = -0.364, -0.42
+    face_box("lamp_housing", lx, (top + mid) / 2, 0.120, top - mid, LAMP_D, mats.housing, d0=-0.03, bevel=0.005)
+    face_box("lamp_housing_foot", lx, (mid + 0.012 + LAMP_FOOT) / 2, 0.120, mid + 0.012 - LAMP_FOOT, LAMP_D - 0.001,
+             mats.housing, d0=-0.03, bevel=0.012)
     insert(pane(lx, lz, LAMP_D), "lamp_panel", 0, 0, 0.110, 0.060, 0.0, mats)
-    insert(pane(lx, -0.478, LAMP_D), "lamp_blank", 0, 0, 0.110, 0.088, 0.0, mats, screws=6)
     for key, (x, z) in LAMPS.items():
         face_box(f"{key}_case", x, z, LAMP_W + 0.006, LAMP_W * 0.7 + 0.006, LAMP_D + 0.008, mats.knob, d0=LAMP_D,
                  bevel=0.002)
@@ -1392,11 +1403,13 @@ TUB_BEVEL = 0.004
 # The floor (heel rest), its rear end and the footwell's front wall (docs/f35i.md §4.1 "Eye position").
 FLOOR_Z, FLOOR_Y0, FOOTWELL_Y = -0.90, -0.45, 1.02
 # The seat reference point (y, z about the eye), the cushion's depth and its rise forward (deg); the pedals' place.
-SRP = (-0.12, -0.79)
+# The seat 4.5 cm down its height travel from MIL-STD-1333B's neutral 0.79 m, where tools/f16d/pilot.py's bodies sit
+# on the cushion (docs/f35i.md §4.1 "Eye position" 1).
+SRP = (-0.12, -0.835)
 SEAT_DEPTH, PAN_DEG = 0.44, 6.0
 PEDAL_X, PEDAL_Y, PEDAL_Z, PEDAL_DEG = 0.17, 0.90, -0.79, 18.0
 PEDESTAL_HALF = 0.075  # the centre pedestal between the knees, under the panel's
-FACE_FOOT = (0.575, -0.61)  # the panel face's bottom edge (y, z)
+FACE_FOOT = (0.592, -0.56)  # the panel face's bottom edge (y, z): on_face(0, FACE_BOTTOM)
 
 
 def pedals(mats):
@@ -1487,9 +1500,9 @@ def seat_bucket(mats):
 
 
 def tub(mats):
-    """The 3D cockpit's tub under the panel and consoles (the panel render never sees it; f35i_bc.gltf has nothing
-    ahead of the eye): the floor, the footwell's front, the walls down to the floor, the knee panels and the centre
-    pedestal between the knees, the rudder pedals, the seat's bucket with the firing handle (§4.1)."""
+    """The cockpit's tub under the panel and consoles (the panel render sees it only in its last rows; f35i_bc.gltf
+    has nothing ahead of the eye): the floor, the footwell's front, the walls down to the floor, the knee panels and
+    the centre pedestal between the knees, the rudder pedals, the seat's bucket with the firing handle (§4.1)."""
     box = kit.box
     ty, tz = (FLOOR_Y0 + FOOTWELL_Y) / 2, (FLOOR_Z + CZ) / 2
     box("tub_floor", (0, ty, FLOOR_Z - 0.01), (0.90, FOOTWELL_Y - FLOOR_Y0, 0.02), mats.floor, bevel=TUB_BEVEL)
@@ -1742,6 +1755,8 @@ def main():
     kit.PANEL_H = PANEL_HEIGHT
     mats = Mats()
     build(mats)
+    # The tub too: the strip's last rows look past the panel face's bottom edge into the knee wells.
+    tub(mats)
     gear = gear_handle(mats)
     set_gear(gear, 0.0)
     flood = floods()
