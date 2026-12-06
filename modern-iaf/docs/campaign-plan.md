@@ -8,11 +8,13 @@ transporter-erector-launcher (a missile launcher vehicle); TOT = time over targe
 "open" = no source found, or not decided by the user; "proposal" = a new screen element or rule that waits for the
 user's word.
 
-5 December 2026. This document is a design only: it changes no code, downloads nothing and builds nothing. It holds the
+5 December 2026; the prologue and air defence added 6 December 2026. This document is a design only: it changes no code, downloads nothing and builds nothing. It holds the
 user's decisions (§1), the Hebrew terms (§2), what Epic Fury was (§3), how other dynamic campaigns work (§4), campaigns
 as data (§5), the war state and how a day runs (§6–§8), where the code goes and what is missing (§9), the map problem
-(§10), the screens (§11), the near-future real-time campaign (§12), the phases (§13) and the open questions (§14).
-Discussion is not decision: what the user did not decide is in §14, with a recommendation.
+(§10), the screens (§11), the near-future real-time campaign (§12), the prologue of 13 April 2024 (§13), the defensive
+days (§14), Israeli air defence in the war state (§15) and in the player's sky (§16), the phases (§17) and the open
+questions (§18).
+Discussion is not decision: what the user did not decide is in §18, with a recommendation.
 
 ## 1. The user's decisions (5 December 2026)
 
@@ -26,7 +28,7 @@ His words in quotes.
 3. **Which campaign gets which model:** "for now let's agree epic fury will be day by day, next campaign (futuristic,
    need to find a background story) will be full blown dynamic". So Epic Fury is designed in full here as a day-by-day
    campaign (§5–§11). The near-future campaign is a real-time war; §12 gives its direction only. Its story is open
-   (§14).
+   (§18).
 4. **Role:** flight lead. The campaign plans the ATO; the player picks the flight to lead (a four-ship) and its loadout.
 5. **First theatre:** Epic Fury (Iran). Decided 12 November 2026 as the first campaign, with packages of several
    flights working together.
@@ -37,6 +39,12 @@ His words in quotes.
 8. **The Campaign screen:** "Also design the screen and get my approval on the screen after you click 'campaign'"
    (§11; the mock pictures are on the review page, not in this document).
 9. **Hebrew terms:** "Make sure we use, in Hebrew, the iaf terms for things" (§2).
+10. **The prologue and air defence** (6 December 2026): "can we do the big drone/missles attack on israel as the first
+    mission in the irian campagin? in april 25 I think? also do we need to add the israeli air defense systems?" On the
+    proposal (the attack of 13–14 April 2024 as a prologue mission, also under Single missions; defensive days in Epic
+    Fury; Israeli air defence with interceptor stocks in the war state): "yes and prologe mission is greate" (§13–§15).
+11. **Missiles seen both ways** (6 December 2026): "air defence: I think there is a great value in seen the missles fly
+    in both ways. so we will need to add the missles for both sides" (§16).
 
 Earlier decisions this plan keeps (ai-plan.md §1; the AI decisions of 19 November 2026):
 - Epic Fury has no Iranian manned jets. Its air threats are one-way attack drones of the Shahed-136 class; the rest is
@@ -87,6 +95,22 @@ plan.
 | SEAD | דיכוי נ"מ | the IAF magazine (on 1973 and on Kosovo 1999), second-hand from a search engine's quote[^iaf-sead]; an encyclopedia has "דיכוי הגנה אווירית"[^hamichlol-sead] |
 | push point | open | not found: searched iaf.org.il and the press, 5 December 2026 |
 | Epic Fury | שאגת הארי (Israel's name for the operation) | IDF Spokesperson's Unit[^idf-rl] |
+| Iron Shield (13–14 April 2024) | מגן ברזל | Israel's name for the defence[^w-apr24] |
+| Air Defence Array (part of the IAF) | מערך ההגנה האווירית | the press: "חיל האוויר, ובתוכו מערך ההגנה האווירית"[^ynet-array]; Kipa[^kipa-beam] |
+| Arrow 2 / Arrow 3 | חץ 2 / חץ 3 | the press: "שיורט על-ידי… 'חץ'"[^ynet-array]; "לא ידוע אם השתמשו בחץ 3"[^ynet-dimona] |
+| David's Sling | קלע דוד | the system's Hebrew name; seen only in a search engine's quotes of the press (second-hand); the IAF's own usage open |
+| Iron Dome | כיפת ברזל | as David's Sling (second-hand); the IAF's own usage open |
+| Iron Beam | אור איתן | Kipa: "מערכת 'אור איתן'"[^kipa-beam] |
+| interception / to intercept | יירוט / ליירט | the press: "כל הטילים והכטב"מים יורטו"[^ynet-array] |
+| interceptor (a missile) | מיירט | the press: "פספסו מיירטים טילים בליסטיים"[^ynet-dimona] |
+| scramble | הזנקה | the game: the Scramble card (`sec_fly_now`); the press: "והזניקו מטוסי קרב"[^ynet-array], "ומוזנקים מטוסי קרב"[^maariv-scramble] |
+| UAV, drone | כטב"ם (plural כטב"מים) | the press[^ynet-array] |
+| cruise missile | טיל שיוט | the press: "טיל שיוט שפוצץ על-ידי מטוס ה'אדיר'"[^ynet-array] |
+| ballistic missile | טיל בליסטי | the press[^ynet-dimona]; the press also says "טיל קרקע-קרקע"[^ynet-array]; which the IAF uses is open |
+| CAP (again) | סיור קרב אווירי | the game's string stays; no IAF source was found for it, nor for "פטרול" (second-hand, Walla) or another word, 6 December 2026 |
+
+The rows added on 6 December 2026 (Iron Shield to CAP) are not yet in `terms.yaml`: this branch is a design, and the
+terms file gets them with the first screen or manual that uses them.
 
 ## 3. What Epic Fury was
 
@@ -125,7 +149,7 @@ this plan quotes them and does not reconcile them.
 - Israel's tankers refuelled the fighters on the way to Iran (IDF footage)[^jdn-tanker]. A US KC-135 was lost in
   western Iraq on 12 March 2026, in "friendly airspace" (CENTCOM, second-hand from a search engine's quote; open).
 - An F-35I claimed the type's first combat kill of a manned aircraft on 4 March 2026[^janes35]. The user's decision of
-  19 November 2026 (no Iranian manned jets in Epic Fury) stands; §14 asks whether it should change.
+  19 November 2026 (no Iranian manned jets in Epic Fury) stands; §18 asks whether it should change.
 - Armed Hermes drones hunted launchers from Palmachim[^jns-hunt].
 - Iran sent drones at Israel: the IDF counted more than 50 intercepted by 2 March[^jns-700].
 
@@ -189,6 +213,8 @@ core runs every campaign; the record's `type` picks day by day or real time.
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
+| `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
+| `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5 (proposal) |
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
 **The known campaigns.** Each card on the Campaign screen comes from one record; a campaign whose record has no
@@ -198,12 +224,12 @@ content yet shows the existing "Coming later" card.
 |---|---|---|---|
 | Epic Fury (שאגת הארי) | day by day | Iran | designed here |
 | the near-future campaign | real time | open | direction in §12; story open |
-| Syria 2025 | open (day by day recommended, §14) | Syria, inside today's terrain box | not started |
+| Syria 2025 | open (day by day recommended, §18) | Syria, inside today's terrain box | not started |
 | Gaza | open | Gaza, inside today's terrain box | "maybe" (the user); not started |
 
 **Several campaigns in progress.** The saved war is one row per pilot and campaign (§9.2), so a pilot can have Epic
 Fury on day 12 and Syria 2025 on day 3 at once, and each card shows its own state. A second start of the same campaign
-asks first and replaces it (proposal; §14).
+asks first and replaces it (proposal; §18).
 
 ## 6. The war state
 
@@ -217,7 +243,8 @@ Everything below is the campaign's saved state: authored once in the record, the
 | **bases** | ours (Ramon, Hatzerim, Nevatim, Tel Nof, Ramat David, Palmachim for drones) and theirs (Iranian airbases as targets) |
 | **jets** | each of ours by tail number: squadron, base, state (ready, in maintenance, damaged, lost), sorties flown today |
 | **pilots** | each by name: squadron, state (ready, resting, wounded, missing, captured, killed), sorties; the player is one of them |
-| **stocks** | per base: each weapon record by count (GBU-31, SPICE 1000 …), fuel; tankers ready; the enemy's interceptors and ballistic missiles |
+| **stocks** | per base: each weapon record by count (GBU-31, SPICE 1000 …), fuel; tankers ready; our interceptors, nationally (§15.2); the enemy's interceptors and ballistic missiles |
+| **air defence** | our systems by layer, the defended areas they cover, their rates and the day's engagements (§15) |
 | **intel** | per enemy target: known or not, the last place seen, when, and how sure; the BDA of each strike |
 | **the day** | the day number, the weather, the ATO, the events so far |
 | **score** | the goals' progress; the home front's damage from what Iran landed on Israel |
@@ -282,8 +309,8 @@ the same way when loaded again.
 - **Hits:** for each weapon released, a chance to destroy or damage its target by the weapon's guidance and the
   target's hardness (inferred; the stores' records give guidance and weight). A mobile target that moved is a miss.
 - **The sites' answer:** a site that fired spends missiles; a site that emitted is located for tomorrow's ATO.
-- **Drones and missiles at Israel:** a share intercepted by the CAP and the ground defences (open: our sources give
-  counts intercepted, not shares), the rest land as home-front damage.
+- **Drones and missiles at Israel:** the CAP stations, then the ground layers, each by its rate and stock; the rest
+  land as home-front damage (§14, §15).
 
 ### 7.3 The live bubble
 
@@ -304,7 +331,7 @@ the same way when loaded again.
 - A jet that ejected or was shot down: the pilot is missing; the next day's intel says rescued, captured or killed
   (inferred; rescue is not modelled).
 - A flight that ended early (the player quit) counts as its jets returning to base with what they did so far
-  (proposal; §14).
+  (proposal; §18).
 
 ## 8. Winning and losing
 
@@ -313,11 +340,11 @@ Each campaign's record holds its goals. For Epic Fury (proposal; the numbers are
 - **Won:** by the last day (day 40), the air defences broken (a share of the sites destroyed), the launchers cut to a
   share of their start, and the command and production sets struck. The day's results say how close each goal is.
 - **Lost** when any of these happens:
-  - the home front takes more damage than the record's limit;
+  - the home front takes more damage than the record's limit (§15.4);
   - the IAF loses more jets or crews than the record's limit;
   - the last day comes with the goals unmet.
 - **The player's own loss:** if his pilot is lost, the campaign goes on with him as another pilot of the squadron
-  (proposal; §14), and his pilot log keeps the loss.
+  (proposal; §18), and his pilot log keeps the loss.
 
 ## 9. Where the code goes
 
@@ -398,6 +425,13 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
 11. **Rescue of a downed crew:** not modelled.
 12. **The record of the debrief:** a campaign flight's goals and the day's results on the debrief.
+13. **Ballistic missiles in flight:** the body, its re-entry light, its launch seen on a launcher hunt (§16.4).
+14. **Friendly air-defence batteries:** the sites on our side, their threat-picking rule and the defended areas (§16.4).
+15. **Interceptor records:** Arrow 2, Arrow 3, the Stunner, the Tamir; stages, the vertical launch, the exo kill vehicle
+    (§16.4).
+16. **Drone types:** the Shahed-238 and a cruise missile as `drone.rs` specs (§13.3).
+17. **Models** for seven missiles and three launchers (§16.2).
+18. **The CAP against drones and the leaker goal** in missions (§13.3).
 
 ## 10. The map problem
 
@@ -590,7 +624,7 @@ the review page for the user's word.
   english - use the same term"). Every unbuilt slot, the Near future card included, shows this one badge.
 - **Syria 2025 and Gaza stay off the screen** (the user, 5 Dec 2026: "For now, remove Gaza and Syria from public
   screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
-  with no title and no theatre line. Both campaigns stay in the internal plan (§5, §14) until the user says otherwise.
+  with no title and no theatre line. Both campaigns stay in the internal plan (§5, §18) until the user says otherwise.
 - **The campaign panel** under the cards, for the focused card (proposal): the day and the date; the goals' progress,
   each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its one-line
   story and its length.
@@ -598,7 +632,7 @@ the review page for the user's word.
   Start over restarts the picked campaign from day 1, and asks first when one is in progress (the Reset log modal's
   pattern). The user, 6 Dec 2026: "then 'new campaign' should be start over".
 - **The jet:** a campaign is not tied to the Hangar's jet (the flight picked sets the jet); its card shows on every
-  jet's Missions screen (proposal; §14).
+  jet's Missions screen (proposal; §18).
 
 ### 11.2 The day: the ATO
 
@@ -660,7 +694,7 @@ For the user's word on the mocks; each with the recommendation.
 ## 12. The near-future campaign: a real-time war (direction only)
 
 The user: "next campaign (futuristic, need to find a background story) will be full blown dynamic". Its story is open
-(§14). What it adds on top of Epic Fury's core:
+(§18). What it adds on top of Epic Fury's core:
 
 - **A running clock.** The war moves while the player is in the front end and in flight: packages take off on their
   own time, and the player joins a flight that is about to go (Falcon's model[^csim-falcon]). The core's events with
@@ -674,23 +708,431 @@ The user: "next campaign (futuristic, need to find a background story) will be f
 - **What stays the same:** the record format (with `type` `realtime`), the state, the planner, the resolver, the
   results reader and the saving.
 
-## 13. Phases
+## 13. The prologue: 13 April 2024
+
+The user, 6 December 2026: "can we do the big drone/missles attack on israel as the first mission in the irian
+campagin? in april 25 I think?" The attack was on the night of 13–14 April 2024. On the proposal of a prologue mission
+before Epic Fury, also offered under Single missions, he said: "yes and prologe mission is greate".
+
+### 13.1 What happened
+
+**Names.** Iran called it True Promise; Israel's defence was Iron Shield, in Hebrew מגן ברזל[^w-apr24].
+
+**Iran's weapons.** The IDF's spokesman gave 170 drones, 30 cruise missiles and 120 ballistic missiles; other counts
+run from about 320 to more than 350[^w-apr24]. A Ynet analysis from Israeli official figures gives 185 Shahed-238 (jet)
+drones, 36 cruise missiles and 110 Kheibar Shekan ballistic missiles[^ynet-zero]. Iranian state TV named the
+Shahed-136, the Emad and the Paveh cruise missile; IRGC-linked channels named the Shahed-238 at about 600
+km/h[^aj-tp]. The Shahed-136, a probable Paveh and an Emad were identified from video and debris[^avi-videos]. The
+ballistic types also named are the Ghadr-110 and probably the Shahab-3B (an analyst quoted by Wikipedia)[^w-apr24].
+The types' shares of each count are **open**.
+
+**Other fronts.** Groups in Iraq and Yemen launched drones; Hezbollah fired about 40 rockets at the Golan[^toi-watch].
+
+**The timing** (Israel time; inferred from the live blog's British times plus two hours, give or take an hour: the
+blog's own labels disagree)[^tel-live]:
+
+| time | event |
+|---|---|
+| about 23:20–23:30, 13 April | the IDF: drones launched from Iran, "several hours" to arrive[^tel-live] |
+| about 00:30 | drones reported flying low over Iraq; Iranian TV: about 50 minutes over Iran, then toward Jordan[^tel-live] |
+| about 02:00, 14 April | the ballistic missiles: dozens of launches, Arrow intercepting; explosions over Jerusalem (the second second-hand)[^tel-live][^w-apr24] |
+| about 05:50 | US officials: the attack lasted about five hours and is over[^tel-live] |
+
+A drone's flight took more than 8 hours (N12)[^mako-8h]. The ballistic missiles flew about 12 minutes (inferred from
+their range; open).
+
+**The routes.** Over Iraq, Syria and Jordan[^w-apr24]. US and UK jets downed drones mainly over Iraq and Syria, near
+their border[^ynet-zero][^tel-live]; Jordan's on the Jordanian side of the Jordan Valley, heading toward Jerusalem
+(second-hand)[^arab-news]. Shelter orders went to Nevatim, Dimona, Eilat and the Golan[^pbs-hours].
+
+**What the IAF flew.**
+- "Dozens of aircraft" were in the air. The IDF first said "more than ten" cruise missiles were downed by its jets
+  outside the borders, then 25 of more than 30 (IDF transcripts, second-hand)[^gs-idf]. Both figures are quoted here,
+  not reconciled.
+- F-15Is with AIM-7, Python 5 and AIM-9L; F-35Is took part, some with no external stores; the IAF's videos show the
+  targeting pod tracking a drone, then the missile's hit[^avi-videos].
+- F-15s and F-16s with Python 5 were among the "dozens of aircraft"[^bd-f35]. Tel Nof's F-15 squadrons were tasked to
+  intercept with Python 4 and 5 (second-hand)[^mako-telnof].
+- Eitam, Shavit and Oron aircraft flew; an Oron pilot of 122 Squadron: "המטרה הזו בדרך. אנחנו צריכים להוריד
+  אותה"[^maariv-oron].
+- **Open:** squadrons and kills by jet, the CAP stations' places, and helicopters against drones that night. No named
+  F-35I kill from this night was found; the F-35I's known drone kills are from March 2021 and its cruise missile from
+  Yemen in November 2023[^ynet-array].
+- 140, 116 and 117 Squadrons fly the F-35I from Nevatim[^bd-f35] (a base fact, not a claim about that night).
+
+**What Arrow took.** Arrow 2 and Arrow 3 took the ballistic missiles; David's Sling made its first ballistic intercept,
+one missile[^ynet-zero]. Videos show intercepts above the atmosphere (as reported)[^avi-videos]. Four (Hagari) or five
+(a US official) ballistic missiles hit Nevatim, damaging a C-130, an unused runway and stores; the base kept
+working[^bd-f35][^w-apr24]. At least nine got through in all[^dawn]. A girl of seven was badly hurt near Arad; no one
+was killed[^w-apr24].
+
+**The allies.**
+- **US:** more than 70 drones by US aircraft[^toi-watch]. 335th Fighter Squadron's F-15Es flew a CAP across Iraq, east
+  to west, about 430 miles long; its four-ship downed 6 drones in about 45 minutes, the squadron about two dozen, with
+  AIM-9s; the 494th's F-15Es and F-16Cs flew too[^afa-335]. USS Carney and USS Arleigh Burke downed 4–6 ballistic
+  missiles with SM-3, its first use in combat[^usni-sm3]; a Patriot at Erbil downed one[^toi-watch].
+- **UK:** Typhoons from Cyprus downed drones over Syria and Iraq, 10–20 by unnamed sources (second-hand)[^irish-typhoon].
+- **France:** intercepted over Jordan at Jordan's request (Macron, 15 April), Rafales in Jordan (second-hand)[^atalayar].
+- **Jordan:** its jets downed "dozens" (second-hand)[^tribune-jordan].
+- **Saudi Arabia and the UAE** shared radar tracks through the US centre in Qatar (second-hand)[^toi-gulf].
+
+**The night.** At Mizpe Ramon the moon was a 28 % crescent and set at about 00:31 on 14 April[^mooninfo]: the drones
+came under a low crescent, the ballistic missiles in a moonless sky. The weather is **open**.
+
+### 13.2 The mission
+
+**Where it fits today's map.** The theatre's box reaches 36.84° E and down to 29.38° N
+([terrain.md](terrain.md) §2): Jordan to east of Amman. The Jordan Valley's east side, where Jordan's jets met the
+drones, is inside it. The station and the spawn points below are inside the box (inferred from the routes above):
+- the CAP station: an orbit over Jordan east of the Dead Sea, about 31.5° N 36.2° E, its axis across the threat's
+  line, about 110 km from Nevatim and 60 km inside the box's east edge;
+- the threats come in at the east edge (36.8° E) between 30.5° and 32.5° N, on their lines to Nevatim, Ramon and the
+  Hermon (Iran's named targets[^w-apr24]); the Yemen drones at the south edge (29.4° N) over the Gulf of Aqaba;
+- a Shahed at 50 m/s takes about an hour from the east edge to Nevatim (175 km; inferred).
+
+**The start** (proposal):
+- **Base and jet:** Nevatim, the F-35I (it flew that night[^avi-videos]; its squadrons are at Nevatim). The Sufa from
+  Ramon is the alternative: F-16s with Python 5 flew[^bd-f35].
+- **The four-ship:** Kidon 1–4, two elements.
+- **The start:** on the runway with engines running, at the scramble (הזנקה), the AWACS (Eitam) sending the flight
+  to its station. A mission can start this way today; an air start on station (§9.4 item 7) is the option for a
+  quick flight once missions have it.
+- **The hour:** 00:00 on 14 April, under the setting crescent (inferred: the drone wave at the border).
+- **Loads:** air-to-air: the F-35I's internal AIM-120s and the gun (some flew clean[^avi-videos]); the Sufa with
+  Python 5 and AIM-120.
+
+**The threats in waves** (proposal; the counts are the mission's share of the night, inferred, and compressed: the
+real night ran about five hours, the mission about an hour):
+
+| wave | when (mission minutes) | what | the flight's part |
+|---|---|---|---|
+| 1 | 5–25 | Shahed-136 salvos from the east, in groups of 4–6, on lines to Nevatim and Ramon | the main work: find them low and slow, shoot or gun them |
+| 2 | 20–40 | Shahed-238 (jet) and Paveh-class cruise missiles, faster and lower | the hard part: short warning; the AWACS calls them |
+| 3 | 35–45 | Kheibar Shekan / Emad ballistic missiles overhead toward Nevatim | not the flight's: Arrow takes them, seen in the sky (§16); the flight stays out of the engagement zone |
+| leakers | any time | Yemen drones from the south; whatever the allies missed | the AWACS sends a pair after them |
+
+The allies' kills set how many reach the box: the mission's waves are what was left after the US, UK, French and
+Jordanian jets (inferred). The allies are **out of scope as flown units**: no allied jet model exists but the F-16 (for
+Jordan's F-16s, open); their tracks may show on the data link as friendly (proposal; §18).
+
+**Goals and grading** (proposal):
+- **The goal:** no drone or cruise missile of the flight's sector reaches its target.
+- **The grade** by the share of the sector's threats destroyed by the flight: 90 % or more excellent, 75 % good, under
+  50 % failed (inferred, against the 99 % Israel claimed for the whole night[^w-apr24]); one that lands on a base costs
+  more than one that lands in open ground.
+- **Also graded:** the flight home and landed; no time in an engagement zone (§16.7); the weapons spent per kill
+  (inferred: an AIM-120 on a 20,000-dollar drone is allowed, but noted).
+- **The debrief:** the kills by type; the leakers and where they fell; what Arrow did; Nevatim's damage.
+
+**What the radar does to the plan.** In look-down the radar finds a Shahed only where its speed along the line of sight
+passes MTR LO's gate, within about 50° of its nose or tail ([../../docs/ai.md](../../docs/ai.md) §16). So the station's
+axis is set along the threat line, the jets meet the drones head on, and the AWACS's calls give the bearing (inferred);
+the targeting pod finds them by their heat (§16.3).
+
+### 13.3 What the AI has, and what is missing
+
+Has (`crates/iaf-ai`, [../../docs/ai.md](../../docs/ai.md)):
+- the Shahed-136 salvo on a route, at its cruise speed and height, with its dive at the end (`drone.rs`, §16);
+- the drones as air entities that our wingmen take as bandits and shoot (`ai_flights.gd` `_bandits` reads every
+  hostile air entity; a drone at its end point leaves the fight, docs/ai.md §8.8);
+- Scramble's "drones" task: the AWACS sends the flight to a salvo (`free_combat.rs`);
+- the AWACS and the Eitam's calls, the four-ship, the night and the goggles.
+
+Missing:
+1. **Threats placed by a mission** (§9.4 item 2): salvos with their counts, routes and times as mission data.
+2. **The Shahed-238 and the cruise missile:** each a `drone.rs` `Spec` (cruise speed, height, turn), with a model.
+3. **Ballistic missiles** and the friendly batteries with their interceptors (§16.4).
+4. **A CAP task for our flights against drones** (§9.4 item 3): an orbit, the commit on a salvo, the AWACS's
+   leaker calls, the wingmen sharing the targets.
+5. **A mission goal on leakers** and the grading above (the debrief's count of threats by fate).
+6. **The engagement zones** on the maps and the call (§16.7).
+
+### 13.4 From the prologue to Epic Fury's day 1
+
+The prologue is a single mission, not a campaign day: it carries no state into Epic Fury (inferred: 22 months, the
+October 2024 attack and the June 2025 war lie between). Day 1's opening briefing names it as the start of the story.
+The October 2024 attack and the June 2025 war could be missions of the same kind later (listed, not started). How the
+prologue shows on the Campaign screen and under Single missions is a proposal (§18).
+
+## 14. Defensive days
+
+The user agreed on 6 December 2026 (§1 item 10) that Epic Fury also has defensive days: Iran's counter-attacks on
+Israel. Iran fired about 550 missiles at Israel in the 2026 war, and the IDF counted 90 ballistic impacts[^ih-summary];
+more than 400 missiles had been fired by about 27 March[^jns-0327]. The drones launched at Israel in 2026 are open
+(more than 50 intercepted by 2 March[^jns-700]).
+
+**Every day is partly defensive.** Step 7 of §7 runs every day: the launchers still standing fire, and the drones fly.
+A day becomes a **defensive day** when the enemy's planned salvo is large: Iran's answer to a big strike, or a salvo
+that intel sees coming (proposal: the record's `daily` rule gives a salvo size per day from the launchers standing and
+missiles left; a salvo over a set size makes the day defensive; inferred).
+
+**How the ATO planner plans it** (proposal):
+- **The expected salvo:** the launchers known standing, their missiles and the drones' stocks give the size and the
+  hour (intel's estimate, with its uncertainty: §6.1).
+- **CAP stations (DCA):** each station is an orbit across the threat's route, east (over Jordan, toward Iraq) and north
+  (the Golan, toward Syria), inferred from the 2024 routes (§13.1). A station needs enough four-ships in turn to cover
+  the salvo's window (the jets' time on station from their fuel; a tanker slot lengthens it).
+- **Alert pairs (הזנקה):** pairs on the runway at the bases, scrambled on the AWACS's call to a leaker (the game's
+  Scramble, "הזנקה", is this; the press: "הזניקו מטוסי קרב… שיירטו אותו"[^ynet-array]).
+- **The trade:** every jet on CAP is a jet not striking. The planner weighs the expected home-front damage saved
+  against the strike's value (inferred), so a defensive day plans fewer strikes. The day's screen shows the CAP flights
+  as packages of their own ("CAP · East" / "סיור קרב אווירי · מזרח").
+- **The player:** may pick a CAP four-ship as any flight. Its mission is the prologue's (§13) with the day's salvo, the
+  day's ground air defence (§15) and the day's stocks.
+
+**How the resolver works it out** (proposal; the numbers in the record, each sourced or inferred):
+1. Each drone and cruise missile crosses the CAP stations on its route. Per station, a chance to be killed from the
+   jets on station, their missiles left, the night and the target's height (inferred). In June 2025, more than 99 % of
+   drones were intercepted[^mod-rl]; the starting chance is set so a full CAP and the ground layers together give
+   about that (inferred).
+2. What passes the CAP meets the ground layers (§15.3). Ballistic missiles meet only the ground layers.
+3. What passes every layer lands: home-front damage by its warhead and aim point (§15.4).
+4. **The answer:** the launchers that fired are located with a chance (they had to stand up and fire; inferred from
+   §3's hunt), so the next day's ATO plans launcher hunts against them.
+
+## 15. Israeli air defence in the war state
+
+The Air Defence Array (מערך ההגנה האווירית) is part of the IAF: "חיל האוויר, ובתוכו מערך ההגנה האווירית, פרוס מדרום
+לצפון"[^ynet-array]. In the campaign it is part of the war state (§6), with its own stocks.
+
+### 15.1 The systems and their layers
+
+| layer | system (Hebrew) | in service | interceptor | what it takes | reach | source |
+|---|---|---|---|---|---|---|
+| space | Arrow 3 (חץ 3) | 2024 and 2026 (§13.1) | Arrow 3, hit to kill: a kill vehicle that separates and steers with a rear thruster | medium-range ballistic missiles, above the atmosphere | above 100 km high (second-hand); up to 2,400 km range (CSIS) | [^csis-arrow3][^w-arrow3] |
+| upper | Arrow 2 (חץ 2) | 2024 and 2026 | two-stage, blast-fragmentation | ballistic missiles in the upper atmosphere | 100 km range, 50 km high (second-hand) | [^csis-arrow2] |
+| middle | David's Sling (קלע דוד) | since 2017 | Stunner, two-stage, no warhead, hit to kill | short-range ballistic missiles, large rockets, cruise missiles | 40–300 km, up to 15 km high | [^csis-ds] |
+| lower | Iron Dome (כיפת ברזל) | open: the first year; 2024 and 2026 | Tamir, about 3 m, about 90 kg | rockets, mortars; drones and missiles since 2021 | up to 70 km | [^csis-dome] |
+| lower (laser) | Iron Beam (אור איתן) | from 28 December 2025: 2026 only | a laser | rockets, mortars, drones | open | [^kipa-beam] |
+| allied, upper | US THAAD | from October 2024: not in the prologue | THAAD | ballistic missiles | open in our sources | [^npr-thaad] |
+| air | the IAF's fighters on CAP (§14) | both | their air-to-air missiles and gun | drones, cruise missiles | the CAP stations | §13.1 |
+
+- Patriot left Israeli service in 2024[^bd-patriot]; whether it stood on 13 April 2024 is open, so it is left out.
+- Iron Beam was handed to the IAF on 28 December 2025[^kipa-beam], so it is in the 2026 war and not in 2024.
+- **Batteries:** Iron Dome had 10 batteries by May 2021, each 3–4 launchers of 20 Tamirs[^csis-dome]; a David's Sling
+  firing unit holds up to 12 missiles[^csis-ds]; a THAAD battery has 6 launchers of 8[^npr-thaad]. The Arrow
+  batteries' number and places are **open**; Arrow 3 is test-launched from Palmachim (second-hand)[^toi-palmachim].
+- **Coverage:** no source gives the batteries' places, and the plan does not invent them. The war state holds the
+  coverage as defended areas, not as batteries on a map: the bases, and the home front in three regions (north,
+  centre, south; inferred). Arrow 3's reach covers the whole country from any site (inferred from its range).
+
+### 15.2 Stocks and resupply
+
+The war state holds each interceptor as a national count, spent by the resolver and by live engagements, and resupplied
+per day (proposal).
+
+| interceptor | stock at the start | resupply | cost (for the debrief) | source |
+|---|---|---|---|---|
+| Arrow 2 and 3 | about 150 (an estimate; 122 used by 24 March 2026, second-hand) | open: production was sped up on 6 April 2026, no rate given | about $1.5–3 M (Arrow 2), $2–4 M (Arrow 3), second-hand | [^globes-cost][^mod-arrow] |
+| THAAD (US) | an estimate of 48 in Israel (22 used by 24 March 2026, second-hand; two US batteries fired in June 2025, so the number varies); in June 2025 the US fired more than 100, maybe 150 | from US stock; about 100 built a year | about $12.7 M | [^globes-thaad][^ynet-thaad] |
+| Stunner | open | open | about $0.7–1 M, second-hand | [^globes-cost] |
+| Tamir | open (inferred: not the limit against Iran) | open | about $40–50 k | [^csis-dome] |
+
+- **Running low is real:** in June 2025 Arrow stocks were reported low, with 10–12 days left at that rate[^toi-arrow];
+  in March 2026 US officials said Israel was "critically low", which the IDF denied[^semafor][^toi-deny]; David's Sling
+  was used to save Arrows (second-hand)[^calcalist].
+- **In the campaign:** the record starts the stocks from these figures (open ones inferred) and adds a daily resupply
+  (inferred). When Arrow runs low the resolver fires one interceptor per threat instead of two, and David's Sling
+  takes more of the ballistic threats at a lower rate (inferred).
+
+### 15.3 Success rates
+
+| event | what was fired | intercepted | landed | source |
+|---|---|---|---|---|
+| 13–14 April 2024 | 170 drones, 30+ cruise missiles, 120+ ballistic missiles | 99 % (Israel's figure) | four or five ballistic missiles at Nevatim | §13.1 |
+| 1 October 2024 | about 180 ballistic missiles | open | 30–40 impacts at Nevatim (satellite counts) | [^npr-nevatim] |
+| June 2025 (Rising Lion) | about 550 ballistic missiles, about 1,000 drones | 86 % of ballistic missiles, more than 99 % of drones | at least 31 impacts in populated areas; 28 killed | [^toi-numbers][^mod-rl] |
+| 2026 (Roaring Lion) | about 550 missiles | 92 % by about 27 March | 90 ballistic impacts, 64 of them cluster missiles; about 30 civilians killed by Iranian missiles | [^jns-0327][^ih-summary][^ain-killed] |
+| Iron Dome, rockets | about 800 at populated areas (2014) | about 90 % | | [^csis-dome] |
+
+**The resolver's rates** (inferred from the table): each layer has a chance per interceptor per threat kind; the chances
+are fitted so the layers together give the table's shares (86–92 % of ballistic missiles, 99 % of drones and cruise
+missiles with the CAP). Cluster warheads (2026) count as hits spread over an area (inferred).
+
+### 15.4 The home front and the loss condition
+
+- **What lands** does damage by its warhead and its aim point: an airbase (runway closed for hours, jets damaged or
+  lost on the ground, the base's sortie rate cut the next day; Nevatim kept working in April 2024, §13.1), a town (the
+  home-front damage score, and casualties as a count), or open ground (nothing).
+- **The home-front score** is §6's "home front's damage": it grows with each hit by its weight. §8's loss on the
+  home-front limit reads it.
+- **What it changes:** a home front taking damage raises the launchers' priority in the ATO (§7.1); stocks running low
+  raise it more (inferred), so defence and offence pull on the same jets, as in the real war's hunt for launchers
+  (§3).
+
+## 16. Air defence in the player's sky
+
+The user, 6 December 2026: "air defence: I think there is a great value in seen the missles fly in both ways. so we
+will need to add the missles for both sides". So Iran's missiles and drones and Israel's interceptors fly in the
+player's world, seen and heard, in the prologue (§13) and on Epic Fury's defensive days (§14).
+
+### 16.1 What is seen
+
+| object | what the player sees | the flight | where it comes from |
+|---|---|---|---|
+| Shahed-136 | the drone, no light of its own; on the radar, the targeting pod and the goggles | the existing salvo (`drone.rs`) | built (K14) |
+| Shahed-238 (jet) | a drone with a hot jet nozzle: a small point in the goggles and the pod's IR picture | `drone.rs` with a second `Spec` | §13.1 |
+| cruise missile (Paveh class) | a small fast body low over the ground; its jet a small hot point | `drone.rs` with a third `Spec` (it does not shoot; it ends in a dive or a level hit, by type) | §13.1 |
+| ballistic missile | over Israel, its last minutes: the warhead's re-entry as a bright streak, high and steep ("the lights of missile interceptions visible in the night sky" over Jerusalem[^toi-live]); over western Iran, on a launcher hunt (§7.1), the launch close by: the boost's flame and smoke climbing from the launcher; the arc above the atmosphere is out of sight | a new ballistic flight (§16.4) | §13.1, §15 |
+| Arrow 2 / Arrow 3 | the launch (Arrow 3 vertical from its tube[^csis-arrow3]; Arrow 2's from its trailer's tubes, vertical inferred), the climb out of sight; Arrow 3's intercept above the atmosphere as a far small flash | the physical missile (§16.4) | §15 |
+| David's Sling (Stunner) | the vertical launch[^csis-ds], a steep climb, the intercept flash | the physical missile | §15 |
+| Iron Dome (Tamir) | the launch, the motor and its smoke, the burst against a rocket, a drone or a cruise missile at low height | the physical missile | §15 |
+| the intercept | a flash, a cloud of smoke, burning pieces that fall; a miss: the threat flies on | the existing explosions and debris (`damage_effects.gd`) | inferred |
+
+**The looks are open:** no source read describes the plumes' colour and shape, a Tamir's trail, an intercept's flash
+or the re-entry's colour. The effects job takes them from named footage (the IDF's and the press's videos of 14 April
+2024 and 1 October 2024[^ynet-oct-video]) and cites each clip; nothing is drawn from assumption.
+
+### 16.2 The models
+
+On disk now (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credits.md)):
+- the Shahed-136 (`shared/extra/models/shahed136`, 632 KB), in use;
+- the R-17 (Scud) missile inside "MAZ-543 Uragan 9P117" (`assets/source/enemy_models`, 2.7 MB zip), cut off for the
+  radar trucks; whether it can stand in for an Iranian type is open;
+- the 9M83 (S-300V) missiles in the S-300 launcher's zip (22 MB) and the 9M331 in the Tor's (25 MB): Russian missiles,
+  not Israeli interceptors; not used.
+
+Needed: seven missiles (an Iranian ballistic body, a cruise missile, the Shahed-238, the Tamir, the Stunner, Arrow 2,
+Arrow 3) and three launchers (Iron Dome, David's Sling, Arrow). Nothing is downloaded without the user's word; the candidates found are in §16.9.
+**Recommendation:** our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
+`tools/enemy_models/radars.py`): each missile is a body of revolution with its fins and stages, a few hundred
+triangles, shaped and painted after photographs (not shipped), and each launcher a box of canisters on a truck or
+trailer (the Ural-4320 on disk as the truck). A missile is seen up close for a second at most and at night mostly as
+its light, so the light and the smoke matter more than the shape (inferred). Downloaded models only where the user
+picks one from §16.9.
+
+### 16.3 The effects
+
+- **Motor and smoke:** the existing Detailed missile effect (`missile_fx.gd`: the motor's flame, its light and the
+  smoke ribbon) per interceptor, the burn and the smoke's width per type (table to be filled from the records). Its
+  limit today is 24 smoke trails at once (`MAX_TRAILS`), kept for the oldest-goes-first; a salvo needs more (§16.6).
+- **Re-entry:** a new light: a glowing head with a short bright tail along the velocity, its brightness and colour from
+  the speed and the air's density (inferred: a law fitted to the night videos of 14 April 2024 and 1 October 2024,
+  §15's sources), drawn as the flares' glow is (`decoy_fx.gd`), visible to the view's edge.
+- **Far flashes:** Arrow 3's exo-atmospheric intercepts happen above 100 km, past the camera's 200 km far plane when
+  seen from the side; drawn as a far sprite in the sky (as the moon is), not as a scene object (inferred).
+- **Intercept:** the existing explosion and debris (`damage_effects.gd`), with the falling pieces burning at night.
+- **Night:** the scene's night and the goggles exist ([../../docs/rendering.md](../../docs/rendering.md) §5; `nvg.rs`):
+  every light above shows in the goggles brighter and green; the drones and cruise missiles show in the targeting pod's
+  IR picture by their engine's heat (inferred).
+
+### 16.4 The motion
+
+- **Interceptors** fly the physical missile (`crates/iaf-avionics/src/missile.rs` `Physics`, [../../docs/real-weapons.md](../../docs/real-weapons.md)
+  §2.1): a motor, drag, gravity, proportional navigation within the g limit. New: a record per interceptor (mass,
+  motor, body, g limit, flight time; sourced or inferred as §15 gives them), more than one motor stage (Arrow, the
+  Stunner's pulses), the vertical launch with the turn-over, and a kill vehicle that turns by its own thrusters above
+  the air (Arrow 3: the fins' turn falls to nothing there, so the thrust turns it, as the AIM-9X's vanes do today). The
+  fuze: the existing proximity fuze ([../../docs/real-weapons.md](../../docs/real-weapons.md) §2.5) or a hit-to-kill (Arrow 3, the Stunner; inferred from the sources' "hit
+  to kill").
+- **The batteries** are sites of `crates/iaf-ai/src/site.rs` on our side: a radar, a launch rule per system (two
+  interceptors per threat, inferred), the threat picked by its predicted impact on a defended area (Iron Dome's figures count the rockets aimed at
+  populated areas[^csis-dome]; inferred: it lets the rest fall). New: a friendly side for the sites (today they shoot only at
+  hostile jets), and the threats as their targets (a ballistic body, a drone, a cruise missile).
+- **Ballistic missiles** are a new flight in Rust: a body under gravity and drag only, placed at the theatre's edge on
+  its real path toward its aim point (the boost and the arc from Iran are worked out, not flown in the scene; inferred),
+  re-entering at its type's speed (sourced or inferred, §13.1). The world is flat (§10.1): over the last few hundred
+  km the error is small (inferred; measured in the job).
+- **Drones and cruise missiles** fly `drone.rs` with their own `Spec`s.
+- **Debris** falls under gravity and drag as the existing debris does.
+- **Open in `missile.rs`:** its drag curve stops at Mach 4 and it steps every 0.1 s; a re-entry body near Mach 10 and an
+  intercept closing at several km/s need the curve extended and the closest pass checked at those speeds (the existing
+  closest-pass rule over the step may already hold; checked in the job).
+
+### 16.5 The sounds
+
+From the sound set ([sound.md](sound.md)): the missile's launch and flight loop and the explosion, heard to 3 km. New
+(inferred list): the Shahed's engine heard close (its sound's source open), the far rumble of a launch and of an intercept, delayed by the distance at the speed of sound. Each new
+sound is our own or a credited one on disk; nothing is downloaded without the user's word.
+
+### 16.6 How many, how far, and the cost on the Iris Xe
+
+- **How many at once** (inferred): in the prologue's busiest minute, a wave of about 10–20 drones and cruise missiles
+  near the player's station, 5–10 ballistic bodies re-entering in his sky, and 10–20 interceptors with their smoke.
+- **How far seen:** lights to the 200 km view edge, the models within a few km (the existing model detail rules,
+  [../../docs/rendering.md](../../docs/rendering.md) §9).
+- **The cost**, from K12's measured figures ([ai-plan.md](ai-plan.md)): each drone or ground unit 0.014 ms GPU and
+  0.015 ms CPU (four drones 0.06 ms); 20 drones and 20 missiles are about 0.6 ms GPU and 0.6 ms CPU (inferred from the
+  same figures). The smoke is the unknown: 24 trails is today's cap, and 40 long trails at night may cost more than all
+  the rest (open: measured in the job's real render under the GPU lock). **Budget** (proposal): 2 ms of GPU and 1 ms of
+  CPU for the whole air-defence picture on the Iris Xe at 1080p, with the oldest trails shortened first when it is
+  exceeded.
+
+### 16.7 The player's danger
+
+- **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real
+  rule).
+- **The engagement zones:** each battery's engagement zone is a volume over it (its system's height band and range,
+  §15.1); the briefing map draws them, the DED and the moving map show the zone the jet is in, and the AWACS calls "Kidon
+  1, you are in the Arrow zone, leave east" (proposal; the wording follows the radio terms when written).
+- **What can hit him** (inferred): an interceptor's proximity burst within its blast radius (the existing blast damage),
+  the falling debris of an intercept (a small chance per second inside the debris cloud), and a threat itself (a drone
+  flown through at gun range). Nothing else: the game does not add friendly-fire shots.
+- **The rule's place:** the danger is the world's physics (the burst, the debris), not a scripted penalty; the debrief
+  lists any damage by its cause.
+
+### 16.8 The jobs
+
+1. Ballistic flight and the re-entry light (Rust, GDScript light): medium.
+2. Interceptor records, stages, vertical launch, the exo kill vehicle (Rust, `missile.rs`): medium.
+3. Friendly batteries: the site's side, the threat-picking rule, the defended areas (Rust, `site.rs`): medium.
+4. Drone `Spec`s for the Shahed-238 and the cruise missile (Rust): small.
+5. Models: our own, seven missiles and three launchers (a script as `radars.py`): medium; approvals round for the looks.
+6. Effects: more trails, the far flash, the burning debris, the goggles (GDScript, shaders): medium; measured on the
+   Iris Xe.
+7. Sounds: small.
+8. The danger: zones on the maps, the AWACS's call, the debris chance: small.
+
+### 16.9 Model candidates (nothing downloaded)
+
+Found on Sketchfab's public search, 6 December 2026, each marked downloadable and labelled "CC Attribution" by the
+search (redistributable with credit if that is CC BY 4.0; each page and author to be confirmed before use); the download
+sizes are open (not shown without a login)[^sf-models]:
+
+| model | author | id | faces | fit (inferred) |
+|---|---|---|---|---|
+| Tamir / Irondome Missile | netanel246135 | 1687bfb21ae0442d995d1507c97fa49b | 2,618 | the right size for a game |
+| Emad | JamesMartinCNS | fef04dfdbd2743e3b73dafaa70df6772 | 5,704 | the right size |
+| Ghadr-1 | JamesMartinCNS | 3c00e3992c874da4ac4b43466cc94931 | 19,476 | usable; the variant to be checked |
+| Shahab-3 | JamesMartinCNS | 4fd51670824f4553a9a3186fbbb26576 | 143,624 | heavy: needs reducing |
+| Iron Dome Launcher | Chenzoss | 2a93a9f06f5c47f78763dd2093741941 | 119,998 | heavy; the round 120 k suggests a generated model: its accuracy to be checked |
+| Israels Arrow-3 Missile Defense System | Chenzoss | 8da85bde4ad34980befc9f8dbd148b08 | 119,998 | as above |
+| David Sling Israel defense launcher | Chenzoss | 5ac2263c6d3f409e98e6c7554d3ebccf | 120,002 | as above |
+| Shahed 238 Drone | Rudy | 10b7f80a149247748d8912bd0f59d517 | 1,956,900 | far too heavy |
+
+Not found: a Stunner, an Arrow 2, a Kheibar Shekan, any Iranian cruise missile (Paveh, Quds, Ya-Ali, Hoveyzeh,
+Soumar). Not usable: Shahed models under CC BY-NC, BY-NC-ND or "Free Standard", and the paid stores' models.
+**Recommendation:** our own models for all (§16.2), or, if the user prefers, the Tamir and the Emad from this list
+(small) and our own for the rest.
+
+## 17. Phases
 
 In order; each phase ends playable and tested, and waits for the user's word before the next.
 
 1. **The core without a flight:** the record format, the compiler step, the state, the planner, the resolver, the
-   enemy's turn and the goals; a whole campaign resolved by numbers in a headless test.
+   enemy's turn and the goals, the defensive days (§14) and our air defence with its stocks (§15); a whole campaign
+   resolved by numbers in a headless test.
 2. **The screens:** the Campaign screen, the day and the day's results on the core, after the user approves the mocks.
-3. **The route and Iran's terrain** (§10, the option the user picks; recommended E): the terrain after the user's
+3. **The prologue, 13 April 2024** (§13; needs no terrain beyond today's box), in this order:
+   - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
+     goal (§13.3);
+   - the ballistic flight, the friendly batteries and the interceptor records (§16.4);
+   - the models (§16.2, the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
+     sounds (§16.5) and the danger (§16.7);
+   - the mission itself under Single missions, and its place on the Campaign screen after the user's word (§18).
+4. **The route and Iran's terrain** (§10, the option the user picks; recommended E): the terrain after the user's
    word on the download, the jobs of §10.4, the Iranian targets and sites as data.
-4. **Placing the enemy from a mission** and the missing flight tasks (§9.4 items 2–3), the launchers (item 4).
-5. **The player's flight live:** the package to mission, the bubble, the results by unit id (§9.4 item 6).
-6. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
+5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
+   items 2–3), the launchers (item 4).
+6. **The player's flight live:** the package to mission, the bubble, the results by unit id (§9.4 item 6).
+7. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
    time compression; with D, the frame switch (§10.4).
-7. **Tuning:** the resolver's numbers against the sources and play; the length; the goals.
-8. **Later:** Syria 2025 and Gaza as data; the near-future campaign's real-time work (§12).
+8. **Tuning:** the resolver's numbers against the sources and play (the air defence's rates against §15.3); the
+   length; the goals.
+9. **Later:** Syria 2025 and Gaza as data; the October 2024 attack and the June 2025 war as missions like the prologue
+   (listed, not started); the near-future campaign's real-time work (§12).
 
-## 14. Open questions for the user
+## 18. Open questions for the user
 
 Each with the recommendation.
 
@@ -716,6 +1158,26 @@ Each with the recommendation.
 12. **Quitting a flight midway:** count what it did, its jets home? Recommended: yes.
 13. **A package's size:** a few live flights out of a real wave of 100 or more jets. Recommended: the player's package
     live up to the K12 budget, the rest by numbers.
+14. **The prologue on the screens** (proposal, a new element): a "Prologue · 13 April 2024" row at the head of Epic
+    Fury's campaign panel, flown before day 1 or skipped, plus the same mission under Single missions; or Single
+    missions only, with day 1's briefing naming it? Recommended: both, the campaign's row optional (§13.4).
+15. **The prologue's title:** "13 April 2024" or Israel's name "Iron Shield" (מגן ברזל)? Recommended: "Iron Shield ·
+    13 April 2024" / "מגן ברזל · 13 באפריל 2024".
+16. **The prologue's start and jet:** the F-35I from Nevatim on the runway at the scramble, the Sufa as the
+    alternative, an air start on station later (§13.2)? Recommended: yes.
+17. **The allies in the prologue:** out of scope as flown units, their kills setting how many threats reach the box
+    (§13.2)? Recommended: yes; friendly tracks on the data link later, if wanted.
+18. **The grading:** the share of the sector's threats destroyed, 90 % excellent, under 50 % failed (§13.2)?
+    Recommended: yes, tuned in play.
+19. **The models** (§16.2, §16.9): our own for all seven missiles and three launchers, or the Tamir and Emad from
+    Sketchfab ("CC Attribution", small; to download after the user's word) and our own for the rest? Recommended: our
+    own for all, one look and no download.
+20. **Iron Beam and THAAD in Epic Fury:** both stood in 2026 (§15.1). Recommended: both in the war state; THAAD as an
+    allied layer with its own stock; neither in the prologue.
+21. **The effects' budget** (§16.6): 2 ms GPU and 1 ms CPU on the Iris Xe for the whole air-defence picture, the
+    oldest smoke trails shortened first? Recommended: yes, measured in the prologue's phase.
+22. **The Hebrew for CAP:** the game's סיור קרב אווירי has no IAF source found (§2). Recommended: keep it until one is
+    found.
 
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
     9 March 2026 ("הגיחות מול הטילים הבליסטיים"; flights of 1,800–2,000 km), https://www.walla.co.il/news/military/3822389
@@ -786,3 +1248,104 @@ Each with the recommendation.
 [^eox]: EOX, "Sentinel-2 cloudless: license summary" (commercial use under the "EOX Commercial
     Attribution-RestrictedUse 1.2 License"; "Sub-licensing or any kind of direct resale is not permitted by default"),
     https://cloudless.eox.at/documentation/license
+[^ih-summary]: Israel Hayom, the IDF's final summary of the 2026 war (about 550 missiles at Israel, 90 ballistic impacts, 64
+    of them cluster missiles), through Daily Alert, 19 April 2026, https://dailyalert.org/archive/index.php?id=97230
+[^jns-0327]: JNS, "Despite cluster challenge, Israel maintains high interception rate against Iranian missiles", 27
+    March 2026, https://www.jns.org/analysis/despite-cluster-challenge-israel-maintains-high-interception-rate-against-iranian-missiles
+[^ain-killed]: All Israel News, "At least 42 killed, over 7,000 injured in Israel during Operation Roaring Lion", 11
+    April 2026, https://allisraelnews.com/at-least-42-killed-over-7000-injured-in-israel-during-operation-roaring-lion-fight-against-iran-and-hezbollah
+[^ynet-array]: Ynet, on the air defence's interceptions (about 2 November 2023): "חיל האוויר, ובתוכו מערך ההגנה
+    האווירית, פרוס מדרום לצפון"; "טיל שיוט שפוצץ על-ידי מטוס ה'אדיר'"; "והזניקו מטוסי קרב… שיירטו אותו",
+    https://www.ynet.co.il/news/article/sjeicbbqt
+[^mod-rl]: Israel Ministry of Defense, "Israel MOD concludes evaluation of advanced systems' performance in Operation
+    Rising Lion" (86 % of ballistic missiles, more than 99 % of drones), 1 July 2025,
+    https://www.mod.gov.il/en/press-releases/press-room/israel-mod-concludes-evaluation-of-advanced-systems-performance-in-operation-rising-lion
+[^csis-arrow3]: CSIS Missile Threat, "Arrow 3 (Israel)", updated 13 October 2026, https://missilethreat.csis.org/defsys/arrow-3/
+[^w-arrow3]: Wikipedia, "Arrow 3" (the intercept above 100 km, from a defence source it quotes; second-hand),
+    https://en.wikipedia.org/wiki/Arrow_3
+[^csis-arrow2]: CSIS Missile Threat, "Arrow 2 (Israel)" (100 km range, 50 km altitude; second-hand from a search
+    engine's quote), https://missilethreat.csis.org/defsys/arrow-2/
+[^csis-ds]: CSIS Missile Threat, "David's Sling (Israel)", updated 13 July 2021, https://missilethreat.csis.org/defsys/davids-sling/
+[^csis-dome]: CSIS Missile Threat, "Iron Dome (Israel)", updated 13 July 2021, https://missilethreat.csis.org/defsys/iron-dome/
+[^kipa-beam]: Kipa, the first Iron Beam (אור איתן) system handed to the IAF, 28 December 2025 ("תצטרף למערך ההגנה
+    האווירית"), https://www.kipa.co.il/1217146-0
+[^npr-thaad]: NPR, "The U.S. is sending a THAAD missile defense system to Israel", 13 October 2024 (the launchers per
+    battery second-hand), https://www.npr.org/2024/10/13/g-s1-28084/us-israel-thaad
+[^bd-patriot]: Breaking Defense, "Israel retires Patriot air defenses as native air defense systems step up", May 2024,
+    https://breakingdefense.com/2024/05/israel-retires-patriot-air-defenses-as-native-air-defense-systems-step-up/
+[^toi-palmachim]: Times of Israel, "Test missile blasts off from coastal air force base" (Palmachim used for Arrow 3
+    tests; second-hand from a search engine's quote), https://www.timesofisrael.com/test-missile-blasts-off-from-coastal-air-force-base/
+[^globes-cost]: Globes, on the interceptors' costs (second-hand from a search engine's quote),
+    https://en.globes.co.il/en/article-1001539618
+[^mod-arrow]: Israel Ministry of Defense, "Israel MOD to accelerate Arrow interceptor production", 6 April 2026,
+    https://mod.gov.il/en/press-releases/press-room/israel-mod-to-accelerate-arrow-interceptor-production; the estimate
+    of 122 of about 150 Arrows used by 24 March 2026 is RUSI's and the Payne Institute's, second-hand from a search
+    engine's summary of the press.
+[^globes-thaad]: Globes, on THAAD in Israel (92 intercepts in June 2025, about $12.7 M a round, about 100 built a year),
+    24 March 2026, https://en.globes.co.il/en/article-1001538340; 22 of 48 used by 24 March 2026 second-hand as above.
+[^ynet-thaad]: Ynetnews, on the THAAD rounds the US fired in June 2025 (CNN: more than 100, maybe 150), July 2025,
+    https://www.ynetnews.com/article/bydykiewlx
+[^toi-arrow]: Times of Israel, "Israel running low on Arrow interceptors, US burning through its systems too – WSJ", 18
+    June 2025, https://www.timesofisrael.com/israel-running-low-on-arrow-interceptors-us-burning-through-its-systems-too-wsj/amp/
+[^semafor]: Semafor, "Israel is running critically low on interceptors, US officials say", 14 March 2026,
+    https://www.semafor.com/article/03/14/2026/israel-is-running-critically-low-on-interceptors-us-officials-say
+[^toi-deny]: Times of Israel live blog, the IDF denying the reports of a critical shortage, March 2026,
+    https://www.timesofisrael.com/liveblog_entry/idf-indicates-that-its-not-running-critically-low-on-missile-interceptors-denying-recent-reports/
+[^calcalist]: Calcalist, on David's Sling used to save Arrows (second-hand from a search engine's quote),
+    https://www.calcalistech.com/ctechnews/article/r1z2xjzbge
+[^npr-nevatim]: NPR, "Satellite images show dozens of Iranian missiles struck near an Israeli air base", 4 October 2024,
+    https://www.npr.org/2024/10/04/nx-s1-5140058/satellite-images-dozens-iranian-missiles-struck-near-israeli-air-base
+[^toi-numbers]: Times of Israel, "The Israel-Iran war by the numbers, after 12 days of fighting", 24 June 2025,
+    https://www.timesofisrael.com/the-israel-iran-war-by-the-numbers-after-12-days-of-fighting/
+[^maariv-scramble]: Maariv, 30 September 2026 ("ומוזנקים מטוסי קרב לצורך זיהוי וליווי"),
+    https://www.maariv.co.il/news/military/article-1372289
+[^ynet-dimona]: Ynet, on the hits at Dimona and Arad, March 2026 ("פספסו מיירטים טילים בליסטיים"),
+    https://www.ynet.co.il/news/article/sjgany25ze
+[^sf-models]: Sketchfab's public search, 6 December 2026 (licences and face counts as listed; no file downloaded; the
+    sizes are not shown without a login), https://sketchfab.com/3d-models/ with the ids in §16.9.
+[^w-apr24]: Wikipedia, "April 2024 Iranian strikes on Israel" (the names, the IDF spokesman's counts, the types, the
+    damage; read 6 December 2026), https://en.wikipedia.org/wiki/April_2024_Iranian_strikes_on_Israel
+[^ynet-zero]: R. Ben-Yishai, Ynetnews, "Zero hits: Israel's historic achievement…", about 14 April 2024 (the page shows
+    no date), https://www.ynetnews.com/article/rkrrw7yxr
+[^aj-tp]: Al Jazeera, "'True Promise': Why and how did Iran launch a historic attack on Israel?", 14 April 2024,
+    https://aljazeera.com/news/2024/4/14/true-promise-why-and-how-did-iran-launch-a-historic-attack-on-israel
+[^avi-videos]: S. D'Urso, The Aviationist, "IAF videos of interceptions", 14 April 2024,
+    https://theaviationist.com/2024/04/14/iaf-videos-of-interceptions/
+[^toi-watch]: Times of Israel, "WATCH: IAF fighter jets down Iranian drones; footage shows minor damage to airbase",
+    14 April 2024, https://www.timesofisrael.com/watch-iaf-fighter-jets-down-iranian-drones-footage-shows-minor-damage-to-airbase/
+[^tel-live]: The Telegraph's live blog, through Yahoo News, "How the Iran attack on Israel unfolded, minute by minute",
+    13–14 April 2024 (its time labels disagree between GMT and BST), https://www.yahoo.com/news/iran-attack-israel-unfolded-minute-112532533.html
+[^mako-8h]: N12 (mako), on the drones' flight of more than 8 hours, 14 April 2025,
+    https://www.mako.co.il/pzm-soldiers/Article-cb78f81e4033691027.htm
+[^arab-news]: Arab News, on Jordan's interceptions over the Jordan Valley (regional security sources; second-hand from a
+    search engine's quote), https://arab.news/g56vx
+[^pbs-hours]: PBS NewsHour (AP), "Israeli military says Iran has launched drones at Israel, will take hours to
+    arrive", 13 April 2024, https://www.pbs.org/newshour/world/israeli-military-says-iran-has-launched-drones-at-israel-will-take-hours-to-arrive
+[^gs-idf]: IDF Spokesperson's statements of 14 April 2024 as transcribed by GlobalSecurity (second-hand from a search
+    engine's quote; the site refused automated reading),
+    https://www.globalsecurity.org/wmd/library/news/israel/2024/04/israel-240414-idf01.htm
+[^bd-f35]: S. Frantzman, Breaking Defense, "Israeli F-35s were targeted in Iranian barrage but survived unscathed, IDF
+    says", 15 April 2024, https://breakingdefense.com/2024/04/israeli-f-35s-were-targeted-in-iranian-barrage-but-survived-unscathed-idf-says/
+[^mako-telnof]: N12 (mako), on Tel Nof's F-15 squadrons that night (second-hand from a search engine's quote),
+    https://www.mako.co.il/pzm-soldiers/Article-d7a825f848b4191026.htm
+[^maariv-oron]: Maariv, on the Eitam, Shavit and Oron crews that night, 16 April 2024,
+    https://www.maariv.co.il/news/military/Article-1092363
+[^dawn]: Dawn, 15 April 2024 ("at least nine" missiles through), https://www.dawn.com/news/amp/1827597
+[^afa-335]: J. Gordon, Air & Space Forces Magazine, "Shooting down drones for 22 hours: the team effort to defend Israel
+    from Iran", 12 May 2025, https://www.airandspaceforces.com/north-carolina-shooting-down-drones-22-hours-team-effort-defend-israel-from-iran/
+[^usni-sm3]: USNI News, "SM-3 ballistic missile interceptor used for first time in combat, officials confirm", 15 April
+    2024, https://news.usni.org/2024/04/15/sm-3-ballistic-missile-interceptor-used-for-first-time-in-combat-officials-confirm
+[^irish-typhoon]: The Irish News (PA), on the RAF Typhoons over Syria and Iraq (second-hand from a search engine's
+    quote), https://www.irishnews.com/news/uk/typhoon-fgr4-what-are-the-fighter-jets-being-used-by-the-uk-to-protect-israel-YBJ5SVKHDZOD3NIS23YZWBWGRA/
+[^atalayar]: Atalayar, "France intercepts Iranian shells from Jordan, confirms Macron", 15 April 2024 (second-hand from
+    a search engine's quote), https://www.atalayar.com/en/articulo/politics/france-intercepts-iranian-shells-from-jordan-confirms-macron/20240415170717198791.html
+[^tribune-jordan]: The Tribune (Reuters), "Jordan air force shoots down Iranian drones flying over to Israel" (second-hand
+    from a search engine's quote), https://www.tribuneindia.com/news/world/jordan-air-force-shoots-down-iranian-drones-flying-over-to-israel-610711
+[^toi-gulf]: Times of Israel, "Report: Gulf states including Saudi Arabia provided intelligence on Iran attack"
+    (second-hand from a search engine's quote), https://www.timesofisrael.com/report-gulf-states-including-saudi-arabia-provided-intelligence-on-iran-attack/amp/
+[^mooninfo]: MoonInfo, "Moonrise and moonset, April 2024, Mizpe Ramon" (the moonset's column to be checked),
+    https://mooninfo.org/world/israel/28852/moonrise-moonset-april-2024-for-mizpe-ramon.html
+[^toi-live]: Times of Israel live blog, 13–14 April 2024 (the photo caption over Jerusalem),
+    https://www.timesofisrael.com/liveblog-april-13-2024/amp/
+[^ynet-oct-video]: Ynetnews, "Footage of Iranian missiles hitting the Negev Desert", October 2024,
+    https://www.ynetnews.com/article/hytgztj0r
