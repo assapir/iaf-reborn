@@ -1,0 +1,11 @@
+Model Information:
+* title:	Iron Dome Missile Defense System
+* source:	https://sketchfab.com/3d-models/iron-dome-missile-defense-system-4c9aab0f3c014274b921e0a8c3638eee
+* author:	Chenzoss (https://sketchfab.com/Chenzoss)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Iron Dome Missile Defense System" (https://sketchfab.com/3d-models/iron-dome-missile-defense-system-4c9aab0f3c014274b921e0a8c3638eee) by Chenzoss (https://sketchfab.com/Chenzoss) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

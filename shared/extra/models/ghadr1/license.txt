@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ghadr-1
+* source:	https://sketchfab.com/3d-models/ghadr-1-3c00e3992c874da4ac4b43466cc94931
+* author:	JamesMartinCNS (https://sketchfab.com/jamesmartincns)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ghadr-1" (https://sketchfab.com/3d-models/ghadr-1-3c00e3992c874da4ac4b43466cc94931) by JamesMartinCNS (https://sketchfab.com/jamesmartincns) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

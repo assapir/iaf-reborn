@@ -5,6 +5,10 @@
 # never fetches them: they sit behind a Sketchfab login):
 #
 #   blender -b --factory-startup -P tools/enemy_models/convert.py -- assets/source/enemy_models shared/extra/models
+#
+# The campaign's missiles and launchers the same way, from their own folder:
+#
+#   blender -b --factory-startup -P tools/enemy_models/convert.py -- assets/source/campaign_models shared/extra/models
 import math
 import os
 import shutil
@@ -37,7 +41,34 @@ MODELS = {
     "t72": ("low_poly_t-72_tank_-_game_ready.zip", ("z", 2.23), 1.0, 30.0, 512, None),
     # Ural-4320 length 7.366 m (Wikipedia).
     "ural4320": ("ural_4320.zip", ("y", 7.366), 1.0, 180.0, 1024, None),
+    # The planned campaign's missiles and launchers, the user's own download of
+    # 6 Dec 2026 (assets/source/campaign_models/). Tamir length 3 m (Wikipedia "Iron Dome", after Jane's).
+    "tamir": ("tamir__irondome_missile.zip", ("y", 3.0), 1.0, 0.0, 512, None),
+    # Emad length 15.86-16.6 m (CSIS Missile Threat), the shorter taken.
+    "emad": ("emad.zip", ("y", 15.86), 1.0, 0.0, 512, None),
+    # Ghadr-1 length 15.5-16.58 m (Wikipedia "Ghadr-110"); 15.86 m taken, as the Emad (inferred).
+    "ghadr1": ("ghadr-1.zip", ("y", 15.86), 1.0, 0.0, 512, None),
+    # Shahab-3 length 16.58 m (CSIS Missile Threat).
+    "shahab3": ("shahab-3.zip", ("y", 16.58), 1.0, 0.0, 512, None),
+    # Paveh: its length is open; the Soumar's 7.24 m (CSIS Missile Threat) taken (inferred).
+    "paveh": ("paveh.zip", ("y", 7.24), 1.0, 180.0, 512, None),
+    # The launchers' sizes are not published: each is scaled from its canisters (inferred), sized to hold the missile.
+    # Iron Dome: the 20-cell box 3.3 m long for the 3 m Tamir; 6.6 m overall.
+    "irondome_launcher": ("iron_dome_missile_defense_system.zip", ("y", 6.6), 1.0, 180.0, 1024, None),
+    # Arrow: the canisters 7 m tall for the 6.8-7 m Arrow 2 (Wikipedia "Arrow (missile family)"); 12.1 m overall.
+    "arrow_launcher": ("israels_arrow-3_missile_defense_system.zip", ("y", 12.1), 1.0, 180.0, 1024, None),
+    # David's Sling: the canisters 5 m tall for the 4.95 m Stunner with its booster (Wikipedia "David's Sling",
+    # estimated); 11.9 m overall.
+    "davids_sling_launcher": ("david_sling_israel_defense_launcher.zip", ("y", 11.9), 1.0, 180.0, 1024, None),
 }
+# The campaign's models: the turn about x (degrees) that lays a model standing on its tail nose-first along +Y.
+PITCH = {"tamir": -90.0}
+# Flying models: the origin at the middle of the body, not on the ground.
+AIR = ("tamir", "emad", "ghadr1", "shahab3", "paveh")
+# The most triangles a model keeps (the whole model collapsed to it after the join): missiles are seen for a second,
+# launchers from the air.
+TRIS = {"shahab3": 6000, "emad": 3000, "ghadr1": 3000, "paveh": 3000, "irondome_launcher": 12000,
+        "arrow_launcher": 12000, "davids_sling_launcher": 12000}
 BIG = 1500
 # Parts cut by name: the S-300's spare 9M83 hidden inside the chassis at the origin, the T-72's helper sphere.
 DROP = {"s300_5p85": ("Object_4",), "t72": ("Icosphere",)}
@@ -139,6 +170,8 @@ def convert(mid, src_dir, out_root):
     # triangles: the hull, the wheels) collapsed to `ratio`, the small ones (barrels, antennas, rails) left whole, as
     # a collapse turns a thin part into scattered points.
     for o in objs:
+        if mid in TRIS:
+            continue  # the budget's collapse below works on the triangles as they are: long merged faces turn to spikes
         m = o.modifiers.new("planar", "DECIMATE")
         m.decimate_type = "DISSOLVE"
         m.angle_limit = math.radians(0.5)
@@ -161,15 +194,36 @@ def convert(mid, src_dir, out_root):
     for g, o in joined.items():
         o.name = g
     whole = list(joined.values())
-    turn_m = Matrix.Rotation(math.radians(turn), 4, "Z")
+    if mid in TRIS:
+        o = whole[0]
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        # The collapse stops short at seams: repeated, at most four times, until the budget holds.
+        for _ in range(4):
+            tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+            if tris <= TRIS[mid]:
+                break
+            o.modifiers.new("budget", "DECIMATE").ratio = TRIS[mid] / tris
+            bpy.ops.object.convert(target="MESH")
+        # The points the collapse leaves without a face go (the glTF drops them; the ground is set on the faces).
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.delete_loose()
+        bpy.ops.object.mode_set(mode="OBJECT")
+    turn_m = Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(PITCH.get(mid, 0.0)), 4, "X")
     for o in whole:
         o.data.transform(turn_m)
+        o.data.update()
+    bpy.context.view_layer.update()
     mn, mx = bounds(whole)
     k = real / (mx - mn)["xyz".index(axis)]
     # The origin at the middle of the footprint (the lowest quarter: wheels, tracks, the mast's feet; a traversed
     # gun or a raised antenna does not shift it), on the ground.
     low = [v.co for o in whole for v in o.data.vertices if v.co.z < mn.z + 0.25 * (mx.z - mn.z)]
-    foot = Vector([(min(v[i] for v in low) + max(v[i] for v in low)) / 2 for i in range(2)] + [mn.z])
+    foot = Vector([(min(v[i] for v in low) + max(v[i] for v in low)) / 2 for i in range(2)] + [min(v.z for v in low)])
+    if mid in AIR:
+        foot = (mn + mx) / 2
     place = Matrix.Scale(k, 4) @ Matrix.Translation(-foot)
     for o in whole:
         o.data.transform(place)
@@ -211,5 +265,6 @@ def convert(mid, src_dir, out_root):
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:]
-    for mid in args[2:] or MODELS:
+    # With no ids: every model whose zip is in the source folder.
+    for mid in args[2:] or [m for m in MODELS if os.path.exists(os.path.join(args[0], MODELS[m][0]))]:
         convert(mid, args[0], args[1])

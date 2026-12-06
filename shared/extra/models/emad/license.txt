@@ -1,0 +1,11 @@
+Model Information:
+* title:	Emad
+* source:	https://sketchfab.com/3d-models/emad-fef04dfdbd2743e3b73dafaa70df6772
+* author:	JamesMartinCNS (https://sketchfab.com/jamesmartincns)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Emad" (https://sketchfab.com/3d-models/emad-fef04dfdbd2743e3b73dafaa70df6772) by JamesMartinCNS (https://sketchfab.com/jamesmartincns) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
