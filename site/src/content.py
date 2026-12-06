@@ -116,7 +116,7 @@ SECTIONS = [
                 "more threats at a higher enemy skill. The flight starts in the air, on the runway or cold at its "
                 "shelters, by day or at night. The Eitam, the air force's early-warning jet, gives the task by radio and "
                 "answers your calls; the wingmen fly the fight with you and call what they see.",
-                "בהזנקה המבנה, מטוס יחיד, זוג או רביעייה, יוצא מול אויב שנבחר באקראי: מטוסי מיג-29 בסיור או בכוננות "
+                "בהזנקה המבנה, מטוס יחיד, זוג או רביעייה, יוצא מול אויב שנבחר באקראי: מטוסי מיג-29 בפטרול או בכוננות "
                 "בבסיס שלהם, מל\"טי תקיפה, שיירה או סוללת S-300 עם המכ\"מים שלה, ואיומים נוספים כשמיומנות האויב "
                 "גבוהה יותר. ההתחלה באוויר, על המסלול או בחניה במטוס קר, ביום או בלילה. עיטם, מטוס ההתרעה המוקדמת "
                 "של חיל האוויר, מוסר את המשימה בקשר ועונה לקריאות; אנשי המבנה נלחמים לצד הטייס ומדווחים מה הם רואים.",
