@@ -777,14 +777,15 @@ over the route map (§10.4), an optional download in Setup. By CLAUDE.md's rule,
 started, and the screen says why in one line (mocked as `nomap_en.webp` and `nomap_he.webp` on the review page):
 
 - **The card** shows a "Map needed" / "נדרשת מפה" chip at its foot, the chip pattern of "Coming soon".
-- **The panel** under the cards says the one line, in the screen's normal text size: "Needs the Epic Fury map: add it
-  in Setup" / "נדרשת מפת שאגת הארי: להוסיף אותה בהתקנה". The card is too narrow for it at that size, so it sits on
-  the panel.
-- **The footer:** Start is dimmed; the primary button is Open Setup / פתיחת ההתקנה, which opens the setup wizard with
-  the map's row ticked.
+- **The panel** under the cards says the one line, in the screen's normal text size: "The first mission flies now;
+  day 1 needs the Epic Fury map: add it in Setup" / "המשימה הראשונה זמינה עכשיו; ליום הראשון נדרשת מפת שאגת הארי:
+  להוסיף אותה בהתקנה". The card is too narrow for it at that size, so it sits on the panel.
+- **The footer:** Start stays the primary button and starts the prologue; Open Setup / פתיחת ההתקנה is the secondary
+  button and opens the setup wizard with the map's row ticked.
 - **The prologue** (The Great Drone Night) flies east of Israel on today's map, so it plays without the route map;
   day 1 asks for the map.
-- **A saved campaign** whose map was removed later shows the same line and button, and keeps its state.
+- **A saved campaign** whose map was removed later keeps its state; its Continue is refused with "Needs the Epic Fury
+  map: add it in Setup" and Open Setup.
 - **One check, in Rust** (§9.1): the card, a day's start and a saved campaign's load call the same rule; the
   campaign's record names its terrain ids (§5).
 
