@@ -81,7 +81,7 @@ plan.
 | missing (a crew) | נעדרים | plain Hebrew |
 | home front | עורף | plain Hebrew |
 | drop tank | בידון | terms.yaml (game) |
-| TOT | TOT, in Latin letters | open: no Hebrew term found; kept as the screens keep AWACS |
+| TOT | זמ"מ | the user, 6 Dec 2026: "ToT is Time over Target? then זמ"מ is the hebrew term" |
 | ATO | open | the IAF magazine calls an operation order "פקודת מבצע" (פ"מ), second-hand from a search engine's quote of iaf.org.il (the site refuses automated reading)[^iaf-sead]; that is an order for one operation, not the daily list, so the ATO's term stays open |
 | package | open | not found: searched iaf.org.il and the press, 5 December 2026; "חבילה עוברת" is an operation's name, not the term[^kipa-package] |
 | SEAD | דיכוי נ"מ | the IAF magazine (on 1973 and on Kosovo 1999), second-hand from a search engine's quote[^iaf-sead]; an encyclopedia has "דיכוי הגנה אווירית"[^hamichlol-sead] |
@@ -651,7 +651,7 @@ For the user's word on the mocks; each with the recommendation.
 5. **The Gaza card** ("maybe"): decided 5 Dec 2026, the user: no name on any screen; an empty "Coming soon" slot (§11.1).
 6. **The day's map:** a route sketch in the side panel (the mock) or a full map screen? Recommended: the sketch; the
    briefing's map is one step on.
-7. **TOT in Latin letters** on the Hebrew screen (no Hebrew term found). Recommended: keep it until a source is found.
+7. **TOT on the Hebrew screen:** decided, זמ"מ. The user, 6 Dec 2026: "ToT is Time over Target? then זמ"מ is the hebrew term".
 8. **Callsigns:** the picked flight renumbered Kidon 1 at each pick (the mock), or the ATO's numbers kept and the
    20 November rule changed for campaigns? Recommended: renumber.
 9. **Which flights can be picked:** only four-ships of a flyable jet, the rest dimmed (the mock), or pairs too?
