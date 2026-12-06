@@ -3,7 +3,7 @@
 # PITCH`): the cockpit, with its HUD, and the chase view (SHOT_ORBIT "yaw,pitch,dist", default 150,8,40), saved to
 # SHOT_OUT/<SHOT_NAME>_{cockpit,external}.jpg, and the mean frame time of each view over 4 s (vsync off, "BENCH").
 # SHOT_EXPOSURE=k brightens the picture k times (a long exposure). SHOT_DATE=YYYY-MM-DD flies on that date (the
-# moon's phase and place, the sun's day; default today's moon on the equinox's sun, as a mission).
+# moon's phase and place, the sun's day, the snow; default today's moon on the equinox's sun, as a mission).
 # SHOT_SET=key=value,... sets settings first (all settings on:
 # antialiasing=taa,upscaling=quality,clouds=volumetric); the free flight's jet: f16_variant=barak, or
 # f35i_slot=0,jet_id=0 for the Adir.
@@ -30,6 +30,7 @@ func run() -> void:
 		TimeOfDay.year = int(date[0])
 		TimeOfDay.day = IafFreeCombat.day_of_year(TimeOfDay.year, int(date[1]), int(date[2]))
 		TimeOfDay.utc_offset = IafFreeCombat.utc_offset(TimeOfDay.year, int(date[1]), int(date[2]))
+		RenderingServer.global_shader_parameter_set("terrain_snow_line", TimeOfDay.snow_line())
 	var hour := float(_env("SHOT_HOUR", "11"))
 	if tv.runtime != null:
 		tv.runtime.misc["0x460"] = hour * 3600.0 - tv.runtime.now

@@ -1007,7 +1007,8 @@ to the finished tree):
 | GLO-30 | 18 whole tiles (0.69 GB), 144 60 m overviews (1.33 GB) | heights: 326 nodes in 36 s |
 | GLO-90 | 10 tiles (42 MB) | |
 | OpenStreetMap | Iran and Iraq extracts (312 MB) | roads: three areas, 73 MB, in under 2 min |
-| all | 14.8 GB | 644 MB: L6 496 MB, L5 75 MB, roads 73 MB |
+| Microsoft footprints | 53 files over the target areas (290 MB) | |
+| all | 15.1 GB | 805 MB: L6 496 MB, L5 75 MB, roads 73 MB, the buildings 161 MB ([scenery.md](scenery.md) §10, 3 min 50 s) |
 
 The windows are stored as Cloud-Optimised GeoTIFFs with their own overviews, so they take more room than the range
 reads they are cut from (inferred: the transfer was not counted). Most of the time is the windows' cuts, bound by the
@@ -1020,8 +1021,10 @@ view): GPU time a frame 20.9 / 21.8 ms over Israel at 3,000 m, 20.8 / 19.8 ms at
 ### 18.5 Built elsewhere, copied in
 
 The tree's stamp (`meta.json` "built_from", `iran::stamp`) holds its box, cells, rules' version and the extracts'
-pins, nothing of the machine: a tree built on another machine and copied into `assets/converted/terrain/iran` is up
-to date. The setup's preview adopts it (`sim_adopt`: its `built_from` is what a run would write) and writes the
+pins, and its buildings' (`scenery/manifest.json` "made_from", `iran::buildings_stamp`) their rules' version, the
+scenery's generator, the extracts' pins and the areas; nothing of the machine: a tree built on another machine and
+copied into `assets/converted/terrain/iran` is up to date. A tree whose ground is up to date and whose buildings are
+not makes only the buildings. The setup's preview adopts it (`sim_adopt`: its `built_from` is what a run would write) and writes the
 step's stamp, and `iaf-sim terrain-iran` ends at once ("up to date"): nothing is read or fetched, and its sources need
 not be on this machine. To move a build: copy the folder (without `.work`, which a finished run removes), then run
 `target/release/iaf-sim terrain-iran` or open the setup wizard with the row ticked.
@@ -1029,6 +1032,118 @@ not be on this machine. To move a build: copy the folder (without `.work`, which
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of
     at least 1,000 ft for each 1 % of grade change (approach categories C and D), transverse grade 1.0–1.5 %,
     https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5300-13
+
+## 19. The ground beyond the photo's detail (2026-12-06)
+
+The Epic Fury map's colour is 32 m and 64 m (§18) and its far nodes are meshes of 32 × 32 quads: alone they draw
+the Zagros as smooth pale beige folds (the user on Approvals A167, 6 December 2026: "A167 is a bit dull, no? the
+terrain looks like that in reallity also?"). Photographs of the same ground show sharp folded ridges with shadows,
+darker rock on the slopes, browner plains and, in winter, snow on the crests[^p-parau][^p-iss][^p-alvand]. The sim
+draws three things over the photo (`shared/terrain/far_ground.gdshaderinc`, included by `terrain.gdshader`). The original
+game draws none of them: its `project.godot` keeps `terrain_far_detail` 0 and `terrain_snow_line` 100,000.
+
+### 19.1 The relief
+
+A far node's mesh has fewer quads than its height texels (a level-6 node: 32 quads of 2 km over 1,024 texels of
+64 m), so its vertex normals smooth the ridges away. On such a node (`h_span` over `quads`, a per-node uniform from
+`terrain.gd`) the light falls on a normal made per pixel from the height texture: the four height texels around the
+pixel, each by central differences (one-sided at the texture's edge), blended bilinearly (16 reads). A node with a
+vertex per height texel keeps its vertex normals, which are the same light. It applies to every node of both trees, so the theatre's far hills show
+their relief too.
+
+### 19.2 The ground's own detail
+
+Where the colour is coarse, the ground is varied at the scales the photo does not resolve:
+
+- **Rock on the slopes:** on the 32 m and coarser colour (`texel_m` 12 to 30 m and over), at every distance, slopes
+  of about 20–35° and steeper are darker and greyer, broken up by a 150 m noise. The satellite's median colour is one
+  pale beige on slope and plain alike; the darker slopes draw the ridges in the photo's own tone.
+- **Patches and gullies:** on the same colour, where a colour texel spans 2–6 pixels or more (`texel_m` over the
+  pixel's footprint: near the camera), patches of about 2.5 km and 600 m toward a deeper, more saturated colour or a
+  paler, drier one, a 150 m grain, and a normal detail of about 40 m. The ground textures (§13.1) take the place
+  nearest the camera.
+- **Neither** on the 2 m and 8 m photo, which resolves its own ground: the theatre's look over Israel is the same.
+
+### 19.3 Snow
+
+A flight with a date (a mission's `date`, [data-formats.md](data-formats.md) §5; a Scramble's) has snow on the high
+ground in winter: `time_of_day.gd` `snow_line()` gives the line by month, `render_options.gd` sets it at the flight's
+start (`terrain_snow_line`). A flight without a date (the missions so far: the equinox's sun alone) has none, and
+from June to November there is none.
+
+| month | Jan | Feb | Mar | Apr | May | Dec |
+|---|---|---|---|---|---|---|
+| snow line (m) | 2,000 | 2,100 | 2,400 | 2,900 | 3,400 | 2,300 |
+
+The values are inferred from these sources; no source gives a March figure for the central Zagros:
+- In north-west Iran the snow line is lowest in December to February: 2,230 m in the winter's maximum phase, 1,974 m
+  in January[^snowline-nw].
+- On the lower Zagros the snow has melted by the middle of February; on the higher ground it lies to the end of
+  winter[^snow-iran].
+- North- and east-facing slopes have more snow-covered days than west- and south-facing ones[^snow-aspect].
+
+So early March is taken as 2,400 m. On the Zagros that whitens the crests above Kermanshah (Bisotun 2,794 m) and
+Alvand (3,580 m) and leaves the plains and the lower folds bare, as in the photographs of December to April. The line is
+350 m lower on a north-facing slope and 350 m higher on a south-facing one, and its edge is patchy. Slopes over
+about 45° hold little. Over the theatre only the Hermon (2,814 m) reaches it, in a winter Scramble.
+
+### 19.4 Pictures and cost
+
+Before and after, the same pose and hour (2560 × 1440, every setting on, the Iris Xe laptop): the pictures are on the
+Approvals page (A167's follow-up). The cost was measured in one process, the globals off and on in turn four times
+each (a scratch helper, 3 s each):
+
+| pose (`--at`, 11:00, outside view) | off | on | added |
+|---|---|---|---|
+| the folds west of Bisotun, 2,600 m (snow line 2,400 m) | 33.27 ms | 33.37 ms | 0.1 ms |
+| 300 m over Kermanshah (snow line 2,400 m) | 31.12 ms | 32.11 ms | 1.0 ms |
+| north of Sahand, 3,000 m (snow line 2,400 m) | 31.17 ms | 31.90 ms | 0.7 ms |
+| Iraq, 9,000 m | 30.73 ms | 31.87 ms | 1.1 ms |
+| Ramon, 1,500 m (the theatre) | 32.77 ms | 32.81 ms | 0.0 ms |
+
+So the map's ground costs up to about 1 ms, 3–4 % of the frame, and the theatre's none. The snow reads no texture
+of its own (§19.3: a wave and the rock's 150 m noise): two reads over the whole screen cost about 1.5 ms (Bisotun,
+34.75 against 32.69 ms).
+
+### 19.5 32 m colour along the whole route (costed, not built)
+
+The user asked on 6 December 2026 for the cost of 32 m colour on every cell of the map, not only the target areas
+(the same counting as §18.4, the real tiles and windows):
+
+| | today (32 m in the target areas, 64 m elsewhere) | 32 m everywhere |
+|---|---|---|
+| level-5 colour nodes | 248 | 1,235 (+987) |
+| WorldCover 20 m windows | 56 | 169 (113 new, 32 cut again larger); the 40 m ones 147 → 43 |
+| download, a new player (range reads) | about 12.0 GB | about 22.9 GB (+10.9 GB) |
+| sources as stored | 14.8 GB | about 29.5 GB (+14.7 GB) |
+| download on the build machine, which holds today's sources | | 16.4 GB |
+| built tree | 644 MB | about 0.93 GB (+0.28–0.30 GB) |
+| build on the build machine | 33 min from nothing | about 62 min from nothing, about 48 min from today's sources |
+| the laptop | | about +30–40 MB of video memory near the jet, one more colour node to decode every 16–20 s at 250 m/s; GPU time unchanged (inferred: the same meshes and draws) |
+
+The counts re-do `Area::new` and `Sources::new` (a script, checked against today's build: the same 326, 76 and 248
+nodes and 56 and 147 windows). The download is each window's overview share of the tile (the 20 m overview 23.5 %
+of a file, the 40 m 6.9 %) × the tile's size in the bucket's listing × the window's share of the tile; the stored size
+applies today's measured ratio (1.34 at 20 m: the stored windows carry their own overviews). The times are today's
+rates. Heights stay as today (64 m from the 60 m overviews outside the target areas).
+
+How much better it looks: the same pose over Kermanshah with its 32 m colour and with the 64 m colour made from it
+(the level-5 nodes left out), 300 m over the town and 1,200 m over the folds west of Bisotun at 09:00, on the
+Approvals page: the 64 m colour is a little softer on the near slopes, and over the town the two are hard to tell
+apart. Most of what the near ground shows is the relief and the detail of §19.1–19.2, which both draw.
+
+[^p-parau]: "Parau mountain, Kermanshah" (January 2018), Wikimedia Commons, CC BY-SA 4.0; the photographs' list with
+    their authors and links: `look/photos/photos.json` beside the Approvals pictures. Comparison only; no pixel is
+    in the game.
+[^p-iss]: NASA, the International Space Station's photographs of the central Zagros (29 December 2011) and of north-west
+    Iran (23 March 2010), public domain, via Wikimedia Commons.
+[^p-alvand]: "Alvand" (26 December 2014, CC BY 3.0; 19 April 2024, CC0), Wikimedia Commons.
+[^snowline-nw]: Salahi, Halabian and Kashan, "Analysis of Snowline Altitude Phenology in Northwestern Iran",
+    Hydrogeomorphology (2025), https://hyd.tabrizu.ac.ir/article_20519.html
+[^snow-iran]: Keikhosravi Kiany and Masoodian, a climatology of Iran's snow cover from MODIS, Physical Geography
+    Research (2021), https://jphgr.ut.ac.ir/article_81096.html?lang=en
+[^snow-aspect]: Keikhosravi Kiany and Masoodian, "Exploring the Relation of Snow-Covered Days with Elevation, Slope
+    and Aspect in Iran", Physical Geography Research (2016), https://jphgr.ut.ac.ir/article_57024_en.html
 
 [^dem]: ESA, "Copernicus DEM: Product Handbook" and the collection description, https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
 [^dem-licence]: "Licence for the use of the Copernicus WorldDEM-30", Article 6, read 2026-11-02, https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf

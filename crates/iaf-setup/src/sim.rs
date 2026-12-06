@@ -119,9 +119,11 @@ pub struct Optional {
 const SCENERY_DISK: u64 = 1_174_000_000;
 const TEXTURES_DISK: u64 = 313_000_000;
 const TEXTURES_DOWNLOAD: u64 = 310_000_000;
-/// The Epic Fury map's first build (modern-iaf/docs/terrain.md §18): its downloads and its tree.
-const IRAN_DOWNLOAD: u64 = 14_850_000_000;
-const IRAN_DISK: u64 = 644_000_000;
+/// The Epic Fury map's first build (modern-iaf/docs/terrain.md §18): its downloads (the Microsoft footprints' 290 MB
+/// included) and its tree with its buildings.
+const IRAN_DOWNLOAD: u64 = 15_140_000_000;
+const IRAN_DISK: u64 = 805_000_000;
+const IRAN_BUILDINGS_DISK: u64 = 161_000_000;
 
 /// The scenery's own downloads (not the extracts the airbases' water is cut from, which stay), with their folders.
 fn scenery_own_sources(assets: &Path) -> Vec<(iaf_tools::thirdparty::Download, PathBuf)> {
@@ -181,13 +183,28 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             shared,
         },
         {
-            let built = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
+            let tree = assets.join(sim_terrain::iran::THEATRE);
+            let built = sim_terrain::iran::built(&tree);
             let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+            // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
+            let ground = sim_terrain::iran::ground_built(&tree);
             Optional {
                 id: IRAN,
                 built,
-                download: if built { 0 } else { IRAN_DOWNLOAD.saturating_sub(sources) },
-                disk: if built { out(IRAN) } else { IRAN_DISK },
+                download: if built {
+                    0
+                } else if ground {
+                    sim_terrain::iran::buildings_download(assets)
+                } else {
+                    IRAN_DOWNLOAD.saturating_sub(sources)
+                },
+                disk: if built {
+                    out(IRAN)
+                } else if ground {
+                    out(IRAN) + IRAN_BUILDINGS_DISK
+                } else {
+                    IRAN_DISK
+                },
                 sources,
                 // Its downloads are its own (files of their own names in the shared caches): freed with it.
                 shared: false,
@@ -329,7 +346,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     if inputs.iran {
         v.push(Step {
             id: IRAN,
-            title: "Epic Fury map: Jordan, Iraq and Iran (Copernicus GLO-30 / GLO-90, Sentinel-2, OpenStreetMap; download, about 15 GB)",
+            title: "Epic Fury map: Jordan, Iraq and Iran (Copernicus GLO-30 / GLO-90, Sentinel-2, OpenStreetMap, Microsoft building footprints; download, about 15 GB)",
             required: false,
             after: vec![],
         });
@@ -757,6 +774,10 @@ mod tests {
         std::fs::create_dir_all(&iran).unwrap();
         let meta = serde_json::json!({ "built_from": sim_terrain::iran::stamp() });
         std::fs::write(iran.join("meta.json"), meta.to_string()).unwrap();
+        let b = iran.join(sim_terrain::iran::BUILDINGS);
+        std::fs::create_dir_all(&b).unwrap();
+        let made = serde_json::json!({ "made_from": sim_terrain::iran::buildings_stamp() });
+        std::fs::write(b.join("manifest.json"), made.to_string()).unwrap();
         // The flight data built before its code: not adopted.
         let old = std::fs::File::options().write(true).open(dir.join("converted/own/resource/md/bd.ibx")).unwrap();
         old.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(86400)).unwrap();

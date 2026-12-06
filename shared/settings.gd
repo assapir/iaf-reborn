@@ -1422,6 +1422,12 @@ func extra_road_dirs() -> Array:
 	return []
 
 
+## The scenery folders beside scenery_dir(), in its frame and keys, as converted() takes them (terrain/scenery.gd):
+## none in the original game.
+func extra_scenery_dirs() -> Array:
+	return []
+
+
 ## The theatre's own 2 m photo is the Survey of Israel's levelled per sheet, the same pixel as the Imagery Israel
 ## layer Survey 2 m modern (render_options.gd warms its pale grey hills as for that layer): Modern IAF's theatre
 ## (modern-iaf/docs/terrain.md §4). The original game's own theatre has none.

@@ -28,7 +28,7 @@ use crate::imagery_run::{BUCKET, dem_tile, edge_file, gdal, list_tiles, tile_url
 use crate::progress::{Progress, check, utf8};
 use crate::sim_bases::{utm36n, utm36n_geo};
 use crate::thirdparty::{self, Download};
-use crate::{log, roads};
+use crate::{log, roads, scenery};
 
 /// The tree's box in UTM 36N metres (E0, N0, E1, N1): every listed cell inside, today's theatre's east edge (855,040 E)
 /// and north edge (3,766,272 N) on level-6 node edges (i = 2, j = 12), the 64 m height grid on today's.
@@ -353,6 +353,338 @@ const IRAQ_OSM: Download = Download {
     sha256: "e7d2d450b0b04cb1315c41371197a2978cf55da90f29eeb910b465c79814c0a6",
     bytes: 87_225_085,
 };
+/// Where the Microsoft footprints are kept: the theatre's scenery cache, each by its own name.
+const MS_DIR: &str = "source/scenery";
+/// Microsoft's Global ML Building Footprints (release 2026-02-03, CDLA-Permissive-2.0): the Iran and Iraq files of the
+/// zoom-9 quadkeys that meet `ROAD_AREAS`, from the release's `dataset-links.csv`, each pinned (53 files,
+/// 290 MB). Named `ms-` so `scenery::sources` reads them as Microsoft's.
+pub const MS: [Download; 53] = [
+    Download {
+        file: "ms-Iran-123000022.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000022/part-00047-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "8370286b4cdbc24fe9f0b736ac602000268ae01c8a39257ace445409fc70eccc",
+        bytes: 2_761_390,
+    },
+    Download {
+        file: "ms-Iran-123000023.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000023/part-00192-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "a15f244237b6890e5b1915ff6e06fe7924583caadaaa9d23d0fd9c504fba198d",
+        bytes: 50_992,
+    },
+    Download {
+        file: "ms-Iran-123000032.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000032/part-00008-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "85fbc85253b0cf11420146a0292ac19c10a9c2c28295115c1ceb9f6d157e0a9e",
+        bytes: 421_317,
+    },
+    Download {
+        file: "ms-Iran-123000200.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000200/part-00052-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "ccff61cfdc34c5038c27fe7b6a3a88821208b0e56fc790cbb16c8b0dc93709cb",
+        bytes: 6_188_586,
+    },
+    Download {
+        file: "ms-Iran-123000201.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000201/part-00195-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "11bf490837c61a820d07703493bc01fc8fed9cba3aa86265ee62d887e4a384be",
+        bytes: 3_590_988,
+    },
+    Download {
+        file: "ms-Iran-123000202.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000202/part-00195-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "b47bc0081a113994dbeaaba3097326d3349e91271b0e46566b8b6054599bd39a",
+        bytes: 4_158_232,
+    },
+    Download {
+        file: "ms-Iran-123000203.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000203/part-00037-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "d9d0429a7ff4a6603142cbe218e1bd42a2cc87efcfe1eb39e4c3b359d36b1585",
+        bytes: 1_043_643,
+    },
+    Download {
+        file: "ms-Iran-123000210.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000210/part-00131-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "30c7b58e6a97a10e5668f3bd494199a579b0536f2933e28e225f30d2b64aca2a",
+        bytes: 4_175_139,
+    },
+    Download {
+        file: "ms-Iran-123000212.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000212/part-00023-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "10fe35ab402b37ff3a8cc87f0522e11c8ec51c150ffa2cf5ecfcef81789b9576",
+        bytes: 5_264_893,
+    },
+    Download {
+        file: "ms-Iran-123000220.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000220/part-00166-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "cdc674fae170635dac39c72263a5f445553158b0a6356a7b76507850b0449b20",
+        bytes: 14_149_013,
+    },
+    Download {
+        file: "ms-Iran-123000222.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000222/part-00187-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "f2bbb7840ed2618da9883384c8b3919fe87790d5f7414146c160a883a917ee41",
+        bytes: 7_545_554,
+    },
+    Download {
+        file: "ms-Iran-123000223.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000223/part-00071-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "c7935f755b4cc5da6f3ea0f98581da2dbbe2fa0a8357454dbc1cd7d81b88084a",
+        bytes: 8_361,
+    },
+    Download {
+        file: "ms-Iran-123000230.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000230/part-00123-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "ba05eb238341393d4fdf56809a59e902cd86da963df364e34fcf6c0336970278",
+        bytes: 3_080_658,
+    },
+    Download {
+        file: "ms-Iran-123000232.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123000232/part-00039-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "e70b5af206760633649266e122ed72b985425f98c3095deedcb999a38d0ede0c",
+        bytes: 853_895,
+    },
+    Download {
+        file: "ms-Iran-123002021.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002021/part-00066-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "2b70edf3e69630ab0717b4b7caa3a03c35798abf290d4b17646369a2ea527007",
+        bytes: 19_306,
+    },
+    Download {
+        file: "ms-Iran-123002023.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002023/part-00066-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "9417a9d4bc9403822b45cb874277516729335cf739f965d02f266e97ab741270",
+        bytes: 1_960_174,
+    },
+    Download {
+        file: "ms-Iran-123002030.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002030/part-00164-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "454068f05e3d2d71b8ef2ad11d605255be8139098386a12de94995dcef25883a",
+        bytes: 39_580,
+    },
+    Download {
+        file: "ms-Iran-123002031.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002031/part-00040-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "f16b20ad1fba64a3ddd1ca0de7ae09338bf8a89ee01034a5f53c226e4b4bbf8e",
+        bytes: 5_516_613,
+    },
+    Download {
+        file: "ms-Iran-123002033.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002033/part-00049-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "a38240919427624f0ed88b8ace5407f9b287ee2399ddaab58ec84ddb5b8b8248",
+        bytes: 5_686_813,
+    },
+    Download {
+        file: "ms-Iran-123002113.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002113/part-00127-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "7ae6535bda2c850eca7669b76c637049db0a10c9ab46fe43690a7521897348e3",
+        bytes: 7_723_786,
+    },
+    Download {
+        file: "ms-Iran-123002120.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002120/part-00080-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "8d446ebcbdd0962736025edf0b23cc88fa9456dd3628b9d1817136985dcee609",
+        bytes: 7_102_153,
+    },
+    Download {
+        file: "ms-Iran-123002121.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002121/part-00012-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "3db3ee992839691ea9fe2494e63f719bdb4c12a48487e3680b02efc243909486",
+        bytes: 8_996_523,
+    },
+    Download {
+        file: "ms-Iran-123002122.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002122/part-00015-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "40ef1613adce5d2eab4643ebb50b3d224406b12d4bc570ee20acee006bfde1d7",
+        bytes: 14_485_568,
+    },
+    Download {
+        file: "ms-Iran-123002123.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002123/part-00089-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "516b90521452d509bf3f7c881e12a1b8c249a9dfad2156ad7267f6d9791a5411",
+        bytes: 11_244_058,
+    },
+    Download {
+        file: "ms-Iran-123002130.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002130/part-00053-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "d59e08dad99941c30412bddbe24cf09fedde7b2829ef27c5aef7f373ebb70b06",
+        bytes: 1_071_881,
+    },
+    Download {
+        file: "ms-Iran-123002131.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002131/part-00028-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "6d66717598e367219c3fd274f0f4d522f539c7fc69e5dbc2a08d652171739b31",
+        bytes: 1_617_854,
+    },
+    Download {
+        file: "ms-Iran-123002132.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002132/part-00047-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "a4bd6a7d6730b81abfc2836b45511a83240cc18a68d26ec0bbc8e974e4c49aaf",
+        bytes: 79_436,
+    },
+    Download {
+        file: "ms-Iran-123002133.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002133/part-00177-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "51fdad0ce2e4cb541f90ff248f46fa4b2d17423b44d9bb398c181f84ed92acc7",
+        bytes: 4_109_054,
+    },
+    Download {
+        file: "ms-Iran-123002201.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002201/part-00193-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "1e8d37efd44196c745f86c93c5afeef8d364e136196a0bf95ea83dd899f1d942",
+        bytes: 368_707,
+    },
+    Download {
+        file: "ms-Iran-123002203.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002203/part-00050-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "9628c63bd4b316caf09becc52aa7742542ac5df501d660cd58e2932df8d1b2fc",
+        bytes: 61_943,
+    },
+    Download {
+        file: "ms-Iran-123002211.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002211/part-00075-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "e10f2bee22321fe5533f727c1868c429bd0b8f0ce4aeea10d3adbd95c0370b97",
+        bytes: 744_785,
+    },
+    Download {
+        file: "ms-Iran-123002221.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002221/part-00188-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "352b0212b6da503f45b014edfccf0d705df425988dcfdacf0e07ff82c336c11a",
+        bytes: 113_052,
+    },
+    Download {
+        file: "ms-Iran-123002230.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002230/part-00051-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "2723ee8923982e2b0188f445eb9d3c2c2014a3b7e03a5e71687280ba1eaa2d4c",
+        bytes: 6_672,
+    },
+    Download {
+        file: "ms-Iran-123002231.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002231/part-00109-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "30b467ccfa01317904b92144e3dfb8df3df7c351fb05171d703e14ece32e1dfb",
+        bytes: 19_119,
+    },
+    Download {
+        file: "ms-Iran-123002300.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002300/part-00018-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "5ba96d8f6c796cb3b9a98ccab04742686592d9e03c0ef43793021fe1f4b6c839",
+        bytes: 9_008_479,
+    },
+    Download {
+        file: "ms-Iran-123002301.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002301/part-00151-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "abb8ac4cf56894b5c6723c3bbacdb0e88ebe0ad82c030533d970d5bab8dd6c83",
+        bytes: 3_289_850,
+    },
+    Download {
+        file: "ms-Iran-123002302.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002302/part-00030-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "a1c952fd9f4a145b47c24a608cebdece34571e884c6a396448a09685941f0c8e",
+        bytes: 192_325,
+    },
+    Download {
+        file: "ms-Iran-123002303.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002303/part-00099-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "774ea8d714b2430e5a1cfa4c16e6aa24428e5813df7cee0b97eb8e19ce993ca7",
+        bytes: 95_011,
+    },
+    Download {
+        file: "ms-Iran-123002311.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002311/part-00114-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "870ec8cca00225abc8b3b1824380725dde100615717f2e2b4f3c615cc347abe5",
+        bytes: 3_014_331,
+    },
+    Download {
+        file: "ms-Iran-123002313.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123002313/part-00022-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "1019fe216b89c7c371e634e128459c5ce30b7c57845d3e6f845a1abccc093e1a",
+        bytes: 2_864,
+    },
+    Download {
+        file: "ms-Iran-123003002.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003002/part-00025-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "fe60b09a08be3e3ca498929ba24f28990a093fb4bfe72b44c7485fd0d4141f46",
+        bytes: 73_350_898,
+    },
+    Download {
+        file: "ms-Iran-123003003.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003003/part-00021-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "e6d9187e189664988daf0d7693028645051587f0b9039953b6e7e3383c49598c",
+        bytes: 55_560_327,
+    },
+    Download {
+        file: "ms-Iran-123003020.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003020/part-00126-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "b93295e5a9d48668748617a910253715634973c2f2a1092cd32fa46eea5d0a14",
+        bytes: 2_951_893,
+    },
+    Download {
+        file: "ms-Iran-123003021.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003021/part-00172-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "e8b856487f021942980a429ea9fdfc3aae3059b70c546bb89e46ce8ca1e1284b",
+        bytes: 16_632_495,
+    },
+    Download {
+        file: "ms-Iran-123003022.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003022/part-00017-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "f452910fa8d659807ad1b28595f6a45bded2609f1804bbc13b6e163ed8996f4d",
+        bytes: 464,
+    },
+    Download {
+        file: "ms-Iran-123003200.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003200/part-00138-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "265d230aa9932b79fc698b884cd6ce984710ee9fb74af9528418058d6299051c",
+        bytes: 6_552,
+    },
+    Download {
+        file: "ms-Iran-123003202.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iran/quadkey=123003202/part-00065-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "71a17f5b02dad04cd460f14e2243540a168532abe61a24e834b3687ec265d0be",
+        bytes: 2_180,
+    },
+    Download {
+        file: "ms-Iraq-123000222.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123000222/part-00091-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "6495e3abff19aa3ba4de83260b67cff168592128c0067ae16ef300b01f624187",
+        bytes: 77_190,
+    },
+    Download {
+        file: "ms-Iraq-123002021.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123002021/part-00088-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "11beecf2a588f374d605d2dd36bf9d221f7b768bf3b465d0f08cb7d391793691",
+        bytes: 3_765,
+    },
+    Download {
+        file: "ms-Iraq-123002023.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123002023/part-00181-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "e93e0e44edc9967be2e45497d15436e2768b066d0d23e96f3e61d93c27409062",
+        bytes: 210,
+    },
+    Download {
+        file: "ms-Iraq-123002203.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123002203/part-00045-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "06fe0ffcf0c3d581c8ee6b409b99aa1d85562f6736f7552a0969fadb78838366",
+        bytes: 142_596,
+    },
+    Download {
+        file: "ms-Iraq-123002221.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123002221/part-00126-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "ed7991b5c25f71c03aadc70de9361f34dbae3e83e54bb907cbf57e0d4a7d3c61",
+        bytes: 1_786_566,
+    },
+    Download {
+        file: "ms-Iraq-123002230.csv.gz",
+        url: "https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=Iraq/quadkey=123002230/part-00068-4feead82-d499-422b-94cb-c036c212127a.c000.csv.gz",
+        sha256: "f7a9e4e943f4836bef4c06453037c06289246cd7d2ecdff446e52704fb745e91",
+        bytes: 18_080,
+    },
+];
+/// What making only the buildings downloads: the extracts not in `assets/source/roads`, the Microsoft footprints not
+/// in `assets/source/scenery`.
+pub fn buildings_download(assets: &Path) -> u64 {
+    let (roads, ms) = (assets.join("source/roads"), assets.join(MS_DIR));
+    let osm = [IRAN_OSM, IRAQ_OSM].into_iter().filter(|d| !thirdparty::file_done(&roads, d));
+    osm.chain(MS.iter().copied().filter(|d| !thirdparty::file_done(&ms, d))).map(|d| d.bytes).sum()
+}
 /// The target areas' roads, each its own layer (lon / lat box): the full-detail cells.
 pub const ROAD_AREAS: [(&str, [f64; 4]); 3] =
     [("tabriz", [45.0, 37.0, 47.0, 39.0]), ("west", [46.0, 33.0, 50.0, 35.0]), ("tehran", [50.0, 32.0, 52.0, 36.0])];
@@ -364,11 +696,18 @@ pub fn stamp() -> serde_json::Value {
         "roads": ROAD_AREAS.map(|a| a.0) })
 }
 
-/// The tree in `out` was built from what [`stamp`] says.
+/// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says.
 pub fn built(out: &Path) -> bool {
-    let m: serde_json::Value =
-        std::fs::read(out.join("meta.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    m["built_from"] == stamp()
+    ground_built(out) && json_at(&out.join(BUILDINGS).join("manifest.json"))["made_from"] == buildings_stamp()
+}
+
+/// The tree's ground in `out` (heights, colour, roads) was built from what [`stamp`] says.
+pub fn ground_built(out: &Path) -> bool {
+    json_at(&out.join("meta.json"))["built_from"] == stamp()
+}
+
+fn json_at(p: &Path) -> serde_json::Value {
+    std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
 /// The files the step downloads and keeps under `assets` (setup's "also the downloads" removes them): the WorldCover
@@ -404,9 +743,10 @@ pub fn own_sources(assets: &Path) -> Vec<PathBuf> {
             v.extend(own.into_iter().map(|n| dem.join(n)));
         }
     }
-    for d in [IRAN_OSM, IRAQ_OSM] {
+    let files = [IRAN_OSM, IRAQ_OSM].map(|d| (d, "source/roads")).into_iter().chain(MS.iter().map(|&d| (d, MS_DIR)));
+    for (d, dir) in files {
         for x in ["", ".ok", ".part"] {
-            v.push(assets.join("source/roads").join(format!("{}{x}", d.file)));
+            v.push(assets.join(dir).join(format!("{}{x}", d.file)));
         }
     }
     v.retain(|p| p.exists());
@@ -490,12 +830,23 @@ fn write_meta(f: &Frame, out: &Path) -> Result<()> {
 /// `iaf-sim terrain-iran`: see the module doc. Up to date (nothing read, nothing fetched) when `meta.json` was built
 /// from the same [`stamp`]; else resumable (finished units are marked in `<out>/.work`, removed at the end).
 pub fn terrain(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
-    let t0 = std::time::Instant::now();
     let out = assets.join(THEATRE);
     if built(&out) {
         log!(pr, "{}: up to date", out.display());
         return Ok(());
     }
+    if ground_built(&out) {
+        log!(pr, "{}: the ground is up to date", out.display());
+    } else {
+        ground(assets, threads, pr, cancel)?;
+    }
+    buildings(assets, pr, cancel)
+}
+
+/// The ground: heights, colour and roads (`terrain`).
+fn ground(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    let t0 = std::time::Instant::now();
+    let out = assets.join(THEATRE);
     let f = Frame::new(BOX)?;
     let work = out.join(".work");
     std::fs::create_dir_all(&work)?;
@@ -651,6 +1002,155 @@ fn dir_bytes(p: &Path) -> u64 {
         .sum()
 }
 
+/// The buildings' folder in the tree: the target areas' buildings (`buildings`).
+pub const BUILDINGS: &str = "scenery";
+/// The buildings' rules: raised by a change that must make them again (part of `buildings_stamp`).
+const BUILDINGS_VERSION: u32 = 2;
+
+/// What the buildings are made from (their `manifest.json` "made_from"): their rules, the scenery's generator, the
+/// extracts, the Microsoft footprints and the areas. Nothing of the machine: buildings made elsewhere and copied in are
+/// up to date here.
+pub fn buildings_stamp() -> serde_json::Value {
+    serde_json::json!({ "version": BUILDINGS_VERSION, "generator": scenery::GENERATOR,
+        "osm": [IRAN_OSM.sha256, IRAQ_OSM.sha256], "ms": MS.iter().map(|d| d.sha256).collect::<Vec<_>>(),
+        "areas": ROAD_AREAS.map(|a| a.0) })
+}
+
+/// The target areas' buildings (modern-iaf/docs/scenery.md §10): OpenStreetMap's, then Microsoft's footprints where
+/// OpenStreetMap has none, by the theatre's scenery code (`scenery::build_cell`), one cell per level-1 node in today's
+/// frame (`converted/terrain/israel/scenery`'s keys, so a key may be negative: north of today's theatre), into
+/// `scenery/L1/s_<i>_<j>.bin` with their list in `scenery/theatre.json` ("israel", as the theatre's own). GHS-BUILT-H
+/// has no tile here and Microsoft's footprints over Iran and Iraq carry no height, so a building without a height or
+/// levels tag takes `scenery::default_height`. Its roof and walls take the tree's colour under it (32 m, else 64 m).
+/// The OpenStreetMap trees mapped one by one come with them; no canopy.
+fn buildings(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    let t0 = std::time::Instant::now();
+    let tree = assets.join(THEATRE);
+    let out = tree.join(BUILDINGS);
+    if out.exists() {
+        std::fs::remove_dir_all(&out)?;
+    }
+    std::fs::create_dir_all(out.join("L1"))?;
+    let work = out.join(".work");
+    std::fs::create_dir_all(&work)?;
+    let roads_src = assets.join("source/roads");
+    thirdparty::fetch_files(&[IRAN_OSM, IRAQ_OSM], &roads_src, pr, cancel)?;
+    let ms_src = assets.join(MS_DIR);
+    thirdparty::fetch_files(&MS, &ms_src, pr, cancel)?;
+    let files: Vec<PathBuf> = [roads_src.join(IRAN_OSM.file), roads_src.join(IRAQ_OSM.file)]
+        .into_iter()
+        .chain(MS.iter().map(|d| ms_src.join(d.file)))
+        .collect();
+    // Built in today's frame moved north by whole level-1 nodes to the tree's north edge (every key positive), written
+    // in today's.
+    let today = super::BOX;
+    let span = 2048.0;
+    let dj = -((BOX[3] - today[3]) / span).ceil() as i64;
+    let own = iaf_avionics::frame::Frame {
+        x_shift: today[0],
+        y_shift: today[3] - dj as f64 * span,
+        m_per_unit: 1.0,
+        node_pixels: 1024.0,
+    };
+    let di = 0;
+    let mut keys = BTreeSet::new();
+    for (_, g) in ROAD_AREAS {
+        let c = [[g[0], g[1]], [g[2], g[1]], [g[0], g[3]], [g[2], g[3]], [(g[0] + g[2]) / 2.0, g[1]]].map(|p| {
+            let u = utm36n(p[0], p[1]);
+            own.units(u[0], u[1])
+        });
+        let (lo, hi) = c.iter().fold(([f64::MAX; 2], [f64::MIN; 2]), |(lo, hi), p| {
+            ([lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])])
+        });
+        for i in (lo[0] / span).floor() as u32..=(hi[0] / span) as u32 {
+            for j in (lo[1] / span).floor() as u32..=(hi[1] / span) as u32 {
+                keys.insert((i, j));
+            }
+        }
+    }
+    let keys: Vec<(u32, u32)> = keys.into_iter().collect();
+    log!(pr, "buildings: {} level-1 nodes over the target areas", keys.len());
+    let kinds = scenery::Kinds { buildings: false, trees: false };
+    let src = scenery::sources(own, &keys, kinds, &files, &work, pr, cancel)?;
+    let geos: std::collections::HashMap<(u32, u32), [f64; 4]> = keys.iter().copied().zip(src.node_geos).collect();
+    let blocks = scenery::Blocks { nodes: &src.nodes, geos: &geos, chm: None, work: &work, out: &out };
+    let open = |_: [f64; 2]| true;
+    let none = |_: [f64; 2]| None;
+    let warp = |lon: f64, lat: f64| src.warp.at(lon, lat);
+    // The roofs' and walls' colour: the tree's colour node under the footprint, 32 m where there is one, else 64 m.
+    let f = Frame::new(BOX)?;
+    let colour = |p: [f64; 2]| -> Option<(u32, u32, u32)> {
+        let t = [p[0] - f.e0, f.n1 - p[1]];
+        [LEVEL - 1, LEVEL]
+            .into_iter()
+            .map(|l| (l, (t[0] / f64::from(NODE_PIXELS << l)) as u32, (t[1] / f64::from(NODE_PIXELS << l)) as u32))
+            .find(|k| tree.join(format!("L{}/c_{}_{}.jpg", k.0, k.1, k.2)).is_file())
+    };
+    let cells = |images: &mut std::collections::HashMap<(u32, u32, u32), Option<RgbImage>>,
+                 node: scenery::NodeIn|
+     -> Result<(iaf_avionics::scenery::Cell, iaf_avionics::scenery::Cell)> {
+        for b in node.osm.iter().chain(&node.ms) {
+            if let Some(k) = colour(scenery::centroid(&b.pts)) {
+                images.entry(k).or_insert_with(|| {
+                    image::open(tree.join(format!("L{}/c_{}_{}.jpg", k.0, k.1, k.2))).ok().map(|m| m.to_rgb8())
+                });
+            }
+        }
+        let roof = |pts: &[[f64; 2]]| {
+            let Some(k) = colour(scenery::centroid(pts)) else { return ([0; 3], [0; 3]) };
+            let Some(Some(img)) = images.get(&k) else { return ([0; 3], [0; 3]) };
+            let px = f64::from(1u32 << k.0);
+            let o = [f.e0 + f64::from(k.1 * (NODE_PIXELS << k.0)), f.n1 - f64::from(k.2 * (NODE_PIXELS << k.0))];
+            let q: Vec<[f64; 2]> = pts.iter().map(|p| [(p[0] - o[0]) / px, (o[1] - p[1]) / px]).collect();
+            // The walls: the ring one texel wide around the footprint (the theatre's is 2 m of its 2 m photo).
+            (scenery::median_ring(img, &q, 1.0), scenery::median_inside(img, &q))
+        };
+        let env = scenery::Env { open: &open, clears: &[], built_height: &none, roof: &roof, warp: &warp };
+        Ok((scenery::build_cell(&node, &env), iaf_avionics::scenery::Cell::default()))
+    };
+    let written = scenery::write_blocks(&blocks, |_| scenery::THEATRE_CANOPY_STEP, cells, pr, cancel)?;
+    // Today's keys.
+    let (mut list, mut count, mut osm, mut trees) = (Vec::new(), 0, 0, 0);
+    for (k, nb, no, nt, _, _) in written {
+        if nb + nt == 0 {
+            continue;
+        }
+        let (i, j) = (i64::from(k.0) + di, i64::from(k.1) + dj);
+        let l1 = out.join("L1");
+        std::fs::rename(l1.join(format!("s_{}_{}.bin", k.0, k.1)), l1.join(format!("s_{i}_{j}.bin.new")))?;
+        list.push([i, j]);
+        (count, osm, trees) = (count + nb, osm + no, trees + nt);
+    }
+    // Renamed in two passes: a key of one frame may be another's.
+    for [i, j] in &list {
+        let l1 = out.join("L1");
+        std::fs::rename(l1.join(format!("s_{i}_{j}.bin.new")), l1.join(format!("s_{i}_{j}.bin")))?;
+    }
+    std::fs::write(out.join("theatre.json"), serde_json::to_string(&serde_json::json!({ "israel": list }))? + "\n")?;
+    let _ = std::fs::remove_dir_all(&work);
+    let manifest = serde_json::json!({
+        "name": "scenery",
+        "made_from": buildings_stamp(),
+        "frame": "EPSG:32636",
+        "attribution": ["© OpenStreetMap contributors (openstreetmap.org/copyright), Geofabrik extracts of 2026-01-01 (Iran, Iraq)",
+            "Microsoft Global ML Building Footprints (CDLA-Permissive-2.0), github.com/microsoft/GlobalMLBuildingFootprints"],
+        "licence": "OpenStreetMap: ODbL 1.0; Microsoft footprints: CDLA-Permissive-2.0",
+        "cells": list.len(),
+        "buildings": count,
+        "osm": osm,
+        "trees": trees,
+    });
+    std::fs::write(out.join("manifest.json"), serde_json::to_string(&manifest)? + "\n")?;
+    log!(
+        pr,
+        "buildings: {} cells, {count} buildings ({osm} from OpenStreetMap) and {trees} mapped trees in {}: {:.0} MB",
+        list.len(),
+        crate::progress::duration(t0.elapsed()),
+        dir_bytes(&out) as f64 / 1e6
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -702,12 +1202,28 @@ mod tests {
         assert_eq!(s.dem[&(40, 32)], Tier::Coarse);
     }
 
+    /// The tree is built with its buildings; a tree built before them keeps its ground (only they are made).
+    #[test]
+    fn built_needs_the_buildings() {
+        let dir = std::env::temp_dir().join(format!("iaf-iran-built-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join(BUILDINGS)).unwrap();
+        std::fs::write(dir.join("meta.json"), serde_json::json!({ "built_from": stamp() }).to_string()).unwrap();
+        assert!(ground_built(&dir) && !built(&dir));
+        let m = serde_json::json!({ "made_from": buildings_stamp() });
+        std::fs::write(dir.join(BUILDINGS).join("manifest.json"), m.to_string()).unwrap();
+        assert!(built(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn the_stamp_holds_nothing_of_the_machine() {
         let a = stamp().to_string();
         assert_eq!(a, stamp().to_string());
         assert_eq!(glo90(&dem_tile(38, 46)), "Copernicus_DSM_COG_30_N38_00_E046_00_DEM");
         assert!(extract(Path::new("c"), "N34E046", 1).to_string_lossy().ends_with("N34E046_S2RGBNIR_iran40m.tif"));
+        // `scenery::sources` reads a file as Microsoft's by its `ms-` name; the theatre's own are other regions'.
+        assert!(MS.iter().all(|d| d.file.starts_with("ms-Ir") && d.url.contains(&d.file[3..7])));
     }
 
     /// The sim's own UTM 36N formula against GDAL's out to 53° E (20° from the zone's meridian); skipped without

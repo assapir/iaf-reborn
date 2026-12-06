@@ -8,10 +8,13 @@
 #     --log-file <temp> --resolution 2560x1440 --path modern-iaf -s ../modern-iaf/tests/_epic_fury_showcase.gd
 extends "res://tests/_promo_movie.gd"
 
-## name: [UTM 36N east, north (m), height above the ground (m), heading (grid deg), hour, formation, camera]. Cameras:
+## name: [UTM 36N east, north (m), height above the ground (m), heading (grid deg), hour, formation, camera, and
+## optionally the date "YYYY-MM-DD": its sun and its snow (time_of_day.gd snow_line)]. Cameras:
 ## "sun" (behind the flight, looking at it toward the low sun), "side" (abeam on the sun's side, long lens),
-## "side_low" (abeam, a little behind and above), "ahead" (ahead of the flight and above it, looking back the way it
-## came), "cockpit" (the lead's, the head turned left).
+## "side_low" (abeam, a little behind and above), "close" (on the sun's side, near and ahead: the echelon fills the
+## frame, each jet clear of the next), "above" (on the sun's side and above, looking down at the flight and the
+## ground beyond it), "ahead" (ahead of the flight and above it, looking back the way it came), "cockpit" (the lead's,
+## the head turned left).
 const SHOTS := {
 	"zagros_morning": [1785344, 3873280, 2000, 110, 6.4, "echelon_right", "sun"],
 	"zagros_cockpit": [1785344, 3873280, 1800, 120, 6.6, "echelon_left", "cockpit"],
@@ -19,6 +22,15 @@ const SHOTS := {
 	"kermanshah_valley": [1836544, 3865600, 700, 155, 8.0, "echelon_right", "side_low"],
 	"border_high": [770000, 3520000, 8500, 80, 9.5, "fingertip", "ahead"],
 	"echelon_side": [1800000, 3860000, 1500, 300, 16.0, "echelon_right", "side"],
+	"zagros_snow": [1812000, 3895000, 1800, 75, 7.3, "echelon_left", "side", "2026-04-05"],
+	"zagros_snow_sun": [1805000, 3893000, 1800, 80, 7.0, "echelon_right", "sun", "2026-03-05"],
+	"kermanshah_town": [1799160, 3888669, 500, 120, 9.0, "fingertip", "side_low", "2026-03-05"],
+	"tehran_night": [2159756, 4108045, 1200, 90, 19.5, "echelon_right", "side_low", "2026-03-05"],
+	# Alvand (3,574 m) 14 km north-east of the flight over the Tuyserkan valley, in the late afternoon sun: the camera
+	# on the flight's sunny south-west side looks at the range. April: snow on the crests only.
+	"alvand_side": [1918596, 3935108, 1300, 306, 17.6, "echelon_left", "side", "2026-04-05"],
+	"alvand_close": [1918596, 3935108, 1300, 306, 17.6, "echelon_left", "close", "2026-04-05"],
+	"alvand_above": [1918596, 3935108, 1300, 306, 17.6, "echelon_right", "above", "2026-04-05"],
 }
 
 
@@ -71,6 +83,15 @@ func _adirs() -> void:
 
 func _shot(shot: String, d: Array, out: String) -> void:
 	var at := Vector3(d[0], d[1], 0)
+	var date := (String(d[7]) if d.size() > 7 else "").split("-")
+	TimeOfDay.year = int(date[0]) if date.size() == 3 else 0
+	if date.size() == 3:
+		TimeOfDay.day = IafFreeCombat.day_of_year(TimeOfDay.year, int(date[1]), int(date[2]))
+		TimeOfDay.utc_offset = IafFreeCombat.utc_offset(TimeOfDay.year, int(date[1]), int(date[2]))
+	else:
+		TimeOfDay.day = TimeOfDay.DAY
+		TimeOfDay.utc_offset = TimeOfDay.UTC_OFFSET
+	RenderingServer.global_shader_parameter_set("terrain_snow_line", TimeOfDay.snow_line())
 	_hour(d[4])
 	_view(false)
 	_hold_agl = -1.0  # a low shot's stick hold off again
@@ -138,11 +159,15 @@ func _camera(jets: Array, kind: String, heading: float) -> Array:
 			# Behind the flight from the sun, a little to its right and below: the jets against the low sun.
 			var eye: Vector3 = mid - flat * 260.0 + fr[1] * 40.0 + Vector3(0, 0, -12.0)
 			return [eye, mid + Vector3(0, 0, 14.0), 30.0]
-		"side", "side_low":  # abeam on the sun's side (the jets lit); low: farther, above, a wider lens
+		"side", "side_low", "close", "above":  # abeam on the sun's side (the jets lit); low: farther, above, wider
 			var sun := _to_sun()
 			var s: Vector3 = fr[1] * signf(fr[1].dot(Vector3(sun.x, sun.y, 0)))
+			if kind == "close":
+				return [mid + s * 90.0 + fr[0] * 70.0 + Vector3(0, 0, 10.0), mid, 30.0]
+			if kind == "above":
+				return [mid + s * 120.0 + fr[0] * 20.0 + Vector3(0, 0, 38.0), mid, 34.0]
 			if kind == "side_low":
 				return [mid + s * 230.0 - fr[0] * 40.0 + Vector3(0, 0, 45.0), mid, 32.0]
-			return [mid + s * 160.0 + fr[0] * 25.0 + Vector3(0, 0, 6.0), mid, 22.0]
+			return [mid + s * 150.0 + fr[0] * 60.0 + Vector3(0, 0, 8.0), mid, 22.0]
 		_:  # "ahead": the flight coming at the camera, the ground behind it to the horizon (the horizon high in the picture)
 			return [mid + fr[0] * 220.0 + fr[1] * 40.0 + Vector3(0, 0, 18.0), mid + Vector3(0, 0, 4.0), 30.0]

@@ -549,6 +549,7 @@ func _add_node(n: Vector3i) -> MeshInstance3D:
 	mat.set_shader_parameter("node_m", _span_m(n.z))
 	# Skirt: deep enough to cover the height difference to a coarser neighbour's edge.
 	mat.set_shader_parameter("skirt", 10.0 + 0.5 * _span_m(n.z) / _quads(n.z))
+	mat.set_shader_parameter("quads", float(_quads(n.z)))
 	# The part of the node inside the theatre (levels 7+ overhang its east / south edge).
 	var s := _span(n.z)
 	mat.set_shader_parameter(

@@ -3,6 +3,16 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
+  "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
+  [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
+  relief; on the 32 m and 64 m colour the slopes are darker, greyer rock and the near ground has patches, grain and
+  gullies; a dated flight in winter (a mission's `date`, a Scramble) has snow above a line by month (2,400 m in
+  March); the target areas have 2,621,920 buildings with their city lights at night: OpenStreetMap's 275,590, and
+  Microsoft's footprints where OpenStreetMap has none (Tehran 30 % → 94 % of its streets built up, Hamadan 7 % → 99 %). The lights
+  cost about 1 ms of GPU time over Tehran at night (Tel Aviv 1.3–3.8 ms). GPU time on the
+  Iris Xe laptop at 2560 × 1440, every setting on: up to 1.1 ms more over the map (3–4 % of a frame), none over the theatre. 32 m colour along the whole route is costed, not
+  built (terrain.md §19.5: +10.9 GB download, +0.29 GB on disk).
 - **The Epic Fury map: Jordan, Iraq and Iran (2026-12-06, the user on the campaign plan's option E: "Yes, bring full
   cost for all options", then "yes" to its download list; [terrain.md](terrain.md) §18):** an optional setup step
   (`iaf-sim terrain-iran`, off in the wizard until ticked) builds a second ground tree east of the theatre in its UTM
@@ -1722,8 +1732,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   from the start (the origin re-base job); the sun and the moon stand where they stand over Israel (`time_of_day.gd`
   LAT / LON), 66 minutes late over Tehran (inferred: 16.5° of longitude); Lake Urmia and the Caspian are land in the surface types
   (`terraintype.dat` covers the theatre only), and the Caspian's open sea, where WorldCover has no tile, is one flat
-  colour; the moving map and the briefing map show no ground east of the theatre; east of it there are no buildings or trees,
-  so a town flown low shows its street grid on bare ground; the map's roads are drawn by Roads
+  colour; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
+  and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
+  a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; the map's roads are drawn by Roads
   Detailed, but its main roads are not in the theatre's `main.bin`, which the
   convoys' routes and the queries up to secondary roads read (`IafRoads.add_dir`). Not started.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn

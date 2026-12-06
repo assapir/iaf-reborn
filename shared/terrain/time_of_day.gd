@@ -21,6 +21,21 @@ const DAY := 79
 static var year := 0
 static var day := DAY
 static var utc_offset := UTC_OFFSET
+## The snow line (m) by month (Modern IAF's Zagros, modern-iaf/docs/terrain.md §19.3: inferred from the snow-cover
+## studies cited there); none from June to November. Only a flight with a date (year > 0: a mission's `date`, a
+## Scramble's) has snow; one without (the equinox's sun alone) has none.
+const SNOW_LINE := [2000.0, 2100.0, 2400.0, 2900.0, 3400.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2300.0]
+const NO_SNOW := 100000.0
+
+
+## The snow line (m) of the flight's date (terrain.gdshader's terrain_snow_line), NO_SNOW without one or in summer.
+static func snow_line() -> float:
+	if year <= 0:
+		return NO_SNOW
+	var m: float = SNOW_LINE[IafFreeCombat.month_day(year, day).x - 1]
+	return m if m > 0.0 else NO_SNOW
+
+
 ## Modern IAF: night (the gradient sky in OWN_ROWS' twilight colours, the moon, the stars, the lights, the cockpit's
 ## night) once the sun is below the horizon (°): the Atmospheric sky's own twilight is one flat brown.
 const NIGHT_ELEV := 0.0

@@ -20,6 +20,8 @@ uniform float uv_scale = 1.0;
 // Node side (m), skirt depth (m), and the part of the node inside the theatre (node UV).
 uniform float node_m = 1271.0;
 uniform float skirt = 20.0;
+// Quads per node side (terrain.gd _quads): fewer than its height texels on a far node.
+uniform float quads = 1024.0;
 uniform vec2 valid_uv = vec2(1.0);
 // The generated sea colour in the imagery (open water only, not the Dead Sea / lakes).
 uniform vec3 sea_colour = vec3(0.035, 0.059, 0.302);
@@ -137,6 +139,8 @@ float height_at(vec2 t) {
 	return (raw - sea_level_raw) / height_scale * units_to_metres;
 }
 
+#include "res://shared/terrain/far_ground.gdshaderinc"
+
 // sea_colour is in sRGB, the sampled colour linear: compared in sRGB (as in fragment()).
 bool is_open_sea(vec2 uv) {
 	vec3 c = pow(textureLod(colour_tex, uv, 3.0).rgb, vec3(1.0 / 2.2));
@@ -148,6 +152,7 @@ void vertex() {
 	vec2 uv = min(UV, valid_uv);
 	VERTEX.xz = (uv - 0.5) * node_m;
 	vec2 t = h_origin + uv * h_span;
+	v_ht = t;
 	vec2 cuv = uv_origin + uv * uv_scale;
 	// The data surface everywhere, sea included (the original draws it and places ships on it:
 	// bathymetry off Israel, the flat -557 m plane over Egypt west of Suez); open sea is only
@@ -600,6 +605,7 @@ vec3 road_paint(vec3 c, vec2 xz, vec2 wdx, vec2 wdy, vec2 muv, float fpx, float 
 
 void fragment() {
 	ALBEDO = texture(colour_tex, UV).rgb;
+	far_relief(NORMAL, VIEW_MATRIX, sea);
 	vec3 n_geo = NORMAL;
 	// Screen derivatives taken here, outside any branch that varies per pixel (they are undefined inside one).
 	vec2 wdx = dFdx(world_xz);
@@ -742,6 +748,8 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.1;
+	far_ground(ALBEDO, NORMAL, ROUGHNESS, n_geo, world_xz, wdx, wdy, elev, max(sea, wm), max(max(sea, wm), tf), VIEW_MATRIX,
+			INV_VIEW_MATRIX);
 	// Roads (Preferences "Roads"): within 1.5 km, fading where the 2 m mask under-samples (pixels over 3–6 m) and where
 	// the imagery resolves the road itself (its texel under ≈ 0.25–0.6 of the width). The mask is read only there (read
 	// everywhere, the 2048² texture without mipmaps cost the far ground's cache): one tap rejects the pixels off the

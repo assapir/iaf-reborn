@@ -260,7 +260,10 @@ organisations in charge of the Copernicus programme by law or by delegation do n
 the Copernicus WorldDEM-30". They are also in the theatre's `meta.json` (`attribution`, `notice`) and modern-iaf/docs/terrain.md §5.
 The sim's scenery, roads and inland water (`iaf-sim scenery`, `iaf-sim airbases`; modern-iaf/docs/scenery.md) come from
 the same downloads as the original game's scenery above (OpenStreetMap, Microsoft's footprints, GHS-BUILT-H, ETH's
-canopy), with the same credit lines in their manifests' `attribution`.
+canopy), with the same credit lines in their manifests' `attribution`. The Epic Fury map's buildings (`iaf-sim terrain-iran`,
+modern-iaf/docs/scenery.md §10) come from Geofabrik's Iran and Iraq extracts of OpenStreetMap (ODbL 1.0[^osm]) and
+Microsoft's footprints over Iran and Iraq (CDLA Permissive 2.0[^ms]): the sim's Attributions and Credits page name
+both (`shared/credits.json` `sim`), and the map's `scenery/manifest.json` holds both lines in `attribution`.
 
 The sim's flight data (`crates/iaf-tools/src/sim_fm0.rs`, modern-iaf/docs/flight-model.md) comes from NASA TP-1538[^tp1538], a
 work of the U.S. Government (public domain; no credit required, named anyway), and from the public figures with their

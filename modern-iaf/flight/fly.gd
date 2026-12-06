@@ -39,11 +39,20 @@ static func prepare(id: int) -> bool:
 	if unit != "" and unit != Settings.sim_jet:
 		Settings.sim_jet = unit
 		Settings.save()
-	arm(m, Settings.load_json("res://data/missions/%s.json" % name))
+	var readable := Settings.load_json("res://data/missions/%s.json" % name)
+	arm(m, readable)
 	Settings.mission_files_override = [{"name": name, "data": m}]
-	TimeOfDay.year = 0  # a mission has an hour, no date (Scramble's start sets its own)
-	TimeOfDay.day = TimeOfDay.DAY
-	TimeOfDay.utc_offset = TimeOfDay.UTC_OFFSET
+	# A mission has an hour; its date (`date`, "YYYY-MM-DD") only when it sets one: the sun's day, Israel's clock and
+	# the snow (time_of_day.gd). Without one, the equinox's sun and no date (Scramble's start sets its own).
+	var date := String(readable.get("date", "")).split("-")
+	if date.size() == 3:
+		TimeOfDay.year = int(date[0])
+		TimeOfDay.day = IafFreeCombat.day_of_year(TimeOfDay.year, int(date[1]), int(date[2]))
+		TimeOfDay.utc_offset = IafFreeCombat.utc_offset(TimeOfDay.year, int(date[1]), int(date[2]))
+	else:
+		TimeOfDay.year = 0
+		TimeOfDay.day = TimeOfDay.DAY
+		TimeOfDay.utc_offset = TimeOfDay.UTC_OFFSET
 	Settings.mission_id = id
 	Settings.flown_sortie = 0
 	return true

@@ -155,34 +155,49 @@ fn points(p: &[[f32; 3]], c: &[[f32; 4]]) -> Points {
     )
 }
 
+/// The cell files under `dir` by block: the scenery's (`L1`) and the city lights' own where the scenery stops
+/// (`lights/L1`, `iaf-scenery lights`).
+fn index(dir: &std::path::Path, blocks: &mut HashMap<(i64, i64), Vec<CellFile>>) {
+    for (sub, salt) in [("L1", 0u32), ("lights/L1", 0x5bd1_e995)] {
+        for e in std::fs::read_dir(dir.join(sub)).into_iter().flatten().flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let ij = name.strip_prefix("s_").and_then(|n| n.strip_suffix(".bin")).and_then(|n| n.split_once('_'));
+            if let Some((Ok(i), Ok(j))) = ij.map(|(i, j)| (i.parse::<i64>(), j.parse::<i64>())) {
+                let seed = (i as u32).wrapping_mul(7919) ^ j as u32 ^ salt;
+                blocks.entry((i.div_euclid(BLOCK), j.div_euclid(BLOCK))).or_default().push((e.path(), seed));
+            }
+        }
+    }
+}
+
 #[derive(GodotClass)]
 #[class(base = RefCounted, init)]
 pub struct IafCityLights {}
 
 #[godot_api]
 impl IafCityLights {
-    /// Indexes the cell files under `dir` (`assets/converted/scenery`) by block: the scenery's (`L1`) and the city
-    /// lights' own where the scenery stops (`lights/L1`, `iaf-scenery lights`); the number of blocks.
+    /// Indexes the cell files under `dir` (`assets/converted/scenery`) by block (`index`); the number of blocks.
     #[func]
     fn open(dir: GString) -> i64 {
-        let dir = PathBuf::from(dir.to_string());
         let mut blocks: HashMap<(i64, i64), Vec<CellFile>> = HashMap::new();
-        for (sub, salt) in [("L1", 0u32), ("lights/L1", 0x5bd1_e995)] {
-            for e in std::fs::read_dir(dir.join(sub)).into_iter().flatten().flatten() {
-                let name = e.file_name().to_string_lossy().into_owned();
-                let ij = name.strip_prefix("s_").and_then(|n| n.strip_suffix(".bin")).and_then(|n| n.split_once('_'));
-                if let Some((Ok(i), Ok(j))) = ij.map(|(i, j)| (i.parse::<i64>(), j.parse::<i64>())) {
-                    let seed = (i as u32).wrapping_mul(7919) ^ j as u32 ^ salt;
-                    blocks.entry((i.div_euclid(BLOCK), j.div_euclid(BLOCK))).or_default().push((e.path(), seed));
-                }
-            }
-        }
+        index(&PathBuf::from(dir.to_string()), &mut blocks);
         let n = blocks.len() as i64;
         *STATE.lock().unwrap() = State { blocks };
         MADE.lock().unwrap().clear();
         *GLOW.lock().unwrap() = None;
         GLOW_ASKED.store(false, Ordering::Relaxed);
         n
+    }
+
+    /// Indexes a scenery folder beside the one `open` read, in its frame and keys (Modern IAF's Epic Fury map:
+    /// `converted/terrain/iran/scenery`); the number of blocks now. Its blocks are made from now on.
+    #[func]
+    fn add_dir(dir: GString) -> i64 {
+        let mut s = STATE.lock().unwrap();
+        index(&PathBuf::from(dir.to_string()), &mut s.blocks);
+        *GLOW.lock().unwrap() = None;
+        GLOW_ASKED.store(false, Ordering::Relaxed);
+        s.blocks.len() as i64
     }
 
     /// Lamps along the lit roads too (iaf_avionics::city_lights::road_lamps; the road layer opened by `IafRoads.open`):

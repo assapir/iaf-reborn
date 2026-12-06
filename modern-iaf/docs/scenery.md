@@ -485,3 +485,67 @@ Fixed on 2026-11-08 (the "before" pictures above):
 - **The bases' buildings**: the hangars and shelters are the airbases' models' (item B2's open points).
 - **Kinds**: the sim makes both buildings and trees; one row turns both on (Settings → Graphics → "Buildings and
   trees", [front-end.md](front-end.md) §4); a choice between them is open.
+
+## 10. The Epic Fury map's buildings (2026-12-06)
+
+The target areas of the Epic Fury map ([terrain.md](terrain.md) §18: Tabriz; the west, Kermanshah, Hamadan,
+Khorramabad and Arak; Tehran, Qom, Kashan, Natanz and Isfahan) have OpenStreetMap's and Microsoft's buildings, made by
+the same code as the theatre's (`scenery::sources`, `scenery::build_cell`), in `iaf-sim terrain-iran` after its ground
+(`sim_terrain/iran.rs` `buildings`):
+
+- **Sources:** the two extracts the map's roads come from (Geofabrik's Iran and Iraq of 2026-01-01, pinned), and
+  Microsoft's Global ML Building Footprints of the 2026-02-03 release: the Iran and Iraq files of the zoom-9 tiles
+  that meet the three areas (`iran::MS`, 53 files, 290 MB, pinned by their SHA-256, kept in `assets/source/scenery/`
+  as `ms-<region>-<quadkey>.csv.gz`). Both are cut to the three areas.
+- **Merge:** the theatre's rule (`scenery::build_cell`): every OpenStreetMap building, then each Microsoft footprint
+  whose centre lies in no OpenStreetMap footprint and that crosses no road, railway or paved area.
+- **Heights:** an OpenStreetMap `height` or `building:levels` tag; else `scenery::default_height` by the footprint
+  (3 to 12 m). Microsoft's files over Iran and Iraq carry no height estimate (every `height` is −1), and GHS-BUILT-H
+  has no tile on disk here. Only the trees OpenStreetMap maps one by one stand; there is no canopy.
+- **Roofs and walls:** the map's colour under the footprint (32 m in the target areas): the roof its median inside, the
+  walls the median in a ring one texel wide around it.
+- **Frame and keys:** one cell per level-1 node of today's frame (`converted/terrain/israel/scenery`'s keys); north of
+  the theatre a key's j is negative. The cells are written to `converted/terrain/iran/scenery/L1/s_<i>_<j>.bin`, their
+  list to `scenery/theatre.json` ("israel", as the theatre's), with `manifest.json` ("made_from":
+  `iran::buildings_stamp`, machine-independent; [terrain.md](terrain.md) §18.5).
+- **In the game:** `Settings.extra_scenery_dirs()` names the folder when its `theatre.json` is there; `scenery.gd`
+  streams its cells with the theatre's (the folder kept per cell), and `city_lights.gd` indexes it beside the theatre's
+  (`IafCityLights.add_dir`), so the towns have their street lamps, lit windows and glow at night. The city lights'
+  stand-ins where footprints are sparse (the theatre's `lights/L1`, from GHS-BUILT-H) are not made: their tiles are not
+  on disk.
+
+The city lights' cost at night (21:00), Intel Iris Xe, 2560 × 1440, every setting on, `_night_sky_shot.gd`, Night
+lights Detailed against Original, GPU time per frame (6 December 2026, one run each, so about ±1 ms):
+
+| place | cockpit | outside |
+|---|---|---|
+| Tehran's west edge, 1,500 m | 25.2 → 26.3 ms (+1.1) | 27.4 → 28.2 ms (+0.8) |
+| Kermanshah, low | 26.9 → 24.7 ms (within the noise) | 27.6 → 27.4 ms (within the noise) |
+| Tel Aviv, 1,500 m (the theatre) | 30.0 → 33.8 ms (+3.8) | 32.6 → 33.8 ms (+1.3) |
+
+Measured on the build machine, 6 December 2026: 67,813 level-1 nodes over the three areas, 16,893 cells with
+2,621,920 buildings (275,590 from OpenStreetMap, 2,346,330 from Microsoft; 85,145 mapped trees), 161 MB (203 MB on a
+disk of 4 KB blocks), 3 min 50 s. Microsoft's files over the three areas hold 2,832,328 footprints; the rest fell on
+an OpenStreetMap building, a road or paved ground, or outside the cells.
+
+**How much of each town is built up** (the 200 m squares of a town's box, in UTM 36N, with at least three road points
+of OpenStreetMap, and the share of them whose cells hold at least three buildings; `scenery/L1` read back,
+6 December 2026):
+
+| town | squares with streets | OpenStreetMap only | with Microsoft's |
+|---|---|---|---|
+| Tehran (the centre and west) | 9,348 | 30 % | 94 % |
+| Hamadan | 1,161 | 7 % | 99 % |
+| Qom | 1,709 | 33 % | 33 % |
+| Arak | 1,010 | 22 % | 22 % |
+| Kermanshah | 1,521 | 20 % | 20 % |
+| Tabriz | 2,360 | 15 % | 15 % |
+| Isfahan | 5,312 | 8 % | 8 % |
+| Khorramabad | 746 | 7 % | 7 % |
+| Kashan | 1,123 | 4 % | 4 % |
+| Natanz | 44 | 0 % | 0 % |
+
+Microsoft's 2026-02-03 release holds 328 zoom-9 tiles of Iran, and the tiles over Kermanshah, Arak, Isfahan, Kashan and
+Natanz are not among them (its `dataset-links.csv`); over Tabriz, Qom and Khorramabad it has a few footprints, outside
+the towns' streets. So Tehran and Hamadan flown low are built up; the other towns show their mapped districts built
+up and the rest as a street grid on bare ground.

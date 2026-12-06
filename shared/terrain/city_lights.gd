@@ -125,6 +125,8 @@ func setup(tv: Node) -> void:
 	_tv = tv
 	name = "CityLights"
 	IafCityLights.open(Scenery.dir())
+	for d in Settings.extra_scenery_dirs():
+		ClassDB.class_call_static("IafCityLights", "add_dir", Settings.converted(d))
 	# Roads = Detailed: lamps along the lit roads too, and the road layer's blocks beyond the buildings' (_process
 	# follows a change during the flight).
 	_road_lamps = GroundRoads.wanted()

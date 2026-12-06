@@ -552,6 +552,15 @@ func own_survey_photo() -> bool:
 	return true
 
 
+## The Epic Fury map's buildings (its `scenery`, `iaf-sim terrain-iran`, modern-iaf/docs/scenery.md §10).
+func extra_scenery_dirs() -> Array:
+	return (
+		extra_theatres()
+		. map(func(t): return String(t).path_join("scenery"))
+		. filter(func(d): return has_converted(d.path_join("theatre.json")))
+	)
+
+
 ## The theatre's ground is its own photo everywhere: the scenery stands on all of it.
 func scenery_everywhere() -> bool:
 	return true

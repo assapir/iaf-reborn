@@ -139,6 +139,14 @@ terrain_warm={
 "type": "float",
 "value": 0.0
 }
+terrain_far_detail={
+"type": "float",
+"value": 1.0
+}
+terrain_snow_line={
+"type": "float",
+"value": 100000.0
+}
 terrain_patches={
 "type": "float",
 "value": 1.0

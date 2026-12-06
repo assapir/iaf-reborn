@@ -92,7 +92,7 @@ Setup downloads the Survey of Israel 2015 sheet files that are not on the disk y
   [#stp("step_sim-missions")], [The missions on the bases. Required. It waits for the air bases and for the units and weapons.], [Nothing. Seconds.],
   [#stp("step_sim-scenery")], [The buildings, the trees, the roads and the city lights at night. Without it the game flies over the photo ground alone, and the setting #scr("scenery") is greyed (@settings-graphics). It waits for the air bases.], [The buildings' data. The row shows the download size and the disk use under the step's name.],
   [#stp("step_sim-textures")], [Close-up textures for the ground, the models and the trees. Without it the game draws them with their plain surfaces.], [The ambientCG materials, about 310 MB. The row shows the sizes under the step's name.],
-  [#stp("step_sim-terrain-iran")], [The ground east of Israel along the Epic Fury route: Jordan, Iraq and Iran, the target areas at full detail and the rest coarser. Off until its box is ticked.], [The heights, the imagery and the roads of the target areas, about 15 GB, once; about 0.64 GB on the disk. The row shows the sizes under the step's name.],
+  [#stp("step_sim-terrain-iran")], [The ground east of Israel along the Epic Fury route: Jordan, Iraq and Iran, the target areas at full detail and the rest coarser. Off until its box is ticked.], [The heights, the imagery, and the roads and buildings of the target areas, about 15 GB, once; about 0.81 GB on the disk. The row shows the sizes under the step's name.],
 )
 
 Steps that do not wait for each other run at the same time. A failed step stops the steps that wait for it.

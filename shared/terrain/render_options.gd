@@ -8,6 +8,7 @@ const GroundTextures := preload("res://shared/terrain/ground_textures.gd")
 const Scenery := preload("res://shared/terrain/scenery.gd")
 const ImageryLayers := preload("res://shared/terrain/imagery_layers.gd")
 const Weather := preload("res://shared/terrain/weather.gd")
+const TimeOfDay := preload("res://shared/terrain/time_of_day.gd")
 
 ## Anti-aliasing: Settings.antialiasing -> [MSAA 3D, screen-space AA, TAA].
 const AA := {
@@ -144,6 +145,8 @@ static func apply(vp: Viewport, env: Environment) -> void:
 		or Settings.imagery_israel == "mapi2015_modern" and ImageryLayers.available("mapi2015_modern")
 	)
 	RenderingServer.global_shader_parameter_set("terrain_warm", 1.0 if warm else 0.0)
+	# Snow on the high ground on a dated flight in winter (time_of_day.gd snow_line).
+	RenderingServer.global_shader_parameter_set("terrain_snow_line", TimeOfDay.snow_line())
 	# Scenery (docs/scenery.md §3): drawn only when Scenery.wanted (terrain.gd makes the node); its wall textures are
 	# read here, at the flight's start, not at the first town.
 	if Scenery.wanted(ImageryLayers.selected()):

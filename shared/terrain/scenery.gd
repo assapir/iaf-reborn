@@ -134,6 +134,9 @@ var _last_damage := 0
 var _night_shown := false
 var _materials: Array[ShaderMaterial] = []
 var _lit_cells := 0  # the cells lit per pixel (_light_cells)
+## The cells of the scenery beside the theatre's (Settings.extra_scenery_dirs(): Modern IAF's Epic Fury map), Vector2i
+## -> their folder; the theatre's own cells are in dir(). Read by the workers, written only in _ready.
+var _cell_dirs := {}
 
 
 static func dir() -> String:
@@ -875,6 +878,12 @@ func _ready() -> void:
 			_outside = theatre_cells("outside")
 	for k in _outside:
 		_cells[k] = {"state": "wait"}
+	for d in Settings.extra_scenery_dirs():
+		var path: String = Settings.converted(d)
+		for ij in Settings.load_json(path.path_join("theatre.json")).get("israel", []):
+			var k := Vector2i(int(ij[0]), int(ij[1]))
+			_cells[k] = {"state": "wait"}
+			_cell_dirs[k] = path
 
 
 ## A cell's north-west corner (Godot x, z).
@@ -975,7 +984,9 @@ func _work() -> void:
 		var k: Vector2i = _queue.pop_front()
 		_busy[k] = true
 		_mutex.unlock()
-		var ok: bool = IafScenery.load_cell(dir().path_join("L1/s_%d_%d.bin" % [k.x, k.y]), k.x, k.y)
+		# Typed: a String argument is passed by pointer (godot-rust converts a Variant only on the main thread).
+		var path: String = _cell_dirs.get(k, dir())
+		var ok: bool = IafScenery.load_cell(path.path_join("L1/s_%d_%d.bin" % [k.x, k.y]), k.x, k.y)
 		var r = IafScenery.cell_origin(k.x, k.y) if ok else null
 		_mutex.lock()
 		_results[k] = r
