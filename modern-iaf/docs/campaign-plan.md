@@ -69,6 +69,13 @@ proposal.
 - "ToT is Time over Target? then זמ"מ is the hebrew term" (6 Dec 2026): TOT is זמ"מ (in `terms.yaml`).
 - "Make sure we use, in Hebrew, the iaf terms for things" (5 Dec 2026): §2.
 - The open Hebrew terms (ATO, package, push point, CAP): "try to find and if not try to translate" (6 Dec 2026): §2.
+- CAP is פטרול: "yes, פטרול is fine" (6 Dec 2026); package is מטס: "yes, מטס is good" (6 Dec 2026). Both are in
+  `terms.yaml`, and the game's `task_cap` says פטרול.
+- The player's flight is marked by the pilot's initials, the top bar's round avatar, small (§11.3), not by a word:
+  the user, 6 Dec 2026, of the "שלך" chip: "isn't good mark, try to find something better".
+- The campaign's description is a general story line with no days, dates or mission names (the user, 6 Dec 2026:
+  "no I means in the campagin description", "just give a general description", "rephrase it to something a bit
+  longer"): §11.1.
 - The day's results screen: "ok" (6 Dec 2026) to drawing its mock (§11.4); the screen itself waits for his word.
 
 **The prologue** (§13)
@@ -131,7 +138,7 @@ translate"). One thing has one term in this whole plan.
 | flight lead | מוביל | the game: the formation lessons |
 | strike (a task) | תקיפה | the game (`task_strike`) |
 | escort | ליווי | the game (`task_escort`) |
-| CAP | פטרול (a CAP flight: טיסת פטרול; to fly it: לפטרל) | the pilots' word in the press: "הייתי חלק ממבנה בטיסת פטרול", "מטוסי פטרול", "עשינו פטרול בגובה 18 אלף רגל"[^walla-patrol]; no IAF publication found. The game's `task_cap` says סיור קרב אווירי and changes with the first campaign screen |
+| CAP | פטרול (a CAP flight: טיסת פטרול; to fly it: לפטרל) | the pilots' word in the press: "הייתי חלק ממבנה בטיסת פטרול", "מטוסי פטרול", "עשינו פטרול בגובה 18 אלף רגל"[^walla-patrol]; no IAF publication found. Decided: the user, 6 Dec 2026: "yes, פטרול is fine"; in `terms.yaml`, and the game's `task_cap` says it |
 | tanker | מטוס תדלוק | terms.yaml (field) |
 | air refuelling | תדלוק אווירי | terms.yaml (field) |
 | AWACS | AWACS (ה-AWACS); the jet itself עיטם | the game's strings and the notebook |
@@ -149,7 +156,7 @@ translate"). One thing has one term in this whole plan.
 | drop tank | בידון | terms.yaml (game) |
 | TOT | זמ"מ | the user, 6 Dec 2026: "ToT is Time over Target? then זמ"מ is the hebrew term" |
 | ATO | פקודת המשימות (translated) | not found, 5–6 December 2026. Built on the order a squadron gets from the operations staff, "פקודת המשימה"[^mako-order]; an operation's order is "פקודת מבצע" (פ"מ)[^iaf-sead][^mako-pm] |
-| package | מטס (a strike package: מטס תקיפה) | the IDF: "מטוסי קרב של חיל האוויר ביצעו מטס תקיפה ממוקד"[^mako-mats]; the match to package (flights of several tasks at one target) is inferred. "חבילה עוברת" is an operation's name, not the term[^kipa-package] |
+| package | מטס (a strike package: מטס תקיפה) | the IDF: "מטוסי קרב של חיל האוויר ביצעו מטס תקיפה ממוקד"[^mako-mats]; the match to package (flights of several tasks at one target) is inferred. "חבילה עוברת" is an operation's name, not the term[^kipa-package]. Decided: the user, 6 Dec 2026: "yes, מטס is good"; in `terms.yaml` |
 | SEAD | דיכוי נ"מ | the IAF magazine (on 1973 and on Kosovo 1999), second-hand from a search engine's quote[^iaf-sead]; an encyclopedia has "דיכוי הגנה אווירית"[^hamichlol-sead] |
 | push point | נקודת יציאה (translated) | not found: searched iaf.org.il, the press and the IDF's and INSS's papers, 5–6 December 2026 |
 | Epic Fury | שאגת הארי (Israel's name for the operation) | IDF Spokesperson's Unit[^idf-rl] |
@@ -166,7 +173,7 @@ translate"). One thing has one term in this whole plan.
 | cruise missile | טיל שיוט | the press: "טיל שיוט שפוצץ על-ידי מטוס ה'אדיר'"[^ynet-array] |
 | ballistic missile | טיל בליסטי | the press[^ynet-dimona]; the press also says "טיל קרקע-קרקע"[^ynet-array]; which the IAF uses is open |
 
-TOT (זמ"מ) is in `terms.yaml`. The ATO, package, push point and CAP rows and the rows from Iron Shield to ballistic
+TOT (זמ"מ), CAP (פטרול) and package (מטס) are in `terms.yaml`. The ATO and push point rows and the rows from Iron Shield to ballistic
 missile are not: the terms file gets them with the first
 screen or manual that uses them.
 
@@ -700,8 +707,15 @@ the user's word.
   screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
   with no title and no theatre line. Both campaigns stay in the internal plan (§5) until the user says otherwise.
 - **The campaign panel** under the cards, for the focused card: the day and the date; the goals' progress,
-  each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its one-line
-  story and its length.
+  each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its length.
+- **The campaign's description** on the panel, under the day or the length: a general story line of two sentences,
+  wrapped to two or three lines at the normal text size, with no days, dates or mission names (the user, 6 Dec 2026:
+  "no I means in the campagin description"; "just give a general description, something like 'Israel in the joint
+  effort against Iran, 2024-2026' or something"; "no no, rephrase it to something a bit longer"). Epic Fury's:
+  "From the night Iran's drones and missiles filled Israel's sky to the strikes deep inside Iran. Israel's part in the
+  joint campaign against Iran's missiles, air defences and command, 2024–2026." / "מהלילה שבו כטב"מים וטילים מאיראן
+  מילאו את שמי ישראל ועד התקיפות בעומק איראן. חלקה של ישראל במערכה המשותפת נגד הטילים, ההגנה האווירית והפיקוד של
+  איראן, 2024–2026." "Day 4 of 40", the days bar and a campaign not started's "40 days" stay as approved.
 - **The footer:** Back (Esc), and at the inline end Start over / התחלה מחדש (secondary) and Continue: Day 4 / Start (primary).
   Start over restarts the picked campaign from day 1, and asks first when one is in progress (the Reset log modal's
   pattern). The user, 6 Dec 2026: "then 'new campaign' should be start over".
@@ -731,6 +745,12 @@ four-ship of a jet the sim flies can be picked (the role is a four-ship's lead);
 the F-15I while it is not flyable) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
 on one line (the one load rule). The briefing is the existing one, fed by the generated mission.
 
+The player's flight is marked on the day and the day's results by the pilot's initials ("NG" / "נג"), the top bar's
+round avatar at a small size, after its callsign, and in the day's Sub line before it. The mark needs no word, so it is
+the same in both languages and gender-neutral in Hebrew; a helmet icon and the row's highlight alone were weighed
+(`mark_compare.webp` on the review page): the icon is unreadable at row size and the highlight alone also marks the
+focused row. The user, 6 Dec 2026, of the "שלך" chip: "isn't good mark, try to find something better".
+
 ### 11.4 The day's results
 
 After the debrief, a new screen (proposal; mocked in English and Hebrew, `results_en.webp` and `results_he.webp` on
@@ -740,7 +760,7 @@ panel, the Campaign screen's goal bars and loss rows, and the footer.
 - **The title** "Day 4: results" / "יום 4: סיכום"; the Sub line the day's headline ("Kermanshah's launchers hit; two
   salvos at Israel").
 - **The list** at the inline start: the day's packages in the day screen's grouping, each target a row with its result
-  (destroyed, damaged, missed), the player's flight marked.
+  (destroyed, damaged, missed), the player's flight marked by the pilot's initials (§11.3).
 - **The side panel:** a small map of the day's targets, each marked hit or missed (the day's route sketch, proposal);
   under it our losses as counts (jets, aircrew missing), the home front's damage bar and the intercept stock per
   system (Arrow, David's Sling, Iron Dome) as bars.
