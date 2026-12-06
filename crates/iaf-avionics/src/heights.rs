@@ -1,6 +1,7 @@
 //! The terrain height field the weapons and sensors read (the line of sight, impacts): the streamed full-detail
 //! height nodes of `shared/terrain/terrain.gd`, handed over as they load, sampled as `terrain.gd height_at` does, so the
-//! answers match without a call back into GDScript per sample.
+//! answers match without a call back into GDScript per sample. One tree per theatre streamed (the theatre first, then
+//! the trees beside it, Modern IAF's Epic Fury map): a point reads the first tree whose rect holds it.
 
 use std::collections::HashMap;
 
@@ -27,23 +28,55 @@ struct Node {
 }
 
 #[derive(Default)]
-pub struct HeightField {
+struct Tree {
     meta: Meta,
+    /// The theatre's rect in world metres (x0, y0, x1, y1); all zero: no limit.
+    bounds: [f64; 4],
     nodes: HashMap<(i64, i64), Node>,
 }
 
+#[derive(Default)]
+pub struct HeightField {
+    trees: Vec<Tree>,
+}
+
 impl HeightField {
+    /// The theatre's (tree 0).
     pub fn set_meta(&mut self, meta: Meta) {
-        self.meta = meta;
+        self.set_meta_at(0, meta);
+    }
+
+    /// Tree `t`'s (0 the theatre, 1… the trees beside it).
+    pub fn set_meta_at(&mut self, t: usize, meta: Meta) {
+        if self.trees.len() <= t {
+            self.trees.resize_with(t + 1, Tree::default);
+        }
+        self.trees[t].meta = meta;
+    }
+
+    /// Tree `t`'s rect in world metres (x0, y0, x1, y1): a point outside it reads the next tree.
+    pub fn set_bounds_at(&mut self, t: usize, bounds: [f64; 4]) {
+        if self.trees.len() <= t {
+            self.trees.resize_with(t + 1, Tree::default);
+        }
+        self.trees[t].bounds = bounds;
     }
 
     pub fn meta(&self) -> Meta {
-        self.meta
+        self.trees.first().map(|t| t.meta).unwrap_or_default()
     }
 
-    /// A height node (its RG8 image bytes: raw = r·256 + g) loaded by one more terrain instance.
+    /// A height node of the theatre (its RG8 image bytes: raw = r·256 + g) loaded by one more terrain instance.
     pub fn add(&mut self, i: i64, j: i64, width: usize, rg8: &[u8]) {
-        let node = self.nodes.entry((i, j)).or_insert_with(|| Node {
+        self.add_at(0, i, j, width, rg8);
+    }
+
+    /// `add` to tree `t`.
+    pub fn add_at(&mut self, t: usize, i: i64, j: i64, width: usize, rg8: &[u8]) {
+        if self.trees.len() <= t {
+            self.trees.resize_with(t + 1, Tree::default);
+        }
+        let node = self.trees[t].nodes.entry((i, j)).or_insert_with(|| Node {
             width,
             raw: rg8.as_chunks::<2>().0.iter().map(|p| u16::from(p[0]) << 8 | u16::from(p[1])).collect(),
             holders: 0,
@@ -53,16 +86,33 @@ impl HeightField {
 
     /// One terrain instance dropped the node; it goes when none holds it.
     pub fn remove(&mut self, i: i64, j: i64) {
-        if let Some(node) = self.nodes.get_mut(&(i, j)) {
+        self.remove_at(0, i, j);
+    }
+
+    /// `remove` from tree `t`.
+    pub fn remove_at(&mut self, t: usize, i: i64, j: i64) {
+        let Some(tree) = self.trees.get_mut(t) else { return };
+        if let Some(node) = tree.nodes.get_mut(&(i, j)) {
             node.holders -= 1;
             if node.holders == 0 {
-                self.nodes.remove(&(i, j));
+                tree.nodes.remove(&(i, j));
             }
         }
     }
 
-    /// The terrain height (m) at a world point (X east, Y north), None where no node is loaded.
+    /// The terrain height (m) at a world point (X east, Y north), None where no node is loaded: the first tree whose
+    /// rect holds the point answers.
     pub fn height(&self, w: Vec3) -> Option<f64> {
+        let b = |t: &&Tree| {
+            let b = t.bounds;
+            b == [0.0; 4] || (w.x >= b[0] && w.x < b[2] && w.y > b[1] && w.y <= b[3])
+        };
+        self.trees.iter().find(b).and_then(|t| t.height(w))
+    }
+}
+
+impl Tree {
+    fn height(&self, w: Vec3) -> Option<f64> {
         let m = &self.meta;
         let (tx, ty) = ((w.x - m.x_shift) / m.m_per_unit, (m.y_shift - w.y) / m.m_per_unit);
         let (i, j) = ((tx / m.span).floor(), (ty / m.span).floor());
@@ -118,6 +168,22 @@ mod tests {
         let h = f.height(Vec3::new(25.0, -50.0, 0.0)).unwrap();
         assert!((h - (275.0 - 100.0) / 2.0 * 10.0).abs() < 1e-9);
         assert_eq!(f.height(Vec3::new(500.0, 0.0, 0.0)), None, "no node loaded there");
+    }
+
+    /// A tree beside the theatre answers outside the theatre's rect, the theatre inside it.
+    #[test]
+    fn the_tree_beside_answers_outside_the_theatre() {
+        let mut f = field();
+        f.set_bounds_at(0, [0.0, -200.0, 200.0, 0.0]);
+        // The same node shape 200 m east, raw 1000 everywhere: 450 m.
+        f.set_meta_at(1, Meta { x_shift: 200.0, ..f.meta() });
+        f.set_bounds_at(1, [200.0, -200.0, 400.0, 0.0]);
+        f.add_at(1, 0, 0, 3, &[3, 232].repeat(9));
+        assert_eq!(f.height(Vec3::new(100.0, 0.0, 0.0)), Some(500.0), "the theatre");
+        assert_eq!(f.height(Vec3::new(250.0, -50.0, 0.0)), Some(4500.0), "the tree beside");
+        assert_eq!(f.height(Vec3::new(500.0, -50.0, 0.0)), None, "neither");
+        f.remove_at(1, 0, 0);
+        assert_eq!(f.height(Vec3::new(250.0, -50.0, 0.0)), None);
     }
 
     #[test]

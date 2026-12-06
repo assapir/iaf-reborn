@@ -31,6 +31,7 @@ const ALLOWED := {
 		'rel = rel.trim_prefix("converted/")',
 		'_refuse("converted/" + rel)',
 		'return "converted/terrain/israel"',
+		'return ["converted/terrain/iran"] if has_converted("terrain/iran/meta.json") else []',
 		'var own_cockpits := "converted/own/cockpits"',
 	],
 	# Cockpit names (assets-relative ids, compared and keyed on); their paths go through converted().

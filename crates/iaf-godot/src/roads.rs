@@ -20,6 +20,8 @@ type Blocks = ((i32, i32), (i32, i32));
 
 struct Store {
     dir: PathBuf,
+    /// Layers beside it in the same frame (`add_dir`: Modern IAF's Epic Fury map), read for a block `dir` lacks.
+    extra: Vec<PathBuf>,
     /// The frame the blocks are cut in (`manifest.json` "frame"; the 1998 game's without it).
     frame: Frame,
     main: Option<Arc<Roads>>,
@@ -70,9 +72,16 @@ pub(crate) fn block(i: i32, j: i32) -> Option<Arc<Roads>> {
         if let Some(r) = s.blocks.get(&(i, j)) {
             return r.clone();
         }
-        s.dir.clone()
+        std::iter::once(s.dir.clone()).chain(s.extra.iter().cloned()).collect::<Vec<_>>()
     };
-    let r = Roads::load(&dir.join(format!("L3/r_{i}_{j}.bin"))).map(Arc::new);
+    // A block on the edge of two layers' areas is in both, each with its part of the roads: merged.
+    let parts: Vec<Roads> = dir.iter().filter_map(|d| Roads::load(&d.join(format!("L3/r_{i}_{j}.bin")))).collect();
+    let r = match parts.len() {
+        0 => None,
+        1 => parts.into_iter().next(),
+        _ => Some(Roads::merge(&parts.iter().collect::<Vec<_>>())),
+    }
+    .map(Arc::new);
     let mut g = STORE.lock().unwrap();
     let s = g.as_mut()?;
     if s.blocks.insert((i, j), r.clone()).is_none() {
@@ -83,6 +92,20 @@ pub(crate) fn block(i: i32, j: i32) -> Option<Arc<Roads>> {
         }
     }
     r
+}
+
+/// The blocks a road layer holds: its `L3/r_<i>_<j>.bin` files.
+fn layer_keys(dir: &std::path::Path) -> Vec<(i32, i32)> {
+    std::fs::read_dir(dir.join("L3"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let (i, j) = name.strip_prefix("r_")?.strip_suffix(".bin")?.split_once('_')?;
+            Some((i.parse().ok()?, j.parse().ok()?))
+        })
+        .collect()
 }
 
 /// The blocks meeting the rect, read as needed.
@@ -186,16 +209,7 @@ impl IafRoads {
         }
         let dir = PathBuf::from(dir.to_string());
         let Some(main) = Roads::load(&dir.join("main.bin")) else { return false };
-        let keys = std::fs::read_dir(dir.join("L3"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter_map(|e| {
-                let name = e.file_name().to_string_lossy().into_owned();
-                let (i, j) = name.strip_prefix("r_")?.strip_suffix(".bin")?.split_once('_')?;
-                Some((i.parse().ok()?, j.parse().ok()?))
-            })
-            .collect();
+        let keys = layer_keys(&dir);
         // Modern IAF's road layer is cut in its theatre's frame (modern-iaf/docs/scenery.md).
         let m: serde_json::Value = std::fs::read(dir.join("manifest.json"))
             .ok()
@@ -210,6 +224,7 @@ impl IafRoads {
         };
         *g = Some(Store {
             dir,
+            extra: Vec::new(),
             frame,
             main: Some(Arc::new(main)),
             blocks: HashMap::new(),
@@ -217,6 +232,40 @@ impl IafRoads {
             merged: None,
             keys,
         });
+        true
+    }
+
+    /// Adds a road layer beside the open one (`open` first), cut in the same frame (its `manifest.json` "frame"): its
+    /// blocks are read with the open layer's (a block in both merged); its `main.bin` is not (ponytail: the queries up to secondary
+    /// answer from the open layer's; merge it when something routes there). False when it is missing, in another
+    /// frame or nothing is open.
+    #[func]
+    fn add_dir(dir: GString) -> bool {
+        let dir = PathBuf::from(dir.to_string());
+        let m: serde_json::Value = std::fs::read(dir.join("manifest.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        let f = &m["frame"];
+        let mut g = STORE.lock().unwrap();
+        let Some(s) = g.as_mut() else { return false };
+        if s.extra.contains(&dir) {
+            return true;
+        }
+        if f["x_shift"].as_f64() != Some(s.frame.x_shift) || f["y_shift"].as_f64() != Some(s.frame.y_shift) {
+            return false;
+        }
+        let keys = layer_keys(&dir);
+        for k in keys {
+            if !s.keys.contains(&k) {
+                s.keys.push(k);
+            }
+        }
+        // Blocks read before are read again (with this layer's part), and the routes' merged blocks.
+        s.blocks.clear();
+        s.order.clear();
+        s.merged = None;
+        s.extra.push(dir);
         true
     }
 

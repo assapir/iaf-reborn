@@ -125,6 +125,7 @@
 	"step_sim-missions": "Training missions",
 	"step_sim-scenery": "Buildings, trees and roads (optional)",
 	"step_sim-textures": "Ground and model textures (optional)",
+	"step_sim-terrain-iran": "Epic Fury map: Jordan, Iraq and Iran (optional)",
 	"set_up": "Modern IAF is set up.",
 	"not_set_up": "Setup did not finish: %s",
 	"start_game": "Start the game",

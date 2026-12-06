@@ -206,6 +206,8 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
         ],
     ),
     ("sim-terrain", &[BASE, SIM_TERRAIN]),
+    // The Epic Fury map: the theatre's module (its submodule reads its parts) and its own.
+    ("sim-terrain-iran", &[BASE, SIM_TERRAIN, &["crates/iaf-tools/src/sim_terrain/iran.rs"]]),
     ("sim-db", &[BASE, SIM]),
     ("sim-own", &[BASE, SIM, &["crates/iaf-tools/src/sim_effects.rs"]]),
     ("sim-airbases", &[BASE, SIM]),
@@ -428,6 +430,9 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
     if step.id == "sim-terrain" || step.id == "sim-scenery" {
         text += &format!("built_from {}\n", iaf_tools::sim_terrain::stamp(&ctx.terrain()));
     }
+    if step.id == crate::sim::IRAN {
+        text += &format!("built_from {}\n", iaf_tools::sim_terrain::iran::stamp());
+    }
     if step.id == "sim-airbases" {
         // The OpenStreetMap extracts the coastline and the inland water are cut from, by their pinned hashes (one that
         // cannot be downloaded fails the step).
@@ -456,6 +461,8 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
     Some(match id {
         // The furniture's shelter pads are graded into the bases' ground (`sim_terrain::grade_base`).
         "sim-terrain" => (a.join(THEATRE).join("meta.json"), vec![data.join("airbases"), data.join("furniture")]),
+        // Nothing authored: its stamp's "built_from" is all it is made from.
+        crate::sim::IRAN => (a.join(iaf_tools::sim_terrain::iran::THEATRE).join("meta.json"), vec![]),
         "sim-db" => (a.join("converted/missions/sim.bdb.json"), vec![data.join("db")]),
         "sim-own" => (
             a.join("converted/own/keys.json"),
@@ -628,6 +635,9 @@ mod tests {
                 "models" => &["crates/iaf-tools/src/f15.rs"],
                 "launcher" => &["tools/install-launcher.sh"],
                 "sim-terrain" => &["crates/iaf-tools/src/sim_terrain.rs"],
+                "sim-terrain-iran" => {
+                    &["crates/iaf-tools/src/sim_terrain.rs", "crates/iaf-tools/src/sim_terrain/iran.rs"]
+                }
                 "sim-fm" => &["crates/iaf-tools/src/sim_fm0.rs"],
                 "sim-textures" => &["crates/iaf-tools/src/thirdparty.rs", "crates/iaf-tools/src/foliage.rs"],
                 "sim-db" | "sim-own" | "sim-airbases" | "sim-missions" => {
@@ -675,6 +685,12 @@ mod tests {
         let steps = "crates/iaf-setup/src/steps.rs";
         assert!(STEP_SOURCES.iter().all(|(id, _)| !differs(id, steps)), "steps.rs: the calls only");
         assert!(differs("extract", "crates/iaf-setup/src/bodies.rs"));
+        // The Epic Fury map's module leaves today's theatre and the steps after it as they are.
+        let iran = "crates/iaf-tools/src/sim_terrain/iran.rs";
+        assert!(
+            differs("sim-terrain-iran", iran) && differs("sim-terrain-iran", "crates/iaf-tools/src/sim_terrain.rs")
+        );
+        assert!(["sim-terrain", "sim-scenery", "sim-airbases", "sim-missions"].iter().all(|id| !differs(id, iran)));
     }
 
     /// A sim stamp names its inputs relative to the repo, whatever the checkout's path.

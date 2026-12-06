@@ -105,6 +105,11 @@ var _near := {}
 var extra_heights: Array[Vector3] = []
 ## false: load only, draw nothing (the front end's preload, terrain_preload.gd).
 var draw_nodes := true
+## A tree beside the theatre in its frame (Settings.extra_theatres(): Modern IAF's Epic Fury map,
+## modern-iaf/docs/terrain.md §18), a child of the theatre's node: its number (IafHeights' tree), 0 for the theatre.
+## It streams around its parent's focus, only its own level-6 nodes (its roots), and keeps no scenery or surface.
+var extra := 0
+var _extras: Array = []
 var _eye := Vector3.ZERO  # focus in terrain units (x, y) and height above the ground (z, metres)
 ## Other views (terrain_view.gd `_update_looks`): [from (scene), direction (unit), cos of the half angle, zoom,
 ## height above the ground (m)] each. A node inside one's view cone counts as `zoom` times nearer, so a telephoto, the
@@ -197,17 +202,36 @@ func _ready() -> void:
 		push_error("terrain: %s/meta.json not found — run tools/setup-cli.sh (iaf-terrain theatre)" % dir)
 		Settings.crash("The ground's data is missing: %s/meta.json" % dir)  # Modern IAF's crash page; the original: logged
 		return
-	IafHeights.set_meta(
+	var x0 := float(meta.get("x_shift", 0))
+	var y1 := float(meta.get("y_shift", 0))
+	var extras: Array = [] if extra > 0 else Settings.extra_theatres()
+	# With trees beside it, each tree answers the heights inside its own rect only.
+	var rect := PackedFloat64Array([x0, y1 - _theatre[3] * m_per_unit, x0 + _theatre[2] * m_per_unit, y1])
+	IafHeights.set_meta_at(
+		extra,
 		{
 			"node_pixels": meta.node_pixels,
 			"span": _span(_height_level),
 			"sea_level_raw": meta.sea_level_raw,
 			"height_scale": meta.height_scale,
 			"m_per_unit": m_per_unit,
-			"x_shift": meta.get("x_shift", 0),
-			"y_shift": meta.get("y_shift", 0)
+			"x_shift": x0,
+			"y_shift": y1,
+			"bounds": rect if extra > 0 or not extras.is_empty() else PackedFloat64Array()
 		}
 	)
+	if extra > 0:
+		return
+	for d in extras:
+		var e = get_script().new()
+		e.data_dir = d
+		e.extra = _extras.size() + 1
+		e.draw_nodes = draw_nodes
+		e.max_jobs = max_jobs
+		e.world_origin = world_origin
+		e.name = "Extra%d" % e.extra
+		_extras.append(e)
+		add_child(e)
 	_bases_moved = not own_frame and Settings.sync_bases()
 	if _bases_moved:
 		_add_insets()
@@ -314,6 +338,12 @@ func _parent(n: Vector3i) -> Vector3i:
 func _inside(n: Vector3i) -> bool:
 	var s := _span(n.z)
 	return n.x * s < _theatre[2] and n.y * s < _theatre[3]
+
+
+## The node `n` (a root or a height node) has ground: inside the theatre and, in a tree beside it, one of its own
+## level-6 nodes (its roots: the rest of its rect is empty or the theatre's).
+func _has_ground(n: Vector3i) -> bool:
+	return _inside(n) and (extra == 0 or _colour_nodes.has(n))
 
 
 func _children(n: Vector3i) -> Array[Vector3i]:
@@ -429,6 +459,12 @@ func _select(n: Vector3i, d: float, draw: bool, selected: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
+	if extra > 0:
+		var p = get_parent()
+		focus = p.focus
+		world_origin = p.world_origin
+		looks = p.looks
+		extra_heights = p.extra_heights
 	if meta.is_empty() or focus == null:
 		return
 	_loaded = _finish_jobs() or _loaded
@@ -457,18 +493,20 @@ func _reselect(fp: Vector3) -> void:
 	for j in ceili(_theatre[3] / rs):
 		for i in ceili(_theatre[2] / rs):
 			var r := Vector3i(i, j, _root_level)
+			if not _has_ground(r):
+				continue
 			var d := _dist(r)
 			if d <= view_range:
 				_select(r, d, true, selected)
 	# The heights under the focus (for height_at) are always wanted.
 	var under := _height_source(Vector3i(floori(t.x / _span0), floori(t.y / _span0), 0))
-	if _inside(under):
+	if _has_ground(under):
 		_ready_node(under, 0.0)
 	for p in extra_heights:
 		var e := godot_to_terrain(p)
 		var n := _height_source(Vector3i(floori(e.x / _span0), floori(e.y / _span0), 0))
 		var key := _key(1, n)
-		if not _inside(n):
+		if not _has_ground(n):
 			continue
 		if _res.has(key):
 			_res[key].used = Time.get_ticks_msec()
@@ -795,7 +833,7 @@ func missing_after_frame() -> bool:
 	_results_mutex.lock()
 	var pending := not (_queue.is_empty() and _busy.is_empty() and _results.is_empty())
 	_results_mutex.unlock()
-	return _blocked > 0 or pending
+	return _blocked > 0 or pending or _extras.any(func(e): return e.missing_after_frame())
 
 
 ## Empties the queue and waits for the running decodes (their images stay in _results).
@@ -836,6 +874,8 @@ func adopt(other: Node) -> void:
 			_res[k].used = now
 	if scenery != null and other.scenery != null:
 		scenery.adopt(other.scenery)
+	for i in mini(_extras.size(), other._extras.size()):
+		_extras[i].adopt(other._extras[i])
 	_last_select = 0
 	_last_focus = Vector3(INF, INF, INF)
 
@@ -847,6 +887,7 @@ func ground_ready() -> bool:
 		not meta.is_empty()
 		and focus != null
 		and _blocked_near == 0
+		and _extras.all(func(e): return e._blocked_near == 0)
 		and height_at(focus_at()) != null
 		and (scenery == null or scenery.ground_ready())
 	)
@@ -863,6 +904,14 @@ func height_at(pos: Vector3) -> Variant:
 	if meta.is_empty():
 		return null
 	var t := godot_to_terrain(pos)
+	# Outside the theatre: the trees beside it (none: the theatre's edge node as before).
+	if not _extras.is_empty() and (t.x < 0.0 or t.y < 0.0 or t.x >= _theatre[2] or t.y >= _theatre[3]):
+		for e in _extras:
+			e.world_origin = world_origin  # (its _process copies it a frame later)
+			var h = e.height_at(pos)
+			if h != null:
+				return h
+		return null
 	var s6 := _span(_height_level)
 	var n := Vector3i(floori(t.x / s6), floori(t.y / s6), _height_level)
 	var r = _res.get(_key(1, n))
@@ -910,9 +959,9 @@ func _exit_tree() -> void:
 ## and impacts read it without a call into height_at per sample).
 func _feed_heights(key: Vector4i, img: Image) -> void:
 	if key.x == 1 and key.w == _height_level and img != null:
-		IafHeights.add(key.y, key.z, img.get_width(), img.get_data())
+		IafHeights.add_at(extra, key.y, key.z, img.get_width(), img.get_data())
 
 
 func _drop_heights(key: Vector4i) -> void:
 	if key.x == 1 and key.w == _height_level:
-		IafHeights.remove(key.y, key.z)
+		IafHeights.remove_at(extra, key.y, key.z)

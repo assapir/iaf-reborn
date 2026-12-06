@@ -133,7 +133,8 @@ func run() -> void:
 				"sim-airbases",
 				"sim-missions",
 				"sim-scenery",
-				"sim-textures"
+				"sim-textures",
+				"sim-terrain-iran"
 			]
 		),
 		"the sim's steps in order"
@@ -286,16 +287,18 @@ func _survey(w: Control, assets: String) -> void:
 
 
 ## The Include ticks: a required row has none (an empty slot keeps the names in line), optional ones are on by default
-## with their sizes; unticking one leaves it out (remembered, "left out", never run); unticking a built one asks to
-## remove its data, which Remove frees. A required step left out by an older choice file runs.
+## with their sizes, the Epic Fury map off until ticked; unticking one leaves it out (remembered, "left out", never
+## run); unticking a built one asks to remove its data, which Remove frees. A required step left out by an older choice
+## file runs.
 func _include(w: Control, assets: String) -> void:
 	await frames(2)
 	var name_x: float = w.rows["sim-scenery"].sizes.get_parent().global_position.x
 	for id in w.rows:
 		var r: Dictionary = w.rows[id]
-		var opt: bool = id in ["sim-scenery", "sim-textures"]
+		var opt: bool = id in ["sim-scenery", "sim-textures", "sim-terrain-iran"]
 		if opt:
-			check(r.include.button_pressed and not r.include.disabled, "%s: Include free" % id)
+			var on: bool = id != "sim-terrain-iran"
+			check(r.include.button_pressed == on and not r.include.disabled, "%s: Include free, ticked %s" % [id, on])
 		else:
 			check(r.include == null and r.bar.get_parent().get_node_or_null("Include") == null, "%s: no tick" % id)
 		check(r.sizes.visible == (opt or id == "mapi2015-fetch"), "%s: sizes on an optional row and the Survey's" % id)
@@ -305,7 +308,11 @@ func _include(w: Control, assets: String) -> void:
 	check(not fetch.has("?") and fetch.has("sentinel-2"), "an empty root: the terrain lists its downloads (%s)" % fetch)
 	IafSetup.sim_save_excluded(assets, PackedStringArray(["sim-missions", "sim-terrain", "sim-textures"]))
 	check(Array(IafSetup.sim_excluded(assets)) == ["sim-textures"], "a required step cannot be left out: it runs")
-	IafSetup.sim_save_excluded(assets, PackedStringArray())
+	IafSetup.sim_save_excluded(assets, PackedStringArray(w.excluded))
+	check(w.excluded == ["sim-terrain-iran"], "the Epic Fury map left out until ticked")
+	check(w.optional["sim-terrain-iran"].download > 9e9, "its download, about 9 GB, on its row")
+	w.rows["sim-terrain-iran"].include.button_pressed = true
+	check(w.excluded.is_empty() and IafSetup.sim_excluded(assets).is_empty(), "ticked: included, remembered")
 	check(w.optional["sim-scenery"].download > 0, "an empty root: the scenery has a download")
 	check(
 		"בערך" in w.rows["sim-scenery"].sizes.text,

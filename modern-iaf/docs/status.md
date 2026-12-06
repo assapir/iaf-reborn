@@ -3,6 +3,14 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Epic Fury map: Jordan, Iraq and Iran (2026-12-06, the user on the campaign plan's option E: "Yes, bring full
+  cost for all options", then "yes" to its download list; [terrain.md](terrain.md) §18):** an optional setup step
+  (`iaf-sim terrain-iran`, off in the wizard until ticked) builds a second ground tree east of the theatre in its UTM
+  36N frame: 32 m colour and full GLO-30 heights over Tabriz, the west (Kermanshah to Arak) and Tehran to Isfahan, 64 m
+  elsewhere from Jordan to Iran's east, the target areas' roads. The game streams it beside the theatre, so a sortie
+  flies over ground from home to Iran and back; heights (`IafHeights`, one tree per theatre) and Roads Detailed cover
+  it. The theatre is not built again. Built in 33 min from 14.8 GB of sources, 644 MB on disk. On the Iris Xe laptop
+  (1920 × 1080, every setting on) a frame over the map takes 14–20 ms of GPU time, against 21 ms over Israel.
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
   photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
   face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
@@ -1621,6 +1629,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (resumes a `.part`); every download logs its MB every 15 s ([terrain.md](terrain.md) §1, §2, §4).
   The Survey sheets' white fill shows Sentinel-2 instead, also where it lies far from the sheets' no-data (since
   2026-11-25: no grey-white blocks west of Ramon; [terrain.md](terrain.md) §4).
+  Water the Survey photo covers only in part (the Dead Sea, the evaporation pans at the border) is Sentinel-2's
+  whole: from the air the lake is one colour, with no dark stepped block of the photo (since 2026-12-06, "sheets3";
+  [terrain.md](terrain.md) §4). The Kinneret, wholly in the photo, keeps the photo.
   Since 2026-11-25 ("sheets2") the Survey sheets are toned to each other: one gain per sheet and band, from a
   least-squares fit of the steps in brightness along their borders, and a seam at each border that takes the step
   the gains leave back over 2 km. Each pixel takes its own sheet's correction, so a sheet much darker in the photo
@@ -1706,6 +1717,15 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
+- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the instruments show grid headings,
+  8–11° off true north over Iran (the true-heading job); the flight's 32-bit positions step about 0.1 m at 1,200 km
+  from the start (the origin re-base job); the sun and the moon stand where they stand over Israel (`time_of_day.gd`
+  LAT / LON), 66 minutes late over Tehran (inferred: 16.5° of longitude); Lake Urmia and the Caspian are land in the surface types
+  (`terraintype.dat` covers the theatre only), and the Caspian's open sea, where WorldCover has no tile, is one flat
+  colour; the moving map and the briefing map show no ground east of the theatre; east of it there are no buildings or trees,
+  so a town flown low shows its street grid on bare ground; the map's roads are drawn by Roads
+  Detailed, but its main roads are not in the theatre's `main.bin`, which the
+  convoys' routes and the queries up to secondary roads read (`IafRoads.add_dir`). Not started.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
 - **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new

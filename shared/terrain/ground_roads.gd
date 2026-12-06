@@ -38,7 +38,11 @@ static func available() -> bool:
 
 ## Roads = Detailed with the road layer (opened once per process).
 static func wanted() -> bool:
-	return Settings.ground_roads == "detailed" and available() and IafRoads.open(dir())
+	if not (Settings.ground_roads == "detailed" and available() and IafRoads.open(dir())):
+		return false
+	for d in Settings.extra_road_dirs():
+		IafRoads.add_dir(Settings.converted(d))
+	return true
 
 
 ## Roads = Detailed in this flight (apply): city_lights.gd follows it with the road lamps.

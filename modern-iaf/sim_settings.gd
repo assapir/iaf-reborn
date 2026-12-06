@@ -98,7 +98,9 @@ const HUD_FONT := "data/fonts/HersheySimplex.ttf"
 const JOY_ROLES := ["roll", "pitch", "throttle", "rudder", "trim"]
 ## The known joysticks' default maps (modern-iaf/docs/front-end.md §9.3).
 const DEVICE_MAPS := "data/devices"
-const OWN_CONVERTED := ["own/", "terrain/israel/", "modern-iaf/", "missions/sim.bdb.json", "objects/objects.json"]
+const OWN_CONVERTED := [
+	"own/", "terrain/israel/", "terrain/iran/", "modern-iaf/", "missions/sim.bdb.json", "objects/objects.json"
+]
 
 ## The original game's paths refused since the start (converted(), install()): the M0 probe fails on any.
 var rejected: PackedStringArray = []
@@ -529,6 +531,20 @@ func scenery_dir() -> String:
 
 func roads_dir() -> String:
 	return "terrain/israel/roads"
+
+
+## The Epic Fury map beside the theatre when setup built it (`iaf-sim terrain-iran`, modern-iaf/docs/terrain.md §18).
+func extra_theatres() -> Array:
+	return ["converted/terrain/iran"] if has_converted("terrain/iran/meta.json") else []
+
+
+## Its road layers (its meta.json "roads", beside it).
+func extra_road_dirs() -> Array:
+	var out := []
+	for t in extra_theatres():
+		for r in load_json(converted(t).path_join("meta.json")).get("roads", []):
+			out.append(String(t).path_join(r))
+	return out
 
 
 ## Its 2 m photo is the Survey levelled per sheet, as the original game's Survey 2 m modern layer (iaf-sim terrain).

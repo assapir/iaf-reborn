@@ -1,10 +1,11 @@
 # Real-render pictures of Modern IAF's setup wizard, every page in English and Hebrew (modern-iaf/docs/setup.md):
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=/tmp/wiz -- --log-file /tmp/wiz.log --path modern-iaf \
 #     --resolution 1100x720 -s ../modern-iaf/tests/_setup_wizard_shot.gd
-# Writes SHOT_DIR/<page>_<lang>.png and attributions_<lang>.png (the dialog over Welcome), install_skipped_<lang>.png (a
-# finished run with the buildings' step skipped for want of GDAL) and install_remove_<lang>.png (that step, built,
-# unticked: Remove its data?), both staged in the page alone, nothing written. The Install page shows
-# the preview of the assets root (IAF_ASSETS_DIR or the repo's assets/); nothing runs.
+# Writes SHOT_DIR/<page>_<lang>.png and attributions_<lang>.png (the dialog over Welcome), install_end_<lang>.png (the
+# rows scrolled to the optional steps), install_skipped_<lang>.png (a finished run with the buildings' step skipped for
+# want of GDAL) and install_remove_<lang>.png (that step, built, unticked: Remove its data?), both staged in the page
+# alone, nothing written. The Install page shows the preview of the assets root (IAF_ASSETS_DIR or the repo's
+# assets/); nothing runs.
 extends "res://../tests/godot/base.gd"
 
 
@@ -30,6 +31,13 @@ func run() -> void:
 			var path: String = dir.path_join("%s_%s.png" % [w.PAGES[p], lang])
 			check(get_root().get_texture().get_image().save_png(path) == OK, "saved " + path)
 			if w.PAGES[p] == "install":
+				# The rows' end: the optional steps.
+				var sc: ScrollContainer = w.rows_box.get_parent()
+				sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
+				await frames(8)
+				path = dir.path_join("install_end_%s.png" % lang)
+				check(get_root().get_texture().get_image().save_png(path) == OK, "saved " + path)
+				sc.scroll_vertical = 0
 				await _install_states(w, dir, lang)
 			if w.PAGES[p] == "welcome":
 				# The Attributions dialog over Welcome.

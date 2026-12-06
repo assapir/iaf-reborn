@@ -3,14 +3,17 @@
 //! stamp the wizard reads, so a step built here is "up to date" there (modern-iaf/docs/setup.md §3). Outputs built
 //! before by a run that wrote no stamp are adopted when they are current (`iaf_setup::sim_adopt`).
 //!
-//! `iaf-sim <terrain|db|missions|own|fm|airbases|scenery|textures|all> [assets-dir (assets)] [--redo]` (run from the
-//! repo root: the data is `modern-iaf/data`)
+//! `iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|scenery|textures|all> [assets-dir (assets)] [--redo]`
+//! (run from the repo root: the data is `modern-iaf/data`)
 //! `iaf-sim adopt [assets-dir (assets)]`: only stamp the current outputs built without a stamp; prints each step's state
 //! `iaf-sim terrain --box E0 N0 E1 N1 | --out <dir> [--threads N] [assets-dir]`: a theatre elsewhere (tests, studies):
 //!   not the theatre setup reads, so not a step and not stamped
 //! `iaf-sim voices [--he] [--only <part of a file name>]` / `iaf-sim voices --say <role> <mode> <text> <out.ogg>`
 //!
 //! - `terrain`: the theatre (modern-iaf/docs/terrain.md) → `converted/terrain/israel/`;
+//! - `terrain-iran`: the Epic Fury map east of it (terrain.md §18) → `converted/terrain/iran/`; optional and off in
+//!   setup until ticked: naming it here ticks it (`setup.json` "included"). A tree built elsewhere and copied in is
+//!   stamped up to date with nothing read or fetched;
 //! - `db`: the units and weapons → `converted/missions/sim.bdb.json`, `converted/objects/objects.json` ("sim.bdb"),
 //!   `converted/own/resource/weaponsmotion/weapons.ibx`;
 //! - `missions`: the missions → `converted/modern-iaf/missions/<id>.json` + `missionlist.json`;
@@ -94,6 +97,7 @@ fn main() -> Result<()> {
     }
     let ids: &[&str] = match cmd {
         "terrain" => &["sim-terrain"],
+        "terrain-iran" => &[iaf_setup::IRAN],
         "db" => &["sim-db"],
         "missions" => &["sim-missions"],
         "own" => &["sim-own"],
@@ -103,7 +107,7 @@ fn main() -> Result<()> {
         "textures" => &["sim-textures"],
         "all" | "adopt" => &[],
         _ => bail!(
-            "usage: iaf-sim <terrain|db|missions|own|fm|airbases|scenery|textures|all|adopt> [assets-dir (assets)] [--redo]\n       \
+            "usage: iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|scenery|textures|all|adopt> [assets-dir (assets)] [--redo]\n       \
              iaf-sim terrain --box E0 N0 E1 N1 | --out <dir> [--threads N] [assets-dir]\n       \
              iaf-sim voices [--he] [--only <part>] | --say <role> <mode> <text> <out.ogg>"
         ),
@@ -121,7 +125,12 @@ fn main() -> Result<()> {
     if !repo.join("modern-iaf/data").is_dir() {
         bail!("run iaf-sim from the repo root (modern-iaf/data not found)");
     }
-    let excluded = iaf_setup::sim_excluded(&assets);
+    let mut excluded = iaf_setup::sim_excluded(&assets);
+    // An optional step named here is wanted: ticked, as in the wizard.
+    if excluded.iter().any(|e| ids.contains(&e.as_str())) {
+        excluded.retain(|e| !ids.contains(&e.as_str()));
+        iaf_setup::save_sim_excluded(&assets, &excluded)?;
+    }
     let excluded: Vec<&str> = excluded.iter().map(String::as_str).collect();
     // The wizard's choices: the Survey photo (from the sheets on disk; iaf-sim downloads none), the optional steps it
     // left out.

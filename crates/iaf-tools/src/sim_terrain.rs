@@ -25,6 +25,7 @@ use crate::imagery_run::{
 use crate::log;
 use crate::progress::{Part, Progress, check, utf8};
 use crate::sim_bases::{utm36n, utm36n_geo};
+pub mod iran;
 
 /// The theatre in UTM 36N metres (E0, N0, E1, N1): Ramon, Hatzerim, Nevatim and Ramat David with ≥ 150 km around
 /// them, the corners on multiples of 1024 m (modern-iaf/docs/terrain.md §2).
@@ -549,6 +550,8 @@ struct Survey<'a> {
     bases: &'a [Vec<[f64; 2]>],
     /// Each base's Sentinel-2 toned to the photo around it.
     tones: Vec<BaseTone>,
+    /// The water the photo covers only in part (`split_lakes`): Sentinel-2's.
+    lakes: &'a [crate::sim_bases::Rings],
 }
 
 /// Sentinel-2 on an airbase toned to the levelled photo around it (2026-11-14; before, its own colours: a tan block in
@@ -1335,6 +1338,156 @@ impl ShoreSea {
     }
 }
 
+/// `split_lakes` counts a body's cells of this size (m).
+const LAKE_CELL_M: f64 = 100.0;
+/// A body is split when the photo and its no-data each hold this share of its cells, and LAKE_MIN_CELLS.
+const LAKE_SPLIT: f64 = 0.01;
+const LAKE_MIN_CELLS: usize = 4;
+/// Around a split body the photo's water-coloured pixels (`lake_colour`) this far (m) out of its outline give way too:
+/// the photo's waterline lies outside OpenStreetMap's in places. At most the Survey unit's warp margin, so a unit sees
+/// every outline within this reach of its pixels.
+const LAKE_SHORE_M: f64 = FILL_FEATHER_M;
+
+/// The inland water the Survey photo covers only in part (the Dead Sea, whose sheets end inside it; evaporation pans
+/// at the border): OpenStreetMap's standing water (`sim_bases::water_polygons`) whose cells (LAKE_CELL_M) are the
+/// photo's and its no-data, each LAKE_SPLIT of them or more. The photo's water is near black (0, 2, 25), Sentinel-2's
+/// grey green, so the photo's edge in such a body would show as a stepped dark block from the air (2026-12-06). Its
+/// water takes Sentinel-2 whole (`LakeMask`); a body wholly in the photo (the Kinneret) keeps the photo. Kept in
+/// `lakes.json` while `lakes.stamp` (SHEET_TONE, the Survey VRT's stamp, the extracts) is the same: a new lake rule
+/// renames SHEET_TONE, which also makes every Survey unit again.
+fn split_lakes(
+    vrt: &Path,
+    sheets: &[SheetLevels],
+    pbfs: &[PathBuf],
+    geo: [f64; 4],
+    work: &Path,
+    pr: &dyn Progress,
+) -> Result<Vec<crate::sim_bases::Rings>> {
+    let (file, stamp_file) = (work.join("lakes.json"), work.join("lakes.stamp"));
+    let stamp = format!(
+        "{SHEET_TONE}\n{}\n{}",
+        std::fs::read_to_string(work.join("soi.vrt.stamp")).unwrap_or_default(),
+        crate::sim_coast::extracts_stamp(geo).join("\n")
+    );
+    if std::fs::read_to_string(&stamp_file).is_ok_and(|s| s == stamp)
+        && let Ok(b) = std::fs::read(&file)
+    {
+        let v: serde_json::Value = serde_json::from_slice(&b)?;
+        let ring = |r: &serde_json::Value| -> Vec<[f64; 2]> {
+            r.as_array().into_iter().flatten().filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?])).collect()
+        };
+        return Ok(v["bodies"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|w| w["rings"].as_array().into_iter().flatten().map(ring).collect())
+            .collect());
+    }
+    let _ = std::fs::remove_file(&stamp_file);
+    let water = crate::sim_bases::water_polygons(pbfs, geo, work)?;
+    let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
+    let mut split = Vec::new();
+    for w in water {
+        let b = crate::bbox(&w.rings[0]);
+        let itm = crate::bbox([[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(|p| {
+            let g = utm36n_geo(p[0], p[1]);
+            crate::itm::from_wgs84(g[0], g[1])
+        }));
+        if !sheets.iter().any(|s| s.bbox[0] < itm[2] && itm[0] < s.bbox[2] && s.bbox[1] < itm[3] && itm[1] < s.bbox[3])
+        {
+            continue;
+        }
+        let c = LAKE_CELL_M;
+        let te = [(b[0] / c).floor() * c, (b[1] / c).floor() * c, (b[2] / c).ceil() * c, (b[3] / c).ceil() * c];
+        let (cw, ch) = (((te[2] - te[0]) / c).round() as usize, ((te[3] - te[1]) / c).round() as usize);
+        let e = warp(utf8(vrt)?, te, [cw, ch], &extra, &work.join("lake.bin"))?;
+        if e.bands != 4 || e.raw.len() != cw * ch * 4 {
+            bail!("lakes: want RGBA bytes from the Survey, got {} bands", e.bands);
+        }
+        let rings: Vec<&[[f64; 2]]> = w.rings.iter().map(Vec::as_slice).collect();
+        let (mut photo, mut none) = (0, 0);
+        crate::sim_bases::fill_spans(cw, ch, [te[0], te[3]], c, &rings, |y, x0, x1| {
+            for x in x0..x1 {
+                if e.raw[(y * cw + x) * 4 + 3] >= 250 {
+                    photo += 1;
+                } else {
+                    none += 1;
+                }
+            }
+        });
+        if is_split(photo, none) {
+            let name = if w.name.is_empty() { &w.id } else { &w.name };
+            log!(
+                pr,
+                "survey: {name} ({:.1} km²) the photo's in part ({photo} of {} cells)",
+                w.area / 1e6,
+                photo + none
+            );
+            split.push(w);
+        }
+    }
+    log!(pr, "survey: {} water bodies the photo covers in part take Sentinel-2", split.len());
+    crate::sim_bases::save_water(&file, &split)?;
+    std::fs::write(&stamp_file, stamp)?;
+    Ok(split.into_iter().map(|w| w.rings).collect())
+}
+
+/// Whether a body of `photo` cells in the photo and `none` out of it is split (`split_lakes`).
+fn is_split(photo: usize, none: usize) -> bool {
+    let min = LAKE_MIN_CELLS.max(((photo + none) as f64 * LAKE_SPLIT).ceil() as usize);
+    photo >= min && none >= min
+}
+
+/// Whether a levelled photo pixel is water at a split body's shore: blue over red, and green over red (the shallows,
+/// (71, 98, 115)) or dark (the deep water, (0, 2, 25)); the grey-blue salt flat beside them (92, 105, 122) is not.
+fn lake_colour(c: [f32; 3]) -> bool {
+    c[2] > c[0] + 12.0 && (c[1] > c[0] + 20.0 || c[0] + c[1] + c[2] < 120.0)
+}
+
+/// The split bodies (`split_lakes`) over a Survey unit's warp, on its FEATHER_CELL cells: inside (one cell in from the
+/// outline, so the cells' stair stays in the water) and within LAKE_SHORE_M of it.
+struct LakeMask {
+    cw: usize,
+    inside: Vec<f32>,
+    near: Vec<f32>,
+}
+
+impl LakeMask {
+    /// `origin`: the warp's north-west corner (UTM), `cm` the cell (m), `cw` the cells across.
+    fn new(lakes: &[crate::sim_bases::Rings], origin: [f64; 2], cm: f64, cw: usize) -> Option<Self> {
+        let s = cw as f64 * cm;
+        let reach = |b: [f64; 4]| {
+            b[0] - LAKE_SHORE_M < origin[0] + s
+                && origin[0] < b[2] + LAKE_SHORE_M
+                && b[1] - LAKE_SHORE_M < origin[1]
+                && origin[1] - s < b[3] + LAKE_SHORE_M
+        };
+        let mut inside = vec![0f32; cw * cw];
+        let mut any = false;
+        for l in lakes.iter().filter(|l| reach(crate::bbox(&l[0]))) {
+            let rings: Vec<&[[f64; 2]]> = l.iter().map(Vec::as_slice).collect();
+            crate::sim_bases::fill_spans(cw, cw, origin, cm, &rings, |y, x0, x1| {
+                inside[y * cw + x0..y * cw + x1].fill(1.0)
+            });
+            any = true;
+        }
+        if !any {
+            return None;
+        }
+        let mut near = inside.clone();
+        dilate(&mut near, cw, cw, (LAKE_SHORE_M / cm).ceil() as usize);
+        let mut out: Vec<f32> = inside.iter().map(|v| 1.0 - v).collect();
+        dilate(&mut out, cw, cw, 1);
+        Some(Self { cw, inside: out.iter().map(|v| 1.0 - v).collect(), near })
+    }
+
+    /// Whether the photo gives way at warp pixel (x, y), of levelled colour `c`.
+    fn drops(&self, x: usize, y: usize, c: [f32; 3]) -> bool {
+        let k = (y / FEATHER_CELL).min(self.cw - 1) * self.cw + (x / FEATHER_CELL).min(self.cw - 1);
+        self.inside[k] > 0.0 || (self.near[k] > 0.0 && lake_colour(c))
+    }
+}
+
 /// A square max filter of radius `r` cells (rows, then columns).
 fn dilate(m: &mut [f32], w: usize, h: usize, r: usize) {
     let src = m.to_vec();
@@ -1396,6 +1549,7 @@ fn survey_unit(sv: &Survey, f: &Frame, unit: Key, itm: [[f64; 2]; 4], work: &Pat
     large_only(&mut seed, cw, FILL_MIN_PX / (FEATHER_CELL * FEATHER_CELL));
     let fade = feather(&seed, nn, px);
     drop(seed);
+    let lake = LakeMask::new(sv.lakes, [rect[0] - o, rect[3] + o], cm, cw);
     let centre = |i: usize| [rect[0] + ((i % n) as f64 + 0.5) * px, rect[3] - ((i / n) as f64 + 0.5) * px];
     // The photo's weight and the base cover's (BaseMask) at unit pixel i.
     let weight = |i: usize| {
@@ -1451,6 +1605,9 @@ fn survey_unit(sv: &Survey, f: &Frame, unit: Key, itm: [[f64; 2]; 4], work: &Pat
                     let [ie, inn] = at((ox + x) as f64 / n as f64, (oy + y) as f64 / n as f64);
                     let j = ri(i);
                     let rgb = photo_px(&sv.levels, [ie, inn], [0, 1, 2].map(|c| f32::from(e.raw[j * 4 + c])));
+                    if lake.as_ref().is_some_and(|l| l.drops(i % n + mg, i / n + mg, rgb)) {
+                        continue;
+                    }
                     let p = img.get_pixel_mut(x as u32, y as u32);
                     for (v, s) in p.0.iter_mut().zip(rgb) {
                         *v = (f32::from(*v) * (1.0 - a) + s * a).round() as u8;
@@ -1542,7 +1699,8 @@ pub fn stamp(r: &Run) -> serde_json::Value {
     // With the Survey, its rule at the shore: 2 = the sea beyond the coastline's reach is Sentinel-2's too. "sea": the
     // open sea's fill. "survey": the photo's colours, "levels" = by its sheets' levels alone, the original game's
     // (2026-11-13; before: matched to Sentinel-2, no key); "levels sheets1", "levels sheets2" with the sheets
-    // toned to their neighbours (SHEET_TONE, 2026-11-25).
+    // toned to their neighbours (SHEET_TONE, 2026-11-25); "levels sheets3" and the water the photo covers in part
+    // Sentinel-2's (2026-12-06).
     let shore = if zips.is_empty() { 0 } else { 2 };
     let survey = if zips.is_empty() { String::new() } else { format!("levels {SHEET_TONE}") };
     // "base_fill": the bases' Sentinel-2 toned to the photo around them (BASE_FILL, 2026-11-14; before: no key).
@@ -1709,8 +1867,8 @@ const SEAM_MIN_CELLS: usize = 50;
 const SEAM_FADE_M: f64 = 2000.0;
 /// The tone's rule, in its work file's stamp (`sheet_tone.stamp`), the stamp's "survey" and the 8 m and Survey units'
 /// marks: a new rule makes them again. "sheets1" (2026-11-25): the gains; "sheets2" (2026-11-25): each pixel by its
-/// own sheet, with the seams.
-const SHEET_TONE: &str = "sheets2";
+/// own sheet, with the seams; "sheets3" (2026-12-06): and the water the photo covers in part Sentinel-2's (`split_lakes`).
+const SHEET_TONE: &str = "sheets3";
 
 /// Per sheet a log gain per band that brings it to its neighbours: the Survey's sheets were flown on different days,
 /// and their levels (`imagery::sheet_levels`) leave them darker or lighter than the ground around, rectangles 10 to
@@ -2097,10 +2255,10 @@ fn s2_units(
 /// (BaseTone; "tone" on 2026-11-14 morning: local means, then "median"). S2_8M_BASE changes with it: those units put
 /// Sentinel-2 back into the level-3 nodes the tone reads.
 const BASE_FILL: &str = "median";
-const S2_8M_BASE: &str = "s2_8m_median_sheets2";
-/// The other 8 m units' marks. Every 8 m and Survey mark ends in SHEET_TONE ("_sheets2", 2026-11-25): a new sheet tone
+const S2_8M_BASE: &str = "s2_8m_median_sheets3";
+/// The other 8 m units' marks. Every 8 m and Survey mark ends in SHEET_TONE ("_sheets3", 2026-12-06): a new sheet tone
 /// writes the photo everywhere again, over Sentinel-2 put back into the level-3 nodes first.
-const S2_8M: &str = "s2_8m_sheets2";
+const S2_8M: &str = "s2_8m_sheets3";
 /// The border's fill (`stamp`'s "border_fill", the done marks of the units at the border and the work file of their
 /// list): the neighbours' Sentinel-2 toned to the photo (BorderTone, 2026-11-15). S2_8M_BORDER changes with it. A
 /// border unit has only this mark, also when it lies on a base or the shore: renaming BASE_FILL, S2_8M or the
@@ -2110,7 +2268,7 @@ const S2_8M: &str = "s2_8m_sheets2";
 /// (FILL_EDGE_PX); "tone6" (2026-11-25): the local match (LOCAL_SAMPLE_M) and the photo's fade toward the fill
 /// (FILL_FEATHER_M); "tone7" the same, the fade toward a large fill only (`large_only`).
 const BORDER_FILL: &str = "tone7";
-const S2_8M_BORDER: &str = "s2_8m_border_tone7_sheets2";
+const S2_8M_BORDER: &str = "s2_8m_border_tone7_sheets3";
 
 /// Whether `dir` holds a Survey sheet ZIP: only then does the colour branch make the 2 m nodes (and read the shore).
 fn has_zips(dir: &Path) -> bool {
@@ -2403,7 +2561,9 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
         let pbfs = crate::sim_coast::fetch_extracts(&r.osm, geo, pr, cancel)?;
         log!(pr, "survey: the coastline from {} OpenStreetMap extracts", pbfs.len());
         let coast = crate::sim_coast::Coast::load(&pbfs, geo, &work)?;
-        let mut sv = Survey { vrt: utf8(&vrt)?, coast: &coast, levels, bases: &bases, tones: Vec::new() };
+        let lakes = split_lakes(&vrt, &levels, &pbfs, geo, &work, pr)?;
+        let mut sv =
+            Survey { vrt: utf8(&vrt)?, coast: &coast, levels, bases: &bases, tones: Vec::new(), lakes: &lakes };
         // The units on a base's cover have their own marks (BASE_FILL), as their 8 m Sentinel-2 units (s2_units): they
         // run again when the bases' fill changes, over Sentinel-2's own level-3 nodes.
         // The units the border's tone touches (BorderTone: their 2 m nodes hold its Sentinel-2 under the photo's soft
@@ -2452,8 +2612,8 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
             survey_unit(&sv, &f, k, *c, &work, out)
         };
         // "_lv" (2026-11-13): the photo by its sheets' levels alone (before, matched to Sentinel-2); "_sheets1",
-        // "_sheets2" (2026-11-25): and the sheets' tone (`sheet_tone`). So a theatre built before writes its 2 m nodes
-        // again.
+        // "_sheets2" (2026-11-25): and the sheets' tone (`sheet_tone`); "_sheets3" (2026-12-06): the water the photo
+        // covers in part Sentinel-2's (`split_lakes`). So a theatre built before writes its 2 m nodes again.
         // Their base (`ancestor_crop(.., 3)`) is Sentinel-2 only until the first `parents(out, 3, ..)` below writes
         // the photo into level 3: renaming these marks again, rename S2_8M with them, or the units run over the old
         // photo at 8 m (the airbases' made-up ground, the sea's no-data).
@@ -3323,6 +3483,18 @@ mod tests {
         assert!(g.iter().map(|g| g[2]).sum::<f32>().abs() < 1e-3, "held to 1 on average");
         assert_eq!(g[9], [0.0; 3], "no neighbour, no gain");
         assert_eq!(balance(2, &[]), vec![[0.0; 3]; 2]);
+    }
+
+    #[test]
+    fn split_lakes_and_their_water() {
+        // The counts of 2026-12-06 at 100 m: the Dead Sea, the Kinneret, a Jordanian pan with a strip of photo.
+        assert!(is_split(19046, 41110));
+        assert!(!is_split(16794, 0));
+        assert!(is_split(522, 9579));
+        assert!(!is_split(3, 1000), "a few cells at the photo's edge");
+        // The photo at the Dead Sea's west shore: deep water, shallows; the salt flat beside them.
+        assert!(lake_colour([0.0, 2.0, 25.0]) && lake_colour([71.0, 98.0, 115.0]));
+        assert!(!lake_colour([92.0, 105.0, 122.0]) && !lake_colour([100.0, 116.0, 129.0]));
     }
 
     #[test]

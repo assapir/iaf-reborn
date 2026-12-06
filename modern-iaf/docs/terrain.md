@@ -171,12 +171,22 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
        4 % or less, the largest by 8 %; HSV_S and BOR meet within 4 %. The correction applies everywhere the sim
        reads the photo: the 2 m nodes, the bases' tone and the border's tone.
      The gains are kept in `.work/sheet_tone.tsv` (a line per sheet: its gains; a line per seam: the two sheets, the step) while the Survey VRT's stamp and the sheets' levels stay the
-     same. A theatre built before redoes every 8 m and Survey unit (their marks end in `_sheets2`) from the files
+     same. A theatre built before redoes every 8 m and Survey unit (their marks end in `_sheets3`) from the files
      on disk only: a unit an earlier run built, under any older mark, never fetches a tile (`s2_rest_left`). Where a
      10 m tile under it is not in the cache whole, the unit keeps its earlier build. On 2026-11-25 the first build
      of this change, before that rule, downloaded 3 tiles east of 36° E (N31–N33 E036, 1.94 GB) that the theatre
      had read over the network on 2026-11-03 (inferred: no file of them on disk before). A gain above 1 can take
      the brightest ground to white (255). The original game's Survey layer (`mapi2015_modern`) keeps its own levels.
+   - **Water the photo covers in part** (2026-12-06, `split_lakes`, "sheets3"): the photo's water is near black
+     (0, 2, 25), Sentinel-2's grey green, and the Survey's sheets end inside the Dead Sea: the photo's edge there
+     would be a dark block with stepped edges in the lake. A body of OpenStreetMap's standing water (§11) is
+     split when, on 100 m cells inside its outline, both the photo and its no-data hold at least 1 % of the cells
+     (and 4 cells). A split body's water is Sentinel-2's whole: the photo gives way inside its outline, and within
+     200 m of it on the photo's water-coloured pixels (blue over red, and green over red or dark), so the photo's own
+     waterline leaves no dark fringe. The beach stays the photo's, sharp, as at the sea. A body wholly in the photo,
+     as the Kinneret, keeps the photo. The list is kept in `.work/lakes.json` while `.work/lakes.stamp` (the sheets' tone rule, the
+     Survey VRT's stamp, the extracts) stays the same; a new lake rule renames the
+     marks' `sheets` suffix.
    - **Airbases**: the published Survey photo paints the military bases over with made-up ground (checked at Ramon:
      no runway in sheet SVT). Inside the five bases' OSM outlines and 160 m beyond, with the Survey fading back in
      over the next 160 m, the 8 m Sentinel-2 node shows instead (a 10 m mask: the outline rasterised, grown by 240 m,
@@ -211,7 +221,7 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
      both ends); a gain and offset per band, black-red.
      Every 2 m node on a base's mask is written, so the toned colour reaches every level. The units on a base (the
      Survey's level-4 units with the mask, the 8 m Sentinel-2 level-5 units within 3.6 km of an outline) have their
-     own done marks (`survey_2m_median_sheets2`, `s2_8m_median_sheets2`) and run again when the fill changes (`stamp`'s `base_fill`),
+     own done marks (`survey_2m_median_sheets3`, `s2_8m_median_sheets3`) and run again when the fill changes (`stamp`'s `base_fill`),
      Sentinel-2's from the local tiles first, as its level-3 nodes hold the photo after a run. A theatre built before
      redoes those units only: 8 Sentinel-2 units and 12 Survey units, then the coarser levels, 2 min 30 s on the Mac
      (M4 Pro), nothing downloaded (run with the network blocked; `would_fetch` lists nothing while the cache holds
@@ -269,7 +279,7 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
      over the network and the stamp holds; once the disk has room, the next setup finishes it (2026-11-25: the run of
      2026-11-24 kept three tiles and read N31E035 over the network, under 7 GB free).
      The 8 m Sentinel-2 units (level 5) and Survey units (level 4) with a toned pixel are listed in
-     `.work/border_tone7.json` and have their own done marks (`s2_8m_border_tone7_sheets2`, `survey_2m_border_tone7_sheets2`; "tone1"
+     `.work/border_tone7.json` and have their own done marks (`s2_8m_border_tone7_sheets3`, `survey_2m_border_tone7_sheets3`; "tone1"
      before the white fill, "tone2" to "tone6" its earlier rules): a
      theatre built before redoes those (`stamp`'s `border_fill`), Sentinel-2's from the local tiles, nothing
      downloaded. A base within reach of the toned ground has all its 8 m units redone too: its own tone reads
@@ -899,6 +909,122 @@ night's budget is 0.3 ms, and in the dim light the shadows barely show. So the n
 
 Check: `modern-iaf/tests/test_night_moon.gd` (a full moon at the 3 March 2026 lunar eclipse, a new moon at the
 12 August 2026 solar eclipse, the full moon of 24 November high in the south at midnight, the light values).
+
+## 18. The Epic Fury map (2026-12-06)
+
+The ground east of the theatre along the Epic Fury route: Jordan, Iraq and Iran, built by `iaf-sim terrain-iran`
+(`crates/iaf-tools/src/sim_terrain/iran.rs`) into `converted/terrain/iran`, a second tree beside the theatre in the
+same UTM 36N frame (the campaign plan's option E, chosen by the user on 5 and 6 December 2026: "Yes, bring full cost
+for all options", then "yes" to its download list). The theatre (`israel`) is not built again and not changed. The
+game draws both trees, so a sortie flies from the take-off at home to Iran and back over ground all the way.
+
+### 18.1 The areas
+
+The area is a list of 1° cells (`CELLS`), each at one of two levels of detail, by the cells' south-west corners
+(T = full detail, m = the middle, w = the rest of Iran, both coarse; I = the theatre, not built):
+
+```text
+      33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52  °E
+38°N   .  .  .  .  .  .  .  .  .  .  .  w  T  T  w  w  w  w  w  w
+37°N   .  .  .  .  .  .  .  .  .  .  .  w  T  T  w  w  w  w  w  w
+36°N   .  .  .  .  .  .  .  .  .  .  .  w  w  w  w  w  w  w  w  w
+35°N   .  .  .  m  m  m  m  m  m  m  m  w  w  w  w  w  w  T  T  w
+34°N   I  I  I  m  m  m  m  m  m  m  m  w  w  T  T  T  T  T  T  w
+33°N   I  I  I  m  m  m  m  m  m  m  m  w  w  T  T  T  T  T  T  w
+32°N   I  I  I  m  m  m  m  m  m  m  m  w  w  w  w  w  w  T  T  w
+31°N   I  I  I  m  m  m  m  m  m  m  m  w  w  w  w  w  w  w  w  w
+30°N   I  I  I  m  m  m  m  m  m  m  m  .  .  .  .  .  .  .  .  .
+```
+
+- **T, the target areas (20 cells):** Tabriz (45–47° E × 37–39° N); the west, Kermanshah, Hamadan, Khorramabad and
+  Arak (46–50° E × 33–35° N); Tehran, Qom and Fordow, Natanz, Kashan and Isfahan (50–52° E × 32–36° N).
+- **m, the middle (48 cells):** Jordan, Syria's south and Iraq's west, 36–44° E × 30–36° N. The 36° E column is built
+  where it lies outside the theatre (the theatre ends at 36.7–36.8° E), so there is no gap.
+- **w, the rest of Iran's box (52 cells).**
+
+| | colour | heights |
+|---|---|---|
+| T | 32 m (level 5) from WorldCover's 20 m overview | the whole GLO-30 tiles, averaged to the 64 m grid |
+| m, w | 64 m (level 6) from WorldCover's 40 m overview | GLO-30's 60 m overview, bilinear to the 64 m grid |
+| where GLO-30 has no tile | | GLO-90 (90 m), bilinear |
+
+The tree's box is 723,968–2,493,440 E × 3,307,520–4,552,704 N (`iran::BOX`). Its nodes are level 6 (65.5 km) and finer:
+the tree's root level is 6, and only the level-6 nodes that touch a listed cell are built (326 nodes, 76 of them
+with level-5 nodes at full detail, 248 level-5 nodes). A node is built whole: where it reaches past the listed cells
+(into Turkey, Armenia, Saudi Arabia) its sources are read there too, at the coarse level, so the map's edge has no
+sea-coloured wedges. A node touching a T cell is at full detail.
+
+The box puts the theatre's east edge (855,040 E) and north edge (3,766,272 N) on level-6 node edges, and its 64 m
+height grid on the theatre's. So a node of the tree lies either inside the theatre (not built) or outside it, the
+two trees' heights meet on the same grid points at the seam, and both trees have their skirts there, as two nodes of
+one tree do.
+
+### 18.2 The sources
+
+Every source is one the theatre already credits (§5), read from `assets/source/` by file name first, fetched only
+when missing:
+
+| what | where | name |
+|---|---|---|
+| WorldCover windows | `assets/source/imagery/sentinel2/` | `ESA_WorldCover_10m_2021_v200_<tile>_S2RGBNIR_iran20m.tif` (20 m) and `_iran40m.tif` (40 m), each with an `.ok` mark naming its window: per tile the window of the nodes over it, cut from the tile's overview by range reads (`gdal_translate -oo OVERVIEW_LEVEL`); no tile is downloaded whole. A tile under full-detail nodes is read at 20 m there and at 40 m elsewhere only where the 20 m window does not cover it |
+| GLO-30, full detail | `assets/source/dem/` | the theatre's names (`Copernicus_DSM_COG_10_N34_00_E046_00_DEM.tif`) |
+| GLO-30, coarse | `assets/source/dem/` | `…_DEM_60m.tif`: the tile's first overview (60 m), by range reads |
+| GLO-90 | `assets/source/dem/` | `Copernicus_DSM_COG_30_N38_00_E046_00_DEM.tif`, from the public bucket `copernicus-dem-90m` |
+| OpenStreetMap | `assets/source/roads/` | Geofabrik's `iran-260101.osm.pbf` and `iraq-260101.osm.pbf`, pinned by their SHA-256 as the theatre's extracts |
+
+**The GLO-90 fallback.** The public GLO-30 bucket[^dem-aws] has no tile for parts of Armenia and Azerbaijan (its
+listing, and a 404 for each on 6 December 2026), so none for north-west Iran by them (N38 E045, E046, E048, E049,
+Tabriz among them) and the cells north of them the map's nodes reach into (N39 E044–E049). Where GLO-30 answers 404, a `.none` mark beside GLO-30's name records it and the cell takes GLO-90; a
+cell is open sea at 0 m only when GLO-90 answers 404 too (its own `.none`). No cell of the map is open sea: the
+Caspian's tiles exist in GLO-30. The theatre's own rule (§4: a missing GLO-30 tile is open sea) is unchanged; its
+cells are all in GLO-30.
+
+**The roads** of the target areas (`ROAD_AREAS`: Tabriz, the west, Tehran to Isfahan) are cut from both extracts
+into `roads/<area>/`, a road layer each in the theatre's road frame (the blocks of `israel/roads`), drawn by Roads
+Detailed beside the theatre's (`IafRoads.add_dir`). A block on the edge of two areas is in both layers, each with its
+part of the roads; the game merges the parts when it reads the block.
+
+### 18.3 In the game
+
+`Settings.extra_theatres()` names the map when its `meta.json` is there (the sim only; the original game has none).
+`terrain.gd` makes a child terrain node for it (`extra`), which streams around its parent's focus: its roots are its
+level-6 nodes, so it loads and draws only those within the view range. A point outside the theatre's rect reads its
+height from the map (`height_at`), and `IafHeights` keeps one tree per theatre (`set_meta_at`, `add_at`): each
+answers inside its own rect. The surface types (`terraintype.dat`) cover the theatre only: east of it all is land.
+
+The frame stays UTM 36N: over Iran the grid is 2–4 % too large and turned 8–11° from true north (the campaign plan's
+§10.1). The headings shown are still grid headings (open: the true-heading job). The flight's kept positions are 32-bit
+about its start: at 1,200 km from it a step of about 0.1 m (open: the origin re-base job).
+
+### 18.4 Sizes and times
+
+Measured on the first build (6 December 2026, the build machine: 4 cores, GDAL 3.13, 33 min 16 s from nothing on disk
+to the finished tree):
+
+| part | sources in `assets/source` | built |
+|---|---|---|
+| WorldCover windows | 56 at 20 m (5.9 GB), 147 at 40 m (6.5 GB) | colour: 277 level-6 units in 2 min 37 s, 76 level-5 units in 1 min 17 s |
+| GLO-30 | 18 whole tiles (0.69 GB), 144 60 m overviews (1.33 GB) | heights: 326 nodes in 36 s |
+| GLO-90 | 10 tiles (42 MB) | |
+| OpenStreetMap | Iran and Iraq extracts (312 MB) | roads: three areas, 73 MB, in under 2 min |
+| all | 14.8 GB | 644 MB: L6 496 MB, L5 75 MB, roads 73 MB |
+
+The windows are stored as Cloud-Optimised GeoTIFFs with their own overviews, so they take more room than the range
+reads they are cut from (inferred: the transfer was not counted). Most of the time is the windows' cuts, bound by the
+network. A window, a tile or an extract already in `assets/source` is not fetched again.
+
+In flight (the Iris Xe laptop, 1920 × 1080, every setting on, 6 December 2026; `_night_sky_shot.gd`, cockpit / outside
+view): GPU time a frame 20.9 / 21.8 ms over Israel at 3,000 m, 20.8 / 19.8 ms at the seam, 16.7 / 16.5 ms over Iraq at
+9,000 m, 15.4 / 14.0 ms 300 m over Kermanshah, 19.1 / 20.1 ms 2,500 m over Tabriz.
+
+### 18.5 Built elsewhere, copied in
+
+The tree's stamp (`meta.json` "built_from", `iran::stamp`) holds its box, cells, rules' version and the extracts'
+pins, nothing of the machine: a tree built on another machine and copied into `assets/converted/terrain/iran` is up
+to date. The setup's preview adopts it (`sim_adopt`: its `built_from` is what a run would write) and writes the
+step's stamp, and `iaf-sim terrain-iran` ends at once ("up to date"): nothing is read or fetched, and its sources need
+not be on this machine. To move a build: copy the folder (without `.work`, which a finished run removes), then run
+`target/release/iaf-sim terrain-iran` or open the setup wizard with the row ticked.
 
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of
     at least 1,000 ft for each 1 % of grade change (approach categories C and D), transverse grade 1.0–1.5 %,

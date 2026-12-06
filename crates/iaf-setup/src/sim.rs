@@ -23,11 +23,13 @@ pub struct SimInputs {
     /// The optional steps, each included (the default) or left out: neither downloaded nor built.
     pub scenery: bool,
     pub textures: bool,
+    /// The Epic Fury map east of today's theatre (`IRAN`): off until the player ticks it (`DEFAULT_OFF`).
+    pub iran: bool,
 }
 
 impl Default for SimInputs {
     fn default() -> Self {
-        SimInputs { survey: false, survey_fetch: None, scenery: true, textures: true }
+        SimInputs { survey: false, survey_fetch: None, scenery: true, textures: true, iran: true }
     }
 }
 
@@ -51,7 +53,12 @@ impl SimInputs {
 
     /// These inputs with the optional steps `ids` left out (the wizard's unticked rows; unknown ids ignored).
     pub fn without(self, ids: &[&str]) -> Self {
-        SimInputs { scenery: !ids.contains(&"sim-scenery"), textures: !ids.contains(&"sim-textures"), ..self }
+        SimInputs {
+            scenery: !ids.contains(&"sim-scenery"),
+            textures: !ids.contains(&"sim-textures"),
+            iran: !ids.contains(&IRAN),
+            ..self
+        }
     }
 }
 
@@ -60,22 +67,36 @@ pub fn sim_choice_file(assets: &Path) -> PathBuf {
     assets.join("converted/modern-iaf/setup.json")
 }
 
-/// The optional steps left out at the last run (none before the first). Only the plan's optional steps: an id that
-/// is required (or unknown) in the file is dropped, so a required step always runs.
+/// The Epic Fury map's step (`iaf-sim terrain-iran`, `sim_terrain::iran`).
+pub const IRAN: &str = "sim-terrain-iran";
+/// The optional steps left out until the player ticks them (the file's "included" lists those ticked): a player who
+/// never flies the campaign downloads nothing for its map.
+pub const DEFAULT_OFF: &[&str] = &[IRAN];
+
+/// The optional steps left out at the last run (none before the first but `DEFAULT_OFF`). Only the plan's optional
+/// steps: an id that is required (or unknown) in the file is dropped, so a required step always runs.
 pub fn sim_excluded(assets: &Path) -> Vec<String> {
     let t = std::fs::read_to_string(sim_choice_file(assets)).unwrap_or_default();
     let v: serde_json::Value = serde_json::from_str(&t).unwrap_or_default();
     let optional: Vec<_> = sim_plan(&SimInputs::default()).into_iter().filter(|s| !s.required).map(|s| s.id).collect();
-    v["excluded"].as_array().map_or(vec![], |a| {
-        a.iter().filter_map(|x| x.as_str()).filter(|x| optional.contains(x)).map(String::from).collect()
-    })
+    let list = |k: &str| -> Vec<String> {
+        v[k].as_array().map_or(vec![], |a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+    };
+    let (mut out, included) = (list("excluded"), list("included"));
+    let off: Vec<String> =
+        DEFAULT_OFF.iter().filter(|d| !included.iter().chain(&out).any(|i| i == *d)).map(|d| d.to_string()).collect();
+    out.extend(off);
+    out.retain(|x| optional.contains(&x.as_str()));
+    out
 }
 
-/// Remembers the optional steps left out (`sim_excluded` reads them back; the game greys their Preferences rows).
+/// Remembers the optional steps left out (`sim_excluded` reads them back; the game greys their Preferences rows), and
+/// the `DEFAULT_OFF` steps ticked.
 pub fn save_sim_excluded(assets: &Path, ids: &[String]) -> Result<()> {
     let f = sim_choice_file(assets);
     std::fs::create_dir_all(f.parent().unwrap_or(assets))?;
-    std::fs::write(&f, serde_json::json!({ "excluded": ids }).to_string() + "\n")
+    let included: Vec<&str> = DEFAULT_OFF.iter().copied().filter(|d| !ids.iter().any(|i| i == d)).collect();
+    std::fs::write(&f, serde_json::json!({ "excluded": ids, "included": included }).to_string() + "\n")
         .with_context(|| format!("{}", f.display()))
 }
 
@@ -98,6 +119,9 @@ pub struct Optional {
 const SCENERY_DISK: u64 = 1_174_000_000;
 const TEXTURES_DISK: u64 = 313_000_000;
 const TEXTURES_DOWNLOAD: u64 = 310_000_000;
+/// The Epic Fury map's first build (modern-iaf/docs/terrain.md §18): its downloads and its tree.
+const IRAN_DOWNLOAD: u64 = 14_850_000_000;
+const IRAN_DISK: u64 = 644_000_000;
 
 /// The scenery's own downloads (not the extracts the airbases' water is cut from, which stay), with their folders.
 fn scenery_own_sources(assets: &Path) -> Vec<(iaf_tools::thirdparty::Download, PathBuf)> {
@@ -115,6 +139,7 @@ fn optional_outputs(assets: &Path, id: &str) -> Vec<PathBuf> {
     match id {
         "sim-scenery" => vec![assets.join(THEATRE).join("scenery"), assets.join(THEATRE).join("roads")],
         "sim-textures" => vec![assets.join("thirdparty/ambientcg")],
+        IRAN => vec![assets.join(sim_terrain::iran::THEATRE)],
         _ => vec![],
     }
 }
@@ -155,6 +180,19 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             sources: crate::disk_bytes(&src),
             shared,
         },
+        {
+            let built = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
+            let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+            Optional {
+                id: IRAN,
+                built,
+                download: if built { 0 } else { IRAN_DOWNLOAD.saturating_sub(sources) },
+                disk: if built { out(IRAN) } else { IRAN_DISK },
+                sources,
+                // Its downloads are its own (files of their own names in the shared caches): freed with it.
+                shared: false,
+            }
+        },
     ]
 }
 
@@ -177,13 +215,15 @@ pub fn sim_remove(assets: &Path, id: &str, downloads: bool) -> Result<u64> {
     let stamp = stamp::sim_stamp_path(assets, id);
     gone.extend([stamp.with_extension("secs"), stamp]);
     if downloads {
-        anyhow::ensure!(!shared, "the downloads are shared with another setup in this folder");
+        // The Epic Fury map's downloads are its own (files of their own names in the shared caches).
+        anyhow::ensure!(!shared || id == IRAN, "the downloads are shared with another setup in this folder");
         match id {
             "sim-scenery" => {
                 for (d, dir) in scenery_own_sources(assets) {
                     gone.extend(["", ".ok", ".part"].map(|x| dir.join(format!("{}{x}", d.file))));
                 }
             }
+            IRAN => gone.extend(sim_terrain::iran::own_sources(assets)),
             _ => gone.push(assets.join("source/ambientcg")),
         }
     }
@@ -285,6 +325,15 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
             after: vec![],
         });
     }
+    // Optional, off until ticked (DEFAULT_OFF): the Epic Fury map east of today's theatre, its own tree.
+    if inputs.iran {
+        v.push(Step {
+            id: IRAN,
+            title: "Epic Fury map: Jordan, Iraq and Iran (Copernicus GLO-30 / GLO-90, Sentinel-2, OpenStreetMap; download, about 15 GB)",
+            required: false,
+            after: vec![],
+        });
+    }
     v
 }
 
@@ -331,6 +380,7 @@ pub fn sim_adopt(steps: &[Step], ctx: &SimCtx) -> Vec<&'static str> {
 fn sim_current(id: &str, ctx: &SimCtx) -> bool {
     match id {
         "sim-terrain" => terrain_built(ctx),
+        IRAN => sim_terrain::iran::built(&ctx.assets.join(sim_terrain::iran::THEATRE)),
         "sim-scenery" => iaf_tools::sim_scenery::current(&ctx.data(), &ctx.assets),
         _ => {
             let Some((out, inputs)) = stamp::sim_io(id, ctx) else { return false };
@@ -412,6 +462,12 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
         "sim-fm" => sim_fm0::fm(assets, pr)?,
         "sim-scenery" => return scenery(&data, assets, pr, cancel),
         "sim-textures" => return crate::steps::textures_into(assets, pr, cancel),
+        IRAN => {
+            if redo {
+                forget_terrain(&assets.join(sim_terrain::iran::THEATRE))?;
+            }
+            sim_terrain::iran::terrain(assets, iaf_tools::progress::threads(), pr, cancel)?
+        }
         SURVEY_FETCH => {
             if ctx.inputs.survey_missing(assets) == 0 {
                 return Ok(Outcome::UpToDate);
@@ -539,9 +595,17 @@ mod tests {
         assert!(!without.contains(&"sim-scenery") && without.contains(&"sim-textures"));
         assert!(without.contains(&"sim-terrain"), "a required step cannot be left out");
         let dir = std::env::temp_dir().join(format!("iaf-sim-choice-{}", std::process::id()));
-        assert!(sim_excluded(&dir).is_empty(), "none left out before the first run");
+        assert_eq!(sim_excluded(&dir), [IRAN], "only the default-off steps left out before the first run");
         save_sim_excluded(&dir, &["sim-textures".into()]).unwrap();
-        assert_eq!(sim_excluded(&dir), ["sim-textures"]);
+        assert_eq!(sim_excluded(&dir), ["sim-textures"], "the Epic Fury map ticked");
+        save_sim_excluded(&dir, &[IRAN.into()]).unwrap();
+        assert_eq!(sim_excluded(&dir), [IRAN]);
+        save_sim_excluded(&dir, &[IRAN.into(), "sim-textures".into()]).unwrap();
+        assert_eq!(sim_excluded(&dir), [IRAN, "sim-textures"], "left out once");
+        assert!(!ids(SimInputs::default().without(&[IRAN])).contains(&IRAN));
+        // A choice saved before the map existed has no "included": the map stays left out.
+        std::fs::write(sim_choice_file(&dir), r#"{"excluded":[]}"#).unwrap();
+        assert_eq!(sim_excluded(&dir), [IRAN]);
         // A required step left out by an older file is read back as included: it runs.
         save_sim_excluded(&dir, &["sim-missions".into(), "sim-terrain".into(), "sim-scenery".into()]).unwrap();
         assert_eq!(sim_excluded(&dir), ["sim-scenery"]);
@@ -625,6 +689,7 @@ mod tests {
             "converted/own/iaf.ibx",
             "converted/own/resource/md/bd.ibx",
             "converted/terrain/israel/scenery/manifest.json",
+            "converted/terrain/iran/meta.json",
         ] {
             std::fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
             std::fs::write(dir.join(f), "").unwrap();
@@ -687,11 +752,16 @@ mod tests {
             std::fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
             std::fs::write(dir.join(f), "").unwrap();
         }
+        // The Epic Fury map built on another machine and copied in (no stamp, no sources): adopted by its built_from.
+        let iran = dir.join(sim_terrain::iran::THEATRE);
+        std::fs::create_dir_all(&iran).unwrap();
+        let meta = serde_json::json!({ "built_from": sim_terrain::iran::stamp() });
+        std::fs::write(iran.join("meta.json"), meta.to_string()).unwrap();
         // The flight data built before its code: not adopted.
         let old = std::fs::File::options().write(true).open(dir.join("converted/own/resource/md/bd.ibx")).unwrap();
         old.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(86400)).unwrap();
         let adopted = sim_adopt(&steps, &ctx);
-        assert_eq!(adopted, ["sim-terrain", "sim-db", "sim-own", "sim-airbases", "sim-missions"], "{adopted:?}");
+        assert_eq!(adopted, ["sim-terrain", "sim-db", "sim-own", "sim-airbases", "sim-missions", IRAN], "{adopted:?}");
         let stale: Vec<_> = sim_preview(&steps, &ctx).into_iter().filter(|p| !p.1).map(|p| p.0).collect();
         assert_eq!(stale, ["sim-fm", "sim-scenery"], "only what is not current will run");
         assert!(sim_adopt(&steps, &ctx).is_empty(), "a stamp once written is not adopted again");

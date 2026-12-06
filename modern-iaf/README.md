@@ -101,6 +101,7 @@ that as a failure.
 | `assets/converted/own/` | the sim's compiled data in the original's resource layout: `resource/md`, `resource/soundfiles`, `resource/weaponsmotion`, `keys.json`, `iaf.ibx`, `terraintype.dat` (`iaf-sim airbases`) |
 | `assets/converted/modern-iaf/missions/` | the compiled training missions |
 | `assets/converted/terrain/israel/` | the theatre ([terrain.md](docs/terrain.md)), its airbases, its scenery and road layer (`scenery/`, `roads/`, [scenery.md](docs/scenery.md)) |
+| `assets/converted/terrain/iran/` | the Epic Fury map beside the theatre, when setup built it (`iaf-sim terrain-iran`, [terrain.md](docs/terrain.md) §18), with its road layers (`roads/`) |
 
 ## How the sim reads its data
 The shared code reads its files through the `Settings` calls below. The sim's `sim_settings.gd` answers them with its

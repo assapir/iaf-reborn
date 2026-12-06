@@ -1412,6 +1412,16 @@ func roads_dir() -> String:
 	return "roads"
 
 
+## The trees streamed beside the theatre in its frame (terrain.gd `extra`), under assets/: none in the original game.
+func extra_theatres() -> Array:
+	return []
+
+
+## The road layers beside roads_dir(), in its frame, as converted() takes them (ground_roads.gd, IafRoads.add_dir).
+func extra_road_dirs() -> Array:
+	return []
+
+
 ## The theatre's own 2 m photo is the Survey of Israel's levelled per sheet, the same pixel as the Imagery Israel
 ## layer Survey 2 m modern (render_options.gd warms its pale grey hills as for that layer): Modern IAF's theatre
 ## (modern-iaf/docs/terrain.md §4). The original game's own theatre has none.
