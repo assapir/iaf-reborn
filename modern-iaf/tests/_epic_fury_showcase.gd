@@ -1,9 +1,9 @@
 # Dev helper (not run by tools/test.sh): showcase stills of the Epic Fury map (modern-iaf/docs/terrain.md §18), a
 # four-ship of Adirs over it (ramon_four_ship with every jet the Adir, as _promo_movie.gd's four-ship, whose director
 # this extends; the wingmen in the AI's own slots, flight.rs). Every setting on (the "everything" preset), no HUD in
-# the outside views. Each shot: the flight put in the air at its place, in its formation and spacing, settled, put
-# there again in its slots, then one still: SHOW_OUT/showcase_<name>.png. SHOW_SHOTS=name,... takes those only. Needs
-# `iaf-sim terrain-iran`. A real render, one at a time:
+# the outside views. Each shot: the flight put in the air RUN_IN short of its place, in its formation and spacing,
+# settled on the way in, then one still with the lead over the place: SHOW_OUT/showcase_<name>.png.
+# SHOW_SHOTS=name,... takes those only. Needs `iaf-sim terrain-iran`. A real render, one at a time:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOW_OUT=<dir> -- \
 #     --log-file <temp> --resolution 2560x1440 --path modern-iaf -s ../modern-iaf/tests/_epic_fury_showcase.gd
 extends "res://tests/_promo_movie.gd"
@@ -15,6 +15,9 @@ extends "res://tests/_promo_movie.gd"
 ## frame, each jet clear of the next), "above" (on the sun's side and above, looking down at the flight and the
 ## ground beyond it), "ahead" (ahead of the flight and above it, looking back the way it came), "cockpit" (the lead's,
 ## the head turned left).
+## How far short of a shot's place the flight is put in the air (m): more than it flies while it settles in its slots
+## (20 s, then up to 150 s, at HOLD_SPEED).
+const RUN_IN := 45000.0
 const SHOTS := {
 	"zagros_morning": [1785344, 3873280, 2000, 110, 6.4, "echelon_right", "sun"],
 	"zagros_cockpit": [1785344, 3873280, 1800, 120, 6.6, "echelon_left", "cockpit"],
@@ -31,6 +34,12 @@ const SHOTS := {
 	"alvand_side": [1918596, 3935108, 1300, 306, 17.6, "echelon_left", "side", "2026-04-05"],
 	"alvand_close": [1918596, 3935108, 1300, 306, 17.6, "echelon_left", "close", "2026-04-05"],
 	"alvand_above": [1918596, 3935108, 1300, 306, 17.6, "echelon_right", "above", "2026-04-05"],
+	# The towns' buildings, the flight 2 km from the town's centre at 700 m: heading west, the camera on its sunny
+	# south side looking north across the town; _alvand: heading north-west up the valley in the afternoon, the camera
+	# south-west of it, Tuyserkan below and Alvand's snow beyond (14 km north).
+	"town_tuyserkan": [1923349, 3931321, 700, 270, 10.5, "echelon_right", "above", "2026-04-05"],
+	"town_tuyserkan_alvand": [1922349, 3931589, 700, 300, 16.0, "echelon_right", "side_low", "2026-04-05"],
+	"town_hamadan": [1925198, 3960612, 700, 270, 10.5, "echelon_right", "above", "2026-04-05"],
 }
 
 
@@ -95,11 +104,13 @@ func _shot(shot: String, d: Array, out: String) -> void:
 	_hour(d[4])
 	_view(false)
 	_hold_agl = -1.0  # a low shot's stick hold off again
-	# First high over the place (above every peak while its ground is not loaded: its height reads 0), then 15 km
-	# short of it at the shot's height, the ground streamed: the flight settles in its slots on the way in.
+	# First high over the place (above every peak while its ground is not loaded: its height reads 0), then RUN_IN
+	# short of it at the shot's height, the ground streamed: the flight settles in its slots on the way in, then flies
+	# on until the lead is abeam the place (the still is taken there, whatever the settling took).
 	await _in_air(5000.0, HOLD_SPEED, at, d[3])
 	var h := deg_to_rad(float(d[3]))
-	await _in_air(d[2], HOLD_SPEED, at - Vector3(sin(h), cos(h), 0) * 15000.0, d[3])
+	var fwd := Vector2(sin(h), cos(h))
+	await _in_air(d[2], HOLD_SPEED, at - Vector3(fwd.x, fwd.y, 0) * RUN_IN, d[3])
 	var ok := [
 		_menu(["to:0", "formation", d[5]]),
 		_menu(["to:0", "formation", "m:spacing", "close_up"]),
@@ -113,12 +124,10 @@ func _shot(shot: String, d: Array, out: String) -> void:
 	await fly(tv, 20.0)
 	var settled := func() -> bool: return [2, 3, 4].all(func(i): return float(fa.state(i).slot_error) < 4.0)
 	await _until(settled, 150.0)
-	print(
-		(
-			"menu %s, %.1f km from the place"
-			% [ok, Vector2(tv.player_world().x - at.x, tv.player_world().y - at.y).length() / 1000.0]
-		)
-	)
+	var ahead := func() -> float:
+		return (Vector2(at.x, at.y) - Vector2(tv.player_world().x, tv.player_world().y)).dot(fwd)
+	check(ahead.call() > 0.0, "%s: the flight settled short of the place (RUN_IN)" % shot)
+	print("menu %s, settled %.1f km short of the place" % [ok, ahead.call() / 1000.0])
 	_hour(d[4])
 	var jets := _jets()
 	var cam: String = d[6]
@@ -128,6 +137,9 @@ func _shot(shot: String, d: Array, out: String) -> void:
 	else:
 		_cam_fn = _camera.bind(jets, cam, float(d[3]))
 	await frames(90)  # the auto-exposure and the streaming settle
+	await _until(func() -> bool: return ahead.call() <= 0.0, RUN_IN / HOLD_SPEED)
+	var at_still := Vector2(tv.player_world().x - at.x, tv.player_world().y - at.y).length()
+	check(at_still < 500.0, "%s: the still %.0f m from the place" % [shot, at_still])
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
