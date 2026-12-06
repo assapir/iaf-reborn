@@ -8,7 +8,8 @@ transporter-erector-launcher (a missile launcher vehicle); TOT = time over targe
 "open" = no source found, or not decided by the user; "proposal" = a new screen element or rule that waits for the
 user's word.
 
-5 December 2026; the prologue and air defence added 6 December 2026. This document is a design only: it changes no code, downloads nothing and builds nothing. It holds the
+5 December 2026; the prologue and air defence added 6 December 2026. This document is the design: the campaign itself
+is not built. The campaign's models are merged (§16.9) and the map is built on its own branch (§10.4). It holds the
 user's decisions (§1), the Hebrew terms (§2), what Epic Fury was (§3), how other dynamic campaigns work (§4), campaigns
 as data (§5), the war state and how a day runs (§6–§8), where the code goes and what is missing (§9), the map problem
 (§10), the screens (§11), the near-future real-time campaign (§12), the prologue of 13 April 2024 (§13), the defensive
@@ -16,35 +17,62 @@ days (§14), Israeli air defence in the war state (§15) and in the player's sky
 questions (§18).
 Discussion is not decision: what the user did not decide is in §18, with a recommendation.
 
-## 1. The user's decisions (5 December 2026)
+## 1. Decided
 
-His words in quotes.
+The user's decisions, one line each, his words in quotes with the date. Everything not listed here is open (§18) or a
+proposal.
 
-1. **Design first:** "Don't impl anything yet, but let's start to design/plan what dynamic campaign we will have and
-   how it will work".
-2. **Time model:** "Let's start with 1, maybe evolve into 2". Option 1 is day by day: each campaign day builds an ATO
-   from the war state, the player flies one flight, the other packages are resolved by numbers, and the packages near
-   his flight fly live. Option 2 is a real-time war in the style of Falcon 4.
-3. **Which campaign gets which model:** "for now let's agree epic fury will be day by day, next campaign (futuristic,
-   need to find a background story) will be full blown dynamic". So Epic Fury is designed in full here as a day-by-day
-   campaign (§5–§11). The near-future campaign is a real-time war; §12 gives its direction only. Its story is open
-   (§18).
-4. **Role:** flight lead. The campaign plans the ATO; the player picks the flight to lead (a four-ship) and its loadout.
-5. **First theatre:** Epic Fury (Iran). Decided 12 November 2026 as the first campaign, with packages of several
-   flights working together.
-6. **Losses are lasting:** lost jets, pilots and wingmen stay lost; the enemy repairs and moves; the campaign can be
-   lost.
-7. **Several campaigns:** "Need to support few more campaigns". Known: Epic Fury (Iran, day by day), the near-future
-   one (real time, story open), Syria 2025, maybe Gaza. A campaign is data (§5).
-8. **The Campaign screen:** "Also design the screen and get my approval on the screen after you click 'campaign'"
-   (§11; the mock pictures are on the review page, not in this document).
-9. **Hebrew terms:** "Make sure we use, in Hebrew, the iaf terms for things" (§2).
-10. **The prologue and air defence** (6 December 2026): "can we do the big drone/missles attack on israel as the first
-    mission in the irian campagin? in april 25 I think? also do we need to add the israeli air defense systems?" On the
-    proposal (the attack of 13–14 April 2024 as a prologue mission, also under Single missions; defensive days in Epic
-    Fury; Israeli air defence with interceptor stocks in the war state): "yes and prologe mission is greate" (§13–§15).
-11. **Missiles seen both ways** (6 December 2026): "air defence: I think there is a great value in seen the missles fly
-    in both ways. so we will need to add the missles for both sides" (§16).
+**The model**
+- Design first: "Don't impl anything yet, but let's start to design/plan what dynamic campaign we will have and how it
+  will work" (5 Dec 2026).
+- Day by day first: "Let's start with 1, maybe evolve into 2" (5 Dec 2026): each day an ATO built from the war state,
+  the player flies one flight, the other packages resolved by numbers, those near his flight flown live (§5–§11).
+- Campaigns are data: "Need to support few more campaigns" (5 Dec 2026); adding a campaign is adding a record (§5).
+
+**The campaigns and their order**
+- "for now let's agree epic fury will be day by day, next campaign (futuristic, need to find a background story) will
+  be full blown dynamic" (5 Dec 2026): Epic Fury first, day by day; the near-future campaign second, in real time
+  (§12); its story is open (§18).
+- Syria and Gaza: "For now, remove Gaza and Syria from public screens, just wrote 'coming soon'" (5 Dec 2026): they
+  stay in the internal plan only; their slots on the screens say "Coming soon" / "בקרוב".
+
+**The role**
+- Flight lead (5 Dec 2026): the campaign plans the ATO; the player picks the four-ship to lead and its loadout.
+
+**Losses**
+- Lasting (5 Dec 2026): lost jets, pilots and wingmen stay lost; the enemy repairs and moves; the campaign can be lost
+  (§8).
+
+**The screens** (Approvals item A165, the Campaign screen and the day as mocked: "A165 approved", 6 Dec 2026; §11)
+- "then 'new campaign' should be start over" (6 Dec 2026): the button is Start over / התחלה מחדש.
+- "arming button inside briefing, no need to put it outside also" (6 Dec 2026): the day screen has Back, Briefing and
+  Fly.
+- "not יגיע בהמשך but like the other בקרוב, also in english - use the same term" (6 Dec 2026): every unbuilt slot says
+  "Coming soon" / "בקרוב".
+- "not נראה ביום 3 but נראה ביום השלישי" (6 Dec 2026): Hebrew days in running text are ordinal words.
+- "ToT is Time over Target? then זמ"מ is the hebrew term" (6 Dec 2026): TOT is זמ"מ (in `terms.yaml`).
+- "Make sure we use, in Hebrew, the iaf terms for things" (5 Dec 2026): §2.
+
+**The prologue** (§13)
+- "yes and prologe mission is greate" (6 Dec 2026): the attack of 13–14 April 2024 is a prologue mission before Epic
+  Fury, and Epic Fury has defensive days (§14).
+- "F-35I, Nevatim scramble" (6 Dec 2026): the player's four-ship of F-35Is takes off from Nevatim at the scramble.
+
+**Israeli air defence** (§15, §16)
+- "yes and prologe mission is greate" (6 Dec 2026, on the proposal): Israel's air defence is in the war state, with
+  interceptor stocks.
+- "I think there is a great value in seen the missles fly in both ways. so we will need to add the missles for both
+  sides" (6 Dec 2026): Iran's missiles and drones and Israel's interceptors are seen in the player's sky.
+- Iron Beam and THAAD: "not at all, it didn't worked in practice afaik" (6 Dec 2026): neither is in the game.
+
+**The models** (§16.2, §16.9)
+- "Download where available" and "whatever you need, find a solution" (6 Dec 2026): credited redistributable models
+  where they exist, the rest our own.
+- "why? you can merge it for now" (6 Dec 2026): the campaign's models merge once reviewed, before the campaign is built.
+
+**The map** (§10.4)
+- Option E, "yes" (6 Dec 2026): the whole route in today's frame, full detail over the target areas, 64 m coarse
+  elsewhere, today's theatre untouched.
 
 Earlier decisions this plan keeps (ai-plan.md §1; the AI decisions of 19 November 2026):
 - Epic Fury has no Iranian manned jets. Its air threats are one-way attack drones of the Shahed-136 class; the rest is
@@ -100,7 +128,7 @@ plan.
 | Arrow 2 / Arrow 3 | חץ 2 / חץ 3 | the press: "שיורט על-ידי… 'חץ'"[^ynet-array]; "לא ידוע אם השתמשו בחץ 3"[^ynet-dimona] |
 | David's Sling | קלע דוד | the system's Hebrew name; seen only in a search engine's quotes of the press (second-hand); the IAF's own usage open |
 | Iron Dome | כיפת ברזל | as David's Sling (second-hand); the IAF's own usage open |
-| Iron Beam | אור איתן | Kipa: "מערכת 'אור איתן'"[^kipa-beam] |
+| Iron Beam (not in the game, §1) | אור איתן | Kipa: "מערכת 'אור איתן'"[^kipa-beam] |
 | interception / to intercept | יירוט / ליירט | the press: "כל הטילים והכטב"מים יורטו"[^ynet-array] |
 | interceptor (a missile) | מיירט | the press: "פספסו מיירטים טילים בליסטיים"[^ynet-dimona] |
 | scramble | הזנקה | the game: the Scramble card (`sec_fly_now`); the press: "והזניקו מטוסי קרב"[^ynet-array], "ומוזנקים מטוסי קרב"[^maariv-scramble] |
@@ -109,8 +137,8 @@ plan.
 | ballistic missile | טיל בליסטי | the press[^ynet-dimona]; the press also says "טיל קרקע-קרקע"[^ynet-array]; which the IAF uses is open |
 | CAP (again) | סיור קרב אווירי | the game's string stays; no IAF source was found for it, nor for "פטרול" (second-hand, Walla) or another word, 6 December 2026 |
 
-The rows added on 6 December 2026 (Iron Shield to CAP) are not yet in `terms.yaml`: this branch is a design, and the
-terms file gets them with the first screen or manual that uses them.
+TOT (זמ"מ) is in `terms.yaml`. The rows from Iron Shield to CAP are not: the terms file gets them with the first
+screen or manual that uses them.
 
 ## 3. What Epic Fury was
 
@@ -218,18 +246,18 @@ core runs every campaign; the record's `type` picks day by day or real time.
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
 **The known campaigns.** Each card on the Campaign screen comes from one record; a campaign whose record has no
-content yet shows the existing "Coming later" card.
+content yet shows the existing "Coming soon" / "בקרוב" card.
 
 | campaign | type | theatre | state |
 |---|---|---|---|
 | Epic Fury (שאגת הארי) | day by day | Iran | designed here |
-| the near-future campaign | real time | open | direction in §12; story open |
-| Syria 2025 | open (day by day recommended, §18) | Syria, inside today's terrain box | not started |
-| Gaza | open | Gaza, inside today's terrain box | "maybe" (the user); not started |
+| the near-future campaign | real time | open | second, after Epic Fury (§1); direction in §12; story open |
+| Syria 2025 | open (day by day recommended, §18) | Syria, inside today's terrain box | internal only; "Coming soon" on the screens (§1); not started |
+| Gaza | open | Gaza, inside today's terrain box | "maybe" (the user); internal only; "Coming soon" on the screens (§1); not started |
 
 **Several campaigns in progress.** The saved war is one row per pilot and campaign (§9.2), so a pilot can have Epic
 Fury on day 12 and Syria 2025 on day 3 at once, and each card shows its own state. A second start of the same campaign
-asks first and replaces it (proposal; §18).
+asks first and replaces it (Start over, §11.1).
 
 ## 6. The war state
 
@@ -418,8 +446,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
-8. **The terrain beyond the box** (§10.4; recommended: extra trees in today's frame); the Iranian bases, targets and
-   roads as data.
+8. **The terrain beyond the box:** built on `wt/epic-fury-map` (option E, §10.4), waiting for the user's yes; the
+   Iranian bases, targets and roads as data.
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,
    Delilah, GBU-31 / 38 / 39 have records.
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
@@ -430,7 +458,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 15. **Interceptor records:** Arrow 2, Arrow 3, the Stunner, the Tamir; stages, the vertical launch, the exo kill vehicle
     (§16.4).
 16. **Drone types:** the Shahed-238 and a cruise missile as `drone.rs` specs (§13.3).
-17. **Models** for seven missiles and three launchers (§16.2).
+17. **Models** of our own: the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan, the Quds, and a David's
+    Sling launcher to replace the downloaded one (§16.9).
 18. **The CAP against drones and the leaker goal** in missions (§13.3).
 
 ## 10. The map problem
@@ -439,7 +468,8 @@ Today's theatre is a box in UTM 36N, about 33.1–36.8° E and 29.4–34.0° N, 
 ([terrain.md](terrain.md) §2). Tehran and Natanz are about 1,600 km from Nevatim, Tabriz 1,283 km and Kermanshah
 1,180 km (geodesic, PROJ's `geod`, 5 December 2026); the press gives 1,500 km and flights of 1,800–2,000
 km[^n12-telnof][^walla-sorties]. The user asked of the push-point option (5 December 2026): "How would you fly if the
-middle is missing?", and then for the full cost of every option, a whole-route option (D) included.
+middle is missing?", and then for the full cost of every option, a whole-route option (D) included. He chose E
+(6 December 2026). The table of §10.4 is what was weighed.
 
 ### 10.1 The frame
 
@@ -535,7 +565,8 @@ colour, heights from the whole GLO-30 tiles; w = Iran at the coarse detail; m = 
 
 ### 10.4 The options
 
-Download sizes are measured (§10.2); the output, times and frame figures inferred unless marked. "Coarse" is 64 m
+The estimates made before the choice: download sizes measured (§10.2); the output, times and frame figures inferred
+unless marked. E's measured figures follow the table. "Coarse" is 64 m
 colour; the figure in brackets is 128 m colour.
 
 | | **A. One frame, extended** | **B. Start at the push point** | **C. Hybrid** | **D. Whole route, tiered, the frame switched** | **E. Whole route, tiered, one frame** |
@@ -585,20 +616,23 @@ The jobs, each about one agent's job:
   debrief joins them.
 - **Air start** (B, C): a mission that starts its package in the air at the push point.
 
-**Disk.** The laptop has 5.8 GB free, under the 5 GB that a tile download must leave free
-(`imagery_run::S2_KEEP_FREE`). So every option is downloaded and built on the build machine, which has room for all
-of them, and only the output (0.40–0.54 GB; A also its 4.7 GB rebuilt theatre) is copied to the laptop. The sources
-stay on the build machine.
+**Disk.** The laptop's free space is under what a tile download must leave free
+(`imagery_run::S2_KEEP_FREE`), so the map is downloaded and built on the build machine and only the output is copied
+to the laptop. The sources stay on the build machine.
 
-**Recommendation: E, with the 64 m coarse colour (9.0 GB to download, 0.46 GB on disk, five jobs).** It answers the
-user's question: the whole sortie is flown, from the take-off at home, through the tanker over Iraq, to the target and
-back, with the ground under the jet all the way. It shares the smallest download with D and needs no frame switch, the job most
-likely to leave something kilometres off. Today's theatre is not built again. The cost is a scale 2–4 % too large over
-Iran (1.4 % on the whole route), with the headings made true in the instruments. If the user wants exact distances
-over Iran later, D is an upgrade on top of E: it reuses E's sources (nothing new to download but the overlap column),
-its tiered areas and its re-base, and adds the second theatre and the switch. B and C leave the middle out, which is
-the user's objection; A costs twice E's download and rebuilds today's theatre for the same error. The user decides;
-nothing is downloaded.
+**Decided: E, with the 64 m coarse colour** (the user, 6 December 2026: "yes"). The whole sortie is flown, from the
+take-off at home, through the tanker over Iraq, to the target and back, with the ground under the jet all the way; no
+frame switch; today's theatre is not built again. The scale is 2–4 % too large over Iran (1.4 % on the whole route).
+
+**E as built** (branch `wt/epic-fury-map`, Approvals item A167, waiting for the user's yes; measured 6 December 2026):
+- **Sources:** 14.8 GB in `assets/source` on the build machine (the WorldCover windows are stored as Cloud-Optimised
+  GeoTIFFs with their own overviews, so they take more room than the 9.0 GB estimated for the range reads).
+- **On disk:** 644 MB (the estimate was 0.46 GB).
+- **Build:** 33 min on the build machine, from nothing on disk.
+- **Frame time** on the Iris Xe laptop (1920 × 1080, every setting on): 14–20 ms of GPU time over the map, against
+  21 ms over Israel.
+- **Still open** on that branch: the true-heading job (headings are grid headings) and the origin re-base (positions
+  32-bit about the flight's start).
 
 ## 11. The screens
 
@@ -611,33 +645,34 @@ All screens reuse the front end's patterns ([front-end.md](front-end.md) §1–�
 - the mirrored layout in Hebrew;
 - the briefing, the Loadout screen and the debrief.
 
-A new element is marked **proposal**. The mock pictures (English and Hebrew, Heebo, the front end's colours) are on
-the review page for the user's word.
+The Campaign screen (§11.1) and the day (§11.2–§11.3), as mocked (English and Hebrew, Heebo, the front end's
+colours), are approved: Approvals item A165 (the user, 6 December 2026: "A165 approved"). The mock pictures are on the
+review page. What is still marked **proposal** (the day's results, §11.4) waits for the user's word.
 
 ### 11.1 The Campaign screen (the Campaign card opens it)
 
-- **The title** Campaign / מערכה, its Sub line "Pick a campaign" (proposal text).
+- **The title** Campaign / מערכה, its Sub line "Pick a campaign".
 - **One card per campaign** (the Missions card's look): number, title, the theatre and the type on one Small line
-  ("Iran · Day by day"; proposal), and at the foot the player's state: "Not started", "Day 4 of 40" with the Training
-  card's bar (the goals' progress), "Won" or "Lost" (proposal). A campaign without content is greyed with "Coming
+  ("Iran · Day by day"), and at the foot the player's state: "Not started", "Day 4 of 40" with the Training card's bar
+  (the days gone of the war's length), "Won" or "Lost". A campaign without content is greyed with "Coming
   soon" / "בקרוב" (the existing pattern; the user, 6 Dec 2026: "not יגיע בהמשך but like the other בקרוב, also in
   english - use the same term"). Every unbuilt slot, the Near future card included, shows this one badge.
 - **Syria 2025 and Gaza stay off the screen** (the user, 5 Dec 2026: "For now, remove Gaza and Syria from public
   screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
   with no title and no theatre line. Both campaigns stay in the internal plan (§5, §18) until the user says otherwise.
-- **The campaign panel** under the cards, for the focused card (proposal): the day and the date; the goals' progress,
+- **The campaign panel** under the cards, for the focused card: the day and the date; the goals' progress,
   each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its one-line
   story and its length.
 - **The footer:** Back (Esc), and at the inline end Start over / התחלה מחדש (secondary) and Continue: Day 4 / Start (primary).
   Start over restarts the picked campaign from day 1, and asks first when one is in progress (the Reset log modal's
   pattern). The user, 6 Dec 2026: "then 'new campaign' should be start over".
 - **The jet:** a campaign is not tied to the Hangar's jet (the flight picked sets the jet); its card shows on every
-  jet's Missions screen (proposal; §18).
+  jet's Missions screen (proposal; §18 q7).
 
 ### 11.2 The day: the ATO
 
 - **The title** "Day 4" / "יום 4" with the date; the Sub line the day's weather and the war's one-line state.
-- **The map** (the briefing map's look, proposal content): the theatre with the known targets and sites, the routes of
+- **The map** (the briefing map's look): a route sketch in the side panel: the theatre with the known targets and sites, the routes of
   the day's packages, the player's pick highlighted.
 - **The list** at the inline start, the lessons list's rows grouped by package: each package a header (its task and
   target area: "Strike · Kermanshah" / "תקיפה · כרמאנשאה"; the term for package is open, so no word for it is shown),
@@ -652,7 +687,7 @@ the review page for the user's word.
 ### 11.3 Picking a flight
 
 A row of the list picks the flight (Enter or a click). The player's flight is always Kidon 1 (the user, 20 November
-2026), so the list numbers the picked flight Kidon 1 and the others after it, again at each pick (proposal). Only a
+2026), so the list numbers the picked flight Kidon 1 and the others after it, again at each pick. Only a
 four-ship of a jet the sim flies can be picked (the role is a four-ship's lead); the other rows (pairs, the tanker,
 the F-15I while it is not flyable) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
 on one line (the one load rule). The briefing is the existing one, fed by the generated mission.
@@ -671,25 +706,19 @@ The Hangar → Missions → Campaign (§11.1) → the day (§11.2) → a flight 
 day's results (§11.4) → the next day (§11.2). Esc goes one step up, as on every screen. The breadcrumbs: Hangar · the
 jet · Campaign · Epic Fury · Day 4.
 
-### 11.6 The screen's open choices
+### 11.6 The screen's choices, decided
 
-For the user's word on the mocks; each with the recommendation.
+Approved with the mocks (A165, the user, 6 December 2026: "A165 approved"):
 
-1. **Cards with a panel under them** (the mock) or a list with a side panel (the lessons' pattern)? Recommended: the
-   cards, as the Missions screen; they hold four or five campaigns.
-2. **The card's bar:** the days gone of the war's length (the mock) or the goals' overall progress? Recommended: the
-   days, with the goals on the panel.
-3. **Start over and Continue** in the footer (the mock) or on the panel? Recommended: the footer, as every screen's
-   actions.
-4. **The near-future card's title** until its story exists: "Near future" / "עתיד קרוב". Recommended: keep it.
-5. **The Gaza card** ("maybe"): decided 5 Dec 2026, the user: no name on any screen; an empty "Coming soon" slot (§11.1).
-6. **The day's map:** a route sketch in the side panel (the mock) or a full map screen? Recommended: the sketch; the
-   briefing's map is one step on.
-7. **TOT on the Hebrew screen:** decided, זמ"מ. The user, 6 Dec 2026: "ToT is Time over Target? then זמ"מ is the hebrew term".
-8. **Callsigns:** the picked flight renumbered Kidon 1 at each pick (the mock), or the ATO's numbers kept and the
-   20 November rule changed for campaigns? Recommended: renumber.
-9. **Which flights can be picked:** only four-ships of a flyable jet, the rest dimmed (the mock), or pairs too?
-   Recommended: four-ships only, as decided.
+1. Cards with a panel under them (not a list with a side panel).
+2. The card's bar shows the days gone of the war's length; the goals are on the panel.
+3. Start over and Continue in the footer.
+4. The near-future card's title "Near future" / "עתיד קרוב" until its story exists.
+5. Syria and Gaza: no name on any screen, an empty "Coming soon" slot each (the user, 5 December 2026).
+6. The day's map: a route sketch in the side panel.
+7. TOT on the Hebrew screen is זמ"מ.
+8. The picked flight renumbered Kidon 1 at each pick.
+9. Only four-ships of a flyable jet can be picked; the rest dimmed.
 
 ## 12. The near-future campaign: a real-time war (direction only)
 
@@ -790,16 +819,14 @@ drones, is inside it. The station and the spawn points below are inside the box 
   Hermon (Iran's named targets[^w-apr24]); the Yemen drones at the south edge (29.4° N) over the Gulf of Aqaba;
 - a Shahed at 50 m/s takes about an hour from the east edge to Nevatim (175 km; inferred).
 
-**The start** (proposal):
-- **Base and jet:** Nevatim, the F-35I (it flew that night[^avi-videos]; its squadrons are at Nevatim). The Sufa from
-  Ramon is the alternative: F-16s with Python 5 flew[^bd-f35].
+**The start** (decided, §1):
+- **Base and jet:** Nevatim, the F-35I (the user, 6 December 2026: "F-35I, Nevatim scramble"; it flew that
+  night[^avi-videos]; its squadrons are at Nevatim).
 - **The four-ship:** Kidon 1–4, two elements.
 - **The start:** on the runway with engines running, at the scramble (הזנקה), the AWACS (Eitam) sending the flight
-  to its station. A mission can start this way today; an air start on station (§9.4 item 7) is the option for a
-  quick flight once missions have it.
+  to its station. A mission can start this way today.
 - **The hour:** 00:00 on 14 April, under the setting crescent (inferred: the drone wave at the border).
-- **Loads:** air-to-air: the F-35I's internal AIM-120s and the gun (some flew clean[^avi-videos]); the Sufa with
-  Python 5 and AIM-120.
+- **Loads** (proposal): air-to-air: the F-35I's internal AIM-120s and the gun (some flew clean[^avi-videos]).
 
 **The threats in waves** (proposal; the counts are the mission's share of the night, inferred, and compressed: the
 real night ran about five hours, the mission about an hour):
@@ -852,11 +879,11 @@ Missing:
 The prologue is a single mission, not a campaign day: it carries no state into Epic Fury (inferred: 22 months, the
 October 2024 attack and the June 2025 war lie between). Day 1's opening briefing names it as the start of the story.
 The October 2024 attack and the June 2025 war could be missions of the same kind later (listed, not started). How the
-prologue shows on the Campaign screen and under Single missions is a proposal (§18).
+prologue shows on the Campaign screen and under Single missions is a proposal (§18 q14).
 
 ## 14. Defensive days
 
-The user agreed on 6 December 2026 (§1 item 10) that Epic Fury also has defensive days: Iran's counter-attacks on
+The user agreed on 6 December 2026 (§1, the prologue) that Epic Fury also has defensive days: Iran's counter-attacks on
 Israel. Iran fired about 550 missiles at Israel in the 2026 war, and the IDF counted 90 ballistic impacts[^ih-summary];
 more than 400 missiles had been fired by about 27 March[^jns-0327]. The drones launched at Israel in 2026 are open
 (more than 50 intercepted by 2 March[^jns-700]).
@@ -903,14 +930,14 @@ The Air Defence Array (מערך ההגנה האווירית) is part of the IAF:
 | upper | Arrow 2 (חץ 2) | 2024 and 2026 | two-stage, blast-fragmentation | ballistic missiles in the upper atmosphere | 100 km range, 50 km high (second-hand) | [^csis-arrow2] |
 | middle | David's Sling (קלע דוד) | since 2017 | Stunner, two-stage, no warhead, hit to kill | short-range ballistic missiles, large rockets, cruise missiles | 40–300 km, up to 15 km high | [^csis-ds] |
 | lower | Iron Dome (כיפת ברזל) | open: the first year; 2024 and 2026 | Tamir, about 3 m, about 90 kg | rockets, mortars; drones and missiles since 2021 | up to 70 km | [^csis-dome] |
-| lower (laser) | Iron Beam (אור איתן) | from 28 December 2025: 2026 only | a laser | rockets, mortars, drones | open | [^kipa-beam] |
-| allied, upper | US THAAD | from October 2024: not in the prologue | THAAD | ballistic missiles | open in our sources | [^npr-thaad] |
 | air | the IAF's fighters on CAP (§14) | both | their air-to-air missiles and gun | drones, cruise missiles | the CAP stations | §13.1 |
 
 - Patriot left Israeli service in 2024[^bd-patriot]; whether it stood on 13 April 2024 is open, so it is left out.
-- Iron Beam was handed to the IAF on 28 December 2025[^kipa-beam], so it is in the 2026 war and not in 2024.
+- **Iron Beam and THAAD are not in the game** (the user, 6 December 2026: "not at all, it didn't worked in practice
+  afaik"). Both stood in 2026: Iron Beam was handed to the IAF on 28 December 2025[^kipa-beam]; US THAAD batteries
+  came from October 2024, 6 launchers of 8 each[^npr-thaad].
 - **Batteries:** Iron Dome had 10 batteries by May 2021, each 3–4 launchers of 20 Tamirs[^csis-dome]; a David's Sling
-  firing unit holds up to 12 missiles[^csis-ds]; a THAAD battery has 6 launchers of 8[^npr-thaad]. The Arrow
+  firing unit holds up to 12 missiles[^csis-ds]. The Arrow
   batteries' number and places are **open**; Arrow 3 is test-launched from Palmachim (second-hand)[^toi-palmachim].
 - **Coverage:** no source gives the batteries' places, and the plan does not invent them. The war state holds the
   coverage as defended areas, not as batteries on a map: the bases, and the home front in three regions (north,
@@ -924,7 +951,7 @@ per day (proposal).
 | interceptor | stock at the start | resupply | cost (for the debrief) | source |
 |---|---|---|---|---|
 | Arrow 2 and 3 | about 150 (an estimate; 122 used by 24 March 2026, second-hand) | open: production was sped up on 6 April 2026, no rate given | about $1.5–3 M (Arrow 2), $2–4 M (Arrow 3), second-hand | [^globes-cost][^mod-arrow] |
-| THAAD (US) | an estimate of 48 in Israel (22 used by 24 March 2026, second-hand; two US batteries fired in June 2025, so the number varies); in June 2025 the US fired more than 100, maybe 150 | from US stock; about 100 built a year | about $12.7 M | [^globes-thaad][^ynet-thaad] |
+| THAAD (US; not in the game, §15.1) | an estimate of 48 in Israel (22 used by 24 March 2026, second-hand; two US batteries fired in June 2025, so the number varies); in June 2025 the US fired more than 100, maybe 150 | from US stock; about 100 built a year | about $12.7 M | [^globes-thaad][^ynet-thaad] |
 | Stunner | open | open | about $0.7–1 M, second-hand | [^globes-cost] |
 | Tamir | open (inferred: not the limit against Iran) | open | about $40–50 k | [^csis-dome] |
 
@@ -985,16 +1012,17 @@ or the re-entry's colour. The effects job takes them from named footage (the IDF
 
 ### 16.2 The models
 
-On disk now (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credits.md)):
+In the game (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credits.md)):
+- the eight campaign models merged on main (§16.9);
 - the Shahed-136 (`shared/extra/models/shahed136`, 632 KB), in use;
 - the R-17 (Scud) missile inside "MAZ-543 Uragan 9P117" (`assets/source/enemy_models`, 2.7 MB zip), cut off for the
   radar trucks; whether it can stand in for an Iranian type is open;
 - the 9M83 (S-300V) missiles in the S-300 launcher's zip (22 MB) and the 9M331 in the Tor's (25 MB): Russian missiles,
   not Israeli interceptors; not used.
 
-Needed: seven missiles (an Iranian ballistic body, a cruise missile, the Shahed-238, the Tamir, the Stunner, Arrow 2,
-Arrow 3) and three launchers (Iron Dome, David's Sling, Arrow). The user's decision (§18 q19): downloaded where a model is available, the rest our own; the eight in the game are in §16.9.
-**For the rest:** our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
+The user's decision (§1, the models): downloaded where a model is available, the rest our own.
+**Our own, still to build:** the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan and the Quds cruise
+missile, and a David's Sling launcher to replace the downloaded one, which is poor. Our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
 `tools/enemy_models/radars.py`): each missile is a body of revolution with its fins and stages, a few hundred
 triangles, shaped and painted after photographs (not shipped), and each launcher a box of canisters on a truck or
 trailer (the Ural-4320 on disk as the truck). A missile is seen up close for a second at most and at night mostly as
@@ -1076,7 +1104,8 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
 2. Interceptor records, stages, vertical launch, the exo kill vehicle (Rust, `missile.rs`): medium.
 3. Friendly batteries: the site's side, the threat-picking rule, the defended areas (Rust, `site.rs`): medium.
 4. Drone `Spec`s for the Shahed-238 and the cruise missile (Rust): small.
-5. Models: our own, seven missiles and three launchers (a script as `radars.py`): medium; approvals round for the looks.
+5. Models: our own, six missiles and the David's Sling launcher (a script as `radars.py`): medium; approvals round for
+   the looks.
 6. Effects: more trails, the far flash, the burning debris, the goggles (GDScript, shaders): medium; measured on the
    Iris Xe.
 7. Sounds: small.
@@ -1085,8 +1114,8 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
 ### 16.9 The models obtained
 
 The user's word, 6 December 2026: "Download where available". Eight Sketchfab models are downloaded (the user's own
-download, the same day), each CC BY 4.0 by its page and its `license.txt`[^sf-models]. They are converted and committed
-under `shared/extra/models/` (`tools/enemy_models/convert.py`, credited in docs/credits.md, the setup wizard's
+download, the same day), each CC BY 4.0 by its page and its `license.txt`[^sf-models]. They are merged on main
+(5cd974ec8, 225e8b5a7) under `shared/extra/models/` (`tools/enemy_models/convert.py`, credited in docs/credits.md, the setup wizard's
 Attributions and the credits roll). Each is checked beside a photograph on Wikimedia Commons[^commons-refs] and
 changed by us where it differs:
 
@@ -1108,15 +1137,15 @@ changed by us where it differs:
 - **Not taken:** Chenzoss's "Iron Dome Launcher" (2a93a9f0…), a US 8×8 truck with a Patriot-style box, not the Iron
   Dome launcher in the photographs.
 - **Other candidates found, not downloaded:** JamesMartinCNS's Khorramshahr, Zolfaghar, Dezful, Qiam and Sejil-2;
-  Chenzoss's Kheibar Shekan, Soumar and Sejjil-2 (each about 120,000 triangles); "Kh-55 Air-Launched Cruise Missile —
+  Chenzoss's Kheibar Shekan (ours instead), Soumar and Sejjil-2 (each about 120,000 triangles); "Kh-55 Air-Launched Cruise Missile —
   Low Poly" by xFORTUNAx (4,572 faces); all CC BY 4.0[^sf-models]. The Kheibar Shekan is named in §13.1.
 - **Login-free sources searched**, nothing of these types found: Wikimedia Commons (3D files: STL rockets and a
   Shahed-136), Poly Pizza and OpenGameArt (generic missiles only), NASA's 3D resources (space launchers only). The
   Smithsonian's 3D service refuses automated access and is not searched.
 
 **Still missing, our own low-poly** (a body of revolution with its fins and stages, as §16.2 describes): the Stunner,
-Arrow 2, Arrow 3, the Shahed-238 (Rudy27's model is 1.96 million faces), the Kheibar Shekan (unless Chenzoss's is
-taken), and the Quds cruise missile (JamesMartinCNS's "Quds 1" is not downloadable).
+Arrow 2, Arrow 3, the Shahed-238 (Rudy27's model is 1.96 million faces), the Kheibar Shekan, and the Quds cruise
+missile (JamesMartinCNS's "Quds 1" is not downloadable). The David's Sling launcher above is poor and becomes our own.
 
 ## 17. Phases
 
@@ -1125,21 +1154,22 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 1. **The core without a flight:** the record format, the compiler step, the state, the planner, the resolver, the
    enemy's turn and the goals, the defensive days (§14) and our air defence with its stocks (§15); a whole campaign
    resolved by numbers in a headless test.
-2. **The screens:** the Campaign screen, the day and the day's results on the core, after the user approves the mocks.
+2. **The screens:** the Campaign screen and the day as approved (A165), and the day's results after the user approves
+   its mock, on the core.
 3. **The prologue, 13 April 2024** (§13; needs no terrain beyond today's box), in this order:
    - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
      goal (§13.3);
    - the ballistic flight, the friendly batteries and the interceptor records (§16.4);
-   - the models (§16.2, the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
+   - our own models (§16.2; the downloaded eight are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
      sounds (§16.5) and the danger (§16.7);
-   - the mission itself under Single missions, and its place on the Campaign screen after the user's word (§18).
-4. **The route and Iran's terrain** (§10, the option the user picks; recommended E): the terrain after the user's
-   word on the download, the jobs of §10.4, the Iranian targets and sites as data.
+   - the mission itself, and its place on the screens after the user's word (§18 q14).
+4. **The route and Iran's terrain** (§10, option E): the map built on `wt/epic-fury-map`, merged after the user's yes
+   on A167; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data.
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4).
 6. **The player's flight live:** the package to mission, the bubble, the results by unit id (§9.4 item 6).
 7. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
-   time compression; with D, the frame switch (§10.4).
+   time compression.
 8. **Tuning:** the resolver's numbers against the sources and play (the air defence's rates against §15.3); the
    length; the goals.
 9. **Later:** Syria 2025 and Gaza as data; the October 2024 attack and the June 2025 war as missions like the prologue
@@ -1147,47 +1177,39 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 
 ## 18. Open questions for the user
 
-Each with the recommendation.
+What the user has not decided, each with the recommendation. His decisions are in §1.
 
-1. **The map** (§10.4): A, B, C, D or E? Recommended: E, the whole route in one frame with full detail over the
-   target areas (9.0 GB to download on the build machine, 0.46 GB on disk); D later if exact distances over Iran are
-   wanted.
-2. **The coarse colour on the route and in Iran outside the target areas:** 64 m (E: 9.0 GB) or 128 m (5.8 GB)?
-   Recommended: 64 m; the target areas at 32 m, and at 8 m later only if the look needs it.
-3. **The near-future campaign's story:** open; no story is written here.
-4. **Syria 2025 and Gaza:** day by day? Recommended: day by day, both inside today's terrain box.
-5. **Iranian manned jets:** the press reports an F-35I kill of a manned aircraft on 4 March 2026[^janes35]. Keep "no
+1. **The near-future campaign's story:** open; no story is written here.
+2. **Syria 2025 and Gaza:** day by day? Recommended: day by day, both inside today's terrain box. (They stay off the
+   screens, §1.)
+3. **Iranian manned jets:** the press reports an F-35I kill of a manned aircraft on 4 March 2026[^janes35]. Keep "no
    Iranian manned jets" (19 November)? Recommended: keep it for now.
-6. **Losses on the screens:** the losses are shown "as counts, never by jet" (24 November), but pilots now stay lost.
+4. **Losses on the screens:** the losses are shown "as counts, never by jet" (24 November), but pilots now stay lost.
    Recommended: counts on the campaign's screens; names only on a squadron roster, later.
-7. **The player's own loss:** go on as another pilot of the squadron, or end the campaign? Recommended: go on.
-8. **Several campaigns at once:** recommended yes, one per campaign per pilot; a new start of the same campaign
-   replaces it after a confirm.
-9. **The jet:** a campaign's card on every jet's Missions screen, the flight picked setting the jet? Recommended: yes.
-10. **The English title:** "Epic Fury" (the US name, the user's) or "Roaring Lion" (Israel's)? Recommended: Epic Fury
-    in English, שאגת הארי in Hebrew.
-11. **The open Hebrew terms:** ATO, package, push point (SEAD is דיכוי נ"מ, second-hand). Recommended: leave them off the screens (§11.2 words
-    around them) until a source is found or the user picks.
-12. **Quitting a flight midway:** count what it did, its jets home? Recommended: yes.
-13. **A package's size:** a few live flights out of a real wave of 100 or more jets. Recommended: the player's package
+5. **The player's own loss:** go on as another pilot of the squadron, or end the campaign? Recommended: go on.
+6. **Several campaigns at once:** recommended yes, one per campaign per pilot (Start over restarts one, §11.1).
+7. **The jet:** a campaign's card on every jet's Missions screen, the flight picked setting the jet? Recommended: yes.
+8. **The English title:** "Epic Fury" (the US name, the user's) or "Roaring Lion" (Israel's)? Recommended: Epic Fury
+   in English, שאגת הארי in Hebrew.
+9. **The open Hebrew terms:** ATO, package, push point (SEAD is דיכוי נ"מ, second-hand). Recommended: leave them off
+   the screens (§11.2 words around them) until a source is found or the user picks.
+10. **Quitting a flight midway:** count what it did, its jets home? Recommended: yes.
+11. **A package's size:** a few live flights out of a real wave of 100 or more jets. Recommended: the player's package
     live up to the K12 budget, the rest by numbers.
+12. **The day's results screen** (§11.4): its mock is not yet drawn. Recommended: draw it for an Approvals round.
+13. **The map's merge:** the built map (§10.4) waits for the user's yes on Approvals item A167.
 14. **The prologue on the screens** (proposal, a new element): a "Prologue · 13 April 2024" row at the head of Epic
     Fury's campaign panel, flown before day 1 or skipped, plus the same mission under Single missions; or Single
     missions only, with day 1's briefing naming it? Recommended: both, the campaign's row optional (§13.4).
 15. **The prologue's title:** "13 April 2024" or Israel's name "Iron Shield" (מגן ברזל)? Recommended: "Iron Shield ·
     13 April 2024" / "מגן ברזל · 13 באפריל 2024".
-16. **The prologue's start and jet:** the F-35I from Nevatim on the runway at the scramble, the Sufa as the
-    alternative, an air start on station later (§13.2)? Recommended: yes.
-17. **The allies in the prologue:** out of scope as flown units, their kills setting how many threats reach the box
+16. **The allies in the prologue:** out of scope as flown units, their kills setting how many threats reach the box
     (§13.2)? Recommended: yes; friendly tracks on the data link later, if wanted.
-18. **The grading:** the share of the sector's threats destroyed, 90 % excellent, under 50 % failed (§13.2)?
+17. **The grading:** the share of the sector's threats destroyed, 90 % excellent, under 50 % failed (§13.2)?
     Recommended: yes, tuned in play.
-19. **The models** (§16.2, §16.9): decided by the user (6 Dec 2026): "Download where available", the rest our own.
-20. **Iron Beam and THAAD in Epic Fury:** both stood in 2026 (§15.1). Recommended: both in the war state; THAAD as an
-    allied layer with its own stock; neither in the prologue.
-21. **The effects' budget** (§16.6): 2 ms GPU and 1 ms CPU on the Iris Xe for the whole air-defence picture, the
+18. **The effects' budget** (§16.6): 2 ms GPU and 1 ms CPU on the Iris Xe for the whole air-defence picture, the
     oldest smoke trails shortened first? Recommended: yes, measured in the prologue's phase.
-22. **The Hebrew for CAP:** the game's סיור קרב אווירי has no IAF source found (§2). Recommended: keep it until one is
+19. **The Hebrew for CAP:** the game's סיור קרב אווירי has no IAF source found (§2). Recommended: keep it until one is
     found.
 
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
