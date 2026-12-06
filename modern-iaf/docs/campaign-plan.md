@@ -594,8 +594,9 @@ the review page for the user's word.
 - **The campaign panel** under the cards, for the focused card (proposal): the day and the date; the goals' progress,
   each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its one-line
   story and its length.
-- **The footer:** Back (Esc), and at the inline end New campaign (secondary) and Continue: Day 4 / Start (primary).
-  New campaign over a campaign in progress asks first (the Reset log modal's pattern).
+- **The footer:** Back (Esc), and at the inline end Start over / התחלה מחדש (secondary) and Continue: Day 4 / Start (primary).
+  Start over restarts the picked campaign from day 1, and asks first when one is in progress (the Reset log modal's
+  pattern). The user, 6 Dec 2026: "then 'new campaign' should be start over".
 - **The jet:** a campaign is not tied to the Hangar's jet (the flight picked sets the jet); its card shows on every
   jet's Missions screen (proposal; §14).
 
@@ -644,7 +645,7 @@ For the user's word on the mocks; each with the recommendation.
    cards, as the Missions screen; they hold four or five campaigns.
 2. **The card's bar:** the days gone of the war's length (the mock) or the goals' overall progress? Recommended: the
    days, with the goals on the panel.
-3. **New campaign and Continue** in the footer (the mock) or on the panel? Recommended: the footer, as every screen's
+3. **Start over and Continue** in the footer (the mock) or on the panel? Recommended: the footer, as every screen's
    actions.
 4. **The near-future card's title** until its story exists: "Near future" / "עתיד קרוב". Recommended: keep it.
 5. **The Gaza card** ("maybe"): decided 5 Dec 2026, the user: no name on any screen; an empty "Coming soon" slot (§11.1).
