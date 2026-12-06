@@ -1094,15 +1094,15 @@ changed by us where it differs:
 |---|---|---|---|---|---|---|
 | Tamir | `tamir` | netanel246135 | 2,618 | 2,490 triangles, 156 KB | 3 m[^w-dome] | matches: the body, the canards, the dark nose |
 | Emad | `emad` | JamesMartinCNS | 5,704 | 3,000, 224 KB | 15.86 m (15.86–16.6 m[^csis-emad]) | matches: the slim body, the cone nose, the fins |
-| Ghadr-1 | `ghadr1` | JamesMartinCNS | 19,476 | 3,000, 136 KB | 15.86 m (15.5–16.58 m[^w-ghadr]; inferred) | the shape matches; painted the photograph's khaki (the source light grey) |
-| Shahab-3 | `shahab3` | JamesMartinCNS | 143,624 | 6,000, 252 KB | 16.58 m[^csis-shahab] | the shape and the fins' size match the 2009 parade; the fins rebuilt as plates (the source's tore open when reduced), its back faces dropped, painted the parade's yellow |
-| Paveh | `paveh` | Chenzoss | 120,000 | 3,000, 152 KB | 7.24 m, the Soumar's[^csis-soumar] (the Paveh's is open) | the blue body, the wings and the engine pod above match the 2023 parade; one fin under the tail replaced by four tan tail fins in an X, a dorsal fin added, the mirrored lettering on the right side turned |
-| Iron Dome launcher | `irondome_launcher` | Chenzoss | 119,999 | 12,000, 820 KB | 6.6 m long (inferred: the box sized for the 3 m Tamir; no launcher size is published[^csis-def]) | the towed frame and the 20-cell box match; the box raised from about 26° to 68° with its struts, its brown camouflage evened to sand, the arrow-headed mast replaced by a thin one |
-| Arrow launcher | `arrow_launcher` | Chenzoss | 119,998 | 12,000, 924 KB | 12.1 m long (inferred: the canisters 7 m for the 6.8–7 m Arrow 2[^w-arrow]) | the trailer matches; the source holds four canisters (2 × 2), a third row added for six[^csis-def] |
-| David's Sling launcher | `davids_sling_launcher` | Chenzoss | 120,002 | 12,000, 964 KB | 11.9 m long (inferred: the canisters 5 m for the 4.95 m Stunner[^w-ds]) | the trailer and the shelter match; the source holds eight canisters (4 × 2), a third row added for twelve[^csis-def] |
+| Ghadr-1 | `ghadr1` | JamesMartinCNS | 19,476 | 3,000, 137 KB | 15.86 m (15.5–16.58 m[^w-ghadr]; inferred) | the shape matches; painted the photograph's khaki (the source light grey) |
+| Shahab-3 | `shahab3` | JamesMartinCNS | 143,624 | 6,000, 233 KB | 16.58 m[^csis-shahab] | the shape and the fins' size match the 2009 parade; the fins rebuilt as plates (the source's tore open when reduced), its back faces dropped, painted the parade's yellow |
+| Paveh | `paveh` | Chenzoss | 120,000 | 3,000, 156 KB | 7.24 m, the Soumar's[^csis-soumar] (the Paveh's is open) | the blue body, the wings and the engine pod above match the 2023 parade; one fin under the tail replaced by four tan tail fins in an X, a dorsal fin added, the mirrored lettering on the right side turned |
+| Iron Dome launcher | `irondome_launcher` | Chenzoss | 119,999 | 12,000, 839 KB | 6.6 m long (inferred: the box sized for the 3 m Tamir; no launcher size is published[^csis-def]) | the towed frame and the 20-cell box match; the box raised from about 26° to 68° with its cradle, two rams of ours for its struts, its brown camouflage evened to sand, the arrow-headed mast replaced by a thin one |
+| Arrow launcher | `arrow_launcher` | Chenzoss | 119,998 | 11,000, 906 KB | 12.1 m long (inferred: the canisters 7 m for the 6.8–7 m Arrow 2[^w-arrow]) | the trailer matches; the source holds four canisters (2 × 2), a third row added for six[^csis-def] |
+| David's Sling launcher | `davids_sling_launcher` | Chenzoss | 120,002 | 11,500, 965 KB | 11.9 m long (inferred: the canisters 5 m for the 4.95 m Stunner[^w-ds]) | the trailer and the shelter match; the source holds eight canisters (4 × 2), a third row added for twelve[^csis-def] (4 × 3 inferred; the photograph shows three across one face) |
 
 - **Budgets** (for the Iris Xe): 3,000 triangles a missile, 6,000 the Shahab-3 (its many small parts collapse badly
-  below that), 12,000 a launcher (14,000–15,000 with the added canisters); textures 512 px a missile and 1,024 px a launcher, as JPEG; 3.6 MB for all eight.
+  below that), 12,000 a launcher (the Arrow and David's Sling reduced further before their added row); textures 512 px a missile and 1,024 px a launcher, as JPEG; 3.6 MB for all eight.
 - **The Chenzoss models** each arrive at about 120,000 triangles with one texture set; their origin is not stated
   on their pages.
 - **Not taken:** Chenzoss's "Iron Dome Launcher" (2a93a9f0…), a US 8×8 truck with a Patriot-style box, not the Iron
