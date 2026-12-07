@@ -101,7 +101,12 @@ func run() -> void:
 			t.emit("missile", Vector3(i * 10.0, 500, 0), t.MISSILE)
 			t._process(STEP)
 		mfx._process(STEP)
-	check(ta.counts() == tb.counts(), "trails: the same points and glows (%s)" % [tb.counts()])
+	var tca: Dictionary = ta.counts()
+	var tcb: Dictionary = tb.counts()
+	check(
+		tca.trails == tcb.trails and tca.glows == tcb.glows and tca.points > 1 and tcb.points == tcb.trails,
+		"trails: the same trails and glows; a GPU-drawn trail keeps only its head (%s / %s)" % [tca, tcb]
+	)
 	check(
 		ta._mesh.get_surface_count() == 1 and tb._mesh.get_surface_count() == 0,
 		"missile trail: the original ribbon / none with Detailed"

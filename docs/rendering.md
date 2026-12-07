@@ -2009,6 +2009,11 @@ compression). The noise texture is generated at run time with FastNoiseLite.
   a break-up into lumps with age (the shader's `modern`); the 1998 game's Detailed smoke is unchanged.
 - **No stutter**: both materials are drawn once behind the loading screen (`damage_effects.gd warm_up`), so the first
   missile compiles nothing.
+- **Where the points go** is Rust (`IafSmoke`, `crates/iaf-avionics/src/smoke.rs`): `missile_fx.gd point` queues each
+  head, and at the end of the frame one call lays every head given in it. A ribbon's mesh has room for twice its
+  points (up to the 1024 kept), the room past the head one repeated vertex that draws nothing; Rust writes the changed
+  points' bytes into it in place (`RenderingServer.mesh_surface_update_vertex_region` and `…attribute_region`) and the
+  mesh is made again only when the ribbon outgrows its room. `missile_fx.gd` places the flames.
 
 Motor burn by weapon (boost + sustain). Where two figures or a range are given, the value used is their sum or middle
 (inferred).

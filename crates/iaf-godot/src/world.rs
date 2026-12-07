@@ -35,6 +35,26 @@ pub fn json_file(path: &std::path::Path) -> Option<serde_json::Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
+/// Dictionary keys made once per call: each lookup then neither allocates its key nor hashes twice.
+pub struct Keys<const N: usize>(pub [Variant; N]);
+
+impl<const N: usize> Keys<N> {
+    pub fn new(names: [&str; N]) -> Self {
+        Self(names.map(|s| GString::from(s).to_variant()))
+    }
+
+    /// Key `i`'s value in `d`, nil when absent.
+    pub fn get(&self, d: &VarDictionary, i: usize) -> Variant {
+        d.get_or_nil(&self.0[i])
+    }
+
+    /// Key `i`'s number in `d` (int or float).
+    pub fn num(&self, d: &VarDictionary, i: usize) -> Option<f64> {
+        let v = self.get(d, i);
+        v.try_to::<f64>().ok().or_else(|| v.try_to::<i64>().ok().map(|i| i as f64))
+    }
+}
+
 /// A dictionary value of type `T`, if present and convertible.
 pub fn get<T: FromGodot>(d: &VarDictionary, key: &str) -> Option<T> {
     d.get(key).and_then(|v| v.try_to().ok())

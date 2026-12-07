@@ -3,9 +3,9 @@
 # defended point, 3 km up, looking north at it from the cockpit. The frame and GPU time over 600 frames (vsync off)
 # with nothing placed, then with §16.6's busiest minute: five batteries, 20 Shahed-136s and 8 Emads in the air,
 # measured while the interceptors fly; prints both, the difference, the interceptors and smoke trails alive, and the
-# sites' and missiles' own CPU time; a third window with them all hidden splits drawing from logic. SHOT_OUT=<dir>
-# saves a picture of each. Run under --remote-debug with tools/gd_profile.py, it profiles the second window
-# (SHOT_PROFILE=off: the first).
+# sites', missiles' and smoke's own CPU time; a third window with them all hidden splits drawing from logic.
+# SHOT_OUT=<dir> saves a picture of each. Run under --remote-debug with tools/gd_profile.py, it profiles the second
+# window (SHOT_PROFILE=off: the first).
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> \
 #       --path modern-iaf --resolution 1920x1080 -s ../modern-iaf/tests/_air_defence_bench_shot.gd
 extends "res://../tests/godot/base.gd"
@@ -67,11 +67,21 @@ func run() -> void:
 	ad.cost_us = 0
 	bal.cost_us = 0
 	dr.cost_us = 0
+	var smoke = tv.trails.gpu.missiles if tv.trails != null and tv.trails.gpu != null else null
+	if smoke != null and not "cost_us" in smoke:
+		smoke = null  # (a build whose smoke is laid inside the weapons' update)
+	if smoke != null:
+		smoke.cost_us = 0
 	_profile(true, "on")
 	var on := await _measure("on")
 	var most := _most
 	_profile(false, "on")
-	var cpu: float = (ad.cost_us + bal.cost_us + dr.cost_us) / 1000.0 / 600.0
+	# The smoke's points are laid and uploaded at the frame's end (missile_fx.gd _flush), outside the weapons' update.
+	var cpu: float = (ad.cost_us + bal.cost_us + dr.cost_us + (smoke.cost_us if smoke != null else 0)) / 1000.0 / 600.0
+	var each := [ad.cost_us, bal.cost_us, dr.cost_us, smoke.cost_us if smoke != null else 0].map(
+		func(us): return us / 1000.0 / 600.0
+	)
+	print("BENCH hosts: sites %.3f, ballistic %.3f, drones %.3f, smoke %.3f ms/frame" % each)
 	_shot("on")
 	# The same again with every threat, battery and interceptor hidden: what is left is their logic's cost.
 	var hide := func():
@@ -132,13 +142,15 @@ func _trails() -> int:
 
 
 ## [frame ms, GPU ms, process ms (the scripts' and nodes' frame), draw calls, the weapons' update ms] averaged over 600
-## frames after 60 to settle; the interceptors (fewest, most) and trails alive printed.
+## frames after 60 to settle; the interceptors (fewest, most, mean: compare runs at the same load) and trails alive
+## printed.
 func _measure(what: String) -> Array:
 	var vp := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	await frames(60)
 	var sum := [0.0, 0.0, 0.0, 0.0, 0.0]
 	var seen := [1 << 30, 0]
+	var alive := 0
 	tv.weapons.cost_us = 0
 	for i in 600:
 		var t := Time.get_ticks_usec()
@@ -147,14 +159,19 @@ func _measure(what: String) -> Array:
 		sum[1] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		sum[2] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		sum[3] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		seen = [mini(seen[0], _interceptors()), maxi(seen[1], _interceptors())]
+		var k := _interceptors()
+		seen = [mini(seen[0], k), maxi(seen[1], k)]
+		alive += k
 	sum[4] = tv.weapons.cost_us / 1000.0
 	_most = seen[1]
 	var avg := sum.map(func(x): return x / 600.0)
 	print(
 		(
-			"BENCH %s: frame %.2f ms, GPU %.2f, process %.2f, %d draw calls, weapons %.3f ms (%d-%d interceptors, %d trails)"
-			% [what, avg[0], avg[1], avg[2], avg[3], avg[4], seen[0], seen[1], _trails()]
+			(
+				"BENCH %s: frame %.2f ms, GPU %.2f, process %.2f, %d draw calls, weapons %.3f ms (%d-%d interceptors, mean %.1f,"
+				+ " %d trails)"
+			)
+			% [what, avg[0], avg[1], avg[2], avg[3], avg[4], seen[0], seen[1], alive / 600.0, _trails()]
 		)
 	)
 	return avg

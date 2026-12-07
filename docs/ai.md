@@ -2963,6 +2963,23 @@ aimed into the area brought down by an interceptor launched straight up, a Shahe
 outside it landing unengaged, no interceptor at the jet). The cost: `modern-iaf/tests/_air_defence_bench_shot.gd`
 (../modern-iaf/docs/campaign-plan.md §16.6).
 
+### 27.5 The work per frame
+
+The per-unit work of the picture runs in Rust, one call a frame or step for all units (behaviour as the GDScript it
+replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
+
+- **The weapons' unit list** (`player_weapons.gd _units`): `IafRadar.units` reads the mission's entities; the
+  player's radar takes those records as they are (`IafRadar.set_input_units`).
+- **The missiles in flight**: `IafMissile.step_all` runs every homing weapon's updates due at its target (a unit,
+  the player's jet or a decoy) and returns their positions, velocities, ends and motor times; `player_weapons.gd`
+  places the models and sounds and lays the smoke. The jam rolls (`_seeker_jam`) are drawn for every missile before
+  the frame's updates.
+- **The smoke** (`IafSmoke`, docs/rendering.md §6): the points laid and the changed vertices written into each
+  ribbon's mesh in place.
+- **The drones** (`IafSalvo.step`): their phases, positions, velocities and attitudes as arrays; the drones and the
+  ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
+- **The batteries** (`IafSite.tick`): the targets read with keys made once.
+
 ## UNCERTAIN
 Open questions in this document:
 - The RWR field names behind conditions 19, 26, 27, 38, 39 (§13.2); what else writes brain+0x7c.

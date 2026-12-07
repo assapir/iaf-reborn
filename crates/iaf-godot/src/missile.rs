@@ -1,7 +1,9 @@
 //! `IafMissile` (the chase motion of a homing weapon) and `IafGuided` (the guided motion of the TV missile / laser
 //! bomb) from `iaf_avionics::{missile, guided}`, for `shared/weapons/missile.gd` and `guided.gd`.
 
-use crate::world::{get, num, rcs, terrain, vec3, vector3};
+use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
+use std::collections::HashMap;
+
 use godot::prelude::*;
 use iaf_ai::site::FIGHTER;
 use iaf_avionics::ecm::{self, Shot};
@@ -171,6 +173,80 @@ impl IafMissile {
         self.missile.as_mut().is_some_and(|m| m.update(now, target, t_at, &t))
     }
 
+    /// The homing weapons in flight `ms` (IafMissile) stepped to `now` in one call (player_weapons.gd
+    /// `_update_missiles`): each runs its updates due (`FUN_005627e0`, as `update`) at its target as the host has it:
+    /// a unit of `units` (the weapons' records {key, pos, vel}, sampled at `units_at`), else `target(key)` ({pos, vel,
+    /// t}, {} gone: the player's jet, a decoy). A missile without a target flies at its last position; one whose target
+    /// is gone, at the origin (`FUN_0045a180`'s static default; a gone target's sample time is `units_at`). `ground` = terrain height under a point. [pos (world now; its burst point when it ends),
+    /// vel, ended (1 / 0 each), age (now − its segment's start), motor (`motor_left`)].
+    #[func]
+    fn step_all(
+        ms: VarArray,
+        now: f64,
+        units: VarArray,
+        target: Callable,
+        units_at: f64,
+        ground: Callable,
+    ) -> VarArray {
+        let k = Keys::new(["pos", "vel", "key", "t"]);
+        let kin = |d: &VarDictionary| Kinematics {
+            pos: vec3(k.get(d, 0).try_to().unwrap_or_default()),
+            vel: vec3(k.get(d, 1).try_to().unwrap_or_default()),
+        };
+        let mut table: HashMap<String, (Kinematics, f64)> = HashMap::new();
+        for u in units.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()) {
+            table.insert(k.get(&u, 2).try_to::<GString>().unwrap_or_default().to_string(), (kin(&u), units_at));
+        }
+        let t = terrain(Some(ground));
+        let n = ms.len();
+        let (mut pos, mut vel) = (Vec::with_capacity(n), Vec::with_capacity(n));
+        let (mut ended, mut age, mut motor) = (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+        for v in ms.iter_shared() {
+            let mut gd = v.try_to::<Gd<IafMissile>>().ok();
+            let mut b = gd.as_mut().map(|g| g.bind_mut());
+            let Some(m) = b.as_mut().and_then(|b| b.missile.as_mut()) else {
+                pos.push(Vector3::ZERO);
+                vel.push(Vector3::ZERO);
+                ended.push(0u8);
+                age.push(0.0);
+                motor.push(0.0);
+                continue;
+            };
+            let mut gone = false;
+            while !gone && m.next_update() <= now {
+                let (has_target, key) = match m.aim() {
+                    Aim::Unit(k) => (true, k.clone()),
+                    Aim::Point(_) => (false, String::new()),
+                };
+                let found = table.get(&key).copied().or_else(|| {
+                    if key.is_empty() {
+                        return None;
+                    }
+                    let d = target.call(&[key.to_variant()]).try_to::<VarDictionary>().ok()?;
+                    (!d.is_empty()).then(|| (kin(&d), k.num(&d, 3).unwrap_or(units_at)))
+                });
+                let (aim, at) = match found {
+                    Some(f) => f,
+                    None if has_target => (Kinematics { pos: Vec3::ZERO, vel: Vec3::ZERO }, units_at),
+                    None => (Kinematics { pos: m.last_pos(), vel: Vec3::ZERO }, units_at),
+                };
+                gone = m.update(m.next_update(), aim, at, &t);
+            }
+            pos.push(vector3(if gone { m.last_pos() } else { m.position(now) }));
+            vel.push(vector3(m.velocity(now)));
+            ended.push(u8::from(gone));
+            age.push(now - m.t0());
+            motor.push(m.motor_left(now));
+        }
+        varray![
+            &PackedVector3Array::from(pos.as_slice()),
+            &PackedVector3Array::from(vel.as_slice()),
+            &PackedByteArray::from(ended.as_slice()),
+            &PackedFloat64Array::from(age.as_slice()),
+            &PackedFloat64Array::from(motor.as_slice()),
+        ]
+    }
+
     #[func]
     fn time_left(&self, now: f64) -> f64 {
         self.get(|m| m.time_left(now))
@@ -218,6 +294,25 @@ impl IafMissile {
     #[func]
     fn guidance_off(&self) -> bool {
         self.get(|m| m.guidance_off)
+    }
+
+    /// `state()`'s ended, has_target and target_key, each without the whole state.
+    #[func]
+    fn ended(&self) -> bool {
+        self.get(Missile::ended)
+    }
+
+    #[func]
+    fn has_target(&self) -> bool {
+        self.get(|m| matches!(m.aim(), Aim::Unit(_)))
+    }
+
+    #[func]
+    fn target_key(&self) -> GString {
+        self.get(|m| match m.aim() {
+            Aim::Unit(k) => GString::from(k.as_str()),
+            Aim::Point(_) => GString::new(),
+        })
     }
 
     /// {p0, v0, acc, t0, last_pos, next_update, ended, has_target, target_key, aim_point}.

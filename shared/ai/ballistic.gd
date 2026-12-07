@@ -94,6 +94,7 @@ func _entity(kind: String, side: int, d: Dictionary, body) -> Dictionary:
 		ent, {"0x5aa": 3, "0x56e": STRENGTH, "0x564": 2.0 * HALF_SPAN, "0x58c": 1, "0x514": kind.to_lower()}
 	)
 	ent.airborne_class = true  # mission_entity_moved keeps it off the ground
+	ent.field_ground = true  # its ground from the Rust height field (mission_entity_moved)
 	ent.half_span = HALF_SPAN
 	ent.rcs = body.rcs()  # the radars (radar.gd _feed, air_defence.gd jets)
 	ent.ballistic = true

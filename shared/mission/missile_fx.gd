@@ -6,7 +6,9 @@
 #          and stays after its missile is gone;
 #   flame  a short white-hot plume along the flight path at the nozzle, a round glow at least a few pixels wide, and a
 #          small orange light, while the trail gets points.
-# The motion of the smoke is a closed form of its age in the vertex shader: the CPU only appends points.
+# The motion of the smoke is a closed form of its age in the vertex shader: the CPU only appends points, in Rust
+# (IafSmoke, crates/iaf-avionics/src/smoke.rs): the heads given in a frame are laid at its end in one call (`_flush`),
+# and this uploads the arrays it gives back.
 # Modern IAF (not original_art, ours): a point every SPACING_M of the way (births spread over the frame), each end-on
 # puff spanning the way back to the point before it (so seen down its length the smoke is one plume), the smoke shaded
 # with a darker shadow side and lumpier as it ages and breaking up into gaps; the flares' smoke (`point` with flare)
@@ -15,15 +17,11 @@ extends Node3D
 
 ## Smoke lifetime (s).
 const LIFE := 20.0
-## A new ribbon point every 1/30 s; a point within that moves with the head.
-const SPACING := 1.0 / 30.0
-## Ribbon points kept per trail (LIFE at 30 Hz; Modern IAF's 10 km of smoke) and trails kept (the oldest goes first):
-## missiles' and, apart, flares'.
-const MAX_POINTS := 1024
+## The points' spacing (a point every 1/30 s; Modern IAF's every 10 m of the way) and the 1,024 kept per trail are
+## smoke.rs's (SPACING, SPACING_M, MAX_POINTS). Trails kept (the oldest goes first): missiles' and, apart, flares'.
 const MAX_TRAILS := 24
 const FLARE_TRAILS := 32
-## Modern IAF: a point every SPACING_M m of the way. The flares' smoke: lifetime (s) and width (× a missile's).
-const SPACING_M := 10.0
+## The flares' smoke: lifetime (s) and width (× a missile's).
 const FLARE_LIFE := 6.0
 const FLARE_WIDTH := 0.45
 ## A flare's light (m across, flare_head).
@@ -52,10 +50,6 @@ const MOTOR_BURN := {"AA-8": 4.0, "SA2": 26.5, "SA3": 23.0, "SA5": 104.5, "SA8":
 const ROCKET_BURN := 1.07
 
 const SMOKE_FORMAT := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-## A puff's two triangles (UV2 corners).
-const PUFF_CORNERS: Array[Vector2] = [
-	Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)
-]
 
 ## Per vertex: VERTEX = the point where it was laid, CUSTOM0 = (unit tangent toward the head, birth time on `now`),
 ## UV = (side −1 / +1, metres along the trail). The mesh sits at the scene's origin, so model space is the scene
@@ -316,8 +310,21 @@ void fragment() {
 ## Trails: {mi, mesh, pts: PackedVector3Array (one per point), born: PackedFloat64Array, along, verts, custom, uvs;
 ## the puffs' pverts, pcustom, puvs, puv2 (6 vertices per point)}.
 var _trails: Array = []
+## Each trail by its IafSmoke id.
+var _by_id := {}
 ## owner key -> {trail, frame}
 var _owners := {}
+## The ribbons' points (IafSmoke) and the heads given this frame, laid at its end (`_flush`): the trails' ids, the
+## heads, the clock then; the flames to place on them [[flame, trail]].
+var _smoke = ClassDB.instantiate("IafSmoke")
+var _q_ids := PackedInt64Array()
+var _q_pos := PackedVector3Array()
+var _q_now := PackedFloat64Array()
+var _q_flames: Array = []
+## Flames free to take: the first of `_flames` among them is taken (the lit ones are first).
+var _spare := {}
+## The CPU time of laying and uploading the points (µs; the air-defence bench reads it, campaign-plan.md §16.6).
+var cost_us := 0
 var _frame := 0
 var _now := 0.0
 var _smoke_mat: ShaderMaterial
@@ -356,7 +363,10 @@ func _ready() -> void:
 	_glow_mat.set_shader_parameter("halo", true)
 	for i in MAX_FLAMES:
 		_flames.append(_make_flame(i < MAX_LIGHTS))
+	for f in _flames:
+		_spare[f] = true
 	_sun = get_viewport().find_child("Sun", true, false) as DirectionalLight3D
+	_set_layout()
 
 
 func _make_flame(lit: bool) -> Dictionary:
@@ -389,39 +399,62 @@ func _make_flame(lit: bool) -> Dictionary:
 
 
 ## The trail head of `key` (a missile, a rocket) is at `pos` this frame: its motor burns. `flare`: a burning flare's
-## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare).
+## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare). Laid with the frame's other heads at its end (`_flush`).
 func point(key, pos: Vector3, flare := false) -> void:
 	var o: Dictionary = _owners.get(key, {})
 	var tr = o.get("trail")
-	if tr == null or _frame - int(o.frame) > GAP_FRAMES or not _trails.has(tr):
+	if tr == null or _frame - int(o.frame) > GAP_FRAMES or not _by_id.has(tr.id):
 		tr = _new_trail(flare)
-	var n: int = tr.pts.size()
-	if _modern and n >= 2:
-		_lay(tr, pos)
-	elif n <= 1 or _now - tr.born[n - 1] >= SPACING * 0.99:
-		_append(tr, pos)
-	else:
-		_move_head(tr, pos)
-	# Drawn now, whichever node runs first this frame: the smoke and flame stay on the missile.
-	if tr.pts.size() >= 2:
-		_rebuild(tr)
+	if _q_ids.is_empty():
+		_flush.call_deferred()
+	_q_ids.append(tr.id)
+	_q_pos.append(pos)
+	_q_now.append(_now)
 	var f = o.get("flame")
-	if f == null and not flare:
-		f = _free_flame()
+	if f == null and not flare and not _spare.is_empty():
+		for g in _flames:
+			if _spare.has(g):
+				f = g
+				_spare.erase(g)
+				break
 	if f != null:
-		_place_flame(f, tr)
+		_q_flames.append([f, tr])
 	_owners[key] = {"trail": tr, "frame": _frame, "flame": f}
 
 
-func _free_flame():
-	var used := {}
-	for o in _owners.values():
-		if o.get("flame") != null:
-			used[o.flame] = true
-	for f in _flames:
-		if not used.has(f):
-			return f
-	return null
+## The heads given since the last call laid (IafSmoke.lay), each ribbon touched uploaded once, the flames placed: drawn
+## this frame, whichever node gave its head.
+func _flush() -> void:
+	if _q_ids.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	var rows: Array = _smoke.lay(_q_ids, _q_pos, _q_now, _modern)
+	_q_ids.clear()
+	_q_pos.clear()
+	_q_now.clear()
+	for r in rows:
+		var tr = _by_id.get(r[0])
+		if tr == null:
+			continue
+		tr.n = r[1]
+		tr.last = r[2]
+		tr.head = r[3]
+		tr.tan = r[4]
+		match int(r[5]):
+			1:
+				_rebuild(tr, r)
+			2:
+				# In place: the strip's and the puffs' changed vertices (IafSmoke.lay).
+				var rid: RID = tr.mesh.get_rid()
+				RenderingServer.mesh_surface_update_vertex_region(rid, 0, r[6], r[7])
+				RenderingServer.mesh_surface_update_attribute_region(rid, 0, r[8], r[9])
+				RenderingServer.mesh_surface_update_vertex_region(rid, 1, r[10], r[11])
+				RenderingServer.mesh_surface_update_attribute_region(rid, 1, r[12], r[13])
+				tr.mesh.custom_aabb = r[14]
+	for q in _q_flames:
+		_place_flame(q[0], q[1])
+	_q_flames.clear()
+	cost_us += Time.get_ticks_usec() - t0
 
 
 ## Modern IAF: a burning flare's light, the motor glow's halo FLARE_GLOW m across (at least its `min_px` wide), for
@@ -445,9 +478,7 @@ static func burning(name: String, age: float, motion_left: float) -> bool:
 func _new_trail(flare := false) -> Dictionary:
 	var same := _trails.filter(func(t): return t.flare == flare)
 	if same.size() >= (FLARE_TRAILS if flare else MAX_TRAILS):
-		var old: Dictionary = same[0]
-		_trails.erase(old)
-		old.mi.queue_free()
+		_drop(same[0])
 	var mesh := ArrayMesh.new()
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -461,129 +492,31 @@ func _new_trail(flare := false) -> Dictionary:
 		"flare": flare,
 		"life": FLARE_LIFE if flare else LIFE,
 		"mat": _flare_mat if flare else _smoke_mat,
-		"pts": PackedVector3Array(),
-		"born": PackedFloat64Array(),
-		"along": 0.0,
+		"id": _smoke.create(),
+		"n": 0,  # its points
+		"last": _now,  # the newest point's birth
+		"head": Vector3.ZERO,
+		"tan": Vector3.FORWARD,  # the newest point's direction toward the head
 		"t0": _now,
-		"verts": PackedVector3Array(),
-		"custom": PackedFloat32Array(),
-		"uvs": PackedVector2Array(),
-		"pverts": PackedVector3Array(),
-		"pcustom": PackedFloat32Array(),
-		"puvs": PackedVector2Array(),
-		"puv2": PackedVector2Array(),
 	}
 	_trails.append(tr)
+	_by_id[tr.id] = tr
 	return tr
 
 
-## Modern IAF: the head moved to `pos`; points laid every SPACING_M of the way since the last one laid, their births
-## spread over the frame by the way, the newest following the head.
-func _lay(tr: Dictionary, pos: Vector3) -> void:
-	var n: int = tr.pts.size()
-	var prev: Vector3 = tr.pts[n - 2]
-	var tp: float = tr.born[n - 2]
-	var d := prev.distance_to(pos)
-	var k := 1
-	while d > SPACING_M * k:
-		var f := SPACING_M * k / d
-		if k == 1:
-			_move_head(tr, prev.lerp(pos, f))
-			_set_born(tr, tr.pts.size() - 1, lerpf(tp, _now, f))
-		else:
-			_append(tr, prev.lerp(pos, f), lerpf(tp, _now, f))
-		k += 1
-	if k == 1:
-		_move_head(tr, pos)
-	else:
-		_append(tr, pos)
-
-
-func _set_born(tr: Dictionary, i: int, b: float) -> void:
-	tr.born[i] = b
-	for v in range(2 * i, 2 * i + 2):
-		tr.custom[v * 4 + 3] = b
-	for v in range(6 * i, 6 * i + 6):
-		tr.pcustom[v * 4 + 3] = b
-
-
-## A new point: two vertices (both sides) at `pos`, tangent from the previous point, born at `born` (now).
-func _append(tr: Dictionary, pos: Vector3, born := -1.0) -> void:
-	if born < 0.0:
-		born = _now
-	var n: int = tr.pts.size()
-	if n >= MAX_POINTS:
-		var drop := 64
-		tr.pts = tr.pts.slice(drop)
-		tr.born = tr.born.slice(drop)
-		tr.verts = tr.verts.slice(2 * drop)
-		tr.uvs = tr.uvs.slice(2 * drop)
-		tr.custom = tr.custom.slice(8 * drop)
-		tr.pverts = tr.pverts.slice(6 * drop)
-		tr.puvs = tr.puvs.slice(6 * drop)
-		tr.puv2 = tr.puv2.slice(6 * drop)
-		tr.pcustom = tr.pcustom.slice(24 * drop)
-		n -= drop
-	var t := Vector3.FORWARD
-	var gap := 0.0
-	if n > 0:
-		var d: Vector3 = pos - tr.pts[n - 1]
-		gap = d.length()
-		tr.along += gap
-		t = d.normalized() if gap > 1e-4 else _tangent(tr, n - 1)
-	tr.pts.append(pos)
-	tr.born.append(born)
-	# A puff's tangent is as long as the way back to the point before (its capsule, Modern IAF).
-	var pt := t * maxf(gap, 0.001)
-	for side in [-1.0, 1.0]:
-		tr.verts.append(pos)
-		tr.uvs.append(Vector2(side, tr.along))
-		tr.custom.append_array([t.x, t.y, t.z, born])
-	for c in PUFF_CORNERS:
-		tr.pverts.append(pos)
-		tr.puvs.append(Vector2(0.0, tr.along))
-		tr.puv2.append(c)
-		tr.pcustom.append_array([pt.x, pt.y, pt.z, born])
-	if n == 1:  # the first point takes the first segment's direction
-		for k in 2:
-			for c in 3:
-				tr.custom[k * 4 + c] = t[c]
-		for k in 6:
-			for c in 3:
-				tr.pcustom[k * 4 + c] = t[c] * 0.001
-
-
-## The newest point follows the head until the next one is laid.
-func _move_head(tr: Dictionary, pos: Vector3) -> void:
-	var n: int = tr.pts.size()
-	var d: Vector3 = pos - tr.pts[n - 2]
-	var t := d.normalized() if d.length() > 1e-4 else _tangent(tr, n - 1)
-	tr.along = tr.uvs[2 * (n - 2)].y + d.length()
-	tr.pts[n - 1] = pos
-	for k in 2:
-		var v := 2 * (n - 1) + k
-		tr.verts[v] = pos
-		tr.uvs[v] = Vector2(tr.uvs[v].x, tr.along)
-		for c in 3:
-			tr.custom[v * 4 + c] = t[c]
-	var pt := t * maxf(d.length(), 0.001)
-	for k in 6:
-		var v := 6 * (n - 1) + k
-		tr.pverts[v] = pos
-		tr.puvs[v] = Vector2(0.0, tr.along)
-		for c in 3:
-			tr.pcustom[v * 4 + c] = pt[c]
-
-
-func _tangent(tr: Dictionary, i: int) -> Vector3:
-	return Vector3(tr.custom[8 * i], tr.custom[8 * i + 1], tr.custom[8 * i + 2])
+func _drop(tr: Dictionary) -> void:
+	_trails.erase(tr)
+	_by_id.erase(tr.id)
+	_smoke.remove(tr.id)
+	tr.mi.queue_free()
 
 
 ## Live counts, for tests: ribbons, their points, lit flames.
 func counts() -> Dictionary:
+	_flush()
 	var n := 0
 	for tr in _trails:
-		n += tr.pts.size()
+		n += tr.n
 	var f := 0
 	for fl in _flames:
 		f += 1 if fl.root.visible else 0
@@ -591,6 +524,7 @@ func counts() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	_flush()
 	_now += delta
 	_frame += 1
 	_set_smoke("now", _now)
@@ -616,17 +550,20 @@ func _process(delta: float) -> void:
 			_set_smoke("ambient", amb)
 	for i in range(_trails.size() - 1, -1, -1):
 		var tr: Dictionary = _trails[i]
-		if tr.born.is_empty() or _now - tr.born[tr.born.size() - 1] > tr.life:
-			tr.mi.queue_free()
-			_trails.remove_at(i)
+		if tr.n == 0 or _now - float(tr.last) > tr.life:
+			_drop(tr)
 	# Burnt out or gone (no point last frame): the flame goes out; the owner is forgotten after GAP_FRAMES.
 	for k in _owners.keys():
 		var o: Dictionary = _owners[k]
 		var gap := _frame - int(o.frame)
 		if gap > 1 and o.flame != null:
 			o.flame.root.visible = false
+			_spare[o.flame] = true
 			o.flame = null
-		if gap > GAP_FRAMES or not _trails.has(o.trail):
+		if gap > GAP_FRAMES or not _by_id.has(o.trail.id):
+			if o.flame != null:
+				o.flame.root.visible = false
+				_spare[o.flame] = true
 			_owners.erase(k)
 
 
@@ -636,11 +573,10 @@ func _set_smoke(param: String, value) -> void:
 
 
 func _place_flame(f: Dictionary, tr: Dictionary) -> void:
-	var n: int = tr.pts.size()
-	if n < 2:
+	if tr.n < 2:
 		return
-	var back: Vector3 = -_tangent(tr, n - 1)
-	var nozzle: Vector3 = tr.pts[n - 1] - back * NOZZLE
+	var back: Vector3 = -tr.tan
+	var nozzle: Vector3 = tr.head - back * NOZZLE
 	f.root.visible = true
 	if f.has("light") and _modern:
 		f.light.light_energy = LIGHT_ENERGY * smoothstep(0.0, LIGHT_RAMP, _now - float(tr.t0))
@@ -650,23 +586,26 @@ func _place_flame(f: Dictionary, tr: Dictionary) -> void:
 	)
 
 
-func _rebuild(tr: Dictionary) -> void:
+## The ribbon's whole mesh from IafSmoke.lay's row `r`: the strip and the puffs, with room to grow into; its bounds
+## the points' (the room's parked vertices draw nothing).
+func _rebuild(tr: Dictionary, r: Array) -> void:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = tr.verts
-	arr[Mesh.ARRAY_TEX_UV] = tr.uvs
-	arr[Mesh.ARRAY_CUSTOM0] = tr.custom
+	arr[Mesh.ARRAY_VERTEX] = r[6]
+	arr[Mesh.ARRAY_TEX_UV] = r[7]
+	arr[Mesh.ARRAY_CUSTOM0] = r[8]
 	tr.mesh.clear_surfaces()
 	tr.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arr, [], {}, SMOKE_FORMAT)
 	var puffs := []
 	puffs.resize(Mesh.ARRAY_MAX)
-	puffs[Mesh.ARRAY_VERTEX] = tr.pverts
-	puffs[Mesh.ARRAY_TEX_UV] = tr.puvs
-	puffs[Mesh.ARRAY_TEX_UV2] = tr.puv2
-	puffs[Mesh.ARRAY_CUSTOM0] = tr.pcustom
+	puffs[Mesh.ARRAY_VERTEX] = r[9]
+	puffs[Mesh.ARRAY_TEX_UV] = r[10]
+	puffs[Mesh.ARRAY_TEX_UV2] = r[11]
+	puffs[Mesh.ARRAY_CUSTOM0] = r[12]
 	tr.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, puffs, [], {}, SMOKE_FORMAT)
 	tr.mesh.surface_set_material(0, tr.mat)
 	tr.mesh.surface_set_material(1, tr.mat)
+	tr.mesh.custom_aabb = r[13]
 
 
 ## Draws the smoke and flame materials once, too small to see, under `parent` (damage_effects.gd `warm_up`'s node in
@@ -674,17 +613,7 @@ func _rebuild(tr: Dictionary) -> void:
 func warm_up(parent: Node3D) -> void:
 	var n := Node3D.new()
 	n.name = "MissileFxWarmUp"
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3(0.001, 0, 0), Vector3(0, 0.001, 0)])
-	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-	var c := PackedFloat32Array()
-	c.resize(12)
-	arr[Mesh.ARRAY_CUSTOM0] = c
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arr, [], {}, SMOKE_FORMAT)
-	arr[Mesh.ARRAY_TEX_UV2] = arr[Mesh.ARRAY_TEX_UV]  # the puffs' vertex format
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, SMOKE_FORMAT)
+	var m := _tiny()
 	m.surface_set_material(0, _smoke_mat)
 	m.surface_set_material(1, _smoke_mat)
 	var meshes: Array = [m]
@@ -700,3 +629,43 @@ func warm_up(parent: Node3D) -> void:
 		mi.scale = Vector3.ONE * 0.001
 		n.add_child(mi)
 	parent.add_child(n)
+
+
+## A ribbon's two surfaces (the strip, the puffs) with one tiny triangle each.
+static func _tiny() -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3(0.001, 0, 0), Vector3(0, 0.001, 0)])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+	var c := PackedFloat32Array()
+	c.resize(12)
+	arr[Mesh.ARRAY_CUSTOM0] = c
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arr, [], {}, SMOKE_FORMAT)
+	arr[Mesh.ARRAY_TEX_UV2] = arr[Mesh.ARRAY_TEX_UV]  # the puffs' vertex format
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, SMOKE_FORMAT)
+	return m
+
+
+## Where the ribbons' vertex fields sit in the mesh's streams, for IafSmoke to write them in place: per surface [vertex
+## stride, position, attribute stride, UV, (the puffs') UV2, CUSTOM0], bytes.
+func _set_layout() -> void:
+	var m := _tiny()
+	var rs := RenderingServer
+	var out := []
+	for i in 2:
+		var f := m.surface_get_format(i)
+		var n := m.surface_get_array_len(i)
+		var a := PackedInt64Array(
+			[
+				rs.mesh_surface_get_format_vertex_stride(f, n),
+				rs.mesh_surface_get_format_offset(f, n, Mesh.ARRAY_VERTEX),
+				rs.mesh_surface_get_format_attribute_stride(f, n),
+				rs.mesh_surface_get_format_offset(f, n, Mesh.ARRAY_TEX_UV),
+			]
+		)
+		if i == 1:
+			a.append(rs.mesh_surface_get_format_offset(f, n, Mesh.ARRAY_TEX_UV2))
+		a.append(rs.mesh_surface_get_format_offset(f, n, Mesh.ARRAY_CUSTOM0))
+		out.append(a)
+	_smoke.set_layout(out[0], out[1])

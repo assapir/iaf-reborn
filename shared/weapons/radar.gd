@@ -66,6 +66,8 @@ var detected: Callable
 var _r = ClassDB.instantiate("IafRadar")
 var _st := {}
 var _by_key := {}
+## The units of the last feed: `_by_key` made from them when a record needs its unit (`_attach`).
+var _units: Array = []
 
 
 ## Create (FUN_004ace60) for the aircraft of bdb type `type_code`; `lrs_nm` overrides the LRS / STT detection
@@ -95,27 +97,9 @@ func setup(type_code: int, lrs_nm := 0.0) -> void:
 
 ## Hands the own pose, the units and the terrain to the next call.
 func _feed() -> void:
-	var list := []
+	_units = units.call() if units.is_valid() else []
 	_by_key = {}
-	for u in units.call() if units.is_valid() else []:
-		var e: Dictionary = u.ent
-		_by_key[u.key] = u
-		list.append(
-			{
-				"key": u.key,
-				"pos": u.pos,
-				"vel": u.vel,
-				"klass": int(e.get("klass", -1)),
-				"state": int(e.get("state", 1)),
-				"coll_radius": float(e.get("coll_radius", 0.0)),
-				"heading": float(e.get("heading", 0.0)),
-				"type": int(e.get("type_code", -1)),
-				"hostile": bool(u.get("hostile", true)),
-				"rcs": e.get("rcs"),  # ours: Modern IAF's drones (docs/ai.md §16); absent: the tables' ranges
-				"jam": float(e.get("jam", 0.0))  # ours: its jammer on (Modern IAF, docs/radar.md §8)
-			}
-		)
-	_r.set_input(own.call() if own.is_valid() else {}, list, ground)
+	_r.set_input_units(own.call() if own.is_valid() else {}, _units, ground)
 
 
 ## Mirrors the state and runs the events of the call, in order.
@@ -154,7 +138,12 @@ func _sync() -> void:
 
 ## A record gets its unit ({key, pos, vel, ent, hostile}) back.
 func _attach(c: Dictionary) -> Dictionary:
-	if not c.is_empty() and _by_key.has(c.key):
+	if c.is_empty():
+		return c
+	if _by_key.is_empty() and not _units.is_empty():
+		for u in _units:
+			_by_key[u.key] = u
+	if _by_key.has(c.key):
 		c.unit = _by_key[c.key]
 	return c
 

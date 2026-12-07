@@ -26,7 +26,7 @@ use iaf_flight::Vec3;
 use iaf_flight::autopilot::Leader;
 
 use crate::flight::{IafFlight, to_enu};
-use crate::world::{get, num, rcs, terrain, vec3, vector3};
+use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
 
 /// A lead's order by its name (`IafAi.set_plan`).
 fn lead_step(order: &str) -> Option<LeadStep> {
@@ -532,8 +532,9 @@ impl IafGci {
     /// (Callable(Vector3) -> float or null).
     #[func]
     fn tick(&mut self, now: f64, up: bool, jets: VarArray, ground: Callable) {
+        let tk = target_keys();
         let jets: Vec<Target> =
-            jets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&d)).collect();
+            jets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&tk, &d)).collect();
         self.gci.tick(now, up, &jets, &terrain(Some(ground)));
     }
 
@@ -561,22 +562,27 @@ pub struct IafSite {
 /// A target dictionary: {id, pos, vel, nose (world), rcs (an airframe's `rcs`, else a fighter's), bays, stores,
 /// cued, dlz (Vector2: max, min m), in_air, jam (its jammer's burn-through share, 0 not jamming), aim (a threat's end
 /// point, world; absent for a jet)}.
-fn target(d: &VarDictionary) -> Target {
-    let dlz: Vector2 = get(d, "dlz").unwrap_or_default();
+/// The keys of a target dictionary (`target`), made once per call.
+fn target_keys() -> Keys<13> {
+    Keys::new(["dlz", "id", "pos", "vel", "nose", "rcs", "bays", "stores", "cued", "in_air", "jam", "ab", "aim"])
+}
+
+fn target(k: &Keys<13>, d: &VarDictionary) -> Target {
+    let dlz: Vector2 = k.get(d, 0).try_to().unwrap_or_default();
     Target {
-        id: get::<GString>(d, "id").unwrap_or_default().to_string(),
-        pos: vec3(get(d, "pos").unwrap_or_default()),
-        vel: vec3(get(d, "vel").unwrap_or_default()),
-        nose: vec3(get(d, "nose").unwrap_or_default()),
-        rcs: rcs(d, "rcs").unwrap_or(site::FIGHTER),
-        bays_open: get(d, "bays").unwrap_or(false),
-        stores: num(d, "stores").unwrap_or(0.0) as u32,
-        cued: get(d, "cued").unwrap_or(false),
+        id: k.get(d, 1).try_to::<GString>().unwrap_or_default().to_string(),
+        pos: vec3(k.get(d, 2).try_to().unwrap_or_default()),
+        vel: vec3(k.get(d, 3).try_to().unwrap_or_default()),
+        nose: vec3(k.get(d, 4).try_to().unwrap_or_default()),
+        rcs: if k.get(d, 5).is_nil() { site::FIGHTER } else { rcs(d, "rcs").unwrap_or(site::FIGHTER) },
+        bays_open: k.get(d, 6).try_to().unwrap_or(false),
+        stores: k.num(d, 7).unwrap_or(0.0) as u32,
+        cued: k.get(d, 8).try_to().unwrap_or(false),
         dlz: (dlz.x.into(), dlz.y.into()),
-        in_air: num(d, "in_air").unwrap_or(0.0) as u32,
-        jam: num(d, "jam").unwrap_or(0.0),
-        ab: get(d, "ab").unwrap_or(false),
-        aim: get::<Vector3>(d, "aim").map(vec3),
+        in_air: k.num(d, 9).unwrap_or(0.0) as u32,
+        jam: k.num(d, 10).unwrap_or(0.0),
+        ab: k.get(d, 11).try_to().unwrap_or(false),
+        aim: k.get(d, 12).try_to::<Vector3>().ok().map(vec3),
     }
 }
 
@@ -685,8 +691,9 @@ impl IafSite {
     #[func]
     fn tick(&mut self, now: f64, alive: VarArray, targets: VarArray, ground: Callable) -> VarDictionary {
         let alive: Vec<bool> = alive.iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect();
+        let tk = target_keys();
         let targets: Vec<Target> =
-            targets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&d)).collect();
+            targets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&tk, &d)).collect();
         let ground = terrain(Some(ground));
         let out = self.site.tick(now, &alive, &targets, &ground);
         if self.site.replan {
@@ -790,6 +797,7 @@ impl IafNet {
         let mut at = Vec::new();
         let mut alive: Vec<Vec<bool>> = Vec::new();
         let mut targets: Vec<Vec<Target>> = Vec::new();
+        let tk = target_keys();
         for (k, v) in members.iter_shared().enumerate() {
             let m = v.try_to::<VarArray>().unwrap_or_default();
             let Some(site) = m.get(0).and_then(|v| v.try_to::<Gd<IafSite>>().ok()) else { continue };
@@ -801,7 +809,11 @@ impl IafNet {
             at.push(k);
             alive.push(list(1).iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect());
             targets.push(
-                list(2).iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&d)).collect(),
+                list(2)
+                    .iter_shared()
+                    .filter_map(|v| v.try_to::<VarDictionary>().ok())
+                    .map(|d| target(&tk, &d))
+                    .collect(),
             );
         }
         let ground = terrain(Some(ground));
@@ -866,23 +878,19 @@ impl IafSalvo {
         rcs_dict(&self.salvo.spec.rcs)
     }
 
-    /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): each drone in launch order
-    /// {phase (wait, cruise, dive, impact, down), pos, vel (world), heading, pitch (degrees)}.
+    /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): the drones in launch order as
+    /// [phase (wait, cruise, dive, impact, down), pos, vel (world), heading, pitch (degrees)], an array each.
     #[func]
     fn step(&mut self, dt: f64, ground: Callable) -> VarArray {
         let ground = terrain(Some(ground));
         self.salvo.step(dt.max(0.0), &ground);
-        self.salvo
-            .drones
-            .iter()
-            .map(|d| {
-                vdict! {
-                    "phase" => d.phase.name(), "pos" => vector3(d.pos), "vel" => vector3(d.vel),
-                    "heading" => d.heading(), "pitch" => d.pitch(),
-                }
-                .to_variant()
-            })
-            .collect()
+        let d = &self.salvo.drones;
+        let phase: PackedStringArray = d.iter().map(|d| GString::from(d.phase.name())).collect();
+        let pos: PackedVector3Array = d.iter().map(|d| vector3(d.pos)).collect();
+        let vel: PackedVector3Array = d.iter().map(|d| vector3(d.vel)).collect();
+        let heading: PackedFloat64Array = d.iter().map(|d| d.heading()).collect();
+        let pitch: PackedFloat64Array = d.iter().map(|d| d.pitch()).collect();
+        varray![&phase, &pos, &vel, &heading, &pitch]
     }
 
     /// The game destroyed drone `i`: it flies no more.

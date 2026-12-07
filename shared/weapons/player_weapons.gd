@@ -177,6 +177,9 @@ var now := 0.0
 var _units_at := 0.0
 ## [[the runtime's unit serial, entity count], the list] while `update` runs, else null (`_units`).
 var _units_memo = null
+## `_unit_map`'s list and map.
+var _unit_map_of = null
+var _unit_map_by := {}
 ## The CPU time of its updates (µs; the air-defence bench reads it, modern-iaf/docs/campaign-plan.md §16.6).
 var cost_us := 0
 
@@ -598,21 +601,8 @@ func _units() -> Array:
 	var memo_key := [rt.unit_serial, rt.entities.size()]
 	if _units_memo != null and _units_memo[0] == memo_key:
 		return _units_memo[1]
-	for ent in rt.entities.values():
-		if ent.player or ent.node == null or not ent.visible or ent.state == 5:
-			continue
-		var ab: bool = ent.has("pilot") and int(ent.pilot.state().get("afterburner", 0)) > 0
-		out.append(
-			{
-				"key": ent.key,
-				"pos": rt._world_of(ent),
-				"vel": ent.vel,
-				"afterburner": ab,
-				"ent": ent,
-				"hostile": rt._enemy_of_player(ent),
-				"half_span": GunRounds.half_span_of(ent, ent.node)
-			}
-		)
+	# Built in Rust (IafRadar.units): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
+	out = IafRadar.units(rt.entities, rt.player_entity(), GunRounds.half_span_of)
 	if _units_memo != null:
 		_units_memo = [memo_key, out]
 	return out
@@ -2001,57 +1991,76 @@ func target_state(key: String, units: Dictionary) -> Dictionary:
 
 
 func _update_missiles() -> void:
-	var units := {}
-	for u in _units():
-		units[u.key] = u
+	if missiles.is_empty():
+		return
 	var me := _me()
 	var lock_key := String(radar.locked().get("key", "")) if radar.has_lock() else ""
-	for mis in missiles.duplicate():
+	var list := missiles.duplicate()
+	var ew: bool = Settings.modern_ew()
+	for mis in list:
+		var type := int(mis.weapon.get("type", 0))
 		if mis.weapon.get("loal", false) and not mis.has_target:
-			_loal(mis, units)
+			_loal(mis, _unit_map())
 		# The player's active radar missile: the data link holds while the radar tracks its target (real-weapons.md
 		# §2.2). An AI launcher's link always holds (inferred).
-		if int(mis.weapon.get("type", 0)) == 600 and is_same(mis.get_meta("owner", {}), me):
+		if type == 600 and is_same(mis.get_meta("owner", {}), me):
 			mis.set_link(lock_key != "" and lock_key == String(mis.target_key))
-		if Settings.modern_ew() and not mis.ended and int(mis.weapon.get("type", 0)) in DECOY_KINDS[Stores.CHAFF]:
-			_seeker_jam(mis, units)
-		var gone := false
-		while not gone and mis.next_update <= now:
-			var t := target_state(mis.target_key, units)
-			var tp: Vector3 = t.get("pos", mis.last_pos)
-			if mis.has_target and t.is_empty():
-				tp = Vector3.ZERO  # target gone: FUN_0045a180's static default (UNCERTAIN: origin)
-			var at: float = t.get("t", _units_at)
-			gone = mis.update(mis.next_update, tp, t.get("vel", Vector3.ZERO), at, host.mission_ground)
-		var node: Node3D = mis.get_meta("node") if mis.has_meta("node") else null
-		var p: Vector3 = mis.last_pos if gone else mis.position(now)
-		var v: Vector3 = mis.velocity(now)
+		if ew and type in DECOY_KINDS[Stores.CHAFF] and not mis.ended:
+			_seeker_jam(mis)
+	# Every missile's updates due, in Rust (IafMissile.step_all): its target a unit, the player's jet or a decoy
+	# (target_state).
+	var r: Array = Missile.step_all(
+		list, now, _units(), func(key: String): return target_state(key, {}), _units_at, host.mission_ground
+	)
+	var pos: PackedVector3Array = r[0]
+	var vel: PackedVector3Array = r[1]
+	var ended: PackedByteArray = r[2]
+	var age: PackedFloat64Array = r[3]
+	var motor: PackedFloat64Array = r[4]
+	for i in list.size():
+		var mis = list[i]
+		var gone := ended[i] != 0
+		var node: Node3D = mis.get_meta("node", null)
+		var p: Vector3 = pos[i]
 		if node != null:
 			node.position = to_scene(p)
-			var dv := Terrain.dir_to_scene(v)
+			var dv := Terrain.dir_to_scene(vel[i])
 			if dv.length() > 1.0:
 				node.basis = Basis.looking_at(
 					dv.normalized(), Vector3.UP if absf(dv.normalized().y) < 0.99 else Vector3.RIGHT
 				)
-		_place_sound(mis.get_meta("sound") if mis.has_meta("sound") else null, p)
-		if not gone:
-			_trail(mis, node, MissileFx.burning(String(mis.weapon.get("name", "")), now - mis.t0, mis.motor_left(now)))
+		_place_sound(mis.get_meta("sound", null), p)
 		if gone:
 			_missile_detonate(mis)
+		else:
+			_trail(mis, node, MissileFx.burning(String(mis.weapon.get("name", "")), age[i], motor[i]))
+
+
+## The weapons' units by key (`_units`), made once while the list is the same.
+func _unit_map() -> Dictionary:
+	var list := _units()
+	if not is_same(list, _unit_map_of):
+		_unit_map_of = list
+		_unit_map_by = {}
+		for u in list:
+			_unit_map_by[u.key] = u
+	return _unit_map_by
 
 
 ## Ours, Modern IAF (Settings.modern_ew; docs/real-weapons.md §2.6): a radar missile's seeker against its target's
 ## jammer. Once its seeker is on and outside the seeker's burn-through, one roll on its chance (ecm.rs
 ## seeker_jam_chance); taken, its guidance goes off for good (as the 1998 jammer's, FUN_004582f0).
-func _seeker_jam(mis: RefCounted, units: Dictionary) -> void:
+func _seeker_jam(mis: RefCounted) -> void:
 	if mis.has_meta("jam_rolled") or mis.guidance_off:
 		return
 	var key := String(mis.target_key)
 	var mine := key != "" and key == String(_me().get("key", ""))
 	var ent: Dictionary = host.runtime.entities.get(key, {}) if host.runtime != null else {}
 	var jam: float = jam_share() if mine else float(ent.get("jam", 0.0))
-	var t := target_state(key, units)
-	if jam <= 0.0 or t.is_empty():
+	if jam <= 0.0:
+		return
+	var t := target_state(key, _unit_map())
+	if t.is_empty():
 		return
 	var rcs = Settings.airframe(jet_type if mine else int(ent.get("type_code", -1))).get("rcs")
 	var tgt := {"pos": t.pos, "vel": t.get("vel", Vector3.ZERO), "jam": jam}

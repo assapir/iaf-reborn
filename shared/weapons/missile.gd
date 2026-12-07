@@ -14,42 +14,44 @@ var guidance_off: bool:
 		_m.set_guidance_off(v)
 var target_key: String:
 	get:
-		return _s.get("target_key", "")
+		return _m.target_key()
 var has_target: bool:
 	get:
-		return _s.get("has_target", false)
+		return _m.has_target()
 var aim_point: Vector3:
 	get:
-		return _s.get("aim_point", Vector3.ZERO)
+		return _st().get("aim_point", Vector3.ZERO)
 var t0: float:
 	get:
-		return _s.get("t0", 0.0)
+		return _st().get("t0", 0.0)
 var p0: Vector3:
 	get:
-		return _s.get("p0", Vector3.ZERO)
+		return _st().get("p0", Vector3.ZERO)
 var v0: Vector3:
 	get:
-		return _s.get("v0", Vector3.ZERO)
+		return _st().get("v0", Vector3.ZERO)
 var acc: Vector3:
 	get:
-		return _s.get("acc", Vector3.ZERO)
+		return _st().get("acc", Vector3.ZERO)
 ## The burst point at the end.
 var last_pos: Vector3:
 	get:
-		return _s.get("last_pos", Vector3.ZERO)
+		return _st().get("last_pos", Vector3.ZERO)
 var next_update: float:
 	get:
-		return _s.get("next_update", 0.0)
+		return _st().get("next_update", 0.0)
 var ended: bool:
 	get:
-		return _s.get("ended", false)
+		return _m.ended()
 ## The physical missile ended before its fuze armed: no burst (docs/real-weapons.md §2.5).
 var dud: bool:
 	get:
-		return _s.get("dud", false)
+		return _st().get("dud", false)
 
 var _m = ClassDB.instantiate("IafMissile")
 var _s := {}
+## The state read back on the next getter after an update (IafMissile.state), not after each.
+var stale := false
 
 
 ## Launch (FUN_004d5d10 -> FUN_00561ef0): motion record `m` (weapons.ibx, with the weapon's Real overrides), launch
@@ -77,7 +79,24 @@ func launch(
 	if w.has("real_cone_deg"):
 		shot["real_cone_deg"] = float(w.real_cone_deg)
 	_m.launch(m, float(w.get("real_max_g", 0.0)), now, shot, debug)
-	_s = _m.state()
+	stale = true
+
+
+func _st() -> Dictionary:
+	if stale:
+		_s = _m.state()
+		stale = false
+	return _s
+
+
+## The homing weapons `ms` stepped to `now` in one call (IafMissile.step_all: each `update` due at its target, a unit
+## of `units` sampled at `units_at`, else `target(key)` {pos, vel, t}): [pos, vel, ended, age, motor] per missile.
+static func step_all(ms: Array, now: float, units: Array, target: Callable, units_at: float, ground: Callable) -> Array:
+	var raw := []
+	for m in ms:
+		raw.append(m._m)
+		m.stale = true
+	return ClassDB.class_call_static("IafMissile", "step_all", raw, now, units, target, units_at, ground)
 
 
 func position(now: float) -> Vector3:
@@ -92,14 +111,14 @@ func velocity(now: float) -> Vector3:
 ## terrain height under a point. Returns true when the missile ends (detonate at `last_pos`).
 func update(now: float, t_pos: Vector3, t_vel: Vector3, t_at: float, ground: Callable) -> bool:
 	var end: bool = _m.update(now, t_pos, t_vel, t_at, ground)
-	_s = _m.state()
+	stale = true
 	return end
 
 
 ## FUN_005622e0 (a decoy taking the missile): a new target.
 func retarget(key: String) -> void:
 	_m.retarget(key)
-	_s = _m.state()
+	stale = true
 
 
 ## Ours, Modern IAF: the chance a decoy released now takes the seeker (ecm.rs decoy_chance): `flare` (else chaff),

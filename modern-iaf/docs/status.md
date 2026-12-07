@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The air-defence picture's per-unit work in Rust (2026-12-07, the user: "whatever can be in rust should be in
+  rust"; [campaign-plan.md](campaign-plan.md) §16.6; [../../docs/ai.md](../../docs/ai.md) §27.5)**: the unit list and
+  the radar's feed, the missiles' updates, the smoke's points (written into the meshes in place), the drones' step.
+  The picture's CPU: build PC 3.41 → 2.08 ms; the Iris Xe figure is owed (7.72 ms before). Open: under §16.6's 1 ms on the Iris Xe needs the
+  mission's entities kept in Rust (not started).
 - **Ballistic missiles and Israel's batteries (2026-12-07, the user, 6 Dec: "there is a great value in seen the
   missles fly in both ways"; [campaign-plan.md](campaign-plan.md) §16.4; [../../docs/ai.md](../../docs/ai.md)
   §27):** an Emad, Ghadr-1 or Kheibar Shekan comes down its arc from some 230 km up onto its aim point

@@ -1518,7 +1518,9 @@ func mission_entity_moved(ent: Dictionary) -> void:
 		return
 	var w: Vector3 = ent.world
 	var pos := world_to_scene(w)
-	var ground = terrain.height_at(pos)
+	# Modern IAF's threats in the air (drones.gd, ballistic.gd `field_ground`): the same height, from the Rust field
+	# (IafHeights).
+	var ground = IafHeights.height(w) if ent.get("field_ground", false) else terrain.height_at(pos)
 	if ground != null and not (ent.get("airborne_class", false) and pos.y > ground + 10.0):
 		pos.y = ground
 	node.position = pos

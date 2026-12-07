@@ -44,6 +44,7 @@ mod scenery;
 mod sensors;
 mod setup;
 mod sight;
+mod smoke;
 mod stores;
 mod surface;
 mod tanker;

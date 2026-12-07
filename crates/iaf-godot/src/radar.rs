@@ -3,7 +3,7 @@
 //! `set_input` hands over the own jet, the units and the terrain before a call that can scan; `state()` and
 //! `events()` read the result back.
 
-use crate::world::{get, num, rcs, terrain, vec3, vector3};
+use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
 use godot::prelude::*;
 use iaf_avionics::radar::{Contact, Event, Fcr, GroundFrame, Input, Mode, Own, Radar, Runway, Tms, Unit};
 
@@ -140,6 +140,115 @@ impl IafRadar {
         };
         self.units = units.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|u| unit(&u)).collect();
         self.terrain = Some(terrain);
+    }
+
+    /// `set_input` with the weapons' unit records (`units`) as they are: [{key, pos, vel, hostile, ent}], the rest read
+    /// from each entity (klass, state, coll_radius, heading, type_code, rcs, jam).
+    #[func]
+    fn set_input_units(&mut self, own: VarDictionary, units: VarArray, terrain: Callable) {
+        self.set_input(own, VarArray::new(), terrain);
+        let k = Keys::new([
+            "key",
+            "pos",
+            "vel",
+            "hostile",
+            "ent",
+            "klass",
+            "state",
+            "coll_radius",
+            "heading",
+            "type_code",
+            "rcs",
+            "jam",
+        ]);
+        self.units = units
+            .iter_shared()
+            .filter_map(|v| v.try_to::<VarDictionary>().ok())
+            .map(|u| {
+                let e: VarDictionary = k.get(&u, 4).try_to().unwrap_or_default();
+                Unit {
+                    key: k.get(&u, 0).try_to::<GString>().unwrap_or_default().to_string(),
+                    pos: vec3(k.get(&u, 1).try_to().unwrap_or_default()),
+                    vel: vec3(k.get(&u, 2).try_to().unwrap_or_default()),
+                    // Ints and floats either way, as GDScript's int() / float() took them.
+                    class: k.num(&e, 5).map_or(-1, |x| x as i64),
+                    state: k.num(&e, 6).map_or(1, |x| x as i64),
+                    coll_radius: k.num(&e, 7).unwrap_or_default(),
+                    heading: k.num(&e, 8).unwrap_or_default(),
+                    type_code: k.num(&e, 9).map_or(-1, |x| x as i64),
+                    hostile: k.get(&u, 3).try_to().unwrap_or(true),
+                    rcs: if k.get(&e, 10).is_nil() { None } else { rcs(&e, "rcs") },
+                    jam: k.num(&e, 11).unwrap_or(0.0),
+                }
+            })
+            .collect();
+    }
+
+    /// The weapons' unit list (player_weapons.gd `_units`): every entity of `entities` with a model other than the
+    /// player, shown and not exploded (state 5), as {key, pos (world: its position at the altitude it stands, with its
+    /// lift), vel, afterburner (an AI jet's FM afterburner stage > 0), ent, hostile (not on the side of `player`, the
+    /// player's entity ({} none: sides 2 / 3)), half_span (the entity's, else `half_span_of(ent, node)`)}.
+    #[func]
+    fn units(entities: VarDictionary, player: VarDictionary, half_span_of: Callable) -> VarArray {
+        let k = Keys::new([
+            "player",
+            "node",
+            "visible",
+            "state",
+            "pilot",
+            "world",
+            "alt",
+            "lift",
+            "side",
+            "half_span",
+            "key",
+            "vel",
+            "afterburner",
+            "ent",
+            "hostile",
+            "pos",
+        ]);
+        let num = |v: Variant| v.try_to::<f64>().ok().or_else(|| v.try_to::<i64>().ok().map(|i| i as f64));
+        let side = |e: &VarDictionary| k.get(e, 8).try_to::<i64>().unwrap_or(0);
+        let own_side = (!player.is_empty()).then(|| side(&player));
+        let mut out = VarArray::new();
+        for (_, v) in entities.iter_shared() {
+            let Ok(e) = v.try_to::<VarDictionary>() else { continue };
+            let node = k.get(&e, 1);
+            // A freed node is null too (booleanize), as GDScript's `== null` took it.
+            if k.get(&e, 0).try_to().unwrap_or(false)
+                || !node.booleanize()
+                || !k.get(&e, 2).try_to().unwrap_or(false)
+                || k.num(&e, 3) == Some(5.0)
+            {
+                continue;
+            }
+            let pilot = k.get(&e, 4);
+            let ab = !pilot.is_nil() && {
+                let st = pilot.call("state", &[]).try_to::<VarDictionary>().unwrap_or_default();
+                st.get("afterburner").and_then(|v| v.try_to::<i64>().ok()).unwrap_or(0) > 0
+            };
+            let w: Vector3 = k.get(&e, 5).try_to().unwrap_or_default();
+            let alt = num(k.get(&e, 6)).unwrap_or(f64::from(w.z)) + num(k.get(&e, 7)).unwrap_or(0.0);
+            let hostile = match own_side {
+                Some(s) => side(&e) != s,
+                None => matches!(side(&e), 2 | 3),
+            };
+            let half = match num(k.get(&e, 9)) {
+                Some(h) => h,
+                None => num(half_span_of.call(&[e.to_variant(), node])).unwrap_or(0.0),
+            };
+            let mut u = VarDictionary::new();
+            u.set(&k.0[10], &k.get(&e, 10));
+            u.set(&k.0[15], &Vector3::new(w.x, w.y, alt as f32).to_variant());
+            u.set(&k.0[11], &k.get(&e, 11));
+            u.set(&k.0[12], &ab.to_variant());
+            u.set(&k.0[13], &v);
+            u.set(&k.0[14], &hostile.to_variant());
+            u.set(&k.0[9], &half.to_variant());
+            out.push(&u.to_variant());
+        }
+        out
     }
 
     /// The terrain line of sight from `a` to `b` (world points; terrain: Callable(Vector3) -> float or null), the

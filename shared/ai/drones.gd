@@ -76,33 +76,36 @@ func _step(_delta: float) -> void:
 				e.erase("drone")  # hit fatally: the runtime's destruction motion takes it
 				s.salvo.down(i)
 		var out: Array = s.salvo.step(dt, host.mission_ground)
-		for i in out.size():
-			var d: Dictionary = out[i]
-			if d.phase == "wait" or d.phase == "down":
+		var phase: PackedStringArray = out[0]
+		var pos: PackedVector3Array = out[1]
+		var heading: PackedFloat64Array = out[3]
+		for i in phase.size():
+			if phase[i] == "wait" or phase[i] == "down":
 				continue
 			if s.ents[i] == null:
-				s.ents[i] = _entity(s, d)
+				s.ents[i] = _entity(s, pos[i], heading[i])
 			var e: Dictionary = s.ents[i]
 			if not e.has("drone"):
 				continue
-			e.world = d.pos
-			e.vel = d.vel
-			e.heading = d.heading
+			e.world = pos[i]
+			e.vel = out[2][i]
+			e.heading = heading[i]
 			host.mission_entity_moved(e)
-			e.node.rotation = Vector3(deg_to_rad(d.pitch), -deg_to_rad(d.heading), 0.0)
-			if d.phase == "impact":
+			e.node.rotation = Vector3(deg_to_rad(out[4][i]), -deg_to_rad(heading[i]), 0.0)
+			if phase[i] == "impact":
 				_impact(e)
 
 
-func _entity(s: Dictionary, d: Dictionary) -> Dictionary:
+func _entity(s: Dictionary, pos: Vector3, heading: float) -> Dictionary:
 	_n += 1
-	var e := {"0x1e": -_n, "0x2bc": s.kind, "0x2e4": d.pos.x, "0x2ee": d.pos.y, "0x2f8": d.pos.z}
-	e.merge({"0x2d0": s.side, "0x302": d.heading})
+	var e := {"0x1e": -_n, "0x2bc": s.kind, "0x2e4": pos.x, "0x2ee": pos.y, "0x2f8": pos.z}
+	e.merge({"0x2d0": s.side, "0x302": heading})
 	var ent := MissionRuntime.entity(e, "drone:%d" % _n, -1, false)
 	MissionRuntime._init_damage(
 		ent, {"0x5aa": 3, "0x56e": STRENGTH, "0x564": SPAN, "0x58c": 1, "0x514": String(s.kind).to_lower()}
 	)
 	ent.airborne_class = true  # mission_entity_moved keeps it off the ground
+	ent.field_ground = true  # its ground from the Rust height field (mission_entity_moved)
 	ent.half_span = SPAN / 2.0  # the gun's hit test (gun_rounds.gd half_span_of)
 	ent.rcs = s.salvo.type_rcs()  # the player's radar (radar.gd _feed)
 	ent.drone = true

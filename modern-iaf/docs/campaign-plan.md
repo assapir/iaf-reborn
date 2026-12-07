@@ -1225,13 +1225,29 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
   sized for more, instead of the mesh made again each frame). It drew the same mesh, but it gained nothing: packing
   the points' bytes in GDScript cost what the engine's rebuild had cost (about 0.6 ms a frame under the profiler both
   ways), and a fast interceptor's trail fills and drops its oldest points every few frames, which makes the mesh again
-  anyway.
+  anyway. The in-place update the picture uses now is Rust's (below): there the bytes cost little and the mesh has room
+  to grow into.
 - **On the Iris Xe** (the laptop, 1920 × 1080, the same scene; 7 December 2026): the frame is 53 ms without the
   picture (GPU 30 ms) and 59 ms with it. The picture's CPU is 6.8 ms a frame (the hosts 1.9 ms, the weapons' update
-  +4.9 ms); drawing it costs 0.55 ms of GPU. Over the budget by about 6 ms of CPU. **Open:** the rest of the cost is
-  per interceptor and per unit (the smoke points, the radar's feed, each missile's update); bringing it under 1 ms
-  changes what is computed (the radar's feed at a fixed rate, far trails laid sparser, or the per-unit work moved into
-  Rust), and that waits on the user's word.
+  +4.9 ms); drawing it costs 0.55 ms of GPU.
+- **The per-unit work in Rust** (7 December 2026, the user: "whatever can be in rust should be in rust"; behaviour
+  unchanged; [../../docs/ai.md](../../docs/ai.md) §27.5): the weapons' unit list and the radar's feed from it
+  (`IafRadar.units`, `set_input_units`), every missile's updates in one call (`IafMissile.step_all`), the smoke's points
+  and their vertices written into each ribbon's mesh in place (`IafSmoke`; only the changed points' bytes are
+  uploaded), the drones' step as arrays, the threats' ground from the Rust height field, and the sites' targets read
+  with keys made once. The bench now also prints each host's own time and the mean interceptors alive, and counts the
+  smoke's upload (laid at the frame's end) with the hosts. Measured at the same load (12.7–13.1 interceptors alive on
+  average, 11 trails):
+  - build PC: 3.41 ms → 2.08 ms (hosts 0.78 → 0.80, of which the smoke 0.26, the sites 0.23, the drones 0.22, the
+    ballistic missiles 0.09; the weapons' update +2.64 → +1.28);
+  - Iris Xe: owed; measured from main with the same bench (before: 7.72 ms, the hosts 2.17, the weapons' update +5.56,
+    6–20 interceptors alive).
+- **The floor** (the build PC's profile of the same window): what is left is the engine's own work per unit and the
+  conversion between Godot's records and Rust's, not GDScript loops. The largest share is the unit list and the
+  radar's feed (0.4 + 0.3 ms a frame on the build PC; each reads every mission entity's record, so it scales with the
+  entities, not with the interceptors), then the models' and sounds' placement per missile, the smoke's upload and the
+  batteries' ticks. Under 1 ms on the Iris Xe needs the entities themselves kept in Rust (the runtime's records are
+  GDScript dictionaries that every system reads), not a port of more loops: not started.
 
 ### 16.7 The player's danger
 
