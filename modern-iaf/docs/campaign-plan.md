@@ -9,7 +9,8 @@ transporter-erector-launcher (a missile launcher vehicle); TOT = time over targe
 user's word; "translated" = a Hebrew term written by us where no source was found (§2).
 
 5 December 2026; the prologue, air defence and the user's answers of 6 December 2026 added. This document is the
-design: the campaign itself is not built. The campaign's models (§16.9) and the map with its look (§10.4) are merged. It holds the
+design. Built (7 December 2026, the user: "3. ok" to the screens): the core by numbers (§9.1, §9.2) and the screens
+(§11), the flights flown through a stand-in until phase 6 (§17). The campaign's models (§16.9) and the map with its look (§10.4) are merged. It holds the
 user's decisions (§1), the Hebrew terms (§2), what Epic Fury was (§3), how other dynamic campaigns work (§4), campaigns
 as data (§5), the war state and how a day runs (§6–§8), where the code goes and what is missing (§9), the map problem
 (§10), the screens (§11), the near-future real-time campaign (§12), the prologue of 13 April 2024 (§13), the defensive
@@ -77,7 +78,8 @@ proposal.
 - The campaign's description is a general story line with no days, dates or mission names (the user, 6 Dec 2026:
   "no I means in the campagin description", "just give a general description", "rephrase it to something a bit
   longer"): §11.1.
-- The day's results screen: "ok" (6 Dec 2026) to drawing its mock (§11.4); the screen itself waits for his word.
+- The day's results screen: "ok" (6 Dec 2026) to drawing its mock (§11.4), then "approved" with A168 (6 Dec 2026).
+- The screens built: "3. ok" (7 Dec 2026), the go for the day-by-day campaign screens as approved.
 
 **The prologue** (§13)
 - "yes and prologe mission is greate" (6 Dec 2026): the attack of 13–14 April 2024 is a prologue mission before Epic
@@ -270,7 +272,10 @@ reused once the campaign has moved on[^lib-search].
 A campaign is one authored record; adding a campaign is adding data, not code (the user, 5 December 2026). The same
 core runs every campaign; the record's `type` picks day by day or real time.
 
-**The record** (proposal): `modern-iaf/data/campaigns/<id>.json`, compiled by a new stamped `iaf-sim` step (§9).
+**The record:** `modern-iaf/data/campaigns/<id>.json`, built into the library as the training course is
+(`crates/iaf-campaign`, `include_str!`): no setup step, and a record that does not parse fails the crate's tests. The
+built record holds the fields below that the core reads today; `sides`, `daily` and the defensive-day rules are its
+`enemy`, `air_defence` and `rules` (§7.2, §14).
 
 | field | meaning |
 |---|---|
@@ -280,13 +285,13 @@ core runs every campaign; the record's `type` picks day by day or real time.
 | `start` | the war's first day (date, time zone) |
 | `days` | the last day before the war ends by itself (Epic Fury: 40, inferred from the ceasefire) |
 | `sides` | blue and red: who they are, their bases |
-| `blue` | squadrons (base, jet type, jets, pilots), tankers, AWACS, drones, the weapons stock per base |
+| `blue` | squadrons (base, jet type, jets, pilots, `stealth` for a stealth jet), tankers, AWACS, drones, the weapons stock per base |
 | `red` | sites (kind, place, network), targets (kind, place, value, hardness, set), launchers and their hides, stocks, repair and move rules |
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
 | `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
-| `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5 (proposal) |
+| `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5 (proposal); `prologue_jet` the jet it flies |
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
 **The known campaigns.** Each card on the Campaign screen comes from one record; a campaign whose record has no
@@ -426,8 +431,11 @@ Each campaign's record holds its goals. For Epic Fury (proposal; the numbers are
 
 Game logic is in Rust; Godot wires and draws.
 
-- **A new crate**, iaf-campaign (inferred name; a module of `crates/iaf-ai` is the alternative). Pure Rust, no Godot,
-  tested headless as `crates/iaf-ai` is. Its parts:
+- **The crate** `crates/iaf-campaign` (built 7 December 2026). Pure Rust, no Godot, tested headless
+  (`crates/iaf-campaign/tests/campaign.rs`: 40 days resolved, the same seed the same war, the state through its JSON,
+  the picks and refusals, the map rule). Its parts (built: the record's reader, the state, the planner, the resolver,
+  the enemy's day with our air-defence stocks, the goals, the map check; to build: the bubble's pick, the
+  package-to-mission writer and the results reader, phase 6):
   - the record's reader;
   - the state;
   - the planner (§7.1) and the resolver (§7.2);
@@ -442,15 +450,16 @@ Game logic is in Rust; Godot wires and draws.
 - **The resolver reads the existing records:** the sites' ranges from `crates/iaf-ai/src/site.rs` and the threat
   records ([threat-records.md](threat-records.md)), the weapons from `modern-iaf/data/db/weapons`, the jets from the
   aircraft definitions.
-- **The compiler step:** a stamped `iaf-sim campaigns` step compiles `modern-iaf/data/campaigns/<id>.json` into
-  `assets/converted/modern-iaf/campaigns/`, registered in the stamps as the other sim steps are.
+- **No compiler step:** the records are in the library (§5), so no stamped step and no asset; a change to a record
+  is a rebuild of the library. The built resolver counts the standing sites in a target's area (the record's
+  `rules.loss_per_site`); reading the sites' reach from `site.rs` and the threat records is phase 8's tuning.
 
 ### 9.2 Saving: the pilot log database
 
-- A new table in `user://modern-iaf.sqlite`, owned by `crates/iaf-tools/src/pilot_log.rs` with a migration as each
-  version so far ([storage.md](storage.md) §5): `campaigns` (pilot, campaign id, the record's version, status: in
-  progress, won or lost; the day; the state as JSON text; updated). One row per pilot and campaign, so several
-  campaigns run at once.
+- The table `campaigns` in `user://modern-iaf.sqlite` (built: schema version 10, `pilot_log.rs` `campaign`,
+  `set_campaign`; [storage.md](storage.md) §5): pilot, campaign id, status (in_progress, won, lost), the day, the
+  state as JSON text, updated. One row per pilot and campaign, so several campaigns run at once; a pilot's delete
+  takes its rows.
 - The state is saved after each step of §7 in one transaction, so a crash loses at most one step.
 - Each campaign sortie stays a row of `sorties` with its debrief and combat record; it also names its campaign and day
   (a new column, inferred).
@@ -697,8 +706,9 @@ All screens reuse the front end's patterns ([front-end.md](front-end.md) §1–�
 
 The Campaign screen (§11.1) and the day (§11.2–§11.3), as mocked (English and Hebrew, Heebo, the front end's
 colours), are approved: Approvals item A165 (the user, 6 December 2026: "A165 approved"). The mock pictures are on the
-review page. The day's results (§11.4) is mocked the same way (the user, 6 December 2026: "ok") and stays a **proposal** until
-the user's word.
+review page. The day's results (§11.4) is mocked the same way and approved: Approvals item A168 (the user, 6 December
+2026: "approved"). The three screens are built (`modern-iaf/menu/campaign_page.gd`, [front-end.md](front-end.md)
+§2.3).
 
 ### 11.1 The Campaign screen (the Campaign card opens it)
 
@@ -758,7 +768,7 @@ focused row. The user, 6 Dec 2026, of the "שלך" chip: "isn't good mark, try t
 
 ### 11.4 The day's results
 
-After the debrief, a new screen (proposal; mocked in English and Hebrew, `results_en.webp` and `results_he.webp` on
+After the flight, a new screen (approved, A168; mocked in English and Hebrew, `results_en.webp` and `results_he.webp` on
 the review page). Its parts are the existing patterns: the top bar, H1 and Sub line, the day's list rows, the side
 panel, the Campaign screen's goal bars and loss rows, and the footer.
 
@@ -814,6 +824,19 @@ started, and the screen says why in one line. Approved on the Approvals page (A1
   map: add it in Setup" and Open Setup.
 - **One check, in Rust** (§9.1): the card, a day's start and a saved campaign's load call the same rule; the
   campaign's record names its terrain ids (§5).
+
+### 11.8 What the mocks left open, as built
+
+The states the approved mocks do not show, built by the screens' existing patterns (7 December 2026):
+
+- **Not started, the map installed:** the panel's left column only (Not started, 40 days, the description); the
+  footer Back and Start. **Won or lost:** the card's foot and the panel's figure say "Won" / "Lost"; the footer Back
+  and Start over.
+- **The Missions screen's Campaign card:** open, no line at its foot (as Scramble's).
+- **The day:** the focus moves the side panel; Enter or a click picks. A flight that cannot fly shows the refusal as
+  the side panel's last line, in amber, and Briefing and Fly are greyed.
+- **The results:** a Repairs or Moves row with nothing to report shows "—" (the side panel's empty value).
+- **Hebrew days above ten** in running text are ordinal words too: ביום האחד עשר, ביום העשרים ושלושה.
 
 ## 12. The near-future campaign: a real-time war (direction only)
 
@@ -1262,11 +1285,16 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 
 In order; each phase ends playable and tested, and waits for the user's word before the next.
 
-1. **The core without a flight:** the record format, the compiler step, the state, the planner, the resolver, the
-   enemy's turn and the goals, the defensive days (§14) and our air defence with its stocks (§15); a whole campaign
-   resolved by numbers in a headless test.
-2. **The screens:** the Campaign screen and the day as approved (A165), and the day's results after the user approves
-   its mock (§11.4), on the core; `task_cap` becomes פטרול (§2).
+1. **The core without a flight** (built 7 December 2026, the numbers inferred): the record format (in the library, no
+   compiler step), the state, the planner, the resolver, the enemy's turn and the goals, our air defence with its
+   stocks (§15); a whole campaign resolved by numbers in a headless test. Not built: the defensive days' larger CAP
+   (§14: every day has one CAP package today).
+2. **The screens** (built 7 December 2026): the Campaign screen and the day as approved (A165), and the day's
+   results (A168), on the core; `task_cap` says פטרול (§2). A flight's Briefing and Fly go through one hook
+   (`campaign_page.gd` `mission_for`): the campaign's mission when it exists, else the jet's Scramble start as a
+   stand-in, and the prologue the F-35I's; with the stand-in the flight's return counts as flown and the day is
+   resolved by numbers, the player's package too (there is no mission end to reach). "Quit does not count" (§7.4)
+   applies from phase 6.
 3. **The prologue, 13 April 2024** (§13; needs no terrain beyond today's box), in this order:
    - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
      goal (§13.3);
@@ -1291,7 +1319,6 @@ What the user has not decided, each with the recommendation. His decisions are i
 
 1. **The prologue under Single missions** (proposal, a new element): besides being the campaign's first mission, is
    The Great Drone Night also under Single missions? Recommended: yes, the same mission file.
-2. **The day's results screen** (§11.4): the mock is drawn; the screen waits for his word.
 
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
     9 March 2026 ("הגיחות מול הטילים הבליסטיים"; flights of 1,800–2,000 km), https://www.walla.co.il/news/military/3822389

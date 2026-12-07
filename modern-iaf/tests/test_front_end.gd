@@ -1795,8 +1795,10 @@ func _missions_checks(fe: Control, lang: String) -> void:
 		check(b != null and _has(b, names[i]), "%s: missions: the section %s" % [lang, names[i]])
 		if i == 0:
 			check(not b.disabled and b.has_focus(), "%s: missions: Training open and focused" % lang)
-		elif i == 3:
-			check(not b.disabled and not b.pressed.get_connections().is_empty(), "%s: missions: Scramble open" % lang)
+		elif i == 1 or i == 3:
+			check(
+				not b.disabled and not b.pressed.get_connections().is_empty(), "%s: missions: %s open" % [lang, ids[i]]
+			)
 		else:
 			check(
 				(
@@ -1821,9 +1823,10 @@ func _missions_checks(fe: Control, lang: String) -> void:
 	var texts := func(c: Control) -> Array: return _labels(c).filter(func(x): return x != "")
 	check(texts.call(tr).size() == 3, "%s: missions: Training: number, title, progress (%s)" % [lang, texts.call(tr)])
 	var camp: Control = fe.find_child("Section_campaign", true, false)
+	# Campaign opens the Campaign screen (campaign-plan.md §11.1): its number and title, live.
 	check(
-		_has(camp, "יגיע בהמשך" if he else "Coming later") and texts.call(camp).size() == 3,
-		"%s: missions: Campaign: number, title, Coming later (%s)" % [lang, texts.call(camp)]
+		texts.call(camp).size() == 2 and camp.focus_mode != Control.FOCUS_NONE,
+		"%s: missions: Campaign: number, title, live (%s)" % [lang, texts.call(camp)]
 	)
 	# Scramble (front-end.md §2.1): its number and title, no progress.
 	var now: Control = fe.find_child("Section_fly_now", true, false)
@@ -1835,11 +1838,12 @@ func _missions_checks(fe: Control, lang: String) -> void:
 	)
 	check(
 		(
-			tr.get_node(tr.focus_next) == now
+			tr.get_node(tr.focus_next) == camp
+			and camp.get_node(camp.focus_next) == now
 			and now.get_node(now.focus_next) == back
 			and back.get_node(back.focus_next) == tr
 		),
-		"%s: missions: Tab through Scramble to Back" % lang
+		"%s: missions: Tab through Campaign and Scramble to Back" % lang
 	)
 	back.pressed.emit()
 	await frames(2)

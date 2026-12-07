@@ -1,0 +1,933 @@
+//! Modern IAF's campaigns (modern-iaf/docs/campaign-plan.md §5–§9): the authored records, the war state, the day's
+//! plan (the ATO, §7.1) and its results by numbers (§7.2), the enemy's day with our air defence (§14, §15), the goals
+//! (§8) and the map rule (§11.7). Pure Rust: the screens (`IafCampaign`) draw what it answers, the pilot log keeps the
+//! state as JSON text.
+//!
+//! A day runs: the planner builds the ATO from the state (`State::plan`); the player picks a flight (`State::pick`,
+//! refused by the one rule `refusal`); after the flight every package is resolved by numbers in TOT order, then the
+//! enemy's day and night (`State::resolve`). Every number of the planner and the resolver is the record's `rules`.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
+use std::sync::OnceLock;
+
+/// The campaign records (modern-iaf/data/campaigns), in the library as the training course is.
+const DATA: &[&str] = &[
+    include_str!("../../../modern-iaf/data/campaigns/epic_fury.json"),
+    include_str!("../../../modern-iaf/data/campaigns/near_future.json"),
+];
+
+/// A text in both languages.
+#[derive(Deserialize, Serialize, Clone, Default, Debug)]
+pub struct Text {
+    pub en: String,
+    pub he: String,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Squadron {
+    pub id: String,
+    pub unit: String,
+    pub code: String,
+    pub base: String,
+    pub jets: u32,
+    pub crews: u32,
+    pub tasks: Vec<String>,
+    /// The sim flies its jet: its four-ships can be picked (§11.3).
+    pub player: bool,
+    /// A stealth jet: its losses to the sites scaled by the rules' `stealth` (§7.3).
+    #[serde(default)]
+    pub stealth: bool,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Area {
+    pub name: Text,
+    pub lat: f64,
+    pub lon: f64,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Target {
+    pub id: String,
+    pub name: Text,
+    /// site, radar, launchers, command, production.
+    pub kind: String,
+    /// A site's system name (Tor-M1, S-300 …).
+    pub site: String,
+    pub range_km: f64,
+    pub count: u32,
+    pub mobile: bool,
+    pub dlat: f64,
+    pub dlon: f64,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Group {
+    pub id: String,
+    /// air_defence, launchers, command, production (the goals' sets).
+    pub set: String,
+    pub area: String,
+    pub label: Text,
+    pub value: f64,
+    pub targets: Vec<Target>,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Enemy {
+    pub missiles: f64,
+    pub drones: f64,
+    pub missiles_per_launcher: f64,
+    pub drones_per_day: f64,
+    pub salvo: f64,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Layer {
+    pub stock: f64,
+    pub resupply: f64,
+    pub rate: f64,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Rules {
+    pub first_tot_min: u32,
+    pub wave_min: u32,
+    pub sead_lead_min: u32,
+    pub cruise_kmh: f64,
+    pub taxi_min: u32,
+    pub tanker_km: f64,
+    /// The CAP pairs: [take-off, window start, window end] in minutes of the day.
+    pub cap_windows: Vec<[u32; 3]>,
+    pub kill: f64,
+    /// A single target's chances: [destroyed, damaged].
+    pub single: [f64; 2],
+    #[serde(rename = "move")]
+    pub moves: f64,
+    pub repair_days: u32,
+    pub loss_per_site: f64,
+    pub stealth: f64,
+    pub suppressed: f64,
+    pub missing: f64,
+    pub cap_kill: f64,
+    pub home_ballistic: f64,
+    pub home_drone: f64,
+    pub jets_limit: u32,
+}
+
+/// One campaign record (campaign-plan.md §5). A record without `groups` has no content yet ("Coming soon").
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Record {
+    pub id: String,
+    pub order: u32,
+    pub title: Text,
+    pub theatre: Option<Text>,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub description: Option<Text>,
+    pub terrain: Vec<String>,
+    pub start: String,
+    pub days: u32,
+    pub prologue: String,
+    /// The jet the prologue flies (a unit id).
+    #[serde(default)]
+    pub prologue_jet: String,
+    pub callsigns: BTreeMap<String, Text>,
+    pub weather: Vec<(String, f64)>,
+    pub bases: HashMap<String, [f64; 2]>,
+    pub squadrons: Vec<Squadron>,
+    pub loads: HashMap<String, Vec<(String, u32)>>,
+    pub areas: HashMap<String, Area>,
+    pub tanker_area: Text,
+    pub cap_area: Text,
+    pub cap_target: Text,
+    pub groups: Vec<Group>,
+    pub enemy: Enemy,
+    pub air_defence: BTreeMap<String, Layer>,
+    pub rules: Rules,
+    pub goals: BTreeMap<String, f64>,
+}
+
+impl Record {
+    /// It can be played (else the card says "Coming soon").
+    pub fn has_content(&self) -> bool {
+        !self.groups.is_empty()
+    }
+
+    fn target(&self, id: &str) -> Option<(&Group, &Target)> {
+        self.groups.iter().find_map(|g| g.targets.iter().find(|t| t.id == id).map(|t| (g, t)))
+    }
+
+    fn squadron(&self, id: &str) -> &Squadron {
+        self.squadrons.iter().find(|s| s.id == id).expect("a planned flight's squadron is the record's")
+    }
+
+    fn place(&self, g: &Group, t: &Target) -> (f64, f64) {
+        let a = &self.areas[&g.area];
+        (a.lat + t.dlat, a.lon + t.dlon)
+    }
+
+    /// Israel on the sketches: the bases' middle.
+    pub fn home(&self) -> [f64; 2] {
+        let n = self.bases.len().max(1) as f64;
+        let (a, b) = self.bases.values().fold((0.0, 0.0), |(a, b), p| (a + p[0], b + p[1]));
+        [a / n, b / n]
+    }
+
+    /// The date of day `day` (1 = `start`) as "YYYY-MM-DD".
+    pub fn date(&self, day: u32) -> String {
+        let p: Vec<i64> = self.start.split('-').filter_map(|x| x.parse().ok()).collect();
+        if p.len() != 3 {
+            return String::new();
+        }
+        let n = days_from_civil(p[0], p[1], p[2]) + i64::from(day.max(1)) - 1;
+        let (y, m, d) = civil_from_days(n);
+        format!("{y:04}-{m:02}-{d:02}")
+    }
+}
+
+/// The records, by their card order.
+pub fn records() -> &'static [Record] {
+    static R: OnceLock<Vec<Record>> = OnceLock::new();
+    R.get_or_init(|| {
+        let mut v: Vec<Record> =
+            DATA.iter().map(|s| serde_json::from_str(s).expect("modern-iaf/data/campaigns: a record")).collect();
+        v.sort_by_key(|r| r.order);
+        v
+    })
+}
+
+/// Campaign `id`'s record.
+pub fn record(id: &str) -> Option<&'static Record> {
+    records().iter().find(|r| r.id == id)
+}
+
+/// The map rule (§11.7): the campaign's terrain ids that are not built under `terrain_dir` (the converted
+/// `terrain/` folder: `<id>/meta.json`). Empty: its days can fly. The Campaign card, a day's start and a saved
+/// campaign's load all ask here.
+pub fn map_missing(r: &Record, terrain_dir: &Path) -> Vec<String> {
+    r.terrain.iter().filter(|t| !terrain_dir.join(t).join("meta.json").is_file()).cloned().collect()
+}
+
+// --- the state ----------------------------------------------------------------------------------------------------
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct TargetState {
+    /// Units still standing (a launcher group's launchers; 1 or 0 for a single target).
+    pub left: u32,
+    pub damaged: bool,
+    pub repair_days: u32,
+    pub hit_day: u32,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct SquadronState {
+    pub jets_lost: u32,
+    pub crews_missing: u32,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Flight {
+    pub squadron: String,
+    pub unit: String,
+    pub code: String,
+    pub base: String,
+    pub count: u32,
+    /// strike, sead, cap, tanker.
+    pub task: String,
+    pub takeoff_min: u32,
+    pub targets: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Package {
+    pub task: String,
+    pub group: String,
+    pub label: Text,
+    /// TOT in minutes of the day (strike, sead); a window [from, to] (cap, tanker).
+    pub tot_min: Option<u32>,
+    pub window: Option<[u32; 2]>,
+    pub flights: Vec<Flight>,
+    /// The route's length from the lead's base to the target (km); 0 for cap and tanker.
+    pub route_km: f64,
+    pub tanker: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Ato {
+    pub day: u32,
+    pub weather: String,
+    pub packages: Vec<Package>,
+    /// The picked flight, an index into `flights()`.
+    pub pick: usize,
+}
+
+impl Ato {
+    /// Every flight in list order: (package index, flight).
+    pub fn flights(&self) -> Vec<(usize, &Flight)> {
+        self.packages.iter().enumerate().flat_map(|(i, p)| p.flights.iter().map(move |f| (i, f))).collect()
+    }
+
+    /// Each flight's callsign number (§11.3): the picked fighter flight Kidon 1, the other fighter flights after it in
+    /// list order; the tankers their own 1, 2 ….
+    pub fn numbers(&self) -> Vec<u32> {
+        let fl = self.flights();
+        let (mut n, mut t) = (2, 1);
+        fl.iter()
+            .enumerate()
+            .map(|(i, (_, f))| {
+                if f.task == "tanker" {
+                    t += 1;
+                    t - 1
+                } else if i == self.pick {
+                    1
+                } else {
+                    n += 1;
+                    n - 1
+                }
+            })
+            .collect()
+    }
+}
+
+/// The war state (§6), saved as JSON text in the pilot log (one row per pilot and campaign).
+#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct State {
+    pub campaign: String,
+    pub seed: u64,
+    /// The day to fly next (1 = the war's first).
+    pub day: u32,
+    /// The campaign's clock: seconds since the first day's midnight (the real-time campaign runs on it, §9.1).
+    pub time_s: f64,
+    pub prologue_flown: bool,
+    /// in_progress, won, lost.
+    pub status: String,
+    pub targets: BTreeMap<String, TargetState>,
+    pub squadrons: BTreeMap<String, SquadronState>,
+    /// Our interceptors by system (§15.2).
+    pub stocks: BTreeMap<String, f64>,
+    pub enemy_missiles: f64,
+    pub enemy_drones: f64,
+    /// The home front's damage as a share of the record's limit (1 = lost, §15.4).
+    pub home_front: f64,
+    pub jets_lost: u32,
+    pub aircrew_missing: u32,
+    pub ato: Option<Ato>,
+    /// The last day's results (the results screen, §11.4).
+    pub results: Option<Value>,
+}
+
+/// SplitMix64: the resolver's draws, seeded by the campaign and the day (§7.2: a day resolves the same when loaded).
+struct Rng(u64);
+
+impl Rng {
+    fn new(seed: u64, day: u32, salt: u64) -> Rng {
+        Rng(seed ^ (u64::from(day) << 32) ^ salt.wrapping_mul(0x9E37_79B9_7F4A_7C15))
+    }
+    fn next(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn chance(&mut self, p: f64) -> bool {
+        self.next() < p
+    }
+    fn count(&mut self, n: u32, p: f64) -> u32 {
+        (0..n).filter(|_| self.chance(p)).count() as u32
+    }
+}
+
+const SETS: [&str; 4] = ["air_defence", "launchers", "command", "production"];
+
+/// Why flight `i` of the day cannot be picked or flown, as a strings key; None when it can. The one rule the day's
+/// list, the side panel and Fly call (CLAUDE.md: a pick that cannot fly is refused where it is made).
+pub fn refusal(r: &Record, s: &State, i: usize) -> Option<&'static str> {
+    let ato = s.ato.as_ref()?;
+    let (_, f) = *ato.flights().get(i)?;
+    let sq = r.squadron(&f.squadron);
+    if !sq.player || f.count != 4 {
+        return Some("cmp_refuse_flight");
+    }
+    if s.ready(r, &f.squadron).0 < f.count {
+        return Some("cmp_refuse_jets");
+    }
+    None
+}
+
+fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
+    let (la1, la2) = (a.0.to_radians(), b.0.to_radians());
+    let (dla, dlo) = ((b.0 - a.0).to_radians(), (b.1 - a.1).to_radians());
+    let h = (dla / 2.0).sin().powi(2) + la1.cos() * la2.cos() * (dlo / 2.0).sin().powi(2);
+    6371.0 * 2.0 * h.sqrt().asin()
+}
+
+impl State {
+    /// A new war of record `r` (day 1, the prologue not flown).
+    pub fn new(r: &Record, seed: u64) -> State {
+        let mut s = State {
+            campaign: r.id.clone(),
+            seed,
+            day: 1,
+            status: "in_progress".into(),
+            enemy_missiles: r.enemy.missiles,
+            enemy_drones: r.enemy.drones,
+            ..State::default()
+        };
+        for g in &r.groups {
+            for t in &g.targets {
+                s.targets.insert(t.id.clone(), TargetState { left: t.count, ..TargetState::default() });
+            }
+        }
+        for sq in &r.squadrons {
+            s.squadrons.insert(sq.id.clone(), SquadronState::default());
+        }
+        for (k, l) in &r.air_defence {
+            s.stocks.insert(k.clone(), l.stock);
+        }
+        s
+    }
+
+    /// The saved war fitted to record `r` as it is now (the records change between versions): a target, squadron or
+    /// interceptor stock the war has not seen starts as a new war's, a target's units no more than the record's count.
+    pub fn fit(&mut self, r: &Record) {
+        for t in r.groups.iter().flat_map(|g| &g.targets) {
+            let st =
+                self.targets.entry(t.id.clone()).or_insert(TargetState { left: t.count, ..TargetState::default() });
+            st.left = st.left.min(t.count);
+        }
+        for sq in &r.squadrons {
+            self.squadrons.entry(sq.id.clone()).or_default();
+        }
+        for (k, l) in &r.air_defence {
+            self.stocks.entry(k.clone()).or_insert(l.stock);
+        }
+    }
+
+    /// Squadron `id`'s (jets ready, crews ready).
+    pub fn ready(&self, r: &Record, id: &str) -> (u32, u32) {
+        let sq = r.squadron(id);
+        let st = self.squadrons.get(id).cloned().unwrap_or_default();
+        (sq.jets.saturating_sub(st.jets_lost), sq.crews.saturating_sub(st.crews_missing))
+    }
+
+    fn standing(&self, t: &Target) -> bool {
+        self.targets.get(&t.id).is_some_and(|x| x.left > 0)
+    }
+
+    fn group_standing(&self, g: &Group) -> bool {
+        g.targets.iter().any(|t| self.standing(t))
+    }
+
+    /// Set `set`'s progress, 0..1: its units destroyed (a damaged one half) of all.
+    pub fn goal(&self, r: &Record, set: &str) -> f64 {
+        let (mut done, mut all) = (0.0, 0.0);
+        for t in r.groups.iter().filter(|g| g.set == set).flat_map(|g| &g.targets) {
+            let st = &self.targets[&t.id];
+            all += f64::from(t.count);
+            done += f64::from(t.count.saturating_sub(st.left)) + if st.damaged && st.left > 0 { 0.5 } else { 0.0 };
+        }
+        if all > 0.0 { done / all } else { 0.0 }
+    }
+
+    /// The day's ATO (§7.1), planned once per day from the state; `jet` (a unit id) is the default pick's jet.
+    pub fn plan(&mut self, r: &Record, jet: &str) {
+        if self.ato.as_ref().is_some_and(|a| a.day == self.day) || self.status != "in_progress" {
+            return;
+        }
+        let ru = &r.rules;
+        self.time_s = f64::from(self.day - 1) * 86400.0;
+        let mut rng = Rng::new(self.seed, self.day, 1);
+        let roll = rng.next();
+        let mut acc = 0.0;
+        let mut weather = r.weather.first().map(|w| w.0.clone()).unwrap_or_default();
+        for (w, p) in &r.weather {
+            acc += p;
+            if roll < acc {
+                weather = w.clone();
+                break;
+            }
+        }
+        // The objectives: the standing groups by priority, the air defences first while they stand (§7.1), at most
+        // two a day; a group whose area has standing air defences gets a strike on them first.
+        let rank = |g: &Group| SETS.iter().position(|s| *s == g.set).unwrap_or(9) as f64 * 100.0 - g.value;
+        let mut groups: Vec<&Group> = r.groups.iter().filter(|g| self.group_standing(g)).collect();
+        groups.sort_by(|a, b| rank(a).total_cmp(&rank(b)));
+        let ad_left = groups.iter().any(|g| g.set == "air_defence");
+        let mut objectives: Vec<&Group> = groups.iter().filter(|g| g.set != "air_defence").take(2).copied().collect();
+        if objectives.is_empty() || (ad_left && self.day == 1) {
+            objectives = groups.iter().filter(|g| g.set == "air_defence").take(2).copied().collect();
+        }
+        let by_task = |t: &str| r.squadrons.iter().filter(move |s| s.tasks.iter().any(|x| x == t)).collect::<Vec<_>>();
+        let flight = |sq: &Squadron, count: u32, task: &str, takeoff: u32, targets: Vec<String>| Flight {
+            squadron: sq.id.clone(),
+            unit: sq.unit.clone(),
+            code: sq.code.clone(),
+            base: sq.base.clone(),
+            count,
+            task: task.into(),
+            takeoff_min: takeoff,
+            targets,
+        };
+        let takeoff = |sq: &Squadron, at: (f64, f64), tot: u32| {
+            let d = km(r.bases.get(&sq.base).map_or(at, |b| (b[0], b[1])), at);
+            let m = tot as f64 - d / ru.cruise_kmh * 60.0 - f64::from(ru.taxi_min);
+            ((m.max(0.0) / 5.0).floor() * 5.0) as u32
+        };
+        let strikers = by_task("strike");
+        let sead = by_task("sead");
+        let mut packages = vec![];
+        for (k, g) in objectives.iter().enumerate() {
+            let tot = ru.first_tot_min + ru.wave_min * k as u32 + ru.sead_lead_min;
+            let area = &r.areas[&g.area];
+            let at = (area.lat, area.lon);
+            if g.set != "air_defence"
+                && let Some(ad) = r.groups.iter().find(|x| x.set == "air_defence" && x.area == g.area)
+                && self.group_standing(ad)
+                && let Some(sq) = sead.first()
+            {
+                let tg = ad.targets.iter().filter(|t| self.standing(t)).map(|t| t.id.clone()).collect();
+                packages.push(Package {
+                    task: "sead".into(),
+                    group: ad.id.clone(),
+                    label: area.name.clone(),
+                    tot_min: Some(tot - ru.sead_lead_min),
+                    flights: vec![flight(sq, 4, "sead", takeoff(sq, at, tot - ru.sead_lead_min), tg)],
+                    ..Package::default()
+                });
+            }
+            // The objective: a four-ship of the first strike squadron with a second element, alternately another
+            // squadron's four-ship and a stealth pair (inferred).
+            let tg: Vec<String> = g.targets.iter().filter(|t| self.standing(t)).map(|t| t.id.clone()).collect();
+            let lead = strikers[0];
+            let mut fl = vec![flight(lead, 4, "strike", takeoff(lead, at, tot), vec![])];
+            let second = if k % 2 == 0 { strikers.get(1).map(|s| (*s, 4)) } else { sead.first().map(|s| (*s, 2)) };
+            if let Some((sq, n)) = second {
+                fl.push(flight(sq, n, "strike", takeoff(sq, at, tot), vec![]));
+            }
+            for (i, t) in tg.iter().enumerate() {
+                let n = fl.len();
+                fl[i % n].targets.push(t.clone());
+            }
+            fl.retain(|f| !f.targets.is_empty());
+            let label = if g.set == "air_defence" { area.name.clone() } else { g.label.clone() };
+            let base = r.bases.get(&lead.base).map_or(at, |b| (b[0], b[1]));
+            packages.push(Package {
+                task: if g.set == "air_defence" { "sead" } else { "strike" }.into(),
+                group: g.id.clone(),
+                label,
+                tot_min: Some(tot),
+                flights: fl,
+                route_km: km(base, at),
+                ..Package::default()
+            });
+        }
+        for p in packages.iter_mut().filter(|p| p.route_km == 0.0) {
+            let at = r.groups.iter().find(|g| g.id == p.group).map(|g| &r.areas[&g.area]).map(|a| (a.lat, a.lon));
+            let base = p.flights.first().and_then(|f| r.bases.get(&f.base)).map(|b| (b[0], b[1]));
+            if let (Some(a), Some(b)) = (at, base) {
+                p.route_km = km(b, a);
+            }
+        }
+        // The tanker for the packages beyond its range, one track over Iraq (§7.1: worked back from the TOTs).
+        let far: Vec<&Package> = packages.iter().filter(|p| p.route_km > ru.tanker_km).collect();
+        let tanker = if let (Some(first), Some(last), Some(sq)) = (far.first(), far.last(), by_task("tanker").first()) {
+            let from = first.flights.iter().map(|f| f.takeoff_min).min().unwrap_or(0) + 65;
+            let to = last.tot_min.unwrap_or(0) + 50;
+            Some(Package {
+                task: "tanker".into(),
+                label: r.tanker_area.clone(),
+                window: Some([from, to]),
+                flights: vec![flight(sq, 1, "tanker", from.saturating_sub(80), vec![])],
+                ..Package::default()
+            })
+        } else {
+            None
+        };
+        for p in packages.iter_mut() {
+            p.tanker = tanker.is_some() && p.route_km > ru.tanker_km;
+        }
+        if let Some(t) = tanker {
+            let at = packages.iter().position(|p| p.task == "strike").map_or(packages.len(), |i| i + 1);
+            packages.insert(at, t);
+        }
+        // CAP over Israel against the drones, every day (§14).
+        if let Some(sq) = by_task("cap").first() {
+            let w = ru.cap_windows.first().map_or([0, 0], |w| [w[1], w[2]]);
+            packages.push(Package {
+                task: "cap".into(),
+                label: r.cap_area.clone(),
+                window: Some(w),
+                flights: ru.cap_windows.iter().map(|c| flight(sq, 2, "cap", c[0], vec![])).collect(),
+                ..Package::default()
+            });
+        }
+        let mut ato = Ato { day: self.day, weather, packages, pick: 0 };
+        // The default pick: the first flight that can fly in `jet`, else the first that can fly.
+        self.ato = Some(ato.clone());
+        let fl = ato.flights();
+        let ok: Vec<usize> = (0..fl.len()).filter(|i| refusal(r, self, *i).is_none()).collect();
+        ato.pick = ok.iter().copied().find(|i| fl[*i].1.unit == jet).or(ok.first().copied()).unwrap_or(0);
+        self.ato = Some(ato);
+    }
+
+    /// Picks flight `i` of the day; the refusal's strings key when it cannot be picked.
+    pub fn pick(&mut self, r: &Record, i: usize) -> Result<(), &'static str> {
+        if let Some(why) = refusal(r, self, i) {
+            return Err(why);
+        }
+        if let Some(a) = self.ato.as_mut() {
+            a.pick = i;
+        }
+        Ok(())
+    }
+
+    /// The day after the flight (§7 steps 4–8): every package by numbers in TOT order (the player's too while the
+    /// flown mission is a stand-in, campaign-plan.md §17 phase 6), the enemy's day, the night's repairs, the goals.
+    /// Its results (also kept in `results`); the day moves on.
+    pub fn resolve(&mut self, r: &Record) -> Value {
+        let ru = &r.rules;
+        let Some(ato) = self.ato.clone() else { return Value::Null };
+        let day = self.day;
+        let mut rng = Rng::new(self.seed, day, 2);
+        let nums = ato.numbers();
+        let mut order: Vec<usize> = (0..ato.packages.len()).collect();
+        order.sort_by_key(|i| ato.packages[*i].tot_min.or(ato.packages[*i].window.map(|w| w[0])).unwrap_or(0));
+        let mut suppressed: Vec<String> = vec![];
+        let (mut jets_lost, mut missing) = (0, 0);
+        let mut rows_by: BTreeMap<usize, Vec<Value>> = BTreeMap::new();
+        let mut moves = vec![];
+        let mut points = vec![];
+        let mut areas: Vec<Value> = vec![];
+        let starts: Vec<usize> = ato
+            .packages
+            .iter()
+            .scan(0, |n, p| {
+                let s = *n;
+                *n += p.flights.len();
+                Some(s)
+            })
+            .collect();
+        for &pi in &order {
+            let p = &ato.packages[pi];
+            if !matches!(p.task.as_str(), "strike" | "sead") {
+                continue;
+            }
+            let g = r.groups.iter().find(|g| g.id == p.group);
+            let area = g.map(|g| g.area.clone()).unwrap_or_default();
+            if let Some(a) = r.areas.get(&area)
+                && !areas.iter().any(|x| x["id"] == area.as_str())
+            {
+                areas.push(json!({"id": area, "name": a.name, "lat": a.lat, "lon": a.lon}));
+            }
+            // The exposure: the area's standing sites, less once suppressed today (§7.2).
+            let sites = r
+                .groups
+                .iter()
+                .filter(|x| x.area == area && x.set == "air_defence")
+                .flat_map(|x| &x.targets)
+                .filter(|t| t.kind == "site" && self.standing(t))
+                .count() as f64;
+            let mut rows = vec![];
+            for (fi, f) in p.flights.iter().enumerate() {
+                let mut pl = ru.loss_per_site * sites;
+                if r.squadron(&f.squadron).stealth {
+                    pl *= ru.stealth;
+                }
+                if suppressed.contains(&area) {
+                    pl *= ru.suppressed;
+                }
+                let lost = rng.count(f.count, pl);
+                if lost > 0 {
+                    let m = rng.count(lost, ru.missing);
+                    let sq = self.squadrons.entry(f.squadron.clone()).or_default();
+                    sq.jets_lost += lost;
+                    sq.crews_missing += m;
+                    jets_lost += lost;
+                    missing += m;
+                }
+                for tid in &f.targets {
+                    let Some((tg, t)) = r.target(tid) else { continue };
+                    let st = self.targets.get_mut(tid).expect("every target has a state");
+                    let before = st.left;
+                    let (lat, lon) = r.place(tg, t);
+                    let (result, detail) = if t.mobile && rng.chance(ru.moves) {
+                        moves.push(json!({"name": t.name, "kind": t.kind}));
+                        ("missed", json!({"moved": true}))
+                    } else if t.count > 1 {
+                        let k = rng.count(before, ru.kill);
+                        st.left -= k;
+                        let share = f64::from(k) / f64::from(before.max(1));
+                        let res = if share >= 0.5 {
+                            "destroyed"
+                        } else if k > 0 {
+                            "damaged"
+                        } else {
+                            "missed"
+                        };
+                        (res, json!({"of": [k, before]}))
+                    } else {
+                        let x = rng.next();
+                        if x < ru.single[0] {
+                            st.left = 0;
+                            ("destroyed", Value::Null)
+                        } else if x < ru.single[0] + ru.single[1] {
+                            st.damaged = true;
+                            st.repair_days = ru.repair_days;
+                            ("damaged", Value::Null)
+                        } else {
+                            ("missed", Value::Null)
+                        }
+                    };
+                    if result != "missed" {
+                        st.hit_day = day;
+                    }
+                    points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
+                    rows.push(json!({"n": [nums[starts[pi] + fi]], "picked": starts[pi] + fi == ato.pick,
+                        "name": t.name, "result": result, "detail": detail}));
+                }
+            }
+            if p.task == "sead" {
+                suppressed.push(area);
+            }
+            rows_by.insert(pi, rows);
+        }
+        // The enemy's day (§7 step 7, §14): the launchers standing fire, the drones fly; the CAP, then the layers.
+        let launchers: f64 = r
+            .groups
+            .iter()
+            .flat_map(|g| &g.targets)
+            .filter(|t| t.kind == "launchers")
+            .map(|t| f64::from(self.targets[&t.id].left))
+            .sum();
+        let production = self.goal(r, "production");
+        let missiles = (launchers * r.enemy.missiles_per_launcher).round().min(self.enemy_missiles).max(0.0) as u32;
+        let drones = (r.enemy.drones_per_day * (1.0 - production)).round().min(self.enemy_drones).max(0.0) as u32;
+        self.enemy_missiles -= f64::from(missiles);
+        self.enemy_drones -= f64::from(drones);
+        let has_cap = ato.packages.iter().any(|p| p.task == "cap");
+        let cap_kills = if has_cap { rng.count(drones, ru.cap_kill) } else { 0 };
+        let mut landed_b = 0;
+        for _ in 0..missiles {
+            let mut down = false;
+            for sys in ["arrow", "davids_sling"] {
+                let (Some(l), Some(st)) = (r.air_defence.get(sys), self.stocks.get_mut(sys)) else { continue };
+                if *st >= 1.0 {
+                    // Two interceptors a threat while the stock holds, one when it runs low (§15.2).
+                    let shots = if *st > l.stock * 0.4 { 2.0_f64.min(*st) } else { 1.0 };
+                    *st -= shots;
+                    down = rng.chance(1.0 - (1.0 - l.rate).powf(shots));
+                    break;
+                }
+            }
+            if !down {
+                landed_b += 1;
+            }
+        }
+        let mut landed_d = 0;
+        for _ in cap_kills..drones {
+            let mut down = false;
+            if let (Some(l), Some(st)) = (r.air_defence.get("iron_dome"), self.stocks.get_mut("iron_dome"))
+                && *st >= 1.0
+            {
+                *st -= 1.0;
+                down = rng.chance(l.rate);
+            }
+            if !down {
+                landed_d += 1;
+            }
+        }
+        self.home_front += f64::from(landed_b) * ru.home_ballistic + f64::from(landed_d) * ru.home_drone;
+        let launched = missiles + drones;
+        let salvos = if launched == 0 { 0 } else { (f64::from(launched) / r.enemy.salvo).ceil() as u32 };
+        // The CAP's row (§11.4): the drones it met.
+        if let Some(pi) = ato.packages.iter().position(|p| p.task == "cap") {
+            let ns: Vec<u32> = (0..ato.packages[pi].flights.len()).map(|i| nums[starts[pi] + i]).collect();
+            let res = if drones == 0 {
+                "missed"
+            } else if cap_kills * 2 >= drones {
+                "destroyed"
+            } else if cap_kills > 0 {
+                "damaged"
+            } else {
+                "missed"
+            };
+            rows_by.insert(
+                pi,
+                vec![json!({"n": ns, "picked": (starts[pi]..starts[pi] + ns.len()).contains(&ato.pick),
+                "name": r.cap_target, "result": res, "detail": {"of": [cap_kills, drones]}})],
+            );
+        }
+        // The night (§7 step 1): repairs move on; a site repaired fires again.
+        let mut repairs = vec![];
+        for g in &r.groups {
+            for t in &g.targets {
+                let st = self.targets.get_mut(&t.id).expect("every target has a state");
+                if st.damaged && st.left > 0 && st.repair_days > 0 {
+                    st.repair_days -= 1;
+                    if st.repair_days == 0 {
+                        st.damaged = false;
+                        if t.kind == "site" {
+                            repairs.push(json!({"name": t.name, "hit_day": st.hit_day}));
+                        }
+                    }
+                }
+            }
+        }
+        for (k, l) in &r.air_defence {
+            if let Some(st) = self.stocks.get_mut(k) {
+                *st = (*st + l.resupply).min(l.stock);
+            }
+        }
+        self.jets_lost += jets_lost;
+        self.aircrew_missing += missing;
+        // The goals (§8).
+        let goals: BTreeMap<&str, f64> = SETS.iter().map(|s| (*s, self.goal(r, s))).collect();
+        let met = r.goals.iter().all(|(k, v)| goals.get(k.as_str()).is_some_and(|g| g >= v));
+        self.status = if met {
+            "won"
+        } else if self.home_front >= 1.0 || self.jets_lost >= ru.jets_limit || day >= r.days {
+            "lost"
+        } else {
+            "in_progress"
+        }
+        .into();
+        // The headline (§11.4): the picked flight's package and whether it hit.
+        let pick_pkg = ato.flights().get(ato.pick).map(|x| x.0);
+        let hit =
+            pick_pkg.and_then(|i| rows_by.get(&i)).is_some_and(|rows| rows.iter().any(|r| r["result"] != "missed"));
+        let packages: Vec<Value> = (0..ato.packages.len())
+            .filter_map(|i| {
+                let p = &ato.packages[i];
+                rows_by.get(&i).map(|rows| {
+                    json!({"task": p.task, "label": p.label, "tot_min": p.tot_min, "window": p.window, "rows": rows})
+                })
+            })
+            .collect();
+        let stocks: BTreeMap<&String, f64> = r
+            .air_defence
+            .iter()
+            .map(|(k, l)| (k, if l.stock > 0.0 { self.stocks.get(k).copied().unwrap_or(0.0) / l.stock } else { 0.0 }))
+            .collect();
+        let res = json!({
+            "day": day,
+            "date": r.date(day),
+            "packages": packages,
+            "headline": {"label": pick_pkg.map(|i| &ato.packages[i].label), "hit": hit, "salvos": salvos,
+                         "landed": landed_b + landed_d},
+            "enemy": {"salvos": salvos, "launched": launched, "intercepted": launched - landed_b - landed_d,
+                      "landed": landed_b + landed_d, "repairs": repairs, "moves": moves},
+            "losses": {"jets": jets_lost, "aircrew": missing},
+            "home_front": self.home_front.min(1.0),
+            "stocks": stocks,
+            "points": points,
+            "areas": areas,
+            "home": r.home(),
+            "home_name": r.cap_area,
+            "callsigns": r.callsigns,
+            "status": self.status,
+        });
+        self.results = Some(res.clone());
+        self.ato = None;
+        if self.status == "in_progress" {
+            self.day += 1;
+            self.time_s = f64::from(self.day - 1) * 86400.0;
+        }
+        res
+    }
+
+    /// The Campaign screen's card and panel for this war (§11.1).
+    pub fn summary(&self, r: &Record) -> Value {
+        let goals: Vec<Value> = SETS.iter().map(|s| json!({"set": s, "share": self.goal(r, s)})).collect();
+        json!({"status": self.status, "day": self.day, "date": r.date(self.day), "prologue_flown": self.prologue_flown,
+               "goals": goals, "jets_lost": self.jets_lost, "aircrew_missing": self.aircrew_missing,
+               "home_front": self.home_front.min(1.0)})
+    }
+
+    /// The day screen (§11.2–§11.3): the ATO's packages with each flight's callsign number, its facts and refusal.
+    pub fn day_view(&self, r: &Record) -> Value {
+        let Some(ato) = &self.ato else { return Value::Null };
+        let nums = ato.numbers();
+        let mut i = 0;
+        let mut packages = vec![];
+        for p in &ato.packages {
+            let mut flights = vec![];
+            for f in &p.flights {
+                let sq = r.squadron(&f.squadron);
+                // The threats on its route: the standing sites in reach of its target area (§11.2).
+                let from = r.bases.get(&f.base).copied().unwrap_or(r.home());
+                let to = f.targets.first().and_then(|t| r.target(t)).map(|(g, t)| r.place(g, t));
+                let (area, target) = match p.task.as_str() {
+                    "cap" => (None, r.cap_target.clone()),
+                    "tanker" => (None, r.tanker_area.clone()),
+                    _ => {
+                        let t = f.targets.first().and_then(|t| r.target(t));
+                        (t.map(|(g, _)| g.area.clone()), t.map(|(_, t)| t.name.clone()).unwrap_or_default())
+                    }
+                };
+                let threats: Vec<Value> = r
+                    .groups
+                    .iter()
+                    .filter(|g| Some(&g.area) == area.as_ref() && g.set == "air_defence")
+                    .flat_map(|g| &g.targets)
+                    .filter(|t| t.kind == "site" && self.standing(t))
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .map(|t| {
+                        let g = r.groups.iter().find(|g| g.targets.iter().any(|x| x.id == t.id)).expect("its group");
+                        let (lat, lon) = r.place(g, t);
+                        json!({"site": t.site, "last_seen": if t.mobile && self.day > 1 { self.day - 1 } else { 0 },
+                               "lat": lat, "lon": lon, "range_km": t.range_km})
+                    })
+                    .collect();
+                let load = r.loads.get(&format!("{}.{}", if f.task == "sead" { "sead" } else { &f.task }, f.unit));
+                flights.push(json!({
+                    "i": i, "n": nums[i], "kind": if f.task == "tanker" { "tanker" } else { "fighter" },
+                    "unit": f.unit, "code": f.code, "base": f.base, "count": f.count, "task": f.task,
+                    "takeoff_min": f.takeoff_min, "target": target, "route_km": p.route_km, "tanker": p.tanker,
+                    "threats": threats, "load": load, "from": from, "to": to.map(|(a, b)| [a, b]), "jets_ready": self.ready(r, &f.squadron).0.min(f.count),
+                    "pickable": sq.player && f.count == 4, "refusal": refusal(r, self, i), "picked": i == ato.pick,
+                }));
+                i += 1;
+            }
+            packages.push(json!({"task": p.task, "label": p.label, "tot_min": p.tot_min, "window": p.window,
+                                 "flights": flights}));
+        }
+        let tanker_n = nums.iter().zip(ato.flights()).find(|(_, (_, f))| f.task == "tanker").map(|(n, _)| *n);
+        json!({"day": self.day, "date": r.date(self.day), "weather": ato.weather, "flights": i, "pick": ato.pick,
+               "packages": packages, "tanker_n": tanker_n, "callsigns": r.callsigns})
+    }
+}
+
+// Howard Hinnant's civil-date conversions (days since 1970-01-01).
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z = z + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(m <= 2), m, d)
+}

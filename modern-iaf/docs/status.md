@@ -3,6 +3,17 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The campaign screens and the war by numbers (2026-12-07, the user: "3. ok"; [campaign-plan.md](campaign-plan.md)
+  §11, §17 phases 1–2; [front-end.md](front-end.md) §2.3):** the Missions screen's Campaign card opens the Campaign
+  screen (Epic Fury, Near future and two slots "Coming soon"; the panel with the day, the goals, the losses and the
+  home front; Start over, Start or Continue), the day (the ATO's packages, the pick marked by the pilot's initials and
+  renumbered Kidon 1, pairs and the tanker dimmed, the side panel with the route sketch, Briefing and Fly) and the day's
+  results (each target's result, the enemy's day, our losses, the home front and the intercept stocks). Without the
+  Epic Fury map the card says "Map needed", the panel says why in one line and Open Setup ticks the map's row. The
+  war is `crates/iaf-campaign` (the record, the state, the planner, the resolver, the goals; 40 days resolved
+  headless) through `IafCampaign`, saved per pilot in the pilot log's `campaigns` table. **Stand-in until phase 6:**
+  a flight flies the jet's Scramble start (the prologue the F-35I's) and its return counts as flown, the player's
+  package resolved by numbers too.
 - **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
@@ -982,7 +993,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   list with each mission's last result (Pass with the best time, Fail, Not flown yet) and the next one to fly marked
   and focused; a row opens its briefing (no mission tabs on it any more), whose Back returns to the list; Arming
   returns to the briefing; the debrief has Next mission, Fly again and Back to missions. The list's progression logic
-  is shared with reborn (`shared/mission/mission_list.gd`). Campaign and Single missions wait for their missions.
+  is shared with reborn (`shared/mission/mission_list.gd`). Single missions waits for its missions; Campaign opens the campaign screens (2026-12-07).
 - **Scramble (2026-11-24, [front-end.md](front-end.md) §2.1, [../../docs/ai.md](../../docs/ai.md) §23):** the Scramble
   card (הזנקה) opens a screen of one panel: the flight (alone, pair, four-ship) and the start (in the air, the default;
   on the runway, engines running, lined up in pairs; cold at parking), the home base named, a line naming the Pilot

@@ -116,10 +116,10 @@ static func _card(fe: Control, m: Dictionary, map: Control, lo: Dictionary) -> C
 	sub.name = "Subtitle"
 	_flights(fe, v, m, map)
 	_facts(fe, v, m)
-	if lo.is_empty():
-		_objectives(fe, v, m)
-	else:
+	if not lo.is_empty():
 		_lesson_opening(fe, v, m, lo)
+	elif m.has("training"):  # what the scorer judges; a campaign's stand-in flight (Scramble's start) has none
+		_objectives(fe, v, m)
 	_arming(fe, v, m)
 	var foot: HBoxContainer = fe._hbox(v, 12)
 	var back: Button = fe._button(foot, fe.s("back"), "Secondary", func(): fe.show_page(fe.mission_back()))
@@ -222,7 +222,8 @@ static func _facts(fe: Control, parent: Control, m: Dictionary) -> void:
 		rows.append(["runway", fe.runway_text(m.runway, heading), ""])
 	rows.append(["time", fe.military_time(str(m.get("time", ""))), ""])
 	rows.append(["wind", fe.wind_text(m), fe.s("kt")])
-	rows.append(["time_allowed", str(int(float(m.training.get("time_budget_s", 0)) / 60.0)), fe.s("min")])
+	if m.has("training"):
+		rows.append(["time_allowed", str(int(float(m.training.get("time_budget_s", 0)) / 60.0)), fe.s("min")])
 	for f in rows:
 		var fv: VBoxContainer = fe._vbox(facts, 0)
 		fe._label(fv, fe.s(f[0]), "Small")

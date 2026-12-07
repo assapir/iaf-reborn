@@ -11,6 +11,7 @@ mod bases;
 mod bc1;
 mod bombs;
 mod briefing;
+mod campaign;
 mod city_lights;
 mod cockpit_sound;
 mod delivery;

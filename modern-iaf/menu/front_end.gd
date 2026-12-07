@@ -28,6 +28,7 @@ const MissionList := preload("res://shared/mission/mission_list.gd")
 const Turntable := preload("res://shared/aircraft/turntable.gd")
 const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const Music := preload("res://menu/music.gd")
+const CampaignPage := preload("res://menu/campaign_page.gd")
 
 ## The settings file Export offers to write (Settings → footer, FileExport).
 const SETTINGS_FILE := "modern-iaf-settings.cfg"
@@ -147,11 +148,25 @@ const CRUMB_PAGES := {
 	"manuals": "manuals"
 }
 ## The screens that show the picked jet: the Hangar opens in their place before the first pick.
-const NEEDS_JET := ["missions", "section", "mission", "arming", "free", "phases", "lessons"]
+const NEEDS_JET := [
+	"missions",
+	"section",
+	"mission",
+	"arming",
+	"free",
+	"phases",
+	"lessons",
+	"campaign",
+	"campaign_day",
+	"campaign_results"
+]
 ## Esc on each screen goes here (the Hangar's: the Quit prompt).
 const BACK := {
 	"missions": "hangar",
 	"section": "missions",
+	"campaign": "missions",
+	"campaign_day": "campaign",
+	"campaign_results": "campaign",
 	"free": "missions",
 	"phases": "missions",
 	"lessons": "phases",
@@ -258,6 +273,8 @@ func _ready() -> void:
 			return
 		Music.sting()  # on the start's splash; the theme follows it
 	Music.theme()
+	if CampaignPage.returned(self):
+		return
 	if Settings.flown_sortie > 0:
 		var id := Settings.flown_sortie
 		Settings.flown_sortie = 0
@@ -939,19 +956,21 @@ func _page_missions() -> void:
 	for sec in SECTIONS:
 		var list := section_missions(sec[1]) if sec[1] != "" else []
 		var progress := []
+		# Campaign opens its own screen (campaign_page.gd), no progress at its foot.
+		var live: bool = sec[0] == "campaign"
 		if sec[0] == "training":
 			# The course of the Hangar's jet (training-plan.md §5): its phases' lessons passed of all.
 			list = course_book().get("phases", [])
 			progress = course_total(list)
 		else:
 			built = built or not list.is_empty()
-			if not list.is_empty() and sec[0] != "fly_now":
+			if not list.is_empty() and sec[0] != "fly_now" and not live:
 				progress = [passed_count(list), list.size()]
 		var b := _section_card(row, SECTIONS.find(sec) + 1, s("sec_" + sec[0]), progress)
 		b.name = "Section_" + sec[0]
 		b.custom_minimum_size.y = 320
 		var cv: VBoxContainer = b.get_child(0).get_child(0)
-		if list.is_empty():
+		if list.is_empty() and not live:
 			# Not built yet: greyed, "Coming later", no click and no focus (as the Hangar's coming jets).
 			var soon := _hbox(cv, 0)
 			_chip(soon, s("coming_later"), false).name = "ComingLater"
@@ -978,6 +997,19 @@ func _page_missions() -> void:
 	_nb(back, {"top": _focus})
 
 
+## The campaign screens (campaign_page.gd, campaign-plan.md §11): the Campaign screen, the day, the day's results.
+func _page_campaign() -> void:
+	CampaignPage.page(self)
+
+
+func _page_campaign_day() -> void:
+	CampaignPage.day_page(self)
+
+
+func _page_campaign_results() -> void:
+	CampaignPage.results_page(self)
+
+
 ## Opens section `id`'s list.
 func open_section(id: String) -> void:
 	section = id
@@ -988,13 +1020,13 @@ func open_section(id: String) -> void:
 		var phases: Array = course_book().get("phases", [])
 		var open := phases.filter(func(ph): return int(ph.passed) < int(ph.lessons_n))
 		phase_i = phases.find(open[0]) if not open.is_empty() else 0
-	show_page({"fly_now": "free", "training": "phases"}.get(id, "section"))
+	show_page({"fly_now": "free", "training": "phases", "campaign": "campaign"}.get(id, "section"))
 
 
 ## A card in the Missions screen's look (front-end.md §2) in `parent`: its number `n`, its title and, with
-## `progress` [passed, of], the "passed" line and bar at its foot. The texts go in the card's
-## MarginContainer > VBoxContainer; they take no pointer.
-func _section_card(parent: Control, n: int, title: String, progress: Array) -> Button:
+## `progress` [passed, of], the "passed" line and bar at its foot; `foot` replaces the "passed" line (a campaign's
+## "Day 4 of 40", "Won"). The texts go in the card's MarginContainer > VBoxContainer; they take no pointer.
+func _section_card(parent: Control, n: int, title: String, progress: Array, foot := "") -> Button:
 	var b := Button.new()
 	b.theme_type_variation = "Card"
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1007,8 +1039,9 @@ func _section_card(parent: Control, n: int, title: String, progress: Array) -> B
 	h2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h2.custom_minimum_size.x = 200
 	_spacer(cv, true)  # the progress (or Coming later) at the card's foot
+	if foot != "" or not progress.is_empty():
+		_label(cv, foot if foot != "" else s("passed_of") % progress, "Small").name = "Passed"
 	if not progress.is_empty():
-		_label(cv, s("passed_of") % progress, "Small").name = "Passed"
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
 		bar.custom_minimum_size.y = 8
@@ -1415,7 +1448,9 @@ func _page_mission() -> void:
 		return
 	var m: Dictionary = missions[mission_i]
 	var lo := lesson_of(m)
-	if lo.is_empty():
+	if section == "campaign":
+		_header(["hangar", [full_name(jet()), "missions"], [s("sec_campaign"), "campaign"], s("lo_briefing")])
+	elif lo.is_empty():
 		_header(section_crumbs() + [title_of(m)])
 	else:
 		phase_i = int(lo.phase)
@@ -1426,6 +1461,8 @@ func _page_mission() -> void:
 
 ## Where the briefing's Back (and Esc) goes: a lesson's list of its phase, else the section's list.
 func mission_back() -> String:
+	if section == "campaign":
+		return "campaign_day" if CampaignPage.pending == "day" else "campaign"
 	var m: Dictionary = missions[mission_i] if mission_i < missions.size() else {}
 	return "lessons" if not lesson_of(m).is_empty() else "section"
 
@@ -1650,6 +1687,8 @@ func fly_mission(m: Dictionary) -> void:
 	if bool(arming(m, mission_loadout(m)).get("blocked", false)):
 		return
 	Music.fade()
+	if section == "campaign":
+		CampaignPage.flying()  # the flight's return resolves the campaign's day (CampaignPage.returned)
 	if Fly.prepare(int(m.menu_id)):
 		TerrainPreload.fly(get_tree())
 	else:
@@ -3079,11 +3118,11 @@ func _pick_jet_quiet(j: Dictionary) -> void:
 
 
 ## The day of a record's date ("2026-11-02T08:14…"): "2 Nov 2026" (Hebrew "2 בנובמבר 2026"), "" without one.
-func day_text(date: String) -> String:
+func day_text(date: String, long := false) -> String:
 	var day := date.get_slice("T", 0).split("-")
 	if day.size() != 3:
 		return ""
-	var months: Array = strings.get("months", [])
+	var months: Array = strings.get("months_long" if long else "months", [])
 	if months.is_empty():
 		return "%d.%d.%s" % [int(day[2]), int(day[1]), day[0]]
 	return "%d %s %s" % [int(day[2]), months[int(day[1]) - 1], day[0]]

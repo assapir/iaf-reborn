@@ -99,6 +99,15 @@
 - {en: flight (a formation), he: מבנה, from: game}
 - {en: CAP (combat air patrol), he: פטרול, from: field, not: [סיור קרב אווירי]}
 - {en: package (the flights of one strike), he: מטס, from: field}
+- {en: campaign, he: מערכה, from: game}
+- {en: launcher (a ballistic missile's), he: משגר, from: plain}
+- {en: salvo (missiles at Israel), he: מטח, from: plain}
+- {en: aircrew, he: צוותי אוויר, from: field}
+- {en: home front, he: עורף, from: plain}
+- {en: interceptor (a missile), he: מיירט, from: field}
+- {en: Arrow, he: חץ, from: field}
+- {en: David's Sling, he: קלע דוד, from: field}
+- {en: Iron Dome, he: כיפת ברזל, from: field}
 - {en: group (the AWACS's: aircraft within 3 NM of each other), he: מבנה, from: game}
 - {en: picture (the AWACS call), he: תמונת מצב, from: game, not: [תמונה אווירית]}
 - {en: vector (the AWACS call: vector to target, vector home), he: כיוון, from: game}

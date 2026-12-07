@@ -1,0 +1,710 @@
+{
+ "id": "epic_fury",
+ "order": 1,
+ "title": {
+  "en": "Epic Fury",
+  "he": "שאגת הארי"
+ },
+ "theatre": {
+  "en": "Iran",
+  "he": "איראן"
+ },
+ "type": "day",
+ "description": {
+  "en": "From the night Iran's drones and missiles filled Israel's sky to the strikes deep inside Iran. Israel's part in the joint campaign against Iran's missiles, air defences and command, 2024–2026.",
+  "he": "מהלילה שבו כטב\"מים וטילים מאיראן מילאו את שמי ישראל ועד התקיפות בעומק איראן. חלקה של ישראל במערכה המשותפת נגד הטילים, ההגנה האווירית והפיקוד של איראן, \u20662024–2026\u2069."
+ },
+ "terrain": [
+  "israel",
+  "iran"
+ ],
+ "start": "2026-02-28",
+ "days": 40,
+ "prologue": "great_drone_night",
+ "prologue_jet": "f35i",
+ "callsigns": {
+  "fighter": {
+   "en": "Kidon",
+   "he": "כידון"
+  },
+  "tanker": {
+   "en": "Gideon",
+   "he": "גדעון"
+  }
+ },
+ "weather": [
+  [
+   "clear",
+   0.8
+  ],
+  [
+   "cloudy",
+   0.2
+  ]
+ ],
+ "bases": {
+  "ramon": [
+   30.776,
+   34.667
+  ],
+  "nevatim": [
+   31.208,
+   34.923
+  ],
+  "hatzerim": [
+   31.233,
+   34.663
+  ],
+  "ramat_david": [
+   32.665,
+   35.18
+  ]
+ },
+ "squadrons": [
+  {
+   "id": "201",
+   "unit": "f16i",
+   "code": "F-16I",
+   "base": "ramon",
+   "jets": 24,
+   "crews": 28,
+   "tasks": [
+    "strike"
+   ],
+   "player": true
+  },
+  {
+   "id": "69",
+   "unit": "f15i",
+   "code": "F-15I",
+   "base": "hatzerim",
+   "jets": 24,
+   "crews": 28,
+   "tasks": [
+    "strike"
+   ],
+   "player": false
+  },
+  {
+   "id": "140",
+   "unit": "f35i",
+   "stealth": true,
+   "code": "F-35I",
+   "base": "nevatim",
+   "jets": 16,
+   "crews": 18,
+   "tasks": [
+    "sead",
+    "strike"
+   ],
+   "player": true
+  },
+  {
+   "id": "109",
+   "unit": "f16d",
+   "code": "F-16D",
+   "base": "ramat_david",
+   "jets": 20,
+   "crews": 24,
+   "tasks": [
+    "cap"
+   ],
+   "player": true
+  },
+  {
+   "id": "120",
+   "unit": "kc46a",
+   "code": "KC-46A",
+   "base": "nevatim",
+   "jets": 4,
+   "crews": 6,
+   "tasks": [
+    "tanker"
+   ],
+   "player": false
+  }
+ ],
+ "loads": {
+  "strike.f16i": [
+   [
+    "GBU-31",
+    2
+   ],
+   [
+    "AIM-9X",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "strike.f15i": [
+   [
+    "GBU-31",
+    4
+   ],
+   [
+    "AIM-9X",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "strike.f35i": [
+   [
+    "GBU-31",
+    2
+   ],
+   [
+    "AIM-120C",
+    2
+   ]
+  ],
+  "sead.f35i": [
+   [
+    "GBU-31",
+    2
+   ],
+   [
+    "AIM-120C",
+    2
+   ]
+  ],
+  "cap.f16d": [
+   [
+    "AIM-120C",
+    4
+   ],
+   [
+    "AIM-9X",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "tanker.kc46a": []
+ },
+ "areas": {
+  "kermanshah": {
+   "name": {
+    "en": "Kermanshah",
+    "he": "כרמאנשאה"
+   },
+   "lat": 34.31,
+   "lon": 47.07
+  },
+  "hamadan": {
+   "name": {
+    "en": "Hamadan",
+    "he": "המדאן"
+   },
+   "lat": 34.8,
+   "lon": 48.51
+  },
+  "tabriz": {
+   "name": {
+    "en": "Tabriz",
+    "he": "תבריז"
+   },
+   "lat": 38.08,
+   "lon": 46.29
+  },
+  "isfahan": {
+   "name": {
+    "en": "Isfahan",
+    "he": "אספהאן"
+   },
+   "lat": 32.65,
+   "lon": 51.67
+  },
+  "tehran": {
+   "name": {
+    "en": "Tehran",
+    "he": "טהרן"
+   },
+   "lat": 35.69,
+   "lon": 51.39
+  }
+ },
+ "tanker_area": {
+  "en": "Iraq",
+  "he": "עיראק"
+ },
+ "cap_area": {
+  "en": "Israel",
+  "he": "ישראל"
+ },
+ "cap_target": {
+  "en": "Drones over the Golan",
+  "he": "כטב\"מים מעל רמת הגולן"
+ },
+ "groups": [
+  {
+   "id": "sam_kermanshah",
+   "set": "air_defence",
+   "area": "kermanshah",
+   "label": {
+    "en": "Kermanshah",
+    "he": "כרמאנשאה"
+   },
+   "value": 9,
+   "targets": [
+    {
+     "id": "tor_kermanshah_w",
+     "name": {
+      "en": "Tor-M1 site, Kermanshah west",
+      "he": "סוללת Tor-M1, מערב כרמאנשאה"
+     },
+     "kind": "site",
+     "site": "Tor-M1",
+     "range_km": 12,
+     "count": 1,
+     "dlat": 0.0,
+     "dlon": -0.15,
+     "mobile": true
+    },
+    {
+     "id": "zsu_kermanshah",
+     "name": {
+      "en": "ZSU-23-4, Kermanshah",
+      "he": "ZSU-23-4, כרמאנשאה"
+     },
+     "kind": "site",
+     "site": "ZSU-23-4",
+     "range_km": 3,
+     "count": 1,
+     "dlat": 0.05,
+     "dlon": 0.05
+    }
+   ]
+  },
+  {
+   "id": "sam_tabriz",
+   "set": "air_defence",
+   "area": "tabriz",
+   "label": {
+    "en": "Tabriz",
+    "he": "תבריז"
+   },
+   "value": 8,
+   "targets": [
+    {
+     "id": "tor_tabriz",
+     "name": {
+      "en": "Tor-M1 site, Tabriz",
+      "he": "סוללת Tor-M1, תבריז"
+     },
+     "kind": "site",
+     "site": "Tor-M1",
+     "range_km": 12,
+     "count": 1,
+     "dlat": 0.05,
+     "dlon": 0.1,
+     "mobile": true
+    },
+    {
+     "id": "radar_tabriz",
+     "name": {
+      "en": "Radar, Tabriz",
+      "he": "מכ\"ם, תבריז"
+     },
+     "kind": "radar",
+     "count": 1,
+     "dlat": -0.05,
+     "dlon": 0.0
+    }
+   ]
+  },
+  {
+   "id": "sam_hamadan",
+   "set": "air_defence",
+   "area": "hamadan",
+   "label": {
+    "en": "Hamadan",
+    "he": "המדאן"
+   },
+   "value": 8,
+   "targets": [
+    {
+     "id": "radar_hamadan",
+     "name": {
+      "en": "Radar, Hamadan",
+      "he": "מכ\"ם, המדאן"
+     },
+     "kind": "radar",
+     "count": 1,
+     "dlat": 0.08,
+     "dlon": 0.0
+    },
+    {
+     "id": "tor_hamadan",
+     "name": {
+      "en": "Tor-M1 site, Hamadan",
+      "he": "סוללת Tor-M1, המדאן"
+     },
+     "kind": "site",
+     "site": "Tor-M1",
+     "range_km": 12,
+     "count": 1,
+     "dlat": -0.05,
+     "dlon": 0.1,
+     "mobile": true
+    }
+   ]
+  },
+  {
+   "id": "sam_isfahan",
+   "set": "air_defence",
+   "area": "isfahan",
+   "label": {
+    "en": "Isfahan",
+    "he": "אספהאן"
+   },
+   "value": 7,
+   "targets": [
+    {
+     "id": "s300_isfahan",
+     "name": {
+      "en": "S-300 site, Isfahan",
+      "he": "סוללת S-300, אספהאן"
+     },
+     "kind": "site",
+     "site": "S-300",
+     "range_km": 150,
+     "count": 1,
+     "dlat": 0.1,
+     "dlon": 0.1
+    }
+   ]
+  },
+  {
+   "id": "sam_tehran",
+   "set": "air_defence",
+   "area": "tehran",
+   "label": {
+    "en": "Tehran",
+    "he": "טהרן"
+   },
+   "value": 7,
+   "targets": [
+    {
+     "id": "s300_tehran",
+     "name": {
+      "en": "S-300 site, Tehran",
+      "he": "סוללת S-300, טהרן"
+     },
+     "kind": "site",
+     "site": "S-300",
+     "range_km": 150,
+     "count": 1,
+     "dlat": -0.1,
+     "dlon": 0.0
+    },
+    {
+     "id": "tor_tehran",
+     "name": {
+      "en": "Tor-M1 site, Tehran",
+      "he": "סוללת Tor-M1, טהרן"
+     },
+     "kind": "site",
+     "site": "Tor-M1",
+     "range_km": 12,
+     "count": 1,
+     "dlat": 0.05,
+     "dlon": 0.1,
+     "mobile": true
+    }
+   ]
+  },
+  {
+   "id": "launchers_kermanshah",
+   "set": "launchers",
+   "area": "kermanshah",
+   "label": {
+    "en": "Kermanshah launchers",
+    "he": "משגרים בכרמאנשאה"
+   },
+   "value": 10,
+   "targets": [
+    {
+     "id": "launchers_kermanshah_n",
+     "name": {
+      "en": "Launchers, Kermanshah north",
+      "he": "משגרים, צפון כרמאנשאה"
+     },
+     "kind": "launchers",
+     "mobile": true,
+     "count": 4,
+     "dlat": 0.15,
+     "dlon": 0.0
+    },
+    {
+     "id": "launchers_kermanshah_s",
+     "name": {
+      "en": "Launchers, Kermanshah south",
+      "he": "משגרים, דרום כרמאנשאה"
+     },
+     "kind": "launchers",
+     "mobile": true,
+     "count": 4,
+     "dlat": -0.15,
+     "dlon": 0.05
+    }
+   ]
+  },
+  {
+   "id": "launchers_hamadan",
+   "set": "launchers",
+   "area": "hamadan",
+   "label": {
+    "en": "Hamadan launchers",
+    "he": "משגרים בהמדאן"
+   },
+   "value": 9,
+   "targets": [
+    {
+     "id": "launchers_hamadan",
+     "name": {
+      "en": "Launchers, Hamadan",
+      "he": "משגרים, המדאן"
+     },
+     "kind": "launchers",
+     "mobile": true,
+     "count": 4,
+     "dlat": 0.0,
+     "dlon": 0.15
+    }
+   ]
+  },
+  {
+   "id": "launchers_tabriz",
+   "set": "launchers",
+   "area": "tabriz",
+   "label": {
+    "en": "Tabriz launchers",
+    "he": "משגרים בתבריז"
+   },
+   "value": 8,
+   "targets": [
+    {
+     "id": "launchers_tabriz",
+     "name": {
+      "en": "Launchers, Tabriz",
+      "he": "משגרים, תבריז"
+     },
+     "kind": "launchers",
+     "mobile": true,
+     "count": 4,
+     "dlat": -0.1,
+     "dlon": 0.15
+    }
+   ]
+  },
+  {
+   "id": "launchers_isfahan",
+   "set": "launchers",
+   "area": "isfahan",
+   "label": {
+    "en": "Isfahan launchers",
+    "he": "משגרים באספהאן"
+   },
+   "value": 7,
+   "targets": [
+    {
+     "id": "launchers_isfahan",
+     "name": {
+      "en": "Launchers, Isfahan",
+      "he": "משגרים, אספהאן"
+     },
+     "kind": "launchers",
+     "mobile": true,
+     "count": 4,
+     "dlat": -0.1,
+     "dlon": -0.1
+    }
+   ]
+  },
+  {
+   "id": "command_tehran",
+   "set": "command",
+   "area": "tehran",
+   "label": {
+    "en": "Tehran command",
+    "he": "פיקוד בטהרן"
+   },
+   "value": 6,
+   "targets": [
+    {
+     "id": "irgc_hq",
+     "name": {
+      "en": "IRGC headquarters, Tehran",
+      "he": "מטה משמרות המהפכה, טהרן"
+     },
+     "kind": "command",
+     "count": 1,
+     "dlat": 0.02,
+     "dlon": 0.02
+    },
+    {
+     "id": "af_command",
+     "name": {
+      "en": "Air force command centre, Tehran",
+      "he": "מרכז פיקוד של חיל האוויר, טהרן"
+     },
+     "kind": "command",
+     "count": 1,
+     "dlat": -0.03,
+     "dlon": -0.02
+    }
+   ]
+  },
+  {
+   "id": "production_isfahan",
+   "set": "production",
+   "area": "isfahan",
+   "label": {
+    "en": "Isfahan missile production",
+    "he": "ייצור טילים באספהאן"
+   },
+   "value": 5,
+   "targets": [
+    {
+     "id": "missile_plant_isfahan",
+     "name": {
+      "en": "Missile plant, Isfahan",
+      "he": "מפעל טילים, אספהאן"
+     },
+     "kind": "production",
+     "count": 1,
+     "dlat": 0.05,
+     "dlon": -0.05
+    }
+   ]
+  },
+  {
+   "id": "production_tehran",
+   "set": "production",
+   "area": "tehran",
+   "label": {
+    "en": "Tehran drone production",
+    "he": "ייצור כטב\"מים בטהרן"
+   },
+   "value": 5,
+   "targets": [
+    {
+     "id": "drone_plant_tehran",
+     "name": {
+      "en": "Drone plant, Tehran",
+      "he": "מפעל כטב\"מים, טהרן"
+     },
+     "kind": "production",
+     "count": 1,
+     "dlat": 0.08,
+     "dlon": 0.1
+    }
+   ]
+  }
+ ],
+ "enemy": {
+  "missiles": 2500,
+  "drones": 1500,
+  "missiles_per_launcher": 0.35,
+  "drones_per_day": 12,
+  "salvo": 20
+ },
+ "air_defence": {
+  "arrow": {
+   "stock": 150,
+   "resupply": 2,
+   "rate": 0.88
+  },
+  "davids_sling": {
+   "stock": 120,
+   "resupply": 3,
+   "rate": 0.75
+  },
+  "iron_dome": {
+   "stock": 600,
+   "resupply": 15,
+   "rate": 0.9
+  }
+ },
+ "rules": {
+  "first_tot_min": 400,
+  "wave_min": 210,
+  "sead_lead_min": 20,
+  "cruise_kmh": 550,
+  "taxi_min": 15,
+  "tanker_km": 1000,
+  "cap_windows": [
+   [
+    330,
+    360,
+    1080
+   ],
+   [
+    690,
+    360,
+    1080
+   ]
+  ],
+  "kill": 0.7,
+  "single": [
+   0.65,
+   0.25
+  ],
+  "move": 0.3,
+  "repair_days": 3,
+  "loss_per_site": 0.012,
+  "stealth": 0.3,
+  "suppressed": 0.3,
+  "missing": 0.5,
+  "cap_kill": 0.8,
+  "home_ballistic": 0.012,
+  "home_drone": 0.003,
+  "jets_limit": 40
+ },
+ "goals": {
+  "air_defence": 0.8,
+  "launchers": 0.7,
+  "command": 0.6,
+  "production": 0.5
+ },
+ "sources": {
+  "start": "idf-rl, bd-200",
+  "days": "inferred, ceasefire",
+  "areas": "inferred, bd-200",
+  "groups": "inferred, bd-200",
+  "squadrons": "inferred",
+  "loads": "inferred",
+  "enemy": "inferred, ih-summary",
+  "air_defence.arrow.stock": "globes-cost",
+  "air_defence": "inferred",
+  "rules": "inferred",
+  "goals": "inferred",
+  "weather": "inferred",
+  "bases": "inferred"
+ },
+ "notes": {
+  "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
+  "areas": "the city centres; the targets stand round them (dlat, dlon in degrees), not at real places (campaign-plan.md §9.4 item 8)",
+  "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
+  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock",
+  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8)",
+  "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
+  "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
+  "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed"
+ },
+ "footnotes": {
+  "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
+  "bd-200": "campaign-plan.md §3 [^bd-200]: about 200 warplanes on the first day; air defences near Kermanshah, sites in Tabriz, launchers in western Iran",
+  "ceasefire": "campaign-plan.md §3 [^mil-ceasefire]: the two-week ceasefire of 8 April 2026",
+  "globes-cost": "campaign-plan.md §15.2 [^globes-cost]: Arrow about 150 at the start (an estimate)",
+  "ih-summary": "campaign-plan.md §14 [^ih-summary]: about 550 missiles at Israel in 2026"
+ }
+}

@@ -109,8 +109,9 @@ loadout screen) or Debrief.
   high, the row of cards in the middle of the room under the title, shows its number and title and at its foot the
   pilot's progress ("0 of 47 passed" and a bar). Training's progress is the course's lessons passed of all, counted
   per jet (`IafPilotLog.course_logbook`, a Marginal counted as passed); it is open whenever the jet has a course and
-  opens the phases (§2.2). Scramble's card has no progress and opens the Scramble screen (§2.1). A section without
-  missions is greyed, marked "Coming later" / "יגיע בהמשך", no click and no focus: today Campaign and Single missions.
+  opens the phases (§2.2). Scramble's card has no progress and opens the Scramble screen (§2.1). Campaign's card has
+  no progress and opens the Campaign screen (§2.3). A section without
+  missions is greyed, marked "Coming later" / "יגיע בהמשך", no click and no focus: today Single missions.
   A card has no subtitle and no "What it holds" list (the user, 2026-11-16: "remove the subtitles and what it holds").
 - **The training missions** (category `training`: each base's start-up, take-off and weapons range, and Ramon's
   four-ship) are listed in no section (the user, 28 November 2026: "The current existing train should be deleted,
@@ -261,6 +262,37 @@ Missions screen's cards and the section list's rows and side panel (Approvals A1
   jet's own count, the rows' numbers, lines and chips, the side panel following the focus, Back and Esc);
   `modern-iaf/tests/test_training_lesson.gd` (a lesson's briefing, debrief, logbook box and the notebook's picture
   pages, §10.3, §13.1).
+
+### 2.3 The campaign
+
+Campaign on the Missions screen opens the campaign screens ([campaign-plan.md](campaign-plan.md) §11, Approvals A165
+and A168; `menu/campaign_page.gd`, the war's rules in `crates/iaf-campaign` through `IafCampaign`):
+
+- **The Campaign screen:** a card per campaign in the Missions screen's look (Epic Fury, then Near future and two
+  empty slots, greyed "Coming soon" / "בקרוב"), its state at its foot ("Day 4 of 40" with the days bar, "Won",
+  "Lost"); the panel under the cards on the focused campaign: the day and its date (not started: "40 days") with the
+  campaign's description, the goals as bars, the losses as counts and the home front's damage. The footer: Back, Start
+  over (it asks first while a war is in progress) and the primary Start (the prologue) or Continue: Day N.
+- **Without the Epic Fury map** (§11.7): the card's "Map needed" chip, the panel's one amber line and Open Setup,
+  which opens the setup wizard with the map's row ticked. Start still flies the prologue; Continue to a day is greyed.
+- **The day:** the ATO's packages, each a header (its task and area, its TOT or window) over its flights (callsign,
+  jet and count, base, take-off, Ready). The picked flight is Kidon 1 and carries the pilot's initials; Enter or a
+  click picks another four-ship of a jet the sim flies, renumbered Kidon 1; pairs, the tanker and the F-15I are dimmed
+  without focus or click. The side panel follows the focus: the callsign and task, the target, a route sketch, the
+  load, the route's length, the tanker, the threats (a mobile site's last day seen) and the jets ready, and the
+  refusal line in amber when the flight cannot fly. The footer: Back, Briefing and Fly.
+- **The flight:** Briefing opens the flight's briefing (Arming inside it); Fly flies it. Until the campaign writes its
+  missions (campaign-plan.md §17 phase 6) a flight flies the jet's Scramble start as a stand-in, and the prologue the
+  F-35I's; the flight's return counts as flown and the day is resolved by numbers (`CampaignPage.returned`).
+- **The day's results:** the packages' targets with their results (Destroyed, Damaged, Missed; "3 of 4", "moved before
+  TOT"), the picked flight's row marked; the enemy's day (the salvos at Israel, the sites repaired, the moves; "—"
+  when none); the side panel: the day's targets on a small map, our losses, the home front's damage and the intercept
+  stocks. The footer: Back (the Campaign screen) and Continue: Day N + 1; an ended campaign says its outcome in the
+  Sub line.
+
+The breadcrumbs: Hangar · the jet · Missions · Campaign on the Campaign screen; Hangar · the jet · Campaign · Epic
+Fury · Day N on the day and its results. Esc goes one step up: the day and the results to the Campaign screen, the
+Campaign screen to Missions.
 
 ## 3. The data it reads
 
@@ -444,9 +476,12 @@ ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributi
 
 ## 6. Checks
 
+- `modern-iaf/tests/test_campaign.gd` walks the campaign screens (§2.3) in English and Hebrew on a new pilot log:
+  the Campaign card, the four cards, the map missing and found, Start to the prologue's briefing and its return, the
+  day with its pick and refusals, the day's return to its results, Continue to the next day, Esc and Start over.
 - `modern-iaf/tests/test_front_end.gd` walks the Hangar → Missions → Training → the briefing → the debrief of a stored
   record (the sample flight scored, §13; then a record from before the goals) → Back to missions, Fly again, Next mission in English and Hebrew: the texts, each jet's card with its
-  squadron, the four sections (Training open and focused with the course's count, Campaign and Single missions greyed,
+  squadron, the four sections (Training open and focused with the course's count, Campaign open, Single missions greyed,
   "Coming later", without focus or click), Training opening the phases, the footer's Back with Esc; the section list on the
   tests' training missions: the Sufa's missions with their statuses (the range not flown: Next), the
   next one marked and focused, the side panel following the focus, the layout direction; each jet's own missions
@@ -978,10 +1013,12 @@ over it sit two cards and the map's chips (`menu/briefing_page.gd` lays them out
   A mission of one flight, every mission today, shows no Flights block: its card is as before.
 - **The facts:** the runway end and its grid heading ("25R · 246°"; a take-off only), the time as military time
   ("0800"), the wind as pilots read it, direction and speed ("250° / 8 kt", "250° / 8 קשר"; calm is "000° / 0 kt"),
-  from the mission's `wind_from` and `wind_kt`, the time allowed. Both languages keep the digits left to right.
+  from the mission's `wind_from` and `wind_kt`, the time allowed (a mission with `training` rules only). Both
+  languages keep the digits left to right.
   The heading is the grid one, the number the HUD and the compass read (the sim's world is grid north), as in the
   pilot's notebook and airbases.json.
-- **Objectives:** what the scorer judges ([training.md](training.md) §3), in the rules' figures, each beside an empty
+- **Objectives:** a mission with `training` rules (a campaign flight's Scramble start, §2.3, has none and no
+  Objectives block): what the scorer judges ([training.md](training.md) §3), in the rules' figures, each beside an empty
   box: a start-up's engine at idle and avionics up; a take-off from its runway and the climb-out with the gear up on
   the runway heading (`heading_tolerance_deg`); then the time allowed and the at-once fails (§3.0).
 - **Arming:** the stores on the jet ("6 × AIM-9M · 2 × 370 gal tank", the pilot's loadout, below), the take-off

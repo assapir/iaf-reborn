@@ -77,6 +77,17 @@ const MIGRATIONS: &[&str] = &[
     // 8 → 9: the player's own radio voice the pilot picked (the Pilot screen; 0 a man's, 1 a woman's;
     // modern-iaf/docs/sound.md §3.2), a man's for every pilot before.
     "ALTER TABLE pilots ADD COLUMN voice INTEGER NOT NULL DEFAULT 0;",
+    // 9 → 10: each pilot's campaigns (modern-iaf/docs/campaign-plan.md §9.2): one row per pilot and campaign, its
+    // status (in_progress, won, lost), the day to fly and the war state as JSON text (`iaf_campaign::State`).
+    "CREATE TABLE campaigns (
+       pilot INTEGER NOT NULL,
+       campaign TEXT NOT NULL,
+       status TEXT NOT NULL,
+       day INTEGER NOT NULL,
+       state TEXT NOT NULL,
+       updated TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+       PRIMARY KEY (pilot, campaign)
+     );",
 ];
 
 /// The schema version this build writes.
@@ -400,11 +411,33 @@ pub fn delete_pilot(c: &Connection, db: &Path, pilot: i64) -> Result<()> {
     tx.execute("DELETE FROM sorties WHERE pilot = ?1", [pilot])?;
     tx.execute("DELETE FROM loadouts WHERE pilot = ?1", [pilot])?;
     tx.execute("DELETE FROM saved_loadouts WHERE pilot = ?1", [pilot])?;
+    tx.execute("DELETE FROM campaigns WHERE pilot = ?1", [pilot])?;
     tx.execute("DELETE FROM pilots WHERE id = ?1", [pilot])?;
     tx.commit()?;
     if let Some(p) = picture.filter(|p| !p.is_empty()) {
         let _ = fs::remove_file(folder(db).join(p));
     }
+    Ok(())
+}
+
+/// The pilot's saved war of campaign `id` (its state as JSON text), none when not started.
+pub fn campaign(c: &Connection, pilot: i64, id: &str) -> Result<Option<String>> {
+    Ok(c.query_row("SELECT state FROM campaigns WHERE pilot = ?1 AND campaign = ?2", params![pilot, id], |r| r.get(0))
+        .optional()?)
+}
+
+/// Saves the pilot's war of campaign `id` (one transaction: a crash keeps the step before, §9.2); `state` None
+/// deletes it (Start over).
+pub fn set_campaign(c: &Connection, pilot: i64, id: &str, status: &str, day: i64, state: Option<&str>) -> Result<()> {
+    match state {
+        Some(st) => c.execute(
+            "INSERT INTO campaigns (pilot, campaign, status, day, state) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT (pilot, campaign) DO UPDATE SET status = ?3, day = ?4, state = ?5,
+               updated = datetime('now', 'localtime')",
+            params![pilot, id, status, day, st],
+        )?,
+        None => c.execute("DELETE FROM campaigns WHERE pilot = ?1 AND campaign = ?2", params![pilot, id])?,
+    };
     Ok(())
 }
 
@@ -1045,6 +1078,31 @@ mod tests {
             pilots(&c, &db).unwrap().as_array().unwrap().iter().map(|p| p["id"].as_i64().unwrap()).collect();
         assert_eq!(ids, vec![b]);
     }
+    #[test]
+    fn campaigns_per_pilot_and_version_9_migrates() {
+        let d = temp("campaigns");
+        let db = d.join("modern-iaf.sqlite");
+        let c = Connection::open(&db).unwrap();
+        for m in &MIGRATIONS[..9] {
+            c.execute_batch(m).unwrap();
+        }
+        c.pragma_update(None, "user_version", 9).unwrap();
+        drop(c);
+        let c = open(&db).unwrap();
+        assert_eq!(c.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
+        let p = add_pilot(&c, "Noa", "").unwrap();
+        assert_eq!(campaign(&c, p, "epic_fury").unwrap(), None);
+        set_campaign(&c, p, "epic_fury", "in_progress", 1, Some("{\"day\":1}")).unwrap();
+        set_campaign(&c, p, "epic_fury", "in_progress", 2, Some("{\"day\":2}")).unwrap();
+        assert_eq!(campaign(&c, p, "epic_fury").unwrap().as_deref(), Some("{\"day\":2}"));
+        assert_eq!(campaign(&c, p + 1, "epic_fury").unwrap(), None, "one row per pilot");
+        set_campaign(&c, p, "epic_fury", "", 0, None).unwrap();
+        assert_eq!(campaign(&c, p, "epic_fury").unwrap(), None, "Start over deletes it");
+        set_campaign(&c, p, "epic_fury", "in_progress", 1, Some("{}")).unwrap();
+        delete_pilot(&c, &db, p).unwrap();
+        assert_eq!(campaign(&c, p, "epic_fury").unwrap(), None, "the pilot's delete takes its campaigns");
+    }
+
     #[test]
     fn combat_per_sortie_summed_and_version_7_migrates() {
         let d = temp("combat");

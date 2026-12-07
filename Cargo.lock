@@ -430,6 +430,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "iaf-campaign"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "iaf-flight"
 version = "0.1.0"
 dependencies = [
@@ -453,6 +461,7 @@ dependencies = [
  "godot",
  "iaf-ai",
  "iaf-avionics",
+ "iaf-campaign",
  "iaf-flight",
  "iaf-formats",
  "iaf-setup",

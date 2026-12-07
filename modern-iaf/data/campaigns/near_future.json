@@ -1,0 +1,12 @@
+{
+  "id": "near_future",
+  "order": 2,
+  "title": {"en": "Near future", "he": "עתיד קרוב"},
+  "type": "realtime",
+  "sources": {},
+  "notes": {
+    "title": "the card's title until the campaign's story exists (campaign-plan.md §11.6, item 4)",
+    "type": "real time (campaign-plan.md §12); no content yet, so the card says Coming soon"
+  },
+  "footnotes": {}
+}

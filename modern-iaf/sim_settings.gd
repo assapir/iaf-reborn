@@ -119,6 +119,9 @@ var sim_jet := ""
 ## The sortie the last flight stored (flight/sim_flight.gd), for the front end to open its debrief when the flight
 ## ends; 0 = none.
 var flown_sortie := 0
+## The campaign flight in the air (menu/campaign_page.gd flying): {id, what ("prologue", "day")}, for the front end to
+## resolve when the flight ends; {} = none.
+var campaign_flight := {}
 ## The checklist notebook's help line was shown (flight/kneeboard.gd: once, in the pilot's first start-up mission;
 ## settings.cfg [sim] notebook_help_seen).
 var notebook_help_seen := false
