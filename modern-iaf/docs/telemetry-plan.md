@@ -146,7 +146,8 @@ One event per setup step that ran: `step` (the step's name, as `iaf-sim` names i
 skipped, cancelled), `sec` (its time), `dl_mb` (the MB it downloaded) and `error`, a class from a fixed list
 (download, disk full, no write permission, checksum, converter) and never the error's text.
 
-One more event per wizard run, `setup_run`: `optional`, which optional steps the player ticked (step names from the
+Setup events carry the same envelope and `channel` as the game's, and the same consent (§4.7): the wizard sends them
+after a yes. One more event per wizard run, `setup_run`: `optional`, which optional steps the player ticked (step names from the
 fixed list), and `total_sec`, the wizard's total time from its first page to its last step.
 
 ### 2.7 Crashes and hangs
@@ -315,7 +316,7 @@ line).
 ### 4.5 Nothing before the notice
 
 - The game makes no install id and sends nothing until the notice was answered.
-- Setup's events from before the notice are not kept: the notice comes on the wizard's first page, before any step.
+- The setup path is §4.7. Setup's events from before the answer are kept locally and sent only after a yes; after a no they are dropped.
 - Test runs never send: `IAF_DEFAULT_SETTINGS=1`, `--mission`, headless runs and CI. They show no notice.
 - **Local builds** (`channel` `local`, §2.2) send like any other build, under the same consent and the same first-run
   question, marked `channel: local` (the user: "they should sent in dev mode also, just with a flag so it can be
@@ -339,6 +340,19 @@ same section, in both, says:
 - **the privacy page** (§7.1).
 
 One text feeds both files, so they cannot differ. The READMEs are not changed yet; they change in phase 6 (§8).
+
+### 4.7 Setup
+
+The setup wizard is the first thing a player runs, so the first-run question (§4.1) is asked on its first page,
+once, and the game does not ask again.
+
+- **Skipped setup.** If setup is not run (a copied install, the command-line setup), the game asks at its first
+  start.
+- **Events.** Setup's events (§2.6) are sent from the wizard after a yes. Those from before the answer are kept
+  locally, sent after a yes and dropped after a no.
+- **The command-line setup** (`iaf-sim`, `iaf-setup`) reads the same saved answer. If the question was never answered,
+  it sends nothing and does not ask.
+- **The switch.** The Settings switches (§4.2) turn off both the game and setup.
 
 ## 5. The server
 
