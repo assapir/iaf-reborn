@@ -1,4 +1,4 @@
-# The sim's gun (modern-iaf/docs/weapons.md): the Sufa's take-off mission headless.
+# The sim's gun (modern-iaf/docs/weapons.md): the Sufa's take-off mission headless, the burst fired 3,000 m up.
 # - The rounds are the unit record's 511 (the bdb's count, no per-type table) and run out: the gun stops at 0.
 # - The flight starts with the master arm safe: the trigger fires nothing (even with the gear-down safety off) until
 #   the Master arm key (Shift+A, command 202) arms it.
@@ -54,6 +54,19 @@ func run() -> void:
 	check(w._round_nodes.size() > 0 and w._round_nodes[0].has_meta("tracer"), "a tracer per round slot")
 	var flash: Texture2D = w._flash.get_child(0).material_override.albedo_texture if w._flash != null else null
 	check(flash is ImageTexture, "the muzzle flash draws the own gunfire.tga")
+	# The burst 3,000 m up at 230 m/s (test_gun_aim.gd's start): the rounds leave along the gun cross, under the nose
+	# (modern-iaf/docs/weapons.md), so from the runway they meet the ground in about 0.3 s, before the glow ends.
+	tv.addon.rules = {}  # the take-off mission's grading off: a jet put in the air would end it
+	var st0: Dictionary = tv.flight.state()
+	var pos: Vector3 = st0.position
+	pos.y = 3000.0
+	tv.rig.position = pos
+	var hdg := float(st0.heading)
+	var v: Vector3 = w.Terrain.dir_to_scene(Vector3(sin(deg_to_rad(hdg)), cos(deg_to_rad(hdg)), 0)) * 230.0
+	tv.flight.start(s.own_dir(), tv.player.fm_section, pos, Vector3(0, 0, hdg), v, airborne_flags())
+	tv.forget_flight_state()
+	tv.gear_down = false
+	tv.throttle = 0.9
 	_press(tv, KEY_TAB)
 	var t0: float = tv._sim_time
 	var shown := false

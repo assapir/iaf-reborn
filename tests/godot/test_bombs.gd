@@ -173,7 +173,9 @@ func run() -> void:
 	w.ripple_qty = 1
 	w.stores.cur = 5
 	w._master_from_type(false)
-	w.hud_clip = func(_wp): return {"off": true, "origin": tv.rig.position, "dir": Vector3(0, -0.1736, -0.9848)}
+	# The real HUD gives the camera's ray in global coordinates (hud.gd ccip_clip): the rig's global position, which the
+	# floating origin (terrain_view.gd render_shift) sets apart from its scene position.
+	w.hud_clip = func(_wp): return {"off": true, "origin": tv.rig.global_position, "dir": Vector3(0, -0.1736, -0.9848)}
 	w.update(t)
 	var tgt: Vector3 = w.ag.target
 	check(w.ag.off and w.ag.ttg > 5.0, "off the HUD: target ahead, time-to-go %.1f s" % w.ag.ttg)

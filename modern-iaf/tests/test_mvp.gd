@@ -18,6 +18,7 @@
 extends "res://../tests/godot/base.gd"
 
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
+const Click := preload("res://tests/test_switches_click.gd")
 const MISSIONS := "converted/modern-iaf/missions"
 ## airframe id -> [the jet, its base's missions' prefix, its iaf.ibx section]
 const JETS := {
@@ -679,7 +680,8 @@ func _click_control(tv: Node, node: String, moves := true) -> void:
 		return
 	var vp: Viewport = tv.get_viewport()
 	var centre := func() -> Vector3: return mi.global_transform * mi.get_aabb().get_center()
-	var at := await _aim(tv, centre, 0.0)
+	# On the part's own surface: its box's centre may lie off it (the F-35I's CANOPY lever seen from the leaning head).
+	var at := Click._on_part(c3d, mi, await _aim(tv, centre, 0.0))
 	check(vp.get_visible_rect().has_point(at), "%s: the head turned to it, on the screen at %s" % [node, at])
 	var hover := InputEventMouseMotion.new()
 	hover.position = at
@@ -705,7 +707,8 @@ func _hold_control(tv: Node, node: String, done: Callable, limit: float) -> void
 	if mi == null:
 		return
 	var vp: Viewport = tv.get_viewport()
-	var at := await _aim(tv, func() -> Vector3: return mi.global_transform * mi.get_aabb().get_center(), 0.0)
+	var centre := func() -> Vector3: return mi.global_transform * mi.get_aabb().get_center()
+	var at := Click._on_part(tv.cockpit_3d, mi, await _aim(tv, centre, 0.0))
 	var hover := InputEventMouseMotion.new()
 	hover.position = at
 	vp.push_input(hover)
