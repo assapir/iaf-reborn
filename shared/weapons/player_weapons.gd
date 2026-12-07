@@ -175,6 +175,10 @@ var _tv_was_flying := false
 var now := 0.0
 ## The sim time of the mission units' states: the last update's (the runtime and the AI step after the weapons).
 var _units_at := 0.0
+## [[the runtime's unit serial, entity count], the list] while `update` runs, else null (`_units`).
+var _units_memo = null
+## The CPU time of its updates (µs; the air-defence bench reads it, modern-iaf/docs/campaign-plan.md §16.6).
+var cost_us := 0
 
 ## ctl+0x78 master mode, +0x80 the previous one, +0x7c the M key cycle, +0x5c the HUD mode (iaf_avionics::master
 ## through IafModes).
@@ -583,11 +587,17 @@ func body_to_world(p: Vector3) -> Vector3:
 ## sensors). {key, pos (world), vel, afterburner, ent, hostile, half_span (gun_rounds.gd half_span_of)};
 ## `afterburner` = an AI jet's FM afterburner stage > 0 (the seeker's `FUN_00594c00` on the unit's FM, +0x28), false
 ## for units without a flight model.
+## Within `update` the list is made once and kept while no unit changes state, shows, hides, comes or goes
+## (`_units_memo`; the runtime counts those changes in `unit_serial`); its records are shared: callers read them. Units
+## move only between updates (the runtime and the AI step after the weapons).
 func _units() -> Array:
 	var out := []
 	var rt = host.runtime
 	if rt == null:
 		return out
+	var memo_key := [rt.unit_serial, rt.entities.size()]
+	if _units_memo != null and _units_memo[0] == memo_key:
+		return _units_memo[1]
 	for ent in rt.entities.values():
 		if ent.player or ent.node == null or not ent.visible or ent.state == 5:
 			continue
@@ -603,6 +613,8 @@ func _units() -> Array:
 				"half_span": GunRounds.half_span_of(ent, ent.node)
 			}
 		)
+	if _units_memo != null:
+		_units_memo = [memo_key, out]
 	return out
 
 
@@ -3403,6 +3415,14 @@ func decoy_at(dc: Dictionary, t: float) -> Vector3:
 
 ## Advances the weapons to sim time `t`.
 func update(t: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_units_memo = [null, []]
+	_update(t)
+	_units_memo = null
+	cost_us += Time.get_ticks_usec() - t0
+
+
+func _update(t: float) -> void:
 	_units_at = now
 	now = t
 	if _bay_retry:

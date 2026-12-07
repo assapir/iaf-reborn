@@ -32,6 +32,9 @@ var _seq := 0
 ## current: [index, index], path, control, side, heading, vel; damage (docs/damage.md): klass,
 ## type_code, strength, size, collidable, damage, requested, killer, shield, smoke, fall}.
 var entities := {}
+## Counts the units' state and visibility changes (player_weapons.gd keeps its unit list while it stays).
+var unit_serial := 0
+var _player := {}
 var events := {}  # "<file index>:<event id>" -> {debrief, audio, left, actions, conds, counter}
 ## Mission counters (§3.1): id -> value, all 0 at load; ids 1..max counter id any event names.
 var counters := {}
@@ -653,6 +656,7 @@ func _path_from(ent: Dictionary, pts: Array, backward: bool, duration: float) ->
 
 func _set_visible(ent: Dictionary, on: bool) -> void:
 	ent.visible = on
+	unit_serial += 1
 	host.mission_entity_visible(ent)
 
 
@@ -941,6 +945,7 @@ func set_damage_level(ent: Dictionary, level: int, source := {}, kind := "") -> 
 func _set_damage(ent: Dictionary, damage: float, level: int, source: Dictionary, kind: String) -> void:
 	if ent.state == DamageModel.EXPLODED:
 		return
+	unit_serial += 1
 	if level >= 1 and level <= 5:
 		ent.requested = level
 	else:
@@ -1130,10 +1135,15 @@ func player_destroyed() -> void:
 		set_damage_level(p, DamageModel.EXPLODED)
 
 
-## The runtime entity the player flies ({} without one).
+## The runtime entity the player flies ({} without one). Kept while it is still the player's and in `entities`: the
+## weapons ask for it once per unit a frame.
 func player_entity() -> Dictionary:
+	if not _player.is_empty() and _player.player and is_same(entities.get(_player.get("key")), _player):
+		return _player
+	_player = {}
 	for ent in entities.values():
 		if ent.player:
+			_player = ent
 			return ent
 	return {}
 

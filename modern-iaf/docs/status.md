@@ -3,6 +3,16 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Ballistic missiles and Israel's batteries (2026-12-07, the user, 6 Dec: "there is a great value in seen the
+  missles fly in both ways"; [campaign-plan.md](campaign-plan.md) §16.4; [../../docs/ai.md](../../docs/ai.md)
+  §27):** an Emad, Ghadr-1 or Kheibar Shekan comes down its arc from some 230 km up onto its aim point
+  (`shared/ai/ballistic.gd`); the Shahed-238 and the Paveh and Quds cruise missiles fly as the Shahed-136 does
+  (`drones.gd`). Arrow 3, Arrow 2, David's Sling and Iron Dome batteries stand on our side (`air_defence.gd
+  spawn_battery`): each takes only the threats aimed into its defended areas, launches two interceptors straight up,
+  and leaves to the others a threat they already fly at. The interceptors fly the physical missile and bring the
+  threats down through the existing damage path; they never fly at the player. Each is drawn as its own model. A dev hook: no mission places them yet (the prologue
+  will). `crates/iaf-ai/tests/batteries.rs`, `modern-iaf/tests/test_batteries.gd`; the cost:
+  `modern-iaf/tests/_air_defence_bench_shot.gd`.
 - **The campaign screens and the war by numbers (2026-12-07, the user: "3. ok"; [campaign-plan.md](campaign-plan.md)
   §11, §17 phases 1–2; [front-end.md](front-end.md) §2.3):** the Missions screen's Campaign card opens the Campaign
   screen (Epic Fury, Near future and two slots "Coming soon"; the panel with the day, the goals, the losses and the

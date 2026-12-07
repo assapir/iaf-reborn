@@ -25,6 +25,7 @@ fn jet(id: &str, def: &str, pos: Vec3, vel: Vec3) -> Target {
         in_air: 0,
         jam: 0.0,
         ab: false,
+        aim: None,
     }
 }
 

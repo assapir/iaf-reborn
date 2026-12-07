@@ -2276,6 +2276,8 @@ mod tests {
                 nav: f("_navConstant"),
                 tvc: false,
                 loft: false,
+                divert: 0.0,
+                thin_air: false,
             };
             assert_eq!(p.mass, number(w, "kg").unwrap(), "{id}: the launch mass is the record's");
             let s = 0.9 * sound;

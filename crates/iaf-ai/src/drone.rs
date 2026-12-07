@@ -55,6 +55,56 @@ pub const SHAHED_136: Spec = Spec {
     rcs: Rcs { front_m2: 0.01, side_m2: 0.01, rear_m2: 0.01, bays_open_m2: 0.0, store_m2: 0.0 },
 };
 
+/// The Shahed-238, the jet-engined Shahed (modern-iaf/docs/campaign-plan.md §13.1): about 600 km/h by IRGC-linked
+/// channels (Al Jazeera, 14 April 2024); its height, turn, climb and dive, and its cross-section (a little larger than
+/// the Shahed-136's for its engine's intake and nozzle) are inferred. It reads the terrain 10 s ahead (inferred: about
+/// as far as the Shahed-136's 20 s, at three times the speed).
+pub const SHAHED_238: Spec = Spec {
+    cruise: 167.0,
+    agl_min: 50.0,
+    agl_max: 4000.0,
+    agl: 300.0,
+    bank_deg: 45.0,
+    climb: 20.0,
+    sink: 30.0,
+    height_tau: 3.0,
+    look_ahead: 10.0,
+    dive_deg: 30.0,
+    interval: 5.0,
+    rcs: Rcs { front_m2: 0.02, side_m2: 0.05, rear_m2: 0.03, bays_open_m2: 0.0, store_m2: 0.0 },
+};
+
+/// A cruise missile of the Paveh class (campaign-plan.md §13.1, §16.1): subsonic and low over the ground; it ends in
+/// a dive on its end point. Its speed is open (about Mach 0.7, 230 m/s, inferred for a small turbojet cruise missile);
+/// its height, turn, climb and dive and its cross-section are inferred.
+pub const PAVEH: Spec = Spec {
+    cruise: 230.0,
+    agl_min: 30.0,
+    agl_max: 1000.0,
+    agl: 60.0,
+    bank_deg: 45.0,
+    climb: 25.0,
+    sink: 30.0,
+    height_tau: 2.0,
+    look_ahead: 8.0,
+    dive_deg: 20.0,
+    interval: 5.0,
+    rcs: Rcs { front_m2: 0.1, side_m2: 0.3, rear_m2: 0.1, bays_open_m2: 0.0, store_m2: 0.0 },
+};
+
+impl Spec {
+    /// A type by its placed name (the model table's, `shared/util/gltf.gd` UNITS); None for an unknown one. The Quds
+    /// flies as the Paveh (inferred: both small subsonic cruise missiles).
+    pub fn named(name: &str) -> Option<&'static Spec> {
+        match name {
+            "SHAHED-136" => Some(&SHAHED_136),
+            "SHAHED-238" => Some(&SHAHED_238),
+            "PAVEH" | "QUDS" => Some(&PAVEH),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
     /// Not launched yet.

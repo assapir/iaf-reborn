@@ -103,7 +103,12 @@ func emit(key, pos: Vector3, kind: Dictionary) -> void:
 		_trails.append(tr)
 	if gpu != null and kind.glow:  # _gpu_drawn
 		gpu.trail(key, pos)
-	tr.pts.append([pos, 0.0])
+	if _gpu_drawn(tr):
+		# Drawn as GPU smoke (missile_fx.gd, by the owner's key): only the head is read here (its glow, its age), and
+		# the trail never fills up into a second record.
+		tr.pts = [[pos, 0.0]]
+	else:
+		tr.pts.append([pos, 0.0])
 	tr.added = true
 	tr.idle = 0.0
 	_owners[key] = {"trail": tr, "frame": _frame}

@@ -45,7 +45,8 @@ fn chase_motion(m: &VarDictionary, launch: bool) -> ChaseMotion {
 
 /// The physical missile of a record with a motor (ours, Modern IAF's data and modern_weapons.gd; docs/real-weapons.md
 /// §2.1): "_motorThrust" (N), "_motorBurn" (s), "_launchKg", "_propellantKg", "_diameterM", "_dragScale",
-/// "_maxTime" (s), "_loft" (1: lofts on long shots), "_maxG", "_navConstant", "_thrustVector" (1: thrust-vector control).
+/// "_maxTime" (s), "_loft" (1: lofts on long shots), "_maxG", "_navConstant", "_thrustVector" (1: thrust-vector control), "_divertMs2" (a kill vehicle's thrusters, m/s²), "_thinAir" (1: the
+/// air thins above 20 km).
 fn physics(m: &VarDictionary) -> Option<Physics> {
     let thrust = num(m, "_motorThrust")?;
     let f = |k: &str, d: f64| num(m, k).unwrap_or(d);
@@ -61,6 +62,8 @@ fn physics(m: &VarDictionary) -> Option<Physics> {
         nav: f("_navConstant", 4.0),
         tvc: f("_thrustVector", 0.0) != 0.0,
         loft: f("_loft", 0.0) != 0.0,
+        divert: f("_divertMs2", 0.0),
+        thin_air: f("_thinAir", 0.0) != 0.0,
     })
 }
 

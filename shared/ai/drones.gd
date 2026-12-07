@@ -43,14 +43,14 @@ static func of(h: Node) -> Node:
 ## A salvo of `count` drones along `route` (world points; the last is the end point on the ground; a point's height
 ## stands for the ground where the terrain is not loaded), `agl` m above the terrain (0: the type's), launched
 ## `interval` s apart (< 0: the type's); {} for a route of fewer than two points.
-## `side` −1: the player's enemy.
-func spawn(route: Array, count := 1, agl := 0.0, interval := -1.0, side := -1) -> Dictionary:
-	var salvo = IafSalvo.create(route, count, agl, interval)
+## `side` −1: the player's enemy. `kind`: the type placed (SHAHED-136, SHAHED-238, PAVEH, QUDS; docs/ai.md §16, §27).
+func spawn(route: Array, count := 1, agl := 0.0, interval := -1.0, side := -1, kind := "SHAHED-136") -> Dictionary:
+	var salvo = IafSalvo.create_kind(kind, route, count, agl, interval)
 	if salvo == null:
 		return {}
 	if side < 0:
 		side = 1 if int(host.runtime.player_entity().get("side", 2)) == 2 else 2
-	var s := {"salvo": salvo, "ents": [], "side": side}
+	var s := {"salvo": salvo, "ents": [], "side": side, "kind": kind, "aim": route[-1]}
 	s.ents.resize(count)
 	salvos.append(s)
 	return s
@@ -96,15 +96,18 @@ func _step(_delta: float) -> void:
 
 func _entity(s: Dictionary, d: Dictionary) -> Dictionary:
 	_n += 1
-	var e := {"0x1e": -_n, "0x2bc": "SHAHED-136", "0x2e4": d.pos.x, "0x2ee": d.pos.y, "0x2f8": d.pos.z}
+	var e := {"0x1e": -_n, "0x2bc": s.kind, "0x2e4": d.pos.x, "0x2ee": d.pos.y, "0x2f8": d.pos.z}
 	e.merge({"0x2d0": s.side, "0x302": d.heading})
 	var ent := MissionRuntime.entity(e, "drone:%d" % _n, -1, false)
-	MissionRuntime._init_damage(ent, {"0x5aa": 3, "0x56e": STRENGTH, "0x564": SPAN, "0x58c": 1, "0x514": "shahed-136"})
+	MissionRuntime._init_damage(
+		ent, {"0x5aa": 3, "0x56e": STRENGTH, "0x564": SPAN, "0x58c": 1, "0x514": String(s.kind).to_lower()}
+	)
 	ent.airborne_class = true  # mission_entity_moved keeps it off the ground
 	ent.half_span = SPAN / 2.0  # the gun's hit test (gun_rounds.gd half_span_of)
-	ent.rcs = IafSalvo.rcs()  # the player's radar (radar.gd _feed)
+	ent.rcs = s.salvo.type_rcs()  # the player's radar (radar.gd _feed)
 	ent.drone = true
-	ent.node = _shape()
+	ent.aim = s.aim  # its end point: Israel's batteries defend by it (air_defence.gd, docs/ai.md §27)
+	ent.node = _shape(s.kind)
 	host.add_child(ent.node)
 	host.runtime.entities[ent.key] = ent
 	return ent
@@ -124,8 +127,9 @@ func _impact(e: Dictionary) -> void:
 ## The drone's model (Gltf.UNITS, docs/ai.md §16), else its stand-in shape (ours): the fuselage, the cranked delta
 ## wing, the fins at its tips and the pusher propeller's disc, in vertex colours as the bases' furniture, the nose
 ## along −Z.
-func _shape() -> Node3D:
-	var model = Gltf.model(Gltf.UNITS.get("SHAHED-136", ""))
+func _shape(kind := "SHAHED-136") -> Node3D:
+	var path := Gltf.unit_path(kind)
+	var model = Gltf.model(path) if path != "" else null
 	if model != null:
 		return Gltf.instance(model)
 	var st := SurfaceTool.new()

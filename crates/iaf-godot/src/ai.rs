@@ -12,8 +12,9 @@
 
 use godot::prelude::*;
 use iaf_ai::aggressor::{self, Round, SetUp, Side};
+use iaf_ai::ballistic::{self, Body};
 use iaf_ai::convoy::{self, Convoy, Route};
-use iaf_ai::drone::{SHAHED_136, Salvo};
+use iaf_ai::drone::{self, SHAHED_136, Salvo};
 use iaf_ai::fighter;
 use iaf_ai::free_combat;
 use iaf_ai::net::{self, Gci, Member, Net};
@@ -558,7 +559,8 @@ pub struct IafSite {
 }
 
 /// A target dictionary: {id, pos, vel, nose (world), rcs (an airframe's `rcs`, else a fighter's), bays, stores,
-/// cued, dlz (Vector2: max, min m), in_air, jam (its jammer's burn-through share, 0 not jamming)}.
+/// cued, dlz (Vector2: max, min m), in_air, jam (its jammer's burn-through share, 0 not jamming), aim (a threat's end
+/// point, world; absent for a jet)}.
 fn target(d: &VarDictionary) -> Target {
     let dlz: Vector2 = get(d, "dlz").unwrap_or_default();
     Target {
@@ -574,6 +576,7 @@ fn target(d: &VarDictionary) -> Target {
         in_air: num(d, "in_air").unwrap_or(0.0) as u32,
         jam: num(d, "jam").unwrap_or(0.0),
         ab: get(d, "ab").unwrap_or(false),
+        aim: get::<Vector3>(d, "aim").map(vec3),
     }
 }
 
@@ -613,7 +616,7 @@ impl IafSite {
 
     /// The site's own missile (docs/ai.md §15.1, §15.8), {} for a gun: {name, generation, ir (an infrared seeker, else
     /// radar-guided), kg, power, radius (the blast's, m), motion (the physical missile's keys, `missile.rs` Physics,
-    /// and its seeker's `_decoyReject`)}.
+    /// and its seeker's `_decoyReject`), range (Vector2: its launch envelope's max, min m)}.
     #[func]
     fn missile(&self) -> VarDictionary {
         let Some(m) = self.site.spec().missile else { return VarDictionary::new() };
@@ -622,11 +625,13 @@ impl IafSite {
             "_motorThrust" => p.thrust, "_motorBurn" => p.burn, "_launchKg" => p.mass, "_propellantKg" => p.propellant,
             "_diameterM" => p.diameter, "_dragScale" => p.drag_scale, "_maxTime" => p.max_time, "_maxG" => p.max_g,
             "_navConstant" => p.nav, "_thrustVector" => if p.tvc { 1.0 } else { 0.0 },
-            "_loft" => if p.loft { 1.0 } else { 0.0 }, "_decoyReject" => m.reject,
+            "_loft" => if p.loft { 1.0 } else { 0.0 }, "_decoyReject" => m.reject, "_divertMs2" => p.divert,
+            "_thinAir" => if p.thin_air { 1.0 } else { 0.0 },
         };
         vdict! {
             "name" => m.name, "generation" => m.generation, "ir" => m.lock.is_some(), "kg" => p.mass,
             "power" => m.power, "radius" => m.blast(), "motion" => &motion,
+            "range" => Vector2::new(m.range.0 as f32, m.range.1 as f32),
         }
     }
 
@@ -654,6 +659,17 @@ impl IafSite {
     #[func]
     fn set_mast(&mut self, on: bool) {
         self.site.mast = on;
+    }
+
+    /// The areas an Israeli battery defends: [[centre (world, Vector3), radius m], …]; it engages only a threat aimed
+    /// inside one (docs/ai.md §27). Empty: everything hostile.
+    #[func]
+    fn set_defended(&mut self, areas: VarArray) {
+        self.site.defended = areas
+            .iter_shared()
+            .filter_map(|v| v.try_to::<VarArray>().ok())
+            .filter_map(|a| Some((vec3(a.get(0)?.try_to::<Vector3>().ok()?), a.get(1)?.try_to::<f64>().ok()?)))
+            .collect();
     }
 
     /// The crew's skill: the enemy's level (0 low, 1 medium, 2 high; docs/ai.md §17).
@@ -829,11 +845,25 @@ impl IafSalvo {
     /// The type's radar cross-section, as an airframe's `rcs` (the player's radar reads it from the entity).
     #[func]
     fn rcs() -> VarDictionary {
-        let r = SHAHED_136.rcs;
-        vdict! {
-            "front_m2" => r.front_m2, "side_m2" => r.side_m2, "rear_m2" => r.rear_m2, "bays_open_m2" => r.bays_open_m2,
-            "store_m2" => r.store_m2,
-        }
+        rcs_dict(&SHAHED_136.rcs)
+    }
+
+    /// As `create`, of the type placed as `kind` (SHAHED-136, SHAHED-238, PAVEH, QUDS: campaign-plan.md §16.1); null
+    /// for an unknown type.
+    #[func]
+    fn create_kind(kind: GString, route: VarArray, count: i64, agl: f64, interval: f64) -> Option<Gd<Self>> {
+        let s = drone::Spec::named(&kind.to_string())?;
+        let route: Vec<Vec3> = route.iter_shared().filter_map(|v| v.try_to::<Vector3>().ok()).map(vec3).collect();
+        let agl = if agl > 0.0 { agl } else { s.agl };
+        let interval = if interval < 0.0 { s.interval } else { interval };
+        let salvo = Salvo::new(s, &route, count.max(0) as usize, agl, interval)?;
+        Some(Gd::from_object(Self { salvo }))
+    }
+
+    /// Its type's radar cross-section, as `rcs`.
+    #[func]
+    fn type_rcs(&self) -> VarDictionary {
+        rcs_dict(&self.salvo.spec.rcs)
     }
 
     /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): each drone in launch order
@@ -859,6 +889,68 @@ impl IafSalvo {
     #[func]
     fn down(&mut self, i: i64) {
         self.salvo.down(i.max(0) as usize);
+    }
+}
+
+/// A cross-section as an airframe's `rcs`.
+fn rcs_dict(r: &iaf_flight::airframe::Rcs) -> VarDictionary {
+    vdict! {
+        "front_m2" => r.front_m2, "side_m2" => r.side_m2, "rear_m2" => r.rear_m2, "bays_open_m2" => r.bays_open_m2,
+        "store_m2" => r.store_m2,
+    }
+}
+
+/// A ballistic missile on its descending arc (`iaf_ai::ballistic`, docs/ai.md §27) for `shared/ai/ballistic.gd`.
+#[derive(GodotClass)]
+#[class(no_init, base = RefCounted)]
+pub struct IafBallistic {
+    body: Body,
+}
+
+#[godot_api]
+impl IafBallistic {
+    /// A missile of the type placed as `kind` (EMAD, GHADR-1, KHEIBAR SHEKAN) landing on `aim` (world, on the ground),
+    /// coming from `from_deg` (degrees from north), placed at the top of its arc; null for an unknown type.
+    #[func]
+    fn create(kind: GString, aim: Vector3, from_deg: f64) -> Option<Gd<Self>> {
+        let spec = ballistic::Spec::named(&kind.to_string())?;
+        Some(Gd::from_object(Self { body: Body::aimed(spec, vec3(aim), from_deg) }))
+    }
+
+    /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): {phase (flight, impact, down),
+    /// pos, vel (world), to_impact (s)}.
+    #[func]
+    fn step(&mut self, dt: f64, ground: Callable) -> VarDictionary {
+        let ground = terrain(Some(ground));
+        self.body.step(dt, &ground);
+        let b = &self.body;
+        vdict! {
+            "phase" => b.phase.name(), "pos" => vector3(b.pos), "vel" => vector3(b.vel), "to_impact" => b.to_impact(),
+        }
+    }
+
+    /// From its placing to its landing (s).
+    #[func]
+    fn flight(&self) -> f64 {
+        self.body.flight
+    }
+
+    /// Its aim point (world).
+    #[func]
+    fn aim(&self) -> Vector3 {
+        vector3(self.body.aim)
+    }
+
+    /// Its radar cross-section, as an airframe's `rcs`.
+    #[func]
+    fn rcs(&self) -> VarDictionary {
+        rcs_dict(&self.body.spec.rcs)
+    }
+
+    /// The game destroyed it.
+    #[func]
+    fn down(&mut self) {
+        self.body.down();
     }
 }
 

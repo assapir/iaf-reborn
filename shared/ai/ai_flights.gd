@@ -439,6 +439,7 @@ func release(ent: Dictionary) -> Array:
 	p.ent = {}
 	ent.erase("pilot")
 	ent.node = null
+	host.runtime.unit_serial += 1  # its unit leaves the weapons' list (player_weapons.gd _units)
 	return load
 
 

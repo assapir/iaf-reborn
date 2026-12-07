@@ -5,6 +5,9 @@
 ## missile on the physical model, IafSite.missile; the ZSU's rounds the 20 mm's record standing in) and the locks
 ## through its on_lock (the RWR, an AI jet's brain). Sites may join a network
 ## (IafNet, crates/iaf-ai/src/net.rs, docs/ai.md §15.5): its search radar cues their track radars.
+## Israel's batteries (`spawn_battery`, docs/ai.md §27) are sites on the player's side: they launch straight up at the
+## threats aimed into their defended areas (drones.gd, ballistic.gd), one layer leaving to the others what they already
+## fly at.
 extends Node
 
 const MissionRuntime := preload("res://shared/mission/mission_runtime.gd")
@@ -52,7 +55,8 @@ var cb: Node  # combat.gd
 ## unit, null for a radar), track (the part whose radar locks), locked {target key: true}, flying [[missile, target
 ## key]], gun {part, key, left, next, err (the laying error)}: the burst firing, cued {target key: true}: the
 ## network's cues (EMCON cue), next (the next tick), rig (the moving parts, `_rig`), searching (its search radar on),
-## aim (the key of its first track, "" none), open_until (its cell covers open until then)}.
+## aim (the key of its first track, "" none), open_until (its cell covers open until then), friendly (one of Israel's
+## batteries), range (its missile's launch envelope, Vector2 max, min m: a battery's)}.
 var sites: Array = []
 ## Each network: {net (IafNet), gci (IafGci: its vector for the enemy fighters, ai_flights.gd enemy_flight), ents [the
 ## 64N6E2, the 54K6E2], sites (its members' site records), next (the next tick)}.
@@ -60,6 +64,8 @@ var nets: Array = []
 var _n := 0
 ## The CPU time of its frames (µs, modern-iaf/docs/ai-plan.md X5, K12); a test resets it.
 var cost_us := 0
+## While a step runs: `jets` by side, made once (its records copied to each caller, who adds its own keys).
+var _jets = null
 
 
 ## The sites of the flight `h` (terrain_view.gd), made on first use.
@@ -83,8 +89,22 @@ func spawn(kind: String, pos: Vector3, heading := 0.0, alternates := [], side :=
 		return []
 	site.set_mast(mast)
 	site.set_skill(Settings.enemy_skill())  # the crew's: the pilot's pick (docs/ai.md §17)
+	return _add(site, heading, _side(side), mast)
+
+
+## One of Israel's batteries (arrow3, arrow2, davids_sling, iron_dome; docs/ai.md §27) centred at `pos` (world), facing
+## `heading` (degrees), on the player's side, defending `areas` ([[centre (world), radius m], …]: it engages only a
+## threat aimed inside one); its parts' entities, [] for an unknown kind or no area.
+func spawn_battery(kind: String, pos: Vector3, areas: Array, heading := 0.0) -> Array:
+	var site = IafSite.create(kind, pos, heading, [])
+	if site == null or areas.is_empty():
+		return []
+	site.set_defended(areas)
+	return _add(site, heading, int(host.runtime.player_entity().get("side", 2)), false, true)
+
+
+func _add(site, heading: float, side: int, mast: bool, friendly := false) -> Array:
 	var rt: Node = host.runtime
-	side = _side(side)
 	var s := {
 		"site": site,
 		"parts": site.parts(),
@@ -98,15 +118,23 @@ func spawn(kind: String, pos: Vector3, heading := 0.0, alternates := [], side :=
 		"next": float(rt.now),
 		"searching": false,
 		"aim": "",
-		"open_until": -INF
+		"open_until": -INF,
+		"friendly": friendly,
 	}
 	var at: Array = site.positions(host.mission_ground)
 	var ir: Dictionary = site.missile()
 	var record := _site_record(ir) if not ir.is_empty() else _record(GUN_RECORD)
+	if friendly:
+		s.range = ir.range
+		# The interceptor drawn as its own model (Gltf.UNITS).
+		record.model_path = Gltf.unit_path(String(ir.name))
+		record.detailed = false
 	for i in s.parts.size():
 		var p: Dictionary = s.parts[i]
 		var tower: bool = mast and p.track and not p.search
 		var ent := _part(p, at[i], heading, side, " MAST" if tower else "", bool(ir.get("ir", false)))
+		if friendly:
+			ent.vertical = true  # its launch straight up (combat.gd _release)
 		s.units.append(cb.add_ground_unit(ent, record) if int(p.rounds) > 0 and not record.is_empty() else null)
 		s.ents.append(ent)
 	s.track = maxi(0, s.parts.map(func(p): return p.track).find(true))
@@ -229,7 +257,9 @@ func _record(name: String) -> Dictionary:
 ## `_step_flight_ai`), on the runtime's clock.
 func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
+	_jets = {}
 	_step(delta)
+	_jets = null
 	cost_us += Time.get_ticks_usec() - t0
 
 
@@ -435,6 +465,8 @@ func _fire_gun(s: Dictionary, now: float) -> void:
 ## share while it jams, docs/ai.md §15.6; its afterburner lit, for an infrared seeker, §15.8): {id, pos, vel, nose, rcs,
 ## bays, stores, jam, ab, ent}.
 func jets(side: int) -> Array:
+	if _jets != null and _jets.has(side):
+		return _jets[side].map(func(t): return t.duplicate())
 	var rt: Node = host.runtime
 	var w: Node = host.weapons
 	var out := []
@@ -466,6 +498,8 @@ func jets(side: int) -> Array:
 				}
 			)
 		)
+	if _jets != null:
+		_jets[side] = out.map(func(t): return t.duplicate())
 	return out
 
 
@@ -477,9 +511,24 @@ func _targets(s: Dictionary) -> Array:
 	var u = shooters[0] if not shooters.is_empty() else null
 	var from: Vector3 = host.runtime._world_of(u.ent if u != null else s.ents[0])
 	var out := jets(s.ents[0].side)
+	# A battery leaves a threat to the interceptors any battery already flies at it (the layers, docs/ai.md §27).
+	var flying: Array = s.flying
+	if s.friendly:
+		flying = []
+		var live := {}
+		for m in w.missiles:
+			live[m] = true
+		for f in sites:
+			if f.friendly:
+				flying.append_array(f.flying.filter(func(m): return live.has(m[0])))
+	var in_air := {}
+	for f in flying:
+		in_air[f[1]] = int(in_air.get(f[1], 0)) + 1
 	for t in out:
 		var dlz := Vector2.ZERO
-		if u != null and u.rounds != null:
+		if s.friendly:
+			dlz = s.range
+		elif u != null and u.rounds != null:
 			dlz = Vector2(u.range_m, 0.0)
 		elif u != null:
 			var own := {"pos": from, "fwd": (t.pos - from).normalized(), "vel": Vector3.ZERO}
@@ -487,14 +536,17 @@ func _targets(s: Dictionary) -> Array:
 			dlz = Vector2(env[0], env[1])
 		t["cued"] = s.cued.has(t.id)
 		t["dlz"] = dlz
-		t["in_air"] = s.flying.filter(func(f): return f[1] == t.id).size()
+		t["in_air"] = int(in_air.get(t.id, 0))
+		if t.ent.has("aim"):
+			t["aim"] = t.ent.aim  # where a threat is aimed: a battery's defended areas
 	return out
 
 
 ## The part's model (Gltf.UNITS, docs/ai.md §15.4), else its stand-in shape (ours): boxes in vertex colours, as the
 ## bases' furniture (base_furniture.gd), the front along −Z; the array faces and dishes as tilted plates.
 func _shape(part: String) -> Node3D:
-	var model = Gltf.model(Gltf.UNITS[part]) if Gltf.UNITS.has(part) else null
+	var path := Gltf.unit_path(part)
+	var model = Gltf.model(path) if path != "" else null
 	if model != null:
 		return Gltf.instance(model)
 	var olive := BaseFurniture.OLIVE
@@ -503,7 +555,7 @@ func _shape(part: String) -> Node3D:
 	var boxes := []  # [centre, size, colour]
 	var plates := []  # [centre, size, colour, tilt back (degrees)]
 	match part:
-		"96L6E RADAR", "30N6E2 RADAR", "64N6E2 RADAR", "54K6E2":
+		"96L6E RADAR", "30N6E2 RADAR", "64N6E2 RADAR", "54K6E2", "GREEN PINE RADAR", "EL/M-2084 RADAR":
 			# A MAZ-7910 8×8 with its cabins, the antenna on a post (the command post: the cabins only).
 			boxes = [
 				[Vector3(0, 0.9, 0), Vector3(3, 1.2, 12), olive],

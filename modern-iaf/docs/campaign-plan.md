@@ -1175,13 +1175,19 @@ its light, so the light and the smoke matter more than the shape (inferred).
   hostile jets), and the threats as their targets (a ballistic body, a drone, a cruise missile).
 - **Ballistic missiles** are a new flight in Rust: a body under gravity and drag only, placed at the theatre's edge on
   its real path toward its aim point (the boost and the arc from Iran are worked out, not flown in the scene; inferred),
-  re-entering at its type's speed (sourced or inferred, §13.1). The world is flat (§10.1): over the last few hundred
-  km the error is small (inferred; measured in the job).
+  re-entering at its type's speed (sourced or inferred, §13.1). The world is flat (§10.1): the Emad enters the world
+  some 230 km up and 350 km out, where a round earth's ground lies 9.6 km below the flat one; over the last 100 km,
+  where the batteries meet it, the difference is under 0.8 km (d² / 2R; inferred to be small for the look and the
+  layers).
 - **Drones and cruise missiles** fly `drone.rs` with their own `Spec`s.
 - **Debris** falls under gravity and drag as the existing debris does.
-- **Open in `missile.rs`:** its drag curve stops at Mach 4 and it steps every 0.1 s; a re-entry body near Mach 10 and an
-  intercept closing at several km/s need the curve extended and the closest pass checked at those speeds (the existing
-  closest-pass rule over the step may already hold; checked in the job).
+- **Built (7 December 2026, [../../docs/ai.md](../../docs/ai.md) §27):** the ballistic flight (`ballistic.rs`,
+  `shared/ai/ballistic.gd`), the batteries on our side with their defended areas and layers (`site.rs`,
+  `air_defence.gd spawn_battery`), the interceptors' records with the vertical launch and Arrow 3's divert, the
+  Shahed-238 and cruise-missile specs. One motor burn per interceptor (the stages taken as one, inferred). For these
+  bodies and interceptors the air above 20 km thins by a 7 km scale height. Above Mach 4 the drag curve keeps its
+  Mach 4 value. The existing closest pass over the 0.1 s step brings a re-entering Emad down at these closing speeds,
+  in Rust (`crates/iaf-ai/tests/batteries.rs`) and in the game (`modern-iaf/tests/test_batteries.gd`).
 
 ### 16.5 The sounds
 
@@ -1201,6 +1207,31 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
   the rest (open: measured in the job's real render under the GPU lock). **Budget** (the user, 6 December 2026: acceptable "if FPS isn't dropped dramatically"): at most 2 ms of GPU
   and 1 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p, measured in the prologue's real render;
   the oldest trails are shortened first when it is exceeded.
+- **Measured** (7 December 2026, `modern-iaf/tests/_air_defence_bench_shot.gd`: ramon_range at 22:00, the cockpit
+  view 15 km from the defended point, 600 frames each; five batteries, 20 Shahed-136s, 8 Emads, 9–17 interceptors
+  and 11 smoke trails alive while measured). The picture's CPU is its hosts' own time plus what it adds to the
+  player's weapons' update (the bench prints both). On the build PC (GTX 1070, i5-6600K; its window 1028 × 720): CPU
+  3.5 ms a frame (the hosts 0.8 ms, the weapons' update +2.7 ms), GPU +0.3 ms; drawing the threats, batteries and
+  interceptors costs nothing measurable (hiding them all changes the frame by under 0.4 ms). The frame time itself
+  varies by several ms between runs on that machine, so the CPU figure is the one compared. What is left in the
+  weapons' update scales with the interceptors: laying their smoke points (10 m apart, so a fast interceptor lays
+  many a frame), the radar's feed of every unit and each missile's own update.
+- **Made cheaper** (7 December 2026; behaviour unchanged): the weapons build their unit list once per update (it was
+  built three times, each time searching for the player's record per unit), the runtime keeps the player's record,
+  the batteries collect the jets once per step and count the interceptors at each threat by key, and a smoke trail
+  drawn by the Detailed effects keeps only its head point in the original trail list. CPU on the build PC: 4.4–5.0 ms
+  before, 3.5 ms after; on the Iris Xe 8.4 ms before, 6.8 ms after.
+- **Tried and dropped** (7 December 2026): updating the smoke mesh in place (the new points' bytes written into a mesh
+  sized for more, instead of the mesh made again each frame). It drew the same mesh, but it gained nothing: packing
+  the points' bytes in GDScript cost what the engine's rebuild had cost (about 0.6 ms a frame under the profiler both
+  ways), and a fast interceptor's trail fills and drops its oldest points every few frames, which makes the mesh again
+  anyway.
+- **On the Iris Xe** (the laptop, 1920 × 1080, the same scene; 7 December 2026): the frame is 53 ms without the
+  picture (GPU 30 ms) and 59 ms with it. The picture's CPU is 6.8 ms a frame (the hosts 1.9 ms, the weapons' update
+  +4.9 ms); drawing it costs 0.55 ms of GPU. Over the budget by about 6 ms of CPU. **Open:** the rest of the cost is
+  per interceptor and per unit (the smoke points, the radar's feed, each missile's update); bringing it under 1 ms
+  changes what is computed (the radar's feed at a fixed rate, far trails laid sparser, or the per-unit work moved into
+  Rust), and that waits on the user's word.
 
 ### 16.7 The player's danger
 
@@ -1217,10 +1248,13 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
 
 ### 16.8 The jobs
 
-1. Ballistic flight and the re-entry light (Rust, GDScript light): medium.
-2. Interceptor records, stages, vertical launch, the exo kill vehicle (Rust, `missile.rs`): medium.
-3. Friendly batteries: the site's side, the threat-picking rule, the defended areas (Rust, `site.rs`): medium.
-4. Drone `Spec`s for the Shahed-238 and the cruise missile (Rust): small.
+1. Ballistic flight and the re-entry light (Rust, GDScript light): medium. The flight built (7 December 2026); the
+   re-entry light not started.
+2. Interceptor records, stages, vertical launch, the exo kill vehicle (Rust, `missile.rs`): medium. Built (7 December
+   2026), the stages as one burn.
+3. Friendly batteries: the site's side, the threat-picking rule, the defended areas (Rust, `site.rs`): medium. Built
+   (7 December 2026).
+4. Drone `Spec`s for the Shahed-238 and the cruise missile (Rust): small. Built (7 December 2026).
 5. Models: our own, six missiles and the David's Sling launcher (a script as `radars.py`): medium; approvals round for
    the looks.
 6. Effects: more trails, the far flash, the burning debris, the goggles (GDScript, shaders): medium; measured on the

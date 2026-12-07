@@ -139,12 +139,30 @@ pub struct Physics {
     pub tvc: bool,
     /// Lofts on a long shot (the AIM-120; §2.4): it climbs toward a point above the target, then dives on it.
     pub loft: bool,
+    /// A kill vehicle's side thrusters (m/s² across the velocity, air or none; Arrow 3's, docs/ai.md §27): 0 none.
+    pub divert: f64,
+    /// The air thins on above 20 km (`air`): Israel's interceptors and the ballistic warheads, which fly to 100 km and
+    /// more. The other records were fitted to their published ranges in the flight model's air, the same above 20 km.
+    pub thin_air: bool,
 }
 
+/// The flight model's atmosphere ends here (m; `iaf_flight::atmosphere::air` holds its 20 km air above).
+const AIR_TOP: f64 = 20_000.0;
+/// Above it the density falls by e every this many metres (the standard atmosphere's scale height in the
+/// stratosphere and above, about 6.5–7.5 km; 7 km taken, inferred): the interceptors and the re-entering warheads fly
+/// to 100 km and more (modern-iaf/docs/campaign-plan.md §16.4).
+const SCALE_HEIGHT: f64 = 7_000.0;
+
 /// ISA density (kg/m³) and speed of sound (m/s) at height `z`.
-fn air(z: f64) -> (f64, f64) {
+pub fn air(z: f64) -> (f64, f64) {
     let a = iaf_flight::atmosphere::air(z as f32);
     (f64::from(a.rho), f64::from(a.sound))
+}
+
+/// The air's density at height `z` (kg/m³), falling off exponentially above 20 km.
+pub fn thin_density(z: f64) -> f64 {
+    let thin = if z > AIR_TOP { (-(z - AIR_TOP) / SCALE_HEIGHT).exp() } else { 1.0 };
+    air(z).0 * thin
 }
 
 impl Physics {
@@ -157,7 +175,8 @@ impl Physics {
     }
 
     fn q_s(&self, sp: f64, z: f64) -> f64 {
-        0.5 * air(z).0 * sp * sp * PI * 0.25 * self.diameter * self.diameter
+        let rho = if self.thin_air { thin_density(z) } else { air(z).0 };
+        0.5 * rho * sp * sp * PI * 0.25 * self.diameter * self.diameter
     }
 
     /// The zero-lift drag coefficient at `mach`.
@@ -179,10 +198,10 @@ impl Physics {
     }
 
     /// The most acceleration across the velocity (m/s²): the fins' at `CN_MAX`, with thrust-vector control plus the
-    /// motor's thrust while it burns, at most the structural limit.
+    /// motor's thrust while it burns, plus a kill vehicle's thrusters, at most the structural limit.
     pub fn max_lateral(&self, sp: f64, z: f64, m: f64, age: f64) -> f64 {
         let vector = if self.tvc { self.thrust_at(age) } else { 0.0 };
-        ((self.q_s(sp, z) * CN_MAX + vector) / m).min(self.max_g * G)
+        ((self.q_s(sp, z) * CN_MAX + vector) / m + self.divert).min(self.max_g * G)
     }
 
     /// The flight goes on: before `max_time` and, once the motor is out, above `MIN_SPEED`.
@@ -1246,6 +1265,8 @@ mod tests {
             nav: 4.0,
             tvc,
             loft: false,
+            divert: 0.0,
+            thin_air: false,
         };
         [
             ("AIM-9M", ph(86.0, 27.2, 5.0, 12810.0, 0.127, 24.7, 40.0, false), 17.7, false),

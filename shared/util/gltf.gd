@@ -385,7 +385,29 @@ const UNITS := {
 	"SHAHED-136": "res://shared/extra/models/shahed136/shahed136.glb",
 	"T-72": "res://shared/extra/models/t72/t72.glb",
 	"EITAM": "res://shared/extra/models/eitam/eitam.glb",
+	# The prologue's threats and Israel's batteries (modern-iaf/docs/campaign-plan.md §16.2, §16.9; docs/ai.md §27).
+	"SHAHED-238": "res://shared/extra/models/shahed238/shahed238.glb",
+	"PAVEH": "res://shared/extra/models/paveh/paveh.glb",
+	# The Quds-1 is the Paveh, "visually identical" (Iran Watch): its model.
+	"QUDS": "res://shared/extra/models/paveh/paveh.glb",
+	"EMAD": "res://shared/extra/models/emad/emad.glb",
+	"GHADR-1": "res://shared/extra/models/ghadr1/ghadr1.glb",
+	"KHEIBAR SHEKAN": "res://shared/extra/models/kheibar_shekan/kheibar_shekan.glb",
+	"TAMIR": "res://shared/extra/models/tamir/tamir.glb",
+	"STUNNER": "res://shared/extra/models/stunner/stunner.glb",
+	"ARROW 2": "res://shared/extra/models/arrow2/arrow2.glb",
+	"ARROW 3": "res://shared/extra/models/arrow3/arrow3.glb",
+	"IRON DOME LAUNCHER": "res://shared/extra/models/irondome_launcher/irondome_launcher.glb",
+	"ARROW LAUNCHER": "res://shared/extra/models/arrow_launcher/arrow_launcher.glb",
+	"DAVIDS SLING LAUNCHER": "res://shared/extra/models/davids_sling_launcher/davids_sling_launcher.glb",
 }
+
+
+## The model path of the unit placed as `name` (UNITS); "" none.
+static func unit_path(name: String) -> String:
+	return UNITS.get(name, "")
+
+
 const STORES := {
 	"aim9_m.gltf": "aim9",
 	"aim7_m.gltf": "aim7",

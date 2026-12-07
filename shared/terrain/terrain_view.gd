@@ -3856,6 +3856,7 @@ func fly_unit(key: String) -> void:
 ## the player's.
 func _leave_downed(old: Dictionary) -> void:
 	old.player = false
+	runtime.unit_serial += 1  # the weapons' unit list changes (player_weapons.gd _units)
 	effects.set_smoke(rig, false)
 	if aircraft != null and int(old.state) < 4 and not jet_gone:
 		var t := aircraft.global_transform
@@ -3931,6 +3932,7 @@ func _take_over(target: Dictionary, old: Dictionary) -> void:
 	# The new player (FUN_004a8e70(3)).
 	target.player = true
 	target.control = 3
+	runtime.unit_serial += 1  # the weapons' unit list changes (player_weapons.gd _units)
 	var files := MissionRuntime.mission_files(mission_id)
 	var mission: Dictionary = files[0].data
 	for e in files[int(target.file)].data.entities.items:

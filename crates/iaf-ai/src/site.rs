@@ -50,6 +50,12 @@ pub enum Kind {
     /// 9K38 Igla).
     Strela,
     Igla,
+    /// Israel's batteries (docs/ai.md §27; modern-iaf/docs/campaign-plan.md §15.1, §16.4): on the player's side, fixed
+    /// in place, taking only the threats aimed into their defended areas (`Site::defended`).
+    Arrow3,
+    Arrow2,
+    DavidsSling,
+    IronDome,
 }
 
 /// Emission control (enemies.md §5.2), the caller's choice per site: Radiate searches all the time; Silent never
@@ -202,6 +208,8 @@ const S300: Spec = Spec {
             nav: 4.0,
             tvc: false,
             loft: true, // inferred: it climbs on a long shot (the AIM-120's loft, docs/real-weapons.md §2.4)
+            divert: 0.0,
+            thin_air: false,
         },
     }),
 };
@@ -249,6 +257,8 @@ const TOR: Spec = Spec {
             nav: 4.0,
             tvc: false,
             loft: false,
+            divert: 0.0,
+            thin_air: false,
         },
     }),
 };
@@ -334,6 +344,8 @@ const STRELA: Spec = Spec {
             nav: 4.0,
             tvc: false,
             loft: false,
+            divert: 0.0,
+            thin_air: false,
         },
     }),
     ..TEAM
@@ -365,9 +377,200 @@ const IGLA: Spec = Spec {
             nav: 4.0,
             tvc: false,
             loft: false,
+            divert: 0.0,
+            thin_air: false,
         },
     }),
     ..TEAM
+};
+
+// Israel's batteries (docs/ai.md §27; campaign-plan.md §15.1, §16.4). No source gives their layouts, so the parts'
+// places are ours (inferred). Their radars: the Arrow's Green Pine and the EL/M-2084 of David's Sling and Iron Dome.
+// type_code -1: no RWR symbol (the player's own side). Each launches vertically (`vertical` in air_defence.gd) and
+// fires two interceptors per threat (inferred, §16.4); a threat with interceptors flying at it from any battery is
+// left to them (the caller's `in_air` counts them all), so the next layer takes only what the one above missed.
+const ARROW_PARTS: &[Part] = &[
+    Part { name: "GREEN PINE RADAR", search: true, track: true, rounds: 0, antenna: 6.0, at: [0.0, -400.0] },
+    // Six canisters a launcher (campaign-plan.md §16.9: the model's third row added for six).
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [-120.0, 100.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [120.0, 100.0] },
+];
+const SLING_PARTS: &[Part] = &[
+    Part { name: "EL/M-2084 RADAR", search: true, track: true, rounds: 0, antenna: 5.0, at: [0.0, -300.0] },
+    // "up to 12 missiles" a firing unit (CSIS).
+    Part { name: "DAVIDS SLING LAUNCHER", search: false, track: false, rounds: 12, antenna: 0.0, at: [0.0, 100.0] },
+];
+const DOME_PARTS: &[Part] = &[
+    Part { name: "EL/M-2084 RADAR", search: true, track: true, rounds: 0, antenna: 5.0, at: [0.0, -300.0] },
+    // 3–4 launchers of 20 Tamirs a battery (CSIS): three.
+    Part { name: "IRON DOME LAUNCHER", search: false, track: false, rounds: 20, antenna: 0.0, at: [-150.0, 150.0] },
+    Part { name: "IRON DOME LAUNCHER", search: false, track: false, rounds: 20, antenna: 0.0, at: [150.0, 150.0] },
+    Part { name: "IRON DOME LAUNCHER", search: false, track: false, rounds: 20, antenna: 0.0, at: [0.0, 300.0] },
+];
+
+/// What every Israeli battery shares: in place, always radiating, no clutter limit (inferred: the radars are made to
+/// see slow, low drones and rockets), no move.
+const BATTERY: Spec = Spec {
+    type_code: -1,
+    class: 8,
+    parts: ARROW_PARTS,
+    search_reach: 470_000.0, // the EL/M-2084's surveillance reach (Wikipedia, second-hand)
+    track_reach: 470_000.0,
+    optical: 0.0,
+    reject: 0.0,
+    floor: 0.0,
+    channels: 4, // inferred
+    salvo: 2,    // two interceptors per threat (inferred, campaign-plan.md §16.4)
+    spacing: 2.0,
+    gun: false,
+    acquire: 3.0, // inferred
+    march: 0.0,
+    setup: 0.0,
+    speed: 0.0,
+    searches_moving: false,
+    fires_moving: false,
+    halt: 0.0,
+    duty: false,
+    missile: None,
+};
+
+/// A hit-to-kill interceptor's (Arrow 3, the Stunner) or a blast one's power on our damage scale: one hit destroys a
+/// threat (inferred).
+pub const INTERCEPTOR_POWER: f64 = 1000.0;
+
+const ARROW3: Spec = Spec {
+    // The Green Pine: 500–900 km by its versions (second-hand); 1,000 km against the reference fighter taken, so it
+    // holds a re-entering missile's slim nose from the top of its arc (inferred, fitted).
+    search_reach: 1_000_000.0,
+    track_reach: 1_000_000.0,
+    missile: Some(SiteMissile {
+        name: "ARROW 3",
+        generation: 4,
+        lock: None,
+        // Its reach up to 2,400 km (CSIS); fired at a threat inside 800 km (inferred: this theatre's), above 100 km:
+        // it intercepts above the atmosphere (Wikipedia, second-hand), so a miss is left to Arrow 2.
+        range: (800_000.0, 20_000.0),
+        height: (100_000.0, 2_000_000.0),
+        speed: (f64::INFINITY, f64::INFINITY),
+        reject: 0.8,
+        // Hit to kill (CSIS): no warhead; its kill vehicle's closest pass taken as a 20 kg blast's reach (inferred).
+        warhead: 20.0,
+        power: INTERCEPTOR_POWER,
+        phys: Physics {
+            mass: 2500.0,       // open (inferred)
+            propellant: 1900.0, // inferred
+            burn: 40.0,         // the two stages and the kill vehicle's motor as one burn (inferred)
+            thrust: 133_000.0,  // inferred: about 4 km/s at burn-out, so it meets the threat above 100 km
+            diameter: 0.6,      // inferred
+            drag_scale: 1.0,
+            max_time: 250.0,
+            max_g: 15.0,
+            nav: 4.0,
+            tvc: true, // above the air the kill vehicle's thrusters turn it (CSIS), as the vanes do
+            loft: false,
+            divert: 50.0, // the kill vehicle's thrusters (CSIS: it "steers with a rear thruster"); 5 g inferred
+            thin_air: true,
+        },
+    }),
+    ..BATTERY
+};
+
+const ARROW2: Spec = Spec {
+    search_reach: 1_000_000.0,
+    track_reach: 1_000_000.0,
+    missile: Some(SiteMissile {
+        name: "ARROW 2",
+        generation: 4,
+        lock: None,
+        // 100 km range, 50 km high (CSIS, second-hand); fired at a threat inside 150 km slant, from 10 km up to the
+        // top of its arc (inferred: the intercept lies below 50 km).
+        range: (150_000.0, 5_000.0),
+        height: (10_000.0, 400_000.0),
+        speed: (f64::INFINITY, f64::INFINITY),
+        reject: 0.8,
+        warhead: 150.0, // blast-fragmentation (CSIS); its mass second-hand (Wikipedia)
+        power: INTERCEPTOR_POWER,
+        phys: Physics {
+            mass: 1300.0,      // (Wikipedia, second-hand)
+            propellant: 800.0, // inferred
+            burn: 20.0,        // two stages as one burn (inferred)
+            thrust: 120_000.0, // inferred: Mach 9 (Wikipedia, second-hand), about 2.8 km/s high up
+            diameter: 0.8,     // the booster's (Wikipedia, second-hand)
+            drag_scale: 1.0,
+            max_time: 90.0,
+            max_g: 30.0,
+            nav: 4.0,
+            tvc: true,
+            loft: false,
+            divert: 0.0,
+            thin_air: true,
+        },
+    }),
+    ..BATTERY
+};
+
+const SLING: Spec = Spec {
+    parts: SLING_PARTS,
+    missile: Some(SiteMissile {
+        name: "STUNNER",
+        generation: 4,
+        lock: None,
+        // 40–300 km, up to 15 km high (CSIS); fired at a threat up to 30 km high, so a ballistic missile is met as it
+        // descends into its ceiling (inferred).
+        range: (300_000.0, 4_000.0),
+        height: (10.0, 30_000.0),
+        speed: (f64::INFINITY, f64::INFINITY),
+        reject: 0.8,
+        warhead: 10.0, // hit to kill, no warhead (CSIS): as Arrow 3 (inferred)
+        power: INTERCEPTOR_POWER,
+        phys: Physics {
+            mass: 400.0,       // open (inferred)
+            propellant: 250.0, // inferred
+            burn: 15.0,        // two stages (CSIS) as one burn (inferred)
+            thrust: 40_000.0,  // inferred
+            diameter: 0.3,     // inferred
+            drag_scale: 1.0,
+            max_time: 120.0,
+            max_g: 40.0,
+            nav: 4.0,
+            tvc: true,
+            loft: false,
+            divert: 0.0,
+            thin_air: true,
+        },
+    }),
+    ..BATTERY
+};
+
+const DOME: Spec = Spec {
+    parts: DOME_PARTS,
+    missile: Some(SiteMissile {
+        name: "TAMIR",
+        generation: 4,
+        lock: None,
+        range: (70_000.0, 4_000.0), // up to 70 km (CSIS); the minimum inferred
+        height: (10.0, 10_000.0),   // inferred
+        speed: (f64::INFINITY, f64::INFINITY),
+        reject: 0.8,
+        warhead: 11.0, // (Wikipedia, second-hand)
+        power: INTERCEPTOR_POWER,
+        phys: Physics {
+            mass: 90.0,       // about 90 kg (CSIS)
+            propellant: 35.0, // inferred
+            burn: 5.0,        // inferred
+            thrust: 16_000.0, // inferred: about Mach 2.2 (Wikipedia, second-hand)
+            diameter: 0.16,   // (Wikipedia, second-hand)
+            drag_scale: 1.217,
+            max_time: 100.0,
+            max_g: 30.0,
+            nav: 4.0,
+            tvc: false,
+            loft: false,
+            divert: 0.0,
+            thin_air: true,
+        },
+    }),
+    ..BATTERY
 };
 
 /// A shoulder-fired missile's power on our damage scale: one hit damages a fighter of 300, two destroy it
@@ -392,6 +595,10 @@ impl Kind {
             Kind::Zsu => &ZSU,
             Kind::Strela => &STRELA,
             Kind::Igla => &IGLA,
+            Kind::Arrow3 => &ARROW3,
+            Kind::Arrow2 => &ARROW2,
+            Kind::DavidsSling => &SLING,
+            Kind::IronDome => &DOME,
         }
     }
 
@@ -402,6 +609,10 @@ impl Kind {
             "zsu" => Some(Kind::Zsu),
             "strela" => Some(Kind::Strela),
             "igla" => Some(Kind::Igla),
+            "arrow3" => Some(Kind::Arrow3),
+            "arrow2" => Some(Kind::Arrow2),
+            "davids_sling" => Some(Kind::DavidsSling),
+            "iron_dome" => Some(Kind::IronDome),
             _ => None,
         }
     }
@@ -430,6 +641,8 @@ pub struct Target {
     pub jam: f64,
     /// Its afterburner lit (an infrared seeker's lock, `SiteMissile::lock`).
     pub ab: bool,
+    /// Where a drone, cruise missile or ballistic missile is aimed (its end point, on the ground); None for a jet.
+    pub aim: Option<Vec3>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -484,6 +697,10 @@ pub struct Out {
 #[derive(Clone, Debug)]
 pub struct Site {
     pub kind: Kind,
+    /// The areas it defends (centre on the ground, radius m): it engages only a threat aimed inside one
+    /// (campaign-plan.md §16.4: Iron Dome's figures count the rockets aimed at populated areas, so it lets the rest
+    /// fall). Empty: it engages everything hostile (the enemy's sites).
+    pub defended: Vec<(Vec3, f64)>,
     /// The crew's.
     pub skill: Skill,
     pub emcon: Emcon,
@@ -595,6 +812,7 @@ impl Site {
     pub fn new(kind: Kind, pos: Vec3, heading: f64, alternates: &[Vec3]) -> Site {
         let spec = kind.spec();
         Site {
+            defended: Vec::new(),
             kind,
             skill: Skill::MEDIUM,
             emcon: Emcon::Radiate,
@@ -624,6 +842,12 @@ impl Site {
             seed: pos.x.to_bits() ^ pos.y.to_bits().rotate_left(32),
             burst_n: 0,
         }
+    }
+
+    /// It engages `t`: no defended areas, or `t` aimed inside one.
+    pub fn defends(&self, t: &Target) -> bool {
+        self.defended.is_empty()
+            || t.aim.is_some_and(|a| self.defended.iter().any(|(c, r)| (a.x - c.x).hypot(a.y - c.y) <= *r))
     }
 
     /// From a target found to a track (s): the crew's reaction, then the acquisition drill.
@@ -831,6 +1055,9 @@ impl Site {
             let mut seen: Vec<&Target> = targets
                 .iter()
                 .filter(|t| !self.channels.iter().any(|c| c.target == t.id))
+                .filter(|t| self.defends(t))
+                // A threat the batteries' interceptors already fly at is theirs (the layers, docs/ai.md §27).
+                .filter(|t| self.defended.is_empty() || t.in_air == 0)
                 .filter(|t| {
                     (search_on && self.detects(alive, t, terrain))
                         || (track_ok && self.cue_due(t))

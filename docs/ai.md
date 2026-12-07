@@ -2892,6 +2892,77 @@ and the BFM lessons' engagements each start from a set-up in the air. Phase 7's 
   its kill called, the player out and the next set-up; the player's simulated missile from the offensive set-up and its
   kill; the player's knock it off; which shots are simulated).
 
+## 27. Modern IAF's ballistic missiles and Israel's batteries (ours)
+
+The user, 6 December 2026: "air defence: I think there is a great value in seen the missles fly in both ways. so we
+will need to add the missles for both sides" ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md)
+§16). Iran's ballistic missiles, drones and cruise missiles, and Israel's interceptors, fly in the player's world. The
+rules are Rust (`crates/iaf-ai/src/ballistic.rs`, `site.rs`, `drone.rs`; gdext `IafBallistic`, `IafSite`,
+`IafSalvo`); the hosts are `shared/ai/ballistic.gd`, `air_defence.gd` and `drones.gd`. No mission places them yet:
+the prologue (../modern-iaf/docs/campaign-plan.md §13) will. Every figure is inferred unless ../modern-iaf/docs/campaign-plan.md §15.1 names its source.
+
+### 27.1 The ballistic flight
+
+- **The body.** A missile is one body under gravity and drag only (the physical missile's drag, `missile.rs`
+  `Physics`, with no motor); the re-entry vehicle's separation is not modelled. The air's density falls by a scale
+  height of 7 km above 20 km (`Physics.thin_air`, set for the warheads and Israel's interceptors; the other records
+  keep the flight model's air, fitted to their published ranges in it), so the body meets almost no drag above the
+  atmosphere.
+- **Its arc.** `Body::aimed(spec, aim, from_deg)` starts from the speed and angle the type would meet the ground with
+  in no air, flies that arc backward to its top (about 200 km up and 300 km out for the Emad), then flies forward
+  through the air four times and moves the start by each miss, so it lands on its aim point. The boost and the climb
+  from Iran are not flown. The world is flat (../modern-iaf/docs/campaign-plan.md §10.1).
+- **The types** (`ballistic::Spec::named`): the Emad and the Ghadr-1 (2,000 kg, 1.25 m, an arc of 2.8 km/s at 50°)
+  and the Kheibar Shekan (1,200 kg, 0.8 m, 2.6 km/s at 50°); all inferred. Their cross-section: 0.1 m² nose on,
+  2 m² side on, 0.3 m² from behind (inferred).
+- **In the game** (`ballistic.gd spawn(kind, aim, from_deg, ahead, side)`): each missile is a mission entity
+  (`ballistic:N`, class 3) with its model (`Gltf.unit_path`), its cross-section and its aim point, flown on `ahead` s
+  before it shows. The flight AI does not chase it (`out`), the AWACS's picture leaves it out (control 0). A hit from
+  the damage path (strength 100) ends its flight and the runtime's destruction motion takes it; on the ground it
+  explodes and is removed (no damage done there yet).
+
+### 27.2 The other threats
+
+`drones.gd spawn(route, count, agl, interval, side, kind)` places the Shahed-136 (§16), the Shahed-238 (167 m/s) and
+the Paveh and Quds cruise missiles (230 m/s, low over the ground), each `drone.rs` `Spec` (`Spec::named`). Each entity
+carries its end point as its aim. The Quds is drawn as the Paveh's model: the Quds-1 is the Paveh, "visually
+identical" (Iran Watch, as the models' job read it).
+
+### 27.3 The batteries
+
+| battery | radar | launchers | interceptor | fired at a threat |
+|---|---|---|---|---|
+| Arrow 3 | Green Pine | 2 × 6 | Arrow 3: hit to kill, its kill vehicle's thrusters (50 m/s²) above the air | inside 800 km, above 100 km |
+| Arrow 2 | Green Pine | 2 × 6 | Arrow 2: a 150 kg blast-fragmentation warhead | inside 150 km, above 10 km |
+| David's Sling | EL/M-2084 | 1 × 12 | Stunner: hit to kill | inside 300 km, below 30 km |
+| Iron Dome | EL/M-2084 | 3 × 20 | Tamir: an 11 kg warhead | inside 70 km, below 10 km |
+
+- **Our side.** `air_defence.gd spawn_battery(kind, pos, areas, heading)` places one on the player's side with its
+  defended areas ([[centre, radius m], …]); one with no area is refused. The crew's skill stays Medium (the enemy's
+  pick does not apply). The player's RWR takes only hostile radars and the MAW only missiles launched at the jet, so
+  the batteries never warn him; the HARM sensor's own scan lists every radiating radar by its class, ours included,
+  as it does for any unit (docs/mfd.md "HARM (10)").
+- **What it engages.** Only a hostile threat aimed inside one of its areas (`Site::defends`: Iron Dome's figures count
+  the rockets aimed at populated areas; the rest are let fall). A jet has no aim: the batteries never shoot at one.
+- **The layers.** A threat that any battery's interceptors already fly at is left to them (`air_defence.gd _targets`
+  counts every battery's missiles in the air), so the next layer takes only what the one above missed. Two
+  interceptors a threat, 2 s apart (inferred).
+- **The launch.** Straight up (`ent.vertical`, `combat.gd _release`), then the physical missile's proportional
+  navigation turns it over. Each interceptor flies its own record (the AIM-120's model with the battery's motor, mass,
+  g limit and divert) and is drawn as its own model (`Gltf.unit_path`).
+- **The kill.** The existing proximity fuze at the closest pass over the step, and the existing area damage: an
+  interceptor's power (1,000) brings any threat down within its blast reach (a hit-to-kill interceptor's taken as a
+  20 kg (Arrow 3) or 10 kg (the Stunner) blast's reach; inferred).
+
+### 27.4 Tests
+
+`cargo test -p iaf-ai --lib ballistic` (the arc lands on its aim; the air slows it), `--test batteries` (a ballistic
+missile brought down by a layer, Arrow 3 above 100 km; one aimed outside the areas let fall; a drone over the base
+brought down by Iron Dome); `modern-iaf/tests/test_batteries.gd` (headless on the range: the four layers, an Emad
+aimed into the area brought down by an interceptor launched straight up, a Shahed-136 brought down, an Emad aimed
+outside it landing unengaged, no interceptor at the jet). The cost: `modern-iaf/tests/_air_defence_bench_shot.gd`
+(../modern-iaf/docs/campaign-plan.md §16.6).
+
 ## UNCERTAIN
 Open questions in this document:
 - The RWR field names behind conditions 19, 26, 27, 38, 39 (§13.2); what else writes brain+0x7c.
