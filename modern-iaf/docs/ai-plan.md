@@ -218,7 +218,8 @@ The rows still Planned are open issues: the user, 20 Nov: "Leave it as open issu
 2. **BFM's milestone:** the MiG-29's BFM is built with milestone 3 (9bc342c0a, b364144e8, c5a39fa70).
 3. **The Barak's jammer:** not built; no source found for the set today's Barak carries. The Adir's radar EA mode is out of the
    plan (25 November 2026, the user: "don't do it").
-4. **The strike itself:** the target, the base and the package's flights for the first Epic Fury mission.
+4. **The strike itself:** the target, the base and the package's flights for the first Epic Fury mission. The campaign's
+   design (5 December 2026, design only): [campaign-plan.md](campaign-plan.md).
 
 Answered: the voices (Hebrew voices, BlueTTS, both genders, merged f50a4910); the callsigns and the radio words
 (Kidon N-M, merged 7724cba6; the user, 19 Nov: "I said search for IAF terms and if not fallback to NATO"); the skill
