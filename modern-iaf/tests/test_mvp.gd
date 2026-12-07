@@ -40,6 +40,10 @@ const LOOK_M := 12.0
 const ROTATE_KT := {"f16i": 155.0, "f16": 140.0, "f35i": 160.0}
 const CLIMB_PITCH := 15.0
 const ROTATE_PITCH := 12.0
+## How far ahead (s) the rotation's pull looks at the pitch rate to ease off in time, and over how many degrees below
+## the rotation's pitch it eases from full to none (past it, up to half the pull nose down).
+const ROTATE_LEAD := 0.4
+const ROTATE_EASE_DEG := 4.0
 const MIL_THROTTLE := 0.74  # military power (test_card_landing.gd MIL)
 
 var out := ""
@@ -1321,6 +1325,8 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 		return tv.addon.result.is_empty() or tv.addon.result.get("pass", false) and fast_aoa.size() < 60
 	var continued := false
 	var scale := Engine.time_scale
+	var last_pitch := 0.0
+	var last_t := t0
 	while tv._sim_time - t0 < 120.0:
 		# The pass's panel waits for the radio's queued speech, which plays in real time (about 11 s): the wait for it
 		# runs on the real clock, or a real window's fast clock spends the 120 s before the panel comes.
@@ -1350,9 +1356,12 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 		if st.on_ground:
 			resettled = resettled or lift_kt >= 0.0
 			_drive_roll(tv, _bearing_err(tv, lineup + dir * (along + 300.0)))
-			# The pull held to the rotation's pitch (the reference's 12°, sixdof.rs take_off_at): no over-rotation.
-			var pull: bool = float(st.speed_kt) > rotate_at and float(st.pitch) < ROTATE_PITCH
-			tv.scripted_stick = Vector2(0, rotate_stick if pull else 0.0)
+			# The pull held to the rotation's pitch (the reference's 12°, sixdof.rs take_off_at), eased by where the
+			# pitch rate takes the nose in ROTATE_LEAD s: a firm pull's rate carries it past the tail strike's 15°
+			# (airframe.json tail_strike) when the stick is let go only at 12°.
+			var rate := (float(st.pitch) - last_pitch) / maxf(tv._sim_time - last_t, 0.001)
+			var ease := clampf((ROTATE_PITCH - float(st.pitch) - rate * ROTATE_LEAD) / ROTATE_EASE_DEG, -0.5, 1.0)
+			tv.scripted_stick = Vector2(0, rotate_stick * ease if float(st.speed_kt) > rotate_at else 0.0)
 		else:
 			if gear_at == INF:
 				gear_at = tv._sim_time + 2.0
@@ -1363,9 +1372,13 @@ func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
 			if tv._sim_time - gear_up_at > 1.0 and tv._sim_time - gear_up_at < 8.0:
 				least_vs = minf(least_vs, float(st.vs_fpm))
 			tv.scripted_rudder = 0.0
-			var pitch_cmd := clampf((CLIMB_PITCH - float(st.pitch)) * 0.1, -0.3, 0.5)
+			# The rotation's pitch until the gear is up, clear of the runway; then the climb's.
+			var aim := ROTATE_PITCH if gear_up_at == INF else CLIMB_PITCH
+			var pitch_cmd := clampf((aim - float(st.pitch)) * 0.1, -0.3, 0.5)
 			var roll_cmd := clampf((clampf(herr * 2.0, -15.0, 15.0) - float(st.roll)) * 0.03, -0.5, 0.5)
 			tv.scripted_stick = Vector2(roll_cmd, pitch_cmd)
+		last_pitch = float(st.pitch)
+		last_t = tv._sim_time
 		await process_frame
 	Engine.time_scale = scale
 	check(

@@ -164,10 +164,14 @@ func _f16() -> void:
 	flags[5] = false
 	flags[11] = false
 	check(not c3d._lamp_on("ar_rdy"), "AR RDY dark")
-	c3d.switches[c3d.AIR_REFUEL] = 1.0
+	# The switch is the door's (command 296, cockpit3d_controls.gd air_refuel): moved as a click moves it.
+	var ar := _rec(c3d, "SW_AIR_REFUEL")
+	c3d.clickable.put(ar, 1.0)
 	await frames(2)
-	check(c3d._lamp_on("ar_rdy"), "AIR REFUEL open: AR RDY lit")
-	c3d.switches[c3d.AIR_REFUEL] = 0.0
+	check(tv.refuel_door and c3d._lamp_on("ar_rdy"), "AIR REFUEL open: the door open, AR RDY lit")
+	c3d.clickable.put(ar, 0.0)
+	await frames(2)
+	check(not tv.refuel_door and not c3d._lamp_on("ar_rdy"), "AIR REFUEL closed: the door shut, AR RDY dark")
 	# The card's speed brake check: cycled, then closed.
 	var card = tv.addon.card
 	check(not card.holds({"speedbrake": "cycled"}, {}), "speed brakes never opened: not cycled")
