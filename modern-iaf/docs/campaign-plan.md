@@ -990,6 +990,23 @@ Missing:
 5. **A mission goal on leakers** and the grading above (the debrief's count of threats by fate).
 6. **The engagement zones** on the maps and the call (§16.7).
 
+**Built (7 December 2026, [../../docs/ai.md](../../docs/ai.md) §28):** the mission `great_drone_night` (menu id 2101,
+category `campaign`) with its `raid` block ([data-formats.md](data-formats.md) §5): the waves of the script
+page as mission data (13: the script's salvo 3c split into 3c and 3d) (items 1–3), the leaker goal with the debrief's count by fate and the logbook entry (item 5),
+the AWACS's calls with the leakers and the south group sent to the element (item 4's calls), and the zones' call and
+graded time (item 6's call). Nothing hits Israel: the last layer brings down what the batteries miss. The drone is
+כטב"ם across the game ([research/radio-terms.md](research/radio-terms.md), the ninth search). The script's four
+internal AIM-120s are two in the bays and two on the inboard wing stations: the unit record gives the AIM-120 only the
+bays' inboard stations. **The scripted Arrow 3 miss** (the script's salvo 3c, its fourth missile) is wave 3d: one Kheibar Shekan aimed
+11 km east of Nevatim, inside Arrow 3's and David's Sling's areas and outside Arrow 2's and Iron Dome's, shown only
+its last 75 s, so Arrow 3 tracks it late, near its 100 km floor. Both Arrow 3s miss; once they end, David's Sling
+fires at it about 55 km up and brings it down at about 11 km (`crates/iaf-ai/tests/batteries.rs`, which holds the
+beat for a show time 3 s either side). David's Sling is fired at a ballistic missile up to 55 km high so that the
+Stunner meets it under its 15 km ceiling (§15.1); the battery stands 10 km north of Nevatim. **Not
+started:** the zones drawn on the briefing map, the DED and
+the moving map; an AI-led flight's own CAP orbit (the player leads the prologue's flight); the pilot's own "airborne"
+and "on patrol" calls.
+
 ### 13.4 From the prologue to Epic Fury's day 1
 
 The prologue is the campaign's first mission (the user, 6 December 2026), flown before day 1. It carries no state
@@ -1344,14 +1361,14 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    (`campaign_page.gd` `mission_for`): the campaign's mission when it exists, else the jet's Scramble start as a
    stand-in, and the prologue the F-35I's; with the stand-in the flight's return counts as flown and the day is
    resolved by numbers, the player's package too (there is no mission end to reach). "Quit does not count" (§7.4)
-   applies from phase 6.
+   applies from phase 6; the prologue has its end and applies it now (§13.3).
 3. **The prologue, 13 April 2024** (§13; needs no terrain beyond today's box), in this order:
    - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
      goal (§13.3);
    - the ballistic flight, the friendly batteries and the interceptor records (§16.4);
    - our own models (§16.2; the downloaded seven and ours are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
      sounds (§16.5) and the danger (§16.7);
-   - the mission itself, as Epic Fury's first mission.
+   - the mission itself, as Epic Fury's first mission (built 7 December 2026, §13.3).
 4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data.
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3).

@@ -291,7 +291,7 @@ pub fn task_due(airborne_s: f64, since_s: f64) -> bool {
 
 /// A distance in the task call (m → nautical miles, truncated): 1 to 10 as they are, then down to fives to 50, then
 /// to tens up to 90 (voices.json's MILESnn particles; the contact calls stop at 35, fctrl.rs).
-fn task_miles(dist: f64) -> i32 {
+pub fn task_miles(dist: f64) -> i32 {
     let m = (dist / 1852.0) as i32;
     match m {
         ..=1 => 1,

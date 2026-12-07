@@ -8,6 +8,18 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the radar's feed, the missiles' updates, the smoke's points (written into the meshes in place), the drones' step.
   The picture's CPU: build PC 3.41 → 2.08 ms; the Iris Xe figure is owed (7.72 ms before). Open: under §16.6's 1 ms on the Iris Xe needs the
   mission's entities kept in Rust (not started).
+- **The prologue flies: The Great Drone Night (2026-12-07, the user on the campaign tree: "I am ok with that, lets
+  getting it started"; [campaign-plan.md](campaign-plan.md) §13.3; [../../docs/ai.md](../../docs/ai.md) §28):** the
+  Campaign card's Start, with or without the Epic Fury map, and `./start-modern-iaf -- --mission 2101` fly it: Kidon 1,
+  four F-35Is on Nevatim's runway at 00:00 on 14 April 2024, engines running. The flow is Rust
+  (`crates/iaf-ai/src/raid.rs`): the Shahed-136, Shahed-238, cruise and ballistic waves on time, the Yemen drones with
+  the element sent after them, Israel's five batteries, the Eitam's calls in English and Hebrew (scramble, picture,
+  groups, leakers, the ballistic warning and its end, the zones, picture clean), the last layer so nothing hits
+  Israel, and the end when the jet stops on the ground or is lost. Its debrief (the goal: nothing through the sector;
+  kills by type and by whom, the ballistic missiles by layer, the flight landed, the time in a zone) is logged in the
+  pilot log, the prologue counts as flown and day 1 is next; a quit from the pause menu is not flown. A raid needs an
+  air-to-air store aboard (the one load rule). The drone is כטב"ם across the game. `test_prologue.gd`; Rust tests in
+  `raid.rs` (both crates) and `batteries.rs`. Open: the zones on the maps, an AI-led flight's own CAP orbit.
 - **Ballistic missiles and Israel's batteries (2026-12-07, the user, 6 Dec: "there is a great value in seen the
   missles fly in both ways"; [campaign-plan.md](campaign-plan.md) §16.4; [../../docs/ai.md](../../docs/ai.md)
   §27):** an Emad, Ghadr-1 or Kheibar Shekan comes down its arc from some 230 km up onto its aim point
@@ -15,8 +27,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`drones.gd`). Arrow 3, Arrow 2, David's Sling and Iron Dome batteries stand on our side (`air_defence.gd
   spawn_battery`): each takes only the threats aimed into its defended areas, launches two interceptors straight up,
   and leaves to the others a threat they already fly at. The interceptors fly the physical missile and bring the
-  threats down through the existing damage path; they never fly at the player. Each is drawn as its own model. A dev hook: no mission places them yet (the prologue
-  will). `crates/iaf-ai/tests/batteries.rs`, `modern-iaf/tests/test_batteries.gd`; the cost:
+  threats down through the existing damage path; they never fly at the player. Each is drawn as its own model. The prologue places them. `crates/iaf-ai/tests/batteries.rs`, `modern-iaf/tests/test_batteries.gd`; the cost:
   `modern-iaf/tests/_air_defence_bench_shot.gd`.
 - **The campaign screens and the war by numbers (2026-12-07, the user: "3. ok"; [campaign-plan.md](campaign-plan.md)
   §11, §17 phases 1–2; [front-end.md](front-end.md) §2.3):** the Missions screen's Campaign card opens the Campaign
@@ -27,8 +38,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Epic Fury map the card says "Map needed", the panel says why in one line and Open Setup ticks the map's row. The
   war is `crates/iaf-campaign` (the record, the state, the planner, the resolver, the goals; 40 days resolved
   headless) through `IafCampaign`, saved per pilot in the pilot log's `campaigns` table. **Stand-in until phase 6:**
-  a flight flies the jet's Scramble start (the prologue the F-35I's) and its return counts as flown, the player's
-  package resolved by numbers too.
+  a day's flight flies the jet's Scramble start and its return counts as flown, the player's package resolved by
+  numbers too; the prologue flies its own mission.
 - **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their

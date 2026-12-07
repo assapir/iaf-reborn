@@ -282,8 +282,11 @@ and A168; `menu/campaign_page.gd`, the war's rules in `crates/iaf-campaign` thro
   load, the route's length, the tanker, the threats (a mobile site's last day seen) and the jets ready, and the
   refusal line in amber when the flight cannot fly. The footer: Back, Briefing and Fly.
 - **The flight:** Briefing opens the flight's briefing (Arming inside it); Fly flies it. Until the campaign writes its
-  missions (campaign-plan.md §17 phase 6) a flight flies the jet's Scramble start as a stand-in, and the prologue the
-  F-35I's; the flight's return counts as flown and the day is resolved by numbers (`CampaignPage.returned`).
+  missions (campaign-plan.md §17 phase 6) a day's flight flies the jet's Scramble start as a stand-in; its return
+  counts as flown and the day is resolved by numbers (`CampaignPage.returned`). The prologue flies its own mission
+  (The Great Drone Night, docs/ai.md §28): flown to its end (landed, or the jet lost) its debrief opens and day 1 is
+  next, the debrief's Back opens the Campaign screen; left from the pause menu it is not flown. Its debrief's band
+  reads Debrief · Campaign (תחקיר · מערכה; a training sortie's reads Debrief · Training).
 - **The day's results:** the packages' targets with their results (Destroyed, Damaged, Missed; "3 of 4", "moved before
   TOT"), the picked flight's row marked; the enemy's day (the salvos at Israel, the sites repaired, the moves; "—"
   when none); the side panel: the day's targets on a small map, our losses, the home front's damage and the intercept

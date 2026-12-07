@@ -1540,8 +1540,8 @@ func need_text(a: Dictionary) -> String:
 	if un.is_empty():
 		return ""
 	var u: Dictionary = un[0]
-	if str(u.need) == "ground":  # the lesson's ground kills (briefing::mission_arming)
-		return s("need_ground") % short_store(str(u.store))
+	if str(u.need) in ["ground", "air"]:  # a lesson's ground kills, a raid's air-to-air load (briefing::mission_arming)
+		return s("need_" + str(u.need)) % short_store(str(u.store))
 	var w := short_store(str(u.weapon))
 	var giver := short_store(str(u.store)) if u.get("store") != null else ""
 	return s("need_" + str(u.need)) % [w, giver]
@@ -3043,6 +3043,9 @@ func _page_debrief() -> void:
 ## Back to missions: the list of the flown mission's section (its category) with the jet flown picked.
 func back_to_missions(m: Dictionary) -> void:
 	_to_section(m)
+	if section == "campaign":
+		show_page("campaign")  # the prologue's debrief: back to the Campaign screen
+		return
 	var lo := lesson_of(m)
 	if not lo.is_empty():
 		phase_i = int(lo.phase)  # a lesson's: its phase's lessons

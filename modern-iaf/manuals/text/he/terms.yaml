@@ -37,7 +37,7 @@
 - {en: flares, he: נורים, from: game}
 - {en: jammer, he: משבש, from: game}
 - {en: radar, he: מכ"ם, from: game, not: [ראדאר, רדאר]}
-- {en: drone, he: מל"ט, from: game, not: [רחפן]}
+- {en: drone, he: כטב"ם, from: field, not: [רחפן, מל"ט]}
 - {en: weapons range, he: מטווח, from: game}
 - {en: time over target (TOT), he: 'זמ"מ (זמן מעל מטרה)', from: field}
 - {en: cockpit, he: תא הטייס, from: game, not: [קוקפיט]}

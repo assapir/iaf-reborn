@@ -646,32 +646,38 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
 }
 
 /// [`arming`] for the readable mission `mission` (null: none): a lesson that counts ground kills (its `training`'s
-/// `ground_kills`) needs that many air-to-ground stores aboard (the inventory's group "ground"); fewer adds the unmet
-/// need {weapon: null, need: "ground", store, station} (store: the inventory's first ground store that needs nothing
-/// else) and blocks the load. Every screen and the flight call ask this one rule (weapons.md §7.1; the user,
-/// 2026-11-18: a saved load with no bombs flew the range lesson).
+/// `ground_kills`) needs that many air-to-ground stores aboard (the inventory's group "ground"), a raid (its `raid`,
+/// docs/ai.md §28) an air-to-air store (group "air"); fewer adds the unmet need {weapon: null, need: "ground" or
+/// "air", store, station} (store: the inventory's first store of the group that needs nothing else) and blocks the
+/// load. Every screen and the flight call ask this one rule (weapons.md §7.1; the user, 2026-11-18: a saved load with
+/// no bombs flew the range lesson).
 pub fn mission_arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout, mission: &Value) -> Value {
     let mut a = arming(unit, weapons, lo);
-    let want = mission["training"]["ground_kills"].as_u64().unwrap_or(0);
-    let inv: Vec<Value> = a["inventory"].as_array().cloned().unwrap_or_default();
-    let ground = || inv.iter().filter(|e| e["group"] == "ground");
-    if ground().map(|e| e["used"].as_u64().unwrap_or(0)).sum::<u64>() >= want {
-        return a;
+    let wants = [
+        ("ground", mission["training"]["ground_kills"].as_u64().unwrap_or(0)),
+        ("air", u64::from(!mission["raid"].is_null())),
+    ];
+    for (group, want) in wants {
+        let inv: Vec<Value> = a["inventory"].as_array().cloned().unwrap_or_default();
+        let of = || inv.iter().filter(|e| e["group"] == group);
+        if of().map(|e| e["used"].as_u64().unwrap_or(0)).sum::<u64>() >= want {
+            continue;
+        }
+        let free = |e: &&Value| -> bool {
+            let r = e["id"].as_str().and_then(|id| std::fs::read(weapons.join(format!("{id}.json"))).ok());
+            let r: Value = r.and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+            r["needs"].as_array().is_none_or(Vec::is_empty)
+        };
+        let store = of().find(free).and_then(|e| e["id"].as_str());
+        let station = store.and_then(|s| {
+            loadout::stations(unit).into_iter().find(|&st| loadout::allowed(unit, st).iter().any(|x| x.0 == s))
+        });
+        let need = json!({"weapon": null, "need": group, "store": store, "station": station});
+        if let Some(u) = a["unmet"].as_array_mut() {
+            u.push(need);
+        }
+        a["blocked"] = json!(true);
     }
-    let free = |e: &&Value| -> bool {
-        let r = e["id"].as_str().and_then(|id| std::fs::read(weapons.join(format!("{id}.json"))).ok());
-        let r: Value = r.and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        r["needs"].as_array().is_none_or(Vec::is_empty)
-    };
-    let store = ground().find(free).and_then(|e| e["id"].as_str());
-    let station = store.and_then(|s| {
-        loadout::stations(unit).into_iter().find(|&st| loadout::allowed(unit, st).iter().any(|x| x.0 == s))
-    });
-    let need = json!({"weapon": null, "need": "ground", "store": store, "station": station});
-    if let Some(u) = a["unmet"].as_array_mut() {
-        u.push(need);
-    }
-    a["blocked"] = json!(true);
     a
 }
 

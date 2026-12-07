@@ -71,10 +71,26 @@ func run() -> void:
 		await frames(2)
 		check(fe.page == "mission" and fe.section == "campaign", "%s: Start opens the prologue's briefing" % lang)
 		check(s.sim_jet == "f35i", "%s: the prologue's F-35I" % lang)
-		# The flight's return (Fly → the flight → the front end).
+		# The flight's return (Fly → the flight → the front end): left from the pause menu (no sortie) it is not flown;
+		# flown to its end (its sortie logged, raid.gd) its debrief opens, then Back to the Campaign screen, day 1 next.
 		campaign_page.pending = "prologue"
 		campaign_page.flying()
 		campaign_page.returned(fe)
+		await frames(2)
+		check(
+			fe.page == "campaign" and fe.find_child("Continue", true, false).text == ("התחלה" if he else "Start"),
+			"%s: a quit is not flown (Start again)" % lang
+		)
+		var rec := {
+			"mission": "great_drone_night", "pass": true, "kind": "raid", "items": [], "checks": [], "reasons": []
+		}
+		s.flown_sortie = IafPilotLog.log_sortie(s.records_db(), s.pilot(), 2101, JSON.stringify(rec))
+		campaign_page.pending = "prologue"
+		campaign_page.flying()
+		campaign_page.returned(fe)
+		await frames(2)
+		check(fe.page == "debrief", "%s: the prologue's debrief" % lang)
+		fe.find_child("BackMissions", true, false).pressed.emit()
 		await frames(2)
 		check(fe.page == "campaign" and _has(fe, "יום 1 מתוך 40" if he else "Day 1 of 40"), "%s: day 1 next" % lang)
 		go = fe.find_child("Continue", true, false)

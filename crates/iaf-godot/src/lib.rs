@@ -36,6 +36,7 @@ mod nvg;
 mod pcd;
 mod pilot_log;
 mod radar;
+mod raid;
 mod real_hud;
 mod release;
 mod roads;

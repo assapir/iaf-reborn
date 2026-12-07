@@ -1022,7 +1022,17 @@ pub fn compile_mission(
     // The wingmen at a parking start stand on the unit's next spots, Kidon 1-2..1-4 in the base file's order.
     let mut wings = vec![];
     let [x, y, h] = match start["at"].as_str() {
-        Some("runway") => runway_start(base, start["runway"].as_str().unwrap_or("")).with_context(|| f.name.clone())?,
+        Some("runway") => {
+            let [x, y, h] =
+                runway_start(base, start["runway"].as_str().unwrap_or("")).with_context(|| f.name.clone())?;
+            // A three- or four-ship lines up in pairs behind the lead, as Scramble's runway start.
+            let n = start["count"].as_u64().unwrap_or(1) as usize;
+            if n > 2 {
+                let at = iaf_ai::free_combat::runway_start(iaf_flight::Vec3::new(x, y, 0.0), h, n);
+                wings = at[1..].iter().map(|w| json!([w[0].round(), w[1].round(), w[2].round()])).collect();
+            }
+            [x, y, h]
+        }
         // A parking start without its own place takes the base's spot for its unit (data/airbases, §10).
         Some("parking") if start["lat"].is_null() => {
             let unit = start["unit"].as_str().unwrap_or("");
@@ -1081,12 +1091,13 @@ pub fn compile_mission(
         }
         Ok(out)
     };
-    // Kidon 1 flies one to four jets: a pair anywhere, a three- or four-ship from the unit's parking spots (ai-plan.md F1).
+    // Kidon 1 flies one to four jets: a pair anywhere, a three- or four-ship from the unit's parking spots (ai-plan.md F1)
+    // or lined up on a runway.
     let count = start["count"].as_i64().unwrap_or(1);
     ensure!((1..=4).contains(&count), "{}: start.count {count}: Kidon 1 flies 1 to 4 jets", f.name);
     ensure!(
         count <= 2 || count as usize <= 1 + wings.len(),
-        "{}: start.count {count} needs a \"parking\" start with {count} of {}'s spots for its unit (Kidon 1-2..1-4 on the next)",
+        "{}: start.count {count} needs a \"runway\" start or a \"parking\" start with {count} of {}'s spots for its unit (Kidon 1-2..1-4 on the next)",
         f.name,
         base.name_en
     );
@@ -1216,6 +1227,10 @@ pub fn compile_mission(
     }
     if let Some(a) = aggressor(f, db)? {
         m["sim"]["aggressor"] = a;
+    }
+    // A raid's flow (crate::raid, docs/ai.md §28): its waves, border, zones and batteries in world metres.
+    if !f.v["raid"].is_null() {
+        m["sim"]["raid"] = crate::raid::compile(&f.v["raid"], &f.name)?;
     }
     Ok(m)
 }
@@ -2419,7 +2434,8 @@ mod tests {
         assert!(compile_mission(&f, &db, &bases, &mut |_, _| None).unwrap_err().to_string().contains("1 to 4"));
         let mut f = ramon(json!({}));
         (f.v["start"]["at"], f.v["start"]["runway"], f.v["start"]["count"]) = (json!("runway"), json!("25R"), json!(3));
-        assert!(compile_mission(&f, &db, &bases, &mut |_, _| None).unwrap_err().to_string().contains("\"parking\""));
+        let m = compile_mission(&f, &db, &bases, &mut |_, _| None).unwrap();
+        assert_eq!(mission_edit::spawned(&m).count(), 3, "a runway three-ship lines up in pairs");
         let spec = json!({"type": 1, "count": 4, "slot_x": 1000.0, "slot_y": 1000.0, "alt": 0.0, "heading": 0.0});
         let pair = mission_edit::set_flight(mission_edit::blank(skeleton()), 1, &spec);
         assert_eq!(mission_edit::spawned(&pair).count(), 2, "the mission editor's flight is a pair");

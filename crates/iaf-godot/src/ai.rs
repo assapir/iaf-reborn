@@ -302,6 +302,13 @@ impl IafAi {
         self.flight.free(now, to.clamp(0, 5) as u8, to_enu(at)).map_or(-1, i64::from)
     }
 
+    /// The AWACS's tasking of `to` (as weapons_free's) on the bandits round the scene position `at`, at any distance
+    /// from the flight lead (a raid's south group, docs/ai.md §28). 1, 0, -1 as weapons_free.
+    #[func]
+    fn awacs_free(&mut self, now: f64, to: i64, at: Vector3) -> i64 {
+        self.flight.awacs_free(now, to.clamp(0, 5) as u8, to_enu(at)).map_or(-1, i64::from)
+    }
+
     /// Jet `number` (the player's) shot at a bandit: an element lead's shot clears its wingman holding in a sort.
     #[func]
     fn fired(&mut self, number: i64) {

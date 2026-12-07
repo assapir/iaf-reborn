@@ -122,9 +122,11 @@ static func flying() -> void:
 	Settings.campaign_flight = {"id": id, "what": pending}
 
 
-## A campaign flight came back (front_end _ready): the prologue marks day 1 next and opens the Campaign screen; a day's
-## flight counts as flown and opens the day's results (with the stand-in every return counts: there is no mission
-## end to reach, campaign-plan.md §7.4). False when the last flight was not the campaign's.
+## A campaign flight came back (front_end _ready): the prologue flown to its end (its sortie logged: landed or lost,
+## raid.gd) marks day 1 next and opens its debrief, whose Back opens the Campaign screen; a prologue left from the
+## pause menu is not flown (campaign-plan.md §7.4) and opens the Campaign screen. A day's flight counts as flown and
+## opens the day's results (with the stand-in every return counts: there is no mission end to reach). False when the
+## last flight was not the campaign's.
 static func returned(fe: Control) -> bool:
 	var cf: Dictionary = Settings.campaign_flight
 	if cf.is_empty():
@@ -132,7 +134,12 @@ static func returned(fe: Control) -> bool:
 	Settings.campaign_flight = {}
 	id = str(cf.get("id", id))
 	if cf.get("what") == "prologue":
-		IafCampaign.prologue_flown(_db(), Settings.pilot(), id)
+		var sortie := Settings.flown_sortie
+		Settings.flown_sortie = 0
+		if sortie > 0:
+			IafCampaign.prologue_flown(_db(), Settings.pilot(), id)
+			if fe.open_debrief(sortie):
+				return true
 		fe.show_page("campaign")
 	else:
 		IafCampaign.flown(_db(), Settings.pilot(), id)

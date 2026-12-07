@@ -1,0 +1,545 @@
+{
+  "category": "campaign",
+  "time": "00:00",
+  "date": "2024-04-14",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "loadout": {
+    "3": "aim-120",
+    "5": "aim-120",
+    "7": "aim-120",
+    "9": "aim-120"
+  },
+  "start": {
+    "unit": "f35i",
+    "base": "Nevatim",
+    "at": "runway",
+    "runway": "26L",
+    "elevation_m": 405,
+    "count": 4,
+    "pairs": true,
+    "task": "cap"
+  },
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "raid": {
+    "station": {
+      "lat": 31.5,
+      "lon": 36.2
+    },
+    "home": {
+      "lat": 31.2083,
+      "lon": 35.0123
+    },
+    "border": [
+      [
+        32.68,
+        35.58
+      ],
+      [
+        32.2,
+        35.55
+      ],
+      [
+        31.77,
+        35.55
+      ],
+      [
+        31.5,
+        35.48
+      ],
+      [
+        31.1,
+        35.43
+      ],
+      [
+        30.8,
+        35.3
+      ],
+      [
+        30.5,
+        35.17
+      ],
+      [
+        30.0,
+        35.08
+      ],
+      [
+        29.55,
+        34.98
+      ]
+    ],
+    "ballistic_call_s": 1980,
+    "last_layer_m": 5000,
+    "last_layer_alt_m": 3000,
+    "batteries": [
+      {
+        "kind": "arrow3",
+        "lat": 31.92,
+        "lon": 34.7,
+        "heading": 110,
+        "defends": [
+          {
+            "lat": 31.2083,
+            "lon": 35.0123,
+            "r_m": 15000
+          }
+        ]
+      },
+      {
+        "kind": "arrow2",
+        "lat": 31.88,
+        "lon": 34.72,
+        "heading": 110,
+        "defends": [
+          {
+            "lat": 31.2083,
+            "lon": 35.0123,
+            "r_m": 8000
+          }
+        ]
+      },
+      {
+        "kind": "davids_sling",
+        "lat": 31.3,
+        "lon": 35.03,
+        "heading": 90,
+        "defends": [
+          {
+            "lat": 31.2083,
+            "lon": 35.0123,
+            "r_m": 15000
+          },
+          {
+            "lat": 30.7761,
+            "lon": 34.6667,
+            "r_m": 15000
+          }
+        ]
+      },
+      {
+        "kind": "iron_dome",
+        "lat": 31.23,
+        "lon": 35.03,
+        "heading": 90,
+        "defends": [
+          {
+            "lat": 31.2083,
+            "lon": 35.0123,
+            "r_m": 10000
+          }
+        ]
+      },
+      {
+        "kind": "iron_dome",
+        "lat": 30.79,
+        "lon": 34.69,
+        "heading": 90,
+        "defends": [
+          {
+            "lat": 30.7761,
+            "lon": 34.6667,
+            "r_m": 10000
+          }
+        ]
+      }
+    ],
+    "zones": [
+      {
+        "system": "davids_sling",
+        "lat": 31.2083,
+        "lon": 35.0123,
+        "r_m": 20000,
+        "floor_m": 0,
+        "from_s": 1980,
+        "to_s": 2880
+      },
+      {
+        "system": "arrow",
+        "lat": 31.2083,
+        "lon": 35.0123,
+        "r_m": 40000,
+        "floor_m": 0,
+        "from_s": 1980,
+        "to_s": 2880
+      }
+    ],
+    "waves": [
+      {
+        "id": "1a",
+        "at_s": 0,
+        "unit": "SHAHED-136",
+        "count": 6,
+        "interval_s": 20,
+        "route": [
+          [
+            31.55,
+            36.5
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "call": [
+          "AWX_LOW",
+          "AWX_DRONES"
+        ],
+        "target": "nevatim",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "1b",
+        "at_s": 0,
+        "unit": "SHAHED-136",
+        "count": 5,
+        "interval_s": 20,
+        "route": [
+          [
+            31.0,
+            36.8
+          ],
+          [
+            30.7761,
+            34.6667
+          ]
+        ],
+        "call": [
+          "AWX_LOW",
+          "AWX_DRONES"
+        ],
+        "target": "ramon",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "1c",
+        "at_s": 300,
+        "unit": "SHAHED-136",
+        "count": 5,
+        "interval_s": 20,
+        "route": [
+          [
+            31.6,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "call": [
+          "AWX_LOW",
+          "AWX_DRONES"
+        ],
+        "target": "nevatim",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "1d",
+        "at_s": 600,
+        "unit": "SHAHED-136",
+        "count": 4,
+        "interval_s": 20,
+        "route": [
+          [
+            30.6,
+            36.8
+          ],
+          [
+            30.7761,
+            34.6667
+          ]
+        ],
+        "call": [
+          "AWX_LOW",
+          "AWX_DRONES"
+        ],
+        "target": "ramon",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "S",
+        "at_s": 480,
+        "unit": "SHAHED-136",
+        "count": 3,
+        "interval_s": 20,
+        "route": [
+          [
+            29.4,
+            35.02
+          ],
+          [
+            30.2,
+            35.25
+          ],
+          [
+            30.6,
+            35.3
+          ],
+          [
+            30.7761,
+            34.6667
+          ]
+        ],
+        "call": [
+          "AWX_LOW",
+          "AWX_DRONES"
+        ],
+        "target": "ramon",
+        "layer": "iron_dome",
+        "south": true
+      },
+      {
+        "id": "2a",
+        "at_s": 1080,
+        "unit": "SHAHED-238",
+        "count": 3,
+        "interval_s": 20,
+        "route": [
+          [
+            31.4,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "call": [
+          "AWX_LOW_FAST",
+          "AWX_JET_DRONES"
+        ],
+        "target": "nevatim",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "2b",
+        "at_s": 1320,
+        "unit": "PAVEH",
+        "count": 2,
+        "interval_s": 20,
+        "route": [
+          [
+            31.2,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "call": [
+          "AWX_VERY_LOW_FAST",
+          "AWX_CRUISE"
+        ],
+        "target": "nevatim",
+        "layer": "davids_sling"
+      },
+      {
+        "id": "2c",
+        "at_s": 1560,
+        "unit": "SHAHED-238",
+        "count": 3,
+        "interval_s": 20,
+        "route": [
+          [
+            31.9,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "call": [
+          "AWX_LOW_FAST",
+          "AWX_JET_DRONES"
+        ],
+        "target": "nevatim",
+        "layer": "iron_dome"
+      },
+      {
+        "id": "2d",
+        "at_s": 1800,
+        "unit": "PAVEH",
+        "count": 2,
+        "interval_s": 20,
+        "route": [
+          [
+            30.8,
+            36.8
+          ],
+          [
+            30.7761,
+            34.6667
+          ]
+        ],
+        "call": [
+          "AWX_VERY_LOW_FAST",
+          "AWX_CRUISE"
+        ],
+        "target": "ramon",
+        "layer": "davids_sling"
+      },
+      {
+        "id": "3a",
+        "at_s": 2100,
+        "unit": "EMAD",
+        "aims": [
+          [
+            31.2083,
+            35.0123
+          ],
+          [
+            31.212,
+            35.006
+          ],
+          [
+            31.204,
+            35.019
+          ],
+          [
+            31.215,
+            35.02
+          ]
+        ],
+        "interval_s": 20,
+        "from_deg": 80,
+        "show_s": 240,
+        "target": "nevatim",
+        "layer": "arrow3"
+      },
+      {
+        "id": "3b",
+        "at_s": 2340,
+        "unit": "GHADR-1",
+        "aims": [
+          [
+            31.2083,
+            35.0123
+          ],
+          [
+            31.212,
+            35.006
+          ],
+          [
+            31.204,
+            35.019
+          ],
+          [
+            31.215,
+            35.02
+          ]
+        ],
+        "interval_s": 20,
+        "from_deg": 80,
+        "show_s": 240,
+        "target": "nevatim",
+        "layer": "arrow2"
+      },
+      {
+        "id": "3c",
+        "at_s": 2580,
+        "unit": "KHEIBAR SHEKAN",
+        "aims": [
+          [
+            31.2083,
+            35.0123
+          ],
+          [
+            31.212,
+            35.006
+          ],
+          [
+            31.204,
+            35.019
+          ]
+        ],
+        "interval_s": 20,
+        "from_deg": 80,
+        "show_s": 240,
+        "target": "nevatim",
+        "layer": "arrow3"
+      },
+      {
+        "id": "3d",
+        "at_s": 2805,
+        "unit": "KHEIBAR SHEKAN",
+        "aims": [
+          [
+            31.2083,
+            35.1278
+          ]
+        ],
+        "interval_s": 20,
+        "from_deg": 80,
+        "show_s": 75,
+        "target": "nevatim",
+        "layer": "davids_sling"
+      }
+    ]
+  },
+  "sources": {
+    "time": "inferred",
+    "date": "wiki-apr24",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "raid": "inferred",
+    "raid.waves": "inferred",
+    "raid.border": "inferred",
+    "raid.batteries": "inferred",
+    "raid.zones": "inferred",
+    "loadout": "inferred"
+  },
+  "notes": {
+    "category": "the Epic Fury campaign's first mission (modern-iaf/docs/campaign-plan.md §13; the user, 6 December 2026): off the Missions lists, flown from the Campaign card's Start or --mission",
+    "time": "00:00 on 14 April 2024, the drone wave at the border under the setting crescent (campaign-plan.md §13.2)",
+    "start": "Kidon 1, four F-35Is, scrambled from Nevatim (the user: \"F-35I, Nevatim scramble\"): lined up on runway 26L in pairs with the engines running (start.at \"runway\", as Scramble's runway start); task cap: the flight's patrol (flights.rs TASKS)",
+    "loadout": "four AIM-120: two in the bays (5 / 7, the only bay stations the unit record gives the AIM-120) and two on the inboard wing stations (3 / 9); the gun. The script's four internal AIM-120 is not on the record's stations",
+    "raid": "the waves, their times and counts are the mission's share of the night, compressed from about five hours to one (campaign-plan.md §13.2; the script page of 7 December 2026); the routes from the theatre's east edge (36.8° E) to Nevatim and Ramon, the Yemen drones up the Jordanian side of the Arava; Israel's border with Jordan from the map, within about 2 km; the batteries' places and areas ours (their real places are not public); the zones over Nevatim during the ballistic waves; wave 3d is the script's fourth Kheibar Shekan of salvo 3c, shown late so Arrow 3 misses it and David's Sling brings it down (campaign-plan.md §13.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "wiki-apr24": "Wikipedia, \"April 2024 Iranian strikes on Israel\", https://en.wikipedia.org/wiki/April_2024_Iranian_strikes_on_Israel"
+  },
+  "id": "great_drone_night",
+  "menu_id": 2101,
+  "title": {
+    "en": "The Great Drone Night",
+    "he": "ליל הכטב\"מים הגדול"
+  },
+  "briefing": {
+    "purpose": {
+      "en": "13–14 April 2024. Iran has launched drones, cruise missiles and ballistic missiles at Israel; the drones have been flying for hours over Iraq and Jordan. Scramble from Nevatim, patrol east of the Dead Sea and intercept every drone and cruise missile before it reaches Israel. Arrow takes the ballistic missiles: stay out of the interception zones.",
+      "he": "13–14 באפריל 2024. איראן שיגרה לעבר ישראל כטב\"מים, טילי שיוט וטילים בליסטיים; הכטב\"מים בדרך כבר שעות, מעל עיראק וירדן. הזנקה מנבטים, פטרול ממזרח לים המלח ויירוט כל כטב\"ם וטיל שיוט לפני שיגיעו לישראל. חץ מיירט את הטילים הבליסטיים: להישאר מחוץ לאזורי היירוט."
+    },
+    "how": [
+      {
+        "at": "start",
+        "en": "Kidon 1, four F-35Is in two pairs, on the runway with the engines running. Take off; the wingmen roll in pairs. Eitam gives the station and calls each group: bearing, range, height.",
+        "he": "כידון 1, רביעיית אדיר בשני זוגות, על המסלול עם מנועים פועלים. להמריא; המספרים ממריאים בזוגות. עיטם מוסר את נקודת הפטרול וקורא כל מבנה: אזימוט, טווח, גובה."
+      },
+      {
+        "at": "start",
+        "en": "The drones fly low and slow: meet them head on, where the radar sees them; the targeting pod finds them by their heat. Give the wingmen the sort or weapons free. A drone at 50 m/s is a gun target.",
+        "he": "הכטב\"מים טסים נמוך ולאט: לפגוש אותם חזיתית, שם המכ\"ם רואה אותם; הפוד מוצא אותם לפי החום. לתת למספרים חלוקת מטרות או אש חופשית. כטב\"ם במהירות 50 מטר לשנייה הוא מטרה לתותח."
+      },
+      {
+        "at": "start",
+        "en": "The mission ends when you are back on the ground at a base, or when your jet is lost. Leaving it from the pause menu does not count.",
+        "he": "המשימה מסתיימת כשחוזרים לקרקע בבסיס, או כשהמטוס אובד. יציאה מתפריט ההשהיה אינה נחשבת."
+      }
+    ]
+  },
+  "win": {
+    "en": "No drone or cruise missile passed your sector.",
+    "he": "אף כטב\"ם או טיל שיוט לא עבר את הגזרה."
+  },
+  "lose": {
+    "en": "Drones or cruise missiles passed your sector.",
+    "he": "כטב\"מים או טילי שיוט עברו את הגזרה."
+  },
+  "runway": "26L"
+}

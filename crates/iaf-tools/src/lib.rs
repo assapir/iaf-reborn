@@ -39,6 +39,7 @@ pub mod pdf;
 pub mod pilot_log;
 pub mod plane;
 pub mod progress;
+pub mod raid;
 pub mod roads;
 pub mod rtpatch;
 pub mod runway_fix;

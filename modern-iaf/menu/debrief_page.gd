@@ -192,7 +192,9 @@ static func _sheet(fe: Control, m: Dictionary, j: Dictionary, pins: Array) -> vo
 	band.add_theme_stylebox_override("panel", bb)
 	v.add_child(band)
 	var bh: HBoxContainer = fe._hbox(band, 0)
-	fe._label(bh, fe.s("debrief_band"), "Band")
+	# The band by the record's kind where it has its own (a raid: the campaign's prologue), else training's.
+	var band_key := "debrief_band_" + str(rec.get("kind", ""))
+	fe._label(bh, fe.s(band_key if fe.strings.has(band_key) else "debrief_band"), "Band")
 	fe._spacer(bh)
 	fe._label(bh, fe.s("number") % ("%04d" % fe.record_sortie), "Band")
 	var inner: VBoxContainer = fe._vbox(fe._margin(v, 22, 18), 0)

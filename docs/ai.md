@@ -2898,8 +2898,8 @@ The user, 6 December 2026: "air defence: I think there is a great value in seen 
 will need to add the missles for both sides" ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md)
 §16). Iran's ballistic missiles, drones and cruise missiles, and Israel's interceptors, fly in the player's world. The
 rules are Rust (`crates/iaf-ai/src/ballistic.rs`, `site.rs`, `drone.rs`; gdext `IafBallistic`, `IafSite`,
-`IafSalvo`); the hosts are `shared/ai/ballistic.gd`, `air_defence.gd` and `drones.gd`. No mission places them yet:
-the prologue (../modern-iaf/docs/campaign-plan.md §13) will. Every figure is inferred unless ../modern-iaf/docs/campaign-plan.md §15.1 names its source.
+`IafSalvo`); the hosts are `shared/ai/ballistic.gd`, `air_defence.gd` and `drones.gd`. The prologue places them
+(§28). Every figure is inferred unless ../modern-iaf/docs/campaign-plan.md §15.1 names its source.
 
 ### 27.1 The ballistic flight
 
@@ -2934,7 +2934,7 @@ identical" (Iran Watch, as the models' job read it).
 |---|---|---|---|---|
 | Arrow 3 | Green Pine | 2 × 6 | Arrow 3: hit to kill, its kill vehicle's thrusters (50 m/s²) above the air | inside 800 km, above 100 km |
 | Arrow 2 | Green Pine | 2 × 6 | Arrow 2: a 150 kg blast-fragmentation warhead | inside 150 km, above 10 km |
-| David's Sling | EL/M-2084 | 1 × 12 | Stunner: hit to kill | inside 300 km, below 30 km |
+| David's Sling | EL/M-2084 | 1 × 12 | Stunner: hit to kill | inside 300 km, below 55 km: it meets a ballistic missile at 10–15 km, under its 15 km ceiling |
 | Iron Dome | EL/M-2084 | 3 × 20 | Tamir: an 11 kg warhead | inside 70 km, below 10 km |
 
 - **Our side.** `air_defence.gd spawn_battery(kind, pos, areas, heading)` places one on the player's side with its
@@ -2958,7 +2958,8 @@ identical" (Iran Watch, as the models' job read it).
 
 `cargo test -p iaf-ai --lib ballistic` (the arc lands on its aim; the air slows it), `--test batteries` (a ballistic
 missile brought down by a layer, Arrow 3 above 100 km; one aimed outside the areas let fall; a drone over the base
-brought down by Iron Dome); `modern-iaf/tests/test_batteries.gd` (headless on the range: the four layers, an Emad
+brought down by Iron Dome; the prologue's wave 3d: a Kheibar Shekan Arrow 3 tracks late, near its 100 km floor, missed by
+both Arrow 3s and brought down by David's Sling at about 11 km); `modern-iaf/tests/test_batteries.gd` (headless on the range: the four layers, an Emad
 aimed into the area brought down by an interceptor launched straight up, a Shahed-136 brought down, an Emad aimed
 outside it landing unengaged, no interceptor at the jet). The cost: `modern-iaf/tests/_air_defence_bench_shot.gd`
 (../modern-iaf/docs/campaign-plan.md §16.6).
@@ -2979,6 +2980,71 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
 - **The drones** (`IafSalvo.step`): their phases, positions, velocities and attitudes as arrays; the drones and the
   ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
 - **The batteries** (`IafSite.tick`): the targets read with keys made once.
+
+## 28. Modern IAF's raid on Israel: the prologue's flow (ours)
+
+The prologue, The Great Drone Night (../modern-iaf/docs/campaign-plan.md §13; the user, 6 December 2026: "the first
+mission in the campagin - ליל הכטב"מים הגדול", "no drone/missle should hit israel"), flies a raid: waves of drones,
+cruise missiles and ballistic missiles at Israel while the player's four-ship patrols east of the Dead Sea. The flow
+is Rust (`crates/iaf-ai/src/raid.rs`); its data and debrief are `crates/iaf-tools/src/raid.rs`; gdext `IafRaid`; the
+host is `modern-iaf/flight/raid.gd`, a child of `sim_flight.gd` on a mission with a `raid`
+(../modern-iaf/docs/data-formats.md §5, `raid`). Every time, count and place is the mission's (inferred unless the mission
+file names a source).
+
+### 28.1 The flow
+
+- **The step.** Every 0.5 s of the runtime's clock the host gives the flow the facts: the player's jet (place, on the
+  ground, stopped, lost), #3's place, each threat's place or fate (down and by whom, or gone to its end), and the
+  interceptors launched. The flow answers what to do now: launch a salvo (`drones.gd`) or a ballistic missile
+  (`ballistic.gd`, shown its `show_s` before it lands), say a call, bring a threat down, send the element, end.
+- **The start.** The batteries stand where the mission puts them (`air_defence.gd spawn_battery`, §27.3), the Eitam on
+  its station between the base and the patrol (§24.3). The flight is lined up on the runway in pairs with the engines
+  running: the mission's `"runway"` start, placed as Scramble's runway start (`free_combat::runway_start`).
+- **A leaker.** A drone or cruise missile west of the border (the mission's line north to south; beyond its ends the
+  end's line) has passed the sector: the goal fails for it, and the AWACS calls it once.
+- **The last layer.** Nothing hits Israel: a threat that crossed and is within `last_layer_m` of its aim, or a
+  ballistic missile below `last_layer_alt_m` above its aim, is brought down through the existing damage path by its
+  wave's `layer` (a battery of that kind as the source).
+- **The end.** The player's jet stopped on the ground for 5 s after flying, or 8 s after it is lost (crashed or
+  ejected). What is still to come is resolved by numbers: every drone and cruise missile not down passes the sector
+  (launched or not); every ballistic missile is its wave's layer's. Leaving from the pause menu before the end logs
+  nothing: the prologue is not flown (../modern-iaf/docs/campaign-plan.md §7.4).
+
+### 28.2 The calls
+
+The AWACS (Eitam) speaks; the words are ../modern-iaf/docs/research/radio-terms.md's ninth search, the clips
+`RAID_*` and their particles in `modern-iaf/data/sounds/voices.json`.
+
+| when | call |
+|---|---|
+| the start | "Kidon 1, scramble. Patrol east of the Dead Sea, bearing …, … miles, eighteen thousand." |
+| still on the ground 3 minutes in | "Kidon 1, scramble, scramble." |
+| a minute after the lift-off, a group in the air | the picture: "Kidon 1, N groups" |
+| each group, again every 4 minutes while it flies | "Kidon 1, group, bearing …, … miles, low, hot, hostile, drones, free to engage" (aspect hot / flank / beam / drag) |
+| the south group | "Kidon 1, three drones from the south, over the Gulf of Eilat, heading north, element three-four, intercept, bearing …, … miles, free to engage"; the element hunts round its route's second point (`Flight::awacs_free`, at any distance from the lead) |
+| the player nearer the south group than #3, within 40 km | "Kidon 1, element three-four, back to patrol": the element hunts round the station |
+| a leaker | "Kidon 1, a drone (cruise missile) crossed the border, bearing …, … miles, heading for Nevatim (Ramon)" |
+| the ballistic warning's time | "All flights, ballistic launches from the east, impact area Nevatim, stay clear of the interception zones" |
+| every ballistic missile resolved | "All flights, the ballistic launches are over" |
+| every wave launched and resolved | "Kidon 1, clean, return to base" |
+| in an open interception zone, again every minute | "Kidon 1, you are in the Arrow (David's Sling) zone, leave east" |
+
+At most one group, leaker or zone call each 20 s. The tower's calls and the wingmen's are the existing ones.
+
+### 28.3 The debrief
+
+The sortie is logged with its record (`iaf_tools::raid::record`, the debrief screen's goals): the drones and cruise
+missiles through the sector (the goal: none), each type down by you / the flight / the air defence, the ballistic
+missiles by Arrow 3 / Arrow 2 / David's Sling, the interceptors launched, the hits on Nevatim, the flight landed, the
+time in an interception zone, the AIM-120s fired for the player's kills, and the combat record from the recording
+(combat_log.rs). The remarks say how many passed, a lost jet, and what happened on the real night.
+
+### 28.4 Tests
+
+`cargo test -p iaf-ai --lib raid` (the night from the scramble to the end; an early end passes what is to come; a
+ballistic missile on the base), `-p iaf-tools --lib raid` (the data compiled and read back; the debrief's counts),
+`modern-iaf/tests/test_prologue.gd` (the compiled mission prepared as the Campaign card's Start, then a short night:
+the calls, the last layer, the logged sortie, the debrief and the prologue flown).
 
 ## UNCERTAIN
 Open questions in this document:

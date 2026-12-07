@@ -4000,7 +4000,7 @@
       "voice": "awacs",
       "say": "intercept the drones",
       "mode": "particle",
-      "say_he": "יירוט מלטים",
+      "say_he": "יירוט כטבמים",
       "note": "Scramble's task call AWX_TASK (docs/ai.md §23); the Hebrew line is ours (modern-iaf/docs/research/radio-terms.md)"
     },
     {
@@ -6830,6 +6830,182 @@
       "mode": "helmet",
       "say_he": "אישור גישה נמוכה.",
       "note": "the overhead pattern's calls (modern-iaf/docs/training.md §8)"
+    },
+    {
+      "file": "awx_scramble.ogg",
+      "voice": "awacs",
+      "say": "scramble",
+      "mode": "particle",
+      "say_he": "הזנק",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_patrol_dead_sea.ogg",
+      "voice": "awacs",
+      "say": "patrol east of the Dead Sea",
+      "mode": "particle",
+      "say_he": "פטרול ממזרח לים המלח",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_alt_18.ogg",
+      "voice": "awacs",
+      "say": "eighteen thousand",
+      "mode": "particle",
+      "say_he": "גובה שמונה עשר אלף",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_low.ogg",
+      "voice": "awacs",
+      "say": "low",
+      "mode": "particle",
+      "say_he": "נמוך",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_low_fast.ogg",
+      "voice": "awacs",
+      "say": "low, fast",
+      "mode": "particle",
+      "say_he": "נמוך, מהיר",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_very_low_fast.ogg",
+      "voice": "awacs",
+      "say": "very low, fast",
+      "mode": "particle",
+      "say_he": "נמוך מאוד, מהיר",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_drones.ogg",
+      "voice": "awacs",
+      "say": "drones",
+      "mode": "particle",
+      "say_he": "כטבמים",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_jet_drones.ogg",
+      "voice": "awacs",
+      "say": "jet drones",
+      "mode": "particle",
+      "say_he": "כטבמים סילוניים",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_cruise.ogg",
+      "voice": "awacs",
+      "say": "cruise missiles",
+      "mode": "particle",
+      "say_he": "טילי שיוט",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_crossed_drone.ogg",
+      "voice": "awacs",
+      "say": "a drone crossed the border",
+      "mode": "particle",
+      "say_he": "כטבם חצה את הגבול",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_crossed_cruise.ogg",
+      "voice": "awacs",
+      "say": "a cruise missile crossed the border",
+      "mode": "particle",
+      "say_he": "טיל שיוט חצה את הגבול",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_for_nevatim.ogg",
+      "voice": "awacs",
+      "say": "heading for Nevatim",
+      "mode": "particle",
+      "say_he": "לכיוון נבטים",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_for_ramon.ogg",
+      "voice": "awacs",
+      "say": "heading for Ramon",
+      "mode": "particle",
+      "say_he": "לכיוון רמון",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_south_group.ogg",
+      "voice": "awacs",
+      "say": "three drones from the south, over the Gulf of Eilat, heading north",
+      "mode": "particle",
+      "say_he": "שלושה כטבמים מדרום, מעל מפרץ אילת, צפונה",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_element34.ogg",
+      "voice": "awacs",
+      "say": "element three-four, intercept",
+      "mode": "particle",
+      "say_he": "זוג שלוש ארבע, יירוט",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_element34_patrol.ogg",
+      "voice": "awacs",
+      "say": "element three-four, back to patrol",
+      "mode": "particle",
+      "say_he": "זוג שלוש ארבע, חזרה לפטרול",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_ballistic_warning.ogg",
+      "voice": "awacs",
+      "say": "all flights, ballistic launches from the east, impact area Nevatim, stay clear of the interception zones",
+      "mode": "particle",
+      "say_he": "לכל המבנים, שיגורים בליסטיים ממזרח, אזור הפגיעה נבטים, להישאר מחוץ לאזורי היירוט",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_ballistic_over.ogg",
+      "voice": "awacs",
+      "say": "all flights, the ballistic launches are over",
+      "mode": "particle",
+      "say_he": "לכל המבנים, השיגורים הבליסטיים הסתיימו",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_in_arrow_zone.ogg",
+      "voice": "awacs",
+      "say": "you are in the Arrow zone",
+      "mode": "particle",
+      "say_he": "באזור היירוט של חץ",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_in_sling_zone.ogg",
+      "voice": "awacs",
+      "say": "you are in the David's Sling zone",
+      "mode": "particle",
+      "say_he": "באזור היירוט של קלע דוד",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_leave_east.ogg",
+      "voice": "awacs",
+      "say": "leave east",
+      "mode": "particle",
+      "say_he": "יציאה מזרחה",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "awx_rtb.ogg",
+      "voice": "awacs",
+      "say": "return to base",
+      "mode": "particle",
+      "say_he": "חזרה לבסיס",
+      "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
     }
   ],
   "particles": {
@@ -9571,7 +9747,7 @@
     "TASK_DRONES": {
       "file": "awx_task_drones.ogg",
       "text": "intercept the drones",
-      "text_he": "יירוט מל\"טים"
+      "text_he": "יירוט כטב\"מים"
     },
     "TASK_CONVOY": {
       "file": "awx_task_convoy.ogg",
@@ -11646,6 +11822,116 @@
       "file": "twr_roger.ogg",
       "text": "roger",
       "text_he": "רוג'ר"
+    },
+    "AWX_SCRAMBLE": {
+      "file": "awx_scramble.ogg",
+      "text": "scramble",
+      "text_he": "הזנק"
+    },
+    "AWX_PATROL_DEAD_SEA": {
+      "file": "awx_patrol_dead_sea.ogg",
+      "text": "patrol east of the Dead Sea",
+      "text_he": "פטרול ממזרח לים המלח"
+    },
+    "AWX_ALT18": {
+      "file": "awx_alt_18.ogg",
+      "text": "eighteen thousand",
+      "text_he": "גובה שמונה עשר אלף"
+    },
+    "AWX_LOW": {
+      "file": "awx_low.ogg",
+      "text": "low",
+      "text_he": "נמוך"
+    },
+    "AWX_LOW_FAST": {
+      "file": "awx_low_fast.ogg",
+      "text": "low, fast",
+      "text_he": "נמוך, מהיר"
+    },
+    "AWX_VERY_LOW_FAST": {
+      "file": "awx_very_low_fast.ogg",
+      "text": "very low, fast",
+      "text_he": "נמוך מאוד, מהיר"
+    },
+    "AWX_DRONES": {
+      "file": "awx_drones.ogg",
+      "text": "drones",
+      "text_he": "כטב\"מים"
+    },
+    "AWX_JET_DRONES": {
+      "file": "awx_jet_drones.ogg",
+      "text": "jet drones",
+      "text_he": "כטב\"מים סילוניים"
+    },
+    "AWX_CRUISE": {
+      "file": "awx_cruise.ogg",
+      "text": "cruise missiles",
+      "text_he": "טילי שיוט"
+    },
+    "AWX_CROSSED_DRONE": {
+      "file": "awx_crossed_drone.ogg",
+      "text": "a drone crossed the border",
+      "text_he": "כטב\"ם חצה את הגבול"
+    },
+    "AWX_CROSSED_CRUISE": {
+      "file": "awx_crossed_cruise.ogg",
+      "text": "a cruise missile crossed the border",
+      "text_he": "טיל שיוט חצה את הגבול"
+    },
+    "AWX_FOR_NEVATIM": {
+      "file": "awx_for_nevatim.ogg",
+      "text": "heading for Nevatim",
+      "text_he": "לכיוון נבטים"
+    },
+    "AWX_FOR_RAMON": {
+      "file": "awx_for_ramon.ogg",
+      "text": "heading for Ramon",
+      "text_he": "לכיוון רמון"
+    },
+    "AWX_SOUTH_GROUP": {
+      "file": "awx_south_group.ogg",
+      "text": "three drones from the south, over the Gulf of Eilat, heading north",
+      "text_he": "שלושה כטב\"מים מדרום, מעל מפרץ אילת, צפונה"
+    },
+    "AWX_ELEMENT34": {
+      "file": "awx_element34.ogg",
+      "text": "element three-four, intercept",
+      "text_he": "זוג שלוש-ארבע, יירוט"
+    },
+    "AWX_ELEMENT34_PATROL": {
+      "file": "awx_element34_patrol.ogg",
+      "text": "element three-four, back to patrol",
+      "text_he": "זוג שלוש-ארבע, חזרה לפטרול"
+    },
+    "AWX_BALLISTIC_WARNING": {
+      "file": "awx_ballistic_warning.ogg",
+      "text": "all flights, ballistic launches from the east, impact area Nevatim, stay clear of the interception zones",
+      "text_he": "לכל המבנים, שיגורים בליסטיים ממזרח, אזור הפגיעה נבטים, להישאר מחוץ לאזורי היירוט"
+    },
+    "AWX_BALLISTIC_OVER": {
+      "file": "awx_ballistic_over.ogg",
+      "text": "all flights, the ballistic launches are over",
+      "text_he": "לכל המבנים, השיגורים הבליסטיים הסתיימו"
+    },
+    "AWX_IN_ARROW_ZONE": {
+      "file": "awx_in_arrow_zone.ogg",
+      "text": "you are in the Arrow zone",
+      "text_he": "באזור היירוט של חץ"
+    },
+    "AWX_IN_SLING_ZONE": {
+      "file": "awx_in_sling_zone.ogg",
+      "text": "you are in the David's Sling zone",
+      "text_he": "באזור היירוט של קלע דוד"
+    },
+    "AWX_LEAVE_EAST": {
+      "file": "awx_leave_east.ogg",
+      "text": "leave east",
+      "text_he": "יציאה מזרחה"
+    },
+    "AWX_RTB": {
+      "file": "awx_rtb.ogg",
+      "text": "return to base",
+      "text_he": "חזרה לבסיס"
     }
   },
   "templates": {
@@ -11710,7 +11996,17 @@
     "ACFT_CLEAR_LOW_APPROACH_NW": "%S1 , LOW_APPROACH_RWY %D1 , WIND_CALM",
     "RB_ACFT_CLEAR_TOUCH_GO": "RB_TOUCH_GO , %S1",
     "RB_ACFT_CLEAR_LOW_APPROACH": "RB_LOW_APPROACH , %S1",
-    "ACFT_TOWER_ROGER": "%S1 , TWR_ROGER"
+    "ACFT_TOWER_ROGER": "%S1 , TWR_ROGER",
+    "RAID_SCRAMBLE": "%S1 , AWX_SCRAMBLE , AWX_PATROL_DEAD_SEA , %S2 , %S3 , AWX_ALT18",
+    "RAID_SCRAMBLE_AGAIN": "%S1 , AWX_SCRAMBLE , AWX_SCRAMBLE",
+    "RAID_GROUP": "%S1 , AWX_GROUP_W %S2 , %S3 , %S4 , %S5 , AWX_HOSTILE , %S6 , FREE_TO_ENGAGE",
+    "RAID_LEAKER": "%S1 , %S2 , %S3 , %S4 , %S5",
+    "RAID_SOUTH": "%S1 , AWX_SOUTH_GROUP , AWX_ELEMENT34 , %S2 , %S3 , FREE_TO_ENGAGE",
+    "RAID_BACK_TO_PATROL": "%S1 , AWX_ELEMENT34_PATROL",
+    "RAID_BALLISTIC": "AWX_BALLISTIC_WARNING",
+    "RAID_BALLISTIC_OVER": "AWX_BALLISTIC_OVER",
+    "RAID_ZONE": "%S1 , %S2 , AWX_LEAVE_EAST",
+    "RAID_CLEAN_RTB": "%S1 , AWX_CLEAN , AWX_RTB"
   },
   "he": {
     "engine": "BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS, git 91b1789): code and weights MIT, the RenikudPlus G2P Apache-2.0, the voices CC BY 4.0 (LibriTTS-R speakers), the vocoder OpenRAIL-M (modern-iaf/docs/research/hebrew-voices.md §4)",
@@ -11847,7 +12143,6 @@
       "קודם": "kˈodem",
       "מייל": "mˈajl",
       "יירוט": "jeʁˈut",
-      "מלטים": "malatˈim",
       "ארם": "ʔˈaʁm",
       "לארם": "leʔˈaʁm",
       "לאוף": "leʔˈof",
@@ -11908,7 +12203,10 @@
       "כשהכן": "kʃehakˈan",
       "חזרה": "χazaʁˈa",
       "נאסוף": "neʔesˈof",
-      "והמתנע": "vehamatnˈea"
+      "והמתנע": "vehamatnˈea",
+      "כטבמים": "katbamˈim",
+      "כטבם": "katbˈam",
+      "שיוט": "ʃijˈut"
     },
     "ipa_f": {
       "איתך": "ʔitˈaχ",

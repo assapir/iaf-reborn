@@ -493,6 +493,12 @@ func _formation_of(ent: Dictionary) -> Dictionary:
 	return {}
 
 
+## The player's flight under IafAi: [number, entity] each (Kidon 1-1 the first), the player's jet included; empty
+## without an AI member.
+func flight_members() -> Array:
+	return _ai_members
+
+
 ## A jet of the player's formation other than the player's (the combat logbook's wingmen lost).
 func wingman(ent: Dictionary) -> bool:
 	var me: Dictionary = runtime.player_entity()

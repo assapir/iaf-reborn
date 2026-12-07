@@ -1021,11 +1021,22 @@ impl Flight {
         if !self.player_may_order(to) {
             return None;
         }
+        let near = flat(at, self.members[self.lead].v.pos) <= SAME_AREA_M;
+        self.hunt(now, to, at, near)
+    }
+
+    /// The AWACS's tasking at `now` of `to` (0 the flight, 5 the element, 2..4 one wingman) on the bandits round `at`
+    /// (a raid's south group, raid.rs; docs/ai.md §28): the hunt of [`Flight::free`] at any distance from the lead, as
+    /// the controller sends a pair the lead could not; "rejoin" ends it as it ends a weapons free.
+    pub fn awacs_free(&mut self, now: f64, to: u8, at: Vec3) -> Option<bool> {
+        self.hunt(now, to, at, true)
+    }
+
+    fn hunt(&mut self, now: f64, to: u8, at: Vec3, near: bool) -> Option<bool> {
         let who = self.addressed(to);
         if who.is_empty() {
             return None;
         }
-        let near = flat(at, self.members[self.lead].v.pos) <= SAME_AREA_M;
         let mut took = false;
         for &i in &who {
             let m = &mut self.members[i];

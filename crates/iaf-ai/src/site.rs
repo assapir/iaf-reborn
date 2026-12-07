@@ -515,10 +515,12 @@ const SLING: Spec = Spec {
         name: "STUNNER",
         generation: 4,
         lock: None,
-        // 40–300 km, up to 15 km high (CSIS); fired at a threat up to 30 km high, so a ballistic missile is met as it
-        // descends into its ceiling (inferred).
+        // 40–300 km, up to 15 km high (CSIS): the intercept's ceiling. A ballistic missile falls about 2 km a second
+        // and a Stunner climbs to it in about 20 s, so it is fired at a threat up to 55 km high, to meet it at about
+        // 10–15 km (inferred; crates/iaf-ai/tests/batteries.rs). A threat taken below 30 km is passed before the
+        // Stunner reaches it.
         range: (300_000.0, 4_000.0),
-        height: (10.0, 30_000.0),
+        height: (10.0, 55_000.0),
         speed: (f64::INFINITY, f64::INFINITY),
         reject: 0.8,
         warhead: 10.0, // hit to kill, no warhead (CSIS): as Arrow 3 (inferred)

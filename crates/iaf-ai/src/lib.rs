@@ -6,7 +6,7 @@
 //! jets (`sort`): §8.11; the moving ground vehicles (`convoy`): §19; the target drones of the range and the lessons
 //! (`target`): §21; Scramble's rules (`free_combat`): §23; the AWACS controller (`awacs`) and the Eitam (`eitam`): §24;
 //! the training round against an aggressor with simulated shots (`aggressor`): §26; the ballistic missiles
-//! (`ballistic`) and Israel's batteries in `site`: §27.
+//! (`ballistic`) and Israel's batteries in `site`: §27; a raid on Israel flown as a mission (`raid`, the prologue): §28.
 
 pub mod aggressor;
 pub mod awacs;
@@ -20,6 +20,7 @@ pub mod fighter;
 pub mod flight;
 pub mod free_combat;
 pub mod net;
+pub mod raid;
 pub mod site;
 pub mod skill;
 pub mod sort;
