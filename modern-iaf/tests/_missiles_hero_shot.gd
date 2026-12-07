@@ -310,4 +310,3 @@ static func _dir(heading: float, pitch: float) -> Vector3:
 	var h := deg_to_rad(heading)
 	var p := deg_to_rad(pitch)
 	return Vector3(sin(h) * cos(p), cos(h) * cos(p), sin(p))
-
