@@ -58,19 +58,16 @@ MODELS = {
     "irondome_launcher": ("iron_dome_missile_defense_system.zip", ("y", 6.6), 1.0, 180.0, 1024, None),
     # Arrow: the canisters 7 m tall for the 6.8-7 m Arrow 2 (Wikipedia "Arrow (missile family)"); 12.1 m overall.
     "arrow_launcher": ("israels_arrow-3_missile_defense_system.zip", ("y", 12.1), 1.0, 180.0, 1024, None),
-    # David's Sling: the canisters 5 m tall for the 4.95 m Stunner with its booster (Wikipedia "David's Sling",
-    # estimated); 11.9 m overall.
-    "davids_sling_launcher": ("david_sling_israel_defense_launcher.zip", ("y", 11.9), 1.0, 180.0, 1024, None),
+    # David's Sling's launcher is our own (tools/enemy_models/missiles.py).
 }
 # The campaign's models: the turn about x (degrees) that lays a model standing on its tail nose-first along +Y.
 PITCH = {"tamir": -90.0}
 # Flying models: the origin at the middle of the body, not on the ground.
 AIR = ("tamir", "emad", "ghadr1", "shahab3", "paveh")
 # The most triangles a model keeps (the whole model collapsed to it after the join): missiles are seen for a second,
-# launchers from the air. The Arrow's and David's Sling's lower, so that with their added row (ROWS) they stay
-# within 12,000.
+# launchers from the air. The Arrow's lower, so that with its added row (ROWS) it stays within 12,000.
 TRIS = {"shahab3": 6000, "emad": 3000, "ghadr1": 3000, "paveh": 3000, "irondome_launcher": 12000,
-        "arrow_launcher": 9000, "davids_sling_launcher": 10000}
+        "arrow_launcher": 9000}
 BIG = 1500
 # Parts cut by name: the S-300's spare 9M83 hidden inside the chassis at the origin, the T-72's helper sphere.
 DROP = {"s300_5p85": ("Object_4",), "t72": ("Icosphere",)}
@@ -353,13 +350,10 @@ def add_row(o, move, copy, shift, zmin):
 
 
 # Launchers whose source has a row of canisters too few (metres, the model's frame): the Arrow's launcher holds six
-# missiles (CSIS Missile Threat, "Arrow 2"), the source four (2 x 2); David's Sling's holds twelve (CSIS Missile
-# Threat, "David's Sling"), the source eight (4 x 2). Each gets a third row along the trailer: the Arrow's front row
-# and erector top moved forward, David's Sling's rear row moved back (its cabin stands in front). The layouts
-# (2 x 3, 4 x 3) are inferred: David-Sling-0016.jpg (Wikimedia Commons) shows one face of the pack, three across.
+# missiles (CSIS Missile Threat, "Arrow 2"), the source four (2 x 2); it gets a third row along the trailer, its front
+# row and erector top moved forward. The layout (2 x 3) is inferred.
 ROWS = {
     "arrow_launcher": ((-4.39, -2.4), (-5.6, -4.39), 1.165, 2.0),
-    "davids_sling_launcher": ((0.9, 2.07), (2.07, 2.95), -0.82, 1.35),
 }
 
 

@@ -61,15 +61,20 @@ func _aim(ent: Dictionary, yaw: float) -> void:
 		a.rotation.y = yaw
 
 
-## A unit record's model (target_t72, target_ural) placed as the flight scene places a mission's units.
-func _put_model(path: String, at: Vector3, heading: float) -> void:
+## A unit record's model (target_t72, target_ural) placed as the flight scene places a mission's units: its nose on
+## `heading` (degrees), `up` m above the ground and pitched `pitch` degrees up; its world place.
+func _put_model(path: String, at: Vector3, heading: float, up := 0.0, pitch := 0.0) -> Vector3:
+	var w := Vector3(at.x, at.y, _ground(at) + up)
 	var model = gltf.model(gltf.objects_path(path))
+	check(model != null, path + " loads")
 	if model == null:
-		return
+		return w
 	var n: Node3D = gltf.instance(model)
 	tv.add_child(n)
-	n.position = tv.world_to_scene(Vector3(at.x, at.y, _ground(at)))
-	n.rotation.y = -deg_to_rad(heading)
+	n.position = tv.world_to_scene(w)
+	n.rotation_order = EULER_ORDER_YXZ  # the heading, then the pitch about the turned nose's side
+	n.rotation = Vector3(deg_to_rad(pitch), -deg_to_rad(heading), 0)
+	return w
 
 
 func run() -> void:

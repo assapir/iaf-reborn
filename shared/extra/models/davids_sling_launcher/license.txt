@@ -1,11 +1,7 @@
 Model Information:
-* title:	David Sling Israel defense launcher
-* source:	https://sketchfab.com/3d-models/david-sling-israel-defense-launcher-5ac2263c6d3f409e98e6c7554d3ebccf
-* author:	Chenzoss (https://sketchfab.com/Chenzoss)
+* title:	davids_sling_launcher, low poly
+* source:	Modern IAF, tools/enemy_models/missiles.py (modern-iaf/docs/campaign-plan.md section 16.9)
+* author:	Modern IAF (our own model)
 
 Model License:
-* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-* requirements:	Author must be credited. Commercial use is allowed.
-
-If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
-This work is based on "David Sling Israel defense launcher" (https://sketchfab.com/3d-models/david-sling-israel-defense-launcher-5ac2263c6d3f409e98e6c7554d3ebccf) by Chenzoss (https://sketchfab.com/Chenzoss) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* the repository's licence (LICENSE)

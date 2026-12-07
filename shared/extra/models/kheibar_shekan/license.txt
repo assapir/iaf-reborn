@@ -1,0 +1,7 @@
+Model Information:
+* title:	kheibar_shekan, low poly
+* source:	Modern IAF, tools/enemy_models/missiles.py (modern-iaf/docs/campaign-plan.md section 16.9)
+* author:	Modern IAF (our own model)
+
+Model License:
+* the repository's licence (LICENSE)

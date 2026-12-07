@@ -505,8 +505,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 15. **Interceptor records:** Arrow 2, Arrow 3, the Stunner, the Tamir; stages, the vertical launch, the exo kill vehicle
     (§16.4).
 16. **Drone types:** the Shahed-238 and a cruise missile as `drone.rs` specs (§13.3).
-17. **Models** of our own: the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan, the Quds, and a David's
-    Sling launcher to replace the downloaded one (§16.9).
+17. **Models** of our own: the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan and David's Sling's
+    launcher (§16.9); the Quds drawn with the Paveh's model.
 18. **The CAP against drones and the leaker goal** in missions (§13.3).
 
 ## 10. The map problem
@@ -1107,7 +1107,7 @@ or the re-entry's colour. The effects job takes them from named footage (the IDF
 ### 16.2 The models
 
 In the game (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credits.md)):
-- the eight campaign models merged on main (§16.9);
+- the seven downloaded campaign models (§16.9);
 - the Shahed-136 (`shared/extra/models/shahed136`, 632 KB), in use;
 - the R-17 (Scud) missile inside "MAZ-543 Uragan 9P117" (`assets/source/enemy_models`, 2.7 MB zip), cut off for the
   radar trucks; whether it can stand in for an Iranian type is open;
@@ -1115,11 +1115,11 @@ In the game (all CC BY 4.0, credited in [../../docs/credits.md](../../docs/credi
   not Israeli interceptors; not used.
 
 The user's decision (§1, the models): downloaded where a model is available, the rest our own.
-**Our own, still to build:** the Yak-130 (§1, §3; no model on disk), the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan and the Quds cruise
-missile, and a David's Sling launcher to replace the downloaded one, which is poor. Our own low-poly models, as the Eitam and the radar trucks were made (`tools/eitam/eitam.py`,
-`tools/enemy_models/radars.py`): each missile is a body of revolution with its fins and stages, a few hundred
-triangles, shaped and painted after photographs (not shipped), and each launcher a box of canisters on a truck or
-trailer (the Ural-4320 on disk as the truck). A missile is seen up close for a second at most and at night mostly as
+**Our own:** the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan and David's Sling's launcher (§16.9,
+`tools/enemy_models/missiles.py`), made as the Eitam and the radar trucks were (`tools/eitam/eitam.py`,
+`tools/enemy_models/radars.py`): each missile a body of revolution with its fins and stages, a few hundred triangles,
+shaped and painted after photographs (not shipped), the launcher boxes of canisters on a semi-trailer. The Quds is
+drawn with the Paveh's model (§16.9). Not started: the Yak-130 (§1, §3; no model on disk). A missile is seen up close for a second at most and at night mostly as
 its light, so the light and the smoke matter more than the shape (inferred).
 
 ### 16.3 The effects
@@ -1208,9 +1208,9 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
 ### 16.9 The models obtained
 
 The user's word, 6 December 2026: "Download where available". Eight Sketchfab models are downloaded (the user's own
-download, the same day), each CC BY 4.0 by its page and its `license.txt`[^sf-models]. They are merged on main
-(5cd974ec8, 225e8b5a7) under `shared/extra/models/` (`tools/enemy_models/convert.py`, credited in docs/credits.md, the setup wizard's
-Attributions and the credits roll). Each is checked beside a photograph on Wikimedia Commons[^commons-refs] and
+download, the same day), each CC BY 4.0 by its page and its `license.txt`[^sf-models]. Seven are in the game under
+`shared/extra/models/` (`tools/enemy_models/convert.py`, credited in docs/credits.md, the setup wizard's Attributions
+and the credits roll); the eighth, David's Sling's launcher, is replaced by our own (below). Each is checked beside a photograph on Wikimedia Commons[^commons-refs] and
 changed by us where it differs:
 
 | model | id in the game | author | source faces | in the game | real size used | beside the photographs |
@@ -1222,10 +1222,9 @@ changed by us where it differs:
 | Paveh | `paveh` | Chenzoss | 120,000 | 3,000, 156 KB | 7.24 m, the Soumar's[^csis-soumar] (the Paveh's is open) | the blue body, the wings and the engine pod above match the 2023 parade; one fin under the tail replaced by four tan tail fins in an X, a dorsal fin added, the mirrored lettering on the right side turned |
 | Iron Dome launcher | `irondome_launcher` | Chenzoss | 119,999 | 12,000, 839 KB | 6.6 m long (inferred: the box sized for the 3 m Tamir; no launcher size is published[^csis-def]) | the towed frame and the 20-cell box match; the box raised from about 26° to 68° with its cradle, two rams of ours for its struts, its brown camouflage evened to sand, the arrow-headed mast replaced by a thin one |
 | Arrow launcher | `arrow_launcher` | Chenzoss | 119,998 | 11,000, 906 KB | 12.1 m long (inferred: the canisters 7 m for the 6.8–7 m Arrow 2[^w-arrow]) | the trailer matches; the source holds four canisters (2 × 2), a third row added for six[^csis-def] |
-| David's Sling launcher | `davids_sling_launcher` | Chenzoss | 120,002 | 11,500, 965 KB | 11.9 m long (inferred: the canisters 5 m for the 4.95 m Stunner[^w-ds]) | the trailer and the shelter match; the source holds eight canisters (4 × 2), a third row added for twelve[^csis-def] (4 × 3 inferred; the photograph shows three across one face) |
 
 - **Budgets** (for the Iris Xe): 3,000 triangles a missile, 6,000 the Shahab-3 (its many small parts collapse badly
-  below that), 12,000 a launcher (the Arrow and David's Sling reduced further before their added row); textures 512 px a missile and 1,024 px a launcher, as JPEG; 3.6 MB for all eight.
+  below that), 12,000 a launcher (the Arrow's reduced further before its added row); textures 512 px a missile and 1,024 px a launcher, as JPEG.
 - **The Chenzoss models** each arrive at about 120,000 triangles with one texture set; their origin is not stated
   on their pages.
 - **Not taken:** Chenzoss's "Iron Dome Launcher" (2a93a9f0…), a US 8×8 truck with a Patriot-style box, not the Iron
@@ -1237,9 +1236,27 @@ changed by us where it differs:
   Shahed-136), Poly Pizza and OpenGameArt (generic missiles only), NASA's 3D resources (space launchers only). The
   Smithsonian's 3D service refuses automated access and is not searched.
 
-**Still missing, our own low-poly** (a body of revolution with its fins and stages, as §16.2 describes): the Stunner,
-Arrow 2, Arrow 3, the Shahed-238 (Rudy27's model is 1.96 million faces), the Kheibar Shekan, and the Quds cruise
-missile (JamesMartinCNS's "Quds 1" is not downloadable). The David's Sling launcher above is poor and becomes our own.
+**Our own models** (`tools/enemy_models/missiles.py`, glTF under `shared/extra/models/<id>/`, one material with a small
+palette texture; each matched to its reference photograph from that photograph's camera, side by side and outlined;
+the photographs on Wikimedia Commons[^commons-prologue], not shipped). No downloadable model fits: Rudy27's
+Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
+
+| model | id in the game | triangles | real size used | after the photographs |
+|---|---|---|---|---|
+| Kheibar Shekan | `kheibar_shekan` | 304 | 11.4 × 0.81 m (inferred: 14.1 diameters long in the side view, on the 0.81 m of a German estimate; Wikipedia also quotes 10.5 × 0.8 m[^w-kheibar]) | the 2022 parade's side view: the black cap, the two cones of the nose, four nose fins and four tail fins in an X, sand all over |
+| Shahed-238 | `shahed238` | 368 | 3.5 m long, 3 m across[^csis-238]; the fuselage 0.43–0.5 m (inferred) | the 2024 Aerospace Park's front view: the cropped delta set high, the winglets up (the Shahed-136 beside it has them down), the air intake on the spine over the tail; black ("a black paint scheme"[^csis-238]); fitted from that photograph's camera, about 15 px off |
+| Arrow 2 | `arrow2` | 280 | 7.0 m, the booster 0.8 m[^w-arrow] | the 2020 test's side view: the grey radome, the light kill vehicle with four small fins, the straight flare red on one half, the booster with its red foot; the kill vehicle 0.29 m across there (Wikipedia's 0.5 m second stage taken as the flare's middle) |
+| Arrow 3 | `arrow3` | 200 | 0.53 m, the 21-inch tube it fits[^csis-arrow3]; 5.3 m (inferred: 10 diameters in MDA's launch frame of 2013 and at the full-size display at ILA 2024; no length is published) | the long ogive of the shroud, a small step to the body, no fins; dark grey as in the launch frame and the IAF's launch at dusk (the display is a white show finish) |
+| Stunner | `stunner` | 392 | 4.95 m with its booster, the kill vehicle 3.38 m, the booster 0.305 m[^w-ds]; the kill vehicle 0.16 m (Rafael's full-size display; Wikipedia's 0.23 m estimate is wider) | the display: the metal tip and the drooped nose, four canards, two rows of four small fins at the kill vehicle's end, the booster's joint and four tail fins; white |
+| David's Sling launcher | `davids_sling_launcher` | 812 | 11 m long; 12 canisters, each 0.52 m square and 5.15 m tall (inferred: they hold the Stunner and its 0.48 m fins; no launcher size is published[^csis-def]) | a semi-trailer, its high gooseneck with a low box and the power unit, the pack upright behind them three canisters along and four across, their tops level, standing on a lower frame in a well, the low deck with small boxes, the erector's strut, two axles; tan, the canisters cream with blue bands; fitted from the cameras of two photographs (its left side from above, its right side from the ground) |
+
+- **Quds:** no free photograph of it was found (Wikimedia Commons, Wikipedia in three languages, the Iranian weapons
+  shown at Anacostia). Iran Watch calls the Quds-1 the Houthi name of the Paveh, "visually identical"[^iranwatch-quds],
+  so the game draws it with the Paveh's model (`paveh`); its 0.34 m diameter is the one measured size[^acw-quds].
+- **The launch points:** David's Sling's twelve canister mouths are 6.15 m up, at x = ±0.28 and ±0.84 m across and
+  z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
+- **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
+  Dome); the batteries are placed by their launchers. The Yak-130 (§16.2).
 
 ## 17. Phases
 
@@ -1254,7 +1271,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
      goal (§13.3);
    - the ballistic flight, the friendly batteries and the interceptor records (§16.4);
-   - our own models (§16.2; the downloaded eight are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
+   - our own models (§16.2; the downloaded seven and ours are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
      sounds (§16.5) and the danger (§16.7);
    - the mission itself, as Epic Fury's first mission.
 4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data.
@@ -1484,3 +1501,20 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://www.timesofisrael.com/liveblog-april-13-2024/amp/
 [^ynet-oct-video]: Ynetnews, "Footage of Iranian missiles hitting the Negev Desert", October 2024,
     https://www.ynetnews.com/article/hytgztj0r
+[^commons-prologue]: Wikimedia Commons: "Kheybar Shekan missile system.jpg" by M. Sadegh Nikgostar and "August 2024
+    National Aerospace Park tour for journalists (20).jpg" by Masoud Shahrestani (CC BY 4.0); "Arrow 2 Missile experiment
+    2020 1.jpg" and "David-Sling-0016.jpg" by the IDF Spokesperson's Unit (CC BY-SA 3.0); "Arrow anti-ballistic missile
+    launch.jpg" and "Arrow-3 Feb-25-2013.jpg" by the US Missile Defense Agency (public domain); "Arrow 3, ILA 2024,
+    Schoenefeld (ILA45487).jpg" by Matti Blume and "IAF-Arrow-3-חץ-px1066x666.jpg" by the Administration for the
+    Development of Weapons and Technological Infrastructure (CC BY-SA 4.0); "Reuven Rivlin visit to Rafael, March 2018
+    (5343).jpg" by Amos Ben Gershom (CC BY-SA 3.0); "U.S., Israeli Officials Visit Juniper Cobra 2016
+    (24630139273).jpg" by the U.S. Embassy Tel Aviv and "SecDef Austin visit to Israel April 2021 (51112419775).jpg" by
+    Matty Stern (CC BY 2.0), https://commons.wikimedia.org/wiki/File:<name>; read 7 December 2026
+[^w-kheibar]: Wikipedia, "Kheibar Shekan" (dimensions not disclosed; 10.5 m, 0.8 m from two Iranian news sites; 11.8 m,
+    0.81 m a German estimate), read 7 December 2026, https://en.wikipedia.org/wiki/Kheibar_Shekan
+[^csis-238]: CSIS Missile Threat, "Shahed-238" ("a length of approximately 3.5 meters, a wingspan of 3 meters"; "a black
+    paint scheme"), read 7 December 2026, https://missilethreat.csis.org/missile/shahed-238/
+[^iranwatch-quds]: Iran Watch, as quoted by Wikipedia, "Quds (cruise missile)" (second-hand), read 7 December 2026,
+    https://en.wikipedia.org/wiki/Quds_cruise_missile
+[^acw-quds]: F. Hinz, Arms Control Wonk, "Meet the Quds 1", September 2019 ("With 34cm it is significantly smaller than
+    the Soumar"), https://www.armscontrolwonk.com/archive/1208062/meet-the-quds-1/
