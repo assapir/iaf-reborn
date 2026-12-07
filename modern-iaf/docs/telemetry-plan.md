@@ -475,6 +475,17 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
 - **The look.** The user, 7 December 2026: "make it very cool dashboard with cool visuals". The look is a designed one,
   not a default admin theme: in the game's style, dark, with HUD-like accents, animated charts and clear big numbers.
   The design is shown as a mock with sample data and approved on the Approvals page before it is built.
+- **Insights.** The user, 7 December 2026, agreed. The Worker runs fixed rules over the daily aggregates. Each rule
+  that fires becomes one sentence linked to its chart, and the headline is the top-ranked insight. The thresholds are in
+  one config file. No data leaves Cloudflare. The rules:
+  - any GPU under 30 FPS at p95 on its most-used preset;
+  - any crash site over 15 % of all crashes;
+  - a build whose crash rate or p95 is clearly worse than the build before it;
+  - the biggest funnel drop in the course and in the campaign;
+  - a setup step whose failure rate jumped this week.
+- **Later option, not planned:** a daily summary written by the Claude API from aggregates only, with no raw events and
+  no ids. It needs an API key as a Cloudflare secret, costs a few cents a day, and needs a line in the privacy page
+  (§7.1). It is shown under the rule insights and labelled as such.
 - **Build and deploy.** CI builds the app and never deploys; the maintainer deploys with `wrangler` as before (§5.6).
 
 - **Fixed charts:** FPS by graphics card and preset; crashes per build; where players stop in the course and the
