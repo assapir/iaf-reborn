@@ -964,7 +964,7 @@ drops the external ones. Bingo stays on the total: the real jet's NORM counts th
 fuselage tanks empty last. The original game's model keeps its one tank: the gauge at NORM shows half its internal fuel
 on each pointer, FWD FUEL LOW below 800 lb and AFT below 500 lb in all (`fm.rs` `fuel_gauge`, `fuel_low`).
 
-**The STORES CONFIG caution light** (`cockpit3d.gd` `_lamp_on`, `caution_stores_config`) lights while the STORES CONFIG
+**The STORES CONFIG caution light** (`iaf-avionics` `cockpit3d.rs`, `caution_stores_config`) lights while the STORES CONFIG
 switch is off the load's category: the light shows "STORES CONFIG switch is in incorrect position or loading category
 in SMS software disagrees with actual GP/STORE/LINE loading category"[^fm-stores]. The category is the stores', as the
 stores management set counts them (`crates/iaf-avionics` `stores.rs` `Stores::loading_category`): CAT III with an
@@ -1089,7 +1089,7 @@ unanimated): `tools/f16d/split_control.py` cuts them out (its header has the com
 their FlightGear neighbours do. The F-35I has no autopilot of its own in the sim (the A key's only), so none of these
 apply to it.
 
-FLCS A/P FAIL and FLCS A/P DEGR are lines of the pilot fault list (`cockpit3d_display.gd` FAULTS, flags 32 and 33 after
+FLCS A/P FAIL and FLCS A/P DEGR are lines of the pilot fault list (`iaf-avionics` `cockpit3d.rs` `FAULTS`, flags 32 and 33 after
 the damage flags: `cockpit.gd` `pfl_flags`), so they light FLCS FAULT and MASTER CAUTION and F-ACK acknowledges them.
 
 Test: `modern-iaf/tests/test_f16_autopilot.gd`.
@@ -1123,7 +1123,7 @@ Test: `modern-iaf/tests/test_radar_cold.gd` `_hud_panel` (a click on each moves 
 The user, 18 November 2026: "How much of our controls actually controls?" and "Prefer finishing things before moving
 to new things". The controls and lamps below had a system in the sim behind them and now work it. Each is a click on
 the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with a `system`
-(`cockpit3d_controls.gd` `_system_put` / `_system_state`), the F-16's lamps `cockpit3d.gd` `_lamp_on`.
+(`cockpit3d_controls.gd` `_system_put` / `_system_state`), the F-16's lamps `iaf-avionics` `cockpit3d.rs`.
 
 | jet | control or lamp (node) | what it does |
 |---|---|---|
@@ -1145,7 +1145,7 @@ the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with 
 | F-16 | AIR REFUEL switch | a row with a `system` (`air_refuel`): OPEN opens the door (`terrain_view.gd` `refuel_door`, command 296 on Shift + F1), and the external tanks hold their fuel while it is open (the 6-DoF's `Tanks::ext_hold`) |
 
 A lesson's failures ([training.md](training.md) §15) light the same lamps (`cockpit.gd` `failure_flags`, read by
-`cockpit3d.gd` `_lamp_on`): the fire ENG FIRE and OVERHEAT, a failed engine ENGINE, a hydraulic system HYD/OIL PRESS
+`iaf-avionics` `cockpit3d.rs`): the fire ENG FIRE and OVERHEAT, a failed engine ENGINE, a hydraulic system HYD/OIL PRESS
 and its gauge at zero, the generators MAIN GEN and STBY GEN (so ELEC SYS), the standby gains STBY GAINS and the FLCS
 light; their fault list lines light FLCS FAULT, ENGINE FAULT and AVIONICS as any other. The EPU's automatic start
 (`_epu`) also sees both generators failed, and the `gen_epu` failure takes the automatic start away: only the switch

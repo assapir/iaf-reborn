@@ -421,7 +421,10 @@ Ours, opt-in (`cockpit_3d`: Original 2D / 3D, read at mission load; deviations.m
 place of the 2D panel art. Today the F-16's, for the Barak and the Sufa, and the F-35I's (ours, below and
 docs/f35i.md §4.5); other jets keep their panels. The plumbing (`shared/cockpit/cockpit3d.gd`) takes any jet whose
 aircraft definition names a model in `cockpit_3d` (docs/adding-a-plane.md "Modern planes"); the F-16's HUD by the
-definition's `hud_3d`.
+definition's `hud_3d`. The rules each frame are in Rust (`iaf-avionics` `cockpit3d.rs`, through `IafCockpit3d`): the
+FlightGear property names resolved once to our state, the animated parts' transforms (only the parts that moved are
+written), the textures' scrolls, the lamps, the caution panel's acknowledgements and the pilot fault list. The script
+gathers the frame's state in one call (`_inputs`) and applies the results to the nodes and materials.
 
 **The model** (`shared/extra/models/cockpit3d/f16.glb`, 6.8 MB with KTX2 textures, and `f16_light.png`, its baked
 occlusion, 2.0 MB; built by
@@ -764,12 +767,12 @@ occlusion, 2.0 MB; built by
   pitch) and bank index, the VSI, the standby ADI, RPM, FTIT, nozzle and oil pressure (`instruments` `engine_temp_c`,
   `nozzle_oil`), the magnetic compass, the fuel totaliser drums, the clock's hands (the time of day), the throttle
   (afterburner detent) and the stick (the flight model's stick: leaning aft with a pull, as FlightGear's elevator
-  is positive for a push). Also (`cockpit3d.gd` `_instrument_prop`): the gear
+  is positive for a push). Also (`iaf-avionics` `cockpit3d.rs`): the gear
   handle (down with `gear_handle_down`, at once), the AoA tape (the state's AoA, FlightGear's 0.0235 of the texture
   per degree), the fuel flow drums (hundreds, thousands, ten thousands of lb/h: `instruments` `fuel_flow_pph`, the
   flight model's fuel flow) and the fuel quantity indicator's FWD and AFT needles (each half the internal fuel:
   inferred, the indicator's NORM position reads the fwd + right wing and aft + left wing tanks).
-* **ADI** (`_instrument_prop`; `instruments` from `iaf_flight::instruments::TurnSlip`, ours: the FM keeps no body
+* **ADI** (`cockpit3d.rs`; `instruments` from `iaf_flight::instruments::TurnSlip`, ours: the FM keeps no body
   rates or accelerations, so they come from its state's change between frames, lagged 0.5 s as FlightGear's slip
   ball):
   * the turn needle: the body yaw rate (`yaw_rate_dps`), FlightGear's 7.3 mm per standard-rate turn (3°/s), stopped
@@ -782,7 +785,7 @@ occlusion, 2.0 MB; built by
     localizer, ±0.7° glide slope; inferred). The index reaches the face's second dot at the full scale; the bars show
     where the beam is (the localizer bar right with the runway to the right, the glide slope bar and index down with
     the jet high). Hidden otherwise.
-* **Right auxiliary console and oxygen** (`_instrument_prop`):
+* **Right auxiliary console and oxygen** (`cockpit3d.rs`):
   * HYD PRESS A / B: 3,000 psi (the F-16's normal pressure) × each system's share (`instruments` `hyd_ab`,
     `iaf_flight::instruments::hydraulic_systems`): full from 50 % RPM as the MiG-23's gauge (less while the engine
     spools); the hydraulics damage (flag 18) empties system A and leaves B (inferred: the stick still moves the
@@ -795,8 +798,8 @@ occlusion, 2.0 MB; built by
   * the EPU fuel gauge: full (FlightGear's 10 minutes of hydrazine; the game has no EPU);
   * the liquid oxygen quantity: 5 L (full) and the oxygen regulator's pressure 75 psi (FlightGear's values with
     oxygen aboard): fixed, the game has no oxygen system (inferred).
-* **Lamps** (`cockpit3d.gd` `_lamp_on`; a lit lamp glows with its own art, a `select` lamp shows only when lit), from
-  the state the 2D panel's lamps read:
+* **Lamps** (`iaf-avionics` `cockpit3d.rs` `Cockpit3d::raw`; a lit lamp glows with its own art, a `select` lamp shows
+  only when lit), from the state the 2D panel's lamps read:
 
   | Lamp | Lit when |
   |---|---|

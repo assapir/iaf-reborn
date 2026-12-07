@@ -361,7 +361,7 @@ func _instruments(tv: Node, c: Control, c3: Node3D, variant: String) -> void:
 	check(c.state.has("fuel_flow_pph"), "%s 3D: the state's fuel flow" % variant)
 	c.state.aoa = 10.0
 	c.state.fuel_flow_pph = 4567.0
-	c3._update_instruments()
+	c3._process(0.0)  # the frame's rules (IafCockpit3d.step), then the instruments
 	var tape := c3.find_child("AOA_tape", true, false) as MeshInstance3D
 	var tm := tape.get_surface_override_material(0) as BaseMaterial3D if tape != null else null
 	check(

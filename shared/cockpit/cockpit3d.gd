@@ -257,7 +257,25 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 				meta.controls_props[e[1].prop] = true
 		_still_controls(n)
 		_setup_legend_lamps(n, rows)
+	_setup_rules()
 	return true
+
+
+## The cockpit's rules handed to Rust (IafCockpit3d): the animated parts, the scrolled textures, the lamp keys (the
+## panel's, then the legend lamps').
+func _setup_rules() -> void:
+	var props := PackedStringArray(SWITCH_PROPS) + PackedStringArray(meta.controls_props.keys())
+	_rules = ClassDB.class_call_static("IafCockpit3d", "create", props)
+	for a in _anims:
+		_rules.add_anim(a[1], a[2])
+	for s in _scrolls:
+		_rules.add_scroll(s[1])
+	_lamp_keys = _lamps.keys()
+	var keys := PackedStringArray(_lamp_keys + _legend_lamps.map(func(l): return l[1]))
+	_rules.set_lamps(keys)
+	_needs = {}
+	for k in keys:
+		_needs[k] = true
 
 
 ## The least move a control's animation makes over its range (m for a slide along its axis, ° for a turn), else it is
@@ -964,19 +982,14 @@ func _process(delta: float) -> void:
 	if clickable != null:
 		clickable.sync()  # the switches wired to a system show its state
 		_systems(delta)
-	for a in _anims:
-		var xf: Transform3D = a[1]
-		var recs: Array = a[2]
-		for i in range(recs.size() - 1, -1, -1):  # the innermost first
-			var r: Dictionary = recs[i]
-			if r.get("type", "") == "translate":  # slid along its axis by the mapping's metres
-				xf = Transform3D(Basis(), _v3(r.axis) * _angle(r)) * xf
-				continue
-			var c: Vector3 = a[1].origin + _v3(r.centre)
-			var b := Basis(_v3(r.axis), deg_to_rad(_angle(r)))
-			xf = Transform3D(b, c - b * c) * xf
-		a[0].transform = xf
-	_update_instruments()
+	if _rules != null:  # the frame's rules in Rust (IafCockpit3d): the parts that moved, the lamps, the scrolls
+		_in = _inputs()
+		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
+		var moved: PackedInt32Array = _frame[0]
+		var xfs: Array = _frame[1]
+		for i in moved.size():
+			_anims[moved[i]][0].transform = xfs[i]
+		_update_instruments()
 	_pilot_throttle()
 	cockpit.view_shift = _nose_shift()
 	if cockpit.view_mode == 0:
@@ -1304,76 +1317,123 @@ static func _v3(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-## An animation's angle (deg; a translate's distance, m) for the cockpit state: FlightGear's table, else
-## factor · value + offset, clamped.
+## An animation's angle (deg; a translate's distance, m) for the cockpit state (IafCockpit3d.angle: FlightGear's
+## table, else factor · value + offset, clamped; 0 with its switch unset).
 func _angle(r: Dictionary) -> float:
-	var x := _prop(r.prop)
-	if is_nan(x):
-		return 0.0  # a switch not set: as modelled
-	if r.has("table"):
-		var t: Array = r.table
-		if x <= t[0][0]:
-			return t[0][1]
-		for i in range(1, t.size()):
-			if x <= t[i][0]:
-				return lerpf(t[i - 1][1], t[i][1], (x - t[i - 1][0]) / (t[i][0] - t[i - 1][0]))
-		return t[-1][1]
-	var deg: float = x * float(r.factor) + float(r.offset)
-	return clampf(deg, float(r.get("min", -INF)), float(r.get("max", INF)))
+	return _rules.angle(r, _in if not _in.is_empty() else _inputs(), switches)
 
 
-## FlightGear's property from our cockpit state (cockpit.gd state; the values the 2D panel's needles show).
+## FlightGear's property from our cockpit state (IafCockpit3d.prop; the values the 2D panel's needles show).
 func _prop(p: String) -> float:
+	return _rules.prop(p, _inputs(), switches)
+
+
+## The frame's cockpit state for IafCockpit3d, in its input_names' order (cockpit.gd state; the values the 2D panel's
+## needles and lamps read). The costlier ones only when a lamp reads them.
+func _inputs() -> PackedFloat64Array:
 	var s: Dictionary = cockpit.state
-	match p:
-		"instrumentation/airspeed-indicator/indicated-speed-kt":
-			return float(s.ias_kt)  # the dial reads indicated airspeed, as the HUD's CAS
-		"instrumentation/altimeter/indicated-altitude-ft":
-			return Gauges.altitude(cockpit)
-		"velocities/mach":
-			return float(s.mach)
-		"f16/avionics/vvi-indicated-speed-fps":
-			return float(s.vs_fpm) / 60.0
-		"engines/engine[0]/n2":
-			return float(s.rpm) * 100.0
-		"engines/engine[0]/ftit-degc":
-			return float(s.get("engine_temp_c", [0.0])[0])
-		"engines/engine[0]/nozzle-pos-norm-lag":
-			return float(s.get("nozzle_oil", [0.0, 0.0])[0]) / 100.0
-		"engines/engine[0]/oil-pressure-psi":
-			return float(s.get("nozzle_oil", [0.0, 0.0])[1])
-		"orientation/roll-deg", "instrumentation/attitude-indicator[2]/indicated-roll-deg":
-			return float(s.roll)
-		"orientation/pitch-deg", "instrumentation/attitude-indicator[2]/indicated-pitch-deg":
-			return float(s.pitch)
-		"instrumentation/magnetic-compass/indicated-heading-deg":
-			return float(s.heading)
-		"controls/engines/engine/throttle-movement":
-			return float(s.throttle)
-		"controls/engines/engine/augmentation":
-			return 1.0 if float(s.get("afterburner", 0)) > 0.0 else 0.0
-		"instrumentation/clock/indicated-sec":  # the time of day, set on by the clock's knob (FlightGear's offset)
-			return fposmod(
-				float(s.get("tod", 0.0)) + float(switches.get("instrumentation/clock/offset-sec", 0.0)), 43200.0
-			)
-		"controls/flight/elevator":
-			return -float(controls.get("stick_y", 0.0))  # FlightGear's elevator: + pushes (stick_y: + pulls)
-		"controls/flight/aileron":
-			return float(controls.get("stick_x", 0.0))
-		"f16/avionics/hud-sym":  # the SYM wheel (FlightGear's 0..1 symbology brightness)
-			return Settings.hud_brightness
-		"instrumentation/mfd/brightness-norm":  # ours: the F-35I's MFD BRT knob (command 216)
-			return Settings.mfd_brightness
-		"f16/avionics/hud-brt-switch":  # ours: the HUD's DAY / AUTO BRT / NIGHT switch, 0 / 1 / 2 (command 217)
-			return float(Settings.hud_brt_switch)
-	if p in SWITCH_PROPS or meta.get("controls_props", {}).has(p):
-		return float(switches.get(p, NAN))
-	if p.begins_with("consumables/fuel/total-fuel-lbs-"):
-		# The drum of that digit: the units' turning, the others stepping.
-		var k := float(p.get_slice("-", 3))
-		var lbs := fmod(_fuel_qty().z, k * 10.0)
-		return lbs if k == 1.0 else floorf(lbs / k) * k
-	return _instrument_prop(p)
+	var better: Dictionary = s.get("better", {})
+	var ar: Dictionary = s.get("ar", {})
+	var ab: PackedFloat32Array = s.get("hyd_ab", PackedFloat32Array([0.0, 0.0]))
+	var nozzle: Array = s.get("nozzle_oil", [0.0, 0.0])
+	var pnp: Vector2 = better.get("pnp_bars", Vector2.ZERO)
+	var q := _fuel_qty()
+	var legs: Array = cockpit.gear_legs
+	var ind: Array = cockpit.indicators
+	var twd := _twd()
+	var tv := _tv()
+	var a = tv.get("aircraft") if tv != null else null
+	var fuel_low := [false, false]
+	if (_needs.has("caution_fwd_fuel_low") or _needs.has("caution_aft_fuel_low")) and tv != null:
+		if tv.get("flight") != null:
+			fuel_low = tv.flight.fuel_low()
+	var stores := false
+	if _needs.has("caution_stores_config") and _ours() and tv != null and tv.get("weapons") != null:
+		stores = bool(tv.cat3) != (tv.weapons.stores.loading_category() == 3)
+	var bit := false
+	if _needs.has("flcs_bit_fail"):
+		bit = cockpit.mfds.any(func(m): return m.get("real_fmt") != null and m.real_fmt._bit() == "FAIL")
+	var launch := false
+	if _needs.has("rwr_launch"):
+		launch = cockpit.rwr.any(func(e): return e.active and e.launch)
+	var phase := ["off", "starter", "running"].find(String(s.get("start_phase", "running")))
+	return PackedFloat64Array(
+		[
+			float(s.get("ias_kt", 0.0)),
+			Gauges.altitude(cockpit),
+			float(s.get("mach", 0.0)),
+			float(s.get("vs_fpm", 0.0)),
+			float(s.get("rpm", 0.0)),
+			float(s.get("engine_temp_c", [0.0])[0]),
+			float(nozzle[0]),
+			float(nozzle[1]),
+			float(s.get("roll", 0.0)),
+			float(s.get("pitch", 0.0)),
+			float(s.get("heading", 0.0)),
+			float(s.get("throttle", 0.0)),
+			float(s.get("afterburner", 0)),
+			float(s.get("tod", 0.0)),
+			float(controls.get("stick_y", 0.0)),
+			float(controls.get("stick_x", 0.0)),
+			Settings.hud_brightness,
+			Settings.mfd_brightness,
+			float(Settings.hud_brt_switch),
+			float(s.get("yaw_rate_dps", 0.0)),
+			float(s.get("lateral_g", 0.0)),
+			float(s.get("normal_g", 1.0)),
+			float(_ils_live()),
+			pnp.x,
+			pnp.y,
+			ab[0] if ab.size() > 0 else 0.0,
+			ab[1] if ab.size() > 1 else 0.0,
+			float(s.get("cabin_alt_ft", 0.0)),
+			float(s.get("alt_ft", 0.0)),
+			_hydrazine_min,
+			_lox,
+			float(cockpit.gear_handle_down),
+			float(s.get("aoa", 0.0)),
+			q.x,
+			q.y,
+			q.z,
+			float(s.get("fuel_flow_pph", 0.0)),
+			float(cockpit.power),
+			float(bool(ind[0])),
+			float(bool(ind[1])),
+			float(bool(ind[2])),
+			float(bool(ind[6])),
+			float(bool(better.get("flcs", false))),
+			float(bool(better.get("to_ldg_config", false))),
+			float(bool(better.get("ar_nws", false))),
+			float(better.get("hyd", HYD_LOW)),
+			float(int(better.get("aoa_index", 0))),
+			float(bool(ar.get("contact", false))),
+			float(bool(ar.get("disc", false))),
+			float(phase if phase >= 0 else 3),
+			float(int(legs[0])),
+			float(int(legs[1])),
+			float(int(legs[2])),
+			float(String(cockpit.nav.get("fly_up", "")) == "TF FAIL"),
+			float(bool(cockpit.nav.get("active", false)) and bool(cockpit.nav.get("operating", false))),
+			float(a.get("canopy_open")) if a != null else 0.0,
+			float(bit),
+			float(cockpit.up("ufc")),
+			float(bool(twd.get("open", true))),
+			float(bool(twd.get("unknowns", false))),
+			float(bool(twd.get("sep", false))),
+			float(bool(twd.get("testing", false))),
+			float(bool(fuel_low[0])),
+			float(bool(fuel_low[1])),
+			float(stores),
+			float(Time.get_ticks_msec()),
+			float(s.get("tas_kt", 0.0)),
+			float(launch),
+			float(bool(epu.commanded)),
+			float(bool(epu.hydrazine)),
+			float(bool(epu.run)),
+			float(not cockpit.systems.is_empty()),
+			float(lamp_test),
+		]
+	)
 
 
 # The lamps, the AoA tape and the canvas displays (docs/cockpit.md "3D cockpit"): <model>.json `lamps` (node ->
@@ -1387,10 +1447,19 @@ const DISPLAYS := {
 	"DED_screen": [Display.Kind.DED, Vector2i(384, 128)],
 	"PFD_screen": [Display.Kind.PFL, Vector2i(256, 128)],
 }
-## The launch lamp's blink (ms per phase): the 2D RWR symbols' (cockpit.gd draw_rwr_symbols).
-const BLINK_MS := 300
 ## Lamp key -> [[node, hide (shown only when lit), its surfaces' materials]]; what they showed (tests).
 var _lamps := {}
+## The rules in Rust (IafCockpit3d, _setup_rules), this frame's inputs (_inputs) and results (its step), the panel's
+## lamp keys in its order, and the lamp keys this cockpit has.
+var _rules: RefCounted
+var _in := PackedFloat64Array()
+var _frame := []
+var _lamp_keys := []
+var _needs := {}
+## The caution lamps lit: key -> acknowledged (IafCockpit3d; tests).
+var _cautions: Dictionary:
+	get:
+		return _rules.cautions() if _rules != null else {}
 var lamps_lit := {}
 ## The MAL & IND LTS test held (cockpit3d_controls.gd): every lamp lit, with power.
 var lamp_test := false
@@ -1579,8 +1648,11 @@ func _lamp_level() -> float:
 func _update_instruments() -> void:
 	var level := _lamp_level()
 	var indexers := lerpf(1.0, INDEXER_DIM, clampf(_knob(INDEXER_KNOB), 0.0, 1.0)) if _rest.has(INDEXER_KNOB) else 1.0
-	for l in _legend_lamps:
-		var on: bool = cockpit.power >= 1 and (lamp_test or _lamp_on(l[1]))
+	var lit: PackedByteArray = _frame[2]
+	var n := _lamp_keys.size()
+	for j in _legend_lamps.size():
+		var l: Array = _legend_lamps[j]
+		var on: bool = lit[n + j] == 1
 		lamps_lit[l[1]] = on
 		for i in l[0].size():
 			var m: BaseMaterial3D = l[0][i]
@@ -1588,187 +1660,45 @@ func _update_instruments() -> void:
 			m.next_pass = null if on else l[3][i]  # lit: not shaded by the baked light
 			if on or _lit.r >= 0.0:
 				m.emission = Color.WHITE * level if on else _lit * (_gains.x if cockpit.night else 1.0)
-	_cautions_update()
-	for key in _lamps:
-		var base: String = key.trim_suffix("_unlit")
-		var on: bool = cockpit.power >= 1 and (lamp_test or _lamp_on(base))
-		if base != key:  # the caution panel's and ECM ENBL's unlit legends: shown while their lamp is dark
+	for k in n:
+		var key: String = _lamp_keys[k]
+		var on: bool = lit[k] == 1
+		if key.ends_with("_unlit"):  # the caution panel's and ECM ENBL's unlit legends: shown while their lamp is dark
 			for l in _lamps[key]:
 				l[0].visible = not on
 			continue
 		lamps_lit[key] = on
-		var lit: float = 1.0 if cockpit.night else float(INDEXER_GAIN.get(key, 1.0))
+		var bright: float = 1.0 if cockpit.night else float(INDEXER_GAIN.get(key, 1.0))
 		var off: float = INDEXER_OFF if INDEXER_GAIN.has(key) else LAMP_OFF
 		for l in _lamps[key]:
 			if l[1]:
 				l[0].visible = on
 			for m in l[2]:
-				m.emission_energy_multiplier = lit * (indexers if INDEXER_GAIN.has(key) else level) if on else 0.0
+				m.emission_energy_multiplier = bright * (indexers if INDEXER_GAIN.has(key) else level) if on else 0.0
 				if _lamp_albedo.has(m):
 					m.albedo_color = _lamp_albedo[m] if on else _lamp_albedo[m].darkened(off)
 	var ils := _ils_live()
 	for e in _shown:
 		e[0].visible = ils if e[1] == "ils" else true
-	# FlightGear's textranslate: the texture moved by factor · value + offset along its axis (the glTF's v runs
-	# down, FlightGear's up).
-	for s in _scrolls:
-		var off := Vector3.ZERO
-		for r in s[1]:
-			var d := _prop(r.prop) * float(r.factor) + float(r.offset)
-			off += Vector3(float(r.axis[0]) * d, -float(r.axis[1]) * d, 0.0)
-		for m in s[2]:
-			m.uv1_offset = off
+	# FlightGear's textranslate: the texture moved by factor · value + offset along its axis (IafCockpit3d).
+	var scrolls: PackedVector3Array = _frame[3]
+	for i in _scrolls.size():
+		for m in _scrolls[i][2]:
+			m.uv1_offset = scrolls[i]
 			if _glows.has(m):
-				_glows[m].set_shader_parameter("uv1_offset", off)
+				_glows[m].set_shader_parameter("uv1_offset", scrolls[i])
 
 
-## A lamp lit by the cockpit state the 2D panel's lamps read (cockpit.gd indicators / gear_legs, instruments.gd's
-## `better`); the ENGINE and HYD/OIL PRESS lamps by the damage flags (docs/damage.md §5; inferred).
+## A lamp lit by the cockpit state the 2D panel's lamps read, the power aside (IafCockpit3d.lamp_on; the rules'
+## sources in iaf-avionics cockpit3d.rs).
 func _lamp_on(key: String) -> bool:
-	var better: Dictionary = cockpit.state.get("better", {})
-	var legs: Array = cockpit.gear_legs
-	var flags: Array = cockpit.damage_flags
-	var flag := func(i: int) -> bool: return i < flags.size() and bool(flags[i])
-	var fail: Array = cockpit.failure_flags()  # a lesson's failures: fire, engine, hydraulics, MAIN / STBY GEN, gains
-	match key:
-		"master_caution":  # the game's, or a caution not yet acknowledged (FlightGear's failures.nas)
-			return bool(cockpit.indicators[0]) or _cautions.values().has(false)
-		"eng_fire":
-			return (
-				bool(cockpit.indicators[1])
-				or bool(cockpit.indicators[2])
-				or fail[0]
-				or _sw("controls/test/test-panel/fire-ovht-test")
-			)
-		"flcs", "to_ldg_config":  # FLCS also with the standby gains (T.O. GR1F-16CJ-1 p. 3-108)
-			return bool(better.get(key, false)) or (key == "flcs" and fail[5])
-		"ar_nws":  # on the ground (nose wheel steering), or the boom latched in the receptacle (p. 1-80)
-			return bool(better.get(key, false)) or bool(cockpit.state.get("ar", {}).get("contact", false))
-		"ar_disc":  # 3 s after the boom's disconnect (p. 1-80; shared/ai/tanker.gd)
-			return bool(cockpit.state.get("ar", {}).get("disc", false))
-		"engine":  # the engine not running (FlightGear's), or failed
-			return flag.call(2) or flag.call(22) or fail[1] or _phase() != "running"
-		"hyd_oil_press":  # failed, or, the engine not running, a system below 1000 psi (FlightGear's): its pumps slow
-			return flag.call(18) or fail[2] or (_phase() != "running" and float(better.get("hyd", HYD_LOW)) < HYD_LOW)
-		"aoa_slow", "aoa_on_speed", "aoa_fast":
-			return int(better.get("aoa_index", 0)) == ["", "aoa_slow", "aoa_on_speed", "aoa_fast"].find(key)
-		"gear_nose", "gear_left", "gear_right":
-			return int(legs[["gear_nose", "gear_left", "gear_right"].find(key)]) == 2
-		"gear_transit":
-			return legs.any(func(v): return int(v) != (2 if cockpit.gear_handle_down else 0))
-		"tf_fail":  # the eyebrow's TF FAIL: the navigation pod's TFR failed under automatic TF (nav_pod.gd)
-			return String(cockpit.nav.get("fly_up", "")) == "TF FAIL"
-		"adv_stby", "adv_active":
-			# ADV MODE selected: ACTIVE while automatic TF flies the jet, else STBY (the navigation pod's TFR, nav_pod.gd;
-			# modern-iaf/docs/weapons.md §7.4).
-			var active := bool(cockpit.nav.get("active", false)) and bool(cockpit.nav.get("operating", false))
-			return _sw("f16/fcs/adv-mode-sel") and (active == (key == "adv_active"))
-		"canopy":  # not closed and locked (FlightGear's canopy-pos-norm > 0); the F-16's lock lever up
-			var a = _tv().get("aircraft") if _tv() != null else null
-			return (a != null and float(a.get("canopy_open")) > 0.01) or _sw("f16/canopy/spider")
-		"dbu_on":  # the DBU switch on (the digital backup itself is not modelled)
-			return _sw("f16/fcs/digital-backup")
-		# The generators not on the buses: on the battery (FlightGear's jsb-electrical), or failed (damage 19 the main
-		# generator, 21 both: the pilot fault list's GEN MAIN / GEN STBY FAIL).
-		"main_gen":
-			return cockpit.power == 1 or flag.call(19) or flag.call(21) or fail[3] or _gens_low()
-		"stby_gen":
-			return cockpit.power == 1 or flag.call(21) or fail[4] or _gens_low()
-		"flcs_pmg", "flcs_rly":  # on the battery until the JFS turns (FlightGear's jsb-electrical)
-			return _phase() == "off"
-		"to_flcs":  # the battery feeding the FLCS while the engine turns below 44 % (start or run-down)
-			return _phase() not in ["off", "running"] and float(cockpit.state.rpm) < 0.44
-		"flcs_pwr":  # FLCS PWR TEST held (or the EPU test): the FLCS's power good (FlightGear's)
-			return _sw("fdm/jsbsim/elec/switches/flcs-pwr-test") or _sw("controls/test/test-panel/epu-test")
-		"jfs_run":  # the JFS at speed: its switch at START and past its spool-up (start.rs)
-			return (
-				absf(float(switches.get("f16/engine/jfs-start-switch", 0.0))) > 0.5
-				and _phase() not in ["off", "starter"]
-			)
-		"flcs_bit_fail":  # the MFD's FLCS BIT ended in FAIL (f16_mfd.gd)
-			return cockpit.mfds.any(func(m): return m.get("real_fmt") != null and m.real_fmt._bit() == "FAIL")
-		"flcs_bit_run":  # the BIT switch at BIT (the self test itself is not modelled)
-			return _sw("f16/fcs/bit")
-		"avtr":
-			return _sw("controls/test/avtr-test")
-		"ecm_enbl":  # the ECM pod jamming (the J key; player_weapons.gd ecm_key)
-			return bool(cockpit.indicators[6])
-		"twd_pri":  # the threat warning prime panel (ews.gd), on the UFC's power (FlightGear's power-ufc-warm):
-			return cockpit.up("ufc") and not bool(_twd().get("open", true))  # PRIORITY mode,
-		"twd_unk", "twd_sep", "twd_test":  # UNKNOWN, TGT SEP held, its test
-			var k: String = {"twd_unk": "unknowns", "twd_sep": "sep", "twd_test": "testing"}[key]
-			return cockpit.up("ufc") and bool(_twd().get(k, false))
-		"caution_elec_sys":  # any lamp of the ELEC panel (FlightGear's elec-sys)
-			return ["main_gen", "stby_gen", "flcs_pmg", "to_flcs", "flcs_rly"].any(_lamp_on)
-		"caution_engine_fault", "caution_avionics":  # the pilot fault list's ENG and AV classes (the damage flags)
-			return _fault_class(2 if key == "caution_engine_fault" else 3)
-		"caution_flt_cont_sys":  # FLCS FAULT: the pilot fault list's FLCS class, or the total failure (inferred)
-			return _fault_class(1) or flag.call(24)
-		"caution_adc", "caution_c_adc":  # the air data failed (damage 11, the fault list's AIR DATA FAIL; inferred)
-			return flag.call(11)
-		"caution_le_flaps":  # the LE FLAPS switch at LOCK (FlightGear's failures.nas; the jet flies at AUTO, its rest)
-			return float(switches.get("f16/fcs/le-flaps-switch", 1.0)) < 0.5
-		"caution_hook":  # the hook handle down (the hook itself is not modelled)
-			return _sw("f16/cockpit/tailhook-handle")
-		"caution_cabin_press":  # the cabin above 27,000 ft (FlightGear's)
-			return _cabin_alt_ft() > 27000.0
-		"caution_fwd_fuel_low", "caution_aft_fuel_low":  # the reservoirs low, or FUEL QTY SEL at TEST (IafFlight.fuel_low)
-			var tv := _tv()
-			if tv == null or tv.get("flight") == null:
-				return false
-			return bool(tv.flight.fuel_low()[1 if key == "caution_fwd_fuel_low" else 0])
-		"caution_stores_config":  # the STORES CONFIG switch off the loading's category (stores.gd loading_category)
-			var tv := _tv()
-			if not _ours() or tv.get("weapons") == null:
-				return false
-			return bool(tv.cat3) != (tv.weapons.stores.loading_category() == 3)
-		"caution_overheat":  # a fire (damage 16, 17) or the FIRE & OHEAT DETECT test (FlightGear's)
-			return flag.call(16) or flag.call(17) or fail[0] or _sw("controls/test/test-panel/fire-ovht-test")
-		"caution_probe_heat":  # the PROBE HEAT switch at TEST: the caution flashes (FlightGear's, 0.15 s)
-			var test := float(switches.get("f16/avionics/probe-heat-switch", 0.0)) < -0.5
-			return test and int(Time.get_ticks_msec() / 150) % 2 == 0
-		"caution_ecm":  # the ECM pod failed (damage 1)
-			return flag.call(1)
-		"caution_equip_hot":  # the avionics up without cooling: AIR SOURCE at OFF, or RAM below 70 kt (FlightGear's)
-			var air := roundi(float(switches.get("controls/ventilation/airconditioning-source", 1.0)))
-			var ram_slow := air == 3 and float(cockpit.state.get("tas_kt", 0.0)) < 70.0
-			return cockpit.up("ufc") and (air == 0 or ram_slow)
-		"rwr_launch":
-			var launch: bool = cockpit.rwr.any(func(e): return e.active and e.launch)
-			return launch and int(Time.get_ticks_msec() / BLINK_MS) % 2 == 0
-		"epu_run":  # the turbine at speed (_epu)
-			return bool(epu.run)
-		"epu_air":  # commanded to run, also when hydrazine helps it
-			return bool(epu.commanded)
-		"epu_hydrazine":  # commanding hydrazine, whether any is left or not
-			return bool(epu.hydrazine)
-		"epu_gen", "epu_pmg":  # commanded but not running: its generator and PMG give no power (inferred)
-			return bool(epu.commanded) and not bool(epu.run)
-		"caution_oxy_low":  # below 0.5 L (the OXY QTY test drives the pointer there)
-			return _lox < LOX_LOW_L
-		# The lamps read since 2026-11-25 (modern-iaf/docs/cockpit.md §5.12; T.O. GR1F-16CJ-1).
-		"caution_anti_skid":  # a fault affecting braking (p. 1-117): the brakes failed (damage 5, BRAKES FAIL)
-			return flag.call(5)
-		"stby_gains":  # the FLCS on its standby gains: the dual air data failure (damage 11, the fault list's STBY GAIN)
-			return flag.call(11) or fail[5]
-		"ar_rdy":  # AIR REFUEL at OPEN, the slipway door open, the system ready (p. 1-78): on hydraulic system B (inferred);
-			# out while the boom is latched and while DISC is lit (RDY again after DISC's 3 s, p. 1-80)
-			var ar: Dictionary = cockpit.state.get("ar", {})
-			return _sw(AIR_REFUEL) and ar_hydraulics() and not ar.get("contact", false) and not ar.get("disc", false)
-	return false
+	return _rules.lamp_on(key, _inputs(), switches, cockpit.pfl_flags())
 
 
 ## The air refuelling door's hydraulics: system B up (the slipway door, T.O. 1F-16A-1 p. 1-79; shared/ai/tanker.gd).
 func ar_hydraulics() -> bool:
 	var ab: PackedFloat32Array = cockpit.state.get("hyd_ab", PackedFloat32Array([0.0, 0.0]))
 	return ab.size() > 1 and HYD_PSI * ab[1] > 1000.0
-
-
-## The cabin's altitude, ft: the pressure schedule's with AIR SOURCE at NORM (1); the jet's own at OFF, DUMP and RAM,
-## which give the cabin no pressure (T.O. GR1F-16CJ-1 p. 1-181, modern-iaf/manuals ch. 1 "Canopy and seat").
-func _cabin_alt_ft() -> float:
-	var norm := roundi(float(switches.get("controls/ventilation/airconditioning-source", 1.0))) == 1
-	return float(cockpit.state.get("cabin_alt_ft" if norm else "alt_ft", 0.0))
 
 
 ## HYD / OIL PRESS's threshold: 1000 psi in the game's pressure (bar, iaf_flight::instruments::hydraulic_pressure).
@@ -1795,32 +1725,12 @@ func _twd() -> Dictionary:
 	return cockpit.ews.get("twd", {}) if cockpit.ews != null else {}
 
 
-## A fault of the pilot fault list's class `c` (1 FLCS, 2 ENG, 3 AV) in the damage flags (cockpit3d_display.gd FAULTS),
-## not acknowledged by F-ACK (fault_ack).
-func _fault_class(c: int) -> bool:
-	return Display.pfl_faults(cockpit.pfl_flags()).any(func(f): return f[1] == c and not _faults_acked.has(f[2]))
-
-
-## The caution panel's lamps lit and acknowledged (key -> MASTER CAUTION pushed since it lit): a new one lights MASTER
-## CAUTION until pushed (FlightGear's failures.nas; ELEC SYS by the ELEC panel's CAUTION RESET only). The lamp test
-## lights none of them anew.
-var _cautions := {}
-
-
-func _cautions_update() -> void:
-	for key in _lamps:
-		if key.begins_with("caution_") and not key.ends_with("_unlit"):
-			if cockpit.power >= 1 and _lamp_on(key):
-				_cautions.get_or_add(key, false)
-			else:
-				_cautions.erase(key)
-
-
-## MASTER CAUTION (or, `elec`, the ELEC panel's CAUTION RESET) pushed: the cautions lit acknowledged.
+## MASTER CAUTION (or, `elec`, the ELEC panel's CAUTION RESET) pushed: the cautions lit acknowledged (IafCockpit3d: a
+## new one lights MASTER CAUTION until pushed, FlightGear's failures.nas; ELEC SYS by the ELEC panel's CAUTION RESET
+## only).
 func acknowledge(elec := false) -> void:
-	for key in _cautions:
-		if (key == "caution_elec_sys") == elec:
-			_cautions[key] = true
+	if _rules != null:
+		_rules.acknowledge(elec)
 
 
 ## The ADI's ILS bars show while the HUD shows its ILS (NAV mode, the gear handle down: hud.gd; the ILS knob off its
@@ -1834,60 +1744,9 @@ const HYD_PSI := 3000.0
 ## The EPU fuel (hydrazine) gauge's full tank: FlightGear's 10 min (f16-base.xml hydrazine-minutes), the flight
 ## manual's "minimum operation of 10 minutes (HYDRAZN light on)" (_epu).
 const EPU_FULL_MIN := 10.0
-## The liquid oxygen quantity (FlightGear's full 5 L) and the oxygen regulator's pressure (its 75 psi with oxygen in
-## the tank): full, the sim breathes none (inferred); the OXY QTY test drives the quantity's pointer down (_systems).
+## The liquid oxygen quantity (FlightGear's full 5 L): full, the sim breathes none (inferred); the OXY QTY test drives
+## the quantity's pointer down (_systems).
 const LOX_FULL_L := 5.0
-const OXY_PSI := 75.0
-## FlightGear's slip ball (its SlipSkidBall): 10 × the lateral over the normal acceleration, the normal one at least
-## 60 ft/s²; our specific forces are in g.
-const FT_S2_PER_G := 32.174
-
-
-## The props of the instruments _prop leaves out: the gear handle, the AoA, the fuel quantity needles, the fuel flow
-## drums, the ADI's turn needle, slip ball and ILS bars, the right auxiliary console's gauges, the oxygen pressure.
-func _instrument_prop(p: String) -> float:
-	var s: Dictionary = cockpit.state
-	match p:
-		"instrumentation/turn-indicator/indicated-turn-rate":
-			# FlightGear's unit: standard-rate turns (3°/s).
-			return float(s.get("yaw_rate_dps", 0.0)) / 3.0
-		"instrumentation/slip-skid-ball/indicated-slip-skid":
-			# + rolls the ball left: the ball runs against the specific force (a push to the right sends it left).
-			var nz := maxf(float(s.get("normal_g", 1.0)) * FT_S2_PER_G, 60.0)
-			return 10.0 * float(s.get("lateral_g", 0.0)) * FT_S2_PER_G / nz
-		"instrumentation/nav[0]/gs-needle-deflection", "instrumentation/nav/heading-needle-deflection":
-			# The HUD's ILS deviations as −1..1 of the full scale (pnp_bars: ±0.7° glide slope, ±2.5° localizer): the
-			# glide slope + with the jet below it (the index and bar up), the localizer + with the runway to the right.
-			# The index reaches the face's second dot at the full scale, the bars their stops (f16.json).
-			if not _ils_live():
-				return 0.0
-			var bars: Vector2 = s.get("better", {}).get("pnp_bars", Vector2.ZERO)
-			return -bars.y if p.begins_with("instrumentation/nav[0]/gs") else bars.x
-		"fdm/jsbsim/systems/hydraulics/sysa-psi", "fdm/jsbsim/systems/hydraulics/sysb-psi":
-			var ab: PackedFloat32Array = s.get("hyd_ab", PackedFloat32Array([0.0, 0.0]))
-			return HYD_PSI * ab[0 if p.ends_with("sysa-psi") else 1]
-		"f16/cockpit/pressure-ft":
-			return _cabin_alt_ft()
-		"f16/cockpit/hydrazine-minutes":
-			return _hydrazine_min
-		"f16/cockpit/oxygen-liters-output":
-			return _lox
-		"f16/avionics/oxy-psi":
-			return OXY_PSI
-		"controls/gear/gear-down":
-			return 1.0 if cockpit.gear_handle_down else 0.0
-		"fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated":
-			return float(s.aoa)
-		"f16/fuel/hand-fwd-lag", "f16/fuel/hand-aft-lag":
-			# FWD / AFT at FUEL QTY SEL's position (_fuel_qty).
-			var q := _fuel_qty()
-			return q.x if p == "f16/fuel/hand-fwd-lag" else q.y
-	if p.begins_with("f16/cockpit/fuel-flow-digit-"):
-		# Digit n of the fuel flow (lb/h): 3 the hundreds, 4 the thousands, 5 the ten thousands.
-		var k := pow(10.0, float(p.right(1)) - 1.0)
-		return fmod(floorf(float(s.get("fuel_flow_pph", 0.0)) / k), 10.0)
-	return 0.0
-
 
 # The F-16s' controls that moved only until 2026-11-19 (modern-iaf/docs/cockpit.md §5.9), read each frame from
 # `switches`: the EPU, the OXY QTY test, the LG warning horn and its silencer, the AUDIO panels' knobs, VOICE MESSAGE,
@@ -1909,8 +1768,6 @@ const AUDIO_KNOBS := {
 	"tacan": ["instrumentation/tacan/volume", 0.48],
 	"intercom": ["f16/avionics/intercom-volume", 0.48],
 }
-## OXY LOW lights below this quantity (T.O. GR1F-16CJ-1 p. 1-179).
-const LOX_LOW_L := 0.5
 ## The quantity pointer's speed toward 0 while OXY QTY is held, and back after (L/s, inferred).
 const LOX_TEST_LPS := 2.0
 ## Below this rpm the engine's bleed air does not turn the EPU and hydrazine helps it (inferred from the EPU check's
@@ -1924,8 +1781,6 @@ var _hydrazine_min := EPU_FULL_MIN
 ## The EPU this frame (_epu): commanded to run, burning hydrazine, running.
 var epu := {"commanded": false, "hydrazine": false, "run": false}
 var _horn_silenced := false
-## The faults F-ACK acknowledged (fault_ack): their caution lamps out, also after a recall.
-var _faults_acked: Array = []
 ## The EPU switch at NORM or ON at some time since take-off (on the ground: now): at OFF in flight it then still starts
 ## with both generators off line (T.O. GR1F-16CJ-1 p. 1-99).
 var _epu_armed := true
@@ -2008,19 +1863,13 @@ func _epu(delta: float, ground: bool) -> void:
 		tv.flight.set_epu(bool(epu.run))
 
 
-## Modern IAF's engine below the generators' RPM (start.rs JFS generator_rpm): off line, also while the EPU holds the
-## displays' power in the air (the original game keeps the battery's power as the test).
-func _gens_low() -> bool:
-	return not cockpit.systems.is_empty() and float(cockpit.state.get("rpm", 0.0)) < EPU_GEN_RPM
-
-
 ## The ILS receiver powered (its AUDIO 2 knob off its OFF stop).
 func ils_power() -> bool:
 	return audio_gain("ils") > 0.0
 
 
 ## F-ACK pushed (T.O. GR1F-16CJ-1 p. 1-146): the next page (three) of the pilot fault list acknowledged: off the list,
-## its FAULT caution lamp out (_faults_acked) and MASTER CAUTION reset for those cautions; with none left to
+## its FAULT caution lamp out (IafCockpit3d) and MASTER CAUTION reset for those cautions; with none left to
 ## acknowledge, a fault recall: every active fault listed again, the lamps staying out. A fault no longer reported is
 ## forgotten (_systems).
 func fault_ack() -> void:
@@ -2028,18 +1877,15 @@ func fault_ack() -> void:
 	if waiting.is_empty():
 		cockpit.pfl_acked.clear()
 		return
+	var rows := PackedInt32Array()
 	for f in waiting.slice(0, 3):
 		cockpit.pfl_acked.append(f[2])
-		if not _faults_acked.has(f[2]):
-			_faults_acked.append(f[2])
+		rows.append(f[3])
+	_rules.ack_faults(rows)  # their FAULT lamps out, the FAULT cautions acknowledged
 	cockpit.indicators[0] = false  # the game's MASTER CAUTION of a hit
-	for key in ["caution_flt_cont_sys", "caution_engine_fault", "caution_avionics"]:
-		if _cautions.has(key):
-			_cautions[key] = true
 
 
-## The acknowledged faults off the lists once no longer reported.
+## The acknowledged faults off the list once no longer reported (the FAULT lamps' own: IafCockpit3d.step).
 func _forget_faults() -> void:
 	var active: Array = Display.pfl_faults(cockpit.pfl_flags()).map(func(f): return f[2])
 	cockpit.pfl_acked = cockpit.pfl_acked.filter(func(t): return active.has(t))
-	_faults_acked = _faults_acked.filter(func(t): return active.has(t))

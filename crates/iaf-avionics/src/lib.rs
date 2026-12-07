@@ -8,6 +8,7 @@ pub mod betty;
 pub mod bombs;
 pub mod city_lights;
 pub mod cmds;
+pub mod cockpit3d;
 pub mod datalink;
 pub mod delivery;
 pub mod ecm;

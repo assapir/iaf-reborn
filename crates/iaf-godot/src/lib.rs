@@ -13,6 +13,7 @@ mod bombs;
 mod briefing;
 mod campaign;
 mod city_lights;
+mod cockpit3d;
 mod cockpit_sound;
 mod delivery;
 mod devices;

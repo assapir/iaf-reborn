@@ -615,7 +615,7 @@ func ded_lines() -> PackedStringArray:
 	return ufc.lines(ufc_nav())
 
 
-## The pilot fault list's flags (cockpit3d_display.gd FAULTS): the damage flags, and at 32 / 33 the autopilot's
+## The pilot fault list's flags (iaf-avionics cockpit3d.rs FAULTS): the damage flags, and at 32 / 33 the autopilot's
 ## A/P FAIL and A/P DEGR (ap_faults).
 func pfl_flags() -> Array:
 	var f := damage_flags.duplicate()
