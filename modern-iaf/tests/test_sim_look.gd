@@ -87,7 +87,12 @@ func run() -> void:
 		for k in cfg.get_section_keys("shader_globals"):
 			kv[k] = cfg.get_value("shader_globals", k)
 		globals[proj] = kv
+	# Except the ground beyond the photo's detail (terrain.md §19): Modern IAF's alone, the original game's off.
+	var far: Array = [globals["iaf-reborn"].get("terrain_far_detail"), globals["modern-iaf"].get("terrain_far_detail")]
+	globals["iaf-reborn"].erase("terrain_far_detail")
+	globals["modern-iaf"].erase("terrain_far_detail")
 	check(globals["iaf-reborn"] == globals["modern-iaf"], "the terrain's shader globals are the original game's")
+	check(far[0]["value"] == 0.0 and far[1]["value"] == 1.0, "the far ground's detail: the sim's 1, the original's 0")
 	# The cockpit in its own world about the origin (cockpit_origin.gd, the Mac play test's finding 25), its eye where
 	# the flight camera sits in the rig.
 	var co = tv.cockpit_origin
@@ -217,4 +222,8 @@ func _mouse_look(tv: Node) -> void:
 	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	for i in 40:
 		tv._unhandled_input(wheel)
-	check(c.zoom == c.ZOOM_MIN, "mouse look: the wheel zooms out to the wide view (zoom %.2f)" % c.zoom)
+	# Out past the wide view to the widest (Settings.cockpit_widest_deg, views.md §4.4).
+	check(
+		c.zoom == c.zoom_floor() and c.zoom_floor() < c.ZOOM_MIN,
+		"mouse look: the wheel zooms out to the widest view (zoom %.2f)" % c.zoom
+	)
