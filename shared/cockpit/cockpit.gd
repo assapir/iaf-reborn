@@ -107,8 +107,9 @@ var ews := {}
 ## The player's route: [{name, world: Vector2}], and the current waypoint index.
 var waypoints: Array = []
 var current_waypoint := 0
-## The MFD TSD map (map.emf) as world-coordinate polygons: [{points, color}].
-var tsd_map: Array = []
+## The MFD TSD map (map.emf, or the OpenStreetMap one) as world-coordinate polygons, held and cut to a display's window
+## in Rust (IafMapClip: fill, outline).
+var map_clip: RefCounted = ClassDB.instantiate("IafMapClip")
 ## The TSD's SAM sites (state+0x1148, FUN_00446270): [{pos (world X / Y), r (ring radius, m)}].
 var sam_sites: Array = []
 var mfds: Array = []
@@ -227,7 +228,7 @@ func load_cockpit(rel: String) -> void:
 	pcd = null
 	_pcd_sheen = null
 	tex.clear()
-	tsd_map.clear()
+	map_clip = ClassDB.instantiate("IafMapClip")
 	# An extra plane's cockpit lives in the repo (res://shared/extra/..., docs/adding-a-plane.md §4); a test's anywhere.
 	dir = cockpit_dir if cockpit_dir.is_absolute_path() else Settings.converted(cockpit_dir)
 	layout = Settings.load_json(dir.path_join("cockpit.json"))
@@ -327,13 +328,7 @@ func _load_tsd_map() -> void:
 					WorldMap.WORLD_H - WorldMap.WORLD_Y_SHIFT - ring[i + 1] / f * WorldMap.WORLD_H
 				)
 			)
-		if pts.is_empty():
-			continue
-		var box := Rect2(pts[0], Vector2.ZERO)
-		for p in pts:
-			box = box.expand(p)
-		# "box": the polygon's bounds, so a map draw skips the polygons off its window without clipping them.
-		tsd_map.append({"points": pts, "color": Color8(op.brush[0], op.brush[1], op.brush[2]), "box": box})
+		map_clip.push(pts, Color8(op.brush[0], op.brush[1], op.brush[2]))
 
 
 ## Ours: the panoramic display's layers (pcd.gd), null without a [PCD] section.

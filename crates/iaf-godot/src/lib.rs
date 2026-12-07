@@ -27,6 +27,7 @@ mod gun;
 mod heights;
 mod hid;
 mod imode;
+mod map_clip;
 mod mcr;
 mod missile;
 mod mission_edit;

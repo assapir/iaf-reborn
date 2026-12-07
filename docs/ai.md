@@ -2469,7 +2469,8 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
     cache is now looked at first (`sim_settings.gd`).
   - **The moving map clipped off screen: about 0.4 ms.** The HSD's colour map (and the 2D MFD's TSD and the F-35I's
     TSD) clipped every map polygon against its window each frame: 187 clips a frame, now 82. Each polygon keeps its bounds
-    (`cockpit.gd tsd_map` "box"), and a polygon whose bounds miss the window is skipped. The picture is the same.
+    (`IafMapClip`, `crates/iaf-avionics/src/map_clip.rs`), and a polygon whose bounds miss the window is skipped. The
+    picture is the same.
   - **What is left** is spread thin: the per-frame flight states (`IafFlight.state`, 34 calls), the Rust missile
     envelopes (`dlz`) and the jets' lists the sites, the AI and the radar each build. None costs more than about
     0.3 ms.

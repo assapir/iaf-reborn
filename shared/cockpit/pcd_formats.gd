@@ -255,16 +255,10 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 	var clip := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	if show_map and layer == 0:
 		# The map's outlines (grey), cut at the portal's edge (the cut itself not drawn).
-		# One transform per frame, applied natively: the own TSD map (OpenStreetMap) holds some 10,000 points, which
-		# point by point took 64 ms a frame (measured 2026-11-08) and slowed the F-35I's flight.
-		var xf := scope_xform(c, mpp)
-		for p in cockpit.tsd_map:
-			if not (xf * (p.box as Rect2)).intersects(r):
-				continue
-			var pts: PackedVector2Array = xf * (p.points as PackedVector2Array)
-			if pts.size() > 0:
-				pts.append(pts[0])
-			for seg in Geometry2D.intersect_polyline_with_polygon(pts, clip):
+		# Moved and culled in Rust (IafMapClip.rings: the OpenStreetMap map holds some 10,000 points), cut by Godot's line
+		# clip (map_clip.rs says why).
+		for ring in cockpit.map_clip.rings(scope_xform(c, mpp), r):
+			for seg in Geometry2D.intersect_polyline_with_polygon(ring, clip):
 				poly(seg, DARK_GREY, THIN)
 	# The rose: ticks every 10°, longer every 30°, numbers every 30° (N E S W letters), rotating with the heading.
 	circle(c, rad, GREY, THIN)

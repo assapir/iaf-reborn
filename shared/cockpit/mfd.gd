@@ -234,19 +234,15 @@ func _polyline(pts: PackedVector2Array, color := GREEN) -> void:
 		_stroke(pts[i], pts[i + 1], color)
 
 
-func _polygon(pts: PackedVector2Array, color: Color) -> void:
-	_rec(["polygon", pts, color])
+## Filled triangles: {points, indices, colors} (IafMapClip.fill), drawn as one triangle array.
+func _triangles(t: Dictionary) -> void:
+	_rec(["triangles", t.points, t.indices, t.colors])
+	if (t.indices as PackedInt32Array).is_empty():
+		return
+	var pts: PackedVector2Array = t.points
 	if crisp:
 		pts = Transform2D.IDENTITY.scaled(Vector2(_k, _k)) * pts
-	# Our own triangulation, drawn as triangles: draw_colored_polygon triangulates again with the renderer's own
-	# method, which rejects some clipped map pieces that this one accepts ("triangulation failed" on the TSD page).
-	var tris := Geometry2D.triangulate_polygon(pts)
-	if tris.is_empty():
-		return
-	var cols := PackedColorArray()
-	cols.resize(pts.size())
-	cols.fill(color)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), t.indices, pts, t.colors)
 
 
 func _atlas() -> Texture2D:
@@ -1269,20 +1265,11 @@ func _draw_tsd() -> void:
 		return Vector2(65 + (ex * cos_h - ny * sin_h) / k, 85 - (ex * sin_h + ny * cos_h) / k)
 	var clip := PackedVector2Array([Vector2(10, 10), Vector2(122, 10), Vector2(122, 122), Vector2(10, 122)])
 	if tsd_options[2]:
-		# to_mfd as one transform per frame, applied natively (pcd_formats.gd scope_xform): the OpenStreetMap map's some
-		# 10,000 points took 21 ms a call point by point (Briefing map Modern, measured 2026-11-08).
+		# to_mfd as one transform, the map moved, cut to the window and triangulated in Rust (IafMapClip.fill).
 		var x := Vector2(cos_h, -sin_h) / k
 		var y := Vector2(-sin_h, -cos_h) / k
 		var xf := Transform2D(x, y, Vector2(65, 85) - x * own.x - y * own.y)
-		var win := Rect2(10, 10, 112, 112)
-		for poly in cockpit.tsd_map:
-			if not (xf * (poly.box as Rect2)).intersects(win):
-				continue
-			var pts: PackedVector2Array = xf * (poly.points as PackedVector2Array)
-			for piece in Geometry2D.intersect_polygons(pts, clip):
-				# Skip slivers the clipper leaves (they don't triangulate).
-				if piece.size() >= 3 and not Geometry2D.triangulate_polygon(piece).is_empty():
-					_polygon(piece, poly.color.darkened(map_dim))
+		_triangles(cockpit.map_clip.fill(xf, Rect2(10, 10, 112, 112), map_dim))
 	# Fixed symbology: range circle r=22, ownship, outer ring r=44 with SCL.
 	_circle(Vector2(65, 85), 22)
 	_clip = Rect2(10, 10, 112, 112)  # the region (10,10)–(122,122)

@@ -6,5 +6,7 @@ license.workspace = true
 description = "The player's avionics of Jane's IAF (1998): radar, weapon sights, HUD values. Pure Rust, no engine dependencies."
 
 [dependencies]
+earcut = "0.4.12"
+i_overlay = "9.2.1"
 iaf-flight = { path = "../iaf-flight" }
 iaf-formats = { path = "../iaf-formats" }
