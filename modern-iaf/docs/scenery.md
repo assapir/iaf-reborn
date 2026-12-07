@@ -502,8 +502,18 @@ the same code as the theatre's (`scenery::sources`, `scenery::build_cell`), in `
 - **Heights:** an OpenStreetMap `height` or `building:levels` tag; else `scenery::default_height` by the footprint
   (3 to 12 m). Microsoft's files over Iran and Iraq carry no height estimate (every `height` is −1), and GHS-BUILT-H
   has no tile on disk here. Only the trees OpenStreetMap maps one by one stand; there is no canopy.
-- **Roofs and walls:** the map's colour under the footprint (32 m in the target areas): the roof its median inside, the
-  walls the median in a ring one texel wide around it.
+- **Roofs and walls:** the cells carry the map's colour under the footprint (32 m in the target areas): the roof its
+  median inside, the walls the median in a ring one texel wide around it. That colour is the ground's own, so the
+  buildings draw in the region's colours instead: `scenery.gd` gives these cells a copy of the buildings' shader
+  compiled with `IRAN_COLOURS` (`scenery_palette.gdshaderinc` `iran_roof`, `iran_wall`; Scenery On and Detailed,
+  near and far model), so the theatre's shader and look stay as they were:
+  - a flat roof is a pale grey, warm, neutral or silver by the building's seed, 1.3 to 1.7 times the linear
+    brightness of the ground under it (albedo 0.3 to 0.7), one in ten weathered darker (0.8 times). In aerial
+    photos of the region the cement and bitumen-felt roofs are a pale grey, 1.5 to 1.8 times the ground's value with a third of
+    its colour[^kuik], and the towns read as a grey patch on the tan fields from an airliner[^hamadan-air];
+  - a wall is cream stone, pale grey-beige plaster, buff brick, grey concrete or red-brown brick, by the building's
+    seed: the facades of the region's city photos[^kermanshah] and its brickwork[^tuyserkan];
+  - a gabled roof stays clay, as in the theatre. The theatre's buildings are unchanged.
 - **Frame and keys:** one cell per level-1 node of today's frame (`converted/terrain/israel/scenery`'s keys); north of
   the theatre a key's j is negative. The cells are written to `converted/terrain/iran/scenery/L1/s_<i>_<j>.bin`, their
   list to `scenery/theatre.json` ("israel", as the theatre's), with `manifest.json` ("made_from":
@@ -549,3 +559,15 @@ Microsoft's 2026-02-03 release holds 328 zoom-9 tiles of Iran, and the tiles ove
 Natanz are not among them (its `dataset-links.csv`); over Tabriz, Qom and Khorramabad it has a few footprints, outside
 the towns' streets. So Tehran and Hamadan flown low are built up; the other towns show their mapped districts built
 up and the rest as a street grid on bare ground.
+
+[^kuik]: Mohammad Movahed (Fars), "Aerial Photo of Kuik 13960826 05" and "… 12", Kermanshah province, 18 November
+    2017, CC BY 4.0: <https://commons.wikimedia.org/wiki/File:Aerial_Photo_of_Kuik_13960826_12.jpg>. Sampled
+    7 December 2026: roofs sRGB 148–175, 143–170, 132–157; the ground beside them 86–112, 72–95, 56–74.
+[^hamadan-air]: JarrahTree, "Hamadan, Iran from the air", 7 August 2017, CC BY 2.5 AU:
+    <https://commons.wikimedia.org/wiki/File:Hamadan,_Iran_from_the_air.jpg>. The town sRGB 183, 180, 174; the fields
+    beside it 203, 184, 166.
+[^kermanshah]: Moein Neirizi (Fars), "Kermanshah 20190214 06", 2019, CC BY 4.0:
+    <https://commons.wikimedia.org/wiki/File:Kermanshah_20190214_06.jpg>. The facades' main colours sRGB 211, 199,
+    183; 165, 157, 149; 145, 131, 117.
+[^tuyserkan]: سید محمود جوادی (Panoramio), "Tuyserkan, Hamadan Province, Iran - panoramio", 15 July 2012, CC BY 3.0:
+    <https://commons.wikimedia.org/wiki/File:Tuyserkan,_Hamadan_Province,_Iran_-_panoramio.jpg>.

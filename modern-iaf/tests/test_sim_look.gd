@@ -45,6 +45,14 @@ func run() -> void:
 	check(s.scenery_ortho(), "settings: the sim's town look")
 	var scenery_gd: GDScript = load("res://shared/terrain/scenery.gd")
 	check(scenery_gd.building_shader().code.contains("#define SCENERY_ORTHO"), "the buildings' shader is the sim's")
+	# The Epic Fury map's cells: a copy with IRAN_COLOURS (modern-iaf/docs/scenery.md §10); the theatre's without.
+	check(
+		(
+			scenery_gd.building_shader(false, true).code.contains("#define IRAN_COLOURS")
+			and not scenery_gd.building_shader().code.contains("#define IRAN_COLOURS")
+		),
+		"the Epic Fury map's buildings have their own colours, the theatre's not"
+	)
 	var ground: GDScript = load("res://shared/terrain/ground_textures.gd")
 	check(ground.available() == (s.ground_textures == "ambientcg"), "settings: ground textures follow the download")
 	var bases: GDScript = load("res://shared/terrain/airbases.gd")

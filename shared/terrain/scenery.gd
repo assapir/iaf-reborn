@@ -97,7 +97,8 @@ static var base_dir := ""
 ## Detailed night lights at night: the windows lit (terrain_view.gd _night_detailed).
 static var night := false
 static var _walls: Texture2DArray
-## The SCENERY_ORTHO and per-pixel copies of the buildings' shaders (building_shader()), by base shader and kind.
+## The SCENERY_ORTHO, IRAN_COLOURS and per-pixel copies of the buildings' shaders (building_shader()), by base
+## shader and kind.
 static var _variants := {}
 static var _walls_read := false
 static var _tree_meshes: Array = []
@@ -304,6 +305,11 @@ static func warm_up(camera: Camera3D, layers: Array) -> Node3D:
 	var lit := _building_material(PackedByteArray())
 	lit.shader = building_shader(true)
 	mats.append(lit)
+	if not Settings.extra_scenery_dirs().is_empty():
+		mats.append(_building_material(PackedByteArray(), true))  # the Epic Fury map's
+		var lit_iran := _building_material(PackedByteArray(), true)
+		lit_iran.shader = building_shader(true, true)
+		mats.append(lit_iran)
 	for kind in KINDS.size():
 		var tm: ArrayMesh = tree_mesh(kind)
 		for s in tm.get_surface_count():
@@ -322,28 +328,31 @@ static func warm_up(camera: Camera3D, layers: Array) -> Node3D:
 
 
 ## The buildings' shader: Settings.scenery_ortho() compiles it with SCENERY_ORTHO; `pixel` lit per pixel (near a
-## LIT_GROUP light). Each copy made once.
-static func building_shader(pixel := false) -> Shader:
+## LIT_GROUP light); `iran` with IRAN_COLOURS (the Epic Fury map's cells: the region's roof and wall colours,
+## scenery_palette.gdshaderinc). Each copy made once.
+static func building_shader(pixel := false, iran := false) -> Shader:
 	var base: Shader = load(DETAILED_SHADER if detailed() else SHADER)
 	var ortho: bool = Settings.scenery_ortho()
 	pixel = pixel and base.code.contains(", vertex_lighting;")
-	if not ortho and not pixel:
+	if not ortho and not pixel and not iran:
 		return base
-	var key := [base, ortho, pixel]
+	var key := [base, ortho, pixel, iran]
 	if not _variants.has(key):
 		var s := Shader.new()
 		s.code = base.code
 		if ortho:
 			s.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define SCENERY_ORTHO")
+		if iran:
+			s.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define IRAN_COLOURS")
 		if pixel:
 			s.code = s.code.replace(", vertex_lighting;", ";")
 		_variants[key] = s
 	return _variants[key]
 
 
-static func _building_material(damage: PackedByteArray) -> ShaderMaterial:
+static func _building_material(damage: PackedByteArray, iran := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = building_shader()
+	m.shader = building_shader(false, iran)
 	var w := walls()
 	m.set_shader_parameter("walls", w)
 	m.set_shader_parameter("has_walls", w != null)
@@ -1060,7 +1069,7 @@ func _start_cell(k: Vector2i) -> void:
 	var damage: PackedByteArray = IafScenery.damage_index(k.x, k.y)
 	c.mats = []
 	for far in [false, true]:
-		var mat := _building_material(damage)
+		var mat := _building_material(damage, _cell_dirs.has(k))
 		mat.set_shader_parameter("parapet_m", _parapet_m)
 		mat.set_shader_parameter("far_model", far)
 		_materials.append(mat)
@@ -1178,7 +1187,7 @@ func _light_cells() -> void:
 		if want != c.get("pixel", false):
 			c.pixel = want
 			for m in c.mats:
-				m.shader = building_shader(want)
+				m.shader = building_shader(want, _cell_dirs.has(k))
 		_lit_cells += int(want)
 
 

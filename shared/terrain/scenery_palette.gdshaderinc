@@ -12,6 +12,11 @@
 // group picked by the air photo's colour in a 2 m ring around its footprint (the walls' COLOR in Modern IAF's data),
 // gain ORTHO_GAIN up to ORTHO_MAX (modern-iaf/docs/scenery.md §7).
 uniform bool palette_colours = false;
+// IRAN_COLOURS (scenery.gd building_shader(): the Epic Fury map's cells, from Settings.extra_scenery_dirs();
+// modern-iaf/docs/scenery.md §10): their COLOR is the 32 m ground map's colour under them, so in the theatre's rules a
+// roof and a wall take the ground's own tone. With it a flat roof is a pale grey, lighter than that ground and less
+// saturated (iran_roof), and the walls take the region's facades (iran_wall). A copy of the shader of its own, so the
+// theatre's compiles as before.
 // The sun's side (terrain_view.gd _update_time_of_day): the toward-sun direction's level part (world), its length the
 // cosine of the sun's height; zero at night.
 global uniform vec3 scenery_sun;
@@ -103,6 +108,34 @@ vec3 palette(int w, float h) {
 	return h < 0.92 ? vec3(0.8, 0.8, 0.77) : vec3(0.86, 0.76, 0.7);
 }
 
+#ifdef IRAN_COLOURS
+// An Epic Fury flat roof's albedo (linear) over `ground`, the linear ground colour under it, by the building's seed
+// `hb`: cement and bitumen-felt (isogam) roofs, warm grey, neutral or a silver foil, 1.3 to 1.7 times the ground's
+// linear brightness (at least 0.3), one in ten weathered darker (the region's drone photos: roofs 1.5–1.8 times the
+// ground's sRGB value, with a third of its colour).
+vec3 iran_roof(vec3 ground, float hb) {
+	float h = hash(vec2(hb, 3.3));
+	vec3 tint = h < 0.45 ? vec3(1.03, 1.0, 0.92) : (h < 0.8 ? vec3(1.0, 1.0, 0.97) : vec3(0.98, 1.0, 1.03));
+	float k = h < 0.9 ? mix(1.3, 1.7, hash(vec2(hb, 4.1))) : 0.8;
+	return min(tint * clamp(luma(ground) * k, 0.3, 0.7), vec3(0.72));
+}
+
+// An Epic Fury wall's colour (sRGB) by the building's hash `h`: cream stone, pale grey-beige plaster, buff brick, grey
+// concrete, red-brown brick (the facades in the region's city photos).
+vec3 iran_wall(float h) {
+	if (h < 0.35) {
+		return vec3(0.90, 0.86, 0.79);
+	}
+	if (h < 0.55) {
+		return vec3(0.78, 0.75, 0.70);
+	}
+	if (h < 0.75) {
+		return vec3(0.84, 0.72, 0.56);
+	}
+	return h < 0.9 ? vec3(0.68, 0.67, 0.64) : vec3(0.70, 0.54, 0.43);
+}
+#endif
+
 #ifdef SCENERY_ORTHO
 // A plaster wall's colour by its neighbourhood: the footprint ring's tone in the air photo (sRGB `ring`: the wall tops
 // and the street) picks the group, the building's hash `h` the colour in it.
@@ -130,7 +163,11 @@ vec3 wall_colour(int w, float fb, vec3 photo) {
 		return photo;
 	}
 #ifdef SCENERY_ORTHO
+#ifdef IRAN_COLOURS
+	vec3 pick = iran_wall(hash(vec2(fb, 1.7)));
+#else
 	vec3 pick = w == 0 ? palette_ring(hash(vec2(fb, 1.7)), linear_to_srgb(photo)) : palette(w, hash(vec2(fb, 1.7)));
+#endif
 	vec3 own = srgb_to_linear(pick) * mix(1.0, SPREAD, hash(vec2(fb, 5.3)));
 	return max(mix(vec3(luma(own)), own, ORTHO_CHROMA), vec3(0.0));
 #else
@@ -157,7 +194,13 @@ vec3 wall_lit(int w, vec3 c) {
 // A roof's colour far away (linear albedo): the photo's; with palette_colours, as the near Detailed roof's average, a
 // gabled roof's clay (alpha GABLED) and a light flat roof's white coating in the photo's hue, halfway to its
 // brightness (`a` the roof's colour alpha, `hb` the building's seed). A Detailed dome (alpha 1) keeps the photo's.
+// IRAN_COLOURS: a flat roof is iran_roof's, either way.
 vec3 roof_far(vec3 photo, float a, float hb) {
+#ifdef IRAN_COLOURS
+	if (abs(a - 0.5) >= 0.1 && a < 0.99) {
+		return iran_roof(photo, hb);
+	}
+#endif
 	vec3 far_c = min(photo * ROOF_GAIN, vec3(MAX_ALBEDO));
 	if (!palette_colours || a > 0.99) {
 		return far_c;

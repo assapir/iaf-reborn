@@ -40,6 +40,9 @@ const SHOTS := {
 	"town_tuyserkan": [1923349, 3931321, 700, 270, 10.5, "echelon_right", "above", "2026-04-05"],
 	"town_tuyserkan_alvand": [1922349, 3931589, 700, 300, 16.0, "echelon_right", "side_low", "2026-04-05"],
 	"town_hamadan": [1925198, 3960612, 700, 270, 10.5, "echelon_right", "above", "2026-04-05"],
+	# A town from farther off: the flight 3.5 km south of Tuyserkan's centre, the camera looking north across 2–5 km of
+	# its streets (the buildings' far model, the Far towns rule past 2.5 km).
+	"town_tuyserkan_far": [1923349, 3929821, 700, 270, 10.5, "echelon_right", "above", "2026-04-05"],
 }
 
 

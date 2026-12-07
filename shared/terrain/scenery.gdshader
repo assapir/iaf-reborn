@@ -92,8 +92,13 @@ void vertex() {
 	float sl = length(scenery_sun);
 	float v_sunward = sl > 0.01 ? 0.5 + 0.5 * dot(normalize(vec3(nw.x, 0.0, nw.z) + 1e-5), scenery_sun / sl) : 0.5;
 	if (v_flat > 0.5) {
-		// A flat roof: the air photo's median over its footprint, lit to an albedo (gabled: clay, roof_far).
+		// A flat roof: the air photo's median over its footprint, lit to an albedo (gabled: clay, roof_far); on the
+		// Epic Fury map its own pale grey (iran_roof).
+#ifdef IRAN_COLOURS
+		v_base = iran_roof(photo, hash(vec2(fb, 7.7)));
+#else
 		v_base = min(photo * 0.85, vec3(0.75));
+#endif
 	} else
 #endif
 	v_base = v_roof > 0.5 ? roof_far(photo, COLOR.a, hash(vec2(fb, 7.7)))

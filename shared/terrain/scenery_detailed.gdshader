@@ -165,7 +165,11 @@ void fragment() {
 			} else {
 				// Flat roofs, by the photo's brightness (a seed per building moves the line): bitumen (some painted
 				// silver in patches), grey concrete or gravel, white reflective coating.
+#ifdef IRAN_COLOURS
+				float l = luma(far_r) + (hb - 0.5) * 0.05;  // the material by the roof's own tone, not the ground's
+#else
 				float l = luma(photo) + (hb - 0.5) * 0.05;
+#endif
 				// Membrane strips 1 m wide along the building, concrete's joints every 6 m (fade under ~2 pixels).
 				float fine = 1.0 - smoothstep(0.02, 0.05, aa);
 				float seam = band(fract(p.y), 0.0, 0.035, 0.0) * fine;
@@ -193,8 +197,13 @@ void fragment() {
 				own *= 1.0 - 0.3 * pool;
 				// Patches re-coated or re-laid at other times: 4 × 2 m sheets, each its own shade.
 				own *= mix(0.9, 1.1, hash_p(floor(p / vec2(4.0, 2.0)) + fb));
-				// Halfway to the photo's brightness, in its hue: the near roof keeps the far one's tone.
+				// Halfway to the photo's brightness, in its hue: the near roof keeps the far one's tone (IRAN_COLOURS:
+				// the far one's own, iran_roof).
+#ifdef IRAN_COLOURS
+				own *= far_r / mat_l;
+#else
 				own *= hue * mix(1.0, luma(far_c) / mat_l, 0.5);
+#endif
 			}
 			albedo = mix(own, far_r, fade);
 		}
