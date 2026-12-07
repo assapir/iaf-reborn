@@ -124,7 +124,9 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
 
 ### Modern IAF rules
 
-- Game logic is in Rust; Godot wires and renders. Modern IAF reuses the original game's logic through `shared/` and
+- Everything that does not have to be in Godot is in Rust: game logic, AI, physics, per-unit and per-frame loops, and
+  the data a scene draws, as batched calls that return arrays. GDScript keeps
+  only scene wiring, input, UI and drawing. Modern IAF reuses the original game's logic through `shared/` and
   the crates, never its 1998 data formats or looks; the original game's behaviour does not change.
 - One jet's avionics are finished before the next; a second jet of the same family is a data difference, not a second
   implementation.
@@ -222,7 +224,8 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   body is `shared/util/scene_script.gd`, which the pilot guides' shots `iaf-reborn/setup/guide_shots.gd` extend too);
   Modern IAF's in `modern-iaf/tests/` extend the same base and run with `--path modern-iaf`.
 
-Rule of placement: game logic belongs in the Rust crates. Godot renders and wires.
+Rule of placement: everything that does not have to be in Godot belongs in the Rust crates (logic, AI, physics, loops,
+the data a scene draws). Godot wires, takes input, runs the UI and draws.
 
 ## Conventions
 
