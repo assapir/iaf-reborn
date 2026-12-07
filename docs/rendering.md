@@ -1943,7 +1943,29 @@ with GPU particles. It takes effect at the next flight. What spawns, when, where
 | Smoke | 16 384 (Modern IAF: 32 768) | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade) |
 | Fire | 4 096 | additive; a temperature ramp (white-yellow core, orange, dark red) that cools with age and with the noise; drawn after the smoke, so it glows through it |
 | Sparks | 4 096 | additive streaks stretched along their velocity (0.08 s of travel), falling, white-hot to orange |
-| Embers (Modern IAF) | 2 048 | an intercept's burning pieces (`embers`, [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.3): the sparks' streaks at least 3.5 pixels wide, falling at g |
+| Embers (Modern IAF) | 2 048 | an intercept's burning pieces (`embers`, [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.3): soft streaks one second of their fall long, at least 3 pixels wide, falling at g |
+
+**Modern IAF's intercepts** (`damage_effects.gd`; the figures are Rust's, `crates/iaf-avionics/src/fx.rs` through
+`IafFx.burst` / `burst_at`; sources in [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md)
+§16.3). Sizes go with k = (warhead kg / 89)^(1/3):
+
+- a flash 60 m · k wide dying over 0.35 s · k, swelling into a fireball 30 m · k wide (40 % to full size in about
+  0.5 s) that burns out over 1.2 + 0.4 k s; on screen the flash is at least 7 % and the fireball 4 % of the view's
+  height;
+- a light pulse reaching 3 km · k; the four strongest light the missile smoke near them orange (`missile_fx.gd
+  flash_light`, the smoke shader's `flashes`);
+- 24 + 24 k burning pieces for 3–9 s in the embers pool, each a soft thin streak one second of its fall long
+  (`EMBER_STREAK_S`), brightest at its head, 4 times the sparks' brightness (`EMBER_GAIN`);
+- from 30 km up a faint blue-pink sphere 1.5 km · k wide for 3 s, the whole burst by 60 km (exo-atmospheric kills).
+
+The motor lights the newest 1.2 s of its smoke (`hot_time`). At night the smoke keeps at least 0.2 of its daylight
+brightness (`NIGHT_FLOOR`: the moon, the stars and the towns' light on it).
+
+**Night glow** (Modern IAF, Detailed effects, at night; `render_options.gd night_glow`): only what is brighter than
+1.5 (the motors, the flashes and fireballs) blooms, added over glow levels 2, 4 and 6 (weights 0.5, 0.8, 1.0) at
+intensity 0.9. It is off by day, with Original effects and in the 1998 game. Its cost is measured in the prologue's
+peak bench at night, with the bigger intercepts ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.6: with the bigger bursts, +0.3 ms GPU on the
+build PC and about +1.8 ms on the Iris Xe).
 
 **Least sizes in pixels.** A smoke trail (3 px), a motor's glow (12 px; Modern IAF's sized flames 20 px) and an
 ember keep a least size on screen. The metres a pixel spans at 1 m from the camera, 2 tan(fov / 2) / the view's

@@ -1217,14 +1217,27 @@ its light, so the light and the smoke matter more than the shape (inferred).
   Shahed-238's jet adds heat seen from behind (analysis, second-hand)[^fx-twz-238]; the Paveh's is open.
 - **Density:** the interceptors went up "four or five" at a time[^fx-national-oct24]; the infrared video shows dozens
   of intercepts[^fx-twz-ir]. A count per minute is open.
+- **Flashes from afar:** from Tel Aviv and Jerusalem the intercepts were "flashing dots in the dark sky"[^boom-rferl];
+  "explosions lit the skyline red" (AFP, second-hand)[^boom-inquirer]. An exo-atmospheric kill photographed on 1
+  October 2024 is a "clear sphere of enormous size", "blue-pink", at least 50 km up; one lower down "would have looked
+  much like the interceptions we are seeing in Ukraine"[^boom-militarnyi]. The flash's size against the sky, how long
+  it lasts and whether it lights the clouds: open.
+- **Debris:** "arcs of falling debris from intercepted ballistic missiles lit up the night sky"; "for about 15 minutes
+  blazing missile fragments trailed across the sky" (the whole night's show, not one piece)[^boom-guardian]. How long
+  one piece glows: open.
+- **Secondary pops:** a cluster warhead opens about 7 km up into some 20 submunitions over about 16 km[^boom-twz-cluster];
+  a warhead's cook-off or several pops from one intercept: open (no source), so not drawn.
+- **Camera and eye:** the "meteor shower" video is infrared and sped up about ten times[^fx-twz-ir]; continuous
+  streaks are what a camera makes. No caption found gives an exposure: open.
 
 **Built (7 December 2026; Modern IAF with Detailed effects; the figures in Rust, `crates/iaf-avionics/src/fx.rs`
 `IafFx`; inferred from the reports above unless sourced):**
 - **Motor flames:** every interceptor's flame sized by its diameter (a plume of 25 diameters, a glow of 15, at least
   3 m), its glow at least 20 pixels wide so a far motor stays a bright point; 48 flames at once (`missile_fx.gd`).
-- **Trails:** the newest 0.35 s of smoke glows the motor's orange, fading behind it; at night the smoke's brightness
-  floor goes with the light (a tenth of the day's at night), so an old trail is a faint grey band and the head is
-  bright; a trail only a few pixels wide stays whole, without the dashes of its lumps.
+- **Trails:** the newest 1.2 s of smoke glows the motor's orange, fading behind it; at night the smoke's brightness
+  floor goes with the light (a fifth of the day's at night: the moon, the stars and the towns on it), so an old trail
+  is a faint grey band and the head is bright; the four strongest intercepts' light pulses light the smoke near them
+  orange (`missile_fx.gd flash_light`); a trail only a few pixels wide stays whole, without the dashes of its lumps.
 - **Re-entry:** the warhead's head (30 m, at least 10 pixels) and a bright tail along its way, both by
   `fx::reentry`: brightness as the cube root of the air's density times the speed cubed (from about 60 km down,
   strongest in the last 30 km, out below about 1 km/s), the tail 0.15 s of its way (`ballistic.gd`).
@@ -1233,10 +1246,18 @@ its light, so the light and the smoke matter more than the shape (inferred).
 - **Intercepts:** a threat brought down in the air bursts where it was hit (`terrain_view.gd _intercepted`,
   `damage_effects.gd intercept`), scaled by its warhead with the cube root of the charge, k = (kg / 89)^⅓ (the Emad's
   750 kg and the Ghadr's 750–800 kg, the Shahed-136's 20–50 kg (CSIS)[^csis-emad][^csis-136]; the Kheibar Shekan's
-  500 kg, the Shahed-238's 50 kg and the Paveh's 200 kg inferred): an orange flash 40 m · k across, at least 28
-  pixels, dying over 0.25 s · k; a fireball 20 m · k whose glow (at least 16 pixels) burns out over 1.5 s · k; 16 +
-  12 k burning pieces flung at 30–110 m/s · √k that fall and burn out in 2–6 s, at least 3.5 pixels wide; a light reaching 2 km · k that lights the ground and dies in 0.5 s · k, with a wide faint
-  glow round it on the haze and the cloud. The wreck still falls and explodes on the ground.
+  500 kg, the Shahed-238's 50 kg and the Paveh's 200 kg inferred). Its sizes and its curves in time are Rust's
+  (`fx::burst`, `Burst::at`); the sizes and times are inferred, since no source gives them: an orange flash 60 m · k
+  across, at least 7 % of the view's height, dying over 0.35 s · k; a fireball swelling from 40 % to 30 m · k in about
+  half a second and burning out over 1.2 + 0.4 k s (its glow at least 4 % of the view's height); 24 + 24 k burning pieces flung
+  at 30–120 m/s · √k that fall in arcs and burn out in 3–9 s, each a thin streak at least 3 pixels wide and 1 s of
+  its way long, white-yellow at its head (the photographs' arcs; the length is inferred); a light reaching 3 km · k that
+  lights the ground and the smoke near it and dies in 0.4 + 0.4 k s, with a wide glow round it on the haze and the
+  cloud. Above 30 km the thin air's blue-pink sphere spreads round the burst (full at 60 km; 1.5 km · k across over
+  3 s, inferred)[^boom-militarnyi]. The wreck still falls and explodes on the ground.
+- **Night glow:** at night, with Detailed effects, what is brighter than 1.5 (the motors, the flashes, the fireballs)
+  blooms over wide levels (`render_options.gd night_glow`), so a flash lights the sky round it as in the
+  photographs[^boom-guardian]; by day and in the 1998 game there is no glow.
 - **Arrow 3's kills** happen above 100 km; they are drawn only where they fall inside the 200 km view.
 
 ### 16.4 The motion
@@ -1345,6 +1366,15 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     picture costs under 0.5 ms of GPU either way. The frame with the picture is 58.0 ms on and 68.2 ms off (42.0 and
     38.6 ms without it): the scripts' CPU is higher with the effects on and the whole frame lower (open: why; the
     original trails' own cost is not counted in the hosts). The picture is over the 1 ms CPU budget either way.
+- **The bigger intercepts and the night glow** (7 December 2026, §16.3; [../../docs/rendering.md](../../docs/rendering.md)
+  §6; the same bench and load, one run each, before = main 671d34e60). The bench's 22:00 is night, so the glow is on
+  in the "on" runs.
+  - build PC (window 1028 × 749): effects on, GPU 4.64 → 4.95 ms, the picture's CPU 4.09 → 4.09 ms; effects off,
+    GPU 4.26 → 4.26 ms, CPU 3.76 → 3.76 ms. The frame (26.7 ms on) is unchanged.
+  - Iris Xe (1920 × 1080): effects on, frame 60.1 → 57.0 ms, GPU 31.9 → 34.6 ms, the picture's CPU 13.3 → 13.4 ms;
+    effects off, GPU 24.5 → 25.3 ms. The effects' share of the GPU (on − off) grows from 7.4 to 9.3 ms: about
+    +1.8 ms for the bigger bursts and the night glow, at the edge of the 2 ms budget. Single runs on this laptop
+    swing by several ms, so the frame's drop is noise, not a gain.
 
 ### 16.7 The player's danger
 
@@ -1722,5 +1752,10 @@ What the user has not decided, each with the recommendation. His decisions are i
 [^fx-national-apr24]: The National, 14 April 2024,
     https://www.thenationalnews.com/news/mena/2024/04/14/israelis-and-palestinians-recall-long-night-of-powerful-iranian-missile-attacks
 [^fx-afp-jun25]: AFP via SpaceWar, 17 June 2025 (second-hand), https://www.spacewar.com/afp/250617062718.5tg6n8ga.html
+[^boom-militarnyi]: Militarnyi, 13 October 2024, https://militarnyi.com/en/blogs/exoatmospheric-interception-in-the-sky-over-israel/
+[^boom-rferl]: RFE/RL, 1 October 2024, https://rferl.org/amp/israel-iran-shelling-attack/33142418.html
+[^boom-inquirer]: Inquirer / AFP, 14 April 2024 (second-hand), https://globalnation.inquirer.net/?p=231812
+[^boom-guardian]: The Guardian (via Yahoo News), 14 April 2024, https://uk.news.yahoo.com/hope-everything-behind-us-israelis-182743371.html
+[^boom-twz-cluster]: The War Zone, 19 June 2025, https://www.twz.com/land/iran-just-used-ballistic-missiles-with-cluster-warheads-to-strike-israel
 [^csis-136]: CSIS Missile Threat, "Shahed-131 and 136" (payload 20–50 kg), read 7 December 2026,
     https://missilethreat.csis.org/missile/shahed-131-and-136/

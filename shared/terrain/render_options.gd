@@ -116,6 +116,29 @@ static func sync_pipeline_samples() -> void:
 	ProjectSettings.set_setting(PIPELINE_MSAA, AA.get(Settings.antialiasing, AA["msaa4"])[0])
 
 
+## Modern IAF's night glow (with Detailed effects, docs/rendering.md §6): only what is brighter than GLOW_THRESHOLD
+## (the motors, the intercepts' flashes and fireballs) blooms, over wide levels, as the night photographs of the
+## salvos show their flashes lighting the sky round them (campaign-plan.md §16.3).
+const GLOW_THRESHOLD := 1.5
+const GLOW_INTENSITY := 0.9
+const GLOW_LEVELS := [0.0, 0.5, 0.0, 0.8, 0.0, 1.0, 0.0]
+
+
+## Switches the night glow on or off (terrain_view.gd's time of day; off by day and in the 1998 game).
+static func night_glow(env: Environment, on: bool) -> void:
+	if env.glow_enabled == on:
+		return
+	env.glow_enabled = on
+	if not on:
+		return
+	env.glow_hdr_threshold = GLOW_THRESHOLD
+	env.glow_intensity = GLOW_INTENSITY
+	env.glow_bloom = 0.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	for i in GLOW_LEVELS.size():
+		env.set_glow_level(i, GLOW_LEVELS[i])
+
+
 ## Applies the options to the flight's viewport and its WorldEnvironment.
 static func apply(vp: Viewport, env: Environment) -> void:
 	var aa: Array = AA.get(Settings.antialiasing, AA["msaa4"])
@@ -190,8 +213,8 @@ static func temporal_name() -> String:
 ## "Atmospheric": a physically based sky (terrain/atmosphere.gdshader: Rayleigh / Mie scattering with multiple
 ## scattering, the sun's disc and glare), the ambient light from that sky and the ground's bounce (SKY_*), the
 ## distance haze taken from it (aerial perspective, sun scatter), thinning with the camera's altitude (update_view),
-## and a bounded auto-exposure (EXPOSURE_*). No glow (bloom): 3 ms on an Iris Xe for little. "levant": the same with
-## LEVANT's values. "original": the gradient sky as before.
+## and a bounded auto-exposure (EXPOSURE_*). No glow (bloom) by day: 3 ms on an Iris Xe for little (night_glow).
+## "levant": the same with LEVANT's values. "original": the gradient sky as before.
 static func _apply_sky(env: Environment, sky_mode: String, attrs: CameraAttributes) -> void:
 	var on := sky_mode != "original"
 	var levant := sky_mode == "levant"

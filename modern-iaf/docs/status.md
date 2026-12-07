@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Bigger intercepts at night (2026-12-07, the user: "I want to see more action! booms and kabooms! more
+  missles!", "if FPS isn't dropped dramatically"; [campaign-plan.md](campaign-plan.md) §16.3, §16.6;
+  [../../docs/rendering.md](../../docs/rendering.md) §6)**: an intercept's flash swells into a fireball in about half a
+  second; its burning pieces fall as long soft streaks; its light pulse lights the smoke near it; above 30 km a faint
+  blue-pink sphere; the motors light more of their smoke; with Detailed effects at night the bright things bloom
+  (night glow). Figures in Rust (`fx.rs`). Cost at the prologue's peak: GPU +0.3 ms on the build PC, about +1.8 ms on the Iris Xe (§16.6).
 - **The air-defence fight's effects (2026-12-07, the user: "I want to see more action! booms and kabooms! more
   missles!"; [campaign-plan.md](campaign-plan.md) §16.3, §16.5)**: every interceptor's motor a bright point sized by
   its diameter and the newest smoke lit by it; at night the smoke as dark as its light; the re-entering warheads'

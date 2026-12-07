@@ -42,7 +42,11 @@ const MAX_LIFE := 40.0
 const CONTRAIL_ALT := 9000.0
 const CONTRAIL_LIFE := 6.0
 ## An intercept's embers at least this many pixels wide (inferred: a far burst's shower reads as points of fire).
-const EMBER_PX := 3.5
+const EMBER_PX := 3.0
+## The embers' streak: EMBER_STREAK_S of their travel long (the eye's persistence on a falling burning piece; the
+## photographs' "arcs of falling debris", campaign-plan.md §16.3), EMBER_GAIN bright, so they bloom at night.
+const EMBER_STREAK_S := 1.0
+const EMBER_GAIN := 4.0
 
 ## The pools only hold the particles and free them at the end of their life; the motion is a closed form of the
 ## age (`now` − birth) in the draw shader, so every particle follows its spawn exactly, whatever the frame rate.
@@ -211,15 +215,19 @@ varying vec3 v_view;
 // pixel at 1 m (missile_fx.gd px_per_m).
 uniform float min_px = 0.0;
 uniform float px_m = 0.0;
+// The streak's length in seconds of travel and its brightness (an intercept's embers: EMBER_STREAK_S, EMBER_GAIN).
+uniform float streak_s = 0.08;
+uniform float gain = 1.0;
 void vertex() {
-	// A streak along the velocity (0.08 s of travel, at least as long as wide), facing the camera.
+	// A streak along the velocity (streak_s of travel, at least as long as wide), facing the camera.
 	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
 	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
 	float w = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, v_f);
 	vec3 vel;
 	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
 	w = max(w, min_px * max(-c.z, 0.0) * px_m);
-	vec3 ax = mat3(VIEW_MATRIX) * (length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0)) * max(length(vel) * 0.08, w);
+	vec3 along = length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0);
+	vec3 ax = mat3(VIEW_MATRIX) * along * max(length(vel) * streak_s, w);
 	vec3 side = cross(ax, c);
 	side = length(side) > 1e-6 ? normalize(side) : vec3(1.0, 0.0, 0.0);
 	vec2 l = UV * 2.0 - 1.0;
@@ -228,11 +236,15 @@ void vertex() {
 	v_view = v;
 	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
 }
+// An intercept's embers: a thin soft streak, brightest at its head, fading to its tail (their own pool only).
+uniform bool ember = false;
 void fragment() {
-	float a = (1.0 - abs(v_local.x)) * (1.0 - (v_local.y * 0.5 + 0.5) * 0.8) * (1.0 - v_f) * COLOR.a
+	float along = v_local.y * 0.5 + 0.5;
+	float a = (ember ? exp(-4.0 * v_local.x * v_local.x) * (1.0 - along) * (1.0 - along) * (1.0 - v_f * v_f)
+		: (1.0 - abs(v_local.x)) * (1.0 - along * 0.8) * (1.0 - v_f)) * COLOR.a
 		* clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(v_view));
 	vec3 c = mix(vec3(1.0, 0.95, 0.7), vec3(1.0, 0.35, 0.05), v_f);
-	ALBEDO = c * clamp(a, 0.0, 1.0) * 2.0;
+	ALBEDO = c * clamp(a, 0.0, 1.0) * 2.0 * gain;
 	ALPHA = 1.0;
 }
 """
@@ -263,6 +275,9 @@ func _ready() -> void:
 	_debris = _pool(2048, streak + DEBRIS_FRAGMENT, 9.8, false)
 	_embers = _pool(2048, SPARK_SHADER, 9.8, false)
 	_embers.draw_pass_1.material.set_shader_parameter("min_px", EMBER_PX)
+	_embers.draw_pass_1.material.set_shader_parameter("streak_s", EMBER_STREAK_S)
+	_embers.draw_pass_1.material.set_shader_parameter("gain", EMBER_GAIN)
+	_embers.draw_pass_1.material.set_shader_parameter("ember", true)
 	_sun = get_viewport().find_child("Sun", true, false) as DirectionalLight3D
 	vapour = preload("res://shared/mission/vapour_fx.gd").new()
 	add_child(vapour)
@@ -500,7 +515,7 @@ func fireball(pos: Vector3, d: float) -> void:
 ## white-yellow to red as they burn out, at least EMBER_PX wide so a far intercept's shower still shows.
 func embers(pos: Vector3, vel: PackedVector3Array, life: PackedFloat32Array, size: PackedFloat32Array) -> void:
 	for i in vel.size():
-		_emit(_embers, "embers", pos, vel[i], life[i], size[i], size[i] * 0.5, 1.0, 0.0, 0.35, 1.0)
+		_emit(_embers, "embers", pos, vel[i], life[i], size[i], size[i] * 0.5, 1.0, 0.0, 0.2, 1.0)
 
 
 ## Modern IAF's bomb hit on land (modern-iaf/docs/weapons.md §2 "Bomb hits"; inferred from photographs of bomb

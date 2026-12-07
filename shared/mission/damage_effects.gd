@@ -43,16 +43,21 @@ const SMALL_FIRE_M := 4.0
 ## start (m; 3× at its end): the 1998 puff's 12.8 m, 38 m at its end, merged a falling jet's trail into one wall.
 const SMOKE_M := 4.0
 const PUFF_TIME := 2.5
-## Modern IAF's intercept (`intercept`): the flash at least FLASH_PX wide and FLASH_GAIN bright, the glow round it
-## SKY_GLOW of the light's reach across at SKY_GAIN (inferred: the footage's flashes that light up the sky).
-const FLASH_PX := 28.0
-const FLASH_GAIN := 3.0
+## Modern IAF's intercept (`intercept`): the flash at least FLASH_ROWS of the view's height wide and FLASH_GAIN
+## bright, the glow round it SKY_GLOW of the light's reach across at SKY_GAIN (inferred: the footage's flashes that
+## "illuminated the sky"; a share of the view, so a flash 10–20 km off still reads as one, whatever the resolution).
+const FLASH_ROWS := 0.07
+const FLASH_GAIN := 6.0
 const SKY_GLOW := 0.5
-const SKY_GAIN := 0.12
-## The fireball's glow (over the fireball's particles, which are a few pixels from km away): at least FIRE_PX wide,
-## FIRE_GAIN bright, fading as it burns out over the burst's `fire_s`.
-const FIRE_PX := 16.0
-const FIRE_GAIN := 1.6
+const SKY_GAIN := 0.3
+## The fireball's glow (over the fireball's particles, which are a few pixels from km away): at least FIRE_ROWS of the
+## view's height wide, FIRE_GAIN bright, swelling and burning out as IafFx.burst_at gives.
+const FIRE_ROWS := 0.04
+const FIRE_GAIN := 3.0
+## The exo sphere (IafFx.burst `sphere`, high intercepts): its blue-pink colour (the photo's "blue-pink ... plasma",
+## campaign-plan.md §16.3) and brightness.
+const SPHERE_COL := Color(0.75, 0.6, 1.0)
+const SPHERE_GAIN := 0.35
 ## Intercept bursts that light their surroundings at once (inferred: a budget, not a source).
 const BURST_LIGHTS := 6
 ## Water splash / ring (FUN_0058a420 sprite slots 10 / 11: w_splash.TGA 1.2 s, w_circle.TGA 2.4 s).
@@ -471,22 +476,25 @@ func _update_water(delta: float) -> void:
 
 
 ## Modern IAF's intercept of a threat (a drone, a cruise missile, a ballistic warhead; campaign-plan.md §16.3) named
-## `name` at `pos` (this node's frame), its figures IafFx.burst's (crates/iaf-avionics/src/fx.rs): the "bright orange
-## flash" at least FLASH_PX wide, the fireball's glow burning out over `fire_s`, a wide faint glow round it that
-## lights the haze and the cloud (SKY_GLOW times the light's reach), the fireball, the burning pieces falling, and a
-## light that lights the ground below; the light dies away over the burst's `light_s`. Without Detailed effects (no
-## `gpu`): the class explosion alone.
+## `name` at `pos` (this node's frame, its height `pos.y`), its figures and curves IafFx's (crates/iaf-avionics/src/
+## fx.rs): the "bright orange flash" at least FLASH_ROWS of the view wide, the fireball swelling and burning out, a
+## wide faint glow round it that lights the haze and the cloud (SKY_GLOW times the light's reach), high up the thin
+## air's blue-pink sphere, the burning pieces falling, a light that lights the ground below, and the same pulse on the
+## missiles' smoke nearby (missile_fx.gd `flash_light`). Without Detailed effects (no `gpu`): the class explosion alone.
 func intercept(pos: Vector3, name: String) -> void:
 	intercepts += 1
 	if gpu == null:
 		return
-	var b: Dictionary = IafFx.burst(name, intercepts)
+	var b: Dictionary = IafFx.burst(name, pos.y, intercepts)
+	var vp := get_viewport()
+	var rows := vp.get_visible_rect().size.y if vp != null else 1080.0
 	gpu.fireball(pos, b.fireball_m)
 	gpu.embers(pos, b.vel, b.life, b.size)
-	var flash: MeshInstance3D = gpu.missiles.glow(b.flash_m, FLASH_PX)
+	var flash: MeshInstance3D = gpu.missiles.glow(b.flash_m, FLASH_ROWS * rows)
 	var sky: MeshInstance3D = gpu.missiles.glow(b.light_m * SKY_GLOW)
-	var fire: MeshInstance3D = gpu.missiles.glow(b.fireball_m, FIRE_PX)
-	var nodes: Array = [flash, sky, fire]
+	var fire: MeshInstance3D = gpu.missiles.glow(b.fireball_m, FIRE_ROWS * rows)
+	var sphere: MeshInstance3D = gpu.missiles.glow(b.sphere_m) if b.sphere > 0.0 else null
+	var nodes: Array = [flash, sky, fire, sphere]
 	var l: OmniLight3D = null
 	# At most BURST_LIGHTS bursts light their surroundings at once (the Iris Xe's lights per cluster); the rest glow.
 	if _bursts.reduce(func(c, u): return c + int(u.light != null), 0) < BURST_LIGHTS:
@@ -498,31 +506,53 @@ func intercept(pos: Vector3, name: String) -> void:
 		l.add_to_group("scenery_lit")  # lights the buildings per pixel (scenery.gd LIT_GROUP)
 		nodes.append(l)
 	for n in nodes:
-		add_child(n)
-		n.position = pos
-	_bursts.append({"flash": flash, "sky": sky, "fire": fire, "light": l, "age": 0.0, "b": b})
+		if n != null:
+			add_child(n)
+			n.position = pos
+	if sphere != null:
+		sphere.set_instance_shader_parameter("tint", SPHERE_COL)
+	var u := {
+		"flash": flash,
+		"sky": sky,
+		"fire": fire,
+		"sphere": sphere,
+		"light": l,
+		"age": 0.0,
+		"b": b,
+		"pos": pos,
+		"name": name
+	}
+	_bursts.append(u)
 	_update_bursts(0.0)
 
 
 func _update_bursts(delta: float) -> void:
+	var lit: Array = []  # [pos, strength, reach] for the missiles' smoke
 	for i in range(_bursts.size() - 1, -1, -1):
 		var u: Dictionary = _bursts[i]
 		u.age += delta
 		var b: Dictionary = u.b
-		var k: float = IafFx.pulse(u.age, b.light_s)
-		var burn: float = 1.0 - u.age / maxf(b.fire_s, 1e-3)
-		if k <= 0.0 and burn <= 0.0:
-			for n in [u.flash, u.sky, u.fire, u.light]:
+		# [flash, fireball size, fireball brightness, light, sphere size, sphere brightness, done]
+		var g: PackedFloat32Array = IafFx.burst_at(u.name, b.height, u.age)
+		if g[6] > 0.0:
+			for n in [u.flash, u.sky, u.fire, u.sphere, u.light]:
 				if n != null:
 					n.queue_free()
 			_bursts.remove_at(i)
 			continue
 		if u.light != null:
-			u.light.light_energy = b.light_energy * k
-		u.flash.set_instance_shader_parameter("gain", FLASH_GAIN * exp(-u.age / maxf(b.flash_s, 1e-3)))
-		u.sky.set_instance_shader_parameter("gain", SKY_GAIN * k)
-		var b2 := maxf(burn, 0.0)
-		u.fire.set_instance_shader_parameter("gain", FIRE_GAIN * b2 * b2)
+			u.light.light_energy = b.light_energy * g[3]
+		u.flash.set_instance_shader_parameter("gain", FLASH_GAIN * g[0])
+		u.sky.set_instance_shader_parameter("gain", SKY_GAIN * g[3])
+		u.fire.set_instance_shader_parameter("gain", FIRE_GAIN * g[2])
+		u.fire.scale = Vector3.ONE * b.fireball_m * g[1]
+		if u.sphere != null:
+			u.sphere.set_instance_shader_parameter("gain", SPHERE_GAIN * g[5])
+			u.sphere.scale = Vector3.ONE * b.sphere_m * maxf(g[4], 0.05)
+		if g[3] > 0.0:
+			lit.append([to_global(u.pos), b.light_energy * g[3], b.light_m])
+	if gpu != null:
+		gpu.missiles.flash_light(lit)
 
 
 ## 0x4000: the lens flash, drawn for one frame in the original; a 0.1 s light here.

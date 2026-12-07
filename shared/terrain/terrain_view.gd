@@ -749,6 +749,7 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		var atmo: bool = Settings.sky != "original" and not _tod_sun.night
 		# Atmospheric: the ambient from that sky and the ground's bounce (render_options.gd); else the original's factor.
 		env.ambient_light_energy = RenderOptions.SKY_AMBIENT if atmo else float(_tod_sun.ambient) / 0.6
+		RenderOptions.night_glow(env, _tod_sun.night and Settings.particle_effects and not Settings.original_art())
 		if NightLights.detailed():
 			_night_detailed(sun, env, _tod_sun.night)
 		elif _city_lights != null:

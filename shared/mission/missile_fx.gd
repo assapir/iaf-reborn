@@ -34,6 +34,9 @@ const MODERN_FLAMES := 48
 ## Modern IAF: a flame sized by its missile's diameter (IafFx.flame) shows its glow at least FLAME_PX pixels wide (the
 ## footage's motors "streaked comet-like" across a city; inferred).
 const FLAME_PX := 20.0
+## Modern IAF: the smoke's least daylight share at night (the moon, the stars and the towns' light on it; inferred:
+## night photos of the salvos show the trails, AP via KSAT, campaign-plan.md §16.3).
+const NIGHT_FLOOR := 0.2
 ## An owner not seen for more than this many frames has burnt out or gone: its flame goes out, its ribbon stays.
 const GAP_FRAMES := 2
 ## The head of the trail is MissileFlareDistance (1 m) behind the tail (player_weapons.gd): the nozzle is there.
@@ -74,10 +77,14 @@ uniform vec3 ambient : source_color = vec3(0.72, 0.78, 0.86);
 // Modern IAF's smoke (ours): the shadow side darker, lumpier with age, breaking up; `wscale` its width (a flare's).
 uniform bool modern = false;
 uniform float wscale = 1.0;
-// Modern IAF: the daylight's share (1 by day, about 0.1 at night): the smoke's brightness floor goes with it, so at
+// Modern IAF: the daylight's share (1 by day, NIGHT_FLOOR at night): the smoke's brightness floor goes with it, so at
 // night only what lights the smoke shows it. The motor lights the newest smoke: HOT_TIME s of it glows its colour.
 uniform float day = 1.0;
-uniform float hot_time = 0.35;
+uniform float hot_time = 1.2;
+// Modern IAF: up to four intercepts' light pulses (damage_effects.gd): xyz the burst (world), w its light's energy;
+// `flash_reach` their reaches (m). They light the smoke near them orange.
+uniform vec4 flashes[4];
+uniform vec4 flash_reach = vec4(1.0);
 uniform vec3 hot_col : source_color = vec3(1.0, 0.55, 0.22);
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 // The scalars, packed four to a varying (the driver's varying limit): set from the vertex function's locals of the
@@ -251,6 +258,13 @@ void fragment() {
 	// Modern IAF: the motor's light on its newest smoke, fading behind it (the footage's glowing heads at night).
 	float hot = modern ? exp(-age / hot_time) : 0.0;
 	col += hot_col * hot * 4.0;
+	if (modern) {
+		for (int i = 0; i < 4; i++) {
+			vec3 dv = v_pos - flashes[i].xyz;
+			float q = dot(dv, dv) / max(flash_reach[i] * flash_reach[i], 1.0);
+			col += vec3(1.0, 0.62, 0.3) * flashes[i].w * 0.04 / (1.0 + 25.0 * q);
+		}
+	}
 	dens = max(dens, hot);
 	float cam_d = length(v_pos - CAMERA_POSITION_WORLD);
 	float near_fade = smoothstep(0.5, 1.5 + v_w, cam_d);
@@ -274,6 +288,8 @@ uniform float px_m = 0.0;
 // Per node (Modern IAF's intercepts, re-entries, nozzles): the brightness, and a larger least size in pixels.
 instance uniform float gain = 1.0;
 instance uniform float px_floor = 0.0;
+// A glow's colour over its own (Modern IAF's exo sphere's blue-pink); white keeps it.
+instance uniform vec3 tint = vec3(1.0);
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 varying vec2 v_uv;
 varying float v_dist;
@@ -332,7 +348,7 @@ void fragment() {
 		vec3 tip = vec3(1.0, 0.42, 0.08) * 2.2;
 		col = mix(hot, tip, smoothstep(0.08, 0.75, t)) * core * v_gain * (1.0 - 0.6 * v_end_on);
 	}
-	ALBEDO = col * gain * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * gain * tint * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
 	ALPHA = 1.0;
 }
 """
@@ -358,6 +374,7 @@ var cost_us := 0
 var _frame := 0
 var _now := 0.0
 var _smoke_mat: ShaderMaterial
+var _flashes_on := 0  # bursts lighting the smoke last frame (flash_light)
 ## The flares' smoke (Modern IAF): the smoke shader, thinner and shorter-lived.
 var _flare_mat: ShaderMaterial
 ## Modern IAF's smoke (not original_art): points by the way flown, the modern shading.
@@ -532,6 +549,7 @@ func streak(length: float, width: float) -> MeshInstance3D:
 static func _instance_defaults(mi: GeometryInstance3D) -> void:
 	mi.set_instance_shader_parameter("gain", 1.0)
 	mi.set_instance_shader_parameter("px_floor", 0.0)
+	mi.set_instance_shader_parameter("tint", Color.WHITE)
 
 
 ## Whether the motor of weapon `name` still burns at `age` s after launch; `motion_left` = its motion's time left.
@@ -605,9 +623,9 @@ func _process(delta: float) -> void:
 		var c: Color = _sun.light_color * minf(_sun.light_energy, 1.5)
 		var peak := maxf(maxf(c.r, c.g), maxf(c.b, 1e-3))
 		var up := clampf(_sun.global_basis.z.y * 10.0 + 0.5, 0.0, 1.0)
-		# The daylight's share: the light's strength (at night the node is the moon's dim light), at least a tenth
+		# The daylight's share: the light's strength (at night the node is the moon's dim light), at least NIGHT_FLOOR
 		# (inferred: moon- and starlit smoke).
-		_set_smoke("day", clampf(peak, 0.1, 1.0))
+		_set_smoke("day", clampf(peak, NIGHT_FLOOR, 1.0))
 		_set_smoke("sun_col", c * lerpf(1.0, maxf(peak, 0.9) / peak, up))
 		var env := get_world_3d().environment
 		if env != null:
@@ -647,6 +665,23 @@ static func px_per_m(vp: Viewport) -> float:
 	if cam == null or h <= 0.0 or cam.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		return 0.0
 	return 2.0 * tan(deg_to_rad(cam.fov) / 2.0) / h
+
+
+## Modern IAF: the intercepts' light pulses on the smoke (damage_effects.gd `_update_bursts`): `lit` = [[world
+## position, light energy, reach m], …]; the four strongest are drawn (the smoke shader's `flashes`).
+func flash_light(lit: Array) -> void:
+	if not _modern or (lit.is_empty() and _flashes_on == 0):
+		return
+	lit.sort_custom(func(a, b): return a[1] > b[1])
+	var f := PackedVector4Array()
+	var r := Vector4.ONE
+	for i in 4:
+		f.append(Vector4(lit[i][0].x, lit[i][0].y, lit[i][0].z, lit[i][1]) if i < lit.size() else Vector4.ZERO)
+		if i < lit.size():
+			r[i] = lit[i][2]
+	_flashes_on = lit.size()
+	_set_smoke("flashes", f)
+	_set_smoke("flash_reach", r)
 
 
 func _set_smoke(param: String, value) -> void:

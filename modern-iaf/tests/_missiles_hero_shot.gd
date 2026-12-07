@@ -3,7 +3,8 @@
 # Dead Sea, Israel's batteries (Iron Dome, David's Sling, Arrow 2 and 3) launching at them, seen from a camera on the
 # Judean desert's cliffs west of the sea (HERO_CAM: east, north (UTM 36N), height above the ground, heading, pitch,
 # lens deg). Every setting on (the "everything" preset), no HUD; HERO_HOUR on the game's default date (_start resets
-# TimeOfDay.day / utc_offset: day 79, UTC+2; 18.95 renders as night). Kills in the frame also save burst_<t*10>.png.
+# TimeOfDay.day / utc_offset: day 79, UTC+2; 18.95: night; HERO_APRIL=1: 13 April 2024, UTC+3, night from 20.0).
+# Kills in the frame save burst_<t*10>.png (4 s).
 # After the spawns, a still every HERO_EVERY s for HERO_SECS s: HERO_OUT/hero_<t>.png, each with the interceptors in
 # the air and in the frame printed. HERO_DRY=1 (headless is fine) prints only: the ground under the camera and, each
 # second, every interceptor's bearing / elevation from the camera. A real render, one at a time:
@@ -35,6 +36,7 @@ const MORE_BATTERIES := [
 var _out := ""
 var _eye := Vector3.ZERO  # the camera, world
 var _cam_d: Array  # [heading, pitch, lens]
+var _moving := false  # HERO_FLIGHT: the camera flies with the four-ship
 ## HERO_CHASE: the drone the camera follows (behind and above it, looking along its way at the batteries).
 var _chased: Dictionary = {}
 
@@ -61,10 +63,6 @@ func run() -> void:
 	s.ignore_close = true
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("IafSpeech"), true)
-	TimeOfDay.year = 2024
-	TimeOfDay.day = IafFreeCombat.day_of_year(2024, 4, 13)
-	TimeOfDay.utc_offset = 3.0
-	print("date day %d offset %.1f" % [TimeOfDay.day, TimeOfDay.utc_offset])
 	var c := _env("HERO_CAM", "733000,3470000,25,265,10,62").split(",")
 	_cam_d = [float(c[3]), float(c[4]), float(c[5])]
 	if _env("HERO_FLIGHT", "") != "":
@@ -72,6 +70,7 @@ func run() -> void:
 		return
 	var id := sim_mission("ramon_range")
 	check(_fly.prepare(id), "mission %d prepared" % id)
+	_date()
 	await _start(id)
 	_no_hud = true
 	# The jet 4 km up, 4 km west of the camera, flying east over it (the ground streamed round the camera,
@@ -117,6 +116,8 @@ func _engagement(dry: bool) -> void:
 		await process_frame
 		fn += 1
 		var now: float = tv._sim_time - t0
+		if _moving:
+			_eye = tv.player_world()  # the flight's camera moves with it: kills and frames from where it is
 		for e in tv.runtime.entities.values():
 			var k := String(e.key)
 			if not (k.begins_with("drone:") or k.begins_with("ballistic:")):
@@ -137,7 +138,7 @@ func _engagement(dry: bool) -> void:
 				)
 				var brg := fposmod(rad_to_deg(atan2(d.x, d.y)), 360.0)
 				if absf(wrapf(brg - _cam_d[0], -180.0, 180.0)) < _cam_d[2] / 2.0:
-					burst_until = now + 2.0
+					burst_until = now + 4.0
 			states[k] = int(e.state)
 		if not dry and now < burst_until and fn % 3 == 0:
 			await RenderingServer.frame_post_draw
@@ -151,10 +152,11 @@ func _engagement(dry: bool) -> void:
 			print("T %.0f: %s chased %s" % [next, seen, _chased.get("state", "-")])
 			print(
 				(
-					"  fx %s intercepts %d"
+					"  fx %s intercepts %d glow %s"
 					% [
 						tv.effects.gpu.missiles.counts() if tv.effects.gpu != null else {},
-						int(tv.effects.get("intercepts") if tv.effects.get("intercepts") != null else -1)
+						int(tv.effects.get("intercepts") if tv.effects.get("intercepts") != null else -1),
+						tv.get_world_3d().environment.glow_enabled
 					]
 				)
 			)
@@ -188,6 +190,7 @@ func _flight(at: Vector3) -> void:
 	var s := settings()
 	var id := sim_mission("ramon_four_ship")
 	_fly.prepare(id)
+	_date()
 	var m: Dictionary = s.mission_files_override[0].data
 	for e in m.entities.items:
 		if int(e.get("0x2c6", -1)) == SUFA:
@@ -205,7 +208,14 @@ func _flight(at: Vector3) -> void:
 	var fa = tv.ai.flight_ai
 	await fly(tv, 20.0)
 	await _until(func() -> bool: return [2, 3, 4].all(func(i): return float(fa.state(i).slot_error) < 4.0), 60.0)
+	# HERO_GATE_N: the raid starts once the flight is south of this northing (the flight's join time varies, so the
+	# kills' place relative to the flight is fixed only this way).
+	var gate := float(_env("HERO_GATE_N", "0"))
+	if gate > 0.0:
+		await _until(func() -> bool: return tv.player_world().y <= gate, 120.0)
 	_eye = tv.player_world()
+	print("flight at %s when the raid starts" % _eye)
+	_moving = true
 	var jets := _jets()
 	var off := _env("HERO_SHIP", "220,40,-6,20").split(",")
 	_cam_fn = func():
@@ -220,6 +230,16 @@ func _flight(at: Vector3) -> void:
 	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
 	tv.queue_free()
 	await frames(3)
+
+
+## HERO_APRIL=1: the sky of 13 April 2024 (its sun, moon phase and Israel's clock, UTC+3); without it the mission's
+## (prepare's) day 79, UTC+2.
+func _date() -> void:
+	if _env("HERO_APRIL", "") == "":
+		return
+	TimeOfDay.year = 2024
+	TimeOfDay.day = IafFreeCombat.day_of_year(2024, 4, 13)
+	TimeOfDay.utc_offset = 3.0
 
 
 ## The batteries on the Dead Sea's western shore, defending round Arad.

@@ -61,33 +61,73 @@ pub struct Piece {
     pub size: f64,
 }
 
-/// An intercept: the flash, the fireball, the light it throws on the clouds and the ground, and the burning pieces.
+/// An intercept: the flash, the fireball, the light it throws on the clouds and the ground, the burning pieces, and,
+/// high up, the thin air's sphere.
 #[derive(Clone, Debug)]
 pub struct Burst {
     /// The flash's diameter (m) and its time (s).
     pub flash_m: f64,
     pub flash_s: f64,
-    /// The fireball's diameter (m) and how long it glows (s).
+    /// The fireball's diameter at its full growth (m) and how long it glows (s).
     pub fireball_m: f64,
     pub fire_s: f64,
     /// The light pulse: its reach (m), peak energy and time to die away (s).
     pub light_m: f64,
     pub light_energy: f64,
     pub light_s: f64,
-    pub pieces: Vec<Piece>,
+    /// The exo sphere (0 low down): its share 0..1, diameter (m) and time (s).
+    pub sphere: f64,
+    pub sphere_m: f64,
+    pub sphere_s: f64,
 }
 
-/// The burst of a `kg` warhead (with the interceptor's) at an intercept; `seed` varies the pieces. Sizes go with the
-/// cube root of the charge, k = (kg / 89)^(1/3), as the bomb hits' (`gpu_fx.gd bomb_hit`, k = 1 for a Mk 82): the
-/// fireball 20 m · k (a Shahed's 50 kg: 16 m; an Emad's 750 kg: 41 m) glowing 1.5 s · k, the flash twice that dying
-/// over 0.25 s · k, the light
-/// reaching 2 km · k and dying in 0.5 s · k; 16 + 12 k burning pieces flung at 30–110 m/s · √k, burning 2–6 s
-/// (inferred: the footage's "balls of fire" and falling remnants).
-pub fn burst(kg: f64, seed: u64) -> Burst {
+/// A burst's looks `t` s after the flash (`Burst::at`), each a share of its peak.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Glow {
+    /// The flash's brightness.
+    pub flash: f64,
+    /// The fireball's diameter (of `fireball_m`) and brightness.
+    pub fire_d: f64,
+    pub fire: f64,
+    /// The light pulse's strength (`pulse`).
+    pub light: f64,
+    /// The exo sphere's diameter (of `sphere_m`) and brightness (times `sphere`).
+    pub sphere_d: f64,
+    pub sphere_b: f64,
+}
+
+/// The burst of a `kg` warhead (with the interceptor's) at an intercept `height` m up. Sizes
+/// go with the cube root of the charge, k = (kg / 89)^(1/3), as the bomb hits' (`gpu_fx.gd bomb_hit`, k = 1 for a
+/// Mk 82). Inferred from the reports of §16.3 (sizes and times are open in every source found): the flash 60 m · k
+/// (a Shahed's 50 kg: 50 m; an Emad's 750 kg: 120 m) dying over 0.35 s · k; the fireball growing to 30 m · k and
+/// burning out over 1.2 + 0.4 k s (1.5–2 s); the light reaching 3 km · k and dying in 0.4 + 0.4 k s; 24 + 24 k burning
+/// pieces flung at 30–120 m/s · √k, burning 3–9 s (the "arcs of falling debris" that "lit up the night sky",
+/// Jerusalem, 14 Apr 2024). Above about 30 km the thin air lets the blast spread into a faint blue-pink sphere (an exo
+/// intercept's photo, 1 Oct 2024: a "clear sphere of enormous size", at least 50 km up): its share rises to 1 at
+/// 60 km; its size, 1.5 km · k, and its 3 s are inferred.
+pub fn burst(kg: f64, height: f64) -> Burst {
+    let k = (kg.max(1.0) / 89.0).cbrt();
+    let x = ((height - 30_000.0) / 30_000.0).clamp(0.0, 1.0);
+    Burst {
+        flash_m: 60.0 * k,
+        flash_s: 0.35 * k,
+        fireball_m: 30.0 * k,
+        fire_s: 1.2 + 0.4 * k,
+        light_m: 3000.0 * k,
+        light_energy: 60.0 * k,
+        light_s: 0.4 + 0.4 * k,
+        sphere: x * x * (3.0 - 2.0 * x),
+        sphere_m: 1500.0 * k,
+        sphere_s: 3.0,
+    }
+}
+
+/// The burning pieces of a `kg` warhead's burst (`burst`); `seed` varies them.
+pub fn pieces(kg: f64, seed: u64) -> Vec<Piece> {
     let k = (kg.max(1.0) / 89.0).cbrt();
     let mut rng = Rng(seed ^ 0x9e37_79b9_7f4a_7c15);
-    let n = (16.0 + 12.0 * k).round() as usize;
-    let pieces = (0..n)
+    let n = (24.0 + 24.0 * k).round() as usize;
+    (0..n)
         .map(|_| {
             // A direction on the sphere, a little upward (the burst's own speed lifts the pieces before they fall).
             let z = rng.range(-1.0, 1.0);
@@ -96,21 +136,35 @@ pub fn burst(kg: f64, seed: u64) -> Burst {
             let dir = Vec3::new(r * a.cos(), r * a.sin(), z + 0.3);
             let len = dir.length().max(1e-6);
             Piece {
-                vel: dir * (rng.range(30.0, 110.0) * k.sqrt() / len),
-                life: rng.range(2.0, 6.0),
-                size: rng.range(0.6, 1.6) * k,
+                vel: dir * (rng.range(30.0, 120.0) * k.sqrt() / len),
+                life: rng.range(3.0, 9.0),
+                size: rng.range(0.8, 2.0) * k,
             }
         })
-        .collect();
-    Burst {
-        flash_m: 40.0 * k,
-        flash_s: 0.25 * k,
-        fireball_m: 20.0 * k,
-        fire_s: 1.5 * k,
-        light_m: 2000.0 * k,
-        light_energy: 40.0 * k,
-        light_s: 0.5 * k,
-        pieces,
+        .collect()
+}
+
+impl Burst {
+    /// Its looks `t` s after the flash: the flash dying away at once; the fireball swelling from 40 % to its full
+    /// size in about half a second as it burns out (brightness (1 − t / fire_s)², 0 after); the light (`pulse`); the
+    /// exo sphere spreading over its first half and fading over its time.
+    pub fn at(&self, t: f64) -> Glow {
+        let t = t.max(0.0);
+        let burn = (1.0 - t / self.fire_s.max(1e-3)).max(0.0);
+        let s = (1.0 - t / self.sphere_s).max(0.0);
+        Glow {
+            flash: (-t / self.flash_s.max(1e-3)).exp(),
+            fire_d: 0.4 + 0.6 * (1.0 - (-t / (0.15 * self.fire_s.max(1e-3))).exp()),
+            fire: burn * burn,
+            light: pulse(t, self.light_s),
+            sphere_d: (2.0 * t / self.sphere_s).min(1.0).sqrt(),
+            sphere_b: self.sphere * s * s.sqrt(),
+        }
+    }
+
+    /// Whether every look has died away by `t` (the burning pieces fly on in their own pool).
+    pub fn done(&self, t: f64) -> bool {
+        t >= self.fire_s && t >= self.light_s && (self.sphere == 0.0 || t >= self.sphere_s)
     }
 }
 
@@ -153,12 +207,26 @@ mod tests {
 
     #[test]
     fn bursts_scale_with_the_charge() {
-        let shahed = burst(warhead_kg("SHAHED-136"), 1);
-        let emad = burst(warhead_kg("EMAD"), 1);
-        assert!(emad.fireball_m > 2.0 * shahed.fireball_m - 1.0 && emad.fireball_m > 35.0, "{}", emad.fireball_m);
-        assert!(emad.pieces.len() > shahed.pieces.len());
-        assert_eq!(burst(50.0, 7).pieces[3].vel, burst(50.0, 7).pieces[3].vel, "a seed repeats");
-        assert!(shahed.pieces.iter().all(|p| (2.0..=6.0).contains(&p.life) && p.vel.length() > 1.0));
+        let shahed = burst(warhead_kg("SHAHED-136"), 1000.0);
+        let emad = burst(warhead_kg("EMAD"), 1000.0);
+        assert!(emad.fireball_m > 2.0 * shahed.fireball_m - 1.0 && emad.fireball_m > 55.0, "{}", emad.fireball_m);
+        assert!(pieces(750.0, 1).len() > pieces(50.0, 1).len());
+        assert_eq!(pieces(50.0, 7)[3].vel, pieces(50.0, 7)[3].vel, "a seed repeats");
+        assert!(pieces(50.0, 1).iter().all(|p| (3.0..=9.0).contains(&p.life) && p.vel.length() > 1.0));
+        assert_eq!(shahed.sphere, 0.0, "low down: no sphere");
+        assert_eq!(burst(750.0, 70_000.0).sphere, 1.0, "exo: the whole sphere");
+    }
+
+    #[test]
+    fn a_burst_flashes_swells_and_burns_out() {
+        let b = burst(50.0, 1000.0);
+        let g0 = b.at(0.0);
+        assert!(g0.flash == 1.0 && g0.fire == 1.0 && g0.light == 1.0 && g0.fire_d < 0.5);
+        let g = b.at(0.5);
+        assert!(g.flash < 0.3 && g.fire_d > 0.9 && g.fire > 0.3, "{g:?}");
+        assert!(b.at(b.fire_s).fire == 0.0 && !b.done(0.5) && b.done(b.fire_s + 0.01));
+        let x = burst(750.0, 70_000.0);
+        assert!(x.at(1.0).sphere_b > 0.3 && !x.done(2.5) && x.done(3.0));
     }
 
     #[test]
