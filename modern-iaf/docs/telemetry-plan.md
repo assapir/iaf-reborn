@@ -317,10 +317,10 @@ line).
 - The game makes no install id and sends nothing until the notice was answered.
 - Setup's events from before the notice are not kept: the notice comes on the wizard's first page, before any step.
 - Test runs never send: `IAF_DEFAULT_SETTINGS=1`, `--mission`, headless runs and CI. They show no notice.
-- **Local builds** (`channel` `local`, §2.2) send nothing by default and show no notice, so a developer's flights
-  never reach the server (the user: "it shuold be ignored in debug builds ... or sent as a flag mabye"). A developer
-  setting turns sending on for them; their events are still marked `local`. Every event carries its channel, so the
-  server and the dashboard can tell them apart (§5.7).
+- **Local builds** (`channel` `local`, §2.2) send like any other build, under the same consent and the same first-run
+  question, marked `channel: local` (the user: "they should sent in dev mode also, just with a flag so it can be
+  easily ignored in statics"). Every event carries its channel, so the server and the dashboard can leave them out
+  (§5.7).
 
 ### 4.6 The README
 
