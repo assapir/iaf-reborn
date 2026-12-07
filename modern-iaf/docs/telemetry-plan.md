@@ -10,8 +10,8 @@ built. The user decided on 7 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
 2. **Crash reports.** One setting.
-3. **The privacy page.** It has a project name and a contact address under moderniaf.fly (§7.1). The exact address is
-   open (§10).
+3. **The privacy page.** It is at privacy.moderniaf.fly, the project's name is "Modern IAF" and the contact address is
+   privacy@moderniaf.fly (§7.1).
 4. **No personal data.** No country, and no time zone either, since a time zone points to a region (§2.1).
 5. **Totals on the website.** Later (§5.5).
 6. **Scope.** Modern IAF only.
@@ -74,25 +74,25 @@ machine, is `local`. Once per start, the game records:
 | `cpu_cores`, `ram_gb` | `8`, `16` | the startup log |
 | `gpu`, `gpu_vendor`, `gpu_type` | `Intel(R) Iris(R) Xe Graphics`, `intel`, `integrated` | the adapter's exact model name, vendor and type (integrated or discrete) |
 | `gpu_driver`, `api`, `api_ver`, `renderer` | `i915 6.8.0`, `vulkan`, `1.3.274`, `forward_plus` | the driver's name and version, the graphics API and its version, the renderer |
-| `vram_mb` | `2048` | the graphics memory, where the system gives it (below) |
+| `vram_mb` | `2048` | the graphics memory on Windows and, where the driver has it, Linux (below) |
 | `mon` | `[{"w":1920,"h":1080,"hz":60,"sc":1.0,"on":true}, …]` | one entry per monitor: resolution, refresh rate, scale, and `on`, the one the game window is on |
 | `ui_scale` | `1.0` | the UI scale setting |
 
-**The operating system.** `os` is the distribution's name in lower case (the game lowers the `NAME` that Godot reads from `/etc/os-release`) and `os_ver` its version: `ubuntu` `24.04`, `windows` `11
-24H2`, `macos` `15.2`, `arch` with a rolling date. Godot gives the name and version (`OS.get_distribution_name()`,
-`OS.get_version()`, from `/etc/os-release` on Linux). On Windows the version is the build number (for example
-`10.0.26100`), which the game maps to the release name (`11 24H2`). A rolling distribution has no version, so the
-game sends the date of its last system update as the system reports it (open: the exact source, §10).
+**The operating system.** `os` is the distribution's name in lower case (the game lowers the `NAME` that Godot reads
+from `/etc/os-release`) and `os_ver` its version: `ubuntu` `24.04`, `windows` `11 24H2`, `macos` `15.2`, `arch`
+`rolling 6.14`. Godot gives the name and version (`OS.get_distribution_name()`, `OS.get_version()`, from
+`/etc/os-release` on Linux). On Windows the version is the build number (for example `10.0.26100`), which the game
+maps to the release name (`11 24H2`). A rolling distribution has no version, so the game sends `rolling` and the
+kernel's major and minor version (§10).
 
-**The graphics card.** Godot's own calls give most of it: the model
-(`RenderingServer.get_video_adapter_name()`), the vendor and type (`get_video_adapter_vendor()`,
-`get_video_adapter_type()`), the API's version (`get_video_adapter_api_version()`) and, on Linux and Windows only, the driver's name and version
-(`OS.get_video_adapter_driver_info()`; macOS gives none, and on Linux it is the kernel module's name and version, such as `i915`, not Mesa's). VRAM is the exception: the rendering device reports the memory in use, not the
-card's total (inferred from Godot's class reference; to confirm on 4.7). The total comes from the system: on Windows
-from DXGI, on Linux from the driver's sysfs file where it has one (Intel's integrated GPUs share system memory and
-have none, and Nvidia's own driver has none, so `vram_mb` is absent there), and on macOS from Metal's recommended working-set size (all inferred). The game
-sends `vram_mb` only when the system gives it. Which OS gives which value is checked on each OS in phase 4 (§8) and
-recorded here.
+**The graphics card.** Godot's own calls give most of it: the model (`RenderingServer.get_video_adapter_name()`), the
+vendor and type (`get_video_adapter_vendor()`, `get_video_adapter_type()`), the API's version
+(`get_video_adapter_api_version()`) and, on Linux and Windows only, the driver's name and version
+(`OS.get_video_adapter_driver_info()`; macOS gives none, and on Linux it is the kernel module's name and version, such
+as `i915`, not Mesa's). VRAM is the exception: the rendering device reports the memory in use, not the card's total
+(inferred from Godot's class reference; to confirm on 4.7). The decision (§10): `vram_mb` is sent on Windows (DXGI)
+and on Linux where the driver's sysfs file has it, and is absent elsewhere. Which OS gives which value is checked on
+each OS in phase 4 (§8) and recorded here.
 
 **The monitors.** Godot gives the count, sizes, refresh rates and the current screen on every OS
 (`DisplayServer.get_screen_count()`, `screen_get_size()`, `screen_get_refresh_rate()`, `window_get_current_screen()`).
@@ -142,13 +142,37 @@ The training course's progress is in the flights' events: the lesson is the miss
 
 ### 2.6 Setup
 
-One event per setup step that ran: `step` (the step's name, as `iaf-sim` names it), `outcome` (done, failed,
-skipped, cancelled), `sec` (its time), `dl_mb` (the MB it downloaded) and `error`, a class from a fixed list
-(download, disk full, no write permission, checksum, converter) and never the error's text.
+Setup has its own events, apart from the game's start event: setup renders nothing, so it sends no GPU, monitor,
+flight or screen fields. It sends under the same consent as the game (§4.7). Every setup event has the game's
+envelope fields: the batch's `id` and the event's `t`, `ts` and `channel` (§2.2).
 
-Setup events carry the same envelope and `channel` as the game's, and the same consent (§4.7): the wizard sends them
-after a yes. One more event per wizard run, `setup_run`: `optional`, which optional steps the player ticked (step names from the
-fixed list), and `total_sec`, the wizard's total time from its first page to its last step.
+**The setup's start** (`setup_start`), once per wizard run or command-line run:
+
+| field | example | meaning |
+|---|---|---|
+| `build`, `version` | `cfd7ec58`, `0.2.0-nightly.20261207+cfd7ec58` | the same as the game's start (§2.2) |
+| `os`, `os_ver` | `ubuntu`, `24.04` | the same as the game's start (§2.2) |
+| `cpu_cores`, `ram_gb` | `8`, `16` | the same as the game's start |
+| `disk_gb` | `212` | the free disk where the data goes, in whole GB, at the start |
+
+**The run** (`setup_run`), once at the end:
+
+| field | example | meaning |
+|---|---|---|
+| `optional` | `["voices","scenery"]` | which optional steps the player ticked (step names from the fixed list) |
+| `total_sec` | `1260` | the total time from the first page to the last step |
+| `outcome` | `done` | done, failed, cancelled |
+
+**Each step** that ran (`setup_step`):
+
+| field | example | meaning |
+|---|---|---|
+| `step` | `terrain` | the step's name, as `iaf-sim` names it |
+| `outcome` | `done` | done, failed, skipped, cancelled |
+| `sec`, `dl_mb` | `412`, `380` | its time, and the MB it downloaded |
+| `mbit` | `74` | the download speed in whole Mbit/s (absent without a download) |
+| `retries` | `0` | how many times a download was retried |
+| `error` | `null` | a class from a fixed list (download, disk full, no write permission, checksum, converter), never the error's text |
 
 ### 2.7 Crashes and hangs
 
@@ -166,10 +190,13 @@ not sent either; they stay what the crash page's GitHub button offers, which the
 ### 2.8 Size per session
 
 Measured on sample events with the fields above (2026-12-07, the compact JSON, two monitors, a settings snapshot of
-61 entries): the start 450 bytes, a flight **1,102** (the snapshot is 739 of them), the screens 114, a campaign day
-81, a setup step 107, a setup run 91, a crash 160, the envelope 83. A session with a start, two flights and the
-screens is one batch of about **2.9 KB**. A month of daily play is under 100 KB. The 16 KB limit of §5.2 holds about
-14 flights in one batch; the spool's 256 KB cap (§6) holds about 230.
+61 entries, `channel` on every event): the start 469 bytes, a flight **1,121** (the snapshot is 739 of them), the
+screens 133, a campaign day 100, a crash 179, the envelope 83. A session with a start, two flights and the screens is
+one batch of about **2.9 KB**. A month of daily play is under 100 KB. The 16 KB limit of §5.2 holds about 14 flights
+in one batch; the spool's 256 KB cap (§6) holds about 230.
+
+Setup, once per install: the setup start 198 bytes, the run 128, a step 154. A run of ten steps is one batch of about
+**1.9 KB**.
 
 ### 2.9 Who is counted
 
@@ -281,18 +308,30 @@ install from before telemetry. Two questions in the screen's normal text size, e
 | | English | Hebrew |
 |---|---|---|
 | usage data | Send usage data, with no personal details, to help improve the game? | לשלוח נתוני שימוש, ללא פרטים אישיים, לשיפור המשחק? |
-| crash reports | Send a report when the game crashes? | לשלוח דיווח כשהמשחק קורס? |
+| crash reports | Send a report when the game crashes? | לשלוח דוח קריסה כשהמשחק קורס? |
 | the buttons of each | Send · Don't send | לשלוח · לא לשלוח |
 
-Hebrew: the infinitive forms keep it gender-neutral and formal. "נתוני שימוש" is the plain Hebrew for usage data
-(inferred: no Israeli source on the term was found); "דיווח" beside the crash page's "דף התקלה"
-(`modern-iaf/manuals/text/he/terms.yaml`) is inferred too, to check against what Hebrew speakers in the field use
-before it is built. The line does not say "anonymous": the install id makes the data pseudonymous, not anonymous
-(§3.1). Asking both questions on one panel, and the panel's look, go on the Approvals page.
+Hebrew: the infinitive forms keep it gender-neutral and formal. The terms are those Hebrew software already uses
+(searched 7 December 2026):
+
+- **"נתוני שימוש"**: the title of Google's Hebrew Chrome help page, "איך Chrome שומר על הפרטיות של נתוני השימוש ודוחות
+  הקריסה"[^chromehe], and the words of its setting, "Chrome ישלח מדי פעם נתוני שימוש אל Google"[^chromehe]. Android names
+  the same setting "אופן השימוש בנתונים וניתוח הביצועים"[^androidhe] and Windows calls its data "נתוני אבחון"[^winhe]; we
+  take Chrome's, the nearest to what the game sends.
+- **"דוח קריסה"** (plural "דוחות קריסה"): the same Chrome page[^chromehe]. Windows' pages use "קריסה" for the crash
+  dump[^winhe]. The crash page keeps its own name, "דף התקלה" (`modern-iaf/manuals/text/he/terms.yaml`), because it is
+  a different thing.
+- **"לשלוח" / "לא לשלוח"**: Windows' "אם תבחר לשלוח נתוני אבחון אופציונליים"[^winhe] and Chrome's "לשלוח"[^chromehe]
+  use the infinitive "לשלוח"; the refusal is its negation (inferred).
+- Not found: the privacy screens of Israeli banks' and government apps (no text of them was found online); Mozilla's
+  Hebrew help has no Hebrew page for crash reports.
+
+The line does not say "anonymous": the install id makes the data pseudonymous, not anonymous (§3.1). Whether the two
+questions share one panel or take two goes on the Approvals page with pictures (§10).
 
 ### 4.2 The setting
 
-Settings → General, beside "Updates on start": **Usage data** ("נתוני שימוש") and **Crash reports** ("דיווחי תקלה"),
+Settings → General, beside "Updates on start": **Usage data** ("נתוני שימוש") and **Crash reports** ("דוחות קריסה"),
 each with Send / Don't send. Off stops sending that group at once and deletes its events from the local spool. Two
 more rows under them:
 - **Show what is sent** ("הצגת הנתונים הנשלחים"): §4.3.
@@ -344,7 +383,9 @@ One text feeds both files, so they cannot differ. The READMEs are not changed ye
 ### 4.7 Setup
 
 The setup wizard is the first thing a player runs, so the first-run question (§4.1) is asked on its first page,
-once, and the game does not ask again.
+once. The wizard stores the answer as the game's own setting (Usage data and Crash reports, §4.2), and the game reads
+it at start, so the game never asks again (the user: "setup tick is the default for the game when started, so it won't
+be asked twice").
 
 - **Skipped setup.** If setup is not run (a copied install, the command-line setup), the game asks at its first
   start.
@@ -454,12 +495,12 @@ setup pipeline's step results, Godot's adapter, OS and display calls (§2.2). Te
 
 ### 7.1 The site's page
 
-A new page `/privacy` (and `/he/privacy`) on moderniaf.fly, built by `site/src/build.py` like the others, linked in
-the footer. Its text (English; the Hebrew page says the same):
+A new page at privacy.moderniaf.fly (Hebrew under `/he`), served by the same Cloudflare setup as moderniaf.fly, built
+by `site/src/build.py` like the others, linked in the footer of the site. Its text (English; the Hebrew page says the same):
 
 > **Privacy**
 >
-> Modern IAF is a free game. The project behind it is <the project's name> (contact: <an address under moderniaf.fly>).
+> Modern IAF is a free game. The project behind it is Modern IAF (contact: privacy@moderniaf.fly).
 >
 > **What the game sends.** If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and,
 > if you allow that too, crash reports: your system's type (operating system and version, processor cores, memory,
@@ -528,14 +569,23 @@ About 9 to 10 working days in all, phases 1 and 2 side by side.
 
 ## 10. Open
 
-1. **The privacy page's name and address.** The project's name, and the exact address under moderniaf.fly (for
-   example a forwarding address).
-2. **The Hebrew terms** for usage data and crash reports (§4.1), checked against what Hebrew speakers in the field
-   use.
-3. **VRAM per OS.** Confirmed on each OS in phase 4 (§2.2); where the system gives no value, `vram_mb` is absent.
-4. **The rolling date** of a rolling distribution (§2.2): the source of "the date of its last system update".
-5. **One panel or two** for the first-run questions (§4.1), on the Approvals page with pictures.
-6. **A lawyer's look** at §3.1 and §3.2 and at the time to the minute (§2.1), if the user wants one.
+The user's answers of 7 December 2026: the privacy page is privacy.moderniaf.fly, the name "Modern IAF", the contact
+privacy@moderniaf.fly, "the obvious match" (§7.1); the Hebrew terms from what Hebrew software uses ("look online fr
+standard things", §4.1); VRAM and the rolling date: "you pick these", decided here:
+
+- **VRAM.** The model name already tells a card's memory for almost every card, so `vram_mb` is sent only where the game
+  can read it cheaply and the model leaves it open: on Windows (DXGI's dedicated memory, through a maintained crate
+  named in phase 4) and on Linux where the driver has a sysfs file for it. Elsewhere it is absent: on macOS and on
+  integrated GPUs the memory is the system's, which `ram_gb` already gives.
+- **The rolling distribution.** `os_ver` is `rolling` and the kernel's major and minor version (`arch`, `rolling 6.14`),
+  from one `uname` call. It dates the system to within weeks and reads no package manager's log or file path.
+
+Still open:
+
+1. **One panel or two** for the first-run questions (§4.1): two pictures per choice, in Hebrew and English, are on the
+   Approvals page for the user's yes.
+2. **A lawyer's look** at §3.1 and §3.2 and at the time to the minute (§2.1), if the user wants one.
+3. **The Hebrew wording of banks' and government apps' privacy screens** (§4.1), if the user wants it checked.
 
 [^epd]: Directive 2002/58/EC (ePrivacy), Article 5(3), as amended by Directive 2009/136/EC:
     https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02002L0058-20091219
@@ -578,3 +628,9 @@ About 9 to 10 working days in all, phases 1 and 2 side by side.
 [^sentry]: Sentry, self-hosted requirements: https://develop.sentry.dev/self-hosted/
 [^glitchtip]: GlitchTip, home page (Sentry SDK compatibility): https://glitchtip.com/
 [^glitchtipdocs]: GlitchTip, installation requirements: https://glitchtip.com/documentation/install
+[^chromehe]: Google, "איך Chrome שומר על הפרטיות של נתוני השימוש ודוחות הקריסה" (Chrome Help, Hebrew):
+    https://support.google.com/chrome/answer/14746339?hl=he
+[^androidhe]: Google, "Share usage & diagnostics information with Google" (Hebrew version, the setting "אופן השימוש בנתונים
+    וניתוח הביצועים"): https://support.google.com/accounts/answer/6078260?hl=iw
+[^winhe]: Microsoft, "אבחון, משוב ופרטיות ב-Windows" (Hebrew):
+    https://support.microsoft.com/he-il/windows/אבחון-משוב-ופרטיות-ב-windows-28808a2b-a31b-dd73-dcd3-4559a5199319
