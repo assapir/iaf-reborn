@@ -1,13 +1,25 @@
-# Modern IAF: telemetry plan (proposal)
+# Modern IAF: telemetry plan (decided 7 December 2026, not built)
 
 **Terms:** telemetry = facts about the game's use and health that the game sends to the project's server; event =
 one record in it (one flight, one crash); install id = a random number that groups one install's events; opt-out =
 on until the player turns it off; opt-in = off until the player says yes; EU = the EU and the EEA; "inferred" = our
 own reasoning; "open" = no source was found.
 
-This page is a proposal. Nothing on it is decided and nothing is built. It answers the user's question of 7 December
-2026: "lets plan opt-out telemetry maybe?". §3 is the legal answer, §10 the questions that need the user's word.
-Research date: 2026-12-07. This is research, not legal advice: §3 names the points a lawyer should check.
+This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?". Nothing is
+built. The user decided on 7 December 2026:
+
+1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
+2. **Crash reports.** One setting.
+3. **The privacy page.** It has a project name and a contact address under moderniaf.fly (§7.1). The exact address is
+   open (§10).
+4. **No personal data.** No country, and no time zone either, since a time zone points to a region (§2.1).
+5. **Totals on the website.** Later (§5.5).
+6. **Scope.** Modern IAF only.
+7. **Full disclosure in the README** ("full discloser in readme, o/c"): Modern IAF's README and the install README.txt
+   of each download bundle disclose telemetry fully (§4.6, §7.2).
+
+§3 is the legal reasoning behind the first decision, §10 what is still open. Research date: 2026-12-07. This is
+research, not legal advice: §3 names the points a lawyer should check.
 
 ## 1. What telemetry would answer
 
@@ -17,12 +29,13 @@ GitHub**, [front-end.md](front-end.md) §11) or the user sees it himself. Teleme
 | question | what answers it | used for |
 |---|---|---|
 | Where does the game crash or freeze, on which build and system? | crash and hang events (§2.7) | bugs first: the most frequent crash is the next fix |
-| How fast does it run, per GPU and per graphics setting? | the flight's frame times (§2.3) with the start's hardware and settings (§2.2) | the Iris Xe target and each setting's cost; the default preset per GPU |
-| Where does setup fail, and how big are the downloads? | setup steps (§2.6) | the setup wizard's failures; the download sizes the site states |
+| How fast does it run, per GPU, monitor and graphics setting? | the flight's frame times and FPS (§2.3) with its settings snapshot and the start's hardware (§2.2) | the Iris Xe target and each setting's cost; the default preset per GPU |
+| Where does setup fail, how long does it take, and which optional steps do players tick? | setup steps and the wizard's run (§2.6) | the setup wizard's failures; the download sizes the site states; which options are worth their time |
 | Which missions, jets and screens are used? | flights (§2.3) and screens (§2.4) | what to build next; screens nobody opens |
 | Where do players stop in the campaign and the training course? | campaign days (§2.5) and flights' results | the lessons or days where players give up |
 
-Every question is answered by counts over many installs. None needs to know who a player is.
+Setup is in §2.6: its steps, the wizard's choices and its total time. Every question is answered by counts
+over many installs. None needs to know who a player is.
 
 ## 2. Exactly what is sent
 
@@ -33,30 +46,58 @@ Every question is answered by counts over many installs. None needs to know who 
   text it did not write itself: no log lines, no file paths, no error messages from the system.
 - **Never sent:** names (the player's, the pilot's, the computer's, the user account's), email addresses, file
   paths, hardware serial numbers or MAC addresses, the IP address (the server sees it to answer; §5.3 keeps it out of
-  storage), the exact time of day, the keys and joystick bindings, the settings file itself.
+  storage), the country, the time zone, the keys and joystick bindings, the settings file itself.
 - **The install id** is a random 128-bit number (a version 4 UUID) made on this computer the first time telemetry is
   allowed to send. It is not made from the hardware. The player can reset it (§4.4), and the game makes a new one
   every 13 months (the limit France's regulator sets for analytics identifiers[^cnil]). It is kept in its own file
   under the user folder, not in `settings.cfg`, so an exported settings file (front-end.md §1) never carries it.
-- **Dates, not times.** An event carries the UTC day it happened, not the hour.
-- **Rounded values.** RAM in whole GB, minutes in whole minutes, download sizes in whole MB.
+- **Time to the minute, in UTC.** Each event carries `ts`, the UTC time it happened, to the minute (`2026-12-07T14:32Z`),
+  and no time zone: a zone points to a region (decision 4). Consent is the reason this is allowed: the player is asked
+  once on the first run (§3.5), and a minute lets the project order a session's events, match a crash to the flight
+  before it, and see when a download fails. A minute with the install id makes a player's habits visible, which is
+  why the time stops at the minute and the id is renewed every 13 months (inferred).
+- **Rounded values.** RAM in whole GB, VRAM in whole MB, refresh rates in whole Hz, minutes in whole minutes, download
+  sizes in whole MB.
 
 ### 2.2 The envelope and the start
 
 Every batch has an envelope: `v` (the format's version), `id` (the install id), `game` (`modern-iaf`) and the
-list of events. Once per start, the game records:
+list of events. Every event has `t` (its type), `ts` (§2.1) and `channel`: `nightly`, `release` or `local`. The build sets the
+channel: CI's nightly and release jobs stamp theirs, and any other build, such as a developer's own build on his
+machine, is `local`. Once per start, the game records:
 
-| field | example | where it comes from today |
+| field | example | where it comes from |
 |---|---|---|
-| `day` | `2026-12-07` | the clock, UTC date only |
-| `build` | `cfd7ec58` | the extension's commit (`IafInfo.commit()`, [docs/logs.md](../../docs/logs.md) §2) |
-| `os`, `os_ver` | `windows`, `11` | the startup log's OS line, major version only |
+| `build`, `version` | `cfd7ec58`, `0.2.0-nightly.20261207+cfd7ec58` | the extension's commit (`IafInfo.commit()`, [docs/logs.md](../../docs/logs.md) §2); the version string ([docs/release.md](../../docs/release.md) §3) |
+| `os`, `os_ver` | `ubuntu`, `24.04` | the OS's own name and version, see below |
 | `lang` | `he` | the language setting |
 | `cpu_cores`, `ram_gb` | `8`, `16` | the startup log |
-| `gpu`, `gpu_vendor` | `Intel(R) Iris(R) Xe Graphics`, `intel` | the startup log (the adapter's model name, the same for every unit of that model) |
-| `api`, `renderer` | `vulkan`, `forward_plus` | the startup log |
-| `win`, `ui_scale` | `1920x1080`, `1.0` | the window size and UI scale |
-| `preset`, `changed` | `low`, `{"msaa":"off"}` | the Graphics preset and the settings changed from the default (`Settings.changed_settings()`), only those on a fixed list of switches and choices |
+| `gpu`, `gpu_vendor`, `gpu_type` | `Intel(R) Iris(R) Xe Graphics`, `intel`, `integrated` | the adapter's exact model name, vendor and type (integrated or discrete) |
+| `gpu_driver`, `api`, `api_ver`, `renderer` | `i915 6.8.0`, `vulkan`, `1.3.274`, `forward_plus` | the driver's name and version, the graphics API and its version, the renderer |
+| `vram_mb` | `2048` | the graphics memory, where the system gives it (below) |
+| `mon` | `[{"w":1920,"h":1080,"hz":60,"sc":1.0,"on":true}, …]` | one entry per monitor: resolution, refresh rate, scale, and `on`, the one the game window is on |
+| `ui_scale` | `1.0` | the UI scale setting |
+
+**The operating system.** `os` is the distribution's name in lower case (the game lowers the `NAME` that Godot reads from `/etc/os-release`) and `os_ver` its version: `ubuntu` `24.04`, `windows` `11
+24H2`, `macos` `15.2`, `arch` with a rolling date. Godot gives the name and version (`OS.get_distribution_name()`,
+`OS.get_version()`, from `/etc/os-release` on Linux). On Windows the version is the build number (for example
+`10.0.26100`), which the game maps to the release name (`11 24H2`). A rolling distribution has no version, so the
+game sends the date of its last system update as the system reports it (open: the exact source, §10).
+
+**The graphics card.** Godot's own calls give most of it: the model
+(`RenderingServer.get_video_adapter_name()`), the vendor and type (`get_video_adapter_vendor()`,
+`get_video_adapter_type()`), the API's version (`get_video_adapter_api_version()`) and, on Linux and Windows only, the driver's name and version
+(`OS.get_video_adapter_driver_info()`; macOS gives none, and on Linux it is the kernel module's name and version, such as `i915`, not Mesa's). VRAM is the exception: the rendering device reports the memory in use, not the
+card's total (inferred from Godot's class reference; to confirm on 4.7). The total comes from the system: on Windows
+from DXGI, on Linux from the driver's sysfs file where it has one (Intel's integrated GPUs share system memory and
+have none, and Nvidia's own driver has none, so `vram_mb` is absent there), and on macOS from Metal's recommended working-set size (all inferred). The game
+sends `vram_mb` only when the system gives it. Which OS gives which value is checked on each OS in phase 4 (§8) and
+recorded here.
+
+**The monitors.** Godot gives the count, sizes, refresh rates and the current screen on every OS
+(`DisplayServer.get_screen_count()`, `screen_get_size()`, `screen_get_refresh_rate()`, `window_get_current_screen()`).
+`screen_get_scale()` gives a real value on macOS and Wayland; on Windows and X11 it is 1.0. A value the system does
+not report (a refresh rate of -1) is left out.
 
 ### 2.3 A flight
 
@@ -66,8 +107,23 @@ list of events. Once per start, the game records:
 | `result` | `pass` | pass, fail, quit, crash (the aircraft), ejected |
 | `min` | `24` | minutes flown, whole |
 | `load_ms` | `4199` | the flight's loading time (the `loading: done at` line, docs/logs.md §2) |
-| `ft_ms` | `{"p50":16.4,"p95":24.1,"p99":41.0,"max":212.0}` | frame time percentiles over the flight |
+| `ft_ms` | `{"p50":16.4,"p95":24.1,"p99":41.0,"max":212.0}` | frame time percentiles over the flight, in milliseconds |
+| `fps` | `58.2` | the average FPS over the flight |
+| `phase` | `{"start":{"fps":58.2,"p50":16.4,"p95":24.1}, "cruise":{…}, "busy":{…}}` | the average FPS and the frame time (median and 95th percentile) of each phase |
 | `stalls`, `hangs` | `1`, `0` | the count of `stall:` and `hang:` lines (frames over 250 ms; the watchdog) |
+| `settings` | `{"preset":"low","msaa":"off",…}` | the full snapshot of the settings the flight ran with (below) |
+
+**FPS.** The frame-time percentiles are the FPS: FPS = 1000 / frame time in ms. A median of 16.4 ms is 61 FPS; the
+95th percentile of 24.1 ms is 41 FPS, the speed of the slowest 5% of frames; 41.0 ms is 24 FPS, the "1% low". The
+game computes the percentiles in milliseconds and the average FPS from the frame count over the time. The three
+phases are: **start-up**, the first 60 seconds after loading; **the busiest minute**, the minute of the flight with
+the highest 95th percentile; **cruise**, the rest. A flight under three minutes has `start` only.
+
+**Settings.** Every flight event carries the whole snapshot of the settings it ran with: the Graphics preset and each
+graphics setting, the sim options, and the fixed list of switches and choices (on / off, or a value from a fixed
+list, never free text; no key or joystick bindings). A setting changed during a session shows in the next flight's
+snapshot, so a change needs no event and there is no separate "run". The list is about 60 entries (inferred from
+`Settings`' defaults); `Settings.changed_settings()` is the model for reading them.
 
 ### 2.4 Screens
 
@@ -90,6 +146,9 @@ One event per setup step that ran: `step` (the step's name, as `iaf-sim` names i
 skipped, cancelled), `sec` (its time), `dl_mb` (the MB it downloaded) and `error`, a class from a fixed list
 (download, disk full, no write permission, checksum, converter) and never the error's text.
 
+One more event per wizard run, `setup_run`: `optional`, which optional steps the player ticked (step names from the
+fixed list), and `total_sec`, the wizard's total time from its first page to its last step.
+
 ### 2.7 Crashes and hangs
 
 | field | example | meaning |
@@ -105,20 +164,22 @@ not sent either; they stay what the crash page's GitHub button offers, which the
 
 ### 2.8 Size per session
 
-Measured on the sample events above (2026-12-07, `wc -c` of the compact JSON): the start 321 bytes, a flight 176,
-the screens 125, a campaign day 61, a setup step 94, a crash 188. A session with a start, two flights and the
-screens is one batch of **880 bytes** with its envelope. A month of daily play is under 30 KB.
+Measured on sample events with the fields above (2026-12-07, the compact JSON, two monitors, a settings snapshot of
+61 entries): the start 450 bytes, a flight **1,102** (the snapshot is 739 of them), the screens 114, a campaign day
+81, a setup step 107, a setup run 91, a crash 160, the envelope 83. A session with a start, two flights and the
+screens is one batch of about **2.9 KB**. A month of daily play is under 100 KB. The 16 KB limit of §5.2 holds about
+14 flights in one batch; the spool's 256 KB cap (§6) holds about 230.
 
 ### 2.9 Who is counted
 
-Every install that allows telemetry sends all its events: no random sample. At about 1 KB a session the full
-stream costs nothing to send or store (§5.1), and a sample would hide rare crashes (inferred).
+Every install that allows telemetry sends all its events: no random sample. At about 3 KB a session the full
+stream costs nothing to send (§5.1), and a sample would hide rare crashes (inferred).
 
 ### 2.10 What is not collected
 
 The things the questions in §1 do not need stay out: the pilot log's contents, the debrief's details (scores,
-kills, targets), positions in the world, keypresses, the joystick's model, and anything from the Jane's IAF reborn
-game.
+kills, targets), positions in the world, keypresses, the joystick's model, the country and the time zone, and
+anything from the Jane's IAF reborn game (decision 6: Modern IAF only).
 
 ## 3. Opt-out or opt-in: the law
 
@@ -192,19 +253,19 @@ the point for a lawyer: whether the notice line plus the privacy page meet secti
 Open projects of our kind (OpenTTD, KDE, Go) ask first. Firefox is the large opt-out case, with its own crash
 reports still the user's choice.
 
-### 3.5 The proposed split
+### 3.5 The decided split
 
 The game cannot tell where the player is before it sends: the server's IP lookup comes too late, and nothing may
-leave before the player has chosen. So the choice of rule is the game's, made on the player's computer.
+leave before the player has chosen. So the rule is the same everywhere, and it is the strictest one: **every player
+is asked once, on the first run, and can change the answer later in Settings, General** (the user's words: "all are
+asked once, with an option to opt-out on general settings"). That is lawful in the EU, the UK and Israel (§3.1 to
+§3.3).
 
-| group | EU | UK | Israel | proposal |
+| group | EU | UK | Israel | decision |
 |---|---|---|---|---|
-| start, flights, screens, campaign, setup (§2.2–§2.6) | opt-in | opt-out allowed | opt-out allowed | **Option A** (recommended): one question at first run, for every player: "Send" / "Don't send". Nothing is sent before an answer. Lawful everywhere. **Option B:** opt-out, except where the computer's time zone is in the EU (`Europe/…` zones of EU and EEA states), which gets Option A's question. A VPN does not change the time zone; a player in the EU whose computer is set to a zone outside it is the risk (inferred). |
-| crashes and hangs (§2.7) | opt-in | opt-in (inferred: a crash report is not usage statistics) | opt-out allowed | opt-in everywhere, per crash: the crash page gets **Send the report** beside the GitHub button; a "Always send" box makes it standing. |
-| install id | opt-in | opt-out allowed | opt-out allowed | made only after the first "yes" (or, in Option B, after the notice was shown) |
-
-Option A is not what the user asked for ("opt-out"); it is what the EU's law asks for. Option B keeps opt-out for
-most players. The user picks (§10).
+| start, flights, screens, campaign, setup (§2.2–§2.6) | opt-in | opt-out allowed | opt-out allowed | the first-run question "Send" / "Don't send"; nothing is sent before an answer; the Settings switch **Usage data** changes it |
+| crashes and hangs (§2.7) | opt-in | opt-in (inferred: a crash report is not usage statistics) | opt-out allowed | one setting, **Crash reports**, asked beside the usage question on the first run (the user: "one settings") |
+| install id | opt-in | opt-out allowed | opt-out allowed | made only after the first "Send" to either question |
 
 ## 4. The player's side
 
@@ -214,25 +275,25 @@ Each reuses an existing pattern: the update dialog's look (docs/release.md §7) 
 ### 4.1 The first-run notice
 
 Shown on the first screen the player meets: the setup wizard's first page for a new install, the Hangar for an
-install from before telemetry. One line in the screen's normal text size, with two buttons.
+install from before telemetry. Two questions in the screen's normal text size, each a line with two buttons.
 
 | | English | Hebrew |
 |---|---|---|
-| Option A (the question) | Send usage data, with no personal details, to help improve the game? | לשלוח נתוני שימוש, ללא פרטים אישיים, לשיפור המשחק? |
-| its buttons | Send · Don't send | לשלוח · לא לשלוח |
-| Option B (the notice) | The game sends usage data, with no personal details, to improve it. To turn it off: Settings, General. | המשחק שולח נתוני שימוש, ללא פרטים אישיים, לשיפורו. לכיבוי: הגדרות, כללי. |
-| its buttons | OK · Turn off | אישור · כיבוי |
+| usage data | Send usage data, with no personal details, to help improve the game? | לשלוח נתוני שימוש, ללא פרטים אישיים, לשיפור המשחק? |
+| crash reports | Send a report when the game crashes? | לשלוח דיווח כשהמשחק קורס? |
+| the buttons of each | Send · Don't send | לשלוח · לא לשלוח |
 
 Hebrew: the infinitive forms keep it gender-neutral and formal. "נתוני שימוש" is the plain Hebrew for usage data
-(inferred: no Israeli source on the term was found). Crash reports are asked separately, on the crash page (§3.5),
-so the question covers usage data only; the crash page's Hebrew term stays "דף התקלה"
-(`modern-iaf/manuals/text/he/terms.yaml`). The line does not say "anonymous": the install id makes the data
-pseudonymous, not anonymous (§3.1).
+(inferred: no Israeli source on the term was found); "דיווח" beside the crash page's "דף התקלה"
+(`modern-iaf/manuals/text/he/terms.yaml`) is inferred too, to check against what Hebrew speakers in the field use
+before it is built. The line does not say "anonymous": the install id makes the data pseudonymous, not anonymous
+(§3.1). Asking both questions on one panel, and the panel's look, go on the Approvals page.
 
 ### 4.2 The setting
 
-Settings → General, beside "Updates on start": **Usage data** ("נתוני שימוש") with Send / Don't send. Off stops
-sending at once and deletes the local spool. Two more rows under it:
+Settings → General, beside "Updates on start": **Usage data** ("נתוני שימוש") and **Crash reports** ("דיווחי תקלה"),
+each with Send / Don't send. Off stops sending that group at once and deletes its events from the local spool. Two
+more rows under them:
 - **Show what is sent** ("הצגת הנתונים הנשלחים"): §4.3.
 - **Delete my data** ("מחיקת הנתונים שלי"): §4.4.
 
@@ -248,16 +309,36 @@ install id is shown, so a player can quote it to the project.
 then makes a new install id. Offline, the request waits in the spool and goes with the next batch. A player without
 the game (uninstalled) asks through the privacy page's contact with the id, or without it: the server cannot find
 an install's rows without its id, and the GDPR does not ask the project to collect more to identify a person
-(Article 11)[^gdpr]. Turning telemetry off does not delete; deleting does not turn it off (each says so in its pane
+(Article 11)[^gdpr]. Turning a switch off does not delete; deleting does not turn a switch off (each says so in its pane
 line).
 
 ### 4.5 Nothing before the notice
 
-- The game makes no install id and sends nothing until the notice was shown (Option B) or answered (Option A).
+- The game makes no install id and sends nothing until the notice was answered.
 - Setup's events from before the notice are not kept: the notice comes on the wizard's first page, before any step.
-- Telemetry is off, with no notice, in every run that is not a player's: `IAF_DEFAULT_SETTINGS=1`, `--mission`,
-  headless runs, CI, and a source checkout. The last is the update check's own test (`shared/util/updater.gd`: a
-  build whose version does not hold `-nightly.` fetches no manifest), so tests and the developers' flights never send.
+- Test runs never send: `IAF_DEFAULT_SETTINGS=1`, `--mission`, headless runs and CI. They show no notice.
+- **Local builds** (`channel` `local`, §2.2) send nothing by default and show no notice, so a developer's flights
+  never reach the server (the user: "it shuold be ignored in debug builds ... or sent as a flag mabye"). A developer
+  setting turns sending on for them; their events are still marked `local`. Every event carries its channel, so the
+  server and the dashboard can tell them apart (§5.7).
+
+### 4.6 The README
+
+Modern IAF's README (`modern-iaf/README.md`) and the install `README.txt` in each download bundle
+([docs/release.md](../../docs/release.md) §1, "README.txt") disclose telemetry fully (the user: "full discloser in readme, o/c"). The
+same section, in both, says:
+
+- **what is sent**, field by field, or a short list of the groups (system, graphics card and monitors, the game's
+  build, the language, the settings each flight ran with, screens and missions used, frame rates, setup steps, crash reports) with a
+  link to §2's full list;
+- **why**: to fix crashes and slow frames and to see what to improve;
+- **that the player is asked once**, on the first run, and **the setting that turns it off** (Settings, General, Usage
+  data and Crash reports);
+- **Show what is sent**, the view of the data before it leaves the computer (§4.3);
+- **how to delete the data**: Delete my data, or a request through the contact (§4.4);
+- **the privacy page** (§7.1).
+
+One text feeds both files, so they cannot differ. The READMEs are not changed yet; they change in phase 6 (§8).
 
 ## 5. The server
 
@@ -268,7 +349,7 @@ and writes to a D1 (SQLite) database.
 
 - **Cost.** The free plan: 100,000 Worker requests a day[^cfworkers], and D1's 100,000 rows written and 5 million
   rows read a day, 5 GB stored[^d1]. One batch per session with about five events is 1 request and 5 rows; the
-  free plan carries about 20,000 sessions a day (inferred). Past that, Workers Paid is $5 a month with 10 million
+  free plan carries about 20,000 sessions a day by rows written (100,000 rows a day over 5 rows a session; inferred). By storage it is about 19,000: 5 GB over 90 days of 2.9 KB sessions, counting the JSON bytes only (inferred; §2.8). Past that, Workers Paid is $5 a month with 10 million
   requests[^cfworkers] and 50 million rows written[^d1].
 - **Why not a crash collector.** Sentry self-hosted needs 4 cores, 16 GB RAM and 20 GB disk[^sentry]. GlitchTip
   needs 256 MB with PostgreSQL and takes Sentry's SDKs[^glitchtip][^glitchtipdocs], but it still needs a server to
@@ -285,7 +366,7 @@ and writes to a D1 (SQLite) database.
 
 ### 5.3 What is stored
 
-- Each event as one row: the install id, the day, the type, the fields. No IP, no user agent, no country. The
+- Each event as one row: the install id, the time `ts`, the type, the fields. No IP, no user agent, no country, no time zone. The
   Worker's request logs (Workers Logs) stay off, so Cloudflare keeps no per-request record for the project to read
   (inferred: their logs are opt-in per Worker).
 - Cloudflare is the processor; its own network logs are under its terms (open: their retention for Workers on the
@@ -305,8 +386,32 @@ A scheduled Worker (Cron Trigger) does the folding once a day.
 ### 5.5 Who sees it
 
 The project's maintainer, through the Cloudflare dashboard and `wrangler d1` queries. Nobody else has the account.
-Aggregates may go on the site as a page like OpenTTD's, each table published only over 100 installs[^openttd]
-(§10).
+Totals on the site are decided for later (decision 5): a page like OpenTTD's, each table published only over 100
+installs[^openttd]. Nothing of it is built in the phases of §8.
+
+### 5.6 Where the server's code lives
+
+The user, 7 December 2026: "yes own "backend" folder maybe, if we plan to add more things in the future". The server's
+code is in this repository under a top-level `backend/` folder, so other services can sit beside it later. The
+telemetry Worker is `backend/telemetry/` (`worker.js`, `schema.sql`, `wrangler.toml`, its tests).
+
+- **Deploy.** The maintainer deploys with `wrangler`, by hand.
+- **Secrets.** They live in Cloudflare's settings (Worker secrets), never in the repository.
+- **CI.** CI checks the folder, lint and tests, and never deploys.
+- **No data.** The folder holds code and schema only; the stored events are in D1.
+
+### 5.7 The dashboard
+
+The user, 7 December 2026: "lets have our own dashboard". A private page served by the same Worker at
+`t.moderniaf.fly/dashboard`, locked with Cloudflare Access (Zero Trust's free plan), so only the owner's login opens
+it. Its code is in `backend/telemetry/`.
+
+- **Fixed charts:** FPS by graphics card and preset; crashes per build; where players stop in the course and the
+  campaign; setup failures by step; installs and players per day; the OS and monitor mix.
+- **Queries.** Aggregated SQL over D1. The same queries later feed the public totals on the website (§5.5).
+- **Channel.** The charts and the public totals leave `local` events out by default, with a switch to show them.
+- **Ad-hoc questions.** Cloudflare's D1 console.
+- **Later option, not planned:** Grafana with the Workers Analytics Engine.
 
 ## 6. Where the code goes
 
@@ -317,11 +422,11 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | events and spool | a new module, crates/iaf-tools/src/telemetry.rs | the event types as Rust enums and structs (the schema: only these fields exist); the install id file; the spool, a JSON lines file in the user folder, capped at 256 KB (oldest dropped); the 13-month id rotation |
 | sending | the same module | one background thread started once per run: at start it sends the previous runs' spool, then every 10 minutes at most. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network (and no thread is left for Godot's quit to hang on). |
 | HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). The request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
-| frame times | `IafTelemetry.frame(ms)` | one call per frame from the flight scene adds the frame to a histogram in Rust (a few array writes); the percentiles are computed once, at the flight's end |
+| frame times | `IafTelemetry.frame(ms)` | one call per frame from the flight scene adds the frame to a histogram per phase in Rust (a few array writes); the percentiles and the FPS are computed once, at the flight's end |
 | crashes | the panic hook in `crates/iaf-godot/src/lib.rs` writes a crash event to the spool beside its log line; the crash page's reason and the watchdog's hang go through `IafTelemetry.crash(...)`; an unclean exit is found at the next start from a "running" mark file | |
 | bridge | a new file, crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` | consent state, `record_*` calls, `preview()` for §4.3, `reset_id()`, `delete_remote()` |
 | UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
-| the server | new files, tools/telemetry/worker.js and schema.sql | the Worker, deployed with `wrangler` by the maintainer |
+| the server | new files, backend/telemetry/worker.js and schema.sql | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
 
 **Frame time.** The game thread does only the per-frame call and appending events to memory. The file write and
 the network are on the sender thread. A failed or slow send changes nothing in the game: the spool waits (inferred:
@@ -329,7 +434,7 @@ no lock is shared with the game thread other than the in-memory queue, taken for
 
 **Reuse.** The fields come from what the game already measures: the startup log (`settings.gd` `_log_startup`),
 `Settings.changed_settings()`, the `stall:` and `hang:` lines' detectors, the loading timer, the panic hook, the
-setup pipeline's step results. Telemetry adds a record call beside each, not a second measurement.
+setup pipeline's step results, Godot's adapter, OS and display calls (§2.2). Telemetry adds a record call beside each, not a second measurement.
 
 ## 7. The privacy page and where it is mentioned
 
@@ -340,22 +445,23 @@ the footer. Its text (English; the Hebrew page says the same):
 
 > **Privacy**
 >
-> Modern IAF is a free game. The project behind it is <the user's choice of name> (contact: <address>).
+> Modern IAF is a free game. The project behind it is <the project's name> (contact: <an address under moderniaf.fly>).
 >
-> **What the game sends.** If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and a
-> crash report when you choose to send one: your system's type (operating system, processor cores, memory, graphics card
-> model), the game's version and settings, which screens and missions you use, how fast the game runs, setup steps that
-> fail, and, in a crash report, where the game crashed. Each install has a random id, made on your computer and renewed
-> every 13 months.
+> **What the game sends.** If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and,
+> if you allow that too, crash reports: your system's type (operating system and version, processor cores, memory,
+> graphics card model, driver and memory, your monitors' sizes and refresh rates), the game's exact version, your language, the
+> settings each flight ran with, which screens and missions you use, how fast the game runs (frames per second),
+> setup steps, their times and failures, the time of each event to the minute in UTC, and, in a crash report, where the
+> game crashed. Each install has a random id, made on your computer and renewed every 13 months.
 >
-> **What it never sends.** Your name, your pilot's name, your email, file paths, serial numbers, keystrokes or
-> anything else that names you. The server does not store your IP address.
+> **What it never sends.** Your name, your pilot's name, your email, file paths, serial numbers, keystrokes, your
+> country, your time zone or anything else that names you. The server does not store your IP address.
 >
 > **Why.** To fix crashes and slow frames, and to see what to improve. Nothing is sold or shared, and the data is
 > used for nothing else.
 >
-> **Your choice.** Sending is your choice; the game works the same either way. Change it in Settings, General,
-> Usage data. **Show what is sent** there shows the data before it leaves your computer.
+> **Your choice.** The game asks you once, the first time you run it. Sending is your choice; the game works the same
+> either way. Change it in Settings, General, Usage data and Crash reports. **Show what is sent** there shows the data before it leaves your computer.
 >
 > **Your rights.** You may ask to see the data stored under your install's id, and to have it corrected or
 > deleted.
@@ -381,36 +487,41 @@ the footer. Its text (English; the Hebrew page says the same):
 | [status.md](status.md) | its row |
 | the game manual (manuals.md) | one paragraph in the settings chapter |
 | [docs/credits.md](../../docs/credits.md) | nothing: telemetry adds no third-party asset or code |
-| `modern-iaf/README.md` | one line and the link to the privacy page |
+| `modern-iaf/README.md` and the install `README.txt` of each download bundle | the full disclosure of §4.6, with the link to the privacy page |
 
 ## 8. Phases
 
 | phase | what | effort (inferred) |
 |---|---|---|
-| 0 | the user's answers (§10); a lawyer's look at §3 if the user wants one | — |
-| 1 | the server: the Worker, the schema, the checks, the delete path, the daily fold; tested with `curl` | 1 day |
+| 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
+| 1 | the server in `backend/telemetry/`: the Worker, the schema, the checks, the delete path, the daily fold, the dashboard's queries and charts (§5.7); tested with `curl` | 1 day |
 | 2 | the Rust module: the schema types, the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
-| 3 | the UI: the notice (setup and Hangar), the General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
-| 4 | the events: start, flights with frame times, screens, campaign, setup | 1–2 days |
-| 5 | crashes: the panic hook, the crash page's button, hangs, unclean exits | 1 day |
-| 6 | the privacy page on the site, the docs of §7.2, the manual's paragraph | ½ day |
+| 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
+| 4 | the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
+| 5 | crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
+| 6 | the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph | ½ day |
 
-About 8 to 9 working days in all, phases 1 and 2 side by side.
+About 9 to 10 working days in all, phases 1 and 2 side by side.
 
 ## 9. Tried and dropped
 
-Nothing tried yet (7 December 2026).
+- **Option B: opt-out outside the EU's time zones** (7 December 2026). It kept opt-out for most players, with the
+  first-run question only where the computer's time zone is in the EU (`Europe/…` zones of EU and EEA states), and a
+  notice with OK / Turn off elsewhere. Dropped: the user chose to ask every player once. It also needed the time
+  zone, which the game no longer reads or sends (§2.1).
+- **A crash report asked on each crash** (7 December 2026). A "Send the report" button on the crash page with an
+  "Always send" box. Dropped for one standing setting (decision 2).
 
-## 10. Questions for the user
+## 10. Open
 
-1. **The EU.** Option A (one question for everyone, opt-in, lawful everywhere) or Option B (opt-out, the question
-   only where the time zone is in the EU)?
-2. **Crash reports.** Ask on each crash with an "Always send" box (proposed), or one standing setting?
-3. **The contact** on the privacy page: a name for the project and an address (for example a forwarding address
-   under moderniaf.fly).
-4. **Country.** Store the country Cloudflare derives from the IP (not the IP)? Proposed: no.
-5. **Public numbers.** Publish aggregates on the site, OpenTTD-style?
-6. **Jane's IAF reborn.** Modern IAF only (proposed), or both games?
+1. **The privacy page's name and address.** The project's name, and the exact address under moderniaf.fly (for
+   example a forwarding address).
+2. **The Hebrew terms** for usage data and crash reports (§4.1), checked against what Hebrew speakers in the field
+   use.
+3. **VRAM per OS.** Confirmed on each OS in phase 4 (§2.2); where the system gives no value, `vram_mb` is absent.
+4. **The rolling date** of a rolling distribution (§2.2): the source of "the date of its last system update".
+5. **One panel or two** for the first-run questions (§4.1), on the Approvals page with pictures.
+6. **A lawyer's look** at §3.1 and §3.2 and at the time to the minute (§2.1), if the user wants one.
 
 [^epd]: Directive 2002/58/EC (ePrivacy), Article 5(3), as amended by Directive 2009/136/EC:
     https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02002L0058-20091219
