@@ -326,8 +326,9 @@ Hebrew: the infinitive forms keep it gender-neutral and formal. The terms are th
 - Not found: the privacy screens of Israeli banks' and government apps (no text of them was found online); Mozilla's
   Hebrew help has no Hebrew page for crash reports.
 
-The line does not say "anonymous": the install id makes the data pseudonymous, not anonymous (§3.1). Whether the two
-questions share one panel or take two goes on the Approvals page with pictures (§10).
+The line does not say "anonymous": the install id makes the data pseudonymous, not anonymous (§3.1). The two
+questions share **one panel** (the user, 7 December 2026: "A174 one panel", Option A); the mock is approved as shown on
+the Approvals page (A174).
 
 ### 4.2 The setting
 
@@ -582,10 +583,8 @@ standard things", §4.1); VRAM and the rolling date: "you pick these", decided h
 
 Still open:
 
-1. **One panel or two** for the first-run questions (§4.1): two pictures per choice, in Hebrew and English, are on the
-   Approvals page for the user's yes.
-2. **A lawyer's look** at §3.1 and §3.2 and at the time to the minute (§2.1), if the user wants one.
-3. **The Hebrew wording of banks' and government apps' privacy screens** (§4.1), if the user wants it checked.
+1. **A lawyer's look** at §3.1 and §3.2 and at the time to the minute (§2.1), if the user wants one.
+2. **The Hebrew wording of banks' and government apps' privacy screens** (§4.1), if the user wants it checked.
 
 [^epd]: Directive 2002/58/EC (ePrivacy), Article 5(3), as amended by Directive 2009/136/EC:
     https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02002L0058-20091219
