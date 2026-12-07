@@ -691,6 +691,23 @@ mod tests {
             differs("sim-terrain-iran", iran) && differs("sim-terrain-iran", "crates/iaf-tools/src/sim_terrain.rs")
         );
         assert!(["sim-terrain", "sim-scenery", "sim-airbases", "sim-missions"].iter().all(|id| !differs(id, iran)));
+        // The voices step (`iaf-sim voices`) is the clip makers' tool: no step's code.
+        let voices = "crates/iaf-tools/src/sim_voices.rs";
+        assert!(SOURCES.iter().any(|(f, _)| *f == voices) && STEP_SOURCES.iter().all(|(id, _)| !differs(id, voices)));
+    }
+
+    /// The voices' lock lies outside every sim step's inputs: a voices run that makes no clip leaves the player's
+    /// setup as it is.
+    #[test]
+    fn the_voices_lock_is_no_sim_input() {
+        let ctx = SimCtx { assets: "a".into(), repo: "r".into(), inputs: Default::default() };
+        let lock = ctx.data().join(iaf_tools::sim_voices::LOCK);
+        for (id, _) in STEP_SOURCES {
+            for input in sim_io(id, &ctx).map(|(_, i)| i).unwrap_or_default() {
+                assert!(!lock.starts_with(&input), "{id}: {}", input.display());
+            }
+        }
+        assert!(sim_io("sim-own", &ctx).unwrap().1.contains(&ctx.data().join("sounds")), "the sound folder is one");
     }
 
     /// A sim stamp names its inputs relative to the repo, whatever the checkout's path.

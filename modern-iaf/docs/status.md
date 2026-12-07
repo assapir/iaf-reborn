@@ -353,7 +353,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   hold position, request … first" is whole in every seat; the callsigns Kidon 5–8 (the formation names Echo,
   Foxtrot, Hotel, India) have their tower, pilot and AWACS particles and the tower's whole calls and heads, English
   and Hebrew. `iaf-sim voices --only` takes several name parts, and a line new in both languages is made by the two
-  runs in either order. `test_radio_calls.gd`, `sim::tests` (every seat's particles), `sim_voices::tests`.
+  runs in either order; a run makes only the clips whose input changed or that are missing (`--force` all;
+  `voices.lock.json`, sound.md §5.5). `test_radio_calls.gd`, `sim::tests` (every seat's particles), `sim_voices::tests`.
 - **The F-16s' canopy actuator (2026-12-03, the user: "when the cockpit is open, there is a bar holding it in the
   middle"; [docs/aircraft-models.md](../../docs/aircraft-models.md) "The canopy's actuator"):** the Sufa and the
   Barak hold the raised canopy on a telescopic strut from behind the front seat to the centre bow, its body and rod

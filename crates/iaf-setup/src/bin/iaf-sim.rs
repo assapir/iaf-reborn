@@ -76,20 +76,26 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("voices") {
         let (data, repo) = (Path::new("modern-iaf/data"), Path::new("."));
-        return match &args[1..] {
-            [o, role, mode, text, out] if o == "--say" => sim_voices::say(data, repo, role, mode, text, Path::new(out)),
-            [o, only] if o == "--only" => {
-                sim_voices::voices(data, repo, Path::new("assets"), Some(only), &Stdout, &AtomicBool::new(false))
+        if let [o, role, mode, text, out] = &args[1..]
+            && o == "--say"
+        {
+            return sim_voices::say(data, repo, role, mode, text, Path::new(out));
+        }
+        let (mut he, mut force, mut only) = (false, false, None);
+        let mut rest = args[1..].iter();
+        while let Some(a) = rest.next() {
+            match a.as_str() {
+                "--he" => he = true,
+                "--force" => force = true,
+                "--only" if only.is_none() && !rest.as_slice().is_empty() => only = rest.next().map(String::as_str),
+                _ => bail!(
+                    "usage: iaf-sim voices [--he] [--only <part of a file name>] [--force] \
+                     | --say <role> <mode> <text> <out.ogg>"
+                ),
             }
-            [] => sim_voices::voices(data, repo, Path::new("assets"), None, &Stdout, &AtomicBool::new(false)),
-            [h, rest @ ..] if h == "--he" && (rest.is_empty() || rest.len() == 2 && rest[0] == "--only") => {
-                let only = rest.get(1).map(String::as_str);
-                sim_voices::voices_he(data, repo, Path::new("assets"), only, &Stdout, &AtomicBool::new(false))
-            }
-            _ => bail!(
-                "usage: iaf-sim voices [--he] [--only <part of a file name>] | --say <role> <mode> <text> <out.ogg>"
-            ),
-        };
+        }
+        let run = if he { sim_voices::voices_he } else { sim_voices::voices };
+        return run(data, repo, Path::new("assets"), only, force, &Stdout, &AtomicBool::new(false));
     }
     let cmd = args.first().map(String::as_str).unwrap_or("");
     if cmd == "terrain" && args.iter().any(|a| a == "--box" || a == "--out") {

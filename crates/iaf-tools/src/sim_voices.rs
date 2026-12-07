@@ -4,6 +4,7 @@
 //! `<data>/sounds`, the clips the repository ships; then `sim::own_sounds` compiles them into the assets.
 //! Every click and noise is computed here and seeded, so a run is repeatable up to Kokoro's own output.
 
+use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -11,6 +12,7 @@ use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 
 use crate::log;
 use crate::progress::{Progress, check};
@@ -25,6 +27,7 @@ pub const BLUE: &str = "tools/iaf-2026/blue_tts.py";
 const OGG_Q: &str = "4";
 
 /// Betty's chain (sound.md §5.1): high-pass, a presence peak, a hard compressor, a loud level, the call said twice.
+#[derive(Debug)]
 pub struct Betty {
     /// The pitch raise over Kokoro's voice.
     pub semitones: f32,
@@ -53,6 +56,7 @@ pub const BETTY: Betty = Betty {
 
 /// The radio chain (sound.md §5.2): band-pass, compressor, a little drive, the level, hiss, and for a whole
 /// transmission the key-on and key-off clicks.
+#[derive(Debug)]
 pub struct Radio {
     pub band: (f32, f32),
     pub threshold_db: f32,
@@ -253,6 +257,7 @@ impl Noise {
 /// The timing of a keyed transmission, in seconds. `lead` and `tail` are the carrier hiss between the squelch and
 /// the voice, from a tower frequency recorded on a scanner (sound.md §5.2: the voice starts a median 60 ms, upper
 /// quartile 120 ms, after the squelch opens and ends a median 150 ms, quartiles 95-230 ms, before it closes).
+#[derive(Debug)]
 pub struct Key {
     pub quiet_before: f32,
     pub lead: f32,
@@ -428,6 +433,7 @@ fn pitch(x: &[f32], semitones: f32, tmp: &Path) -> Result<Vec<f32>> {
 pub type Said = (Vec<f32>, Option<[f32; 2]>);
 
 /// One line for a speech step (Kokoro or BlueTTS).
+#[derive(Clone)]
 pub struct Line {
     pub text: String,
     pub voice: String,
@@ -512,14 +518,199 @@ fn make(x: &[f32], split: Option<[f32; 2]>, c: &Value, mode: Mode, noise: &mut N
     }
 }
 
-/// `iaf-sim voices`: every clip of `<data>/sounds/voices.json` (`only`: the clips whose file name contains one of its
-/// comma-separated parts) into `<data>/sounds`, the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg`
-/// and `radio_gap.ogg` (those `only` picks, and any missing), then [`deploy`].
+/// The record of the clips made (sound.md §5.5), `<data>/voices.lock.json`: each clip's file under `<data>/sounds` and
+/// the [`Job`] key it was made from. It sits beside the sound folder, not in it: `iaf-sim own`'s stamp describes that
+/// folder, and a run that makes no clip changes nothing there.
+pub const LOCK: &str = "voices.lock.json";
+/// The speech engines and their models, in each clip's key: a new model or engine version is a new name here.
+const KOKORO_MODEL: &str = "kokoro 0.9 hexgrad/Kokoro-82M v1.0";
+const BLUE_MODEL: &str = "bluetts BlueV3 int8 git 91b1789, renikudplus int8";
+/// The chains' code, in each clip's key: raise it when a change to the chain code (not to its settings, which the key
+/// holds) should remake every clip.
+const CHAIN: u32 = 1;
+
+/// One clip to make: its file under `<data>/sounds`, the line to say, its voices.json entry (`cut`, `repeat`), its
+/// chain, the seconds of silence after it, and `key`, a hash of all of them with the model and the chain's settings.
+struct Job {
+    out: String,
+    line: Line,
+    clip: Value,
+    mode: Mode,
+    tail: f32,
+    key: String,
+}
+
+impl Job {
+    fn new(out: String, line: Line, clip: Value, mode: Mode, tail: f32, model: &str) -> Self {
+        let chain = match mode {
+            Mode::Betty => format!("{BETTY:?}"),
+            Mode::Radio => format!("{RADIO:?} {KEY:?}"),
+            Mode::Phrase => format!("{RADIO:?}"),
+            Mode::Helmet => format!("{HELMET:?} {RADIO:?}"), // the hiss is in RADIO's band
+        };
+        let all = json!({
+            "model": model, "text": line.text, "voice": line.voice, "speed": line.speed, "ipa": line.ipa,
+            "cut": clip["cut"], "repeat": clip["repeat"], "mode": format!("{mode:?}"), "tail": tail,
+            "chain": format!("{CHAIN} {chain} {PEAK} {OGG_Q} {}", crate::sim::SOUND_RATE),
+        });
+        let key = Sha256::digest(all.to_string()).iter().take(8).map(|b| format!("{b:02x}")).collect();
+        Job { out, line, clip, mode, tail, key }
+    }
+}
+
+fn read_lock(data: &Path) -> Result<BTreeMap<String, String>> {
+    match std::fs::read_to_string(data.join(LOCK)) {
+        Ok(s) => serde_json::from_str(&s).context(LOCK),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(e) => Err(e.into()),
+    }
+}
+
+fn write_lock(data: &Path, lock: &BTreeMap<String, String>) -> Result<()> {
+    replace_if_changed(&data.join(LOCK), format!("{}\n", serde_json::to_string_pretty(lock)?).as_bytes())
+}
+
+/// Makes the `jobs` that are due: a clip that is missing or whose key differs from the lock's (every one with
+/// `force`); the others stay untouched. `say` speaks the due lines in one go (not called when none is due), `write`
+/// makes one clip from its speech. The lock records each clip once it is written and is saved even when one fails.
+/// Returns the clips made and the clips left as they were.
+fn run(
+    data: &Path,
+    jobs: &[Job],
+    force: bool,
+    say: impl FnOnce(&[Line]) -> Result<Vec<Said>>,
+    mut write: impl FnMut(&Job, &Said) -> Result<()>,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<(usize, usize)> {
+    let sounds = data.join("sounds");
+    let mut lock = read_lock(data)?;
+    let due: Vec<&Job> =
+        jobs.iter().filter(|j| force || lock.get(&j.out) != Some(&j.key) || !sounds.join(&j.out).exists()).collect();
+    let kept = jobs.len() - due.len();
+    if due.is_empty() {
+        return Ok((0, kept));
+    }
+    check(cancel)?;
+    let said = say(&due.iter().map(|j| j.line.clone()).collect::<Vec<_>>())?;
+    let mut made = 0;
+    let res: Result<()> = (|| {
+        for (j, s) in due.iter().zip(&said) {
+            check(cancel)?;
+            write(j, s)?;
+            lock.insert(j.out.clone(), j.key.clone());
+            made += 1;
+            pr.fraction(made as f32 / due.len() as f32);
+        }
+        Ok(())
+    })();
+    write_lock(data, &lock)?;
+    res.map(|()| (made, kept))
+}
+
+/// A job's clip from its speech into `<sounds>/<out>`, its hiss seeded by its key (the same input, the same clip).
+fn write_clip(sounds: &Path, j: &Job, (x, split): &Said, tmp: &Path) -> Result<()> {
+    let mut noise = Noise(SEED ^ u64::from_str_radix(&j.key, 16)?);
+    let mut y = make(x, *split, &j.clip, j.mode, &mut noise, tmp)?;
+    y.extend(silence(j.tail));
+    let path = sounds.join(&j.out);
+    std::fs::create_dir_all(path.parent().context("a clip's folder")?)?;
+    write_ogg(&y, &path, tmp)
+}
+
+/// The English clips of voices.json and the instructor's calls (those `only` picks).
+fn en_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
+    let job = |out: String, text: &str, voice: &str, speed: f64, c: &Value| -> Result<Job> {
+        let line = Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null };
+        Ok(Job::new(out, line, c.clone(), Mode::of(c["mode"].as_str().unwrap_or(""))?, 0.0, KOKORO_MODEL))
+    };
+    let mut jobs = vec![];
+    // A clip without `say` is Hebrew only (voices --he). Each clip in its role's voice into `<file>`, and again in the
+    // role's English voice of the other gender (the AWACS's) into `en/<model>/<file>`.
+    for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
+        let Some(text) = c["say"].as_str() else { continue };
+        let file = c["file"].as_str().context("voices.json: a clip without \"file\"")?;
+        if !picked(only, file) {
+            continue;
+        }
+        let name = c["voice"].as_str().context("voices.json: a clip without \"voice\"")?;
+        let (voice, speed) = role(v, name)?;
+        jobs.push(job(file.into(), text, voice, speed, c)?);
+        if let Some(o) = crate::sim::en_other(v, name) {
+            let model = o["model"].as_str().context("voices.json: an \"other\" voice without \"model\"")?;
+            jobs.push(job(format!("en/{model}/{file}"), text, model, o["speed"].as_f64().unwrap_or(1.0), c)?);
+        }
+    }
+    // The instructor's calls (the lesson files, training.md §16, §17): each line in the instructor's voice, through the
+    // helmet chain (the F-16s' intercom) or the radio chain (the F-35I's second jet).
+    let (voice, speed) = role(v, "instructor")?;
+    for c in crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)? {
+        if picked(only, &c.file) {
+            let clip = json!({"say": c.say, "mode": if c.radio { "radio" } else { "helmet" }});
+            jobs.push(job(c.file, &c.say, voice, speed, &clip)?);
+        }
+    }
+    Ok(jobs)
+}
+
+/// Every radio clip's Hebrew line (`say_he`) in each voice its role takes in `he.casts`, and the instructor's calls,
+/// into `he/<voice>/[f/]<file>` (those `only` picks).
+fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
+    let said = crate::sim::instructor_he(data, v)?;
+    let he = crate::sim::compile_voices_he(v, &crate::sim::instructor_files_he(&said))?;
+    let words = v["he"]["ipa"].as_object().context("voices.json: no \"he.ipa\"")?;
+    // A line to a woman reads its words as `he.ipa_f` gives them first ("איתך" ʔitˈaχ, a man's ʔitχˈa in `he.ipa`).
+    let her = v["he"]["ipa_f"].as_object().cloned().unwrap_or_default();
+    let fixes = |text: &str, sub: &str| -> Value {
+        let mut m: serde_json::Map<String, Value> =
+            words.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())).collect();
+        if sub == "f" {
+            m.extend(her.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())));
+        }
+        Value::Object(m)
+    };
+    let speed = |voice: &str| v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
+    // The head and tail cuts are whole lines: BlueTTS gives no word times.
+    let job = |voice: &str, sub: &str, file: &str, text: &str, mode: Mode, tail: f32| {
+        let line = Line { text: text.into(), voice: voice.into(), speed: speed(voice), ipa: fixes(text, sub) };
+        let out = if sub.is_empty() { format!("he/{voice}/{file}") } else { format!("he/{voice}/{sub}/{file}") };
+        Job::new(out, line, json!({"say": text}), mode, tail, BLUE_MODEL)
+    };
+    let mut jobs = vec![];
+    for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
+        let (Some(file), Some(text)) = (c["file"].as_str(), c["say_he"].as_str()) else { continue };
+        if !picked(only, file) {
+            continue;
+        }
+        let mode = Mode::of(c["mode"].as_str().unwrap_or(""))?;
+        for voice in he.voices_of(crate::sim::role_he(c)) {
+            jobs.push(job(voice, "", file, text, mode, 0.0));
+        }
+    }
+    // The instructor's calls (training.md §17.3): each line as said (sim.rs `instructor_he`), in the instructor's voice,
+    // and again under f/ where a woman is told it otherwise. One on the intercom ends in a second of silence, as a radio
+    // call does (KEY.quiet_after; the user, 3 December 2026: "in the end, it missing a second of silence").
+    let voice = v["he"]["instructor"].as_str().context("voices.json: no \"he.instructor\"")?;
+    for c in said.into_iter().filter(|c| picked(only, &c.file)) {
+        let (mode, tail) = if c.radio { (Mode::Radio, 0.0) } else { (Mode::Helmet, KEY.quiet_after) };
+        jobs.push(job(voice, "", &c.file, &c.say_he, mode, tail));
+        if let Some(f) = &c.say_he_f {
+            jobs.push(job(voice, "f", &c.file, f, mode, tail));
+        }
+    }
+    Ok(jobs)
+}
+
+/// `iaf-sim voices`: the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg` and `radio_gap.ogg` (those
+/// `only` picks, and any missing), then every English clip ([`en_jobs`]; `only`: the clips whose file name contains
+/// one of its comma-separated parts) that is due ([`run`]; every one with `force`) into `<data>/sounds`, then
+/// [`deploy`].
 pub fn voices(
     data: &Path,
     repo: &Path,
     assets: &Path,
     only: Option<&str>,
+    force: bool,
     pr: &dyn Progress,
     cancel: &AtomicBool,
 ) -> Result<()> {
@@ -534,147 +725,53 @@ pub fn voices(
         ("key_off.ogg", noise.key_off()),
         ("radio_gap.ogg", silence(RADIO_GAP)),
     ];
-    // Made above in any case: the voice clips' noise follows theirs.
     for (f, x) in computed {
         if computed_due(&sounds, only, f) {
             write_ogg(&x, &sounds.join(f), &tmp.0)?;
         }
     }
-    let clips: Vec<&Value> = v["clips"]
-        .as_array()
-        .context("voices.json: no \"clips\"")?
-        .iter()
-        // A clip without `say` is Hebrew only (voices --he).
-        .filter(|c| c["say"].is_string() && c["file"].as_str().is_some_and(|f| picked(only, f)))
-        .collect();
-    // The instructor's calls (the lesson files, training.md §16, §17): each line in the instructor's voice, through the helmet
-    // chain (the F-16s' intercom) or the radio chain (the F-35I's second jet).
-    let instructor: Vec<Value> = crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)?
-        .into_iter()
-        .filter(|c| picked(only, &c.file))
-        .map(|c| json!({"file": c.file, "say": c.say, "mode": if c.radio { "radio" } else { "helmet" }}))
-        .collect();
-    // Each clip in its role's voice into `<file>`, and again in the role's English voice of the other gender (the
-    // AWACS's) into `en/<model>/<file>`.
-    let (mut jobs, mut lines) = (vec![], vec![]);
-    for &c in &clips {
-        let name = c["voice"].as_str().context("voices.json: a clip without \"voice\"")?;
-        let (voice, speed) = role(&v, name)?;
-        let text = c["say"].as_str().context("voices.json: a clip without \"say\"")?;
-        let file = c["file"].as_str().context("voices.json: a clip without \"file\"")?;
-        jobs.push((c, PathBuf::from(file)));
-        lines.push(Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null });
-        if let Some(o) = crate::sim::en_other(&v, name) {
-            let model = o["model"].as_str().context("voices.json: an \"other\" voice without \"model\"")?;
-            jobs.push((c, Path::new("en").join(model).join(file)));
-            lines.push(Line {
-                text: text.into(),
-                voice: model.into(),
-                speed: o["speed"].as_f64().unwrap_or(1.0),
-                ipa: Value::Null,
-            });
-        }
-    }
-    let (voice, speed) = role(&v, "instructor")?;
-    for c in &instructor {
-        jobs.push((c, PathBuf::from(c["file"].as_str().unwrap_or(""))));
-        lines.push(Line { text: c["say"].as_str().unwrap_or("").into(), voice: voice.into(), speed, ipa: Value::Null });
-    }
-    check(cancel)?;
-    let said = kokoro(repo, &lines, &tmp.0)?;
-    for (i, ((c, out), (x, split))) in jobs.iter().zip(&said).enumerate() {
-        check(cancel)?;
-        let y = make(x, *split, c, Mode::of(c["mode"].as_str().unwrap_or(""))?, &mut noise, &tmp.0)?;
-        let path = sounds.join(out);
-        std::fs::create_dir_all(path.parent().context("a clip's folder")?)?;
-        write_ogg(&y, &path, &tmp.0)?;
-        pr.fraction((i + 1) as f32 / jobs.len() as f32);
-    }
-    log!(pr, "voices: {} clips -> {}", jobs.len(), sounds.display());
+    let jobs = en_jobs(data, &v, only)?;
+    let say = |l: &[Line]| kokoro(repo, l, &tmp.0);
+    let (made, kept) = run(data, &jobs, force, say, |j, s| write_clip(&sounds, j, s, &tmp.0), pr, cancel)?;
+    log!(pr, "voices: {made} clips made, {kept} unchanged -> {}", sounds.display());
     deploy(data, assets, pr, cancel)
 }
 
-/// `iaf-sim voices --he`: every radio clip's Hebrew line (`say_he`) by BlueTTS (blue_tts.py) in each voice its role
-/// takes in voices.json's `he.casts`, through the English clip's chain (the head and tail cuts are whole lines: BlueTTS
-/// gives no word times), into `<data>/sounds/he/<voice>/<file>` (`only`: as `voices`'s), then [`deploy`].
+/// `iaf-sim voices --he`: every Hebrew clip ([`he_jobs`]) by BlueTTS (blue_tts.py) through the English clip's chain
+/// that is due ([`run`]; `only` and `force` as `voices`'s), then [`deploy`].
 pub fn voices_he(
     data: &Path,
     repo: &Path,
     assets: &Path,
     only: Option<&str>,
+    force: bool,
     pr: &dyn Progress,
     cancel: &AtomicBool,
 ) -> Result<()> {
     let sounds = data.join("sounds");
     let v: Value = serde_json::from_str(&std::fs::read_to_string(sounds.join("voices.json"))?)?;
-    let said = crate::sim::instructor_he(data, &v)?;
-    let he = crate::sim::compile_voices_he(&v, &crate::sim::instructor_files_he(&said))?;
-    let words = v["he"]["ipa"].as_object().context("voices.json: no \"he.ipa\"")?;
-    // A line to a woman reads its words as `he.ipa_f` gives them first ("איתך" ʔitˈaχ, a man's ʔitχˈa in `he.ipa`).
-    let her = v["he"]["ipa_f"].as_object().cloned().unwrap_or_default();
-    let fixes = |text: &str, sub: &str| -> Value {
-        let mut m: serde_json::Map<String, Value> =
-            words.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())).collect();
-        if sub == "f" {
-            m.extend(her.iter().filter(|(w, _)| text.contains(w.as_str())).map(|(w, i)| (w.clone(), i.clone())));
-        }
-        Value::Object(m)
-    };
-    // The instructor's calls (training.md §17.3): each line as said (sim.rs `instructor_he`), in the instructor's
-    // voice through the English clip's chain, and again under f/ where a woman is told it otherwise; after the radio's,
-    // so the radio clips' noise stays as it was.
-    let mut instructor: Vec<Value> = vec![];
-    for c in said.into_iter().filter(|c| picked(only, &c.file)) {
-        let mode = if c.radio { "radio" } else { "helmet" };
-        instructor.push(json!({"file": c.file, "say_he": c.say_he, "mode": mode, "sub": ""}));
-        if let Some(f) = c.say_he_f {
-            instructor.push(json!({"file": c.file, "say_he": f, "mode": mode, "sub": "f"}));
-        }
-    }
-    let (mut jobs, mut lines) = (vec![], vec![]);
-    for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
-        let (Some(file), Some(text)) = (c["file"].as_str(), c["say_he"].as_str()) else { continue };
-        if !picked(only, file) {
-            continue;
-        }
-        for voice in he.voices_of(crate::sim::role_he(c)) {
-            let speed = v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
-            jobs.push((c, file));
-            lines.push(Line { text: text.into(), voice: voice.into(), speed, ipa: fixes(text, "") });
-        }
-    }
-    let voice = v["he"]["instructor"].as_str().context("voices.json: no \"he.instructor\"")?;
-    for c in &instructor {
-        let (file, text) = (c["file"].as_str().unwrap_or(""), c["say_he"].as_str().unwrap_or(""));
-        let speed = v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
-        jobs.push((c, file));
-        lines.push(Line {
-            text: text.into(),
-            voice: voice.into(),
-            speed,
-            ipa: fixes(text, c["sub"].as_str().unwrap_or("")),
-        });
-    }
+    let jobs = he_jobs(data, &v, only)?;
     let tmp = tmp_dir()?;
-    check(cancel)?;
-    let said = speak(repo, BLUE, "IAF_BLUE_PYTHON", &lines, &tmp.0)?;
-    let mut noise = Noise(SEED);
-    for (i, (((c, file), l), (x, _))) in jobs.iter().zip(&lines).zip(&said).enumerate() {
-        check(cancel)?;
-        let dir = sounds.join("he").join(&l.voice).join(c["sub"].as_str().unwrap_or(""));
-        std::fs::create_dir_all(&dir)?;
-        let mode = Mode::of(c["mode"].as_str().unwrap_or(""))?;
-        let mut y = make(x, None, &json!({"say": l.text}), mode, &mut noise, &tmp.0)?;
-        // An instructor's clip on the intercom ends in a second of silence, as a radio call does (KEY.quiet_after; the
-        // user, 3 December 2026: "in the end, it missing a second of silence").
-        if c["sub"].is_string() && mode == Mode::Helmet {
-            y.extend(silence(KEY.quiet_after));
-        }
-        write_ogg(&y, &dir.join(file), &tmp.0)?;
-        pr.fraction((i + 1) as f32 / jobs.len() as f32);
-    }
-    log!(pr, "voices: {} Hebrew clips -> {}", jobs.len(), sounds.join("he").display());
+    let say = |l: &[Line]| speak(repo, BLUE, "IAF_BLUE_PYTHON", l, &tmp.0);
+    let (made, kept) = run(data, &jobs, force, say, |j, s| write_clip(&sounds, j, s, &tmp.0), pr, cancel)?;
+    log!(pr, "voices: {made} Hebrew clips made, {kept} unchanged -> {}", sounds.join("he").display());
     deploy(data, assets, pr, cancel)
+}
+
+/// Records every clip of both languages that is on disk as made from today's input, without saying any (the clips
+/// made before the lock; a clip replaced by hand). Returns how many.
+pub fn adopt(data: &Path) -> Result<usize> {
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json"))?)?;
+    let mut lock = read_lock(data)?;
+    let mut n = 0;
+    for j in [en_jobs(data, &v, None)?, he_jobs(data, &v, None)?].into_iter().flatten() {
+        if data.join("sounds").join(&j.out).exists() {
+            lock.insert(j.out, j.key);
+            n += 1;
+        }
+    }
+    write_lock(data, &lock)?;
+    Ok(n)
 }
 
 /// `only`'s pick: every file without it, else a file whose name contains one of its comma-separated parts.
@@ -851,5 +948,77 @@ mod tests {
         let mut w = v.clone();
         w["voices"] = json!({"pilot": {"model": "m", "other": {"model": "f1", "speed": 1.0, "gender": "f"}}});
         assert_eq!(unmade(&dir.0, &w, &[]).unwrap(), ["en/f1/y.ogg"]);
+    }
+
+    /// A run makes only the clips that are missing or whose input changed; `force` makes all; a failed clip keeps
+    /// the ones written before it in the lock. A fake speech step and writer stand in for Kokoro and ffmpeg.
+    #[test]
+    fn a_run_makes_only_changed_clips() {
+        let dir = Tmp(std::env::temp_dir().join(format!("iaf-sim-lock-{}", std::process::id())));
+        std::fs::create_dir_all(dir.0.join("sounds")).unwrap();
+        let data = dir.0.as_path();
+        let job = |out: &str, text: &str, speed: f64| {
+            let line = Line { text: text.into(), voice: "v".into(), speed, ipa: Value::Null };
+            Job::new(out.into(), line, json!({"say": text}), Mode::Phrase, 0.0, KOKORO_MODEL)
+        };
+        let said = std::cell::RefCell::new(vec![]);
+        let go = |jobs: &[Job], force: bool, fail: Option<&str>| {
+            said.borrow_mut().clear();
+            let say = |l: &[Line]| {
+                said.borrow_mut().extend(l.iter().map(|l| l.text.clone()));
+                Ok(l.iter().map(|_| (vec![0.0], None)).collect())
+            };
+            let write = |j: &Job, _: &Said| {
+                ensure!(fail != Some(j.out.as_str()), "fails");
+                let p = data.join("sounds").join(&j.out);
+                std::fs::create_dir_all(p.parent().unwrap())?;
+                Ok(std::fs::write(p, &j.key)?)
+            };
+            run(data, jobs, force, say, write, &crate::progress::Stdout, &AtomicBool::new(false))
+        };
+        let jobs = [job("a.ogg", "alpha", 1.0), job("en/f1/a.ogg", "alpha", 1.1), job("b.ogg", "bravo", 1.0)];
+        assert_eq!(go(&jobs, false, None).unwrap(), (3, 0), "none made yet");
+        assert_eq!(go(&jobs, false, None).unwrap(), (0, 3));
+        assert!(said.borrow().is_empty(), "nothing due: the speech step is not run");
+        let changed = [job("a.ogg", "alpha", 1.0), job("en/f1/a.ogg", "alpha", 1.2), job("b.ogg", "bravo two", 1.0)];
+        assert_eq!(go(&changed, false, None).unwrap(), (2, 1), "a new speed, a new text");
+        assert_eq!(*said.borrow(), ["alpha", "bravo two"]);
+        std::fs::remove_file(data.join("sounds/a.ogg")).unwrap();
+        assert_eq!(go(&changed, false, None).unwrap(), (1, 2), "a missing clip");
+        assert_eq!(go(&changed, true, None).unwrap(), (3, 0), "force");
+        let again = [job("a.ogg", "x", 1.0), job("en/f1/a.ogg", "y", 1.0), job("b.ogg", "z", 1.0)];
+        assert!(go(&again, false, Some("en/f1/a.ogg")).is_err());
+        assert_eq!(go(&again, false, None).unwrap(), (2, 1), "the clip written before the failure is recorded");
+        let lock = read_lock(data).unwrap();
+        assert_eq!(lock.len(), 3);
+        assert!(again.iter().all(|j| lock[&j.out] == j.key));
+        // The key: the same input, the same key; any part of it changes it.
+        assert_eq!(job("a.ogg", "x", 1.0).key, again[0].key);
+        let other_mode = Job::new("a.ogg".into(), again[0].line.clone(), json!({"say": "x"}), Mode::Helmet, 0.0, "");
+        let tail =
+            Job::new("a.ogg".into(), again[0].line.clone(), json!({"say": "x"}), Mode::Phrase, 1.0, KOKORO_MODEL);
+        assert!(other_mode.key != again[0].key && tail.key != again[0].key);
+    }
+
+    /// Marks the clips on disk as made from today's input (the clips made before the lock). Run once, by hand:
+    /// `cargo test -p iaf-tools adopt_committed_clips -- --ignored`; then no committed clip is due.
+    #[test]
+    #[ignore]
+    fn adopt_committed_clips() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let n = adopt(&data).unwrap();
+        let v: Value =
+            serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json")).unwrap()).unwrap();
+        let lock = read_lock(&data).unwrap();
+        let jobs: Vec<Job> =
+            [en_jobs(&data, &v, None).unwrap(), he_jobs(&data, &v, None).unwrap()].into_iter().flatten().collect();
+        let due: Vec<&str> = jobs
+            .iter()
+            .filter(|j| data.join("sounds").join(&j.out).exists() && lock.get(&j.out) != Some(&j.key))
+            .map(|j| j.out.as_str())
+            .collect();
+        assert!(due.is_empty(), "{due:?}");
+        assert!(lock.keys().all(|f| data.join("sounds").join(f).exists()));
+        eprintln!("adopted {n} of {} clips, {} entries", jobs.len(), lock.len());
     }
 }

@@ -22,9 +22,10 @@ VENV/bin/python -I tools/iaf-2026/sounds.py DL      # remakes the effects from t
 IAF_KOKORO_PYTHON=VENV/bin/python cargo run --release -p iaf-setup --bin iaf-sim -- voices   # remakes the voices (§5)
 ```
 `sounds.py`'s header gives its setup (a venv with numpy and scipy; ffmpeg with libvorbis); `tools/iaf-2026/kokoro_tts.py`'s
-header gives Kokoro's (§5.3). A new `voices` run remakes every clip (`--only` the clips it names; the five computed radio clips,
-`kch2`, `twr_pause`, `key_on`, `key_off` and `radio_gap`, when it names them or they are missing). A clip is written
-bit-exact and only when its bytes change. Kokoro's output may differ slightly between machines and versions (inferred).
+header gives Kokoro's (§5.3). A `voices` run makes only the clips whose input changed or that are missing (§5.5;
+`--force` every clip, `--only` the clips it names; the five computed radio clips, `kch2`, `twr_pause`, `key_on`,
+`key_off` and `radio_gap`, when it names them or they are missing). A clip is written bit-exact and only when its bytes
+change. Kokoro's output may differ slightly between machines and versions (inferred).
 
 ## 1. The sound set
 One clip per sound code the shared flight code plays (docs/sound.md §3–§5): 29 CC0 recordings from freesound[^fs], one
@@ -736,11 +737,10 @@ The folder holds (counted 1 December 2026) 939 clips of the voices and the compu
 `key_off`, `twr_pause`, `radio_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
 `af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio), each again in Hebrew under
 `he/tamar/` (§3.1).
-`iaf-sim voices --only <name part>[,<name part>…]` remakes the clips whose file name holds one of the parts (`--only
-awx` the AWACS's, about 1 minute). A line new in both languages needs both runs (`voices` and `voices --he`, in either
-order): the first run leaves the deploy (`sim::own_sounds`) to the second and says how many clips are still to make;
-with
-the model and voice packs in the cache, `HF_HUB_OFFLINE=1` and `IAF_KOKORO_PYTHON` set to the venv's Python, the step
+`iaf-sim voices --only <name part>[,<name part>…]` limits the run to the clips whose file name holds one of the parts
+(`--only awx` the AWACS's); of those it makes the ones that are due (§5.5), and with `--force` all of them. A line
+new in both languages needs both runs (`voices` and `voices --he`, in either order): the first run leaves the deploy
+(`sim::own_sounds`) to the second and says how many clips are still to make; with the model and voice packs in the cache, `HF_HUB_OFFLINE=1` and `IAF_KOKORO_PYTHON` set to the venv's Python, the step
 runs without the network; `iaf-sim voices --say <role>
 <mode> <text> <out.ogg>` makes one line (the approval samples).
 
@@ -813,7 +813,8 @@ A `radio` clip (eject, the friendly-fire calls, the map edge) carries both. A to
 back, so they carry only the hiss and `radio.gd` `say()` plays `key_on.ogg` before them and `key_off.ogg` after them
 when `Settings.radio_key_clicks()` is true: in the sim; the original game plays its particles alone. `kch2.ogg` (the
 click when no tower answers) is the key-off; `twr_pause.ogg` (the "," particle) 0.2 s of hiss. All noise is
-computed and seeded.
+computed and seeded: a voice clip's hiss from its key (§5.5), so a clip made again from the same input has the same
+hiss.
 
 ### 5.3 Setup and licences
 Kokoro runs only where the clips are made, never at the player's setup: the clips ship in the repository.
@@ -859,6 +860,31 @@ The subtitles: every tower particle has its Hebrew text (`text_he`, gender-neutr
 the phrase from those while it plays the Hebrew clips ([training.md](training.md) §8). Each printed line is kept
 in both languages (`radio.gd subtitles`), so the flight's band re-prints it after a language change
 ([front-end.md](front-end.md) §8).
+
+### 5.5 Which clips a run makes
+A run (`voices` or `voices --he`) makes a clip only when it is due. `modern-iaf/data/voices.lock.json`, committed with
+the clips, records each clip's file (under `modern-iaf/data/sounds/`) and its key. The key is a hash of everything
+that shapes the clip:
+- the line said: the English text, or the Hebrew text with the IPA of its words (`he.ipa`, `he.ipa_f`);
+- the voice and its speed;
+- the chain (`mode`) with its settings (`BETTY`, `RADIO`, `HELMET` or `KEY`), the limit, the Ogg quality and the
+  sample rate; `cut` and `repeat`;
+- the silence after the clip (an instructor's intercom call: 1 s);
+- the speech engine and its model (`KOKORO_MODEL`, `BLUE_MODEL`) and the chain code's revision (`CHAIN`), all in
+  `sim_voices.rs`.
+
+A clip is due when its file is missing, when the lock has no entry for it, or when its key differs from the lock's.
+The run says only the due lines (no speech step at all when none is due), writes each clip and then its lock entry;
+the lock is saved also when a clip fails. The other clips stay untouched: the speech engines do not say a line
+byte for byte the same twice, so remaking an unchanged clip would change its file.
+- **`--force`** makes every clip the run covers (with `--only`, every clip it names).
+- **A new model or chain code.** Change `KOKORO_MODEL` or `BLUE_MODEL` for a new model or engine version, `CHAIN`
+  for a change to the chain code that should remake every clip.
+- **A clip made outside a run** (by hand, or the clips made before the lock, 7 December 2026): `cargo test -p
+  iaf-tools adopt_committed_clips -- --ignored` records every clip on disk as made from today's input.
+
+The lock lies beside the sound folder, not in it: the folder is an input of `iaf-sim own`'s stamp, so a run that makes
+no clip leaves the player's setup as it is (`stamp::tests::the_voices_lock_is_no_sim_input`).
 
 ## 6. Credits the sim's wizard and credits roll need
 The setup wizard's Attributions and the credits roll show these lines from `shared/credits.json` (also in
