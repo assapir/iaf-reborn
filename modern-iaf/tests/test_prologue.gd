@@ -35,7 +35,7 @@ func run() -> void:
 	check(load("res://flight/fly.gd").prepare(id), "prepared as the Campaign card's Start")
 	var m: Dictionary = s.mission_files_override[0].data
 	var full: Dictionary = m.sim.raid
-	check(full.waves.size() == 13 and full.batteries.size() == 5, "thirteen waves, five batteries")
+	check(full.waves.size() == 18 and full.batteries.size() == 5, "eighteen waves, five batteries")
 	check(m.formations.items[0].members.size() == 4, "Kidon 1, four jets")
 	# A short night: the real border and batteries, two jet drones 3 km east of the border at Nevatim's latitude to 9 km
 	# inside it, an Emad on Nevatim shown 60 s before it lands, the ballistic warning at 10 s.

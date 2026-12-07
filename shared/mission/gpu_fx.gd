@@ -10,12 +10,14 @@
 extends Node3D
 
 ## Particles emitted, per pool (for tests).
-var emitted := {"smoke": 0, "fire": 0, "sparks": 0, "debris": 0}
+var emitted := {"smoke": 0, "fire": 0, "sparks": 0, "debris": 0, "embers": 0}
 
 var _smoke: GPUParticles3D
 var _fire: GPUParticles3D
 var _sparks: GPUParticles3D
 var _debris: GPUParticles3D
+## An intercept's burning pieces (Modern IAF, `embers`): the sparks' streaks, at least EMBER_PX wide, falling at g.
+var _embers: GPUParticles3D
 var _sun: DirectionalLight3D
 var _rng := RandomNumberGenerator.new()
 ## Contrail emitters: owner -> last emitted position.
@@ -39,6 +41,8 @@ const MAX_LIFE := 40.0
 ## Contrails form above this altitude (m): the Schmidt-Appleman limit of a warm (ISA + 10 °C) atmosphere.
 const CONTRAIL_ALT := 9000.0
 const CONTRAIL_LIFE := 6.0
+## An intercept's embers at least this many pixels wide (inferred: a far burst's shower reads as points of fire).
+const EMBER_PX := 3.5
 
 ## The pools only hold the particles and free them at the end of their life; the motion is a closed form of the
 ## age (`now` − birth) in the draw shader, so every particle follows its spawn exactly, whatever the frame rate.
@@ -203,6 +207,10 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 varying vec2 v_local;
 varying vec3 v_view;
+// At least this many pixels wide (an intercept's embers, seen from km away; 0: their own width); `px_m`: metres per
+// pixel at 1 m (missile_fx.gd px_per_m).
+uniform float min_px = 0.0;
+uniform float px_m = 0.0;
 void vertex() {
 	// A streak along the velocity (0.08 s of travel, at least as long as wide), facing the camera.
 	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
@@ -210,6 +218,7 @@ void vertex() {
 	float w = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, v_f);
 	vec3 vel;
 	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	w = max(w, min_px * max(-c.z, 0.0) * px_m);
 	vec3 ax = mat3(VIEW_MATRIX) * (length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0)) * max(length(vel) * 0.08, w);
 	vec3 side = cross(ax, c);
 	side = length(side) > 1e-6 ? normalize(side) : vec3(1.0, 0.0, 0.0);
@@ -252,6 +261,8 @@ func _ready() -> void:
 	_sparks = _pool(4096, SPARK_SHADER, 15.0, false)
 	var streak := SPARK_SHADER.substr(0, SPARK_SHADER.find("void fragment()")).replace("blend_add", "blend_mix")
 	_debris = _pool(2048, streak + DEBRIS_FRAGMENT, 9.8, false)
+	_embers = _pool(2048, SPARK_SHADER, 9.8, false)
+	_embers.draw_pass_1.material.set_shader_parameter("min_px", EMBER_PX)
 	_sun = get_viewport().find_child("Sun", true, false) as DirectionalLight3D
 	vapour = preload("res://shared/mission/vapour_fx.gd").new()
 	add_child(vapour)
@@ -316,6 +327,8 @@ static func noise_texture() -> Texture2D:
 
 func _process(delta: float) -> void:
 	_now += delta
+	if not Settings.original_art():  # the embers are Modern IAF's intercepts only
+		_embers.draw_pass_1.material.set_shader_parameter("px_m", missiles.px_per_m(get_viewport()))
 	for m in _mats:
 		m.set_shader_parameter("now", _now)
 		m.set_shader_parameter("wind", wind)
@@ -482,6 +495,14 @@ func fireball(pos: Vector3, d: float) -> void:
 		)
 
 
+## An intercept's burning pieces (Modern IAF; damage_effects.gd `intercept`, their figures IafFx.burst's): from `pos`,
+## each with its velocity (scene m/s), burning time (s) and size (m); slowed by the air, falling, cooling from
+## white-yellow to red as they burn out, at least EMBER_PX wide so a far intercept's shower still shows.
+func embers(pos: Vector3, vel: PackedVector3Array, life: PackedFloat32Array, size: PackedFloat32Array) -> void:
+	for i in vel.size():
+		_emit(_embers, "embers", pos, vel[i], life[i], size[i], size[i] * 0.5, 1.0, 0.0, 0.35, 1.0)
+
+
 ## Modern IAF's bomb hit on land (modern-iaf/docs/weapons.md §2 "Bomb hits"; inferred from photographs of bomb
 ## tests): `kg` of explosive at `pos` (scene, on the ground). Sizes go with the cube root of the charge (k = 1 for a
 ## Mk 82's 89 kg): a fireball about 20 m across · k gone in 1 s; white-hot fragments; dark earth and stones thrown up
@@ -528,8 +549,8 @@ func bomb_hit(pos: Vector3, kg: float) -> void:
 
 ## A missile / rocket trail point (trails.gd MISSILE kind) of owner `key` at `pos`, while its motor burns: the
 ## continuous smoke ribbon and the motor flame of missile_fx.gd.
-func trail(key, pos: Vector3) -> void:
-	missiles.point(key, pos)
+func trail(key, pos: Vector3, diameter := 0.0) -> void:
+	missiles.point(key, pos, false, diameter)
 
 
 ## The missile smoke and flame shaders drawn once under `parent`, a node in front of the camera (missile_fx.gd).

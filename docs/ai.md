@@ -2933,8 +2933,8 @@ identical" (Iran Watch, as the models' job read it).
 
 | battery | radar | launchers | interceptor | fired at a threat |
 |---|---|---|---|---|
-| Arrow 3 | Green Pine | 2 × 6 | Arrow 3: hit to kill, its kill vehicle's thrusters (50 m/s²) above the air | inside 800 km, above 100 km |
-| Arrow 2 | Green Pine | 2 × 6 | Arrow 2: a 150 kg blast-fragmentation warhead | inside 150 km, above 10 km |
+| Arrow 3 | Green Pine | 8 × 6 | Arrow 3: hit to kill, its kill vehicle's thrusters (50 m/s²) above the air | inside 800 km, above 100 km |
+| Arrow 2 | Green Pine | 8 × 6 | Arrow 2: a 150 kg blast-fragmentation warhead | inside 150 km, from 10 to 120 km high: it meets a ballistic missile below 50 km |
 | David's Sling | EL/M-2084 | 1 × 12 | Stunner: hit to kill | inside 300 km, below 55 km: it meets a ballistic missile at 10–15 km, under its 15 km ceiling |
 | Iron Dome | EL/M-2084 | 3 × 20 | Tamir: an 11 kg warhead | inside 70 km, below 10 km |
 
@@ -2945,11 +2945,16 @@ identical" (Iran Watch, as the models' job read it).
   as it does for any unit (docs/mfd.md "HARM (10)").
 - **What it engages.** Only a hostile threat aimed inside one of its areas (`Site::defends`: Iron Dome's figures count
   the rockets aimed at populated areas; the rest are let fall). A jet has no aim: the batteries never shoot at one.
+- **The Arrow battery.** Four to eight launchers of six (Wikipedia, second-hand): eight. Its Citron Tree guides up to
+  14 intercepts at once (the same source), so an Arrow battery holds 14 channels; David's Sling and Iron Dome hold 4
+  (inferred).
 - **The layers.** A threat that any battery's interceptors already fly at is left to them (`air_defence.gd _targets`
-  counts every battery's missiles in the air), so the next layer takes only what the one above missed. Two
+  counts every battery's missiles in the air): no battery takes it into a new channel or starts a salvo at it, even one
+  that took it before the others fired (`Site::engage`), so the next layer takes only what the one above missed. Two
   interceptors a threat, 2 s apart (inferred).
 - **The launch.** Straight up (`ent.vertical`, `combat.gd _release`), then the physical missile's proportional
-  navigation turns it over. Each interceptor flies its own record (the AIM-120's model with the battery's motor, mass,
+  navigation turns it over. An Arrow 2 fired at a falling threat 50–100 km off is turned down into the ground by it,
+  so the prologue's Arrow 2 stands near the base it defends. Each interceptor flies its own record (the AIM-120's model with the battery's motor, mass,
   g limit and divert) and is drawn as its own model (`Gltf.unit_path`).
 - **The kill.** The existing proximity fuze at the closest pass over the step, and the existing area damage: an
   interceptor's power (1,000) brings any threat down within its blast reach (a hit-to-kill interceptor's taken as a
@@ -2960,7 +2965,9 @@ identical" (Iran Watch, as the models' job read it).
 `cargo test -p iaf-ai --lib ballistic` (the arc lands on its aim; the air slows it), `--test batteries` (a ballistic
 missile brought down by a layer, Arrow 3 above 100 km; one aimed outside the areas let fall; a drone over the base
 brought down by Iron Dome; the prologue's wave 3d: a Kheibar Shekan Arrow 3 tracks late, near its 100 km floor, missed by
-both Arrow 3s and brought down by David's Sling at about 11 km); `modern-iaf/tests/test_batteries.gd` (headless on the range: the four layers, an Emad
+both Arrow 3s and brought down by David's Sling at about 11 km), `cargo test -p iaf-tools --test prologue_ballistic`
+(the prologue's ballistic waves together against its batteries, sharing rounds and channels: every missile drawn is
+brought down by an interceptor, none by the last layer, and wave 3d keeps its beat); `modern-iaf/tests/test_batteries.gd` (headless on the range: the four layers, an Emad
 aimed into the area brought down by an interceptor launched straight up, a Shahed-136 brought down, an Emad aimed
 outside it landing unengaged, no interceptor at the jet). The cost: `modern-iaf/tests/_air_defence_bench_shot.gd`
 (../modern-iaf/docs/campaign-plan.md §16.6).
@@ -3006,9 +3013,14 @@ file names a source).
 - **The last layer.** Nothing hits Israel: a threat that crossed and is within `last_layer_m` of its aim, or a
   ballistic missile below `last_layer_alt_m` above its aim, is brought down through the existing damage path by its
   wave's `layer` (a battery of that kind as the source).
+- **The allies' share.** A wave marked `allies` is the share of the night that the allies and the other IAF flights
+  brought down east of Israel (../modern-iaf/docs/campaign-plan.md §13.2). It never counts for the goal and gets no
+  calls. Its first `live` threats fly; each is brought down `down_m` along its route from its entry, through the
+  existing damage path with no battery as the source (the host reports it down by `allies`). The rest of its `count`
+  is down by numbers from the start. The compiler checks that `down_m` lies on the route, east of the border.
 - **The end.** The player's jet stopped on the ground for 5 s after flying, or 8 s after it is lost (crashed or
   ejected). What is still to come is resolved by numbers: every drone and cruise missile not down passes the sector
-  (launched or not); every ballistic missile is its wave's layer's. Leaving from the pause menu before the end logs
+  (launched or not); every ballistic missile is its wave's layer's; an allies' threat is the allies'. Leaving from the pause menu before the end logs
   nothing: the prologue is not flown (../modern-iaf/docs/campaign-plan.md §7.4).
 
 ### 28.2 The calls
@@ -3037,7 +3049,7 @@ At most one group, leaker or zone call each 20 s. The tower's calls and the wing
 The sortie is logged with its record (`iaf_tools::raid::record`, the debrief screen's goals): the drones and cruise
 missiles through the sector (the goal: none), each type down by you / the flight / the air defence, the ballistic
 missiles by Arrow 3 / Arrow 2 / David's Sling, the interceptors launched, the hits on Nevatim, the flight landed, the
-time in an interception zone, the AIM-120s fired for the player's kills, and the combat record from the recording
+time in an interception zone, the allies' and other flights' share (drones / cruise missiles down), the AIM-120s fired for the player's kills, and the combat record from the recording
 (combat_log.rs). The remarks say how many passed, a lost jet, and what happened on the real night.
 
 ### 28.4 Tests

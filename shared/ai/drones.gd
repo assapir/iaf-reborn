@@ -14,6 +14,10 @@ const Gltf := preload("res://shared/util/gltf.gd")
 const STRENGTH := 100.0
 ## The span and length (m): Wikipedia's 2.5 and 3.5 (docs/ai.md §16).
 const SPAN := 2.5
+## The jet's nozzle glow (`_nozzle`; inferred: a small turbojet's exhaust, seen as a faint point from behind).
+const NOZZLE_M := 2.0
+const NOZZLE_PX := 3.0
+const NOZZLE_GAIN := 0.5
 const LENGTH := 3.5
 const GREY := Color(0.55, 0.56, 0.54)
 const PROP := Color(0.2, 0.2, 0.2)
@@ -111,9 +115,25 @@ func _entity(s: Dictionary, pos: Vector3, heading: float) -> Dictionary:
 	ent.drone = true
 	ent.aim = s.aim  # its end point: Israel's batteries defend by it (air_defence.gd, docs/ai.md §27)
 	ent.node = _shape(s.kind)
+	_nozzle(ent.node, String(s.kind))
 	host.add_child(ent.node)
 	host.runtime.entities[ent.key] = ent
 	return ent
+
+
+## Modern IAF: a jet drone's or cruise missile's hot nozzle (IafFx.jet_nozzle; campaign-plan.md §16.1), a small glow
+## NOZZLE_M across at its tail, at least NOZZLE_PX pixels, brightest seen from behind (the glow's axis turned forward).
+## The Shahed-136's piston engine shows none. Only with Detailed effects (missile_fx.gd draws it).
+func _nozzle(node: Node3D, kind: String) -> void:
+	var gpu = host.effects.gpu if host.get("effects") != null else null
+	if gpu == null or Settings.original_art() or not IafFx.jet_nozzle(kind):
+		return
+	var g: MeshInstance3D = gpu.missiles.glow(NOZZLE_M, NOZZLE_PX)
+	g.set_instance_shader_parameter("gain", NOZZLE_GAIN)
+	node.add_child(g)
+	var bb := Gltf.model_aabb(node)
+	g.position = Vector3(0, bb.get_center().y, bb.end.z) if bb.size != Vector3.ZERO else Vector3(0, 0, LENGTH / 2.0)
+	g.rotation = Vector3(0, PI, 0)
 
 
 ## At its end point: the explosion there, and it leaves the world (gone for whoever still holds it).

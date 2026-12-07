@@ -700,6 +700,36 @@ func play(code: String, sub1 := "None") -> Node:
 	return p
 
 
+## Modern IAF: a far explosion's boom (an intercept, terrain_view.gd `_intercepted`): the clip of `code` played at
+## `at` (global) `delay` s later (the sound's way at 343 m/s), `db` fainter and, as the air takes the highs
+## (IafFx.boom's cut-off `cut` Hz), pitched down to 0.6; out of the distance rule (that floors at its 3 km). Nothing
+## when silenced.
+func far_boom(code: String, at: Vector3, delay: float, db: float, cut: float) -> void:
+	if silenced or table == null:
+		return
+	var r: Dictionary = table.row(code, "None")
+	var s: AudioStream = table.stream(r) if not r.is_empty() else null
+	if s == null:
+		return
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+	if silenced or not is_inside_tree():
+		return
+	var p := AudioStreamPlayer3D.new()
+	_setup_3d(p)
+	p.bus = SoundBuses.bus_for(r)
+	p.stream = s
+	p.volume_db = linear_to_db(maxf(_row_volume(r, _inside), 0.0001)) + db
+	# The player's filter acts only with a distance attenuation (off here): the duller far boom is played lower.
+	p.pitch_scale = clampf(0.6 + 0.4 * cut / 8000.0, 0.6, 1.0)
+	p.top_level = true
+	add_child(p)
+	p.global_position = at
+	played.append("%s/far" % code)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
 ## A plain wav of resource/soundfiles on the phrase channel (FUN_004c5470(file, 0, 1) and every part of a
 ## radio phrase, FUN_004c5750 → FUN_005448b0): speech volume, not 3-D, queued behind the sound on channel 101
 ## (docs/radio.md §1). Null when the file is not shipped (silent, as in the original).

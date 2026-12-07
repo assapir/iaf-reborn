@@ -89,8 +89,8 @@
       },
       {
         "kind": "arrow2",
-        "lat": 31.88,
-        "lon": 34.72,
+        "lat": 31.33,
+        "lon": 34.93,
         "heading": 110,
         "defends": [
           {
@@ -153,7 +153,7 @@
         "r_m": 20000,
         "floor_m": 0,
         "from_s": 1980,
-        "to_s": 2880
+        "to_s": 3060
       },
       {
         "system": "arrow",
@@ -162,7 +162,7 @@
         "r_m": 40000,
         "floor_m": 0,
         "from_s": 1980,
-        "to_s": 2880
+        "to_s": 3060
       }
     ],
     "waves": [
@@ -388,27 +388,60 @@
         "unit": "EMAD",
         "aims": [
           [
-            31.2083,
+            31.2116,
             35.0123
           ],
           [
-            31.212,
-            35.006
+            31.2041,
+            35.0168
           ],
           [
-            31.204,
-            35.019
+            31.2089,
+            35.0037
           ],
           [
-            31.215,
-            35.02
+            31.2136,
+            35.0204
+          ],
+          [
+            31.1986,
+            35.0103
+          ],
+          [
+            31.2175,
+            35.0054
+          ],
+          [
+            31.2052,
+            35.0257
+          ],
+          [
+            31.2024,
+            34.999
+          ],
+          [
+            31.2211,
+            35.0178
+          ],
+          [
+            31.195,
+            35.0187
+          ],
+          [
+            31.2147,
+            34.9963
+          ],
+          [
+            31.213,
+            35.03
           ]
         ],
-        "interval_s": 20,
+        "interval_s": 6,
         "from_deg": 80,
         "show_s": 240,
         "target": "nevatim",
-        "layer": "arrow3"
+        "layer": "arrow3",
+        "count": 38
       },
       {
         "id": "3b",
@@ -416,27 +449,92 @@
         "unit": "GHADR-1",
         "aims": [
           [
-            31.2083,
-            35.0123
+            31.2101,
+            35.0155
           ],
           [
-            31.212,
-            35.006
+            31.2028,
+            35.0106
           ],
           [
-            31.204,
-            35.019
+            31.2148,
+            35.0083
           ],
           [
-            31.215,
-            35.02
+            31.2053,
+            35.0219
+          ],
+          [
+            31.2045,
+            35.0016
+          ],
+          [
+            31.2182,
+            35.0177
+          ],
+          [
+            31.197,
+            35.0165
+          ],
+          [
+            31.2147,
+            34.9993
+          ],
+          [
+            31.2113,
+            35.0278
+          ],
+          [
+            31.1965,
+            35.0027
+          ],
+          [
+            31.2233,
+            35.01
+          ],
+          [
+            31.1982,
+            35.0265
+          ],
+          [
+            31.2075,
+            34.993
+          ],
+          [
+            31.2204,
+            35.0264
+          ],
+          [
+            31.1905,
+            35.0114
+          ],
+          [
+            31.2224,
+            34.9985
+          ],
+          [
+            31.2059,
+            35.0343
+          ],
+          [
+            31.1971,
+            34.9936
+          ],
+          [
+            31.2279,
+            35.0174
+          ],
+          [
+            31.1905,
+            35.0244
           ]
         ],
-        "interval_s": 20,
+        "interval_s": 6,
         "from_deg": 80,
-        "show_s": 240,
+        "show_s": 60,
         "target": "nevatim",
-        "layer": "arrow2"
+        "layer": "arrow2",
+        "count": 37
       },
       {
         "id": "3c",
@@ -444,23 +542,48 @@
         "unit": "KHEIBAR SHEKAN",
         "aims": [
           [
-            31.2083,
-            35.0123
+            31.2069,
+            35.0158
           ],
           [
-            31.212,
-            35.006
+            31.2065,
+            35.0059
           ],
           [
-            31.204,
-            35.019
+            31.2147,
+            35.0166
+          ],
+          [
+            31.1998,
+            35.0146
+          ],
+          [
+            31.2139,
+            35.0028
+          ],
+          [
+            31.2098,
+            35.025
+          ],
+          [
+            31.1991,
+            35.0034
+          ],
+          [
+            31.2211,
+            35.0116
+          ],
+          [
+            31.1987,
+            35.0236
           ]
         ],
-        "interval_s": 20,
+        "interval_s": 6,
         "from_deg": 80,
         "show_s": 240,
         "target": "nevatim",
-        "layer": "arrow3"
+        "layer": "arrow3",
+        "count": 37
       },
       {
         "id": "3d",
@@ -477,6 +600,94 @@
         "show_s": 75,
         "target": "nevatim",
         "layer": "davids_sling"
+      },
+      {
+        "id": "A1",
+        "at_s": 60,
+        "unit": "SHAHED-136",
+        "count": 50,
+        "live": 10,
+        "interval_s": 40,
+        "route": [
+          [
+            31.75,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "allies": true,
+        "down_m": 45000
+      },
+      {
+        "id": "A2",
+        "at_s": 420,
+        "unit": "SHAHED-136",
+        "count": 50,
+        "live": 10,
+        "interval_s": 40,
+        "route": [
+          [
+            31.3,
+            36.8
+          ],
+          [
+            30.7761,
+            34.6667
+          ]
+        ],
+        "allies": true,
+        "down_m": 45000
+      },
+      {
+        "id": "A3",
+        "at_s": 1140,
+        "unit": "SHAHED-238",
+        "count": 41,
+        "live": 8,
+        "interval_s": 30,
+        "route": [
+          [
+            31.85,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "allies": true,
+        "down_m": 50000
+      },
+      {
+        "id": "A4",
+        "at_s": 1380,
+        "unit": "PAVEH",
+        "count": 26,
+        "live": 6,
+        "interval_s": 40,
+        "route": [
+          [
+            31.65,
+            36.8
+          ],
+          [
+            31.2083,
+            35.0123
+          ]
+        ],
+        "allies": true,
+        "down_m": 45000
+      },
+      {
+        "id": "A5",
+        "at_s": 2100,
+        "unit": "EMAD",
+        "count": 7,
+        "interval_s": 6,
+        "allies": true
       }
     ]
   },
@@ -491,14 +702,15 @@
     "raid.border": "inferred",
     "raid.batteries": "inferred",
     "raid.zones": "inferred",
-    "loadout": "inferred"
+    "loadout": "inferred",
+    "raid.allies": "inferred"
   },
   "notes": {
     "category": "the Epic Fury campaign's first mission (modern-iaf/docs/campaign-plan.md §13; the user, 6 December 2026): off the Missions lists, flown from the Campaign card's Start or --mission",
     "time": "00:00 on 14 April 2024, the drone wave at the border under the setting crescent (campaign-plan.md §13.2)",
     "start": "Kidon 1, four F-35Is, scrambled from Nevatim (the user: \"F-35I, Nevatim scramble\"): lined up on runway 26L in pairs with the engines running (start.at \"runway\", as Scramble's runway start); task cap: the flight's patrol (flights.rs TASKS)",
     "loadout": "four AIM-120: two in the bays (5 / 7, the only bay stations the unit record gives the AIM-120) and two on the inboard wing stations (3 / 9); the gun. The script's four internal AIM-120 is not on the record's stations",
-    "raid": "the waves, their times and counts are the mission's share of the night, compressed from about five hours to one (campaign-plan.md §13.2; the script page of 7 December 2026); the routes from the theatre's east edge (36.8° E) to Nevatim and Ramon, the Yemen drones up the Jordanian side of the Arava; Israel's border with Jordan from the map, within about 2 km; the batteries' places and areas ours (their real places are not public); the zones over Nevatim during the ballistic waves; wave 3d is the script's fourth Kheibar Shekan of salvo 3c, shown late so Arrow 3 misses it and David's Sling brings it down (campaign-plan.md §13.3)"
+    "raid": "the waves, their times and counts are the mission's share of the night, compressed from about five hours to one (campaign-plan.md §13.2; the script page of 7 December 2026); the routes from the theatre's east edge (36.8° E) to Nevatim and Ramon, the Yemen drones up the Jordanian side of the Arava; Israel's border with Jordan from the map, within about 2 km; the batteries' places and areas ours (their real places are not public); the zones over Nevatim during the ballistic waves; wave 3d is the script's fourth Kheibar Shekan of salvo 3c, shown late so Arrow 3 misses it and David's Sling brings it down (campaign-plan.md §13.3); the night's counts are the IDF's 170 drones, 30 cruise and 120 ballistic missiles (campaign-plan.md §13.1): the sector's waves (1a–2d, S) are the player's share, the waves A1–A4 the allies' and other flights' share, of which only `live` fly and are brought down east of the border (the rest by numbers; the cap: campaign-plan.md §13.2), 3a–3d hold 113 ballistic missiles, of which the aims fly (each brought down by an interceptor in sight, Arrow 3 keeping two rounds for 3d; 3b shown below Arrow 3's floor so Arrow 2 takes it) and the rest of each count are its layer's by numbers, and A5 holds the US share, 7 (SM-3s, 4–6, and a Patriot at Erbil, campaign-plan.md §13.1), by numbers; the Arrow 2 battery stands near the base it defends"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv",

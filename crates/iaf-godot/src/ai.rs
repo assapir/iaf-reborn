@@ -933,14 +933,16 @@ impl IafBallistic {
     }
 
     /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): {phase (flight, impact, down),
-    /// pos, vel (world), to_impact (s)}.
+    /// pos, vel (world), to_impact (s), glow: its re-entry glow (brightness 0..1, tail m; `iaf_avionics::fx::reentry`)}.
     #[func]
     fn step(&mut self, dt: f64, ground: Callable) -> VarDictionary {
         let ground = terrain(Some(ground));
         self.body.step(dt, &ground);
         let b = &self.body;
+        let glow = iaf_avionics::fx::reentry(b.vel.length(), b.pos.z);
         vdict! {
             "phase" => b.phase.name(), "pos" => vector3(b.pos), "vel" => vector3(b.vel), "to_impact" => b.to_impact(),
+            "glow" => Vector2::new(glow[0] as f32, glow[1] as f32),
         }
     }
 

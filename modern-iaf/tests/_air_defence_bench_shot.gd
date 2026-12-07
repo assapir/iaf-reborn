@@ -1,11 +1,12 @@
 # Dev helper (not run by tools/test.sh): the air-defence picture's cost in a real render (modern-iaf/docs/
 # campaign-plan.md §16.6; docs/ai.md §27). Mission ramon_range at SHOT_HOUR (default 22), the jet 15 km south of a
 # defended point, 3 km up, looking north at it from the cockpit. The frame and GPU time over 600 frames (vsync off)
-# with nothing placed, then with §16.6's busiest minute: five batteries, 20 Shahed-136s and 8 Emads in the air,
+# with nothing placed, then with §16.6's busiest minute: five batteries, 20 Shahed-136s and 8 Emads in the air
+# (BENCH_DRONES: Shaheds in each of the four salvos, 5; BENCH_EMADS, 8: the prologue's peak is 10 and 40),
 # measured while the interceptors fly; prints both, the difference, the interceptors and smoke trails alive, and the
 # sites', missiles' and smoke's own CPU time; a third window with them all hidden splits drawing from logic.
-# SHOT_OUT=<dir> saves a picture of each. Run under --remote-debug with tools/gd_profile.py, it profiles the second
-# window (SHOT_PROFILE=off: the first).
+# BENCH_FX=off measures without the Detailed effects (default on). SHOT_OUT=<dir> saves a picture of each. Run under
+# --remote-debug with tools/gd_profile.py, it profiles the second window (SHOT_PROFILE=off: the first).
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> \
 #       --path modern-iaf --resolution 1920x1080 -s ../modern-iaf/tests/_air_defence_bench_shot.gd
 extends "res://../tests/godot/base.gd"
@@ -24,6 +25,8 @@ func run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	settings().vsync = false
 	settings().invulnerable = true
+	# BENCH_FX=off: without the Detailed effects (the flames, glows and intercept bursts are drawn only with them).
+	settings().particle_effects = _env("BENCH_FX", "on") != "off"
 	check(load("res://flight/fly.gd").prepare(id), "mission %d prepared" % id)
 	tv = await start_mission(id)
 	settings().mission_files_override = []
@@ -51,12 +54,15 @@ func run() -> void:
 	var dr: Node = load("res://shared/ai/drones.gd").of(tv)
 	for k in 4:
 		var from := aim + Vector3(7000 + 1500 * k, 3000 * (k - 1.5), 0)
-		dr.spawn([from, aim + Vector3(500 * (k - 1.5), 0, 0)], 5, 0.0, 3.0)
+		dr.spawn([from, aim + Vector3(500 * (k - 1.5), 0, 0)], int(_env("BENCH_DRONES", "5")), 0.0, 3.0)
 	var bal: Node = load("res://shared/ai/ballistic.gd").of(tv)
 	var flight: float = IafBallistic.create("EMAD", aim, 90.0).flight()
-	for k in 8:
+	for k in int(_env("BENCH_EMADS", "8")):
 		bal.spawn(
-			"EMAD", aim + Vector3(-3000 + 900 * k, 2000 * (k % 3 - 1), 0), 70.0 + 6.0 * k, flight - 60.0 - 8.0 * k
+			"EMAD",
+			aim + Vector3(-3000 + 900 * (k % 8), 2000 * (k % 3 - 1), 0),
+			70.0 + 6.0 * (k % 10),
+			flight - 60.0 - 8.0 * (k % 8) - 2.0 * floorf(k / 8.0)
 		)
 	# The busiest minute: wait for the interceptors to fill the sky (at most 120 s).
 	var t0 := Time.get_ticks_msec()

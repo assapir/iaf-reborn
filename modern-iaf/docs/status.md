@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The air-defence fight's effects (2026-12-07, the user: "I want to see more action! booms and kabooms! more
+  missles!"; [campaign-plan.md](campaign-plan.md) §16.3, §16.5)**: every interceptor's motor a bright point sized by
+  its diameter and the newest smoke lit by it; at night the smoke as dark as its light; the re-entering warheads'
+  glowing heads and tails; the jet drones' nozzles; an intercept's flash, fireball glow, falling embers and light,
+  scaled by the warhead; its boom heard at the speed of sound. Figures in Rust (`iaf-avionics` `fx.rs`, `IafFx`).
+  On the Iris Xe at the prologue's peak: the picture's CPU 13.1 ms on, 10.1 ms off; the frame 58 ms on, 68 ms off (§16.6).
 - **The air-defence picture's per-unit work in Rust (2026-12-07, the user: "whatever can be in rust should be in
   rust"; [campaign-plan.md](campaign-plan.md) §16.6; [../../docs/ai.md](../../docs/ai.md) §27.5)**: the unit list and
   the radar's feed, the missiles' updates, the smoke's points (written into the meshes in place), the drones' step.

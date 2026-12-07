@@ -13,6 +13,13 @@ const Gltf := preload("res://shared/util/gltf.gd")
 const STRENGTH := 100.0
 ## Its half length (m) for the gun's hit test: the Emad's 15.86 m (campaign-plan.md §16.9).
 const HALF_SPAN := 8.0
+## Modern IAF's re-entry glow (campaign-plan.md §16.3; its brightness and tail IafBallistic.step's `glow`): the head
+## HEAD_M across at least HEAD_PX pixels, the tail TAIL_W wide, both GLOW_GAIN bright at full glow (inferred: the
+## footage's warheads "streaked comet-like", an orange fire seen across the country).
+const HEAD_M := 30.0
+const HEAD_PX := 10.0
+const TAIL_W := 8.0
+const GLOW_GAIN := 2.5
 
 var host: Node  # terrain_view.gd
 ## Each missile: {body (IafBallistic), ent (its entity), kind}.
@@ -70,7 +77,10 @@ func _step(_delta: float) -> void:
 			e.erase("ballistic")  # hit fatally: the runtime's destruction motion takes it
 			b.body.down()
 			continue
-		_place(e, b.body.step(dt, host.mission_ground))
+		var d: Dictionary = b.body.step(dt, host.mission_ground)
+		_place(e, d)
+		if is_instance_valid(e.node):
+			_glow(b, d.glow)
 
 
 func _place(e: Dictionary, d: Dictionary) -> void:
@@ -83,6 +93,28 @@ func _place(e: Dictionary, d: Dictionary) -> void:
 		e.node.rotation = Vector3(atan2(v.z, Vector2(v.x, v.y).length()), -deg_to_rad(float(e.heading)), 0.0)
 	if d.phase == "impact":
 		_impact(e)
+
+
+## The head and the tail of the re-entry glow on the missile's model (its nose ahead along −Z, the tail behind along
+## +Z), made on its first glow; hidden while it does not glow. Only with Detailed effects (missile_fx.gd draws them).
+func _glow(b: Dictionary, g: Vector2) -> void:
+	var fx = host.effects.gpu.missiles if host.effects.gpu != null and not Settings.original_art() else null
+	if fx == null:
+		return
+	if not b.has("head"):
+		if g.x <= 0.0:
+			return
+		b.head = fx.glow(HEAD_M, HEAD_PX)
+		b.tail = fx.streak(1.0, TAIL_W)
+		for n in [b.head, b.tail]:
+			b.ent.node.add_child(n)
+	var on := g.x > 0.0
+	b.head.visible = on
+	b.tail.visible = on
+	if on:
+		b.tail.scale = Vector3(TAIL_W, 1.0, maxf(g.y, 1.0))
+		b.head.set_instance_shader_parameter("gain", GLOW_GAIN * g.x)
+		b.tail.set_instance_shader_parameter("gain", GLOW_GAIN * g.x)
 
 
 func _entity(kind: String, side: int, d: Dictionary, body) -> Dictionary:

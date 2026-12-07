@@ -29,6 +29,11 @@ const FLARE_GLOW := 10.0
 ## Flames drawn at once, and how many of them light their surroundings.
 const MAX_FLAMES := 8
 const MAX_LIGHTS := 4
+## Modern IAF: flames for an air-defence fight's interceptors (campaign-plan.md §16.6: 10–20 at once, and more).
+const MODERN_FLAMES := 48
+## Modern IAF: a flame sized by its missile's diameter (IafFx.flame) shows its glow at least FLAME_PX pixels wide (the
+## footage's motors "streaked comet-like" across a city; inferred).
+const FLAME_PX := 20.0
 ## An owner not seen for more than this many frames has burnt out or gone: its flame goes out, its ribbon stays.
 const GAP_FRAMES := 2
 ## The head of the trail is MissileFlareDistance (1 m) behind the tail (player_weapons.gd): the nozzle is there.
@@ -69,6 +74,11 @@ uniform vec3 ambient : source_color = vec3(0.72, 0.78, 0.86);
 // Modern IAF's smoke (ours): the shadow side darker, lumpier with age, breaking up; `wscale` its width (a flare's).
 uniform bool modern = false;
 uniform float wscale = 1.0;
+// Modern IAF: the daylight's share (1 by day, about 0.1 at night): the smoke's brightness floor goes with it, so at
+// night only what lights the smoke shows it. The motor lights the newest smoke: HOT_TIME s of it glows its colour.
+uniform float day = 1.0;
+uniform float hot_time = 0.35;
+uniform vec3 hot_col : source_color = vec3(1.0, 0.55, 0.22);
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 // The scalars, packed four to a varying (the driver's varying limit): set from the vertex function's locals of the
 // same names, read through the defines before fragment().
@@ -80,6 +90,9 @@ varying vec3 v_view;
 varying vec3 v_pos;
 varying vec3 v_up;
 uniform float min_px = 3.0;
+// Metres per pixel at 1 m from the camera (2 tan(fov / 2) / the view's height), set each frame (`px_per_m`); 0: from
+// the projection (that gave far too small a pixel in the game's renders, so a far trail fell under its least width).
+uniform float px_m = 0.0;
 // One puff's opacity: seen end-on many puffs overlap.
 uniform float puff_alpha = 0.45;
 void vertex() {
@@ -127,7 +140,7 @@ void vertex() {
 	v_side = side;
 	v_view = normalize(to_cam);
 	// At least MIN_PX wide on screen, so a far trail stays a clear line; below that the alpha thins instead.
-	float px = 2.0 * length(to_cam) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+	float px = px_m > 0.0 ? length(to_cam) * px_m : 2.0 * length(to_cam) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 	float wd = max(w, min_px * px);
 	v_cover = w / wd;
 	v_px = wd / px;
@@ -219,7 +232,7 @@ void fragment() {
 	// Beyond ≈ 250 m (v_near 0) the floor stays per pixel, as in the 1998 game's: a far trail spots as a bright band.
 	float lum = mix(dot(col, vec3(0.3, 0.59, 0.11)), dot(sun_col + ambient * 0.45, vec3(0.3, 0.59, 0.11)),
 		modern ? v_near : 0.0);
-	col *= max(1.0, mix(0.95, 0.7, v_near) / max(lum, 1e-3));
+	col *= max(1.0, mix(0.95, 0.7, v_near) * (modern ? day : 1.0) / max(lum, 1e-3));
 	// Spreading smoke thins out, but stays a dense band.
 	float thin = clamp(pow(2.0 / v_w, 0.3), 0.55, 1.0);
 	// The trail's first metres fade in: seen end-on its square start would show as a flat disc.
@@ -233,11 +246,16 @@ void fragment() {
 	// Modern IAF: old smoke breaks up into lumps and gaps along its length.
 	float age = v_f * life;
 	float lumps = smoothstep(0.28, 0.62, texture(noise, vec2(v_along * 0.0045, 0.71 + v_f * 0.04)).r);
-	dens *= modern ? mix(1.0, lumps, smoothstep(0.4, 5.0, age) * 0.85) : 1.0;
+	// A trail only a few pixels wide stays whole: its lumps would show as dashes.
+	dens *= modern ? mix(1.0, lumps, smoothstep(0.4, 5.0, age) * 0.85 * smoothstep(3.0, 12.0, v_px)) : 1.0;
+	// Modern IAF: the motor's light on its newest smoke, fading behind it (the footage's glowing heads at night).
+	float hot = modern ? exp(-age / hot_time) : 0.0;
+	col += hot_col * hot * 4.0;
+	dens = max(dens, hot);
 	float cam_d = length(v_pos - CAMERA_POSITION_WORLD);
 	float near_fade = smoothstep(0.5, 1.5 + v_w, cam_d);
 	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, cam_d, col);
-	ALPHA = clamp(shape * mix(0.75, 1.0, depth) * (0.65 + 0.7 * n) * thin * fade * v_cover
+	ALPHA = clamp(shape * mix(0.75, 1.0, depth) * (0.65 + 0.7 * n) * thin * fade * max(v_cover, hot)
 		* (1.0 - 0.15 * v_align) * dens * near_fade
 		* mix(1.0 - 0.9 * v_end, puff_alpha * v_end, v_disc), 0.0, 1.0);
 }
@@ -251,11 +269,18 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform bool halo = false;
 uniform float min_px = 12.0;
+// As the smoke's `px_m`: a far glow keeps its least size in pixels.
+uniform float px_m = 0.0;
+// Per node (Modern IAF's intercepts, re-entries, nozzles): the brightness, and a larger least size in pixels.
+instance uniform float gain = 1.0;
+instance uniform float px_floor = 0.0;
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 varying vec2 v_uv;
 varying float v_dist;
 varying float v_end_on;
 varying float v_gain;
+// A glow held at its least size (px_floor) far off: 1 when its own size is under a pixel; its core widens with it.
+varying float v_far;
 void vertex() {
 	vec3 c = MODEL_MATRIX[3].xyz;
 	vec3 ax = MODEL_MATRIX[2].xyz;
@@ -272,16 +297,19 @@ void vertex() {
 	vec3 p;
 	if (halo) {
 		// At least min_px wide on screen: a far motor is still a bright point.
-		float px = 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		float px = px_m > 0.0 ? d * px_m : 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 		// Up close (within ≈ 15 m) a quarter of its size: a chase camera sees a bright nozzle, not a white blob.
 		float w = wid * mix(0.25, 1.0, smoothstep(15.0, 150.0, d));
-		float size = max(w, min_px * px);
-		v_gain = flick * clamp(w / size, 0.35, 1.0);
+		float size = max(w, max(min_px, px_floor) * px);
+		// Held at px_floor (Modern IAF's motors, bursts, re-entries): full brightness, a core that fills the point.
+		v_far = px_floor > 0.0 ? 1.0 - clamp(w / size, 0.0, 1.0) : 0.0;
+		v_gain = flick * (px_floor > 0.0 ? 1.0 : clamp(w / size, 0.35, 1.0));
 		p = c + (INV_VIEW_MATRIX[0].xyz * (UV.x - 0.5) + INV_VIEW_MATRIX[1].xyz * (0.5 - UV.y)) * size;
 	} else {
 		vec3 side = cross(a, to_cam);
 		side = length(side) > 1e-4 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
 		v_gain = flick;
+		v_far = 0.0;
 		p = c + a * (UV.y * 1.15 - 0.15) * len * flick + side * (UV.x - 0.5) * wid;
 	}
 	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0));
@@ -290,8 +318,10 @@ void fragment() {
 	vec3 col;
 	if (halo) {
 		float r2 = dot(v_uv - 0.5, v_uv - 0.5) * 4.0;
-		float g = exp(-r2 * 70.0) * 5.0 + exp(-r2 * 14.0) * 1.1 + exp(-r2 * 4.0) * 0.25;
-		col = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.9, 0.75), exp(-r2 * 30.0)) * g * v_gain * (0.6 + 0.6 * v_end_on);
+		float g = exp(-r2 * mix(70.0, 16.0, v_far)) * 5.0 + exp(-r2 * mix(14.0, 5.0, v_far)) * 1.1
+			+ exp(-r2 * 4.0) * 0.25;
+		col = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.9, 0.75), exp(-r2 * mix(30.0, 10.0, v_far))) * g * v_gain
+			* (0.6 + 0.6 * v_end_on);
 	} else {
 		float x = (v_uv.x - 0.5) * 2.0;
 		float t = clamp((v_uv.y * 1.15 - 0.15), 0.0, 1.0);
@@ -302,7 +332,7 @@ void fragment() {
 		vec3 tip = vec3(1.0, 0.42, 0.08) * 2.2;
 		col = mix(hot, tip, smoothstep(0.08, 0.75, t)) * core * v_gain * (1.0 - 0.6 * v_end_on);
 	}
-	ALBEDO = col * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * gain * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
 	ALPHA = 1.0;
 }
 """
@@ -361,7 +391,7 @@ func _ready() -> void:
 	_flame_mat.render_priority = 1  # after the smoke: it glows through it
 	_glow_mat = _flame_mat.duplicate()
 	_glow_mat.set_shader_parameter("halo", true)
-	for i in MAX_FLAMES:
+	for i in MODERN_FLAMES if _modern else MAX_FLAMES:
 		_flames.append(_make_flame(i < MAX_LIGHTS))
 	for f in _flames:
 		_spare[f] = true
@@ -381,6 +411,7 @@ func _make_flame(lit: bool) -> Dictionary:
 		mi.mesh = q
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 50.0
+		_instance_defaults(mi)
 		root.add_child(mi)
 		f[k] = mi
 	f.flame.scale = Vector3(FLAME_W, 1.0, FLAME_LEN)
@@ -399,8 +430,9 @@ func _make_flame(lit: bool) -> Dictionary:
 
 
 ## The trail head of `key` (a missile, a rocket) is at `pos` this frame: its motor burns. `flare`: a burning flare's
-## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare). Laid with the frame's other heads at its end (`_flush`).
-func point(key, pos: Vector3, flare := false) -> void:
+## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare). `diameter`: the missile's (m), Modern IAF's flame
+## sized by it (IafFx.flame); 0 the default flame. Laid with the frame's other heads at its end (`_flush`).
+func point(key, pos: Vector3, flare := false, diameter := 0.0) -> void:
 	var o: Dictionary = _owners.get(key, {})
 	var tr = o.get("trail")
 	if tr == null or _frame - int(o.frame) > GAP_FRAMES or not _by_id.has(tr.id):
@@ -417,9 +449,13 @@ func point(key, pos: Vector3, flare := false) -> void:
 				f = g
 				_spare.erase(g)
 				break
+	# Modern IAF: the flame's size by the diameter (IafFx.flame), once per owner.
+	var fl = o.get("size")
+	if fl == null and _modern and diameter > 0.0:
+		fl = IafFx.flame(diameter)
 	if f != null:
-		_q_flames.append([f, tr])
-	_owners[key] = {"trail": tr, "frame": _frame, "flame": f}
+		_q_flames.append([f, tr, fl])
+	_owners[key] = {"trail": tr, "frame": _frame, "flame": f, "size": fl}
 
 
 ## The heads given since the last call laid (IafSmoke.lay), each ribbon touched uploaded once, the flames placed: drawn
@@ -452,7 +488,7 @@ func _flush() -> void:
 				RenderingServer.mesh_surface_update_attribute_region(rid, 1, r[12], r[13])
 				tr.mesh.custom_aabb = r[14]
 	for q in _q_flames:
-		_place_flame(q[0], q[1])
+		_place_flame(q[0], q[1], q[2])
 	_q_flames.clear()
 	cost_us += Time.get_ticks_usec() - t0
 
@@ -460,14 +496,42 @@ func _flush() -> void:
 ## Modern IAF: a burning flare's light, the motor glow's halo FLARE_GLOW m across (at least its `min_px` wide), for
 ## decoy_fx.gd to place on the flare and free when it burns out.
 func flare_head() -> MeshInstance3D:
+	return glow(FLARE_GLOW)
+
+
+## A round glow `d` m across, at least `px` pixels (0: the motor glow's `min_px`), its brightness the instance
+## parameter `gain`: a flare's light, an intercept's flash, a re-entering warhead's head, a jet's nozzle.
+func glow(d: float, px := 0.0) -> MeshInstance3D:
 	var q := QuadMesh.new()
 	q.material = _glow_mat
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 50.0
-	mi.scale = Vector3(FLARE_GLOW, FLARE_GLOW, 1.0)
+	mi.scale = Vector3(d, d, 1.0)
+	_instance_defaults(mi)
+	mi.set_instance_shader_parameter("px_floor", px)
 	return mi
+
+
+## A streak `length` m along the node's +Z from its origin, `width` m wide: the motor flame's plume, used for a
+## re-entering warhead's bright tail.
+func streak(length: float, width: float) -> MeshInstance3D:
+	var q := QuadMesh.new()
+	q.material = _flame_mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = maxf(50.0, length)
+	mi.scale = Vector3(width, 1.0, length)
+	_instance_defaults(mi)
+	return mi
+
+
+## The flame shader's per-node parameters set to their defaults: one never set reads 0 (a black flame).
+static func _instance_defaults(mi: GeometryInstance3D) -> void:
+	mi.set_instance_shader_parameter("gain", 1.0)
+	mi.set_instance_shader_parameter("px_floor", 0.0)
 
 
 ## Whether the motor of weapon `name` still burns at `age` s after launch; `motion_left` = its motion's time left.
@@ -528,6 +592,11 @@ func _process(delta: float) -> void:
 	_now += delta
 	_frame += 1
 	_set_smoke("now", _now)
+	# Modern IAF only: 0 keeps the 1998 game's own pixel size from the projection.
+	var pm := px_per_m(get_viewport()) if _modern else 0.0
+	_set_smoke("px_m", pm)
+	_flame_mat.set_shader_parameter("px_m", pm)
+	_glow_mat.set_shader_parameter("px_m", pm)
 	_set_smoke("wind", _gpu_fx.wind)
 	if _sun != null and is_instance_valid(_sun):
 		_set_smoke("sun_dir", _sun.global_basis.z)
@@ -536,6 +605,9 @@ func _process(delta: float) -> void:
 		var c: Color = _sun.light_color * minf(_sun.light_energy, 1.5)
 		var peak := maxf(maxf(c.r, c.g), maxf(c.b, 1e-3))
 		var up := clampf(_sun.global_basis.z.y * 10.0 + 0.5, 0.0, 1.0)
+		# The daylight's share: the light's strength (at night the node is the moon's dim light), at least a tenth
+		# (inferred: moon- and starlit smoke).
+		_set_smoke("day", clampf(peak, 0.1, 1.0))
 		_set_smoke("sun_col", c * lerpf(1.0, maxf(peak, 0.9) / peak, up))
 		var env := get_world_3d().environment
 		if env != null:
@@ -567,14 +639,30 @@ func _process(delta: float) -> void:
 			_owners.erase(k)
 
 
+## Metres per pixel at 1 m from the viewport's camera (2 tan(fov / 2) / its height; the camera keeps its height): the
+## effects' least sizes in pixels; 0 without a camera.
+static func px_per_m(vp: Viewport) -> float:
+	var cam := vp.get_camera_3d() if vp != null else null
+	var h := vp.get_visible_rect().size.y if vp != null else 0.0
+	if cam == null or h <= 0.0 or cam.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return 0.0
+	return 2.0 * tan(deg_to_rad(cam.fov) / 2.0) / h
+
+
 func _set_smoke(param: String, value) -> void:
 	_smoke_mat.set_shader_parameter(param, value)
 	_flare_mat.set_shader_parameter(param, value)
 
 
-func _place_flame(f: Dictionary, tr: Dictionary) -> void:
+## `size`: Modern IAF's flame for the missile's diameter (IafFx.flame: plume length, width, glow), null the default.
+func _place_flame(f: Dictionary, tr: Dictionary, size = null) -> void:
 	if tr.n < 2:
 		return
+	if _modern:
+		var fl: Vector3 = size if size != null else Vector3(FLAME_LEN, FLAME_W, GLOW_D)
+		f.flame.scale = Vector3(fl.y, 1.0, fl.x)
+		f.glow.scale = Vector3(fl.z, fl.z, 1.0)
+		f.glow.set_instance_shader_parameter("px_floor", FLAME_PX if size != null else 0.0)
 	var back: Vector3 = -tr.tan
 	var nozzle: Vector3 = tr.head - back * NOZZLE
 	f.root.visible = true

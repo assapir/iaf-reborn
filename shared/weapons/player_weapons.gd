@@ -2033,7 +2033,12 @@ func _update_missiles() -> void:
 		if gone:
 			_missile_detonate(mis)
 		else:
-			_trail(mis, node, MissileFx.burning(String(mis.weapon.get("name", "")), age[i], motor[i]))
+			_trail(
+				mis,
+				node,
+				MissileFx.burning(String(mis.weapon.get("name", "")), age[i], motor[i]),
+				float(mis.weapon.get("motion", {}).get("_diameterM", 0.0))
+			)
 
 
 ## The weapons' units by key (`_units`), made once while the list is the same.
@@ -2980,7 +2985,8 @@ func _place_bomb(bm: Dictionary) -> void:
 ## The trail of a flying missile / rocket (types 560, 570..635, FUN_004da090): its head is
 ## MissileFlareDistance (1.0) + half the model length behind the model's centre, along its axis. With Detailed effects
 ## (trails.gd `gpu`) the trail stops at the motor's burnout (`burning` false): the weapon coasts without smoke.
-func _trail(key, node: Node3D, burning := true) -> void:
+## `diameter` (m, the physical missile's record): the size of its motor's flame.
+func _trail(key, node: Node3D, burning := true, diameter := 0.0) -> void:
 	if host.trails == null or node == null or (not burning and host.trails.gpu != null):
 		return
 	if not node.has_meta("half_length"):
@@ -2989,7 +2995,8 @@ func _trail(key, node: Node3D, burning := true) -> void:
 	host.trails.emit(
 		key,
 		host.to_local(node.global_position) + back * (MISSILE_FLARE_DISTANCE + float(node.get_meta("half_length"))),
-		host.trails.MISSILE
+		host.trails.MISSILE,
+		diameter
 	)
 
 

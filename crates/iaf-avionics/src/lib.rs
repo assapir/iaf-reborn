@@ -16,6 +16,7 @@ pub mod ews;
 pub mod f16_mfd;
 pub mod fctrl;
 pub mod frame;
+pub mod fx;
 pub mod gaaf;
 pub mod gps;
 pub mod guided;

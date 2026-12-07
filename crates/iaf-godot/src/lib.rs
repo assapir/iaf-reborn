@@ -23,6 +23,7 @@ mod exit_wake;
 mod f16_mfd;
 mod fctrl;
 mod flight;
+mod fx;
 mod gun;
 mod heights;
 mod hid;

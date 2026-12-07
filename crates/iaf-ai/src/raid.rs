@@ -12,6 +12,10 @@
 //! - Nothing hits Israel: a threat the batteries have not brought down by the time it is within the last layer's
 //!   reach of its aim (a drone or cruise missile [`Plan::last_layer_m`] from it; a ballistic missile below
 //!   [`Plan::last_layer_alt_m`] above it) is brought down by the last layer ([`Action::Down`]).
+//! - An allies' wave (the allies' and the other flights' share of the night, [`Wave::allies`]) never counts for the
+//!   goal and gets no calls: its `live` threats fly and are brought down [`Wave::down_m`] along their route, east of
+//!   the border ([`Action::Down`] by [`ALLIES`]); the rest of its count is theirs by numbers from the start. An
+//!   allies' ballistic wave (the US Navy's SM-3s, a US Patriot) has no aims: all of it is theirs by numbers.
 //! - The mission ends when the player's jet stops on the ground after flying ([`STOP_S`]), or [`LOST_S`] after it is
 //!   lost. What is still to come then is resolved by numbers: every drone and cruise missile not down passes the
 //!   sector; every ballistic missile is its wave's layer's.
@@ -68,6 +72,8 @@ pub struct Wave {
     pub at_s: f64,
     /// The type (drone.rs / ballistic.rs `Spec::named`).
     pub unit: String,
+    /// The threats of a salvo; of a ballistic wave, its aims fly and the rest of its count are its layer's (or the
+    /// allies') by numbers from the start: the share out of the player's sight (campaign-plan.md §13.2).
     pub count: u32,
     pub interval_s: f64,
     pub route: Vec<Vec3>,
@@ -84,7 +90,16 @@ pub struct Wave {
     pub south: bool,
     /// The layer that brings it down at the end (the last layer), and a ballistic missile's at an early end.
     pub layer: String,
+    /// The allies' and the other flights' share: not the player's sector (see the module's head).
+    pub allies: bool,
+    /// How many of `count` fly (an allies' wave; the rest are down by numbers); `count` for the sector's waves.
+    pub live: u32,
+    /// An allies' threat is brought down this far along its route from its entry (m, flat).
+    pub down_m: f64,
 }
+
+/// Who brings an allies' wave down (the tally's and the debrief's name).
+pub const ALLIES: &str = "allies";
 
 /// An interception zone: a cylinder over `centre` of `radius` above `floor` (world m), open from `from_s` to `to_s`
 /// (mission s); `word` the call's particle (AWX_IN_ARROW_ZONE …).
@@ -214,6 +229,8 @@ pub struct Threat {
     pub fate: Fate,
     /// It crossed the border alive: it passed the player's sector.
     pub crossed: bool,
+    /// Of an allies' wave.
+    pub allies: bool,
     pub pos: Option<Vec3>,
     called_cross: bool,
     downed: bool,
@@ -235,7 +252,7 @@ pub struct Tally {
 impl Tally {
     /// The drones and cruise missiles that passed the sector.
     pub fn passed(&self) -> usize {
-        self.threats.iter().filter(|t| t.kind != Kind::Ballistic && t.crossed).count()
+        self.threats.iter().filter(|t| t.kind != Kind::Ballistic && !t.allies && t.crossed).count()
     }
 }
 
@@ -282,16 +299,23 @@ impl Raid {
     pub fn new(plan: Plan, callsign: &str) -> Raid {
         let mut threats = vec![];
         for (w, wave) in plan.waves.iter().enumerate() {
-            let n = if Kind::of(&wave.unit) == Kind::Ballistic { wave.aims.len() as u32 } else { wave.count };
+            let ballistic = Kind::of(&wave.unit) == Kind::Ballistic;
+            let n = if ballistic { wave.count.max(wave.aims.len() as u32) } else { wave.count };
             for i in 0..n {
                 let id = w as u32 * 100 + i;
                 let (unit, kind) = (wave.unit.clone(), Kind::of(&wave.unit));
+                let by_numbers = if ballistic { i >= wave.aims.len() as u32 } else { wave.allies && i >= wave.live };
                 threats.push(Threat {
                     id,
                     unit,
                     kind,
-                    fate: Fate::Open,
+                    fate: match (by_numbers, wave.allies) {
+                        (false, _) => Fate::Open,
+                        (true, true) => Fate::Numbers(ALLIES.into()),
+                        (true, false) => Fate::Numbers(wave.layer.clone()),
+                    },
                     crossed: false,
+                    allies: wave.allies,
                     pos: None,
                     called_cross: false,
                     downed: false,
@@ -405,14 +429,27 @@ impl Raid {
                 Seen::Flying(p) => self.plan.inside(*p),
                 _ => false,
             };
-            let (layer, target_word) =
-                self.plan.wave_of(id).map(|(w, _)| (w.layer.clone(), w.target_word.clone())).unwrap_or_default();
+            let (layer, target_word, entry, down_m) = self
+                .plan
+                .wave_of(id)
+                .map(|(w, _)| {
+                    let entry = w.route.first().copied();
+                    (w.layer.clone(), w.target_word.clone(), entry, w.down_m)
+                })
+                .unwrap_or_default();
             let (last_m, last_alt) = (self.plan.last_layer_m, self.plan.last_layer_alt_m);
             let Some(th) = self.threat(id) else { continue };
             if th.fate != Fate::Open {
                 continue;
             }
             match seen {
+                Seen::Flying(p) if th.allies => {
+                    th.pos = Some(*p);
+                    if !th.downed && entry.is_some_and(|e| flat(*p, e) >= down_m) {
+                        th.downed = true;
+                        out.push(Action::Down { id, by: ALLIES.into() });
+                    }
+                }
                 Seen::Flying(p) => {
                     th.pos = Some(*p);
                     if th.kind != Kind::Ballistic && inside && !th.crossed {
@@ -455,7 +492,7 @@ impl Raid {
     fn calls(&mut self, t: f64, up: f64, f: &Facts, out: &mut Vec<Action>) {
         let cs = self.callsign.clone();
         let groups: Vec<(usize, Vec3)> = (0..self.plan.waves.len())
-            .filter(|&w| Kind::of(&self.plan.waves[w].unit) != Kind::Ballistic)
+            .filter(|&w| Kind::of(&self.plan.waves[w].unit) != Kind::Ballistic && !self.plan.waves[w].allies)
             .filter_map(|w| {
                 let near = self.flying(w).into_iter().min_by(|a, b| flat(*a, f.player).total_cmp(&flat(*b, f.player)));
                 near.map(|p| (w, p))
@@ -580,7 +617,9 @@ impl Raid {
             let id = self.tally.threats[i].id;
             let layer = self.plan.wave_of(id).map(|(w, _)| w.layer.clone()).unwrap_or_default();
             let th = &mut self.tally.threats[i];
-            if th.fate == Fate::Open {
+            if th.fate == Fate::Open && th.allies {
+                th.fate = Fate::Numbers(ALLIES.into());
+            } else if th.fate == Fate::Open {
                 if th.kind != Kind::Ballistic {
                     th.crossed = true;
                 }
@@ -620,6 +659,7 @@ mod tests {
         };
         let mut b = wave("3a", 210.0, "EMAD", vec![], false, "arrow3");
         b.aims = vec![Vec3::new(-50.0 * KM, 0.0, 400.0)];
+        b.count = 1;
         Plan {
             station: Vec3::new(60.0 * KM, 20.0 * KM, 0.0),
             home: Vec3::new(-50.0 * KM, 0.0, 400.0),
@@ -778,5 +818,53 @@ mod tests {
         r.step(&facts(0.0, Vec3::ZERO, vec![]));
         r.step(&facts(220.0, Vec3::ZERO, vec![(200, Seen::Gone)]));
         assert_eq!(r.tally.home_hits, 1);
+    }
+
+    #[test]
+    fn an_allies_wave_is_theirs() {
+        let mut p = plan();
+        p.waves.push(Wave {
+            id: "A".into(),
+            unit: "SHAHED-136".into(),
+            count: 5,
+            live: 2,
+            down_m: 30.0 * KM,
+            route: vec![Vec3::new(100.0 * KM, 30.0 * KM, 0.0), Vec3::new(-50.0 * KM, 0.0, 400.0)],
+            allies: true,
+            ..Wave::default()
+        });
+        let mut r = Raid::new(p, "Kidon_r");
+        let of = |r: &Raid| r.tally.threats.iter().filter(|t| t.allies).map(|t| t.fate.clone()).collect::<Vec<_>>();
+        assert_eq!(of(&r).iter().filter(|f| **f == Fate::Numbers(ALLIES.into())).count(), 3, "three by numbers");
+        let air = Vec3::new(60.0 * KM, 20.0 * KM, 6000.0);
+        let a = r.step(&Facts {
+            on_ground: false,
+            ..facts(0.0, air, vec![(300, Seen::Flying(Vec3::new(80.0 * KM, 30.0 * KM, 300.0)))])
+        });
+        assert!(a.contains(&Action::Salvo { wave: 3 }), "{a:?}");
+        assert!(!a.iter().any(|a| matches!(a, Action::Down { id: 300, .. })), "20 km in: still flying");
+        let a = r.step(&facts(400.0, air, vec![(300, Seen::Flying(Vec3::new(69.0 * KM, 30.0 * KM, 300.0)))]));
+        assert!(a.contains(&Action::Down { id: 300, by: ALLIES.into() }), "{a:?}");
+        // Over the border alive: not the player's sector.
+        r.step(&facts(500.0, air, vec![(301, Seen::Flying(Vec3::new(-KM, 0.0, 300.0)))]));
+        assert_eq!(r.tally.passed(), 0);
+        r.end_now();
+        assert_eq!(of(&r).iter().filter(|f| **f == Fate::Numbers(ALLIES.into())).count(), 5, "{:?}", of(&r));
+        assert!(!a.iter().any(|a| matches!(a, Action::Say { template: "RAID_LEAKER", .. })));
+    }
+
+    #[test]
+    fn a_ballistic_waves_share_out_of_sight_is_by_numbers() {
+        let mut p = plan();
+        p.waves[2].count = 3;
+        p.waves.push(Wave { id: "A".into(), unit: "EMAD".into(), count: 2, allies: true, ..Wave::default() });
+        let r = Raid::new(p, "Kidon_r");
+        let fates: Vec<Fate> =
+            r.tally.threats.iter().filter(|t| t.kind == Kind::Ballistic).map(|t| t.fate.clone()).collect();
+        let arrow = Fate::Numbers("arrow3".into());
+        assert_eq!(
+            fates,
+            vec![Fate::Open, arrow.clone(), arrow, Fate::Numbers(ALLIES.into()), Fate::Numbers(ALLIES.into())]
+        );
     }
 }

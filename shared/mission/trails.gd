@@ -85,7 +85,8 @@ static func prefetch() -> void:
 
 
 ## The owner `key` (a missile, a wingtip) is drawn this frame with its trail head at `pos`.
-func emit(key, pos: Vector3, kind: Dictionary) -> void:
+## `diameter`: the missile's (m), for the size of its motor's flame (missile_fx.gd); 0 the default flame.
+func emit(key, pos: Vector3, kind: Dictionary, diameter := 0.0) -> void:
 	var o: Dictionary = _owners.get(key, {})
 	var tr = o.get("trail")
 	if tr == null or _frame - int(o.frame) > GAP_FRAMES:
@@ -102,7 +103,7 @@ func emit(key, pos: Vector3, kind: Dictionary) -> void:
 		tr = {"kind": kind, "pts": [], "added": false, "idle": 0.0}
 		_trails.append(tr)
 	if gpu != null and kind.glow:  # _gpu_drawn
-		gpu.trail(key, pos)
+		gpu.trail(key, pos, diameter)
 	if _gpu_drawn(tr):
 		# Drawn as GPU smoke (missile_fx.gd, by the owner's key): only the head is read here (its glow, its age), and
 		# the trail never fills up into a second record.

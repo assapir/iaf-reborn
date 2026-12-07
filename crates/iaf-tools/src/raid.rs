@@ -58,16 +58,55 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
             kind == Kind::Ballistic || iaf_ai::drone::Spec::named(&unit).is_some(),
             "{wn}: unit {unit} is no drone, cruise or ballistic missile"
         );
+        let allies = w["allies"].as_bool().unwrap_or(false);
+        let mut c = json!({"id": word(w, "id", &wn)?, "at_s": num(w, "at_s", &wn)?, "unit": unit,
+            "interval_s": num(w, "interval_s", &wn)?, "south": w["south"].as_bool().unwrap_or(false)});
+        if allies && kind == Kind::Ballistic {
+            // Out of sight (the US Navy's SM-3s, a US Patriot): all by numbers, nothing flies (iaf_ai raid).
+            let count = w["count"].as_u64().filter(|n| (1..100).contains(n));
+            c["allies"] = json!(true);
+            c["count"] = json!(count.with_context(|| format!("{wn}: count 1 to 99"))?);
+            c["live"] = json!(0);
+            c["aims"] = json!([]);
+            waves.push(c);
+            continue;
+        }
+        if allies {
+            // The allies' and other flights' share: no layer, no calls; brought down along the route (iaf_ai raid).
+            let route = points(&w["route"], &format!("{wn}.route"))?;
+            ensure!(route.len() >= 2, "{wn}: a route of at least two points");
+            let count = w["count"].as_u64().filter(|n| (1..100).contains(n));
+            let count = count.with_context(|| format!("{wn}: count 1 to 99"))?;
+            let live = w["live"].as_u64().filter(|n| *n <= count);
+            let down_m = num(w, "down_m", &wn)?;
+            // Brought down east of the border: the point down_m along the route is outside Israel.
+            let at = along(&pts(&json!(route)), down_m);
+            let edge = Plan { border: border.iter().map(pt).collect(), ..Plan::default() };
+            ensure!(
+                down_m > 0.0 && at.is_some_and(|p| !edge.inside(p)),
+                "{wn}: down_m within the route, east of the border"
+            );
+            c["allies"] = json!(true);
+            c["count"] = json!(count);
+            c["live"] = json!(live.with_context(|| format!("{wn}: live 0 to its count"))?);
+            c["down_m"] = json!(down_m);
+            c["route"] = json!(route);
+            waves.push(c);
+            continue;
+        }
         let layer = word(w, "layer", &wn)?;
         ensure!(LAYERS.contains(&layer.as_str()), "{wn}: layer {layer}: one of {LAYERS:?}");
         let target = word(w, "target", &wn)?;
         ensure!(TARGET_WORDS.iter().any(|t| t.0 == target), "{wn}: target {target}: nevatim or ramon");
-        let mut c = json!({"id": word(w, "id", &wn)?, "at_s": num(w, "at_s", &wn)?, "unit": unit,
-            "interval_s": num(w, "interval_s", &wn)?, "layer": layer, "target": target,
-            "south": w["south"].as_bool().unwrap_or(false)});
+        c["layer"] = json!(layer);
+        c["target"] = json!(target);
         if kind == Kind::Ballistic {
             let aims = points(&w["aims"], &format!("{wn}.aims"))?;
             ensure!(!aims.is_empty() && aims.len() < 100, "{wn}: 1 to 99 aims");
+            // Its count: the aims fly, the rest are its layer's by numbers (iaf_ai raid `Wave::count`).
+            let count = w["count"].as_u64().unwrap_or(aims.len() as u64);
+            ensure!((aims.len() as u64..100).contains(&count), "{wn}: count from its aims to 99");
+            c["count"] = json!(count);
             c["aims"] = json!(aims);
             c["from_deg"] = json!(num(w, "from_deg", &wn)?);
             c["show_s"] = json!(num(w, "show_s", &wn)?);
@@ -75,7 +114,9 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
             let route = points(&w["route"], &format!("{wn}.route"))?;
             ensure!(route.len() >= 2, "{wn}: a route of at least two points, the last its aim");
             let count = w["count"].as_u64().filter(|n| (1..100).contains(n));
-            c["count"] = json!(count.with_context(|| format!("{wn}: count 1 to 99"))?);
+            let count = count.with_context(|| format!("{wn}: count 1 to 99"))?;
+            c["count"] = json!(count);
+            c["live"] = json!(count);
             c["route"] = json!(route);
             let call: Vec<&str> = w["call"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
             ensure!(
@@ -108,7 +149,7 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
         batteries.push(json!({"kind": kind, "at": xy(b, &bn)?, "heading": num(b, "heading", &bn)?, "areas": areas}));
     }
     // A wave's last layer brings its threats down from a battery of that kind (raid.gd "down"): one must stand.
-    for w in &waves {
+    for w in waves.iter().filter(|w| w["allies"] != true) {
         let layer = w["layer"].as_str().unwrap_or("");
         ensure!(batteries.iter().any(|b| b["kind"] == layer), "{what}: wave {}: no {layer} battery", w["id"]);
     }
@@ -118,6 +159,19 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
         "ballistic_call_s": num(r, "ballistic_call_s", &what)?, "last_layer_m": num(r, "last_layer_m", &what)?,
         "last_layer_alt_m": num(r, "last_layer_alt_m", &what)?}),
     )
+}
+
+/// The point `d` m (flat) along `route`, None past its end.
+fn along(route: &[Vec3], mut d: f64) -> Option<Vec3> {
+    for w in route.windows(2) {
+        let len = ((w[1].x - w[0].x).powi(2) + (w[1].y - w[0].y).powi(2)).sqrt();
+        if d <= len {
+            let f = if len > 0.0 { d / len } else { 0.0 };
+            return Some(Vec3::new(w[0].x + (w[1].x - w[0].x) * f, w[0].y + (w[1].y - w[0].y) * f, 0.0));
+        }
+        d -= len;
+    }
+    None
 }
 
 fn pt(v: &Value) -> Vec3 {
@@ -152,6 +206,9 @@ pub fn plan(c: &Value) -> Plan {
             target_word: TARGET_WORDS.iter().find(|t| t.0 == w["target"]).map_or("", |t| t.1).to_string(),
             south: w["south"].as_bool().unwrap_or(false),
             layer: s(&w["layer"]),
+            allies: w["allies"].as_bool().unwrap_or(false),
+            live: w["live"].as_u64().unwrap_or(0) as u32,
+            down_m: w["down_m"].as_f64().unwrap_or(0.0),
         })
         .collect();
     let zones = c["zones"]
@@ -216,23 +273,36 @@ pub fn record(t: &Tally, combat: Value, landed: u32, flight: u32) -> Value {
         "target": {"value": 0}, "flown": {"value": passed}}));
     // The kills by type and by whom: you, the flight, the air defence (the layers and the last layer).
     let mut types: Vec<(String, String)> = vec![];
-    for th in t.threats.iter().filter(|th| th.kind != Kind::Ballistic) {
+    for th in t.threats.iter().filter(|th| th.kind != Kind::Ballistic && !th.allies) {
         let n = type_name(&th.unit, th.kind);
         if !types.contains(&n) {
             types.push(n);
         }
     }
     for (en, he) in types {
-        let of: Vec<_> =
-            t.threats.iter().filter(|th| th.kind != Kind::Ballistic && type_name(&th.unit, th.kind).0 == en).collect();
+        let of: Vec<_> = t
+            .threats
+            .iter()
+            .filter(|th| !th.allies && th.kind != Kind::Ballistic && type_name(&th.unit, th.kind).0 == en)
+            .collect();
         let by = |who: &str| of.iter().filter(|th| th.fate == Fate::Down(who.into())).count();
         let ad = of.iter().filter(|th| matches!(&th.fate, Fate::Down(b) if b != "you" && b != "flight")).count();
         checks.push(json!({"mark": "",
             "label": label(&format!("{en} down: you / the flight / air defence"), &format!("{he} שהופלו: המטוס שלך / המבנה / ההגנה האווירית")),
             "target": {"value": of.len()}, "flown": {"text": format!("{} / {} / {}", by("you"), by("flight"), ad)}}));
     }
+    // The allies' and the other flights' share of the night (campaign-plan.md §13.2).
+    let allies = |k: Kind| t.threats.iter().filter(|th| th.allies && th.kind == k).count();
+    let (drones, cruise, ballistic) = (allies(Kind::Drone), allies(Kind::Cruise), allies(Kind::Ballistic));
+    if drones + cruise + ballistic > 0 {
+        checks.push(
+            json!({"mark": "", "label": label("Allies and other flights: drones / cruise / ballistic missiles down",
+            "בעלות הברית ומבנים אחרים: כטב\"מים / טילי שיוט / טילים בליסטיים שהופלו"), "target": {},
+            "flown": {"text": format!("{drones} / {cruise} / {ballistic}")}}),
+        );
+    }
     // The ballistic missiles by layer, the interceptors launched, the home base.
-    let ballistic: Vec<_> = t.threats.iter().filter(|th| th.kind == Kind::Ballistic).collect();
+    let ballistic: Vec<_> = t.threats.iter().filter(|th| th.kind == Kind::Ballistic && !th.allies).collect();
     if !ballistic.is_empty() {
         let by = |l: &str| {
             ballistic.iter().filter(|th| matches!(&th.fate, Fate::Down(b) | Fate::Numbers(b) if b == l)).count()
@@ -313,6 +383,27 @@ mod tests {
         let mut r = readable();
         r["batteries"].as_array_mut().unwrap().retain(|b| b["kind"] != "arrow3");
         assert!(compile(&r, "t").unwrap_err().to_string().contains("no arrow3 battery"));
+    }
+
+    #[test]
+    fn an_allies_wave_is_brought_down_east_of_the_border() {
+        let mut r = readable();
+        let a = json!({"id": "A1", "at_s": 0, "unit": "SHAHED-136", "count": 40, "live": 6, "interval_s": 30,
+            "allies": true, "down_m": 50000, "route": [[31.7, 36.8], [31.2083, 35.0123]]});
+        r["waves"].as_array_mut().unwrap().push(a);
+        let p = plan(&compile(&r, "t").unwrap());
+        let w = &p.waves[2];
+        assert!(w.allies && w.count == 40 && w.live == 6 && w.down_m == 50000.0, "{w:?}");
+        assert_eq!(p.waves[0].live, 2, "a sector wave flies its count");
+        // The allies' ballistic share: a count, nothing flies.
+        let mut b = r.clone();
+        b["waves"].as_array_mut().unwrap().push(json!({"id": "A5", "at_s": 0, "unit": "EMAD", "count": 7,
+            "interval_s": 6, "allies": true}));
+        let p = plan(&compile(&b, "t").unwrap());
+        assert!(p.waves[3].allies && p.waves[3].count == 7 && p.waves[3].aims.is_empty(), "{:?}", p.waves[3]);
+        // 150 km along the route is west of the border.
+        r["waves"][2]["down_m"] = json!(150000);
+        assert!(compile(&r, "t").unwrap_err().to_string().contains("east of the border"));
     }
 
     #[test]

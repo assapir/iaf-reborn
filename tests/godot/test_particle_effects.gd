@@ -61,8 +61,8 @@ func run() -> void:
 	)
 	check(shown_a > 0, "Original: the puffs are drawn as billboards (%d at most)" % shown_a)
 	check(
-		b.gpu != null and b.find_children("*", "GPUParticles3D", true, false).size() == 4,
-		"Detailed: the four GPU pools"
+		b.gpu != null and b.find_children("*", "GPUParticles3D", true, false).size() == 5,
+		"Detailed: the five GPU pools"
 	)
 	check(a.spawned > 100 and a.spawned == b.spawned, "the same puffs spawn in both (%d / %d)" % [a.spawned, b.spawned])
 	var ca: Dictionary = a.counts()

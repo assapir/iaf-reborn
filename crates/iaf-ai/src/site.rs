@@ -391,10 +391,19 @@ const IGLA: Spec = Spec {
 // left to them (the caller's `in_air` counts them all), so the next layer takes only what the one above missed.
 const ARROW_PARTS: &[Part] = &[
     Part { name: "GREEN PINE RADAR", search: true, track: true, rounds: 0, antenna: 6.0, at: [0.0, -400.0] },
-    // Six canisters a launcher (campaign-plan.md §16.9: the model's third row added for six).
+    // Four to eight launchers a battery, six tubes each (Wikipedia, second-hand; campaign-plan.md §16.9: the model's
+    // third row added for six): eight, so one battery of each holds the prologue's live share (§13.2).
     Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [-120.0, 100.0] },
     Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [120.0, 100.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [-360.0, 100.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [360.0, 100.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [-120.0, 300.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [120.0, 300.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [-360.0, 300.0] },
+    Part { name: "ARROW LAUNCHER", search: false, track: false, rounds: 6, antenna: 0.0, at: [360.0, 300.0] },
 ];
+/// The Citron Tree's intercepts at once ("up to 14 intercepts simultaneously", Wikipedia, second-hand).
+const ARROW_CHANNELS: usize = 14;
 const SLING_PARTS: &[Part] = &[
     Part { name: "EL/M-2084 RADAR", search: true, track: true, rounds: 0, antenna: 5.0, at: [0.0, -300.0] },
     // "up to 12 missiles" a firing unit (CSIS).
@@ -439,6 +448,7 @@ const BATTERY: Spec = Spec {
 pub const INTERCEPTOR_POWER: f64 = 1000.0;
 
 const ARROW3: Spec = Spec {
+    channels: ARROW_CHANNELS,
     // The Green Pine: 500–900 km by its versions (second-hand); 1,000 km against the reference fighter taken, so it
     // holds a re-entering missile's slim nose from the top of its arc (inferred, fitted).
     search_reach: 1_000_000.0,
@@ -476,16 +486,18 @@ const ARROW3: Spec = Spec {
 };
 
 const ARROW2: Spec = Spec {
+    channels: ARROW_CHANNELS,
     search_reach: 1_000_000.0,
     track_reach: 1_000_000.0,
     missile: Some(SiteMissile {
         name: "ARROW 2",
         generation: 4,
         lock: None,
-        // 100 km range, 50 km high (CSIS, second-hand); fired at a threat inside 150 km slant, from 10 km up to the
-        // top of its arc (inferred: the intercept lies below 50 km).
+        // 100 km range, 50 km high (CSIS, second-hand); fired at a threat inside 150 km slant, from 10 km up to
+        // 120 km: it falls about 2.5 km a second, so the intercept lies below 50 km (inferred, as David's Sling's
+        // gate; fired higher, the interceptor burns out below a threat still out of its reach).
         range: (150_000.0, 5_000.0),
-        height: (10_000.0, 400_000.0),
+        height: (10_000.0, 120_000.0),
         speed: (f64::INFINITY, f64::INFINITY),
         reject: 0.8,
         warhead: 150.0, // blast-fragmentation (CSIS); its mass second-hand (Wikipedia)
@@ -1125,8 +1137,11 @@ impl Site {
             {
                 self.channels[k].stage = Stage::Track;
             }
+            // A battery starts no salvo at a threat other interceptors already fly at: the layer below takes only
+            // what the one above missed (docs/ai.md §27), whenever it was designated.
+            let left_to_others = !self.defended.is_empty() && self.channels[k].fired == 0 && t.in_air > 0;
             match self.channels[k].stage {
-                Stage::Track if firing && now >= self.next_shot && in_env(t, self.pos) => {
+                Stage::Track if firing && now >= self.next_shot && !left_to_others && in_env(t, self.pos) => {
                     // The launcher (or gun) with the most rounds left.
                     let Some(p) =
                         (0..self.rounds.len()).filter(|&i| self.rounds[i] > 0).max_by_key(|&i| self.rounds[i])

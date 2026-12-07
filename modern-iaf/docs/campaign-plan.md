@@ -957,8 +957,33 @@ real night ran about five hours, the mission about an hour):
 | 3 | 35–45 | Kheibar Shekan / Emad ballistic missiles overhead toward Nevatim | not the flight's: Arrow takes them, seen in the sky (§16); the flight stays out of the engagement zone |
 | leakers | any time | Yemen drones from the south; whatever the allies missed | the AWACS sends a pair after them |
 
-The allies' kills set how many reach the box: the mission's waves are what was left after the US, UK, French and
-Jordanian jets (inferred). The allies are not flown (the user, 6 December 2026: "no").
+**The counts** (decided 7 December 2026: the real counts, the player's four-ship one sector of them).
+The mission holds the IDF's count of the night[^w-apr24]: 170 drones, 30 cruise missiles and 120 ballistic missiles.
+They are split four ways:
+
+| share | drones | cruise missiles | ballistic missiles | what the player sees |
+|---|---|---|---|---|
+| the player's sector (waves 1a–1d, S, 2a–2d) | 29 | 4 | — | every one flies; the goal counts these only |
+| the allies and other IAF flights (waves A1–A4) | 141 | 26 | — | 34 fly in sight of the station and are brought down 45–50 km inside the box, east of the border; the rest are down by numbers |
+| the US (wave A5): USS Carney's and USS Arleigh Burke's SM-3s, 4–6 missiles[^usni-sm3], and a Patriot at Erbil, one[^toi-watch] | — | — | 7 | none: down by numbers, out of sight over Iraq and Jordan |
+| Arrow and David's Sling (waves 3a–3d) | — | — | 113 | 42 fly, each brought down by an interceptor in sight: 3a's 12 Emads by Arrow 3, 3b's 20 Ghadrs by Arrow 2, 3c's 9 Kheibar Shekans by Arrow 3, 3d by David's Sling; the other 71 are the same layers' by numbers |
+
+- **The sector's share** is the waves' earlier counts, which four F-35Is with 16 AIM-120s and the guns can stop
+  (inferred). The allies' share is the rest of the night, mostly downed over Iraq, Syria and Jordan
+  (§13.1)[^toi-watch][^afa-335]; the split by type is inferred.
+- **The cap.** The allies' threats drawn live are capped at 10 + 10 Shahed-136s, 8 Shahed-238s and 6 Pavehs, so that
+  about 40 drones and cruise missiles fly at once at the busiest time. The cap is set by the frame budget (§16.6):
+  every live threat costs CPU on the Iris Xe, and the picture is over its 1 ms CPU budget at 20 drones (at the
+  prologue's peak about 4.6 ms on the build PC and 13 ms on the Iris Xe, §16.6). The counts are not capped: the debrief gives the allies' share in one line ("Allies and other flights: drones / cruise /
+  ballistic missiles down"). The allies are not flown (the user, 6 December 2026: "no").
+- **The ballistic missiles drawn.** Each one drawn is brought down by an interceptor the player can see, never by the
+  last layer alone. The batteries in sight hold the rounds for 42 at two interceptors each (inferred): one Arrow 3 and
+  one Arrow 2 battery of eight launchers of six (Wikipedia, second-hand; [../../docs/ai.md](../../docs/ai.md) §27.3),
+  96 Arrows, about two thirds of the estimated national stock (§15.2), and David's Sling's 12 Stunners. Wave 3b is
+  shown its last 60 s, below Arrow 3's 100 km floor, so Arrow 2 takes it (inferred staging); Arrow 3 keeps two rounds
+  for wave 3d. The other 71 are the same layers' by numbers: the barrage of the night compressed into the mission's
+  13 minutes (inferred). `crates/iaf-tools/tests/prologue_ballistic.rs` flies the four waves against the batteries
+  and holds both rules.
 
 **Goals and grading** (the user, 6 December 2026: "no drone/missle should hit israel"; then "ok"):
 - **The goal:** no drone or cruise missile that reaches the player's sector gets through. One that gets through fails
@@ -1140,9 +1165,9 @@ player's world, seen and heard, in the prologue (§13) and on Epic Fury's defens
 | Iron Dome (Tamir) | the launch, the motor and its smoke, the burst against a rocket, a drone or a cruise missile at low height | the physical missile | §15 |
 | the intercept | a flash, a cloud of smoke, burning pieces that fall; a miss: the threat flies on | the existing explosions and debris (`damage_effects.gd`) | inferred |
 
-**The looks are open:** no source read describes the plumes' colour and shape, a Tamir's trail, an intercept's flash
-or the re-entry's colour. The effects job takes them from named footage (the IDF's and the press's videos of 14 April
-2024 and 1 October 2024[^ynet-oct-video]) and cites each clip; nothing is drawn from assumption.
+**The looks** come from eyewitness reports and footage captions of 2024–2026 (§16.3, "What the night looked like").
+Still open: the colour of each interceptor's plume, the shape of a Tamir's trail, and how an exo-atmospheric
+kill looks from the ground (videos: [^ynet-oct-video]).
 
 ### 16.2 The models
 
@@ -1176,6 +1201,43 @@ its light, so the light and the smoke matter more than the shape (inferred).
 - **Night:** the scene's night and the goggles exist ([../../docs/rendering.md](../../docs/rendering.md) §5; `nvg.rs`):
   every light above shows in the goggles brighter and green; the drones and cruise missiles show in the targeting pod's
   IR picture by their engine's heat (inferred).
+
+**What the night looked like** (the reports the effects follow; 7 December 2026):
+- **Motors:** the threats showed "the yellow flame spewing from the rocket motors … streaked comet-like through the
+  Jerusalem night", the interceptors "a streak of four or five red flares powered into the sky"[^fx-national-oct24];
+  "smaller streaks of light" were the interceptors[^fx-nbc-oct24]; a Stunner with "its motor blazing", then a
+  fireball[^fx-twz-stunner]. Iron Dome's smoke trails show at night (an AP caption, second-hand)[^fx-ksat-jun25].
+- **Re-entry:** "orange fire illuminated the sky over Israel"[^fx-nbc-oct24]; an infrared video near Amman "looks like
+  an immense meteor shower"[^fx-twz-ir]. The 2026 cluster warheads open while descending, 24–80 bomblets of about
+  2.5 kg over about 8 km[^fx-toi-cluster]; they look like "orange fireballs" (second-hand)[^fx-hrw-cluster].
+- **Intercepts:** "bright orange flashes illuminated the sky"[^fx-mee-jun25]; "streaks of light and
+  fireballs"[^fx-toi-jun25]; "a wall of blasts"[^fx-ynet-oct24]; "balls of fire in the sky and remnants of drones
+  crashing"[^fx-ac-jordan]. Debris started fires in 2026 (second-hand)[^fx-euronews-2026].
+- **Drones:** the Shahed-136's engine is a piston "moped"[^fx-rferl-shahed]; no source shows a glow of it. The
+  Shahed-238's jet adds heat seen from behind (analysis, second-hand)[^fx-twz-238]; the Paveh's is open.
+- **Density:** the interceptors went up "four or five" at a time[^fx-national-oct24]; the infrared video shows dozens
+  of intercepts[^fx-twz-ir]. A count per minute is open.
+
+**Built (7 December 2026; Modern IAF with Detailed effects; the figures in Rust, `crates/iaf-avionics/src/fx.rs`
+`IafFx`; inferred from the reports above unless sourced):**
+- **Motor flames:** every interceptor's flame sized by its diameter (a plume of 25 diameters, a glow of 15, at least
+  3 m), its glow at least 20 pixels wide so a far motor stays a bright point; 48 flames at once (`missile_fx.gd`).
+- **Trails:** the newest 0.35 s of smoke glows the motor's orange, fading behind it; at night the smoke's brightness
+  floor goes with the light (a tenth of the day's at night), so an old trail is a faint grey band and the head is
+  bright; a trail only a few pixels wide stays whole, without the dashes of its lumps.
+- **Re-entry:** the warhead's head (30 m, at least 10 pixels) and a bright tail along its way, both by
+  `fx::reentry`: brightness as the cube root of the air's density times the speed cubed (from about 60 km down,
+  strongest in the last 30 km, out below about 1 km/s), the tail 0.15 s of its way (`ballistic.gd`).
+- **Nozzles:** the Shahed-238's and the Paveh's small glow at the tail, brightest from behind; none on the
+  Shahed-136 (`drones.gd`).
+- **Intercepts:** a threat brought down in the air bursts where it was hit (`terrain_view.gd _intercepted`,
+  `damage_effects.gd intercept`), scaled by its warhead with the cube root of the charge, k = (kg / 89)^⅓ (the Emad's
+  750 kg and the Ghadr's 750–800 kg, the Shahed-136's 20–50 kg (CSIS)[^csis-emad][^csis-136]; the Kheibar Shekan's
+  500 kg, the Shahed-238's 50 kg and the Paveh's 200 kg inferred): an orange flash 40 m · k across, at least 28
+  pixels, dying over 0.25 s · k; a fireball 20 m · k whose glow (at least 16 pixels) burns out over 1.5 s · k; 16 +
+  12 k burning pieces flung at 30–110 m/s · √k that fall and burn out in 2–6 s, at least 3.5 pixels wide; a light reaching 2 km · k that lights the ground and dies in 0.5 s · k, with a wide faint
+  glow round it on the haze and the cloud. The wreck still falls and explodes on the ground.
+- **Arrow 3's kills** happen above 100 km; they are drawn only where they fall inside the 200 km view.
 
 ### 16.4 The motion
 
@@ -1211,6 +1273,13 @@ its light, so the light and the smoke matter more than the shape (inferred).
 From the sound set ([sound.md](sound.md)): the missile's launch and flight loop and the explosion, heard to 3 km. New
 (inferred list): the Shahed's engine heard close (its sound's source open), the far rumble of a launch and of an intercept, delayed by the distance at the speed of sound. Each new
 sound is our own or a credited one on disk; nothing is downloaded without the user's word.
+
+**Built (7 December 2026):** an intercept's boom reaches the camera at the speed of sound, 343 m/s, so it comes after
+its flash (`fx::boom`, `flight_sounds.gd far_boom`): at full level within 3 km · k, then 6 dB fainter per doubling,
+and pitched down toward 0.6 as the air takes the highs (8 kHz at 1 km, 400 Hz at 20 km; inferred). The clip is the
+explosion already in the set (`sfx_aircraft_exploded`). The reports: "a mighty boom" at the intercept, then "distinct
+bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24]; the interceptions seen, then
+"after a few minutes … a huge boom" (second-hand)[^fx-afp-jun25]. The re-entry's own sonic boom is open.
 
 ### 16.6 How many, how far, and the cost on the Iris Xe
 
@@ -1265,6 +1334,17 @@ sound is our own or a credited one on disk; nothing is downloaded without the us
   entities, not with the interceptors), then the models' and sounds' placement per missile, the smoke's upload and the
   batteries' ticks. Under 1 ms on the Iris Xe needs the entities themselves kept in Rust (the runtime's records are
   GDScript dictionaries that every system reads), not a port of more loops: not started.
+- **The prologue's peak, with the Detailed effects on and off** (7 December 2026, the same bench with
+  `BENCH_DRONES=10 BENCH_EMADS=40`: 40 drones and 40 Emads, 27–28 interceptors alive on average, one run each; with
+  the effects off the smoke is drawn as the original trails):
+  - build PC (window 1028 × 749): CPU 4.60 ms a frame on (the hosts 2.23, the weapons' update +2.37), 4.86 ms off;
+    GPU +0.29 ms on, +0.39 ms off. The effects cost nothing measurable there.
+  - Iris Xe (1920 × 1080): CPU 13.1 ms a frame on (the hosts 7.69, of which the ballistic missiles 3.81, the sites
+    2.38, the smoke 0.84, the drones 0.66; the weapons' update +5.44), 10.1 ms off (the hosts 5.69, of which the
+    ballistic missiles 2.92, the sites 2.20, the smoke 0, the drones 0.58; the weapons' update +4.41). Drawing the
+    picture costs under 0.5 ms of GPU either way. The frame with the picture is 58.0 ms on and 68.2 ms off (42.0 and
+    38.6 ms without it): the scripts' CPU is higher with the effects on and the whole frame lower (open: why; the
+    original trails' own cost is not counted in the hosts). The picture is over the 1 ms CPU budget either way.
 
 ### 16.7 The player's danger
 
@@ -1612,3 +1692,35 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://en.wikipedia.org/wiki/Quds_cruise_missile
 [^acw-quds]: F. Hinz, Arms Control Wonk, "Meet the Quds 1", September 2019 ("With 34cm it is significantly smaller than
     the Soumar"), https://www.armscontrolwonk.com/archive/1208062/meet-the-quds-1/
+[^fx-national-oct24]: The National, "Iranian missiles intercepted above Jerusalem" (an eyewitness), 2 October 2024,
+    https://www.thenationalnews.com/news/mena/2024/10/02/iran-attack-israel-jerusalem/
+[^fx-nbc-oct24]: NBC News, "Iran launched ballistic missile attack on Israel", 1 October 2024,
+    https://www.nbcnews.com/news/world/iran-launched-ballistic-missile-attack-israel-rcna173434
+[^fx-twz-stunner]: The War Zone, "Incredible Images Snapped Of Israeli Interceptor Pulverizing Incoming Rocket", 12 May
+    2023, https://www.twz.com/incredible-images-snapped-of-israeli-interceptor-pulverizing-incoming-rocket
+[^fx-ksat-jun25]: AP gallery via KSAT, 23 June 2025 (second-hand),
+    https://www.ksat.com/gallery/news/2025/06/23/iran-launches-missiles-and-drones-at-israel-in-the-wake-of-us-strikes-on-its-nuclear-targets/
+[^fx-twz-ir]: The War Zone, "Surreal Missile Battle In The Sky Seen In Astonishing Video", 3 October 2024,
+    https://www.twz.com/news-features/surreal-missile-battle-in-the-sky-seen-in-astonishing-video-of-irans-ballistic-missile-barrage
+[^fx-toi-cluster]: Times of Israel, "Iran's cluster missiles scatter bombs and destruction across Israel", 4 March
+    2026, https://www.timesofisrael.com/irans-cluster-missiles-scattering-bombs-and-destruction-across-israel/
+[^fx-hrw-cluster]: Human Rights Watch, "Iran: Unlawful Cluster Munition Strikes on Israel", 30 March 2026 (its quotes
+    of the press, second-hand), https://www.hrw.org/news/2026/03/30/iran-unlawful-cluster-munition-strikes-on-israel
+[^fx-mee-jun25]: Middle East Eye, 14 June 2025,
+    https://www.middleeasteye.net/news/israel-euphoria-gives-way-fear-after-iranian-missiles-rain-down-tel-aviv
+[^fx-toi-jun25]: Times of Israel, 13–14 June 2025,
+    https://www.timesofisrael.com/iran-launches-barrages-of-ballistic-missiles-at-israel-hits-buildings-in-countrys-center/
+[^fx-ynet-oct24]: Ynet, "Blast rocks Tel Aviv, missiles over Temple Mount", October 2024,
+    https://www.ynetnews.com/article/bk727tk0c
+[^fx-ac-jordan]: Atlantic Council, "Jordan took out Iranian munitions over its airspace", 18 April 2024,
+    https://www.atlanticcouncil.org/?p=758164
+[^fx-euronews-2026]: Euronews, 6 March 2026 (second-hand),
+    https://www.euronews.com/2026/03/06/israel-rocket-interception-debris-sparks-fire-near-tel-aviv
+[^fx-rferl-shahed]: RFE/RL, 14 April 2024, https://www.rferl.org/a/iran-shahed-drones-israel-attack/32904882.html
+[^fx-twz-238]: The War Zone, "Iran's Jet-Powered Shahed Drone Could Be A Problem For Ukraine" (second-hand),
+    https://www.twz.com/irans-jet-powered-shahed-drone-could-be-a-problem-for-ukraine
+[^fx-national-apr24]: The National, 14 April 2024,
+    https://www.thenationalnews.com/news/mena/2024/04/14/israelis-and-palestinians-recall-long-night-of-powerful-iranian-missile-attacks
+[^fx-afp-jun25]: AFP via SpaceWar, 17 June 2025 (second-hand), https://www.spacewar.com/afp/250617062718.5tg6n8ga.html
+[^csis-136]: CSIS Missile Threat, "Shahed-131 and 136" (payload 20–50 kg), read 7 December 2026,
+    https://missilethreat.csis.org/missile/shahed-131-and-136/

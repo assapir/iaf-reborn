@@ -1796,10 +1796,34 @@ func mission_entity_impact(ent: Dictionary) -> void:
 ## aircraft goes down (crash motion 0x14).
 func _entity_fatally_hit(ent: Dictionary) -> void:
 	_drop_lods(ent.node)
+	_intercepted(ent)
 	# Buildings (classes 0xc, 0xd, 0x1d) get a burned copy (FUN_0053e2a0(1, 0.25)); the other
 	# classes' damaged model is their normal one.
 	if ent.node != null and ent.klass in [0xc, 0xd, 0x1d]:
 		_burned_copy(ent.node, 0.25, ent.get("max_extent", 10.0))
+
+
+## Modern IAF: a threat (a drone, a cruise missile, a ballistic warhead; docs/ai.md §16, §27) brought down in the air
+## bursts where it was hit (damage_effects.gd `intercept`), and its boom reaches the camera at the speed of sound
+## (FlightSounds `far_boom`, IafFx.boom: later, fainter and duller with the distance; campaign-plan.md §16.5). Its wreck
+## still falls and explodes on the ground as any unit's. Once per threat: an interceptor's hit takes it straight to its
+## final state (no state 3), a lesser hit through state 3 and its wreck's final state.
+func _intercepted(ent: Dictionary) -> void:
+	var key := String(ent.key)
+	if (
+		Settings.original_art()
+		or ent.has("intercepted")
+		or not (key.begins_with("drone:") or key.begins_with("ballistic:"))
+	):
+		return
+	ent.intercepted = true
+	var pos := _entity_scene_pos(ent)
+	var name := String(ent.get("name", ""))
+	effects.intercept(pos, name)
+	var cam := get_viewport().get_camera_3d()
+	var dist := cam.global_position.distance_to(to_global(pos)) if cam != null else 0.0
+	var b: Vector3 = IafFx.boom(dist, name)
+	sounds.far_boom("SFX_AIRCRAFT_EXPLODED", to_global(pos), b.x, b.y, b.z)
 
 
 ## State 3 of the player (FUN_004a8100): control mode 0 (the keys no longer fly the jet; Eject still
@@ -1820,6 +1844,7 @@ func _player_fatally_hit() -> void:
 func _entity_final(ent: Dictionary) -> void:
 	if not ent.player:
 		_drop_lods(ent.node)
+	_intercepted(ent)
 	var pos := _class_explosion(ent)
 	effects.set_smoke(rig if ent.player else ent.node, false)
 	# Event 0x4d: the external view following this object circles its wreck, then the cockpit (6 s).

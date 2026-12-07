@@ -1943,6 +1943,13 @@ with GPU particles. It takes effect at the next flight. What spawns, when, where
 | Smoke | 16 384 (Modern IAF: 32 768) | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade) |
 | Fire | 4 096 | additive; a temperature ramp (white-yellow core, orange, dark red) that cools with age and with the noise; drawn after the smoke, so it glows through it |
 | Sparks | 4 096 | additive streaks stretched along their velocity (0.08 s of travel), falling, white-hot to orange |
+| Embers (Modern IAF) | 2 048 | an intercept's burning pieces (`embers`, [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.3): the sparks' streaks at least 3.5 pixels wide, falling at g |
+
+**Least sizes in pixels.** A smoke trail (3 px), a motor's glow (12 px; Modern IAF's sized flames 20 px) and an
+ember keep a least size on screen. The metres a pixel spans at 1 m from the camera, 2 tan(fov / 2) / the view's
+height, come from the camera each frame (`missile_fx.gd px_per_m`, the uniform `px_m`). The projection matrix and the
+viewport size read in the vertex shader gave far too small a pixel, so far glows drew at their true size, a pixel or
+two (found 7 December 2026).
 
 Each particle carries its spawn data (position, velocity, life, width at birth and death, grey, delay, drag). The
 pools only free a particle at the end of its life; the draw shader computes the position, width and fade straight from

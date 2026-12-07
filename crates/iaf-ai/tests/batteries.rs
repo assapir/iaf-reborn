@@ -43,7 +43,7 @@ fn engage(
 ) -> Option<(usize, f64)> {
     let mut flying: Vec<(usize, Missile, f64)> = Vec::new();
     let (mut t, mut tick) = (0.0, 0.0);
-    let alive = [true; 4];
+    let alive = [true; 12];
     let rcs = Rcs { front_m2: sigma, side_m2: sigma, rear_m2: sigma, bays_open_m2: 0.0, store_m2: 0.0 };
     loop {
         let (pos, vel) = next()?;
@@ -184,7 +184,7 @@ fn prologue_sites() -> Vec<Site> {
     };
     vec![
         place(Kind::Arrow3, -29_700.0, 79_000.0, 15_000.0),
-        place(Kind::Arrow2, -27_800.0, 74_600.0, 8_000.0),
+        place(Kind::Arrow2, -7_800.0, 13_500.0, 8_000.0),
         place(Kind::DavidsSling, 1_700.0, 10_200.0, 15_000.0),
         place(Kind::IronDome, 1_700.0, 2_400.0, 10_000.0),
     ]
@@ -235,13 +235,13 @@ fn davids_sling_takes_the_kheibar_shekan_arrow_3_tracked_late() {
 
 #[test]
 fn an_arrow_takes_the_ghadr() {
-    // The prologue's wave 3b (show_s 240): each Ghadr, aimed at Nevatim and the three points about it, is brought down
-    // by an Arrow (campaign-plan.md §13.2: Arrow handles the ballistic missiles), not by David's Sling, whose launch
-    // gate reaches 55 km high. The wave's `layer` (arrow2) is only its last layer.
+    // The prologue's wave 3b (show_s 60: shown about Arrow 3's 100 km floor): each Ghadr, aimed at Nevatim and the
+    // three points about it, is brought down by an Arrow (Arrow 2 in the whole wave: crates/iaf-tools/tests/
+    // prologue_ballistic.rs), not by David's Sling, whose launch gate reaches 55 km high.
     for aim in [(0.0, 0.0), (-580.0, 410.0), (650.0, -480.0), (750.0, 750.0)] {
         let aim = Vec3::new(aim.0, aim.1, 450.0);
         let mut sites = prologue_sites();
-        let mut body = shown(&ballistic::GHADR, aim, 240.0);
+        let mut body = shown(&ballistic::GHADR, aim, 60.0);
         let mut next = || {
             body.step(PERIOD, &|_| None);
             (body.phase == BodyPhase::Flight).then_some((body.pos, body.vel))

@@ -113,7 +113,12 @@ func _facts(now: float) -> Dictionary:
 		var e: Dictionary = threats[id]
 		if int(e.get("state", 0)) >= 3:
 			var k: Dictionary = e.get("killer", {})
-			f.threats.append({"id": id, "by": _by(k)} if not k.is_empty() else {"id": id, "gone": true})
+			if not k.is_empty():
+				f.threats.append({"id": id, "by": _by(k)})
+			elif e.has("raid_by"):  # brought down by the flow with no battery of its own: the allies
+				f.threats.append({"id": id, "by": String(e.raid_by)})
+			else:
+				f.threats.append({"id": id, "gone": true})
 		else:
 			f.threats.append({"id": id, "pos": e.world})
 	return f
@@ -151,7 +156,7 @@ func _do(a: Dictionary) -> void:
 			var w: Dictionary = spec.waves[int(a.wave)]
 			var route: Array = w.route.map(func(p): return _v(p))
 			salvos[int(a.wave)] = Drones.of(host).spawn(
-				route, int(w.count), 0.0, float(w.interval_s), -1, String(w.unit)
+				route, int(w.get("live", w.count)), 0.0, float(w.interval_s), -1, String(w.unit)
 			)
 		"ballistic":
 			var w: Dictionary = spec.waves[int(a.wave)]
@@ -167,6 +172,7 @@ func _do(a: Dictionary) -> void:
 		"down":
 			var e = threats.get(int(a.id))
 			if e is Dictionary and int(e.get("state", 0)) < 3:
+				e.raid_by = String(a.by)
 				var src: Array = batteries.get(String(a.by), [])
 				host.runtime.set_damage_level(e, DamageModel.EXPLODED, src[0] if not src.is_empty() else {}, "missile")
 		"element":

@@ -43,6 +43,18 @@ const SMALL_FIRE_M := 4.0
 ## start (m; 3× at its end): the 1998 puff's 12.8 m, 38 m at its end, merged a falling jet's trail into one wall.
 const SMOKE_M := 4.0
 const PUFF_TIME := 2.5
+## Modern IAF's intercept (`intercept`): the flash at least FLASH_PX wide and FLASH_GAIN bright, the glow round it
+## SKY_GLOW of the light's reach across at SKY_GAIN (inferred: the footage's flashes that light up the sky).
+const FLASH_PX := 28.0
+const FLASH_GAIN := 3.0
+const SKY_GLOW := 0.5
+const SKY_GAIN := 0.12
+## The fireball's glow (over the fireball's particles, which are a few pixels from km away): at least FIRE_PX wide,
+## FIRE_GAIN bright, fading as it burns out over the burst's `fire_s`.
+const FIRE_PX := 16.0
+const FIRE_GAIN := 1.6
+## Intercept bursts that light their surroundings at once (inferred: a budget, not a source).
+const BURST_LIGHTS := 6
 ## Water splash / ring (FUN_0058a420 sprite slots 10 / 11: w_splash.TGA 1.2 s, w_circle.TGA 2.4 s).
 const SPLASH_TIME := 1.2
 const RING_TIME := 2.4
@@ -162,6 +174,10 @@ var _clusters: Array = []  # {age, end, subs: [{pos, delay, column, done}]}
 var _smokers := {}  # Node3D -> accumulated time (damage smoke, FUN_004d20a0)
 var _smoke_last := {}  # Node3D -> where its last puff was laid (Modern IAF)
 var _water: Array = []  # {node, ring, pos, age, life, scale}
+## Intercepts' flashes and light pulses fading (Modern IAF, `intercept`): {flash, sky, light, age, b (IafFx.burst)}.
+var _bursts: Array = []
+## Intercepts done (both looks; tests).
+var intercepts := 0
 var _water_mats := {}  # ring? -> material
 var _mm_smoke: MultiMeshInstance3D
 var _mm_fire: MultiMeshInstance3D
@@ -452,6 +468,61 @@ func _update_water(delta: float) -> void:
 			_water.remove_at(i)
 			continue
 		water_transform(w)
+
+
+## Modern IAF's intercept of a threat (a drone, a cruise missile, a ballistic warhead; campaign-plan.md §16.3) named
+## `name` at `pos` (this node's frame), its figures IafFx.burst's (crates/iaf-avionics/src/fx.rs): the "bright orange
+## flash" at least FLASH_PX wide, the fireball's glow burning out over `fire_s`, a wide faint glow round it that
+## lights the haze and the cloud (SKY_GLOW times the light's reach), the fireball, the burning pieces falling, and a
+## light that lights the ground below; the light dies away over the burst's `light_s`. Without Detailed effects (no
+## `gpu`): the class explosion alone.
+func intercept(pos: Vector3, name: String) -> void:
+	intercepts += 1
+	if gpu == null:
+		return
+	var b: Dictionary = IafFx.burst(name, intercepts)
+	gpu.fireball(pos, b.fireball_m)
+	gpu.embers(pos, b.vel, b.life, b.size)
+	var flash: MeshInstance3D = gpu.missiles.glow(b.flash_m, FLASH_PX)
+	var sky: MeshInstance3D = gpu.missiles.glow(b.light_m * SKY_GLOW)
+	var fire: MeshInstance3D = gpu.missiles.glow(b.fireball_m, FIRE_PX)
+	var nodes: Array = [flash, sky, fire]
+	var l: OmniLight3D = null
+	# At most BURST_LIGHTS bursts light their surroundings at once (the Iris Xe's lights per cluster); the rest glow.
+	if _bursts.reduce(func(c, u): return c + int(u.light != null), 0) < BURST_LIGHTS:
+		l = OmniLight3D.new()
+		l.light_color = Color(1.0, 0.7, 0.4)
+		l.omni_range = b.light_m
+		l.omni_attenuation = 2.0
+		l.shadow_enabled = false
+		l.add_to_group("scenery_lit")  # lights the buildings per pixel (scenery.gd LIT_GROUP)
+		nodes.append(l)
+	for n in nodes:
+		add_child(n)
+		n.position = pos
+	_bursts.append({"flash": flash, "sky": sky, "fire": fire, "light": l, "age": 0.0, "b": b})
+	_update_bursts(0.0)
+
+
+func _update_bursts(delta: float) -> void:
+	for i in range(_bursts.size() - 1, -1, -1):
+		var u: Dictionary = _bursts[i]
+		u.age += delta
+		var b: Dictionary = u.b
+		var k: float = IafFx.pulse(u.age, b.light_s)
+		var burn: float = 1.0 - u.age / maxf(b.fire_s, 1e-3)
+		if k <= 0.0 and burn <= 0.0:
+			for n in [u.flash, u.sky, u.fire, u.light]:
+				if n != null:
+					n.queue_free()
+			_bursts.remove_at(i)
+			continue
+		if u.light != null:
+			u.light.light_energy = b.light_energy * k
+		u.flash.set_instance_shader_parameter("gain", FLASH_GAIN * exp(-u.age / maxf(b.flash_s, 1e-3)))
+		u.sky.set_instance_shader_parameter("gain", SKY_GAIN * k)
+		var b2 := maxf(burn, 0.0)
+		u.fire.set_instance_shader_parameter("gain", FIRE_GAIN * b2 * b2)
 
 
 ## 0x4000: the lens flash, drawn for one frame in the original; a 0.1 s light here.
@@ -823,6 +894,7 @@ func _process(delta: float) -> void:
 	_update_water(delta)
 	_update_columns(delta)
 	_update_puffs(delta)
+	_update_bursts(delta)
 
 
 func _update_pieces(delta: float, step: float) -> void:
@@ -953,5 +1025,6 @@ func counts() -> Dictionary:
 		"columns": _columns.size(),
 		"smokers": _smokers.size(),
 		"clusters": _clusters.size(),
-		"water": _water.size()
+		"water": _water.size(),
+		"bursts": _bursts.size()
 	}
