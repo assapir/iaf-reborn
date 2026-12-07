@@ -472,6 +472,9 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
   charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.
 - **Types.** The API's types come from the schema of §5.8 where they overlap, and from a small shared TypeScript file
   for the aggregates.
+- **The look.** The user, 7 December 2026: "make it very cool dashboard with cool visuals". The look is a designed one,
+  not a default admin theme: in the game's style, dark, with HUD-like accents, animated charts and clear big numbers.
+  The design is shown as a mock with sample data and approved on the Approvals page before it is built.
 - **Build and deploy.** CI builds the app and never deploys; the maintainer deploys with `wrangler` as before (§5.6).
 
 - **Fixed charts:** FPS by graphics card and preset; crashes per build; where players stop in the course and the
