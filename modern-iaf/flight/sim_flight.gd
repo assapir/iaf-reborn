@@ -420,7 +420,7 @@ func next_call() -> String:
 
 func _radio_now() -> Dictionary:
 	var r: Node = host.radio
-	var st: Dictionary = host.flight.state() if host.flight != null else {}
+	var st: Dictionary = host.flight_state() if host.flight != null else {}
 	var now := {
 		"on_ground": bool(st.get("on_ground", true)),
 		"engine_on": bool(st.get("engine_on", false)),

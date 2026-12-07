@@ -532,7 +532,7 @@ func own() -> Dictionary:
 	var vel := Vector3.ZERO
 	var wow := false
 	if host.flight != null:
-		var st: Dictionary = host.flight.state()
+		var st: Dictionary = host.flight_state()
 		vel = Terrain.dir_to_world(st.velocity)
 		wow = bool(st.get("on_ground", false))
 	if scripted_vel != null:
@@ -1334,7 +1334,7 @@ func cheat_reload() -> bool:
 ## (ours, docs/real-weapons.md §1.11) adds the release limits of store `type` (0: none, the jettisons): a bomb at most
 ## 600 KCAS, an AGM-65 at most Mach 1.2 and 30° of bank, neither in a dive past 60° (release.rs real_release_allowed).
 func release_allowed(type := 0) -> bool:
-	var st: Dictionary = host.flight.state() if host.flight != null else {}
+	var st: Dictionary = host.flight_state() if host.flight != null else {}
 	if st.is_empty():
 		return true
 	if db.real and type in [500, 510, 635, 650]:
@@ -1385,7 +1385,7 @@ func emergency_jettison() -> void:
 
 ## The flight model has the jet on the ground (weight on wheels).
 func _wow() -> bool:
-	return host.flight != null and bool(host.flight.state().get("on_ground", false))
+	return host.flight != null and bool(host.flight_state().get("on_ground", false))
 
 
 ## Weapon data Real: the F-16's selective jettison (T.O. 1F-16A-1: SEL JETT, the stations, WPN REL): every station of
@@ -3500,7 +3500,7 @@ func _update(t: float) -> void:
 	# The AA gun LCOS (mode 3): the lock's range, else 450 m; out of mode 3 its rate filters restart.
 	if hud_mode == 3 and host.flight != null:
 		var lk: Dictionary = radar.locked()
-		lcos.step(now, host.flight.state(), lk.dist if not lk.is_empty() else null)
+		lcos.step(now, host.flight_state(), lk.dist if not lk.is_empty() else null)
 	else:
 		lcos.reset()
 	_update_cockpit_dlz()
@@ -3552,7 +3552,7 @@ func _break_x_cue(o: Dictionary) -> bool:
 	var f = host.flight
 	var t = host.get("terrain")
 	if f != null and t != null:
-		var st: Dictionary = f.state()
+		var st: Dictionary = host.flight_state()
 		var g = t.height_at(host.rig.position)
 		if (
 			not st.is_empty()

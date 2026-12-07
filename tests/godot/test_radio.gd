@@ -39,6 +39,9 @@ class FakeHost:
 	func player_world() -> Vector3:
 		return pos
 
+	func flight_state() -> Dictionary:
+		return flight.state()
+
 	func _on_subtitle(t: String) -> void:
 		lines.append(t)
 

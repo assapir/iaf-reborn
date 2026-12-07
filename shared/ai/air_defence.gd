@@ -478,7 +478,7 @@ func jets(side: int) -> Array:
 		var stores = w.stores if e.player else (u.stores if u != null else null)
 		var st: Dictionary = {}
 		if e.player and host.flight != null:
-			st = host.flight.state()
+			st = host.flight_state()
 		elif u != null and u.pilot != null:
 			st = u.pilot.state()
 		(

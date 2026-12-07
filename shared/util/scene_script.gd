@@ -438,6 +438,7 @@ func airborne_case(tv, hardpoints: Array):
 		st0.forward * 250.0,
 		airborne_flags()
 	)
+	tv.forget_flight_state()
 	var w = tv.weapons
 	var w2 = load("res://shared/weapons/player_weapons.gd").new()
 	tv.add_child(w2)
@@ -483,6 +484,7 @@ func start_over(tv, w, ground_pt: Vector3, vel: Vector3, section: String, height
 	tv.rig.position = sp
 	tv.rig.basis = Basis()
 	tv.flight.start(settings().own_dir(), section, sp, Vector3(0.0, 0.0, 0.0), vel, airborne_flags())
+	tv.forget_flight_state()
 	w._push_stores()
 
 

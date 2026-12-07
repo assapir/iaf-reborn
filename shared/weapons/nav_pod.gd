@@ -123,7 +123,7 @@ func update() -> void:
 
 func _step_tfr(up: bool, o: Dictionary) -> void:
 	var host: Node = weapons.host
-	var st: Dictionary = host.flight.state() if host.flight != null else {}
+	var st: Dictionary = host.flight_state() if host.flight != null else {}
 	var pos: Vector3 = o.pos
 	var v: Vector3 = o.vel
 	var dir := Vector2(v.x, v.y)
@@ -266,4 +266,4 @@ func osb(action: String) -> void:
 
 func _roll() -> float:
 	var f = weapons.host.get("flight")
-	return float(f.state().get("roll", 0.0)) if f != null else 0.0
+	return float(weapons.host.flight_state().get("roll", 0.0)) if f != null else 0.0

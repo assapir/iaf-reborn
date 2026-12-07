@@ -66,8 +66,8 @@ func hint() -> String:
 		"engine":
 			if flight.plane == "f35i":
 				return ""  # the IPP cranks and lights it by itself: no 20 % to wait for
-			if "starter" in flight.done and float(f.state().get("rpm", 0.0)) < 0.2:
-				return s("nb_hint_rpm") % int(float(f.state().get("rpm", 0.0)) * 100.0)
+			if "starter" in flight.done and float(flight.host.flight_state().get("rpm", 0.0)) < 0.2:
+				return s("nb_hint_rpm") % int(float(flight.host.flight_state().get("rpm", 0.0)) * 100.0)
 			if "starter" in flight.done and float(flight.host.throttle) > flight.THROTTLE_OFF:
 				return s("nb_hint_throttle_off")
 		"avionics":
@@ -87,7 +87,7 @@ func hint() -> String:
 			if knob != flight.INS_NAV:
 				return s("nb_hint_ins_nav")
 		"selftest":
-			if not bool(f.state().get("avionics", true)):
+			if not bool(flight.host.flight_state().get("avionics", true)):
 				return s("nb_hint_selftest")
 	return ""
 

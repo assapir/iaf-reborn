@@ -55,6 +55,10 @@ var _cap_was_down: Dictionary = {}
 var _held_buttons := {}
 var _dishes: Array = []  # the units with a Radar part or rotors (vehicle_parts.gd step_radar / step_rotors)
 var flight = null  # IafFlight
+## The player's flight state (IafFlight.state(), read-only), the flight and the frame it is of: flight_state().
+var _fs := {}
+var _fs_of = null
+var _fs_frame := -1
 var real_data := false
 var stick := Vector2.ZERO  # x roll right+, y pull+
 var rudder := 0.0
@@ -2498,6 +2502,26 @@ func _spawn_cockpit() -> void:
 	views.pitch_min = Views.HEAD_PITCH_MIN_3D if cockpit_3d != null else Views.HEAD_PITCH_MIN
 
 
+## The player's flight state (IafFlight.state(), about 40 µs a read) as of this frame's step, read-only: the frame's
+## readers share one read. _process reads it again right after the step; a new flight or frame reads it here. A script
+## that restarts the flight (IafFlight.start) calls forget_flight_state() before reading it in the same frame.
+func flight_state() -> Dictionary:
+	if _fs_of != flight or _fs_frame != Engine.get_process_frames() or _fs.is_empty():
+		_fs_read()
+	return _fs
+
+
+func forget_flight_state() -> void:
+	_fs = {}
+
+
+func _fs_read() -> void:
+	_fs = flight.state() if flight != null else {}
+	_fs.make_read_only()
+	_fs_of = flight
+	_fs_frame = Engine.get_process_frames()
+
+
 ## The player's flight state for vapour_fx.gd: in the cockpit views with "frame", the drawn cockpit model (own_bc,
 ## larger than the jet model and placed by the eye), so the condensation leaves the wingtips seen.
 func vapour_state(st: Dictionary) -> Dictionary:
@@ -4780,7 +4804,8 @@ func _process(delta: float) -> void:
 			# times, so this is the same as one step of the whole time, docs/views.md §2).
 			for i in time_factor:
 				flight.step(delta / time_factor)
-		var st: Dictionary = flight.state()
+		_fs_read()
+		var st: Dictionary = _fs
 		if ejected:
 			_eject_update(delta)
 		_chutes_update()
@@ -4903,7 +4928,7 @@ func _process(delta: float) -> void:
 		if _own_keys_in_table and _sixdof:
 			parts_in["speed_brake_open"] = clampf(_speed_brake_deg / SPEED_BRAKE_FULL_DEG, 0.0, 1.0)  # as they are
 		if flight != null:
-			var fs: Dictionary = flight.state()
+			var fs: Dictionary = flight_state()
 			if drag_chute == 1 and fs.on_ground:
 				drag_chute = 2
 			# A jet whose definition has no chute (every F-16 and F-35) never asks the flight model for one.
@@ -4929,14 +4954,14 @@ func _process(delta: float) -> void:
 			trails != null
 			and effects.gpu == null
 			and flight != null
-			and bool(flight.state().get("vortex", false))
+			and bool(flight_state().get("vortex", false))
 			and not fm_stopped
 		):
 			var tips: Array = aircraft.wingtips()
 			for i in tips.size():
 				trails.emit(["wingtip", i], to_local(tips[i]), trails.WINGTIP)
 		if effects.gpu != null and not fm_stopped:
-			effects.gpu.contrail(aircraft, vapour_state(flight.state() if flight != null else {}))
+			effects.gpu.contrail(aircraft, vapour_state(flight_state()))
 	_apply_view()
 	_rebase()
 	_imode_update()

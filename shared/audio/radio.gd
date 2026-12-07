@@ -349,7 +349,7 @@ func play_wav(file: String) -> Node:
 ## Every frame with the sim time: the tower timer and the one-shot radio events.
 func update(t: float) -> void:
 	now = t
-	if host != null and host.flight != null and not bool(host.flight.state().on_ground):
+	if host != null and host.flight != null and not bool(host.flight_state().on_ground):
 		landed = false  # v1.1 clears the landed flag at lift-off
 	if _next_tick == INF:
 		_start()
@@ -405,7 +405,7 @@ func _misc(key: String, def: Variant) -> Variant:
 
 
 func _st() -> Dictionary:
-	return host.flight.state() if host != null and host.flight != null else {}
+	return host.flight_state() if host != null and host.flight != null else {}
 
 
 func _pos() -> Vector3:

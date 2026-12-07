@@ -1297,7 +1297,7 @@ func _feed_leader(p: Pilot) -> void:
 	var active := not (int(ref.state) in [4, 5]) and int(ref.control) != 0
 	var st: Dictionary
 	if ref.player:
-		st = host.flight.state()
+		st = host.flight_state()
 	elif ref.has("pilot"):
 		st = ref.pilot.state()
 	else:
@@ -1321,7 +1321,7 @@ func _feed_target(p: Pilot) -> void:
 		return
 	var st: Dictionary
 	if t.player:
-		st = host.flight.state()
+		st = host.flight_state()
 	elif t.has("pilot"):
 		st = t.pilot.state()
 	else:
@@ -1385,7 +1385,7 @@ func world_of(ent: Dictionary) -> Vector3:
 
 func on_ground(ent: Dictionary) -> bool:
 	if ent.get("player", false):
-		return bool(host.flight.state().on_ground)
+		return bool(host.flight_state().on_ground)
 	var p = ent.get("pilot")
 	return p != null and bool(p._state.get("on_ground", false))
 

@@ -245,7 +245,7 @@ func _process(_delta: float) -> void:
 	if host != null:
 		var f = host.get("flight")
 		if f != null:
-			var st: Dictionary = f.state()
+			var st: Dictionary = host.flight_state()
 			if not st.is_empty():
 				global_position = host.rig.global_position
 				# The ground with the scenery's roofs and tree tops (docs/scenery.md §4): the warnings call the building.
@@ -336,7 +336,8 @@ var _inside := true
 ## An AI jet: the engine rule from its flight model; the unit destroyed (state 5, FUN_004a86b0 → FUN_004c4310)
 ## or crashed stops it.
 func _engine_only() -> void:
-	var st: Dictionary = engine_flight.state()
+	var p = engine_ent.get("pilot")  # its AI pilot's state, read at its step (ai_flights.gd)
+	var st: Dictionary = p.state() if p != null else engine_flight.state()
 	if st.is_empty() or st.get("crashed", false) or int(engine_ent.get("state", 0)) >= 5:
 		if engine_code != "":
 			_engine.stop()

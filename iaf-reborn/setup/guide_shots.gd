@@ -138,6 +138,7 @@ func _shot(name: String, e: Dictionary) -> void:
 			Vector3(st.forward).rotated(Vector3.UP, deg_to_rad(-turn)) * 250.0,
 			airborne_flags(settings().real_data())
 		)
+		tv.forget_flight_state()
 	elif start == "dive":
 		frozen_start = true
 		w = airborne_case(tv, hp if not hp.is_empty() else [0, 0])
@@ -387,6 +388,7 @@ func _final(dist: float, alt: float, aoa: float) -> Node:
 		glide,
 		airborne_flags(settings().real_data())
 	)
+	tv.forget_flight_state()
 	return tv.weapons
 
 
@@ -407,6 +409,7 @@ func _dive(deg: float, agl: float, speed: float) -> void:
 		dir * speed,
 		airborne_flags(settings().real_data())
 	)
+	tv.forget_flight_state()
 
 
 func _put(p: Dictionary) -> void:

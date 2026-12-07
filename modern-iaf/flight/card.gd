@@ -104,7 +104,7 @@ func update() -> bool:
 	var f = flight.host.flight
 	if f == null or sections.is_empty():
 		return false
-	var st: Dictionary = f.state()
+	var st: Dictionary = flight.host.flight_state()
 	if _spot == null:
 		_spot = flight.host.rig.position
 	_left = _left or not _near_spot()
@@ -158,7 +158,7 @@ func phase_ok() -> bool:
 	var f = flight.host.flight
 	if section < 0 or section >= sections.size() or f == null:
 		return true
-	return _phase(String(sections[section].get("when", "")), f.state())
+	return _phase(String(sections[section].get("when", "")), flight.host.flight_state())
 
 
 ## The first section whose `key` is `value` (sections.size() when none).

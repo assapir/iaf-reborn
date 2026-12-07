@@ -798,7 +798,7 @@ func measure(ent: Dictionary, code: int, t: Dictionary) -> Variant:
 			if t.is_empty():
 				return null
 			if t.get("player", false) and host.flight != null:
-				return float(host.flight.state().g)
+				return float(host.flight_state().g)
 			return float(t.pilot.state().get("g", 1.0)) if t.has("pilot") else 1.0
 		20:
 			# Gun: within _limitDist and Dogchase with the nose on (NoseOnTargetAng); else the envelope has a max.
@@ -1080,7 +1080,7 @@ func _fixed(u: Unit) -> bool:
 
 func _velocity_of(ent: Dictionary) -> Vector3:
 	if ent.player and host.flight != null:
-		return Terrain.dir_to_world(host.flight.state().velocity)
+		return Terrain.dir_to_world(host.flight_state().velocity)
 	return ent.vel
 
 

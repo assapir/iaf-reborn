@@ -1936,7 +1936,7 @@ func _systems(delta: float) -> void:
 		return
 	_lox = move_toward(_lox, 0.0 if _sw(OXY_TEST) else LOX_FULL_L, LOX_TEST_LPS * delta)
 	var tv := _tv()
-	var st: Dictionary = tv.flight.state() if tv != null and tv.get("flight") != null else {}
+	var st: Dictionary = tv.flight_state() if tv != null and tv.get("flight") != null else {}
 	var ground := bool(st.get("on_ground", true))
 	_epu(delta, ground)
 	_forget_faults()

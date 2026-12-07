@@ -810,17 +810,31 @@ const VIEW_DISTANCE_M := 0.6
 ## A screen whose density the system does not give: a 96 dpi desktop's.
 const FALLBACK_DPI := 96.0
 
+## The screen's density for true_scale_focal (0: to read) and the window's place and size it was read at. Asking the
+## OS costs about 130 µs (X11) and the 3D cockpit asks 40 times a frame, so it is read again only when the window has
+## moved (perhaps to another screen) or changed size, or its screen's DPI changed (the OS's notice).
+var _dpi := 0.0
+var _dpi_at := Rect2i()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_DPI_CHANGE:
+		_dpi = 0.0
+
 
 ## The 3D cockpit's focal length (px of this viewport): the viewing distance in the screen's pixels. The screen's
 ## density (DisplayServer.screen_get_dpi, physical px per inch) gives px per metre; the viewport's px per window px
 ## scales it when the window's content is stretched.
 func true_scale_focal() -> float:
 	var win := get_window()
-	var dpi := float(DisplayServer.screen_get_dpi(win.current_screen))
-	if dpi <= 0.0:
-		dpi = FALLBACK_DPI
+	var at := Rect2i(win.position, win.size)
+	if _dpi <= 0.0 or at != _dpi_at:
+		_dpi_at = at
+		_dpi = float(DisplayServer.screen_get_dpi(win.current_screen))
+		if _dpi <= 0.0:
+			_dpi = FALLBACK_DPI
 	var k := get_viewport_rect().size.x / maxf(float(win.size.x), 1.0)
-	return VIEW_DISTANCE_M * dpi / 0.0254 * k
+	return VIEW_DISTANCE_M * _dpi / 0.0254 * k
 
 
 ## The panel art for FUN_0052e750 (null: no art, the viewport is 480 rows) and its per-column D cache.
