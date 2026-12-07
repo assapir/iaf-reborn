@@ -414,11 +414,12 @@ and writes to a D1 (SQLite) database.
 
 ### 5.2 What the Worker checks
 
-- The body is at most 16 KB, JSON, of the current `v`; every event's type and field is on the schema's list, and
+- The body is at most 16 KB, JSON, of a `v` it knows (§5.8); every event's type and field is on the schema's list, and
   values within their range. Anything else is refused whole (400), not stored.
 - A rate limit per IP (Cloudflare's rate-limiting binding: the IP is a counter key in memory, not stored): 30
   batches an hour. Over it: 429, and the game keeps the spool for later.
-- No cookies, no redirects, no other paths.
+- No cookies, no redirects. The only paths are the events, the delete path and the dashboard with its API
+  routes (§5.7).
 
 ### 5.3 What is stored
 
@@ -449,7 +450,8 @@ installs[^openttd]. Nothing of it is built in the phases of §8.
 
 The user, 7 December 2026: "yes own "backend" folder maybe, if we plan to add more things in the future". The server's
 code is in this repository under a top-level `backend/` folder, so other services can sit beside it later. The
-telemetry Worker is `backend/telemetry/` (`worker.js`, `schema.sql`, `wrangler.toml`, its tests).
+telemetry Worker is `backend/telemetry/` (`worker.ts`, `schema.sql`, `wrangler.toml`, `schema/events.schema.json`,
+`dashboard/`, its tests).
 
 - **Deploy.** The maintainer deploys with `wrangler`, by hand.
 - **Secrets.** They live in Cloudflare's settings (Worker secrets), never in the repository.
@@ -460,14 +462,44 @@ telemetry Worker is `backend/telemetry/` (`worker.js`, `schema.sql`, `wrangler.t
 
 The user, 7 December 2026: "lets have our own dashboard". A private page served by the same Worker at
 `t.moderniaf.fly/dashboard`, locked with Cloudflare Access (Zero Trust's free plan), so only the owner's login opens
-it. Its code is in `backend/telemetry/`.
+it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard in react?" Yes.
+
+- **The app.** A React app built with Vite[^vite], in `backend/telemetry/dashboard/`, served by the same Worker as
+  static assets[^wsa] at `t.moderniaf.fly/dashboard`, behind Cloudflare Access as above.
+- **Its data.** It reads aggregated JSON from the Worker's own API routes, for example `/api/fps-by-gpu`. It never
+  reads raw events; the SQL stays in the Worker.
+- **Charts.** Recharts[^recharts]: a maintained React chart library with the bar, line and area charts the fixed
+  charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.
+- **Types.** The API's types come from the schema of §5.8 where they overlap, and from a small shared TypeScript file
+  for the aggregates.
+- **Build and deploy.** CI builds the app and never deploys; the maintainer deploys with `wrangler` as before (§5.6).
 
 - **Fixed charts:** FPS by graphics card and preset; crashes per build; where players stop in the course and the
   campaign; setup failures by step; installs and players per day; the OS and monitor mix.
-- **Queries.** Aggregated SQL over D1. The same queries later feed the public totals on the website (§5.5).
+- **Queries.** Aggregated SQL over D1. The same queries, the same API and the same components later serve the public
+  totals on the website (§5.5).
 - **Channel.** The charts and the public totals leave `local` events out by default, with a switch to show them.
 - **Ad-hoc questions.** Cloudflare's D1 console.
 - **Later option, not planned:** Grafana with the Workers Analytics Engine.
+
+### 5.8 One schema for both sides
+
+The user, 7 December 2026, on the backend: "no, TS or JS are fine"; then: "have the shared in JSON schema and import in
+both? mabye?" The Worker stays in TypeScript. One JSON Schema file is the single source of the event format, for
+example `backend/telemetry/schema/events.schema.json` (JSON Schema draft 2020-12), with `additionalProperties: false`
+everywhere, so only the listed fields exist.
+
+- **The game, in Rust.** The event types are generated from the schema at build time with the `typify`
+  crate[^typify], in a `build.rs` or with its macro, so a field cannot be added on one side only. A unit test
+  validates sample events against the schema with the `jsonschema` crate[^jsonschema]. If the generated types prove
+  awkward, hand-written types plus that validation test are the fallback.
+- **The Worker, in TypeScript.** Types are generated with `json-schema-to-typescript`[^j2ts]. Incoming batches are
+  validated at run time with `@cfworker/json-schema`[^cfworkerschema], which is made for Workers; Ajv's default mode
+  compiles with `eval`, which Workers forbid[^ajv]. A batch that does not match is rejected (§5.2).
+- **CI.** One check runs the same sample events through both sides. A schema change that one side ignores fails the
+  build.
+- **The version.** The schema carries the format version `v` (§2.2). A breaking change raises it, and the Worker
+  accepts the versions it knows.
 
 ## 6. Where the code goes
 
@@ -475,14 +507,14 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 
 | part | where | what |
 |---|---|---|
-| events and spool | a new module, crates/iaf-tools/src/telemetry.rs | the event types as Rust enums and structs (the schema: only these fields exist); the install id file; the spool, a JSON lines file in the user folder, capped at 256 KB (oldest dropped); the 13-month id rotation |
+| events and spool | a new module, crates/iaf-tools/src/telemetry.rs | the event types, generated from the JSON Schema of §5.8 (only its fields exist); the install id file; the spool, a JSON lines file in the user folder, capped at 256 KB (oldest dropped); the 13-month id rotation |
 | sending | the same module | one background thread started once per run: at start it sends the previous runs' spool, then every 10 minutes at most. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network (and no thread is left for Godot's quit to hang on). |
 | HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). The request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
 | frame times | `IafTelemetry.frame(ms)` | one call per frame from the flight scene adds the frame to a histogram per phase in Rust (a few array writes); the percentiles and the FPS are computed once, at the flight's end |
 | crashes | the panic hook in `crates/iaf-godot/src/lib.rs` writes a crash event to the spool beside its log line; the crash page's reason and the watchdog's hang go through `IafTelemetry.crash(...)`; an unclean exit is found at the next start from a "running" mark file | |
 | bridge | a new file, crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` | consent state, `record_*` calls, `preview()` for §4.3, `reset_id()`, `delete_remote()` |
 | UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
-| the server | new files, backend/telemetry/worker.js and schema.sql | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
+| the server | new files, backend/telemetry/worker.ts, schema.sql and schema/events.schema.json | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
 
 **Frame time.** The game thread does only the per-frame call and appending events to memory. The file write and
 the network are on the sender thread. A failed or slow send changes nothing in the game: the spool waits (inferred:
@@ -550,8 +582,8 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 | phase | what | effort (inferred) |
 |---|---|---|
 | 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
-| 1 | the server in `backend/telemetry/`: the Worker, the schema, the checks, the delete path, the daily fold, the dashboard's queries and charts (§5.7); tested with `curl` | 1 day |
-| 2 | the Rust module: the schema types, the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
+| 1 | the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API routes and React app (§5.7); tested with `curl` | 1 day |
+| 2 | the Rust module: the types generated from the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
 | 5 | crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
@@ -633,3 +665,12 @@ Still open:
     וניתוח הביצועים"): https://support.google.com/accounts/answer/6078260?hl=iw
 [^winhe]: Microsoft, "אבחון, משוב ופרטיות ב-Windows" (Hebrew):
     https://support.microsoft.com/he-il/windows/אבחון-משוב-ופרטיות-ב-windows-28808a2b-a31b-dd73-dcd3-4559a5199319
+[^typify]: oxidecomputer/typify, JSON Schema to Rust types: https://github.com/oxidecomputer/typify
+[^jsonschema]: The `jsonschema` crate, JSON Schema validation for Rust: https://github.com/Stranger6667/jsonschema
+[^j2ts]: bcherny/json-schema-to-typescript: https://github.com/bcherny/json-schema-to-typescript
+[^cfworkerschema]: cfworker/cfworker, `@cfworker/json-schema`: https://github.com/cfworker/cfworker
+[^ajv]: Ajv, "Security" and "Content Security Policy" (code generation with `new Function`):
+    https://ajv.js.org/security.html
+[^vite]: Vite, the build tool: https://vite.dev/
+[^wsa]: Cloudflare, Workers static assets: https://developers.cloudflare.com/workers/static-assets/
+[^recharts]: Recharts, a React chart library: https://recharts.org/
