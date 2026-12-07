@@ -2977,8 +2977,12 @@ outside it landing unengaged, no interceptor at the jet). The cost: `modern-iaf/
 The per-unit work of the picture runs in Rust, one call a frame or step for all units (behaviour as the GDScript it
 replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
 
-- **The weapons' unit list** (`player_weapons.gd _units`): `IafRadar.units` reads the mission's entities; the
-  player's radar takes those records as they are (`IafRadar.set_input_units`).
+- **The weapons' unit list** (`player_weapons.gd _units`): the mission's units are kept in Rust (`IafEntities`). What
+  changes only with the runtime's `unit_serial` or the number of entities is read then (the key, class,
+  collision radius, type, radar cross-section, half span); each update reads only what moves or can go (the node,
+  visible, state, side, position, velocity, heading, jam). The player's radar reads its units from the store in Rust
+  (`IafRadar.set_input_store`). With `IAF_ENT_CHECK=1` each list is compared with one read from the records directly
+  (`ENTCHECK MISMATCH` printed where they differ).
 - **The missiles in flight**: `IafMissile.step_all` runs every homing weapon's updates due at its target (a unit,
   the player's jet or a decoy) and returns their positions, velocities, ends and motor times; `player_weapons.gd`
   places the models and sounds and lays the smoke. The jam rolls (`_seeker_jam`) are drawn for every missile before

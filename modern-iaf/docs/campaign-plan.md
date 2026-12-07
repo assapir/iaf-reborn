@@ -1355,6 +1355,18 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   entities, not with the interceptors), then the models' and sounds' placement per missile, the smoke's upload and the
   batteries' ticks. Under 1 ms on the Iris Xe needs the entities themselves kept in Rust (the runtime's records are
   GDScript dictionaries that every system reads), not a port of more loops: not started.
+- **The units kept in Rust** (7 December 2026, the user: "as a rule, everything that doesn't have to be in godot should
+  be in rust"; behaviour unchanged, [../../docs/ai.md](../../docs/ai.md) §27.5): the weapons' unit list and the
+  radar's units come from a Rust store (`IafEntities`) that reads each entity's fixed fields only when the units
+  change and the radar reads in Rust. The same bench at the prologue's peak (`BENCH_DRONES=10 BENCH_EMADS=40`, one run
+  each):
+  - build PC: the picture's CPU 4.67 → 3.20 ms (the weapons' update +2.64 → +1.41; 8.0 and 7.4 interceptors alive on
+    average);
+  - Iris Xe: 13.15 → 8.56 ms (the weapons' update +6.20 → +3.11; 15.4 and 13.2 interceptors alive on average; the
+    before run was under the profiler). On the Iris Xe's profile the two reads it replaced cost 1.59 + 1.56 ms a frame.
+  - Left (not started): the batteries' targets (`IafSite.tick` reads about 13 keys of every threat for each battery,
+    2.1 ms a tick on the Iris Xe), the ballistic missiles' placement (about 1.5 ms of node transform writes for 37
+    bodies), and the writers pushing their positions into the store instead of the store reading them.
 - **The prologue's peak, with the Detailed effects on and off** (7 December 2026, the same bench with
   `BENCH_DRONES=10 BENCH_EMADS=40`: 40 drones and 40 Emads, 27–28 interceptors alive on average, one run each; with
   the effects off the smoke is drawn as the original trails):

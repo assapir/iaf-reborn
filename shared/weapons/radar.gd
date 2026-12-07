@@ -59,6 +59,9 @@ var _pic_serial := -1
 var units: Callable
 var ground: Callable
 var own: Callable
+## The weapons' IafEntities (player_weapons.gd `_store`), refreshed by `units`: the radar reads the units from it.
+var store = null
+var _ent_check := OS.get_environment("IAF_ENT_CHECK") == "1"
 var on_lock: Callable
 var illumination_lost: Callable
 var detected: Callable
@@ -99,7 +102,16 @@ func setup(type_code: int, lrs_nm := 0.0) -> void:
 func _feed() -> void:
 	_units = units.call() if units.is_valid() else []
 	_by_key = {}
-	_r.set_input_units(own.call() if own.is_valid() else {}, _units, ground)
+	var o: Dictionary = own.call() if own.is_valid() else {}
+	if store == null:
+		_r.set_input_units(o, _units, ground)
+		return
+	_r.set_input_store(o, store, ground)
+	if _ent_check:
+		var got: String = _r.units_text()
+		_r.set_input_units(o, _units, ground)
+		if _r.units_text() != got:
+			print("ENTCHECK MISMATCH radar: %s != %s" % [got, _r.units_text()])
 
 
 ## Mirrors the state and runs the events of the call, in order.

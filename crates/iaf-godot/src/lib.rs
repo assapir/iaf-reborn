@@ -18,6 +18,7 @@ mod cockpit_sound;
 mod delivery;
 mod devices;
 mod emf;
+mod entities;
 mod ews;
 #[cfg(target_os = "linux")]
 mod exit_wake;

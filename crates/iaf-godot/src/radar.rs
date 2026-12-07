@@ -184,6 +184,19 @@ impl IafRadar {
             .collect();
     }
 
+    /// `set_input` with the units of `store` (`IafEntities`, refreshed for this update) read in Rust.
+    #[func]
+    fn set_input_store(&mut self, own: VarDictionary, store: Gd<crate::entities::IafEntities>, terrain: Callable) {
+        self.set_input(own, VarArray::new(), terrain);
+        self.units = store.bind().radar_units();
+    }
+
+    /// The units of the last input, as text (IAF_ENT_CHECK compares two inputs).
+    #[func]
+    fn units_text(&self) -> GString {
+        GString::from(format!("{:?}", self.units).as_str())
+    }
+
     /// The weapons' unit list (player_weapons.gd `_units`): every entity of `entities` with a model other than the
     /// player, shown and not exploded (state 5), as {key, pos (world: its position at the altitude it stands, with its
     /// lift), vel, afterburner (an AI jet's FM afterburner stage > 0), ent, hostile (not on the side of `player`, the

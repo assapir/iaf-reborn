@@ -177,6 +177,10 @@ var now := 0.0
 var _units_at := 0.0
 ## [[the runtime's unit serial, entity count], the list] while `update` runs, else null (`_units`).
 var _units_memo = null
+## The mission's units kept in Rust (IafEntities): `_units` refreshes it, the radar reads it.
+var _store = ClassDB.instantiate("IafEntities")
+## IAF_ENT_CHECK=1 (tests): each list from the store is checked against the one read from the records directly.
+var _ent_check := OS.get_environment("IAF_ENT_CHECK") == "1"
 ## `_unit_map`'s list and map.
 var _unit_map_of = null
 var _unit_map_by := {}
@@ -343,6 +347,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	seeker.set_head(Settings.modern_radar())
 	radar = Radar.new()
 	radar.units = _units
+	radar.store = _store
 	radar.ground = host.mission_ground
 	radar.own = own
 	radar.on_lock = _radar_lock
@@ -601,11 +606,27 @@ func _units() -> Array:
 	var memo_key := [rt.unit_serial, rt.entities.size()]
 	if _units_memo != null and _units_memo[0] == memo_key:
 		return _units_memo[1]
-	# Built in Rust (IafRadar.units): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
-	out = IafRadar.units(rt.entities, rt.player_entity(), GunRounds.half_span_of)
+	# Kept in Rust (IafEntities): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
+	_store.refresh(rt.unit_serial, rt.entities, rt.player_entity(), GunRounds.half_span_of)
+	out = _store.units()
+	if _ent_check:
+		_check_units(out, IafRadar.units(rt.entities, rt.player_entity(), GunRounds.half_span_of))
 	if _units_memo != null:
 		_units_memo = [memo_key, out]
 	return out
+
+
+## IAF_ENT_CHECK: prints ENTCHECK MISMATCH where the store's list differs from the records'.
+func _check_units(got: Array, want: Array) -> void:
+	if got.size() != want.size():
+		print("ENTCHECK MISMATCH units: %s != %s" % [got.map(func(u): return u.key), want.map(func(u): return u.key)])
+		return
+	for i in got.size():
+		for f in ["key", "pos", "vel", "afterburner", "hostile", "half_span"]:
+			if got[i].get(f) != want[i].get(f):
+				print("ENTCHECK MISMATCH %s.%s: %s != %s" % [want[i].key, f, got[i].get(f), want[i].get(f)])
+		if not is_same(got[i].ent, want[i].ent):
+			print("ENTCHECK MISMATCH %s.ent" % want[i].key)
 
 
 func _me() -> Dictionary:
