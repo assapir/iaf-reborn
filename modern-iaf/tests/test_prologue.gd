@@ -94,6 +94,7 @@ func run() -> void:
 	var ad: Node = load("res://shared/ai/air_defence.gd").of(tv)
 	check(ad.sites.filter(func(x): return x.friendly).size() == 5, "five batteries on our side")
 	check(_said("RAID_SCRAMBLE"), "the scramble call (%s)" % [raid.said])
+	check(await _until(func(): return _said("RAID_AIRBORNE"), 5.0), "the pilot's airborne call (%s)" % [raid.said])
 	check(await _until(func(): return raid.salvos.has(0), 5.0), "the jet drones launched")
 	check(await _until(func(): return _said("RAID_LEAKER"), 120.0), "the leaker call (%s)" % [raid.said])
 	var down := func():

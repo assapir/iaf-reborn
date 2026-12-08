@@ -26,7 +26,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   four F-35Is on Nevatim's runway at 00:00 on 14 April 2024, engines running. The flow is Rust
   (`crates/iaf-ai/src/raid.rs`): the Shahed-136, Shahed-238, cruise and ballistic waves on time, the Yemen drones with
   the element sent after them, Israel's five batteries, the Eitam's calls in English and Hebrew (scramble, picture,
-  groups, leakers, the ballistic warning and its end, the zones, picture clean), the last layer so nothing hits
+  groups, leakers, the ballistic warning and its end, the zones, picture clean) and the pilot's own "airborne" and
+  "on patrol" calls, the last layer so nothing hits
   Israel, and the end when the jet stops on the ground or is lost. Its debrief (the goal: nothing through the sector;
   kills by type and by whom, the ballistic missiles by layer, the flight landed, the time in a zone) is logged in the
   pilot log, the prologue counts as flown and day 1 is next; a quit from the pause menu is not flown. A raid needs an

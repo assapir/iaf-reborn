@@ -3029,13 +3029,16 @@ file names a source).
 
 ### 28.2 The calls
 
-The AWACS (Eitam) speaks; the words are ../modern-iaf/docs/research/radio-terms.md's ninth search, the clips
-`RAID_*` and their particles in `modern-iaf/data/sounds/voices.json`.
+The AWACS (Eitam) speaks, and the player's pilot makes two calls of their own in the pilot's voice; the words are
+../modern-iaf/docs/research/radio-terms.md's ninth search, the clips `RAID_*` and their particles in
+`modern-iaf/data/sounds/voices.json`.
 
 | when | call |
 |---|---|
 | the start | "Kidon 1, scramble. Patrol east of the Dead Sea, bearing …, … miles, eighteen thousand." |
 | still on the ground 3 minutes in | "Kidon 1, scramble, scramble." |
+| the lift-off (the pilot) | "Kidon 1, airborne." |
+| first within 30 km of the station, airborne (the pilot; twice the CAP orbit's radius, inferred) | "Kidon 1, on patrol." |
 | a minute after the lift-off, a group in the air | the picture: "Kidon 1, N groups" |
 | each group, again every 4 minutes while it flies | "Kidon 1, group, bearing …, … miles, low, hot, hostile, drones, free to engage" (aspect hot / flank / beam / drag) |
 | the south group | "Kidon 1, three drones from the south, over the Gulf of Eilat, heading north, element three-four, intercept, bearing …, … miles, free to engage"; the element hunts round its route's second point (`Flight::awacs_free`, at any distance from the lead) |

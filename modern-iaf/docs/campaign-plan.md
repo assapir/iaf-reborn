@@ -1029,8 +1029,7 @@ fires at it about 55 km up and brings it down at about 11 km (`crates/iaf-ai/tes
 beat for a show time 3 s either side). David's Sling is fired at a ballistic missile up to 55 km high so that the
 Stunner meets it under its 15 km ceiling (§15.1); the battery stands 10 km north of Nevatim. **Not
 started:** the zones drawn on the briefing map, the DED and
-the moving map; an AI-led flight's own CAP orbit (the player leads the prologue's flight); the pilot's own "airborne"
-and "on patrol" calls.
+the moving map; an AI-led flight's own CAP orbit (the player leads the prologue's flight).
 
 ### 13.4 From the prologue to Epic Fury's day 1
 

@@ -6491,6 +6491,36 @@
       "note": "the player's call to the AWACS, whole (docs/ai.md §24)"
     },
     {
+      "file": "plt_raid_airborne.ogg",
+      "voice": "pilot",
+      "say": "Airborne.",
+      "mode": "helmet",
+      "say_he": "באוויר.",
+      "note": "the prologue's pilot (raid.rs, docs/ai.md §28): the approved script's words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "plt_raid_on_patrol.ogg",
+      "voice": "pilot",
+      "say": "On patrol.",
+      "mode": "helmet",
+      "say_he": "בפטרול.",
+      "note": "the prologue's pilot (raid.rs, docs/ai.md §28): the approved script's words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "plt_raid_kidon1_airborne.ogg",
+      "voice": "pilot",
+      "say": "[Kidon](/kidˈOn/) one, airborne.",
+      "mode": "helmet",
+      "note": "the prologue's pilot's call, whole (raid.rs, docs/ai.md §28)"
+    },
+    {
+      "file": "plt_raid_kidon1_on_patrol.ogg",
+      "voice": "pilot",
+      "say": "[Kidon](/kidˈOn/) one, on patrol.",
+      "mode": "helmet",
+      "note": "the prologue's pilot's call, whole (raid.rs, docs/ai.md §28)"
+    },
+    {
       "file": "plt_eitam_kidon1_judy.ogg",
       "voice": "pilot",
       "say": "Eitam, [Kidon](/kidˈOn/) one, judy.",
@@ -11518,6 +11548,26 @@
       "text": "Eitam, Kidon 1, checking in",
       "text_he": "עיטם, כידון 1, כניסה לרשת"
     },
+    "PLT_AIRBORNE": {
+      "file": "plt_raid_airborne.ogg",
+      "text": "airborne",
+      "text_he": "באוויר"
+    },
+    "PLT_ON_PATROL": {
+      "file": "plt_raid_on_patrol.ogg",
+      "text": "on patrol",
+      "text_he": "בפטרול"
+    },
+    "ALPHA_P+,+PLT_AIRBORNE": {
+      "file": "plt_raid_kidon1_airborne.ogg",
+      "text": "Kidon 1, airborne",
+      "text_he": "כידון 1, באוויר"
+    },
+    "ALPHA_P+,+PLT_ON_PATROL": {
+      "file": "plt_raid_kidon1_on_patrol.ogg",
+      "text": "Kidon 1, on patrol",
+      "text_he": "כידון 1, בפטרול"
+    },
     "REQ_AWX_JUDY": {
       "file": "plt_req_awx_judy.ogg",
       "text": "judy",
@@ -12006,7 +12056,9 @@
     "RAID_BALLISTIC": "AWX_BALLISTIC_WARNING",
     "RAID_BALLISTIC_OVER": "AWX_BALLISTIC_OVER",
     "RAID_ZONE": "%S1 , %S2 , AWX_LEAVE_EAST",
-    "RAID_CLEAN_RTB": "%S1 , AWX_CLEAN , AWX_RTB"
+    "RAID_CLEAN_RTB": "%S1 , AWX_CLEAN , AWX_RTB",
+    "RAID_AIRBORNE": "%S1 , PLT_AIRBORNE",
+    "RAID_ON_PATROL": "%S1 , PLT_ON_PATROL"
   },
   "he": {
     "engine": "BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS, git 91b1789): code and weights MIT, the RenikudPlus G2P Apache-2.0, the voices CC BY 4.0 (LibriTTS-R speakers), the vocoder OpenRAIL-M (modern-iaf/docs/research/hebrew-voices.md §4)",

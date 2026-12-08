@@ -42,6 +42,9 @@ const ZONE_AGAIN_S: f64 = 60.0;
 /// The element goes back to the patrol when the player is this near the south group and nearer than #3 (m; the
 /// split's area, `flight::SAME_AREA_M`).
 const BACK_M: f64 = crate::flight::SAME_AREA_M;
+/// The player's "on patrol" call within this of the station (m; inferred: where the CAP orbit's steer point leaves
+/// the station for the circle, `fighter::cap_point`).
+const ON_STATION_M: f64 = 2.0 * crate::fighter::CAP_R;
 
 /// What a threat is, for the goal, the last layer and the calls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -269,6 +272,7 @@ pub struct Raid {
     last_t: f64,
     launched: Vec<usize>,
     airborne_at: Option<f64>,
+    said_on_patrol: bool,
     stopped_at: Option<f64>,
     lost_at: Option<f64>,
     said_scramble_again: bool,
@@ -331,6 +335,7 @@ impl Raid {
             last_t: 0.0,
             launched: vec![0; n],
             airborne_at: None,
+            said_on_patrol: false,
             stopped_at: None,
             lost_at: None,
             said_scramble_again: false,
@@ -378,8 +383,21 @@ impl Raid {
             let [b, m] = bra(f.player, self.plan.station);
             out.push(Action::Say { template: "RAID_SCRAMBLE", args: vec![cs.clone(), b, m] });
         }
+        // The player's own calls (the pilot's voice: the callsign particle _P): airborne at the lift-off, on patrol
+        // on first reaching the station.
+        let pilot = format!("{}_P", cs.strip_suffix("_r").unwrap_or(&cs));
         if !f.on_ground && self.airborne_at.is_none() {
             self.airborne_at = Some(t);
+            out.push(Action::Say { template: "RAID_AIRBORNE", args: vec![pilot.clone()] });
+        }
+        if self.airborne_at.is_some()
+            && !self.said_on_patrol
+            && flat(f.player, self.plan.station) < ON_STATION_M
+            && t - self.last_call >= GAP_S
+        {
+            self.said_on_patrol = true;
+            self.last_call = t;
+            out.push(Action::Say { template: "RAID_ON_PATROL", args: vec![pilot] });
         }
         if self.airborne_at.is_none() && t >= SCRAMBLE_AGAIN_S && !self.said_scramble_again {
             self.said_scramble_again = true;
@@ -711,6 +729,21 @@ mod tests {
     }
 
     #[test]
+    fn the_pilot_calls_airborne_once_and_on_patrol_at_the_station() {
+        let mut r = Raid::new(plan(), "Alpha_r");
+        let home = Vec3::new(-50.0 * KM, 0.0, 400.0);
+        let a = r.step(&Facts { on_ground: true, ..facts(0.0, home, vec![]) });
+        assert!(!says(&a, "RAID_AIRBORNE"), "on the runway");
+        let a = r.step(&facts(30.0, home + Vec3::new(0.0, 0.0, 200.0), vec![]));
+        assert!(says(&a, "RAID_AIRBORNE") && !says(&a, "RAID_ON_PATROL"), "{a:?}");
+        assert!(!says(&r.step(&facts(40.0, Vec3::new(0.0, 0.0, 5000.0), vec![])), "RAID_AIRBORNE"), "once");
+        let near = r.plan.station + Vec3::new(10.0 * KM, 0.0, 5500.0);
+        let a = r.step(&facts(300.0, near, vec![]));
+        assert!(a.contains(&Action::Say { template: "RAID_ON_PATROL", args: vec!["Alpha_P".into()] }), "{a:?}");
+        assert!(!says(&r.step(&facts(400.0, near, vec![])), "RAID_ON_PATROL"), "once");
+    }
+
+    #[test]
     fn the_border_splits_inside_from_outside() {
         let mut p = plan();
         p.border = vec![Vec3::new(0.0, 10.0, 0.0), Vec3::new(-10.0, -10.0, 0.0)];
@@ -739,7 +772,9 @@ mod tests {
         let east = |x: f64| {
             vec![(0, Seen::Flying(Vec3::new(x, 0.0, 300.0))), (1, Seen::Flying(Vec3::new(x + KM, 0.0, 300.0)))]
         };
-        r.step(&facts(1010.0, air, east(90.0 * KM)));
+        let a = r.step(&facts(1010.0, air, east(90.0 * KM)));
+        assert!(a.contains(&Action::Say { template: "RAID_AIRBORNE", args: vec!["Alpha_P".into()] }), "{a:?}");
+        assert!(!says(&a, "RAID_ON_PATROL"), "60 km from the station");
         let a = r.step(&facts(1031.0, air, east(85.0 * KM)));
         assert!(a.contains(&Action::Salvo { wave: 1 }), "the south wave at 30 s");
         let a = r.step(&facts(1075.0, air, east(80.0 * KM)));
