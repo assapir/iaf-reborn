@@ -34,6 +34,9 @@ var _seq := 0
 var entities := {}
 ## Counts the units' state and visibility changes (player_weapons.gd keeps its unit list while it stays).
 var unit_serial := 0
+## The units kept in Rust (IafEntities, modern-iaf/docs/campaign-plan.md §16.6): read whole on a `unit_serial` change,
+## their places pushed by the writers (`moved`) in between. The weapons, the radar, the RWR and I-mode read it.
+var store = ClassDB.instantiate("IafEntities")
 var _player := {}
 var events := {}  # "<file index>:<event id>" -> {debrief, audio, left, actions, conds, counter}
 ## Mission counters (§3.1): id -> value, all 0 at load; ids 1..max counter id any event names.
@@ -267,6 +270,7 @@ static func player_start(id: int, wanted := 0) -> Variant:
 ## -1 = the default flight's leader.
 func setup(host_node: Node, mission_files: Array, bdb: Dictionary, player_id := -1) -> void:
 	host = host_node
+	store.attach(self)
 	if player_id < 0 and not mission_files.is_empty():
 		player_id = int(player_flight(mission_files[0]).get("entity", {}).get("0x1e", -1))
 	for a in bdb.get("audio", {}).get("items", []):
@@ -435,6 +439,7 @@ func _process(delta: float) -> void:
 			var was: Vector3 = ent.world
 			_move_on_path(ent)
 			ent.vel = (ent.world - was) / delta if delta > 0.0 else Vector3.ZERO
+			moved(ent)
 		if ent.fall != null:
 			_fall_update(ent)
 	while not _timers.is_empty() and _timers[0][0] <= now:
@@ -589,6 +594,7 @@ func _aim_tick(ent: Dictionary, target: Dictionary, field: String, raise: bool, 
 		var bearing := rad_to_deg(atan2(d.x, d.y))
 		if field == "":
 			ent.heading = bearing
+			moved(ent)
 		else:
 			ent.parts[field] = wrapf(float(ent.heading) - bearing, -180.0, 180.0)  # +θ about the hinge turns left
 	host.mission_entity_parts(ent)
@@ -700,6 +706,12 @@ func _left_tick(ent: Dictionary) -> void:
 		fire_event(ent.file, int(_slot(ent, 4).get("0x33e", 0)))
 	else:
 		_after(RADIUS_PERIOD, _left_tick.bind(ent))
+
+
+## A writer's push: every writer of a unit's world, alt, vel or heading calls it after the write, so the store
+## (IafEntities) keeps the unit's place without reading the records.
+func moved(ent: Dictionary) -> void:
+	store.moved(ent.key, ent.world, ent.get("alt"), ent.get("vel"), float(ent.get("heading", 0.0)))
 
 
 ## A unit's current position (world X, Y, altitude): the player's jet, else the unit's position with

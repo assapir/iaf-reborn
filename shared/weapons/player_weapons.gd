@@ -177,8 +177,9 @@ var now := 0.0
 var _units_at := 0.0
 ## [[the runtime's unit serial, entity count], the list] while `update` runs, else null (`_units`).
 var _units_memo = null
-## The mission's units kept in Rust (IafEntities): `_units` refreshes it, the radar reads it.
-var _store = ClassDB.instantiate("IafEntities")
+## The mission's units kept in Rust (the runtime's IafEntities, mission_runtime.gd `store`): `_units` refreshes it,
+## the radar and the RWR read it.
+var _store = null
 ## IAF_ENT_CHECK=1 (tests): each list from the store is checked against the one read from the records directly.
 var _ent_check := OS.get_environment("IAF_ENT_CHECK") == "1"
 ## `_unit_map`'s list and map.
@@ -347,7 +348,6 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	seeker.set_head(Settings.modern_radar())
 	radar = Radar.new()
 	radar.units = _units
-	radar.store = _store
 	radar.ground = host.mission_ground
 	radar.own = own
 	radar.on_lock = _radar_lock
@@ -607,10 +607,15 @@ func _units() -> Array:
 	if _units_memo != null and _units_memo[0] == memo_key:
 		return _units_memo[1]
 	# Kept in Rust (IafEntities): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
+	if not is_same(_store, rt.store):
+		_store = rt.store
+		radar.store = _store
+		rwr.store = _store
 	_store.refresh(rt.unit_serial, rt.entities, rt.player_entity(), GunRounds.half_span_of)
 	out = _store.units()
 	if _ent_check:
 		_check_units(out, IafRadar.units(rt.entities, rt.player_entity(), GunRounds.half_span_of))
+		_check_emitters(rt)
 	if _units_memo != null:
 		_units_memo = [memo_key, out]
 	return out
@@ -627,6 +632,23 @@ func _check_units(got: Array, want: Array) -> void:
 				print("ENTCHECK MISMATCH %s.%s: %s != %s" % [want[i].key, f, got[i].get(f), want[i].get(f)])
 		if not is_same(got[i].ent, want[i].ent):
 			print("ENTCHECK MISMATCH %s.ent" % want[i].key)
+		if got[i].klass != int(want[i].ent.get("klass", -1)):
+			print("ENTCHECK MISMATCH %s.klass" % want[i].key)
+
+
+## IAF_ENT_CHECK: the store's RWR emitters (and I-mode's aircraft) against the records'.
+func _check_emitters(rt: Node) -> void:
+	for key in rt.entities:
+		var got: Dictionary = _store.emitter_of(key)
+		if not got.has("player") and got != _rwr_unit(key):
+			print("ENTCHECK MISMATCH emitter %s: %s != %s" % [key, got, _rwr_unit(key)])
+	var air := []
+	for e in rt.entities.values():
+		if not e.player and int(e.get("klass", -1)) in [1, 2, 3, 0x1c] and int(e.state) != 5:
+			air.append([e.get("node"), float(e.get("size", 0.0)), int(e.side)])
+	var got_air: Array = _store.aircraft().map(func(a): return [a.node, a.radius, a.side])
+	if got_air != air:
+		print("ENTCHECK MISMATCH aircraft: %d != %d" % [got_air.size(), air.size()])
 
 
 func _me() -> Dictionary:

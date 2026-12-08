@@ -1333,6 +1333,7 @@ func _kin_put(e: Dictionary, k: Kin) -> void:
 	e.alt = w.z
 	e.vel = _wdir(k.f * k.v)
 	e.heading = fposmod(rad_to_deg(atan2(k.f.x, -k.f.z)), 360.0)
+	placed(e)
 	var n: Node3D = e.get("node")
 	if n != null:
 		n.position = k.p

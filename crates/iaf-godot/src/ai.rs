@@ -1006,11 +1006,20 @@ impl IafBallistic {
     /// `step` for every body of `bodies` with its entity of `ents` (ballistic.gd), placed as `_place` did and
     /// terrain_view.gd `mission_entity_moved` with `field_ground`: each entity's world, vel, heading and alt set, its
     /// node moved in one transform write (scene = world less `origin`, the terrain's `world_origin`; pitched and
-    /// turned along its velocity above 1 m/s). [phases (PackedStringArray), glows (PackedVector2Array)].
+    /// turned along its velocity above 1 m/s), and pushed into `store` (the runtime's `IafEntities`; null none).
+    /// [phases (PackedStringArray), glows (PackedVector2Array)].
     #[func]
-    fn step_all(bodies: VarArray, ents: VarArray, dt: f64, ground: Callable, origin: Vector2) -> VarArray {
+    fn step_all(
+        bodies: VarArray,
+        ents: VarArray,
+        dt: f64,
+        ground: Callable,
+        origin: Vector2,
+        mut store: Option<Gd<crate::entities::IafEntities>>,
+    ) -> VarArray {
         let ground = terrain(Some(ground));
-        let k = Keys::new(["world", "vel", "heading", "alt", "node"]);
+        let mut store = store.as_mut().map(|s| s.bind_mut());
+        let k = Keys::new(["world", "vel", "heading", "alt", "node", "key"]);
         let mut phases = PackedStringArray::new();
         let mut glows = PackedVector2Array::new();
         for (b, e) in bodies.iter_shared().zip(ents.iter_shared()) {
@@ -1039,6 +1048,10 @@ impl IafBallistic {
                 pos.y = g as f32;
             }
             e.set(&k.0[3], f64::from(pos.y));
+            if let Some(st) = store.as_mut() {
+                let key = k.get(&e, 5).try_to::<GString>().unwrap_or_default().to_string();
+                st.set_place(&key, w, Some(f64::from(pos.y)), v.to_variant(), heading);
+            }
             let node = k.get(&e, 4);
             if !node.booleanize() {
                 continue;

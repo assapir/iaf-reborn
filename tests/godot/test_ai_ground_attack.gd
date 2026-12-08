@@ -25,6 +25,7 @@ func run() -> void:
 	su.world = tp + Vector3(15000, 0, 0)
 	su.world.z = tp.z + 4500.0
 	su.heading = 270.0
+	placed(su)
 	tv.ai._start(p, settings().assets_dir().path_join("install"), p.plane)
 	su.shield = true  # the player's side fights back (its AI wingman shot the Su-24 down in a trial run)
 	var u = tv.ai.combat.units[su.key]
@@ -103,6 +104,7 @@ func _rockets_and_lgb(tv, su: Dictionary, tgt: Dictionary, u) -> void:
 			continue
 		su.world = tp + Vector3(3000, 0, 800)
 		su.heading = 270.0
+		placed(su)
 		tv.ai._start(su.pilot, settings().assets_dir().path_join("install"), su.pilot.plane)
 		u.stations[0] = {"w": wt, "count": 4}
 		tv.ai.combat._select(u, 0)

@@ -85,7 +85,8 @@ func _step(_delta: float) -> void:
 		flying.map(func(b): return b.ent),
 		dt,
 		host.mission_ground,
-		host.terrain.world_origin
+		host.terrain.world_origin,
+		host.runtime.store
 	)
 	for i in flying.size():
 		var e: Dictionary = flying[i].ent

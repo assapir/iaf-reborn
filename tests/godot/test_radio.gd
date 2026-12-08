@@ -358,8 +358,10 @@ func run() -> void:
 	var pw: Vector3 = tv.player_world()
 	tv.player_world_override = Vector3(pw.x, pw.y, 5000.0)
 	mig.world = Vector3(pw.x + 15.2 * 1854.0, pw.y, 5000.0)
+	placed(mig)
 	mig.known = false
 	mig.heading = 271.0
+	placed(mig)
 	var calls := func(): return tv.radio.said.filter(func(q): return q.template.begins_with("ACFT_FCTRL"))
 	tv.radio.fc = ClassDB.instantiate("IafFlightController")
 	for i in 4:

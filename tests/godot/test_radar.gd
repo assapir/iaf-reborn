@@ -60,12 +60,14 @@ func run() -> void:
 	for e in tv.runtime.entities.values():
 		if e != ent and not e.player:
 			e.visible = false
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	# 20 km ahead, 20° right of the nose, level.
 	var az := deg_to_rad(20.0)
 	var dir: Vector3 = (o.fwd * Vector3(1, 1, 0)).normalized().rotated(Vector3(0, 0, 1), -az)
 	var tp: Vector3 = o.pos + dir * 20000.0
 	ent.world = tp
 	ent.alt = tp.z
+	placed(ent)
 	var t := 1.0
 	w.update(t)
 	check(w.radar.mode == 0, "the radar starts OFF")
@@ -119,6 +121,7 @@ func run() -> void:
 		o = w.own()
 		ent.world = o.pos + (o.fwd * Vector3(1, 1, 0)).normalized() * float(step[0])
 		ent.alt = ent.world.z
+		placed(ent)
 		for i in 4:
 			t += 0.05
 			w.update(t)
@@ -129,12 +132,14 @@ func run() -> void:
 	check(seen[2][2] < 5.0, "mode 1 circle inside the DLZ (%.2f)" % seen[2][2])
 	ent.world = tp
 	ent.alt = tp.z
+	placed(ent)
 	t += 0.05
 	w.update(t)
 	# The lock follows the unit every frame (FUN_0044e370: the target's live position for the HUD box, LCOS, range).
 	var moved := func(d: Vector3) -> Vector3:
 		ent.world += d
 		ent.alt = ent.world.z
+		placed(ent)
 		t += 0.05
 		w.update(t)
 		return ent.world

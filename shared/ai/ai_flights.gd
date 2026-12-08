@@ -281,6 +281,7 @@ func restart_in_air(ent: Dictionary, at: Vector3, heading: float, speed: float) 
 		return null
 	ent.world = at
 	ent.heading = heading
+	runtime.moved(ent)
 	ent["start_speed"] = speed
 	if not _start(p, Settings.own_dir(), p.plane):
 		return null
@@ -426,6 +427,7 @@ func adopt(
 	p._state["position_world"] = host.scene_to_world(p._state.position)
 	ent.world = p._state.position_world
 	ent.heading = float(p._state.heading)
+	_pushed(ent, p)
 	_attach(p, scale, bool(p._state.on_ground))
 	combat.adopt(ent, load)
 
@@ -579,6 +581,7 @@ func flight_in_air(heading: float) -> bool:
 		var n: int = m[0]
 		ent.world = me - fwd * (150.0 * (n - 1)) + right * (150.0 if n % 2 == 1 else -150.0)
 		ent.heading = heading
+		runtime.moved(ent)
 		if not _start(p, Settings.own_dir(), p.plane):
 			return false
 		p.airborne_reported = true
@@ -1104,6 +1107,8 @@ func _radar_lock(ai, n: int, ent: Dictionary, t: Dictionary, locks: Dictionary) 
 func _set_jam(ent: Dictionary, on: bool) -> void:
 	var share := float(Settings.airframe(int(ent.get("type_code", -1))).get("jammer", {}).get("burn_through", 0.0))
 	ent["jam"] = share if on and Settings.modern_ew() else 0.0
+	if ent.get("pilot") is Pilot:
+		_pushed(ent, ent.pilot)
 
 
 ## The air-to-air missile an enemy jet `u` shoots at `t` (combat.gd's stations and DLZ): of those it has left, the one
@@ -1176,7 +1181,15 @@ func _start(p: Pilot, install: String, plane: String) -> bool:
 	p._state = flight.state()
 	p._state["on_ground_start"] = not airborne
 	p._state["position_world"] = w
+	if not p.ent.is_empty():
+		_pushed(p.ent, p)
 	return true
+
+
+## The jet's place, afterburner and jammer pushed into the runtime's store (IafEntities, mission_runtime.gd `moved`).
+func _pushed(ent: Dictionary, p) -> void:
+	runtime.moved(ent)
+	runtime.store.flown(ent.key, p._state, float(ent.get("jam", 0.0)))
 
 
 func _process(delta: float) -> void:
@@ -1221,6 +1234,7 @@ func _fly(delta: float) -> void:
 		ent.alt = ent.world.z
 		ent.heading = float(p._state.heading)
 		ent.vel = Terrain.dir_to_world(p._state.velocity)
+		_pushed(ent, p)
 		if p._state.crashed:
 			runtime.set_damage_level(ent, 5)
 			continue

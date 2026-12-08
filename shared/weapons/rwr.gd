@@ -68,6 +68,12 @@ var intercom := 1.0:
 ## Owner callbacks: unit(key) -> {pos, klass, type, state} or {} (gone); own() -> {pos, yaw};
 ## play(code, sub1) -> Node; stop(Node); now() -> sim seconds.
 var unit: Callable
+## The runtime's units kept in Rust (mission_runtime.gd `store`): the RWR looks its units up there, through `unit` only
+## the player's own entity; null: every unit through `unit`.
+var store = null:
+	set(v):
+		store = v
+		_r.set_store(v)
 var own: Callable
 var play: Callable
 var stop: Callable

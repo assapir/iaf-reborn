@@ -54,6 +54,7 @@ func scenario(jet: int, load: Array, wd: String, hs: String, full: bool) -> void
 	for e in rt.entities.values():
 		if e != mig and e != f15 and not e.player:
 			e.visible = false
+	rt.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	w.nav_key(0)
 	w.select_aa()  # from NAV, ']' enters the selected AA missile
 	_step(w, 1)
@@ -93,6 +94,7 @@ func scenario(jet: int, load: Array, wd: String, hs: String, full: bool) -> void
 	var pilot = tv.ai.pilots.filter(func(p): return p.ent == mig)[0]
 	var far: float = 0.75 * w.seeker.lock_range
 	pilot._state["afterburner"] = 0
+	placed(mig)
 	_put(w, mig, far, 0.0)
 	_step(w, 12)
 	check(
@@ -100,9 +102,11 @@ func scenario(jet: int, load: Array, wd: String, hs: String, full: bool) -> void
 		"%s: %.1f km ahead, no afterburner: no lock, the seek tone" % [tag, far / 1000.0]
 	)
 	pilot._state["afterburner"] = 1
+	placed(mig)
 	_step(w, 12)
 	_check_lock(w, mig, "%s: %.1f km ahead with the afterburner lit" % [tag, far / 1000.0])
 	pilot._state["afterburner"] = 0
+	placed(mig)
 	# 10° off the nose without a radar lock or the helmet view: outside the seeker's 6°.
 	_put(w, mig, 3000.0, 10.0)
 	_step(w, 12)

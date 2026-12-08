@@ -75,6 +75,7 @@ func _step(_delta: float) -> void:
 			if int(e.state) >= 3 and e.has("convoy"):
 				e.erase("convoy")  # hit fatally: the runtime's destruction takes it; the column goes on without it
 				e.vel = Vector3.ZERO
+				host.runtime.moved(e)
 				cv.convoy.down(i)
 		var out: Array = cv.convoy.step(now, dt, host.mission_ground)
 		for i in out.size():

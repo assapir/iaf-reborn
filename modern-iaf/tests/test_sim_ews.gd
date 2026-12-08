@@ -259,6 +259,7 @@ func _cmds() -> void:
 func _aiff(drone: Dictionary) -> void:
 	var side: int = drone.side
 	drone.side = tv.runtime.player_entity().side  # this one a friend for the check
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	_tap(KEY_O)
 	await fly(tv, 0.2)
 	var r: Array = c.ews.get("aiff", [])
@@ -288,6 +289,7 @@ func _aiff(drone: Dictionary) -> void:
 		var want: Vector2 = mfd.bscope(rd, ct[0], nm)
 		check(at.distance_to(want) < 1.5, "R15: the AIFF circle on its contact (%s, %s)" % [at, want])
 	drone.side = side
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 
 
 func _link() -> void:

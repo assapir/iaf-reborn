@@ -84,9 +84,11 @@ func run() -> void:
 	check(not own_search.call(), "no battery's own search while networked")
 
 	net[1].state = 4  # the command post destroyed
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	check(await _until(own_search, 2.0), "without the post the batteries search for themselves")
 	var y0 := [a[0].antenna[0].rotation.y, b[0].antenna[0].rotation.y]
 	net[0].state = 4  # the search radar destroyed
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	await fly(tv, 1.0)
 	y_net = net[0].antenna[0].rotation.y
 	var spun := [turned.call(a[0], y0[0]), turned.call(b[0], y0[1])]

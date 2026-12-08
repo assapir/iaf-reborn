@@ -221,11 +221,13 @@ func run() -> void:
 	var d: Dictionary = drones[0].ent
 	var side: int = d.side
 	d.side = tv.runtime.player_entity().side
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	_key(KEY_O)
 	await fly(tv, 1.2)  # past the SCAN's 1 s blanking: the reply's circle on its contact
 	await mfd_shot("fcr_aiff", 0)
 	await cockpit_shot("fcr_aiff_cockpit")
 	d.side = side
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	await fly(tv, 3.5)
 	tv._press([265, 0, 0])
 	await fly(tv, 1.0)

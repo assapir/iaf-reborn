@@ -155,6 +155,7 @@ func run() -> void:
 	var back: Vector3 = o.pos - (o.fwd * Vector3(1, 1, 0)).normalized() * 8000.0
 	ent.world = back
 	ent.alt = back.z
+	placed(ent)
 	var tt := 1.0
 	w.update(tt)
 	w.rwr.clear()  # the units that picked the player at the start (their selectors lock it, docs/ai.md §13)

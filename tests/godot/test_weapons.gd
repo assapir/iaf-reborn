@@ -282,6 +282,7 @@ func run() -> void:
 	for e in tv.runtime.entities.values():
 		if e != mig2 and not e.player:
 			e.visible = false
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	var before_mass: float = tv.flight.state().mass_kg
 	var aim_station := -1
 	for i in 9:

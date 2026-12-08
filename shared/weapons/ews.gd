@@ -112,7 +112,7 @@ func interrogate(los: bool) -> void:
 	var o: Dictionary = w.own()
 	var targets := []
 	for u in w._units():
-		if int(u.ent.get("klass", -1)) in AIRCRAFT:
+		if u.klass in AIRCRAFT:
 			targets.append({"key": u.key, "pos": u.pos, "answer": 2 if u.hostile else 0})
 	var cur: Vector2 = w.radar.real.get("cursor", Vector2(0.5, 0.5)) if not w.radar.real.is_empty() else Vector2(0.5, 0)
 	var own := {"pos": o.pos, "heading": o.yaw, "pitch": asin(clampf(o.fwd.z, -1.0, 1.0))}
@@ -247,7 +247,7 @@ func link_update(o: Dictionary) -> void:
 	var n := 1
 	var radio = w.host.get("radio")
 	for u in w._units():
-		if not int(u.ent.get("klass", -1)) in AIRCRAFT:
+		if not u.klass in AIRCRAFT:
 			continue
 		var member := 0
 		if not mine.is_empty() and is_same(ai._formation_of(u.ent), mine):

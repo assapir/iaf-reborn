@@ -31,6 +31,7 @@ func run() -> void:
 	)
 	# The target moves: re-aimed within a second.
 	tgt.world += Vector3(3000, 0, 0)
+	placed(tgt)
 	_step(rt, 1.1)
 	d = rt._world_of(tgt) - rt._world_of(t62)
 	want = wrapf(float(t62.heading) - rad_to_deg(atan2(d.x, d.y)), -180.0, 180.0)

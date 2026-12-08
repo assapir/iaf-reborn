@@ -401,3 +401,4 @@ func _place_model() -> void:
 		ent.alt = ent.world.z
 		ent.vel = Vector3(pose.velocity.x, -pose.velocity.z, pose.velocity.y)
 		ent.heading = rad_to_deg(atan2(ent.vel.x, ent.vel.y))
+		host.runtime.moved(ent)

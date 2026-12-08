@@ -140,11 +140,13 @@ func _shot_case(tv, name: String, wid: int, shots: bool) -> void:
 	for e in tv.runtime.entities.values():
 		if e != mig and not e.player:
 			e.visible = false
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	var aim: Vector3 = o.sight.fwd if o.has("sight") else o.fwd  # on the HUD centre's line
 	# The MiGs hold still (the runtime moves them in real time, the test's sim time runs faster).
 	for mg in migs:
 		mg.path = null
 		mg.vel = Vector3.ZERO
+		placed(mg)
 	mig.world = o.pos + aim * 8000.0
 	tv.mission_entity_moved(mig)
 	w.radar_event(0x2b)  # R: the radar on, A-A
@@ -213,6 +215,7 @@ func _shot_case(tv, name: String, wid: int, shots: bool) -> void:
 	# The second missile: Backspace drops the track; a Sparrow flies on unguided, an AMRAAM keeps guiding.
 	var mig2: Dictionary = migs[1]
 	mig2.visible = true
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	mig2.world = o.pos + aim * 8000.0
 	tv.mission_entity_moved(mig2)
 	w.radar_event(0x2b)

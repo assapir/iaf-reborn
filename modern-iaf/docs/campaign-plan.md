@@ -1410,6 +1410,16 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     the before is the previous entry's run, not repeated on the same library).
   - Left open: the PC's gain on the ballistic missiles is nil, so the node write was not what cost there; the
     Iris Xe's per-body cost is not re-profiled.
+- **The writers push into the store** (8 December 2026, same bench and load `BENCH_DRONES=10 BENCH_EMADS=40`, one run
+  each, main against the branch the same day on the same library; behaviour unchanged, `IAF_ENT_CHECK` prints no
+  mismatch; [../../docs/ai.md](../../docs/ai.md) §27.5). The store (`IafEntities`) belongs to the mission runtime and
+  reads the records whole only when a unit comes, goes, shows, hides or changes state; every writer of a unit's place
+  pushes it (the drones, ballistic missiles, convoys, sites, the Eitam, the tanker, paths, falls and the AI jets with
+  their afterburner and jammer). The RWR, the data link, the AIFF and I-mode on the HUD read the store too.
+  - Iris Xe: the picture's CPU 11.91 → 7.69 ms (the hosts 7.87 → 5.17, the weapons' update +4.04 → +2.52), but 26.9
+    and 13.0 interceptors alive on average: the load differs, so part of the drop is the spread between runs.
+  - build PC: the picture's CPU 4.77 → 4.47 ms (the weapons' update +2.41 → +1.78; the hosts 2.36 → 2.69), 9.4 and
+    9.0 interceptors alive on average; two other jobs were building on the PC during both runs.
 - **The prologue's peak, with the Detailed effects on and off** (7 December 2026, the same bench with
   `BENCH_DRONES=10 BENCH_EMADS=40`: 40 drones and 40 Emads, 27–28 interceptors alive on average, one run each; with
   the effects off the smoke is drawn as the original trails):

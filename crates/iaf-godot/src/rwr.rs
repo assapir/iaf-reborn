@@ -1,6 +1,7 @@
 //! `IafRwr`: the RWR (`iaf_avionics::rwr`, docs/rwr.md) for `shared/weapons/rwr.gd`. Every call that needs the world
 //! takes the unit lookup `unit(key) -> {pos, klass, type, state}` ({} gone), the own jet {pos, yaw} and the sim time.
 
+use crate::entities::IafEntities;
 use crate::world::{get, num, vec3, vector3};
 use godot::prelude::*;
 use iaf_avionics::rwr::{Emitter, Launched, Rwr, Shown, Site, World, spo15};
@@ -15,9 +16,24 @@ fn emitter(d: &VarDictionary) -> Option<Emitter> {
     })
 }
 
-/// Runs `f` with the world of `unit` / `own` / `now`.
-fn with_world<R>(unit: &Callable, own: &VarDictionary, now: f64, f: impl FnOnce(&World) -> R) -> R {
-    let lookup = |k: &str| unit.call(&[k.to_variant()]).try_to::<VarDictionary>().ok().and_then(|d| emitter(&d));
+/// Runs `f` with the world of `unit` / `own` / `now`. With a `store` (the runtime's `IafEntities`) the units are
+/// looked up there, `unit` only for the player's own entity.
+fn with_world<R>(
+    unit: &Callable,
+    store: Option<Gd<IafEntities>>,
+    own: &VarDictionary,
+    now: f64,
+    f: impl FnOnce(&World) -> R,
+) -> R {
+    let store = store.map(|mut s| {
+        s.bind_mut().sync();
+        s
+    });
+    let kept = store.as_ref().map(|s| s.bind());
+    let lookup = |k: &str| match kept.as_ref().and_then(|s| s.emitter(k)) {
+        Some(e) => e,
+        None => unit.call(&[k.to_variant()]).try_to::<VarDictionary>().ok().and_then(|d| emitter(&d)),
+    };
     let w = World {
         pos: vec3(get(own, "pos").unwrap_or_default()),
         yaw: num(own, "yaw").unwrap_or_default(),
@@ -31,10 +47,18 @@ fn with_world<R>(unit: &Callable, own: &VarDictionary, now: f64, f: impl FnOnce(
 #[class(init, base = RefCounted)]
 pub struct IafRwr {
     rwr: Rwr,
+    /// The runtime's units (`set_store`); None: every unit through the callers' `unit`.
+    store: Option<Gd<IafEntities>>,
 }
 
 #[godot_api]
 impl IafRwr {
+    /// The units kept in Rust (mission_runtime.gd `store`; null: none).
+    #[func]
+    fn set_store(&mut self, store: Option<Gd<IafEntities>>) {
+        self.store = store;
+    }
+
     #[func]
     fn set_damaged(&mut self, on: bool) {
         self.rwr.damaged = on;
@@ -59,12 +83,12 @@ impl IafRwr {
 
     #[func]
     fn lock(&mut self, key: GString, unit: Callable, own: VarDictionary, now: f64) {
-        with_world(&unit, &own, now, |w| self.rwr.lock(w, &key.to_string()));
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.lock(w, &key.to_string()));
     }
 
     #[func]
     fn unlock(&mut self, key: GString, unit: Callable, own: VarDictionary, now: f64) {
-        with_world(&unit, &own, now, |w| self.rwr.unlock(w, &key.to_string()));
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.unlock(w, &key.to_string()));
     }
 
     /// `missile` {id, pos, decoy, weapon (the weapon's kind, 570 heat missile…; absent 0)} or {}; false when ignored
@@ -77,7 +101,7 @@ impl IafRwr {
             decoy: get(&missile, "decoy").unwrap_or(false),
             weapon: num(&missile, "weapon").unwrap_or_default() as i64,
         });
-        with_world(&unit, &own, now, |w| self.rwr.launch(w, &key.to_string(), m))
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.launch(w, &key.to_string(), m))
     }
 
     /// `id` the missile's (null none); false when ignored.
@@ -94,12 +118,12 @@ impl IafRwr {
 
     #[func]
     fn refresh(&mut self, unit: Callable, own: VarDictionary, now: f64) {
-        with_world(&unit, &own, now, |w| self.rwr.refresh(w));
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.refresh(w));
     }
 
     #[func]
     fn update(&mut self, unit: Callable, own: VarDictionary, now: f64) {
-        with_world(&unit, &own, now, |w| self.rwr.update(w));
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.update(w));
     }
 
     /// Real RWR (`Rwr::search`): `sites` [{key, name, reach}] of the hostile ground units, `terrain` the ground height.
@@ -115,13 +139,13 @@ impl IafRwr {
             })
             .collect();
         let ground = crate::world::terrain(Some(terrain));
-        with_world(&unit, &own, now, |w| self.rwr.search(w, &sites, &ground));
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.search(w, &sites, &ground));
     }
 
     /// The nearest listed emitter's key ("" none).
     #[func]
     fn nearest(&mut self, unit: Callable, own: VarDictionary, now: f64) -> GString {
-        with_world(&unit, &own, now, |w| self.rwr.nearest(w)).as_deref().unwrap_or_default().into()
+        with_world(&unit, self.store.clone(), &own, now, |w| self.rwr.nearest(w)).as_deref().unwrap_or_default().into()
     }
 
     /// WRN_NEW_GUY is due (cleared by the call).

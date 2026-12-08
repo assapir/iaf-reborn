@@ -137,6 +137,16 @@ func start_mission(id: int) -> Node:
 	return tv
 
 
+## A test's own write of a unit's world, alt, vel or heading (an AI jet's flight-model state too), pushed into the
+## runtime's store (IafEntities) as the game's writers push theirs (mission_runtime.gd `moved`).
+func placed(ent: Dictionary) -> void:
+	var rt: Node = current_scene.runtime
+	rt.moved(ent)
+	var p = ent.get("pilot")
+	if p != null and p.get("_state") != null:  # an AI jet: its flight model's state (the afterburner) and jammer too
+		rt.store.flown(ent.key, p._state, float(ent.get("jam", 0.0)))
+
+
 ## Records the mission's fired events (ids, in order) and the subtitles shown (mission_runtime.gd).
 func record_mission(tv: Node) -> Dictionary:
 	var rec := {"events": [], "subtitles": []}
@@ -460,6 +470,7 @@ func _ground_unit(tv) -> Dictionary:
 				if f != e and not f.player:
 					f.visible = false
 			e.visible = true
+			tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 			return e
 	return {}
 
@@ -512,4 +523,5 @@ func _radar_units(tv, n: int) -> Array:
 			e.visible = false
 	for e in out:
 		e.visible = true
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	return out

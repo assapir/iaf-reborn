@@ -71,8 +71,10 @@ func run() -> void:
 	put.call(enemy, -15500.0, 100.0, 0.0)
 	check(scan.call().size() == 2, "inside √3 · (9270 + R) m (beyond 5 NM): a mark")
 	enemy.state = 5
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	check(scan.call().size() == 1, "a destroyed aircraft gets no mark")
 	enemy.state = 1
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	enemy.node.visible = false
 	check(scan.call().size() == 1, "a hidden aircraft (not drawn) gets no mark")
 	enemy.node.visible = true

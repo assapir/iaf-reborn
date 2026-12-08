@@ -329,7 +329,9 @@ func _tick(s: Dictionary, now: float) -> void:
 		# The RWR's search list takes a radar only while it radiates (player_weapons.gd _rwr_search).
 		e.radiating = (s.parts[i].search and out.search) or (s.parts[i].track and out.track)
 		var p: Vector3 = out.parts[i]
-		e.vel = Vector3.ZERO
+		if e.get("vel") != Vector3.ZERO:
+			e.vel = Vector3.ZERO
+			host.runtime.moved(e)
 		if alive[i] and Vector2(p.x, p.y).distance_to(Vector2(e.world.x, e.world.y)) > 0.01:
 			e.vel = (p - e.world) / TICK
 			e.world = p

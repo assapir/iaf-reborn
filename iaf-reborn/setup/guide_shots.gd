@@ -437,6 +437,7 @@ func _put(p: Dictionary) -> void:
 		for ent in tv.runtime.entities.values():
 			if ent != target and not ent.player:
 				ent.visible = false
+		tv.runtime.unit_serial += 1  # units hidden: the store (IafEntities) reads them again
 	elif p.get("ground_unit", false):
 		target = _ground_unit(tv)
 		if not target.is_empty():

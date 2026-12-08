@@ -79,11 +79,13 @@ func _place_ahead(tv, shooter: Dictionary, target: Dictionary) -> void:
 		shooter.world = tv.runtime._world_of(shooter) + Vector3(0, 0, 300)
 		tv.mission_entity_moved(shooter)
 		shooter.alt = shooter.world.z
+		placed(shooter)
 	target.path = null
 	target.world = tv.runtime._world_of(shooter) + Vector3(sin(h), cos(h), 0) * 1500.0 + Vector3(0, 0, 20)
 	target["airborne_class"] = true  # keep it at that height (mission_entity_moved snaps ground units)
 	tv.mission_entity_moved(target)
 	target.alt = target.world.z
+	placed(target)
 
 
 ## Op 1 Launch at location: 215's Scud fires its rocket (560) at (447090, 620870, 10000), 10 km up.

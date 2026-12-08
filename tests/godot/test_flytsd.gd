@@ -204,8 +204,10 @@ func run() -> void:
 	await frames(2)
 	check(tv.fe_overlay == null, "BACK returns to the flight")
 	b0.state = 4  # Bravo's leader is down
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	var mw: Vector3 = moved.world
 	moved.world = mw + Vector3(20000, 0, 0)
+	tv.runtime.moved(moved)  # its place pushed into the store (IafEntities)
 	fe = await open_tsd(tv)
 	tsd = fe.tsd
 	var mu: Array = tsd.units.filter(func(u): return u.key == moved.key)
@@ -213,6 +215,7 @@ func run() -> void:
 		mu.size() == 1 and mu[0].pos.distance_to(tsd.world_to_map(mw.x + 20000, mw.y)) < 0.001, "a unit's live position"
 	)
 	moved.world = mw
+	tv.runtime.moved(moved)  # its place pushed into the store (IafEntities)
 	check(tsd.units.filter(func(u): return u.key == b0.key).is_empty(), "a downed jet leaves the map")
 	check(
 		(
@@ -306,6 +309,7 @@ func run() -> void:
 
 	# --- a whole formation down: off the map, its button disabled (EN 3.3) ---
 	b1.state = 4
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	fe = await open_tsd(tv)
 	tsd = fe.tsd
 	check(

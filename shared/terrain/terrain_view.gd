@@ -1516,6 +1516,7 @@ func player_world() -> Vector3:
 func mission_entity_moved(ent: Dictionary) -> void:
 	var node: Node3D = ent.node
 	if node == null:
+		runtime.moved(ent)
 		return
 	var w: Vector3 = ent.world
 	var pos := world_to_scene(w)
@@ -1526,6 +1527,7 @@ func mission_entity_moved(ent: Dictionary) -> void:
 		pos.y = ground
 	node.position = pos
 	ent["alt"] = pos.y  # the altitude the unit stands at (blast distances, reached checks)
+	runtime.moved(ent)
 	if ent.get("path") != null:
 		node.rotation.y = -deg_to_rad(float(ent.heading))  # along its path (mission_runtime.gd _move_on_path)
 	if ent.has("angles"):
@@ -3963,6 +3965,7 @@ func _derelict_update(delta: float) -> void:
 	ent.alt = ent.world.z
 	ent.heading = float(st.heading)
 	ent.vel = Terrain.dir_to_world(st.velocity)
+	runtime.moved(ent)
 	if st.crashed:
 		_derelict = {}
 		runtime.set_damage_level(ent, DamageModel.EXPLODED)
@@ -4198,18 +4201,13 @@ func _imode_update() -> void:
 		return
 	var me: Dictionary = runtime.player_entity()
 	var list := []
-	for ent in runtime.entities.values():
-		var n = ent.get("node")
-		if ent.player or not int(ent.get("klass", -1)) in [1, 2, 3, 0x1c] or int(ent.state) == 5:
-			continue
+	# The aircraft from the runtime's store (IafEntities): of class 1, 2, 3, 0x1c, not exploded, not the player's.
+	for a in runtime.store.aircraft():
+		var n = a.node
 		if not (n is Node3D) or not is_instance_valid(n) or not n.is_visible_in_tree():
 			continue
 		list.append(
-			{
-				"pos": n.global_position,
-				"radius": float(ent.get("size", 0.0)),
-				"friend": not me.is_empty() and int(ent.side) == int(me.side)
-			}
+			{"pos": n.global_position, "radius": a.radius, "friend": not me.is_empty() and a.side == int(me.side)}
 		)
 	var b := cam.global_basis
 	var view := {

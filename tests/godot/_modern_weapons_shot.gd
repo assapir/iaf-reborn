@@ -76,6 +76,7 @@ func _aim9x(tv, w) -> void:
 	mig.alt = p.z
 	mig.vel = Vector3.ZERO
 	mig.visible = true
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	tv.mission_entity_moved(mig)
 	var t := 1.0
 	w.nav_key(0)
@@ -112,6 +113,7 @@ func _place_mig(tv, w, bearing: float, dist: float) -> Dictionary:
 	mig.alt = p.z
 	mig.vel = Vector3.ZERO
 	mig.visible = true
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	tv.mission_entity_moved(mig)
 	return mig
 

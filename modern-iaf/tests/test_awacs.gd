@@ -162,6 +162,7 @@ func _eitam(tv: Node) -> void:
 		await fly(tv, 5.0)
 		check(not hostiles.call().is_empty(), "Eitam: the MiGs on the data link")
 	ent.state = 3
+	tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 	await fly(tv, 1.0)
 	check(not r.awacs.in_service(), "Eitam down: no service")
 	var sim: Node = tv.addon
