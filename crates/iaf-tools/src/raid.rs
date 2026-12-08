@@ -196,7 +196,7 @@ pub fn plan(c: &Value) -> Plan {
             id: s(&w["id"]),
             at_s: w["at_s"].as_f64().unwrap_or(0.0),
             unit: s(&w["unit"]),
-            count: w["count"].as_u64().unwrap_or(0) as u32,
+            count: whole(&w["count"]),
             interval_s: w["interval_s"].as_f64().unwrap_or(0.0),
             route: pts(&w["route"]),
             aims: pts(&w["aims"]),
@@ -207,7 +207,7 @@ pub fn plan(c: &Value) -> Plan {
             south: w["south"].as_bool().unwrap_or(false),
             layer: s(&w["layer"]),
             allies: w["allies"].as_bool().unwrap_or(false),
-            live: w["live"].as_u64().unwrap_or(0) as u32,
+            live: whole(&w["live"]),
             down_m: w["down_m"].as_f64().unwrap_or(0.0),
         })
         .collect();
@@ -235,6 +235,12 @@ pub fn plan(c: &Value) -> Plan {
         last_layer_m: c["last_layer_m"].as_f64().unwrap_or(5_000.0),
         last_layer_alt_m: c["last_layer_alt_m"].as_f64().unwrap_or(3_000.0),
     }
+}
+
+/// A count read from the compiled raid. Godot hands the plan back with every number a float (`JSON.stringify` writes
+/// 20 as 20.0), so a whole number is read from either form.
+fn whole(v: &Value) -> u32 {
+    v.as_f64().unwrap_or(0.0).max(0.0) as u32
 }
 
 fn label(en: &str, he: &str) -> Value {
@@ -395,6 +401,12 @@ mod tests {
         let w = &p.waves[2];
         assert!(w.allies && w.count == 40 && w.live == 6 && w.down_m == 50000.0, "{w:?}");
         assert_eq!(p.waves[0].live, 2, "a sector wave flies its count");
+        // As Godot hands it back (raid.gd: JSON.stringify writes every number as a float).
+        let mut c = compile(&r, "t").unwrap();
+        c["waves"][2]["count"] = json!(40.0);
+        c["waves"][2]["live"] = json!(6.0);
+        let w = &plan(&c).waves[2];
+        assert!(w.count == 40 && w.live == 6, "{w:?}");
         // The allies' ballistic share: a count, nothing flies.
         let mut b = r.clone();
         b["waves"].as_array_mut().unwrap().push(json!({"id": "A5", "at_s": 0, "unit": "EMAD", "count": 7,
@@ -404,6 +416,31 @@ mod tests {
         // 150 km along the route is west of the border.
         r["waves"][2]["down_m"] = json!(150000);
         assert!(compile(&r, "t").unwrap_err().to_string().contains("east of the border"));
+    }
+
+    /// Every number a float, as Godot's JSON gives it back (raid.gd hands the compiled raid to IafRaid through
+    /// `JSON.stringify`, which writes 20 as 20.0).
+    fn as_godot(v: &Value) -> Value {
+        match v {
+            Value::Number(n) => json!(n.as_f64().unwrap()),
+            Value::Array(a) => Value::Array(a.iter().map(as_godot).collect()),
+            Value::Object(o) => Value::Object(o.iter().map(|(k, v)| (k.clone(), as_godot(v))).collect()),
+            v => v.clone(),
+        }
+    }
+
+    #[test]
+    fn the_prologue_reads_back_as_the_game_hands_it() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/data/missions/great_drone_night.json");
+        let m: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let c = compile(&m["raid"], "great_drone_night").unwrap();
+        let (ours, game) = (plan(&c), plan(&as_godot(&c)));
+        assert_eq!(ours.waves.len(), game.waves.len());
+        for (a, b) in ours.waves.iter().zip(&game.waves) {
+            assert!(a.count == b.count && a.live == b.live && a.aims.len() == b.aims.len(), "{a:?} / {b:?}");
+            assert!(b.count > 0, "wave {}: no threats", b.id);
+        }
+        assert!(game.waves.iter().any(|w| w.allies && w.live > 0), "the allies' live threats");
     }
 
     #[test]
