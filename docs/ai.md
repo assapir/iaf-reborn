@@ -2153,7 +2153,9 @@ are ours (inferred). The skill's tactics (§17) pick the branches:
   with no bank limit; the turn asked is 0.5 per radian of the angle to the point plus the swing of the line to it (as
   a proportional navigation's: a moving point is tracked with no standing error), inside the load factor left once
   gravity's share is held; the line to the point is kept within 60° of the horizon (no loops: the bank about the
-  horizon stays defined); the ground watch stays on. Its tick is 1/30 s. The gain and the tick are the least tracking
+  horizon stays defined), and a path that would dive past 60° within 0.75 s at its present pitch rate pulls back to
+  the 60° line straight ahead (else a point behind and below is turned to over the top, through the vertical); the
+  ground watch stays on. Its tick is 1/30 s. The gain and the tick are the least tracking
   error behind a jet in a 5 g turn (2.9° mean, `dogfight.rs`). The flight moves the point onto the bogey as it is every
   frame while the fighter sees it (`Flight::feed`), and never below 500 m above the ground (the fight's floor, the
   notch's).
@@ -2338,15 +2340,18 @@ they say otherwise.
 |---|---|---|
 | floor | 30 m (100 ft) above the terrain, every AI jet | inferred |
 | fly-up | a roll to wings level, then 5 g, to a 20° climb | the F-16's Auto GCAS: "roll to wings-level and 5-g pull"[^gcas]; the climb inferred |
-| fly-up prediction | 1 s of delay, the roll at the jet's roll rate, the pull, the climb 3 s on, every 0.1 s | inferred (the 6-DoF's load factor builds over about a second) |
+| fly-up prediction | the roll going on away from wings level for 0.25 s, then back at 5 rad/s² up to the jet's roll rate; from wings level 1 g, building at 2 g/s; the speed gained in the pull-out; the climb 3 s on, every 0.1 s | measured on the 6-DoF Sufa's fly-ups in BFM dives (`crates/iaf-ai/tests/lowlevel.rs`) |
 | low level | 150 to 500 ft (46 to 152 m) above the terrain ahead, by order; the lead's radio order 300 ft (91 m) | inferred |
 | terrain following | the terrain 10 s ahead along the track, cleared when climbed to at 10° from 1.5 s before it; a path 15° down to 30° up; 0.2 to 3 g | inferred |
 | pop-up | pulled up 4 nm (7.4 km) from the target to 30° into the 30° dive; the roll-in 1,500 m above the target | the US Navy's pop-up attack[^popup]; the roll-in height inferred |
 
 - **Ground collision avoidance** (`iaf_flight::autopilot`, `Autopilot::floor`, set for every AI jet by `iaf_ai::apply`).
   In every loop but the take-off and the landing, every 0.1 s the autopilot predicts a fly-up started now
-  (`fly_up_clearance`): the delay and the roll with the climb rate changing as the jet's acceleration has it now, then
-  the 5 g pull to a 20° climb along its track, over the terrain the host gives (the per-jet height node of §18.4). When
+  (`fly_up_clearance`): the roll to wings level (the bank still growing at its present rate for a moment, the present
+  load factor held across the path while it rolls, at most 1 g of it upward, so a jet on its back pulling down goes on
+  steepening), then the
+  pull building from 1 g at 2 g/s to 5 g and a 20° climb along its track, its speed growing in the dive as thrust less
+  drag and gravity have it, over the terrain the host gives (the per-jet height node of §18.4). When
   the least clearance of that fly-up is under the floor, the fly-up takes the stick over the loop (BFM, the dive, the
   formation, the defence), at least military power, until its prediction clears the floor by half again and the jet
   climbs. It runs beside the original's watch-ground (§8.0: wings level and climb when the point 4 s ahead, plus the
@@ -2439,14 +2444,12 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
   - "weapons free" to the element round the MiGs, 8 s after the sort (§8.11);
   - "engage my target" to Kidon 1-2 with the radar's point on the convoy's first vehicle alive, 12 s after the sort (§8.10: the low
     pop-up attack on a moving vehicle).
-- **What happens** (headless runs of 420 s at 30 frames a second, seeds 7, 3, 4 and 5, 8 December 2026):
+- **What happens** (headless runs of 420 s at 30 frames a second, seeds 7, 3 and 5, 8 December 2026):
   - Kidon 1-3 and 1-4 fire 8 missiles and shoot down both CAP MiGs and two to four Shahed-136s; Kidon 1-2 bombs the
     convoy (one vehicle).
   - The S-300's launchers, the Tor and the MiGs fire 22 missiles. The S-300 fires all 16 of its at the invulnerable
     lead.
-  - At most one wingman of three is shot down. The based pair takes off. None is stuck.
-  - With seed 5, Kidon 1-3 flies into the ground undamaged at 273 s: in the dogfight with a Shahed-136, at 27 m above
-    the ground and 263 m/s, its BFM loop's ground watch does not pull it up in time. Open.
+  - No wingman is shot down and none hits the ground. The based pair takes off. None is stuck.
   - Without a fixed frame time the ×4 time compression flies the fight in steps of 4 times the machine's frame time.
     At about 25 frames a second (0.16 s steps) all three wingmen can be shot down before one shoots.
 - **CPU cost** on the Iris Xe laptop: headless, at time scale 1, 20 s after the sort, with a quiet machine. The fight

@@ -316,20 +316,28 @@ const BFM_SWING: f64 = 1.0;
 /// fast; inferred).
 const BFM_BRAKE_MS: f32 = 25.0;
 const BFM_STEEP: f64 = 60.0;
+/// The BFM loop's look ahead at its path's pitch (s): a path that would dive past [`BFM_STEEP`] this soon pulls back
+/// to it (inferred: the 6-DoF builds its pull over about a second).
+const BFM_STEEP_LEAD_S: f32 = 0.75;
 
 /// Ours, the AI jets' ground collision avoidance (Modern IAF's, [`Autopilot::floor`], docs/ai.md §20): the fly-up rolls
 /// wings level and pulls this load factor (the F-16's Auto GCAS: a roll to wings level, then a 5 g pull[^gcas]), to a
 /// climb of [`FLY_UP_DEG`] (inferred), held until the predicted fly-up clears the floor by half again and the jet
-/// climbs. The prediction: [`FLY_UP_LAG_S`] of delay (inferred: the 6-DoF's load factor builds over about a second)
-/// and the roll at the jet's roll rate, the climb rate changing as its acceleration has it now, then the pull, then
-/// the climb [`FLY_UP_LOOK_S`] on (inferred), in steps of [`FLY_UP_STEP_S`], at most every [`FLY_UP_CHECK_S`] (the
-/// host's terrain is a script call).
+/// climbs. The prediction, measured against the 6-DoF Sufa's own fly-ups in BFM dives
+/// (`crates/iaf-ai/tests/lowlevel.rs`): the roll still going on away from wings level for [`FLY_UP_REACT_S`], then back
+/// at [`FLY_UP_ROLL_ACC`] rad/s² up to the jet's roll rate, the present load factor held across the path meanwhile, at
+/// most 1 g of it upward (pulling the nose down while the jet is still past 90°); from wings level 1 g, building at
+/// [`FLY_UP_ONSET`] g/s to the fly-up's; the speed changing by the present thrust less drag and gravity's share along
+/// the path; then the climb [`FLY_UP_LOOK_S`] on (inferred), in steps of [`FLY_UP_STEP_S`], at most every
+/// [`FLY_UP_CHECK_S`] (the host's terrain is a script call).
 ///
 /// [^gcas]: NASA / AFRL, "Automatic Ground Collision Avoidance System" briefing (ntrs.nasa.gov 20090035618): the
 ///     maneuver phase is a roll to wings level and a 5 g pull.
 pub const FLY_UP_G: f32 = 5.0;
 const FLY_UP_DEG: f64 = 20.0;
-const FLY_UP_LAG_S: f64 = 1.0;
+const FLY_UP_ONSET: f64 = 2.0;
+const FLY_UP_ROLL_ACC: f64 = 5.0;
+const FLY_UP_REACT_S: f64 = 0.25;
 const FLY_UP_LOOK_S: f64 = 3.0;
 const FLY_UP_STEP_S: f64 = 0.25;
 const FLY_UP_CHECK_S: f64 = 0.1;
@@ -356,23 +364,43 @@ fn track(v: &ApView) -> Vec3 {
 /// jet's present track.
 pub fn fly_up_clearance(v: &ApView, ground: Ground, n: f64) -> f64 {
     let g = G as f64;
-    let speed = (v.speed as f64).max(50.0);
+    let mut speed = (v.speed as f64).max(50.0);
     let th = track(v);
-    let mut gam = 0.0;
-    let t_roll = FLY_UP_LAG_S + (v.att.roll as f64).abs() / (v.max_roll_rate as f64).max(0.5);
+    let mut gam = (v.vel[2] / speed).clamp(-1.0, 1.0).asin();
+    // The load factor now (the lift's share across the flight path), and thrust less drag along it.
+    let dir = v.vel.try_normalize().unwrap_or(th);
+    let lift = v.acc + Vec3::UP * g;
+    let held = (lift - dir * lift.dot(dir)).length() / g;
+    let excess = lift.dot(dir);
+    // The bank off wings level and its rate away from it.
+    let roll = v.att.roll as f64;
+    let (mut bank, mut away) = (roll.abs(), v.rates[1] as f64 * roll.signum());
+    let rate = (v.max_roll_rate as f64).max(0.5);
+    let mut load: Option<f64> = None;
     let up = FLY_UP_DEG.to_radians();
     let (mut s, mut h, mut t, mut end) = (0.0, v.pos[2], 0.0, f64::INFINITY);
     let mut low = h - ground(v.pos[0], v.pos[1]) as f64;
     while t < end && t < 30.0 {
-        if t < t_roll {
-            // The delay and the roll: the climb rate goes on changing as the jet's acceleration has it now.
-            gam = ((v.vel[2] + v.acc[2] * t) / speed).clamp(-1.0, 1.0).asin();
-        } else if gam < up {
-            gam = (gam + g * (n - gam.cos()) / speed * FLY_UP_STEP_S).min(up);
+        if t >= FLY_UP_REACT_S {
+            away = (away - FLY_UP_ROLL_ACC * FLY_UP_STEP_S).max(-rate);
+        }
+        bank = (bank + away * FLY_UP_STEP_S).max(0.0);
+        bank = bank.min(std::f64::consts::TAU - bank);
+        let lift_up = match load.as_mut() {
+            Some(l) => {
+                *l = (*l + FLY_UP_ONSET * FLY_UP_STEP_S).min(n);
+                *l
+            }
+            None if bank == 0.0 => *load.insert(1.0),
+            None => (held * bank.cos()).min(1.0),
+        };
+        if gam < up {
+            gam = (gam + g * (lift_up - gam.cos()) / speed * FLY_UP_STEP_S).min(up);
         }
         if gam >= up && end.is_infinite() {
             end = t + FLY_UP_LOOK_S;
         }
+        speed = (speed + (excess - g * gam.sin()) * FLY_UP_STEP_S).max(50.0);
         s += speed * gam.cos() * FLY_UP_STEP_S;
         h += speed * gam.sin() * FLY_UP_STEP_S;
         t += FLY_UP_STEP_S;
@@ -3239,7 +3267,13 @@ impl Autopilot {
         };
         let g = G as f64;
         let t = v.vel.try_normalize().unwrap_or(Vec3::NORTH);
-        let d = steep_cut((s.to - v.pos).try_normalize().unwrap_or(t));
+        let mut d = steep_cut((s.to - v.pos).try_normalize().unwrap_or(t));
+        // A path that would dive past BFM_STEEP within BFM_STEEP_LEAD_S (at its present pitch rate) pulls back to that
+        // line straight ahead: a point behind and below is otherwise turned to over the top, through the vertical.
+        let lim = BFM_STEEP.to_radians();
+        if (v.att.pitch + v.rates[0] * BFM_STEEP_LEAD_S) < -lim as f32 {
+            d = track(v) * lim.cos() - Vec3::UP * lim.sin();
+        }
         let n_max = s.g.min(v.max_g);
         let swing = match prev.replace((v.t, d)) {
             Some((t0, d0)) if v.t > t0 => (d - d0) / (v.t - t0),
@@ -3255,8 +3289,8 @@ impl Autopilot {
         let uw = u.dot(w);
         let room = (uw * uw - w.dot(w) + (n_max as f64 * g).powi(2)).max(0.0).sqrt() - uw;
         let lift = u * a.min(room.max(0.0)) + w;
-        // (The bank is measured about the horizon's right, undefined straight up or down: the line to the point is
-        // kept within BFM_STEEP of the horizon, so the path stays off the vertical.)
+        // (The bank is measured about the horizon's right, undefined straight up or down: the line to the point and the
+        // path are kept within BFM_STEEP of the horizon going down, so the path stays off the vertical.)
         let (mut y, mut x) = lift_stick_in(l, lift, std::f64::consts::PI, f64::NEG_INFINITY, n_max, None, false);
         let mut thr = l.thr(s.speed).min(s.thr_max);
         l.watch_ground(&mut x, &mut y, &mut thr);

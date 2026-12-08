@@ -18,6 +18,8 @@ const AGL_200FT: f32 = 61.0;
 /// combat.gd's AI stores: the steered fall's along-track clamp (m/s²); the MK-82's blast radius (m).
 const CLAMP: f64 = 15.0;
 const BLAST_M: f64 = 50.0;
+/// The BFM loop's steepest dive (its 60° line) with the overshoot allowed, deg.
+const BFM_STEEP_MAX_DEG: f64 = 68.0;
 
 fn own() -> Option<PathBuf> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
@@ -178,6 +180,53 @@ fn bfm_dive_at_the_ground_pulls_out() {
         assert!(dive < -100.0, "it dived");
         assert!(low > 0.5 * FLOOR_M as f64, "{low:.0} m");
     }
+}
+
+#[test]
+fn bfm_after_a_low_drone_pulls_out() {
+    // A Sufa flying low (the fly-up alone), slow and on its back at 2,000 m over the hills after a loop, in the BFM loop
+    // at full power on a drone 60 m over the ground ahead (the fight's point held 500 m over the ground): it rolls and
+    // pulls down into a steep dive, gains speed in it and pulls out over the floor. The fly-up's
+    // prediction takes the roll still going on away from wings level, the load factor building after the roll and the
+    // speed gained in the pull-out (docs/ai.md §20). The BFM loop keeps its path within 60° of the horizon going down
+    // (a few degrees over, the jet's pull building), not over the top through the vertical (§18.2).
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let (prm, env) = iaf_flight::load_with(&dir, "F-16I", DataSet::Original).unwrap();
+    let p = 30f64.to_radians();
+    let st = Start {
+        position: Vec3::new(0.0, 0.0, hills(0.0, 0.0) + 2_000.0),
+        pitch: p as f32,
+        roll: 150f32.to_radians(),
+        heading: 0.0,
+        velocity: Vec3::new(0.0, p.cos(), p.sin()) * 120.0,
+        airborne: true,
+        engine_on: true,
+    };
+    let mut fm = Fm::start("F-16I", prm, env, st);
+    let mut ap = Autopilot::new(Config::load(&dir));
+    let (mut low, mut fast, mut steep, mut t) = (f64::MAX, 0.0f32, 0.0f64, 0.0);
+    while t < 40.0 {
+        let drone = Vec3::new(0.0, 1_200.0 + 50.0 * t, 0.0);
+        let drone = Vec3::new(drone[0], drone[1], hills(drone[0], drone[1]) + 60.0);
+        let me = fm.state().position;
+        let to = Vec3::new(drone[0], drone[1], drone[2].max(hills(me[0], me[1]) + 500.0));
+        let order = Order {
+            mode: Some(MODE_BFM),
+            steer: Some(Steer { to, g: 9.0, speed: 600.0, thr_max: 1.0, fighter: true }),
+            low: true,
+            ..Order::default()
+        };
+        apply(&order, &mut ap, &mut fm);
+        low = low.min(step(&mut fm, &mut ap));
+        let s = fm.state();
+        fast = fast.max(s.speed);
+        steep = steep.max((-s.velocity[2] as f64 / s.speed.max(1.0) as f64).clamp(-1.0, 1.0).asin().to_degrees());
+        t += DT;
+    }
+    println!("after the drone: least {low:.0} m over the hills, {fast:.0} m/s at most, dived at {steep:.0}° at most");
+    assert!(fast > 250.0, "it dived ({fast:.0} m/s)");
+    assert!(steep < BFM_STEEP_MAX_DEG, "its path dived at {steep:.0}°");
+    assert!(low > 0.5 * FLOOR_M as f64, "{low:.0} m");
 }
 
 /// Where the store released at `p` with velocity `v`, aimed at `aim`, meets the target's height.
