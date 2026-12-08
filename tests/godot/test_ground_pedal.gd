@@ -26,7 +26,7 @@ func run() -> void:
 		st.stick_x == 1.0 and st.stick_y == 0.0,
 		"the pedal is the stick's x, the pull centred (%.2f, %.2f)" % [st.stick_x, st.stick_y]
 	)
-	check(tv.aircraft._targets.rudder < 0.0, "the rudder part follows the pedal (%.3f)" % tv.aircraft._targets.rudder)
+	check(tv.aircraft.ramps.rudder < 0.0, "the rudder part follows the pedal (%.3f)" % tv.aircraft.ramps.rudder)
 	await fly(tv, 3.0)
 	var turned: float = wrapf(tv.flight.state().heading - hdg0, -180.0, 180.0)
 	check(turned > 1.0, "the right pedal turns right (%.1f deg, %.0f kt)" % [turned, tv.flight.state().speed_kt])

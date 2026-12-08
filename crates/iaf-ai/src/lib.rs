@@ -13,6 +13,7 @@ pub mod awacs;
 pub mod ballistic;
 pub mod bfm;
 pub mod bt;
+pub mod combat;
 pub mod convoy;
 pub mod drone;
 pub mod eitam;

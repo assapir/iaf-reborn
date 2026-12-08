@@ -23,7 +23,7 @@ fn dlz_array(z: Dlz) -> VarArray {
 
 /// The chase motion of a weapons.ibx record (with its Real overrides, "burn" when set). A missing field is 0 for the
 /// DLZ (`FUN_005624f0` on a zeroed record) but the motion's own default at a launch (`FUN_00561c30`).
-fn chase_motion(m: &VarDictionary, launch: bool) -> ChaseMotion {
+pub(crate) fn chase_motion(m: &VarDictionary, launch: bool) -> ChaseMotion {
     let f = |k: &str, at_launch: f64| num(m, k).unwrap_or(if launch { at_launch } else { 0.0 });
     let part = |k: &str| num(m, k).unwrap_or(0.0);
     ChaseMotion {

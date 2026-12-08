@@ -461,6 +461,21 @@ impl IafAi {
         out
     }
 
+    /// Jet `number`'s foe, the bandit it fights (`state`'s "foe"), 0 none or an unknown number.
+    #[func]
+    fn foe(&self, number: i64) -> i64 {
+        self.flight.member(number.clamp(0, 255) as u8).and_then(|m| m.bandit).map_or(0, i64::from)
+    }
+
+    /// Jet `number`'s radar on its bogey (`state`'s "contact" and "strobe"): 1 its radar holds it, 2 it tracks its
+    /// jammer's angle, 3 both, 0 neither or an unknown number.
+    #[func]
+    fn radar_track(&self, number: i64) -> i64 {
+        self.flight
+            .member(number.clamp(0, 255) as u8)
+            .map_or(0, |m| i64::from(m.enemy.contact) | (i64::from(m.enemy.strobe) << 1))
+    }
+
     /// Jet `number` for tests and logs: role (lead / wingman), leader (the number it flies on, 0 none), stage (its
     /// control loop), slot_error (m), close (the flight's close-up step, 0 standard), held (the step it holds now: looser
     /// while the lead manoeuvres past the parade's limits, iaf_ai `PARADE_LOOSE`), avoiding (it pulls away from

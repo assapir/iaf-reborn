@@ -14,6 +14,7 @@ pub mod data_set;
 pub mod envelope;
 pub mod fm;
 pub mod instruments;
+pub mod model_pose;
 pub mod near_ground;
 pub mod params;
 pub mod player_ap;

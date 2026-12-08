@@ -2993,6 +2993,16 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
 - **The batteries** (`IafSite.tick`): the hostile jets parsed once a frame (`IafTargets`); each battery's tick takes them with its own cue, launch envelope and missiles in the air (`IafTargets.for_site`).
 - **The ballistic missiles** (`IafBallistic.step_all`): every body stepped and its entity and node placed in one call.
+- **The AI jets** (both games): the drawn jets' ramps and part poses (`IafModelPose`, iaf-flight `model_pose.rs`,
+  FUN_005a09c0: the levers' events, the stick, the pitch mixer, each part's angle and visibility in one call; the
+  script turns the part nodes), an enemy jet's missile pick (`IafAaPick`, iaf-ai `fighter.rs` `pick_aa`: its
+  pylons' motions read once, one envelope for pylons with the same missile), the units' sensor scan (`IafCombat.scan`,
+  iaf-ai `combat.rs`, FUN_004af300; equal scores keep the records' order) and an AI jet's nearest threat
+  (`IafCombat.threat`). The flight's AI is read through `IafAi.foe` and `radar_track` (no state dictionary). The
+  pylon models and the round nodes are written only when they change. With `IAF_AI_CHECK=1` the old GDScript rules
+  (`tests/godot/ai_oracle.gd`) run beside them on the same inputs (`AICHECK MISMATCH` printed where they differ, and
+  each rule's count of comparisons at the end); `tests/godot/test_ai_oracle.gd` sweeps every type code, part id and
+  lever sequence.
 
 ## 28. Modern IAF's raid on Israel: the prologue's flow (ours)
 

@@ -14,6 +14,8 @@ var ground: Callable
 var detonate: Callable
 
 var pool: Array = []
+## How many of the pool's rounds fly (as of the last fire / step).
+var flying := 0
 ## The motion's _velocityJump (the decoys' launch speed over the jet's).
 var velocity_jump := 1200.0
 ## Weapon data Real's gun: the rounds fall and slow (docs/real-weapons.md §1.4).
@@ -158,8 +160,10 @@ static func half_span_of(ent: Dictionary, model: Node3D) -> float:
 func _sync() -> void:
 	var slots: Array = _r.slots()
 	pool.resize(slots.size())
+	flying = 0
 	for i in slots.size():
 		if pool[i] == null:
 			pool[i] = {"flying": false}
 		pool[i].flying = not slots[i].is_empty()
+		flying += int(pool[i].flying)
 		pool[i].merge(slots[i], true)

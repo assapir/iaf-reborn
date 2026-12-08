@@ -76,7 +76,7 @@ pub const PART_NAMES: &[(&str, u32)] = &[
     ("EngineL", 0x3a),
     ("EngineR", 0x3b),
     ("top02", 0x3c),
-    // Ours: weapon bay doors, inboard / outboard per side (the F-35I; aircraft_model.gd part_pose).
+    // Ours: weapon bay doors, inboard / outboard per side (the F-35I; iaf-flight model_pose.rs part_pose).
     ("BayLi", 0x90),
     ("BayLo", 0x91),
     ("BayRi", 0x92),

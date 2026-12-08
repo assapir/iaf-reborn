@@ -65,6 +65,8 @@ var host: Node  # terrain_view.gd
 var ai: Node  # ai_flights.gd: the brain host
 var units := {}  # entity key -> Unit
 var _truce_until := -INF
+## The main thread's time in `_process` (µs, summed; benches reset it) and its frames.
+var cost_us := 0
 
 
 class GroundPilot:
@@ -128,6 +130,9 @@ class Unit:
 	var stores  # stores.gd of an AI jet: the weight / drag on its flight model and the pylon models
 	var store_nodes := {}  # station -> [Node3D per slot] (player_weapons.gd attach_stores)
 	var pod_nodes := []  # its racks and rocket boxes (attach_stores' pods)
+	var stores_shown := []  # what _show_stores last showed: [shown, each station's count]
+	var aa_pick = null  # IafAaPick: its pylons' missiles (aa_pick)
+	var rounds_shown := false  # a round node was shown last frame (update)
 	## The AI ripple (W+0xe4 left, W+0xe8 quantity, W+0xec interval, W+0xf0 period; iaf_avionics Ripple): set by the
 	## actions 350 / 360 / 380; before one, 1 bomb (UNCERTAIN: W+0xe8 is not set by the handler's constructor).
 	var ripple = ClassDB.instantiate("IafRipple")
@@ -334,15 +339,43 @@ func _show_stores(u: Unit) -> void:
 			and cam.global_position.distance_to(node.global_position) < PlayerWeapons.STORES_DRAW_DIST
 		)
 	)
+	var on: bool = Settings.external_stores and near
+	var counts := [on]
 	for i in u.store_nodes:
-		var n := int(u.stores.station(i).get("count", 0))
+		counts.append(int(u.stores.station(i).get("count", 0)))
+	if counts == u.stores_shown:
+		return  # (written only when one changes)
+	u.stores_shown = counts
+	var j := 1
+	for i in u.store_nodes:
 		for k in u.store_nodes[i].size():
 			var sn = u.store_nodes[i][k]
 			if is_instance_valid(sn):
-				sn.visible = Settings.external_stores and near and k < n
+				sn.visible = on and k < counts[j]
+		j += 1
 	for b in u.pod_nodes:
 		if is_instance_valid(b):
-			b.visible = Settings.external_stores and near
+			b.visible = on
+
+
+## The jet's air-to-air pick (IafAaPick, ai_flights.gd `_pick_aa`): its first nine pylons' types and missiles' motions,
+## read at its first pick (pylons with the same record share one; the records' motions are fixed once weapon_db.gd has
+## laid its Real and Modern overlays, at load).
+func aa_pick(u: Unit):
+	if u.aa_pick == null:
+		var kinds := PackedInt32Array()
+		var at := PackedInt32Array()
+		var motions := []
+		for i in mini(9, u.stations.size()):
+			var w: Dictionary = u.stations[i].w
+			kinds.append(int(w.get("type", 0)))
+			var m: Dictionary = host.weapons._motion(w) if int(w.get("type", 0)) in AA_TYPES else {}
+			if not m in motions:
+				motions.append(m)
+			at.append(motions.find(m))
+		u.aa_pick = ClassDB.instantiate("IafAaPick")
+		u.aa_pick.set_stations(kinds, at, motions)
+	return u.aa_pick
 
 
 func _select(u: Unit, i: int) -> void:
@@ -399,7 +432,9 @@ func _units_of() -> Array:
 
 func _process(_delta: float) -> void:
 	if not (host.frozen or host.waiting_for_ground):
+		var t0 := Time.get_ticks_usec()
 		update(ai.runtime.now)
+		cost_us += Time.get_ticks_usec() - t0
 
 
 func update(now: float) -> void:
@@ -424,11 +459,19 @@ func update(now: float) -> void:
 				_fire_tick(u, now)
 		if u.air:
 			_show_stores(u)
+			if ai.oracle != null:
+				ai.oracle.check_stores(self, u)
 		if u.fire_sound != null and (now > u.fire_sound_until or int(u.ent.state) >= 3):
 			host.sounds.stop(u.fire_sound)
 			u.fire_sound = null
 		if u.rounds != null:
 			u.rounds.update(now)
+			if ai.oracle != null:
+				ai.oracle.check_rounds(u)
+			# The round nodes while a round flies, and once more to hide the last one landed.
+			if u.rounds.flying == 0 and not u.rounds_shown:
+				continue
+			u.rounds_shown = u.rounds.flying > 0
 			for k in u.nodes.size():
 				var r: Dictionary = u.rounds.pool[k]
 				var n: Node3D = u.nodes[k]
@@ -447,28 +490,21 @@ func update(now: float) -> void:
 ## best 5. The player only within 0.7 R with its radar OFF / STBY; a target jamming (ctl+0x1b8: only the player has
 ## a controller, so only it jams) is seen at any range. The owner's own jamming (0.8 R / 0.5 R) needs a controller:
 ## never an AI unit. Both modes' classes are kept; the selector filters (UNCERTAIN: the original scans one mode).
+## In Rust: IafCombat.scan (iaf-ai combat.rs); equal scores keep the records' order.
 func _scan(u: Unit) -> void:
 	var rt: Node = ai.runtime
-	var me: Vector3 = rt._world_of(u.ent)
-	var list := []
-	for e in rt.entities.values():
-		if e == u.ent or int(e.state) >= 4 or e.side == u.ent.side or not (e.klass in AIR or e.klass in GROUND):
-			continue
-		if not e.player and e.node == null:
-			continue
-		var p: Vector3 = rt._world_of(e)
-		var d := p.distance_to(me)
-		var r := u.sensor_r
-		if e.player and host.weapons != null and host.weapons.radar.mode <= 1 and d > r * QUIET_FACTOR:
-			continue
+	var sensor := {
+		"at": rt._world_of(u.ent),
+		"range": u.sensor_r,
+		"slots": SLOTS_AIR if u.air else SLOTS,
+		"player_at": host.player_world(),
+		"player_quiet": host.weapons != null and host.weapons.radar.mode <= 1,
 		# (Modern IAF: no beacon; its burn-through acts on the sites' and the fighters' radars, docs/ai.md §15.6.)
-		if not (e.player and _jamming() and not Settings.modern_ew()) and d > r:
-			continue
-		if not line_of_sight(me, p):
-			continue
-		list.append({"ent": e, "score": 100.0 / maxf(d, 1.0)})
-	list.sort_custom(func(a, b): return a.score > b.score)
-	u.contacts = list.slice(0, SLOTS_AIR if u.air else SLOTS)
+		"player_any_range": _jamming() and not Settings.modern_ew(),
+	}
+	u.contacts = IafCombat.scan(rt.entities, u.ent, sensor, host.mission_ground)
+	if ai.oracle != null:
+		ai.oracle.check_scan(self, u)
 
 
 ## Terrain line of sight (FUN_004020d0, its sampling UNCERTAIN), both ends raised: the radar's (IafRadar, stepped by

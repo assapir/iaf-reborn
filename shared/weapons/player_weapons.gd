@@ -116,8 +116,8 @@ void fragment() {
 """
 ## Stores are drawn within 9000 m of the camera (0x638a08).
 const STORES_DRAW_DIST := 9000.0
-## Weapon bays (ours, the F-35I): a bay station's release waits for its doors to open (0.47 s: aircraft_model.gd
-## BAY_MAX / RATE_BAY); they stay open this long after.
+## Weapon bays (ours, the F-35I): a bay station's release waits for its doors to open (0.47 s: iaf-flight
+## model_pose.rs BAY_MAX / RATE_BAY); they stay open this long after.
 const BAY_HOLD := 2.0
 ## Weapon data Real (ours, modern-iaf/docs/weapons.md §5.1): they close 0.5 s after the release, so the doors open,
 ## release and close in about 1.4 s, inside the "under two seconds" reported for the F-35 (inferred from a press

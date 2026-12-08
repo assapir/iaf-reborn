@@ -21,8 +21,6 @@ const GUN_BURST := 5
 ## Ours: the launch call by the missile's guidance (brevity: Fox 1 semi-active radar, Fox 2 infrared, Fox 3 active
 ## radar; modern-iaf/docs/research/radio-terms.md), by combat.gd's weapon type.
 const FOX := {570: "fox_2", 580: "fox_2", 600: "fox_3", 610: "fox_1"}
-## The infrared air-to-air missiles (the R-73 on the helmet sight, docs/ai.md §18.2).
-const IR_TYPES := [570, 580]
 ## FUN_004a9100: the FM start velocity (200, 200, 0) → 282.84 m/s along the heading.
 const START_SPEED := 282.842712
 
@@ -59,6 +57,9 @@ var enemy_flights: Array = []
 ## `cost_frames` frames (modern-iaf/docs/ai-plan.md X5); a test resets both.
 var cost_us := 0
 var cost_frames := 0
+## IAF_AI_CHECK=1 (tests): the old GDScript rules (tests/godot/ai_oracle.gd) run beside the Rust ones and every
+## difference prints AICHECK MISMATCH.
+var oracle = load("res://../tests/godot/ai_oracle.gd").new() if OS.get_environment("IAF_AI_CHECK") == "1" else null
 ## The bdb's Objects and Present rows by id (setup), for `spawn`; the jets `spawn` made so far.
 var _objects := {}
 var _present := {}
@@ -146,6 +147,8 @@ class Pilot:
 ## would outlive the flight, reported as leaked at exit); dropping them breaks the cycles.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if oracle != null:
+			oracle.report()
 		for p in pilots:
 			p.brain = null
 			p.ent.erase("pilot")
@@ -785,7 +788,9 @@ func _flight_say(c: Dictionary, now: float) -> void:
 
 ## The entity jet `n` of the IafAi `ai` fights (its state "foe", a bandit's id), {} none.
 func _foe_of(ai, n: int) -> Dictionary:
-	return _bandit_ents.get(int(ai.state(n).get("foe", 0)), {})
+	if oracle != null:
+		oracle.check_ai(ai, n)
+	return _bandit_ents.get(ai.foe(n), {})
 
 
 ## The bandit id of the jet `ent` (from 1, kept for its key: never reused).
@@ -826,7 +831,7 @@ func _bandits(side: int) -> Array:
 ## the jets whose weapons were on it call it), once a bandit.
 func _splash(ai, members: Array, now: float) -> void:
 	for m in members:
-		var id := int(ai.state(m[0]).get("foe", 0))
+		var id: int = ai.foe(m[0])
 		if id > 0 and not _splashed.has(id) and int(_bandit_ents.get(id, {}).get("state", 0)) >= 3:
 			_splashed[id] = true
 			ai.splash(now, id)
@@ -997,29 +1002,30 @@ func engage(to: int, t: Dictionary) -> bool:
 ## nearest live hostile radar locked on it (1 from the air, 2 from the ground; combat.gd on_lock), else none; [kind,
 ## scene position, the missile's scene velocity (zero for a lock)]. A missile is infrared when the flares decoy it
 ## (player_weapons.gd DECOY_KINDS).
+## The nearest: IafCombat.threat (iaf-ai combat.rs).
 func _threat_of(ent: Dictionary) -> Array:
 	var me := world_of(ent)
 	var ir: Array = Combat.PlayerWeapons.DECOY_KINDS[Combat.Stores.FLARE]
-	var best := [0, Vector3.ZERO, Vector3.ZERO]
-	var d := INF
+	var mis := PackedVector3Array()
+	var mis_vel := PackedVector3Array()
+	var mis_ir := PackedByteArray()
 	var w = host.get("weapons")
 	if w != null:
-		for mis in w.missiles:
-			if String(mis.target_key) != String(ent.key) or mis.ended:
-				continue
-			var p: Vector3 = mis.position(runtime.now)
-			if p.distance_to(me) < d:
-				d = p.distance_to(me)
-				best = [4 if int(mis.weapon.get("type", 0)) in ir else 3, p, mis.velocity(runtime.now)]
-	if best[0] == 0:
-		for o in ent.get("locked_by", {}).values():
-			# (A friendly radar's lock, the player's included, is no threat; a dead unit never sends its unlock.)
-			if int(o.get("side", -1)) == int(ent.side) or int(o.get("state", 0)) >= 3:
-				continue
-			var p := world_of(o)
-			if p.distance_to(me) < d:
-				d = p.distance_to(me)
-				best = [1 if o.get("airborne_class", false) else 2, p, Vector3.ZERO]
+		for m in w.missiles:
+			if String(m.target_key) == String(ent.key) and not m.ended:
+				mis.append(m.position(runtime.now))
+				mis_vel.append(m.velocity(runtime.now))
+				mis_ir.append(int(int(m.weapon.get("type", 0)) in ir))
+	var locks := PackedVector3Array()
+	var air := PackedByteArray()
+	for o in ent.get("locked_by", {}).values():
+		# (A friendly radar's lock, the player's included, is no threat; a dead unit never sends its unlock.)
+		if int(o.get("side", -1)) != int(ent.side) and int(o.get("state", 0)) < 3:
+			locks.append(world_of(o))
+			air.append(int(bool(o.get("airborne_class", false))))
+	var best: Array = IafCombat.threat(me, mis, mis_vel, mis_ir, locks, air)
+	if oracle != null:
+		oracle.check_threat(self, ent, best)
 	if best[0] != 0:
 		best[1] = host.world_to_scene(best[1])
 		best[2] = Terrain.dir_to_scene(best[2])
@@ -1075,7 +1081,7 @@ func _step_enemy(f: Dictionary, now: float) -> void:
 		_set_jam(ent, alive and f.ai.jams(m[0]))
 		_radar_lock(f.ai, m[0], ent, foe if alive else {}, f.locks)
 		# Its radar's contact shared with the network (docs/ai.md §15.5): it cues the sites and the GCI.
-		if alive and not n.is_empty() and not foe.is_empty() and f.ai.state(m[0]).get("contact", false):
+		if alive and not n.is_empty() and not foe.is_empty() and f.ai.radar_track(m[0]) & 1:
 			n.get_or_add("contacts", {})[String(foe.key)] = now
 
 
@@ -1083,8 +1089,7 @@ func _step_enemy(f: Dictionary, now: float) -> void:
 ## or tracks its jammer's angle beyond the burn-through ("strobe": home on jam, still a track on the target's RWR;
 ## inferred); `locks` {number: target key} the locks held.
 func _radar_lock(ai, n: int, ent: Dictionary, t: Dictionary, locks: Dictionary) -> void:
-	var st: Dictionary = ai.state(n) if not t.is_empty() else {}
-	var key: String = String(t.key) if st.get("contact", false) or st.get("strobe", false) else ""
+	var key: String = String(t.key) if not t.is_empty() and ai.radar_track(n) != 0 else ""
 	var had: String = locks.get(n, "")
 	if had != key:
 		if had != "":
@@ -1104,30 +1109,22 @@ func _set_jam(ent: Dictionary, on: bool) -> void:
 ## The air-to-air missile an enemy jet `u` shoots at `t` (combat.gd's stations and DLZ): of those it has left, the one
 ## with the shortest reach whose envelope holds the target (the infrared one close in), else the farthest reaching;
 ## selected. [max, min, a missile left, it homes on infrared (the helmet sight cues it, docs/ai.md §18.2)].
+## The pick: IafAaPick (iaf-ai fighter.rs pick_aa).
 func _pick_aa(u, t: Dictionary) -> Array:
 	var o: Dictionary = combat._pose(u)
-	var tgt := {"pos": world_of(t), "vel": combat._velocity_of(t)}
-	var dist: float = o.pos.distance_to(tgt.pos)
-	var best := [-1, 0.0, 0.0]
-	var inside := false
+	var counts := PackedInt32Array()
 	for i in mini(9, u.stations.size()):
-		var st: Dictionary = u.stations[i]
-		if int(st.count) <= 0 or not int(st.w.get("type", 0)) in Combat.AA_TYPES:
-			continue
-		var env: Array = Combat.Missile.dlz(host.weapons._motion(st.w), {"pos": o.pos, "fwd": o.fwd, "vel": o.vel}, tgt)
-		var holds: bool = dist >= float(env[1]) and dist <= float(env[0])
-		if (
-			best[0] < 0
-			or (holds and (not inside or env[0] < best[1]))
-			or (not inside and not holds and env[0] > best[1])
-		):
-			best = [i, float(env[0]), float(env[1])]
-			inside = holds
-	if best[0] < 0:
+		counts.append(int(u.stations[i].count))
+	var best: PackedFloat64Array = combat.aa_pick(u).pick(
+		o.pos, o.fwd, o.vel, world_of(t), combat._velocity_of(t), counts
+	)
+	if oracle != null:
+		oracle.check_pick(self, u, t, best)
+	if best[0] < 0.0:
 		return [0.0, 0.0, false]
-	if best[0] != u.cur and not combat._releasing(u):
-		combat._select(u, best[0])
-	return [best[1], best[2], true, int(u.stations[best[0]].w.get("type", 0)) in IR_TYPES]
+	if int(best[0]) != u.cur and not combat._releasing(u):
+		combat._select(u, int(best[0]))
+	return [best[1], best[2], true, best[3] != 0.0]
 
 
 ## The FM start (FUN_004a9100 → FUN_005a5820): the player's rules, 282.84 m/s along the heading.
@@ -1275,13 +1272,7 @@ func _place(p: Pilot) -> void:
 	var st: Dictionary = p._state
 	p.node.position = st.position
 	p.node.basis = Basis(st.right, st.up, -st.forward).scaled(p.node.scale) if st.has("right") else p.node.basis
-	var parts := {}
-	for k in [
-		"stick_x", "stick_y", "rudder", "flaps", "gear_down", "brakes", "gear", "on_ground", "afterburner", "rpm", "tef"
-	]:
-		if st.has(k):
-			parts[k] = st[k]
-	p.node.update(parts, get_process_delta_time())
+	p.node.update(st, get_process_delta_time(), true)  # (only its parts' keys: aircraft_model.gd update)
 	# Wingtip vortices of an AI jet (FUN_004da090 runs for every drawn aircraft with EndWing helpers); Detailed effects
 	# draw their own condensation instead (vapour_fx.gd).
 	var detailed: bool = host != null and host.get("effects") != null and host.effects.gpu != null

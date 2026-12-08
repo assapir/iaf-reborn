@@ -74,7 +74,7 @@ pub fn report(gltf: &Value, desc: &Value) -> Vec<String> {
     }
     if !["ElevaL", "ElevaR", "ElevoL", "ElevoR"].iter().any(|n| has(n)) {
         out.push(
-            "no ElevaL/R or ElevoL/R: pitch shows only on a delta (aircraft_model.gd delta_wing: the ailerons)".into(),
+            "no ElevaL/R or ElevoL/R: pitch shows only on a delta (model_pose.rs delta_wing: the ailerons)".into(),
         );
     }
     for (name, p) in &parts {
@@ -200,14 +200,14 @@ pub const TABLES: &[Table] = &[
         list: true,
     },
     Table {
-        file: "shared/aircraft/aircraft_model.gd",
-        anchor: "var delta_wing := type_code in",
+        file: "crates/iaf-flight/src/model_pose.rs",
+        anchor: "let delta_wing = matches!(t,",
         what: "delta wing (elevons)",
         list: false,
     },
     Table {
-        file: "shared/aircraft/aircraft_model.gd",
-        anchor: "func part_pose(",
+        file: "crates/iaf-flight/src/model_pose.rs",
+        anchor: "pub fn part_pose(",
         what: "per-type part signs (speed brake, elevators, gear legs)",
         list: false,
     },

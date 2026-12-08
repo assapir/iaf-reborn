@@ -156,7 +156,7 @@ share this code space:
 | `crates/iaf-flight/src/params.rs` | `SECTIONS` | original code ↔ section | no (`TYPES` overrides it) |
 | `crates/iaf-flight/src/aircraft.rs` | `type_code == 100` (flaps) | F-16 flaps at one third | review |
 | | `fly_by_wire()` | fly-by-wire: roll-rate command, deep stall, no spin | if fly-by-wire |
-| `shared/aircraft/aircraft_model.gd` | `delta_wing`, pitch mixer, `part_pose()` | per-type part signs (§2.3) | review |
+| `crates/iaf-flight/src/model_pose.rs` | `delta_wing`, pitch mixer, `part_pose()` | per-type part signs (§2.3) | review |
 | `shared/audio/flight_sounds.gd` | `BETTY_TYPES` | voice warnings (also the RWR's and the damage voice) | if it has them |
 | `shared/weapons/real_weapons.gd` | `RADAR_KM`, `GUN_ROUNDS` | Real weapon data | yes (§5) |
 | `shared/weapons/mission_weapons.gd` | `JET_ART` | Arming screen art and station boxes | yes (§5) |

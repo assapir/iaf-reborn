@@ -2,7 +2,8 @@
 
 This spec describes how the original exe finds an aircraft model's moving parts at load time and poses them every frame:
 control surfaces, gear, hook, drag chute, ejection, vehicle parts and the afterburner flame. It is for developers who
-port or maintain `shared/aircraft/aircraft_model.gd` and the ejection code.
+port or maintain `shared/aircraft/aircraft_model.gd` (its ramps and part poses: `crates/iaf-flight/src/model_pose.rs`)
+and the ejection code.
 
 Addresses are `IAFJets.exe` **v1.1** (the reference version); [v1.1.md](v1.1.md) maps them to v1.0 and lists what the patch changed.
 

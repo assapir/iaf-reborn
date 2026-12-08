@@ -16,20 +16,11 @@ const Gltf := preload("res://shared/util/gltf.gd")
 const TailNumber := preload("res://shared/aircraft/tail_number.gd")
 const NEXT := -1  # create()'s `tail`: the next other jet's number in this flight
 
-## Ramp limits (rad) and rates (rad/s), constructor FUN_005ba430 / FUN_005a5820.
-const FLAPS_MAX := 0.29275  # 16.8°
-const F16_FLAPS_FACTOR := 0.33  # event 6 on the F-16 (type 100)
+## Ramp limits (rad), constructor FUN_005ba430 / FUN_005a5820 (the ramps and their rates: iaf-flight model_pose.rs).
 const GEAR_MAX := 1.569  # 89.9°, 0 = down
 const SPEED_BRAKE_MAX := 0.855  # 49°
-const HOOK_MAX := 0.7855  # 45°
-const RUDDER_MAX := 0.3926  # 22.5°
-const ELEVATOR_MAX := 0.5236  # 30°
-const AILERON_MAX := 0.7855  # 45°
-const RATE_CONFIG := 0.5  # S+0x300..0x360
-const RATE_SURFACE := 0.7  # S+0x380..0x400
-## Weapon bay doors (ours, the F-35I's BayLi..BayRo): open angle and rate (rad/s).
+## Weapon bay doors (ours, the F-35I's BayLi..BayRo): open angle.
 const BAY_MAX := 1.4
-const RATE_BAY := 3.0
 ## Visibility thresholds of the callback.
 const EPS := 1e-5
 ## Drag chute jitter: a new ±5° angle every 0.1 s while deployed (state 2).
@@ -52,22 +43,18 @@ var stores_mount: Node3D
 var parts := {}
 ## Afterburner flames (left, right) — only when the model has an engine pair.
 var flames: Array = []
-## The original's animation ramps (radians).
-var ramps := {
-	"flaps": 0.0,
-	"gear": GEAR_MAX,
-	"speed_brake": 0.0,
-	"hook": 0.0,
-	"rudder": 0.0,
-	"elevator_l": 0.0,
-	"elevator_r": 0.0,
-	"aileron_l": 0.0,
-	"aileron_r": 0.0,
-	"bay": 0.0
-}
-var _targets := {}
-## Last lever positions: like the original's events, a ramp is retargeted only when its lever moves.
-var _levers := {}
+## The original's animation ramps and the parts' poses, in Rust (IafModelPose, iaf-flight model_pose.rs): a ramp is
+## retargeted only when its lever moves, like the original's events.
+var _pose = ClassDB.instantiate("IafModelPose")
+## The ramps by name (radians), read-only: flaps, gear, speed_brake, hook, rudder, elevator_l / r, aileron_l / r, bay.
+var ramps: Dictionary:
+	get:
+		return _pose.ramps()
+## The ramps' indexes in IafModelPose.ramp.
+const RAMP_GEAR := 1
+const RAMP_BAY := 9
+## IAF_AI_CHECK=1 (tests): the old GDScript ramps and poses (tests/godot/ai_oracle.gd OldModel) beside IafModelPose.
+var _old = null
 ## Pilot / canopy (ids 0x14..0x17): the crew object's callback 0x53eb50 draws them whenever the crew is
 ## aboard and the cockpit flag is clear (docs/aircraft.md §2.3), on every jet including the player's. v1.1
 ## starts the flag at 0 and sets it only while the own jet is drawn from the cockpit (ours: hidden then).
@@ -85,7 +72,6 @@ var canopy_open := 0.0
 ## 30° (FlightGear's F-16, Models/F-16.xml, canopy/position-norm × 30°; the F-35I's inferred).
 var canopy_up := deg_to_rad(30.0)
 var _chute_angle := 0.0
-var _rotor := 0.0  # the rotors' angle, degrees (crew object +0x10)
 ## Rolling wheels (ours, Graphics → MORE; docs/part-animation.md §2.2): the wheel frames WheelsA..F that ride on a
 ## gear leg (a child of it), each {node, basis, radius (m, from its mesh)}; `wheel_roll` the distance rolled (m,
 ## negative = forward), so each wheel's angle is wheel_roll / its radius.
@@ -476,12 +462,20 @@ func setup(gltf_scene: Node3D, descriptor: Dictionary, type := -1, on_ground := 
 	sit = 1.0 if on_ground else 0.0
 	_apply_sit()
 	# Start ramps (FUN_005a5820): airborne gear up, flaps 0, speed brake 0; ground start gear 0,
-	# flaps 0.29275 (the full value, also on the F-16), speed brake 0.855.
-	ramps.gear = 0.0 if on_ground else GEAR_MAX
-	ramps.flaps = FLAPS_MAX if on_ground else 0.0
-	ramps.speed_brake = SPEED_BRAKE_MAX if on_ground else 0.0
-	for k in ramps:
-		_targets[k] = ramps[k]
+	# flaps 0.29275 (the full value, also on the F-16), speed brake 0.855. The parts in their order with the
+	# descriptor's `part_rules` overrides.
+	var overrides: Dictionary = desc.get("part_rules", {})
+	var ids := PackedInt32Array()
+	var signs := PackedFloat64Array()
+	var shown := PackedInt32Array()
+	for n in parts:
+		var o = overrides.get(n)
+		ids.append(parts[n].id)
+		signs.append(float(o.get("sign", 1.0)) if o is Dictionary else 1.0)
+		shown.append(int(bool(o.visible)) if o is Dictionary and o.has("visible") else -1)
+	_pose.setup(type_code, on_ground, ids, signs, shown)
+	if OS.get_environment("IAF_AI_CHECK") == "1":
+		_old = load("res://../tests/godot/ai_oracle.gd").OldModel.new(type_code, on_ground)
 	_apply()
 	# Ours (Extras > Night lights = Detailed): navigation lights and a strobe (after _apply: the chute is hidden).
 	if NightLights.detailed():
@@ -527,77 +521,30 @@ func lights_off() -> void:
 ##   bay_open (ours: the weapon bay doors), tef (ours: the 6-DoF's trailing-edge flaps, deg down: every jet's
 ##   flaperons droop with them, in place of the flap lever), ground_pitch (ours: the 6-DoF's pitch over the ground,
 ##   rad; it turns the jet on its struts itself, so the sitting angle gives way as it pitches up, _apply_sit).
-func update(input: Dictionary, delta: float) -> void:
+## `ai`: an AI jet's flight state (ai_flights.gd `_place`): only its parts' keys are read (the sticks, rudder, flaps,
+## gear_down, brakes, gear, on_ground, tef, afterburner, rpm).
+func update(input: Dictionary, delta: float, ai := false) -> void:
 	_time += delta
-	_ground_pitch = float(input.get("ground_pitch", 0.0))
+	var ext: Dictionary = {} if ai else input
+	_ground_pitch = float(ext.get("ground_pitch", 0.0))
 	var on_ground: bool = input.get("on_ground", false)
-	# Events (FUN_0059fba0 / d170 / d370 / d570): retarget only when the lever moves.
-	if _lever("flaps", float(input.get("flaps", 0.0))):
-		_targets.flaps = float(input.get("flaps", 0.0)) * FLAPS_MAX * (F16_FLAPS_FACTOR if type_code == 100 else 1.0)
-	var gear_down: bool = input.get("gear_down", _targets.gear < GEAR_MAX)
-	if _lever("gear_down", gear_down):
-		_targets.gear = 0.0 if gear_down else GEAR_MAX
-	var brakes: bool = input.get("brakes", false)
-	if input.has("speed_brake_open"):
-		# Ours, the 6-DoF jets (Modern IAF): the speedbrakes drawn as open as the flight model has them (0..1) each
-		# frame, not moved by a lever event (a ground start's open ramp stayed open in the air until the switch was
-		# worked).
-		_targets.speed_brake = SPEED_BRAKE_MAX * clampf(float(input.speed_brake_open), 0.0, 1.0)
-	elif _lever("brakes", brakes):
-		_targets.speed_brake = SPEED_BRAKE_MAX if brakes else 0.0
-	var hook: bool = input.get("hook", false)
-	if _lever("hook", hook):
-		_targets.hook = HOOK_MAX if hook else 0.0
-	_targets.bay = BAY_MAX if input.get("bay_open", false) else 0.0
-	var sr: float = input.get("stick_x", 0.0)
-	var sp: float = input.get("stick_y", 0.0)
-	# Rudder (FUN_0059f5a0 / FUN_005a03c0): the pedals in the air, the stick roll on the ground.
-	_targets.rudder = (-sr * RUDDER_MAX) if on_ground else float(input.get("rudder", 0.0)) * RUDDER_MAX
-	# Ailerons (FUN_005a03c0): airborne only, not on the deltas (their elevons come from the mixer).
-	var delta_wing := type_code in [130, 190]
-	if not on_ground and not delta_wing:
-		_targets.aileron_l = -AILERON_MAX * sr
-		_targets.aileron_r = -AILERON_MAX * sr
-	# Pitch mixer FUN_005a0650.
-	var a := AILERON_MAX if delta_wing else ELEVATOR_MAX
-	var f := 0.5 if type_code in [110, 190, 130] else (0.65 if type_code == 100 else 1.0)
-	var m := (1.0 - f) * sr * a if type_code in [110, 100, 190, 130] else 0.0
-	var l := sp * f * a - m
-	var r := -sp * f * a - m
-	if type_code in [120, 200]:
-		l *= 0.6
-		r *= 0.6
-	if delta_wing:
-		_targets.aileron_l = l
-		_targets.aileron_r = r
-	else:
-		_targets.elevator_l = l
-		_targets.elevator_r = r
-	for k in ramps:
-		var rate := (
-			RATE_SURFACE if k in ["rudder", "elevator_l", "elevator_r", "aileron_l", "aileron_r"] else RATE_CONFIG
-		)
-		if k == "bay":
-			rate = RATE_BAY
-		ramps[k] = move_toward(ramps[k], _targets[k], rate * delta)
-	if input.has("gear"):
-		ramps.gear = float(input.gear)  # the flight model's own gear ramp (exact timing)
-	_tef = input.has("tef")
-	if _tef:
-		ramps.flaps = deg_to_rad(float(input.tef))
-		_targets.flaps = ramps.flaps
-	sit = move_toward(sit, 1.0 if on_ground and ramps.gear < EPS else 0.0, delta / SIT_TIME)
+	# The events (FUN_0059fba0 / d170 / d370 / d570), the rudder, ailerons and pitch mixer (FUN_0059f5a0, FUN_005a03c0,
+	# FUN_005a0650) and the ramps: IafModelPose.
+	var gear: float = _pose.update(input, delta, ai)
+	if _old != null:
+		_old.check_update(self, input, delta, ai)
+	sit = move_toward(sit, 1.0 if on_ground and gear < EPS else 0.0, delta / SIT_TIME)
 	_apply_sit()
 	# Rolling wheels (ours): on the ground each wheel turns at ground speed / its radius; in the air it holds.
 	if on_ground and Settings.rolling_wheels:
-		wheel_roll -= float(input.get("ground_speed", 0.0)) * delta
+		wheel_roll -= float(ext.get("ground_speed", 0.0)) * delta
 	# Drag chute (FUN_005a2b80): jitter while deployed.
-	var chute: int = input.get("chute", 0)
+	var chute: int = ext.get("chute", 0)
 	if chute == 2 and _time - _chute_t > CHUTE_PERIOD:
 		_chute_angle = randf_range(-CHUTE_JITTER, CHUTE_JITTER)
 		_chute_t = _time
 	_chute_state = chute
-	var panel: Dictionary = input.get("ext_lights", {})
+	var panel: Dictionary = ext.get("ext_lights", {})
 	if not panel.is_empty() and not _strobes.is_empty():
 		_panel_lights(panel)
 	for sn: Node3D in _strobes:
@@ -606,7 +553,7 @@ func update(input: Dictionary, delta: float) -> void:
 	# afterburner damage flag (8 / 9) is clear, else RPM·100·0.74 (never drawn).
 	var stage: int = input.get("afterburner", 0)
 	var dry := int(clampf(float(input.get("rpm", 0.0)), 0.0, 1.0) * 100.0 * 0.74)
-	var ab_damage: Array = input.get("ab_damage", [false, false])
+	var ab_damage: Array = ext.get("ab_damage", [false, false])
 	for fl in flames:
 		var dmg: bool = ab_damage[0 if str(fl.name).ends_with("left") else 1]
 		fl.level = int(75.0 + 12.5 * stage) if stage > 0 and not dmg else dry
@@ -669,7 +616,7 @@ func _panel_lights(e: Dictionary) -> void:
 
 ## The landing (1) or taxi (-1) light on, with the gear down at night; 0 off.
 func _landing_light(want: int) -> void:
-	var land: int = want if _lit and ramps.gear < GEAR_MAX * 0.7 else 0
+	var land: int = want if _lit and _pose.ramp(RAMP_GEAR) < GEAR_MAX * 0.7 else 0
 	_shown_at(_panel.land, 1.0 if land != 0 else 0.0)
 	_land.visible = land != 0
 	if land != 0:
@@ -710,10 +657,6 @@ func _shown_at(n: MeshInstance3D, level: float) -> void:
 		n.material_override = NightLights.panel_glow(level)
 
 
-## The flaps ramp is the 6-DoF's trailing-edge flaps (`tef`): the flaperons droop with it on every jet.
-var _tef := false
-
-
 ## The EndWingL / R helpers, global (obj+0x38 / +0x44, set when the model has EndWingR: obj+0x50), the heads
 ## of the wingtip vortex trails; empty without them.
 func wingtips() -> Array:
@@ -728,24 +671,20 @@ func wingtips() -> Array:
 
 ## How far the weapon bay doors are open (0 shut .. 1).
 func bay_fraction() -> float:
-	return ramps.bay / BAY_MAX
+	return _pose.ramp(RAMP_BAY) / BAY_MAX
 
 
 ## Ends every ramp at its target at once (posed captures and tests).
 func settle() -> void:
-	for k in ramps:
-		ramps[k] = _targets[k]
+	_pose.settle()
+	if _old != null:
+		_old.settle()
 	_apply()
 
 
-func _lever(key: String, value) -> bool:
-	if not _levers.has(key):
-		_levers[key] = value  # the first call only records the start position (no event)
-		return false
-	if _levers[key] == value:
-		return false
-	_levers[key] = value
-	return true
+## Part `id`'s [angle θ, visible] (FUN_005a09c0) from the current ramps and the crew as last drawn (tests).
+func part_pose(id: int) -> Array:
+	return _pose.part_pose(id)
 
 
 ## A wheel's radius (m): half its mesh's height (a wheel frame's mesh is the wheel, centred on its axle).
@@ -759,78 +698,6 @@ static func _wheel_radius(w: Node3D) -> float:
 	return r
 
 
-## Angle θ and visibility of part `id` (FUN_005a09c0), from the current ramps.
-func part_pose(id: int) -> Array:
-	var t := type_code
-	var g: float = ramps.gear
-	var gear_out := absf(g - GEAR_MAX) >= EPS
-	match id:
-		1:  # AilerL (the F-16 flaperons droop with the flaps)
-			return [ramps.aileron_l - (ramps.flaps if t == 100 or _tef else 0.0), true]
-		2:  # AilerR
-			return [ramps.aileron_r + (ramps.flaps if t == 100 or _tef else 0.0), true]
-		5, 6:  # RuddeL, Rudde
-			return [ramps.rudder, true]
-		7:  # FlapL
-			return [-ramps.flaps, true]
-		8:  # FlapR
-			return [ramps.flaps, true]
-		9, 10:  # SpdbrU / SpdbrD
-			var sb: float = ramps.speed_brake * (1.0 if id == 9 else -1.0)
-			if t in [110, 140, 160, 190]:
-				sb = -sb
-			return [sb, t == 100 or absf(sb) >= EPS]
-		11:  # ElevaL
-			return [-ramps.elevator_l if t == 140 else ramps.elevator_l, true]
-		12:  # ElevaR
-			return [-ramps.elevator_r if t == 140 else ramps.elevator_r, true]
-		13:  # ElevoL
-			return [ramps.aileron_l, true]
-		14:  # ElevoR
-			return [ramps.aileron_r, true]
-		15:  # LdgL
-			if t == 180:
-				return [-g, g < 0.8889 * GEAR_MAX]
-			if t == 190:
-				return [g, g < 0.7778 * GEAR_MAX]
-			return [-g if t == 110 else g, gear_out]
-		16:  # LdgR
-			if t == 180:
-				return [g, g < 0.8889 * GEAR_MAX]
-			if t == 190:
-				return [-g, g < 0.7778 * GEAR_MAX]
-			return [g if t == 110 else -g, gear_out]
-		17:  # LdgF
-			if t == 180:
-				return [minf(g, 0.87264), gear_out]
-			return [g if t in [110, 130, 140, 160] else -g, gear_out]
-		18:  # LdgDr: never rotates, hidden once the gear is fully up
-			return [0.0, gear_out]
-		LDG_DOORS_UP:  # LdgDrUp (ours, detailed models): the doors shut, shown once the gear is fully up
-			return [0.0, not gear_out]
-		19:  # Hook
-			return [ramps.hook, absf(ramps.hook) >= EPS]
-		0x14, 0x15:  # pilot, pilotB
-			return [0.0, crew_visible and not ejected]
-		0x16, 0x17:  # canopy, canopyB
-			if ejected:
-				return [0.0, not canopy_gone]
-			return [canopy_open * canopy_up, crew_visible]
-		0x27:  # Parach
-			return [_chute_angle, _chute_state == 2]
-		0x90, 0x91, 0x92, 0x93:  # BayLi, BayLo, BayRi, BayRo (ours)
-			return [ramps.bay, true]
-		0x1d, 0x1e, 0x1f, 0x20:  # RotorA..D
-			# The crew object answers them before the FM (0x53eb50): +10° per part call (0x60c6d0), one angle,
-			# back to 0 once above 360° (0x60c6e4); frame-rate dependent, as the original.
-			_rotor += 10.0
-			if _rotor > 360.0:
-				_rotor = 0.0
-			return [deg_to_rad(_rotor), t < 0]
-	# Canards, turret, radar, wheels, engines…: not drawn on a flown aircraft.
-	return [0.0, false]
-
-
 ## The drawn jet turned nose up about the main wheels by `sit` of its sitting angle (none without Sit1 / Sit2). Under
 ## the 6-DoF, which stands level on its gear and turns on it, only the part of the angle its own pitch over the ground
 ## has not reached: the drawn jet rests at the sitting angle and rotates with the flight model past it.
@@ -842,27 +709,28 @@ func _apply_sit() -> void:
 	stores_mount.transform = root_frame.transform * _sit_base.affine_inverse()
 
 
+## The parts turned and shown as IafModelPose poses them (FUN_005a09c0, the descriptor's `part_rules` applied).
 func _apply() -> void:
-	var overrides: Dictionary = desc.get("part_rules", {})
+	_pose.set_crew(crew_visible, ejected, canopy_gone, canopy_open * canopy_up, _chute_angle, _chute_state)
+	var poses: PackedFloat64Array = _pose.poses()
+	if _old != null:
+		_old.check_poses(self, poses)
+	var i := 0
 	for name in parts:
 		var p: Dictionary = parts[name]
-		var pose := part_pose(p.id)
-		var o = overrides.get(name)
-		if o is Dictionary:
-			pose[0] *= float(o.get("sign", 1.0))
-			if o.has("visible"):
-				pose[1] = bool(o.visible)
-		p.node.visible = pose[1]
+		var shown := poses[i + 1] != 0.0
+		p.node.visible = shown
 		var b: Basis = p.basis
 		var at: Vector3 = p.origin
-		if p.axis != null and pose[1]:
-			var r := Basis(p.axis, pose[0])
+		if p.axis != null and shown:
+			var r := Basis(p.axis, poses[i])
 			b = r * b
 			if p.has("hinge"):
 				at = p.hinge + r * (at - p.hinge)
 		p.node.transform = Transform3D(b, at)
 		if ejected and p.id in [0x16, 0x17] and is_inside_tree():
 			p.node.global_position += global_basis.orthonormalized() * canopy_offset
+		i += 2
 	var c = parts.get("Canopy")
 	if c != null and not ejected:
 		aim_canopy_strut(c.node, Transform3D(c.basis, c.origin))

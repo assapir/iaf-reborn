@@ -1398,6 +1398,19 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     effects off, GPU 24.5 → 25.3 ms. The effects' share of the GPU (on − off) grows from 7.4 to 9.3 ms: about
     +1.8 ms for the bigger bursts and the night glow, at the edge of the 2 ms budget. Single runs on this laptop
     swing by several ms, so the frame's drop is noise, not a gain.
+- **The AI jets' per-frame rules in Rust** (8 December 2026, the user: "whatever can be in rust should be in rust";
+  behaviour unchanged, [../../docs/ai.md](../../docs/ai.md) §27.5): the drawn jets' ramps and part poses, the enemy
+  jets' missile pick, the units' sensor scan and each jet's threat. Measured with
+  `modern-iaf/tests/_ai_fight_bench_shot.gd` (the big fight, docs/ai.md §22, 20 s after the sort, 1920 × 1080; "alone"
+  is our four-ship with nothing spawned); the AI's own time is `ai_flights.gd` + `combat.gd` `cost_us`:
+  - Iris Xe (before and after back to back under one lock, the same library): the big fight, AI 9.48 + 1.33 →
+    6.16 + 0.45 ms, frame 48.2 → 44.8 ms; alone, AI 2.90 + 0.57 → 2.24 + 0.19 ms, frame 40.1 → 39.8 ms.
+  - build PC (GTX 1070, window 1920 × 1080; one run each, before at main 1c630971a): the big fight, AI 5.21 + 0.82 →
+    3.63 + 0.37 ms; alone, AI 1.26 + 0.36 → 1.06 + 0.15 ms. Its frame (24.9 → 25.3 ms in the fight, 15.8 → 16.8 ms
+    alone) swings by more than that between runs on that machine.
+  - Left as they were: the jets' ground callback into the terrain's height (`ap_set_ground` → `scene_ground`, about
+    1.4 ms of the AI's time in the big fight; the audit's terrain row), the hostile jets' list (`_bandits` →
+    `air_defence.gd` `jets`), the rounds' `flying_count` filter and the tanker's state reads.
 
 ### 16.7 The player's danger
 

@@ -402,6 +402,61 @@ pub fn wingman() -> Node<Member> {
     ])
 }
 
+/// The air-to-air missile types (combat.gd AA_TYPES) and those that home on infrared (the R-73 on the helmet sight,
+/// docs/ai.md §18.2).
+pub const AA_TYPES: [i64; 4] = [570, 580, 600, 610];
+pub const IR_TYPES: [i64; 2] = [570, 580];
+
+/// A pylon as the missile pick sees it: its stores left, its weapon type and its motion (an index the envelope
+/// function takes; pylons with the same record share one).
+#[derive(Clone, Copy, Debug)]
+pub struct AaStation {
+    pub count: i64,
+    pub kind: i64,
+    pub motion: usize,
+}
+
+/// The missile picked: its pylon, its envelope [max, min] (m) and whether it homes on infrared.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AaPick {
+    pub station: usize,
+    pub max: f64,
+    pub min: f64,
+    pub ir: bool,
+}
+
+/// The air-to-air missile an enemy jet shoots at a target `dist` metres away (ai_flights.gd `_pick_aa`): of the first
+/// nine pylons' missiles left, the one with the shortest reach whose envelope holds the target (the infrared one close
+/// in), else the farthest reaching. `envelope(motion)` is the DLZ (max, min) of a motion, asked once a motion.
+pub fn pick_aa(stations: &[AaStation], dist: f64, mut envelope: impl FnMut(usize) -> (f64, f64)) -> Option<AaPick> {
+    let mut known: Vec<(usize, (f64, f64))> = Vec::new();
+    let mut best: Option<AaPick> = None;
+    let mut inside = false;
+    for (i, s) in stations.iter().enumerate().take(9) {
+        if s.count <= 0 || !AA_TYPES.contains(&s.kind) {
+            continue;
+        }
+        let (max, min) = match known.iter().find(|k| k.0 == s.motion) {
+            Some(k) => k.1,
+            None => {
+                let e = envelope(s.motion);
+                known.push((s.motion, e));
+                e
+            }
+        };
+        let holds = (min..=max).contains(&dist);
+        let take = match best {
+            None => true,
+            Some(b) => (holds && (!inside || max < b.max)) || (!inside && !holds && max > b.max),
+        };
+        if take {
+            best = Some(AaPick { station: i, max, min, ir: IR_TYPES.contains(&s.kind) });
+            inside = holds;
+        }
+    }
+    best
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -442,5 +497,28 @@ mod tests {
         // The window: from 5 km to 5 + 0.8 · 45 = 41 km of a 50 km envelope.
         assert!(in_window(41_000.0, (50_000.0, 5000.0), 0.8) && !in_window(41_100.0, (50_000.0, 5000.0), 0.8));
         assert!(!in_window(4_000.0, (50_000.0, 5000.0), 0.8) && !in_window(1.0, (0.0, 0.0), 1.0));
+    }
+}
+
+#[cfg(test)]
+mod pick_tests {
+    use super::*;
+
+    #[test]
+    fn picks_the_shortest_holding_else_the_farthest() {
+        let st = |count, kind, motion| AaStation { count, kind, motion };
+        let env = |m: usize| [(30_000.0, 2_000.0), (8_000.0, 300.0), (60_000.0, 3_000.0)][m];
+        let list = [st(2, 600, 0), st(2, 570, 1), st(0, 610, 2), st(1, 500, 2), st(2, 600, 0)];
+        let mut asked = 0;
+        let p = pick_aa(&list, 5_000.0, |m| {
+            asked += 1;
+            env(m)
+        });
+        assert_eq!(p, Some(AaPick { station: 1, max: 8_000.0, min: 300.0, ir: true }));
+        // The two AMRAAM pylons share one envelope.
+        assert_eq!(asked, 2);
+        // Beyond every envelope: the farthest reaching.
+        assert_eq!(pick_aa(&list, 90_000.0, env).map(|p| p.station), Some(0));
+        assert_eq!(pick_aa(&[st(0, 600, 0)], 1.0, env), None);
     }
 }

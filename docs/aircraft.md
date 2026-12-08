@@ -21,7 +21,7 @@ An aircraft is **data from the original install + one generic piece of code**:
 | descriptor: parts, hinges, nozzles, stations, type codes | `assets/converted/planes/<p>/aircraft.json` | `iaf-convert aircraft` (`crates/iaf-tools/src/aircraft.rs`) |
 | index of all aircraft | `assets/converted/planes/aircraft.json` | same |
 | afterburner texture (`afterburn.tga`) | `assets/converted/planes/afterburn.png` | same |
-| per-type part rules (the original callback `FUN_005a09c0`) | `shared/aircraft/aircraft_model.gd` `part_pose()` | code (a port) |
+| per-type part rules (the original callback `FUN_005a09c0`) | `crates/iaf-flight/src/model_pose.rs` (`IafModelPose`; `shared/aircraft/aircraft_model.gd` turns the nodes) | code (a port) |
 | afterburner flame (`FUN_004121e0`) | `shared/aircraft/afterburner.gd` | code (a port) |
 | flight model data | `resource/md/bd.ibx` `[<SECTION>]` + `<n>.dat` envelope | `crates/iaf-flight` (docs/flight-model.md) |
 | cockpit | `resource/cockpits/<c>` | `iaf-convert cockpit` (docs/cockpit.md) |
@@ -67,7 +67,8 @@ m.update({"stick_x": sx, "stick_y": sy, "rudder": ru, "flaps": lever, "gear_down
 The component:
 - keeps the original's ramps, limits and start state (part-animation.md §2 "Ramp sampling");
 - retargets a configuration ramp only when its lever changes (the original's events);
-- evaluates `part_pose(id)` = the callback;
+- evaluates `part_pose(id)` = the callback (the ramps and the poses in Rust: `IafModelPose`,
+  `crates/iaf-flight/src/model_pose.rs`; the script turns the part nodes);
 - uses the flight model's gear ramp (`state().gear`) as is when it is passed (exact timing).
 
 In the flight scene (`terrain_view.gd`) the stick, rudder and levers come from the player, and `gear`, `on_ground`,
@@ -75,8 +76,8 @@ In the flight scene (`terrain_view.gd`) the stick, rudder and levers come from t
 
 ### 2.1 Callback rules per part
 
-`part_pose()` ports the callback table and the pitch mixer `FUN_005a0650` of part-animation.md §2 (per-type signs,
-the F-16 flaperons, the deltas' elevons, the gear-leg visibility). Additions of ours: part 0x94 `LdgDrUp` (shut gear
+`part_pose()` (`crates/iaf-flight/src/model_pose.rs`) ports the callback table and the pitch mixer `FUN_005a0650` of
+part-animation.md §2 (per-type signs, the F-16 flaperons, the deltas' elevons, the gear-leg visibility). Additions of ours: part 0x94 `LdgDrUp` (shut gear
 doors, detailed models and the F-35I), 0x90–0x93 `BayLi..BayRo` (the F-35I's weapon bay doors) and the Rolling
 wheels' `WheelsA..F` (part-animation.md §2.2). RotorA–D (0x1d–0x20): helicopters (type −1) are not flown by the
 flight model, so they are shown static (UNCERTAIN).
@@ -151,7 +152,7 @@ F-35I as the worked example.
 3. **Type code.** The aircraft needs an object in the object database with a type code (`0x5b4`); without one the
    descriptor says `type: -1`. Pass the type to `create(plane, type)`. A new code gets the default rules of §2.1; if
    a part moves the wrong way, add a `part_rules` override (sign / visible) to the descriptor, or, for a new
-   behaviour, a case in `part_pose()`.
+   behaviour, a case in `part_pose()` (`crates/iaf-flight/src/model_pose.rs`).
 4. **Look at it** with the contact sheet (§3, `<out-dir> <name>`); fix hinge helpers or overrides until gear, flaps,
    speed brakes and the flame are right. `tests/godot/test_aircraft_parts.gd` loads every descriptor.
 5. **Flight model data set.** Flying it needs a section (parameters, docs/flight-model.md §1) and its envelope
