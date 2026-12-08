@@ -135,9 +135,7 @@ func _stage(j: Dictionary) -> void:
 	cap.name = "Caption"
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	var plane := str(
-		Settings.load_json("res://shared/extra/planes/%s/airframe.json" % j.airframe).get("base", j.airframe)
-	)
+	var plane := String(IafAirframe.family(j.airframe))  # the definition's base (the cockpit tables' family)
 	if not AircraftModel.load_descriptor(plane).is_empty():
 		tt = Turntable.new()
 		tt.name = "Jet"

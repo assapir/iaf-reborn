@@ -37,11 +37,9 @@ var _formations: Array = []  # [{id, kind, members: [entity], targets: [entity],
 var flight_ai: RefCounted
 var _ai_members: Array = []
 var flight_calls: Array = []
-## The hostile jets fed to every IafAi as bandits (_bandits, docs/ai.md §8.11): each one's id by its key (from 1,
-## never reused) and back; the bandits a wingman's splash was asked for (_splash); the player's last missile seen
-## (an element lead's shot clears its sorted wingman, IafAi.fired).
-var _bandit_ids := {}
-var _bandit_ents := {}
+## The hostile jets fed to every IafAi as bandits (_bandits, docs/ai.md §8.11; their ids by key, from 1 and never
+## reused, kept by the runtime's store: IafEntities.bandit_id); the bandits a wingman's splash was asked for
+## (_splash); the player's last missile seen (an element lead's shot clears its sorted wingman, IafAi.fired).
 var _splashed := {}
 var _player_shot: Object = null
 ## The ground target the flight attacks (the radio menu's "engage my target" on a ground target, attack; an entity or a
@@ -159,6 +157,7 @@ func _notification(what: int) -> void:
 func setup(h: Node, rt: Node, bdb: Dictionary, files: Array) -> void:
 	host = h
 	runtime = rt
+	runtime.store.set_variants(Settings.f16_variant, Settings.f15_variant)  # the bandits' cross-sections (_bandits)
 	for b in bdb.get("brains", {}).get("items", []):
 		_brains[int(b["0x1e"])] = Brain.rules_of(b)
 	for a in bdb.get("actions", {}).get("items", []):
@@ -738,7 +737,7 @@ func _step_flight_ai(now: float) -> void:
 	attack_ent = _feed_strike(flight_ai, _ai_members, attack_ent)
 	var side := int(runtime.player_entity().side)
 	_splash(flight_ai, _ai_members, now)
-	flight_ai.set_bandits(_bandits(side))
+	_feed_bandits(flight_ai, side)
 	# The player's shot at an aircraft: the lead's call that clears its sorted wingman.
 	var w = host.get("weapons")
 	var shot = w.get("last_launched") if w != null else null
@@ -746,7 +745,7 @@ func _step_flight_ai(now: float) -> void:
 		_player_shot = shot
 		var key := String(shot.get("target_key"))  # (a guided weapon's object has none)
 		for m in _ai_members:
-			if m[1].player and _bandit_ids.has(key):
+			if m[1].player and runtime.store.has_bandit(key):
 				flight_ai.fired(m[0])
 	# Each AI jet's weapons against its foe (state "foe": the bandit's id; the last frame's decision).
 	for m in _ai_members:
@@ -793,41 +792,43 @@ func _flight_say(c: Dictionary, now: float) -> void:
 func _foe_of(ai, n: int) -> Dictionary:
 	if oracle != null:
 		oracle.check_ai(ai, n)
-	return _bandit_ents.get(ai.foe(n), {})
+	return runtime.store.bandit_ent(ai.foe(n))
 
 
 ## The bandit id of the jet `ent` (from 1, kept for its key: never reused).
 func _bandit_id(ent: Dictionary) -> int:
-	var k := String(ent.key)
-	if not _bandit_ids.has(k):
-		_bandit_ids[k] = _bandit_ids.size() + 1
-		_bandit_ents[_bandit_ids[k]] = ent
-	return _bandit_ids[k]
+	return runtime.store.bandit_id(ent)
 
 
 ## The hostile jets (AirDefence's jets not of `side`, alive, not out of a training fight: the entity's `out`,
-## aggressor.gd) as IafAi bandits: [{id, pos, vel, nose (scene), jam (its jammer's share), rcs, bays, stores (what a
-## radar sees of it)}].
+## aggressor.gd) as IafAi bandits, from the runtime's store (IafEntities.bandits): [{id, pos, vel, nose (scene), jam
+## (its jammer's share), rcs, bays, stores (what a radar sees of it)}].
 func _bandits(side: int) -> Array:
-	var out := []
-	for j in AirDefence.of(host).jets(side):
-		if int(j.ent.state) < 3 and not j.ent.get("out", false):
-			(
-				out
-				. append(
-					{
-						"id": _bandit_id(j.ent),
-						"pos": host.world_to_scene(j.pos),
-						"vel": Terrain.dir_to_scene(j.vel),
-						"nose": Terrain.dir_to_scene(j.nose),
-						"jam": j.jam,
-						"rcs": j.rcs,
-						"bays": j.bays,
-						"stores": j.stores,
-					}
-				)
-			)
-	return out
+	return runtime.store.bandits(side, _bandit_player(side), host.terrain.world_origin)
+
+
+## The flight's AI `ai` takes the bandits hostile to `side` (_bandits) from the store.
+func _feed_bandits(ai, side: int) -> void:
+	ai.set_bandits_from(runtime.store, side, _bandit_player(side), host.terrain.world_origin)
+	if oracle != null:
+		oracle.check_bandits(self, side)
+
+
+## What the store cannot know of the player's jet as a bandit of `side`: {pos, vel (world), rcs, bays, stores, jam}
+## (air_defence.gd jets); {} when the player is of `side` or has no jet.
+func _bandit_player(side: int) -> Dictionary:
+	var e: Dictionary = runtime.player_entity()
+	var w = host.get("weapons")
+	if e.is_empty() or int(e.side) == side or w == null:
+		return {}
+	return {
+		"pos": runtime._world_of(e),
+		"vel": combat._velocity_of(e),
+		"rcs": e.get("rcs", Settings.airframe(w.jet_type).get("rcs")),
+		"bays": w.bay_open(),
+		"stores": w.stores.external() if w.stores != null else 0,
+		"jam": w.jam_share(),
+	}
 
 
 ## The bandits shot down that a jet of the IafAi `ai` ([[number, entity]] `members`) fought: its splash (IafAi.splash:
@@ -835,7 +836,7 @@ func _bandits(side: int) -> Array:
 func _splash(ai, members: Array, now: float) -> void:
 	for m in members:
 		var id: int = ai.foe(m[0])
-		if id > 0 and not _splashed.has(id) and int(_bandit_ents.get(id, {}).get("state", 0)) >= 3:
+		if id > 0 and not _splashed.has(id) and int(runtime.store.bandit_ent(id).get("state", 0)) >= 3:
 			_splashed[id] = true
 			ai.splash(now, id)
 
@@ -996,7 +997,7 @@ func engage(to: int, t: Dictionary) -> bool:
 	var ok: bool = not t.is_empty() and host.enemy_of_player(t) and int(t.get("klass", 0)) in host.radio.AIRCRAFT
 	ok = ok and int(t.state) < 3
 	# The bandits now: a jet locked in the frame it appeared is one too.
-	flight_ai.set_bandits(_bandits(int(runtime.player_entity().side)))
+	_feed_bandits(flight_ai, int(runtime.player_entity().side))
 	# Taken by nobody (each "unable"): a jet already engaging keeps its bandit.
 	return flight_ai.engage(runtime.now, to, _bandit_id(t) if ok else 0) >= 0
 
@@ -1056,7 +1057,10 @@ func _step_enemy(f: Dictionary, now: float) -> void:
 		t = {}
 		gci = {}
 	_splash(f.ai, f.members, now)
-	f.ai.set_bandits([] if out else _bandits(side))
+	if out:
+		f.ai.set_bandits([])
+	else:
+		_feed_bandits(f.ai, side)
 	f.ai.set_gci(
 		not gci.is_empty(),
 		host.world_to_scene(gci.get("pos", Vector3.ZERO)),
@@ -1165,13 +1169,11 @@ func _start(p: Pilot, install: String, plane: String) -> bool:
 	flight.ap_setup(install, host.terrain.world_origin.x, host.terrain.world_origin.y)
 	if Settings.new_ai() and not airborne:
 		p.ground = w.z  # parked: its spawn's height until the terrain under it is loaded
-	flight.ap_set_ground(
-		func(pos: Vector3):
-			var g = host.scene_ground(pos)
-			if g == null and Settings.new_ai():
-				g = p.ground
-			return float(g) if g != null else -1.0e9
-	)
+	var held := func(): return p.ground if Settings.new_ai() else null
+	var check: Callable = host.terrain._oracle.ground(host, held) if host.terrain._oracle != null else Callable()
+	flight.ap_set_ground_field(host.terrain.holders, check)
+	if p.ground != null and Settings.new_ai():
+		flight.ap_set_ground_fallback(float(p.ground))
 	var pts := PackedFloat64Array()
 	for q in p.route():
 		pts.append_array(q)
@@ -1276,6 +1278,8 @@ func _feed_ground(p: Pilot, scene_pos: Vector3) -> void:
 	var g = host.feed_ground(p.flight, scene_pos)
 	if g != null:
 		p.ground = g
+		if Settings.new_ai():
+			p.flight.ap_set_ground_fallback(float(g))  # where the autopilot's ground is not loaded
 	elif p.ground != null:
 		p.flight.set_ground_height(float(p.ground))
 

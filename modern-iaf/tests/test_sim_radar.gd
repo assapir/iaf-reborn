@@ -54,7 +54,7 @@ func _jet(unit: String, base: String) -> void:
 	await frames(3)
 	var names: PackedStringArray = ClassDB.class_call_static("IafF16Mfd", "fcr_mode", int(w.radar.mode))
 	check(int(w.radar.mode) >= 2 and names[0] == "CRM", "Q: the radar out of STBY (%s %s)" % [names[0], names[1]])
-	tv.cockpit.hud.real_hud()
+	tv.cockpit.hud.real_hud_prims()
 	var agl = tv.cockpit.hud._real_in.get("agl_ft")
 	check(agl != null and float(agl) > 100.0, "the Real HUD has the radar altitude its break X reads (%s ft)" % agl)
 	# G4: a SPICE 1000 in VIS takes the radar's MAP designation.

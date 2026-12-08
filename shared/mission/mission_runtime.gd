@@ -95,16 +95,11 @@ static func _into_wind(id: int, m: Dictionary, main: bool) -> void:
 		Settings.mission_weather(id, misc[0] if not misc.is_empty() else {})
 	if Settings.flight_wind.is_empty():
 		return
-	for e in m.get("entities", {}).get("items", []):
-		if not (e is Dictionary) or not e.has("0x2e4"):
-			continue
-		var q := IafBases.lineup_into_wind(
-			float(e["0x2e4"]), float(e["0x2ee"]), float(e.get("0x2f8", 0)), float(e.get("0x302", 0))
-		)
-		if not q.is_empty():
-			e["0x2e4"] = q[0]
-			e["0x2ee"] = q[1]
-			e["0x302"] = q[3]
+	var old: Dictionary = m.duplicate(true) if _check() != null else {}
+	IafMissionRules.into_wind(m)
+	if _check() != null:
+		_check().OldRuntime.into_wind(old)
+		_check().check("mr_into_wind", m, old)
 
 
 ## World scale Real (docs/world-scale.md §3.3): a mission file's geometry on the moved bases. Each placed entity,
@@ -114,27 +109,13 @@ static func _into_wind(id: int, m: Dictionary, main: bool) -> void:
 ## true speed, and 312's touchdown marker at 200 × 0.69 m let the landing pass between two checks. A file already in the
 ## real frame (`"frame": "real"`, Modern IAF's compiled missions: modern-iaf/docs/data-formats.md) stays where it is.
 static func move_with_bases(m: Dictionary) -> void:
-	if String(m.get("frame", "")) == "real":
+	if not Settings.sync_bases():
 		return
-	for e in m.get("entities", {}).get("items", []):
-		if not (e is Dictionary) or (float(e.get("0x2e4", -1)) < 0 and float(e.get("0x2ee", -1)) < 0):
-			continue
-		var mv := Settings.base_moved(float(e["0x2e4"]), float(e["0x2ee"]))
-		if mv.is_empty():
-			continue
-		e["0x2e4"] = mv[0]
-		e["0x2ee"] = mv[1]
-		e["0x2f8"] = float(e.get("0x2f8", 0)) + mv[4]
-		e["0x302"] = fposmod(float(e.get("0x302", 0)) + mv[2], 360.0)
-		e["base_scale"] = mv[3]
-	for kind in ["paths", "formations"]:
-		for p in m.get(kind, {}).get("items", []):
-			for q in p.get("points", []):
-				var mv := Settings.base_moved(float(q[1]), float(q[2]))
-				if not mv.is_empty():
-					q[1] = mv[0]
-					q[2] = mv[1]
-					q[3] = float(q[3]) + mv[4]
+	var old: Dictionary = m.duplicate(true) if _check() != null else {}
+	IafMissionRules.move_with_bases(m)
+	if _check() != null:
+		_check().OldRuntime.move_with_bases(old)
+		_check().check("mr_move", m, old)
 
 
 ## The object database a mission file names (converted .bdb); {} when missing.
@@ -152,10 +133,10 @@ static func load_bdb(mission: Dictionary) -> Dictionary:
 
 ## A bdb's Objects by id (0x1e).
 static func bdb_objects(bdb: Dictionary) -> Dictionary:
-	var out := {}
-	for o in bdb.get("objects", {}).get("items", []):
-		out[int(o["0x1e"])] = o
-	return out
+	var r := IafMissionRules.bdb_objects(bdb)
+	if _check() != null:
+		_check().check_same("mr_bdb_objects", r, _check().OldRuntime.bdb_objects(bdb))
+	return r
 
 
 ## The entities of a mission file that have an object before take-off, {id (0x1e): entity} (docs/front-end.md §8.1).
@@ -165,15 +146,10 @@ static func bdb_objects(bdb: Dictionary) -> Dictionary:
 ## formations take their members' objects from these (FUN_004b3573 runs after the spawn, FUN_005bd2b0 →
 ## FUN_005bd6d0), and all are alive until the flight starts.
 static func spawned(mission: Dictionary) -> Dictionary:
-	var out := {}
-	for e in mission.get("entities", {}).get("items", []):
-		if not (e is Dictionary) or int(e.get("0x14", 0)) != 0:
-			continue
-		var name := String(e.get("0x2bc", "")).to_lower()
-		if Settings.jet_id >= 0 and name.begins_with("player") and name.right(1).to_int() > 1:
-			continue
-		out[int(e.get("0x1e", -1))] = e
-	return out
+	var r := IafMissionRules.spawned(mission, Settings.jet_id >= 0)
+	if _check() != null:
+		_check().check_same("mr_spawned", r, _check().OldRuntime.spawned(mission, Settings.jet_id >= 0))
+	return r
 
 
 ## The formation each Arming table slot k = 1..10 loads (docs/front-end.md §15): {formation id (0x1e): k}. Slot k
@@ -182,40 +158,10 @@ static func spawned(mission: Dictionary) -> Dictionary:
 ## is the first one with flight number k (FUN_004f0330 → FUN_005bce10) in the formation map's order: an MFC CMap keyed
 ## by the id (bucket id >> 4, the latest inserted first within a bucket; FUN_005bc980), filled in file order.
 static func flight_slots(mission: Dictionary) -> Dictionary:
-	var objs := spawned(mission)
-	var formations: Array = mission.get("formations", {}).get("items", [])
-	var number := func(f: Dictionary) -> int:  # FUN_005bd2b0: 1..10 kept, -1 -> 8
-		var n := int(f.get("0x3f2", 0))
-		return 8 if n == -1 else (n if n >= 1 and n <= 10 else 0)
-	var exists := {}
-	var next := 7
-	var by_id := {}
-	for f in formations:
-		by_id[int(f.get("0x1e", -1))] = f
-	for id in 50:
-		var f: Dictionary = by_id.get(id, {})
-		if f.get("members", []).slice(0, 2).any(func(m): return objs.has(int(m.get("0x41a", -1)))):
-			var n: int = number.call(f)
-			if n >= 1 and n <= 6:
-				exists[n] = true
-			else:
-				exists[next] = true
-				next += 1
-	var order := range(formations.size())
-	order.sort_custom(
-		func(i, j):
-			var bi := int(formations[i].get("0x1e", -1)) >> 4
-			var bj := int(formations[j].get("0x1e", -1)) >> 4
-			return bi < bj or (bi == bj and i > j)
-	)
-	var out := {}
-	for k in range(1, 11):
-		if exists.has(k):
-			for i in order:
-				if number.call(formations[i]) == k:
-					out[int(formations[i].get("0x1e", -1))] = k
-					break
-	return out
+	var r := IafMissionRules.flight_slots(mission, Settings.jet_id >= 0)
+	if _check() != null:
+		_check().check("mr_slots", r, _check().OldRuntime.flight_slots(mission, Settings.jet_id >= 0))
+	return r
 
 
 ## The player's aircraft at mission load (FUN_004bb439): the leader of the formation with id (0x1e)
@@ -232,25 +178,11 @@ static func player_unit(mission: Dictionary) -> Dictionary:
 
 
 static func player_flight(mission: Dictionary, wanted := 0) -> Dictionary:
-	var by_id := spawned(mission)
-	var leader := func(f: Dictionary) -> Dictionary:
-		var members: Array = f.get("members", [])
-		return by_id.get(int(members[0].get("0x41a", -1)), {}) if not members.is_empty() else {}
-	var formations: Array = mission.get("formations", {}).get("items", [])
-	if wanted >= 1 and wanted <= 4:
-		for f in formations:
-			if int(f.get("0x3f2", 0)) == wanted:
-				var e: Dictionary = leader.call(f)
-				if not e.is_empty():
-					return {"flight": wanted, "entity": e}
-	for id in [1, 2, 3, 4]:
-		for f in formations:
-			if int(f.get("0x1e", -1)) == id:
-				var e: Dictionary = leader.call(f)
-				if not e.is_empty():
-					return {"flight": int(f.get("0x3f2", 0)), "entity": e}
-				break
-	return {}
+	var r := IafMissionRules.player_flight(mission, wanted, Settings.jet_id >= 0)
+	if _check() != null:
+		var old: Dictionary = _check().OldRuntime.player_flight(mission, wanted, Settings.jet_id >= 0)
+		_check().check_same("mr_player_flight", r, old, wanted)
+	return r
 
 
 ## Where the player starts (engine world X, Y, altitude): the leader of flight `wanted` (else the
@@ -332,92 +264,31 @@ func setup(host_node: Node, mission_files: Array, bdb: Dictionary, player_id := 
 ## An entity's run-time record from its mission file record `e` (the loader's fields; a site of air_defence.gd passes
 ## its own), keyed `key`, of file `fi`.
 static func entity(e: Dictionary, key: String, fi: int, is_player: bool) -> Dictionary:
-	return {
-		"key": key,
-		"name": String(e.get("0x2bc", "")),
-		"file": fi,
-		"id": int(e["0x1e"]),
-		"world": Vector3(float(e["0x2e4"]), float(e["0x2ee"]), float(e.get("0x2f8", 0))),
-		"role": int(e.get("0x32a", 2)),
-		"mission_ctl": int(e.get("0x320", 0)) & 1 == 1,
-		"slots": e.get("slots", []),
-		"watched": int(e.get("0xac", -1)),
-		"sensor": true,
-		"alive_scenario": true,
-		"state": 1,
-		"visible": true,
-		"node": null,
-		"player": is_player,
-		"lists": [_list(e.get("scripts0", {})), _list(e.get("scripts1", {}))],
-		"current": [-1, -1],
-		"path": null,
-		"type": int(e.get("0x2c6", -1)),
-		"control": 3 if is_player else (2 if int(e.get("0x320", 0)) & 1 == 1 else 1),
-		"side": int(e.get("0x2d0", 0)),
-		"heading": float(e.get("0x302", 0)),
-		"vel": Vector3.ZERO,
-		"fall": null,
-		"combat": true,
-		"brain": _brain_of(e),
-		"armament": e.get("armament"),
-		# State +0x44, known to the player (entity 0x35c; the player's radar sets it too): the TSDs show the unit.
-		"known": int(e.get("0x35c", 0)) != 0,
-		# World scale Real: the scale its base took (move_with_bases; 1 elsewhere).
-		"base_scale": float(e.get("base_scale", 1.0)),
-		# The combat logbook's (_init_damage, _hit): its record's id, the keys of who hit it, the last hit's kind.
-		"unit": "",
-		"hit_by": {},
-		"hit_kind": "",
-	}
+	var r := IafMissionRules.entity(e, key, fi, is_player)
+	if _check() != null:
+		_check().check_entity(r, _check().OldRuntime.entity(e, key, fi, is_player), key)
+	return r
 
 
-## The entity's brain id (0x2da): the loader copies it to the spawn descriptor as is (FUN_0058f110 @58f1e6) and the
-## spawner attaches only a brain found by that id (FUN_004b815f), so −1 is no brain (the unit fires only by script;
-## 112's T-55s, which the original never lets fire on their own).
-static func _brain_of(e: Dictionary) -> int:
-	return int(e.get("0x2da", -1))
-
-
+## A unit's damage fields from its bdb object (IafMissionRules.init_damage, docs/damage.md): class, its record's id
+## (bdb Objects 0x514, the combat logbook's type), strength, size, the collider (0x58c), the sensor reach (radar_km).
 static func _init_damage(ent: Dictionary, obj: Dictionary) -> void:
-	ent.klass = int(obj.get("0x5aa", -1))
-	# Its record's id (bdb Objects 0x514: "mig29a", "target_t72"; a site part's name): the combat logbook's type.
-	ent.unit = String(obj.get("0x514", ""))
-	ent.type_code = int(obj.get("0x5b4", -1))
-	ent.strength = DamageModel.strength_of(obj)
-	ent.size = DamageModel.size_of(obj)
-	ent.damageable = true
-	# bdb Objects 0x58c: the unit gets a collider (FUN_004b8118, docs/damage.md §7).
-	ent.collidable = int(obj.get("0x58c", 0)) != 0
-	# Ours (the sim's units, modern-iaf/docs/data-formats.md §3): the sensor reach combat.gd sensor_nm takes first.
-	if obj.has("radar_km"):
-		ent.radar_km = float(obj.radar_km)
-	ent.damage = 0.0
-	ent.requested = -1
-	ent.killer = {}
-	ent.hit_by = {}
-	ent.hit_kind = ""
-	ent.shield = false
-	ent.smoke = false
-	ent.smoke_timer = false
+	var old: Dictionary = ent.duplicate() if _check() != null else {}
+	IafMissionRules.init_damage(ent, obj)
+	if _check() != null:
+		_check().OldRuntime._init_damage(old, obj)
+		_check().check("mr_init_damage", ent, old, ent.key)
 
 
 ## A scenery target (docs/scenery.md §5): the marker takes its building's box, the footprint's half side or half the
 ## height, whichever is larger, centred half the height up; the building stands whole at the start.
 static func _scenery_target(ent: Dictionary, e: Dictionary) -> void:
-	var h := float(e.get("scenery_height", 0.0))
-	ent.scenery = String(e.scenery)
-	ent.scenery_area = float(e.get("scenery_area", 0.0))
-	ent.size = maxf(ent.size, maxf(sqrt(float(e.get("scenery_area", 0.0))) / 2.0, h / 2.0))
-	ent.lift = h / 2.0
+	var old: Dictionary = ent.duplicate() if _check() != null else {}
+	IafMissionRules.scenery_target(ent, e)
+	if _check() != null:
+		_check().OldRuntime._scenery_target(old, e)
+		_check().check("mr_scenery", ent, old, ent.key)
 	IafScenery.set_damaged(ent.scenery, false)
-
-
-## A script list by list index ("raw10").
-static func _list(obj: Dictionary) -> Dictionary:
-	var out := {}
-	for sc in obj.get("items", []):
-		out[int(sc.get("raw10", -1))] = sc
-	return out
 
 
 ## Activation (FUN_004a9100): mission-controlled entities start both script lists at index 1
@@ -727,6 +598,8 @@ func _world_of(ent: Dictionary) -> Vector3:
 ## emptying them breaks those cycles.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if _check() != null:
+			_check().report()
 		for e in entities.values():
 			e.clear()
 		entities.clear()
@@ -765,50 +638,19 @@ func fire_event(file: int, id: int) -> void:
 ## (FUN_004ba32c); cond0 AND cond1, or whichever exists, or none (always true). Operators
 ## (FUN_004b5e6a): 0 ==, 1 >, 2 <, 3 >=, 4 <=, 5 != (another code: UNCERTAIN, taken as false).
 func _condition(conds: Array) -> bool:
-	for c in conds:
-		var k := int(c.get("0x3de", -1))
-		if not counters.has(k):
-			continue
-		var v: int = counters[k]
-		var x := int(c.get("0x3ca", 0))
-		var ok: bool
-		match int(c.get("0x3d4", -1)):
-			0:
-				ok = v == x
-			1:
-				ok = v > x
-			2:
-				ok = v < x
-			3:
-				ok = v >= x
-			4:
-				ok = v <= x
-			5:
-				ok = v != x
-			_:
-				ok = false
-		if not ok:
-			return false
-	return true
+	var r := IafMissionRules.condition(counters, conds)
+	if _check() != null:
+		_check().check("mr_condition", r, _check().OldRuntime.condition(counters, conds), [conds, counters])
+	return r
 
 
 ## The counter action (cond 2, FUN_004ba4ce): 6 =, 7 +=, 8 -=, 9 --, 10 ++ the value.
 func _counter_action(c: Dictionary) -> void:
-	var k := int(c.get("0x3de", -1))
-	if not counters.has(k):
-		return
-	var x := int(c.get("0x3ca", 0))
-	match int(c.get("0x3d4", -1)):
-		6:
-			counters[k] = x
-		7:
-			counters[k] += x
-		8:
-			counters[k] -= x
-		9:
-			counters[k] -= 1
-		10:
-			counters[k] += 1
+	var old: Dictionary = counters.duplicate() if _check() != null else {}
+	IafMissionRules.counter_action(counters, c)
+	if _check() != null:
+		_check().OldRuntime.counter_action(old, c)
+		_check().check("mr_counter", counters, old, c)
 
 
 ## PlayMessage (FUN_004bb10b): the bdb Audio wav on the speech channel and its subtitle.
@@ -885,18 +727,15 @@ func _hit(ent: Dictionary, dmg: float, source: Dictionary, kind: String) -> bool
 	# A unit does not hit itself; the shooter must exist (FUN_004a9970 looks it up).
 	if source.is_empty() or source == ent:
 		return false
-	var old: float = ent.damage
-	var new := 0.0
-	var kill := false
 	if ent.shield:
 		# FUN_004642f0: a shielded unit takes nothing, and damage it had is cleared (FUN_005865c0).
 		if ent.damage > 0.0:
 			ent.damage = 0.0
 		return false
-	var r := DamageModel.add_damage(old, dmg, ent.strength, _enemy_of_player(ent), host.mission_pref("ai_level"))
-	new = r[0]
-	kill = r[1]
-	if not kill and new - old < DamageModel.MIN_STEP:
+	var r := DamageModel.hit(ent.damage, dmg, ent.strength, _enemy_of_player(ent), host.mission_pref("ai_level"))
+	var new: float = r[0]
+	var kill: bool = r[1]
+	if not r[2]:
 		return false
 	ent.killer = source
 	# Ours (the combat logbook, modern-iaf/docs/storage.md §5): who hit it (shared kills) and how the last hit came.
@@ -927,11 +766,12 @@ var _friendly_t0 := 1.0e7
 ## FUN_004a9970 -> FUN_00551560 -> FUN_005515d0, after the level is set: the player's hit that raised the damage
 ## of a unit on the player's side (FUN_004a4cd0: same side) plays the friendly-hit voice, at most once per 10 s.
 func _friendly_hit(ent: Dictionary, source: Dictionary) -> void:
-	if not source.get("player", false) or ent.player or int(ent.side) != int(source.side):
+	var by_player: bool = source.get("player", false)
+	if not by_player or ent.player:
 		return
-	if not int(ent.klass) in DamageModel.FRIENDLY_VOICE_CLASSES:
-		return
-	if now >= _friendly_t0 and now <= _friendly_t0 + DamageModel.FRIENDLY_VOICE_WINDOW:
+	if not DamageModel.friendly_call_due(
+		by_player, ent.player, int(ent.side) == int(source.side), int(ent.klass), now, _friendly_t0
+	):
 		return
 	_friendly_t0 = now
 	var flying := func(e: Dictionary) -> bool:
@@ -958,28 +798,19 @@ func _set_damage(ent: Dictionary, damage: float, level: int, source: Dictionary,
 	if ent.state == DamageModel.EXPLODED:
 		return
 	unit_serial += 1
-	if level >= 1 and level <= 5:
-		ent.requested = level
-	else:
-		var l := DamageModel.level_for(damage)
-		if l > 0:
-			ent.requested = l
-	if damage >= 0.0 and damage <= 1.0:
+	var t := DamageModel.transition(int(ent.state), int(ent.requested), damage, level)
+	ent.requested = t[0]
+	if t[2] == 1:
 		ent.damage = damage
-	match ent.requested:
+	ent.state = t[1]
+	match t[3]:
 		DamageModel.HIT:
-			if ent.state == DamageModel.ALIVE:
-				ent.state = DamageModel.HIT
-				_fatally_hit(ent)
+			_fatally_hit(ent)
 		DamageModel.DESTROYED:
-			if ent.state == DamageModel.ALIVE or ent.state == DamageModel.HIT:
-				ent.state = DamageModel.DESTROYED
-				_destroyed(ent)
+			_destroyed(ent)
 		DamageModel.EXPLODED:
-			if ent.state == DamageModel.ALIVE or ent.state == DamageModel.HIT:
-				ent.state = DamageModel.EXPLODED
-				_mc_count(ent)
-				_destroyed(ent)
+			_mc_count(ent)
+			_destroyed(ent)
 	if ent.state == DamageModel.ALIVE:
 		_damaged_alive(ent, source, kind)
 	# FUN_004a9e70: the radio calls after a kill (docs/radio.md §4). With a killer the kill call 5 s later; an
@@ -999,18 +830,14 @@ func _set_damage(ent: Dictionary, damage: float, level: int, source: Dictionary,
 ## hit reaction (FUN_0044d590: the player's shake, thump and systems damage) and the damage smoke
 ## from 0.25 (checked again 20 s later: it stops unless the damage reached 0.5).
 func _damaged_alive(ent: Dictionary, source: Dictionary, kind: String) -> void:
-	if ent.klass != 0x1c or ent.damage <= 0.0:
+	var r := DamageModel.alive_reaction(int(ent.klass), float(ent.damage), bool(ent.smoke_timer), int(ent.state))
+	if not r[0]:
 		return
 	if ent.player:
 		host.mission_player_hit(ent, source, kind)
 	elif ent.get("pilot") != null and host.get("ai") != null:
 		host.ai.hit(ent)  # an AI jet's systems damage (ai_flights.gd)
-	if (
-		ent.damage >= DamageModel.SMOKE_AT
-		and not ent.smoke_timer
-		and ent.state != DamageModel.EXPLODED
-		and ent.state != DamageModel.DESTROYED
-	):
+	if r[1]:
 		ent.smoke_timer = true
 		ent.smoke = true
 		host.mission_entity_smoke(ent, true)
@@ -1208,15 +1035,11 @@ func _role_rules(ent: Dictionary) -> void:
 ## [type code, class]: on the player's side (side 1 without a player) a loss, otherwise a kill.
 func debrief_text(mission_id := -1) -> Dictionary:
 	# evNotDestroy (FUN_004a63c0 for every unit not in state 4 / 5): a live scenario's slot-2 id adds its debrief item.
-	for ent in entities.values():
-		if (
-			ent.state != DamageModel.DESTROYED
-			and ent.state != DamageModel.EXPLODED
-			and ent.get("alive_scenario", false)
-		):
-			var id := int(_slot(ent, 2).get("0x33e", 0))
-			if id > 0:
-				_add_debrief(ent.file, id)
+	var open := IafMissionRules.open_debriefs(entities)
+	if _check() != null:
+		_check().check("mr_open_debriefs", open, _check().OldRuntime.open_debriefs(entities))
+	for d in open:
+		_add_debrief(d[0], d[1])
 	var headline := String(misc.get("0x47e" if passed else "0x492", ""))
 	var bonus: int = mission_bonus(mission_id)
 	var result := 1 if passed else 0
@@ -1225,22 +1048,19 @@ func debrief_text(mission_id := -1) -> Dictionary:
 		headline = mc[0]
 		result = mc[1]
 		bonus = 0  # R[1] stays 0: FUN_0059a0f0 sets it only outside 0x29a / 0x309
-	var kills: Array = []
-	var losses: Array = []
-	var p := player_entity()
-	for ent in entities.values():
-		if ent.state != DamageModel.DESTROYED and ent.state != DamageModel.EXPLODED:
-			continue
-		var own: bool = ent.side == 1 if p.is_empty() else ent.side == p.side
-		(losses if own else kills).append([ent.type_code, ent.klass])
+	var tally := IafMissionRules.tally(entities, player_entity())
+	var paid := IafMissionRules.debrief_bonus(bonus, passed)
+	if _check() != null:
+		_check().check("mr_tally", tally, _check().OldRuntime.tally(entities, player_entity()))
+		_check().check("mr_bonus", paid, _check().OldRuntime.debrief_bonus(bonus, passed), bonus)
 	return {
 		"passed": passed,
 		"headline": headline,
 		"notes": (debrief_notes[0] + debrief_notes[1]).strip_edges(),
 		"result": result,
-		"bonus": bonus if passed else int(-0.5 * bonus),
-		"kills": kills,
-		"losses": losses
+		"bonus": paid,
+		"kills": tally[0],
+		"losses": tally[1]
 	}
 
 
@@ -1251,38 +1071,27 @@ func debrief_text(mission_id := -1) -> Dictionary:
 ## "<side> team won." + "\n\n\n\n"; a draw "Red team/Blue team draw." + "\n\n\n\n" alone, result 0.
 func mc_headline(by_kills: bool) -> Array:
 	var ibx: Dictionary = Settings.load_ibx(Settings.own_dir().path_join("iaf.ibx"))
-	var sec := {}
-	for k in ibx:
-		if String(k).to_lower() == "debrief":
-			sec = ibx[k]
-	var text := func(key: String, def: String) -> String:
-		for k in sec:
-			if String(k).to_lower() == key.to_lower():
-				return String(sec[k])
-		return def
-	var blue_won: bool = mc_score[1] < mc_score[0] if by_kills else passed
-	if by_kills and not blue_won and mc_score[0] == mc_score[1]:
-		return [text.call("Draw", "Red team/Blue team draw.") + "\n\n\n\n", 0]
 	var p := player_entity()
-	var head := ""
-	var result := 0
-	if not p.is_empty():
-		var player_red: bool = formation_of.get(p.key, -1) in [3, 4]
-		result = 1 if blue_won != player_red else 0
-		head = text.call("Congratulations", "Congratulations,") if result else text.call("Too_Bad", "Too bad,")
-		head += " "
-	if blue_won:
-		head += text.call("blue_team_won", "blue team won.")
-	else:
-		head += text.call("red_team_won", "red team won.")
-	return [head + "\n\n\n\n", result]
+	var red := -1 if p.is_empty() else (1 if formation_of.get(p.key, -1) in [3, 4] else 0)
+	var r := IafMissionRules.mc_headline(ibx, mc_score[0], mc_score[1], by_kills, passed, red)
+	if _check() != null:
+		_check().check("mr_mc_headline", r, _check().OldRuntime.mc_headline(ibx, mc_score, by_kills, passed, red))
+	return r
 
 
 ## MissBonus from the score file (iaf.ibx [Scenario] ScoreFile = Resource\Missions\Scores.ibx,
 ## FUN_0059add0) in own_dir()'s layout, as iaf.ibx: the mission's bonus, 0 when not listed (or no file).
 static func mission_bonus(id: int) -> int:
-	var ibx := Settings.load_ibx(Settings.own_dir().path_join("resource/missions/scores.ibx"))
-	for section in ibx:
-		if section.to_lower() == "missbonus" and ibx[section].has(str(id)):
-			return ibx[section][str(id)].to_int()
-	return 0
+	var r := (
+		IafMissionRules
+		. bonus_text(Settings.load_ibx(Settings.own_dir().path_join("resource/missions/scores.ibx")), id)
+		. to_int()
+	)
+	if _check() != null:
+		_check().check("mr_mission_bonus", r, _check().OldRuntime.mission_bonus(id), id)
+	return r
+
+
+## IAF_AI_CHECK=1: the old GDScript rules (tests/godot/oracle_a.gd, DamageModel.oracle()); null without the check.
+static func _check():
+	return DamageModel.oracle()

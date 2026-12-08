@@ -36,6 +36,17 @@ impl IafDevices {
         GString::from(p.map(|p| p.display().to_string()).unwrap_or_default().as_str())
     }
 
+    /// Column `key` of the JSON file `path` (a device map's "buttons"; an old store's "keys" or "buttons") as {record:
+    /// number}; `strict`: only the whole-number records (`devices::int_column`).
+    #[func]
+    fn int_column(path: GString, key: GString, strict: bool) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        for (k, v) in devices::int_column(&read(&path), &key.to_string(), strict) {
+            d.set(k, v);
+        }
+        d
+    }
+
     /// Drops the keys and buttons a store from before 2026-11-14 held, once the sim has them in
     /// `Settings.key_bindings`.
     #[func]

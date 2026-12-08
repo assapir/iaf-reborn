@@ -75,7 +75,7 @@ func _hud_panel(tv: Node, id: String) -> void:
 	var prims := func() -> Array:
 		tv.views.snap = Vector2.ZERO
 		h._real_frame = -1
-		var r: Dictionary = h.real_hud()
+		var r: Dictionary = h.real_hud_prims()
 		return r.get("field", []) + r.get("outer", [])
 	var texts := func() -> Array:
 		return prims.call().filter(func(p): return p.k == "text").map(func(p): return String(p.text))

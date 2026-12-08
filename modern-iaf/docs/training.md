@@ -457,7 +457,7 @@ the game manual's "Commands to your wingmen").
 | go-around | Going around | הליכה סביב | in the air (never marked) | "Kidon 1, roger" / "כידון 1, רוג'ר" (`ACFT_TOWER_ROGER`), no readback |
 
 **The overhead pattern's calls** go to the tower
-within TOWER_RANGE (`radio.gd` `pattern`); `IafTraining.pattern_answer` gives the answer. Each of the three final
+within `TOWER_RANGE` (`crates/iaf-avionics/src/phrases.rs`; `radio.gd` `pattern`); `IafTraining.pattern_answer` gives the answer. Each of the three final
 calls is answered "go around, runway not clear" (`ACFT_GO_AROUND_RUNWAY`: the tower orders the go-around) while
 another aircraft stands stopped in the runway zone, and "check gear down" with the gear not down and locked; else the
 clearance it asks for. The full-stop clearance hands the jet to the original's approach (state CLEARED, docs/radio.md
@@ -587,8 +587,9 @@ start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim.
 ## 11. The pilot's checklist notebook
 Since 2026-11-13 (the user's decisions: "a checklist notebook that opens on a key press, in every mission"; look A of
 the second mock-up approved the same day) every flight of the sim carries a paper notebook on the pilot's right thigh.
-`modern-iaf/flight/notebook.gd` draws the notebook; `modern-iaf/flight/kneeboard.gd` fills it from the flight and
-places it; `sim_flight.gd` holds one and passes it the key and the checklist's steps.
+`modern-iaf/flight/notebook.gd` draws the notebook; `modern-iaf/flight/kneeboard.gd` gathers the flight's facts and
+places it; the pages' blocks, their cutting into pages, the turns, the runway row and the current item's hint are
+`iaf_tools::notebook` (`IafNotebook`); `sim_flight.gd` holds one and passes it the key and the checklist's steps.
 
 **The key.** Checklist notebook, in Hebrew בד"ח (the user, 2026-11-13) (H; record 118 of the sim's `keys.json`, command 203; the Keys screen rebinds it as any
 other) raises it and stows it again. The flight keeps running. The notebook itself names no key. It has its own key (the user, 2026-11-13: "Give
@@ -832,6 +833,8 @@ SHUTDOWN (the F-16s) and ENGINE SHUTDOWN on the runway. It checks
 that BEFORE LANDING waits above 3,000 ft and opens on the descent, that each section's items tick in the card's order
 (an item whose control is already in place, as MASTER ARM at OFF, and an item with no `check` are ticked as its section
 opens), that every item of the card is ticked, the read-and-acknowledged ones too, and that the jet ends cold: the engine off, no electrical power, the displays dark.
+The card's rules (the sections a flight's card holds, the current section, the phases, the items ticked) are
+`iaf_tools::card` (`IafCard`); `card.gd` reads the cockpit's controls, lamps, gear handle and refuelling door for it.
 `card.gd` takes the height above the ground from the terrain under the jet (the flight's state holds none); a climb
 above 3,000 ft closes BEFORE LANDING again. Tried and dropped (2026-11-18): the autopilot's NAV to a landing waypoint
 as the test's pilot. With the Sufa it slowed to 151 kt at idle with the gear up and sank into the ground at "landing

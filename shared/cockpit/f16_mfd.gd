@@ -123,7 +123,7 @@ static func osb_at(n: int) -> Vector2:
 ## A mnemonic by OSB n (centred on the top and bottom rows, against the edge at the sides); `hl` the highlight, an
 ## inverse box. Decluttered: only the bottom row.
 func label(n: int, t: String, hl := false, col_role := "text") -> void:
-	if t == "" or (m.real.state().declutter and (n < 11 or n > 15)):
+	if t == "" or (m.real.declutter() and (n < 11 or n > 15)):
 		return
 	var a := osb_at(n)
 	var w := text_width(t, SIZE)
@@ -147,7 +147,7 @@ func centred(x: float, y: float, t: String, col: Color, size := SIZE) -> void:
 
 ## The up / down triangles by OSBs 20 / 19 with a value between them (the range scale, the zoom; dash-34 p. 1-76).
 func stepper(value: String) -> void:
-	if m.real.state().declutter:
+	if m.real.declutter():
 		return
 	var col := c("text")
 	for k in 2:
@@ -1342,7 +1342,7 @@ func press(id: int) -> void:
 		"swap":
 			_swap()
 		"own":
-			_own(String(m.real.state().shown), int(r.osb))
+			_own(String(m.real.shown()), int(r.osb))
 
 
 func _page_of(f: String) -> int:
@@ -1427,7 +1427,7 @@ func _own(f: String, osb: int) -> void:
 						continue
 					if osb == 6:
 						n.real.reset_modes()
-						n.real_fmt.show_format(String(n.real.state().shown))
+						n.real_fmt.show_format(String(n.real.shown()))
 					else:
 						n.real.clear_declutter()
 		"SMS":

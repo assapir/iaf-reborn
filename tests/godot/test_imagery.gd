@@ -60,13 +60,10 @@ func run() -> void:
 	)
 	# A level-1 layer node: its level-2 parent splits near the focus (down to the layer's level), the
 	# original's does not (it has nothing finer than level 3 there).
-	var p2 := Vector3i(FINE.x >> 1, FINE.y >> 1, 2)
+	var near_t: Dictionary = _drawn_near(t)
+	check(near_t.has(FINE) and not _drawn_near(plain).has(FINE), "a level-1 layer node is drawn near the focus")
 	check(
-		t._should_split(p2, 100.0) and not plain._should_split(p2, 100.0),
-		"a level-1 layer node is drawn near the focus"
-	)
-	check(
-		not t._should_split(FINE, 100.0) and t._colour_source(FINE) == FINE,
+		not near_t.has(Vector3i(FINE.x * 2, FINE.y * 2, 0)) and t._colour_source(FINE) == FINE,
 		"the level-1 node is a leaf with its own texture"
 	)
 	check(
@@ -97,3 +94,29 @@ func run() -> void:
 	DirAccess.remove_absolute(dir.path_join("L1"))
 	DirAccess.remove_absolute(dir)
 	await frames(2)
+
+
+## The nodes terrain `tr`'s quadtree walk (IafLod) draws with the eye 100 m over the level-1 layer node FINE, once the
+## textures it wants there are loaded (a walk draws a node only with its textures in).
+func _drawn_near(tr: Node3D) -> Dictionary:
+	var s1: float = tr._span(1)
+	var e := Vector3((FINE.x + 0.5) * s1, (FINE.y + 0.5) * s1, 100.0)
+	var p := {
+		"eye": e,
+		"origin": tr.world_origin,
+		"looks": [],
+		"view_range": tr.view_range,
+		"near_range": tr.near_range,
+		"detail": tr._detail_factor(),
+		"under": Vector2(e.x, e.y),
+		"extra_heights": PackedVector2Array(),
+		"now": 0
+	}
+	var lod = tr._lod_tree()
+	for i in 8:
+		var out: Dictionary = lod.select(p)
+		if out.wanted.is_empty():
+			return out.selected
+		for k in out.wanted:
+			lod.loaded(k, 0)
+	return lod.select(p).selected

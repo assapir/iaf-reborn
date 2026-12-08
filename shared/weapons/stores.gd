@@ -50,6 +50,8 @@ const LUG_WIDTH := 0.005
 ## Stations: index -> {index, w (weapon record), count, initial, unlimited, attach (glTF), slots [glTF], drawn};
 ## missing index = no station.
 var stations := {}
+## Called with `external()` after every change of the counts (an AI jet's: the mission's units, IafEntities.stored).
+var on_change: Callable
 ## C+0x38: the current station.
 var cur: int:
 	get:
@@ -323,7 +325,11 @@ func station(i: int) -> Dictionary:
 ## The pylons loaded outside a weapons bay (the chin pod's included): each adds to the jet's radar cross-section
 ## (docs/ai.md §15.2).
 func external() -> int:
-	return PYLONS.filter(func(i): return stations.has(i) and stations[i].count > 0 and not stations[i].bay).size()
+	var n := 0
+	for i in PYLONS:
+		if stations.has(i) and stations[i].count > 0 and not stations[i].bay:
+			n += 1
+	return n
 
 
 func type_of(i: int) -> int:
@@ -433,3 +439,5 @@ func _sync() -> void:
 	for i in stations:
 		stations[i].count = _st.counts[i]
 		stations[i].unlimited = _st.unlimited[i]
+	if on_change.is_valid():
+		on_change.call(external())

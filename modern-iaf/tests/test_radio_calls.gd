@@ -139,7 +139,7 @@ func _every_seat(tv: Node, r: Node) -> void:
 			check(p.wavs.size() == 1, "%s to Kidon %d in one clip: %s" % [t[0], n, p.wavs])
 		var head: Dictionary = r.expand("ACFT_PROCEED_TO_RUNWAY", [cs + "_t"], [12])
 		check(head.wavs == ["twr_kidon%d_proceed_rwy.ogg" % n, "num012.ogg"], "Kidon %d: head, runway" % n)
-		check(String(r.particles.get(cs.to_upper() + "_R", [""])[0]) == "awx_kidon%d.ogg" % n, "AWACS Kidon %d" % n)
+		check(String(r.phrases.particle(cs.to_upper() + "_R")[0]) == "awx_kidon%d.ogg" % n, "AWACS Kidon %d" % n)
 	if tv.sounds.table._he.is_empty():
 		return
 	settings().language = "he"

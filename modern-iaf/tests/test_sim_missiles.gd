@@ -128,7 +128,7 @@ func _steer(srm: bool) -> bool:
 			if pt != null:
 				_aim_at(pt, _lift)
 			tv.cockpit.hud._real_frame = -1
-			tv.cockpit.hud.real_hud()
+			tv.cockpit.hud.real_hud_prims()
 			await process_frame
 		if bool(tv.cockpit.weapons.get("shoot", false)):
 			return true
@@ -147,7 +147,7 @@ func _until(cond: Callable, limit: float, keep = null) -> bool:
 			put = tv._sim_time
 			_behind(keep, 3000.0)
 		tv.cockpit.hud._real_frame = -1
-		tv.cockpit.hud.real_hud()
+		tv.cockpit.hud.real_hud_prims()
 		await process_frame
 	return is_instance_valid(tv)
 
@@ -176,7 +176,7 @@ func _locked_drone():
 
 func _hud_texts() -> Array:
 	tv.cockpit.hud._real_frame = -1
-	var r: Dictionary = tv.cockpit.hud.real_hud()
+	var r: Dictionary = tv.cockpit.hud.real_hud_prims()
 	return r.get("outer", []).filter(func(p): return p.k == "text").map(func(p): return String(p.text))
 
 

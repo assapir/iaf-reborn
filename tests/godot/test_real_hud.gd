@@ -14,11 +14,11 @@ func run() -> void:
 	var tv = await start_mission(-1)
 	await frames(5)
 	var hud = tv.cockpit.hud
-	check(settings().hud_style == "original" and hud.real_hud().is_empty(), "original HUD by default")
+	check(settings().hud_style == "original" and hud.real_hud_prims().is_empty(), "original HUD by default")
 	settings().hud_style = "real"
 	await frames(3)
 	var st: Dictionary = tv.cockpit.state
-	var r: Dictionary = hud.real_hud()
+	var r: Dictionary = hud.real_hud_prims()
 	# Directions in / behind the camera plane (head turned 90°+): far off-screen on their side, no engine error.
 	var cam: Camera3D = hud.camera
 	var side: Vector2 = hud._project(cam.global_basis.x)
@@ -52,7 +52,7 @@ func run() -> void:
 	)
 	# … and the Real DASH (docs/real-hud.md "DASH helmet"): the helmet set in the DASH's green, not the original symbol.
 	hud._real_frame = -1
-	var d: Dictionary = hud.real_hud()
+	var d: Dictionary = hud.real_hud_prims()
 	check(
 		not d.is_empty() and d.colour != null and _texts(d.outer).has(str(int(round(float(st.ias_kt))))),
 		"looking aside: the F-16's Real DASH (%s)" % str(_texts(d.get("outer", [])))
@@ -66,10 +66,10 @@ func run() -> void:
 	var dir: String = tv.cockpit.cockpit_dir
 	tv.cockpit.cockpit_dir = "converted/cockpits/mig23"
 	hud._real_frame = -1
-	var m: Dictionary = hud.real_hud()
+	var m: Dictionary = hud.real_hud_prims()
 	tv.cockpit.cockpit_dir = "converted/cockpits/lavi"
 	hud._real_frame = -1
-	var lv: Dictionary = hud.real_hud()
+	var lv: Dictionary = hud.real_hud_prims()
 	tv.cockpit.cockpit_dir = dir
 	hud._real_frame = -1
 	check(
@@ -97,11 +97,11 @@ func run() -> void:
 	tv.cockpit.gear_handle_down = true
 	tv.cockpit.state.erase("ils")
 	hud._real_frame = -1
-	hud.real_hud()
+	hud.real_hud_prims()
 	var none_first: bool = hud._real_in.get("ils", 0) == null
 	tv.cockpit.state["ils"] = Vector2(0.54, -1.04)
 	hud._real_frame = -1
-	hud.real_hud()
+	hud.real_hud_prims()
 	check(
 		none_first and hud._real_in.ils != null,
 		"no ILS reading: none for the Real HUD, then the bars (mode %d, %s)" % [hud._mode(), str(hud._real_in.ils)]
@@ -115,7 +115,7 @@ func run() -> void:
 	await _save("real_hud.png")
 	settings().hud_style = "original"
 	await frames(2)
-	check(hud.real_hud().is_empty(), "back to the original HUD")
+	check(hud.real_hud_prims().is_empty(), "back to the original HUD")
 	check(not hud.cut.clip_contents, "the original HUD draws over the panel")
 
 	# Every jet's display through the bridge.

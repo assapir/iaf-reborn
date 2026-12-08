@@ -118,14 +118,14 @@ func _case(unit: String, pull: float) -> void:
 ## This frame's Real HUD input.
 func _input() -> Dictionary:
 	hud._real_frame = -1
-	hud.real_hud()
+	hud.real_hud_prims()
 	return hud._real_in.duplicate(true)
 
 
 ## The Real HUD frame from `inp` with a lock `r` m ahead.
 func _with_lock(inp: Dictionary, r: float) -> Dictionary:
 	inp.target = {"range_m": r, "closure": 0.0, "at": inp.gun_cross + Vector2(0, 30), "aspect": null, "ident": null}
-	return hud._real_hud.frame(hud._field(), inp)
+	return hud.real_frame(hud._field(), inp)
 
 
 ## The T-symbol's "+" in `fr`: a horizontal and a vertical line 4 mr long crossing at their middles, off the gun cross.

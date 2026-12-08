@@ -18,13 +18,19 @@ pub struct Meta {
     pub m_per_unit: f64,
     pub x_shift: f64,
     pub y_shift: f64,
+    /// The theatre's size in terrain units (terrain.gd `_theatre[2]`, `[3]`): a point outside it reads the trees
+    /// beside it (`height_scene`).
+    pub theatre: [f64; 2],
+    /// The trees beside this one (tree 0's: terrain.gd `_extras`), read in order outside the theatre.
+    pub extras: usize,
 }
 
 struct Node {
     width: usize,
     raw: Vec<u16>,
-    /// Terrain instances holding it (the front end's preload hands its nodes to the flight's terrain).
-    holders: u32,
+    /// The terrain instances holding it (the front end's preload hands its nodes to the flight's terrain), by id (0:
+    /// one that gave none).
+    holders: Vec<i64>,
 }
 
 #[derive(Default)]
@@ -73,15 +79,20 @@ impl HeightField {
 
     /// `add` to tree `t`.
     pub fn add_at(&mut self, t: usize, i: i64, j: i64, width: usize, rg8: &[u8]) {
+        self.add_held(t, i, j, width, rg8, 0);
+    }
+
+    /// `add_at` by the terrain instance `holder`.
+    pub fn add_held(&mut self, t: usize, i: i64, j: i64, width: usize, rg8: &[u8], holder: i64) {
         if self.trees.len() <= t {
             self.trees.resize_with(t + 1, Tree::default);
         }
         let node = self.trees[t].nodes.entry((i, j)).or_insert_with(|| Node {
             width,
             raw: rg8.as_chunks::<2>().0.iter().map(|p| u16::from(p[0]) << 8 | u16::from(p[1])).collect(),
-            holders: 0,
+            holders: Vec::new(),
         });
-        node.holders += 1;
+        node.holders.push(holder);
     }
 
     /// One terrain instance dropped the node; it goes when none holds it.
@@ -91,10 +102,17 @@ impl HeightField {
 
     /// `remove` from tree `t`.
     pub fn remove_at(&mut self, t: usize, i: i64, j: i64) {
+        self.remove_held(t, i, j, 0);
+    }
+
+    /// `remove_at` by the terrain instance `holder`.
+    pub fn remove_held(&mut self, t: usize, i: i64, j: i64, holder: i64) {
         let Some(tree) = self.trees.get_mut(t) else { return };
         if let Some(node) = tree.nodes.get_mut(&(i, j)) {
-            node.holders -= 1;
-            if node.holders == 0 {
+            if let Some(k) = node.holders.iter().position(|&h| h == holder) {
+                node.holders.swap_remove(k);
+            }
+            if node.holders.is_empty() {
                 tree.nodes.remove(&(i, j));
             }
         }
@@ -109,14 +127,54 @@ impl HeightField {
         };
         self.trees.iter().find(b).and_then(|t| t.height(w))
     }
+
+    /// The terrain height (m) under the scene point (`px`, `pz`) as terrain.gd `height_at` takes it with the terrain's
+    /// world origin (`ox`, `oy`), in GDScript's float math (its `godot_to_terrain` rounds to a Vector2's f32): the
+    /// theatre inside its own rect, else the first tree beside it that answers. None where nothing is loaded.
+    /// `holders` (one per tree, from the theatre's; none: any) are the instances asking: a node only another holds
+    /// does not answer (terrain.gd reads its own nodes).
+    pub fn height_scene(&self, px: f32, pz: f32, ox: f32, oy: f32, holders: &[i64]) -> Option<f64> {
+        let t0 = self.trees.first()?;
+        let (tx, ty) = t0.terrain_xy(px, pz, ox, oy)?;
+        let m = &t0.meta;
+        if m.extras > 0 && (tx < 0.0 || ty < 0.0 || tx >= m.theatre[0] || ty >= m.theatre[1]) {
+            return self.trees.iter().enumerate().skip(1).take(m.extras).find_map(|(k, t)| {
+                let (tx, ty) = t.terrain_xy(px, pz, ox, oy)?;
+                t.height_t(tx, ty, holders.get(k).copied())
+            });
+        }
+        t0.height_t(tx, ty, holders.first().copied())
+    }
+
+    /// `height_scene` of tree `t` alone (a tree beside the theatre asking for its own nodes, `holder`'s).
+    pub fn height_scene_tree(&self, t: usize, px: f32, pz: f32, ox: f32, oy: f32, holder: i64) -> Option<f64> {
+        let tree = self.trees.get(t)?;
+        let (tx, ty) = tree.terrain_xy(px, pz, ox, oy)?;
+        tree.height_t(tx, ty, Some(holder))
+    }
 }
 
 impl Tree {
     fn height(&self, w: Vec3) -> Option<f64> {
         let m = &self.meta;
-        let (tx, ty) = ((w.x - m.x_shift) / m.m_per_unit, (m.y_shift - w.y) / m.m_per_unit);
+        self.height_t((w.x - m.x_shift) / m.m_per_unit, (m.y_shift - w.y) / m.m_per_unit, None)
+    }
+
+    /// terrain.gd `godot_to_terrain`: the scene point in terrain units, each rounded to f32; None before the meta.
+    fn terrain_xy(&self, px: f32, pz: f32, ox: f32, oy: f32) -> Option<(f64, f64)> {
+        let m = &self.meta;
+        (m.node_pixels > 0).then(|| {
+            let tx = (f64::from(px) + f64::from(ox) - m.x_shift) / m.m_per_unit;
+            let ty = (f64::from(pz) - f64::from(oy) + m.y_shift) / m.m_per_unit;
+            (f64::from(tx as f32), f64::from(ty as f32))
+        })
+    }
+
+    /// The height at terrain units (`tx`, `ty`), from a node `holder` holds (None: any).
+    fn height_t(&self, tx: f64, ty: f64, holder: Option<i64>) -> Option<f64> {
+        let m = &self.meta;
         let (i, j) = ((tx / m.span).floor(), (ty / m.span).floor());
-        let node = self.nodes.get(&(i as i64, j as i64))?;
+        let node = self.nodes.get(&(i as i64, j as i64)).filter(|n| holder.is_none_or(|h| n.holders.contains(&h)))?;
         let px = m.node_pixels as f64;
         let upp = m.span / px;
         let gx = ((tx - i * m.span) / upp).clamp(0.0, px);
@@ -147,6 +205,7 @@ mod tests {
             m_per_unit: 10.0,
             x_shift: 0.0,
             y_shift: 0.0,
+            ..Meta::default()
         });
         // A 3×3 node at (0, 0): raw heights 100..900 row by row (y down = south).
         let bytes: Vec<u8> = (1..=9u16).flat_map(|k| (k * 100).to_be_bytes()).collect();
@@ -184,6 +243,26 @@ mod tests {
         assert_eq!(f.height(Vec3::new(500.0, -50.0, 0.0)), None, "neither");
         f.remove_at(1, 0, 0);
         assert_eq!(f.height(Vec3::new(250.0, -50.0, 0.0)), None);
+    }
+
+    /// From a scene point: the theatre inside its rect (in terrain units), the tree beside outside it.
+    #[test]
+    fn a_scene_point_reads_as_height_at() {
+        let mut f = field();
+        assert_eq!(f.height_scene(100.0, 0.0, 0.0, 0.0, &[]), Some(500.0), "no trees beside: the theatre");
+        f.set_meta_at(0, Meta { theatre: [20.0, 20.0], extras: 1, ..f.meta() });
+        f.set_meta_at(1, Meta { x_shift: 200.0, ..f.meta() });
+        f.add_at(1, 0, 0, 3, &[3, 232].repeat(9));
+        // The origin moves the scene point: scene x 50 + origin 50 = world 100.
+        assert_eq!(f.height_scene(50.0, 0.0, 50.0, 0.0, &[]), Some(500.0), "the theatre");
+        assert_eq!(f.height_scene(250.0, 50.0, 0.0, 0.0, &[]), Some(4500.0), "the tree beside (scene z south)");
+        assert_eq!(f.height_scene(500.0, 50.0, 0.0, 0.0, &[]), None, "neither");
+        assert_eq!(HeightField::default().height_scene(0.0, 0.0, 0.0, 0.0, &[]), None, "no meta");
+        // A node held by another terrain instance does not answer this one.
+        f.add_held(0, 0, 0, 3, &[0; 18], 7);
+        f.remove_at(0, 0, 0);
+        assert_eq!(f.height_scene(50.0, 0.0, 50.0, 0.0, &[8]), None, "held by 7 only");
+        assert_eq!(f.height_scene(50.0, 0.0, 50.0, 0.0, &[7]), Some(500.0), "its own");
     }
 
     #[test]

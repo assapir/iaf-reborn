@@ -777,6 +777,7 @@ impl Heights {
             m_per_unit: num(&m["units_to_metres"]),
             x_shift: num(&m["x_shift"]),
             y_shift: num(&m["y_shift"]),
+            ..Meta::default()
         };
         let t = &m["theatre"];
         let mut field = HeightField::default();

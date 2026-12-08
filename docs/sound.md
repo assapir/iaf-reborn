@@ -5,7 +5,9 @@ loop and the cockpit sounds. Addresses are `IAFJets.exe` **v1.1**; [v1.1.md](v1.
 
 * **Sources**: `assets/ghidra_v11/iafjets.c` plus `objdump` of `v1.1/iafjets.exe`, and the original sound table
   `resource/soundfiles/SoundProp.trx`.
-* **Port**: `shared/audio/` (`flight_sounds.gd`, `sound_table.gd`, `sound_buses.gd`); test
+* **Port**: the per-frame rules (the engine loop's code, pitch and gain, the levers, the AoA tone, the Betty and fuel
+  calls, the touchdown, Modern IAF's JFS and wind) in `crates/iaf-flight/src/sound_rules.rs` (`IafFlightSounds`); the
+  players in `shared/audio/` (`flight_sounds.gd`, `sound_table.gd`, `sound_buses.gd`); test
   `tests/godot/test_sounds.gd`.
 * **Elsewhere**: front-end sounds (buttons, palettes, music, the Preferences previews): docs/front-end.md; mission
   voices: docs/mission-runtime.md §3.3; radio phrases: docs/radio.md.

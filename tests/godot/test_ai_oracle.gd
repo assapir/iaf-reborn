@@ -75,6 +75,86 @@ func run() -> void:
 						if bad <= 5:
 							print("type %d ground %s ai %s frame %d: %s / %s" % [type, on_ground, ai, f, got, want])
 	check(n == TYPES.size() * 4 * FRAMES and bad == 0, "ramps and poses equal (%d frames, %d differ)" % [n, bad])
+	_sounds(oracle)
+
+
+## The flight sounds' rules (IafFlightSounds) against the old GDScript (oracle_sound.gd) over random frames: engine
+## stages and RPM with both Extras switches, the players' states, the levers, the Betty timers, the fuel, the JFS.
+func _sounds(oracle: GDScript) -> void:
+	var old_of: GDScript = load("res://../tests/godot/oracle_sound.gd")
+	oracle.OldModel.counts.erase("sound")
+	for run in 40:
+		var rs = ClassDB.instantiate("IafFlightSounds")
+		var old = old_of.new()
+		var betty := run % 3 != 0
+		rs.set_betty(betty)
+		old.betty = betty
+		var core := run % 2 == 0
+		var real := run % 4 < 2
+		var now := 0.0
+		var rpm := 0.0
+		var fuel := 1500.0
+		for f in 400:
+			var dt := randf_range(0.0, 0.1)
+			now += dt
+			rpm = clampf(rpm + randf_range(-0.05, 0.08), 0.0, 1.0) if randf() < 0.9 else rpm
+			var stage := randi_range(0, 2) if randf() < 0.1 else (0 if rpm < 0.9 else 1)
+			var playing := randi_range(0, 3)
+			old_of.same(
+				"engine",
+				rs.engine(stage, rpm, core, real, playing, dt),
+				old.engine(stage, rpm, core, real, playing, dt)
+			)
+			old_of.same("code", rs.code(), old.engine_code)
+			old_of.same("pitch", rs.pitch(), old.engine_pitch)
+			old_of.same("gain", rs.gain(), old._gain)
+			old_of.same("tail_level", rs.tail_level(), old._tail_level())
+			if randf() < 0.5:
+				old_of.same("tail", rs.tail(dt), old.tail(dt))
+			var phase: String = ["", "starter", "crank", "light-off", "accel", "done"][randi() % 6]
+			old_of.same("jfs_light", rs.jfs_light(phase), old.jfs_light(phase))
+			old_of.same("jfs", rs.jfs(phase, rpm, dt), old.jfs(phase, rpm, dt))
+			var kcas := randf_range(0.0, 700.0)
+			old_of.same("wind", IafFlightSounds.wind(kcas), old_of.wind(kcas))
+			var gear_down := randf() < 0.5
+			var flaps: float = [0.0, 0.5, 1.0][randi() % 3]
+			var fs := randi_range(0, 2)
+			var brakes := randf() < 0.5
+			var air := randf() < 0.7
+			old_of.same(
+				"levers", rs.levers(gear_down, flaps, fs, brakes, air), old.levers(gear_down, flaps, fs, brakes, air)
+			)
+			var dx := randf_range(0.0, 1.0)
+			old_of.same("aoa", IafFlightSounds.aoa(dx, air), old_of.aoa(dx, air))
+			var g := randf_range(0.0, 2e-5) if randf() < 0.5 else 1.0
+			old_of.same("touchdown", IafFlightSounds.touchdown(g, brakes), old_of.touchdown(g, brakes))
+			var h := randf_range(0.0, 3000.0)
+			var pitch := randf_range(-60.0, 20.0)
+			var mode := randi_range(0, 7)
+			old_of.same(
+				"pull_up", IafFlightSounds.pull_up(h, gear_down, pitch, mode), old_of.pull_up(h, gear_down, pitch, mode)
+			)
+			if run % 2 == 0:
+				var low := randf() < 0.3
+				old_of.same(
+					"altitude",
+					rs.altitude(low, h, gear_down, now, pitch, mode),
+					old.altitude(low, h, gear_down, now, pitch, mode)
+				)
+			else:
+				var alow := randf() < 0.4
+				var gaaf := randf() < 0.3
+				old_of.same("real_warning", rs.real_warning(alow, gaaf, now), old.real_warning(alow, gaaf, now))
+			if randf() < 0.02:
+				rs.warn_reset()
+				old.warn_reset()
+			fuel -= randf_range(0.0, 5.0)
+			old_of.same("fuel", rs.fuel(fuel), old.fuel(fuel))
+			if randf() < 0.005:
+				rs.crash()
+				old.crash()
+	var c: Array = oracle.OldModel.counts.get("sound", [0, 0])
+	check(c[0] > 100000 and c[1] == 0, "flight sounds' rules equal (%d compared, %d differ)" % [c[0], c[1]])
 
 
 ## A frame's input: each key given or not, levers moved now and then.

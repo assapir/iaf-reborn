@@ -18,12 +18,16 @@ lists what the patch changed. The Ghidra C is in `assets/ghidra_v11/iafjets.c`. 
 decompiled at their address.
 
 **Port.**
-- `shared/mission/damage_model.gd`: the rules.
+- `crates/iaf-ai/src/damage.rs`: the rules (blast, damage levels, the level change, the systems pick, the fall, the
+  colliders), and `IafDamage` (`crates/iaf-godot/src/damage.rs`) for the scripts. The CRT rand() draws stay in
+  GDScript and are passed in as a Callable.
+- `shared/mission/damage_model.gd`: the rules' GDScript faces, the tables (`SYSTEMS`) and the Preferences switches.
 - `mission_runtime.gd`: unit status, events, roles.
 - `player_damage.gd`: the player's systems.
 - `damage_effects.gd`: explosions, smoke, debris.
 - `terrain_view.gd`: the host (models, the player's jet, collisions).
-- Tests: `tests/godot/test_damage.gd`.
+- Tests: `tests/godot/test_damage.gd`; `tests/godot/test_oracle_a.gd` sweeps the Rust rules against the GDScript they
+  replaced (`tests/godot/oracle_a.gd`, also run beside the game with `IAF_AI_CHECK=1`).
 
 **Terms used on this page.**
 

@@ -76,7 +76,7 @@ func run() -> void:
 		await fly(tv, 1.0)
 		var d: Vector3 = t1.world - w.own().pos
 		var texts := []
-		for q in hud.real_hud().get("outer", []):
+		for q in hud.real_hud_prims().get("outer", []):
 			if q.k == "text":
 				texts.append(String(q.text))
 		print("range ", int(Vector2(d.x, d.y).length()), " ", texts)

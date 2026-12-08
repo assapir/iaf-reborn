@@ -19,6 +19,13 @@ pub struct IafFlight {
     origin: (f64, f64),
     /// Terrain height at a scene position (Callable(Vector3) -> float).
     ground: Option<Callable>,
+    /// `ap_set_ground_field`: the control loops' ground from the Rust height field (terrain_view.gd `scene_ground`),
+    /// this height where no node is loaded; None: `ground`'s callable.
+    ground_field: Option<f64>,
+    /// IAF_AI_CHECK: the old callable, answered beside the field and compared (`ground_check`).
+    ground_check: Option<Callable>,
+    /// The terrain instances whose height nodes the field's ground reads (`IafHeights.at_scene`).
+    ground_holders: PackedInt64Array,
     /// The Better cockpit's engine temperatures (iaf_flight::instruments::EngineTemps).
     temps: iaf_flight::instruments::EngineTemps,
     /// The NOZ POS gauges' nozzle positions (iaf_flight::instruments::NozzleLag).
@@ -29,6 +36,17 @@ pub struct IafFlight {
     g_max: f32,
     /// The player's autopilot switch: its mode and the AP lamp (`iaf_flight::player_ap`); kept by `start`.
     pap: player_ap::Switch,
+}
+
+/// IAF_AI_CHECK: [compared, mismatches] of the field's ground against the old callable's.
+static GROUND_CHECKS: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
+
+fn ground_check(new: f32, old: f32, p: Vector3) {
+    use std::sync::atomic::Ordering::Relaxed;
+    GROUND_CHECKS[0].fetch_add(1, Relaxed);
+    if new.to_bits() != old.to_bits() && GROUND_CHECKS[1].fetch_add(1, Relaxed) < 20 {
+        godot_print!("AICHECK MISMATCH ground: {p} field {new} old {old}");
+    }
 }
 
 /// Logs once per feature that the Modern IAF 6-DoF does not model it (modern-iaf/docs/flight-model.md §9.6).
@@ -852,6 +870,33 @@ impl IafFlight {
     #[func]
     fn ap_set_ground(&mut self, f: Callable) {
         self.ground = Some(f);
+        self.ground_field = None;
+    }
+
+    /// Terrain height for the control loops from the Rust height field (terrain_view.gd `scene_ground`: the terrain
+    /// plus the scenery's roofs and trees, under the scene position with the `ap_setup` origin), −1e9 where no node is
+    /// loaded until `ap_set_ground_fallback`; `holders` the terrain instances whose nodes answer (terrain.gd
+    /// `holders`). `check` (IAF_AI_CHECK; an invalid one: none) is the old callable, answered beside it and compared.
+    #[func]
+    fn ap_set_ground_field(&mut self, holders: PackedInt64Array, check: Callable) {
+        self.ground_field = Some(-1.0e9);
+        self.ground_holders = holders;
+        self.ground_check = check.is_valid().then_some(check);
+    }
+
+    /// The field's ground where no node is loaded (an AI jet's last ground, ai_flights.gd `p.ground`).
+    #[func]
+    fn ap_set_ground_fallback(&mut self, h: f64) {
+        if self.ground_field.is_some() {
+            self.ground_field = Some(h);
+        }
+    }
+
+    /// IAF_AI_CHECK: the ground answers compared by `ap_set_ground_field`'s check, and how many differed.
+    #[func]
+    fn ground_check_counts() -> PackedInt64Array {
+        use std::sync::atomic::Ordering::Relaxed;
+        PackedInt64Array::from([GROUND_CHECKS[0].load(Relaxed) as i64, GROUND_CHECKS[1].load(Relaxed) as i64])
     }
 
     /// The formation's route: [X, Y, alt, T, action] per waypoint (world coordinates, T = arrival time s).
@@ -908,12 +953,22 @@ impl IafFlight {
         let mut d = VarDictionary::new();
         let (Some(ap), Some(ac)) = (&mut self.ap, &mut self.aircraft) else { return d };
         let ground = self.ground.clone();
+        let (field, check, holders) = (self.ground_field, self.ground_check.clone(), self.ground_holders.clone());
+        let origin = Vector2::new(self.origin.0 as f32, self.origin.1 as f32);
         let g = move |x: f64, y: f64| -> f32 {
-            match &ground {
-                Some(f) => {
-                    f.call(&[Vector3::new(x as f32, 0.0, -y as f32).to_variant()]).try_to::<f32>().unwrap_or(-1.0e9)
+            let p = Vector3::new(x as f32, 0.0, -y as f32);
+            let call = |f: &Callable| f.call(&[p.to_variant()]).try_to::<f32>().unwrap_or(-1.0e9);
+            match (field, &ground) {
+                (Some(fallback), _) => {
+                    let at = crate::heights::scene_ground(p.x, p.y, p.z, origin, holders.as_slice());
+                    let h = at.unwrap_or(fallback) as f32;
+                    if let Some(c) = &check {
+                        ground_check(h, call(c), p);
+                    }
+                    h
                 }
-                None => 0.0,
+                (None, Some(f)) => call(f),
+                (None, None) => 0.0,
             }
         };
         let o = ap.step(ac, &g);

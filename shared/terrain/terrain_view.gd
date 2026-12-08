@@ -1654,8 +1654,10 @@ func mission_ground(w: Vector3) -> Variant:
 
 ## mission_ground under a scene position.
 func scene_ground(p: Vector3) -> Variant:
-	var h: Variant = terrain.height_at(p)
-	return null if h == null else h + IafScenery.top(scene_to_world(p))
+	if terrain._oracle != null or terrain.meta.is_empty():
+		var h: Variant = terrain.height_at(p)
+		return null if h == null else h + IafScenery.top(scene_to_world(p))
+	return IafHeights.ground_scene(p, terrain.world_origin, terrain.holders)
 
 
 ## A flight model's ground under scene position `p`: the terrain plus the scenery's roofs and trees, which are an
@@ -2288,11 +2290,7 @@ func _setup_autopilot(install: String) -> void:
 			or true in Settings.better.values()
 		)
 	)
-	flight.ap_set_ground(
-		func(pos: Vector3):
-			var g = scene_ground(pos)
-			return float(g) if g != null else -1.0e9
-	)
+	flight.ap_set_ground_field(terrain.holders, terrain._oracle.ground(self) if terrain._oracle != null else Callable())
 	_start_autopilot(start_airborne)
 
 
@@ -3559,8 +3557,8 @@ func _command(cmd: Array) -> bool:
 				var k: String = cockpit.HUD_PANEL[p1]
 				var to := int(cmd[2])
 				if k == "drift":
-					if to == 0 and cockpit.hud._real_hud != null:
-						cockpit.hud._real_hud.warn_reset()
+					if to == 0:
+						cockpit.hud.real_warn_reset()
 					if to == 0 and sounds != null:
 						sounds.warn_reset()
 					cockpit.hud_panel.drift = (3 - int(cockpit.hud_panel.drift)) if to < 0 else clampi(to, 1, 2)

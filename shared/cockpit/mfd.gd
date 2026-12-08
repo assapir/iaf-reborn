@@ -356,7 +356,7 @@ func _draw() -> void:
 	_k = s if crisp else 1.0
 	draw_set_transform(Vector2.ONE * _bezel() * s, 0.0, Vector2.ONE * s / _k)
 	if real_look != "":
-		_rec(["real", real.state().shown if not real.state().menu else "MENU", real_look])
+		_rec(["real", real.shown() if not real.state().menu else "MENU", real_look])
 		real_fmt.draw_format(s)
 		draw_set_transform(Vector2.ZERO)
 		return
@@ -1352,7 +1352,7 @@ func _follow_real() -> void:
 		page = ClassDB.class_call_static("IafF16Mfd", "stand_in")
 	var w: Dictionary = cockpit.weapons
 	if not w.is_empty() and real.set_master(int(w.get("master", 0)), int(w.get("type", 0))):
-		real_fmt.show_format(String(real.state().shown))
+		real_fmt.show_format(String(real.shown()))
 	real.follow(page)
 
 

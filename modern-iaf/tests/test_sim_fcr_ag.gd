@@ -232,7 +232,7 @@ func _jet(unit: String, base: String) -> void:
 		"/ off the returns: the point designated, TGT (%s)" % [spi]
 	)
 	check(not tv.cockpit.hud.target_box(1.0).is_empty(), "the HUD's TD box on the designation")
-	tv.cockpit.hud.real_hud()
+	tv.cockpit.hud.real_hud_prims()
 	check(not tv.cockpit.hud._real_in.get("target", {}).is_empty(), "the Real HUD's target: the designated point")
 	check(await _select("spice"), "[: the SPICE 1000 (%s)" % w.stores.current_name())
 	w.gps_mode_key()  # K: VIS
@@ -276,7 +276,7 @@ func _jet(unit: String, base: String) -> void:
 		_ag().name == "AGR" and absf(agr - want_m) < want_m * 0.05,
 		"AGR: the slant range %.0f m to the pipper's point (%.0f m)" % [agr, want_m]
 	)
-	tv.cockpit.hud.real_hud()
+	tv.cockpit.hud.real_hud_prims()
 	check(tv.cockpit.hud._real_in.get("agr_m") != null, "the Real HUD's slant range reads AGR")
 	tv.queue_free()
 	await frames(5)

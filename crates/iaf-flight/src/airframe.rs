@@ -290,6 +290,17 @@ pub fn model_for(file: &str, s: Switches) -> Option<&'static str> {
         .as_deref()
 }
 
+/// Definition `id`'s family: its file's `base`, else the id (the name the cockpit tables key a jet on: the Sufa's and the
+/// Barak's "f16").
+pub fn family(id: &str) -> String {
+    FILES
+        .iter()
+        .find(|f| f.0 == id)
+        .and_then(|f| serde_json::from_str::<Value>(f.1).ok())
+        .and_then(|v| v.get("base").and_then(Value::as_str).map(String::from))
+        .unwrap_or_else(|| id.to_string())
+}
+
 static RESOLVED: LazyLock<BTreeMap<&'static str, Airframe>> = LazyLock::new(|| {
     let raw: BTreeMap<&str, Value> = FILES
         .iter()
@@ -449,6 +460,13 @@ mod tests {
         assert_eq!(of_fm_type(1000).and_then(|a| a.fly_by_wire), Some(true));
         let jam = of_fm_type(1000).and_then(|a| a.jammer.map(|j| j.burn_through));
         assert_eq!(jam, Some(0.3), "the Adir jams (docs/f35i.md §7.1)");
+    }
+
+    #[test]
+    fn a_family_is_the_base() {
+        assert_eq!(family("f16i"), "f16");
+        assert_eq!(family("f16"), "f16");
+        assert_eq!(family("nope"), "nope");
     }
 
     #[test]

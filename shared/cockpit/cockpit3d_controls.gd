@@ -456,16 +456,18 @@ func sync() -> void:
 	if tv == null or tv.get("weapons") == null:
 		return
 	var sw: Dictionary = get_parent().switches
+	var memo := {}  # the systems' state dictionaries, read once a sync
 	for e in _controls:
 		var r: Dictionary = e[1]
 		if r.has("system") and _held != r:
-			var v := _system_state(tv, r.system, value(r))
+			var v := _system_state(tv, r.system, value(r), memo)
 			if not is_nan(v):
 				sw[r.prop] = v
 
 
-## System `name`'s state as its switch's position (`now` the switch's own); NAN: the switch keeps its own.
-static func _system_state(tv: Object, name: String, now: float) -> float:
+## System `name`'s state as its switch's position (`now` the switch's own); NAN: the switch keeps its own. `memo` keeps
+## the state dictionaries read (the autopilot's, the TWD's, the CMDS's) for the other switches of the same sync.
+static func _system_state(tv: Object, name: String, now: float, memo := {}) -> float:
 	match name:
 		"master_arm":  # SIMULATE / OFF / MASTER ARM (SIMULATE: player_weapons.gd master_sim)
 			if not tv.weapons.modern_f16:  # the others keep SIMULATE as a position only
@@ -497,7 +499,9 @@ static func _system_state(tv: Object, name: String, now: float) -> float:
 			return 1.0 if tv.mpo or tv.mpo_on else 0.0
 		"ap_pitch", "ap_roll":  # the F-16's autopilot switches (IafFlight.ap_state; none on the original model)
 			if tv.flight != null and tv.has_method("set_ap_switch"):
-				var ap: Dictionary = tv.flight.ap_state()
+				if not memo.has("ap"):
+					memo.ap = tv.flight.ap_state()
+				var ap: Dictionary = memo.ap
 				if ap.has("pitch"):
 					return float(ap[name.trim_prefix("ap_")])
 		"main_power", "starter", "rdr_alt":  # the flight model's (start.rs Start::position)
@@ -507,16 +511,16 @@ static func _system_state(tv: Object, name: String, now: float) -> float:
 				return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
 		"twd_open", "twd_unknowns", "twd_sep":  # the threat warning prime panel's MODE, UNKNOWN, TGT SEP (ews.gd)
 			if tv.weapons.ews != null:
-				return 1.0 if bool(tv.weapons.ews.twd_state()[name.trim_prefix("twd_")]) else 0.0
+				return 1.0 if bool(_ews(tv, memo, "twd")[name.trim_prefix("twd_")]) else 0.0
 		"cmds_mode":  # OFF … BYP (tools/f16d/cmds_knobs.py)
 			if tv.weapons.ews != null:
-				return float(tv.weapons.ews.cmds_state().mode)
+				return float(_ews(tv, memo, "cmds").mode)
 		"cmds_prgm":  # the PRGM knob: the program, 1-4
 			if tv.weapons.ews != null:
-				return float(tv.weapons.ews.cmds_state().program)
+				return float(_ews(tv, memo, "cmds").program)
 		"cmds_ch", "cmds_fl", "cmds_o1", "cmds_o2", "cmds_rwr", "cmds_jmr", "cmds_mws", "cmds_jett":
 			if tv.weapons.ews != null:
-				return 1.0 if bool(tv.weapons.ews.cmds_state()[name.trim_prefix("cmds_")]) else 0.0
+				return 1.0 if bool(_ews(tv, memo, "cmds")[name.trim_prefix("cmds_")]) else 0.0
 		"dl":
 			if tv.weapons.ews != null:
 				return 1.0 if tv.weapons.ews.link_on() else 0.0
@@ -543,6 +547,13 @@ static func _system_state(tv: Object, name: String, now: float) -> float:
 			if tv.get("sounds") != null:
 				tv.sounds.gcas_off = now < 0.5
 	return NAN
+
+
+## The EWS's "twd" or "cmds" state (ews.gd twd_state / cmds_state), read once into `memo`.
+static func _ews(tv: Object, memo: Dictionary, which: String) -> Dictionary:
+	if not memo.has(which):
+		memo[which] = tv.weapons.ews.twd_state() if which == "twd" else tv.weapons.ews.cmds_state()
+	return memo[which]
 
 
 ## Switch of system `name` moved to `v` from `was`: the system's command (terrain_view.gd _press, as the key sends it)

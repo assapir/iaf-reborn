@@ -212,7 +212,7 @@ func _jet(unit: String, base: String) -> void:
 	_tap(KEY_SLASH)
 	await fly(tv, 0.5)
 	check(int(w.radar.mode) == w.radar.STT, "/ again: STT (%d)" % w.radar.mode)
-	tv.cockpit.hud.real_hud()
+	tv.cockpit.hud.real_hud_prims()
 	check(tv.cockpit.hud._real_in.get("target") != null, "the Real HUD has the lock's target (its TD box)")
 	_tap(KEY_SLASH, true)
 	await fly(tv, 0.5)
@@ -305,7 +305,7 @@ func _jet(unit: String, base: String) -> void:
 	for k in [[KEY_SEMICOLON, false], [KEY_SEMICOLON, true], [KEY_SLASH, false]]:
 		_tap(k[0], k[1])
 		await fly(tv, 0.3)
-		tv.cockpit.hud.real_hud()
+		tv.cockpit.hud.real_hud_prims()
 		cues.append(int(tv.cockpit.hud._real_in.get("acm", -1)))
 	check(cues == [1, 2, 3], "the HUD's ACM cue: 10 x 60, SLEW, BORE (%s)" % [cues])
 	_tap(KEY_SLASH, true)

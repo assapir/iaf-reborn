@@ -68,7 +68,7 @@ func run() -> void:
 	check(
 		p.wavs.size() > 0 and String(p.wavs[0]).begins_with("twr_"), "Real Betty: the sim's taxi call (%s)" % [p.wavs]
 	)
-	check(radio.templates.has("SHOT_ENEMY"), "Real Betty: the original's other phrases stay")
+	check(radio.phrases.has_template("SHOT_ENEMY"), "Real Betty: the original's other phrases stay")
 	radio.free()
 	s.real_betty = "original"
 	radio = radio_script.new()

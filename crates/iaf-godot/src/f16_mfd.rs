@@ -41,11 +41,27 @@ impl IafF16Mfd {
             "slots" => &slots,
             "primary" => self.mfd.primary as i64,
             "menu" => self.mfd.menu,
-            "declutter" => self.mfd.declutter,
-            "shown" => &label(self.mfd.shown()),
+            "declutter" => self.declutter(),
+            "shown" => &self.shown(),
             "group" => self.mfd.group as i64,
-            "soi" => !self.mfd.menu && self.mfd.shown().is_some_and(Format::soi),
+            "soi" => self.soi(),
         }
+    }
+
+    /// `state`'s `declutter`, `shown` and `soi` alone (the format's draw reads them per label).
+    #[func]
+    fn declutter(&self) -> bool {
+        self.mfd.declutter
+    }
+
+    #[func]
+    fn shown(&self) -> GString {
+        label(self.mfd.shown())
+    }
+
+    #[func]
+    fn soi(&self) -> bool {
+        !self.mfd.menu && self.mfd.shown().is_some_and(Format::soi)
     }
 
     /// The master mode group (`f16_mfd::group` of the game's master mode and store type); true when it changed the

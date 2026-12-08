@@ -252,6 +252,8 @@ func _setup_aircraft(ent: Dictionary, obj: Dictionary, db, now: float, given: Ar
 	u.ripple.set_values(1, 10)
 	# The stores on the jet (FUN_0053b580; the Arming loads: FUN_004541d0 + FUN_00459410 redo the weight / drag).
 	u.stores = Stores.new()
+	if host.get("runtime") != null:
+		u.stores.on_change = host.runtime.store.stored.bind(ent.key)  # its loaded pylons, for the AI's bandits
 	u.stores.player = false
 	u.stores.weight_fix = bool(Settings.better.get("fix_stores_weight", false))  # as the player's (docs/weapons.md §2.5)
 	u.stores.setup(

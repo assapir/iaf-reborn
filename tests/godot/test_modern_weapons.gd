@@ -184,7 +184,7 @@ func _dash_hobs(tv, mig: Dictionary) -> void:
 	settings().hud_style = "real"
 	await frames(2)
 	var hud = tv.cockpit.hud
-	var real: Dictionary = hud.real_hud()
+	var real: Dictionary = hud.real_hud_prims()
 	var inp: Dictionary = hud._real_in
 	var at = hud._hud_point(mig.world, false)
 	var hobs: Dictionary = inp.get("weapons", {}).get("hobs", {})
@@ -391,7 +391,7 @@ func _jdam_pre(tv, n: int) -> void:
 		"20 km out: out of range, TMR %s s" % far.lar.get("tmr")
 	)
 	check(near.lar.in_range and near.lar.tmr == null, "6 km out: IN RNG (%s)" % near.lar)
-	var real: Dictionary = tv.cockpit.hud.real_hud()
+	var real: Dictionary = tv.cockpit.hud.real_hud_prims()
 	check(
 		real.is_empty() or real.outer.any(func(q): return q.k == "text" and q.text == "IN RNG"), "the Real HUD's IN RNG"
 	)

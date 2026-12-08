@@ -18,9 +18,8 @@ extends Node
 const DIR := "res://data/checklists"
 
 var flight: Node  # sim_flight.gd
-## The card: {jets, sections: [{id, en, he, when?, starts?, items: [{id, en, he, where?, how?, check?, control?}]}],
-## refuel: [the air refuelling sections, the same form]}.
-var data := {}
+## The sections the card runs (IafCard.open): [{id, en, he, when?, starts?, items: [{id, en, he, where?, how?, check?,
+## control?, section: its index}]}].
 var sections: Array = []
 ## Every item in card order, each with its section's index ("section").
 var flat: Array = []
@@ -28,152 +27,88 @@ var flat: Array = []
 var done := {}
 var section := -1
 var _seen := {}  # "prop=value": a position a control was put to (a test switch's moment)
-var _flown := false
-var _ground_lesson := false  # a course lesson flown on the ground: its "landed" sections open on its spot
-var _spot = null  # the rig's first place (Vector3), a ground lesson's spot
-var _taxis := false  # a ground lesson with a runway: it taxis out and back
-var _left := false  # the jet has been farther than _spot_m from its spot
-## A ground lesson's spot: within _spot_m of where the jet started (IafTraining.parked_m, the scorer's `parked`),
-## stopped below STOPPED_KT (inferred: brake creep).
-var _spot_m: float = ClassDB.class_call_static("IafTraining", "parked_m")
-const STOPPED_KT := 1.0
-var _brakes_out := false  # the speed brakes seen open since the flight began ("speedbrake": "cycled")
-var _approach := false
-## The approach (a section's "when": "approach"): airborne and descending below this height above the ground, ft
-## (inferred: about the height of a visual pattern's downwind).
-const APPROACH_FT := 3000.0
 var _nodes := {}  # a control's node name -> its record (cockpit3d_controls.gd), once the 3D cockpit is up
 var _c3d: Node
+## The card's rules (iaf_tools::card): the sections kept, the current section, the phases, the items ticked.
+var _card: RefCounted = ClassDB.instantiate("IafCard")
+## IAF_AI_CHECK=1 (tests): the old GDScript card (tests/godot/oracle_b.gd) run beside it.
+var _oracle = null
 
 
 ## `key`: the file's list of sections this card runs ("sections", or "refuel": the air refuelling checklist).
 func _init(f: Node, plane: String, key := "sections") -> void:
 	flight = f
 	name = "Card" if key == "sections" else "RefuelCard"
-	for file in DirAccess.get_files_at(Settings.readable(DIR)):
-		var d := Settings.load_json(DIR.path_join(file))
-		if plane in d.get("jets", []):
-			data = d
-	sections = data.get(key, [])
 	# A course lesson's card holds the items its mission asks for (training.checklist) and its sections' read-only
 	# items; a lesson that asks for no item of an airborne section is flown on the ground, and its "landed" sections
 	# (the shutdown) open on the ground, stopped on the spot it started from; in a lesson with a runway (a taxi to
-	# it) once the jet has left the spot and come back (modern-iaf/docs/training.md §16.2).
+	# it) once the jet has left the spot and come back (modern-iaf/docs/training.md §16.2). Outside a lesson the card
+	# leaves out its lesson-only items (a night lesson's lighting, "lesson": true).
 	var asked: Array = f.rules.get("checklist", []) if String(f.rules.get("kind", "")) == "lesson" else []
-	if not asked.is_empty() and key == "sections":
-		var air := false
-		var kept := []
-		for sec: Dictionary in sections:
-			var items: Array = sec.items.filter(func(it): return it.id in asked)
-			if items.is_empty():
-				continue
-			if String(sec.get("when", "")) in ["air", "approach"]:
-				air = true
-			var c := sec.duplicate()
-			c.items = sec.items.filter(func(it): return it.id in asked or not it.has("check"))
-			kept.append(c)
-		sections = kept
-		_ground_lesson = not air
-		_taxis = String(f.host.radio.runway) != ""
-	else:
-		# Outside a lesson the card leaves out its lesson-only items (a night lesson's lighting, "lesson": true).
-		var kept := []
-		for sec: Dictionary in sections:
-			var c := sec.duplicate()
-			c.items = sec.items.filter(func(it): return not bool(it.get("lesson", false)))
-			kept.append(c)
-		sections = kept
-	for i in sections.size():
-		for it: Dictionary in sections[i].items:
-			it["section"] = i
+	var taxis: bool = f.host.radio != null and String(f.host.radio.runway) != ""
+	var secs = JSON.parse_string(_card.open(Settings.disk_path(DIR), plane, key, PackedStringArray(asked), taxis))
+	sections = secs if secs is Array else []
+	for sec: Dictionary in sections:
+		for it: Dictionary in sec.items:
+			it["section"] = int(it.section)
 			flat.append(it)
+	if OS.get_environment("IAF_AI_CHECK") == "1":
+		_oracle = load("res://../tests/godot/oracle_b.gd").OldCard.new(f, plane, key)
 
 
 ## The item to do now: the current section's first open item with a check; {} when none.
 func current() -> Dictionary:
-	if section < 0 or section >= sections.size():
-		return {}
-	for it: Dictionary in sections[section].items:
-		if it.has("check") and not done.has(it.id):
-			return it
-	return {}
+	var at: PackedInt64Array = _card.current()
+	return sections[at[0]].items[at[1]] if at.size() == 2 else {}
 
 
-## The card from the flight's state; true when an item or the section changed.
+## This frame's facts for the card's rules (IafCard): the flight's state, the start-up steps done, the throttle, the
+## speed brakes, the rig's place and the ground under it, the start.
+func _facts() -> Dictionary:
+	var h: Node = flight.host
+	var at_y: Vector3 = h.rig.position
+	return {
+		"state": h.flight_state(),
+		"steps": flight.done,
+		"throttle": float(h.throttle),
+		"throttle_off": flight.THROTTLE_OFF,
+		"speed_brake_deg": _speed_brake_deg(),
+		"pos": at_y,
+		"y": at_y.y,
+		"ground": h.terrain.height_at(at_y),
+		"start": "air" if h.start_airborne else ("hot" if h.start_engine_on else ""),
+	}
+
+
+## The card from the flight's state; true when an item or the section changed. Each item ticked, or unticked, is a
+## `checklist` event in the recording.
 func update() -> bool:
-	var f = flight.host.flight
-	if f == null or sections.is_empty():
+	if flight.host.flight == null or sections.is_empty():
 		return false
-	var st: Dictionary = flight.host.flight_state()
-	if _spot == null:
-		_spot = flight.host.rig.position
-	_left = _left or not _near_spot()
 	record("")  # the 3D cockpit's controls known and their moves heard (a test switch's moment)
-	var air := not bool(st.get("on_ground", true))
-	_flown = _flown or air
-	_brakes_out = _brakes_out or _speed_brake_deg() > SPEED_BRAKE_OPEN_DEG
-	# The approach: airborne, descending below APPROACH_FT above the ground under the jet (the flight's state holds no
-	# height above the ground); held while the jet stays below it, until the wheels touch.
-	var at_y: Vector3 = flight.host.rig.position
-	var ground = flight.host.terrain.height_at(at_y)
-	var low: bool = ground != null and (at_y.y - float(ground)) / 0.3048 < APPROACH_FT
-	_approach = air and low and (_approach or float(st.get("vs_fpm", 0.0)) < 0.0)
-	var changed := false
-	# The flight's phase moved past an open section (an item skipped): the card goes on at the phase's first section.
-	var at := _first("when", "air" if air else ("landed" if _flown else "-"))
-	if at > section and at < sections.size() and section >= 0:
-		section = at
-		changed = true
-	if section < 0:
-		section = 0
-		var start := "air" if flight.host.start_airborne else ("hot" if flight.host.start_engine_on else "")
-		for i in sections.size():
-			if start != "" and String(sections[i].get("starts", "")) == start:
-				section = i
-				break
-		for i in section:
-			for it: Dictionary in sections[i].items:
-				done[it.id] = true
-		changed = true
-	while section < sections.size():
-		var s: Dictionary = sections[section]
-		var on := _phase(String(s.get("when", "")), st)
-		var open := false
-		for it: Dictionary in s.items:
-			var now := on and holds(it.get("check", {}), st)
-			if now != done.has(it.id):
-				_tick(String(it.id), now)
-				changed = true
-			open = open or not now
-		if open:
-			break
-		section += 1
-		changed = true
+	var facts := _facts()
+	var changed: bool = _card.update(facts, _cockpit)
+	if changed:
+		done.clear()
+		for id in _card.done():
+			done[id] = true
+		section = _card.section()
+		for t in _card.ticks():
+			_log(String(t[0]), bool(t[1]))
+	if _oracle != null:
+		_oracle.check(self, changed)
 	return changed
 
 
 ## The current section's phase is on ("when": airborne, landed): its controls are rung only then. True when every
 ## section is done.
 func phase_ok() -> bool:
-	var f = flight.host.flight
-	if section < 0 or section >= sections.size() or f == null:
+	if flight.host.flight == null:
 		return true
-	return _phase(String(sections[section].get("when", "")), flight.host.flight_state())
+	return _card.phase_ok(_facts())
 
 
-## The first section whose `key` is `value` (sections.size() when none).
-func _first(key: String, value: String) -> int:
-	for i in sections.size():
-		if String(sections[i].get(key, "")) == value:
-			return i
-	return sections.size()
-
-
-func _tick(id: String, on: bool) -> void:
-	if on:
-		done[id] = true
-	else:
-		done.erase(id)
+func _log(id: String, on: bool) -> void:
 	var e := {"event": "checklist", "item": id}
 	if not on:
 		e["on"] = false
@@ -181,69 +116,40 @@ func _tick(id: String, on: bool) -> void:
 		flight.host._log_event(flight.host._log_st, e)
 
 
-func _phase(when: String, st: Dictionary) -> bool:
-	match when:
-		"air":
-			return not bool(st.get("on_ground", true))
-		"approach":
-			return _approach
-		"landed":
-			if _ground_lesson and _spot != null:
-				var back := _near_spot() and (_left or not _taxis)
-				return back and float(st.get("speed_kt", 0.0)) < STOPPED_KT and bool(st.get("on_ground", true))
-			return _flown and bool(st.get("on_ground", true))
-	return true
-
-
-## The jet within _spot_m of where it started.
-func _near_spot() -> bool:
-	var p: Vector3 = flight.host.rig.position
-	return _spot == null or Vector2(p.x - _spot.x, p.z - _spot.z).length() <= _spot_m
-
-
 ## Check `c` holds: every key of it ("step": the flight model's start-up step done (sim_flight.gd done); "set": each
 ## control node at its value, or within [lo, hi]; "test": each control seen at its value since the flight began (a
 ## test switch's moment); "lamp_off": that cockpit lamp dark; "state": the flight state's values; "gear": the gear
 ## handle "up" or "down"; "throttle_off": the throttle at OFF; "speedbrake": the speed brakes "closed", or "cycled":
 ## seen open since the flight began and closed now; "ar": the air refuelling door "open" or "closed", or the boom
-## latched, "contact"; terrain_view.gd refuel_door, tanker).
+## latched, "contact"; terrain_view.gd refuel_door, tanker); "state" reads `st`.
 func holds(c: Dictionary, st: Dictionary) -> bool:
-	for k in c:
-		var ok := true
-		match k:
-			"step":
-				ok = String(c.step) in flight.done
-			"set":
-				ok = c.set.keys().all(func(n): return at(n, c.set[n]))
-			"test":
-				ok = c.test.keys().all(func(n): return seen(n, float(c.test[n])))
-			"lamp_off":
-				var c3d = flight.host.get("cockpit_3d")
-				ok = is_instance_valid(c3d) and not bool(c3d.lamps_lit.get(String(c.lamp_off), false))
-			"state":
-				ok = c.state.keys().all(func(n): return st.get(n) == c.state[n])
-			"gear":
-				ok = flight.host.cockpit != null and flight.host.cockpit.gear_handle_down == (String(c.gear) == "down")
-			"throttle_off":
-				ok = float(flight.host.throttle) <= flight.THROTTLE_OFF
-			"ar":
-				var h: Node = flight.host
-				match String(c.ar):
-					"open":
-						ok = h.refuel_door
-					"closed":
-						ok = not h.refuel_door
-					_:
-						ok = h.tanker != null and h.tanker.in_contact()
-			"speedbrake":
-				ok = _speed_brake_deg() <= SPEED_BRAKE_OPEN_DEG and (String(c.speedbrake) == "closed" or _brakes_out)
-		if not ok:
-			return false
+	var facts := _facts()
+	facts.state = st
+	return _card.holds(c, facts, _cockpit)
+
+
+## The cockpit's part of a check (IafCard's callback): key `k` of a check at value `v`.
+func _cockpit(k: String, v: Variant) -> bool:
+	var h: Node = flight.host
+	match k:
+		"set":
+			return v.keys().all(func(n): return at(n, v[n]))
+		"test":
+			return v.keys().all(func(n): return seen(n, float(v[n])))
+		"lamp_off":
+			var c3d = h.get("cockpit_3d")
+			return is_instance_valid(c3d) and not bool(c3d.lamps_lit.get(String(v), false))
+		"gear":
+			return h.cockpit != null and h.cockpit.gear_handle_down == (String(v) == "down")
+		"ar":
+			match String(v):
+				"open":
+					return h.refuel_door
+				"closed":
+					return not h.refuel_door
+				_:
+					return h.tanker != null and h.tanker.in_contact()
 	return true
-
-
-## The speed brakes open past this, deg: out of their closed position (inferred).
-const SPEED_BRAKE_OPEN_DEG := 1.0
 
 
 ## The speed brakes' opening, deg (terrain_view.gd's, the SPD BRK switch's).

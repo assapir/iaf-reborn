@@ -64,8 +64,9 @@ Registry `[Scenario] LoadScripts` (default 1; `FUN_0058b340` → `DAT_0066f2cc`)
 - **Start state:** the player's position, altitude and heading are the leader entity's; the ground / airborne start
   rules are in docs/flight-model.md §15.6.4. The aircraft type is the leader's bdb type (`0x5b4`), except in the
   training missions entered through the Jet list.
-- **Port:** `mission_runtime.gd` `player_flight(mission, wanted)`; `Settings.player_flight` carries the TSD
-  choice; `terrain_view.gd` starts at that entity and hands its id to the runtime (the entity flagged
+- **Port:** `mission_runtime.gd` `player_flight(mission, wanted)` (the rule: `crates/iaf-tools/src/mission_rules.rs`,
+  with the spawn, the Arming slots, the entity records and the debrief's tally); `Settings.player_flight` carries
+  the TSD choice; `terrain_view.gd` starts at that entity and hands its id to the runtime (the entity flagged
   `player`). The seven Jet list types fly (docs/aircraft.md §5); any other type is logged and flown as the F-16.
   Test: test_player_flight.
 
@@ -188,7 +189,7 @@ editor-only. The record copies cond1's operator from an uninitialised slot (+0x2
 condition or a counter action, and "COUNT", "NUMOFLAUNCHERS", `==`/`++`/`>=` never take effect.
 `DAT_00843c5c` (#counters) is the largest counter id any event names, + 1.
 Port: `mission_runtime.gd` builds the counters, conditions and counter actions anyway (`counters`, `_condition`,
-`_counter_action`); a condition with an operator code outside 0..5 (cond1's copied junk) is taken as false (UNCERTAIN).
+`_counter_action`, their rules in `crates/iaf-tools/src/mission_rules.rs` through `IafMissionRules`); a condition with an operator code outside 0..5 (cond1's copied junk) is taken as false (UNCERTAIN).
 
 ### 3.2 Fire (`FUN_004ba7a1` → `FUN_004c3425`)
 1. Run the counter action (if any), on **every** trigger (v1.1; v1.0 ran it in step 2, only when the event fired).

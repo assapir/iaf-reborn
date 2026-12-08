@@ -428,7 +428,9 @@ with the imagery layers on:
 - the preload terrain's set-up (`_ready`: the layers' manifests, the node lists, the meshes, `terraintype.dat`;
   ≈ 80 ms). Its pure part (`prepare()`) runs on a worker thread before the node enters the tree;
 - the choice of nodes (`_reselect`, ≈ 12 ms with the imagery layers) after every frame that brought data: now at
-  most every 100 ms (`LOADED_RESELECT_MS`).
+  most every 100 ms (`LOADED_RESELECT_MS`). The walk itself (the distances, the splits, the textures wanted and
+  near, the unused ones dropped) runs in Rust (`IafLod`, `iaf-avionics` `lod.rs`); the script keeps the meshes and the
+  texture loads.
 
 Left on the main thread: the flight's first-frame prefetch (`prefetch_flight`, ≈ 30 ms once: the mission's files
 and the jet's descriptor) and the node choice (≈ 12 ms every 100 ms while data arrives).

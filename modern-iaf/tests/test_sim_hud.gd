@@ -67,7 +67,7 @@ func _behind(d, dist: float) -> void:
 ## This frame's Real HUD.
 func _frame() -> Dictionary:
 	hud._real_frame = -1
-	return hud.real_hud()
+	return hud.real_hud_prims()
 
 
 ## The break X's two diagonals in `fr`'s field: lines across 0.4 of the field's smaller side both ways (the X is 0.6).
@@ -87,7 +87,7 @@ func _same_as_reborn(what: String) -> void:
 	var i: Dictionary = hud._real_in.duplicate(true)
 	i.cockpit = REBORN_F16
 	i.panel = {}
-	var r: Dictionary = hud._real_hud.frame(hud._field(), i)
+	var r: Dictionary = hud.real_frame(hud._field(), i)
 	check(
 		str(r.get("field")) == str(fr.get("field")) and str(r.get("outer")) == str(fr.get("outer")),
 		(

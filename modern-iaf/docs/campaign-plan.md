@@ -1420,6 +1420,24 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     and 13.0 interceptors alive on average: the load differs, so part of the drop is the spread between runs.
   - build PC: the picture's CPU 4.77 → 4.47 ms (the weapons' update +2.41 → +1.78; the hosts 2.36 → 2.69), 9.4 and
     9.0 interceptors alive on average; two other jobs were building on the PC during both runs.
+- **The rest of the per-frame rules in Rust** (8 December 2026; the user, 8 December: every open row closed): the
+  terrain's quadtree walk (`IafLod`) and its heights for the autopilots (`IafHeights`, `ap_set_ground_field`), the
+  bandits from the store, the afterburner's cones, the flight sounds' rules (`IafFlightSounds`), the Real HUD's
+  primitives packed (`IafRealHud.frame_packed`), the damage model and the mission runtime's rules, the radio's
+  phrases, the checklist card and the kneeboard ([../../docs/ai.md](../../docs/ai.md) §27.5). Main's scripts against
+  the branch's on the same library, back to back, two runs each; behaviour unchanged (`IAF_AI_CHECK`, every rule
+  compared, no mismatch).
+  - Iris Xe, the big fight (`_ai_fight_bench_shot.gd`, 1080p): the AI jets' `cost_us` 6.28 / 6.36 → 4.88 / 4.91 ms a
+    frame, combat 0.41 / 0.42 → 0.29 ms, the process 54.1 / 55.9 → 50.9 / 51.0 ms; the frame 43.0 / 43.6 →
+    43.0 / 42.8 ms (the GPU, 32 ms, bounds it).
+  - Iris Xe, the four-ship alone: the AI 2.40 / 2.38 → 1.92 / 1.99 ms, the process 45.1 / 46.1 → 44.6 / 45.7 ms.
+  - Iris Xe, the prologue's peak (`BENCH_DRONES=10 BENCH_EMADS=40`, the second pair: 5–25 and 6–25 interceptors,
+    13.2 and 13.1 on average): the picture's CPU 7.59 → 7.60 ms (this work is not in the picture).
+  - build PC (GTX 1070), the big fight: the AI 3.59 / 3.53 → 2.84 / 2.41 ms, combat 0.36 → 0.17 / 0.16 ms, the
+    process 36.2 / 31.5 → 29.7 / 26.7 ms, the frame 21.9 / 21.4 → 20.0 / 17.1 ms; alone: the AI 1.21 / 1.16 →
+    1.03 / 0.87 ms, the frame 17.9 / 17.3 → 16.5 / 14.1 ms (the spread between runs is as wide as part of the gain).
+  - build PC, the prologue's peak (the second pair: 5–9 and 6–9 interceptors, 7.3 and 7.6 on average): the
+    picture's CPU 2.50 → 2.52 ms.
 - **The prologue's peak, with the Detailed effects on and off** (7 December 2026, the same bench with
   `BENCH_DRONES=10 BENCH_EMADS=40`: 40 drones and 40 Emads, 27–28 interceptors alive on average, one run each; with
   the effects off the smoke is drawn as the original trails):
@@ -1450,9 +1468,8 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   - build PC (GTX 1070, window 1920 × 1080; one run each, before at main 1c630971a): the big fight, AI 5.21 + 0.82 →
     3.63 + 0.37 ms; alone, AI 1.26 + 0.36 → 1.06 + 0.15 ms. Its frame (24.9 → 25.3 ms in the fight, 15.8 → 16.8 ms
     alone) swings by more than that between runs on that machine.
-  - Left as they were: the jets' ground callback into the terrain's height (`ap_set_ground` → `scene_ground`, about
-    1.4 ms of the AI's time in the big fight; the audit's terrain row), the hostile jets' list (`_bandits` →
-    `air_defence.gd` `jets`), the rounds' `flying_count` filter and the tanker's state reads.
+  - Moved after (8 December 2026, the next entry): the jets' ground, the hostile jets' list, the rounds' count and
+    the tanker's state reads.
 
 ### 16.7 The player's danger
 

@@ -3,6 +3,7 @@
 
 use godot::prelude::*;
 use iaf_flight::cockpit_sound::{self, Class};
+use iaf_flight::sound_rules::{self, Sounds};
 
 #[derive(GodotClass)]
 #[class(base = RefCounted, init)]
@@ -33,5 +34,143 @@ impl IafCockpitSound {
     #[func]
     fn lowpass_hz(class: GString) -> f64 {
         cockpit_sound::lowpass_hz(Class::from_name(&class.to_string()).unwrap_or(Class::World))
+    }
+}
+
+/// `IafFlightSounds`: the flight sounds' per-frame rules (`iaf_flight::sound_rules`) for `shared/audio/flight_sounds.gd`,
+/// which keeps the players and applies what these return.
+#[derive(GodotClass)]
+#[class(base = RefCounted, init)]
+pub struct IafFlightSounds {
+    s: Sounds,
+}
+
+#[godot_api]
+impl IafFlightSounds {
+    /// The jet carries the Betty voice warnings.
+    #[func]
+    fn set_betty(&mut self, on: bool) {
+        self.s.betty = on;
+    }
+
+    /// The engine rule: afterburner `stage`, `rpm`, `core` (Modern IAF's dry loop), `real` (Extras' afterburner
+    /// sound), `playing` the players now (bit 1 the engine's, 2 the tail's). Returns `iaf_flight::sound_rules::ENGINE_*` bits: 1 the row
+    /// changed (no restart), 2 restart, 4 at the tail's position, 8 start the tail, 16 SFX_AB_LIGHT.
+    #[func]
+    fn engine(&mut self, stage: i64, rpm: f64, core: bool, real: bool, playing: i64, dt: f64) -> i64 {
+        self.s.engine(stage, rpm, (core, real), (playing & 1 != 0, playing & 2 != 0), dt)
+    }
+
+    /// The engine slot's row code ("" none).
+    #[func]
+    fn code(&self) -> GString {
+        self.s.code.name().into()
+    }
+
+    #[func]
+    fn pitch(&self) -> f64 {
+        self.s.pitch
+    }
+
+    /// The engine loop's ramp gain this frame.
+    #[func]
+    fn gain(&self) -> f64 {
+        self.s.gain
+    }
+
+    /// The tail's gain now (its start gain at the start).
+    #[func]
+    fn tail_level(&self) -> f64 {
+        self.s.tail_level()
+    }
+
+    /// One frame of the playing tail: its gain, or -1 when its fade is over (stop it).
+    #[func]
+    fn tail(&mut self, dt: f64) -> f64 {
+        self.s.tail(dt).unwrap_or(-1.0)
+    }
+
+    #[func]
+    fn engine_stop(&mut self) {
+        self.s.engine_stop();
+    }
+
+    #[func]
+    fn crash(&mut self) {
+        self.s.crash();
+    }
+
+    /// True once when the start's "accel" phase begins (the light-off's thump).
+    #[func]
+    fn jfs_light(&mut self, phase: GString) -> bool {
+        self.s.jfs_light(&phase.to_string())
+    }
+
+    /// The JFS whine's spool, 0..1.
+    #[func]
+    fn jfs(&mut self, phase: GString, rpm: f64, dt: f64) -> f64 {
+        self.s.jfs(&phase.to_string(), rpm, dt)
+    }
+
+    /// The wind loop's share of its row's level, -1 below its speed (stop it).
+    #[func]
+    fn wind(kcas: f64) -> f64 {
+        sound_rules::wind(kcas).unwrap_or(-1.0)
+    }
+
+    #[func]
+    fn aoa(drag_x: f64, airborne: bool) -> bool {
+        sound_rules::aoa(drag_x, airborne)
+    }
+
+    /// 1 SFX_TOUCHDOWN, 2 SFX_SCREECH, 0 none.
+    #[func]
+    fn touchdown(gear: f64, on_runway: bool) -> i64 {
+        sound_rules::touchdown(gear, on_runway)
+    }
+
+    #[func]
+    fn pull_up(h_ft: f64, gear_down: bool, pitch_deg: f64, hud_mode: i64) -> bool {
+        sound_rules::pull_up(h_ft, gear_down, pitch_deg, hud_mode)
+    }
+
+    /// The levers' sounds: bits 1 gear, 2 flaps, 4 air brake toggle, 8 touchdown.
+    #[func]
+    fn levers(&mut self, gear_down: bool, flaps: f64, flaps_state: i64, brakes: bool, airborne: bool) -> i64 {
+        self.s.levers(gear_down, flaps, flaps_state, brakes, airborne)
+    }
+
+    /// The original's height and dive calls: bits 1 BTY_ALT, 2 BTY_PULL_UP.
+    #[func]
+    fn altitude(&mut self, low: bool, h_ft: f64, gear_down: bool, now: f64, pitch: f64, mode: i64) -> i64 {
+        self.s.altitude(low, h_ft, gear_down, now, pitch, mode)
+    }
+
+    /// The Real HUD's calls: bits 1 BTY_ALT, 2 the GAAF's "Pull up".
+    #[func]
+    fn real_warning(&mut self, alow: bool, gaaf: bool, now: f64) -> i64 {
+        self.s.real_warning(alow, gaaf, now)
+    }
+
+    #[func]
+    fn warn_reset(&mut self) {
+        self.s.warn_reset();
+    }
+
+    /// The Real "Altitude" call's timer (< 0 off) and its WARN RESET.
+    #[func]
+    fn set_alt(&mut self, timer: f64, reset: bool) {
+        self.s.set_alt(timer, reset);
+    }
+
+    #[func]
+    fn alt_reset(&self) -> bool {
+        self.s.alt_reset()
+    }
+
+    /// Betty "fuel" now.
+    #[func]
+    fn fuel(&mut self, lbs: f64) -> bool {
+        self.s.fuel(lbs)
     }
 }

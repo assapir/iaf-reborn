@@ -202,7 +202,7 @@ func run() -> void:
 		var fs: Dictionary = tv.flight.state()
 		tv.scripted_stick = Vector2(0.0, clampf((-45.0 - float(fs.pitch)) * 0.05, -0.4, 0.5))
 		await process_frame
-		var fr: Dictionary = c.hud.real_hud()
+		var fr: Dictionary = c.hud.real_hud_prims()
 		var x := 0
 		for q in fr.get("outer", []):
 			if q.get("k", "") == "line" and absf(q.a.x - q.b.x) > 40.0 and absf(q.a.y - q.b.y) > 40.0:

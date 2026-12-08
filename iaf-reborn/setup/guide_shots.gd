@@ -582,7 +582,7 @@ var _ann_font: SystemFont
 func _info(name: String) -> void:
 	var hud = tv.cockpit.hud
 	var texts := []
-	var real: Dictionary = hud.real_hud()
+	var real: Dictionary = hud.real_hud_prims()
 	for layer in ["field", "outer"]:
 		for p in real.get(layer, []):
 			if p.k == "text":
@@ -625,7 +625,7 @@ func _anchor(a: Dictionary, rect: Rect2i) -> Variant:
 		return Rect2(Vector2(rect.position) + Vector2(a.px[0], a.px[1]) * Vector2(rect.size), Vector2.ZERO)
 	var hud = tv.cockpit.hud
 	var sym := String(a.get("sym", ""))
-	var real: Dictionary = hud.real_hud()
+	var real: Dictionary = hud.real_hud_prims()
 	var inp: Dictionary = hud._real_in
 	var ci: CanvasItem = hud
 	var p = null

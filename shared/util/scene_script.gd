@@ -276,7 +276,7 @@ func remove_dir(dir: String) -> void:
 ## its circles' four extremes and its texts' box corners (hud.gd _draw_prims, prim_text_box).
 func real_hud_points(hud: Control, real := {}) -> Array:
 	if real.is_empty():
-		real = hud.real_hud()
+		real = hud.real_hud_prims()
 	var pts := []
 	for p in real.get("field", []) + real.get("outer", []):
 		match p.k:

@@ -54,6 +54,7 @@ fn load(assets: &Path, own: &Path) -> Option<(BaseMoves, Meta)> {
         m_per_unit: f("units_to_metres"),
         x_shift: f("x_shift"),
         y_shift: f("y_shift"),
+        ..Meta::default()
     };
     let pt = |v: &serde_json::Value| [v[0].as_f64().unwrap_or(0.0), v[1].as_f64().unwrap_or(0.0)];
     let jbases = j["bases"].as_array()?;
@@ -343,7 +344,7 @@ impl IafBases {
     /// A mission aircraft placed at the lineup of a base the tower turned into the wind, moved to the other end's
     /// lineup (`Airbase::to_reversed_lineup`, game frame): [x, y, z, heading deg]; empty when it stays.
     #[func]
-    fn lineup_into_wind(x: f64, y: f64, z: f64, heading_deg: f64) -> PackedFloat64Array {
+    pub(crate) fn lineup_into_wind(x: f64, y: f64, z: f64, heading_deg: f64) -> PackedFloat64Array {
         let g = INTO_WIND.read().unwrap();
         let p = [x as f32, y as f32, z as f32];
         for (orig, rev) in g.iter() {
@@ -361,7 +362,7 @@ impl IafBases {
 
     /// A point's move: [x, y, turn (deg, clockwise), scale (k on the base, 1 around it), dz]; empty when it stays.
     #[func]
-    fn map(x: f64, y: f64) -> PackedFloat64Array {
+    pub(crate) fn map(x: f64, y: f64) -> PackedFloat64Array {
         let g = MOVES.read().unwrap();
         match g.as_ref().and_then(|m| m.map([x, y])) {
             Some(m) => PackedFloat64Array::from(&[m.p[0], m.p[1], m.turn, m.scale, m.dz][..]),

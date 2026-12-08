@@ -33,6 +33,12 @@ impl IafAirframe {
         airframe::all().filter_map(|(_, a)| a.model.as_deref()).map(GString::from).collect()
     }
 
+    /// Definition `id`'s family: its file's `base`, else the id (`airframe::family`).
+    #[func]
+    fn family(id: GString) -> GString {
+        airframe::family(&id.to_string()).as_str().into()
+    }
+
     /// The resolved definition `id` (its base merged in, read through the typed `airframe::Airframe`: only its
     /// fields, the missing ones left out); {} for an unknown id.
     #[func]
@@ -42,7 +48,7 @@ impl IafAirframe {
 }
 
 /// A JSON value as a Variant: objects as Dictionaries, arrays as Arrays, whole numbers as int.
-fn variant(v: &Value) -> Variant {
+pub(crate) fn variant(v: &Value) -> Variant {
     match v {
         Value::Null => Variant::nil(),
         Value::Bool(b) => b.to_variant(),

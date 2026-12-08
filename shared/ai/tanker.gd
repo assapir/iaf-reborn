@@ -252,7 +252,9 @@ func _receiver(id: int, ai, delta: float) -> Dictionary:
 		var rc: Vector3 = host.receptacle()
 		if rc == Vector3.INF:
 			return {}
-		var st: Dictionary = host.flight.state() if test_player_state == null else test_player_state.call(delta)
+		var st: Dictionary = host.flight_state() if test_player_state == null else test_player_state.call(delta)
+		if test_player_state == null and ai != null and ai.oracle != null:
+			ai.oracle.check_state(host.flight.state(), st)
 		var ready: bool = host.refuel_door and _door_ready()
 		return _rx(id, st, rc, ready, host.flight.fuel_room(), host.ar_disconnect)
 	var m = _member(id, ai)

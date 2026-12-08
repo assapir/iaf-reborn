@@ -312,12 +312,12 @@ func ab_sound() -> void:
 	fs.update(st, inp)
 	check(fs.engine_code == "SFX_START_ENGINE" and fs._tail.playing, "the cut: the dry loop, the burner's tail fading")
 	# The level the tail has reached by the re-light (one frame's dt into its fade; a slow frame lowers it).
-	var tail: float = fs._tail_level()
+	var tail: float = fs.rules.tail_level()
 	st["afterburner"] = 1
 	fs.update(st, inp)
 	check(
-		tail > db_to_linear(fs_script.AB_FLOOR_DB) and is_equal_approx(fs._gain, tail),
-		"re-lit during the tail: the burner goes on at the tail's level (%.3f, the tail %.3f)" % [fs._gain, tail]
+		tail > db_to_linear(-12.0) and is_equal_approx(fs.rules.gain(), tail),  # above the rise's floor (sound_rules.rs)
+		"re-lit during the tail: the burner goes on at the tail's level (%.3f, the tail %.3f)" % [fs.rules.gain(), tail]
 	)
 	fs.queue_free()
 	# A cut during the rise: the tail fades from the burner's level then, not from full.
@@ -1047,7 +1047,7 @@ func _ils_bars(tv: Node, jet: String) -> void:
 	for dev in [Vector2(0.5, -1.0), Vector2(0.54, -1.04)]:
 		tv.cockpit.state["ils"] = dev
 		hud._real_frame = -1
-		hud.real_hud()
+		hud.real_hud_prims()
 		at.append(hud._real_in.get("ils"))
 	var d: Vector2 = at[1] - at[0] if at[0] != null and at[1] != null else Vector2.ZERO
 	check(
@@ -1070,7 +1070,7 @@ func _hud_light(tv: Node, jet: String) -> void:
 	var light: float = cp.daylight
 	settings().hud_brightness = 1.0
 	cp.daylight = 1.0
-	var own = cp.hud.real_hud().get("colour")
+	var own = cp.hud.real_hud_prims().get("colour")
 	# The F-35I's helmet display (own != null) lights as the HUD does (docs/real-hud.md "Modern IAF's HUD light").
 	check(_hud_c(cp) == Color8(40, 255, 50), "%s: the HUD by day in the P43 green (%s)" % [jet, _hud_c(cp)])
 	cp.daylight = 0.0

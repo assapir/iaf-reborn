@@ -191,7 +191,7 @@ func _dark(tv: Node, n: String) -> bool:
 		"rdr_alt":
 			var h = tv.cockpit.hud
 			h._real_frame = -1  # this frame's Real HUD inputs again
-			h.real_hud()
+			h.real_hud_prims()
 			return h._real_in.has("agl_ft") and h._real_in.agl_ft == null
 		"r_hdpt":  # the targeting pod on 5R unpowered (a lesson without a pod: the switch's power alone)
 			return w.pod_state() == 0 if w.flir_pod else not tv.cockpit.up("r_hdpt")

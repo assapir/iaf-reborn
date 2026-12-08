@@ -377,12 +377,8 @@ func run() -> void:
 	tv.player_world_override = null
 	# The kill calls (FUN_0054c2a0) and the crash report (FUN_0054e0e0, posted by the runtime 2.5 s after a jet was
 	# destroyed without a killer).
-	var mig_name: String = (
-		tv
-		. radio
-		. particles
-		. get(tv.radio.fc.kill(1.0e6, tv.radio._kill_unit(mig), tv.radio._kill_unit(me), true)[2], ["", ""])[1]
-	)
+	var mig_key: String = tv.radio.fc.kill(1.0e6, tv.radio._kill_unit(mig), tv.radio._kill_unit(me), true)[2]
+	var mig_name: String = tv.radio.phrases.particle(mig_key)[1]
 	tv.radio.fc = ClassDB.instantiate("IafFlightController")
 	tv.radio.kill(mig, me)
 	check(console_has(tv, "Alpha leader shot down " + mig_name), "kill call: Alpha leader shot down %s" % mig_name)

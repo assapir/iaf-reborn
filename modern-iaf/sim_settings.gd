@@ -719,32 +719,24 @@ func _map_buttons(map: String) -> void:
 	var js := _joystick()
 	if js == null or map == "":
 		return
-	var b := {}
-	var col: Dictionary = load_json(map).get("buttons", {})
-	for k in col:
-		b[int(k)] = int(col[k])
-	js.default_buttons = b
+	js.default_buttons = IafDevices.int_column(map, "buttons", false)
 
 
 ## The keys and buttons a devices.json from before 2026-11-14 held (keys {record: key}, buttons {record: button}, each
 ## column apart): into key_bindings, the store both games use (key_table.gd), then out of the file.
 func _take_old_bindings() -> void:
 	var old := load_json(devices_file())
-	if not old.has("keys") and not old.has("buttons"):
+	if not old.has("keys") and not old.has("buttons") or not ClassDB.class_exists("IafDevices"):
 		return
 	for c in 2:
-		var col = old.get(["keys", "buttons"][c], {})
-		if not col is Dictionary:
-			continue
+		var col: Dictionary = IafDevices.int_column(devices_file(), ["keys", "buttons"][c], true)
 		for k in col:
-			if str(k).is_valid_int():
-				var e: Array = key_bindings.get(int(k), [null, null])
-				e[c] = int(col[k])
-				key_bindings[int(k)] = e
+			var e: Array = key_bindings.get(k, [null, null])
+			e[c] = col[k]
+			key_bindings[k] = e
 	if not isolated():
 		write_config().save(PATH)
-	if ClassDB.class_exists("IafDevices"):
-		IafDevices.drop_bindings(devices_file())
+	IafDevices.drop_bindings(devices_file())
 
 
 ## The store's axes to the joystick: joy_axes, the invert and dead zone of each (Joystick.tune), the device of each
@@ -841,8 +833,7 @@ func _planes() -> Dictionary:
 			var u := load_json(units.path_join(f))
 			var id := String(u.get("airframe", ""))
 			if id != "" and DirAccess.dir_exists_absolute(_sim_file(PLANES).path_join(u.id).path_join("cockpit")):
-				var shared := load_json("res://shared/extra/planes".path_join(id).path_join("airframe.json"))
-				_sim_planes[id] = {"unit": String(u.id), "family": String(shared.get("base", id))}
+				_sim_planes[id] = {"unit": String(u.id), "family": String(IafAirframe.family(id))}
 	return _sim_planes
 
 

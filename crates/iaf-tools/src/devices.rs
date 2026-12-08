@@ -77,6 +77,26 @@ pub fn drop_bindings(store: &mut Value) -> bool {
     m.remove("keys").is_some() | m.remove("buttons").is_some()
 }
 
+/// A column of record -> number (a device map's "buttons", an old store's "keys" or "buttons") as pairs; `strict`:
+/// only the keys that are whole numbers ("12", "-3"), else every key read as GDScript's `int()` (its digits).
+pub fn int_column(v: &Value, key: &str, strict: bool) -> Vec<(i64, i64)> {
+    let int = iaf_avionics::phrases::godot_int;
+    let num = |x: &Value| match x {
+        Value::Number(n) => n.as_i64().unwrap_or_else(|| n.as_f64().unwrap_or(0.0) as i64),
+        Value::Bool(b) => *b as i64,
+        Value::String(t) => int(t),
+        _ => 0,
+    };
+    let Some(m) = v.get(key).and_then(Value::as_object) else { return vec![] };
+    m.iter()
+        .filter_map(|(k, x)| match (strict, k.parse::<i64>()) {
+            (true, Ok(r)) => Some((r, num(x))),
+            (true, Err(_)) => None,
+            (false, _) => Some((int(k), num(x))),
+        })
+        .collect()
+}
+
 /// The slot (1..) of device `name`'s buttons: its place in `button_devices` plus one, the device added when new; 0 for
 /// "" (the main joystick).
 pub fn button_slot(store: &mut Value, name: &str) -> i64 {
@@ -347,5 +367,17 @@ mod tests {
         let tune = Choice { main: "New", invert: true, ..on("New", 0) };
         assert!(set_axis(&mut s, &json!({}), "roll", &tune, false));
         assert_eq!(axes(&s, &json!({}), false)["roll"]["device"], "New");
+    }
+
+    #[test]
+    fn int_columns() {
+        let v = json!({"buttons": {"12": 3, "x": 1.9}, "keys": {"7": 65, "+8": 1, "a": 2}});
+        let mut b = int_column(&v, "buttons", false);
+        b.sort();
+        assert_eq!(b, vec![(0, 1), (12, 3)]);
+        let mut k = int_column(&v, "keys", true);
+        k.sort();
+        assert_eq!(k, vec![(7, 65), (8, 1)]);
+        assert!(int_column(&v, "none", true).is_empty());
     }
 }

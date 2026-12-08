@@ -222,7 +222,7 @@ func _goggles(tv: Node) -> void:
 	)
 	var hud: Control = tv.cockpit.hud
 	hud._real_frame = -1
-	hud.real_hud()
+	hud.real_hud_prims()
 	check(bool(hud._real_in.get("goggles_down", false)), "%s: the helmet display told the goggles are down" % _id)
 	tv._command([303, 0, 0])
 	check(not g.down() and not tv._goggles.visible, "%s: the same key flips them up" % _id)

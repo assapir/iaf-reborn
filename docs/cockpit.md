@@ -309,8 +309,9 @@ Ours, opt-in: each jet's real HUD / sight / helmet symbology. What each jet draw
 [real-hud.md](real-hud.md) ("What ours draws"); the switch is in [deviations.md](deviations.md). How it hooks into
 the cockpit:
 * Rust lays it out (`crates/iaf-avionics/src/real_hud/`, `IafRealHud`) as lines / circles / dots / arcs / texts in
-  the HUD's pixels; `hud.gd` draws them (`real_hud()`, `_draw_prims`). Symbol sizes are the real ones, in
-  milliradians at the view's scale.
+  the HUD's pixels, packed for drawing (`IafRealHud.frame_packed`: a kind byte, the numbers, the texts per layer);
+  `hud.gd` draws them (`real_hud()`, `_draw_prims`). Tests and the pilot guides read them as dictionaries
+  (`real_hud_prims()`, `IafRealHud.prims`). Symbol sizes are the real ones, in milliradians at the view's scale.
 * **Looking aside** (the original's dash condition), the `f16` and `f15` cockpits show the Real DASH
   (`real_hud/dash.rs`) and the MiG-29 its Щель-3УМ helmet sight in place of the original DASH symbol, and the F-35I
   its helmet's head set. These are helmet displays: they show wherever the pilot looks, over the cockpit, as in the

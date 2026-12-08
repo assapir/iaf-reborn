@@ -85,6 +85,11 @@ fn arrays(m: &Mesh) -> VarArray {
     a.into_iter().collect()
 }
 
+/// `IafScenery.top`: the scenery's height above ground at a world point; 0 where none stands.
+pub(crate) fn top(w: Vector3) -> f64 {
+    SCENERY.read().unwrap().top(w.x.into(), w.y.into(), &ground)
+}
+
 pub(crate) fn ground(p: Vec3) -> Option<f64> {
     FIELD.read().unwrap().height(p)
 }
@@ -211,7 +216,7 @@ impl IafScenery {
     /// The scenery's height above ground (m) at a world point; 0 where none stands.
     #[func]
     fn top(w: Vector3) -> f64 {
-        SCENERY.read().unwrap().top(w.x.into(), w.y.into(), &ground)
+        top(w)
     }
 
     /// The distance along a world-frame ray to the first building or tree within `max`, −1 for none.

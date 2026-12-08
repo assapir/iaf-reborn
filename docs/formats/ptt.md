@@ -185,7 +185,8 @@ terrain units (`FUN_004053f0`): `X = tx·1.2411389 − 166850`, `Y = 1043780 −
   - Every node of level ≤ 6 samples the level-6 heights of its level-6 ancestor with the FUN_004281e0 triangle
     interpolation (vertex shader). Levels 7+ use their own heights.
   - Nodes of levels 0..2 have one vertex per level-6 texel or finer (16 / 32 / 64 quads) and the same diagonal, so
-    they draw exactly the surface of `height_at()` (the physics). Coarser nodes have 32 quads.
+    they draw exactly the surface of `height_at()` (the physics; read from the Rust height field, `IafHeights`,
+    which holds the same level-6 nodes). Coarser nodes have 32 quads.
   - **Skirts** (10 m + half a quad deep) hide the cracks between levels.
   - The sea is drawn at the data height like the original (ships are placed on it), only shaded flat.
 - **Streaming**:

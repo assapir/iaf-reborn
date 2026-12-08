@@ -110,6 +110,11 @@ var draw_nodes := true
 ## It streams around its parent's focus, only its own level-6 nodes (its roots), and keeps no scenery or surface.
 var extra := 0
 var _extras: Array = []
+var _lod: IafLod = null  # the quadtree walk (_lod_tree)
+## This node and its trees beside it, by instance id: the height nodes height_at reads are theirs (IafHeights).
+var holders := PackedInt64Array()
+## IAF_AI_CHECK=1 (tests): the old height_at (tests/godot/ai_oracle.gd) beside IafHeights'.
+var _oracle = load("res://../tests/godot/ai_oracle.gd") if OS.get_environment("IAF_AI_CHECK") == "1" else null
 var _eye := Vector3.ZERO  # focus in terrain units (x, y) and height above the ground (z, metres)
 ## Other views (terrain_view.gd `_update_looks`): [from (scene), direction (unit), cos of the half angle, zoom,
 ## height above the ground (m)] each. A node inside one's view cone counts as `zoom` times nearer, so a telephoto, the
@@ -217,9 +222,12 @@ func _ready() -> void:
 			"m_per_unit": m_per_unit,
 			"x_shift": x0,
 			"y_shift": y1,
-			"bounds": rect if extra > 0 or not extras.is_empty() else PackedFloat64Array()
+			"bounds": rect if extra > 0 or not extras.is_empty() else PackedFloat64Array(),
+			"theatre": PackedFloat64Array([_theatre[2], _theatre[3]]),
+			"extras": extras.size()
 		}
 	)
+	holders = PackedInt64Array([get_instance_id()])
 	if extra > 0:
 		return
 	for d in extras:
@@ -232,6 +240,7 @@ func _ready() -> void:
 		e.name = "Extra%d" % e.extra
 		_extras.append(e)
 		add_child(e)
+		holders.append(e.get_instance_id())
 	_bases_moved = not own_frame and Settings.sync_bases()
 	if _bases_moved:
 		_add_insets()
@@ -335,51 +344,6 @@ func _parent(n: Vector3i) -> Vector3i:
 	return Vector3i(n.x >> 1, n.y >> 1, n.z + 1)
 
 
-func _inside(n: Vector3i) -> bool:
-	var s := _span(n.z)
-	return n.x * s < _theatre[2] and n.y * s < _theatre[3]
-
-
-## The node `n` (a root or a height node) has ground: inside the theatre and, in a tree beside it, one of its own
-## level-6 nodes (its roots: the rest of its rect is empty or the theatre's).
-func _has_ground(n: Vector3i) -> bool:
-	return _inside(n) and (extra == 0 or _colour_nodes.has(n))
-
-
-func _children(n: Vector3i) -> Array[Vector3i]:
-	var out: Array[Vector3i] = []
-	for dy in 2:
-		for dx in 2:
-			var c := Vector3i(n.x * 2 + dx, n.y * 2 + dy, n.z - 1)
-			if _inside(c):
-				out.append(c)
-	return out
-
-
-## Distance (m) from the focus to the node: horizontal distance to its square, the focus' height
-## above the ground vertically.
-func _dist(n: Vector3i) -> float:
-	var s := _span(n.z)
-	var dx := maxf(0.0, maxf(n.x * s - _eye.x, _eye.x - (n.x + 1) * s))
-	var dy := maxf(0.0, maxf(n.y * s - _eye.y, _eye.y - (n.y + 1) * s))
-	var d := Vector3(dx * m_per_unit, dy * m_per_unit, _eye.z).length()
-	if looks.is_empty():
-		return d
-	var r := 0.71 * s * m_per_unit  # the node's half diagonal (m)
-	var centre := terrain_to_godot((n.x + 0.5) * s, (n.y + 0.5) * s)
-	for l in looks:
-		var from: Vector3 = l[0]
-		var v := Vector3(centre.x - from.x, -float(l[4]), centre.z - from.z)
-		var far := v.length()
-		if far <= r:
-			d = minf(d, float(l[4]) / float(l[3]))  # the camera is over this node: its height above it
-			continue
-		# Inside the cone grown by the node's angular radius.
-		if v.dot(l[1]) / far >= cos(acos(clampf(l[2], -1.0, 1.0)) + atan(r / far)):
-			d = minf(d, (far - r) / float(l[3]))
-	return d
-
-
 ## The original's LOD distances per terrain detail 1..5 relative to detail 4 (FUN_00408ea0 tables,
 ## the level-3 limit 2200 / 2500 / 2900 / 3200 / 3300 m); detail = 1 + 4 × the TERRAIN DETAIL
 ## slider (0.25 steps, default 1.0 -> 5).
@@ -389,12 +353,6 @@ const DETAIL_SCALE := [0.69, 0.78, 0.91, 1.0, 1.03]
 func _detail_factor() -> float:
 	var detail := clampi(roundi(4.0 * float(Settings.terrain_detail)), 0, 4)
 	return split_factor * DETAIL_SCALE[detail]
-
-
-func _should_split(n: Vector3i, d: float) -> bool:
-	if n.z == 0 or d >= _detail_factor() * _span_m(n.z):
-		return false
-	return n.z > GEOM_MIN_LEVEL or _finest.get(n, 99) < n.z
 
 
 ## The node whose texture colours `n`: itself or its nearest ancestor with imagery.
@@ -414,48 +372,6 @@ func _height_source(n: Vector3i) -> Vector3i:
 
 func _key(kind: int, n: Vector3i) -> Vector4i:
 	return Vector4i(kind, n.x, n.y, n.z)
-
-
-## True when the node's textures are loaded; requests the missing ones (and marks them used).
-func _ready_node(n: Vector3i, d: float, counts := false) -> bool:
-	var ok := true
-	for key in [_key(0, _colour_source(n)), _key(1, _height_source(n))]:
-		var have := _res.has(key)
-		if have:
-			_res[key].used = Time.get_ticks_msec()
-		else:
-			ok = false
-			_wanted[key] = minf(_wanted.get(key, INF), d)
-		if counts or d < near_range:
-			_near[key] = have
-	return ok
-
-
-func _select(n: Vector3i, d: float, draw: bool, selected: Dictionary) -> void:
-	if _should_split(n, d):
-		var kids := _children(n)
-		var dists: Array[float] = []
-		var all := true
-		for c in kids:
-			dists.append(_dist(c))
-			if dists[-1] <= view_range and not _ready_node(c, dists[-1]):
-				all = false
-		if not all and draw:
-			_blocked += 1
-			if d < near_range:
-				_blocked_near += 1
-		for k in kids.size():
-			if dists[k] <= view_range:
-				_select(kids[k], dists[k], draw and all, selected)
-		if all:
-			return
-	if draw:
-		# ground_ready() waits for every drawn node, near or far: all count for ground_progress().
-		if _ready_node(n, d, true):
-			selected[n] = true
-		else:
-			_blocked += 1
-			_blocked_near += 1
 
 
 func _process(_delta: float) -> void:
@@ -484,34 +400,29 @@ func _reselect(fp: Vector3) -> void:
 	var t := godot_to_terrain(fp)
 	var g = height_at(fp)
 	_eye = Vector3(t.x, t.y, maxf(0.0, fp.y - (g if g != null else 0.0)))
-	_wanted.clear()
-	_near.clear()
-	_blocked = 0
-	_blocked_near = 0
-	var selected := {}
-	var rs := _span(_root_level)
-	for j in ceili(_theatre[3] / rs):
-		for i in ceili(_theatre[2] / rs):
-			var r := Vector3i(i, j, _root_level)
-			if not _has_ground(r):
-				continue
-			var d := _dist(r)
-			if d <= view_range:
-				_select(r, d, true, selected)
-	# The heights under the focus (for height_at) are always wanted.
-	var under := _height_source(Vector3i(floori(t.x / _span0), floori(t.y / _span0), 0))
-	if _has_ground(under):
-		_ready_node(under, 0.0)
+	var extra_at := PackedVector2Array()
 	for p in extra_heights:
-		var e := godot_to_terrain(p)
-		var n := _height_source(Vector3i(floori(e.x / _span0), floori(e.y / _span0), 0))
-		var key := _key(1, n)
-		if not _has_ground(n):
-			continue
-		if _res.has(key):
-			_res[key].used = Time.get_ticks_msec()
-		else:
-			_wanted[key] = minf(_wanted.get(key, INF), near_range)
+		extra_at.append(godot_to_terrain(p))
+	var out: Dictionary = _lod_tree().select(
+		{
+			"eye": _eye,
+			"origin": world_origin,
+			"looks": looks,
+			"view_range": view_range,
+			"near_range": near_range,
+			"detail": _detail_factor(),
+			"under": t,
+			"extra_heights": extra_at,
+			"now": Time.get_ticks_msec()
+		}
+	)
+	if _oracle != null:
+		_oracle.check_lod(self, out)
+	_wanted = out.wanted
+	_near = out.near
+	_blocked = out.blocked
+	_blocked_near = out.blocked_near
+	var selected: Dictionary = out.selected
 	if draw_nodes:
 		_update_drawn(selected)
 	_evict()
@@ -813,20 +724,40 @@ func _finish_jobs(block := false) -> bool:
 			"img": img if key.x == 1 else null,
 			"used": Time.get_ticks_msec()
 		}
+		if _lod != null:
+			_lod.loaded(key, _res[key].used)
 		any = true
 	return any
 
 
 func _evict() -> void:
-	var now := Time.get_ticks_msec()
-	var in_use := {}
-	for n in _drawn:
-		in_use[_key(0, _colour_source(n))] = true
-		in_use[_key(1, _height_source(n))] = true
-	for key in _res.keys():
-		if now - int(_res[key].used) > EVICT_MS and not in_use.has(key):
-			_drop_heights(key)
-			_res.erase(key)
+	for key in _lod_tree().evict(Time.get_ticks_msec(), draw_nodes):
+		_drop_heights(key)
+		_res.erase(key)
+
+
+## The quadtree walk in Rust (IafLod), made at the first choice with the tree's colour nodes and the textures loaded.
+func _lod_tree() -> IafLod:
+	if _lod == null:
+		var colour := PackedInt32Array()
+		for n in _colour_nodes:
+			colour.append_array([n.x, n.y, n.z])
+		_lod = IafLod.create(
+			{
+				"span0": _span0,
+				"theatre": PackedFloat64Array([_theatre[2], _theatre[3]]),
+				"root_level": _root_level,
+				"height_level": _height_level,
+				"extra": extra > 0,
+				"m_per_unit": m_per_unit,
+				"x_shift": float(meta.get("x_shift", 0)),
+				"y_shift": float(meta.get("y_shift", 0))
+			},
+			colour
+		)
+		for key in _res:
+			_lod.loaded(key, int(_res[key].used))
+	return _lod
 
 
 ## True while any node in range is still waiting for its data (full detail everywhere).
@@ -873,6 +804,8 @@ func adopt(other: Node) -> void:
 			_feed_heights(k, other._res[k].img)
 			_res[k] = other._res[k]
 			_res[k].used = now
+			if _lod != null:
+				_lod.loaded(k, now)
 	if scenery != null and other.scenery != null:
 		scenery.adopt(other.scenery)
 	for i in mini(_extras.size(), other._extras.size()):
@@ -904,30 +837,10 @@ func ground_ready() -> bool:
 func height_at(pos: Vector3) -> Variant:
 	if meta.is_empty():
 		return null
-	var t := godot_to_terrain(pos)
-	# Outside the theatre: the trees beside it (none: the theatre's edge node as before).
-	if not _extras.is_empty() and (t.x < 0.0 or t.y < 0.0 or t.x >= _theatre[2] or t.y >= _theatre[3]):
-		for e in _extras:
-			e.world_origin = world_origin  # (its _process copies it a frame later)
-			var h = e.height_at(pos)
-			if h != null:
-				return h
-		return null
-	var s6 := _span(_height_level)
-	var n := Vector3i(floori(t.x / s6), floori(t.y / s6), _height_level)
-	var r = _res.get(_key(1, n))
-	if r == null:
-		return null
-	var img: Image = r.img
-	var upp := s6 / float(meta.node_pixels)
-	var gx := clampf((t.x - n.x * s6) / upp, 0.0, float(meta.node_pixels))
-	var gy := clampf((t.y - n.y * s6) / upp, 0.0, float(meta.node_pixels))
-	var x0 := mini(floori(gx), int(meta.node_pixels) - 1)
-	var y0 := mini(floori(gy), int(meta.node_pixels) - 1)
-	var raw := _triangle(
-		_raw(img, x0, y0), _raw(img, x0 + 1, y0), _raw(img, x0, y0 + 1), _raw(img, x0 + 1, y0 + 1), gx - x0, gy - y0
-	)
-	return (raw - float(meta.sea_level_raw)) / float(meta.height_scale) * m_per_unit
+	var h: Variant = IafHeights.at_scene(pos, world_origin, holders, extra)
+	if _oracle != null:
+		_oracle.check_height(self, pos, h)
+	return h
 
 
 ## Height inside a texel from its corners (a north-west, b north-east, c south-west, d south-east)
@@ -952,17 +865,23 @@ func surface_at(pos: Vector3) -> int:
 ## Let running decode jobs finish before the node (and its mutex) goes away.
 func _exit_tree() -> void:
 	_stop_jobs()
-	for key in _res:
-		_drop_heights(key)
+
+
+## The node's heights leave the Rust height field with the node itself (height_at answers out of the tree too, as
+## from its own images).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for key in _res:
+			_drop_heights(key)
 
 
 ## The full-detail height nodes go to the Rust height field too (IafHeights: the weapons' and sensors' line of sight
 ## and impacts read it without a call into height_at per sample).
 func _feed_heights(key: Vector4i, img: Image) -> void:
 	if key.x == 1 and key.w == _height_level and img != null:
-		IafHeights.add_at(extra, key.y, key.z, img.get_width(), img.get_data())
+		IafHeights.add_held(extra, key.y, key.z, img.get_width(), img.get_data(), get_instance_id())
 
 
 func _drop_heights(key: Vector4i) -> void:
 	if key.x == 1 and key.w == _height_level:
-		IafHeights.remove_at(extra, key.y, key.z)
+		IafHeights.remove_held(extra, key.y, key.z, get_instance_id())

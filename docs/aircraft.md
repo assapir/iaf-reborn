@@ -91,6 +91,8 @@ flight-model.md §15.8) and both nozzles show the same level. Port choices:
 * A fresh texture offset per cone per frame; double-sided, without depth write. Blend: additive glow (the original's
   blend state is undecoded, UNCERTAIN).
 * F-16 at full AB: ≈ 4.4 m flame (3.5 + 0.9), base radius 0.44 m.
+* The cones' triangles are made in Rust each frame (`iaf-flight` `flame.rs`, `IafFx.afterburner`) from the frame's
+  random numbers; `afterburner.gd` draws them as one mesh.
 
 ### 2.3 Port notes
 * **Canopy and pilot** (ids 0x14–0x17): drawn by the crew object's callback `0x53eb50` whenever the crew is aboard

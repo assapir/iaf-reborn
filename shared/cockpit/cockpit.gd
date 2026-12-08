@@ -426,14 +426,14 @@ func soi_format() -> String:
 	soi = ClassDB.class_call_static("IafF16Mfd", "soi_valid", soi, ok[0], ok[1])
 	if soi < 0 or soi >= mfds.size():
 		return ""
-	return String(mfds[soi].real.state().shown)
+	return String(mfds[soi].real.shown())
 
 
 ## Whether each of the two MFDs shows a format that can be the SOI (IafF16Mfd state soi).
 func _soi_ok() -> Array:
 	var ok := [false, false]
 	for i in mini(mfds.size(), 2):
-		ok[i] = mfds[i].real != null and bool(mfds[i].real.state().soi)
+		ok[i] = mfds[i].real != null and bool(mfds[i].real.soi())
 	return ok
 
 
@@ -887,6 +887,11 @@ func _load_panel_mask() -> void:
 		_panel_img.decompress()
 
 
+## dash()'s glass test as last made: [screen, position, glass] and its answer.
+var _dash_key := []
+var _dash_off_glass := false
+
+
 ## The HUD is the helmet display (FUN_00530b70, docs/cockpit.md "HUD dash repeater"): `[HUD] Dash` 1, the
 ## cockpit drawn, and the panel panned ≥ 250 px aside or ≥ 200 px down.
 ## Ours, the 3D cockpit with a combiner glass (hud_on_glass): only while no part of that glass is on the screen, so
@@ -898,11 +903,18 @@ func dash() -> bool:
 		return false
 	if three_d() and hud_on_glass:
 		var screen := get_viewport_rect()
-		var glass := PackedVector2Array()
-		for p in hud_clip:
-			glass.append(p + global_position)
-		var r := PackedVector2Array([screen.position, Vector2(screen.end.x, 0), screen.end, Vector2(0, screen.end.y)])
-		return glass.size() < 3 or Geometry2D.intersect_polygons(glass, r).is_empty()
+		# The glass clipped against the screen once while neither moves (15–19 calls a frame).
+		var key := [screen, global_position, hud_clip]
+		if key != _dash_key:
+			_dash_key = key
+			var glass := PackedVector2Array()
+			for p in hud_clip:
+				glass.append(p + global_position)
+			var r := PackedVector2Array(
+				[screen.position, Vector2(screen.end.x, 0), screen.end, Vector2(0, screen.end.y)]
+			)
+			_dash_off_glass = glass.size() < 3 or Geometry2D.intersect_polygons(glass, r).is_empty()
+		return _dash_off_glass
 	var hp := head_pan()
 	return absf(hp.x) >= 250.0 or hp.y >= 200.0
 

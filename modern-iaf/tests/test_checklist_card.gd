@@ -48,7 +48,7 @@ func _ready_to_fight(id: String) -> void:
 		var h = c.hud
 		tv.views.snap = Vector2.ZERO
 		h._real_frame = -1
-		var r: Dictionary = h.real_hud()
+		var r: Dictionary = h.real_hud_prims()
 		var texts: Array = (r.get("field", []) + r.get("outer", [])).filter(func(p): return p.k == "text")
 		check(not texts.any(func(p): return String(p.text) == "ALIGN"), "%s: no ALIGN on the HUD" % id)
 		check(h._real_in.get("agl_ft") != null, "%s: RDR ALT gives the HUD the radar altitude" % id)

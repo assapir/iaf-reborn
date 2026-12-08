@@ -1004,7 +1004,7 @@ lead's to say (§8.11).
 - **The foe** (`Member::bandit`, `IafAi.state` "foe": the bandit's id), chosen each decision for a wingman in the air
   with the gear up, not sent home and with something left to shoot, from the hostile jets the host gives
   (`Flight::bandits`, `ai_flights.gd _bandits`: every live jet of the other side, each with an id that is never
-  reused):
+  reused; read in Rust from the mission's units, `IafAi.set_bandits_from`, §27.5):
   - the bandit of the lead's order (engage, sort, weapons free: §8.11), once a sorted wingman is cleared to shoot; it
     knows it by the data link (the flight's picture), so it flies at it before its own radar or eyes have it;
   - else a bandit that attacks it: in its pilot's sight and in the dogfight's defensive geometry against it (behind
@@ -3019,6 +3019,29 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   (`tests/godot/ai_oracle.gd`) run beside them on the same inputs (`AICHECK MISMATCH` printed where they differ, and
   each rule's count of comparisons at the end); `tests/godot/test_ai_oracle.gd` sweeps every type code, part id and
   lever sequence.
+- **The bandits** (both games): the hostile jets each flight's AI takes (`IafAi.set_bandits_from`) are read in Rust
+  from the mission's units (`IafEntities.bandits`): each live jet not of the flight's side and not out of the fight,
+  in the records' order, with its id kept by the store (`bandit_id`, never reused), its cross-section (its record's,
+  else its definition's) and its loaded external stations (pushed by its stores on every change, `stored`). The player's
+  jet, when hostile, comes from the script (its place, velocity, bays, stores and jammer).
+- **The ground under the autopilots** (both games): the AI jets' and the player's autopilot read the terrain plus the
+  scenery's roofs and trees from the Rust height field (`IafFlight.ap_set_ground_field`; an AI jet's last ground where
+  none is loaded, `ap_set_ground_fallback`), in the same float math as `terrain_view.gd scene_ground`, which asks
+  the field too (`IafHeights.ground_scene`; `terrain.gd height_at`: `IafHeights.at_scene`).
+- With `IAF_AI_CHECK=1` the oracle also compares these: the bandit lists (`bandits`), every autopilot ground answer
+  (`ground`), `height_at` against the old pixel reads (`height`), the terrain's quadtree walk (`lod`, `IafLod`), the
+  afterburner's cones (`flame`) and the tanker's once-a-frame flight state (`state`). The cold rules have their old
+  GDScript in `tests/godot/oracle_b.gd`: the checklist card (`card`, `IafCard`), the radio's phrases (`phrase`,
+  `IafPhrases`), the tower's rules (`tower`) and the notebook's pages (`notebook`, `IafNotebook`);
+  `tests/godot/test_oracle_b.gd` sweeps the phrases, the tower and the notebook's blocks over drawn inputs.
+- The 1998 damage model (`IafDamage`, iaf-ai `damage.rs`) and the mission runtime's rules (`IafMissionRules`,
+  iaf-tools `mission_rules.rs`) have their old GDScript in `tests/godot/oracle_a.gd` (rules `dm_*`, `mr_*`;
+  `test_oracle_a.gd` sweeps them); the flight sounds' rules (`IafFlightSounds`) in `tests/godot/oracle_sound.gd`
+  (`sound`, swept in `test_ai_oracle.gd`) and the Real HUD's packed primitives against `IafRealHud.frame` (`hud`).
+  Floats through cos, sin or exp agree within 1e-12 (`sound`) or `is_equal_approx` (`flame`'s vertices): Godot's C
+  runtime and Rust's give those functions' last bit differently.
+- The cost (main's scripts against these on one library, the big fight): the AI jets 6.3 → 4.9 ms a frame on the
+  Iris Xe (the process 54–56 → 51 ms), 3.6 → 2.4–2.8 ms on the build PC (../modern-iaf/docs/campaign-plan.md §16.6).
 
 ## 28. Modern IAF's raid on Israel: the prologue's flow (ours)
 

@@ -130,7 +130,7 @@ func update(now: float) -> void:
 
 
 func flying_count() -> int:
-	return pool.filter(func(r): return r.flying).size()
+	return flying
 
 
 ## [keys, positions, half-spans] of the units now.

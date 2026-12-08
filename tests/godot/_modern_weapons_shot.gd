@@ -158,7 +158,7 @@ func _hobs(tv, w) -> void:
 
 func _texts(tv) -> Array:
 	var out := []
-	for q in tv.cockpit.hud.real_hud().get("outer", []):
+	for q in tv.cockpit.hud.real_hud_prims().get("outer", []):
 		if q.k == "text":
 			out.append(String(q.text))
 	return out

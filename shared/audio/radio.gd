@@ -12,39 +12,11 @@ const SOUND_DIR := "resource/soundfiles"
 ## TowersManager (54eb30): the iaf.ibx sections in base order; 0..3 have a talking tower.
 const BASES := ["Ramon", "David", "TelNof", "Refidim", "Inshas", "Damescuss", "Kuzeir", "Bley", "Ryak", "Aman"]
 const TOWER_BASES := 4
-const TOWER_RANGE := 18540.0  # 0x60cb28, 2-D to TowerLoc (54fbf0)
-const HANGAR_SEARCH := 1000.0  # 5521c0
 const AT_HANGAR := 100.0  # 0x60cb34
-const LINEUP_NEAR := 400.0  # 0x60cb38
-const LINEUP_FAR := 200.0  # 0x60cb3c
-const ALIGN_DEG := 45.0  # 0x60cb40
 const STOPPED := 1.0  # 0x60cb18, m/s
-const TAXI_SPEED := 20.0  # 0x60cb30, m/s
 const IDLE_REPEAT := 30.0  # 0x60cb20
-## The zones (5bea90(r, 1, n, 1, lineup pose)): runway 1500 × 30 (550850), lineup 100 × 4 (550b20).
-const RUNWAY_ZONE := [1500.0, 30]
-const LINEUP_ZONE := [100.0, 4]
-const ZONE_FACTOR := 3.0  # 0x6006b8
-## Tower messages (551c20): code → template; 1 / 6 (and ours, 13 / 16 / 17) have a no-wind variant.
-const MSG_TEMPLATES := {
-	0: "ACFT_TAXI_TO_RUNWAY",
-	1: "ACFT_CLEAR_TO_LINEUP",
-	3: "ACFT_HOLD_POS",
-	4: "ACFT_CLEAR_TO_TAKEOFF",
-	5: "ACFT_PROCEED_TO_RUNWAY",
-	6: "ACFT_CLEAR_TO_LAND",
-	8: "ACFT_GO_AROUND_RUNWAY",
-	9: "ACFT_TAXI_TO_PARK",
-	10: "ACFT_GEARS_NOT_OPEN",
-	12: "ACFT_CLEAR_TO_START",  # ours: Modern IAF's start-up request (request)
-	# Ours: Modern IAF's overhead pattern calls (pattern, IafTraining.pattern_answer; modern-iaf/docs/training.md §8).
-	13: "ACFT_INITIAL",
-	14: "ACFT_REPORT_GEAR",
-	15: "ACFT_REPORT_FINAL",
-	16: "ACFT_CLEAR_TOUCH_GO",
-	17: "ACFT_CLEAR_LOW_APPROACH",
-	18: "ACFT_TOWER_ROGER",
-}
+## The tower's ranges, zones and messages (TOWER_RANGE 18540 m, the runway zone 1500 × 30 and the lineup zone
+## 100 × 4, the lineup 200–400 m, 45° aligned, 551c20's codes and templates) are IafPhrases' (phrases.rs).
 const CLICK := 0xb  # 551c20 case 0xb: KCH2.WAV, no text
 const NO_MSG := 0xb
 ## Wingman commands (command 108 p1 → FUN_00441080's particle).
@@ -78,19 +50,23 @@ const KIND_NAMES := {
 	9: "Hotel",
 	10: "India"
 }
-## The friendly formation names (FUN_005513c0's kinds 1–6, 9, 10) in callsign order: Kidon 1 to Kidon 8.
+
+## The friendly formation names (FUN_005513c0's kinds 1–6, 9, 10) in callsign order: Kidon 1 to Kidon 8 (the same
+## list as phrases.rs KIDONS, which kidon() reads).
 const KIDONS := ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Hotel", "India"]
 
 var host: Node
 var now := 0.0
-var templates := {}  # NAME -> PackedStringArray of tokens
-var particles := {}  # KEY -> [wav, text]
-## Ours (IAF 2026): KEY -> the particle's Hebrew subtitle (phraseparticles_he.trx, iaf-sim own); empty in the original.
-var particles_he := {}
+## The phrase tables (phrasetemplates.trx, phraseparticalsdata.trx; ours, IAF 2026: phraseparticles_he.trx, the
+## particles' Hebrew subtitles, empty in the original) and the tower's rules: IafPhrases (phrases.rs).
+var phrases: RefCounted = ClassDB.instantiate("IafPhrases")
+## IAF_AI_CHECK=1 (tests): the old GDScript tables and rules (tests/godot/oracle_b.gd OldPhrases) beside IafPhrases.
+var _oracle = null
 ## Ours (Modern IAF): each subtitle said with a Hebrew one, by either text -> [English, Hebrew], as printed (first
 ## letter upper-cased): the sim's band shows a line in the language of the moment it shows (flight_ui.gd).
 var subtitles := {}
 var bases: Array = []  # [{tower: Vector3, lineup: Vector3, rwy: int, hangars: [Vector2]}; World scale Real: + hdg]
+var _towers := PackedVector3Array()  # the bases' towers, in base order (base_at)
 ## How many of the first bases have a talking tower: the original's four (TOWER_BASES), or every base of the project's
 ## own iaf.ibx (Settings.tower_bases).
 var tower_count := TOWER_BASES
@@ -140,123 +116,49 @@ var awacs_task := Callable()
 
 func _ready() -> void:
 	var dir: String = Settings.own_dir().path_join(SOUND_DIR)
-	_load_templates(dir.path_join("phrasetemplates.trx"))
-	_load_particles(dir.path_join("phraseparticalsdata.trx"))
-	for line in FileAccess.get_file_as_string(dir.path_join("phraseparticles_he.trx")).split("\n"):
-		var cols := line.split("\t")
-		if cols.size() == 2 and not line.begins_with(";"):
-			particles_he[cols[0].to_upper()] = cols[1].strip_edges()
-	if not particles_he.is_empty():
-		for k in LETTER_HE:
-			if not particles_he.has(k):
-				particles_he[k] = LETTER_HE[k]
+	var files := [dir.path_join("phrasetemplates.trx"), dir.path_join("phraseparticalsdata.trx")]
+	var text := files.map(func(f): return FileAccess.get_file_as_string(f))
+	var he := FileAccess.get_file_as_string(dir.path_join("phraseparticles_he.trx"))
+	phrases.load_templates(text[0])
+	phrases.load_particles(text[1])
+	phrases.load_hebrew(he)
 	_load_bases(Settings.own_dir().path_join("iaf.ibx"))
 	# Extras "Real Betty" (docs/sound.md §7): Modern IAF's tower phrases over the original's (its templates and
 	# particles win, the rest stay the original's; the clips come through the sound table) and every base's tower talks.
+	# The sim's callsigns are kidon style ("Kidon 1"); the original game keeps its own ("Alpha"): its callsign
+	# particles, and none of the sim's clips that say one.
 	var sim: String = Settings.sim_sounds("phrasetemplates.trx") if Settings.real_betty == "modern" else ""
+	var sim_text := []
 	if sim != "":
-		_load_templates(sim.path_join("phrasetemplates.trx"))
-		var own := particles.duplicate()
-		_load_particles(sim.path_join("phraseparticalsdata.trx"))
-		# The sim's callsigns are kidon style ("Kidon 1"); the original game keeps its own ("Alpha"): its callsign
-		# particles, and none of the sim's clips that say one.
-		for k in particles.keys():
-			if Array(k.split("+")).any(func(x): return _is_callsign(x)):
-				if own.has(k):
-					particles[k] = own[k]
-				else:
-					particles.erase(k)
+		sim_text = [
+			FileAccess.get_file_as_string(sim.path_join("phrasetemplates.trx")),
+			FileAccess.get_file_as_string(sim.path_join("phraseparticalsdata.trx"))
+		]
+		phrases.load_sim(sim_text[0], sim_text[1])
 		tower_count = bases.size()
-
-
-## A callsign particle key: a formation's name and _T / _P / _R ("ALPHA_T", the tower's).
-static func _is_callsign(key: String) -> bool:
-	var cut := key.rfind("_")
-	return cut > 0 and key.substr(cut) in ["_T", "_P", "_R"] and KIND_NAMES.values().has(key.left(cut).capitalize())
+	if OS.get_environment("IAF_AI_CHECK") == "1":
+		_oracle = load("res://../tests/godot/oracle_b.gd").OldPhrases.new(self, text, he, sim_text)
 
 
 # --- phrases (§1) -------------------------------------------------------------------------------
 
 
-func _load_templates(path: String) -> void:
-	for line in FileAccess.get_file_as_string(path).split("\n"):
-		var t := line.strip_edges()
-		if t == "" or t.begins_with(";"):
-			continue
-		var tok := t.split(" ", false)
-		var toks := PackedStringArray()
-		for s in tok:
-			for u in s.split("\t", false):
-				toks.append(u)
-		templates[toks[0]] = toks.slice(1)
-
-
-func _load_particles(path: String) -> void:
-	for line in FileAccess.get_file_as_string(path).split("\n"):
-		var t := line.strip_edges()
-		if t == "" or t.begins_with(";"):
-			continue
-		var cols := t.replace("\t", " ").split(" ", false)
-		if cols.size() < 2:
-			continue
-		var text := " ".join(cols.slice(2)) if cols.size() > 2 else ""
-		particles[cols[0].to_upper()] = [cols[1], text]
-	for k in LETTER_PARTS:
-		if not particles.has(k):
-			particles[k] = LETTER_PARTS[k]
-
-
-## Ours: a parallel runway's letter as a particle (World scale Real's real designations, docs/radio.md §1): our clips
-## rwyl / rwyr / rwyc (shared/extra/tower_numbers).
-const LETTERS := {"L": "RWY_L", "R": "RWY_R", "C": "RWY_C"}
-const LETTER_PARTS := {"RWY_L": ["RwyL", "left"], "RWY_R": ["RwyR", "right"], "RWY_C": ["RwyC", "center"]}
-## Their Hebrew subtitles, where the Hebrew table (particles_he) has none of its own: "25 ימין", not "ימני" (the user,
-## 20 Nov 2026).
-const LETTER_HE := {"RWY_L": "שמאל", "RWY_R": "ימין", "RWY_C": "מרכז"}
-
-
-## FUN_004c66a0: the template's tokens with %Sn / %Dn from the arguments, each key's wav and text; the text
-## joins the parts with a blank, except before "," and at the start, where the part's first letter is upper-cased.
+## FUN_004c66a0 (IafPhrases.expand): the template's tokens with %Sn / %Dn from the arguments, each key's wav and text;
+## the text joins the parts with a blank, except before "," and at the start, where the part's first letter is
+## upper-cased; a parallel runway's number "25L" speaks its letter after it (ours: World scale Real's real
+## designations, docs/radio.md §1, our clips rwyl / rwyr / rwyc). The subtitle shown in the game's language: the voice
+## stays English (Modern IAF's Hebrew subtitles, phraseparticles_he).
 func expand(template: String, strings: Array = [], ints: Array = []) -> Dictionary:
-	var text := ""
-	var text_he := ""
-	var count := 0
-	var toks: Array = []  # [token, key]
-	for tok in templates.get(template, PackedStringArray()):
-		var key: String = tok
-		var letter := ""
-		if tok.begins_with("%") and tok.length() >= 3:
-			var i := int(tok.substr(2)) - 1
-			if tok[1] == "S":
-				key = String(strings[i]) if i >= 0 and i < strings.size() else ""
-			elif tok[1] == "D":
-				key = "%d" % int(ints[i]) if i >= 0 and i < ints.size() else ""
-				# Ours: a parallel runway's number "25L" speaks its letter after it (LETTERS).
-				if i >= 0 and i < ints.size() and ints[i] is String and String(ints[i]).right(1) in LETTERS:
-					letter = LETTERS[String(ints[i]).right(1)]
-		toks.append([tok, key])
-		if letter != "":
-			toks.append([letter, letter])
-	var keys: Array[String] = []
-	for tk in toks:
-		var tok: String = tk[0]
-		var key: String = tk[1]
-		var part: Array = particles.get(key.to_upper(), [])
-		if part.is_empty():
-			continue  # "Error: key … was not found in map" (UNCERTAIN: the original keeps the stale entry)
-		var t: String = part[1]
-		if count > 0 and tok != ",":
-			text += " "
-		elif t != "":
-			t = t[0].to_upper() + t.substr(1)
-		text += t
-		if not particles_he.is_empty():
-			text_he += ("" if count == 0 or tok == "," else " ") + String(particles_he.get(key.to_upper(), part[1]))
-		keys.append(key.to_upper())
-		count += 1
-	# The subtitle in the game's language: the voice stays English (Modern IAF's Hebrew subtitles, phraseparticles_he).
-	var shown := text_he if Settings.language == "he" and text_he != "" else text
-	return {"template": template, "text": text, "text_he": text_he, "wavs": joined_wavs(keys), "shown": shown}
+	var p: Dictionary = phrases.expand(template, strings, ints, Settings.language == "he", _has_clip())
+	if _oracle != null:
+		_oracle.check_expand(p, template, strings, ints)
+	return p
+
+
+## The sound table's has_clip (sound_table.gd), invalid without a table (every clip exists).
+func _has_clip() -> Callable:
+	var table = host.sounds.get("table") if host != null and host.get("sounds") != null else null
+	return Callable(table, "has_clip") if table != null else Callable()
 
 
 ## Ours: the subtitle `en` and its Hebrew `he` known as one line (`subtitles`).
@@ -273,19 +175,9 @@ func bilingual(en: String, he: String) -> void:
 ## files hold no joined key, so its phrases play key by key. A joined particle plays only where its clip exists in the
 ## language spoken (sound_table.gd has_clip): in Hebrew a callsign is always its own clip (sound.md §3.1).
 func joined_wavs(keys: Array[String]) -> Array[String]:
-	var wavs: Array[String] = []
-	var table = host.sounds.get("table") if host != null and host.get("sounds") != null else null
-	var i := 0
-	while i < keys.size():
-		var j := keys.size()
-		while j > i + 1:
-			var p: Array = particles.get("+".join(PackedStringArray(keys.slice(i, j))), [])
-			if not p.is_empty() and (table == null or table.has_clip(String(p[0]))):
-				break
-			j -= 1
-		wavs.append(String(particles["+".join(PackedStringArray(keys.slice(i, j)))][0]))
-		i = j
-	return wavs
+	var out: Array[String] = []
+	out.assign(Array(phrases.joined_wavs(PackedStringArray(keys), _has_clip())))
+	return out
 
 
 ## A phrase printed (FUN_0044a060) and spoken (FUN_004c5750); `print_it` false: spoken only. `subtitle`: printed in
@@ -427,13 +319,12 @@ func _formation_of(ent: Dictionary) -> Dictionary:
 ## Alpha, the player's, is 1; Hotel and India, kinds 9 and 10, are 7 and 8); its jets are "Kidon N-M" (he.wikipedia
 ## טיסת מבנה, modern-iaf/docs/research/radio-terms.md). The particle keys stay the exe's (ALPHA_T, HOTEL_T).
 static func kidon(name: String) -> String:
-	var k := KIDONS.find(name)
-	return "Kidon %d" % (k + 1) if k >= 0 else name
+	return IafPhrases.kidon(name)
 
 
 ## A callsign ("Kidon 1", "Kidon 1-2") on a screen in the game's language: "כידון 1" in Hebrew.
 static func callsign_text(cs: String) -> String:
-	return cs.replace("Kidon", "כידון") if Settings.language == "he" else cs
+	return IafPhrases.callsign_text(cs, Settings.language == "he")
 
 
 ## FUN_005513c0: a unit's formation name (kinds 2–6, 9, 10; else "Alpha").
@@ -510,6 +401,7 @@ func _load_bases(path: String) -> void:
 				if not q.is_empty():
 					hangars[i] = Vector2(q[0], q[1])
 		bases.append(b)
+		_towers.append(b.tower)
 
 
 ## FUN_00550ed0: one TowersManagerTimer tick.
@@ -546,40 +438,32 @@ func _find_base() -> void:
 		state = Tower.AIRBORNE
 
 
-## The first base whose tower is within TOWER_RANGE (2-D) of `p`, −1 none.
+## The first base whose tower is within phrases.rs TOWER_RANGE (2-D) of `p`, −1 none.
 func base_at(p: Vector3) -> int:
-	for i in bases.size():
-		var t: Vector3 = bases[i].tower
-		if Vector2(p.x - t.x, p.y - t.y).length() < TOWER_RANGE:
-			return i
-	return -1
+	var i: int = IafPhrases.base_at(_towers, p)
+	if _oracle != null:
+		_oracle.count("tower", i == _oracle.base_at(bases, p), "base_at %s" % p)
+	return i
 
 
-## The runway heading wrapped to (−180, 180] (550850).
-static func _rwy_heading(b: Dictionary) -> float:
-	var r := fmod(float(b.get("hdg", b.rwy)), 360.0)
-	return r - 360.0 if r > 180.0 else r
-
-
-## A zone of 5bea90: `n` spheres of radius `r` 2r apart along the runway, centred on the lineup point. An object
-## of radius `ro` is in it when |p − c|² < (r + ro)² · 3 for a sphere (FUN_0043d020, 0x6006b8 = 3.0).
-static func _in_zone(b: Dictionary, zone: Array, p: Vector3, ro: float) -> bool:
-	var r: float = zone[0]
-	var n: int = zone[1]
-	var h := deg_to_rad(_rwy_heading(b))
-	var fwd := Vector3(sin(h), cos(h), 0.0)
-	for j in n:
-		if p.distance_squared_to(b.lineup + fwd * ((2 * j + 1) * r - n * r)) < (r + ro) * (r + ro) * ZONE_FACTOR:
-			return true
-	return false
+## A zone of 5bea90 (IafPhrases.in_zone): `n` spheres of radius `r` 2r apart along the runway, centred on the lineup
+## point. An object of radius `ro` is in it when |p − c|² < (r + ro)² · 3 for a sphere (FUN_0043d020).
+func _in_zone(b: Dictionary, runway: bool, p: Vector3, ro: float) -> bool:
+	var hdg := float(b.get("hdg", b.rwy))
+	var r: bool = IafPhrases.in_zone(hdg, b.lineup, runway, p, ro)
+	if _oracle != null:
+		_oracle.count("tower", r == _oracle.in_zone(b, runway, p, ro), "in_zone %s %s" % [b.name, p])
+	return r
 
 
 ## FUN_005504e0 / FUN_00550240: the player inside the zone and lined up within 45° of the runway (the difference
 ## of the two headings in (−180, 180], not wrapped); runway_clear = no other stopped aircraft in it (not the
 ## player's leader or wingman). The runway check computes runway_clear only when aligned.
-func _zone_check(zone: Array, clear_always: bool, at := -1) -> bool:
+func _zone_check(runway: bool, clear_always: bool, at := -1) -> bool:
 	var b: Dictionary = bases[at if at >= 0 else base]
-	var aligned := absi(int(_rwy_heading(b) - wrapf(float(_st().heading), -180.0, 180.0))) <= ALIGN_DEG
+	var aligned: bool = IafPhrases.aligned(float(b.get("hdg", b.rwy)), float(_st().heading))
+	if _oracle != null:
+		_oracle.count("tower", aligned == _oracle.aligned(b, float(_st().heading)), "aligned %s" % b.name)
 	if not (aligned or clear_always):
 		return false
 	runway_clear = true
@@ -598,10 +482,10 @@ func _zone_check(zone: Array, clear_always: bool, at := -1) -> bool:
 				continue
 			if (
 				(ent.vel as Vector3).length() < STOPPED
-				and _in_zone(b, zone, ent.world, float(ent.get("coll_radius", 0.0)))
+				and _in_zone(b, runway, ent.world, float(ent.get("coll_radius", 0.0)))
 			):
 				runway_clear = false
-	return aligned and _in_zone(b, zone, _pos(), _player_radius())
+	return aligned and _in_zone(b, runway, _pos(), _player_radius())
 
 
 ## The jet's collision radius (FUN_0043b1c0: 0.25 · the model's extents).
@@ -621,7 +505,9 @@ func _ground() -> void:
 	var p := _pos()
 	if landed or menu:
 		return
-	var h := _hangar_near(b, p)
+	var h: int = IafPhrases.hangar_near(PackedVector2Array(b.hangars), Vector2(p.x, p.y))
+	if _oracle != null:
+		_oracle.count("tower", h == _oracle.hangar_near(b, p), "hangar_near %s" % p)
 	if h >= 0 and Vector2(p.x, p.y).distance_to(b.hangars[h]) < AT_HANGAR:
 		if period != 1.0:
 			_timer(1.0)
@@ -629,56 +515,35 @@ func _ground() -> void:
 			_say(0)
 		state = Tower.GROUND
 		return
-	var busy := last in [10, 6, 8]
-	var lined_up := _zone_check(LINEUP_ZONE, true)
-	if not lined_up or busy:
-		var d := Vector2(p.x, p.y).distance_to(Vector2(b.lineup.x, b.lineup.y))
-		if d < LINEUP_NEAR and d > LINEUP_FAR and not busy:
-			if runway_clear:
-				if not last in [1, 4]:
-					_say(1)
-				return
-			if not last in [3, 4]:
-				_say(3)
-	elif last != 4:
-		_say(4)
-
-
-## FUN_005521c0: the nearest hangar within 1000 m, −1 none (the original then reads uninitialised memory: none).
-static func _hangar_near(b: Dictionary, p: Vector3) -> int:
-	var best := -1
-	var dmin := HANGAR_SEARCH
-	for i in b.hangars.size():
-		var d: float = Vector2(p.x, p.y).distance_to(b.hangars[i])
-		if d < dmin:
-			best = i
-			dmin = d
-	return best
+	# Off the hangar (IafPhrases.ground_code): lined up "cleared for take-off"; 200–400 m from the lineup point "line
+	# up" with the runway clear, else "hold position"; not after a landing's messages (10, 6, 8).
+	var lined_up := _zone_check(false, true)
+	var d := Vector2(p.x, p.y).distance_to(Vector2(b.lineup.x, b.lineup.y))
+	var code: int = IafPhrases.ground_code(last, lined_up, d, runway_clear)
+	if _oracle != null:
+		_oracle.count("tower", code == _oracle.ground_code(last, lined_up, d, runway_clear), "ground %d" % last)
+	if code >= 0:
+		_say(code)
 
 
 ## FUN_0054fd00: after "proceed to runway".
+## Slowed on the ground after the landing clearance: "taxi to parking"; in the runway zone lined up: the landing
+## clearance with the gear down and locked (getter 0x19), "gear not down" without, a go-around when the runway is
+## blocked (IafPhrases.approach_code).
 func _approach() -> void:
 	var st := _st()
-	var r := _zone_check(RUNWAY_ZONE, false)
-	var on_ground := bool(st.on_ground)
-	if on_ground and float(st.speed) < TAXI_SPEED and last == 6:
-		_say(9)
-		state = Tower.GROUND
-		return
-	if not r:
-		if last == 6 and not on_ground:
-			state = Tower.AIRBORNE
-		return
-	var code := 8
-	if runway_clear:
-		if absf(float(st.gear)) < 1e-5:  # getter 0x19: the gear down and locked
-			if last != 6:
-				_say(6)
-			return
-		code = 10
-	if last != code:
-		_say(code)
-	last = code
+	var r := _zone_check(true, false)
+	var a: PackedInt64Array = IafPhrases.approach_code(
+		bool(st.on_ground), float(st.speed), last, r, runway_clear, absf(float(st.gear)) < 1e-5
+	)
+	if _oracle != null:
+		var old: Array = _oracle.approach_code(st, last, r, runway_clear)
+		_oracle.count("tower", Array(a) == old, "approach %s / %s" % [a, old])
+	if a[0] >= 0:
+		_say(a[0])
+	if a[1] >= 0:
+		state = Tower.GROUND if a[1] == 1 else Tower.AIRBORNE
+	last = a[2]
 
 
 ## Ctrl+T (command 107, FUN_0054fb40).
@@ -694,13 +559,13 @@ func contact_tower() -> void:
 
 
 ## Ours, Modern IAF's radio menu (modern-iaf/docs/training.md §8): the player asks the tower of the base within
-## TOWER_RANGE for "startup", "taxi", "lineup" or "takeoff"; the tower state machine (base, state, last) is left as
-## it is. Start-up is always cleared; taxi once the engine runs (else hold position); line-up within LINEUP_NEAR of the
-## lineup point with the runway clear, the holding point (86–101 m out) included (else hold position; ours:
-## modern-iaf/docs/training.md §8); take-off by _ground's rule: lined up in the lineup zone "cleared for take-off",
-## between LINEUP_FAR and LINEUP_NEAR of the lineup point "line up" with the runway clear (else hold position),
-## elsewhere hold position. Near no talking tower: the click. Returns the answer
-## (expand's {template, text, wavs}; template "KCH2": the click).
+## TOWER_RANGE (the ranges are phrases.rs') for "startup", "taxi", "lineup" or "takeoff"; the tower state machine (base,
+## state, last) is left as it is. Start-up is always cleared; taxi once the engine runs (else hold position); line-up
+## within LINEUP_NEAR of the lineup point with the runway clear, the holding point (86–101 m out) included (else hold
+## position; ours: modern-iaf/docs/training.md §8); take-off by _ground's rule: lined up in the lineup zone "cleared for
+## take-off", between LINEUP_FAR and LINEUP_NEAR of the lineup point "line up" with the runway clear (else hold
+## position), elsewhere hold position. Near no talking tower: the click. Returns the answer (expand's {template, text,
+## wavs}; template "KCH2": the click).
 func request(kind: String) -> Dictionary:
 	var at := base_at(_pos())
 	if at < 0 or at >= tower_count:
@@ -710,37 +575,28 @@ func request(kind: String) -> Dictionary:
 		return click
 	if kind == "radio_check":  # Modern IAF's radio check (modern-iaf/docs/training.md §8): "read you five", no readback
 		return say("ACFT_RADIO_CHECK", [_tower_callsign()])
-	var code := 3
-	match kind:
-		"startup":
-			code = 12
-		"taxi":
-			code = 0 if bool(_st().get("engine_on", false)) else 3
-		"lineup":
-			# On a base turned into the wind, also at the runway's entry, where the backtrack to the lineup starts.
-			var d := Vector2(_pos().x, _pos().y).distance_to(_flat(bases[at].lineup))
-			d = minf(d, Vector2(_pos().x, _pos().y).distance_to(_flat(entry_of(at))))
-			_zone_check(LINEUP_ZONE, true, at)  # sets runway_clear
-			if d < LINEUP_NEAR and runway_clear:
-				code = 1
-		"takeoff":
-			var b: Dictionary = bases[at]
-			var d := Vector2(_pos().x, _pos().y).distance_to(Vector2(b.lineup.x, b.lineup.y))
-			if _zone_check(LINEUP_ZONE, true, at):
-				code = 4
-			elif d < LINEUP_NEAR and d > LINEUP_FAR and runway_clear:
-				code = 1
+	var engine_on := bool(_st().get("engine_on", false))
+	var d := Vector2(_pos().x, _pos().y).distance_to(_flat(bases[at].lineup))
+	# On a base turned into the wind, also at the runway's entry, where the backtrack to the lineup starts.
+	var near := minf(d, Vector2(_pos().x, _pos().y).distance_to(_flat(entry_of(at))))
+	var lined_up := false
+	if kind in ["lineup", "takeoff"]:
+		lined_up = _zone_check(false, true, at)  # sets runway_clear
+	var code: int = IafPhrases.request_code(kind, engine_on, near, d, runway_clear, lined_up)
+	if _oracle != null:
+		var old: int = _oracle.request_code(kind, engine_on, near, d, runway_clear, lined_up)
+		_oracle.count("tower", code == old, "request %s %d / %d" % [kind, code, old])
 	return _speak(at, code)
 
 
-## Ours, Modern IAF's overhead pattern calls (modern-iaf/docs/training.md §8): the tower within TOWER_RANGE answers
-## the pilot's `kind` ("initial", "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around") by
-## IafTraining.pattern_answer, with the gear down and locked and the runway clear (no other aircraft stopped in the
+## Ours, Modern IAF's overhead pattern calls (modern-iaf/docs/training.md §8): the tower within TOWER_RANGE (phrases.rs)
+## answers the pilot's `kind` ("initial", "break", "downwind", "final_stop", "final_touch_go", "final_low", "go_around")
+## by IafTraining.pattern_answer, with the gear down and locked and the runway clear (no other aircraft stopped in the
 ## runway zone). The full-stop call hands the jet to the original's approach (CLEARED): in the runway zone lined up
 ## within 45° the landing clearance (last 6: "taxi to parking" once slowed, a go-around ordered if the runway is
-## blocked), else "proceed to runway" (last 5), which clears the landing once the jet is in the zone. Every other
-## answer ends a landing clearance; the pilot's go-around gets the tower's "roger" with no readback. Near no talking
-## tower: the click. Returns the answer (say's; {} for another kind).
+## blocked), else "proceed to runway" (last 5), which clears the landing once the jet is in the zone. Every other answer
+## ends a landing clearance; the pilot's go-around gets the tower's "roger" with no readback. Near no talking tower: the
+## click. Returns the answer (say's; {} for another kind).
 func pattern(kind: String) -> Dictionary:
 	var at := base_at(_pos())
 	if at < 0 or at >= tower_count:
@@ -749,13 +605,13 @@ func pattern(kind: String) -> Dictionary:
 		play_wav("KCH2.WAV")
 		return click
 	base = at
-	_zone_check(RUNWAY_ZONE, true, at)  # sets runway_clear
+	_zone_check(true, true, at)  # sets runway_clear
 	var gear := absf(float(_st().get("gear", 1.0))) < 1e-5
 	var t := String(IafTraining.pattern_answer(kind, gear, runway_clear))
 	if t == "":
 		return {}  # no pattern call
-	var code: int = MSG_TEMPLATES.find_key(t)
-	if code == 6 and not _zone_check(RUNWAY_ZONE, false, at):
+	var code: int = IafPhrases.code_of(t)
+	if code == 6 and not _zone_check(true, false, at):
 		code = 5  # not yet lined up with the runway: "proceed to runway", the original's approach clears the landing
 	last = code
 	if code in [5, 6]:
@@ -764,7 +620,7 @@ func pattern(kind: String) -> Dictionary:
 	elif state == Tower.CLEARED:
 		state = Tower.AIRBORNE
 	if code == 18:  # the pilot's "going around": the tower's "roger" alone (AMC-69 §3.14.2), no answer to it
-		return say(MSG_TEMPLATES[code], [_tower_callsign()])
+		return say(IafPhrases.template_of(code), [_tower_callsign()])
 	return _speak(at, code)
 
 
@@ -784,12 +640,13 @@ func _say(code: int) -> void:
 func _speak(at: int, code: int, cs := "", answer := []) -> Dictionary:
 	cs = cs if cs != "" else _tower_callsign()
 	var rwy: Variant = runway_of(at)
-	var t: String = MSG_TEMPLATES[code]
-	# The wind: %S2 its speed (the original's particle), %S3 ours, its direction in ICAO's 10° steps, 360 for north
-	# ("wind 270 degrees, 10 knots": Modern IAF's templates, modern-iaf/docs/sound.md §3); the original's templates
-	# leave %S3 out.
-	var dir := "WDIR%03d" % (posmod(roundi(wind_from / 10.0) * 10 - 1, 360) + 1)
-	var w := ["WI_KNOTS%02d" % wind, dir] if wind != 0 else ["WIND_CALM", ""]
+	var t: String = IafPhrases.template_of(code)
+	# The wind (IafPhrases.wind_words): %S2 its speed (the original's particle), %S3 ours, its direction in ICAO's 10°
+	# steps, 360 for north ("wind 270 degrees, 10 knots": Modern IAF's templates, modern-iaf/docs/sound.md §3); the
+	# original's templates leave %S3 out.
+	var w := Array(IafPhrases.wind_words(wind, wind_from))
+	if _oracle != null:
+		_oracle.count("tower", w == _oracle.wind_words(wind, wind_from), "wind %d %d" % [wind, wind_from])
 	var p := {}
 	match code:
 		0:
@@ -844,7 +701,7 @@ func runway_of(at: int) -> Variant:
 ## back in their own voice, the callsign last ("Taxi to runway 25 right, Kidon 1": modern-iaf/docs/sound.md §3).
 func readback(template: String, rwy: Variant = "") -> void:
 	var rb := "RB_" + template.trim_suffix("_NW")
-	if templates.has(rb) and Settings.new_ai():  # the 1998 game answers "Roger", also with the sim's phrases
+	if phrases.has_template(rb) and Settings.new_ai():  # the 1998 game answers "Roger", also with the sim's phrases
 		say(rb, [formation_name(_player_ent()) + "_P"], [rwy])
 	else:
 		say("ACFT_ROGER", [], [], false)

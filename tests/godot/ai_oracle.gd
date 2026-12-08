@@ -7,10 +7,17 @@
 #   - pick_aa: ai_flights.gd `_pick_aa` without its selection;
 #   - scan: combat.gd `_scan` (FUN_004af300);
 #   - threat: ai_flights.gd `_threat_of`'s nearest;
-#   - ai: IafAi.foe / radar_track against IafAi.state.
+#   - ai: IafAi.foe / radar_track against IafAi.state;
+#   - height: terrain.gd `height_at` (Image.get_pixel per corner) against IafHeights.at_scene;
+#   - bandits: ai_flights.gd `_bandits` from AirDefence.jets against IafEntities.bandits;
+#   - flame: afterburner.gd's cones (FUN_004121e0) against IafFx.afterburner;
+#   - lod: terrain.gd's quadtree walk against IafLod;
+#   - state: the player's flight state read once a frame (terrain_view.gd `flight_state`) against a fresh read;
+#   - ground: the autopilots' ground (`scene_ground` through a callable) against IafFlight's field ground.
 extends RefCounted
 
 const Combat := preload("res://shared/ai/combat.gd")
+const Terrain := preload("res://shared/terrain/terrain.gd")
 
 
 static func _count(rule: String, ok: bool, what := "") -> void:
@@ -18,6 +25,9 @@ static func _count(rule: String, ok: bool, what := "") -> void:
 
 
 func report() -> void:
+	var g: PackedInt64Array = IafFlight.ground_check_counts()
+	if g[0] > 0:
+		OldModel.counts["ground"] = [g[0], g[1]]
 	for rule in OldModel.counts:
 		print("AICHECK %s %d compared, %d mismatches" % [rule, OldModel.counts[rule][0], OldModel.counts[rule][1]])
 
@@ -395,3 +405,281 @@ func check_rounds(u) -> void:
 	for k in u.nodes.size() if not u.rounds_shown else 0:
 		ok = ok and not u.nodes[k].visible
 	_count("rounds", ok, String(u.ent.key))
+
+
+## terrain.gd `height_at` as it was: the corners read from terrain `t`'s own height images (Image.get_pixel), the trees
+## beside the theatre asked in turn outside it.
+static func height_at(t, pos: Vector3) -> Variant:
+	if t.meta.is_empty():
+		return null
+	var tt: Vector2 = t.godot_to_terrain(pos)
+	if not t._extras.is_empty() and (tt.x < 0.0 or tt.y < 0.0 or tt.x >= t._theatre[2] or tt.y >= t._theatre[3]):
+		for e in t._extras:
+			e.world_origin = t.world_origin
+			var h = height_at(e, pos)
+			if h != null:
+				return h
+		return null
+	var s6: float = t._span(t._height_level)
+	var n := Vector3i(floori(tt.x / s6), floori(tt.y / s6), t._height_level)
+	var r = t._res.get(t._key(1, n))
+	if r == null:
+		return null
+	var img: Image = r.img
+	var px := int(t.meta.node_pixels)
+	var upp := s6 / float(px)
+	var gx := clampf((tt.x - n.x * s6) / upp, 0.0, float(px))
+	var gy := clampf((tt.y - n.y * s6) / upp, 0.0, float(px))
+	var x0 := mini(floori(gx), px - 1)
+	var y0 := mini(floori(gy), px - 1)
+	var raw: float = t._triangle(
+		t._raw(img, x0, y0),
+		t._raw(img, x0 + 1, y0),
+		t._raw(img, x0, y0 + 1),
+		t._raw(img, x0 + 1, y0 + 1),
+		gx - x0,
+		gy - y0
+	)
+	return (raw - float(t.meta.sea_level_raw)) / float(t.meta.height_scale) * t.m_per_unit
+
+
+## terrain.gd `height_at` (IafHeights) against the old one at `pos`.
+static func check_height(t, pos: Vector3, got: Variant) -> void:
+	var old = height_at(t, pos)
+	_count("height", typeof(old) == typeof(got) and (got == null or got == old), "%s field %s old %s" % [pos, got, old])
+
+
+## An autopilot's ground as it was (Callable(scene position) -> float): terrain_view.gd `scene_ground` over the old
+## `height_at`, `fallback` (-> the height held, null: none) where the terrain is not loaded.
+static func ground(tv, fallback := Callable()) -> Callable:
+	return func(pos: Vector3):
+		var g = height_at(tv.terrain, pos)
+		if g != null:
+			g += IafScenery.top(tv.scene_to_world(pos))
+		elif fallback.is_valid():
+			g = fallback.call()
+		return float(g) if g != null else -1.0e9
+
+
+## The frame's shared flight state `got` against a fresh IafFlight.state() `fresh` (the place and motion read from it).
+func check_state(fresh: Dictionary, got: Dictionary) -> void:
+	var ok := true
+	for k in ["position", "forward", "right", "up", "velocity"]:
+		ok = ok and fresh.get(k) == got.get(k)
+	_count("state", ok, "%s / %s" % [fresh.get("position"), got.get("position")])
+
+
+## ai_flights.gd `_bandits` as it was (AirDefence's jets not of `side`, alive, not out) against the store's.
+func check_bandits(af, side: int) -> void:
+	var got: Array = af._bandits(side)
+	var old := []
+	for j in load("res://shared/ai/air_defence.gd").of(af.host).jets(side):
+		if int(j.ent.state) < 3 and not j.ent.get("out", false):
+			(
+				old
+				. append(
+					{
+						"id": af._bandit_id(j.ent),
+						"pos": af.host.world_to_scene(j.pos),
+						"vel": Terrain.dir_to_scene(j.vel),
+						"nose": Terrain.dir_to_scene(j.nose),
+						"jam": j.jam,
+						"rcs": j.rcs,
+						"bays": j.bays,
+						"stores": j.stores,
+					}
+				)
+			)
+	var ok := old.size() == got.size()
+	var what := "%d old, %d store" % [old.size(), got.size()]
+	for i in mini(old.size(), got.size()):
+		var a: Dictionary = old[i]
+		var b: Dictionary = got[i]
+		for k in ["id", "pos", "vel", "nose", "jam", "bays", "stores"]:
+			if a[k] != b[k]:
+				ok = false
+				what += "; #%d %s %s / %s" % [i, k, a[k], b[k]]
+		if not _same_rcs(a.rcs, b.rcs):
+			ok = false
+			what += "; #%d rcs %s / %s" % [i, a.rcs, b.rcs]
+	_count("bandits", ok, what)
+
+
+## Two cross-sections as IafAi takes them (world.rs rcs: the five fields, none when one is missing).
+static func _same_rcs(a, b) -> bool:
+	var keys := ["front_m2", "side_m2", "rear_m2", "store_m2"]
+	var full := func(r): return r is Dictionary and keys.all(func(k): return r.has(k))
+	if not full.call(a) or not full.call(b):
+		return not full.call(a) and not full.call(b)
+	return (keys + ["bays_open_m2"]).all(func(k): return float(a.get(k, 0.0)) == float(b.get(k, 0.0)))
+
+
+## terrain.gd's quadtree walk as it was (`_reselect` from its eye; textures not marked used) against IafLod's `out`
+## {selected, wanted, near, blocked, blocked_near}.
+static func check_lod(t, out: Dictionary) -> void:
+	var w := OldLod.new(t)
+	var rs: float = t._span(t._root_level)
+	for j in ceili(t._theatre[3] / rs):
+		for i in ceili(t._theatre[2] / rs):
+			var r := Vector3i(i, j, t._root_level)
+			if not w.has_ground(r):
+				continue
+			var d := w.dist(r)
+			if d <= t.view_range:
+				w.select(r, d, true)
+	var u: Vector2 = t.godot_to_terrain(t._last_focus)
+	var under: Vector3i = t._height_source(Vector3i(floori(u.x / t._span0), floori(u.y / t._span0), 0))
+	if w.has_ground(under):
+		w.ready_node(under, 0.0)
+	for p in t.extra_heights:
+		var e: Vector2 = t.godot_to_terrain(p)
+		var n: Vector3i = t._height_source(Vector3i(floori(e.x / t._span0), floori(e.y / t._span0), 0))
+		var key: Vector4i = t._key(1, n)
+		if w.has_ground(n) and not t._res.has(key):
+			w.wanted[key] = minf(w.wanted.get(key, INF), t.near_range)
+	var ok: bool = (
+		w.selected == out.selected
+		and w.wanted == out.wanted
+		and w.near == out.near
+		and w.blocked == out.blocked
+		and w.blocked_near == out.blocked_near
+	)
+	var what := (
+		"selected %d/%d wanted %d/%d near %d/%d blocked %d/%d"
+		% [
+			w.selected.size(),
+			out.selected.size(),
+			w.wanted.size(),
+			out.wanted.size(),
+			w.near.size(),
+			out.near.size(),
+			w.blocked,
+			out.blocked
+		]
+	)
+	_count("lod", ok, what)
+
+
+class OldLod:
+	var t
+	var selected := {}
+	var wanted := {}
+	var near := {}
+	var blocked := 0
+	var blocked_near := 0
+
+	func _init(terrain) -> void:
+		t = terrain
+
+	func inside(n: Vector3i) -> bool:
+		var s: float = t._span(n.z)
+		return n.x * s < t._theatre[2] and n.y * s < t._theatre[3]
+
+	func has_ground(n: Vector3i) -> bool:
+		return inside(n) and (t.extra == 0 or t._colour_nodes.has(n))
+
+	func children(n: Vector3i) -> Array[Vector3i]:
+		var out: Array[Vector3i] = []
+		for dy in 2:
+			for dx in 2:
+				var c := Vector3i(n.x * 2 + dx, n.y * 2 + dy, n.z - 1)
+				if inside(c):
+					out.append(c)
+		return out
+
+	func dist(n: Vector3i) -> float:
+		var s: float = t._span(n.z)
+		var m: float = t.m_per_unit
+		var eye: Vector3 = t._eye
+		var dx := maxf(0.0, maxf(n.x * s - eye.x, eye.x - (n.x + 1) * s))
+		var dy := maxf(0.0, maxf(n.y * s - eye.y, eye.y - (n.y + 1) * s))
+		var d := Vector3(dx * m, dy * m, eye.z).length()
+		if t.looks.is_empty():
+			return d
+		var r := 0.71 * s * m
+		var centre: Vector3 = t.terrain_to_godot((n.x + 0.5) * s, (n.y + 0.5) * s)
+		for l in t.looks:
+			var from: Vector3 = l[0]
+			var v := Vector3(centre.x - from.x, -float(l[4]), centre.z - from.z)
+			var far := v.length()
+			if far <= r:
+				d = minf(d, float(l[4]) / float(l[3]))
+				continue
+			if v.dot(l[1]) / far >= cos(acos(clampf(l[2], -1.0, 1.0)) + atan(r / far)):
+				d = minf(d, (far - r) / float(l[3]))
+		return d
+
+	func should_split(n: Vector3i, d: float) -> bool:
+		if n.z == 0 or d >= t._detail_factor() * t._span_m(n.z):
+			return false
+		return n.z > 2 or t._finest.get(n, 99) < n.z
+
+	func ready_node(n: Vector3i, d: float, counts := false) -> bool:
+		var ok := true
+		for key in [t._key(0, t._colour_source(n)), t._key(1, t._height_source(n))]:
+			var have: bool = t._res.has(key)
+			if not have:
+				ok = false
+				wanted[key] = minf(wanted.get(key, INF), d)
+			if counts or d < t.near_range:
+				near[key] = have
+		return ok
+
+	func select(n: Vector3i, d: float, draw: bool) -> void:
+		if should_split(n, d):
+			var kids := children(n)
+			var dists: Array[float] = []
+			var all := true
+			for c in kids:
+				dists.append(dist(c))
+				if dists[-1] <= t.view_range and not ready_node(c, dists[-1]):
+					all = false
+			if not all and draw:
+				blocked += 1
+				if d < t.near_range:
+					blocked_near += 1
+			for k in kids.size():
+				if dists[k] <= t.view_range:
+					select(kids[k], dists[k], draw and all)
+			if all:
+				return
+		if draw:
+			if ready_node(n, d, true):
+				selected[n] = true
+			else:
+				blocked += 1
+				blocked_near += 1
+
+
+## afterburner.gd's cones as they were, from the frame's random `j` and texture offsets `u0`, against `got`
+## [vertices, UVs].
+static func check_flame(f, j: float, u0: PackedFloat64Array, got: Array) -> void:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var k: float = maxf((clampi(f.level, 0, 100) - 75) * 0.04, 0.0)
+	var c := 0
+	for cone in [[2, 0.7], [3, 1.0]]:
+		var i: int = cone[0]
+		var r: float = f.radius * cone[1]
+		var length: float = (3.5 + j) * k + 1.5 * i / f.scale_factor
+		var tip := r * (j + 0.25)
+		for s in 12:
+			var a0 := TAU * s / 12
+			var a1 := TAU * (s + 1) / 12
+			var u_a := u0[c] - float(s) / 12
+			var u_b := u0[c] - float(s + 1) / 12
+			var n: Vector3 = f.nozzle
+			var b0 := n + Vector3(cos(a0) * r, sin(a0) * r, 0.0)
+			var b1 := n + Vector3(cos(a1) * r, sin(a1) * r, 0.0)
+			var t0 := n + Vector3(cos(a0) * tip, sin(a0) * tip, length)
+			var t1 := n + Vector3(cos(a1) * tip, sin(a1) * tip, length)
+			v.append_array([b0, t0, b1, b1, t0, t1])
+			for q in [[u_a, 0.9999], [u_a, 0.0], [u_b, 0.9999], [u_b, 0.9999], [u_a, 0.0], [u_b, 0.0]]:
+				uv.append(Vector2(q[0], q[1]))
+		c += 1
+	# cos / sin: the Godot binary's C runtime and Rust's differ in the last bit now and then, which the f32 vertex
+	# keeps one time in a few thousand (seen on Windows): the vertices agree within is_equal_approx, the UVs exactly.
+	var ok: bool = v.size() == got[0].size() and uv == got[1]
+	for i in v.size() if ok else 0:
+		ok = ok and v[i].is_equal_approx(got[0][i])
+	_count("flame", ok, "level %d" % f.level)

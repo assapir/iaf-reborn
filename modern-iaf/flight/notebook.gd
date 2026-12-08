@@ -55,6 +55,8 @@ var _measure: RichTextLabel
 var _title: Label
 var _count: Label
 var _fonts := {}
+## IAF_AI_CHECK=1 (tests): the old GDScript page cutting (tests/godot/oracle_b.gd) beside IafNotebook's.
+var _oracle = load("res://../tests/godot/oracle_b.gd") if OS.get_environment("IAF_AI_CHECK") == "1" else null
 
 
 func _init() -> void:
@@ -130,10 +132,7 @@ func open(id: String, block := 0) -> void:
 	for i in sections.size():
 		if String(sections[i].id) == id:
 			tab = i
-			page = 0
-			for p in _pages[i].size():
-				if block >= int(_pages[i][p][0]) and block < int(_pages[i][p][1]):
-					page = p
+			page = IafNotebook.page_of(_pages[i], block)
 			_show()
 
 
@@ -142,20 +141,11 @@ func open(id: String, block := 0) -> void:
 func turn(way: int) -> void:
 	if sections.is_empty():
 		return
-	var p := page + way
-	var t := tab
-	if p >= _pages[t].size():
-		if t + 1 >= sections.size():
-			return
-		t += 1
-		p = 0
-	elif p < 0:
-		if t == 0:
-			return
-		t -= 1
-		p = _pages[t].size() - 1
-	tab = t
-	page = p
+	var to: PackedInt64Array = IafNotebook.turn(PackedInt64Array(_pages.map(func(x): return x.size())), tab, page, way)
+	if to.is_empty():
+		return
+	tab = to[0]
+	page = to[1]
 	_show()
 
 
@@ -235,29 +225,18 @@ static func _mono(weight: int, fallbacks: Array) -> SystemFont:
 	return f
 
 
-## Section `s` cut into pages: each block's height measured at the body's width, added up to the body's height.
+## Section `s` cut into pages (IafNotebook.paginate): each block's height measured at the body's width, added up to
+## the body's height.
 func _paginate(s: Dictionary) -> Array:
-	var pages := []
-	var first := 0
-	var y := 0.0
-	var blocks: Array = s.blocks
+	var heights := PackedFloat64Array()
+	var heads := PackedByteArray()
+	for b in s.blocks:
+		heights.append(_height(b))
+		heads.append(1 if str(b).begins_with(HEADING) else 0)
 	var sep := float(_body.get_theme_constant("paragraph_separation"))
-	for i in blocks.size():
-		var h := _height(blocks[i]) + sep
-		# A page of headings alone keeps the block they head, cut off at the page's foot if it is taller.
-		var only_heads := range(first, i).all(func(k): return str(blocks[k]).begins_with(HEADING))
-		if i > first and y + h > body_height() and not only_heads:
-			# A heading at the page's foot moves to the next page with its first block.
-			var cut := i
-			while cut - 1 > first and str(blocks[cut - 1]).begins_with(HEADING):
-				cut -= 1  # headings in a row move together
-			pages.append([first, cut])
-			y = 0.0
-			for k in range(cut, i):
-				y += _height(blocks[k]) + sep
-			first = cut
-		y += h
-	pages.append([first, blocks.size()])
+	var pages: Array = IafNotebook.paginate(heights, heads, body_height(), sep)
+	if _oracle != null:
+		_oracle.count("notebook", pages == _oracle.old_paginate(self, s), "paginate %s" % s.id)
 	return pages
 
 

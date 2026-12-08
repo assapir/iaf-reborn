@@ -59,37 +59,29 @@ func hint() -> String:
 	var it: Dictionary = flight.card.current()
 	if f == null or it.is_empty():
 		return ""
-	match String(it.id):
-		"main_power":
-			if f.start_position("main_power") == 1 and flight.plane != "f35i":
-				return s("nb_hint_batt")
-		"engine":
-			if flight.plane == "f35i":
-				return ""  # the IPP cranks and lights it by itself: no 20 % to wait for
-			if "starter" in flight.done and float(flight.host.flight_state().get("rpm", 0.0)) < 0.2:
-				return s("nb_hint_rpm") % int(float(flight.host.flight_state().get("rpm", 0.0)) * 100.0)
-			if "starter" in flight.done and float(flight.host.throttle) > flight.THROTTLE_OFF:
-				return s("nb_hint_throttle_off")
-		"avionics":
-			var off: Array = flight.AVIONIC_POWER.filter(func(n): return not f.start_on(n))
-			if off.size() < flight.AVIONIC_POWER.size():
-				return (
-					s("nb_hint_avionics") % ", ".join(off.map(func(n): return String(n).to_upper().replace("_", " ")))
-				)
-		"ins":
-			var knob: int = f.ins_knob()
-			var st: Array = f.ins_status()
-			if knob == 0:
-				return s("nb_hint_ins_off")
-			if not bool(st[2]):
-				var left := int(ceil(float(st[1]) - float(st[0])))
-				return s("nb_hint_ins_norm" if knob == flight.INS_NORM else "nb_hint_ins_wait") % left
-			if knob != flight.INS_NAV:
-				return s("nb_hint_ins_nav")
-		"selftest":
-			if not bool(flight.host.flight_state().get("avionics", true)):
-				return s("nb_hint_selftest")
-	return ""
+	var st: Dictionary = flight.host.flight_state()
+	var facts := {
+		"id": String(it.id),
+		"plane": flight.plane,
+		"main_power": f.start_position("main_power"),
+		"starter": "starter" in flight.done,
+		"rpm": float(st.get("rpm", 0.0)),
+		"throttle": float(flight.host.throttle),
+		"throttle_off": flight.THROTTLE_OFF,
+		"avionics_all": flight.AVIONIC_POWER.size(),
+		"avionics": bool(st.get("avionics", true)),
+		"ins_norm": flight.INS_NORM,
+		"ins_nav": flight.INS_NAV,
+	}
+	if facts.id == "avionics":
+		var off: Array = flight.AVIONIC_POWER.filter(func(n): return not f.start_on(n))
+		facts.avionics_off = off.map(func(n): return String(n).to_upper().replace("_", " "))
+	if facts.id == "ins":
+		facts.ins_knob = f.ins_knob()
+		facts.ins_status = f.ins_status()
+	var h: Array = IafNotebook.hint(JSON.stringify(facts, "", true, true))
+	var out := "" if String(h[0]) == "" else (s(h[0]) if h[1] == null else s(h[0]) % h[1])
+	return out
 
 
 ## The outlines and pointers of this frame: [{rect: canvas Rect2 round the outlines or null (a pointer), polys: the
@@ -107,6 +99,8 @@ var _missions := {}  # data/missions/*.json, by name
 var _cur_block := 0  # the CHECKLIST page's block of the item to do now (or the lesson's tower call)
 var _lesson = null  # the course lesson the flight flies (IafTraining.course's, its key added), {} for none; once
 var _diagrams := {}  # a lesson diagram's paper drawing by id: its SubViewport
+## IAF_AI_CHECK=1 (tests): the old GDScript pages (tests/godot/oracle_b.gd OldKneeboard) beside IafNotebook's.
+var _oracle = load("res://../tests/godot/oracle_b.gd") if OS.get_environment("IAF_AI_CHECK") == "1" else null
 
 
 func _init(f: Node) -> void:
@@ -291,44 +285,6 @@ func lesson() -> Dictionary:
 	return _lesson
 
 
-## The LESSON tab (Approvals A134), a lesson's first: its steps in order, each with what to wait for; its diagrams in
-## the notebook's ink, each with its pins' table; then the numbers it is graded on (the lesson's items with their
-## standards).
-func _lesson_sec() -> Dictionary:
-	var le := lesson()
-	var l := lang()
-	var blocks := []
-	var tab: Array = le.get("lesson_tab", [])
-	var drawn := []
-	var rw := _ltr(flight.runway_in_use())  # {runway}: the runway in use
-	var pw := _pattern_words()
-	var fill := func(t: String) -> String:
-		return t.replace("{runway}", rw).replace("{turn}", pw[0]).replace("{circuit}", pw[1])
-	for i in tab.size():
-		var wait: String = fill.call(_esc(str(tab[i].wait[l]))) if tab[i].has("wait") else ""
-		var lines := ["[i]%s[/i]" % wait] if wait != "" else []
-		blocks.append(step(i, fill.call(str(tab[i][l])), lines, "", ""))
-		if tab[i].has("diagram") and not str(tab[i].diagram) in drawn:
-			drawn.append(str(tab[i].diagram))
-	for d in drawn:
-		var def: Dictionary = le.get("diagrams", {}).get(d, {})
-		if def.is_empty():
-			continue
-		blocks.append(_diagram(d, def))
-		var rows := []
-		var points := Diagram.legend(def, l)
-		for k in points.size():
-			rows.append(["[b]%d %s[/b]" % [k + 1, _esc(points[k][0])], _esc(points[k][1])])
-		blocks.append(table(rows, 2))
-	var rows := []
-	for it in le.get("items", []):
-		rows.append(["[b]%s[/b]" % _esc(str(it.label[l])), _esc(Look.standard(it.standard, s))])
-	if not rows.is_empty():
-		blocks.append(table(rows, 2))
-	var title := "%s %s · %s" % [s("nb_lesson"), le.n, _jet()]
-	return _sec("lesson", "nb_lesson", title, blocks)
-
-
 ## Diagram `id` (`def`, the lesson's) drawn in the notebook's ink at the paper's width (diagram.gd), in the screen's
 ## language: its texture.
 func _diagram(id: String, def: Dictionary) -> Texture2D:
@@ -357,160 +313,93 @@ func _diagram(id: String, def: Dictionary) -> Texture2D:
 	return vp.get_texture()
 
 
+## The notebook's sections (IafNotebook.sections, notebook.rs: LESSON, CHECKLIST, TAXI / T-O, RADIO, LANDING,
+## WEAPONS, AIR REFUEL, EMERGENCY, DATA) from the flight's facts (_ctx); a lesson diagram's block drawn here.
 func _sections() -> Array:
-	var l := lang()
-	var secs := []
-	if not lesson().is_empty():
-		secs.append(_lesson_sec())
+	var r: Dictionary = IafNotebook.sections(JSON.stringify(_ctx(), "", true, true))
+	var secs: Array = r.sections
+	_cur_block = int(r.cur_block)
+	var le := lesson()
+	for sec: Dictionary in secs:
+		for k in sec.blocks.size():
+			if sec.blocks[k] is Dictionary:
+				var id := String(sec.blocks[k].diagram)
+				sec.blocks[k] = _diagram(id, le.diagrams[id])
+	if _oracle != null:
+		var old = _oracle.OldKneeboard.new(self)
+		var o: Array = old._sections()
+		_oracle.count("notebook", o == secs and old._cur_block == _cur_block, "sections")
+	return secs
+
+
+## hint(), checked against the old GDScript's with IAF_AI_CHECK=1 (at each page refresh, not each frame).
+func _checked_hint() -> String:
+	var h := hint()
+	if _oracle != null:
+		_oracle.count("notebook", h == _oracle.OldKneeboard.new(self).hint(), "hint")
+	return h
+
+
+## The facts the notebook's pages are made of: the screen's strings and language, the lesson (its items' standards
+## as the front end words them, Look.standard), the card and the start-up call, the take-off mission, the runway,
+## the base, the radio, the pages of data/notebook.json (each weapons step's key as bound), the refuelling card with
+## a tanker on the flight, the mission's figures, the start time and a Scramble's date.
+func _ctx() -> Dictionary:
+	var le := lesson().duplicate(true)
+	for it in le.get("items", []):
+		it.standard_text = Look.standard(it.standard, s)
 	var runway: String = flight.runway_in_use()
 	var to := _mission_of("takeoff")
 	if runway == "":
 		runway = String(to.get("runway", ""))
-	# CHECKLIST: a start-up lesson's tower call, then the jet's card section by section
-	var blocks := []
-	var cur := _current() if not call_pending() else -1
-	_cur_block = 0
-	var n := 0  # the tower call first, the card's items numbered after it
-	for c in calls():
-		var lines := ["[i]%s[/i]" % _esc(String(c.wait[l]))] if c.has("wait") else []
-		blocks.append(step(n, String(c[l]), lines, "cur" if call_pending() else "done", ""))
-		n += 1
-	var list := checklist()
-	var at_section := -1
-	for i in list.size():
-		var c: Dictionary = list[i]
-		if int(c.section) != at_section:
-			at_section = int(c.section)
-			var sec: Dictionary = flight.card.sections[at_section]
-			blocks.append(Notebook.HEADING + "[b]%s[/b][/font_size]" % _esc(String(sec[l])))
-		var state := "done" if flight.card.done.has(c.id) else ("cur" if i == cur else "")
-		if not c.has("check") and state != "done":
-			state = "ack"
-		var lines := []
-		if c.has("how"):
-			lines.append("[i]%s[/i]" % _esc(String(c.how[l])))
-		if c.has("where"):
-			lines.append(_esc(String(c.where[l])))
-		if not c.has("check"):
-			lines.append("[i]%s[/i]" % s("nb_ack"))
-		var fault := ""
-		if state == "cur" and flight._fault_shown != "" and flight.trainer != null:
-			fault = String(flight.trainer.text(flight._fault_shown, l))
-		var h := hint() if state == "cur" else ""
-		if h != "":
-			lines.append("[color=#1f4e8c][b]%s[/b][/color]" % _esc(h))
-		if state == "cur":
-			_cur_block = blocks.size()
-		blocks.append(step(n + i, String(c[l]), lines, state, fault))
-	secs.append(_sec("startup", "nb_startup", "%s · %s" % [s("nb_startup"), _jet()], blocks))
-	# TAXI / T-O
-	blocks = []
-	var tol := str(int(to.get("training", {}).get("heading_tolerance_deg", 10)))
-	var steps: Array = to.get("training", {}).get("steps", [])
-	for i in steps.size():
-		var st: Dictionary = steps[i]
-		var lines := []
-		if st.has("wait"):
-			lines.append("[i]%s[/i]" % _esc(_fill(String(st.wait[l]), runway, tol)))
-		blocks.append(step(i, _fill(String(st[l]), runway, tol), lines, "", ""))
-	var rwy := _runway(runway)
-	if not rwy.is_empty():
-		blocks.append(table([[s("nb_runway"), rwy.text]], 2))
-	secs.append(_sec("taxi", "nb_taxi", "%s · %s" % [s("nb_taxi"), _base_name().to_upper()], blocks))
-	# RADIO
-	blocks = []
-	var cs := RadioScript.kidon(
-		flight.host.radio.formation_name(flight.host.radio._player_ent()) if flight.host.radio else "Alpha"
-	)
-	var rows := [[s("nb_callsign"), "[b]%s[/b]" % (RadioScript.callsign_text(cs) if he() else cs.to_upper()), ""]]
-	for f in data.get("radio", {}).get(_base(), []):
-		var mhz := float(f[1])
-		rows.append(["%s %s" % [_base_name(), f[0]], _ltr("%.3f" % mhz), "VHF" if mhz < 136.0 else "UHF"])
-	blocks.append(table(rows, 3))
-	rows = [["[b]%s[/b]" % s("nb_you_call"), "[b]%s[/b]" % s("nb_on"), "[b]%s[/b]" % s("nb_answer")]]
-	for c in data.get("calls", []):
-		var said := String(c[l]).replace("{cs}", RadioScript.callsign_text(cs)).replace("{runway}", _ltr(runway))
-		var item: Array = flight.ITEMS.filter(func(it): return it[0] == c.call)
-		rows.append([String(item[0][2 if he() else 1]) if not item.is_empty() else "", c.on, said])
-	blocks.append(table(rows, 3))
-	secs.append(_sec("radio", "nb_radio", "%s · %s" % [s("nb_radio"), _base_name().to_upper()], blocks))
-	# LANDING, EMERGENCY
-	var pages: Dictionary = data.get("pages", {}).get(_family(), {})
-	blocks = []
-	for i in pages.get("landing", []).size():
-		var st: Dictionary = pages.landing[i]
-		var lines := []
-		for k in ["where", "wait"]:
-			if st.has(k):
-				lines.append(("[i]%s[/i]" if k == "wait" else "%s") % _esc(String(st[k][l])))
-		blocks.append(step(i, String(st[l]), lines, "", ""))
-	secs.append(_sec("landing", "nb_landing", s("nb_landing"), blocks))
-	# WEAPONS: arming, air-to-ground, air-to-air; each step its switch and place, and its key as bound (the weapons'
-	# controls have no switch to click in the cockpit).
-	blocks = []
+	var pages: Dictionary = data.get("pages", {}).get(_family(), {}).duplicate(true)
 	for part in pages.get("weapons", []):
-		blocks.append(Notebook.HEADING + "[b]%s[/b][/font_size]" % _esc(String(part.title[l])))
-		for i in part.steps.size():
-			var st: Dictionary = part.steps[i]
-			var lines := []
-			if st.has("where"):
-				lines.append(_esc(String(st.where[l])))
+		for st in part.steps:
 			if st.has("key"):
-				var k: String = flight.host.keys.record_key_name(int(st.key), Settings.key_bindings)
-				# Left to right by an override, not an isolate: inside a Hebrew line an isolated "[" still shows mirrored.
-				lines.append("%s: [b]%s[/b]" % [s("nb_key"), _esc("\u202d%s\u202c" % k if he() else k)])
-			blocks.append(step(i, String(st[l]), lines, "", ""))
-	secs.append(_sec("weapons", "nb_weapons", "%s · %s" % [s("nb_weapons"), _jet()], blocks))
-	# AIR REFUEL: the jet's air refuelling checklist (card.gd "refuel"), only with a tanker on the flight; its items
-	# tick as the CHECKLIST's do.
+				st.key_name = flight.host.keys.record_key_name(int(st.key), Settings.key_bindings)
 	var rc: Node = flight.refuel_card
+	var refuel := {}
 	if flight.host.tanker != null and not rc.sections.is_empty():
-		blocks = []
-		var now: Dictionary = rc.current()
-		var k := 0
-		for sec: Dictionary in rc.sections:
-			blocks.append(Notebook.HEADING + "[b]%s[/b][/font_size]" % _esc(String(sec[l])))
-			for it: Dictionary in sec.items:
-				var state := "done" if rc.done.has(it.id) else ("ack" if not it.has("check") else "")
-				if state == "" and it == now:
-					state = "cur"
-				var lines := []
-				for key in ["how", "where"]:
-					if it.has(key):
-						lines.append(("[i]%s[/i]" if key == "how" else "%s") % _esc(String(it[key][l])))
-				if not it.has("check"):
-					lines.append("[i]%s[/i]" % s("nb_ack"))
-				blocks.append(step(k, String(it[l]), lines, state, ""))
-				k += 1
-		secs.append(_sec("refuel", "nb_refuel", "%s · %s" % [s("nb_refuel"), _jet()], blocks))
-	blocks = []
-	for e in pages.get("emergency", []):
-		blocks.append(Notebook.HEADING + "[color=#a31515][b]%s[/b][/color][/font_size]" % _esc(String(e.title[l])))
-		for i in e.steps.size():
-			blocks.append(step(i, String(e.steps[i][l]), [], "", ""))
-	var em := _sec("emergency", "nb_emergency", s("nb_emergency"), blocks)
-	em["red"] = true
-	secs.append(em)
-	# DATA
-	var m := _readable()
-	rows = []
-	rows.append([s("nb_mission"), _esc(String(m.get("title", {}).get(l, "")))])
-	rows.append([s("nb_base"), "%s (%s)" % [_base_name(), _ltr(String(rwy.get("icao", "")))]])
-	rows.append([s("nb_time"), _ltr(_start_time(String(m.get("time", ""))))])
+		refuel = {"sections": rc.sections, "done": rc.done.keys(), "current": rc._card.current()}
+	var it: Dictionary = flight.card.current()
+	var fault := ""
+	if flight._fault_shown != "" and flight.trainer != null:
+		fault = String(flight.trainer.text(flight._fault_shown, lang()))
+	var date := ""
 	if TimeOfDay.year > 0:  # a Scramble's date (set or drawn): "25 November 2026"
 		var md: Vector2i = IafFreeCombat.month_day(TimeOfDay.year, TimeOfDay.day)
-		rows.append([s("nb_date"), s("fc_date_fmt") % [md.y, s("month_%d" % md.x)] + " %d" % TimeOfDay.year])
-	var wind := int(m.get("wind_kt", 0))
-	rows.append([s("nb_wind"), s("nb_calm") if wind == 0 else _ltr(Look.wind(m) + " kt")])
-	rows.append([s("nb_jet"), _ltr(_jet())])
-	if not rwy.is_empty():
-		rows.append([s("nb_runway"), rwy.text])
-	var route: Array = m.get("route", [])
-	if not route.is_empty():
-		var p: Dictionary = route[0]
-		rows.append([s("nb_route"), _ltr("%s · %d ft" % [_latlon(p.lat, p.lon), int(float(p.alt_m) / 0.3048)])])
-	secs.append(_sec("data", "nb_data", s("nb_data"), [table(rows, 2)]))
-	return secs
+		date = s("fc_date_fmt") % [md.y, s("month_%d" % md.x)] + " %d" % TimeOfDay.year
+	var m := _readable()
+	return {
+		"he": he(),
+		"s": flight.ui.strings,
+		"jet": _jet(),
+		"lesson": le,
+		"runway_in_use": flight.runway_in_use(),
+		"pattern": _pattern_words() if not le.is_empty() else [],
+		"calls": calls(),
+		"call_pending": call_pending(),
+		"current": _current(),
+		"card": {"sections": flight.card.sections, "flat": checklist(), "done": flight.card.done.keys()},
+		"fault": fault if not it.is_empty() else "",
+		"hint": _checked_hint(),
+		"takeoff": to,
+		"runway": runway,
+		"rwy": _runway(runway),
+		"base_name": _base_name(),
+		"callsign":
+		RadioScript.kidon(
+			flight.host.radio.formation_name(flight.host.radio._player_ent()) if flight.host.radio else "Alpha"
+		),
+		"freqs": data.get("radio", {}).get(_base(), []),
+		"radio_calls": data.get("calls", []),
+		"items": flight.ITEMS,
+		"pages": pages,
+		"refuel": refuel,
+		"mission": m,
+		"start_time": _start_time(String(m.get("time", ""))),
+		"date": date,
+	}
 
 
 ## The flight's start time, HH:MM: the runtime's (misc 0x460: a Scramble's set or drawn time), else the file's `time`.
@@ -531,105 +420,19 @@ func _base_name() -> String:
 	return String(n[0][1 if he() else 0]) if not n.is_empty() else _base()
 
 
-## The runway end `designator` of the flight's base: {text: "25R · 246° · 2,700 m · 2,080 ft", icao}; {} without. The
-## heading is the grid one the HUD and the compass read (_grid_heading, the briefing's), not the data's true one.
+## The runway end `designator` of the flight's base (IafNotebook.runway): {text: "25R · 246° · 2,700 m · 2,080 ft",
+## icao}; {} without. The heading is the grid one the HUD and the compass read (IafBriefing.runway_heading, the
+## briefing's: the sim's world is grid north), not the data's true one.
 func _runway(designator: String) -> Dictionary:
-	if _base() == "":
-		return {}
-	for f in DirAccess.get_files_at(Settings.readable("res://data/airbases")):
-		var b := Settings.load_json("res://data/airbases/" + f)
-		if not String(b.get("name", {}).get("en", "")).begins_with(_base()):
-			continue
-		for r in b.get("runways", []):
-			for e in r.get("ends", []):
-				if String(e.designator) == designator:
-					var length := int(r.get("length_published_m", r.get("length_m", 0)))
-					var t := (
-						"%s · %03d° · %s m · %s ft"
-						% [
-							designator,
-							roundi(_grid_heading(designator, float(e.heading))),
-							Look.group(length),
-							Look.group(roundi(float(e.elevation_m) / 0.3048))
-						]
-					)
-					return {"text": _ltr(t), "icao": String(b.get("icao", ""))}
-		return {"text": "", "icao": String(b.get("icao", ""))}
-	return {}
-
-
-## The grid heading of the flight's base's runway end `designator` (IafBriefing.runway_heading, the briefing's: the
-## sim's world is grid north); `fallback` (the data's true heading) without it.
-func _grid_heading(designator: String, fallback: float) -> float:
-	var h := IafBriefing.runway_heading(Settings.disk_path("res://data/airbases"), _base(), designator)
-	return h if h >= 0.0 else fallback
-
-
-static func _latlon(lat: float, lon: float) -> String:
-	var f := func(v: float, pos: String, neg: String, w: int) -> String:
-		var a := absf(v)
-		return "%s%0*d°%05.2f′" % [pos if v >= 0 else neg, w, int(a), (a - int(a)) * 60.0]
-	return "%s %s" % [f.call(lat, "N", "S", 2), f.call(lon, "E", "W", 3)]
-
-
-func _fill(t: String, runway: String, tol: String) -> String:
-	return _esc(t).replace("{runway}", _ltr(runway)).replace("{tolerance}", tol)
+	var dir := Settings.disk_path("res://data/airbases")
+	var grid := IafBriefing.runway_heading(dir, _base(), designator) if _base() != "" else -1.0
+	return IafNotebook.runway(dir, _base(), designator, grid, he())
 
 
 ## The runway in use's traffic circuit words in the screen's language: [{turn}, {circuit}, "R" / "L"]
 ## (IafBriefing.pattern_words, the briefing's).
 func _pattern_words() -> PackedStringArray:
 	return IafBriefing.pattern_words(Settings.disk_path("res://data/airbases"), _base(), flight.runway_in_use(), he())
-
-
-## A Latin run (a callsign, a figure) kept whole and left to right in a Hebrew line.
-func _ltr(t: String) -> String:
-	return "\u2066%s\u2069" % t if he() else t
-
-
-static func _esc(t: String) -> String:
-	return t.replace("[", "[lb]")
-
-
-## A checklist item's block: its mark (✓ done, ▶ current, ○ read and acknowledge before its section opens, else its
-## number), its line in bold and the lines under it small;
-## the current item on a yellow band, a fault in red under it.
-func step(i: int, text: String, lines: Array, state: String, fault: String) -> String:
-	var mark := str(i + 1)
-	var ink := "#1b1b1b"
-	if state == "done":
-		mark = "[color=#1e7a32]✓[/color]"
-		ink = "#6b675e"
-	elif state == "cur":
-		mark = "◀" if he() else "▶"
-	elif state == "ack":  # read and acknowledge: its system is not modelled
-		mark = "○"
-		ink = "#4a4740"
-	var under := ""
-	for x in lines:
-		under += "\n[font_size=%d][color=#444444]%s[/color][/font_size]" % [Notebook.SMALL_PX, x]
-	if fault != "":
-		under += "\n[font_size=13][color=#b3261e][b]%s[/b][/color][/font_size]" % _esc(fault)
-	var bg := " bg=#ffe27a" if state == "cur" else ""
-	var head := "[table=2][cell padding=4,5,6,5%s][b]%s[/b][/cell]" % [bg, mark]
-	return (
-		head
-		+ "[cell expand=9 padding=0,5,4,5%s][color=%s][b]%s[/b]%s[/color][/cell][/table]" % [bg, ink, _esc(text), under]
-	)
-
-
-## A table block: `rows` of `cols` cells (BBCode), the first column bold.
-static func table(rows: Array, cols: int) -> String:
-	var t := "[table=%d]" % cols
-	for r in rows:
-		for c in cols:
-			var v := String(r[c]) if c < r.size() else ""
-			var expand := " expand=1" if c == cols - 1 else ""
-			t += (
-				"[cell padding=2,4,8,4%s][font_size=13]%s[/font_size][/cell]"
-				% [expand, "[b]%s[/b]" % v if c == 0 else v]
-			)
-	return t + "[/table]"
 
 
 # --- the help line ----------------------------------------------------------------------------------------------------

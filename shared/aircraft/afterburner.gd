@@ -1,6 +1,6 @@
 # The afterburner flame of one nozzle, drawn like the original's hardware path (FUN_004121e0,
 # docs/aircraft.md §3): two nested 12-segment cones from the nozzle ring toward the tail (+Z),
-# rebuilt every frame with fresh random length / tip / texture offset, textured with
+# rebuilt every frame with fresh random length / tip / texture offset (the triangles: IafFx.afterburner), textured with
 # afterburn.tga (opaque at the nozzle, fading at the tip). Nothing is drawn below level 75.
 # Rendering is additive (a glow) — the original's blend state is not decoded (UNCERTAIN).
 extends MeshInstance3D
@@ -14,15 +14,14 @@ var scale_factor := 5.0
 var level := 0
 
 const Img := preload("res://shared/util/img.gd")
-const SEGMENTS := 12
-## Hardware path: cones i = 2 (radius 0.7 r) and i = 3 (radius r); the software path draws only i = 3.
-const CONES := [[2, 0.7], [3, 1.0]]
 
-var _mesh := ImmediateMesh.new()
+var _mesh := ArrayMesh.new()
 var _material: ShaderMaterial
 ## Heat haze (Detailed effects, Preferences > Graphics > MORE): a refracting cone behind the nozzle, a sibling so it
 ## shows while the flame is off. null = the original look.
 var haze: MeshInstance3D
+## IAF_AI_CHECK=1 (tests): the old GDScript cones (tests/godot/ai_oracle.gd) beside IafFx.afterburner.
+var _oracle = load("res://../tests/godot/ai_oracle.gd") if OS.get_environment("IAF_AI_CHECK") == "1" else null
 
 ## The flame: afterburn.tga (else a plain orange) added unshaded, both sides, no depth write; behind a Volumetric cloud
 ## by the light the cloud lets through (clouds_behind.gdshaderinc).
@@ -161,33 +160,14 @@ func rebuild() -> void:
 	visible = lit()
 	if not visible:
 		return
-	var k: float = maxf((clampi(level, 0, 100) - 75) * 0.04, 0.0)
 	var j := (randi() % 21 - 10) * 0.01
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material)
-	for cone in CONES:
-		var i: int = cone[0]
-		var r: float = radius * cone[1]
-		var length := (3.5 + j) * k + 1.5 * i / scale_factor
-		var tip := r * (j + 0.25)
-		var u0 := randf()
-		for s in SEGMENTS:
-			var a0 := TAU * s / SEGMENTS
-			var a1 := TAU * (s + 1) / SEGMENTS
-			var u_a := u0 - float(s) / SEGMENTS
-			var u_b := u0 - float(s + 1) / SEGMENTS
-			var b0 := nozzle + Vector3(cos(a0) * r, sin(a0) * r, 0.0)
-			var b1 := nozzle + Vector3(cos(a1) * r, sin(a1) * r, 0.0)
-			var t0 := nozzle + Vector3(cos(a0) * tip, sin(a0) * tip, length)
-			var t1 := nozzle + Vector3(cos(a1) * tip, sin(a1) * tip, length)
-			_vertex(b0, u_a, 0.9999)
-			_vertex(t0, u_a, 0.0)
-			_vertex(b1, u_b, 0.9999)
-			_vertex(b1, u_b, 0.9999)
-			_vertex(t0, u_a, 0.0)
-			_vertex(t1, u_b, 0.0)
-	_mesh.surface_end()
-
-
-func _vertex(p: Vector3, u: float, v: float) -> void:
-	_mesh.surface_set_uv(Vector2(u, v))
-	_mesh.surface_add_vertex(p)
+	var u0 := PackedFloat64Array([randf(), randf()])  # each cone's texture offset
+	var tri: Array = IafFx.afterburner(nozzle, radius, scale_factor, level, j, u0)
+	if _oracle != null:
+		_oracle.check_flame(self, j, u0, tri)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = tri[0]
+	arrays[Mesh.ARRAY_TEX_UV] = tri[1]
+	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_mesh.surface_set_material(0, _material)

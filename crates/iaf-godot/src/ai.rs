@@ -25,6 +25,7 @@ use iaf_ai::{Bandit, Bogey, Decoy, Flight, LeadStep, Skill, Tactic, Threat};
 use iaf_flight::Vec3;
 use iaf_flight::autopilot::Leader;
 
+use crate::entities::{BanditIn, IafEntities};
 use crate::flight::{IafFlight, to_enu};
 use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
 
@@ -324,22 +325,27 @@ impl IafAi {
             .iter_shared()
             .filter_map(|v| v.try_to::<VarDictionary>().ok())
             .map(|d| {
-                let id = num(&d, "id").unwrap_or(0.0) as u32;
-                let b = Bogey {
-                    pos: to_enu(get(&d, "pos").unwrap_or_default()),
-                    vel: to_enu(get(&d, "vel").unwrap_or_default()),
-                };
-                let mut b = Bandit::new(id, b, num(&d, "jam").unwrap_or(0.0));
-                if let Some(n) = get::<Vector3>(&d, "nose").map(to_enu).and_then(|n| n.try_normalize()) {
-                    b.nose = n;
-                }
-                b.rcs = rcs(&d, "rcs").unwrap_or(b.rcs);
-                b.bays_open = get(&d, "bays").unwrap_or(false);
-                b.stores = num(&d, "stores").unwrap_or(0.0).max(0.0) as u32;
-                b
+                bandit(&BanditIn {
+                    id: num(&d, "id").unwrap_or(0.0) as u32,
+                    pos: get(&d, "pos").unwrap_or_default(),
+                    vel: get(&d, "vel").unwrap_or_default(),
+                    nose: get(&d, "nose").unwrap_or_default(),
+                    jam: num(&d, "jam").unwrap_or(0.0),
+                    rcs: rcs(&d, "rcs"),
+                    bays: get(&d, "bays").unwrap_or(false),
+                    stores: num(&d, "stores").unwrap_or(0.0).max(0.0) as u32,
+                })
             })
             .collect();
         self.flight.bandits(bandits);
+    }
+
+    /// `set_bandits` with the hostile jets of the store (`IafEntities.bandits`: those not of `side`; `player`: the
+    /// player's {pos, vel (world), rcs, bays, stores, jam}; scene frame of `origin`), read in Rust.
+    #[func]
+    fn set_bandits_from(&mut self, mut store: Gd<IafEntities>, side: i64, player: VarDictionary, origin: Vector2) {
+        let list = store.bind_mut().bandit_list(side, &player, origin);
+        self.flight.bandits(list.iter().map(bandit).collect());
     }
 
     /// The bandit `id` shot down at `now`: the wingmen whose weapons were on it call "splash".
@@ -1539,4 +1545,16 @@ impl IafAggressor {
         let tracked: VarArray = r.tracked_s.iter().map(|t| t.to_variant()).collect();
         vdict! {"engagements" => i64::from(r.engagements), "kills" => &kills, "tracked_s" => &tracked}
     }
+}
+
+/// A bandit from its scene-frame record (`set_bandits`' dictionaries, `IafEntities::bandit_list`).
+fn bandit(b: &BanditIn) -> Bandit {
+    let mut out = Bandit::new(b.id, Bogey { pos: to_enu(b.pos), vel: to_enu(b.vel) }, b.jam);
+    if let Some(n) = to_enu(b.nose).try_normalize() {
+        out.nose = n;
+    }
+    out.rcs = b.rcs.unwrap_or(out.rcs);
+    out.bays_open = b.bays;
+    out.stores = b.stores;
+    out
 }

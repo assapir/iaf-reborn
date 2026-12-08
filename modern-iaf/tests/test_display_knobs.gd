@@ -50,11 +50,10 @@ func run() -> void:
 	check(int(ck.hud_panel.drift) == 1, "WARN RESET from DRIFT C/O: the switch at NORM")
 	check(not await _fuel_cue(tv), "WARN RESET: the FUEL cue out")
 	s.bingo_lbs = bingo
-	tv.sounds._alt_timer = 1.0  # the "Altitude" call repeating (flight_sounds.gd _real_warning)
+	tv.sounds.set_alt(1.0, false)  # the "Altitude" call repeating (IafFlightSounds.real_warning)
 	tv._command([252, 6, 0])
-	check(tv.sounds._alt_reset, "WARN RESET: the repeating Altitude call silenced")
-	tv.sounds._alt_timer = -1.0
-	tv.sounds._alt_reset = false
+	check(tv.sounds.rules.alt_reset(), "WARN RESET: the repeating Altitude call silenced")
+	tv.sounds.set_alt(-1.0, false)
 	# HUD CONT.
 	check(is_equal_approx(ck.hud.contrast, 1.0), "HUD CONT at full")
 	tv._command([271, 0, 0])
@@ -90,6 +89,6 @@ func _fuel_cue(tv: Node) -> bool:
 	var seen := false
 	for i in 120:
 		await frames(1)
-		for p in tv.cockpit.hud._real.get("outer", []):
+		for p in tv.cockpit.hud.real_hud_prims().get("outer", []):
 			seen = seen or (p.k == "text" and p.text == "FUEL")
 	return seen

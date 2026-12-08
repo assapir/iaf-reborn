@@ -34,51 +34,15 @@ const REAL_VOICE := {100: "f16", 140: "original", 200: "original"}
 ## "tones" the F-4E, Kfir and Mirage (no voice); any other type its aircraft definition's voice.real_betty, else
 ## "original" (the game's Betty: the Kurnass 2000 and the Lavi, no source either way).
 const REAL_BETTY := {100: "vms", 110: "f15", 120: "tones", 130: "tones", 190: "tones"}
-## [Sound] registry values read by FUN_004c3ac0 (defaults; the install sets none):
-## PitchIntrPercent, PitchIntrShift, Ab1PitchPerc, Ab2PitchPerc. (InsideReduceVolume 0.75 is read
-## too but never used.)
-const PITCH_INTR_PERCENT := 0.25
-const PITCH_INTR_SHIFT := 0.5
-const AB1_PITCH := 0.8
-const AB2_PITCH := 1.2
-## Modern IAF (Settings.ab_sound_real(), modern-iaf/docs/sound.md §1.2): the burner loop plays at its own pitch, rises
-## from AB_FLOOR_DB under its level over AB_RISE s with the SFX_AB_LIGHT thump, and dies away over AB_CUT s; the loop
-## swapped out fades on a second player (raised cosine).
-const AB_RISE := 1.5
-const AB_CUT := 1.3
-const AB_FLOOR_DB := -12.0
-const AB_CODES := ["SFX_DRY_THRUST", "SFX_AFTERBURNER_THRUST"]
-## Modern IAF (Settings.core_sound_real(), modern-iaf/docs/sound.md §1.3–§1.6): the dry loop (a recorded idle) plays at
-## its own pitch at idle (DRY_IDLE_RPM) and DRY_MIL_PITCH at military, DRY_IDLE_DB under its level at idle; below idle
-## (the start) its pitch follows the RPM down to DRY_MIN_PITCH and its level falls as RPM^1.5. The JFS whine spools up
-## over JFS_SPOOL s from half its pitch while the start runs and winds down over JFS_STOP s once the RPM reaches
-## JFS_OFF_RPM (the main generator on line); the light-off plays SFX_AB_LIGHT LIGHT_OFF_DB under its level. The
-## wind loop's amplitude follows the dynamic pressure, (kcas / WIND_KT)^2, from WIND_MIN_KT, up to the row's level.
-const DRY_IDLE_RPM := 0.6
-const DRY_MIL_PITCH := 1.3
-const DRY_MIN_PITCH := 0.3
-const DRY_IDLE_DB := -6.0
-const JFS_SPOOL := 10.0
-const JFS_STOP := 3.0
-const JFS_OFF_RPM := 0.52
-const JFS_PHASES := ["starter", "crank", "light-off", "accel"]
+## The per-frame rules (the engine loop's code, pitch and gain with the [Sound] registry defaults of
+## FUN_004c3ac0, Extras' afterburner rise and cut, Modern IAF's dry loop, JFS spool and wind level, the levers, the AoA
+## tone, the Betty timers, the fuel calls, the touchdown) are IafFlightSounds (crates/iaf-flight/src/sound_rules.rs);
+## this node keeps the players and applies what it returns.
+## Modern IAF: the light-off plays SFX_AB_LIGHT LIGHT_OFF_DB under its level.
 const LIGHT_OFF_DB := -6.0
-const WIND_KT := 450.0
-const WIND_MIN_KT := 30.0
-## MCockpitSoundEvent repeat period (DAT_0082f468 = 4.0, initialiser @446c40).
-const BETTY_PERIOD := 4.0
+const FT_PER_M := 3.281  # 0x600b34
 ## "Altitude" below 100 ft above the terrain with the gear handle up (FUN_0044fe30, 0x600aa8).
 const ALT_WARN_FT := 100.0
-const FT_PER_M := 3.281  # 0x600b34
-## "Pull up": the nose below the horizon by more than 0.01° per foot above the terrain (0x600b2c).
-const PULL_UP_DEG_PER_FT := 0.01
-## AoA / stall warning tone while the flight model's dragX (getter 0x12, S+0x2f0) > 0.5 in the air (@449247).
-const AOA_DRAG_X := 0.5
-## Betty "Fuel" once below 1000 lb and once more below 500 lb (FUN_0045aa80, 0x6010b4 / 0x6010b8).
-const FUEL_LOW_LB := 1000.0
-const FUEL_VERY_LOW_LB := 500.0
-## Gear ramp value below which the gear counts as fully down at touchdown (0x6124e0).
-const GEAR_DOWN_EPS := 1e-5
 
 var host: Node
 ## Engine only (an AI jet, docs/sound.md §3): its IafFlight and entity; `host` then only gives the view
@@ -94,37 +58,24 @@ var table: RefCounted
 ## Engine object sound (slot 0): the current code and pitch (FUN_004c3e00).
 var engine_code := ""
 var engine_pitch := 1.0
-var _engine_last := 0.0  # param_1[10]: the last RPM or AB pitch the pitch was set from
 var _engine: AudioStreamPlayer3D
 var _engine_row := {}
 var _tail: AudioStreamPlayer3D  # the loop swapped out, fading (ab_sound_real)
 var _tail_row := {}
-var _tail_fade := [0.0, 1.0]  # its age and fade time, s
-var _rise := -1.0  # s since the light-off while the burner rises, else < 0
-var _rise_db := AB_FLOOR_DB  # the level the rise starts from, dB under the row's
-var _gain := 1.0  # the engine loop's ramp gain this frame
-var _tail_gain := 1.0  # the ramp gain the tail started from
-var _tail_ab := false  # the tail is the burner (a cut)
 var _jfs: Node = null  # the JFS whine's player (core_sound_real)
-var _jfs_spin := 0.0  # its spool, 0 stopped .. 1 at speed
-var _start_phase := ""  # the start's phase last frame
 var _wind: Node = null  # the wind loop's player (core_sound_real)
 ## Handles of the controller's loops / timers.
 var _speed_brake_loop: Node = null  # ctl+0x8cc
 var _aoa_loop: Node = null  # ctl+0x8c4
-var _alt_timer := -1.0  # ctl+0x904: next Betty "altitude" time, < 0 = off
-var _pull_timer := -1.0  # ctl+0x908: next Betty "pull up" time, < 0 = off
-## Ours, Modern IAF's F-16s: the ICP's WARN RESET silenced the Real HUD's repeating "Altitude" (warn_reset) until the
-## ALOW condition ends and comes again.
-var _alt_reset := false
-var _gaaf_on := false  # Real: the GAAF advisory holds (one "Pull up" per advisory)
+## The per-frame rules (IafFlightSounds) and, with IAF_AI_CHECK=1, the old GDScript ones beside them
+## (tests/godot/oracle_sound.gd).
+var rules = ClassDB.instantiate("IafFlightSounds")
+var _old = load("res://../tests/godot/oracle_sound.gd").new() if OS.get_environment("IAF_AI_CHECK") == "1" else null
 ## The F-35I's AUTO RECOVERY switch off (cockpit3d_controls.gd "auto_recovery"): no "Pull up" (inferred: the call is
 ## the automatic recovery's, the Auto-GCAS lineage of REAL_VOICE's "gaaf").
 var gcas_off := false
 var _real_voice := ""  # real_voice(type_code)
 var _betty_set := "original"  # Real Betty: betty_set(type_code) with Modern IAF's voices loaded
-var _fuel_flags := [true, true]  # engine object +0x40 / +0x44
-var _was := {}
 var _crashed := false
 ## Logical channels (soundprop column "channel"): the sound playing and those waiting.
 var _channels := {}
@@ -219,6 +170,9 @@ func silence() -> void:
 func _ready() -> void:
 	SoundBuses.apply()
 	betty = has_betty(type_code)
+	rules.set_betty(betty)
+	if _old != null:
+		_old.betty = betty
 	_real_voice = real_voice(type_code)
 	table = SoundTable.load_table()
 	if not table.betty_rows.is_empty():
@@ -287,17 +241,19 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 		_wind_update(float(inp.get("kcas", 0.0)), inside)
 	SoundBuses.set_view(inside)
 	# Levers: the host changes them only when the original accepts the command.
-	if _was.has("gear_down"):
-		if inp.gear_down != _was.gear_down:
-			play("SFX_LANDING_GEAR")  # GEV 0xe (@44d26e): gear lever, both ways
-		if inp.flaps != _was.flaps and _was.flaps_state != 1:
-			play("SFX_FLAPS")  # GEV 0xc (@44cc36): flaps lever while not moving
-		if inp.brakes != _was.brakes:
-			_speed_brake_toggle(inp.brakes, airborne)
-		if airborne != _was.airborne and not airborne:
-			_touchdown(float(st.gear))
+	var lv: int = _call(
+		"levers", [inp.gear_down, float(inp.flaps), int(inp.get("flaps_state", 0)), inp.brakes, airborne]
+	)
+	if lv & 1:
+		play("SFX_LANDING_GEAR")  # GEV 0xe (@44d26e): gear lever, both ways
+	if lv & 2:
+		play("SFX_FLAPS")  # GEV 0xc (@44cc36): flaps lever while not moving
+	if lv & 4:
+		_speed_brake_toggle(inp.brakes, airborne)
+	if lv & 8:
+		_touchdown(float(st.gear))
 	# Per frame (FUN_00448b20).
-	_aoa_warning(float(st.get("drag_x", 0.0)) > AOA_DRAG_X and airborne)
+	_aoa_warning(_call("aoa", [float(st.get("drag_x", 0.0)), airborne], true))
 	if inp.brakes:
 		if airborne:
 			if _speed_brake_loop == null:
@@ -317,14 +273,8 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 		_altitude_warning(low, h_ft, inp.gear_down, now, float(inp.get("pitch", 0.0)), hud_mode)
 	else:
 		_real_warning(voice, h_ft, st, inp, now)
-	_fuel_warning(float(st.get("fuel_lbs", 1.0e6)))
-	_was = {
-		"gear_down": inp.gear_down,
-		"flaps": inp.flaps,
-		"flaps_state": inp.get("flaps_state", 0),
-		"brakes": inp.brakes,
-		"airborne": airborne
-	}
+	if _call("fuel", [float(st.get("fuel_lbs", 1.0e6))]):
+		play("VOC_BBETTY", "BTY_FUEL")  # FUN_0045aa80
 	_inside = inside
 
 
@@ -344,6 +294,9 @@ func _engine_only() -> void:
 			_tail.stop()
 			engine_code = ""
 			_engine_row = {}
+			rules.engine_stop()
+			if _old != null:
+				_old.engine_code = ""
 		return
 	var inside: bool = host != null and bool(host.get("in_cockpit"))
 	_update_engine(int(st.afterburner), float(st.rpm), inside)
@@ -351,51 +304,29 @@ func _engine_only() -> void:
 
 
 func _update_engine(stage: int, rpm: float, inside: bool) -> void:
-	var code := engine_code
-	if stage < 1:
-		if rpm != _engine_last:
-			code = "SFX_LANDING"
-			if rpm > 0.0:
-				engine_pitch = (rpm + PITCH_INTR_SHIFT) * PITCH_INTR_PERCENT + 1.0
-				code = "SFX_START_ENGINE"
-			_engine_last = rpm
-		if rpm <= 0.0:
-			code = "SFX_LANDING"
-	elif stage == 1:
-		code = "SFX_DRY_THRUST"
-		if _engine_last != AB1_PITCH:
-			engine_pitch = AB1_PITCH
-			_engine_last = AB1_PITCH
-	elif stage == 2:
-		code = "SFX_AFTERBURNER_THRUST"
-		if _engine_last != AB2_PITCH:
-			engine_pitch = AB2_PITCH
-			_engine_last = AB2_PITCH
-	var core: bool = Settings.core_sound_real() and code == "SFX_START_ENGINE"
-	if core:
-		engine_pitch = _dry_pitch(rpm)
-	var real: bool = Settings.ab_sound_real()
-	var was_ab: bool = engine_code in AB_CODES
-	var is_ab: bool = code in AB_CODES
-	if real and is_ab:
-		engine_pitch = 1.0
-	if real and was_ab and is_ab:
+	var dt := get_process_delta_time()
+	var playing := (1 if _engine.playing else 0) | (2 if _tail.playing else 0)
+	var core := Settings.core_sound_real()
+	var real := Settings.ab_sound_real()
+	var at := _tail.get_playback_position() if _tail.playing else 0.0
+	var out: int = _call("engine", [stage, rpm, core, real, playing, dt])
+	var code: String = rules.code()
+	engine_pitch = rules.pitch()
+	if _old != null:
+		_old.same("engine code", code, _old.engine_code)
+		_old.same("engine pitch", engine_pitch, _old.engine_pitch)
+		_old.same("engine gain", rules.gain(), _old._gain)
+	if out & 1:
 		# Stage 1 <-> 2: the same burner, no restart.
 		engine_code = code
 		_engine_row = table.row(code)
-	elif code != engine_code:
-		var at := 0.0
-		_rise_db = AB_FLOOR_DB
-		if real and is_ab and _tail.playing and _tail_ab:
-			# Re-lit while the cut's tail fades: the burner goes on from where the tail is, at its level.
-			at = _tail.get_playback_position()
-			_rise_db = clampf(linear_to_db(maxf(_tail_level(), 0.0001)), AB_FLOOR_DB, 0.0)
-		if real and was_ab != is_ab and _engine.playing:
-			_start_tail(AB_CUT if was_ab else AB_RISE)
-		_rise = 0.0 if real and is_ab else -1.0
-		if _rise == 0.0:
+	elif out & 2:
+		if out & 8:
+			_start_tail()
+		if out & 16:
 			play("SFX_AB_LIGHT")
-		# A new code stops the slot's sound and starts the new one (FUN_004c42a0 + FUN_004c4ea0).
+		# A new code stops the slot's sound and starts the new one (FUN_004c42a0 + FUN_004c4ea0); re-lit while the
+		# cut's tail fades, the burner goes on from where the tail is.
 		engine_code = code
 		_engine.stop()
 		_engine_row = table.row(code)
@@ -405,52 +336,38 @@ func _update_engine(stage: int, rpm: float, inside: bool) -> void:
 			# SFX_LANDING (engine off) is landing.wav, 86 samples of near-silence; looped that short it
 			# becomes an audible tone here, so it is not played (silence, as intended; docs/deviations.md).
 			if code != "SFX_LANDING":
-				_engine.play(at)
+				_engine.play(at if out & 4 else 0.0)
 			played.append(code + "/None")
 	_engine.pitch_scale = engine_pitch
-	var gain := _dry_gain(rpm) if core else 1.0
-	var dt := get_process_delta_time()
-	if _rise >= 0.0:
-		var k := smoothstep(0.0, AB_RISE, _rise)
-		gain = db_to_linear(_rise_db * (1.0 - k))
-		_rise = _rise + dt if k < 1.0 else -1.0
-	_gain = gain
-	_engine.set_meta("base_volume", _row_volume(_engine_row, inside) * gain)
+	_engine.set_meta("base_volume", _row_volume(_engine_row, inside) * rules.gain())
 	if _tail.playing:
-		if _tail_fade[0] >= _tail_fade[1]:
+		var l: float = _call("tail", [dt])
+		if l < 0.0:
 			_tail.stop()
 		else:
-			_tail.set_meta("base_volume", _row_volume(_tail_row, inside) * _tail_level())
-			_tail_fade[0] += dt
+			_tail.set_meta("base_volume", _row_volume(_tail_row, inside) * l)
 
 
-## Modern IAF's dry loop by the RPM (fraction): its own pitch at idle, DRY_MIL_PITCH at military, the RPM's share
-## of idle below it.
-static func _dry_pitch(rpm: float) -> float:
-	if rpm < DRY_IDLE_RPM:
-		return maxf(rpm / DRY_IDLE_RPM, DRY_MIN_PITCH)
-	return lerpf(1.0, DRY_MIL_PITCH, minf((rpm - DRY_IDLE_RPM) / (1.0 - DRY_IDLE_RPM), 1.0))
-
-
-## Modern IAF's dry loop gain: DRY_IDLE_DB at idle, 1 at military, falling as RPM^1.5 below idle.
-static func _dry_gain(rpm: float) -> float:
-	var k := clampf((rpm - DRY_IDLE_RPM) / (1.0 - DRY_IDLE_RPM), 0.0, 1.0)
-	var g := db_to_linear(DRY_IDLE_DB * (1.0 - k))
-	return g * pow(clampf(rpm / DRY_IDLE_RPM, 0.0, 1.0), 1.5) if rpm < DRY_IDLE_RPM else g
+## A rule of IafFlightSounds (`rules`) called with `args`; with IAF_AI_CHECK=1 the old GDScript one beside it on the
+## same inputs (`stateless`: a static one), counted as rule "sound".
+func _call(rule: String, args: Array, stateless := false) -> Variant:
+	var got = (
+		rules.callv(rule, args) if not stateless else ClassDB.class_call_static.callv(["IafFlightSounds", rule] + args)
+	)
+	if _old != null:
+		_old.same(rule, got, _old.callv(rule, args))
+	return got
 
 
 ## The JFS whine (Modern IAF): spools up while the start runs below JFS_OFF_RPM, winds down after; pitch 0.5 → 1.
 ## The light-off (the start's "accel" phase begins): the low thump.
 func _jfs_update(phase: String, rpm: float) -> void:
-	if phase == "accel" and _start_phase != "accel":
+	if _call("jfs_light", [phase]):
 		var p := play("SFX_AB_LIGHT")
 		if p != null:
 			p.set_meta("base_volume", float(p.get_meta("base_volume")) * db_to_linear(LIGHT_OFF_DB))
-	_start_phase = phase
-	var dt := get_process_delta_time()
-	var on: bool = phase in JFS_PHASES and rpm < JFS_OFF_RPM
-	_jfs_spin = clampf(_jfs_spin + (dt / JFS_SPOOL if on else -dt / JFS_STOP), 0.0, 1.0)
-	if _jfs_spin <= 0.0:
+	var spin: float = _call("jfs", [phase, rpm, get_process_delta_time()])
+	if spin <= 0.0:
 		if _jfs != null:
 			_stop(_jfs)
 			_jfs = null
@@ -459,13 +376,14 @@ func _jfs_update(phase: String, rpm: float) -> void:
 		_jfs = play("SFX_JFS")
 		if _jfs == null:
 			return
-	_jfs.pitch_scale = 0.5 + 0.5 * _jfs_spin
-	_jfs.set_meta("base_volume", _row_volume(table.row("SFX_JFS"), _inside) * smoothstep(0.0, 1.0, _jfs_spin))
+	_jfs.pitch_scale = 0.5 + 0.5 * spin
+	_jfs.set_meta("base_volume", _row_volume(table.row("SFX_JFS"), _inside) * smoothstep(0.0, 1.0, spin))
 
 
 ## The wind over the canopy (Modern IAF): the SFX_WIND loop, its amplitude as the dynamic pressure, at most the row's.
 func _wind_update(kcas: float, inside: bool) -> void:
-	if kcas < WIND_MIN_KT:
+	var share: float = _call("wind", [kcas], true)
+	if share < 0.0:
 		if _wind != null:
 			_stop(_wind)
 			_wind = null
@@ -474,25 +392,18 @@ func _wind_update(kcas: float, inside: bool) -> void:
 		_wind = play("SFX_WIND")
 		if _wind == null:
 			return
-	var vol := _row_volume(table.row("SFX_WIND"), inside) * minf(pow(kcas / WIND_KT, 2.0), 1.0)
+	var vol := _row_volume(table.row("SFX_WIND"), inside) * share
 	_wind.set_meta("base_volume", vol)
 	_wind.volume_db = linear_to_db(maxf(vol, 0.0001))
 
 
-## The tail's gain now: its start gain under a raised-cosine fade.
-func _tail_level() -> float:
-	return _tail_gain * 0.5 * (1.0 + cos(PI * minf(_tail_fade[0] / _tail_fade[1], 1.0)))
-
-
-## The loop playing goes on on the tail player from where it is and at its level, fading out over `fade` s.
-func _start_tail(fade: float) -> void:
+## The loop playing goes on on the tail player from where it is and at its level, fading out (IafFlightSounds holds
+## the fade).
+func _start_tail() -> void:
 	_tail.stream = _engine.stream
 	_tail.pitch_scale = _engine.pitch_scale
 	_tail_row = _engine_row
-	_tail_ab = engine_code in AB_CODES
-	_tail_gain = _gain
-	_tail_fade = [0.0, fade]
-	_tail.set_meta("base_volume", _row_volume(_tail_row, _inside) * _tail_gain)
+	_tail.set_meta("base_volume", _row_volume(_tail_row, _inside) * rules.tail_level())
 	_tail.play(_engine.get_playback_position())
 
 
@@ -522,30 +433,16 @@ func _aoa_warning(on: bool) -> void:
 		_aoa_loop = null
 
 
-## FUN_0044fe30: `low` (below 100 ft above the terrain; ours: the MiG-29's radar altimeter danger height with
-## Better radar_alt) with the gear handle up, Betty "altitude" at once and every 4 s (only on jets with Betty).
-## Otherwise, diving in an air-to-ground HUD mode (pull_up), Betty "pull up" at once and every 4 s: the timer
-## starts only with the gear handle up on a jet with Betty, and runs until the dive or the mode ends.
+## FUN_0044fe30 (IafFlightSounds.altitude): `low` (below 100 ft above the terrain; ours: the MiG-29's radar altimeter
+## danger height with Better radar_alt) with the gear handle up, Betty "altitude" at once and every 4 s (only on jets
+## with Betty). Otherwise, diving in an air-to-ground HUD mode (pull_up), Betty "pull up" at once and every 4 s.
 func _altitude_warning(low: bool, h_ft: float, gear_down: bool, now: float, pitch: float, mode: int) -> void:
-	if low and not gear_down:
-		_pull_timer = -1.0
-		if betty and _alt_timer < 0.0:
-			_alt_timer = now
-		_alt_timer = _betty_tick(_alt_timer, "BTY_ALT", now)
-		return
-	_alt_timer = -1.0
-	if not pull_up(h_ft, gear_down, pitch, mode):
-		_pull_timer = -1.0
-		return
-	if betty and not gear_down and _pull_timer < 0.0:
-		_pull_timer = now
-	_pull_timer = _betty_tick(_pull_timer, "BTY_PULL_UP", now)
+	_betty(_call("altitude", [low, h_ft, gear_down, now, pitch, mode]))
 
 
 ## The Real HUD's dive and height calls (REAL_VOICE): "Altitude" (F-16) every 4 s while CARA ALOW holds, "Pull up"
 ## once when the GAAF advisory starts (the aural message plays to its end and comes again on the next advisory).
 func _real_warning(voice: String, h_ft: float, st: Dictionary, inp: Dictionary, now: float) -> void:
-	_pull_timer = -1.0
 	var vs := float(st.get("vs_fpm", 0.0))
 	# The ALOW height: the DED's ALOW page in Modern IAF (cockpit.gd ufc), gaaf.rs's 300 ft otherwise.
 	var ck = host.get("cockpit") if host != null else null
@@ -553,14 +450,7 @@ func _real_warning(voice: String, h_ft: float, st: Dictionary, inp: Dictionary, 
 	# The CARA's height only with its RDR ALT switch on (cockpit.up; always on in the original game): off, neither
 	# voice speaks, as the HUD's R row and break X go (hud.gd).
 	var cara = h_ft if ck == null or ck.up("rdr_alt") else null
-	if voice == "f16" and ClassDB.class_call_static("IafRealHud", "alow", cara, vs, inp.gear_down, alow):
-		if _alt_timer < 0.0:
-			_alt_timer = now
-		if not _alt_reset:
-			_alt_timer = _betty_tick(_alt_timer, "BTY_ALT", now)
-	else:
-		_alt_timer = -1.0
-		_alt_reset = false
+	var low: bool = voice == "f16" and ClassDB.class_call_static("IafRealHud", "alow", cara, vs, inp.gear_down, alow)
 	var g: bool = (
 		voice != ""
 		and not gcas_off
@@ -576,53 +466,51 @@ func _real_warning(voice: String, h_ft: float, st: Dictionary, inp: Dictionary, 
 			int(inp.get("hud_mode", 0)) in [4, 5, 6, 7]
 		)
 	)
-	if g and not _gaaf_on:
+	var out: int = _call("real_warning", [low, g, now])
+	if out & 1:
+		play("VOC_BBETTY", "BTY_ALT")
+	if out & 2:
 		play("VOC_BBETTY", "BTY_PULL_UP")
-	_gaaf_on = g
+
+
+## The Betty calls due (IafFlightSounds bits: 1 "altitude", 2 "pull up"; MCockpitSoundEvent, vtbl 0x600ce8).
+func _betty(out: int) -> void:
+	if out & 1:
+		play("VOC_BBETTY", "BTY_ALT")
+	if out & 2:
+		play("VOC_BBETTY", "BTY_PULL_UP")
 
 
 ## The F-16 ICP's WARN RESET (terrain_view.gd command 252): the repeating "Altitude" stops until its condition comes
 ## again (T.O. GR1F-16CJ-1 page 1-145: WARN RESET resets the voice warnings for subsequent activation).
 func warn_reset() -> void:
-	_alt_reset = _alt_timer >= 0.0
+	rules.warn_reset()
+	if _old != null:
+		_old.warn_reset()
 
 
-## MCockpitSoundEvent (vtbl 0x600ce8): plays the Betty call when its time `t` has come; returns the next time.
-func _betty_tick(t: float, sub: String, now: float) -> float:
-	if t >= 0.0 and now >= t:
-		play("VOC_BBETTY", sub)
-		t += BETTY_PERIOD
-		if t <= now:
-			t = now + BETTY_PERIOD
-	return t
+## The Real "Altitude" call's timer (< 0 off) and its WARN RESET, set (tests).
+func set_alt(timer: float, reset: bool) -> void:
+	rules.set_alt(timer, reset)
+	if _old != null:
+		_old._alt_timer = timer
+		_old._alt_reset = reset
 
 
-## FUN_0044fe30's pull-up rule (also the HUD break X, S+0x1024): outside the "altitude" case (below
-## 100 ft with the gear handle up), the nose below the horizon (0x600ae0 = 0) by more than h_ft·0.01
-## degrees in HUD mode 4 (A-G gun), 5 or 6 (bombs). The gear handle does not matter here.
+## FUN_0044fe30's pull-up rule (also the HUD break X, S+0x1024; IafFlightSounds.pull_up): outside the "altitude" case
+## (below 100 ft with the gear handle up), the nose below the horizon by more than h_ft·0.01 degrees in HUD mode 4
+## (A-G gun), 5 or 6 (bombs). The gear handle does not matter here.
 static func pull_up(h_ft: float, gear_down: bool, pitch_deg: float, hud_mode: int) -> bool:
-	if h_ft < ALT_WARN_FT and not gear_down:
-		return false
-	return hud_mode in [4, 5, 6] and pitch_deg < 0.0 and -pitch_deg > h_ft * PULL_UP_DEG_PER_FT
-
-
-## FUN_0045aa80 (every fuel update): Betty "fuel" once between 1000 and 500 lb, and once below 500.
-func _fuel_warning(lbs: float) -> void:
-	if lbs < FUEL_LOW_LB and lbs > FUEL_VERY_LOW_LB and _fuel_flags[0]:
-		play("VOC_BBETTY", "BTY_FUEL")
-		_fuel_flags[0] = false
-	if lbs < FUEL_VERY_LOW_LB and _fuel_flags[1]:
-		play("VOC_BBETTY", "BTY_FUEL")
-		_fuel_flags[0] = false
-		_fuel_flags[1] = false
+	return IafFlightSounds.pull_up(h_ft, gear_down, pitch_deg, hud_mode)
 
 
 ## FUN_005bb9f0 @5bbd1e: touchdown with the landing check passed (a failed one is a crash). Gear
 ## fully down: SFX_TOUCHDOWN; belly: SFX_SCREECH only on a runway.
 func _touchdown(gear: float) -> void:
-	if absf(gear) < GEAR_DOWN_EPS:
+	var t: int = _call("touchdown", [gear, on_runway], true)
+	if t == 1:
 		play("SFX_TOUCHDOWN")
-	elif on_runway:
+	elif t == 2:
 		play("SFX_SCREECH")
 
 
@@ -641,8 +529,9 @@ func _crash() -> void:
 	_aoa_loop = null
 	_jfs = null
 	_wind = null
-	_alt_timer = -1.0
-	_pull_timer = -1.0
+	rules.crash()
+	if _old != null:
+		_old.crash()
 	play("SFX_AIRCRAFT_EXPLODED")
 
 

@@ -66,7 +66,7 @@ func run() -> void:
 			check(ui.band_texts().any(func(t): return "tower" in t), "he → en: the band back in English")
 		if band.size() >= 2:
 			var radio: Node = tv.radio
-			var missing: Array = radio.particles.keys().filter(func(k): return not radio.particles_he.has(k))
+			var missing := Array(radio.phrases.missing_hebrew())
 			check(missing.is_empty(), "he: every phrase particle has its Hebrew text (%s)" % [missing])
 			var rx := RegEx.create_from_string("[A-Za-z]+")
 			for line in band:

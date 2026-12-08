@@ -5,12 +5,15 @@
 //! class, collision radius, type, radar cross-section, half span, player flag, pilot, node, visible, state, side, size,
 //! and the place (world, alt, lift, vel, heading, jam). Between those reads the writers push each unit's place
 //! (`moved`: drones, convoys, sites, the Eitam, the tanker, paths, falls; `IafBallistic.step_all` from Rust), so a
-//! refresh reads no record but the player's side. The AI jets push their afterburner and jammer too (`flown`).
+//! refresh reads no record but the player's side. The AI jets push their afterburner and jammer too (`flown`),
+//! and their stores their loaded external stations (`stored`). The flight's AI takes its bandits from it (`bandits`,
+//! `IafAi.set_bandits_from`).
 
 use crate::world::{Keys, rcs, vec3};
 use godot::prelude::*;
 use iaf_avionics::radar::Unit;
 use iaf_avionics::rwr::Emitter;
+use iaf_flight::airframe::{self, Rcs};
 use std::collections::HashMap;
 
 /// One entity: its record, what is kept between serials, and its unit as last read or pushed.
@@ -32,7 +35,39 @@ struct Rec {
     rwr_type: i64,
     size: f64,
     node: Variant,
+    /// The record has its own `rcs` (else its definition's answers, `bandits`).
+    has_rcs: bool,
     unit: Unit,
+}
+
+/// One bandit as ai_flights.gd `_bandits` made it: its id, scene position, velocity and nose, jammer's share,
+/// cross-section (None: an untreated fighter's), bays open and loaded external stations.
+pub struct BanditIn {
+    pub id: u32,
+    pub pos: Vector3,
+    pub vel: Vector3,
+    pub nose: Vector3,
+    pub jam: f64,
+    pub rcs: Option<Rcs>,
+    pub bays: bool,
+    pub stores: u32,
+}
+
+/// Godot's `Vector3.normalized()` (f32: divided by the length; zero stays zero).
+fn normalized(v: Vector3) -> Vector3 {
+    let l = (v.x * v.x + v.y * v.y + v.z * v.z).sqrt();
+    if l == 0.0 { Vector3::ZERO } else { Vector3::new(v.x / l, v.y / l, v.z / l) }
+}
+
+/// terrain_view.gd `world_to_scene` in GDScript's float math.
+fn to_scene(w: Vector3, o: Vector2) -> Vector3 {
+    let (x, y) = (f64::from(w.x) - f64::from(o.x), f64::from(w.y) - f64::from(o.y));
+    Vector3::new(x as f32, w.z, (-y) as f32)
+}
+
+/// Terrain.dir_to_scene.
+fn dir_to_scene(w: Vector3) -> Vector3 {
+    Vector3::new(w.x, w.z, -w.y)
 }
 
 impl Rec {
@@ -54,6 +89,15 @@ pub struct IafEntities {
     own_side: Option<i64>,
     /// The mission runtime (`attach`): readers between refreshes (the RWR, I-mode) catch up with its serial.
     runtime: Option<Gd<Object>>,
+    /// The AI jets' loaded external stations by key (`stored`), kept across reads.
+    stores: HashMap<String, u32>,
+    /// The bandits' ids by key (from 1, never reused) and each id's record (`bandit_id`, `bandit_ent`).
+    bandit_ids: HashMap<String, u32>,
+    bandit_ents: Vec<VarDictionary>,
+    /// The Extras switches the definitions are read with (Settings `f16_variant`, `f15_variant`) and each type's
+    /// cross-section read with them.
+    variants: (String, String),
+    type_rcs: HashMap<i64, Option<Rcs>>,
 }
 
 /// The records' keys (`K` indexes).
@@ -142,6 +186,7 @@ impl IafEntities {
                     lift: k.num(&e, 7).unwrap_or(0.0),
                     rwr_type: k.num(&e, 15).map_or(0, |x| x as i64),
                     size: k.num(&e, 17).unwrap_or(0.0),
+                    has_rcs: e.contains_key(NAMES[18]),
                     node,
                     unit,
                     ent: e,
@@ -172,6 +217,81 @@ impl IafEntities {
         r.vel = vel;
         r.unit.heading = heading;
         r.place();
+    }
+
+    /// The id of the bandit `key` (`ent` its record), given at its first ask.
+    fn id_of(&mut self, key: &str, ent: &VarDictionary) -> u32 {
+        if let Some(&id) = self.bandit_ids.get(key) {
+            return id;
+        }
+        self.bandit_ents.push(ent.clone());
+        let id = self.bandit_ents.len() as u32;
+        self.bandit_ids.insert(key.to_string(), id);
+        id
+    }
+
+    /// The definition's cross-section of a jet of type `t` (Settings.airframe(t).rcs), read once a type.
+    fn rcs_of_type(&mut self, t: i64) -> Option<Rcs> {
+        let (f16, f15) = (&self.variants.0, &self.variants.1);
+        *self.type_rcs.entry(t).or_insert_with(|| {
+            let id = airframe::id_for(t, airframe::Switches { f16, f15 })?;
+            airframe::get(id)?.rcs
+        })
+    }
+
+    /// ai_flights.gd `_bandits`: the jets hostile to `side` (not of it), alive (state under 3), not out of the fight
+    /// (`out`): the player (`player`: {pos, vel (world), rcs, bays, stores, jam}, given by the caller) and the shown
+    /// aircraft (classes 0x1c, 3, 2, 1 with a node), in the records' order, each in the scene frame of `origin`.
+    pub fn bandit_list(&mut self, side: i64, player: &VarDictionary, origin: Vector2) -> Vec<BanditIn> {
+        self.sync();
+        let k = Keys::new(["state", "out", "node", "jam"]);
+        let p = Keys::new(["pos", "vel", "rcs", "bays", "stores", "jam"]);
+        let mut picked = Vec::new();
+        for (i, r) in self.recs.iter().enumerate() {
+            let state = k.num(&r.ent, 0).unwrap_or(0.0);
+            let air = matches!(r.unit.class, 0x1c | 3 | 2 | 1) && k.get(&r.ent, 2).booleanize();
+            if r.side == side || state >= 3.0 || !(r.player || air) || k.get(&r.ent, 1).booleanize() {
+                continue;
+            }
+            picked.push(i);
+        }
+        let mut out = Vec::with_capacity(picked.len());
+        for i in picked {
+            let (key, ent) = (self.recs[i].unit.key.clone(), self.recs[i].ent.clone());
+            let id = self.id_of(&key, &ent);
+            let r = &self.recs[i];
+            let (world, vel, rcs_v, bays, stores, jam);
+            if r.player {
+                world = p.get(player, 0).try_to::<Vector3>().unwrap_or_default();
+                vel = p.get(player, 1).try_to::<Vector3>().unwrap_or_default();
+                rcs_v = rcs(player, "rcs");
+                bays = p.get(player, 3).try_to().unwrap_or(false);
+                stores = p.num(player, 4).unwrap_or(0.0).max(0.0) as u32;
+                jam = p.num(player, 5).unwrap_or(0.0);
+            } else {
+                world = crate::world::vector3(r.unit.pos);
+                vel = r.vel.try_to::<Vector3>().unwrap_or_default();
+                rcs_v = if r.has_rcs { r.unit.rcs } else { None };
+                bays = false;
+                stores = self.stores.get(&key).copied().unwrap_or(0);
+                jam = k.num(&r.ent, 3).unwrap_or(0.0);
+            }
+            let (has_rcs, t) = (r.player || r.has_rcs, r.unit.type_code);
+            let rcs_v = if has_rcs { rcs_v } else { self.rcs_of_type(t) };
+            let l = (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z).sqrt();
+            let nose = if l > 1.0 { normalized(vel) } else { Vector3::new(0.0, 1.0, 0.0) };
+            out.push(BanditIn {
+                id,
+                pos: to_scene(world, origin),
+                vel: dir_to_scene(vel),
+                nose: dir_to_scene(nose),
+                jam,
+                rcs: rcs_v,
+                bays,
+                stores,
+            });
+        }
+        out
     }
 
     /// The RWR's emitter `key` (player_weapons.gd `_rwr_unit`): Some(None) gone, None the player's own entity (its
@@ -232,6 +352,65 @@ impl IafEntities {
         let r = &mut self.recs[i];
         r.afterburner = afterburner(&state.to_variant());
         r.unit.jam = jam;
+    }
+
+    /// An AI jet's loaded external stations `n` (stores.gd `external`, its `on_change` bound to the jet's `key`).
+    #[func]
+    fn stored(&mut self, n: i64, key: GString) {
+        self.stores.insert(key.to_string(), n.max(0) as u32);
+    }
+
+    /// The Extras switches a record without its own `rcs` reads its definition with (Settings `f16_variant`,
+    /// `f15_variant`).
+    #[func]
+    fn set_variants(&mut self, f16: GString, f15: GString) {
+        let v = (f16.to_string(), f15.to_string());
+        if v != self.variants {
+            self.variants = v;
+            self.type_rcs.clear();
+        }
+    }
+
+    /// The bandit id of the entity `ent` (from 1, never reused), given at its first ask (ai_flights.gd `_bandit_id`).
+    #[func]
+    fn bandit_id(&mut self, ent: VarDictionary) -> i64 {
+        let key = ent.get_or_nil("key").to_string();
+        self.id_of(&key, &ent).into()
+    }
+
+    /// Whether the entity `key` has a bandit id.
+    #[func]
+    fn has_bandit(&self, key: GString) -> bool {
+        self.bandit_ids.contains_key(&key.to_string())
+    }
+
+    /// The record of the bandit `id`, {} for none.
+    #[func]
+    fn bandit_ent(&self, id: i64) -> VarDictionary {
+        usize::try_from(id - 1).ok().and_then(|i| self.bandit_ents.get(i)).cloned().unwrap_or_default()
+    }
+
+    /// `bandit_list` as ai_flights.gd `_bandits` gave it: [{id, pos, vel, nose (scene), jam, rcs, bays, stores}] (the
+    /// tests', and the oracle's; the flight's AI takes the list through `IafAi.set_bandits_from`).
+    #[func]
+    fn bandits(&mut self, side: i64, player: VarDictionary, origin: Vector2) -> VarArray {
+        self.bandit_list(side, &player, origin)
+            .into_iter()
+            .map(|b| {
+                let rcs = b.rcs.map_or(Variant::nil(), |r| {
+                    vdict! {
+                        "front_m2" => r.front_m2, "side_m2" => r.side_m2, "rear_m2" => r.rear_m2,
+                        "bays_open_m2" => r.bays_open_m2, "store_m2" => r.store_m2,
+                    }
+                    .to_variant()
+                });
+                vdict! {
+                    "id" => b.id, "pos" => b.pos, "vel" => b.vel, "nose" => b.nose, "jam" => b.jam, "rcs" => &rcs,
+                    "bays" => b.bays, "stores" => b.stores,
+                }
+                .to_variant()
+            })
+            .collect()
     }
 
     /// The weapons' unit list (player_weapons.gd `_units`) as of the last refresh: every shown entity other than the

@@ -49,6 +49,17 @@ impl IafFx {
         Vector3::new(d as f32, db as f32, cut as f32)
     }
 
+    /// The afterburner flame's triangles (iaf_flight::flame::afterburner, FUN_004121e0): [vertices, UVs]; empty
+    /// when unlit. `u0` holds each cone's texture offset.
+    #[func]
+    fn afterburner(nozzle: Vector3, radius: f64, scale: f64, level: i64, j: f64, u0: PackedFloat64Array) -> VarArray {
+        let u = [u0.get(0).unwrap_or_default(), u0.get(1).unwrap_or_default()];
+        let (v, uv) = iaf_flight::flame::afterburner([nozzle.x, nozzle.y, nozzle.z], radius, scale, level, j, u);
+        let v: PackedVector3Array = v.iter().map(|p| Vector3::new(p[0], p[1], p[2])).collect();
+        let uv: PackedVector2Array = uv.iter().map(|p| Vector2::new(p[0], p[1])).collect();
+        varray![&v, &uv]
+    }
+
     /// A motor's flame by its diameter (m): (plume length, plume width, glow diameter) m.
     #[func]
     fn flame(diameter: f64) -> Vector3 {

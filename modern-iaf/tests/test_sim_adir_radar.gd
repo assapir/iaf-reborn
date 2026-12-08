@@ -156,7 +156,7 @@ func _search() -> void:
 	_tap(KEY_SLASH)
 	await fly(tv, 0.5)
 	check(int(w.radar.mode) == w.radar.STT, "/ again: STT (%d)" % w.radar.mode)
-	c.hud.real_hud()
+	c.hud.real_hud_prims()
 	var t: Dictionary = c.hud._real_in.get("target", {})
 	check(t.get("ident") == "hostile", "the helmet's lock carries its combat ID (%s)" % [t.get("ident")])
 	await _show("SRCH")
@@ -223,7 +223,7 @@ func _twd() -> void:
 		tm.size() == 1 and String(tm[0]).begins_with("AAM "), "TWD: the MAW's M with its class and seconds (%s)" % [tm]
 	)
 	check(not c.ews.symbols.any(func(x): return x.launch), "TWD: no launch circle for an infrared missile")
-	c.hud.real_hud()
+	c.hud.real_hud_prims()
 	check(c.hud._real_in.get("maw", []).size() == 1, "the helmet has the MAW's warning")
 	w.rwr.missile_end(key, {"id": 9101, "m": m})
 	w.ews.link_power(true)
@@ -284,7 +284,7 @@ func _gcas() -> void:
 		var st: Dictionary = tv.flight.state()
 		tv.scripted_stick = Vector2(0.0, clampf((-45.0 - float(st.pitch)) * 0.05, -0.4, 0.5))
 		await process_frame
-		var fr: Dictionary = c.hud.real_hud()
+		var fr: Dictionary = c.hud.real_hud_prims()
 		var agl = c.hud._real_in.get("agl_ft")
 		if agl != null:
 			low = minf(low, float(agl))

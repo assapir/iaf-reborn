@@ -73,7 +73,7 @@ The install lacks:
   the voice and its licence.
 - any runway letter. Ours: in World scale Real the tower adds the real main runway's letter after its number
   ("runway 25 left"): the particles `RWY_L` / `RWY_R` / `RWY_C` ("left", "right", "center"), our clips
-  `rwyl` / `rwyr` / `rwyc.wav` in the same folder, made by the same tool (`radio.gd` `LETTERS`).
+  `rwyl` / `rwyr` / `rwyc.wav` in the same folder, made by the same tool (`phrases.rs` `LETTERS`).
 
 **Subtitle**: the callers push the text with `FUN_0044a060` (the console, mission-runtime.md §3.3).
 
@@ -366,7 +366,13 @@ a time (kept quirk).
 ## 5. Port (`shared/audio/radio.gd`)
 - `Radio.expand()` / `say()`: the phrase engine from the two .trx files; the parts queue on the phrase channel
   (`flight_sounds.gd` channel 101, speech bus); the text goes to the subtitle console (`terrain_view._on_subtitle`).
-- Tower: §2 literally (bases from iaf.ibx, the two zones as sphere chains, the timer on the flight's sim time).
+  The tables, their parsing, the expansion, the joined clips, the kidon callsigns and the wind's words are
+  `iaf_avionics::phrases` (`IafPhrases`); `radio.gd` reads the files and passes the text, the language and the sound
+  table's `has_clip`.
+- Tower: §2 literally (bases from iaf.ibx, the two zones as sphere chains, the timer on the flight's sim time). The
+  base in range, the zones, the alignment, the nearest hangar and the message codes of the ground, the approach and
+  the requests are `iaf_avionics::phrases` in GDScript's float math (f32 vectors); `radio.gd` keeps the state, the
+  timers and the world's reads (the units in a zone, the player's place).
 - Wingman commands: §3 on the AI wingman's brain (`brain.gd` `wingman_command` / `target`); NEGATIVE after 3 s.
 - Waypoint reports: the player's (`controls/autopilot.gd` sequencing) and the AI's (`ai_flights.gd`, the autopilot's
   waypoint index moving on) at +3 s; the ejection's "<callsign> ejected" uses EJECTED_PHRASE.

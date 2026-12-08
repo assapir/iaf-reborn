@@ -147,7 +147,7 @@ func run() -> void:
 		st.heading = 0.0
 		st.roll = 0.0
 		hud._real_frame = -1
-		hud.real_hud()
+		hud.real_hud_prims()
 		var hz_at: Vector2 = hud.global_position + hud._c + Vector2(hud._real_in.horizon) * hud._s
 		var cm: Camera3D = hud.camera
 		var true_y := cm.unproject_position(cm.global_position + Vector3(0, 0, -1) * 100000.0).y

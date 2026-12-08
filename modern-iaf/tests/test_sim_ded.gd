@@ -48,7 +48,7 @@ func ded() -> Array:
 
 func hud_texts() -> Array:
 	c.hud._real_frame = -1
-	var r: Dictionary = c.hud.real_hud()
+	var r: Dictionary = c.hud.real_hud_prims()
 	return r.get("outer", []).filter(func(p): return p.k == "text").map(func(p): return String(p.text))
 
 

@@ -58,8 +58,10 @@ var _ladder_labels := []
 ## The gun pipper of this frame ({p (HUD px), arc (range arc angle, 0 none)} or {}): the sprite is only clipped to
 ## the screen (FUN_0052da80), so it is drawn by `outer`.
 var _pipper_at := {}
-## The Real HUD (IafRealHud) and its primitives of this frame ({field, outer}, {} with the original HUD).
+## The Real HUD (IafRealHud) and its primitives of this frame ({field, outer} packed, IafRealHud.frame_packed; {} with
+## the original HUD). With IAF_AI_CHECK=1 a second one runs IafRealHud.frame on the same input, compared as rule "hud".
 var _real_hud = null
+var _real_old = null
 var _real := {}
 var _real_frame := -1
 ## The input of this frame's Real HUD (its named points: fpm, gun_cross, target.at, weapons.pipper …; the guide shots'
@@ -649,7 +651,7 @@ func real_hud() -> Dictionary:
 	if cockpit.dash() and not helmet:
 		# The MiG-23ML has no helmet sight: looking aside its sight (on the glass) pans away and nothing is drawn.
 		if Settings.cockpit_folder(dir) == "mig23":
-			return {"field": [], "outer": [], "colour": null, "sight": true}
+			return {"field": _no_prims, "outer": _no_prims, "colour": null, "sight": true}
 		return {}
 	var fr := Engine.get_process_frames()
 	if fr == _real_frame:
@@ -657,6 +659,8 @@ func real_hud() -> Dictionary:
 	_real_frame = fr
 	if _real_hud == null:
 		_real_hud = ClassDB.instantiate("IafRealHud")
+		if OS.get_environment("IAF_AI_CHECK") == "1":
+			_real_old = ClassDB.instantiate("IafRealHud")
 	var st: Dictionary = cockpit.state
 	var wp: Dictionary = cockpit.weapons
 	var rd: Dictionary = cockpit.radar
@@ -847,12 +851,46 @@ func real_hud() -> Dictionary:
 			"msl_time": wp.get("msl_time")
 		}
 	}
-	_real = _real_hud.frame(_field(), _real_in)
+	_real = _real_hud.frame_packed(_field(), _real_in)
+	if _real_old != null:
+		var o: Dictionary = _real_old.frame(_field(), _real_in)
+		var got := _prims_of(_real)
+		var ok: bool = o.field == got.field and o.outer == got.outer and o.colour == got.colour and o.sight == got.sight
+		load("res://../tests/godot/ai_oracle.gd").OldModel.count("hud", ok, str(_real_in.cockpit))
 	# hud_daylight: the helmet displays (the F-35I's HMDS, the DASH) light like the HUD, in P43 at its level (no
 	# source gives the HMDS's own hue; docs/real-hud.md "Modern IAF's HUD light").
 	if _glow and _real.colour != null and not _real.sight:
 		_real.colour = p43(Settings.hud_brightness, cockpit.daylight)
 	return _real
+
+
+## The F-16 ICP's WARN RESET on the Real HUD (IafRealHud.warn_reset; terrain_view.gd command 252).
+func real_warn_reset() -> void:
+	for h in [_real_hud, _real_old]:
+		if h != null:
+			h.warn_reset()
+
+
+## One Real HUD frame of input `i` outside the drawing (tests): IafRealHud.frame's dictionaries; the oracle's twin
+## takes the same frame, so the two stay alike.
+func real_frame(field: Rect2, i: Dictionary) -> Dictionary:
+	if _real_old != null:
+		_real_old.frame(field, i)
+	return _real_hud.frame(field, i)
+
+
+## The Real HUD of this frame (real_hud) with its primitives as dictionaries (IafRealHud.prims: {k: "line", a, b},
+## {k: "circle" / "dot", c, r}, {k: "arc", c, r, from, sweep}, {k: "text", at, text, align, size}); tests, the guides.
+func real_hud_prims() -> Dictionary:
+	var r := real_hud()
+	return r if r.is_empty() else _prims_of(r)
+
+
+static func _prims_of(r: Dictionary) -> Dictionary:
+	var d := r.duplicate()
+	d.field = IafRealHud.prims(r.field)
+	d.outer = IafRealHud.prims(r.outer)
+	return d
 
 
 ## Ours: the Real HUD's MRM steering dot inside the launch circle it drew last frame (IafRealHud mrm_inside), so the
@@ -878,6 +916,8 @@ static func real_reticle(dir: String) -> bool:
 
 
 const RETICLE_PEN := 1.8
+## An empty packed layer (IafRealHud.frame_packed).
+static var _no_prims := [PackedByteArray(), PackedFloat64Array(), PackedStringArray()]
 
 
 ## The Real HUDs that draw their own ILS (the F-15's flight director, the F-15E's, the Lavi's needles;
@@ -900,45 +940,68 @@ func _hud_point(world: Vector3, far: bool) -> Variant:
 	return (camera.unproject_position(sp) - global_position - _c) / _s
 
 
-## Draws Real HUD primitives (HUD pixels from the HUD centre) on `ci`, in `colour` (null: the HUD's).
+## Draws Real HUD primitives (one packed layer of IafRealHud.frame_packed, HUD pixels from the HUD centre) on `ci`, in
+## `colour` (null: the HUD's).
 func _draw_prims(ci: CanvasItem, prims: Array, w: float, colour = null) -> void:
 	var col: Color = colour if colour != null else _hc()
 	if real_reticle(cockpit.real_hud_key()):
 		w *= RETICLE_PEN
 	if _glow:
 		_draw_halo(ci, prims, w, col)
-	for p in prims:
-		match p.k:
-			"line":
-				ci.draw_line(_pt(p.a), _pt(p.b), col, w, true)
-			"circle":
-				ci.draw_arc(_pt(p.c), float(p.r) * _s, 0, TAU, 32, col, w, true)
-			"dot":
-				ci.draw_circle(_pt(p.c), maxf(float(p.r) * _s, w), col, true, -1.0, true)
-			"arc":
-				var a0: float = float(p.from) - PI / 2.0
-				ci.draw_arc(_pt(p.c), float(p.r) * _s, a0, a0 + float(p.sweep), 24, col, w * 1.6, true)
-			"text":
-				var at: Vector2 = p.at
-				var size := float(p.get("size", 1.0))
-				if int(p.align) == 1:
-					at.x += 2.5 * size * String(p.text).length()
-				_gdi(ci, at, p.text, int(p.align) != 0, col, size)
+	var n: PackedFloat64Array = prims[1]
+	var texts: PackedStringArray = prims[2]
+	var i := 0
+	var t := 0
+	for k in prims[0] as PackedByteArray:
+		match k:
+			0:
+				ci.draw_line(_pt(Vector2(n[i], n[i + 1])), _pt(Vector2(n[i + 2], n[i + 3])), col, w, true)
+				i += 4
+			1:
+				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, 0, TAU, 32, col, w, true)
+				i += 3
+			2:
+				ci.draw_circle(_pt(Vector2(n[i], n[i + 1])), maxf(n[i + 2] * _s, w), col, true, -1.0, true)
+				i += 3
+			3:
+				var a0: float = n[i + 3] - PI / 2.0
+				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, a0, a0 + n[i + 4], 24, col, w * 1.6, true)
+				i += 5
+			4:
+				var at := Vector2(n[i], n[i + 1])
+				var size: float = n[i + 3]
+				var align := int(n[i + 2])
+				if align == 1:
+					at.x += 2.5 * size * texts[t].length()
+				_gdi(ci, at, texts[t], align != 0, col, size)
+				t += 1
+				i += 4
 
 
 ## The halo under the Real HUD's lines, circles and arcs (hud_daylight; its texts get theirs in _gdi).
 func _draw_halo(ci: CanvasItem, prims: Array, w: float, col: Color) -> void:
 	var h := _halo(col)
 	var hw := _halo_w(w)
-	for p in prims:
-		match p.k:
-			"line":
-				ci.draw_line(_pt(p.a), _pt(p.b), h, hw, true)
-			"circle":
-				ci.draw_arc(_pt(p.c), float(p.r) * _s, 0, TAU, 32, h, hw, true)
-			"arc":
-				var a0: float = float(p.from) - PI / 2.0
-				ci.draw_arc(_pt(p.c), float(p.r) * _s, a0, a0 + float(p.sweep), 24, h, _halo_w(w * 1.6), true)
+	var n: PackedFloat64Array = prims[1]
+	var i := 0
+	for k in prims[0] as PackedByteArray:
+		match k:
+			0:
+				ci.draw_line(_pt(Vector2(n[i], n[i + 1])), _pt(Vector2(n[i + 2], n[i + 3])), h, hw, true)
+				i += 4
+			1:
+				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, 0, TAU, 32, h, hw, true)
+				i += 3
+			2:
+				i += 3
+			3:
+				var a0: float = n[i + 3] - PI / 2.0
+				ci.draw_arc(
+					_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, a0, a0 + n[i + 4], 24, h, _halo_w(w * 1.6), true
+				)
+				i += 5
+			4:
+				i += 4
 
 
 # --- traced values (original pixels; tests/godot/test_hud.gd) -----------------------------------------
