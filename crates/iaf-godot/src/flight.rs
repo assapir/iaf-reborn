@@ -17,10 +17,8 @@ pub struct IafFlight {
     /// The AI's autopilot (docs/ai.md), in the FM's frame: world minus `origin`.
     ap: Option<Autopilot>,
     origin: (f64, f64),
-    /// Terrain height at a scene position (Callable(Vector3) -> float).
-    ground: Option<Callable>,
     /// `ap_set_ground_field`: the control loops' ground from the Rust height field (terrain_view.gd `scene_ground`),
-    /// this height where no node is loaded; None: `ground`'s callable.
+    /// this height where no node is loaded; None: no ground (0).
     ground_field: Option<f64>,
     /// IAF_AI_CHECK: the old callable, answered beside the field and compared (`ground_check`).
     ground_check: Option<Callable>,
@@ -866,13 +864,6 @@ impl IafFlight {
         }
     }
 
-    /// Terrain height for the control loops: Callable(Vector3 scene position) -> float.
-    #[func]
-    fn ap_set_ground(&mut self, f: Callable) {
-        self.ground = Some(f);
-        self.ground_field = None;
-    }
-
     /// Terrain height for the control loops from the Rust height field (terrain_view.gd `scene_ground`: the terrain
     /// plus the scenery's roofs and trees, under the scene position with the `ap_setup` origin), −1e9 where no node is
     /// loaded until `ap_set_ground_fallback`; `holders` the terrain instances whose nodes answer (terrain.gd
@@ -952,14 +943,13 @@ impl IafFlight {
     fn ap_step(&mut self, _now: f64) -> VarDictionary {
         let mut d = VarDictionary::new();
         let (Some(ap), Some(ac)) = (&mut self.ap, &mut self.aircraft) else { return d };
-        let ground = self.ground.clone();
         let (field, check, holders) = (self.ground_field, self.ground_check.clone(), self.ground_holders.clone());
         let origin = Vector2::new(self.origin.0 as f32, self.origin.1 as f32);
         let g = move |x: f64, y: f64| -> f32 {
             let p = Vector3::new(x as f32, 0.0, -y as f32);
             let call = |f: &Callable| f.call(&[p.to_variant()]).try_to::<f32>().unwrap_or(-1.0e9);
-            match (field, &ground) {
-                (Some(fallback), _) => {
+            match field {
+                Some(fallback) => {
                     let at = crate::heights::scene_ground(p.x, p.y, p.z, origin, holders.as_slice());
                     let h = at.unwrap_or(fallback) as f32;
                     if let Some(c) = &check {
@@ -967,8 +957,7 @@ impl IafFlight {
                     }
                     h
                 }
-                (None, Some(f)) => call(f),
-                (None, None) => 0.0,
+                None => 0.0,
             }
         };
         let o = ap.step(ac, &g);

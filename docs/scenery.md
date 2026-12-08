@@ -675,7 +675,8 @@ as in the original.
   - every Rust weapon and sensor, through `world.rs terrain()` (§2);
   - GDScript through `mission_ground` (world frame) and `scene_ground` (scene frame) in `terrain_view.gd`;
   - the player's jet, the AI jets and a derelict jet: `feed_ground` gives their flight model the terrain plus `top`;
-  - the AI autopilot's terrain watch (`ap_set_ground`, the player's autopilot too), so it climbs over towers;
+  - the AI autopilot's terrain watch (`ap_set_ground_field`: the Rust height field, the player's autopilot too), so it
+    climbs over towers;
   - the external cameras and the cockpit eye stay above roofs (`views.gd`, `_apply_view`);
   - the height warnings: the HUD's height and the radar altimeter (from the flight model's ground), Betty's "Pull up"
     and "Altitude", the F-16's GAAF and CARA ALOW calls (`flight_sounds.gd`), and the info line's height above

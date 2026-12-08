@@ -46,18 +46,8 @@ impl IafHeights {
         field.set_bounds_at(t, b.try_into().unwrap_or([0.0; 4]));
     }
 
-    /// A height node's RG8 image bytes in tree `tree`, loaded by a terrain instance.
-    #[func]
-    fn add_at(tree: i64, i: i64, j: i64, width: i64, rg8: PackedByteArray) {
-        FIELD.write().unwrap().add_at(tree.max(0) as usize, i, j, width as usize, rg8.as_slice());
-    }
-
-    #[func]
-    fn remove_at(tree: i64, i: i64, j: i64) {
-        FIELD.write().unwrap().remove_at(tree.max(0) as usize, i, j);
-    }
-
-    /// `add_at` by the terrain instance `holder` (its instance id): `at_scene` asks for the nodes of one instance.
+    /// A height node's RG8 image bytes in tree `tree`, loaded by the terrain instance `holder` (its instance id):
+    /// `at_scene` asks for the nodes of one instance.
     #[func]
     fn add_held(tree: i64, i: i64, j: i64, width: i64, rg8: PackedByteArray, holder: i64) {
         FIELD.write().unwrap().add_held(tree.max(0) as usize, i, j, width as usize, rg8.as_slice(), holder);

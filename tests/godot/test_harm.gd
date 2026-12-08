@@ -109,6 +109,7 @@ func _case(tv, name: String, shots: bool) -> void:
 	# The Shrike (590 too): nothing left in the list (the far unit hidden), it flies at the point 7 km ahead
 	# (_fireEndVec).
 	sites[1].visible = false
+	tv.runtime.unit_serial += 1  # units shown / hidden: the store (IafEntities) reads them again
 	w.select_ag()  # '[': the next AG store
 	t += 2.1
 	w.update(t)

@@ -989,7 +989,7 @@ part of the roads; the game merges the parts when it reads the block.
 `Settings.extra_theatres()` names the map when its `meta.json` is there (the sim only; the original game has none).
 `terrain.gd` makes a child terrain node for it (`extra`), which streams around its parent's focus: its roots are its
 level-6 nodes, so it loads and draws only those within the view range. A point outside the theatre's rect reads its
-height from the map (`height_at`), and `IafHeights` keeps one tree per theatre (`set_meta_at`, `add_at`): each
+height from the map (`height_at`), and `IafHeights` keeps one tree per theatre (`set_meta_at`, `add_held`): each
 answers inside its own rect. The surface types (`terraintype.dat`) cover the theatre only: east of it all is land.
 
 The frame stays UTM 36N: over Iran the grid is 2–4 % too large and turned 8–11° from true north (the campaign plan's

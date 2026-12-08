@@ -23,6 +23,7 @@ func run() -> void:
 	var le = last.node.find_child("EngineSound", true, false)
 	if le != null and pilots.size() > 2:
 		last.ent.state = 5
+		tv.runtime.unit_serial += 1  # a unit changed: the store (IafEntities) reads it again
 		await frames(2)
 		check(le.engine_code == "", "destroyed: the engine stops")
 
