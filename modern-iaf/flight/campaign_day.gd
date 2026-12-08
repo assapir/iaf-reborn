@@ -1,0 +1,114 @@
+# A campaign day's flight (modern-iaf/docs/campaign-plan.md §7.3, §7.4): a child of sim_flight.gd on a mission with
+# `sim.campaign` (the picked flight's mission, IafCampaign.mission). The range node (range.gd, `sim.range`) places
+# the target's area, each unit with its campaign id. Every TICK_S this node gives Rust the flight's facts
+# (IafCampaign.ended: the jet landed and stopped, or lost); at the end it hands Rust what the flight did (each placed
+# unit's parts lost, the flight's jets), which resolves the day into the war (IafCampaign.flown), logs the sortie
+# with its debrief record and ends the flight into the debrief. Leaving from the pause menu before then writes
+# nothing: a quit is not flown, and the day stays open.
+extends Node
+
+## The facts' step, s of the runtime's clock.
+const TICK_S := 1.0
+
+var host: Node  # terrain_view.gd
+## The day (sim.campaign: id, day, task).
+var spec := {}
+var plane := ""
+## Where the war and the sortie are kept (tests: a temporary database); "" the pilot's.
+var db := ""
+var sortie := 0
+## IafCampaign.flown's answer once ended ({results, debrief}), {} before.
+var result := {}
+var _airborne := false
+var _next := 0.0
+
+
+func _init(h: Node, campaign_spec: Dictionary, jet: String) -> void:
+	host = h
+	spec = campaign_spec
+	plane = jet
+	name = "CampaignDay"
+
+
+func _process(_delta: float) -> void:
+	if not result.is_empty() or host.get("flight") == null or host.waiting_for_ground or host.get("runtime") == null:
+		return
+	var now: float = host.runtime.now
+	if now < _next:
+		return
+	_next = now + TICK_S
+	var st: Dictionary = host.flight.state()
+	var on_ground := bool(st.get("on_ground", true))
+	_airborne = _airborne or not on_ground
+	var facts := {
+		"airborne": _airborne,
+		"on_ground": on_ground,
+		"speed_kt": float(st.get("speed_kt", 0.0)),
+		"lost": bool(host.crashed) or bool(host.ejected),
+	}
+	if IafCampaign.ended(JSON.stringify(facts)):
+		finish()
+
+
+## What the flight did (iaf_campaign::Live): each unit the range node placed (its campaign id, its parts, those
+## destroyed, whether any was hit) and the flight's jets, the player's first.
+func live() -> Dictionary:
+	var rg: Node = get_parent().get_node_or_null("Range")
+	var placed: Dictionary = rg.placed if rg != null else {}
+	var units := []
+	for e in placed.get("targets", []):
+		units.append({"id": String(e.get("cid", "")), "parts": 1, "lost": int(_down(e)), "hit": _hit(e)})
+	for rec in placed.get("sites", []):
+		var ents: Array = rec.ents
+		var id := String(rec.get("cid", ""))
+		units.append({"id": id, "parts": ents.size(), "lost": ents.filter(_down).size(), "hit": ents.any(_hit)})
+	var jets := [{"lost": bool(host.crashed) or bool(host.ejected)}]
+	if host.get("ai") != null:
+		for m in host.ai.flight_members():
+			var e: Dictionary = m[1]
+			if not e.get("player", false):
+				jets.append({"lost": _down(e)})
+	return {"units": units, "jets": jets}
+
+
+func _down(e: Dictionary) -> bool:
+	return int(e.get("state", 0)) >= 3
+
+
+func _hit(e: Dictionary) -> bool:
+	return float(e.get("damage", 0.0)) > 0.0
+
+
+## The day's end: the war resolved with what the flight did, the sortie logged with its debrief record, the flight
+## ended into the debrief.
+func finish() -> void:
+	var where: String = db if db != "" else Settings.records_db()
+	var id := String(Settings.campaign_flight.get("id", spec.get("id", "")))
+	var d = JSON.parse_string(IafCampaign.flown(where, Settings.pilot(), id, JSON.stringify(live())))
+	if not d is Dictionary or not d.get("debrief") is Dictionary:
+		push_warning("campaign day: the day was not resolved")
+		result = {"error": true}
+		host._end_flight(true)
+		return
+	result = d
+	var path := ""
+	if host.get("_log") != null:
+		host._log.flush()
+		path = ProjectSettings.globalize_path(host._log.get_path_absolute())
+	var rec: Dictionary = d.debrief
+	(
+		rec
+		. merge(
+			{
+				"mission": "%s_%d" % [Settings.CAMPAIGN_DAY, int(spec.get("day", 0))],  # the day's own copy
+				"flight": path,
+				"date": Time.get_datetime_string_from_system(),
+				"elapsed_s": snappedf(float(host._sim_time), 0.1),
+				"plane": plane,
+			}
+		)
+	)
+	sortie = IafPilotLog.log_sortie(where, Settings.pilot(), int(host.mission_id), JSON.stringify(rec))
+	Settings.flown_sortie = sortie
+	print("campaign day %s: %s" % [spec.get("day", ""), "PASS" if rec.get("pass", false) else "FAIL"])
+	host._end_flight(true)

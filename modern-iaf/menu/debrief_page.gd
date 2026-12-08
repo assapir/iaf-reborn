@@ -95,9 +95,7 @@ static func track(fe: Control, m: Dictionary) -> Dictionary:
 		return {}
 	var d = JSON.parse_string(
 		IafTraining.track(
-			flight,
-			Settings.disk_path("res://data/missions/%s.json" % str(m.get("id", ""))),
-			Settings.disk_path("res://data/airbases")
+			flight, Settings.readable_mission(str(m.get("id", ""))), Settings.disk_path("res://data/airbases")
 		)
 	)
 	if not d is Dictionary or d.has("error") or d.get("t", []).is_empty():
@@ -622,7 +620,8 @@ static func _footer(fe: Control, m: Dictionary, map: Control) -> void:
 		fe.s("fly_again"), "Secondary" if next_id != 0 else "Primary", func(): fe.fly_again(m)
 	)
 	again.name = "FlyAgain"
-	again.disabled = m.is_empty()
+	# A campaign day is flown once: the war has moved on (campaign-plan.md §7.4).
+	again.disabled = m.is_empty() or int(m.get("menu_id", 0)) == Settings.CAMPAIGN_MENU_ID
 	var acts: Array = [back, again]
 	if next_id != 0:
 		var nx: Button = fe._action(fe.s("next_mission"), "Primary", func(): fe.next_mission(m))

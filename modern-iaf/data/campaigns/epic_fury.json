@@ -131,7 +131,7 @@
     2
    ],
    [
-    "AIM-9X",
+    "Python 5",
     2
    ],
    [
@@ -266,7 +266,8 @@
      "count": 1,
      "dlat": 0.0,
      "dlon": -0.15,
-     "mobile": true
+     "mobile": true,
+     "unit": "tor"
     },
     {
      "id": "zsu_kermanshah",
@@ -279,7 +280,8 @@
      "range_km": 3,
      "count": 1,
      "dlat": 0.05,
-     "dlon": 0.05
+     "dlon": 0.05,
+     "unit": "zsu"
     }
    ]
   },
@@ -305,7 +307,8 @@
      "count": 1,
      "dlat": 0.05,
      "dlon": 0.1,
-     "mobile": true
+     "mobile": true,
+     "unit": "tor"
     },
     {
      "id": "radar_tabriz",
@@ -316,7 +319,8 @@
      "kind": "radar",
      "count": 1,
      "dlat": -0.05,
-     "dlon": 0.0
+     "dlon": 0.0,
+     "unit": "target_building"
     }
    ]
   },
@@ -339,7 +343,8 @@
      "kind": "radar",
      "count": 1,
      "dlat": 0.08,
-     "dlon": 0.0
+     "dlon": 0.0,
+     "unit": "target_building"
     },
     {
      "id": "tor_hamadan",
@@ -353,7 +358,8 @@
      "count": 1,
      "dlat": -0.05,
      "dlon": 0.1,
-     "mobile": true
+     "mobile": true,
+     "unit": "tor"
     }
    ]
   },
@@ -378,7 +384,8 @@
      "range_km": 150,
      "count": 1,
      "dlat": 0.1,
-     "dlon": 0.1
+     "dlon": 0.1,
+     "unit": "s300"
     }
    ]
   },
@@ -403,7 +410,8 @@
      "range_km": 150,
      "count": 1,
      "dlat": -0.1,
-     "dlon": 0.0
+     "dlon": 0.0,
+     "unit": "s300"
     },
     {
      "id": "tor_tehran",
@@ -417,7 +425,8 @@
      "count": 1,
      "dlat": 0.05,
      "dlon": 0.1,
-     "mobile": true
+     "mobile": true,
+     "unit": "tor"
     }
    ]
   },
@@ -441,7 +450,8 @@
      "mobile": true,
      "count": 4,
      "dlat": 0.15,
-     "dlon": 0.0
+     "dlon": 0.0,
+     "unit": "target_tel"
     },
     {
      "id": "launchers_kermanshah_s",
@@ -453,7 +463,8 @@
      "mobile": true,
      "count": 4,
      "dlat": -0.15,
-     "dlon": 0.05
+     "dlon": 0.05,
+     "unit": "target_tel"
     }
    ]
   },
@@ -477,7 +488,8 @@
      "mobile": true,
      "count": 4,
      "dlat": 0.0,
-     "dlon": 0.15
+     "dlon": 0.15,
+     "unit": "target_tel"
     }
    ]
   },
@@ -501,7 +513,8 @@
      "mobile": true,
      "count": 4,
      "dlat": -0.1,
-     "dlon": 0.15
+     "dlon": 0.15,
+     "unit": "target_tel"
     }
    ]
   },
@@ -525,7 +538,8 @@
      "mobile": true,
      "count": 4,
      "dlat": -0.1,
-     "dlon": -0.1
+     "dlon": -0.1,
+     "unit": "target_tel"
     }
    ]
   },
@@ -548,7 +562,8 @@
      "kind": "command",
      "count": 1,
      "dlat": 0.02,
-     "dlon": 0.02
+     "dlon": 0.02,
+     "unit": "target_building"
     },
     {
      "id": "af_command",
@@ -559,7 +574,8 @@
      "kind": "command",
      "count": 1,
      "dlat": -0.03,
-     "dlon": -0.02
+     "dlon": -0.02,
+     "unit": "target_building"
     }
    ]
   },
@@ -582,7 +598,8 @@
      "kind": "production",
      "count": 1,
      "dlat": 0.05,
-     "dlon": -0.05
+     "dlon": -0.05,
+     "unit": "target_building"
     }
    ]
   },
@@ -605,7 +622,8 @@
      "kind": "production",
      "count": 1,
      "dlat": 0.08,
-     "dlon": 0.1
+     "dlon": 0.1,
+     "unit": "target_building"
     }
    ]
   }
@@ -667,7 +685,11 @@
   "cap_kill": 0.8,
   "home_ballistic": 0.012,
   "home_drone": 0.003,
-  "jets_limit": 40
+  "jets_limit": 40,
+  "route_alt_m": 7600,
+  "push_km": 60,
+  "tanker_track_km": 650,
+  "spread_m": 200
  },
  "goals": {
   "air_defence": 0.8,
@@ -688,17 +710,21 @@
   "rules": "inferred",
   "goals": "inferred",
   "weather": "inferred",
-  "bases": "inferred"
+  "bases": "inferred",
+  "loadouts": "inferred",
+  "units": "inferred"
  },
  "notes": {
   "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
   "areas": "the city centres; the targets stand round them (dlat, dlon in degrees), not at real places (campaign-plan.md §9.4 item 8)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
   "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock",
-  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8)",
+  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3)",
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
-  "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed"
+  "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
+  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_building: not drawn until their models exist, campaign-plan.md §9.4 items 4, 5, 17)",
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists"
  },
  "footnotes": {
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
@@ -706,5 +732,27 @@
   "ceasefire": "campaign-plan.md §3 [^mil-ceasefire]: the two-week ceasefire of 8 April 2026",
   "globes-cost": "campaign-plan.md §15.2 [^globes-cost]: Arrow about 150 at the start (an estimate)",
   "ih-summary": "campaign-plan.md §14 [^ih-summary]: about 550 missiles at Israel in 2026"
+ },
+ "loadouts": {
+  "strike.f16i": {
+   "3": "gbu-31",
+   "7": "gbu-31",
+   "4": "tank-370",
+   "6": "tank-370",
+   "1": "python-5",
+   "9": "python-5"
+  },
+  "strike.f35i": {
+   "4": "gbu-31",
+   "8": "gbu-31",
+   "5": "aim-120",
+   "7": "aim-120"
+  },
+  "sead.f35i": {
+   "4": "gbu-31",
+   "8": "gbu-31",
+   "5": "aim-120",
+   "7": "aim-120"
+  }
  }
 }

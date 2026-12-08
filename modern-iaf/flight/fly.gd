@@ -25,21 +25,29 @@ static func start(id: int) -> bool:
 
 
 ## Sets up mission `id` for the flight scene (its files, the jet, the loadout, the mission id); false when the compiled
-## missions lack it. The front end's mission page calls it too, for the ground's preload (TerrainPreload).
+## missions lack it. A campaign day's (Settings.CAMPAIGN_MENU_ID) is compiled beside its readable file
+## (IafCampaign.mission), not in the list. The front end's mission page calls it too, for the ground's preload
+## (TerrainPreload).
 static func prepare(id: int) -> bool:
-	var dir: String = Settings.converted(Settings.missions_folder())
-	var list := Settings.load_json(dir.path_join("missionlist.json"))
-	if not list.has(str(id)):
+	var name := Settings.CAMPAIGN_DAY
+	var compiled: String = Settings.campaign_dir().path_join(name + ".sim.json")
+	if id != Settings.CAMPAIGN_MENU_ID:
+		var dir: String = Settings.converted(Settings.missions_folder())
+		var list := Settings.load_json(dir.path_join("missionlist.json"))
+		if not list.has(str(id)):
+			return false
+		name = String(list[str(id)][0])
+		compiled = dir.path_join(name + ".json")
+	var m := Settings.load_json(compiled)
+	if m.is_empty():
 		return false
-	var name := String(list[str(id)][0])
-	var m := Settings.load_json(dir.path_join(name + ".json"))
 	set_jet(m)
+	var readable := Settings.load_json(Settings.readable_mission(name))
 	# The picked plane follows the mission flown (a `--mission` run, Fly again on another jet's debrief).
-	var unit := str(Settings.load_json("res://data/missions/%s.json" % name).get("start", {}).get("unit", ""))
+	var unit := str(readable.get("start", {}).get("unit", ""))
 	if unit != "" and unit != Settings.sim_jet:
 		Settings.sim_jet = unit
 		Settings.save()
-	var readable := Settings.load_json("res://data/missions/%s.json" % name)
 	arm(m, readable)
 	Settings.mission_files_override = [{"name": name, "data": m}]
 	# A mission has an hour; its date (`date`, "YYYY-MM-DD") only when it sets one: the sun's day, Israel's clock and
@@ -70,7 +78,7 @@ static func arm(m: Dictionary, readable: Dictionary) -> void:
 	var unit := str(readable.get("start", {}).get("unit", ""))
 	var unit_file := Settings.disk_path("res://data/db/units/%s.json" % unit)
 	var weapons := Settings.disk_path("res://data/db/weapons")
-	var mission := Settings.disk_path("res://data/missions/%s.json" % str(readable.get("id", "")))
+	var mission: String = Settings.readable_mission(str(readable.get("id", "")))
 	var lo := IafPilotLog.loadout(Settings.records_db(), Settings.pilot(), unit)
 	if lo != "":
 		var a = JSON.parse_string(IafBriefing.arming(unit_file, weapons, lo, mission))

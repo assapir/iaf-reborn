@@ -119,6 +119,10 @@ func _ready() -> void:
 	for f in DirAccess.get_files_at(Settings.readable("res://data/missions")):
 		if f.ends_with(".json"):
 			_missions[f.get_basename()] = Settings.load_json("res://data/missions/" + f)
+	# A campaign day's mission is written beside the records (Settings.readable_mission).
+	var day: String = Settings.readable_mission(Settings.CAMPAIGN_DAY)
+	if FileAccess.file_exists(day):
+		_missions[Settings.CAMPAIGN_DAY] = Settings.load_json(day)
 	board = Notebook.new()
 	_holder = Control.new()
 	_holder.name = "Checklist"

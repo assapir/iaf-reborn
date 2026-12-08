@@ -1647,10 +1647,10 @@ func _map_file(m: Dictionary) -> String:
 	return ProjectSettings.globalize_path(Settings.converted("own/cockpits/%s/map.json" % jet_of(m).get("unit", "")))
 
 
-## Readable mission `m`'s file, an absolute path: res://data/missions/<id>.json, else its `_file` (a test's sample
-## mission, modern-iaf/tests/data).
+## Readable mission `m`'s file, an absolute path: its `_file` (a test's sample mission, modern-iaf/tests/data), else
+## Settings.readable_mission (res://data/missions/<id>.json, a campaign day's beside the records).
 static func mission_file(m: Dictionary) -> String:
-	return Settings.disk_path(str(m.get("_file", "res://data/missions/%s.json" % str(m.get("id", "")))))
+	return Settings.disk_path(str(m._file)) if m.has("_file") else Settings.readable_mission(str(m.get("id", "")))
 
 
 ## Mission `m`'s flights (IafBriefing.flights: [{callsign, unit, count, task, player, start, route, stores}]), the
@@ -3044,7 +3044,8 @@ func _page_debrief() -> void:
 func back_to_missions(m: Dictionary) -> void:
 	_to_section(m)
 	if section == "campaign":
-		show_page("campaign")  # the prologue's debrief: back to the Campaign screen
+		# The prologue's debrief: back to the Campaign screen; a day's: to the day's results (campaign-plan.md §11.5).
+		show_page("campaign_results" if int(m.get("menu_id", 0)) == Settings.CAMPAIGN_MENU_ID else "campaign")
 		return
 	var lo := lesson_of(m)
 	if not lo.is_empty():
@@ -3483,10 +3484,12 @@ func passed_count(list: Array) -> int:
 
 
 func mission_by_name(name: String) -> Dictionary:
-	return into_wind(Settings.load_json("res://data/missions/%s.json" % name)) if name.is_valid_filename() else {}
+	return into_wind(Settings.load_json(Settings.readable_mission(name))) if name.is_valid_filename() else {}
 
 
 func mission_by_id(id: int) -> Dictionary:
+	if id == Settings.CAMPAIGN_MENU_ID:
+		return CampaignPage.day_mission(self)  # a campaign day's (every day the one menu id)
 	var list := Settings.load_json(Settings.converted(Settings.missions_folder().path_join("missionlist.json")))
 	return mission_by_name(str(list[str(id)][0])) if list.has(str(id)) else {}
 

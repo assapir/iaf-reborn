@@ -17,6 +17,7 @@ const Kneeboard := preload("kneeboard.gd")
 const FreeCombat := preload("free_combat.gd")
 const Raid := preload("raid.gd")
 const TrainingRange := preload("range.gd")
+const CampaignDay := preload("campaign_day.gd")
 const Tanker := preload("res://shared/ai/tanker.gd")
 const Aggressor := preload("res://shared/ai/aggressor.gd")
 const Card := preload("card.gd")
@@ -309,7 +310,7 @@ func _ready() -> void:
 		var rwy = sim.get("runway")
 		host.radio.runway = rwy if rwy is String else ""
 		# The runway is the mission's base's (its readable file's start.base, an English base name).
-		var readable := Settings.load_json("res://data/missions/%s.json" % files[0].name)
+		var readable := Settings.load_json(Settings.readable_mission(files[0].name))
 		var base_en := String(readable.get("start", {}).get("base", ""))
 		plane = String(readable.get("start", {}).get("unit", ""))
 		for sec in BASE_NAMES:
@@ -335,6 +336,8 @@ func _ready() -> void:
 			add_child(Raid.new(host, sim.raid, String(files[0].name), plane))  # a raid's flow (docs/ai.md §28)
 		if sim.get("range") is Dictionary:
 			add_child(TrainingRange.new(host, sim.range, bool(sim.get("range_threats", false))))  # data-formats.md §5.2
+		if sim.get("campaign") is Dictionary:
+			add_child(CampaignDay.new(host, sim.campaign, plane))  # a campaign day's end (campaign-plan.md §7.4)
 	if not rules.is_empty():
 		trainer = ClassDB.instantiate("IafTraining")
 		var err: String = trainer.open(_readable(), Settings.disk_path("res://data/airbases"))
@@ -1091,7 +1094,7 @@ func _exit_tree() -> void:
 
 
 func _readable() -> String:
-	return Settings.disk_path("res://data/missions/%s.json" % mission_name)
+	return Settings.readable_mission(mission_name)
 
 
 ## The recording so far against the mission's rules (IafTraining, the readable mission and the airbases of

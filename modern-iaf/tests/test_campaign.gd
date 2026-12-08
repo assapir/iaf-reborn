@@ -3,8 +3,10 @@
 # the two empty slots greyed "Coming soon"); without the Epic Fury map the "Map needed" chip, the panel's one line and
 # Open Setup, Start opening the prologue's briefing; the prologue's return makes day 1 next; with the map, Continue
 # opens the day: the packages, the picked flight marked by the pilot's initials and numbered Kidon 1, pairs and the
-# tanker dimmed out of the focus, a pick renumbering, the side panel's facts; the day's return opens its results with
-# the enemy's day, and Continue the next day; Start over asks first.
+# tanker dimmed out of the focus, a pick renumbering, the side panel's facts; Briefing writes the picked flight's
+# mission (IafCampaign.mission) and opens its briefing; a quit leaves the day open; the flight flown to its end opens
+# its debrief (no Fly again), whose Back opens the day's results with the enemy's day, and Continue the next day;
+# Start over asks first.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_campaign.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -123,9 +125,39 @@ func run() -> void:
 			fe.find_child("Fly", true, false) != null and fe.find_child("Briefing", true, false) != null,
 			"%s: Fly" % lang
 		)
+		fe.find_child("Briefing", true, false).pressed.emit()
+		await frames(2)
+		var m: Dictionary = fe.missions[0] if not fe.missions.is_empty() else {}
+		check(
+			fe.page == "mission" and str(m.get("id", "")) == s.CAMPAIGN_DAY and int(m.menu_id) == s.CAMPAIGN_MENU_ID,
+			"%s: Briefing opens the day's own mission" % lang
+		)
+		check(
+			FileAccess.file_exists(s.campaign_dir().path_join(s.CAMPAIGN_DAY + ".sim.json")),
+			"%s: the day's mission compiled" % lang
+		)
+		# Left from the pause menu (no sortie): not flown, the day still open.
 		campaign_page.pending = "day"
 		campaign_page.flying()
 		campaign_page.returned(fe)
+		await frames(2)
+		check(
+			fe.page == "campaign_day" and _has(fe, "יום 1" if he else "Day 1"), "%s: a quit leaves the day open" % lang
+		)
+		# Flown to its end (flight/campaign_day.gd): the day resolved with what the flight did, its sortie logged.
+		var live := {"units": [], "jets": [{"lost": false}, {"lost": false}, {"lost": false}, {"lost": false}]}
+		var d = JSON.parse_string(IafCampaign.flown(s.records_db(), s.pilot(), "epic_fury", JSON.stringify(live)))
+		check(d is Dictionary and d.get("debrief") is Dictionary, "%s: the day resolved" % lang)
+		var drec: Dictionary = d.debrief
+		drec.mission = s.CAMPAIGN_DAY + "_1"  # the day's own copy (campaign_day.gd)
+		s.flown_sortie = IafPilotLog.log_sortie(s.records_db(), s.pilot(), s.CAMPAIGN_MENU_ID, JSON.stringify(drec))
+		campaign_page.pending = "day"
+		campaign_page.flying()
+		campaign_page.returned(fe)
+		await frames(2)
+		check(fe.page == "debrief", "%s: the day's debrief" % lang)
+		check(fe.find_child("FlyAgain", true, false).disabled, "%s: a day is flown once" % lang)
+		fe.find_child("BackMissions", true, false).pressed.emit()
 		await frames(2)
 		check(fe.page == "campaign_results", "%s: the day's results" % lang)
 		check(not fe.find_children("Result", "", true, false).is_empty(), "%s: results rows" % lang)

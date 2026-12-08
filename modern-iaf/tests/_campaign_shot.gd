@@ -54,7 +54,7 @@ func run() -> void:
 		check(IafCampaign.set_state(db, s.pilot(), ID, JSON.stringify(st)), "state set")
 		for d in 3:
 			IafCampaign.day(db, s.pilot(), ID, "f16i", campaign_page._terrain())
-			IafCampaign.flown(db, s.pilot(), ID)
+			IafCampaign.flown(db, s.pilot(), ID, "")
 		var day4: String = IafCampaign.state(db, s.pilot(), ID)
 		await _page("campaign", "campaign", lang)
 		campaign_page.focus_i = -1
@@ -75,7 +75,7 @@ func run() -> void:
 		await _shot("refusal", lang)
 		check(IafCampaign.set_state(db, s.pilot(), ID, day4), "state set")
 		IafCampaign.day(db, s.pilot(), ID, "f16i", campaign_page._terrain())
-		IafCampaign.flown(db, s.pilot(), ID)
+		IafCampaign.flown(db, s.pilot(), ID, "")
 		await _page("campaign_results", "results", lang)
 		st = JSON.parse_string(IafCampaign.state(db, s.pilot(), ID))
 		st.results.enemy.repairs = []

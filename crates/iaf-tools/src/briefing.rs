@@ -647,14 +647,16 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
 
 /// [`arming`] for the readable mission `mission` (null: none): a lesson that counts ground kills (its `training`'s
 /// `ground_kills`) needs that many air-to-ground stores aboard (the inventory's group "ground"), a raid (its `raid`,
-/// docs/ai.md §28) an air-to-air store (group "air"); fewer adds the unmet need {weapon: null, need: "ground" or
-/// "air", store, station} (store: the inventory's first store of the group that needs nothing else) and blocks the
-/// load. Every screen and the flight call ask this one rule (weapons.md §7.1; the user, 2026-11-18: a saved load with
+/// docs/ai.md §28) an air-to-air store (group "air"), a campaign day's strike (its `campaign.task`) one air-to-ground
+/// store; fewer adds the unmet need {weapon: null, need: "ground" or "air", store, station} (store: the inventory's
+/// first store of the group that needs nothing else) and blocks the load. Every screen and the flight call ask this one rule (weapons.md §7.1; the user, 2026-11-18: a saved load with
 /// no bombs flew the range lesson).
 pub fn mission_arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout, mission: &Value) -> Value {
     let mut a = arming(unit, weapons, lo);
+    // A campaign day's strike (iaf_campaign State::mission, its `campaign.task`) needs a store for its targets.
+    let strike = matches!(mission["campaign"]["task"].as_str(), Some("strike" | "sead"));
     let wants = [
-        ("ground", mission["training"]["ground_kills"].as_u64().unwrap_or(0)),
+        ("ground", mission["training"]["ground_kills"].as_u64().unwrap_or(0).max(u64::from(strike))),
         ("air", u64::from(!mission["raid"].is_null())),
     ];
     for (group, want) in wants {

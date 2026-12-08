@@ -13,7 +13,7 @@ fn play(seed: u64) -> (State, u32) {
         assert!(v["packages"].as_array().is_some_and(|p| !p.is_empty()), "day {} has packages", s.day);
         // The state round-trips through its saved JSON text.
         s = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
-        s.resolve(r);
+        s.resolve(r, None);
         days += 1;
         assert!(days <= r.days, "the war ends by its last day");
     }
@@ -103,6 +103,6 @@ fn a_saved_war_fits_a_changed_record() {
     assert_eq!(s.targets[&other].left, count);
     s.prologue_flown = true;
     s.plan(r, "f16i");
-    s.resolve(r);
+    s.resolve(r, None);
     assert_eq!(s.day, 2, "the fitted war resolves its day");
 }

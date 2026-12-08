@@ -242,6 +242,25 @@ func records_db() -> String:
 	return ProjectSettings.globalize_path(records_dir().path_join("modern-iaf.sqlite"))
 
 
+## A campaign day's picked flight's mission (IafCampaign.mission, campaign-plan.md §9.3): its name and menu id
+## (iaf_campaign CAMPAIGN_MENU_ID), written beside the records, not into assets/.
+const CAMPAIGN_DAY := "campaign_day"
+const CAMPAIGN_MENU_ID := 2190
+
+
+func campaign_dir() -> String:
+	return records_db().get_base_dir().path_join("campaign")
+
+
+## Readable mission `name`'s file, an absolute path: a campaign day's in campaign_dir() (`campaign_day`, and each day's
+## own copy `campaign_day_<day>` that its sortie names), else res://data/missions. Every reader of a readable mission
+## asks here.
+func readable_mission(name: String) -> String:
+	if name.begins_with(CAMPAIGN_DAY):
+		return campaign_dir().path_join(name + ".json")
+	return disk_path("res://data/missions/%s.json" % name)
+
+
 ## The active pilot, whose sorties the log holds: Settings.pilot_id (the front end's pilot list, settings.cfg [sim]
 ## pilot), else the default pilot 14.
 func pilot() -> int:

@@ -50,9 +50,20 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   results (each target's result, the enemy's day, our losses, the home front and the intercept stocks). Without the
   Epic Fury map the card says "Map needed", the panel says why in one line and Open Setup ticks the map's row. The
   war is `crates/iaf-campaign` (the record, the state, the planner, the resolver, the goals; 40 days resolved
-  headless) through `IafCampaign`, saved per pilot in the pilot log's `campaigns` table. **Stand-in until phase 6:**
-  a day's flight flies the jet's Scramble start and its return counts as flown, the player's package resolved by
-  numbers too; the prologue flies its own mission.
+  headless) through `IafCampaign`, saved per pilot in the pilot log's `campaigns` table. The prologue flies its own
+  mission; the days fly the missions below.
+- **Epic Fury's days fly (2026-12-08, the orchestrator's brief of 8 Dec; [campaign-plan.md](campaign-plan.md) §7.3,
+  §7.4, §9.3, §17 phase 6):** a day's Briefing and Fly write the picked flight's mission from the war
+  (`iaf_campaign` `State::mission`, compiled in the game by the missions' compiler into the records' folder): the
+  four-ship cold at its base, its route over the tanker and the push point to the target steerpoint and home, the
+  day's time, date and weather, the record's load (a strike's needs an air-to-ground store, the one load rule), and
+  every unit still standing in the target's area, placed by the range's placer with its campaign id (the sites are
+  live, radiating once the jet nears them). The flight ends when the jet has landed and stopped, or is lost
+  (`flight/campaign_day.gd`, the rule in Rust); then the day is resolved with what it did (each unit's parts lost,
+  the flight's jets lost) and every other flight by numbers, and the sortie is logged with its debrief. A quit writes
+  nothing. Checked by `IafCampaign`'s Rust test (two wars, every day, every flight that can be picked: the mission
+  compiles, passes the load rule, and a flight's result goes back into the war), `modern-iaf/tests/test_campaign.gd`
+  and `modern-iaf/tests/test_campaign_day.gd`. Open: below.
 - **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
@@ -1778,6 +1789,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   string key had left every weight at the regular).
 
 ## Open
+- **Epic Fury's days, what is not built yet ([campaign-plan.md](campaign-plan.md) §9.4, §17 phases 5, 7, 8):** only
+  the player's four-ship flies live: the package's other flights and the other packages are resolved by numbers (an
+  AI-led blue strike flight needs the package lead, [ai-plan.md](ai-plan.md) K1); the launchers, the command posts,
+  the production plants and the radar stations stand undrawn (no models yet; `target_tel`, `target_building`); the
+  whole sortie has no time compression of its own beyond the flight's × 2 / × 4 (phase 7); the war holds no stocks
+  per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
+  a half times their search reach, as the range's.
 - **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the instruments show grid headings,
   8–11° off true north over Iran (the true-heading job); the flight's 32-bit positions step about 0.1 m at 1,200 km
   from the start (the origin re-base job); the sun and the moon stand where they stand over Israel (`time_of_day.gd`

@@ -2,8 +2,9 @@
 # (the Missions screen's Campaign card opens it: a card per campaign with the campaign's panel under them), the day
 # (its ATO: the packages and their flights, the side panel on the focused flight, Briefing and Fly on the picked one)
 # and the day's results. The war and every rule are IafCampaign's (crates/iaf-campaign); these screens draw what it
-# answers. A flight flies through one hook (mission_for): the campaign's own mission when it exists, else the jet's
-# Scramble start as a stand-in (campaign-plan.md §17 phase 6); the flight's return resolves the day (returned).
+# answers. A flight flies through one hook (mission_for): the prologue's mission file, or the picked flight's mission
+# the campaign writes from the war (IafCampaign.mission, campaign-plan.md §9.3); the flight's end resolves the day
+# (flight/campaign_day.gd) and its return opens the debrief, then the day's results (returned).
 extends RefCounted
 
 const Look := preload("res://menu/look.gd")
@@ -19,6 +20,8 @@ static var id := "epic_fury"
 static var pending := ""
 ## The day's row to focus after a pick (the flight's index).
 static var focus_i := -1
+## The flight whose mission could not be written (IafCampaign.mission: its error logged), -1 none.
+static var no_mission_i := -1
 
 
 static func _db() -> String:
@@ -90,14 +93,25 @@ static func callsign(fe: Control, day: Dictionary, f: Dictionary) -> String:
 # --- the hook: a flight's mission ------------------------------------------------------------------------------------
 
 
-## The mission flight `what` flies in jet `unit`: the campaign's own mission named `name` when it is built, else the
-## jet's Scramble start, the stand-in until the campaign writes its missions (campaign-plan.md §9.3, §17 phase 6).
-static func mission_for(fe: Control, name: String, unit: String) -> Dictionary:
-	var m: Dictionary = fe.mission_by_name(name) if name != "" else {}
-	if not m.is_empty():
-		return m
-	var free: Array = fe.section_missions("fly_now", unit)
-	return free[0] if not free.is_empty() else {}
+## The mission a flight flies: the prologue's mission file `name`, else ("") the day's picked flight's mission, which
+## the campaign writes from the war and compiles into Settings.campaign_dir() (IafCampaign.mission, campaign-plan.md
+## §9.3); {} when it cannot be written.
+static func mission_for(fe: Control, name: String) -> Dictionary:
+	if name != "":
+		return fe.mission_by_name(name)
+	var data: String = Settings.disk_path("res://data")
+	var path: String = IafCampaign.mission(_db(), Settings.pilot(), id, data, _terrain(), Settings.campaign_dir())
+	return fe.mission_by_name(Settings.CAMPAIGN_DAY) if path != "" else {}
+
+
+## The day's mission for the logbook (front_end mission_by_id): every day flies one menu id, so its title is the
+## campaign's.
+static func day_mission(fe: Control) -> Dictionary:
+	var m: Dictionary = fe.mission_by_name(Settings.CAMPAIGN_DAY)
+	var c := card_of(str(m.get("campaign", {}).get("id", id)))
+	if not m.is_empty() and c.has("title"):
+		m.title = c.title
+	return m
 
 
 ## Opens the briefing of flight `what` ("prologue", "day") in mission `m`, its jet picked; `fly`: flies at once.
@@ -123,10 +137,10 @@ static func flying() -> void:
 
 
 ## A campaign flight came back (front_end _ready): the prologue flown to its end (its sortie logged: landed or lost,
-## raid.gd) marks day 1 next and opens its debrief, whose Back opens the Campaign screen; a prologue left from the
-## pause menu is not flown (campaign-plan.md §7.4) and opens the Campaign screen. A day's flight counts as flown and
-## opens the day's results (with the stand-in every return counts: there is no mission end to reach). False when the
-## last flight was not the campaign's.
+## raid.gd) marks day 1 next and opens its debrief, whose Back opens the Campaign screen; a day's flight flown to its
+## end (campaign_day.gd resolved the day and logged the sortie) opens its debrief, whose Back opens the day's results.
+## A flight left from the pause menu is not flown (campaign-plan.md §7.4): the Campaign screen, or the day, still open.
+## False when the last flight was not the campaign's.
 static func returned(fe: Control) -> bool:
 	var cf: Dictionary = Settings.campaign_flight
 	if cf.is_empty():
@@ -142,8 +156,11 @@ static func returned(fe: Control) -> bool:
 				return true
 		fe.show_page("campaign")
 	else:
-		IafCampaign.flown(_db(), Settings.pilot(), id)
-		fe.show_page("campaign_results")
+		var sortie := Settings.flown_sortie
+		Settings.flown_sortie = 0
+		if sortie > 0 and fe.open_debrief(sortie):
+			return true
+		fe.show_page("campaign_results" if sortie > 0 else "campaign_day")
 	return true
 
 
@@ -312,7 +329,7 @@ static func _primary(fe: Control, c: Dictionary) -> void:
 			fe.show_page("campaign_day")
 		return
 	# The prologue: the F-35I's four-ship from Nevatim (campaign-plan.md §1, "F-35I, Nevatim scramble").
-	brief(fe, mission_for(fe, str(c.get("prologue", "")), str(c.get("prologue_jet", ""))), "prologue")
+	brief(fe, mission_for(fe, str(c.get("prologue", ""))), "prologue")
 
 
 ## Start over (§11.1): asks first when a war is in progress (the Reset log modal), then deletes it.
@@ -523,7 +540,13 @@ static func _pick(fe: Control, i: int) -> void:
 static func _go(fe: Control, f: Dictionary, fly: bool) -> void:
 	if f.refusal != null:
 		return
-	brief(fe, mission_for(fe, "", str(f.unit)), "day", fly)
+	var m := mission_for(fe, "")
+	no_mission_i = -1 if not m.is_empty() else int(f.i)
+	if m.is_empty():
+		focus_i = int(f.i)
+		fe.show_page("campaign_day")  # the side panel's one line says it could not be written
+		return
+	brief(fe, m, "day", fly)
 
 
 ## The side panel on flight `f` (§11.2): its callsign and task, its target, the route sketch, the facts, the refusal.
@@ -582,8 +605,9 @@ static func _side(fe: Control, side: PanelContainer, d: Dictionary, f: Dictionar
 		var val: Label = fe._text(h, x[1], "")
 		val.name = "Side_" + x[0]
 		val.text_direction = Control.TEXT_DIRECTION_INHERITED  # the screen's direction, not the first letter's
-	if f.refusal != null:
-		var r: Label = fe._text(v, fe.s(str(f.refusal)), "")
+	var why = f.refusal if f.refusal != null else ("cmp_no_mission" if int(f.i) == no_mission_i else null)
+	if why != null:
+		var r: Label = fe._text(v, fe.s(str(why)), "")
 		r.name = "Refusal"
 		r.add_theme_color_override("font_color", Look.AMBER)
 

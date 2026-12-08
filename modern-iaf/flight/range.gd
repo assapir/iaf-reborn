@@ -60,6 +60,7 @@ func place() -> Dictionary:
 		var key := "range:%d" % (i + 1)
 		var ent: Dictionary = Convoys.vehicle(host, String(t.unit), key, FIRST_ID - i, at, float(t.heading), side)
 		ent.name = String(t.name)
+		ent.cid = String(t.get("cid", ""))  # a campaign day's unit: its campaign id (campaign_day.gd)
 		placed.targets.append(ent)
 	_sites_due = threats and not spec.get("sites", []).is_empty()
 	if _sites_due and _sites_grounded():
@@ -82,6 +83,7 @@ func _place_sites() -> void:
 		if not ents.is_empty():
 			var rec: Dictionary = ad.site_of(ents[0])
 			rec.site.set_emcon("silent")
+			rec.cid = String(s.get("cid", ""))  # a campaign day's site: its campaign id (campaign_day.gd)
 			placed.sites.append(rec)
 			_off.append(rec)
 	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])

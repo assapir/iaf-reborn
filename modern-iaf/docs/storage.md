@@ -87,6 +87,10 @@ crate of its own: it is one file, and `iaf-tools` already links `rusqlite`.
 | `campaigns` | since version 10: `pilot`, `campaign` (the record's id, `epic_fury`), `status` (`in_progress`, `won`, `lost`), `day` (the day to fly next), `state` (the war as JSON text, `iaf_campaign::State`), `updated`; one row per pilot and campaign; Start over deletes it, a pilot's delete takes its rows ([campaign-plan.md](campaign-plan.md) §9.2) |
 | `saved_loadouts` | since version 6: `id`, `pilot`, `plane` (the jet's unit id), `name` (the pilot's, unique per pilot and jet), `stations` (as `loadouts`); the Loadout screen's Saved list ([front-end.md](front-end.md) §10.1) |
 
+- **A campaign day's mission.** The picked flight's mission (campaign-plan.md §9.3) is written beside the database,
+  `campaign/campaign_day.json` (readable) and `campaign/campaign_day.sim.json` (compiled), again at each Briefing or
+  Fly, with the day's own copy `campaign/campaign_day_<day>.json`, which its sortie names, so an older day's debrief
+  reads its own mission; the sorties are logged under menu id 2190, the logbook titling them by the campaign.
 - **Schema version.** SQLite's `user_version`; `pilot_log::open` runs the missing migrations (`MIGRATIONS`, one SQL
   batch per version) in one immediate transaction, so a second process waits and finds the schema made; a file at this build's
   version is opened without a write. Each call opens the file and closes it when it returns (SQLite's busy timeout,

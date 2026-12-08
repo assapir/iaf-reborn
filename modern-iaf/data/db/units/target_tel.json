@@ -1,0 +1,29 @@
+{
+  "id": "target_tel",
+  "number": 37,
+  "name": "Ballistic missile launcher (campaign target)",
+  "label": "Missile launcher",
+  "class": "vehicle",
+  "type": -1,
+  "model": "",
+  "scale": 1.0,
+  "radius_m": 6.0,
+  "strength": 300,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "A ballistic missile's transporter-erector-launcher, as a campaign day's mission stands the launchers of its target (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`). Class \"vehicle\" (6), no brain, no weapon. Not drawn: the repo has no launcher model yet (campaign-plan.md §9.4 items 4 and 17).",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "none yet: not drawn",
+    "scale": "1",
+    "radius_m": "about half a launcher truck's 12 m length (inferred)",
+    "strength": "a soft-skinned truck, as target_ural (inferred)"
+  },
+  "footnotes": {}
+}

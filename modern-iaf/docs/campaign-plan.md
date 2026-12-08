@@ -10,7 +10,7 @@ user's word; "translated" = a Hebrew term written by us where no source was foun
 
 5 December 2026; the prologue, air defence and the user's answers of 6 December 2026 added. This document is the
 design. Built (7 December 2026, the user: "3. ok" to the screens): the core by numbers (§9.1, §9.2) and the screens
-(§11), the flights flown through a stand-in until phase 6 (§17). The campaign's models (§16.9) and the map with its look (§10.4) are merged. It holds the
+(§11), and the days flown as missions written from the war (8 December 2026, §9.3, §17 phase 6). The campaign's models (§16.9) and the map with its look (§10.4) are merged. It holds the
 user's decisions (§1), the Hebrew terms (§2), what Epic Fury was (§3), how other dynamic campaigns work (§4), campaigns
 as data (§5), the war state and how a day runs (§6–§8), where the code goes and what is missing (§9), the map problem
 (§10), the screens (§11), the near-future real-time campaign (§12), the prologue of 13 April 2024 (§13), the defensive
@@ -178,9 +178,9 @@ translate"). One thing has one term in this whole plan.
 | cruise missile | טיל שיוט | the press: "טיל שיוט שפוצץ על-ידי מטוס ה'אדיר'"[^ynet-array] |
 | ballistic missile | טיל בליסטי | the press[^ynet-dimona]; the press also says "טיל קרקע-קרקע"[^ynet-array]; which the IAF uses is open |
 
-TOT (זמ"מ), CAP (פטרול) and package (מטס) are in `terms.yaml`. The ATO and push point rows and the rows from Iron Shield to ballistic
-missile are not: the terms file gets them with the first
-screen or manual that uses them.
+TOT (זמ"מ), CAP (פטרול), package (מטס) and push point (נקודת יציאה, with a day's briefing) are in `terms.yaml`. The ATO
+row and the rows from Iron Shield to ballistic missile are not: the terms file gets them with the first screen or
+manual that uses them.
 
 ## 3. What Epic Fury was
 
@@ -286,11 +286,12 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `days` | the last day before the war ends by itself (Epic Fury: 40, inferred from the ceasefire) |
 | `sides` | blue and red: who they are, their bases |
 | `blue` | squadrons (base, jet type, jets, pilots, `stealth` for a stealth jet), tankers, AWACS, drones, the weapons stock per base |
-| `red` | sites (kind, place, network), targets (kind, place, value, hardness, set), launchers and their hides, stocks, repair and move rules |
+| `red` | sites (kind, place, network), targets (kind, place, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3) |
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
 | `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
+| `loadouts` | the picked flight's mission load by `task.unit`: station → store ([data-formats.md](data-formats.md) §5 `loadout`); `loads` lists the same stores for the day screen |
 | `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5 (proposal); `prologue_jet` the jet it flies |
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
@@ -433,9 +434,9 @@ Game logic is in Rust; Godot wires and draws.
 
 - **The crate** `crates/iaf-campaign` (built 7 December 2026). Pure Rust, no Godot, tested headless
   (`crates/iaf-campaign/tests/campaign.rs`: 40 days resolved, the same seed the same war, the state through its JSON,
-  the picks and refusals, the map rule). Its parts (built: the record's reader, the state, the planner, the resolver,
-  the enemy's day with our air-defence stocks, the goals, the map check; to build: the bubble's pick, the
-  package-to-mission writer and the results reader, phase 6):
+  the picks and refusals, the map rule; `crates/iaf-godot/src/campaign.rs`: every day of two wars, every flight that
+  can be picked, its mission compiled and its result written back). Its parts, all built (the mission writer and the
+  results reader 8 December 2026):
   - the record's reader;
   - the state;
   - the planner (§7.1) and the resolver (§7.2);
@@ -469,7 +470,38 @@ Game logic is in Rust; Godot wires and draws.
 - A gdext class (IafCampaign, inferred name) in `crates/iaf-godot` answers the screens: the campaigns and their states,
   the day's ATO, a flight's briefing data, the refusal line for a pick, the day's results. The screens draw what it
   answers.
-- **A package becomes a mission** in today's readable format ([data-formats.md](data-formats.md) §5), written by the
+- **As built (8 December 2026):** `State::mission` writes the picked flight's readable mission from the war as the
+  flight takes off (`State::project`: the packages whose TOT comes before its take-off flown by numbers on a copy;
+  each flight draws from its own seed, so they resolve the same again after the flight). `IafCampaign.mission`
+  compiles it in the game with `sim::compile_mission` into the records' folder (`campaign/campaign_day.json` and
+  `.sim.json`, menu id 2190; no stamp), adding the field elevation and runway from the base's file, the tanker's
+  track in the engine's frame and the units its flight places (`sim.range`: `flight/range.gd` stands them, each with
+  its campaign id). Every reader of a readable mission asks `Settings.readable_mission`. It holds:
+  - `start`: the player's four-ship cold at its squadron's base (parking);
+  - `route`: the tanker's track (when the package has a tanker), the push point (`rules.push_km` short), the target
+    steerpoint and home, at `rules.route_alt_m` and the planner's `cruise_kmh`, so the target is reached at the TOT;
+  - `campaign`: every unit still standing in the target's area by its campaign id, `rules.spread_m` apart: the sites
+    by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_building`,
+    not drawn until their models exist); the sites stay silent until the jet is within one and a half times their
+    search reach, as the range's (inferred);
+  - `tanker`: a KC-46 on the route `rules.tanker_track_km` from the base, its course along the route;
+  - `loadout`: the record's `loadouts` for the task and jet; a strike needs an air-to-ground store (the one load
+    rule, `briefing.rs mission_arming`);
+  - `time` (the take-off less the taxi), `date` and `weather` (the record's "cloudy" flies as `light`): the day's;
+  - the briefing in both languages; day 1's names the prologue as the story's start (§13.4).
+- **The live bubble as built:** the player's four-ship and its target's area. The package's other flights and every
+  other package are resolved by numbers: an AI-led blue strike flight needs the package lead (§9.4 item 1). Those
+  flights also strike units of the player's area by numbers (the area's SEAD package, the second element), in TOT
+  order with the player's flight: a unit they destroyed first is a miss for the player's flight. A unit's fate
+  follows whichever came first.
+- **The end and the results as built:** `flight/campaign_day.gd` gives Rust the flight's facts each second; the
+  flight ends when the jet has flown and is stopped on the ground, or is lost (`iaf_campaign::sortie_over`). Then it
+  hands Rust each placed unit's parts and the parts destroyed, and the flight's jets: `State::resolve` writes them
+  into the war in TOT order (a unit with half its parts or more destroyed is down; a lost jet's crew is missing),
+  every other flight by numbers, and `iaf_campaign::debrief` gives the sortie's record (its targets' units down, its
+  jets lost; Debrief · Campaign). Its debrief opens; its Back opens the day's results. A flight left from the pause
+  menu writes nothing and the day stays open.
+- **The plan before the build:** a package becomes a mission in today's readable format ([data-formats.md](data-formats.md) §5), written by the
   core and compiled in-process with the same compiler (`sim.rs compile_mission`) into the player's own folder, not
   `assets/`: it is a record of the game, not built data, so no stamp. It holds:
   - `start`: the player's four-ship at its squadron's base;
@@ -1504,10 +1536,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    (§14: every day has one CAP package today).
 2. **The screens** (built 7 December 2026): the Campaign screen and the day as approved (A165), and the day's
    results (A168), on the core; `task_cap` says פטרול (§2). A flight's Briefing and Fly go through one hook
-   (`campaign_page.gd` `mission_for`): the campaign's mission when it exists, else the jet's Scramble start as a
-   stand-in, and the prologue the F-35I's; with the stand-in the flight's return counts as flown and the day is
-   resolved by numbers, the player's package too (there is no mission end to reach). "Quit does not count" (§7.4)
-   applies from phase 6; the prologue has its end and applies it now (§13.3).
+   (`campaign_page.gd` `mission_for`): the prologue's mission file, or the day's mission the campaign writes (phase 6).
 3. **The prologue, 13 April 2024** (§13; needs no terrain beyond today's box), in this order:
    - threats placed by a mission, the Shahed-238 and cruise-missile specs, the CAP task against drones and the leaker
      goal (§13.3);
@@ -1518,7 +1547,9 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data.
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3).
-6. **The player's flight live:** the package to mission, the bubble, the results by unit id (§9.4 item 6).
+6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
+   id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
+   the package's other flights fly live once the package lead exists (§9.4 item 1).
 7. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
    time compression.
 8. **Tuning:** the resolver's numbers against the sources and play (the air defence's rates against §15.3); the

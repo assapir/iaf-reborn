@@ -4,8 +4,10 @@
 //! state as JSON text.
 //!
 //! A day runs: the planner builds the ATO from the state (`State::plan`); the player picks a flight (`State::pick`,
-//! refused by the one rule `refusal`); after the flight every package is resolved by numbers in TOT order, then the
-//! enemy's day and night (`State::resolve`). Every number of the planner and the resolver is the record's `rules`.
+//! refused by the one rule `refusal`) and flies its mission (`State::mission`, written from the war as it takes off,
+//! `State::project`); at the flight's end (`sortie_over`) every package is resolved in TOT order, the picked flight from
+//! what it did in the air (`Live`) and the rest by numbers, then the enemy's day and night (`State::resolve`), and the
+//! sortie's record is written (`debrief`). Every number of the planner and the resolver is the record's `rules`.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -63,6 +65,9 @@ pub struct Target {
     pub mobile: bool,
     pub dlat: f64,
     pub dlon: f64,
+    /// What stands there in a day's mission (§9.3): a site's air-defence kind (`air_defence.gd`: tor, s300, zsu), else
+    /// a unit record (`data/db/units`).
+    pub unit: String,
 }
 
 #[derive(Deserialize, Clone, Default, Debug)]
@@ -116,6 +121,16 @@ pub struct Rules {
     pub home_ballistic: f64,
     pub home_drone: f64,
     pub jets_limit: u32,
+    /// A day's mission (§9.3): the cruise height (m), the push point short of the target (km), the tanker's track from
+    /// the base along the route (km), a group's units apart (m).
+    #[serde(default)]
+    pub route_alt_m: f64,
+    #[serde(default)]
+    pub push_km: f64,
+    #[serde(default)]
+    pub tanker_track_km: f64,
+    #[serde(default)]
+    pub spread_m: f64,
 }
 
 /// One campaign record (campaign-plan.md §5). A record without `groups` has no content yet ("Coming soon").
@@ -141,6 +156,8 @@ pub struct Record {
     pub bases: HashMap<String, [f64; 2]>,
     pub squadrons: Vec<Squadron>,
     pub loads: HashMap<String, Vec<(String, u32)>>,
+    /// The picked flight's mission load by "task.unit": station → store (data-formats.md §5 `loadout`).
+    pub loadouts: HashMap<String, BTreeMap<String, String>>,
     pub areas: HashMap<String, Area>,
     pub tanker_area: Text,
     pub cap_area: Text,
@@ -297,6 +314,64 @@ impl Ato {
             })
             .collect()
     }
+
+    /// Each package's first flight, an index into `flights()`.
+    pub fn starts(&self) -> Vec<usize> {
+        self.packages
+            .iter()
+            .scan(0, |n, p| {
+                let s = *n;
+                *n += p.flights.len();
+                Some(s)
+            })
+            .collect()
+    }
+}
+
+/// One unit the picked flight's mission placed, at the flight's end (§7.4): its campaign target's id, its parts (a
+/// site's launcher, radars and command post; 1 for any other unit), the parts destroyed, and whether any part was hit.
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct LiveUnit {
+    pub id: String,
+    pub parts: u32,
+    pub lost: u32,
+    pub hit: bool,
+}
+
+impl LiveUnit {
+    /// Destroyed: half its parts or more (inferred: a site without half its radars and launchers is out of the war).
+    pub fn down(&self) -> bool {
+        self.lost > 0 && self.lost * 2 >= self.parts.max(1)
+    }
+}
+
+/// One jet of the picked flight at the end: `lost` shot down, crashed or ejected.
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct LiveJet {
+    pub lost: bool,
+}
+
+/// What the picked flight did in the air (§7.3, §7.4), from the flight's facts: every unit its mission placed, its jets.
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct Live {
+    pub units: Vec<LiveUnit>,
+    pub jets: Vec<LiveJet>,
+}
+
+/// A day's packages as they are flown: the results' rows by package, what moved, the map's points and areas, the
+/// areas suppressed so far, the losses.
+#[derive(Default)]
+struct Day {
+    rows_by: BTreeMap<usize, Vec<Value>>,
+    moves: Vec<Value>,
+    points: Vec<Value>,
+    areas: Vec<Value>,
+    suppressed: Vec<String>,
+    jets_lost: u32,
+    missing: u32,
 }
 
 /// The war state (§6), saved as JSON text in the pilot log (one row per pilot and campaign).
@@ -593,116 +668,199 @@ impl State {
         Ok(())
     }
 
-    /// The day after the flight (§7 steps 4–8): every package by numbers in TOT order (the player's too while the
-    /// flown mission is a stand-in, campaign-plan.md §17 phase 6), the enemy's day, the night's repairs, the goals.
-    /// Its results (also kept in `results`); the day moves on.
-    pub fn resolve(&mut self, r: &Record) -> Value {
+    /// The packages in TOT order (a window by its start), as the day resolves them.
+    fn order(ato: &Ato) -> Vec<usize> {
+        let mut order: Vec<usize> = (0..ato.packages.len()).collect();
+        order.sort_by_key(|i| ato.packages[*i].tot_min.or(ato.packages[*i].window.map(|w| w[0])).unwrap_or(0));
+        order
+    }
+
+    /// Target `t` of group `g` after what the flight saw of it (`units`: its placed units, §7.4): its units down
+    /// leave the war, a hit one is damaged. Its result row's (result, detail).
+    fn live_target(&mut self, r: &Record, t: &Target, units: &[&LiveUnit]) -> (&'static str, Value) {
+        let st = self.targets.get_mut(&t.id).expect("every target has a state");
+        let before = st.left;
+        if before == 0 {
+            // Already down by a flight resolved before this one today: nothing left to hit.
+            return ("missed", Value::Null);
+        }
+        let down = (units.iter().filter(|u| u.down()).count() as u32).min(before);
+        let hit = units.iter().any(|u| u.hit || u.lost > 0);
+        st.left -= down;
+        let res = if t.count > 1 {
+            if before > 0 && down * 2 >= before {
+                "destroyed"
+            } else if down > 0 || hit {
+                "damaged"
+            } else {
+                "missed"
+            }
+        } else if down > 0 {
+            "destroyed"
+        } else if hit {
+            st.damaged = true;
+            st.repair_days = r.rules.repair_days;
+            "damaged"
+        } else {
+            "missed"
+        };
+        if res != "missed" {
+            st.hit_day = self.day;
+        }
+        (res, if t.count > 1 { json!({"of": [down, before]}) } else { Value::Null })
+    }
+
+    /// Package `pi` of `ato` flown (§7.2): each flight by numbers with its own draws (seeded by the day and the
+    /// flight, so a package resolves the same before the flight, `project`, and after it), the picked flight from
+    /// what it did in the air when `live` (§7.3: inside the bubble nothing is rolled).
+    fn fly_package(&mut self, r: &Record, ato: &Ato, pi: usize, live: Option<&Live>, d: &mut Day) {
+        let ru = &r.rules;
+        let p = &ato.packages[pi];
+        if !matches!(p.task.as_str(), "strike" | "sead") {
+            return;
+        }
+        let (nums, start) = (ato.numbers(), ato.starts()[pi]);
+        let g = r.groups.iter().find(|g| g.id == p.group);
+        let area = g.map(|g| g.area.clone()).unwrap_or_default();
+        if let Some(a) = r.areas.get(&area)
+            && !d.areas.iter().any(|x| x["id"] == area.as_str())
+        {
+            d.areas.push(json!({"id": area, "name": a.name, "lat": a.lat, "lon": a.lon}));
+        }
+        // The exposure: the area's standing sites, less once suppressed today (§7.2).
+        let sites = r
+            .groups
+            .iter()
+            .filter(|x| x.area == area && x.set == "air_defence")
+            .flat_map(|x| &x.targets)
+            .filter(|t| t.kind == "site" && self.standing(t))
+            .count() as f64;
+        let mut rows = vec![];
+        for (fi, f) in p.flights.iter().enumerate() {
+            let gi = start + fi;
+            let row = |name: &Text, result: &str, detail: Value| json!({"n": [nums[gi]], "picked": gi == ato.pick, "name": name, "result": result, "detail": detail});
+            if let Some(l) = live.filter(|_| gi == ato.pick) {
+                // The flight's own: its jets lost and their crews missing (§7.4: the next day's intel is not
+                // modelled), every unit it met by its campaign id, its targets first.
+                let lost = (l.jets.iter().filter(|j| j.lost).count() as u32).min(f.count);
+                let sq = self.squadrons.entry(f.squadron.clone()).or_default();
+                sq.jets_lost += lost;
+                sq.crews_missing += lost;
+                d.jets_lost += lost;
+                d.missing += lost;
+                let mut ids: Vec<&str> = f.targets.iter().map(String::as_str).collect();
+                for u in &l.units {
+                    if !ids.contains(&u.id.as_str()) && (u.down() || u.hit) {
+                        ids.push(&u.id);
+                    }
+                }
+                for tid in ids {
+                    let Some((tg, t)) = r.target(tid) else { continue };
+                    let units: Vec<&LiveUnit> = l.units.iter().filter(|u| u.id == tid).collect();
+                    let (result, detail) = self.live_target(r, t, &units);
+                    let (lat, lon) = r.place(tg, t);
+                    d.points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
+                    rows.push(row(&t.name, result, detail));
+                }
+                continue;
+            }
+            let mut rng = Rng::new(self.seed, self.day, 100 + gi as u64);
+            let mut pl = ru.loss_per_site * sites;
+            if r.squadron(&f.squadron).stealth {
+                pl *= ru.stealth;
+            }
+            if d.suppressed.contains(&area) {
+                pl *= ru.suppressed;
+            }
+            let lost = rng.count(f.count, pl);
+            if lost > 0 {
+                let m = rng.count(lost, ru.missing);
+                let sq = self.squadrons.entry(f.squadron.clone()).or_default();
+                sq.jets_lost += lost;
+                sq.crews_missing += m;
+                d.jets_lost += lost;
+                d.missing += m;
+            }
+            for tid in &f.targets {
+                let Some((tg, t)) = r.target(tid) else { continue };
+                let st = self.targets.get_mut(tid).expect("every target has a state");
+                let before = st.left;
+                let (lat, lon) = r.place(tg, t);
+                let (result, detail) = if before == 0 {
+                    ("missed", Value::Null)
+                } else if t.mobile && rng.chance(ru.moves) {
+                    d.moves.push(json!({"name": t.name, "kind": t.kind}));
+                    ("missed", json!({"moved": true}))
+                } else if t.count > 1 {
+                    let k = rng.count(before, ru.kill);
+                    st.left -= k;
+                    let share = f64::from(k) / f64::from(before.max(1));
+                    let res = if share >= 0.5 {
+                        "destroyed"
+                    } else if k > 0 {
+                        "damaged"
+                    } else {
+                        "missed"
+                    };
+                    (res, json!({"of": [k, before]}))
+                } else {
+                    let x = rng.next();
+                    if x < ru.single[0] {
+                        st.left = 0;
+                        ("destroyed", Value::Null)
+                    } else if x < ru.single[0] + ru.single[1] {
+                        st.damaged = true;
+                        st.repair_days = ru.repair_days;
+                        ("damaged", Value::Null)
+                    } else {
+                        ("missed", Value::Null)
+                    }
+                };
+                if result != "missed" {
+                    st.hit_day = self.day;
+                }
+                d.points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
+                rows.push(row(&t.name, result, detail));
+            }
+        }
+        if p.task == "sead" {
+            d.suppressed.push(area);
+        }
+        d.rows_by.insert(pi, rows);
+    }
+
+    /// The war as the picked flight takes off (§7 step 4): every package whose TOT comes before its take-off flown
+    /// by numbers, on a copy. A day's mission is written from it (`mission`); the war itself changes only when the
+    /// flight ends (`resolve`), so a flight quit writes nothing (§7.4).
+    pub fn project(&self, r: &Record) -> State {
+        let mut s = self.clone();
+        let Some(ato) = self.ato.clone() else { return s };
+        let take = ato.flights().get(ato.pick).map_or(0, |(_, f)| f.takeoff_min);
+        let mut d = Day::default();
+        for pi in State::order(&ato) {
+            let p = &ato.packages[pi];
+            if p.tot_min.or(p.window.map(|w| w[0])).unwrap_or(0) < take {
+                s.fly_package(r, &ato, pi, None, &mut d);
+            }
+        }
+        s
+    }
+
+    /// The day after the flight (§7 steps 4–8): every package in TOT order, by numbers but for the picked flight when
+    /// `live` (what it did in the air, §7.4), the enemy's day, the night's repairs, the goals. Its results (also kept
+    /// in `results`); the day moves on.
+    pub fn resolve(&mut self, r: &Record, live: Option<&Live>) -> Value {
         let ru = &r.rules;
         let Some(ato) = self.ato.clone() else { return Value::Null };
         let day = self.day;
         let mut rng = Rng::new(self.seed, day, 2);
         let nums = ato.numbers();
-        let mut order: Vec<usize> = (0..ato.packages.len()).collect();
-        order.sort_by_key(|i| ato.packages[*i].tot_min.or(ato.packages[*i].window.map(|w| w[0])).unwrap_or(0));
-        let mut suppressed: Vec<String> = vec![];
-        let (mut jets_lost, mut missing) = (0, 0);
-        let mut rows_by: BTreeMap<usize, Vec<Value>> = BTreeMap::new();
-        let mut moves = vec![];
-        let mut points = vec![];
-        let mut areas: Vec<Value> = vec![];
-        let starts: Vec<usize> = ato
-            .packages
-            .iter()
-            .scan(0, |n, p| {
-                let s = *n;
-                *n += p.flights.len();
-                Some(s)
-            })
-            .collect();
-        for &pi in &order {
-            let p = &ato.packages[pi];
-            if !matches!(p.task.as_str(), "strike" | "sead") {
-                continue;
-            }
-            let g = r.groups.iter().find(|g| g.id == p.group);
-            let area = g.map(|g| g.area.clone()).unwrap_or_default();
-            if let Some(a) = r.areas.get(&area)
-                && !areas.iter().any(|x| x["id"] == area.as_str())
-            {
-                areas.push(json!({"id": area, "name": a.name, "lat": a.lat, "lon": a.lon}));
-            }
-            // The exposure: the area's standing sites, less once suppressed today (§7.2).
-            let sites = r
-                .groups
-                .iter()
-                .filter(|x| x.area == area && x.set == "air_defence")
-                .flat_map(|x| &x.targets)
-                .filter(|t| t.kind == "site" && self.standing(t))
-                .count() as f64;
-            let mut rows = vec![];
-            for (fi, f) in p.flights.iter().enumerate() {
-                let mut pl = ru.loss_per_site * sites;
-                if r.squadron(&f.squadron).stealth {
-                    pl *= ru.stealth;
-                }
-                if suppressed.contains(&area) {
-                    pl *= ru.suppressed;
-                }
-                let lost = rng.count(f.count, pl);
-                if lost > 0 {
-                    let m = rng.count(lost, ru.missing);
-                    let sq = self.squadrons.entry(f.squadron.clone()).or_default();
-                    sq.jets_lost += lost;
-                    sq.crews_missing += m;
-                    jets_lost += lost;
-                    missing += m;
-                }
-                for tid in &f.targets {
-                    let Some((tg, t)) = r.target(tid) else { continue };
-                    let st = self.targets.get_mut(tid).expect("every target has a state");
-                    let before = st.left;
-                    let (lat, lon) = r.place(tg, t);
-                    let (result, detail) = if t.mobile && rng.chance(ru.moves) {
-                        moves.push(json!({"name": t.name, "kind": t.kind}));
-                        ("missed", json!({"moved": true}))
-                    } else if t.count > 1 {
-                        let k = rng.count(before, ru.kill);
-                        st.left -= k;
-                        let share = f64::from(k) / f64::from(before.max(1));
-                        let res = if share >= 0.5 {
-                            "destroyed"
-                        } else if k > 0 {
-                            "damaged"
-                        } else {
-                            "missed"
-                        };
-                        (res, json!({"of": [k, before]}))
-                    } else {
-                        let x = rng.next();
-                        if x < ru.single[0] {
-                            st.left = 0;
-                            ("destroyed", Value::Null)
-                        } else if x < ru.single[0] + ru.single[1] {
-                            st.damaged = true;
-                            st.repair_days = ru.repair_days;
-                            ("damaged", Value::Null)
-                        } else {
-                            ("missed", Value::Null)
-                        }
-                    };
-                    if result != "missed" {
-                        st.hit_day = day;
-                    }
-                    points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
-                    rows.push(json!({"n": [nums[starts[pi] + fi]], "picked": starts[pi] + fi == ato.pick,
-                        "name": t.name, "result": result, "detail": detail}));
-                }
-            }
-            if p.task == "sead" {
-                suppressed.push(area);
-            }
-            rows_by.insert(pi, rows);
+        let starts = ato.starts();
+        let mut d = Day::default();
+        for pi in State::order(&ato) {
+            self.fly_package(r, &ato, pi, live, &mut d);
         }
+        let Day { mut rows_by, moves, points, areas, jets_lost, missing, .. } = d;
         // The enemy's day (§7 step 7, §14): the launchers standing fire, the drones fly; the CAP, then the layers.
         let launchers: f64 = r
             .groups
@@ -847,6 +1005,158 @@ impl State {
         res
     }
 
+    /// The readable mission (data-formats.md §5) of the picked flight (§9.3), written from the war as it takes off
+    /// (`project`); None when there is no flight it can fly. The player's four-ship parked at its squadron's base;
+    /// its route over the tanker's track (when the package has one) and the push point to the target steerpoint and
+    /// home; the day's time, date and weather; its load (`loadouts`); and `campaign`: every unit still standing in
+    /// the target's area by its campaign id, the sites by their air-defence kind and the rest by their unit record, in
+    /// lat / lon, which the game compiles into the units its flight places (§7.3: the live bubble is the player's
+    /// four-ship and its target's area; every other flight is resolved by numbers).
+    pub fn mission(&self, r: &Record) -> Option<Value> {
+        let ato = self.ato.as_ref()?;
+        if refusal(r, self, ato.pick).is_some() {
+            return None;
+        }
+        let (pi, f) = *ato.flights().get(ato.pick)?;
+        let p = &ato.packages[pi];
+        let ru = &r.rules;
+        let world = self.project(r);
+        let (g0, t0) = f.targets.first().and_then(|t| r.target(t))?;
+        let aim = r.place(g0, t0);
+        let base = r.bases.get(&f.base).map(|b| (b[0], b[1]))?;
+        let (mut targets, mut sites) = (vec![], vec![]);
+        for g in r.groups.iter().filter(|g| g.area == g0.area) {
+            for t in &g.targets {
+                let left = world.targets.get(&t.id).map_or(0, |x| x.left);
+                let (lat, lon) = r.place(g, t);
+                for k in 0..left {
+                    // The group's units in a row across the meridian, `spread_m` apart (inferred).
+                    let off = (f64::from(k) - f64::from(left - 1) / 2.0) * ru.spread_m;
+                    let lon = lon + off / (111_320.0 * lat.to_radians().cos());
+                    let name = if left > 1 { format!("{} {}", t.name.en, k + 1) } else { t.name.en.clone() };
+                    let mut u = json!({"id": t.id, "name": name, "lat": lat, "lon": lon, "heading": 0.0});
+                    if t.kind == "site" {
+                        u["kind"] = json!(t.unit);
+                        sites.push(u);
+                    } else {
+                        u["unit"] = json!(t.unit);
+                        targets.push(u);
+                    }
+                }
+            }
+        }
+        let dist = km(base, aim);
+        let lerp = |x: f64| (base.0 + (aim.0 - base.0) * x, base.1 + (aim.1 - base.1) * x);
+        let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.cruise_kmh});
+        let mut route = vec![];
+        let mut tanker = Value::Null;
+        if p.tanker && dist > ru.tanker_track_km {
+            let at = lerp(ru.tanker_track_km / dist);
+            route.push(wp(at, ru.route_alt_m));
+            tanker = json!({"kind": "kc46", "lat": at.0, "lon": at.1, "course": bearing(base, aim)});
+        }
+        route.push(wp(lerp(((dist - ru.push_km) / dist).max(0.0)), ru.route_alt_m));
+        let mut tgt = wp(aim, ru.route_alt_m);
+        tgt["target"] = json!(true);
+        route.push(tgt);
+        // Home: the base, low for the join-up and the circuit (inferred).
+        let mut home = wp(base, 1500.0);
+        home["land"] = json!(true);
+        route.push(home);
+        let start_min = f.takeoff_min.saturating_sub(ru.taxi_min);
+        let tot = p.tot_min.unwrap_or(f.takeoff_min);
+        let weather = match ato.weather.as_str() {
+            "clear" => "clear",
+            _ => "light",
+        };
+        let base_name = f.base.split('_').map(cap).collect::<Vec<_>>().join(" ");
+        let cs = r.callsigns.get("fighter").cloned().unwrap_or_default();
+        let names = |lang: fn(&Text) -> &String| {
+            f.targets.iter().filter_map(|t| r.target(t)).map(|(_, t)| lang(&t.name).clone()).collect::<Vec<_>>()
+        };
+        let (en_t, he_t) = (names(|t| &t.en).join("; "), names(|t| &t.he).join("; "));
+        let hm = |m: u32| format!("{:02}:{:02}", m / 60, m % 60);
+        let mut purpose_en = format!(
+            "Day {}: lead {} 1, four {}s, against {}: {}. TOT {}.",
+            self.day,
+            cs.en,
+            f.code,
+            p.label.en,
+            en_t,
+            hm(tot)
+        );
+        let mut purpose_he = format!(
+            "יום {}: הובלת {} 1, רביעיית {}, לתקיפה ב{}: {}. זמ\"מ {}.",
+            self.day,
+            cs.he,
+            f.code,
+            p.label.he,
+            he_t,
+            hm(tot)
+        );
+        if self.day == 1 {
+            // Day 1's opening briefing names the prologue as the story's start (§13.4).
+            purpose_en.insert_str(
+                0,
+                "It began with The Great Drone Night, 13–14 April 2024. Today the strikes inside Iran begin. ",
+            );
+            purpose_he.insert_str(
+                0,
+                "הכול התחיל בליל הכטב\"מים הגדול, 13–14 באפריל 2024. היום מתחילות התקיפות בעומק איראן. ",
+            );
+        }
+        let via_en = if tanker.is_null() { String::new() } else { format!("the tanker over {}, ", r.tanker_area.en) };
+        let via_he = if tanker.is_null() {
+            String::new()
+        } else {
+            format!("מטוס התדלוק מעל {}, ", r.tanker_area.he)
+        };
+        let how_en = format!(
+            "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. The route: {}the push \
+             point {} km short of the target, the target steerpoint, home. The GPS bombs aim at the target steerpoint. \
+             The flight counts once you land and stop, or are lost; leaving it before then, the day stays open.",
+            hm(f.takeoff_min),
+            via_en,
+            ru.push_km
+        );
+        let how_he = format!(
+            "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. המסלול: {}נקודת היציאה {} ק\"מ לפני המטרה, \
+             נקודת הציון של המטרה, חזרה הביתה. פצצות ה-GPS מכוונות לנקודת הציון של המטרה. הטיסה נספרת בנחיתה ועצירה, \
+             או באבדן המטוס; יציאה לפני כן משאירה את היום פתוח.",
+            hm(f.takeoff_min),
+            via_he,
+            ru.push_km
+        );
+        let task = if f.task == "sead" { "strike" } else { f.task.as_str() };
+        let src = "campaign";
+        Some(json!({
+            "id": "campaign_day",
+            "menu_id": CAMPAIGN_MENU_ID,
+            "category": "campaign",
+            "title": {"en": format!("Day {}: {}", self.day, p.label.en), "he": format!("יום {}: {}", self.day, p.label.he)},
+            "briefing": {"purpose": {"en": purpose_en, "he": purpose_he}, "how": [{"at": "start", "en": how_en, "he": how_he}]},
+            "win": {"en": "Flight over.", "he": "הטיסה הסתיימה."},
+            "lose": {"en": "Flight over.", "he": "הטיסה הסתיימה."},
+            "time": hm(start_min),
+            "date": r.date(self.day),
+            "weather": weather,
+            "wind_kt": 0,
+            "wind_from": 0,
+            "start": {"unit": f.unit, "base": base_name, "at": "parking", "count": f.count, "task": task, "elevation_m": 0},
+            "route": route,
+            "loadout": r.loadouts.get(&format!("{}.{}", f.task, f.unit)),
+            "flights": [],
+            "targets": [],
+            "sam_sites": [],
+            "tanker": tanker,
+            "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites},
+            "sources": {"time": src, "date": src, "weather": src, "wind_kt": "inferred", "wind_from": "inferred",
+                        "start.elevation_m": src, "route": src, "loadout": src, "campaign": src},
+            "notes": {"": "written by the campaign from the war state for the day's picked flight (crates/iaf-campaign State::mission)"},
+            "footnotes": {src: "the campaign's day (modern-iaf/docs/campaign-plan.md §9.3): the ATO's flight, its times and the war state's units, from the campaign record's figures"},
+        }))
+    }
+
     /// The Campaign screen's card and panel for this war (§11.1).
     pub fn summary(&self, r: &Record) -> Value {
         let goals: Vec<Value> = SETS.iter().map(|s| json!({"set": s, "share": self.goal(r, s)})).collect();
@@ -930,4 +1240,68 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     (yoe + era * 400 + i64::from(m <= 2), m, d)
+}
+
+/// The menu id of the day's generated mission (`State::mission`; ours from 2000, data-formats.md §5).
+pub const CAMPAIGN_MENU_ID: u32 = 2190;
+
+/// The flight stopped on the ground below this speed (kt), as the prologue's (raid.gd STOP_KT).
+pub const STOP_KT: f64 = 3.0;
+
+/// The day's flight is over (§7.4): the player's jet has flown and is stopped on the ground, or it is lost. `facts`
+/// {airborne (it has flown), on_ground, speed_kt, lost}.
+pub fn sortie_over(facts: &Value) -> bool {
+    let stopped = facts["on_ground"] == true && facts["speed_kt"].as_f64().is_some_and(|v| v < STOP_KT);
+    facts["lost"] == true || (facts["airborne"] == true && stopped)
+}
+
+/// The debrief record of the day's flight (the debrief page's checks, reasons and strings, as a raid's): the picked
+/// flight's rows of the day's `results` (`State::resolve`), each target's units down of those placed, and its jets
+/// lost, of what it did (`live`; the player's jet first). A pass: a target of it hit.
+pub fn debrief(results: &Value, live: &Live) -> Value {
+    let mut checks = vec![];
+    let mut hit = false;
+    let rows =
+        results["packages"].as_array().into_iter().flatten().flat_map(|p| p["rows"].as_array().into_iter().flatten());
+    for row in rows.filter(|row| row["picked"] == true) {
+        let ok = row["result"] != "missed";
+        hit |= ok;
+        let (down, of) = match row["detail"]["of"].as_array() {
+            Some(a) => (a[0].as_u64().unwrap_or(0), a[1].as_u64().unwrap_or(0)),
+            None => (u64::from(row["result"] == "destroyed"), 1),
+        };
+        checks.push(json!({"mark": if ok { "ok" } else { "warn" }, "label": row["name"],
+            "target": {"value": of}, "flown": {"value": down}}));
+    }
+    let lost = live.jets.iter().filter(|j| j.lost).count();
+    checks.push(json!({"mark": if lost == 0 { "ok" } else { "warn" },
+        "label": {"en": "Jets lost", "he": "מטוסים שאבדו"}, "target": {"value": 0}, "flown": {"value": lost}}));
+    let me_lost = live.jets.first().is_some_and(|j| j.lost);
+    let (mut reasons, mut en, mut he) = (vec![], serde_json::Map::new(), serde_json::Map::new());
+    if !hit {
+        reasons.push("missed");
+        en.insert("missed".into(), json!("No target of the flight was hit."));
+        he.insert("missed".into(), json!("אף מטרה של המבנה לא נפגעה."));
+    }
+    if me_lost {
+        reasons.push("lost");
+        en.insert("lost".into(), json!("Your jet was lost. The campaign goes on; the sortie is in your logbook."));
+        he.insert("lost".into(), json!("המטוס אבד. המערכה נמשכת; הגיחה נרשמה ביומן הטיסות."));
+    }
+    json!({"pass": hit, "kind": "campaign", "checks": checks, "reasons": reasons, "strings": {"en": en, "he": he},
+           "items": [], "day": results["day"], "lost": me_lost})
+}
+
+/// The true bearing from `a` to `b` (lat, lon in degrees), 0..360.
+fn bearing(a: (f64, f64), b: (f64, f64)) -> f64 {
+    let (la1, la2, dlo) = (a.0.to_radians(), b.0.to_radians(), (b.1 - a.1).to_radians());
+    let y = dlo.sin() * la2.cos();
+    let x = la1.cos() * la2.sin() - la1.sin() * la2.cos() * dlo.cos();
+    y.atan2(x).to_degrees().rem_euclid(360.0)
+}
+
+/// `w` with its first letter upper case ("ramat" → "Ramat").
+fn cap(w: &str) -> String {
+    let mut c = w.chars();
+    c.next().map_or_else(String::new, |f| f.to_uppercase().chain(c).collect())
 }

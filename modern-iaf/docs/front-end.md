@@ -281,9 +281,13 @@ and A168; `menu/campaign_page.gd`, the war's rules in `crates/iaf-campaign` thro
   without focus or click. The side panel follows the focus: the callsign and task, the target, a route sketch, the
   load, the route's length, the tanker, the threats (a mobile site's last day seen) and the jets ready, and the
   refusal line in amber when the flight cannot fly. The footer: Back, Briefing and Fly.
-- **The flight:** Briefing opens the flight's briefing (Arming inside it); Fly flies it. Until the campaign writes its
-  missions (campaign-plan.md §17 phase 6) a day's flight flies the jet's Scramble start as a stand-in; its return
-  counts as flown and the day is resolved by numbers (`CampaignPage.returned`). The prologue flies its own mission
+- **The flight:** Briefing opens the flight's briefing (Arming inside it); Fly flies it. A day's flight flies the
+  mission the campaign writes for it from the war (`IafCampaign.mission`, campaign-plan.md §9.3): the four-ship cold
+  at its squadron's base, the route over the tanker's track and the push point to the target and home, the day's
+  time, date and weather, the record's load, and the target's area as the war left it. Flown to its end (landed and
+  stopped, or the jet lost; `flight/campaign_day.gd`) the day is resolved with what the flight did and its debrief
+  opens (Fly again greyed: a day is flown once), whose Back opens the day's results; left from the pause menu it is
+  not flown and the day stays open. The prologue flies its own mission
   (The Great Drone Night, docs/ai.md §28): flown to its end (landed, or the jet lost) its debrief opens and day 1 is
   next, the debrief's Back opens the Campaign screen; left from the pause menu it is not flown. Its debrief's band
   reads Debrief · Campaign (תחקיר · מערכה; a training sortie's reads Debrief · Training).

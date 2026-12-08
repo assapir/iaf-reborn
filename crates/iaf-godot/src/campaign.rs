@@ -1,12 +1,66 @@
-//! `IafCampaign`: Modern IAF's campaigns (`iaf_campaign`, modern-iaf/docs/campaign-plan.md §9.3) for the screens: the
-//! campaigns with the pilot's state, the day's ATO, a pick and its refusal, the day resolved and its results. The war
-//! is saved in the pilot log (`db`, `Settings.records_db()`) after each step; every answer is JSON text.
+//! `IafCampaign`: Modern IAF's campaigns (`iaf_campaign`, modern-iaf/docs/campaign-plan.md §9.3) for the screens and
+//! the day's flight: the campaigns with the pilot's state, the day's ATO, a pick and its refusal, the picked flight's
+//! mission written and compiled, its end, the day resolved with what it did and its results. The war is saved in the
+//! pilot log (`db`, `Settings.records_db()`) after each step; every answer is JSON text.
 
+use anyhow::Context;
 use godot::prelude::*;
-use iaf_campaign::{Record, State, map_missing, record, records};
-use iaf_tools::pilot_log;
+use iaf_campaign::{Live, Record, State, map_missing, record, records};
+use iaf_tools::{mission_edit, pilot_log, sim, sim_bases};
 use serde_json::{Value, json};
 use std::path::Path;
+
+/// The day's mission's file name in the campaign folder (the readable `<name>.json`, the compiled `<name>.sim.json`).
+pub const DAY: &str = "campaign_day";
+
+/// The day's readable mission `m` (`State::mission`) made flyable: its start's field elevation and runway from its
+/// base's file (`data/airbases`), its tanker's track in the engine's frame; and compiled with the missions' compiler
+/// (`sim::compile_mission`; `data` the readable data folder, `terrain` the converted theatre for the start's ground)
+/// with the units its flight places (`sim.range`, placed by `flight/range.gd`, each with its campaign id `cid`) and
+/// the day (`sim.campaign`). (readable, compiled).
+pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<(Value, Value)> {
+    let db = sim::Db::read(data)?;
+    let bases = sim_bases::load(&data.join("airbases"))?;
+    let name = m["start"]["base"].as_str().unwrap_or("").to_string();
+    let base = sim_bases::by_name(&bases, &name).with_context(|| format!("campaign day: no airbase {name}"))?;
+    m["start"]["elevation_m"] = json!(base.elevation);
+    let (ri, k) = base.main;
+    m["runway"] = json!(base.runways[ri].designators[k]);
+    let grid = |u: &Value, hdg: f64| {
+        let (lat, lon) = (u["lat"].as_f64().unwrap_or(0.0), u["lon"].as_f64().unwrap_or(0.0));
+        (sim_bases::utm36n(lon, lat).map(f64::round), sim_bases::grid_heading(lon, lat, hdg).round())
+    };
+    if m["tanker"].is_null() {
+        m.as_object_mut().map(|o| o.remove("tanker"));
+    } else {
+        let (at, course) = grid(&m["tanker"], m["tanker"]["course"].as_f64().unwrap_or(0.0));
+        m["tanker"] = json!({"kind": m["tanker"]["kind"], "anchor": at, "course": course});
+    }
+    if m["loadout"].is_null() {
+        m.as_object_mut().map(|o| o.remove("loadout"));
+    }
+    let mut ground = mission_edit::Heights::open(&terrain.join("israel"));
+    let mut height = |x: f64, y: f64| ground.as_mut().and_then(|g| g.ground_height(x, y));
+    let file = sim::File { name: format!("{DAY}.json"), v: m.clone() };
+    let mut c = sim::compile_mission(&file, &db, &bases, &mut height)?;
+    let placed = |list: &str, what: &str| -> Vec<Value> {
+        m["campaign"][list]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|u| {
+                let (at, heading) = grid(u, u["heading"].as_f64().unwrap_or(0.0));
+                json!({what: u[what], "name": u["name"], "cid": u["id"], "at": at, "heading": heading})
+            })
+            .collect()
+    };
+    c["sim"]["range"] =
+        json!({"id": "campaign", "targets": placed("targets", "unit"), "sites": placed("sites", "kind")});
+    c["sim"]["range_threats"] = json!(true);
+    c["sim"]["campaign"] =
+        json!({"id": m["campaign"]["id"], "day": m["campaign"]["day"], "task": m["campaign"]["task"]});
+    Ok((m, c))
+}
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -108,17 +162,62 @@ impl IafCampaign {
         }
     }
 
-    /// The picked flight flown: the day resolved (`State::resolve`) and saved; its results (§11.4), null without a
-    /// planned day.
+    /// The picked flight's mission (§9.3, `State::mission` and `compile_day`), written into folder `out` as
+    /// `campaign_day.json` (readable; `campaign_day_<day>.json` the day's copy its sortie names) and
+    /// `campaign_day.sim.json` (compiled); `data` the readable data folder,
+    /// `terrain` the converted `terrain` folder. The readable file's path, "" when the picked flight cannot fly.
     #[func]
-    fn flown(db: GString, pilot: i64, id: GString) -> GString {
+    fn mission(db: GString, pilot: i64, id: GString, data: GString, terrain: GString, out: GString) -> GString {
+        let (Some(r), Some(s)) = (rec(&id), load(&db, pilot, &id.to_string())) else { return GString::new() };
+        let Some(m) = s.mission(r) else { return GString::new() };
+        let out = Path::new(&out.to_string()).to_path_buf();
+        let written =
+            compile_day(m, Path::new(&data.to_string()), Path::new(&terrain.to_string())).and_then(|(m, c)| {
+                std::fs::create_dir_all(&out)?;
+                std::fs::write(out.join(format!("{DAY}.sim.json")), serde_json::to_string(&c)?)?;
+                let path = out.join(format!("{DAY}.json"));
+                std::fs::write(&path, serde_json::to_string_pretty(&m)?)?;
+                // The day's own copy, which its sortie names: an older day's debrief reads its own mission.
+                let mut copy = m.clone();
+                copy["id"] = json!(format!("{DAY}_{}", m["campaign"]["day"]));
+                std::fs::write(
+                    out.join(format!("{}.json", copy["id"].as_str().unwrap_or(DAY))),
+                    serde_json::to_string_pretty(&copy)?,
+                )?;
+                Ok(path)
+            });
+        logged(written, "the day's mission").map_or(GString::new(), |p| GString::from(p.to_string_lossy().as_ref()))
+    }
+
+    /// The day's flight is over (`iaf_campaign::sortie_over`): `facts` JSON text {airborne, on_ground, speed_kt, lost}.
+    #[func]
+    fn ended(facts: GString) -> bool {
+        serde_json::from_str::<Value>(&facts.to_string()).is_ok_and(|f| iaf_campaign::sortie_over(&f))
+    }
+
+    /// The picked flight flown to its end: the day resolved with what it did (`live`, JSON text of
+    /// `iaf_campaign::Live`: its placed units' fates by campaign id, its jets; "" the whole day by numbers, the
+    /// pictures' days) and saved. {results (§11.4), debrief (the sortie's record, `iaf_campaign::debrief`)}; null
+    /// without a planned day.
+    #[func]
+    fn flown(db: GString, pilot: i64, id: GString, live: GString) -> GString {
         let (Some(r), Some(mut s)) = (rec(&id), load(&db, pilot, &id.to_string())) else { return text(&Value::Null) };
         if s.ato.is_none() {
             return text(&Value::Null);
         }
-        let v = s.resolve(r);
+        let live = if live.is_empty() {
+            None
+        } else {
+            let l = logged(serde_json::from_str::<Live>(&live.to_string()), "the flight's facts");
+            if l.is_none() {
+                return text(&Value::Null);
+            }
+            l
+        };
+        let v = s.resolve(r, live.as_ref());
+        let live = live.unwrap_or_default();
         save(&db, pilot, Some(&s), &r.id);
-        text(&v)
+        text(&json!({"results": v, "debrief": iaf_campaign::debrief(&v, &live)}))
     }
 
     /// The last day's results (§11.4) with the state after it (`state`), null when no day was flown.
@@ -170,5 +269,74 @@ impl IafCampaign {
     #[func]
     fn forget(db: GString, pilot: i64, id: GString) -> bool {
         save(&db, pilot, None, &id.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iaf_tools::{briefing, loadout};
+
+    /// Whole wars, every day: each flight that can be picked has its mission, which compiles, places its target's
+    /// units and passes the one load rule; then a flight from the air (its targets' units down, a wingman lost) is
+    /// written back into the war (campaign-plan.md §7.4, §9.3).
+    #[test]
+    fn every_pickable_flight_flies_and_its_result_feeds_the_war() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let data = root.join("modern-iaf/data");
+        let terrain = root.join("assets/converted/terrain");
+        let r = record("epic_fury").unwrap();
+        for seed in [1, 7] {
+            let mut s = State::new(r, seed);
+            s.prologue_flown = true;
+            while s.status == "in_progress" {
+                s.plan(r, "f16i");
+                let mut first = None;
+                for i in 0..s.ato.as_ref().unwrap().flights().len() {
+                    if s.pick(r, i).is_err() {
+                        continue;
+                    }
+                    let what = format!("seed {seed} day {} flight {i}", s.day);
+                    let m = s.mission(r).unwrap_or_else(|| panic!("{what}: no mission"));
+                    let (m, c) = compile_day(m, &data, &terrain).unwrap_or_else(|e| panic!("{what}: {e:#}"));
+                    let unit = m["start"]["unit"].as_str().unwrap();
+                    let u: Value =
+                        serde_json::from_slice(&std::fs::read(data.join(format!("db/units/{unit}.json"))).unwrap())
+                            .unwrap();
+                    let a =
+                        briefing::mission_arming(&u, &data.join("db/weapons"), &loadout::parse(&u, &m["loadout"]), &m);
+                    assert_ne!(a["blocked"], true, "{what}: the day's load cannot fly: {a}");
+                    let range = &c["sim"]["range"];
+                    let n = range["targets"].as_array().unwrap().len() + range["sites"].as_array().unwrap().len();
+                    assert!(n > 0 || s.day > 1, "{what}: nothing placed");
+                    assert_eq!(c["frame"], "real", "{what}");
+                    first.get_or_insert(i);
+                }
+                let i = first.unwrap_or_else(|| panic!("seed {seed} day {}: no flight to fly", s.day));
+                s.pick(r, i).unwrap();
+                let m = s.mission(r).unwrap();
+                let mut units: Vec<Value> = vec![];
+                for (list, parts) in [("targets", 1), ("sites", 3)] {
+                    for u in m["campaign"][list].as_array().unwrap() {
+                        units.push(json!({"id": u["id"], "parts": parts, "lost": parts, "hit": true}));
+                    }
+                }
+                let live: Live = serde_json::from_value(json!({"units": units,
+                    "jets": [{"lost": false}, {"lost": true}, {"lost": false}, {"lost": false}]}))
+                .unwrap();
+                let (_, f) = s.ato.as_ref().unwrap().flights()[i];
+                let (targets, lost) = (f.targets.clone(), s.jets_lost);
+                let v = s.resolve(r, Some(&live));
+                let day_lost = v["losses"]["jets"].as_u64().unwrap() as u32;
+                assert!(day_lost >= 1, "the wingman lost in the air is lost");
+                assert_eq!(s.jets_lost, lost + day_lost);
+                for t in &targets {
+                    assert_eq!(s.targets[t].left, 0, "seed {seed} day {}: {t} down in the air stays down", v["day"]);
+                }
+                let d = iaf_campaign::debrief(&v, &live);
+                assert_eq!(d["kind"], "campaign");
+                s = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+            }
+        }
     }
 }
