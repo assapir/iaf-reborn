@@ -538,10 +538,8 @@ impl IafGci {
     /// dictionaries as `IafSite.tick`'s; only id, pos, vel, nose, rcs, bays, stores are read), the terrain
     /// (Callable(Vector3) -> float or null).
     #[func]
-    fn tick(&mut self, now: f64, up: bool, jets: VarArray, ground: Callable) {
-        let tk = target_keys();
-        let jets: Vec<Target> =
-            jets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&tk, &d)).collect();
+    fn tick(&mut self, now: f64, up: bool, jets: Variant, ground: Callable) {
+        let jets = targets_of(&jets);
         self.gci.tick(now, up, &jets, &terrain(Some(ground)));
     }
 
@@ -591,6 +589,59 @@ fn target(k: &Keys<13>, d: &VarDictionary) -> Target {
         ab: k.get(d, 11).try_to().unwrap_or(false),
         aim: k.get(d, 12).try_to::<Vector3>().ok().map(vec3),
     }
+}
+
+/// The hostile jets of one frame as targets, parsed once (`from_jets`) and shared by every battery's tick:
+/// `for_site` copies them with that site's cue, launch envelope and missiles in the air. `IafSite.tick`,
+/// `IafNet.tick` and `IafGci.tick` take one in place of the target dictionaries.
+#[derive(GodotClass)]
+#[class(no_init, base = RefCounted)]
+pub struct IafTargets {
+    list: Vec<Target>,
+}
+
+#[godot_api]
+impl IafTargets {
+    /// `jets` (target dictionaries as `IafSite.tick`'s) parsed once.
+    #[func]
+    fn from_jets(jets: VarArray) -> Gd<Self> {
+        Gd::from_object(Self { list: parse_targets(&jets) })
+    }
+
+    /// The same targets for one site: `cued` (ids to true), `in_air` (id to the site's missiles flying at it), the
+    /// envelope `dlz` (Vector2: max, min m) of each target when `per` is not empty, else `dlz` for every one.
+    #[func]
+    fn for_site(&self, cued: VarDictionary, in_air: VarDictionary, dlz: Vector2, per: PackedVector2Array) -> Gd<Self> {
+        let list = self
+            .list
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let id = GString::from(t.id.as_str()).to_variant();
+                let d = per.get(i).unwrap_or(dlz);
+                Target {
+                    cued: cued.contains_key(&id),
+                    dlz: (d.x.into(), d.y.into()),
+                    in_air: in_air.get(&id).and_then(|v| v.try_to::<i64>().ok()).unwrap_or(0) as u32,
+                    ..t.clone()
+                }
+            })
+            .collect();
+        Gd::from_object(Self { list })
+    }
+}
+
+fn parse_targets(a: &VarArray) -> Vec<Target> {
+    let tk = target_keys();
+    a.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&tk, &d)).collect()
+}
+
+/// Targets from an `IafTargets` or an array of target dictionaries.
+fn targets_of(v: &Variant) -> Vec<Target> {
+    if let Ok(t) = v.try_to::<Gd<IafTargets>>() {
+        return t.bind().list.clone();
+    }
+    parse_targets(&v.try_to::<VarArray>().unwrap_or_default())
 }
 
 #[godot_api]
@@ -696,11 +747,9 @@ impl IafSite {
     /// rounds, the laying error (Vector2, rad: across the line of sight, up)]], parts: [each part's ground position],
     /// heading (the vehicles', their course on the move), phase}.
     #[func]
-    fn tick(&mut self, now: f64, alive: VarArray, targets: VarArray, ground: Callable) -> VarDictionary {
+    fn tick(&mut self, now: f64, alive: VarArray, targets: Variant, ground: Callable) -> VarDictionary {
         let alive: Vec<bool> = alive.iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect();
-        let tk = target_keys();
-        let targets: Vec<Target> =
-            targets.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()).map(|d| target(&tk, &d)).collect();
+        let targets = targets_of(&targets);
         let ground = terrain(Some(ground));
         let out = self.site.tick(now, &alive, &targets, &ground);
         if self.site.replan {
@@ -804,7 +853,6 @@ impl IafNet {
         let mut at = Vec::new();
         let mut alive: Vec<Vec<bool>> = Vec::new();
         let mut targets: Vec<Vec<Target>> = Vec::new();
-        let tk = target_keys();
         for (k, v) in members.iter_shared().enumerate() {
             let m = v.try_to::<VarArray>().unwrap_or_default();
             let Some(site) = m.get(0).and_then(|v| v.try_to::<Gd<IafSite>>().ok()) else { continue };
@@ -815,13 +863,7 @@ impl IafNet {
             gds.push(site);
             at.push(k);
             alive.push(list(1).iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect());
-            targets.push(
-                list(2)
-                    .iter_shared()
-                    .filter_map(|v| v.try_to::<VarDictionary>().ok())
-                    .map(|d| target(&tk, &d))
-                    .collect(),
-            );
+            targets.push(targets_of(&m.get(2).unwrap_or_default()));
         }
         let ground = terrain(Some(ground));
         let mut guards: Vec<_> = gds.iter_mut().map(|g| g.bind_mut()).collect();
@@ -944,6 +986,62 @@ impl IafBallistic {
             "phase" => b.phase.name(), "pos" => vector3(b.pos), "vel" => vector3(b.vel), "to_impact" => b.to_impact(),
             "glow" => Vector2::new(glow[0] as f32, glow[1] as f32),
         }
+    }
+
+    /// `step` for every body of `bodies` with its entity of `ents` (ballistic.gd), placed as `_place` did and
+    /// terrain_view.gd `mission_entity_moved` with `field_ground`: each entity's world, vel, heading and alt set, its
+    /// node moved in one transform write (scene = world less `origin`, the terrain's `world_origin`; pitched and
+    /// turned along its velocity above 1 m/s). [phases (PackedStringArray), glows (PackedVector2Array)].
+    #[func]
+    fn step_all(bodies: VarArray, ents: VarArray, dt: f64, ground: Callable, origin: Vector2) -> VarArray {
+        let ground = terrain(Some(ground));
+        let k = Keys::new(["world", "vel", "heading", "alt", "node"]);
+        let mut phases = PackedStringArray::new();
+        let mut glows = PackedVector2Array::new();
+        for (b, e) in bodies.iter_shared().zip(ents.iter_shared()) {
+            let (Ok(mut b), Ok(mut e)) = (b.try_to::<Gd<Self>>(), e.try_to::<VarDictionary>()) else {
+                phases.push("down");
+                glows.push(Vector2::ZERO);
+                continue;
+            };
+            let mut bind = b.bind_mut();
+            let b = &mut bind.body;
+            b.step(dt, &ground);
+            let glow = iaf_avionics::fx::reentry(b.vel.length(), b.pos.z);
+            phases.push(b.phase.name());
+            glows.push(Vector2::new(glow[0] as f32, glow[1] as f32));
+            let (w, v) = (vector3(b.pos), vector3(b.vel));
+            // As GDScript's float math on the Vector3's 32-bit components.
+            let heading = f64::from(v.x).atan2(f64::from(v.y)).to_degrees();
+            e.set(&k.0[0], w);
+            e.set(&k.0[1], v);
+            e.set(&k.0[2], heading);
+            let mut pos = Vector3::new(w.x - origin.x, w.z, -(w.y - origin.y));
+            // Airborne: kept off the ground, put on it only within 10 m.
+            if let Some(g) = crate::heights::FIELD.read().unwrap().height(vec3(w))
+                && f64::from(pos.y) <= g + 10.0
+            {
+                pos.y = g as f32;
+            }
+            e.set(&k.0[3], f64::from(pos.y));
+            let node = k.get(&e, 4);
+            if !node.booleanize() {
+                continue;
+            }
+            let Ok(mut node) = node.try_to::<Gd<godot::classes::Node3D>>() else { continue };
+            if v.length() > 1.0 {
+                let r = Vector3::new(
+                    f64::from(v.z).atan2(f64::from(Vector2::new(v.x, v.y).length())) as f32,
+                    -heading.to_radians() as f32,
+                    0.0,
+                );
+                let basis = Basis::from_euler(EulerOrder::YXZ, r) * Basis::from_scale(node.get_scale());
+                node.set_transform(Transform3D::new(basis, pos));
+            } else {
+                node.set_position(pos);
+            }
+        }
+        varray![&phases, &glows]
     }
 
     /// From its placing to its landing (s).

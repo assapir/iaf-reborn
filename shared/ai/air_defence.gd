@@ -66,6 +66,8 @@ var _n := 0
 var cost_us := 0
 ## While a step runs: `jets` by side, made once (its records copied to each caller, who adds its own keys).
 var _jets = null
+## While a step runs: the jets by side as one IafTargets each, parsed once for every battery.
+var _sets = null
 
 
 ## The sites of the flight `h` (terrain_view.gd), made on first use.
@@ -258,8 +260,10 @@ func _record(name: String) -> Dictionary:
 func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_jets = {}
+	_sets = {}
 	_step(delta)
 	_jets = null
+	_sets = null
 	cost_us += Time.get_ticks_usec() - t0
 
 
@@ -305,7 +309,7 @@ func _net_tick(n: Dictionary, now: float) -> void:
 	n.net.set_shared(fighters)
 	n.gci.set_shared(shared)
 	var cues: Array = n.net.tick(now, up[0], up[1], members, host.mission_ground)
-	n.gci.tick(now, up[0] and up[1], jets(n.ents[0].side), host.mission_ground)
+	n.gci.tick(now, up[0] and up[1], _jet_set(n.ents[0].side), host.mission_ground)
 	for i in n.sites.size():
 		n.sites[i].cued = {}
 		for key in cues[i]:
@@ -498,19 +502,31 @@ func jets(side: int) -> Array:
 				}
 			)
 		)
+		if e.has("aim"):
+			out[-1]["aim"] = e.aim  # where a threat is aimed: a battery's defended areas
 	if _jets != null:
 		_jets[side] = out.map(func(t): return t.duplicate())
 	return out
 
 
-## The jets hostile to the site (`jets`), each with the network's cue, the launch envelope from the site's first
-## launcher and the site's missiles flying at it.
-func _targets(s: Dictionary) -> Array:
+## The jets hostile to `side` (`jets`) as one IafTargets, parsed once a frame while a step runs.
+func _jet_set(side: int) -> IafTargets:
+	if _sets != null and _sets.has(side):
+		return _sets[side]
+	var made := IafTargets.from_jets(jets(side))
+	if _sets != null:
+		_sets[side] = made
+	return made
+
+
+## The jets hostile to the site (`jets`) as an IafTargets, each with the network's cue, the launch envelope from the
+## site's first launcher and the site's missiles flying at it.
+func _targets(s: Dictionary) -> IafTargets:
 	var w: Node = host.weapons
 	var shooters: Array = s.units.filter(func(x): return x != null)
 	var u = shooters[0] if not shooters.is_empty() else null
 	var from: Vector3 = host.runtime._world_of(u.ent if u != null else s.ents[0])
-	var out := jets(s.ents[0].side)
+	var base := _jet_set(s.ents[0].side)
 	# A battery leaves a threat to the interceptors any battery already flies at it (the layers, docs/ai.md §27).
 	var flying: Array = s.flying
 	if s.friendly:
@@ -524,22 +540,19 @@ func _targets(s: Dictionary) -> Array:
 	var in_air := {}
 	for f in flying:
 		in_air[f[1]] = int(in_air.get(f[1], 0)) + 1
-	for t in out:
-		var dlz := Vector2.ZERO
-		if s.friendly:
-			dlz = s.range
-		elif u != null and u.rounds != null:
-			dlz = Vector2(u.range_m, 0.0)
-		elif u != null:
+	var dlz := Vector2.ZERO
+	var per := PackedVector2Array()
+	if s.friendly:
+		dlz = s.range
+	elif u != null and u.rounds != null:
+		dlz = Vector2(u.range_m, 0.0)
+	elif u != null:
+		# The launch envelope of each target from the first launcher (Missile.dlz).
+		for t in jets(s.ents[0].side):
 			var own := {"pos": from, "fwd": (t.pos - from).normalized(), "vel": Vector3.ZERO}
 			var env: Array = Missile.dlz(w._motion(u.w), own, {"pos": t.pos, "vel": t.vel})
-			dlz = Vector2(env[0], env[1])
-		t["cued"] = s.cued.has(t.id)
-		t["dlz"] = dlz
-		t["in_air"] = int(in_air.get(t.id, 0))
-		if t.ent.has("aim"):
-			t["aim"] = t.ent.aim  # where a threat is aimed: a battery's defended areas
-	return out
+			per.append(Vector2(env[0], env[1]))
+	return base.for_site(s.cued, in_air, dlz, per)
 
 
 ## The part's model (Gltf.UNITS, docs/ai.md §15.4), else its stand-in shape (ours): boxes in vertex colours, as the

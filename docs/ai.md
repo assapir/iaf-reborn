@@ -2991,7 +2991,8 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   ribbon's mesh in place.
 - **The drones** (`IafSalvo.step`): their phases, positions, velocities and attitudes as arrays; the drones and the
   ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
-- **The batteries** (`IafSite.tick`): the targets read with keys made once.
+- **The batteries** (`IafSite.tick`): the hostile jets parsed once a frame (`IafTargets`); each battery's tick takes them with its own cue, launch envelope and missiles in the air (`IafTargets.for_site`).
+- **The ballistic missiles** (`IafBallistic.step_all`): every body stepped and its entity and node placed in one call.
 
 ## 28. Modern IAF's raid on Israel: the prologue's flow (ours)
 

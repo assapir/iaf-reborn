@@ -69,6 +69,7 @@ func _step(_delta: float) -> void:
 	_last = now
 	if host.frozen or host.waiting_for_ground:
 		return
+	var flying := []
 	for b in bodies:
 		var e: Dictionary = b.ent
 		if not e.has("ballistic"):
@@ -77,10 +78,21 @@ func _step(_delta: float) -> void:
 			e.erase("ballistic")  # hit fatally: the runtime's destruction motion takes it
 			b.body.down()
 			continue
-		var d: Dictionary = b.body.step(dt, host.mission_ground)
-		_place(e, d)
+		flying.append(b)
+	# Stepped and placed in Rust, each node in one transform write (as `_place`).
+	var out: Array = IafBallistic.step_all(
+		flying.map(func(b): return b.body),
+		flying.map(func(b): return b.ent),
+		dt,
+		host.mission_ground,
+		host.terrain.world_origin
+	)
+	for i in flying.size():
+		var e: Dictionary = flying[i].ent
+		if out[0][i] == "impact":
+			_impact(e)
 		if is_instance_valid(e.node):
-			_glow(b, d.glow)
+			_glow(flying[i], out[1][i])
 
 
 func _place(e: Dictionary, d: Dictionary) -> void:

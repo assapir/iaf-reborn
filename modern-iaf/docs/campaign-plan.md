@@ -1363,9 +1363,21 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     average);
   - Iris Xe: 13.15 → 8.56 ms (the weapons' update +6.20 → +3.11; 15.4 and 13.2 interceptors alive on average; the
     before run was under the profiler). On the Iris Xe's profile the two reads it replaced cost 1.59 + 1.56 ms a frame.
-  - Left (not started): the batteries' targets (`IafSite.tick` reads about 13 keys of every threat for each battery,
-    2.1 ms a tick on the Iris Xe), the ballistic missiles' placement (about 1.5 ms of node transform writes for 37
-    bodies), and the writers pushing their positions into the store instead of the store reading them.
+  - Left: the writers pushing their positions into the store instead of the store reading them (about 30 write
+    sites: drones, ballistic missiles, AI jets, convoys, sites), then the RWR, the data link and the HUD from the store.
+- **The batteries' targets and the ballistic missiles' placement in Rust** (8 December 2026, same bench and load
+  `BENCH_DRONES=10 BENCH_EMADS=40`, one run each; behaviour unchanged, `IAF_ENT_CHECK` prints no mismatch). The jets
+  hostile to a side are parsed once a frame into an `IafTargets`, which every battery's tick (and the network's, and
+  the GCI's) takes with that site's cue, envelope and missiles in the air, instead of a dictionary copy and 13 key
+  reads of each threat per battery. `IafBallistic.step_all` steps every body and writes each entity's world, velocity,
+  heading and altitude and its node's transform (one write) in one call.
+  - build PC, main against the branch the same day: the sites' host time 0.510 → 0.337 ms a frame, the ballistic
+    missiles' 0.713 → 0.704 ms (the picture's CPU 3.49 → 3.82 ms, but 7.6 and 8.8 interceptors alive on average: the
+    run-to-run spread is wider than the change);
+  - Iris Xe: the picture's CPU 8.56 → 8.07 ms (the hosts 4.85: sites 1.39, ballistic 2.06; 13.4 interceptors alive;
+    the before is the previous entry's run, not repeated on the same library).
+  - Left open: the PC's gain on the ballistic missiles is nil, so the node write was not what cost there; the
+    Iris Xe's per-body cost is not re-profiled.
 - **The prologue's peak, with the Detailed effects on and off** (7 December 2026, the same bench with
   `BENCH_DRONES=10 BENCH_EMADS=40`: 40 drones and 40 Emads, 27–28 interceptors alive on average, one run each; with
   the effects off the smoke is drawn as the original trails):
