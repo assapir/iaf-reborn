@@ -461,7 +461,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Shahed-136s. The headless test `modern-iaf/tests/test_big_fight.gd` passes: missiles fly both ways, MiGs and
   vehicles go down, no jet hits the ground, none is stuck. Profiled and fixed (23 Nov): the frame's CPU time fell
   from 24.3 to 15.2 ms on the Iris Xe, inside a 60 fps frame, at 0.38 ms per AI jet. A movie script films the fight
-  (`_big_fight_movie.gd`). No mission places it.
+  (`_big_fight_movie.gd`). No mission places it. The test flies at a fixed frame time, seeded. Open: with seed 5 an
+  undamaged wingman in the dogfight with a Shahed-136 flies into the ground (docs/ai.md §22).
 - **The target drones on Modern IAF's AI (2026-11-23, the user, 22 Nov: "Ok follow your suggested order";
   [ai-plan.md](ai-plan.md) C4; [../../docs/ai.md](../../docs/ai.md) §21):** the weapons range's drones decide in Rust
   (`iaf_ai::target`, gdext `IafTargetDrone`) in place of the 1998 brain: each by its brain record's kind, every 3 s,

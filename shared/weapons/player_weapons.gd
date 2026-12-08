@@ -2063,7 +2063,7 @@ func _update_missiles() -> void:
 	for i in list.size():
 		var mis = list[i]
 		var gone := ended[i] != 0
-		var node: Node3D = mis.get_meta("node", null)
+		var node: Node3D = mis.get_meta("node") if mis.has_meta("node") else null  # (a null default logs an error)
 		var p: Vector3 = pos[i]
 		if node != null:
 			node.position = to_scene(p)
@@ -2072,7 +2072,7 @@ func _update_missiles() -> void:
 				node.basis = Basis.looking_at(
 					dv.normalized(), Vector3.UP if absf(dv.normalized().y) < 0.99 else Vector3.RIGHT
 				)
-		_place_sound(mis.get_meta("sound", null), p)
+		_place_sound(mis.get_meta("sound") if mis.has_meta("sound") else null, p)
 		if gone:
 			_missile_detonate(mis)
 		else:

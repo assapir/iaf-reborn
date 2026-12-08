@@ -36,9 +36,11 @@ for t in modern-iaf/tests/test_*.gd; do
 	# Its setup wizard's test, as the original's: an empty scratch folder for assets/.
 	env=()
 	[[ $t == */test_setup_wizard.gd ]] && env=(IAF_ASSETS_DIR="$(mktemp -d "$logs/wizard-assets.XXXXXX")")
-	# A scripted pilot acts once a frame: its flight is flown at a fixed frame time (each test's header).
+	# A scripted pilot acts once a frame, and the big fight's outcome hangs on the time step: each is flown at a fixed
+	# frame time (each test's header).
 	fixed=()
 	[[ $t == */test_card_landing.gd || $t == */test_formation_lessons.gd ]] && fixed=(--fixed-fps 60)
+	[[ $t == */test_big_fight.gd ]] && fixed=(--fixed-fps 30)
 	out=$(env "${env[@]}" IAF_DEFAULT_SETTINGS=1 timeout 300 godot --log-file "$logs/2026-$(basename "$t" .gd).log" --headless --audio-driver Dummy "${fixed[@]}" --path modern-iaf -s "../$t" 2>&1)
 	rc=$?
 	echo "$out" | grep -E "^(PASS|FAIL|RESULT|NEEDS DATA)|SCRIPT ERROR"

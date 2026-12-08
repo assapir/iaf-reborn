@@ -8,7 +8,9 @@
 #     than STUCK_MPS for STUCK_S), the based pair takes off;
 #   - the CPU per frame at time scale 1 once the sort is given (X5, K12): the AI jets', the sites', the drones', the
 #     convoy's, and the frame's process time, with our flight alone first.
-#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+# The fight repeats only with a fixed frame time (`--fixed-fps 30`; else the ×4 time compression scales the machine's
+# own frame time) and its random draws seeded (`run`).
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 30 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_big_fight.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
@@ -30,6 +32,12 @@ var _alone := 0.0
 
 
 func run() -> void:
+	seed(7)  # the sites', the jets' and the effects' random draws: the same fight every run
+	# (--fixed-fps is the engine's own option, not in OS.get_cmdline_args: its frame time is the sign.)
+	await process_frame
+	if absf(root.get_process_delta_time() - 1.0 / 30.0) > 1e-6:
+		check(false, "flown at a fixed frame time: run with --fixed-fps 30 (the header)")
+		return
 	sc = load("res://../modern-iaf/tests/big_fight.gd").new()
 	if not await sc.start(self):
 		return

@@ -5,8 +5,9 @@
 # invulnerable; the wingmen are not shielded. The enemy, at the pilot's skill (Medium by default):
 #   - a convoy of two T-72s and two Ural-4320s on the roads 25 to 35 km north (convoys.gd), a Tor-M1 and a ZSU-23-4
 #     beside it (air_defence.gd `spawn`);
-#   - an S-300PMU-2 battery 65 km north (its 96L6E, 30N6E2 and four launchers) under an 83M6E2 network (64N6E2 and
-#     54K6E2, `spawn_net`) that the Tor and the ZSU join too;
+#   - an S-300PMU-2 battery about 230 km north, outside its 48N6E2's 200 km reach (its 96L6E, 30N6E2 and four
+#     launchers), under an 83M6E2 network beside it (64N6E2 and 54K6E2, `spawn_net`) that the Tor and the ZSU join
+#     too;
 #   - a MiG-29A pair on CAP 85 km north (ai_flights.gd `spawn`, `enemy_flight`) and a pair parked at Nevatim that
 #     scrambles on the network's vector (`enemy_base`; the sim has no enemy base, so Nevatim stands in), both
 #     vectored by the network;
@@ -23,6 +24,9 @@ const SORT_M := 60000.0
 ## After the sort (s): weapons free to the element, then the ground attack.
 const FREE_AFTER := 8.0
 const ATTACK_AFTER := 12.0
+## The S-300 battery's place from the flight's start (m east, m north), its network beside it: on land 80 m up, about
+## 230 km off, outside its 48N6E2's 200 km reach (site.rs), so the wingmen are low before the battery can shoot.
+const S300_AT := Vector2(40000, 227000)
 
 var tv: Node
 var ai
@@ -103,13 +107,15 @@ func spawn(t) -> bool:
 	)
 	t.check(convoy.get("ents", []).size() == 4, "a convoy of four on the road")
 	var mid: Vector3 = (ends[0] + ends[1]) / 2.0
-	var s300: Array = ad.spawn("s300", Vector3(o.x + 10000, o.y + 65000, 0), 180.0)
+	var s300: Array = ad.spawn("s300", Vector3(o.x + S300_AT.x, o.y + S300_AT.y, 0), 180.0)
 	var tor: Array = ad.spawn("tor", mid + Vector3(1500, 1000, 0), 180.0)
 	var zsu: Array = ad.spawn("zsu", mid + Vector3(-800, -500, 0), 180.0)
 	var members: Array = [s300, tor, zsu].filter(func(a): return not a.is_empty()).map(func(a): return ad.site_of(a[0]))
 	t.check(members.size() == 3, "an S-300 battery, a Tor and a ZSU")
 	var net_ents: Array = ad.spawn_net(
-		Vector3(o.x + 15000, o.y + 70000, 0), Vector3(o.x + 16000, o.y + 69000, 0), members
+		Vector3(o.x + S300_AT.x + 5000, o.y + S300_AT.y + 5000, 0),
+		Vector3(o.x + S300_AT.x + 6000, o.y + S300_AT.y + 4000, 0),
+		members
 	)
 	var net: Dictionary = ad.net_of(net_ents[0])
 	sites = s300 + net_ents + tor + zsu

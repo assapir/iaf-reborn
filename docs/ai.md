@@ -2426,8 +2426,9 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
   be shot down. The enemy flies at the pilot's skill (Medium by default):
   - a convoy of two T-72s and two Ural-4320s on the roads 25 to 35 km north (§19), with a Tor-M1 and a ZSU-23-4
     beside it;
-  - an S-300PMU-2 battery 65 km north (96L6E, 30N6E2 and four 5P85TE2) under an 83M6E2 network (64N6E2, 54K6E2).
-    All three sites join the network (§15.5);
+  - an S-300PMU-2 battery on land about 230 km north (96L6E, 30N6E2 and four 5P85TE2). The flight
+    starts outside the 48N6E2's 200 km reach (§15.1), so the wingmen are low before the battery can shoot. An 83M6E2
+    network (64N6E2, 54K6E2) stands beside it; all three sites join it (§15.5);
   - a MiG-29A pair on CAP 85 km north;
   - a second pair parked at Nevatim, which scrambles on the network's vector (§18.3; Nevatim stands in for an enemy
     base);
@@ -2438,11 +2439,16 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
   - "weapons free" to the element round the MiGs, 8 s after the sort (§8.11);
   - "engage my target" to Kidon 1-2 with the radar's point on the convoy's first vehicle alive, 12 s after the sort (§8.10: the low
     pop-up attack on a moving vehicle).
-- **What happens** (headless runs of 420 s, 23 November 2026):
-  - Kidon 1-3 and 1-4 shoot down both CAP MiGs, and Kidon 1-2 bombs the convoy (one or two vehicles).
-  - The S-300's launchers, the Tor and the MiGs fire 30 to 32 missiles, most of them at the invulnerable lead.
-  - One wingman of three is shot down in most runs.
-  - The based pair takes off. No AI jet hits the ground and none is stuck.
+- **What happens** (headless runs of 420 s at 30 frames a second, seeds 7, 3, 4 and 5, 8 December 2026):
+  - Kidon 1-3 and 1-4 fire 8 missiles and shoot down both CAP MiGs and two to four Shahed-136s; Kidon 1-2 bombs the
+    convoy (one vehicle).
+  - The S-300's launchers, the Tor and the MiGs fire 22 missiles. The S-300 fires all 16 of its at the invulnerable
+    lead.
+  - At most one wingman of three is shot down. The based pair takes off. None is stuck.
+  - With seed 5, Kidon 1-3 flies into the ground undamaged at 273 s: in the dogfight with a Shahed-136, at 27 m above
+    the ground and 263 m/s, its BFM loop's ground watch does not pull it up in time. Open.
+  - Without a fixed frame time the ×4 time compression flies the fight in steps of 4 times the machine's frame time.
+    At about 25 frames a second (0.16 s steps) all three wingmen can be shot down before one shoots.
 - **CPU cost** on the Iris Xe laptop: headless, at time scale 1, 20 s after the sort, with a quiet machine. The fight
   has 7 AI jets, 3 sites and a network, 4 drones and 4 vehicles. Figures of 23 November 2026, before and after the
   profiling fixes below (the same machine, one run each):
@@ -2484,7 +2490,9 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
   Distant units cost little to draw, so a far-distance model cut would gain almost nothing.
 - **Tests:** `modern-iaf/tests/test_big_fight.gd` (headless, 420 s of sim time). It checks that the four orders are
   taken, at least one missile flies each way, a kill happens, no AI jet hits the ground, none is stuck and the based
-  pair gets airborne. It prints the CPU figures and the missiles by shooter and target.
+  pair gets airborne. It prints the CPU figures and the missiles by shooter and target. It flies at a fixed frame
+  time (`--fixed-fps 30`, `tools/test.sh`; without it the test fails at once) with the random draws seeded (seed 7), so
+  each run is the same fight.
   The video comes from `modern-iaf/tests/_big_fight_movie.gd`: the same scenario under Godot's movie writer, with a
   scripted camera director. Each shot lasts 5 to 9 s (a missile's up to 12 s, Kidon 1-2's run up to 14 s); it picks, in this order:
   1. a missile just launched: its launcher, then its target with the missile coming in;

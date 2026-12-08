@@ -2,8 +2,9 @@
 # target changes to its bombs (380) and dive-bombs (290 → DiveBomb, mode 0x17): approach, dive, the release at the
 # vacuum impact (440440) starts the AI ripple (380's quantity 2: two MK-83s, 0.1 s apart) that bursts near the
 # target. Its stores weigh on its flight model and leave the pylons with the release. The Su-24 is restarted 15 km from
-# the target, 4500 m above it (the dive starts from above 3048 m: docs/ai.md §13.3); the AI runs at 8× time, the
-# player's jet holds still.
+# the target, 4500 m above it (the dive starts from above 3048 m: docs/ai.md §13.3), on its route's leg to the target
+# (waypoint 1: a restarted autopilot flies to waypoint 0, behind it); the AI runs at 8× time, the player's jet holds
+# still.
 extends "res://../tests/godot/base.gd"
 
 
@@ -27,6 +28,7 @@ func run() -> void:
 	su.heading = 270.0
 	placed(su)
 	tv.ai._start(p, settings().assets_dir().path_join("install"), p.plane)
+	p.set_waypoint_index(1)  # 2nd_wave's route: 0 east of the target, 1 at the target
 	su.shield = true  # the player's side fights back (its AI wingman shot the Su-24 down in a trial run)
 	var u = tv.ai.combat.units[su.key]
 	var loaded := func() -> int:
