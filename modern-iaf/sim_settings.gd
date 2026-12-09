@@ -135,6 +135,20 @@ var frame_measured := {}
 ## (1, 2, 4), start (air, runway, ground), area (an iaf.ibx section, drawn at Fly), seed (the enemy's draw)};
 ## modern-iaf/flight/free_combat.gd draws and places the enemy from it. {} before the first visit.
 var free_combat := {}
+## Settings → General's Usage data and Crash reports (modern-iaf/docs/telemetry-plan.md §4.2): "send", "dont", or ""
+## before the first-run question was answered. Kept by IafTelemetry in user://telemetry, not in settings.cfg.
+var telemetry_usage: String:
+	get:
+		return _consent("usage")
+	set(v):
+		IafTelemetry.set_consent("usage", v == "send")
+var telemetry_crash: String:
+	get:
+		return _consent("crash")
+	set(v):
+		IafTelemetry.set_consent("crash", v == "send")
+## A picture of the first-run question in a test run (tests/_telemetry_shot.gd): asked though the run is a test.
+var telemetry_force_ask := false
 var _fonts := {}  # display_font's, by style
 var _keys: Array = []  # has_setting's
 ## The player's joystick axes (devices_file); a test sets its own.
@@ -397,7 +411,8 @@ func has_setting(key: String) -> bool:
 		_keys = PROFILE.keys() + ["blackbox", "show_info", "ground_textures", "model_detail", "ground_roads"]
 		for g in load(FRONT_END).PREFS:
 			for row in g[1]:
-				_keys.append(row[0])
+				if not row[0].begins_with("telemetry_"):  # the consent and its actions: not settings
+					_keys.append(row[0])
 	return key in _keys
 
 
@@ -410,6 +425,28 @@ func telemetry_settings() -> Dictionary:
 	var choices = load("res://shared/util/pref_choices.gd")
 	out["preset"] = choices.preset_of(choices.preset_values())
 	return out
+
+
+static func _consent(group: String) -> String:
+	return ["", "dont", "send"][IafTelemetry.consent(group) + 1]
+
+
+## True when the first-run question is still to be asked (telemetry-plan.md §4.5): either answer missing, and not a
+## test run (IAF_DEFAULT_SETTINGS=1, --mission, headless).
+func telemetry_ask() -> bool:
+	var args := Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
+	var test := isolated() or "--mission" in args or DisplayServer.get_name() == "headless"
+	return (not test or telemetry_force_ask) and not telemetry_answered()
+
+
+## Both first-run questions answered.
+func telemetry_answered() -> bool:
+	return telemetry_usage != "" and telemetry_crash != ""
+
+
+## The privacy page on the site (site/src/build.py PRIVACY_PAGES; telemetry-plan.md §7.1), in the game's language.
+func privacy_url() -> String:
+	return "https://moderniaf.fly/privacy/" + ("he.html" if language == "he" else "")
 
 
 ## A path that does not exist: the sim reads nothing of the original game's install.

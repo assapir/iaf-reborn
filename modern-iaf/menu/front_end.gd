@@ -13,6 +13,7 @@ const Updater := preload("res://shared/util/updater.gd")
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
 const SoundTable := preload("res://shared/audio/sound_table.gd")
 const KeysScreen := preload("res://menu/keys_screen.gd")
+const TelemetryScreen := preload("res://menu/telemetry_screen.gd")
 const JoystickScreen := preload("res://menu/joystick_screen.gd")
 const PrefChoices := preload("res://shared/util/pref_choices.gd")
 const FileExport := preload("res://shared/util/file_export.gd")
@@ -79,7 +80,7 @@ const SOON := [
 ## shared/util/pref_choices.gd (pref_choices), each named by the string "<setting>_<value>", else "<value>". Realism
 ## and aids have no switch (plan.md "physics"; sim_settings.gd PROFILE). The first group is Graphics: its rows carry
 ## the cost chips and open with the Preset row (§14.1). The last is General: the language and Updates on start (the
-## user, 3 Dec 2026).
+## user, 3 Dec 2026), then telemetry's rows (telemetry-plan.md §4.2; "action": a button that does it, _act_<setting>).
 const PREFS := [
 	[
 		"graphics",
@@ -126,6 +127,11 @@ const PREFS := [
 				"segments",
 				[["update_mode_ask", "ask"], ["update_mode_always", "always"], ["update_mode_never", "never"]]
 			],
+			["telemetry_usage", "segments", [["telemetry_send", "send"], ["telemetry_dont", "dont"]]],
+			["telemetry_crash", "segments", [["telemetry_send", "send"], ["telemetry_dont", "dont"]]],
+			["telemetry_screen", "page", []],
+			["telemetry_delete", "action", []],
+			["telemetry_privacy", "action", []],
 		]
 	],
 ]
@@ -141,6 +147,7 @@ const CRUMB_PAGES := {
 	"sec_training": "phases",
 	"preferences": "prefs",
 	"devices": "prefs",  # the Keys and Joystick screens' crumb: the Preferences on their section
+	"general": "prefs",  # Show what is sent's crumb
 	"pilot_log": "log",
 	"pilot": "pilot",
 	"pilots": "pilots",
@@ -181,6 +188,7 @@ const BACK := {
 	"pilots": "pilot",
 	"keys": "prefs",
 	"joystick": "prefs",
+	"telemetry": "prefs",
 }
 
 ## Over a flight: terrain_view.gd sets these before adding the overlay ("flytsd": the pause menu, "pref"; "done": a
@@ -283,6 +291,9 @@ func _ready() -> void:
 		if open_debrief(id):
 			return
 	show_page("hangar")
+	# An install from before telemetry, or one whose setup was not run: the first-run question here (§4.7).
+	if Settings.telemetry_ask():
+		consent_modal()
 
 
 ## The start's splash (modern-iaf/docs/front-end.md, the intro): the logo and "Modern IAF — loading…" in English and
@@ -1976,7 +1987,10 @@ func pref_defaults() -> void:
 		if pref_search == "" and g[0] != pref_group:
 			continue
 		for row in g[1]:
-			if row[0] != "language" and row[1] not in ["page"] and (pref_search == "" or _pref_matches(row)):
+			# The telemetry rows are the player's consent and its actions, not preferences: Defaults leaves them.
+			if row[0] == "language" or row[1] in ["page", "action"] or row[0].begins_with("telemetry_"):
+				continue
+			if pref_search == "" or _pref_matches(row):
 				Settings.set(row[0], Settings.default_value(row[0]))
 	Settings.save()
 	SoundBuses.apply()
@@ -2378,9 +2392,18 @@ func _pref_row(parent: Control, row: Array) -> void:
 				b.disabled = off
 				_hover(b, key)
 		"page":
-			var b := _button(ctl, s("change"), "Secondary", show_page.bind(key.trim_suffix("_screen")))
+			var open := s("show") if key == "telemetry_screen" else s("change")
+			var b := _button(ctl, open, "Secondary", show_page.bind(key.trim_suffix("_screen")))
 			b.name = "Control"
 			b.disabled = off
+			b.custom_minimum_size = Vector2(150, 48)
+			_hover(b, key)
+		"action":
+			var does := s("delete") if key == "telemetry_delete" else s("show")
+			var b := _button(ctl, does, "Secondary", Callable(self, "_act_" + key))
+			b.name = "Control"
+			if key == "telemetry_privacy":
+				b.tooltip_text = Settings.privacy_url()
 			b.custom_minimum_size = Vector2(150, 48)
 			_hover(b, key)
 	if PREFS[0][1].has(row):
@@ -2426,6 +2449,29 @@ func _page_keys() -> void:
 
 func _page_joystick() -> void:
 	JoystickScreen.page(self)
+
+
+## Preferences → General → Show what is sent (telemetry-plan.md §4.3).
+func _page_telemetry() -> void:
+	TelemetryScreen.page(self)
+
+
+## Preferences → General → Delete my data (telemetry-plan.md §4.4), after its question.
+func _act_telemetry_delete() -> void:
+	modal(s("telemetry_delete_q"), s("telemetry_delete_text"), s("delete"), IafTelemetry.delete_remote)
+
+
+## Preferences → General → Privacy: the site's privacy page in the browser (telemetry-plan.md §7.1).
+func _act_telemetry_privacy() -> void:
+	OS.shell_open(Settings.privacy_url())
+
+
+## A Secondary button that opens the privacy page (the first-run question, Show what is sent), named Privacy.
+func privacy_button() -> Button:
+	var b := _action(s("privacy"), "Secondary", _act_telemetry_privacy)
+	b.name = "Privacy"
+	b.tooltip_text = Settings.privacy_url()
+	return b
 
 
 ## A footer's Back (Esc does the same: back()): the screens with a footer Back. No key cap (the user, 2026-11-16).
@@ -2955,6 +3001,46 @@ func modal(title: String, text: String, ok: String, on_ok: Callable, no := "") -
 	)
 	go.name = "ModalOk"
 	_grab.call_deferred(cancel)
+
+
+## The first-run question (telemetry-plan.md §4.1; approved A174, one panel): Usage data and Crash reports, each Send
+## or Don't send, over the screen; Done once both are answered. Setup's first page asks the same (setup/wizard.gd).
+func consent_modal() -> void:
+	var dim := ColorRect.new()
+	dim.name = "Modal"
+	dim.color = Color(Look.BG, 0.8)
+	add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	dim.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(1000, 0)
+	center.add_child(panel)
+	var v := _vbox(_margin(panel, 48, 40), 18)
+	_label(v, s("telemetry_title") % str(setup_strings.get("name", "")), "H2")
+	for g in ["usage", "crash"]:
+		_text(v, s("telemetry_q_" + g), "Row")
+		var seg := _hbox(v, -1)
+		seg.name = "Consent_" + g
+		var group := ButtonGroup.new()
+		for c in ["send", "dont"]:
+			var b := _segment(seg, s("telemetry_" + c), group, Settings.get("telemetry_" + g) == c)
+			b.name = "Choice_" + c
+			b.pressed.connect(
+				func():
+					Settings.set("telemetry_" + g, c)
+					dim.find_child("ModalOk", true, false).disabled = not Settings.telemetry_answered()
+			)
+		_spacer(seg)
+	_text(v, s("telemetry_change"), "Muted")
+	var h := _hbox(v, 20)
+	h.add_child(privacy_button())
+	_spacer(h)
+	var done := _button(h, s("telemetry_done"), "Primary", close_modal)
+	done.name = "ModalOk"
+	done.disabled = not Settings.telemetry_answered()
+	_grab.call_deferred(v.find_child("Choice_send", true, false))
 
 
 ## Closes the modal (Cancel, Esc); false when none is open.

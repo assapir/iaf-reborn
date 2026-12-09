@@ -48,6 +48,12 @@ Each page in English and in Hebrew. The language is the sim's `Settings.language
 saved; a Hebrew page is mirrored, every control included (`layout_direction` right to left). The window fills a
 large screen by its UI scale (the containers stretch; nothing has a fixed page size).
 
+Before Welcome, while either answer is missing, a page asks the first-run question of telemetry (Usage data and
+Crash reports, each Send or Don't send; [telemetry-plan.md](telemetry-plan.md) §4.1, §4.7): the language picker is on
+it, and Next waits for both answers, stored at once as the game's own settings. Under the questions the **Privacy**
+link ("מדיניות פרטיות") opens the site's privacy page in the browser, in the page's language (`Settings.privacy_url()`:
+moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
+
 1. **Welcome**: the language; what setup downloads and builds; the download, the disk use and the time (§4); the
    requirements; the **Attributions** button ("קרדיטים ורישיונות").
 2. **Imagery**: what setup downloads for the ground's picture, with its disk use and time: the Survey of Israel 2 m

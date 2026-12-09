@@ -1,9 +1,10 @@
 # Modern IAF's setup wizard (modern-iaf/docs/setup.md): builds the sim's data under assets/ through IafSetup's sim_start
-# (crates/iaf-godot/src/setup.rs, iaf_setup::sim_run: the iaf-sim steps with their stamps). Pages: Welcome (language,
-# what it builds, sizes, the requirements, the Attributions button) → Imagery → Install → Done; the Attributions open
-# as a modal dialog over the page. English and Hebrew (strings_<lang>.json, Settings.language); in Hebrew every
-# control is mirrored (layout_direction RTL). The look is wizard_theme.gd alone (Godot's default dark theme with
-# Heebo). Opened by ./modern-iaf-setup and by ./start-modern-iaf without the sim's data.
+# (crates/iaf-godot/src/setup.rs, iaf_setup::sim_run: the iaf-sim steps with their stamps). Pages: the first-run
+# question (telemetry, only while unanswered) → Welcome (language, what it builds, sizes, the requirements, the
+# Attributions button) → Imagery → Install → Done; the Attributions open as a modal dialog over the page. English and
+# Hebrew (strings_<lang>.json, Settings.language); in Hebrew every control is mirrored (layout_direction RTL). The look
+# is wizard_theme.gd alone (Godot's default dark theme with Heebo). Opened by ./modern-iaf-setup and by
+# ./start-modern-iaf without the sim's data.
 extends "res://shared/util/setup_wizard.gd"
 
 const WizardTheme := preload("res://setup/wizard_theme.gd")
@@ -62,11 +63,17 @@ var done_label: Label
 ## The Done page's "Add Modern IAF to the applications menu" tick (Settings.menu_entry) and its notice line.
 var menu_check: CheckBox
 var menu_note: Label
+## The first-run question is asked here, on a page before Welcome (telemetry-plan.md §4.7; approved A174, one panel):
+## only while an answer is missing, and never in a test run (Settings.telemetry_ask).
+var asks_consent := false
+## Its card, holding the Send / Don't send buttons (named <group>_<choice>).
+var consent_box: VBoxContainer
 
 
 func _ready() -> void:
 	# The window: 1100×720 times the UI scale, centred (./modern-iaf-setup starts it at 1100×720).
-	_start_wizard(PAGES, Vector2i(1100, 720))
+	asks_consent = Settings.telemetry_ask()
+	_start_wizard((["consent"] if asks_consent else []) + PAGES, Vector2i(1100, 720))
 	get_window().title = "%s — %s" % [TITLE, "Setup"]
 	log_name = "modern-iaf-setup"
 	sheets = IafSetup.survey_sheets(assets)
@@ -155,7 +162,8 @@ func _build() -> void:
 	var body := MarginContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(body)
-	_add_pages(body, [_page_welcome, _page_imagery, _page_install, _page_done])
+	var makers := [_page_welcome, _page_imagery, _page_install, _page_done]
+	_add_pages(body, ([_page_consent] if asks_consent else []) + makers)
 	v.add_child(HSeparator.new())
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 12)
@@ -213,6 +221,43 @@ func _card(parent: Control, inner: Control) -> PanelContainer:
 
 
 # --- pages ---
+
+
+func _page_consent() -> Control:
+	var fe := Settings.strings("res://menu/strings")
+	var v := _vbox(14)
+	_label(v, fe.get("telemetry_intro", ""), "Muted")
+	consent_box = _vbox(12)
+	_label(consent_box, fe.get("telemetry_title", "%s") % s("name"), "Heading")
+	for g in ["usage", "crash"]:
+		_text(consent_box, fe.get("telemetry_q_" + g, ""))
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		consent_box.add_child(h)
+		for c in ["send", "dont"]:
+			_button(h, fe.get("telemetry_" + c, c), _consent.bind(g, c)).name = "%s_%s" % [g, c]
+	_text(consent_box, fe.get("telemetry_change", ""), "Note")
+	var privacy := _link(fe.get("privacy", ""), Settings.privacy_url())
+	privacy.name = "Privacy"
+	privacy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	consent_box.add_child(privacy)
+	_card(v, consent_box)
+	_show_consent()
+	return v
+
+
+## An answer: stored at once (Settings.telemetry_<group>, kept by IafTelemetry), the picked button filled.
+func _consent(group: String, choice: String) -> void:
+	Settings.set("telemetry_" + group, choice)
+	_show_consent()
+	_update()
+
+
+func _show_consent() -> void:
+	for g in ["usage", "crash"]:
+		for c in ["send", "dont"]:
+			var b := consent_box.find_child("%s_%s" % [g, c], true, false) as Button
+			b.theme_type_variation = "Primary" if Settings.get("telemetry_" + g) == c else ""
 
 
 func _page_welcome() -> Control:
@@ -406,8 +451,8 @@ func set_language(lang: String) -> void:
 
 
 func _on_page(id: String) -> void:
-	title_label.text = s("page_" + id)
-	page_label.text = "%d / %d" % [page + 1, PAGES.size()]
+	title_label.text = s("page_" + ("welcome" if id == "consent" else id))
+	page_label.text = "%d / %d" % [page + 1, ids.size()]
 	lang_pick.get_parent().visible = page == 0
 	if id == "imagery":
 		_check_space()
@@ -426,6 +471,8 @@ func _update() -> void:
 	close_button.visible = pg == "done"
 	total_label.visible = running
 	match pg:
+		"consent":
+			next_button.disabled = not Settings.telemetry_answered()
 		"welcome":
 			next_button.disabled = not req_ok
 		"imagery":

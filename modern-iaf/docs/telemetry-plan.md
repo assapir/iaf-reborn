@@ -7,7 +7,8 @@ own reasoning; "open" = no source was found.
 
 This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?", and the build
 of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5), the game's Rust module (phase 2, §6), the
-events (phase 4, §2.2–§2.6) and crashes (phase 5, §2.7). The user decided on 7
+events (phase 4, §2.2–§2.6) and crashes (phase 5, §2.7); the first-run question, the Settings rows and Show what is
+sent with a Privacy link on each (phase 3, §4; approved by the user on 9 December 2026). The user decided on 7
 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
