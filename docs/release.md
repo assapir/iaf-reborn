@@ -60,7 +60,10 @@ how to unpack or install the game, the system's warning on the first start and t
 wizard with its downloads, disk space and time, starting the game, uninstalling, what to do when something goes
 wrong (the logs, too little disk, a failed download) and where to report a problem. English first, then Hebrew.
 `bundle.sh` writes it from `tools/release/readme/`: the system's text (`linux.txt`, `macos.txt`, `windows.txt`) with
-the game's setup part in it (`<game>.en.txt`, `<game>.he.txt`). On Windows it has CRLF line ends and a UTF-8 BOM, so
+the game's setup part in it (`<game>.en.txt`, `<game>.he.txt`). Modern IAF's also holds its usage data and crash
+reports disclosure, in both languages: `bundle.sh` takes it from `modern-iaf/README.md`, between the `telemetry-en`
+and `telemetry-he` marks, so both files say the same, and stops when a mark is missing
+([telemetry-plan.md](../modern-iaf/docs/telemetry-plan.md) §4.6). On Windows it has CRLF line ends and a UTF-8 BOM, so
 Notepad shows it right. The Windows installer installs it with the game's folder, and its last page offers to open
 it (unticked).
 
@@ -317,6 +320,10 @@ choices keeps its choice: the old switch's Off reads as Never. Scripted runs (`I
 `--mission` runs check nothing.
 The logic is Rust's (`crates/iaf-setup/src/update.rs`, through `IafSetup`); `shared/util/updater.gd` shows it.
 Each game's first screen calls `Updater.start` (Modern IAF `menu/front_end.gd`, Jane's IAF reborn `menu/startup.gd`).
+
+Modern IAF's usage data and crash reports are its other network contact, apart from setup's downloads. They are
+sent only after the player's yes ([telemetry-plan.md](../modern-iaf/docs/telemetry-plan.md) §4); the update check sends
+none of them.
 
 ### 7.1 A newer nightly (a bundle only)
 

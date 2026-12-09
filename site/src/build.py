@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds Modern IAF's public showcase page (GitHub Pages, .github/workflows/pages.yml) into site/_site: index.html and
-he.html (the Hebrew page) from content.py with sitemap.xml and robots.txt, the pictures it names from site/full and
-site/thumb, the logo and the font from the game's own files.
+he.html (the Hebrew page), the privacy page (privacy/index.html, privacy/he.html), from content.py with sitemap.xml
+and robots.txt, the pictures it names from site/full and site/thumb, the logo and the font from the game's own files.
 python3 site/src/build.py [RAW_DIR]   RAW_DIR (local only, needs ImageMagick): <name>.png renders, made into
 full/<name>.jpg (at most 2560 wide) and thumb/<name>.jpg; a per-language picture is <name>_en.png / <name>_he.png."""
 import html
@@ -12,13 +12,15 @@ import struct
 import subprocess
 import sys
 
-from content import HERO, SECTIONS, CREDITS, AUTHOR, META, MANUALS, PUBLISH_MANUALS, RADIO, DOWNLOADS
+from content import HERO, SECTIONS, CREDITS, AUTHOR, META, MANUALS, PUBLISH_MANUALS, RADIO, DOWNLOADS, PRIVACY
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "_site")
 SITE = "https://moderniaf.fly/"
 PAGES = {"en": "", "he": "he.html"}  # each language's page, under SITE
+# The privacy page's, under SITE; privacy.moderniaf.fly redirects here (modern-iaf/docs/telemetry-plan.md §7.1).
+PRIVACY_PAGES = {"en": "privacy/", "he": "privacy/he.html"}
 RAW = sys.argv[1] if len(sys.argv) > 1 else ""
 MAX_KB = {"full": 1024, "thumb": 320, "small": 120, "audio": 400}  # a file over this is re-encoded smaller before it is committed
 # Served path -> the repo file it is copied from (the game's own logo and font, not a second copy).
@@ -279,22 +281,47 @@ def page(lang):
     secs = list(SECTIONS) + [DOWNLOADS] + ([MANUALS] if PUBLISH_MANUALS else [])
     nav = "".join(f'<a href="#{s["id"]}">{both(s["nav_en"], s["nav_he"])}</a>' for s in secs)
     body = "\n".join(section(s) for s in secs)
-    js = JS.replace("TITLES", json.dumps({lg: META[lg][0] for lg in META}, ensure_ascii=False))
-    foot = f'<footer>{both(AUTHOR[0], AUTHOR[1], "p")}{both(CREDITS[0], CREDITS[1], "p")}</footer>'
+    return shell(lang, head(lang), nav, f"{hero}\n{body}", META)
+
+
+def footer():
+    privacy = f'<p><a href="{PRIVACY_PAGES["en"]}">{both("Privacy", "מדיניות פרטיות")}</a></p>'
+    return f'<footer>{both(AUTHOR[0], AUTHOR[1], "p")}{both(CREDITS[0], CREDITS[1], "p")}{privacy}</footer>'
+
+
+def privacy_page(lang):
+    """The privacy page (modern-iaf/docs/telemetry-plan.md §7.1): both languages, like the main page; <base> keeps the
+    main page's relative paths (logo, font) working from privacy/."""
+    title, desc = PRIVACY["meta"][lang]
+    e = lambda t: html.escape(t, quote=True)
+    alts = "".join(f'<link rel="alternate" hreflang="{lg}" href="{SITE + p}">' for lg, p in PRIVACY_PAGES.items())
+    hd = (f'<base href="../"><title>{e(title)}</title><meta name="description" content="{e(desc)}">'
+          f'<link rel="canonical" href="{SITE + PRIVACY_PAGES[lang]}">{alts}'
+          '<link rel="icon" href="logo/icon_small.svg" type="image/svg+xml"><meta name="theme-color" content="#15181d">')
+    nav = f'<a href="{PAGES["en"] or "./"}">{both("Home", "דף הבית")}</a>'
+    body = f'<section id="privacy"><h1>{both(*PRIVACY["title"])}</h1>'
+    for h_en, t_en, h_he, t_he in PRIVACY["parts"]:
+        body += (both(h_en, h_he, "h2") if h_en else "") + both(t_en, t_he, "p")
+    return shell(lang, hd, nav, body + "</section>", PRIVACY["meta"])
+
+
+def shell(lang, hd, nav, body, meta):
+    """One page: the header bar with the language switch, the body, the footer and the script."""
+    js = JS.replace("TITLES", json.dumps({lg: meta[lg][0] for lg in meta}, ensure_ascii=False))
     return f"""<!DOCTYPE html>
 <html lang="{lang}" data-lang="{lang}" dir="{"rtl" if lang == "he" else "ltr"}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-{head(lang)}<style>{CSS}</style></head><body>
+{hd}<style>{CSS}</style></head><body>
 <header><div class="bar"><div class="brand"><img src="logo/icon_small.svg" alt="">{both("Modern IAF", "הזרוע הארוכה")}</div><nav>{nav}</nav>
 <div class="switch"><button data-l="he">עברית</button><button data-l="en">English</button></div></div></header>
-<main>{hero}
-{body}
-{foot}</main><script>{js}</script>{ANALYTICS}</body></html>
+<main>{body}
+{footer()}</main><script>{js}</script>{ANALYTICS}</body></html>
 """
 
 
 if __name__ == "__main__":
-    texts = {lg: page(lg) for lg in PAGES}
+    texts = {p or "index.html": page(lg) for lg, p in PAGES.items()}
+    texts.update({(p + "index.html" if p.endswith("/") else p): privacy_page(lg) for lg, p in PRIVACY_PAGES.items()})
     shutil.rmtree(OUT, ignore_errors=True)
     for rel in USED:
         os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
@@ -305,14 +332,17 @@ if __name__ == "__main__":
     unused = {f"{d}/{n}" for d in MAX_KB for n in os.listdir(os.path.join(HERE, d))} - USED
     if unused:
         sys.exit("pictures no figure uses (delete them): " + " ".join(sorted(unused)))
-    for lg, p in PAGES.items():
-        with open(os.path.join(OUT, p or "index.html"), "w") as f:
-            f.write(texts[lg])
-    alts = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{SITE + p}"/>' for lg, p in PAGES.items())
+    for rel, text in texts.items():
+        os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
+        with open(os.path.join(OUT, rel), "w") as f:
+            f.write(text)
+    urls = ""
+    for pages in (PAGES, PRIVACY_PAGES):
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{lg}" href="{SITE + p}"/>' for lg, p in pages.items())
+        urls += "".join(f"<url><loc>{SITE + p}</loc>{alts}</url>\n" for p in pages.values())
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-                'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-                + "".join(f"<url><loc>{SITE + p}</loc>{alts}</url>\n" for p in PAGES.values()) + "</urlset>\n")
+                'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
-    print(f"{OUT}: index.html, he.html and {len(USED)} pictures")
+    print(f"{OUT}: {', '.join(texts)} and {len(USED)} pictures")

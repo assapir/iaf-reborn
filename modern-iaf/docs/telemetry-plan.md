@@ -7,9 +7,9 @@ own reasoning; "open" = no source was found.
 
 This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?", and the build
 of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5), the game's Rust module (phase 2, §6), the
-events (phase 4, §2.2–§2.6) and crashes (phase 5, §2.7); the first-run question, the Settings rows and Show what is
-sent with a Privacy link on each (phase 3, §4; approved by the user on 9 December 2026). The user decided on 7
-December 2026:
+events (phase 4, §2.2–§2.6), crashes (phase 5, §2.7), the first-run question, the Settings rows and Show what is
+sent with a Privacy link on each (phase 3, §4; approved by the user on 9 December 2026), and the privacy page with the
+READMEs' disclosure (phase 6, §7). The user decided on 7 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
 2. **Crash reports.** One setting.
@@ -397,7 +397,9 @@ same section, in both, says:
 - **how to delete the data**: Delete my data, or a request through the contact (§4.4);
 - **the privacy page** (§7.1).
 
-One text feeds both files, so they cannot differ. The READMEs are not changed yet; they change in phase 6 (§8).
+One text feeds both files, so they cannot differ: the section of `modern-iaf/README.md` between the `telemetry-en` and
+`telemetry-he` marks, which `tools/release/bundle.sh` copies into README.txt after the game's setup part, English and
+Hebrew.
 
 ### 4.7 Setup
 
@@ -587,7 +589,10 @@ setup pipeline's step results, Godot's adapter, OS and display calls (§2.2). Te
 ### 7.1 The site's page
 
 A new page at privacy.moderniaf.fly (Hebrew under `/he`), served by the same Cloudflare setup as moderniaf.fly, built
-by `site/src/build.py` like the others, linked in the footer of the site. Its text (English; the Hebrew page says the same):
+by `site/src/build.py` like the others (its text in `site/src/content.py`, `PRIVACY`), linked in the footer of the
+site. The build writes it to `privacy/` (English) and `privacy/he.html` on moderniaf.fly; privacy.moderniaf.fly
+reaches it through a Cloudflare redirect rule (`privacy.moderniaf.fly/*` to `moderniaf.fly/privacy/*`), the
+maintainer's step with the server's deploy. Its text (English; the Hebrew page says the same):
 
 > **Privacy**
 >
@@ -596,8 +601,9 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 > **What the game sends.** If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and,
 > if you allow that too, crash reports: your system's type (operating system and version, processor cores, memory,
 > graphics card model, driver and memory, your monitors' sizes and refresh rates), the game's exact version, your language, the
-> settings each flight ran with, which screens and missions you use, how fast the game runs (frames per second),
-> setup steps, their times and failures, the time of each event to the minute in UTC, and, in a crash report, where the
+> settings each flight ran with, which screens and missions you use, the results of missions and campaign days, how
+> fast the game runs (frames per second), free disk space, setup steps, their times and failures, download sizes and
+> speeds, the time of each event to the minute in UTC, and, in a crash report, where the
 > game crashed. Each install has a random id, made on your computer and renewed every 13 months.
 >
 > **What it never sends.** Your name, your pilot's name, your email, file paths, serial numbers, keystrokes, your
@@ -621,7 +627,8 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 >
 > **Other connections.** The game also checks for a newer version on start (Settings, General, Updates on start),
 > setup downloads free map, terrain and model data from their sources, and the crash page's GitHub button opens an
-> issue you write and send yourself. None of these send telemetry.
+> issue you write and send yourself. None of these send telemetry. This website counts its page visits with Cloudflare
+> Web Analytics, which uses no cookies.
 
 ### 7.2 Where else it is mentioned
 
@@ -645,7 +652,7 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | built: the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
 | 5 | built: crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
-| 6 | the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph | ½ day |
+| 6 | built: the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph (Settings, General) | ½ day |
 
 About 9 to 10 working days in all, phases 1 and 2 side by side.
 

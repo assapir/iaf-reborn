@@ -88,6 +88,73 @@ It prints `RESULT PASS` only when every check passes. A check whose data is not 
 work item that builds it, and the probe then ends with `NEEDS DATA` (exit code 2); `tools/test.sh` does not count
 that as a failure.
 
+<!-- The same text goes into each download's README.txt (tools/release/bundle.sh): plain lines, no Markdown but the
+headings and the lists. -->
+
+<!-- telemetry-en -->
+## Usage data and crash reports
+On the first run, setup (or the game, when setup was not run) asks
+two questions: whether to send usage data, and whether to send crash
+reports. Nothing is sent before the answer, and nothing after Don't
+send. The game works the same either way.
+- What is sent: your system (operating system and version, processor
+  cores, memory), your graphics card and monitors, the game's exact
+  version, the language, the settings each flight ran with, the
+  screens and missions used, the results of missions and campaign
+  days, frame rates, free disk space, setup steps with their times,
+  failures, download sizes and speeds, the time of each event to the
+  minute in UTC, and, in a crash report, where the game crashed or
+  froze. Each install has a random id, made on your computer and
+  renewed every 13 months. The full list, field by field:
+  https://github.com/assapir/iaf-reborn/blob/main/modern-iaf/docs/telemetry-plan.md#2-exactly-what-is-sent
+- What is never sent: your name, your pilot's name, your email, file
+  paths, serial numbers, keystrokes, your country, your time zone.
+  The server does not store your IP address.
+- Why: to fix crashes and slow frames, and to see what to improve.
+  Nothing is sold or shared.
+- To turn it off: Settings, General, Usage data and Crash reports.
+- To see it: Show what is sent, in the same place, shows the data
+  before it leaves your computer.
+- To delete it: Delete my data, in the same place, or write to
+  privacy@moderniaf.fly.
+- How long: 90 days (crash reports 180 days), then only counts with
+  no id.
+- The privacy page: https://privacy.moderniaf.fly
+<!-- /telemetry-en -->
+
+<div dir="rtl" lang="he">
+
+<!-- telemetry-he -->
+## נתוני שימוש ודוחות קריסה
+בהפעלה הראשונה, ההתקנה (או המשחק, אם ההתקנה לא הופעלה) שואלת שתי
+שאלות: האם לשלוח נתוני שימוש, והאם לשלוח דוחות קריסה. דבר אינו נשלח
+לפני התשובה, ודבר אינו נשלח אחרי "לא לשלוח". המשחק פועל אותו דבר
+בכל מקרה.
+- מה נשלח: המערכת (מערכת ההפעלה והגרסה שלה, ליבות המעבד, הזיכרון),
+  כרטיס המסך והמסכים, הגרסה המדויקת של המשחק, השפה, ההגדרות של כל
+  טיסה, המסכים והמשימות שנפתחו, תוצאות המשימות וימי המערכה, קצב
+  התמונות, השטח הפנוי בדיסק, שלבי ההתקנה עם משכם, הכשלים בהם, גודל
+  ההורדות ומהירותן, השעה של כל אירוע ברמת הדקה לפי UTC, ובדוח קריסה,
+  היכן המשחק קרס או נתקע. לכל התקנה יש מזהה אקראי, שנוצר במחשב ומתחדש
+  כל 13 חודשים. הרשימה המלאה, שדה אחר שדה (באנגלית):
+  https://github.com/assapir/iaf-reborn/blob/main/modern-iaf/docs/telemetry-plan.md#2-exactly-what-is-sent
+- מה לעולם לא נשלח: שם, שם הטייס, כתובת דוא"ל, נתיבי קבצים, מספרים
+  סידוריים, הקשות מקלדת, מדינה, אזור זמן. השרת לא שומר את כתובת
+  ה-IP.
+- למה: כדי לתקן קריסות והאטות, ולדעת מה לשפר. הנתונים לא נמכרים ולא
+  מועברים לאף גורם.
+- כיבוי: הגדרות, כללי, נתוני שימוש ודוחות קריסה.
+- צפייה: "הצגת הנתונים הנשלחים", באותו מקום, מציגה את הנתונים לפני
+  שהם יוצאים מהמחשב.
+- מחיקה: "מחיקת הנתונים שלי", באותו מקום, או פנייה לכתובת
+  privacy@moderniaf.fly.
+- לכמה זמן: 90 יום (דוחות קריסה 180 יום), ואחר כך רק ספירות, ללא
+  מזהה.
+- דף הפרטיות: https://privacy.moderniaf.fly/he
+<!-- /telemetry-he -->
+
+</div>
+
 ## Folders
 | folder | holds |
 |---|---|

@@ -111,12 +111,24 @@ rm -f "$file"
 # README.txt beside the game's folder (or app), for players: install, the warning, setup, uninstall (tools/release/readme/, English
 # then Hebrew): this OS's text with this game's setup part in it. On Windows CRLF and a UTF-8 BOM, for Notepad and
 # Inno Setup; a checkout's own line ends are dropped first.
+# Modern IAF's telemetry disclosure is its README.md section between the telemetry-<lang> marks (one text for both;
+# modern-iaf/docs/telemetry-plan.md §4.6), without the heading's "## ".
+telemetry() {
+	[[ $project == modern-iaf ]] || return 0
+	# Both marks must be there, or README.txt would ship without the disclosure (or with the rest of README.md).
+	if ! grep -qx "<!-- telemetry-$1 -->" modern-iaf/README.md || ! grep -qx "<!-- /telemetry-$1 -->" modern-iaf/README.md; then
+		echo "telemetry-$1 marks missing in modern-iaf/README.md" >&2
+		return 1
+	fi
+	printf '\n'
+	sed -n "/<!-- telemetry-$1 -->/,/<!-- \/telemetry-$1 -->/p" modern-iaf/README.md | sed -e '1d;$d' -e 's/^## //'
+}
 r=tools/release/readme eol= bom=
 if [[ $os == windows ]]; then eol='\r' bom='\357\273\277'; fi # awk's -v expands the escapes
 while IFS= read -r line; do
 	case ${line%$'\r'} in
-	@SETUP_EN@) cat "$r/$project.en.txt" ;;
-	@SETUP_HE@) cat "$r/$project.he.txt" ;;
+	@SETUP_EN@) cat "$r/$project.en.txt" && telemetry en ;;
+	@SETUP_HE@) cat "$r/$project.he.txt" && telemetry he ;;
 	*) printf '%s\n' "$line" ;;
 	esac
 done <"$r/$os.txt" | tr -d '\r' | sed -e "s|@TITLE@|$title|g" -e "s|@TITLE_HE@|$title_he|g" -e "s|@GAME@|$name|g" \

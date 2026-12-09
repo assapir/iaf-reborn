@@ -19,7 +19,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `iaf-sim`). Crashes (phase 5): a Rust panic, the crash page's fixed reason, the watchdog's hang and an unclean exit
   (the running mark). The UI (phase 3): the first-run question (the setup wizard's page, or once in the Hangar), the
   General rows Usage data, Crash reports, Show what is sent, Delete my data and Privacy, and the Show what is sent
-  screen. Open: the privacy page and the READMEs (phase 6).
+  screen.
+- **Telemetry, the privacy page and the disclosure (2026-12-09, the user: "finish all telemetry";
+  [telemetry-plan.md](telemetry-plan.md) §4.6, §7)**: the site builds the privacy page in English and Hebrew
+  (`privacy/`, `privacy/he.html`, linked in the footer); `modern-iaf/README.md` holds the full disclosure in both
+  languages, and `bundle.sh` copies the same text into each download's README.txt; the game manual's Settings,
+  General section has the paragraph. Open: privacy.moderniaf.fly's redirect to the page, the maintainer's step with
+  the server's deploy.
 - **More missiles at once in the prologue (2026-12-08, the user: "can we have more missles at once?!";
   [campaign-plan.md](campaign-plan.md) §13.2, §16.6)**: the allies' live drones and cruise missiles 34 → 68, A3, A4
   and the ballistic wave 3c moved onto 3a's intercepts, 64 smoke trails kept and 12 lit bursts. The most in the sky at

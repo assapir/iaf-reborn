@@ -295,3 +295,81 @@ MANUALS = {
         ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "Modern IAF", "הזרוע הארוכה", "Game manual, PDF", "מדריך המשחק, PDF", ("cover_game", "cover_game_he")),
     ],
 }
+
+# The privacy page (modern-iaf/docs/telemetry-plan.md §7.1): privacy/index.html and privacy/he.html, served at
+# privacy.moderniaf.fly. Each part: (heading_en, text_en, heading_he, text_he); the first has no heading.
+_MAIL = '<a href="mailto:privacy@moderniaf.fly">privacy@moderniaf.fly</a>'
+PRIVACY = {
+    "meta": {"en": ("Privacy: Modern IAF", "What Modern IAF's usage data and crash reports send, why, and how to turn "
+                    "them off or delete them."),
+             "he": ("מדיניות פרטיות: הזרוע הארוכה", "מה נשלח בנתוני השימוש ובדוחות הקריסה של הזרוע הארוכה, למה, ואיך מכבים "
+                    "אותם או מוחקים אותם.")},
+    "title": ("Privacy", "מדיניות פרטיות"),
+    "parts": [
+        ("", f"Modern IAF is a free game. The project behind it is Modern IAF (contact: {_MAIL}).",
+         "", f"הזרוע הארוכה (Modern IAF) הוא משחק חינמי. הפרויקט שמאחוריו הוא Modern IAF (פנייה: {_MAIL})."),
+        ("What the game sends",
+         "If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and, if you allow that "
+         "too, crash reports: your system's type (operating system and version, processor cores, memory, graphics card "
+         "model, driver and memory, your monitors' sizes and refresh rates), the game's exact version, your language, "
+         "the settings each flight ran with, which screens and missions you use, the results of missions and campaign "
+         "days, how fast the game runs (frames per second), free disk space, setup steps, their times and failures, "
+         "download sizes and speeds, the time of each event to the minute in UTC, and, in a crash "
+         "report, where the game crashed. Each install has a random id, made on your computer and renewed every 13 "
+         "months.",
+         "מה המשחק שולח",
+         "באישור, המשחק שולח נתוני שימוש לשרת הפרויקט בכתובת t.moderniaf.fly, ובאישור נוסף גם דוחות קריסה: סוג "
+         "המערכת (מערכת ההפעלה והגרסה שלה, מספר ליבות המעבד, הזיכרון, הדגם, מנהל ההתקן והזיכרון של כרטיס המסך, הגודל "
+         "וקצב הרענון של כל מסך), הגרסה המדויקת של המשחק, השפה, ההגדרות שבהן נערכה כל טיסה, המסכים והמשימות שנפתחו, "
+         "תוצאות המשימות וימי המערכה, מהירות המשחק (תמונות לשנייה), השטח הפנוי בדיסק, שלבי ההתקנה, משכם וכשלים בהם, "
+         "גודל ההורדות ומהירותן, השעה של כל אירוע ברמת הדקה לפי UTC, ובדוח "
+         "קריסה, המקום שבו המשחק קרס. לכל התקנה יש מזהה אקראי, שנוצר במחשב ומתחדש כל 13 חודשים."),
+        ("What it never sends",
+         "Your name, your pilot's name, your email, file paths, serial numbers, keystrokes, your country, your time "
+         "zone or anything else that names you. The server does not store your IP address.",
+         "מה הוא לעולם לא שולח",
+         "שם, שם הטייס, כתובת דוא\"ל, נתיבי קבצים, מספרים סידוריים, הקשות מקלדת, מדינה, אזור זמן או כל פרט אחר "
+         "שמזהה אדם. השרת לא שומר את כתובת ה־IP."),
+        ("Why",
+         "To fix crashes and slow frames, and to see what to improve. Nothing is sold or shared, and the data is used "
+         "for nothing else.",
+         "למה",
+         "כדי לתקן קריסות והאטות, ולדעת מה לשפר. הנתונים לא נמכרים ולא מועברים לאף גורם, ולא משמשים לשום מטרה אחרת."),
+        ("Your choice",
+         "The game asks you once, the first time you run it. Sending is your choice; the game works the same either "
+         "way. Change it in Settings, General, <strong>Usage data</strong> and <strong>Crash reports</strong>. "
+         "<strong>Show what is sent</strong> there shows the data before it leaves your computer.",
+         "הבחירה",
+         "המשחק שואל פעם אחת, בהפעלה הראשונה. השליחה היא בחירה, והמשחק פועל אותו דבר בכל מקרה. אפשר לשנות אותה "
+         "בהגדרות, כללי, <strong>נתוני שימוש</strong> ו<strong>דוחות קריסה</strong>. <strong>הצגת הנתונים "
+         "הנשלחים</strong> באותו מקום מציגה את הנתונים לפני שהם יוצאים מהמחשב."),
+        ("Your rights",
+         "You may ask to see the data stored under your install's id, and to have it corrected or deleted.",
+         "הזכויות",
+         "אפשר לבקש לעיין בנתונים שנשמרו תחת מזהה ההתקנה, ולבקש לתקן אותם או למחוק אותם."),
+        ("Deleting",
+         "<strong>Delete my data</strong> in the same place deletes everything stored under your install's id. Or "
+         "write to the contact above.",
+         "מחיקה",
+         "<strong>מחיקת הנתונים שלי</strong> באותו מקום מוחקת את כל מה שנשמר תחת מזהה ההתקנה. אפשר גם לכתוב לכתובת "
+         "הפנייה שלמעלה."),
+        ("How long",
+         "Raw data 90 days (crash reports 180 days), then only counts with no id.",
+         "לכמה זמן",
+         "נתונים גולמיים נשמרים 90 יום (דוחות קריסה 180 יום), ואחר כך נשארות רק ספירות, ללא מזהה."),
+        ("Who",
+         "The project's maintainer. The server runs on Cloudflare.",
+         "מי",
+         "מתחזק הפרויקט. השרת פועל ב־Cloudflare."),
+        ("Other connections",
+         "The game also checks for a newer version on start (Settings, General, <strong>Updates on start</strong>), "
+         "setup downloads free map, terrain and model data from their sources, and the crash page's GitHub button "
+         "opens an issue you write and send yourself. None of these send usage data or crash reports. This website "
+         "counts its page visits with Cloudflare Web Analytics, which uses no cookies.",
+         "חיבורים אחרים",
+         "בהפעלה המשחק בודק גם אם יש גרסה חדשה יותר (הגדרות, כללי, <strong>עדכונים בהפעלה</strong>), ההתקנה מורידה "
+         "נתוני מפות, פני שטח ודגמים חינמיים מהמקורות שלהם, וכפתור GitHub בדף הקריסה פותח דיווח שנכתב ונשלח ידנית. "
+         "אף אחד מאלה לא שולח נתוני שימוש או דוחות קריסה. האתר הזה סופר את הביקורים בדפיו בעזרת Cloudflare Web "
+         "Analytics, ללא עוגיות."),
+    ],
+}
