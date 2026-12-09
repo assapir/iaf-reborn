@@ -2,7 +2,7 @@
 # campaign-plan.md §16.6; docs/ai.md §27). Mission ramon_range at SHOT_HOUR (default 22), the jet 15 km south of a
 # defended point, 3 km up, looking north at it from the cockpit. The frame and GPU time over 600 frames (vsync off)
 # with nothing placed, then with §16.6's busiest minute: five batteries, 20 Shahed-136s and 8 Emads in the air
-# (BENCH_DRONES: Shaheds in each of the four salvos, 5; BENCH_EMADS, 8: the prologue's peak is 10 and 40),
+# (BENCH_DRONES: Shaheds in each of the four salvos, 5; BENCH_EMADS, 8: 23 and 21 lie above the prologue's peak),
 # measured while the interceptors fly; prints both, the difference, the interceptors and smoke trails alive, and the
 # sites', missiles' and smoke's own CPU time; a third window with them all hidden splits drawing from logic.
 # BENCH_FX=off measures without the Detailed effects (default on). SHOT_OUT=<dir> saves a picture of each. Run under
@@ -142,6 +142,12 @@ func _interceptors() -> int:
 	return tv.weapons.missiles.filter(func(m): return m.get_meta("owner", {}).get("vertical", false)).size()
 
 
+## The Detailed effects' smoke ribbons, points and lit flames (missile_fx.gd `counts`).
+func _fx() -> Dictionary:
+	var g = tv.trails.gpu if tv.trails != null else null
+	return g.missiles.counts() if g != null and g.missiles.has_method("counts") else {}
+
+
 func _trails() -> int:
 	var t = tv.trails.get("_trails") if tv.trails != null else null
 	return t.size() if t != null else -1
@@ -175,9 +181,9 @@ func _measure(what: String) -> Array:
 		(
 			(
 				"BENCH %s: frame %.2f ms, GPU %.2f, process %.2f, %d draw calls, weapons %.3f ms (%d-%d interceptors, mean %.1f,"
-				+ " %d trails)"
+				+ " %d trails, %s)"
 			)
-			% [what, avg[0], avg[1], avg[2], avg[3], avg[4], seen[0], seen[1], alive / 600.0, _trails()]
+			% [what, avg[0], avg[1], avg[2], avg[3], avg[4], seen[0], seen[1], alive / 600.0, _trails(), _fx()]
 		)
 	)
 	return avg

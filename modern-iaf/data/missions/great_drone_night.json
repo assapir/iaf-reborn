@@ -445,7 +445,7 @@
       },
       {
         "id": "3b",
-        "at_s": 2340,
+        "at_s": 2300,
         "unit": "GHADR-1",
         "aims": [
           [
@@ -538,7 +538,7 @@
       },
       {
         "id": "3c",
-        "at_s": 2580,
+        "at_s": 2190,
         "unit": "KHEIBAR SHEKAN",
         "aims": [
           [
@@ -606,8 +606,8 @@
         "at_s": 60,
         "unit": "SHAHED-136",
         "count": 50,
-        "live": 10,
-        "interval_s": 40,
+        "live": 20,
+        "interval_s": 20,
         "route": [
           [
             31.75,
@@ -626,8 +626,8 @@
         "at_s": 420,
         "unit": "SHAHED-136",
         "count": 50,
-        "live": 10,
-        "interval_s": 40,
+        "live": 20,
+        "interval_s": 20,
         "route": [
           [
             31.3,
@@ -643,11 +643,11 @@
       },
       {
         "id": "A3",
-        "at_s": 1140,
+        "at_s": 1900,
         "unit": "SHAHED-238",
         "count": 41,
-        "live": 8,
-        "interval_s": 30,
+        "live": 16,
+        "interval_s": 10,
         "route": [
           [
             31.85,
@@ -663,11 +663,11 @@
       },
       {
         "id": "A4",
-        "at_s": 1380,
+        "at_s": 2040,
         "unit": "PAVEH",
         "count": 26,
-        "live": 6,
-        "interval_s": 40,
+        "live": 12,
+        "interval_s": 10,
         "route": [
           [
             31.65,
@@ -710,7 +710,7 @@
     "time": "00:00 on 14 April 2024, the drone wave at the border under the setting crescent (campaign-plan.md §13.2)",
     "start": "Kidon 1, four F-35Is, scrambled from Nevatim (the user: \"F-35I, Nevatim scramble\"): lined up on runway 26L in pairs with the engines running (start.at \"runway\", as Scramble's runway start); task cap: the flight's patrol (flights.rs TASKS)",
     "loadout": "four AIM-120: two in the bays (5 / 7, the only bay stations the unit record gives the AIM-120) and two on the inboard wing stations (3 / 9); the gun. The script's four internal AIM-120 is not on the record's stations",
-    "raid": "the waves, their times and counts are the mission's share of the night, compressed from about five hours to one (campaign-plan.md §13.2; the script page of 7 December 2026); the routes from the theatre's east edge (36.8° E) to Nevatim and Ramon, the Yemen drones up the Jordanian side of the Arava; Israel's border with Jordan from the map, within about 2 km; the batteries' places and areas ours (their real places are not public); the zones over Nevatim during the ballistic waves; wave 3d is the script's fourth Kheibar Shekan of salvo 3c, shown late so Arrow 3 misses it and David's Sling brings it down (campaign-plan.md §13.3); the night's counts are the IDF's 170 drones, 30 cruise and 120 ballistic missiles (campaign-plan.md §13.1): the sector's waves (1a–2d, S) are the player's share, the waves A1–A4 the allies' and other flights' share, of which only `live` fly and are brought down east of the border (the rest by numbers; the cap: campaign-plan.md §13.2), 3a–3d hold 113 ballistic missiles, of which the aims fly (each brought down by an interceptor in sight, Arrow 3 keeping two rounds for 3d; 3b shown below Arrow 3's floor so Arrow 2 takes it) and the rest of each count are its layer's by numbers, and A5 holds the US share, 7 (SM-3s, 4–6, and a Patriot at Erbil, campaign-plan.md §13.1), by numbers; the Arrow 2 battery stands near the base it defends"
+    "raid": "the waves, their times and counts are the mission's share of the night, compressed from about five hours to one (campaign-plan.md §13.2; the script page of 7 December 2026); the routes from the theatre's east edge (36.8° E) to Nevatim and Ramon, the Yemen drones up the Jordanian side of the Arava; Israel's border with Jordan from the map, within about 2 km; the batteries' places and areas ours (their real places are not public); the zones over Nevatim during the ballistic waves; wave 3d is the script's fourth Kheibar Shekan of salvo 3c, shown late so Arrow 3 misses it and David's Sling brings it down (campaign-plan.md §13.3); the night's counts are the IDF's 170 drones, 30 cruise and 120 ballistic missiles (campaign-plan.md §13.1): the sector's waves (1a–2d, S) are the player's share, the waves A1–A4 the allies' and other flights' share, of which only `live` fly and are brought down east of the border (the rest by numbers; the cap: campaign-plan.md §13.2; A3 and A4 launched so that they are brought down while 3a and 3c are intercepted: the most missiles in the sky at once), 3c follows 3a by 90 s and 3b by 200 s, as close as the batteries' channels allow (crates/iaf-tools/tests/prologue_ballistic.rs); 3a–3d hold 113 ballistic missiles, of which the aims fly (each brought down by an interceptor in sight, Arrow 3 keeping two rounds for 3d; 3b shown below Arrow 3's floor so Arrow 2 takes it) and the rest of each count are its layer's by numbers, and A5 holds the US share, 7 (SM-3s, 4–6, and a Patriot at Erbil, campaign-plan.md §13.1), by numbers; the Arrow 2 battery stands near the base it defends"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLNV elevation 1330 ft), https://davidmegginson.github.io/ourairports-data/airports.csv",

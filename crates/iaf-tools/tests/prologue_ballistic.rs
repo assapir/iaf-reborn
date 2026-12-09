@@ -102,6 +102,8 @@ fn every_ballistic_missile_drawn_meets_an_interceptor() {
     let mut launched: Vec<(usize, String)> = vec![];
     let t0 = threats.iter().map(|t| t.launch).fold(f64::MAX, f64::min);
     let (mut t, mut tick) = (t0, t0);
+    // The most in the sky at once: (ballistic missiles + interceptors, of which interceptors, when).
+    let mut peak = (0, 0, 0.0);
     while threats.iter().any(|th| th.end.is_none()) && t < t0 + 3600.0 {
         for th in threats.iter_mut().filter(|th| th.end.is_none()) {
             if t >= th.launch {
@@ -184,6 +186,10 @@ fn every_ballistic_missile_drawn_meets_an_interceptor() {
             }
             !ended
         });
+        let up = threats.iter().filter(|th| th.started && th.end.is_none()).count() + flying.len();
+        if up > peak.0 {
+            peak = (up, flying.len(), t);
+        }
         t += PERIOD;
     }
     // The tally by wave and layer.
@@ -210,6 +216,7 @@ fn every_ballistic_missile_drawn_meets_an_interceptor() {
         println!("{} {si}: {n} launched, rounds left {:?}", names[si], s.rounds);
     }
     let lowest = threats.iter().filter_map(|th| th.end.and_then(|e| e.0.map(|_| e.1))).fold(f64::MAX, f64::min);
+    println!("most in the sky at once: {} ({} interceptors) at {:.0} s", peak.0, peak.1, peak.2);
     println!("the lowest kill {lowest:.0} m above its aim");
     // Wave 3d: two Arrow 3s, then David's Sling (crates/iaf-ai/tests/batteries.rs holds it alone).
     let on = |id: &str| launched.iter().filter(|l| l.1 == id).map(|l| sites[l.0].kind).collect::<Vec<_>>();

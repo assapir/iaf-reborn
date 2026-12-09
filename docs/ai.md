@@ -3115,6 +3115,10 @@ time in an interception zone, the allies' and other flights' share (drones / cru
 ballistic missile on the base), `-p iaf-tools --lib raid` (the data compiled and read back; the debrief's counts),
 `modern-iaf/tests/test_prologue.gd` (the compiled mission prepared as the Campaign card's Start, then a short night:
 the calls, the last layer, the logged sortie, the debrief and the prologue flown).
+`crates/iaf-tools/tests/prologue_ballistic.rs` flies the ballistic waves against the batteries and prints the most
+in the sky at once. `modern-iaf/tests/_prologue_peak.gd` (a dev helper, headless) flies the whole night with the jet
+held at the station and prints the threats and missiles in the sky every 5 s and their peak; `PEAK_EDIT` tries other
+wave figures without a compile.
 
 ## UNCERTAIN
 Open questions in this document:

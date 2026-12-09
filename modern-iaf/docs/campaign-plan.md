@@ -996,17 +996,20 @@ They are split four ways:
 | share | drones | cruise missiles | ballistic missiles | what the player sees |
 |---|---|---|---|---|
 | the player's sector (waves 1a–1d, S, 2a–2d) | 29 | 4 | — | every one flies; the goal counts these only |
-| the allies and other IAF flights (waves A1–A4) | 141 | 26 | — | 34 fly in sight of the station and are brought down 45–50 km inside the box, east of the border; the rest are down by numbers |
+| the allies and other IAF flights (waves A1–A4) | 141 | 26 | — | 68 fly in sight of the station (20 + 20 Shahed-136s, 16 Shahed-238s, 12 Pavehs) and are brought down 45–50 km inside the box, east of the border; the rest are down by numbers |
 | the US (wave A5): USS Carney's and USS Arleigh Burke's SM-3s, 4–6 missiles[^usni-sm3], and a Patriot at Erbil, one[^toi-watch] | — | — | 7 | none: down by numbers, out of sight over Iraq and Jordan |
 | Arrow and David's Sling (waves 3a–3d) | — | — | 113 | 42 fly, each brought down by an interceptor in sight: 3a's 12 Emads by Arrow 3, 3b's 20 Ghadrs by Arrow 2, 3c's 9 Kheibar Shekans by Arrow 3, 3d by David's Sling; the other 71 are the same layers' by numbers |
 
 - **The sector's share** is the waves' earlier counts, which four F-35Is with 16 AIM-120s and the guns can stop
   (inferred). The allies' share is the rest of the night, mostly downed over Iraq, Syria and Jordan
   (§13.1)[^toi-watch][^afa-335]; the split by type is inferred.
-- **The cap.** The allies' threats drawn live are capped at 10 + 10 Shahed-136s, 8 Shahed-238s and 6 Pavehs, so that
-  about 40 drones and cruise missiles fly at once at the busiest time. The cap is set by the frame budget (§16.6):
-  every live threat costs CPU on the Iris Xe, and the picture is over its 1 ms CPU budget at 20 drones (at the
-  prologue's peak about 4.6 ms on the build PC and 13 ms on the Iris Xe, §16.6). The counts are not capped: the debrief gives the allies' share in one line ("Allies and other flights: drones / cruise /
+- **The cap.** The allies' threats drawn live are capped at 20 + 20 Shahed-136s, 16 Shahed-238s and 12 Pavehs (the
+  user, 8 December 2026: "can we have more missles at once?!"). A3's and A4's are launched 10 s apart from 1900 s and
+  2040 s, so they are brought down while 3a and 3c are intercepted. With the jet held at the station and no one
+  shooting the sector's drones, the most in the sky at once is 96 at 2218 s: 51 drones and cruise missiles, 17
+  ballistic missiles and 28 interceptors (`modern-iaf/tests/_prologue_peak.gd`).
+  The cap is set by the frame (§16.6): on the Iris Xe that load costs about the same as the earlier bench's peak. The counts
+  are not capped: the debrief gives the allies' share in one line ("Allies and other flights: drones / cruise /
   ballistic missiles down"). The allies are not flown (the user, 6 December 2026: "no").
 - **The ballistic missiles drawn.** Each one drawn is brought down by an interceptor the player can see, never by the
   last layer alone. The batteries in sight hold the rounds for 42 at two interceptors each (inferred): one Arrow 3 and
@@ -1015,7 +1018,10 @@ They are split four ways:
   shown its last 60 s, below Arrow 3's 100 km floor, so Arrow 2 takes it (inferred staging); Arrow 3 keeps two rounds
   for wave 3d. The other 71 are the same layers' by numbers: the barrage of the night compressed into the mission's
   13 minutes (inferred). `crates/iaf-tools/tests/prologue_ballistic.rs` flies the four waves against the batteries
-  and holds both rules.
+  and holds both rules. 3c follows 3a by 90 s and 3b starts at 2300 s, so 3a's and 3c's missiles and their
+  interceptors are in the sky together: 49 at once in that test (21 missiles, 28 interceptors). Packed tighter, the
+  batteries' fire channels run out and missiles reach the last layer (tried 8 December 2026: 3c at 2270 s, 3b over
+  3a's peak, launches under 5 s apart).
 
 **Goals and grading** (the user, 6 December 2026: "no drone/missle should hit israel"; then "ok"):
 - **The goal:** no drone or cruise missile that reaches the player's sector gets through. One that gets through fails
@@ -1222,7 +1228,8 @@ its light, so the light and the smoke matter more than the shape (inferred).
 
 - **Motor and smoke:** the existing Detailed missile effect (`missile_fx.gd`: the motor's flame, its light and the
   smoke ribbon) per interceptor, the burn and the smoke's width per type (table to be filled from the records). Its
-  limit today is 24 smoke trails at once (`MAX_TRAILS`), kept for the oldest-goes-first; a salvo needs more (§16.6).
+  limit is 64 smoke trails at once in Modern IAF (`MODERN_TRAILS`; the 1998 game keeps 24, `MAX_TRAILS`), the oldest
+  going first (§16.6).
 - **Re-entry:** a new light: a glowing head with a short bright tail along the velocity, its brightness and colour from
   the speed and the air's density (inferred: a law fitted to the night videos of 14 April 2024 and 1 October 2024,
   §15's sources), drawn as the flares' glow is (`decoy_fx.gd`), visible to the view's edge.
@@ -1335,16 +1342,16 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
 
 ### 16.6 How many, how far, and the cost on the Iris Xe
 
-- **How many at once** (inferred): in the prologue's busiest minute, a wave of about 10–20 drones and cruise missiles
-  near the player's station, 5–10 ballistic bodies re-entering in his sky, and 10–20 interceptors with their smoke.
+- **How many at once:** in the prologue's busiest minute (2218 s), 51 drones and cruise missiles, 17 ballistic
+  missiles and 28 interceptors with their smoke (§13.2, measured with nothing shooting the sector's drones).
 - **How far seen:** lights to the 200 km view edge, the models within a few km (the existing model detail rules,
   [../../docs/rendering.md](../../docs/rendering.md) §9).
 - **The cost**, from K12's measured figures ([ai-plan.md](ai-plan.md)): each drone or ground unit 0.014 ms GPU and
   0.015 ms CPU (four drones 0.06 ms); 20 drones and 20 missiles are about 0.6 ms GPU and 0.6 ms CPU (inferred from the
-  same figures). The smoke is the unknown: 24 trails is today's cap, and 40 long trails at night may cost more than all
-  the rest (open: measured in the job's real render under the GPU lock). **Budget** (the user, 6 December 2026: acceptable "if FPS isn't dropped dramatically"): at most 2 ms of GPU
-  and 1 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p, measured in the prologue's real render;
-  the oldest trails are shortened first when it is exceeded.
+  same figures). The smoke: Modern IAF keeps 64 trails (at most 29 alive in the bench at the peak); their cost is
+  in the measured figures below. **Budget** (the user, 6 December 2026: acceptable "if FPS isn't dropped
+  dramatically"): at most 2 ms of GPU and 1 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p,
+  measured in the prologue's real render; the oldest trails are shortened first when it is exceeded.
 - **Measured** (7 December 2026, `modern-iaf/tests/_air_defence_bench_shot.gd`: ramon_range at 22:00, the cockpit
   view 15 km from the defended point, 600 frames each; five batteries, 20 Shahed-136s, 8 Emads, 9–17 interceptors
   and 11 smoke trails alive while measured). The picture's CPU is its hosts' own time plus what it adds to the
@@ -1470,6 +1477,21 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     alone) swings by more than that between runs on that machine.
   - Moved after (8 December 2026, the next entry): the jets' ground, the hostile jets' list, the rounds' count and
     the tanker's state reads.
+
+- **More missiles at once** (8 December 2026, the user: "can we have more missles at once?!"; §13.2). The allies'
+  live threats doubled and staggered onto the ballistic peak, Modern IAF's smoke trails kept 24 → 64 and the
+  intercepts that light their surroundings 6 → 12 (`missile_fx.gd` `MODERN_TRAILS`, `damage_effects.gd`
+  `BURST_LIGHTS`). The same bench, one run each, the same library, effects on:
+  - Iris Xe (1920 × 1080), a load above the new peak's (`BENCH_DRONES=23 BENCH_EMADS=21`: 92 drones, 21 Emads, 24
+    interceptors alive on average): frame 49.2 ms, the picture's CPU 6.7 ms (the hosts 3.5, the weapons' update
+    +3.2), GPU +0.8 ms. The earlier peak's load (`BENCH_DRONES=10 BENCH_EMADS=40`) before the change: frame 49.3 ms,
+    CPU 7.8 ms, GPU +1.1 ms. So the new peak costs about the same as the old one in single runs: 40 Emads weigh more than 52
+    extra drones (the ballistic missiles' host 2.0 ms against 0.8 ms).
+  - The caps alone (the old peak's load, before → after): frame 49.3 → 54.3 ms, CPU 7.8 → 9.3 ms, GPU 34.0 → 34.5 ms,
+    ribbons 24 → 29. Single runs on this laptop swing by several ms; the trails kept are the likely part.
+  - build PC (GTX 1070, window 1920 × 1080, the branch): the picture's CPU 2.8 ms at the old peak's load, 3.4–4.7 ms
+    at 40–80 drones with 21 Emads.
+  - No per-missile cost blocked it, so nothing moved to Rust in this change.
 
 ### 16.7 The player's danger
 

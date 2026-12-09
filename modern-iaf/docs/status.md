@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **More missiles at once in the prologue (2026-12-08, the user: "can we have more missles at once?!";
+  [campaign-plan.md](campaign-plan.md) §13.2, §16.6)**: the allies' live drones and cruise missiles 34 → 68, A3, A4
+  and the ballistic wave 3c moved onto 3a's intercepts, 64 smoke trails kept and 12 lit bursts. The most in the sky at
+  once 61 → 96. On the Iris Xe the new peak's load costs about the same as the earlier peak's in single runs (frame 49 ms, CPU
+  6.7 ms against 7.8 ms); the caps alone add about 1.5 ms of CPU at the earlier load (§16.6).
 - **Bigger intercepts at night (2026-12-07, the user: "I want to see more action! booms and kabooms! more
   missles!", "if FPS isn't dropped dramatically"; [campaign-plan.md](campaign-plan.md) §16.3, §16.6;
   [../../docs/rendering.md](../../docs/rendering.md) §6)**: an intercept's flash swells into a fireball in about half a

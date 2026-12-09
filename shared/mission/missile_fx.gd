@@ -20,6 +20,9 @@ const LIFE := 20.0
 ## The points' spacing (a point every 1/30 s; Modern IAF's every 10 m of the way) and the 1,024 kept per trail are
 ## smoke.rs's (SPACING, SPACING_M, MAX_POINTS). Trails kept (the oldest goes first): missiles' and, apart, flares'.
 const MAX_TRAILS := 24
+## Modern IAF: missiles' trails kept for the prologue's peak (campaign-plan.md §13.2: 49 ballistic missiles and
+## interceptors in the sky at once, each trail kept LIFE s after its last point).
+const MODERN_TRAILS := 64
 const FLARE_TRAILS := 32
 ## The flares' smoke: lifetime (s) and width (× a missile's).
 const FLARE_LIFE := 6.0
@@ -559,7 +562,7 @@ static func burning(name: String, age: float, motion_left: float) -> bool:
 
 func _new_trail(flare := false) -> Dictionary:
 	var same := _trails.filter(func(t): return t.flare == flare)
-	if same.size() >= (FLARE_TRAILS if flare else MAX_TRAILS):
+	if same.size() >= (FLARE_TRAILS if flare else MODERN_TRAILS if _modern else MAX_TRAILS):
 		_drop(same[0])
 	var mesh := ArrayMesh.new()
 	var mi := MeshInstance3D.new()

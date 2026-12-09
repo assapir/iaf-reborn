@@ -59,7 +59,7 @@ const FIRE_GAIN := 3.0
 const SPHERE_COL := Color(0.75, 0.6, 1.0)
 const SPHERE_GAIN := 0.35
 ## Intercept bursts that light their surroundings at once (inferred: a budget, not a source).
-const BURST_LIGHTS := 6
+const BURST_LIGHTS := 12
 ## Water splash / ring (FUN_0058a420 sprite slots 10 / 11: w_splash.TGA 1.2 s, w_circle.TGA 2.4 s).
 const SPLASH_TIME := 1.2
 const RING_TIME := 2.4
