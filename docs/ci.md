@@ -11,6 +11,7 @@ that need data skip themselves with a message.
 | Job | Runs on | Time limit | What it does |
 |---|---|---|---|
 | lint | Linux | 15 min | `cargo fmt --all --check`, clippy with warnings as errors, gdformat (`--line-length 120`) and gdlint on every tracked `.gd` file, `tools/doclint.py`, `tests/test_flight_timeline.py` |
+| telemetry | Linux | 15 min | in `backend/telemetry`: `npm ci`; the TypeScript types regenerated from the JSON Schema must match the committed ones; `tsc` over the Worker and the dashboard; the dashboard's Vite build; `npm test`: the schema's valid and invalid samples (`schema/samples/`), then the Worker under a local `wrangler dev` (local D1, no account). It never deploys |
 | rust | Linux, macOS (arm64), Windows | 15 min | `cargo test --workspace --no-fail-fast` (every crate runs, all failures in one log) |
 | godot | Linux, macOS (arm64), Windows | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot 4.7.2 build (`tools/ci_install_godot.sh`), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`), checks that every script and shader has its tracked `.uid` (`tools/check_uids.sh`) and runs the 8 Godot tests that pass without data |
 | godot-sweep | Linux, macOS (arm64), Windows | 20 min | on `main`, by hand (Run workflow), nightly at 03:17 UTC, and for a push whose commit message holds `[sweep]`: every Godot test without data (below); informational |

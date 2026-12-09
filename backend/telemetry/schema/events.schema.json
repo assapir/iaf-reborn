@@ -91,10 +91,10 @@
         "lang": { "type": "string", "enum": ["en", "he"] },
         "cpu_cores": { "type": "integer", "minimum": 1, "maximum": 4096 },
         "ram_gb": { "type": "integer", "minimum": 0, "maximum": 65536 },
-        "gpu": { "description": "The adapter's model name.", "type": "string", "pattern": "^[ -~]{1,128}$" },
+        "gpu": { "description": "The adapter's model name.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,127}$" },
         "gpu_vendor": { "type": "string", "enum": ["intel", "nvidia", "amd", "apple", "qualcomm", "arm", "microsoft", "other"] },
         "gpu_type": { "type": "string", "enum": ["integrated", "discrete", "virtual", "cpu", "other"] },
-        "gpu_driver": { "description": "The driver's name and version; absent on macOS.", "type": "string", "pattern": "^[ -~]{1,64}$" },
+        "gpu_driver": { "description": "The driver's name and version; absent on macOS.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,63}$" },
         "api": { "type": "string", "enum": ["vulkan", "d3d12", "metal", "opengl"] },
         "api_ver": { "type": "string", "pattern": "^[0-9][0-9.]{0,19}$" },
         "renderer": { "type": "string", "enum": ["forward_plus", "mobile", "gl_compatibility"] },
@@ -256,14 +256,14 @@
         "where": {
           "description": "A panic: the repo-relative source file and line. The crash page or a hang: its fixed reason.",
           "type": "string",
-          "pattern": "^((crates|shared|modern-iaf|iaf-reborn)/[A-Za-z0-9_./-]{1,150}:[0-9]{1,6}|[a-z][a-z0-9_]{0,47})$"
+          "pattern": "^((crates|shared|modern-iaf|iaf-reborn)(/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}){1,12}:[0-9]{1,6}|[a-z][a-z0-9_]{0,47})$"
         },
         "step": { "$ref": "#/$defs/ident" },
         "stack": {
           "description": "The function names of the panic's backtrace, only the game's own crates.",
           "type": "array",
           "maxItems": 64,
-          "items": { "type": "string", "pattern": "^<?iaf_[a-z_]+(::[A-Za-z0-9_<>{}, ]{1,64}){0,12}$" }
+          "items": { "type": "string", "pattern": "^<?iaf_[a-z_]+(::[A-Za-z0-9_<>{}]{1,64}){0,12}$" }
         },
         "minutes_in": { "type": "integer", "minimum": 0, "maximum": 100000 }
       }

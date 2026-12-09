@@ -6,7 +6,7 @@ on until the player turns it off; opt-in = off until the player says yes; EU = t
 own reasoning; "open" = no source was found.
 
 This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?", and the build
-of 9 December 2026 ("finish all telemetry"). Built: the game's Rust module (phase 2, §6). The user decided on 7
+of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5) and the game's Rust module (phase 2, §6). The user decided on 7
 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
@@ -20,7 +20,7 @@ December 2026:
    of each download bundle disclose telemetry fully (§4.6, §7.2).
 
 §3 is the legal reasoning behind the first decision, §10 what is still open. Research date: 2026-12-07. This is
-research, not legal advice: §3 names the points a lawyer should check.
+research, not legal advice: §3 names the points a lawyer should check. Phase 1, the server, is built (§8).
 
 ## 1. What telemetry would answer
 
@@ -417,14 +417,19 @@ and writes to a D1 (SQLite) database.
 
 - The body is at most 16 KB, JSON, of a `v` it knows (§5.8); every event's type and field is on the schema's list, and
   values within their range. Anything else is refused whole (400), not stored.
-- A rate limit per IP (Cloudflare's rate-limiting binding: the IP is a counter key in memory, not stored): 30
-  batches an hour. Over it: 429, and the game keeps the spool for later.
+- A rate limit per IP (Cloudflare's rate-limiting binding: the IP is a counter key in memory, not stored): 5
+  requests a minute, batches and deletes together. The binding counts per 10 or 60 seconds only, so the 30 an hour
+  first planned cannot be set. Over it: 429, and the game keeps the spool for later.
+- An event stamped more than a day ahead is refused. An event sent twice (the same install id and the same bytes)
+  is stored once. An event older than the raw window (§5.4) is dropped, since its day is already folded.
 - No cookies, no redirects. The only paths are the events, the delete path and the dashboard with its API
   routes (§5.7).
 
 ### 5.3 What is stored
 
-- Each event as one row: the install id, the time `ts`, the type, the fields. No IP, no user agent, no country, no time zone. The
+- Each event as one row: the install id, the time `ts`, the type, the fields, and the build, OS and GPU of the
+  install's start before it (from the same batch, or else the latest stored), so the dashboard can group flights and
+  crashes by them. No IP, no user agent, no country, no time zone. The
   Worker's request logs (Workers Logs) stay off, so Cloudflare keeps no per-request record for the project to read
   (inferred: their logs are opt-in per Worker).
 - Cloudflare is the processor; its own network logs are under its terms (open: their retention for Workers on the
@@ -439,7 +444,10 @@ and writes to a D1 (SQLite) database.
 | daily counts | kept; they hold no id |
 | a deletion request | carried out at once; the request itself is not stored |
 
-A scheduled Worker (Cron Trigger) does the folding once a day.
+A scheduled Worker (Cron Trigger, 03:17 UTC) does the folding once a day, in one transaction, so a second run finds
+nothing to fold. The `daily` table counts events per day, type, channel, build, OS and GPU, and per one dimension: a
+flight's preset, result, mission and p95 frame-time bucket, a campaign day's result, a setup step's outcome, a setup
+run's outcome, a crash's `where`.
 
 ### 5.5 Who sees it
 
@@ -451,8 +459,8 @@ installs[^openttd]. Nothing of it is built in the phases of §8.
 
 The user, 7 December 2026: "yes own "backend" folder maybe, if we plan to add more things in the future". The server's
 code is in this repository under a top-level `backend/` folder, so other services can sit beside it later. The
-telemetry Worker is `backend/telemetry/` (`worker.ts`, `schema.sql`, `wrangler.toml`, `schema/events.schema.json`,
-`dashboard/`, its tests).
+telemetry Worker is `backend/telemetry/` (`src/worker.ts`, `migrations/`, `wrangler.toml`, `schema/events.schema.json`,
+`dashboard/`, its tests; [its README](../../backend/telemetry/README.md)).
 
 - **Deploy.** The maintainer deploys with `wrangler`, by hand.
 - **Secrets.** They live in Cloudflare's settings (Worker secrets), never in the repository.
@@ -467,7 +475,7 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
 
 - **The app.** A React app built with Vite[^vite], in `backend/telemetry/dashboard/`, served by the same Worker as
   static assets[^wsa] at `t.moderniaf.fly/dashboard`, behind Cloudflare Access as above.
-- **Its data.** It reads aggregated JSON from the Worker's own API routes, for example `/api/fps-by-gpu`. It never
+- **Its data.** It reads aggregated JSON from the Worker's own API route, `/api/summary` (days, channels, build, OS). It never
   reads raw events; the SQL stays in the Worker.
 - **Charts.** Recharts[^recharts]: a maintained React chart library with the bar, line and area charts the fixed
   charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.
@@ -475,10 +483,11 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
   for the aggregates.
 - **The look.** The user, 7 December 2026: "make it very cool dashboard with cool visuals". The look is a designed one,
   not a default admin theme: in the game's style, dark, with HUD-like accents, animated charts and clear big numbers.
-  The design is shown as a mock with sample data and approved on the Approvals page before it is built.
-- **Insights.** The user, 7 December 2026, agreed. The Worker runs fixed rules over the daily aggregates. Each rule
+  The design is shown as a mock with sample data and approved on the Approvals page before it is built (A175, "a175
+  ok"). The fonts (Barlow Condensed, Inter) load from Google Fonts, as in the mock.
+- **Insights.** The user, 7 December 2026, agreed. The Worker runs fixed rules over the range's aggregates. Each rule
   that fires becomes one sentence linked to its chart, and the headline is the top-ranked insight. The thresholds are in
-  one config file. No data leaves Cloudflare. The rules:
+  one config file (`src/config.ts`). No data leaves Cloudflare. The rules:
   - any GPU under 30 FPS at p95 on its most-used preset;
   - any crash site over 15 % of all crashes;
   - a build whose crash rate or p95 is clearly worse than the build before it;
@@ -500,9 +509,18 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
 ### 5.8 One schema for both sides
 
 The user, 7 December 2026, on the backend: "no, TS or JS are fine"; then: "have the shared in JSON schema and import in
-both? mabye?" The Worker stays in TypeScript. One JSON Schema file is the single source of the event format, for
-example `backend/telemetry/schema/events.schema.json` (JSON Schema draft 2020-12), with `additionalProperties: false`
-everywhere, so only the listed fields exist.
+both? mabye?" The Worker stays in TypeScript. One JSON Schema file is the single source of the event format,
+`backend/telemetry/schema/events.schema.json` (JSON Schema draft 2020-12), with `additionalProperties: false`
+everywhere, so only the listed fields exist. The delete request's body is `schema/delete.schema.json`.
+
+- **Two maps.** A flight's `settings` and the screens' `opened` are maps: each key a lower-case name, each value a
+  yes / no, a number or a short lower-case word (or a list of words). The keys are not listed one by one, so a new
+  setting or screen in a new build is not refused by the server.
+- **Names as patterns.** Names from lists that grow (a step, a jet, a screen, a campaign) are lower-case identifiers;
+  lists that are closed (a result, an outcome, an error class, a crash's kind, the GPU's vendor and type, the API, the
+  renderer, the language) are enums. The GPU's model and driver take letters, digits, spaces and `()._+/,-` only. A
+  crash's `where` is a repo-relative `path:line` (no `..`) or a fixed reason, and its `stack` holds only names that
+  start with `iaf_`, without spaces.
 
 - **The game, in Rust.** The game checks every event against the same schema file, built into the library
   (`crates/iaf-telemetry/src/events.rs`, the `jsonschema` crate[^jsonschema]), before it goes into the spool: an
@@ -513,8 +531,9 @@ everywhere, so only the listed fields exist.
 - **The Worker, in TypeScript.** Types are generated with `json-schema-to-typescript`[^j2ts]. Incoming batches are
   validated at run time with `@cfworker/json-schema`[^cfworkerschema], which is made for Workers; Ajv's default mode
   compiles with `eval`, which Workers forbid[^ajv]. A batch that does not match is rejected (§5.2).
-- **CI.** One check runs the same sample events through both sides. A schema change that one side ignores fails the
-  build.
+- **CI.** The samples in `schema/samples/valid/` (each must pass) and `schema/samples/invalid/` (each must be refused)
+  run through both sides: the Worker's test and the game's Rust test read the same files. The CI job `telemetry` also
+  regenerates the TypeScript types and fails when they differ from the committed ones.
 - **The version.** The schema carries the format version `v` (§2.2). A breaking change raises it, and the Worker
   accepts the versions it knows.
 
@@ -599,7 +618,7 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 | phase | what | effort (inferred) |
 |---|---|---|
 | 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
-| 1 | the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API routes and React app (§5.7); tested with `curl` | 1 day |
+| 1 | **built** (9 Dec 2026): the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API route (`/api/summary`) and React app (§5.7); tested under a local `wrangler dev`. The deploy is the maintainer's (the README's steps) | 1 day |
 | 2 | built: the Rust module, the events checked against the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |

@@ -35,6 +35,30 @@ jobs:
       - run: python3 -I tools/doclint.py
       - run: python3 -I tests/test_flight_timeline.py
 
+  # The telemetry server (backend/telemetry, docs/ci.md): the schema's samples, the generated types, the type check,
+  # the dashboard's build and the Worker's tests under a local `wrangler dev`. Never deploys.
+  telemetry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend/telemetry
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/telemetry/package-lock.json
+      - run: npm ci
+      - name: Types match the schema
+        run: npm run types && git diff --exit-code src/events.d.ts src/delete.d.ts
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+
   rust:
     strategy:
       fail-fast: false

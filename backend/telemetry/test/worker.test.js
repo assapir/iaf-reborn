@@ -1,0 +1,195 @@
+// The Worker end to end under `wrangler dev` (local D1, nothing leaves the machine): the checks, the stamps, a
+// resent batch, the delete path, the daily fold, the API, Access and the rate limit. Two instances: one with DEV=1
+// (/api open, the rate limit keyed per test by x-dev-key), one as deployed (no DEV).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { seed } from "./seed.js";
+
+const root = new URL("..", import.meta.url).pathname;
+const wrangler = join(root, "node_modules/.bin/wrangler");
+const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
+delete env.CLOUDFLARE_API_TOKEN; // local only: no account is touched
+const dir = mkdtempSync(join(process.env.TMPDIR || tmpdir(), "telemetry-test-"));
+const procs = [];
+let n = 0;
+
+async function start(port, dev) {
+  const args = ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", dir, "--test-scheduled", "--show-interactive-dev-session=false"];
+  if (dev) args.push("--var", "DEV:1");
+  const p = spawn(wrangler, args, { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+  let log = "";
+  p.stdout.on("data", (d) => (log += d));
+  p.stderr.on("data", (d) => (log += d));
+  p.on("error", (e) => (log += String(e)));
+  p.on("exit", (c) => (log += ` exit ${c}`));
+  procs.push(p);
+  for (let i = 0; i < 120 && p.exitCode === null; i++) {
+    try {
+      await fetch(`http://127.0.0.1:${port}/`);
+      return `http://127.0.0.1:${port}`;
+    } catch {
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  throw new Error(`wrangler dev did not start:\n${log}`);
+}
+
+const sql = (command) =>
+  JSON.parse(
+    execFileSync(wrangler, ["d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", command], {
+      cwd: root,
+      env,
+      encoding: "utf8",
+    }),
+  )[0].results;
+
+let A, B;
+before(async () => {
+  execFileSync(wrangler, ["d1", "migrations", "apply", "DB", "--local", "--persist-to", dir], { cwd: root, env, stdio: "ignore" });
+  [A, B] = await Promise.all([start(8811, true), start(8812, false)]);
+});
+after(() => {
+  for (const p of procs) p.kill("SIGTERM");
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const post = (base, path, body, key = `k${n++}`) =>
+  fetch(base + path, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "x-dev-key": key } });
+const sample = (kind, f) => JSON.parse(readFileSync(join(root, "schema/samples", kind, f), "utf8"));
+const uuid = () => crypto.randomUUID();
+const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 16) + "Z";
+const withId = (b, id) => ({ ...b, id });
+
+test("valid samples are stored, invalid ones refused whole", async () => {
+  for (const f of readdirSync(join(root, "schema/samples/valid"))) {
+    const id = uuid();
+    const r = await post(A, "/v1/batch", withId(sample("valid", f), id));
+    assert.equal(r.status, 204, f);
+    assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`)[0].n, sample("valid", f).events.length, f);
+  }
+  const before = sql("SELECT count(*) AS n FROM events")[0].n;
+  for (const f of readdirSync(join(root, "schema/samples/invalid"))) {
+    const r = await post(A, "/v1/batch", readFileSync(join(root, "schema/samples/invalid", f), "utf8"));
+    assert.equal(r.status, 400, f);
+  }
+  assert.equal(sql("SELECT count(*) AS n FROM events")[0].n, before);
+});
+
+test("no IP or user agent is stored", () => {
+  const cols = sql("PRAGMA table_info(events)").map((c) => c.name);
+  assert.deepEqual(cols, ["h", "id", "ts", "day", "t", "channel", "build", "os", "gpu", "data"]);
+});
+
+test("bad bodies, methods and paths", async () => {
+  assert.equal((await post(A, "/v1/batch", "nope")).status, 400);
+  assert.equal((await post(A, "/v1/batch", " ".repeat(17 * 1024))).status, 413);
+  assert.equal((await fetch(A + "/v1/batch")).status, 405);
+  assert.equal((await fetch(A + "/v1/other")).status, 404);
+  const future = sample("valid", "crash.json");
+  future.events[0].ts = "2099-01-01T00:00Z";
+  assert.equal((await post(A, "/v1/batch", future)).status, 400);
+  const r = await fetch(A + "/v1/batch", { redirect: "manual" });
+  assert.equal(r.headers.get("set-cookie"), null);
+});
+
+test("a flight without its start in the batch takes the install's stored start; a resent batch adds nothing", async () => {
+  const id = uuid();
+  const s = sample("valid", "session.json");
+  await post(A, "/v1/batch", withId({ ...s, events: [s.events[0]] }, id));
+  const flight = withId({ ...s, events: [s.events[1]] }, id);
+  assert.equal((await post(A, "/v1/batch", flight)).status, 204);
+  assert.equal((await post(A, "/v1/batch", flight)).status, 204);
+  const rows = sql(`SELECT build, os, gpu FROM events WHERE id = '${id}' AND t = 'flight'`);
+  assert.deepEqual(rows, [{ build: "cfd7ec58", os: "ubuntu 24.04", gpu: "Intel(R) Iris(R) Xe Graphics" }]);
+});
+
+test("delete removes every row of the install and nothing else", async () => {
+  const [a, b] = [uuid(), uuid()];
+  await post(A, "/v1/batch", withId(sample("valid", "session.json"), a));
+  await post(A, "/v1/batch", withId(sample("valid", "session.json"), b));
+  assert.equal((await post(A, "/v1/delete", { v: 1, id: a, why: "x" })).status, 400);
+  assert.equal((await post(A, "/v1/delete", { v: 1, id: a })).status, 204);
+  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${a}'`)[0].n, 0);
+  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${b}'`)[0].n, 5);
+});
+
+test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
+  const id = uuid();
+  const s = sample("valid", "session.json");
+  const c = sample("valid", "crash.json").events[0];
+  const events = [
+    { ...s.events[0], ts: ago(100) },
+    { ...s.events[1], ts: ago(100) },
+    { ...s.events[1], ts: ago(10) },
+    { ...c, ts: ago(100) },
+    { ...c, ts: ago(200) },
+  ];
+  // Stored as if they had come in before their days were folded (ingest drops events past the window).
+  for (const e of events) {
+    const data = JSON.stringify(e).replaceAll("'", "''");
+    const b = e.t === "crash" ? "" : "cfd7ec58";
+    sql(`INSERT INTO events VALUES ('${crypto.randomUUID()}', '${id}', '${e.ts}', '${e.ts.slice(0, 10)}', '${e.t}', '${e.channel}', '${b}', 'ubuntu 24.04', 'x', '${data}')`);
+  }
+  // Sent again after the fold: past the window, dropped.
+  const resend = { v: 1, id, game: "modern-iaf", events: [{ ...s.events[1], ts: ago(100) }] };
+  const old = ago(100).slice(0, 10);
+  for (let i = 0; i < 2; i++) {
+    const r = await fetch(`${A}/__scheduled?cron=17+3+*+*+*&time=${Date.now()}`);
+    assert.equal(r.status, 200, await r.text());
+  }
+  assert.deepEqual(sql(`SELECT t, day FROM events WHERE id = '${id}' ORDER BY ts`).map((r) => r.t), ["crash", "flight"]);
+  assert.equal((await post(A, "/v1/batch", resend)).status, 204);
+  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`)[0].n, 2);
+  const d = sql(`SELECT t, k, v, n FROM daily WHERE day = '${old}' AND t = 'flight' ORDER BY k`);
+  assert.deepEqual(d.map((r) => [r.k, r.v, r.n]), [["", "", 1], ["mission", "2012", 1], ["p95_ms", "20–25", 1], ["preset", "laptop", 1], ["result", "pass", 1]]);
+  const w = sql(`SELECT v, n FROM daily WHERE day = '${ago(200).slice(0, 10)}' AND k = 'where'`);
+  assert.deepEqual(w, [{ v: "crates/iaf-ai/src/bfm.rs:214", n: 1 }]);
+  assert.ok(!sql("PRAGMA table_info(daily)").some((c) => c.name === "id"));
+});
+
+test("the summary API with nothing to show", async () => {
+  const r = await fetch(`${A}/api/summary?days=7&ch=`);
+  assert.equal(r.status, 200);
+  const s = await r.json();
+  assert.deepEqual([s.kpi.flights, s.kpi.sessions, s.kpi.crashes, s.kpi.p95, s.gpus.length, s.sites.length], [0, 0, 0, null, 0, 0]);
+});
+
+test("the summary API", async () => {
+  const r = await fetch(`${A}/api/summary?days=14&ch=release,nightly,local`);
+  assert.equal(r.status, 200);
+  const s = await r.json();
+  assert.equal(s.days.length, 14);
+  assert.ok(s.kpi.flights >= 1 && s.kpi.sessions >= 1);
+  assert.ok(s.gpus.some((g) => g.gpu.includes("Iris") && g.preset === "laptop"));
+  assert.ok(s.sites.some((x) => x.where === "crates/iaf-ai/src/bfm.rs:214"));
+  assert.ok(s.setup.steps.some((x) => x.step === "voices" && x.failed >= 1 && x.error === "converter"));
+  assert.ok(s.machines.res.some(([k]) => k === "1920×1080"));
+  assert.equal((await fetch(`${A}/api/summary?ch=release`)).status, 200);
+  assert.equal((await fetch(`${A}/api/summary`, { method: "POST" })).status, 405);
+});
+
+test("as deployed: /api needs Access, the rate limit holds", async () => {
+  assert.equal((await fetch(`${B}/api/summary`)).status, 403);
+  assert.equal((await fetch(`${B}/api/summary`, { headers: { "cf-access-jwt-assertion": "x.y.z" } })).status, 403);
+  const codes = [];
+  for (let i = 0; i < 7; i++) codes.push((await post(B, "/v1/batch", "{}", "ignored")).status);
+  assert.deepEqual(codes.slice(0, 5), [400, 400, 400, 400, 400]);
+  assert.equal(codes[6], 429);
+});
+
+test("the mock's sample data: every chart has data and the rules fire", async () => {
+  assert.ok((await seed(A)) > 1000);
+  const s = await (await fetch(`${A}/api/summary?days=14`)).json();
+  assert.ok(s.kpi.installs > 300 && s.kpi.flights > 1000 && s.kpi.p95 > 0);
+  assert.deepEqual(s.presets, ["laptop", "balanced", "high", "everything"]);
+  assert.ok(s.gpus.length > 20, s.gpus.length); assert.ok(s.course.length >= 10, JSON.stringify(s.course)); assert.ok(s.campaign.steps.length >= 5 && s.setup.steps.length === 8, JSON.stringify([s.campaign, s.setup.steps]));
+  assert.ok(s.releases.some((r) => r.version === "0.2.1") && s.worstBuilds.length > 0 && s.sites.length === 6);
+  assert.ok(s.machines.os.length === 7 && s.machines.hz.length > 3 && s.setup.runMedianSec > 0);
+  const rules = new Set(s.insights.map((i) => i.rule));
+  for (const r of ["slowGpu", "crashSite", "worseBuild", "funnelDrop"]) assert.ok(rules.has(r), `${r}: ${JSON.stringify(s.insights)}`);
+  assert.ok(s.worseBuild);
+});

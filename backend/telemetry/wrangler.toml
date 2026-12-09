@@ -1,0 +1,40 @@
+# Modern IAF telemetry (modern-iaf/docs/telemetry-plan.md §5). The maintainer deploys by hand (backend/telemetry/README.md);
+# CI never deploys.
+name = "moderniaf-telemetry"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# Only the custom host, behind Cloudflare Access for /dashboard and /api: no workers.dev URL, no preview URLs
+# (Access on the host does not cover them).
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "t.moderniaf.fly", custom_domain = true }]
+
+# No request logs: Cloudflare keeps no per-request record for the project to read (§5.3).
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moderniaf-telemetry"
+database_id = "00000000-0000-0000-0000-000000000000" # the maintainer writes the id `wrangler d1 create` prints
+
+# Per IP, in memory only. The binding counts per 10 or 60 seconds; 5 a minute stands in for the plan's 30 an hour.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# The daily fold (§5.4).
+[triggers]
+crons = ["17 3 * * *"]
+
+# The dashboard: the Vite build, served at /dashboard/.
+[assets]
+directory = "./dashboard/dist"
+
+# Cloudflare Access: the team's name (<team>.cloudflareaccess.com) and the Access application's AUD tag. /api answers
+# 403 until both are set.
+[vars]
+ACCESS_TEAM = ""
+ACCESS_AUD = ""

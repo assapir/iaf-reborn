@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The telemetry server (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md) §5,
+  §8 phase 1; [../../backend/telemetry/README.md](../../backend/telemetry/README.md))**: the Cloudflare Worker in
+  `backend/telemetry/` takes batches and delete requests, checks them against the JSON Schema
+  (`schema/events.schema.json`, shared with the game), keeps no IP, folds raw events into daily counts after 90 days
+  (crashes 180), and serves the A175 dashboard (React, Recharts) and its API behind Cloudflare Access. Tested locally
+  under `wrangler dev` (CI job `telemetry`). Open: the deploy to the account (the maintainer's step, the README's list).
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
   the first Send, renewed after 13 months, new after Delete my data) and the spool of events, and sends it with `curl`

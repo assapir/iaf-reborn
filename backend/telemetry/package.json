@@ -1,0 +1,31 @@
+{
+  "name": "moderniaf-telemetry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "json2ts -i schema/events.schema.json -o src/events.d.ts --unreachableDefinitions && json2ts -i schema/delete.schema.json -o src/delete.d.ts",
+    "check": "tsc --noEmit -p . && tsc --noEmit -p dashboard",
+    "build": "vite build dashboard",
+    "test": "node --test test/*.test.js",
+    "dev": "vite build dashboard && wrangler d1 migrations apply DB --local && wrangler dev --local --var DEV:1",
+    "deploy": "vite build dashboard && wrangler deploy",
+    "seed": "node test/seed.js"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.8",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "json-schema-to-typescript": "16.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "wrangler": "4.172.1"
+  }
+}
