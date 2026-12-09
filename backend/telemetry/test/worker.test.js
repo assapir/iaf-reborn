@@ -17,8 +17,8 @@ const dir = mkdtempSync(join(process.env.TMPDIR || tmpdir(), "telemetry-test-"))
 const procs = [];
 let n = 0;
 
-async function start(port, dev) {
-  const args = ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", dir, "--test-scheduled", "--show-interactive-dev-session=false"];
+async function start(port, dev, persist) {
+  const args = ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", persist, "--test-scheduled", "--show-interactive-dev-session=false"];
   if (dev) args.push("--var", "DEV:1");
   const p = spawn(wrangler, args, { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -38,19 +38,14 @@ async function start(port, dev) {
   throw new Error(`wrangler dev did not start:\n${log}`);
 }
 
-const sql = (command) =>
-  JSON.parse(
-    execFileSync(wrangler, ["d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", command], {
-      cwd: root,
-      env,
-      encoding: "utf8",
-    }),
-  )[0].results;
+// SQL on the DEV instance's D1, through the Worker (a second process on the SQLite file would race workerd).
+const sql = async (command) => (await fetch(`${A}/__dev/sql`, { method: "POST", body: command })).json();
 
 let A, B;
 before(async () => {
   execFileSync(wrangler, ["d1", "migrations", "apply", "DB", "--local", "--persist-to", dir], { cwd: root, env, stdio: "ignore" });
-  [A, B] = await Promise.all([start(8811, true), start(8812, false)]);
+  // B (as deployed) never reaches D1; its own folder keeps the two workerd processes off one SQLite file.
+  [A, B] = await Promise.all([start(8811, true, dir), start(8812, false, join(dir, "b"))]);
 });
 after(() => {
   for (const p of procs) p.kill("SIGTERM");
@@ -69,18 +64,18 @@ test("valid samples are stored, invalid ones refused whole", async () => {
     const id = uuid();
     const r = await post(A, "/v1/batch", withId(sample("valid", f), id));
     assert.equal(r.status, 204, f);
-    assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`)[0].n, sample("valid", f).events.length, f);
+    assert.equal((await sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`))[0].n, sample("valid", f).events.length, f);
   }
-  const before = sql("SELECT count(*) AS n FROM events")[0].n;
+  const before = (await sql("SELECT count(*) AS n FROM events"))[0].n;
   for (const f of readdirSync(join(root, "schema/samples/invalid"))) {
     const r = await post(A, "/v1/batch", readFileSync(join(root, "schema/samples/invalid", f), "utf8"));
     assert.equal(r.status, 400, f);
   }
-  assert.equal(sql("SELECT count(*) AS n FROM events")[0].n, before);
+  assert.equal((await sql("SELECT count(*) AS n FROM events"))[0].n, before);
 });
 
-test("no IP or user agent is stored", () => {
-  const cols = sql("PRAGMA table_info(events)").map((c) => c.name);
+test("no IP or user agent is stored", async () => {
+  const cols = (await sql("PRAGMA table_info(events)")).map((c) => c.name);
   assert.deepEqual(cols, ["h", "id", "ts", "day", "t", "channel", "build", "os", "gpu", "data"]);
 });
 
@@ -103,7 +98,7 @@ test("a flight without its start in the batch takes the install's stored start; 
   const flight = withId({ ...s, events: [s.events[1]] }, id);
   assert.equal((await post(A, "/v1/batch", flight)).status, 204);
   assert.equal((await post(A, "/v1/batch", flight)).status, 204);
-  const rows = sql(`SELECT build, os, gpu FROM events WHERE id = '${id}' AND t = 'flight'`);
+  const rows = await sql(`SELECT build, os, gpu FROM events WHERE id = '${id}' AND t = 'flight'`);
   assert.deepEqual(rows, [{ build: "cfd7ec58", os: "ubuntu 24.04", gpu: "Intel(R) Iris(R) Xe Graphics" }]);
 });
 
@@ -113,8 +108,8 @@ test("delete removes every row of the install and nothing else", async () => {
   await post(A, "/v1/batch", withId(sample("valid", "session.json"), b));
   assert.equal((await post(A, "/v1/delete", { v: 1, id: a, why: "x" })).status, 400);
   assert.equal((await post(A, "/v1/delete", { v: 1, id: a })).status, 204);
-  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${a}'`)[0].n, 0);
-  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${b}'`)[0].n, 5);
+  assert.equal((await sql(`SELECT count(*) AS n FROM events WHERE id = '${a}'`))[0].n, 0);
+  assert.equal((await sql(`SELECT count(*) AS n FROM events WHERE id = '${b}'`))[0].n, 5);
 });
 
 test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
@@ -132,7 +127,7 @@ test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
   for (const e of events) {
     const data = JSON.stringify(e).replaceAll("'", "''");
     const b = e.t === "crash" ? "" : "cfd7ec58";
-    sql(`INSERT INTO events VALUES ('${crypto.randomUUID()}', '${id}', '${e.ts}', '${e.ts.slice(0, 10)}', '${e.t}', '${e.channel}', '${b}', 'ubuntu 24.04', 'x', '${data}')`);
+    await sql(`INSERT INTO events VALUES ('${crypto.randomUUID()}', '${id}', '${e.ts}', '${e.ts.slice(0, 10)}', '${e.t}', '${e.channel}', '${b}', 'ubuntu 24.04', 'x', '${data}')`);
   }
   // Sent again after the fold: past the window, dropped.
   const resend = { v: 1, id, game: "modern-iaf", events: [{ ...s.events[1], ts: ago(100) }] };
@@ -141,14 +136,14 @@ test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
     const r = await fetch(`${A}/__scheduled?cron=17+3+*+*+*&time=${Date.now()}`);
     assert.equal(r.status, 200, await r.text());
   }
-  assert.deepEqual(sql(`SELECT t, day FROM events WHERE id = '${id}' ORDER BY ts`).map((r) => r.t), ["crash", "flight"]);
+  assert.deepEqual((await sql(`SELECT t, day FROM events WHERE id = '${id}' ORDER BY ts`)).map((r) => r.t), ["crash", "flight"]);
   assert.equal((await post(A, "/v1/batch", resend)).status, 204);
-  assert.equal(sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`)[0].n, 2);
-  const d = sql(`SELECT t, k, v, n FROM daily WHERE day = '${old}' AND t = 'flight' ORDER BY k`);
+  assert.equal((await sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`))[0].n, 2);
+  const d = await sql(`SELECT t, k, v, n FROM daily WHERE day = '${old}' AND t = 'flight' ORDER BY k`);
   assert.deepEqual(d.map((r) => [r.k, r.v, r.n]), [["", "", 1], ["mission", "2012", 1], ["p95_ms", "20–25", 1], ["preset", "laptop", 1], ["result", "pass", 1]]);
-  const w = sql(`SELECT v, n FROM daily WHERE day = '${ago(200).slice(0, 10)}' AND k = 'where'`);
+  const w = await sql(`SELECT v, n FROM daily WHERE day = '${ago(200).slice(0, 10)}' AND k = 'where'`);
   assert.deepEqual(w, [{ v: "crates/iaf-ai/src/bfm.rs:214", n: 1 }]);
-  assert.ok(!sql("PRAGMA table_info(daily)").some((c) => c.name === "id"));
+  assert.ok(!(await sql("PRAGMA table_info(daily)")).some((c) => c.name === "id"));
 });
 
 test("the summary API with nothing to show", async () => {
@@ -174,6 +169,7 @@ test("the summary API", async () => {
 
 test("as deployed: /api needs Access, the rate limit holds", async () => {
   assert.equal((await fetch(`${B}/api/summary`)).status, 403);
+  assert.equal((await fetch(`${B}/__dev/sql`, { method: "POST", body: "SELECT 1" })).status, 404);
   assert.equal((await fetch(`${B}/api/summary`, { headers: { "cf-access-jwt-assertion": "x.y.z" } })).status, 403);
   const codes = [];
   for (let i = 0; i < 7; i++) codes.push((await post(B, "/v1/batch", "{}", "ignored")).status);

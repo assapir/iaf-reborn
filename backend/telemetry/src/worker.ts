@@ -46,6 +46,10 @@ export default {
       }
       return url.pathname === "/v1/batch" ? ingest(env.DB, json) : remove(env.DB, json);
     }
+    // The tests' window into D1 under `wrangler dev` (DEV=1 only; never set in wrangler.toml): one process on the
+    // local SQLite file.
+    if (url.pathname === "/__dev/sql" && env.DEV === "1" && req.method === "POST")
+      return answer(200, (await env.DB.prepare(await req.text()).all()).results);
     if (url.pathname.startsWith("/api/")) {
       if (req.method !== "GET") return answer(405, "GET only");
       if (!(await accessOk(req, env))) return answer(403, "forbidden");
