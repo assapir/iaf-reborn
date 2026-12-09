@@ -167,8 +167,14 @@ test("the summary API", async () => {
   assert.equal((await fetch(`${A}/api/summary`, { method: "POST" })).status, 405);
 });
 
-test("as deployed: /api needs Access, the rate limit holds", async () => {
+test("as deployed: /api and /dashboard need Access, the rate limit holds", async () => {
   assert.equal((await fetch(`${B}/api/summary`)).status, 403);
+  const files = readdirSync(join(root, "dashboard/dist/dashboard/assets")).map((f) => `/dashboard/assets/${f}`);
+  for (const p of ["/dashboard", "/dashboard/", "/dashboard/index.html", ...files]) {
+    assert.equal((await fetch(B + p)).status, 403, p);
+    assert.equal((await fetch(B + p, { headers: { "cf-access-jwt-assertion": "x.y.z" } })).status, 403, p);
+  }
+  assert.equal((await fetch(`${A}/dashboard/`)).status, 200);
   assert.equal((await fetch(`${B}/__dev/sql`, { method: "POST", body: "SELECT 1" })).status, 404);
   assert.equal((await fetch(`${B}/api/summary`, { headers: { "cf-access-jwt-assertion": "x.y.z" } })).status, 403);
   const codes = [];

@@ -8,7 +8,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `backend/telemetry/` takes batches and delete requests, checks them against the JSON Schema
   (`schema/events.schema.json`, shared with the game), keeps no IP, folds raw events into daily counts after 90 days
   (crashes 180), and serves the A175 dashboard (React, Recharts) and its API behind Cloudflare Access. Tested locally
-  under `wrangler dev` (CI job `telemetry`). Open: the deploy to the account (the maintainer's step, the README's list).
+  under `wrangler dev` (CI job `telemetry`). Live at `https://t.moderniaf.fly` since 9 Dec 2026: `/v1/batch` and
+  `/v1/delete` take requests; `/dashboard` and `/api` answer 403 to every request. Open: the Access application and its
+  team name and AUD in `wrangler.toml` (the maintainer's clicks, the README's step 3), which open the dashboard to the
+  owner's login.
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
   the first Send, renewed after 13 months, new after Delete my data) and the spool of events, and sends it with `curl`
@@ -24,8 +27,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [telemetry-plan.md](telemetry-plan.md) §4.6, §7)**: the site builds the privacy page in English and Hebrew
   (`privacy/`, `privacy/he.html`, linked in the footer); `modern-iaf/README.md` holds the full disclosure in both
   languages, and `bundle.sh` copies the same text into each download's README.txt; the game manual's Settings,
-  General section has the paragraph. Open: privacy.moderniaf.fly's redirect to the page, the maintainer's step with
-  the server's deploy.
+  General section has the paragraph. privacy@moderniaf.fly forwards through Email Routing. Open:
+  privacy.moderniaf.fly's redirect to the page (the maintainer's clicks, the telemetry README's step 6).
 - **More missiles at once in the prologue (2026-12-08, the user: "can we have more missles at once?!";
   [campaign-plan.md](campaign-plan.md) §13.2, §16.6)**: the allies' live drones and cruise missiles 34 → 68, A3, A4
   and the ballistic wave 3c moved onto 3a's intercepts, 64 smoke trails kept and 12 lit bursts. The most in the sky at

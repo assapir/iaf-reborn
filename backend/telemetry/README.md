@@ -27,16 +27,29 @@ npm run types                   # after a schema change: regenerates src/events.
 
 A change to `schema/` is a change to the game's side too: the game's Rust types and its test read the same files.
 
+## The live server
+
+The Worker runs at `https://t.moderniaf.fly` on D1 database `moderniaf-telemetry` (its id in `wrangler.toml`).
+`/v1/batch` and `/v1/delete` take requests. `/dashboard` and `/api` answer 403 to every request until the Access
+application's team name and AUD tag are in `wrangler.toml` (step 3); then they open only to the maintainer's login.
+
 ## Deploy (the maintainer, by hand)
 
-Run every `wrangler` command as `env -u CLOUDFLARE_API_TOKEN npx wrangler …`, so the logged-in account is used.
+Run every `wrangler` command as `env -u CLOUDFLARE_API_TOKEN npx wrangler …` (and `env -u CLOUDFLARE_API_TOKEN npm run
+deploy`), so the logged-in account is used.
 
-1. `npx wrangler d1 create moderniaf-telemetry`, and write the `database_id` it prints into `wrangler.toml`.
-2. `npx wrangler d1 migrations apply DB --remote` creates the tables.
-3. In Cloudflare Zero Trust, under Access, Applications, add a self-hosted application for `t.moderniaf.fly` with two
-   paths, `dashboard` and `api`, and a policy that allows only the maintainer's login. Write the team's name (the
-   `<team>` of `<team>.cloudflareaccess.com`) and the application's AUD tag into `ACCESS_TEAM` and `ACCESS_AUD` in
-   `wrangler.toml`. Until both are set, `/api` answers 403.
+1. `npx wrangler d1 create moderniaf-telemetry`, and write the `database_id` it prints into `wrangler.toml` (done).
+2. `npx wrangler d1 migrations apply DB --remote` creates the tables (done; again after a new migration).
+3. Cloudflare Access, in the Cloudflare dashboard:
+   1. Zero Trust, Access, Applications, Add an application, Self-hosted.
+   2. Name `telemetry dashboard`. Add two public hostnames: `t.moderniaf.fly` with path `dashboard`, and
+      `t.moderniaf.fly` with path `api`. Only these two paths: Access on the whole host would stop the game's
+      `/v1/` requests.
+   3. Add a policy: action Allow, include Emails, the maintainer's login. Save.
+   4. Open the application, Overview: copy the Application Audience (AUD) Tag into `ACCESS_AUD` in `wrangler.toml`.
+   5. Zero Trust, Settings, Team name and domain: copy `<team>` of `<team>.cloudflareaccess.com` into
+      `ACCESS_TEAM`.
+   6. Deploy again (step 4). Values typed into the Worker's settings in the dashboard are replaced at the next deploy.
 4. `npm run deploy` builds the dashboard and deploys the Worker. The custom domain `t.moderniaf.fly` and its DNS
    record are made by the deploy (`routes` in `wrangler.toml`).
 5. Test it:
@@ -44,9 +57,16 @@ Run every `wrangler` command as `env -u CLOUDFLARE_API_TOKEN npx wrangler …`, 
    ```sh
    curl -i -X POST --data-binary @schema/samples/valid/crash.json https://t.moderniaf.fly/v1/batch   # 204
    curl -i -X POST -d '{"v":1,"id":"3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b"}' https://t.moderniaf.fly/v1/delete  # 204
-   curl -i https://t.moderniaf.fly/api/summary   # Access's login, not data
+   curl -i https://t.moderniaf.fly/api/summary   # 403, or Access's login once step 3 is done; never data
    ```
 
    Then open `https://t.moderniaf.fly/dashboard/`, which asks for the Access login.
+6. privacy.moderniaf.fly, in the Cloudflare dashboard for the zone `moderniaf.fly`:
+   1. DNS, Records, Add record: type `AAAA`, name `privacy`, IPv6 `100::`, Proxied on.
+   2. Rules, Redirect Rules, Create rule: when Hostname equals `privacy.moderniaf.fly`; then Dynamic, expression
+      `concat("https://moderniaf.fly/privacy", http.request.uri.path)`, status 301, Preserve query string on. Deploy.
+   3. Check: `curl -sI https://privacy.moderniaf.fly/` answers 301 to `https://moderniaf.fly/privacy/`.
+
+   Email Routing forwards `privacy@moderniaf.fly` to the maintainer (a rule on the zone, its address verified).
 
 Workers Logs stay off (`[observability]` in `wrangler.toml`), and there is no `workers.dev` or preview URL.

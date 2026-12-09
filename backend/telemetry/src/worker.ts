@@ -1,5 +1,5 @@
 // Modern IAF telemetry Worker (modern-iaf/docs/telemetry-plan.md §5): POST /v1/batch, POST /v1/delete, the daily
-// fold, and the dashboard's API (/api/summary). The dashboard's files are static assets at /dashboard/.
+// fold, and the dashboard's API (/api/summary). The dashboard's files (/dashboard/) come through its Access check.
 import { Validator } from "@cfworker/json-schema";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import batchSchema from "../schema/events.schema.json";
@@ -12,9 +12,10 @@ import { summary } from "./api";
 export interface Env {
   DB: D1Database;
   LIMITER: RateLimit;
+  ASSETS: Fetcher; // the dashboard's files; the Worker runs first on /dashboard (wrangler.toml run_worker_first)
   ACCESS_TEAM: string;
   ACCESS_AUD: string;
-  DEV?: string; // "1" under `wrangler dev` (npm run dev, the tests): /api opens without Access
+  DEV?: string; // "1" under `wrangler dev` (npm run dev, the tests): /api and /dashboard open without Access
 }
 
 const batchValidator = new Validator(batchSchema as object, "2020-12", false);
@@ -50,6 +51,11 @@ export default {
     // local SQLite file.
     if (url.pathname === "/__dev/sql" && env.DEV === "1" && req.method === "POST")
       return answer(200, (await env.DB.prepare(await req.text()).all()).results);
+    // The dashboard's files, only through Access like /api: refused before anything is read when it fails.
+    if (url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/")) {
+      if (!(await accessOk(req, env))) return answer(403, "forbidden");
+      return env.ASSETS.fetch(req);
+    }
     if (url.pathname.startsWith("/api/")) {
       if (req.method !== "GET") return answer(405, "GET only");
       if (!(await accessOk(req, env))) return answer(403, "forbidden");
@@ -141,8 +147,8 @@ async function sha256(s: string): Promise<string> {
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 
-// /api is for the maintainer only: Cloudflare Access's signed header, checked against the team's keys and the
-// application's AUD tag.
+// /api and /dashboard are for the maintainer only: Cloudflare Access's signed header, checked against the team's keys
+// and the application's AUD tag.
 async function accessOk(req: Request, env: Env): Promise<boolean> {
   if (env.DEV === "1") return true;
   const token = req.headers.get("cf-access-jwt-assertion");

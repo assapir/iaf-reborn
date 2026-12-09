@@ -591,8 +591,8 @@ setup pipeline's step results, Godot's adapter, OS and display calls (§2.2). Te
 A new page at privacy.moderniaf.fly (Hebrew under `/he`), served by the same Cloudflare setup as moderniaf.fly, built
 by `site/src/build.py` like the others (its text in `site/src/content.py`, `PRIVACY`), linked in the footer of the
 site. The build writes it to `privacy/` (English) and `privacy/he.html` on moderniaf.fly; privacy.moderniaf.fly
-reaches it through a Cloudflare redirect rule (`privacy.moderniaf.fly/*` to `moderniaf.fly/privacy/*`), the
-maintainer's step with the server's deploy. Its text (English; the Hebrew page says the same):
+reaches it through a Cloudflare redirect rule (`privacy.moderniaf.fly/*` to `moderniaf.fly/privacy/*`), set up by
+the maintainer (the server README's step 6). Its text (English; the Hebrew page says the same):
 
 > **Privacy**
 >
@@ -647,7 +647,7 @@ maintainer's step with the server's deploy. Its text (English; the Hebrew page s
 | phase | what | effort (inferred) |
 |---|---|---|
 | 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
-| 1 | **built** (9 Dec 2026): the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API route (`/api/summary`) and React app (§5.7); tested under a local `wrangler dev`. The deploy is the maintainer's (the README's steps) | 1 day |
+| 1 | **built** (9 Dec 2026): the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API route (`/api/summary`) and React app (§5.7); tested under a local `wrangler dev`. **Live** (9 Dec 2026) at `t.moderniaf.fly`: D1 `moderniaf-telemetry`, the Worker with its daily cron; `/dashboard` and `/api` answer 403 until the Access application's team and AUD are in `wrangler.toml` (the README's step 3) | 1 day |
 | 2 | built: the Rust module, the events checked against the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | built: the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |

@@ -17,7 +17,7 @@ enabled = false
 [[d1_databases]]
 binding = "DB"
 database_name = "moderniaf-telemetry"
-database_id = "00000000-0000-0000-0000-000000000000" # the maintainer writes the id `wrangler d1 create` prints
+database_id = "a8f85ab8-0042-43ad-abca-03912062725b"
 
 # Per IP, in memory only. The binding counts per 10 or 60 seconds; 5 a minute stands in for the plan's 30 an hour.
 [[ratelimits]]
@@ -29,12 +29,15 @@ simple = { limit = 5, period = 60 }
 [triggers]
 crons = ["17 3 * * *"]
 
-# The dashboard: the Vite build, served at /dashboard/.
+# The dashboard: the Vite build, served at /dashboard/ by the Worker after its Access check (run_worker_first), so no
+# file of it is served without Access.
 [assets]
 directory = "./dashboard/dist"
+binding = "ASSETS"
+run_worker_first = ["/dashboard", "/dashboard/*"]
 
-# Cloudflare Access: the team's name (<team>.cloudflareaccess.com) and the Access application's AUD tag. /api answers
-# 403 until both are set.
+# Cloudflare Access: the team's name (<team>.cloudflareaccess.com) and the Access application's AUD tag. /api and
+# /dashboard answer 403 until both are set.
 [vars]
 ACCESS_TEAM = ""
 ACCESS_AUD = ""
