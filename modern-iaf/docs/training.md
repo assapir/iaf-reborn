@@ -819,7 +819,8 @@ at the hold, the take-off and AFTER TAKEOFF; then the radar radiates, the INS is
 steerpoints, no ALIGN on the HUD, RDR ALT gives the radar altitude, the targeting pod works (the F-16s) and no caution
 is lit. Then the Sufa's weapons range as an ordinary sortie: the card opens on the notebook, its current item on the
 page in English and Hebrew, and a click ticks it. `test_mvp.gd`, `test_lesson_steps.gd`, `test_notebook.gd` and
-`test_radar_cold.gd` fly the lessons by the card.
+`test_radar_cold.gd` fly the lessons by the card. `test_checklist_card.gd` and `test_radar_cold.gd` run with
+`--fixed-fps 60`, as `test_card_landing.gd` does; without it they fail at once with a line that names the option.
 
 `modern-iaf/tests/test_card_landing.gd` (headless, each jet) proves the rest of the card in the same flight. After
 AFTER TAKEOFF a scripted pilot (stick, throttle, rudder and brakes; no autopilot) climbs above 3,000 ft, flies 24 km

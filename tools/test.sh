@@ -39,7 +39,8 @@ for t in modern-iaf/tests/test_*.gd; do
 	# A scripted pilot acts once a frame, and the big fight's outcome hangs on the time step: each is flown at a fixed
 	# frame time (each test's header).
 	fixed=()
-	[[ $t == */test_card_landing.gd || $t == */test_formation_lessons.gd ]] && fixed=(--fixed-fps 60)
+	[[ $t == */test_card_landing.gd || $t == */test_checklist_card.gd || $t == */test_radar_cold.gd || $t == */test_formation_lessons.gd ]] &&
+		fixed=(--fixed-fps 60)
 	[[ $t == */test_big_fight.gd ]] && fixed=(--fixed-fps 30)
 	out=$(env "${env[@]}" IAF_DEFAULT_SETTINGS=1 timeout 300 godot --log-file "$logs/2026-$(basename "$t" .gd).log" --headless --audio-driver Dummy "${fixed[@]}" --path modern-iaf -s "../$t" 2>&1)
 	rc=$?

@@ -5,12 +5,20 @@
 # steerpoints, no ALIGN on the HUD, RDR ALT giving a radar altitude, the targeting pod working (F-16s), no caution lit.
 # Then the card in an ordinary mission (a weapons range, hot): it opens at BEFORE TAXI and ticks a switch, in English
 # and Hebrew.
-#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+# The clicks act once a frame: run it with `--fixed-fps 60`. Free-running headless, the guidance's outline round a
+# control can be missing after the head's turn (test_mvp.gd _target; test_card_landing.gd 1 run in 3); without the
+# fixed frame time the test fails at once.
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_checklist_card.gd --log-file <temp> [-- --jet f16i]
 extends "res://tests/test_mvp.gd"
 
 
 func run() -> void:
+	# (--fixed-fps is the engine's own option, not in OS.get_cmdline_args: its frame time is the sign.)
+	await process_frame
+	if absf(root.get_process_delta_time() - 1.0 / 60.0) > 1e-6:
+		check(false, "flown at a fixed frame time: run with --fixed-fps 60 (the header)")
+		return
 	await require_data()
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-mvp-card-%d" % OS.get_process_id())
