@@ -1,0 +1,9 @@
+Model Information:
+* title:	Qods Aviation Industries plant
+* source:	Modern IAF, tools/enemy_models/targets.py (modern-iaf/docs/campaign-plan.md section 16.10)
+* author:	Modern IAF (our own model)
+* outlines:	OpenStreetMap ways in way 1416759582, (c) OpenStreetMap contributors
+* textures:	ambientCG (https://ambientcg.com), CC0 1.0: CorrugatedSteel005, Concrete034, Metal016, Rubber004
+
+Model License:
+* the repository's licence (LICENSE); the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)

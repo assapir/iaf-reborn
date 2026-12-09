@@ -1,29 +1,31 @@
 {
   "id": "target_building",
   "number": 38,
-  "name": "Building (campaign target)",
-  "label": "Building",
+  "name": "Command post (campaign target)",
+  "label": "Command post",
   "class": "vehicle",
   "type": -1,
-  "model": "",
+  "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
   "scale": 1.0,
-  "radius_m": 20.0,
+  "radius_m": 37.0,
   "strength": 1200,
   "loadout": {},
   "pylons": {},
   "sources": {
     "type": "inferred",
     "scale": "inferred",
-    "radius_m": "inferred",
+    "radius_m": "osm-tharallah",
     "strength": "inferred"
   },
   "notes": {
-    "": "A fixed campaign target: a command post, a production plant or a radar station, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`). Class \"vehicle\" (6), no brain, no weapon. Not drawn: hardened targets and their models are open (campaign-plan.md §9.4 item 5).",
+    "": "A fixed campaign target: a command post, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`), drawn as the IRGC's Thar-Allah headquarters (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon. Hardened targets are open (campaign-plan.md §9.4 item 5).",
     "type": "-1: no type code, as the original's static objects",
-    "model": "none yet: not drawn",
+    "model": "our own (tools/enemy_models/targets.py): the headquarters' OpenStreetMap outline extruded",
     "scale": "1",
-    "radius_m": "a building about 40 m across (inferred)",
+    "radius_m": "half the building's 69 x 79 m outline (OpenStreetMap)",
     "strength": "four times a hulk's: one 2,000 lb bomb on it (inferred)"
   },
-  "footnotes": {}
+  "footnotes": {
+    "osm-tharallah": "OpenStreetMap way 954882643 (69 x 79 m), © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/way/954882643"
+  }
 }

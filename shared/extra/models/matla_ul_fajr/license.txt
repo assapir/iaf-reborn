@@ -1,0 +1,9 @@
+Model Information:
+* title:	Matla-ul-Fajr radar (Iveco Trakker tractor, antenna semi-trailer)
+* source:	Modern IAF, tools/enemy_models/targets.py (modern-iaf/docs/campaign-plan.md section 16.10)
+* author:	Modern IAF (our own model)
+* carries:	"2007 Iveco Trakker 420 6x4" (https://sketchfab.com/3d-models/2007-iveco-trakker-420-6x4-711d1d0eae1e47d9b797d46634ee487e) by tonielpro520 (https://sketchfab.com/tonielpro520), CC BY 4.0, repainted and baked onto our own low-poly tractor
+* textures:	ambientCG (https://ambientcg.com), CC0 1.0: Metal016, Rubber004
+
+Model License:
+* the repository's licence (LICENSE); the tractor CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)

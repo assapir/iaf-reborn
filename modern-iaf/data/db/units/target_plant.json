@@ -1,0 +1,29 @@
+{
+  "id": "target_plant",
+  "number": 40,
+  "name": "Production plant (campaign target)",
+  "label": "Production plant",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/qods_plant/qods_plant.glb",
+  "scale": 1.0,
+  "radius_m": 85.0,
+  "strength": 1200,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "A campaign production plant, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`): drawn as Qods Aviation Industries' production halls in Tehransar (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon.",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/targets.py): the halls' OpenStreetMap outlines extruded",
+    "scale": "1",
+    "radius_m": "the middle of the 172 x 206 m block of halls to its larger halls (inferred)",
+    "strength": "as the command post: one 2,000 lb bomb (inferred)"
+  },
+  "footnotes": {}
+}

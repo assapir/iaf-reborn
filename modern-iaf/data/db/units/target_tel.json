@@ -1,29 +1,31 @@
 {
   "id": "target_tel",
   "number": 37,
-  "name": "Ballistic missile launcher (campaign target)",
+  "name": "Emad launcher (campaign target)",
   "label": "Missile launcher",
   "class": "vehicle",
   "type": -1,
-  "model": "",
+  "model": "res://shared/extra/models/emad_tel/emad_tel.glb",
   "scale": 1.0,
-  "radius_m": 6.0,
+  "radius_m": 10.75,
   "strength": 300,
   "loadout": {},
   "pylons": {},
   "sources": {
     "type": "inferred",
     "scale": "inferred",
-    "radius_m": "inferred",
+    "radius_m": "commons-emad-tel",
     "strength": "inferred"
   },
   "notes": {
-    "": "A ballistic missile's transporter-erector-launcher, as a campaign day's mission stands the launchers of its target (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`). Class \"vehicle\" (6), no brain, no weapon. Not drawn: the repo has no launcher model yet (campaign-plan.md §9.4 items 4 and 17).",
+    "": "A ballistic missile's transporter-erector-launcher, as a campaign day's mission stands the launchers of its target (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`): the Emad's semi-trailer launcher with its tractor and missile (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon.",
     "type": "-1: no type code, as the original's static objects",
-    "model": "none yet: not drawn",
+    "model": "our own (tools/enemy_models/targets.py): the Iveco Trakker tractor model by tonielpro520 and the Emad model (both CC BY 4.0, docs/credits.md) on our trailer",
     "scale": "1",
-    "radius_m": "about half a launcher truck's 12 m length (inferred)",
+    "radius_m": "half the tractor and trailer's 21.5 m (read off the parade photographs, campaign-plan.md §16.10)",
     "strength": "a soft-skinned truck, as target_ural (inferred)"
   },
-  "footnotes": {}
+  "footnotes": {
+    "commons-emad-tel": "Wikimedia Commons, \"2019 Sacred Defence Week parade (229).jpg\", Majid Asgaripour / Mehr News Agency, CC BY 4.0, the side view scaled by the missile's 15.86 m, https://commons.wikimedia.org/wiki/File:2019_Sacred_Defence_Week_parade_(229).jpg"
+  }
 }

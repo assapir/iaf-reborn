@@ -85,6 +85,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   nothing. Checked by `IafCampaign`'s Rust test (two wars, every day, every flight that can be picked: the mission
   compiles, passes the load rule, and a flight's result goes back into the war), `modern-iaf/tests/test_campaign.gd`
   and `modern-iaf/tests/test_campaign_day.gd`. Open: below.
+- **The strike targets are drawn (2026-12-08, the orchestrator's brief of 8 Dec; [campaign-plan.md](campaign-plan.md)
+  §16.10):** a day's launchers as the Emad's semi-trailer launcher with its missile, its radars as the Matla-ul-Fajr,
+  its command posts as the Thar-Allah headquarters and its plants as Qods Aviation's halls
+  (`tools/enemy_models/targets.py`): textured and baked vehicles on the Iveco Trakker tractor (CC BY 4.0), textured
+  buildings on their OpenStreetMap outlines, each matched to its reference photographs; the cost on the Iris Xe in
+  §16.6. Pictures: `modern-iaf/tests/_target_models_shot.gd`.
 - **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
@@ -1812,8 +1818,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 ## Open
 - **Epic Fury's days, what is not built yet ([campaign-plan.md](campaign-plan.md) §9.4, §17 phases 5, 7, 8):** only
   the player's four-ship flies live: the package's other flights and the other packages are resolved by numbers (an
-  AI-led blue strike flight needs the package lead, [ai-plan.md](ai-plan.md) K1); the launchers, the command posts,
-  the production plants and the radar stations stand undrawn (no models yet; `target_tel`, `target_building`); the
+  AI-led blue strike flight needs the package lead, [ai-plan.md](ai-plan.md) K1); the
   whole sortie has no time compression of its own beyond the flight's × 2 / × 4 (phase 7); the war holds no stocks
   per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
   a half times their search reach, as the range's.

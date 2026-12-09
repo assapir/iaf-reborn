@@ -320,7 +320,7 @@
      "count": 1,
      "dlat": -0.05,
      "dlon": 0.0,
-     "unit": "target_building"
+     "unit": "target_radar"
     }
    ]
   },
@@ -344,7 +344,7 @@
      "count": 1,
      "dlat": 0.08,
      "dlon": 0.0,
-     "unit": "target_building"
+     "unit": "target_radar"
     },
     {
      "id": "tor_hamadan",
@@ -599,7 +599,7 @@
      "count": 1,
      "dlat": 0.05,
      "dlon": -0.05,
-     "unit": "target_building"
+     "unit": "target_plant"
     }
    ]
   },
@@ -623,7 +623,7 @@
      "count": 1,
      "dlat": 0.08,
      "dlon": 0.1,
-     "unit": "target_building"
+     "unit": "target_plant"
     }
    ]
   }
@@ -723,7 +723,7 @@
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
-  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_building: not drawn until their models exist, campaign-plan.md §9.4 items 4, 5, 17)",
+  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
   "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists"
  },
  "footnotes": {

@@ -400,6 +400,11 @@ const UNITS := {
 	"IRON DOME LAUNCHER": "res://shared/extra/models/irondome_launcher/irondome_launcher.glb",
 	"ARROW LAUNCHER": "res://shared/extra/models/arrow_launcher/arrow_launcher.glb",
 	"DAVIDS SLING LAUNCHER": "res://shared/extra/models/davids_sling_launcher/davids_sling_launcher.glb",
+	# The campaign's strike targets: their unit records name the files (modern-iaf/docs/campaign-plan.md §16.10).
+	"EMAD TEL": "res://shared/extra/models/emad_tel/emad_tel.glb",
+	"MATLA-UL-FAJR": "res://shared/extra/models/matla_ul_fajr/matla_ul_fajr.glb",
+	"THAR-ALLAH HQ": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
+	"QODS PLANT": "res://shared/extra/models/qods_plant/qods_plant.glb",
 }
 
 

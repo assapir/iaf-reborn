@@ -121,7 +121,7 @@ static func vehicle(h: Node, id: String, key: String, n: int, pos: Vector3, head
 	obj["0x514"] = id  # the record's id: the combat logbook's type
 	obj["0x58c"] = 1
 	MissionRuntime._init_damage(ent, obj)
-	# A record without a model (a campaign target not drawn yet, data/db/units target_tel) stands undrawn.
+	# A record without a model (target_barge) stands undrawn.
 	var path := String(rec.get("model", ""))
 	var model = Gltf.model(Gltf.objects_path(path)) if path != "" else null
 	ent.node = Gltf.instance(model) if model != null else Node3D.new()

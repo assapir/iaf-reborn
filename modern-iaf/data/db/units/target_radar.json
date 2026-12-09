@@ -1,0 +1,31 @@
+{
+  "id": "target_radar",
+  "number": 39,
+  "name": "Early-warning radar (campaign target)",
+  "label": "Radar",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/matla_ul_fajr/matla_ul_fajr.glb",
+  "scale": 1.0,
+  "radius_m": 11.9,
+  "strength": 300,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "commons-matla",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "A campaign radar station, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`): the Matla-ul-Fajr VHF early-warning radar set up on its semi-trailer behind its tractor (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon; it does not radiate (the RWR does not hear it).",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/targets.py), its tractor the Iveco Trakker model by tonielpro520 (CC BY 4.0, docs/credits.md)",
+    "scale": "1",
+    "radius_m": "half the set's 23.75 m from the tractor's bumper to the booms' tail (read off the photographs, campaign-plan.md §16.10)",
+    "strength": "a soft trailer, as target_ural (inferred)"
+  },
+  "footnotes": {
+    "commons-matla": "Wikimedia Commons, \"2023 IRGC Aerospace Force achievements Exhibition in Kermanshah (021).jpg\", Yahya Biabadi / Mehr News Agency, CC BY 4.0, the booms read off against the trailer's 2.5 m width, https://commons.wikimedia.org/wiki/File:2023_IRGC_Aerospace_Force_achievements_Exhibition_in_Kermanshah_(021).jpg"
+  }
+}

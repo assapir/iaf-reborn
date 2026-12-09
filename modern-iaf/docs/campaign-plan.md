@@ -481,9 +481,9 @@ Game logic is in Rust; Godot wires and draws.
   - `route`: the tanker's track (when the package has a tanker), the push point (`rules.push_km` short), the target
     steerpoint and home, at `rules.route_alt_m` and the planner's `cruise_kmh`, so the target is reached at the TOT;
   - `campaign`: every unit still standing in the target's area by its campaign id, `rules.spread_m` apart: the sites
-    by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_building`,
-    not drawn until their models exist); the sites stay silent until the jet is within one and a half times their
-    search reach, as the range's (inferred);
+    by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_radar`,
+    `target_building` for the command posts, `target_plant`; their models §16.10); the sites stay silent until the
+    jet is within one and a half times their search reach, as the range's (inferred);
   - `tanker`: a KC-46 on the route `rules.tanker_track_km` from the base, its course along the route;
   - `loadout`: the record's `loadouts` for the task and jet; a strike needs an air-to-ground store (the one load
     rule, `briefing.rs mission_arming`);
@@ -531,8 +531,10 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    - the tanker as a task;
    - the AWACS orbit as a task;
    - CAP against drones over Israel.
-4. **Launchers:** no ballistic-missile TEL record, model or behaviour (hide, set-up, launch, move); no launch site.
-5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them.
+4. **Launchers:** the TEL's record and model are built (§16.10); its behaviour (hide, set-up, launch, move) and the
+   launch sites are missing.
+5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them. The
+   command posts and plants are drawn (§16.10) but take damage as any unit.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
 8. **The terrain beyond the box:** merged (option E, §10.4); the Iranian bases, targets and roads as data are missing.
@@ -1465,6 +1467,13 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     effects off, GPU 24.5 → 25.3 ms. The effects' share of the GPU (on − off) grows from 7.4 to 9.3 ms: about
     +1.8 ms for the bigger bursts and the night glow, at the edge of the 2 ms budget. Single runs on this laptop
     swing by several ms, so the frame's drop is noise, not a gain.
+- **The strike targets' models** (8 December 2026, §16.10; `modern-iaf/tests/_target_models_shot.gd` with
+  `SHOT_PLACE=campaign SHOT_BENCH=1`: day 1's two groups of four launchers near Kermanshah and the radar, the command
+  post and the plant put beside them, the HUD's view of them all from 2.7 km at 11:00 in dry weather, 300 frames
+  each). Iris Xe (1920 × 1080), the eleven textured models drawn against hidden, two runs (9 December 2026): frame
+  22.42 → 22.36 ms and 22.43 → 22.45 ms, GPU 21.69 → 21.66 ms and 21.72 → 21.69 ms, draw calls 96 → 125 both times:
+  within the runs' noise. They have no script of their own (each is a unit the range stands), so their CPU is the
+  draw.
 - **The AI jets' per-frame rules in Rust** (8 December 2026, the user: "whatever can be in rust should be in rust";
   behaviour unchanged, [../../docs/ai.md](../../docs/ai.md) §27.5): the drawn jets' ramps and part poses, the enemy
   jets' missile pick, the units' sensor scan and each jet's threat. Measured with
@@ -1574,6 +1583,46 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
   z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
 - **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
   Dome); the batteries are placed by their launchers. The Yak-130 (§16.2).
+
+### 16.10 The strike targets' models
+
+The orchestrator's brief, 8 December 2026: the launchers, command posts, factories and radar stations of a day's
+strike are drawn, each after one real Iranian type or site. The user, 9 December 2026: "you can build better
+yourself".
+The models are built by `tools/enemy_models/targets.py` (Blender, glTF under `shared/extra/models/<id>/`), each the
+model of a unit record (`data/db/units`) and each checked from its reference's camera beside it (photographs on
+Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenStreetMap outlines[^osm-targets]):
+
+- **The vehicles** are low-poly parts, each baked by Cycles into one material: a 1,024 px colour atlas (the ambient
+  occlusion baked into it) and a 1,024 px normal atlas. The parts' surfaces come from the CC0 ambientCG materials setup
+  downloads (Metal016, Rubber004; docs/credits.md) and from decals the script draws (panel seams, doors, hinges,
+  louvres, the porthole, the erector's lightening holes, the wheels' rims, bolts and tread).
+- **The tractor** of both vehicles is "2007 Iveco Trakker 420 6x4" by tonielpro520 (CC BY 4.0, the user's own
+  download of 9 December 2026, `assets/source/campaign_models/`): its 115,000 triangles do not decimate cleanly (its
+  panels are separate shells), so its vertex colours (the red cab repainted white or olive, the rims picked out) and
+  its surface detail are baked onto our own low-poly tractor measured off it. The P-18 radar model downloaded with it is
+  a different radar on a Ural truck and is not used.
+- **The buildings** keep their real outlines and have tiling materials: walls with windows or corrugated sheet,
+  roofs, metal fittings and a chain-link fence cut out by its texture's alpha.
+
+| record (the targets' kind) | model | real type | triangles | real size used | after the references |
+|---|---|---|---|---|---|
+| `target_tel` (launchers) | `emad_tel` | the Emad's semi-trailer launcher; the IDF named an Emad launcher it struck "loaded and ready" in western Iran on 18 June 2025[^inn-emad]; Ghadr launchers look the same in the parades (inferred) | 10,793: the tractor 4,092, the trailer 3,702, the Emad model's 2,999 | 21.7 m long, read off the 2019 parade's side view scaled by the missile's 15.86 m[^csis-emad]; the trailer 2.5 m wide, its housing 1.8 m high (inferred) | the white Trakker, a three-axle semi-trailer: the olive gooseneck with its equipment box and the erector's rams, the tan housing with its lockers, doors, porthole and ladder, the grey-green erector beams with their oval lightening holes, the cradle's clamps, the black launch stand folded at the tail; the missile in sand paint as at the parades (the game's `emad` model, tinted) |
+| `target_radar` (radars) | `matla_ul_fajr` | the Matla-ul-Fajr VHF early-warning radar; the IDF released footage of striking one on 15 June 2025[^db-matla] | 11,638: the tractor 4,092, the trailer and array 7,546 | 23.8 m from the tractor's bumper to the booms' tail; the two booms 14 m long at 8.5 and 14 m up, each post 3.8 m (inferred from the 2.5 m trailer in the photographs; Wikipedia gives 8 m set up for the first version, with 12 Yagis[^w-matla]) | as at the 2023 Kermanshah and 2020 Tehran exhibitions: an olive cab-over tractor, drawn as the Trakker (its make inferred), an olive semi-trailer with two equipment shelters on its gooseneck, a ribbed shelter body with roof rails, outrigger jacks down, the telescopic mast at its tail, two booms along the trailer (as parked), eight posts on each with a Yagi at either end; the Isfahan exhibition's one-boom set and the travel pack are not drawn |
+| `target_building` (command posts) | `thar_allah_hq` | the IRGC's Thar-Allah headquarters in north Tehran, struck on 1 March 2026 as "the command responsible for defending Tehran"[^iranintl-tharallah] | 843 | the building's outline, 69 × 79 m (OSM way 954882643, `military=office`); 13 m high in three storeys, the atrium 16 m (inferred); the walls reach 8 m below the ground for a slope | cream plaster walls with a row of windows per storey on a concrete plinth, a parapet, a flat concrete roof with stair towers, air-handling units and vents, the glazed atrium in the middle, a fence 14 m out (all inferred; the satellite imagery, looked at only, shows white roofs and the grey atrium); the air force command centre is drawn with the same model |
+| `target_plant` (production) | `qods_plant` | Qods Aviation Industries' plant in Tehransar, west Tehran, a drone plant struck in 2026[^kcl-fasi] | 5,262 | the core block of the site's OSM outlines, 172 × 206 m (ten halls of 700–3,400 m²); halls over 1,500 m² 10 m at the eaves, the rest 7 m (inferred) | steel halls of light corrugated sheet on a concrete plinth with a strip of light panels under the eaves and roller doors, off-white roofs pitched 8° with light strips, a ridge cap and turbine vents, a fence 12 m round the block (all inferred; the satellite imagery, looked at only, shows off-white roofs); the Isfahan missile plant is drawn with the same model (its own site is not located) |
+
+- **The unit records:** `target_tel` (radius 10.75 m), `target_radar` (39, 11.9 m, a soft trailer's strength),
+  `target_building` (37 m), `target_plant` (40, 85 m); the record's radius and strength decide the damage as for any
+  unit, so a hardened post or a plant's single hall is not modelled (§9.4 item 5).
+- **Textures:** each vehicle 2 × (1,024 px colour + 1,024 px normal), the missile's own two; the HQ seven materials
+  (the façade 320 × 580 px, the rest 512 px or less), the plant five (the hall wall 1,024 × 512 px); all JPEG in the
+  .glb, compressed to S3TC with mipmaps at load (`shared/util/gltf.gd`), with LODs (UNITS).
+- **Open:** the radar's tractor make; the radar's version and mast height; the two buildings' storeys; the Isfahan
+  missile plant's site; the radar's travel pack and a TEL raised to fire (§9.4 item 4).
+- **The cost:** §16.6.
+- **Pictures:** `modern-iaf/tests/_target_models_shot.gd` (each from its reference's camera on the range, then as a
+  strike sees it; with `SHOT_PLACE=campaign` on the Iran map at day 1's launchers).
 
 ## 17. Phases
 
@@ -1875,3 +1924,20 @@ What the user has not decided, each with the recommendation. His decisions are i
 [^boom-twz-cluster]: The War Zone, 19 June 2025, https://www.twz.com/land/iran-just-used-ballistic-missiles-with-cluster-warheads-to-strike-israel
 [^csis-136]: CSIS Missile Threat, "Shahed-131 and 136" (payload 20–50 kg), read 7 December 2026,
     https://missilethreat.csis.org/missile/shahed-131-and-136/
+[^commons-targets]: Wikimedia Commons: "2019 Sacred Defence Week parade (229).jpg" and "(232).jpg" by Majid
+    Asgaripour, Mehr News Agency (CC BY 4.0); "Sacred Defence Week parade 2016 in Tehran (164).jpg" by Hamid Reza
+    Nikahd, Javan Online (attribution); "2023 IRGC Aerospace Force achievements Exhibition in Kermanshah (021).jpg" by
+    Yahya Biabadi, Mehr News Agency (CC BY 4.0); "2023 IRGC Aerospace Force achievements Exhibition in Isfahan
+    (10).jpg" by Morteza Salehi, Tasnim News Agency (CC BY 4.0); "Eqtedar 40 defence exhibition (2020) (048).jpg" by
+    Mohammadreza Abbasi, Mehr News Agency (CC BY 4.0); https://commons.wikimedia.org/
+[^osm-targets]: OpenStreetMap, ways 954882643 (the headquarters' building) and 1416759582 (Qods Aviation Industries'
+    site) with the buildings inside it, read 8 December 2026, © OpenStreetMap contributors (ODbL 1.0),
+    https://www.openstreetmap.org/copyright
+[^inn-emad]: Israel National News, 18 June 2025, https://www.israelnationalnews.com/news/410231
+[^db-matla]: Defence Blog, June 2025,
+    https://defence-blog.com/israel-destroys-irans-stealth-tracking-radar/
+[^w-matla]: Wikipedia, "Matla-ul-fajr" (8 m when set up, 12 Yagis in two rows, beside the Matla-ul-Fajr-1's figures),
+    https://en.wikipedia.org/wiki/Matla-ul-fajr
+[^iranintl-tharallah]: Iran International, 1 March 2026, https://www.iranintl.com/en/202603018596
+[^kcl-fasi]: King's College London, FASI Paper 36, June 2026, Table 3,
+    https://www.kcl.ac.uk/warstudies/assets/kcl-fasi-paper36-israeli-us-strikes-iran-aerospace-industry-web.pdf
