@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
+  §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
+  the first Send, renewed after 13 months, new after Delete my data) and the spool of events, and sends it with `curl`
+  from one background thread. It sends nothing without an endpoint (`IAF_TELEMETRY_URL`), in test runs, or before a
+  Send; an event the schema refuses is never spooled. `IafTelemetry` in the extension. Open: the first-run
+  question and the Settings rows (phase 3), the events themselves (phase 4), crashes (phase 5), the privacy page and
+  the READMEs (phase 6).
 - **More missiles at once in the prologue (2026-12-08, the user: "can we have more missles at once?!";
   [campaign-plan.md](campaign-plan.md) §13.2, §16.6)**: the allies' live drones and cruise missiles 34 → 68, A3, A4
   and the ballistic wave 3c moved onto 3a's intercepts, 64 smoke trails kept and 12 lit bursts. The most in the sky at

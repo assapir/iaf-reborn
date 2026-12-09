@@ -20,8 +20,8 @@ fn json(v: &Variant) -> Option<Value> {
     }
 }
 
-/// A Dictionary of plain values as JSON (the card's checks).
-fn object(d: &VarDictionary) -> serde_json::Map<String, Value> {
+/// A Dictionary of plain values as JSON (the card's checks, telemetry's events).
+pub(crate) fn object(d: &VarDictionary) -> serde_json::Map<String, Value> {
     serde_json::from_str(&godot::classes::Json::stringify(&d.to_variant()).to_string()).unwrap_or_default()
 }
 

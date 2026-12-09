@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t.moderniaf.fly/schema/delete.schema.json",
+  "title": "DeleteRequest",
+  "description": "Modern IAF telemetry: the body of POST /v1/delete, which deletes every stored event of the install id (modern-iaf/docs/telemetry-plan.md §4.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id"],
+  "properties": {
+    "v": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" }
+  }
+}

@@ -13,6 +13,7 @@ report.
 | game | `<user>/logs/godot.log` (the current run); older runs `godot<date>T<time>.log` beside it | the newest 30 |
 | blackbox | `<user>/flights/flight-<date>_<time>-m<mission>.jsonl` (one per flight, blackbox.schema.json) | the newest 10 |
 | setup wizard | `assets/logs/setup-<date>-<time>.log` (one per run, setup.md) | all |
+| telemetry (Modern IAF) | `<user>/telemetry/state.json` (the Usage data and Crash reports answers, the install id, the last batch sent) and `spool.jsonl` (the events waiting to be sent; modern-iaf/docs/telemetry-plan.md §6) | the spool capped at 256 KB |
 | guide pictures | `assets/logs/guide-shots-<seconds>-<pid>/` (one Godot log per process, guides/README.md) | only when one failed |
 
 ## 2. The game log

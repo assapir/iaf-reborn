@@ -1,0 +1,6 @@
+{"v":1,"id":"3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b","game":"modern-iaf","events":[
+{"t":"setup_start","ts":"2026-12-07T13:00Z","channel":"release","build":"cfd7ec58","version":"0.2.0","os":"windows","os_ver":"11 24H2","cpu_cores":12,"ram_gb":32,"disk_gb":212},
+{"t":"setup_step","ts":"2026-12-07T13:07Z","channel":"release","step":"terrain","outcome":"done","sec":412,"dl_mb":380,"mbit":74,"retries":0,"error":null},
+{"t":"setup_step","ts":"2026-12-07T13:15Z","channel":"release","step":"voices","outcome":"failed","sec":61,"dl_mb":0,"retries":1,"error":"converter"},
+{"t":"setup_run","ts":"2026-12-07T13:21Z","channel":"release","optional":["voices","scenery"],"total_sec":1260,"outcome":"failed"}
+]}

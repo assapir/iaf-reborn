@@ -615,7 +615,9 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   again. A job still running after the 10 s (a setup step between its items, the update's wait for the old copy to
   quit) runs in mapped code to the end: in the game, not the editor (which reloads the library), the extension pins
   itself at its Scene init (`workers::pin`: Windows `GetModuleHandleExW` with the PIN flag, Unix `dlopen` with
-  `RTLD_NODELETE`), so Godot's unload leaves it mapped and the thread ends with the process.
+  `RTLD_NODELETE`), so Godot's unload leaves it mapped and the thread ends with the process. Modern IAF's telemetry sender
+  (`iaf_telemetry`, modern-iaf/docs/telemetry-plan.md §6) is such a thread: it sleeps between sends, holds no `Busy`
+  and ends with the process; it is not started in the editor.
 - **The menus.** The preload's terrain runs 2 decode tasks (the flight's 4). A Fly while the flight scene or its
   first frame's art is still loading waits over menu frames (`ready_to_fly`), not in one frame.
 

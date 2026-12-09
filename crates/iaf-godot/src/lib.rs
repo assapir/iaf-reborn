@@ -61,6 +61,7 @@ mod smoke;
 mod stores;
 mod surface;
 mod tanker;
+mod telemetry;
 mod training;
 mod ufc;
 mod workers;

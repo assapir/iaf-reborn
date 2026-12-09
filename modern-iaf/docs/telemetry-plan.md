@@ -1,12 +1,13 @@
-# Modern IAF: telemetry plan (decided 7 December 2026, not built)
+# Modern IAF: telemetry plan (decided 7 December 2026; being built)
 
 **Terms:** telemetry = facts about the game's use and health that the game sends to the project's server; event =
 one record in it (one flight, one crash); install id = a random number that groups one install's events; opt-out =
 on until the player turns it off; opt-in = off until the player says yes; EU = the EU and the EEA; "inferred" = our
 own reasoning; "open" = no source was found.
 
-This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?". Nothing is
-built. The user decided on 7 December 2026:
+This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?", and the build
+of 9 December 2026 ("finish all telemetry"). Built: the game's Rust module (phase 2, §6). The user decided on 7
+December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
 2. **Crash reports.** One setting.
@@ -503,10 +504,12 @@ both? mabye?" The Worker stays in TypeScript. One JSON Schema file is the single
 example `backend/telemetry/schema/events.schema.json` (JSON Schema draft 2020-12), with `additionalProperties: false`
 everywhere, so only the listed fields exist.
 
-- **The game, in Rust.** The event types are generated from the schema at build time with the `typify`
-  crate[^typify], in a `build.rs` or with its macro, so a field cannot be added on one side only. A unit test
-  validates sample events against the schema with the `jsonschema` crate[^jsonschema]. If the generated types prove
-  awkward, hand-written types plus that validation test are the fallback.
+- **The game, in Rust.** The game checks every event against the same schema file, built into the library
+  (`crates/iaf-telemetry/src/events.rs`, the `jsonschema` crate[^jsonschema]), before it goes into the spool: an
+  event the server would refuse (a field, a type, a value or a pattern the schema does not allow) never leaves the
+  computer. A unit test runs the schema's samples (the valid pass, the invalid are refused) and checks a batch and a
+  deletion request the module itself makes. Generated types (`typify`[^typify]) were not used: with the schema itself
+  checking each event, types would add a second copy of it (9 December 2026).
 - **The Worker, in TypeScript.** Types are generated with `json-schema-to-typescript`[^j2ts]. Incoming batches are
   validated at run time with `@cfworker/json-schema`[^cfworkerschema], which is made for Workers; Ajv's default mode
   compiles with `eval`, which Workers forbid[^ajv]. A batch that does not match is rejected (§5.2).
@@ -521,18 +524,18 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 
 | part | where | what |
 |---|---|---|
-| events and spool | a new module, crates/iaf-tools/src/telemetry.rs | the event types, generated from the JSON Schema of §5.8 (only its fields exist); the install id file; the spool, a JSON lines file in the user folder, capped at 256 KB (oldest dropped); the 13-month id rotation |
-| sending | the same module | one background thread started once per run: at start it sends the previous runs' spool, then every 10 minutes at most. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network (and no thread is left for Godot's quit to hang on). |
-| HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). The request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
+| events and spool | the crate crates/iaf-telemetry (built) | every event checked against the JSON Schema of §5.8 before it is spooled; the two answers, the install id and its 13-month renewal in `state.json`; the spool `spool.jsonl`, capped at 256 KB (oldest dropped); both in the telemetry folder of the user folder (`<user>/telemetry`). Its own crate, not iaf-tools: a change to iaf-tools' lib.rs would re-run every setup step (the stamps). |
+| sending | the same crate (built) | one background thread started once per run, only when an endpoint is set (`IAF_TELEMETRY_URL` at run time or at build time) and the run is not a test run (`IAF_DEFAULT_SETTINGS=1`, `CI`, `--headless`, `--mission`): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
+| HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). It runs with `-q` (no `.curlrc`) and no console window; the request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
 | frame times | `IafTelemetry.frame(ms)` | one call per frame from the flight scene adds the frame to a histogram per phase in Rust (a few array writes); the percentiles and the FPS are computed once, at the flight's end |
 | crashes | the panic hook in `crates/iaf-godot/src/lib.rs` writes a crash event to the spool beside its log line; the crash page's reason and the watchdog's hang go through `IafTelemetry.crash(...)`; an unclean exit is found at the next start from a "running" mark file | |
-| bridge | a new file, crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` | consent state, `record_*` calls, `preview()` for §4.3, `reset_id()`, `delete_remote()` |
+| bridge | crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` (built) | `open(dir, version)`, `consent(group)` / `set_consent(group, send)`, `record(event)`, `preview()` for §4.3, `id()`, `delete_remote()` |
 | UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
 | the server | new files, backend/telemetry/worker.ts, schema.sql and schema/events.schema.json | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
 
-**Frame time.** The game thread does only the per-frame call and appending events to memory. The file write and
-the network are on the sender thread. A failed or slow send changes nothing in the game: the spool waits (inferred:
-no lock is shared with the game thread other than the in-memory queue, taken for a push).
+**Frame time.** The game thread does only the per-frame call and, a few times a session, appends one event line to
+the spool. The network is on the sender thread, which takes the spool aside (`sending.jsonl`) before it sends, so a
+failed or slow send changes nothing in the game: the spool waits.
 
 **Reuse.** The fields come from what the game already measures: the startup log (`settings.gd` `_log_startup`),
 `Settings.changed_settings()`, the `stall:` and `hang:` lines' detectors, the loading timer, the panic hook, the
@@ -597,7 +600,7 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 |---|---|---|
 | 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
 | 1 | the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API routes and React app (§5.7); tested with `curl` | 1 day |
-| 2 | the Rust module: the types generated from the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
+| 2 | built: the Rust module, the events checked against the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
 | 5 | crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |

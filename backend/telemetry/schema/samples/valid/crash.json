@@ -1,0 +1,5 @@
+{"v":1,"id":"3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b","game":"modern-iaf","events":[
+{"t":"crash","ts":"2026-12-07T16:01Z","channel":"local","kind":"panic","where":"crates/iaf-ai/src/bfm.rs:214","stack":["iaf_ai::bfm::Bfm::tick","iaf_godot::ai::IafAi::step"],"minutes_in":12},
+{"t":"crash","ts":"2026-12-07T16:30Z","channel":"local","kind":"hang","where":"watchdog_loading","step":"terrain","minutes_in":1},
+{"t":"crash","ts":"2026-12-07T16:40Z","channel":"local","kind":"unclean","minutes_in":0}
+]}

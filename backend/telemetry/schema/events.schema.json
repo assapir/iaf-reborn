@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t.moderniaf.fly/schema/events.schema.json",
+  "title": "Batch",
+  "description": "Modern IAF telemetry: one batch the game sends to POST /v1/batch (modern-iaf/docs/telemetry-plan.md §2, §5.8). Only the listed fields exist. The settings snapshot and the screen counts are maps whose keys and values are bounded identifiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "game", "events"],
+  "properties": {
+    "v": { "description": "The format's version.", "const": 1 },
+    "id": { "$ref": "#/$defs/install_id" },
+    "game": { "const": "modern-iaf" },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/start" },
+          { "$ref": "#/$defs/flight" },
+          { "$ref": "#/$defs/screens" },
+          { "$ref": "#/$defs/campaign" },
+          { "$ref": "#/$defs/setup_start" },
+          { "$ref": "#/$defs/setup_run" },
+          { "$ref": "#/$defs/setup_step" },
+          { "$ref": "#/$defs/crash" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "install_id": {
+      "description": "The install id, a random version 4 UUID in lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "ts": {
+      "description": "The UTC time of the event, to the minute.",
+      "type": "string",
+      "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]Z$"
+    },
+    "channel": { "type": "string", "enum": ["nightly", "release", "local"] },
+    "ident": {
+      "description": "A name from a fixed list in the game's code: lower case, digits, underscore.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "build": { "description": "The extension's commit.", "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "version": { "type": "string", "pattern": "^[0-9A-Za-z.+-]{1,64}$" },
+    "os": {
+      "description": "The OS's name in lower case (ubuntu, windows, macos, arch, linux mint).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9 ._-]{0,31}$"
+    },
+    "os_ver": { "description": "24.04, 11 24H2, 15.2, rolling 6.14.", "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z ._-]{0,31}$" },
+    "count": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+    "ms": { "type": "number", "minimum": 0, "maximum": 600000 },
+    "fps": { "type": "number", "minimum": 0, "maximum": 10000 },
+    "phase_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fps", "p50", "p95"],
+      "properties": { "fps": { "$ref": "#/$defs/fps" }, "p50": { "$ref": "#/$defs/ms" }, "p95": { "$ref": "#/$defs/ms" } }
+    },
+    "setting_word": { "type": "string", "pattern": "^[a-z0-9_.-]{0,32}$" },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w", "h", "sc", "on"],
+      "properties": {
+        "w": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "h": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "hz": { "description": "Absent when the system does not report it.", "type": "integer", "minimum": 1, "maximum": 1000 },
+        "sc": { "type": "number", "minimum": 0.25, "maximum": 8 },
+        "on": { "description": "The game window is on this monitor.", "type": "boolean" }
+      }
+    },
+    "start": {
+      "description": "Once per game start (§2.2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "build", "version", "os", "os_ver", "lang", "cpu_cores", "ram_gb", "gpu", "gpu_vendor", "gpu_type", "api", "api_ver", "renderer", "mon", "ui_scale"],
+      "properties": {
+        "t": { "const": "start" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "build": { "$ref": "#/$defs/build" },
+        "version": { "$ref": "#/$defs/version" },
+        "os": { "$ref": "#/$defs/os" },
+        "os_ver": { "$ref": "#/$defs/os_ver" },
+        "lang": { "type": "string", "enum": ["en", "he"] },
+        "cpu_cores": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "ram_gb": { "type": "integer", "minimum": 0, "maximum": 65536 },
+        "gpu": { "description": "The adapter's model name.", "type": "string", "pattern": "^[ -~]{1,128}$" },
+        "gpu_vendor": { "type": "string", "enum": ["intel", "nvidia", "amd", "apple", "qualcomm", "arm", "microsoft", "other"] },
+        "gpu_type": { "type": "string", "enum": ["integrated", "discrete", "virtual", "cpu", "other"] },
+        "gpu_driver": { "description": "The driver's name and version; absent on macOS.", "type": "string", "pattern": "^[ -~]{1,64}$" },
+        "api": { "type": "string", "enum": ["vulkan", "d3d12", "metal", "opengl"] },
+        "api_ver": { "type": "string", "pattern": "^[0-9][0-9.]{0,19}$" },
+        "renderer": { "type": "string", "enum": ["forward_plus", "mobile", "gl_compatibility"] },
+        "vram_mb": { "description": "Windows, and Linux where the driver has it (§10).", "type": "integer", "minimum": 0, "maximum": 1048576 },
+        "mon": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/monitor" } },
+        "ui_scale": { "type": "number", "minimum": 0.25, "maximum": 8 }
+      }
+    },
+    "flight": {
+      "description": "One flight (§2.3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "mission", "kind", "jet", "result", "min", "load_ms", "ft_ms", "fps", "phase", "stalls", "hangs", "settings"],
+      "properties": {
+        "t": { "const": "flight" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "mission": { "type": "integer", "minimum": 0, "maximum": 999999 },
+        "kind": { "$ref": "#/$defs/ident" },
+        "jet": { "$ref": "#/$defs/ident" },
+        "result": { "type": "string", "enum": ["pass", "fail", "quit", "crash", "ejected"] },
+        "min": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "load_ms": { "type": "integer", "minimum": 0, "maximum": 3600000 },
+        "ft_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["p50", "p95", "p99", "max"],
+          "properties": {
+            "p50": { "$ref": "#/$defs/ms" },
+            "p95": { "$ref": "#/$defs/ms" },
+            "p99": { "$ref": "#/$defs/ms" },
+            "max": { "$ref": "#/$defs/ms" }
+          }
+        },
+        "fps": { "$ref": "#/$defs/fps" },
+        "phase": {
+          "description": "start always; cruise and busy for a flight of three minutes or more.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start"],
+          "properties": {
+            "start": { "$ref": "#/$defs/phase_stats" },
+            "cruise": { "$ref": "#/$defs/phase_stats" },
+            "busy": { "$ref": "#/$defs/phase_stats" }
+          }
+        },
+        "stalls": { "$ref": "#/$defs/count" },
+        "hangs": { "$ref": "#/$defs/count" },
+        "settings": {
+          "description": "The settings snapshot: each key a setting's name, each value a yes / no, a number, a word from a fixed list, or a list of such words. preset is the Graphics preset.",
+          "type": "object",
+          "maxProperties": 128,
+          "propertyNames": { "$ref": "#/$defs/ident" },
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+              { "$ref": "#/$defs/setting_word" },
+              { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/setting_word" } }
+            ]
+          }
+        }
+      }
+    },
+    "screens": {
+      "description": "Once per session: how many times each front-end screen was opened (§2.4).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "opened"],
+      "properties": {
+        "t": { "const": "screens" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "opened": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/ident" },
+          "additionalProperties": { "$ref": "#/$defs/count" }
+        }
+      }
+    },
+    "campaign": {
+      "description": "One campaign day (§2.5).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "id", "day", "result"],
+      "properties": {
+        "t": { "const": "campaign" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "id": { "$ref": "#/$defs/ident" },
+        "day": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "result": { "type": "string", "enum": ["day_done", "day_failed", "left"] }
+      }
+    },
+    "setup_start": {
+      "description": "Once per wizard or command-line setup run (§2.6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "build", "version", "os", "os_ver", "cpu_cores", "ram_gb", "disk_gb"],
+      "properties": {
+        "t": { "const": "setup_start" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "build": { "$ref": "#/$defs/build" },
+        "version": { "$ref": "#/$defs/version" },
+        "os": { "$ref": "#/$defs/os" },
+        "os_ver": { "$ref": "#/$defs/os_ver" },
+        "cpu_cores": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "ram_gb": { "type": "integer", "minimum": 0, "maximum": 65536 },
+        "disk_gb": { "type": "integer", "minimum": 0, "maximum": 1048576 }
+      }
+    },
+    "setup_run": {
+      "description": "Once at the end of a setup run (§2.6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "optional", "total_sec", "outcome"],
+      "properties": {
+        "t": { "const": "setup_run" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "optional": { "type": "array", "maxItems": 32, "uniqueItems": true, "items": { "$ref": "#/$defs/ident" } },
+        "total_sec": { "type": "integer", "minimum": 0, "maximum": 604800 },
+        "outcome": { "type": "string", "enum": ["done", "failed", "cancelled"] }
+      }
+    },
+    "setup_step": {
+      "description": "Each setup step that ran (§2.6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "step", "outcome", "sec", "dl_mb", "retries"],
+      "properties": {
+        "t": { "const": "setup_step" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "step": { "$ref": "#/$defs/ident" },
+        "outcome": { "type": "string", "enum": ["done", "failed", "skipped", "cancelled"] },
+        "sec": { "type": "integer", "minimum": 0, "maximum": 604800 },
+        "dl_mb": { "type": "integer", "minimum": 0, "maximum": 1048576 },
+        "mbit": { "description": "Absent without a download.", "type": "integer", "minimum": 0, "maximum": 100000 },
+        "retries": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "error": {
+          "description": "A class from a fixed list, never the error's text; null or absent when none.",
+          "enum": ["download", "disk_full", "no_write", "checksum", "converter", null]
+        }
+      }
+    },
+    "crash": {
+      "description": "A crash or hang (§2.7).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "ts", "channel", "kind", "minutes_in"],
+      "properties": {
+        "t": { "const": "crash" },
+        "ts": { "$ref": "#/$defs/ts" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "kind": { "type": "string", "enum": ["panic", "crash_page", "hang", "unclean"] },
+        "where": {
+          "description": "A panic: the repo-relative source file and line. The crash page or a hang: its fixed reason.",
+          "type": "string",
+          "pattern": "^((crates|shared|modern-iaf|iaf-reborn)/[A-Za-z0-9_./-]{1,150}:[0-9]{1,6}|[a-z][a-z0-9_]{0,47})$"
+        },
+        "step": { "$ref": "#/$defs/ident" },
+        "stack": {
+          "description": "The function names of the panic's backtrace, only the game's own crates.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "pattern": "^<?iaf_[a-z_]+(::[A-Za-z0-9_<>{}, ]{1,64}){0,12}$" }
+        },
+        "minutes_in": { "type": "integer", "minimum": 0, "maximum": 100000 }
+      }
+    }
+  }
+}
