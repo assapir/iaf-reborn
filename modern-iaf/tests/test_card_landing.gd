@@ -7,7 +7,9 @@
 # of the card ticks (the not modelled ones as their section opens), the landing sections' in the card's order, and
 # the jet ends cold (no engine, no power). The pilot acts once a frame: run it with `--fixed-fps 60` (0.1 s of flight
 # a frame at TIME_SCALE), where its flare is stable. Free-running at 40 fps a frame is 0.15 s: the pilot holds each
-# stick that long and the flare's pitch swings in a 4.5 s cycle into bounces and a tail strike.
+# stick that long and the flare's pitch swings in a 4.5 s cycle into bounces and a tail strike; free-running
+# headless, the guidance's outline round a control can be missing after the head's turn (1 run in 3). Without the
+# fixed frame time the test fails at once.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_card_landing.gd --log-file <temp> [-- --jet f16i]
 extends "res://tests/test_mvp.gd"
@@ -46,6 +48,11 @@ var _pitch_max := 16.0
 
 
 func run() -> void:
+	# (--fixed-fps is the engine's own option, not in OS.get_cmdline_args: its frame time is the sign.)
+	await process_frame
+	if absf(root.get_process_delta_time() - 1.0 / 60.0) > 1e-6:
+		check(false, "flown at a fixed frame time: run with --fixed-fps 60 (the header)")
+		return
 	await require_data()
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-mvp-landing-%d" % OS.get_process_id())
