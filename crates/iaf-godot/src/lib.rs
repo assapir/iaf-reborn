@@ -86,6 +86,7 @@ unsafe impl ExtensionLibrary for IafExtension {
                 let bt = std::backtrace::Backtrace::force_capture().to_string();
                 let frames: Vec<&str> = bt.lines().filter(|l| !l.ends_with("<unknown>")).collect();
                 godot_error!("[panic backtrace]\n{}", frames.join("\n"));
+                telemetry::on_panic(info, &bt);
             }));
         }
     }
@@ -95,6 +96,7 @@ unsafe impl ExtensionLibrary for IafExtension {
         // display server after it (exit_wake.rs).
         if stage == InitStage::Scene {
             workers::drain();
+            telemetry::close();
             #[cfg(target_os = "linux")]
             exit_wake::start();
         }

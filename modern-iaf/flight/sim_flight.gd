@@ -181,6 +181,12 @@ var _hold_m := {}  # iaf.ibx section -> its holding point's distance to the line
 ## The text over the flight: the band of radio lines, the panel, the key hint (flight_ui.gd).
 var ui: Control
 var _sim := {}
+## The mission's section (its readable file's category: training, campaign, single, fly_now), for telemetry.
+var _kind := ""
+## Telemetry's frame clock (telemetry-plan.md §2.3): the last frame's time (µs, 0 before the first after the loading)
+## and its frame number.
+var _tel_at := 0
+var _tel_frame := 0
 ## The flight's tanker from its mission ({kind: kc46 / reem, anchor: [x, y] world m, the inbound leg's start, course:
 ## deg}; modern-iaf/docs/research/air-refuelling.md §8.1), or `--tanker kc46|reem` (a developer's hook: its track
 ## starts 5 km ahead of the jet on its heading); placed once the ground is in. {} none.
@@ -313,6 +319,7 @@ func _ready() -> void:
 		var readable := Settings.load_json(Settings.readable_mission(files[0].name))
 		var base_en := String(readable.get("start", {}).get("base", ""))
 		plane = String(readable.get("start", {}).get("unit", ""))
+		_kind = String(readable.get("category", ""))
 		for sec in BASE_NAMES:
 			if BASE_NAMES[sec][0] == base_en:
 				host.radio.runway_base = sec
@@ -917,6 +924,7 @@ func _flight_setup() -> void:
 
 
 func _process(delta: float) -> void:
+	_telemetry_frame()
 	_flight_setup()
 	if float(host._sim_time) >= _end_at:
 		trainer.run_ended()
@@ -1091,6 +1099,50 @@ func _score_failed(d: Dictionary) -> void:
 func _exit_tree() -> void:
 	if not rules.is_empty() and not trainer.run_finished() and host.get("_log") != null:
 		_end_now(0.0, true)
+	(
+		IafTelemetry
+		. flight_end(
+			{
+				"mission": int(host.mission_id),
+				"kind": _kind if _kind != "" or rules.is_empty() else "training",
+				"jet": plane,
+				"result": _telemetry_result(),
+				"settings": Settings.telemetry_settings(),
+			}
+		)
+	)
+
+
+## Each frame's real time from the end of the loading into telemetry's measure (IafTelemetry.frame). A frame after
+## frames this node did not see (the game paused) starts the clock again instead of counting the pause.
+func _telemetry_frame() -> void:
+	if host.waiting_for_ground:
+		return
+	var now := Time.get_ticks_usec()
+	var n := Engine.get_process_frames()
+	if _tel_at == 0:
+		IafTelemetry.flight_begin(Time.get_ticks_msec() - int(host.get("_build_at")))
+	elif n == _tel_frame + 1:
+		IafTelemetry.frame((now - _tel_at) / 1000.0)
+	_tel_at = now
+	_tel_frame = n
+
+
+## How the flight ended, for telemetry (§2.3): ejected, crash (the jet), pass or fail (the mission's debrief record:
+## training, a campaign day, a raid), else quit.
+func _telemetry_result() -> String:
+	if bool(host.get("ejected")):
+		return "ejected"
+	if bool(host.get("crashed")) or bool(host.get("fatal_hit")):
+		return "crash"
+	var d: Dictionary = _result
+	for flow in [get_node_or_null("CampaignDay"), get_node_or_null("Raid")]:
+		if d.is_empty() and flow != null and flow.get("result") is Dictionary:
+			var r: Dictionary = flow.result
+			d = r.debrief if r.get("debrief") is Dictionary else r
+	if not d.has("pass"):
+		return "quit"
+	return "pass" if d.pass else "fail"
 
 
 func _readable() -> String:

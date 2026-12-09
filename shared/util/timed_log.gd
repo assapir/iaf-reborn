@@ -70,6 +70,7 @@ func _watch_loop() -> void:
 		if at > 0 and at != reported and Time.get_ticks_msec() - at > HANG_MS:
 			reported = at
 			print("hang: no frame for %d s; loading step %s" % [HANG_MS / 1000, step if step != "" else "none"])
+			IafTelemetry.crash("hang", "no_frame", step)  # Modern IAF's telemetry (§2.7); the original's: none open
 
 
 ## The last TAIL lines, oldest first.

@@ -1,15 +1,88 @@
 //! `IafTelemetry`: Modern IAF's telemetry for the game (`iaf_telemetry`, modern-iaf/docs/telemetry-plan.md §6). The
 //! game opens one folder at start (`open`); every other call works on it and does nothing before it.
 
+use godot::classes::{DisplayServer, Os, RenderingServer};
 use godot::prelude::*;
+use iaf_telemetry::collect::{self, Flight, FlightInfo};
+use iaf_telemetry::system::{self, Graphics};
 use iaf_telemetry::{Group, Telemetry, now};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 static OPEN: Mutex<Option<Telemetry>> = Mutex::new(None);
+static SESSION: Mutex<Session> = Mutex::new(Session { flight: None, screens: BTreeMap::new(), start: 0, alive: 0 });
+
+/// This run's measures kept in memory (§2.3, §2.4): the flight under way, the screens opened, the start and the last
+/// sign of life written to the running mark.
+struct Session {
+    flight: Option<Flight>,
+    screens: BTreeMap<String, u64>,
+    start: i64,
+    alive: i64,
+}
 
 fn with<T>(f: impl FnOnce(&Telemetry) -> T) -> Option<T> {
     OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(f)
+}
+
+/// The folder opened, if any (a clone: the setup's thread and the panic hook use it without the lock).
+pub(crate) fn opened() -> Option<Telemetry> {
+    OPEN.try_lock().ok().and_then(|o| o.clone())
+}
+
+fn session() -> std::sync::MutexGuard<'static, Session> {
+    SESSION.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn minutes_in() -> i64 {
+    let start = SESSION.try_lock().map_or(0, |s| s.start);
+    if start == 0 { 0 } else { (now() - start) / 60 }
+}
+
+/// The panic hook's part (lib.rs, §2.7): a crash event with the panic's place (a path of the repository only) and the
+/// game's own functions of its backtrace; never the message. Skipped while the folder or its files are locked.
+pub(crate) fn on_panic(info: &std::panic::PanicHookInfo, backtrace: &str) {
+    let Some(t) = opened() else { return };
+    let place = info.location().and_then(|l| collect::panic_place(l.file(), l.line()));
+    let e = collect::crash("panic", place.as_deref(), None, &collect::stack(backtrace), minutes_in());
+    t.record_in_panic(e, now());
+    t.mark(now(), true);
+}
+
+/// The game's clean end (lib.rs, the extension's last stage): the session's screens recorded, the running mark
+/// removed.
+pub(crate) fn close() {
+    let Some(t) = OPEN.lock().unwrap_or_else(|e| e.into_inner()).clone() else { return };
+    if let Some(e) = collect::screens(&std::mem::take(&mut session().screens)) {
+        t.record(e, now());
+    }
+    t.end_run();
+}
+
+/// What Godot reports of the graphics card and the screens.
+fn graphics() -> Graphics {
+    let rs = RenderingServer::singleton();
+    let ds = DisplayServer::singleton();
+    let on = ds.window_get_current_screen();
+    let monitors = (0..ds.get_screen_count())
+        .map(|i| {
+            let size = ds.screen_get_size_ex().screen(i).done();
+            let hz = ds.screen_get_refresh_rate_ex().screen(i).done() as f64;
+            let sc = ds.screen_get_scale_ex().screen(i).done() as f64;
+            (size.x as i64, size.y as i64, hz, sc, i == on)
+        })
+        .collect();
+    Graphics {
+        adapter: rs.get_video_adapter_name().to_string(),
+        vendor: rs.get_video_adapter_vendor().to_string(),
+        device_type: rs.get_video_adapter_type().ord() as i64,
+        driver: Os::singleton().get_video_adapter_driver_info().as_slice().iter().map(|s| s.to_string()).collect(),
+        api: rs.get_current_rendering_driver_name().to_string(),
+        api_version: rs.get_video_adapter_api_version().to_string(),
+        method: rs.get_current_rendering_method().to_string(),
+        monitors,
+    }
 }
 
 fn group(name: &GString) -> Option<Group> {
@@ -32,7 +105,14 @@ impl IafTelemetry {
     fn open(dir: GString, version: GString) -> bool {
         let t = Telemetry::new(dir.to_string(), env!("IAF_GIT_COMMIT"), &version.to_string());
         // Not in the editor: it reloads the library, which only the game pins (workers.rs).
-        let sends = !godot::classes::Engine::singleton().is_editor_hint() && t.start_sender();
+        let game = !godot::classes::Engine::singleton().is_editor_hint();
+        let sends = game && t.start_sender();
+        if game {
+            // An unclean end of the last run is counted, this run's mark made (§2.7).
+            t.begin_run(now());
+            let mut s = session();
+            (s.start, s.alive) = (now(), now());
+        }
         *OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(t);
         sends
     }
@@ -74,5 +154,93 @@ impl IafTelemetry {
     #[func]
     fn delete_remote() {
         with(|t| t.delete_remote(now()));
+    }
+
+    /// The game's start event (§2.2): the computer, its graphics card and screens read here; the game gives its
+    /// language ("en", "he") and the UI's scale (the window's content scale). Once per run, after the folder is open.
+    #[func]
+    fn record_start(lang: GString, ui_scale: f64) {
+        static ONCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if opened().is_none() || ONCE.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            return;
+        }
+        let g = graphics();
+        with(|t| t.record(system::start_event(&t.build, &t.version, &lang.to_string(), ui_scale, &g), now()));
+    }
+
+    /// A flight's loading ended after `load_ms`: its frames are measured from now (§2.3).
+    #[func]
+    fn flight_begin(load_ms: i64) {
+        session().flight = Some(Flight::new(load_ms.max(0) as u64));
+    }
+
+    /// One frame of the flight under way, its time in ms (real time, not the sim's).
+    #[func]
+    fn frame(ms: f64) {
+        let mut s = session();
+        if let Some(f) = s.flight.as_mut() {
+            f.frame(ms);
+        }
+        // The running mark's sign of life, once a minute.
+        if now() - s.alive >= 60 {
+            s.alive = now();
+            drop(s);
+            with(|t| t.mark(now(), false));
+        }
+    }
+
+    /// The flight's end (§2.3): `info` {mission, kind, jet, result: pass, fail, quit, crash or ejected, settings
+    /// (the settings by name, Settings.has_setting's)}. Nothing for a flight whose loading never ended.
+    #[func]
+    fn flight_end(info: VarDictionary) {
+        let Some(f) = session().flight.take() else { return };
+        let d = Value::Object(crate::card::object(&info));
+        let settings = d["settings"].as_object().cloned().unwrap_or_default();
+        let fi = FlightInfo {
+            mission: d["mission"].as_f64().unwrap_or(0.0) as i64,
+            kind: d["kind"].as_str().unwrap_or(""),
+            jet: d["jet"].as_str().unwrap_or(""),
+            result: d["result"].as_str().unwrap_or("quit"),
+            settings: &settings,
+        };
+        if let Some(e) = f.event(&fi) {
+            with(|t| t.record(e, now()));
+        }
+    }
+
+    /// A front-end screen opened (§2.4), by its fixed name; recorded once, at the game's end.
+    #[func]
+    fn screen(name: GString) {
+        if let Some(n) = collect::ident(&name.to_string()) {
+            *session().screens.entry(n).or_default() += 1;
+        }
+    }
+
+    /// A campaign day's end (§2.5): `result` day_done, day_failed or left.
+    #[func]
+    fn campaign(id: GString, day: i64, result: GString) {
+        if let Some(e) = collect::campaign(&id.to_string(), day, &result.to_string()) {
+            with(|t| t.record(e, now()));
+        }
+    }
+
+    /// A crash the game sees (§2.7): `kind` "crash_page" (`what` its line, sent only as its fixed reason) or "hang"
+    /// (`what` the watchdog's fixed reason); `step` the loading step ("" none). Callable from any thread.
+    #[func]
+    fn crash(kind: GString, what: GString, step: GString) {
+        let (kind, what, step) = (kind.to_string(), what.to_string(), step.to_string());
+        let place = if kind == "crash_page" { collect::crash_reason(&what).to_owned() } else { what };
+        let e = collect::crash(
+            &kind,
+            Some(&place),
+            Some(&step).filter(|s| !s.is_empty()).map(|s| s.as_str()),
+            &[],
+            minutes_in(),
+        );
+        // The folder's clone: the watchdog's thread never waits on a main thread stuck inside `with`.
+        if let Some(t) = opened() {
+            t.record(e, now());
+            t.mark(now(), true);
+        }
     }
 }

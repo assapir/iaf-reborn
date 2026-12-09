@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use godot::prelude::*;
 use iaf_setup::{CdKind, Ctx, Events, SimCtx, SimInputs, State, Step};
+use iaf_telemetry::collect::{SetupRun, StepState};
 use iaf_tools::progress::Progress;
 
 struct Row {
@@ -42,7 +43,8 @@ impl Shared {
 
 /// The run's events into `Shared`; log lines name files relative to the assets folder (`prefix`). The log file gets
 /// every line and state change with full paths.
-struct Sink(Arc<Mutex<Shared>>, String, Option<Mutex<std::fs::File>>);
+/// The fourth: Modern IAF's setup events (telemetry-plan.md §2.6), when its telemetry folder is open.
+struct Sink(Arc<Mutex<Shared>>, String, Option<Mutex<std::fs::File>>, Option<SetupRun>);
 
 impl Sink {
     fn write(&self, line: &str) {
@@ -69,6 +71,19 @@ impl Events for Sink {
     fn state(&self, step: &Step, state: &State) {
         let (name, why) = state_name(state);
         self.write(&format!("{}: [{name}] {why}", step.id));
+        if let Some(t) = &self.3 {
+            let s = match state {
+                State::Running => Some(StepState::Running),
+                State::Done => Some(StepState::Done),
+                State::Skipped(_) => Some(StepState::Skipped),
+                State::Failed(w) => Some(StepState::Failed(w)),
+                State::Cancelled => Some(StepState::Cancelled),
+                State::Waiting | State::UpToDate | State::Blocked => None,
+            };
+            if let Some(s) = s {
+                t.state(step.id, s);
+            }
+        }
         let mut sh = self.0.lock().unwrap();
         if let Some(r) = sh.rows.iter_mut().find(|r| r.id == step.id) {
             (r.state, r.detail) = state_name(state);
@@ -79,6 +94,9 @@ impl Events for Sink {
     }
     fn log(&self, step: &Step, line: &str) {
         self.write(&format!("{}: {line}", step.id));
+        if let Some(t) = &self.3 {
+            t.log(step.id, line);
+        }
         self.0.lock().unwrap().log.push(format!("{}: {}", step.id, line.replace(&self.1, "")));
     }
     fn fraction(&self, step: &Step, f: f32) {
@@ -409,7 +427,7 @@ impl IafSetup {
         }
         let header = format!("setup: {inputs_json}\nredo: {redo:?}, only: {only:?}");
         let prefix = format!("{}/", assets.display());
-        self.launch(steps.clone(), &header, log_file, prefix, move |sink, cancel| {
+        self.launch(steps.clone(), &header, log_file, prefix, None, move |sink, cancel| {
             // The pictures by this game's own executable (a bundle's, or the checkout's Godot), the PDFs in Rust.
             let game = iaf_setup::Game::this_one(&repo);
             // A redo of the step (or of everything) renders every picture and makes every PDF again.
@@ -531,7 +549,9 @@ impl IafSetup {
         let ctx = SimCtx { assets: PathBuf::from(assets.to_string()), repo: PathBuf::from(repo.to_string()), inputs };
         let header = format!("Modern IAF setup: survey {survey}\nredo: {redo:?}\nleft out: {out:?}");
         let prefix = format!("{}/", ctx.assets.display());
-        self.launch(steps.clone(), &header, log_file, prefix, move |sink, cancel| {
+        let optional: Vec<&str> = steps.iter().filter(|s| !s.required).map(|s| s.id).collect();
+        let tel = crate::telemetry::opened().map(|t| SetupRun::start(t, &ctx.assets, &optional));
+        self.launch(steps.clone(), &header, log_file, prefix, tel, move |sink, cancel| {
             let redo = |id: &str| redo.iter().any(|r| r == "*" || r == id);
             let expected = iaf_setup::sim_expected(&steps, &ctx, &redo);
             for (r, e) in sink.0.lock().unwrap().rows.iter_mut().zip(expected) {
@@ -602,6 +622,7 @@ impl IafSetup {
         header: &str,
         log_file: GString,
         prefix: String,
+        tel: Option<SetupRun>,
         body: impl FnOnce(&Sink, &AtomicBool) -> Vec<(&'static str, State)> + Send + 'static,
     ) {
         *self.shared.lock().unwrap() = Shared {
@@ -634,8 +655,15 @@ impl IafSetup {
         let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
             let _busy = busy;
-            let sink = Sink(shared.clone(), prefix, file);
+            let sink = Sink(shared.clone(), prefix, file, tel);
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| body(&sink, &cancel)));
+            if let Some(t) = &sink.3 {
+                t.finish(match &result {
+                    Ok(states) if states.iter().any(|(_, s)| matches!(s, State::Cancelled)) => "cancelled",
+                    Ok(states) if !states.iter().any(|(_, s)| matches!(s, State::Failed(_) | State::Blocked)) => "done",
+                    _ => "failed",
+                });
+            }
             let mut sh = shared.lock().unwrap();
             sh.error = match result {
                 Err(_) => "setup stopped: an internal error (panic)".into(),

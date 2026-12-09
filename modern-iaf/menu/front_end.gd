@@ -254,6 +254,8 @@ func _ready() -> void:
 	# The update on start (docs/release.md §7): a newer nightly, setup steps to run again; the update's own start.
 	if Updater.start(get_tree()):
 		return
+	# The game's start event (telemetry-plan.md §2.2), once per run: the computer read in Rust.
+	IafTelemetry.record_start(Settings.language, get_window().content_scale_factor)
 	# A release bundle starts here: without the sim's data, or with --setup, its setup wizard (./start-modern-iaf and
 	# ./modern-iaf-setup do this in the checkout).
 	var built := DirAccess.dir_exists_absolute(Settings.converted("modern-iaf/missions"))
@@ -414,6 +416,8 @@ func show_page(p: String) -> void:
 		var others = JSON.parse_string(IafPilotLog.pilots(Settings.records_db()))
 		p = "pilots" if others is Array and not others.is_empty() else "pilot"
 		page = p
+	if p != page_was:
+		IafTelemetry.screen(p)  # counted for the session's screens event (telemetry-plan.md §2.4)
 	var dir := Control.LAYOUT_DIRECTION_RTL if he() else Control.LAYOUT_DIRECTION_LTR
 	# Over a flight the overlay itself stays left to right: a right-to-left control under a CanvasLayer mirrors its own
 	# position by its unscaled width (_fit_overlay), which pushed the pause menu off the screen. Its children carry

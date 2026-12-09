@@ -154,6 +154,9 @@ func _ready() -> void:
 	super()
 	if restarting:
 		return
+	# Telemetry's folder; a test run opens none (it records and asks nothing, telemetry-plan.md §4.5).
+	if not isolated():
+		IafTelemetry.open(ProjectSettings.globalize_path("user://telemetry"), version())
 	load("res://shared/controls/key_table.gd").mac_symbols = true  # "Option" and "⌘" on a Mac (front-end.md §9.1)
 	_apply_profile()
 	_take_old_bindings()
@@ -398,6 +401,17 @@ func has_setting(key: String) -> bool:
 	return key in _keys
 
 
+## A flight's settings snapshot (modern-iaf/docs/telemetry-plan.md §2.3): every setting the sim has (has_setting's
+## fixed list: its profile, its Preferences rows and the recorder; none holds free text) and the Graphics preset.
+## IafTelemetry keeps each only as a yes / no, a number, a word or a list of words.
+func telemetry_settings() -> Dictionary:
+	has_setting("")  # _keys filled
+	var out := settings_of(_keys)
+	var choices = load("res://shared/util/pref_choices.gd")
+	out["preset"] = choices.preset_of(choices.preset_values())
+	return out
+
+
 ## A path that does not exist: the sim reads nothing of the original game's install.
 func install_dir() -> String:
 	return assets_dir().path_join("iaf-2026-reads-no-install")
@@ -425,6 +439,7 @@ func crash(what: String, step := "") -> void:
 		return
 	crashed = true
 	print("crash: %s%s" % [what, " (loading step %s)" % step if step != "" else ""])
+	IafTelemetry.crash("crash_page", what, step)  # its fixed reason only (telemetry-plan.md §2.7)
 	var page: Control = load("res://menu/crash_page.gd").new()
 	page.what = what
 	page.step = step

@@ -37,6 +37,8 @@ var said: Array = []
 ## Where the sortie is logged (tests: a temporary database); "" the pilot's.
 var db := ""
 var sortie := 0
+## The debrief record once the flow ended ({} before).
+var result := {}
 var _next := 0.0
 var _placed := false
 
@@ -211,6 +213,7 @@ func finish() -> void:
 			}
 		)
 	)
+	result = d
 	sortie = IafPilotLog.log_sortie(
 		db if db != "" else Settings.records_db(), Settings.pilot(), int(host.mission_id), JSON.stringify(d)
 	)

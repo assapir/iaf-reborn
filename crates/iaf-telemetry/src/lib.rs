@@ -6,7 +6,9 @@
 //! unanswered, dropped once it is "Don't send", and sent once it is "Send". Nothing is sent without an endpoint
 //! (`endpoint`) or in a test run (`may_send`).
 
+pub mod collect;
 pub mod events;
+pub mod system;
 
 use serde_json::{Value, json};
 use std::fs;
@@ -115,11 +117,27 @@ pub fn may_send() -> bool {
         && !std::env::args().any(|a| a == "--headless" || a == "--mission")
 }
 
+/// Modern IAF's user folder (Godot's `user://` for the project "Modern IAF"), where its `telemetry` folder is; for
+/// the command-line setup, which runs without Godot.
+pub fn game_dir() -> Option<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let base = if cfg!(windows) {
+        env("APPDATA")?.join("Godot")
+    } else if cfg!(target_os = "macos") {
+        env("HOME")?.join("Library/Application Support/Godot")
+    } else {
+        env("XDG_DATA_HOME").unwrap_or(env("HOME")?.join(".local/share")).join("godot")
+    };
+    Some(base.join("app_userdata").join("Modern IAF"))
+}
+
 /// One folder's telemetry.
 #[derive(Clone, Debug)]
 pub struct Telemetry {
     dir: PathBuf,
-    build: String,
+    /// The extension's commit and the game's version string (the start events, the User-Agent).
+    pub build: String,
+    pub version: String,
     channel: &'static str,
 }
 
@@ -127,7 +145,12 @@ impl Telemetry {
     /// `dir`: the folder (made at the first write); `build`: the extension's commit (the User-Agent); `version`: the
     /// game's version string (the channel).
     pub fn new(dir: impl Into<PathBuf>, build: &str, version: &str) -> Telemetry {
-        Telemetry { dir: dir.into(), build: build.to_owned(), channel: channel_of(version) }
+        Telemetry {
+            dir: dir.into(),
+            build: build.to_owned(),
+            version: if version.is_empty() { "dev".into() } else { version.to_owned() },
+            channel: channel_of(version),
+        }
     }
 
     fn path(&self, name: &str) -> PathBuf {
@@ -399,6 +422,59 @@ impl Telemetry {
     }
 }
 
+/// The "running" mark (§2.7, an unclean exit): `running.json`, {pid, start, alive, reported}, made at the game's start,
+/// kept up to date while it runs (`mark`) and removed at its clean end (`end_run`).
+impl Telemetry {
+    /// At the game's start: an earlier run's mark, whose game no longer runs and which reported no crash of its own,
+    /// becomes an `unclean` crash event, its minutes from its start to its last sign of life; then this run's mark.
+    /// While another game runs its mark stays, and this run makes none.
+    pub fn begin_run(&self, now: i64) {
+        let me = std::process::id();
+        if let Some(m) = self.read_mark() {
+            let pid = m["pid"].as_u64().unwrap_or(0) as u32;
+            if pid != me && pid != 0 && system::alive(pid, m["start"].as_i64().unwrap_or(0)) {
+                return;
+            }
+            if pid != me && !m["reported"].as_bool().unwrap_or(false) {
+                let mins = (m["alive"].as_i64().unwrap_or(0) - m["start"].as_i64().unwrap_or(0)) / 60;
+                self.record(collect::crash("unclean", None, None, &[], mins), now);
+            }
+        }
+        self.write_mark(&json!({"pid": me, "start": now, "alive": now, "reported": false}));
+    }
+
+    /// This run's sign of life at `now`; `reported`: a crash of this run is in the spool (a later exit without the
+    /// clean end is not counted again).
+    pub fn mark(&self, now: i64, reported: bool) {
+        if let Some(mut m) = self.read_mark().filter(|m| m["pid"].as_u64() == Some(std::process::id() as u64)) {
+            m["alive"] = json!(now);
+            if reported {
+                m["reported"] = json!(true);
+            }
+            self.write_mark(&m);
+        }
+    }
+
+    /// The clean end: this run's mark removed.
+    pub fn end_run(&self) {
+        if self.read_mark().is_some_and(|m| m["pid"].as_u64() == Some(std::process::id() as u64)) {
+            let _ = fs::remove_file(self.path("running.json"));
+        }
+    }
+
+    fn read_mark(&self) -> Option<Value> {
+        fs::read(self.path("running.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .filter(Value::is_object)
+    }
+
+    fn write_mark(&self, m: &Value) {
+        let _ = fs::create_dir_all(&self.dir);
+        let _ = fs::write(self.path("running.json"), m.to_string());
+    }
+}
+
 fn lock() -> std::sync::MutexGuard<'static, ()> {
     FILES.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -638,5 +714,36 @@ mod tests {
         assert_eq!(posts, 1);
         assert!(read_lines(&d.join("spool.jsonl")).is_empty());
         let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn unclean_exit_once() {
+        let d = dir("unclean");
+        let t = Telemetry::new(&d, "abc", "dev");
+        t.set_consent(Group::Crash, true, T0);
+        let crashes = |t: &Telemetry| t.preview(T0).matches("\"unclean\"").count();
+        t.begin_run(T0);
+        t.mark(T0 + 600, false);
+        t.end_run();
+        t.begin_run(T0 + 700);
+        assert_eq!(crashes(&t), 0, "a clean end");
+        // A run that died: its mark is another (finished) process's.
+        fs::write(
+            d.join("running.json"),
+            json!({"pid": u32::MAX - 1, "start": T0, "alive": T0 + 720, "reported": false}).to_string(),
+        )
+        .unwrap();
+        t.begin_run(T0 + 800);
+        assert_eq!(crashes(&t), 1);
+        assert!(t.preview(T0).contains("\"minutes_in\": 12"));
+        // One that reported its own crash.
+        fs::write(
+            d.join("running.json"),
+            json!({"pid": u32::MAX - 1, "start": T0, "alive": T0, "reported": true}).to_string(),
+        )
+        .unwrap();
+        t.begin_run(T0 + 900);
+        assert_eq!(crashes(&t), 1);
+        let _ = fs::remove_dir_all(&d);
     }
 }

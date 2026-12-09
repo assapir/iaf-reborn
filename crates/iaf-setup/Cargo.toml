@@ -8,6 +8,7 @@ description = "The setup pipeline: from the user's own CDs to everything the gam
 [dependencies]
 iaf-formats = { path = "../iaf-formats" }
 iaf-tools = { path = "../iaf-tools" }
+iaf-telemetry = { path = "../iaf-telemetry" }
 anyhow = "1"
 crc32fast = "1.5.2"
 serde_json = "1.0.154"

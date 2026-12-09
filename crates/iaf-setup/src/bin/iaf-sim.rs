@@ -34,7 +34,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result, bail};
-use iaf_setup::{Print, SimCtx, SimInputs, State};
+use iaf_setup::{Events, Print, SimCtx, SimInputs, State, Step};
+use iaf_telemetry::collect::{SetupRun, StepState};
 use iaf_tools::progress::Stdout;
 use iaf_tools::{sim_terrain, sim_voices};
 
@@ -157,7 +158,20 @@ fn main() -> Result<()> {
     // A step run alone goes through the same graph, so it writes the stamp the wizard reads.
     let steps = if ids.is_empty() { plan } else { iaf_setup::only(&plan, ids) };
     let named = |id: &str| redo && (ids.is_empty() || ids.contains(&id));
-    let states = iaf_setup::sim_run(&steps, &ctx, &named, &Print, &AtomicBool::new(false));
+    let optional: Vec<&str> = steps.iter().filter(|s| !s.required).map(|s| s.id).collect();
+    let tel = setup_telemetry(&ctx.repo).map(|t| SetupRun::start(t, &ctx.assets, &optional));
+    let states = iaf_setup::sim_run(&steps, &ctx, &named, &Recorded(tel.as_ref()), &AtomicBool::new(false));
+    if let Some(t) = &tel {
+        let cancelled = states.iter().any(|(_, s)| matches!(s, State::Cancelled));
+        let failed = states.iter().any(|(_, s)| matches!(s, State::Failed(_) | State::Blocked));
+        t.finish(if cancelled {
+            "cancelled"
+        } else if failed {
+            "failed"
+        } else {
+            "done"
+        });
+    }
     let mut failed = false;
     for (id, s) in &states {
         println!("  {id:15} {s:?}");
@@ -167,4 +181,45 @@ fn main() -> Result<()> {
         bail!("not finished");
     }
     Ok(())
+}
+
+/// The game's telemetry folder when the player answered "Send" for usage data (modern-iaf/docs/telemetry-plan.md §4.7:
+/// the command line reads the game's answer and never asks); none in a test run. The build is the checkout's commit.
+fn setup_telemetry(repo: &Path) -> Option<iaf_telemetry::Telemetry> {
+    let dir = iaf_telemetry::game_dir()?.join("telemetry");
+    let commit = std::process::Command::new("git")
+        .args(["rev-parse", "--short", "HEAD"])
+        .current_dir(repo)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())?;
+    let t = iaf_telemetry::Telemetry::new(dir, &commit, "dev");
+    (iaf_telemetry::may_send() && t.consent(iaf_telemetry::Group::Usage) == Some(true)).then_some(t)
+}
+
+/// Print's lines, and each step's state and log line into the setup's events.
+struct Recorded<'a>(Option<&'a SetupRun>);
+
+impl Events for Recorded<'_> {
+    fn state(&self, step: &Step, state: &State) {
+        Print.state(step, state);
+        let s = match state {
+            State::Running => StepState::Running,
+            State::Done => StepState::Done,
+            State::Skipped(_) => StepState::Skipped,
+            State::Failed(w) => StepState::Failed(w),
+            State::Cancelled => StepState::Cancelled,
+            State::Waiting | State::UpToDate | State::Blocked => return,
+        };
+        if let Some(t) = self.0 {
+            t.state(step.id, s);
+        }
+    }
+    fn log(&self, step: &Step, line: &str) {
+        Print.log(step, line);
+        if let Some(t) = self.0 {
+            t.log(step.id, line);
+        }
+    }
 }

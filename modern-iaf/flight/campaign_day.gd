@@ -71,6 +71,13 @@ func live() -> Dictionary:
 	return {"units": units, "jets": jets}
 
 
+## Left before the day's end (the pause menu's quit): telemetry's "left" (telemetry-plan.md §2.5); the day stays open.
+func _exit_tree() -> void:
+	if result.is_empty():
+		var id := String(Settings.campaign_flight.get("id", spec.get("id", "")))
+		IafTelemetry.campaign(id, int(spec.get("day", 0)), "left")
+
+
 func _down(e: Dictionary) -> bool:
 	return int(e.get("state", 0)) >= 3
 
@@ -91,6 +98,7 @@ func finish() -> void:
 		host._end_flight(true)
 		return
 	result = d
+	IafTelemetry.campaign(id, int(spec.get("day", 0)), "day_done" if d.debrief.get("pass", false) else "day_failed")
 	var path := ""
 	if host.get("_log") != null:
 		host._log.flush()

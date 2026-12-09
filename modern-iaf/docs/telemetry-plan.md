@@ -6,7 +6,8 @@ on until the player turns it off; opt-in = off until the player says yes; EU = t
 own reasoning; "open" = no source was found.
 
 This page is the plan for the user's request of 7 December 2026: "lets plan opt-out telemetry maybe?", and the build
-of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5) and the game's Rust module (phase 2, §6). The user decided on 7
+of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5), the game's Rust module (phase 2, §6), the
+events (phase 4, §2.2–§2.6) and crashes (phase 5, §2.7). The user decided on 7
 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
@@ -79,21 +80,36 @@ machine, is `local`. Once per start, the game records:
 | `mon` | `[{"w":1920,"h":1080,"hz":60,"sc":1.0,"on":true}, …]` | one entry per monitor: resolution, refresh rate, scale, and `on`, the one the game window is on |
 | `ui_scale` | `1.0` | the UI scale setting |
 
-**The operating system.** `os` is the distribution's name in lower case (the game lowers the `NAME` that Godot reads
-from `/etc/os-release`) and `os_ver` its version: `ubuntu` `24.04`, `windows` `11 24H2`, `macos` `15.2`, `arch`
-`rolling 6.14`. Godot gives the name and version (`OS.get_distribution_name()`, `OS.get_version()`, from
-`/etc/os-release` on Linux). On Windows the version is the build number (for example `10.0.26100`), which the game
-maps to the release name (`11 24H2`). A rolling distribution has no version, so the game sends `rolling` and the
-kernel's major and minor version (§10).
+**The operating system.** `os` is the distribution's name in lower case and `os_ver` its version: `ubuntu` `24.04`,
+`windows` `11 24H2`, `macos` `15.2`, `arch linux` `rolling 6.17`. The game and the command-line setup read them in Rust
+with the `sysinfo` crate[^sysinfo] (`crates/iaf-telemetry/src/system.rs`), so both send the same values: on Linux the
+`NAME` and `VERSION_ID` of `/etc/os-release`, with any character outside letters, digits, space, `.`, `_` and `-`
+left out (`Debian GNU/Linux` is `debian gnulinux`). Godot's `OS.get_version()` is not used: on Linux it gives the
+kernel's build line (`#1 SMP PREEMPT_DYNAMIC …`, checked on Arch, 9 December 2026). On Windows the build number
+(`26100`) is mapped to the release name (`11 24H2`); a build older than 10 21H2 is sent as `10.0.<build>`. A rolling
+distribution has no version, so the game sends `rolling` and the kernel's major and minor version (§10). The cores
+are the logical cores, the RAM `sysinfo`'s total.
 
 **The graphics card.** Godot's own calls give most of it: the model (`RenderingServer.get_video_adapter_name()`), the
 vendor and type (`get_video_adapter_vendor()`, `get_video_adapter_type()`), the API's version
 (`get_video_adapter_api_version()`) and, on Linux and Windows only, the driver's name and version
 (`OS.get_video_adapter_driver_info()`; macOS gives none, and on Linux it is the kernel module's name and version, such
 as `i915`, not Mesa's). VRAM is the exception: the rendering device reports the memory in use, not the card's total
-(inferred from Godot's class reference; to confirm on 4.7). The decision (§10): `vram_mb` is sent on Windows (DXGI)
-and on Linux where the driver's sysfs file has it, and is absent elsewhere. Which OS gives which value is checked on
-each OS in phase 4 (§8) and recorded here.
+(inferred from Godot's class reference; to confirm on 4.7). The decision (§10): `vram_mb` is sent on Windows and on
+Linux where the driver's sysfs file has it (`mem_info_vram_total`, amdgpu), and is absent elsewhere. On Windows the
+game reads each display adapter's `HardwareInformation.qwMemorySize` in the registry (the value Windows' display
+settings show), with the `windows-sys` crate the setup already uses, not DXGI: DXGI is a COM interface that
+`windows-sys` does not cover. The largest card counts. Which OS gives which value (9 December 2026):
+
+| field | Linux (Arch, Intel Iris Xe) | Windows 11 (the PC) | macOS |
+|---|---|---|---|
+| `os`, `os_ver`, cores, RAM | yes (`arch linux`, `rolling 6.17`) | yes (`windows`, `11 25H2`, 4 cores, 16 GB) | open: not checked |
+| `gpu_driver` | the kernel module (`i915`), no version | open: not checked | none (Godot's class reference) |
+| `vram_mb` | amdgpu only (none on this Intel card) | yes (8192) | none |
+
+The game cleans each value to the schema: `gpu` and `gpu_driver` keep printable ASCII only, `api` `opengl3` is sent
+as `opengl`, `api_ver` keeps its leading digits and dots, a monitor without a size is left out, and an empty driver is
+left out.
 
 **The monitors.** Godot gives the count, sizes, refresh rates and the current screen on every OS
 (`DisplayServer.get_screen_count()`, `screen_get_size()`, `screen_get_refresh_rate()`, `window_get_current_screen()`).
@@ -546,8 +562,13 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | events and spool | the crate crates/iaf-telemetry (built) | every event checked against the JSON Schema of §5.8 before it is spooled; the two answers, the install id and its 13-month renewal in `state.json`; the spool `spool.jsonl`, capped at 256 KB (oldest dropped); both in the telemetry folder of the user folder (`<user>/telemetry`). Its own crate, not iaf-tools: a change to iaf-tools' lib.rs would re-run every setup step (the stamps). |
 | sending | the same crate (built) | one background thread started once per run, only when an endpoint is set (`IAF_TELEMETRY_URL` at run time or at build time) and the run is not a test run (`IAF_DEFAULT_SETTINGS=1`, `CI`, `--headless`, `--mission`): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
 | HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). It runs with `-q` (no `.curlrc`) and no console window; the request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
-| frame times | `IafTelemetry.frame(ms)` | one call per frame from the flight scene adds the frame to a histogram per phase in Rust (a few array writes); the percentiles and the FPS are computed once, at the flight's end |
-| crashes | the panic hook in `crates/iaf-godot/src/lib.rs` writes a crash event to the spool beside its log line; the crash page's reason and the watchdog's hang go through `IafTelemetry.crash(...)`; an unclean exit is found at the next start from a "running" mark file | |
+| the events (built) | `crates/iaf-telemetry/src/system.rs` (the computer, the start events), `collect.rs` (the flight, the settings, the screens, the campaign, setup, crashes) | each builder fits its fields to the schema: a value that cannot fit is left out, or the event is not made, so one odd value never loses an event |
+| the start | `IafTelemetry.record_start(lang, ui_scale)` from the front end's first screen (`modern-iaf/menu/front_end.gd`), once per run | the graphics card and the screens read from Godot in Rust; the UI scale is the window's content scale (the sim has no UI scale setting) |
+| frame times (built) | `IafTelemetry.flight_begin(load_ms)`, `frame(ms)`, `flight_end(info)` from the sim's part of the flight (`modern-iaf/flight/sim_flight.gd`) | each frame's real time (`Time.get_ticks_usec`, not the sim's scaled `delta`) from the end of the loading, kept in a list in Rust; a frame after frames the node did not see (a pause) restarts the clock. At the end Rust computes the percentiles, the FPS, the phases, the stalls (frames over 250 ms) and the hangs (frames of 30 s or more); a frame across a suspend counts as 600 s, the schema's longest. The result is ejected, crash (the jet), pass or fail from the debrief record (training, a campaign day, a raid), else quit |
+| screens (built) | `IafTelemetry.screen(page)` from `front_end.gd` `show_page` when the page changes | counted in memory, recorded at the game's clean end (the extension's last stage) |
+| campaign (built) | `IafTelemetry.campaign(id, day, result)` from `modern-iaf/flight/campaign_day.gd` | day done or failed at the day's end, left when the flight ends before it; the prologue has no day and no event |
+| setup (built) | `SetupRun` (`collect.rs`) under the wizard's `IafSetup.sim_start` (`crates/iaf-godot/src/setup.rs`) and `iaf-sim` (`crates/iaf-setup/src/bin/iaf-sim.rs`) | no stamped source changed. A step's downloaded MB and speed come from its own log lines ("N MB to download", "downloaded X of Y MB, R MB/s"), its retries from its "retrying" lines; curl's own retries inside one download are not seen. `total_sec` runs from the run's start. `iaf-sim` records only when the game's Usage data answer is Send, in the game's user folder, never in a test run |
+| crashes (built) | the panic hook in `crates/iaf-godot/src/lib.rs` (`telemetry::on_panic`); `IafTelemetry.crash(kind, what, step)` from `Settings.crash` (`modern-iaf/sim_settings.gd`) and the watchdog (`shared/util/timed_log.gd`) | a panic's place only for a path in the repository, `\` as `/`; its backtrace's frames of the game's crates, each frame the schema refuses left out. The crash page sends its fixed reason (`collect::crash_reason`: shaders, loading_stopped, ground_data, flight_start, other), never its line. The running mark `running.json` {pid, start, alive, reported}: made when the folder opens, its sign of life once a minute in a flight and at each crash, removed at the clean end; at the next start a mark whose game no longer runs and reported no crash is an `unclean` crash, its minutes from the start to the last sign of life. While another game runs, its mark stays |
 | bridge | crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` (built) | `open(dir, version)`, `consent(group)` / `set_consent(group, send)`, `record(event)`, `preview()` for §4.3, `id()`, `delete_remote()` |
 | UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
 | the server | new files, backend/telemetry/worker.ts, schema.sql and schema/events.schema.json | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
@@ -621,8 +642,8 @@ by `site/src/build.py` like the others, linked in the footer of the site. Its te
 | 1 | **built** (9 Dec 2026): the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API route (`/api/summary`) and React app (§5.7); tested under a local `wrangler dev`. The deploy is the maintainer's (the README's steps) | 1 day |
 | 2 | built: the Rust module, the events checked against the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
 | 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
-| 4 | the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
-| 5 | crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
+| 4 | built: the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
+| 5 | built: crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
 | 6 | the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph | ½ day |
 
 About 9 to 10 working days in all, phases 1 and 2 side by side.
@@ -710,3 +731,4 @@ Still open:
 [^vite]: Vite, the build tool: https://vite.dev/
 [^wsa]: Cloudflare, Workers static assets: https://developers.cloudflare.com/workers/static-assets/
 [^recharts]: Recharts, a React chart library: https://recharts.org/
+[^sysinfo]: The `sysinfo` crate, system information for Rust (MIT): https://github.com/GuillaumeGomez/sysinfo
