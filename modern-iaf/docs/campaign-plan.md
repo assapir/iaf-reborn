@@ -485,7 +485,9 @@ Game logic is in Rust; Godot wires and draws.
   its campaign id). Every reader of a readable mission asks `Settings.readable_mission`. It holds:
   - `start`: the player's four-ship cold at its squadron's base (parking);
   - `route`: the tanker's track (when the package has a tanker), the push point (`rules.push_km` short), the target
-    steerpoint and home, at `rules.route_alt_m` and the planner's `cruise_kmh`, so the target is reached at the TOT;
+    steerpoint, the descent point 100 km short of the base (`DESCENT_KM`, inferred; a home leg flown at the landing
+    waypoint's 1,500 m used up an F-16I's reserve short of the base) and home, at `rules.route_alt_m` and the planner's
+    `cruise_kmh`, so the target is reached at the TOT;
   - `campaign`: every unit still standing in the target's area by its campaign id, each at its target's own
     `places` when the record gives them (an airbase's shelters), else `rules.spread_m` apart: the sites
     by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_radar`,
@@ -1719,8 +1721,12 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
    id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
    the package's other flights fly live once the package lead exists (§9.4 item 1).
-7. **The whole sortie in play:** the package from take-off through the tanker to the target and home, with the
-   time compression.
+7. **The whole sortie in play** (built 10 December 2026): the package from take-off through the tanker to the target
+   and home, with the time compression (x4, the C key). `modern-iaf/tests/test_campaign_sortie.gd` flies day 1 hands
+   off under a test's pilot (the player's jet flown by the AI lead's tree, docs/ai.md §8.7): the start and the taxi
+   from parking, the take-off, the tanker (the player's jet and each wingman on the boom), the push, the target's
+   sites on, the GBU-31s released in their LAR and hits, home, the landing and the stop, the day's results recorded.
+   The legs at their real lengths are checked in Rust first (`crates/iaf-ai/tests/lead.rs`, `refuel.rs`).
 8. **Tuning:** the resolver's numbers against the sources and play (the air defence's rates against §15.3); the
    length; the goals.
 9. **Later:** Syria 2025 and Gaza as data; the October 2024 attack and the June 2025 war as missions like the prologue

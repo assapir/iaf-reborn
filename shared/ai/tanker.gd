@@ -175,6 +175,7 @@ func frame(delta: float) -> void:
 	var fa = ai.get("flight_ai") if ai != null else null
 	if fa != null:
 		_ai_requests(ai, fa)
+		_piloted_request(fa)
 	var rx := _receivers(ai, delta)
 	_ai_doors(ai, rx)
 	var out: Dictionary = tk.step(delta, rx)
@@ -198,10 +199,11 @@ func frame(delta: float) -> void:
 func _shot_down() -> void:
 	var ai = host.get("ai")
 	var fa = ai.get("flight_ai") if ai != null else null
-	# Every AI jet sent to it, asked yet or not (a "Refuel" given this frame): no station, so it rejoins.
+	# Every jet sent to it (an AI wingman, asked yet or not: a "Refuel" given this frame; the player's jet under a
+	# test's pilot): no station, so it rejoins.
 	if fa != null:
 		for m in ai._ai_members:
-			if not m[1].player and bool(fa.state(int(m[0])).get("refuelling", false)):
+			if bool(fa.state(int(m[0])).get("refuelling", false)):
 				fa.set_refuel(int(m[0]), {})
 	_asked.clear()
 	contact_id = 0
@@ -229,6 +231,14 @@ func _ai_requests(ai, fa) -> void:
 		elif not on and _asked.has(n):
 			_asked.erase(n)
 			_events(tk.leave(n))
+
+
+## The player's jet under a test's pilot (IafAi.pilot; modern-iaf/tests/test_campaign_sortie.gd), once it has asked
+## by the radio as the player does: the tanker gives it its stations as an AI wingman's (`_ai_stations`).
+func _piloted_request(fa) -> void:
+	var n := _player_id()
+	if not _asked.has(n) and bool(fa.state(n).get("piloted", false)) and tk.receivers().has(n) and not tk.is_done(n):
+		_asked[n] = true
 
 
 ## Every receiver the tanker knows as it is now; those too far away leave (a done one once on its way).
@@ -343,20 +353,23 @@ func _events(events: Array, why := "") -> void:
 			host.radio.tanker_call(kind, name, id)
 
 
-## Each AI wingman sent to it: its station (IafAi.set_refuel); once every one sent is done (on the right wing), all
-## are let go together and rejoin the flight.
+## Each AI wingman sent to it (and the player's jet under a test's pilot): its station (IafAi.set_refuel); once every
+## one sent is done (on the right wing), all are let go together and rejoin the flight.
 func _ai_stations(ai, fa) -> void:
 	var all_done := not _asked.is_empty() and _asked.keys().all(func(n): return tk.is_done(n))
 	for n in _asked.keys():
 		var m = _member(n, ai)
-		if m == null:
+		var rc: Vector3 = (
+			host.receptacle() if n == _player_id() else (_receptacle_of(m[1]) if m != null else Vector3.INF)
+		)
+		if rc == Vector3.INF:
 			continue
 		if all_done:
 			fa.set_refuel(n, {})
 			_events(tk.leave(n))
 			_asked.erase(n)
 		else:
-			fa.set_refuel(n, tk.slot(n, _receptacle_of(m[1])))
+			fa.set_refuel(n, tk.slot(n, rc))
 
 
 ## The player's jet within JOIN_M of the tanker the first time: recorded (`joined`).

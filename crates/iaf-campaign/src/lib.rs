@@ -1244,7 +1244,12 @@ impl State {
         let mut tgt = wp(aim, ru.route_alt_m);
         tgt["target"] = json!(true);
         route.push(tgt);
-        // Home: the base, low for the join-up and the circuit (inferred).
+        // Back at the cruise height to the descent point (a home leg flown at the landing waypoint's height burned the
+        // reserve before the base: crates/iaf-ai/tests/lead.rs), then the base, low for the join-up and the circuit
+        // (inferred).
+        if dist > DESCENT_KM {
+            route.push(wp(lerp(DESCENT_KM / dist), ru.route_alt_m));
+        }
         let mut home = wp(base, 1500.0);
         home["land"] = json!(true);
         route.push(home);
@@ -1535,6 +1540,9 @@ pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
+/// A strike day's descent point short of the base on the way home (§9.3), km: the home leg is flown at the cruise
+/// height to it (inferred: 6 km of height over it at about 3°).
+const DESCENT_KM: f64 = 100.0;
 /// A network's search radar this far north of its S-300 battery, its post 1 km beyond and east (m; inferred, as free
 /// combat's layout: iaf_ai::free_combat NET_SIDE).
 const NET_NORTH_M: f64 = 3_000.0;

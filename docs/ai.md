@@ -843,6 +843,12 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     P-1221): the tac turn of 90°, the jet on the outside of the turn first at 70° of bank (`TAC_G` 2.9 g), the inside
     jet once the outside jet has flown the distance across between them (P-1221's "nose on"; inferred); the in-place turn of 180°, every jet at once; each mirrors the
     slots (the sides swap). `cargo test -p iaf-ai --test lead`.
+  - **The player's jet as the lead under a test's pilot** (`Flight::pilot`; a campaign day's whole sortie,
+    `modern-iaf/tests/test_campaign_sortie.gd`): the lead's tree flies it as the AI lead above (the start, the wait
+    for the wingmen's engines, the taxi, the take-off, the route, home at its landing waypoint, the landing). Its
+    take-off ends as an AI jet's, once TakeoffCL ends (`Flight::sense`); the player's own take-off ends at the
+    lift-off. Once the tanker gives it a station (the player's radio request; `Flight::set_refuel`) it flies the
+    tanker's stations as an AI wingman does (§25). `cargo test -p iaf-ai --test lead --test refuel`.
   - **Tests:** `cargo test -p iaf-ai --test four_ship ground_run` (the ground runs at Ramon and Nevatim: at the least
     30 m between jets on the ground, the tower's calls to #2–#4 in order and none to the player),
     `--test four_ship taxi_in_behind_a_stopped_lead` (the lead stops 240 s on its way in: the wingmen hold behind it,
@@ -2839,12 +2845,16 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   each in its number's order and hands it its station every frame (`Flight::set_refuel`, `Tanker::slot`): the left
   wing while it waits (observation), pre-contact, the contact position (moving there from pre-contact at 2.5 kt, research §4), the right
   wing once done. The jet flies the slot loop on the tanker as its leader, close, with the station's gains
-  (`Autopilot::precise`: the along-track gain 0.3 in place of 0.08, the throttle's gain ×6, the spring 0.4 in place
-  of 0.3; inferred: the formation's let a receiver lag 5 m and slide 2.4 m in the tanker's roll, out of the envelope).
+  (`Autopilot::precise`: the along-track gain 0.3 in place of 0.08, the throttle's gain ×6, the spring across 0.4 in
+  place of 0.3, up and down the formation's 0.3; inferred: the formation's across let a receiver lag 5 m and slide
+  2.4 m in the tanker's roll, out of the envelope, and 0.4 up and down set a jet with a strike load bobbing 5 m).
   Once every wingman sent is done, all are let go together and rejoin the flight. A jet that has come within 20 NM of the
-  tanker and flies 20 NM away again leaves its queue. Test: `crates/iaf-ai/tests/refuel.rs` (a 6-DoF Sufa from 2 km
-  behind to full, the contact
-  held into the tanker's turn), `modern-iaf/tests/test_air_refuel.gd` (the four-ship).
+  tanker and flies 20 NM away again leaves its queue. On its stations a jet pulls away from another only when their
+  closest approach comes within 20 m, until 26 m or no longer closing (`TANKER_AVOID_M`, inferred): the wing stations
+  are 29 m apart, and a jet crossing the flight to the left wing's queue meets the others' paths. Test:
+  `crates/iaf-ai/tests/refuel.rs` (a 6-DoF Sufa from 2 km behind to full, the contact held into the tanker's turn; a
+  four-ship from its fingertip, each to full, never nearer than 12 m), `modern-iaf/tests/test_air_refuel.gd` (the
+  four-ship).
 - **The recording** (`tanker.gd _record`): the boom operator's calls to the player's jet go into the flight's recording
   as `tanker` events (`call`: `cleared_precontact`, `cleared_contact`, `contact` with the tanks' room `room_kg`,
   `disconnect` with its reason `why` and the fuel given so far `kg`, `breakaway`, `complete`), with `joined` the first

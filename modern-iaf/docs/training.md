@@ -1493,7 +1493,8 @@ waiting for the player's engine. `cargo test -p iaf-tools --lib course` loads th
 items, then flies 4.1 and 4.2 end to end for each jet, at the game's ×4 time compression (run with `--fixed-fps 60`: the grades repeat only on a fixed frame time), under a test pilot: `IafAi.pilot` (`iaf_ai::Flight::pilot`) runs
 the AI wingman's tree on the player's jet, the same code that flies an AI #2, and its orders go to the player's
 autopilot, which moves the stick, the throttle, the gear and the brakes as the instructor's demonstration does. The
-player's rules stay (the lead waits for it, its slot is recorded) and the pilot says nothing. The run checks the
+player's rules stay (the lead waits for it, its slot is recorded) but the take-off's end, an AI jet's (TakeoffCL
+ended), and the pilot says nothing. The run checks the
 pairs take-off, the lead's whole plan said, the lesson's end (parked, the engine off, `flight_landed`) with a Pass,
 and the graded `formation_position` (and 4.1's `rejoin_time`) with the values flown (`-- --full`: the flights, about 25 minutes a jet, are left out of the default run,
 `tools/test.sh`'s).

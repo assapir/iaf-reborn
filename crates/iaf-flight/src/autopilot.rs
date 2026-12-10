@@ -261,10 +261,11 @@ const SLOT_ROLL: (f32, f32) = (4.0, 0.3);
 /// with this one 3.5 m).
 const SLOT_CLOSE_KP: f32 = 3.0;
 /// On a tanker's station ([`Autopilot::precise`]): the along-track gain (m/s per m), the throttle's gain, this many
-/// times [`SLOT_THR`]'s, and the spring's [`SLOT_W`] (inferred: with the formation's 0.08 a receiver lagged its
-/// station 5 m and crept 2 m past the contact position as it took fuel, and with its 0.3 it slid 2.4 m sideways in the
-/// tanker's roll into a turn: out of the boom's envelope; test iaf-ai refuel).
-const SLOT_PRECISE: (f64, f32, f64) = (0.3, 6.0, 0.4);
+/// times [`SLOT_THR`]'s, the spring's [`SLOT_W`] across, and up and down (inferred: with the formation's 0.08 a
+/// receiver lagged its station 5 m and crept 2 m past the contact position as it took fuel, and with its 0.3 across it
+/// slid 2.4 m sideways in the tanker's roll into a turn: out of the boom's envelope; 0.4 up and down set a jet with a
+/// strike load, 2,600 kg and its drag, bobbing 5 m, out of the envelope's elevation, test iaf-ai refuel, 2026-12-10).
+const SLOT_PRECISE: (f64, f32, f64, f64) = (0.3, 6.0, 0.4, 0.3);
 /// Close up ([`Autopilot::close`]), the slot loop rolls the leader's lift on by the leader's roll rate over this, s (the
 /// wingman's roll lag; inferred: without it, a wingman 12 m off the lead in its roll into a 45° bank turn fell 98 m
 /// out of its slot, with it 10 m).
@@ -3264,7 +3265,10 @@ impl Autopilot {
         let ec = eh * (SLOT_E_MAX / eh.length().max(SLOT_E_MAX)) + Vec3::UP * e[2].clamp(-SLOT_E_MAX, SLOT_E_MAX);
         let w = if self.precise { SLOT_PRECISE.2 } else { SLOT_W };
         let kd = 2.0 * SLOT_ZETA * w;
-        let lift = across(a_s + ec * (w * w) + de * kd + Vec3::UP * g);
+        let wv = if self.precise { SLOT_PRECISE.3 } else { w };
+        let kdv = 2.0 * SLOT_ZETA * wv;
+        let (ech, dvh) = (Vec3::new(ec[0], ec[1], 0.0), Vec3::new(de[0], de[1], 0.0));
+        let lift = across(a_s + ech * (w * w) + dvh * kd + Vec3::UP * (ec[2] * wv * wv + de[2] * kdv + g));
         let (mut y, mut x) = lift_stick(l, lift, None, self.close);
         // Along the path: the slot's speed and the overtake; the PI throttle.
         let (lo, hi) = SLOT_OVERTAKE;

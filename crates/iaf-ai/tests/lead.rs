@@ -31,8 +31,8 @@ fn jet(dir: &Path, pos: Vec3, speed: f64, airborne: bool) -> (Fm, Autopilot) {
     (Fm::start("F-16I", prm, env, st), Autopilot::new(Config::load(dir)))
 }
 
-/// Two jets and their flight; #1 the AI lead on its route, #2 `ai` (else the player's, flown here by its own slot
-/// loop as a stand-in for the student).
+/// Two jets and their flight; #1 the AI lead on its route (or the player's under a test's pilot), #2 `ai` (else the
+/// player's, flown here by its own slot loop as a stand-in for the student).
 struct Pair {
     jets: Vec<(Fm, Autopilot)>,
     flight: Flight,
@@ -49,7 +49,7 @@ impl Pair {
             }
             self.flight.step(self.t);
             for (i, (fm, ap)) in self.jets.iter_mut().enumerate() {
-                if self.flight.members[i].ai {
+                if self.flight.members[i].flown() {
                     apply(&self.flight.members[i].order, ap, fm);
                 }
                 let g = self.ground;
@@ -203,4 +203,168 @@ fn an_ai_lead_waits_for_the_players_engine() {
     assert_ne!(p.jets[0].1.mode(), MODE_TAKE_OFF, "the player's engine has run only 60 s");
     p.step(70.0);
     assert_eq!(p.jets[0].1.mode(), MODE_TAKE_OFF, "it taxis once the player's engine has run two minutes");
+}
+
+/// The player's jet as the lead under a test's pilot (a campaign day's whole sortie flown hands-off,
+/// modern-iaf/tests/test_campaign_sortie.gd): it starts on the flight's clearance, waits for its AI wingman's engine as
+/// an AI lead does, then taxies and takes off on its route.
+#[test]
+fn a_test_pilots_lead_starts_taxies_and_takes_off() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let ramon = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let r = Vec3::new(ramon.lineup[0] as f64, ramon.lineup[1] as f64, ramon.lineup[2] as f64);
+    let out = Waypoint { x: r[0], y: r[1] + 30_000.0, z: r[2] + 3000.0, t: 0.0, action: 0 };
+    let mut jets = vec![
+        jet(&dir, Vec3::new(r[0] - 300.0, r[1] - 300.0, r[2]), 0.0, false),
+        jet(&dir, Vec3::new(r[0] - 350.0, r[1] - 300.0, r[2]), 0.0, false),
+    ];
+    let mut flight = Flight::default();
+    for (i, (fm, ap)) in jets.iter_mut().enumerate() {
+        ap.bases = bases.clone();
+        ap.route = vec![out];
+        flight.add(i as u8 + 1, i == 1, fm, ap);
+    }
+    assert!(flight.pilot(1, true, &mut jets[0].1), "the test's pilot flies the player's jet");
+    let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
+    p.flight.start_up(0.0);
+    p.step(90.0);
+    assert!(p.jets[0].0.engine_on(), "the lead starts on the flight's clearance");
+    assert_ne!(p.jets[0].1.mode(), MODE_TAKE_OFF, "it waits for its wingman's engine");
+    let t0 = p.t;
+    while !p.jets[0].1.airborne && p.t - t0 < 900.0 {
+        p.step(1.0);
+    }
+    println!("the lead airborne {:.0} s after the clearance", p.t);
+    assert!(p.jets[0].1.airborne, "the lead takes off");
+}
+
+/// The player's jet as the lead under a test's pilot past its target (modern-iaf/tests/test_campaign_sortie.gd's last
+/// legs): over the target waypoint (action 5), then home to its landing waypoint (action 7) at Ramon, where it lands
+/// and stops, its AI wingman after it.
+#[test]
+fn a_test_pilots_lead_flies_home_and_lands() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let ramon = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let r = Vec3::new(ramon.lineup[0] as f64, ramon.lineup[1] as f64, ramon.lineup[2] as f64);
+    // 90 km north of Ramon at the campaign's cruise height, heading south: the target 30 km on, then home.
+    let z = r[2] + 7000.0;
+    let route = vec![
+        Waypoint { x: r[0], y: r[1] + 60_000.0, z, t: 0.0, action: 5 },
+        Waypoint { x: r[0], y: r[1], z: r[2] + 1500.0, t: 0.0, action: 7 },
+    ];
+    let mut jets = vec![
+        jet(&dir, Vec3::new(r[0], r[1] + 90_000.0, z), 220.0, true),
+        jet(&dir, Vec3::new(r[0] + 1500.0, r[1] + 90_500.0, z), 220.0, true),
+    ];
+    let mut flight = Flight::default();
+    for (i, (fm, ap)) in jets.iter_mut().enumerate() {
+        ap.bases = bases.clone();
+        ap.route = route.clone();
+        flight.add(i as u8 + 1, i == 1, fm, ap);
+    }
+    assert!(flight.pilot(1, true, &mut jets[0].1));
+    let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
+    let stopped = |p: &Pair, i: usize| {
+        let s = p.jets[i].0.state();
+        let v = s.velocity;
+        s.on_ground && (v[0] * v[0] + v[1] * v[1]).sqrt() < 1.5
+    };
+    let mut landed = [None, None];
+    while p.t < 2400.0 && !(landed[0].is_some() && landed[1].is_some()) {
+        p.step(5.0);
+        for (i, l) in landed.iter_mut().enumerate() {
+            if l.is_none() && p.jets[i].0.state().on_ground {
+                *l = Some(p.t);
+            }
+        }
+        if (p.t as i64) % 300 == 0 {
+            let v = p.jets[0].0.ap_view();
+            println!(
+                "{:.0} s: #1 {} mode {} at {:.0} m, {:.0} km from Ramon",
+                p.t,
+                p.jets[0].1.stage(),
+                p.jets[0].1.mode(),
+                v.pos[2],
+                (v.pos - r).length() / 1000.0
+            );
+        }
+    }
+    println!("landed at {landed:?} s");
+    assert!(landed.iter().all(Option::is_some), "both jets land: {landed:?}");
+    p.step(120.0);
+    for (i, (fm, _)) in p.jets.iter().enumerate() {
+        let d = (fm.ap_view().pos - r).length();
+        assert!(d < 5000.0, "#{} at Ramon: {d:.0} m", i + 1);
+    }
+    let t0 = p.t;
+    while !stopped(&p, 0) && p.t - t0 < 600.0 {
+        p.step(1.0);
+    }
+    assert!(stopped(&p, 0), "the lead stops");
+}
+
+/// A campaign strike day's legs at their real lengths (Epic Fury day 1: Ramon to Kermanshah, about 1,220 km; the tanker
+/// 650 km out, the push 60 km short, home over the descent point; modern-iaf/data/campaigns/epic_fury.json `rules`,
+/// iaf_campaign `DESCENT_KM`), flown by the player's jet as
+/// the lead under a test's pilot and an AI wingman over flat ground at the cruise height: neither turns home on its
+/// fuel before the target (refuelled to full at the tanker), and both land at Ramon with fuel left.
+#[test]
+fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let ramon = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let r = Vec3::new(ramon.lineup[0] as f64, ramon.lineup[1] as f64, ramon.lineup[2] as f64);
+    let (z, v) = (r[2] + 7600.0, 550.0 / 3.6);
+    let at = |km: f64, z: f64, action: i32| Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t: km * 1000.0 / v, action };
+    // (Home over the descent point 100 km short of the base, iaf_campaign `DESCENT_KM`.)
+    let home = Waypoint { t: 2440e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
+    let route =
+        vec![at(650.0, z, 0), at(1160.0, z, 0), at(1220.0, z, 5), Waypoint { t: 2340e3 / v, ..at(100.0, z, 0) }, home];
+    let mut jets = vec![
+        jet(&dir, Vec3::new(r[0], r[1] + 30_000.0, z), v, true),
+        jet(&dir, Vec3::new(r[0] + 1500.0, r[1] + 29_500.0, z), v, true),
+    ];
+    let mut flight = Flight::default();
+    for (i, (fm, ap)) in jets.iter_mut().enumerate() {
+        ap.bases = bases.clone();
+        ap.route = route.clone();
+        // The take-off and the climb's fuel.
+        fm.set_fuel(fm.fuel_capacity_kg() - 600.0);
+        flight.add(i as u8 + 1, i == 1, fm, ap);
+    }
+    assert!(flight.pilot(1, true, &mut jets[0].1));
+    let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
+    let (mut refuelled, mut landed) = (false, [None, None]);
+    while p.t < 6.0 * 3600.0 && !(landed[0].is_some() && landed[1].is_some()) {
+        p.step(10.0);
+        if !refuelled && p.jets[0].0.ap_view().pos[1] > r[1] + 650_000.0 {
+            refuelled = true;
+            for (i, (fm, _)) in p.jets.iter_mut().enumerate() {
+                println!("{:.0} s: #{} at the tanker with {:.0} kg", p.t, i + 1, fm.state().fuel_kg);
+                fm.set_fuel(fm.fuel_capacity_kg());
+            }
+        }
+        for (i, m) in p.flight.members.iter().enumerate() {
+            // (The lead's route: a wingman flies its slot.)
+            let past = p.jets[0].1.wp_index > 2;
+            assert!(
+                past || (m.mode != iaf_flight::autopilot::MODE_GO_HOME && !m.rtb),
+                "#{} home before the target at {:.0} s ({:.0} kg)",
+                i + 1,
+                p.t,
+                m.fuel_kg
+            );
+            if landed[i].is_none() && p.jets[i].0.state().on_ground {
+                landed[i] = Some((p.t, p.jets[i].0.state().fuel_kg));
+            }
+        }
+    }
+    println!("landed (s, kg): {landed:?}");
+    assert!(landed.iter().all(|l| l.is_some_and(|l| l.1 > 0.0)), "both land with fuel: {landed:?}");
+    for (i, (fm, _)) in p.jets.iter().enumerate() {
+        let d = (fm.ap_view().pos - r).length();
+        assert!(d < 5000.0, "#{} at Ramon: {d:.0} m", i + 1);
+    }
 }

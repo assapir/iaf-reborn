@@ -183,6 +183,9 @@ The tanker is an addressee on the radio menu's first page only while the flight 
 The player's wingmen: the wingmen's command **Refuel** sends the AI wingmen addressed to the tanker; each asks in
 turn, waits on the tanker's left wing (the observation position), refuels, then waits on the right wing until the
 last one is done, and rejoins the lead.
+The player's jet under a test's pilot (`IafAi.pilot`; `modern-iaf/tests/test_campaign_sortie.gd`) asks by the
+player's radio call and is then given its stations as an AI wingman is (`shared/ai/tanker.gd`); it is let go with
+them.
 
 ### 8.4 The calls' words
 

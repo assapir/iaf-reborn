@@ -506,13 +506,15 @@ impl IafAi {
     /// fuel_kg, bingo_kg, released (sent home), rtb (it wants to go home: the flight's landing sequence too), hold (it
     /// waits on the ground: taxiing in behind a jet, a pair's lead for its wingman), strike (its attack's phase: "",
     /// wait, run, egress), profile (its run: level, dive, pop), low (the flight flies low, docs/ai.md §20), refuelling
-    /// (sent to the tanker), station (an enemy jet's: its CAP's centre, scene position); empty for an unknown number.
+    /// (sent to the tanker), station (an enemy jet's: its CAP's centre, scene position), piloted (the player's jet under a
+    /// test's pilot, `pilot`); empty for an unknown number.
     #[func]
     fn state(&self, number: i64) -> VarDictionary {
         let mut d = VarDictionary::new();
         let Some(m) = self.flight.member(number.clamp(0, 255) as u8) else { return d };
         d.set("role", if m.number == self.flight.lead() { "lead" } else { "wingman" });
         d.set("refuelling", m.refuelling);
+        d.set("piloted", m.piloted);
         if let Some((_, jet, _)) = self.jets.iter().find(|j| j.0 == m.number) {
             d.set("stage", &jet.bind().ap_stage());
         }

@@ -147,8 +147,10 @@ pub fn wingman() -> Node<Member> {
     ])
 }
 
-/// An AI flight lead (after a promotion, or the lead of the player's flight: a lesson's `start.seat`): the route (mode 7), then home (mode 8) at its landing waypoint, on an RTB
-/// or below the reserve; a threat on it is answered as a wingman's; an attack it has (strike.rs) before the route.
+/// An AI flight lead (after a promotion, or the lead of the player's flight: a lesson's `start.seat`; or the player's
+/// jet as the lead under a test's pilot): the route (mode 7), then home (mode 8) at its landing waypoint, on an RTB
+/// or below the reserve; a threat on it is answered as a wingman's; the tanker's station once given one; an attack it
+/// has (strike.rs) before the route.
 pub fn lead() -> Node<Member> {
     Sel(vec![
         Seq(vec![Cond(|m| !m.alive), Act(idle)]),
@@ -168,6 +170,8 @@ pub fn lead() -> Node<Member> {
         ]),
         Seq(vec![Cond(|m| m.mode == MODE_TAKE_OFF && !m.airborne), Act(idle)]),
         Act(fuel_calls),
+        // On the tanker's station (the player's jet under a test's pilot, `Flight::set_refuel`): the slot loop on it.
+        Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(|m| set_mode(m, MODE_SLOT))]),
         Seq(vec![Cond(|m| m.rtb || m.fuel_kg <= RESERVE_KG || m.wp_action == 7), Act(|m| set_mode(m, MODE_GO_HOME))]),
         Seq(vec![Cond(strike::striking), Act(strike::fly)]),
         // A tactical turn ([`crate::flight::LeadStep::Turn`]): its steer, then the route again.

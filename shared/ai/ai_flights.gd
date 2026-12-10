@@ -752,11 +752,26 @@ func flight_low(agl_m: float) -> bool:
 	return true
 
 
+## The player's jet is flown by a test's pilot (IafAi.pilot).
+func _piloted() -> bool:
+	for m in _ai_members:
+		if m[1].player:
+			return bool(flight_ai.state(m[0]).get("piloted", false))
+	return false
+
+
 ## IafAi's frame, after every jet's steps of the frame (its orders go to the next frame's ap_step): who is alive
 ## (the player while in the jet), the player's steerpoint (a promoted lead flies on from it), the orders, the calls.
 func _step_flight_ai(now: float) -> void:
 	if host.get("cockpit") != null and host.flight != null:
-		host.flight.ap_set_waypoint_index(host.cockpit.current_waypoint)
+		if _piloted() and host.get("autopilot") != null:
+			# The player's jet under a test's pilot (IafAi.pilot) flies its route as an AI lead: the steerpoint follows
+			# its autopilot (the cockpit's own sequencing waits over an action-5 waypoint outside NAV).
+			var i: int = host.flight.ap_waypoint_index()
+			if i != host.cockpit.current_waypoint and i < host.route.size():
+				host.autopilot.set_waypoint(i)
+		else:
+			host.flight.ap_set_waypoint_index(host.cockpit.current_waypoint)
 	for m in _ai_members:
 		var ent: Dictionary = m[1]
 		var alive: bool = int(ent.state) < 3 and not (ent.player and host.ejected)

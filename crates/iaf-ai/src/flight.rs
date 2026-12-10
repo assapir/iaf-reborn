@@ -62,6 +62,11 @@ const ACC_S: f64 = 0.3;
 /// at the join-up, pulled on and scattered the flight 500 m, test_four_ship, 2026-11-22).
 const AVOID_CLEAR_M: f64 = 100.0;
 const AVOID_SLOT_CLEAR_M: f64 = 70.0;
+/// On a tanker's stations ([`Flight::set_refuel`]): a jet pulls away from another whose closest approach comes nearer
+/// than the first, m, until it is past the second or no longer closing; the wing stations are 29 m apart (tanker.rs
+/// `WING_STEP`), so a jet held on its station never pulls (inferred: with none, a four-ship's #3 crossed #2's path to
+/// the left wing's queue and the two met, test_campaign_sortie, 2026-12-10).
+const TANKER_AVOID_M: (f64, f64) = (20.0, 26.0);
 /// On a tanker's station ([`Flight::set_refuel`]) the slot loop takes the station's gains within this, m (inferred).
 const PRECISE_M: f64 = 100.0;
 /// A slot is reached (the transit's end; "in position") within this, m.
@@ -358,8 +363,9 @@ pub struct Member {
     pub number: u8,
     /// Flown by the AI; false: the player.
     pub ai: bool,
-    /// The player's jet flown by the wingman's tree all the same, a test's pilot ([`Flight::pilot`]): every rule for
-    /// the player stays (`ai` false), and its calls are not said.
+    /// The player's jet flown by the wingman's tree all the same (the lead's as the lead), a test's pilot
+    /// ([`Flight::pilot`]): every rule for the player stays (`ai` false) but its take-off's end, an AI jet's (TakeoffCL
+    /// ended, [`Flight::sense`]), and its calls are not said.
     pub piloted: bool,
     pub alive: bool,
     pub skill: Skill,
@@ -465,7 +471,7 @@ pub struct Member {
     engine_since: Option<f64>,
     /// An AI lead on the ground: another jet of the flight has not run its engine [`TAXI_AFTER_S`] yet.
     pub(crate) flight_wait: bool,
-    /// An AI lead with the player in its flight.
+    /// An AI lead with the player in its flight, or the player's jet as the lead under a test's pilot.
     pub(crate) leads_player: bool,
     /// The bandits its radar holds this decision ([`radar_holds`]), and the jammers beyond their burn-through it sees
     /// as strobes (in its cone and reach and in sight).
@@ -1316,8 +1322,9 @@ impl Flight {
         m.mode = ap.mode();
         m.phase = ap.phase();
         m.to_go = ap.to_go(m.v.pos);
-        // An AI jet: TakeoffCL ended (or it started in the air); the player: off the ground once.
-        m.airborne = if m.ai { ap.airborne || m.airborne && !m.v.on_ground } else { m.airborne || !m.v.on_ground };
+        // An AI jet (and the player's under a test's pilot, whose tree must not cut its TakeoffCL at the lift-off): the
+        // TakeoffCL ended (or it started in the air); the player: off the ground once.
+        m.airborne = if m.flown() { ap.airborne || m.airborne && !m.v.on_ground } else { m.airborne || !m.v.on_ground };
         m.landed = ap.landed;
         m.engine_on = fm.engine_on();
         m.engine_since = if m.engine_on { m.engine_since.or(Some(now)) } else { None };
@@ -1494,8 +1501,11 @@ impl Flight {
     /// Jet `n`'s station on the tanker this frame (the tanker as its leader, its slot on it; tanker.rs `slot`), set
     /// by the host each frame while the jet is [`Member::refuelling`]; None: the tanker is through with it (done, or
     /// gone): the jet rejoins its slot in the flight.
+    /// The player's jet under a test's pilot asks the tanker by the radio as the player does (tanker.gd): the station
+    /// the host gives it starts its refuelling.
     pub fn set_refuel(&mut self, n: u8, station: Option<(Leader, [f32; 3])>) {
         let Some(m) = self.members.iter_mut().find(|m| m.number == n) else { return };
+        m.refuelling |= m.piloted && station.is_some();
         if station.is_none() && m.refuelling {
             (m.refuelling, m.transit, m.report) = (false, true, true);
             // Refuelled: its fuel's RTB and joker / bingo calls are over (an RTB the lead ordered stays while the fuel
@@ -1738,9 +1748,10 @@ impl Flight {
             m.order.formation = slotted && i == lead_i;
         }
         let tac = self.tac_step(now);
-        // An AI lead with the player in its flight starts, taxies and takes off with it: it taxies once every other
-        // jet has run its engine [`TAXI_AFTER_S`] (any other AI lead stays on the ground as before).
-        let led_player = self.members[self.lead].ai && self.members.iter().any(|m| !m.ai);
+        // An AI lead with the player in its flight (or the player's jet under a test's pilot as the lead) starts,
+        // taxies and takes off with it: it taxies once every other jet has run its engine [`TAXI_AFTER_S`] (any other
+        // AI lead stays on the ground as before).
+        let led_player = self.members[self.lead].flown() && self.members.iter().any(|m| !m.ai);
         let lead_i = self.lead;
         let waiting = (self.members.iter().enumerate()).any(|(i, m)| {
             i != lead_i
@@ -2005,16 +2016,16 @@ impl Flight {
             let m = &mut self.members[i];
             let in_slot = m.mode == MODE_SLOT && !m.transit && m.slot_error < IN_POSITION_M * k as f32;
             m.avoiding = a.is_some_and(|(miss, _, closing)| {
-                if !m.avoiding {
+                if m.refuelling && m.refuel.is_some() {
+                    // On the tanker the stations keep the jets apart (tanker.rs), some 30 m: only a jet on its way to
+                    // its station across another's path pulls away ([`TANKER_AVOID_M`]).
+                    miss < if m.avoiding { TANKER_AVOID_M.1 } else { TANKER_AVOID_M.0 } && closing
+                } else if !m.avoiding {
                     miss < AVOID_M * kg
                 } else {
                     miss < AVOID_CLEAR_M * kg && (closing || miss < AVOID_SLOT_CLEAR_M * kg || !in_slot)
                 }
             });
-            // On the tanker the stations keep the jets apart (tanker.rs): no pull-away from one another there.
-            if m.refuelling && m.refuel.is_some() {
-                m.avoiding = false;
-            }
             m.order.avoid = a.filter(|_| m.avoiding).map(|(_, away, _)| away);
             let ahead = (0..i).rev().map(|j| &self.members[j]).find(|a| a.alive).map(leader_of);
             let m = &mut self.members[i];

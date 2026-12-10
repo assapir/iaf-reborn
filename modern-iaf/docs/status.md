@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **A campaign day's whole sortie (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §17 phase 7):** a strike day flies from the parking at Ramon through the
+  tanker to the target and home at x4: the player's jet and each wingman refuel, the target's sites come on, the
+  GBU-31s hit, the flight lands, and the day's results are recorded. The home leg is flown at the cruise height to a
+  descent point 100 km short of the base. Checked by `crates/iaf-ai/tests/lead.rs`, `crates/iaf-ai/tests/refuel.rs`
+  and `modern-iaf/tests/test_campaign_sortie.gd` (about 40 minutes: `tools/test.sh` gives it 3,600 s).
 - **Iranian airbases as campaign targets (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §3, §9.4 items 5 and 8, §17 phase 5):** Epic Fury's `airbases` set: the hardened
   aircraft shelters (דת"קים) of Mehrabad, Isfahan, Tabriz and Nojeh (Hamadan), four a base, each at its own place
