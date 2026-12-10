@@ -4,7 +4,7 @@
 # (consent_modal) the same; Settings → General's five rows (Usage data, Crash reports, Show what is sent, Delete my
 # data, Privacy) in English and Hebrew; Show what is sent shows the spool's JSON and the install id; Delete my data
 # asks, then makes a new id. Each place's Privacy holds the privacy page in the game's language (checked by its URL,
-# never pressed: that opens the browser). Nothing is sent: no endpoint is set.
+# never pressed: that opens the browser). Nothing is sent: a test run never sends.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_telemetry.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"

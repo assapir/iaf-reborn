@@ -3,8 +3,8 @@
 //!
 //! Everything lives in one folder the caller names (the game: `user://telemetry`): `state.json` (the answers, the id
 //! and its month, the last batch sent) and `spool.jsonl` (one event per line). Events are kept while a group is
-//! unanswered, dropped once it is "Don't send", and sent once it is "Send". Nothing is sent without an endpoint
-//! (`endpoint`) or in a test run (`may_send`).
+//! unanswered, dropped once it is "Don't send", and sent once it is "Send". Nothing is sent in a test run
+//! (`may_send`) or with an empty `IAF_TELEMETRY_URL` (`endpoint`).
 
 pub mod collect;
 pub mod events;
@@ -101,12 +101,16 @@ fn new_id() -> String {
     format!("{}-{}-{}-{}-{}", &h[0..8], &h[8..12], &h[12..16], &h[16..20], &h[20..32])
 }
 
-/// The server's address: `IAF_TELEMETRY_URL` at run time, else the one the build was given, else none (nothing is
-/// sent).
+/// The project's server (§5).
+pub const SERVER: &str = "https://t.moderniaf.fly";
+
+/// The server's address: `IAF_TELEMETRY_URL` at run time, else the one the build was given, else SERVER. An empty
+/// `IAF_TELEMETRY_URL` (at run time or build time) means none: nothing is sent.
 pub fn endpoint() -> Option<String> {
     std::env::var("IAF_TELEMETRY_URL")
         .ok()
         .or(option_env!("IAF_TELEMETRY_URL").map(str::to_owned))
+        .or(Some(SERVER.to_owned()))
         .filter(|u| !u.trim().is_empty())
 }
 
@@ -585,6 +589,13 @@ mod tests {
         assert_eq!(channel_of("1.0.0"), "release");
         let id = new_id();
         assert_eq!((id.len(), &id[14..15]), (36, "4"));
+    }
+
+    #[test]
+    fn endpoint_defaults_to_the_server() {
+        if std::env::var_os("IAF_TELEMETRY_URL").is_none() && option_env!("IAF_TELEMETRY_URL").is_none() {
+            assert_eq!(endpoint().as_deref(), Some(SERVER));
+        }
     }
 
     #[test]

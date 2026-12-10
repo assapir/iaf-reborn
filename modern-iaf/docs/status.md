@@ -9,13 +9,16 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`schema/events.schema.json`, shared with the game), keeps no IP, folds raw events into daily counts after 90 days
   (crashes 180), and serves the A175 dashboard (React, Recharts) and its API behind Cloudflare Access. Tested locally
   under `wrangler dev` (CI job `telemetry`). Live at `https://t.moderniaf.fly` since 9 Dec 2026: `/v1/batch` and
-  `/v1/delete` take requests; `/dashboard` and `/api` answer 403 to every request. Open: the Access application and its
-  team name and AUD in `wrangler.toml` (the maintainer's clicks, the README's step 3), which open the dashboard to the
-  owner's login.
+  `/v1/delete` take requests; `/dashboard` and `/api` answer 403 to every request. Open: two steps the maintainer
+  does by hand in the Cloudflare dashboard, since the API token on hand reaches no zone or account. One is the Access
+  application, with its team name and AUD in `wrangler.toml` (the README's step 3), which opens the dashboard to the
+  owner's login. The other is the `privacy.moderniaf.fly` record and redirect (step 6); `https://moderniaf.fly/privacy/`
+  itself is up.
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
   the first Send, renewed after 13 months, new after Delete my data) and the spool of events, and sends it with `curl`
-  from one background thread. It sends nothing without an endpoint (`IAF_TELEMETRY_URL`), in test runs, or before a
+  from one background thread to `https://t.moderniaf.fly` (on since 10 Dec 2026, every build;
+  `IAF_TELEMETRY_URL` names another server, an empty one turns it off). It sends nothing in test runs or before a
   Send; an event the schema refuses is never spooled. `IafTelemetry` in the extension. The events (phase 4): the
   start (the computer read in Rust with `sysinfo`, the graphics card and screens from Godot), each flight (frame
   times, FPS, phases, the settings snapshot), the screens, a campaign day, setup's start, steps and run (the wizard and

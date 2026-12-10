@@ -1,4 +1,4 @@
-# Modern IAF: telemetry plan (decided 7 December 2026; being built)
+# Modern IAF: telemetry plan (decided 7 December 2026; built and on since 10 December 2026)
 
 **Terms:** telemetry = facts about the game's use and health that the game sends to the project's server; event =
 one record in it (one flight, one crash); install id = a random number that groups one install's events; opt-out =
@@ -9,7 +9,8 @@ This page is the plan for the user's request of 7 December 2026: "lets plan opt-
 of 9 December 2026 ("finish all telemetry"). Built: the server (phase 1, §5), the game's Rust module (phase 2, §6), the
 events (phase 4, §2.2–§2.6), crashes (phase 5, §2.7), the first-run question, the Settings rows and Show what is
 sent with a Privacy link on each (phase 3, §4; approved by the user on 9 December 2026), and the privacy page with the
-READMEs' disclosure (phase 6, §7). The user decided on 7 December 2026:
+READMEs' disclosure (phase 6, §7). Since 10 December 2026 ("ok so finish all") every build sends to
+`https://t.moderniaf.fly` once the player answered Send (§8). The user decided on 7 December 2026:
 
 1. **Consent.** Every player is asked once, on the first run, and can opt out later in the general Settings (§3.5, §4).
 2. **Crash reports.** One setting.
@@ -22,7 +23,7 @@ READMEs' disclosure (phase 6, §7). The user decided on 7 December 2026:
    of each download bundle disclose telemetry fully (§4.6, §7.2).
 
 §3 is the legal reasoning behind the first decision, §10 what is still open. Research date: 2026-12-07. This is
-research, not legal advice: §3 names the points a lawyer should check. Phase 1, the server, is built (§8).
+research, not legal advice: §3 names the points a lawyer should check. Every phase is built (§8).
 
 ## 1. What telemetry would answer
 
@@ -563,7 +564,7 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | part | where | what |
 |---|---|---|
 | events and spool | the crate crates/iaf-telemetry (built) | every event checked against the JSON Schema of §5.8 before it is spooled; the two answers, the install id and its 13-month renewal in `state.json`; the spool `spool.jsonl`, capped at 256 KB (oldest dropped); both in the telemetry folder of the user folder (`<user>/telemetry`). Its own crate, not iaf-tools: a change to iaf-tools' lib.rs would re-run every setup step (the stamps). |
-| sending | the same crate (built) | one background thread started once per run, only when an endpoint is set (`IAF_TELEMETRY_URL` at run time or at build time) and the run is not a test run (`IAF_DEFAULT_SETTINGS=1`, `CI`, `--headless`, `--mission`): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
+| sending | the same crate (built) | one background thread started once per run, to `https://t.moderniaf.fly` (`SERVER`; `IAF_TELEMETRY_URL` at run time or at build time names another server, and an empty one turns sending off), when the run is not a test run (`IAF_DEFAULT_SETTINGS=1`, `CI`, `--headless`, `--mission`): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
 | HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). It runs with `-q` (no `.curlrc`) and no console window; the request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
 | the events (built) | `crates/iaf-telemetry/src/system.rs` (the computer, the start events), `collect.rs` (the flight, the settings, the screens, the campaign, setup, crashes) | each builder fits its fields to the schema: a value that cannot fit is left out, or the event is not made, so one odd value never loses an event |
 | the start | `IafTelemetry.record_start(lang, ui_scale)` from the front end's first screen (`modern-iaf/menu/front_end.gd`), once per run | the graphics card and the screens read from Godot in Rust; the UI scale is the window's content scale (the sim has no UI scale setting) |
@@ -653,6 +654,7 @@ the maintainer (the server README's step 6). Its text (English; the Hebrew page 
 | 4 | built: the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
 | 5 | built: crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
 | 6 | built: the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph (Settings, General) | ½ day |
+| 7 | **on** (10 Dec 2026): every build (the release bundles, a checkout's `./start-modern-iaf`) sends to `https://t.moderniaf.fly`, the crate's default server; only after the player's Send, never in a test run | — |
 
 About 9 to 10 working days in all, phases 1 and 2 side by side.
 

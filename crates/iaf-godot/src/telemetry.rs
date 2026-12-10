@@ -100,7 +100,7 @@ pub struct IafTelemetry {}
 #[godot_api]
 impl IafTelemetry {
     /// Opens the telemetry folder `dir` (absolute) for the game of version `version` (Settings.version()) and
-    /// starts the sender when the run may send (iaf_telemetry::may_send) and an endpoint is set. True when it sends.
+    /// starts the sender when the run may send (iaf_telemetry::may_send) unless `IAF_TELEMETRY_URL` is empty. True when it sends.
     #[func]
     fn open(dir: GString, version: GString) -> bool {
         let t = Telemetry::new(dir.to_string(), env!("IAF_GIT_COMMIT"), &version.to_string());

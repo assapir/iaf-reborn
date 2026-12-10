@@ -1,5 +1,5 @@
 # Telemetry's events (modern-iaf/docs/telemetry-plan.md §2), on a scratch telemetry folder with both answers Send (a
-# test run opens none of its own, and nothing is sent: no endpoint): the start event with the computer's facts; a
+# test run opens none of its own, and nothing is sent: a test run): the start event with the computer's facts; a
 # flight (mission 2012) flown a few frames and ended, its event with the frame times, the jet and the settings
 # snapshot; a campaign day left; the crash page's and the watchdog's crashes, the crash page's line never in them.
 # Each event passed the schema, or it would not be in the spool.

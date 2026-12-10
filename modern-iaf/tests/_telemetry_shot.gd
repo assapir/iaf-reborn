@@ -1,5 +1,5 @@
 # Real-render pictures of telemetry's screens (modern-iaf/docs/telemetry-plan.md §4), English and Hebrew, on a scratch
-# telemetry folder (nothing of the player's read or written; no endpoint, nothing sent):
+# telemetry folder (nothing of the player's read or written; a test run, nothing sent):
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=/tmp/tel SHOT_PART=setup -- --log-file /tmp/tel.log \
 #     --path modern-iaf --resolution 1100x720 -s ../modern-iaf/tests/_telemetry_shot.gd
 #   the same with SHOT_PART=game and --resolution 1920x1080 for the front end's.

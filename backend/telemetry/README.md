@@ -30,8 +30,10 @@ A change to `schema/` is a change to the game's side too: the game's Rust types 
 ## The live server
 
 The Worker runs at `https://t.moderniaf.fly` on D1 database `moderniaf-telemetry` (its id in `wrangler.toml`).
-`/v1/batch` and `/v1/delete` take requests. `/dashboard` and `/api` answer 403 to every request until the Access
-application's team name and AUD tag are in `wrangler.toml` (step 3); then they open only to the maintainer's login.
+`/v1/batch` and `/v1/delete` take requests, and every game build sends there after the player's Send (since 10 Dec
+2026). `/dashboard` and `/api` answer 403 to every request until the Access application's team name and AUD tag are
+in `wrangler.toml` (step 3); then they open only to the maintainer's login. Steps 3 and 6 are the maintainer's
+clicks in the Cloudflare dashboard: they are not done yet.
 
 ## Deploy (the maintainer, by hand)
 
