@@ -987,11 +987,16 @@ cells are all in GLO-30.
 **The roads** of the target areas (`ROAD_AREAS`: Tabriz, the west, Tehran to Isfahan) are cut from both extracts
 into `roads/<area>/`, a road layer each in the theatre's road frame (the blocks of `israel/roads`), drawn by Roads
 Detailed beside the theatre's (`IafRoads.add_dir`). A block on the edge of two areas is in both layers, each with its
-part of the roads; the game merges the parts when it reads the block. Each area's main roads (`main.bin`, motorway to
-secondary) are merged into the theatre's when the game opens the road layer (`ground_roads.gd` `open()`), so the
-convoys' routes and the road queries up to secondary find them, with Roads Detailed off too ([../../docs/scenery.md](../../docs/scenery.md)
-§6.3). The roads end at an area's edge (`roads::clip` keeps a way's points inside the box), so a route from one area
-into the next (the west and Tehran meet at 50° E) finds no road across the edge and its convoy drives across country.
+part of the roads; the game merges the parts when it reads the block. An area's blocks end at its edge (`roads::clip`
+keeps a way's points inside the box). The main roads (motorway to secondary) are one layer of their own,
+`roads/main/main.bin` (`iran::MAIN_ROADS`), cut from both extracts over 45–52° E × 32–39° N: the three areas and the
+ground between them, so a way crossing an area's edge (the west and Tehran meet at 50° E) is whole, and Tabriz is
+joined to the west. It is merged into the theatre's main roads when the game opens the road layer (`ground_roads.gd`
+`open()`), so the convoys' routes and the road queries up to secondary find them, with Roads Detailed off too
+([../../docs/scenery.md](../../docs/scenery.md) §6.3). It has its own stamp (`main_roads_stamp`): a tree built before it
+gets only this layer, from the extracts in `assets/source/roads` (fetched only when missing), and the areas' own
+`main.bin` of that time are removed. Check: `cargo test -p iaf-tools --lib sim_terrain::iran::tests::the_main_roads_join_the_areas`
+(Hamadan to Tehran across 50° E, Tabriz to Hamadan; skipped without the layer).
 
 ### 18.3 In the game
 

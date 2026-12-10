@@ -739,12 +739,12 @@ frame switch; today's theatre is not built again. The scale is 2–4 % too large
   Microsoft in the target towns; city lights at night. The showcase's town shots over Tuyserkan and Hamadan are
   taken at the shot's place.
 - **Its water and main roads** (10 December 2026, [terrain.md](terrain.md) §18.2, §18.6): the Caspian, Lake Urmia and
-  the other lakes and reservoirs are water in the map's own surface types, made from its heights; the target areas'
-  main roads answer the convoys' routes and the road queries.
+  the other lakes and reservoirs are water in the map's own surface types, made from its heights; its main roads, whole
+  across the target areas and the ground between them, answer the convoys' routes and the road queries.
 - **True heading** (built 10 December 2026): every heading and bearing shown or spoken reads true, and the sun
   and the moon stand at the camera's place ([terrain.md](terrain.md) §17, §18.3).
 - **Still open:** the origin re-base (positions 32-bit about the flight's start); the moving map and the briefing map
-  east of the theatre; roads between the target areas.
+  east of the theatre.
 
 ## 11. The screens
 

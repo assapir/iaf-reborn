@@ -321,6 +321,8 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
             to_engine: &sim_bases::utm36n,
             open: &open,
             made,
+            main: true,
+            blocks: true,
         };
         s.roads = Some(roads::make(&t, &pbfs, pr, cancel)?);
     }

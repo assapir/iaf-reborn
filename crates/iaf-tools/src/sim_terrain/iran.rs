@@ -11,7 +11,8 @@
 //! level-6 node edges, so a node is either inside today's theatre (not built) or outside it.
 //!
 //! OpenStreetMap's roads over the target areas go into `roads/<area>/` in today's road frame (the blocks of
-//! `converted/terrain/israel/roads`), read beside it by `IafRoads.add_dir`.
+//! `converted/terrain/israel/roads`), read beside it by `IafRoads.add_dir`; their main roads, whole across the areas'
+//! edges and the ground between them, into `roads/main/` (`main.bin` alone).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -681,9 +682,13 @@ pub const MS: [Download; 53] = [
 /// What making only the buildings downloads: the extracts not in `assets/source/roads`, the Microsoft footprints not
 /// in `assets/source/scenery`.
 pub fn buildings_download(assets: &Path) -> u64 {
-    let (roads, ms) = (assets.join("source/roads"), assets.join(MS_DIR));
-    let osm = [IRAN_OSM, IRAQ_OSM].into_iter().filter(|d| !thirdparty::file_done(&roads, d));
-    osm.chain(MS.iter().copied().filter(|d| !thirdparty::file_done(&ms, d))).map(|d| d.bytes).sum()
+    let ms = assets.join(MS_DIR);
+    osm_download(assets) + MS.iter().filter(|d| !thirdparty::file_done(&ms, d)).map(|d| d.bytes).sum::<u64>()
+}
+/// What making only the main roads downloads: the extracts not in `assets/source/roads`.
+pub fn osm_download(assets: &Path) -> u64 {
+    let roads = assets.join("source/roads");
+    [IRAN_OSM, IRAQ_OSM].into_iter().filter(|d| !thirdparty::file_done(&roads, d)).map(|d| d.bytes).sum()
 }
 /// The target areas' roads, each its own layer (lon / lat box): the full-detail cells.
 pub const ROAD_AREAS: [(&str, [f64; 4]); 3] =
@@ -699,7 +704,7 @@ pub fn stamp() -> serde_json::Value {
 /// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says, its surface
 /// types from what [`surface_stamp`] says.
 pub fn built(out: &Path) -> bool {
-    ground_built(out) && buildings_built(out) && surface_built(out)
+    ground_built(out) && buildings_built(out) && surface_built(out) && main_roads_built(out)
 }
 
 /// The tree's buildings were made from what [`buildings_stamp`] says.
@@ -823,7 +828,7 @@ fn write_meta(f: &Frame, out: &Path) -> Result<()> {
         "sea_level_raw": SEA_LEVEL_RAW,
         "height_scale": HEIGHT_SCALE,
         "crs": "EPSG:32636",
-        "roads": ROAD_AREAS.map(|a| format!("roads/{}", a.0)),
+        "roads": road_layers(),
         "attribution": [super::ATTRIBUTION[0], super::ATTRIBUTION[1],
             "© OpenStreetMap contributors (openstreetmap.org/copyright), roads: Geofabrik extracts of 2026-01-01 (Iran, Iraq)"],
         "notice": super::DEM_LIABILITY,
@@ -854,6 +859,9 @@ pub fn terrain(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &Atomic
     // From the tree's own heights: nothing read from the sources, nothing fetched.
     if fresh || !surface_built(&out) {
         surface(&out, pr, cancel)?;
+    }
+    if fresh || !main_roads_built(&out) {
+        main_roads(assets, pr, cancel)?;
     }
     Ok(())
 }
@@ -988,6 +996,9 @@ fn ground(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool)
             to_engine: &utm36n,
             open: &open,
             made: format!("iran {VERSION} {name}"),
+            // The main roads are `MAIN_ROADS`' (`main_roads`).
+            main: false,
+            blocks: true,
         };
         roads::make(&target, &inputs, pr, cancel)?;
     }
@@ -1353,6 +1364,67 @@ fn surface(out: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     Ok(())
 }
 
+/// The main roads' layer (`main.bin` alone): motorway to secondary over [`MAIN_ROADS_BOX`], whole across the target
+/// areas' edges, so a route from one area into the next stays on the road (modern-iaf/docs/terrain.md §18.2).
+pub const MAIN_ROADS: &str = "roads/main";
+/// The main roads' box (lon / lat): the target areas' and the ground between them.
+pub const MAIN_ROADS_BOX: [f64; 4] = [45.0, 32.0, 52.0, 39.0];
+/// The main roads' rules: raised by a change that must make them again (part of `main_roads_stamp`).
+const MAIN_ROADS_VERSION: u32 = 1;
+
+/// The tree's road layers, as its `meta.json` "roads" lists them: the target areas' and the main roads.
+fn road_layers() -> Vec<String> {
+    ROAD_AREAS.iter().map(|a| format!("roads/{}", a.0)).chain([MAIN_ROADS.to_string()]).collect()
+}
+
+/// What the main roads are made from (their manifest's "made_from"): their rules, box and the extracts.
+pub fn main_roads_stamp() -> String {
+    serde_json::json!({ "version": MAIN_ROADS_VERSION, "box": MAIN_ROADS_BOX,
+        "osm": [IRAN_OSM.sha256, IRAQ_OSM.sha256] })
+    .to_string()
+}
+
+/// The tree's main roads were made from what [`main_roads_stamp`] says, and its `meta.json` lists them (a run stopped
+/// between the two makes them again).
+pub fn main_roads_built(out: &Path) -> bool {
+    roads::up_to_date(&out.join(MAIN_ROADS), &main_roads_stamp())
+        && json_at(&out.join("meta.json"))["roads"] == serde_json::json!(road_layers())
+}
+
+/// The main roads' layer from the extracts (kept in `assets/source/roads`; fetched only when missing), listed in
+/// `meta.json` "roads"; the target areas' own `main.bin` of a tree built before it removed (the layer holds their
+/// main roads).
+fn main_roads(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    let out = assets.join(THEATRE);
+    let roads_src = assets.join("source/roads");
+    thirdparty::fetch_files(&[IRAN_OSM, IRAQ_OSM], &roads_src, pr, cancel)?;
+    let inputs = [(&IRAN_OSM, roads_src.join(IRAN_OSM.file)), (&IRAQ_OSM, roads_src.join(IRAQ_OSM.file))];
+    let t = super::BOX;
+    let frame = iaf_avionics::frame::Frame { x_shift: t[0], y_shift: t[3], m_per_unit: 1.0, node_pixels: 1024.0 };
+    let open = |_: [f64; 2]| true;
+    let target = roads::Target {
+        out: out.join(MAIN_ROADS),
+        frame,
+        box_geo: MAIN_ROADS_BOX,
+        to_engine: &utm36n,
+        open: &open,
+        made: main_roads_stamp(),
+        main: true,
+        blocks: false,
+    };
+    roads::make(&target, &inputs, pr, cancel)?;
+    for (name, _) in ROAD_AREAS {
+        let _ = std::fs::remove_file(out.join("roads").join(name).join("main.bin"));
+    }
+    let meta_path = out.join("meta.json");
+    let mut meta = json_at(&meta_path);
+    if meta.is_object() && meta["roads"] != serde_json::json!(road_layers()) {
+        meta["roads"] = serde_json::json!(road_layers());
+        std::fs::write(&meta_path, serde_json::to_string(&meta)?)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1403,6 +1475,40 @@ mod tests {
         assert_eq!(at(45.45, 37.6), INLAND_WATER, "Lake Urmia");
         assert_eq!(at(51.39, 35.69), 1, "Tehran");
         assert_eq!(at(46.29, 38.08), 1, "Tabriz");
+    }
+
+    /// The map's main roads as built (skipped without them), merged from its layers as the game merges them
+    /// (`IafRoads.add_dir`): a route from Hamadan to Tehran across 50° E, and from Tabriz to Hamadan across the ground
+    /// between the target areas, on the road.
+    #[test]
+    fn the_main_roads_join_the_areas() {
+        use iaf_avionics::roads::{CLASS_SECONDARY, Roads};
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets").join(THEATRE);
+        if !main_roads_built(&dir) {
+            eprintln!("skipped: no {}", dir.join(MAIN_ROADS).display());
+            return;
+        }
+        let meta = json_at(&dir.join("meta.json"));
+        let layers: Vec<Roads> = meta["roads"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|d| Roads::load(&dir.join(d.as_str().unwrap()).join("main.bin")))
+            .collect();
+        assert_eq!(layers.len(), 1, "the main roads' layer alone holds main roads");
+        let roads = Roads::merge(&layers.iter().collect::<Vec<_>>());
+        let route = |a: [f64; 2], b: [f64; 2]| {
+            let (a, b) = (utm36n(a[0], a[1]), utm36n(b[0], b[1]));
+            // A route runs on the ways alone; its ends snap to the road nearest each town's centre (within 3 km).
+            let r = roads.route(a, b, CLASS_SECONDARY).expect("a route");
+            let (s, e) = (r[0], r[r.len() - 1]);
+            assert!((s[0] - a[0]).hypot(s[1] - a[1]) < 3000.0 && (e[0] - b[0]).hypot(e[1] - b[1]) < 3000.0);
+            r
+        };
+        let r = route([48.515, 34.799], [51.389, 35.689]);
+        let x50 = utm36n(50.0, 35.2)[0];
+        assert!(r.iter().any(|p| p[0] < x50) && r.iter().any(|p| p[0] > x50), "Hamadan to Tehran across 50° E");
+        route([46.292, 38.080], [48.515, 34.799]);
     }
 
     #[test]
@@ -1467,6 +1573,13 @@ mod tests {
         std::fs::write(dir.join(SURFACE), b"").unwrap();
         let m = serde_json::json!({ "made_from": surface_stamp() });
         std::fs::write(dir.join(SURFACE_MADE), m.to_string()).unwrap();
+        assert!(surface_built(&dir) && !built(&dir), "no main roads yet");
+        std::fs::create_dir_all(dir.join(MAIN_ROADS)).unwrap();
+        let m = serde_json::json!({ "made_from": main_roads_stamp() });
+        std::fs::write(dir.join(MAIN_ROADS).join("manifest.json"), m.to_string()).unwrap();
+        assert!(!built(&dir), "meta.json does not list them yet");
+        let meta = serde_json::json!({ "built_from": stamp(), "roads": road_layers() });
+        std::fs::write(dir.join("meta.json"), meta.to_string()).unwrap();
         assert!(built(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -188,13 +188,16 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
             // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
             let ground = sim_terrain::iran::ground_built(&tree);
-            // Its buildings too: only the surface types are made, from its own heights (a few MB, nothing fetched).
+            // Its buildings too: only the surface types, from its own heights (a few MB, nothing fetched), and the main
+            // roads, from the extracts (kept or fetched again).
             let houses = ground && sim_terrain::iran::buildings_built(&tree);
             Optional {
                 id: IRAN,
                 built,
-                download: if built || houses {
+                download: if built {
                     0
+                } else if houses {
+                    if sim_terrain::iran::main_roads_built(&tree) { 0 } else { sim_terrain::iran::osm_download(assets) }
                 } else if ground {
                     sim_terrain::iran::buildings_download(assets)
                 } else {

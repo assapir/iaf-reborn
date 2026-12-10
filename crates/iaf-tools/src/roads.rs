@@ -372,7 +372,7 @@ pub fn build(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Su
         rules.ground_open(t[0], t[1]) && !moves.bases.iter().any(|b| b.in_old(p, 0.0) || b.to_game(p, ring).is_some())
     };
     let to_engine = |lon: f64, lat: f64| georef.geo_to_engine(lon, lat);
-    let t = Target { out, frame: GAME, box_geo, to_engine: &to_engine, open: &open, made };
+    let t = Target { out, frame: GAME, box_geo, to_engine: &to_engine, open: &open, made, main: true, blocks: true };
     make(&t, &inputs, pr, cancel)
 }
 
@@ -398,6 +398,10 @@ pub(crate) struct Target<'a> {
     pub open: &'a (dyn Fn([f64; 2]) -> bool + Sync),
     /// The manifest's `made_from`.
     pub made: String,
+    /// Writes `main.bin` (the main roads, whole ways).
+    pub main: bool,
+    /// Writes the blocks (`L3`); without them only the main roads' classes are cut from the extracts.
+    pub blocks: bool,
 }
 
 /// The road layer of the extracts `inputs` into `t.out`.
@@ -411,7 +415,9 @@ pub(crate) fn make(
     let out = &t.out;
     let box_geo = t.box_geo;
     std::fs::create_dir_all(out)?;
-    let list = HIGHWAYS.iter().flat_map(|h| [format!("'{h}'"), format!("'{h}_link'")]).collect::<Vec<_>>().join(",");
+    // Without the blocks only the main roads' classes (motorway to secondary, HIGHWAYS' first four), no railways.
+    let highways = if t.blocks { &HIGHWAYS[..] } else { &HIGHWAYS[..=usize::from(MAIN_CLASS)] };
+    let list = highways.iter().flat_map(|h| [format!("'{h}'"), format!("'{h}_link'")]).collect::<Vec<_>>().join(",");
     let lines = out.join("osm-lines.geojsonl");
     // A way in two extracts (they overlap at the borders) is kept once: the copy with the most points.
     let mut ways: Vec<RawWay> = Vec::new();
@@ -419,7 +425,8 @@ pub(crate) fn make(
     for (k, (d, file)) in inputs.iter().enumerate() {
         let t0 = std::time::Instant::now();
         let _ = std::fs::remove_file(&lines);
-        let filter = format!("highway IN ({list}) OR railway = 'rail'");
+        let filter =
+            if t.blocks { format!("highway IN ({list}) OR railway = 'rail'") } else { format!("highway IN ({list})") };
         let mut cmd = ogr_cut(file, "lines", &filter, "osm_id,highway,railway,other_tags", box_geo, &lines);
         cmd.env("CPL_TMPDIR", out);
         run(cmd)?;
@@ -464,15 +471,20 @@ pub(crate) fn make(
             .iter()
             .map(|(w, p)| (*w, p.as_slice())),
     );
-    let main_data = main.encode();
+    let main_data = if t.main { main.encode() } else { vec![] };
     let _ = std::fs::remove_file(out.join("roads.bin"));
-    std::fs::write(out.join("main.bin"), &main_data)?;
+    let _ = std::fs::remove_file(out.join("main.bin"));
+    if t.main {
+        std::fs::write(out.join("main.bin"), &main_data)?;
+    }
     let l3 = out.join("L3");
     if l3.is_dir() {
         std::fs::remove_dir_all(&l3)?;
     }
-    std::fs::create_dir_all(&l3)?;
-    let blocks = split_blocks(&roads, t.frame);
+    let blocks = if t.blocks { split_blocks(&roads, t.frame) } else { Default::default() };
+    if t.blocks {
+        std::fs::create_dir_all(&l3)?;
+    }
     let mut s = Summary { points: roads.points.len(), bytes: main_data.len() as u64, ..Summary::default() };
     for ((i, j), b) in &blocks {
         let data = b.encode();
