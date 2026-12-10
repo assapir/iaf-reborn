@@ -551,8 +551,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing).
 5. **Hardened and underground targets:** the airbases' hardened aircraft shelters (`target_shelter`, built 10
    December 2026) are hard by their record's strength only: on our damage scale a 2,000 lb bomb's blast on the shelter
-   itself (within about 3 m of its sides) puts it out, the same bomb on the next shelter of a row (36 m apart)
-   or a 500 lb bomb only damages it, two 2,000 lb hits destroy it (inferred). Missing for a sourced rule that
+   itself (within its record's 19.5 m box, its width) puts it out, the same bomb on the next shelter of a row (21.3 m
+   apart), on the shelter's front or back end or a 500 lb bomb's only damages it, two 2,000 lb hits destroy it (inferred). Missing for a sourced rule that
    only a penetrator beats a shelter cheaply: a penetrator attribute on the weapons (the damage scale gives a bomb the
    power of its fill, so the BLU-109's and the GBU-28's blast is below the Mk 84's, `modern_weapons.gd`); records of
    the GBU-31(V)3 and the GBU-28 in `data/db/weapons` and a campaign load with them; the target's hardness in the
@@ -566,12 +566,11 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    (second-hand)[^gs-ad], the Khojir missile plant[^wp-khojir]; the sites and radars with no place found stand at the
    nearest airbase[^ourairports] (inferred: an airbase keeps its air defence). The command posts and the drone and
    Isfahan plants are open and stand in their city (inferred). The Iranian airbases' shelters (built 10 December 2026),
-   each at its own place (the target's `places`): Isfahan's row of four on OpenStreetMap's line[^osm-shelters], 36 m
-   apart for the shelter's 24 m width with about 12 m between them as the imagery shows (inferred; OpenStreetMap's
-   outlines are 20 × 35 m and touch: which size is right is open), the doors toward the taxiways that reach the row from
-   the south-west, Mehrabad's four from buildings of a shelter's size there (that they are hardened shelters inferred),
-   Tabriz's and Nojeh's (Hamadan) a row of four 36 m apart beside the main runway[^ourairports] (inferred); Kermanshah's
-   airbase is left out (no source names a strike on its shelters). A base's standing shelters take its first places (the
+   each at its own place (the target's `places`): Isfahan's row of four at OpenStreetMap's outlines'
+   centres[^osm-shelters], 19.5 × 34.6 m each and 21.3 m apart along 123°, with the narrow gaps the imagery shows, the
+   doors toward the taxiways that reach the row from the south-west, Mehrabad's four from buildings of a shelter's size
+   there (that they are hardened shelters inferred), Tabriz's and Nojeh's (Hamadan) a row of four 21.3 m apart (as
+   Isfahan's) beside the main runway[^ourairports] (inferred); Kermanshah's airbase is left out (no source names a strike on its shelters). A base's standing shelters take its first places (the
    war keeps a count, not which shelter fell). The set comes after the launchers and command and before production
    (§7.1); it is not a goal of the war (§8). Not started: the roads (an OpenStreetMap extract of Iran: a download).
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,

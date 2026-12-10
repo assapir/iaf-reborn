@@ -7,14 +7,14 @@
   "type": -1,
   "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
   "scale": 0.35,
-  "radius_m": 24.0,
+  "radius_m": 9.75,
   "strength": 26000,
   "loadout": {},
   "pylons": {},
   "sources": {
     "type": "inferred",
     "scale": "inferred",
-    "radius_m": "twz-has, inferred",
+    "radius_m": "osm-isfahan",
     "strength": "inferred"
   },
   "notes": {
@@ -22,10 +22,11 @@
     "type": "-1: no type code, as the original's static objects",
     "model": "a stand-in until the shelter's own model (campaign-plan.md §16.10) is approved: the command post's model at `scale`",
     "scale": "0.35 of the command post's 69 x 79 m: 24 x 28 m, a shelter's footprint",
-    "radius_m": "the shelter's 24 m width (its model, campaign-plan.md §16.10, read off the imagery of Isfahan's shelters, twz-has); OpenStreetMap's outlines of Isfahan's row are 20 x 35 m (campaign-plan.md §9.4 item 8): which is right is open",
-    "strength": "our damage scale (data-formats.md §6): a 2,000 lb bomb's 21,450 on the shelter itself, or within about 3 m of its sides, puts it out (0.82 of its strength: \"hit\", 0.8, counts as down); the same bomb on the next shelter of a row (36 m apart) or beside it damages it (0.62), a 500 lb bomb's 4,350 only damages it, two 2,000 lb hits destroy it (all inferred). A penetrator is not stronger here: the BLU-109's and GBU-28's power is their fill's (modern_weapons.gd), less than the Mk 84's (campaign-plan.md §9.4 item 5)"
+    "radius_m": "half the shelter's width, as the MiG-29's half span: OpenStreetMap's outlines of Isfahan's row are 19.5 x 34.6 m each (osm-isfahan; the shelter's model, campaign-plan.md §16.10). The blast rule measures each map axis on its own (iaf-ai damage.rs blast), so the record's box is 19.5 m square: wider would reach the next shelter of a row",
+    "strength": "our damage scale (data-formats.md §6): a 2,000 lb bomb's 21,450 inside the record's 19.5 m box about the shelter's middle, or within about 1.5 m of it, puts it out (0.82 of its strength: \"hit\", 0.8, counts as down); on the shelter's front or back end, outside the box, it only damages it; the same bomb on the next shelter of a row (21.3 m apart, osm-isfahan) damages it, about 0.74 (the neighbour's box 7-8 m off on the east axis and 2-4 m on the north at Isfahan, Tabriz and Nojeh); a 500 lb bomb's 4,350 only damages it, two 2,000 lb hits destroy it (all inferred). A penetrator is not stronger here: the BLU-109's and GBU-28's power is their fill's (modern_weapons.gd), less than the Mk 84's (campaign-plan.md §9.4 item 5)"
   },
   "footnotes": {
-    "twz-has": "The War Zone, \"Iranian F-14 Tomcats meet their doom in Israeli airstrikes\", March 2026, with Vantor's images of the 8th Tactical Air Base's shelters (looked at only), https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes"
+    "twz-has": "The War Zone, \"Iranian F-14 Tomcats meet their doom in Israeli airstrikes\", March 2026, with Vantor's images of the 8th Tactical Air Base's shelters (looked at only), https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes",
+    "osm-isfahan": "OpenStreetMap ways 1198397958, 1198397959, 1198397960, 1198397961 (\"Military Hangar\", 19.5 × 34.6 m each, 21.3 m apart), © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/way/1198397958"
   }
 }
