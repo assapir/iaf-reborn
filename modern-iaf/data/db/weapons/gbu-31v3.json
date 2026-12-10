@@ -1,0 +1,35 @@
+{
+  "id": "gbu-31v3",
+  "number": 51,
+  "name": "BLU109",
+  "kind": "bomb",
+  "guidance": "gps",
+  "generation": 10,
+  "model": "weapons/sufa/gbu31v3_m.gltf",
+  "kg": 981,
+  "power": 12500,
+  "blast_m": 84,
+  "drag": 14.9,
+  "motion": {},
+  "sim": 1004,
+  "sources": {
+    "kg": "ds-jdam",
+    "power": "wp-blu109, inferred",
+    "blast_m": "inferred",
+    "drag": "inferred"
+  },
+  "notes": {
+    "number": "ours",
+    "name": "the name of modern_weapons.gd's record 1004 (BLU109), which takes this record's drag",
+    "sim": "the sim flies modern_weapons.gd's record 1004, built on the MK-84 with the BLU-109's fill and penetration (docs/real-weapons.md §1.6), in its place (loadout::sim_load)",
+    "power": "the BLU-109's 250 kg of tritonal at 50 points a kilogram (our damage scale); record 1004 scales the MK-84's power by the same fill",
+    "blast_m": "the MK-84's 100 m x the cube root of 250 / 429 (modern_weapons.gd), rounded",
+    "drag": "the GBU-31's (the same kit on a slimmer body; inferred)",
+    "model": "our GBU-31(V)3 (shared/extra/models/stores/gbu31v3.glb)",
+    "generation": "ours: the weapons.ibx section key (generation · 1000 + type) is one per weapon of a kind"
+  },
+  "footnotes": {
+    "ds-jdam": "designation-systems.net, \"JDAM\" ((V)4/B with the BLU-109 981 kg), https://www.designation-systems.net/dusrm/app5/jdam.html",
+    "wp-blu109": "Wikipedia, \"BLU-109 bomb\" (550 lb, 250 kg of tritonal), https://en.wikipedia.org/wiki/BLU-109_bomb"
+  }
+}

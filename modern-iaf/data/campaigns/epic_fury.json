@@ -127,6 +127,44 @@
   }
  ],
  "loads": {
+  "strike.airbases.f16i": [
+   [
+    "GBU-31(V)3",
+    2
+   ],
+   [
+    "Python 5",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "strike.airbases.f15i": [
+   [
+    "GBU-31(V)3",
+    4
+   ],
+   [
+    "AIM-9X",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "strike.airbases.f35i": [
+   [
+    "GBU-31(V)3",
+    2
+   ],
+   [
+    "AIM-120C",
+    2
+   ]
+  ],
   "strike.f16i": [
    [
     "GBU-31",
@@ -1207,7 +1245,7 @@
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
-  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or small-diameter bombs (the F-15I) for launchers in the open (inferred)",
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or small-diameter bombs (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5)",
   "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
   "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)",
@@ -1231,6 +1269,20 @@
   "twz-has": "The War Zone, \"Iranian F-14 Tomcats meet their doom in Israeli airstrikes\", March 2026 (Vantor's images of the 8th Tactical Air Base's shelters, 22 February and 9 March 2026), https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes"
  },
  "loadouts": {
+  "strike.airbases.f16i": {
+   "3": "gbu-31v3",
+   "7": "gbu-31v3",
+   "4": "tank-370",
+   "6": "tank-370",
+   "1": "python-5",
+   "9": "python-5"
+  },
+  "strike.airbases.f35i": {
+   "4": "gbu-31v3",
+   "8": "gbu-31v3",
+   "5": "aim-120",
+   "7": "aim-120"
+  },
   "strike.f16i": {
    "3": "gbu-31",
    "7": "gbu-31",

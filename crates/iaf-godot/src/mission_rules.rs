@@ -210,6 +210,10 @@ impl IafMissionRules {
         if let Some(r) = obj.get("radar_km") {
             put(&mut ent, "radar_km", float(&r, 0.0));
         }
+        // Ours: a hardened target's protection in metres of reinforced concrete (iaf_ai::damage::hard_share).
+        if let Some(h) = obj.get("hardness_m") {
+            put(&mut ent, "hardness_m", float(&h, 0.0));
+        }
         put(&mut ent, "damage", 0.0);
         put(&mut ent, "requested", -1);
         put(&mut ent, "killer", VarDictionary::new());

@@ -80,6 +80,7 @@ and up by their key ([cockpit.md](cockpit.md) §5.5).
 | `positions` | real station number → its place as the Loadout screen names it (`wingtip`, `outboard`, `mid`, `inboard`, `centreline`, `bay_outboard`, `bay_inboard`; strings `pos_<place>`, [front-end.md](front-end.md) §10.1); optional |
 | `allowed` | real station number → the stores the station takes: the loadout editor's rule ([front-end.md](front-end.md) §10). Each entry a weapon id (one store), or `{"id", "count", "rack", "rack_kg", "rack_drag"}` for several on a rack (three Mk 82 on a TER-9/A, 47.6 kg; `rack_drag` optional, in the weapons' `drag` unit, open for every rack so far); the rack's weight and drag ride in the briefing's weight and in flight (`loadout::sim_load`, `stores.rs` `rack_kg`); every station the briefing shows has a key, `[]` for one that takes none |
 | `range_km`, `min_range_km`, `ceiling_m`, `floor_m`, `speed_ms`, `mach`, `radar_km`, `g_limit`, `warhead_kg` | the threat set's figures (threats.md §6), checked for sources. `radar_km`, the unit's sensor reach, is compiled unhexed as `"radar_km"` into its Objects row, and the AI takes it before the type code's range (`combat.gd` `sensor_nm`); no shared reader takes the others yet |
+| `hardness_m` | a hardened target's protection in metres of reinforced concrete (§6), checked for sources; compiled unhexed as `"hardness_m"` into its Objects row, where the shared blast rule reads it (`mission_runtime.gd` `area_damage`) |
 | `status` | only in a draft: `"pending the user's decision"` (§11) |
 
 The three MVP jets: the Sufa (`f16i`, number 1, type 100), the Barak (`f16d`, 2, type 100) and the F-35I (`f35i`,
@@ -574,6 +575,9 @@ The shared damage model compares a warhead's power with a unit's strength (docs/
 either, so the sim sets its own scale (inferred): a fighter has strength 300 (the value `real_weapons.gd`'s blast
 rule assumes), a 20 mm hit does 100 (three hits destroy a fighter), an AIM-9M hit 400 (one hit), and a bomb
 50 points per kilogram of explosive (the Mk 84: 429 kg → 21,450). Item D2 calibrates the scale against the threat set.
+A hardened target's unit record gives `hardness_m` (its protection in metres of reinforced concrete; the aircraft
+shelter 1.0); a penetrator on it that reaches that depth counts 2 × its power, any other burst 0.25 × (inferred;
+[../../docs/damage.md](../../docs/damage.md) §4.1, the penetrations in [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.6).
 
 ## 7. Where the compiled files go, and why
 - `sim.bdb.json` sits beside the original's `default6_1.bdb.json`, as the brief asks: `MissionRuntime.load_bdb` reads

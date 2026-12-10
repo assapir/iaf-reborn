@@ -1046,12 +1046,13 @@ mod tests {
         assert!(!c.to_string().contains("delilah"), "the Delilah is not offered");
         assert_eq!(c["allowed"]["3"][3], json!({"id": "mk-82", "count": 3}));
         let groups: Vec<_> = a["inventory"].as_array().unwrap().iter().map(|e| e["group"].clone()).collect();
-        let want = ["air", "air", "air", "ground", "ground", "ground", "ground", "ground", "ground", "ground"];
-        assert_eq!(groups[..10], want.map(|g| json!(g)));
+        let want =
+            ["air", "air", "air", "ground", "ground", "ground", "ground", "ground", "ground", "ground", "ground"];
+        assert_eq!(groups[..11], want.map(|g| json!(g)));
         // The three tanks (370, 600, the 300 on the centreline); the laser bombs, the targeting pod (the loadout line
         // asks for it) and the navigation pod are on the shelf too.
-        assert_eq!(groups[10..13], [json!("tank"), json!("tank"), json!("tank")]);
-        assert_eq!(groups[13..], [json!("ground"), json!("ground"), json!("ground"), json!("pod"), json!("pod")]);
+        assert_eq!(groups[11..14], [json!("tank"), json!("tank"), json!("tank")]);
+        assert_eq!(groups[14..], [json!("ground"), json!("ground"), json!("ground"), json!("pod"), json!("pod")]);
     }
 
     #[test]

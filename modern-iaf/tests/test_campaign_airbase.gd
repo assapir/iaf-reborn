@@ -1,7 +1,8 @@
 # A campaign day against an Iranian airbase (modern-iaf/docs/campaign-plan.md §3, §9.4 items 5 and 8), headless, on
 # a new pilot log: a strike flight of Epic Fury on an airbase's hardened aircraft shelters is picked; its compiled range
 # (sim.range) holds the base's four shelters (target_shelter) at their own places, and flown, the range stands them
-# on the base; a 2,000 lb bomb's blast on one puts it out, and the day's results count it.
+# on the base, hardened: a 2,000 lb bomb's blast on one only damages it, a penetrator's (the GBU-31(V)3) puts it out
+# (campaign-plan.md §9.4 item 5), and the day's results count it.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_campaign_airbase.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -10,6 +11,8 @@ const CID := "epic_fury"
 ## The GBU-31's blast on our damage scale (data/db/weapons/gbu-31.json: power, blast_m).
 const POWER := 21450.0
 const BLAST_M := 100.0
+## The GBU-31(V)3: modern_weapons.gd's record (the BLU-109's fill and penetration on the MK-84).
+const PENETRATOR := 1004
 
 
 func run() -> void:
@@ -73,11 +76,35 @@ func run() -> void:
 		check(d < 1.0, "%s at its place (%.1f m off)" % [e.name, d])
 		var g = tv.mission_ground(e.world)
 		check(g == null or absf(float(e.world.z) - float(g)) < 1.0, "%s on its ground" % e.name)
-		check(e.damageable and is_equal_approx(float(e.strength), 26000.0), "%s a target of its strength" % e.name)
-	# A 2,000 lb bomb's blast on the first shelter puts it out; the war counts it after the flight.
+		check(e.damageable and is_equal_approx(float(e.strength), 24000.0), "%s a target of its strength" % e.name)
+		check(is_equal_approx(float(e.get("hardness_m", 0.0)), 1.0), "%s hardened" % e.name)
+	# A 2,000 lb bomb's blast on the first shelter only damages it; a penetrator's puts it out; the war counts it after
+	# the flight.
 	var me: Dictionary = tv.runtime.player_entity()
-	var hit: Array = tv.runtime.area_damage(tv.runtime._world_of(ents[0]), POWER, BLAST_M, me, "bomb")
-	check(hit.has(ents[0]) and int(ents[0].state) >= 3, "the shelter bombed is out (state %d)" % int(ents[0].state))
+	var at: Vector3 = tv.runtime._world_of(ents[0])
+	var hit: Array = tv.runtime.area_damage(at, POWER, BLAST_M, me, "bomb")
+	check(
+		hit.has(ents[0]) and int(ents[0].state) == 1 and float(ents[0].damage) < 0.25,
+		"a GBU-31 only damages it (state %d, %.2f)" % [int(ents[0].state), float(ents[0].damage)]
+	)
+	var w: Dictionary = tv.weapons.db.by_id(PENETRATOR)
+	check(
+		float(w.get("penetration_m", 0.0)) > 1.0 and float(w.get("power", POWER)) < POWER,
+		"the GBU-31(V)3's record: %s" % [w]
+	)
+	hit = tv.runtime.area_damage(
+		at,
+		float(w.get("power", 0.0)),
+		float(w.get("radius", 0.0)),
+		me,
+		"bomb",
+		null,
+		float(w.get("penetration_m", 0.0))
+	)
+	check(
+		hit.has(ents[0]) and int(ents[0].state) >= 3,
+		"the shelter a penetrator hit is out (state %d)" % int(ents[0].state)
+	)
 	var id := String(ents[0].cid)
 	var lost: Array = cd.live().units.filter(func(u): return u.id == id and u.lost > 0)
 	check(not lost.is_empty(), "the day counts it lost")

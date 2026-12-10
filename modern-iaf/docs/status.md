@@ -8,8 +8,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   aircraft shelters (דת"קים) of Mehrabad, Isfahan, Tabriz and Nojeh (Hamadan), four a base, each at its own place
   (Isfahan's row and Mehrabad's from OpenStreetMap, Tabriz's and Nojeh's a row beside the runway, inferred). The planner
   strikes them after the launchers and command, a SEAD flight first where the area's air defences stand; the results
-  count them as any target. The unit record `target_shelter` (41) is hard by its strength only: a 2,000 lb bomb on a
-  shelter puts it out, one beside it only damages it; a penetrator rule is open (§9.4 item 5). Drawn with the command
+  count them as any target. The unit record `target_shelter` (41) is hardened (`hardness_m`, §9.4 item 5): one
+  penetrator on it (the GBU-31(V)3, the GBU-28) puts it out, a GBU-31 or Mk 84 takes four to five hits; a strike on the
+  airbases carries two GBU-31(V)3 (the Sufa, the Adir). Drawn with the command
   post's model at 0.35 until the shelter's own model is approved. Checked by `crates/iaf-campaign/tests/campaign.rs`
   `the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_counts_them` and
   `modern-iaf/tests/test_campaign_airbase.gd`.

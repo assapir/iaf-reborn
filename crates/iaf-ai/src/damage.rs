@@ -50,6 +50,42 @@ pub fn blast(pos: [f32; 3], size: f64, point: [f32; 3], power: f64, radius: f64)
     ((x - radius) * (y - radius) * (z - radius)).abs() * power / (radius * radius * radius)
 }
 
+/// Ours (Modern IAF, modern-iaf/docs/campaign-plan.md §9.4 item 5): a burst inside a hardened target that a
+/// penetrator went through takes this many times the blast's share (inferred: a confined burst; no public figure).
+pub const CONFINED: f64 = 2.0;
+/// Ours: the share of a blast a hardened target takes from a burst outside it (on its roof, beside it, or from a
+/// weapon that does not go through it; inferred).
+pub const SHELL: f64 = 0.25;
+
+/// Ours (campaign-plan.md §9.4 item 5): the one hardened unit a weapon bursting at `point` that goes through
+/// `penetration_m` of reinforced concrete bursts inside, of `units` (position, blast size, `hardness_m`): of those it
+/// lands on (within the record's radius, 2 × size, on both ground axes: a shelter's width) whose hardness it reaches,
+/// the nearest on the ground (a row's neighbours' boxes overlap). None for a burst outside every one.
+pub fn through_hit(units: &[([f32; 3], f64, f64)], point: [f32; 3], penetration_m: f64) -> Option<usize> {
+    let ground = |p: [f32; 3]| f64::from(p[0] - point[0]).hypot(f64::from(p[1] - point[1]));
+    units
+        .iter()
+        .enumerate()
+        .filter(|(_, (p, size, hard))| {
+            *hard > 0.0 && penetration_m >= *hard && (0..2).all(|k| f64::from((p[k] - point[k]).abs()) <= 2.0 * size)
+        })
+        .min_by(|a, b| ground(a.1.0).total_cmp(&ground(b.1.0)))
+        .map(|(i, _)| i)
+}
+
+/// Ours: the factor on `blast`'s damage for a unit with `hardness_m` of reinforced concrete. A soft unit (0, every
+/// unit of the 1998 game) takes the blast as it is (1); the unit a penetrator bursts inside (`inside`, `through_hit`)
+/// CONFINED; any other burst on a hardened unit is outside: SHELL.
+pub fn hard_share(hardness_m: f64, inside: bool) -> f64 {
+    if hardness_m <= 0.0 {
+        1.0
+    } else if inside {
+        CONFINED
+    } else {
+        SHELL
+    }
+}
+
 /// The rest of FUN_004642f0: `dmg` scaled by the AI skill (`ai_level` 0..2) for a unit not on the player's side
 /// (unless `no_skill_scale`), added to `damage` as a share of `strength`. Returns (new damage, destroyed).
 pub fn add_damage(
@@ -387,6 +423,69 @@ mod tests {
         assert_eq!(blast([25.0, 0.0, 0.0], 0.0, [0.0; 3], 100.0, 50.0), 50.0);
         assert_eq!(blast([30.0, 0.0, 0.0], 10.0, [0.0; 3], 100.0, 40.0), 50.0);
         assert_eq!(blast([0.0, 60.0, 0.0], 0.0, [0.0; 3], 100.0, 50.0), 0.0);
+    }
+
+    /// Our damage scale (modern-iaf/docs/data-formats.md §6): 50 a kilogram of fill; the Mk 84's 429 kg, the
+    /// BLU-109's 250 kg, the GBU-28's BLU-113 286 kg (docs/real-weapons.md §1.6), their penetration in reinforced
+    /// concrete (modern_weapons.gd RECORDS) and the shelter's record (data/db/units/target_shelter.json).
+    const MK84: (f64, f64) = (21_450.0, 0.0);
+    const BLU109: (f64, f64) = (12_500.0, 1.22);
+    const GBU28: (f64, f64) = (14_300.0, 6.7);
+    const SHELTER: (f64, f64, f64) = (24_000.0, 4.875, 1.0);
+
+    /// A direct hit's damage (the share of the shelter's strength) of weapon `w` on the shelter at `ai_level`.
+    fn on_shelter(w: (f64, f64), ai_level: i64) -> f64 {
+        let (strength, size, hard) = SHELTER;
+        let at = [3.0, -4.0, 0.0];
+        let inside = through_hit(&[([0.0; 3], size, hard)], at, w.1) == Some(0);
+        let dmg = blast([0.0; 3], size, at, w.0, 100.0) * hard_share(hard, inside);
+        add_damage(0.0, dmg, strength, true, ai_level, false).0
+    }
+
+    #[test]
+    fn soft_targets_take_the_blast_as_it_is() {
+        // Every 1998 unit (no hardness): the factor is 1, a penetrator or not, so the original's damage stands.
+        for inside in [false, true] {
+            assert_eq!(hard_share(0.0, inside), 1.0);
+        }
+        assert_eq!(through_hit(&[([0.0; 3], 5.0, 0.0)], [0.0; 3], 6.7), None, "no soft unit is burst inside");
+        // Against a soft target the Mk 84 (more fill) beats the penetrators.
+        let soft = |w: (f64, f64)| blast([0.0; 3], 5.0, [0.0; 3], w.0, 100.0) * hard_share(0.0, false);
+        assert!(soft(MK84) > soft(GBU28) && soft(GBU28) > soft(BLU109));
+    }
+
+    #[test]
+    fn penetrators_beat_the_mk84_on_a_shelter() {
+        for lvl in 0..3 {
+            let (mk84, blu, gbu28) = (on_shelter(MK84, lvl), on_shelter(BLU109, lvl), on_shelter(GBU28, lvl));
+            assert!(blu > mk84 && gbu28 > mk84, "level {lvl}: {mk84} {blu} {gbu28}");
+            // One penetrator on the shelter puts it out at every skill; a Mk 84 only damages it.
+            assert!(blu >= HIT_AT && gbu28 >= HIT_AT, "level {lvl}: {blu} {gbu28}");
+            assert!(mk84 < 0.25, "level {lvl}: {mk84}");
+            // Four Mk 84 hits are needed at the least (Expert), five at Rookie.
+            assert!(3.0 * mk84 < HIT_AT && (if lvl == 0 { 5.0 } else { 4.0 }) * mk84 >= HIT_AT, "level {lvl}: {mk84}");
+        }
+        // At Expert one penetrator destroys it.
+        assert_eq!(on_shelter(BLU109, 2), 1.0);
+        assert_eq!(on_shelter(GBU28, 2), 1.0);
+        let one = |at: [f32; 3], pen: f64| through_hit(&[([0.0; 3], 4.875, 1.0)], at, pen);
+        // Anywhere on its 19.5 m width a penetrator bursts inside; beside it (21.3 m off) outside.
+        assert_eq!(one([9.0, -9.0, 0.0], 1.22), Some(0));
+        assert_eq!(one([17.9, -11.6, 0.0], 6.7), None);
+        // A penetrator that does not go through (the BLU-109 under 1.5 m) bursts on the roof.
+        assert_eq!(through_hit(&[([0.0; 3], 4.875, 1.5)], [0.0; 3], 1.22), None);
+        assert_eq!(one([0.0; 3], 0.0), None, "a Mk 84 bursts on the roof");
+    }
+
+    #[test]
+    fn a_penetrator_in_a_rows_overlap_bursts_in_the_nearest_shelter_only() {
+        // Isfahan's row: 21.3 m apart along 123° (east 17.9, north -11.6); the boxes (19.5 m) overlap where
+        // 8.15 <= east <= 9.75 and -9.75 <= north <= -1.85.
+        let row = [([0.0; 3], 4.875, 1.0), ([17.9, -11.6, 0.0], 4.875, 1.0)];
+        assert_eq!(through_hit(&row, [8.5, -2.5, 0.0], 1.22), Some(0), "nearer the first");
+        assert_eq!(through_hit(&row, [9.7, -9.5, 0.0], 1.22), Some(1), "nearer the second");
+        // The other takes the ordinary burst.
+        assert_eq!((hard_share(1.0, true), hard_share(1.0, false)), (CONFINED, SHELL));
     }
 
     #[test]

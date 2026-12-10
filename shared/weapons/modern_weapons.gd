@@ -21,7 +21,8 @@ extends RefCounted
 const LB_PER_KG := 1.0 / 0.45359
 const MACH_M_S := 340.3
 ## The Mk 84's tritonal fill (kg): a record with "fill_kg" scales its base's power by fill / this and its radius by the
-## cube root (inferred).
+## cube root (inferred). "penetration_m": a penetrator's reach through reinforced concrete (docs/real-weapons.md §1.6):
+## on a hardened target it bursts inside (iaf_ai::damage::hard_share).
 const MK84_FILL_KG := 429.0
 ## The JDAM tail kit and the SDB's wings (docs/real-weapons.md §1.6; inferred from the published ranges). `cep` (m):
 ## the published circular error probable, a random miss with Weapon data Real (JDAM 5 m, GBU-39 1 m, SPICE 3 m).
@@ -78,7 +79,7 @@ const PYTHON5_PHYS := {
 ## shared/extra/weapons/arm/<icon>.png; none: the install's icon of the model), or_base (the base where the
 ## database has no "base": Modern IAF's own record of the weapon, the sim having no Python 4), and per kind: the
 ## missiles' mach, range_km, cone_deg, rear_km / front_km / front_ab_km (lock ranges), max_g; the bombs' gps kit,
-## fill_kg, scale.
+## fill_kg, penetration_m, scale.
 const RECORDS := [
 	{
 		"id": 1001,
@@ -141,7 +142,8 @@ const RECORDS := [
 		"kg": 981.0,
 		"icon": "gbu31v3",
 		"gps": JDAM,
-		"fill_kg": 250.0
+		"fill_kg": 250.0,
+		"penetration_m": 1.22
 	},
 	{
 		"id": 1005,
@@ -209,7 +211,8 @@ const RECORDS := [
 		"model_path": "weapons/sufa/gbu28_m.gltf",
 		"kg": 2130.0,
 		"icon": "gbu28",
-		"fill_kg": 286.0
+		"fill_kg": 286.0,
+		"penetration_m": 6.7
 	},
 ]
 ## The jets that may load each record: id -> {jet: [count, stations A..I]}, a jet by its bdb type code. A jet with an
@@ -265,6 +268,8 @@ static func add_to(db: RefCounted) -> void:
 			var k := float(spec.fill_kg) / MK84_FILL_KG
 			w.power = float(base.power) * k
 			w.radius = float(base.radius) * pow(k, 1.0 / 3.0)
+		# A penetrator's reach through reinforced concrete (m), which a hardened target's damage reads (area_damage).
+		w.penetration_m = float(spec.get("penetration_m", 0.0))
 		# A record of the same name in the database (Modern IAF's own, data/db/weapons) gives its carriage drag index.
 		w.drag = float(by_name.get(spec.name, base).get("drag", w.get("drag", 0.0)))
 		if spec.has("gps"):

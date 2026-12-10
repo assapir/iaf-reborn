@@ -226,6 +226,14 @@ damage += dmg / strength; ≥ 1.0  -> destroyed
   the bug too. Ours keeps it by default. Preferences > Physics "No tougher enemies on easy AI levels"
   (`fix_skill_damage`) turns the scaling off.
 - Other AI-level readers: `4404d0`, and the AI fire decision `4440d0` (§4.4). (`443f60` reads no skill value.)
+- **Ours (Modern IAF): hardened targets.** A unit with `hardness_m` (its protection in metres of reinforced concrete;
+  only Modern IAF's records have one, so no unit of the 1998 game) takes the blast's `dmg` times a factor before the
+  skill factor (`iaf_ai::damage::hard_share`, `mission_runtime.gd` `area_damage`): 2 (`CONFINED`) for a weapon with a
+  `penetration_m` of at least the hardness that bursts on the unit (within its record's radius, `radius_m`, on both
+  ground axes; where two units' boxes overlap, only on the nearer: `iaf_ai::damage::through_hit`), 0.25 (`SHELL`)
+  for any other burst (both inferred). The figures:
+  [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §9.4 item 5,
+  [real-weapons.md](real-weapons.md) §1.6.
 
 ### 4.2 The hit handler (`FUN_004a97b0` → `FUN_004a9970`)
 1. If the target is the player's jet with **Invulnerable** on (pref +0x1c; always applies in single player), stop.

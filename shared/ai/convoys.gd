@@ -119,6 +119,8 @@ static func vehicle(h: Node, id: String, key: String, n: int, pos: Vector3, head
 	var obj := {"0x5aa": VEHICLE, "0x56e": float(rec.get("strength", 600)), "0x564": float(rec.get("radius_m", 3.5))}
 	obj["0x514"] = id  # the record's id: the combat logbook's type
 	obj["0x58c"] = 1
+	if rec.has("hardness_m"):
+		obj["hardness_m"] = float(rec.hardness_m)  # a hardened target's (target_shelter; area_damage)
 	MissionRuntime._init_damage(ent, obj)
 	# A record without a model (target_barge) stands undrawn.
 	var path := String(rec.get("model", ""))

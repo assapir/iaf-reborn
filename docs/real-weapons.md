@@ -224,7 +224,19 @@ Python 5: docs/f16i.md §5; the F-16I has carried the SDB since August 2015 (107
   (inferred). Its end seeker is not modelled: it lands on the point set at the release, as the SPICE. Its loiter: open.
 - **Blast**: the bomb's own record (Mk 84 / 83 / 82). The BLU-109 holds 250 kg of tritonal[^blu109], the GBU-39 16 kg
   of AFX-757[^sdb], the GBU-28's BLU-113 630 lb (286 kg)[^gbu28fas][^gbu28kopp], against the Mk 84's 429 kg[^mk84]:
-  their power is the MK-84's × fill / 429, the radius × the cube root of that (inferred).
+  their power is the MK-84's × fill / 429, the radius × the cube root of that (inferred). So against a soft target
+  the Mk 84 (GBU-31) does more than the GBU-28, and the GBU-28 more than the BLU-109.
+- **Penetration** (`penetration_m`, ours: the reinforced concrete a weapon goes through before it bursts): the
+  BLU-109 1.22 m, the low end of "48.00 to 72.00 inches (1.22 to 1.83 meters) in reinforced concrete", its case at
+  least 1.06 in (27 mm) thick[^blu109pen]; the GBU-28 6.7 m: a test bomb "smashed through 22 feet (6.7 m) of
+  reinforced concrete" (50 m of earth or 5 m of solid concrete in its tests)[^gbu28wp]. The Mk 84, Mk 83, Mk 82 and
+  the bombs built on them have none: a general-purpose case that bursts where it strikes (inferred). Wikipedia gives
+  the Mk 84 "11 ft (3.4 m) of concrete" depending on the drop height[^mk84]: plain concrete, and it needs a delay
+  fuze; the game's bombs burst on impact, so it is not used (inferred). On a hardened target (a unit with
+  `hardness_m`: the campaign's aircraft shelters, 1.0 m) a penetrator that lands on it and reaches its hardness bursts
+  inside at 2 × its power; every other burst counts 0.25 of its power (both inferred; docs/damage.md §4.1). So one
+  BLU-109 or GBU-28 on a shelter puts it out at every AI level (Expert: destroys it), and a Mk 84 takes four to five
+  hits (`iaf_ai::damage` tests).
 - **GBU-28**: "4,700 lb (2,130 kg)", "over 19 ft (5.8 m)", 630 lb of explosive in a 13 ft case with 2.25 in walls
   (Kopp[^gbu28kopp]); FAS: "weigh 4,637 pounds, and contain 630 pounds of high explosives", "14.5 inches in diameter
   and almost 19 feet long", laser guided, carried by the F-15E and F-111F[^gbu28fas]; Wikipedia: 5.824 m overall, the
@@ -800,7 +812,11 @@ in flight (docs/weapons.md §10, which the 1998 game keeps):
 [^sdb]: Wikipedia, "GBU-39 Small Diameter Bomb" (129 kg, 16 kg AFX-757, over 60 nmi, 1 m CEP, four on a BRU-61/A),
     https://en.wikipedia.org/wiki/GBU-39_Small_Diameter_Bomb
 [^blu109]: Wikipedia, "BLU-109 bomb" (550 lb, 250 kg of tritonal), https://en.wikipedia.org/wiki/BLU-109_bomb
-[^mk84]: Wikipedia, "Mark 84 bomb" (945 lb, 429 kg of tritonal), https://en.wikipedia.org/wiki/Mark_84_bomb
+[^mk84]: Wikipedia, "Mark 84 bomb" (945 lb, 429 kg of tritonal; "up to 15 inches (38 cm) of metal or 11 ft (3.4 m)
+    of concrete, depending on the height from which it is dropped"), https://en.wikipedia.org/wiki/Mark_84_bomb
+[^blu109pen]: Bulletpicker, "2000 lb Penetrator BLU-109/B", after the Afghanistan Ordnance ID Guide, vol. 1 (2004)
+    (48.00 to 72.00 in, 1.22 to 1.83 m, of reinforced concrete; the case at least 1.06 in, 27 mm),
+    https://bulletpicker.com/2000-lb-penetrator_-blu-.html
 [^spice1000]: Airforce Technology, "IAF's SPICE 1000 munition attains IOC for use on F-16C/D aircraft" (the Ramon F-16I
     squadrons next, later the F-15I), https://www.airforce-technology.com/news/iafs-spice-1000-munition-attains-ioc-use-f-16c-d-aircraft/
 [^afm9x]: Air & Space Forces Magazine, "AIM-9 Sidewinder" (AIM-9X on the F-15C/D/E, F-16C/D, F-22A),
@@ -885,7 +901,8 @@ in flight (docs/weapons.md §10, which the 1998 game keeps):
     (4,700 lb, over 19 ft, 630 lb of explosive; EGBU-28/B, EGBU-28C/B), https://ausairpower.net/GBU-28.html
 [^gbu28fas]: FAS, "Guided Bomb Unit-28 (GBU-28) Bunker Buster", 22 February 1998 (4,637 lb, 630 lb, 14.5 in, almost
     19 ft; laser; F-15E, F-111F), https://man.fas.org/dod-101/sys/smart/gbu-28.htm
-[^gbu28wp]: Wikipedia, "GBU-28" (5.824 m, body 4.04 m, 306 kg tritonal; GBU-28C/B with the BLU-122),
+[^gbu28wp]: Wikipedia, "GBU-28" (5.824 m, body 4.04 m, 306 kg tritonal; GBU-28C/B with the BLU-122; over 50 m of
+    earth or 5 m of solid concrete in its tests, 6.7 m of reinforced concrete in a sled test),
     https://en.wikipedia.org/wiki/GBU-28
 [^gbu28photo]: USAF, Tech. Sgt. M. Ammons, an F-15E of the 492nd Fighter Squadron releasing a GBU-28 over the Utah
     Test and Training Range, 5 August 2003, https://commons.wikimedia.org/wiki/File:F-15E_gbu-28_release.jpg

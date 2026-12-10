@@ -34,6 +34,32 @@ impl IafDamage {
         dm::blast(arr(pos), size, arr(point), power, radius)
     }
 
+    /// The index of the one hardened unit a penetrator bursts inside, -1 none (mission_runtime.gd `area_damage`; ours,
+    /// iaf_ai::damage::through_hit): the units' positions, blast sizes and hardness, the burst point, the penetration.
+    #[func]
+    fn through_hit(
+        pos: PackedVector3Array,
+        size: PackedFloat64Array,
+        hard: PackedFloat64Array,
+        point: Vector3,
+        penetration_m: f64,
+    ) -> i64 {
+        let units: Vec<_> = pos
+            .as_slice()
+            .iter()
+            .zip(size.as_slice())
+            .zip(hard.as_slice())
+            .map(|((p, s), h)| (arr(*p), *s, *h))
+            .collect();
+        dm::through_hit(&units, arr(point), penetration_m).map_or(-1, |i| i as i64)
+    }
+
+    /// The factor on a blast for a unit of `hardness_m` (mission_runtime.gd `area_damage`; iaf_ai::damage::hard_share).
+    #[func]
+    fn hard_share(hardness_m: f64, inside: bool) -> f64 {
+        dm::hard_share(hardness_m, inside)
+    }
+
     /// [new damage, destroyed] (damage_model.gd `add_damage`).
     #[func]
     fn add_damage(damage: f64, dmg: f64, strength: f64, enemy: bool, ai_level: i64, no_skill_scale: bool) -> VarArray {

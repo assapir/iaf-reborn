@@ -232,6 +232,14 @@ impl Record {
         self.groups.iter().find_map(|g| g.targets.iter().find(|t| t.id == id).map(|t| (g, t)))
     }
 
+    /// The key of a flight's load in `loads` / `loadouts` (§9.4 item 5): "<task>.<set>.<unit>" where the record gives
+    /// one for the set of the package's group (`has`; the airbases' penetrators), else "<task>.<unit>".
+    fn load_key(&self, has: impl Fn(&str) -> bool, task: &str, group: &str, unit: &str) -> String {
+        let set = self.groups.iter().find(|g| g.id == group).map_or("", |g| g.set.as_str());
+        let k = format!("{task}.{set}.{unit}");
+        if has(&k) { k } else { format!("{task}.{unit}") }
+    }
+
     fn squadron(&self, id: &str) -> &Squadron {
         self.squadrons.iter().find(|s| s.id == id).expect("a planned flight's squadron is the record's")
     }
@@ -1343,7 +1351,7 @@ impl State {
             "wind_from": 0,
             "start": {"unit": f.unit, "base": base_name, "at": "parking", "count": f.count, "task": task, "elevation_m": 0},
             "route": route,
-            "loadout": r.loadouts.get(&format!("{}.{}", f.task, f.unit)),
+            "loadout": r.loadouts.get(&r.load_key(|k| r.loadouts.contains_key(k), &f.task, &p.group, &f.unit)),
             "flights": [],
             "targets": [],
             "sam_sites": [],
@@ -1484,7 +1492,7 @@ impl State {
                                "lat": lat, "lon": lon, "range_km": t.range_km})
                     })
                     .collect();
-                let load = r.loads.get(&format!("{}.{}", if f.task == "sead" { "sead" } else { &f.task }, f.unit));
+                let load = r.loads.get(&r.load_key(|k| r.loads.contains_key(k), &f.task, &p.group, &f.unit));
                 flights.push(json!({
                     "i": i, "n": nums[i], "kind": if f.task == "tanker" { "tanker" } else { "fighter" },
                     "unit": f.unit, "code": f.code, "base": f.base, "count": f.count, "task": f.task,

@@ -24,7 +24,7 @@
   "weapons": {
     "arm_art": "x_f35i",
     "modern": "always",
-    "loads": { "1001": [1, "AI"], "1003": [1, "BCGH"], "1005": [1, "BCGH"], "1007": [4, "CG"] }
+    "loads": { "1001": [1, "AI"], "1003": [1, "BCGH"], "1004": [1, "BCGH"], "1005": [1, "BCGH"], "1007": [4, "CG"] }
   },
   "drag_chute": false,
   "gear_limit": { "kcas": 300, "mach": 0.65 },

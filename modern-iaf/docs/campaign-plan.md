@@ -550,14 +550,16 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    from 30 minutes before the TOT, one after another (the first launch about the TOT); a launch seen does not add to the day's salvo (the resolver's
    numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing).
 5. **Hardened and underground targets:** the airbases' hardened aircraft shelters (`target_shelter`, built 10
-   December 2026) are hard by their record's strength only: on our damage scale a 2,000 lb bomb's blast on the shelter
-   itself (within its record's 19.5 m box, its width) puts it out, the same bomb on the next shelter of a row (21.3 m
-   apart), on the shelter's front or back end or a 500 lb bomb's only damages it, two 2,000 lb hits destroy it (inferred). Missing for a sourced rule that
-   only a penetrator beats a shelter cheaply: a penetrator attribute on the weapons (the damage scale gives a bomb the
-   power of its fill, so the BLU-109's and the GBU-28's blast is below the Mk 84's, `modern_weapons.gd`); records of
-   the GBU-31(V)3 and the GBU-28 in `data/db/weapons` and a campaign load with them; the target's hardness in the
-   shared blast rule (`mission_runtime.gd` `area_damage`, which the original game also runs). Bunkers and underground
-   sites are not built; the command posts and plants are drawn (§16.10) but take damage as any unit.
+   December 2026) are hard: the record's `hardness_m` 1.0 (reinforced concrete; inferred:
+   NATO's shelters were built for a direct hit by a 500 lb bomb, Iraq's to a higher standard[^wphas], and in 1991
+   most 2,000 lb guided bombs burst in the soil between the outer slab and the roof, often enough to make the shelter
+   unusable[^gwapshas]). The shared blast rule (`mission_runtime.gd` `area_damage`, `iaf_ai::damage::hard_share`;
+   [../../docs/damage.md](../../docs/damage.md) §4.1) gives a penetrator that lands on the shelter (within its record's 19.5 m box, its width;
+   where a row's boxes overlap, the nearer shelter) and reaches its hardness 2 × its power and any other burst 0.25 × (inferred): one GBU-31(V)3 (the BLU-109, 1.22 m) or GBU-28 (6.7
+   m; [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.6) puts a shelter out at every AI level and destroys
+   it at Expert, a GBU-31 or Mk 84 takes four to five hits. A strike on the airbases carries the GBU-31(V)3
+   (`loads` / `loadouts` `strike.airbases.<jet>`, the F-35I's from its bays as the F-35A's[^f35ablu]). Bunkers and
+   underground sites are not built; the command posts and plants are drawn (§16.10) but take damage as any unit.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
 8. **The terrain beyond the box:** merged (option E, §10.4). The Iranian targets and sites stand at their own places
@@ -2026,3 +2028,9 @@ What the user has not decided, each with the recommendation. His decisions are i
 [^iranintl-tharallah]: Iran International, 1 March 2026, https://www.iranintl.com/en/202603018596
 [^kcl-fasi]: King's College London, FASI Paper 36, June 2026, Table 3,
     https://www.kcl.ac.uk/warstudies/assets/kcl-fasi-paper36-israeli-us-strikes-iran-aerospace-industry-web.pdf
+[^wphas]: Wikipedia, "Hardened aircraft shelter" (built to withstand a direct hit by a 500 lb bomb and a near miss by
+    a 1,000 lb+ one; Iraq's to a higher standard), https://en.wikipedia.org/wiki/Hardened_aircraft_shelter
+[^gwapshas]: Gulf War Air Power Survey, vol. II, part II, p. 39, as captioned by FAS, "Hardened Aircraft Bunkers at
+    Al Jaber", https://irp.fas.org/imint/gwaps_03.htm
+[^f35ablu]: F-16.net, "F-35A completes first in-flight JDAM release" (a GBU-31 BLU-109 JDAM from the left internal
+    bay, 16 October 2012), https://www.f-16.net/f-35-news-article4638.html

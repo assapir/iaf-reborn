@@ -346,6 +346,14 @@ fn the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_c
     let units: Vec<_> =
         m["campaign"]["targets"].as_array().unwrap().iter().filter(|u| u["id"] == id.as_str()).collect();
     assert_eq!(units.len(), 4, "its four shelters: {}", m["campaign"]);
+    // Its load is the airbases' penetrators (§9.4 item 5: `strike.airbases.<unit>` before `strike.<unit>`).
+    let unit = fl[i].1.unit.clone();
+    let pens = m["loadout"].as_object().unwrap().values().filter(|v| *v == "gbu-31v3").count();
+    assert_eq!(pens, 2, "the {unit}'s load: {}", m["loadout"]);
+    let day = s.day_view(r);
+    let mut load = day["packages"].as_array().unwrap().iter().flat_map(|p| p["flights"].as_array().unwrap());
+    let load = load.find(|f| f["picked"] == true).unwrap()["load"].clone();
+    assert_eq!(load[0], serde_json::json!(["GBU-31(V)3", 2]), "the day screen's load");
     for (u, p) in units.iter().zip(&t.places) {
         assert_eq!(u["unit"], "target_shelter");
         assert_eq!([u["lat"].as_f64(), u["lon"].as_f64(), u["heading"].as_f64()], p.map(Some));

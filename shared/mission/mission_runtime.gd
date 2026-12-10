@@ -682,23 +682,44 @@ func _add_debrief(file: int, id: int) -> void:
 ## FUN_004642f0's share (DamageModel.blast); all but gun rounds damage the scenery building there. `source` = the
 ## entity that fired (hits need one, as in FUN_004a9970); `kind` = "gun" for gun rounds (the player's hit thump), else
 ## a weapon / "blast". `only` = the unit keys the blast may reach (a gun round's candidate list, docs/weapons.md §3.7);
-## null = every unit. Returns the entities it damaged.
+## null = every unit. `penetration_m` (ours, Modern IAF): the reinforced concrete the weapon goes through; a hardened
+## target (`hardness_m`, ours) takes IafDamage.hard_share of the blast, twice it for the one it goes into
+## (`_through_hit`; campaign-plan.md §9.4 item 5). Returns the entities it damaged.
 func area_damage(
-	point: Vector3, power: float, radius: float, source: Dictionary, kind := "blast", only = null
+	point: Vector3, power: float, radius: float, source: Dictionary, kind := "blast", only = null, penetration_m := 0.0
 ) -> Array:
 	blast.emit(point, kind)
 	var out := []
+	var inside := _through_hit(point, penetration_m)
 	for ent in entities.values():
 		if ent.state == DamageModel.EXPLODED or ent == source or not ent.damageable:
 			continue
 		if only != null and not ent.key in only:
 			continue
 		var dmg := DamageModel.blast(_world_of(ent), ent.size, point, power, radius)
+		if dmg > 0.0 and float(ent.get("hardness_m", 0.0)) > 0.0:
+			dmg *= IafDamage.hard_share(ent.hardness_m, is_same(ent, inside))
 		if dmg > 0.0 and _hit(ent, dmg, source, kind):
 			out.append(ent)
 	if kind != "gun":
 		IafScenery.blast(point, radius)  # the building it meets is damaged, never removed (docs/scenery.md §4)
 	return out
+
+
+## The one hardened unit a penetrator bursting at `point` goes into (IafDamage.through_hit; ours), else {}.
+func _through_hit(point: Vector3, penetration_m: float) -> Dictionary:
+	if penetration_m <= 0.0:
+		return {}
+	var hard: Array = entities.values().filter(
+		func(e): return float(e.get("hardness_m", 0.0)) > 0.0 and e.damageable and e.state != DamageModel.EXPLODED
+	)
+	if hard.is_empty():
+		return {}
+	var pos := PackedVector3Array(hard.map(func(e): return _world_of(e)))
+	var size := PackedFloat64Array(hard.map(func(e): return float(e.size)))
+	var hm := PackedFloat64Array(hard.map(func(e): return float(e.hardness_m)))
+	var i: int = IafDamage.through_hit(pos, size, hm, point, penetration_m)
+	return hard[i] if i >= 0 else {}
 
 
 ## Direct damage (a hit on the unit itself): `amount` in the same units as a blast's power, i.e.

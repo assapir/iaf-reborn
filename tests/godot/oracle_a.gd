@@ -550,6 +550,8 @@ class OldRuntime:
 		# Ours (the sim's units, modern-iaf/docs/data-formats.md §3): the sensor reach combat.gd sensor_nm takes first.
 		if obj.has("radar_km"):
 			ent.radar_km = float(obj.radar_km)
+		if obj.has("hardness_m"):
+			ent.hardness_m = float(obj.hardness_m)
 		ent.damage = 0.0
 		ent.requested = -1
 		ent.killer = {}

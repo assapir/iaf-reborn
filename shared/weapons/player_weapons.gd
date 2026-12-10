@@ -3067,7 +3067,9 @@ func _bomb_detonate(bm: Dictionary, p: Vector3) -> void:
 	var me: Dictionary = bm.get("owner", _me())
 	var hit := []
 	if host.runtime != null and not me.is_empty() and float(w.power) > 0.0:
-		hit = host.runtime.area_damage(p, float(w.power), float(w.radius), me, "bomb")
+		hit = host.runtime.area_damage(
+			p, float(w.power), float(w.radius), me, "bomb", null, float(w.get("penetration_m", 0.0))
+		)
 		# The combat logbook's hits: the player's own release (a guided bomb's blast keeps the player as its source).
 		if bm.get("mine", me.get("player", false)) and not bm.get("jettisoned", false):
 			_log_hit(w, hit)

@@ -514,7 +514,10 @@ pub fn compile_db(db: &Db) -> Result<(Value, Map<String, Value>, String)> {
         weapons.push(rec);
     }
     for u in &db.units {
-        check_sources(u, &["type", "scale", "radius_m", "strength", "tail", "max_takeoff_kg", "loadout.*"])?;
+        check_sources(
+            u,
+            &["type", "scale", "radius_m", "strength", "hardness_m", "tail", "max_takeoff_kg", "loadout.*"],
+        )?;
         check_sources(u, THREAT_FIGURES)?;
         let n = int(u, "number")?;
         let (class, category) = CLASSES
@@ -579,6 +582,11 @@ pub fn compile_db(db: &Db) -> Result<(Value, Map<String, Value>, String)> {
         // Ours, unhexed: the unit's sensor reach, which combat.gd `sensor_nm` takes before the type code's table.
         if let Some(km) = u.v["radar_km"].as_f64() {
             o.insert("radar_km".into(), json!(km));
+        }
+        // Ours, unhexed: a hardened target's protection (m of reinforced concrete), which a blast's damage reads
+        // (mission_runtime.gd area_damage, iaf_ai::damage::hard_share).
+        if given(&u.v["hardness_m"]) {
+            o.insert("hardness_m".into(), json!(number(u, "hardness_m")?));
         }
         objects.push(Value::Object(o));
     }
