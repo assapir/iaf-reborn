@@ -806,12 +806,17 @@ cells read no ground height (the game sets them on the ground as it loads them).
 
 ## 17. The time of day (2026-11-19)
 
-The sim lights its world by the sun's real place over Israel and its own sky colours by the sun's height; the 1998
-game keeps its colour table (docs/rendering.md §4). `Settings.real_sun()` switches it on; the code is in
-`shared/terrain/time_of_day.gd`.
+The sim lights its world by the sun's real place over the camera and its own sky colours by the sun's height; the
+1998 game keeps its colour table (docs/rendering.md §4). `Settings.real_sun()` switches it on; the rules are in Rust
+(`crates/iaf-avionics/src/sky.rs`, `IafSky`), the scene's use in `shared/terrain/time_of_day.gd`.
 
-- **The sun**: NOAA's general solar position equations[^noaa] at 31.5° N, 34.9° E on Israel Standard Time (UTC+2), on
-  the March equinox (day 79). A mission has an hour (its `time`) and no date, so every mission flies that day: the sun
+- **The place**: the camera's latitude and longitude each frame (`TimeOfDay.place_at`, from the world's UTM 36N
+  point), so over Tehran the sun rises about 66 minutes before it does over Israel's middle on the same clock. The
+  sun's, the moon's and the stars' azimuths are turned into the world's grid by the meridian convergence there
+  (`frame::convergence`, §18.3), so the shadows fall true over Iran too. Before the flight places it (the front end),
+  the place is 31.5° N, 34.9° E.
+- **The sun**: NOAA's general solar position equations[^noaa] on Israel Standard Time (UTC+2), on the March equinox
+  (day 79). The times below are over Israel's middle. A mission has an hour (its `time`) and no date, so every mission flies that day: the sun
   rises about 05:45, stands 58° up in the south at about 11:48 and sets about 17:48. A Scramble flies on its own date
   (this year's, set or drawn: front-end.md §2.1) with Israel's clock of that day, summer time included: on 21 December
   the sun rises about 06:40 and sets about 16:35 (UTC+2), on 21 June about 05:40 and 19:45 (UTC+3), so 0630 is dark in
@@ -998,7 +1003,15 @@ answers inside its own rect. Outside the theatre's rect the surface types are th
 the flight model's water and the water shader's mask read them as they read the theatre's.
 
 The frame stays UTM 36N: over Iran the grid is 2–4 % too large and turned 8–11° from true north (the campaign plan's
-§10.1). The headings shown are still grid headings (open: the true-heading job). The flight's kept positions are 32-bit
+§10.1). Every heading and bearing the player reads or hears is true: the grid one plus the meridian convergence at
+the jet (`crates/iaf-avionics/src/frame.rs` `convergence`, behind `Settings.north` and `IafUfc.north`; the cockpit's
+`state.north`, `cockpit.true_deg`). That covers the HUD's heading scale and steerpoint bearing, the helmet's heading,
+the DED (THDG, the TACAN's bearing, the wind), the EHSI's rose, the panel compasses, the HSD's north tic and
+bullseye, the FCR's target track, the F-35I's EFI, TSD rose and GPS targets, the AWACS's, Eitam's and the raid's
+spoken bearings and headings, the standby compass, the briefing's and the kneeboard's runway headings and the
+take-off lesson's sheet. The EHSI's heading marker is set on the true rose and the autopilot flies it; the tower's
+wind is true at the jet's start and blows in the grid from there; the sun and the moon stand in the grid by the same
+turn (§17). The flight, the AI and the weapons move in grid metres and headings. The flight's kept positions are 32-bit
 about its start: at 1,200 km from it a step of about 0.1 m (open: the origin re-base job).
 
 ### 18.4 Sizes and times

@@ -2808,13 +2808,15 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
         mark: if flown.is_some_and(|v| v <= budget) { Mark::Ok } else { Mark::Fail },
         flown: Figure { value: flown, ..Figure::none("s") },
     };
+    // The sheet reads true headings, as the HUD does (the grid's turn at the runway added, `frame::true_heading`).
+    let true_deg = |h: f64| iaf_avionics::frame::true_heading(rw.from[0], rw.from[1], h).round();
     let heading_check = |flown: Option<f64>, ok: bool| Check {
         id: "goal_heading",
         args: vec![format!("{}", tolerance.round())],
-        target: Figure::value(rw.heading.round(), "deg"),
+        target: Figure::value(true_deg(rw.heading), "deg"),
         bound: Bound::Tol(tolerance),
         mark: if ok { Mark::Ok } else { Mark::Fail },
-        flown: Figure { value: flown.map(|h| h.rem_euclid(360.0).round()), ..Figure::none("deg") },
+        flown: Figure { value: flown.map(true_deg), ..Figure::none("deg") },
     };
     let Some(lift) = liftoff(s) else {
         reasons.push("no_liftoff");

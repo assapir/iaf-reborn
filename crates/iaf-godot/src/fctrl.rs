@@ -35,9 +35,12 @@ impl IafFlightController {
 
     /// The scan: `units` [{key, callsign, enemy, known, pos (world), ground, heading (deg), rand}]; the calls due
     /// as [[template, PackedStringArray args, {bearing (deg), miles, code}]] (code 0 friendlies, 1 a target free to
-    /// engage, 2 one already engaged, 3 unidentified). `callsign`: the player's formation name.
+    /// engage, 2 one already engaged, 3 unidentified). `callsign`: the player's formation name; `north` the grid's
+    /// turn from true north at the player (°, Settings.north; 0 in the original), which the calls' bearings and
+    /// headings add.
     #[func]
-    fn scan(&mut self, player: Vector3, units: VarArray, long_always: bool, callsign: GString) -> VarArray {
+    fn scan(&mut self, player: Vector3, units: VarArray, long_always: bool, callsign: GString, north: f64) -> VarArray {
+        self.fc.north = north as f32;
         let units: Vec<Unit> = units
             .iter_shared()
             .filter_map(|v| v.try_to::<VarDictionary>().ok())

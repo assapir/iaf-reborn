@@ -719,6 +719,9 @@ func _shadow_reach() -> void:
 func _update_time_of_day(cam: Camera3D) -> void:
 	var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
 	var t := time_of_day()
+	if Settings.real_sun() and cam != null:  # Modern IAF: the sky over the camera (TimeOfDay.place_at)
+		var cp := to_local(cam.global_position)
+		TimeOfDay.place_at(Vector2(terrain.world_origin.x + cp.x, terrain.world_origin.y - cp.z))
 	if not _tod_cockpit_set and (runtime != null or mission_id < 0):
 		# The cockpit's night, once at the start (FUN_004d8eb0 at load: the mission's start time).
 		_tod_cockpit_set = true
@@ -2256,7 +2259,11 @@ func apply_wind() -> void:
 	if flight == null or radio == null:
 		return
 	wind_kt = 0.0 if Settings.no_wind else float(radio.wind)
+	# The tower's wind is true; the air moves in the world's grid (Settings.north at the jet; 0 in the 1998 game).
 	wind_from = float(radio.wind_from)
+	if Settings.real_sun():  # Modern IAF's grid (the 1998 game's world has none)
+		var at := player_world()
+		wind_from -= Settings.north(Vector2(at.x, at.y))
 	flight.set_wind(wind_kt, wind_from)
 	var on: bool = _all_better or Settings.better.get("wind", false)
 	var from := deg_to_rad(wind_from)
@@ -4935,6 +4942,7 @@ func _process(delta: float) -> void:
 		cockpit.state["world"] = Vector2(
 			terrain.world_origin.x + rig.position.x, terrain.world_origin.y - rig.position.z
 		)
+		cockpit.state["north"] = Settings.north(cockpit.state.world)
 		cockpit.home_tacan()
 		cockpit.hud.velocity_dir = st.velocity.normalized() if st.velocity.length() > 1.0 else null
 	if aircraft != null:
@@ -5081,7 +5089,8 @@ var scripted_stick = null
 var scripted_rudder = null
 ## --better: every "better physics" option on.
 var _all_better := OS.get_cmdline_user_args().has("--better")
-## The mission's wind as the radio picked it (apply_wind).
+## The mission's wind as the radio picked it (apply_wind), its direction in the world's grid (the DED adds the grid's
+## turn back: true at the jet).
 var wind_kt := 0.0
 var wind_from := 0.0
 ## --freeze: don't advance the flight model (for posed test captures).

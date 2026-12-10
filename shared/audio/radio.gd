@@ -924,11 +924,13 @@ func _awacs() -> void:
 		)
 	# +0x314 (the player on the FlyTSD: long calls only) stays false: the FlyTSD freezes the sim and this timer.
 	# Modern IAF: the player's flight AI hears each call (an AI jet holding the contact reports it).
+	# The calls' bearings and headings read true (Settings.north); the flight AI flies by the grid's.
 	var fa = ai.get("flight_ai") if ai != null else null
-	for c in fc.scan(p, units, false, formation_name(me)):
+	var north := Settings.north(Vector2(p.x, p.y))
+	for c in fc.scan(p, units, false, formation_name(me), north):
 		say(c[0], Array(c[1]))
 		if fa != null:
-			fa.awacs(host.runtime.now, c[2].bearing, c[2].miles, int(c[2].code) != 0)
+			fa.awacs(host.runtime.now, float(c[2].bearing) - north, c[2].miles, int(c[2].code) != 0)
 
 
 # --- Modern IAF's AWACS controller (docs/ai.md §24) --------------------------------------------------------------
@@ -1012,8 +1014,10 @@ func awacs_request(id: String, pilot_line := "") -> Array:
 	var ai = host.get("ai")
 	var fa = ai.get("flight_ai") if ai != null else null
 	if fa != null:
+		# The answer's bearings are true (fctrl::true_bearing); the flight AI flies by the grid's.
+		var north := Settings.north(Vector2(_pos().x, _pos().y))
 		for n in a.get("named", []):
-			fa.awacs(now, n.bearing, n.miles, n.hostile)
+			fa.awacs(now, float(n.bearing) - north, n.miles, n.hostile)
 	return out
 
 

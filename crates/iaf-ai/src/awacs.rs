@@ -226,7 +226,7 @@ pub(crate) fn groups(
 }
 
 fn bearing_key(from: Vec3, to: Vec3) -> (i32, String) {
-    let b = fctrl::tens(fctrl::bearing(from, to));
+    let b = fctrl::tens(fctrl::true_bearing(from, to));
     (b, format!("BEARING{b:03}"))
 }
 
@@ -278,7 +278,7 @@ pub fn answer(sensor: Sensor, req: Request, ask: &Ask, contacts: &[Contact]) -> 
     let p = ask.player;
     let clean = || Answer { lines: vec![("AWX_CLEAN", vec![cs.clone()])], named: vec![] };
     let vector = |to: Vec3, what: &str| {
-        let b = fctrl::tens(fctrl::bearing(p, to));
+        let b = fctrl::tens(fctrl::true_bearing(p, to));
         let args =
             vec![cs.clone(), format!("AWX_VECTOR{b:03}"), format!("MILES{:02}", miles(flat(p, to))), what.into()];
         Answer { lines: vec![("AWX_VECTOR", args)], named: vec![] }

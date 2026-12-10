@@ -467,7 +467,7 @@ func _steerpoint_bscope(nm: float, r: Dictionary) -> void:
 ## track, its speed and the closure.
 func _stt_line(lk: Dictionary, closure: float) -> void:
 	var col := c("text")
-	var trk := posmod(int(round(float(lk.get("heading", 0.0)) / 10.0)) * 10, 360)
+	var trk := posmod(int(round(cockpit.true_deg(float(lk.get("heading", 0.0))) / 10.0)) * 10, 360)
 	var row := [
 		MfdNode.aspect_text(float(lk.get("aspect", 0.0))).strip_edges(),
 		"%03d°" % trk,
@@ -708,7 +708,9 @@ func hsd() -> void:
 		for i in [1, 2, 3]:
 			for seg in _arc_clipped(ring_c, rr * i / 3.0, clip):
 				poly(seg, rc, THIN)
-		var nd := Vector2(sin(-h0), -cos(-h0))
+		# The north tic at true north: the grid's north turned back by the grid's turn there.
+		var tn := -h0 - deg_to_rad(Settings.north(origin))
+		var nd := Vector2(sin(tn), -cos(tn))
 		var tic_at := ring_c + nd * rr
 		if Geometry2D.is_point_in_polygon(tic_at, clip):
 			line(tic_at, tic_at + nd * 4.0, rc, LINE)
@@ -810,7 +812,7 @@ func _bullseye(xf: Transform2D, clip: PackedVector2Array) -> void:
 		circle(p, 3.0, col, THIN)
 		ci.draw_circle(p, 0.8, col, true, -1.0, true)
 	var rel := own_world() - b
-	var brg := posmod(int(round(rad_to_deg(atan2(rel.x, rel.y)))), 360)
+	var brg := posmod(int(round(rad_to_deg(atan2(rel.x, rel.y)) + Settings.north(b))), 360)
 	text(Vector2(14, 104), "%03d %d" % [brg, int(rel.length() / 1852.0)], SMALL, col)
 
 
@@ -1005,7 +1007,7 @@ func _gps_block(wp: Dictionary, y: float) -> void:
 			centred(66, y + 36, "%s %s" % [_dm("N", g.y), _dm("E", g.x)], col, SMALL)
 		centred(66, y, tgt, col)
 		var rel := xy - own_world()
-		var brg := posmod(int(round(rad_to_deg(atan2(rel.x, rel.y)))), 360)
+		var brg := posmod(int(round(cockpit.true_deg(rad_to_deg(atan2(rel.x, rel.y))))), 360)
 		centred(66, y + 9, "%.1f NM  %03d°" % [rel.length() / 1852.0, brg], col, SMALL)
 		var lar: Dictionary = gps.get("lar", {})
 		if gps.get("in_range", false):

@@ -91,9 +91,43 @@ pub fn utm36n_geo(e: f64, n: f64) -> [f64; 2] {
     g
 }
 
+/// The meridian convergence at UTM 36N (e, n): grid north's turn from true north (degrees, clockwise; about 1° over
+/// Israel, 11° over Tehran, 0 on the central meridian). A true heading or bearing is the grid one plus this; a true
+/// azimuth (the sun's) is the grid one minus it. Exact for `utm36n`'s grid (a 10 m step north along the meridian).
+pub fn convergence(e: f64, n: f64) -> f64 {
+    let [lon, lat] = utm36n_geo(e, n);
+    let (p, q) = (utm36n(lon, lat), utm36n(lon, lat + 1e-4));
+    -(q[0] - p[0]).atan2(q[1] - p[1]).to_degrees()
+}
+
+/// The true heading (0..360) at UTM 36N (e, n) of grid heading `grid` (degrees).
+pub fn true_heading(e: f64, n: f64, grid: f64) -> f64 {
+    (grid + convergence(e, n)).rem_euclid(360.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The convergence against PROJ 9.9's (modern-iaf/docs/campaign-plan.md §10.1: Nevatim 1.0°, Kermanshah 8.0°,
+    /// Tehran 11.0°), and its sign: east of 33° E true north leans west of grid north.
+    #[test]
+    fn convergence_is_the_grid_turn() {
+        let at = |lon: f64, lat: f64| {
+            let [e, n] = utm36n(lon, lat);
+            convergence(e, n)
+        };
+        assert!((at(35.01, 31.21) - 1.0).abs() < 0.1, "Nevatim {}", at(35.01, 31.21));
+        assert!((at(47.06, 34.35) - 8.0).abs() < 0.1, "Kermanshah {}", at(47.06, 34.35));
+        assert!((at(51.39, 35.69) - 11.0).abs() < 0.1, "Tehran {}", at(51.39, 35.69));
+        assert!(at(33.0, 32.0).abs() < 1e-6 && at(31.0, 32.0) < 0.0);
+        // Flying true north over Tehran: a grid heading of 349°, a true one of 0°.
+        let [e, n] = utm36n(51.39, 35.69);
+        let [e2, n2] = utm36n(51.39, 35.70);
+        let grid = (e2 - e).atan2(n2 - n).to_degrees();
+        let t = true_heading(e, n, grid);
+        assert!(t.min(360.0 - t) < 0.01 && (grid + 360.0 - 349.0).abs() < 0.5, "grid {grid}, true {t}");
+    }
 
     #[test]
     fn nodes_in_both_frames() {

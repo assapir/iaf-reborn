@@ -117,6 +117,9 @@ pub struct FlightController {
     /// +0x388 / +0x38c: the last landed / airborne callsign.
     last_landed: String,
     last_airborne: String,
+    /// Ours, Modern IAF: the grid's turn from true north at the player (°, `frame::convergence`), added to the calls'
+    /// bearings and headings so they read true; 0 in the original (its world has no grid).
+    pub north: f32,
 }
 
 impl Default for FlightController {
@@ -129,6 +132,7 @@ impl Default for FlightController {
             multi: 1,
             last_landed: String::new(),
             last_airborne: String::new(),
+            north: 0.0,
         }
     }
 }
@@ -144,6 +148,14 @@ pub fn bearing(from: Vec3, to: Vec3) -> f32 {
     let s = if n == 0.0 { 1.0 } else { 1.0 / n };
     let a = (dy * s).clamp(-1.0, 1.0).acos();
     if dx * s >= 0.0 { a * 57.32484 } else { (EXE_6_28 - a) * 57.32484 }
+}
+
+/// Ours, Modern IAF's controllers (its world is UTM 36N): `bearing` made true, the grid's turn at `from` added
+/// (`frame::convergence`, to a millionth of a degree: on the grid's equator, where it is 0, its rounding noise would
+/// turn a due north 360 into 350).
+pub fn true_bearing(from: Vec3, to: Vec3) -> f32 {
+    let north = (crate::frame::convergence(from.x, from.y) * 1e6).round() / 1e6;
+    (f64::from(bearing(from, to)) + north).rem_euclid(360.0) as f32
 }
 
 /// `FUN_0054bbf0`: degrees truncated to tens; 0 is 360.
@@ -294,8 +306,11 @@ impl FlightController {
             } else {
                 0
             };
-            let heading = u.heading.rem_euclid(360.0) as f32;
-            if let Some(c) = self.contact(u, code, bearing(player, u.pos), heading, delta, long_always) {
+            let (mut b, mut heading) = (bearing(player, u.pos), u.heading.rem_euclid(360.0) as f32);
+            if self.north != 0.0 {
+                (b, heading) = ((b + self.north).rem_euclid(360.0), (heading + self.north).rem_euclid(360.0));
+            }
+            if let Some(c) = self.contact(u, code, b, heading, delta, long_always) {
                 calls.push(c);
             }
         }

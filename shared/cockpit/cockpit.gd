@@ -74,6 +74,7 @@ var state := {
 	"fuel_fill": 0.0,
 	"engines": PackedFloat32Array([0, 0, 0, 0, 0, 0]),
 	"world": Vector2.ZERO,  # ownship in mission world coordinates (X east, Y north, metres)
+	"north": 0.0,  # the grid's turn from true north at the ownship (°, Settings.north): true = heading + north
 }
 ## The weapons snapshot for the HUD and the stores page (player_weapons.gd _publish; {} = none).
 var weapons := {}
@@ -488,6 +489,13 @@ func _create_ufc() -> void:
 	var f16 := Settings.modern_mfds() and Settings.real_mfd(Settings.cockpit_folder(cockpit_dir)) != ""
 	var adir := Settings.modern_mfds() and pcd != null
 	ufc = ClassDB.instantiate("IafUfc") if (f16 or adir) and ClassDB.class_exists("IafUfc") else null
+
+
+## A grid heading or bearing (°) at the ownship as the instruments read it: true, 0..360 (state.north added; Modern
+## IAF's grid turns 1–11° from true north; the 1998 game's not at all, so its value is returned as it is).
+func true_deg(grid: float) -> float:
+	var n := float(state.get("north", 0.0))
+	return grid if n == 0.0 else fposmod(grid + n, 360.0)
 
 
 ## The steerpoints the DED, HUD and EHSI steer by: the route, then the markpoints.
@@ -1101,7 +1109,7 @@ func _update_compasses() -> void:
 	for n in compasses:
 		n.visible = on
 		if on:
-			n.update(float(state.heading), nav.bearing_deg, course)
+			n.update(true_deg(float(state.heading)), true_deg(nav.bearing_deg), true_deg(course))
 
 
 ## Ours, "Better cockpit" aoa_indexer / standby_instruments / warning_lamps (instruments.gd): one node for the

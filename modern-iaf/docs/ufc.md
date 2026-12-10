@@ -74,7 +74,7 @@ place of its value; ENTR enters them and moves to the next field; a wrong entry 
 | FIX | 8 | SEQ: OFLY / FCR / TGP / HUD; the error found: always 0.00 NM (the sim's INS keeps its position exactly) |
 | A-CAL | 9 | the altitude and position deltas: 0 (inferred, as FIX) |
 | LIST | LIST | 1 DEST (the steerpoint's coordinates), 2 BNGO (the bingo: the HUD's FUEL), 4 NAV (system accuracy: HIGH once the INS navigates), 6 INS (alignment time / status, RDY, position, altitude, heading, ground speed), 8 MODE (A-A / A-G), 0 MISC |
-| MISC | LIST 0 | 2 MAGV (about 5° E over Israel, inferred; shown only: the sim's headings are grid headings), 5 LASR (the TGP's laser code, 1111–1788), 8 BULL (the HSD's bullseye on or off, at the home base or a steerpoint), RCL HMCS (the helmet's blanking) |
+| MISC | LIST 0 | 2 MAGV (about 5° E over Israel, inferred; shown only: the sim's headings are true headings), 5 LASR (the TGP's laser code, 1111–1788), 8 BULL (the HSD's bullseye on or off, at the home base or a steerpoint), RCL HMCS (the helmet's blanking) |
 | COM1 / COM2 | COM1 / COM2 | a preset (1–20) or a frequency typed (24250 = 242.50 MHz); ↕ steps the preset |
 | EWS, IFF, DLNK, INTG | LIST 7, the IFF key, LIST ENTR, LIST RCL | the CMDS's programs, BINGO and options; the transponder, then (SEQ) the AIFF; the data link; the last interrogation ([ews.md](ews.md) §8) |
 

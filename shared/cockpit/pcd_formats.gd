@@ -265,7 +265,7 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 	dashed_circle(c, rad * 0.5, DARK_GREY, THIN, 48)
 	var h := heading_rad()
 	for deg in range(0, 360, 10):
-		var a := deg_to_rad(deg) - h
+		var a := deg_to_rad(deg - float(cockpit.state.get("north", 0.0))) - h  # true `deg` as a grid bearing
 		var d := Vector2(sin(a), -cos(a))
 		var long := deg % 30 == 0
 		line(c + d * rad, c + d * (rad - (3.0 if long else 1.6)), GREY, THIN)
@@ -939,7 +939,7 @@ func efi(r: Rect2, tacan := {}) -> void:
 	# The heading arc (±40°) with the lubber line.
 	var hc := Vector2(c.x, r.end.y + r.size.y * 0.10)
 	var hr := r.size.y * 0.34
-	var hdg := float(st.get("heading", 0.0))
+	var hdg: float = cockpit.true_deg(float(st.get("heading", 0.0)))
 	ci.draw_arc(hc, hr, -PI / 2.0 - deg_to_rad(42), -PI / 2.0 + deg_to_rad(42), 32, GREY, THIN, true)
 	for deg in range(int(hdg) - 40, int(hdg) + 41):
 		if posmod(deg, 5) != 0:
@@ -1338,7 +1338,8 @@ func wpn_s(r: Rect2) -> Dictionary:
 				t += String(b.label) + " "
 			if tgt is Vector3:
 				var rel := Vector2(tgt.x, tgt.y) - own_world()
-				t += "%.1fNM %03d" % [rel.length() / 1852.0, posmod(int(round(rad_to_deg(atan2(rel.x, rel.y)))), 360)]
+				var brg := posmod(int(round(cockpit.true_deg(rad_to_deg(atan2(rel.x, rel.y))))), 360)
+				t += "%.1fNM %03d" % [rel.length() / 1852.0, brg]
 			else:
 				t += "NO TGT"
 			var col := GREY if b.gone else (WHITE if tgt is Vector3 else YELLOW)
@@ -1569,7 +1570,7 @@ func hud_repeat(r: Rect2) -> void:
 		GREEN,
 		LINE
 	)
-	var hdg := float(st.get("heading", 0.0))
+	var hdg: float = cockpit.true_deg(float(st.get("heading", 0.0)))
 	for deg in range(int(hdg) - 30, int(hdg) + 31):
 		if posmod(deg, 10) != 0:
 			continue

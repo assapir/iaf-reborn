@@ -298,7 +298,7 @@ fn flat(a: Vec3, b: Vec3) -> f64 {
 
 /// The bearing and range particles from `from` to `to`: BEARING070, MILES60 (the task call's steps).
 fn bra(from: Vec3, to: Vec3) -> [String; 2] {
-    let b = fctrl::tens(fctrl::bearing(from, to));
+    let b = fctrl::tens(fctrl::true_bearing(from, to));
     [format!("BEARING{b:03}"), format!("MILES{:02}", free_combat::task_miles(flat(from, to)))]
 }
 

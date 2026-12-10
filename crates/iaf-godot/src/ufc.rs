@@ -197,4 +197,11 @@ impl IafUfc {
         let [lon, lat] = iaf_avionics::frame::utm36n_geo(e, n);
         Vector2::new(lon as f32, lat as f32)
     }
+
+    /// The grid's turn from true north at UTM 36N (e, n) (°, clockwise; `frame::convergence`): a true heading is the
+    /// grid one plus this (Settings.north in Modern IAF).
+    #[func]
+    fn north(e: f64, n: f64) -> f64 {
+        iaf_avionics::frame::convergence(e, n)
+    }
 }

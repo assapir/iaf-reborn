@@ -305,7 +305,7 @@ pub fn task_miles(dist: f64) -> i32 {
 /// `target` (world, m): the template AWX_TASK and its particles: "Kidon 1, attack the convoy, bearing 040, 25 miles,
 /// free to engage". The bearing and its tens as the contact calls' (fctrl.rs).
 pub fn task_call(task: Task, callsign: &str, player: Vec3, target: Vec3) -> (&'static str, Vec<String>) {
-    let b = fctrl::tens(fctrl::bearing(player, target));
+    let b = fctrl::tens(fctrl::true_bearing(player, target));
     let m = task_miles(flat_dist(player, target));
     let args = vec![format!("{callsign}_r"), task.particle().into(), format!("BEARING{b:03}"), format!("MILES{m:02}")];
     ("AWX_TASK", args)

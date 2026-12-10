@@ -1105,7 +1105,7 @@ func _draw_esis(r: Rect2) -> void:
 	draw_rect(hb, Color(0, 0, 0, 0.85))
 	_text(
 		Vector2(hb.position.x, hb.end.y - bh * 0.22),
-		"%03d" % (int(round(float(st.heading))) % 360),
+		"%03d" % posmod(int(round(cockpit.true_deg(float(st.heading)))), 360),
 		fs,
 		WHITE,
 		HORIZONTAL_ALIGNMENT_CENTER,

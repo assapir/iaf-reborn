@@ -571,9 +571,9 @@ middle is missing?", and then for the full cost of every option, a whole-route o
 ### 10.1 The frame
 
 The world's frame is UTM zone 36N (central meridian 33° E): engine X and Y are the easting and northing
-(`crates/iaf-avionics/src/frame.rs` `utm36n`; about 20 source files use it). The sim's headings are grid headings: over
+(`crates/iaf-avionics/src/frame.rs` `utm36n`; about 20 source files use it). The flight moves in grid headings: over
 Israel the grid is turned by about 1° from true north, and the airbases' runway headings are converted for it
-(`sim_bases.rs`). Measured with PROJ 9.9 (`proj -V`, `geod`) on 5 December 2026:
+(`sim_bases.rs`). The instruments show true headings (`frame::convergence`, [terrain.md](terrain.md) §18.3). Measured with PROJ 9.9 (`proj -V`, `geod`) on 5 December 2026:
 
 | place | UTM 36N: scale, grid north off true | UTM 38N | UTM 39N | Lambert conic 30.5° / 36.5° N, 43° E |
 |---|---|---|---|---|
@@ -589,8 +589,8 @@ Israel the grid is turned by about 1° from true north, and the airbases' runway
 
 Over a whole route the scale averages out: Nevatim to Natanz is 1,594 km on the ground and 1,616 km on the UTM 36N
 grid (+1.4 %), to Kermanshah 1,180 and 1,189 km (+0.8 %). The grid's turn from true north is exact and known at every
-point, so the instruments can show the true heading (grid heading plus the turn; inferred: one function of the
-position, as the runways use now). The scale cannot be corrected that way: the flight model, the sensors and the
+point, so the instruments show the true heading (grid heading plus the turn: one function of the position,
+`frame::convergence`). The scale cannot be corrected that way: the flight model, the sensors and the
 weapons all move in grid metres.
 
 The sim's own `utm36n` / `utm36n_geo` (a Krüger series, under 1 mm inside the zone by its comment) is open that far
@@ -734,9 +734,10 @@ frame switch; today's theatre is not built again. The scale is 2–4 % too large
 - **Its water and main roads** (10 December 2026, [terrain.md](terrain.md) §18.2, §18.6): the Caspian, Lake Urmia and
   the other lakes and reservoirs are water in the map's own surface types, made from its heights; the target areas'
   main roads answer the convoys' routes and the road queries.
-- **Still open:** the true-heading job (headings are grid headings) and the origin re-base (positions
-  32-bit about the flight's start); the moving map and the briefing map east of the theatre; roads between the target
-  areas.
+- **True heading** (built 10 December 2026): every heading and bearing shown or spoken reads true, and the sun
+  and the moon stand at the camera's place ([terrain.md](terrain.md) §17, §18.3).
+- **Still open:** the origin re-base (positions 32-bit about the flight's start); the moving map and the briefing map
+  east of the theatre; roads between the target areas.
 
 ## 11. The screens
 
@@ -1671,7 +1672,9 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    - our own models (§16.2; the downloaded seven and ours are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
      sounds (§16.5) and the danger (§16.7);
    - the mission itself, as Epic Fury's first mission (built 7 December 2026, §13.3).
-4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data (built 10 December 2026, §9.4 item 8).
+4. **The route and Iran's terrain** (§10, option E): the map, merged; the true heading and the sun by position, built
+   (10 December 2026); the origin re-base job of §10.4; the Iranian targets and sites as data (built 10 December 2026,
+   §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit

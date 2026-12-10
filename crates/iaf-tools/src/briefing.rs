@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 use crate::flights;
 use crate::loadout;
 use crate::sim::place;
-use crate::sim_bases::{self, Base, grid_heading, utm36n_geo};
+use crate::sim_bases::{self, Base};
 use crate::sim_cockpit::{clip_to, from_map};
 use crate::sim_scenery;
 use crate::training::STEP_PLACES;
@@ -43,14 +43,19 @@ pub struct Pin {
     pub last: usize,
 }
 
+/// Runway end k's take-off true heading (0..360): its grid heading (`Runway::heading`) turned at the end
+/// (`frame::true_heading`), the number the HUD and the compass read on it.
+pub fn true_heading(r: &sim_bases::Runway, k: usize) -> f64 {
+    iaf_avionics::frame::true_heading(r.ends[k][0], r.ends[k][1], r.heading(k))
+}
+
 /// The briefing's map.
 #[derive(Debug)]
 pub struct Briefing {
     /// The base's English name ("Ramon").
     pub base: String,
-    /// The runway end the mission takes off from ("25R") and its grid heading (deg): the number the HUD, the compass,
-    /// airbases.json's `runway_deg` and the tower read (the sim's world is grid north; the briefing said true 247° for
-    /// Ramon's 25R, the HUD 246°, 2026-11-13).
+    /// The runway end the mission takes off from ("25R") and its true heading (deg, `true_heading`): the
+    /// number the HUD and the compass read on it.
     pub runway: Option<(String, f64)>,
     /// True north as a grid bearing (deg, −180..180; the meridian convergence at the base, the map being grid north
     /// up: east of 33° E true north leans west of grid north).
@@ -154,14 +159,13 @@ pub fn briefing(
         }
         _ => place(start, "start")?,
     };
-    let [lon, lat] = utm36n_geo(base.reference[0], base.reference[1]);
-    let north = (grid_heading(lon, lat, 0.0) + 180.0).rem_euclid(360.0) - 180.0;
+    let north = -iaf_avionics::frame::convergence(base.reference[0], base.reference[1]);
     let (mut taxi, mut route, mut runway) = (vec![], vec![], None);
     // The runway in use: the mission's, turned into its wind (Base::mission_runway, the tower's rule).
     if let Some(d) = base.mission_runway(mission) {
         let (ri, k) = base.end(d).with_context(|| format!("{}: no runway end {d}", base.name_en))?;
         let r = &base.runways[ri];
-        runway = Some((d.to_string(), r.heading(k).rem_euclid(360.0)));
+        runway = Some((d.to_string(), true_heading(r, k)));
         let lineup = r.lineup(k);
         // The departure route is the main runway end's (the AI's, airbases.md §9): the taxi only on that runway. To
         // its other end (turned into the wind) the taxi ends at the main end's lineup, where the backtrack down the
@@ -905,11 +909,11 @@ mod tests {
         assert_eq!(b.base, "Ramon");
         let (rwy, hdg) = b.runway.clone().unwrap();
         assert_eq!(rwy, "25R");
-        // The grid heading, as airbases.json's runway_deg, the HUD and the compass (246°, not true 247°).
+        // The true heading, as the HUD and the compass read it (247°; the grid one 246°).
         let ramon = sim_bases::by_name(&bases, "Ramon").unwrap();
         let (ri, k) = ramon.end("25R").unwrap();
-        assert_eq!(hdg.round(), ramon.runways[ri].heading(k).round(), "25R's grid heading {hdg}");
-        assert_eq!(hdg.round(), 246.0);
+        assert_eq!(hdg, true_heading(&ramon.runways[ri], k), "25R's true heading {hdg}");
+        assert_eq!((hdg.round(), ramon.runways[ri].heading(k).round()), (247.0, 246.0));
         assert!((-2.0..-0.5).contains(&b.north), "true north leans west east of 33° E: {}", b.north);
         assert!((b.size[0] / b.size[1] - 0.6).abs() < 1e-9 && b.size[0] >= MIN_SPAN_M);
         let inside = |p: &[f64; 2]| p[0] >= 0.0 && p[1] >= 0.0 && p[0] <= b.size[0] && p[1] <= b.size[1];
@@ -963,7 +967,7 @@ mod tests {
         let b = briefing(&m, &bases, &map(), 0.6, None, &places()).unwrap();
         let (ri, k) = ramon.end("07L").unwrap();
         assert_eq!(b.runway.as_ref().unwrap().0, "07L");
-        assert_eq!(b.runway.as_ref().unwrap().1.round(), ramon.runways[ri].heading(k).round());
+        assert_eq!(b.runway.as_ref().unwrap().1.round(), true_heading(&ramon.runways[ri], k).round());
         assert!(!b.taxi.is_empty(), "the taxi to 25R's lineup, where the backtrack starts");
         assert_eq!(b.to_json()["runway"], "07L");
     }

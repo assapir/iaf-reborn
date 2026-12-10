@@ -340,10 +340,15 @@ impl Nav {
         self.route.get(self.stpt)
     }
 
-    /// Bearing (°, grid) and distance (m) to a point.
+    /// True bearing (°) and distance (m) to a point.
     fn to(&self, e: f64, n: f64) -> (f64, f64) {
         let (de, dn) = (e - self.e, n - self.n);
-        (de.atan2(dn).to_degrees().rem_euclid(360.0), de.hypot(dn))
+        (self.true_deg(de.atan2(dn).to_degrees()), de.hypot(dn))
+    }
+
+    /// A grid heading or direction (°) at the jet as a true one (0..360; `frame::true_heading`).
+    fn true_deg(&self, grid: f64) -> f64 {
+        crate::frame::true_heading(self.e, self.n, grid)
     }
 
     /// Seconds to fly `m` at the ground speed, None when (nearly) stopped.
@@ -793,7 +798,11 @@ impl Ufc {
                     format!("  LAT  {}", deg_min(lat, 'N', 'S', 2)),
                     format!("  LNG  {}", deg_min(lon, 'E', 'W', 3)),
                     format!(" SALT  {:>6}FT", nav.alt_ft.round() as i64),
-                    format!("THDG {:5.1}\u{b0}  G/S {:>4}", nav.heading_deg, nav.ground_kt.round() as i64),
+                    format!(
+                        "THDG {:5.1}\u{b0}  G/S {:>4}",
+                        nav.true_deg(nav.heading_deg),
+                        nav.ground_kt.round() as i64
+                    ),
                 ]
             }
             Page::Mode => {
@@ -812,7 +821,7 @@ impl Ufc {
             }
             Page::Magv => [
                 // The magnetic variation over Israel, about 5° east in 2026 (inferred from the world magnetic model's
-                // map); the sim's headings are grid headings, so it is shown only.
+                // map); the sim's headings are true headings, so it is shown only.
                 s("    MAGV  AUTO  E 5.0\u{b0}"),
                 String::new(),
                 String::new(),
@@ -948,7 +957,7 @@ impl Ufc {
         let dist = p.map(|p| nav.to(p.e, p.n).1);
         let fuel_after = |m: f64| nav.time_for(m).map(|t| nav.fuel_lbs - nav.fuel_pph * t / 3600.0);
         let lbs = |v: Option<f64>| v.map_or("-----".to_string(), |v| format!("{:>5}", v.max(0.0).round() as i64));
-        let wind = format!("  WIND  {:03.0}\u{b0} {:>3}KT", nav.wind_from_deg.rem_euclid(360.0), nav.wind_kt.round());
+        let wind = format!("  WIND  {:03.0}\u{b0} {:>3}KT", nav.true_deg(nav.wind_from_deg), nav.wind_kt.round());
         match self.sub {
             Sub::Crus(CrusPage::Tos) => {
                 let eta = dist.and_then(|d| nav.time_for(d)).map(|t| nav.tod_s + t);
@@ -1510,7 +1519,8 @@ mod tests {
         let u = Ufc::default();
         let (name, b, r) = u.tacan(&n).unwrap();
         assert_eq!(name, "RAMON");
-        assert!(b < 1.0 || b > 359.0, "north of us: {b}");
+        // Grid north of us; the bearing is true: grid north is 0.85° east of true north here.
+        assert!((b - 0.85).abs() < 0.05, "north of us: {b}");
         assert!((r / NM - 20.2).abs() < 0.2, "{}", r / NM);
         let mut u = Ufc::default();
         keys(&mut u, &n, &[1, 0, 10]);

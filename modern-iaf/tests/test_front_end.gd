@@ -1941,7 +1941,7 @@ func _briefing_checks(fe: Control, lang: String) -> void:
 	check(fe.wind_text({"wind_from": 250, "wind_kt": 8}) == "250° / 8", "%s: wind" % lang)
 	var objs: Control = pane.find_child("Objectives", true, false)
 	check(objs.get_child_count() == 4 and _has_part(objs, "25R"), "%s: briefing: the take-off's objectives" % lang)
-	check(_has_part(pane, "25R · 246°"), "%s: briefing: the runway with its heading" % lang)
+	check(_has_part(pane, "25R · 247°"), "%s: briefing: the runway with its true heading" % lang)
 	var sub: Label = pane.find_child("Subtitle", true, false)
 	check(
 		sub.text.contains("טייסת 201 האחת · רמון" if he else "201 Squadron The One · Ramon"),

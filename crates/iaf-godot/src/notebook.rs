@@ -84,15 +84,15 @@ impl IafNotebook {
         notebook::latlon(lat, lon).as_str().into()
     }
 
-    /// The runway row of end `designator` at base `base` from the airbase files in `dir` (`grid` the grid heading,
-    /// −1 none): {text, icao}, {} without the base.
+    /// The runway row of end `designator` at base `base` from the airbase files in `dir` (`heading` the true
+    /// heading from the runway's ends, −1 the data's): {text, icao}, {} without the base.
     #[func]
-    fn runway(dir: GString, base: GString, designator: GString, grid: f64, he: bool) -> VarDictionary {
+    fn runway(dir: GString, base: GString, designator: GString, heading: f64, he: bool) -> VarDictionary {
         let r = notebook::runway(
             std::path::Path::new(&dir.to_string()),
             &base.to_string(),
             &designator.to_string(),
-            grid,
+            heading,
             he,
         );
         variant(&r).try_to().unwrap_or_default()

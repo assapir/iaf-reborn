@@ -421,8 +421,8 @@ func _base_name() -> String:
 
 
 ## The runway end `designator` of the flight's base (IafNotebook.runway): {text: "25R · 246° · 2,700 m · 2,080 ft",
-## icao}; {} without. The heading is the grid one the HUD and the compass read (IafBriefing.runway_heading, the
-## briefing's: the sim's world is grid north), not the data's true one.
+## icao}; {} without. The heading is the one the HUD and the compass read on the runway (IafBriefing.runway_heading,
+## the briefing's: true, from the runway's surveyed ends).
 func _runway(designator: String) -> Dictionary:
 	var dir := Settings.disk_path("res://data/airbases")
 	var grid := IafBriefing.runway_heading(dir, _base(), designator) if _base() != "" else -1.0

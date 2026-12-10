@@ -1106,7 +1106,7 @@ func _draw_nav() -> void:
 		# FUN_0052c450: "% 3dM" NM at x 77, "%03d" bearing (true, from the ownship) at x 102, y + 1 (the original's
 		# distance is 3-D; our route has no waypoint heights: horizontal).
 		var d: Vector2 = wps[i].world - own
-		var b := int(rad_to_deg(atan2(d.x, d.y)))
+		var b := int(cockpit.true_deg(rad_to_deg(atan2(d.x, d.y))))
 		_text(Vector2(77, y + 1), " %2dM" % int(d.length() / 1853.0))  # "% 3dM": the space flag
 		_text(Vector2(102, y + 1), "%03d" % (b + 360 if b < 0 else b))
 		if i == cur:
@@ -1232,7 +1232,7 @@ func _draw_adi() -> void:
 	_rec(["horizon", Vector2(65, 74)])
 	cockpit.draw_horizon_disc(self, Vector2(65, 74) * _k, _k, _k if crisp else 0.0)
 	var st: Dictionary = cockpit.state
-	var hdg := int(st.heading) % 360
+	var hdg := int(cockpit.true_deg(float(st.heading))) % 360
 	for t in [
 		[31, 27, "%03d" % int(st.ias_kt)],
 		[74, 12, "%03d" % (hdg + 360 if hdg < 0 else hdg)],

@@ -1018,12 +1018,12 @@ over it sit two cards and the map's chips (`menu/briefing_page.gd` lays them out
   (`IafBriefing.flights`, `crates/iaf-tools/src/flights.rs`, from the mission's `start` and `flights`,
   [data-formats.md](data-formats.md) §5); `iaf-sim` writes the same list into the compiled mission's `sim.flights`.
   A mission of one flight, every mission today, shows no Flights block: its card is as before.
-- **The facts:** the runway end and its grid heading ("25R · 246°"; a take-off only), the time as military time
+- **The facts:** the runway end and its true heading ("25R · 247°"; a take-off only), the time as military time
   ("0800"), the wind as pilots read it, direction and speed ("250° / 8 kt", "250° / 8 קשר"; calm is "000° / 0 kt"),
   from the mission's `wind_from` and `wind_kt`, the time allowed (a mission with `training` rules only). Both
   languages keep the digits left to right.
-  The heading is the grid one, the number the HUD and the compass read (the sim's world is grid north), as in the
-  pilot's notebook and airbases.json.
+  The heading is the true one from the runway's surveyed ends (`briefing::true_heading`), the number the HUD and the
+  compass read on it, as in the pilot's notebook.
 - **Objectives:** a mission with `training` rules (a campaign flight's Scramble start, §2.3, has none and no
   Objectives block): what the scorer judges ([training.md](training.md) §3), in the rules' figures, each beside an empty
   box: a start-up's engine at idle and avionics up; a take-off from its runway and the climb-out with the gear up on
@@ -1294,7 +1294,7 @@ corner):
 
 | key | meaning |
 |---|---|
-| `base`, `runway`, `heading` | the base's name, the take-off runway end and its grid heading (null for a start-up) |
+| `base`, `runway`, `heading` | the base's name, the take-off runway end and its true heading (null for a start-up) |
 | `north` | true north as a grid bearing (deg) |
 | `size`, `extent` | the map's width and height (m) and its box in the sim's frame, at the screen's aspect: the runways, the start and the route with 6 km around them, at least 50 km on the shorter side |
 | `fills` | the map's polygons cut to the map, in paint order: `color` and `tris` (triangles, `iaf_formats::emf::fill_triangles`, as `IafEmf`) |

@@ -154,7 +154,8 @@ func _ehsi() -> void:
 	var st: Dictionary = cockpit.state
 	var c := size / 2.0 + Vector2(0, size.y * 0.04)
 	var r := size.x * 0.36
-	var hdg := float(st.heading)
+	# The rose, the bug and the course read true (cockpit.true_deg); the steerpoint's bearing is the grid's.
+	var hdg: float = cockpit.true_deg(float(st.heading))
 	var fs := int(size.x * 0.075)
 	for i in 72:
 		var a := deg_to_rad(i * 5.0 - hdg)
@@ -186,7 +187,7 @@ func _ehsi() -> void:
 					(
 						st.world
 						+ (
-							Vector2(sin(deg_to_rad(tcn.bearing)), cos(deg_to_rad(tcn.bearing)))
+							Vector2(sin(deg_to_rad(tcn.bearing - st.north)), cos(deg_to_rad(tcn.bearing - st.north)))
 							* maxf(float(tcn.range_m), 1.0)
 						)
 					)
@@ -194,7 +195,7 @@ func _ehsi() -> void:
 			]
 	if not route.is_empty():
 		var nav := Hud.nav_cues(st, route, 0 if cockpit.ehsi_tcn else cockpit.steer_index())
-		var b := deg_to_rad(float(nav.bearing_deg) - hdg)
+		var b := deg_to_rad(cockpit.true_deg(float(nav.bearing_deg)) - hdg)
 		var d := Vector2(sin(b), -cos(b))
 		var n := Vector2(-d.y, d.x)
 		var tip := c + d * r * 1.0

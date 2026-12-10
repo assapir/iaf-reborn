@@ -1549,7 +1549,14 @@ func cockpit_sound_model() -> bool:
 	return false
 
 
-## The time of day by the sun's real place over Israel and our own sky colours (shared/terrain/time_of_day.gd,
+## The grid's turn from true north (°, clockwise) at world point `at` (X east, Y north): what the instruments add to
+## a heading or bearing so it reads true (Modern IAF's UTM grid, IafUfc.north). The 1998 game's world is its map's own
+## north: 0.
+func north(_at: Vector2) -> float:
+	return 0.0
+
+
+## The time of day by the sun's real place over the camera and our own sky colours (shared/terrain/time_of_day.gd,
 ## modern-iaf/docs/terrain.md §17): Modern IAF. The 1998 game keeps the original's sun and its colour table.
 func real_sun() -> bool:
 	return false

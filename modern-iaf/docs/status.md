@@ -124,6 +124,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`tools/enemy_models/targets.py`): textured and baked vehicles on the Iveco Trakker tractor (CC BY 4.0), textured
   buildings on their OpenStreetMap outlines, each matched to its reference photographs; the cost on the Iris Xe in
   §16.6. Pictures: `modern-iaf/tests/_target_models_shot.gd`.
+- **True headings and the sky by position (2026-12-10, the user: "do everything you don't need me into it";
+  [terrain.md](terrain.md) §17, §18.3):** every heading and bearing the player reads or hears is true, the grid's
+  turn at the jet added (8–11° over Iran, about 1° over Israel): the HUD, the helmet, the DED, the EHSI and its
+  heading marker, the HSD, the F-35I's displays, the AWACS's and Eitam's calls, the briefing's and the kneeboard's
+  runway headings. The sun, the moon and the stars stand where they stand over the camera (Rust: `iaf-avionics`
+  `sky.rs`, `frame::convergence`).
 - **The Epic Fury map's look: relief, rock, snow, the target towns' buildings and lights (2026-12-06, the user on A167:
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
@@ -1859,10 +1865,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   whole sortie has no time compression of its own beyond the flight's × 2 / × 4 (phase 7); the war holds no stocks
   per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
   a half times their search reach, as the range's.
-- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the instruments show grid headings,
-  8–11° off true north over Iran (the true-heading job); the flight's 32-bit positions step about 0.1 m at 1,200 km
-  from the start (the origin re-base job); the sun and the moon stand where they stand over Israel (`time_of_day.gd`
-  LAT / LON), 66 minutes late over Tehran (inferred: 16.5° of longitude); the Caspian's open sea, where WorldCover has
+- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the flight's 32-bit positions step
+  about 0.1 m at 1,200 km from the start (the origin re-base job); the Caspian's open sea, where WorldCover has
   no tile, is one flat colour beyond the water shader's reach; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
   and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
   a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; the map has roads in its three

@@ -41,6 +41,7 @@ pub mod roads;
 pub mod rwr;
 pub mod scenery;
 pub mod sight;
+pub mod sky;
 pub mod smoke;
 pub mod stores;
 pub mod ufc;

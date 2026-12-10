@@ -163,9 +163,9 @@ pub fn table(rows: &[Vec<String>], cols: usize) -> String {
 }
 
 /// The runway end `designator` of base `base` from the airbase files in `dir` (the first, by file name, whose English
-/// name starts with `base`): {text: "25R · 246° · 2,700 m · 2,080 ft", icao}; the heading is the grid one
-/// (`grid`: the briefing's, −1 for the data's true heading). Null without the base; text "" without the end.
-pub fn runway(dir: &Path, base: &str, designator: &str, grid: f64, he: bool) -> Value {
+/// name starts with `base`): {text: "25R · 247° · 2,700 m · 2,080 ft", icao}; the heading is `heading`
+/// (the briefing's, from the runway's ends), −1 for the data's. Null without the base; text "" without the end.
+pub fn runway(dir: &Path, base: &str, designator: &str, heading: f64, he: bool) -> Value {
     if base.is_empty() {
         return Value::Null;
     }
@@ -183,7 +183,7 @@ pub fn runway(dir: &Path, base: &str, designator: &str, grid: f64, he: bool) -> 
             for e in r["ends"].as_array().into_iter().flatten() {
                 if s(e, "designator") == designator {
                     let length = r.get("length_published_m").unwrap_or(&r["length_m"]).as_f64().unwrap_or(0.0) as i64;
-                    let heading = if grid >= 0.0 { grid } else { e["heading"].as_f64().unwrap_or(0.0) };
+                    let heading = if heading >= 0.0 { heading } else { e["heading"].as_f64().unwrap_or(0.0) };
                     let elev = (e["elevation_m"].as_f64().unwrap_or(0.0) / 0.3048).round() as i64;
                     let t = format!(
                         "{designator} · {:03}° · {} m · {} ft",

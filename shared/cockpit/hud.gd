@@ -554,7 +554,7 @@ func _draw_outer() -> void:
 		outer.draw_arc(_pt(Vector2.ZERO), 2.0 * _s, 0, TAU, 16, _hc(), w)
 	else:
 		var y0 := f.position.y
-		var ht := heading_tape(st.heading, nav.bearing_deg)
+		var ht := heading_tape(cockpit.true_deg(st.heading), cockpit.true_deg(nav.bearing_deg))
 		_ln(outer, Vector2(-57, y0), Vector2(57, y0), w)
 		_ln(outer, Vector2(0, y0), Vector2(0, y0 + 4), w)
 		_poly(outer, [Vector2(-11, y0), Vector2(-11, y0 - 12), Vector2(11, y0 - 12), Vector2(11, y0)], w)
@@ -697,7 +697,7 @@ func real_hud() -> Dictionary:
 		var minutes := float(nav.minutes)
 		steer = {
 			"number": int(wpt.get("number", i + 1)),
-			"bearing": nav.bearing_deg,
+			"bearing": cockpit.true_deg(nav.bearing_deg),
 			"dist_m": float(nav.dist_nm) / M_TO_NM,
 			"eta_s": minutes * 60.0 if minutes < 1000.0 / 60.0 else null,
 			"at": _hud_point(Vector3(wpt.world.x, wpt.world.y, z), true)
@@ -781,14 +781,14 @@ func real_hud() -> Dictionary:
 			wrapf(rad_to_deg(atan2(fwd.x, -fwd.z)) - float(st.get("heading", 0.0)), -180.0, 180.0),
 			rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))) - pitch
 		),
-		"head_heading": fposmod(rad_to_deg(atan2(fwd.x, -fwd.z)), 360.0),
+		"head_heading": fposmod(cockpit.true_deg(rad_to_deg(atan2(fwd.x, -fwd.z))), 360.0),
 		"kcas": st.get("ias_kt", 0.0),
 		"ground_kt": st.get("ground_kt", 0.0),
 		"tas_ms": float(st.get("tas_kt", 0.0)) / MS_TO_KT,
 		"alt_ft": st.get("alt_ft", 0.0),
 		"agl_ft": agl,
 		"vs_fpm": st.get("vs_fpm", 0.0),
-		"heading": st.get("heading", 0.0),
+		"heading": cockpit.true_deg(st.get("heading", 0.0)),
 		"pitch": pitch,
 		"roll": st.get("roll", 0.0),
 		"mach": st.get("mach", 0.0),

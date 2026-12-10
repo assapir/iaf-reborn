@@ -712,7 +712,14 @@ func cockpit_sound_model() -> bool:
 	return true
 
 
-## The sun at its real place over Israel and the sim's own sky colours by its height (modern-iaf/docs/terrain.md §17).
+## The grid's turn from true north at `at` (°; UTM 36N's meridian convergence, IafUfc.north: about 1° over Israel,
+## 11° over Tehran): the instruments read true headings and bearings.
+func north(at: Vector2) -> float:
+	return IafUfc.north(at.x, at.y)
+
+
+## The sun at its real place over the camera and the sim's own sky colours by its height
+## (modern-iaf/docs/terrain.md §17).
 func real_sun() -> bool:
 	return true
 

@@ -194,7 +194,7 @@ impl Eitam {
                 self.clear_since = now;
                 if now - self.help_at >= HELP_REPEAT_S {
                     self.help_at = now;
-                    let b = fctrl::tens(fctrl::bearing(player, at));
+                    let b = fctrl::tens(fctrl::true_bearing(player, at));
                     let m = awacs::miles(flat(player, at));
                     calls.push((
                         "AWX_HELP",

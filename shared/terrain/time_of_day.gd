@@ -2,18 +2,23 @@
 # FUN_004229c0), the sun (FUN_00407920: night outside 05:00..20:00, a light straight down (20, 20, 60) with ambient 0.2;
 # by day a = 180·f + 90°, the sun up to 45° at noon, ambient 0.2 + 0.4·(−cos a), shadows 08:00..17:00) and the cockpit's
 # night rule (FUN_0052df40). Times are seconds since midnight; directions ENU.
-# Modern IAF (Settings.real_sun(), modern-iaf/docs/terrain.md §17): the sun at its real place over Israel and our own
-# colours by the sun's height (OWN_ROWS) in place of the table; night, the cockpit's included, below NIGHT_ELEV.
+# Modern IAF (Settings.real_sun(), modern-iaf/docs/terrain.md §17): the sun, the moon and the stars at their real
+# places over the camera (IafSky, crates/iaf-avionics/src/sky.rs; `place_at`) and our own colours by the sun's height
+# (OWN_ROWS) in place of the table; night, the cockpit's included, below NIGHT_ELEV.
 extends RefCounted
 
 const TCS := "defcolorset.tcs"
 const NIGHT_LIGHT := Color(20 / 255.0, 20 / 255.0, 60 / 255.0)
 
-## Modern IAF's place and day: the middle of the country (31.5° N, 34.9° E) on Israel Standard Time (UTC+2), at the
-## March equinox (day 79: the sun rises about 05:45 and sets about 17:50; a mission has an hour, no date; a Scramble
-## flies on its own date: `day`).
+## Modern IAF's place and day: the middle of the country (31.5° N, 34.9° E) until the flight places the camera
+## (`place_at`), on Israel Standard Time (UTC+2), at the March equinox (day 79: the sun rises about 05:45 and sets
+## about 17:50 there; a mission has an hour, no date; a Scramble flies on its own date: `day`).
 const LAT := 31.5
 const LON := 34.9
+## The camera's place: latitude and longitude (°) and the grid's turn from true north there (°, Settings.north).
+static var lat := LAT
+static var lon := LON
+static var north := 0.0
 const UTC_OFFSET := 2.0
 const DAY := 79
 ## The sun's day of the year and Israel's clock (hours ahead of UTC) now: DAY and UTC_OFFSET, the Scramble's date's
@@ -185,28 +190,26 @@ static func cockpit_night(t: float) -> bool:
 	return h >= 20.0 or h <= 5.0
 
 
-## Modern IAF: the sun's azimuth (x, ° from north, clockwise) and elevation (y, °) at LAT / LON on `day`, `t` s after
-## local midnight (NOAA's general solar position equations[^noaa] in modern-iaf/docs/terrain.md §17).
+## The place back at Israel's middle (a new flight, before it places the camera).
+static func reset_place() -> void:
+	lat = LAT
+	lon = LON
+	north = 0.0
+
+
+## Modern IAF: the place the sky is seen from, world point `at` (UTM 36N: the camera's), by IafUfc.geo and
+## Settings.north.
+static func place_at(at: Vector2) -> void:
+	var g: Vector2 = IafUfc.geo(at.x, at.y)
+	lat = g.y
+	lon = g.x
+	north = Engine.get_main_loop().root.get_node("Settings").north(at)
+
+
+## Modern IAF: the sun's azimuth (x, ° from grid north, clockwise) and elevation (y, °) at the place on `day`, `t` s
+## after local midnight (IafSky.sun: NOAA's general solar position equations[^noaa] in modern-iaf/docs/terrain.md §17).
 static func real_sun_at(t: float) -> Vector2:
-	var h := fposmod(t, 86400.0) / 3600.0
-	var g := TAU / 365.0 * (day - 1 + (h - 12.0) / 24.0)
-	var decl := (
-		0.006918
-		- 0.399912 * cos(g)
-		+ 0.070257 * sin(g)
-		- 0.006758 * cos(2.0 * g)
-		+ 0.000907 * sin(2.0 * g)
-		- 0.002697 * cos(3.0 * g)
-		+ 0.00148 * sin(3.0 * g)
-	)
-	var eqt := (
-		229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2.0 * g) - 0.040849 * sin(2.0 * g))
-	)
-	var ha := deg_to_rad((h * 60.0 + eqt + 4.0 * LON - 60.0 * utc_offset) / 4.0 - 180.0)
-	var lat := deg_to_rad(LAT)
-	var el := asin(clampf(sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha), -1.0, 1.0))
-	var az := atan2(sin(ha), cos(ha) * sin(lat) - tan(decl) * cos(lat)) + PI
-	return Vector2(fposmod(rad_to_deg(az), 360.0), rad_to_deg(el))
+	return IafSky.sun(lat, lon, north, day, utc_offset, t)
 
 
 ## Modern IAF: OWN_ROWS at the sun's elevation `el` (°), linear between the rows: colors()' dictionary.
@@ -273,77 +276,24 @@ static func j2000_days(t: float) -> float:
 	return (unix - 946728000.0) / 86400.0
 
 
-## The unit vector (ENU) toward ecliptic longitude `lam` and latitude `bet` (°) at LAT / LON, the obliquity `eps` and
-## the local sidereal time `lst` (°).
-static func _horizon(lam: float, bet: float, eps: float, lst: float) -> Vector3:
-	var l := deg_to_rad(lam)
-	var b := deg_to_rad(bet)
-	var e := deg_to_rad(eps)
-	var x := cos(b) * cos(l)
-	var y := cos(b) * sin(l) * cos(e) - sin(b) * sin(e)
-	var z := cos(b) * sin(l) * sin(e) + sin(b) * cos(e)
-	return equatorial(atan2(y, x), asin(z), lst)
-
-
-## The unit vector (ENU) toward right ascension `ra` and declination `dec` (rad) at LAT for the local sidereal time
-## `lst` (°).
+## The unit vector (ENU, grid) toward right ascension `ra` and declination `dec` (rad) at the place for the local
+## sidereal time `lst` (°; IafSky.equatorial).
 static func equatorial(ra: float, dec: float, lst: float) -> Vector3:
-	var h := deg_to_rad(lst) - ra
-	var p := deg_to_rad(LAT)
-	return Vector3(
-		-cos(dec) * sin(h),
-		sin(dec) * cos(p) - cos(dec) * cos(h) * sin(p),
-		sin(dec) * sin(p) + cos(dec) * cos(h) * cos(p)
-	)
+	return IafSky.equatorial(lat, north, ra, dec, lst)
 
 
-## The local sidereal time (°) at LON, `n` days since J2000.0 (the USNO's GMST formula[^usno-gmst]).
+## The local sidereal time (°) at the place, `n` days since J2000.0 (IafSky.sidereal: the USNO's GMST
+## formula[^usno-gmst]).
 static func sidereal(n: float) -> float:
-	return fposmod(280.46061837 + 360.98564736629 * n + LON, 360.0)
+	return IafSky.sidereal(n, lon)
 
 
-## Modern IAF: the moon at LAT / LON, `t` s after local midnight on the flight's date (j2000_days), by the
-## Astronomical Almanac's low-precision formulas (about 0.3°)[^aa-moon]: {dir (ENU, the unit vector toward it from
-## the ground: the parallax counted), sun (ENU toward the sun, the Almanac's low-precision sun), phase (the phase
-## angle, rad: 0 full, PI new), lit (the lit share of its disc, 0..1)}.
+## Modern IAF: the moon at the place, `t` s after local midnight on the flight's date (j2000_days), by the
+## Astronomical Almanac's low-precision formulas (about 0.3°)[^aa-moon] (IafSky.moon): {dir (ENU, grid, the unit
+## vector toward it from the ground: the parallax counted), sun (toward the sun, the Almanac's low-precision sun),
+## phase (the phase angle, rad: 0 full, PI new), lit (the lit share of its disc, 0..1)}.
 static func real_moon_at(t: float) -> Dictionary:
-	var n := j2000_days(t)
-	var c := n / 36525.0
-	var s := func(a: float, b: float) -> float: return sin(deg_to_rad(a + b * c))
-	var k := func(a: float, b: float) -> float: return cos(deg_to_rad(a + b * c))
-	var lam: float = (
-		218.32
-		+ 481267.881 * c
-		+ 6.29 * s.call(135.0, 477198.87)
-		- 1.27 * s.call(259.3, -413335.36)
-		+ 0.66 * s.call(235.7, 890534.22)
-		+ 0.21 * s.call(269.9, 954397.74)
-		- 0.19 * s.call(357.5, 35999.05)
-		- 0.11 * s.call(186.5, 966404.03)
-	)
-	var bet: float = (
-		5.13 * s.call(93.3, 483202.02)
-		+ 0.28 * s.call(228.2, 960400.89)
-		- 0.28 * s.call(318.3, 6003.15)
-		- 0.17 * s.call(217.6, -407332.21)
-	)
-	var par: float = (
-		0.9508
-		+ 0.0518 * k.call(135.0, 477198.87)
-		+ 0.0095 * k.call(259.3, -413335.36)
-		+ 0.0078 * k.call(235.7, 890534.22)
-		+ 0.0028 * k.call(269.9, 954397.74)
-	)
-	var g := deg_to_rad(357.528 + 0.9856003 * n)
-	var sun_lam := 280.460 + 0.9856474 * n + 1.915 * sin(g) + 0.020 * sin(2.0 * g)
-	var eps := 23.439 - 0.0000004 * n
-	var lst := sidereal(n)
-	var geo := _horizon(lam, bet, eps, lst)
-	var sun := _horizon(sun_lam, 0.0, eps, lst)
-	# From the ground, not the Earth's centre: the moon is 1 / sin(parallax) Earth radii away.
-	var dir := (geo / sin(deg_to_rad(par)) - Vector3(0, 0, 1)).normalized()
-	var phase := PI - acos(clampf(geo.dot(sun), -1.0, 1.0))
-	return {"dir": dir, "sun": sun, "phase": phase, "lit": (1.0 + cos(phase)) / 2.0}
+	return IafSky.moon(lat, lon, north, j2000_days(t))
 
 
 ## The moon's illuminance (lux) on level ground: FULL_MOON_LUX at the zenith, fainter by its phase (its magnitude

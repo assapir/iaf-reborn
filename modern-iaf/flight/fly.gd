@@ -61,6 +61,7 @@ static func prepare(id: int) -> bool:
 		TimeOfDay.year = 0
 		TimeOfDay.day = TimeOfDay.DAY
 		TimeOfDay.utc_offset = TimeOfDay.UTC_OFFSET
+	TimeOfDay.reset_place()
 	Settings.mission_id = id
 	Settings.flown_sortie = 0
 	return true
@@ -162,6 +163,7 @@ static func prepare_free(id: int, fc: Dictionary) -> bool:
 		TimeOfDay.year = y
 		TimeOfDay.day = doy
 		TimeOfDay.utc_offset = IafFreeCombat.utc_offset(y, md.x, md.y)
+	TimeOfDay.reset_place()
 	Settings.mission_files_override = [{"name": Settings.mission_files_override[0].name, "data": m}]
 	return true
 

@@ -1369,7 +1369,7 @@ func _inputs() -> PackedFloat64Array:
 			float(nozzle[1]),
 			float(s.get("roll", 0.0)),
 			float(s.get("pitch", 0.0)),
-			float(s.get("heading", 0.0)),
+			cockpit.true_deg(float(s.get("heading", 0.0))),  # the standby compass reads true
 			float(s.get("throttle", 0.0)),
 			float(s.get("afterburner", 0)),
 			float(s.get("tod", 0.0)),
@@ -1821,7 +1821,11 @@ func ap_inputs(tv: Object) -> void:
 	var route: Array = cockpit.steer_route() if cockpit.ins_nav() else []
 	if not route.is_empty():
 		steer = fposmod(float(Display.Hud.nav_cues(cockpit.state, route, cockpit.steer_index()).bearing_deg), 360.0)
-	tv.flight.set_ap_panel(tv.ap_paddle, tv.ap_disc, _sw(AIR_REFUEL), float(switches.get(Display.HDG_BUG, -1.0)), steer)
+	# The heading marker is set on the EHSI's true rose; the autopilot flies the grid's.
+	var bug := float(switches.get(Display.HDG_BUG, -1.0))
+	if bug >= 0.0:
+		bug = fposmod(bug - float(cockpit.state.get("north", 0.0)), 360.0)
+	tv.flight.set_ap_panel(tv.ap_paddle, tv.ap_disc, _sw(AIR_REFUEL), bug, steer)
 	var ap: Dictionary = tv.flight.ap_state()
 	cockpit.ap_faults = [bool(ap.get("fail", false)), bool(ap.get("degr", false))]
 
