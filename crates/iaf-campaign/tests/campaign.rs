@@ -263,3 +263,34 @@ fn a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot() {
     }
     assert!(seen > 0, "a hunt flight the player can fly");
 }
+
+/// Phase 8's probe (§17): whole wars by numbers, the shares and the length printed.
+#[test]
+#[ignore]
+fn probe_shares() {
+    let r = record("epic_fury").unwrap();
+    for seed in 0..20 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        let (mut b, mut bl, mut d, mut dl, mut days) = (0u64, 0u64, 0u64, 0u64, 0);
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let v = s.resolve(r, None);
+            let e = &v["enemy"];
+            b += e["ballistic"][0].as_u64().unwrap();
+            bl += e["ballistic"][1].as_u64().unwrap();
+            d += e["drones"][0].as_u64().unwrap();
+            dl += e["drones"][1].as_u64().unwrap();
+            days += 1;
+        }
+        let share = |n: u64, l: u64| if n == 0 { 1.0 } else { 1.0 - l as f64 / n as f64 };
+        println!(
+            "seed {seed}: {} in {days} days; ballistic {b} {:.3}, drones {d} {:.3}, home {:.2}, goals {}",
+            s.status,
+            share(b, bl),
+            share(d, dl),
+            s.home_front,
+            ["air_defence", "launchers", "command", "production"].map(|g| format!("{:.2}", s.goal(r, g))).join(" ")
+        );
+    }
+}
