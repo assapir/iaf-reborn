@@ -58,8 +58,8 @@ autopilot). In Modern IAF today:
 
 - **Flight model.** The sim's AI jets fly the 6-DoF: the sim's `bd.ibx` sections say `Model = 6dof`, and `Fm::start`
   (`crates/iaf-flight/src/fm.rs`) picks it. Its cost is 4.1 µs per jet per 1/60 s frame against a 20 µs budget
-  (flight-model.md §9.13, the test `frame_cost_within_budget`). The data holds six types (the sim's F-16 and F-16I,
-  the F-35I, the F-15I, the MiG-29A and the Eitam's G550, `sixdof/jets.rs`); any other type fails to load
+  (flight-model.md §9.13, the test `frame_cost_within_budget`). The data holds seven types (the sim's F-16 and F-16I,
+  the F-35I, the F-15I, the MiG-29A, the Eitam's G550 and the Yak-130, `sixdof/jets.rs`); any other type fails to load
   (flight-model.md §8).
 - **The hands.** The control loops in `crates/iaf-flight/src/autopilot.rs` (navigate, take-off, circuit and landing
   with the 6-DoF's own landing laws, close and tactical formation on one leader, the combat manoeuvres), and the combat

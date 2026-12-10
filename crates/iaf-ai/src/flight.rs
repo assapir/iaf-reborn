@@ -386,6 +386,9 @@ pub struct Member {
     /// The slot (forward, right, up m) relative to the flight lead, and the distance to it, m.
     pub slot: [f32; 3],
     pub slot_error: f32,
+    /// It has a radar ([`RADAR`]); false: its pilot's eyes and the ground's vector only (the Yak-130, docs/ai.md §18.1;
+    /// [`Flight::set_radar`]).
+    pub radar_fitted: bool,
     /// Wants to go home (ordered, the landing sequence, or its fuel); sent home by the flight ([`RELEASE_S`]).
     pub rtb: bool,
     pub released: bool,
@@ -589,7 +592,7 @@ fn in_cone(m: &Member, at: Vec3) -> bool {
 
 /// `at` inside `m`'s radar's reach against the reference cross-section and its cone ([`RADAR`]).
 fn in_radar(m: &Member, at: Vec3) -> bool {
-    flat(at, m.v.pos) < RADAR.0 && in_cone(m, at)
+    m.radar_fitted && flat(at, m.v.pos) < RADAR.0 && in_cone(m, at)
 }
 
 /// `m`'s radar holds `b` (docs/ai.md §18.1): in its cone, inside its reach for `b`'s cross-section seen from `m` (its
@@ -712,6 +715,7 @@ impl Flight {
             wp_action: 0,
             slot: [0.0; 3],
             slot_error: 0.0,
+            radar_fitted: true,
             rtb: false,
             released: false,
             released_at: 0.0,
@@ -779,6 +783,14 @@ impl Flight {
 
     pub fn member(&self, number: u8) -> Option<&Member> {
         self.members.iter().find(|m| m.number == number)
+    }
+
+    /// Jet `number` has a radar (`fitted`, the default) or none (its definition's radar of no reach: it finds a bogey
+    /// by sight and the ground's vector only, and locks nothing).
+    pub fn set_radar(&mut self, number: u8, fitted: bool) {
+        for m in self.members.iter_mut().filter(|m| m.number == number) {
+            m.radar_fitted = fitted;
+        }
     }
 
     /// Jet `number` switches its self-protection jammer on (when its definition has one; docs/ai.md §15.6): alive,
@@ -1600,7 +1612,7 @@ impl Flight {
     /// Each jet's radar this decision: the bandits it holds and the jammers it sees as strobes (none on the ground).
     fn scan(&mut self, terrain: &dyn Fn(Vec3) -> Option<f64>) {
         for m in &mut self.members {
-            let up = m.alive && !m.v.on_ground;
+            let up = m.alive && !m.v.on_ground && m.radar_fitted;
             let holds: Vec<u32> =
                 self.bandits.iter().filter(|b| up && radar_holds(m, b, terrain)).map(|b| b.id).collect();
             let strobes = (self.bandits.iter())

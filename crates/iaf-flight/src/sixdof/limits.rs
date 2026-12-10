@@ -73,6 +73,10 @@ pub const MIG29: Limits = Limits { kcas: 810.0, mach: 2.3, categories: false, ..
 /// the gear, the tyres and the brakes the F-16's (inferred: it flies in the air only); no load categories.
 pub const G550: Limits = Limits { kcas: 340.0, mach: 0.885, categories: false, ..F16 };
 
+/// The Yak-130: its published 1,060 km/h (572 kt, as calibrated low down) and Mach 0.93 (Wikipedia, "Yakovlev
+/// Yak-130"; as placards inferred); the gear, the tyres and the brakes the F-16's (inferred); no load categories.
+pub const YAK130: Limits = Limits { kcas: 572.0, mach: 0.93, categories: false, ..F16 };
+
 /// How hard a load or a speed has used the structure.
 #[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
 pub enum Stress {

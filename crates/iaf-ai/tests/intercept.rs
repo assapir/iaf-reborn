@@ -429,3 +429,21 @@ fn its_radar_sees_the_cross_section_the_clutter_and_the_terrain() {
     // A ridge between: masked.
     assert_eq!(contact(head_on(p, 30.0), FIGHTER, Some(15_000.0)), Some(false), "behind a ridge");
 }
+
+#[test]
+fn a_jet_without_a_radar_holds_nothing_and_sees_by_eye() {
+    // The Yak-130's radar of no reach (`Flight::set_radar`, docs/ai.md §18.1): no contact at 30 km head on, where a
+    // radar holds an untreated fighter; its pilot sees the bogey inside the visual range (8 km), and it is a bogey.
+    let p = Vec3::new(0.0, 0.0, ALT);
+    let state = |km: f64| {
+        let mut w = Pair::new(p, p, Skill::HIGH)?;
+        (w.gci, w.bogey) = (false, Some(head_on(p, km)));
+        w.flight.set_radar(1, false);
+        w.run(0.1);
+        let e = &w.flight.members[0].enemy;
+        Some((e.contact, e.visual, e.bogey.is_some()))
+    };
+    let Some(far) = state(30.0) else { return };
+    assert_eq!(far, (false, false, false), "nothing at 30 km");
+    assert_eq!(state(5.0), Some((false, true, true)), "seen at 5 km, not held by a radar");
+}

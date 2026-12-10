@@ -260,6 +260,7 @@ func enemy_flight(ents: Array, station: Vector3, net := {}, skill := -1) -> RefC
 		var p = ents[k].get("pilot")
 		if p != null and ai.add_member(p.flight, k + 1, true):
 			p.by_ai = true
+			ai.set_radar(k + 1, has_radar(int(ents[k].type_code)))
 			members.append([k + 1, ents[k]])
 	if members.is_empty():
 		return null
@@ -268,6 +269,15 @@ func enemy_flight(ents: Array, station: Vector3, net := {}, skill := -1) -> RefC
 		{"ai": ai, "members": members, "net": net, "station": station, "locks": {}, "strike": {}, "skill": skill}
 	)
 	return ai
+
+
+## A pair on CAP (Scramble's, docs/ai.md §23; a campaign day's patrol, range.gd): jets of the bdb unit `unit` put in the
+## air at `at` (world points) heading `heading` (deg), flown as an enemy pair on station `station` (world) with the
+## network `net` ({} none). [the jets spawned, the pair's IafAi or null].
+func cap_pair(unit: String, at: Array, heading: float, station: Vector3, net := {}) -> Array:
+	var jets: Array = at.map(func(p): return spawn(unit, p, heading, []))
+	jets = jets.filter(func(e): return not e.is_empty())
+	return [jets, enemy_flight(jets, station, net) if not jets.is_empty() else null]
 
 
 ## Ours (a dev / test hook, docs/ai.md §26: aggressor.gd's next set-up): the enemy flight's jet `ent` (enemy_flight's)
@@ -364,6 +374,13 @@ func _launch(ent: Dictionary, formation: Dictionary, plane: String, install: Str
 		return false
 	_attach(p, Settings.model_scale(float(pr.get("0x65e", 10.0))), bool(p._state.on_ground_start))
 	return true
+
+
+## A jet with a radar: every AI jet but one whose aircraft definition's radar has no reach (the Yak-130's: docs/ai.md
+## §18.1).
+static func has_radar(type_code: int) -> bool:
+	var r = Settings.airframe(type_code).get("radar")
+	return not r is Dictionary or r.get("km") == null or float(r.km) > 0.0
 
 
 ## A twin-engine jet for the damage model: its aircraft definition's `engines`, else the 1998 type-code table.

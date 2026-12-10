@@ -326,6 +326,25 @@ const REFS: &[Ref] = &[
         ff_ab: Some((64000.0, 72000.0, "~67,400 lb/h (TSFC 1.845)")),
         ..JET
     },
+    // Modern IAF's Yak-130 (type 1030, the 6-DoF; modern-iaf/docs/flight-model.md §9.23): Wikipedia, "Yakovlev
+    // Yak-130"; no afterburner, so its full power is its military.
+    Ref {
+        aircraft: "Yak-130",
+        name: "Yak-130 (2x AI-222-25), Modern IAF",
+        empty: Some((10100.0, 10180.0, "4,600 kg, 10,141 lb")),
+        fuel: Some((3700.0, 3800.0, "1,700 kg, 3,748 lb")),
+        thrust_mil: Some((10900.0, 11150.0, "2 x 5,510 lbf")),
+        thrust_ab: Some((10900.0, 11150.0, "2 x 5,510 lbf (no afterburner)")),
+        stall: Some((85.0, 100.0, "landing 103 kt / 1.1")),
+        ceiling: Some((38950.0, 43070.0, "12,500 m")),
+        vmax_hi: Some((545.0, 600.0, "572 kt (1,060 km/h, Mach 0.93)")),
+        climb: Some((12000.0, 13600.0, "12,800 ft/min")),
+        ff_mil: Some((6900.0, 7700.0, "~7,280 lb/h (TSFC 0.66)")),
+        speed_kt: 300.0,
+        vmax_start_kt: 450.0,
+        hi_alt_ft: 20000.0,
+        ..JET
+    },
     Ref {
         aircraft: "MIG17",
         name: "MiG-17F (VK-1F)",

@@ -258,7 +258,12 @@
     "he": "טהרן"
    },
    "lat": 35.69,
-   "lon": 51.39
+   "lon": 51.39,
+   "patrol": {
+    "unit": "yak130",
+    "count": 2,
+    "alt_m": 5500
+   }
   }
  },
  "tanker_area": {
@@ -1001,6 +1006,7 @@
   "places.missile_plant_isfahan": "inferred",
   "places.drone_plant_tehran": "inferred",
   "places.missile_plant_khojir": "wp-khojir",
+  "areas.tehran.patrol": "twz-yak, inferred",
   "cap_stations": "inferred, campaign-plan.md §13.2, §14"
  },
  "notes": {
@@ -1015,6 +1021,7 @@
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
   "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or small-diameter bombs (the F-15I) for launchers in the open (inferred)",
   "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)",
+  "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)"
  },
  "footnotes": {
@@ -1027,6 +1034,7 @@
   "gs-ad": "GlobalSecurity, \"Iran Air Defense - SAM Sites\" (SA-10 sites \"Tehran SW\"), second-hand from a search engine's quote (the page refused automated reading), https://www.globalsecurity.org/military/world/iran/air-defense-sites.htm",
   "acw": "S. Lair, Arms Control Wonk, \"Whither the Iranian S-300?\", 20 February 2026, https://www.armscontrolwonk.com/archive/1221458/whither-the-iranian-s-300/",
   "wp-khojir": "Wikipedia, \"Khojir\" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant), https://en.wikipedia.org/wiki/Khojir",
+  "twz-yak": "campaign-plan.md §3 [^twz-yak]: an Iranian Yak-130 shot down over Tehran on 4 March 2026; unconfirmed reports of the Yak-130 on a counter-drone patrol over Tehran, armed with air-to-air missiles",
   "ourairports": "OurAirports, airports.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/"
  },
  "loadouts": {

@@ -8,7 +8,9 @@
 # flown as briefed meets the site radiating and gets a launch (training.md §16.13). A campaign day's S-300 network
 # (`nets`: its search radar and post) stands with the sites and commands them all (air_defence.gd `spawn_net`). A
 # launcher hunt's launchers (`tel`) are driven by Rust (IafTel, docs/ai.md §29): out of sight in the hide, out to the
-# launch point, the set-up, the launch (the missile's boost drawn with its flame and smoke) and back.
+# launch point, the set-up, the launch (the missile's boost drawn with its flame and smoke) and back. A campaign day's
+# enemy patrol (`flights`: the Yak-130 pair over Tehran) is put in the air on its station as the jet nears, after the
+# area's sites, and flown as an enemy pair on the area's network (ai_flights.gd `enemy_flight`, as Scramble's CAP).
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -20,15 +22,21 @@ const FIRST_ID := -10000
 const TEL_ROUNDS := 2
 ## The Emad's diameter (m): its motor flame's size.
 const EMAD_D := 1.25
+## A patrol is put in the air when the jet comes this near its station (m; inferred: beyond its network's commit
+## range, 90 km, and the patrol's fuel kept for the fight rather than spent orbiting through the jet's long transit).
+const FLIGHTS_M := 200000.0
 
 var host: Node  # terrain_view.gd
 var spec := {}
 var threats := false
-## What was placed (tests): {targets [entities], sites [site records], nets [each network's parts]}; {} before.
+## What was placed (tests): {targets [entities], sites [site records], nets [each network's parts], flights [each
+## patrol's IafAi]}; {} before.
 var placed := {}
 var _next_ground := 0.0
 ## The sites still to place, once their ground has loaded (_sites_grounded).
 var _sites_due := false
+## The patrols still to put in the air, once the sites stand and the jet is near (_place_flights).
+var _flights_due := false
 ## The placed sites' records still off, each waiting for the jet (_switch_on).
 var _off := []
 ## The launchers' entities (each with its IafTel `tel`), and the runtime's time of their last step.
@@ -58,6 +66,8 @@ func _process(_delta: float) -> void:
 			if int(ent.state) < 3 and g != null:  # no ground loaded there: the last height stands
 				ent.world.z = float(g)
 				host.mission_entity_moved(ent)
+	if _flights_due and not _sites_due and _flights_near():
+		_place_flights()
 	if not _off.is_empty():
 		_switch_on()
 	if not _tels.is_empty():
@@ -66,7 +76,7 @@ func _process(_delta: float) -> void:
 
 ## Stands the range's targets and (with `threats`) its sites; placed's record.
 func place() -> Dictionary:
-	placed = {"targets": [], "sites": [], "nets": []}
+	placed = {"targets": [], "sites": [], "nets": [], "flights": []}
 	var side := 1 if int(host.runtime.player_entity().get("side", 2)) == 2 else 2
 	var targets: Array = spec.get("targets", [])
 	for i in targets.size():
@@ -82,6 +92,7 @@ func place() -> Dictionary:
 			ent.damageable = false
 			_tels.append(ent)
 		placed.targets.append(ent)
+	_flights_due = not spec.get("flights", []).is_empty()
 	_sites_due = threats and not spec.get("sites", []).is_empty()
 	if _sites_due and _sites_grounded():
 		_place_sites()
@@ -114,6 +125,28 @@ func _place_sites() -> void:
 		var radar := Vector3(n.radar[0], n.radar[1], 0.0)
 		placed.nets.append(ad.spawn_net(radar, Vector3(n.post[0], n.post[1], 0.0), placed.sites))
 	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])
+
+
+## Whether the jet is within FLIGHTS_M of a patrol's station.
+func _flights_near() -> bool:
+	var w: Vector3 = host.player_world()
+	var near := func(f): return Vector2(w.x, w.y).distance_to(Vector2(f.station[0], f.station[1])) <= FLIGHTS_M
+	return spec.get("flights", []).any(near)
+
+
+## Puts each patrol in the air on its station and flies it as an enemy pair (ai_flights.gd `cap_pair`, as Scramble's
+## CAP) on the area's first network, when it has one.
+func _place_flights() -> void:
+	_flights_due = false
+	var net := {}
+	if not placed.get("nets", []).is_empty():
+		net = AirDefence.of(host).net_of(placed.nets[0][0])
+	var at := func(p): return Vector3(p[0], p[1], p[2])
+	for f in spec.get("flights", []):
+		var pair: Array = host.ai.cap_pair(String(f.unit), f.jets.map(at), float(f.heading), at.call(f.station), net)
+		if pair[1] != null:
+			placed.flights.append(pair[1])
+	print("range %s: %d patrols" % [spec.get("id", ""), placed.flights.size()])
 
 
 ## Each site still off switches its radars on once the jet is within one and a half times its search reach.

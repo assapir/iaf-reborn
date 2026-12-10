@@ -1,0 +1,18 @@
+{
+  "name": "Yak-130",
+  "doc": "modern-iaf/docs/research/enemies.md",
+  "flyable": false,
+  "fm": "Yak-130",
+  "sixdof": true,
+  "engines": 2,
+  "radar": { "km": 0.0 },
+  "notes": {
+    "": "Iran's Yak-130, an enemy AI jet (modern-iaf/docs/campaign-plan.md §3): type 1030 (ours), its model the sim's own yak130 (iaf-sim own: the MiG-29's shared/extra/models/mig29/mig29.glb stands in until its own), its unit record modern-iaf/data/db/units/yak130.json",
+    "flyable": "an AI jet: the player does not fly it",
+    "fm": "data_set.rs Yak-130 row on the F-16 section; the 6-DoF's sixdof::jets::yak130 (modern-iaf/docs/flight-model.md §9.23)",
+    "sixdof": "always on the 6-DoF: it has no original-model data",
+    "engines": "two AI-222-25s (Wikipedia, \"Yakovlev Yak-130\")",
+    "radar": "none (km 0): the Yak-130 carries no radar; a search radar, the BRLS-130R, comes with the Yak-130M upgrade (Wikipedia, \"Yakovlev Yak-130\"). The AI finds a bogey by its pilot's eyes and the ground's vector only (docs/ai.md §18.1)",
+    "gun": "none: the gun is a pod (SNPU-130, or a GSh-23L) that no source shows on Iran's jets (Wikipedia, \"Yakovlev Yak-130\"; The War Zone names only air-to-air missiles)"
+  }
+}

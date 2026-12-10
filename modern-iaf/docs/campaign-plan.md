@@ -118,7 +118,8 @@ proposal.
 
 Earlier decisions this plan keeps (ai-plan.md §1; the AI decisions of 19 November 2026):
 - Epic Fury's air threats were one-way attack drones of the Shahed-136 class and ground air defence (S-300PMU-2,
-  Tor-M1, ZSU-23-4). The Yak-130 joins them (the enemy's jets above). Enemy jets stay in the game for other campaigns.
+  Tor-M1, ZSU-23-4). The Yak-130 joins them (the enemy's jets above; built 10 December 2026: a pair on patrol over
+  Tehran, §9.4 item 2). Enemy jets stay in the game for other campaigns.
 - The player's flight is a four-ship in two elements; there is no fixed cap on the AI. The size target is the player's
   four-ship plus two or three other flights and the enemy, measured on the Iris Xe
   ([ai-plan.md](ai-plan.md) §8, row K12).
@@ -221,7 +222,8 @@ this plan quotes them and does not reconcile them.
   western Iraq on 12 March 2026, in "friendly airspace" (CENTCOM, second-hand from a search engine's quote; open).
 - **Iran's manned jets.** An F-35I shot down an Iranian Yak-130 over Tehran on 4 March 2026, the type's first kill of
   a manned aircraft; the fight lasted "few seconds" (the IDF)[^janes35][^twz-yak]. Unconfirmed reports have the
-  Yak-130 on a counter-drone patrol over Tehran, armed with air-to-air missiles[^twz-yak]. Qatar's air force shot down
+  Yak-130 on a counter-drone patrol over Tehran, armed with air-to-air missiles[^twz-yak]; the campaign flies them so
+  (§9.4 item 2). Qatar's air force shot down
   two Iranian Su-24s flying toward Qatar on 2 March 2026[^avi-su24]: those flew against Qatar, south of the campaign's
   map (inferred), so they are left out. No source was found for an F-14, MiG-29, F-4 or other Iranian fighter meeting
   Israeli or US aircraft; Iran's other aircraft that the sources name were struck on the ground[^twz-yak].
@@ -527,8 +529,11 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 2. **Placing the enemy from a mission:** the sites, the network, the drones, the convoys and the enemy flights are
    reached through dev hooks and the training ranges only ("Just isn't reachable by mission yet", K5–K7, K14). A
    campaign day places its area's sites and, with a standing S-300 battery, the S-300's network (its search radar
-   and command post beside the battery, inferred; built 10 December 2026); the convoys and the enemy flights are not
-   placed by a mission.
+   and command post beside the battery, inferred; built 10 December 2026). A day whose target is in Tehran meets a
+   pair of Yak-130s on a counter-drone patrol over the city (the record's area `patrol`; built 10 December 2026): put
+   in the air on its station as the player's jet comes within 200 km, on the area's network, with two R-73s each and
+   no radar ([../../docs/ai.md](../../docs/ai.md) §18.5). The convoys are the launchers (item 4); no other enemy flight
+   has a source (§3).
 3. **Flight tasks:** a flight's task is one of training, CAP, strike or escort (`flights.rs` `TASKS`). Missing:
    - suppression of air defences and the launcher hunt in a kill box: a campaign's tasks (`sead`, `hunt`), each
      flown as a strike flight (the mission's `start.task`); a launcher group is hunted by the squadrons with the
@@ -1261,7 +1266,8 @@ The user's decision (§1, the models): downloaded where a model is available, th
 `tools/enemy_models/missiles.py`), made as the Eitam and the radar trucks were (`tools/eitam/eitam.py`,
 `tools/enemy_models/radars.py`): each missile a body of revolution with its fins and stages, a few hundred triangles,
 shaped and painted after photographs (not shipped), the launcher boxes of canisters on a semi-trailer. The Quds is
-drawn with the Paveh's model (§16.9). Not started: the Yak-130 (§1, §3; no model on disk). A missile is seen up close for a second at most and at night mostly as
+drawn with the Paveh's model (§16.9). The Yak-130 flies drawn with the MiG-29's model until its own (§3; its own
+model, built by us, on its own branch). A missile is seen up close for a second at most and at night mostly as
 its light, so the light and the smoke matter more than the shape (inferred).
 
 ### 16.3 The effects
@@ -1621,7 +1627,7 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 - **The launch points:** David's Sling's twelve canister mouths are 6.15 m up, at x = ±0.28 and ±0.84 m across and
   z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
 - **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
-  Dome); the batteries are placed by their launchers. The Yak-130 (§16.2).
+  Dome); the batteries are placed by their launchers. The Yak-130's own model (§16.2).
 
 ### 16.10 The strike targets' models
 
@@ -1685,7 +1691,8 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    (10 December 2026); the origin re-base job of §10.4; the Iranian targets and sites as data (built 10 December 2026,
    §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
-   items 2–3), the launchers (item 4), and the Yak-130 (§3).
+   items 2–3), the launchers (item 4), and the Yak-130 (§3); built 10 December 2026: the S-300's network, the
+   launcher hunt, and the Yak-130 pair over Tehran (its own model on its own branch, the MiG-29's standing in).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
    id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
    the package's other flights fly live once the package lead exists (§9.4 item 1).

@@ -1,0 +1,58 @@
+{
+  "id": "yak130",
+  "number": 23,
+  "name": "Yak-130",
+  "label": "Yak-130",
+  "class": "fighter",
+  "type": 1030,
+  "model": "yak130/yak130_h.gltf",
+  "scale": 1.0,
+  "radius_m": 4.92,
+  "strength": 300,
+  "mach": 0.93,
+  "ceiling_m": 12500,
+  "g_limit": 8,
+  "range_km": 2100,
+  "loadout": {
+    "chaff": 60,
+    "flare": 60
+  },
+  "pylons": {
+    "A": {
+      "weapon": "r-73",
+      "count": 1
+    },
+    "I": {
+      "weapon": "r-73",
+      "count": 1
+    }
+  },
+  "sources": {
+    "scale": "inferred",
+    "type": "inferred",
+    "radius_m": "w-yak130",
+    "strength": "inferred",
+    "mach": "w-yak130",
+    "ceiling_m": "w-yak130",
+    "g_limit": "w-yak130",
+    "range_km": "w-yak130",
+    "pylons": "w-yak130, twz-yak, inferred",
+    "loadout.chaff": "open",
+    "loadout.flare": "open"
+  },
+  "notes": {
+    "model": "its own file name, which the sim's own plane yak130 (iaf-sim own, converted/own/planes) describes and Models: Detailed (the sim's fixed setting) draws; until its own model the MiG-29's shared/extra/models/mig29/mig29.glb stands in (gltf.gd DETAILED)",
+    "scale": "1: our models are built true size",
+    "type": "1030: ours, the aircraft definition shared/extra/planes/yak130 (airframe::id_for). Its flight data: data_set.rs Yak-130 on the 6-DoF (modern-iaf/docs/flight-model.md §9.23)",
+    "radius_m": "half the span, 9.84 m",
+    "strength": "our damage scale's fighter",
+    "range_km": "its range, 2,100 km",
+    "pylons": "two R-73s, the infrared missile the Yak-130 carries, on the outer underwing stations (its wingtips take only chaff and flare dispensers); Iran's jets on patrol were armed with air-to-air missiles (unconfirmed reports); the count is inferred; no gun: its gun is a pod that no source shows on Iran's jets",
+    "loadout.chaff": "no public count found; 60 held until one is (as the MiG-29A's)",
+    "loadout.flare": "no public count found; 60 held until one is (as the MiG-29A's)"
+  },
+  "footnotes": {
+    "w-yak130": "Wikipedia, \"Yakovlev Yak-130\" (span 9.84 m; 1,060 km/h, Mach 0.93; ceiling 12,500 m; +8 / −3 g; range 2,100 km; 8 hardpoints, the wingtips for flares and chaff only; R-73; the SNPU-130 gun pod; Iran's first jets delivered in September 2023; the BRLS-130R radar on the Yak-130M) (read 2026-12-10), https://en.wikipedia.org/wiki/Yakovlev_Yak-130",
+    "twz-yak": "The War Zone, \"Israeli Air Force first to claim F-35 air-to-air kill of a crewed aircraft\", 4 March 2026 (the Yak-130 over Tehran; unconfirmed reports of the type on a counter-drone patrol, armed with air-to-air missiles), https://www.twz.com/air/israeli-air-force-first-to-claim-f-35-air-to-air-kill-of-a-crewed-aircraft"
+  }
+}

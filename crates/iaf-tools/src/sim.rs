@@ -74,6 +74,9 @@ pub const PLANES_DIR: &str = "converted/own/planes";
 pub const F16_GLB: &str = "shared/extra/models/f16/f16d.glb";
 /// The sim's MiG-29A model (an AI jet, modern-iaf/docs/ai-plan.md K2), from which `own` describes the `mig29a` plane.
 pub const MIG29_GLB: &str = "shared/extra/models/mig29/mig29.glb";
+/// The sim's Yak-130 model (an AI jet, modern-iaf/docs/campaign-plan.md §3), from which `own` describes the `yak130`
+/// plane: the MiG-29's stands in until its own.
+pub const YAK130_GLB: &str = MIG29_GLB;
 /// The F-16's stations the sim's loadout hangs stores on (glTF metres on our model), each where its store's origin
 /// goes: a store with no original model hangs by its own origin (player_weapons.gd `_pilon_of`). The model's own
 /// helpers are the original's, which put the AIM-9 about a missile diameter above and outboard of our rails and the
@@ -1881,10 +1884,23 @@ fn planes(repo: &Path, assets: &Path) -> Result<()> {
     // Its flight-model type (no 1998 section has the code: data_set.rs TYPES).
     d["fm_section"] = json!(iaf_flight::data_set::fm_name(1020));
     write(&out.join("mig29a/aircraft.json"), &serde_json::to_string(&d)?)?;
+    // The Yak-130 (type 1030, ours): described from the MiG-29's model, which stands in for its own; its own file name
+    // `yak130_h.gltf` (gltf.gd DETAILED), so its unit record finds this plane and not the MiG-29A.
+    let yak = crate::aircraft::DbObject {
+        name: "yak130".into(),
+        class: "Controlled aircraft".into(),
+        label: "Yak-130".into(),
+        type_code: 1030,
+    };
+    let mut d = crate::aircraft::describe_glb(&bytes, "yak130", "yak130_h.gltf", YAK130_GLB, &[yak])?;
+    d["fm_section"] = json!(iaf_flight::data_set::fm_name(1030));
+    write(&out.join("yak130/aircraft.json"), &serde_json::to_string(&d)?)?;
     let index = json!({"f16": {"model": "f16/f16_h.gltf", "descriptor": "f16/aircraft.json", "type": 100,
         "label": "F-16", "group": "controllableplanes"},
         "mig29a": {"model": "mig29a/mig29_h.gltf", "descriptor": "mig29a/aircraft.json", "type": 1020,
-        "label": "MiG-29", "group": "controllableplanes"}});
+        "label": "MiG-29", "group": "controllableplanes"},
+        "yak130": {"model": "yak130/yak130_h.gltf", "descriptor": "yak130/aircraft.json", "type": 1030,
+        "label": "Yak-130", "group": "controllableplanes"}});
     write(&out.join("aircraft.json"), &serde_json::to_string(&index)?)
 }
 
@@ -2659,6 +2675,11 @@ mod tests {
             (Some(1020), Some("MiG-29A"), Some(MIG29_GLB))
         );
         assert!(mig["parts"]["LdgL"]["axis"].is_array() && mig["engines"]["pairs"] == 2);
+        // The Yak-130's, its own plane on the stand-in model.
+        let yak: Value =
+            serde_json::from_slice(&std::fs::read(root.0.join(PLANES_DIR).join("yak130/aircraft.json")).unwrap())
+                .unwrap();
+        assert_eq!((yak["type"].as_i64(), yak["fm_section"].as_str()), (Some(1030), Some("Yak-130")));
         assert_eq!(f16["stations"]["StationA"], json!(F16_SIM_STATIONS[0].1));
         assert_eq!(f16["lugs"]["StationC"], json!(F16_SIM_LUGS[0].1));
         assert_eq!(f16["pitch"]["StationC"], json!(-4.5));

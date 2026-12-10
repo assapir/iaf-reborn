@@ -5,6 +5,7 @@
 
 use anyhow::Context;
 use godot::prelude::*;
+use iaf_ai::free_combat;
 use iaf_campaign::{Live, Record, State, map_missing, record, records};
 use iaf_tools::{mission_edit, pilot_log, sim, sim_bases};
 use serde_json::{Value, json};
@@ -17,7 +18,7 @@ pub const DAY: &str = "campaign_day";
 /// base's file (`data/airbases`), its tanker's track in the engine's frame; and compiled with the missions' compiler
 /// (`sim::compile_mission`; `data` the readable data folder, `terrain` the converted theatre for the start's ground)
 /// with the units its flight places (`sim.range`, placed by `flight/range.gd`, each with its campaign id `cid`, a
-/// launcher with its `tel`) and
+/// launcher with its `tel`; the area's enemy patrol as `flights`, each pair's jets, heading and station) and
 /// the day (`sim.campaign`). (readable, compiled).
 pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<(Value, Value)> {
     let db = sim::Db::read(data)?;
@@ -67,8 +68,25 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
         .flatten()
         .map(|n| json!({"radar": grid(&n["radar"], 0.0).0, "post": grid(&n["post"], 0.0).0}))
         .collect();
+    // The area's enemy patrol (§3): the pair on CAP over its station, placed in the air (range.gd `_place_flights`).
+    let flights: Vec<Value> = m["campaign"]["flights"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|f| {
+            let (at, heading) = grid(f, f["heading"].as_f64().unwrap_or(0.0));
+            let alt = f["alt_m"].as_f64().unwrap_or(0.0);
+            let station = iaf_flight::Vec3::new(at[0], at[1], alt);
+            let u = iaf_flight::Vec3::new(heading.to_radians().sin(), heading.to_radians().cos(), 0.0);
+            let n = f["count"].as_u64().unwrap_or(0) as usize;
+            // ponytail: one pair at most (cap_pair); a bigger patrol would need a second pair's station.
+            let jets: Vec<[f64; 3]> =
+                free_combat::cap_pair(station, u).iter().take(n).map(|p| [p.x, p.y, p.z]).collect();
+            json!({"unit": f["unit"], "jets": jets, "heading": heading, "station": [station.x, station.y, alt]})
+        })
+        .collect();
     c["sim"]["range"] = json!({"id": "campaign", "targets": placed("targets", "unit"), "sites": placed("sites", "kind"),
-        "nets": nets});
+        "nets": nets, "flights": flights});
     c["sim"]["range_threats"] = json!(true);
     c["sim"]["campaign"] =
         json!({"id": m["campaign"]["id"], "day": m["campaign"]["day"], "task": m["campaign"]["task"]});
@@ -322,6 +340,14 @@ mod tests {
                     let range = &c["sim"]["range"];
                     let n = range["targets"].as_array().unwrap().len() + range["sites"].as_array().unwrap().len();
                     assert!(n > 0 || s.day > 1, "{what}: nothing placed");
+                    // The area's patrol: one pair per flight written, each jet in the air at the station's height.
+                    let fl = range["flights"].as_array().unwrap();
+                    assert_eq!(fl.len(), m["campaign"]["flights"].as_array().map_or(0, Vec::len), "{what}");
+                    for f in fl {
+                        let jets = f["jets"].as_array().unwrap();
+                        assert!(jets.len() == 2 && jets.iter().all(|j| j[2] == f["station"][2]), "{what}: {f}");
+                        assert!(jets[0][0].as_f64() != jets[1][0].as_f64(), "{what}: two places: {f}");
+                    }
                     assert_eq!(c["frame"], "real", "{what}");
                     first.get_or_insert(i);
                 }

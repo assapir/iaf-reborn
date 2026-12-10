@@ -80,6 +80,10 @@ pub const TYPES: &[Type] = &[
     // folder the sim's `eitam` (shared/extra/models/eitam). No 1998 data: its Real row on the F-16's section, and the
     // 6-DoF (`sixdof::jets::g550`).
     ty("G550", "eitam", "F-16", 1021),
+    // Ours: Modern IAF's Yak-130, Iran's, an AI jet (modern-iaf/docs/campaign-plan.md §3), type 1030; its model folder
+    // the sim's own `yak130` (iaf-sim own). No 1998 data: its Real row on the F-16's section, and the 6-DoF
+    // (`sixdof::jets::yak130`).
+    ty("Yak-130", "yak130", "F-16", 1030),
     ty("MIRAGE", "mirage", "MIRAGE", 190),
     ty("MIG21", "mig21", "MIG21", 150),
     ty("MIG23", "mig23", "MIG23", 160),
@@ -96,7 +100,7 @@ pub const TYPES: &[Type] = &[
 ];
 
 /// Types the original never had: no Original data, so they always fly their Real row.
-const NO_ORIGINAL: &[&str] = &["F-35I", "F-16I", "F-15I", "MiG-29A", "G550"];
+const NO_ORIGINAL: &[&str] = &["F-35I", "F-16I", "F-15I", "MiG-29A", "G550", "Yak-130"];
 
 /// The data set a type flies with: `set`, except that a type without original data always takes Real.
 pub fn effective(set: DataSet, name: &str) -> DataSet {
@@ -593,6 +597,29 @@ const REAL: &[Real] = &[
         g: Some((2.5, -1.0)),
         // 51,000 ft.
         ceiling_ft: Some(51_000.0),
+        ..NONE
+    },
+    // Yak-130 (2 x AI-222-25): Wikipedia, "Yakovlev Yak-130" (modern-iaf/docs/flight-model.md §9.23). The 6-DoF flies
+    // it (`sixdof::jets::yak130`); this row gives the loaded section its weights, thrust and limits.
+    Real {
+        aircraft: "Yak-130",
+        base: Some("F-16"),
+        // 4,600 kg empty, 1,700 kg internal fuel, 10,290 kg maximum take-off.
+        empty_lb: 10_141.0,
+        fuel_lb: Some(3_748.0),
+        max_lb: Some(22_686.0),
+        // 2 x 24.52 kN, no afterburner.
+        thrust: Thrust::StaticAb(11_025.0),
+        afterburner: Some(false),
+        // 23.52 m².
+        wing_ft2: Some(253.2),
+        wave_drag: 0.0,
+        // TSFC 0.66 (Wikipedia, "Ivchenko-Progress AI-222").
+        ff_ab_lb_s: Some(0.66 * 11_025.0 / 3600.0),
+        ff_mil_lb_h: Some(0.66 * 11_025.0),
+        g: Some((8.0, -3.0)),
+        // 12,500 m.
+        ceiling_ft: Some(41_010.0),
         ..NONE
     },
     // F-15I Ra'am (two-seat F-15E derivative, 2 x F100-PW-229, conformal fuel tanks), docs/f15i.md §1. The F-15I's own

@@ -3,6 +3,16 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Yak-130 over Tehran (2026-12-10, the user: "yes sure finish the campaign e2e"; [campaign-plan.md](campaign-plan.md)
+  §3, §9.4 item 2, §17 phase 5; [../../docs/ai.md](../../docs/ai.md) §18.5):** a campaign day whose target is in Tehran
+  meets a pair of Iran's Yak-130s on a counter-drone patrol over the city, put in the air as the jet comes within 200
+  km and flown by the enemy brain on the area's network: two R-73s each, no gun, no radar (its pilots' eyes and the
+  ground's vector). Its own unit record, aircraft definition (type 1030) and 6-DoF set, its thrust fit to its published climb
+  (flight-model.md §9.23); a jet without an afterburner keeps its military thrust above the detent (the Eitam's too). Drawn
+  with the MiG-29's model until its own. Checked by `crates/iaf-flight/tests/sixdof.rs` `yak130_flies_its_figures`,
+  `crates/iaf-ai/tests/intercept.rs`, `crates/iaf-campaign/tests/campaign.rs` and
+  `modern-iaf/tests/test_campaign_yak.gd`. Not started: its own model (another branch); its name in the AWACS's calls
+  (a voice line).
 - **The launcher hunt on a campaign day (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §9.4 items 3–4, §17 phase 5):** a launcher group is hunted (ציד משגרים) by a
   four-ship of the hunt squadrons (the F-16I: GBU-12s and the Litening pod); on its mission each launcher waits in its
@@ -14,7 +24,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [campaign-plan.md](campaign-plan.md) §9.4 item 2, §17 phase 5):** a day against an area with a standing S-300 battery
   (Tehran, Isfahan) also places the battery's network: its 64N6E2 search radar and 54K6E2 command post beside it, over
   every site of the area (`flight/range.gd`, the K6 network of [../../docs/ai.md](../../docs/ai.md) §15.5). Checked by
-  `crates/iaf-campaign/tests/campaign.rs`. Not started: the enemy flights and convoys placed by a mission.
+  `crates/iaf-campaign/tests/campaign.rs`.
 - **A campaign CAP day flies (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §14, §17 phase 5):** on a defensive day a CAP station's four-ship (East over
   Jordan, North over the Golan) can be picked: its mission is the prologue's raid flow with the day's drones for the

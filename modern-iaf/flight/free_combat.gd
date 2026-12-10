@@ -88,13 +88,11 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 			"net":
 				placed.net = ad.net_of(ad.spawn_net(s.radar, s.post, placed.sites, s.heading)[0])
 			"cap":
-				var jets: Array = s.jets.map(func(p): return host.ai.spawn(MIG, p, s.heading, []))
-				jets = jets.filter(func(e): return not e.is_empty())
-				var f = host.ai.enemy_flight(jets, s.station, placed.net) if not jets.is_empty() else null
-				if f != null:
-					placed.flights.append(f)
+				var pair: Array = host.ai.cap_pair(MIG, s.jets, s.heading, s.station, placed.net)
+				if pair[1] != null:
+					placed.flights.append(pair[1])
 				if placed.task == "cap":
-					placed.targets += jets
+					placed.targets += pair[0]
 			"based":
 				var f = host.ai.enemy_base(MIG, area, 2, s.station, placed.net, -1, int(s.first))
 				if f != null:

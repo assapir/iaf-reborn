@@ -1305,6 +1305,103 @@ fn mig29_flies_its_figures() {
 }
 
 #[test]
+fn yak130_flies_its_figures() {
+    // The Yak-130 on TP-1538's tables with its own wing, masses, AI-222-25s and limits (modern-iaf/docs/flight-model.md
+    // §9.23), at its reference weight and full power (it has no afterburner).
+    let yak = jets::yak130();
+    // Its top speed: Mach 0.93 at 20,000 ft (572 kt true, Wikipedia), the wave-drag fit's pin, within 5 %.
+    let alt20 = 20_000.0 * FT;
+    let top = iaf_flight::sixdof::flight::top_speed(&yak, alt20, 0.0) / air(alt20 as f32).sound as f64;
+    // The α limit (35°): a full pull at 200–350 kt, 10,000 ft, holds α near it, sideslip small.
+    for kt in [200.0, 280.0, 350.0] {
+        let mut f = flight(yak, 3048.0, kt * KT, true);
+        let full = iaf_flight::Controls { stick_y: 1.0, throttle: 1.0, ..f.controls() };
+        let (mut amax, mut bmax) = (0.0f64, 0.0f64);
+        fly_for(&mut f, 6.0, |s| {
+            let st = s.state();
+            amax = amax.max(st.alpha.to_degrees() as f64);
+            bmax = bmax.max((st.beta.to_degrees() as f64).abs());
+            full
+        });
+        let a_end = f.state().alpha.to_degrees() as f64;
+        println!("Yak-130, full pull at {kt} kt: α peak {amax:.1}°, after 6 s {a_end:.1}°, |β| ≤ {bmax:.1}°");
+        assert!(amax < jets::YAK130_ALPHA_MAX + 4.0 && a_end > jets::YAK130_ALPHA_MAX - 6.0, "{kt}: {amax} {a_end}");
+        assert!(bmax < 5.0, "{kt}: {bmax}");
+    }
+    // +8 g (Wikipedia): a full pull at 450 kt peaks between 7 and 8.5 g.
+    let mut f = flight(yak, 3048.0, 450.0 * KT, true);
+    let full = iaf_flight::Controls { stick_y: 1.0, throttle: 1.0, ..f.controls() };
+    let mut peak: f32 = 0.0;
+    fly_for(&mut f, 6.0, |s| {
+        peak = peak.max(s.state().g);
+        full
+    });
+    // Its specific excess power at 500 ft, 300 kt, full power, 1 g (its published climb 65 m/s), and its service
+    // ceiling (12,500 m) by the MiG-29A's measure: the highest altitude, in 500 m steps, with 0.5 m/s at some Mach
+    // from 0.5 to 0.9.
+    let ps_at = |alt: f64, mach: f64, settle: f64| {
+        let mut f = flight(yak, alt, mach * air(alt as f32).sound as f64, true);
+        let c = iaf_flight::Controls { throttle: 1.0, ..f.controls() };
+        fly_for(&mut f, settle, |_| c);
+        let a = f.state();
+        fly_for(&mut f, 6.0, |_| c);
+        let b = f.state();
+        ((b.speed * b.speed - a.speed * a.speed) / (2.0 * 9.806) + (b.position[2] - a.position[2]) as f32) / 6.0
+    };
+    let ps = ps_at(152.0, 300.0 * KT / air(152.0).sound as f64, 5.0);
+    let holds = |alt: f64| (5..=9).any(|m10| ps_at(alt, m10 as f64 / 10.0, 4.0) > 0.5);
+    let ceiling = (16..=40).map(|k| k as f64 * 500.0).take_while(|&h| holds(h)).last().unwrap_or(0.0);
+    println!(
+        "Yak-130: Mach {top:.3} at 20,000 ft (0.93); peak {peak:.2} g at 450 kt; Ps {ps:.0} m/s at 300 kt, 500 ft \
+         (published climb 65); ceiling about {ceiling:.0} m (12,500)"
+    );
+    assert!((top / 0.93 - 1.0).abs() <= 0.05, "{top}");
+    assert!(peak > 7.0 && peak < 8.5, "{peak}");
+    assert!((ps / 65.0 - 1.0).abs() <= 0.2, "{ps}");
+    assert!(ceiling >= 12_500.0, "{ceiling}");
+}
+
+#[test]
+#[ignore = "the Yak-130's fit, run once: cargo test --release -p iaf-flight --test sixdof fit_yak130 -- --ignored --nocapture"]
+fn fit_yak130() {
+    // For each share of its rated thrust (`jets::YAK130_THRUST_FIT`): the wave drag ΔCD at Mach 1.2 that makes its level
+    // top speed Mach 0.93 at 20,000 ft (the ramp from Mach 0.9; it never reaches 1.2, so no k), then its sea-level
+    // climb at 300 kt (published 65 m/s) and its ceiling (published 12,500 m), at full power, its reference weight.
+    let alt = 20_000.0 * FT;
+    for fit in [1.0, 0.9, 0.8, 0.7, 0.6] {
+        let lbf = 24_520.0 / LBF * fit; // (`jets::ai222` at `fit`)
+        let engine = EngineSpec::rated("AI-222-25", lbf, lbf, 3.0, (0.66, 0.66));
+        let jet = |w: f64| Jet { engine, wave_drag: (w, 0.0), ..jets::yak130() };
+        let mach = |w: f64| iaf_flight::sixdof::flight::top_speed(&jet(w), alt, 0.0) / air(alt as f32).sound as f64;
+        let (mut lo, mut hi) = (0.0, 2.0);
+        for _ in 0..40 {
+            let mid = 0.5 * (lo + hi);
+            if mach(mid) > 0.93 { lo = mid } else { hi = mid }
+        }
+        let w = 0.5 * (lo + hi);
+        let j = jet(w);
+        let ps_at = |alt: f64, mach: f64, settle: f64| {
+            let mut f = flight(j, alt, mach * air(alt as f32).sound as f64, true);
+            let c = iaf_flight::Controls { throttle: 1.0, ..f.controls() };
+            fly_for(&mut f, settle, |_| c);
+            let a = f.state();
+            fly_for(&mut f, 6.0, |_| c);
+            let b = f.state();
+            ((b.speed * b.speed - a.speed * a.speed) / (2.0 * 9.806) + (b.position[2] - a.position[2]) as f32) / 6.0
+        };
+        let ps = ps_at(152.0, 300.0 * KT / air(152.0).sound as f64, 5.0);
+        let holds = |alt: f64| (5..=9).any(|m10| ps_at(alt, m10 as f64 / 10.0, 4.0) > 0.5);
+        let ceiling = (16..=40).map(|k| k as f64 * 500.0).take_while(|&h| holds(h)).last().unwrap_or(0.0);
+        println!(
+            "Yak-130 at {fit:.1} of its thrust: w {w:.4} (Mach {:.3} at 20,000 ft, {:.3} with none); Ps {ps:.0} m/s at 300 kt \
+             SL; ceiling {ceiling:.0} m",
+            mach(w),
+            mach(0.0)
+        );
+    }
+}
+
+#[test]
 fn the_g550_meets_its_published_figures() {
     // The Eitam's G550 (modern-iaf/docs/flight-model.md §9.22) at a mission weight (its operating 54,500 lb and
     // 12,000 kg of fuel, as iaf_ai::eitam places it), at military power (the BR710 has no afterburner): it cruises at

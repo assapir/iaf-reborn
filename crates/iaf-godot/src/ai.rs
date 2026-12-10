@@ -93,6 +93,13 @@ impl IafAi {
         }
     }
 
+    /// Jet `number` has a radar (true, the default) or none (`iaf_ai::Flight::set_radar`: its aircraft definition's radar
+    /// of no reach, the Yak-130's).
+    #[func]
+    fn set_radar(&mut self, number: i64, fitted: bool) {
+        self.flight.set_radar(number.clamp(1, 4) as u8, fitted);
+    }
+
     /// The tower's start-up clearance at `now` (s): the wingmen start their engines, 3 s apart, and taxi behind the
     /// jet ahead.
     #[func]

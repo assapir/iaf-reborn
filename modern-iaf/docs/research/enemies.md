@@ -269,6 +269,18 @@ The F-14 has much better public data than the MiG-29. The FlightGear F-14's auth
 A 6-DoF from these is feasible (inferred). The FlightGear F-14's licence statement is still open
 ([../threats.md](../threats.md) §5); the reports themselves are what the sim would use.
 
+### 4.4 The Yak-130 (built 2026-12-10)
+
+Iran's Yak-130 is the one Iranian manned jet the sources show in combat with Israel: shot down over Tehran by an
+F-35I on 4 March 2026, reported on a counter-drone patrol armed with air-to-air missiles ([../campaign-plan.md](../campaign-plan.md) §3). Its
+public figures (Wikipedia, "Yakovlev Yak-130"[^w-yak130]): span 9.84 m, wing 23.52 m², empty 4,600 kg, 1,700 kg of
+internal fuel, two AI-222-25s of 24.52 kN with no afterburner, 1,060 km/h (Mach 0.93), 12,500 m, +8 / −3 g, 65 m/s
+climb; its missile the R-73; its gun a pod; its radar, the BRLS-130R, only on the Yak-130M upgrade. The AI-222-25's
+fuel use is 0.66 kg/(kgf·h) (Wikipedia, "Ivchenko-Progress AI-222"[^w-ai222]). A prototype flew at 35° of α in stabilised flight
+and reached 41°[^fi-yak130]; the game takes 35° as its control system's limit (inferred). No
+aerodynamic tables are public: it flies on TP-1538's tables on its wing, as the MiG-29A (§4.2;
+[../flight-model.md](../flight-model.md) §9.23). Iran's first jets arrived in September 2023; how many is open.
+
 ## 5. Behaviour sources
 
 ### 5.1 Enemy fighters
@@ -414,6 +426,9 @@ November ([models-catalogue.md](models-catalogue.md) §7). Each download waits f
 [^schiffer]: Schiffer Publishing, "MiG-29 Flight Manual: Unclassified", https://schifferbooks.com/products/mig-29-flight-manual (second-hand: as quoted by a search engine on 2026-11-19; contents open).
 [^zaretto]: Richard Harrison, Zaretto, "F-14 Aerodynamic data sources", https://zaretto.com/node/30 (AFWAL-TR-80-3141 Parts I and III; NASA TN D-6909; NASA-TM-101717; NASA TM X-3106; NASA CR-134996; read 2026-11-19).
 [^fg-f14wiki]: FlightGear wiki, "Grumman F-14 Tomcat", https://wiki.flightgear.org/F-14, and the FGAddon change log naming NASA TM-X-62306 (second-hand: as quoted by a search engine on 2026-11-19).
+[^w-yak130]: Wikipedia, "Yakovlev Yak-130", read 2026-12-10, https://en.wikipedia.org/wiki/Yakovlev_Yak-130
+[^fi-yak130]: Flight International, "Yak-130 trainer completes high alpha test flights", 10 February 1999 ("flown at 41 degrees angle of attack"; the second prototype "flew at 35 degrees alpha in stabilised flight"; the landing configuration "up to 28° alpha"), read 2026-12-10, https://www.flightglobal.com/yak-130-trainer-completes-high-alpha-test-flights/25029.article
+[^w-ai222]: Wikipedia, "Ivchenko-Progress AI-222", read 2026-12-10, https://en.wikipedia.org/wiki/Ivchenko-Progress_AI-222
 [^dm-tehran]: Defense Mirror, "Iranian MiG-29A, Yak-130 Jets Seen over Tehran Engaging Israeli, U.S. Missiles, Drones", 3 March 2026, https://defensemirror.com/news/41238 (from the "Russian Arms" Telegram channel; the role is experts' assessment; read 2026-11-19).
 [^shaw]: Robert L. Shaw, "Fighter Combat: Tactics and Maneuvering", Naval Institute Press, Annapolis, 1985 (book; not read for this page).
 [^sf-api]: Sketchfab, public search API, downloadable models with the licence filters "by" and "cc0", queries for the S-300 family, its radars, Tor, ZSU-23-4, MiG-29, F-14, ZU-23 and 35 mm guns, read 2026-11-19: https://api.sketchfab.com/v3/search?type=models&downloadable=true (and `/v3/models/<uid>` for each candidate's description and tags).

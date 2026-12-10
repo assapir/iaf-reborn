@@ -221,6 +221,47 @@ fn an_s300_area_has_its_network_with_its_battery() {
 }
 
 #[test]
+fn a_day_over_tehran_meets_its_yak130_pair() {
+    // The area's enemy patrol (campaign-plan.md §3, §9.4 item 2): a day whose target is in Tehran writes the pair of
+    // Yak-130s on CAP over the city facing home; a day elsewhere writes none.
+    let r = record("epic_fury").unwrap();
+    let area = |t: &str| r.groups.iter().find(|g| g.targets.iter().any(|x| x.id == t)).map(|g| g.area.clone());
+    let (mut tehran, mut other) = (0, 0);
+    for seed in 0..4 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let fl = s.ato.as_ref().unwrap().flights().len();
+            let can: Vec<usize> = (0..fl).filter(|i| refusal(r, &s, *i).is_none()).collect();
+            for i in can {
+                s.pick(r, i).unwrap();
+                let Some(m) = s.mission(r) else { continue };
+                let f = s.ato.as_ref().unwrap().flights()[i].1;
+                if f.task == "cap" {
+                    continue;
+                }
+                let flights = m["campaign"]["flights"].as_array().cloned().unwrap_or_default();
+                if f.targets.first().and_then(|t| area(t)).as_deref() == Some("tehran") {
+                    tehran += 1;
+                    assert_eq!(flights.len(), 1, "the Tehran day's patrol: {flights:?}");
+                    let p = &flights[0];
+                    assert_eq!((p["unit"].as_str(), p["count"].as_u64()), (Some("yak130"), Some(2)));
+                    assert!((p["lat"].as_f64().unwrap() - 35.69).abs() < 0.01 && p["alt_m"].as_f64() > Some(4000.0));
+                    // Facing home: Israel lies west of Tehran.
+                    assert!((200.0..340.0).contains(&p["heading"].as_f64().unwrap()), "{p}");
+                } else {
+                    other += 1;
+                    assert!(flights.is_empty(), "no patrol away from Tehran: {flights:?}");
+                }
+            }
+            s.resolve(r, None);
+        }
+    }
+    assert!(tehran > 0 && other > 0, "days over Tehran ({tehran}) and elsewhere ({other})");
+}
+
+#[test]
 fn a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot() {
     let r = record("epic_fury").unwrap();
     let mut seen = 0;

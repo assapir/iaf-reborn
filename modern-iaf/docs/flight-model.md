@@ -1478,7 +1478,7 @@ type 1021 (ours), the aircraft definition `shared/extra/planes/eitam/airframe.js
 
 The BR710 on the F100's lapse at its full rating climbed at 12.5 m/s at 41,000 ft and Mach 0.80 and held 0.5 m/s above
 64,000 ft: the F100's lapse keeps a low-bypass engine's thrust high up, a high-bypass fan's falls faster (inferred).
-The thrust × 0.65 meets the published 51,000 ft ceiling; 0.60 gave 48,000 ft, 0.70 55,000 ft (2026-11-25). Its
+The thrust × 0.65 meets the published 51,000 ft ceiling (49,000 ft with the dry engine of §9.23, within its test's 49,000–53,000); 0.60 gave 48,000 ft, 0.70 55,000 ft (2026-11-25). Its
 sea-level thrust is then low, which no flight of it uses.
 
 **Results** (`the_g550_meets_its_published_figures` in `crates/iaf-flight/tests/sixdof.rs`, `crates/iaf-ai/tests/eitam.rs`;
@@ -1486,8 +1486,8 @@ sea-level thrust is then low, which no flight of it uses.
 
 | figure | the 6-DoF | published |
 |---|---|---|
-| excess power at 41,000 ft, Mach 0.80 / 0.85 | 4.1 / 5.8 m/s (810 / 1,140 ft/min) | cruises at both[^w-g550] |
-| service ceiling (0.5 m/s of excess power) | 51,000 ft | 51,000 ft[^w-g550] |
+| excess power at 41,000 ft, Mach 0.80 / 0.85 | 3.6 / 5.1 m/s (710 / 1,000 ft/min; 2026-12-10, the dry engine of §9.23) | cruises at both[^w-g550] |
+| service ceiling (0.5 m/s of excess power) | 49,000 ft | 51,000 ft[^w-g550] |
 | on station for an hour (the steer loop, 25° of bank) | height within 5 m, speed within 1 m/s, bank at most 25.3° | |
 | the retreat | from Mach 0.80 to 0.85 (250.5 m/s at most) while it turns away | Mach 0.85 the high-speed cruise[^w-g550] |
 | CPU | 0.10 ms a frame with its autopilot (release, this laptop under load) | |
@@ -1496,6 +1496,50 @@ The steer loop's speed law is proportional only (a lever of 0.7 at no error): it
 Eitam sums its speed error into the asked speed while the lever is inside its travel (`eitam::SPEED_I`; inferred).
 Open: the CAEW's own weight and drag (its radomes), the BR710's real lapse.
 
+### 9.23 The Yak-130, Iran's trainer on patrol (2026-12-10)
+
+Iran's Yak-130 ([campaign-plan.md](campaign-plan.md) §3; [../../docs/ai.md](../../docs/ai.md) §18.5) flies on the 6-DoF as
+the MiG-29A does (§9.21): TP-1538's tables on its wing, its weights, its engines and its limits. It is an AI jet: type
+1030 (ours), the aircraft definition `shared/extra/planes/yak130/airframe.json` (`fm` "Yak-130", `sixdof`),
+`data_set.rs`'s Yak-130 row on the `[F-16]` section and `sixdof::jets::yak130`.
+
+| part | the Yak-130 | source |
+|---|---|---|
+| wing | 23.52 m², span 9.84 m, aspect ratio 4.1 (TP-1538's tables on it; inertia and chord scaled as §9.9) | sourced[^w-yak130]; inferred: the scaling |
+| induced drag | the tables' re-referenced to 4.1 (`Jet::high_aspect`, as the G550's, §9.22) | inferred: Oswald's e 0.8 |
+| masses | empty 4,600 kg, internal fuel 1,700 kg, maximum take-off 10,290 kg | sourced[^w-yak130] |
+| engines | two AI-222-25: 24.52 kN each × 0.7 (`jets::YAK130_THRUST_FIT`); no afterburner, so above military the thrust keeps Table VI's military column (`EngineSpec::afterburner`); TSFC 0.66 kg/(kgf·h); idle → military 3.0 s | sourced: the rating[^w-yak130], TSFC[^w-ai222]; fit: 0.7 to the climb (below); inferred: the spool; open: the lapse, TP-1538's F100 shape (§9.7) |
+| g limits | +8 / −3 | sourced[^w-yak130] |
+| α limit | 35° | sourced: a prototype in stabilised flight at 35°, its peak 41°[^fi-yak130]; inferred: 35° as the control system's limit |
+| limits | 572 KCAS, Mach 0.93 (`limits::YAK130`) | sourced: the top speeds[^w-yak130]; inferred: as placards |
+| wave drag | (w, k) = (0.135, 0): from Mach 0.9, 0.013 at Mach 0.93 (`fit_yak130`) | fit: Mach 0.93 at 20,000 ft (572 kt true is Mach 0.93 near that height: inferred) |
+| gear, final approach α | the MiG-29's model's gear (wheelbase 4.25 m, track 2.65 m) and α 10° (§9.21) | inferred: it is drawn with the MiG-29's model until its own |
+| roll, speed brake, nose-wheel steering, start | TP-1538's control system A; the F-16's | inferred: no public figure |
+
+At its full rating, on the F100's military lapse and the F-16's drag, it climbed at 117 m/s at sea level and 300 kt
+against its published 65 m/s, and flew level to Mach 1.45 at 20,000 ft without a wave drag. The thrust × 0.7 meets the
+climb (0.6 gave 57 m/s, 0.8 86 m/s; `fit_yak130`, 2026-12-10), as the G550's thrust was fit to its ceiling (§9.22);
+its static thrust and fuel flow are then 70 % of the published ones. The wave drag from Mach 0.9 stands in for the
+trainer's drag rise (inferred). A dry engine's thrust above military keeps Table VI's military column: its
+afterburner column scaled to the rating rises with the ram far more (tried 2026-12-10: the Yak-130 climbed at 152 m/s).
+
+**Results** (`yak130_flies_its_figures` in `crates/iaf-flight/tests/sixdof.rs`, `sixdof_jets_against_public_data` in
+`crates/iaf-flight/tests/validation.rs` with `IAF_JET=Yak-130`; 2026-12-10; reference weight, full power):
+
+| figure | the 6-DoF | published |
+|---|---|---|
+| level top speed, 20,000 ft | Mach 0.93 (568 kt) | Mach 0.93, 1,060 km/h[^w-yak130] |
+| level top speed, sea level | 597 kt (Mach 0.90) | no altitude given |
+| α held in a full pull, 200–350 kt | 34.0–35.2° | 35° (above) |
+| full pull at 450 kt | 8.2 g at its peak | +8 g |
+| 1 g stall, sea level | 93 kt | landing 103 kt[^w-yak130] (/ 1.1: 94 kt) |
+| climb (excess power), sea level | 71 m/s at 300 kt (13,800 ft/min at 333 kt) | 65 m/s[^w-yak130] |
+| service ceiling (0.5 m/s of excess power) | about 16,500 m | 12,500 m[^w-yak130] |
+| static thrust; fuel flow, military, sea level | 7,717 lbf; 5,076 lb/h | 11,025 lbf; 7,280 lb/h (TSFC 0.66) |
+
+Open: the ceiling runs high, the engine table's lapse shared by every 6-DoF jet (the MiG-29A's 20,000 m against
+18,000, §9.21); the AI-222's lapse; the roll rate; its own gear, once its own model is drawn.
+
 [^dote-2012]: Director, Operational Test and Evaluation, FY2012 Annual Report, "F-35 Joint Strike Fighter" (the F-35A's
     sustained turn specification from 5.3 to 4.6 g, the 0.8 to 1.2 Mach acceleration 8 s longer; no Mach or altitude
     given), read through GlobalSecurity's copy,
@@ -1503,6 +1547,12 @@ Open: the CAEW's own weight and drag (its radomes), the BR710's real lapse.
 [^lm-aoa]: Lockheed Martin press release, 19 November 2012, quoted by SLDInfo, "The F-35 and High Angle of Attack
     Flight Testing" ("rapidly expanded its high angle of attack (AOA) test envelope to its 50 degree limit in only four
     flights"), https://sldinfo.com/2012/11/the-f-35-and-high-angle-of-attack-flight-testing/
+[^w-yak130]: Wikipedia, "Yakovlev Yak-130" (span 9.84 m, wing 23.52 m², empty 4,600 kg, 1,700 kg of fuel, 10,290 kg
+    maximum, 2 × AI-222-25 of 24.52 kN, 1,060 km/h and Mach 0.93, 12,500 m, +8 / −3 g, 65 m/s, landing 191 km/h), read
+    2026-12-10, https://en.wikipedia.org/wiki/Yakovlev_Yak-130
+[^fi-yak130]: Flight International, "Yak-130 trainer completes high alpha test flights", 10 February 1999 ("flown at 41 degrees angle of attack"; the second prototype "flew at 35 degrees alpha in stabilised flight"; the landing configuration "up to 28° alpha"), read 2026-12-10, https://www.flightglobal.com/yak-130-trainer-completes-high-alpha-test-flights/25029.article
+[^w-ai222]: Wikipedia, "Ivchenko-Progress AI-222" (0.66 kg/(kgf·h)), read 2026-12-10,
+    https://en.wikipedia.org/wiki/Ivchenko-Progress_AI-222
 [^aim-gs]: Wikipedia, "Instrument landing system", "ILS concept" (the glide slope "is normally transmitted to produce a
     centerline at an angle of 3 degrees above horizontal") and "Glide slope (G/S)" ("approximately 3° above horizontal");
     read 2026-11-28, <https://en.wikipedia.org/wiki/Instrument_landing_system>

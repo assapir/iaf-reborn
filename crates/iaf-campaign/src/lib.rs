@@ -49,6 +49,18 @@ pub struct Area {
     pub name: Text,
     pub lat: f64,
     pub lon: f64,
+    /// The enemy's patrol over the area (§3: the Yak-130s over Tehran), on every day whose target is in it.
+    #[serde(default)]
+    pub patrol: Option<Patrol>,
+}
+
+/// An area's enemy patrol: `count` jets of unit record `unit` on CAP over the area's centre at `alt_m` (m above the
+/// sea), placed in the air by the day's mission (`campaign.flights`).
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Patrol {
+    pub unit: String,
+    pub count: u32,
+    pub alt_m: f64,
 }
 
 #[derive(Deserialize, Clone, Default, Debug)]
@@ -1189,6 +1201,17 @@ impl State {
             })
             .into_iter()
             .collect();
+        // The area's enemy patrol (§3), facing home.
+        let flights: Vec<Value> = r
+            .areas
+            .get(&g0.area)
+            .and_then(|a| a.patrol.as_ref().map(|p| (a, p)))
+            .map(|(a, p)| {
+                json!({"unit": p.unit, "count": p.count, "lat": a.lat, "lon": a.lon, "alt_m": p.alt_m,
+                       "heading": bearing((a.lat, a.lon), r.home().into())})
+            })
+            .into_iter()
+            .collect();
         let dist = km(base, aim);
         let lerp = |x: f64| (base.0 + (aim.0 - base.0) * x, base.1 + (aim.1 - base.1) * x);
         let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.cruise_kmh});
@@ -1315,7 +1338,8 @@ impl State {
             "targets": [],
             "sam_sites": [],
             "tanker": tanker,
-            "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites, "nets": nets},
+            "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites, "nets": nets,
+                         "flights": flights},
             "sources": {"time": src, "date": src, "weather": src, "wind_kt": "inferred", "wind_from": "inferred",
                         "start.elevation_m": src, "route": src, "loadout": src, "campaign": src},
             "notes": {"": "written by the campaign from the war state for the day's picked flight (crates/iaf-campaign State::mission)"},

@@ -7,7 +7,8 @@ found.
 
 **Status: every record here is a draft, pending the user's decision** (item D2, 2026-11-03), **except four approved
 with the MiG-29 on 2026-11-22** (the user, 21 Nov: "Ok, do it", ai-plan.md K2): `mig29a`, `r-73`, `r-27r` and `30mm`,
-in `modern-iaf/data/db/units` and `weapons`. The records hold the
+in `modern-iaf/data/db/units` and `weapons`, and the Yak-130 (`yak130`) with the campaign on 2026-12-10 (the user, 6 Dec:
+"if they are then yes, we need them", campaign-plan.md §1). The records hold the
 threat set that [threats.md](threats.md) §6 recommends, in the unit and weapon formats of
 [data-formats.md](data-formats.md) §3 and §4. They sit in `modern-iaf/data/db/drafts/`, which `iaf-sim db` does not
 read, so nothing in `assets/` changes until the user approves them. Approving a record is one move and one edit
@@ -26,6 +27,7 @@ read on 2026-11-03.
 | unit (file) | role | class, type | key figures | sources | open | model source (threats.md §5) |
 |---|---|---|---|---|---|---|
 | MiG-29A 9.12 (`mig29a`, approved) | fighter | `fighter`, 1020 (ours; the 1998 MiG-29 keeps 180) | Mach 2.3, 18,000 m, +9 g, 700 km combat range; GSh-30-1 150 rounds; 2 R-27R + 4 R-73 | [^w-mig29] | N019 range; chaff / flare counts (60 held); the stations | FlightGear "Mig-29" (GPL-2.0, "or later" open); Sketchfab "Mig 29 (9-13)" (CC BY) |
+| Yak-130 (`yak130`, approved) | trainer, on patrol as a fighter | `fighter`, 1030 (ours) | Mach 0.93, 12,500 m, +8 g, 2,100 km range; 2 R-73; no gun, no radar | [^w-yak130] | chaff / flare counts (60 held); the R-73s' count (2, inferred); the stations | its own, by us (another branch); the MiG-29's stands in |
 | F-14A (`f14a`) | interceptor | `fighter`, 1010 (ours) | Mach 2.34, 16,154 m, +7.5 g (all F-14D); M61A1 675 rounds; 4 AIM-54A | [^w-f14] | the F-14A (TF30) figures; AWG-9 range; range; Iran's AIM-54 stock; an own flight-model row; type 1010's place in the type-keyed tables (§4) | FlightGear "f-14b" (licence open); Sketchfab "Grumman F-14B Tomcat" (CC BY) |
 | S-300PMU-2 TEL (`s300-tel`) | long-range SAM launcher | `radar_sam`, 310 | 3–200 km, 10 m–27 km; sensor 200 km held; four 48N6E2 | [^w-s300] | vehicle size (6 m held); missiles per TEL (4 inferred); the 30N6E2's range | Sketchfab "S-300 5P85 Launcher" (CC BY, a 9M83 to rework) |
 | 30N6E2 (`s300-30n6e2`) | S-300 fire-control radar | `radar_sam`, 310 | I/J band, 6 targets; 200 km held | [^w-s300] | range; vehicle size | as the TEL; Commons "S-300PMU2" photos |
@@ -110,11 +112,13 @@ These choices are ours (inferred); each record's `notes` repeats the one it uses
 - **Models:** the S-300 TEL, the Tor-M1 and the ZSU-23-4 drafts carry our models (`shared/extra/models/`,
   docs/credits.md); the other records' `model` is empty. The model sources are in §1 and threats.md §5, and the
   FlightGear licences are open.
-- **Flight models:** the MiG-29A flies on its own 6-DoF data (`data_set.rs`, flight-model.md §9.21); the F-14A needs
+- **Flight models:** the MiG-29A and the Yak-130 fly on their own 6-DoF data (`data_set.rs`, flight-model.md §9.21,
+  §9.23); the F-14A needs
   its own flight model before a mission can fly it.
 - **Missions:** red flights (`set_red_flight`) and SAM sites placed from these units come with the combat missions
   (a radar site's name holds "RADAR", §3).
 
+[^w-yak130]: Wikipedia, "Yakovlev Yak-130", https://en.wikipedia.org/wiki/Yakovlev_Yak-130 (span 9.84 m, 1,060 km/h, Mach 0.93, 12,500 m, +8 / −3 g, range 2,100 km; the R-73; the gun a pod; the radar only on the Yak-130M; read 2026-12-10).
 [^w-s300]: Wikipedia, "S-300 missile system", https://en.wikipedia.org/wiki/S-300_missile_system (PMU-2 range, altitude, radars, launch interval; the comparison table's missile mass and 180 kg warhead).
 [^w-3kh]: Wikipedia, "Sevom Khordad", https://en.wikipedia.org/wiki/Sevom_Khordad (TELAR and Bashir radars; Ta'er-2B 50–105 km, 25–30 km; 3 per TELAR).
 [^w-taer2]: Wikipedia, "Taer 2", https://en.wikipedia.org/wiki/Taer_2 (50 km, ceiling 25–27 km, citing Deagel).

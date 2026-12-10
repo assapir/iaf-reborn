@@ -409,6 +409,13 @@ fn flat_dist(a: Vec3, b: Vec3) -> f64 {
     ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt()
 }
 
+/// A pair on CAP at `station` facing along the level unit vector `u`: the lead on the station, the wingman [`WING`] m
+/// to its right and behind (Scramble's pairs, a campaign day's patrol).
+pub fn cap_pair(station: Vec3, u: Vec3) -> [Vec3; 2] {
+    let p = Vec3::new(u.y, -u.x, 0.0);
+    [station, station + p * WING - u * WING]
+}
+
 /// The enemy of `s` round the fight's base `area` (on the ground), facing the player's base `home`: the sites first
 /// (the network takes them), then the network, the fighters (vectored by it), the convoy and the drones. Empty when
 /// the two bases are one point.
@@ -443,7 +450,7 @@ pub fn plan(s: &Setup, home: Vec3, area: Vec3) -> Vec<Spawn> {
     for k in 0..s.cap_pairs.min(MAX_PAIRS) {
         let side = if k == 0 { -CAP_SIDE } else { CAP_SIDE };
         let station = up(at(CAP_AHEAD, side), CAP_ALT + 1_000.0 * f64::from(k));
-        out.push(Spawn::Cap { jets: [station, station + p * WING - u * WING], heading: facing, station });
+        out.push(Spawn::Cap { jets: cap_pair(station, u), heading: facing, station });
     }
     for k in 0..s.based_pairs.min(MAX_PAIRS) {
         out.push(Spawn::Based { first: 2 * k, station: up(at(BASED_AHEAD, 0.0), CAP_ALT) });

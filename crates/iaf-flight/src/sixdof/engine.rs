@@ -101,6 +101,9 @@ pub struct EngineSpec {
     pub h_mil: f64,
     /// Thrust-specific fuel consumption at military and at maximum, lb/(lbf·h).
     pub tsfc: (f64, f64),
+    /// It has an afterburner; false: a dry engine (its maximum is its military), whose thrust above military follows
+    /// Table VI's military column, not the afterburner's (that rises with the ram far more).
+    pub afterburner: bool,
 }
 
 /// Table VI's sea-level static (Mach 0) military and maximum thrust, lbf.
@@ -121,6 +124,7 @@ impl EngineSpec {
             time_scale: idle_mil_s / FIG66_IDLE_MIL,
             h_mil: 160.0 * SLUG_FT2 * mil_scale,
             tsfc,
+            afterburner: max_lbf > mil_lbf,
         }
     }
 
@@ -134,6 +138,7 @@ impl EngineSpec {
             time_scale: 1.0,
             h_mil: 160.0 * SLUG_FT2,
             tsfc: TSFC_F100,
+            afterburner: true,
         }
     }
 }
@@ -179,6 +184,8 @@ impl Engine {
         let lbf = if self.power < 50.0 {
             let idle = table(&T_IDLE, mach, alt_ft) * spec.mil_scale;
             idle + (mil - idle) * self.power / 50.0
+        } else if !spec.afterburner {
+            mil
         } else {
             mil + (table(&T_MAX, mach, alt_ft) * spec.max_scale - mil) * (self.power - 50.0) / 50.0
         };

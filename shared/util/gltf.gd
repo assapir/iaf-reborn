@@ -357,6 +357,8 @@ const DETAILED := {
 	"f16_h.gltf": "res://shared/extra/models/f16/f16d.glb",
 	"f15_h.gltf": "models/f15/f15c.glb",
 	"mig29_h.gltf": MIG29_DIR + "mig29.glb",
+	# The Yak-130 (Modern IAF's, its own plane yak130): the MiG-29's model stands in until its own.
+	"yak130_h.gltf": MIG29_DIR + "mig29.glb",
 }
 ## The MiG-29's folder: its PNG textures are compressed at the parse, as the stores'.
 const MIG29_DIR := "res://shared/extra/models/mig29/"

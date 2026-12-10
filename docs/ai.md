@@ -2267,6 +2267,32 @@ mission places one; Scramble's pairs on alert use it (§23).
   `modern-iaf/tests/test_ai_far_landing.gd` (headless: a MiG-29A lands at Nevatim with the player parked there, then
   with the player at Tel Nof, 70 km off, and the view range cut to 10 km, so no terrain is loaded at Nevatim).
 
+### 18.5 The Yak-130 over Tehran
+
+2026-12-10 (the user, 10 Dec: "yes sure finish the campaign e2e"; modern-iaf/docs/campaign-plan.md §3, §9.4 item 2).
+Iran's Yak-130 is the second enemy fighter, added as the MiG-29A was (§18): type 1030 (ours) reaches
+`shared/extra/planes/yak130/airframe.json` through `airframe::id_for`; its record `modern-iaf/data/db/units/yak130.json`
+names its own model file, which the sim's own plane `yak130` (`iaf-sim own`) describes from the MiG-29's model until
+its own; its 6-DoF set is `sixdof::jets::yak130` (modern-iaf/docs/flight-model.md §9.23).
+
+- **No radar.** Its definition's radar has no reach (`radar` `km` 0): the Yak-130 carries none (the BRLS-130R is the
+  Yak-130M's). `ai_flights.gd enemy_flight` tells the flight (`IafAi.set_radar`, `Flight::set_radar`): its jets hold
+  nothing in a radar, lock nothing (the player's RWR stays quiet) and know a bogey by the ground's vector and their
+  pilots' eyes (`bfm::VISUAL_M`, 8 km); an R-73 is shot on sight (§18.1 "shot").
+- **Its weapons:** two R-73s, no gun (a pod no source shows on Iran's jets).
+- **On a campaign day.** A day whose target is in Tehran writes the record's area `patrol` into its mission
+  (`campaign.flights`); `compile_day` places the pair as Scramble's (`free_combat::cap_pair`: the wingman 700 m to the
+  right and behind), facing home, 5,500 m up over the city (inferred: clear of the Alborz to the north, Tochal 3,964
+  m, inside its 15 km orbit). `flight/range.gd` puts it in the air once the area's sites stand and the player's jet is
+  within 200 km of its station (inferred: beyond the network's 90 km commit, its fuel kept for the fight), through
+  `ai_flights.gd cap_pair` (Scramble's CAP, §23), on the area's first network when it has one. A kill counts as any
+  enemy jet's, in the combat log by its record (`unit_yak130`); the war's state keeps no enemy jets.
+- **On the scopes.** It never radiates, so the threat warning display has no symbol for it; the AWACS calls it as an
+  unnamed air target (`fctrl.rs`: no voice line names the type).
+- **Tests:** `cargo test -p iaf-ai --test intercept a_jet_without_a_radar` (no contact at 30 km, seen at 5 km);
+  `cargo test -p iaf-campaign --test campaign a_day_over_tehran`; `modern-iaf/tests/test_campaign_yak.gd` (headless:
+  the pair in the air over Tehran on its plane, 6-DoF and side, with its R-73s, on its CAP).
+
 ## 19. Modern IAF's moving ground vehicles (ours)
 
 The user, 22 November 2026, on the order of the last enemy jobs: "Ok follow your suggested order", which named

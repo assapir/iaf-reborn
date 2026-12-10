@@ -217,6 +217,68 @@ pub fn mig29a() -> Jet {
     }
 }
 
+/// The Ivchenko-Progress AI-222-25 (the Yak-130, two): 24.52 kN at take-off, no afterburner (Wikipedia, "Yakovlev
+/// Yak-130"; its own page gives 24.7 kN), so its maximum is its military; specific fuel consumption 0.66 kg/(kgf·h),
+/// the same in lb/(lbf·h) (Wikipedia, "Ivchenko-Progress AI-222"); idle → military 3.0 s, the F100's (inferred,
+/// open); the lapse with Mach and altitude TP-1538's F100 table's shape (inferred: no public AI-222 table), × the fit
+/// [`YAK130_THRUST_FIT`]. modern-iaf/docs/flight-model.md §9.23.
+pub fn ai222() -> EngineSpec {
+    let lbf = 24_520.0 / LBF * YAK130_THRUST_FIT;
+    EngineSpec::rated("AI-222-25", lbf, lbf, 3.0, (0.66, 0.66))
+}
+
+/// The AI-222-25's fit: on the F100's lapse and the F-16's drag the Yak-130 at its full rating climbed at 117 m/s at
+/// sea level and 300 kt against its published 65 m/s; × 0.7 gives 71 m/s (0.6: 57, 0.8: 86; `fit_yak130`,
+/// 2026-12-10), as the G550's [`BR710_FIT`]. Its static thrust is then 70 % of its rating (inferred: the lapse and the
+/// trainer's drag are not public).
+pub const YAK130_THRUST_FIT: f64 = 0.7;
+
+/// The Yak-130's α limit, deg: 35°, where a prototype flew in stabilised flight (it reached 41°; Flight International,
+/// 10 February 1999); as the control system's limit inferred (modern-iaf/docs/flight-model.md §9.23).
+pub const YAK130_ALPHA_MAX: f64 = 35.0;
+
+/// The Yak-130 (Iran's, an enemy jet: modern-iaf/docs/campaign-plan.md §3; flight-model.md §9.23): TP-1538's tables
+/// on its wing, 23.52 m² and 9.84 m (aspect ratio 4.1, so their induced drag re-referenced: [`Jet::high_aspect`]);
+/// empty 4,600 kg + 1,700 kg internal fuel; two AI-222-25s ([`ai222`]); +8 / −3 g (all Wikipedia); the α limit
+/// [`YAK130_ALPHA_MAX`]; TP-1538's roll (control system A: no public roll rate, open). Drawn with the MiG-29's model
+/// until its own (the sim's own plane `yak130`), so the gear is that model's, as [`mig29a`]'s, and its final approach
+/// α the MiG-29's 10° (inferred: no public figure; the gear's tail clearance is the drawn model's). The F-16's speed
+/// brake, nose-wheel steering and start sequence (inferred). The wave drag is fit to its Mach 0.93 at 20,000 ft
+/// (Wikipedia's 572 kt true, the Mach 0.93 at about that height: inferred; `fit_yak130`).
+pub fn yak130() -> Jet {
+    let (empty_lb, fuel_lb) = (4_600.0 / LB, 1_700.0 / LB);
+    let weight_lb = empty_lb + fuel_lb;
+    let (area_ft2, span_ft) = (23.52 / (FT * FT), 9.84 / FT);
+    Jet {
+        name: "Yak-130",
+        airframe: scaled(weight_lb, span_ft, area_ft2),
+        engine: ai222(),
+        engines: 2,
+        gear: gear(4.25 / FT, 2.65 / FT, 1.61, weight_lb),
+        nws_deg: 32.0,
+        fuel_lb,
+        // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
+        wave_drag: (YAK130_WAVE_DRAG, 0.0),
+        g_limits: (8.0, -3.0),
+        roll: None,
+        tef_deg: 20.0,
+        start: JFS,
+        epu: false,
+        speed_brake: F16_SPEED_BRAKE,
+        alpha_max: YAK130_ALPHA_MAX,
+        final_alpha: MIG29_FINAL_ALPHA,
+        nose_down: None,
+        limits: limits::YAK130,
+        high_aspect: true,
+        tail_strike: None,
+    }
+}
+
+/// The Yak-130's wave drag ΔCD at Mach 1.2 (`fit_yak130` in tests/sixdof.rs, 2026-12-10): 0.013 at its Mach 0.93.
+/// Without it the F-16's drag took it level to Mach 1.2 at 20,000 ft, so the ramp from Mach 0.9 stands in for the
+/// trainer's drag rise (inferred).
+pub const YAK130_WAVE_DRAG: f64 = 0.1349;
+
 /// The Rolls-Royce BR710 C4-11 (the G550, two): 15,385 lbf at take-off (Wikipedia, "Gulfstream G550"), on TP-1538's
 /// F100 table's lapse with Mach and altitude (no public BR710 table), × [`BR710_FIT`]; no afterburner, so its maximum
 /// is its military; TSFC 0.6414 lb/(lbf·h) (second-hand: the G550 model of lissys.uk's Piano-X; no published BR710
@@ -416,7 +478,7 @@ pub fn all() -> [Jet; 4] {
 
 /// The 6-DoF jet flying as the flight-model type `name` (`data_set::TYPES`): the F-16 as the Barak, the F-16I as the
 /// Sufa, the F-35I as the Adir, the F-15I (and an F-15 on the own data) as the Ra'am, the MiG-29A (an AI jet) as
-/// [`mig29a`].
+/// [`mig29a`], the Yak-130 as [`yak130`].
 pub fn by_type(name: &str) -> Option<Jet> {
     let [barak, sufa, adir, raam] = all();
     // (A type's model folder names it too, as the AI's pilots do: "f16" is the F-16; on that name alone the Barak's AI
@@ -429,6 +491,7 @@ pub fn by_type(name: &str) -> Option<Jet> {
         "F-15I" | "F-15" => Some(raam),
         "MIG-29A" => Some(mig29a()),
         "G550" => Some(g550()),
+        "YAK-130" => Some(yak130()),
         _ => None,
     }
 }

@@ -56,6 +56,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `f35i` | F-35I Adir | — | Jet list name, `flyable`, `sixdof`, cockpit, 3D cockpit, HUD, voice, radar, `ews`, gun, built-in FLIR, fly-by-wire, engine spool, goggles, stations, Arming art, and the 6-DoF, radar-signature, jammer, refuelling and course fields |
 | `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, `engines`, gun rounds, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |
 | `eitam` | Eitam (G550 CAEW), Modern IAF's AI airborne early warning aircraft (type 1021) | — | flight-model type, `sixdof`, `engines`, model, `rcs`, `flyable` false (docs/ai.md) |
+| `yak130` | Yak-130, Modern IAF's AI enemy jet (type 1030) | — | flight-model type, `sixdof`, `engines`, `radar` of no reach (none), `flyable` false (modern-iaf/docs/flight-model.md §9.23) |
 
 **How the game reads a definition**
 - `crates/iaf-flight/src/airframe.rs` builds the files into the crate (the `FILES` list) and resolves the bases.
@@ -70,6 +71,7 @@ the §1 type-code tables stay for the 1998 jets.
   - 1000 → `f35i` (the Extras "F-35I replaces" slot flies type 1000);
   - 1020 → `mig29a` (Modern IAF's AI MiG-29A; the 1998 MiG-29, 180, keeps its tables);
   - 1021 → `eitam` (Modern IAF's AI Eitam);
+  - 1030 → `yak130` (Modern IAF's AI Yak-130);
   - every other type → none: its tables decide.
 - Rust reads the struct's typed fields (`airframe::get(id)?.radar`). GDScript asks `Settings.airframe(type_code)`
   (through `IafAirframe`): a Dictionary of the struct, with only the fields the definition holds. Each reader takes
