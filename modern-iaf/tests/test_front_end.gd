@@ -987,7 +987,8 @@ func prefs(fe: Control) -> void:
 func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
-	var counts := {"graphics": 9, "sound": 5, "devices": 7, "general": 2}
+	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179).
+	var counts := {"graphics": 9, "sound": 5, "devices": 7, "general": 7}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)
 		check(n.text == str(counts[g]), "settings: %s counts %d (%s)" % [g, counts[g], n.text])
