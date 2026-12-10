@@ -6,13 +6,20 @@
 # radars off and the range switches each on as the jet comes within its search reach and a half (_switch_on): the
 # Tor's 10-minute duty cycle (docs/ai.md §15.1) then starts with the student's run, not with the take-off, so a pass
 # flown as briefed meets the site radiating and gets a launch (training.md §16.13). A campaign day's S-300 network
-# (`nets`: its search radar and post) stands with the sites and commands them all (air_defence.gd `spawn_net`).
+# (`nets`: its search radar and post) stands with the sites and commands them all (air_defence.gd `spawn_net`). A
+# launcher hunt's launchers (`tel`) are driven by Rust (IafTel, docs/ai.md §29): out of sight in the hide, out to the
+# launch point, the set-up, the launch (the missile's boost drawn with its flame and smoke) and back.
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
 const Convoys := preload("res://shared/ai/convoys.gd")
+const Gltf := preload("res://shared/util/gltf.gd")
 ## The range's entity ids: below the convoys' and the sites' counters' reach.
 const FIRST_ID := -10000
+## A launcher's missiles (inferred: the Emad's launcher reloads in its tunnel).
+const TEL_ROUNDS := 2
+## The Emad's diameter (m): its motor flame's size.
+const EMAD_D := 1.25
 
 var host: Node  # terrain_view.gd
 var spec := {}
@@ -24,6 +31,9 @@ var _next_ground := 0.0
 var _sites_due := false
 ## The placed sites' records still off, each waiting for the jet (_switch_on).
 var _off := []
+## The launchers' entities (each with its IafTel `tel`), and the runtime's time of their last step.
+var _tels := []
+var _tel_last := -1.0
 
 
 func _init(h: Node, range_spec: Dictionary, with_threats: bool) -> void:
@@ -42,12 +52,16 @@ func _process(_delta: float) -> void:
 		# ponytail: the far ground's finer heights load as the jet nears; every 5 s re-stands the few hulks on them.
 		_next_ground = float(host.runtime.now) + 5.0
 		for ent in placed.targets:
+			if ent.has("tel"):
+				continue  # on its own ground (_step_tels)
 			var g = host.mission_ground(ent.world)
 			if int(ent.state) < 3 and g != null:  # no ground loaded there: the last height stands
 				ent.world.z = float(g)
 				host.mission_entity_moved(ent)
 	if not _off.is_empty():
 		_switch_on()
+	if not _tels.is_empty():
+		_step_tels()
 
 
 ## Stands the range's targets and (with `threats`) its sites; placed's record.
@@ -62,6 +76,11 @@ func place() -> Dictionary:
 		var ent: Dictionary = Convoys.vehicle(host, String(t.unit), key, FIRST_ID - i, at, float(t.heading), side)
 		ent.name = String(t.name)
 		ent.cid = String(t.get("cid", ""))  # a campaign day's unit: its campaign id (campaign_day.gd)
+		if t.has("tel"):
+			ent.tel = IafTel.create(at, float(t.tel.out_s), TEL_ROUNDS, float(t.tel.toward))
+			host.runtime._set_visible(ent, false)  # in its hide: unseen and out of reach
+			ent.damageable = false
+			_tels.append(ent)
 		placed.targets.append(ent)
 	_sites_due = threats and not spec.get("sites", []).is_empty()
 	if _sites_due and _sites_grounded():
@@ -108,6 +127,54 @@ func _switch_on() -> void:
 		if reach_m <= 0.0 or Vector2(w.x, w.y).distance_to(Vector2(at.x, at.y)) <= reach_m:
 			rec.site.set_emcon("radiate")
 			_off.erase(rec)
+
+
+## Each launcher one step on the runtime's clock: placed, shown or hidden, its boost drawn.
+func _step_tels() -> void:
+	var now := float(host.runtime.now)
+	var dt := now - _tel_last if _tel_last >= 0.0 else 0.0
+	_tel_last = now
+	if host.frozen:
+		return
+	for ent in _tels:
+		var alive := int(ent.state) < 3
+		if not alive and not ent.has("tel_down"):
+			ent.tel_down = true  # hit fatally: the runtime's destruction takes it where it stands
+			ent.tel.down()
+		var d: Dictionary = ent.tel.step(now, dt, host.mission_ground)
+		_boost(ent, d.boost)
+		if not alive:
+			continue
+		if bool(ent.visible) != bool(d.shown):
+			host.runtime._set_visible(ent, d.shown)
+			ent.damageable = d.shown
+		ent.world = d.pos
+		ent.vel = d.vel
+		ent.heading = d.heading
+		host.mission_entity_moved(ent)
+		ent.node.rotation = Vector3(deg_to_rad(d.pitch), -deg_to_rad(d.heading), 0.0)
+
+
+## A launcher's missile in its boost (`b`: {pos, vel, age} or null): the Emad's model climbing, its flame and smoke
+## (trails.gd MISSILE) behind it; gone after the boost.
+func _boost(ent: Dictionary, b) -> void:
+	var node: Node3D = ent.get("boost_node")
+	if b == null:
+		if node != null:
+			node.queue_free()
+			ent.erase("boost_node")
+		return
+	if node == null:
+		var model = Gltf.model(Gltf.unit_path("EMAD"))
+		node = Gltf.instance(model) if model != null else Node3D.new()
+		host.add_child(node)
+		ent.boost_node = node
+	var v: Vector3 = b.vel
+	node.position = host.world_to_scene(b.pos)
+	if v.length() > 1.0:
+		node.rotation = Vector3(atan2(v.z, Vector2(v.x, v.y).length()), -atan2(v.x, v.y), 0.0)
+	if host.trails != null:
+		host.trails.emit(["tel", ent.key], node.position + node.basis.z * 8.0, host.trails.MISSILE, EMAD_D)
 
 
 ## The point [x, y] on the ground (world).

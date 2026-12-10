@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The launcher hunt on a campaign day (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §9.4 items 3–4, §17 phase 5):** a launcher group is hunted (ציד משגרים) by a
+  four-ship of the hunt squadrons (the F-16I: GBU-12s and the Litening pod); on its mission each launcher waits in its
+  tunnel, unseen and out of reach, drives out 4 km toward Israel from 30 minutes before the TOT, sets up, launches (the
+  boost's flame and smoke) and drives back (`flight/range.gd`, IafTel, [../../docs/ai.md](../../docs/ai.md) §29).
+  Checked by `crates/iaf-ai/src/launcher.rs`, `crates/iaf-campaign/tests/campaign.rs` and
+  `modern-iaf/tests/test_campaign_hunt.gd`. Not started: the erector raised on the TEL's model.
 - **The S-300's network on a campaign day (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §9.4 item 2, §17 phase 5):** a day against an area with a standing S-300 battery
   (Tehran, Isfahan) also places the battery's network: its 64N6E2 search radar and 54K6E2 command post beside it, over

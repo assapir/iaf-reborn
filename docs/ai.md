@@ -3120,6 +3120,34 @@ in the sky at once. `modern-iaf/tests/_prologue_peak.gd` (a dev helper, headless
 held at the station and prints the threats and missiles in the sky every 5 s and their peak; `PEAK_EDIT` tries other
 wave figures without a compile.
 
+## 29. Modern IAF's ballistic-missile launchers on a launcher hunt (ours)
+
+A campaign day's launcher hunt (../modern-iaf/docs/campaign-plan.md §9.4 items 3–4) places each launcher of the
+target's area as a TEL that comes out of hiding, fires and hides again. The behaviour is Rust
+(`crates/iaf-ai/src/launcher.rs`), gdext `IafTel`; the host is `modern-iaf/flight/range.gd`, which places each launcher
+of `sim.range.targets` with a `tel` as a mission entity (its campaign id for the day's results). Every figure is
+inferred unless it says otherwise.
+
+- **The hide.** The TEL waits in its missile base's tunnel: hidden and not damageable (an operator "spots a launcher
+  leaving a tunnel"[^mako-hunt]). A bomb on the tunnel's mouth does not reach it.
+- **The cycle.** At its `out_s` (the campaign writes the first 30 minutes before the TOT, the next 4 minutes apart: the first launch comes about 3 minutes before the TOT)
+  it drives across country to its launch point 4 km toward Israel (`launcher::PAD_M`), as a one-vehicle convoy (§19,
+  `convoy::TEL`: 80 km/h on roads, 20 km/h across country, the convoy's march share), sets up for 10 minutes, launches
+  one missile, stows for 5 minutes and drives back into the hide; it comes out again after 30 minutes while it has
+  rounds (two).
+- **The launch.** The missile's boost is drawn from the launcher: the Emad's model climbs, from straight up pitching
+  over to 45° toward its course, its motor flame and smoke behind it (`trails.gd` MISSILE), for 60 s, by then out of
+  sight. The arc over Iraq and the re-entry are not flown: the day's salvo is the resolver's
+  (../modern-iaf/docs/campaign-plan.md §7.2), and a launch seen does not add to it.
+- **Destroyed.** A TEL hit fatally stops where it is and fires no more; the day counts it lost by its campaign id
+  (`flight/campaign_day.gd` `live`).
+- **Tests.** `cargo test -p iaf-ai --lib launcher` (the cycle and its launch time, the boost's climb, a destroyed TEL);
+  `crates/iaf-campaign/tests/campaign.rs` `a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot`;
+  `modern-iaf/tests/test_campaign_hunt.gd` (the hunt's mission flown: hidden, out, the boost drawn, a TEL lost).
+
+[^mako-hunt]: Mako, ""ציד המשגרים" באיראן, המשמעות בירי לישראל - והספק", through a search engine's summary,
+    https://www.mako.co.il/pzm-soldiers/Article-1cad7f91d07dc91026.htm
+
 ## UNCERTAIN
 Open questions in this document:
 - The RWR field names behind conditions 19, 26, 27, 38, 39 (§13.2); what else writes brain+0x7c.

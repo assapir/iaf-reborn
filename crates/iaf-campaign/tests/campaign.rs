@@ -118,7 +118,7 @@ fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
         s.plan(r, "f16i");
         let ato = s.ato.clone().unwrap();
         let caps: Vec<_> = ato.packages.iter().filter(|p| p.task == "cap").collect();
-        let strikes = ato.packages.iter().filter(|p| p.task == "strike" || p.task == "sead").count();
+        let strikes = ato.packages.iter().filter(|p| matches!(p.task.as_str(), "strike" | "sead" | "hunt")).count();
         if !ato.defensive {
             ordinary += 1;
             assert_eq!(caps.len(), 1, "an ordinary day: one CAP of pairs");
@@ -218,4 +218,48 @@ fn an_s300_area_has_its_network_with_its_battery() {
         }
     }
     assert!(seen > 0, "a day against an S-300 area");
+}
+
+#[test]
+fn a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot() {
+    let r = record("epic_fury").unwrap();
+    let mut seen = 0;
+    for seed in 0..4 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let ato = s.ato.clone().unwrap();
+            for p in &ato.packages {
+                let launchers = r.groups.iter().any(|g| g.id == p.group && g.set == "launchers");
+                assert_eq!(launchers, p.task == "hunt", "a launcher group, and only one, is hunted: {}", p.group);
+            }
+            let fl = ato.flights();
+            for i in 0..fl.len() {
+                if fl[i].1.task != "hunt" || refusal(r, &s, i).is_some() {
+                    continue;
+                }
+                s.pick(r, i).unwrap();
+                let m = s.mission(r).expect("a hunt flight's mission");
+                assert_eq!(m["start"]["task"], "strike");
+                assert_eq!(m["loadout"]["5"], "litening", "the hunt's pod");
+                let tels: Vec<_> =
+                    m["campaign"]["targets"].as_array().unwrap().iter().filter(|u| u["tel"].is_object()).collect();
+                assert!(!tels.is_empty(), "its launchers drive: {}", m["campaign"]);
+                // The first leaves its hide 30 minutes before the TOT, of the mission's clock (its start the taxi).
+                let tot = ato.packages[fl[i].0].tot_min.unwrap();
+                let start = fl[i].1.takeoff_min - r.rules.taxi_min;
+                assert_eq!(
+                    tels[0]["tel"]["out_s"].as_f64().unwrap(),
+                    (f64::from(tot - start) * 60.0 - 1800.0).max(0.0)
+                );
+                // Their missiles fly west, to Israel.
+                let to = tels[0]["tel"]["toward"].as_f64().unwrap();
+                assert!((225.0..300.0).contains(&to), "{to}");
+                seen += 1;
+            }
+            s.resolve(r, None);
+        }
+    }
+    assert!(seen > 0, "a hunt flight the player can fly");
 }

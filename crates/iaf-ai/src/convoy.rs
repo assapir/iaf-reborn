@@ -26,7 +26,10 @@ pub struct Spec {
 pub const T72: Spec = Spec { id: "target_t72", road_kmh: 60.0, cross_kmh: 35.0, length_m: 6.86 };
 /// The Ural-4320: 82 km/h on roads (its V8, Wikipedia, "Ural-4320"); 30 km/h across country (inferred); 7.37 m long.
 pub const URAL: Spec = Spec { id: "target_ural", road_kmh: 82.0, cross_kmh: 30.0, length_m: 7.37 };
-pub const SPECS: [&Spec; 2] = [&T72, &URAL];
+/// The Emad's launcher (`target_tel`, campaign-plan.md §16.10): a tractor and semi-trailer as the Ural on the road;
+/// across country 20 km/h, the long trailer slow off the road (inferred); 21.5 m long (the unit record's).
+pub const TEL: Spec = Spec { id: "target_tel", road_kmh: 80.0, cross_kmh: 20.0, length_m: 21.5 };
+pub const SPECS: [&Spec; 3] = [&T72, &URAL, &TEL];
 
 /// The type of a unit record id.
 pub fn spec(id: &str) -> Option<&'static Spec> {

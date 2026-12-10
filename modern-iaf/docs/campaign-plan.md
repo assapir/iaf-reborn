@@ -154,6 +154,7 @@ translate"). One thing has one term in this whole plan.
 | strike wave | גל תקיפות | the IDF Spokesperson's headlines, second-hand from a search engine's quote[^inn-wave] |
 | campaign day | יום (יום 4) | plain Hebrew; the IAF's own term is open |
 | launcher (a ballistic missile's) | משגר | plain Hebrew; the IAF's own term is open |
+| launcher hunt (a task) | ציד משגרים | the press: ""ציד המשגרים" באיראן"[^mako-hunt]; the game (`cmp_task_hunt`) |
 | aircrew | צוותי אוויר | the press: "צוותי האוויר"[^n12-telnof] |
 | day by day / real time (a campaign's type) | יום אחר יום / זמן אמת | plain Hebrew |
 | missing (a crew) | נעדרים | plain Hebrew |
@@ -529,13 +530,17 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    and command post beside the battery, inferred; built 10 December 2026); the convoys and the enemy flights are not
    placed by a mission.
 3. **Flight tasks:** a flight's task is one of training, CAP, strike or escort (`flights.rs` `TASKS`). Missing:
-   - suppression of air defences;
-   - the launcher hunt in a kill box;
+   - suppression of air defences and the launcher hunt in a kill box: a campaign's tasks (`sead`, `hunt`), each
+     flown as a strike flight (the mission's `start.task`); a launcher group is hunted by the squadrons with the
+     `hunt` task, laser bombs and the targeting pod aboard (built 10 December 2026);
    - the tanker and the AWACS orbit stay a mission's support, not a flight's task: only the player's four-ship flies
      live (§17 phase 6), and a day's mission places the tanker on its route and the AWACS on its station;
    - CAP against drones over Israel: built for a defensive day's station four-ship (10 December 2026, §14).
-4. **Launchers:** the TEL's record and model are built (§16.10); its behaviour (hide, set-up, launch, move) and the
-   launch sites are missing.
+4. **Launchers:** the TEL's record and model are built (§16.10); its behaviour on a day's mission (built 10 December
+   2026, [../../docs/ai.md](../../docs/ai.md) §29): hidden in its missile base's tunnel (unseen and out of reach), out
+   across country to a launch point 4 km toward Israel, the set-up, the launch (the boost's flame and smoke) and back,
+   from 30 minutes before the TOT, one after another (the first launch about the TOT); a launch seen does not add to the day's salvo (the resolver's
+   numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing).
 5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them. The
    command posts and plants are drawn (§16.10) but take damage as any unit.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
@@ -1733,6 +1738,8 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://breakingdefense.com/2026/02/israel-says-it-struck-more-than-500-targets-in-iran-with-200-warplanes/
 [^jns-700]: JNS, "IAF carries out 700-plus missions after 'clearing the way to Tehran'", 2 March 2026,
     https://www.jns.org/israel-news/iaf-carries-out-700-plus-missions-after-clearing-the-way-to-tehran
+[^mako-hunt]: Mako, ""ציד המשגרים" באיראן, המשמעות בירי לישראל - והספק" (an operator "spots a launcher leaving
+    a tunnel"), through a search engine's summary, https://www.mako.co.il/pzm-soldiers/Article-1cad7f91d07dc91026.htm
 [^jns-hunt]: I. Ilnai, JNS, "Inside the Israeli Air Force's hunt for Iran's launchers", 3 April 2026,
     https://www.jns.org/feature/inside-the-israeli-air-forces-hunt-for-irans-launchers
 [^jns-totals]: JNS, "IDF conducted 10,800 strikes, dropped 18,000 munitions during Roaring Lion", 10 April 2026,

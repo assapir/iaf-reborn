@@ -16,7 +16,8 @@ pub const DAY: &str = "campaign_day";
 /// The day's readable mission `m` (`State::mission`) made flyable: its start's field elevation and runway from its
 /// base's file (`data/airbases`), its tanker's track in the engine's frame; and compiled with the missions' compiler
 /// (`sim::compile_mission`; `data` the readable data folder, `terrain` the converted theatre for the start's ground)
-/// with the units its flight places (`sim.range`, placed by `flight/range.gd`, each with its campaign id `cid`) and
+/// with the units its flight places (`sim.range`, placed by `flight/range.gd`, each with its campaign id `cid`, a
+/// launcher with its `tel`) and
 /// the day (`sim.campaign`). (readable, compiled).
 pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<(Value, Value)> {
     let db = sim::Db::read(data)?;
@@ -50,7 +51,13 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
             .flatten()
             .map(|u| {
                 let (at, heading) = grid(u, u["heading"].as_f64().unwrap_or(0.0));
-                json!({what: u[what], "name": u["name"], "cid": u["id"], "at": at, "heading": heading})
+                let mut p = json!({what: u[what], "name": u["name"], "cid": u["id"], "at": at, "heading": heading});
+                if u["tel"].is_object() {
+                    // A launcher of the hunt (docs/ai.md §29): its missiles' course in the engine's frame.
+                    let toward = grid(u, u["tel"]["toward"].as_f64().unwrap_or(0.0)).1;
+                    p["tel"] = json!({"out_s": u["tel"]["out_s"], "toward": toward});
+                }
+                p
             })
             .collect()
     };

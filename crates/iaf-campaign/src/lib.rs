@@ -485,10 +485,10 @@ pub fn refusal(r: &Record, s: &State, i: usize) -> Option<&'static str> {
     if !sq.player || f.count != 4 {
         return Some("cmp_refuse_flight");
     }
-    if !matches!(f.task.as_str(), "strike" | "sead" | "cap")
+    if !matches!(f.task.as_str(), "strike" | "sead" | "hunt" | "cap")
         || (f.task == "cap" && station(r, &ato.packages[pi].label).is_none())
     {
-        // A day's mission is written for a strike flight and a CAP station's four-ship (§9.3, §14).
+        // A day's mission is written for a strike, SEAD or hunt flight and a CAP station's four-ship (§9.3, §14).
         return Some("cmp_refuse_task");
     }
     if s.ready(r, &f.squadron).0 < f.count {
@@ -641,6 +641,8 @@ impl State {
         };
         let strikers = by_task("strike");
         let sead = by_task("sead");
+        // A launcher group is hunted in its kill box (§9.4 items 3-4) by the squadrons with the hunt task.
+        let hunters = by_task("hunt");
         let mut packages = vec![];
         for (k, g) in objectives.iter().enumerate() {
             let tot = ru.first_tot_min + ru.wave_min * k as u32 + ru.sead_lead_min;
@@ -665,11 +667,18 @@ impl State {
             // The objective: a four-ship of the first strike squadron with a second element, alternately another
             // squadron's four-ship and a stealth pair (inferred).
             let tg: Vec<String> = g.targets.iter().filter(|t| self.standing(t)).map(|t| t.id.clone()).collect();
-            let lead = strikers[0];
-            let mut fl = vec![flight(lead, 4, "strike", takeoff(lead, at, tot), vec![])];
-            let second = if k % 2 == 0 { strikers.get(1).map(|s| (*s, 4)) } else { sead.first().map(|s| (*s, 2)) };
+            let hunt = g.set == "launchers" && !hunters.is_empty();
+            let (task, lead) = if hunt { ("hunt", hunters[0]) } else { ("strike", strikers[0]) };
+            let mut fl = vec![flight(lead, 4, task, takeoff(lead, at, tot), vec![])];
+            let second = if hunt {
+                hunters.get(1).map(|s| (*s, 4))
+            } else if k % 2 == 0 {
+                strikers.get(1).map(|s| (*s, 4))
+            } else {
+                sead.first().map(|s| (*s, 2))
+            };
             if let Some((sq, n)) = second {
-                fl.push(flight(sq, n, "strike", takeoff(sq, at, tot), vec![]));
+                fl.push(flight(sq, n, task, takeoff(sq, at, tot), vec![]));
             }
             for (i, t) in tg.iter().enumerate() {
                 let n = fl.len();
@@ -679,7 +688,7 @@ impl State {
             let label = if g.set == "air_defence" { area.name.clone() } else { g.label.clone() };
             let base = r.bases.get(&lead.base).map_or(at, |b| (b[0], b[1]));
             packages.push(Package {
-                task: if g.set == "air_defence" { "sead" } else { "strike" }.into(),
+                task: if g.set == "air_defence" { "sead" } else { task }.into(),
                 group: g.id.clone(),
                 label,
                 tot_min: Some(tot),
@@ -714,7 +723,10 @@ impl State {
             p.tanker = tanker.is_some() && p.route_km > ru.tanker_km;
         }
         if let Some(t) = tanker {
-            let at = packages.iter().position(|p| p.task == "strike").map_or(packages.len(), |i| i + 1);
+            let at = packages
+                .iter()
+                .position(|p| matches!(p.task.as_str(), "strike" | "hunt"))
+                .map_or(packages.len(), |i| i + 1);
             packages.insert(at, t);
         }
         // CAP over Israel against the drones, every day (§14): a pair at a time; on a defensive day each station a
@@ -813,7 +825,7 @@ impl State {
     fn fly_package(&mut self, r: &Record, ato: &Ato, pi: usize, live: Option<&Live>, d: &mut Day) {
         let ru = &r.rules;
         let p = &ato.packages[pi];
-        if !matches!(p.task.as_str(), "strike" | "sead") {
+        if !matches!(p.task.as_str(), "strike" | "sead" | "hunt") {
             return;
         }
         let (nums, start) = (ato.numbers(), ato.starts()[pi]);
@@ -1133,6 +1145,12 @@ impl State {
         let aim = t0.at();
         let base = r.bases.get(&f.base).map(|b| (b[0], b[1]))?;
         let (mut targets, mut sites) = (vec![], vec![]);
+        let start_min = f.takeoff_min.saturating_sub(ru.taxi_min);
+        let tot = p.tot_min.unwrap_or(f.takeoff_min);
+        // The launchers (§9.4 item 4, docs/ai.md §29) come out of their hides one after another from TEL_OUT_S before
+        // the TOT (s of the mission's clock), each with its missiles' course to Israel.
+        let mut tels = 0.0;
+        let tel_out = |k: f64| (f64::from(tot.saturating_sub(start_min)) * 60.0 - TEL_OUT_S + TEL_EACH_S * k).max(0.0);
         for g in r.groups.iter().filter(|g| g.area == g0.area) {
             for t in &g.targets {
                 let left = world.targets.get(&t.id).map_or(0, |x| x.left);
@@ -1143,6 +1161,10 @@ impl State {
                     let lon = lon + off / (111_320.0 * lat.to_radians().cos());
                     let name = if left > 1 { format!("{} {}", t.name.en, k + 1) } else { t.name.en.clone() };
                     let mut u = json!({"id": t.id, "name": name, "lat": lat, "lon": lon, "heading": 0.0});
+                    if t.mobile && t.kind == "launchers" {
+                        u["tel"] = json!({"out_s": tel_out(tels), "toward": bearing((lat, lon), r.home().into())});
+                        tels += 1.0;
+                    }
                     if t.kind == "site" {
                         u["kind"] = json!(t.unit);
                         sites.push(u);
@@ -1185,8 +1207,6 @@ impl State {
         let mut home = wp(base, 1500.0);
         home["land"] = json!(true);
         route.push(home);
-        let start_min = f.takeoff_min.saturating_sub(ru.taxi_min);
-        let tot = p.tot_min.unwrap_or(f.takeoff_min);
         let weather = match ato.weather.as_str() {
             "clear" => "clear",
             _ => "light",
@@ -1198,20 +1218,24 @@ impl State {
         };
         let (en_t, he_t) = (names(|t| &t.en).join("; "), names(|t| &t.he).join("; "));
         let hm = |m: u32| format!("{:02}:{:02}", m / 60, m % 60);
+        // A hunt, or a strike on a launcher group (an ATO saved before the hunt task): the launchers drive.
+        let hunt = f.task == "hunt" || g0.set == "launchers";
         let mut purpose_en = format!(
-            "Day {}: lead {} 1, four {}s, against {}: {}. TOT {}.",
+            "Day {}: lead {} 1, four {}s, {} {}: {}. TOT {}.",
             self.day,
             cs.en,
             f.code,
+            if hunt { "on a launcher hunt at" } else { "against" },
             p.label.en,
             en_t,
             hm(tot)
         );
         let mut purpose_he = format!(
-            "יום {}: הובלת {} 1, רביעיית {}, לתקיפה ב{}: {}. זמ\"מ {}.",
+            "יום {}: הובלת {} 1, רביעיית {}, {}{}: {}. זמ\"מ {}.",
             self.day,
             cs.he,
             f.code,
+            if hunt { "לציד משגרים ב" } else { "לתקיפה ב" },
             p.label.he,
             he_t,
             hm(tot)
@@ -1233,9 +1257,28 @@ impl State {
         } else {
             format!("מטוס התדלוק מעל {}, ", r.tanker_area.he)
         };
+        let (aim_en, aim_he) = if hunt {
+            (
+                format!(
+                    "The launchers hide in their tunnels by the target steerpoint and come out to fire from about \
+                     {} minutes before the TOT: find them in the open with the targeting pod and strike them there.",
+                    TEL_OUT_S as u32 / 60
+                ),
+                format!(
+                    "המשגרים מסתתרים במנהרות ליד נקודת הציון של המטרה ויוצאים לשגר מכ-{} דקות לפני זמ\"מ: יש לאתר \
+                     אותם בשטח הפתוח בפוד הייעוד ולתקוף אותם שם.",
+                    TEL_OUT_S as u32 / 60
+                ),
+            )
+        } else {
+            (
+                "The GPS bombs aim at the target steerpoint.".to_string(),
+                "פצצות ה-GPS מכוונות לנקודת הציון של המטרה.".to_string(),
+            )
+        };
         let how_en = format!(
             "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. The route: {}the push \
-             point {} km short of the target, the target steerpoint, home. The GPS bombs aim at the target steerpoint. \
+             point {} km short of the target, the target steerpoint, home. {aim_en} \
              The flight counts once you land and stop, or are lost; leaving it before then, the day stays open.",
             hm(f.takeoff_min),
             via_en,
@@ -1243,13 +1286,14 @@ impl State {
         );
         let how_he = format!(
             "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. המסלול: {}נקודת היציאה {} ק\"מ לפני המטרה, \
-             נקודת הציון של המטרה, חזרה הביתה. פצצות ה-GPS מכוונות לנקודת הציון של המטרה. הטיסה נספרת בנחיתה ועצירה, \
+             נקודת הציון של המטרה, חזרה הביתה. {aim_he} הטיסה נספרת בנחיתה ועצירה, \
              או באבדן המטוס; יציאה לפני כן משאירה את היום פתוח.",
             hm(f.takeoff_min),
             via_he,
             ru.push_km
         );
-        let task = if f.task == "sead" { "strike" } else { f.task.as_str() };
+        // The mission's start task (data-formats.md §5): a SEAD or hunt flight is a strike flight in the air.
+        let task = if matches!(f.task.as_str(), "sead" | "hunt") { "strike" } else { f.task.as_str() };
         let src = "campaign";
         Some(json!({
             "id": "campaign_day",
@@ -1452,6 +1496,11 @@ pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
 /// A network's search radar this far north of its S-300 battery, its post 1 km beyond and east (m; inferred, as free
 /// combat's layout: iaf_ai::free_combat NET_SIDE).
 const NET_NORTH_M: f64 = 3_000.0;
+/// The first launcher leaves its hide this long before the TOT, the next ones this long apart (s): with the drive and
+/// the set-up (docs/ai.md §29: about 1,030 s across country, then 600 s) the first launch comes about 3 minutes
+/// before the TOT and the next ones every 4 minutes after it, in the flight's time over the kill box (inferred).
+const TEL_OUT_S: f64 = 1800.0;
+const TEL_EACH_S: f64 = 240.0;
 
 /// The menu id of the day's generated mission (`State::mission`; ours from 2000, data-formats.md §5).
 pub const CAMPAIGN_MENU_ID: u32 = 2190;

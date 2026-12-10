@@ -69,7 +69,8 @@
    "jets": 24,
    "crews": 28,
    "tasks": [
-    "strike"
+    "strike",
+    "hunt"
    ],
    "player": true
   },
@@ -81,7 +82,8 @@
    "jets": 24,
    "crews": 28,
    "tasks": [
-    "strike"
+    "strike",
+    "hunt"
    ],
    "player": false
   },
@@ -160,6 +162,34 @@
    ],
    [
     "AIM-120C",
+    2
+   ]
+  ],
+  "hunt.f16i": [
+   [
+    "GBU-12",
+    2
+   ],
+   [
+    "Python 5",
+    2
+   ],
+   [
+    "tank",
+    2
+   ]
+  ],
+  "hunt.f15i": [
+   [
+    "GBU-39",
+    8
+   ],
+   [
+    "AIM-9X",
+    2
+   ],
+   [
+    "tank",
     2
    ]
   ],
@@ -977,13 +1007,13 @@
   "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
   "areas": "the city centres: a package's area and the results map's point; each target stands at its own place (`lat`, `lon`)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
-  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock",
+  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3)",
   "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
-  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists",
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or small-diameter bombs (the F-15I) for launchers in the open (inferred)",
   "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)"
  },
@@ -1013,6 +1043,15 @@
    "8": "gbu-31",
    "5": "aim-120",
    "7": "aim-120"
+  },
+  "hunt.f16i": {
+   "3": "gbu-12",
+   "7": "gbu-12",
+   "4": "tank-370",
+   "6": "tank-370",
+   "5": "litening",
+   "1": "python-5",
+   "9": "python-5"
   },
   "sead.f35i": {
    "4": "gbu-31",

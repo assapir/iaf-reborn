@@ -9,6 +9,7 @@
 //! `IafTargetDrone`: a target drone's decisions (`iaf_ai::target`, §21) for `shared/ai/ai_flights.gd`.
 //! `IafFreeCombat`: Scramble's roll, refusal, layout, air start and AWACS task call (`iaf_ai::free_combat`, §23).
 //! `IafAggressor`: the training round against an aggressor with simulated shots (`iaf_ai::aggressor`, §26).
+//! `IafTel`: a ballistic-missile launcher on a launcher hunt (`iaf_ai::launcher`, §29).
 
 use godot::prelude::*;
 use iaf_ai::aggressor::{self, Round, SetUp, Side};
@@ -17,6 +18,7 @@ use iaf_ai::convoy::{self, Convoy, Route};
 use iaf_ai::drone::{self, SHAHED_136, Salvo};
 use iaf_ai::fighter;
 use iaf_ai::free_combat;
+use iaf_ai::launcher;
 use iaf_ai::net::{self, Gci, Member, Net};
 use iaf_ai::site::{self, Emcon, Kind, Site, Target};
 use iaf_ai::strike::{self, Pylon};
@@ -1224,6 +1226,50 @@ impl IafConvoy {
                 .to_variant()
             })
             .collect()
+    }
+}
+
+/// `IafTel`: a ballistic-missile launcher on a launcher hunt (`iaf_ai::launcher`, docs/ai.md §29) for
+/// `modern-iaf/flight/range.gd`.
+#[derive(GodotClass)]
+#[class(no_init, base = RefCounted)]
+pub struct IafTel {
+    tel: launcher::Tel,
+}
+
+#[godot_api]
+impl IafTel {
+    /// A TEL hidden at `hide` (world; z ignored) that comes out at `out_s` (s, the runtime's clock) to its launch point
+    /// toward `toward` (degrees from north, its missiles' course), with `rounds`.
+    #[func]
+    fn create(hide: Vector3, out_s: f64, rounds: i64, toward: f64) -> Gd<Self> {
+        let h = [f64::from(hide.x), f64::from(hide.y)];
+        let tel = launcher::Tel::new(h, launcher::pad(h, toward), out_s, rounds.max(0) as u32, toward);
+        Gd::from_object(Self { tel })
+    }
+
+    /// The game destroyed it: it stays where it is.
+    #[func]
+    fn down(&mut self) {
+        self.tel.down();
+    }
+
+    /// Advances `dt` s at `now` on the terrain `ground` (Callable(Vector3) -> float or null): {stage (hidden, out,
+    /// set_up, stow, back, down), shown, fired (this step), pos, vel (world), heading, pitch (degrees), rounds, boost
+    /// (its missile's boost: {pos, vel, age}, or null)}.
+    #[func]
+    fn step(&mut self, now: f64, dt: f64, ground: Callable) -> VarDictionary {
+        let ground = terrain(Some(ground));
+        let fired = self.tel.step(now, dt.max(0.0), &ground);
+        let t = &self.tel;
+        let boost = t.boost.map_or(Variant::nil(), |b| {
+            vdict! {"pos" => vector3(b.pos), "vel" => vector3(b.vel), "age" => b.age}.to_variant()
+        });
+        vdict! {
+            "stage" => t.stage.name(), "shown" => t.shown(), "fired" => fired, "pos" => vector3(t.pos),
+            "vel" => vector3(t.vel), "heading" => t.heading, "pitch" => t.pitch, "rounds" => i64::from(t.rounds),
+            "boost" => &boost,
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 # A campaign day's flight (modern-iaf/docs/campaign-plan.md §7.3, §7.4, §9.3), headless, on a new pilot log: Epic
-# Fury's day 1 (its air defences already down, so the day strikes launchers) planned and its picked flight's mission
+# Fury's day 1 (its air defences already down, so the day hunts launchers) planned and its picked flight's mission
 # written and compiled (IafCampaign.mission); flown (Fly.prepare of the day's menu id): the player's four-ship at its
 # base, the target's area placed with each unit's campaign id (range.gd) and the day's end node (campaign_day.gd);
 # the flight not ended writes nothing; a target's unit destroyed in the air and the flight ended: the war has it
@@ -37,7 +37,7 @@ func run() -> void:
 	check(path != "" and FileAccess.file_exists(s.campaign_dir().path_join("campaign_day.sim.json")), "written")
 	var m: Dictionary = s.load_json(path)
 	check(m.get("route", []).any(func(p): return p.get("target", false)), "its target steerpoint")
-	check(m.get("loadout", {}).values().has("gbu-31"), "its strike load")
+	check(m.get("loadout", {}).values().has("gbu-12"), "its hunt load: the laser bombs")
 	var units: Array = m.get("campaign", {}).get("targets", [])
 	check(not units.is_empty(), "the target's units in the mission")
 	var before: Dictionary = JSON.parse_string(IafCampaign.state(db, pilot, CID))
