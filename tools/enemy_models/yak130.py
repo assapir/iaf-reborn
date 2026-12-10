@@ -1,6 +1,6 @@
 # The Yak-130 in the Islamic Republic of Iran Air Force's paint (modern-iaf/docs/campaign-plan.md §16.2, §16.11) as
-# our own low-poly model: true size (11.49 m long, 4.76 m high, the wing 9.72 m across and the wingtip stations
-# 9.84 m), its parts lofted and placed after photographs looked at only (Wikimedia Commons: the RIAT 2012 side view
+# our own low-poly model: true size (11.48 m long to the fin's tip, the wing 9.72 m across and the wingtip stations
+# 9.84 m; 4.56 m high, read off the RIAT side view: published 4.76 m), its parts lofted and placed after photographs looked at only (Wikimedia Commons: the RIAT 2012 side view
 # and the MAKS views; the IRIAF's own of 7-9701 on the apron and in the hangar, 2023, and of an armed one in flight,
 # 2024): the long drooped nose with its dark radome, the stepped tandem canopy, the long leading-edge extensions over
 # the two engine nacelles with their intakes under them, the shoulder wing swept 31° with three pylons a side and the
@@ -15,7 +15,8 @@
 # its translation alone, its origin on its hinge, its `<part>1/2` helpers on the hinge line (the axis runs from the
 # helper nearer the origin to the farther one). The gear swings forward (inferred: no source states it) with the
 # angles a new type code gets (LdgL +g, LdgR -g, LdgF -g, model_pose.rs part_pose): the helpers are placed for that.
-# The wells are painted dark; LdgDrUp's shut doors cover them with the gear up, LdgDr's open doors hang beside them.
+# The wells are painted dark; LdgDrUp's shut doors cover them with the gear up, LdgDr's open nose doors hang beside its
+# leg.
 #
 # Built like tools/enemy_models/targets.py's models (its Kit, its glb clean-up): the parts are unwrapped onto one
 # 2,048 px atlas, Cycles bakes each texel's place, normal and part into it, the paint is drawn from those (numpy) and
@@ -36,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from targets import SRC, Kit, _bare_jpegs, _img_pixels, _select, flat, tris  # noqa: E402
 
-LENGTH = 11.49  # nose to the tailplane's tips (Wikipedia; the MAKS 2009 board)
+LENGTH = 11.49  # published (Wikipedia; the MAKS 2009 board): drawn 11.48 m to the fin's tip, the tailplanes 11.35 m
 SPAN = 9.72  # the wing (the MAKS 2009 board)
 TIPS = 9.84  # over the wingtip stations (Wikipedia; inferred: the 0.12 m is the stations')
 HEIGHT = 4.56  # the fin's top over the ground, read off the RIAT 2012 side view (published: 4.76)
@@ -166,8 +167,8 @@ def panel(kit, root, tip, f0, f1, src, up=(0, 0, 1), t=(0.09, 0.08)):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The airframe (s, h, x in metres; read off the RIAT 2012 side view at 107 px a metre and the MAKS views; inferred
-# where they do not show it).
+# The airframe (s, h, x in metres): s read off the Bangladesh Air Force side view at 100.6 px a metre, h off the RIAT
+# 2012 one at 102.4 (the other is banked); the MAKS views for the rest; inferred where they do not show it.
 
 # (s, h middle, half-width, half-height, squareness)
 FUSELAGE = [  # (s, top h, bottom h, half-width, squareness)
@@ -447,17 +448,15 @@ def build():
         x, s, h = MAIN_PIVOT
         piv = P(k * x, s, h)
         m.part("Ldg" + side, kit, piv, OTHER)
-        # LdgL: +X (+g about it swings forward); LdgR: -X (-g about -X is +g about +X)
-        m.hinge("Ldg" + side, P(-k * 0.2, s, h), P(k * 0.8, s, h))
+        # LdgL: +X (+g about it swings forward); LdgR: -X (-g about -X is +g about +X): nearer the origin on its own
+        # side, farther on the other
+        m.hinge("Ldg" + side, P(k * 0.2, s, h), P(-k * 0.8, s, h))
     # the doors: open (gear down or moving) and shut (gear up)
     kit = Kit()
     w, s0, s1 = NOSE_WELL
+    # the nose leg's two small side doors (the PAS 2013 photographs); the main legs carry their own door
     for k in (-1, 1):
-        kit.box(P(k * w - 0.01, s1, 0.42), P(k * w + 0.01, s0, 0.77), "skin")
-    for k in (-1, 1):
-        x0, x1, s0m, s1m = MAIN_WELL
-        xi = k * (x0 + 0.04)
-        kit.box(P(xi - 0.01, s1m - 0.05, 0.45), P(xi + 0.01, s0m + 0.05, 0.86), "skin")
+        kit.box(P(k * w - 0.01, 2.9, 0.56), P(k * w + 0.01, 2.45, 0.76), "skin")
     m.part("LdgDr", kit, Vector((0, 0, 0)), OTHER)
     kit = Kit()
     kit.box(P(-w, s1, 0.745), P(w, s0, 0.755), "skin")
@@ -627,14 +626,14 @@ def livery(maps):
     col[stab & up & (d > 1.95)] = ORANGE
     col[stab & up & (d > 1.40) & (d < 1.70)] = GREEN
 
-    # the fin: the dark cap, orange over a white line over green, a white foot
+    # the fin: the dark cap, orange along the leading edge over a white line over green, a white foot
     fin = skin & (grp == FIN)
     (a, b), (c, d) = FIN_ROOT, FIN_TIP
     hn = (h - (a[1] + b[1]) / 2) / ((c[1] + d[1]) / 2 - (a[1] + b[1]) / 2)
     le = a[0] + hn * (c[0] - a[0])
     te = b[0] + hn * (d[0] - b[0])
     cn = (s - le) / np.maximum(te - le, 0.1)
-    b = 0.66 - 0.48 * cn
+    b = 0.18 + 0.48 * cn  # the white line: low at the leading edge, high at the trailing edge
     col[fin & (hn > b + 0.035)] = ORANGE
     col[fin & (hn < b - 0.035) & (hn > 0.12)] = GREEN
     col[fin & (h > c[1] + (s - c[0]) / (d[0] - c[0]) * (d[1] - c[1]) - 0.28)] = CAP  # along the tip
@@ -648,7 +647,7 @@ def livery(maps):
         stamp(col, fus & (np.abs(nx) > 0.45), u, v, mk, box)
     # the roundel on the tail's sides, the flag on the fin
     stamp(col, fus & (np.abs(nx) > 0.4), (s - 8.6) / 0.40 + 0.5, (h - 1.47) / 0.40 + 0.5, mk, M_ROUNDEL)
-    fs, fh = 9.75, 2.75
+    fs, fh = 9.95, 2.58  # on the green, aft
     stamp(col, fin & (np.abs(nx) > 0.5), (side * (fs - s)) / 0.62 + 0.5, (h - fh) / 0.354 + 0.5, mk, M_FLAG)
     occl = ao[..., :1]
     return col * (0.3 + 0.7 * occl)

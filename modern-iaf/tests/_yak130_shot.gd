@@ -1,9 +1,9 @@
 # Dev helper (not run by tools/test.sh): pictures of the Yak-130 model (modern-iaf/docs/campaign-plan.md §16.2;
 # tools/enemy_models/yak130.py) loaded through shared/util/gltf.gd, on the Sufa's range: parked, from the cameras of
 # its reference photographs (the RIAT 2012 side view, the IRIAF's apron picture of 7-9701); in the air with the gear
-# up, from a chase camera and as a fighter sees it from behind (the HUD's 45° at 300 m and 1 km); a parked pair as a
-# strike sees it. SHOT_BENCH=1 then measures the frame with a pair in the air 400 m ahead drawn and hidden (300 frames
-# each; campaign-plan.md §16.6). SHOT_SET=key=value,... sets settings first (all settings on:
+# up, from a chase camera and as a fighter sees it from behind (the HUD's 45° at 150 m, 300 m and 1 km); a parked
+# pair as a strike sees it. SHOT_BENCH=1 then measures the frame, vsync off, with a pair in the air 400 m ahead drawn
+# and hidden (300 frames each; campaign-plan.md §16.6). SHOT_SET=key=value,... sets settings first (all settings on:
 # antialiasing=taa,upscaling=quality,clouds=volumetric). SHOT_DIR names the folder. A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
 #     --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_yak130_shot.gd
@@ -85,6 +85,8 @@ func run() -> void:
 	# In the air: the chase view, then a fighter's HUD view from behind (300 m, 1 km) and from the side at 2 km.
 	_look(air[0], 200.0, 22.0, 4.0, 0.0, true)
 	await _shot("air_chase")
+	_look(air[0] + Vector3(-9, -6, 0), 185.0, 150.0, 12.0, 0.0, true)
+	await _shot("fighter_150m")
 	_look(air[0] + Vector3(-9, -6, 0), 180.0, 300.0, 30.0, 0.0, true)
 	await _shot("fighter_300m")
 	_look(air[0] + Vector3(-9, -6, 0), 180.0, 1000.0, 80.0, 0.0, true)
@@ -95,6 +97,8 @@ func run() -> void:
 	_fov = 45.0
 	await _strike(pair[0], 200.0, "pair_parked")
 	if OS.get_environment("SHOT_BENCH") == "1":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # the frame's own time, not the screen's
+		s.vsync = false
 		_look(air[0] + Vector3(-9, -6, 0), 180.0, 400.0, 20.0, 0.0, true)
 		var on := await _measure()
 		for n in air_nodes:
