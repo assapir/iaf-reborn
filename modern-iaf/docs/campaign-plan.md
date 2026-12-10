@@ -1425,8 +1425,10 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   average, 11 trails):
   - build PC: 3.41 ms → 2.08 ms (hosts 0.78 → 0.80, of which the smoke 0.26, the sites 0.23, the drones 0.22, the
     ballistic missiles 0.09; the weapons' update +2.64 → +1.28);
-  - Iris Xe: owed; measured from main with the same bench (before: 7.72 ms, the hosts 2.17, the weapons' update +5.56,
-    6–20 interceptors alive).
+  - Iris Xe: 7.72 ms before (the hosts 2.17, the weapons' update +5.56; 6–20 interceptors alive); 4.49 ms on main
+    b134babe9 on 10 December 2026, the same bench and load, one run (the hosts 3.01: the sites 1.16, the smoke 0.97,
+    the drones 0.61, the ballistic missiles 0.28; the weapons' update +1.48; 9–13 interceptors, 10.7 on average). That
+    run includes the later slices below, so the drop is not this slice's alone.
 - **The floor** (the build PC's profile of the same window): what is left is the engine's own work per unit and the
   conversion between Godot's records and Rust's, not GDScript loops. The largest share is the unit list and the
   radar's feed (0.4 + 0.3 ms a frame on the build PC; each reads every mission entity's record, so it scales with the
