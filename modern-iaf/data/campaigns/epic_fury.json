@@ -239,7 +239,28 @@
   "en": "Israel",
   "he": "ישראל"
  },
- "cap_stations": [{"label": {"en": "East", "he": "מזרח"}, "target": {"en": "Drones from the east", "he": "כטב\"מים ממזרח"}}, {"label": {"en": "North", "he": "צפון"}, "target": {"en": "Drones over the Golan", "he": "כטב\"מים מעל רמת הגולן"}}],
+ "cap_stations": [
+  {
+   "label": {
+    "en": "East",
+    "he": "מזרח"
+   },
+   "target": {
+    "en": "Drones from the east",
+    "he": "כטב\"מים ממזרח"
+   }
+  },
+  {
+   "label": {
+    "en": "North",
+    "he": "צפון"
+   },
+   "target": {
+    "en": "Drones over the Golan",
+    "he": "כטב\"מים מעל רמת הגולן"
+   }
+  }
+ ],
  "cap_target": {
   "en": "Drones over the Golan",
   "he": "כטב\"מים מעל רמת הגולן"
@@ -258,17 +279,17 @@
     {
      "id": "tor_kermanshah_w",
      "name": {
-      "en": "Tor-M1 site, Kermanshah west",
-      "he": "סוללת Tor-M1, מערב כרמאנשאה"
+      "en": "Tor-M1 site, Kermanshah airbase",
+      "he": "סוללת Tor-M1, בסיס כרמאנשאה"
      },
      "kind": "site",
      "site": "Tor-M1",
      "range_km": 12,
      "count": 1,
-     "dlat": 0.0,
-     "dlon": -0.15,
      "mobile": true,
-     "unit": "tor"
+     "unit": "tor",
+     "lat": 34.346,
+     "lon": 47.14
     },
     {
      "id": "zsu_kermanshah",
@@ -280,9 +301,9 @@
      "site": "ZSU-23-4",
      "range_km": 3,
      "count": 1,
-     "dlat": 0.05,
-     "dlon": 0.05,
-     "unit": "zsu"
+     "unit": "zsu",
+     "lat": 34.352,
+     "lon": 47.172
     }
    ]
   },
@@ -306,10 +327,10 @@
      "site": "Tor-M1",
      "range_km": 12,
      "count": 1,
-     "dlat": 0.05,
-     "dlon": 0.1,
      "mobile": true,
-     "unit": "tor"
+     "unit": "tor",
+     "lat": 38.134,
+     "lon": 46.252
     },
     {
      "id": "radar_tabriz",
@@ -319,9 +340,9 @@
      },
      "kind": "radar",
      "count": 1,
-     "dlat": -0.05,
-     "dlon": 0.0,
-     "unit": "target_radar"
+     "unit": "target_radar",
+     "lat": 38.124,
+     "lon": 46.218
     }
    ]
   },
@@ -343,9 +364,9 @@
      },
      "kind": "radar",
      "count": 1,
-     "dlat": 0.08,
-     "dlon": 0.0,
-     "unit": "target_radar"
+     "unit": "target_radar",
+     "lat": 34.87,
+     "lon": 48.548
     },
     {
      "id": "tor_hamadan",
@@ -357,10 +378,10 @@
      "site": "Tor-M1",
      "range_km": 12,
      "count": 1,
-     "dlat": -0.05,
-     "dlon": 0.1,
      "mobile": true,
-     "unit": "tor"
+     "unit": "tor",
+     "lat": 34.86,
+     "lon": 48.575
     }
    ]
   },
@@ -384,9 +405,9 @@
      "site": "S-300",
      "range_km": 150,
      "count": 1,
-     "dlat": 0.1,
-     "dlon": 0.1,
-     "unit": "s300"
+     "unit": "s300",
+     "lat": 32.74,
+     "lon": 51.87
     }
    ]
   },
@@ -410,9 +431,9 @@
      "site": "S-300",
      "range_km": 150,
      "count": 1,
-     "dlat": -0.1,
-     "dlon": 0.0,
-     "unit": "s300"
+     "unit": "s300",
+     "lat": 35.599,
+     "lon": 51.237
     },
     {
      "id": "tor_tehran",
@@ -424,10 +445,10 @@
      "site": "Tor-M1",
      "range_km": 12,
      "count": 1,
-     "dlat": 0.05,
-     "dlon": 0.1,
      "mobile": true,
-     "unit": "tor"
+     "unit": "tor",
+     "lat": 35.7,
+     "lon": 51.3
     }
    ]
   },
@@ -450,22 +471,22 @@
      "kind": "launchers",
      "mobile": true,
      "count": 4,
-     "dlat": 0.15,
-     "dlon": 0.0,
-     "unit": "target_tel"
+     "unit": "target_tel",
+     "lat": 34.435,
+     "lon": 47.189
     },
     {
      "id": "launchers_kermanshah_s",
      "name": {
-      "en": "Launchers, Kermanshah south",
-      "he": "משגרים, דרום כרמאנשאה"
+      "en": "Launchers, Kermanshah east",
+      "he": "משגרים, מזרח כרמאנשאה"
      },
      "kind": "launchers",
      "mobile": true,
      "count": 4,
-     "dlat": -0.15,
-     "dlon": 0.05,
-     "unit": "target_tel"
+     "unit": "target_tel",
+     "lat": 34.358,
+     "lon": 47.236
     }
    ]
   },
@@ -482,15 +503,15 @@
     {
      "id": "launchers_hamadan",
      "name": {
-      "en": "Launchers, Hamadan",
-      "he": "משגרים, המדאן"
+      "en": "Launchers, west of Hamadan",
+      "he": "משגרים, מערב המדאן"
      },
      "kind": "launchers",
      "mobile": true,
      "count": 4,
-     "dlat": 0.0,
-     "dlon": 0.15,
-     "unit": "target_tel"
+     "unit": "target_tel",
+     "lat": 34.442,
+     "lon": 47.874
     }
    ]
   },
@@ -513,9 +534,9 @@
      "kind": "launchers",
      "mobile": true,
      "count": 4,
-     "dlat": -0.1,
-     "dlon": 0.15,
-     "unit": "target_tel"
+     "unit": "target_tel",
+     "lat": 37.971,
+     "lon": 46.177
     }
    ]
   },
@@ -538,9 +559,9 @@
      "kind": "launchers",
      "mobile": true,
      "count": 4,
-     "dlat": -0.1,
-     "dlon": -0.1,
-     "unit": "target_tel"
+     "unit": "target_tel",
+     "lat": 32.707,
+     "lon": 51.497
     }
    ]
   },
@@ -562,9 +583,9 @@
      },
      "kind": "command",
      "count": 1,
-     "dlat": 0.02,
-     "dlon": 0.02,
-     "unit": "target_building"
+     "unit": "target_building",
+     "lat": 35.71,
+     "lon": 51.41
     },
     {
      "id": "af_command",
@@ -574,9 +595,9 @@
      },
      "kind": "command",
      "count": 1,
-     "dlat": -0.03,
-     "dlon": -0.02,
-     "unit": "target_building"
+     "unit": "target_building",
+     "lat": 35.66,
+     "lon": 51.37
     }
    ]
   },
@@ -598,9 +619,9 @@
      },
      "kind": "production",
      "count": 1,
-     "dlat": 0.05,
-     "dlon": -0.05,
-     "unit": "target_plant"
+     "unit": "target_plant",
+     "lat": 32.7,
+     "lon": 51.62
     }
    ]
   },
@@ -622,8 +643,20 @@
      },
      "kind": "production",
      "count": 1,
-     "dlat": 0.08,
-     "dlon": 0.1,
+     "unit": "target_plant",
+     "lat": 35.77,
+     "lon": 51.49
+    },
+    {
+     "id": "missile_plant_khojir",
+     "name": {
+      "en": "Missile plant, east of Tehran",
+      "he": "מפעל טילים, מזרח טהרן"
+     },
+     "kind": "production",
+     "count": 1,
+     "lat": 35.664,
+     "lon": 51.729,
      "unit": "target_plant"
     }
    ]
@@ -690,7 +723,13 @@
   "route_alt_m": 7600,
   "push_km": 60,
   "tanker_track_km": 650,
-  "spread_m": 200, "big_salvo": [0.2, 4], "defensive_salvo": 60, "cap_turn_min": 180
+  "spread_m": 200,
+  "big_salvo": [
+   0.2,
+   4
+  ],
+  "defensive_salvo": 60,
+  "cap_turn_min": 180
  },
  "goals": {
   "air_defence": 0.8,
@@ -713,11 +752,30 @@
   "weather": "inferred",
   "bases": "inferred",
   "loadouts": "inferred",
-  "units": "inferred"
+  "units": "inferred",
+  "places.tor_kermanshah_w": "inferred, ourairports",
+  "places.zsu_kermanshah": "inferred, ourairports",
+  "places.tor_tabriz": "inferred, ourairports",
+  "places.radar_tabriz": "inferred, ourairports",
+  "places.radar_hamadan": "inferred, ourairports",
+  "places.tor_hamadan": "inferred, ourairports",
+  "places.s300_isfahan": "inferred, ourairports, acw",
+  "places.s300_tehran": "gs-ad",
+  "places.tor_tehran": "inferred, ourairports",
+  "places.launchers_kermanshah_n": "alma",
+  "places.launchers_kermanshah_s": "alma",
+  "places.launchers_hamadan": "alma",
+  "places.launchers_tabriz": "alma",
+  "places.launchers_isfahan": "alma",
+  "places.irgc_hq": "inferred",
+  "places.af_command": "inferred",
+  "places.missile_plant_isfahan": "inferred",
+  "places.drone_plant_tehran": "inferred",
+  "places.missile_plant_khojir": "wp-khojir"
  },
  "notes": {
   "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
-  "areas": "the city centres; the targets stand round them (dlat, dlon in degrees), not at real places (campaign-plan.md §9.4 item 8)",
+  "areas": "the city centres: a package's area and the results map's point; each target stands at its own place (`lat`, `lon`)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
   "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock",
   "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
@@ -725,14 +783,20 @@
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
-  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists"
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists",
+  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)"
  },
  "footnotes": {
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
   "bd-200": "campaign-plan.md §3 [^bd-200]: about 200 warplanes on the first day; air defences near Kermanshah, sites in Tabriz, launchers in western Iran",
   "ceasefire": "campaign-plan.md §3 [^mil-ceasefire]: the two-week ceasefire of 8 April 2026",
   "globes-cost": "campaign-plan.md §15.2 [^globes-cost]: Arrow about 150 at the start (an estimate)",
-  "ih-summary": "campaign-plan.md §14 [^ih-summary]: about 550 missiles at Israel in 2026"
+  "ih-summary": "campaign-plan.md §14 [^ih-summary]: about 550 missiles at Israel in 2026",
+  "alma": "Alma Research and Education Center, damage assessment of Iran's 25 missile bases (each base's coordinates; imagery of June 2025), https://israel-alma.org/?p=53060",
+  "gs-ad": "GlobalSecurity, \"Iran Air Defense - SAM Sites\" (SA-10 sites \"Tehran SW\"), second-hand from a search engine's quote (the page refused automated reading), https://www.globalsecurity.org/military/world/iran/air-defense-sites.htm",
+  "acw": "S. Lair, Arms Control Wonk, \"Whither the Iranian S-300?\", 20 February 2026, https://www.armscontrolwonk.com/archive/1221458/whither-the-iranian-s-300/",
+  "wp-khojir": "Wikipedia, \"Khojir\" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant), https://en.wikipedia.org/wiki/Khojir",
+  "ourairports": "OurAirports, airports.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/"
  },
  "loadouts": {
   "strike.f16i": {

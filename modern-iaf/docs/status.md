@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Epic Fury's targets at their own places (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §9.4 item 8, §17 phase 4):** each Iranian target and site of the record stands
+  at its own `lat`, `lon`, sourced per target: the missile bases from Alma's list, the S-300 near Tehran, the Khojir
+  missile plant; the sites and radars with no place found at the nearest airbase (inferred). A day's mission places
+  its units there. Not started: the Iranian airbases as targets and Iran's roads.
 - **The defensive days' larger CAP (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §14, §17 phase 1):** some days after the first, intel sees a big salvo coming
   (the record's `big_salvo`); when the expected missiles and drones reach `defensive_salvo`, the day is defensive: one

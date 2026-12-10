@@ -145,3 +145,19 @@ fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
     }
     assert!(seen > 0 && ordinary > 0, "both kinds of day: {seen} defensive, {ordinary} ordinary");
 }
+
+#[test]
+fn every_target_has_its_own_sourced_place_near_its_area() {
+    let r = record("epic_fury").unwrap();
+    let raw: serde_json::Value =
+        serde_json::from_str(include_str!("../../../modern-iaf/data/campaigns/epic_fury.json")).unwrap();
+    for g in &r.groups {
+        let a = &r.areas[&g.area];
+        for t in &g.targets {
+            assert!(raw["sources"][format!("places.{}", t.id)].is_string(), "{}: its place's source", t.id);
+            let (lat, lon) = t.at();
+            let (dy, dx) = ((lat - a.lat) * 111.0, (lon - a.lon) * 111.0 * a.lat.to_radians().cos());
+            assert!(dy.hypot(dx) < 100.0, "{} stands {:.0} km from {}", t.id, dy.hypot(dx), g.area);
+        }
+    }
+}

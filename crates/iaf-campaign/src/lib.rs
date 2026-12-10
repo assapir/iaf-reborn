@@ -63,11 +63,19 @@ pub struct Target {
     pub range_km: f64,
     pub count: u32,
     pub mobile: bool,
-    pub dlat: f64,
-    pub dlon: f64,
+    /// Its place (the record's `sources` `places.<id>` says where it is from).
+    pub lat: f64,
+    pub lon: f64,
     /// What stands there in a day's mission (§9.3): a site's air-defence kind (`air_defence.gd`: tor, s300, zsu), else
     /// a unit record (`data/db/units`).
     pub unit: String,
+}
+
+impl Target {
+    /// Its place (lat, lon).
+    pub fn at(&self) -> (f64, f64) {
+        (self.lat, self.lon)
+    }
 }
 
 #[derive(Deserialize, Clone, Default, Debug)]
@@ -198,11 +206,6 @@ impl Record {
 
     fn squadron(&self, id: &str) -> &Squadron {
         self.squadrons.iter().find(|s| s.id == id).expect("a planned flight's squadron is the record's")
-    }
-
-    fn place(&self, g: &Group, t: &Target) -> (f64, f64) {
-        let a = &self.areas[&g.area];
-        (a.lat + t.dlat, a.lon + t.dlon)
     }
 
     /// Israel on the sketches: the bases' middle.
@@ -618,7 +621,8 @@ impl State {
         for (k, g) in objectives.iter().enumerate() {
             let tot = ru.first_tot_min + ru.wave_min * k as u32 + ru.sead_lead_min;
             let area = &r.areas[&g.area];
-            let at = (area.lat, area.lon);
+            // The TOT and the route are timed to the objective's first standing target (its own place).
+            let at = g.targets.iter().find(|t| self.standing(t)).map_or((area.lat, area.lon), |t| t.at());
             if g.set != "air_defence"
                 && let Some(ad) = r.groups.iter().find(|x| x.set == "air_defence" && x.area == g.area)
                 && self.group_standing(ad)
@@ -661,7 +665,7 @@ impl State {
             });
         }
         for p in packages.iter_mut().filter(|p| p.route_km == 0.0) {
-            let at = r.groups.iter().find(|g| g.id == p.group).map(|g| &r.areas[&g.area]).map(|a| (a.lat, a.lon));
+            let at = p.flights.first().and_then(|f| f.targets.first()).and_then(|t| r.target(t)).map(|(_, t)| t.at());
             let base = p.flights.first().and_then(|f| r.bases.get(&f.base)).map(|b| (b[0], b[1]));
             if let (Some(a), Some(b)) = (at, base) {
                 p.route_km = km(b, a);
@@ -824,10 +828,10 @@ impl State {
                     }
                 }
                 for tid in ids {
-                    let Some((tg, t)) = r.target(tid) else { continue };
+                    let Some((_, t)) = r.target(tid) else { continue };
                     let units: Vec<&LiveUnit> = l.units.iter().filter(|u| u.id == tid).collect();
                     let (result, detail) = self.live_target(r, t, &units);
-                    let (lat, lon) = r.place(tg, t);
+                    let (lat, lon) = t.at();
                     d.points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
                     rows.push(row(&t.name, result, detail));
                 }
@@ -851,10 +855,10 @@ impl State {
                 d.missing += m;
             }
             for tid in &f.targets {
-                let Some((tg, t)) = r.target(tid) else { continue };
+                let Some((_, t)) = r.target(tid) else { continue };
                 let st = self.targets.get_mut(tid).expect("every target has a state");
                 let before = st.left;
-                let (lat, lon) = r.place(tg, t);
+                let (lat, lon) = t.at();
                 let (result, detail) = if before == 0 {
                     ("missed", Value::Null)
                 } else if t.mobile && rng.chance(ru.moves) {
@@ -1094,13 +1098,13 @@ impl State {
         let ru = &r.rules;
         let world = self.project(r);
         let (g0, t0) = f.targets.first().and_then(|t| r.target(t))?;
-        let aim = r.place(g0, t0);
+        let aim = t0.at();
         let base = r.bases.get(&f.base).map(|b| (b[0], b[1]))?;
         let (mut targets, mut sites) = (vec![], vec![]);
         for g in r.groups.iter().filter(|g| g.area == g0.area) {
             for t in &g.targets {
                 let left = world.targets.get(&t.id).map_or(0, |x| x.left);
-                let (lat, lon) = r.place(g, t);
+                let (lat, lon) = t.at();
                 for k in 0..left {
                     // The group's units in a row across the meridian, `spread_m` apart (inferred).
                     let off = (f64::from(k) - f64::from(left - 1) / 2.0) * ru.spread_m;
@@ -1249,7 +1253,7 @@ impl State {
                 let sq = r.squadron(&f.squadron);
                 // The threats on its route: the standing sites in reach of its target area (§11.2).
                 let from = r.bases.get(&f.base).copied().unwrap_or(r.home());
-                let to = f.targets.first().and_then(|t| r.target(t)).map(|(g, t)| r.place(g, t));
+                let to = f.targets.first().and_then(|t| r.target(t)).map(|(_, t)| t.at());
                 let (area, target) = match p.task.as_str() {
                     "cap" => (None, cap_target(r, &p.label)),
                     "tanker" => (None, r.tanker_area.clone()),
@@ -1264,11 +1268,8 @@ impl State {
                     .filter(|g| Some(&g.area) == area.as_ref() && g.set == "air_defence")
                     .flat_map(|g| &g.targets)
                     .filter(|t| t.kind == "site" && self.standing(t))
-                    .collect::<Vec<_>>()
-                    .into_iter()
                     .map(|t| {
-                        let g = r.groups.iter().find(|g| g.targets.iter().any(|x| x.id == t.id)).expect("its group");
-                        let (lat, lon) = r.place(g, t);
+                        let (lat, lon) = t.at();
                         json!({"site": t.site, "last_seen": if t.mobile && self.day > 1 { self.day - 1 } else { 0 },
                                "lat": lat, "lon": lon, "range_km": t.range_km})
                     })

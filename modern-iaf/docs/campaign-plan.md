@@ -286,7 +286,7 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `days` | the last day before the war ends by itself (Epic Fury: 40, inferred from the ceasefire) |
 | `sides` | blue and red: who they are, their bases |
 | `blue` | squadrons (base, jet type, jets, pilots, `stealth` for a stealth jet), tankers, AWACS, drones, the weapons stock per base |
-| `red` | sites (kind, place, network), targets (kind, place, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3) |
+| `red` | sites (kind, place, network), targets (kind, place: `lat`, `lon`, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3) |
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
 | `cap_stations` | the defensive days' CAP stations (§14): each its `label` and the drones it meets (`target`) |
@@ -538,7 +538,13 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    command posts and plants are drawn (§16.10) but take damage as any unit.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
-8. **The terrain beyond the box:** merged (option E, §10.4); the Iranian bases, targets and roads as data are missing.
+8. **The terrain beyond the box:** merged (option E, §10.4). The Iranian targets and sites stand at their own places
+   (built 10 December 2026): each target's `lat`, `lon` in the record, sourced per target (`sources` `places.<id>`):
+   the missile bases from Alma's list of 25 bases[^alma], the S-300 near Tehran from GlobalSecurity's SA-10 list
+   (second-hand)[^gs-ad], the Khojir missile plant[^wp-khojir]; the sites and radars with no place found stand at the
+   nearest airbase[^ourairports] (inferred: an airbase keeps its air defence). The command posts and the drone and Isfahan plants are open and stand in their
+   city (inferred). Not started: the Iranian airbases as targets (a shelter model) and the roads (an OpenStreetMap
+   extract of Iran: a download).
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,
    Delilah, GBU-31 / 38 / 39 have records.
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
@@ -1655,7 +1661,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    - our own models (§16.2; the downloaded seven and ours are merged, §16.9; the looks on the Approvals page), the effects measured on the Iris Xe (§16.3, §16.6), the
      sounds (§16.5) and the danger (§16.7);
    - the mission itself, as Epic Fury's first mission (built 7 December 2026, §13.3).
-4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data.
+4. **The route and Iran's terrain** (§10, option E): the map, merged; the true-heading and origin re-base jobs of §10.4; the Iranian targets and sites as data (built 10 December 2026, §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
@@ -1675,6 +1681,15 @@ What the user has not decided, each with the recommendation. His decisions are i
 1. **The prologue under Single missions** (proposal, a new element): besides being the campaign's first mission, is
    The Great Drone Night also under Single missions? Recommended: yes, the same mission file.
 
+[^alma]: Alma Research and Education Center, damage assessment of Iran's 25 missile bases (each base's coordinates;
+    imagery of June 2025), https://israel-alma.org/?p=53060
+[^gs-ad]: GlobalSecurity, "Iran Air Defense - SAM Sites" (the SA-10 site "Tehran SW"), second-hand from a search
+    engine's quote: the page refused automated reading,
+    https://www.globalsecurity.org/military/world/iran/air-defense-sites.htm
+[^wp-khojir]: Wikipedia, "Khojir" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant),
+    https://en.wikipedia.org/wiki/Khojir
+[^ourairports]: OurAirports, airports.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Isfahan OIFM,
+    Mehrabad OIII, https://ourairports.com/data/
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
     9 March 2026 ("הגיחות מול הטילים הבליסטיים"; flights of 1,800–2,000 km), https://www.walla.co.il/news/military/3822389
 [^radio-terms]: [research/radio-terms.md](research/radio-terms.md) (the pair, זוג).
