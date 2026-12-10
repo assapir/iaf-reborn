@@ -10,6 +10,7 @@ var unit := ""
 
 
 func run() -> void:
+	await require_data()
 	root.size = Vector2i(1920, 1080)  # the front end's canvas 1:1, so the events' positions are the controls'
 	var s := settings()
 	load("res://tests/test_front_end.gd").fixture(s)

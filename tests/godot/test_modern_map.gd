@@ -14,6 +14,7 @@ func label_at(text: Dictionary, first: String) -> Vector2:
 
 
 func run() -> void:
+	await require_data()
 	# Loaded at run time: the scripts name the autoloads, which a -s script's preloads cannot see.
 	var tsd_map: Script = load("res://menu/tsd_map.gd")
 	tsd = load("res://menu/tsd.gd")

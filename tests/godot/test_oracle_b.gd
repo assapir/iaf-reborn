@@ -46,6 +46,7 @@ func _n(rule: String) -> int:
 
 
 func run() -> void:
+	await require_data()
 	orc = load("res://../tests/godot/oracle_b.gd")
 	seed(14)
 	_phrases()

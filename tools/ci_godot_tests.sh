@@ -2,7 +2,7 @@
 # CI only (docs/ci.md): runs the given Godot tests (default: every tests/godot/test_*.gd and modern-iaf/tests/test_*.gd)
 # headless without game data, several at once, 60 s each, each in its own project (modern-iaf/tests/ in modern-iaf),
 # prints each result as it comes (a failure or timeout with its FAIL lines and its output's last 40 lines), and writes
-# a pass / fail / needs-data / timeout table to $GITHUB_STEP_SUMMARY (or stdout). Exit 1 unless all pass.
+# a pass / fail / needs-data / timeout table to $GITHUB_STEP_SUMMARY (or stdout). Exit 1 on a fail or timeout.
 # "needs-data" is a guess: a failing run whose errors name assets/ (the boot splash's missing image aside).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -25,8 +25,11 @@ one() {
 	[[ $t == modern-iaf/* ]] && proj=modern-iaf
 	local env=()
 	[[ $n == *test_setup_wizard ]] && env=(IAF_ASSETS_DIR="$out/$n-assets") && mkdir -p "$out/$n-assets"
+	# The tests flown at a fixed frame time (each one's header; tools/test.sh the same).
+	local fixed=()
+	case $n in sim_test_card_landing | sim_test_checklist_card | sim_test_radar_cold | sim_test_formation_lessons) fixed=(--fixed-fps 60) ;; sim_test_big_fight) fixed=(--fixed-fps 30) ;; esac
 	env ${env[@]+"${env[@]}"} IAF_DEFAULT_SETTINGS=1 "$to" -k 5 60 godot --log-file "$out/$n.log" --headless \
-		--audio-driver Dummy --path "$proj" -s "../$t" >"$out/$n.out" 2>&1
+		--audio-driver Dummy ${fixed[@]+"${fixed[@]}"} --path "$proj" -s "../$t" >"$out/$n.out" 2>&1
 	local rc=$? f="$out/$n.out"
 	if [[ $rc == 124 || $rc == 137 ]]; then
 		r=timeout
@@ -66,4 +69,7 @@ done
 	echo "$table"
 	echo "</details>"
 } >>"${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-! cat "$out"/*.r | grep -qvx pass
+# Success only when grep finds no fail or timeout (1); a match (0) or a missing result file (2) fails. No pipe: under
+# pipefail, grep -q quitting early would break cat's pipe and turn the status around.
+grep -qxE "fail|timeout" "$out"/*.r
+[[ $? == 1 ]]

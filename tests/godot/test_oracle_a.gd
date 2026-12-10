@@ -11,6 +11,7 @@ var dm
 
 
 func run() -> void:
+	await require_data()
 	# (Loaded here, not preloaded: ai_oracle.gd preloads combat.gd, which needs the autoloads.)
 	o = load("res://../tests/godot/oracle_a.gd")
 	dm = o.OldDamage

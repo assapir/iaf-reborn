@@ -18,6 +18,7 @@ const HOLD_TURN_M := 180.0
 
 
 func run() -> void:
+	await require_data()
 	var airbases: GDScript = load("res://shared/terrain/airbases.gd")
 	var s := settings()
 	var ibx: Dictionary = s.load_ibx(s.own_dir().path_join("iaf.ibx"))
