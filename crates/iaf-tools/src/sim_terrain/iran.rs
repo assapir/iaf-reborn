@@ -1373,7 +1373,7 @@ pub const MAIN_ROADS_BOX: [f64; 4] = [45.0, 32.0, 52.0, 39.0];
 const MAIN_ROADS_VERSION: u32 = 1;
 
 /// The tree's road layers, as its `meta.json` "roads" lists them: the target areas' and the main roads.
-fn road_layers() -> Vec<String> {
+pub fn road_layers() -> Vec<String> {
     ROAD_AREAS.iter().map(|a| format!("roads/{}", a.0)).chain([MAIN_ROADS.to_string()]).collect()
 }
 

@@ -777,8 +777,13 @@ mod tests {
         // The Epic Fury map built on another machine and copied in (no stamp, no sources): adopted by its built_from.
         let iran = dir.join(sim_terrain::iran::THEATRE);
         std::fs::create_dir_all(&iran).unwrap();
-        let meta = serde_json::json!({ "built_from": sim_terrain::iran::stamp() });
+        let meta =
+            serde_json::json!({ "built_from": sim_terrain::iran::stamp(), "roads": sim_terrain::iran::road_layers() });
         std::fs::write(iran.join("meta.json"), meta.to_string()).unwrap();
+        let roads = iran.join(sim_terrain::iran::MAIN_ROADS);
+        std::fs::create_dir_all(&roads).unwrap();
+        let made = serde_json::json!({ "made_from": sim_terrain::iran::main_roads_stamp() });
+        std::fs::write(roads.join("manifest.json"), made.to_string()).unwrap();
         let b = iran.join(sim_terrain::iran::BUILDINGS);
         std::fs::create_dir_all(&b).unwrap();
         let made = serde_json::json!({ "made_from": sim_terrain::iran::buildings_stamp() });
