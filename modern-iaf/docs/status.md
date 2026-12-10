@@ -10,8 +10,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (crashes 180), and serves the A175 dashboard (React, Recharts) and its API behind Cloudflare Access. Tested locally
   under `wrangler dev` (CI job `telemetry`). Live at `https://t.moderniaf.fly` since 9 Dec 2026: `/v1/batch` and
   `/v1/delete` take requests; `/dashboard` and `/api` open only through Cloudflare Access (since 10 Dec 2026),
-  to the owner's login. Open: the `privacy.moderniaf.fly` record and redirect (the README's step 6), the maintainer's
-  clicks in the Cloudflare dashboard; `https://moderniaf.fly/privacy/` itself is up.
+  to the owner's login. `https://privacy.moderniaf.fly` redirects (301) to the privacy page,
+  `https://moderniaf.fly/privacy/`.
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
   the first Send, renewed after 13 months, new after Delete my data) and the spool of events, and sends it with `curl`
@@ -28,8 +28,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [telemetry-plan.md](telemetry-plan.md) §4.6, §7)**: the site builds the privacy page in English and Hebrew
   (`privacy/`, `privacy/he.html`, linked in the footer); `modern-iaf/README.md` holds the full disclosure in both
   languages, and `bundle.sh` copies the same text into each download's README.txt; the game manual's Settings,
-  General section has the paragraph. privacy@moderniaf.fly forwards through Email Routing. Open:
-  privacy.moderniaf.fly's redirect to the page (the maintainer's clicks, the telemetry README's step 6).
+  General section has the paragraph. privacy@moderniaf.fly forwards through Email Routing, and
+  `https://privacy.moderniaf.fly` redirects (301) to the page.
 - **More missiles at once in the prologue (2026-12-08, the user: "can we have more missles at once?!";
   [campaign-plan.md](campaign-plan.md) §13.2, §16.6)**: the allies' live drones and cruise missiles 34 → 68, A3, A4
   and the ballistic wave 3c moved onto 3a's intercepts, 64 smoke trails kept and 12 lit bursts. The most in the sky at
@@ -50,8 +50,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The air-defence picture's per-unit work in Rust (2026-12-07, the user: "whatever can be in rust should be in
   rust"; [campaign-plan.md](campaign-plan.md) §16.6; [../../docs/ai.md](../../docs/ai.md) §27.5)**: the unit list and
   the radar's feed, the missiles' updates, the smoke's points (written into the meshes in place), the drones' step.
-  The picture's CPU: build PC 3.41 → 2.08 ms; the Iris Xe figure is owed (7.72 ms before). Open: under §16.6's 1 ms on the Iris Xe needs the
-  mission's entities kept in Rust (not started).
+  The picture's CPU: build PC 3.41 → 2.08 ms; the Iris Xe figure is owed (7.72 ms before). The mission's entities
+  are kept in Rust (`IafEntities`, 2026-12-07 and 08, three slices): the weapons' unit list and the radar's units, the
+  batteries' targets and the ballistic missiles' placement, and every writer of a unit's place pushes it into the
+  store, which the RWR, the data link and I-mode read. At the prologue's peak load on the Iris Xe the picture's CPU
+  per slice: 13.15 → 8.56 ms, 8.56 → 8.07 ms, 11.91 → 7.69 ms (the last two runs with different loads, §16.6); the
+  1 ms budget on the Iris Xe is not reached.
 - **The prologue flies: The Great Drone Night (2026-12-07, the user on the campaign tree: "I am ok with that, lets
   getting it started"; [campaign-plan.md](campaign-plan.md) §13.3; [../../docs/ai.md](../../docs/ai.md) §28):** the
   Campaign card's Start, with or without the Epic Fury map, and `./start-modern-iaf -- --mission 2101` fly it: Kidon 1,

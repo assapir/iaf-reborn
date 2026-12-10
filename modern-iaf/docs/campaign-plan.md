@@ -1394,7 +1394,7 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   radar's feed (0.4 + 0.3 ms a frame on the build PC; each reads every mission entity's record, so it scales with the
   entities, not with the interceptors), then the models' and sounds' placement per missile, the smoke's upload and the
   batteries' ticks. Under 1 ms on the Iris Xe needs the entities themselves kept in Rust (the runtime's records are
-  GDScript dictionaries that every system reads), not a port of more loops: not started.
+  GDScript dictionaries that every system reads), not a port of more loops: built in three slices (the entries below).
 - **The units kept in Rust** (7 December 2026, the user: "as a rule, everything that doesn't have to be in godot should
   be in rust"; behaviour unchanged, [../../docs/ai.md](../../docs/ai.md) §27.5): the weapons' unit list and the
   radar's units come from a Rust store (`IafEntities`) that reads each entity's fixed fields only when the units
@@ -1404,8 +1404,7 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     average);
   - Iris Xe: 13.15 → 8.56 ms (the weapons' update +6.20 → +3.11; 15.4 and 13.2 interceptors alive on average; the
     before run was under the profiler). On the Iris Xe's profile the two reads it replaced cost 1.59 + 1.56 ms a frame.
-  - Left: the writers pushing their positions into the store instead of the store reading them (about 30 write
-    sites: drones, ballistic missiles, AI jets, convoys, sites), then the RWR, the data link and the HUD from the store.
+  - The writers' push into the store and the RWR, the data link and the HUD reading it: the third slice (below).
 - **The batteries' targets and the ballistic missiles' placement in Rust** (8 December 2026, same bench and load
   `BENCH_DRONES=10 BENCH_EMADS=40`, one run each; behaviour unchanged, `IAF_ENT_CHECK` prints no mismatch). The jets
   hostile to a side are parsed once a frame into an `IafTargets`, which every battery's tick (and the network's, and
