@@ -3030,10 +3030,11 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   places the models and sounds and lays the smoke. The jam rolls (`_seeker_jam`) are drawn for every missile before
   the frame's updates.
 - **The smoke** (`IafSmoke`, docs/rendering.md §6): the points laid and the changed vertices written into each
-  ribbon's mesh in place.
-- **The drones** (`IafSalvo.step`): their phases, positions, velocities and attitudes as arrays; the drones and the
-  ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
-- **The batteries** (`IafSite.tick`): the hostile jets parsed once a frame (`IafTargets`); each battery's tick takes them with its own cue, launch envelope and missiles in the air (`IafTargets.for_site`).
+  ribbon's mesh in place; each ribbon's bounds kept as its points are laid.
+- **The drones** (`IafSalvo.step_placed`): every drone stepped, and each one already launched placed (its entity, the
+  store and its node) in one call; the script makes a drone's entity at its launch and takes its impact. The drones and
+  the ballistic missiles stand on the Rust height field (`IafHeights`, `field_ground`).
+- **The batteries** (`IafSite.tick`): the hostile jets parsed once a frame (`IafTargets`); each battery's tick takes them with its own cue, launch envelope and missiles in the air (`IafTargets.for_site`). Its lines of sight read the height field and the scenery under one lock each for the whole tick, and the scenery finds the cells with a building or tree at a point by its bucket.
 - **The ballistic missiles** (`IafBallistic.step_all`): every body stepped and its entity and node placed in one call.
 - **The AI jets** (both games): the drawn jets' ramps and part poses (`IafModelPose`, iaf-flight `model_pose.rs`,
   FUN_005a09c0: the levers' events, the stick, the pitch mixer, each part's angle and visibility in one call; the

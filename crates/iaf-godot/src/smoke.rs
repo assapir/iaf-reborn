@@ -99,16 +99,12 @@ fn bytes(l: &Layout, from: usize, to: usize, vert: impl Fn(usize) -> Vert, uv2: 
     [PackedByteArray::from(vb.as_slice()), PackedByteArray::from(ab.as_slice())]
 }
 
-/// The points' bounds (scene).
-fn aabb(t: &Trail) -> Aabb {
-    let (mut lo, mut hi) = (t.pts[0], t.pts[0]);
-    for p in &t.pts {
-        for k in 0..3 {
-            lo[k] = lo[k].min(p[k]);
-            hi[k] = hi[k].max(p[k]);
-        }
+/// `lo`, `hi` grown to hold `p`.
+fn grow(lo: &mut Vec3, hi: &mut Vec3, p: Vec3) {
+    for k in 0..3 {
+        lo[k] = lo[k].min(p[k]);
+        hi[k] = hi[k].max(p[k]);
     }
-    Aabb::new(vector3(lo), vector3(hi - lo))
 }
 
 fn p3(v: &[Vert]) -> PackedVector3Array {
@@ -123,12 +119,34 @@ fn c4(v: &[Vert]) -> PackedFloat32Array {
     v.iter().flat_map(|v| v.custom).collect()
 }
 
-/// A ribbon, its mesh's room (points; 0: no mesh yet) and the points the mesh holds.
+/// A ribbon, its mesh's room (points; 0: no mesh yet) and the points the mesh holds; the bounds of its points before
+/// the head (`body`: lo, hi and how many points they hold), kept as points are laid: only the head moves.
 #[derive(Default)]
 struct Slot {
     trail: Trail,
     cap: usize,
     held: usize,
+    body: (Vec3, Vec3, usize),
+}
+
+impl Slot {
+    /// The points' bounds (scene), `from` the first point changed since the last call: the body's bounds grown by the
+    /// points laid since, made again from the first when an older one changed (the oldest dropped).
+    fn aabb(&mut self, from: usize) -> Aabb {
+        let pts = &self.trail.pts;
+        let n = pts.len();
+        let (lo, hi, covered) = &mut self.body;
+        if from < *covered || *covered == 0 {
+            (*lo, *hi, *covered) = (pts[0], pts[0], 0);
+        }
+        for &p in &pts[*covered..n - 1] {
+            grow(lo, hi, p);
+        }
+        *covered = n - 1;
+        let (mut lo, mut hi) = (*lo, *hi);
+        grow(&mut lo, &mut hi, pts[n - 1]);
+        Aabb::new(vector3(lo), vector3(hi - lo))
+    }
 }
 
 #[derive(GodotClass)]
@@ -227,7 +245,7 @@ impl IafSmoke {
                         row.push(at as i64);
                         row.push(b);
                     }
-                    row.push(aabb(t));
+                    row.push(s.aabb(from));
                     s.held = n;
                 }
                 _ => {
@@ -245,12 +263,44 @@ impl IafSmoke {
                     row.push(&p2(&pv, |v| v.uv));
                     row.push(&p2(&pv, |v| v.uv2));
                     row.push(&c4(&pv));
-                    row.push(aabb(t));
+                    row.push(s.aabb(from));
                     s.held = n;
                 }
             }
             out.push(&row.to_variant());
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The kept bounds equal the points' own after every lay, through the oldest points' drops.
+    #[test]
+    fn bounds_follow_the_points() {
+        let mut s = Slot::default();
+        let mut now = 0.0;
+        for k in 0..3000 {
+            let f = f64::from(k);
+            now += 0.05;
+            s.trail.point(
+                Vec3::new(40.0 * f, 300.0 * (f * 0.01).sin(), -20.0 * f + 5000.0 * (f * 0.003).cos()),
+                now,
+                true,
+            );
+            let n = s.trail.pts.len();
+            let from = s.trail.taken().unwrap_or(n - 1);
+            if n < 2 {
+                continue;
+            }
+            let got = s.aabb(from);
+            let (mut lo, mut hi) = (s.trail.pts[0], s.trail.pts[0]);
+            for &p in &s.trail.pts {
+                grow(&mut lo, &mut hi, p);
+            }
+            assert_eq!(got, Aabb::new(vector3(lo), vector3(hi - lo)), "lay {k}");
+        }
     }
 }

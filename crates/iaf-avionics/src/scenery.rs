@@ -290,6 +290,8 @@ pub struct Found {
 #[derive(Default)]
 pub struct Scenery {
     cells: HashMap<(i64, i64), CellIndex>,
+    /// The cells with a building or a tree in each bucket (`top`'s lookup: one bucket, not every cell).
+    by_bucket: HashMap<Key, Vec<(i64, i64)>>,
     /// Damaged buildings by (cell i, cell j, index); kept when their cell unloads.
     damage: HashSet<(i64, i64, u32)>,
 }
@@ -334,11 +336,27 @@ fn first(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
 
 impl Scenery {
     pub fn insert(&mut self, i: i64, j: i64, cell: Cell) {
-        self.cells.insert((i, j), CellIndex::new(cell));
+        self.remove(i, j);
+        let ix = CellIndex::new(cell);
+        for &key in ix.buildings.keys().chain(ix.trees.keys()) {
+            let at = self.by_bucket.entry(key).or_default();
+            if !at.contains(&(i, j)) {
+                at.push((i, j));
+            }
+        }
+        self.cells.insert((i, j), ix);
     }
 
     pub fn remove(&mut self, i: i64, j: i64) {
-        self.cells.remove(&(i, j));
+        let Some(ix) = self.cells.remove(&(i, j)) else { return };
+        for key in ix.buildings.keys().chain(ix.trees.keys()) {
+            if let Some(at) = self.by_bucket.get_mut(key) {
+                at.retain(|&c| c != (i, j));
+                if at.is_empty() {
+                    self.by_bucket.remove(key);
+                }
+            }
+        }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -387,7 +405,8 @@ impl Scenery {
         let key = bucket(x, y);
         let (xf, yf) = (x as f32, y as f32);
         let mut top = 0.0f32;
-        for (&(i, j), c) in &self.cells {
+        for &(i, j) in self.by_bucket.get(&key).into_iter().flatten() {
+            let c = &self.cells[&(i, j)];
             if !c.near(x, y, 0.0) {
                 continue;
             }

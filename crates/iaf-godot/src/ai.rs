@@ -29,7 +29,7 @@ use iaf_flight::autopilot::Leader;
 
 use crate::entities::{BanditIn, IafEntities};
 use crate::flight::{IafFlight, to_enu};
-use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
+use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3, with_terrain};
 
 /// A lead's order by its name (`IafAi.set_plan`).
 fn lead_step(order: &str) -> Option<LeadStep> {
@@ -780,8 +780,13 @@ impl IafSite {
     fn tick(&mut self, now: f64, alive: VarArray, targets: Variant, ground: Callable) -> VarDictionary {
         let alive: Vec<bool> = alive.iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect();
         let targets = targets_of(&targets);
-        let ground = terrain(Some(ground));
-        let out = self.site.tick(now, &alive, &targets, &ground);
+        let (out, parts) = with_terrain(Some(ground), |ground| {
+            let out = self.site.tick(now, &alive, &targets, ground);
+            let parts: VarArray = (0..self.site.spec().parts.len())
+                .map(|i| vector3(self.site.part_pos(i, ground)).to_variant())
+                .collect();
+            (out, parts)
+        });
         if self.site.replan {
             // The march order: its route on the roads where they serve, as a convoy's (IafConvoy).
             let to = self.site.positions[self.site.at];
@@ -801,8 +806,6 @@ impl IafSite {
                 varray![*p as i64, id.as_str(), i64::from(*n), Vector2::new(e[0] as f32, e[1] as f32)].to_variant()
             })
             .collect();
-        let parts: VarArray =
-            (0..self.site.spec().parts.len()).map(|i| vector3(self.site.part_pos(i, &ground)).to_variant()).collect();
         vdict! {
             "search" => out.search, "track" => out.track, "tracks" => &tracks, "launches" => &launches,
             "bursts" => &bursts, "parts" => &parts, "heading" => self.site.course, "phase" => self.site.phase(now),
@@ -957,19 +960,62 @@ impl IafSalvo {
         rcs_dict(&self.salvo.spec.rcs)
     }
 
-    /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null): the drones in launch order as
-    /// [phase (wait, cruise, dive, impact, down), pos, vel (world), heading, pitch (degrees)], an array each.
+    /// Advances `dt` s on the terrain `ground` (Callable(Vector3) -> float or null), then places each flying drone
+    /// whose entity of `ents` (drones.gd, null before its launch) still holds "drone", as drones.gd `_place` does:
+    /// its world, vel, heading and alt set as terrain_view.gd `mission_entity_moved` with `field_ground` does (scene
+    /// = world less `origin`, the terrain's `world_origin`; kept off the ground, put on it only within 10 m), pushed
+    /// into `store` (the runtime's `IafEntities`; null none), its node moved and turned. [phase (wait, cruise, dive,
+    /// impact, down), pos (world), heading]: the drones in launch order, an array each.
     #[func]
-    fn step(&mut self, dt: f64, ground: Callable) -> VarArray {
+    fn step_placed(
+        &mut self,
+        dt: f64,
+        ground: Callable,
+        ents: VarArray,
+        origin: Vector2,
+        mut store: Option<Gd<IafEntities>>,
+    ) -> VarArray {
         let ground = terrain(Some(ground));
         self.salvo.step(dt.max(0.0), &ground);
+        let mut store = store.as_mut().map(|s| s.bind_mut());
+        let k = Keys::new(["world", "vel", "heading", "alt", "node", "key", "drone"]);
         let d = &self.salvo.drones;
+        for (i, e) in ents.iter_shared().enumerate() {
+            let (Some(d), Ok(mut e)) = (d.get(i), e.try_to::<VarDictionary>()) else { continue };
+            if matches!(d.phase.name(), "wait" | "down") || !e.contains_key(&k.0[6]) {
+                continue;
+            }
+            let (w, v, heading) = (vector3(d.pos), vector3(d.vel), d.heading());
+            e.set(&k.0[0], w);
+            e.set(&k.0[1], v);
+            e.set(&k.0[2], heading);
+            let mut pos = Vector3::new(w.x - origin.x, w.z, -(w.y - origin.y));
+            if let Some(g) = crate::heights::FIELD.read().unwrap().height(vec3(w))
+                && f64::from(pos.y) <= g + 10.0
+            {
+                pos.y = g as f32;
+            }
+            e.set(&k.0[3], f64::from(pos.y));
+            if let Some(st) = store.as_mut() {
+                let key = k.get(&e, 5).try_to::<GString>().unwrap_or_default().to_string();
+                st.set_place(&key, w, Some(f64::from(pos.y)), v.to_variant(), heading);
+            }
+            if let Ok(mut node) = k.get(&e, 4).try_to::<Gd<godot::classes::Node3D>>() {
+                node.set_position(pos);
+                node.set_rotation(Vector3::new(d.pitch().to_radians() as f32, -heading.to_radians() as f32, 0.0));
+            }
+        }
         let phase: PackedStringArray = d.iter().map(|d| GString::from(d.phase.name())).collect();
         let pos: PackedVector3Array = d.iter().map(|d| vector3(d.pos)).collect();
-        let vel: PackedVector3Array = d.iter().map(|d| vector3(d.vel)).collect();
         let heading: PackedFloat64Array = d.iter().map(|d| d.heading()).collect();
-        let pitch: PackedFloat64Array = d.iter().map(|d| d.pitch()).collect();
-        varray![&phase, &pos, &vel, &heading, &pitch]
+        varray![&phase, &pos, &heading]
+    }
+
+    /// Drone `i` now: [pos, vel (world), heading, pitch (degrees)]; [] none.
+    #[func]
+    fn drone(&self, i: i64) -> VarArray {
+        let Some(d) = usize::try_from(i).ok().and_then(|i| self.salvo.drones.get(i)) else { return VarArray::new() };
+        varray![vector3(d.pos), vector3(d.vel), d.heading(), d.pitch()]
     }
 
     /// The game destroyed drone `i`: it flies no more.
