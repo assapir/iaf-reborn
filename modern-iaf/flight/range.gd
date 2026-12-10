@@ -5,7 +5,8 @@
 # 36N, the mission frame). The sites wait for the ground under them to load (_sites_grounded). They stand with their
 # radars off and the range switches each on as the jet comes within its search reach and a half (_switch_on): the
 # Tor's 10-minute duty cycle (docs/ai.md §15.1) then starts with the student's run, not with the take-off, so a pass
-# flown as briefed meets the site radiating and gets a launch (training.md §16.13).
+# flown as briefed meets the site radiating and gets a launch (training.md §16.13). A campaign day's S-300 network
+# (`nets`: its search radar and post) stands with the sites and commands them all (air_defence.gd `spawn_net`).
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -16,7 +17,7 @@ const FIRST_ID := -10000
 var host: Node  # terrain_view.gd
 var spec := {}
 var threats := false
-## What was placed (tests): {targets [entities], sites [site records]}; {} before.
+## What was placed (tests): {targets [entities], sites [site records], nets [each network's parts]}; {} before.
 var placed := {}
 var _next_ground := 0.0
 ## The sites still to place, once their ground has loaded (_sites_grounded).
@@ -51,7 +52,7 @@ func _process(_delta: float) -> void:
 
 ## Stands the range's targets and (with `threats`) its sites; placed's record.
 func place() -> Dictionary:
-	placed = {"targets": [], "sites": []}
+	placed = {"targets": [], "sites": [], "nets": []}
 	var side := 1 if int(host.runtime.player_entity().get("side", 2)) == 2 else 2
 	var targets: Array = spec.get("targets", [])
 	for i in targets.size():
@@ -72,7 +73,10 @@ func place() -> Dictionary:
 ## Whether the ground under every site has loaded: a site stands its parts and sights from the height it is spawned
 ## on, so it waits for that ground (the range lies 75 to 330 km from the home bases, beyond the first ground).
 func _sites_grounded() -> bool:
-	return spec.get("sites", []).all(func(s): return host.mission_ground(Vector3(s.at[0], s.at[1], 0.0)) != null)
+	var points: Array = spec.get("sites", []).map(func(s): return s.at)
+	for n in spec.get("nets", []):
+		points += [n.radar, n.post]
+	return points.all(func(p): return host.mission_ground(Vector3(p[0], p[1], 0.0)) != null)
 
 
 func _place_sites() -> void:
@@ -86,6 +90,10 @@ func _place_sites() -> void:
 			rec.cid = String(s.get("cid", ""))  # a campaign day's site: its campaign id (campaign_day.gd)
 			placed.sites.append(rec)
 			_off.append(rec)
+	# A campaign day's S-300 network (sim.range.nets): its radar and post over every site placed (air_defence.gd).
+	for n in spec.get("nets", []):
+		var radar := Vector3(n.radar[0], n.radar[1], 0.0)
+		placed.nets.append(ad.spawn_net(radar, Vector3(n.post[0], n.post[1], 0.0), placed.sites))
 	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])
 
 

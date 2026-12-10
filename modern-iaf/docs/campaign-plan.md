@@ -525,12 +525,14 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 1. **The package lead** ([ai-plan.md](ai-plan.md) K1, Planned): timing, push, roles and abort across flights.
 2. **Placing the enemy from a mission:** the sites, the network, the drones, the convoys and the enemy flights are
    reached through dev hooks and the training ranges only ("Just isn't reachable by mission yet", K5–K7, K14). A
-   mission field for them is missing; the range format (`modern-iaf/data/ranges`) is the closest.
+   campaign day places its area's sites and, with a standing S-300 battery, the S-300's network (its search radar
+   and command post beside the battery, inferred; built 10 December 2026); the convoys and the enemy flights are not
+   placed by a mission.
 3. **Flight tasks:** a flight's task is one of training, CAP, strike or escort (`flights.rs` `TASKS`). Missing:
    - suppression of air defences;
    - the launcher hunt in a kill box;
-   - the tanker as a task;
-   - the AWACS orbit as a task;
+   - the tanker and the AWACS orbit stay a mission's support, not a flight's task: only the player's four-ship flies
+     live (§17 phase 6), and a day's mission places the tanker on its route and the AWACS on its station;
    - CAP against drones over Israel: built for a defensive day's station four-ship (10 December 2026, §14).
 4. **Launchers:** the TEL's record and model are built (§16.10); its behaviour (hide, set-up, launch, move) and the
    launch sites are missing.

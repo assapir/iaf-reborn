@@ -1153,6 +1153,20 @@ impl State {
                 }
             }
         }
+        // The S-300 regiment's network (docs/ai.md §15.5, ai-plan.md K6): its 64N6E2 search radar and 54K6E2 post
+        // beside the area's first standing S-300 battery, over every site of the area; gone with the battery.
+        let nets: Vec<Value> = sites
+            .iter()
+            .find(|u| u["kind"] == "s300")
+            .map(|u| {
+                let (lat, lon) = (u["lat"].as_f64().unwrap_or(0.0), u["lon"].as_f64().unwrap_or(0.0));
+                let at = |north: f64, east: f64| {
+                    json!({"lat": lat + north / 111_320.0, "lon": lon + east / (111_320.0 * lat.to_radians().cos())})
+                };
+                json!({"radar": at(NET_NORTH_M, 0.0), "post": at(NET_NORTH_M + 1_000.0, 1_000.0)})
+            })
+            .into_iter()
+            .collect();
         let dist = km(base, aim);
         let lerp = |x: f64| (base.0 + (aim.0 - base.0) * x, base.1 + (aim.1 - base.1) * x);
         let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.cruise_kmh});
@@ -1257,7 +1271,7 @@ impl State {
             "targets": [],
             "sam_sites": [],
             "tanker": tanker,
-            "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites},
+            "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites, "nets": nets},
             "sources": {"time": src, "date": src, "weather": src, "wind_kt": "inferred", "wind_from": "inferred",
                         "start.elevation_m": src, "route": src, "loadout": src, "campaign": src},
             "notes": {"": "written by the campaign from the war state for the day's picked flight (crates/iaf-campaign State::mission)"},
@@ -1434,6 +1448,10 @@ pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
+
+/// A network's search radar this far north of its S-300 battery, its post 1 km beyond and east (m; inferred, as free
+/// combat's layout: iaf_ai::free_combat NET_SIDE).
+const NET_NORTH_M: f64 = 3_000.0;
 
 /// The menu id of the day's generated mission (`State::mission`; ours from 2000, data-formats.md §5).
 pub const CAMPAIGN_MENU_ID: u32 = 2190;

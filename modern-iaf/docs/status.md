@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The S-300's network on a campaign day (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §9.4 item 2, §17 phase 5):** a day against an area with a standing S-300 battery
+  (Tehran, Isfahan) also places the battery's network: its 64N6E2 search radar and 54K6E2 command post beside it, over
+  every site of the area (`flight/range.gd`, the K6 network of [../../docs/ai.md](../../docs/ai.md) §15.5). Checked by
+  `crates/iaf-campaign/tests/campaign.rs`. Not started: the enemy flights and convoys placed by a mission.
 - **A campaign CAP day flies (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §14, §17 phase 5):** on a defensive day a CAP station's four-ship (East over
   Jordan, North over the Golan) can be picked: its mission is the prologue's raid flow with the day's drones for the

@@ -54,8 +54,14 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
             })
             .collect()
     };
-    c["sim"]["range"] =
-        json!({"id": "campaign", "targets": placed("targets", "unit"), "sites": placed("sites", "kind")});
+    let nets: Vec<Value> = m["campaign"]["nets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|n| json!({"radar": grid(&n["radar"], 0.0).0, "post": grid(&n["post"], 0.0).0}))
+        .collect();
+    c["sim"]["range"] = json!({"id": "campaign", "targets": placed("targets", "unit"), "sites": placed("sites", "kind"),
+        "nets": nets});
     c["sim"]["range_threats"] = json!(true);
     c["sim"]["campaign"] =
         json!({"id": m["campaign"]["id"], "day": m["campaign"]["day"], "task": m["campaign"]["task"]});

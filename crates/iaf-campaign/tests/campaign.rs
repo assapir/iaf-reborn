@@ -190,3 +190,32 @@ fn every_target_has_its_own_sourced_place_near_its_area() {
         }
     }
 }
+
+#[test]
+fn an_s300_area_has_its_network_with_its_battery() {
+    let r = record("epic_fury").unwrap();
+    let mut seen = 0;
+    for seed in 0..4 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let fl = s.ato.as_ref().unwrap().flights().len();
+            let can: Vec<usize> = (0..fl).filter(|i| refusal(r, &s, *i).is_none()).collect();
+            for i in can {
+                s.pick(r, i).unwrap();
+                let Some(m) = s.mission(r) else { continue };
+                let c = &m["campaign"];
+                let s300 = c["sites"].as_array().unwrap().iter().any(|u| u["kind"] == "s300");
+                let nets = c["nets"].as_array().map_or(0, Vec::len);
+                assert_eq!(nets, usize::from(s300), "one network with a standing S-300: {c}");
+                if s300 {
+                    seen += 1;
+                    assert!(c["nets"][0]["radar"]["lat"].is_f64() && c["nets"][0]["post"]["lon"].is_f64());
+                }
+            }
+            s.resolve(r, None);
+        }
+    }
+    assert!(seen > 0, "a day against an S-300 area");
+}
