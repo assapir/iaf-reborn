@@ -56,7 +56,7 @@ fn the_day_plans_picks_and_refuses() {
     assert_eq!(ato.numbers()[ato.pick], 1);
     // A pair, the tanker and a jet the sim does not fly are refused; the pick renumbers.
     for (i, (_, f)) in fl.iter().enumerate() {
-        let can = f.count == 4 && ["f16i", "f35i", "f16d"].contains(&f.unit.as_str());
+        let can = f.count == 4 && ["f16i", "f35i"].contains(&f.unit.as_str()) && f.task != "cap";
         assert_eq!(refusal(r, &s, i).is_none(), can, "{} × {}", f.unit, f.count);
         if can {
             s.pick(r, i).unwrap();
@@ -105,4 +105,43 @@ fn a_saved_war_fits_a_changed_record() {
     s.plan(r, "f16i");
     s.resolve(r, None);
     assert_eq!(s.day, 2, "the fitted war resolves its day");
+}
+
+#[test]
+fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
+    let r = record("epic_fury").unwrap();
+    let (mut seen, mut ordinary) = (0, 0);
+    for seed in 0..40 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        s.day = 2;
+        s.plan(r, "f16i");
+        let ato = s.ato.clone().unwrap();
+        let caps: Vec<_> = ato.packages.iter().filter(|p| p.task == "cap").collect();
+        let strikes = ato.packages.iter().filter(|p| p.task == "strike" || p.task == "sead").count();
+        if !ato.defensive {
+            ordinary += 1;
+            assert_eq!(caps.len(), 1, "an ordinary day: one CAP of pairs");
+            assert!(caps[0].flights.iter().all(|f| f.count == 2));
+            continue;
+        }
+        seen += 1;
+        assert!(ato.salvo > 1.0);
+        assert_eq!(caps.len(), r.cap_stations.len(), "a defensive day: a CAP package per station");
+        for p in &caps {
+            assert!(p.flights.len() >= 2 && p.flights.iter().all(|f| f.count == 4), "four-ships in turns");
+            let w = p.window.unwrap();
+            let turns = p.flights.len() as u32 * r.rules.cap_turn_min;
+            assert!(turns >= w[1] - w[0], "the turns cover the window");
+        }
+        assert!(strikes <= 2, "one objective (and its SEAD) on a defensive day: {strikes}");
+        // A CAP four-ship is refused at the pick with its own line.
+        let fl = ato.flights();
+        let i = fl.iter().position(|(_, f)| f.task == "cap").unwrap();
+        assert_eq!(refusal(r, &s, i), Some("cmp_refuse_task"));
+        let res = s.resolve(r, None);
+        let rows = res["packages"].as_array().unwrap().iter().filter(|p| p["task"] == "cap").count();
+        assert_eq!(rows, r.cap_stations.len(), "each station has its results row");
+    }
+    assert!(seen > 0 && ordinary > 0, "both kinds of day: {seen} defensive, {ordinary} ordinary");
 }

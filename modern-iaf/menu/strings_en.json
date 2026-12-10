@@ -680,6 +680,7 @@
 	"cmp_tanks": "%d tanks",
 	"cmp_refuse_flight": "Only a four-ship of a jet the sim flies can be led",
 	"cmp_refuse_jets": "Not enough jets ready: pick another flight",
+	"cmp_refuse_task": "A CAP flight cannot be led yet: pick a strike flight",
 	"cmp_no_mission": "The day's mission could not be made: press Briefing again",
 	"cmp_results": "Day %d: results",
 	"res_destroyed": "Destroyed",

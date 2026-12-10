@@ -289,6 +289,7 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `red` | sites (kind, place, network), targets (kind, place, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3) |
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
+| `cap_stations` | the defensive days' CAP stations (§14): each its `label` and the drones it meets (`target`) |
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
 | `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
 | `loadouts` | the picked flight's mission load by `task.unit`: station → store ([data-formats.md](data-formats.md) §5 `loadout`); `loads` lists the same stores for the day screen |
@@ -1088,8 +1089,17 @@ more than 400 missiles had been fired by about 27 March[^jns-0327]. The drones l
 
 **Every day is partly defensive.** Step 7 of §7 runs every day: the launchers still standing fire, and the drones fly.
 A day becomes a **defensive day** when the enemy's planned salvo is large: Iran's answer to a big strike, or a salvo
-that intel sees coming (proposal: the record's `daily` rule gives a salvo size per day from the launchers standing and
-missiles left; a salvo over a set size makes the day defensive; inferred).
+that intel sees coming (inferred).
+
+**As built (10 December 2026):** the planner rolls a big salvo on a day after the first (`rules.big_salvo`: its chance
+and its size against an ordinary day's); the expected salvo is the launchers standing times `missiles_per_launcher`
+plus the day's drones, both times that size. At `rules.defensive_salvo` or more the day is defensive: one strike
+objective instead of two, and a CAP package per station of `cap_stations` (East and North, each with the drones it
+meets), each a four-ship on station at a time, in turns of `rules.cap_turn_min` through the CAP window. The resolver
+fires the salvo the day's strikes left standing; it shares the drones between the stations, and each drone meets one
+station's jets with a chance per pair on station (`1 − (1 − cap_kill)^pairs`). An ordinary day keeps its one CAP of
+pairs. A CAP four-ship is refused at the pick (`cmp_refuse_task`) until its mission is written (§17 phase 5). Not
+started: the alert pairs and the located launchers (item 4 below).
 
 **How the ATO planner plans it** (proposal):
 - **The expected salvo:** the launchers known standing, their missiles and the drones' stocks give the size and the
@@ -1629,8 +1639,8 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 
 1. **The core without a flight** (built 7 December 2026, the numbers inferred): the record format (in the library, no
    compiler step), the state, the planner, the resolver, the enemy's turn and the goals, our air defence with its
-   stocks (§15); a whole campaign resolved by numbers in a headless test. Not built: the defensive days' larger CAP
-   (§14: every day has one CAP package today).
+   stocks (§15); a whole campaign resolved by numbers in a headless test. The defensive days' larger CAP (§14)
+   built 10 December 2026.
 2. **The screens** (built 7 December 2026): the Campaign screen and the day as approved (A165), and the day's
    results (A168), on the core; `task_cap` says פטרול (§2). A flight's Briefing and Fly go through one hook
    (`campaign_page.gd` `mission_for`): the prologue's mission file, or the day's mission the campaign writes (phase 6).

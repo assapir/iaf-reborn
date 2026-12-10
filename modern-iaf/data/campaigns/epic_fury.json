@@ -239,6 +239,7 @@
   "en": "Israel",
   "he": "ישראל"
  },
+ "cap_stations": [{"label": {"en": "East", "he": "מזרח"}, "target": {"en": "Drones from the east", "he": "כטב\"מים ממזרח"}}, {"label": {"en": "North", "he": "צפון"}, "target": {"en": "Drones over the Golan", "he": "כטב\"מים מעל רמת הגולן"}}],
  "cap_target": {
   "en": "Drones over the Golan",
   "he": "כטב\"מים מעל רמת הגולן"
@@ -689,7 +690,7 @@
   "route_alt_m": 7600,
   "push_km": 60,
   "tanker_track_km": 650,
-  "spread_m": 200
+  "spread_m": 200, "big_salvo": [0.2, 4], "defensive_salvo": 60, "cap_turn_min": 180
  },
  "goals": {
   "air_defence": 0.8,
@@ -719,7 +720,7 @@
   "areas": "the city centres; the targets stand round them (dlat, dlon in degrees), not at real places (campaign-plan.md §9.4 item 8)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
   "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock",
-  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3)",
+  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",

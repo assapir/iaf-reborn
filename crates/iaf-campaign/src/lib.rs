@@ -81,6 +81,13 @@ pub struct Group {
     pub targets: Vec<Target>,
 }
 
+/// A CAP station (§14): the package's label and the drones it meets (its results row).
+#[derive(Deserialize, Clone, Default, Debug)]
+pub struct Station {
+    pub label: Text,
+    pub target: Text,
+}
+
 #[derive(Deserialize, Clone, Default, Debug)]
 pub struct Enemy {
     pub missiles: f64,
@@ -131,6 +138,14 @@ pub struct Rules {
     pub tanker_track_km: f64,
     #[serde(default)]
     pub spread_m: f64,
+    /// The defensive days (§14): a day's big salvo [chance, size against an ordinary day's], the expected salvo
+    /// (missiles and drones) that makes the day defensive, a CAP four-ship's turn on station (min).
+    #[serde(default)]
+    pub big_salvo: [f64; 2],
+    #[serde(default)]
+    pub defensive_salvo: f64,
+    #[serde(default)]
+    pub cap_turn_min: u32,
 }
 
 /// One campaign record (campaign-plan.md §5). A record without `groups` has no content yet ("Coming soon").
@@ -162,6 +177,8 @@ pub struct Record {
     pub tanker_area: Text,
     pub cap_area: Text,
     pub cap_target: Text,
+    /// The CAP stations of a defensive day (§14), each a package of four-ships in turn.
+    pub cap_stations: Vec<Station>,
     pub groups: Vec<Group>,
     pub enemy: Enemy,
     pub air_defence: BTreeMap<String, Layer>,
@@ -286,9 +303,17 @@ pub struct Ato {
     pub packages: Vec<Package>,
     /// The picked flight, an index into `flights()`.
     pub pick: usize,
+    /// The enemy's salvo against an ordinary day's (intel sees a big one coming, §14); 0 in a war saved before it: 1.
+    pub salvo: f64,
+    /// A defensive day (§14): one strike objective, the CAP stations manned by four-ships in turn.
+    pub defensive: bool,
 }
 
 impl Ato {
+    fn salvo(&self) -> f64 {
+        if self.salvo > 0.0 { self.salvo } else { 1.0 }
+    }
+
     /// Every flight in list order: (package index, flight).
     pub fn flights(&self) -> Vec<(usize, &Flight)> {
         self.packages.iter().enumerate().flat_map(|(i, p)| p.flights.iter().map(move |f| (i, f))).collect()
@@ -435,6 +460,10 @@ pub fn refusal(r: &Record, s: &State, i: usize) -> Option<&'static str> {
     if !sq.player || f.count != 4 {
         return Some("cmp_refuse_flight");
     }
+    if !matches!(f.task.as_str(), "strike" | "sead") {
+        // A day's mission is written for a strike flight only (§9.3); the CAP's is phase 5's (§9.4 item 3).
+        return Some("cmp_refuse_task");
+    }
     if s.ready(r, &f.squadron).0 < f.count {
         return Some("cmp_refuse_jets");
     }
@@ -490,6 +519,22 @@ impl State {
         }
     }
 
+    /// The enemy's day at `salvo` times an ordinary day's (§7 step 7, §14): (ballistic missiles, drones), from the
+    /// launchers standing and the drone plants' share left, no more than the stocks.
+    fn salvo_size(&self, r: &Record, salvo: f64) -> (u32, u32) {
+        let launchers: f64 = r
+            .groups
+            .iter()
+            .flat_map(|g| &g.targets)
+            .filter(|t| t.kind == "launchers")
+            .map(|t| f64::from(self.targets[&t.id].left))
+            .sum();
+        let production = self.goal(r, "production");
+        let missiles = (launchers * r.enemy.missiles_per_launcher * salvo).round().min(self.enemy_missiles).max(0.0);
+        let drones = (r.enemy.drones_per_day * (1.0 - production) * salvo).round().min(self.enemy_drones).max(0.0);
+        (missiles as u32, drones as u32)
+    }
+
     /// Squadron `id`'s (jets ready, crews ready).
     pub fn ready(&self, r: &Record, id: &str) -> (u32, u32) {
         let sq = r.squadron(id);
@@ -534,15 +579,22 @@ impl State {
                 break;
             }
         }
+        // The enemy's salvo intel sees coming (§14): a big one some days, after the first; over the record's size the
+        // day is defensive.
+        let salvo = if self.day > 1 && rng.chance(ru.big_salvo[0]) { ru.big_salvo[1].max(1.0) } else { 1.0 };
+        let (missiles, drones) = self.salvo_size(r, salvo);
+        let defensive = salvo > 1.0 && f64::from(missiles + drones) >= ru.defensive_salvo;
         // The objectives: the standing groups by priority, the air defences first while they stand (§7.1), at most
-        // two a day; a group whose area has standing air defences gets a strike on them first.
+        // two a day (one on a defensive day: its jets fly CAP, §14); a group whose area has standing air defences
+        // gets a strike on them first.
         let rank = |g: &Group| SETS.iter().position(|s| *s == g.set).unwrap_or(9) as f64 * 100.0 - g.value;
         let mut groups: Vec<&Group> = r.groups.iter().filter(|g| self.group_standing(g)).collect();
         groups.sort_by(|a, b| rank(a).total_cmp(&rank(b)));
         let ad_left = groups.iter().any(|g| g.set == "air_defence");
-        let mut objectives: Vec<&Group> = groups.iter().filter(|g| g.set != "air_defence").take(2).copied().collect();
+        let n = if defensive { 1 } else { 2 };
+        let mut objectives: Vec<&Group> = groups.iter().filter(|g| g.set != "air_defence").take(n).copied().collect();
         if objectives.is_empty() || (ad_left && self.day == 1) {
-            objectives = groups.iter().filter(|g| g.set == "air_defence").take(2).copied().collect();
+            objectives = groups.iter().filter(|g| g.set == "air_defence").take(n).copied().collect();
         }
         let by_task = |t: &str| r.squadrons.iter().filter(move |s| s.tasks.iter().any(|x| x == t)).collect::<Vec<_>>();
         let flight = |sq: &Squadron, count: u32, task: &str, takeoff: u32, targets: Vec<String>| Flight {
@@ -637,18 +689,35 @@ impl State {
             let at = packages.iter().position(|p| p.task == "strike").map_or(packages.len(), |i| i + 1);
             packages.insert(at, t);
         }
-        // CAP over Israel against the drones, every day (§14).
+        // CAP over Israel against the drones, every day (§14): a pair at a time; on a defensive day each station a
+        // four-ship at a time, in turns through the window.
         if let Some(sq) = by_task("cap").first() {
-            let w = ru.cap_windows.first().map_or([0, 0], |w| [w[1], w[2]]);
-            packages.push(Package {
-                task: "cap".into(),
-                label: r.cap_area.clone(),
-                window: Some(w),
-                flights: ru.cap_windows.iter().map(|c| flight(sq, 2, "cap", c[0], vec![])).collect(),
-                ..Package::default()
-            });
+            let c0 = ru.cap_windows.first().copied().unwrap_or([0, 0, 0]);
+            let w = [c0[1], c0[2]];
+            if defensive && !r.cap_stations.is_empty() && ru.cap_turn_min > 0 {
+                let turns = (w[1].saturating_sub(w[0])).div_ceil(ru.cap_turn_min);
+                for st in &r.cap_stations {
+                    packages.push(Package {
+                        task: "cap".into(),
+                        label: st.label.clone(),
+                        window: Some(w),
+                        flights: (0..turns)
+                            .map(|k| flight(sq, 4, "cap", c0[0] + k * ru.cap_turn_min, vec![]))
+                            .collect(),
+                        ..Package::default()
+                    });
+                }
+            } else {
+                packages.push(Package {
+                    task: "cap".into(),
+                    label: r.cap_area.clone(),
+                    window: Some(w),
+                    flights: ru.cap_windows.iter().map(|c| flight(sq, 2, "cap", c[0], vec![])).collect(),
+                    ..Package::default()
+                });
+            }
         }
-        let mut ato = Ato { day: self.day, weather, packages, pick: 0 };
+        let mut ato = Ato { day: self.day, weather, packages, pick: 0, salvo, defensive };
         // The default pick: the first flight that can fly in `jet`, else the first that can fly.
         self.ato = Some(ato.clone());
         let fl = ato.flights();
@@ -862,20 +931,23 @@ impl State {
         }
         let Day { mut rows_by, moves, points, areas, jets_lost, missing, .. } = d;
         // The enemy's day (§7 step 7, §14): the launchers standing fire, the drones fly; the CAP, then the layers.
-        let launchers: f64 = r
-            .groups
-            .iter()
-            .flat_map(|g| &g.targets)
-            .filter(|t| t.kind == "launchers")
-            .map(|t| f64::from(self.targets[&t.id].left))
-            .sum();
-        let production = self.goal(r, "production");
-        let missiles = (launchers * r.enemy.missiles_per_launcher).round().min(self.enemy_missiles).max(0.0) as u32;
-        let drones = (r.enemy.drones_per_day * (1.0 - production)).round().min(self.enemy_drones).max(0.0) as u32;
+        let (missiles, drones) = self.salvo_size(r, ato.salvo());
         self.enemy_missiles -= f64::from(missiles);
         self.enemy_drones -= f64::from(drones);
-        let has_cap = ato.packages.iter().any(|p| p.task == "cap");
-        let cap_kills = if has_cap { rng.count(drones, ru.cap_kill) } else { 0 };
+        // The CAP stations share the drones; each drone meets one station's jets on station, a chance per pair
+        // (§14: a four-ship on station twice a pair's).
+        let caps: Vec<usize> = (0..ato.packages.len()).filter(|i| ato.packages[*i].task == "cap").collect();
+        let n = caps.len() as u32;
+        let cap_met: Vec<u32> = (0..n).map(|i| drones / n + u32::from(i < drones % n)).collect();
+        let cap_down: Vec<u32> = caps
+            .iter()
+            .zip(&cap_met)
+            .map(|(pi, met)| {
+                let pairs = ato.packages[*pi].flights.iter().map(|f| f.count).max().unwrap_or(0) as f64 / 2.0;
+                rng.count(*met, 1.0 - (1.0 - ru.cap_kill).powf(pairs))
+            })
+            .collect();
+        let cap_kills: u32 = cap_down.iter().sum();
         let mut landed_b = 0;
         for _ in 0..missiles {
             let mut down = false;
@@ -909,14 +981,14 @@ impl State {
         self.home_front += f64::from(landed_b) * ru.home_ballistic + f64::from(landed_d) * ru.home_drone;
         let launched = missiles + drones;
         let salvos = if launched == 0 { 0 } else { (f64::from(launched) / r.enemy.salvo).ceil() as u32 };
-        // The CAP's row (§11.4): the drones it met.
-        if let Some(pi) = ato.packages.iter().position(|p| p.task == "cap") {
+        // Each CAP's row (§11.4): the drones it met.
+        for ((pi, met), down) in caps.iter().copied().zip(cap_met).zip(cap_down) {
             let ns: Vec<u32> = (0..ato.packages[pi].flights.len()).map(|i| nums[starts[pi] + i]).collect();
-            let res = if drones == 0 {
+            let res = if met == 0 {
                 "missed"
-            } else if cap_kills * 2 >= drones {
+            } else if down * 2 >= met {
                 "destroyed"
-            } else if cap_kills > 0 {
+            } else if down > 0 {
                 "damaged"
             } else {
                 "missed"
@@ -924,7 +996,7 @@ impl State {
             rows_by.insert(
                 pi,
                 vec![json!({"n": ns, "picked": (starts[pi]..starts[pi] + ns.len()).contains(&ato.pick),
-                "name": r.cap_target, "result": res, "detail": {"of": [cap_kills, drones]}})],
+                "name": cap_target(r, &ato.packages[pi].label), "result": res, "detail": {"of": [down, met]}})],
             );
         }
         // The night (§7 step 1): repairs move on; a site repaired fires again.
@@ -1179,7 +1251,7 @@ impl State {
                 let from = r.bases.get(&f.base).copied().unwrap_or(r.home());
                 let to = f.targets.first().and_then(|t| r.target(t)).map(|(g, t)| r.place(g, t));
                 let (area, target) = match p.task.as_str() {
-                    "cap" => (None, r.cap_target.clone()),
+                    "cap" => (None, cap_target(r, &p.label)),
                     "tanker" => (None, r.tanker_area.clone()),
                     _ => {
                         let t = f.targets.first().and_then(|t| r.target(t));
@@ -1216,6 +1288,7 @@ impl State {
         }
         let tanker_n = nums.iter().zip(ato.flights()).find(|(_, (_, f))| f.task == "tanker").map(|(n, _)| *n);
         json!({"day": self.day, "date": r.date(self.day), "weather": ato.weather, "flights": i, "pick": ato.pick,
+               "defensive": ato.defensive,
                "packages": packages, "tanker_n": tanker_n, "callsigns": r.callsigns})
     }
 }
@@ -1299,6 +1372,11 @@ fn bearing(a: (f64, f64), b: (f64, f64)) -> f64 {
     let y = dlo.sin() * la2.cos();
     let x = la1.cos() * la2.sin() - la1.sin() * la2.cos() * dlo.cos();
     y.atan2(x).to_degrees().rem_euclid(360.0)
+}
+
+/// The drones a CAP package meets: its station's, else the record's (an ordinary day's pair over Israel).
+fn cap_target(r: &Record, label: &Text) -> Text {
+    r.cap_stations.iter().find(|s| s.label.en == label.en).map_or_else(|| r.cap_target.clone(), |s| s.target.clone())
 }
 
 /// `w` with its first letter upper case ("ramat" → "Ramat").

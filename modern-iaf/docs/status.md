@@ -3,6 +3,14 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The defensive days' larger CAP (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §14, §17 phase 1):** some days after the first, intel sees a big salvo coming
+  (the record's `big_salvo`); when the expected missiles and drones reach `defensive_salvo`, the day is defensive: one
+  strike objective instead of two, and a CAP package per station (East, North), each a four-ship on station at a time
+  in turns of `cap_turn_min` through the window. The resolver shares the day's drones between the stations; a drone
+  meets one station's jets, a chance per pair on station. Each station has its row in the day's results. A CAP
+  four-ship is refused at the pick until the CAP mission is written (§17 phase 5). Checked by
+  `crates/iaf-campaign/tests/campaign.rs`. Not started: the alert pairs and the located launchers of §14.
 - **The telemetry server (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md) §5,
   §8 phase 1; [../../backend/telemetry/README.md](../../backend/telemetry/README.md))**: the Cloudflare Worker in
   `backend/telemetry/` takes batches and delete requests, checks them against the JSON Schema
