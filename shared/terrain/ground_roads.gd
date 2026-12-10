@@ -13,6 +13,7 @@ const MOVE := 500.0
 const FAR := 1500.0
 
 static var _on := false
+static var _opened := false
 static var _asked := Vector2(INF, INF)
 static var _pending := false
 static var _tex: ImageTexture
@@ -36,13 +37,23 @@ static func available() -> bool:
 	return Settings.has_converted(Settings.roads_dir().path_join("main.bin"))
 
 
-## Roads = Detailed with the road layer (opened once per process).
-static func wanted() -> bool:
-	if not (Settings.ground_roads == "detailed" and available() and IafRoads.open(dir())):
+## Opens the road layer and the layers beside it (Settings.extra_road_dirs(): their main roads merged into the
+## layer's), once per process (each layer's main.bin read once: a convoy's spawn calls here in flight); false without
+## the layer. The convoys and the roads' queries read it through here.
+static func open() -> bool:
+	if _opened:
+		return true
+	if not (available() and IafRoads.open(dir())):
 		return false
 	for d in Settings.extra_road_dirs():
 		IafRoads.add_dir(Settings.converted(d))
+	_opened = true
 	return true
+
+
+## Roads = Detailed with the road layer.
+static func wanted() -> bool:
+	return Settings.ground_roads == "detailed" and open()
 
 
 ## Roads = Detailed in this flight (apply): city_lights.gd follows it with the road lamps.

@@ -845,6 +845,7 @@ Y north), no height. `max_class` keeps that class and the more important ones; u
 | Call | Answer |
 |---|---|
 | `open(dir)` | reads `main.bin` and the manifest's `frame` (the terrain frame the blocks are cut in: Modern IAF's UTM theatre, modern-iaf/docs/scenery.md; the 1998 frame without it); false without `main.bin` |
+| `add_dir(dir)` | a road layer beside the open one in the same frame (Modern IAF's Epic Fury map, modern-iaf/docs/terrain.md §18.2): its blocks are read with the open layer's (a block in both merged) and its `main.bin` is merged into the open layer's, so the queries up to secondary and the routes answer there too; `shared/terrain/ground_roads.gd` `open()` opens the layer and adds these (the roads drawn, the convoys, the AI's road points) |
 | `roads_in_rect(min, max, max_class)` | the ways whose box meets the rect, as dictionaries: `points`, `class`, `link`, `width`, `bridge`, `tunnel`, `layer`, `paved`, `oneway`, `lit` (1, 0, −1 unknown), `off_ground`, `osm_id` |
 | `segments(min_class, max_class)` | `main.bin`'s segments as point pairs (the map's line meshes) |
 | `nearest(p, max_class)` | the nearest road point within 10 km (railways left out): `point`, `distance`, `class`, `osm_id` |

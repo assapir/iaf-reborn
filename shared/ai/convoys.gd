@@ -37,8 +37,7 @@ static func of(h: Node) -> Node:
 ## at `from`; on the roads where they serve (the road layer, when setup made it), else across country. `side` −1: the
 ## player's enemy. {} without a known vehicle.
 func spawn(ids: Array, from: Vector3, to: Vector3, side := -1) -> Dictionary:
-	if GroundRoads.available():
-		IafRoads.open(GroundRoads.dir())
+	GroundRoads.open()
 	var c = IafConvoy.create(PackedStringArray(ids), from, to)
 	if c == null:
 		return {}

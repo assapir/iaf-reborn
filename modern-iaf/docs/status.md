@@ -131,7 +131,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   elsewhere from Jordan to Iran's east, the target areas' roads. The game streams it beside the theatre, so a sortie
   flies over ground from home to Iran and back; heights (`IafHeights`, one tree per theatre) and Roads Detailed cover
   it. The theatre is not built again. Built in 33 min from 14.8 GB of sources, 644 MB on disk. On the Iris Xe laptop
-  (1920 × 1080, every setting on) a frame over the map takes 14–20 ms of GPU time, against 21 ms over Israel.
+  (1920 × 1080, every setting on) a frame over the map takes 14–20 ms of GPU time, against 21 ms over Israel. Since
+  10 December 2026 its water is water ([terrain.md](terrain.md) §18.6): the Caspian, Lake Urmia, the reservoirs and the
+  Iraqi lakes and marshes, found in its own heights (GLO-30 makes water flat) as the map's own surface types, which
+  the flight model and the water shader read outside the theatre; and its target areas' main roads are merged into the
+  theatre's when the road layer opens, so the convoys' routes and the road queries use them (Roads Detailed off too).
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
   photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
   face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
@@ -1848,13 +1852,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the instruments show grid headings,
   8–11° off true north over Iran (the true-heading job); the flight's 32-bit positions step about 0.1 m at 1,200 km
   from the start (the origin re-base job); the sun and the moon stand where they stand over Israel (`time_of_day.gd`
-  LAT / LON), 66 minutes late over Tehran (inferred: 16.5° of longitude); Lake Urmia and the Caspian are land in the surface types
-  (`terraintype.dat` covers the theatre only), and the Caspian's open sea, where WorldCover has no tile, is one flat
-  colour; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
+  LAT / LON), 66 minutes late over Tehran (inferred: 16.5° of longitude); the Caspian's open sea, where WorldCover has
+  no tile, is one flat colour beyond the water shader's reach; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
   and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
-  a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; the map's roads are drawn by Roads
-  Detailed, but its main roads are not in the theatre's `main.bin`, which the
-  convoys' routes and the queries up to secondary roads read (`IafRoads.add_dir`). Not started.
+  a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; the map has roads in its three
+  target areas only, and they end at each area's edge, so a convoy from the west into Tehran's area (across 50° E)
+  drives across country (terrain.md §18.2). Not started.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
 - **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new

@@ -236,8 +236,8 @@ impl IafRoads {
     }
 
     /// Adds a road layer beside the open one (`open` first), cut in the same frame (its `manifest.json` "frame"): its
-    /// blocks are read with the open layer's (a block in both merged); its `main.bin` is not (ponytail: the queries up to secondary
-    /// answer from the open layer's; merge it when something routes there). False when it is missing, in another
+    /// blocks are read with the open layer's (a block in both merged) and its `main.bin` is merged into the open
+    /// layer's, so the queries up to secondary and the routes answer there too. False when it is missing, in another
     /// frame or nothing is open.
     #[func]
     fn add_dir(dir: GString) -> bool {
@@ -246,6 +246,7 @@ impl IafRoads {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        let more = Roads::load(&dir.join("main.bin"));
         let f = &m["frame"];
         let mut g = STORE.lock().unwrap();
         let Some(s) = g.as_mut() else { return false };
@@ -260,6 +261,9 @@ impl IafRoads {
             if !s.keys.contains(&k) {
                 s.keys.push(k);
             }
+        }
+        if let (Some(more), Some(main)) = (more, s.main.as_deref()) {
+            s.main = Some(Arc::new(Roads::merge(&[main, &more])));
         }
         // Blocks read before are read again (with this layer's part), and the routes' merged blocks.
         s.blocks.clear();

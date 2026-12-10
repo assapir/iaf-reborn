@@ -188,17 +188,19 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
             // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
             let ground = sim_terrain::iran::ground_built(&tree);
+            // Its buildings too: only the surface types are made, from its own heights (a few MB, nothing fetched).
+            let houses = ground && sim_terrain::iran::buildings_built(&tree);
             Optional {
                 id: IRAN,
                 built,
-                download: if built {
+                download: if built || houses {
                     0
                 } else if ground {
                     sim_terrain::iran::buildings_download(assets)
                 } else {
                     IRAN_DOWNLOAD.saturating_sub(sources)
                 },
-                disk: if built {
+                disk: if built || houses {
                     out(IRAN)
                 } else if ground {
                     out(IRAN) + IRAN_BUILDINGS_DISK
@@ -778,6 +780,9 @@ mod tests {
         std::fs::create_dir_all(&b).unwrap();
         let made = serde_json::json!({ "made_from": sim_terrain::iran::buildings_stamp() });
         std::fs::write(b.join("manifest.json"), made.to_string()).unwrap();
+        let made = serde_json::json!({ "made_from": sim_terrain::iran::surface_stamp() });
+        std::fs::write(iran.join(sim_terrain::iran::SURFACE_MADE), made.to_string()).unwrap();
+        std::fs::write(iran.join(sim_terrain::iran::SURFACE), "").unwrap();
         // The flight data built before its code: not adopted.
         let old = std::fs::File::options().write(true).open(dir.join("converted/own/resource/md/bd.ibx")).unwrap();
         old.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(86400)).unwrap();

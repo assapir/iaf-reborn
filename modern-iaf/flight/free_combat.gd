@@ -160,7 +160,7 @@ func task_target() -> Variant:
 
 ## The road point nearest `p` (the road layer, when setup made it), else `p`.
 static func _road(p: Vector3) -> Vector3:
-	if GroundRoads.available() and IafRoads.open(GroundRoads.dir()):
+	if GroundRoads.open():
 		var n: Dictionary = IafRoads.nearest(Vector2(p.x, p.y), 4)
 		if not n.is_empty():
 			return Vector3(n.point.x, n.point.y, 0)

@@ -696,9 +696,15 @@ pub fn stamp() -> serde_json::Value {
         "roads": ROAD_AREAS.map(|a| a.0) })
 }
 
-/// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says.
+/// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says, its surface
+/// types from what [`surface_stamp`] says.
 pub fn built(out: &Path) -> bool {
-    ground_built(out) && json_at(&out.join(BUILDINGS).join("manifest.json"))["made_from"] == buildings_stamp()
+    ground_built(out) && buildings_built(out) && surface_built(out)
+}
+
+/// The tree's buildings were made from what [`buildings_stamp`] says.
+pub fn buildings_built(out: &Path) -> bool {
+    json_at(&out.join(BUILDINGS).join("manifest.json"))["made_from"] == buildings_stamp()
 }
 
 /// The tree's ground in `out` (heights, colour, roads) was built from what [`stamp`] says.
@@ -835,12 +841,21 @@ pub fn terrain(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &Atomic
         log!(pr, "{}: up to date", out.display());
         return Ok(());
     }
-    if ground_built(&out) {
-        log!(pr, "{}: the ground is up to date", out.display());
-    } else {
+    // A new ground makes the parts made from it again (the buildings' colours, the surface's heights).
+    let fresh = !ground_built(&out);
+    if fresh {
         ground(assets, threads, pr, cancel)?;
+    } else {
+        log!(pr, "{}: the ground is up to date", out.display());
     }
-    buildings(assets, pr, cancel)
+    if fresh || !buildings_built(&out) {
+        buildings(assets, pr, cancel)?;
+    }
+    // From the tree's own heights: nothing read from the sources, nothing fetched.
+    if fresh || !surface_built(&out) {
+        surface(&out, pr, cancel)?;
+    }
+    Ok(())
 }
 
 /// The ground: heights, colour and roads (`terrain`).
@@ -1151,9 +1166,244 @@ fn buildings(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()
     Ok(())
 }
 
+/// The tree's surface types (terraintype.dat's format, docs/formats/ptt.md "Terrain types"): its water, which
+/// `IafSurface.add` reads outside today's theatre (modern-iaf/docs/terrain.md §18.6).
+pub const SURFACE: &str = "terraintype.dat";
+/// What the surface types were made from, beside them.
+pub const SURFACE_MADE: &str = "terraintype.json";
+/// The surface types' rules: raised by a change that must make them again (part of `surface_stamp`).
+const SURFACE_VERSION: u32 = 1;
+/// The water grid's cell (m): every second texel of the tree's 64 m height grid. At 64 m the shores' steps make about
+/// 2.5 million tree nodes, and the reader stops at a million (iaf_formats::terrain_types).
+const WATER_M: f64 = 128.0;
+/// The height texels a water cell steps.
+const WATER_STEP: u32 = 2;
+/// The least body of water (cells of WATER_M): 1 km² (inferred: GLO-30 makes its water bodies flat, a few flat cells
+/// together are not one).
+const WATER_MIN_CELLS: usize = 61;
+/// The water grid's cell states while it is made (0 land, 2 inland water, 4 sea once made).
+const FLAT: u8 = 1;
+const VISIT: u8 = 3;
+const NO_DATA: u8 = 255;
+
+/// What the surface types are made from (`terraintype.json` "made_from"): their rules. Made again with a new ground.
+pub fn surface_stamp() -> serde_json::Value {
+    serde_json::json!({ "version": SURFACE_VERSION, "cell_m": WATER_M, "min_cells": WATER_MIN_CELLS })
+}
+
+/// The tree's surface types were made from what [`surface_stamp`] says.
+pub fn surface_built(out: &Path) -> bool {
+    json_at(&out.join(SURFACE_MADE))["made_from"] == surface_stamp() && out.join(SURFACE).is_file()
+}
+
+/// A level-6 height node (1025² texels, the neighbours' first row and column included) → its cells of WATER_M (every
+/// WATER_STEP-th texel), true where the cell's height equals a neighbour cell's on each axis: the DEM's flattened water
+/// (GLO-30 edits every water body to one height, terrain.md §11).
+fn flat_cells(img: &RgbImage) -> Vec<bool> {
+    let (n, s) = (NODE_PIXELS / WATER_STEP, WATER_STEP);
+    let raw = |x: u32, y: u32| {
+        let p = img.get_pixel(x * s, y * s);
+        u16::from(p[0]) << 8 | u16::from(p[1])
+    };
+    (0..n * n)
+        .map(|k| {
+            let (x, y) = (k % n, k / n);
+            let v = raw(x, y);
+            let across = raw(x + 1, y) == v || (x > 0 && raw(x - 1, y) == v);
+            let down = raw(x, y + 1) == v || (y > 0 && raw(x, y - 1) == v);
+            across && down
+        })
+        .collect()
+}
+
+/// The water of an `nx` × `ny` grid of FLAT, 0 and NO_DATA cells: a body of at least `min` flat cells joined by their
+/// sides is SEA when it touches a cell without data or the grid's edge (it goes on past the built nodes: the Caspian,
+/// the Mediterranean), else INLAND_WATER; the rest, and the cells without data, land (0). Returns the bodies kept.
+fn water_cells(nx: usize, ny: usize, cells: &mut [u8], min: usize) -> usize {
+    use iaf_formats::terrain_types::{INLAND_WATER, SEA};
+    let mut bodies = 0;
+    let mut body: Vec<u32> = Vec::new();
+    for s in 0..nx * ny {
+        if cells[s] != FLAT {
+            continue;
+        }
+        body.clear();
+        body.push(s as u32);
+        cells[s] = VISIT;
+        let (mut q, mut open) = (0, false);
+        while q < body.len() {
+            let k = body[q] as usize;
+            q += 1;
+            let (i, j) = (k % nx, k / nx);
+            open |= i == 0 || j == 0 || i + 1 == nx || j + 1 == ny;
+            let near = [(i > 0).then(|| k - 1), (i + 1 < nx).then(|| k + 1), (j > 0).then(|| k - nx)];
+            for m in near.into_iter().chain([(j + 1 < ny).then(|| k + nx)]).flatten() {
+                match cells[m] {
+                    FLAT => {
+                        cells[m] = VISIT;
+                        body.push(m as u32);
+                    }
+                    NO_DATA => open = true,
+                    _ => {}
+                }
+            }
+        }
+        let f = match (body.len() >= min, open) {
+            (false, _) => 0,
+            (true, true) => SEA as u8,
+            (true, false) => INLAND_WATER as u8,
+        };
+        bodies += usize::from(f != 0);
+        for &k in &body {
+            cells[k as usize] = f;
+        }
+    }
+    for c in cells.iter_mut().filter(|c| **c == NO_DATA) {
+        *c = 0;
+    }
+    bodies
+}
+
+/// The box's WATER_M grid (nx, ny, cells from the north-west corner, rows south): FLAT, 0, or NO_DATA outside the
+/// tree's level-6 height nodes.
+fn flat_grid(out: &Path, cancel: &AtomicBool) -> Result<(usize, usize, Vec<u8>)> {
+    let (nx, ny) = (((BOX[2] - BOX[0]) / WATER_M) as usize, ((BOX[3] - BOX[1]) / WATER_M) as usize);
+    let n = (NODE_PIXELS / WATER_STEP) as usize;
+    let mut cells = vec![NO_DATA; nx * ny];
+    for k in written(out, LEVEL)? {
+        check(cancel)?;
+        let p = out.join(format!("L{}/h_{}_{}.png", k.0, k.1, k.2));
+        let img = image::open(&p).with_context(|| p.display().to_string())?.to_rgb8();
+        let (i0, j0) = (k.1 as usize * n, k.2 as usize * n);
+        for (q, f) in flat_cells(&img).into_iter().enumerate() {
+            cells[(j0 + q / n) * nx + i0 + q % n] = if f { FLAT } else { 0 };
+        }
+    }
+    Ok((nx, ny, cells))
+}
+
+/// terraintype.dat's bytes (iaf_formats::terrain_types: pre-order, the east or north child first) of a quadtree over
+/// `cells` (`nx` × `ny` of `cell` m from the world point `nw`, rows south: 0 land, else the flag): a power-of-two
+/// square from `nw`, each block one leaf when its cells are one value (outside the grid: land), else split across
+/// its longer side. The theatre's writer (`sim_bases::terraintype`) splits the 64 m grid at halves of any size; here a
+/// block of cells always splits on a cell edge.
+fn quadtree(nx: usize, ny: usize, cells: &[u8], nw: [f64; 2], cell: f64) -> Vec<u8> {
+    const LAND: i32 = 0x1;
+    let at = |i: usize, j: usize| if i < nx && j < ny { cells[j * nx + i] } else { 0 };
+    let uniform = |i0: usize, j0: usize, w: usize, h: usize| {
+        let f = at(i0, j0);
+        if i0 >= nx || j0 >= ny {
+            return Some(0);
+        }
+        (j0..j0 + h).all(|j| (i0..i0 + w).all(|i| at(i, j) == f)).then_some(f)
+    };
+    let put = |out: &mut Vec<u8>, v: [i32; 4]| v.iter().for_each(|x| out.extend(x.to_le_bytes()));
+    // The lookup shifts world metres by (+0x151, −0x19a): child0 is west of x, or south of y.
+    let split = |out: &mut Vec<u8>, p: [f64; 3]| {
+        put(out, [0, 0, 1, 1]);
+        [p[0], p[1], p[2], 0.0].iter().for_each(|x| out.extend(x.to_le_bytes()));
+    };
+    let mut out = Vec::new();
+    let mut side = 1;
+    while side < nx.max(ny) {
+        side *= 2;
+    }
+    let mut stack = vec![[0, 0, side, side]];
+    while let Some([i0, j0, w, h]) = stack.pop() {
+        if let Some(f) = uniform(i0, j0, w, h) {
+            put(&mut out, [0, if f == 0 { LAND } else { i32::from(f) }, 0, 0]);
+        } else if w >= h {
+            let m = w / 2;
+            split(&mut out, [1.0, 0.0, nw[0] + (i0 + m) as f64 * cell + 337.0]);
+            // The east half's subtree is written first (popped first), then the west half's.
+            stack.push([i0, j0, m, h]);
+            stack.push([i0 + m, j0, w - m, h]);
+        } else {
+            let m = h / 2;
+            split(&mut out, [0.0, 1.0, nw[1] - (j0 + m) as f64 * cell - 410.0]);
+            // The north half (rows j0..j0 + m) first, then the south half.
+            stack.push([i0, j0 + m, w, h - m]);
+            stack.push([i0, j0, w, m]);
+        }
+    }
+    out
+}
+
+/// The tree's surface types (`SURFACE`) from its own height nodes: the water as [`water_cells`] finds it on the
+/// WATER_M grid of the box, as a [`quadtree`]. The rest of the box is land.
+fn surface(out: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    let t0 = std::time::Instant::now();
+    let (nx, ny, mut cells) = flat_grid(out, cancel)?;
+    let bodies = water_cells(nx, ny, &mut cells, WATER_MIN_CELLS);
+    let water = cells.iter().filter(|&&c| c != 0).count();
+    let bytes = quadtree(nx, ny, &cells, [BOX[0], BOX[3]], WATER_M);
+    // The reader's own limit (a million nodes) holds.
+    iaf_formats::terrain_types::TerrainTypes::parse(&bytes).map_err(|e| anyhow::anyhow!("{SURFACE}: {e:?}"))?;
+    std::fs::write(out.join(SURFACE), &bytes)?;
+    let made = serde_json::json!({ "made_from": surface_stamp(), "bodies": bodies,
+        "water_km2": (water as f64 * WATER_M * WATER_M / 1e6).round() });
+    std::fs::write(out.join(SURFACE_MADE), made.to_string() + "\n")?;
+    log!(
+        pr,
+        "surface: {bodies} bodies of water, {:.0} km², {:.1} MB in {}",
+        water as f64 * WATER_M * WATER_M / 1e6,
+        bytes.len() as f64 / 1e6,
+        crate::progress::duration(t0.elapsed())
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A flat body inside the data is inland water, one that reaches the cells without data sea; a small one, and the
+    /// cells without data, land.
+    #[test]
+    fn flat_bodies_are_water() {
+        let (nx, ny) = (12, 6);
+        let mut c = vec![0u8; nx * ny];
+        let set = |c: &mut [u8], i0: usize, i1: usize, j0: usize, j1: usize, v: u8| {
+            for j in j0..j1 {
+                c[j * nx + i0..j * nx + i1].fill(v);
+            }
+        };
+        set(&mut c, 1, 4, 1, 4, FLAT); // a lake of 9
+        set(&mut c, 5, 7, 2, 4, FLAT); // a pond of 4
+        set(&mut c, 9, 12, 0, 6, NO_DATA); // past the built nodes
+        set(&mut c, 8, 9, 0, 6, FLAT); // a sea of 6 along them
+        assert_eq!(water_cells(nx, ny, &mut c, 5), 2);
+        assert_eq!((c[2 * nx + 2], c[2 * nx + 6], c[3 * nx + 8], c[3 * nx + 10], c[0]), (2, 0, 4, 0, 0));
+        // A flat node's cells: equal to a neighbour on both axes; a slope's not.
+        let img = RgbImage::from_fn(NODE_PIXELS + 1, NODE_PIXELS + 1, |x, _| image::Rgb([0, (x / 4 % 2) as u8, 0]));
+        let f = flat_cells(&img);
+        assert!(f[0] && f[5 * NODE_PIXELS as usize + 7]);
+        let slope =
+            RgbImage::from_fn(NODE_PIXELS + 1, NODE_PIXELS + 1, |x, y| image::Rgb([0, ((x + y) % 256) as u8, 0]));
+        assert!(!flat_cells(&slope).iter().any(|&b| b));
+    }
+
+    /// The map's surface types as built (skipped without them): the Caspian sea, Lake Urmia inland water, Tehran and
+    /// Tabriz land.
+    #[test]
+    fn the_caspian_and_urmia_are_water() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets").join(THEATRE);
+        let Ok(b) = std::fs::read(dir.join(SURFACE)) else {
+            eprintln!("skipped: no {}", dir.join(SURFACE).display());
+            return;
+        };
+        let t = iaf_formats::terrain_types::TerrainTypes::parse(&b).unwrap();
+        let at = |lon: f64, lat: f64| {
+            let p = utm36n(lon, lat);
+            t.at(p[0], p[1])
+        };
+        use iaf_formats::terrain_types::{INLAND_WATER, SEA};
+        assert_eq!(at(50.5, 37.5), SEA, "the Caspian off Rasht");
+        assert_eq!(at(51.5, 38.5), SEA, "the Caspian's open sea");
+        assert_eq!(at(45.45, 37.6), INLAND_WATER, "Lake Urmia");
+        assert_eq!(at(51.39, 35.69), 1, "Tehran");
+        assert_eq!(at(46.29, 38.08), 1, "Tabriz");
+    }
 
     #[test]
     fn the_cells_are_the_plans() {
@@ -1202,7 +1452,8 @@ mod tests {
         assert_eq!(s.dem[&(40, 32)], Tier::Coarse);
     }
 
-    /// The tree is built with its buildings; a tree built before them keeps its ground (only they are made).
+    /// The tree is built with its buildings and its surface types; a tree built before them keeps its ground (only they
+    /// are made).
     #[test]
     fn built_needs_the_buildings() {
         let dir = std::env::temp_dir().join(format!("iaf-iran-built-{}", std::process::id()));
@@ -1212,6 +1463,10 @@ mod tests {
         assert!(ground_built(&dir) && !built(&dir));
         let m = serde_json::json!({ "made_from": buildings_stamp() });
         std::fs::write(dir.join(BUILDINGS).join("manifest.json"), m.to_string()).unwrap();
+        assert!(buildings_built(&dir) && !built(&dir), "no surface types yet");
+        std::fs::write(dir.join(SURFACE), b"").unwrap();
+        let m = serde_json::json!({ "made_from": surface_stamp() });
+        std::fs::write(dir.join(SURFACE_MADE), m.to_string()).unwrap();
         assert!(built(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }

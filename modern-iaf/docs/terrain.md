@@ -982,7 +982,11 @@ cells are all in GLO-30.
 **The roads** of the target areas (`ROAD_AREAS`: Tabriz, the west, Tehran to Isfahan) are cut from both extracts
 into `roads/<area>/`, a road layer each in the theatre's road frame (the blocks of `israel/roads`), drawn by Roads
 Detailed beside the theatre's (`IafRoads.add_dir`). A block on the edge of two areas is in both layers, each with its
-part of the roads; the game merges the parts when it reads the block.
+part of the roads; the game merges the parts when it reads the block. Each area's main roads (`main.bin`, motorway to
+secondary) are merged into the theatre's when the game opens the road layer (`ground_roads.gd` `open()`), so the
+convoys' routes and the road queries up to secondary find them, with Roads Detailed off too ([../../docs/scenery.md](../../docs/scenery.md)
+§6.3). The roads end at an area's edge (`roads::clip` keeps a way's points inside the box), so a route from one area
+into the next (the west and Tehran meet at 50° E) finds no road across the edge and its convoy drives across country.
 
 ### 18.3 In the game
 
@@ -990,7 +994,8 @@ part of the roads; the game merges the parts when it reads the block.
 `terrain.gd` makes a child terrain node for it (`extra`), which streams around its parent's focus: its roots are its
 level-6 nodes, so it loads and draws only those within the view range. A point outside the theatre's rect reads its
 height from the map (`height_at`), and `IafHeights` keeps one tree per theatre (`set_meta_at`, `add_held`): each
-answers inside its own rect. The surface types (`terraintype.dat`) cover the theatre only: east of it all is land.
+answers inside its own rect. Outside the theatre's rect the surface types are the map's own (§18.6, `IafSurface.add`):
+the flight model's water and the water shader's mask read them as they read the theatre's.
 
 The frame stays UTM 36N: over Iran the grid is 2–4 % too large and turned 8–11° from true north (the campaign plan's
 §10.1). The headings shown are still grid headings (open: the true-heading job). The flight's kept positions are 32-bit
@@ -1024,10 +1029,46 @@ The tree's stamp (`meta.json` "built_from", `iran::stamp`) holds its box, cells,
 pins, and its buildings' (`scenery/manifest.json` "made_from", `iran::buildings_stamp`) their rules' version, the
 scenery's generator, the extracts' pins and the areas; nothing of the machine: a tree built on another machine and
 copied into `assets/converted/terrain/iran` is up to date. A tree whose ground is up to date and whose buildings are
-not makes only the buildings. The setup's preview adopts it (`sim_adopt`: its `built_from` is what a run would write) and writes the
+not makes only the buildings, and one whose surface types are not (`terraintype.json` "made_from", `iran::surface_stamp`)
+makes only them, from its own heights. The setup's preview adopts it (`sim_adopt`: its `built_from` is what a run would write) and writes the
 step's stamp, and `iaf-sim terrain-iran` ends at once ("up to date"): nothing is read or fetched, and its sources need
 not be on this machine. To move a build: copy the folder (without `.work`, which a finished run removes), then run
 `target/release/iaf-sim terrain-iran` or open the setup wizard with the row ticked.
+
+### 18.6 The water
+
+The map's surface types (`converted/terrain/iran/terraintype.dat`, the format of the theatre's, [data-formats.md](data-formats.md)
+§12) hold its water: the Caspian and the Mediterranean off Syria as sea (0x4), Lake Urmia, the reservoirs, the Iraqi
+lakes and marshes as inland water (0x2), the rest land. `iaf-sim terrain-iran` makes them from the tree's own height
+nodes (`iran::surface`), so nothing is read from the sources or fetched, and a tree copied in makes them too.
+
+The rule: GLO-30 edits every water body to one flat height[^dem] (the Caspian at −28.0 m, Lake Urmia at 1,268.0 m).
+On a 128 m grid (every second texel of the 64 m height grid) a cell is flat where its height equals a neighbour
+cell's on each axis; flat cells joined by their sides are a body of water when there are at least 61 of them (1 km²,
+`WATER_MIN_CELLS`; inferred: a few flat cells together are not water). A body that reaches the cells outside the built nodes or the box's edge goes on past them,
+and is sea; the others are inland water. The theatre's own rule differs (§11: OpenStreetMap's lakes from the
+extracts): the map's extracts are not on every machine that has the map (§18.5), its heights are.
+
+What it shows:
+
+- the shore follows the 128 m grid: a cell on the shore mixes water and land in the height average, so it is not
+  flat and stays land (inferred: the shore lies up to one cell, 128 m, inside the photo's). At 64 m the shore's steps
+  made about 2.5 million tree nodes, more than the reader takes (a million); the file is a quadtree of its own
+  (`iran::quadtree`), each block split on a cell edge;
+- the water is the DEM's of its radar passes (2011–2015): Lake Urmia's whole bed of that time is water, though the
+  photo (2021) shows it mostly dry, tan salt; the water shader draws waves only on the photo's blue-green pixels inside
+  the water, so the tan bed keeps its look and only the flight model takes it as water. Lake Namak's flat part
+  (a salt lake south-east of Tehran, mostly dry) is water likewise;
+- the Caspian's open sea, where WorldCover has no tile, is the generated sea colour (§3, `SEA`); inside the water
+  mask it takes the water shader's waves near the camera.
+
+Measured 10 December 2026 (the laptop, from the map as built on 6 December): 722 bodies of water, 127,283 km² (the
+Caspian's part 108,696 km², the Mediterranean's 9,275 km², Lake Urmia 3,179 km², Lake Tharthar 1,661 km²), a file of
+11.0 MB with about 390,000 nodes, made in 50 s, about 180 MB at its peak (the grid's byte a cell, 134 MB).
+
+Check: `cargo test -p iaf-tools --lib sim_terrain::iran` (a flat body inside the data inland water, one reaching the
+cells without data sea, a small one land; the map as built: the Caspian sea, Lake Urmia inland water, Tehran and Tabriz
+land, skipped without it).
 
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of
     at least 1,000 ft for each 1 % of grade change (approach categories C and D), transverse grade 1.0–1.5 %,

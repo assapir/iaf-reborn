@@ -247,6 +247,9 @@ func _ready() -> void:
 	var types := surface_types_file()
 	if not IafSurface.load(types) and types != "":
 		push_error("terrain: %s not found — surface types unknown" % types)
+	# A tree beside it answers outside the theatre's rect (the Epic Fury map's water; without its file all land).
+	for d in extras:
+		IafSurface.add(Settings.converted(d).path_join("terraintype.dat"), rect)
 	_bake_bounds = IafBases.bounds() if _bases_moved else PackedFloat64Array()
 	if _bases_moved:
 		_fill_sources()
