@@ -1272,9 +1272,9 @@ shipped[^commons-yak][^iriaf-yak]).
 
 | item | value |
 |---|---|
-| size | 11.48 m long to the fin's tip (published 11.49 m; the tailplanes' tips at 11.35 m), the wing 9.72 m across and 9.84 m over the wingtip stations[^w-yak][^maks-yak]; 4.56 m to the fin's top, read off the RIAT 2012 side view on the ground (published 4.76 m[^w-yak]; the photographs give 4.5 m at 11.49 m long; open) |
+| size | 11.48 m long to the fin's tip (published 11.49 m; the tailplanes' tips at 11.35 m), the wing 9.72 m across and 9.84 m over the wingtip stations[^w-yak][^maks-yak]; 4.56 m to the fin's top, measured in the RIAT 2012 side view at the published length's scale (102.4 px a metre; published 4.76 m[^w-yak], which at that scale would make the jet 12 m long); the main wheels' track 2.64 m, measured in the MAKS 2009 front view ("Yakovlev Yak-130 in 2009 (2).jpg"[^commons-yak], 462 px between the main wheels against 817 px from the ground to the fin's top, the view 11° off the nose) |
 | shape | the long drooped nose, the stepped tandem canopy, the leading-edge extensions from the windscreen to the wing over the two engine nacelles with their intakes under them, the shoulder wing swept 31° with 2° anhedral, the nozzles under the tail boom, the fin with its swept trailing edge, the all-moving tailplane, the dorsal air brake, the trailing-link gear with green hubs, three pylons a wing, one under the body and the wingtip stations |
-| paint | Iran's Yak-130s (7-9701 and 7-9700 delivered in September 2023[^iriaf-yak]): white, a dark grey radome, saffron orange along the top of the nose and the canopy's sills and on the outer wings and tailplanes, teal green on the back and the extensions and in two bands across each wing, the fin orange over a white line over green with a dark cap along its tip and the Iranian flag, the IRIAF roundel (green, white, red) on the tail's sides, IRIAF and 7-9701 on the nose (markings ours, `tools/enemy_models/yak130_markings.png`); the undersides white (inferred: no photograph shows them) |
+| paint | Iran's Yak-130s (7-9701 and 7-9700 delivered in September 2023[^iriaf-yak]): white, a dark grey radome, saffron orange along the top of the nose and the canopy's sills and on the outer wings and tailplanes, teal green on the back and the extensions and in two bands across each wing, the fin orange over a white line over green with a dark cap along its tip and the Iranian flag, the IRIAF roundel (green, white, red) on the tail's sides, IRIAF and 7-9701 on the nose (markings ours, `tools/enemy_models/yak130_markings.png`); the undersides white: open (no photograph of an Iranian one from below was found) |
 | triangles | 3,984: the airframe 2,170, the gear legs and wheels 1,136, the control surfaces 248, the canopy 190, the two crew 168, the doors 60, the air brake 12 |
 | textures | one 2,048 px colour atlas (JPEG in the .glb, 0.7 MB; compressed to S3TC at the parse, `shared/util/gltf.gd` `YAK130_DIR`), the canopy's glass its own blended material; no normal map |
 | nodes | named as the 1998 game's (docs/part-animation.md): AilerL/R, FlapL/R, ElevaL/R, Rudde, SpdbrU, canopy, pilot, pilotB, LdgF/L/R, LdgDr (the nose leg's open doors; each main leg carries its own), LdgDrUp (the shut doors over the wells painted dark) with their `<part>1/2` hinge helpers, the stations A–I (A the left wingtip, E under the body), StationCha / StationFla, Camera, EndWingL/R, height and EngineL/R with EngineL1/R1, so `aircraft::describe_glb` reads it as the MiG-29's |
@@ -1282,7 +1282,7 @@ shipped[^commons-yak][^iriaf-yak]).
 
 - **Pictures:** `modern-iaf/tests/_yak130_shot.gd` (parked, from the two references' cameras; in the air from a chase
   camera and as a fighter sees it from behind; a parked pair as a strike sees it; `SHOT_BENCH=1` the pair's cost).
-- **Open:** the height (above); the wheel track (2.4 m, inferred); the dispensers' place (StationCha / Fla on the
+- **Open:** the undersides' paint; the dispensers' place (StationCha / Fla on the
   tail's underside, inferred); the undersides' paint; the leading-edge slats, the intake doors and the lower nose's
   sensors are not drawn.
 
@@ -2021,7 +2021,8 @@ What the user has not decided, each with the recommendation. His decisions are i
     (Airwolfhound, CC BY 2.0); "15106 Bangladesh Air Force YAK-130. (40152130591).jpg" by Shadman Samee (CC BY-SA
     2.0); "Yakovlev Yak-130 (4321423919).jpg" by Dmitry Terekhov (CC BY-SA 2.0, MAKS 2009 with its data board);
     "Yakovlev Yak-130 134 White PAS 2013 05 main landing gear.jpg" by Julian Herzog (CC BY 4.0); "Yak-130 on
-    MAKS-2021 airshow (front-left view).jpg" by Kirill Borisenko (CC BY-SA 4.0)
+    MAKS-2021 airshow (front-left view).jpg" by Kirill Borisenko (CC BY-SA 4.0); "Yakovlev Yak-130 in 2009 (2).jpg" by Oleg V. Belyakov
+    (CC BY-SA 3.0)
 [^iriaf-yak]: The IRIAF's and Tasnim's photographs of 7-9701 on the apron and in a hangar at Isfahan, as published in
     The Aviationist, 3 September 2023, https://theaviationist.com/2023/09/03/iran-yak-130 and The War Zone,
     https://www.twz.com/iran-receives-russian-yak-130-advanced-trainer-jets; an armed one in flight, The Aviationist,

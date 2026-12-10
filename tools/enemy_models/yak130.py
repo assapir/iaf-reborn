@@ -238,9 +238,9 @@ FLAP = (1.0, 2.95, 0.72)  # x from, to; chord fraction
 AILERON = (2.95, 4.6, 0.75)
 PYLONS = (1.75, 2.6, 3.45)  # x (inferred: evenly spaced, as in the photographs)
 NOSE_WHEEL = (0.0, 2.85, 0.23, 0.16)  # x, s, radius, width
-MAIN_WHEEL = (1.2, 6.77, 0.32, 0.20)
+MAIN_WHEEL = (1.32, 6.77, 0.32, 0.20)  # track 2.64 m: measured on the MAKS 2009 front view, the height its scale
 NOSE_PIVOT = (0.0, 2.62, 0.90)
-MAIN_PIVOT = (1.05, 6.35, 0.92)
+MAIN_PIVOT = (1.15, 6.35, 0.92)
 NOSE_WELL = (0.17, 2.3, 3.2)  # half-width, s from, to
 MAIN_WELL = (0.42, 0.95, 5.6, 6.6)  # x from, to; s from, to
 
