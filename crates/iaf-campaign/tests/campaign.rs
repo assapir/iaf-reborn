@@ -1,6 +1,6 @@
 //! A whole campaign resolved by numbers, headless (campaign-plan.md §17 phase 1).
 
-use iaf_campaign::{State, map_missing, record, records, refusal};
+use iaf_campaign::{Live, State, debrief, map_missing, record, records, refusal};
 
 fn play(seed: u64) -> (State, u32) {
     let r = record("epic_fury").unwrap();
@@ -56,7 +56,7 @@ fn the_day_plans_picks_and_refuses() {
     assert_eq!(ato.numbers()[ato.pick], 1);
     // A pair, the tanker and a jet the sim does not fly are refused; the pick renumbers.
     for (i, (_, f)) in fl.iter().enumerate() {
-        let can = f.count == 4 && ["f16i", "f35i"].contains(&f.unit.as_str()) && f.task != "cap";
+        let can = f.count == 4 && ["f16i", "f35i", "f16d"].contains(&f.unit.as_str());
         assert_eq!(refusal(r, &s, i).is_none(), can, "{} × {}", f.unit, f.count);
         if can {
             s.pick(r, i).unwrap();
@@ -135,13 +135,42 @@ fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
             assert!(turns >= w[1] - w[0], "the turns cover the window");
         }
         assert!(strikes <= 2, "one objective (and its SEAD) on a defensive day: {strikes}");
-        // A CAP four-ship is refused at the pick with its own line.
+        // Each station's CAP four-ship flies its station's raid with the day's drones (§14).
         let fl = ato.flights();
-        let i = fl.iter().position(|(_, f)| f.task == "cap").unwrap();
-        assert_eq!(refusal(r, &s, i), Some("cmp_refuse_task"));
-        let res = s.resolve(r, None);
-        let rows = res["packages"].as_array().unwrap().iter().filter(|p| p["task"] == "cap").count();
-        assert_eq!(rows, r.cap_stations.len(), "each station has its results row");
+        let mut met = 0;
+        for (i, (pi, f)) in fl.iter().enumerate() {
+            if f.task != "cap" || ato.starts()[*pi] != i {
+                continue;
+            }
+            s.pick(r, i).unwrap();
+            let m = s.mission(r).expect("a CAP four-ship's mission");
+            let waves = m["raid"]["waves"].as_array().unwrap();
+            met = waves.iter().map(|w| w["count"].as_u64().unwrap()).sum::<u64>() as u32;
+            assert!((4..=30).contains(&met), "the sector's drones: {met}");
+            assert!(m["raid"]["batteries"].as_array().is_some_and(|b| !b.is_empty()));
+            assert_eq!(m["start"]["task"], "cap");
+        }
+        // Flown: the sector's drones all down in the air; that station's row counts them.
+        let live: Live =
+            serde_json::from_value(serde_json::json!({"jets": [{"lost": false}], "cap": {"met": met, "passed": 0}}))
+                .unwrap();
+        let picked = s.ato.as_ref().unwrap().pick;
+        let res = s.resolve(r, Some(&live));
+        let caps: Vec<_> = res["packages"].as_array().unwrap().iter().filter(|p| p["task"] == "cap").collect();
+        assert_eq!(caps.len(), r.cap_stations.len(), "each station has its results row");
+        let row = caps.iter().flat_map(|p| p["rows"].as_array().unwrap()).find(|r| r["picked"] == true).unwrap();
+        let of = row["detail"]["of"].as_array().unwrap();
+        assert!(of[0].as_u64().unwrap() >= u64::from(met.min(of[1].as_u64().unwrap() as u32)), "{picked}: {row}");
+        // The debrief checks the flight's own sector: all down passes; one passed fails.
+        let d = debrief(&res, &live);
+        assert_eq!(d["pass"], true, "{d}");
+        assert_eq!(d["checks"][0]["target"]["value"], met, "{d}");
+        let leak: Live =
+            serde_json::from_value(serde_json::json!({"jets": [{"lost": false}], "cap": {"met": met, "passed": 1}}))
+                .unwrap();
+        let d = debrief(&res, &leak);
+        assert_eq!(d["pass"], false, "{d}");
+        assert_eq!(d["checks"][0]["flown"]["value"], met - 1, "{d}");
     }
     assert!(seen > 0 && ordinary > 0, "both kinds of day: {seen} defensive, {ordinary} ordinary");
 }

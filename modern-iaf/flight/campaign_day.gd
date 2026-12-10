@@ -1,9 +1,10 @@
 # A campaign day's flight (modern-iaf/docs/campaign-plan.md §7.3, §7.4): a child of sim_flight.gd on a mission with
 # `sim.campaign` (the picked flight's mission, IafCampaign.mission). The range node (range.gd, `sim.range`) places
 # the target's area, each unit with its campaign id. Every TICK_S this node gives Rust the flight's facts
-# (IafCampaign.ended: the jet landed and stopped, or lost); at the end it hands Rust what the flight did (each placed
-# unit's parts lost, the flight's jets), which resolves the day into the war (IafCampaign.flown), logs the sortie
-# with its debrief record and ends the flight into the debrief. Leaving from the pause menu before then writes
+# (IafCampaign.ended: the jet landed and stopped, or lost; a CAP day ends with its raid's flow, raid.gd); at the
+# end it hands Rust what the flight did (each placed unit's parts lost, the flight's jets, a CAP day's sector), which
+# resolves the day into the war (IafCampaign.flown), logs the sortie with its debrief record and ends the flight into
+# the debrief. Leaving from the pause menu before then writes
 # nothing: a quit is not flown, and the day stays open.
 extends Node
 
@@ -37,6 +38,12 @@ func _process(_delta: float) -> void:
 	if now < _next:
 		return
 	_next = now + TICK_S
+	var raid: Node = get_parent().get_node_or_null("Raid")
+	if raid != null:
+		# A CAP day (campaign-plan.md §14): the day ends with the raid's flow.
+		if not raid.result.is_empty():
+			finish()
+		return
 	var st: Dictionary = host.flight.state()
 	var on_ground := bool(st.get("on_ground", true))
 	_airborne = _airborne or not on_ground
@@ -63,12 +70,23 @@ func live() -> Dictionary:
 		var id := String(rec.get("cid", ""))
 		units.append({"id": id, "parts": ents.size(), "lost": ents.filter(_down).size(), "hit": ents.any(_hit)})
 	var jets := [{"lost": bool(host.crashed) or bool(host.ejected)}]
+	var cap := {}
+	var raid: Node = get_parent().get_node_or_null("Raid")
+	if raid != null and not raid.result.is_empty():
+		# The sector's drones flown at the flight and those that passed it (iaf_campaign::LiveCap).
+		var met := 0
+		for w in raid.spec.get("waves", []):
+			met += int(w.get("count", 0)) if not w.get("allies", false) else 0
+		cap = {"met": met, "passed": int(raid.result.get("passed", 0))}
 	if host.get("ai") != null:
 		for m in host.ai.flight_members():
 			var e: Dictionary = m[1]
 			if not e.get("player", false):
 				jets.append({"lost": _down(e)})
-	return {"units": units, "jets": jets}
+	var out := {"units": units, "jets": jets}
+	if not cap.is_empty():
+		out.cap = cap
+	return out
 
 
 ## Left before the day's end (the pause menu's quit): telemetry's "left" (telemetry-plan.md §2.5); the day stays open.

@@ -531,7 +531,7 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    - the launcher hunt in a kill box;
    - the tanker as a task;
    - the AWACS orbit as a task;
-   - CAP against drones over Israel.
+   - CAP against drones over Israel: built for a defensive day's station four-ship (10 December 2026, §14).
 4. **Launchers:** the TEL's record and model are built (§16.10); its behaviour (hide, set-up, launch, move) and the
    launch sites are missing.
 5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them. The
@@ -1108,8 +1108,18 @@ objective instead of two, and a CAP package per station of `cap_stations` (East 
 meets), each a four-ship on station at a time, in turns of `rules.cap_turn_min` through the CAP window. The resolver
 fires the salvo the day's strikes left standing; it shares the drones between the stations, and each drone meets one
 station's jets with a chance per pair on station (`1 − (1 − cap_kill)^pairs`). An ordinary day keeps its one CAP of
-pairs. A CAP four-ship is refused at the pick (`cmp_refuse_task`) until its mission is written (§17 phase 5). Not
-started: the alert pairs and the located launchers (item 4 below).
+pairs.
+
+**The CAP four-ship's mission (built 10 December 2026):** a station's four-ship can be picked and flown. Its mission is
+the prologue's flow (`raid`, §13.3) written from the war: the station's record (`cap_stations[].raid`: its station,
+border, Iron Dome battery and last layer; East is the prologue's sector, North a Golan station with the Golan's line
+added to the border and an Iron Dome battery beside Ramat David; inferred), the jets cold at their base, and the day's
+drones the station meets in this turn (its share of the stations and of the turns, 4 to 30; inferred) as salvos of
+Shahed-136s from the station's `entries` to its aim, the AWACS's leaker call naming it (`nevatim`, `ramat_david`).
+The day ends with the raid's flow: the sector's drones and those that passed it go back to the war, so that
+station's row counts the flight's kills and the station's other turns by numbers. A station without a mission in
+the record is refused at the pick (`cmp_refuse_task`). Not started: the alert pairs and the located launchers (item 4
+below).
 
 **How the ATO planner plans it** (proposal):
 - **The expected salvo:** the launchers known standing, their missiles and the drones' stocks give the size and the

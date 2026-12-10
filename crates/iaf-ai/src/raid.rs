@@ -123,6 +123,9 @@ pub struct Plan {
     /// The patrol station and the base the flight scrambles from (world m).
     pub station: Vec3,
     pub home: Vec3,
+    /// The scramble call's patrol particle (AWX_PATROL_DEAD_SEA): said at the start, and again while the jet is
+    /// still on the ground; empty on a cold start (a campaign day), where the flight takes off at its own time.
+    pub scramble: String,
     pub waves: Vec<Wave>,
     /// Israel's border with Jordan, north to south (world m): a point west of it is inside.
     pub border: Vec<Vec3>,
@@ -379,9 +382,13 @@ impl Raid {
         self.tally.elapsed_s = t;
         self.tally.interceptors = self.tally.interceptors.max(f.interceptors);
         let cs = self.callsign.clone();
-        if t == 0.0 {
+        let scramble = !self.plan.scramble.is_empty();
+        if t == 0.0 && scramble {
             let [b, m] = bra(f.player, self.plan.station);
-            out.push(Action::Say { template: "RAID_SCRAMBLE", args: vec![cs.clone(), b, m] });
+            out.push(Action::Say {
+                template: "RAID_SCRAMBLE",
+                args: vec![cs.clone(), self.plan.scramble.clone(), b, m],
+            });
         }
         // The player's own calls (the pilot's voice: the callsign particle _P): airborne at the lift-off, on patrol
         // on first reaching the station.
@@ -399,7 +406,7 @@ impl Raid {
             self.last_call = t;
             out.push(Action::Say { template: "RAID_ON_PATROL", args: vec![pilot] });
         }
-        if self.airborne_at.is_none() && t >= SCRAMBLE_AGAIN_S && !self.said_scramble_again {
+        if scramble && self.airborne_at.is_none() && t >= SCRAMBLE_AGAIN_S && !self.said_scramble_again {
             self.said_scramble_again = true;
             out.push(Action::Say { template: "RAID_SCRAMBLE_AGAIN", args: vec![cs.clone()] });
         }
@@ -681,6 +688,7 @@ mod tests {
         Plan {
             station: Vec3::new(60.0 * KM, 20.0 * KM, 0.0),
             home: Vec3::new(-50.0 * KM, 0.0, 400.0),
+            scramble: "AWX_PATROL_DEAD_SEA".into(),
             waves: vec![
                 wave(
                     "1a",
@@ -755,6 +763,15 @@ mod tests {
     }
 
     #[test]
+    fn a_cold_start_has_no_scramble_calls() {
+        let mut r = Raid::new(Plan { scramble: String::new(), ..plan() }, "Alpha_r");
+        let home = Vec3::new(-50.0 * KM, 0.0, 400.0);
+        let mut said = r.step(&Facts { on_ground: true, ..facts(1000.0, home, vec![]) });
+        said.extend(r.step(&Facts { on_ground: true, ..facts(1000.0 + SCRAMBLE_AGAIN_S + 1.0, home, vec![]) }));
+        assert!(!says(&said, "RAID_SCRAMBLE") && !says(&said, "RAID_SCRAMBLE_AGAIN"), "{said:?}");
+    }
+
+    #[test]
     fn the_night_runs_from_the_scramble_to_the_debrief() {
         let mut r = Raid::new(plan(), "Alpha_r");
         let home = Vec3::new(-50.0 * KM, 0.0, 400.0);
@@ -763,7 +780,7 @@ mod tests {
             a[0],
             Action::Say {
                 template: "RAID_SCRAMBLE",
-                args: vec!["Alpha_r".into(), "BEARING070".into(), "MILES60".into()]
+                args: vec!["Alpha_r".into(), "AWX_PATROL_DEAD_SEA".into(), "BEARING070".into(), "MILES60".into()]
             }
         );
         assert!(a.contains(&Action::Salvo { wave: 0 }), "wave 1a at the start");

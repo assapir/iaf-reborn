@@ -6,7 +6,8 @@
 # layer (the existing damage path), sends the element (IafAi.awacs_free), and at the end logs the sortie with its
 # debrief record (IafRaid.debrief, IafPilotLog) and ends the flight into the debrief. Once the ground is in it places
 # Israel's batteries (air_defence.gd spawn_battery) and the Eitam on its station. Leaving from the pause menu before
-# the flow's end logs nothing (the campaign's rule: a quit is not flown).
+# the flow's end logs nothing (the campaign's rule: a quit is not flown). On a campaign CAP day (a CampaignDay
+# sibling) the flow's end only keeps its record: campaign_day.gd ends the day with it.
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -214,6 +215,8 @@ func finish() -> void:
 		)
 	)
 	result = d
+	if get_parent().get_node_or_null("CampaignDay") != null:
+		return  # a campaign CAP day's raid: the day's node resolves the war, logs the sortie and ends the flight
 	sortie = IafPilotLog.log_sortie(
 		db if db != "" else Settings.records_db(), Settings.pilot(), int(host.mission_id), JSON.stringify(d)
 	)

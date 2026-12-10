@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **A campaign CAP day flies (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §14, §17 phase 5):** on a defensive day a CAP station's four-ship (East over
+  Jordan, North over the Golan) can be picked: its mission is the prologue's raid flow with the day's drones for the
+  station's turn, the jets cold at Ramat David. The raid's end ends the day: the flight's kills and the drones that
+  passed it go into the station's row; the sortie is logged. The AWACS's leaker call has "heading for Ramat David".
+  Checked by `crates/iaf-campaign/tests/campaign.rs` and `modern-iaf/tests/test_campaign_cap.gd`.
 - **Epic Fury's targets at their own places (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §9.4 item 8, §17 phase 4):** each Iranian target and site of the record stands
   at its own `lat`, `lon`, sourced per target: the missile bases from Alma's list, the S-300 near Tehran, the Khojir
@@ -13,8 +19,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (the record's `big_salvo`); when the expected missiles and drones reach `defensive_salvo`, the day is defensive: one
   strike objective instead of two, and a CAP package per station (East, North), each a four-ship on station at a time
   in turns of `cap_turn_min` through the window. The resolver shares the day's drones between the stations; a drone
-  meets one station's jets, a chance per pair on station. Each station has its row in the day's results. A CAP
-  four-ship is refused at the pick until the CAP mission is written (§17 phase 5). Checked by
+  meets one station's jets, a chance per pair on station. Each station has its row in the day's results. Checked by
   `crates/iaf-campaign/tests/campaign.rs`. Not started: the alert pairs and the located launchers of §14.
 - **The telemetry server (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md) §5,
   §8 phase 1; [../../backend/telemetry/README.md](../../backend/telemetry/README.md))**: the Cloudflare Worker in

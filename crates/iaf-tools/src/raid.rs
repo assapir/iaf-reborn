@@ -13,7 +13,10 @@ use serde_json::{Value, json};
 /// The zones' systems and their call's particle.
 const ZONE_WORDS: [(&str, &str); 2] = [("arrow", "AWX_IN_ARROW_ZONE"), ("davids_sling", "AWX_IN_SLING_ZONE")];
 /// The leaker call's target particle by the wave's `target`.
-const TARGET_WORDS: [(&str, &str); 2] = [("nevatim", "AWX_FOR_NEVATIM"), ("ramon", "AWX_FOR_RAMON")];
+const TARGET_WORDS: [(&str, &str); 3] =
+    [("nevatim", "AWX_FOR_NEVATIM"), ("ramon", "AWX_FOR_RAMON"), ("ramat_david", "AWX_FOR_RAMAT_DAVID")];
+/// The scramble call's patrol particle by the raid's `scramble` (absent: a cold start, no scramble call).
+const SCRAMBLE_WORDS: [(&str, &str); 1] = [("dead_sea", "AWX_PATROL_DEAD_SEA")];
 /// The words a wave's calls may use after the bearing and range: the height and speed, then what it is.
 const HEIGHT_WORDS: [&str; 3] = ["AWX_LOW", "AWX_LOW_FAST", "AWX_VERY_LOW_FAST"];
 const WHAT_WORDS: [&str; 3] = ["AWX_DRONES", "AWX_JET_DRONES", "AWX_CRUISE"];
@@ -97,7 +100,7 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
         let layer = word(w, "layer", &wn)?;
         ensure!(LAYERS.contains(&layer.as_str()), "{wn}: layer {layer}: one of {LAYERS:?}");
         let target = word(w, "target", &wn)?;
-        ensure!(TARGET_WORDS.iter().any(|t| t.0 == target), "{wn}: target {target}: nevatim or ramon");
+        ensure!(TARGET_WORDS.iter().any(|t| t.0 == target), "{wn}: target {target}: nevatim, ramon or ramat_david");
         c["layer"] = json!(layer);
         c["target"] = json!(target);
         if kind == Kind::Ballistic {
@@ -127,6 +130,12 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
         }
         waves.push(c);
     }
+    let scramble = match r["scramble"].as_str() {
+        None => "",
+        Some(k) => {
+            SCRAMBLE_WORDS.iter().find(|w| w.0 == k).with_context(|| format!("{what}: scramble {k}: dead_sea"))?.1
+        }
+    };
     let mut zones = vec![];
     for (i, z) in r["zones"].as_array().into_iter().flatten().enumerate() {
         let zn = format!("{what}.zones[{i}]");
@@ -155,7 +164,7 @@ pub fn compile(r: &Value, name: &str) -> Result<Value> {
     }
     Ok(
         json!({"station": xy(&r["station"], &format!("{what}.station"))?, "home": xy(&r["home"], &format!("{what}.home"))?,
-        "border": border, "waves": waves, "zones": zones, "batteries": batteries,
+        "scramble": scramble, "border": border, "waves": waves, "zones": zones, "batteries": batteries,
         "ballistic_call_s": num(r, "ballistic_call_s", &what)?, "last_layer_m": num(r, "last_layer_m", &what)?,
         "last_layer_alt_m": num(r, "last_layer_alt_m", &what)?}),
     )
@@ -228,6 +237,7 @@ pub fn plan(c: &Value) -> Plan {
     Plan {
         station: pt(&c["station"]),
         home: pt(&c["home"]),
+        scramble: s(&c["scramble"]),
         waves,
         border: pts(&c["border"]),
         zones,

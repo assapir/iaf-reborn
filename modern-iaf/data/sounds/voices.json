@@ -6966,6 +6966,14 @@
       "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
     },
     {
+      "file": "awx_for_ramat_david.ogg",
+      "voice": "awacs",
+      "say": "heading for Ramat David",
+      "mode": "particle",
+      "say_he": "לכיוון רמת דוד",
+      "note": "a campaign CAP day's North station (campaign-plan.md §14; raid.rs); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
       "file": "awx_south_group.ogg",
       "voice": "awacs",
       "say": "three drones from the south, over the Gulf of Eilat, heading north",
@@ -11938,6 +11946,11 @@
       "text": "heading for Ramon",
       "text_he": "לכיוון רמון"
     },
+    "AWX_FOR_RAMAT_DAVID": {
+      "file": "awx_for_ramat_david.ogg",
+      "text": "heading for Ramat David",
+      "text_he": "לכיוון רמת דוד"
+    },
     "AWX_SOUTH_GROUP": {
       "file": "awx_south_group.ogg",
       "text": "three drones from the south, over the Gulf of Eilat, heading north",
@@ -12047,7 +12060,7 @@
     "RB_ACFT_CLEAR_TOUCH_GO": "RB_TOUCH_GO , %S1",
     "RB_ACFT_CLEAR_LOW_APPROACH": "RB_LOW_APPROACH , %S1",
     "ACFT_TOWER_ROGER": "%S1 , TWR_ROGER",
-    "RAID_SCRAMBLE": "%S1 , AWX_SCRAMBLE , AWX_PATROL_DEAD_SEA , %S2 , %S3 , AWX_ALT18",
+    "RAID_SCRAMBLE": "%S1 , AWX_SCRAMBLE , %S2 , %S3 , %S4 , AWX_ALT18",
     "RAID_SCRAMBLE_AGAIN": "%S1 , AWX_SCRAMBLE , AWX_SCRAMBLE",
     "RAID_GROUP": "%S1 , AWX_GROUP_W %S2 , %S3 , %S4 , %S5 , AWX_HOSTILE , %S6 , FREE_TO_ENGAGE",
     "RAID_LEAKER": "%S1 , %S2 , %S3 , %S4 , %S5",

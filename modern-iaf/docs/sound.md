@@ -741,7 +741,9 @@ The folder holds (counted 1 December 2026) 939 clips of the voices and the compu
 (`--only awx` the AWACS's); of those it makes the ones that are due (§5.5), and with `--force` all of them. A line
 new in both languages needs both runs (`voices` and `voices --he`, in either order): the first run leaves the deploy
 (`sim::own_sounds`) to the second and says how many clips are still to make; with the model and voice packs in the cache, `HF_HUB_OFFLINE=1` and `IAF_KOKORO_PYTHON` set to the venv's Python, the step
-runs without the network; `iaf-sim voices --say <role>
+runs without the network. Both runs come before `iaf-sim own`, which stops on a clip `voices.json` names that is
+not made yet. A run without `--only` also writes the computed clips again, and their Ogg files then differ byte by byte
+with the same sound (the encoder's stream serial): a new line's run takes `--only <its file>`. `iaf-sim voices --say <role>
 <mode> <text> <out.ogg>` makes one line (the approval samples).
 
 ### 5.1 Betty

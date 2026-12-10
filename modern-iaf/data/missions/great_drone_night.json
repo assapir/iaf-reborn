@@ -24,6 +24,7 @@
   "targets": [],
   "sam_sites": [],
   "raid": {
+    "scramble": "dead_sea",
     "station": {
       "lat": 31.5,
       "lon": 36.2

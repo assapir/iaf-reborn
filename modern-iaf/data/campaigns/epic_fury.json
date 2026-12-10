@@ -248,7 +248,107 @@
    "target": {
     "en": "Drones from the east",
     "he": "כטב\"מים ממזרח"
-   }
+   },
+   "raid": {
+    "station": {
+     "lat": 31.5,
+     "lon": 36.2
+    },
+    "home": {
+     "lat": 31.2083,
+     "lon": 35.0123
+    },
+    "border": [
+     [
+      32.68,
+      35.58
+     ],
+     [
+      32.2,
+      35.55
+     ],
+     [
+      31.77,
+      35.55
+     ],
+     [
+      31.5,
+      35.48
+     ],
+     [
+      31.1,
+      35.43
+     ],
+     [
+      30.8,
+      35.3
+     ],
+     [
+      30.5,
+      35.17
+     ],
+     [
+      30.0,
+      35.08
+     ],
+     [
+      29.55,
+      34.98
+     ]
+    ],
+    "ballistic_call_s": 1980,
+    "last_layer_m": 5000,
+    "last_layer_alt_m": 3000,
+    "batteries": [
+     {
+      "kind": "iron_dome",
+      "lat": 31.23,
+      "lon": 35.03,
+      "heading": 90,
+      "defends": [
+       {
+        "lat": 31.2083,
+        "lon": 35.0123,
+        "r_m": 10000
+       }
+      ]
+     },
+     {
+      "kind": "iron_dome",
+      "lat": 30.79,
+      "lon": 34.69,
+      "heading": 90,
+      "defends": [
+       {
+        "lat": 30.7761,
+        "lon": 34.6667,
+        "r_m": 10000
+       }
+      ]
+     }
+    ],
+    "zones": []
+   },
+   "entries": [
+    [
+     31.55,
+     36.5
+    ],
+    [
+     31.2,
+     36.6
+    ],
+    [
+     31.85,
+     36.6
+    ]
+   ],
+   "aim": "nevatim",
+   "aim_at": [
+    31.2083,
+    35.0123
+   ],
+   "layer": "iron_dome"
   },
   {
    "label": {
@@ -258,7 +358,106 @@
    "target": {
     "en": "Drones over the Golan",
     "he": "כטב\"מים מעל רמת הגולן"
-   }
+   },
+   "raid": {
+    "station": {
+     "lat": 33.0,
+     "lon": 35.75
+    },
+    "home": {
+     "lat": 32.665,
+     "lon": 35.18
+    },
+    "border": [
+     [
+      33.3,
+      35.8
+     ],
+     [
+      33.1,
+      35.86
+     ],
+     [
+      32.9,
+      35.87
+     ],
+     [
+      32.75,
+      35.8
+     ],
+     [
+      32.68,
+      35.58
+     ],
+     [
+      32.2,
+      35.55
+     ],
+     [
+      31.77,
+      35.55
+     ],
+     [
+      31.5,
+      35.48
+     ],
+     [
+      31.1,
+      35.43
+     ],
+     [
+      30.8,
+      35.3
+     ],
+     [
+      30.5,
+      35.17
+     ],
+     [
+      30.0,
+      35.08
+     ],
+     [
+      29.55,
+      34.98
+     ]
+    ],
+    "ballistic_call_s": 1980,
+    "last_layer_m": 5000,
+    "last_layer_alt_m": 3000,
+    "batteries": [
+     {
+      "kind": "iron_dome",
+      "lat": 32.69,
+      "lon": 35.22,
+      "heading": 60,
+      "defends": [
+       {
+        "lat": 32.665,
+        "lon": 35.18,
+        "r_m": 10000
+       }
+      ]
+     }
+    ],
+    "zones": []
+   },
+   "entries": [
+    [
+     33.2,
+     36.6
+    ],
+    [
+     32.95,
+     36.7
+    ]
+   ],
+   "aim": "ramat_david",
+   "aim_at": [
+    32.665,
+    35.18
+   ],
+   "layer": "iron_dome"
   }
  ],
  "cap_target": {
@@ -771,7 +970,8 @@
   "places.af_command": "inferred",
   "places.missile_plant_isfahan": "inferred",
   "places.drone_plant_tehran": "inferred",
-  "places.missile_plant_khojir": "wp-khojir"
+  "places.missile_plant_khojir": "wp-khojir",
+  "cap_stations": "inferred, campaign-plan.md §13.2, §14"
  },
  "notes": {
   "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
@@ -784,7 +984,8 @@
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
   "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists",
-  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)"
+  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)",
+  "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)"
  },
  "footnotes": {
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
@@ -818,6 +1019,16 @@
    "8": "gbu-31",
    "5": "aim-120",
    "7": "aim-120"
+  },
+  "cap.f16d": {
+   "1": "aim-9x",
+   "9": "aim-9x",
+   "2": "aim-120",
+   "3": "aim-120",
+   "7": "aim-120",
+   "8": "aim-120",
+   "4": "tank-370",
+   "6": "tank-370"
   }
  }
 }

@@ -94,6 +94,19 @@ pub struct Group {
 pub struct Station {
     pub label: Text,
     pub target: Text,
+    /// Its CAP four-ship's mission (§14: the prologue's, with the day's drones): the `raid` block without its waves
+    /// (data-formats.md §5 `raid`), and the drones' waves: from `entries` (lat, lon) to `aim_at`, the leaker call's
+    /// `aim` word, the last `layer`.
+    #[serde(default)]
+    pub raid: Value,
+    #[serde(default)]
+    pub entries: Vec<[f64; 2]>,
+    #[serde(default)]
+    pub aim: String,
+    #[serde(default)]
+    pub aim_at: [f64; 2],
+    #[serde(default)]
+    pub layer: String,
 }
 
 #[derive(Deserialize, Clone, Default, Debug)]
@@ -387,6 +400,15 @@ pub struct LiveJet {
 pub struct Live {
     pub units: Vec<LiveUnit>,
     pub jets: Vec<LiveJet>,
+    /// A CAP flight's sector (§14): the drones its mission flew at it and those that passed it.
+    pub cap: Option<LiveCap>,
+}
+
+#[derive(Deserialize, Clone, Default, Debug)]
+#[serde(default)]
+pub struct LiveCap {
+    pub met: u32,
+    pub passed: u32,
 }
 
 /// A day's packages as they are flown: the results' rows by package, what moved, the map's points and areas, the
@@ -458,13 +480,15 @@ const SETS: [&str; 4] = ["air_defence", "launchers", "command", "production"];
 /// list, the side panel and Fly call (CLAUDE.md: a pick that cannot fly is refused where it is made).
 pub fn refusal(r: &Record, s: &State, i: usize) -> Option<&'static str> {
     let ato = s.ato.as_ref()?;
-    let (_, f) = *ato.flights().get(i)?;
+    let (pi, f) = *ato.flights().get(i)?;
     let sq = r.squadron(&f.squadron);
     if !sq.player || f.count != 4 {
         return Some("cmp_refuse_flight");
     }
-    if !matches!(f.task.as_str(), "strike" | "sead") {
-        // A day's mission is written for a strike flight only (§9.3); the CAP's is phase 5's (§9.4 item 3).
+    if !matches!(f.task.as_str(), "strike" | "sead" | "cap")
+        || (f.task == "cap" && station(r, &ato.packages[pi].label).is_none())
+    {
+        // A day's mission is written for a strike flight and a CAP station's four-ship (§9.3, §14).
         return Some("cmp_refuse_task");
     }
     if s.ready(r, &f.squadron).0 < f.count {
@@ -943,12 +967,18 @@ impl State {
         let caps: Vec<usize> = (0..ato.packages.len()).filter(|i| ato.packages[*i].task == "cap").collect();
         let n = caps.len() as u32;
         let cap_met: Vec<u32> = (0..n).map(|i| drones / n + u32::from(i < drones % n)).collect();
+        let pick_pkg = ato.flights().get(ato.pick).map(|x| x.0);
         let cap_down: Vec<u32> = caps
             .iter()
             .zip(&cap_met)
             .map(|(pi, met)| {
                 let pairs = ato.packages[*pi].flights.iter().map(|f| f.count).max().unwrap_or(0) as f64 / 2.0;
-                rng.count(*met, 1.0 - (1.0 - ru.cap_kill).powf(pairs))
+                // The picked CAP flight's share is what it did in the air; the station's other turns by numbers.
+                let (flown, down) = match live.and_then(|l| l.cap.as_ref()).filter(|_| pick_pkg == Some(*pi)) {
+                    Some(c) => (c.met.min(*met), c.met.saturating_sub(c.passed).min(*met)),
+                    None => (0, 0),
+                };
+                down + rng.count(met - flown, 1.0 - (1.0 - ru.cap_kill).powf(pairs))
             })
             .collect();
         let cap_kills: u32 = cap_down.iter().sum();
@@ -1038,7 +1068,6 @@ impl State {
         }
         .into();
         // The headline (§11.4): the picked flight's package and whether it hit.
-        let pick_pkg = ato.flights().get(ato.pick).map(|x| x.0);
         let hit =
             pick_pkg.and_then(|i| rows_by.get(&i)).is_some_and(|rows| rows.iter().any(|r| r["result"] != "missed"));
         let packages: Vec<Value> = (0..ato.packages.len())
@@ -1097,6 +1126,9 @@ impl State {
         let p = &ato.packages[pi];
         let ru = &r.rules;
         let world = self.project(r);
+        if f.task == "cap" {
+            return self.cap_mission(r, &world, p, f);
+        }
         let (g0, t0) = f.targets.first().and_then(|t| r.target(t))?;
         let aim = t0.at();
         let base = r.bases.get(&f.base).map(|b| (b[0], b[1]))?;
@@ -1233,6 +1265,92 @@ impl State {
         }))
     }
 
+    /// The CAP four-ship's mission of package `p` (§14): its station's raid (the prologue's flow, data-formats.md §5
+    /// `raid`) with the drones the station meets in its turn, as salvos of Shahed-136s from the station's entries to
+    /// its aim; the four-ship cold at its base, its route the station and home. `world` is the war as it takes off.
+    fn cap_mission(&self, r: &Record, world: &State, p: &Package, f: &Flight) -> Option<Value> {
+        let ato = self.ato.as_ref()?;
+        let st = station(r, &p.label)?;
+        let ru = &r.rules;
+        let base = r.bases.get(&f.base).map(|b| (b[0], b[1]))?;
+        // The drones the station meets in this turn: the day's share of the stations, of its turns (4 to 30: a
+        // sector the four-ship's missiles and guns can stop, as the prologue's; inferred).
+        let (_, drones) = world.salvo_size(r, ato.salvo());
+        let stations = ato.packages.iter().filter(|x| x.task == "cap").count().max(1) as u32;
+        let turns = p.flights.len().max(1) as u32;
+        let n = (drones.div_ceil(stations).div_ceil(turns)).clamp(4, 30);
+        let mut raid = st.raid.clone();
+        raid["home"] = json!({"lat": base.0, "lon": base.1});
+        let mut waves = vec![];
+        let (mut left, mut k) = (n, 0usize);
+        while left > 0 {
+            let c = left.min(6);
+            let e = st.entries[k % st.entries.len().max(1)];
+            waves.push(json!({"id": format!("{}", k + 1), "at_s": 1800 + 300 * k, "unit": "SHAHED-136", "count": c,
+                "interval_s": 20, "route": [e, st.aim_at], "call": ["AWX_LOW", "AWX_DRONES"], "target": st.aim,
+                "layer": st.layer}));
+            left -= c;
+            k += 1;
+        }
+        raid["waves"] = json!(waves);
+        let at = (st.raid["station"]["lat"].as_f64()?, st.raid["station"]["lon"].as_f64()?);
+        let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.cruise_kmh});
+        let mut home = wp(base, 1500.0);
+        home["land"] = json!(true);
+        let hm = |m: u32| format!("{:02}:{:02}", m / 60, m % 60);
+        let cs = r.callsigns.get("fighter").cloned().unwrap_or_default();
+        let base_name = f.base.split('_').map(cap).collect::<Vec<_>>().join(" ");
+        let purpose_en = format!(
+            "Day {}: lead {} 1, four {}s, on CAP · {}: {}. Iran's salvo is coming; stop the drones that reach your \
+             sector.",
+            self.day, cs.en, f.code, st.label.en, st.target.en
+        );
+        let purpose_he = format!(
+            "יום {}: הובלת {} 1, רביעיית {}, בפטרול · {}: {}. מטח מאיראן בדרך; יש ליירט את הכטב\"מים שמגיעים לגזרה.",
+            self.day, cs.he, f.code, st.label.he, st.target.he
+        );
+        let how_en = format!(
+            "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. Fly to the CAP station \
+             and hold there; the AWACS calls the drones. The flight counts once you land and stop, or are lost; \
+             leaving it before then, the day stays open.",
+            hm(f.takeoff_min)
+        );
+        let how_he = format!(
+            "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. טיסה לנקודת הפטרול והחזקה בה; \
+             הבקר האווירי מכוון אל הכטב\"מים. הטיסה נספרת בנחיתה ועצירה, או באבדן המטוס; יציאה לפני כן משאירה את \
+             היום פתוח.",
+            hm(f.takeoff_min)
+        );
+        let src = "campaign";
+        Some(json!({
+            "id": "campaign_day",
+            "menu_id": CAMPAIGN_MENU_ID,
+            "category": "campaign",
+            "title": {"en": format!("Day {}: CAP · {}", self.day, st.label.en), "he": format!("יום {}: פטרול · {}", self.day, st.label.he)},
+            "briefing": {"purpose": {"en": purpose_en, "he": purpose_he}, "how": [{"at": "start", "en": how_en, "he": how_he}]},
+            "win": {"en": "No drone passed your sector.", "he": "אף כטב\"ם לא עבר את הגזרה."},
+            "lose": {"en": "Flight over.", "he": "הטיסה הסתיימה."},
+            "time": hm(f.takeoff_min.saturating_sub(ru.taxi_min)),
+            "date": r.date(self.day),
+            "weather": if ato.weather == "clear" { "clear" } else { "light" },
+            "wind_kt": 0,
+            "wind_from": 0,
+            "start": {"unit": f.unit, "base": base_name, "at": "parking", "count": f.count, "task": "cap", "elevation_m": 0},
+            "route": [wp(at, ru.route_alt_m), home],
+            "loadout": r.loadouts.get(&format!("cap.{}", f.unit)),
+            "flights": [],
+            "targets": [],
+            "sam_sites": [],
+            "tanker": Value::Null,
+            "raid": raid,
+            "campaign": {"id": r.id, "day": self.day, "task": "cap", "targets": [], "sites": []},
+            "sources": {"time": src, "date": src, "weather": src, "wind_kt": "inferred", "wind_from": "inferred",
+                        "start.elevation_m": src, "route": src, "loadout": src, "raid": src, "campaign": src},
+            "notes": {"": "written by the campaign from the war state for the day's picked CAP flight (crates/iaf-campaign State::mission)"},
+            "footnotes": {src: "the campaign's day (modern-iaf/docs/campaign-plan.md §9.3, §14): the station's raid and the day's drones, from the campaign record's figures"},
+        }))
+    }
+
     /// The Campaign screen's card and panel for this war (§11.1).
     pub fn summary(&self, r: &Record) -> Value {
         let goals: Vec<Value> = SETS.iter().map(|s| json!({"set": s, "share": self.goal(r, s)})).collect();
@@ -1332,19 +1450,23 @@ pub fn sortie_over(facts: &Value) -> bool {
 
 /// The debrief record of the day's flight (the debrief page's checks, reasons and strings, as a raid's): the picked
 /// flight's rows of the day's `results` (`State::resolve`), each target's units down of those placed, and its jets
-/// lost, of what it did (`live`; the player's jet first). A pass: a target of it hit.
+/// lost, of what it did (`live`; the player's jet first). A pass: a target of it hit; on a CAP day (`live.cap`),
+/// no drone passed the flight's sector.
 pub fn debrief(results: &Value, live: &Live) -> Value {
     let mut checks = vec![];
     let mut hit = false;
     let rows =
         results["packages"].as_array().into_iter().flatten().flat_map(|p| p["rows"].as_array().into_iter().flatten());
     for row in rows.filter(|row| row["picked"] == true) {
-        let ok = row["result"] != "missed";
-        hit |= ok;
-        let (down, of) = match row["detail"]["of"].as_array() {
-            Some(a) => (a[0].as_u64().unwrap_or(0), a[1].as_u64().unwrap_or(0)),
-            None => (u64::from(row["result"] == "destroyed"), 1),
+        // A CAP day's check is the flight's own sector (the station's row also counts its other turns by numbers).
+        let (ok, down, of) = match &live.cap {
+            Some(c) => (c.passed == 0, u64::from(c.met.saturating_sub(c.passed)), u64::from(c.met)),
+            None => match row["detail"]["of"].as_array() {
+                Some(a) => (row["result"] != "missed", a[0].as_u64().unwrap_or(0), a[1].as_u64().unwrap_or(0)),
+                None => (row["result"] != "missed", u64::from(row["result"] == "destroyed"), 1),
+            },
         };
+        hit |= ok;
         checks.push(json!({"mark": if ok { "ok" } else { "warn" }, "label": row["name"],
             "target": {"value": of}, "flown": {"value": down}}));
     }
@@ -1353,7 +1475,11 @@ pub fn debrief(results: &Value, live: &Live) -> Value {
         "label": {"en": "Jets lost", "he": "מטוסים שאבדו"}, "target": {"value": 0}, "flown": {"value": lost}}));
     let me_lost = live.jets.first().is_some_and(|j| j.lost);
     let (mut reasons, mut en, mut he) = (vec![], serde_json::Map::new(), serde_json::Map::new());
-    if !hit {
+    if !hit && live.cap.is_some() {
+        reasons.push("passed");
+        en.insert("passed".into(), json!("Drones passed your sector."));
+        he.insert("passed".into(), json!("כטב\"מים עברו את הגזרה."));
+    } else if !hit {
         reasons.push("missed");
         en.insert("missed".into(), json!("No target of the flight was hit."));
         he.insert("missed".into(), json!("אף מטרה של המבנה לא נפגעה."));
@@ -1377,7 +1503,12 @@ fn bearing(a: (f64, f64), b: (f64, f64)) -> f64 {
 
 /// The drones a CAP package meets: its station's, else the record's (an ordinary day's pair over Israel).
 fn cap_target(r: &Record, label: &Text) -> Text {
-    r.cap_stations.iter().find(|s| s.label.en == label.en).map_or_else(|| r.cap_target.clone(), |s| s.target.clone())
+    station(r, label).map_or_else(|| r.cap_target.clone(), |s| s.target.clone())
+}
+
+/// The CAP station a package of label `label` mans, with its mission (§14); None for an ordinary day's pairs.
+fn station<'a>(r: &'a Record, label: &Text) -> Option<&'a Station> {
+    r.cap_stations.iter().find(|s| s.label.en == label.en && s.raid.is_object())
 }
 
 /// `w` with its first letter upper case ("ramat" → "Ramat").
