@@ -465,6 +465,7 @@
 	"unit_target_radar": "Radar",
 	"unit_target_building": "Command post",
 	"unit_target_plant": "Production plant",
+	"unit_target_shelter": "Aircraft shelter",
 	"unit_drone_f16": "F-16 target drone",
 	"unit_drone_f35": "F-35 target drone",
 	"unit_5P85TE2": "S-300 launcher",

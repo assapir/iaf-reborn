@@ -155,6 +155,7 @@ translate"). One thing has one term in this whole plan.
 | strike wave | גל תקיפות | the IDF Spokesperson's headlines, second-hand from a search engine's quote[^inn-wave] |
 | campaign day | יום (יום 4) | plain Hebrew; the IAF's own term is open |
 | launcher (a ballistic missile's) | משגר | plain Hebrew; the IAF's own term is open |
+| hardened aircraft shelter | דת"ק (plural דת"קים) | the press: "דיר תת-קרקעי (דת"ק)" (the IAF's own, at Tel Nof)[^kikar-datak]; the game (`unit_target_shelter`) |
 | launcher hunt (a task) | ציד משגרים | the press: ""ציד המשגרים" באיראן"[^mako-hunt]; the game (`cmp_task_hunt`) |
 | aircrew | צוותי אוויר | the press: "צוותי האוויר"[^n12-telnof] |
 | day by day / real time (a campaign's type) | יום אחר יום / זמן אמת | plain Hebrew |
@@ -206,7 +207,8 @@ military flyover in the history of the Israeli Air Force"; the targets included 
 - Command: IRGC headquarters, air force command centres, intelligence and internal-security headquarters; about 20
   sites of the defence establishment[^jns-700].
 - Airbases: an F-15 strike on Mehrabad Airport on 7 March 2026 (a photo caption)[^jns-totals]; parked aircraft and
-  shelters at Isfahan, Tabriz and Hamadan ([threats.md](threats.md) §4).
+  shelters at Isfahan, Tabriz and Hamadan ([threats.md](threats.md) §4). The campaign strikes their hardened aircraft
+  shelters (the `airbases` set: Mehrabad, Isfahan, Tabriz and Nojeh by Hamadan; §9.4 items 5 and 8).
 - Underground nuclear-linked sites (US reporting; whether the first US targets held nuclear sites differs between
   reports)[^centcom-29].
 
@@ -289,7 +291,7 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `days` | the last day before the war ends by itself (Epic Fury: 40, inferred from the ceasefire) |
 | `sides` | blue and red: who they are, their bases |
 | `blue` | squadrons (base, jet type, jets, pilots, `stealth` for a stealth jet), tankers, AWACS, drones, the weapons stock per base |
-| `red` | sites (kind, place, network), targets (kind, place: `lat`, `lon`, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3) |
+| `red` | sites (kind, place, network), targets (kind, place: `lat`, `lon`, value, hardness, set), launchers and their hides, stocks, repair and move rules; built as `groups` of `targets`, each with its `unit`: what a day's mission stands there (a site's air-defence kind, else a unit record, §9.3), and where each of its units has its own place, `places` [[lat, lon, heading true], …] (an airbase's shelters) |
 | `goals` | the win and loss rules (§8), each a target set and a share or a count |
 | `daily` | what the enemy does each day (drone and missile salvoes at Israel, repair, moves) |
 | `cap_stations` | the defensive days' CAP stations (§14): each its `label` and the drones it meets (`target`) |
@@ -484,10 +486,11 @@ Game logic is in Rust; Godot wires and draws.
   - `start`: the player's four-ship cold at its squadron's base (parking);
   - `route`: the tanker's track (when the package has a tanker), the push point (`rules.push_km` short), the target
     steerpoint and home, at `rules.route_alt_m` and the planner's `cruise_kmh`, so the target is reached at the TOT;
-  - `campaign`: every unit still standing in the target's area by its campaign id, `rules.spread_m` apart: the sites
+  - `campaign`: every unit still standing in the target's area by its campaign id, each at its target's own
+    `places` when the record gives them (an airbase's shelters), else `rules.spread_m` apart: the sites
     by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_radar`,
-    `target_building` for the command posts, `target_plant`; their models §16.10); the sites stay silent until the
-    jet is within one and a half times their search reach, as the range's (inferred);
+    `target_building` for the command posts, `target_plant`, `target_shelter`; their models §16.10); the sites stay
+    silent until the jet is within one and a half times their search reach, as the range's (inferred);
   - `tanker`: a KC-46 on the route `rules.tanker_track_km` from the base, its course along the route;
   - `loadout`: the record's `loadouts` for the task and jet; a strike needs an air-to-ground store (the one load
     rule, `briefing.rs mission_arming`);
@@ -546,17 +549,31 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    across country to a launch point 4 km toward Israel, the set-up, the launch (the boost's flame and smoke) and back,
    from 30 minutes before the TOT, one after another (the first launch about the TOT); a launch seen does not add to the day's salvo (the resolver's
    numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing).
-5. **Hardened and underground targets:** shelters and bunkers with a hardness, and which weapons kill them. The
-   command posts and plants are drawn (§16.10) but take damage as any unit.
+5. **Hardened and underground targets:** the airbases' hardened aircraft shelters (`target_shelter`, built 10
+   December 2026) are hard by their record's strength only: on our damage scale a 2,000 lb bomb's blast on the shelter
+   itself (within about 3 m of its sides) puts it out, the same bomb on the next shelter of a row (36 m apart)
+   or a 500 lb bomb only damages it, two 2,000 lb hits destroy it (inferred). Missing for a sourced rule that
+   only a penetrator beats a shelter cheaply: a penetrator attribute on the weapons (the damage scale gives a bomb the
+   power of its fill, so the BLU-109's and the GBU-28's blast is below the Mk 84's, `modern_weapons.gd`); records of
+   the GBU-31(V)3 and the GBU-28 in `data/db/weapons` and a campaign load with them; the target's hardness in the
+   shared blast rule (`mission_runtime.gd` `area_damage`, which the original game also runs). Bunkers and underground
+   sites are not built; the command posts and plants are drawn (§16.10) but take damage as any unit.
 6. **Every unit's fate by id** in the recording, for every side and for the AI flights (§7.4).
 7. **A mission's air start:** a mission starts at parking or on a runway; Scramble has an air start, missions do not.
 8. **The terrain beyond the box:** merged (option E, §10.4). The Iranian targets and sites stand at their own places
-   (built 10 December 2026): each target's `lat`, `lon` in the record, sourced per target (`sources` `places.<id>`):
-   the missile bases from Alma's list of 25 bases[^alma], the S-300 near Tehran from GlobalSecurity's SA-10 list
+   (built 10 December 2026): each target's `lat`, `lon` in the record, sourced per target (`sources` `places.<id>`): the
+   missile bases from Alma's list of 25 bases[^alma], the S-300 near Tehran from GlobalSecurity's SA-10 list
    (second-hand)[^gs-ad], the Khojir missile plant[^wp-khojir]; the sites and radars with no place found stand at the
-   nearest airbase[^ourairports] (inferred: an airbase keeps its air defence). The command posts and the drone and Isfahan plants are open and stand in their
-   city (inferred). Not started: the Iranian airbases as targets (a shelter model) and the roads (an OpenStreetMap
-   extract of Iran: a download).
+   nearest airbase[^ourairports] (inferred: an airbase keeps its air defence). The command posts and the drone and
+   Isfahan plants are open and stand in their city (inferred). The Iranian airbases' shelters (built 10 December 2026),
+   each at its own place (the target's `places`): Isfahan's row of four on OpenStreetMap's line[^osm-shelters], 36 m
+   apart for the shelter's 24 m width with about 12 m between them as the imagery shows (inferred; OpenStreetMap's
+   outlines are 20 × 35 m and touch: which size is right is open), the doors toward the taxiways that reach the row from
+   the south-west, Mehrabad's four from buildings of a shelter's size there (that they are hardened shelters inferred),
+   Tabriz's and Nojeh's (Hamadan) a row of four 36 m apart beside the main runway[^ourairports] (inferred); Kermanshah's
+   airbase is left out (no source names a strike on its shelters). A base's standing shelters take its first places (the
+   war keeps a count, not which shelter fell). The set comes after the launchers and command and before production
+   (§7.1); it is not a goal of the war (§8). Not started: the roads (an OpenStreetMap extract of Iran: a download).
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,
    Delilah, GBU-31 / 38 / 39 have records.
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
@@ -1632,8 +1649,9 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 ### 16.10 The strike targets' models
 
 The orchestrator's brief, 8 December 2026: the launchers, command posts, factories and radar stations of a day's
-strike are drawn, each after one real Iranian type or site. The user, 9 December 2026: "you can build better
-yourself".
+strike are drawn (the airbases' `target_shelter`, record 41, radius 24 m, stands as the command post's model at 0.35
+until its own model is approved), each after one real Iranian type or site. The user, 9 December 2026: "you can build
+better yourself".
 The models are built by `tools/enemy_models/targets.py` (Blender, glTF under `shared/extra/models/<id>/`), each the
 model of a unit record (`data/db/units`) and each checked from its reference's camera beside it (photographs on
 Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenStreetMap outlines[^osm-targets]):
@@ -1692,7 +1710,9 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3); built 10 December 2026: the S-300's network, the
-   launcher hunt, and the Yak-130 pair over Tehran (its own model on its own branch, the MiG-29's standing in).
+   launcher hunt, the Yak-130 pair over Tehran (its own model on its own branch, the MiG-29's standing in), and the
+   Iranian airbases' hardened shelters as targets (§9.4 items 5 and 8; their own model on its own branch, the command
+   post's standing in).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
    id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
    the package's other flights fly live once the package lead exists (§9.4 item 1).
@@ -1717,8 +1737,8 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://www.globalsecurity.org/military/world/iran/air-defense-sites.htm
 [^wp-khojir]: Wikipedia, "Khojir" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant),
     https://en.wikipedia.org/wiki/Khojir
-[^ourairports]: OurAirports, airports.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Isfahan OIFM,
-    Mehrabad OIII, https://ourairports.com/data/
+[^ourairports]: OurAirports, airports.csv and runways.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan
+    OIHH, Hamadan Nojeh OIHS, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
     9 March 2026 ("הגיחות מול הטילים הבליסטיים"; flights of 1,800–2,000 km), https://www.walla.co.il/news/military/3822389
 [^radio-terms]: [research/radio-terms.md](research/radio-terms.md) (the pair, זוג).
@@ -1751,6 +1771,11 @@ What the user has not decided, each with the recommendation. His decisions are i
     a tunnel"), through a search engine's summary, https://www.mako.co.il/pzm-soldiers/Article-1cad7f91d07dc91026.htm
 [^jns-hunt]: I. Ilnai, JNS, "Inside the Israeli Air Force's hunt for Iran's launchers", 3 April 2026,
     https://www.jns.org/feature/inside-the-israeli-air-forces-hunt-for-irans-launchers
+[^kikar-datak]: Kikar HaShabat, 14 June 2026, "נפתח השבוע דיר תת-קרקעי (דת"ק) חרדי בבסיס חיל האוויר תל-נוף",
+    https://www.kikar.co.il/security-news/haredi-technicians-tel-nof-f15-base
+[^osm-shelters]: OpenStreetMap ways 1198397958–1198397961 (Isfahan, "Military Hangar") and 1292038198, 1292038199,
+    530406739, 530406740 (Mehrabad, aeroway=hangar), © OpenStreetMap contributors, ODbL 1.0,
+    https://www.openstreetmap.org/way/1198397958
 [^jns-totals]: JNS, "IDF conducted 10,800 strikes, dropped 18,000 munitions during Roaring Lion", 10 April 2026,
     https://www.jns.org/news/israel-news/idf-conducted-10-800-strikes-dropped-18-000-munitions-during-roaring-lion
 [^mil-ceasefire]: Military.com (AP), "US, Israel and Iran agree to 2-week ceasefire, but details remain unclear",

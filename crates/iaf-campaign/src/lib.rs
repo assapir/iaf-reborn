@@ -68,7 +68,7 @@ pub struct Patrol {
 pub struct Target {
     pub id: String,
     pub name: Text,
-    /// site, radar, launchers, command, production.
+    /// site, radar, launchers, command, production, shelters.
     pub kind: String,
     /// A site's system name (Tor-M1, S-300 …).
     pub site: String,
@@ -81,6 +81,9 @@ pub struct Target {
     /// What stands there in a day's mission (§9.3): a site's air-defence kind (`air_defence.gd`: tor, s300, zsu), else
     /// a unit record (`data/db/units`).
     pub unit: String,
+    /// Each unit's own place, [lat, lon, heading (deg true)], in the order they stand (an airbase's shelters); none:
+    /// the units in a row across the meridian at the target's place, `spread_m` apart, facing north.
+    pub places: Vec<[f64; 3]>,
 }
 
 impl Target {
@@ -93,7 +96,7 @@ impl Target {
 #[derive(Deserialize, Clone, Default, Debug)]
 pub struct Group {
     pub id: String,
-    /// air_defence, launchers, command, production (the goals' sets).
+    /// air_defence, launchers, command, airbases, production (`SETS`; the goals' sets but airbases).
     pub set: String,
     pub area: String,
     pub label: Text,
@@ -486,7 +489,9 @@ impl Rng {
     }
 }
 
-const SETS: [&str; 4] = ["air_defence", "launchers", "command", "production"];
+/// The target sets in the war's order (§3, §7.1): the air defences first, then the launchers, command, the airbases
+/// (Mehrabad was struck on day 8; inferred) and production.
+const SETS: [&str; 5] = ["air_defence", "launchers", "command", "airbases", "production"];
 
 /// Why flight `i` of the day cannot be picked or flown, as a strings key; None when it can. The one rule the day's
 /// list, the side panel and Fly call (CLAUDE.md: a pick that cannot fly is refused where it is made).
@@ -1168,11 +1173,16 @@ impl State {
                 let left = world.targets.get(&t.id).map_or(0, |x| x.left);
                 let (lat, lon) = t.at();
                 for k in 0..left {
-                    // The group's units in a row across the meridian, `spread_m` apart (inferred).
+                    // Each unit at its own place, else the group's units in a row across the meridian, `spread_m`
+                    // apart (inferred).
                     let off = (f64::from(k) - f64::from(left - 1) / 2.0) * ru.spread_m;
-                    let lon = lon + off / (111_320.0 * lat.to_radians().cos());
+                    let [lat, lon, heading] = t.places.get(k as usize).copied().unwrap_or([
+                        lat,
+                        lon + off / (111_320.0 * lat.to_radians().cos()),
+                        0.0,
+                    ]);
                     let name = if left > 1 { format!("{} {}", t.name.en, k + 1) } else { t.name.en.clone() };
-                    let mut u = json!({"id": t.id, "name": name, "lat": lat, "lon": lon, "heading": 0.0});
+                    let mut u = json!({"id": t.id, "name": name, "lat": lat, "lon": lon, "heading": heading});
                     if t.mobile && t.kind == "launchers" {
                         u["tel"] = json!({"out_s": tel_out(tels), "toward": bearing((lat, lon), r.home().into())});
                         tels += 1.0;

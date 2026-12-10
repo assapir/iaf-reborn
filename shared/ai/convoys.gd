@@ -124,6 +124,7 @@ static func vehicle(h: Node, id: String, key: String, n: int, pos: Vector3, head
 	var path := String(rec.get("model", ""))
 	var model = Gltf.model(Gltf.objects_path(path)) if path != "" else null
 	ent.node = Gltf.instance(model) if model != null else Node3D.new()
+	ent.node.scale = Vector3.ONE * float(rec.get("scale", 1.0))  # a stand-in model at its record's size (target_shelter)
 	h.add_child(ent.node)
 	h.runtime.entities[ent.key] = ent
 	h.mission_entity_moved(ent)

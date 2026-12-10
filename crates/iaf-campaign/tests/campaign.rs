@@ -1,6 +1,6 @@
 //! A whole campaign resolved by numbers, headless (campaign-plan.md §17 phase 1).
 
-use iaf_campaign::{Live, State, debrief, map_missing, record, records, refusal};
+use iaf_campaign::{Live, LiveUnit, State, debrief, map_missing, record, records, refusal};
 
 fn play(seed: u64) -> (State, u32) {
     let r = record("epic_fury").unwrap();
@@ -303,4 +303,79 @@ fn a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot() {
         }
     }
     assert!(seen > 0, "a hunt flight the player can fly");
+}
+
+#[test]
+fn the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_counts_them() {
+    // The airbases set (campaign-plan.md §3, §9.4 items 5 and 8): each base's shelters at their own places, within
+    // the airfield (OurAirports' reference point), after the launchers and command in the war's order.
+    let r = record("epic_fury").unwrap();
+    let near = |a: [f64; 3], b: (f64, f64)| ((a[0] - b.0) * 111.0).hypot((a[1] - b.1) * 111.0 * b.0.to_radians().cos());
+    let bases = [
+        ("shelters_mehrabad", (35.689, 51.314)),
+        ("shelters_isfahan", (32.755, 51.884)),
+        ("shelters_tabriz", (38.134, 46.235)),
+        ("shelters_nojeh", (35.212, 48.653)),
+    ];
+    for (id, at) in bases {
+        let g = r.groups.iter().find(|g| g.targets.iter().any(|t| t.id == id)).expect(id);
+        let t = &g.targets[0];
+        assert_eq!((g.set.as_str(), t.unit.as_str(), t.places.len()), ("airbases", "target_shelter", t.count as usize));
+        assert_eq!([t.lat, t.lon], [t.places[0][0], t.places[0][1]], "{id}: the aim is its first shelter");
+        for p in &t.places {
+            assert!(near(*p, at) < 4.0, "{id}: a shelter {:.1} km from its base", near(*p, at));
+        }
+    }
+    // A war with its launchers and command down plans its airbases (one strike flight of the player's jet each).
+    let mut s = State::new(r, 3);
+    s.prologue_flown = true;
+    s.day = 9;
+    for t in r.groups.iter().filter(|g| matches!(g.set.as_str(), "launchers" | "command")).flat_map(|g| &g.targets) {
+        s.targets.get_mut(&t.id).unwrap().left = 0;
+    }
+    s.plan(r, "f16i");
+    let ato = s.ato.clone().unwrap();
+    let fl = ato.flights();
+    let i = (0..fl.len())
+        .find(|i| fl[*i].1.targets.iter().any(|t| t.starts_with("shelters_")) && refusal(r, &s, *i).is_none())
+        .expect("a strike on an airbase the player can fly");
+    let id = fl[i].1.targets[0].clone();
+    s.pick(r, i).unwrap();
+    let m = s.mission(r).unwrap();
+    let t = r.groups.iter().flat_map(|g| &g.targets).find(|t| t.id == id).unwrap();
+    let units: Vec<_> =
+        m["campaign"]["targets"].as_array().unwrap().iter().filter(|u| u["id"] == id.as_str()).collect();
+    assert_eq!(units.len(), 4, "its four shelters: {}", m["campaign"]);
+    for (u, p) in units.iter().zip(&t.places) {
+        assert_eq!(u["unit"], "target_shelter");
+        assert_eq!([u["lat"].as_f64(), u["lon"].as_f64(), u["heading"].as_f64()], p.map(Some));
+    }
+    // Flown: three shelters down, one hit; the day's row counts them and the set's share moves.
+    let mut live = Live::default();
+    for k in 0..4 {
+        live.units.push(LiveUnit { id: id.clone(), parts: 1, lost: u32::from(k < 3), hit: true });
+    }
+    let v = s.resolve(r, Some(&live));
+    let row = v["packages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|p| p["rows"].as_array().unwrap())
+        .find(|row| row["picked"] == true)
+        .unwrap();
+    assert_eq!((row["result"].as_str(), &row["detail"]["of"]), (Some("destroyed"), &serde_json::json!([3, 4])));
+    assert_eq!(s.targets[&id].left, 1);
+    assert!(s.goal(r, "airbases") > 0.0);
+    // Left to itself, a war reaches its airbases.
+    let mut seen = 0;
+    for seed in 0..4 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            seen += s.ato.as_ref().unwrap().packages.iter().filter(|p| p.group.starts_with("airbase_")).count();
+            s.resolve(r, None);
+        }
+    }
+    assert!(seen > 0, "the wars by seed strike an airbase");
 }

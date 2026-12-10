@@ -3,6 +3,16 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Iranian airbases as campaign targets (2026-12-10, the user: "yes sure finish the campaign e2e";
+  [campaign-plan.md](campaign-plan.md) §3, §9.4 items 5 and 8, §17 phase 5):** Epic Fury's `airbases` set: the hardened
+  aircraft shelters (דת"קים) of Mehrabad, Isfahan, Tabriz and Nojeh (Hamadan), four a base, each at its own place
+  (Isfahan's row and Mehrabad's from OpenStreetMap, Tabriz's and Nojeh's a row beside the runway, inferred). The planner
+  strikes them after the launchers and command, a SEAD flight first where the area's air defences stand; the results
+  count them as any target. The unit record `target_shelter` (41) is hard by its strength only: a 2,000 lb bomb on a
+  shelter puts it out, one beside it only damages it; a penetrator rule is open (§9.4 item 5). Drawn with the command
+  post's model at 0.35 until the shelter's own model is approved. Checked by `crates/iaf-campaign/tests/campaign.rs`
+  `the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_counts_them` and
+  `modern-iaf/tests/test_campaign_airbase.gd`.
 - **The Yak-130 over Tehran (2026-12-10, the user: "yes sure finish the campaign e2e"; [campaign-plan.md](campaign-plan.md)
   §3, §9.4 item 2, §17 phase 5; [../../docs/ai.md](../../docs/ai.md) §18.5):** a campaign day whose target is in Tehran
   meets a pair of Iran's Yak-130s on a counter-drone patrol over the city, put in the air as the jet comes within 200

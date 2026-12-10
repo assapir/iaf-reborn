@@ -894,6 +894,190 @@
      "unit": "target_plant"
     }
    ]
+  },
+  {
+   "id": "airbase_mehrabad",
+   "set": "airbases",
+   "area": "tehran",
+   "label": {
+    "en": "Mehrabad airbase",
+    "he": "בסיס מהראבאד"
+   },
+   "value": 6,
+   "targets": [
+    {
+     "id": "shelters_mehrabad",
+     "name": {
+      "en": "Aircraft shelters, Mehrabad",
+      "he": "דת\"קים, מהראבאד"
+     },
+     "kind": "shelters",
+     "count": 4,
+     "unit": "target_shelter",
+     "lat": 35.69338,
+     "lon": 51.33877,
+     "places": [
+      [
+       35.69338,
+       51.33877,
+       32
+      ],
+      [
+       35.69276,
+       51.33897,
+       212
+      ],
+      [
+       35.68986,
+       51.3391,
+       34
+      ],
+      [
+       35.68924,
+       51.33929,
+       214
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "airbase_isfahan",
+   "set": "airbases",
+   "area": "isfahan",
+   "label": {
+    "en": "Isfahan airbase",
+    "he": "בסיס אספהאן"
+   },
+   "value": 6,
+   "targets": [
+    {
+     "id": "shelters_isfahan",
+     "name": {
+      "en": "Aircraft shelters, Isfahan",
+      "he": "דת\"קים, אספהאן"
+     },
+     "kind": "shelters",
+     "count": 4,
+     "unit": "target_shelter",
+     "lat": 32.76101,
+     "lon": 51.88688,
+     "places": [
+      [
+       32.76101,
+       51.88688,
+       212
+      ],
+      [
+       32.76118,
+       51.88655,
+       212
+      ],
+      [
+       32.76135,
+       51.88623,
+       212
+      ],
+      [
+       32.76153,
+       51.8859,
+       212
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "airbase_tabriz",
+   "set": "airbases",
+   "area": "tabriz",
+   "label": {
+    "en": "Tabriz airbase",
+    "he": "בסיס תבריז"
+   },
+   "value": 5,
+   "targets": [
+    {
+     "id": "shelters_tabriz",
+     "name": {
+      "en": "Aircraft shelters, Tabriz",
+      "he": "דת\"קים, תבריז"
+     },
+     "kind": "shelters",
+     "count": 4,
+     "unit": "target_shelter",
+     "lat": 38.13714,
+     "lon": 46.23831,
+     "places": [
+      [
+       38.13714,
+       46.23831,
+       219
+      ],
+      [
+       38.13694,
+       46.23863,
+       219
+      ],
+      [
+       38.13673,
+       46.23895,
+       219
+      ],
+      [
+       38.13653,
+       46.23927,
+       219
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "airbase_nojeh",
+   "set": "airbases",
+   "area": "hamadan",
+   "label": {
+    "en": "Nojeh airbase, Hamadan",
+    "he": "בסיס נוז'ה, המדאן"
+   },
+   "value": 5,
+   "targets": [
+    {
+     "id": "shelters_nojeh",
+     "name": {
+      "en": "Aircraft shelters, Nojeh",
+      "he": "דת\"קים, נוז'ה"
+     },
+     "kind": "shelters",
+     "count": 4,
+     "unit": "target_shelter",
+     "lat": 35.19576,
+     "lon": 48.66907,
+     "places": [
+      [
+       35.19576,
+       48.66907,
+       40
+      ],
+      [
+       35.19555,
+       48.66938,
+       40
+      ],
+      [
+       35.19534,
+       48.66968,
+       40
+      ],
+      [
+       35.19514,
+       48.66999,
+       40
+      ]
+     ]
+    }
+   ]
   }
  ],
  "enemy": {
@@ -975,7 +1159,7 @@
   "start": "idf-rl, bd-200",
   "days": "inferred, ceasefire",
   "areas": "inferred, bd-200",
-  "groups": "inferred, bd-200",
+  "groups": "inferred, bd-200, jns-totals, twz-has",
   "squadrons": "inferred",
   "loads": "inferred",
   "enemy": "inferred, ih-summary",
@@ -1007,7 +1191,11 @@
   "places.drone_plant_tehran": "inferred",
   "places.missile_plant_khojir": "wp-khojir",
   "areas.tehran.patrol": "twz-yak, inferred",
-  "cap_stations": "inferred, campaign-plan.md §13.2, §14"
+  "cap_stations": "inferred, campaign-plan.md §13.2, §14",
+  "places.shelters_mehrabad": "osm-mehrabad, inferred",
+  "places.shelters_isfahan": "osm-isfahan",
+  "places.shelters_tabriz": "inferred, ourairports",
+  "places.shelters_nojeh": "inferred, ourairports"
  },
  "notes": {
   "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
@@ -1018,11 +1206,12 @@
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
-  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant; their models campaign-plan.md §16.10)",
+  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
   "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or small-diameter bombs (the F-15I) for launchers in the open (inferred)",
-  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred)",
+  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
   "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
-  "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)"
+  "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)",
+  "airbases": "the airbases set (campaign-plan.md §3): the press names an F-15 strike on Mehrabad on 7 March 2026 (jns-totals) and parked aircraft and shelters struck at Isfahan, Tabriz and Hamadan (threats.md §4; a row of four shelters at Isfahan holed by 9 March, twz-has); Kermanshah's airbase is left out (no source names a strike on its shelters). Each base's hardened aircraft shelters (target_shelter) stand at `places` [lat, lon, the doors' heading true]: Isfahan's row of four on OpenStreetMap's line and centre (osm-isfahan), 36 m apart: the outlines there stand 21.5 m apart, the shelter's model is 24 m across and the imagery shows about 12 m between them (twz-has; inferred), the doors toward the taxiways that reach the row from the south-west (osm-isfahan); at Mehrabad four buildings of a shelter's size tagged hangar, two back-to-back pairs (osm-mehrabad; that they are hardened shelters, and which way the doors face, inferred); at Tabriz and Nojeh no outline was found: a row of four 36 m apart, 450 m beside the middle of the main runway (OurAirports runways.csv: Tabriz 12L/30R, Nojeh 13R/31L), the doors toward it (inferred). The target's own lat, lon is its first shelter (the GPS bombs' aim). The set comes in the war after the launchers and command, before production (inferred from §3's list and Mehrabad's date, day 8); it is no goal of the war (not in `goals`)"
  },
  "footnotes": {
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
@@ -1035,7 +1224,11 @@
   "acw": "S. Lair, Arms Control Wonk, \"Whither the Iranian S-300?\", 20 February 2026, https://www.armscontrolwonk.com/archive/1221458/whither-the-iranian-s-300/",
   "wp-khojir": "Wikipedia, \"Khojir\" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant), https://en.wikipedia.org/wiki/Khojir",
   "twz-yak": "campaign-plan.md §3 [^twz-yak]: an Iranian Yak-130 shot down over Tehran on 4 March 2026; unconfirmed reports of the Yak-130 on a counter-drone patrol over Tehran, armed with air-to-air missiles",
-  "ourairports": "OurAirports, airports.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/"
+  "ourairports": "OurAirports, airports.csv and runways.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan OIHH, Hamadan Nojeh OIHS, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/",
+  "osm-isfahan": "OpenStreetMap ways 1198397958, 1198397959, 1198397960, 1198397961 (\"Military Hangar\", about 20 × 35 m each), © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/way/1198397958",
+  "osm-mehrabad": "OpenStreetMap ways 1292038198, 1292038199, 530406739, 530406740 (aeroway=hangar, about 17 × 36 m each), © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/way/530406739",
+  "jns-totals": "JNS, \"IDF conducted 10,800 strikes, dropped 18,000 munitions during Roaring Lion\", 10 April 2026 (a photo caption: an F-15 strike on Mehrabad Airport, 7 March 2026), https://www.jns.org/news/israel-news/idf-conducted-10-800-strikes-dropped-18-000-munitions-during-roaring-lion",
+  "twz-has": "The War Zone, \"Iranian F-14 Tomcats meet their doom in Israeli airstrikes\", March 2026 (Vantor's images of the 8th Tactical Air Base's shelters, 22 February and 9 March 2026), https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes"
  },
  "loadouts": {
   "strike.f16i": {

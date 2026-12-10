@@ -1,0 +1,31 @@
+{
+  "id": "target_shelter",
+  "number": 41,
+  "name": "Hardened aircraft shelter (campaign target)",
+  "label": "Aircraft shelter",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
+  "scale": 0.35,
+  "radius_m": 24.0,
+  "strength": 26000,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "twz-has, inferred",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "A fixed campaign target: an Iranian airbase's hardened aircraft shelter, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`, its places in the record's `places`). Class \"vehicle\" (6), no brain, no weapon. Its hardness is its strength only (campaign-plan.md §9.4 item 5).",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "a stand-in until the shelter's own model (campaign-plan.md §16.10) is approved: the command post's model at `scale`",
+    "scale": "0.35 of the command post's 69 x 79 m: 24 x 28 m, a shelter's footprint",
+    "radius_m": "the shelter's 24 m width (its model, campaign-plan.md §16.10, read off the imagery of Isfahan's shelters, twz-has); OpenStreetMap's outlines of Isfahan's row are 20 x 35 m (campaign-plan.md §9.4 item 8): which is right is open",
+    "strength": "our damage scale (data-formats.md §6): a 2,000 lb bomb's 21,450 on the shelter itself, or within about 3 m of its sides, puts it out (0.82 of its strength: \"hit\", 0.8, counts as down); the same bomb on the next shelter of a row (36 m apart) or beside it damages it (0.62), a 500 lb bomb's 4,350 only damages it, two 2,000 lb hits destroy it (all inferred). A penetrator is not stronger here: the BLU-109's and GBU-28's power is their fill's (modern_weapons.gd), less than the Mk 84's (campaign-plan.md §9.4 item 5)"
+  },
+  "footnotes": {
+    "twz-has": "The War Zone, \"Iranian F-14 Tomcats meet their doom in Israeli airstrikes\", March 2026, with Vantor's images of the 8th Tactical Air Base's shelters (looked at only), https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes"
+  }
+}
