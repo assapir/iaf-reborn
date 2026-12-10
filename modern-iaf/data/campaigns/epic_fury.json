@@ -902,17 +902,17 @@
   "arrow": {
    "stock": 150,
    "resupply": 2,
-   "rate": 0.88
+   "rate": 0.67
   },
   "davids_sling": {
    "stock": 120,
    "resupply": 3,
-   "rate": 0.75
+   "rate": 0.6
   },
   "iron_dome": {
    "stock": 600,
    "resupply": 15,
-   "rate": 0.9
+   "rate": 0.93
   }
  },
  "rules": {
