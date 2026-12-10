@@ -1561,6 +1561,10 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     at 40–80 drones with 21 Emads.
   - No per-missile cost blocked it, so nothing moved to Rust in this change.
 
+- **The Yak-130 model** (10 December 2026, §16.2; `modern-iaf/tests/_yak130_shot.gd` `SHOT_BENCH=1`): a pair in the air
+  400 m ahead drawn and hidden, all settings on, vsync off, 300 frames each, on the Iris Xe at 1600 × 900: frame 13.40
+  → 13.46 ms, GPU 12.39 → 12.51 ms, draw calls 113 → 140.
+
 ### 16.7 The player's danger
 
 - **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real
