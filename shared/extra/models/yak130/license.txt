@@ -1,0 +1,7 @@
+Model Information:
+* title:	Yakovlev Yak-130 in the Islamic Republic of Iran Air Force's paint
+* source:	Modern IAF, tools/enemy_models/yak130.py (modern-iaf/docs/campaign-plan.md section 16.2)
+* author:	Modern IAF (our own model; the markings tools/enemy_models/yak130_markings.png ours)
+
+Model License:
+* the repository's licence (LICENSE)

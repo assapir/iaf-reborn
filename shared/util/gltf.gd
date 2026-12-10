@@ -162,7 +162,7 @@ static func _own_texture(state: GLTFState, ti, dir: String, made: Dictionary, pa
 		img.generate_mipmaps(normal)
 	if (
 		(
-			dir + "/" in [STORES_DIR, MIG29_DIR, COCKPIT3D_DIR, F35I_DIR]
+			dir + "/" in [STORES_DIR, MIG29_DIR, YAK130_DIR, COCKPIT3D_DIR, F35I_DIR]
 			or _made_by_setup(dir + "/")
 			or UNITS.values().any(func(u): return u.get_base_dir() == dir)
 		)
@@ -360,6 +360,8 @@ const DETAILED := {
 }
 ## The MiG-29's folder: its PNG textures are compressed at the parse, as the stores'.
 const MIG29_DIR := "res://shared/extra/models/mig29/"
+## The Yak-130's (ours, tools/enemy_models/yak130.py): its JPEG atlas compressed at the parse too.
+const YAK130_DIR := "res://shared/extra/models/yak130/"
 ## The detailed stores (GPL, tools/stores/build.gd; docs/aircraft-models.md §5), as DETAILED. Their textures are
 ## compressed (BC1) at the parse.
 const STORES_DIR := "res://shared/extra/models/stores/"

@@ -136,6 +136,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`tools/enemy_models/targets.py`): textured and baked vehicles on the Iveco Trakker tractor (CC BY 4.0), textured
   buildings on their OpenStreetMap outlines, each matched to its reference photographs; the cost on the Iris Xe in
   §16.6. Pictures: `modern-iaf/tests/_target_models_shot.gd`.
+- **The Yak-130 model (2026-12-10, the user: "you can build better yourself"; [campaign-plan.md](campaign-plan.md)
+  §16.2):** our own low-poly Yak-130 in Iran's white, orange and green with its markings, true length and span, its
+  parts named as the MiG-29's so the AI's jets move its surfaces and gear (`tools/enemy_models/yak130.py`). Not yet
+  the Yak-130's drawn model in flight: its record names it once the yak130 record lands. Pictures:
+  `modern-iaf/tests/_yak130_shot.gd`.
 - **True headings and the sky by position (2026-12-10, the user: "do everything you don't need me into it";
   [terrain.md](terrain.md) §17, §18.3):** every heading and bearing the player reads or hears is true, the grid's
   turn at the jet added (8–11° over Iran, about 1° over Israel): the HUD, the helmet, the DED, the EHSI and its

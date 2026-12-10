@@ -1261,8 +1261,30 @@ The user's decision (§1, the models): downloaded where a model is available, th
 `tools/enemy_models/missiles.py`), made as the Eitam and the radar trucks were (`tools/eitam/eitam.py`,
 `tools/enemy_models/radars.py`): each missile a body of revolution with its fins and stages, a few hundred triangles,
 shaped and painted after photographs (not shipped), the launcher boxes of canisters on a semi-trailer. The Quds is
-drawn with the Paveh's model (§16.9). Not started: the Yak-130 (§1, §3; no model on disk). A missile is seen up close for a second at most and at night mostly as
+drawn with the Paveh's model (§16.9). A missile is seen up close for a second at most and at night mostly as
 its light, so the light and the smoke matter more than the shape (inferred).
+
+**The Yak-130** (`yak130`, ours: `tools/enemy_models/yak130.py`, glTF under `shared/extra/models/yak130/`; the user,
+9 December 2026: "you can build better yourself"). It is built as the strike targets are (§16.10): low-poly lofted
+parts on one 2,048 px colour atlas, the paint drawn from the baked place of each texel and multiplied by the baked
+occlusion, and checked from its references' cameras, side by side and overlaid (photographs looked at only, not
+shipped[^commons-yak][^iriaf-yak]).
+
+| item | value |
+|---|---|
+| size | 11.49 m long (to the tailplane's tips), the wing 9.72 m across and 9.84 m over the wingtip stations[^w-yak][^maks-yak]; 4.56 m to the fin's top, read off the RIAT 2012 side view on the ground (published 4.76 m[^w-yak]; the photographs give 4.5 m at 11.49 m long; open) |
+| shape | the long drooped nose, the stepped tandem canopy, the leading-edge extensions from the windscreen to the wing over the two engine nacelles with their intakes under them, the shoulder wing swept 31° with 2° anhedral, the nozzles under the tail boom, the fin with its swept trailing edge, the all-moving tailplane, the dorsal air brake, the trailing-link gear with green hubs, three pylons a wing, one under the body and the wingtip stations |
+| paint | Iran's Yak-130s (7-9701 and 7-9700 delivered in September 2023[^iriaf-yak]): white, a dark grey radome, saffron orange along the top of the nose and the canopy's sills and on the outer wings and tailplanes, teal green on the back and the extensions and in two bands across each wing, the fin orange over a white line over green with a dark cap along its tip and the Iranian flag, the IRIAF roundel (green, white, red) on the tail's sides, IRIAF and 7-9701 on the nose (markings ours, `tools/enemy_models/yak130_markings.png`); the undersides white (inferred: no photograph shows them) |
+| triangles | 4,008: the airframe 2,170, the gear legs and wheels 1,136, the control surfaces 248, the canopy 190, the two crew 168, the doors 84 |
+| textures | one 2,048 px colour atlas (JPEG in the .glb, 0.7 MB; compressed to S3TC at the parse, `shared/util/gltf.gd` `YAK130_DIR`), the canopy's glass its own blended material; no normal map |
+| nodes | named as the 1998 game's (docs/part-animation.md): AilerL/R, FlapL/R, ElevaL/R, Rudde, SpdbrU, canopy, pilot, pilotB, LdgF/L/R, LdgDr (the open doors), LdgDrUp (the shut doors over the wells painted dark) with their `<part>1/2` hinge helpers, the stations A–I (A the left wingtip, E under the body), StationCha / StationFla, Camera, EndWingL/R, height and EngineL/R with EngineL1/R1, so `aircraft::describe_glb` reads it as the MiG-29's |
+| gear | swings forward, nose and main legs (inferred: no source states it; the Yak-30 and Yak-52's do); the helpers set the axes for a new type code's angles (LdgL +g, LdgR −g, LdgF −g) |
+
+- **Pictures:** `modern-iaf/tests/_yak130_shot.gd` (parked, from the two references' cameras; in the air from a chase
+  camera and as a fighter sees it from behind; a parked pair as a strike sees it; `SHOT_BENCH=1` the pair's cost).
+- **Open:** the height (above); the wheel track (2.4 m, inferred); the dispensers' place (StationCha / Fla on the
+  tail's underside, inferred); the undersides' paint; the leading-edge slats, the intake doors and the lower nose's
+  sensors are not drawn.
 
 ### 16.3 The effects
 
@@ -1619,7 +1641,7 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 - **The launch points:** David's Sling's twelve canister mouths are 6.15 m up, at x = ±0.28 and ±0.84 m across and
   z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
 - **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
-  Dome); the batteries are placed by their launchers. The Yak-130 (§16.2).
+  Dome); the batteries are placed by their launchers.
 
 ### 16.10 The strike targets' models
 
@@ -1991,3 +2013,15 @@ What the user has not decided, each with the recommendation. His decisions are i
 [^iranintl-tharallah]: Iran International, 1 March 2026, https://www.iranintl.com/en/202603018596
 [^kcl-fasi]: King's College London, FASI Paper 36, June 2026, Table 3,
     https://www.kcl.ac.uk/warstudies/assets/kcl-fasi-paper36-israeli-us-strikes-iran-aerospace-industry-web.pdf
+[^commons-yak]: Wikimedia Commons, looked at only: "Yak 130 Mitten - RIAT 2012 (8688462257).jpg" by Tim Felce
+    (Airwolfhound, CC BY 2.0); "15106 Bangladesh Air Force YAK-130. (40152130591).jpg" by Shadman Samee (CC BY-SA
+    2.0); "Yakovlev Yak-130 (4321423919).jpg" by Dmitry Terekhov (CC BY-SA 2.0, MAKS 2009 with its data board);
+    "Yakovlev Yak-130 134 White PAS 2013 05 main landing gear.jpg" by Julian Herzog (CC BY 4.0); "Yak-130 on
+    MAKS-2021 airshow (front-left view).jpg" by Kirill Borisenko (CC BY-SA 4.0)
+[^iriaf-yak]: The IRIAF's and Tasnim's photographs of 7-9701 on the apron and in a hangar at Isfahan, as published in
+    The Aviationist, 3 September 2023, https://theaviationist.com/2023/09/03/iran-yak-130 and The War Zone,
+    https://www.twz.com/iran-receives-russian-yak-130-advanced-trainer-jets; an armed one in flight, The Aviationist,
+    12 December 2024, https://theaviationist.com/2024/12/12/iran-yak-130-r-73-aam/ (looked at only)
+[^w-yak]: Wikipedia, "Yakovlev Yak-130" (11.49 m long, 9.84 m span, 4.76 m high), https://en.wikipedia.org/wiki/Yakovlev_Yak-130
+[^maks-yak]: The data board beside the Yak-130 at MAKS 2009 (in "Yakovlev Yak-130 (4321423919).jpg"): 11.49 m long,
+    9.72 m span, 4.76 m high, 23.5 m² wing
