@@ -31,9 +31,9 @@ A change to `schema/` is a change to the game's side too: the game's Rust types 
 
 The Worker runs at `https://t.moderniaf.fly` on D1 database `moderniaf-telemetry` (its id in `wrangler.toml`).
 `/v1/batch` and `/v1/delete` take requests, and every game build sends there after the player's Send (since 10 Dec
-2026). `/dashboard` and `/api` answer 403 to every request until the Access application's team name and AUD tag are
-in `wrangler.toml` (step 3); then they open only to the maintainer's login. Steps 3 and 6 are the maintainer's
-clicks in the Cloudflare dashboard: they are not done yet.
+2026). `/dashboard` and `/api` are behind the Access application (step 3, done 10 Dec 2026): without the
+maintainer's login they redirect to the Access login, and the Worker checks the Access token against `ACCESS_TEAM`
+and `ACCESS_AUD` in `wrangler.toml`.
 
 ## Deploy (the maintainer, by hand)
 
@@ -42,7 +42,7 @@ deploy`), so the logged-in account is used.
 
 1. `npx wrangler d1 create moderniaf-telemetry`, and write the `database_id` it prints into `wrangler.toml` (done).
 2. `npx wrangler d1 migrations apply DB --remote` creates the tables (done; again after a new migration).
-3. Cloudflare Access, in the Cloudflare dashboard:
+3. Cloudflare Access, in the Cloudflare dashboard (done):
    1. Zero Trust, Access, Applications, Add an application, Self-hosted.
    2. Name `telemetry dashboard`. Add two public hostnames: `t.moderniaf.fly` with path `dashboard`, and
       `t.moderniaf.fly` with path `api`. Only these two paths: Access on the whole host would stop the game's

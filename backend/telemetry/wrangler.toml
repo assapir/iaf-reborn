@@ -39,5 +39,5 @@ run_worker_first = ["/dashboard", "/dashboard/*"]
 # Cloudflare Access: the team's name (<team>.cloudflareaccess.com) and the Access application's AUD tag. /api and
 # /dashboard answer 403 until both are set.
 [vars]
-ACCESS_TEAM = ""
-ACCESS_AUD = ""
+ACCESS_TEAM = "assapir"
+ACCESS_AUD = "ff7eb7f11ab1dc26b256314de19447ecf4643826171208f49c49d9dce8cf2747"
