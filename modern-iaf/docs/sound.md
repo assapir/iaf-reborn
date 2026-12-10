@@ -24,8 +24,8 @@ IAF_KOKORO_PYTHON=VENV/bin/python cargo run --release -p iaf-setup --bin iaf-sim
 `sounds.py`'s header gives its setup (a venv with numpy and scipy; ffmpeg with libvorbis); `tools/iaf-2026/kokoro_tts.py`'s
 header gives Kokoro's (§5.3). A `voices` run makes only the clips whose input changed or that are missing (§5.5;
 `--force` every clip, `--only` the clips it names; the five computed radio clips, `kch2`, `twr_pause`, `key_on`,
-`key_off` and `radio_gap`, when it names them or they are missing). A clip is written bit-exact and only when its bytes
-change. Kokoro's output may differ slightly between machines and versions (inferred).
+`key_off` and `radio_gap`, when `--only` names them, they are missing or their recipe changed). A clip is written
+bit-exact and only when its bytes change. Kokoro's output may differ slightly between machines and versions (inferred).
 
 ## 1. The sound set
 One clip per sound code the shared flight code plays (docs/sound.md §3–§5): 29 CC0 recordings from freesound[^fs], one
@@ -879,6 +879,12 @@ A clip is due when its file is missing, when the lock has no entry for it, or wh
 The run says only the due lines (no speech step at all when none is due), writes each clip and then its lock entry;
 the lock is saved also when a clip fails. The other clips stay untouched: the speech engines do not say a line
 byte for byte the same twice, so remaking an unchanged clip would change its file.
+- **The computed clips** (`kch2`, `twr_pause`, `key_on`, `key_off`, `radio_gap`) are in the lock too, keyed by their
+  recipe: the file name, `CHAIN`, `RADIO`, `KEY`, the seed, `RADIO_GAP`, the Ogg quality and the sample rate. One is
+  due when its file is missing, its key differs from the lock's, or `--only` names it; `--force` leaves them as they
+  are. Another ffmpeg or libvorbis can encode the same samples into other bytes, so a run on another machine leaves
+  them untouched unless their recipe changed. A change to their code (the noise, the click, their lengths) raises
+  `CHAIN`.
 - **`--force`** makes every clip the run covers (with `--only`, every clip it names).
 - **A new model or chain code.** Change `KOKORO_MODEL` or `BLUE_MODEL` for a new model or engine version, `CHAIN`
   for a change to the chain code that should remake every clip.

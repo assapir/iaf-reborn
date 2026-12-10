@@ -416,9 +416,18 @@ fn replace_if_changed(out: &Path, bytes: &[u8]) -> Result<()> {
     Ok(std::fs::write(out, bytes)?)
 }
 
-/// A computed clip (`kch2.ogg` …) is made when `--only` names it or it is missing.
-fn computed_due(sounds: &Path, only: Option<&str>, file: &str) -> bool {
-    picked(only, file) || !sounds.join(file).exists()
+/// A computed clip's key in the lock: its recipe (the chain's code, the radio and key settings, the seed, the encode),
+/// so it is remade only when one of them changes.
+fn computed_key(file: &str) -> String {
+    let recipe = format!("{file} {CHAIN} {RADIO:?} {KEY:?} {SEED} {RADIO_GAP} {OGG_Q} {}", crate::sim::SOUND_RATE);
+    Sha256::digest(recipe).iter().take(8).map(|b| format!("{b:02x}")).collect()
+}
+
+/// A computed clip (`kch2.ogg` …) is made when `--only` names it, it is missing or its recipe differs from the lock's.
+fn computed_due(sounds: &Path, lock: &BTreeMap<String, String>, only: Option<&str>, file: &str) -> bool {
+    only.is_some_and(|o| picked(Some(o), file))
+        || !sounds.join(file).exists()
+        || lock.get(file) != Some(&computed_key(file))
 }
 
 /// `x` `semitones` higher with its formants kept (ffmpeg's rubberband): a higher voice, not a chipmunk.
@@ -701,10 +710,13 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     Ok(jobs)
 }
 
+/// The clips computed here, not said: the radio's key clicks, hiss and gap.
+const COMPUTED: [&str; 5] = ["kch2.ogg", "twr_pause.ogg", "key_on.ogg", "key_off.ogg", "radio_gap.ogg"];
+
 /// `iaf-sim voices`: the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg` and `radio_gap.ogg` (those
-/// `only` picks, and any missing), then every English clip ([`en_jobs`]; `only`: the clips whose file name contains
-/// one of its comma-separated parts) that is due ([`run`]; every one with `force`) into `<data>/sounds`, then
-/// [`deploy`].
+/// [`computed_due`]: named by `only`, missing or with another recipe than the lock's), then every English clip
+/// ([`en_jobs`]; `only`: the clips whose file name contains one of its comma-separated parts) that is due ([`run`];
+/// every one with `force`) into `<data>/sounds`, then [`deploy`].
 pub fn voices(
     data: &Path,
     repo: &Path,
@@ -718,18 +730,22 @@ pub fn voices(
     let v: Value = serde_json::from_str(&std::fs::read_to_string(sounds.join("voices.json"))?)?;
     let tmp = tmp_dir()?;
     let mut noise = Noise(SEED);
+    // In `COMPUTED`'s order.
     let computed = [
-        ("kch2.ogg", [silence(0.01), noise.key_off()].concat()),
-        ("twr_pause.ogg", noise.hiss(0.2, RADIO.hiss_db)),
-        ("key_on.ogg", noise.key_on()),
-        ("key_off.ogg", noise.key_off()),
-        ("radio_gap.ogg", silence(RADIO_GAP)),
+        [silence(0.01), noise.key_off()].concat(),
+        noise.hiss(0.2, RADIO.hiss_db),
+        noise.key_on(),
+        noise.key_off(),
+        silence(RADIO_GAP),
     ];
-    for (f, x) in computed {
-        if computed_due(&sounds, only, f) {
+    let mut lock = read_lock(data)?;
+    for (f, x) in COMPUTED.into_iter().zip(computed) {
+        if computed_due(&sounds, &lock, only, f) {
             write_ogg(&x, &sounds.join(f), &tmp.0)?;
+            lock.insert(f.to_string(), computed_key(f));
         }
     }
+    write_lock(data, &lock)?;
     let jobs = en_jobs(data, &v, only)?;
     let say = |l: &[Line]| kokoro(repo, l, &tmp.0);
     let (made, kept) = run(data, &jobs, force, say, |j, s| write_clip(&sounds, j, s, &tmp.0), pr, cancel)?;
@@ -769,6 +785,10 @@ pub fn adopt(data: &Path) -> Result<usize> {
             lock.insert(j.out, j.key);
             n += 1;
         }
+    }
+    for f in COMPUTED.into_iter().filter(|f| data.join("sounds").join(f).exists()) {
+        lock.insert(f.to_string(), computed_key(f));
+        n += 1;
     }
     write_lock(data, &lock)?;
     Ok(n)
@@ -902,19 +922,27 @@ mod tests {
         assert_eq!(read_wav(&b).unwrap(), vec![0.5, -0.25]);
     }
 
-    /// A computed clip only when `--only` names it or it is missing; a file is rewritten only when its bytes change.
+    /// A computed clip only when `--only` names it, it is missing or its recipe is not the lock's; a file is
+    /// rewritten only when its bytes change.
     #[test]
     fn computed_clips_untouched() {
         let dir = Tmp(std::env::temp_dir().join(format!("iaf-sim-computed-{}", std::process::id())));
         std::fs::create_dir_all(&dir.0).unwrap();
         let f = dir.0.join("key_on.ogg");
-        assert!(computed_due(&dir.0, Some("ins"), "key_on.ogg"), "missing");
+        let mut lock = BTreeMap::new();
+        assert!(computed_due(&dir.0, &lock, Some("ins"), "key_on.ogg"), "missing");
         replace_if_changed(&f, b"abc").unwrap();
+        assert!(computed_due(&dir.0, &lock, None, "key_on.ogg"), "not in the lock");
+        lock.insert("key_on.ogg".to_string(), "0".to_string());
+        assert!(computed_due(&dir.0, &lock, None, "key_on.ogg"), "another recipe");
+        lock.insert("key_on.ogg".to_string(), computed_key("key_on.ogg"));
         assert!(
-            !computed_due(&dir.0, Some("ins"), "key_on.ogg")
-                && !computed_due(&dir.0, Some("radio_check,read_five"), "key_on.ogg")
+            !computed_due(&dir.0, &lock, None, "key_on.ogg")
+                && !computed_due(&dir.0, &lock, Some("ins"), "key_on.ogg")
+                && !computed_due(&dir.0, &lock, Some("radio_check,read_five"), "key_on.ogg")
         );
-        assert!(computed_due(&dir.0, None, "key_on.ogg") && computed_due(&dir.0, Some("key_on"), "key_on.ogg"));
+        assert!(computed_due(&dir.0, &lock, Some("key_on"), "key_on.ogg"), "named");
+        assert_ne!(computed_key("key_on.ogg"), computed_key("key_off.ogg"));
         let t = std::fs::metadata(&f).unwrap().modified().unwrap();
         std::thread::sleep(std::time::Duration::from_millis(20));
         replace_if_changed(&f, b"abc").unwrap();
