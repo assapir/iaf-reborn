@@ -229,6 +229,18 @@ func _ready() -> void:
 	_sun = get_viewport().find_child("Sun", true, false) as DirectionalLight3D
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the wingtip trails' points less `s` (the
+## ribbons are made from them at the scene's origin; the shells are placed on their jets each frame).
+func move_origin(s: Vector3) -> void:
+	for j in _jets.values():
+		for tr in j.trails:
+			for p in tr:
+				p[0] -= s
+	if not _dirty:
+		_dirty = true
+		_rebuild.call_deferred()
+
+
 func _attach(mesh: Mesh, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh

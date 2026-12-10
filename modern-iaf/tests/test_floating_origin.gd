@@ -7,6 +7,9 @@
 #   300 km out rounds to 31 mm.
 # - The HUD's projection of a world point lands on the node drawn there.
 # - Hit accuracy: a gun pass brings down a drone 300 km from the start.
+# - The origin follows the jet (_move_origin): 1,600 km out the jet's scene position stays near Godot's origin and it
+#   moves on in even steps; a move keeps every node's global place, the jets' world places and an AI pair's station;
+#   the frame's flight state is read again, and an effect laid after the move is drawn at its place.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_floating_origin.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -172,3 +175,143 @@ func run() -> void:
 			break
 	check(int(drone.state) >= 3, "300 km out a gun pass brings the drone down (state %d)" % drone.state)
 	check(_shift_ok(), "the shift still follows the camera (%s)" % tv.render_shift)
+	await _origin_follows()
+
+
+## A node's path under the scene node, for a message.
+func _path(n: Node) -> String:
+	return String(tv.get_path_to(n))
+
+
+## Every Node3D under the scene node (not in a viewport of its own) with its global position.
+func _globals() -> Dictionary:
+	var out := {}
+	var stack: Array = [tv]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			if c is SubViewport:
+				continue
+			if c is Node3D and c.is_inside_tree():
+				out[c] = (c as Node3D).global_position
+			stack.append(c)
+	return out
+
+
+## The origin follows the jet (Modern IAF, terrain_view.gd _move_origin): 1,600 km from the start (Iran's distance)
+## the kept positions stay near Godot's origin, so the jet moves on in even steps; a move keeps every node, the jets'
+## places and the AI pair's station.
+func _origin_follows() -> void:
+	var moves := []
+	tv.origin_moved.connect(func(d: Vector3): moves.append(d))
+	var far: Vector3 = tv.player_world() + Vector3(1500000.0, 560000.0, 0.0)
+	far.z = 6000.0
+	_put(far, 90.0, 250.0)
+	await frames(3)
+	var p: Vector3 = tv.rig.position
+	check(not moves.is_empty(), "1,600 km out: the origin moved (%s)" % [moves])
+	check(
+		maxf(absf(p.x), absf(p.z)) < tv.ORIGIN_M + tv.REBASE_M and _shift_ok(),
+		"1,600 km out the jet's scene position stays near the origin (%s)" % p
+	)
+	check(
+		tv.scene_to_world(p).distance_to(far) < 100.0,
+		"its world place is the one put (%.1f m off)" % tv.scene_to_world(p).distance_to(far)
+	)
+	# Even steps: at 250 m/s a frame moves the jet about 2.5 m; 32-bit positions 1,600 km out would step by 0.125 m,
+	# 5 % of a step. A step over the sim time it took (the rig is placed in the frame before the test resumes, so the
+	# frame's own delta is the next step's); neighbouring steps (the jet speeds up slowly).
+	var steps := PackedFloat64Array()
+	var prev: Vector3 = tv.rig.position
+	var t_prev: float = tv._sim_time
+	for i in 40:
+		await process_frame
+		var now: Vector3 = tv.rig.position
+		var dt: float = tv._sim_time - t_prev
+		if moves.size() == 1 and dt > 0.0:
+			steps.append((now - prev).length() / dt)
+		prev = now
+		t_prev = tv._sim_time
+	var jump := 0.0
+	for i in range(1, steps.size()):
+		jump = maxf(jump, absf(steps[i] - steps[i - 1]))
+	check(
+		steps.size() > 10 and jump < 1.0,
+		(
+			"1,600 km out the jet moves on evenly (%.1f to %.1f m/s, at most %.3f m/s between frames)"
+			% [Array(steps).min(), Array(steps).max(), jump]
+		)
+	)
+
+	# An AI pair on station 20 km ahead (IafAi), on its CAP orbit (15 km round the station). Then a move: every node
+	# keeps its global place, every jet its world place, and the pair's station its world place (the flight's kept
+	# points: crates/iaf-ai tests/intercept.rs rebased_pair_intercepts_on).
+	var j: Vector3 = tv.player_world()
+	var station := Vector3(j.x + 20000.0, j.y, 6000.0)
+	var a: Dictionary = tv.ai.spawn("mig29a", station, 180.0, [])
+	var b: Dictionary = tv.ai.spawn("mig29a", station + Vector3(1500, 0, 0), 180.0, [])
+	check(not a.is_empty() and not b.is_empty(), "the pair 1,600 km out")
+	if a.is_empty() or b.is_empty():
+		return
+	var pair: RefCounted = tv.ai.enemy_flight([a, b], station)
+	check(pair != null, "flown as an enemy pair")
+	if pair == null:
+		return
+	await fly(tv, 2.0)
+	var jets := [a, b]
+	var world_of := func(e: Dictionary) -> Vector3: return tv.scene_to_world(e.pilot.flight.state().position)
+	var before := _globals()
+	var at_origin := {}
+	for n in before:
+		if tv.to_local(before[n]).length() < 0.01:
+			at_origin[n] = true
+	var w0: Array = jets.map(world_of)
+	var me0: Vector3 = tv.scene_to_world(tv.flight.state().position)
+	var s := Vector3(tv.ORIGIN_M, 0.0, -2.0 * tv.ORIGIN_M)
+	tv._move_origin(s)
+	var after := _globals()
+	# A node at the scene's origin before and after stays there by design: a container (its children move) or a node
+	# drawn from points its owner moves (move_origin: the trails, the puffs, the vapour ribbons).
+	var worst := 0.0
+	var worst_at := ""
+	var kept := {}
+	for n in before:
+		if after.has(n) and not (at_origin.has(n) and tv.to_local(after[n]).length() < 0.01):
+			kept[n] = true
+			var e: float = (after[n] - before[n]).length()
+			if e > worst:
+				worst = e
+				worst_at = _path(n)
+	check(
+		kept.has(tv.rig) and kept.has(a.node) and kept.size() > 100,
+		"the nodes compared: %d, the jet's and the pair's among them" % kept.size()
+	)
+	check(worst < 0.1, "a move keeps every node's global place (worst %.3f m: %s)" % [worst, worst_at])
+	check(tv.origin_move_us < 16000, "the move took %d µs" % tv.origin_move_us)
+	var moved := 0.0
+	for i in jets.size():
+		moved = maxf(moved, world_of.call(jets[i]).distance_to(w0[i]))
+	moved = maxf(moved, tv.scene_to_world(tv.flight.state().position).distance_to(me0))
+	check(moved < 0.1, "a move keeps every jet's world place (worst %.3f m)" % moved)
+	var fs: Dictionary = tv.flight_state()
+	check(fs.position == tv.flight.state().position, "the frame's flight state is read again in the new frame")
+	var st: Vector3 = pair.state(1).station
+	check(
+		st.distance_to(tv.world_to_scene(station)) < 1.0,
+		"a move keeps the pair's station (%.1f m off)" % st.distance_to(tv.world_to_scene(station))
+	)
+	# What an effect lays after the move is drawn at its scene point: the effects' drawing nodes (the GPU pools, the
+	# puff layers) are at the scene's origin.
+	await process_frame  # the GPU pools' twins join the tree at the frame's end (gpu_fx.gd move_origin)
+	var fx: Node3D = tv.effects
+	var draw: Array = [fx.get("_mm_smoke"), fx.get("_mm_fire")]
+	if fx.gpu != null:
+		draw.append_array([fx.gpu._smoke, fx.gpu._fire, fx.gpu._sparks, fx.gpu._debris, fx.gpu._embers])
+	var q: Vector3 = tv.rig.position
+	var fx_off := 0.0
+	for n in draw:
+		if n != null:
+			fx_off = maxf(fx_off, ((n as Node3D).global_transform * q - tv.to_global(q)).length())
+	check(fx_off < 0.01, "an effect laid after the move is drawn at its place (%.3f m off)" % fx_off)
+	await fly(tv, 5.0)
+	check(pair.state(1).phase == "cap", "the pair flies on its CAP (%s)" % pair.state(1).phase)

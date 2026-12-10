@@ -297,6 +297,12 @@ fn gap(a: [f64; 3], b: [f64; 3]) -> f64 {
 }
 
 impl Tanker {
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11): the track's anchor less `d`.
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        self.track.anchor[0] -= d[0];
+        self.track.anchor[1] -= d[1];
+    }
+
     pub fn new(spec: Spec, track: Track) -> Self {
         Tanker {
             spec,

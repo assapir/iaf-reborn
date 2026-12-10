@@ -22,6 +22,8 @@ var _sun: DirectionalLight3D
 var _rng := RandomNumberGenerator.new()
 ## Contrail emitters: owner -> last emitted position.
 var _contrail_last := {}
+## The pools a move retired (move_origin): their live particles, moved with the origin until they are freed.
+var _retired: Array[GPUParticles3D] = []
 ## The particle clock (s): advances with the game's frame time, so it stops with the pause and follows time compression.
 var _now := 0.0
 var _mats: Array = []
@@ -283,6 +285,30 @@ func _ready() -> void:
 	add_child(vapour)
 	missiles = preload("res://shared/mission/missile_fx.gd").new()
 	add_child(missiles)
+
+
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): a pool's particles live on the GPU in its
+## frame, so each pool is moved by −s with its live particles and freed after their longest life, and a twin of it
+## at the scene's origin takes the new ones; the contrails' last points less `s`.
+func move_origin(s: Vector3) -> void:
+	for old in _retired:
+		old.position -= s
+	for k in [&"_smoke", &"_fire", &"_sparks", &"_debris", &"_embers"]:
+		var old: GPUParticles3D = get(k)
+		var twin := old.duplicate() as GPUParticles3D
+		twin.position = Vector3.ZERO
+		add_child.call_deferred(twin)  # a move may come while the scene sets up its children (a far start)
+		set(k, twin)
+		old.position -= s
+		_retired.append(old)
+		# Sim time: a pause freezes the particles and this timer alike.
+		get_tree().create_timer(old.lifetime, false).timeout.connect(
+			func():
+				_retired.erase(old)
+				old.queue_free()
+		)
+	for key in _contrail_last:
+		_contrail_last[key] -= s
 
 
 func _pool(amount: int, draw: String, gravity: float, sorted: bool) -> GPUParticles3D:

@@ -154,6 +154,22 @@ func _notification(what: int) -> void:
 		pilots.clear()
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): every AI jet's flight model and autopilot
+## (the player's is the host's) and its last state's scene place, the player's flight's and the enemy flights' kept
+## points.
+func move_origin(s: Vector3) -> void:
+	var d := Vector2(s.x, -s.z)
+	for p in pilots:
+		if p.flight != null:
+			p.flight.rebase_origin(d)
+		if p._state.has("position"):
+			p._state.position -= s
+	if flight_ai != null:
+		flight_ai.rebase_origin(d)
+	for f in enemy_flights:
+		f.ai.rebase_origin(d)
+
+
 func setup(h: Node, rt: Node, bdb: Dictionary, files: Array) -> void:
 	host = h
 	runtime = rt

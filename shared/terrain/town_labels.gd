@@ -75,6 +75,11 @@ static func available() -> bool:
 	return Settings.has_converted(Settings.theatre_dir().path_join("places.json"))
 
 
+## The scene frame's origin moved (terrain_view.gd `_move_origin`): the places in range are chosen again.
+func move_origin(_s: Vector3) -> void:
+	_near_t = -INF
+
+
 func _process(_delta: float) -> void:
 	shown.clear()
 	var cam := get_viewport().get_camera_3d()
@@ -103,7 +108,7 @@ func _process(_delta: float) -> void:
 		panel_y = host.cockpit.panel_top() + host.cockpit.position.y  # the panel moves with the head pan
 	var eye: Vector3 = host.to_local(cam.global_position)  # the scene frame (the floating origin)
 	# The places in range with their scene positions, chosen again every RESELECT_MS (the jet flies a few hundred
-	# metres meanwhile; the world origin stays put for the flight).
+	# metres meanwhile) and when the origin moves (move_origin).
 	var now := Time.get_ticks_msec()
 	if now - _near_t > RESELECT_MS:
 		_near_t = now

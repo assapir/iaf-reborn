@@ -674,6 +674,30 @@ fn can_fight(m: &Member) -> bool {
 }
 
 impl Flight {
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11): every kept position less `d` (the
+    /// jets' FMs and autopilots are shifted by their owner, `IafFlight::rebase_origin`).
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        let less = |p: &mut Vec3| {
+            p[0] -= d[0];
+            p[1] -= d[1];
+        };
+        self.home.iter_mut().chain(self.entry.as_mut()).chain(self.station.as_mut()).for_each(less);
+        self.split.iter_mut().for_each(|s| less(&mut s.to));
+        self.bandits.iter_mut().for_each(|b| less(&mut b.pos));
+        self.gci.iter_mut().map(|g| &mut g.0).chain(self.ground.as_mut()).for_each(|b| less(&mut b.pos));
+        for m in &mut self.members {
+            less(&mut m.v.pos);
+            less(&mut m.spot);
+            m.order.leader.iter_mut().for_each(|l| less(&mut l.pos));
+            m.order.steer.iter_mut().chain(m.task.as_mut()).for_each(|s| less(&mut s.to));
+            m.threat.iter_mut().for_each(|t| less(&mut t.pos));
+            m.area.iter_mut().for_each(less);
+            less(&mut m.enemy.station);
+            m.enemy.bogey.iter_mut().chain(m.strike.target.as_mut()).for_each(|b| less(&mut b.pos));
+            m.refuel.iter_mut().for_each(|r| less(&mut r.0.pos));
+        }
+    }
+
     /// Adds jet `number` (1..4; `ai` false: the player). The first one names the home base: the base nearest its
     /// route's last waypoint (else itself). A jet on the ground at a hangar takes it as its home hangar
     /// (`Autopilot::home_hangar`).

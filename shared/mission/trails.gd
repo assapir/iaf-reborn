@@ -84,6 +84,14 @@ static func prefetch() -> void:
 		Img.prefetch(_path(f))
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the points less `s` (the meshes are made
+## from them each frame at the scene's origin).
+func move_origin(s: Vector3) -> void:
+	for tr in _trails:
+		for p in tr.pts:
+			p[0] -= s
+
+
 ## The owner `key` (a missile, a wingtip) is drawn this frame with its trail head at `pos`.
 ## `diameter`: the missile's (m), for the size of its motor's flame (missile_fx.gd); 0 the default flame.
 func emit(key, pos: Vector3, kind: Dictionary, diameter := 0.0) -> void:

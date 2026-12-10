@@ -1016,8 +1016,9 @@ bullseye, the FCR's target track, the F-35I's EFI, TSD rose and GPS targets, the
 spoken bearings and headings, the standby compass, the briefing's and the kneeboard's runway headings and the
 take-off lesson's sheet. The EHSI's heading marker is set on the true rose and the autopilot flies it; the tower's
 wind is true at the jet's start and blows in the grid from there; the sun and the moon stand in the grid by the same
-turn (§17). The flight, the AI and the weapons move in grid metres and headings. The flight's kept positions are 32-bit
-about its start: at 1,200 km from it a step of about 0.1 m (open: the origin re-base job).
+turn (§17). The flight, the AI and the weapons move in grid metres and headings. The scene frame's origin follows the jet
+([../../docs/rendering.md](../../docs/rendering.md) §11): the kept positions stay within 70 km of it, a 32-bit step of
+8 mm, all the way to Iran.
 
 ### 18.4 Sizes and times
 

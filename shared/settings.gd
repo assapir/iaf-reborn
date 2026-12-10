@@ -1556,6 +1556,12 @@ func north(_at: Vector2) -> float:
 	return 0.0
 
 
+## The scene frame's origin follows the jet (terrain_view.gd `_move_origin`, docs/rendering.md §11): Modern IAF's
+## flights cross 1,600 km. The 1998 game's theatre is small: its origin stays at the flight's start.
+func origin_moves() -> bool:
+	return false
+
+
 ## The time of day by the sun's real place over the camera and our own sky colours (shared/terrain/time_of_day.gd,
 ## modern-iaf/docs/terrain.md §17): Modern IAF. The 1998 game keeps the original's sun and its colour table.
 func real_sun() -> bool:

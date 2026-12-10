@@ -723,3 +723,46 @@ fn overhead_pattern_laden_over_hills() {
         }
     }
 }
+
+#[test]
+fn a_rebased_flight_flies_on() {
+    // The floating origin's re-base (docs/rendering.md §11): both models, moved to a new origin `d` mid-flight, fly on
+    // as their twin, `d` away: the 6-DoF's F-16 on a bare section (no data), the original's MiG-29 on the install's
+    // data (a bare section has no envelope: the original model's state goes NaN).
+    let ini = iaf_formats::ini::Ini::parse(b"[A]\nModel = 6dof\nEmptyWeight = 19100\n");
+    let mut jets =
+        vec![("F-16", iaf_flight::Params::from_section(ini.section("A").unwrap()), iaf_flight::Envelope::parse(b""))];
+    match install() {
+        Some(dir) => {
+            let (p, e) = iaf_flight::load_with(&dir, "MIG29", DataSet::Original).unwrap();
+            jets.push(("MIG29", p, e));
+        }
+        None => println!("the original model skipped: no assets/install"),
+    }
+    let d = [4096.0 * 300.0, -4096.0 * 20.0];
+    // The 6-DoF also braked on the ground at 60 % throttle: its tyres' anchors hold it (they move with it).
+    let ground = Start { position: Vec3::new(0.0, 0.0, 0.0), velocity: Vec3::ZERO, airborne: false, ..start() };
+    let braked = Controls { throttle: 0.6, gear_down: true, brakes: true, ..Controls::default() };
+    let flying = Controls { stick_x: 0.2, stick_y: 0.3, throttle: 0.9, ..Controls::default() };
+    let six = jets[0].clone();
+    for (name, p, e, st, c) in jets
+        .into_iter()
+        .map(|(n, p, e)| (n, p, e, start(), flying))
+        .chain(std::iter::once((six.0, six.1, six.2, ground, braked)))
+    {
+        let (mut a, mut b) = (Fm::start(name, p.clone(), e.clone(), st), Fm::start(name, p, e, st));
+        a.set_controls(c);
+        b.set_controls(c);
+        for i in 0..600 {
+            if i == 300 {
+                b.rebase_origin(d);
+            }
+            a.step(1.0 / 60.0);
+            b.step(1.0 / 60.0);
+        }
+        let (pa, pb) = (a.state().position, b.state().position);
+        assert!(pa.length().is_finite(), "{name}: {pa:?}");
+        let off = [pb[0] + d[0] - pa[0], pb[1] + d[1] - pa[1], pb[2] - pa[2]];
+        assert!(off.iter().all(|o| o.abs() < 1e-6), "{name} ({:?}): {off:?} m off", st.airborne);
+    }
+}

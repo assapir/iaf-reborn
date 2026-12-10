@@ -217,7 +217,7 @@ func _take_glow() -> void:
 	img.generate_mipmaps()  # far ground reads it minified
 	_glow = ImageTexture.create_from_image(img)
 	glow_texture = _glow
-	var wo: Vector2 = _tv.terrain.world_origin
+	var wo: Vector2 = _tv.terrain.shader_origin()  # the shaders' frame (terrain_view.gd origin_shift)
 	var span := Vector2(float(g.w), float(g.h)) * float(g.m)
 	RenderingServer.global_shader_parameter_set("city_glow", _glow)
 	glow_rect = Vector4(float(g.x0) - wo.x, -(float(g.y1) - wo.y), 1.0 / span.x, 1.0 / span.y)

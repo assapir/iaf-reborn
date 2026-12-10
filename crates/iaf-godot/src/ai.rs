@@ -28,7 +28,7 @@ use iaf_flight::Vec3;
 use iaf_flight::autopilot::Leader;
 
 use crate::entities::{BanditIn, IafEntities};
-use crate::flight::{IafFlight, to_enu};
+use crate::flight::{IafFlight, to_enu, to_godot};
 use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
 
 /// A lead's order by its name (`IafAi.set_plan`).
@@ -54,6 +54,13 @@ pub struct IafAi {
 
 #[godot_api]
 impl IafAi {
+    /// The scene frame's origin moved by `d` (world east, north, m; terrain_view.gd `_move_origin`, rendering.md
+    /// §11): every kept scene position less `d`.
+    #[func]
+    fn rebase_origin(&mut self, d: Vector2) {
+        self.flight.rebase_origin([f64::from(d.x), f64::from(d.y)]);
+    }
+
     /// Adds jet `number` (1..4; #3 leads the second element) flown by `flight`, after its `ap_setup` and route; `ai`
     /// false: the player's jet. The first one names the home base (the base nearest its route's last waypoint); a jet
     /// on the ground at a shelter parks there again after landing (the player's autopilot too). False, and not added:
@@ -499,7 +506,7 @@ impl IafAi {
     /// fuel_kg, bingo_kg, released (sent home), rtb (it wants to go home: the flight's landing sequence too), hold (it
     /// waits on the ground: taxiing in behind a jet, a pair's lead for its wingman), strike (its attack's phase: "",
     /// wait, run, egress), profile (its run: level, dive, pop), low (the flight flies low, docs/ai.md §20), refuelling
-    /// (sent to the tanker); empty for an unknown number.
+    /// (sent to the tanker), station (an enemy jet's: its CAP's centre, scene position); empty for an unknown number.
     #[func]
     fn state(&self, number: i64) -> VarDictionary {
         let mut d = VarDictionary::new();
@@ -539,6 +546,7 @@ impl IafAi {
         d.set("rtb", m.rtb);
         d.set("hold", m.order.hold);
         d.set("phase", m.enemy.phase.name());
+        d.set("station", to_godot(m.enemy.station));
         d.set("committed", m.enemy.committed);
         d.set("contact", m.enemy.contact);
         d.set("strobe", m.enemy.strobe);

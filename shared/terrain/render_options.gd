@@ -316,7 +316,7 @@ static func _update_surface(c: Vector2, terrain: Node) -> void:
 		return
 	_surf_origin = (c / SURF_CELL).round() * SURF_CELL - Vector2(0.5, 0.5) * side
 	# Godot (x, z) -> engine metres (X east, Y north): X = origin.x + x, Y = origin.y - z.
-	var o: Vector2 = terrain.world_origin
+	var o: Vector2 = terrain.shader_origin()  # `c` in the shaders' frame (terrain_view.gd origin_shift)
 	var rg: PackedByteArray = IafSurface.raster_rg8(o.x + _surf_origin.x, o.y - _surf_origin.y, SURF_CELL, SURF_N)
 	_surf_img = Image.create_from_data(SURF_N, SURF_N, false, Image.FORMAT_RG8, rg)
 	if _surf_tex == null:

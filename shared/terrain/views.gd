@@ -122,6 +122,14 @@ var _circle_wall := false
 var _circle_centre := Vector3.ZERO  # a destroyed object's last position
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the follow path's points and the circle's
+## centre less `s`.
+func move_origin(s: Vector3) -> void:
+	for e in _trail:
+		e[0] -= s
+	_circle_centre -= s
+
+
 func cockpit_like() -> bool:
 	return snap != null or type in [COCKPIT, FREE_LOOK, PADLOCK, HUD_ONLY]
 

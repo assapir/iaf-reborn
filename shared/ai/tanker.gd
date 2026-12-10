@@ -92,6 +92,12 @@ static func place(h: Node, what: String, anchor: Vector3, course: float) -> Node
 	return n
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the racetrack and the model.
+func move_origin(s: Vector3) -> void:
+	tk.rebase_origin(Vector2(s.x, -s.z))
+	position -= s
+
+
 func _build() -> void:
 	var parsed = Gltf.open(MODELS[kind])
 	model = Gltf.instance(parsed) if parsed != null else Node3D.new()

@@ -649,6 +649,9 @@ struct Laws<'a> {
     thr_i: f32,
     thr_last: std::cell::Cell<Option<(f32, f32)>>,
     thr_err: Option<f32>,
+    /// [`Autopilot::origin`]: the laws that truncate a place to whole metres do it in world coordinates, as the
+    /// original, so a moved origin truncates alike.
+    origin: [f64; 2],
 }
 
 impl<'a> Laws<'a> {
@@ -2161,11 +2164,14 @@ impl Acu {
                 } else if m == 0.0 {
                     (0.0, (0.0, 0.0))
                 } else {
-                    // Original bug: the perpendicular uses the slope −m, and the foot is truncated to integers.
-                    let ix = ((cy + m * cx - cc) / (2.0 * m)).trunc();
-                    let iy = (-m * ix + cy + m * cx).trunc();
-                    let jx = ((pos[1] + m * pos[0] - cc) / (2.0 * m)).trunc();
-                    let jy = (-m * jx + pos[1] + m * pos[0]).trunc();
+                    // Original bug: the perpendicular uses the slope −m, and the foot is truncated to integers (in
+                    // world coordinates, as the original: toward zero in the scene frame a moved origin would round
+                    // the other way where a coordinate's sign differs, and part a re-based twin by a metre).
+                    let [ox, oy] = l.origin;
+                    let ix = ((cy + m * cx - cc) / (2.0 * m) + ox).trunc() - ox;
+                    let iy = (-m * ix + cy + m * cx + oy).trunc() - oy;
+                    let jx = ((pos[1] + m * pos[0] - cc) / (2.0 * m) + ox).trunc() - ox;
+                    let jy = (-m * jx + pos[1] + m * pos[0] + oy).trunc() - oy;
                     ((ix - cx).hypot(iy - cy), (jx, jy))
                 };
                 n += 1;
@@ -2309,7 +2315,101 @@ pub struct Autopilot {
     watch: bool,
 }
 
+/// A point less `d` (east, north): the scene frame's origin moved by `d` (rendering.md §11).
+fn less(p: &mut Vec3, d: [f64; 2]) {
+    p[0] -= d[0];
+    p[1] -= d[1];
+}
+
+fn less_taxi(pts: &mut [TaxiPt], d: [f32; 2]) {
+    for t in pts {
+        t.x -= d[0];
+        t.y -= d[1];
+    }
+}
+
+impl Taxi {
+    fn rebase_origin(&mut self, d: [f64; 2]) {
+        less_taxi(&mut self.path, [d[0] as f32, d[1] as f32]);
+        if let Some(f) = &mut self.from {
+            f.0 -= d[0];
+            f.1 -= d[1];
+        }
+    }
+}
+
 impl Autopilot {
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11): every kept position (the route, the
+    /// bases, the leader and target, the steer point, the running loop's points) less `d`, and `origin` plus `d`.
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        self.origin[0] += d[0];
+        self.origin[1] += d[1];
+        for w in &mut self.route {
+            w.x -= d[0];
+            w.y -= d[1];
+        }
+        let df = [d[0] as f32, d[1] as f32];
+        for b in &mut self.bases {
+            for p in [&mut b.tower, &mut b.lineup].into_iter().chain(b.backtrack.as_mut()) {
+                p[0] -= df[0];
+                p[1] -= df[1];
+            }
+            let own = b.from_hangar_path.iter_mut().chain(&mut b.to_hangar_path);
+            for list in
+                [&mut b.to_taxi, &mut b.from_taxi, &mut b.hangars, &mut b.to_hangar_turn, &mut b.from_hangar_turn]
+                    .into_iter()
+                    .chain(own)
+            {
+                less_taxi(list, df);
+            }
+        }
+        for l in self.leader.iter_mut().chain(self.target.as_mut()) {
+            less(&mut l.pos, d);
+        }
+        if let Some(s) = &mut self.steer {
+            less(&mut s.to, d);
+        }
+        match &mut self.lp {
+            Loop::Nav { f: Some(f), .. } | Loop::Fly { f: Some(f) } => less(&mut f.t, d),
+            Loop::GoHome { f, land } => {
+                less(&mut f.t, d);
+                if let Some(l) = land {
+                    l.pts.iter_mut().for_each(|p| less(p, d));
+                    if let Some(p) = &mut l.park {
+                        p.0 -= d[0];
+                        p.1 -= d[1];
+                    }
+                    if let Some(t) = &mut l.taxi {
+                        t.rebase_origin(d);
+                    }
+                }
+            }
+            Loop::TakeOff { taxi, ka_target, .. } => {
+                taxi.rebase_origin(d);
+                less(ka_target, d);
+            }
+            Loop::Hold { t } => less(t, d),
+            Loop::RunAway { pt, .. } => less(pt, d),
+            Loop::Break90(Some(b)) => {
+                less(&mut b.a, d);
+                less(&mut b.b, d);
+            }
+            Loop::Popup(Some(p)) => {
+                less(&mut p.t, d);
+                less(&mut p.u, d);
+                less(&mut p.f2w.t, d);
+            }
+            Loop::DiveBomb(b) => {
+                if let Some(a) = &mut b.a {
+                    less(&mut a.0, d);
+                }
+                less(&mut b.b.0, d);
+            }
+            Loop::Slot { prev: Some(p), .. } => less(&mut p.1, d),
+            _ => {}
+        }
+    }
+
     pub fn new(cfg: Config) -> Self {
         Autopilot {
             cfg,
@@ -2649,6 +2749,7 @@ impl Autopilot {
             thr_i: 0.0,
             thr_last: Default::default(),
             thr_err: None,
+            origin: self.origin,
         };
         let mut lp = std::mem::replace(&mut self.lp, Loop::None);
         let mut period = self.period;

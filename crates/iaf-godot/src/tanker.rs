@@ -30,6 +30,13 @@ fn event(e: Event) -> VarArray {
 
 #[godot_api]
 impl IafTanker {
+    /// The scene frame's origin moved by `d` (world east, north, m; terrain_view.gd `_move_origin`, rendering.md
+    /// §11): every kept scene position less `d`.
+    #[func]
+    fn rebase_origin(&mut self, d: Vector2) {
+        self.t.rebase_origin([f64::from(d.x), f64::from(d.y)]);
+    }
+
     /// A tanker of `kind` ("kc46" the KC-46A Gideon, "reem" the 707 Re'em) on its racetrack: the inbound leg from the
     /// scene point `anchor` (its height the track's, 30,000 ft) on `course` (deg from north); null for another kind.
     #[func]

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use iaf_flight::airbase::Airbase;
-use iaf_flight::autopilot::{Autopilot, Config, Leader, Waypoint};
+use iaf_flight::autopilot::{self, Autopilot, Config, Leader, Waypoint};
 use iaf_flight::{Aircraft, DataSet, Start, Vec3};
 
 fn install() -> Option<PathBuf> {
@@ -1179,4 +1179,78 @@ fn the_same_mode_with_a_new_argument_starts_again() {
     assert!(!ap.set_mode_arg(&mut ac, 9, 5), "the same argument is ignored");
     assert_eq!(ap.stage(), before, "the same argument: kept");
     assert!(ap.set_mode_arg(&mut ac, 7, 5) && ap.mode() == 7, "another mode starts its loop");
+}
+
+/// The hangars' table is the process's: the tests that take hangars take turns.
+static HANGARS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Modern IAF's own data (`iaf-sim fm`, `airbases`): the build machine has it without the original game's.
+fn own() -> Option<PathBuf> {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
+    p.join("iaf.ibx").is_file().then_some(p)
+}
+
+/// The floating origin's re-base (docs/rendering.md §11): a jet and its autopilot moved to a new origin `d` (m east,
+/// north) at times `at` fly on exactly as their twin left where it was (Modern IAF's data at Ramon): along its route
+/// (mode 7) or from the approach to the touchdown (mode 8); every kept point (the route, the bases, the landing's
+/// pattern) moves with the jet.
+fn twin_rebased(mode: u8, start: Vec3, heading: f32, airborne: bool, at: &[u32], seconds: u32) {
+    let Some(inst) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let bases = Airbase::load_all(&std::fs::read(inst.join("iaf.ibx")).unwrap());
+    let rd = bases.iter().find(|b| b.name == "Ramon").unwrap().clone();
+    let z = rd.lineup[2] as f64;
+    let home = Waypoint { x: rd.lineup[0] as f64 - 15000.0, y: rd.lineup[1] as f64, z: 1500.0, t: 20.0, action: 7 };
+    // One twin after the other: the bases' hangars are taken in a table of the process (reset_hangars).
+    let run = |at: &[u32]| {
+        autopilot::reset_hangars();
+        let mut ac = jet(&inst, "F-16I", start, heading, airborne);
+        let mut ap = Autopilot::new(Config::load(&inst));
+        ap.bases = bases.clone();
+        ap.route = vec![home];
+        ap.set_mode(&mut ac, mode);
+        // Multiples of the scene's step, toward the base: the f32 points shrink, so they move exactly.
+        let d = [4096.0 * 85.0, 4096.0 * 147.0];
+        let mut moved = [0.0; 2];
+        for s in 0..seconds {
+            if at.contains(&s) {
+                ac.rebase_origin(d);
+                ap.rebase_origin(d);
+                moved = [moved[0] + d[0], moved[1] + d[1]];
+            }
+            fly(&mut ac, &mut ap, 1.0, z as f32);
+        }
+        let p = ac.state().position;
+        (Vec3::new(p[0] + moved[0], p[1] + moved[1], p[2]), ap.stage(), ap.origin == moved)
+    };
+    let _turn = HANGARS.lock().unwrap_or_else(|e| e.into_inner());
+    let ((pa, sa, _), (pb, sb, origin)) = (run(&[]), run(at));
+    let off = (pb - pa).length();
+    println!("{sa} / {sb}: {:.0} {:.0} {:.0}, off {off:.4} m", pa[0], pa[1], pa[2]);
+    assert_eq!(sa, sb, "the same stage");
+    assert!(origin, "the origin moved by the shifts");
+    // The twins fly the same: the kept points move exactly (multiples of the step), the landing's pattern is rounded
+    // in world coordinates and ChangeHeading2PtAcu truncates its feet there. Only the f64 sums with the origin round
+    // (~1e-10 m); a truncation in the scene frame parted them by a metre, a point left behind by kilometres (`d`).
+    assert!(off < 1e-3, "the same place, {off:.4} m off");
+}
+
+#[test]
+fn rebased_route_flies_on() {
+    let Some(inst) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let bases = Airbase::load_all(&std::fs::read(inst.join("iaf.ibx")).unwrap());
+    let rd = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let p = Vec3::new(rd.lineup[0] as f64 - 60000.0, rd.lineup[1] as f64 - 30000.0, 3000.0);
+    // Along the route home (mode 7), each leg.
+    twin_rebased(7, p, 0.0, true, &[30, 120, 240], 360);
+}
+
+#[test]
+fn rebased_landing_flies_on() {
+    let Some(inst) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let bases = Airbase::load_all(&std::fs::read(inst.join("iaf.ibx")).unwrap());
+    let rd = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let p = Vec3::new(rd.lineup[0] as f64 - 55000.0, rd.lineup[1] as f64 + 5000.0, 2000.0);
+    // On the way and in the pattern, to the touchdown (the original model's ground roll and taxi steer by 32-bit
+    // points: there the twins part by the rounding, centimetres a minute; the four-ship's test covers the ground).
+    twin_rebased(8, p, 90.0, true, &[60, 200, 300], 400);
 }

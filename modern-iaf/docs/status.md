@@ -1898,8 +1898,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   whole sortie has no time compression of its own beyond the flight's × 2 / × 4 (phase 7); the war holds no stocks
   per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
   a half times their search reach, as the range's.
-- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the flight's 32-bit positions step
-  about 0.1 m at 1,200 km from the start (the origin re-base job); the Caspian's open sea, where WorldCover has
+- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the Caspian's open sea, where WorldCover has
   no tile, is one flat colour beyond the water shader's reach; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
   and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
   a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; Roads Detailed draws the roads

@@ -241,6 +241,17 @@ fn atmosphere(alt_m: f64) -> (f64, f64, f64) {
 }
 
 impl SixDof {
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11): the body's and the gear's ground
+    /// spot and the braked tyres' anchors (NED: north, east) less `d`.
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        for p in std::iter::once(&mut self.body.pos).chain(self.anchors.0.iter_mut().flatten()) {
+            p[0] -= d[1];
+            p[1] -= d[0];
+        }
+        self.jet.gear.ground_at[0] -= d[1];
+        self.jet.gear.ground_at[1] -= d[0];
+    }
+
     /// Starts `jet` as the original's `Aircraft::start` does (`st`): on the ground with the gear down, brakes on,
     /// throttle 0; in the air at the start's speed, trimmed for level flight.
     pub fn start(params: Params, envelope: Envelope, jet: Jet, st: Start) -> SixDof {

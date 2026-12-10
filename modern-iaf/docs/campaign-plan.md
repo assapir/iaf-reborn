@@ -764,8 +764,10 @@ frame switch; today's theatre is not built again. The scale is 2–4 % too large
   across the target areas and the ground between them, answer the convoys' routes and the road queries.
 - **True heading** (built 10 December 2026): every heading and bearing shown or spoken reads true, and the sun
   and the moon stand at the camera's place ([terrain.md](terrain.md) §17, §18.3).
-- **Still open:** the origin re-base (positions 32-bit about the flight's start); the moving map and the briefing map
-  east of the theatre.
+- **Origin re-base** (built 10 December 2026): the scene frame's origin follows the jet, so the kept positions stay
+  within 70 km of it (a 32-bit step of 8 mm) all the way to Iran ([../../docs/rendering.md](../../docs/rendering.md)
+  §11).
+- **Still open:** the moving map and the briefing map east of the theatre.
 
 ## 11. The screens
 
@@ -1705,7 +1707,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
      sounds (§16.5) and the danger (§16.7);
    - the mission itself, as Epic Fury's first mission (built 7 December 2026, §13.3).
 4. **The route and Iran's terrain** (§10, option E): the map, merged; the true heading and the sun by position, built
-   (10 December 2026); the origin re-base job of §10.4; the Iranian targets and sites as data (built 10 December 2026,
+   (10 December 2026); the origin re-base of §10.4, built (10 December 2026); the Iranian targets and sites as data (built 10 December 2026,
    §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3); built 10 December 2026: the S-300's network, the

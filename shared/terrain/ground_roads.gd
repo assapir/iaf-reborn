@@ -82,7 +82,7 @@ static func apply() -> void:
 static func update_view(cam: Vector3, terrain: Node) -> void:
 	if not _on or terrain == null:
 		return
-	var o: Vector2 = terrain.world_origin
+	var o: Vector2 = terrain.shader_origin()  # `cam` in the shaders' frame (terrain_view.gd origin_shift)
 	var here := o + Vector2(cam.x, -cam.z)
 	if _marks_due:
 		_marks_due = false

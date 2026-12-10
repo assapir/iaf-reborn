@@ -271,6 +271,14 @@ func _refresh() -> void:
 	_mat.set_shader_parameter("tint", Vector3(c.r, c.g, c.b))
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the layer and its drift stay put (the
+## drift kept within one texture period, 1.2 · FAR: the 32-bit sum keeps its step).
+func move_origin(s: Vector3) -> void:
+	position -= s
+	var period := 1.2 * FAR
+	_scroll = (_scroll - Vector2(s.x, -s.z)).posmod(period)
+
+
 ## Per frame with the camera's scene position: follow it horizontally (heights are absolute), the dome from
 ## below / the flat layer from above, the scroll and the whiteout.
 func update_view(cam: Vector3, dt: float) -> void:

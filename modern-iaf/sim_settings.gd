@@ -718,6 +718,12 @@ func north(at: Vector2) -> float:
 	return IafUfc.north(at.x, at.y)
 
 
+## The scene frame's origin follows the jet (terrain_view.gd `_move_origin`): the kept positions stay near Godot's
+## origin all the way to Iran.
+func origin_moves() -> bool:
+	return true
+
+
 ## The sun at its real place over the camera and the sim's own sky colours by its height
 ## (modern-iaf/docs/terrain.md §17).
 func real_sun() -> bool:

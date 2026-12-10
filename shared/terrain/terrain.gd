@@ -60,6 +60,8 @@ const SURFACE_ROUGH := 0x9
 var focus: Node3D
 ## Engine world X/Y (metres) placed at the Godot origin (keeps float precision near the player).
 var world_origin := Vector2.ZERO
+## The origin's moves so far (world X east, Y north; move_origin).
+var moved := Vector2.ZERO
 var meta := {}
 var m_per_unit := 1.0
 var dir := ""
@@ -371,6 +373,34 @@ func _height_source(n: Vector3i) -> Vector3i:
 		return n
 	var k := _height_level - n.z
 	return Vector3i(n.x >> k, n.y >> k, _height_level)
+
+
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the world origin plus `s` (X east, Y north)
+## and the drawn nodes less `s` (an extra tree moves its own).
+func move_origin(s: Vector3) -> void:
+	world_origin += Vector2(s.x, -s.z)
+	moved += Vector2(s.x, -s.z)
+	shift_scene_children(self, s)
+
+
+## The scene-frame children of `n` less `s` (terrain_view.gd `_move_origin`): a plain Node3D at the origin holds its
+## children in the scene frame (they move instead, and the ones added later are placed there); a node with
+## `move_origin` moves its own; a top-level one keeps its global place.
+static func shift_scene_children(n: Node, s: Vector3) -> void:
+	for c in n.get_children():
+		var k := c as Node3D
+		if k == null or k.top_level or k.has_method("move_origin"):
+			continue
+		if k.get_class() == "Node3D" and k.transform == Transform3D.IDENTITY:
+			shift_scene_children(k, s)
+		else:
+			k.position -= s
+
+
+## The world origin of the shaders' frame (the flight's start; terrain_view.gd `origin_shift`): the shader parameters
+## placed in the scene frame (the surface raster, the roads' and the bases' masks, the towns' glow) take it.
+func shader_origin() -> Vector2:
+	return world_origin - moved
 
 
 func _key(kind: int, n: Vector3i) -> Vector4i:

@@ -1434,3 +1434,68 @@ fn tight_break(dir: &Path, ty: &str) -> Result<(), String> {
     }
     if faults.is_empty() { Ok(()) } else { Err(faults.join("; ")) }
 }
+
+/// The floating origin's re-base (docs/rendering.md §11): a four-ship moved to a new origin at times `at` flies on as
+/// its twin left where it was: from the shelters at Ramon into the wind (the backtrack), the take-off, the join-up, the
+/// route and the landing; every jet's FM, autopilot and the flight's kept points move together.
+fn rebased_run(at: &[f64], seconds: f64) -> Vec<(Vec3, String)> {
+    let dir = own().unwrap();
+    autopilot::reset_hangars();
+    let mut bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let i = bases.iter().position(|b| b.name == "Ramon").unwrap();
+    bases[i] = bases[i].reversed(None);
+    let rb = bases[i].clone();
+    let z = rb.lineup[2];
+    let l = Vec3::new(rb.lineup[0] as f64, rb.lineup[1] as f64, z as f64);
+    let shelter = |h: usize| {
+        let p = rb.hangars[h];
+        (Vec3::new(p.x as f64, p.y as f64, z as f64), p.hdg.to_degrees())
+    };
+    let mut w =
+        World::at_bases(&dir, "F-16I", [shelter(0), shelter(1), shelter(2), shelter(3)], (0.0, false, z), bases);
+    let wp = |e: f64, n: f64, up: f64, action: i32| Waypoint { x: l[0] + e, y: l[1] + n, z: l[2] + up, t: 0.0, action };
+    let route = vec![wp(0.0, 15_000.0, 1500.0, 2), wp(30_000.0, 30_000.0, 2500.0, 3), wp(0.0, -15_000.0, 1500.0, 7)];
+    for (fm, ap) in &mut w.jets {
+        ap.route = route.clone();
+        fm.set_stores(2000.0, 0.0, 0.0);
+    }
+    w.flight.start_up(0.0);
+    w.jets[0].0.start_engine();
+    let d = [4096.0 * 37.0, -4096.0 * 211.0];
+    let mut moved = [0.0; 2];
+    let mut next = at.iter().peekable();
+    while w.t < seconds {
+        if next.next_if(|&&t| w.t >= t).is_some() {
+            for (fm, ap) in &mut w.jets {
+                fm.rebase_origin(d);
+                ap.rebase_origin(d);
+            }
+            w.flight.rebase_origin(d);
+            moved = [moved[0] + d[0], moved[1] + d[1]];
+        }
+        w.frame();
+    }
+    w.jets
+        .iter()
+        .map(|(fm, ap)| {
+            let p = fm.ap_view().pos;
+            (Vec3::new(p[0] + moved[0], p[1] + moved[1], p[2]), ap.stage())
+        })
+        .collect()
+}
+
+#[test]
+fn rebased_four_ship_flies_on() {
+    if own().is_none() {
+        return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)");
+    }
+    let _turn = HANGARS.lock().unwrap_or_else(|e| e.into_inner());
+    // Taxiing, backtracking, on the take-off roll, joining up, on the route, landing.
+    let (a, b) = (rebased_run(&[], 900.0), rebased_run(&[30.0, 100.0, 160.0, 240.0, 500.0, 780.0], 900.0));
+    for (n, ((pa, sa), (pb, sb))) in a.iter().zip(&b).enumerate() {
+        let off = (*pb - *pa).length();
+        println!("#{}: {sa} / {sb}, {:.0} {:.0} {:.0}, off {off:.4} m", n + 1, pa[0], pa[1], pa[2]);
+        assert_eq!(sa, sb, "#{}: the same stage", n + 1);
+        assert!(off < 0.05, "#{}: the same place, {off:.4} m off", n + 1);
+    }
+}

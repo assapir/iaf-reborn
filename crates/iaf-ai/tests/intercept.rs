@@ -447,3 +447,46 @@ fn a_jet_without_a_radar_holds_nothing_and_sees_by_eye() {
     assert_eq!(far, (false, false, false), "nothing at 30 km");
     assert_eq!(state(5.0), Some((false, true, true)), "seen at 5 km, not held by a radar");
 }
+
+/// The floating origin's re-base (docs/rendering.md §11) for an enemy pair: moved to a new origin at times `at` (the
+/// jets' FMs and autopilots, the flight's station, bogeys and the ground's vector; the host's bogey with them), the pair
+/// flies its CAP, the commit and the intercept as its twin left where it was. Each jet's place in the first frame
+/// (east, north) and its phase.
+fn rebased_intercept(at: &[f64]) -> Option<Vec<(Vec3, &'static str)>> {
+    let st = Vec3::new(0.0, 0.0, ALT);
+    let mut w = Pair::new(Vec3::new(0.0, -CAP_R, ALT), st, Skill::HIGH)?;
+    // Head on from 120 km at 400 m/s: inside the commit range (90 km) after 75 s.
+    w.bogey = Some(Bogey { pos: st + Vec3::new(0.0, 120_000.0, 0.0), vel: Vec3::new(0.0, -400.0, 0.0) });
+    let d = Vec3::new(4096.0 * 16.0, -4096.0 * 32.0, 0.0);
+    let mut moved = Vec3::new(0.0, 0.0, 0.0);
+    let mut next = at.iter().peekable();
+    while w.t < 200.0 {
+        if next.next_if(|&&t| w.t >= t).is_some() {
+            for (fm, ap) in &mut w.jets {
+                fm.rebase_origin([d.x, d.y]);
+                ap.rebase_origin([d.x, d.y]);
+            }
+            w.flight.rebase_origin([d.x, d.y]);
+            if let Some(b) = &mut w.bogey {
+                b.pos = b.pos - d;
+            }
+            moved += d;
+        }
+        w.frame();
+    }
+    Some((0..2).map(|n| (w.pos(n) + moved, w.phase(n))).collect())
+}
+
+#[test]
+fn rebased_pair_intercepts_on() {
+    // On the CAP orbit, the commit (the bogey inside 90 km), the intercept.
+    let Some(a) = rebased_intercept(&[]) else { return };
+    let b = rebased_intercept(&[5.0, 20.0, 45.0, 90.0, 150.0]).unwrap();
+    for (n, ((pa, sa), (pb, sb))) in a.iter().zip(&b).enumerate() {
+        let off = (*pb - *pa).length();
+        println!("#{}: {sa} / {sb}, off {off:.4} m", n + 1);
+        assert_eq!(sa, sb, "#{}: the same phase", n + 1);
+        assert!(off < 0.05, "#{}: the same place, {off:.4} m off", n + 1);
+    }
+    assert_ne!(a[0].1, "cap", "the lead committed");
+}

@@ -16,6 +16,8 @@ extends Node3D
 
 ## The floating origin moved the scene by −delta (_rebase): parts that keep global positions move theirs.
 signal rebased(delta: Vector3)
+## The scene frame's origin moved by `delta` (_move_origin): every kept position is less `delta`.
+signal origin_moved(delta: Vector3)
 
 ## Screenshot runs give up waiting for terrain after this long.
 const Bombs := preload("res://shared/weapons/bombs.gd")
@@ -35,11 +37,19 @@ const SCREENSHOT_TIMEOUT_MS := 20000
 ## children) stays about the flight's start; this node itself is moved by −render_shift, a multiple of REBASE_M on X
 ## and Z kept within REBASE_M of the camera, so what is drawn near the camera is drawn near Godot's origin. A global
 ## position is the scene position − render_shift: to_local() / to_global() convert. The shaders that anchor a pattern
-## to the ground read the global shader parameter `world_shift` (= render_shift).
+## to the ground read the global shader parameter `world_shift` (= origin_shift + render_shift).
 const REBASE_M := 4096.0
+## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
+## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
+## origin (a 32-bit step of 8 mm) all the way to Iran.
+const ORIGIN_M := 65536.0
 ## The group of top-level nodes in the scene frame (their parent's move does not move them): _rebase moves them.
 const TOP_LEVEL := &"scene_top_level"
 var render_shift := Vector3.ZERO
+## The origin's moves so far (scene frame, multiples of REBASE_M): the shaders' frame stays the flight's start.
+var origin_shift := Vector3.ZERO
+## `_move_origin`'s cost the last time (µs), for the frame budget.
+var origin_move_us := 0
 
 ## The right button held: the view turns with the mouse, the pointer captured (hidden); _look.
 var looking := false
@@ -1592,7 +1602,7 @@ func _rebase() -> void:
 	var d := s - render_shift
 	render_shift = s
 	position = -s
-	RenderingServer.global_shader_parameter_set("world_shift", s)
+	RenderingServer.global_shader_parameter_set("world_shift", origin_shift + s)
 	for n in get_tree().get_nodes_in_group(TOP_LEVEL):
 		(n as Node3D).global_position -= d
 	# The EO and DAS cameras, in viewports of their own, were placed this frame before the step.
@@ -1600,8 +1610,30 @@ func _rebase() -> void:
 		if c != null:
 			c.global_position -= d
 	if vclouds != null:
-		vclouds.rebase(s, d)
+		vclouds.rebase(origin_shift + s, d)
 	rebased.emit(d)
+	if Settings.origin_moves() and maxf(absf(s.x), absf(s.z)) >= ORIGIN_M:
+		_move_origin(s)
+
+
+## The scene frame's origin moved by `s` (a multiple of REBASE_M on X and Z): every position kept in the scene frame
+## less `s` at one instant, so nothing drawn moves (the scene node moves by `s` the other way): this node's children
+## (Terrain.shift_scene_children), the player's flight model, and through `move_origin(s)` every part that keeps scene
+## points (the terrain's world origin, the AI's flights, the tanker, the smoke, the clouds' drift). The shaders' frame
+## stays the flight's start (world_shift = origin_shift + render_shift).
+func _move_origin(s: Vector3) -> void:
+	var t0 := Time.get_ticks_usec()
+	Terrain.shift_scene_children(self, s)
+	if flight != null:
+		flight.rebase_origin(Vector2(s.x, -s.z))
+	forget_flight_state()  # read again in the new frame by the parts that run after this one this frame
+	views.move_origin(s)
+	origin_shift += s
+	render_shift -= s
+	position = -render_shift
+	propagate_call("move_origin", [s])
+	origin_moved.emit(s)
+	origin_move_us = Time.get_ticks_usec() - t0
 
 
 ## World (X east, Y north, alt) ↔ scene position.
@@ -2848,8 +2880,8 @@ func _record(st: Dictionary, delta: float) -> void:
 			(
 				[
 					_r(_log_t, 0.01),
-					_r(rig.position.x, 0.1),
-					_r(rig.position.z, 0.1),
+					_r(rig.position.x + origin_shift.x, 0.1),  # about the header's origin, the flight's start
+					_r(rig.position.z + origin_shift.z, 0.1),
 					_r(rig.position.y, 0.1),
 					_r(rig.position.y - ground, 0.1) if ground != null else null,
 					_r(float(st.get("vs_fpm", 0.0)) * 0.3048 / 60.0, 0.01),
@@ -5018,7 +5050,8 @@ func _process(delta: float) -> void:
 		if not vclouds.update(($WorldEnvironment as WorldEnvironment).environment, $Sun, GpuFx.wind, delta, night):
 			apply_render_options()  # this GPU cannot make the cloud textures: the original layer instead
 	if get_viewport().get_camera_3d() != null:
-		var cam_at := to_local(get_viewport().get_camera_3d().global_position)
+		# In the shaders' frame, the flight's start (origin_shift): the surface raster's and the masks' places.
+		var cam_at := to_local(get_viewport().get_camera_3d().global_position) + origin_shift
 		RenderOptions.update_view(($WorldEnvironment as WorldEnvironment).environment, cam_at, terrain)
 		Airbases.update_view(cam_at, terrain)
 		GroundRoads.update_view(cam_at, terrain)

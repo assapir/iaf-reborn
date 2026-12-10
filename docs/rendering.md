@@ -2783,11 +2783,37 @@ The floating origin keeps what is drawn near the camera near Godot's origin:
   (`local_coords`); the missiles' smoke ribbons are drawn in it; the volumetric clouds' history moves with the step.
   Every other effect keeps its points in the scene frame.
 
+Modern IAF's flights reach Iran, 1,600 km from the start, where a 32-bit scene position steps by 0.125 m. There the
+origin follows the jet too (`Settings.origin_moves`; the 1998 game's origin stays at the start):
+- When the shift reaches `ORIGIN_M` (65,536 m) on X or Z, `_move_origin(s)` moves the scene frame's origin by it at
+  one instant: the terrain's `world_origin` plus `s`, every kept scene position less `s`, and the scene node back by
+  `s`, so nothing drawn moves. The kept positions stay within 70 km of the origin: a step of 8 mm.
+- What moves: this node's children (`terrain.gd` `shift_scene_children`: a plain Node3D at the origin holds its
+  children in the scene frame, so they move instead); the player's flight model and autopilot
+  (`IafFlight.rebase_origin`); every node with `move_origin(s)` (`propagate_call`): the terrain's drawn nodes and world
+  origin, the AI jets and flights (`IafAi.rebase_origin`) with their last states, the tanker, the smoke ribbons and
+  trails, the cloud layer's drift, the town labels, the effects' kept places (explosions, smoke, pieces, wingtip
+  vortices, chaff) and the views' follow path. The cached flight state is read again in the new frame.
+- The GPU particle pools (`gpu_fx.gd`) keep their particles on the GPU in the pool's frame: at a move each pool is
+  moved by −s with its live particles and freed after their longest life (40 s), and a twin at the scene's origin
+  takes the new ones.
+- The shaders keep the flight's start as their frame: `world_shift` = `origin_shift` + `render_shift`, so the ground's
+  patterns and the trees' seeds stay put. The parameters placed in the scene frame (the surface raster, the roads'
+  and the bases' masks, the towns' glow) take `terrain.shader_origin()`, the start's origin.
+- The flight recorder keeps its positions about the header's origin, the start.
+
 Measured by `modern-iaf/tests/test_floating_origin.gd` (mission `ramon_range`, the jet put 300 km from the start):
 a part of the jet 1.3 m from the eye holds its place against the camera to 0.07 mm while the rig moves 0.5 mm a frame
 (without the shift: centimetres); a step in flight moves the camera on by its 4 m a frame; the HUD's projection of a
 world point lands on the node drawn there; a gun pass brings down a drone there. The F-35I's screen pull
-(`cockpit3d.gd` `SCREEN_PULL`, 9.6 mm at the standby display) now holds at any distance.
+(`cockpit3d.gd` `SCREEN_PULL`, 9.6 mm at the standby display) now holds at any distance. 1,600 km from the start
+(Modern IAF): the jet moves on at 250 m/s with its frame-to-frame speed within 0.02 m/s; a move keeps every node
+placed in the scene frame to 5 mm, the jets' world places, an enemy pair's station and CAP, and an effect laid after
+it at its place (a move took 1.4 ms headless on the build machine). `crates/iaf-ai/tests/intercept.rs`
+`rebased_pair_intercepts_on` flies an enemy pair's CAP, commit and intercept through five moves to the twin's place. On the Linux laptop's Iris Xe
+(1600 × 900, default settings, `ramon_range`, 10 Dec 2026, ten moves): a move takes 3.1 to 3.4 ms; its frame 26 to
+28 ms against a 20.7 ms median (one of the ten 60 ms), the next frame as usual. A move comes once per 65 km flown,
+about every 3 minutes at Mach 1.
 
 The original game keeps its look and behaviour: only the precision of the drawing changes.
 

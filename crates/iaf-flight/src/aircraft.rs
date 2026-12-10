@@ -877,6 +877,16 @@ impl Pivot {
 }
 
 impl Aircraft {
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11): every kept position less `d`.
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        self.axes[0].shift(-d[0]);
+        self.axes[1].shift(-d[1]);
+        if let Some(p) = &mut self.pivot {
+            p.p[0] -= d[0];
+            p.p[1] -= d[1];
+        }
+    }
+
     /// The original's air/ground start decision (`FUN_005a5820`): airborne ⇔ z > 800 m and not at a
     /// base (within 5 km horizontally and 15 m vertically of the nearest airbase).
     pub fn start_is_airborne(z: f32, near_base: bool) -> bool {

@@ -209,6 +209,29 @@ static func effects_level(slider: float) -> int:
 	return clampi(1 + floori(2.0 * slider + 1e-4), 1, 3)
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): every kept place less `s`, and the
+## child nodes placed in the scene frame (pieces, shards, splashes, bursts); the puff layers stay at the origin
+## (filled from the puffs each frame) and the GPU pools move their own (gpu_fx.gd).
+func move_origin(s: Vector3) -> void:
+	for c in get_children():
+		if c is Node3D and not c.top_level and not c.has_method("move_origin") and c != _mm_smoke and c != _mm_fire:
+			c.position -= s
+	for list in [_puffs, _columns, _water, _bursts, _streamers]:
+		for e in list:
+			e.pos -= s
+	for e in _streamers:
+		for it in e.items:
+			it.p -= s
+	for c in _clusters:
+		for b in c.subs:
+			b.pos -= s
+	for e in _shards:
+		for p in e.large:
+			p.c -= s
+	for n in _smoke_last:
+		_smoke_last[n] -= s
+
+
 func _make_layer(fire: bool) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

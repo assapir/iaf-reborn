@@ -172,6 +172,11 @@ impl Axis {
         Self { p0: p, t0: 0.0, v, a: 0.0 }
     }
 
+    /// The position moved by `d` (the floating origin's re-base, rendering.md §11): the path goes on unchanged.
+    pub fn shift(&mut self, d: f64) {
+        self.p0 += d;
+    }
+
     /// (position, velocity) at time `t`.
     pub fn sample(&self, t: f64) -> (f64, f32) {
         let tau = ((t - self.t0) as f32).clamp(0.0, 1.1);

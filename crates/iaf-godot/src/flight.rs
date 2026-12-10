@@ -778,6 +778,20 @@ impl IafFlight {
         self.aircraft.as_ref().map_or(0.0, |ac| ac.fuel_flow() as f64)
     }
 
+    /// The scene frame's origin moved by `d` (world east, north, m; terrain_view.gd `_move_origin`, rendering.md §11):
+    /// the jet, its autopilot and the cached origin, so the path goes on unchanged.
+    #[func]
+    fn rebase_origin(&mut self, d: Vector2) {
+        let d = [f64::from(d.x), f64::from(d.y)];
+        if let Some(fm) = &mut self.aircraft {
+            fm.rebase_origin(d);
+        }
+        if let Some(ap) = &mut self.ap {
+            ap.rebase_origin(d);
+        }
+        self.origin = (self.origin.0 + d[0], self.origin.1 + d[1]);
+    }
+
     /// Creates the autopilot: `[Autopilot]` of bd.ibx and the airbases of iaf.ibx; world coordinates (X east,
     /// Y north) are shifted by the terrain origin into the FM's frame.
     #[func]
@@ -786,27 +800,9 @@ impl IafFlight {
         let mut ap = Autopilot::new(autopilot::Config::load(&dir));
         let mut bases = std::fs::read(dir.join("iaf.ibx")).map(|b| Airbase::load_all(&b)).unwrap_or_default();
         crate::bases::map_airbases(&mut bases);
-        let (ox, oy) = (origin_x as f32, origin_y as f32);
-        for b in &mut bases {
-            for p in [&mut b.tower, &mut b.lineup] {
-                p[0] -= ox;
-                p[1] -= oy;
-            }
-            let own = b.from_hangar_path.iter_mut().chain(&mut b.to_hangar_path);
-            for list in
-                [&mut b.to_taxi, &mut b.from_taxi, &mut b.hangars, &mut b.to_hangar_turn, &mut b.from_hangar_turn]
-                    .into_iter()
-                    .chain(own)
-            {
-                for p in list.iter_mut() {
-                    p.x -= ox;
-                    p.y -= oy;
-                }
-            }
-        }
         ap.bases = bases;
+        ap.rebase_origin([origin_x, origin_y]);
         ap.align_final = crate::bases::MOVES.read().unwrap().is_some();
-        ap.origin = [origin_x, origin_y];
         self.ap = Some(ap);
         self.origin = (origin_x, origin_y);
     }

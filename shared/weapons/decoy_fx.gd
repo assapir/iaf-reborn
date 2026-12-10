@@ -175,6 +175,18 @@ func update(now: float, decoys: Array, pos_at: Callable) -> void:
 	_mat.set_shader_parameter("wind", GpuFx.wind)
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the live chaff bursts' pieces less `s`
+## (the flares are placed each frame).
+func move_origin(s: Vector3) -> void:
+	for b in bursts:
+		b[1] -= s
+	for k in mini(bursts.size() * CHAFF_PIECES, CAP):
+		var i := posmod(_cursor - 1 - k, CAP)
+		var t := _mm.get_instance_transform(i)
+		t.origin -= s
+		_mm.set_instance_transform(i, t)
+
+
 ## One chaff event 0x10004 (scale 2) at scene position `p`, time `t`.
 func _burst(t: float, p: Vector3) -> void:
 	bursts.append([t, p])

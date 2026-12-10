@@ -24,6 +24,14 @@ impl Fm {
         }
     }
 
+    /// The scene frame's origin moved by `d` (east, north, m; rendering.md §11).
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        match self {
+            Fm::Original(a) => a.rebase_origin(d),
+            Fm::SixDof(s) => s.rebase_origin(d),
+        }
+    }
+
     pub fn original(&mut self) -> Option<&mut Aircraft> {
         match self {
             Fm::Original(a) => Some(a),

@@ -449,6 +449,16 @@ func _make_flame(lit: bool) -> Dictionary:
 	return f
 
 
+## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the meshes and flames less `s`; a ribbon's
+## points stay in its mesh's frame (IafSmoke), so its new points take its `off`, the moves since it was made.
+func move_origin(s: Vector3) -> void:
+	for c in get_children():
+		if c is Node3D and not c.top_level:
+			c.position -= s
+	for tr in _trails:
+		tr.off += s
+
+
 ## The trail head of `key` (a missile, a rocket) is at `pos` this frame: its motor burns. `flare`: a burning flare's
 ## smoke (Modern IAF; no flame: decoy_fx.gd draws the flare). `diameter`: the missile's (m), Modern IAF's flame
 ## sized by it (IafFx.flame); 0 the default flame. Laid with the frame's other heads at its end (`_flush`).
@@ -460,7 +470,7 @@ func point(key, pos: Vector3, flare := false, diameter := 0.0) -> void:
 	if _q_ids.is_empty():
 		_flush.call_deferred()
 	_q_ids.append(tr.id)
-	_q_pos.append(pos)
+	_q_pos.append(pos + tr.off)
 	_q_now.append(_now)
 	var f = o.get("flame")
 	if f == null and not flare and not _spare.is_empty():
@@ -494,7 +504,7 @@ func _flush() -> void:
 			continue
 		tr.n = r[1]
 		tr.last = r[2]
-		tr.head = r[3]
+		tr.head = r[3] - tr.off
 		tr.tan = r[4]
 		match int(r[5]):
 			1:
@@ -583,6 +593,7 @@ func _new_trail(flare := false) -> Dictionary:
 		"head": Vector3.ZERO,
 		"tan": Vector3.FORWARD,  # the newest point's direction toward the head
 		"t0": _now,
+		"off": Vector3.ZERO,  # the origin's moves since it was made (move_origin)
 	}
 	_trails.append(tr)
 	_by_id[tr.id] = tr

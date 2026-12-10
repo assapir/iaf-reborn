@@ -83,7 +83,8 @@ static func apply() -> void:
 static func update_view(cam: Vector3, terrain: Node) -> void:
 	if terrain == null or (not _on and not _has_signs()):
 		return
-	var o: Vector2 = terrain.world_origin
+	# `cam` in the shaders' frame (terrain_view.gd origin_shift): the masks are placed in it; the signs in the scene's.
+	var o: Vector2 = terrain.shader_origin()
 	var here := o + Vector2(cam.x, -cam.z)
 	var best := -1
 	var best_d := RANGE
@@ -92,7 +93,7 @@ static func update_view(cam: Vector3, terrain: Node) -> void:
 		if d < best_d:
 			best_d = d
 			best = i
-	_update_signs(best, o, terrain)
+	_update_signs(best, terrain.world_origin, terrain)
 	if not _on:
 		return
 	if best == _current and o == _origin:
@@ -166,7 +167,7 @@ static func _has_signs() -> bool:
 ## The signs of base `best` (−1: none) under `terrain`, placed again when the base or the world origin changes; each
 ## stands on the ground once its height is loaded.
 static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
-	var key := "%d %s %s" % [best, o, terrain.get_instance_id()]
+	var key := "%d %s %s" % [best, terrain.shader_origin(), terrain.get_instance_id()]
 	if key != _signs_key:
 		_signs_key = key
 		if is_instance_valid(_signs):
