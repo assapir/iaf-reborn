@@ -1111,7 +1111,8 @@ draws:
   Fury map's target areas') over a dark
   casing: motorway to secondary, from 60 m a pixel to primary, from 200 m a pixel motorways and trunk roads only, no
   two points nearer than a pixel;
-- the towns' names in the game's language (OpenStreetMap's places, `places.json`; the villages only where fewer than
+- the towns' names in the game's language (OpenStreetMap's places, `places.json`, and east of the theatre the Epic
+  Fury map's own, [terrain.md](terrain.md) §18.8; the villages only where fewer than
   six towns and cities are in the box, the cities alone from 200 m a pixel; a name that would cover an earlier label
   or reach above the room between the cards, into the header's band, is left out).
   The roads, the towns and the TSD map's polygons come for the view (`IafBriefing.layers`, `briefing::layers`): for a

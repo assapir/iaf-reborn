@@ -28,6 +28,8 @@ const SHOTS := {
 	"zagros_snow": [1812000, 3895000, 1800, 75, 7.3, "echelon_left", "side", "2026-04-05"],
 	"zagros_snow_sun": [1805000, 3893000, 1800, 80, 7.0, "echelon_right", "sun", "2026-03-05"],
 	"kermanshah_town": [1799160, 3888669, 500, 120, 9.0, "fingertip", "side_low", "2026-03-05"],
+	# The Caspian off Rasht, looking north over the sea where WorldCover has no tile (terrain.md §18.6).
+	"caspian_gap": [2074000, 4345000, 6000, 0, 11.0, "fingertip", "above"],
 	"tehran_night": [2159756, 4108045, 1200, 90, 19.5, "echelon_right", "side_low", "2026-03-05"],
 	# Alvand (3,574 m) 14 km north-east of the flight over the Tuyserkan valley, in the late afternoon sun: the camera
 	# on the flight's sunny south-west side looks at the range. April: snow on the crests only.

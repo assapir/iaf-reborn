@@ -199,7 +199,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   opens, so the convoys' routes and the road queries use them (Roads Detailed off too).
   The moving map (the HSD, the TSD page, the PCD's TSD) draws its land and lakes east to 56° E and north to 41.2° N
   ([cockpit.md](cockpit.md) §8 "TSD map"), and the briefing map scrolls over the whole map with its ground colour and
-  its main roads ([front-end.md](front-end.md) §10).
+  its main roads ([front-end.md](front-end.md) §10). The Caspian's open sea where WorldCover has no tile
+  takes the colour and mottling of the sea around it ([terrain.md](terrain.md) §18.6), and the briefing map names its
+  towns from the extracts on disk (§18.8).
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
   photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
   face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
@@ -1913,9 +1915,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   whole sortie has no time compression of its own beyond the flight's × 2 / × 4 (phase 7); the war holds no stocks
   per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
   a half times their search reach, as the range's.
-- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the Caspian's open sea, where WorldCover has
-  no tile, is one flat colour beyond the water shader's reach; east of the theatre the briefing map names no town
-  (`places.json` is the theatre's) and the GM picture shows no ground (its frame is the theatre's); Microsoft's footprints cover only Tehran
+- **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** east of the theatre the GM picture
+  shows no ground (its frame is the theatre's); Microsoft's footprints cover only Tehran
   and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
   a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; Roads Detailed draws the roads
   in the three target areas only (terrain.md §18.2). Not started.

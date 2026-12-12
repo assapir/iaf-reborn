@@ -591,7 +591,8 @@ pub fn pyramid(theatre: &Path) -> Option<Arc<Pyramid>> {
     Some(p)
 }
 
-/// The theatre's towns (`places.json`), read once a process (350 kB; the map asks for them wherever it scrolls).
+/// The theatre's towns (`places.json`) with those of the trees beside it (theirs, outside the theatre), read once a
+/// process (350 kB and more; the map asks for them wherever it scrolls).
 // ponytail: one theatre folder cached; a second folder replaces it.
 static TOWNS: Mutex<Option<(PathBuf, Arc<Vec<Value>>)>> = Mutex::new(None);
 
@@ -599,7 +600,12 @@ fn towns(theatre: &Path) -> Option<Arc<Vec<Value>>> {
     let mut c = TOWNS.lock().ok()?;
     if c.as_ref().is_none_or(|(p, _)| p != theatre) {
         let v: Value = serde_json::from_slice(&std::fs::read(theatre.join("places.json")).ok()?).ok()?;
-        *c = Some((theatre.to_path_buf(), Arc::new(v.as_array()?.clone())));
+        let mut all = v.as_array()?.clone();
+        for t in trees(theatre).iter().skip(1) {
+            // A tree without its names (or unreadable ones) adds none.
+            all.extend(json_file(&t.join("places.json")).as_array().into_iter().flatten().cloned());
+        }
+        *c = Some((theatre.to_path_buf(), Arc::new(all)));
     }
     c.as_ref().map(|(_, t)| t.clone())
 }

@@ -1082,8 +1082,17 @@ What it shows:
   photo (2021) shows it mostly dry, tan salt; the water shader draws waves only on the photo's blue-green pixels inside
   the water, so the tan bed keeps its look and only the flight model takes it as water. Lake Namak's flat part
   (a salt lake south-east of Tehran, mostly dry) is water likewise;
-- the Caspian's open sea, where WorldCover has no tile, is the generated sea colour (§3, `SEA`); inside the water
-  mask it takes the water shader's waves near the camera.
+- the Caspian's open sea, where WorldCover has no tile (a rotated square about 120 km across off Rasht), is filled
+  with the sea around it (`iran::sea_fill`, own stamp `sea.json`, after the surface types and before the briefing's
+  coarse levels): the gap is a patch of 256 or more 1,024 m cells, each 90 % the generated colour, and the ring of
+  cells around it (the real sea is near the colour in many small patches, which keep their own pixels); on that grid
+  the real sea's mean colour (sea per the surface types) is pushed into the gap (push-pull, each level bilinear from
+  the coarser one), and each pixel of the gap is that colour times the sea's mottling, value noise of seven octaves from
+  16 km to 256 m (inferred from the photo's sea around it), as strong as the real sea's brightness spread about its
+  16 km mean beside the gap (at most 12 %). Level 5 is filled before level 6, where the gap is found, so a run stopped
+  halfway fills the rest the next time; a filled node no longer holds the generated colour, so a new fill needs a new
+  ground. Levels 5 and 6; nothing is read from the sources or fetched. Inside the water mask it
+  takes the water shader's waves near the camera.
 
 Measured 10 December 2026 (the laptop, from the map as built on 6 December): 722 bodies of water, 127,283 km² (the
 Caspian's part 108,696 km², the Mediterranean's 9,275 km², Lake Urmia 3,179 km², Lake Tharthar 1,661 km²), a file of
@@ -1101,6 +1110,15 @@ also makes levels 7 to 11 from the level-6 colour nodes (`iran::overview`, `sim_
 level-6 node is missing) and lists them in `overview.json` beside `meta.json` (its "made_from" `overview_stamp`,
 "root_level" 11, "nodes"). `meta.json` and its root stay as the flight reads them. Nothing is read from the sources or
 fetched; a tree built before the file gets only the file and its levels.
+
+### 18.8 The towns' names
+
+The briefing map names the towns east of the theatre from `places.json` in the tree's folder, as the theatre's
+(`sim_scenery::places`: OpenStreetMap's cities, towns and villages, English and Hebrew names, UTM 36N), with the
+places inside today's theatre left out (its own file holds them). `iaf-sim terrain-iran` reads them from the
+extracts on disk: Iran's and Iraq's, and the theatre's that meet the box (Syria, Jordan and the others,
+`sim_coast::road_downloads`). Nothing is fetched for them; `places_made.json` lists the extracts read. Turkey,
+Armenia and Saudi Arabia have no extract here, so the box's corners there have no names.
 
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of
     at least 1,000 ft for each 1 % of grade change (approach categories C and D), transverse grade 1.0–1.5 %,

@@ -706,7 +706,13 @@ pub fn stamp() -> serde_json::Value {
 /// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says, its surface
 /// types from what [`surface_stamp`] says.
 pub fn built(out: &Path) -> bool {
-    ground_built(out) && buildings_built(out) && surface_built(out) && main_roads_built(out) && overview_built(out)
+    ground_built(out)
+        && buildings_built(out)
+        && surface_built(out)
+        && main_roads_built(out)
+        && sea_built(out)
+        && overview_built(out)
+        && places_built(out)
 }
 
 /// The tree's buildings were made from what [`buildings_stamp`] says.
@@ -865,9 +871,18 @@ pub fn terrain(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &Atomic
     if fresh || !main_roads_built(&out) {
         main_roads(assets, pr, cancel)?;
     }
-    // From the tree's own colour nodes: nothing read from the sources, nothing fetched.
-    if fresh || !overview_built(&out) {
+    // From the tree's own colour nodes and surface types: nothing read from the sources, nothing fetched. The overview
+    // after it (its stamp holds the sea's).
+    let sea = fresh || !sea_built(&out);
+    if sea {
+        sea_fill(&out, threads, pr, cancel)?;
+    }
+    if sea || !overview_built(&out) {
         overview(&out, threads, pr, cancel)?;
+    }
+    // From the extracts on disk: nothing fetched.
+    if fresh || !places_built(&out) {
+        places(assets, &out, pr)?;
     }
     Ok(())
 }
@@ -1431,6 +1446,434 @@ fn main_roads(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<(
     Ok(())
 }
 
+/// The open sea's fill: what it was made from, beside the tree's `meta.json`.
+pub const SEA_MADE: &str = "sea.json";
+/// The sea fill's rules (part of `sea_stamp`). A filled node no longer holds the generated colour, so raising it fills
+/// nothing again: a new fill needs a new ground (`iaf-sim terrain-iran` from the sources).
+const SEA_VERSION: u32 = 2;
+/// The fill's brightness spread at most (inferred: the real sea beside the gap spreads a few per cent).
+const SEA_SPREAD_MAX: f64 = 0.12;
+/// The sea fill's grid (m): 16 level-6 pixels.
+const SEA_CELL: f64 = 1024.0;
+/// A pixel this near the generated sea colour (each channel, JPEG's noise) is the generated sea.
+const SEA_NOISE: u8 = 6;
+/// The noise's wavelengths (m), coarse to fine, and each octave's share of the one before (inferred: the real sea's
+/// mottling around the gap, a few hundred metres to tens of kilometres).
+const SEA_WAVES: [f64; 7] = [16_384.0, 8192.0, 4096.0, 2048.0, 1024.0, 512.0, 256.0];
+const SEA_GAIN: f64 = 0.65;
+/// The real sea's mottling is measured about its mean over this many cells each way (16 km: the longest wave).
+const SEA_WIDE: usize = 8;
+/// The least gap (cells, 1 km² each): a solid patch of the generated colour this large is no real sea (inferred from
+/// the sea beside the Caspian's gap, near the colour in patches of a few cells).
+const SEA_GAP_MIN: usize = 256;
+
+/// What the sea fill is made from: its rules.
+pub fn sea_stamp() -> serde_json::Value {
+    serde_json::json!({ "version": SEA_VERSION, "cell_m": SEA_CELL, "noise": SEA_NOISE, "waves": SEA_WAVES,
+        "gain": SEA_GAIN, "spread_max": SEA_SPREAD_MAX, "gap_min": SEA_GAP_MIN })
+}
+
+/// The tree's open sea was filled by what [`sea_stamp`] says.
+pub fn sea_built(out: &Path) -> bool {
+    json_at(&out.join(SEA_MADE))["made_from"] == sea_stamp()
+}
+
+fn is_sea_colour(p: &image::Rgb<u8>) -> bool {
+    p.0.iter().zip(super::SEA).all(|(&v, s)| v.abs_diff(s) <= SEA_NOISE)
+}
+
+/// Value noise on a lattice of `w` m (a hash of the lattice point), smooth between: −1 to 1.
+fn lattice_noise(e: f64, n: f64, w: f64, seed: u64) -> f64 {
+    let (x, y) = (e / w, n / w);
+    let (i, j) = (x.floor(), y.floor());
+    let (fx, fy) = (x - i, y - j);
+    let h = |a: f64, b: f64| {
+        let mut v = (a as i64 as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            ^ (b as i64 as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F)
+            ^ seed;
+        v ^= v >> 31;
+        v = v.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        v ^= v >> 29;
+        (v >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0
+    };
+    let s = |t: f64| t * t * (3.0 - 2.0 * t);
+    let (sx, sy) = (s(fx), s(fy));
+    let top = h(i, j) + (h(i + 1.0, j) - h(i, j)) * sx;
+    let bottom = h(i, j + 1.0) + (h(i + 1.0, j + 1.0) - h(i, j + 1.0)) * sx;
+    top + (bottom - top) * sy
+}
+
+/// The sea's mottling at (e, n): the octaves of [`lattice_noise`] summed, about −1 to 1.
+fn sea_noise(e: f64, n: f64) -> f64 {
+    let (mut v, mut a, mut sum) = (0.0, 1.0, 0.0);
+    for (k, w) in SEA_WAVES.iter().enumerate() {
+        v += a * lattice_noise(e, n, *w, k as u64);
+        sum += a;
+        a *= SEA_GAIN;
+    }
+    v / sum
+}
+
+/// Fills the cells of weight below 1 from the coarser cells (push-pull): each cell's colour (weighted by how much of
+/// it is real sea) mixed with its parent's where its weight falls short. `c` holds colour · weight.
+fn push_pull(w: usize, h: usize, c: &mut [[f64; 3]], wt: &mut [f64]) {
+    if w <= 1 && h <= 1 {
+        if wt[0] > 0.0 {
+            c[0] = c[0].map(|v| v / wt[0]);
+            wt[0] = 1.0;
+        }
+        return;
+    }
+    let (pw, ph) = (w.div_ceil(2), h.div_ceil(2));
+    let (mut pc, mut pwt) = (vec![[0.0; 3]; pw * ph], vec![0.0; pw * ph]);
+    for y in 0..h {
+        for x in 0..w {
+            let (i, p) = (y * w + x, (y / 2) * pw + x / 2);
+            for k in 0..3 {
+                pc[p][k] += c[i][k];
+            }
+            pwt[p] += wt[i];
+        }
+    }
+    for p in 0..pw * ph {
+        // A parent of four full cells counts as full: its colour the mean.
+        let f = pwt[p].min(1.0) / pwt[p].max(1e-9);
+        pc[p] = pc[p].map(|v| v * f);
+        pwt[p] = pwt[p].min(1.0);
+    }
+    push_pull(pw, ph, &mut pc, &mut pwt);
+    // The parents bilinear at the cell's centre: a nearest parent would leave squares of 2, 4, 8… cells in the gap.
+    let up = |x: usize, y: usize| {
+        let (u, v) = ((x as f64 + 0.5) / 2.0 - 0.5, (y as f64 + 0.5) / 2.0 - 0.5);
+        let (u0, v0) = (u.floor().max(0.0), v.floor().max(0.0));
+        let (fu, fv) = ((u - u0).clamp(0.0, 1.0), (v - v0).clamp(0.0, 1.0));
+        let (u0, v0) = ((u0 as usize).min(pw - 1), (v0 as usize).min(ph - 1));
+        let (u1, v1) = ((u0 + 1).min(pw - 1), (v0 + 1).min(ph - 1));
+        let g = |a: usize, b: usize| pc[b * pw + a];
+        [0, 1, 2].map(|k| {
+            let top = g(u0, v0)[k] + (g(u1, v0)[k] - g(u0, v0)[k]) * fu;
+            let bottom = g(u0, v1)[k] + (g(u1, v1)[k] - g(u0, v1)[k]) * fu;
+            top + (bottom - top) * fv
+        })
+    };
+    for y in 0..h {
+        for x in 0..w {
+            let i = y * w + x;
+            let own = wt[i].min(1.0);
+            let mean = if wt[i] > 0.0 { c[i].map(|v| v / wt[i]) } else { [0.0; 3] };
+            let parent = if own < 1.0 { up(x, y) } else { [0.0; 3] };
+            for k in 0..3 {
+                c[i][k] = own * mean[k] + (1.0 - own) * parent[k];
+            }
+            wt[i] = 1.0;
+        }
+    }
+}
+
+/// The cells of `full` in 4-connected patches of SEA_GAP_MIN cells or more.
+fn gap_core(w: usize, h: usize, full: impl Fn(usize) -> bool) -> Vec<bool> {
+    let mut seen = vec![false; w * h];
+    let mut core = vec![false; w * h];
+    for start in 0..w * h {
+        if seen[start] || !full(start) {
+            continue;
+        }
+        seen[start] = true;
+        let (mut patch, mut todo) = (vec![start], vec![start]);
+        while let Some(i) = todo.pop() {
+            let (x, y) = (i % w, i / w);
+            let next = [
+                (x > 0).then(|| i - 1),
+                (x + 1 < w).then(|| i + 1),
+                (y > 0).then(|| i - w),
+                (y + 1 < h).then(|| i + w),
+            ];
+            for j in next.into_iter().flatten() {
+                if !seen[j] && full(j) {
+                    seen[j] = true;
+                    patch.push(j);
+                    todo.push(j);
+                }
+            }
+        }
+        if patch.len() >= SEA_GAP_MIN {
+            for i in patch {
+                core[i] = true;
+            }
+        }
+    }
+    core
+}
+
+/// The open sea where WorldCover has no tile (the generated sea colour, `super::SEA`) filled with the sea around it
+/// (modern-iaf/docs/terrain.md §18.6): on a grid of SEA_CELL the real sea's mean colour (sea per the tree's surface
+/// types), pushed into the gap (push-pull), and on each pixel of the gap that colour times the sea's own mottling
+/// (`sea_noise`, as strong as the real sea's around the gap). Levels 5 and 6; a node without the colour is not
+/// written. Nothing read from the sources, nothing fetched.
+fn sea_fill(out: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    use std::sync::Mutex;
+    let t0 = std::time::Instant::now();
+    let f = Frame::new(BOX)?;
+    let surface = iaf_formats::terrain_types::TerrainTypes::parse(&std::fs::read(out.join(SURFACE))?)
+        .map_err(|e| anyhow::anyhow!("{SURFACE}: {e:?}"))?;
+    let (gw, gh) = ((f64::from(f.w) / SEA_CELL) as usize, (f64::from(f.h) / SEA_CELL) as usize);
+    let cell_of = |e: f64, n: f64| {
+        let (x, y) = ((e - f.e0) / SEA_CELL, (f.n1 - n) / SEA_CELL);
+        (x >= 0.0 && y >= 0.0 && (x as usize) < gw && (y as usize) < gh).then(|| y as usize * gw + x as usize)
+    };
+    // Per cell: the real sea's colour sum and pixel count, the generated sea's pixel count; and the luminance ratios'
+    // squares of the real sea next to the gap (its mottling).
+    let grid = Mutex::new((vec![[0.0f64; 3]; gw * gh], vec![0.0f64; gw * gh], vec![0u32; gw * gh]));
+    let nodes: Vec<Key> = written(out, LEVEL)?.into_iter().collect();
+    par(&nodes, threads, cancel, |&k| {
+        let img = image::open(super::colour_path(out, k))?.to_rgb8();
+        let r = f.utm(k);
+        let step = (r[2] - r[0]) / f64::from(NODE_PIXELS);
+        // The node's own window of the grid (NW cells a side).
+        let nw = (super::span(LEVEL) / SEA_CELL) as usize;
+        let (i0, j0) = (((r[0] - f.e0) / SEA_CELL) as usize, ((f.n1 - r[3]) / SEA_CELL) as usize);
+        let (mut c, mut wt, mut gap) = (vec![[0.0; 3]; nw * nw], vec![0.0; nw * nw], vec![0u32; nw * nw]);
+        for (x, y, p) in img.enumerate_pixels() {
+            let (e, n) = (r[0] + (f64::from(x) + 0.5) * step, r[3] - (f64::from(y) + 0.5) * step);
+            if surface.at(e, n) != iaf_formats::terrain_types::SEA {
+                continue;
+            }
+            let i = (y as usize * nw / NODE_PIXELS as usize) * nw + x as usize * nw / NODE_PIXELS as usize;
+            if is_sea_colour(p) {
+                gap[i] += 1;
+            } else {
+                for k in 0..3 {
+                    c[i][k] += f64::from(p.0[k]);
+                }
+                wt[i] += 1.0;
+            }
+        }
+        let mut g = grid.lock().unwrap();
+        for v in 0..nw {
+            for u in 0..nw {
+                let (l, gi) = (v * nw + u, (j0 + v) * gw + i0 + u);
+                if (i0 + u) < gw && (j0 + v) < gh && (wt[l] > 0.0 || gap[l] > 0) {
+                    for k in 0..3 {
+                        g.0[gi][k] += c[l][k];
+                    }
+                    g.1[gi] += wt[l];
+                    g.2[gi] += gap[l];
+                }
+            }
+        }
+        Ok(())
+    })?;
+    let (mut c, mut wt, gap) = grid.into_inner().unwrap();
+    let px_cell = (SEA_CELL / 64.0).powi(2);
+    // The gap: a cell all but full of the colour, in a patch of such cells of SEA_GAP_MIN or more (the real sea is near
+    // the colour in many places, never in a solid patch that large).
+    let core = gap_core(gw, gh, |i| f64::from(gap[i]) >= px_cell * 0.9);
+    if !core.contains(&true) {
+        log!(pr, "sea: no gap in the open sea");
+    }
+    // The real sea's mottling: the spread of its pixels about their cell's mean, in cells beside the gap.
+    let near_gap = |i: usize| {
+        let (x, y) = (i % gw, i / gw);
+        (y.saturating_sub(2)..(y + 3).min(gh)).any(|v| (x.saturating_sub(2)..(x + 3).min(gw)).any(|u| core[v * gw + u]))
+    };
+    let lum = |p: [f64; 3]| 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
+    // Weights: a cell's share of real sea (its pixels at level 6, 16² a cell).
+    for v in wt.iter_mut() {
+        *v /= px_cell;
+    }
+    // The real sea's brightness about its mean over SEA_WIDE cells around (the noise's longest waves), for the cells of
+    // real sea beside a gap.
+    let wide: std::collections::HashMap<usize, f64> = (0..gw * gh)
+        .filter(|&i| wt[i] >= 0.9 && near_gap(i))
+        .map(|i| {
+            let (x, y, r) = (i % gw, i / gw, SEA_WIDE);
+            let (mut s, mut n) = (0.0, 0.0);
+            for v in y.saturating_sub(r)..(y + r + 1).min(gh) {
+                for u in x.saturating_sub(r)..(x + r + 1).min(gw) {
+                    let k = v * gw + u;
+                    if wt[k] >= 0.9 {
+                        s += lum(c[k].map(|v| v / (wt[k] * px_cell)));
+                        n += 1.0;
+                    }
+                }
+            }
+            (i, s / n)
+        })
+        .collect();
+    let spread = Mutex::new((0.0f64, 0.0f64));
+    let gap_nodes: Vec<Key> = nodes
+        .iter()
+        .copied()
+        .filter(|&k| {
+            let r = f.utm(k);
+            let (i0, j0) = (((r[0] - f.e0) / SEA_CELL) as usize, ((f.n1 - r[3]) / SEA_CELL) as usize);
+            let n = (super::span(LEVEL) / SEA_CELL) as usize;
+            (j0..(j0 + n).min(gh)).any(|j| (i0..(i0 + n).min(gw)).any(|i| gap[j * gw + i] > 0))
+        })
+        .collect();
+    par(&gap_nodes, threads, cancel, |&k| {
+        let img = image::open(super::colour_path(out, k))?.to_rgb8();
+        let r = f.utm(k);
+        let step = (r[2] - r[0]) / f64::from(NODE_PIXELS);
+        let (mut s, mut m) = (0.0, 0.0);
+        for (x, y, p) in img.enumerate_pixels() {
+            let (e, n) = (r[0] + (f64::from(x) + 0.5) * step, r[3] - (f64::from(y) + 0.5) * step);
+            let Some(i) = cell_of(e, n) else { continue };
+            let Some(&wm) = wide.get(&i) else { continue };
+            if !is_sea_colour(p) && surface.at(e, n) == iaf_formats::terrain_types::SEA {
+                let q = lum([0, 1, 2].map(|k| f64::from(p.0[k]))) / wm.max(1.0) - 1.0;
+                s += q * q;
+                m += 1.0;
+            }
+        }
+        let mut g = spread.lock().unwrap();
+        g.0 += s;
+        g.1 += m;
+        Ok(())
+    })?;
+    let (s, m) = spread.into_inner().unwrap();
+    // The noise's own spread (sampled), so the fill's mottling is as strong as the real sea's.
+    let noise_sd = {
+        let v: Vec<f64> =
+            (0..4096).map(|i| sea_noise(f64::from(i * 7919 % 100_000) * 37.0, f64::from(i) * 911.0)).collect();
+        (v.iter().map(|x| x * x).sum::<f64>() / v.len() as f64).sqrt()
+    };
+    // At most SEA_SPREAD_MAX (cloud or sun glint in the sea beside the gap would make it more).
+    let gain = if m > 0.0 { (s / m).sqrt().min(SEA_SPREAD_MAX) / noise_sd.max(1e-6) } else { 0.0 };
+    for v in c.iter_mut() {
+        *v = v.map(|x| x / px_cell);
+    }
+    push_pull(gw, gh, &mut c, &mut wt);
+    // Bilinear in the filled grid (cell centres).
+    let at = |e: f64, n: f64| {
+        let (x, y) = ((e - f.e0) / SEA_CELL - 0.5, (f.n1 - n) / SEA_CELL - 0.5);
+        let (x0, y0) = (x.floor().clamp(0.0, (gw - 1) as f64), y.floor().clamp(0.0, (gh - 1) as f64));
+        let (fx, fy) = ((x - x0).clamp(0.0, 1.0), (y - y0).clamp(0.0, 1.0));
+        let (x0, y0) = (x0 as usize, y0 as usize);
+        let (x1, y1) = ((x0 + 1).min(gw - 1), (y0 + 1).min(gh - 1));
+        let g = |x: usize, y: usize| c[y * gw + x];
+        [0, 1, 2].map(|k| {
+            let top = g(x0, y0)[k] + (g(x1, y0)[k] - g(x0, y0)[k]) * fx;
+            let bottom = g(x0, y1)[k] + (g(x1, y1)[k] - g(x0, y1)[k]) * fx;
+            top + (bottom - top) * fy
+        })
+    };
+    // A pixel of the gap: the colour, on the surface's sea, in a cell of the gap or of the ring of cells around it (the
+    // gap's slanted edges cut cells, some only at a corner).
+    let in_gap = |i: usize| {
+        let (x, y) = (i % gw, i / gw);
+        core[i]
+            || gap[i] > 0
+                && (y.saturating_sub(1)..(y + 2).min(gh))
+                    .any(|v| (x.saturating_sub(1)..(x + 2).min(gw)).any(|u| core[v * gw + u]))
+    };
+    // The level-5 children first, then their level-6 parents: the gap is found at level 6, so a run stopped halfway
+    // still finds it there and fills the rest.
+    let fine: Vec<Key> =
+        written(out, LEVEL - 1)?.into_iter().filter(|k| gap_nodes.contains(&(LEVEL, k.1 >> 1, k.2 >> 1))).collect();
+    let changed = std::sync::atomic::AtomicUsize::new(0);
+    let fill = |k: &Key| -> Result<()> {
+        let k = *k;
+        let path = super::colour_path(out, k);
+        let mut img = image::open(&path)?.to_rgb8();
+        let r = f.utm(k);
+        let step = (r[2] - r[0]) / f64::from(NODE_PIXELS);
+        let mut any = false;
+        for (x, y, p) in img.enumerate_pixels_mut() {
+            if !is_sea_colour(p) {
+                continue;
+            }
+            let (e, n) = (r[0] + (f64::from(x) + 0.5) * step, r[3] - (f64::from(y) + 0.5) * step);
+            let Some(i) = cell_of(e, n) else { continue };
+            // A stray pixel of the colour elsewhere stays.
+            if !in_gap(i) || surface.at(e, n) != iaf_formats::terrain_types::SEA {
+                continue;
+            }
+            let base = at(e, n);
+            let t = 1.0 + gain * sea_noise(e, n);
+            p.0 = base.map(|v| (v * t).round().clamp(0.0, 255.0) as u8);
+            any = true;
+        }
+        if any {
+            crate::imagery::save(&img, &path)?;
+            changed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        Ok(())
+    };
+    par(&fine, threads, cancel, fill)?;
+    par(&gap_nodes, threads, cancel, fill)?;
+    let changed = changed.into_inner();
+    let made = serde_json::json!({ "made_from": sea_stamp(), "nodes": changed, "mottling": gain * noise_sd });
+    std::fs::write(out.join(SEA_MADE), made.to_string() + "\n")?;
+    log!(pr, "sea: {changed} colour nodes filled in {}", crate::progress::duration(t0.elapsed()));
+    Ok(())
+}
+
+/// The towns' names east of the theatre for the briefing's map (front-end.md §10), as the theatre's `places.json`
+/// (`sim_scenery::places`); what they were made from beside them.
+pub const PLACES: &str = "places.json";
+pub const PLACES_MADE: &str = "places_made.json";
+/// The names' rules: raised by a change that must make them again (part of `places_stamp`).
+const PLACES_VERSION: u32 = 1;
+
+/// The extracts the names may be read from: the map's own and the theatre's that meet its box.
+fn place_extracts() -> Vec<Download> {
+    let geo = geo_bbox(BOX).unwrap_or([0.0; 4]);
+    [IRAN_OSM, IRAQ_OSM].into_iter().chain(crate::sim_coast::road_downloads(geo)).collect()
+}
+
+/// What the names are made from: their rules and the extracts they may be read from (by hash).
+pub fn places_stamp() -> serde_json::Value {
+    let osm: Vec<&str> = place_extracts().iter().map(|d| d.sha256).collect();
+    serde_json::json!({ "version": PLACES_VERSION, "kinds": crate::sim_scenery::PLACE_KINDS, "osm": osm })
+}
+
+/// The tree's names were made from what [`places_stamp`] says, and from every candidate extract now on disk (one that
+/// arrived since makes them again; one removed since does not).
+pub fn places_built(out: &Path) -> bool {
+    let made = json_at(&out.join(PLACES_MADE));
+    // The tree lies at THEATRE under the assets folder.
+    let assets = out.ancestors().nth(Path::new(THEATRE).components().count()).unwrap_or(out);
+    let src = assets.join("source/roads");
+    let read: Vec<&str> = made["files"].as_array().into_iter().flatten().filter_map(|v| v.as_str()).collect();
+    made["made_from"] == places_stamp()
+        && out.join(PLACES).is_file()
+        && place_extracts().iter().all(|d| read.contains(&d.file) || !thirdparty::file_done(&src, d))
+}
+
+/// The cities, towns and villages of the map's box outside today's theatre's box (whose `places.json` holds those
+/// inside it), from the extracts on disk (the names are optional: nothing is fetched for them; "files" lists those
+/// read). A failure is logged and the step goes on, as the theatre's.
+fn places(assets: &Path, out: &Path, pr: &dyn Progress) -> Result<()> {
+    if let Err(e) = make_places(assets, out, pr) {
+        log!(pr, "places: not written ({e:#})");
+    }
+    Ok(())
+}
+
+fn make_places(assets: &Path, out: &Path, pr: &dyn Progress) -> Result<()> {
+    let src = assets.join("source/roads");
+    let files: Vec<Download> = place_extracts().into_iter().filter(|d| thirdparty::file_done(&src, d)).collect();
+    let pbfs: Vec<PathBuf> = files.iter().map(|d| src.join(d.file)).collect();
+    let path = out.join(PLACES);
+    crate::sim_scenery::places(&pbfs, geo_bbox(BOX)?, &path)?;
+    // The theatre's names are those in its lon / lat box (`sim_scenery`'s `places` over `theatre_geo`).
+    let t = crate::sim_bases::theatre_geo(super::BOX);
+    let list: Vec<serde_json::Value> = serde_json::from_slice::<Vec<serde_json::Value>>(&std::fs::read(&path)?)?
+        .into_iter()
+        .filter(|v| {
+            let g = utm36n_geo(v["x"].as_f64().unwrap_or(0.0), v["y"].as_f64().unwrap_or(0.0));
+            !(g[0] >= t[0] && g[0] <= t[2] && g[1] >= t[1] && g[1] <= t[3])
+        })
+        .collect();
+    std::fs::write(&path, serde_json::to_string(&list)?)?;
+    let made = serde_json::json!({ "made_from": places_stamp(), "count": list.len(),
+        "files": files.iter().map(|d| d.file).collect::<Vec<_>>() });
+    std::fs::write(out.join(PLACES_MADE), made.to_string() + "\n")?;
+    log!(pr, "places: {} towns and villages from {} extracts", list.len(), files.len());
+    Ok(())
+}
+
 /// The briefing map's coarse colour levels above the tree's root (front-end.md §10): listed in this file beside
 /// `meta.json`, which the flight reads and which keeps root level 6.
 pub const OVERVIEW: &str = "overview.json";
@@ -1441,7 +1884,7 @@ const OVERVIEW_ROOT: u32 = 11;
 
 /// What the overview is made from (its "made_from"): its rules. Made again with a new ground.
 pub fn overview_stamp() -> serde_json::Value {
-    serde_json::json!({ "version": OVERVIEW_VERSION, "root": OVERVIEW_ROOT })
+    serde_json::json!({ "version": OVERVIEW_VERSION, "root": OVERVIEW_ROOT, "sea": sea_stamp() })
 }
 
 /// The tree's overview was made from what [`overview_stamp`] says.
@@ -1556,6 +1999,42 @@ mod tests {
         route([46.292, 38.080], [48.515, 34.799]);
     }
 
+    /// A gap in the sea takes the colour around it; the real sea keeps its own.
+    #[test]
+    fn push_pull_fills_the_gap_from_around_it() {
+        let (w, h) = (8, 8);
+        let mut c = vec![[0.0; 3]; w * h];
+        let mut wt = vec![0.0; w * h];
+        for i in 0..w * h {
+            let (x, y) = (i % w, i / w);
+            if !(2..6).contains(&x) || !(2..6).contains(&y) {
+                let col = if x < 4 { [40.0, 60.0, 80.0] } else { [60.0, 80.0, 100.0] };
+                c[i] = col;
+                wt[i] = 1.0;
+            }
+        }
+        push_pull(w, h, &mut c, &mut wt);
+        assert_eq!(c[0], [40.0, 60.0, 80.0], "the real sea");
+        let mid = c[3 * w + 3];
+        assert!(mid.iter().zip([40.0, 60.0, 80.0]).all(|(v, lo)| *v >= lo - 1e-9 && *v <= lo + 20.0 + 1e-9), "{mid:?}");
+        assert!(c[3 * w + 2][0] < c[3 * w + 5][0], "the west of the gap like the west");
+        assert!(sea_noise(1000.0, 2000.0).abs() <= 1.0 && sea_noise(1000.0, 2000.0) == sea_noise(1000.0, 2000.0));
+    }
+
+    /// A solid patch of the colour as large as the gap is kept; a small one (the real sea near the colour) is not.
+    #[test]
+    fn the_gap_is_a_large_patch() {
+        let (w, h) = (40, 40);
+        let full = |i: usize| {
+            let (x, y) = (i % w, i / w);
+            (2..22).contains(&x) && (2..22).contains(&y) || (30..33).contains(&x) && (30..33).contains(&y)
+        };
+        let core = gap_core(w, h, full);
+        assert!(core[10 * w + 10], "the gap");
+        assert!(!core[31 * w + 31], "a small patch");
+        assert_eq!(core.iter().filter(|&&c| c).count(), 400);
+    }
+
     #[test]
     fn the_cells_are_the_plans() {
         let count = |c: u8| CELLS.iter().map(|r| r.bytes().filter(|&b| b == c).count()).sum::<usize>();
@@ -1625,8 +2104,15 @@ mod tests {
         assert!(!built(&dir), "meta.json does not list them yet");
         let meta = serde_json::json!({ "built_from": stamp(), "roads": road_layers() });
         std::fs::write(dir.join("meta.json"), meta.to_string()).unwrap();
-        assert!(main_roads_built(&dir) && !built(&dir), "no overview yet");
+        assert!(main_roads_built(&dir) && !built(&dir), "no sea fill yet");
+        std::fs::write(dir.join(SEA_MADE), serde_json::json!({ "made_from": sea_stamp() }).to_string()).unwrap();
+        assert!(sea_built(&dir) && !built(&dir), "no overview yet");
         std::fs::write(dir.join(OVERVIEW), serde_json::json!({ "made_from": overview_stamp() }).to_string()).unwrap();
+        assert!(overview_built(&dir) && !built(&dir), "no towns' names yet");
+        std::fs::write(dir.join(PLACES), "[]").unwrap();
+        // An empty list of extracts read: built only where none of them is on disk (the test's folder has no sources).
+        let m = serde_json::json!({ "made_from": places_stamp(), "files": [] });
+        std::fs::write(dir.join(PLACES_MADE), m.to_string()).unwrap();
         assert!(built(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }

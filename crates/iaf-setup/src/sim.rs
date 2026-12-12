@@ -188,8 +188,9 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
             // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
             let ground = sim_terrain::iran::ground_built(&tree);
-            // Its buildings too: only the surface types (from its own heights) and the briefing's coarse levels (from
-            // its own colour), a few MB, nothing fetched, and the main roads, from the extracts (kept or fetched again).
+            // Its buildings too: only the surface types (from its own heights), the open sea's fill and the briefing's
+            // coarse levels (from its own colour) and the towns' names (from the extracts on disk), a few MB, nothing
+            // fetched, and the main roads, from the extracts (kept or fetched again).
             let houses = ground && sim_terrain::iran::buildings_built(&tree);
             Optional {
                 id: IRAN,
@@ -793,6 +794,12 @@ mod tests {
         std::fs::write(iran.join(sim_terrain::iran::SURFACE), "").unwrap();
         let made = serde_json::json!({ "made_from": sim_terrain::iran::overview_stamp() });
         std::fs::write(iran.join(sim_terrain::iran::OVERVIEW), made.to_string()).unwrap();
+        let made = serde_json::json!({ "made_from": sim_terrain::iran::sea_stamp() });
+        std::fs::write(iran.join(sim_terrain::iran::SEA_MADE), made.to_string()).unwrap();
+        // No extract on disk here: the names were made from none.
+        std::fs::write(iran.join(sim_terrain::iran::PLACES), "[]").unwrap();
+        let made = serde_json::json!({ "made_from": sim_terrain::iran::places_stamp(), "files": [] });
+        std::fs::write(iran.join(sim_terrain::iran::PLACES_MADE), made.to_string()).unwrap();
         // The flight data built before its code: not adopted.
         let old = std::fs::File::options().write(true).open(dir.join("converted/own/resource/md/bd.ibx")).unwrap();
         old.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(86400)).unwrap();
