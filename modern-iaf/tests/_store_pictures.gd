@@ -3,6 +3,7 @@
 # background, PX_PER_M pixels a metre, into modern-iaf/data/stores/<weapon id>.png:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> --path modern-iaf \
 #     -s ../modern-iaf/tests/_store_pictures.gd
+# IAF_STORES=<id>,<id> renders only those.
 extends "res://../tests/godot/base.gd"
 
 ## The store's weapon id (data/db/weapons) → its model.
@@ -14,6 +15,7 @@ const STORES := {
 	"aim-120": "aim120.glb",
 	"mk-84": "mk84.glb",
 	"gbu-31": "gbu31.glb",
+	"gbu-31v3": "gbu31v3.glb",
 	"mk-82": "mk82.glb",
 	"mk-83": "mk83.glb",
 	"python-5": "pyth5.glb",
@@ -33,7 +35,10 @@ const PX_PER_M := 64.0
 
 
 func run() -> void:
+	var only := OS.get_environment("IAF_STORES").split(",", false)
 	for id in STORES:
+		if not only.is_empty() and not id in only:
+			continue
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		var path := ProjectSettings.globalize_path("res://shared/extra/models/stores/" + STORES[id])
