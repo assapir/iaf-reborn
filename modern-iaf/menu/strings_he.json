@@ -531,6 +531,8 @@
 	"pin_start": "נקודת ההתחלה",
 	"pin_hold": "עצירה לפני %s",
 	"pin_lineup": "המראה · %d°",
+	"zone_arrow": "אזור היירוט של חץ",
+	"zone_davids_sling": "אזור היירוט של קלע דוד",
 	"map_labels": "תוויות",
 	"map_photo": "צילום אוויר",
 	"map_zoom": "זום",

@@ -305,6 +305,12 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 				poly(seg, RED, THIN)
 		if r.has_point(p):
 			track(p, "hostile", null, true, 2.2)
+	# Ours, a raid's interception zone the jet is in (cockpit.raid_zone): its ring as a SAM site's (campaign-plan.md
+	# §16.7).
+	var zone: Dictionary = cockpit.raid_zone if layer < 2 else {}
+	if not zone.is_empty():
+		for seg in _arc_clipped(to_scope(zone.pos, c, mpp), float(zone.r) / mpp, clip):
+			poly(seg, RED, THIN)
 	# The data link's tracks (Modern IAF, ews.gd: the flight's jets with their number, the AWACS's picture by its combat
 	# ID; datalink.rs), under the radar's own.
 	# One symbol per unit: a unit the radar tracks shows as the radar's track (fused; inferred).

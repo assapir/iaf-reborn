@@ -1105,7 +1105,10 @@ Missing:
 category `campaign`) with its `raid` block ([data-formats.md](data-formats.md) §5): the waves of the script
 page as mission data (13: the script's salvo 3c split into 3c and 3d) (items 1–3), the leaker goal with the debrief's count by fate and the logbook entry (item 5),
 the AWACS's calls with the leakers and the south group sent to the element (item 4's calls), and the zones' call and
-graded time (item 6's call). Nothing hits Israel: the last layer brings down what the batteries miss. The drone is
+graded time (item 6's call), and the zones on the maps (10 December 2026, item 6): the briefing map draws every zone
+as a ring with its name, and in flight the zone the jet is in (the one the call names, `iaf_ai::raid` `Raid::zone`)
+shows as a red ring on the moving map (the F-35I's TSD, the F-16s' HSD, as a SAM site's) and by name on the DED's CNI
+page (`ARROW ZONE`). Nothing hits Israel: the last layer brings down what the batteries miss. The drone is
 כטב"ם across the game ([research/radio-terms.md](research/radio-terms.md), the ninth search). The script's four
 internal AIM-120s are two in the bays and two on the inboard wing stations: the unit record gives the AIM-120 only the
 bays' inboard stations. **The scripted Arrow 3 miss** (the script's salvo 3c, its fourth missile) is wave 3d: one Kheibar Shekan aimed
@@ -1114,8 +1117,7 @@ its last 75 s, so Arrow 3 tracks it late, near its 100 km floor. Both Arrow 3s m
 fires at it about 55 km up and brings it down at about 11 km (`crates/iaf-ai/tests/batteries.rs`, which holds the
 beat for a show time 3 s either side). David's Sling is fired at a ballistic missile up to 55 km high so that the
 Stunner meets it under its 15 km ceiling (§15.1); the battery stands 10 km north of Nevatim. **Not
-started:** the zones drawn on the briefing map, the DED and
-the moving map; an AI-led flight's own CAP orbit (the player leads the prologue's flight).
+started:** an AI-led flight's own CAP orbit (the player leads the prologue's flight).
 
 ### 13.4 From the prologue to Epic Fury's day 1
 
@@ -1596,7 +1598,8 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
 6. Effects: more trails, the far flash, the burning debris, the goggles (GDScript, shaders): medium; measured on the
    Iris Xe.
 7. Sounds: small.
-8. The danger: zones on the maps, the AWACS's call, the debris chance: small.
+8. The danger: zones on the maps, the AWACS's call, the debris chance: small. The zones on the maps and the call
+   built (7 and 10 December 2026, §13.3); the debris chance not started.
 
 ### 16.9 The models obtained
 

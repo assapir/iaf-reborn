@@ -86,6 +86,18 @@ impl IafRaid {
         self.raid.tally.passed() as i64
     }
 
+    /// The interception zone the jet is in as of the last step, for the moving map and the DED: {system, pos
+    /// (Vector2, world), r (m), ded (the DED's name)}; {} outside.
+    #[func]
+    fn zone(&self) -> VarDictionary {
+        self.raid.zone().map_or_else(VarDictionary::new, |z| {
+            vdict! {
+                "system" => z.system.as_str(), "pos" => Vector2::new(z.centre.x as f32, z.centre.y as f32),
+                "r" => z.radius, "ded" => z.ded(),
+            }
+        })
+    }
+
     /// Whether the flow has ended (its `end`, or end_now).
     #[func]
     fn ended(&self) -> bool {

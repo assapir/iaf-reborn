@@ -64,7 +64,7 @@ place of its value; ENTR enters them and moves to the next field; a wrong entry 
 
 | page | how | shows / sets |
 |---|---|---|
-| CNI | RTN | UHF frequency (or BACKUP), the steerpoint (↕ steps it), VHF preset, time of day, the hack clock while it runs, the transponder's modes on (`M1 3 C`, `I` during IDENT; [ews.md](ews.md) §8), the TACAN channel |
+| CNI | RTN | UHF frequency (or BACKUP), the steerpoint (↕ steps it), in a raid's interception zone its name on line 2 (`ARROW ZONE`, `SLING ZONE`; ours, inferred; [campaign-plan.md](campaign-plan.md) §16.7), VHF preset, time of day, the hack clock while it runs, the transponder's modes on (`M1 3 C`, `I` during IDENT; [ews.md](ews.md) §8), the TACAN channel |
 | T-ILS | 1 | TACAN mode (REC / T/R / A/A TR, SEQ), channel (1–126) and band (X / Y), the ILS frequency (108.10–111.95) and course, CMD STRG, the station's name, bearing and range |
 | ALOW | 2 | CARA ALOW (the HUD's `AL`, the "ALTITUDE" voice), MSL FLOOR; the TF line as the page has it (TF is parked, G12) |
 | STPT | 4 | the steerpoint's number (typed or ↕), latitude, longitude, elevation, TOS; SEQ: AUTO / MAN |

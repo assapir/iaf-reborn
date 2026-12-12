@@ -113,6 +113,13 @@ func run() -> void:
 	check(await _until(func(): return _said("RAID_BALLISTIC_OVER"), 120.0), "the ballistic launches over")
 	check(await _until(func(): return _said("RAID_CLEAN_RTB"), 10.0), "picture clean, return to base")
 	check(_said("RAID_ZONE"), "the zone call")
+	# The zone the jet is in: the moving map's ring and the DED's CNI line (campaign-plan.md §16.7).
+	var zone: Dictionary = tv.cockpit.raid_zone
+	check(
+		zone.get("system") == "arrow" and is_equal_approx(float(zone.get("r", 0.0)), 30000.0), "the zone (%s)" % [zone]
+	)
+	var ded: PackedStringArray = tv.cockpit.ufc.lines(tv.cockpit.ufc_nav()) if tv.cockpit.ufc != null else []
+	check(ded.size() == 5 and ded[1].strip_edges() == "ARROW ZONE", "the DED names the zone (%s)" % [ded])
 	check(raid.flow.passed() >= 1, "the leaker passed the sector (%d)" % raid.flow.passed())
 	# The end: the sortie logged, the flight back at the front end, the prologue flown and its debrief open.
 	s.campaign_flight = {"id": "epic_fury", "what": "prologue"}

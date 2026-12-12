@@ -529,6 +529,8 @@
 	"pin_start": "Start",
 	"pin_hold": "Stop short of %s",
 	"pin_lineup": "Take-off · %d°",
+	"zone_arrow": "Arrow's interception zone",
+	"zone_davids_sling": "David's Sling's interception zone",
 	"map_labels": "Labels",
 	"map_photo": "Photo",
 	"map_zoom": "Zoom",

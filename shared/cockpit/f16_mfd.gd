@@ -766,6 +766,12 @@ func hsd() -> void:
 				poly(seg, col, THIN)
 		if Geometry2D.is_point_in_polygon(p, clip):
 			box(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), col, THIN)
+	# Ours, a raid's interception zone the jet is in (cockpit.raid_zone): its ring as a preplanned threat's with the
+	# jet inside (campaign-plan.md §16.7).
+	var zone: Dictionary = cockpit.raid_zone if show[1] else {}
+	if not zone.is_empty():
+		for seg in _arc_clipped(xf * (zone.pos as Vector2), float(zone.r) / mpp * k, clip):
+			poly(seg, c("inside"), THIN)
 	if modern and show[4]:
 		_bullseye(xf, clip)
 	if modern and (cockpit.soi == m.index or bool(v.cursor_set)):

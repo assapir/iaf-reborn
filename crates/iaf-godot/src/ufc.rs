@@ -85,6 +85,7 @@ fn nav_of(d: &VarDictionary) -> Nav {
         tgp_at: at("tgp_at"),
         hud_at: at("hud_at"),
         ews: ews_of(d),
+        zone: get::<GString>(d, "zone").map(|z| z.to_string()).filter(|z| !z.is_empty()),
     }
 }
 

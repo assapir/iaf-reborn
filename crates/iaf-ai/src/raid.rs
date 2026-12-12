@@ -117,6 +117,17 @@ pub struct Zone {
     pub to_s: f64,
 }
 
+impl Zone {
+    /// The DED's name for the zone the jet is in (24 characters a line; ours, inferred).
+    pub fn ded(&self) -> &'static str {
+        match self.system.as_str() {
+            "arrow" => "ARROW ZONE",
+            "davids_sling" => "SLING ZONE",
+            _ => "IN ZONE",
+        }
+    }
+}
+
 /// The mission's flow as data.
 #[derive(Clone, Debug, Default)]
 pub struct Plan {
@@ -653,6 +664,11 @@ impl Raid {
         }
     }
 
+    /// The interception zone the jet is in as of the last step (the one its call names), None outside.
+    pub fn zone(&self) -> Option<&Zone> {
+        self.zone_in.map(|i| &self.plan.zones[i])
+    }
+
     /// The mission's scripted end from outside (a test, the host's own end): the same resolution.
     pub fn end_now(&mut self) {
         if !self.ended {
@@ -841,6 +857,7 @@ mod tests {
         // Into the Arrow zone on the way home: the call, the time counted.
         let a = r.step(&facts(1240.0, Vec3::new(-45.0 * KM, 0.0, 4000.0), vec![]));
         assert!(says(&a, "RAID_ZONE"));
+        assert_eq!(r.zone().map(Zone::ded), Some("ARROW ZONE"), "the maps' and the DED's zone");
         r.step(&facts(1250.0, Vec3::new(-48.0 * KM, 0.0, 4000.0), vec![]));
         assert!((r.tally.zone_s - 10.0).abs() < 1e-9, "{}", r.tally.zone_s);
         // Landed and stopped: the end after STOP_S.

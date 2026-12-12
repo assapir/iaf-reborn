@@ -1111,6 +1111,9 @@ draws:
   The roads, the towns and the TSD map's polygons come for the view (`IafBriefing.layers`, `briefing::layers`): for a
   box half a view larger on every side, asked again when the view leaves that box, or its scale changes
   twofold (Rust keeps `roads/main.bin` and `places.json` read once a process);
+- a raid's interception zones (the prologue; IafBriefing's `zones`, from the mission's `raid.zones`): each a ring to
+  scale over a faint fill in the warning red, as the Campaign screen's sites' reach, with its name on a plate at the
+  ring's north ("Arrow's interception zone", "אזור היירוט של חץ"; campaign-plan.md §16.7);
 - the whole airbase as filled shapes: the aprons and the shelters' pads, the taxiways and the stopways at their
   widths, the runways at their widths; zoomed in (from 0.15 px a metre) their dashed centrelines, the parking spots
   and the runways' designators at their ends;

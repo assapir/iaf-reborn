@@ -90,6 +90,8 @@ pub struct Briefing {
     pub theatre: Option<[f64; 4]>,
     /// The mission's other flights (`flights::flights`, Kidon 2..): their callsign and route from their start.
     pub flights: Vec<(&'static str, Vec<[f64; 2]>)>,
+    /// A raid's interception zones (`raid.zones`): the system, the centre (the map's metres) and the radius (m).
+    pub zones: Vec<(String, [f64; 2], f64)>,
 }
 
 impl Briefing {
@@ -116,6 +118,9 @@ impl Briefing {
             "focus": self.focus.map(round),
             "theatre": self.theatre.map(|t| t.map(round)),
             "flights": self.flights.iter().map(|(c, l)| json!({"callsign": c, "pts": flat(l)})).collect::<Vec<_>>(),
+            "zones": self.zones.iter()
+                .map(|(s, at, r)| json!({"system": s, "at": flat(&[*at]), "r": round(*r)}))
+                .collect::<Vec<_>>(),
         });
         if let (Some(v), Value::Object(l)) = (v.as_object_mut(), self.layers.to_json()) {
             v.extend(l);
@@ -211,7 +216,13 @@ pub fn briefing(
     });
     let half = |a: f64, b: f64| ((b - a) / 2.0 + FOCUS_MARGIN_M).max(FOCUS_MIN_M / 2.0);
     let (fc, fh) = ([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0], [half(lo[0], hi[0]), half(lo[1], hi[1])]);
+    let mut zones = vec![];
+    for z in mission["raid"]["zones"].as_array().into_iter().flatten() {
+        let r = z["r_m"].as_f64().context("raid.zones: \"r_m\" must be a number")?;
+        zones.push((z["system"].as_str().unwrap_or("").to_string(), local(place(z, "raid.zones")?), r));
+    }
     Ok(Briefing {
+        zones,
         pins: pins.collect(),
         flights: others.into_iter().map(|(c, l)| (c, l.into_iter().map(local).collect())).collect(),
         focus: [fc[0] - fh[0], fc[1] - fh[1], fc[0] + fh[0], fc[1] + fh[1]],
@@ -945,6 +956,19 @@ mod tests {
         assert_eq!(v["route"].as_array().unwrap().len(), 4);
         assert_eq!(v["heading"].as_f64().unwrap(), hdg.round());
         assert!(b.flights.is_empty() && v["flights"] == json!([]), "one flight: the player's, drawn as the route");
+    }
+
+    #[test]
+    fn a_raid_map_has_its_interception_zones() {
+        let bases = sim_bases::load(&data().join("airbases")).unwrap();
+        let b = briefing(&mission("great_drone_night"), &bases, &map(), 1.6, None, &places()).unwrap();
+        let nevatim = sim_bases::utm36n(35.0123, 31.2083);
+        let at = [nevatim[0] - b.extent[0], b.extent[3] - nevatim[1]];
+        let systems: Vec<&str> = b.zones.iter().map(|z| z.0.as_str()).collect();
+        assert_eq!(systems, ["davids_sling", "arrow"]);
+        assert!(b.zones.iter().all(|z| (z.1[0] - at[0]).hypot(z.1[1] - at[1]) < 1.0), "{:?}", b.zones);
+        assert_eq!(b.zones.iter().map(|z| z.2).collect::<Vec<_>>(), [20_000.0, 40_000.0]);
+        assert!(briefing(&mission("ramon_takeoff"), &bases, &map(), 0.6, None, &places()).unwrap().zones.is_empty());
     }
 
     /// The runway in use turned into the mission's wind (Base::in_use, the tower's rule): Ramon's 25R in a wind from

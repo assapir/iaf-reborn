@@ -333,6 +333,8 @@ pub struct Nav {
     pub hud_at: Option<[f64; 3]>,
     /// The modern F-16s' EW and identification (None: no EWS page).
     pub ews: Option<EwsView>,
+    /// The interception zone the jet is in (a raid's, `iaf_ai::raid::Zone::ded`), shown on the CNI page.
+    pub zone: Option<String>,
 }
 
 impl Nav {
@@ -668,7 +670,7 @@ impl Ufc {
                 let hack = self.hack(nav.tod_s);
                 [
                     format!("{uhf:<13}STPT {ARROW}{no:>3}"),
-                    String::new(),
+                    nav.zone.as_ref().map_or_else(String::new, |z| format!("{z:>24}")),
                     format!("VHF  {:<8}{:>11}", self.vhf.preset, hms(nav.tod_s)),
                     if hack > 0.0 { format!("{:>24}", format!("HACK {}", hms(hack))) } else { String::new() },
                     format!(
@@ -1437,6 +1439,10 @@ mod tests {
         assert!(l[0].starts_with("UHF  305.00") && l[0].trim_end().ends_with("STPT \u{2195}  1"), "{l:?}");
         assert!(l[2].ends_with("09:00:00"), "{l:?}");
         assert!(l[4].trim_end().ends_with("T 75X"), "{l:?}");
+        assert!(l[1].trim().is_empty(), "{l:?}");
+        // In a raid's interception zone: its name on line 2, at the inline end as HACK below it.
+        let l = Ufc::default().lines(&Nav { zone: Some("ARROW ZONE".into()), ..nav() });
+        assert_eq!(l[1].trim_start(), "ARROW ZONE", "{l:?}");
     }
 
     #[test]

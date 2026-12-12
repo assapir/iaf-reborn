@@ -59,11 +59,15 @@ func _process(_delta: float) -> void:
 		_placed = true
 		_place()
 	var now: float = host.runtime.now
+	if flow != null and flow.ended() and host.get("cockpit") != null:
+		host.cockpit.raid_zone = {}
 	if now < _next or flow == null or flow.ended():
 		return
 	_next = now + TICK_S
 	for a in flow.step(_facts(now)):
 		_do(a)
+	if host.get("cockpit") != null:
+		host.cockpit.raid_zone = flow.zone()  # the moving map's ring and the DED's line (campaign-plan.md §16.7)
 
 
 ## The batteries, the Eitam and the flow, once.

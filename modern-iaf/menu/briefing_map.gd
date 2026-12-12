@@ -54,6 +54,8 @@ var base_label := ""
 var runway_label := ""
 ## The pins' names by place ("start", "hold", "lineup").
 var pin_names := {}
+## A raid's interception zones' names by system ("arrow", "davids_sling").
+var zone_names := {}
 var km := "km"
 var metres := "m"
 ## The towns' names in Hebrew.
@@ -480,6 +482,7 @@ func _draw() -> void:
 	else:
 		_draw_fills(xf)
 	_draw_roads(xf)
+	_draw_zones(xf)
 	_draw_base(xf, k)
 	var taxi := _points(data.get("taxi", []), xf)
 	var route := _points(data.get("route", []), xf)
@@ -523,6 +526,10 @@ func _draw() -> void:
 			var pts := _points(flights[i].pts, xf)
 			if not pts.is_empty():
 				_tag(font, RadioScript.callsign_text(str(flights[i].callsign)), pts[0] + Vector2(20, -12), 19, taken)
+	if show_labels:
+		for z in data.get("zones", []):
+			var top: Vector2 = xf * (Vector2(z.at[0], z.at[1]) - Vector2(0, float(z.r)))
+			_tag(font, str(zone_names.get(z.system, "")), top + Vector2(-40, -10), 19, taken)
 	if show_labels:
 		_draw_places(font, xf, taken)
 	track_labels.call()
@@ -826,6 +833,16 @@ func _draw_flights(xf: Transform2D) -> void:
 			_arrow(pts[pts.size() - 2], pts[pts.size() - 1], c)
 			for p in pts.slice(1):
 				draw_circle(p, 7.0, c, false, 2.5, true)
+
+
+## A raid's interception zones (IafBriefing's `zones`, campaign-plan.md §16.7): each a ring to scale with a faint
+## fill, as the campaign map's sites' reach (campaign_page.gd).
+func _draw_zones(xf: Transform2D) -> void:
+	for z in data.get("zones", []):
+		var c: Vector2 = xf * Vector2(z.at[0], z.at[1])
+		var r := float(z.r) * xf.get_scale().x
+		draw_circle(c, r, Color(Look.WARN, 0.10))
+		draw_arc(c, r, 0, TAU, 96, Look.WARN, 2.5, true)
 
 
 func _arrow(a: Vector2, b: Vector2, c := ROUTE) -> void:

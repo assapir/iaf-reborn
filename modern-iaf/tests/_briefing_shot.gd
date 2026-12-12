@@ -9,7 +9,8 @@
 # about 100 km north of Ramon, at 2× and 24× the mission's area) and, per jet, startup_<jet>_<lang>.png (its start-up,
 # the explanation scrolled), briefing_two_flights[_kidon2]_<lang>.png (the two-flight sample
 # modern-iaf/tests/data/two_flights.json, Kidon 1 then Kidon 2 picked), at SHOT_SIZE (1920x1080 by default; the front
-# end in a viewport of that size, its 1920 × 1080 canvas stretched to it as the window's is).
+# end in a viewport of that size, its 1920 × 1080 canvas stretched to it as the window's is). SHOT_ONLY=prologue: only
+# the prologue's (`_prologue`).
 extends "res://../tests/godot/base.gd"
 
 
@@ -36,6 +37,9 @@ func run() -> void:
 	for lang in ["en", "he"]:
 		s.language = lang
 		s.pilot_name = "נועה גולן" if lang == "he" else "Noa Golan"
+		if OS.get_environment("SHOT_ONLY") == "prologue":
+			await _prologue(fe, save, lang)
+			continue
 		for jet in ["f16i", "f16d", "f35i"]:
 			s.sim_jet = jet
 			for i in 2:
@@ -78,6 +82,25 @@ func run() -> void:
 		fe.show_page("section")  # the section's own list again
 	s.language = "en"
 	s.pilot_name = ""
+
+
+## SHOT_ONLY=prologue: the prologue's briefing (its interception zones, campaign-plan.md §16.7) as it opens, then at
+## the mission's area (briefing_prologue[_area]_<lang>.png).
+func _prologue(fe: Control, save: Callable, lang: String) -> void:
+	var m: Dictionary = settings().load_json("res://data/missions/great_drone_night.json")
+	m["_file"] = "res://data/missions/great_drone_night.json"
+	settings().sim_jet = "f35i"
+	fe.missions = [m]
+	fe.mission_i = 0
+	fe.show_page("mission")
+	await frames(12)
+	var map: Control = fe.find_child("PageMap", true, false)
+	await _settled(map)
+	save.call("briefing_prologue_%s" % lang)
+	map.reset_view()
+	await _settled(map)
+	save.call("briefing_prologue_area_%s" % lang)
+	fe.show_page("section")
 
 
 func _key(k: Key) -> InputEventKey:

@@ -125,7 +125,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   kills by type and by whom, the ballistic missiles by layer, the flight landed, the time in a zone) is logged in the
   pilot log, the prologue counts as flown and day 1 is next; a quit from the pause menu is not flown. A raid needs an
   air-to-air store aboard (the one load rule). The drone is כטב"ם across the game. `test_prologue.gd`; Rust tests in
-  `raid.rs` (both crates) and `batteries.rs`. Open: the zones on the maps, an AI-led flight's own CAP orbit.
+  `raid.rs` (both crates) and `batteries.rs`. The zones on the maps (2026-12-10, campaign-plan.md §16.7): the
+  briefing map draws each with its name; in flight the zone the jet is in is a red ring on the moving map and its
+  name on the DED's CNI page. Open: an AI-led flight's own CAP orbit.
 - **Ballistic missiles and Israel's batteries (2026-12-07, the user, 6 Dec: "there is a great value in seen the
   missles fly in both ways"; [campaign-plan.md](campaign-plan.md) §16.4; [../../docs/ai.md](../../docs/ai.md)
   §27):** an Emad, Ghadr-1 or Kheibar Shekan comes down its arc from some 230 km up onto its aim point

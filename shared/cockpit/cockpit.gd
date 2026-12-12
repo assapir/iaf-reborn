@@ -113,6 +113,9 @@ var current_waypoint := 0
 var map_clip: RefCounted = ClassDB.instantiate("IafMapClip")
 ## The TSD's SAM sites (state+0x1148, FUN_00446270): [{pos (world X / Y), r (ring radius, m)}].
 var sam_sites: Array = []
+## Ours, a raid's interception zone the jet is in (IafRaid.zone, set by Modern IAF's raid.gd): {system, pos (world X /
+## Y), r (m), ded (the DED's name)}; {} outside one. The moving maps ring it, the DED's CNI page names it.
+var raid_zone := {}
 var mfds: Array = []
 ## Ours, the F-16's modern MFDs (Settings.modern_mfds; docs/mfd.md §9 "Modern MFDs"): the sensor of interest, -1 the
 ## HUD, else the MFD's index (0 left, 1 right); it starts on the left MFD, the FCR's (inferred).
@@ -541,6 +544,8 @@ func ufc_nav() -> Dictionary:
 	if mark_points.is_valid():
 		nav.merge(mark_points.call())
 	nav.ews = ews.get("ded", {})  # the modern F-16s' EW pages (ews.gd)
+	if not raid_zone.is_empty():
+		nav.zone = raid_zone.ded
 	return nav
 
 

@@ -82,6 +82,7 @@ static func _map(fe: Control, m: Dictionary) -> Control:
 		"hold": fe.s("pin_hold") % rwy,
 		"lineup": (fe.s("pin_lineup") % roundi(float(heading))) if heading != null else fe.s("pin_start"),
 	}
+	map.zone_names = {"arrow": fe.s("zone_arrow"), "davids_sling": fe.s("zone_davids_sling")}
 	map.source = func(a: float) -> Dictionary: return fe.briefing_map(m, a)
 	map.layers_source = func(v: PackedFloat64Array, o: PackedFloat64Array, k: float) -> Dictionary:
 		return fe.briefing_layers(m, v, o, k)
