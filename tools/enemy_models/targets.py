@@ -15,8 +15,9 @@
 #   (walls with windows or corrugated sheet, roofs, metal fittings, a chain-link fence); their heights, roofs' shapes,
 #   windows, vents and fences are inferred (satellite imagery looked at only).
 #
-# Front along -Z (glTF), on the ground at the footprint's middle. Blender's frame here: x right, y forward, z up,
-# metres. Run once by hand, then committed (it reads assets/, which the repository does not hold):
+# Front along -Z (glTF), on the ground at the footprint's middle (the shelter's own, ORIGIN). Blender's frame here:
+# x right, y forward, z up, metres. Run once by hand, then committed (it reads assets/, which the repository does
+# not hold):
 #
 #   blender -b --factory-startup -P tools/enemy_models/targets.py -- shared/extra/models [name ...]
 import math
@@ -1344,10 +1345,91 @@ def qods_plant():
     return [kit.obj("qods_plant")]
 
 
+# A hardened aircraft shelter as the 8th Tactical Air Base's at Isfahan (Vantor, 22 February and 9 March 2026, as
+# published by The War Zone; looked at only): a row of barrel vaults of bare concrete, a flat headwall with the doors
+# at one end, the other end rounded. Its footprint OpenStreetMap's (ways 1198397958-61, "Military Hangar": 19.5 x
+# 34.6 m, 21.3 m apart); its height 7.5 m (inferred: a TAB-VEE's 8.5 m over 22 m).
+HAS_SPAN, HAS_RISE, HAS_VAULT, HAS_DOME = 19.5, 7.5, 28.6, 5.0
+HAS_DOOR = (16.0, 6.0)  # the doors' opening: width, height (inferred: a swept F-14, 11.65 m, fits it)
+
+
+def has_sources():
+    paint("has_concrete", (0.60, 0.59, 0.56), "Concrete034", 0.5, 3.0, 0.6, 0.85)
+    paint("has_pad", (0.27, 0.27, 0.26), "Concrete034", 0.4, 4.0, 0.4, 0.9)
+    # a door leaf: 10.2 x 7 m of steel plate, its panels' seams, two stiffening ribs, the bottom rail and wheels' boxes
+    cv = Canvas(HAS_DOOR[0] / 2, HAS_DOOR[1], 48, (0.52, 0.54, 0.50), "Metal016", 0.3, 1.5, 0.5)
+    for k in range(1, 6):
+        x = k * HAS_DOOR[0] / 12
+        cv.rect(x - 0.02, 0, x + 0.02, HAS_DOOR[1], mul=0.6, dh=-1.0)
+    for z in (2.3, 4.7):
+        cv.rect(0, z, HAS_DOOR[0] / 2, z + 0.18, mul=1.12, dh=1.5)
+        cv.rect(0, z - 0.05, HAS_DOOR[0] / 2, z, mul=0.6, dh=-0.5)
+    cv.rect(0, 0, HAS_DOOR[0] / 2, 0.45, mul=0.55, dh=0.5)
+    cv.seam(0.02, 0.02, HAS_DOOR[0] / 2 - 0.02, HAS_DOOR[1] - 0.02, 0.05)
+    decal("has_door", cv, 2.0, 0.6)
+
+
+def _arch(i, n, s=1.0):
+    """The vault's section point i of n (0 the right foot, n the left), scaled s about its middle."""
+    a = math.pi * i / n
+    return HAS_SPAN / 2 * math.cos(a) * s, HAS_RISE * math.sin(a) * s
+
+
+def hardened_shelter():
+    """A hardened aircraft shelter as Isfahan's (struck in March 2026): a concrete barrel vault with its rounded back,
+    the flat headwall with two sliding steel doors under their guide beam, on a dark concrete pad."""
+    common_sources()
+    has_sources()
+    kit = Kit()
+    n = 20
+    # the vault, front (+y, the doors) to back; its feet 1 m into the ground for a slope
+    for i in range(n):
+        (x0, z0), (x1, z1) = _arch(i, n), _arch(i + 1, n)
+        kit.face([(x1, 0.0, z1), (x1, -HAS_VAULT, z1), (x0, -HAS_VAULT, z0), (x0, 0.0, z0)], "has_concrete")
+    for x in (HAS_SPAN / 2, -HAS_SPAN / 2):
+        pts = [(x, 0.0, 0.0), (x, -HAS_VAULT, 0.0), (x, -HAS_VAULT, -1.0), (x, 0.0, -1.0)]
+        kit.face(pts[::-1] if x < 0 else pts, "has_concrete")
+    # the back: a quarter of an ellipsoid
+    m = 4
+    for j in range(m):
+        p0, p1 = math.pi / 2 * j / m, math.pi / 2 * (j + 1) / m
+        y0, y1 = -HAS_VAULT - HAS_DOME * math.sin(p0), -HAS_VAULT - HAS_DOME * math.sin(p1)
+        c0, c1 = math.cos(p0), math.cos(p1)
+        for i in range(n):
+            (ax, az), (bx, bz) = _arch(i, n), _arch(i + 1, n)
+            q = [(bx * c0, y0, bz * c0), (bx * c1, y1, bz * c1), (ax * c1, y1, az * c1), (ax * c0, y0, az * c0)]
+            if j == m - 1:
+                q = q[:2] + q[3:]  # the apex
+            kit.face(q, "has_concrete")
+    # the headwall: a flat wall 1 m thick, as wide as the vault and a little higher
+    kit.box((-HAS_SPAN / 2, 0.0, -1.0), (HAS_SPAN / 2, 1.0, HAS_RISE + 0.4), "has_concrete", 0.05)
+    # the doors in front of it, each 10.2 m wide, under their guide beam; the rails across the front
+    dw, dh = HAS_DOOR
+    for k in (-1, 1):
+        x0, x1 = sorted((k * 0.02, k * dw / 2))
+        kit.box((x0, 1.0, 0.0), (x1, 1.5, dh), "has_concrete", sides={"+y": "has_door"})
+    kit.box((-dw / 2 - 0.6, 1.0, dh), (dw / 2 + 0.6, 1.9, dh + 0.7), "has_concrete", 0.05, skip=("-y",))
+    for x in (-dw / 2 - 0.4, dw / 2 + 0.4):
+        kit.box((x - 0.4, 1.0, 0.0), (x + 0.4, 1.9, dh), "has_concrete", 0.05, skip=("-y",))
+    for y in (1.15, 1.35):
+        kit.box((-HAS_SPAN / 2, y - 0.05, 0.6), (HAS_SPAN / 2, y + 0.05, 0.65), "steel")
+    # vents on the crown (the light spots on the imagery; inferred)
+    for y in (-8.0, -20.0):
+        kit.box((-0.6, y - 0.6, HAS_RISE - 0.1), (0.6, y + 0.6, HAS_RISE + 0.6), "has_concrete", 0.05, skip=("-z",))
+    # the pad: dark concrete under it and 24 m in front (the imagery's strip), 0.6 m up (above a gentle slope: the terrain under it is not flattened) with a 2 m skirt
+    lo, hi = (-10.65, -HAS_VAULT - HAS_DOME - 4.0), (10.65, 25.0)  # 21.3 m wide: the row's pads make one strip
+    kit.box((lo[0], lo[1], -2.0), (hi[0], hi[1], 0.6), "has_pad", skip=("-z",))
+    return [kit.obj("hardened_shelter")]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
 MODELS = {"emad_tel": emad_tel, "matla_ul_fajr": matla_ul_fajr, "thar_allah_hq": thar_allah_hq,
-          "qods_plant": qods_plant}
+          "qods_plant": qods_plant, "hardened_shelter": hardened_shelter}
+
+# A model's own origin (Blender x, y) where its place is: the shelter's middle (OpenStreetMap's outline's centre), not
+# its pad's, which reaches 24 m in front of the doors
+ORIGIN = {"hardened_shelter": (0.0, (1.0 - HAS_VAULT - HAS_DOME) / 2)}
 
 LICENCE = """Model Information:
 * title:	%s
@@ -1378,6 +1460,10 @@ EXTRA = {
                    "\n* outlines:\tOpenStreetMap ways in way 1416759582, (c) OpenStreetMap contributors",
                    "CorrugatedSteel005, Concrete034, Metal016, Rubber004",
                    "; the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)"),
+    "hardened_shelter": ("Hardened aircraft shelter (as Isfahan's)",
+                         "\n* outline:\tOpenStreetMap ways 1198397958-61, (c) OpenStreetMap contributors",
+                         "Concrete034, Metal016, Rubber004",
+                         "; the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)"),
 }
 
 
@@ -1411,9 +1497,9 @@ def export(name, out_root):
     SRC.clear()
     _acg.clear()
     objs = MODELS[name]()
-    # the middle of the footprint on the origin
+    # the middle of the footprint on the origin (a model in ORIGIN: its own point there)
     ws = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
-    mid = [(max(w[i] for w in ws) + min(w[i] for w in ws)) / 2 for i in range(2)]
+    mid = ORIGIN.get(name) or [(max(w[i] for w in ws) + min(w[i] for w in ws)) / 2 for i in range(2)]
     for o in objs:
         o.data.transform(Matrix.Translation((-mid[0], -mid[1], 0)))
     for o in list(bpy.context.scene.objects):

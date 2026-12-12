@@ -5,8 +5,8 @@
   "label": "Aircraft shelter",
   "class": "vehicle",
   "type": -1,
-  "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
-  "scale": 0.35,
+  "model": "res://shared/extra/models/hardened_shelter/hardened_shelter.glb",
+  "scale": 1.0,
   "radius_m": 9.75,
   "strength": 24000,
   "hardness_m": 1.0,
@@ -14,7 +14,7 @@
   "pylons": {},
   "sources": {
     "type": "inferred",
-    "scale": "inferred",
+    "scale": "osm-isfahan",
     "radius_m": "osm-isfahan",
     "strength": "inferred",
     "hardness_m": "wp-has, gwaps-has, inferred"
@@ -22,8 +22,8 @@
   "notes": {
     "": "A fixed campaign target: an Iranian airbase's hardened aircraft shelter, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`, its places in the record's `places`). Class \"vehicle\" (6), no brain, no weapon. Hard by `hardness_m`: only a penetrator that goes through bursts inside (campaign-plan.md §9.4 item 5).",
     "type": "-1: no type code, as the original's static objects",
-    "model": "a stand-in until the shelter's own model (campaign-plan.md §16.10) is approved: the command post's model at `scale`",
-    "scale": "0.35 of the command post's 69 x 79 m: 24 x 28 m, a shelter's footprint",
+    "model": "our own (tools/enemy_models/targets.py hardened_shelter): Isfahan's shelter, its doors toward the place's heading, on its dark concrete pad (campaign-plan.md §16.10)",
+    "scale": "1: the model is built at OpenStreetMap's 19.5 x 34.6 m",
     "radius_m": "half the shelter's width, as the MiG-29's half span: OpenStreetMap's outlines of Isfahan's row are 19.5 x 34.6 m each (osm-isfahan; the shelter's model, campaign-plan.md §16.10). The blast rule measures each map axis on its own (iaf-ai damage.rs blast), so the record's box is 19.5 m square: wider would reach the next shelter of a row",
     "strength": "our damage scale (data-formats.md §6), with the hardness rule (iaf_ai::damage::hard_share): a penetrator on the shelter (within its record's 19.5 m box, its width: iaf_ai::damage::hard_share) bursts inside at 2 x its power, so one BLU-109 (12,500) destroys it at Expert and puts it out (0.8 of its strength, \"hit\", counts as down) at every skill, as one GBU-28 (14,300); any other burst counts a quarter of its power, so a 2,000 lb bomb's 21,450 on the shelter only damages it (0.22 at Expert) and four to five such hits put it out (all inferred; one 2,000 lb penetrator a shelter: wp-has, gwaps-has)",
     "hardness_m": "its protection in metres of reinforced concrete, which a weapon's penetration_m must reach to burst inside (modern_weapons.gd: the BLU-109 1.22 m, the GBU-28 6.7 m; the Mk 84 family none). 1.0 m inferred: NATO's shelters were built for a direct hit by a 500 lb bomb and a near miss by a 1,000 lb+ one, Iraq's to a higher standard (wp-has); Iraq's had an outer \"blaster slab\" over a soil layer over the roof, where most 2,000 lb guided bombs burst, often enough to make the shelter unusable (gwaps-has); the Iranian shelters' roofs are open"

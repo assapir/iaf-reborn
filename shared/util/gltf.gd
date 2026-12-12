@@ -407,6 +407,7 @@ const UNITS := {
 	"MATLA-UL-FAJR": "res://shared/extra/models/matla_ul_fajr/matla_ul_fajr.glb",
 	"THAR-ALLAH HQ": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
 	"QODS PLANT": "res://shared/extra/models/qods_plant/qods_plant.glb",
+	"HARDENED SHELTER": "res://shared/extra/models/hardened_shelter/hardened_shelter.glb",
 }
 
 

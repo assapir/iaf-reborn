@@ -16,8 +16,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   strikes them after the launchers and command, a SEAD flight first where the area's air defences stand; the results
   count them as any target. The unit record `target_shelter` (41) is hardened (`hardness_m`, §9.4 item 5): one
   penetrator on it (the GBU-31(V)3, the GBU-28) puts it out, a GBU-31 or Mk 84 takes four to five hits; a strike on the
-  airbases carries two GBU-31(V)3 (the Sufa, the Adir). Drawn with the command
-  post's model at 0.35 until the shelter's own model is approved. Checked by `crates/iaf-campaign/tests/campaign.rs`
+  airbases carries two GBU-31(V)3 (the Sufa, the Adir). Drawn with the shelter's own model (below). Checked by `crates/iaf-campaign/tests/campaign.rs`
   `the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_counts_them` and
   `modern-iaf/tests/test_campaign_airbase.gd`.
 - **The Yak-130 over Tehran (2026-12-10, the user: "yes sure finish the campaign e2e"; [campaign-plan.md](campaign-plan.md)
@@ -165,6 +164,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`tools/enemy_models/targets.py`): textured and baked vehicles on the Iveco Trakker tractor (CC BY 4.0), textured
   buildings on their OpenStreetMap outlines, each matched to its reference photographs; the cost on the Iris Xe in
   §16.6. Pictures: `modern-iaf/tests/_target_models_shot.gd`.
+- **The hardened aircraft shelter model (2026-12-10; [campaign-plan.md](campaign-plan.md) §16.10):** a concrete
+  barrel vault with a rounded back and a flat headwall with sliding doors, as the shelters at Isfahan's 8th Tactical Air
+  Base (`tools/enemy_models/targets.py` `hardened_shelter`), approved by the user on 12 December 2026; the
+  `target_shelter` record draws it at each shelter's place, its doors to the place's heading. Pictures: `modern-iaf/tests/_target_shelter_shot.gd`.
 - **True headings and the sky by position (2026-12-10, the user: "do everything you don't need me into it";
   [terrain.md](terrain.md) §17, §18.3):** every heading and bearing the player reads or hears is true, the grid's
   turn at the jet added (8–11° over Iran, about 1° over Israel): the HUD, the helmet, the DED, the EHSI and its

@@ -78,6 +78,18 @@ func run() -> void:
 		check(g == null or absf(float(e.world.z) - float(g)) < 1.0, "%s on its ground" % e.name)
 		check(e.damageable and is_equal_approx(float(e.strength), 24000.0), "%s a target of its strength" % e.name)
 		check(is_equal_approx(float(e.get("hardness_m", 0.0)), 1.0), "%s hardened" % e.name)
+		# Drawn as the shelter's own model at scale 1: its pad 21.3 m wide and 62.6 m long, its middle 10 m before the
+		# shelter's toward the doors (-z), the shelter's middle on the place (targets.py hardened_shelter, ORIGIN)
+		var box: AABB = load("res://shared/util/gltf.gd").model_aabb(e.node)
+		check(
+			(
+				absf(box.size.x - 21.3) < 0.5
+				and absf(box.size.z - 62.6) < 1.0
+				and absf(box.get_center().z + 10.0) < 0.5
+				and e.node.scale.is_equal_approx(Vector3.ONE)
+			),
+			"%s drawn as the shelter model (%s, scale %s)" % [e.name, box, e.node.scale]
+		)
 	# A 2,000 lb bomb's blast on the first shelter only damages it; a penetrator's puts it out; the war counts it after
 	# the flight.
 	var me: Dictionary = tv.runtime.player_entity()

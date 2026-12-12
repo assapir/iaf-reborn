@@ -438,7 +438,7 @@ sim's own (the user's decision of 17 Nov 2026, avionics-plan.md §8, item 1); no
 - **Campaign targets** (`target_tel.json`, `target_radar.json`, `target_building.json`, `target_plant.json`,
   `target_shelter.json`): the units a campaign day's mission stands for a target's `unit` (a launcher, a radar, a
   command post, a production plant, an airbase's hardened aircraft shelter; class `vehicle`, type −1, no brain), drawn
-  with our models ([campaign-plan.md](campaign-plan.md) §16.10) at the record's `scale` (the shelter's stand-in).
+  with our models ([campaign-plan.md](campaign-plan.md) §16.10) at the record's `scale`.
 - **Sea target** (`target_barge.json`): class `ship` (15, a boat, which the radar's SEA mode lists), the MiG-29 hulk
   on a target barge, towed off the coast as each range's Target 6 (docs/radar.md §9.7). The repo has no ship model,
   so the barge is not drawn.

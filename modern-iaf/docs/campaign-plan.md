@@ -1571,6 +1571,11 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     at 40–80 drones with 21 Emads.
   - No per-missile cost blocked it, so nothing moved to Rust in this change.
 
+- **The hardened shelter model** (10 December 2026, §16.10; `modern-iaf/tests/_target_shelter_shot.gd`
+  `SHOT_BENCH=1`): six shelters in the strike's view at 2.5 km drawn and hidden, all settings on, vsync off, 300
+  frames each, on the Iris Xe at 1600 × 900: frame 14.83 → 14.80 ms, GPU 13.63 → 13.52 ms, draw calls 291 → 295;
+  with the pad 0.6 m up, frame 14.36 → 14.95 ms, GPU 13.30 → 13.92 ms (single runs: up to 0.6 ms).
+
 ### 16.7 The player's danger
 
 - **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real
@@ -1657,8 +1662,7 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 ### 16.10 The strike targets' models
 
 The orchestrator's brief, 8 December 2026: the launchers, command posts, factories and radar stations of a day's
-strike are drawn (the airbases' `target_shelter`, record 41, radius 24 m, stands as the command post's model at 0.35
-until its own model is approved), each after one real Iranian type or site. The user, 9 December 2026: "you can build
+strike are drawn (the airbases' `target_shelter`, record 41, radius 9.75 m, drawn with its own model, the hardened shelter below), each after one real Iranian type or site. The user, 9 December 2026: "you can build
 better yourself".
 The models are built by `tools/enemy_models/targets.py` (Blender, glTF under `shared/extra/models/<id>/`), each the
 model of a unit record (`data/db/units`) and each checked from its reference's camera beside it (photographs on
@@ -1682,18 +1686,25 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
 | `target_radar` (radars) | `matla_ul_fajr` | the Matla-ul-Fajr VHF early-warning radar; the IDF released footage of striking one on 15 June 2025[^db-matla] | 11,638: the tractor 4,092, the trailer and array 7,546 | 23.8 m from the tractor's bumper to the booms' tail; the two booms 14 m long at 8.5 and 14 m up, each post 3.8 m (inferred from the 2.5 m trailer in the photographs; Wikipedia gives 8 m set up for the first version, with 12 Yagis[^w-matla]) | as at the 2023 Kermanshah and 2020 Tehran exhibitions: an olive cab-over tractor, drawn as the Trakker (its make inferred), an olive semi-trailer with two equipment shelters on its gooseneck, a ribbed shelter body with roof rails, outrigger jacks down, the telescopic mast at its tail, two booms along the trailer (as parked), eight posts on each with a Yagi at either end; the Isfahan exhibition's one-boom set and the travel pack are not drawn |
 | `target_building` (command posts) | `thar_allah_hq` | the IRGC's Thar-Allah headquarters in north Tehran, struck on 1 March 2026 as "the command responsible for defending Tehran"[^iranintl-tharallah] | 843 | the building's outline, 69 × 79 m (OSM way 954882643, `military=office`); 13 m high in three storeys, the atrium 16 m (inferred); the walls reach 8 m below the ground for a slope | cream plaster walls with a row of windows per storey on a concrete plinth, a parapet, a flat concrete roof with stair towers, air-handling units and vents, the glazed atrium in the middle, a fence 14 m out (all inferred; the satellite imagery, looked at only, shows white roofs and the grey atrium); the air force command centre is drawn with the same model |
 | `target_plant` (production) | `qods_plant` | Qods Aviation Industries' plant in Tehransar, west Tehran, a drone plant struck in 2026[^kcl-fasi] | 5,262 | the core block of the site's OSM outlines, 172 × 206 m (ten halls of 700–3,400 m²); halls over 1,500 m² 10 m at the eaves, the rest 7 m (inferred) | steel halls of light corrugated sheet on a concrete plinth with a strip of light panels under the eaves and roller doors, off-white roofs pitched 8° with light strips, a ridge cap and turbine vents, a fence 12 m round the block (all inferred; the satellite imagery, looked at only, shows off-white roofs); the Isfahan missile plant is drawn with the same model (its own site is not located) |
+| `target_shelter` (aircraft shelters; the record comes with the logic that uses it) | `hardened_shelter` | the 8th Tactical Air Base's shelters at Isfahan, a row of four of which three were holed from above by 9 March 2026[^twz-has]; Hamadan's new shelters are also arched, about 25 × 30 m[^dsa-has] | 436 | OpenStreetMap's outlines of that row, 19.5 × 34.6 m each, 21.3 m apart along 123°, the doors to 212° toward the apron (ways 1198397958–61, "Military Hangar"[^osm-has]); 7.5 m high, the doors' opening 16 × 6 m (inferred: a TAB-VEE's height for its width; a swept F-14 fits) | a barrel vault of bare pale concrete with a rounded back, the flat headwall at the other end with two sliding steel door leaves under their guide beam, rails across the front, two vents on the crown (the light spots in the imagery), on the dark concrete strip under the row and 24 m in front of it (the vaults, their rounded backs, flat ends, narrow gaps and dark pad as in the imagery; the doors inferred) |
 
 - **The unit records:** `target_tel` (radius 10.75 m), `target_radar` (39, 11.9 m, a soft trailer's strength),
   `target_building` (37 m), `target_plant` (40, 85 m); the record's radius and strength decide the damage as for any
-  unit, so a hardened post or a plant's single hall is not modelled (§9.4 item 5).
+  unit, so a hardened post or a plant's single hall is not modelled (§9.4 item 5). `target_shelter` (41) has a radius of
+  9.75 m (half its width: the blast rule is per map axis) and draws the shelter model at scale 1 (gltf.gd UNITS name
+  `HARDENED SHELTER`).
 - **Textures:** each vehicle 2 × (1,024 px colour + 1,024 px normal), the missile's own two; the HQ seven materials
   (the façade 320 × 580 px, the rest 512 px or less), the plant five (the hall wall 1,024 × 512 px); all JPEG in the
-  .glb, compressed to S3TC with mipmaps at load (`shared/util/gltf.gd`), with LODs (UNITS).
+  .glb, compressed to S3TC with mipmaps at load (`shared/util/gltf.gd`), with LODs (UNITS). The shelter: four
+  materials (the concrete and the pad 512 × 256 px, the door 489 × 336 px, the rails' steel 512 px).
 - **Open:** the radar's tractor make; the radar's version and mast height; the two buildings' storeys; the Isfahan
-  missile plant's site; the radar's travel pack and a TEL raised to fire (§9.4 item 4).
+  missile plant's site; the radar's travel pack and a TEL raised to fire (§9.4 item 4); the shelter's height and
+  doors (no ground photograph found).
 - **The cost:** §16.6.
 - **Pictures:** `modern-iaf/tests/_target_models_shot.gd` (each from its reference's camera on the range, then as a
-  strike sees it; with `SHOT_PLACE=campaign` on the Iran map at day 1's launchers).
+  strike sees it; with `SHOT_PLACE=campaign` on the Iran map at day 1's launchers); the shelter's
+  `modern-iaf/tests/_target_shelter_shot.gd` (Isfahan's row of four as OpenStreetMap places them, from above, at its doors, from behind and as
+  a strike sees it; `SHOT_BENCH=1` six).
 
 ## 17. Phases
 
@@ -1719,8 +1730,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3); built 10 December 2026: the S-300's network, the
    launcher hunt, the Yak-130 pair over Tehran (its own model on its own branch, the MiG-29's standing in), and the
-   Iranian airbases' hardened shelters as targets (§9.4 items 5 and 8; their own model on its own branch, the command
-   post's standing in).
+   Iranian airbases' hardened shelters as targets (§9.4 items 5 and 8; drawn with their own model, §16.10).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
    id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
    the package's other flights fly live once the package lead exists (§9.4 item 1).
@@ -2043,3 +2053,11 @@ What the user has not decided, each with the recommendation. His decisions are i
     Al Jaber", https://irp.fas.org/imint/gwaps_03.htm
 [^f35ablu]: F-16.net, "F-35A completes first in-flight JDAM release" (a GBU-31 BLU-109 JDAM from the left internal
     bay, 16 October 2012), https://www.f-16.net/f-35-news-article4638.html
+[^twz-has]: The War Zone, "Iranian F-14 Tomcats meet their doom in Israeli airstrikes", March 2026, with Vantor's
+    images of the 8th Tactical Air Base's shelters of 22 February and 9 March 2026 (looked at only),
+    https://www.twz.com/air/iranian-f-14-tomcats-meet-their-doom-in-israeli-airstrikes
+[^dsa-has]: Defence Security Asia, "Satellite imagery confirms Iran's final push to deploy Su-35 fighters at Hamadan
+    Air Base", 25 December 2025 (arched shelters, about 25 × 30 m each),
+    https://defencesecurityasia.com/en/iran-su-35-hamadan-air-base-satellite-imagery-hardened-shelters/
+[^osm-has]: OpenStreetMap, ways 1198397958, 1198397959, 1198397960 and 1198397961 (© OpenStreetMap contributors, ODbL),
+    https://www.openstreetmap.org/way/1198397958
