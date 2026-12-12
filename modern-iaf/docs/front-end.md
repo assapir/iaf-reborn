@@ -1093,16 +1093,22 @@ on a trackpad a two-finger scroll (`InputEventPanGesture`, and a wheel's horizon
 mission's area. The view's centre stays on the theatre, so a drag moves it at every zoom, the whole theatre too (the user's note
 after playing, 2026-11-15: "the map in briefing should dynamically load more and not only the 'relevant' place"). It
 draws:
-- the theatre's ground colour, loaded by the view: the theatre's colour nodes ([terrain.md](terrain.md) §3, the
+- the theatre's ground colour and, beside it, the Epic Fury map's when setup built it ([terrain.md](terrain.md) §18;
+  `IafBriefing.trees`), where the view scrolls too: loaded by the view, each tree's colour nodes ([terrain.md](terrain.md) §3, the
   flight's own tiles) at the level whose pixel is the largest within a screen pixel (2 m zoomed in on a base, 256 m
   for the whole theatre at 1080 px) and the two levels above it, coarser ones too where the finer have no node
-  (`IafBriefing.tiles`, Rust's `briefing::Pyramid::tiles`). Coarse ones draw first, so a coarser picture shows while
+  (`IafBriefing.tiles`, Rust's `briefing::Pyramid::tiles`). The Epic Fury map's root is level 6; its coarser levels 7
+  to 11 are the briefing's own (`overview.json` beside its `meta.json`, made by `iaf-sim terrain-iran` from its level-6
+  nodes), so the whole map is a few tiles. A node is drawn only inside its own tree's box, a coarse Epic Fury node only
+  where level 6 has ground under it (`Pyramid::draws`: past the built nodes it is black), and the theatre's draw over
+  the Epic Fury map's where they meet. Coarse ones draw first, so a coarser picture shows while
   a finer one loads; until the view's first tile is in, the TSD map's colours show. They decode on two worker tasks as the flight's terrain decodes its nodes
   (`terrain.gd` `load_colour`: setup's BC1 `.dds` when there, else the JPEG, mipmapped). Every task is waited for
   when the screen closes or the game quits. At most 64 decoded tiles are kept (about 0.7 MB each); past that the
-  ones seen longest ago that the view does not need go. Without the theatre the TSD map's polygons,
+  ones seen longest ago that the view does not need go (a view needs fewer at every zoom). Without the theatre the TSD map's polygons,
   `converted/own/cockpits/<jet>/map.json`, [data-formats.md](data-formats.md) §14;
-- the main roads (the theatre's road layer `roads/main.bin`, [data-formats.md](data-formats.md) §15) over a dark
+- the main roads (the theatre's road layer `roads/main.bin`, [data-formats.md](data-formats.md) §15, and the Epic
+  Fury map's target areas') over a dark
   casing: motorway to secondary, from 60 m a pixel to primary, from 200 m a pixel motorways and trunk roads only, no
   two points nearer than a pixel;
 - the towns' names in the game's language (OpenStreetMap's places, `places.json`; the villages only where fewer than

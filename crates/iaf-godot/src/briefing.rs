@@ -107,9 +107,12 @@ impl IafBriefing {
         text(&out)
     }
 
-    /// The theatre's colour nodes that draw the view `view` (the map's metres from `origin`, as `layers`) at
-    /// `m_per_px` metres a pixel (`briefing::Pyramid::tiles`), coarse to fine: [level, i, j, x0, y0, x1, y1] each, its
-    /// box in the map's metres; empty without the theatre's `meta.json`.
+    /// The colour nodes of the theatre and the trees beside it (`trees`) that draw the view `view` (the map's metres
+    /// from `origin`, as `layers`) at `m_per_px` metres a pixel (`briefing::Pyramid::tiles`), each tree's coarse to
+    /// fine, the theatre's last (it draws over a tree's nodes that reach into it): [level + TREE_LEVELS · tree, i, j,
+    /// x0, y0, x1, y1, u0, v0, u1, v1] for each part a node draws (`Pyramid::draws`: a node may come in several
+    /// parts), its box in the map's metres and that part of its picture (0–1); empty without the theatre's
+    /// `meta.json`.
     #[func]
     fn tiles(
         theatre: GString,
@@ -118,15 +121,27 @@ impl IafBriefing {
         m_per_px: f64,
     ) -> PackedFloat64Array {
         let (v, o) = (view.as_slice(), origin.as_slice());
-        let Some(p) = briefing::pyramid(Path::new(&theatre.to_string())).filter(|_| v.len() == 4 && o.len() == 2)
-        else {
-            return PackedFloat64Array::new();
-        };
         let mut out = vec![];
-        for (l, i, j, b) in p.tiles(briefing::view_box([v[0], v[1], v[2], v[3]], [o[0], o[1]]), m_per_px) {
-            out.extend([f64::from(l), i as f64, j as f64, b[0] - o[0], o[1] - b[3], b[2] - o[0], o[1] - b[1]]);
+        if v.len() != 4 || o.len() != 2 {
+            return PackedFloat64Array::new();
+        }
+        for (k, t) in briefing::trees(Path::new(&theatre.to_string())).iter().enumerate().rev() {
+            let Some(p) = briefing::pyramid(t) else { continue };
+            let z = briefing::TREE_LEVELS * k as u32;
+            for (l, i, j, b) in p.tiles(briefing::view_box([v[0], v[1], v[2], v[3]], [o[0], o[1]]), m_per_px) {
+                for (b, uv) in p.draws(l, i, j, b) {
+                    let n = [f64::from(l + z), i as f64, j as f64];
+                    out.extend(n.into_iter().chain([b[0] - o[0], o[1] - b[3], b[2] - o[0], o[1] - b[1]]).chain(uv));
+                }
+            }
         }
         PackedFloat64Array::from(out)
+    }
+
+    /// The theatre's folder and the trees beside it (`briefing::trees`), as `tiles` numbers them.
+    #[func]
+    fn trees(theatre: GString) -> PackedStringArray {
+        briefing::trees(Path::new(&theatre.to_string())).iter().map(|t| GString::from(&*t.to_string_lossy())).collect()
     }
 
     /// The Arming page of the unit record `unit` with the weapon records in `weapons` (absolute paths) and the loadout

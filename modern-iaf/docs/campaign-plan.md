@@ -771,7 +771,7 @@ frame switch; today's theatre is not built again. The scale is 2–4 % too large
 - **Origin re-base** (built 10 December 2026): the scene frame's origin follows the jet, so the kept positions stay
   within 70 km of it (a 32-bit step of 8 mm) all the way to Iran ([../../docs/rendering.md](../../docs/rendering.md)
   §11).
-- **Still open:** the moving map and the briefing map east of the theatre.
+- **Still open:** the towns' names and the GM picture east of the theatre.
 
 ## 11. The screens
 

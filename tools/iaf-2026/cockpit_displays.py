@@ -9,8 +9,9 @@ each jet's cockpit dir the shared readers take.
 map: the TSD map's land, Israel, the West Bank's Area C, the Palestinian Authority's areas and the lakes in
 longitude / latitude. The downloads go to their own folder, assets/source/osm/tsd_map/: OSM's simplified land
 polygons (osmdata.openstreetmap.de, made from the coastline), the boundary relations (OSM API, `relation/<id>/full`)
-and the theatre's large lakes (Overpass API). GDAL's ogr2ogr cuts and simplifies them (each boundary relation within
-the land polygons, so its outline follows the coast).
+and the theatre's large lakes (Overpass API); east of the theatre (the Epic Fury map) the land from the same land
+polygons and the lakes from the Geofabrik extracts setup keeps in assets/source/roads. GDAL's ogr2ogr cuts and
+simplifies them (each boundary relation within the land polygons, so its outline follows the coast).
 art: tools/iaf-2026/cockpit/rwrsymb.svg (the RWR glyph sheet), adi.svg (the ADI ball) and mfds.svg (the MFD atlas),
 drawn here, rendered by rsvg-convert at the sizes the readers expect.
 
@@ -45,6 +46,12 @@ AREA_A, AREA_B, AREA_C, HEBRON_H1, GAZA = 3791783, 3791784, 3791785, 7391021, 14
 # map.emf frame, which the original game's Extras copy covers (sim_cockpit.rs Frame::original; through the
 # georeference: 29.654..38.348, 26.995..36.619).
 WEST, SOUTH, EAST, NORTH = 29.5, 26.85, 38.5, 36.75
+# The Epic Fury map east and north of that box (sim_terrain/iran.rs BOX, UTM 36N E 723,968..2,493,440,
+# N 3,307,520..4,552,704: to 55.84° E and 41.09° N at its corners), as two boxes beside it: its land from the same land
+# polygons, its lakes from the Geofabrik extracts setup keeps (EXTRACTS). The theatre's part is made as before.
+EAST_BOXES = [(EAST, SOUTH, 56.0, 41.2), (WEST, NORTH, EAST, 41.2)]
+EXTRACTS = os.path.join(ROOT, "assets/source/roads")
+EXTRACT_FILES = ["iran-260101.osm.pbf", "iraq-260101.osm.pbf", "syria-260101.osm.pbf", "jordan-260101.osm.pbf"]
 LAKE_KM2 = 15.0  # smaller lakes are below a TSD pixel at the shortest range (inferred)
 SIMPLIFY_DEG = 0.0015  # about 150 m: under one MFD pixel at the HSD's shortest range (inferred)
 # The fills, in paint order: the original TSD map's colours (sea and lakes navy, the neighbours dark grey, Israel light
@@ -218,9 +225,11 @@ def build_map(refetch):
     write_geojson(w("lakes_all.geojson"), [r for r in polys if area_km2(r) >= LAKE_KM2])
     ogr("-clipdst", *box, "-explodecollections", "-simplify", str(SIMPLIFY_DEG), w("lakes.geojson"),
         w("lakes_all.geojson"))
+    east = east_parts(land_zip, w)
     layers = []
     for name, brush, radar, min_km2 in LAYERS:
         rs = [r for r in outer_rings(w(name + ".geojson")) if len(r) >= 4 and area_km2(r) >= min_km2]
+        rs += [r for r in east.get(name, []) if len(r) >= 4 and area_km2(r) >= min_km2]
         layers.append({"name": name, "brush": brush, "radar": radar, "rings": rs})
         print("%s: %d rings, %d points" % (name, len(rs), sum(len(r) for r in rs)))
     out = {
@@ -230,10 +239,11 @@ def build_map(refetch):
         "tools/iaf-2026/cockpit_displays.py map.",
         "source": "OpenStreetMap: simplified land polygons (osmdata.openstreetmap.de, %s); the relations (id version) "
         "%s: Israel %d, Area C %d, the PA's areas %d (A), %d (B), %d (Hebron H1), %d (Gaza), fetched %s (OSM API); "
-        "natural=water lakes of %g km2 or more, OSM data of %s (Overpass)"
+        "natural=water lakes of %g km2 or more, OSM data of %s (Overpass); east of the theatre Geofabrik's extracts of "
+        "2026-01-01 (%s)"
         % (LAND_URL, ", ".join(versions), ISRAEL, AREA_C, AREA_A, AREA_B, HEBRON_H1, GAZA,
            time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(os.path.join(CACHE, "rel_%d.json" % ISRAEL)))),
-           LAKE_KM2, osm_date(lk)),
+           LAKE_KM2, osm_date(lk), ", ".join(EXTRACT_FILES)),
         "license": "Data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
         "background": SEA,
         "background_radar": 0,
@@ -244,6 +254,34 @@ def build_map(refetch):
     with open(os.path.join(SHARED, "tsd_map.json"), "w") as f:
         f.write(text + "\n")
     print("tsd_map.json: %d bytes" % len(text))
+
+
+def east_parts(land_zip, w):
+    """The Epic Fury map's land and lakes in EAST_BOXES (outer rings, cut at the boxes and simplified as the theatre's):
+    {"land": [...], "lakes": [...]}. The lakes: the extracts' standing water of the Overpass query's tags."""
+    where = "natural = 'water' AND (%s)" % " OR ".join(
+        "other_tags LIKE '%%\"water\"=>\"%s\"%%'" % t for t in ("lake", "lagoon", "reservoir", "salt_lake")
+    )
+    lakes = []
+    for name in EXTRACT_FILES:
+        out = w("east_lakes_pbf.geojson")
+        if os.path.exists(out):
+            os.remove(out)
+        subprocess.run(["ogr2ogr", "-f", "GeoJSON", "-where", where, out, os.path.join(EXTRACTS, name),
+                        "multipolygons"], check=True)
+        lakes += [r for r in outer_rings(out) if len(r) >= 4]
+    write_geojson(w("east_lakes_all.geojson"), [r for r in lakes if area_km2(r) >= LAKE_KM2])
+    parts = {"land": [], "lakes": []}
+    for k, b in enumerate(EAST_BOXES):
+        box = [str(v) for v in b]
+        ogr("-t_srs", "EPSG:4326", "-spat", *box, "-spat_srs", "EPSG:4326", "-clipdst", *box, "-explodecollections",
+            w("east_land_full_%d.geojson" % k), "/vsizip/" + land_zip + "/" + LAND_SHP)
+        ogr("-simplify", str(SIMPLIFY_DEG), w("east_land_%d.geojson" % k), w("east_land_full_%d.geojson" % k))
+        ogr("-clipdst", *box, "-explodecollections", "-simplify", str(SIMPLIFY_DEG), w("east_lakes_%d.geojson" % k),
+            w("east_lakes_all.geojson"))
+        parts["land"] += outer_rings(w("east_land_%d.geojson" % k))
+        parts["lakes"] += outer_rings(w("east_lakes_%d.geojson" % k))
+    return parts
 
 
 def osm_date(path):

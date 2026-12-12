@@ -7,6 +7,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
 
 use anyhow::{Context, Result};
 use iaf_avionics::roads::{self, Roads};
@@ -408,6 +409,8 @@ pub struct Pyramid {
     pub span0: f64,
     pub px0: f64,
     pub root: u32,
+    /// The tree's own root (`meta.json`); `root` is higher with the briefing's coarse levels (`add_overview`).
+    pub base_root: u32,
     pub size: [f64; 2],
     pub nodes: HashSet<(u32, i64, i64)>,
 }
@@ -429,9 +432,58 @@ impl Pyramid {
             span0: meta["node_pixels"].as_f64().unwrap_or(1024.0) * u,
             px0: u,
             root: meta["root_level"].as_u64()? as u32,
+            base_root: meta["root_level"].as_u64()? as u32,
             size: [(t[2].as_f64()? - t[0].as_f64()?) * u, (t[3].as_f64()? - t[1].as_f64()?) * u],
             nodes,
         })
+    }
+
+    /// What node (l, i, j) of UTM 36N box `b` draws: the parts of its picture with ground under them, each its box
+    /// cut to the tree's own and that part of the picture [u0, v0, u1, v1] (0–1, v down). A node at or below the tree's
+    /// own root draws whole (cut to the tree: past it a coarse node is black). A briefing's coarse node (`add_overview`)
+    /// is black where the root level has no node, so it draws only its children that are whole down to the root.
+    pub fn draws(&self, l: u32, i: i64, j: i64, b: [f64; 4]) -> Vec<([f64; 4], [f64; 4])> {
+        let mut parts = vec![];
+        self.ground(l, i, j, b, &mut parts);
+        let (w, h) = (b[2] - b[0], b[3] - b[1]);
+        parts
+            .into_iter()
+            .filter_map(|p| {
+                let c = [
+                    p[0].max(self.e0),
+                    p[1].max(self.n1 - self.size[1]),
+                    p[2].min(self.e0 + self.size[0]),
+                    p[3].min(self.n1),
+                ];
+                (c[0] < c[2] && c[1] < c[3])
+                    .then(|| (c, [(c[0] - b[0]) / w, (b[3] - c[3]) / h, (c[2] - b[0]) / w, (b[3] - c[1]) / h]))
+            })
+            .collect()
+    }
+
+    /// The boxes of node (l, i, j) (box `b`) with ground under them, into `out`.
+    fn ground(&self, l: u32, i: i64, j: i64, b: [f64; 4], out: &mut Vec<[f64; 4]>) {
+        if l <= self.base_root || self.whole(l, i, j) {
+            out.push(b);
+            return;
+        }
+        let (mx, my) = ((b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5);
+        for (dj, y0, y1) in [(0, my, b[3]), (1, b[1], my)] {
+            for (di, x0, x1) in [(0, b[0], mx), (1, mx, b[2])] {
+                let c = (l - 1, i * 2 + di, j * 2 + dj);
+                if self.nodes.contains(&c) {
+                    self.ground(c.0, c.1, c.2, [x0, y0, x1, y1], out);
+                }
+            }
+        }
+    }
+
+    /// Node (l, i, j) has ground in all of it: a node of the tree's own root or below, else its four children whole.
+    fn whole(&self, l: u32, i: i64, j: i64) -> bool {
+        if l <= self.base_root {
+            return self.nodes.contains(&(l, i, j));
+        }
+        (0..4).all(|k| self.whole(l - 1, i * 2 + k % 2, j * 2 + k / 2))
     }
 
     /// The theatre's box in the frame whose north-west corner is `origin` (UTM 36N): [x0, y0, x1, y1], y south.
@@ -445,6 +497,14 @@ impl Pyramid {
     /// most the root) and the [`TILE_LEVELS`]` − 1` above it (shown while the finer ones load, and where they have no
     /// node), then coarser ones until one level covers the whole box.
     pub fn tiles(&self, ext: [f64; 4], m_per_px: f64) -> Vec<(u32, i64, i64, [f64; 4])> {
+        // None for a box beside the tree (a view over the theatre asks the tree beside it too).
+        if ext[2] <= self.e0
+            || ext[0] >= self.e0 + self.size[0]
+            || ext[3] <= self.n1 - self.size[1]
+            || ext[1] >= self.n1
+        {
+            return vec![];
+        }
         let finest = self.nodes.iter().map(|n| n.0).min().unwrap_or(0);
         let l0 = ((m_per_px / self.px0).max(1.0).log2().floor() as u32).clamp(finest, self.root.max(finest));
         let mut out = vec![];
@@ -478,21 +538,57 @@ impl Pyramid {
     }
 }
 
+impl Pyramid {
+    /// The briefing's coarse levels above the tree's root (`sim_terrain::iran::OVERVIEW`: "root_level", "nodes"), when
+    /// the tree has them.
+    fn add_overview(&mut self, o: &Value) {
+        let Some(root) = o["root_level"].as_u64() else { return };
+        for (l, list) in o["nodes"].as_object().into_iter().flatten() {
+            let Ok(l) = l.parse::<u32>() else { continue };
+            for ij in list.as_array().into_iter().flatten() {
+                if let (Some(i), Some(j)) = (ij[0].as_i64(), ij[1].as_i64()) {
+                    self.nodes.insert((l, i, j));
+                }
+            }
+        }
+        self.root = self.root.max(root as u32);
+    }
+}
+
+fn json_file(p: &Path) -> Value {
+    std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
 /// The levels [`Pyramid::tiles`] always asks for: the view's own and the coarser ones shown while it loads.
 pub const TILE_LEVELS: u32 = 3;
 
-/// The theatre's pyramid, read once a process.
-// ponytail: one theatre folder cached; a second folder replaces it.
-static PYRAMID: Mutex<Option<(PathBuf, Arc<Pyramid>)>> = Mutex::new(None);
+/// The files' modification times (None: missing): a cache read from them is read again once setup rewrites one (the
+/// wizard runs in the game's process).
+fn mtimes(files: impl IntoIterator<Item = PathBuf>) -> Vec<Option<SystemTime>> {
+    files.into_iter().map(|f| std::fs::metadata(f).and_then(|m| m.modified()).ok()).collect()
+}
 
-/// The theatre's colour pyramid (`meta.json`); None without it.
+/// A cached read: the folder, its files' [`mtimes`], the value.
+type Cached<T> = (PathBuf, Vec<Option<SystemTime>>, Arc<T>);
+
+/// The trees' pyramids, each read again when its `meta.json` or overview changes.
+static PYRAMID: Mutex<Vec<Cached<Pyramid>>> = Mutex::new(Vec::new());
+
+/// A tree's colour pyramid (`meta.json`); None without it.
 pub fn pyramid(theatre: &Path) -> Option<Arc<Pyramid>> {
+    let overview = theatre.join(crate::sim_terrain::iran::OVERVIEW);
+    let stamp = mtimes([theatre.join("meta.json"), overview.clone()]);
     let mut c = PYRAMID.lock().ok()?;
-    if c.as_ref().is_none_or(|(p, _)| p != theatre) {
-        let meta: Value = serde_json::from_slice(&std::fs::read(theatre.join("meta.json")).ok()?).ok()?;
-        *c = Some((theatre.to_path_buf(), Arc::new(Pyramid::from_meta(&meta)?)));
+    if let Some((_, _, p)) = c.iter().find(|(p, s, _)| p == theatre && *s == stamp) {
+        return Some(p.clone());
     }
-    c.as_ref().map(|(_, p)| p.clone())
+    let meta: Value = serde_json::from_slice(&std::fs::read(theatre.join("meta.json")).ok()?).ok()?;
+    let mut p = Pyramid::from_meta(&meta)?;
+    p.add_overview(&json_file(&overview));
+    let p = Arc::new(p);
+    c.retain(|(t, _, _)| t != theatre);
+    c.push((theatre.to_path_buf(), stamp, p.clone()));
+    Some(p)
 }
 
 /// The theatre's towns (`places.json`), read once a process (350 kB; the map asks for them wherever it scrolls).
@@ -508,17 +604,41 @@ fn towns(theatre: &Path) -> Option<Arc<Vec<Value>>> {
     c.as_ref().map(|(_, t)| t.clone())
 }
 
-/// The theatre's main roads, read once a process (10 MB; the briefing asks for them on every map).
+/// The theatre's main roads with those of the trees beside it (their `meta.json` "roads" layers' `main.bin`), read
+/// once a process and again when a tree's `meta.json` changes (19 MB; the briefing asks for them on every map).
 // ponytail: one theatre folder cached; a second folder replaces it.
-static ROADS: Mutex<Option<(PathBuf, Arc<Roads>)>> = Mutex::new(None);
+static ROADS: Mutex<Option<Cached<Roads>>> = Mutex::new(None);
 
 fn main_roads(theatre: &Path) -> Option<Arc<Roads>> {
+    let stamp = mtimes(trees(theatre).iter().map(|t| t.join("meta.json")));
     let mut c = ROADS.lock().ok()?;
-    if c.as_ref().is_none_or(|(p, _)| p != theatre) {
-        *c = Some((theatre.to_path_buf(), Arc::new(Roads::load(&theatre.join("roads/main.bin"))?)));
+    if c.as_ref().is_none_or(|(p, s, _)| p != theatre || *s != stamp) {
+        let mut parts = vec![Roads::load(&theatre.join("roads/main.bin"))?];
+        for t in trees(theatre).iter().skip(1) {
+            // A tree whose meta.json is unreadable adds no roads (the theatre's stay).
+            let meta = json_file(&t.join("meta.json"));
+            for d in meta["roads"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                parts.extend(Roads::load(&t.join(d).join("main.bin")));
+            }
+        }
+        let roads = if parts.len() == 1 { parts.remove(0) } else { Roads::merge(&parts.iter().collect::<Vec<_>>()) };
+        *c = Some((theatre.to_path_buf(), stamp, Arc::new(roads)));
     }
-    c.as_ref().map(|(_, r)| r.clone())
+    c.as_ref().map(|(_, _, r)| r.clone())
 }
+
+/// The theatre's folder and the trees setup built beside it in its frame (Modern IAF's Epic Fury map,
+/// `sim_terrain::iran::THEATRE`, when its `meta.json` is there), in that order.
+pub fn trees(theatre: &Path) -> Vec<PathBuf> {
+    let mut v = vec![theatre.to_path_buf()];
+    let iran = Path::new(crate::sim_terrain::iran::THEATRE).file_name().map(|n| theatre.with_file_name(n));
+    v.extend(iran.filter(|t| t != theatre && t.join("meta.json").is_file()));
+    v
+}
+
+/// A tile's level with the index of its tree ([`trees`]) in it, as [`Pyramid::tiles`]'s callers pass a tile on: the
+/// level plus TREE_LEVELS times the tree.
+pub const TREE_LEVELS: u32 = 32;
 
 /// The briefing's Arming page (front-end.md §10) with the loadout `lo` (`loadout`): its stores in station order (each
 /// store's id, how many hang on the jet and their stations) and `slots` (station → {id, count, max, pylon}), the
@@ -878,7 +998,13 @@ pub fn briefing_files(mission: &Path, airbases: &Path, map: &Path, theatre: &Pat
     let places = towns(theatre);
     let places = places.as_deref().map_or(&[][..], Vec::as_slice);
     let mut b = briefing(&read(mission)?, &sim_bases::load(airbases)?, &read(map)?, aspect, roads.as_deref(), places)?;
-    b.theatre = pyramid(theatre).map(|p| p.local_box([b.extent[0], b.extent[3]]));
+    // The box the view scrolls in: the theatre and the trees beside it.
+    let origin = [b.extent[0], b.extent[3]];
+    b.theatre = trees(theatre)
+        .iter()
+        .filter_map(|t| pyramid(t))
+        .map(|p| p.local_box(origin))
+        .reduce(|a, c| [a[0].min(c[0]), a[1].min(c[1]), a[2].max(c[2]), a[3].max(c[3])]);
     Ok(b)
 }
 
@@ -1133,6 +1259,20 @@ mod tests {
         assert_eq!(p.tiles([1000.0, 5000.0, 5000.0, 9000.0], 3.0).len(), 5);
         assert_eq!(p.tiles([1000.0, 5000.0, 5000.0, 9000.0], 50.0).len(), 1);
         assert_eq!(p.local_box([0.0, 10_000.0]), [1000.0, 1000.0, 5000.0, 5000.0]);
+        // A view beside the tree (east of it): none of its nodes.
+        assert!(p.tiles([5100.0, 5100.0, 9000.0, 8900.0], 1.0).is_empty());
+        // A node reaching past the tree's east and south edges: cut to the tree, its picture's north-west quarter.
+        p.base_root = 2;
+        assert_eq!(
+            p.draws(2, 0, 0, [1000.0, 1000.0, 9000.0, 9000.0]),
+            [([1000.0, 5000.0, 5000.0, 9000.0], [0.0, 0.0, 0.5, 0.5])]
+        );
+        // The briefing's coarse levels (the Epic Fury map's overview) raise the root: past level 2, level 3's one node.
+        p.add_overview(&serde_json::json!({ "root_level": 3, "nodes": { "3": [[0, 0]] } }));
+        let t = p.tiles([1000.0, 5000.0, 5000.0, 9000.0], 50.0);
+        assert_eq!(t.iter().map(|n| (n.0, n.1, n.2)).collect::<Vec<_>>(), [(3, 0, 0)]);
+        // Its node is black where level 2 has none (only (2, 0, 0)): it draws that quarter alone.
+        assert_eq!(p.draws(3, 0, 0, t[0].3), [([1000.0, 5000.0, 5000.0, 9000.0], [0.0, 0.0, 0.5, 0.5])]);
     }
 
     #[test]

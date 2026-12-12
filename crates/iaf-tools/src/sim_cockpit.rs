@@ -46,10 +46,14 @@ pub struct Frame<'a> {
 }
 
 impl<'a> Frame<'a> {
-    /// The sim's: UTM 36N over its theatre's box, the GM picture at 640 m a pixel from the box's north-west corner (E0,
-    /// N1), so the box (347 × 511 km) fits; the rest is black. The layout says so in its MAPFRAME ([`mapframe`]).
+    /// The sim's: UTM 36N over its theatre's box and the Epic Fury map's (the moving map draws the ground east of the
+    /// theatre, modern-iaf/docs/terrain.md §18.3), the GM picture at 640 m a pixel from the theatre's north-west corner
+    /// (E0, N1), so the theatre (347 × 511 km) fits; the rest is black. The layout says so in its MAPFRAME
+    /// ([`mapframe`]).
     pub fn sim() -> Self {
-        Frame { project: Box::new(utm36n), extent: BOX, isr_nw: [BOX[0], BOX[3]], isr_m: 640.0 }
+        let e = crate::sim_terrain::iran::BOX;
+        let extent = [BOX[0].min(e[0]), BOX[1].min(e[1]), BOX[2].max(e[2]), BOX[3].max(e[3])];
+        Frame { project: Box::new(utm36n), extent, isr_nw: [BOX[0], BOX[3]], isr_m: 640.0 }
     }
 
     /// The 1998 engine frame through the georeference (docs/georef.md): the whole map.emf frame (u, v = 0..F), the
@@ -390,7 +394,8 @@ mod tests {
                 assert_eq!(op["brush"].as_array().unwrap().len(), 3);
                 let ring = op["rings"][0].as_array().unwrap();
                 assert!(ring.len() >= 6 && ring.len() % 2 == 0);
-                assert!(ring.iter().all(|v| v.as_f64().unwrap().abs() < 3.0), "{jet}: a point far off the frame");
+                // The Epic Fury map reaches 3.3 frames east of the 1998 map frame's origin.
+                assert!(ring.iter().all(|v| v.as_f64().unwrap().abs() < 4.0), "{jet}: a point far off the frame");
             }
             // World X / Y (cockpit.gd: X = u / F · W − X_SHIFT, Y = H − Y_SHIFT − v / F · H) of each op's points.
             let world: Vec<Value> = ops
@@ -401,13 +406,14 @@ mod tests {
                     json!({"rings": [pts.collect::<Vec<_>>()], "brush": op["brush"]})
                 })
                 .collect();
+            let b = Frame::sim().extent;
             for op in &world[1..] {
                 let r = op["rings"][0].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
                 let pad = 10.0; // the map frame rounded to 1e-5: about 8 m (W / F · 1e-5)
                 assert!(
-                    r.chunks(2).all(|p| (BOX[0] - pad..=BOX[2] + pad).contains(&p[0])
-                        && (BOX[1] - pad..=BOX[3] + pad).contains(&p[1])),
-                    "{jet}: a point past the theatre's box"
+                    r.chunks(2).all(|p| (b[0] - pad..=b[2] + pad).contains(&p[0])
+                        && (b[1] - pad..=b[3] + pad).contains(&p[1])),
+                    "{jet}: a point past the theatre's and the Epic Fury map's boxes"
                 );
             }
             let at = |e: f64, n: f64| colour_at(&world, [e, n]);
@@ -422,6 +428,10 @@ mod tests {
             assert_eq!(at(717_798.0, 3_518_021.0), area_c, "Ma'ale Adumim");
             assert_eq!(at(546_813.0, 3_629_226.0), sea, "the Mediterranean");
             assert_eq!(at(742_471.0, 3_634_304.0), sea, "the Sea of Galilee");
+            // East of the theatre, the Epic Fury map (UTM 36N of 50.5° E 37.5° N, 45.45° E 37.6° N, 51.39° E 35.69° N).
+            assert_eq!(at(2_052_868.0, 4_297_315.0), sea, "the Caspian");
+            assert_eq!(at(1_601_175.0, 4_235_093.0), sea, "Lake Urmia");
+            assert_eq!(at(2_172_838.0, 4_109_405.0), neighbour, "Tehran");
             let lay: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("cockpit.json")).unwrap()).unwrap();
             let isr = image::open(dir.join("isr.png")).unwrap().to_luma8();
             assert_eq!(isr.dimensions(), ISR);

@@ -42,7 +42,6 @@ sources and tests: [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.
 | file | drawn as | look |
 |---|---|---|
 | `gunfire.tga` | the muzzle flash: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires | a flame white-hot at the muzzle, tapering forward to an orange tip |
-| `tracer.tga` | nothing: the game draws its tracers with a shader (below) | a hot head fading to a red-orange tail |
 | `afterburn.png` | the afterburner: two nested cones from the nozzle, added (`afterburner.gd`) | a blue-white core at the nozzle, then yellow-white and orange fading to the tip, three shock diamonds as brighter bands |
 | `missflr.png` | a flare and a missile's motor glow without Detailed effects (`decoy_fx.gd`, `trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
 | `chaff.png` | the chaff pieces (`decoy_fx.gd`) | grey foil with bright glints |

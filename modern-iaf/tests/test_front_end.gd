@@ -2168,13 +2168,17 @@ func _briefing_checks(fe: Control, lang: String) -> void:
 		map.zoom_at(1.0 / map.ZOOM_STEP, map.size / 2.0)
 	await _map_settled(map)
 	check(
-		is_equal_approx(map.zoom, map._zoom_min()) and int(map._tiles[0]) >= 7,
+		is_equal_approx(map.zoom, map._zoom_min()) and int(map._tiles[0]) % map.TREE_LEVELS >= 7,
 		"%s: map: out to the theatre (%.2f)" % [lang, map.zoom]
 	)
-	# Far from the base (the theatre's middle, about 100 km north of Ramon), zoomed in: its ground and its towns load;
-	# the decoded tiles stay within MAX_TILES.
+	# The whole map (the Epic Fury map's too) is a few coarse tiles, not its hundreds of fine ones.
+	check(map._keep.size() <= map.MAX_TILES, "%s: map: the whole map's tiles (%d)" % [lang, map._keep.size()])
+	# Far from the base (the theatre's middle, 100 km north of Ramon), zoomed in: its ground and its towns load; the
+	# decoded tiles stay within MAX_TILES. (The view's bounds reach east over the Epic Fury map, whose towns the
+	# theatre's places.json does not hold.)
 	var towns0: Array = map.data.places.duplicate()
-	map.center = map._bounds().get_center()
+	var start: Array = map.data.pins[0].at
+	map.center = Vector2(float(start[0]), float(start[1]) - 100000.0)
 	map.zoom = 2.0
 	map._clamp()
 	await _map_settled(map)
@@ -2182,13 +2186,13 @@ func _briefing_checks(fe: Control, lang: String) -> void:
 	check(map._layers_box.has_point(far), "%s: map: the layers asked again there" % lang)
 	check(map.data.places.size() > 0 and map.data.places != towns0, "%s: map: the towns there" % lang)
 	var drawn: int = (
-		range(0, map._tiles.size(), 7)
+		range(0, map._tiles.size(), map.TILE)
 		. filter(
 			func(t): return map._tex.has(Vector3i(int(map._tiles[t + 1]), int(map._tiles[t + 2]), int(map._tiles[t])))
 		)
 		. size()
 	)
-	check(drawn * 7 == map._tiles.size(), "%s: map: the ground there (%d tiles)" % [lang, drawn])
+	check(drawn * map.TILE == map._tiles.size(), "%s: map: the ground there (%d tiles)" % [lang, drawn])
 	check(map._tex.size() <= map.MAX_TILES, "%s: map: at most MAX_TILES kept (%d)" % [lang, map._tex.size()])
 	map.reset_view()
 	map.release_focus()

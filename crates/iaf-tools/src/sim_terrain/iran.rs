@@ -33,6 +33,8 @@ use crate::{log, roads, scenery};
 
 /// The tree's box in UTM 36N metres (E0, N0, E1, N1): every listed cell inside, today's theatre's east edge (855,040 E)
 /// and north edge (3,766,272 N) on level-6 node edges (i = 2, j = 12), the 64 m height grid on today's.
+/// `sim_cockpit::Frame::sim` (the moving map's extent) reads it too, and the sim-own step's stamp does not cover this
+/// file (its row would reach the whole terrain build): after a change here, run `iaf-sim own` as well.
 pub const BOX: [f64; 4] = [723_968.0, 3_307_520.0, 2_493_440.0, 4_552_704.0];
 /// The tree under `assets/`.
 pub const THEATRE: &str = "converted/terrain/iran";
@@ -704,7 +706,7 @@ pub fn stamp() -> serde_json::Value {
 /// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says, its surface
 /// types from what [`surface_stamp`] says.
 pub fn built(out: &Path) -> bool {
-    ground_built(out) && buildings_built(out) && surface_built(out) && main_roads_built(out)
+    ground_built(out) && buildings_built(out) && surface_built(out) && main_roads_built(out) && overview_built(out)
 }
 
 /// The tree's buildings were made from what [`buildings_stamp`] says.
@@ -862,6 +864,10 @@ pub fn terrain(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &Atomic
     }
     if fresh || !main_roads_built(&out) {
         main_roads(assets, pr, cancel)?;
+    }
+    // From the tree's own colour nodes: nothing read from the sources, nothing fetched.
+    if fresh || !overview_built(&out) {
+        overview(&out, threads, pr, cancel)?;
     }
     Ok(())
 }
@@ -1425,6 +1431,45 @@ fn main_roads(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<(
     Ok(())
 }
 
+/// The briefing map's coarse colour levels above the tree's root (front-end.md §10): listed in this file beside
+/// `meta.json`, which the flight reads and which keeps root level 6.
+pub const OVERVIEW: &str = "overview.json";
+/// The overview's rules: raised by a change that must make it again (part of `overview_stamp`).
+const OVERVIEW_VERSION: u32 = 1;
+/// Its root: one node (2,097 km) covers the box (1,769 × 1,245 km).
+const OVERVIEW_ROOT: u32 = 11;
+
+/// What the overview is made from (its "made_from"): its rules. Made again with a new ground.
+pub fn overview_stamp() -> serde_json::Value {
+    serde_json::json!({ "version": OVERVIEW_VERSION, "root": OVERVIEW_ROOT })
+}
+
+/// The tree's overview was made from what [`overview_stamp`] says.
+pub fn overview_built(out: &Path) -> bool {
+    json_at(&out.join(OVERVIEW))["made_from"] == overview_stamp()
+}
+
+/// The colour levels LEVEL + 1 ..= OVERVIEW_ROOT from the tree's level-6 colour nodes (`parents`; a missing child
+/// black), and their list. At the whole map's zoom the briefing then draws a few nodes, not hundreds of level-6 ones.
+fn overview(out: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+    let t0 = std::time::Instant::now();
+    let mut nodes = serde_json::Map::new();
+    for l in LEVEL + 1..=OVERVIEW_ROOT {
+        let dir = out.join(format!("L{l}"));
+        if dir.exists() {
+            std::fs::remove_dir_all(&dir)?;
+        }
+        std::fs::create_dir_all(&dir)?;
+        parents(out, l, None, threads, cancel)?;
+        let v: Vec<[u32; 2]> = written(out, l)?.into_iter().map(|k| [k.1, k.2]).collect();
+        nodes.insert(l.to_string(), serde_json::json!(v));
+    }
+    let made = serde_json::json!({ "made_from": overview_stamp(), "root_level": OVERVIEW_ROOT, "nodes": nodes });
+    std::fs::write(out.join(OVERVIEW), made.to_string() + "\n")?;
+    log!(pr, "overview: levels {}–{OVERVIEW_ROOT} in {}", LEVEL + 1, crate::progress::duration(t0.elapsed()));
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1558,8 +1603,8 @@ mod tests {
         assert_eq!(s.dem[&(40, 32)], Tier::Coarse);
     }
 
-    /// The tree is built with its buildings and its surface types; a tree built before them keeps its ground (only they
-    /// are made).
+    /// The tree is built with its buildings, its surface types and its overview; a tree built before them keeps its
+    /// ground (only they are made).
     #[test]
     fn built_needs_the_buildings() {
         let dir = std::env::temp_dir().join(format!("iaf-iran-built-{}", std::process::id()));
@@ -1580,6 +1625,8 @@ mod tests {
         assert!(!built(&dir), "meta.json does not list them yet");
         let meta = serde_json::json!({ "built_from": stamp(), "roads": road_layers() });
         std::fs::write(dir.join("meta.json"), meta.to_string()).unwrap();
+        assert!(main_roads_built(&dir) && !built(&dir), "no overview yet");
+        std::fs::write(dir.join(OVERVIEW), serde_json::json!({ "made_from": overview_stamp() }).to_string()).unwrap();
         assert!(built(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -197,6 +197,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the flight model and the water shader read outside the theatre; and its main roads, whole from Tabriz to Isfahan
   across the target areas' edges and the ground between them, are merged into the theatre's when the road layer
   opens, so the convoys' routes and the road queries use them (Roads Detailed off too).
+  The moving map (the HSD, the TSD page, the PCD's TSD) draws its land and lakes east to 56° E and north to 41.2° N
+  ([cockpit.md](cockpit.md) §8 "TSD map"), and the briefing map scrolls over the whole map with its ground colour and
+  its main roads ([front-end.md](front-end.md) §10).
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
   photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
   face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
@@ -1757,7 +1760,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   way, a fixed width on screen (the AI's and the anti-aircraft guns' rounds too); missile smoke laid by the way flown,
   one plume when seen down its length, shaded and breaking up with age; fireballs sized to what burns, with fire
   tongues, dark smoke, sparks and fragments; flares falling in arcs with smoke trails and a white-hot light. Pictures
-  wait on the Approvals page. `iaf-sim own` still draws `tracer.tga`, which nothing reads now.
+  wait on the Approvals page. The tracers have no art file: `iaf-sim own` draws none.
 - **[A3](plan.md#a3-the-setup-wizard), the setup wizard (2026-11-03):** `./modern-iaf-setup` opens the wizard; it builds the terrain,
   the airbases, the units and weapons, the sounds and voices and the training missions as a step graph with stamps (a
   second run is all up to date), in English and Hebrew ([setup.md](setup.md)). Its look is Godot's default theme until
@@ -1911,7 +1914,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   per base, so the Arming page offers the jet's whole inventory; the sites in the target's area stay silent until the jet is within one and
   a half times their search reach, as the range's.
 - **The Epic Fury map's next jobs (2026-12-06, [terrain.md](terrain.md) §18.3):** the Caspian's open sea, where WorldCover has
-  no tile, is one flat colour beyond the water shader's reach; the moving map and the briefing map show no ground east of the theatre; Microsoft's footprints cover only Tehran
+  no tile, is one flat colour beyond the water shader's reach; east of the theatre the briefing map names no town
+  (`places.json` is the theatre's) and the GM picture shows no ground (its frame is the theatre's); Microsoft's footprints cover only Tehran
   and Hamadan (the rest of the towns lie outside their 2026-02-03 release), elsewhere OpenStreetMap's, 0–33 % of
   a town ([scenery.md](scenery.md) §10), and outside the target areas there are none; Roads Detailed draws the roads
   in the three target areas only (terrain.md §18.2). Not started.

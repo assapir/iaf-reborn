@@ -1445,8 +1445,13 @@ The original's map shows the sea and lakes navy, Israel light grey and every oth
 colours and adds two greys for the West Bank and Gaza, with OpenStreetMap's geography[^osm]. The data covers both
 theatres: the sim's (the UTM 36N box `sim_terrain::BOX`, [terrain.md](terrain.md) §2; 33.08–36.84° E, 29.38–34.04° N)
 and the 1998 game's map frame (29.65–38.35° E, 26.99–36.62° N through the georeference), cut at 29.5–38.5° E,
-26.85–36.75° N. In the sim each point is in UTM 36N, the sim's world X / Y, and each outline is cut at the box
-(`compile_map`), so the map ends with its background where the terrain ends. The original game takes the same map as an
+26.85–36.75° N; and the Epic Fury map east and north of that box, to 56.0° E and 41.2° N ([terrain.md](terrain.md)
+§18; 10 December 2026): its land from the same land polygons and its lakes from the Geofabrik extracts setup keeps
+(Iran, Iraq, Syria, Jordan; the same tags and sizes), each cut at its part of the box, so the theatre's part stays as
+it was, ring for ring. Lakes in countries with no extract on disk (Lake Van in Turkey, Sevan in Armenia) are land. In
+the sim each point is in UTM 36N, the sim's world X / Y, and each outline is cut at the theatre's and the Epic Fury
+map's boxes together (`compile_map`, `Frame::sim`), so the map ends with its background where the ground ends. The
+GM picture keeps the theatre's frame: east of it the GM page shows no ground. The original game takes the same map as an
 Extras option (Briefing map on Modern, docs/front-end.md §8 "Modern map"): setup's `extras` step compiles it into the
 1998 frame (`sim_cockpit::extras`, `Frame::original`), and copies the RWR sheet and the ADI ball for its F-16's real
 MFDs (docs/mfd.md §9). Its GM picture takes the terrain from the original's `isr.bmp` (the same 640 × 832 frame): each
@@ -1487,13 +1492,13 @@ not, golan has updated borders". So:
 
 Every ring is simplified to about 150 m (under one MFD pixel at the HSD's shortest range, inferred). Islands and lakes
 under 2 km² are left out, and the PA's patches under 0.3 km² (about 4 HSD pixels across at its shortest range,
-inferred; 59 patches, 8 km² in all). The result: land 29 rings (3694 points), Israel 1 (724), Area C 1 (417), the
-PA's areas 164 (2766), lakes 17 (2468); the data file 201 KB, map.json 186 KB (the original game's copy 176 KB). The GM picture (`isr.png`) is the same polygons:
+inferred; 59 patches, 8 km² in all). The result: land 70 rings (8465 points; the theatre's part 29), Israel 1 (724),
+Area C 1 (417), the PA's areas 164 (2766), lakes 111 (16,665; the theatre's 17); the data file 575 KB. The GM picture (`isr.png`) is the same polygons:
 every land at 150 of 255 (the PA's areas too), water 0.
 
 Made by `python3 -I tools/iaf-2026/cockpit_displays.py map [--refetch]` (a generic user agent; the boundary
-relations from the OSM API's `relation/<id>/full`, the lakes from the Overpass API; the downloads go to their own
-folder, `assets/source/osm/tsd_map/`; GDAL's `ogr2ogr` cuts and simplifies). The relations' versions and the fetch
+relations from the OSM API's `relation/<id>/full`, the theatre's lakes from the Overpass API, the Epic Fury map's
+from `assets/source/roads/*.osm.pbf`; the downloads go to their own folder, `assets/source/osm/tsd_map/`; GDAL's `ogr2ogr` cuts and simplifies). The relations' versions and the fetch
 date are in the file's `source`. The RWR sheet and the ADI are rendered by `cockpit_displays.py art`
 (`rsvg-convert`).
 

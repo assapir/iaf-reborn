@@ -1007,6 +1007,10 @@ height from the map (`height_at`), and `IafHeights` keeps one tree per theatre (
 answers inside its own rect. Outside the theatre's rect the surface types are the map's own (§18.6, `IafSurface.add`):
 the flight model's water and the water shader's mask read them as they read the theatre's.
 
+The moving map draws the map's land and lakes ([cockpit.md](cockpit.md) §8 "TSD map": its extent is the theatre's box
+and the map's together), and the briefing map scrolls over the map and draws its colour nodes and main roads beside
+the theatre's ([front-end.md](front-end.md) §10).
+
 The frame stays UTM 36N: over Iran the grid is 2–4 % too large and turned 8–11° from true north (the campaign plan's
 §10.1). Every heading and bearing the player reads or hears is true: the grid one plus the meridian convergence at
 the jet (`crates/iaf-avionics/src/frame.rs` `convergence`, behind `Settings.north` and `IafUfc.north`; the cockpit's
@@ -1088,6 +1092,15 @@ Caspian's part 108,696 km², the Mediterranean's 9,275 km², Lake Urmia 3,179 km
 Check: `cargo test -p iaf-tools --lib sim_terrain::iran` (a flat body inside the data inland water, one reaching the
 cells without data sea, a small one land; the map as built: the Caspian sea, Lake Urmia inland water, Tehran and Tabriz
 land, skipped without it).
+
+### 18.7 The briefing's coarse levels
+
+The tree's root is level 6, so the flight streams it from its level-6 nodes. The briefing map shows the whole map at
+about 1 km a pixel, where level 6 alone would be some 300 nodes of 1024² pixels. `iaf-sim terrain-iran` therefore
+also makes levels 7 to 11 from the level-6 colour nodes (`iran::overview`, `sim_terrain::parents`; black where a
+level-6 node is missing) and lists them in `overview.json` beside `meta.json` (its "made_from" `overview_stamp`,
+"root_level" 11, "nodes"). `meta.json` and its root stay as the flight reads them. Nothing is read from the sources or
+fetched; a tree built before the file gets only the file and its levels.
 
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of
     at least 1,000 ft for each 1 % of grade change (approach categories C and D), transverse grade 1.0–1.5 %,

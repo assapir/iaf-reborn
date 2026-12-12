@@ -32,6 +32,10 @@ const SCALES := [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]
 ## The zoom's range (out to the whole theatre, `_zoom_min`) and its step (a wheel notch, a key press).
 const ZOOM_MAX := 32.0
 const ZOOM_STEP := 1.25
+## A tile's level holds its tree's index (IafBriefing.tiles, briefing::TREE_LEVELS).
+const TREE_LEVELS := 32
+## A tile's numbers in _tiles.
+const TILE := 11
 ## An arrow key scrolls this share of the view.
 const PAN_SHARE := 0.1
 ## A two-finger scroll's step (px a unit of InputEventPanGesture.delta) and a horizontal wheel notch's (px).
@@ -116,8 +120,12 @@ var pre_marks: Array = []:
 var pre_click := Callable()
 var _aspect := 0.0
 var _dragging := false
-## The view's ground tiles, coarse to fine: [level, i, j, x0, y0, x1, y1] each (IafBriefing.tiles, the map's metres).
+## The view's ground tiles, each tree's coarse to fine: [level, i, j, x0, y0, x1, y1, u0, v0, u1, v1] for each part a
+## tile draws (IafBriefing.tiles: the part's box in the map's metres, that part of the picture 0–1; the level holds its
+## tree's index, TREE_LEVELS a tree), TILE numbers a part.
 var _tiles := PackedFloat64Array()
+## The theatre's folder and the trees beside it (IafBriefing.trees: the Epic Fury map), as _tiles numbers them.
+var _trees := PackedStringArray()
 ## Decoded tiles: Vector3i(i, j, level) -> {tex (null: unreadable), used (msec)}.
 var _tex := {}
 ## The view's tiles still to decode, coarse first; the decode tasks (task id -> tile); their images (under _mutex).
@@ -181,9 +189,11 @@ func _process(_delta: float) -> void:
 			_jobs[WorkerThreadPool.add_task(_decode.bind(n, _tile_path(n)), true, "briefing map tile")] = n
 
 
-## A tile's JPEG (its BC1 .dds beside it when setup made one).
+## A tile's JPEG (its BC1 .dds beside it when setup made one), in its tree's folder.
 func _tile_path(n: Vector3i) -> String:
-	return theatre.path_join("L%d/c_%d_%d.jpg" % [n.z, n.x, n.y])
+	if _trees.is_empty() or _trees[0] != theatre:
+		_trees = IafBriefing.trees(theatre)
+	return _trees[n.z / TREE_LEVELS].path_join("L%d/c_%d_%d.jpg" % [n.z % TREE_LEVELS, n.x, n.y])
 
 
 ## Worker: one tile, decoded as the flight's terrain decodes its colour nodes.
@@ -212,8 +222,11 @@ func _update_view() -> void:
 		_want.clear()
 		var now := Time.get_ticks_msec()
 		_keep = {}
-		for t in range(0, _tiles.size(), 7):
+		for t in range(0, _tiles.size(), TILE):
 			var n := Vector3i(int(_tiles[t + 1]), int(_tiles[t + 2]), int(_tiles[t]))
+			# A node in several parts comes once per part.
+			if _keep.has(n):
+				continue
 			_keep[n] = true
 			if _tex.has(n):
 				_tex[n].used = now
@@ -643,12 +656,16 @@ func _plate(font: Font, t: String, at: Vector2, px: int, taken: Array[Rect2]) ->
 
 ## The ground's decoded tiles, coarse to fine: a finer one over the coarser one it refines.
 func _draw_tiles(xf: Transform2D, k: float) -> void:
-	for t in range(0, _tiles.size(), 7):
+	for t in range(0, _tiles.size(), TILE):
 		var e = _tex.get(Vector3i(int(_tiles[t + 1]), int(_tiles[t + 2]), int(_tiles[t])))
 		if e != null and e.tex != null:
 			var at := xf * Vector2(_tiles[t + 3], _tiles[t + 4])
-			draw_texture_rect(
-				e.tex, Rect2(at, Vector2(_tiles[t + 5] - _tiles[t + 3], _tiles[t + 6] - _tiles[t + 4]) * k), false
+			var px: Vector2 = e.tex.get_size()
+			var uv := Rect2(_tiles[t + 7], _tiles[t + 8], _tiles[t + 9] - _tiles[t + 7], _tiles[t + 10] - _tiles[t + 8])
+			draw_texture_rect_region(
+				e.tex,
+				Rect2(at, Vector2(_tiles[t + 5] - _tiles[t + 3], _tiles[t + 6] - _tiles[t + 4]) * k),
+				Rect2(uv.position * px, uv.size * px)
 			)
 
 

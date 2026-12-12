@@ -1819,9 +1819,8 @@ pub const ART_DIR: &str = "converted/own/resource/3dobjects";
 
 /// Our own gun art, drawn here from formulas (no source image): `gunfire.tga`, the muzzle flash on the original's two
 /// crossed quads (player_weapons.gd `_muzzle_flash`: the top edge points forward, the muzzle at the centre), a flame
-/// white-hot at the muzzle tapering forward to an orange tip; `tracer.tga`, a round's streak (`_tracer`: the top edge
-/// is the head), a hot head fading to a red-orange tail. The alpha carries the shape (the flash's material adds by it,
-/// the tracer's blends).
+/// white-hot at the muzzle tapering forward to an orange tip. The alpha carries the shape (the flash's material adds
+/// by it). The tracers are a shader (modern-iaf/docs/weapons.md §2): a `tracer.tga` an older run drew is removed.
 fn gun_art(assets: &Path) -> Result<()> {
     let hot = [1.0, 0.95, 0.75];
     let pixel = |c: [f32; 3], edge: [f32; 3], k: f32| {
@@ -1836,17 +1835,10 @@ fn gun_art(assets: &Path) -> Result<()> {
         let k = if w > 0.0 { (1.0 - (u / w).powi(2)).max(0.0) * (1.0 - 0.6 * d.max(0.0)) } else { 0.0 };
         pixel(hot, [1.0, 0.45, 0.1], k)
     });
-    // x across (−1..1), v along the streak: 0 the head, 1 the tail.
-    let tracer = image::RgbaImage::from_fn(16, 128, |x, y| {
-        let (u, v) = ((x as f32 + 0.5) / 8.0 - 1.0, (y as f32 + 0.5) / 128.0);
-        let along = (v / 0.04).min(1.0) * (1.0 - v).powf(1.5);
-        pixel(hot, [1.0, 0.35, 0.1], along * (-(u / 0.45).powi(2)).exp())
-    });
     let dir = assets.join(ART_DIR);
     std::fs::create_dir_all(&dir).with_context(|| dir.display().to_string())?;
-    for (name, img) in [("gunfire.tga", flash), ("tracer.tga", tracer)] {
-        img.save(dir.join(name)).with_context(|| dir.join(name).display().to_string())?;
-    }
+    flash.save(dir.join("gunfire.tga")).with_context(|| dir.join("gunfire.tga").display().to_string())?;
+    let _ = std::fs::remove_file(dir.join("tracer.tga"));
     Ok(())
 }
 
@@ -2833,11 +2825,10 @@ mod tests {
         }
         // Records 115 / 116 stay out of the "all keys" list (no label), as in the original (docs/controls.md §3).
         assert_eq!((recs[115]["label"].as_str(), recs[116]["label"].as_str()), (Some(""), Some("")));
-        // Our gun art (gun_art): the flash white-hot at the muzzle (the centre), clear at the corners; the tracer's head.
-        let art = |f: &str| image::open(root.0.join(ART_DIR).join(f)).unwrap().to_rgba8();
-        let (flash, tracer) = (art("gunfire.tga"), art("tracer.tga"));
+        // Our gun art (gun_art): the flash white-hot at the muzzle (the centre), clear at the corners; no tracer art.
+        let flash = image::open(root.0.join(ART_DIR).join("gunfire.tga")).unwrap().to_rgba8();
         assert!(flash.get_pixel(32, 66)[3] > 200 && flash.get_pixel(0, 0)[3] == 0);
-        assert!(tracer.get_pixel(8, 8)[3] > 200 && tracer.get_pixel(8, 127)[3] < 10);
+        assert!(!root.0.join(ART_DIR).join("tracer.tga").exists());
         // Record 1 quits on Ctrl + Q (docs/controls.md §3).
         assert_eq!((recs[1]["dik"].as_u64(), recs[1]["modifiers"].as_u64()), (Some(0x10), Some(0x11)));
         // The laptop map: the rudder on Z / X (records 37 / 38), no numpad key (front-end.md §9.1).
