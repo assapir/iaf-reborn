@@ -126,7 +126,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   store, which the RWR, the data link and I-mode read. At the prologue's peak load on the Iris Xe the picture's CPU
   per slice: 13.15 → 8.56 ms, 8.56 → 8.07 ms, 11.91 → 7.69 ms (the last two runs with different loads, §16.6); the
   1 ms budget on the Iris Xe is not reached. The missiles are placed in the call that steps them (2026-12-13): at the
-  default load 3.03 / 3.11 → 2.82 / 2.90 ms (§16.6).
+  default load 3.03 / 3.11 → 2.82 / 2.90 ms (§16.6). The unit list is made only for its readers (2026-12-13):
+  2.83 / 2.91 → 2.43 / 2.47 ms; under 1 ms needs the design change in §16.6 (the batteries' ticks on a thread, the
+  threats as multimesh instances).
 - **The prologue flies: The Great Drone Night (2026-12-07, the user on the campaign tree: "I am ok with that, lets
   getting it started"; [campaign-plan.md](campaign-plan.md) §13.3; [../../docs/ai.md](../../docs/ai.md) §28):** the
   Campaign card's Start, with or without the Epic Fury map, and `./start-modern-iaf -- --mission 2101` fly it: Kidon 1,

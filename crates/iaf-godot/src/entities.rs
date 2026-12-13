@@ -134,6 +134,23 @@ fn afterburner(pilot_or_state: &Variant) -> bool {
     st.get("afterburner").and_then(|v| v.try_to::<i64>().ok()).unwrap_or(0) > 0
 }
 
+/// The weapons' unit record's keys (`units`).
+const UNIT_KEYS: [&str; 8] = ["key", "pos", "vel", "afterburner", "ent", "hostile", "half_span", "klass"];
+
+/// One record of the weapons' unit list (`units`), its keys `UNIT_KEYS`.
+fn unit_record(r: &Rec, k: &Keys<8>) -> VarDictionary {
+    let mut u = VarDictionary::new();
+    u.set(&k.0[0], &r.key);
+    u.set(&k.0[1], &crate::world::vector3(r.unit.pos).to_variant());
+    u.set(&k.0[2], &r.vel);
+    u.set(&k.0[3], &r.afterburner.to_variant());
+    u.set(&k.0[4], &r.ent.to_variant());
+    u.set(&k.0[5], &r.unit.hostile.to_variant());
+    u.set(&k.0[6], &r.half_span.unwrap_or(0.0).to_variant());
+    u.set(&k.0[7], &r.unit.class.to_variant());
+    u
+}
+
 fn number(v: &Variant) -> Option<f64> {
     v.try_to::<f64>().ok().or_else(|| v.try_to::<i64>().ok().map(|i| i as f64))
 }
@@ -426,21 +443,17 @@ impl IafEntities {
     /// call.
     #[func]
     fn units(&self) -> VarArray {
-        let k = Keys::new(["key", "pos", "vel", "afterburner", "ent", "hostile", "half_span", "klass"]);
-        let mut out = VarArray::new();
-        for r in self.recs.iter().filter(|r| r.shown) {
-            let mut u = VarDictionary::new();
-            u.set(&k.0[0], &r.key);
-            u.set(&k.0[1], &crate::world::vector3(r.unit.pos).to_variant());
-            u.set(&k.0[2], &r.vel);
-            u.set(&k.0[3], &r.afterburner.to_variant());
-            u.set(&k.0[4], &r.ent.to_variant());
-            u.set(&k.0[5], &r.unit.hostile.to_variant());
-            u.set(&k.0[6], &r.half_span.unwrap_or(0.0).to_variant());
-            u.set(&k.0[7], &r.unit.class.to_variant());
-            out.push(&u.to_variant());
+        let k = Keys::new(UNIT_KEYS);
+        self.recs.iter().filter(|r| r.shown).map(|r| unit_record(r, &k).to_variant()).collect()
+    }
+
+    /// The shown unit `key` as `units` gives it, {} for none: for a reader that needs one unit, not the list.
+    #[func]
+    fn unit(&self, key: GString) -> VarDictionary {
+        match self.by_key.get(&key.to_string()).map(|&i| &self.recs[i]) {
+            Some(r) if r.shown => unit_record(r, &Keys::new(UNIT_KEYS)),
+            _ => VarDictionary::new(),
         }
-        out
     }
 
     /// The RWR's emitter `key` as player_weapons.gd `_rwr_unit` gives it: {pos, klass, type, state}, {} gone,

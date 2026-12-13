@@ -59,8 +59,10 @@ var _pic_serial := -1
 var units: Callable
 var ground: Callable
 var own: Callable
-## The weapons' IafEntities (player_weapons.gd `_store`), refreshed by `units`: the radar reads the units from it.
+## The weapons' IafEntities (player_weapons.gd `_store`), refreshed by `units` or `refresh` (brings it up to this
+## update without making the units' list): the radar reads the units from it, and a record's unit by its key.
 var store = null
+var refresh: Callable
 var _ent_check := OS.get_environment("IAF_ENT_CHECK") == "1"
 var on_lock: Callable
 var illumination_lost: Callable
@@ -69,7 +71,8 @@ var detected: Callable
 var _r = ClassDB.instantiate("IafRadar")
 var _st := {}
 var _by_key := {}
-## The units of the last feed: `_by_key` made from them when a record needs its unit (`_attach`).
+## The units of the last feed without the store (with it, [] but under IAF_ENT_CHECK): `_by_key` made from them when
+## a record needs its unit (`_attach`).
 var _units: Array = []
 
 
@@ -100,14 +103,19 @@ func setup(type_code: int, lrs_nm := 0.0) -> void:
 
 ## Hands the own pose, the units and the terrain to the next call.
 func _feed() -> void:
-	_units = units.call() if units.is_valid() else []
 	_by_key = {}
 	var o: Dictionary = own.call() if own.is_valid() else {}
-	if store == null:
-		_r.set_input_units(o, _units, ground)
-		return
+	if store == null or not refresh.is_valid():
+		_units = units.call() if units.is_valid() else []
+		if store == null:
+			_r.set_input_units(o, _units, ground)
+			return
+	else:
+		refresh.call()
+		_units = []
 	_r.set_input_store(o, store, ground)
 	if _ent_check:
+		_units = units.call() if units.is_valid() else []
 		var got: String = _r.units_text()
 		_r.set_input_units(o, _units, ground)
 		if _r.units_text() != got:
@@ -148,9 +156,14 @@ func _sync() -> void:
 			illumination_lost.call()
 
 
-## A record gets its unit ({key, pos, vel, ent, hostile}) back.
+## A record gets its unit ({key, pos, vel, ent, hostile}) back: the store's record of it, else the fed list's.
 func _attach(c: Dictionary) -> Dictionary:
 	if c.is_empty():
+		return c
+	if store != null and refresh.is_valid():
+		var u: Dictionary = store.unit(String(c.key))
+		if not u.is_empty():
+			c.unit = u
 		return c
 	if _by_key.is_empty() and not _units.is_empty():
 		for u in _units:

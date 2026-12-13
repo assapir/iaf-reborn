@@ -3031,10 +3031,11 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   through `mission_entity_moved` or directly; the ballistic missiles from `IafBallistic.step_all`; the AI jets with
   their afterburner and jammer, `ai_flights.gd _pushed`), so an update reads no record but the player's side. The
   store serves the weapons' unit list (`player_weapons.gd _units`, with each unit's class for the data link and the
-  AIFF), the player's radar (`IafRadar.set_input_store`), the RWR's emitters (`IafRwr.set_store`; the player's own
-  entity through its lookup) and I-mode's aircraft on the HUD (`aircraft`). With `IAF_ENT_CHECK=1` the unit list
-  (each unit's place, velocity, afterburner, hostility and class), every emitter and I-mode's list are compared with
-  ones read from the records directly (`ENTCHECK MISMATCH` printed where they differ).
+  AIFF; made only for a reader that needs the whole list), one unit by its key (`unit`: the radar's contacts, the
+  MRM / HARM sight), the player's radar (`IafRadar.set_input_store`), the RWR's emitters (`IafRwr.set_store`; the
+  player's own entity through its lookup) and I-mode's aircraft on the HUD (`aircraft`). With `IAF_ENT_CHECK=1` the
+  unit list (each unit's place, velocity, afterburner, hostility and class), every emitter and I-mode's list are
+  compared with ones read from the records directly (`ENTCHECK MISMATCH` printed where they differ).
 - **The missiles in flight**: `IafMissile.step_all` runs every homing weapon's updates due at its target (a unit,
   the player's jet or a decoy; a unit's place read from the runtime's store) and places each one in the same call: its
   model moved and turned along its velocity, its sound at its place, and its smoke trail's head (its model's half

@@ -348,6 +348,9 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	seeker.set_head(Settings.modern_radar())
 	radar = Radar.new()
 	radar.units = _units
+	radar.refresh = func():
+		if host.runtime != null:
+			_refresh_store(host.runtime)
 	radar.ground = host.mission_ground
 	radar.own = own
 	radar.on_lock = _radar_lock
@@ -606,12 +609,7 @@ func _units() -> Array:
 	var memo_key := [rt.unit_serial, rt.entities.size()]
 	if _units_memo != null and _units_memo[0] == memo_key:
 		return _units_memo[1]
-	# Kept in Rust (IafEntities): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
-	if not is_same(_store, rt.store):
-		_store = rt.store
-		radar.store = _store
-		rwr.store = _store
-	_store.refresh(rt.unit_serial, rt.entities, rt.player_entity(), GunRounds.half_span_of)
+	_refresh_store(rt)
 	out = _store.units()
 	if _ent_check:
 		_check_units(out, IafRadar.units(rt.entities, rt.player_entity(), GunRounds.half_span_of))
@@ -619,6 +617,17 @@ func _units() -> Array:
 	if _units_memo != null:
 		_units_memo = [memo_key, out]
 	return out
+
+
+## The runtime's store (IafEntities) brought up to this update, without making the list's records (`_units`): what
+## Rust reads from it (the radar, the missiles' targets) needs no list.
+func _refresh_store(rt: Node) -> void:
+	# Kept in Rust (IafEntities): rt._world_of, rt._enemy_of_player and GunRounds.half_span_of per unit.
+	if not is_same(_store, rt.store):
+		_store = rt.store
+		radar.store = _store
+		rwr.store = _store
+	_store.refresh(rt.unit_serial, rt.entities, rt.player_entity(), GunRounds.half_span_of)
 
 
 ## IAF_ENT_CHECK: prints ENTCHECK MISMATCH where the store's list differs from the records'.
@@ -1889,22 +1898,24 @@ const MRM_R0 := 5.0
 
 ## The MRM (mode 2) / HARM (mode 8) sight this frame: {target (vfunc +0x28: the radar's A-A lock or TWS
 ## selection / the HARM page's selected emitter), locked (vfunc +0x2c), dlz [max, min], dist, r (the circle
-## size), pred (the predicted point, world), q (vfunc +0x38)}.
-func _sight(o: Dictionary, units: Array) -> Dictionary:
+## size), pred (the predicted point, world), q (vfunc +0x38)}. `units` the weapons' list (`_units`); null: the target
+## found by its key alone (`_unit_of`, every frame's sight without the list made).
+func _sight(o: Dictionary, units = null) -> Dictionary:
+	var find := func(key: String) -> Dictionary: return _unit(units, key) if units != null else _unit_of(key)
 	var target := {}
 	var locked := false
 	if hud_mode == 8:
 		locked = harm.selected != ""
-		target = _unit(units, harm.selected)
+		target = find.call(harm.selected)
 	elif hud_mode == 1:
 		# The IR object (vtable 0x601700): vfunc +0x28 the seeker's target, +0x2c (FUN_00463330) the radar's lock.
 		locked = radar.has_lock()
-		target = seeker.current(units)
+		target = find.call(String(seeker.target_key))
 	else:
 		locked = radar.has_lock()
 		var lk: Dictionary = radar.locked()
 		if radar.aa and not lk.is_empty():
-			target = _unit(units, String(lk.key))
+			target = find.call(String(lk.key))
 	var out := {"target": target, "locked": locked, "dlz": [], "dist": 0.0, "r": MRM_R0, "pred": null, "q": 1.0}
 	if target.is_empty() or not locked:
 		return out
@@ -1918,6 +1929,18 @@ func _sight(o: Dictionary, units: Array) -> Dictionary:
 		ClassDB.class_call_static("IafMrmSight", "in_circle", IrSeeker.screen_offset(o, out.pred), out.r, hud_only)[1]
 	)
 	return out
+
+
+## The shown unit `key` as `_units` gives it, {} none: from the list when it is made for this update, else the
+## store's record of that unit alone.
+func _unit_of(key: String) -> Dictionary:
+	var rt = host.runtime
+	if key == "" or rt == null:
+		return {}
+	if _units_memo != null and _units_memo[0] == [rt.unit_serial, rt.entities.size()]:
+		return _unit(_units_memo[1], key)
+	_refresh_store(rt)
+	return _store.unit(key)
 
 
 static func _unit(units: Array, key: String) -> Dictionary:
@@ -2052,7 +2075,8 @@ func _update_missiles() -> void:
 			_seeker_jam(mis)
 	# Every missile's updates due, and its model, sound and trail head placed, in Rust (IafMissile.step_all): its
 	# target a unit of the runtime's store (as `_units` gives it), the player's jet or a decoy (target_state).
-	_units()
+	if host.runtime != null:
+		_refresh_store(host.runtime)
 	var r: Array = Missile.step_all(
 		list,
 		now,
@@ -3673,7 +3697,7 @@ func _publish() -> void:
 	var shoot := false
 	var harm_pt = null
 	if hud_mode in [1, 2, 8]:
-		var sg := _sight(o, _units())
+		var sg := _sight(o)
 		var have: bool = stores.total(t, stores.current_name()) > 0
 		if hud_mode == 1:
 			# FUN_00461290: the circle FUN_00462c10 (the DLZ at the seeker's target with a radar lock) and the cue from

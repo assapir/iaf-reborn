@@ -1673,6 +1673,35 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     lines of sight. A coarse height map for the lines of sight cannot give the same answer with the terrain loaded
     by its level of detail and the scenery's walls on it (the sampler's 1.5 slope rule then decides by where its
     samples fall), so it is not built.
+- **The unit list made only for its readers** (13 December 2026; behaviour unchanged: `IAF_ENT_CHECK` prints no
+  mismatch, and the store's single records were compared with the list's in the bench, all equal;
+  [../../docs/ai.md](../../docs/ai.md) §27.5). The missiles' step and the radar bring the store up to the update
+  without making the list; the radar's contacts and the MRM / HARM sight take their unit by its key
+  (`IafEntities.unit`). In the bench's frame no reader needs the whole list any more.
+  - Iris Xe (1920 × 1080, the same bench at its default load, two runs each, main 8c224b94b against the branch on
+    the same day): the picture's CPU 2.83 / 2.91 → 2.43 / 2.47 ms (the weapons' update +1.19 / +1.23 → +0.79 /
+    +0.80; the hosts 1.64 / 1.68 → 1.65 / 1.67); 10.9–11.0 interceptors alive on average.
+  - The 1 ms budget is out of reach at this load without changing what the picture does. What is left, from the
+    Iris Xe's profile of the branch (under the profiler, ms a frame) and the build PC's timers inside the calls:
+
+    | Share | ms | What it is |
+    |---|---|---|
+    | The batteries | 0.64 | `IafSite.tick` 0.36: about 3,260 terrain samples a tick on 8–9 lines of sight, hardly any asked twice (build PC); their targets 0.15 |
+    | The weapons' update | 0.76 | each missile's step and placement 0.20, its smoke head 0.22, the jam rolls 0.10, the radar's contacts 0.04 |
+    | The smoke | 0.36 | `IafSmoke.lay` 0.19 (the ribbons' vertices uploaded), the flames placed 0.09 |
+    | The drones | 0.36 | `IafSalvo.step_placed` 0.27; on the build PC a call of five drones takes 26 µs: the step 7, the nodes' two writes 1.7 µs a drone, the rest their records and the store |
+    | The ballistic missiles | 0.21 | `IafBallistic.step_all` 0.10, the re-entry glows |
+
+    Most of it is fixed by the work itself: a terrain sample every 20 m on the lines that run near the ground (about
+    110 ns each on the build PC), one transform write per drawn unit (the engine passes it to every mesh of the
+    model), and the smoke's vertex uploads. Reading the drones' terrain under one lock for the whole step was
+    measured and gained nothing, so it is not kept.
+  - The best design option (inferred, not built): the batteries' ticks on a Rust worker thread, started when the
+    frame's targets are known and applied in the next frame (a battery decides every 0.5 s; its decisions come one
+    frame later), which takes about 0.5 ms off the main thread; and the drones and ballistic missiles drawn as
+    instances of one multimesh per type (one buffer write a frame instead of a node per unit), which takes most of
+    the node writes. Together about 1.6 ms on the Iris Xe at this load: still over 1 ms. The batteries tick a fixed
+    10 times a second in all, so their share a frame falls as the frame rate rises (0.36 ms at 23 frames a second).
 
 ### 16.7 The player's danger
 
