@@ -71,7 +71,6 @@ func run() -> void:
 	if lead == null:
 		settings().mission_files_override = []
 		return
-	var p0: Vector3 = lead.ent.world
 	var moved := -1.0
 	var t0: float = rt.now
 	Engine.time_scale = 8.0

@@ -360,7 +360,6 @@ func _tgp(hulk: Dictionary) -> void:
 	w.safety_off = true
 	w.release_pairs = false
 	var before: int = w.stores.total(650, "GBU-12")
-	var o: Dictionary = w.own()
 	var ground: float = p.z
 	var t0: float = tv._sim_time
 	# 800 m above the hulk, 6 km short, level at 200 m/s: the delayed release as the CCIP point nears it.

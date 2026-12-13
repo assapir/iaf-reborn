@@ -35,7 +35,6 @@ func _f35i() -> void:
 	if c3d == null:
 		return
 	var ctl = c3d.clickable
-	var sw: Dictionary = c3d.switches
 	var seat := _rec(c3d, "SEAT_SAFE")
 	check(is_equal_approx(ctl.value(seat), 0.0), "cold jet: the seat at SAFE (%.0f)" % ctl.value(seat))
 	check(not tv.addon.card.holds({"set": {"SEAT_SAFE": 1}}, {}), "the card's SEAT – ARMED open")

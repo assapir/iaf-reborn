@@ -199,7 +199,6 @@ func _shot_case(tv, name: String, wid: int, shots: bool) -> void:
 		semi == (w.semi_active.size() == 1) and w.radar.mode == w.radar.STT,
 		"%s: semi-active list %d, radar STT" % [name, w.semi_active.size()]
 	)
-	var mis = w.missiles[0]
 	for i in 600:
 		t += 0.05
 		w.update(t)

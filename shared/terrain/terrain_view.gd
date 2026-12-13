@@ -1885,7 +1885,7 @@ func _entity_final(ent: Dictionary) -> void:
 	if not ent.player:
 		_drop_lods(ent.node)
 	_intercepted(ent)
-	var pos := _class_explosion(ent)
+	_class_explosion(ent)
 	effects.set_smoke(rig if ent.player else ent.node, false)
 	# Event 0x4d: the external view following this object circles its wreck, then the cockpit (6 s).
 	if (

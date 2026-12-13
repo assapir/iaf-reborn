@@ -577,7 +577,6 @@ func _gate(u: Unit, now: float) -> bool:
 ## A weapon action of an AI jet; returns whether it happened (the brain marks the action type then).
 func _air_action(u: Unit, code: int, t: Dictionary) -> bool:
 	var now: float = ai.runtime.now
-	var act: Dictionary = {}
 	match code:
 		300:
 			return _launch(u, t, now)

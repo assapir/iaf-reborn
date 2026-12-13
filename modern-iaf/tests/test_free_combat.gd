@@ -298,7 +298,6 @@ func _runway() -> void:
 func _ground() -> void:
 	var r := await _start("ground")
 	var tv: Node = r[0]
-	var node: Node = r[1]
 	await fly(tv, 3.0)
 	var me: Vector3 = tv.player_world()
 	var ramon: Vector3 = fly_gd._lineup(fly_gd._ibx(), "Ramon")

@@ -104,7 +104,6 @@ func _scenes(g: Vector3, fwd: Vector3, side: Vector3, fx: Node) -> void:
 				"shot_missile", p0 + side * 500.0 * t + Vector3(0, 40.0 * sin(t * 2.0), 0), tv.trails.MISSILE
 			)
 			await process_frame
-		var head: Vector3 = p0 + side * 500.0 * t
 		await _save_png("trail_2.5")
 
 
