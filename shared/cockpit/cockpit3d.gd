@@ -866,7 +866,9 @@ func _screen_viewport(screen: MeshInstance3D, px: Vector2i) -> SubViewport:
 ## (viewport px, empty = the whole picture), brightness]], the textures the 3D screens already show (no second draw):
 ## the MFDs left to right, or the panoramic display. `map`: only the display showing the moving map (an MFD on the
 ## HSD, the panoramic display's TSD portal), [] when none does. The brightness is the screen's own (dark unpowered,
-## turned down at night).
+## turned down at night). Each entry ends with its tap, Callable(px in the texture) -> bool, true when it hit: the
+## panoramic display's own (pcd.gd click, as a click in the cockpit), on an MFD the push button whose label is there
+## (_tap_mfd: screen 2 shows no bezel).
 func exported_displays(map: bool) -> Array:
 	if not _pcd.is_empty():
 		var p: Control = _pcd[0]
@@ -877,15 +879,26 @@ func exported_displays(map: bool) -> Array:
 					region = p.portals()[i]
 			if region.size == Vector2.ZERO:
 				return []
-		return [[(_pcd[1] as SubViewport).get_texture(), region, _on_shown.x]]
+		return [[(_pcd[1] as SubViewport).get_texture(), region, _on_shown.x, p.click]]
 	var out := []
 	var screens := _screens.duplicate()
 	screens.sort_custom(func(a, b): return a[0].index < b[0].index)
 	for e in screens:
 		if not map or e[0].page == Mfd.TSD:
 			var m := e[2].material_override as StandardMaterial3D
-			out.append([(e[1] as SubViewport).get_texture(), Rect2(), m.emission_energy_multiplier])
+			out.append(
+				[(e[1] as SubViewport).get_texture(), Rect2(), m.emission_energy_multiplier, _tap_mfd.bind(e[0])]
+			)
 	return out
+
+
+## A tap at `px` (the MFD's texture px) on the second screen: the push button whose label is under it pressed, as the
+## panoramic display's portals take them (mfd.gd touch_osb, the cockpit's numbering); true when one was.
+func _tap_mfd(px: Vector2, mfd: Control) -> bool:
+	var osb := Mfd.touch_osb(px / mfd.screen_px)
+	if osb > 0:
+		mfd.press(osb)
+	return osb > 0
 
 
 ## The F-35I's displays: a matte anti-reflective glass, black by day (at roughness 0.25 the glass mirrored the sky and

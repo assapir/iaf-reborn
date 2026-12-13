@@ -3,13 +3,15 @@
 #     -s ../modern-iaf/tests/_front_end_shot.gd
 # Writes SHOT_DIR/<screen>_<lang>.png (free: the Scramble screen; free_time, free_random: its Date and time row at 2215
 # on day 172 (21 June in 2026) and Random; the Settings: prefs_<section>_*, prefs_about_* (the pane on Buildings and
-# trees), prefs_search_*; the Pilot screens: _pilot) at 1920×1080 (the front end in a viewport of that size, whatever
-# the window's) with the sample pilot log and debrief of test_front_end.gd (debrief: the sample flight; debrief_fail: a
-# record from before the goals and the recording, its take-off with the gear never raised; fly_again: the debrief's Fly
-# again; log_filtered: the Pilot log filtered to one mission; hangar_<lang>.json: the boxes of MARKS, the manual's
-# numbers). SHOT_ONLY=<screens> takes those alone (comma-separated, e.g. SHOT_ONLY=missions,section; SHOT_ONLY=pilot the
-# Pilot screens); SHOT_SIZE=1280x720 renders at that size (the 1920 × 1080 canvas scaled to it). nodata_hangar /
-# nodata_missions: a fresh install (IAF_ASSETS_DIR an empty folder for those two).
+# trees), prefs_search_*, with GODOT_WINDOW_SCREENS=3 prefs_monitor_* and prefs_monitor_gone_* (the second screen's
+# Monitor row, its pane, a chosen monitor unplugged); the Pilot screens: _pilot) at 1920×1080 (the front end in a
+# viewport of that size, whatever the window's) with the sample pilot log and debrief of test_front_end.gd (debrief: the
+# sample flight; debrief_fail: a record from before the goals and the recording, its take-off with the gear never
+# raised; fly_again: the debrief's Fly again; log_filtered: the Pilot log filtered to one mission; hangar_<lang>.json:
+# the boxes of MARKS, the manual's numbers). SHOT_ONLY=<screens> takes those alone (comma-separated, e.g.
+# SHOT_ONLY=missions,section; SHOT_ONLY=pilot the Pilot screens); SHOT_SIZE=1280x720 renders at that size (the 1920 ×
+# 1080 canvas scaled to it). nodata_hangar / nodata_missions: a fresh install (IAF_ASSETS_DIR an empty folder for those
+# two).
 # SHOT_JET=<unit> picks that jet in the Hangar (the Sufa, f16i, if unset).
 extends "res://../tests/godot/base.gd"
 
@@ -72,6 +74,15 @@ func run() -> void:
 				fe.show_page("prefs")
 				await _shot(vp, dir, "prefs_search_" + lang)
 				fe.pref_search = ""
+				if DisplayServer.get_screen_count() >= 3:
+					# The second screen's Monitor (GODOT_WINDOW_SCREENS=3): its pane, then a chosen one unplugged.
+					fe.show_page("prefs")
+					fe._about("second_screen_monitor")
+					await _shot(vp, dir, "prefs_monitor_" + lang)
+					s.second_screen_monitor = 9
+					fe.show_page("prefs")
+					await _shot(vp, dir, "prefs_monitor_gone_" + lang)
+					s.second_screen_monitor = -1
 		for p in Array(only.split(",")).filter(func(x): return x != "prefs") if only != "" else SCREENS:
 			if p == "debrief":
 				fe.open_debrief(ids.pass)

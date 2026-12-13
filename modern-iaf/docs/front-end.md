@@ -1600,6 +1600,11 @@ The Settings follow the approved mock r3_settings (the finish list's F7, 2026-11
   no preset; it is never a pick.
 - **Second screen** (Graphics, under Full screen): Off, MFDs or Map, the cockpit's displays on a second monitor
   ([cockpit.md](cockpit.md) §9); greyed with "Needs a second monitor." on one. Its chip reads "under 3.3 ms" when on.
+- **Monitor** (under Second screen, shown with three monitors or more): the monitor the second screen opens on, one
+  choice per monitor connected but the game's, by its number from 1 and its size ("2 (1920 × 1080)"). Until one is
+  chosen, the first monitor other than the game's is lit. A chosen monitor that is unplugged shows "Monitor 3 is not
+  connected: connect it or choose another." under the row's name, with no choice lit; the flight then uses the first
+  monitor other than the game's.
 - **General** (the last section; the user, 3 Dec 2026: "can we move updates and language to the same "general"
   settings page?", "and move it to the buttom"): the Language row, then Updates on start.
 

@@ -24,13 +24,14 @@
 
 #idx("הגדרות גרפיקה")
 #settings-table(
-  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "second_screen", "vsync"),
+  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "second_screen", "second_screen_monitor", "vsync"),
   notes: (
     antialiasing: [ב-Mac האפשרות הרביעית נקראת MetalFX.],
     shadow_reach: [הפקד הוא מתג: #scr("on") הוא הטווח הרחוק.],
     clouds: [#scr("clouds_volumetric") מעומעם במחשב שהגרפיקה שלו אינה יכולה לצייר אותו.],
     scenery: [מעומעם, עם הסיבה מתחת לשם, כל עוד שלב הרשות של ההתקנה הושמט או לא נבנה (@setup-leave-out).],
     second_screen: [מעומעם, עם הסיבה מתחת לשם, במחשב עם מסך אחד.],
+    second_screen_monitor: [מוצג במחשב עם שלושה מסכים או יותר. כשהמסך שנבחר מנותק, שורה מתחת לשם אומרת זאת; החלון נפתח אז על המסך הראשון שאינו מסך המשחק.],
   ),
 )
 
@@ -47,6 +48,7 @@
   [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") בלי שלב ההתקנה],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
   [#scr("second_screen")], [#scr("off"), #scr("second_screen_mfds"), #scr("second_screen_map")], [#scr("off")],
+  [#scr("second_screen_monitor")], [כל מסך מחובר מלבד מסך המשחק, לפי מספרו וגודלו], [המסך הראשון שאינו מסך המשחק],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
 
@@ -97,7 +99,7 @@
   [#scr("terrain_detail")], [50%: #scr-text("cost_none"). 75% ו-100%: פחות מ-3.3 מ"ש.],
   [#scr("clouds")], [#scr-text("clouds_original"): #scr-text("cost_none"). #scr-text("clouds_volumetric"): #scr-text("cost_medium").],
   [#scr("scenery")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("on"): פחות מ-3.3 מ"ש. #scr-text("scenery_detailed"): #scr-text("cost_high").],
-  [#scr("fullscreen"), #scr("vsync")], [#scr-text("cost_none"): הן אינן עולות זמן ציור.],
+  [#scr("fullscreen"), #scr("second_screen_monitor"), #scr("vsync")], [#scr-text("cost_none"): הן אינן עולות זמן ציור.],
   [#scr("second_screen")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("second_screen_mfds"), #scr-text("second_screen_map"): פחות מ-3.3 מ"ש (1 עד 3 מ"ש במחשב הנייד עם Iris Xe).],
 )
 

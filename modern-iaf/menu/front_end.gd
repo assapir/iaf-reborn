@@ -8,6 +8,7 @@ extends Control
 
 const Look := preload("res://menu/look.gd")
 const Fly := preload("res://flight/fly.gd")
+const SecondScreen := preload("res://flight/second_screen.gd")
 const Wizard := preload("res://setup/wizard.gd")
 const Updater := preload("res://shared/util/updater.gd")
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
@@ -98,6 +99,7 @@ const PREFS := [
 				"segments",
 				[["off", "off"], ["second_screen_mfds", "mfds"], ["second_screen_map", "map"]]
 			],
+			["second_screen_monitor", "segments"],
 			["vsync", "switch", []],
 		]
 	],
@@ -1871,7 +1873,7 @@ func _fill_prefs() -> void:
 	var first := ""
 	var focusables: Array = []
 	for g in PREFS:
-		var shown: Array = g[1].filter(func(row): return _pref_matches(row)) if pref_search != "" else g[1]
+		var shown: Array = g[1].filter(func(row): return _offered(row) and (pref_search == "" or _pref_matches(row)))
 		var tab: Button = find_child("Section_" + g[0], true, false)
 		tab.find_child("Count", true, false).text = str(shown.size())
 		# While searching no section is lit: the list holds every section's matches.
@@ -1995,7 +1997,7 @@ func pref_defaults() -> void:
 			# The telemetry rows are the player's consent and its actions, not preferences: Defaults leaves them.
 			if row[0] == "language" or row[1] in ["page", "action"] or row[0].begins_with("telemetry_"):
 				continue
-			if pref_search == "" or _pref_matches(row):
+			if _offered(row) and (pref_search == "" or _pref_matches(row)):
 				Settings.set(row[0], Settings.default_value(row[0]))
 	Settings.save()
 	SoundBuses.apply()
@@ -2121,6 +2123,8 @@ func _preview(key: String) -> Control:
 
 ## A choice's name on its row (the switches' Off / On, a slider's percent).
 func _choice_name(row: Array, v) -> String:
+	if row[0] == "second_screen_monitor":
+		v = _monitor(v)[0]
 	if v is bool:
 		return s("on") if v else s("off")
 	if v is float:
@@ -2342,6 +2346,14 @@ func _pref_row(parent: Control, row: Array) -> void:
 	ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ctl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var value = Settings.get(key)
+	if key == "second_screen_monitor":
+		# The monitor screen 2 opens on (second_screen.gd screen_of); a chosen one unplugged says so, in its place.
+		var at := _monitor(value)
+		value = at[0] if at[1] else -2  # unplugged: no choice lit, so any one picked clears the notice
+		if not at[1] and not off:
+			var gone := _text(t, s("second_screen_monitor_gone") % (Settings.second_screen_monitor + 1), "Small")
+			gone.name = "Gone"
+			gone.custom_minimum_size.x = 230
 	# With no joystick connected the controls are the keyboard's (Joystick reads no axis): the row shows Keyboard, the
 	# device's choice greyed; the stored choice comes back when one is plugged in.
 	var no_joy: bool = key in JOY_ROWS and Joystick.device() < 0
@@ -2435,6 +2447,13 @@ func pref_choices(row: Array) -> Array:
 		return row[2]
 	var key: String = row[0]
 	var out := []
+	if key == "second_screen_monitor":
+		# The monitors connected but the game's, by number (from 1) and size; none with one.
+		for i in DisplayServer.get_screen_count() if DisplayServer.get_screen_count() > 1 else 0:
+			if i != DisplayServer.window_get_current_screen():
+				var px := DisplayServer.screen_get_size(i)
+				out.append(["%d (%d × %d)" % [i + 1, px.x, px.y], i])
+		return out
 	for c in PrefChoices.CHOICES.get(key, []):
 		var label := "%s_%s" % [key, c[1]]
 		if not strings.has(label):
@@ -2442,6 +2461,16 @@ func pref_choices(row: Array) -> Array:
 		var name: String = PrefChoices.state(key, c[1]).name
 		out.append([name if name != "" else label, c[1]])
 	return out
+
+
+## True when a row is on the screen: the second screen's Monitor only with three monitors or more (a choice to make).
+static func _offered(row: Array) -> bool:
+	return row[0] != "second_screen_monitor" or DisplayServer.get_screen_count() >= 3
+
+
+## The second screen's monitor for the choice `chosen` (second_screen.gd screen_of): [monitor, the choice connected].
+static func _monitor(chosen: int) -> Array:
+	return SecondScreen.screen_of(chosen, DisplayServer.window_get_current_screen(), DisplayServer.get_screen_count())
 
 
 ## A joystick plugged in or out: the Devices section again, its Joystick row greyed or alive.
@@ -2506,6 +2535,10 @@ func _set_pref(key: String, value: Variant) -> void:
 		Music.apply()
 	if SAMPLES.has(key):
 		play_sample(key)
+	if key == "second_screen_monitor" and _pref_rows.has(key):
+		var gone: Node = _pref_rows[key].find_child("Gone", true, false)
+		if gone != null:
+			gone.queue_free()  # a connected monitor chosen in place of the unplugged one
 	if key == "language":
 		# Every string switches at once: the screen again in the new language.
 		show_page(page)

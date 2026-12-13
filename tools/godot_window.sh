@@ -52,7 +52,7 @@ else
 		command -v $c >/dev/null || { echo "godot_window.sh: $c is required for a hidden render" >&2; exit 1; }
 	done
 	res=1920x1080
-	# GODOT_WINDOW_SCREENS=2 in this script's environment adds a second virtual monitor (a two-screen test,
+	# GODOT_WINDOW_SCREENS=N in this script's environment gives N virtual monitors (the second-screen tests,
 	# modern-iaf/docs/cockpit.md §9), the size of --resolution.
 	more=()
 	for ((i = 0; i < ${#args[@]} - 1; i++)); do [[ ${args[i]} == --resolution ]] && res=${args[i + 1]}; done

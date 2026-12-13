@@ -920,6 +920,13 @@ func prefs(fe: Control) -> void:
 			check(
 				not load("res://flight/second_screen.gd").wanted() or not one_screen, "prefs: no window on one monitor"
 			)
+			# Its monitor: shown with three monitors or more, one choice per monitor but the game's.
+			var mon: Control = fe.find_child("Pref_second_screen_monitor", true, false)
+			var count := DisplayServer.get_screen_count()
+			check(
+				mon == null if count < 3 else mon.find_children("Choice_*", "Button", true, false).size() == count - 1,
+				"prefs: Monitor only with three monitors or more, each but the game's (%d)" % count
+			)
 			s.second_screen = "off"
 			var sc: Control = fe.find_child("Pref_scenery", true, false)
 			var radios := sc.find_children("Choice_*", "Button", true, false)
@@ -1014,7 +1021,9 @@ func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
 	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179).
-	var counts := {"graphics": 10, "sound": 5, "devices": 7, "general": 7}
+	var counts := {
+		"graphics": 10 if DisplayServer.get_screen_count() < 3 else 11, "sound": 5, "devices": 7, "general": 7
+	}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)
 		check(n.text == str(counts[g]), "settings: %s counts %d (%s)" % [g, counts[g], n.text])

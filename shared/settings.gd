@@ -112,6 +112,7 @@ const PREFS := {
 		"show_all_keys",
 		"fullscreen",
 		"second_screen",
+		"second_screen_monitor",
 		"imagery_israel",
 		"imagery_outside",
 		"antialiasing",
@@ -245,6 +246,9 @@ var fullscreen := false
 ## Modern IAF's second screen (Preferences → Graphics; modern-iaf/docs/cockpit.md §9): "off", the cockpit's "mfds" or
 ## the moving "map" on a second monitor (modern-iaf/flight/second_screen.gd).
 var second_screen := "off"
+## Its monitor (0 the first the system lists), -1 none chosen: the first that is not the game's (second_screen.gd
+## screen_of).
+var second_screen_monitor := -1
 ## VSync (ours, on the Graphics page): frames in step with the display (no tearing, frame rate capped).
 var vsync := true
 ## Terrain imagery per region (ours, Extras page; docs/imagery.md): "original" or a converted layer

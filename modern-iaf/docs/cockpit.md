@@ -1534,8 +1534,17 @@ What it is (`modern-iaf/flight/second_screen.gd`, `cockpit3d.gd exported_display
   display's texture. Nothing is drawn a second time.
 - **The same brightness.** Each picture is shown at its screen's own level: dark on a cold jet, at the MFD
   brightness when powered, turned down at night (§5.5).
-- **The keyboard stays with the jet.** The window never takes the focus; the displays are worked from the cockpit
-  (their push buttons and keys), as in the 3D cockpit. No key of its own: the choice is a setting.
+- **The keyboard stays with the jet.** The window never takes the focus. No key of its own: the choice is a setting.
+- **Clicks work the displays.** A left click on an MFD presses the push button whose label is under it (the label's
+  touch zone, `mfd.gd touch_osb`, as the F-35I's portals take them), since screen 2 shows the display without its
+  bezel; a click on the F-35I's panoramic display taps it as a click in the cockpit does (`pcd.gd click`), in the Map
+  crop too. Both go through the cockpit's own handlers (`cockpit3d.gd exported_displays`: each display's tap, the
+  MFD's `press`); a click on a page (the radar's cursor) does nothing there.
+- **The monitor.** "Monitor", under "Second screen" with three monitors or more, lists every monitor connected but the game's, by its number from 1
+  and its size. Until one is chosen, the first monitor other than the game's is used. A chosen monitor that is
+  unplugged, or that now holds the game, gives way to the first other one; when unplugged, the Settings row says
+  "Monitor N is not connected: connect it or choose another." under its name. One rule decides it for the row and the flight
+  (`second_screen.gd screen_of`).
 - **Its own swap chain without vsync,** so the flight never waits for the second monitor's refresh.
 - **When:** the flight opens it at its start (`sim_flight.gd`), so a change applies at the next flight; it closes with
   the flight.
@@ -1552,12 +1561,12 @@ filling the second; the default settings, airborne in the cockpit, vsync off, 30
 second window's own GPU time 0.24 to 0.33 ms; the frame 1 to 3 ms longer than with it off (41 to 42 ms a frame there),
 within the Settings' measurement noise of 3.3 ms, so its chip reads "under 3.3 ms" (front-end.md §14.1).
 
-Test: `modern-iaf/tests/test_front_end.gd` (the row, greyed with its why on one monitor, no window made). Pictures:
+Tests: `modern-iaf/tests/test_front_end.gd` (the rows, greyed with their why on one monitor, no window made),
+`modern-iaf/tests/test_second_screen.gd` (the monitor rule; a click on each jet's displays presses or taps through the
+cockpit). Pictures:
 `GODOT_WINDOW_SCREENS=2 tools/godot_window.sh … -s ../modern-iaf/tests/_second_screen_shot.gd` (screen 1, screen 2 in
 each mode, the notice in both languages; `GODOT_WINDOW_SCREENS=2` gives the hidden compositor a second monitor).
 
-Open: clicks on screen 2's push buttons (the displays are worked from the cockpit); a choice of the monitor with three
-or more (the first that is not the game's is taken).
 
 [^uoaf]: UOAF codex, "RWR" (Falcon BMS community reference of the US AN/ALR-56: airborne emitters "displayed with an
     inverted V on top of them", "U" unknown and "S" search radars; "Symbology may differ on foreign F16 (IAF, EAF,
