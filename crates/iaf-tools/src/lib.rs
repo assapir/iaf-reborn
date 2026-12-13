@@ -63,6 +63,7 @@ pub mod thirdparty;
 pub mod training;
 pub use iaf_formats::terrain_types;
 pub mod upscale;
+pub mod yak130;
 
 /// The box [min x, min y, max x, max y] of `points` ([MAX, MAX, MIN, MIN] when empty).
 pub fn bbox<P: std::borrow::Borrow<[f64; 2]>>(points: impl IntoIterator<Item = P>) -> [f64; 4] {

@@ -39,9 +39,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   km and flown by the enemy brain on the area's network: two R-73s each, no gun, no radar (its pilots' eyes and the
   ground's vector). Its own unit record, aircraft definition (type 1030) and 6-DoF set, its thrust fit to its published climb
   (flight-model.md §9.23); a jet without an afterburner keeps its military thrust above the detent (the Eitam's too). Drawn
-  with the MiG-29's model until its own. Checked by `crates/iaf-flight/tests/sixdof.rs` `yak130_flies_its_figures`,
+  with its own model, the FlightGear Yak-130 in Iran's paint (campaign-plan.md §16.2). Checked by `crates/iaf-flight/tests/sixdof.rs` `yak130_flies_its_figures`,
   `crates/iaf-ai/tests/intercept.rs`, `crates/iaf-campaign/tests/campaign.rs` and
-  `modern-iaf/tests/test_campaign_yak.gd`. Not started: its own model (another branch); its name in the AWACS's calls
+  `modern-iaf/tests/test_campaign_yak.gd`. Not started: its name in the AWACS's calls
   (a voice line).
 - **The launcher hunt on a campaign day (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §9.4 items 3–4, §17 phase 5):** a launcher group is hunted (ציד משגרים) by a

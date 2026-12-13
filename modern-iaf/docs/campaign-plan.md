@@ -1325,9 +1325,28 @@ The user's decision (§1, the models): downloaded where a model is available, th
 `tools/enemy_models/missiles.py`), made as the Eitam and the radar trucks were (`tools/eitam/eitam.py`,
 `tools/enemy_models/radars.py`): each missile a body of revolution with its fins and stages, a few hundred triangles,
 shaped and painted after photographs (not shipped), the launcher boxes of canisters on a semi-trailer. The Quds is
-drawn with the Paveh's model (§16.9). The Yak-130 flies drawn with the MiG-29's model until its own (§3; its own
-model, built by us, on its own branch). A missile is seen up close for a second at most and at night mostly as
+drawn with the Paveh's model (§16.9). A missile is seen up close for a second at most and at night mostly as
 its light, so the light and the smoke matter more than the shape (inferred).
+
+**The Yak-130** (`yak130`; the user, 13 December 2026: "The yak model just look like hunk. Find an open model"): the
+FlightGear Yak-130 by pjedvaj, StuartC and Tomaskom (GPL 3.0[^fg-yak]), converted by `iaf-convert yak130-detailed`
+(`crates/iaf-tools/src/yak130.rs`) into `shared/extra/models/yak130/yak130.glb` (its sources and changes in
+`SOURCES.md` there). It is checked from its references' cameras, side by side and overlaid (photographs looked at
+only, not shipped[^commons-yak][^iriaf-yak]).
+
+| item | value |
+|---|---|
+| size | FlightGear's own, unscaled: 11.58 m from the nose to the tailplanes' tips (11.41 m to the fin's tip), 9.77 m over the wingtip rails, 4.81 m from the ground to the fin's top; published 11.49 m, 9.84 m and 4.76 m[^w-yak] (+0.8 %, −0.7 %, +1.1 %; one scale cannot bring all three closer, so none is applied). The RIAT 2012 side view[^commons-yak], scaled so its nose to the fin's tip is the published 11.49 m, lies on the model's nose, canopy, wing, gear and fin outline (the photograph is a few degrees off the side) |
+| paint | Iran's Yak-130s (7-9701 and 7-9700 delivered in September 2023[^iriaf-yak]), painted over FlightGear's default livery (a yellow primer) by where each texel is on the jet, its panel lines kept: white, a dark grey radome, saffron orange along the top of the nose and the canopy's sills and on the outer wings and tailplanes, teal on the back and the extensions and in two bands across each wing, the fin orange over a white line over teal with a dark cap along its tip and the Iranian flag, the IRIAF roundel on the tail's sides, IRIAF and 7-9701 on the nose (markings ours, `tools/enemy_models/yak130_markings.png`); the undersides white: open (no photograph of an Iranian one from below was found) |
+| triangles | 48,864: the airframe 19,658, the two crew 17,556, the gear legs 7,620, the doors 1,324, the control surfaces and air brake 1,840, the canopy 866 |
+| textures | FlightGear's 2,048 px livery (repainted) and its gear's 512 px, the crew's and seats' (compressed to S3TC at the parse, `shared/util/gltf.gd` `YAK130_DIR`) |
+| nodes | named as the 1998 game's (docs/part-animation.md): AilerL/R, FlapL/R, ElevaL/R, Rudde, SpdbrU, canopy, pilot (both crew), LdgF/L/R, LdgDr (the nose doors, the main legs' outer doors and the auxiliary intakes' doors open), LdgDrUp (the same shut, with the intakes' covers) with their `<part>1/2` hinge helpers on `Yak-130.xml`'s lines, the stations A–I on FlightGear's pylons and rails (A the left rail, E under the body), StationCha / StationFla (under the tail, inferred), Camera, EndWingL/R, height and EngineL/R with EngineL1/R1, so `aircraft::describe_glb` reads it as the MiG-29's |
+| crew | the FlightGear MiG-29's pilot and K-36DM seat, twice, at the Yak-130's `Cockpit.xml` offsets; no cockpit interior (FlightGear's is a separate model) |
+| gear | the legs swing forward about the jet's x axis (the doors' angles and the legs' pivots from `Yak-130.xml`; its main legs also turn their wheels flat, not drawn); the nose leg raised 5 cm, as loaded (inferred) |
+
+- **Pictures:** `modern-iaf/tests/_yak130_shot.gd` (parked, from the two references' cameras; in the air from a chase
+  camera and as a fighter sees it from behind; a parked pair as a strike sees it; `SHOT_BENCH=1` the pair's cost).
+- **Open:** the undersides' paint; the dispensers' place.
 
 ### 16.3 The effects
 
@@ -1635,6 +1654,11 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     in Rust for the radar and the missiles without the per-frame records, and every missile placed in the same Rust
     call that steps it.
 
+- **The Yak-130 model** (13 December 2026, §16.2; `modern-iaf/tests/_yak130_shot.gd` `SHOT_BENCH=1`): a pair in the
+  air 400 m ahead drawn and hidden, all settings on, vsync off, 300 frames each, on the Iris Xe at 1600 × 900: frame
+  17.97 → 18.26 ms (+0.29 ms), GPU 10.76 → 10.66 ms (within run-to-run noise), draw calls 113 → 149. No lower level of
+  detail is needed.
+
 ### 16.7 The player's danger
 
 - **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real
@@ -1716,7 +1740,7 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
 - **The launch points:** David's Sling's twelve canister mouths are 6.15 m up, at x = ±0.28 and ±0.84 m across and
   z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
 - **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
-  Dome); the batteries are placed by their launchers. The Yak-130's own model (§16.2).
+  Dome); the batteries are placed by their launchers.
 
 ### 16.10 The strike targets' models
 
@@ -1788,7 +1812,7 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    §9.4 item 8).
 5. **Placing the enemy from a mission** (what the prologue did not already build) and the missing flight tasks (§9.4
    items 2–3), the launchers (item 4), and the Yak-130 (§3); built 10 December 2026: the S-300's network, the
-   launcher hunt, the Yak-130 pair over Tehran (its own model on its own branch, the MiG-29's standing in), and the
+   launcher hunt, the Yak-130 pair over Tehran (drawn with its own model, §16.2), and the
    Iranian airbases' hardened shelters as targets (§9.4 items 5 and 8; drawn with their own model, §16.10).
 6. **The player's flight live** (built 8 December 2026, §9.3): the package to mission, the bubble, the results by unit
    id (§9.4 item 6, for the units the mission places). The bubble is the player's four-ship and its target's area;
@@ -2133,3 +2157,12 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://defencesecurityasia.com/en/iran-su-35-hamadan-air-base-satellite-imagery-hardened-shelters/
 [^osm-has]: OpenStreetMap, ways 1198397958, 1198397959, 1198397960 and 1198397961 (© OpenStreetMap contributors, ODbL),
     https://www.openstreetmap.org/way/1198397958
+[^fg-yak]: The FlightGear Yak-130, https://github.com/FGMEMBERS/Yak-130, commit ecc7910 (27 May 2017), GPL 3.0;
+    its `Yak-130.xml` (hinges, door angles) and `Models/Cockpit/Cockpit.xml` (the crew's offsets)
+[^commons-yak]: Wikimedia Commons, looked at only: "Yak 130 Mitten - RIAT 2012 (8688462257).jpg" by Tim Felce
+    (Airwolfhound, CC BY 2.0); "Yakovlev Yak-130 (4321423919).jpg" by Dmitry Terekhov (CC BY-SA 2.0, MAKS 2009 with
+    its data board)
+[^iriaf-yak]: The IRIAF's and Tasnim's photographs of 7-9701 on the apron at Isfahan, as published in The
+    Aviationist, 3 September 2023, https://theaviationist.com/2023/09/03/iran-yak-130 and The War Zone,
+    https://www.twz.com/iran-receives-russian-yak-130-advanced-trainer-jets (looked at only)
+[^w-yak]: Wikipedia, "Yakovlev Yak-130" (11.49 m long, 9.84 m span, 4.76 m high), https://en.wikipedia.org/wiki/Yakovlev_Yak-130

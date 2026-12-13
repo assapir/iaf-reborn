@@ -609,46 +609,52 @@ fn repaint(img: &mut RgbaImage, tex: &str, pieces: &[Piece]) {
         }
     }
     for p in pieces.iter().filter(|p| !UNPAINTED.iter().any(|u| p.name.starts_with(u))) {
-        for (_, pos, nrm, uv) in p.tris.iter().filter(|t| t.0.texture == tex) {
-            let px = uv.map(|t| [t[0] * w as f32, t[1] * h as f32]);
-            let den = (px[1][1] - px[2][1]) * (px[0][0] - px[2][0]) + (px[2][0] - px[1][0]) * (px[0][1] - px[2][1]);
-            if den.abs() < 1e-9 {
+        for t in p.tris.iter().filter(|t| t.0.texture == tex) {
+            texels(t, w, h, |tx, ty, at, n| {
+                let s = src.get_pixel(tx, ty);
+                let c = [s[0] as f32, s[1] as f32, s[2] as f32];
+                let Some(base) =
+                    FG_PAINT.iter().find(|f| (0..3).map(|k| (c[k] - f[k]).abs()).fold(0.0, f32::max) < PAINT_TOL)
+                else {
+                    return;
+                };
+                let paint = if n[1] < -0.3 {
+                    UNDERSIDE
+                } else if camo_dark(at) {
+                    CAMO_DARK
+                } else {
+                    CAMO_LIGHT
+                };
+                let shade = (c.iter().sum::<f32>() / base.iter().sum::<f32>()).clamp(0.85, 1.1);
+                let v = paint.map(|p| (p * shade).round().clamp(0.0, 255.0) as u8);
+                img.put_pixel(tx, ty, Rgba([v[0], v[1], v[2], 255]));
+            });
+        }
+    }
+}
+
+/// Every texel of a `w` x `h` texture that triangle `t`'s uvs cover: `f(x, y, position, unit normal)` there.
+pub(crate) fn texels(t: &Tri, w: u32, h: u32, mut f: impl FnMut(u32, u32, V, V)) {
+    let (_, pos, nrm, uv) = t;
+    let px = uv.map(|t| [t[0] * w as f32, t[1] * h as f32]);
+    let den = (px[1][1] - px[2][1]) * (px[0][0] - px[2][0]) + (px[2][0] - px[1][0]) * (px[0][1] - px[2][1]);
+    if den.abs() < 1e-9 {
+        return;
+    }
+    let lo = |k: usize, n: u32| px.iter().map(|q| q[k]).fold(f32::MAX, f32::min).floor().clamp(0.0, n as f32) as u32;
+    let hi = |k: usize, n: u32| px.iter().map(|q| q[k]).fold(f32::MIN, f32::max).ceil().clamp(0.0, n as f32) as u32;
+    for ty in lo(1, h)..hi(1, h) {
+        for tx in lo(0, w)..hi(0, w) {
+            let (qx, qy) = (tx as f32 + 0.5, ty as f32 + 0.5);
+            let l0 = ((px[1][1] - px[2][1]) * (qx - px[2][0]) + (px[2][0] - px[1][0]) * (qy - px[2][1])) / den;
+            let l1 = ((px[2][1] - px[0][1]) * (qx - px[2][0]) + (px[0][0] - px[2][0]) * (qy - px[2][1])) / den;
+            let l2 = 1.0 - l0 - l1;
+            if l0 < -0.02 || l1 < -0.02 || l2 < -0.02 {
                 continue;
             }
-            let lo =
-                |k: usize, n: u32| px.iter().map(|q| q[k]).fold(f32::MAX, f32::min).floor().clamp(0.0, n as f32) as u32;
-            let hi =
-                |k: usize, n: u32| px.iter().map(|q| q[k]).fold(f32::MIN, f32::max).ceil().clamp(0.0, n as f32) as u32;
-            for ty in lo(1, h)..hi(1, h) {
-                for tx in lo(0, w)..hi(0, w) {
-                    let (qx, qy) = (tx as f32 + 0.5, ty as f32 + 0.5);
-                    let l0 = ((px[1][1] - px[2][1]) * (qx - px[2][0]) + (px[2][0] - px[1][0]) * (qy - px[2][1])) / den;
-                    let l1 = ((px[2][1] - px[0][1]) * (qx - px[2][0]) + (px[0][0] - px[2][0]) * (qy - px[2][1])) / den;
-                    let l2 = 1.0 - l0 - l1;
-                    if l0 < -0.02 || l1 < -0.02 || l2 < -0.02 {
-                        continue;
-                    }
-                    let s = src.get_pixel(tx, ty);
-                    let c = [s[0] as f32, s[1] as f32, s[2] as f32];
-                    let Some(base) =
-                        FG_PAINT.iter().find(|f| (0..3).map(|k| (c[k] - f[k]).abs()).fold(0.0, f32::max) < PAINT_TOL)
-                    else {
-                        continue;
-                    };
-                    let at = add(add(scale(pos[0], l0), scale(pos[1], l1)), scale(pos[2], l2));
-                    let n = norm(add(add(scale(nrm[0], l0), scale(nrm[1], l1)), scale(nrm[2], l2)));
-                    let paint = if n[1] < -0.3 {
-                        UNDERSIDE
-                    } else if camo_dark(at) {
-                        CAMO_DARK
-                    } else {
-                        CAMO_LIGHT
-                    };
-                    let shade = (c.iter().sum::<f32>() / base.iter().sum::<f32>()).clamp(0.85, 1.1);
-                    let v = paint.map(|p| (p * shade).round().clamp(0.0, 255.0) as u8);
-                    img.put_pixel(tx, ty, Rgba([v[0], v[1], v[2], 255]));
-                }
-            }
+            let at = add(add(scale(pos[0], l0), scale(pos[1], l1)), scale(pos[2], l2));
+            let n = norm(add(add(scale(nrm[0], l0), scale(nrm[1], l1)), scale(nrm[2], l2)));
+            f(tx, ty, at, n);
         }
     }
 }

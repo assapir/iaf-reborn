@@ -162,7 +162,7 @@ static func _own_texture(state: GLTFState, ti, dir: String, made: Dictionary, pa
 		img.generate_mipmaps(normal)
 	if (
 		(
-			dir + "/" in [STORES_DIR, MIG29_DIR, COCKPIT3D_DIR, F35I_DIR]
+			dir + "/" in [STORES_DIR, MIG29_DIR, YAK130_DIR, COCKPIT3D_DIR, F35I_DIR]
 			or _made_by_setup(dir + "/")
 			or UNITS.values().any(func(u): return u.get_base_dir() == dir)
 		)
@@ -357,11 +357,13 @@ const DETAILED := {
 	"f16_h.gltf": "res://shared/extra/models/f16/f16d.glb",
 	"f15_h.gltf": "models/f15/f15c.glb",
 	"mig29_h.gltf": MIG29_DIR + "mig29.glb",
-	# The Yak-130 (Modern IAF's, its own plane yak130): the MiG-29's model stands in until its own.
-	"yak130_h.gltf": MIG29_DIR + "mig29.glb",
+	# The Yak-130 (Modern IAF's, its own plane yak130; GPL, iaf-convert yak130-detailed).
+	"yak130_h.gltf": YAK130_DIR + "yak130.glb",
 }
 ## The MiG-29's folder: its PNG textures are compressed at the parse, as the stores'.
 const MIG29_DIR := "res://shared/extra/models/mig29/"
+## The Yak-130's: its PNG textures compressed at the parse too.
+const YAK130_DIR := "res://shared/extra/models/yak130/"
 ## The detailed stores (GPL, tools/stores/build.gd; docs/aircraft-models.md §5), as DETAILED. Their textures are
 ## compressed (BC1) at the parse.
 const STORES_DIR := "res://shared/extra/models/stores/"
