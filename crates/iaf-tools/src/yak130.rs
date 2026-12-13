@@ -493,7 +493,9 @@ fn paint(img: &mut RgbaImage, all: &[Piece], nose: f32) -> Result<()> {
                             col = RADOME;
                         } else if n[1] < -0.55 {
                             col = WHITE;
-                        } else if (s > 0.65 && s < 5.4 && ((at[1] > t - band && n[1] > -0.2) || (n[1] > 0.45 && ax < 0.4)))
+                        } else if (s > 0.65
+                            && s < 5.4
+                            && ((at[1] > t - band && n[1] > -0.2) || (n[1] > 0.45 && ax < 0.4)))
                             || ((5.3..6.3).contains(&s) && n[1] > 0.6 && ax < 0.4)
                         {
                             col = ORANGE;
