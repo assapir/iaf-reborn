@@ -28,9 +28,12 @@ static var _quad: QuadMesh = null
 
 
 ## Starts the list's load on a loader thread once the menus have settled, then puts its materials in the world when
-## it is loaded, one per call after BETWEEN quick frames.
-static func poll(tree: SceneTree) -> void:
-	_quick = _quick + 1 if tree.root.get_process_delta_time() < QUICK else 0
+## it is loaded, one per call after BETWEEN quick frames. `delta`: the frame's time, the tree's when negative (a test
+## passes its own, so a busy machine's slow frames do not hold the warm-up back).
+static func poll(tree: SceneTree, delta := -1.0) -> void:
+	if delta < 0.0:
+		delta = tree.root.get_process_delta_time()
+	_quick = _quick + 1 if delta < QUICK else 0
 	if _node != null and not _pending.is_empty() and _quick >= BETWEEN:
 		_quick = 0
 		_add(_node, _pending.pop_front())
