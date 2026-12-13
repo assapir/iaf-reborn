@@ -293,6 +293,8 @@ pub fn map_missing(r: &Record, terrain_dir: &Path) -> Vec<String> {
 pub struct TargetState {
     /// Units still standing (a launcher group's launchers; 1 or 0 for a single target).
     pub left: u32,
+    /// The record's count `left` is of (0 in a war saved before it was kept: `fit` takes the count then).
+    pub count: u32,
     pub damaged: bool,
     pub repair_days: u32,
     pub hit_day: u32,
@@ -543,7 +545,7 @@ impl State {
         };
         for g in &r.groups {
             for t in &g.targets {
-                s.targets.insert(t.id.clone(), TargetState { left: t.count, ..TargetState::default() });
+                s.targets.insert(t.id.clone(), TargetState { left: t.count, count: t.count, ..TargetState::default() });
             }
         }
         for sq in &r.squadrons {
@@ -556,11 +558,23 @@ impl State {
     }
 
     /// The saved war fitted to record `r` as it is now (the records change between versions): a target, squadron or
-    /// interceptor stock the war has not seen starts as a new war's, a target's units no more than the record's count.
+    /// interceptor stock the war has not seen starts as a new war's, a target whose count changed keeps its share
+    /// standing.
     pub fn fit(&mut self, r: &Record) {
         for t in r.groups.iter().flat_map(|g| &g.targets) {
-            let st =
-                self.targets.entry(t.id.clone()).or_insert(TargetState { left: t.count, ..TargetState::default() });
+            let st = self.targets.entry(t.id.clone()).or_insert(TargetState {
+                left: t.count,
+                count: t.count,
+                ..TargetState::default()
+            });
+            if st.count == 0 {
+                // Saved before the count was kept: the launcher groups held LAUNCHERS_BEFORE then, the rest as now.
+                st.count = if t.kind == "launchers" { LAUNCHERS_BEFORE } else { t.count };
+            }
+            if st.count != t.count {
+                st.left = (u64::from(st.left.min(st.count)) * u64::from(t.count)).div_ceil(u64::from(st.count)) as u32;
+                st.count = t.count;
+            }
             st.left = st.left.min(t.count);
         }
         for sq in &r.squadrons {
@@ -644,7 +658,19 @@ impl State {
         groups.sort_by(|a, b| rank(a).total_cmp(&rank(b)));
         let ad_left = groups.iter().any(|g| g.set == "air_defence");
         let n = if defensive { 1 } else { 2 };
-        let mut objectives: Vec<&Group> = groups.iter().filter(|g| g.set != "air_defence").take(n).copied().collect();
+        // One group of each set first, so the launchers, standing most of the war, do not hold back command, the
+        // airbases and production (the real war struck them side by side, §3); then the next groups by rank.
+        let rest: Vec<&Group> = groups.iter().filter(|g| g.set != "air_defence").copied().collect();
+        let mut objectives: Vec<&Group> = vec![];
+        for by_set in [true, false] {
+            for g in &rest {
+                if objectives.len() < n
+                    && !objectives.iter().any(|o| if by_set { o.set == g.set } else { o.id == g.id })
+                {
+                    objectives.push(g);
+                }
+            }
+        }
         if objectives.is_empty() || (ad_left && self.day == 1) {
             objectives = groups.iter().filter(|g| g.set == "air_defence").take(n).copied().collect();
         }
@@ -705,9 +731,16 @@ impl State {
             if let Some((sq, n)) = second {
                 fl.push(flight(sq, n, task, takeoff(sq, at, tot), vec![]));
             }
-            for (i, t) in tg.iter().enumerate() {
-                let n = fl.len();
-                fl[i % n].targets.push(t.clone());
+            if hunt {
+                // A hunt's four-ships all search the group's kill box (§9.4 item 4).
+                for f in &mut fl {
+                    f.targets.clone_from(&tg);
+                }
+            } else {
+                for (i, t) in tg.iter().enumerate() {
+                    let n = fl.len();
+                    fl[i % n].targets.push(t.clone());
+                }
             }
             fl.retain(|f| !f.targets.is_empty());
             let label = if g.set == "air_defence" { area.name.clone() } else { g.label.clone() };
@@ -821,8 +854,9 @@ impl State {
         let down = (units.iter().filter(|u| u.down()).count() as u32).min(before);
         let hit = units.iter().any(|u| u.hit || u.lost > 0);
         st.left -= down;
+        let met = before.min(units.len() as u32);
         let res = if t.count > 1 {
-            if before > 0 && down * 2 >= before {
+            if met > 0 && down * 2 >= met {
                 "destroyed"
             } else if down > 0 || hit {
                 "damaged"
@@ -841,7 +875,7 @@ impl State {
         if res != "missed" {
             st.hit_day = self.day;
         }
-        (res, if t.count > 1 { json!({"of": [down, before]}) } else { Value::Null })
+        (res, if t.count > 1 { json!({"of": [down, met]}) } else { Value::Null })
     }
 
     /// Package `pi` of `ato` flown (§7.2): each flight by numbers with its own draws (seeded by the day and the
@@ -891,6 +925,10 @@ impl State {
                 for tid in ids {
                     let Some((_, t)) = r.target(tid) else { continue };
                     let units: Vec<&LiveUnit> = l.units.iter().filter(|u| u.id == tid).collect();
+                    if units.is_empty() && t.kind == "launchers" {
+                        // None of its launchers out on the flight's sortie (`mission`): not searched.
+                        continue;
+                    }
                     let (result, detail) = self.live_target(r, t, &units);
                     let (lat, lon) = t.at();
                     d.points.push(json!({"lat": lat, "lon": lon, "hit": result != "missed"}));
@@ -915,10 +953,16 @@ impl State {
                 d.jets_lost += lost;
                 d.missing += m;
             }
+            // The launchers a flight finds and can kill in a sortie: HUNT_PER_JET a jet over its targets (inferred).
+            let mut room = HUNT_PER_JET * f.count;
             for tid in &f.targets {
                 let Some((_, t)) = r.target(tid) else { continue };
                 let st = self.targets.get_mut(tid).expect("every target has a state");
                 let before = st.left;
+                if t.kind == "launchers" && before > 0 && room == 0 {
+                    // Not searched: the flight's launchers were all found in its other targets.
+                    continue;
+                }
                 let (lat, lon) = t.at();
                 let (result, detail) = if before == 0 {
                     ("missed", Value::Null)
@@ -926,9 +970,13 @@ impl State {
                     d.moves.push(json!({"name": t.name, "kind": t.kind}));
                     ("missed", json!({"moved": true}))
                 } else if t.count > 1 {
-                    let k = rng.count(before, ru.kill);
+                    // The fewer launchers left, the fewer found (inferred: the last ones hide best, §3).
+                    let met =
+                        if t.kind == "launchers" { (room * before).div_ceil(t.count).min(before) } else { before };
+                    room -= met.min(room);
+                    let k = rng.count(met, ru.kill);
                     st.left -= k;
-                    let share = f64::from(k) / f64::from(before.max(1));
+                    let share = f64::from(k) / f64::from(met.max(1));
                     let res = if share >= 0.5 {
                         "destroyed"
                     } else if k > 0 {
@@ -936,7 +984,7 @@ impl State {
                     } else {
                         "missed"
                     };
-                    (res, json!({"of": [k, before]}))
+                    (res, json!({"of": [k, met]}))
                 } else {
                     let x = rng.next();
                     if x < ru.single[0] {
@@ -1022,14 +1070,17 @@ impl State {
         let mut landed_b = 0;
         for _ in 0..missiles {
             let mut down = false;
-            for sys in ["arrow", "davids_sling"] {
-                let (Some(l), Some(st)) = (r.air_defence.get(sys), self.stocks.get_mut(sys)) else { continue };
-                if *st >= 1.0 {
-                    // Two interceptors a threat while the stock holds, one when it runs low (§15.2).
-                    let shots = if *st > l.stock * 0.4 { 2.0_f64.min(*st) } else { 1.0 };
-                    *st -= shots;
-                    down = rng.chance(1.0 - (1.0 - l.rate).powf(shots));
-                    break;
+            // Two interceptors a threat from the first layer whose stock holds (Arrow, then David's Sling), one from
+            // the first with any left when both run low (§15.2).
+            'pick: for (low, shots) in [(LOW_STOCK, 2.0_f64), (0.0, 1.0)] {
+                for k in ["arrow", "davids_sling"] {
+                    let (Some(l), Some(st)) = (r.air_defence.get(k), self.stocks.get_mut(k)) else { continue };
+                    if *st >= 1.0 && *st > l.stock * low {
+                        let shots = shots.min(*st);
+                        *st -= shots;
+                        down = rng.chance(1.0 - (1.0 - l.rate).powf(shots));
+                        break 'pick;
+                    }
                 }
             }
             if !down {
@@ -1096,7 +1147,10 @@ impl State {
         // The goals (§8).
         let goals: BTreeMap<&str, f64> = SETS.iter().map(|s| (*s, self.goal(r, s))).collect();
         let met = r.goals.iter().all(|(k, v)| goals.get(k.as_str()).is_some_and(|g| g >= v));
-        self.status = if met {
+        // The war runs to its last day (the ceasefire, §8); won there with the goals met, or before it when nothing
+        // is left standing.
+        let standing = r.groups.iter().any(|g| self.group_standing(g));
+        self.status = if met && (day >= r.days || !standing) {
             "won"
         } else if self.home_front >= 1.0 || self.jets_lost >= ru.jets_limit || day >= r.days {
             "lost"
@@ -1127,7 +1181,8 @@ impl State {
             "headline": {"label": pick_pkg.map(|i| &ato.packages[i].label), "hit": hit, "salvos": salvos,
                          "landed": landed_b + landed_d},
             "enemy": {"salvos": salvos, "launched": launched, "intercepted": launched - landed_b - landed_d,
-                      "landed": landed_b + landed_d, "repairs": repairs, "moves": moves},
+                      "landed": landed_b + landed_d, "repairs": repairs, "moves": moves,
+                      "ballistic": [missiles, landed_b], "drones": [drones, landed_d]},
             "losses": {"jets": jets_lost, "aircrew": missing},
             "home_front": self.home_front.min(1.0),
             "stocks": stocks,
@@ -1175,10 +1230,17 @@ impl State {
         // The launchers (§9.4 item 4, docs/ai.md §29) come out of their hides one after another from TEL_OUT_S before
         // the TOT (s of the mission's clock), each with its missiles' course to Israel.
         let mut tels = 0.0;
+        // The launchers out of their hides on the sortie: those the flight can kill (HUNT_PER_JET a jet).
+        let mut tel_room = HUNT_PER_JET * f.count;
         let tel_out = |k: f64| (f64::from(tot.saturating_sub(start_min)) * 60.0 - TEL_OUT_S + TEL_EACH_S * k).max(0.0);
         for g in r.groups.iter().filter(|g| g.area == g0.area) {
             for t in &g.targets {
-                let left = world.targets.get(&t.id).map_or(0, |x| x.left);
+                let mut left = world.targets.get(&t.id).map_or(0, |x| x.left);
+                if t.kind == "launchers" {
+                    // As the numbers find them (`fly_package`): fewer as fewer are left.
+                    left = (tel_room * left).div_ceil(t.count.max(1)).min(left);
+                    tel_room -= left;
+                }
                 let (lat, lon) = t.at();
                 for k in 0..left {
                     // Each unit at its own place, else the group's units in a row across the meridian, `spread_m`
@@ -1550,6 +1612,12 @@ const NET_NORTH_M: f64 = 3_000.0;
 /// the set-up (docs/ai.md §29: about 1,030 s across country, then 600 s) the first launch comes about 3 minutes
 /// before the TOT and the next ones every 4 minutes after it, in the flight's time over the kill box (inferred).
 const TEL_OUT_S: f64 = 1800.0;
+/// The launchers a jet finds and can kill in a sortie (inferred: campaign-plan.md §9.4 item 4).
+const HUNT_PER_JET: u32 = 2;
+/// A launcher group's count before 13 December 2026 (four in each), for a war saved then (`State::fit`).
+const LAUNCHERS_BEFORE: u32 = 4;
+/// An interceptor stock's share under which it fires one a threat (campaign-plan.md §15.2; inferred).
+const LOW_STOCK: f64 = 0.15;
 const TEL_EACH_S: f64 = 240.0;
 
 /// The menu id of the day's generated mission (`State::mission`; ours from 2000, data-formats.md §5).

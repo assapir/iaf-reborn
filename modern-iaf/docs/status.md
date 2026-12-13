@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The campaign tuned (2026-12-13, the user: "Continue whatever parked"; [campaign-plan.md](campaign-plan.md) §8,
+  §15.3, §17 phase 8):** Epic Fury runs to the ceasefire, day 40, and is won or lost there by its goals (or lost
+  before it on the home front or the jets); about 400 launchers, hunted two a jet a sortie, about two thirds destroyed
+  by the end; command, the airbases and production are struck beside the hunt. Over whole wars by numbers about 86 % of
+  the ballistic missiles and 98 % or more of the drones are intercepted (Arrow 0.67, David's Sling 0.6, Iron Dome
+  0.93 per interceptor). Checked by `crates/iaf-campaign/tests/campaign.rs` (20 seeds) and
+  `crates/iaf-godot/src/campaign.rs`. The TEL's raised erector is not drawn (not started).
 - **A campaign day's whole sortie (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §17 phase 7):** a strike day flies from the parking at Ramon through the
   tanker to the target and home at x4: the player's jet and each wingman refuel, the target's sites come on, the

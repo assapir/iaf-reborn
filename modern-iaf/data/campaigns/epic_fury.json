@@ -742,7 +742,7 @@
      },
      "kind": "launchers",
      "mobile": true,
-     "count": 4,
+     "count": 80,
      "unit": "target_tel",
      "lat": 34.435,
      "lon": 47.189
@@ -755,7 +755,7 @@
      },
      "kind": "launchers",
      "mobile": true,
-     "count": 4,
+     "count": 80,
      "unit": "target_tel",
      "lat": 34.358,
      "lon": 47.236
@@ -780,7 +780,7 @@
      },
      "kind": "launchers",
      "mobile": true,
-     "count": 4,
+     "count": 80,
      "unit": "target_tel",
      "lat": 34.442,
      "lon": 47.874
@@ -805,7 +805,7 @@
      },
      "kind": "launchers",
      "mobile": true,
-     "count": 4,
+     "count": 80,
      "unit": "target_tel",
      "lat": 37.971,
      "lon": 46.177
@@ -830,7 +830,7 @@
      },
      "kind": "launchers",
      "mobile": true,
-     "count": 4,
+     "count": 80,
      "unit": "target_tel",
      "lat": 32.707,
      "lon": 51.497
@@ -1121,25 +1121,25 @@
  "enemy": {
   "missiles": 2500,
   "drones": 1500,
-  "missiles_per_launcher": 0.35,
+  "missiles_per_launcher": 0.033,
   "drones_per_day": 12,
   "salvo": 20
  },
  "air_defence": {
   "arrow": {
    "stock": 150,
-   "resupply": 2,
-   "rate": 0.88
+   "resupply": 12,
+   "rate": 0.67
   },
   "davids_sling": {
-   "stock": 120,
-   "resupply": 3,
-   "rate": 0.75
+   "stock": 200,
+   "resupply": 20,
+   "rate": 0.6
   },
   "iron_dome": {
    "stock": 600,
    "resupply": 15,
-   "rate": 0.9
+   "rate": 0.93
   }
  },
  "rules": {
@@ -1173,7 +1173,7 @@
   "suppressed": 0.3,
   "missing": 0.5,
   "cap_kill": 0.8,
-  "home_ballistic": 0.012,
+  "home_ballistic": 0.005,
   "home_drone": 0.003,
   "jets_limit": 40,
   "route_alt_m": 7600,
@@ -1189,7 +1189,7 @@
  },
  "goals": {
   "air_defence": 0.8,
-  "launchers": 0.7,
+  "launchers": 0.6,
   "command": 0.6,
   "production": 0.5
  },
@@ -1204,7 +1204,11 @@
   "air_defence.arrow.stock": "globes-cost",
   "air_defence": "inferred",
   "rules": "inferred",
-  "goals": "inferred",
+  "goals": "inferred, alg-launchers",
+  "groups.launchers": "ynet-hunt",
+  "air_defence.arrow.rate": "bi-arrow, mm-hoffmann",
+  "air_defence.davids_sling.rate": "inferred, mod-rl",
+  "air_defence.iron_dome.rate": "csis-dome, mod-rl",
   "weather": "inferred",
   "bases": "inferred",
   "loadouts": "inferred",
@@ -1236,12 +1240,14 @@
   "places.shelters_nojeh": "inferred, ourairports"
  },
  "notes": {
-  "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days",
+  "days": "the war's first day 28 February 2026 to the ceasefire of 8 April 2026, about 40 days; the war runs to its last day and is judged there (campaign-plan.md §8)",
+  "goals": "the shares of each set destroyed on the last day; launchers 0.6, below the IDF's count of about two thirds by 11 March (alg-launchers)",
+  "launchers": "five groups of 80, about 400 launchers (ynet-hunt: \"nearly 400\"); missiles_per_launcher the day's salvo of each standing launcher, fitted to the war's about 550 missiles (campaign-plan.md §15.3); a jet finds at most two a sortie (campaign-plan.md §9.4 item 4)",
   "areas": "the city centres: a package's area and the results map's point; each target stands at its own place (`lat`, `lon`)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
   "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3)",
   "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
-  "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling and Iron Dome open, inferred",
+  "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling's stock and every resupply inferred, standing also for the US interceptors not in the game; the rates per interceptor fitted to campaign-plan.md §15.3's sources (Arrow two a missile 0.89, Arrow's 'at least 90 %', bi-arrow; David's Sling open, fitted to the 86 % of 2025, mod-rl; Iron Dome about 90 %, csis-dome, with the CAP 99 % of the drones, mod-rl)",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
@@ -1252,6 +1258,12 @@
   "airbases": "the airbases set (campaign-plan.md §3): the press names an F-15 strike on Mehrabad on 7 March 2026 (jns-totals) and parked aircraft and shelters struck at Isfahan, Tabriz and Hamadan (threats.md §4; a row of four shelters at Isfahan holed by 9 March, twz-has); Kermanshah's airbase is left out (no source names a strike on its shelters). Each base's hardened aircraft shelters (target_shelter) stand at `places` [lat, lon, the doors' heading true]: Isfahan's row of four at OpenStreetMap's outlines' centres (osm-isfahan: 19.5 × 34.6 m each, 21.3 m apart along 123°; the imagery shows the same narrow gaps, twz-has), the doors toward the taxiways that reach the row from the south-west (osm-isfahan); at Mehrabad four buildings of a shelter's size tagged hangar, two back-to-back pairs (osm-mehrabad; that they are hardened shelters, and which way the doors face, inferred); at Tabriz and Nojeh no outline was found: a row of four 21.3 m apart as Isfahan's, 450 m beside the middle of the main runway (OurAirports runways.csv: Tabriz 12L/30R, Nojeh 13R/31L), the doors toward it (inferred). The target's own lat, lon is its first shelter (the GPS bombs' aim). The set comes in the war after the launchers and command, before production (inferred from §3's list and Mehrabad's date, day 8); it is no goal of the war (not in `goals`)"
  },
  "footnotes": {
+  "ynet-hunt": "campaign-plan.md §3 [^ynet-hunt]: nearly 400 launchers and about 2,500 ballistic missiles at the start",
+  "alg-launchers": "campaign-plan.md §3 [^alg-launchers]: about 160 launchers of an estimated 500 left on 11 March 2026",
+  "bi-arrow": "campaign-plan.md §15.3 [^bi-arrow]: Arrow intercepted at least 90 % of the missiles it targeted (June 2025)",
+  "mm-hoffmann": "campaign-plan.md §15.3 [^mm-hoffmann]: Arrow's chance per interceptor likely 80 to 90 % (an analyst's estimate)",
+  "mod-rl": "campaign-plan.md §15.3 [^mod-rl]: 86 % of the ballistic missiles and more than 99 % of the drones intercepted (June 2025)",
+  "csis-dome": "campaign-plan.md §15.1 [^csis-dome]: Iron Dome about 90 % against rockets",
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
   "bd-200": "campaign-plan.md §3 [^bd-200]: about 200 warplanes on the first day; air defences near Kermanshah, sites in Tabriz, launchers in western Iran",
   "ceasefire": "campaign-plan.md §3 [^mil-ceasefire]: the two-week ceasefire of 8 April 2026",

@@ -116,6 +116,16 @@ proposal.
   2026[^janes35][^twz-yak]. The Yak-130 is in Epic Fury's threats; no source was found for any other Iranian manned jet
   meeting Israeli or US aircraft.
 
+**The tuning** (§8, §15, §17 phase 8). The user, "Continue whatever parked" (13 Dec 2026), on four questions left
+open; each is the default taken on that word, the numbers are the sources' and ours:
+- The war's length: the war runs to the ceasefire, day 40, with about 400 launchers (§8). The sources support it: the
+  real war ran from 28 February to the 8 April ceasefire, and Iran still fired after the IDF counted about two thirds
+  of its launchers destroyed by 11 March (§3), so no early win by numbers. The airbases' days (§9.4 item 5) fit inside the 40.
+- The interceptors' chances per interceptor stay Arrow 0.67, David's Sling 0.6 and Iron Dome 0.93, each with its
+  source or its fit (§15.3).
+- A launch the player sees on his flight is part of the day's salvo and does not add to it (§9.4 item 4).
+- The TEL's raised erector is a later job of its own (§16.10), not part of the tuning.
+
 Earlier decisions this plan keeps (ai-plan.md §1; the AI decisions of 19 November 2026):
 - Epic Fury's air threats were one-way attack drones of the Shahed-136 class and ground air defence (S-300PMU-2,
   Tor-M1, ZSU-23-4). The Yak-130 joins them (the enemy's jets above; built 10 December 2026: a pair on patrol over
@@ -239,7 +249,8 @@ of 20–70 fighters built around the F-35I, which other manned jets followed int
 that is 2025, not 2026, and is used here only where marked.
 
 **What the campaign takes from this (inferred):** the order of the war (air defences first, then launchers, command and
-production), launchers that move and fire at Israel every day until found, drones toward Israel that CAP flights
+production), about 400 launchers ("nearly 400"[^ynet-hunt]; other counts give 470 to 500, of which about 160 stood on 11
+March[^alg-launchers]) that move and fire at Israel every day until found, drones toward Israel that CAP flights
 intercept, the long transit with tankers, and a war of about 40 days.
 
 ## 4. How other dynamic campaigns work
@@ -367,6 +378,9 @@ events in and events out (§12 reuses them in real time).
 - **Targets by priority.** Each target's value comes from its set and the day: air defences first while they stand,
   then launchers (higher each day they keep firing), command, airbases and production (inferred from the order of §3).
   Only known targets are planned.
+- **A day's objectives** (built): two a day (one on a defensive day, §14), one group of each set first, then a second of
+  the same set: the launchers stand most of the war, and the real war struck command, the airbases and production
+  beside the hunt (§3; inferred).
 - **Packages.** A package is built around its strike flights; the planner adds what its route needs: a suppression
   flight against the sites in reach of the route (strike flights against those sites: the IAF has no sourced
   anti-radiation missile, [research/anti-radiation.md](research/anti-radiation.md)), escort if drones or threats need
@@ -423,8 +437,12 @@ the same way when loaded again.
 
 Each campaign's record holds its goals. For Epic Fury (proposal; the numbers are inferred and tuned in play):
 
-- **Won:** by the last day (day 40), the air defences broken (a share of the sites destroyed), the launchers cut to a
-  share of their start, and the command and production sets struck. The day's results say how close each goal is.
+- **The length:** the war runs to its last day, day 40 (the ceasefire, §3). Meeting the goals early does not end it:
+  in the real war Iran fired to the end. Only a war with nothing left standing to strike ends before day 40.
+- **Won:** on the last day, the record's goals met: the air defences broken (0.8 of the sites), the launchers cut by
+  0.6 of their start (the IDF counted about two thirds by 11 March[^alg-launchers]; the share at the ceasefire is
+  open), command 0.6 and production 0.5 struck.
+  The day's results say how close each goal is.
 - **Lost** when any of these happens:
   - the home front takes more damage than the record's limit (§15.4);
   - the IAF loses more jets or crews than the record's limit;
@@ -550,7 +568,12 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    2026, [../../docs/ai.md](../../docs/ai.md) §29): hidden in its missile base's tunnel (unseen and out of reach), out
    across country to a launch point 4 km toward Israel, the set-up, the launch (the boost's flame and smoke) and back,
    from 30 minutes before the TOT, one after another (the first launch about the TOT); a launch seen does not add to the day's salvo (the resolver's
-   numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing).
+   numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing; a later job).
+   The numbers (built 13 December 2026; inferred): Epic Fury's five launcher groups hold 80 launchers each, about 400 in
+   all[^ynet-hunt]; each standing launcher fires 0.033 missiles a day (the day's salvo). A hunt's four-ships all search
+   the group's kill box; a jet finds at most two launchers a sortie, fewer as fewer are left (the last ones hide best),
+   and kills each found with the record's `kill` chance. A day's mission stands the launchers the picked flight can
+   kill (two a jet) out of their hides.
 5. **Hardened and underground targets:** the airbases' hardened aircraft shelters (`target_shelter`, built 10
    December 2026) are hard: the record's `hardness_m` 1.0 (reinforced concrete; inferred:
    NATO's shelters were built for a direct hit by a 500 lb bomb, Iraq's to a higher standard[^wphas], and in 1991
@@ -1223,9 +1246,12 @@ per day (proposal).
 - **Running low is real:** in June 2025 Arrow stocks were reported low, with 10–12 days left at that rate[^toi-arrow];
   in March 2026 US officials said Israel was "critically low", which the IDF denied[^semafor][^toi-deny]; David's Sling
   was used to save Arrows (second-hand)[^calcalist].
-- **In the campaign:** the record starts the stocks from these figures (open ones inferred) and adds a daily resupply
-  (inferred). When Arrow runs low the resolver fires one interceptor per threat instead of two, and David's Sling
-  takes more of the ballistic threats at a lower rate (inferred).
+- **In the campaign:** the record starts the stocks from these figures and adds a daily resupply: Arrow 150 and 12 a
+  day, David's Sling 200 and 20 a day, Iron Dome 600 and 15 a day. The resupplies and David's Sling's stock are
+  inferred: they also stand for the US interceptors (THAAD, the Navy's ships) that are not in the game, and are fitted so
+  the war's whole salvo, about 550 missiles, meets two interceptors each most days. Each ballistic missile is met by two
+  Arrows while Arrow's stock is above 15 % of its start, else by two Stunners while David's Sling's is; when both are
+  low, by one interceptor of either (inferred).
 
 ### 15.3 Success rates
 
@@ -1237,9 +1263,18 @@ per day (proposal).
 | 2026 (Roaring Lion) | about 550 missiles | 92 % by about 27 March | 90 ballistic impacts, 64 of them cluster missiles; about 30 civilians killed by Iranian missiles | [^jns-0327][^ih-summary][^ain-killed] |
 | Iron Dome, rockets | about 800 at populated areas (2014) | about 90 % | | [^csis-dome] |
 
-**The resolver's rates** (inferred from the table): each layer has a chance per interceptor per threat kind; the chances
-are fitted so the layers together give the table's shares (86–92 % of ballistic missiles, 99 % of drones and cruise
-missiles with the CAP). Cluster warheads (2026) count as hits spread over an area (inferred).
+**The resolver's rates.** Each layer has a chance per interceptor (the record's `air_defence.<system>.rate`). No source
+gives a chance per interceptor for any one system, so each is fitted to a figure the sources give:
+
+| layer | chance per interceptor | per threat | fitted to | source |
+|---|---|---|---|---|
+| Arrow | 0.67 | 0.89 with two | Arrow's chief engineer: Arrow intercepted "at least 90 %" of the missiles it targeted in June 2025. A higher estimate, 80–90 % per interceptor, is an outside analyst's from the 2024 engagements | [^bi-arrow][^mm-hoffmann] |
+| David's Sling | 0.6 | 0.84 with two | open: no figure for David's Sling alone; fitted so the layers together give the ballistic share of 86 % (2025) | [^mod-rl] |
+| Iron Dome | 0.93 | 0.93 | about 90 % against rockets; with the CAP, more than 99 % of the drones (2025) | [^csis-dome][^mod-rl] |
+
+Over whole wars by numbers (`crates/iaf-campaign/tests/campaign.rs`, 20 seeds) the layers intercept about 86 % of the
+ballistic missiles pooled and 98 % or more of the drones in each war; about 550 ballistic missiles are fired in a war,
+as in the real war. Cluster warheads (2026) count as hits spread over an area (inferred).
 
 ### 15.4 The home front and the loss condition
 
@@ -1740,8 +1775,11 @@ In order; each phase ends playable and tested, and waits for the user's word bef
    from parking, the take-off, the tanker (the player's jet and each wingman on the boom), the push, the target's
    sites on, the GBU-31s released in their LAR and hits, home, the landing and the stop, the day's results recorded.
    The legs at their real lengths are checked in Rust first (`crates/iaf-ai/tests/lead.rs`, `refuel.rs`).
-8. **Tuning:** the resolver's numbers against the sources and play (the air defence's rates against §15.3); the
-   length; the goals.
+8. **Tuning** (built 13 December 2026): the war runs to day 40 with about 400 launchers (§8); the hunt and the
+   salvo by their counts (§9.4 item 4); the planner strikes one group of each set a day before a second of the same
+   set, so command, the airbases and production are struck while the launcher hunt goes on (§7.1); the interceptors'
+   stocks and rates (§15.2, §15.3). `crates/iaf-campaign/tests/campaign.rs` holds the shares and the length over 20
+   seeds.
 9. **Later:** Syria 2025 and Gaza as data; the October 2024 attack and the June 2025 war as missions like the prologue
    (listed, not started); the near-future campaign's real-time work (§12).
 
@@ -1869,6 +1907,16 @@ What the user has not decided, each with the recommendation. His decisions are i
 [^csis-arrow2]: CSIS Missile Threat, "Arrow 2 (Israel)" (100 km range, 50 km altitude; second-hand from a search
     engine's quote), https://missilethreat.csis.org/defsys/arrow-2/
 [^csis-ds]: CSIS Missile Threat, "David's Sling (Israel)", updated 13 July 2021, https://missilethreat.csis.org/defsys/davids-sling/
+[^ynet-hunt]: Ynet, Ron Ben-Yishai, "Beyond interception: How the IDF 'hunts' missile launchers in Iran" ("an estimated
+    2,500 ballistic missiles stockpile and nearly 400 launchers"; no date on the page), https://www.ynetnews.com/opinions-analysis/article/bjua3fwnxl
+[^alg-launchers]: Algemeiner, "Iran Has One-Third of Its Missile Launchers Left, IDF Assesses" (about 160 of an
+    estimated 500 left), 11 March 2026, https://www.algemeiner.com/2026/03/11/iran-has-one-third-missile-launchers-left-idf-assesses/
+[^bi-arrow]: Business Insider (on AOL), "How Israel used Iran's massive attacks to enhance its top ballistic missile
+    shield" (Arrow's chief engineer: "at least 90% of the missiles that it targeted"), 26 June 2025,
+    https://www.aol.com/israel-used-irans-massive-attacks-135530668.html
+[^mm-hoffmann]: Fabian Hoffmann, Missile Matters, "How Did Israel's Missile Defense Perform in the '12-Day War'?" (Arrow's
+    chance per interceptor "likely around 80 to 90 percent"), 29 June 2025,
+    https://missilematters.substack.com/p/how-did-israels-missile-defense-perform
 [^csis-dome]: CSIS Missile Threat, "Iron Dome (Israel)", updated 13 July 2021, https://missilethreat.csis.org/defsys/iron-dome/
 [^kipa-beam]: Kipa, the first Iron Beam (אור איתן) system handed to the IAF, 28 December 2025 ("תצטרף למערך ההגנה
     האווירית"), https://www.kipa.co.il/1217146-0

@@ -360,17 +360,27 @@ mod tests {
                         units.push(json!({"id": u["id"], "parts": parts, "lost": parts, "hit": true}));
                     }
                 }
+                // A wingman lost in the air the first days (every day would empty the squadrons of a 40-day war).
+                let lost_one = s.day <= 3;
                 let live: Live = serde_json::from_value(json!({"units": units,
-                    "jets": [{"lost": false}, {"lost": true}, {"lost": false}, {"lost": false}]}))
+                    "jets": [{"lost": false}, {"lost": lost_one}, {"lost": false}, {"lost": false}]}))
                 .unwrap();
                 let (_, f) = s.ato.as_ref().unwrap().flights()[i];
                 let (targets, lost) = (f.targets.clone(), s.jets_lost);
+                // A launcher group stands only the launchers the flight can kill (two a jet): those leave the war.
+                let before: Vec<u32> = targets.iter().map(|t| s.targets[t].left).collect();
+                let placed =
+                    |t: &str| m["campaign"]["targets"].as_array().unwrap().iter().filter(|u| u["id"] == t).count();
                 let v = s.resolve(r, Some(&live));
                 let day_lost = v["losses"]["jets"].as_u64().unwrap() as u32;
-                assert!(day_lost >= 1, "the wingman lost in the air is lost");
+                assert!(day_lost >= u32::from(lost_one), "the wingman lost in the air is lost");
                 assert_eq!(s.jets_lost, lost + day_lost);
-                for t in &targets {
-                    assert_eq!(s.targets[t].left, 0, "seed {seed} day {}: {t} down in the air stays down", v["day"]);
+                for (t, before) in targets.iter().zip(before) {
+                    let left = before.saturating_sub(placed(t) as u32);
+                    assert!(s.targets[t].left <= left, "seed {seed} day {}: {t} down in the air stays down", v["day"]);
+                    if r.groups.iter().flat_map(|g| &g.targets).any(|x| x.id == *t && x.kind != "launchers") {
+                        assert_eq!(s.targets[t].left, 0, "seed {seed} day {}: {t}", v["day"]);
+                    }
                 }
                 let d = iaf_campaign::debrief(&v, &live);
                 assert_eq!(d["kind"], "campaign");

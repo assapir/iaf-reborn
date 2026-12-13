@@ -387,3 +387,53 @@ fn the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_c
     }
     assert!(seen > 0, "the wars by seed strike an airbase");
 }
+
+/// Phase 8's tuning (campaign-plan.md §8, §15.3, §17 item 8): whole wars by numbers over seeds hold the real war's
+/// shares and length. Every war runs to the ceasefire (day 40) with a flight to pick each day; about 550 ballistic
+/// missiles a war; 86-92 % of them intercepted pooled, 98 % or more of the drones each war; the launchers about
+/// 60-75 % destroyed by the end (the IDF counted about two thirds by 11 March), and most wars won.
+#[test]
+fn wars_by_numbers_hold_the_real_wars_shares_and_length() {
+    let r = record("epic_fury").unwrap();
+    let (mut tb, mut tbl, mut won, mut kills) = (0u64, 0u64, 0, 0.0);
+    let seeds = 20;
+    for seed in 0..seeds {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        let (mut d, mut dl) = (0u64, 0u64);
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let pick = s.ato.as_ref().unwrap().pick;
+            assert!(refusal(r, &s, pick).is_none(), "seed {seed} day {}: a flight to pick", s.day);
+            let v = s.resolve(r, None);
+            let e = &v["enemy"];
+            tb += e["ballistic"][0].as_u64().unwrap();
+            tbl += e["ballistic"][1].as_u64().unwrap();
+            d += e["drones"][0].as_u64().unwrap();
+            dl += e["drones"][1].as_u64().unwrap();
+        }
+        assert_eq!(s.day, r.days, "seed {seed}: the war runs to its ceasefire ({})", s.status);
+        assert!(d > 0 && 1.0 - dl as f64 / d as f64 >= 0.98, "seed {seed}: drones {dl} of {d} landed");
+        won += u32::from(s.status == "won");
+        kills += s.goal(r, "launchers");
+    }
+    let share = 1.0 - tbl as f64 / tb as f64;
+    assert!((0.86..=0.92).contains(&share), "ballistic intercepted {share:.3}");
+    let missiles = tb as f64 / seeds as f64;
+    assert!((400.0..=650.0).contains(&missiles), "ballistic missiles a war {missiles:.0}");
+    let kills = kills / seeds as f64;
+    assert!((0.6..=0.75).contains(&kills), "launchers destroyed {kills:.2}");
+    assert!(won * 4 >= seeds as u32 * 3, "wars won {won} of {seeds}");
+}
+
+#[test]
+fn a_war_saved_with_four_launchers_a_group_keeps_its_share_standing() {
+    // Saved before 13 December 2026 (no count kept): three launchers of four left is three quarters of today's count.
+    let r = record("epic_fury").unwrap();
+    let mut s = State::new(r, 1);
+    let t = r.groups.iter().flat_map(|g| &g.targets).find(|t| t.kind == "launchers").unwrap();
+    let st = s.targets.get_mut(&t.id).unwrap();
+    (st.left, st.count) = (3, 0);
+    s.fit(r);
+    assert_eq!((s.targets[&t.id].left, s.targets[&t.id].count), (t.count * 3 / 4, t.count));
+}
