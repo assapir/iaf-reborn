@@ -4,6 +4,8 @@
 # jet. An Emad aimed into it is brought down by an interceptor launched straight up through combat.gd's release and
 # flown on the physical missile (the existing damage path); a Shahed-136 aimed into it is brought down by Iron Dome;
 # an Emad aimed 40 km outside it lands, never engaged; no interceptor flies at the jet.
+# It prints every launch's time and target: two runs with --fixed-fps print the same (the sites' ticks run on a thread
+# and are applied a frame later, campaign-plan.md §16.6).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_batteries.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -92,6 +94,7 @@ func run() -> void:
 	var seen := {}
 	var ups := []
 	var targets := {}
+	var launches := []
 	var me := String(rt.player_entity().key)
 	var watch := func():
 		for m in w.missiles:
@@ -100,6 +103,7 @@ func run() -> void:
 				continue
 			seen[m] = true
 			targets[String(m.target_key)] = true
+			launches.append("%.3f %s" % [m.t0, m.target_key])
 			ups.append(Vector3(m.velocity(m.t0 + 0.3)).normalized().z)
 		var d = salvo.ents[0]
 		var drone_done: bool = d != null and (int(d.state) >= 3 or not rt.entities.has(d.key))
@@ -114,6 +118,8 @@ func run() -> void:
 			% [seen.size(), secs, (ad.cost_us + bal.cost_us - cost0) / 1000.0 / maxf(secs, 1.0)]
 		)
 	)
+	launches.sort()
+	print("BATTERIES launches: %s" % ", ".join(launches))
 	check(seen.size() >= 2, "interceptors launched: %d" % seen.size())
 	check(ups.all(func(z): return z > 0.9), "each straight up at launch (%s)" % [ups])
 	check(not targets.has(me), "none at the jet (%s)" % [targets.keys()])

@@ -127,8 +127,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   per slice: 13.15 → 8.56 ms, 8.56 → 8.07 ms, 11.91 → 7.69 ms (the last two runs with different loads, §16.6); the
   1 ms budget on the Iris Xe is not reached. The missiles are placed in the call that steps them (2026-12-13): at the
   default load 3.03 / 3.11 → 2.82 / 2.90 ms (§16.6). The unit list is made only for its readers (2026-12-13):
-  2.83 / 2.91 → 2.43 / 2.47 ms; under 1 ms needs the design change in §16.6 (the batteries' ticks on a thread, the
-  threats as multimesh instances).
+  2.83 / 2.91 → 2.43 / 2.47 ms. The batteries' ticks run on a thread, applied a frame later (2026-12-13): the sites
+  0.66 → 0.33 ms, the picture 2.64 / 2.10 → 2.17 / 2.12 ms. The threats as multimesh instances are not built (about
+  0.1 ms, and they would not look the same). The 1 ms budget is open: it needs fewer things done per frame (§16.6).
 - **The prologue flies: The Great Drone Night (2026-12-07, the user on the campaign tree: "I am ok with that, lets
   getting it started"; [campaign-plan.md](campaign-plan.md) §13.3; [../../docs/ai.md](../../docs/ai.md) §28):** the
   Campaign card's Start, with or without the Epic Fury map, and `./start-modern-iaf -- --mission 2101` fly it: Kidon 1,

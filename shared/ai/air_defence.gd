@@ -68,6 +68,11 @@ var cost_us := 0
 var _jets = null
 ## While a step runs: the jets by side as one IafTargets each, parsed once for every battery.
 var _sets = null
+## The sites' ticks of a frame run on a thread and are applied at the start of the next frame's step (campaign-plan.md
+## §16.6): `_due` the site records handed over and their decision time.
+var _worker := IafSiteWorker.new()
+var _due := []
+var _due_at := 0.0
 
 
 ## The sites of the flight `h` (terrain_view.gd), made on first use.
@@ -267,22 +272,39 @@ func _process(delta: float) -> void:
 	cost_us += Time.get_ticks_usec() - t0
 
 
+## The ticks still on the thread are finished when the sites leave (a scene's exit, the quit).
+func _exit_tree() -> void:
+	_worker.finish()
+	_due = []
+
+
 func _step(delta: float) -> void:
 	if host.frozen or host.waiting_for_ground or host.weapons == null:
 		return
 	var now: float = host.runtime.now
+	# The decisions of the last frame's ticks, in its order, before anything reads the sites again: the same inputs
+	# give the same decisions, one frame late, however long the thread took.
+	var outs: Array = _worker.finish()
+	for i in mini(outs.size(), _due.size()):  # (a batch whose tick failed is dropped, IafSiteWorker)
+		_apply(_due[i], outs[i], _due_at)
+	_due = []
 	for n in nets:
 		if now >= n.next:
 			n.next = now + TICK
 			_net_tick(n, now)
 		_turn(n.ents, delta)
+	var jobs := []
 	for s in sites:
 		_fire_gun(s, now)
 		if now >= s.next:
 			s.next = now + TICK
-			_tick(s, now)
+			jobs.append(_job(s))
+			_due.append(s)
 		_animate(s, delta, now)
 		_turn(s.ents, delta, s.aim)
+	if not jobs.is_empty():
+		_due_at = now
+		_worker.start(now, jobs, host.mission_ground)
 
 
 ## The network's decision: its sites' cues (their `cued`, read at their next tick). Its radar radiates while it
@@ -318,12 +340,18 @@ func _net_tick(n: Dictionary, now: float) -> void:
 	n.ents[1].radiating = false
 
 
-## One decision: the parts move, radiate and lock as the site says; its launches and bursts go out.
-func _tick(s: Dictionary, now: float) -> void:
+## One decision's inputs for the thread (IafSiteWorker.start): the site, its parts alive, its targets, and whether it is
+## one of Israel's layered batteries.
+func _job(s: Dictionary) -> Array:
 	s.flying = s.flying.filter(func(f): return f[0] in host.weapons.missiles)
 	# A part hit fatally stays at state 3 (damage.md §3): out of action, as combat.gd takes it.
 	var alive: Array = s.ents.map(func(e): return int(e.state) < 3)
-	var out: Dictionary = s.site.tick(now, alive, _targets(s), host.mission_ground)
+	return [s.site, alive, _targets(s), s.friendly]
+
+
+## One decision made at `now`: the parts move, radiate and lock as the site says; its launches and bursts go out.
+func _apply(s: Dictionary, out: Dictionary, now: float) -> void:
+	var alive: Array = s.ents.map(func(e): return int(e.state) < 3)
 	for i in s.ents.size():
 		var e: Dictionary = s.ents[i]
 		# The RWR's search list takes a radar only while it radiates (player_weapons.gd _rwr_search).

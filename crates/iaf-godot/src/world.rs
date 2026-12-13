@@ -88,10 +88,17 @@ pub fn with_terrain<R>(f: Option<Callable>, body: impl FnOnce(&dyn Fn(Vec3) -> O
     }
     let field = crate::heights::FIELD.read().unwrap();
     let s = crate::scenery::SCENERY.read().unwrap();
-    body(&|p| {
-        let h = field.height(p)?;
-        Some(if s.is_empty() { h } else { h + s.top(p.x, p.y, &|q| field.height(q)) })
-    })
+    body(&|p| field_ground(&field, &s, p))
+}
+
+/// The mission's ground at `p` from the height field and the scenery's roofs and trees, both already read.
+pub fn field_ground(
+    field: &iaf_avionics::heights::HeightField,
+    s: &iaf_avionics::scenery::Scenery,
+    p: Vec3,
+) -> Option<f64> {
+    let h = field.height(p)?;
+    Some(if s.is_empty() { h } else { h + s.top(p.x, p.y, &|q| field.height(q)) })
 }
 
 /// The terrain height at a world point through `f` (Callable(Vector3) -> float or null); no terrain when invalid.

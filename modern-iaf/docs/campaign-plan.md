@@ -1703,6 +1703,34 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     the node writes. Together about 1.6 ms on the Iris Xe at this load: still over 1 ms. The batteries tick a fixed
     10 times a second in all, so their share a frame falls as the frame rate rises (0.36 ms at 23 frames a second).
 
+- **The batteries' ticks on a thread** (13 December 2026; [../../docs/ai.md](../../docs/ai.md) §27.5). The ticks due in
+  a frame run on a thread of their own (`IafSiteWorker`) and their decisions are applied in the next frame. A battery
+  decides every 0.5 s, so its launches, locks and moves now come one frame later. Between the two frames a site's
+  `IafSite.state()` already shows the decision (its rounds taken, its phase), and a writer of the height field or the
+  scenery (the terrain streamed, a blast) waits for the batch to end.
+  - How the delay is kept stable: `start` returns only once the thread holds the sites and the terrain, so the
+    terrain samples are this frame's, whatever is streamed or blasted meanwhile. The next frame's step waits for the
+    thread before anything reads the sites. The same inputs then give the same decisions, one frame later, however
+    long the thread took. Checked: `test_batteries.gd` run twice with `--fixed-fps 30` printed the same launches,
+    times and targets.
+  - One rule kept by hand: a battery used to see the interceptors another battery launched earlier in the same frame,
+    and the layers leave a threat to the interceptors already flying at it. All batteries tick in the same frame, so
+    the thread counts the launches of the layered batteries before it in the batch as flying. A launch the frame
+    after cannot make (no sight from the launcher, the target gone) is then still counted for that tick.
+  - Iris Xe (1920 × 1080, the same bench at its default load, two runs each, main 1617aaa9d against the branch on
+    the same day): the sites 0.66 / 0.66 → 0.33 / 0.33 ms, the hosts 1.66 / 1.66 → 1.37 / 1.33 ms, the picture's
+    CPU 2.64 / 2.10 → 2.17 / 2.12 ms. The weapons' update (+0.98 / +0.44 before, +0.80 / +0.79 after) is measured
+    against the window without the picture, so it swings between runs; the hosts are the figure compared.
+  - What is left of the sites (0.33 ms) is the scripts' part: each battery's targets made for it and its decision
+    applied.
+  - The threats as multimesh instances: not built. The drones' and the ballistic missiles' node writes are about a
+    third of their Rust calls (0.27 + 0.10 ms under the profiler), so about 0.1 ms at most. Each threat must also keep a
+    node of its own: the runtime's visibility and destruction motion, the glows and the nozzle hang on it. A
+    multimesh would also lose the per-model detail (`ModelDetail.apply`) and the per-instance glow settings, so it
+    would not look the same.
+  - Still over the 1 ms budget: about 2.1 ms on the Iris Xe at this load. Under 1 ms needs fewer things done per
+    frame, not the same things done faster.
+
 ### 16.7 The player's danger
 
 - **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real

@@ -1,15 +1,18 @@
 //! `IafAi`: Modern IAF's flight AI (`iaf_ai`, modern-iaf/docs/ai-plan.md §6) for one flight of up to four `IafFlight`
 //! jets. Each frame, after every jet's `step` (one instant), `step` reads every jet's flight model and autopilot and
 //! sets the AI jets' autopilot for their next `ap_step` (mode, leader, slot, engine start); the player's jet is read
-//! only but for its home hangar (`add_member`). `IafSite`: an air-defence site (`iaf_ai::site`, docs/ai.md §15)
-//! for `shared/ai/air_defence.gd`, `IafNet` their network (`iaf_ai::net`, §15.5). `IafSalvo`: one-way attack drones
-//! (`iaf_ai::drone`, §16) for `shared/ai/drones.gd`. An `IafAi` made an enemy pair (`enemy`) flies the enemy
-//! fighter's trees (`iaf_ai::fighter`, §18); `IafGci` is a network's ground-controlled intercept (`iaf_ai::net::Gci`).
-//! `IafConvoy`: a column of ground vehicles on the roads (`iaf_ai::convoy`, §19) for `shared/ai/convoys.gd`.
-//! `IafTargetDrone`: a target drone's decisions (`iaf_ai::target`, §21) for `shared/ai/ai_flights.gd`.
-//! `IafFreeCombat`: Scramble's roll, refusal, layout, air start and AWACS task call (`iaf_ai::free_combat`, §23).
-//! `IafAggressor`: the training round against an aggressor with simulated shots (`iaf_ai::aggressor`, §26).
-//! `IafTel`: a ballistic-missile launcher on a launcher hunt (`iaf_ai::launcher`, §29).
+//! only but for its home hangar (`add_member`). `IafSite`: an air-defence site (`iaf_ai::site`, docs/ai.md §15) for
+//! `shared/ai/air_defence.gd`, its ticks of a frame run on a thread by `IafSiteWorker`; `IafNet` their network
+//! (`iaf_ai::net`, §15.5). `IafSalvo`: one-way attack drones (`iaf_ai::drone`, §16) for `shared/ai/drones.gd`. An
+//! `IafAi` made an enemy pair (`enemy`) flies the enemy fighter's trees (`iaf_ai::fighter`, §18); `IafGci` is a
+//! network's ground-controlled intercept (`iaf_ai::net::Gci`). `IafConvoy`: a column of ground vehicles on the roads
+//! (`iaf_ai::convoy`, §19) for `shared/ai/convoys.gd`. `IafTargetDrone`: a target drone's decisions (`iaf_ai::target`,
+//! §21) for `shared/ai/ai_flights.gd`. `IafFreeCombat`: Scramble's roll, refusal, layout, air start and AWACS task call
+//! (`iaf_ai::free_combat`, §23). `IafAggressor`: the training round against an aggressor with simulated shots
+//! (`iaf_ai::aggressor`, §26). `IafTel`: a ballistic-missile launcher on a launcher hunt (`iaf_ai::launcher`, §29).
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use godot::prelude::*;
 use iaf_ai::aggressor::{self, Round, SetUp, Side};
@@ -601,7 +604,8 @@ impl IafGci {
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
 pub struct IafSite {
-    site: Site,
+    /// Shared with the batteries' worker (`IafSiteWorker`) while its tick runs there: every other call waits for it.
+    site: Arc<Mutex<Site>>,
 }
 
 /// A target dictionary: {id, pos, vel, nose (world), rcs (an airframe's `rcs`, else a fighter's), bays, stores,
@@ -692,13 +696,13 @@ impl IafSite {
     fn create(kind: GString, pos: Vector3, heading: f64, alternates: VarArray) -> Option<Gd<Self>> {
         let kind = Kind::from_name(&kind.to_string())?;
         let alt: Vec<Vec3> = alternates.iter_shared().filter_map(|v| v.try_to::<Vector3>().ok()).map(vec3).collect();
-        Some(Gd::from_object(Self { site: Site::new(kind, vec3(pos), heading, &alt) }))
+        Some(Gd::from_object(Self { site: Arc::new(Mutex::new(Site::new(kind, vec3(pos), heading, &alt))) }))
     }
 
     /// Its parts in order: [{name, type_code, klass, search, track, rounds, reach_km (a radar's reach, else 0)}].
     #[func]
     fn parts(&self) -> VarArray {
-        let spec = self.site.spec();
+        let spec = self.site().spec();
         spec.parts
             .iter()
             .map(|p| {
@@ -723,7 +727,7 @@ impl IafSite {
     /// and its seeker's `_decoyReject`), range (Vector2: its launch envelope's max, min m)}.
     #[func]
     fn missile(&self) -> VarDictionary {
-        let Some(m) = self.site.spec().missile else { return VarDictionary::new() };
+        let Some(m) = self.site().spec().missile else { return VarDictionary::new() };
         let p = m.phys;
         let motion = vdict! {
             "_motorThrust" => p.thrust, "_motorBurn" => p.burn, "_launchKg" => p.mass, "_propellantKg" => p.propellant,
@@ -743,7 +747,8 @@ impl IafSite {
     #[func]
     fn positions(&self, ground: Callable) -> VarArray {
         let ground = terrain(Some(ground));
-        (0..self.site.spec().parts.len()).map(|i| vector3(self.site.part_pos(i, &ground)).to_variant()).collect()
+        let site = self.site();
+        (0..site.spec().parts.len()).map(|i| vector3(site.part_pos(i, &ground)).to_variant()).collect()
     }
 
     /// Emission control: radiate, silent or cue; false for an unknown one.
@@ -755,21 +760,21 @@ impl IafSite {
             "cue" => Emcon::Cue,
             _ => return false,
         };
-        self.site.emcon = e;
+        self.site().emcon = e;
         true
     }
 
     /// The 30N6E2 on its 40V6M tower.
     #[func]
     fn set_mast(&mut self, on: bool) {
-        self.site.mast = on;
+        self.site().mast = on;
     }
 
     /// The areas an Israeli battery defends: [[centre (world, Vector3), radius m], …]; it engages only a threat aimed
     /// inside one (docs/ai.md §27). Empty: everything hostile.
     #[func]
     fn set_defended(&mut self, areas: VarArray) {
-        self.site.defended = areas
+        self.site().defended = areas
             .iter_shared()
             .filter_map(|v| v.try_to::<VarArray>().ok())
             .filter_map(|a| Some((vec3(a.get(0)?.try_to::<Vector3>().ok()?), a.get(1)?.try_to::<f64>().ok()?)))
@@ -779,7 +784,7 @@ impl IafSite {
     /// The crew's skill: the enemy's level (0 low, 1 medium, 2 high; docs/ai.md §17).
     #[func]
     fn set_skill(&mut self, level: i64) {
-        self.site.skill = Skill::enemy(level);
+        self.site().skill = Skill::enemy(level);
     }
 
     /// One decision at `now` (s): `alive` per part, the hostile jets alive (target dictionaries), the terrain
@@ -788,64 +793,227 @@ impl IafSite {
     /// heading (the vehicles', their course on the move), phase}.
     #[func]
     fn tick(&mut self, now: f64, alive: VarArray, targets: Variant, ground: Callable) -> VarDictionary {
-        let alive: Vec<bool> = alive.iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect();
+        let alive = bools(&alive);
         let targets = targets_of(&targets);
-        let (out, parts) = with_terrain(Some(ground), |ground| {
-            let out = self.site.tick(now, &alive, &targets, ground);
-            let parts: VarArray = (0..self.site.spec().parts.len())
-                .map(|i| vector3(self.site.part_pos(i, ground)).to_variant())
-                .collect();
-            (out, parts)
-        });
-        if self.site.replan {
-            // The march order: its route on the roads where they serve, as a convoy's (IafConvoy).
-            let to = self.site.positions[self.site.at];
-            let (a, b) = ([self.site.pos.x, self.site.pos.y], [to.x, to.y]);
-            let road = crate::roads::route_graph(a, b, CONVOY_CLASS)
-                .and_then(|r| r.route(a, b, CONVOY_CLASS))
-                .unwrap_or_default();
-            self.site.reroute(&road);
-        }
-        let tracks: PackedStringArray = out.tracks.iter().map(|s| GString::from(s.as_str())).collect();
-        let launches: VarArray =
-            out.launches.iter().map(|(p, id)| varray![*p as i64, id.as_str()].to_variant()).collect();
-        let bursts: VarArray = out
-            .bursts
-            .iter()
-            .map(|(p, id, n, e)| {
-                varray![*p as i64, id.as_str(), i64::from(*n), Vector2::new(e[0] as f32, e[1] as f32)].to_variant()
-            })
-            .collect();
-        vdict! {
-            "search" => out.search, "track" => out.track, "tracks" => &tracks, "launches" => &launches,
-            "bursts" => &bursts, "parts" => &parts, "heading" => self.site.course, "phase" => self.site.phase(now),
-        }
+        let mut site = self.site();
+        let done = with_terrain(Some(ground), |ground| site_tick(&mut site, now, &alive, &targets, ground));
+        done_dict(&mut site, done, now)
     }
 
     /// The march order now (`now` s) to its next position, its route on the roads where they serve (dev hook: a
     /// site relocates by itself after an engagement).
     #[func]
     fn relocate(&mut self, now: f64) {
-        self.site.relocate(now);
+        self.site().relocate(now);
     }
 
     /// A launch the caller could not make: its round back to `part`.
     #[func]
     fn refund(&mut self, part: i64, target: GString) {
-        self.site.refund(part.max(0) as usize, &target.to_string());
+        self.site().refund(part.max(0) as usize, &target.to_string());
     }
 
     /// For tests and logs: {phase, rounds (per part), engagements, at (the position index), pos (world), route (as
     /// IafConvoy's: its march's, empty in place)}.
     #[func]
     fn state(&self, now: f64) -> VarDictionary {
-        let rounds: PackedInt64Array = self.site.rounds.iter().map(|&r| i64::from(r)).collect();
-        let route = crate::world::route_dict(&self.site.route);
+        let site = self.site();
+        let rounds: PackedInt64Array = site.rounds.iter().map(|&r| i64::from(r)).collect();
+        let route = crate::world::route_dict(&site.route);
         vdict! {
-            "phase" => self.site.phase(now), "rounds" => &rounds, "engagements" => i64::from(self.site.engagements),
-            "at" => self.site.at as i64, "pos" => vector3(self.site.pos),
+            "phase" => site.phase(now), "rounds" => &rounds, "engagements" => i64::from(site.engagements),
+            "at" => site.at as i64, "pos" => vector3(site.pos),
             "route" => &route,
         }
+    }
+}
+
+impl IafSite {
+    /// The site, after any tick of it the worker still runs.
+    fn site(&self) -> MutexGuard<'_, Site> {
+        held(&self.site)
+    }
+}
+
+/// A site's lock; a tick that panicked on the worker leaves it usable for the next (the panic is reported by `join`).
+fn held(site: &Mutex<Site>) -> MutexGuard<'_, Site> {
+    site.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn bools(a: &VarArray) -> Vec<bool> {
+    a.iter_shared().map(|v| v.try_to::<bool>().unwrap_or(true)).collect()
+}
+
+/// One site's decision and its parts' ground positions, made without Godot (on the worker or in `IafSite.tick`).
+struct Done {
+    out: site::Out,
+    parts: Vec<Vec3>,
+}
+
+fn site_tick(
+    site: &mut Site,
+    now: f64,
+    alive: &[bool],
+    targets: &[Target],
+    ground: &dyn Fn(Vec3) -> Option<f64>,
+) -> Done {
+    let out = site.tick(now, alive, targets, ground);
+    let parts = (0..site.spec().parts.len()).map(|i| site.part_pos(i, ground)).collect();
+    Done { out, parts }
+}
+
+/// `IafSite.tick`'s dictionary for a decision; a march ordered by it gets its route on the roads here.
+fn done_dict(site: &mut Site, d: Done, now: f64) -> VarDictionary {
+    if site.replan {
+        // The march order: its route on the roads where they serve, as a convoy's (IafConvoy).
+        let to = site.positions[site.at];
+        let (a, b) = ([site.pos.x, site.pos.y], [to.x, to.y]);
+        let road =
+            crate::roads::route_graph(a, b, CONVOY_CLASS).and_then(|r| r.route(a, b, CONVOY_CLASS)).unwrap_or_default();
+        site.reroute(&road);
+    }
+    let out = d.out;
+    let parts: VarArray = d.parts.iter().map(|&p| vector3(p).to_variant()).collect();
+    let tracks: PackedStringArray = out.tracks.iter().map(|s| GString::from(s.as_str())).collect();
+    let launches: VarArray = out.launches.iter().map(|(p, id)| varray![*p as i64, id.as_str()].to_variant()).collect();
+    let bursts: VarArray = out
+        .bursts
+        .iter()
+        .map(|(p, id, n, e)| {
+            varray![*p as i64, id.as_str(), i64::from(*n), Vector2::new(e[0] as f32, e[1] as f32)].to_variant()
+        })
+        .collect();
+    vdict! {
+        "search" => out.search, "track" => out.track, "tracks" => &tracks, "launches" => &launches,
+        "bursts" => &bursts, "parts" => &parts, "heading" => site.course, "phase" => site.phase(now),
+    }
+}
+
+/// One battery's tick for the worker: its site, its parts alive, its targets, and whether it is one of the layered
+/// batteries (each takes the interceptors the layers before it in the same batch launch as already flying).
+struct Job {
+    site: Arc<Mutex<Site>>,
+    alive: Vec<bool>,
+    targets: Vec<Target>,
+    layer: bool,
+}
+
+/// The jobs in order, as `IafSite.tick` would run them one after the other: a layered battery's targets count the
+/// launches of the layered batteries before it in the batch (as it read their missiles in the air when each tick
+/// launched at once).
+fn run_jobs(jobs: Vec<Job>, now: f64, ground: &dyn Fn(Vec3) -> Option<f64>) -> Vec<Done> {
+    let mut sites: Vec<_> = jobs.iter().map(|j| held(&j.site)).collect();
+    run_locked(&jobs, &mut sites, now, ground)
+}
+
+fn run_locked(
+    jobs: &[Job],
+    sites: &mut [MutexGuard<'_, Site>],
+    now: f64,
+    ground: &dyn Fn(Vec3) -> Option<f64>,
+) -> Vec<Done> {
+    let mut launched: HashMap<String, u32> = HashMap::new();
+    let mut done = Vec::with_capacity(jobs.len());
+    for (j, site) in jobs.iter().zip(sites.iter_mut()) {
+        let d = if j.layer && !launched.is_empty() {
+            let targets: Vec<Target> = j
+                .targets
+                .iter()
+                .map(|t| Target { in_air: t.in_air + launched.get(&t.id).copied().unwrap_or(0), ..t.clone() })
+                .collect();
+            site_tick(site, now, &j.alive, &targets, ground)
+        } else {
+            site_tick(site, now, &j.alive, &j.targets, ground)
+        };
+        if j.layer {
+            for (_, id) in &d.out.launches {
+                *launched.entry(id.clone()).or_default() += 1;
+            }
+        }
+        done.push(d);
+    }
+    done
+}
+
+/// The batteries' ticks of one frame on a thread of their own, their decisions applied in the next frame
+/// (campaign-plan.md §16.6). `start` hands the frame's due sites over and returns once the thread holds them and the
+/// terrain (so the samples are the ones of this frame, whatever is streamed meanwhile); `finish` waits for the thread
+/// and returns each site's `IafSite.tick` dictionary. With a terrain other than the mission's (a test's callable),
+/// the ticks run in `start` itself and `finish` returns them the same way.
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct IafSiteWorker {
+    sites: Vec<Gd<IafSite>>,
+    now: f64,
+    thread: Option<std::thread::JoinHandle<Vec<Done>>>,
+    done: Vec<Done>,
+}
+
+#[godot_api]
+impl IafSiteWorker {
+    /// The ticks at `now` of `jobs` ([[site (IafSite), its parts alive (bools), its targets (IafTargets or target
+    /// dictionaries), layered (bool)]], in order) on the terrain `ground`; a batch still pending is finished first.
+    #[func]
+    fn start(&mut self, now: f64, jobs: VarArray, ground: Callable) {
+        self.join();
+        let mut list = Vec::new();
+        self.sites.clear();
+        for v in jobs.iter_shared() {
+            let m = v.try_to::<VarArray>().unwrap_or_default();
+            let Some(site) = m.get(0).and_then(|v| v.try_to::<Gd<IafSite>>().ok()) else { continue };
+            list.push(Job {
+                site: site.bind().site.clone(),
+                alive: bools(&m.get(1).and_then(|v| v.try_to().ok()).unwrap_or_default()),
+                targets: targets_of(&m.get(2).unwrap_or_default()),
+                layer: m.get(3).and_then(|v| v.try_to().ok()).unwrap_or(false),
+            });
+            self.sites.push(site);
+        }
+        self.now = now;
+        let field = ground.is_valid() && ground.method_name().is_some_and(|m| m == "mission_ground");
+        if !field {
+            self.done = with_terrain(Some(ground), |g| run_jobs(list, now, g));
+            return;
+        }
+        let (ready, wait) = std::sync::mpsc::channel();
+        let busy = crate::workers::Busy::start();
+        self.thread = Some(std::thread::spawn(move || {
+            let _busy = busy;
+            let field = crate::heights::FIELD.read().unwrap();
+            let scenery = crate::scenery::SCENERY.read().unwrap();
+            let mut sites: Vec<_> = list.iter().map(|j| held(&j.site)).collect();
+            let _ = ready.send(());
+            run_locked(&list, &mut sites, now, &|p| crate::world::field_ground(&field, &scenery, p))
+        }));
+        // Returns once the thread holds the sites and the terrain (or has ended).
+        let _ = wait.recv();
+    }
+
+    /// The pending batch's decisions, one `IafSite.tick` dictionary per site in `start`'s order (waits for the thread);
+    /// [] when none is pending.
+    #[func]
+    fn finish(&mut self) -> VarArray {
+        self.join();
+        let done = std::mem::take(&mut self.done);
+        let sites = std::mem::take(&mut self.sites);
+        sites.iter().zip(done).map(|(g, d)| done_dict(&mut g.bind().site(), d, self.now).to_variant()).collect()
+    }
+}
+
+impl IafSiteWorker {
+    fn join(&mut self) {
+        if let Some(t) = self.thread.take() {
+            self.done = t.join().unwrap_or_else(|_| {
+                godot_error!("IafSiteWorker: a battery's tick failed; its batch is dropped");
+                Vec::new()
+            });
+        }
+    }
+}
+
+impl Drop for IafSiteWorker {
+    fn drop(&mut self) {
+        self.join();
     }
 }
 
@@ -909,12 +1077,13 @@ impl IafNet {
             targets.push(targets_of(&m.get(2).unwrap_or_default()));
         }
         let ground = terrain(Some(ground));
-        let mut guards: Vec<_> = gds.iter_mut().map(|g| g.bind_mut()).collect();
+        let shared: Vec<_> = gds.iter().map(|g| g.bind().site.clone()).collect();
+        let mut guards: Vec<_> = shared.iter().map(|s| held(s)).collect();
         let mut members: Vec<Member> = guards
             .iter_mut()
             .zip(&alive)
             .zip(&targets)
-            .map(|((g, alive), targets)| Member { site: &mut g.site, alive, targets })
+            .map(|((g, alive), targets)| Member { site: g, alive, targets })
             .collect();
         let cues = self.net.tick(now, radar_alive, post_alive, &mut members, &ground);
         let mut out = vec![PackedStringArray::new(); n];
@@ -1666,4 +1835,62 @@ fn bandit(b: &BanditIn) -> Bandit {
     out.bays_open = b.bays;
     out.stores = b.stores;
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iaf_flight::airframe::Rcs;
+
+    /// Two Iron Domes side by side ticking in one batch, with the drone's interceptors of the batches before counted
+    /// as flying, as air_defence.gd does: layered, the second takes the first's launches of the same batch as flying
+    /// too, so only one of them engages (as when each tick launched before the next site read its missiles in the
+    /// air); unlayered, both do.
+    #[test]
+    fn a_batch_layers_its_batteries() {
+        let launches = |layer: bool| {
+            let aim = Vec3::new(0.0, 0.0, 400.0);
+            let dome = |x| {
+                let mut s = Site::new(Kind::IronDome, Vec3::new(x, 3_000.0, 400.0), 90.0, &[]);
+                s.defended = vec![(aim, 10_000.0)];
+                Arc::new(Mutex::new(s))
+            };
+            let sites = [dome(3_000.0), dome(3_100.0)];
+            let m = sites[0].lock().unwrap().spec().missile.unwrap();
+            let rcs = Rcs { front_m2: 0.01, side_m2: 0.01, rear_m2: 0.01, bays_open_m2: 0.0, store_m2: 0.0 };
+            let mut launched = [0u32; 2];
+            let mut t = 0.0;
+            while t < 120.0 {
+                let target = Target {
+                    id: "x".into(),
+                    pos: Vec3::new(20_000.0 - 50.0 * t, 1_000.0, 900.0),
+                    vel: Vec3::new(-50.0, 0.0, 0.0),
+                    nose: Vec3::new(-1.0, 0.0, 0.0),
+                    rcs,
+                    bays_open: false,
+                    stores: 0,
+                    cued: false,
+                    dlz: m.range,
+                    in_air: launched.iter().sum(),
+                    jam: 0.0,
+                    ab: false,
+                    aim: Some(aim),
+                };
+                let jobs = sites
+                    .iter()
+                    .map(|s| Job { site: s.clone(), alive: vec![true; 12], targets: vec![target.clone()], layer })
+                    .collect();
+                for (k, d) in run_jobs(jobs, t, &|_| Some(400.0)).iter().enumerate() {
+                    launched[k] += d.out.launches.len() as u32;
+                }
+                t += 0.5;
+            }
+            launched
+        };
+        let both = launches(false);
+        assert!(both[0] > 0 && both[1] > 0, "unlayered, both engage: {both:?}");
+        let one = launches(true);
+        assert!(one[0] > 0, "the first battery engages");
+        assert_eq!(one[1], 0, "the second leaves it to the first");
+    }
 }
