@@ -602,6 +602,7 @@ dependencies = [
  "i_overlay",
  "iaf-flight",
  "iaf-formats",
+ "rustc-hash",
 ]
 
 [[package]]

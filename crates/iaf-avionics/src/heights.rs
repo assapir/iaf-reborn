@@ -3,9 +3,11 @@
 //! answers match without a call back into GDScript per sample. One tree per theatre streamed (the theatre first, then
 //! the trees beside it, Modern IAF's Epic Fury map): a point reads the first tree whose rect holds it.
 
-use std::collections::HashMap;
-
 use crate::Vec3;
+
+/// The terrain's and the scenery's lookups by small integer keys, sampled thousands of times a frame (the lines of
+/// sight): rustc's FxHash, at a fraction of the default hasher's cost.
+pub type FxMap<K, V> = rustc_hash::FxHashMap<K, V>;
 
 /// How the theatre maps world metres onto the nodes and raw heights (terrain `meta.json`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -38,7 +40,7 @@ struct Tree {
     meta: Meta,
     /// The theatre's rect in world metres (x0, y0, x1, y1); all zero: no limit.
     bounds: [f64; 4],
-    nodes: HashMap<(i64, i64), Node>,
+    nodes: FxMap<(i64, i64), Node>,
 }
 
 #[derive(Default)]

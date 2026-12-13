@@ -79,6 +79,21 @@ pub fn rcs(d: &VarDictionary, key: &str) -> Option<iaf_flight::airframe::Rcs> {
     })
 }
 
+/// `body` run with `terrain(f)`, the height field and the scenery read once for all of it: for a step that samples the
+/// terrain many times (a site's lines of sight) and calls no GDScript meanwhile (the field's writers wait for it).
+pub fn with_terrain<R>(f: Option<Callable>, body: impl FnOnce(&dyn Fn(Vec3) -> Option<f64>) -> R) -> R {
+    let f = f.filter(Callable::is_valid);
+    if !f.as_ref().and_then(Callable::method_name).is_some_and(|m| m == "mission_ground") {
+        return body(&terrain(f));
+    }
+    let field = crate::heights::FIELD.read().unwrap();
+    let s = crate::scenery::SCENERY.read().unwrap();
+    body(&|p| {
+        let h = field.height(p)?;
+        Some(if s.is_empty() { h } else { h + s.top(p.x, p.y, &|q| field.height(q)) })
+    })
+}
+
 /// The terrain height at a world point through `f` (Callable(Vector3) -> float or null); no terrain when invalid.
 /// `mission_ground` (terrain_view.gd) is answered from the Rust height field it would read (`IafHeights`, the same
 /// nodes and interpolation, plus `IafScenery.top`) without a call into GDScript per sample.

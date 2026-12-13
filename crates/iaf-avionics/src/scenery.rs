@@ -12,7 +12,9 @@
 //! Buildings and trees are sorted by (y, x) of their centroid / position; a building's id is `<i>_<j>:<index>`,
 //! stable for one scenery release (`manifest.json` `release`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+
+use crate::heights::FxMap;
 
 use crate::Vec3;
 use iaf_formats::{Error, bytes::Cursor};
@@ -227,7 +229,7 @@ fn crown_box(t: &Tree) -> Box2 {
 }
 
 /// Every bucket a box touches gets the item.
-fn index(map: &mut HashMap<Key, Vec<u32>>, b: Box2, item: u32) {
+fn index(map: &mut FxMap<Key, Vec<u32>>, b: Box2, item: u32) {
     let ((i0, j0), (i1, j1)) = (bucket(b[0], b[1]), bucket(b[2], b[3]));
     for i in i0..=i1 {
         for j in j0..=j1 {
@@ -242,8 +244,8 @@ struct CellIndex {
     centroids: Vec<[f64; 2]>,
     /// The box around every footprint and crown.
     bounds: Box2,
-    buildings: HashMap<Key, Vec<u32>>,
-    trees: HashMap<Key, Vec<u32>>,
+    buildings: FxMap<Key, Vec<u32>>,
+    trees: FxMap<Key, Vec<u32>>,
 }
 
 impl CellIndex {
@@ -251,8 +253,8 @@ impl CellIndex {
         let mut ix = CellIndex {
             centroids: cell.buildings.iter().map(|b| b.centroid().map(f64::from)).collect(),
             bounds: [f64::MAX, f64::MAX, f64::MIN, f64::MIN],
-            buildings: HashMap::new(),
-            trees: HashMap::new(),
+            buildings: FxMap::default(),
+            trees: FxMap::default(),
             cell: Cell::default(),
         };
         for (k, b) in cell.buildings.iter().enumerate() {
@@ -289,7 +291,9 @@ pub struct Found {
 /// The loaded scenery cells and the buildings' damage, for the whole process (docs/scenery.md §2).
 #[derive(Default)]
 pub struct Scenery {
-    cells: HashMap<(i64, i64), CellIndex>,
+    cells: FxMap<(i64, i64), CellIndex>,
+    /// The cells with a building or a tree in each bucket (`top`'s lookup: one bucket, not every cell).
+    by_bucket: FxMap<Key, Vec<(i64, i64)>>,
     /// Damaged buildings by (cell i, cell j, index); kept when their cell unloads.
     damage: HashSet<(i64, i64, u32)>,
 }
@@ -334,11 +338,27 @@ fn first(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
 
 impl Scenery {
     pub fn insert(&mut self, i: i64, j: i64, cell: Cell) {
-        self.cells.insert((i, j), CellIndex::new(cell));
+        self.remove(i, j);
+        let ix = CellIndex::new(cell);
+        for &key in ix.buildings.keys().chain(ix.trees.keys()) {
+            let at = self.by_bucket.entry(key).or_default();
+            if !at.contains(&(i, j)) {
+                at.push((i, j));
+            }
+        }
+        self.cells.insert((i, j), ix);
     }
 
     pub fn remove(&mut self, i: i64, j: i64) {
-        self.cells.remove(&(i, j));
+        let Some(ix) = self.cells.remove(&(i, j)) else { return };
+        for key in ix.buildings.keys().chain(ix.trees.keys()) {
+            if let Some(at) = self.by_bucket.get_mut(key) {
+                at.retain(|&c| c != (i, j));
+                if at.is_empty() {
+                    self.by_bucket.remove(key);
+                }
+            }
+        }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -387,7 +407,8 @@ impl Scenery {
         let key = bucket(x, y);
         let (xf, yf) = (x as f32, y as f32);
         let mut top = 0.0f32;
-        for (&(i, j), c) in &self.cells {
+        for &(i, j) in self.by_bucket.get(&key).into_iter().flatten() {
+            let c = &self.cells[&(i, j)];
             if !c.near(x, y, 0.0) {
                 continue;
             }
@@ -699,12 +720,12 @@ pub fn front(v: [[f32; 3]; 3]) -> [f32; 3] {
 /// A cell's footprints in buckets, for the street in front of each wall.
 struct Streets<'a> {
     cell: &'a Cell,
-    map: HashMap<Key, Vec<u32>>,
+    map: FxMap<Key, Vec<u32>>,
 }
 
 impl<'a> Streets<'a> {
     fn new(cell: &'a Cell) -> Streets<'a> {
-        let mut map = HashMap::new();
+        let mut map = FxMap::default();
         for (k, b) in cell.buildings.iter().enumerate() {
             index(&mut map, footprint_box(b), k as u32);
         }

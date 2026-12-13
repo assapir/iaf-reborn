@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 
 use crate::world::{vec3, vector3};
+use godot::classes::{ArrayMesh, RenderingServer};
 use godot::prelude::*;
 use iaf_avionics::Vec3;
 use iaf_avionics::smoke::{MAX_POINTS, Trail};
@@ -99,16 +100,12 @@ fn bytes(l: &Layout, from: usize, to: usize, vert: impl Fn(usize) -> Vert, uv2: 
     [PackedByteArray::from(vb.as_slice()), PackedByteArray::from(ab.as_slice())]
 }
 
-/// The points' bounds (scene).
-fn aabb(t: &Trail) -> Aabb {
-    let (mut lo, mut hi) = (t.pts[0], t.pts[0]);
-    for p in &t.pts {
-        for k in 0..3 {
-            lo[k] = lo[k].min(p[k]);
-            hi[k] = hi[k].max(p[k]);
-        }
+/// `lo`, `hi` grown to hold `p`.
+fn grow(lo: &mut Vec3, hi: &mut Vec3, p: Vec3) {
+    for k in 0..3 {
+        lo[k] = lo[k].min(p[k]);
+        hi[k] = hi[k].max(p[k]);
     }
-    Aabb::new(vector3(lo), vector3(hi - lo))
 }
 
 fn p3(v: &[Vert]) -> PackedVector3Array {
@@ -123,12 +120,36 @@ fn c4(v: &[Vert]) -> PackedFloat32Array {
     v.iter().flat_map(|v| v.custom).collect()
 }
 
-/// A ribbon, its mesh's room (points; 0: no mesh yet) and the points the mesh holds.
+/// A ribbon, its mesh's room (points; 0: no mesh yet) and the points the mesh holds; the bounds of its points before
+/// the head (`body`: lo, hi and how many points they hold), kept as points are laid: only the head moves.
 #[derive(Default)]
 struct Slot {
     trail: Trail,
     cap: usize,
     held: usize,
+    body: (Vec3, Vec3, usize),
+    /// The ribbon's mesh, updated in place here (`lay`'s mode 2).
+    mesh: Option<Gd<ArrayMesh>>,
+}
+
+impl Slot {
+    /// The points' bounds (scene), `from` the first point changed since the last call: the body's bounds grown by the
+    /// points laid since, made again from the first when an older one changed (the oldest dropped).
+    fn aabb(&mut self, from: usize) -> Aabb {
+        let pts = &self.trail.pts;
+        let n = pts.len();
+        let (lo, hi, covered) = &mut self.body;
+        if from < *covered || *covered == 0 {
+            (*lo, *hi, *covered) = (pts[0], pts[0], 0);
+        }
+        for &p in &pts[*covered..n - 1] {
+            grow(lo, hi, p);
+        }
+        *covered = n - 1;
+        let (mut lo, mut hi) = (*lo, *hi);
+        grow(&mut lo, &mut hi, pts[n - 1]);
+        Aabb::new(vector3(lo), vector3(hi - lo))
+    }
 }
 
 #[derive(GodotClass)]
@@ -142,11 +163,11 @@ pub struct IafSmoke {
 
 #[godot_api]
 impl IafSmoke {
-    /// A new, empty ribbon: its id.
+    /// A new, empty ribbon drawn by `mesh`: its id.
     #[func]
-    fn create(&mut self) -> i64 {
+    fn create(&mut self, mesh: Option<Gd<ArrayMesh>>) -> i64 {
         self.next += 1;
-        self.slots.insert(self.next, Slot::default());
+        self.slots.insert(self.next, Slot { mesh, ..Slot::default() });
         self.next
     }
 
@@ -188,8 +209,8 @@ impl IafSmoke {
     /// The heads moved: ribbon `ids[i]` to `pos[i]` (scene) at `now[i]` (the smoke's clock), in order; `modern` lays
     /// by the way flown. Each ribbon touched, once: [id, points, the newest point's birth, head, its direction, what to
     /// upload, …]: 0 nothing (under two points); 1 the whole mesh, then its arrays (verts, uvs, custom, pverts, puvs,
-    /// puv2, pcustom) and its bounds; 2 in place, then the strip's vertex offset and bytes and attribute offset and
-    /// bytes, the same for the puffs, and its bounds.
+    /// puv2, pcustom) and its bounds; 2 updated in place here (the strip's and the puffs' changed vertices and
+    /// attributes written into the ribbon's mesh, its bounds set).
     #[func]
     fn lay(
         &mut self,
@@ -221,13 +242,17 @@ impl IafSmoke {
                     let [sv, sa] = bytes(&ls, 2 * from, 2 * to + 1, |j| strip(t, j), false);
                     let [pv, pa] = bytes(&lp, 6 * from, 6 * to, |j| puff(t, j), true);
                     row.push(2);
-                    let at =
-                        [2 * from * ls.vstride, 2 * from * ls.astride, 6 * from * lp.vstride, 6 * from * lp.astride];
-                    for (b, at) in [sv, sa, pv, pa].iter().zip(at) {
-                        row.push(at as i64);
-                        row.push(b);
+                    let aabb = s.aabb(from);
+                    if let Some(mesh) = s.mesh.as_mut() {
+                        let rid = mesh.get_rid();
+                        let mut rs = RenderingServer::singleton();
+                        let at = |k: usize, stride: usize| (k * from * stride) as i32;
+                        rs.mesh_surface_update_vertex_region(rid, 0, at(2, ls.vstride), &sv);
+                        rs.mesh_surface_update_attribute_region(rid, 0, at(2, ls.astride), &sa);
+                        rs.mesh_surface_update_vertex_region(rid, 1, at(6, lp.vstride), &pv);
+                        rs.mesh_surface_update_attribute_region(rid, 1, at(6, lp.astride), &pa);
+                        mesh.set_custom_aabb(aabb);
                     }
-                    row.push(aabb(t));
                     s.held = n;
                 }
                 _ => {
@@ -245,12 +270,44 @@ impl IafSmoke {
                     row.push(&p2(&pv, |v| v.uv));
                     row.push(&p2(&pv, |v| v.uv2));
                     row.push(&c4(&pv));
-                    row.push(aabb(t));
+                    row.push(s.aabb(from));
                     s.held = n;
                 }
             }
             out.push(&row.to_variant());
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The kept bounds equal the points' own after every lay, through the oldest points' drops.
+    #[test]
+    fn bounds_follow_the_points() {
+        let mut s = Slot::default();
+        let mut now = 0.0;
+        for k in 0..3000 {
+            let f = f64::from(k);
+            now += 0.05;
+            s.trail.point(
+                Vec3::new(40.0 * f, 300.0 * (f * 0.01).sin(), -20.0 * f + 5000.0 * (f * 0.003).cos()),
+                now,
+                true,
+            );
+            let n = s.trail.pts.len();
+            let from = s.trail.taken().unwrap_or(n - 1);
+            if n < 2 {
+                continue;
+            }
+            let got = s.aabb(from);
+            let (mut lo, mut hi) = (s.trail.pts[0], s.trail.pts[0]);
+            for &p in &s.trail.pts {
+                grow(&mut lo, &mut hi, p);
+            }
+            assert_eq!(got, Aabb::new(vector3(lo), vector3(hi - lo)), "lay {k}");
+        }
     }
 }

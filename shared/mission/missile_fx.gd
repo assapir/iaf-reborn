@@ -506,17 +506,9 @@ func _flush() -> void:
 		tr.last = r[2]
 		tr.head = r[3] - tr.off
 		tr.tan = r[4]
-		match int(r[5]):
-			1:
-				_rebuild(tr, r)
-			2:
-				# In place: the strip's and the puffs' changed vertices (IafSmoke.lay).
-				var rid: RID = tr.mesh.get_rid()
-				RenderingServer.mesh_surface_update_vertex_region(rid, 0, r[6], r[7])
-				RenderingServer.mesh_surface_update_attribute_region(rid, 0, r[8], r[9])
-				RenderingServer.mesh_surface_update_vertex_region(rid, 1, r[10], r[11])
-				RenderingServer.mesh_surface_update_attribute_region(rid, 1, r[12], r[13])
-				tr.mesh.custom_aabb = r[14]
+		# 2: updated in place by IafSmoke.lay itself.
+		if int(r[5]) == 1:
+			_rebuild(tr, r)
 	for q in _q_flames:
 		_place_flame(q[0], q[1], q[2])
 	_q_flames.clear()
@@ -587,7 +579,7 @@ func _new_trail(flare := false) -> Dictionary:
 		"flare": flare,
 		"life": FLARE_LIFE if flare else LIFE,
 		"mat": _flare_mat if flare else _smoke_mat,
-		"id": _smoke.create(),
+		"id": _smoke.create(mesh),
 		"n": 0,  # its points
 		"last": _now,  # the newest point's birth
 		"head": Vector3.ZERO,

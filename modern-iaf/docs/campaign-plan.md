@@ -1611,6 +1611,30 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   frames each, on the Iris Xe at 1600 × 900: frame 14.83 → 14.80 ms, GPU 13.63 → 13.52 ms, draw calls 291 → 295;
   with the pad 0.6 m up, frame 14.36 → 14.95 ms, GPU 13.30 → 13.92 ms (single runs: up to 0.6 ms).
 
+- **The hosts' Rust work made cheaper** (13 December 2026; behaviour unchanged but for one order, below: the same
+  terrain samples a battery's tick takes, the ribbons' bounds checked against their points in a unit test;
+  [../../docs/ai.md](../../docs/ai.md) §27.5, [../../docs/rendering.md](../../docs/rendering.md) §6). A battery's tick
+  reads the height field and the scenery under one lock each, the scenery finds a point's buildings and trees by its
+  bucket, and the terrain's and the scenery's lookups use a fast hash (a tick takes about 3,200 terrain samples on its
+  lines of sight: 467 → 343 µs a tick on the build PC). The drones are stepped and placed in one call
+  (`IafSalvo.step_placed`). A smoke ribbon keeps its bounds as its points are laid, and `IafSmoke.lay` writes the
+  changed vertices into the ribbon's mesh itself. One order changed: a salvo's drones are all placed before any of them
+  strikes, so a drone's blast finds the others where they are this frame (it found the later ones where they were the
+  frame before).
+  - Iris Xe (1920 × 1080, the same bench at its default load, two runs each, main de2962704 against the branch on
+    the same day): the picture's CPU 4.33 / 4.28 → 3.40 / 3.77 ms (the hosts 2.70 / 2.63 → 1.86 / 1.92: the sites
+    0.99 → 0.75, the smoke 0.90 → 0.44, the drones 0.55 → 0.43, the ballistic missiles 0.25 → 0.24; the weapons'
+    update +1.63 / +1.66 → +1.54 / +1.85); 10.7–11.7 interceptors alive on average.
+  - Over the 1 ms budget. What is left, from the Iris Xe's profile of the same window (the native calls are Rust's
+    own work, the rest GDScript; under the profiler, so larger than the bench's figures): the batteries' ticks 0.42 ms
+    (their lines of sight: up to one terrain sample every 20 m), the weapons' unit list 0.32 ms (`IafEntities.units`,
+    every unit's record made for the scripts each frame), the drones' step 0.28 ms, the smoke's laying 0.23 ms, the
+    radar's feed 0.16 ms, then each missile's own placement, sound and trail head in GDScript (`_update_missiles`,
+    2.1 ms under the profiler with its calls, about 11 missiles in the air). Under 1 ms needs these done another way,
+    not made faster one by one: the lines of sight on a coarser height map that gives the same answer, the units kept
+    in Rust for the radar and the missiles without the per-frame records, and every missile placed in the same Rust
+    call that steps it.
+
 ### 16.7 The player's danger
 
 - **Our interceptors do not shoot at him:** the batteries take only hostile threats (the IFF; inferred as the real

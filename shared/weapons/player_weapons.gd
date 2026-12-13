@@ -3855,15 +3855,12 @@ func msl_cues() -> Dictionary:
 	var out := {"moi": null, "targets": {}}
 	if not Settings.modern_radar() or missiles.is_empty():
 		return out
-	var units := {}
-	for u in _units():
-		units[u.key] = u
 	var me := _me()
 	for mis in missiles:
 		var w: Dictionary = mis.weapon
 		if not mis.has_target or not int(w.get("type", 0)) in AA_TYPES or not is_same(mis.get_meta("owner", {}), me):
 			continue
-		var t := target_state(mis.target_key, units)
+		var t := target_state(mis.target_key, _unit_map())
 		if t.is_empty():
 			continue
 		var reach: float = (

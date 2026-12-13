@@ -79,25 +79,31 @@ func _step(_delta: float) -> void:
 			if e != null and int(e.state) >= 3 and e.has("drone"):
 				e.erase("drone")  # hit fatally: the runtime's destruction motion takes it
 				s.salvo.down(i)
-		var out: Array = s.salvo.step(dt, host.mission_ground)
+		# Stepped, and the drones already launched placed, in Rust (IafSalvo.step_placed: as `_place`).
+		var out: Array = s.salvo.step_placed(
+			dt, host.mission_ground, s.ents, host.terrain.world_origin, host.runtime.store
+		)
 		var phase: PackedStringArray = out[0]
-		var pos: PackedVector3Array = out[1]
-		var heading: PackedFloat64Array = out[3]
 		for i in phase.size():
 			if phase[i] == "wait" or phase[i] == "down":
 				continue
 			if s.ents[i] == null:
-				s.ents[i] = _entity(s, pos[i], heading[i])
+				s.ents[i] = _entity(s, out[1][i], out[2][i])
+				_place(s, i)
 			var e: Dictionary = s.ents[i]
-			if not e.has("drone"):
-				continue
-			e.world = pos[i]
-			e.vel = out[2][i]
-			e.heading = heading[i]
-			host.mission_entity_moved(e)
-			e.node.rotation = Vector3(deg_to_rad(out[4][i]), -deg_to_rad(heading[i]), 0.0)
-			if phase[i] == "impact":
+			if e.has("drone") and phase[i] == "impact":
 				_impact(e)
+
+
+## Drone `i` of salvo `s` at its place now (its launch frame; IafSalvo.step_placed places the others).
+func _place(s: Dictionary, i: int) -> void:
+	var d: Array = s.salvo.drone(i)
+	var e: Dictionary = s.ents[i]
+	e.world = d[0]
+	e.vel = d[1]
+	e.heading = d[2]
+	host.mission_entity_moved(e)
+	e.node.rotation = Vector3(deg_to_rad(d[3]), -deg_to_rad(d[2]), 0.0)
 
 
 func _entity(s: Dictionary, pos: Vector3, heading: float) -> Dictionary:

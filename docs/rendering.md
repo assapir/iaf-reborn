@@ -2045,8 +2045,9 @@ compression). The noise texture is generated at run time with FastNoiseLite.
 - **Where the points go** is Rust (`IafSmoke`, `crates/iaf-avionics/src/smoke.rs`): `missile_fx.gd point` queues each
   head, and at the end of the frame one call lays every head given in it. A ribbon's mesh has room for twice its
   points (up to the 1024 kept), the room past the head one repeated vertex that draws nothing; Rust writes the changed
-  points' bytes into it in place (`RenderingServer.mesh_surface_update_vertex_region` and `…attribute_region`) and the
-  mesh is made again only when the ribbon outgrows its room. `missile_fx.gd` places the flames.
+  points' bytes into it in place itself (`RenderingServer.mesh_surface_update_vertex_region` and `…attribute_region`)
+  and sets its bounds, kept as the points are laid; the mesh is made again only when the ribbon outgrows its room.
+  `missile_fx.gd` places the flames.
 
 Motor burn by weapon (boost + sustain). Where two figures or a range are given, the value used is their sum or middle
 (inferred).
