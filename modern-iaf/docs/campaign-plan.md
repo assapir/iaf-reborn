@@ -124,7 +124,8 @@ open; each is the default taken on that word, the numbers are the sources' and o
 - The interceptors' chances per interceptor stay Arrow 0.67, David's Sling 0.6 and Iron Dome 0.93, each with its
   source or its fit (§15.3).
 - A launch the player sees on his flight is part of the day's salvo and does not add to it (§9.4 item 4).
-- The TEL's raised erector is a later job of its own (§16.10), not part of the tuning.
+- The TEL's set-up is drawn (§16.10, built 13 December 2026): the erector raises the missile onto its stand and lowers
+  back empty before the launch, as the photographs show.
 
 Earlier decisions this plan keeps (ai-plan.md §1; the AI decisions of 19 November 2026):
 - Epic Fury's air threats were one-way attack drones of the Shahed-136 class and ground air defence (S-300PMU-2,
@@ -568,7 +569,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    2026, [../../docs/ai.md](../../docs/ai.md) §29): hidden in its missile base's tunnel (unseen and out of reach), out
    across country to a launch point 4 km toward Israel, the set-up, the launch (the boost's flame and smoke) and back,
    from 30 minutes before the TOT, one after another (the first launch about the TOT); a launch seen does not add to the day's salvo (the resolver's
-   numbers stand). The erector raised on the model is not drawn (the set-up shows the TEL standing; a later job).
+   numbers stand). The set-up moves the model (§16.10 "The set-up"): the erector raises the missile upright on its
+   stand, lowers back empty, the missile fires from the stand and the stand folds up before the drive back.
    The numbers (built 13 December 2026; inferred): Epic Fury's five launcher groups hold 80 launchers each, about 400 in
    all[^ynet-hunt]; each standing launcher fires 0.033 missiles a day (the day's salvo). A hunt's four-ships all search
    the group's kill box; a jet finds at most two launchers a sortie, fewer as fewer are left (the last ones hide best),
@@ -1837,12 +1839,28 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
 
 | record (the targets' kind) | model | real type | triangles | real size used | after the references |
 |---|---|---|---|---|---|
-| `target_tel` (launchers) | `emad_tel` | the Emad's semi-trailer launcher; the IDF named an Emad launcher it struck "loaded and ready" in western Iran on 18 June 2025[^inn-emad]; Ghadr launchers look the same in the parades (inferred) | 10,793: the tractor 4,092, the trailer 3,702, the Emad model's 2,999 | 21.7 m long, read off the 2019 parade's side view scaled by the missile's 15.86 m[^csis-emad]; the trailer 2.5 m wide, its housing 1.8 m high (inferred) | the white Trakker, a three-axle semi-trailer: the olive gooseneck with its equipment box and the erector's rams, the tan housing with its lockers, doors, porthole and ladder, the grey-green erector beams with their oval lightening holes, the cradle's clamps, the black launch stand folded at the tail; the missile in sand paint as at the parades (the game's `emad` model, tinted) |
+| `target_tel` (launchers) | `emad_tel` | the Emad's semi-trailer launcher; the IDF named an Emad launcher it struck "loaded and ready" in western Iran on 18 June 2025[^inn-emad]; Ghadr launchers look the same in the parades (inferred) | 10,805: the tractor 4,092, the trailer 3,014, the erector 512, the launch stand 188, the Emad model's 2,999 | 21.7 m long, read off the 2019 parade's side view scaled by the missile's 15.86 m[^csis-emad]; the trailer 2.5 m wide, its housing 1.8 m high (inferred) | the white Trakker, a three-axle semi-trailer: the olive gooseneck with its equipment box and the erector's rams, the tan housing with its lockers, doors, porthole and ladder, the grey-green erector beams with their oval lightening holes, the cradle's clamps, the black launch stand folded up at the tail and reaching 1.35 m past it; the missile in sand paint as at the parades (the game's `emad` model, tinted) |
 | `target_radar` (radars) | `matla_ul_fajr` | the Matla-ul-Fajr VHF early-warning radar; the IDF released footage of striking one on 15 June 2025[^db-matla] | 11,638: the tractor 4,092, the trailer and array 7,546 | 23.8 m from the tractor's bumper to the booms' tail; the two booms 14 m long at 8.5 and 14 m up, each post 3.8 m (inferred from the 2.5 m trailer in the photographs; Wikipedia gives 8 m set up for the first version, with 12 Yagis[^w-matla]) | as at the 2023 Kermanshah and 2020 Tehran exhibitions: an olive cab-over tractor, drawn as the Trakker (its make inferred), an olive semi-trailer with two equipment shelters on its gooseneck, a ribbed shelter body with roof rails, outrigger jacks down, the telescopic mast at its tail, two booms along the trailer (as parked), eight posts on each with a Yagi at either end; the Isfahan exhibition's one-boom set and the travel pack are not drawn |
 | `target_building` (command posts) | `thar_allah_hq` | the IRGC's Thar-Allah headquarters in north Tehran, struck on 1 March 2026 as "the command responsible for defending Tehran"[^iranintl-tharallah] | 843 | the building's outline, 69 × 79 m (OSM way 954882643, `military=office`); 13 m high in three storeys, the atrium 16 m (inferred); the walls reach 8 m below the ground for a slope | cream plaster walls with a row of windows per storey on a concrete plinth, a parapet, a flat concrete roof with stair towers, air-handling units and vents, the glazed atrium in the middle, a fence 14 m out (all inferred; the satellite imagery, looked at only, shows white roofs and the grey atrium); the air force command centre is drawn with the same model |
 | `target_plant` (production) | `qods_plant` | Qods Aviation Industries' plant in Tehransar, west Tehran, a drone plant struck in 2026[^kcl-fasi] | 5,262 | the core block of the site's OSM outlines, 172 × 206 m (ten halls of 700–3,400 m²); halls over 1,500 m² 10 m at the eaves, the rest 7 m (inferred) | steel halls of light corrugated sheet on a concrete plinth with a strip of light panels under the eaves and roller doors, off-white roofs pitched 8° with light strips, a ridge cap and turbine vents, a fence 12 m round the block (all inferred; the satellite imagery, looked at only, shows off-white roofs); the Isfahan missile plant is drawn with the same model (its own site is not located) |
 | `target_shelter` (aircraft shelters; the record comes with the logic that uses it) | `hardened_shelter` | the 8th Tactical Air Base's shelters at Isfahan, a row of four of which three were holed from above by 9 March 2026[^twz-has]; Hamadan's new shelters are also arched, about 25 × 30 m[^dsa-has] | 436 | OpenStreetMap's outlines of that row, 19.5 × 34.6 m each, 21.3 m apart along 123°, the doors to 212° toward the apron (ways 1198397958–61, "Military Hangar"[^osm-has]); 7.5 m high, the doors' opening 16 × 6 m (inferred: a TAB-VEE's height for its width; a swept F-14 fits) | a barrel vault of bare pale concrete with a rounded back, the flat headwall at the other end with two sliding steel door leaves under their guide beam, rails across the front, two vents on the crown (the light spots in the imagery), on the dark concrete strip under the row and 24 m in front of it (the vaults, their rounded backs, flat ends, narrow gaps and dark pad as in the imagery; the doors inferred) |
 
+- **The set-up** (built 13 December 2026): the erector (`emad_erector`), the launch stand (`emad_stand`) and the
+  missile (`emad`) are parts of their own that turn on one hinge at the trailer's tail, 1.35 m up (glTF: 10.85 m behind
+  the model's origin). Over the set-up's 600 s, the erector raises the missile upright in 240 s while the stand
+  unfolds under its tail, down to the ground, the missile's base 2.04 m up and 13.1 m behind the model's origin. The
+  erector then lowers back empty over 120 s and is down 60 s before the launch, so the missile stands alone on its
+  stand when it fires. After the launch, the stand folds up in 120 s of the 300 s stow. A destroyed TEL keeps its
+  pose. The angles are Rust's (`iaf_ai::launcher`, `IafTel.step`: `erector`, `stand`, `loaded`); `flight/range.gd`
+  `pose_tel` turns the parts. The timings are inferred.
+  - The erector lowered before the launch is the default taken from the photographs. The 2015 Emad test's photographs
+    from behind show the missile upright on its stand with nothing beside it above the trailer, before and at
+    lift-off[^commons-emad-test]. A Shahab-3 launch from the same kind of semi-trailer, seen from its right front,
+    shows the erector lying flat on the trailer as the missile leaves the stand[^commons-shahab-launch]; one from the
+    front shows nothing upright beside it either[^commons-gp2]. The raise's and the stow's timing and the stand's frame
+    are inferred.
+  - The stand's frame is drawn as a black block: its folded height above the housing and its overhang past the tail
+    are read off the 2019 parade's side view[^commons-targets], its table height off the 2015 photographs from behind.
 - **The unit records:** `target_tel` (radius 10.75 m), `target_radar` (39, 11.9 m, a soft trailer's strength),
   `target_building` (37 m), `target_plant` (40, 85 m); the record's radius and strength decide the damage as for any
   unit, so a hardened post or a plant's single hall is not modelled (§9.4 item 5). `target_shelter` (41) has a radius of
@@ -1853,7 +1871,7 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
   .glb, compressed to S3TC with mipmaps at load (`shared/util/gltf.gd`), with LODs (UNITS). The shelter: four
   materials (the concrete and the pad 512 × 256 px, the door 489 × 336 px, the rails' steel 512 px).
 - **Open:** the radar's tractor make; the radar's version and mast height; the two buildings' storeys; the Isfahan
-  missile plant's site; the radar's travel pack and a TEL raised to fire (§9.4 item 4); the shelter's height and
+  missile plant's site; the radar's travel pack; the shelter's height and
   doors (no ground photograph found).
 - **The cost:** §16.6.
 - **Pictures:** `modern-iaf/tests/_target_models_shot.gd` (each from its reference's camera on the range, then as a
@@ -2208,6 +2226,14 @@ What the user has not decided, each with the recommendation. His decisions are i
     site) with the buildings inside it, read 8 December 2026, © OpenStreetMap contributors (ODbL 1.0),
     https://www.openstreetmap.org/copyright
 [^inn-emad]: Israel National News, 18 June 2025, https://www.israelnationalnews.com/news/410231
+[^commons-emad-test]: Wikimedia Commons, looked at only: "Emad missile by Tasnimnews 01.jpg" and "02.jpg" by Mohammad
+    Agah / Tasnim News Agency (CC BY 4.0), the Emad's test of October 2015 from behind,
+    https://commons.wikimedia.org/wiki/File:Emad_missile_by_Tasnimnews_02.jpg
+[^commons-shahab-launch]: Wikimedia Commons, looked at only: "Shahab missile launch photographed by Satyar Emami.jpg"
+    by Satyar Emami / Fars News Agency (CC BY 4.0),
+    https://commons.wikimedia.org/wiki/File:Shahab_missile_launch_photographed_by_Satyar_Emami.jpg
+[^commons-gp2]: Wikimedia Commons, looked at only: "Great Prophet II (42).jpg" by Sajjad Safari / Mehr News Agency
+    (CC BY 4.0), https://commons.wikimedia.org/wiki/File:Great_Prophet_II_(42).jpg
 [^db-matla]: Defence Blog, June 2025,
     https://defence-blog.com/israel-destroys-irans-stealth-tracking-radar/
 [^w-matla]: Wikipedia, "Matla-ul-fajr" (8 m when set up, 12 Yagis in two rows, beside the Matla-ul-Fajr-1's figures),

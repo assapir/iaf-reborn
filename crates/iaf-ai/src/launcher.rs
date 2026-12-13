@@ -14,10 +14,21 @@
 use crate::convoy::{self, Convoy, Route};
 use iaf_flight::Vec3;
 
-/// From the halt to the launch (s): the erector raised, the missile aimed (inferred).
+/// From the halt to the launch (s): the missile raised onto its stand, the erector lowered empty, the missile aimed
+/// (inferred; the erector lowered before the launch as in the photographs, campaign-plan.md §16.10).
 pub const SET_UP_S: f64 = 600.0;
-/// From the launch to driving off (s): the erector lowered (inferred).
+/// From the launch to driving off (s): the stand folded up (inferred).
 pub const STOW_S: f64 = 300.0;
+/// The set-up's moves (s, inferred): the erector raises the missile and unfolds the stand under its tail in
+/// `RAISE_S`; `HOLD_S` before the launch it has lowered back empty over `LOWER_S`. The stow folds the stand in `FOLD_S`.
+pub const RAISE_S: f64 = 240.0;
+pub const LOWER_S: f64 = 120.0;
+pub const HOLD_S: f64 = 60.0;
+pub const FOLD_S: f64 = 120.0;
+/// The standing missile's middle from the TEL's place (m): behind it along its heading, and above its ground (the
+/// model's stand, tools/enemy_models/targets.py `emad_tel`): its boost starts there.
+pub const LAUNCH_BACK_M: f64 = 13.1;
+pub const LAUNCH_UP_M: f64 = 9.97;
 /// In the hide between two sorties (s): the reload (inferred).
 pub const HIDE_S: f64 = 1800.0;
 /// The launch point lies this far from the hide (m): close to the tunnel (inferred).
@@ -98,6 +109,11 @@ pub struct Tel {
     /// Its missile's course (degrees from north).
     pub toward: f64,
     pub boost: Option<Boost>,
+    /// The erector's and the stand's angle (degrees up from their travel place; the missile rides on the stand), and
+    /// whether the missile is on the launcher; a destroyed TEL keeps them.
+    pub erector: f64,
+    pub stand: f64,
+    pub loaded: bool,
     /// The present stage ends at (s); Hidden: it comes out then.
     until: f64,
     drive: Option<Convoy>,
@@ -118,6 +134,9 @@ impl Tel {
             pitch: 0.0,
             toward,
             boost: None,
+            erector: 0.0,
+            stand: 0.0,
+            loaded: rounds > 0,
             until: out_s,
             drive: None,
         }
@@ -150,6 +169,7 @@ impl Tel {
         match self.stage {
             Stage::Hidden if now >= self.until && self.rounds > 0 => {
                 self.stage = Stage::Out;
+                self.loaded = true; // reloaded in the tunnel
                 self.start_drive(self.pad);
             }
             Stage::Out | Stage::Back => {
@@ -176,7 +196,10 @@ impl Tel {
             }
             Stage::SetUp if now >= self.until => {
                 self.rounds -= 1;
-                self.boost = Some(Boost::new(self.pos, self.toward));
+                self.loaded = false;
+                let h = self.heading.to_radians();
+                let at = self.pos + Vec3::new(-h.sin() * LAUNCH_BACK_M, -h.cos() * LAUNCH_BACK_M, LAUNCH_UP_M);
+                self.boost = Some(Boost::new(at, self.toward));
                 fired = true;
                 self.stage = Stage::Stow;
                 self.until = now + STOW_S;
@@ -190,7 +213,24 @@ impl Tel {
         if !matches!(self.stage, Stage::Out | Stage::Back) {
             self.pos.z = terrain(self.pos).unwrap_or(self.pos.z);
         }
+        if self.stage != Stage::Down {
+            (self.erector, self.stand) = self.pose(now);
+        }
         fired
+    }
+
+    /// The erector's and the stand's angle at `now` (degrees, [`RAISE_S`]).
+    fn pose(&self, now: f64) -> (f64, f64) {
+        let up = |t: f64, d: f64| 90.0 * (t / d).clamp(0.0, 1.0);
+        match self.stage {
+            Stage::SetUp => {
+                let t = now - (self.until - SET_UP_S);
+                let raised = up(t, RAISE_S);
+                (raised - up(t - (SET_UP_S - HOLD_S - LOWER_S), LOWER_S), raised)
+            }
+            Stage::Stow => (0.0, 90.0 - up(now - (self.until - STOW_S), FOLD_S)),
+            _ => (0.0, 0.0),
+        }
     }
 }
 
@@ -234,6 +274,57 @@ mod tests {
         assert_eq!(seen, [Stage::Hidden, Stage::Out, Stage::SetUp, Stage::Stow, Stage::Back, Stage::Hidden]);
         assert!(!t.shown() && t.pos.x.abs() < 2.0, "back in its hide, out of sight");
         assert_eq!(t.pos.z, 100.0);
+    }
+
+    #[test]
+    fn it_raises_the_missile_lowers_the_erector_before_the_launch_and_folds_the_stand() {
+        let hide = [0.0, 0.0];
+        let mut t = Tel::new(hide, pad(hide, 0.0), 0.0, 2, 0.0);
+        let (mut now, dt) = (0.0, 1.0);
+        let mut halt = None;
+        while now < 3000.0 {
+            let fired = t.step(now, dt, &flat);
+            if halt.is_none() && t.stage == Stage::SetUp {
+                halt = Some(now);
+            }
+            if matches!(t.stage, Stage::Out | Stage::Back) {
+                assert_eq!((t.erector, t.stand), (0.0, 0.0), "folded on the road");
+            }
+            if let Some(h) = halt
+                && t.stage == Stage::SetUp
+            {
+                assert!(t.loaded);
+                if now - h >= RAISE_S && now - h < SET_UP_S - HOLD_S - LOWER_S {
+                    assert_eq!((t.erector, t.stand), (90.0, 90.0), "raised at {}", now - h);
+                }
+                if now - h >= SET_UP_S - HOLD_S {
+                    assert_eq!((t.erector, t.stand), (0.0, 90.0), "the missile alone on its stand");
+                }
+            }
+            if fired {
+                assert!(!t.loaded && t.stand == 90.0 && t.erector == 0.0);
+                let b = t.boost.unwrap();
+                assert!((b.pos.y - (t.pos.y - LAUNCH_BACK_M)).abs() < 1e-9 && b.pos.z == t.pos.z + LAUNCH_UP_M);
+            }
+            if t.stage == Stage::Back {
+                break;
+            }
+            now += dt;
+        }
+        assert_eq!((t.stand, t.loaded), (0.0, false));
+        // Destroyed half-raised: it keeps its pose.
+        let mut t = Tel::new(hide, pad(hide, 0.0), 0.0, 1, 0.0);
+        let mut now = 0.0;
+        while t.stage != Stage::SetUp {
+            t.step(now, 1.0, &flat);
+            now += 1.0;
+        }
+        t.step(now + RAISE_S / 2.0, RAISE_S / 2.0, &flat);
+        let at = (t.erector, t.stand);
+        assert!(at.0 > 30.0 && at.0 < 60.0, "{at:?}");
+        t.down();
+        t.step(now + 1000.0, 1.0, &flat);
+        assert_eq!((t.erector, t.stand, t.loaded), (at.0, at.1, true));
     }
 
     #[test]

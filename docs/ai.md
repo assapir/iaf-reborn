@@ -3175,13 +3175,19 @@ inferred unless it says otherwise.
   `convoy::TEL`: 80 km/h on roads, 20 km/h across country, the convoy's march share), sets up for 10 minutes, launches
   one missile, stows for 5 minutes and drives back into the hide; it comes out again after 30 minutes while it has
   rounds (two).
-- **The launch.** The missile's boost is drawn from the launcher: the Emad's model climbs, from straight up pitching
-  over to 45° toward its course, its motor flame and smoke behind it (`trails.gd` MISSILE), for 60 s, by then out of
-  sight. The arc over Iraq and the re-entry are not flown: the day's salvo is the resolver's
+- **The set-up and the stow.** In the set-up the erector raises the missile upright onto the launch stand in 4
+  minutes, then lowers back empty in 2 minutes, and is down 1 minute before the launch. The stow folds the stand up in
+  2 minutes. `IafTel.step` gives the erector's and the stand's angles and whether the missile is aboard; `range.gd`
+  `pose_tel` turns the model's parts (../modern-iaf/docs/campaign-plan.md §16.10 "The set-up").
+- **The launch.** The missile's boost is drawn from the stand, 13.1 m behind the TEL's middle and 9.97 m up (the
+  missile's middle; `launcher::LAUNCH_BACK_M`, `LAUNCH_UP_M`), and the missile on the launcher is hidden: the Emad's
+  model climbs, from straight up pitching over to 45° toward its course, its motor flame and smoke behind it
+  (`trails.gd` MISSILE), for 60 s, by then out of sight. The arc over Iraq and the re-entry are not flown: the day's salvo is the resolver's
   (../modern-iaf/docs/campaign-plan.md §7.2), and a launch seen does not add to it.
 - **Destroyed.** A TEL hit fatally stops where it is and fires no more; the day counts it lost by its campaign id
   (`flight/campaign_day.gd` `live`).
-- **Tests.** `cargo test -p iaf-ai --lib launcher` (the cycle and its launch time, the boost's climb, a destroyed TEL);
+- **Tests.** `cargo test -p iaf-ai --lib launcher` (the cycle and its launch time, the set-up's and the stow's angles,
+  the boost's climb, a destroyed TEL);
   `crates/iaf-campaign/tests/campaign.rs` `a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot`;
   `modern-iaf/tests/test_campaign_hunt.gd` (the hunt's mission flown: hidden, out, the boost drawn, a TEL lost).
 

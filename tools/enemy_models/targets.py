@@ -703,9 +703,13 @@ def trakker(cab_rgb, rim_rgb, at_y, name):
 # The Emad's erector semi-trailer, read off the 2019 parade's side and oblique photographs and the 2016 parade's view
 # from above (the Ghadr's, the same trailer; refs in campaign-plan.md §16.10), scaled by the missile's 15.86 m and the
 # trailer's 2.5 m width (inferred). y from the tail (0) forward: three axles at the rear, the tan housing 1.0-12.4,
-# the erector on it with the missile, the gooseneck 12.4-17.6 on the tractor (the kingpin at y 16.6).
+# the erector on it with the missile, the gooseneck 12.4-17.6 on the tractor (the kingpin at y 16.6). The erector, the
+# missile and the launch stand turn on one hinge at the tail (PIVOT): the stand, folded up behind the missile's tail,
+# comes down under it as the erector raises the missile upright, its base 2.04 m up, as the 2015 test's photograph
+# from behind shows; the erector then lowers back empty (campaign-plan.md §16.10).
 
 KINGPIN = 16.6
+PIVOT = (0.0, 0.05, 1.35)
 
 
 def emad_sources():
@@ -781,8 +785,9 @@ def _xs(s, a, b):
     return min(s * a, s * b), max(s * a, s * b)
 
 
-def emad_trailer(kit, legs_down):
-    """The semi-trailer's parts into `kit`; `legs_down`: standing on its landing legs (no tractor under it)."""
+def emad_trailer(kit, er, st, legs_down):
+    """The semi-trailer's parts into `kit`, its erector's into `er`, its launch stand's into `st`; `legs_down`: standing
+    on its landing legs (no tractor under it)."""
     # the running gear: three axles of single wide tyres, the axle beams, the mud flaps
     for y in (1.55, 2.91, 4.27):
         for s in (-1, 1):
@@ -798,16 +803,17 @@ def emad_trailer(kit, legs_down):
     for s in (-1, 1):
         x0, x1 = _xs(s, 0.6, 1.2)
         kit.box((x0, 5.0, 0.55), (x1, 12.6, 1.0), "olive", 0.02, sides={"-x" if s < 0 else "+x": "lockers"})
-    # the rear: the underride bar, lamps, the black launch stand (its table folded up behind the missile)
+    # the rear: the underride bar, lamps, the frame's black end
     kit.box((-1.1, 0.05, 0.5), (1.1, 0.2, 0.68), "dark", 0.02)
     for s in (-1, 1):
         kit.box((s * 0.6 - 0.06, 0.12, 0.68), (s * 0.6 + 0.06, 0.24, 1.0), "dark")
         kit.box((s * 1.05 - 0.12, 0.2, 1.08), (s * 1.05 + 0.12, 0.26, 1.2), "red_lamp")
     kit.box((-1.0, 0.2, 1.35), (1.0, 0.95, 3.15), "dark", 0.04)
-    kit.rings((0, 0.25, 3.6), (0, 1, 0), [(0, 0), (0, 0.95), (0.3, 0.95), (0.3, 0.55), (0.25, 0.5), (0.25, 0)], 18,
-              ["dark"] * 5)
-    for s in (-1, 1):
-        kit.rod((s * 0.8, 0.5, 3.15), (s * 0.45, 0.35, 4.3), 0.14, "dark")
+    # the launch stand folded up behind the missile's tail: its table (the ring the tail stands on) and its frame,
+    # reaching 1.35 m past the tail (the parade's side view) and down to the ground once unfolded about PIVOT
+    st.rings((0, 0.44, 3.6), (0, 1, 0), [(0, 0), (0, 0.95), (0.3, 0.95), (0.3, 0.55), (0.25, 0.5), (0.25, 0)], 18,
+             ["dark"] * 5)
+    st.box((-1.0, -1.3, 2.6), (1.0, 0.44, 4.6), "dark", 0.04)
     # the housing, its louvred box and the ladder at its front-left
     kit.box((-1.25, 1.0, 1.35), (1.25, 12.4, 3.15), "tan", 0.03,
             sides={"+x": "housing_side", "-x": "housing_side", "+y": "housing_front"})
@@ -819,19 +825,19 @@ def emad_trailer(kit, legs_down):
     # the erector: two box beams beside the missile, the cradle's saddles and clamps, the nose's clamp arms
     for s in (-1, 1):
         x0, x1 = _xs(s, 0.72, 1.05)
-        kit.box((x0, 1.0, 3.15), (x1, 11.5, 3.85), "grey_green", 0.03,
-                sides={"+x": "erector_side", "-x": "erector_side"})
-        kit.box((x0, 11.5, 3.15), (x1, 12.4, 3.45), "grey_green", 0.03)
+        er.box((x0, 1.0, 3.15), (x1, 11.5, 3.85), "grey_green", 0.03,
+               sides={"+x": "erector_side", "-x": "erector_side"})
+        er.box((x0, 11.5, 3.15), (x1, 12.4, 3.45), "grey_green", 0.03)
     for y in (2.5, 6.0, 9.5):
-        kit.box((-0.75, y - 0.2, 3.15), (0.75, y + 0.2, 3.3), "grey_green")
+        er.box((-0.75, y - 0.2, 3.15), (0.75, y + 0.2, 3.3), "grey_green")
         pts = [(math.cos(math.radians(a)) * 0.72, y, 3.6 + math.sin(math.radians(a)) * 0.72)
                for a in range(0, 181, 30)]
         for a, b in zip(pts, pts[1:]):
-            kit.rod(a, b, 0.1, "grey_green")
+            er.rod(a, b, 0.1, "grey_green")
     for s in (-1, 1):
         kit.rod((s * 0.85, 12.3, 3.15), (s * 0.55, 12.6, 4.3), 0.12, "grey_green")
     kit.rod((-0.55, 12.6, 4.3), (0.55, 12.6, 4.3), 0.12, "grey_green")
-    kit.box((-0.08, 8.0, 3.85), (0.08, 8.15, 4.5), "dark")  # the umbilical mast
+    er.box((-0.08, 8.0, 3.85), (0.08, 8.15, 4.5), "dark")  # the umbilical mast
     # the gooseneck: the drop, the deck over the tractor, the equipment box, the erector's rams
     kit.box((-1.2, 12.4, 1.0), (1.2, 13.3, 1.75), "olive", 0.03)
     kit.box((-1.2, 13.3, 1.32), (1.2, 17.6, 1.75), "olive", 0.03)
@@ -900,12 +906,14 @@ def sand(o, rgb):
 
 def emad_tel():
     """The Emad's launcher as at the 2019 parade: the white Trakker under the trailer's gooseneck, the missile on the
-    erector nose forward over the tractor (its 15.86 m from y 16.6 back, its axis 3.6 m up)."""
+    erector nose forward over the tractor (its 15.86 m from y 16.6 back, its axis 3.6 m up). The erector
+    (`emad_erector`), the stand (`emad_stand`) and the missile (`emad`) are parts of their own, each with its origin on
+    PIVOT, in their travel place: the game turns them up about their x axis (flight/range.gd `pose_tel`)."""
     common_sources()
     emad_sources()
-    kit = Kit()
-    emad_trailer(kit, legs_down=False)
-    tr = kit.obj("emad_trailer")
+    kit, er, st = Kit(), Kit(), Kit()
+    emad_trailer(kit, er, st, legs_down=False)
+    tr, erector, stand = kit.obj("emad_trailer"), er.obj("emad_erector"), st.obj("emad_stand")
     missile = _import(EMAD, (0, 16.6 - 7.93, 3.6))
     missile.name = "emad"
     sand(missile, (0.86, 0.78, 0.6))
@@ -913,7 +921,11 @@ def emad_tel():
     bake(tractor, "emad_tractor", high=hi)
     bpy.data.objects.remove(hi)
     bake(tr, "emad_trailer")
-    return [tr, tractor, missile]
+    bake(erector, "emad_erector", size=512)
+    bake(stand, "emad_stand", size=256)
+    for o in (erector, stand, missile):
+        o["pivot"] = PIVOT
+    return [tr, erector, stand, tractor, missile]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1497,11 +1509,18 @@ def export(name, out_root):
     SRC.clear()
     _acg.clear()
     objs = MODELS[name]()
-    # the middle of the footprint on the origin (a model in ORIGIN: its own point there)
-    ws = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
+    # the middle of the footprint on the origin (a model in ORIGIN: its own point there); the moving parts (those with
+    # a "pivot") left out, as the stand hanging past the tail; each of them with its origin on its pivot
+    ws = [o.matrix_world @ v.co for o in objs if "pivot" not in o for v in o.data.vertices]
     mid = ORIGIN.get(name) or [(max(w[i] for w in ws) + min(w[i] for w in ws)) / 2 for i in range(2)]
     for o in objs:
         o.data.transform(Matrix.Translation((-mid[0], -mid[1], 0)))
+        if "pivot" in o:
+            p = Vector(o["pivot"]) - Vector((mid[0], mid[1], 0))
+            o.data.transform(Matrix.Translation(-p))
+            o.location = p
+            del o["pivot"]
+            print("PIVOT %s %s: %.3f %.3f %.3f" % (name, o.name, *p))
     for o in list(bpy.context.scene.objects):
         if o not in objs:
             bpy.data.objects.remove(o)

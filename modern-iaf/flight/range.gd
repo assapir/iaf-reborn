@@ -186,6 +186,19 @@ func _step_tels() -> void:
 		ent.heading = d.heading
 		host.mission_entity_moved(ent)
 		ent.node.rotation = Vector3(deg_to_rad(d.pitch), -deg_to_rad(d.heading), 0.0)
+		pose_tel(ent.node, d)
+
+
+## The launcher model's moving parts (tools/enemy_models/targets.py `emad_tel`, each turning on the hinge at its tail)
+## at `d`'s angles (IafTel.step: erector, stand in degrees up; the missile rides on the stand while `loaded`).
+static func pose_tel(node: Node3D, d: Dictionary) -> void:
+	var parts := {"emad_erector": d.erector, "emad_stand": d.stand, "emad": d.stand if d.loaded else null}
+	for k in parts:
+		var p := node.find_child(k, true, false) as Node3D
+		if p != null:
+			p.visible = parts[k] != null
+			if p.visible:
+				p.rotation.x = deg_to_rad(parts[k])
 
 
 ## A launcher's missile in its boost (`b`: {pos, vel, age} or null): the Emad's model climbing, its flame and smoke

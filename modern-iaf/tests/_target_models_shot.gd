@@ -70,6 +70,7 @@ func run() -> void:
 	await fly(tv, 4.0)
 	await ground_streamed(tv, 30000, 20)
 	var tel := _put("emad_tel", at, 90.0)
+	var tel_node: Node3D = tv.get_child(tv.get_child_count() - 1)
 	var rad := _put("matla_ul_fajr", at + Vector3(600, 0, 0), 90.0)
 	var hq := _put("thar_allah_hq", at + Vector3(0, 900, 0), 0.0)
 	var pl := _put("qods_plant", at + Vector3(900, 1200, 0), 0.0)
@@ -89,6 +90,7 @@ func run() -> void:
 	_fov = 45.0
 	_look(tel + Vector3(4, 0, 0), 90.0 - 30.0, 22.0, 13.0, 2.5)
 	await _shot("photo_tel_above")
+	await _erector(tel, tel_node)
 	_look(rad + Vector3(-4.8, 0, 0), 330.0, 21.0, 1.5, 7.5)  # Kermanshah 2023: from the left, behind the mast
 	await _shot("photo_radar_oblique")
 	_look(rad + Vector3(8.0, 0, 0), 125.0, 13.0, 1.2, 3.5)  # Tehran 2020: from the gooseneck's right
@@ -108,6 +110,34 @@ func run() -> void:
 	print("RESULT PASS")
 	tv.queue_free()
 	await frames(3)
+
+
+## The launcher's set-up (flight/range.gd pose_tel, IafTel's angles) from the cameras of the 2015 test's photographs
+## (campaign-plan.md §16.10): half raised from its left; raised; the missile alone on its stand from behind, as the
+## Tasnim photograph, and from the right front, as the Fars one of a Shahab-3's launch; the stand folded after it.
+## SHOT_NO_POSE=1: the model left as the game drew it before the set-up moved it (the before pictures).
+func _erector(tel: Vector3, node: Node3D) -> void:
+	var pose := func(e: float, s: float, loaded: bool) -> void:
+		if OS.get_environment("SHOT_NO_POSE") != "1":
+			load("res://flight/range.gd").pose_tel(node, {"erector": e, "stand": s, "loaded": loaded})
+	var stand := tel + Vector3(-13.1, 0, 0)  # the standing missile (launcher.rs LAUNCH_BACK_M; the nose east)
+	pose.call(45.0, 45.0, true)
+	_fov = 45.0
+	_look(tel + Vector3(-4, 0, 0), 10.0, 45.0, 1.6, 6.0)
+	await _shot("tel_raising_left")
+	pose.call(90.0, 90.0, true)
+	await _shot("tel_raised_left")
+	pose.call(0.0, 90.0, true)
+	_fov = 22.0
+	_look(stand, 270.0, 60.0, 1.6, 9.0)
+	await _shot("tel_ready_behind")
+	_fov = 30.0
+	_look(tel + Vector3(-3, 0, 0), 150.0, 75.0, 2.0, 7.0)
+	await _shot("tel_ready_right_front")
+	pose.call(0.0, 0.0, false)
+	_fov = 45.0
+	_look(tel + Vector3(-4, 0, 0), 10.0, 45.0, 1.6, 4.0)
+	await _shot("tel_stowed_left")
 
 
 ## Day 1's launchers at their place on the Iran map (test_campaign_day.gd's set-up), and the other models beside them.

@@ -1487,7 +1487,8 @@ impl IafTel {
     }
 
     /// Advances `dt` s at `now` on the terrain `ground` (Callable(Vector3) -> float or null): {stage (hidden, out,
-    /// set_up, stow, back, down), shown, fired (this step), pos, vel (world), heading, pitch (degrees), rounds, boost
+    /// set_up, stow, back, down), shown, fired (this step), pos, vel (world), heading, pitch (degrees), rounds, erector,
+    /// stand (degrees up from their travel place; the missile rides on the stand), loaded (its missile on it), boost
     /// (its missile's boost: {pos, vel, age}, or null)}.
     #[func]
     fn step(&mut self, now: f64, dt: f64, ground: Callable) -> VarDictionary {
@@ -1500,7 +1501,7 @@ impl IafTel {
         vdict! {
             "stage" => t.stage.name(), "shown" => t.shown(), "fired" => fired, "pos" => vector3(t.pos),
             "vel" => vector3(t.vel), "heading" => t.heading, "pitch" => t.pitch, "rounds" => i64::from(t.rounds),
-            "boost" => &boost,
+            "erector" => t.erector, "stand" => t.stand, "loaded" => t.loaded, "boost" => &boost,
         }
     }
 }
