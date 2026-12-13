@@ -1,8 +1,8 @@
 //! `IafMissile` (the chase motion of a homing weapon) and `IafGuided` (the guided motion of the TV missile / laser
 //! bomb) from `iaf_avionics::{missile, guided}`, for `shared/weapons/missile.gd` and `guided.gd`.
 
+use crate::entities::IafEntities;
 use crate::world::{Keys, get, num, rcs, terrain, vec3, vector3};
-use std::collections::HashMap;
 
 use godot::prelude::*;
 use iaf_ai::site::FIGHTER;
@@ -15,6 +15,17 @@ use iaf_avionics::{Vec3, radar, sight};
 fn debug(f: &Callable, i: i64, default: f64) -> f64 {
     let v = f.call(&[i.to_variant(), default.to_variant()]);
     v.try_to::<f64>().ok().or_else(|| v.try_to::<i64>().ok().map(|i| i as f64)).unwrap_or(default)
+}
+
+/// player_weapons.gd MISSILE_FLARE_DISTANCE ([SFX] MissileFlareDistance, 0x6389fc): the trail's start behind the
+/// model's tail.
+const MISSILE_FLARE_DISTANCE: f64 = 1.0;
+
+/// Godot's `Basis.looking_at(target, up)` (the model's front −Z), in its float math.
+fn looking_at(target: Vector3, up: Vector3) -> Basis {
+    let z = -target.normalized();
+    let x = up.cross(z).normalized();
+    Basis::from_cols(x, z.cross(x), z)
 }
 
 fn dlz_array(z: Dlz) -> VarArray {
@@ -173,43 +184,67 @@ impl IafMissile {
         self.missile.as_mut().is_some_and(|m| m.update(now, target, t_at, &t))
     }
 
-    /// The homing weapons in flight `ms` (IafMissile) stepped to `now` in one call (player_weapons.gd
-    /// `_update_missiles`): each runs its updates due (`FUN_005627e0`, as `update`) at its target as the host has it:
-    /// a unit of `units` (the weapons' records {key, pos, vel}, sampled at `units_at`), else `target(key)` ({pos, vel,
-    /// t}, {} gone: the player's jet, a decoy). A missile without a target flies at its last position; one whose target
-    /// is gone, at the origin (`FUN_0045a180`'s static default; a gone target's sample time is `units_at`). `ground` = terrain height under a point. [pos (world now; its burst point when it ends),
-    /// vel, ended (1 / 0 each), age (now − its segment's start), motor (`motor_left`)].
+    /// The homing weapons in flight `ms` (missile.gd, each its IafMissile `_m`, marked `stale`) stepped to `now` in
+    /// one call (player_weapons.gd `_update_missiles`): each runs its updates due (`FUN_005627e0`, as `update`) at its
+    /// target as the host has it: a shown unit of `store` (the runtime's `IafEntities` as the weapons' list `units`
+    /// gives it, sampled at `units_at`), else `target(key)` ({pos, vel, t}, {} gone: the player's jet, a decoy). A
+    /// missile without a target flies at its last position; one whose target is gone, at the origin (`FUN_0045a180`'s
+    /// static default; a gone target's sample time is `units_at`). `ground` = terrain height under a point.
+    /// Then each is placed as `_update_missiles` did: its model (meta "node", a child of the host whose global
+    /// is `host`, terrain_view.gd) moved to its scene place (world less the terrain's `world_origin`) and turned
+    /// along its velocity above 1 m/s, its sound (meta "sound") made top level at that place, and its trail head
+    /// (player_weapons.gd `_trail`) given from its model's "half_length". [pos (world now; its burst point when it
+    /// ends), vel, ended (1 / 0 each), age (now − its segment's start), motor (`motor_left`), head (host frame; NaN
+    /// where it ended, has no model or no "half_length" yet)].
     #[func]
     fn step_all(
         ms: VarArray,
         now: f64,
-        units: VarArray,
+        store: Option<Gd<IafEntities>>,
         target: Callable,
         units_at: f64,
         ground: Callable,
+        host: Gd<Node3D>,
     ) -> VarArray {
+        let origin = host
+            .get("terrain")
+            .try_to::<Gd<Object>>()
+            .map_or(Vector2::ZERO, |t| t.get("world_origin").try_to::<Vector2>().unwrap_or_default());
+        let host = host.get_global_transform();
         let k = Keys::new(["pos", "vel", "key", "t"]);
         let kin = |d: &VarDictionary| Kinematics {
             pos: vec3(k.get(d, 0).try_to().unwrap_or_default()),
             vel: vec3(k.get(d, 1).try_to().unwrap_or_default()),
         };
-        let mut table: HashMap<String, (Kinematics, f64)> = HashMap::new();
-        for u in units.iter_shared().filter_map(|v| v.try_to::<VarDictionary>().ok()) {
-            table.insert(k.get(&u, 2).try_to::<GString>().unwrap_or_default().to_string(), (kin(&u), units_at));
-        }
+        let store = store.as_ref().map(|s| s.bind());
         let t = terrain(Some(ground));
         let n = ms.len();
         let (mut pos, mut vel) = (Vec::with_capacity(n), Vec::with_capacity(n));
         let (mut ended, mut age, mut motor) = (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+        let mut heads = Vec::with_capacity(n);
+        let nan = Vector3::new(f32::NAN, f32::NAN, f32::NAN);
+        let (m_key, node_key, sound_key, half_key) = (
+            StringName::from("_m"),
+            StringName::from("node"),
+            StringName::from("sound"),
+            StringName::from("half_length"),
+        );
+        let stale = StringName::from("stale");
+        let group = StringName::from("scene_top_level");
         for v in ms.iter_shared() {
-            let mut gd = v.try_to::<Gd<IafMissile>>().ok();
+            let mut w = v.try_to::<Gd<Object>>().ok();
+            if let Some(w) = w.as_mut() {
+                w.set(&stale, &true.to_variant());
+            }
+            let mut gd = w.as_ref().and_then(|w| w.get(&m_key).try_to::<Gd<IafMissile>>().ok());
             let mut b = gd.as_mut().map(|g| g.bind_mut());
-            let Some(m) = b.as_mut().and_then(|b| b.missile.as_mut()) else {
+            let (Some(w), Some(m)) = (w.as_ref(), b.as_mut().and_then(|b| b.missile.as_mut())) else {
                 pos.push(Vector3::ZERO);
                 vel.push(Vector3::ZERO);
                 ended.push(0u8);
                 age.push(0.0);
                 motor.push(0.0);
+                heads.push(nan);
                 continue;
             };
             let mut gone = false;
@@ -218,13 +253,17 @@ impl IafMissile {
                     Aim::Unit(k) => (true, k.clone()),
                     Aim::Point(_) => (false, String::new()),
                 };
-                let found = table.get(&key).copied().or_else(|| {
-                    if key.is_empty() {
-                        return None;
-                    }
-                    let d = target.call(&[key.to_variant()]).try_to::<VarDictionary>().ok()?;
-                    (!d.is_empty()).then(|| (kin(&d), k.num(&d, 3).unwrap_or(units_at)))
-                });
+                let found = store
+                    .as_ref()
+                    .and_then(|s| s.shown_kin(&key))
+                    .map(|(pos, vel)| (Kinematics { pos, vel }, units_at))
+                    .or_else(|| {
+                        if key.is_empty() {
+                            return None;
+                        }
+                        let d = target.call(&[key.to_variant()]).try_to::<VarDictionary>().ok()?;
+                        (!d.is_empty()).then(|| (kin(&d), k.num(&d, 3).unwrap_or(units_at)))
+                    });
                 let (aim, at) = match found {
                     Some(f) => f,
                     None if has_target => (Kinematics { pos: Vec3::ZERO, vel: Vec3::ZERO }, units_at),
@@ -232,11 +271,45 @@ impl IafMissile {
                 };
                 gone = m.update(m.next_update(), aim, at, &t);
             }
-            pos.push(vector3(if gone { m.last_pos() } else { m.position(now) }));
-            vel.push(vector3(m.velocity(now)));
+            let p = vector3(if gone { m.last_pos() } else { m.position(now) });
+            let v = vector3(m.velocity(now));
+            pos.push(p);
+            vel.push(v);
             ended.push(u8::from(gone));
             age.push(now - m.t0());
             motor.push(m.motor_left(now));
+            // The placement (player_weapons.gd `_update_missiles`, `_place_sound`, `_trail`).
+            let sp = crate::entities::to_scene(p, origin);
+            let node = (w.has_meta(&node_key))
+                .then(|| w.get_meta(&node_key).try_to::<Gd<Node3D>>().ok())
+                .flatten()
+                .filter(|n| n.is_instance_valid());
+            let mut head = nan;
+            if let Some(mut node) = node {
+                let mut basis = node.get_basis();
+                let dv = crate::entities::dir_to_scene(v);
+                if dv.length() > 1.0 {
+                    let d = dv.normalized();
+                    basis = looking_at(d, if d.y.abs() < 0.99 { Vector3::UP } else { Vector3::RIGHT });
+                }
+                node.set_transform(Transform3D::new(basis, sp));
+                if !gone && node.has_meta(&half_key) {
+                    let half = node.get_meta(&half_key).try_to::<f64>().unwrap_or(0.0);
+                    // Godot's normalized(): zero stays zero.
+                    let back = (host.basis * basis).col_c().normalized_or_zero();
+                    let at = host.affine_inverse() * (host * sp);
+                    head = at + back * (MISSILE_FLARE_DISTANCE + half) as f32;
+                }
+            }
+            heads.push(head);
+            if w.has_meta(&sound_key)
+                && let Ok(mut s) = w.get_meta(&sound_key).try_to::<Gd<Node3D>>()
+                && s.is_instance_valid()
+            {
+                s.set_as_top_level(true);
+                s.add_to_group(&group);
+                s.set_global_position(host * sp);
+            }
         }
         varray![
             &PackedVector3Array::from(pos.as_slice()),
@@ -244,6 +317,7 @@ impl IafMissile {
             &PackedByteArray::from(ended.as_slice()),
             &PackedFloat64Array::from(age.as_slice()),
             &PackedFloat64Array::from(motor.as_slice()),
+            &PackedVector3Array::from(heads.as_slice()),
         ]
     }
 

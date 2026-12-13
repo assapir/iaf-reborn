@@ -11,6 +11,7 @@
 
 use crate::world::{Keys, rcs, vec3};
 use godot::prelude::*;
+use iaf_avionics::Vec3;
 use iaf_avionics::radar::Unit;
 use iaf_avionics::rwr::Emitter;
 use iaf_flight::airframe::{self, Rcs};
@@ -60,13 +61,13 @@ fn normalized(v: Vector3) -> Vector3 {
 }
 
 /// terrain_view.gd `world_to_scene` in GDScript's float math.
-fn to_scene(w: Vector3, o: Vector2) -> Vector3 {
+pub(crate) fn to_scene(w: Vector3, o: Vector2) -> Vector3 {
     let (x, y) = (f64::from(w.x) - f64::from(o.x), f64::from(w.y) - f64::from(o.y));
     Vector3::new(x as f32, w.z, (-y) as f32)
 }
 
 /// Terrain.dir_to_scene.
-fn dir_to_scene(w: Vector3) -> Vector3 {
+pub(crate) fn dir_to_scene(w: Vector3) -> Vector3 {
     Vector3::new(w.x, w.z, -w.y)
 }
 
@@ -141,6 +142,12 @@ impl IafEntities {
     /// The shown units as the radar takes them, in the records' order.
     pub fn radar_units(&self) -> Vec<Unit> {
         self.recs.iter().filter(|r| r.shown).map(|r| r.unit.clone()).collect()
+    }
+
+    /// A shown unit's position and velocity as the weapons' list (`units`) gives them; None when not shown.
+    pub fn shown_kin(&self, key: &str) -> Option<(Vec3, Vec3)> {
+        let r = &self.recs[*self.by_key.get(key)?];
+        r.shown.then(|| (vec3(crate::world::vector3(r.unit.pos)), vec3(r.vel.try_to().unwrap_or_default())))
     }
 
     /// Every record read whole, when `serial` or the count changed since the last read.

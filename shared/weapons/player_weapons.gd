@@ -2050,38 +2050,40 @@ func _update_missiles() -> void:
 			mis.set_link(lock_key != "" and lock_key == String(mis.target_key))
 		if ew and type in DECOY_KINDS[Stores.CHAFF] and not mis.ended:
 			_seeker_jam(mis)
-	# Every missile's updates due, in Rust (IafMissile.step_all): its target a unit, the player's jet or a decoy
-	# (target_state).
+	# Every missile's updates due, and its model, sound and trail head placed, in Rust (IafMissile.step_all): its
+	# target a unit of the runtime's store (as `_units` gives it), the player's jet or a decoy (target_state).
+	_units()
 	var r: Array = Missile.step_all(
-		list, now, _units(), func(key: String): return target_state(key, {}), _units_at, host.mission_ground
+		list,
+		now,
+		_store if host.runtime != null else null,
+		func(key: String): return target_state(key, {}),
+		_units_at,
+		host.mission_ground,
+		host
 	)
-	var pos: PackedVector3Array = r[0]
-	var vel: PackedVector3Array = r[1]
 	var ended: PackedByteArray = r[2]
 	var age: PackedFloat64Array = r[3]
 	var motor: PackedFloat64Array = r[4]
+	var head: PackedVector3Array = r[5]
+	var trails = host.trails
 	for i in list.size():
 		var mis = list[i]
-		var gone := ended[i] != 0
-		var node: Node3D = mis.get_meta("node") if mis.has_meta("node") else null  # (a null default logs an error)
-		var p: Vector3 = pos[i]
-		if node != null:
-			node.position = to_scene(p)
-			var dv := Terrain.dir_to_scene(vel[i])
-			if dv.length() > 1.0:
-				node.basis = Basis.looking_at(
-					dv.normalized(), Vector3.UP if absf(dv.normalized().y) < 0.99 else Vector3.RIGHT
-				)
-		_place_sound(mis.get_meta("sound") if mis.has_meta("sound") else null, p)
-		if gone:
+		if ended[i] != 0:
 			_missile_detonate(mis)
+			continue
+		# _trail's rule: drawn while the motor burns, or always without the Detailed effects.
+		if trails == null:
+			continue
+		var burning := MissileFx.burning(String(mis.weapon.get("name", "")), age[i], motor[i])
+		if not burning and trails.gpu != null:
+			continue
+		var diameter := float(mis.weapon.get("motion", {}).get("_diameterM", 0.0))
+		if is_nan(head[i].x):
+			# No model, or its first frame (the model's half length not yet kept).
+			_trail(mis, mis.get_meta("node") if mis.has_meta("node") else null, burning, diameter)
 		else:
-			_trail(
-				mis,
-				node,
-				MissileFx.burning(String(mis.weapon.get("name", "")), age[i], motor[i]),
-				float(mis.weapon.get("motion", {}).get("_diameterM", 0.0))
-			)
+			trails.emit(mis, head[i], trails.MISSILE, diameter)
 
 
 ## The weapons' units by key (`_units`), made once while the list is the same.

@@ -1658,6 +1658,21 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   air 400 m ahead drawn and hidden, all settings on, vsync off, 300 frames each, on the Iris Xe at 1600 × 900: frame
   17.97 → 18.26 ms (+0.29 ms), GPU 10.76 → 10.66 ms (within run-to-run noise), draw calls 113 → 149. No lower level of
   detail is needed.
+- **Every missile placed in the call that steps it** (13 December 2026; behaviour unchanged: the models' transforms,
+  the sounds' places and the trail heads compared with the GDScript's in the bench, all equal;
+  [../../docs/ai.md](../../docs/ai.md) §27.5). `IafMissile.step_all` reads each missile's target from the runtime's
+  store instead of a table made from the weapons' unit list, then moves and turns its model, places its sound and
+  returns its trail head; `_update_missiles` keeps only the detonations and the smoke's `emit`.
+  - Iris Xe (1920 × 1080, the same bench at its default load, two runs each, main 236ab7ccc against the branch on
+    the same day): the picture's CPU 3.03 / 3.11 → 2.82 / 2.90 ms (the weapons' update +1.39 / +1.45 → +1.16 /
+    +1.24; the hosts 1.64 / 1.66 both); 10.8–10.9 interceptors alive on average.
+  - build PC: the weapons' update +0.98 → +0.64 ms (one run each); under the profiler `_update_missiles` 1.36 →
+    0.76 ms a frame.
+  - Still over the 1 ms budget. Left, by the build PC's profile: the weapons' unit list (`IafEntities.units`, about
+    0.2 ms: every unit's record made each frame for the scripts that still read the list), the smoke's `emit` and laying, the drones' step (0.15 ms in Rust for four salvos), and the batteries'
+    lines of sight. A coarse height map for the lines of sight cannot give the same answer with the terrain loaded
+    by its level of detail and the scenery's walls on it (the sampler's 1.5 slope rule then decides by where its
+    samples fall), so it is not built.
 
 ### 16.7 The player's danger
 

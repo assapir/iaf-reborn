@@ -89,14 +89,13 @@ func _st() -> Dictionary:
 	return _s
 
 
-## The homing weapons `ms` stepped to `now` in one call (IafMissile.step_all: each `update` due at its target, a unit
-## of `units` sampled at `units_at`, else `target(key)` {pos, vel, t}): [pos, vel, ended, age, motor] per missile.
-static func step_all(ms: Array, now: float, units: Array, target: Callable, units_at: float, ground: Callable) -> Array:
-	var raw := []
-	for m in ms:
-		raw.append(m._m)
-		m.stale = true
-	return ClassDB.class_call_static("IafMissile", "step_all", raw, now, units, target, units_at, ground)
+## The homing weapons `ms` stepped to `now` and placed in one call (IafMissile.step_all: each `update` due at its
+## target, a shown unit of `store` (the runtime's IafEntities) sampled at `units_at`, else `target(key)` {pos, vel, t};
+## each one's model, sound and trail head placed in `host`'s frame): [pos, vel, ended, age, motor, head] per missile.
+static func step_all(
+	ms: Array, now: float, store: Object, target: Callable, units_at: float, ground: Callable, host: Node3D
+) -> Array:
+	return ClassDB.class_call_static("IafMissile", "step_all", ms, now, store, target, units_at, ground, host)
 
 
 func position(now: float) -> Vector3:

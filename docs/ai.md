@@ -3036,9 +3036,11 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
   (each unit's place, velocity, afterburner, hostility and class), every emitter and I-mode's list are compared with
   ones read from the records directly (`ENTCHECK MISMATCH` printed where they differ).
 - **The missiles in flight**: `IafMissile.step_all` runs every homing weapon's updates due at its target (a unit,
-  the player's jet or a decoy) and returns their positions, velocities, ends and motor times; `player_weapons.gd`
-  places the models and sounds and lays the smoke. The jam rolls (`_seeker_jam`) are drawn for every missile before
-  the frame's updates.
+  the player's jet or a decoy; a unit's place read from the runtime's store) and places each one in the same call: its
+  model moved and turned along its velocity, its sound at its place, and its smoke trail's head (its model's half
+  length and `MissileFlareDistance` behind its centre) returned with its position, velocity, end and motor time;
+  `player_weapons.gd` detonates the ended ones and lays the smoke (a missile's first frame through `_trail`, which keeps
+  its model's half length). The jam rolls (`_seeker_jam`) are drawn for every missile before the frame's updates.
 - **The smoke** (`IafSmoke`, docs/rendering.md §6): the points laid and the changed vertices written into each
   ribbon's mesh in place; each ribbon's bounds kept as its points are laid.
 - **The drones** (`IafSalvo.step_placed`): every drone stepped, and each one already launched placed (its entity, the
