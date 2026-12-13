@@ -22,6 +22,7 @@ const Tanker := preload("res://shared/ai/tanker.gd")
 const Aggressor := preload("res://shared/ai/aggressor.gd")
 const Card := preload("card.gd")
 const FlightUi := preload("flight_ui.gd")
+const SecondScreen := preload("second_screen.gd")
 const FrameMeter := preload("frame_meter.gd")
 const InstructorCalls := preload("instructor_calls.gd")
 const Instructor := preload("instructor.gd")
@@ -372,6 +373,8 @@ func _ready() -> void:
 	add_child(FrameMeter.new())  # the frame time the Settings screen shows (front-end.md §4.2)
 	kneeboard = Kneeboard.new(self)
 	add_child(kneeboard)
+	if SecondScreen.wanted():
+		add_child(SecondScreen.new(host))  # the cockpit's displays on a second monitor (cockpit.md §9)
 
 
 ## Starts the instructor's calls of lesson `key` (a course lesson's key, "pattern.overhead") from the mission's runway;

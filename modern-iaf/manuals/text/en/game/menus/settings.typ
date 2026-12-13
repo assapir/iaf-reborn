@@ -24,12 +24,13 @@ A setting that cannot be used on this computer is greyed, and a line under its n
 
 #idx("Graphics settings")
 #settings-table(
-  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"),
+  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "second_screen", "vsync"),
   notes: (
     antialiasing: [On a Mac the fourth choice is named MetalFX.],
     shadow_reach: [The control is a switch: #scr("on") is the far reach.],
     clouds: [#scr("clouds_volumetric") is greyed on a computer whose graphics cannot draw it.],
     scenery: [Greyed, with the reason under its name, while setup's optional step is left out or not built (@setup-leave-out).],
+    second_screen: [Greyed, with the reason under its name, on a computer with one monitor.],
   ),
 )
 
@@ -45,6 +46,7 @@ A setting that cannot be used on this computer is greyed, and a line under its n
   [#scr("clouds")], [#scr("clouds_original"), #scr("clouds_volumetric")], [#scr("clouds_original")],
   [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") without setup's step],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
+  [#scr("second_screen")], [#scr("off"), #scr("second_screen_mfds"), #scr("second_screen_map")], [#scr("off")],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
 
@@ -96,6 +98,7 @@ The costs were measured once, on a laptop with Intel Iris Xe built-in graphics i
   [#scr("clouds")], [#scr-text("clouds_original"): #scr-text("cost_none"). #scr-text("clouds_volumetric"): #scr-text("cost_medium").],
   [#scr("scenery")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("on"): under 3.3 ms. #scr-text("scenery_detailed"): #scr-text("cost_high").],
   [#scr("fullscreen"), #scr("vsync")], [#scr-text("cost_none"): they cost no drawing time.],
+  [#scr("second_screen")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("second_screen_mfds"), #scr-text("second_screen_map"): under 3.3 ms (1 to 3 ms on the Iris Xe laptop).],
 )
 
 === The Off and On pictures <settings-pictures>

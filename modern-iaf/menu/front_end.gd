@@ -93,6 +93,11 @@ const PREFS := [
 			["clouds", "segments"],
 			["scenery", "segments"],
 			["fullscreen", "switch"],
+			[
+				"second_screen",
+				"segments",
+				[["off", "off"], ["second_screen_mfds", "mfds"], ["second_screen_map", "map"]]
+			],
 			["vsync", "switch", []],
 		]
 	],
@@ -2268,6 +2273,9 @@ func _set_chip(chip: Label, key: String) -> void:
 	# A choice other than the plain one whose difference the noise hides: no cost found, at most the noise.
 	if band == "none" and key in PrefChoices.PRESET_KEYS and not is_plain(key, Settings.get(key)):
 		chip.text = cost_under()
+	# The second screen, measured on its own (modern-iaf/docs/cockpit.md §9: 1 to 3 ms): under the table's noise.
+	if key == "second_screen" and Settings.second_screen != "off":
+		chip.text = cost_under()
 	chip.add_theme_color_override("font_color", Look.AMBER if band == "high" else Look.MUTED)
 	chip.add_theme_stylebox_override(
 		"normal", Look.box(Color(0, 0, 0, 0), Look.AMBER if band == "high" else Look.EDGE, 1, 18, Vector2(14, 2))
@@ -2324,6 +2332,8 @@ func _pref_row(parent: Control, row: Array) -> void:
 		why = "scenery_left_out" if "sim-scenery" in left.get("excluded", []) else "scenery_missing"
 	elif key in ["joystick_screen", "throttle_detent"] and Joystick.device() < 0:
 		why = "joy_none"
+	elif key == "second_screen" and DisplayServer.get_screen_count() < 2:
+		why = "second_screen_none"
 	var off := why != ""
 	if off:
 		_text(t, s(why), "Small").custom_minimum_size.x = 230

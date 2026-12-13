@@ -862,6 +862,32 @@ func _screen_viewport(screen: MeshInstance3D, px: Vector2i) -> SubViewport:
 	return vp
 
 
+## The displays' pictures for Modern IAF's second screen (modern-iaf/flight/second_screen.gd): [[texture, region
+## (viewport px, empty = the whole picture), brightness]], the textures the 3D screens already show (no second draw):
+## the MFDs left to right, or the panoramic display. `map`: only the display showing the moving map (an MFD on the
+## HSD, the panoramic display's TSD portal), [] when none does. The brightness is the screen's own (dark unpowered,
+## turned down at night).
+func exported_displays(map: bool) -> Array:
+	if not _pcd.is_empty():
+		var p: Control = _pcd[0]
+		var region := Rect2()
+		if map:
+			for i in p.main.size():
+				if String(p.main[i]).begins_with("TSD") and p.shown(i):
+					region = p.portals()[i]
+			if region.size == Vector2.ZERO:
+				return []
+		return [[(_pcd[1] as SubViewport).get_texture(), region, _on_shown.x]]
+	var out := []
+	var screens := _screens.duplicate()
+	screens.sort_custom(func(a, b): return a[0].index < b[0].index)
+	for e in screens:
+		if not map or e[0].page == Mfd.TSD:
+			var m := e[2].material_override as StandardMaterial3D
+			out.append([(e[1] as SubViewport).get_texture(), Rect2(), m.emission_energy_multiplier])
+	return out
+
+
 ## The F-35I's displays: a matte anti-reflective glass, black by day (at roughness 0.25 the glass mirrored the sky and
 ## its black read navy), a faint broad sheen left (cockpit3d_screen.gdshader: roughness 0.7, specular 0.12). Drawn
 ## SCREEN_PULL of their distance nearer the eye along its ray, so their cases never win the depth test (the shader); no

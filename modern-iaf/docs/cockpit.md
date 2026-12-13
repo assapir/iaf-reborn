@@ -1375,6 +1375,7 @@ layer, 14.29 / 14.17 ms with it.
 ## 7. Open
 - The F-16s' HUD field (§4) is sized to fit the 3D combiners, smaller than the real HUDs' 20° × 13.5°.
 - The gun cross's place under the boresight (inferred).
+- The second screen (§9): clicks on its push buttons, and a choice of the monitor with three or more.
 
 ## 8. Display data
 
@@ -1513,6 +1514,51 @@ openstreetmap.org/copyright" (also in [docs/credits.md](../../docs/credits.md)).
   pages only); the sim does not use it.
 - Rivers are not drawn; the Suez Canal shows only where the land polygons leave it open (a thin line).
 
+## 9. The second screen
+
+With a second monitor, Preferences → Graphics "Second screen" (built 2026-12-13; the user, 13 Dec 2026: "Whatever
+needs to be done, just continue to finish, worst case will tune later") opens a borderless window on it that shows the
+jet's cockpit displays. The main view stays on the first monitor, unchanged. With one monitor the row is greyed
+("Needs a second monitor.") and no window is made.
+
+| choice | screen 2 shows |
+|---|---|
+| Off (default) | nothing: no window |
+| MFDs | the Sufa's and the Barak's two MFDs side by side, left and right as in the cockpit, each square and as large as the screen allows; the F-35I's panoramic display whole, across the screen's width |
+| Map | the display that shows the moving map now, filling the screen's height: the MFD on the HSD (the F-16s), the portal on the TSD (the F-35I). With none on it, one line: "No display shows the map: select the HSD or the TSD on a display." |
+
+What it is (`modern-iaf/flight/second_screen.gd`, `cockpit3d.gd exported_displays`):
+
+- **The same pictures, drawn once.** Each 3D screen already draws its display into a SubViewport (§6, `cockpit3d.gd
+  _screen_viewport`). The window shows those textures; the F-35I's map is the TSD portal's part of the panoramic
+  display's texture. Nothing is drawn a second time.
+- **The same brightness.** Each picture is shown at its screen's own level: dark on a cold jet, at the MFD
+  brightness when powered, turned down at night (§5.5).
+- **The keyboard stays with the jet.** The window never takes the focus; the displays are worked from the cockpit
+  (their push buttons and keys), as in the 3D cockpit. No key of its own: the choice is a setting.
+- **Its own swap chain without vsync,** so the flight never waits for the second monitor's refresh.
+- **When:** the flight opens it at its start (`sim_flight.gd`), so a change applies at the next flight; it closes with
+  the flight.
+- **The map is one of the jet's own displays.** In the real F-16 and F-35 the moving map is a format of the MFDs (the
+  HSD) or a portal of the panoramic display (the TSD); there is no separate map display. Other sims export the same
+  displays the cockpit has: DCS World's monitor configuration places the left and right MFD viewports beside the main
+  view[^dcs-mfcd], and Falcon BMS's RTT exports the MFDs, DED, RWR, EHSI and HUD to windows on secondary
+  monitors[^bms-rtt]. So "Map" shows the display that carries the map, and does not draw a map of its own (an extra
+  HSD would cost about the HSD's own 1.8 ms a frame, docs/status.md).
+
+**Cost** (`modern-iaf/tests/_second_screen_shot.gd`, the Iris Xe laptop, 2026-12-13: a 3,840 × 2,160 and a
+1,920 × 1,080 virtual monitor in the hidden compositor, the game's window 1,920 × 1,080 on the first, screen 2
+filling the second; the default settings, airborne in the cockpit, vsync off, 300 frames a sample, four runs): the
+second window's own GPU time 0.24 to 0.33 ms; the frame 1 to 3 ms longer than with it off (41 to 42 ms a frame there),
+within the Settings' measurement noise of 3.3 ms, so its chip reads "under 3.3 ms" (front-end.md §14.1).
+
+Test: `modern-iaf/tests/test_front_end.gd` (the row, greyed with its why on one monitor, no window made). Pictures:
+`GODOT_WINDOW_SCREENS=2 tools/godot_window.sh … -s ../modern-iaf/tests/_second_screen_shot.gd` (screen 1, screen 2 in
+each mode, the notice in both languages; `GODOT_WINDOW_SCREENS=2` gives the hidden compositor a second monitor).
+
+Open: clicks on screen 2's push buttons (the displays are worked from the cockpit); a choice of the monitor with three
+or more (the first that is not the game's is taken).
+
 [^uoaf]: UOAF codex, "RWR" (Falcon BMS community reference of the US AN/ALR-56: airborne emitters "displayed with an
     inverted V on top of them", "U" unknown and "S" search radars; "Symbology may differ on foreign F16 (IAF, EAF,
     BAF etc ...)"): https://codex.uoaf.net/oldcodex/pages/main/rwr--p746.html
@@ -1584,3 +1630,5 @@ openstreetmap.org/copyright" (also in [docs/credits.md](../../docs/credits.md)).
 [^f35sim]: US Marine Corps, Cpl. Michael Thorn, "F-35 training system, logistic system ready for operations" (150630-M-EG514-000, public domain), https://commons.wikimedia.org/wiki/File:F-35_training_system,_logistic_system_ready_for_operations_150630-M-EG514-000.jpg
 [^iafgear]: IDF Spokesperson's Unit, Ori Shifrin, "Landing and Take-Off Exercise" (CC BY-SA 3.0, 8 Aug 2012), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Landing_and_Take-Off_Exercise.jpg
 [^iafsufa]: IDF, "First Female Pilot to Fly F-16I (Sufa) Aircraft" (CC BY 2.0, 3 Feb 2010), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg
+[^dcs-mfcd]: Eagle Dynamics forum, threads on `MonitorSetup.lua` (`LEFT_MFCD` / `RIGHT_MFCD` viewports, each a rectangle on the desktop, "both MFCDs on 2nd monitor"), https://forum.dcs.world/topic/291212-both-mfcds-on-2nd-monitor (second-hand: the forum refuses automated access; read through a search engine's summary, 13 December 2026).
+[^bms-rtt]: Invictus Cockpits, "Cockpit Displays in BMS" (AIM Cockpit Manager wiki): "configure BMS to send your MFD, DED, RWR, EHSI, and HUD views to secondary monitors on the same PC using RTTClient", each in its own window placed by `RTTClient.ini`, https://github.com/invictuscockpits/aim-cockpit-manager-releases/wiki/Cockpit-Displays-in-BMS (checked 13 December 2026).

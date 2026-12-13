@@ -24,12 +24,13 @@
 
 #idx("הגדרות גרפיקה")
 #settings-table(
-  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"),
+  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "second_screen", "vsync"),
   notes: (
     antialiasing: [ב-Mac האפשרות הרביעית נקראת MetalFX.],
     shadow_reach: [הפקד הוא מתג: #scr("on") הוא הטווח הרחוק.],
     clouds: [#scr("clouds_volumetric") מעומעם במחשב שהגרפיקה שלו אינה יכולה לצייר אותו.],
     scenery: [מעומעם, עם הסיבה מתחת לשם, כל עוד שלב הרשות של ההתקנה הושמט או לא נבנה (@setup-leave-out).],
+    second_screen: [מעומעם, עם הסיבה מתחת לשם, במחשב עם מסך אחד.],
   ),
 )
 
@@ -45,6 +46,7 @@
   [#scr("clouds")], [#scr("clouds_original"), #scr("clouds_volumetric")], [#scr("clouds_original")],
   [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") בלי שלב ההתקנה],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
+  [#scr("second_screen")], [#scr("off"), #scr("second_screen_mfds"), #scr("second_screen_map")], [#scr("off")],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
 
@@ -96,6 +98,7 @@
   [#scr("clouds")], [#scr-text("clouds_original"): #scr-text("cost_none"). #scr-text("clouds_volumetric"): #scr-text("cost_medium").],
   [#scr("scenery")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("on"): פחות מ-3.3 מ"ש. #scr-text("scenery_detailed"): #scr-text("cost_high").],
   [#scr("fullscreen"), #scr("vsync")], [#scr-text("cost_none"): הן אינן עולות זמן ציור.],
+  [#scr("second_screen")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("second_screen_mfds"), #scr-text("second_screen_map"): פחות מ-3.3 מ"ש (1 עד 3 מ"ש במחשב הנייד עם Iris Xe).],
 )
 
 === תמונות ההשוואה <settings-pictures>

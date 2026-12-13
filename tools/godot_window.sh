@@ -52,12 +52,16 @@ else
 		command -v $c >/dev/null || { echo "godot_window.sh: $c is required for a hidden render" >&2; exit 1; }
 	done
 	res=1920x1080
+	# GODOT_WINDOW_SCREENS=2 in this script's environment adds a second virtual monitor (a two-screen test,
+	# modern-iaf/docs/cockpit.md §9), the size of --resolution.
+	more=()
 	for ((i = 0; i < ${#args[@]} - 1; i++)); do [[ ${args[i]} == --resolution ]] && res=${args[i + 1]}; done
+	for ((i = 1; i < ${GODOT_WINDOW_SCREENS:-1}; i++)); do more+=(--virtual-monitor "$res"); done
 	out=$(mktemp)
 	rm -f "$log"
 	env -u DISPLAY -u XAUTHORITY -u WAYLAND_DISPLAY NO_AT_BRIDGE=1 GTK_A11Y=none ${envs[@]+"${envs[@]}"} \
 		setsid dbus-run-session -- mutter --headless --wayland --wayland-display "iaf-hidden-$$" \
-		--virtual-monitor $((2 * ${res%x*}))x$((2 * ${res#*x})) \
+		--virtual-monitor $((2 * ${res%x*}))x$((2 * ${res#*x})) ${more[@]+"${more[@]}"} \
 		-- env WAYLAND_DISPLAY=/nonexistent/iaf-no-desktop godot --display-driver x11 "${args[@]}" >"$out" 2>&1 &
 	pid=$!
 	# Stopping Godot ends mutter cleanly (its sockets gone); a mutter told to stop with Godot hung on (2026-12-04).

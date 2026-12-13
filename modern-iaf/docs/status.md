@@ -10,6 +10,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the ballistic missiles and 98 % or more of the drones are intercepted (Arrow 0.67, David's Sling 0.6, Iron Dome
   0.93 per interceptor). Checked by `crates/iaf-campaign/tests/campaign.rs` (20 seeds) and
   `crates/iaf-godot/src/campaign.rs`. The TEL's raised erector is not drawn (not started).
+- **The second screen (2026-12-13, the user: "Whatever needs to be done, just continue to finish, worst case will
+  tune later"; [cockpit.md](cockpit.md) §9):** with a second monitor, Preferences → Graphics "Second screen" shows the
+  jet's MFDs (the F-35I's panoramic display) or the moving map alone on it, from the textures the 3D cockpit already
+  draws; about 0.3 ms of GPU on the Iris Xe. Checked by `modern-iaf/tests/test_front_end.gd`; pictures by
+  `modern-iaf/tests/_second_screen_shot.gd`.
 - **A campaign day's whole sortie (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §17 phase 7):** a strike day flies from the parking at Ramon through the
   tanker to the target and home at x4: the player's jet and each wingman refuel, the target's sites come on, the

@@ -111,6 +111,7 @@ const PREFS := {
 		"bingo_lbs",
 		"show_all_keys",
 		"fullscreen",
+		"second_screen",
 		"imagery_israel",
 		"imagery_outside",
 		"antialiasing",
@@ -241,6 +242,9 @@ var bingo_lbs := 1500
 var show_all_keys := false
 ## Window (ours, Extras page): false = a framed window, true = full screen (no window frame).
 var fullscreen := false
+## Modern IAF's second screen (Preferences → Graphics; modern-iaf/docs/cockpit.md §9): "off", the cockpit's "mfds" or
+## the moving "map" on a second monitor (modern-iaf/flight/second_screen.gd).
+var second_screen := "off"
 ## VSync (ours, on the Graphics page): frames in step with the display (no tearing, frame rate capped).
 var vsync := true
 ## Terrain imagery per region (ours, Extras page; docs/imagery.md): "original" or a converted layer

@@ -905,6 +905,22 @@ func prefs(fe: Control) -> void:
 			sh.button_pressed = false
 			check(s.shadows == false, "prefs: the shadows switch sets the setting")
 			sh.button_pressed = true
+			# Second screen (cockpit.md §9): greyed with its why on one monitor (headless), and no window made.
+			var two: Control = fe.find_child("Pref_second_screen", true, false)
+			var one_screen := DisplayServer.get_screen_count() < 2
+			var shown2 := two.find_children("*", "Label", true, false).map(func(l): return l.text)
+			check(
+				(
+					two.find_children("Choice_*", "Button", true, false).size() == 3
+					and (fe.s("second_screen_none") in shown2) == one_screen
+				),
+				"prefs: Second screen Off / MFDs / Map, greyed with its why on one monitor (%s)" % one_screen
+			)
+			s.second_screen = "map"
+			check(
+				not load("res://flight/second_screen.gd").wanted() or not one_screen, "prefs: no window on one monitor"
+			)
+			s.second_screen = "off"
 			var sc: Control = fe.find_child("Pref_scenery", true, false)
 			var radios := sc.find_children("Choice_*", "Button", true, false)
 			var have: bool = load("res://shared/terrain/scenery.gd").available()
@@ -920,7 +936,17 @@ func prefs(fe: Control) -> void:
 				var shown := sc.find_children("*", "Label", true, false).map(func(l): return l.text)
 				check(why in shown, "prefs: greyed Scenery says why: %s" % why)
 	check(s.rejected.size() == refused, "prefs: the screens read none of the original's data (%s)" % [s.rejected])
-	for k in ["antialiasing", "upscaling", "shadows", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"]:
+	for k in [
+		"antialiasing",
+		"upscaling",
+		"shadows",
+		"terrain_detail",
+		"clouds",
+		"scenery",
+		"fullscreen",
+		"second_screen",
+		"vsync"
+	]:
 		check(rows.get(k) == "graphics", "prefs: Graphics has %s" % k)
 	check(not rows.has("town_labels"), "prefs: no Town labels row")
 	for k in ["music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"]:
@@ -988,7 +1014,7 @@ func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
 	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179).
-	var counts := {"graphics": 9, "sound": 5, "devices": 7, "general": 7}
+	var counts := {"graphics": 10, "sound": 5, "devices": 7, "general": 7}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)
 		check(n.text == str(counts[g]), "settings: %s counts %d (%s)" % [g, counts[g], n.text])
