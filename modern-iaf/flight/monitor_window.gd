@@ -142,7 +142,10 @@ func _init(h: Node, m: int, kind: String, outside := PackedFloat64Array()) -> vo
 	view = kind
 	name = "Monitor%d" % (m + 1)
 	title = "Modern IAF"
+	# Godot 4.8 refuses force_native on a shown window, and a new Window is shown: hidden around the change.
+	visible = false
 	force_native = true
+	visible = true
 	unfocusable = true
 	borderless = true
 	transient = false

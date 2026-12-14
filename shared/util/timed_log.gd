@@ -71,6 +71,34 @@ func _watch_loop() -> void:
 			reported = at
 			print("hang: no frame for %d s; loading step %s" % [HANG_MS / 1000, step if step != "" else "none"])
 			IafTelemetry.crash("hang", "no_frame", step)  # Modern IAF's telemetry (§2.7); the original's: none open
+			_stacks()
+
+
+## Every thread's stack under a hang line (docs/logs.md): macOS's own `sample` for a second, its report kept beside the
+## log and the main thread's part printed. Other systems: none (Linux's ptrace scope refuses a child reading its
+## parent).
+func _stacks() -> void:
+	if OS.get_name() != "macOS":
+		return
+	var dir := path.get_base_dir() if path != "" else OS.get_cache_dir()
+	var file := dir.path_join("hang-%s.txt" % Time.get_datetime_string_from_system().replace(":", "."))
+	var out := []
+	var code := OS.execute("/usr/bin/sample", [str(OS.get_process_id()), "1", "-file", file], out, true)
+	if code != 0 or not FileAccess.file_exists(file):
+		print("hang: no stacks (sample exit %d: %s)" % [code, "".join(out).strip_edges()])
+		return
+	# The call graph's main thread: from its line (`    845 Thread_... com.apple.main-thread`) to the next thread's
+	# or the graph's end; its frames' lines start `    + `.
+	var main := PackedStringArray()
+	for line in FileAccess.get_file_as_string(file).split("\n"):
+		if main.is_empty():
+			if "com.apple.main-thread" in line:
+				main.append(line)
+		elif line.strip_edges() == "" or (line.begins_with("    ") and line.substr(4, 1).is_valid_int()):
+			break
+		else:
+			main.append(line)
+	print("hang: every thread's stack in %s; the main thread's:\n%s" % [file, "\n".join(main)])
 
 
 ## The last TAIL lines, oldest first.

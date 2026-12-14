@@ -61,6 +61,7 @@ func _start(mission: String, mode: String) -> Array:
 	tv._apply_view()
 	await fly(tv, 2.0)
 	var win: Window = screen2.new(tv, 0, mode)
+	check(win.force_native, "%s: a native window (Godot 4.8 refuses force_native on a shown window)" % mode)
 	tv.addon.add_child(win)
 	win.size = Vector2i(1920, 1080)
 	await frames(3)
