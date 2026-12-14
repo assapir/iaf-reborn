@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_1uk8g"]
+code = "
+shader_type particles;
+render_mode disable_velocity, disable_force;
+uniform float now;
+void process() {
+	if (now - CUSTOM.w > CUSTOM.z) { ACTIVE = false; }
+}
+"
+
+[resource]
+shader = SubResource("Shader_1uk8g")
+shader_parameter/now = 0.0

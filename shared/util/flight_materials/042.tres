@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.55, 0.75, 0.6, 0)
+metallic_specular = 0.8
+roughness = 0.05
+emission = Color(0.55, 0.75, 0.6, 1)
+metadata/msaa_4x = true

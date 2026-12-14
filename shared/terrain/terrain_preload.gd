@@ -121,6 +121,8 @@ static func prefetch_flight(id: int, flight := 0) -> void:
 	_prefetched = key
 	# the flight's pipelines for its anti-aliasing
 	_script("res://shared/terrain/render_options.gd").sync_pipeline_samples()
+	_script("res://shared/terrain/ground_roads.gd").open_ahead()  # Roads Detailed's layer, on a worker thread
+	Settings.load_ahead(Settings.flight_addon_script())
 	var MissionRuntime: GDScript = load("res://shared/mission/mission_runtime.gd")
 	var PlayerAircraft: GDScript = load("res://shared/aircraft/player_aircraft.gd")
 	var aircraft_model := _script("res://shared/aircraft/aircraft_model.gd")

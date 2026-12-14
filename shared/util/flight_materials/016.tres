@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "pylon_grey"
+cull_mode = 2
+albedo_color = Color(0.6799757, 0.694361, 0.7014107, 1)
+roughness = 0.55
+texture_filter = 5
+metadata/msaa_4x = true

@@ -906,7 +906,11 @@ func _planes() -> Dictionary:
 
 ## The sim's part of the flight scene: the radio menu and the training run (flight/sim_flight.gd).
 func flight_addon(host: Node) -> Node:
-	return load(_sim_res("flight/sim_flight.gd")).create(host)
+	return loaded(flight_addon_script()).create(host)
+
+
+func flight_addon_script() -> String:
+	return _sim_res("flight/sim_flight.gd")
 
 
 ## The enemy's skill the active pilot picked on the Pilot screen (docs/ai.md §17): 0 low, 1 medium, 2 high.

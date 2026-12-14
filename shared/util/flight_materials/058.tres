@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_36uwi"]
+code = "
+shader_type spatial;
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.9;
+	EMISSION = COLOR.a < 0.25 ? COLOR.rgb * 3.0 : vec3(0.0);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_36uwi")

@@ -1,8 +1,9 @@
 # Dev helper (not run by tools/test.sh; needs a real renderer): records the materials a flight draws into
-# shared/util/flight_materials.tres, the list the front end warms up (docs/rendering.md §1.6
-# "The first start"). Flies mission FM_MISSION (default: Modern IAF 2012, Jane's IAF reborn 311) to its tenth frame,
-# collects every distinct shader of the scene (meshes, multimeshes, particles, the sky, the canvas items) as a material
-# without its textures, and merges them into the file (FM_RESET=1 starts it anew). Run it for each project after a
+# shared/util/flight_materials/ (a file per material), the list the front end warms up (docs/rendering.md §1.6
+# "The first start"). Flies mission FM_MISSION (a number or a Modern IAF mission's name; default: Modern IAF 2012,
+# Jane's IAF reborn 311) to its tenth frame, collects every distinct shader of the scene (meshes, multimeshes,
+# particles, the sky, the canvas items) and of the loading's warm-up scenes as a material without its textures, and
+# merges them into the list (FM_RESET=1 starts it anew). Run it for each project after a
 # change that adds or changes a flight's shader or material, in each project:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 FM_RESET=1 -- --log-file /tmp/fm.log --path modern-iaf \
 #     -s ../tests/godot/_flight_materials.gd
@@ -17,9 +18,8 @@ func run() -> void:
 		print("NEEDS A RENDERER: run it with tools/godot_window.sh")
 		return
 	var modern: bool = ProjectSettings.get_setting("application/config/name") == "Modern IAF"
-	var id := (
-		int(OS.get_environment("FM_MISSION")) if OS.get_environment("FM_MISSION") != "" else (2012 if modern else 311)
-	)
+	var fm := OS.get_environment("FM_MISSION")
+	var id := int(fm) if fm.is_valid_int() else sim_mission(fm) if fm != "" else (2012 if modern else 311)
 	for kv in OS.get_environment("FM_PREFS").split(",", false):
 		var p := kv.split("=")
 		settings().set(
@@ -31,31 +31,46 @@ func run() -> void:
 	await frames(10)
 	var found := {}
 	_collect(root, found)
-	var path := ShaderWarmup.PATH
+	# The loading's warm-up scenes (terrain_view.gd _ready), freed by now: every model detail and scenery material, the
+	# debris'.
+	for n in [
+		load("res://shared/util/model_detail.gd").warm_up(tv.camera),
+		load("res://shared/terrain/scenery.gd").warm_up(tv.camera, tv.terrain.layers),
+		tv.effects.warm_up(tv.camera),
+	]:
+		if n != null:
+			_collect(n, found)
+			n.queue_free()
 	var list: Array = []
-	if OS.get_environment("FM_RESET") != "1" and ResourceLoader.exists(path):
-		list = load(path).get_meta("materials", []).duplicate()
+	if OS.get_environment("FM_RESET") != "1":
+		list = ShaderWarmup.materials()
 	var keys := {}
 	for m in list:
-		keys[_key(m)] = true
+		keys[_key(m)] = m
 	var added := 0
 	for k in found:
 		if not keys.has(k):
 			list.append(found[k])
-			keys[k] = true
+			keys[k] = found[k]
 			added += 1
+		elif found[k].has_meta(ShaderWarmup.MSAA_4X):
+			keys[k].set_meta(ShaderWarmup.MSAA_4X, true)
 	for m in list:  # Model detail's key holds the model's absolute path: a key of this machine only, not saved
 		if m.has_meta("model_key"):
 			m.remove_meta("model_key")
-	var res := Resource.new()
-	res.set_meta("materials", list)
-	var err := ResourceSaver.save(res, path)
-	check(err == OK, "saved %s" % path)
-	print("FM mission %d: %d materials in the flight, %d new, %d in the file" % [id, found.size(), added, list.size()])
+	var dir := ProjectSettings.globalize_path(ShaderWarmup.DIR)
+	DirAccess.make_dir_recursive_absolute(dir)
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for i in list.size():
+		check(ResourceSaver.save(list[i], ShaderWarmup.file(i)) == OK, "saved %s" % ShaderWarmup.file(i))
+	print("FM mission %d: %d materials in the flight, %d new, %d in the list" % [id, found.size(), added, list.size()])
 
 
-## Every material of `n` and its children, keyed by what makes its shader (_key): a copy without textures.
-func _collect(n: Node, found: Dictionary) -> void:
+## Every material of `n` and its children, keyed by what makes its shader (_key): a copy without textures; one drawn in
+## a view with MSAA 4× (the 3D cockpit's, cockpit_origin.gd) is marked (ShaderWarmup.MSAA_4X).
+func _collect(n: Node, found: Dictionary, msaa := false) -> void:
+	msaa = msaa or n is SubViewport and n.msaa_3d == Viewport.MSAA_4X
 	var mats: Array = []
 	if n is GeometryInstance3D:
 		mats.append_array([n.material_override, n.material_overlay])
@@ -83,8 +98,10 @@ func _collect(n: Node, found: Dictionary) -> void:
 			var k := _key(m)
 			if k != "" and not found.has(k):
 				found[k] = _bare(m)
+			if k != "" and msaa:
+				found[k].set_meta(ShaderWarmup.MSAA_4X, true)
 	for c in n.get_children():
-		_collect(c, found)
+		_collect(c, found, msaa)
 
 
 ## What makes the material's shader: a ShaderMaterial's code as the renderer compiles it; a built-in material's

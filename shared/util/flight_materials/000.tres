@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/terrain/atmosphere.gdshader" id="1_gen13"]
+
+[resource]
+shader = ExtResource("1_gen13")
+shader_parameter/exposure = 1.3
+shader_parameter/air_depth = Vector3(0.045, 0.13, 0.6)
+shader_parameter/haze_depth = 0.12
+shader_parameter/haze_g = 0.75
+shader_parameter/haze_height = 1500.0
+shader_parameter/haze_mass = 0.0
+shader_parameter/dust = Vector3(0, 0, 0)
+shader_parameter/max_air_mass = 6.0
+shader_parameter/sun_depth = Vector3(0.08, 0.22, 0.4)
+shader_parameter/ms_gain = 1.0
+shader_parameter/altitude = 0.0
+shader_parameter/sun_disc_deg = 0.53
+shader_parameter/sun_disc_energy = 30.0
+shader_parameter/overcast = 0.0
+shader_parameter/ground_albedo = Vector3(0.36, 0.33, 0.27)

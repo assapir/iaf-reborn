@@ -41,13 +41,38 @@ static func available() -> bool:
 ## layer's), once per process (each layer's main.bin read once: a convoy's spawn calls here in flight); false without
 ## the layer. The convoys and the roads' queries read it through here.
 static func open() -> bool:
+	finish_open()
 	if _opened:
 		return true
-	if not (available() and IafRoads.open(dir())):
+	_opened = _open_layers(dir(), Settings.extra_road_dirs().map(func(d): return Settings.converted(d)))
+	return _opened
+
+
+## Starts open() on a worker thread with Roads = Detailed (a flight's start: the layers take ≈ 0.4–0.7 s on the Iris Xe
+## laptop, docs/rendering.md §1.6); open() waits for it.
+static func open_ahead() -> void:
+	if _opened or _open_task >= 0 or Settings.ground_roads != "detailed" or not available():
+		return
+	var main := dir()
+	var extra: Array = Settings.extra_road_dirs().map(func(d): return Settings.converted(d))
+	_open_task = WorkerThreadPool.add_task(func(): _opened = _open_layers(main, extra), false, "road layer")
+
+
+## Waits for open_ahead()'s task (open(); at exit, see Gltf.finish_ahead).
+static func finish_open() -> void:
+	if _open_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_open_task)
+		_open_task = -1
+
+
+static var _open_task := -1
+
+
+static func _open_layers(main: String, extra: Array) -> bool:
+	if not IafRoads.open(main):
 		return false
-	for d in Settings.extra_road_dirs():
-		IafRoads.add_dir(Settings.converted(d))
-	_opened = true
+	for d in extra:
+		IafRoads.add_dir(d)
 	return true
 
 

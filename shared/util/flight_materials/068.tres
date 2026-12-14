@@ -1,0 +1,71 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_c4041"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+uniform float px = 2.4;
+uniform float glow_m = 0.12;
+uniform float gain = 2.2;
+instance uniform float fade = 1.0;
+varying float v_x;
+varying float v_l;
+varying float v_len;
+varying float v_half;
+varying float v_dist;
+void vertex() {
+	// The round is the node's origin; its +Z axis (scaled to the streak's length) points back along its way.
+	vec4 vh = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
+	vec4 vt = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz, 1.0);
+	float nz = -0.3;
+	// Behind the camera: nothing to draw (the quad is pushed past the far plane below).
+	bool behind = vh.z > nz && vt.z > nz;
+	if (vh.z > nz && !behind) { vh = mix(vt, vh, (nz - vt.z) / (vh.z - vt.z)); }
+	if (vt.z > nz && !behind) { vt = mix(vh, vt, (nz - vh.z) / (vt.z - vh.z)); }
+	vec4 ch = PROJECTION_MATRIX * vh;
+	vec4 ct = PROJECTION_MATRIX * vt;
+	vec2 half_vp = 0.5 * VIEWPORT_SIZE;
+	vec2 sh = ch.xy / ch.w * half_vp;
+	vec2 st = ct.xy / ct.w * half_vp;
+	float len = length(st - sh);
+	vec2 a = len > 1e-3 ? (st - sh) / len : vec2(1.0, 0.0);
+	vec2 n = vec2(-a.y, a.x);
+	float wpx = max(px * VIEWPORT_SIZE.y / 1080.0, glow_m * PROJECTION_MATRIX[1][1] * half_vp.y / -vh.z);
+	float hw = 0.5 * wpx;
+	// The quad's corners: UV.y 0 at the round, 1 at the tail, each end pushed out by half a width (the round caps).
+	bool tail = UV.y > 0.5;
+	float along = tail ? len + hw : -hw;
+	vec2 sp = sh + a * along + n * (UV.x * 2.0 - 1.0) * hw;
+	vec4 c = tail ? ct : ch;
+	POSITION = behind ? vec4(0.0, 0.0, 2.0, 1.0) : vec4(sp / half_vp * c.w, c.z, c.w);
+	v_x = UV.x * 2.0 - 1.0;
+	v_l = along;
+	v_len = len;
+	v_half = hw;
+	v_dist = -(tail ? vt.z : vh.z);
+}
+void fragment() {
+	// The distance from the streak's centre line (round caps at both ends), in half widths.
+	float dl = max(max(-v_l, v_l - v_len), 0.0) / v_half;
+	float r = length(vec2(v_x, dl));
+	float core = exp(-r * r * 4.0);
+	float edge = exp(-r * r * 1.4) * (1.0 - smoothstep(0.85, 1.0, r));
+	// The round end brightest, the tail fading out.
+	float t = clamp(v_l / max(v_len, 1.0), 0.0, 1.0);
+	float along = (1.0 - t) * (1.0 - t * 0.5);
+	vec3 col = vec3(1.0, 0.5, 0.2) * core + vec3(0.9, 0.16, 0.03) * edge;
+	// Light over the sky behind it, and covering it where the core is dense (premultiplied): the orange survives
+	// against a bright sky instead of adding up to white.
+	float k = along * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * k * gain;
+	ALPHA = clamp(max(core, edge) * k, 0.0, 1.0);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_c4041")
+shader_parameter/px = 2.4
+shader_parameter/glow_m = 0.12
+shader_parameter/gain = 2.2

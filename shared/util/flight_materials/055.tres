@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_7hfx7"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://shared/util/model_detail.gdshaderinc\"
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_7hfx7")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/has_tex = false
+shader_parameter/roughness = 0.85
+shader_parameter/specular = 0.5
+shader_parameter/alpha_scissor = 0.5
+shader_parameter/tile_m = 1.0
+shader_parameter/rough_mean = 0.5
+shader_parameter/rough_mid = 0.6
+shader_parameter/rough_var = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/normal_strength = 0.5
+shader_parameter/tint_strength = 0.1
+shader_parameter/fade_near = 40.0
+shader_parameter/fade_far = 120.0
+shader_parameter/gear = false
+shader_parameter/tile2_m = 0.3
+shader_parameter/rough2_mean = 0.5
+shader_parameter/rough2_mid = 0.9
+shader_parameter/dark_below = 0.16

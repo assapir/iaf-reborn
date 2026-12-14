@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/cockpit/cockpit_probe.gdshader" id="1_27647"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_27647")

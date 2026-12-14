@@ -373,6 +373,11 @@ func _ready() -> void:
 	add_child(refuel_card)
 	# A mission with the start-up checklist starts with the notebook raised at its START-UP page (training.md §11).
 	add_child(FrameMeter.new())  # the frame time the Settings screen shows (front-end.md §4.2)
+	# The kneeboard a frame later: it reads every mission's file, 0.4–0.6 s of the flight's loading frame on the Iris Xe
+	# laptop (docs/rendering.md §1.6).
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	kneeboard = Kneeboard.new(self)
 	add_child(kneeboard)
 	# The other monitors: the main view spread over some, the cockpit's displays or the side view on the others
@@ -706,9 +711,11 @@ func key(event: InputEventKey) -> bool:
 		# next page while it is raised (records 222 / 223, Page Up / Page Down).
 		var way := int(host.keys.records[rec].press[1])
 		if way == 0:
-			kneeboard.toggle()
+			if kneeboard != null:  # made a frame after the addon (_ready)
+				kneeboard.toggle()
 		elif not open:
-			kneeboard.turn(way)
+			if kneeboard != null:  # made a frame after the addon (_ready)
+				kneeboard.turn(way)
 		return true
 	if rec >= 0 and int(host.keys.records[rec].press[0]) == 107:
 		set_open(not open)
@@ -1269,7 +1276,8 @@ func _set_switch(sw: String, want: int, id: String) -> void:
 		host.sounds.play("SFX_DOOR_CLOSE" if on else "SFX_DOOR_OPEN")
 	_shown.erase(sw)  # shown again from the flight model: a click it refused goes back
 	_sync_switches()
-	kneeboard.refresh()  # a fault shows on the START-UP page even with no switch changed
+	if kneeboard != null:  # made a frame after the addon (_ready)
+		kneeboard.refresh()  # a fault shows on the START-UP page even with no switch changed
 
 
 ## The position of switch `sw` when it has more than two (the INS knob, IN_BETWEEN's), else -9.
@@ -1491,7 +1499,8 @@ func throttle_off() -> void:
 	_throttle_was = 0.0
 	host._log_event(host._log_st, e)
 	_sync_switches()
-	kneeboard.refresh()
+	if kneeboard != null:  # made a frame after the addon (_ready)
+		kneeboard.refresh()
 
 
 ## The Throttle idle key (command 9 to OFF, record 7) leaves the throttle at OFF, so _throttle_step sees no move: the
@@ -1514,6 +1523,7 @@ func _accomplished() -> void:
 		return
 	if open:
 		set_open(false)
-	kneeboard.set_raised(false)
+	if kneeboard != null:  # made a frame after the addon (_ready)
+		kneeboard.set_raised(false)
 	host.close_front_end()  # the pause menu, should it be open
 	host._open_front_end("done")

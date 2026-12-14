@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/cockpit/cockpit3d_screen.gdshader" id="1_qk1ld"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qk1ld")
+shader_parameter/pull = 0.025
+shader_parameter/roughness_glass = 0.7
+shader_parameter/specular_glass = 0.12
+metadata/msaa_4x = true

@@ -1,0 +1,69 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_tssrj"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform bool halo = false;
+uniform float min_px = 12.0;
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying vec2 v_uv;
+varying float v_dist;
+varying float v_end_on;
+varying float v_gain;
+void vertex() {
+	vec3 c = MODEL_MATRIX[3].xyz;
+	vec3 ax = MODEL_MATRIX[2].xyz;
+	float len = length(ax);
+	vec3 a = ax / max(len, 1e-4);
+	float wid = length(MODEL_MATRIX[0].xyz);
+	vec3 to_cam = INV_VIEW_MATRIX[3].xyz - c;
+	float d = length(to_cam);
+	v_dist = d;
+	// Looking into the nozzle (from behind the missile) the plume is short and the glow strongest.
+	v_end_on = max(dot(-a, to_cam / max(d, 1e-3)), 0.0);
+	float flick = 0.88 + 0.12 * sin(TIME * 63.0 + c.x * 0.7) * sin(TIME * 41.0 + c.z * 0.9);
+	v_uv = UV;
+	vec3 p;
+	if (halo) {
+		// At least min_px wide on screen: a far motor is still a bright point.
+		float px = 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// Up close (within ≈ 15 m) a quarter of its size: a chase camera sees a bright nozzle, not a white blob.
+		float w = wid * mix(0.25, 1.0, smoothstep(15.0, 150.0, d));
+		float size = max(w, min_px * px);
+		v_gain = flick * clamp(w / size, 0.35, 1.0);
+		p = c + (INV_VIEW_MATRIX[0].xyz * (UV.x - 0.5) + INV_VIEW_MATRIX[1].xyz * (0.5 - UV.y)) * size;
+	} else {
+		vec3 side = cross(a, to_cam);
+		side = length(side) > 1e-4 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
+		v_gain = flick;
+		p = c + a * (UV.y * 1.15 - 0.15) * len * flick + side * (UV.x - 0.5) * wid;
+	}
+	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0));
+}
+void fragment() {
+	vec3 col;
+	if (halo) {
+		float r2 = dot(v_uv - 0.5, v_uv - 0.5) * 4.0;
+		float g = exp(-r2 * 70.0) * 5.0 + exp(-r2 * 14.0) * 1.1 + exp(-r2 * 4.0) * 0.25;
+		col = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.9, 0.75), exp(-r2 * 30.0)) * g * v_gain * (0.6 + 0.6 * v_end_on);
+	} else {
+		float x = (v_uv.x - 0.5) * 2.0;
+		float t = clamp((v_uv.y * 1.15 - 0.15), 0.0, 1.0);
+		// A teardrop: widest a little behind the nozzle, closing to a point at the tip.
+		float r = 0.55 * sqrt(1.0 - t) * (0.6 + 0.4 * smoothstep(0.0, 0.12, t)) + 0.02;
+		float core = exp(-x * x / (r * r)) * smoothstep(1.0, 0.55, t) * smoothstep(-0.15, 0.0, v_uv.y * 1.15 - 0.15);
+		vec3 hot = vec3(1.0, 0.93, 0.8) * 7.0;
+		vec3 tip = vec3(1.0, 0.42, 0.08) * 2.2;
+		col = mix(hot, tip, smoothstep(0.08, 0.75, t)) * core * v_gain * (1.0 - 0.6 * v_end_on);
+	}
+	ALBEDO = col * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALPHA = 1.0;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_tssrj")
+shader_parameter/halo = false
+shader_parameter/min_px = 12.0

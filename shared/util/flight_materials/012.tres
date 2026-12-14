@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "ac_plain_3"
+albedo_color = Color(0.961202, 0.98265713, 1, 1)
+roughness = 0.5
+texture_filter = 5
+metadata/msaa_4x = true

@@ -1,16 +1,19 @@
 # The first start's shader compiles, moved into the front end (docs/rendering.md §1.6 "The first start"): while the
-# menus show, the materials a flight draws (shared/util/flight_materials.tres, recorded by
+# menus show, the materials a flight draws (shared/util/flight_materials/, one file each, recorded by
 # tests/godot/_flight_materials.gd) are made and put in the world once, unseen (far below the ground), so Godot
 # compiles their shaders and pipelines on its worker threads and keeps them in its caches; the flight's own materials
 # then find them there. The list loads on a loader thread once the menus have settled (a first start's menus make
-# their own shaders in their first seconds); Godot finishes the load on the main thread in one frame.
+# their own shaders in their first seconds), one file at a time: Godot makes a loaded shader on the main thread, in
+# the frame after its load, so one file's shader per frame.
 # Godot compiles a mesh's pipelines in the background only while some 3D view draws, and only for the passes and the
 # sample count (RenderOptions.PIPELINE_MSAA) used so far: a 16-pixel view (_view, nothing in it) draws with the
 # flight's anti-aliasing. With TAA or the temporal upscaler its first frame switches on the motion-vector shaders,
 # which start compiling for every shader made by then; a material made after that, or a quad whose shader is still
 # compiling, makes the menu frame wait. So: every material is made first (one per quick frame, get_rid), then the view,
-# then COMPILED ms later the quads, one at a time; then COMPILED ms of the 3D cockpit's 4x sample count
-# (_cockpit_samples). Freed when the flight's loading is done. The front ends call poll() every frame
+# then the 3D cockpit's materials at its 4x sample count (_cockpit_samples), then every material's quad at the flight's
+# sample count, one at a time; then the quads go. Each step waits for the worker threads to have taken the compiles of
+# the one before (_busy): those run at high priority, in order, and a flight started meanwhile waits behind all those
+# still queued. The materials are freed when the flight's loading is done. The front ends call poll() every frame
 # (TerrainPreload.follow). Nothing in the headless runs.
 extends RefCounted
 
@@ -18,8 +21,9 @@ extends RefCounted
 const RENDER_OPTIONS := "res://shared/terrain/render_options.gd"
 const CLOUDS := "res://shared/terrain/volumetric_clouds.gd"
 
-## In the .pck: the bundles' export bakes its materials' shaders (docs/release.md "Baked shaders").
-const PATH := "res://shared/util/flight_materials.tres"
+## In the .pck: the bundles' export bakes its materials' shaders (docs/release.md "Baked shaders"). One material per
+## file, 000.tres, 001.tres… (file(i)).
+const DIR := "res://shared/util/flight_materials"
 ## Far below the ground: no view ever has them in its frustum.
 const HIDE_AT := Vector3(0.0, -100000.0, 0.0)
 ## A quick menu frame, in seconds; the quick frames in a row before the list's load starts (2 s at 60 Hz: the first
@@ -27,20 +31,36 @@ const HIDE_AT := Vector3(0.0, -100000.0, 0.0)
 const QUICK := 0.05
 const SETTLED := 120
 const BETWEEN := 3
-## ms from the view's first frame to the first quad: the motion-vector shaders it switched on compile meanwhile on the
-## worker threads (≈ 17 s on the Iris Xe laptop, cold), so a quad's first frame finds them made.
-const COMPILED := 30000
+## A material of the 3D cockpit, drawn with MSAA 4× (_cockpit_samples).
+const MSAA_4X := "msaa_4x"
 
 enum { IDLE, LOADING, DONE }
 static var _state := IDLE
 static var _node: Node3D = null
 static var _pending: Array = []
-static var _unmade: Array = []  # the materials not made yet (all of _pending until the view comes)
+static var _unmade: Array = []  # the list's materials not made yet
 static var _quick := 0
 static var _quad: QuadMesh = null
 static var _view: SubViewport = null
-static var _view_at := 0  # ms: when the view came
-static var _cockpit_at := 0  # ms: when the 3D cockpit's sample count went in (-1: done)
+static var _four := 0  # 0 before the 3D cockpit's 4x pass (_cockpit_samples), 1 in it, 2 the flight's, -1 done
+static var _drain := -1  # a task queued after the compiles started so far (_busy)
+static var _drain_due := false  # a step done: its compiles are queued by the frame drawn after it
+static var _file := 0  # the list's file loading (LOADING)
+
+
+## The list's file `i`.
+static func file(i: int) -> String:
+	return DIR.path_join("%03d.tres" % i)
+
+
+## The list's materials, loaded at once (the recorder, the tests).
+static func materials() -> Array:
+	var a := []
+	var i := 0
+	while ResourceLoader.exists(file(i)):
+		a.append(load(file(i)))
+		i += 1
+	return a
 
 
 ## Starts the list's load on a loader thread once the menus have settled; when it is loaded, makes its materials, one
@@ -59,44 +79,64 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 	elif _node != null and _view == null:
 		_view = _make_view()
 		tree.root.add_child(_view)
-		_view_at = Time.get_ticks_msec()
 		load(CLOUDS).prepare()
-	elif (
-		_node != null and not _pending.is_empty() and _quick >= BETWEEN and Time.get_ticks_msec() - _view_at > COMPILED
-	):
-		_quick = 0
-		_add(_node, _pending.pop_front())
-	elif _node != null and _pending.is_empty() and _cockpit_at == 0:
-		_cockpit_samples()
-	elif _cockpit_at > 0 and Time.get_ticks_msec() - _cockpit_at > COMPILED:
-		load(RENDER_OPTIONS).sync_pipeline_samples()
-		_cockpit_at = -1
+		_drain_due = true
+	elif _node != null and not _busy():
+		if _four == 0:
+			_cockpit_samples()
+		elif not _pending.is_empty():
+			if _quick >= BETWEEN:
+				_quick = 0
+				_add(_node, _pending.pop_front())
+				_drain_due = true
+		elif _four == 1:  # the 3D cockpit's done: every material at the flight's sample count
+			_clear()
+			load(RENDER_OPTIONS).sync_pipeline_samples()
+			_pending = _node.get_meta("materials").duplicate()
+			_four = 2
+		elif _four == 2:
+			_clear()
+			_four = -1
 	if _state == IDLE and _quick >= SETTLED:
 		_state = DONE
-		if DisplayServer.get_name() != "headless" and ResourceLoader.exists(PATH):
-			ResourceLoader.load_threaded_request(PATH, "", true)
+		if DisplayServer.get_name() != "headless" and ResourceLoader.exists(file(0)):
+			ResourceLoader.load_threaded_request(file(0))
+			_file = 0
 			_state = LOADING
-	if _state != LOADING or ResourceLoader.load_threaded_get_status(PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	if (
+		_state != LOADING
+		or _quick == 0
+		or ResourceLoader.load_threaded_get_status(file(_file)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	):
+		return
+	var m = ResourceLoader.load_threaded_get(file(_file))
+	if m is Material:
+		_pending.append(m)
+	_file += 1
+	if ResourceLoader.exists(file(_file)):
+		ResourceLoader.load_threaded_request(file(_file))
 		return
 	_state = DONE
-	var res: Resource = ResourceLoader.load_threaded_get(PATH)
-	if res != null:
-		_pending = res.get_meta("materials", []).duplicate()
-		_unmade = _pending.duplicate()
-		_node = _instances([])
-		_node.set_meta("materials", _pending.duplicate())  # the sky's and the canvas items' too (they have no node)
-		tree.root.add_child(_node)
-		print("shader warm-up: %d materials" % _pending.size())
+	_unmade = _pending.duplicate()
+	_pending = []
+	_node = _instances([])
+	_node.set_meta("materials", _unmade.duplicate())  # the sky's and the canvas items' too (they have no node)
+	tree.root.add_child(_node)
+	print("shader warm-up: %d materials" % _unmade.size())
 
 
 ## Waits for the list's load still running (at exit: no loader task left behind, Gltf.finish_ahead says why) and ends
 ## the warm-up (a flight started before the menus settled has no warm-up after it).
 static func finish() -> void:
 	if _state == LOADING:
-		ResourceLoader.load_threaded_get(PATH)
+		ResourceLoader.load_threaded_get(file(_file))
 	_state = DONE
 	_pending.clear()
 	_unmade.clear()
+	if _drain >= 0:
+		WorkerThreadPool.wait_for_task_completion(_drain)
+		_drain = -1
+	_drain_due = false
 
 
 ## Frees the warm-up's nodes (the flight's loading is done: the flight's own materials hold the shaders now).
@@ -110,16 +150,41 @@ static func stop() -> void:
 		_view = null
 
 
+## True while the worker threads have not yet taken the compiles of the last step: a task queued after them (the
+## frame after the step, which queued them) has not run.
+static func _busy() -> bool:
+	if _drain >= 0:
+		if not WorkerThreadPool.is_task_completed(_drain):
+			return true
+		WorkerThreadPool.wait_for_task_completion(_drain)
+		_drain = -1
+	if _drain_due:
+		_drain_due = false
+		_drain = WorkerThreadPool.add_task(func(): pass, true, "shader warm-up step")
+		return true
+	return false
+
+
 ## The 3D cockpit draws with MSAA 4× whatever the flight's anti-aliasing (cockpit_origin.gd), and Godot compiles a
-## mesh's pipelines for one sample count, PIPELINE_MSAA's: when the flight's is another, the quads' pipelines compile
-## again for 4× (every surface's, in the background) for COMPILED ms, so the cockpit's first frame finds its shaders'
-## 4× variants made (in the drivers' caches: its meshes are not the quads').
+## mesh's pipelines for one sample count, PIPELINE_MSAA's: when the flight's is another, PIPELINE_MSAA goes to 4× and
+## the 3D cockpit's materials (the recorder marks them MSAA_4X) get their quads first, one at a time, so the cockpit's
+## first frame finds its shaders' 4× variants made (in the drivers' caches: its meshes are not the quads'; its frame
+## took 6–12 s cold without them, the longest of the loading). Then they go, PIPELINE_MSAA is the flight's again and
+## every material gets its quad. A change of PIPELINE_MSAA compiles every quad in the world again, so none is in then;
+## at the end the quads go too (left in, the flight's own change of the draw state compiled them all again).
 static func _cockpit_samples() -> void:
 	var ro: GDScript = load(RENDER_OPTIONS)
-	_cockpit_at = -1
+	_four = 1
+	_pending = []
 	if ro.msaa() != Viewport.MSAA_4X:
 		ProjectSettings.set_setting(ro.PIPELINE_MSAA, Viewport.MSAA_4X)
-		_cockpit_at = Time.get_ticks_msec()
+		_pending = _node.get_meta("materials").filter(func(m): return m.has_meta(MSAA_4X))
+
+
+## The quads and emitters out of the world (their materials stay, the node's meta).
+static func _clear() -> void:
+	for c in _node.get_children():
+		c.free()
 
 
 ## The view the warm-up draws: the flight's sample count (also PIPELINE_MSAA's) and TAA when the flight draws motion

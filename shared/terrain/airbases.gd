@@ -188,9 +188,11 @@ static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
 			terrain.add_child(_signs)
 			_signs_waiting = _bases[best].signs.duplicate()
 	if not _furniture_waiting.is_empty():
-		_furniture = BaseFurniture.build(_furniture_waiting, o, terrain, String(_bases[best].get("icao", "")))
-		if _furniture != null:
+		var f = BaseFurniture.build(_furniture_waiting, o, terrain, String(_bases[best].get("icao", "")), _furniture)
+		if f != null and _furniture == null:
+			_furniture = f
 			terrain.add_child(_furniture)
+		if f != null and f.has_meta(BaseFurniture.DONE):
 			_furniture_waiting = []
 	if is_instance_valid(_furniture) and not _fence_waiting.is_empty():
 		var fence := BaseFurniture.fence(_fence_waiting, o, terrain)

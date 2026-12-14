@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_veowm"]
+code = "
+shader_type spatial;
+render_mode blend_mix, unshaded, depth_draw_never, shadows_disabled;
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(MAIN_CAM_INV_VIEW_MATRIX[0], MAIN_CAM_INV_VIEW_MATRIX[1],
+		MAIN_CAM_INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+		vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	vec4 c = texture(tex, UV) * COLOR;
+#ifdef ADD
+	ALBEDO = c.rgb;
+	ALPHA = c.a * clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX));
+#else
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX), c.rgb);
+	ALPHA = c.a;
+#endif
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_veowm")

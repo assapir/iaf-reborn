@@ -1,0 +1,60 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_wqkww"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform vec3 light = vec3(1.0);
+instance uniform float k_cone = 0.0;
+instance uniform float k_wing = 0.0;
+instance uniform float seed = 0.0;
+// 1 seen from the own cockpit, inside the bell: the vapour around the jet shows all round (no axis fade).
+instance uniform float inside = 0.0;
+varying float v_up;
+varying vec3 v_axis;
+varying float v_ppm;
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+float soft(vec3 n, vec3 view, vec3 vtx) {
+	return smoothstep(0.0, 0.4, abs(dot(n, view))) * smoothstep(0.5, 4.0, length(vtx));
+}
+
+void vertex() {
+	// Wing vapour hugs the upper side of the wing: the bell flattens as the wing part takes over.
+	float w = k_wing / (k_cone + k_wing + 1e-3);
+	v_up = UV2.y;
+	// Pixels per metre at the jet: a far bell is a few pixels, where its puffs and soft outline would thin it away.
+	v_ppm = PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y / (2.0 * length(MODELVIEW_MATRIX[3].xyz));
+	VERTEX.y = mix(VERTEX.y, UV2.x + (VERTEX.y - UV2.x) * 0.3, w);
+	v_axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
+}
+void fragment() {
+	float t = UV.x;
+	float flick = texture(noise, vec2(seed + TIME * 0.9, seed * 0.37)).r;
+	// From inside, a coarser, smoother noise: the fog is close, its fine grain would read as dirt.
+	vec2 q = vec2(UV.y * mix(6.0, 3.0, inside) + seed, t * 1.2 - TIME * 3.0);
+	float n = texture(noise, q).r * mix(0.65, 0.9, inside) + texture(noise, q * 2.7).g * mix(0.35, 0.1, inside);
+	// A soft front, densest ahead of the shock, a ragged soft aft edge.
+	float shape = smoothstep(0.05, 0.75, t) * (1.0 - smoothstep(0.7 - 0.2 * n, 1.0, t));
+	// Seen along the jet's axis (from behind or ahead) the thin shell is nearly invisible: no ring, no disc.
+	float axis = mix(1.0 - smoothstep(0.3, 0.8, abs(dot(v_axis, VIEW))), 1.0, inside);
+	float cone = k_cone * (0.55 + 0.45 * step(0.0, v_up));
+	float wing = k_wing * step(0.0, v_up);
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX), light);
+	// From inside, a wider silhouette fade: the doubled shell at the outline would read as a hard glassy arc.
+	float sil = smoothstep(0.0, mix(0.4, 0.8, inside), abs(dot(NORMAL, VIEW)));
+	float edge = sil * smoothstep(0.5, 4.0, length(VERTEX));
+	float puffs = smoothstep(mix(0.25, 0.1, inside), 0.7, n + flick * 0.4);
+	// Far off (under ≈ 3 pixels a metre) an even haze with a plain outline, as dense as the puffs on average.
+	float detail = smoothstep(0.5, 3.0, v_ppm);
+	puffs = mix(0.6, puffs, detail);
+	edge = mix(1.0, edge, detail);
+	ALPHA = clamp((cone + wing) * shape * axis * edge * puffs, 0.0, 0.75);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_wqkww")
+shader_parameter/light = Vector3(1, 1, 1)

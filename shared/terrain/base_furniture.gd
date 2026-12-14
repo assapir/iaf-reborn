@@ -107,8 +107,10 @@ static var _shelter_mat: ShaderMaterial
 
 ## The base's furniture but the fence (fence()) under one node, or null while the ground under any of it is still
 ## loading. `o`: the world origin (engine metres), `terrain` answers height_at(), `base` the base's ICAO (the parked
-## jets' tail numbers).
-static func build(items: Array, o: Vector2, terrain: Node, base := "") -> Node3D:
+## jets' tail numbers). One kind a call, added to `root` (the node of the call before, null at first): the whole base
+## at once took 1.3 s of one frame on the Iris Xe laptop (docs/rendering.md §1.6); the node has the meta DONE once all
+## are in.
+static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Node3D = null) -> Node3D:
 	var placed := {}
 	for f: Dictionary in items:
 		if f.has("line"):
@@ -135,12 +137,19 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "") -> Node3D
 		if not placed.has(kind):
 			placed[kind] = []
 		placed[kind].append(Transform3D(b, Vector3(at.x, float(h), at.z)))
-	var root := Node3D.new()
-	root.name = "BaseFurniture"
+	if root == null:
+		root = Node3D.new()
+		root.name = "BaseFurniture"
+		return root
+	var built: Dictionary = root.get_meta(BUILT, {})
+	root.set_meta(BUILT, built)
 	for kind: String in placed:
+		if built.has(kind):
+			continue
+		built[kind] = true
 		if kind.begins_with("shelter "):
 			_shelters(root, kind, placed[kind])
-			continue
+			return root
 		var mesh := _mesh(kind)
 		if mesh == null:
 			continue
@@ -159,7 +168,13 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "") -> Node3D
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # in the shelters' shade
 			_tail_numbers(mmi, kind, placed[kind], o, base)
 		root.add_child(mmi)
+		return root
+	root.set_meta(DONE, true)
 	return root
+
+
+const DONE := "done"
+const BUILT := "built"  # the kinds in
 
 
 ## The fence along `line` (a furniture row's engine points), or null while the ground under any point is loading.

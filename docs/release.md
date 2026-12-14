@@ -223,7 +223,7 @@ for Modern IAF). The pipelines (a shader with its draw state) are the driver's a
 machine.
 
 The bake includes the flight's material list that the front end warms up ([rendering.md](rendering.md) §1.6 "The
-first start", `shared/util/flight_materials.tres`), so the built-in materials' shaders the flight draws are baked
+first start", `shared/util/flight_materials/`), so the built-in materials' shaders the flight draws are baked
 too (1646 bake steps for Modern IAF).
 
 The macOS presets set the minimum macOS to 14 (`application/min_macos_version_arm64`). The baker picks its Metal

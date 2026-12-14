@@ -38,6 +38,13 @@ Godot writes everything the game prints, and every error and warning, with the s
   (`loading: terrain at 2250 ms`), each sub-step with its own time (`loading:   cockpit cut 213 ms`), the end
   (`loading: done at 4199 ms`); the stores as loaded, per station (`stores: 1 AIM-9M x1, …`). Modern IAF's watchdog
   adds `hang:` lines (modern-iaf/docs/front-end.md §7).
+- **The loading's long frames** (`terrain_view.gd`, every frame over 100 ms until the first frames after the loading
+  are drawn): `loading: frame 2135 ms in scenery: script 1984 ms, draw 151 ms; pipelines draw 0, specialization 14,
+  surface 20`. "In" names the step whose work the frame did (its sub-step lines are just above). Script is the main
+  loop's time up to the frame's drawing (the build's steps, every node's process), draw is the drawing. The pipelines
+  are those Godot compiled in the frame: "draw" ones made the drawing wait, "specialization" and "surface" ones
+  compiled on its worker threads (rendering.md §1.6). A long draw with no "draw" pipelines waited for a shader or a
+  pipeline still compiling on the worker threads.
 
 **Modern IAF's log** (`shared/util/timed_log.gd`, since 2026-11-10) starts every line with the local wall-clock time,
 `HH:MM:SS.mmm`, so a stall shows as a gap. Its project turns Godot's own file log off and the sim writes the log

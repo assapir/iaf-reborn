@@ -1386,6 +1386,30 @@ func flight_addon(_host: Node) -> Node:
 	return null
 
 
+## The flight addon's script, "" for none: TerrainPreload.prefetch_flight loads it on a loader thread (load_ahead), so
+## its scripts compile there, not in a loading frame (0.3–1.4 s on the Iris Xe laptop, docs/rendering.md §1.6).
+func flight_addon_script() -> String:
+	return ""
+
+
+## Starts loading `path` on a loader thread, once; loaded() takes it.
+func load_ahead(path: String) -> void:
+	if path != "" and not _ahead.has(path):
+		ResourceLoader.load_threaded_request(path)
+		_ahead.append(path)
+
+
+## `path` loaded: load_ahead()'s load (waited for if still running), else loaded now.
+func loaded(path: String) -> Resource:
+	if _ahead.has(path):
+		_ahead.erase(path)
+		return ResourceLoader.load_threaded_get(path)
+	return load(path)
+
+
+var _ahead: Array[String] = []
+
+
 ## The enemy's skill (docs/ai.md §17): 0 low, 1 medium, 2 high; Modern IAF's is the active pilot's (sim_settings.gd).
 func enemy_skill() -> int:
 	return 1
@@ -1828,8 +1852,11 @@ func _exit_tree() -> void:
 		["res://shared/terrain/terrain_preload.gd", "finish_prepare"],
 		["res://shared/util/shader_warmup.gd", "finish"],
 		["res://shared/terrain/volumetric_clouds.gd", "finish_prepare"],
+		["res://shared/terrain/ground_roads.gd", "finish_open"],
 	]:
 		load(f[0]).call(f[1])
+	for p in _ahead:
+		ResourceLoader.load_threaded_get(p)
 	if timed_log != null:
 		timed_log.stop_watch()  # its thread joined before the quit
 		OS.remove_logger(timed_log)

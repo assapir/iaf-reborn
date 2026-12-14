@@ -60,7 +60,7 @@ const PILOT_FRAMES := ["pilot", "pilotB"]
 static var _packs := {}  # material class -> [Texture2D, mean roughness]; null = not loaded / missing
 static var _manifest = null  # material class -> its nr.bc3 path
 static var _tasks := {}  # material class -> WorkerThreadPool task id (loading)
-static var _images := {}  # material class -> [Image, mean roughness] loaded by a task, null = unreadable
+static var _images := {}  # material class -> [ImageTexture, mean roughness] made by a task, null = unreadable
 static var _images_lock := Mutex.new()  # the tasks write _images at once
 static var _shaders := {}  # cull mode -> Shader
 static var _mats := {}  # [base material's file and index, class, gear] -> ShaderMaterial (shared by every instance)
@@ -118,6 +118,11 @@ static func preload_packs() -> void:
 			)
 
 
+## Every pack's load is done (pack() then waits for none).
+static func packs_ready() -> bool:
+	return _tasks.values().all(func(t): return WorkerThreadPool.is_task_completed(t))
+
+
 ## Waits for the pack loads nobody took and drops their images. At exit (Settings, see Gltf.finish_ahead).
 static func finish_packs() -> void:
 	for t in _tasks.values():
@@ -128,8 +133,8 @@ static func finish_packs() -> void:
 	_images_lock.unlock()
 
 
-## Worker: the pack of `mat` at `path` (setup's DXT5 with its mips: R roughness, G / A normal, B brightness) and its
-## mean roughness (the 1×1 mip's).
+## Worker: the texture of `mat`'s pack at `path` (setup's DXT5 with its mips: R roughness, G / A normal, B
+## brightness) and its mean roughness (the 1×1 mip's).
 static func _load_pack(mat: String, path: String) -> void:
 	var img: Image = _ground().mips(path, Image.FORMAT_DXT5, 16)
 	var r = null
@@ -139,7 +144,7 @@ static func _load_pack(mat: String, path: String) -> void:
 			1, 1, false, Image.FORMAT_DXT5, img.get_data().slice(img.get_mipmap_offset(last))
 		)
 		one.decompress()
-		r = [img, one.get_pixel(0, 0).r]
+		r = [ImageTexture.create_from_image(img), one.get_pixel(0, 0).r]  # made here: its upload off the main thread
 	_images_lock.lock()
 	_images[mat] = r
 	_images_lock.unlock()
@@ -157,7 +162,7 @@ static func pack(mat: String) -> Array:
 		var r = _images.get(mat)
 		_images.erase(mat)
 		_images_lock.unlock()
-		_packs[mat] = [ImageTexture.create_from_image(r[0]), r[1]] if r != null else null
+		_packs[mat] = r
 	return _packs[mat] if _packs[mat] != null else []
 
 

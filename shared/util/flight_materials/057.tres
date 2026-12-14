@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/terrain/scenery_roof.gdshader" id="1_x4x6y"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_x4x6y")
+shader_parameter/far_m = 700.0
+shader_parameter/grow_m = 150.0

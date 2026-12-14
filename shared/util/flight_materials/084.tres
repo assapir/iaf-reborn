@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "material_0"
+cull_mode = 2
+roughness = 0.55
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+metadata/msaa_4x = true

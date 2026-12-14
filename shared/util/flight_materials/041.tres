@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 0.25
+emission_enabled = true
+emission_energy_multiplier = 0.0
+uv1_scale = Vector3(1.003184, 1.4855492, 1)
+texture_filter = 1
+metadata/msaa_4x = true

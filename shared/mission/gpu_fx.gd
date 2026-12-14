@@ -268,23 +268,46 @@ static var _noise_tex: Texture2D
 static var wind := Vector3.ZERO
 
 
+## The trails' and the condensation's nodes first (the loading's warm-up draws theirs at once), then the pools, a frame
+## each: each makes its shaders and its particle buffers, and on a first start the five at once took 1.3 s of the
+## flight's loading frame on the Iris Xe laptop (docs/rendering.md §1.6). All within the flight's loading, which runs
+## no effect; an effect asked before makes the rest at once (_emit).
 func _ready() -> void:
-	# Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the smoke particles.
-	_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
-	_fire = _pool(4096, FIRE_SHADER, -3.0, false)
-	_sparks = _pool(4096, SPARK_SHADER, 15.0, false)
-	var streak := SPARK_SHADER.substr(0, SPARK_SHADER.find("void fragment()")).replace("blend_add", "blend_mix")
-	_debris = _pool(2048, streak + DEBRIS_FRAGMENT, 9.8, false)
-	_embers = _pool(2048, SPARK_SHADER, 9.8, false)
-	_embers.draw_pass_1.material.set_shader_parameter("min_px", EMBER_PX)
-	_embers.draw_pass_1.material.set_shader_parameter("streak_s", EMBER_STREAK_S)
-	_embers.draw_pass_1.material.set_shader_parameter("gain", EMBER_GAIN)
-	_embers.draw_pass_1.material.set_shader_parameter("ember", true)
 	_sun = get_viewport().find_child("Sun", true, false) as DirectionalLight3D
 	vapour = preload("res://shared/mission/vapour_fx.gd").new()
 	add_child(vapour)
 	missiles = preload("res://shared/mission/missile_fx.gd").new()
 	add_child(missiles)
+	for k in POOLS:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		_make_pool(k)
+
+
+const POOLS: Array[StringName] = [&"_smoke", &"_fire", &"_sparks", &"_debris", &"_embers"]
+
+
+## Makes the pool `k` (a POOLS name) unless it is made.
+func _make_pool(k: StringName) -> void:
+	if get(k) != null:
+		return
+	match k:
+		&"_smoke":  # Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the particles
+			_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
+		&"_fire":
+			_fire = _pool(4096, FIRE_SHADER, -3.0, false)
+		&"_sparks":
+			_sparks = _pool(4096, SPARK_SHADER, 15.0, false)
+		&"_debris":
+			var streak := SPARK_SHADER.substr(0, SPARK_SHADER.find("void fragment()")).replace("blend_add", "blend_mix")
+			_debris = _pool(2048, streak + DEBRIS_FRAGMENT, 9.8, false)
+		&"_embers":
+			_embers = _pool(2048, SPARK_SHADER, 9.8, false)
+			_embers.draw_pass_1.material.set_shader_parameter("min_px", EMBER_PX)
+			_embers.draw_pass_1.material.set_shader_parameter("streak_s", EMBER_STREAK_S)
+			_embers.draw_pass_1.material.set_shader_parameter("gain", EMBER_GAIN)
+			_embers.draw_pass_1.material.set_shader_parameter("ember", true)
 
 
 ## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): a pool's particles live on the GPU in its
@@ -295,6 +318,8 @@ func move_origin(s: Vector3) -> void:
 		old.position -= s
 	for k in [&"_smoke", &"_fire", &"_sparks", &"_debris", &"_embers"]:
 		var old: GPUParticles3D = get(k)
+		if old == null:
+			continue  # not made yet (_ready)
 		var twin := old.duplicate() as GPUParticles3D
 		twin.position = Vector3.ZERO
 		add_child.call_deferred(twin)  # a move may come while the scene sets up its children (a far start)
@@ -367,6 +392,9 @@ static func noise_texture() -> Texture2D:
 
 
 func _process(delta: float) -> void:
+	if _embers == null:
+		for k in POOLS:  # a frame's process before _ready made the pools (a scene without the flight's loading)
+			_make_pool(k)
 	_now += delta
 	if not Settings.original_art():  # the embers are Modern IAF's intercepts only
 		_embers.draw_pass_1.material.set_shader_parameter("px_m", missiles.px_per_m(get_viewport()))
@@ -393,6 +421,10 @@ func _emit(
 	alpha: float,
 	stretch := 0.0
 ) -> void:
+	if pool == null:  # asked while _ready makes the pools: the rest now
+		for k in POOLS:
+			_make_pool(k)
+		pool = get("_" + key)
 	# `stretch`: drawn stretched along its way, this many widths more per m/s of its speed (the z column, VERTEX).
 	pool.emit_particle(
 		Transform3D(Basis(vel, Vector3.UP, Vector3(stretch, 0.0, 1.0)), pos),

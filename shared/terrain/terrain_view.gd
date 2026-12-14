@@ -408,6 +408,8 @@ func _ready() -> void:
 	# The flight's anti-aliasing from the first loading frame: with TAA the motion-vector shaders and pipelines compile
 	# over the loading's frames, as each thing is made, not all in the frame apply_render_options would switch it on.
 	RenderOptions.apply_aa(get_viewport())
+	RenderingServer.frame_pre_draw.connect(_frame_pre_draw)
+	RenderingServer.frame_post_draw.connect(_frame_post_draw)
 	chase.fov = 60.0
 	var args := OS.get_cmdline_user_args()
 	_choose_start(args)
@@ -433,15 +435,22 @@ func _ready() -> void:
 	# Model detail (docs/rendering.md §9): its textures (preloaded by the front end) and shaders drawn once behind the
 	# loading screen.
 	Gltf.ModelDetail.preload_packs()
+	while not Gltf.ModelDetail.packs_ready():  # a start without the front end's preload: read on worker threads
+		if not await _next_frame():
+			return
 	_lap("detail packs")
 	for cam in [camera, chase]:
 		var w = Gltf.ModelDetail.warm_up(cam)
 		if w != null:
 			_warm_up.append(w)
+			if not await _next_frame():
+				return
 		# Scenery (docs/scenery.md §3): the building and tree materials, likewise.
 		var sw = Scenery.warm_up(cam, terrain.layers)
 		if sw != null:
 			_warm_up.append(sw)
+			if not await _next_frame():
+				return
 	_lap("warm-up scenes")
 	if args.has("--external"):
 		_start_external = true
@@ -462,15 +471,26 @@ func _ready() -> void:
 	sounds = FlightSounds.create(self, player.type)
 	add_child(sounds)
 	_lap("sounds")
+	if not await _next_frame():
+		return
 	# The radio (docs/radio.md): tower, wingman commands, waypoint / eject reports.
 	radio = preload("res://shared/audio/radio.gd").new()
 	radio.host = self
 	add_child(radio)
+	_lap("radio")
+	if not await _next_frame():
+		return
 	# The project's own part of the flight (Modern IAF's training run and radio menu); none in the original game.
 	addon = Settings.flight_addon(self)
+	_lap("addon made")
 	if addon != null:
+		if not await _next_frame():
+			return
 		add_child(addon)
-	_lap("radio, addon")
+		_lap("addon")
+		if not await _next_frame():  # the addon's own frame after its start (Modern IAF's kneeboard, sim_flight.gd)
+			return
+		_lap("addon's frame")
 	_loading_step("effects")
 	if not await _next_frame():
 		return
@@ -480,6 +500,8 @@ func _ready() -> void:
 	# Explosions, debris and smoke (docs/damage.md §6) and the player's systems damage (§5).
 	apply_render_options()
 	_lap("render options")
+	if not await _next_frame():
+		return
 	# SMOKE TRAILS (pref +0x48, FUN_004da090): missile / rocket trails with the motor glow, wingtip vortices.
 	if Settings.smoke_trails:
 		trails = preload("res://shared/mission/trails.gd").new()
@@ -532,7 +554,8 @@ func _ready() -> void:
 	if not await _next_frame():
 		return
 	_lap("frame")
-	_spawn_cockpit()
+	if not await _spawn_cockpit(true):
+		return
 	_lap("jet and cockpit")
 	_loading_step("jet_weapons")
 	if not await _next_frame():
@@ -594,8 +617,61 @@ func _first_frames() -> void:
 		print("loading: %s at %d ms (%.1f s after launch)" % [what, now - _build_at, now / 1000.0])
 	if _drawn_after == FIRST_FRAMES:
 		get_tree().process_frame.disconnect(_first_frames)
+		_frames_log_end()
 		Settings.loading_step = ""
 		Settings.flight_drawn(self)
+
+
+## The loading's long frames (over LONG_FRAME_MS) logged with their split and the pipelines Godot compiled in them
+## (`loading: frame 2135 ms in scenery: script 1984 ms, draw 151 ms; pipelines draw 0, specialization 14, surface 20`):
+## the step whose work the frame did (the sub-steps' lines above it name the parts), script the main loop's work up to
+## the draw (this build's steps, every node's process), draw the rendering of the frame (a pipeline Godot compiles
+## while drawing makes it wait; specialization and surface ones compile on its worker threads). Until the first frames
+## after the loading are drawn. docs/logs.md.
+const LONG_FRAME_MS := 100
+var _pre_us := 0
+var _post_us := Time.get_ticks_usec()
+var _pipes: Array[int] = [0, 0, 0]
+var _frame_step := "start"
+
+
+func _frame_pre_draw() -> void:
+	_pre_us = Time.get_ticks_usec()
+
+
+func _frame_post_draw() -> void:
+	var now := Time.get_ticks_usec()
+	var c: Array[int] = []
+	for m in [
+		Performance.PIPELINE_COMPILATIONS_DRAW,
+		Performance.PIPELINE_COMPILATIONS_SPECIALIZATION,
+		Performance.PIPELINE_COMPILATIONS_SURFACE
+	]:
+		c.append(int(Performance.get_monitor(m)))
+	if (now - _post_us) / 1000 > LONG_FRAME_MS and _pre_us > _post_us:
+		print(
+			(
+				"loading: frame %d ms in %s: script %d ms, draw %d ms; pipelines draw %d, specialization %d, surface %d"
+				% [
+					(now - _post_us) / 1000,
+					_frame_step,
+					(_pre_us - _post_us) / 1000,
+					(now - _pre_us) / 1000,
+					c[0] - _pipes[0],
+					c[1] - _pipes[1],
+					c[2] - _pipes[2]
+				]
+			)
+		)
+	_pipes = c
+	_post_us = now
+	_frame_step = _step_name if Settings.loading_step != "first frames" else "first frames"
+
+
+func _frames_log_end() -> void:
+	if RenderingServer.frame_post_draw.is_connected(_frame_post_draw):
+		RenderingServer.frame_pre_draw.disconnect(_frame_pre_draw)
+		RenderingServer.frame_post_draw.disconnect(_frame_post_draw)
 
 
 var _lap_at := Time.get_ticks_msec()
@@ -2180,6 +2256,7 @@ func _exit_tree() -> void:
 	Settings.loading_step = ""
 	if get_tree() != null and get_tree().process_frame.is_connected(_first_frames):
 		get_tree().process_frame.disconnect(_first_frames)
+	_frames_log_end()
 	if Joystick.consumer == self:
 		Joystick.consumer = null
 	Settings.clear_runway_wind()  # the next flight picks its wind and runways again
@@ -2497,10 +2574,12 @@ func _fit_model_to_flight() -> void:
 
 
 ## The cockpit seen from inside the player's jet (_spawn_player's aircraft): the cockpit-view model, the 3D cockpit.
-func _spawn_cockpit() -> void:
+## `loading`: the flight's build, where its parts take a frame each (_next_frame); a jet switch in flight makes them
+## at once. False when the build stopped (_next_frame).
+func _spawn_cockpit(loading := false) -> bool:
 	views.yaw_max = Settings.head_yaw_max()  # the head's yaw limit (views.gd head_yaw), with or without a jet model
 	if aircraft == null:
-		return
+		return true
 	# Seen from the cockpit (FUN_004d9d70 → FUN_004da060: display slot 4 = model [8], the *_BC.X, with the crew's
 	# cockpit flag set so pilot and canopy stay hidden): same frame and Present scale as the jet model.
 	# Ours, the 3D cockpit (Extras "Cockpit": 3D): the F-16's hung in the detailed F-16's cut model, Models Original
@@ -2525,6 +2604,9 @@ func _spawn_cockpit() -> void:
 	if hd != "" and hd in [Gltf.DETAILED["f16_h.gltf"], Gltf.variant_model("f16_h.gltf")]:
 		var cut: Array = AircraftModel.detailed_cockpit(hd, three_d)
 		_lap("cockpit cut")
+		if loading and not await _next_frame():
+			cut[0].free()  # not in the tree yet
+			return false
 		own_bc = cut[0]
 		own_bc.scale = aircraft.scale
 		_own_eye = cut[1]
@@ -2554,6 +2636,10 @@ func _spawn_cockpit() -> void:
 		if cockpit_origin != null:
 			cockpit_origin.show_with(own_bc)
 		_lap("cockpit world")
+		# Ours (Night lights = Detailed): the wingtip / tail lights and the strobe on it too, at its own tips and fin top
+		# (found from its meshes before the 3D cockpit's go in: NightLights.add_lights_on reads every mesh's vertices).
+		aircraft.attach_nav_lights(own_bc)
+		_lap("nav lights")
 		if c3d_model != "":
 			cockpit_3d = Cockpit3d.new()
 			cockpit_3d.command = _press
@@ -2561,15 +2647,17 @@ func _spawn_cockpit() -> void:
 			if not cockpit_3d.setup(cockpit, cockpit_origin.camera if cockpit_origin != null else camera, player.type):
 				cockpit_3d.queue_free()
 				cockpit_3d = null
+			_lap("3D cockpit model")
+			if loading and not await _next_frame():
+				return false
 		# Ours: a cockpit-view model's canopy frame (`*_bc_frame`, the F-35I's bc.py) goes when the 3D cockpit draws its
 		# own (cockpit3d.py).
 		for frame: Node3D in own_bc.find_children("*_bc_frame", "Node3D", true, false):
 			frame.visible = cockpit_3d == null
-		# Ours (Night lights = Detailed): the wingtip / tail lights and the strobe on it too, at its own tips and fin top.
 		_lap("3D cockpit")
-		aircraft.attach_nav_lights(own_bc)
 	# The 3D cockpit's free look reaches down to its panel (views.gd pitch_min).
 	views.pitch_min = Views.HEAD_PITCH_MIN_3D if cockpit_3d != null else Views.HEAD_PITCH_MIN
+	return true
 
 
 ## The player's flight state (IafFlight.state(), about 40 µs a read) as of this frame's step, read-only: the frame's
@@ -4838,6 +4926,7 @@ func _process(delta: float) -> void:
 			and _parse_queue != null
 			and _parse_queue.is_empty()
 			and _views_warmed != 1
+			and (cockpit_3d == null or cockpit_3d.sight_ready())
 		):
 			waiting_for_ground = false
 			Engine.max_fps = _fps_before
@@ -4849,6 +4938,8 @@ func _process(delta: float) -> void:
 			if Settings.timed_log != null:
 				Settings.loading_step = "first frames"
 				get_tree().process_frame.connect(_first_frames)
+			else:
+				_frames_log_end()
 			for w in _warm_up:
 				w.queue_free()
 			_warm_up.clear()

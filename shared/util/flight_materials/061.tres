@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/terrain/clouds_composite.gdshader" id="1_67td0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_67td0")
+shader_parameter/full = Vector2(0, 0)

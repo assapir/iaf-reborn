@@ -7,9 +7,7 @@ extends "res://../tests/godot/base.gd"
 
 func run() -> void:
 	var W: GDScript = load("res://shared/util/shader_warmup.gd")
-	var res: Resource = load(W.PATH)
-	check(res != null, "the list loads")
-	var mats: Array = res.get_meta("materials", [])
+	var mats: Array = W.materials()
 	check(mats.size() > 20, "the list holds the flights' materials (%d)" % mats.size())
 	var kinds := mats.all(func(m): return m is ShaderMaterial or m is BaseMaterial3D or m is ParticleProcessMaterial)
 	check(kinds, "every entry is a shader, built-in or particle process material")

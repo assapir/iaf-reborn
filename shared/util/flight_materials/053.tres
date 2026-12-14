@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/cockpit/lens_adi.gdshader" id="1_vjt28"]
+
+[resource]
+shader = ExtResource("1_vjt28")
+shader_parameter/radius = 34.0
+shader_parameter/factor = 15.0
+shader_parameter/roll = 0.0
+shader_parameter/pitch = 0.0

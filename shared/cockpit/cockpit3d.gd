@@ -239,12 +239,10 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	cockpit.hud_clip = PackedVector2Array()
 	cockpit.hud_on_glass = _glass != null
 	_sight_room.clear()
-	if _glass != null:  # the helmet display's cockpit blanking (_sight_in_cockpit): made here, not at its first look
+	_sight_todo.clear()
+	if _glass != null:  # the helmet display's cockpit blanking (_sight_in_cockpit): made from the first frame on
 		var top: Node3D = get_parent() if get_parent() is Node3D else self
-		for mi: MeshInstance3D in top.find_children("*", "MeshInstance3D", true, false):
-			var tris := _opaque_tris(mi)
-			if tris != null:
-				_sight_room.append([mi, tris, mi.get_aabb(), BLANK_TUB_M if is_ancestor_of(mi) else BLANK_M])
+		_sight_todo = top.find_children("*", "MeshInstance3D", true, false)
 	_setup_instruments(n)
 	_setup_light(n)
 	var table := path.get_basename() + "_controls.json"
@@ -1019,6 +1017,8 @@ func release() -> void:
 func _process(delta: float) -> void:
 	if cockpit == null:
 		return
+	if not _sight_todo.is_empty():
+		_sight_more()
 	if clickable != null:
 		clickable.sync()  # the switches wired to a system show its state
 		_systems(delta)
@@ -1209,6 +1209,27 @@ const BLANK_M := 1.2
 const BLANK_TUB_M := 2.5
 ## [MeshInstance3D, TriangleMesh, AABB, reach (m)] of the opaque cockpit surfaces (_sight_in_cockpit, setup).
 var _sight_room := []
+## The meshes _sight_room is still to take, SIGHT_PER_FRAME each frame (_sight_more).
+var _sight_todo: Array = []
+## Each mesh is read back from the GPU: the frame's first read waits for the GPU to finish its frames (≈ 0.12 s while
+## the flight loads on the Iris Xe laptop), each one after about 5 ms. The F-16's cockpit at once took 0.9 s of one
+## loading frame; 24 a frame keep each under 0.25 s (docs/rendering.md §1.6).
+const SIGHT_PER_FRAME := 24
+
+
+## The helmet display's blanking has every mesh (the flight's loading waits for it).
+func sight_ready() -> bool:
+	return _sight_todo.is_empty()
+
+
+func _sight_more() -> void:
+	for i in mini(SIGHT_PER_FRAME, _sight_todo.size()):
+		var mi = _sight_todo.pop_back()
+		if not is_instance_valid(mi):
+			continue
+		var tris := _opaque_tris(mi)
+		if tris != null:
+			_sight_room.append([mi, tris, mi.get_aabb(), BLANK_TUB_M if is_ancestor_of(mi) else BLANK_M])
 
 
 ## `mi`'s opaque surfaces as one TriangleMesh (null for none): no glass, no screen (a material_override).

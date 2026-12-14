@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_0if55"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform vec3 light = vec3(1.0);
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+void fragment() {
+	float across = 1.0 - abs(UV.y * 2.0 - 1.0);
+	float n = texture(noise, vec2(UV.x * 0.12, UV.y * 0.3 + UV.x * 0.031)).g;
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX), light);
+	// Soft across; a solid core at the tip that breaks up along as it ages; faded only within a few metres of the eye
+	// (the own jet's wingtips are 5 m or more away from the cockpit).
+	float broken = mix(1.0, smoothstep(0.2, 0.7, n), smoothstep(0.02, 0.2, COLOR.r));
+	float near = smoothstep(0.5, 3.0, length(VERTEX));
+	// The cloud forms within half a metre behind the tip (no cut end).
+	ALPHA = COLOR.a * smoothstep(0.0, 0.9, across) * broken * smoothstep(0.0, 0.5, UV2.x) * near;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_0if55")
+shader_parameter/light = Vector3(1, 1, 1)

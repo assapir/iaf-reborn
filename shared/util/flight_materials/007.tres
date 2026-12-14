@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shared/terrain/terrain.gdshader" id="1_j1044"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j1044")
+shader_parameter/sea_level_raw = 20342.0
+shader_parameter/height_scale = 9.2575
+shader_parameter/units_to_metres = 1.0
+shader_parameter/h_origin = Vector2(0, 0)
+shader_parameter/h_span = 1024.0
+shader_parameter/h_texel_m = 79.4
+shader_parameter/uv_origin = Vector2(0, 0)
+shader_parameter/uv_scale = 1.0
+shader_parameter/node_m = 1271.0
+shader_parameter/skirt = 20.0
+shader_parameter/quads = 1024.0
+shader_parameter/valid_uv = Vector2(1, 1)
+shader_parameter/sea_colour = Vector3(0.035, 0.059, 0.302)
