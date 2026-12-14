@@ -1,9 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-resource_name = "metal"
-cull_mode = 2
-albedo_color = Color(0.3166636, 0.3166636, 0.3166636, 1)
-metallic = 1.0
-texture_filter = 5
-metadata/msaa_4x = true

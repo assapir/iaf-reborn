@@ -112,8 +112,13 @@ const PIPELINE_MSAA := "rendering/anti_aliasing/quality/msaa_3d"
 
 ## Sets PIPELINE_MSAA for the anti-aliasing setting: by the mission screens (terrain_preload.gd), the front end's
 ## shader warm-up (its view, and after its 3D cockpit window at 4×, shader_warmup.gd) and the flight's start
-## (apply_aa(), also from apply()), before the flight's meshes enter the scene.
-static func sync_pipeline_samples() -> void:
+## (apply_aa(), also from apply(): `force`), before the flight's meshes enter the scene. Not while the warm-up holds it
+## at 4× for the 3D cockpit (ShaderWarmup.holds_samples) but by the flight's start: a mission page opened then changed
+## it under the cockpit's quads, which made a 2.5–3 s menu frame and left the cockpit's 4× pipelines unmade for an
+## 11 s loading frame, cold (docs/rendering.md section 1.6).
+static func sync_pipeline_samples(force := false) -> void:
+	if not force and load("res://shared/util/shader_warmup.gd").holds_samples():
+		return
 	ProjectSettings.set_setting(PIPELINE_MSAA, AA.get(Settings.antialiasing, AA["msaa4"])[0])
 
 
@@ -155,7 +160,7 @@ static func motion_vectors() -> bool:
 ## runs at the start of its loading, so its first frames draw as the flight will (docs/rendering.md §1.6).
 static func apply_aa(vp: Viewport) -> void:
 	var aa: Array = AA.get(Settings.antialiasing, AA["msaa4"])
-	sync_pipeline_samples()
+	sync_pipeline_samples(true)
 	vp.msaa_3d = aa[0]
 	vp.screen_space_aa = aa[1]
 	vp.use_taa = aa[2]

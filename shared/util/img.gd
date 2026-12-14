@@ -50,6 +50,12 @@ static func load_texture(path: String, mipmaps := false) -> ImageTexture:
 	return ImageTexture.create_from_image(img) if img != null else null
 
 
+## An image file as an Image (prefetch()'s when asked for); null when the file is missing.
+static func load_image(path: String, mipmaps := false) -> Image:
+	var img := _take(path, mipmaps)
+	return img if img != null else _decode(path, mipmaps)
+
+
 ## Images decoded ahead on worker threads (prefetch): "path|mipmaps" -> task id, then -> the Image. load_texture()
 ## takes each as often as it was asked for (the flight's loading screen and cockpit art, decoded while the mission
 ## screens are open; the F-35I's cockpit and the scene's default F-16 cockpit share the MFD and RWR art).

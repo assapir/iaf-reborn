@@ -931,18 +931,54 @@ the first pass: "before" is main of 2026-12-14 (the first pass), "after" this pa
 Cold, the warm-up takes 88 s (heavy) and 27 s (defaults) in the menus; Fly after it ends: loading 16.2 s and 14.6 s,
 longest frame 3.5 s and 3.2 s.
 
-Open, frames over 0.25 s left on the laptop (all behind the loading screen):
+**The loading's frames, third pass** (2026-12-14). Measured as the player starts a flight: the probe follows the
+mission page (`TerrainPreload.follow` from 5 s, as the front end does), then Fly at 70 s through `Fly.prepare` and
+`TerrainPreload.fly`. The passes above started the flight scene straight away, so they missed three things of this path:
 
-- the first frame after the build (every node's first process and draw): 0.8–1.4 s of scripts, and cold 1.9–2.5 s
-  of drawing, waiting for pipelines Godot compiles on its worker threads for what that frame first draws (the
-  cockpit layer, the jet: their meshes' vertex formats are not the quads', so the warm-up does not make them);
-- the airbase's parked jets (one furniture kind): 1.2–1.6 s, their merged mesh built from the jet's model, read back
-  from the GPU vertex by vertex in GDScript (`base_furniture.gd _jet`);
-- the 3D cockpit's model (`Cockpit3d.setup`: the model, its materials, its clickable controls): 0.6–1.0 s;
-- the scene's first frame 0.45–0.8 s, the jet 0.3–0.6 s, the cockpit cut 0.3–0.4 s, frames of the ground's wait
-  0.5–0.9 s (the jet's first parts update and contrail);
-- in the menus with TAA, one frame of 0.3 s cold (inferred: the warm-up view's first frame, which switches on the
-  motion-vector shaders).
+- **The 3D cockpit's sample count.** The mission page's prefetch (`prefetch_flight`) set `PIPELINE_MSAA` back to the
+  flight's while the warm-up drew the 3D cockpit's materials at 4×: their 4× pipelines were never made, and the
+  cockpit's first frame compiled 29 of them while drawing, 10.4–11.5 s cold. `RenderOptions.sync_pipeline_samples`
+  now leaves `PIPELINE_MSAA` alone while the warm-up holds it (`ShaderWarmup.holds_samples`); the flight's own start
+  (`apply_aa`) still sets it. That frame: 0.08 s cold, Fly after the warm-up's end.
+- **The material list.** The recorder now prepares a Modern IAF mission as the front end does (`Fly.prepare`: the
+  mission's jet, loads, hour). Its key no longer counts a saved material's metadata (a copy read back from the list
+  with `msaa_4x` was taken for a new material): the list held 14 duplicates and is 77 materials now, the same shaders.
+- **Work moved out of single frames:**
+  - the parked jets' merged mesh: made on a worker thread from the glTF file's own data (`BaseFurniture._jet_surface`,
+    no scene, no GPU read), started when the mission page aims the preload (`Airbases.make_ahead`); the build adds
+    them once made. 1.2–1.6 s → 13 ms. The simplified copy is the importer's LOD nearest above 6,000 triangles (the
+    F-16I's: 7,300); seen from 20 m, the picture differs from the scene-made mesh's in 0.03 % of its pixels;
+  - the 3D cockpit's clickable controls: their hit areas 32 a frame (`Cockpit3d.setup_more`, each reads its mesh
+    back from the GPU; all 169 in one frame took 0.35 s); its baked light's image decoded ahead by the mission page;
+  - the jet's, the cockpit model's and the vapour's light spots (`NightLights.light_spots`): read from the model's
+    parse in memory (`Gltf.surface_arrays`, no GPU read), once per model node (the vapour walked the same vertices
+    again); the cockpit cut likewise;
+  - the nearest base's first update (its mask, 3159 × 4004 at Ramon, decoded ahead by the mission page; its signs)
+    and the roads' in a build frame of their own; the navigation lights a frame before the 3D cockpit's model; the
+    loading screen's first frame before the start is chosen.
+
+Iris Xe laptop, mission 3112, the mission page from 5 s, Fly at 70 s; "before" is main of 2026-12-14 (the second pass)
+on the same probe:
+
+| | heavy, before | heavy, after | defaults, before | defaults, after |
+|---|---|---|---|---|
+| worst menu frame, cold | 2.19 s | 2.59 s | 0.57 s | 0.33 s |
+| worst menu frame, warm | 1.18 s | 1.66 s | 0.47 s | 0.21 s |
+| loading to flying, cold | 23.2 s | 27.3 s | 11.3 s | 9.0 s |
+| longest loading frame, cold | 10.9 s | 4.5 s | 3.3 s | 2.5 s |
+| loading to flying, warm | 6.8 s | 6.2 s | 7.5 s | 5.6 s |
+| longest loading frame, warm | 1.59 s | 0.39 s | 1.53 s | 0.33 s |
+
+Open, frames over 0.25 s left on the laptop:
+
+- heavy, cold, Fly before the warm-up's end (it needs 85–105 s cold with these settings): 2.5–4.5 s frames drawing,
+  waiting for the pipelines Godot compiles on its worker threads for what each frame first draws; Fly after the
+  warm-up's end: loading 14.0 s, those frames 0.6–1.5 s, one of 4.2 s (the first frame after the build);
+- heavy, one menu frame of 1.2–2.6 s, the same before this pass: no script of ours runs in it (the time falls between
+  the scene's process and the draw); inferred, not measured: the mission page's models and images made on worker
+  threads (their textures and meshes) reaching the renderer together;
+- the first frame after the build, 0.3–0.5 s warm (every node's first process); the models step, 0.25–0.4 s a frame
+  (`Gltf.model` of each model parsed ahead: a texture the worker could not mipmap is read back and mipmapped there).
 
 Tried 2026-12-14 and dropped:
 
@@ -953,6 +989,9 @@ Tried 2026-12-14 and dropped:
 - each material made eight quads ahead of its quad: the same;
 - the quads before the view and the view 20 s later: the view's first frame waited for every quad's shader and
   pipelines at once, 10.7 s.
+- each material drawn on a tiny mesh of every vertex format the flight draws it with (the recorder listed them), in
+  place of the quad (third pass): the cockpit's 11 s frame stayed (its cause was the sample count, above), and the
+  warm-up took 84–103 s cold, heavy, against 67 s, so a Fly at 70 s met more of its compiles (loading 41.7 s).
 
 ### 1.7 Temporal upscaler (Anti-aliasing FSR 2)
 

@@ -12,6 +12,7 @@
 extends RefCounted
 
 ## The original's point: one pixel of a 640×480 screen, scaled to the viewport's height.
+const Gltf := preload("res://shared/util/gltf.gd")
 const ORIGINAL_ROWS := 480.0
 
 ## The glow of a light point (Detailed). size_m: the glow's diameter in metres; the point keeps at least min_px and at
@@ -278,7 +279,7 @@ static func to_points(node: Node3D, material: Material) -> void:
 			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
 			var col := mat.albedo_color if mat != null else Color.WHITE
 			col.a = 1.0  # every way (an alpha below 1 marks a one-way fixture in the glow)
-			var v: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			var v: PackedVector3Array = Gltf.surface_arrays(mi.mesh, s)[Mesh.ARRAY_VERTEX]
 			verts.append_array(v)
 			for i in v.size():
 				cols.append(col)
@@ -405,7 +406,7 @@ static var _spots := {}
 static func add_nav_lights(model: Node3D) -> Node3D:
 	# Cached per file drawn: the Detailed model or the Sufa replaces the original's under the same descriptor.
 	var f := str(model.desc.get("model", model.name))
-	var hd: String = preload("res://shared/util/gltf.gd").detailed(f)
+	var hd: String = Gltf.detailed(f)
 	return add_lights_on(model.root_frame, hd if hd != "" else f, model.desc.get("end_wing"))
 
 
@@ -413,7 +414,7 @@ static func add_nav_lights(model: Node3D) -> Node3D:
 ## `ew` ({left, right} or null).
 static func add_lights_on(frame: Node3D, key: String, ew) -> Node3D:
 	if not _spots.has(key):
-		_spots[key] = _light_spots(frame)
+		_spots[key] = light_spots(frame)
 	var s: Array = _spots[key].duplicate()
 	if s.is_empty():
 		return null
@@ -487,7 +488,7 @@ const PANEL_LIGHTS := {
 ## and "tips" (the wingtips' red and green as formation lights) and "land_at" (the landing light's spot, `frame`'s).
 static func add_panel_lights(frame: Node3D, key: String) -> Dictionary:
 	if not _spots.has(key):
-		_spots[key] = _light_spots(frame)
+		_spots[key] = light_spots(frame)
 	if _spots[key].is_empty():
 		return {}
 	var s: Array = _spots[key]
@@ -553,9 +554,20 @@ static func _skin(frame: Node3D) -> PackedVector3Array:
 			continue
 		var t := _rel(frame, mi)
 		for i in mi.mesh.get_surface_count():
-			for v: Vector3 in mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-				verts.append(t * v)
+			verts.append_array(t * (Gltf.surface_arrays(mi.mesh, i)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 	return verts
+
+
+## _light_spots() of `frame`, once per frame node (the night lights' and the vapour's, vapour_fx.gd: on the Iris Xe
+## laptop each walk of the detailed jet's vertices took 0.1–0.2 s of a loading frame).
+static func light_spots(frame: Node3D) -> Array:
+	var id := frame.get_instance_id()
+	if not _frame_spots.has(id):
+		_frame_spots[id] = _light_spots(frame)
+	return _frame_spots[id]
+
+
+static var _frame_spots := {}  # frame node's instance id -> its _light_spots()
 
 
 ## [left tip, right tip, tail, fin top] in `frame`'s space ([] without meshes). +X right, +Y up, +Z aft (the glTF).
@@ -583,10 +595,10 @@ static func _light_spots(frame: Node3D) -> Array:
 		var t := _rel(frame, mi)
 		var body := not (str(mi.name) == "Hook" or str(mi.name).begins_with("Ldg"))
 		for i in mi.mesh.get_surface_count():
-			for v: Vector3 in mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-				verts.append(t * v)
-				if body:
-					tail_verts.append(t * v)
+			var v: PackedVector3Array = t * (Gltf.surface_arrays(mi.mesh, i)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			verts.append_array(v)
+			if body:
+				tail_verts.append_array(v)
 	if verts.is_empty():
 		return []
 	var lo := verts[0]

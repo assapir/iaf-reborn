@@ -84,7 +84,7 @@ var _light: ShaderMaterial
 
 
 ## The controls of `table` and of the model's own `generic` (<model>.json `controls`) found in `model`; a table row
-## laid over the model's record of the same node.
+## laid over the model's record of the same node. Their hit areas follow over calls of shapes_more().
 func setup(model: Node3D, table: Dictionary, generic := {}) -> void:
 	var all := generic.duplicate()
 	for name in table:
@@ -101,15 +101,25 @@ func setup(model: Node3D, table: Dictionary, generic := {}) -> void:
 		var mi := model.find_child(name, true, false) as MeshInstance3D
 		if mi != null:
 			_controls.append([mi, r])
-			var faces := mi.mesh.get_faces()
-			var xf := Transform3D.IDENTITY.scaled(Vector3.ONE * MM)
-			for i in faces.size():
-				faces[i] = xf * faces[i]
-			_shapes[mi] = TriangleMesh.new()
-			_shapes[mi].create_from_faces(faces)
 	_light = ShaderMaterial.new()
 	_light.shader = Shader.new()
 	_light.shader.code = RIM
+
+
+## Makes the hit areas of up to `count` more controls; true once all are made. Each reads its mesh back from the GPU:
+## all 169 of the F-16's at once took 0.35 s of a loading frame on the Iris Xe laptop (docs/rendering.md section 1.6).
+func shapes_more(count: int) -> bool:
+	while count > 0 and _shapes.size() < _controls.size():
+		var mi: MeshInstance3D = _controls[_shapes.size()][0]
+		var faces := mi.mesh.get_faces()
+		var xf := Transform3D.IDENTITY.scaled(Vector3.ONE * MM)
+		for i in faces.size():
+			faces[i] = xf * faces[i]
+		var shape := TriangleMesh.new()
+		shape.create_from_faces(faces)
+		_shapes[mi] = shape
+		count -= 1
+	return _shapes.size() >= _controls.size()
 
 
 ## The pointer's moves, before the GUI: a control under it lights, a drag turns the held one. (The flight's full-view

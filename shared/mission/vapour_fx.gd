@@ -387,7 +387,7 @@ static func model_file(model: Node3D) -> String:
 ## night_lights.gd), the nose and length from the meshes' bounds. A cockpit model (cut at the eye `eye_z`) takes its
 ## length from the eye to its tail, the eye at `eye_frac` of the jet model's.
 static func _geometry(frame: Node3D, lex: Array, eye_frac := -1.0, eye_z := 0.0) -> Array:
-	var s: Array = NightLights._light_spots(frame)
+	var s: Array = NightLights.light_spots(frame)
 	var box := AABB()
 	# The frame itself counts: a model's root is often its main mesh (the F-15's fuselage and wings).
 	var meshes: Array = frame.find_children("*", "MeshInstance3D", true, false)

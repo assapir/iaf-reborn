@@ -1,9 +1,42 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_xqi8i"]
+code = "
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform float now;
+uniform float life;
+uniform vec3 wind = vec3(0.0);
+
+mat3 rot(vec3 a) {
+	vec3 c = cos(a);
+	vec3 s = sin(a);
+	mat3 rx = mat3(vec3(1, 0, 0), vec3(0, c.x, s.x), vec3(0, -s.x, c.x));
+	mat3 ry = mat3(vec3(c.y, 0, -s.y), vec3(0, 1, 0), vec3(s.y, 0, c.y));
+	mat3 rz = mat3(vec3(c.z, s.z, 0), vec3(-s.z, c.z, 0), vec3(0, 0, 1));
+	return rz * ry * rx;
+}
+
+void vertex() {
+	// INSTANCE_CUSTOM: velocity (m/s), start time; COLOR.rgb: spin (rad/s), COLOR.a: phase.
+	float t = now - INSTANCE_CUSTOM.w;
+	if (t < 0.0 || t > life) {
+		VERTEX = vec3(0.0);
+	} else {
+		VERTEX = rot(COLOR.rgb * t + COLOR.a * vec3(1.0, 2.0, 3.0)) * VERTEX
+			+ (INSTANCE_CUSTOM.xyz + wind) * t - vec3(0.0, 15.0 * t * t, 0.0);
+	}
+}
+
+void fragment() {
+	ALBEDO = texture(tex, UV).rgb * (220.0 / 255.0);
+}
+"
 
 [resource]
-transparency = 2
-alpha_scissor_threshold = 0.5
-alpha_antialiasing_mode = 0
-shading_mode = 0
-albedo_color = Color(0.62, 0.62, 0.62, 1)
-metadata/msaa_4x = true
+render_priority = 0
+shader = SubResource("Shader_xqi8i")
+shader_parameter/now = 0.0
+shader_parameter/life = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)

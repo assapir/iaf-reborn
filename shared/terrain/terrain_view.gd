@@ -410,6 +410,14 @@ func _ready() -> void:
 	RenderOptions.apply_aa(get_viewport())
 	RenderingServer.frame_pre_draw.connect(_frame_pre_draw)
 	RenderingServer.frame_post_draw.connect(_frame_post_draw)
+	# The loading screen's first frame before the start is chosen (with the scene's change, the start's choice and the
+	# ground's hand-over made one frame of 0.3–0.65 s on the Iris Xe laptop): nothing of the scene runs meanwhile.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	terrain.process_mode = Node.PROCESS_MODE_DISABLED
+	_loading.process_mode = Node.PROCESS_MODE_ALWAYS
+	$CockpitLayer.visible = false
+	if not await _next_frame(true):
+		return
 	chase.fov = 60.0
 	var args := OS.get_cmdline_user_args()
 	_choose_start(args)
@@ -429,7 +437,7 @@ func _ready() -> void:
 	# (~0.85 s in one otherwise). Meanwhile only the terrain and the loading screen run (_hold).
 	_hold(true)
 	_loading_step("scenery")
-	if not await _next_frame(true):
+	if not await _next_frame():
 		return
 	_lap("frame")
 	# Model detail (docs/rendering.md §9): its textures (preloaded by the front end) and shaders drawn once behind the
@@ -569,6 +577,17 @@ func _ready() -> void:
 	print("stores: %s" % ", ".join(st.keys().map(func(i): return "%d %s x%d" % [i, st[i].w.name, st[i].count])))
 	if flight != null and aircraft != null:
 		_fit_model_to_flight()
+	if not await _next_frame():
+		return
+	_lap("frame")
+	# The nearest base's and the roads' first update (its mask, its signs; _process's from the next frame on), a frame
+	# before the first frame that runs every node (they took 0.2–0.7 s of it on the Iris Xe laptop).
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		var cam_at := to_local(cam.global_position) + origin_shift
+		Airbases.update_view(cam_at, terrain)
+		GroundRoads.update_view(cam_at, terrain)
+	_lap("bases")
 	if not await _next_frame():
 		return
 	_lap("frame")
@@ -2640,6 +2659,8 @@ func _spawn_cockpit(loading := false) -> bool:
 		# (found from its meshes before the 3D cockpit's go in: NightLights.add_lights_on reads every mesh's vertices).
 		aircraft.attach_nav_lights(own_bc)
 		_lap("nav lights")
+		if loading and not await _next_frame():
+			return false
 		if c3d_model != "":
 			cockpit_3d = Cockpit3d.new()
 			cockpit_3d.command = _press
@@ -2650,6 +2671,10 @@ func _spawn_cockpit(loading := false) -> bool:
 			_lap("3D cockpit model")
 			if loading and not await _next_frame():
 				return false
+			while cockpit_3d != null and not cockpit_3d.setup_more():  # its controls a part a loading frame
+				if loading and not await _next_frame():
+					return false
+			_lap("3D cockpit controls")
 		# Ours: a cockpit-view model's canopy frame (`*_bc_frame`, the F-35I's bc.py) goes when the 3D cockpit draws its
 		# own (cockpit3d.py).
 		for frame: Node3D in own_bc.find_children("*_bc_frame", "Node3D", true, false):

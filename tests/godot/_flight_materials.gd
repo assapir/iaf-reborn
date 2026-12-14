@@ -1,10 +1,10 @@
 # Dev helper (not run by tools/test.sh; needs a real renderer): records the materials a flight draws into
 # shared/util/flight_materials/ (a file per material), the list the front end warms up (docs/rendering.md §1.6
 # "The first start"). Flies mission FM_MISSION (a number or a Modern IAF mission's name; default: Modern IAF 2012,
-# Jane's IAF reborn 311) to its tenth frame, collects every distinct shader of the scene (meshes, multimeshes,
-# particles, the sky, the canvas items) and of the loading's warm-up scenes as a material without its textures, and
-# merges them into the list (FM_RESET=1 starts it anew). Run it for each project after a
-# change that adds or changes a flight's shader or material, in each project:
+# Jane's IAF reborn 311; Modern IAF's prepared as its front end does) to its tenth frame, collects every distinct
+# shader of the scene (meshes, multimeshes, particles, the sky, the canvas items) and of the loading's warm-up scenes as
+# a material without its textures, and merges them into the list (FM_RESET=1 starts it anew). Run it for each project
+# after a change that adds or changes a flight's shader or material, in each project:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 FM_RESET=1 -- --log-file /tmp/fm.log --path modern-iaf \
 #     -s ../tests/godot/_flight_materials.gd
 # FM_PREFS="sky=atmospheric,water=true,…": settings fields set first (as _preload_bench.gd's PB_PREFS).
@@ -25,6 +25,11 @@ func run() -> void:
 		settings().set(
 			p[0], p[1] == "true" if p[1] in ["true", "false"] else int(p[1]) if p[1].is_valid_int() else p[1]
 		)
+	# As the front end starts it (Modern IAF's Fly.prepare: the mission's jet, loads, hour and date), so the list holds
+	# what the flight the player starts draws.
+	if modern:
+		await require_data()
+		load("res://flight/fly.gd").prepare(id)
 	var tv: Node = await start_mission(id)
 	if tv == null:
 		return
@@ -45,16 +50,23 @@ func run() -> void:
 	if OS.get_environment("FM_RESET") != "1":
 		list = ShaderWarmup.materials()
 	var keys := {}
-	for m in list:
-		keys[_key(m)] = m
+	var kept: Array = []
+	for m in list:  # once each (a list saved with the same material twice keeps the first, with both's marks)
+		var k := _key(m)
+		if keys.has(k):
+			_merge(keys[k], m)
+			continue
+		keys[k] = m
+		kept.append(m)
+	list = kept
 	var added := 0
 	for k in found:
 		if not keys.has(k):
 			list.append(found[k])
 			keys[k] = found[k]
 			added += 1
-		elif found[k].has_meta(ShaderWarmup.MSAA_4X):
-			keys[k].set_meta(ShaderWarmup.MSAA_4X, true)
+		else:
+			_merge(keys[k], found[k])
 	for m in list:  # Model detail's key holds the model's absolute path: a key of this machine only, not saved
 		if m.has_meta("model_key"):
 			m.remove_meta("model_key")
@@ -104,6 +116,12 @@ func _collect(n: Node, found: Dictionary, msaa := false) -> void:
 		_collect(c, found, msaa)
 
 
+## Material `from`'s mark (MSAA_4X) added to `to`'s.
+static func _merge(to: Material, from: Material) -> void:
+	if from.has_meta(ShaderWarmup.MSAA_4X):
+		to.set_meta(ShaderWarmup.MSAA_4X, true)
+
+
 ## What makes the material's shader: a ShaderMaterial's code as the renderer compiles it; a built-in material's
 ## switches (its bool and int properties: flags, features, modes), which Godot builds its shader from (its colours,
 ## numbers and textures are the shader's parameters).
@@ -112,7 +130,8 @@ func _key(m: Material) -> String:
 		return RenderingServer.shader_get_code(m.shader.get_rid()).sha256_text()
 	var k := m.get_class()
 	for p in m.get_property_list():
-		if p.usage & PROPERTY_USAGE_STORAGE and p.type in [TYPE_BOOL, TYPE_INT]:
+		# Not its metadata (a saved copy's MSAA_4X: the same material read back from the list kept its own key).
+		if p.usage & PROPERTY_USAGE_STORAGE and p.type in [TYPE_BOOL, TYPE_INT] and not p.name.begins_with("metadata/"):
 			k += "|%s=%s" % [p.name, m.get(p.name)]
 	return k.sha256_text()
 

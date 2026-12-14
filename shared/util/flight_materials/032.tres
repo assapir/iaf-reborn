@@ -1,56 +1,7 @@
-[gd_resource type="ShaderMaterial" format=3]
-
-[sub_resource type="Shader" id="Shader_4a6rj"]
-code = "
-shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
-uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform vec3 light = vec3(1.0);
-uniform float min_px = 2.0;
-instance uniform float k_lex = 0.0;
-instance uniform float seed = 0.0;
-varying vec3 v_axis;
-varying float v_px;
-
-#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
-float soft(vec3 n, vec3 view, vec3 vtx) {
-	return smoothstep(0.0, 0.4, abs(dot(n, view))) * smoothstep(0.5, 4.0, length(vtx));
-}
-
-void vertex() {
-	v_axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
-	// At least min_px across on screen, so a far jet keeps its wisp (as the missile trails): the arc widens around
-	// the core.
-	vec3 core = (MODELVIEW_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
-	float px = 2.0 * length(core) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	float w = 2.0 * CUSTOM0.w * length(MODEL_MATRIX[0].xyz);
-	float k = max(1.0, min_px * px / max(w, 1e-4));
-	v_px = w * k / px;
-	VERTEX = CUSTOM0.xyz + (VERTEX - CUSTOM0.xyz) * k;
-}
-void fragment() {
-	float u = UV.x;
-	float v = UV.y;
-	// Streaks along the flow: fine across, long along, scrolling aft; they fray out over the wing.
-	float n = texture(noise, vec2(v * 6.0 + seed, u * 1.1 - TIME * 3.0)).r * 0.55
-		+ texture(noise, vec2(v * 17.0 + seed * 3.0, u * 2.3 - TIME * 5.0)).g * 0.45;
-	// A sheet a few pixels across: an even haze (the streaks would flicker), denser than their average.
-	float detail = smoothstep(3.0, 12.0, v_px);
-	float streaks = mix(0.75, smoothstep(0.3, 0.75, n), detail);
-	// Fading in from the start, thinning to nothing at the sheet's edges, ragged where it streams off.
-	float across = pow(sin(3.14159 * v), 2.0);
-	float shape = smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.45 + 0.35 * n * detail, 1.0, u)) * across;
-	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX), light);
-	// Seen along the vortex (from the cockpit looking back) the thin sheet is all edge-on, yet the eye looks
-	// down the length of the cloud: no silhouette fade then, nor for a far sheet.
-	float along = max(smoothstep(0.5, 0.9, abs(dot(v_axis, VIEW))), 1.0 - detail);
-	float edge = mix(soft(NORMAL, VIEW, VERTEX), smoothstep(0.5, 4.0, length(VERTEX)), along);
-	ALPHA = clamp(k_lex * shape * edge * streaks * 0.5, 0.0, 0.4);
-}
-"
+[gd_resource type="StandardMaterial3D" format=3]
 
 [resource]
-render_priority = 0
-shader = SubResource("Shader_4a6rj")
-shader_parameter/light = Vector3(1, 1, 1)
-shader_parameter/min_px = 2.0
+albedo_color = Color(0.07, 0.074, 0.078, 1)
+metallic_specular = 0.2
+roughness = 0.85
+metadata/msaa_4x = true

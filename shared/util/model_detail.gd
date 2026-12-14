@@ -208,19 +208,25 @@ static func _under(n: Node, root: Node, frames: Array) -> bool:
 	return false
 
 
+## Whether `bm` keeps its own look in every class: blended glass, unshaded or glowing, point-sampled (OBJECT DETAIL 1).
+static func keeps_look(bm: BaseMaterial3D) -> bool:
+	var t := bm.transparency
+	if t != BaseMaterial3D.TRANSPARENCY_DISABLED and t != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+		return true
+	return (
+		bm.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		or bm.emission_enabled
+		or bm.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	)
+
+
 ## The shared detail material standing in for `base` in class `cls` (gear: with tyres), or null when `base` keeps its
 ## own look (blended glass, unshaded or glowing, point-sampled at OBJECT DETAIL 1).
 static func detail_material(base: Material, cls: String, gear := false) -> ShaderMaterial:
 	var bm := base as BaseMaterial3D
-	if bm == null or not LOOKS.has(cls):
+	if bm == null or not LOOKS.has(cls) or keeps_look(bm):
 		return null
 	var t := bm.transparency
-	if t != BaseMaterial3D.TRANSPARENCY_DISABLED and t != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-		return null
-	if bm.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL or bm.emission_enabled:
-		return null
-	if bm.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST:
-		return null
 	# Every parse of a model makes its own materials (AircraftModel opens the glTF per jet): shared by the file's own
 	# material instead, so every jet of a type draws with one material per surface.
 	var key := [bm.get_meta("model_key", bm), cls, gear]

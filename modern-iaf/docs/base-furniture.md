@@ -173,7 +173,8 @@ lamps glow):
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
 - the ramp vehicles: a yellow power-unit trailer, an olive fuel truck, a red extinguisher trolley, a yellow tug;
 - a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`, else its detailed model, else `<id>.gltf` in its folder) standing on its gear, each with its own tail number (docs/aircraft-models.md §1.6), every surface merged
-  into one in its material's colour (the texture's average), simplified to about 6,000 triangles, no shadow (§6).
+  into one in its material's colour (the texture's average), simplified to about 6,000 triangles, no shadow (§6); made
+  on a worker thread from the model file's data when the mission page aims the preload (docs/rendering.md §1.6).
 
 One MultiMesh per kind, and the shelters two per footprint size (the shell; the inside): the whole base is a few dozen
 draw calls (Ramon has 11 shelter sizes, Ramat David 13). The buildings show out to 15 km, the jets and

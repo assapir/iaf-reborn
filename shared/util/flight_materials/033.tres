@@ -1,69 +1,74 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="StandardMaterial3D" format=3]
 
-[sub_resource type="Shader" id="Shader_tssrj"]
-code = "
+[sub_resource type="Shader" id="Shader_03gme"]
+code = "// The 3D cockpit's baked light and relief (cockpit3d.gd _setup_baked_light): each opaque part drawn again over
+// itself, the framebuffer multiplied by
+//   - the ambient occlusion baked on its UV2 (tools/f16d/cockpit3d.py bake_light), `strength` of it;
+//   - the relief of its texture sheet: the sheet's brightness taken as height (the white labels and screw heads stand
+//     up, the dark seams sink), lit from above and behind the pilot (the canopy), up to `relief` brighter or darker.
+// cull_disabled becomes the part's own cull mode; `clip` keeps an alpha-scissored part's cut-outs.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-uniform bool halo = false;
-uniform float min_px = 12.0;
-#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
-varying vec2 v_uv;
-varying float v_dist;
-varying float v_end_on;
-varying float v_gain;
+render_mode blend_mul, unshaded, fog_disabled, depth_draw_never, cull_disabled;
+
+uniform sampler2D light : hint_default_white, filter_linear_mipmap;
+uniform sampler2D sheet : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform bool clip = false;
+uniform float strength = 0.85;
+uniform float relief = 0.0;
+
+varying vec3 sky;  // the light's direction, view space
+
 void vertex() {
-	vec3 c = MODEL_MATRIX[3].xyz;
-	vec3 ax = MODEL_MATRIX[2].xyz;
-	float len = length(ax);
-	vec3 a = ax / max(len, 1e-4);
-	float wid = length(MODEL_MATRIX[0].xyz);
-	vec3 to_cam = INV_VIEW_MATRIX[3].xyz - c;
-	float d = length(to_cam);
-	v_dist = d;
-	// Looking into the nozzle (from behind the missile) the plume is short and the glow strongest.
-	v_end_on = max(dot(-a, to_cam / max(d, 1e-3)), 0.0);
-	float flick = 0.88 + 0.12 * sin(TIME * 63.0 + c.x * 0.7) * sin(TIME * 41.0 + c.z * 0.9);
-	v_uv = UV;
-	vec3 p;
-	if (halo) {
-		// At least min_px wide on screen: a far motor is still a bright point.
-		float px = 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-		// Up close (within ≈ 15 m) a quarter of its size: a chase camera sees a bright nozzle, not a white blob.
-		float w = wid * mix(0.25, 1.0, smoothstep(15.0, 150.0, d));
-		float size = max(w, min_px * px);
-		v_gain = flick * clamp(w / size, 0.35, 1.0);
-		p = c + (INV_VIEW_MATRIX[0].xyz * (UV.x - 0.5) + INV_VIEW_MATRIX[1].xyz * (0.5 - UV.y)) * size;
-	} else {
-		vec3 side = cross(a, to_cam);
-		side = length(side) > 1e-4 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
-		v_gain = flick;
-		p = c + a * (UV.y * 1.15 - 0.15) * len * flick + side * (UV.x - 0.5) * wid;
-	}
-	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0));
+	sky = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.5, 0.0)).xyz);  // up and aft (the model's +z)
 }
+
+float height(vec2 uv) {
+	return dot(texture(sheet, uv).rgb, vec3(0.3, 0.59, 0.11));
+}
+
 void fragment() {
-	vec3 col;
-	if (halo) {
-		float r2 = dot(v_uv - 0.5, v_uv - 0.5) * 4.0;
-		float g = exp(-r2 * 70.0) * 5.0 + exp(-r2 * 14.0) * 1.1 + exp(-r2 * 4.0) * 0.25;
-		col = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.9, 0.75), exp(-r2 * 30.0)) * g * v_gain * (0.6 + 0.6 * v_end_on);
-	} else {
-		float x = (v_uv.x - 0.5) * 2.0;
-		float t = clamp((v_uv.y * 1.15 - 0.15), 0.0, 1.0);
-		// A teardrop: widest a little behind the nozzle, closing to a point at the tip.
-		float r = 0.55 * sqrt(1.0 - t) * (0.6 + 0.4 * smoothstep(0.0, 0.12, t)) + 0.02;
-		float core = exp(-x * x / (r * r)) * smoothstep(1.0, 0.55, t) * smoothstep(-0.15, 0.0, v_uv.y * 1.15 - 0.15);
-		vec3 hot = vec3(1.0, 0.93, 0.8) * 7.0;
-		vec3 tip = vec3(1.0, 0.42, 0.08) * 2.2;
-		col = mix(hot, tip, smoothstep(0.08, 0.75, t)) * core * v_gain * (1.0 - 0.6 * v_end_on);
+	if (clip && texture(sheet, UV).a < 0.5) {
+		discard;
 	}
-	ALBEDO = col * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
-	ALPHA = 1.0;
+	float k = mix(1.0, texture(light, UV2).r, strength);
+	if (relief > 0.0) {
+		// The sheet's u and v directions on the surface (view space), from the screen derivatives.
+		vec3 dp1 = dFdx(VERTEX);
+		vec3 dp2 = dFdy(VERTEX);
+		vec2 duv1 = dFdx(UV);
+		vec2 duv2 = dFdy(UV);
+		vec3 n = normalize(NORMAL);
+		vec3 t = cross(dp2, n) * duv1.x + cross(n, dp1) * duv2.x;
+		vec3 b = cross(dp2, n) * duv1.y + cross(n, dp1) * duv2.y;
+		float m = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+		// One screen pixel's step on the sheet (at least a texel): the relief at the size it is drawn.
+		vec2 texel = max(1.0 / vec2(textureSize(sheet, 0)), fwidth(UV));
+		vec2 g = vec2(height(UV + vec2(texel.x, 0.0)) - height(UV - vec2(texel.x, 0.0)),
+				height(UV + vec2(0.0, texel.y)) - height(UV - vec2(0.0, texel.y)));
+		// The slope tilts the normal against the height's rise: the faces toward the light brighten.
+		float lit = -(g.x * dot(t * m, sky) + g.y * dot(b * m, sky));
+		k *= clamp(1.0 + relief * lit, 1.0 - relief, 1.0 + relief);
+	}
+	ALBEDO = vec3(k);
 }
 "
 
-[resource]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ngtan"]
 render_priority = 0
-shader = SubResource("Shader_tssrj")
-shader_parameter/halo = false
-shader_parameter/min_px = 12.0
+shader = SubResource("Shader_03gme")
+shader_parameter/clip = false
+shader_parameter/strength = 0.85
+shader_parameter/relief = 0.0
+
+[resource]
+resource_name = "ac_icp_controls.png_3_2s"
+next_pass = SubResource("ShaderMaterial_ngtan")
+cull_mode = 2
+metallic_specular = 0.25
+roughness = 0.8
+emission_enabled = true
+emission = Color(2.24, 2.1461217, 2.0210323, 1)
+emission_operator = 1
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+metadata/msaa_4x = true

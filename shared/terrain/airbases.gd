@@ -9,6 +9,7 @@ extends RefCounted
 
 const SignBoards := preload("res://shared/terrain/sign_boards.gd")
 const BaseFurniture := preload("res://shared/terrain/base_furniture.gd")
+const Img := preload("res://shared/util/img.gd")
 
 ## The nearest base within this distance of the camera (m, to its runways' middle) is drawn.
 const RANGE := 32000.0  # the shader's paint fades out by 28 km; a base's paint reaches ≈ 4 km from its middle
@@ -69,6 +70,25 @@ static func centre(b: Dictionary) -> Vector2:
 	return c / rw.size()
 
 
+## Starts making the parked jets of the base nearest the engine point `at` (a flight's start, terrain_preload.gd) on
+## worker threads (BaseFurniture.make_ahead), so the flight's build finds them made.
+static func make_ahead(at: Vector2) -> void:
+	var best := -1
+	var best_d := RANGE
+	for i in bases().size():
+		var d := centre(_bases[i]).distance_to(at)
+		if d < best_d:
+			best_d = d
+			best = i
+	if best < 0:
+		return
+	BaseFurniture.make_ahead(_bases[best].get("furniture", []))
+	# Its mask image (Ramon's 3159 × 4004) decoded with its mipmaps meanwhile: _select took 0.3–0.7 s of the flight's
+	# first frame with it.
+	if (Settings.airbases == "detailed" or Settings.sync_bases()) and _bases[best].has("mask"):
+		Img.prefetch(_mask_file(_bases[best]), true)
+
+
 ## Applies Settings.airbases (a flight's start, or the Graphics page during a flight).
 ## World scale Real: always on (a moved base has no painted runways at its new site; docs/world-scale.md §3.3).
 static func apply() -> void:
@@ -109,7 +129,7 @@ static func update_view(cam: Vector3, terrain: Node) -> void:
 ## The base's mask and data textures (Godot X east, Z south, relative to the flight's world origin).
 static func _select(b: Dictionary, o: Vector2) -> void:
 	var m: Dictionary = b.mask
-	var img := Image.load_from_file(Settings.converted("terrain".path_join(m.file)))
+	var img := Img.load_image(_mask_file(b), true)
 	# World scale Real: the 1998 runways' paved part beyond the real width is ground (as for the flight model).
 	var cut := IafBases.moved_mask(String(b.name)) if b.has("mask_affine") else PackedByteArray()
 	if img != null and not img.is_empty() and cut.size() == 3 * img.get_width() * img.get_height():
@@ -118,7 +138,8 @@ static func _select(b: Dictionary, o: Vector2) -> void:
 		RenderingServer.global_shader_parameter_set("airbase_info", Vector4.ZERO)
 		return
 	img.convert(Image.FORMAT_RGB8)
-	img.generate_mipmaps()
+	if not img.has_mipmaps():
+		img.generate_mipmaps()
 	RenderingServer.global_shader_parameter_set("airbase_mask", ImageTexture.create_from_image(img))
 	var w_m: float = float(m.w) * float(m.px_m)
 	var h_m: float = float(m.h) * float(m.px_m)
@@ -153,6 +174,11 @@ static func _select(b: Dictionary, o: Vector2) -> void:
 	var taxi := TAXI_HALF_WIDTH_REAL if b.has("mask_affine") else TAXI_HALF_WIDTH
 	# z: the mask's texel in the mask's own metres (the taxi distance field's unit; a moved base scales the world's).
 	RenderingServer.global_shader_parameter_set("airbase_info", Vector4(b.runways.size(), taxi, float(m.px_m), 0))
+
+
+## Base `b`'s mask image file.
+static func _mask_file(b: Dictionary) -> String:
+	return Settings.converted("terrain".path_join(String(b.mask.file)))
 
 
 ## Engine metres [X, Y] → Godot (x, z) relative to the world origin.

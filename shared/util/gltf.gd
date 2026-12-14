@@ -146,12 +146,10 @@ static func _own_textures(state: GLTFState, dir: String) -> void:
 ## The texture of glTF texture index `ti` (null for none), made once per image (`made`): its image decoded and
 ## mipmapped, compressed for the folders that are; `parsed` when the image does not decode.
 static func _own_texture(state: GLTFState, ti, dir: String, made: Dictionary, parsed: Texture2D, normal := false):
-	var textures: Array = state.json.get("textures", [])
 	var images: Array = state.json.get("images", [])
-	if ti == null or int(ti) >= textures.size():
+	if ti == null or int(ti) >= state.json.get("textures", []).size():
 		return null
-	var tex: Dictionary = textures[int(ti)]
-	var src := int(tex.get("extensions", {}).get("KHR_texture_basisu", tex).get("source", -1))
+	var src := texture_source(state, int(ti))
 	if made.has(src):
 		return made[src]
 	made[src] = parsed  # as parsed (null with the textures discarded) unless decoded here
@@ -176,6 +174,15 @@ static func _own_texture(state: GLTFState, ti, dir: String, made: Dictionary, pa
 		later.append([made[src], img])
 		state.set_meta("s3tc", later)
 	return made[src]
+
+
+## The glTF image index of texture index `ti` (its KHR_texture_basisu source first), -1 for none.
+static func texture_source(state: GLTFState, ti: int) -> int:
+	var textures: Array = state.json.get("textures", [])
+	if ti < 0 or ti >= textures.size():
+		return -1
+	var tex: Dictionary = textures[ti]
+	return int(tex.get("extensions", {}).get("KHR_texture_basisu", tex).get("source", -1))
 
 
 ## A glTF image: its file in `dir`, or its buffer view (PNG, JPEG, KTX2); null when unreadable.
@@ -536,11 +543,27 @@ static func _made_by_setup(path: String) -> bool:
 ## the gear is up).
 static func instance(model: Array) -> Node3D:
 	var n := model[0].generate_scene(model[1]) as Node3D
+	for gm: GLTFMesh in model[1].get_meshes():  # each made mesh knows its parse's arrays (surface_arrays)
+		var am = gm.mesh.get_mesh()
+		if am != null and not am.has_meta(IMPORTED):
+			am.set_meta(IMPORTED, weakref(gm.mesh))  # weak: the ImporterMesh holds its mesh
 	ModelDetail.apply(n, String(model[1].get_meta("path", "")))
 	var up := n.find_child("LdgDrUp", true, false)
 	if up != null:
 		up.visible = false
 	return n
+
+
+## A model's made mesh: its parse's ImporterMesh (instance; a weak reference), whose arrays stay in memory while the
+## parse does (model()).
+const IMPORTED := "imported"
+
+
+## Surface `s` of `mesh` as arrays (Mesh.surface_get_arrays): a model's from its parse in memory, else read back from
+## the GPU (each read waits for the GPU's frame: the flight's loading read its jet's model so for 0.1–0.3 s a time).
+static func surface_arrays(mesh: Mesh, s: int) -> Array:
+	var im = mesh.get_meta(IMPORTED).get_ref() if mesh.has_meta(IMPORTED) else null
+	return im.get_surface_arrays(s) if im is ImporterMesh else mesh.surface_get_arrays(s)
 
 
 ## Where model_aabb() measures each mesh: its own frame (no transform), the model node's frame, the world.

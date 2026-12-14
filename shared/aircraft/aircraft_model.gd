@@ -240,15 +240,15 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 				# the canopy is clear from the seat in every state, its tint seen from outside only (the user,
 				# 3 Dec 2026).
 				continue
-			var a := mi.mesh.surface_get_arrays(s)
-			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var a := Gltf.surface_arrays(mi.mesh, s)
+			var v: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 			var out := PackedInt32Array()
 			var interior: bool = mi.mesh.surface_get_material(s).resource_name.begins_with("ac_")
 			for t in range(0, idx.size(), 3):
-				var p0 := xf * v[idx[t]]
-				var p1 := xf * v[idx[t + 1]]
-				var p2 := xf * v[idx[t + 2]]
+				var p0 := v[idx[t]]
+				var p1 := v[idx[t + 1]]
+				var p2 := v[idx[t + 2]]
 				var behind := maxf(maxf(p0.z, p1.z), p2.z) > eye.z
 				var beside := maxf(maxf(absf(p0.x), absf(p1.x)), absf(p2.x)) > F16_TUB_HALF_WIDTH
 				# The 3D cockpit's consoles reach F16_CONSOLE_AFT behind the eye: this model's own there drop.

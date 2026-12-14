@@ -134,6 +134,13 @@ static func model_for(type_code: int) -> String:
 	return path if ok else ""
 
 
+## The baked light's image file of 3D cockpit model `path` (<model>.json `light`), "" for none: the front end decodes it
+## ahead (terrain_preload.gd), as setup() reads it (≈ 0.1–0.2 s on the Iris Xe laptop).
+static func light_file(path: String) -> String:
+	var light := String(Settings.load_json(path.get_basename() + ".json").get("light", ""))
+	return Settings.readable(path.get_base_dir()).path_join(light) if light != "" else ""
+
+
 ## True when the jet of type `type_code` with the cockpit `cockpit_dir` flies the F-16's 3D cockpit, hung in the
 ## detailed F-16's cut model in place of the original's cockpit-view model (terrain_view.gd _spawn_player).
 static func in_cut_model(type_code: int, cockpit_dir: String) -> bool:
@@ -141,7 +148,7 @@ static func in_cut_model(type_code: int, cockpit_dir: String) -> bool:
 
 
 ## The 3D cockpit of a jet of type `type_code` (model_for) under this node; the cockpit's MFDs (or its panoramic
-## display) moved onto its screens. False when the model is missing.
+## display) moved onto its screens. False when the model is missing. setup_more() then finishes it.
 func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	var path := model_for(type_code)
 	_dir = Settings.readable(path.get_base_dir())
@@ -249,14 +256,33 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	if Settings.cockpit_controls() and FileAccess.file_exists(Settings.readable(table)):
 		clickable = Controls.new()
 		add_child(clickable)
-		var rows: Dictionary = Settings.load_json(table)
-		clickable.setup(n, rows, meta.get("controls", {}))
+		_rows = Settings.load_json(table)
+		clickable.setup(n, _rows, meta.get("controls", {}))
+	_model = n
+	return true
+
+
+## Controls' hit areas made per call of setup_more() (each reads its mesh back from the GPU, docs/rendering.md §1.6).
+const CONTROLS_PER_CALL := 32
+var _rows := {}  # the cockpit's controls table (setup)
+var _model: Node3D  # the model's scene (setup), until setup_more() is done
+
+
+## The rest of setup(), a part a call (the flight's loading calls it once a frame): the clickable controls' hit areas,
+## the controls the model does not move, the legend lamps, the rules. True once done.
+func setup_more() -> bool:
+	if _model == null:
+		return true
+	if clickable != null:
+		if not clickable.shapes_more(CONTROLS_PER_CALL):
+			return false
 		for e in clickable._controls:  # a table row's own property (over the model's) shown from the store too
 			if e[1].has("prop"):
 				meta.controls_props[e[1].prop] = true
-		_still_controls(n)
-		_setup_legend_lamps(n, rows)
+		_still_controls(_model)
+		_setup_legend_lamps(_model, _rows)
 	_setup_rules()
+	_model = null
 	return true
 
 
@@ -544,7 +570,7 @@ const RELIEF := 0.35
 
 
 func _setup_baked_light(model: Node3D, skip: Array) -> void:
-	var img := Image.load_from_file(_dir.path_join(meta.light)) if meta.has("light") else null
+	var img := Img.load_image(_dir.path_join(meta.light)) if meta.has("light") else null
 	if img == null:
 		return
 	img.convert(Image.FORMAT_L8)

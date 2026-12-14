@@ -115,6 +115,8 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 	for f: Dictionary in items:
 		if f.has("line"):
 			continue
+		if _is_jet(String(f.kind)):
+			_jet_ready(String(f.kind))  # made on a worker thread meanwhile (make_ahead's start)
 		var at := _scene(f.at, o)
 		var h = terrain.height_at(at)
 		if h == null:
@@ -143,8 +145,12 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		return root
 	var built: Dictionary = root.get_meta(BUILT, {})
 	root.set_meta(BUILT, built)
+	var later := false
 	for kind: String in placed:
 		if built.has(kind):
+			continue
+		if _is_jet(kind) and not _jet_ready(kind):
+			later = true  # built in a later call
 			continue
 		built[kind] = true
 		if kind.begins_with("shelter "):
@@ -169,7 +175,8 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 			_tail_numbers(mmi, kind, placed[kind], o, base)
 		root.add_child(mmi)
 		return root
-	root.set_meta(DONE, true)
+	if not later:
+		root.set_meta(DONE, true)
 	return root
 
 
@@ -206,7 +213,20 @@ static func _tail_numbers(parent: Node3D, kind: String, at: Array, o: Vector2, b
 
 
 static func _is_jet(kind: String) -> bool:
-	return FileAccess.file_exists(Settings.readable(PLANES % kind + "airframe.json"))
+	if not _jets.has(kind):
+		_jets[kind] = FileAccess.file_exists(Settings.readable(PLANES % kind + "airframe.json"))
+	return _jets[kind]
+
+
+static var _jets := {}  # kind -> whether it is a jet (_is_jet)
+
+
+## Starts making the parked jets among `items` (a base's furniture) on worker threads: the flight's start, chosen in
+## the mission screens (terrain_preload.gd), so the build finds them made.
+static func make_ahead(items: Array) -> void:
+	for f: Dictionary in items:
+		if f.has("kind") and _is_jet(String(f.kind)):
+			_jet_ready(String(f.kind))
 
 
 ## The night lights the furniture carries (airbase_lights.gd): [engine point, metres above the ground, colour]. A
@@ -735,92 +755,173 @@ static func jet_model(kind: String) -> String:
 
 
 ## A parked jet: the flying jet's model on its gear, every surface merged into one in its material's colour (the
-## texture's average), nose along +Z, wheels at y 0. Kept for the flight.
+## texture's average), nose along +Z, wheels at y 0. Kept for the flight; null while _jet_ready() is false.
 static func _jet(kind: String) -> Mesh:
 	if _jet_meshes.has(kind):
 		return _jet_meshes[kind]
-	var model = Gltf.open(jet_model(kind))
-	if model == null:
+	if not _jet_ready(kind):
 		return null
-	var n := Gltf.instance(model)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or not _shown(mi, n):
-			continue
-		var xf := _to(mi, n)
-		for s in mi.mesh.get_surface_count():
-			var col := _colour(mi.get_active_material(s))
-			var arr := mi.mesh.surface_get_arrays(s)
-			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-			var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-			var order := idx if not idx.is_empty() else PackedInt32Array(range(v.size()))
-			for k in order:
-				st.set_color(col)
-				st.set_normal((xf.basis * nn[k]).normalized() if nn.size() > k else Vector3.UP)
-				st.add_vertex(xf * v[k])
-	n.free()
-	st.index()  # the LODs need an indexed mesh
-	var mesh := st.commit()
-	# The model's nose is along −Z (the flying jet stands on Basis(right, up, −forward)): turned to +Z, the wheels'
-	# bottom at 0.
-	var box := mesh.get_aabb()
-	var turn := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
-	var arrays := mesh.surface_get_arrays(0)
-	var pv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var pn: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	for k in pv.size():
-		pv[k] = turn * pv[k] - Vector3(0, box.position.y, 0)
-		pn[k] = turn.basis * pn[k]
-	arrays[Mesh.ARRAY_VERTEX] = pv
-	arrays[Mesh.ARRAY_NORMAL] = pn
-	_jet_frames[kind] = Transform3D(turn.basis, Vector3(0, -box.position.y, 0))
-	# A parked jet is seen from 20 m and more: the simplified copy nearest JET_TRIS triangles (the importer's LODs;
-	# the full model, 62k triangles, cost 11 ms of GPU for 12 jets with their shadows on the Iris Xe).
-	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	im.generate_lods(25.0, 60.0, [])
-	var best := -1
-	for k in im.get_surface_lod_count(0):
-		if im.get_surface_lod_indices(0, k).size() / 3 >= JET_TRIS:
-			best = k
-	if best >= 0:
-		arrays[Mesh.ARRAY_INDEX] = im.get_surface_lod_indices(0, best)
+	_jet_lock.lock()
+	var made: Array = _jet_made.get(kind, [])
+	_jet_made.erase(kind)
+	_jet_lock.unlock()
+	if made.is_empty():
+		return null
 	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made[0])
+	_jet_frames[kind] = made[1]
 	_jet_meshes[kind] = am
 	return am
 
 
-static func _shown(n: Node, root: Node) -> bool:
-	while n != null and n != root:
-		if n is Node3D and not n.visible:
+## The parked jets' surfaces made on worker threads (kind -> [arrays, frame], [] for no model) and their tasks (kind
+## -> task id, -1 once taken). Made on the main thread from the model's instance, read back from the GPU, one took
+## 1.2-1.6 s of a frame on the Iris Xe laptop (docs/rendering.md section 1.6).
+static var _jet_made := {}
+static var _jet_tasks := {}
+static var _jet_lock := Mutex.new()
+
+
+## Whether the parked jet of `kind` is made; starts making it on a worker thread the first time (headless at once:
+## Gltf.ahead says why).
+static func _jet_ready(kind: String) -> bool:
+	if _jet_meshes.has(kind):
+		return true
+	if not _jet_tasks.has(kind):
+		var path := jet_model(kind)
+		var cls := Gltf.ModelDetail.model_class(path) if Gltf.ModelDetail.enabled() else ""
+		# Model detail draws its look over the materials it takes (not at OBJECT DETAIL 1: point-sampled).
+		var detail := Gltf.ModelDetail.LOOKS.has(cls) and Gltf.detail_level(float(Settings.object_detail)) > 1
+		var task := _jet_task.bind(kind, Settings.readable(path), path.get_base_dir(), detail)
+		if Gltf.ahead:
+			_jet_tasks[kind] = WorkerThreadPool.add_task(task, false, "parked jet")
+		else:
+			task.call()
+			_jet_tasks[kind] = -1
+	var t: int = _jet_tasks[kind]
+	if t >= 0:
+		if not WorkerThreadPool.is_task_completed(t):
 			return false
-		n = n.get_parent()
+		WorkerThreadPool.wait_for_task_completion(t)
+		_jet_tasks[kind] = -1
 	return true
 
 
-static func _to(n: Node3D, root: Node3D) -> Transform3D:
-	var t := Transform3D.IDENTITY
-	var p: Node = n
-	while p != null and p != root:
-		if p is Node3D:
-			t = p.transform * t
-		p = p.get_parent()
-	return t
+## Waits for the parked jets still being made (at exit, see Gltf.finish_ahead).
+static func finish_jets() -> void:
+	for kind in _jet_tasks:
+		if _jet_tasks[kind] >= 0:
+			WorkerThreadPool.wait_for_task_completion(_jet_tasks[kind])
+			_jet_tasks[kind] = -1
 
 
-static func _colour(m: Material) -> Color:
-	if not m is BaseMaterial3D:
-		return CONCRETE
-	var c: Color = m.albedo_color
-	var tex: Texture2D = m.albedo_texture
-	if tex != null:
-		var img := tex.get_image()
-		if img != null:
-			if img.is_compressed():
-				img.decompress()
-			img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
-			c *= img.get_pixel(0, 0)
+static func _jet_task(kind: String, file: String, dir: String, detail: bool) -> void:
+	var r := _jet_surface(file, dir, detail)
+	_jet_lock.lock()
+	_jet_made[kind] = r
+	_jet_lock.unlock()
+
+
+## The parked jet's surface arrays and the flying model's frame in it ([] without the model), from the glTF file's own
+## data (no scene, no GPU read; on a worker thread): every shown mesh (but the gear-up door, as Gltf.instance) in its
+## material's colour; with `detail` (Model detail draws the model, ModelDetail.apply) CONCRETE for each material it
+## takes, which then is no BaseMaterial3D to average.
+static func _jet_surface(file: String, dir: String, detail: bool) -> Array:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	state.handle_binary_image_mode = GLTFState.HANDLE_BINARY_IMAGE_MODE_DISCARD_TEXTURES
+	if not FileAccess.file_exists(file) or doc.append_from_file(file, state) != OK:
+		return []
+	var mats := state.get_materials()
+	var nodes := state.get_nodes()
+	var meshes := state.get_meshes()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in nodes.size():
+		var gn: GLTFNode = nodes[i]
+		if gn.mesh < 0:
+			continue
+		# Its frame in the model's, whether it is shown, whether under the pilot's frames (Model detail skips them).
+		var xf := Transform3D.IDENTITY
+		var shown := true
+		var pilot := false
+		var k := i
+		while k >= 0:
+			var g: GLTFNode = nodes[k]
+			xf = g.xform * xf
+			shown = shown and g.visible and g.resource_name != "LdgDrUp"
+			pilot = pilot or g.resource_name in Gltf.ModelDetail.PILOT_FRAMES
+			k = g.parent
+		if not shown:
+			continue
+		var gm: GLTFMesh = meshes[gn.mesh]
+		var im: ImporterMesh = gm.mesh
+		for s in im.get_surface_count():
+			var m: Material = (
+				gm.instance_materials[s]
+				if s < gm.instance_materials.size() and gm.instance_materials[s] != null
+				else im.get_surface_material(s)
+			)
+			var col := CONCRETE
+			var bm := m as BaseMaterial3D
+			if bm != null and not (detail and not pilot and not Gltf.ModelDetail.keeps_look(bm)):
+				col = _colour(state, mats.find(bm), bm, dir)
+			var arr := im.get_surface_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var nn: PackedVector3Array = (
+				arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+			)
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var order := idx if not idx.is_empty() else PackedInt32Array(range(v.size()))
+			for j in order:
+				st.set_color(col)
+				st.set_normal((xf.basis * nn[j]).normalized() if nn.size() > j else Vector3.UP)
+				st.add_vertex(xf * v[j])
+	st.index()  # the LODs need an indexed mesh
+	var arrays := st.commit_to_arrays()
+	var pv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if pv.is_empty():
+		return []
+	# The model's nose is along -Z (the flying jet stands on Basis(right, up, -forward)): turned to +Z, the wheels'
+	# bottom at 0.
+	var low := INF
+	for p in pv:
+		low = minf(low, p.y)
+	var turn := Transform3D(Basis(Vector3.UP, PI), Vector3(0, -low, 0))
+	arrays[Mesh.ARRAY_VERTEX] = turn * pv
+	arrays[Mesh.ARRAY_NORMAL] = (
+		Transform3D(turn.basis, Vector3.ZERO) * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	)
+	# A parked jet is seen from 20 m and more: the simplified copy nearest JET_TRIS triangles (the importer's LODs;
+	# the full model, 62k triangles, cost 11 ms of GPU for 12 jets with their shadows on the Iris Xe).
+	var lods := ImporterMesh.new()
+	lods.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	lods.generate_lods(25.0, 60.0, [])
+	var best := -1
+	for k in lods.get_surface_lod_count(0):
+		if lods.get_surface_lod_indices(0, k).size() / 3 >= JET_TRIS:
+			best = k
+	if best >= 0:
+		arrays[Mesh.ARRAY_INDEX] = lods.get_surface_lod_indices(0, best)
+	return [arrays, turn]
+
+
+## Material `bm` (index `i` of the glTF's materials)'s colour: its albedo times its base colour image's average (the
+## image read from the file in `dir`, or the .glb's buffer, as Gltf's parse reads it).
+static func _colour(state: GLTFState, i: int, bm: BaseMaterial3D, dir: String) -> Color:
+	var c: Color = bm.albedo_color
+	var json_mats: Array = state.json.get("materials", [])
+	var ti = (
+		json_mats[i].get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
+		if i >= 0 and i < json_mats.size()
+		else null
+	)
+	var src := Gltf.texture_source(state, int(ti)) if ti != null else -1
+	var images: Array = state.json.get("images", [])
+	var img: Image = Gltf._image(state, images[src], dir) if src >= 0 and src < images.size() else null
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+		c *= img.get_pixel(0, 0)
 	return Color(c.r, c.g, c.b)

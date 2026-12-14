@@ -39,6 +39,7 @@ static func target(tree: SceneTree, world: Vector3, flight := 0) -> void:
 		_prepare_task = WorkerThreadPool.add_task(_terrain.prepare, true, "terrain prepare")
 		_tree = tree
 	_target = world
+	_script("res://shared/terrain/airbases.gd").make_ahead(Vector2(world.x, world.y))  # its parked jets
 	_terrain.world_origin = Vector2(world.x, world.y)
 	_focus.position = Vector3(0, world.z, 0)
 	_terrain._last_focus = Vector3(INF, INF, INF)  # re-choose now
@@ -188,6 +189,9 @@ static func prefetch_flight(id: int, flight := 0) -> void:
 	var c3d: String = _script("res://shared/cockpit/cockpit3d.gd").model_for(jet)
 	if c3d != "":
 		borrowed.append(c3d)
+		var light: String = _script("res://shared/cockpit/cockpit3d.gd").light_file(c3d)
+		if light != "":
+			_script("res://shared/util/img.gd").prefetch(light)
 		var body: String = Settings.cockpit_pilot_body_file(c3d)
 		if body != "":
 			borrowed.append(body)

@@ -1,15 +1,72 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[sub_resource type="Shader" id="Shader_36uwi"]
+[sub_resource type="Shader" id="Shader_ukhsw"]
 code = "
 shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+uniform float now;
+uniform float gravity = 0.0;
+uniform vec3 wind = vec3(0.0);
+varying float v_f;
+varying float v_age;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// World position and velocity at `age`: drag k slows the velocity as e^(-kt); gravity pulls along -Y; the air
+// mass carries it with the wind (Better physics `wind`, zero: the original).
+vec3 motion(vec3 p0, vec3 v0, float k, float age, out vec3 vel) {
+	float e = exp(-k * age);
+	float tau = k > 0.0 ? (1.0 - e) / k : age;
+	vel = v0 * e - vec3(0.0, gravity * age, 0.0) + wind;
+	return p0 + v0 * tau - vec3(0.0, 0.5 * gravity * age * age, 0.0) + wind * age;
+}
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying vec2 v_local;
+varying vec3 v_view;
+// At least this many pixels wide (an intercept's embers, seen from km away; 0: their own width); `px_m`: metres per
+// pixel at 1 m (missile_fx.gd px_per_m).
+uniform float min_px = 0.0;
+uniform float px_m = 0.0;
+// The streak's length in seconds of travel and its brightness (an intercept's embers: EMBER_STREAK_S, EMBER_GAIN).
+uniform float streak_s = 0.08;
+uniform float gain = 1.0;
+void vertex() {
+	// A streak along the velocity (streak_s of travel, at least as long as wide), facing the camera.
+	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
+	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
+	float w = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, v_f);
+	vec3 vel;
+	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	w = max(w, min_px * max(-c.z, 0.0) * px_m);
+	vec3 along = length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0);
+	vec3 ax = mat3(VIEW_MATRIX) * along * max(length(vel) * streak_s, w);
+	vec3 side = cross(ax, c);
+	side = length(side) > 1e-6 ? normalize(side) : vec3(1.0, 0.0, 0.0);
+	vec2 l = UV * 2.0 - 1.0;
+	v_local = l;
+	vec3 v = c + side * l.x * 0.5 * w - ax * (l.y * 0.5 + 0.5);
+	v_view = v;
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
+}
+// An intercept's embers: a thin soft streak, brightest at its head, fading to its tail (their own pool only).
+uniform bool ember = false;
+
 void fragment() {
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.9;
-	EMISSION = COLOR.a < 0.25 ? COLOR.rgb * 3.0 : vec3(0.0);
+	float a = (1.0 - abs(v_local.x) * abs(v_local.x)) * (1.0 - smoothstep(0.85, 1.0, v_f)) * COLOR.a
+		* clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(v_view));
+	ALBEDO = vec3(0.16, 0.13, 0.10) * COLOR.r;
+	ALPHA = clamp(a, 0.0, 1.0);
 }
 "
 
 [resource]
 render_priority = 0
-shader = SubResource("Shader_36uwi")
+shader = SubResource("Shader_ukhsw")
+shader_parameter/now = 0.0
+shader_parameter/gravity = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)
+shader_parameter/min_px = 0.0
+shader_parameter/px_m = 0.0
+shader_parameter/streak_s = 0.08
+shader_parameter/gain = 1.0
+shader_parameter/ember = false

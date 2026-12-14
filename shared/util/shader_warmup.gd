@@ -91,9 +91,9 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 				_drain_due = true
 		elif _four == 1:  # the 3D cockpit's done: every material at the flight's sample count
 			_clear()
+			_four = 2
 			load(RENDER_OPTIONS).sync_pipeline_samples()
 			_pending = _node.get_meta("materials").duplicate()
-			_four = 2
 		elif _four == 2:
 			_clear()
 			_four = -1
@@ -163,6 +163,11 @@ static func _busy() -> bool:
 		_drain = WorkerThreadPool.add_task(func(): pass, true, "shader warm-up step")
 		return true
 	return false
+
+
+## True while the 3D cockpit's materials are drawn at 4× (_cockpit_samples): PIPELINE_MSAA is the warm-up's then.
+static func holds_samples() -> bool:
+	return _four == 1 and _node != null
 
 
 ## The 3D cockpit draws with MSAA 4× whatever the flight's anti-aliasing (cockpit_origin.gd), and Godot compiles a
