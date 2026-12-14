@@ -1030,7 +1030,7 @@ func _update_eo_view() -> void:
 		eo_camera = Camera3D.new()
 		eo_camera.keep_aspect = Camera3D.KEEP_WIDTH
 		eo_camera.cull_mask &= ~(1 << (weapons.eo.SELF_LAYER - 1))  # not the flying TV weapon it rides in
-		eo_camera.cull_mask &= ~VolumetricClouds.LAYER  # the clouds' quad shows the main view's clouds
+		eo_camera.cull_mask &= ~(VolumetricClouds.LAYER | VolumetricClouds.VIEW_LAYERS)  # the views' clouds' quads
 		eo_viewport.add_child(eo_camera)
 		add_child(eo_viewport)
 		cockpit.eo_texture = eo_viewport.get_texture()
@@ -4724,7 +4724,7 @@ func _update_das_view() -> void:
 		das_viewport.world_3d = get_viewport().world_3d
 		das_camera = Camera3D.new()
 		das_camera.keep_aspect = Camera3D.KEEP_WIDTH
-		das_camera.cull_mask &= ~VolumetricClouds.LAYER  # the clouds' quad shows the main view's clouds
+		das_camera.cull_mask &= ~(VolumetricClouds.LAYER | VolumetricClouds.VIEW_LAYERS)  # the views' clouds' quads
 		das_viewport.add_child(das_camera)
 		var video := CanvasLayer.new()
 		video.add_child(_video_rect(DAS_VIDEO))

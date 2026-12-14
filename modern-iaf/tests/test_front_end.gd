@@ -864,7 +864,7 @@ func prefs(fe: Control) -> void:
 	var refused: int = s.rejected.size()
 	fe.show_page("prefs")
 	await frames(2)
-	var sections := ["graphics", "sound", "devices", "general"]
+	var sections := ["graphics", "monitors", "sound", "devices", "general"]
 	for g in sections:
 		check(fe.find_child("Section_" + g, true, false) != null, "prefs: the %s section on the list" % g)
 	check(fe.find_child("Section_physics", true, false) == null, "prefs: no Physics section (no aids)")
@@ -894,6 +894,75 @@ func prefs(fe: Control) -> void:
 			check(notes.is_empty() or k.modulate.a < 1.0, "prefs: no line under %s but a greyed row's why" % k.name)
 		for c in fe.find_children("Pref_*", "", true, false):
 			rows[String(c.name).trim_prefix("Pref_")] = g
+		if g == "monitors":
+			# Monitors (cockpit.md §9), its own section: the layout's boxes on top, one per monitor, the game's greyed;
+			# the picked monitor's row under them, Off / MFDs / Map / Side view / Main view, its chip; a click on another
+			# box shows its row. With one monitor or none (headless) one row greyed with its why, and no window made. A
+			# saved choice on an unplugged monitor: its row says so; set Off, the row goes. The old single "Second
+			# screen" carries over.
+			var count := DisplayServer.get_screen_count()
+			var rows_m: Array = fe.find_children("Pref_monitor_*", "PanelContainer", true, false)
+			var one: Control = fe.find_child("Pref_monitor_views", true, false)
+			var greyed: bool = (
+				one != null
+				and fe.s("monitor_none") in one.find_children("*", "Label", true, false).map(func(l): return l.text)
+			)
+			check(
+				(
+					rows_m.all(func(r): return r.find_children("Choice_*", "Button", true, false).size() == 5)
+					and rows_m.all(func(r): return r.find_child("Cost", true, false) != null)
+					and (greyed if count < 2 else rows_m.size() == 1)
+				),
+				"prefs: the picked monitor's row, Off / MFDs / Map / Side view / Main view, greyed on one (%d)" % count
+			)
+			check(
+				fe.find_children("Screen_*", "Button", true, false).size() == (count if count > 1 else 0),
+				"prefs: a box per monitor in the layout (%d)" % count
+			)
+			if count > 1:
+				var other: int = 1 if DisplayServer.window_get_current_screen() == 0 else 0
+				(fe.find_child("Screen_%d" % other, true, false) as Button).pressed.emit()
+				await frames(2)
+				check(
+					fe.monitor_pick == other and fe.find_child("Pref_monitor_%d" % other, true, false) != null,
+					"prefs: a box picked shows its monitor's row"
+				)
+			var mw: GDScript = load("res://flight/monitor_window.gd")
+			s.monitor_views = {count: "map"}
+			check(mw.opened(mw.flight_plan(0)).is_empty(), "prefs: no window on an unplugged monitor")
+			fe.show_page("prefs")
+			var gone: Control = fe.find_child("Pref_monitor_%d" % count, true, false)
+			check(
+				(
+					gone != null
+					and (
+						fe.s("monitor_gone") % (count + 1)
+						in gone.find_children("*", "Label", true, false).map(func(l): return l.text)
+					)
+				),
+				"prefs: an unplugged monitor with a choice says so"
+			)
+			fe._set_pref("monitor_%d" % count, "off")
+			await frames(2)
+			check(
+				s.monitor_views.is_empty() and fe.find_child("Pref_monitor_%d" % count, true, false) == null,
+				"prefs: set Off, the unplugged monitor's row goes"
+			)
+			var old := ConfigFile.new()
+			old.set_value("gameplay", "second_screen", "mfds")
+			old.set_value("gameplay", "second_screen_monitor", 2)
+			check(s.views_of(old, {}, 0) == {2: "mfds"}, "prefs: the old Second screen carries over")
+			old.set_value("gameplay", "second_screen_monitor", -1)
+			check(
+				s.views_of(old, {}, 0) == {1: "mfds"} and s.views_of(old, {}, 1) == {0: "mfds"},
+				"prefs: the old one's first monitor other than the primary carries over"
+			)
+			check(
+				s.views_of(old, {3: "outside", 4: "bad", "x": "map"}, 0) == {3: "outside"},
+				"prefs: saved choices kept, the old one then ignored, a bad one dropped"
+			)
+			s.monitor_views = {}
+			check(s.default_value("monitor_views") == {}, "prefs: the monitors' default untouched")
 		if g == "graphics":
 			var aa: Button = fe.find_child("Pref_antialiasing", true, false).find_child("Choice_msaa4", true, false)
 			check(
@@ -905,29 +974,7 @@ func prefs(fe: Control) -> void:
 			sh.button_pressed = false
 			check(s.shadows == false, "prefs: the shadows switch sets the setting")
 			sh.button_pressed = true
-			# Second screen (cockpit.md §9): greyed with its why on one monitor (headless), and no window made.
-			var two: Control = fe.find_child("Pref_second_screen", true, false)
-			var one_screen := DisplayServer.get_screen_count() < 2
-			var shown2 := two.find_children("*", "Label", true, false).map(func(l): return l.text)
-			check(
-				(
-					two.find_children("Choice_*", "Button", true, false).size() == 3
-					and (fe.s("second_screen_none") in shown2) == one_screen
-				),
-				"prefs: Second screen Off / MFDs / Map, greyed with its why on one monitor (%s)" % one_screen
-			)
-			s.second_screen = "map"
-			check(
-				not load("res://flight/second_screen.gd").wanted() or not one_screen, "prefs: no window on one monitor"
-			)
-			# Its monitor: shown with three monitors or more, one choice per monitor but the game's.
-			var mon: Control = fe.find_child("Pref_second_screen_monitor", true, false)
-			var count := DisplayServer.get_screen_count()
-			check(
-				mon == null if count < 3 else mon.find_children("Choice_*", "Button", true, false).size() == count - 1,
-				"prefs: Monitor only with three monitors or more, each but the game's (%d)" % count
-			)
-			s.second_screen = "off"
+			fe.show_page("prefs")
 			var sc: Control = fe.find_child("Pref_scenery", true, false)
 			var radios := sc.find_children("Choice_*", "Button", true, false)
 			var have: bool = load("res://shared/terrain/scenery.gd").available()
@@ -943,18 +990,12 @@ func prefs(fe: Control) -> void:
 				var shown := sc.find_children("*", "Label", true, false).map(func(l): return l.text)
 				check(why in shown, "prefs: greyed Scenery says why: %s" % why)
 	check(s.rejected.size() == refused, "prefs: the screens read none of the original's data (%s)" % [s.rejected])
-	for k in [
-		"antialiasing",
-		"upscaling",
-		"shadows",
-		"terrain_detail",
-		"clouds",
-		"scenery",
-		"fullscreen",
-		"second_screen",
-		"vsync"
-	]:
+	for k in ["antialiasing", "upscaling", "shadows", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"]:
 		check(rows.get(k) == "graphics", "prefs: Graphics has %s" % k)
+	check(
+		rows.keys().filter(func(k): return k.begins_with("monitor_")).all(func(k): return rows[k] == "monitors"),
+		"prefs: the monitors' rows in Monitors only"
+	)
 	check(not rows.has("town_labels"), "prefs: no Town labels row")
 	for k in ["music_volume", "engine_volume", "sfx_volume", "speech_volume", "mute"]:
 		check(rows.get(k) == "sound", "prefs: Sound has %s" % k)
@@ -1022,7 +1063,7 @@ func settings_screen(fe: Control) -> void:
 	var pc = load("res://shared/util/pref_choices.gd")
 	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179).
 	var counts := {
-		"graphics": 10 if DisplayServer.get_screen_count() < 3 else 11, "sound": 5, "devices": 7, "general": 7
+		"graphics": 9, "monitors": maxi(DisplayServer.get_screen_count() - 1, 1), "sound": 5, "devices": 7, "general": 7
 	}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)

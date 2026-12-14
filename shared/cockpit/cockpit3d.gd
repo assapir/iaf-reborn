@@ -862,13 +862,13 @@ func _screen_viewport(screen: MeshInstance3D, px: Vector2i) -> SubViewport:
 	return vp
 
 
-## The displays' pictures for Modern IAF's second screen (modern-iaf/flight/second_screen.gd): [[texture, region
+## The displays' pictures for Modern IAF's other monitors (modern-iaf/flight/monitor_window.gd): [[texture, region
 ## (viewport px, empty = the whole picture), brightness]], the textures the 3D screens already show (no second draw):
 ## the MFDs left to right, or the panoramic display. `map`: only the display showing the moving map (an MFD on the
 ## HSD, the panoramic display's TSD portal), [] when none does. The brightness is the screen's own (dark unpowered,
 ## turned down at night). Each entry ends with its tap, Callable(px in the texture) -> bool, true when it hit: the
 ## panoramic display's own (pcd.gd click, as a click in the cockpit), on an MFD the push button whose label is there
-## (_tap_mfd: screen 2 shows no bezel).
+## (_tap_mfd: the window shows no bezel).
 func exported_displays(map: bool) -> Array:
 	if not _pcd.is_empty():
 		var p: Control = _pcd[0]
@@ -892,8 +892,8 @@ func exported_displays(map: bool) -> Array:
 	return out
 
 
-## A tap at `px` (the MFD's texture px) on the second screen: the push button whose label is under it pressed, as the
-## panoramic display's portals take them (mfd.gd touch_osb, the cockpit's numbering); true when one was.
+## A tap at `px` (the MFD's texture px) in a monitor's window: the push button whose label is under it pressed, as
+## the panoramic display's portals take them (mfd.gd touch_osb, the cockpit's numbering); true when one was.
 func _tap_mfd(px: Vector2, mfd: Control) -> bool:
 	var osb := Mfd.touch_osb(px / mfd.screen_px)
 	if osb > 0:

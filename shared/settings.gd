@@ -111,8 +111,7 @@ const PREFS := {
 		"bingo_lbs",
 		"show_all_keys",
 		"fullscreen",
-		"second_screen",
-		"second_screen_monitor",
+		"monitor_views",
 		"imagery_israel",
 		"imagery_outside",
 		"antialiasing",
@@ -243,12 +242,11 @@ var bingo_lbs := 1500
 var show_all_keys := false
 ## Window (ours, Extras page): false = a framed window, true = full screen (no window frame).
 var fullscreen := false
-## Modern IAF's second screen (Preferences → Graphics; modern-iaf/docs/cockpit.md §9): "off", the cockpit's "mfds" or
-## the moving "map" on a second monitor (modern-iaf/flight/second_screen.gd).
-var second_screen := "off"
-## Its monitor (0 the first the system lists), -1 none chosen: the first that is not the game's (second_screen.gd
-## screen_of).
-var second_screen_monitor := -1
+## Modern IAF's other monitors (Preferences → Monitors, a row per monitor; modern-iaf/docs/cockpit.md §9): {monitor
+## (0 the first the system lists): "mfds", "map", "outside" or "span" (IafMonitors.modes)}, a monitor not in it Off
+## (modern-iaf/flight/monitor_window.gd). Each row is the setting "monitor_<n>" (_get, _set). Never changed in place:
+## _set makes a new one (the defaults keep theirs).
+var monitor_views := {}
 ## VSync (ours, on the Graphics page): frames in step with the display (no tearing, frame rate capped).
 var vsync := true
 ## Terrain imagery per region (ours, Extras page; docs/imagery.md): "original" or a converted layer
@@ -720,6 +718,38 @@ func apply_display() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 
+## A monitor's row (Preferences → Monitors, modern-iaf/flight/monitor_window.gd): "monitor_<n>" the mode of monitor n
+## in monitor_views, "off" when not in it.
+func _get(property: StringName) -> Variant:
+	var m := monitor_of(property)
+	return null if m < 0 else monitor_views.get(m, "off")
+
+
+func _set(property: StringName, value: Variant) -> bool:
+	var m := monitor_of(property)
+	if m < 0:
+		return false
+	var views := monitor_views.duplicate()
+	views.erase(m)
+	if value is String and value in IafMonitors.modes():
+		views[m] = value
+	monitor_views = views
+	return true
+
+
+## The monitors' choices read from `cfg` (`views` its monitor_views): IafMonitors.migrate, the valid ones; with none,
+## the earlier single "Second screen" and its "Monitor" (-1: the first monitor other than the primary one, `primary`).
+static func views_of(cfg: ConfigFile, views: Dictionary, primary: int) -> Dictionary:
+	var old = cfg.get_value("gameplay", "second_screen", "off")
+	var at = cfg.get_value("gameplay", "second_screen_monitor", -1)
+	return IafMonitors.migrate(views, str(old), at if at is int else -1, primary)
+
+
+static func monitor_of(property: StringName) -> int:
+	var p := String(property)
+	return int(p.substr(8)) if p.begins_with("monitor_") and p.substr(8).is_valid_int() else -1
+
+
 func save() -> void:
 	apply_display()
 	if isolated():
@@ -769,6 +799,7 @@ func read_config(cfg: ConfigFile) -> void:
 				key_bindings[int(k.substr(1))] = [
 					null if v[0] == null else int(v[0]), null if v[1] == null else int(v[1])
 				]
+	monitor_views = views_of(cfg, monitor_views, DisplayServer.get_primary_screen())
 	# The earlier on / off switch: Off is Never.
 	if cfg.get_value("gameplay", "update_check", true) == false and not cfg.has_section_key("gameplay", "update_mode"):
 		update_mode = "never"

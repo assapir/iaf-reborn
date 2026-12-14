@@ -759,6 +759,10 @@ func focal_length() -> float:
 ## Ours, the full MFD view (terrain_view.gd _mfd_step): the 3D cockpit's focal length (px) while above 0, in place of
 ## the zoom's (view_3d_focal).
 var focal_3d := 0.0
+## Ours, Modern IAF's main view over several monitors (modern-iaf/flight/monitor_window.gd spread): the share of the
+## window's width the 3D cockpit's zoom angles span (the game's own monitor's), so the wider window shows a wider view
+## at the same scale; 1 in one window on one monitor.
+static var view_share := 1.0
 ## Ours, the 3D cockpit's widest view (zoom at ZOOM_MIN, the default): this many degrees across the viewport, so the
 ## HUD and the whole front panel show looking ahead (the user's pick of 2026-11-08 from 75 / 85 / 90°; DCS's F-16C
 ## shows about 78°, docs/cockpit.md).
@@ -795,7 +799,7 @@ func zoom_limit() -> float:
 func view_3d_focal(seat := false) -> float:
 	if focal_3d > 0.0 and not seat:
 		return focal_3d
-	var w := get_viewport_rect().size.x / 2.0
+	var w := get_viewport_rect().size.x / 2.0 * view_share
 	var wide := w / tan(deg_to_rad(VIEW_3D_WIDE_DEG) / 2.0)
 	var narrow := w / tan(deg_to_rad(VIEW_3D_NARROW_DEG) / 2.0)
 	if zoom < ZOOM_MIN:  # zoomed out past the wide view (zoom_floor), on to the widest, the same way

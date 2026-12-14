@@ -10,6 +10,10 @@ extends Node3D
 
 ## The quad's visual layer (20): the EO sensor's camera leaves it out (its view has no clouds of its own).
 const LAYER := 1 << 19
+## The layers of Modern IAF's outside views' own quads (11 to 18, modern-iaf/flight/monitor_window.gd): every other
+## camera of the flight's world leaves them out.
+const VIEW_LAYER_0 := 10
+const VIEW_LAYERS := 0xff << VIEW_LAYER_0
 ## Fair-weather cumulus (cumulus humilis / mediocris): base and top (m above Weather.ground_ref), coverage 0..1 and the
 ## extinction (1/m) of density 1 (docs/rendering.md §2.1).
 const CUMULUS := {"base": 1200.0, "top": 2500.0, "cover": 0.3, "ext": 0.12}
@@ -62,8 +66,10 @@ func rebase(to: Vector3, d: Vector3) -> void:
 
 ## The cameras of one viewport that draw the clouds (the flight's: the cockpit's and the chase camera; a screenshot
 ## helper's viewport its own): their own effect, textures and quad.
-func attach(cams: Array[Camera3D]) -> void:
-	var v := {"effect": Effect.new(), "comp": Compositor.new(), "cams": cams}
+## `layer` the quad's visual layer (a Modern IAF outside view's own: modern-iaf/flight/monitor_window.gd); `effects`:
+## the effects behind a cloud read this view's textures (the main view's, the last attached with it).
+func attach(cams: Array[Camera3D], layer := LAYER, effects := true) -> void:
+	var v := {"effect": Effect.new(), "comp": Compositor.new(), "cams": cams, "effects": effects}
 	v.comp.compositor_effects = [v.effect]
 	v.color = Texture2DRD.new()
 	v.dist = Texture2DRD.new()
@@ -74,14 +80,15 @@ func attach(cams: Array[Camera3D]) -> void:
 	v.mat.set_shader_parameter("clouds", v.color)
 	v.mat.set_shader_parameter("cloud_dist", v.dist)
 	# The effects, sparks and light points behind a cloud show by the light it lets through (clouds_behind.gdshaderinc):
-	# the last viewport attached.
-	RenderingServer.global_shader_parameter_set("clouds_light", v.color)
-	RenderingServer.global_shader_parameter_set("clouds_dist", v.dist)
-	RenderingServer.global_shader_parameter_set("clouds_on", 1.0)
+	# the last viewport attached with `effects`.
+	if effects:
+		RenderingServer.global_shader_parameter_set("clouds_light", v.color)
+		RenderingServer.global_shader_parameter_set("clouds_dist", v.dist)
+		RenderingServer.global_shader_parameter_set("clouds_on", 1.0)
 	v.quad = MeshInstance3D.new()
 	v.quad.mesh = QuadMesh.new()
 	v.quad.material_override = v.mat
-	v.quad.layers = LAYER
+	v.quad.layers = layer
 	v.quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	v.quad.custom_aabb = AABB(Vector3.ONE * -1e7, Vector3.ONE * 2e7)
 	v.quad.visible = false
@@ -128,7 +135,7 @@ func update(env: Environment, sun: DirectionalLight3D, wind: Vector3, delta: flo
 				continue
 			w.mat.set_shader_parameter("full", Vector2(ef.full))
 			# The effects' (clouds_behind.gdshaderinc): the global takes the new textures only when set again.
-			if w == views.back():
+			if w == views.filter(func(x): return x.effects).back():
 				RenderingServer.global_shader_parameter_set("clouds_light", w.color)
 				RenderingServer.global_shader_parameter_set("clouds_dist", w.dist)
 				RenderingServer.global_shader_parameter_set("clouds_full", Vector2(ef.full))

@@ -424,6 +424,10 @@ func telemetry_settings() -> Dictionary:
 	var out := settings_of(_keys)
 	var choices = load("res://shared/util/pref_choices.gd")
 	out["preset"] = choices.preset_of(choices.preset_values())
+	# The monitors' choices as words (the collector keeps no dictionary): "mfds,outside", "" with none.
+	var views := monitor_views.values()
+	views.sort()
+	out["monitor_views"] = ",".join(views)
 	return out
 
 

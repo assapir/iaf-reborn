@@ -33,7 +33,8 @@ lights and the lit labels at night); the panel's night art is not used.
   span the range (`cockpit.gd` `view_3d_focal`, `VIEW_3D_NARROW_DEG`). Each step narrows the view: the true size is
   kept between the wide and the narrow view. The trackpad zooms as the wheel, in the system's scroll direction. One
   scroll zooms one way: a step against the last one taken under 250 ms before is dropped (`Settings.zoom_steps`; macOS
-  sends events of the other sign at a scroll's end and in its momentum), and a knob that comes under the pointer during the scroll leaves
+  sends events of the other sign at a scroll's end and in its momentum), and a knob that comes under the pointer during
+  the scroll leaves
   the wheel to the zoom; a switch under the pointer leaves it too (only a knob or lever with a turn takes the wheel).
   The wheel zooms toward the pointer (2026-11-15, the user: "can't zoom in to see things under the throttle"): the
   point under the pointer stays under it while the view narrows, the head turning toward it (`terrain_view.gd`
@@ -44,7 +45,8 @@ lights and the lit labels at night); the panel's night art is not used.
   flight (records 192 / 193 of `data/keys.json`, command 205; the Keys screen's Views group); the body is shown at
   every flight's start. The body never takes the mouse (§5.3).
 - **Lean (2026-11-15; one hold control since 2026-11-18, approved):** hold Shift + Left / Right to lean the head 6 cm
-  left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift + = / Shift + -) 10 cm up / 15 cm down;
+  left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift +
+  = / Shift + -) 10 cm up / 15 cm down;
   the head eases there in about 0.2 s and back to the seat on the release (records 126–131 of `data/keys.json`,
   command 204; the Keys screen's Views group rebinds them; `views.gd` `lean`). Forward held longer than 0.8 s goes on
   at 0.3 m/s to 30 cm: with the head down, the F-16's MAX POWER switch behind the throttle's grip. The F-35I's
@@ -56,7 +58,8 @@ lights and the lit labels at night); the panel's night art is not used.
   within 60 cm of the eye, the answer kept while the head holds still). The pilot's body hides while the head is off
   the seat: it does not move with the head, and from the seat the left glove covers the ELEC panel's MAIN PWR and the
   legs the lower pedestal. Tried and dropped (2026-11-18): a second set of hold keys (Shift + Q / E / K) beside these
-  (the user: "Why need lean in arrows and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`, `_mfd_view_shot.gd`.
+  (the user: "Why need lean in arrows and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`,
+  `_mfd_view_shot.gd`.
 - **Full MFD view (2026-11-18, approved):** Shift + , shows the left MFD close up, Shift + . the right one (the caps
   marked < and >: left and right; records 198 / 199, command 207; on Shift + N / M for some hours, where Shift + N
   is the night-vision goggles' key, `terrain_view.gd` `_own_key`); in the F-35I either key shows the panoramic
@@ -64,7 +67,8 @@ lights and the lit labels at night); the panel's night art is not used.
   and the view narrows until the display with its push buttons fills nine tenths of the screen's height (the F-35I's:
   of its width), in a quarter of a second; every button is clicked with the mouse there. The same key or Esc goes
   back to the seat's view; the other display's key cuts to that display. The HUD's look-down readout and the
-  helmet's symbols are left out of the close-up: they lay over the display's push buttons. The jet flies on and every other key works
+  helmet's symbols are left out of the close-up: they lay over the display's push buttons. The jet flies on and every
+  other key works
   as from the seat; a view that leaves the cockpit ends it (`terrain_view.gd` `mfd_view_key`, `_mfd_step`;
   `cockpit3d.gd` `display_frame`). Pictures: `modern-iaf/tests/_mfd_view_shot.gd`.
 - **Mouse look (2026-11-11, the Mac play test's finding 9):** hold the right mouse button and move the mouse to turn
@@ -112,7 +116,8 @@ F-16's.
 Each dir holds, in the shapes `shared/cockpit/cockpit.gd` reads (docs/cockpit.md), only our own files:
 - `cockpit.json`: the layout the 3D cockpit reads (below);
 - `rwrsymb.png` (the RWR symbols), `map.json` (the TSD map in the EMF-JSON shape `IafEmf` fills), `isr.png` (the
-  ground-map picture), `adi.png` (the ADI ball, which the F-16s' layout reads), `mfds.png` (the MFD atlas and its 5 × 5 font): §8.
+  ground-map picture), `adi.png` (the ADI ball, which the F-16s' layout reads), `mfds.png` (the MFD atlas and its 5 × 5
+  font): §8.
 
 The cockpit loads with any display file missing: the display that needs it draws without it.
 
@@ -335,7 +340,8 @@ switches as FlightGear models them.
   below): each is its own `toggle` in `f16_controls.json`. A click flips that switch alone, with its click
   (`SFX_BUTTON`), and sends its own command, `[219, 1, i]` on and `[219, -1, i]` off (i: MMC 0, ST STA 1, MFD 2,
   UFC 3). Once all four are on the avionics step is done. A switch refused (before the generators) goes back off.
-  Ctrl+A throws all four together: on (with the SNSR PWR panel's FCR, RDR ALT, LEFT HDPT and RIGHT HDPT) while any of the eight is off, off only when all eight are on.
+  Ctrl+A throws all four together: on (with the SNSR PWR panel's FCR, RDR ALT, LEFT HDPT and RIGHT HDPT) while any of
+  the eight is off, off only when all eight are on.
 - **FCR and RDR ALT** (2026-11-13, the switches audit's M1): FlightGear's right console has both as their own objects,
   `fcr-switch` and `rdr-alt-switch` on the SNSR PWR panel, turning on `f16/avionics/power-fcr` (OFF 0 / ON 1) and
   `f16/avionics/power-rdr-alt` (OFF 0 / STBY 1 / ON 2)[^fg-right]; `CONTROLS` makes them the nodes `FCR` and
@@ -443,7 +449,8 @@ on (`iaf-tools` `training.rs`).
   cue.
 - **The in-between positions (2026-11-16, finish list C3):** MAIN PWR, the JFS and RDR ALT each have three positions
   in the flight model (`start.rs` `Start::position`, the one source the 3D cockpit shows: `f16_controls.json`
-  `system`). MAIN PWR at BATT: the battery's power only (the lamps, the engine gauges, the INS's alignment); the generators
+  `system`). MAIN PWR at BATT: the battery's power only (the lamps, the engine gauges, the INS's alignment); the
+  generators
   stay off the buses, so the displays wait for MAIN PWR, and the checklist's main power step waits for it too
   (inferred). The JFS at START 1 starts the engine as START 2 does (one
   accumulator against two; the same timing, inferred); either springs back to OFF once the engine sustains itself.
@@ -825,21 +832,26 @@ carry goggles on the pilot's helmet:
 
 - **Down and up.** Shift + N (record 255, command 303; `terrain_view.gd` `_goggles_key`) flips them down before the
   eyes and up again, at any height. A flight starts with them up. The state is Rust's (`iaf_avionics::nvg::Goggles`,
-  `IafGoggles`, held by `cockpit.gd` `goggles`). The US practice takes off unaided and flips the goggles down above about
+  `IafGoggles`, held by `cockpit.gd` `goggles`). The US practice takes off unaided and flips the goggles down above
+  about
   2,000 ft (research §3, second-hand); the sim leaves it to the pilot.
 - **What the pilot sees** (the user's "fix", 19 November 2026). Down, the tubes' picture fills a round field 40° across
   (`iaf_avionics::nvg::FIELD_DEG`, the AN/AVS-9 class's; research §4), fixed to the head: its centre is the head's
   forward line, which the 3D cockpit's eye looks 12° below (`cockpit.gd` `VIEW_3D_LOOK_DOWN_DEG`), so the field sits in
   the view's upper part, over the HUD and the canopy, and turns with every head move (`terrain_view.gd`
   `_goggles_frame`). Below and around it the pilot sees with the naked eye: the panel in its own night lighting, as a
-  pilot looks under the tubes at the instruments (research §3). Where the field overlaps the panel's top, the panel shows
-  through the tubes. The picture is the night-vision shader of [../../docs/rendering.md](../../docs/rendering.md) §8 with
+  pilot looks under the tubes at the instruments (research §3). Where the field overlaps the panel's top, the panel
+  shows
+  through the tubes. The picture is the night-vision shader of [../../docs/rendering.md](../../docs/rendering.md) §8
+  with
   the late Gen III tube of today's missions, its gain set by what the field sees. It is drawn in the pilot's own view
-  only (the cockpit, free look, padlock and HUD-only views; `Goggles::drawn`); an outside view shows the naked-eye night.
+  only (the cockpit, free look, padlock and HUD-only views; `Goggles::drawn`); an outside view shows the naked-eye
+  night.
 - **NVIS / NORMAL.** Down, the switch decides the cockpit's glare in the tubes (`Goggles::glare`, set every frame):
   at NVIS none, the lighting the goggles suit; at NORMAL the shader's `glare` (0.15), which lowers the tubes' gain and
   washes out the field's lower part, as one light the goggles do not suit degrades their picture (research §3). The
-  glare is the same whatever the lighting panel's dimmers and the power (inferred: one level for the cockpit's light). The
+  glare is the same whatever the lighting panel's dimmers and the power (inferred: one level for the cockpit's light).
+  The
   switch's place is the model's (the lighting panel, right console; FlightGear's F-16); NVIS also holds the lamps dim.
 - **NVIS green.** At NVIS the cockpit's flood and backlit labels light NVIS Green A (`cockpit3d.gd` `NVIS_FLOOD`,
   `NVIS_BACKLIGHT`; Modern IAF's F-16s only): the colour the US goggle-lighting standard sets for the primary and
@@ -1277,7 +1289,8 @@ model (with the 3D cockpit, the HUD glass, the stores and the lights on it) in i
   last in that view (`cockpit_composite.gdshader`), so the flight's auto exposure, tonemap and anti-aliasing apply to
   the cockpit as before, and the clouds, rain and effects stay outside the canopy; the picture itself is drawn at
   full size with MSAA 4× and no FXAA whenever the flight uses TAA or an upscaler (FSR 1, FSR 2, MetalFX): their
-  output loses the alpha, and an opaque cockpit picture lays black over the world (seen on Linux with TAA alone, FSR 1 alone and FSR 2,
+  output loses the alpha, and an opaque cockpit picture lays black over the world (seen on Linux with TAA alone, FSR 1
+  alone and FSR 2,
   2026-11-12; on the Mac with MetalFX, 2026-11-11); the frame rate with the player's settings stayed within the
   run-to-run noise (32–42 fps either way on the Iris Xe); the 2D layers (the HUD symbology,
   the night vision goggles) lie over both as before; the quad is on the clouds' layer, which the EO sensor's camera
@@ -1375,7 +1388,6 @@ layer, 14.29 / 14.17 ms with it.
 ## 7. Open
 - The F-16s' HUD field (§4) is sized to fit the 3D combiners, smaller than the real HUDs' 20° × 13.5°.
 - The gun cross's place under the boresight (inferred).
-- The second screen (§9): clicks on its push buttons, and a choice of the monitor with three or more.
 
 ## 8. Display data
 
@@ -1514,40 +1526,87 @@ openstreetmap.org/copyright" (also in [docs/credits.md](../../docs/credits.md)).
   pages only); the sim does not use it.
 - Rivers are not drawn; the Suez Canal shows only where the land polygons leave it open (a thin line).
 
-## 9. The second screen
+## 9. Other monitors
 
-With a second monitor, Preferences → Graphics "Second screen" (built 2026-12-13; the user, 13 Dec 2026: "Whatever
-needs to be done, just continue to finish, worst case will tune later") opens a borderless window on it that shows the
-jet's cockpit displays. The main view stays on the first monitor, unchanged. With one monitor the row is greyed
-("Needs a second monitor.") and no window is made.
+Preferences → Monitors, a section of its own beside Graphics (the user, 13 Dec 2026: "lets move to it's own settings
+maybe? I am worry where it becomes big"), sets each monitor other than the game's (built 2026-12-13; the
+user, 13 Dec 2026: "so maybe "second" isn't a good term, so we will need to suppport any number of monitors, and if
+possible, also just streching the main view (not strechine, just showing bigger angle?"). On top, the monitors'
+layout: a box per monitor in its place on the desktop; a click or Enter on a box picks it, and under the layout the
+picked monitor's row, "Monitor N (width × height)", offers Off, MFDs, Map, Side view and Main view. MFDs, Map and Side
+view open a borderless window on that monitor; Main view spreads the game's own window over it. With MFDs, Map and
+Side view the main view
+stays on the game's monitor, unchanged: its cockpit, HUD and projection are the same with or without the other
+windows. With one monitor the row is greyed ("Needs another monitor.") and no window
+is made.
 
-| choice | screen 2 shows |
+| choice | the monitor shows |
 |---|---|
 | Off (default) | nothing: no window |
-| MFDs | the Sufa's and the Barak's two MFDs side by side, left and right as in the cockpit, each square and as large as the screen allows; the F-35I's panoramic display whole, across the screen's width |
-| Map | the display that shows the moving map now, filling the screen's height: the MFD on the HSD (the F-16s), the portal on the TSD (the F-35I). With none on it, one line: "No display shows the map: select the HSD or the TSD on a display." |
+| MFDs | the Sufa's and the Barak's two MFDs side by side, left and right as in the cockpit, each square and as large as the monitor allows; the F-35I's panoramic display whole, across the monitor's width |
+| Map | the display that shows the moving map now, filling the monitor's height: the MFD on the HSD (the F-16s), the portal on the TSD (the F-35I). With none on it, one line: "No display shows the map: select the HSD or the TSD on a display." |
+| Side view | the main view carried on beyond its edge, from the same eye: the cockpit (the canopy frame, the sills, the consoles) and the world outside, turned so the two views join at the monitors' edge: a wider angle of view, not a stretched picture |
+| Main view | a part of the main view itself: the game's window covers the game's monitor and every monitor set to Main view, so the view (the HUD with it) is centred across them and is wider by their width |
 
-What it is (`modern-iaf/flight/second_screen.gd`, `cockpit3d.gd exported_displays`):
+What it is (`modern-iaf/flight/monitor_window.gd`, `cockpit3d.gd exported_displays`):
 
-- **The same pictures, drawn once.** Each 3D screen already draws its display into a SubViewport (§6, `cockpit3d.gd
-  _screen_viewport`). The window shows those textures; the F-35I's map is the TSD portal's part of the panoramic
-  display's texture. Nothing is drawn a second time.
+- **Any number of monitors, each with its own choice.** Two monitors can show the MFDs and the map, or two outside
+  views, or any mix. The setting is `Settings.monitor_views` ({monitor: choice}); each row is the setting
+  `monitor_<n>`.
+- **The same display pictures, drawn once.** Each 3D screen already draws its display into a SubViewport (§6,
+  `cockpit3d.gd _screen_viewport`). An MFDs or Map window shows those textures; the F-35I's map is the TSD portal's
+  part of the panoramic display's texture. Several windows show the same textures; nothing is drawn a second time.
 - **The same brightness.** Each picture is shown at its screen's own level: dark on a cold jet, at the MFD
   brightness when powered, turned down at night (§5.5).
-- **The keyboard stays with the jet.** The window never takes the focus. No key of its own: the choice is a setting.
 - **Clicks work the displays.** A left click on an MFD presses the push button whose label is under it (the label's
-  touch zone, `mfd.gd touch_osb`, as the F-35I's portals take them), since screen 2 shows the display without its
+  touch zone, `mfd.gd touch_osb`, as the F-35I's portals take them), since the window shows the display without its
   bezel; a click on the F-35I's panoramic display taps it as a click in the cockpit does (`pcd.gd click`), in the Map
   crop too. Both go through the cockpit's own handlers (`cockpit3d.gd exported_displays`: each display's tap, the
   MFD's `press`); a click on a page (the radar's cursor) does nothing there.
-- **The monitor.** "Monitor", under "Second screen" with three monitors or more, lists every monitor connected but the game's, by its number from 1
-  and its size. Until one is chosen, the first monitor other than the game's is used. A chosen monitor that is
-  unplugged, or that now holds the game, gives way to the first other one; when unplugged, the Settings row says
-  "Monitor N is not connected: connect it or choose another." under its name. One rule decides it for the row and the flight
-  (`second_screen.gd screen_of`).
-- **Its own swap chain without vsync,** so the flight never waits for the second monitor's refresh.
-- **When:** the flight opens it at its start (`sim_flight.gd`), so a change applies at the next flight; it closes with
-  the flight.
+- **The side view: one camera per monitor.** Each Side view window has a camera of its own in the flight's
+  world. Each frame it takes the main view's current camera (the cockpit's, or the outside view's on F2 / F10), its
+  place, its height of view and its look down at the panel, and turns about the head's own vertical (the jet's up; in
+  an outside view such as F2 the world's) by the monitor's yaw: a monitor right of the game's starts at the main view's right
+  edge, and is turned by half its own width past it; a farther one starts at that one's edge
+  (`iaf_avionics::monitors::outside`, by the monitors' places on the desktop; the widths are taken at the head's level,
+  so a view that looks down
+  still joins). So the views join at each monitor's edge, in a bank too, and each keeps its own undistorted
+  perspective. The main view's projection
+  (`terrain_view.gd`: the cockpit's frustum with its vertical offset) is read from its camera; the outside views
+  take the same height of view and offset. In an outside view (F2, F10) the side views widen that view the same way. They take the main window's antialiasing and 3D scale too.
+- **What a side view draws.** The same scene as the main view from the same eye: the world, the jets, the effects, the
+  weather and, in the cockpit view, the cockpit. The 3D cockpit is drawn in its own world about the origin and laid
+  over the main view as a picture (`cockpit_origin.gd`); each side view draws that cockpit world once more through its
+  own turned camera (`cockpit_origin.gd eye`, the same place, turn and frustum as the side view's) and lays the picture
+  over its view the same way, on its own layer. So the canopy frame, the sills and the consoles run on across the
+  monitors, as in DCS World's side viewports (2026-12-13, the user: "if so one shouold see the cockpit ends"). The
+  volumetric clouds are marched for each side view on its own (`volumetric_clouds.gd attach`, the view's own visual
+  layer 11 to 18, `VIEW_LAYERS`, which every other camera leaves out), so the clouds join across the monitors; past
+  eight side views the others show neither the clouds nor the cockpit. With Upscaling on, a side view's cockpit is
+  scaled up with its view (the main view's sharp layer, §6.3, is not drawn there), so it is a little softer.
+- **The main view across monitors.** With Main view the flight makes the game's window borderless and spreads it from
+  the leftmost of those monitors' left edge to the rightmost's right edge, at the height all of them show
+  (`monitor_window.gd spread`, the rectangle by `iaf_avionics::monitors::spread_rect`); it gives the window back as it
+  was when the flight ends. The view keeps its height of
+  view and grows sideways by the window's width, so nothing is stretched up and down; it is one flat view, so the
+  sides of a wide window stretch sideways as in any wide picture. The 3D cockpit's zoom keeps the game's monitor's
+  width (`cockpit.gd view_share`), so the cockpit and the HUD keep their size. With two monitors of the same size the
+  view's centre, the HUD's with it, falls on the join between them. A monitor set to Main view must sit beside the
+  game's monitor, directly or through another one set to Main view; one that does not is not covered, and its row
+  says "Main view needs this monitor beside the game's: move it or choose another." Where the system keeps a window
+  on one display (macOS with a separate Space per display, Wayland, which places windows itself), the flight finds the
+  window not spread a second after its start, gives it back as it was, and says "This system keeps the game on one
+  display: the main view stays on its monitor."
+- **The keyboard stays with the jet.** No window takes the focus. No key of its own: the choice is a setting.
+- **The monitor's place.** The rows are numbered from 1 in the order the system lists the monitors, each with its
+  size. A monitor with a choice that is unplugged, or that now holds the game, opens no window; when unplugged, its
+  row stays, with "Monitor N is not connected: connect it or set it to Off." under its name; set to Off, the row goes.
+  One rule decides it for the rows and the flight (`iaf_avionics::monitors::plan`, through `IafMonitors`;
+  `monitor_window.gd` reads the monitors and makes the windows). The earlier single "Second screen"
+  setting carries over: its choice on its monitor, or on the first monitor other than the game's.
+- **Its own swap chain without vsync,** so the flight never waits for another monitor's refresh.
+- **When:** the flight opens the windows at its start (`sim_flight.gd`), so a change applies at the next flight; they
+  close with the flight.
 - **The map is one of the jet's own displays.** In the real F-16 and F-35 the moving map is a format of the MFDs (the
   HSD) or a portal of the panoramic display (the TSD); there is no separate map display. Other sims export the same
   displays the cockpit has: DCS World's monitor configuration places the left and right MFD viewports beside the main
@@ -1555,17 +1614,63 @@ What it is (`modern-iaf/flight/second_screen.gd`, `cockpit3d.gd exported_display
   monitors[^bms-rtt]. So "Map" shows the display that carries the map, and does not draw a map of its own (an extra
   HSD would cost about the HSD's own 1.8 ms a frame, docs/status.md).
 
-**Cost** (`modern-iaf/tests/_second_screen_shot.gd`, the Iris Xe laptop, 2026-12-13: a 3,840 × 2,160 and a
-1,920 × 1,080 virtual monitor in the hidden compositor, the game's window 1,920 × 1,080 on the first, screen 2
-filling the second; the default settings, airborne in the cockpit, vsync off, 300 frames a sample, four runs): the
-second window's own GPU time 0.24 to 0.33 ms; the frame 1 to 3 ms longer than with it off (41 to 42 ms a frame there),
-within the Settings' measurement noise of 3.3 ms, so its chip reads "under 3.3 ms" (front-end.md §14.1).
+**The wide view: two layouts (decided 2026-12-13).** Two ways are in use:
 
-Tests: `modern-iaf/tests/test_front_end.gd` (the rows, greyed with their why on one monitor, no window made),
-`modern-iaf/tests/test_second_screen.gd` (the monitor rule; a click on each jet's displays presses or taps through the
-cockpit). Pictures:
-`GODOT_WINDOW_SCREENS=2 tools/godot_window.sh … -s ../modern-iaf/tests/_second_screen_shot.gd` (screen 1, screen 2 in
-each mode, the notice in both languages; `GODOT_WINDOW_SCREENS=2` gives the hidden compositor a second monitor).
+- DCS World draws one viewport per monitor, each with its own view direction: `MonitorSetup.lua` gives each viewport
+  `viewDx`, the "horizontal default viewpoint direction"[^hoggit-monitors], and the left, centre and right cameras of a
+  three-monitor setup are `viewDx` -1, 0 and 1. That gives angled side monitors a natural wrap-around view, and it
+  costs a scene render per camera[^fly-dcs-triple].
+- Falcon BMS draws one view: a wide window across the monitors (spanned by the graphics driver) with one field of view
+  for all of them, which stretches into a fisheye at the sides[^bms-multi].
+
+Modern IAF offers both, a choice per monitor (the user, 13 Dec 2026: "lets say I have 2 monitors and want the hud in
+the middle, is that possible?"):
+
+- **Side view** (DCS's three viewports): the main view keeps its own projection, so its cockpit and HUD stay
+  exactly as on one monitor, centred on the game's monitor, and each other monitor adds its own angle of view. Each
+  monitor is its own flat view: at a join the views meet exactly at the head's level, and above and below it the
+  scale changes a little, as between DCS's viewports. It costs a second draw of the world and the cockpit per side view.
+- **Main view** (DCS's one wide viewport, BMS's spanned view): one wide view over the game's monitor and the others
+  set to Main view, centred across them; with two monitors the HUD's centre falls on the join between them, under
+  the monitors' frames. It costs the larger picture.
+
+Both are opt-ins, with their cost on the row's chip.
+
+**The monitors' layout (2026-12-13; the user: "and maybe nicer way to configure how monitors behave?").** On top of
+the Monitors section, the monitors are drawn as boxes in their places and sizes on the desktop, as the operating
+systems' display settings draw them ("Each display will be numbered to help you identify them"[^ms-displays]), and as
+DCS sets a role per monitor in its monitor setup[^hoggit-monitors]. Each box carries its number and what it shows; the
+game's box reads Game and cannot be picked. A click on another box, or Enter on it, picks it: its row shows under the
+layout. A monitor with a choice that is unplugged has no box; its row shows under the picked one's. The boxes keep the
+desktop's left and right in Hebrew too. A preview of each monitor's picture is not drawn: it would need a render of the
+flight in the front end.
+
+**Cost** (`modern-iaf/tests/_monitors_shot.gd`, the Iris Xe laptop, 2026-12-13: three virtual monitors in the hidden
+compositor, a 3,840 × 2,160 and two 1,920 × 1,080, the game's window 1,920 × 1,080 on the first, each other window
+filling its monitor; airborne in the cockpit, vsync off, 300 frames a sample, two runs (the side views with the
+cockpit in them: one run each, 2026-12-13); the main view alone took 38
+to 44 ms a frame there with the default settings, 47 to 50 ms with Everything on):
+
+| on the other monitors | frame time added (default settings) | Everything on | each window's own GPU time |
+|---|---|---|---|
+| MFDs on one, Map on another | +2 to +5 ms | +9.5 to +13.5 ms | 0.3 ms |
+| Side view on one (the cockpit in it) | +30.5 ms | +41.5 ms | 27 ms (35.5 ms) |
+| Side view on two (the cockpit in them) | +67 ms | +84.5 ms | 25.5 to 27.5 ms (32 to 36 ms) |
+| Main view over a second 1,920 × 1,080 monitor (the window 3,840 × 1,080) | +26 to +39 ms | | the main view's 30 to 33 → 55 to 69 ms |
+
+The displays' windows cost little GPU time; the frame grows by their windows' own presenting, more than the
+Settings' measurement noise: their chip reads "medium". A side view, or the main view over another monitor,
+about doubles the time of a frame on this laptop: their chips read "high". On the Iris Xe a wide view is a choice for
+a stronger computer.
+
+Tests: `modern-iaf/tests/test_front_end.gd` (the Monitors section: a box per monitor, a box picked shows its row,
+greyed with its why on one monitor, an unplugged one's notice, the old setting carried over, no window made),
+`modern-iaf/tests/test_monitors.gd` (the rule; the side views' yaws; a click on each jet's displays presses or taps
+through the cockpit; a side view joined to the main view's edge). Pictures: `GODOT_WINDOW_SCREENS=3 tools/godot_window.sh … -s ../modern-iaf/tests/_monitors_shot.gd`
+(three monitors: the MFDs and the map on two monitors, the map's notice in both languages, the side view on two
+monitors level and in a bank, the cockpit running on across them; two monitors: the main view across the pair, and
+the side view beside it;
+`GODOT_WINDOW_SCREENS=N` gives the hidden compositor N monitors).
 
 
 [^uoaf]: UOAF codex, "RWR" (Falcon BMS community reference of the US AN/ALR-56: airborne emitters "displayed with an
@@ -1578,7 +1683,8 @@ each mode, the notice in both languages; `GODOT_WINDOW_SCREENS=2` gives the hidd
 [^hershey]: hershey-fonts, Kamal Mostafa (`futural.jhf`; the Hershey Fonts licence in `COPYING`): https://github.com/kamalmostafa/hershey-fonts
 [^heebo]: Heebo, Google Fonts' repository `ofl/heebo` (version 3.100, from github.com/OdedEzer/heebo at 76c7d53; OFL.txt): https://github.com/google/fonts/tree/main/ofl/heebo
 [^fg-hud]: FlightGear F-16 wiki, "HUD": the Symbology Intensity wheel at the upper left of the ICP, the other HUD
-  controls on the HUD Remote Control Panel on the right console, DAY / AUTO BRT / NIGHT. https://github.com/NikolaiVChr/f16/wiki/HUD
+  controls on the HUD Remote Control Panel on the right console, DAY / AUTO BRT / NIGHT.
+  https://github.com/NikolaiVChr/f16/wiki/HUD
 [^bms-ramp]: Falcon BMS forum, "Ramp start?", wedge (post 119008): "ELEC panel (Throttle; below)", "ENG & JET START panel (back – above EXT LIGHTING)", "AVIONICS POWER panel (stick)", "INS knob – ALIGN NORM" (weak: a sim community's checklist), https://forum.falcon-bms.com/post/119133
 [^jfs50]: F-16.net forum, "JFS and avionics question" (the flight manual: "As the engine accelerates through 50 % rpm, a sensor causes the JFS to shut down automatically"; about 50 % on a P&W and 54 % on a GE engine), https://www.f-16.net/forum/viewtopic.php?p=13518
 [^fg-left]: FlightGear F-16 at ef4f192, `Models/Cockpit/Main/panels_mlu_left-console.xml`: `SW_MAIN_POWER` (knob on `fdm/jsbsim/elec/switches/main-pwr`, 0–2) and `SW_JET_FUEL` (knob on `f16/engine/jfs-start-switch`, −1–1; `Nasal/states_and_autostart.nas`: 1 is START 2), https://github.com/NikolaiVChr/f16
@@ -1640,4 +1746,8 @@ each mode, the notice in both languages; `GODOT_WINDOW_SCREENS=2` gives the hidd
 [^iafgear]: IDF Spokesperson's Unit, Ori Shifrin, "Landing and Take-Off Exercise" (CC BY-SA 3.0, 8 Aug 2012), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Landing_and_Take-Off_Exercise.jpg
 [^iafsufa]: IDF, "First Female Pilot to Fly F-16I (Sufa) Aircraft" (CC BY 2.0, 3 Feb 2010), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_(Sufa)_Aircraft.jpg
 [^dcs-mfcd]: Eagle Dynamics forum, threads on `MonitorSetup.lua` (`LEFT_MFCD` / `RIGHT_MFCD` viewports, each a rectangle on the desktop, "both MFCDs on 2nd monitor"), https://forum.dcs.world/topic/291212-both-mfcds-on-2nd-monitor (second-hand: the forum refuses automated access; read through a search engine's summary, 13 December 2026).
+[^hoggit-monitors]: Hoggit wiki, "Exporting MFCD Displays" (a `MonitorSetup.lua` with its `Center` viewport: `viewDx = 0; -- Horizontal default viewpoint direction`), https://wiki.hoggitworld.com/view/Exporting_MFCD_Displays (checked 13 December 2026).
+[^fly-dcs-triple]: Fly Away Simulation, "How to set up triple monitors in DCS World": "The standard viewDx values of -1, 0 and 1 select left, centre and right camera directions"; three viewports give "Angled side panels and a more natural wrap-around view", and "DCS renders three camera views, increasing GPU and scene-rendering load"; one wide viewport stretches "heavily near the outer edges", https://flyawaysimulation.com/ask/answers/set-up-triple-monitors-dcs-world/ (checked 13 December 2026).
+[^bms-multi]: Falcon BMS forum, "Support for multiple monitors, maskable fields of view, etc. questions": "you will always get one fov for all projectors at the same time which results in a fisheye effect for the side projectors"; "i didn't find a way to "simulate" multi frustum rendering in bms", https://forum.falcon-bms.com/topic/9405/support-for-multiple-monitors-maskable-fields-of-view-etc-questions/17 (checked 13 December 2026).
+[^ms-displays]: Microsoft Support, "How to use multiple monitors in Windows": "Each display will be numbered to help you identify them more easily"; "In Display settings, select and drag the display to where you want", https://support.microsoft.com/en-us/windows/how-to-use-multiple-monitors-in-windows-329c6962-5a4d-b481-7baa-bec9671f728a (checked 13 December 2026).
 [^bms-rtt]: Invictus Cockpits, "Cockpit Displays in BMS" (AIM Cockpit Manager wiki): "configure BMS to send your MFD, DED, RWR, EHSI, and HUD views to secondary monitors on the same PC using RTTClient", each in its own window placed by `RTTClient.ini`, https://github.com/invictuscockpits/aim-cockpit-manager-releases/wiki/Cockpit-Displays-in-BMS (checked 13 December 2026).

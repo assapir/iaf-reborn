@@ -52,7 +52,7 @@ var _env: WorldEnvironment
 var _cockpit_env := Environment.new()
 var _sky := Sky.new()
 var _sync_t := INF
-var _quad := MeshInstance3D.new()
+var _quad: MeshInstance3D
 var _probe := MeshInstance3D.new()  # the sharp layer's exposure grey (cockpit_probe.gdshader)
 var _shown: Node3D  # the node whose visibility switches the cockpit world on (own_bc)
 ## While the 3D view is upscaled: the cockpit's picture again at the window's resolution (cockpit_sharp.gdshader), on a
@@ -92,17 +92,9 @@ func setup(world_camera: Camera3D, world_rig: Node3D, sun: DirectionalLight3D, e
 	rig.add_child(camera)
 	camera.current = true
 	add_child(viewport)
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shared/cockpit/cockpit_composite.gdshader")
-	mat.set_shader_parameter("cockpit", viewport.get_texture())
-	mat.render_priority = Material.RENDER_PRIORITY_MAX  # the last transparent thing drawn
-	_quad.mesh = QuadMesh.new()
-	_quad.material_override = mat
-	_quad.extra_cull_margin = 16384.0
-	_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The main view's only, as the clouds' quad: the EO sensor's camera shares the flight's world and leaves this layer
 	# out (terrain_view.gd _update_eo_view), so the cockpit is not laid over the TV picture on the MFD.
-	_quad.layers = preload("res://shared/terrain/volumetric_clouds.gd").LAYER
+	_quad = overlay(viewport.get_texture(), preload("res://shared/terrain/volumetric_clouds.gd").LAYER)
 	_quad.visible = false
 	world_camera.add_child(_quad)
 	var probe_mat := ShaderMaterial.new()
@@ -156,13 +148,42 @@ static func grey_tonemap(v: float, bcs: Vector3) -> float:
 	return (s * bcs.x - 0.5) * bcs.y + 0.5
 
 
+## A full-screen quad on visual layer `layers` that lays the cockpit's picture `tex` over a view as its last
+## transparent thing (cockpit_composite.gdshader); the main view's, and each Modern IAF side view's
+## (modern-iaf/flight/monitor_window.gd).
+static func overlay(tex: Texture2D, layers: int) -> MeshInstance3D:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shared/cockpit/cockpit_composite.gdshader")
+	mat.set_shader_parameter("cockpit", tex)
+	mat.render_priority = Material.RENDER_PRIORITY_MAX  # the last transparent thing drawn
+	var q := MeshInstance3D.new()
+	q.mesh = QuadMesh.new()
+	q.material_override = mat
+	q.extra_cull_margin = 16384.0  # never culled
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.layers = layers
+	return q
+
+
 ## The cockpit world is drawn while `node` (own_bc, a child of `rig`) is visible.
 func show_with(node: Node3D) -> void:
 	_shown = node
 
 
+## True while the cockpit's world is drawn over the main view (the cockpit view: own_bc shown, the flight's camera
+## current), worked out now, so a caller before this node's _process sees this frame's state.
+func drawn() -> bool:
+	return is_instance_valid(_shown) and _shown.visible and _world_camera.current
+
+
+## A flight-world camera transform `xf` as seen in the cockpit's world (about the origin): Modern IAF's side views on
+## other monitors draw the cockpit through their own eye (modern-iaf/flight/monitor_window.gd).
+func eye(xf: Transform3D) -> Transform3D:
+	return Transform3D(Basis(), -_world_rig.global_position) * xf
+
+
 func _process(delta: float) -> void:
-	var on := is_instance_valid(_shown) and _shown.visible and _world_camera.current  # own_bc goes on a jet switch
+	var on := drawn()  # own_bc goes on a jet switch
 	_quad.visible = on
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	var main := get_viewport()

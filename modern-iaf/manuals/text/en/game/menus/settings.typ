@@ -10,8 +10,8 @@
   (auto, 1fr),
   ([Part], [What it does]),
   [The search box], [Finds a setting by a word (@settings-search).],
-  [The sections], [#scr("graphics"), #scr("sound"), #scr("devices") and #scr("general"), each with the number of its settings. Selecting one shows its settings.],
-  [The rows], [One setting a row: its name and its control. A control is a row of choices, a switch (#scr("off") or #scr("on")), or a slider from 0 to 100 % in steps of 5 %. A graphics row ends with its #term("Cost chip") (@settings-cost).],
+  [The sections], [#scr("graphics"), #scr("monitors"), #scr("sound"), #scr("devices") and #scr("general"), each with the number of its settings. Selecting one shows its settings.],
+  [The rows], [One setting a row: its name and its control. A control is a row of choices, a switch (#scr("off") or #scr("on")), or a slider from 0 to 100 % in steps of 5 %. A graphics row and a monitor's row end with their #term("Cost chip") (@settings-cost).],
   [The pane], [Tells about the setting under the pointer or the focus: its name and what it does. For a graphics setting it also shows a picture (@settings-pictures) and the #term("Frame time") measured on this computer (@settings-frame). #scr("update_mode") has no pane: its setting is explained in @settings-general.],
   [#scr("defaults")], [Puts the settings of the section shown back to their defaults (@settings-defaults).],
   [#scr("export_settings"), #scr("import_settings")], [Write the settings to a file and read them from one (@settings-file).],
@@ -24,14 +24,12 @@ A setting that cannot be used on this computer is greyed, and a line under its n
 
 #idx("Graphics settings")
 #settings-table(
-  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "second_screen", "second_screen_monitor", "vsync"),
+  ("preset", "antialiasing", "upscaling", "shadows", "shadow_reach", "terrain_detail", "clouds", "scenery", "fullscreen", "vsync"),
   notes: (
     antialiasing: [On a Mac the fourth choice is named MetalFX.],
     shadow_reach: [The control is a switch: #scr("on") is the far reach.],
     clouds: [#scr("clouds_volumetric") is greyed on a computer whose graphics cannot draw it.],
     scenery: [Greyed, with the reason under its name, while setup's optional step is left out or not built (@setup-leave-out).],
-    second_screen: [Greyed, with the reason under its name, on a computer with one monitor.],
-    second_screen_monitor: [Shown on a computer with three monitors or more. A chosen monitor that is unplugged says so under its name; the window then opens on the first monitor other than the game's.],
   ),
 )
 
@@ -47,8 +45,6 @@ A setting that cannot be used on this computer is greyed, and a line under its n
   [#scr("clouds")], [#scr("clouds_original"), #scr("clouds_volumetric")], [#scr("clouds_original")],
   [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") without setup's step],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
-  [#scr("second_screen")], [#scr("off"), #scr("second_screen_mfds"), #scr("second_screen_map")], [#scr("off")],
-  [#scr("second_screen_monitor")], [Each monitor connected but the game's, by its number and size], [The first monitor other than the game's],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
 
@@ -99,8 +95,8 @@ The costs were measured once, on a laptop with Intel Iris Xe built-in graphics i
   [#scr("terrain_detail")], [50 %: #scr-text("cost_none"). 75 % and 100 %: under 3.3 ms.],
   [#scr("clouds")], [#scr-text("clouds_original"): #scr-text("cost_none"). #scr-text("clouds_volumetric"): #scr-text("cost_medium").],
   [#scr("scenery")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("on"): under 3.3 ms. #scr-text("scenery_detailed"): #scr-text("cost_high").],
-  [#scr("fullscreen"), #scr("second_screen_monitor"), #scr("vsync")], [#scr-text("cost_none"): they cost no drawing time.],
-  [#scr("second_screen")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("second_screen_mfds"), #scr-text("second_screen_map"): under 3.3 ms (1 to 3 ms on the Iris Xe laptop).],
+  [#scr("fullscreen"), #scr("vsync")], [#scr-text("cost_none"): they cost no drawing time.],
+  [#scr("monitor_views")], [#scr-text("off"): #scr-text("cost_none"). #scr-text("monitor_mfds"), #scr-text("monitor_map"): 2 to 5 ms on the Iris Xe laptop (#scr-text("cost_medium")). #scr-text("monitor_outside"): about 30 ms each on the Iris Xe laptop (#scr-text("cost_high")). #scr-text("monitor_span"): 26 to 39 ms on the Iris Xe laptop over a second 1,920 × 1,080 monitor (#scr-text("cost_high")).],
 )
 
 === The Off and On pictures <settings-pictures>
@@ -119,6 +115,22 @@ The costs were measured once, on a laptop with Intel Iris Xe built-in graphics i
 - When the graphics settings now differ from those of the measurement: an estimate for the settings now, worked out from the measured costs.
 
 Before the first flight the pane reads: #scr-text("frame_none")
+
+=== Monitors <settings-monitors>
+
+#idx("Monitors")#scr("monitors") sets what each monitor other than the game's shows during a flight. On top, the monitors are drawn as boxes in their places on the desktop, each with its number and what it shows; the game's box reads #scr("monitor_game"). Select a box, with the mouse or with #keycap("Enter"), and its row shows under the boxes: the monitor's number and size, its choice and its #term("Cost chip"). A change applies at the next flight.
+
+#grid-table(
+  (auto, 1fr),
+  ([Choice], [The monitor shows]),
+  [#scr("off")], [Nothing. The default.],
+  [#scr("monitor_mfds")], [The jet's displays, as large as the monitor allows. A click on a display works it as in the cockpit.],
+  [#scr("monitor_map")], [The display that shows the moving map now. With none, one line says how to show it.],
+  [#scr("monitor_outside")], [The main view carried on beyond its edge, from the same seat: the cockpit and the world outside join the main view at the monitor's edge.],
+  [#scr("monitor_span")], [A part of the main view: the game's window covers this monitor too, and the view is centred across the monitors. The monitor must sit beside the game's.],
+)
+
+With one monitor there are no boxes, and a single row is greyed with the reason under its name. A monitor with a choice that is unplugged has no box; its row shows under the others and says so under its name. Set it to #scr("off") and the row goes.
 
 === Sound <settings-sound>
 

@@ -3,16 +3,16 @@
 #     -s ../modern-iaf/tests/_front_end_shot.gd
 # Writes SHOT_DIR/<screen>_<lang>.png (free: the Scramble screen; free_time, free_random: its Date and time row at 2215
 # on day 172 (21 June in 2026) and Random; the Settings: prefs_<section>_*, prefs_about_* (the pane on Buildings and
-# trees), prefs_search_*, with GODOT_WINDOW_SCREENS=3 prefs_monitor_* and prefs_monitor_gone_* (the second screen's
-# Monitor row, its pane, a chosen monitor unplugged); the Pilot screens: _pilot) at 1920×1080 (the front end in a
-# viewport of that size, whatever the window's) with the sample pilot log and debrief of test_front_end.gd (debrief: the
-# sample flight; debrief_fail: a record from before the goals and the recording, its take-off with the gear never
-# raised; fly_again: the debrief's Fly again; log_filtered: the Pilot log filtered to one mission; hangar_<lang>.json:
-# the boxes of MARKS, the manual's numbers). SHOT_ONLY=<screens> takes those alone (comma-separated, e.g.
-# SHOT_ONLY=missions,section; SHOT_ONLY=pilot the Pilot screens); SHOT_SIZE=1280x720 renders at that size (the 1920 ×
-# 1080 canvas scaled to it). nodata_hangar / nodata_missions: a fresh install (IAF_ASSETS_DIR an empty folder for those
-# two).
-# SHOT_JET=<unit> picks that jet in the Hangar (the Sufa, f16i, if unset).
+# trees), prefs_search_*, with GODOT_WINDOW_SCREENS=2 or 3 prefs_monitor_<n>_<picked>_* and prefs_monitor_gone_<n>_*
+# (the Monitors section: the layout, the picked monitor's row and its pane; a monitor with a choice unplugged); the
+# Pilot screens: _pilot) at 1920×1080 (the front end in a viewport of that size, whatever the window's) with the sample
+# pilot log and debrief of test_front_end.gd (debrief: the sample flight; debrief_fail: a record from before the goals
+# and the recording, its take-off with the gear never raised; fly_again: the debrief's Fly again; log_filtered: the
+# Pilot log filtered to one mission; hangar_<lang>.json: the boxes of MARKS, the manual's numbers). SHOT_ONLY=<screens>
+# takes those alone (comma-separated, e.g. SHOT_ONLY=missions,section; SHOT_ONLY=pilot the Pilot screens);
+# SHOT_SIZE=1280x720 renders at that size (the 1920 × 1080 canvas scaled to it). nodata_hangar / nodata_missions: a
+# fresh install (IAF_ASSETS_DIR an empty folder for those two). SHOT_JET=<unit> picks that jet in the Hangar (the Sufa,
+# f16i, if unset).
 extends "res://../tests/godot/base.gd"
 
 const SCREENS := [
@@ -61,7 +61,9 @@ func run() -> void:
 		s.language = lang
 		s.pilot_name = "נועה גולן" if lang == "he" else "Noa Golan"
 		s.sim_jet = OS.get_environment("SHOT_JET") if OS.has_environment("SHOT_JET") else "f16i"
-		for g in ["graphics", "sound", "devices", "general"] if only == "" or "prefs" in only.split(",") else []:
+		for g in (
+			["graphics", "monitors", "sound", "devices", "general"] if only == "" or "prefs" in only.split(",") else []
+		):
 			fe.pref_group = g
 			fe.pref_search = ""
 			fe.show_page("prefs")
@@ -74,15 +76,23 @@ func run() -> void:
 				fe.show_page("prefs")
 				await _shot(vp, dir, "prefs_search_" + lang)
 				fe.pref_search = ""
-				if DisplayServer.get_screen_count() >= 3:
-					# The second screen's Monitor (GODOT_WINDOW_SCREENS=3): its pane, then a chosen one unplugged.
+			if g == "monitors" and DisplayServer.get_screen_count() >= 2:
+				# The Monitors section (GODOT_WINDOW_SCREENS=2 or 3): the first other monitor on MFDs, the last on Side
+				# view; each picked in the layout with its pane; then a monitor with a choice unplugged.
+				var n := DisplayServer.get_screen_count()
+				var main := DisplayServer.window_get_current_screen()
+				var others := range(n).filter(func(i): return i != main)
+				s.monitor_views = {others[0]: "mfds", others[-1]: "outside"}
+				for m in [others[0], others[-1]] if others.size() > 1 else [others[0]]:
+					fe.monitor_pick = m
 					fe.show_page("prefs")
-					fe._about("second_screen_monitor")
-					await _shot(vp, dir, "prefs_monitor_" + lang)
-					s.second_screen_monitor = 9
-					fe.show_page("prefs")
-					await _shot(vp, dir, "prefs_monitor_gone_" + lang)
-					s.second_screen_monitor = -1
+					fe._about("monitor_%d" % m)
+					await _shot(vp, dir, "prefs_monitor_%d_%d_%s" % [n, m + 1, lang])
+				s.monitor_views = {others[0]: "mfds", others[-1]: "outside", 8: "map"}
+				fe.show_page("prefs")
+				await _shot(vp, dir, "prefs_monitor_gone_%d_%s" % [n, lang])
+				s.monitor_views = {}
+				fe.monitor_pick = -1
 		for p in Array(only.split(",")).filter(func(x): return x != "prefs") if only != "" else SCREENS:
 			if p == "debrief":
 				fe.open_debrief(ids.pass)

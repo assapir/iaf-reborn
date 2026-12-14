@@ -8,7 +8,7 @@ extends Control
 
 const Look := preload("res://menu/look.gd")
 const Fly := preload("res://flight/fly.gd")
-const SecondScreen := preload("res://flight/second_screen.gd")
+const MonitorWindow := preload("res://flight/monitor_window.gd")
 const Wizard := preload("res://setup/wizard.gd")
 const Updater := preload("res://shared/util/updater.gd")
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
@@ -38,6 +38,15 @@ const SETTINGS_FILE := "modern-iaf-settings.cfg"
 ## tools/settings_cost.sh) and the graphics settings' Off / On pictures (<setting>.webp, previews.json,
 ## tests/_settings_previews.gd).
 const SETTINGS_DATA := "res://data/settings"
+## A monitor's displays (MFDs or Map): the frame's added time (ms) on the Iris Xe laptop (cockpit.md §9).
+const DISPLAYS_MS := 3.5
+## A monitor's side view (the world and the cockpit drawn once more): the frame's added time (ms) on the Iris Xe laptop
+## (modern-iaf/docs/cockpit.md §9), the chip's cost.
+const OUTSIDE_MS := 30.5
+## The main view spread over another monitor of the same size: the frame's added time (ms) on the Iris Xe laptop.
+const SPAN_MS := 32.0
+## The monitors' layout's drawing area (px of the canvas).
+const LAYOUT_SIZE := Vector2(760, 230)
 ## The Settings' columns on the 1920 × 1080 canvas (the r3 mock): the side list, the gap after it, the rows' list.
 const NAV_W := 280
 const NAV_GAP := 52
@@ -77,11 +86,13 @@ const SOON := [
 ## The Settings: [group, [[setting, control, choices]]]. Controls: "segments" (segmented buttons, [[label key, value]];
 ## a label without a string is shown as written), "switch" (choices: [off value, on value], default [false, true]),
 ## "slider" (0..1), "detent" (the afterburner detent: Off or the lever's place), "page" (a button that opens that
-## screen: keys_screen → keys). A row reborn shows too has no choices here: they come from
-## shared/util/pref_choices.gd (pref_choices), each named by the string "<setting>_<value>", else "<value>". Realism
-## and aids have no switch (plan.md "physics"; sim_settings.gd PROFILE). The first group is Graphics: its rows carry
-## the cost chips and open with the Preset row (§14.1). The last is General: the language and Updates on start (the
-## user, 3 Dec 2026), then telemetry's rows (telemetry-plan.md §4.2; "action": a button that does it, _act_<setting>).
+## screen: keys_screen → keys). A row reborn shows too has no choices here: they come from shared/util/pref_choices.gd
+## (pref_choices), each named by the string "<setting>_<value>", else "<value>". Realism and aids have no switch
+## (plan.md "physics"; sim_settings.gd PROFILE). The first group is Graphics: its rows carry the cost chips and open
+## with the Preset row (§14.1). Monitors is its own section (cockpit.md §9): the monitors' layout on top, the picked
+## monitor's row under it, each with its chip (_fill_monitors). The last is General: the language and Updates on start
+## (the user, 3 Dec 2026), then telemetry's rows (telemetry-plan.md §4.2; "action": a button that does it,
+## _act_<setting>).
 const PREFS := [
 	[
 		"graphics",
@@ -94,13 +105,23 @@ const PREFS := [
 			["clouds", "segments"],
 			["scenery", "segments"],
 			["fullscreen", "switch"],
-			[
-				"second_screen",
-				"segments",
-				[["off", "off"], ["second_screen_mfds", "mfds"], ["second_screen_map", "map"]]
-			],
-			["second_screen_monitor", "segments"],
 			["vsync", "switch", []],
+		]
+	],
+	[
+		"monitors",
+		[
+			[
+				"monitor_views",
+				"segments",
+				[
+					["off", "off"],
+					["monitor_mfds", "mfds"],
+					["monitor_map", "map"],
+					["monitor_outside", "outside"],
+					["monitor_span", "span"]
+				]
+			],
 		]
 	],
 	[
@@ -223,6 +244,9 @@ var pref_search := ""
 ## the Preset row's buttons; the setting the pane tells about; the other language's strings (the search's).
 var _pref_list: VBoxContainer
 var _about_box: VBoxContainer
+## The monitor picked in the Monitors section's layout (_fill_monitors): its row is shown under the boxes; -1 the
+## first.
+var monitor_pick := -1
 var _pref_rows := {}
 var _chips := {}
 var _preset_buttons := {}
@@ -1873,7 +1897,7 @@ func _fill_prefs() -> void:
 	var first := ""
 	var focusables: Array = []
 	for g in PREFS:
-		var shown: Array = g[1].filter(func(row): return _offered(row) and (pref_search == "" or _pref_matches(row)))
+		var shown: Array = _rows(g).filter(func(row): return pref_search == "" or _pref_matches(row))
 		var tab: Button = find_child("Section_" + g[0], true, false)
 		tab.find_child("Count", true, false).text = str(shown.size())
 		# While searching no section is lit: the list holds every section's matches.
@@ -1886,6 +1910,8 @@ func _fill_prefs() -> void:
 		elif g[0] == "graphics":
 			_preset_row(_pref_list)
 			first = "preset"
+		elif g[0] == "monitors":
+			shown = _fill_monitors(shown)
 		for row in shown:
 			_pref_row(_pref_list, row)
 			if first == "":
@@ -1910,7 +1936,7 @@ func _pref_matches(row: Array) -> bool:
 	var key: String = row[0]
 	var hay := ""
 	for t in [strings, _other_strings()]:
-		hay += " %s %s" % [t.get(key, ""), t.get(key + "_about", "")]
+		hay += " %s %s" % [t.get(_string_key(key), ""), t.get(_string_key(key) + "_about", "")]
 		for c in pref_choices(row):
 			hay += " " + str(t.get(c[0], c[0]))
 	hay = _plain(hay)
@@ -1987,17 +2013,17 @@ func _apply_preset(name: String) -> void:
 	_grab.call_deferred(find_child("Pref_preset", true, false).find_child("Choice_" + name, true, false))
 
 
-## Defaults: the rows shown back to their defaults (Settings.default_value, as reborn's DEFAULT: _pref_defaults), the
-## language kept.
+## Defaults: the section's rows (with a search, the rows found) back to their defaults (Settings.default_value, as
+## reborn's DEFAULT: _pref_defaults), the language kept.
 func pref_defaults() -> void:
 	for g in PREFS:
 		if pref_search == "" and g[0] != pref_group:
 			continue
-		for row in g[1]:
+		for row in _rows(g):
 			# The telemetry rows are the player's consent and its actions, not preferences: Defaults leaves them.
 			if row[0] == "language" or row[1] in ["page", "action"] or row[0].begins_with("telemetry_"):
 				continue
-			if _offered(row) and (pref_search == "" or _pref_matches(row)):
+			if pref_search == "" or _pref_matches(row):
 				Settings.set(row[0], Settings.default_value(row[0]))
 	Settings.save()
 	SoundBuses.apply()
@@ -2039,7 +2065,7 @@ func _about(key: String) -> void:
 	for c in _about_box.get_children():
 		_about_box.remove_child(c)
 		c.queue_free()
-	var graphics: bool = key == "preset" or PREFS[0][1].any(func(r): return r[0] == key)
+	var graphics := _costed(key) or key == "preset"
 	# Updates has no pane: the game manual explains it (the user, 25 Nov 2026: "the explanation box ... remove it").
 	_about_box.get_parent().visible = key not in ["", "update_mode"]
 	if not _about_box.get_parent().visible:
@@ -2047,10 +2073,10 @@ func _about(key: String) -> void:
 	var pic := _preview(key)
 	if pic != null:
 		_about_box.add_child(pic)
-	var t := _label(_about_box, s(key), "Strong")
+	var t := _label(_about_box, s(_string_key(key)), "Strong")
 	t.add_theme_font_size_override("font_size", 30)
 	t.name = "AboutTitle"
-	var d := _text(_about_box, s(key + "_about"), "Muted")
+	var d := _text(_about_box, s(_string_key(key) + "_about"), "Muted")
 	d.name = "AboutText"
 	d.add_theme_color_override("font_color", Look.TEXT)
 	if graphics:
@@ -2123,8 +2149,6 @@ func _preview(key: String) -> Control:
 
 ## A choice's name on its row (the switches' Off / On, a slider's percent).
 func _choice_name(row: Array, v) -> String:
-	if row[0] == "second_screen_monitor":
-		v = _monitor(v)[0]
 	if v is bool:
 		return s("on") if v else s("off")
 	if v is float:
@@ -2272,14 +2296,19 @@ func _after_change(key: String) -> void:
 
 
 func _set_chip(chip: Label, key: String) -> void:
-	var band := "none" if not key in PrefChoices.PRESET_KEYS else cost_band(chip_cost(key, Settings.get(key)))
+	var v = Settings.get(key)
+	var band := "none" if not key in PrefChoices.PRESET_KEYS else cost_band(chip_cost(key, v))
+	# A monitor's side view, measured on its own (modern-iaf/docs/cockpit.md §9): a second draw of the world.
+	if key.begins_with("monitor_") and v is String and v in ["outside", "span"]:
+		band = cost_band(OUTSIDE_MS if v == "outside" else SPAN_MS)
 	chip.text = s("cost_" + band)
 	# A choice other than the plain one whose difference the noise hides: no cost found, at most the noise.
-	if band == "none" and key in PrefChoices.PRESET_KEYS and not is_plain(key, Settings.get(key)):
+	if band == "none" and key in PrefChoices.PRESET_KEYS and not is_plain(key, v):
 		chip.text = cost_under()
-	# The second screen, measured on its own (modern-iaf/docs/cockpit.md §9: 1 to 3 ms): under the table's noise.
-	if key == "second_screen" and Settings.second_screen != "off":
-		chip.text = cost_under()
+	# A monitor's displays (§9: 2 to 5 ms).
+	if key.begins_with("monitor_") and v is String and v in ["mfds", "map"]:
+		band = cost_band(DISPLAYS_MS)
+		chip.text = s("cost_" + band)
 	chip.add_theme_color_override("font_color", Look.AMBER if band == "high" else Look.MUTED)
 	chip.add_theme_stylebox_override(
 		"normal", Look.box(Color(0, 0, 0, 0), Look.AMBER if band == "high" else Look.EDGE, 1, 18, Vector2(14, 2))
@@ -2325,7 +2354,7 @@ func _pref_row(parent: Control, row: Array) -> void:
 	var t := _vbox(h, 0)
 	t.custom_minimum_size.x = 230
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_label(t, s(key), "Row")
+	_label(t, _row_name(key), "Row")
 	# Greyed with its why: Scenery without setup's scenery step (PrefChoices.state), the afterburner detent and the
 	# Joystick screen with no joystick connected (they come alive when one is plugged in, _on_joy_connection).
 	var why := ""
@@ -2336,8 +2365,8 @@ func _pref_row(parent: Control, row: Array) -> void:
 		why = "scenery_left_out" if "sim-scenery" in left.get("excluded", []) else "scenery_missing"
 	elif key in ["joystick_screen", "throttle_detent"] and Joystick.device() < 0:
 		why = "joy_none"
-	elif key == "second_screen" and DisplayServer.get_screen_count() < 2:
-		why = "second_screen_none"
+	elif key == "monitor_views":
+		why = "monitor_none"  # shown only with one monitor (_rows)
 	var off := why != ""
 	if off:
 		_text(t, s(why), "Small").custom_minimum_size.x = 230
@@ -2346,14 +2375,18 @@ func _pref_row(parent: Control, row: Array) -> void:
 	ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ctl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var value = Settings.get(key)
-	if key == "second_screen_monitor":
-		# The monitor screen 2 opens on (second_screen.gd screen_of); a chosen one unplugged says so, in its place.
-		var at := _monitor(value)
-		value = at[0] if at[1] else -2  # unplugged: no choice lit, so any one picked clears the notice
-		if not at[1] and not off:
-			var gone := _text(t, s("second_screen_monitor_gone") % (Settings.second_screen_monitor + 1), "Small")
-			gone.name = "Gone"
-			gone.custom_minimum_size.x = 230
+	if key == "monitor_views":
+		value = "off"
+	elif key.begins_with("monitor_") and Settings.monitor_of(key) >= DisplayServer.get_screen_count():
+		# A monitor with a choice, unplugged (monitor_window.gd plan): no window; its row says so under its name.
+		var gone := _text(t, s("monitor_gone") % (Settings.monitor_of(key) + 1), "Small")
+		gone.name = "Gone"
+		gone.custom_minimum_size.x = 230
+	elif key.begins_with("monitor_") and Settings.monitor_of(key) in _monitor_plan().apart:
+		# Main view on a monitor that does not join the game's side by side: not spread over; its row says so.
+		var apart := _text(t, s("monitor_apart"), "Small")
+		apart.name = "Apart"
+		apart.custom_minimum_size.x = 230
 	# With no joystick connected the controls are the keyboard's (Joystick reads no axis): the row shows Keyboard, the
 	# device's choice greyed; the stored choice comes back when one is plugged in.
 	var no_joy: bool = key in JOY_ROWS and Joystick.device() < 0
@@ -2428,7 +2461,7 @@ func _pref_row(parent: Control, row: Array) -> void:
 				b.tooltip_text = Settings.privacy_url()
 			b.custom_minimum_size = Vector2(150, 48)
 			_hover(b, key)
-	if PREFS[0][1].has(row):
+	if _costed(key):
 		var chip := _label(h, "", "Chip")
 		chip.name = "Cost"
 		chip.custom_minimum_size.x = 84
@@ -2447,13 +2480,6 @@ func pref_choices(row: Array) -> Array:
 		return row[2]
 	var key: String = row[0]
 	var out := []
-	if key == "second_screen_monitor":
-		# The monitors connected but the game's, by number (from 1) and size; none with one.
-		for i in DisplayServer.get_screen_count() if DisplayServer.get_screen_count() > 1 else 0:
-			if i != DisplayServer.window_get_current_screen():
-				var px := DisplayServer.screen_get_size(i)
-				out.append(["%d (%d × %d)" % [i + 1, px.x, px.y], i])
-		return out
 	for c in PrefChoices.CHOICES.get(key, []):
 		var label := "%s_%s" % [key, c[1]]
 		if not strings.has(label):
@@ -2463,14 +2489,124 @@ func pref_choices(row: Array) -> Array:
 	return out
 
 
-## True when a row is on the screen: the second screen's Monitor only with three monitors or more (a choice to make).
-static func _offered(row: Array) -> bool:
-	return row[0] != "second_screen_monitor" or DisplayServer.get_screen_count() >= 3
+## True when setting `key` carries a cost chip: a Graphics row or a monitor's.
+static func _costed(key: String) -> bool:
+	return key.begins_with("monitor_") or _rows(PREFS[0]).any(func(r): return r[0] == key)
 
 
-## The second screen's monitor for the choice `chosen` (second_screen.gd screen_of): [monitor, the choice connected].
-static func _monitor(chosen: int) -> Array:
-	return SecondScreen.screen_of(chosen, DisplayServer.window_get_current_screen(), DisplayServer.get_screen_count())
+## The Monitors section without a search: the monitors' layout on top, and of its `rows` (_rows) the one of the monitor
+## picked there, then each unplugged monitor's with a choice (no box to pick it by). With one monitor, the greyed row.
+func _fill_monitors(rows: Array) -> Array:
+	var n := DisplayServer.get_screen_count()
+	var ms: Array = rows.map(func(r): return Settings.monitor_of(r[0])).filter(func(m): return m >= 0 and m < n)
+	if ms.is_empty():
+		return rows
+	if monitor_pick not in ms:
+		monitor_pick = ms[0]
+	_monitor_layout(_pref_list)
+	return rows.filter(
+		func(r):
+			var m := Settings.monitor_of(r[0])
+			return m == monitor_pick or m >= n
+	)
+
+
+## Group `g`'s rows: its own, the monitors' row as one row per monitor other than the game's, then each unplugged
+## one with a choice ("monitor_<n>", monitor_window.gd plan); with one monitor the monitors' row itself, greyed with
+## its why.
+static func _rows(g: Array) -> Array:
+	var out := []
+	for row in g[1]:
+		if row[0] != "monitor_views":
+			out.append(row)
+			continue
+		var at := Array(_monitor_plan().rows)
+		if at.is_empty():
+			out.append(row)
+		for m in at:
+			out.append(["monitor_%d" % m, row[1], row[2]])
+	return out
+
+
+## The monitors' layout on top of the Monitors section (modern-iaf/docs/front-end.md, the operating systems' display
+## settings and DCS's monitor setup): each monitor a box in its place and size on the desktop, its number and what it
+## shows; the game's box marked Game. A click on another box (or Enter) picks it: its row shows under the layout. The
+## boxes keep the desktop's left and right in Hebrew too.
+func _monitor_layout(parent: Control) -> void:
+	var n := DisplayServer.get_screen_count()
+	var box := PanelContainer.new()
+	box.name = "Monitors"
+	box.add_theme_stylebox_override("panel", _row_box(false))
+	parent.add_child(box)
+	var area := Control.new()
+	area.layout_direction = Control.LAYOUT_DIRECTION_LTR  # the desktop's arrangement, never mirrored
+	area.custom_minimum_size = LAYOUT_SIZE
+	box.add_child(area)
+	var all := Rect2i(DisplayServer.screen_get_position(0), DisplayServer.screen_get_size(0))
+	for i in n:
+		all = all.merge(Rect2i(DisplayServer.screen_get_position(i), DisplayServer.screen_get_size(i)))
+	var k := minf(LAYOUT_SIZE.x / all.size.x, LAYOUT_SIZE.y / all.size.y)
+	var at := (LAYOUT_SIZE - Vector2(all.size) * k) / 2.0
+	var main := DisplayServer.window_get_current_screen()
+	for i in n:
+		var r := Rect2(
+			Vector2(DisplayServer.screen_get_position(i) - all.position) * k + at,
+			Vector2(DisplayServer.screen_get_size(i)) * k
+		)
+		var b := Button.new()
+		b.name = "Screen_%d" % i
+		b.theme_type_variation = "Segment"
+		b.toggle_mode = true
+		var v: String = Settings.get("monitor_%d" % i)
+		b.button_pressed = i == monitor_pick
+		b.text = "%d\n%s" % [i + 1, s("monitor_game") if i == main else (s("off") if v == "off" else s("monitor_" + v))]
+		b.position = r.position + Vector2(4, 4)
+		b.size = r.size - Vector2(8, 8)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.clip_text = true
+		area.add_child(b)
+		if i == main:
+			b.disabled = true
+			b.focus_mode = Control.FOCUS_NONE
+			continue
+		b.pressed.connect(_pick_monitor.bind(i))
+		_hover(b, "monitor_%d" % i)
+
+
+## The choice `value` of row `key` focused (after the rows were made again).
+func _grab_choice(key: String, value: Variant) -> void:
+	var row: Node = _pref_list.find_child("Pref_" + key, true, false)
+	if row != null:
+		_grab(row.find_child("Choice_" + str(value), true, false))
+
+
+## Monitor `m` picked in the layout: its row under the boxes, its box focused again.
+func _pick_monitor(m: int) -> void:
+	monitor_pick = m
+	_fill_prefs()
+	_grab.call_deferred(_pref_list.find_child("Screen_%d" % m, true, false))
+
+
+## The monitors' plan for the rows (monitor_window.gd plan, the game's monitor now).
+static func _monitor_plan() -> Dictionary:
+	return MonitorWindow.flight_plan(DisplayServer.window_get_current_screen())
+
+
+## The strings' key of setting `key`'s name and description: a monitor's row has the monitors' row's.
+static func _string_key(key: String) -> String:
+	return "monitor_views" if key.begins_with("monitor_") else key
+
+
+## A row's name: the setting's, a monitor's "Monitor N" with its size while it is connected.
+func _row_name(key: String) -> String:
+	var m := Settings.monitor_of(key)
+	if m < 0:
+		return s(key)
+	var name := s("monitor_n") % (m + 1)
+	if m < DisplayServer.get_screen_count():
+		var px := DisplayServer.screen_get_size(m)
+		name += " (%d\u200e × \u200e%d)" % [px.x, px.y]  # the marks keep "1920 × 1080" left to right in Hebrew
+	return name
 
 
 ## A joystick plugged in or out: the Devices section again, its Joystick row greyed or alive.
@@ -2535,10 +2671,11 @@ func _set_pref(key: String, value: Variant) -> void:
 		Music.apply()
 	if SAMPLES.has(key):
 		play_sample(key)
-	if key == "second_screen_monitor" and _pref_rows.has(key):
-		var gone: Node = _pref_rows[key].find_child("Gone", true, false)
-		if gone != null:
-			gone.queue_free()  # a connected monitor chosen in place of the unplugged one
+	if key.begins_with("monitor_") and page == "prefs":
+		# The rows and the layout again (an unplugged monitor set Off goes, a notice comes or goes, the boxes follow),
+		# the choice picked focused.
+		_fill_prefs.call_deferred()
+		_grab_choice.call_deferred(key, value)
 	if key == "language":
 		# Every string switches at once: the screen again in the new language.
 		show_page(page)

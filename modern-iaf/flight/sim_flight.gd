@@ -22,7 +22,7 @@ const Tanker := preload("res://shared/ai/tanker.gd")
 const Aggressor := preload("res://shared/ai/aggressor.gd")
 const Card := preload("card.gd")
 const FlightUi := preload("flight_ui.gd")
-const SecondScreen := preload("second_screen.gd")
+const MonitorWindow := preload("monitor_window.gd")
 const FrameMeter := preload("frame_meter.gd")
 const InstructorCalls := preload("instructor_calls.gd")
 const Instructor := preload("instructor.gd")
@@ -299,6 +299,8 @@ var _canopy_snd: Node = null  # the door sound of the canopy's current run: stop
 var _frames := {}
 var _frames_c3d: Node = null
 var _frames_bc: Node = null
+## The game's window before it spread over other monitors (monitor_window.gd spread), given back at the end.
+var _spread: Array = []
 
 
 static func create(h: Node) -> Node:
@@ -373,8 +375,17 @@ func _ready() -> void:
 	add_child(FrameMeter.new())  # the frame time the Settings screen shows (front-end.md §4.2)
 	kneeboard = Kneeboard.new(self)
 	add_child(kneeboard)
-	if SecondScreen.wanted():
-		add_child(SecondScreen.new(host))  # the cockpit's displays on a second monitor (cockpit.md §9)
+	# The other monitors: the main view spread over some, the cockpit's displays or the side view on the others
+	# (cockpit.md §9).
+	var main := DisplayServer.window_get_current_screen()  # before the spread moves the window
+	var plan := MonitorWindow.flight_plan(main)
+	var rects := MonitorWindow.span_rects(plan, main)
+	_spread = MonitorWindow.spread(rects)
+	if not rects.is_empty():
+		get_tree().create_timer(1.0).timeout.connect(_check_spread.bind(rects))
+	var open := MonitorWindow.opened(plan)
+	for o in open:
+		add_child(MonitorWindow.new(host, o[0], o[1], MonitorWindow.outside_of(open)))
 
 
 ## Starts the instructor's calls of lesson `key` (a course lesson's key, "pattern.overhead") from the mission's runway;
@@ -1098,8 +1109,19 @@ func _score_failed(d: Dictionary) -> void:
 		)
 
 
+## The main view over several monitors (cockpit.md §9) a second after it spread: where the system kept the window on
+## one display, the window as it was and one line saying so.
+func _check_spread(rects: Array) -> void:
+	if not _spread.is_empty() and MonitorWindow.spread_failed(rects):
+		MonitorWindow.restore(_spread)
+		_spread = []
+		push_warning("monitors: the system kept the game's window on one display; the main view stays on it")
+		ui.subtitle(ui.s("monitor_span_failed"))
+
+
 ## The player ended the flight before the mission's end: scored as it stands.
 func _exit_tree() -> void:
+	MonitorWindow.restore(_spread)
 	if not rules.is_empty() and not trainer.run_finished() and host.get("_log") != null:
 		_end_now(0.0, true)
 	(

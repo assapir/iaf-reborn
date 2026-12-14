@@ -41,6 +41,7 @@ mod mission_edit;
 mod mission_intel;
 mod mission_rules;
 mod model_pose;
+mod monitors;
 mod nav_pod;
 mod notebook;
 mod nvg;

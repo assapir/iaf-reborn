@@ -72,8 +72,9 @@ ranked order: [graphics-research.md](graphics-research.md).
   Not yet defined: e.g. the sky, sun, haze, clouds, rain and wind, and the air's temperature and density, set from
   the mission's date, either as that season's typical climate or as the recorded weather of that day. Today the
   weather comes from the mission and the Rain setting (rendering.md §10).
-- **Multiple screens** (wishlist, user 2026-10-29: "support multiple screens"). Not yet defined: e.g. the view spread
-  over several monitors, or the MFDs / TSD on a second screen. The game now draws one window on one screen.
+- **Multiple screens** (wishlist, user 2026-10-29: "support multiple screens"). Modern IAF has them
+  (modern-iaf/docs/cockpit.md §9: the displays, a side view or the main view on each other monitor); the 1998 game draws one
+  window on one screen.
 - **Multiplayer** (not approved; if it goes ahead, after the single-player game): how the original does it, a plan
   and the discussion so far: [multiplayer.md](multiplayer.md) (§3.5 is discussion, not decisions).
 - **Separate joystick / throttle / pedal devices** (e.g. a stick, a throttle quadrant and pedals as three USB

@@ -10,13 +10,17 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the ballistic missiles and 98 % or more of the drones are intercepted (Arrow 0.67, David's Sling 0.6, Iron Dome
   0.93 per interceptor). Checked by `crates/iaf-campaign/tests/campaign.rs` (20 seeds) and
   `crates/iaf-godot/src/campaign.rs`. The TEL's raised erector is not drawn (not started).
-- **The second screen (2026-12-13, the user: "Whatever needs to be done, just continue to finish, worst case will tune
-  later"; [cockpit.md](cockpit.md) §9):** with a second monitor, Preferences → Graphics "Second screen" shows the jet's
-  MFDs (the F-35I's panoramic display) or the moving map alone on it, from the textures the 3D cockpit already draws;
-  about 0.3 ms of GPU on the Iris Xe. A click there presses the MFD push button whose label is under it, or taps the
-  F-35I's display, through the cockpit's own handlers. "Monitor" picks the monitor with three or more. Checked by
-  `modern-iaf/tests/test_front_end.gd` and `modern-iaf/tests/test_second_screen.gd`; pictures by
-  `modern-iaf/tests/_second_screen_shot.gd`.
+- **Other monitors (2026-12-13, the user: "we will need to suppport any number of monitors, and if possible, also just
+  streching the main view (not strechine, just showing bigger angle?"; [cockpit.md](cockpit.md) §9):** Preferences →
+  Monitors, a section of its own: the monitors' layout on top, a box per monitor; the picked one's row under it, Off,
+  MFDs, Map, Side view or Main view. MFDs and Map show the jet's
+  displays from the textures the 3D cockpit already draws (about 0.3 ms of GPU a window on the Iris Xe, the frame 2 to 5 ms longer), worked with
+  the mouse there. Side view widens the view: one camera per monitor, turned so it joins the main view's edge, the
+  cockpit drawn in it too so the canopy frame runs on across the monitors, the main view unchanged (DCS World's way);
+  it costs a second draw of the world and the cockpit. Main view spreads the game's window over
+  the monitor, the view centred across them (the HUD on the join of two). Checked by
+  `modern-iaf/tests/test_front_end.gd` and `modern-iaf/tests/test_monitors.gd`; pictures by
+  `modern-iaf/tests/_monitors_shot.gd`.
 - **A campaign day's whole sortie (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §17 phase 7):** a strike day flies from the parking at Ramon through the
   tanker to the target and home at x4: the player's jet and each wingman refuel, the target's sites come on, the
