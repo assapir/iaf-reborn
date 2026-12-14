@@ -64,8 +64,10 @@ var nets: Array = []
 var _n := 0
 ## The CPU time of its frames (µs, modern-iaf/docs/ai-plan.md X5, K12); a test resets it.
 var cost_us := 0
-## While a step runs: `jets` by side, made once (its records copied to each caller, who adds its own keys).
+## While a step runs: `jets` by side, made once and shared by its readers (none changes it).
 var _jets = null
+## While a step runs: the interceptors any layered battery flies at each threat (`_targets`), counted once.
+var _layer_air = null
 ## While a step runs: the jets by side as one IafTargets each, parsed once for every battery.
 var _sets = null
 ## The sites' ticks of a frame run on a thread and are applied at the start of the next frame's step (campaign-plan.md
@@ -269,6 +271,7 @@ func _process(delta: float) -> void:
 	_step(delta)
 	_jets = null
 	_sets = null
+	_layer_air = null
 	cost_us += Time.get_ticks_usec() - t0
 
 
@@ -500,7 +503,7 @@ func _fire_gun(s: Dictionary, now: float) -> void:
 ## bays, stores, jam, ab, ent}.
 func jets(side: int) -> Array:
 	if _jets != null and _jets.has(side):
-		return _jets[side].map(func(t): return t.duplicate())
+		return _jets[side]
 	var rt: Node = host.runtime
 	var w: Node = host.weapons
 	var out := []
@@ -535,7 +538,7 @@ func jets(side: int) -> Array:
 		if e.has("aim"):
 			out[-1]["aim"] = e.aim  # where a threat is aimed: a battery's defended areas
 	if _jets != null:
-		_jets[side] = out.map(func(t): return t.duplicate())
+		_jets[side] = out
 	return out
 
 
@@ -557,19 +560,24 @@ func _targets(s: Dictionary) -> IafTargets:
 	var u = shooters[0] if not shooters.is_empty() else null
 	var from: Vector3 = host.runtime._world_of(u.ent if u != null else s.ents[0])
 	var base := _jet_set(s.ents[0].side)
-	# A battery leaves a threat to the interceptors any battery already flies at it (the layers, docs/ai.md §27).
-	var flying: Array = s.flying
-	if s.friendly:
-		flying = []
-		var live := {}
-		for m in w.missiles:
-			live[m] = true
-		for f in sites:
-			if f.friendly:
-				flying.append_array(f.flying.filter(func(m): return live.has(m[0])))
-	var in_air := {}
-	for f in flying:
-		in_air[f[1]] = int(in_air.get(f[1], 0)) + 1
+	# A battery leaves a threat to the interceptors any battery already flies at it (the layers, docs/ai.md §27):
+	# the same count for every layered battery in the frame.
+	var in_air = _layer_air if s.friendly else null
+	if in_air == null:
+		var flying: Array = s.flying
+		if s.friendly:
+			flying = []
+			var live := {}
+			for m in w.missiles:
+				live[m] = true
+			for f in sites:
+				if f.friendly:
+					flying.append_array(f.flying.filter(func(m): return live.has(m[0])))
+		in_air = {}
+		for f in flying:
+			in_air[f[1]] = int(in_air.get(f[1], 0)) + 1
+		if s.friendly and _jets != null:
+			_layer_air = in_air
 	var dlz := Vector2.ZERO
 	var per := PackedVector2Array()
 	if s.friendly:

@@ -2128,8 +2128,11 @@ func _seeker_jam(mis: RefCounted) -> void:
 	if mis.has_meta("jam_rolled") or mis.guidance_off:
 		return
 	var key := String(mis.target_key)
-	var mine := key != "" and key == String(_me().get("key", ""))
 	var ent: Dictionary = host.runtime.entities.get(key, {}) if host.runtime != null else {}
+	# A target that cannot jam (a threat, a jet with its jammer off) needs nothing more this frame.
+	if not ent.get("player", false) and float(ent.get("jam", 0.0)) <= 0.0:
+		return
+	var mine := key != "" and key == String(_me().get("key", ""))
 	var jam: float = jam_share() if mine else float(ent.get("jam", 0.0))
 	if jam <= 0.0:
 		return
@@ -3909,6 +3912,10 @@ func msl_cues() -> Dictionary:
 ## The FCR's X over a missile's target for its last seconds (the DCS F-16C guide: 8 s).
 const MSL_FINAL_S := 8.0
 
+## `_sam_sites`' candidates (the units of class 8) and the runtime's [unit_serial, count] they were found at.
+var _sams: Array = []
+var _sam_of := Vector2i(-1, -1)
+
 
 ## The TSD's SAM sites (FUN_00446270, every frame from the TSD table FUN_004d2900): the class-8 units alive
 ## (state ∉ {4, 5}), controlled and known to the player (docs/front-end.md §8.1), 16 at most: {pos, r (the table's
@@ -3918,8 +3925,14 @@ func _sam_sites() -> Array:
 	var rt = host.runtime
 	if rt == null:
 		return out
-	for e in rt.entities.values():
-		if int(e.get("klass", -1)) != 8 or int(e.state) in [4, 5] or int(e.control) == 0 or not e.get("known", false):
+	# The sites among the units, found again only when the units change (as IafEntities reads them: the runtime's
+	# unit_serial or the count; campaign-plan.md §16.6).
+	var of := Vector2i(rt.unit_serial, rt.entities.size())
+	if of != _sam_of:
+		_sam_of = of
+		_sams = rt.entities.values().filter(func(e): return int(e.get("klass", -1)) == 8)
+	for e in _sams:
+		if int(e.state) in [4, 5] or int(e.control) == 0 or not e.get("known", false):
 			continue
 		var w: Vector3 = rt._world_of(e)
 		out.append({"pos": Vector2(w.x, w.y), "r": float(WorldMap.SAM_RING.get(int(e.get("type_code", -1)), 0.0))})

@@ -5,8 +5,11 @@
 # (BENCH_DRONES: Shaheds in each of the four salvos, 5; BENCH_EMADS, 8: 23 and 21 lie above the prologue's peak),
 # measured while the interceptors fly; prints both, the difference, the interceptors and smoke trails alive, and the
 # sites', missiles' and smoke's own CPU time; a third window with them all hidden splits drawing from logic.
-# BENCH_FX=off measures without the Detailed effects (default on). SHOT_OUT=<dir> saves a picture of each. Run under
-# --remote-debug with tools/gd_profile.py, it profiles the second window (SHOT_PROFILE=off: the first).
+# BENCH_FX=off measures without the Detailed effects (default on). BENCH_OUTCOME=<s> measures nothing: it flies the
+# threats for that many seconds of the mission's clock and prints how many were brought down, landed or still fly (run
+# it headless with --fixed-fps and a seed in BENCH_SEED: two builds compared on the same outcome). SHOT_OUT=<dir> saves
+# a picture of each. Run under --remote-debug with tools/gd_profile.py, it profiles the second window (SHOT_PROFILE=off:
+# the first).
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> \
 #       --path modern-iaf --resolution 1920x1080 -s ../modern-iaf/tests/_air_defence_bench_shot.gd
 extends "res://../tests/godot/base.gd"
@@ -22,6 +25,7 @@ func run() -> void:
 	if id < 0:
 		print("NEEDS DATA: this test reads the sim's compiled missions (./modern-iaf-setup)")
 		return
+	seed(int(_env("BENCH_SEED", "1")))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	settings().vsync = false
 	settings().invulnerable = true
@@ -39,10 +43,13 @@ func run() -> void:
 	aim = Vector3(j.x, j.y, float(g if g != null else j.z))
 	_pose()
 	await ground_streamed(tv, 30000, 20)
-	_profile(true, "off")
-	var off := await _measure("off")
-	_profile(false, "off")
-	_shot("off")
+	var outcome := _env("BENCH_OUTCOME", "") != ""
+	var off := []
+	if not outcome:
+		_profile(true, "off")
+		off = await _measure("off")
+		_profile(false, "off")
+		_shot("off")
 
 	var ad: Node = load("res://shared/ai/air_defence.gd").of(tv)
 	var areas := [[aim, 10000.0]]
@@ -64,6 +71,9 @@ func run() -> void:
 			70.0 + 6.0 * (k % 10),
 			flight - 60.0 - 8.0 * (k % 8) - 2.0 * floorf(k / 8.0)
 		)
+	if outcome:
+		await _outcome(dr, bal, float(_env("BENCH_OUTCOME", "")))
+		return
 	# The busiest minute: wait for the interceptors to fill the sky (at most 120 s).
 	var t0 := Time.get_ticks_msec()
 	while _interceptors() < 10 and Time.get_ticks_msec() - t0 < 120000:
@@ -116,6 +126,30 @@ func run() -> void:
 		"BENCH air defence CPU: %.3f ms/frame (hosts %.3f, weapons +%.3f)" % [cpu + on[4] - off[4], cpu, on[4] - off[4]]
 	)
 	check(most > 0, "interceptors in the air while measured (%d at most)" % most)
+
+
+## The threats flown for `secs` s of the mission's clock: brought down, landed (its node freed at its impact) and
+## still flying, the drones and the ballistic missiles apart.
+func _outcome(dr: Node, bal: Node, secs: float) -> void:
+	var end: float = tv.runtime.now + secs
+	while tv.runtime.now < end:
+		await process_frame
+	var ents := []
+	for s in dr.salvos:
+		ents.append(s.ents.filter(func(e): return e != null))
+	var count := func(list: Array) -> Array:
+		var n := [0, 0, 0]
+		for e in list:
+			n[1 if e.node == null else (0 if int(e.state) >= 3 else 2)] += 1
+		return n
+	var d := [0, 0, 0]
+	for list in ents:
+		var c: Array = count.call(list)
+		for k in 3:
+			d[k] += c[k]
+	var b: Array = count.call(bal.bodies.map(func(x): return x.ent))
+	print("OUTCOME drones down %d landed %d flying %d; ballistic down %d landed %d flying %d" % (d + b))
+	check(d[0] + b[0] > 0, "threats brought down")
 
 
 ## The jet 15 km south of the defended point, 3 km up, flying north (the same view for both measurements).

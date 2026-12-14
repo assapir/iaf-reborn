@@ -1732,6 +1732,40 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     would not look the same.
   - Still over the 1 ms budget: about 2.1 ms on the Iris Xe at this load. Under 1 ms needs fewer things done per
     frame, not the same things done faster.
+- **Update rates tried** (14 December 2026, the user: "air defence: can you do any better?", changes of timing
+  allowed). Measured with the bench's profile (`tools/gd_profile.py`) on the Iris Xe, main 7265cbde9 against the
+  branch on the same library:
+  - The drones' places written at a rate by distance: tried and dropped. Each drone was still stepped every frame,
+    but a cruising drone no missile flew at had its record, store entry and node written only as often as it moves
+    a quarter of a milliradian seen from the player's jet (half a pixel of a 1080p view 50° across, docs/views.md §4),
+    at most every 0.5 s. At the bench's 15–20 km that is every second frame at most, and only for the drones not yet
+    engaged: `IafSalvo.step_placed` 0.272 → 0.255 ms, the drones' host 0.41 / 0.43 → 0.40 / 0.38 ms, within the
+    runs' spread. A looser bound moves the drones by a visible step, so it is not kept.
+  - The ballistic missiles' glow written only when it changed by more than 0.2 %, and a flame sized once per
+    missile: no measurable change (the glow 0.052 → 0.057 ms), dropped.
+  - The batteries' decision period: kept at 0.5 s. The radar of Iron Dome and David's Sling turns at up to 30 rpm[^iai-mmr],
+    one look every 2 s, so a 2 s period for those batteries has a source. Of the sites' 0.34 ms about 0.26 ms
+    scales with the ticks, but the Arrows' ticks still need the frame's targets every 0.5 s, so the gain is about
+    0.06 ms, for later launches against ballistic missiles. Not built.
+  - The lines of sight cached for a scan period: not built. They run on the sites' thread; the main thread waits
+    for it 0.012 ms a frame (`IafSiteWorker.finish`) and hands it over in 0.021 ms (`start`).
+- **Kept from this round** (behaviour unchanged): the hostile jets' list made once a frame and shared by the batteries
+  that read it, the interceptors at each threat counted once a frame for all the layered
+  batteries, the jam roll skipped at once for a target that cannot jam, and the TSD's SAM sites found among the units
+  only when the units change (`unit_serial` or the count, as the store reads them).
+  - Iris Xe (1920 × 1080, the same bench at its default load, main 8b0b0d8cb's scripts and the branch's on the same
+    library, run in turn main, branch, main, branch): the sites 0.41 / 0.34 → 0.30 / 0.29 ms, the hosts 1.52 / 1.33 →
+    1.26 / 1.26 ms, the picture's CPU 2.50 / 1.90 → 1.71 / 1.57 ms (the weapons' update +0.98 / +0.57 → +0.45 /
+    +0.32, measured against the window without the picture, so it swings between runs); 10.8–11.0 interceptors alive
+    on average.
+  - The same outcome: the bench's threats flown headless for 150 s at 20 frames a second (`BENCH_OUTCOME=150`, seeds
+    1–3, the build PC) end the same on main and on the branch: 2 drones brought down, 18 still flying, the 8 Emads
+    landed. The 20 seeded wars of the campaign (`wars_by_numbers_hold_the_real_wars_shares_and_length`) are not
+    touched by the picture's code (`iaf-campaign` reads none of it): 86.2 % of the ballistic missiles intercepted,
+    545.5 a war, 66 % of the launchers destroyed, 19 of 20 wars won.
+  - Still over the 1 ms budget: about 1.6–1.7 ms. What is left is the same work per drawn unit every frame (each
+    drone's and missile's place, the smoke's vertex uploads, each missile's trail head); at the bench's distances a
+    slower rate for any of it either saves under 0.05 ms or moves things by a visible step.
 
 ### 16.7 The player's danger
 
@@ -2264,3 +2298,5 @@ What the user has not decided, each with the recommendation. His decisions are i
     Aviationist, 3 September 2023, https://theaviationist.com/2023/09/03/iran-yak-130 and The War Zone,
     https://www.twz.com/iran-receives-russian-yak-130-advanced-trainer-jets (looked at only)
 [^w-yak]: Wikipedia, "Yakovlev Yak-130" (11.49 m long, 9.84 m span, 4.76 m high), https://en.wikipedia.org/wiki/Yakovlev_Yak-130
+[^iai-mmr]: IAI ELTA, "MMR family" brochure (the ELM-2084: "Sector or rotating modes (up to 30 RPM)", the radar of Iron Dome
+  and David's Sling), https://www.iai.co.il/wp-content/uploads/2025/10/MMR_family-full-AESA-4D-02.pdf
