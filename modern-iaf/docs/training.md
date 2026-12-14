@@ -656,7 +656,8 @@ The F-16s' HUD shows no RPM. A part out of the view (or behind the eye) gets a
 pointer at the screen's edge toward it, with the step's line ("▼ Throttle to idle at 20 % RPM"). When the raised
 notebook would cover an outline, it slides down its side to 18 px below it (at least 220 px of it left on the screen),
 else up above it. While the pilot's body covers the ringed switch from the eye (the F-16s' left glove over MAIN PWR)
-the body is hidden ([cockpit.md](cockpit.md) §5.3). Pictures: `modern-iaf/tests/_click_areas_shot.gd`.
+the body is hidden ([cockpit.md](cockpit.md) §5.3); the body is tested as posed, the glove where the throttle's shape
+keys hold it. Pictures: `modern-iaf/tests/_click_areas_shot.gd`.
 
 **Every checklist switch clickable.** With no key hints, each step's switch must answer the mouse. On the pages:
 
@@ -712,9 +713,13 @@ RADIO holds Ramon's frequencies, the board at the right edge, the JFS step's mar
 stowed with the Sufa's start-up checklist and runway 25R on TAXI / T-O. `test_mvp.gd` and `test_flight_ui.gd` read the
 current step from the notebook.
 
-**The ring.** Every card item with a part in the 3D cockpit rings it (`control`), the throttle at OFF included. An item read off a
-display or a lamp, or worked by a key with no part of its own (the F-35I's self test and refuelling door, the F-16s'
-engine lights and speedbrakes), has no ring; its line says where to look. The notebook has no GUIDE tab:
+**The ring.** Every card item with a part in the 3D cockpit rings it (`control`), the throttle at OFF included: the
+F-16s' engine lights ring their ENGINE and HYD/OIL PRESS lamps, their speedbrakes the throttle that carries the SPD BRK
+switch. An item read off a display, or worked by a key with no part of its own (the F-35I's refuelling door), has no
+ring. Its line says where to look. The F-35I's self test rings the RPM on the panoramic display. An item with no
+`check` ticks as its section opens and is never the one to do. `modern-iaf/tests/test_training_rings.gd` checks every
+item a course lesson asks for, on every jet: its parts are in the 3D cockpit and outlined in the view with the head
+turned to them, its line in both languages; and lesson 1.1's ring with the body hidden off it. The notebook has no GUIDE tab:
 Modern IAF's pilot guides are planned with the user before any is written (CLAUDE.md).
 
 

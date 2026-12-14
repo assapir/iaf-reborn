@@ -19,7 +19,7 @@
   {"id": "starter", "en": "JFS – START 2", "he": "JFS – ‏START 2", "how": {"en": "one click; the RUN light comes on; then WAIT for 20 % RPM (about 15 s); the throttle stays at OFF", "he": "לחיצה אחת; נורית RUN נדלקת; ואז להמתין ל־20% סל\"ד (כ־15 שנ'); המצערת נשארת ב־OFF"}, "where": {"en": "JFS switch: ENG & JET START panel, left console", "he": "מתג JFS: לוח ENG & JET START, הקונסולה השמאלית"}, "check": {"step": "starter"}, "control": ["JFS"]},
   {"id": "engine", "en": "Throttle – IDLE at 20 % RPM minimum", "he": "מצערת – סרק, ב־20% סל\"ד לפחות", "how": {"en": "at 20 % RPM, not before; then WAIT for idle and the main generator (52 % RPM, about 20 s)", "he": "ב־20% סל\"ד, לא לפני; ואז להמתין לסרק ולגנרטור הראשי (52% סל\"ד, כ־20 שנ')"}, "where": {"en": "throttle, left console: out of OFF (its lever or keys)", "he": "מצערת, משמאל: יציאה מ־OFF (הידית או המקשים)"}, "check": {"step": "engine", "state": {"power": 2}}, "control": ["THROTTLE"], "key": 7},
   {"id": "jfs_off", "en": "JFS – OFF", "he": "JFS – ‏OFF", "how": {"en": "the switch springs back to OFF by itself at about 52 % RPM; the RUN light goes out", "he": "המתג חוזר מעצמו ל־OFF בסביבות 52% סל\"ד; נורית RUN נכבית"}, "check": {"set": {"JFS": 0}}, "control": ["JFS"]},
-  {"id": "engine_lights", "en": "ENGINE and HYD/OIL PRESS lights – out", "he": "נוריות ENGINE ו־HYD/OIL PRESS – כבויות", "check": {"lamp_off": "engine", "state": {"engine_on": true}}},
+  {"id": "engine_lights", "en": "ENGINE and HYD/OIL PRESS lights – out", "he": "נוריות ENGINE ו־HYD/OIL PRESS – כבויות", "check": {"lamp_off": "engine", "state": {"engine_on": true}}, "control": ["lamp_engine_0", "lamp_hyd_oil_press_0"]},
   {"id": "engine_gauges", "en": "Engine instruments – check (RPM, FTIT, nozzle, oil, hydraulics)", "he": "מכשירי מנוע – בדיקה (סל\"ד, FTIT, נחיר, שמן, הידראוליקה)"}
 ]},
 {"id": "after_start", "en": "AFTER ENGINE START", "he": "אחרי התנעה", "items": [
@@ -38,7 +38,7 @@
   {"id": "dbu", "en": "DIGITAL BACKUP – BACKUP, then OFF", "he": "DIGITAL BACKUP – ‏BACKUP, ואז OFF", "how": {"en": "one click to BACKUP (the DBU ON lights come on), one more to OFF", "he": "לחיצה אחת ל־BACKUP (נוריות DBU ON נדלקות), עוד אחת ל־OFF"}, "where": {"en": "FLT CONTROL panel, left console", "he": "לוח FLT CONTROL, הקונסולה השמאלית"}, "check": {"test": {"SW_DBU": 1}, "set": {"SW_DBU": 0}}, "control": ["SW_DBU"]},
   {"id": "mpo", "en": "MANUAL PITCH – OVRD, then release", "he": "MANUAL PITCH – ‏OVRD, ואז לשחרר", "how": {"en": "hold it at OVRD, let go", "he": "להחזיק ב־OVRD, לשחרר"}, "where": {"en": "MANUAL PITCH switch: left console", "he": "מתג MANUAL PITCH: הקונסולה השמאלית"}, "check": {"test": {"SW_MPO": 1}}, "control": ["SW_MPO"]},
   {"id": "flight_controls", "en": "Flight controls and trim – cycle and check, trim centred", "he": "היגוי וטרים – תנועה מלאה ובדיקה, טרים במרכז"},
-  {"id": "speedbrakes", "en": "Speedbrakes – cycle, then closed", "he": "מעצורי אוויר – פתיחה וסגירה", "where": {"en": "SPD BRK switch on the throttle", "he": "מתג SPD BRK במצערת"}, "check": {"speedbrake": "cycled"}},
+  {"id": "speedbrakes", "en": "Speedbrakes – cycle, then closed", "he": "מעצורי אוויר – פתיחה וסגירה", "where": {"en": "SPD BRK switch on the throttle", "he": "מתג SPD BRK במצערת"}, "check": {"speedbrake": "cycled"}, "control": ["THROTTLE"]},
   {"id": "epu_check", "en": "EPU – OFF, then NORM", "he": "EPU – ‏OFF, ואז NORM", "how": {"en": "the first click lifts the guard; on to OFF; back to NORM, guard down", "he": "הלחיצה הראשונה מרימה את המכסה; ל־OFF; חזרה ל־NORM, מכסה סגור"}, "where": {"en": "EPU switch: ELEC panel, left console", "he": "מתג EPU: לוח ELEC, הקונסולה השמאלית"}, "check": {"test": {"SW_EPU": 0}, "set": {"SW_EPU": 1}}, "control": ["SW_EPU"]},
   {"id": "oxygen", "en": "Oxygen – check", "he": "חמצן – בדיקה"}
 ]},
@@ -78,7 +78,7 @@
 ]},
 {"id": "after_landing", "en": "AFTER LANDING", "he": "אחרי נחיתה", "when": "landed", "items": [
   {"id": "probe_heat_off", "en": "PROBE HEAT – OFF", "he": "PROBE HEAT – ‏OFF", "check": {"set": {"SW_PROBE_HEAT": 0}}, "control": ["SW_PROBE_HEAT"]},
-  {"id": "speedbrakes_closed", "en": "Speedbrakes – closed", "he": "מעצורי אוויר – סגורים", "where": {"en": "SPD BRK switch on the throttle", "he": "מתג SPD BRK במצערת"}, "check": {"speedbrake": "closed"}},
+  {"id": "speedbrakes_closed", "en": "Speedbrakes – closed", "he": "מעצורי אוויר – סגורים", "where": {"en": "SPD BRK switch on the throttle", "he": "מתג SPD BRK במצערת"}, "check": {"speedbrake": "closed"}, "control": ["THROTTLE"]},
   {"id": "seat_safe", "en": "Ejection safety lever – SAFE", "he": "ידית נצרת כיסא המפלט – ‏SAFE"},
   {"id": "iff_stby", "en": "IFF MASTER – STBY", "he": "IFF MASTER – ‏STBY"},
   {"id": "taxi_light_in", "en": "LANDING TAXI LIGHTS – TAXI", "he": "LANDING TAXI LIGHTS – ‏TAXI", "check": {"set": {"light-land-switch": -1}}, "control": ["light-land-switch"]},

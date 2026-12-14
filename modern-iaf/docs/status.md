@@ -342,6 +342,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   jet on the radio; English and Hebrew subtitles. Each lesson's calls are its lesson file's (training.md §16), lesson
   1.1's the first; lesson 2.2's script (Approvals A136) goes into the pattern phase's file. "My controls" starts the
   F-16 demonstration. `calls` tests, `test_instructor_calls.gd`.
+- **The training rings on every lesson's steps (2026-12-14, [training.md](training.md) §11):** every card item a lesson
+  asks for rings its part on all three jets, the F-16s' engine lights and speedbrakes included; the body hides off a
+  ringed switch it covers as posed (the left glove at OFF over MAIN PWR). `test_training_rings.gd`.
 - **A lesson's briefing, debrief, notebook tab and logbook box (2026-11-28, Approvals A132–A135;
   [front-end.md](front-end.md) §10.3, §13.1, §3; [training.md](training.md) §11, §16.5):** a lesson of the list opens
   its briefing in the IDF order (Mission and Target on the card; enemy, our forces, weather and area, Execution with

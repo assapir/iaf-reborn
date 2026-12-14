@@ -116,7 +116,8 @@ var pilot_body: Node3D
 var body_held := false
 var body_off := false
 var body_cue := false
-var _body_tris := []  # [MeshInstance3D, TriangleMesh] of the body at rest (body_covers), made at the first ask
+var _body_tris := []  # [MeshInstance3D, TriangleMesh] of the body as posed (body_covers), made at the first ask
+var _body_mix := Vector2(-1, -1)  # the throttle shape keys' weights _body_tris were made at
 ## Ours, the lean (terrain_view.gd, views.gd lean): the cockpit's surfaces round the eye, [MeshInstance3D, TriangleMesh]
 ## of every mesh of the cockpit-view model and this cockpit but the body, made at the first lean.
 var _room := []
@@ -1125,14 +1126,22 @@ func show_body(on: bool) -> void:
 		pilot_body.visible = on
 
 
-## True when the pilot's body (at rest: its shape keys left out) lies between the eye and the world point `p`.
+## True when the pilot's body, as posed (the left glove where the throttle's shape keys hold it), lies between the eye
+## and the world point `p` (the F-16s' glove over MAIN PWR at OFF). Remade when a key's weight moves by 0.05.
 func body_covers(p: Vector3) -> bool:
 	if pilot_body == null or camera == null:
 		return false
-	if _body_tris.is_empty():
+	var mix := Vector2.ZERO
+	if _pilot != null:
+		mix = Vector2(_pilot.get_blend_shape_value(_pilot_keys[0]), _pilot.get_blend_shape_value(_pilot_keys[1]))
+	var d := (mix - _body_mix).abs()
+	if _body_tris.is_empty() or maxf(d.x, d.y) > 0.05:
+		_body_mix = mix
+		_body_tris.clear()
 		for mi: MeshInstance3D in pilot_body.find_children("*", "MeshInstance3D", true, false):
 			if mi.mesh != null:
-				_body_tris.append([mi, mi.mesh.generate_triangle_mesh()])
+				var m: Mesh = mi.bake_mesh_from_current_blend_shape_mix() if mi == _pilot else mi.mesh
+				_body_tris.append([mi, m.generate_triangle_mesh()])
 	var eye := camera.global_position
 	for e in _body_tris:
 		var inv: Transform3D = e[0].global_transform.affine_inverse()

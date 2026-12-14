@@ -653,6 +653,9 @@ func _card_flight(id: String, pod := false) -> Node:
 func _target(tv: Node, node: String, done := "") -> void:
 	var kb: Node = tv.addon.kneeboard
 	await frames(2)
+	var cur: int = kb._current()
+	if cur >= kb.checklist().size() or not node in kb.checklist()[cur].get("control", []):
+		return  # its item ticked meanwhile by itself (the engine lights going out)
 	var on := func() -> Array: return kb.marks.filter(func(m): return node in m.get("parts", []))
 	check(not on.call().is_empty(), "the guidance shows %s (%s)" % [node, kb.marks.map(func(m): return m.get("parts"))])
 	check(

@@ -761,7 +761,8 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   the eye turned to the ELEC panel the left glove and sleeve cover MAIN PWR on the F-16s. The body takes no click
   or hover: the click test meets the controls only (`cockpit3d_controls.gd` `at`), so a click there reaches MAIN
   PWR; the player saw no switch to click. The first lesson rings its current switch and the body is hidden while it
-  covers that switch from the eye (`kneeboard.gd` `_covered`, `cockpit3d.gd` `body_covers`, `body_cue`); every
+  covers that switch from the eye (`kneeboard.gd` `_covered`, `cockpit3d.gd` `body_covers`, `body_cue`: the body as
+  posed, the left glove where the throttle's shape keys hold it); every
   cold-start lesson rings its switches, and Alt + H / Alt + G hide it there (§2). Pictures:
   `modern-iaf/tests/_body_shot.gd`; check: `modern-iaf/tests/test_lesson_clicks.gd`.
 
