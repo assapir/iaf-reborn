@@ -22,4 +22,4 @@ krilla = { version = "0.8.2", default-features = false, features = ["simple-text
 rustybuzz = "0.20.1"
 unicode-bidi = "0.3.18"
 unicode-linebreak = "0.1.5"
-rusqlite = { version = "0.41.1", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }

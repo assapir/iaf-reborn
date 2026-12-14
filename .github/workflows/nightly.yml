@@ -99,11 +99,11 @@ jobs:
         if: runner.os == 'Windows'
         env:
           IAF_NIGHTLY: ${{ needs.changed.outputs.nightly }}
-          INNO: 6.7.4
-          INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+          INNO: 7.1.1
+          INNO_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/innosetup.exe" \
-            "https://github.com/jrsoftware/issrc/releases/download/is-${INNO//./_}/innosetup-$INNO.exe"
+            "https://github.com/jrsoftware/issrc/releases/download/is-${INNO//./_}/innosetup-$INNO-x64.exe"
           echo "$INNO_SHA256  $RUNNER_TEMP/innosetup.exe" | sha256sum -c
           # Portable: unpacked into the folder only, no Start menu or Apps entry. MSYS2_ARG_CONV_EXCL: Git Bash would
           # rewrite the /switches as paths of its own.
