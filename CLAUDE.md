@@ -42,6 +42,9 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
   (`git config core.autocrlf false`; gdformat writes CRLF there) and the .ps1 files ASCII.
 - Run every scripted Godot test or capture with `IAF_DEFAULT_SETTINGS=1`. This keeps the user's `settings.cfg`
   untouched (never read, never written).
+- Test and agent runs never send telemetry. Every scripted run sets `IAF_DEFAULT_SETTINGS=1`: Godot tests, captures,
+  `gdparse`, and `iaf-sim` / `iaf-setup` steps, on every OS (PowerShell `$env:IAF_DEFAULT_SETTINGS = "1"`). The rule is
+  `iaf_telemetry::test_run`, which also counts `CI`, headless and script runs; its tests fail if one of these would send.
 - Pass `--log-file <a temp path>` to the same runs. This keeps the user's own game logs from being rotated away.
   `tools/test.sh`, `iaf-setup guides` and `mission_sweep.sh` already do both; the project keeps 30 logs as a safety net.
 - A Godot test passes only if it prints `RESULT PASS` and prints zero `SCRIPT ERROR` lines.
@@ -95,8 +98,8 @@ python3 -I tools/manuals.py [f16i|f16d|f35i|game]             # Modern IAF's man
 - The build chore checks the free disk and that no cargo runs, and that the branch contains `origin/main`. From the
   branch's worktree it runs `touch crates/iaf-setup/build.rs && find crates -name lib.rs -exec touch {} +
   && CARGO_TARGET_DIR=<main checkout>/target nice cargo build --release -q -p iaf-godot -p iaf-tools -p iaf-setup
-  --bins --lib` (the `touch` keeps the stamps' fingerprint honest), runs the named steps with the built `iaf-sim`,
-  and tells the agent.
+  --bins --lib` (the `touch` keeps the stamps' fingerprint honest), runs the named steps with the built `iaf-sim`
+  (with `IAF_DEFAULT_SETTINGS=1`), and tells the agent.
 - Only one Rust branch can use the shared library at a time: a second one waits, rebases after the first merges, and
   asks again. Work that needs no Rust fills the second slot.
 - After a Rust merge the agent's report says `REBUILD FROM MAIN` when main's Rust differs from the last built hash.

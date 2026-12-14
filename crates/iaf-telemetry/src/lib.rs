@@ -4,7 +4,7 @@
 //! Everything lives in one folder the caller names (the game: `user://telemetry`): `state.json` (the answers, the id
 //! and its month, the last batch sent) and `spool.jsonl` (one event per line). Events are kept while a group is
 //! unanswered, dropped once it is "Don't send", and sent once it is "Send". Nothing is sent in a test run
-//! (`may_send`) or with an empty `IAF_TELEMETRY_URL` (`endpoint`).
+//! (`test_run`) or with an empty `IAF_TELEMETRY_URL` (`endpoint`).
 
 pub mod collect;
 pub mod events;
@@ -62,14 +62,18 @@ impl Group {
     }
 }
 
-/// `nightly`, `release` or `local` for the game's version string (docs/release.md §3: `dev` in a checkout).
+/// `nightly`, `release` or `local` for the game's version string (docs/release.md §3: `dev` in a checkout). Only the
+/// two forms tools/release/bundle.sh writes count as a build of ours: `<x.y.z>-nightly.<stamp>` and a release's
+/// `[v]x.y.z`; anything else is `local`.
 pub fn channel_of(version: &str) -> &'static str {
-    if version.is_empty() || version == "dev" {
-        "local"
-    } else if version.contains("nightly") {
-        "nightly"
-    } else {
-        "release"
+    let semver = |v: &str| {
+        let parts: Vec<&str> = v.strip_prefix('v').unwrap_or(v).split('.').collect();
+        parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+    };
+    match version.split_once("-nightly.") {
+        Some((base, stamp)) if semver(base) && !stamp.is_empty() => "nightly",
+        None if semver(version) => "release",
+        _ => "local",
     }
 }
 
@@ -114,11 +118,34 @@ pub fn endpoint() -> Option<String> {
         .filter(|u| !u.trim().is_empty())
 }
 
-/// False in a test run, which never sends (§4.5): `IAF_DEFAULT_SETTINGS=1`, CI, `--headless`, `--mission`.
+/// True in a test, CI or agent run, which never records into the game's folder nor sends (§4.5): this process's
+/// environment and arguments under `test_run_in`. `headless`: the caller saw a headless display (Godot's
+/// DisplayServer), whatever the arguments.
+pub fn test_run(headless: bool) -> bool {
+    let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
+    test_run_in(&|k| std::env::var_os(k).map(|v| v.to_string_lossy().into_owned()), &args, headless)
+}
+
+/// The rule of `test_run` over a given environment and arguments: `IAF_DEFAULT_SETTINGS=1` (cmd's
+/// `set IAF_DEFAULT_SETTINGS=1 && …` keeps the space before `&&`, so spaces and quotes around it are dropped), a
+/// `CI` variable, a headless display (`--headless`, `--display-driver headless`), a script run (`-s`, `--script`), an
+/// editor tool run (`--import`, `--export-*`, `--doctool`, `--check-only`) or one mission (`--mission`, with its
+/// number after `=` or as the next argument).
+pub fn test_run_in(env: &dyn Fn(&str) -> Option<String>, args: &[String], headless: bool) -> bool {
+    let defaults = env("IAF_DEFAULT_SETTINGS").is_some_and(|v| v.trim().trim_matches(['"', '\'']).trim() == "1");
+    let flag = |a: &str| {
+        let a = a.split_once('=').map_or(a, |(k, _)| k);
+        matches!(a, "--headless" | "-s" | "--script" | "--import" | "--doctool" | "--check-only" | "--mission")
+            || a.starts_with("--export")
+    };
+    let display = args.windows(2).any(|w| w[0] == "--display-driver" && w[1] == "headless")
+        || args.iter().any(|a| a == "--display-driver=headless");
+    headless || defaults || env("CI").is_some() || display || args.iter().skip(1).any(|a| flag(a))
+}
+
+/// False in a test run (`test_run`), which never sends.
 pub fn may_send() -> bool {
-    std::env::var("IAF_DEFAULT_SETTINGS").as_deref() != Ok("1")
-        && std::env::var_os("CI").is_none()
-        && !std::env::args().any(|a| a == "--headless" || a == "--mission")
+    !test_run(false)
 }
 
 /// Modern IAF's user folder (Godot's `user://` for the project "Modern IAF"), where its `telemetry` folder is; for
@@ -587,8 +614,53 @@ mod tests {
         assert_eq!(channel_of("dev"), "local");
         assert_eq!(channel_of("0.2.0-nightly.20261207+cfd7ec58"), "nightly");
         assert_eq!(channel_of("1.0.0"), "release");
+        assert_eq!(channel_of("v0.3.1"), "release");
+        // Anything that is not one of bundle.sh's two forms is a developer's own build.
+        for v in ["", "dev", "dev-windows", "0.2.0-nightly.", "nightly", "1.0", "1.0.0-rc1", "my build"] {
+            assert_eq!(channel_of(v), "local", "{v:?}");
+        }
         let id = new_id();
         assert_eq!((id.len(), &id[14..15]), (36, "4"));
+    }
+
+    fn args(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// Every way a test, CI or agent run is started, on every OS, is a test run; the game started by a player is not.
+    #[test]
+    fn test_runs_never_send() {
+        let none = |_: &str| None;
+        let exe = r"D:\iaf\tools\godot\Godot_v4.7.2-stable_win64_console.exe";
+        let game = args(&[exe, "--path", "modern-iaf"]);
+        assert!(!test_run_in(&none, &game, false), "the game itself");
+        assert!(!test_run_in(&none, &args(&["Modern IAF.exe"]), false), "an exported game");
+        assert!(test_run_in(&none, &game, true), "a headless display");
+        for v in ["1", "1 ", " 1", "\"1\"", "'1'", "1\r"] {
+            let env = |k: &str| (k == "IAF_DEFAULT_SETTINGS").then(|| v.to_owned());
+            assert!(test_run_in(&env, &game, false), "IAF_DEFAULT_SETTINGS={v:?} (bash, cmd, PowerShell)");
+        }
+        let zero = |k: &str| (k == "IAF_DEFAULT_SETTINGS").then(|| "0".to_owned());
+        assert!(!test_run_in(&zero, &game, false), "IAF_DEFAULT_SETTINGS=0");
+        let ci = |k: &str| (k == "CI").then(|| "true".to_owned());
+        assert!(test_run_in(&ci, &game, false), "CI");
+        for extra in [
+            &["--headless"][..],
+            &["--display-driver", "headless"],
+            &["--display-driver=headless"],
+            &["-s", "../modern-iaf/tests/test_telemetry.gd"],
+            &["--script", "x.gd"],
+            &["--import"],
+            &["--export-release", "Windows", "out.exe"],
+            &["--", "--mission", "2012"],
+            &["--", "--mission=2012"],
+        ] {
+            let mut a = game.clone();
+            a.extend(args(extra));
+            assert!(test_run_in(&none, &a, false), "{extra:?}");
+        }
+        // The program's own path is not an argument.
+        assert!(!test_run_in(&none, &args(&["--mission"]), false));
     }
 
     #[test]

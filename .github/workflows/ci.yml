@@ -112,6 +112,7 @@ jobs:
           tools/ci_godot_tests.sh tests/godot/test_console.gd tests/godot/test_f35i_model.gd
           tests/godot/test_g_effects.gd tests/godot/test_mission_events.gd tests/godot/test_scenery.gd
           tests/godot/test_setup_wizard.gd modern-iaf/tests/test_converted_gate.gd modern-iaf/tests/test_setup_wizard.gd
+          modern-iaf/tests/test_telemetry_quiet.gd
 
   # Informational, on main, by hand, nightly and for a push whose message holds [sweep]: every Godot test
   # (tests/godot/ and modern-iaf/tests/) without game data. Its failures never fail the workflow.

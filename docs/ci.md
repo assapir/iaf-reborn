@@ -13,7 +13,7 @@ that need data skip themselves with a message.
 | lint | Linux | 15 min | `cargo fmt --all --check`, clippy with warnings as errors, gdformat (`--line-length 120`) and gdlint on every tracked `.gd` file, `tools/doclint.py`, `tests/test_flight_timeline.py` |
 | telemetry | Linux | 15 min | in `backend/telemetry`: `npm ci`; the TypeScript types regenerated from the JSON Schema must match the committed ones; `tsc` over the Worker and the dashboard; the dashboard's Vite build; `npm test`: the schema's valid and invalid samples (`schema/samples/`), then the Worker under a local `wrangler dev` (local D1, no account). It never deploys |
 | rust | Linux, macOS (arm64), Windows | 15 min | `cargo test --workspace --no-fail-fast` (every crate runs, all failures in one log) |
-| godot | Linux, macOS (arm64), Windows | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot 4.7.2 build (`tools/ci_install_godot.sh`), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`), checks that every script and shader has its tracked `.uid` (`tools/check_uids.sh`) and runs the 8 Godot tests that pass without data |
+| godot | Linux, macOS (arm64), Windows | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot 4.7.2 build (`tools/ci_install_godot.sh`), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`), checks that every script and shader has its tracked `.uid` (`tools/check_uids.sh`) and runs the 9 Godot tests that pass without data |
 | godot-sweep | Linux, macOS (arm64), Windows | 20 min | on `main`, by hand (Run workflow), nightly at 03:17 UTC, and for a push whose commit message holds `[sweep]`: every Godot test without data (below); informational |
 
 Lint runs once, on Linux. The other systems run only what differs per system: the build, the tests, the Godot import
@@ -43,8 +43,8 @@ The five tests that `tools/test.sh` flies at a fixed frame time run with the sam
 test fails or times out; needs-data is a test that skips cleanly without the data.
 
 - The godot job runs the tests that pass without data: `test_console`, `test_f35i_model`, `test_g_effects`,
-  `test_mission_events`, `test_scenery`, `test_setup_wizard`, and Modern IAF's `test_converted_gate` and
-  `test_setup_wizard`. They are required. A test that passes without data
+  `test_mission_events`, `test_scenery`, `test_setup_wizard`, and Modern IAF's `test_converted_gate`,
+  `test_setup_wizard` and `test_telemetry_quiet`. They are required. A test that passes without data
   can join this list in `.github/workflows/ci.yml`.
 - The godot-sweep job runs them all. It keeps each test's output as a 7-day artifact. Its failures do not fail the
   workflow.

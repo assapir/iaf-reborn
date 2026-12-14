@@ -99,14 +99,24 @@ pub struct IafTelemetry {}
 
 #[godot_api]
 impl IafTelemetry {
+    /// True in a test, CI or agent run (iaf_telemetry::test_run, a headless display included): the game opens no
+    /// folder of its own and nothing is sent.
+    #[func]
+    fn test_run() -> bool {
+        iaf_telemetry::test_run(DisplayServer::singleton().get_name() == "headless")
+    }
+
     /// Opens the telemetry folder `dir` (absolute) for the game of version `version` (Settings.version()) and
-    /// starts the sender when the run may send (iaf_telemetry::may_send) unless `IAF_TELEMETRY_URL` is empty. True when it sends.
+    /// starts the sender unless this is a test run or `IAF_TELEMETRY_URL` is empty. True when it sends. A run that is
+    /// not an exported game (the editor's binary on a checkout or a copy of one) is `local` whatever its version.
     #[func]
     fn open(dir: GString, version: GString) -> bool {
-        let t = Telemetry::new(dir.to_string(), env!("IAF_GIT_COMMIT"), &version.to_string());
+        let exported = Os::singleton().has_feature("template");
+        let version = if exported { version.to_string() } else { "dev".into() };
+        let t = Telemetry::new(dir.to_string(), env!("IAF_GIT_COMMIT"), &version);
         // Not in the editor: it reloads the library, which only the game pins (workers.rs).
         let game = !godot::classes::Engine::singleton().is_editor_hint();
-        let sends = game && t.start_sender();
+        let sends = game && !Self::test_run() && t.start_sender();
         if game {
             // An unclean end of the last run is counted, this run's mark made (§2.7).
             t.begin_run(now());

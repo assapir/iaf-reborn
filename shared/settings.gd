@@ -470,7 +470,8 @@ var pilot_rank := ""
 ## Tests and captures run with IAF_DEFAULT_SETTINGS=1: defaults only, the player's settings file
 ## is neither read nor written.
 func isolated() -> bool:
-	return OS.get_environment("IAF_DEFAULT_SETTINGS") == "1"
+	# Spaces and quotes dropped: cmd's `set IAF_DEFAULT_SETTINGS=1 && …` keeps the space before `&&`.
+	return OS.get_environment("IAF_DEFAULT_SETTINGS").strip_edges().lstrip("\"'").rstrip("\"'") == "1"
 
 
 func _init() -> void:

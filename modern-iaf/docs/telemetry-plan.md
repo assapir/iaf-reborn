@@ -67,8 +67,9 @@ over many installs. None needs to know who a player is.
 
 Every batch has an envelope: `v` (the format's version), `id` (the install id), `game` (`modern-iaf`) and the
 list of events. Every event has `t` (its type), `ts` (§2.1) and `channel`: `nightly`, `release` or `local`. The build sets the
-channel: CI's nightly and release jobs stamp theirs, and any other build, such as a developer's own build on his
-machine, is `local`. Once per start, the game records:
+channel: CI's nightly and release jobs stamp theirs (`<x.y.z>-nightly.<stamp>`, `[v]x.y.z`), and every other build is
+`local`: a run that is not an exported game (the editor's binary on a checkout or a copy of one, on any OS), any other
+version string, and the command-line setup. Once per start, the game records:
 
 | field | example | where it comes from |
 |---|---|---|
@@ -376,7 +377,11 @@ line).
 
 - The game makes no install id and sends nothing until the notice was answered.
 - The setup path is §4.7. Setup's events from before the answer are kept locally and sent only after a yes; after a no they are dropped.
-- Test runs never send: `IAF_DEFAULT_SETTINGS=1`, `--mission`, headless runs and CI. They show no notice.
+- Test, CI and agent runs record nothing into the game's folder, never send and show no notice. One rule in the
+  crate (`iaf_telemetry::test_run`) decides it for the game, the setup wizard and `iaf-sim`: `IAF_DEFAULT_SETTINGS=1`
+  (spaces and quotes around the 1 dropped, as cmd's `set …=1 && …` leaves one), a `CI` variable, a headless display
+  (`--headless`, `--display-driver headless`), a script run (`-s`, `--script`), an editor tool run (`--import`,
+  `--export-*`, `--doctool`, `--check-only`) and `--mission`.
 - **Local builds** (`channel` `local`, §2.2) send like any other build, under the same consent and the same first-run
   question, marked `channel: local` (the user: "they should sent in dev mode also, just with a flag so it can be
   easily ignored in statics"). Every event carries its channel, so the server and the dashboard can leave them out
@@ -564,7 +569,7 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | part | where | what |
 |---|---|---|
 | events and spool | the crate crates/iaf-telemetry (built) | every event checked against the JSON Schema of §5.8 before it is spooled; the two answers, the install id and its 13-month renewal in `state.json`; the spool `spool.jsonl`, capped at 256 KB (oldest dropped); both in the telemetry folder of the user folder (`<user>/telemetry`). Its own crate, not iaf-tools: a change to iaf-tools' lib.rs would re-run every setup step (the stamps). |
-| sending | the same crate (built) | one background thread started once per run, to `https://t.moderniaf.fly` (`SERVER`; `IAF_TELEMETRY_URL` at run time or at build time names another server, and an empty one turns sending off), when the run is not a test run (`IAF_DEFAULT_SETTINGS=1`, `CI`, `--headless`, `--mission`): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
+| sending | the same crate (built) | one background thread started once per run, to `https://t.moderniaf.fly` (`SERVER`; `IAF_TELEMETRY_URL` at run time or at build time names another server, and an empty one turns sending off), when the run is not a test run (`test_run`, §4.5): at start it sends the previous runs' spool, then every 10 minutes. Nothing is sent at exit: the last session's events go at the next start, so quitting never waits on the network. Batches of at most 16 KB; a 2xx or a refusal (a 4xx other than 429) drops what was sent, anything else keeps it. |
 | HTTP | the same thread | the `curl` program, as setup's downloads already use it (`crates/iaf-setup/src/steps.rs`, `crates/iaf-tools/src/imagery_run.rs`): no new crate. Windows 10 and later, macOS and Linux ship it; setup's checks already look for it (`crates/iaf-setup/src/checks.rs`). It runs with `-q` (no `.curlrc`) and no console window; the request carries a fixed User-Agent `ModernIAF/<build>` and nothing else of the player's. |
 | the events (built) | `crates/iaf-telemetry/src/system.rs` (the computer, the start events), `collect.rs` (the flight, the settings, the screens, the campaign, setup, crashes) | each builder fits its fields to the schema: a value that cannot fit is left out, or the event is not made, so one odd value never loses an event |
 | the start | `IafTelemetry.record_start(lang, ui_scale)` from the front end's first screen (`modern-iaf/menu/front_end.gd`), once per run | the graphics card and the screens read from Godot in Rust; the UI scale is the window's content scale (the sim has no UI scale setting) |

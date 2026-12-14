@@ -168,8 +168,8 @@ func _ready() -> void:
 	super()
 	if restarting:
 		return
-	# Telemetry's folder; a test run opens none (it records and asks nothing, telemetry-plan.md §4.5).
-	if not isolated():
+	# Telemetry's folder; a test, CI or agent run opens none (it records, asks and sends nothing, telemetry-plan.md §4.5).
+	if not isolated() and not IafTelemetry.test_run():
 		IafTelemetry.open(ProjectSettings.globalize_path("user://telemetry"), version())
 	load("res://shared/controls/key_table.gd").mac_symbols = true  # "Option" and "⌘" on a Mac (front-end.md §9.1)
 	_apply_profile()
@@ -436,11 +436,9 @@ static func _consent(group: String) -> String:
 
 
 ## True when the first-run question is still to be asked (telemetry-plan.md §4.5): either answer missing, and not a
-## test run (IAF_DEFAULT_SETTINGS=1, --mission, headless).
+## test run (IafTelemetry.test_run: IAF_DEFAULT_SETTINGS=1, CI, headless, a script, --mission).
 func telemetry_ask() -> bool:
-	var args := Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
-	var test := isolated() or "--mission" in args or DisplayServer.get_name() == "headless"
-	return (not test or telemetry_force_ask) and not telemetry_answered()
+	return (not IafTelemetry.test_run() or telemetry_force_ask) and not telemetry_answered()
 
 
 ## Both first-run questions answered.
