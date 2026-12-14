@@ -16,7 +16,7 @@ The game plays as the original v1.1 by default; every improvement is an opt-in s
 
 - `crates/` – Rust workspace: file-format parsers, extraction / conversion tools, setup, flight model, avionics,
   Godot extension
-- `iaf-reborn/` – Godot 4.7 project
+- `iaf-reborn/` – Godot 4.7 or 4.8 project
 - `docs/` – reverse-engineering notes per system; `docs/formats/` – file formats
 - `assets/` – generated from your ISO (git-ignored)
 
@@ -39,7 +39,7 @@ Install these with your distribution's package manager:
 | tool | needed for |
 |---|---|
 | `rustup` (then `rustup default stable`) | building the tools (`crates/`) |
-| Godot 4.7 | running the game (`iaf-reborn/`) |
+| Godot 4.7 or 4.8 | running the game (`iaf-reborn/`) |
 | the Vulkan driver for your GPU (Intel, AMD or NVIDIA) | Vulkan rendering |
 | Liberation fonts (or Microsoft's core fonts for real Arial) | menu text (the original uses Arial; Liberation Sans is metric-compatible, [docs/macos.md](../docs/macos.md#platform-differences)) |
 | GDAL _(optional)_ | modern terrain imagery |

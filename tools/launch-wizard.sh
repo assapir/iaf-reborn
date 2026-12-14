@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens a setup wizard: ./setup (the original game, docs/setup.md) and ./modern-iaf-setup (Modern IAF,
-# modern-iaf/docs/setup.md) call it. Checks for Rust (cargo) and Godot 4.7 (tools/launch-checks.sh), builds the
+# modern-iaf/docs/setup.md) call it. Checks for Rust (cargo) and Godot 4.7 or 4.8 (tools/launch-checks.sh), builds the
 # extension, imports the project when it needs it (tools/godot_import.sh), then starts the project's
 # res://setup/wizard.tscn.
 #   tools/launch-wizard.sh <project folder> <window title> <resolution, e.g. 1200x820>

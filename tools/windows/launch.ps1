@@ -66,12 +66,12 @@ try {
 		if (Test-Path "$cargo\cargo.exe") { $env:Path = "$cargo;$env:Path" } else { Tell "Setup needs Rust (cargo) to build the game. Install it: $install" }
 	}
 	$godot = Find-Godot
-	if (-not $godot) { Tell "Setup needs Godot 4.7. Install it: $install" }
+	if (-not $godot) { Tell "Setup needs Godot 4.7 or 4.8. Install it: $install" }
 	# The console build next to the GUI one prints to this terminal and waits; the GUI build runs the game.
 	$console = $godot -replace '(?<!_console)\.exe$', '_console.exe'
 	if (-not (Test-Path $console)) { $console = $godot }
 	$version = Native { & $console --version 2>$null }
-	if ("$version" -notlike '4.7*') { Tell "Setup needs Godot 4.7 (this one is $version)." }
+	if ("$version" -notmatch '^4\.([7-9]|[1-9][0-9])\.') { Tell "Setup needs Godot 4.7 or 4.8 (this one is $version)." }
 	# The scripts the game and setup start (the guides) find Godot here.
 	$env:GODOT = $godot
 

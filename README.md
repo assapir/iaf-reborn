@@ -62,7 +62,7 @@ Both games run on the same engine: the Rust crates in `crates/` and the Godot sc
 - `crates/`: Rust workspace: file-format parsers, extraction / conversion tools, setup, flight model, avionics,
   Godot extension (both games)
 - `shared/`: the engine's GDScript, scenes and shaders (both games)
-- `iaf-reborn/`: the Godot 4.7 project of the 1998 game, and its README
+- `iaf-reborn/`: the Godot 4.7 or 4.8 project of the 1998 game, and its README
 - `modern-iaf/`: the Godot project, data and README of Modern IAF
 - `docs/`: notes per system for the 1998 game and the shared engine; `docs/formats/`: file formats
 - `modern-iaf/docs/`: Modern IAF's plan, status and design notes

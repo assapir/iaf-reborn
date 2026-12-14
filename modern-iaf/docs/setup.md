@@ -27,13 +27,13 @@ update.
 | need | why | Linux | macOS | Windows |
 |---|---|---|---|---|
 | Rust (cargo) | builds the extension the wizard runs in | with your distribution's package manager, or rustup.rs | `brew install rustup`, then `$(brew --prefix rustup)/bin/rustup default stable` | `winget install Rustlang.Rustup` |
-| Godot 4.7 | runs the wizard | with your distribution's package manager, or godotengine.org | `brew install godot` | `winget install GodotEngine.GodotEngine` |
+| Godot 4.7 or 4.8 | runs the wizard | with your distribution's package manager, or godotengine.org | `brew install godot` | `winget install GodotEngine.GodotEngine` |
 | GDAL | (the downloads carry it, docs/release.md §1) reads and reprojects the heights and the imagery; cuts the inland water and the scenery from OpenStreetMap (`ogr2ogr`) | with your distribution's package manager (GDAL's command-line tools, `ogr2ogr`) | `brew install gdal` | the GISInternals installer (`winget install GISInternals.GDAL`) |
 | curl | (the downloads carry it) downloads the height tiles | with your distribution's package manager | in macOS | in Windows 10 and later |
 | disk | the data (§4) | | | |
 
 The launcher (`tools/launch-wizard.sh`, which the original game's `./setup` uses too) and `./start-modern-iaf` check Rust and
-Godot 4.7 and say how to install a missing one (`tools/launch-checks.sh`). On macOS they add Homebrew's folders to
+Godot 4.7 or 4.8 and say how to install a missing one (`tools/launch-checks.sh`). On macOS they add Homebrew's folders to
 the PATH when `cargo` or `godot` is not on it (a start from a shell without Homebrew's setup). The wizard's first page checks GDAL, curl (in a release bundle, which ships both, it neither checks nor lists
 them: `Settings.ships_tools`) and the free disk space for the
 build, the Survey's sheets still to download included; Next waits until they are there, and the page
