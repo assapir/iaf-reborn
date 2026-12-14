@@ -769,17 +769,32 @@ screen. Two things move that work out of the way (2026-11-25, gaps row 18):
 - **The front end warms the flight's materials** (`shared/util/shader_warmup.gd`). The list is
   `shared/util/flight_materials.tres`: every distinct material a flight drew, without its textures (a texture never
   changes the shader). The front ends' per-frame driver (`TerrainPreload.follow`) loads it on a loader thread once
-  the menus have drawn 120 quick frames (under 50 ms each) in a row, then puts one 1 mm quad per material 100 km
-  below the ground (shader materials, built-in materials, particle process materials), one material at a time, each
-  after three quick menu frames. No camera sees them; Godot compiles their shaders and pipelines when they enter the
-  world and keeps them in its caches, where the flight's own materials find them. The quads go when the flight's
-  loading is done. Nothing runs headless.
+  the menus have drawn 120 quick frames (under 50 ms each) in a row. Then, in this order:
+  1. each material is made (`get_rid`, one per quick menu frame): Godot makes its shader and starts compiling it on
+     its worker threads;
+  2. a 16-pixel view with nothing in it (`ShaderWarmUpView`) starts drawing with the flight's anti-aliasing
+     (`RenderOptions.msaa`, TAA when `RenderOptions.motion_vectors`), and Clouds Volumetric's compute shaders and
+     pipelines are made on a worker task (`VolumetricClouds.prepare`);
+  3. 30 s later, one 1 mm quad per material goes 100 km below the ground, one at a time, each after three quick menu
+     frames.
+
+  Godot compiles a mesh's pipelines in the background only while some 3D view draws, and only for the passes the
+  views drawn so far used. The menus draw no 3D of their own, so without the view the quads' pipelines waited for the
+  flight's first loading frame. With TAA or the temporal upscaler the view's first frame switches on Godot's
+  motion-vector shader group, and every shader made by then starts compiling its motion-vector variants on the
+  worker threads. A shader made after that, or a quad whose shader is still compiling, makes the menu frame wait for
+  it: hence the order and the 30 s (the motion-vector variants of the list took ≈ 17 s on the Iris Xe laptop, cold).
+  No camera sees the quads; they go when the flight's loading is done. Nothing runs headless.
+- **The flight draws with its anti-aliasing from its first loading frame** (`RenderOptions.apply_aa` at the start of
+  `terrain_view.gd _ready`). A start without the warm-up (`--mission`, Fly before it is done) then compiles the
+  motion-vector variants as each thing is made, not all in the frame that switched TAA on.
 - **The bundles bake the shaders** at export ([release.md](release.md) "Baked shaders"): Godot's own, the
   `.gdshader` files and the list's materials. The warm-up still runs there: it compiles the pipelines, which are
   the driver's.
 
 The list is recorded by `tests/godot/_flight_materials.gd` from real flights (Modern IAF's mission 2012 and Jane's
-IAF reborn's 311, each with the defaults and with the graphics extras on: 56 materials, 64 KB). A material the list
+IAF reborn's 311, each with the defaults and with the graphics extras on; Modern IAF's 3112 with the Mac's settings
+of 2026-12-14, below: 70 materials, 115 KB). A material the list
 lacks still works: it compiles behind the loading screen as before. Run the recorder again after a change that adds
 or changes a flight's shader or material (its header has the commands).
 
@@ -843,6 +858,48 @@ Tried 2026-11-25 and dropped: making the built-in materials' shaders on a worker
 thread waited on the renderer's lock instead: 32 menu frames over 50 ms, the worst 2.9 s, and no faster start.
 Warming only the shader materials kept the menus at 1.3 s worst on the Mac but left Fly at 11.8 s. Tried 2026-11-26
 and dropped: loading the list with one loader thread (`use_sub_threads` off): the load's frame stayed at 0.6 s.
+
+**The motion-vector shaders and the pipelines in the menus** (2026-12-14; the Mac's telemetry had a 95 s load of
+mission 3112 with a 30 s hang in its first TAA frame). Measured on the Iris Xe laptop, Modern IAF's front end for
+70 s, then mission 3112 (a scratch probe like `_preload_bench.gd`); cold: fresh `XDG_DATA_HOME`, `XDG_CACHE_HOME`,
+`XDG_CONFIG_HOME` and `MESA_SHADER_CACHE_DIR`; warm: the same folders again. Heavy: TAA, Clouds Volumetric, Scenery
+Detailed, Shadow reach Far; defaults: MSAA 4×.
+
+| | heavy, before | heavy, after | defaults, before | defaults, after |
+|---|---|---|---|---|
+| worst menu frame, cold | 0.64 s (the list's load) | 0.72 s (the list's load) | 0.71 s (the list's load) | 1.28 s (the list's load) |
+| the warm-up's other menu frames, cold | under 0.11 s | under 0.18 s | under 0.11 s | under 0.17 s |
+| worst menu frame, warm | 20 ms | 23 ms | 20 ms | 18 ms |
+| loading to flying, cold | 81.8 s | 19.7 s | 28.0 s | 16.0 s |
+| longest loading frames, cold | 24.7, 24.5, 13.1 s | 6.8, 4.7, 2.7 s | 15.5, 4.4 s | 5.6, 3.7 s |
+| loading to flying, warm | 11.1 s | 10.6 s | 10.0 s | 9.8 s |
+| longest loading frame, warm | 2.2 s | 2.3 s | 2.3 s | 2.2 s |
+
+With TAA, 34 pipelines compiled while drawing the 3D cockpit's first frame (13.1 s cold, 0.3 s warm; none with
+MSAA 4×, and the same with Scenery, Shadow reach Far or the volumetric clouds off). The cockpit's viewport draws with
+MSAA 4× whatever the flight's anti-aliasing (`cockpit_origin.gd`), and Godot compiles a mesh's pipelines for the
+sample count of `PIPELINE_MSAA` only. So once the quads are in, the warm-up sets `PIPELINE_MSAA` to 4× for 30 s when
+the flight's is another (`_cockpit_samples`): every quad's pipelines compile again for 4× in the background, and the
+cockpit's frame then took 0.24 s cold (22 pipelines, from the drivers' caches: its meshes are not the quads').
+The flight's own start sets `PIPELINE_MSAA` back (`RenderOptions.apply_aa`).
+
+The list's load frame is open: Godot finishes a threaded load on the main thread in the frame that collects it, and
+there each shader of the list is made (inferred from its growth with the list, 56 to 70 materials, and from the warm
+start, where the same frame takes under 20 ms). One shader per frame needs a file per shader, or the shaders' code
+made from data one per frame; neither is built. The longest loading frames left on a cold start are open: the
+frames that draw for the first time what the scenery step made (6.8 s: the model detail and scenery warm-ups, the
+cockpit layer; 20 pipelines and 14 specializations), the jet and its weapons (2.7 s, 2.1 s) and the ground at full
+detail (4.7 s). Warm, the same frames take 1–2.3 s, as before.
+
+Tried 2026-12-14 and dropped:
+
+- the view from the list's load on, before the materials are made: every material made after it waited for its
+  motion-vector variants, 0.6–5 s per material, 24 menu frames over 0.25 s;
+- the view right after the materials, the quads from then on: each quad waited for its shader's variants still
+  compiling, 0.25–0.5 s per quad and one 4.5 s frame;
+- each material made eight quads ahead of its quad: the same;
+- the quads before the view and the view 20 s later: the view's first frame waited for every quad's shader and
+  pipelines at once, 10.7 s.
 
 ### 1.7 Temporal upscaler (Anti-aliasing FSR 2)
 

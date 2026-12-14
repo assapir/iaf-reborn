@@ -154,9 +154,10 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   the F-15I, the GBU-28's and GBU-39's stations (inferred), the gun's rounds, the SPICE 1000's F-15I stations and
   weight, 269's camouflage; also the F-15E MPD / MPCD formats (f15i.md §4), the rear seat, the missile-approach cue.
 - **World scale Real 1:1**: the real blast radii of the missiles / SAMs without a published lethal radius.
-- **Flight start**: with TAA the loading screen stops for ≈ 1.2 s (warm) while Godot loads the motion-vector shaders
-  of every scene shader in one frame; drawn earlier it stalls the TSD instead, and switched on at launch the load
-  stays, spread over the start's frames (tried 2026-11-01, dropped). rendering.md §1.6.
+- **Flight start**: on a cold first start the loading still has frames of 2–7 s on the Iris Xe laptop (the first draw
+  of the scenery step's things, the jet, its weapons, the ground), and the shader warm-up's list load is one 0.7–1.3 s
+  menu frame (Godot makes the list's shaders on the main thread in the frame that collects the load); warm, the
+  loading's longest frames are 1–2.3 s. rendering.md §1.6 "The motion-vector shaders and the pipelines in the menus".
 - **Exit**: every pool task is waited for before the quit, as a task still queued at the quit hangs Godot 4.7.2
   (rendering.md §1.5 "Pool tasks at exit"). In real-render runs with Godot's Wayland driver a race in Godot's own
   Wayland shutdown leaves its "Wayland Events" thread in `poll` while the main thread waits for it (rendering.md

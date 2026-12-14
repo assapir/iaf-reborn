@@ -28,5 +28,5 @@ func run() -> void:
 	check(W._state == W.IDLE, "before the settled frames: still idle (%d)" % W._state)
 	W.poll(self, 0.0)
 	await frames(1)
-	check(W._node == null, "headless: no warm-up node")
+	check(W._node == null and W._view == null, "headless: no warm-up node and no view")
 	check(W._state == W.DONE, "past the settled frames: the warm-up is done (%d)" % W._state)

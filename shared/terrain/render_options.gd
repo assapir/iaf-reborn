@@ -110,8 +110,9 @@ const GRADE_EXPOSURE := 0.6
 const PIPELINE_MSAA := "rendering/anti_aliasing/quality/msaa_3d"
 
 
-## Sets PIPELINE_MSAA for the anti-aliasing setting: by the mission screens (terrain_preload.gd), before the flight's
-## meshes enter the scene, and by apply().
+## Sets PIPELINE_MSAA for the anti-aliasing setting: by the mission screens (terrain_preload.gd), the front end's
+## shader warm-up (its view, and after its 3D cockpit window at 4×, shader_warmup.gd) and the flight's start
+## (apply_aa(), also from apply()), before the flight's meshes enter the scene.
 static func sync_pipeline_samples() -> void:
 	ProjectSettings.set_setting(PIPELINE_MSAA, AA.get(Settings.antialiasing, AA["msaa4"])[0])
 
@@ -139,8 +140,20 @@ static func night_glow(env: Environment, on: bool) -> void:
 		env.set_glow_level(i, GLOW_LEVELS[i])
 
 
-## Applies the options to the flight's viewport and its WorldEnvironment.
-static func apply(vp: Viewport, env: Environment) -> void:
+## The flight's 3D view's MSAA.
+static func msaa() -> Viewport.MSAA:
+	return AA.get(Settings.antialiasing, AA["msaa4"])[0]
+
+
+## Whether the flight's 3D view draws motion vectors (TAA, the temporal upscaler): the views that warm its shaders
+## draw them too (docs/rendering.md §1.6).
+static func motion_vectors() -> bool:
+	return Settings.antialiasing in ["taa", "temporal"]
+
+
+## The anti-aliasing and the render scale on `vp` (and PIPELINE_MSAA): apply()'s first part, which the flight also
+## runs at the start of its loading, so its first frames draw as the flight will (docs/rendering.md §1.6).
+static func apply_aa(vp: Viewport) -> void:
 	var aa: Array = AA.get(Settings.antialiasing, AA["msaa4"])
 	sync_pipeline_samples()
 	vp.msaa_3d = aa[0]
@@ -149,6 +162,11 @@ static func apply(vp: Viewport, env: Environment) -> void:
 	var scale: float = UPSCALE.get(Settings.upscaling, 1.0)
 	vp.scaling_3d_scale = scale
 	vp.scaling_3d_mode = upscale_mode(scale)
+
+
+## Applies the options to the flight's viewport and its WorldEnvironment.
+static func apply(vp: Viewport, env: Environment) -> void:
+	apply_aa(vp)
 	var close: bool = Settings.terrain_closeup
 	vp.anisotropic_filtering_level = (
 		Viewport.ANISOTROPY_16X

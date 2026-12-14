@@ -405,6 +405,9 @@ func _ready() -> void:
 	if _fps_before == 0 or _fps_before > LOADING_FPS:
 		Engine.max_fps = LOADING_FPS
 	_loading_step("cockpit")
+	# The flight's anti-aliasing from the first loading frame: with TAA the motion-vector shaders and pipelines compile
+	# over the loading's frames, as each thing is made, not all in the frame apply_render_options would switch it on.
+	RenderOptions.apply_aa(get_viewport())
 	chase.fov = 60.0
 	var args := OS.get_cmdline_user_args()
 	_choose_start(args)

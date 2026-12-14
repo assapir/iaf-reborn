@@ -9,6 +9,8 @@
 [ext_resource type="Shader" path="res://shared/cockpit/hud_glass.gdshader" id="7_445gc"]
 [ext_resource type="Shader" path="res://shared/cockpit/cockpit_sharp.gdshader" id="8_7nwgi"]
 [ext_resource type="Shader" path="res://shared/cockpit/lens_adi.gdshader" id="9_7hfx7"]
+[ext_resource type="Shader" path="res://shared/terrain/scenery_roof.gdshader" id="10_4ehyc"]
+[ext_resource type="Shader" path="res://shared/terrain/clouds_composite.gdshader" id="11_31yae"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lnmv6"]
 shader = ExtResource("1_wwewn")
@@ -259,9 +261,11 @@ render_priority = 0
 shader = SubResource("Shader_oah0w")
 shader_parameter/has_walls = false
 shader_parameter/wall_size = Vector4(2, 2, 1.1, 2)
+shader_parameter/far_model = false
 shader_parameter/near_m = 2500.0
 shader_parameter/far_m = 4500.0
 shader_parameter/grow_m = 400.0
+shader_parameter/parapet_m = 2500.0
 shader_parameter/night = false
 shader_parameter/palette_colours = false
 
@@ -293,6 +297,7 @@ shader_parameter/uv_origin = Vector2(0, 0)
 shader_parameter/uv_scale = 1.0
 shader_parameter/node_m = 1271.0
 shader_parameter/skirt = 20.0
+shader_parameter/quads = 1024.0
 shader_parameter/valid_uv = Vector2(1, 1)
 shader_parameter/sea_colour = Vector3(0.035, 0.059, 0.302)
 
@@ -1519,5 +1524,1092 @@ shader_parameter/rough2_mean = 0.5
 shader_parameter/rough2_mid = 0.9
 shader_parameter/dark_below = 0.16
 
+[sub_resource type="Shader" id="Shader_lm8wj"]
+code = "// Scenery buildings, Scenery = Detailed (terrain/scenery.gd, docs/scenery.md §3.3; On: scenery.gdshader). The mesh
+// arrays come from IafScenery:
+//   UV   = wall coordinates in metres (x along the wall, y above the building's base);
+//   UV2  = (building index in the cell, the building's height in metres on walls / −1 on roofs);
+//   COLOR.rgb = the roof colour on the active Survey 2 m look (sRGB), on walls too;
+//   COLOR.a = the wall material / 255 (iaf_tools::thirdparty::SCENERY_WALLS: plaster, stone, concrete, corrugated);
+//   CUSTOM0 = the building's centre at its base (mesh frame) and, on walls, the street in front of the wall:
+//     w = the facing building's height (m, whole) × 1024 + its distance (decimetres, at most 1000 = open);
+//     −1 on the parapet's inner face.
+// The gains, the palette and the far colours: scenery_palette.gdshaderinc.
+// Flat roofs: a material picked by the photo's brightness (bitumen, grey concrete or gravel, white coating) in the
+// photo's hue, with stains; pitched roofs: clay tiles. Both fade to their far colour with distance, as walls do.
+// Walls: a per-building colour from a palette of the material's (Jerusalem stone, white / beige plaster, grey
+// concrete), tinted by the photo, times the ambientCG material's colour detail (its colour over its mean); windows
+// (a row per level, a column per bay, each building its own sizes) recessed by parallax, with frames, roller
+// shutters, glass that reflects the sky (each pane tilted and rough by its own seed), streaks under the sills, AC
+// units; loggias on blocks of flats; occlusion at the foot and in narrow streets (AO: the ambient light only). Far
+// away the walls fade to the photo's colour (Building colours = Palette: their own). Damaged buildings: sooted.
+shader_type spatial;
+#define SCENERY_ORTHO
+render_mode cull_back;
+
+uniform sampler2DArray walls : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool has_walls = false;
+// The repeat of each material's texture (m).
+uniform vec4 wall_size = vec4(2.0, 2.0, 1.1, 2.0);
+// The model by each building's own distance (CUSTOM0.xyz: its centre at its base, mesh frame): the near mesh to
+// `near_m`, the far mesh beyond, rising from the ground over the last `grow_m` before `far_m` (scenery.gd sets these).
+uniform bool far_model = false;
+uniform float near_m = 2500.0;
+uniform float far_m = 4500.0;
+uniform float grow_m = 400.0;
+// A byte per building, 256 per row: 0 = intact.
+uniform sampler2D damage : filter_nearest;
+// Detailed night lights at night: some windows lit.
+uniform bool night = false;
+
+// The walls and roofs take their far colour from FADE_NEAR to FADE_FAR (m).
+const float FADE_NEAR = 700.0;
+const float FADE_FAR = 2200.0;
+// The far window grid's contrast: the openings darker and the wall between lighter, the mean colour the same.
+const float FAR_WINDOWS = 0.8;
+// Window recess and loggia depth (m).
+const float RECESS = 0.22;
+const float LOGGIA = 1.4;
+// The roof UVs' tile (m) and the parapet's height (iaf_avionics::scenery ROOF_TILE, PARAPET).
+const float ROOF_TILE = 32.0;
+const float PARAPET = 0.8;
+
+varying flat float v_building;
+varying flat float v_height;
+varying flat float v_wall;
+varying flat vec2 v_street;
+varying flat float v_parapet;
+varying flat vec3 v_normal;
+varying float v_dist;
+varying vec3 v_tangent;
+varying float v_shade;
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// A hash without sin, steady for the large coordinates of the roofs' metres.
+float hash_p(vec2 p) {
+	vec3 q = fract(p.xyx * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+// Value noise, 0–1, a cell per unit.
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash_p(i), hash_p(i + vec2(1.0, 0.0)), f.x), mix(hash_p(i + vec2(0.0, 1.0)), hash_p(i + 1.0), f.x),
+		f.y);
+}
+
+vec3 srgb_to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+
+#include \"res://shared/terrain/scenery_palette.gdshaderinc\"
+
+// 1 inside [a, b] of x, edges `aa` wide.
+float band(float x, float a, float b, float aa) {
+	aa = max(aa, 1e-4);  // smoothstep's edges must differ
+	return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x));
+}
+
+// The integral of the pulses [lo, hi] + n over 0..x (a pulse each unit).
+float pulses_to(float x, float lo, float hi) {
+	return floor(x) * (hi - lo) + clamp(fract(x), lo, hi) - lo;
+}
+
+// The share of a pixel `w` wide at x inside the pulses [lo, hi] + n: box-filtered, so it shimmers at no size and
+// comes to the pulses' mean (hi - lo) as they shrink under a pixel.
+float pulses(float x, float w, float lo, float hi) {
+	w = max(w, 1e-4);
+	return (pulses_to(x + 0.5 * w, lo, hi) - pulses_to(x - 0.5 * w, lo, hi)) / w;
+}
+
+#include \"res://shared/terrain/city_glow.gdshaderinc\"
+
+void vertex() {
+	vec3 c = CUSTOM0.xyz;
+	float d = distance((MODEL_MATRIX * vec4(c, 1.0)).xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+	float g = far_model ? step(near_m, d) * (1.0 - smoothstep(far_m - grow_m, far_m, d)) : 1.0 - step(near_m, d);
+	// Shown: raised to g of its height; not shown: collapsed to its centre (no triangles to draw).
+	VERTEX = g > 0.001 ? vec3(VERTEX.x, c.y + (VERTEX.y - c.y) * g, VERTEX.z) : c;
+	v_city_glow = city_glow_at((MODEL_MATRIX * vec4(c, 1.0)).xz, d);  // at the building's centre
+	v_building = UV2.x;
+	v_height = UV2.y;
+	v_wall = floor(COLOR.a * 255.0 + 0.5);
+	float s = CUSTOM0.w;
+	v_parapet = step(s, -0.5);
+	v_normal = NORMAL;
+	v_shade = wall_shade(mat3(MODEL_MATRIX) * NORMAL);
+	v_street = vec2(floor(s / 1024.0), mod(s, 1024.0) / 10.0);
+	v_dist = d;
+	// Walls are upright and their UV.x runs along them: the tangent is up × the outward normal (view space).
+	v_tangent = (MODELVIEW_MATRIX * vec4(cross(vec3(0.0, 1.0, 0.0), NORMAL), 0.0)).xyz;
+}
+
+void fragment() {
+	int b = int(v_building + 0.5);
+	float damaged = step(0.5 / 255.0, texelFetch(damage, ivec2(b % 256, b / 256), 0).r);
+	vec3 photo = srgb_to_linear(COLOR.rgb);
+	vec3 albedo;
+	float rough = 0.9;
+	float spec = 0.3;
+	float ao = 1.0;
+	vec3 emit = vec3(0.0);
+	if (v_height < -0.5) {
+		vec3 far_c = min(photo * ROOF_GAIN, vec3(MAX_ALBEDO));
+		float fade = smoothstep(FADE_NEAR, FADE_FAR, v_dist);
+		bool pitched = v_normal.y < 0.97;
+		float fb = float(b);
+		float hb = hash(vec2(fb, 7.7));
+		vec3 far_r = roof_far(photo, COLOR.a, hb);
+		albedo = far_r;
+		if (fade < 1.0 && COLOR.a < 0.99) {
+			// Flat roofs: metres along and across the building from its centre; pitched: world metres (X east, Z south;
+			// repeating every 4 km for the precision). And metres per pixel.
+			vec2 p = pitched ? fract(UV / 128.0) * 128.0 * ROOF_TILE : UV + fb * 17.3;
+			float aa = max(fwidth(p).x, fwidth(p).y);
+			// The photo's hue: its colour over its brightness, at half strength.
+			vec3 hue = mix(vec3(1.0), clamp(far_c / max(luma(far_c), 0.01), vec3(0.6), vec3(1.6)), 0.5);
+			// Stains: blotches of 4 m and 1 m (the small ones fade out under ~2 pixels).
+			float stain = mix(0.5, vnoise(p * 0.9 + fb), 1.0 - smoothstep(0.25, 0.6, aa)) * 0.4 + vnoise(p * 0.25 + 0.5) * 0.6;
+			// Darker patches where water stands (a few metres across).
+			float pool = smoothstep(0.6, 0.8, vnoise(p * 0.16 + fb * 3.1)) * (0.4 + hash(vec2(fb, 8.8)));
+			vec3 own;
+			if (pitched) {
+				// Clay tiles: courses every 0.33 m down the slope, 0.24 m tiles, each course's lower lip shaded.
+				vec2 d = normalize(v_normal.xz + 1e-5);
+				float course = dot(p, d) / max(v_normal.y, 0.3) / 0.33;
+				float row = floor(course);
+				float tile = floor(dot(p, vec2(-d.y, d.x)) / 0.24 + 0.5 * mod(row, 2.0));
+				float k = 1.0 - smoothstep(0.08, 0.16, aa);
+				float lip = mix(0.62, 1.05, smoothstep(0.0, 0.85, fract(course)))
+					* (0.86 + 0.28 * hash_p(vec2(row, tile) + fb));
+				own = vec3(0.3, 0.12, 0.065) * (0.85 + 0.3 * hb) * mix(0.9, lip, k) * mix(0.85, 1.05, stain);
+				own = mix(own, far_c, 0.3);
+			} else {
+				// Flat roofs, by the photo's brightness (a seed per building moves the line): bitumen (some painted
+				// silver in patches), grey concrete or gravel, white reflective coating.
+#ifdef IRAN_COLOURS
+				float l = luma(far_r) + (hb - 0.5) * 0.05;  // the material by the roof's own tone, not the ground's
+#else
+				float l = luma(photo) + (hb - 0.5) * 0.05;
+#endif
+				// Membrane strips 1 m wide along the building, concrete's joints every 6 m (fade under ~2 pixels).
+				float fine = 1.0 - smoothstep(0.02, 0.05, aa);
+				float seam = band(fract(p.y), 0.0, 0.035, 0.0) * fine;
+				float joint = max(band(fract(p.x / 6.0), 0.0, 0.004, 0.0), band(fract(p.y / 6.0), 0.0, 0.004, 0.0)) * fine;
+				float mat_l;
+				if (l < 0.06) {
+					mat_l = 0.07;
+					own = vec3(0.07) * mix(0.8, 1.0 + 3.0 * step(0.6, hash(vec2(fb, 2.2))), smoothstep(0.35, 0.75, stain));
+					own *= 1.0 - 0.3 * seam;
+				} else if (l < 0.13) {
+					mat_l = 0.22;
+					bool gravel = hash(vec2(fb, 4.4)) < 0.35;
+					own = gravel ? vec3(0.22, 0.2, 0.17) : vec3(0.26, 0.255, 0.24);
+					float grit = hash_p(floor(p * 8.0));
+					own *= mix(1.0, 0.7 + 0.6 * grit, (gravel ? 1.0 : 0.25) * (1.0 - smoothstep(0.06, 0.12, aa)));
+					own *= mix(0.62, 1.12, stain) * (1.0 - (gravel ? 0.0 : 0.35) * joint);
+				} else {
+					// The coating worn through to grey concrete in patches.
+					float worn = smoothstep(0.72, 0.78, vnoise(p * 0.45 + fb * 1.7) + 0.12 * stain + 0.25 * hash(vec2(fb, 6.6)));
+					mat_l = 0.45;
+					own = mix(vec3(0.5, 0.5, 0.48) * mix(0.55, 1.05, stain * stain), vec3(0.3, 0.295, 0.28), worn);
+					own *= 1.0 - 0.15 * seam;
+					rough = 0.75;
+				}
+				own *= 1.0 - 0.3 * pool;
+				// Patches re-coated or re-laid at other times: 4 × 2 m sheets, each its own shade.
+				own *= mix(0.9, 1.1, hash_p(floor(p / vec2(4.0, 2.0)) + fb));
+				// Halfway to the photo's brightness, in its hue: the near roof keeps the far one's tone (IRAN_COLOURS:
+				// the far one's own, iran_roof).
+#ifdef IRAN_COLOURS
+				own *= far_r / mat_l;
+#else
+				own *= hue * mix(1.0, luma(far_c) / mat_l, 0.5);
+#endif
+			}
+			albedo = mix(own, far_r, fade);
+		}
+	} else if (v_parapet > 0.5) {
+		// The parapet's inner face: plain wall colour, a light coping on top, grime and shade at its foot.
+		float fb = float(b);
+		int w = clamp(int(v_wall), 0, 3);
+		vec3 base = wall_lit(w, wall_colour(w, fb, photo));
+		float y = UV.y - (v_height - PARAPET);
+		albedo = base * mix(0.55, 1.0, smoothstep(0.0, 0.35, y)) * mix(1.0, 1.3, step(PARAPET - 0.1, y));
+		ao = mix(0.5, 1.0, smoothstep(0.0, 0.6, y));
+	} else {
+		int w = clamp(int(v_wall), 0, 3);
+		float fb = float(b);
+		float h1 = hash(vec2(fb, 1.7));
+		float h2 = hash(vec2(fb, 5.3));
+		float h3 = hash(vec2(fb, 9.1));
+		vec3 base0 = wall_lit(w, wall_colour(w, fb, photo));
+		vec3 base = base0;
+		if (has_walls) {
+			base *= 2.0 * texture(walls, vec3(UV / wall_size[w], float(w))).rgb;
+		}
+		// Each building's grid: bays 2.9–4.1 m, levels 2.9–3.3 m; windows 40–62 % of a bay, sills at 0.9 m.
+		float bay = 2.9 + 1.2 * h2;
+		float level = 2.9 + 0.4 * h3;
+		vec2 g = vec2(UV.x / bay, UV.y / level);
+		vec2 cell = floor(g);
+		vec2 f = fract(g);
+		vec2 px = fwidth(g);
+		float aa = max(px.x, px.y);
+		// Detail where a window is over ~2 pixels: fades to its average beyond (no shimmer far away).
+		float detail = (w == 3 ? 0.0 : 1.0) * (1.0 - smoothstep(0.25, 0.5, aa));
+		float half_w = 0.2 + 0.11 * hash(vec2(fb, 3.3));
+		float y0 = 0.9 / level;
+		float y1 = min(y0 + (1.25 + 0.4 * h1) / level, 0.9);
+		float h_win = hash(cell + vec2(fb * 0.37, 0.0));
+		float h_win2 = hash(cell.yx + vec2(3.1, fb * 0.11));
+		// Blocks of flats (3 levels and more, plaster or concrete): loggias on some bays above the ground floor.
+		bool flats = v_height >= 8.5 && w != 1 && w != 3;
+		bool loggia = flats && cell.y >= 1.0 && cell.y < floor(v_height / level) && h3 > 0.3
+			&& mod(cell.x + floor(h1 * 2.0), 2.0) < 1.0;
+		// Some loggias closed in (sgirat mirpeset): sliding glass above the balustrade, near the facade.
+		float h_cell = hash(cell + vec2(fb * 0.53, 5.0));
+		bool closed = loggia && h_cell < 0.3;
+		float rail_top = 1.1 / level;
+		vec2 lo = loggia ? vec2(0.1, closed ? rail_top : 0.0) : vec2(0.5 - half_w, y0);
+		vec2 hi = loggia ? vec2(0.9, 0.93) : vec2(0.5 + half_w, y1);
+		float open = band(f.x, lo.x, hi.x, aa) * band(f.y, lo.y, hi.y, aa) * detail;
+		vec3 wall = base;
+		// The eye in the wall's frame (along, up, out): parallax into the recess.
+		vec3 n = normalize(NORMAL);
+		vec3 t = normalize(v_tangent - n * dot(v_tangent, n));
+		vec3 bt = cross(n, t);
+		vec3 e = vec3(dot(VIEW, t), dot(VIEW, bt), max(dot(VIEW, n), 0.05));
+		float depth = closed ? 0.12 : (loggia ? LOGGIA : RECESS);
+		vec2 back = f - e.xy / e.z * depth / vec2(bay, level);
+		bool hits_back = back.x > lo.x && back.x < hi.x && back.y > lo.y && back.y < hi.y;
+		// The back: glass (a window, or the loggia's door); the reveal (sides, sill, soffit) where the eye sees it.
+		vec3 inner;
+		float glass = 0.0;
+		float lit = 0.0;
+		if (hits_back) {
+			bool door = loggia && !closed;
+			vec2 q = door ? vec2((back.x - 0.3) / 0.4, (back.y - 0.02) / 0.75) : (back - lo) / (hi - lo);
+			// Frames 6 cm, a sliding window's meeting rail in the middle.
+			vec2 fr = vec2(0.06 / ((hi.x - lo.x) * bay), 0.06 / ((hi.y - lo.y) * level));
+			float pane = band(q.x, fr.x, 1.0 - fr.x, 0.0) * band(q.y, fr.y, 1.0 - fr.y, 0.0)
+				* (1.0 - band(q.x, 0.5 - fr.x * 0.6, 0.5 + fr.x * 0.6, 0.0));
+			// Roller shutters (trisim): down by a share per window, slats every 6 cm.
+			float down = h_win < 0.35 ? 0.0 : (h_win < 0.7 ? 0.35 : (h_win < 0.9 ? 0.7 : 1.0));
+			float shut = step(1.0 - down, q.y) * step(0.0, q.y) * step(q.y, 1.0) * step(0.0, q.x) * step(q.x, 1.0);
+			vec3 frame_c = h2 < 0.5 ? vec3(0.4) : vec3(0.12, 0.115, 0.11);
+			vec3 shutter_c = (h3 < 0.6 ? vec3(0.36, 0.36, 0.35) : vec3(0.3, 0.28, 0.24))
+				* (0.85 + 0.15 * step(0.5, fract(q.y * (hi.y - lo.y) * level / 0.06)));
+			vec3 room = mix(vec3(0.015, 0.018, 0.02), vec3(0.22, 0.2, 0.17), step(0.75, h_win2) * 0.6);
+			bool in_door = !door || (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0);
+			glass = in_door ? pane * (1.0 - shut) : 0.0;
+			// The loggia's back wall, out of the sun: darker toward the slab above.
+			inner = in_door ? mix(mix(frame_c, shutter_c, shut), room, glass) : base * 0.42;
+			lit = glass * step(h_win2, 0.12);
+		} else {
+			// The reveal: lit from the side the eye looks into, the soffit darker.
+			// A loggia's floor (light tiles, under the sky) where the eye looks down into it.
+			inner = base * (back.y > hi.y ? 0.3 : 0.55);
+			inner = loggia && !closed && back.y < lo.y ? vec3(0.3, 0.27, 0.22) * 0.8 : inner;
+		}
+		// Loggias: a balustrade to 1.1 m, per building solid (its top a lit coping), glass (the loggia seen through,
+		// a dark handrail) or bars; the recess darker under the ceiling slab (its shadow).
+		float rail_in = loggia ? step(f.y, rail_top) * step(lo.x, f.x) * step(f.x, hi.x) : 0.0;
+		float h4 = hash(vec2(fb, 11.3));
+		float see = h4 < 0.55 ? 0.0 : (h4 < 0.8 ? 0.65 : 0.8 * (1.0 - band(fract(UV.x / 0.12), 0.0, 0.2, px.x * bay / 0.12)));
+		float rail = rail_in * (1.0 - see * detail);
+		// Inside an open loggia: out of the sun and most of the sky, darker still under the slab above.
+		inner *= loggia && !closed ? 0.55 * mix(1.0, 0.45, smoothstep(hi.y - 0.7, hi.y, back.y)) : 1.0;
+		inner *= mix(vec3(1.0), vec3(0.85, 0.95, 0.92), rail_in * step(0.55, h4) * step(h4, 0.8));
+		glass *= open * (1.0 - rail_in);
+		lit *= open * (1.0 - rail_in);
+		vec3 face = mix(wall, inner, open * (1.0 - rail));
+		float recess = loggia && !closed ? open * (1.0 - rail) : 0.0;
+		float cope = rail_in * detail * band(f.y, rail_top - 0.1 / level, rail_top, aa);
+		face = mix(face, h4 < 0.55 ? min(base * 1.35, vec3(wall_cap(w))) : vec3(0.05), cope);
+		// Streaks under the sills (dust washed down), and an AC unit under some windows with its drip.
+		float under = (1.0 - step(lo.y, f.y)) * band(f.x, lo.x, hi.x, aa) * (loggia ? 0.0 : 1.0);
+		float streak = hash(vec2(floor(UV.x * 5.0), fb)) * f.y / max(lo.y, 0.01);
+		face *= 1.0 - 0.22 * under * streak * detail;
+		float ac = (h_win2 > 0.6 && !loggia && cell.y >= 1.0) ? 1.0 : 0.0;
+		float acx = 0.5 + (h_win - 0.5) * 0.3;
+		float ac_box = ac * band(f.x, acx - 0.42 / bay, acx + 0.42 / bay, aa) * band(f.y, 0.08 / level, 0.62 / level, aa);
+		float grille = step(length(vec2((f.x - acx - 0.12 / bay) * bay, (f.y - 0.35 / level) * level)), 0.2);
+		face = mix(face, vec3(0.42, 0.42, 0.4) * (1.0 - 0.45 * grille), ac_box * detail);
+		face *= 1.0 - 0.35 * ac * band(f.x, acx - 0.42 / bay, acx + 0.42 / bay, aa)
+			* band(f.y, 0.0, 0.08 / level, aa) * detail;
+		// Far away: the windows' average, then the photo's colour (Building colours = Palette: the wall's own).
+		// A loggia keeps a darker cell while it is over a pixel.
+		face = mix(base * mix(loggia && !closed ? 0.6 : 0.8, 0.76, smoothstep(0.5, 1.0, aa)), face, detail);
+		// The parapet's coping: a lit edge at the top of the wall.
+		float fy = fwidth(UV.y);
+		face = mix(face, min(base * 1.3, vec3(wall_cap(w))), smoothstep(v_height - 0.1 - fy, v_height - 0.1 + fy, UV.y));
+		float fade = smoothstep(FADE_NEAR, FADE_FAR, v_dist);
+		// The far facade: the far colour with the building's own window grid, box-filtered (the windows' and loggias'
+		// openings darker, the wall between lighter by as much: the same mean), so far towers keep their rows of
+		// windows until a row is under a pixel, as the near facade's (2026-11-25: plain boxes before).
+		vec3 far_c = palette_colours ? base0 * 0.76 : min(photo * WALL_GAIN, vec3(MAX_ALBEDO));
+		vec2 far_lo = loggia ? vec2(0.1, 0.0) : vec2(0.5 - half_w, y0);
+		vec2 far_hi = loggia ? vec2(0.9, 0.93) : vec2(0.5 + half_w, y1);
+		float far_win = pulses(g.x, px.x, far_lo.x, far_hi.x) * pulses(g.y, px.y, far_lo.y, far_hi.y);
+		float far_mean = (far_hi.x - far_lo.x) * (far_hi.y - far_lo.y);
+		far_c = min(far_c * (w == 3 ? 1.0 : 1.0 + FAR_WINDOWS * (far_mean - far_win)), vec3(MAX_ALBEDO));
+		albedo = mix(face, far_c, fade);
+		glass *= 1.0 - fade;
+		// Glass reflects the sky: each pane tilted and rough by its own seed.
+		rough = mix(0.9, 0.08 + 0.3 * h_win2, glass);
+		spec = mix(0.3, 0.4, glass);
+		NORMAL = normalize(n + glass * 0.06 * (t * (h_win - 0.5) + bt * (h_win2 - 0.5)));
+		// Occlusion: the foot of the wall, and the street in front: the sky hidden up to the facing building's top.
+		float y = UV.y;
+		float block = atan(max(v_street.x - y, 0.0), max(v_street.y, 0.5));
+		ao = mix(1.0, 0.35, sin(block) * (1.0 - fade)) * mix(0.55, 1.0, smoothstep(0.0, 3.0, y));
+		ao *= mix(0.8, 1.0, fade) * (1.0 - 0.5 * recess * (1.0 - fade)) * v_shade;  // the side away from the sun
+		albedo *= mix(0.7, 1.0, smoothstep(0.0, 1.2, y));
+		if (night) {
+			emit = vec3(1.0, 0.75, 0.45) * 0.6 * lit * (1.0 - damaged);
+		}
+	}
+	albedo *= mix(1.0, 0.25, damaged);
+	ALBEDO = albedo;
+	ROUGHNESS = rough;
+	SPECULAR = spec;
+	AO = ao;
+	EMISSION = emit;
+	if (city_glow_k > 0.0) {
+		EMISSION += city_glow_emission(ALBEDO);
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ckj4r"]
+render_priority = 0
+shader = SubResource("Shader_lm8wj")
+shader_parameter/has_walls = false
+shader_parameter/wall_size = Vector4(2, 2, 1.1, 2)
+shader_parameter/far_model = false
+shader_parameter/near_m = 2500.0
+shader_parameter/far_m = 4500.0
+shader_parameter/grow_m = 400.0
+shader_parameter/night = false
+shader_parameter/palette_colours = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1tkcy"]
+render_priority = 0
+shader = ExtResource("10_4ehyc")
+shader_parameter/far_m = 700.0
+shader_parameter/grow_m = 150.0
+
+[sub_resource type="Shader" id="Shader_36uwi"]
+code = "
+shader_type spatial;
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.9;
+	EMISSION = COLOR.a < 0.25 ? COLOR.rgb * 3.0 : vec3(0.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_brosr"]
+render_priority = 0
+shader = SubResource("Shader_36uwi")
+
+[sub_resource type="Shader" id="Shader_k30l7"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float size_m = 4.0;
+uniform float min_px = 4.5;
+uniform float max_px = 28.0;
+uniform float gain = 1.0;
+uniform float fog_k = 0.00003;
+uniform float vp_h = 1080.0;
+uniform float lift = 1.5;
+uniform float pull = -1.0;
+// A jet's lamp (lamp_cd > 0, its intensity in candela): a point whose brightness follows the illuminance cd / d² as a
+// star's magnitude does (14.2 magnitudes above 1 lux): full at Sirius's (-1.46) and brighter, below it the square
+// root of its share (as the night sky's stars are drawn compressed; inferred), its size growing slowly with it
+// (LAMP_PX at Sirius's: a star's point; the night sky's brightest star is 3.8 px with a fainter falloff).
+uniform float lamp_cd = 0.0;
+const float LAMP_PX = 2.2;
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying float fade;
+varying vec3 col;
+varying float v_dist;
+void vertex() {
+	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + VIEW_MATRIX * vec4(0.0, lift, 0.0, 0.0);
+	float d = max(-v.z, 1.0);
+	v_dist = length(v.xyz);
+	float rows = vp_h / 1080.0;
+	float px = size_m * abs(PROJECTION_MATRIX[1][1]) * 0.5 * vp_h / d;
+	// A lamp outshines the haze: half the scene's fog, and a far point keeps 60 % of its light.
+	fade = clamp(px / (min_px * rows), 0.6, 1.0) * exp(-0.5 * fog_k * d) * gain;
+	if (lamp_cd > 0.0) {
+		float mag = -14.2 - 2.5 * log(lamp_cd / (d * d)) / log(10.0);
+		float b = pow(10.0, -0.4 * (mag + 1.46));
+		fade = min(sqrt(b), 1.0) * exp(-0.5 * fog_k * d) * gain;
+		px = LAMP_PX * pow(b, 0.2) * rows;
+	}
+	col = COLOR.rgb;
+	if (COLOR.a < 0.995) {
+		// A one-way fixture (airbase_lights.gd): COLOR.a = the way it shines (angle from Godot +X toward +Z / 360°).
+		float h = COLOR.a * TAU;
+		vec3 f = normalize((MODELVIEW_MATRIX * vec4(cos(h), 0.0, sin(h), 0.0)).xyz);
+		vec3 to_cam = normalize(-v.xyz);
+		fade *= smoothstep(-0.05, 0.25, dot(to_cam, f));
+		if (COLOR.r + COLOR.g < 0.01) {
+			// A PAPI unit: white seen from above its angle (COLOR.b · 10°), red below.
+			vec3 up = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+			float el = degrees(asin(clamp(dot(to_cam, up), -1.0, 1.0)));
+			col = el > COLOR.b * 10.0 ? vec3(1.0, 0.95, 0.85) : vec3(1.0, 0.1, 0.06);
+		}
+	}
+	POINT_SIZE = clamp(px, min_px * rows, max_px * rows);
+	// The sprite is flat at the light's depth: drawn size_m nearer, the ground or skin around the light hides none of it
+	// (`pull` nearer when set: the F-16 panel's lights, which the jet's own skin hides from its far side).
+	POSITION = PROJECTION_MATRIX * vec4(v.xyz * max(d - (pull < 0.0 ? size_m : pull), 0.5) / d, 1.0);
+}
+void fragment() {
+	vec2 c = POINT_COORD * 2.0 - 1.0;
+	float r = length(c);
+	float core = smoothstep(0.6, 0.0, r);
+	float halo = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0) * 1.5;
+	ALBEDO = (col * (core * 3.0 + halo) + vec3(core * 1.2)) * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sy78k"]
+render_priority = 0
+shader = SubResource("Shader_k30l7")
+shader_parameter/size_m = 4.0
+shader_parameter/min_px = 4.5
+shader_parameter/max_px = 28.0
+shader_parameter/gain = 1.0
+shader_parameter/fog_k = 3e-05
+shader_parameter/vp_h = 1080.0
+shader_parameter/lift = 1.5
+shader_parameter/pull = -1.0
+shader_parameter/lamp_cd = 0.0
+
+[sub_resource type="Shader" id="Shader_odo7i"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth : hint_depth_texture, filter_nearest;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform float strength = 0.0;
+varying float along;
+varying vec3 axis;
+void vertex() {
+	// The cylinder's local Y (-0.5 at the nozzle, +0.5 at the far end): `along` runs 0 -> 1 from the nozzle.
+	along = VERTEX.y + 0.5;
+	axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+}
+// The opaque scene's distance (m) along the view at screen point `uv`.
+float view_depth(vec2 uv, mat4 inv_projection) {
+	vec4 v = inv_projection * vec4(uv * 2.0 - 1.0, textureLod(depth, uv, 0.0).r, 1.0);
+	return -v.z / v.w;
+}
+void fragment() {
+	// Strongest across the middle of the cone as seen, fading along it.
+	// Seen from the side, the middle of the cone (facing the eye) shimmers and its silhouette fades; seen along
+	// the axis (from behind) the whole cone shimmers.
+	float side_on = 1.0 - abs(dot(axis, normalize(VIEW)));
+	float facing = mix(1.0, abs(dot(normalize(NORMAL), normalize(VIEW))), side_on);
+	vec2 n = vec2(texture(noise, vec2(UV.x * 2.0, along * 1.5 - TIME * 2.2)).r,
+		texture(noise, vec2(UV.x * 2.0 + 0.5, along * 1.5 - TIME * 1.7)).g) - 0.5;
+	float k = strength * smoothstep(0.0, 0.08, along) * (1.0 - along) * facing * facing;
+	// The bent ray never reaches past the jet's own body: a sample farther away than the pixel's own (the town or the
+	// sky beside the body) would show through the body, so there the pixel's own colour is kept. Seen from far behind
+	// the jet is a few times the bend's width, and the whole body looked see-through.
+	vec2 bent = SCREEN_UV + n * 0.006 * k;
+	if (view_depth(bent, INV_PROJECTION_MATRIX) > view_depth(SCREEN_UV, INV_PROJECTION_MATRIX) + 0.5) {
+		bent = SCREEN_UV;
+	}
+	ALBEDO = textureLod(screen, bent, 0.0).rgb;
+	// The screen copy holds the opaque scene only: blend it in no further than the shimmer needs.
+	ALPHA = clamp(k * 0.8, 0.0, 0.8);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gf77r"]
+render_priority = 0
+shader = SubResource("Shader_odo7i")
+shader_parameter/strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4waja"]
+render_priority = 0
+shader = ExtResource("11_31yae")
+shader_parameter/full = Vector2(0, 0)
+
+[sub_resource type="Shader" id="Shader_w1wj6"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+uniform vec3 sun_dir = vec3(0.3, 0.8, 0.5);
+uniform vec3 sun_col : source_color = vec3(1.0);
+uniform vec3 ambient : source_color = vec3(0.45, 0.5, 0.58);
+// A bomb's dust (`bomb_hit`): grey + 2 in COLOR.r draws the grey in this colour.
+uniform vec3 dust : source_color = vec3(0.62, 0.58, 0.52);
+
+uniform float now;
+uniform float gravity = 0.0;
+uniform vec3 wind = vec3(0.0);
+varying float v_f;
+varying float v_age;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// World position and velocity at `age`: drag k slows the velocity as e^(-kt); gravity pulls along -Y; the air
+// mass carries it with the wind (Better physics `wind`, zero: the original).
+vec3 motion(vec3 p0, vec3 v0, float k, float age, out vec3 vel) {
+	float e = exp(-k * age);
+	float tau = k > 0.0 ? (1.0 - e) / k : age;
+	vel = v0 * e - vec3(0.0, gravity * age, 0.0) + wind;
+	return p0 + v0 * tau - vec3(0.0, 0.5 * gravity * age * age, 0.0) + wind * age;
+}
+
+varying float v_seed;
+varying vec2 v_local;
+varying float v_w;
+varying float v_z;
+varying vec3 v_view;
+void vertex() {
+	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
+	v_age = age;
+	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
+	// Bursts (drag > 0) expand fast and slow down; the original's puffs grow linearly; hidden before the delay.
+	float g = COLOR.b > 0.0 ? 1.0 - pow(1.0 - v_f, 3.0) : v_f;
+	v_w = age < COLOR.g ? 0.0 : mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, g);
+	vec3 vel;
+	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	v_seed = hash(float(INSTANCE_ID) + 0.37);
+	vec2 l = UV * 2.0 - 1.0;
+	v_local = l;
+	float a = v_seed * 6.2832 + age * (v_seed - 0.5) * 0.6;
+	vec2 q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * vec2(l.x, -l.y);
+	// Stretched along its way (Modern IAF's fireball, `fireball`): MODEL_MATRIX[2].x widths more per m/s of its speed
+	// now (up to 3 more), the front kept where it is: a tongue of fire that rounds out as the drag slows it.
+	float k = 1.0 + min(MODEL_MATRIX[2].x * length(vel), 3.0);
+	vec2 dv = (mat3(VIEW_MATRIX) * vel).xy;
+	if (k > 1.001 && length(dv) > 1e-3) {
+		vec2 ax = normalize(dv);
+		q = vec2(-ax.y, ax.x) * l.x + ax * (-l.y * k + 1.0 - k);
+	}
+	vec3 v = c + vec3(q, 0.0) * 0.5 * v_w;
+	v_z = v.z;
+	v_view = v;
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
+}
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+float soft(vec2 suv, float vz, float d, mat4 inv_proj, sampler2D dt) {
+	float z = texture(dt, suv).r;
+	vec4 p = inv_proj * vec4(suv * 2.0 - 1.0, z, 1.0);
+	float scene = -p.z / p.w;
+	return clamp((scene + vz) / max(d, 0.5), 0.0, 1.0);
+}
+
+void fragment() {
+	float r = length(v_local);
+	vec2 o = vec2(v_seed * 7.1, v_seed * 3.3);
+	float n1 = texture(noise, v_local * 0.32 + o + vec2(0.0, -v_f * 0.15)).r;
+	float n2 = texture(noise, v_local * 0.8 + o.yx + vec2(v_f * 0.1, 0.0)).g;
+	float n = n1 * 0.65 + n2 * 0.35;
+	float shape = smoothstep(1.05, 0.5, r + (0.5 - n) * 0.45);
+	if (shape <= 0.0) { discard; }
+	// A sphere's normal from the billboard position, bumped by the noise: sunlit side and self-shadowed core.
+	vec3 nv = normalize(vec3(v_local.x, -v_local.y, sqrt(max(1.0 - r * r, 0.0)) + 0.3)
+		+ vec3(n2 - 0.5, n1 - 0.5, 0.0) * 0.9);
+	vec3 nw = (INV_VIEW_MATRIX * vec4(nv, 0.0)).xyz;
+	float lit = clamp(dot(nw, normalize(sun_dir)) * 0.6 + 0.45, 0.0, 1.0);
+	vec3 grey = COLOR.r > 1.5 ? (COLOR.r - 2.0) * dust : vec3(COLOR.r);
+	vec3 col = grey * (ambient + sun_col * lit * 0.85) * (0.75 + 0.5 * n);
+	float fade = smoothstep(0.0, 0.06, v_f) * (1.0 - v_f * v_f);
+	float a = shape * fade * COLOR.a
+		* soft(SCREEN_UV, v_z, v_w * 0.25, INV_PROJECTION_MATRIX, depth_tex);
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(v_view), col);
+	ALPHA = clamp(a, 0.0, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jyh73"]
+render_priority = 0
+shader = SubResource("Shader_w1wj6")
+shader_parameter/sun_dir = Vector3(0.3, 0.8, 0.5)
+shader_parameter/sun_col = Color(1, 1, 1, 1)
+shader_parameter/ambient = Color(0.45, 0.5, 0.58, 1)
+shader_parameter/dust = Color(0.62, 0.58, 0.52, 1)
+shader_parameter/now = 0.0
+shader_parameter/gravity = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_0tecd"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+
+uniform float now;
+uniform float gravity = 0.0;
+uniform vec3 wind = vec3(0.0);
+varying float v_f;
+varying float v_age;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// World position and velocity at `age`: drag k slows the velocity as e^(-kt); gravity pulls along -Y; the air
+// mass carries it with the wind (Better physics `wind`, zero: the original).
+vec3 motion(vec3 p0, vec3 v0, float k, float age, out vec3 vel) {
+	float e = exp(-k * age);
+	float tau = k > 0.0 ? (1.0 - e) / k : age;
+	vel = v0 * e - vec3(0.0, gravity * age, 0.0) + wind;
+	return p0 + v0 * tau - vec3(0.0, 0.5 * gravity * age * age, 0.0) + wind * age;
+}
+
+varying float v_seed;
+varying vec2 v_local;
+varying float v_w;
+varying float v_z;
+varying vec3 v_view;
+void vertex() {
+	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
+	v_age = age;
+	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
+	// Bursts (drag > 0) expand fast and slow down; the original's puffs grow linearly; hidden before the delay.
+	float g = COLOR.b > 0.0 ? 1.0 - pow(1.0 - v_f, 3.0) : v_f;
+	v_w = age < COLOR.g ? 0.0 : mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, g);
+	vec3 vel;
+	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	v_seed = hash(float(INSTANCE_ID) + 0.37);
+	vec2 l = UV * 2.0 - 1.0;
+	v_local = l;
+	float a = v_seed * 6.2832 + age * (v_seed - 0.5) * 0.6;
+	vec2 q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * vec2(l.x, -l.y);
+	// Stretched along its way (Modern IAF's fireball, `fireball`): MODEL_MATRIX[2].x widths more per m/s of its speed
+	// now (up to 3 more), the front kept where it is: a tongue of fire that rounds out as the drag slows it.
+	float k = 1.0 + min(MODEL_MATRIX[2].x * length(vel), 3.0);
+	vec2 dv = (mat3(VIEW_MATRIX) * vel).xy;
+	if (k > 1.001 && length(dv) > 1e-3) {
+		vec2 ax = normalize(dv);
+		q = vec2(-ax.y, ax.x) * l.x + ax * (-l.y * k + 1.0 - k);
+	}
+	vec3 v = c + vec3(q, 0.0) * 0.5 * v_w;
+	v_z = v.z;
+	v_view = v;
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
+}
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+float soft(vec2 suv, float vz, float d, mat4 inv_proj, sampler2D dt) {
+	float z = texture(dt, suv).r;
+	vec4 p = inv_proj * vec4(suv * 2.0 - 1.0, z, 1.0);
+	float scene = -p.z / p.w;
+	return clamp((scene + vz) / max(d, 0.5), 0.0, 1.0);
+}
+
+vec3 ramp(float t) {
+	vec3 c = mix(vec3(0.25, 0.03, 0.0), vec3(0.95, 0.28, 0.03), smoothstep(0.0, 0.35, t));
+	c = mix(c, vec3(1.0, 0.62, 0.18), smoothstep(0.35, 0.7, t));
+	return mix(c, vec3(1.0, 0.95, 0.75), smoothstep(0.7, 1.0, t));
+}
+void fragment() {
+	float r = length(v_local);
+	vec2 o = vec2(v_seed * 5.3, v_seed * 9.7);
+	float n = texture(noise, v_local * 0.45 + o + vec2(0.0, -v_f * 0.3)).r * 0.6
+		+ texture(noise, v_local * 1.1 + o.yx).g * 0.4;
+	float shape = smoothstep(0.95, 0.35, r + (0.5 - n) * 1.3);
+	if (shape <= 0.0) { discard; }
+	float heat = clamp((1.0 - v_f * 1.25) * (0.15 + n * 1.25) * (1.25 - r * 0.9) * COLOR.r, 0.0, 1.0);
+	float a = shape * smoothstep(0.0, 0.05, v_f) * pow(1.0 - v_f, 1.4) * COLOR.a
+		* soft(SCREEN_UV, v_z, v_w * 0.2, INV_PROJECTION_MATRIX, depth_tex)
+		* clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(v_view));
+	ALBEDO = ramp(heat) * a * (0.35 + heat);
+	ALPHA = 1.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vcjmq"]
+render_priority = 0
+shader = SubResource("Shader_0tecd")
+shader_parameter/now = 0.0
+shader_parameter/gravity = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_m1qrx"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+uniform float now;
+uniform float gravity = 0.0;
+uniform vec3 wind = vec3(0.0);
+varying float v_f;
+varying float v_age;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// World position and velocity at `age`: drag k slows the velocity as e^(-kt); gravity pulls along -Y; the air
+// mass carries it with the wind (Better physics `wind`, zero: the original).
+vec3 motion(vec3 p0, vec3 v0, float k, float age, out vec3 vel) {
+	float e = exp(-k * age);
+	float tau = k > 0.0 ? (1.0 - e) / k : age;
+	vel = v0 * e - vec3(0.0, gravity * age, 0.0) + wind;
+	return p0 + v0 * tau - vec3(0.0, 0.5 * gravity * age * age, 0.0) + wind * age;
+}
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying vec2 v_local;
+varying vec3 v_view;
+// At least this many pixels wide (an intercept's embers, seen from km away; 0: their own width); `px_m`: metres per
+// pixel at 1 m (missile_fx.gd px_per_m).
+uniform float min_px = 0.0;
+uniform float px_m = 0.0;
+// The streak's length in seconds of travel and its brightness (an intercept's embers: EMBER_STREAK_S, EMBER_GAIN).
+uniform float streak_s = 0.08;
+uniform float gain = 1.0;
+void vertex() {
+	// A streak along the velocity (streak_s of travel, at least as long as wide), facing the camera.
+	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
+	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
+	float w = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, v_f);
+	vec3 vel;
+	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	w = max(w, min_px * max(-c.z, 0.0) * px_m);
+	vec3 along = length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0);
+	vec3 ax = mat3(VIEW_MATRIX) * along * max(length(vel) * streak_s, w);
+	vec3 side = cross(ax, c);
+	side = length(side) > 1e-6 ? normalize(side) : vec3(1.0, 0.0, 0.0);
+	vec2 l = UV * 2.0 - 1.0;
+	v_local = l;
+	vec3 v = c + side * l.x * 0.5 * w - ax * (l.y * 0.5 + 0.5);
+	v_view = v;
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
+}
+// An intercept's embers: a thin soft streak, brightest at its head, fading to its tail (their own pool only).
+uniform bool ember = false;
+void fragment() {
+	float along = v_local.y * 0.5 + 0.5;
+	float a = (ember ? exp(-4.0 * v_local.x * v_local.x) * (1.0 - along) * (1.0 - along) * (1.0 - v_f * v_f)
+		: (1.0 - abs(v_local.x)) * (1.0 - along * 0.8) * (1.0 - v_f)) * COLOR.a
+		* clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(v_view));
+	vec3 c = mix(vec3(1.0, 0.95, 0.7), vec3(1.0, 0.35, 0.05), v_f);
+	ALBEDO = c * clamp(a, 0.0, 1.0) * 2.0 * gain;
+	ALPHA = 1.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nuj1v"]
+render_priority = 0
+shader = SubResource("Shader_m1qrx")
+shader_parameter/now = 0.0
+shader_parameter/gravity = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)
+shader_parameter/min_px = 0.0
+shader_parameter/px_m = 0.0
+shader_parameter/streak_s = 0.08
+shader_parameter/gain = 1.0
+shader_parameter/ember = false
+
+[sub_resource type="Shader" id="Shader_ukhsw"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+uniform float now;
+uniform float gravity = 0.0;
+uniform vec3 wind = vec3(0.0);
+varying float v_f;
+varying float v_age;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+// World position and velocity at `age`: drag k slows the velocity as e^(-kt); gravity pulls along -Y; the air
+// mass carries it with the wind (Better physics `wind`, zero: the original).
+vec3 motion(vec3 p0, vec3 v0, float k, float age, out vec3 vel) {
+	float e = exp(-k * age);
+	float tau = k > 0.0 ? (1.0 - e) / k : age;
+	vel = v0 * e - vec3(0.0, gravity * age, 0.0) + wind;
+	return p0 + v0 * tau - vec3(0.0, 0.5 * gravity * age * age, 0.0) + wind * age;
+}
+
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying vec2 v_local;
+varying vec3 v_view;
+// At least this many pixels wide (an intercept's embers, seen from km away; 0: their own width); `px_m`: metres per
+// pixel at 1 m (missile_fx.gd px_per_m).
+uniform float min_px = 0.0;
+uniform float px_m = 0.0;
+// The streak's length in seconds of travel and its brightness (an intercept's embers: EMBER_STREAK_S, EMBER_GAIN).
+uniform float streak_s = 0.08;
+uniform float gain = 1.0;
+void vertex() {
+	// A streak along the velocity (streak_s of travel, at least as long as wide), facing the camera.
+	float age = max(now - INSTANCE_CUSTOM.w, 0.0);
+	v_f = clamp(age / max(INSTANCE_CUSTOM.z, 1e-3), 0.0, 1.0);
+	float w = mix(INSTANCE_CUSTOM.x, INSTANCE_CUSTOM.y, v_f);
+	vec3 vel;
+	vec3 c = (VIEW_MATRIX * vec4(motion(MODEL_MATRIX[3].xyz, MODEL_MATRIX[0].xyz, COLOR.b, age, vel), 1.0)).xyz;
+	w = max(w, min_px * max(-c.z, 0.0) * px_m);
+	vec3 along = length(vel) > 1e-3 ? normalize(vel) : vec3(0.0, 1.0, 0.0);
+	vec3 ax = mat3(VIEW_MATRIX) * along * max(length(vel) * streak_s, w);
+	vec3 side = cross(ax, c);
+	side = length(side) > 1e-6 ? normalize(side) : vec3(1.0, 0.0, 0.0);
+	vec2 l = UV * 2.0 - 1.0;
+	v_local = l;
+	vec3 v = c + side * l.x * 0.5 * w - ax * (l.y * 0.5 + 0.5);
+	v_view = v;
+	POSITION = PROJECTION_MATRIX * vec4(v, 1.0);
+}
+// An intercept's embers: a thin soft streak, brightest at its head, fading to its tail (their own pool only).
+uniform bool ember = false;
+
+void fragment() {
+	float a = (1.0 - abs(v_local.x) * abs(v_local.x)) * (1.0 - smoothstep(0.85, 1.0, v_f)) * COLOR.a
+		* clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(v_view));
+	ALBEDO = vec3(0.16, 0.13, 0.10) * COLOR.r;
+	ALPHA = clamp(a, 0.0, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h3cxa"]
+render_priority = 0
+shader = SubResource("Shader_ukhsw")
+shader_parameter/now = 0.0
+shader_parameter/gravity = 0.0
+shader_parameter/wind = Vector3(0, 0, 0)
+shader_parameter/min_px = 0.0
+shader_parameter/px_m = 0.0
+shader_parameter/streak_s = 0.08
+shader_parameter/gain = 1.0
+shader_parameter/ember = false
+
+[sub_resource type="Shader" id="Shader_cymip"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform bool halo = false;
+uniform float min_px = 12.0;
+// As the smoke's `px_m`: a far glow keeps its least size in pixels.
+uniform float px_m = 0.0;
+// Per node (Modern IAF's intercepts, re-entries, nozzles): the brightness, and a larger least size in pixels.
+instance uniform float gain = 1.0;
+instance uniform float px_floor = 0.0;
+// A glow's colour over its own (Modern IAF's exo sphere's blue-pink); white keeps it.
+instance uniform vec3 tint = vec3(1.0);
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying vec2 v_uv;
+varying float v_dist;
+varying float v_end_on;
+varying float v_gain;
+// A glow held at its least size (px_floor) far off: 1 when its own size is under a pixel; its core widens with it.
+varying float v_far;
+void vertex() {
+	vec3 c = MODEL_MATRIX[3].xyz;
+	vec3 ax = MODEL_MATRIX[2].xyz;
+	float len = length(ax);
+	vec3 a = ax / max(len, 1e-4);
+	float wid = length(MODEL_MATRIX[0].xyz);
+	vec3 to_cam = INV_VIEW_MATRIX[3].xyz - c;
+	float d = length(to_cam);
+	v_dist = d;
+	// Looking into the nozzle (from behind the missile) the plume is short and the glow strongest.
+	v_end_on = max(dot(-a, to_cam / max(d, 1e-3)), 0.0);
+	float flick = 0.88 + 0.12 * sin(TIME * 63.0 + c.x * 0.7) * sin(TIME * 41.0 + c.z * 0.9);
+	v_uv = UV;
+	vec3 p;
+	if (halo) {
+		// At least min_px wide on screen: a far motor is still a bright point.
+		float px = px_m > 0.0 ? d * px_m : 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// Up close (within ≈ 15 m) a quarter of its size: a chase camera sees a bright nozzle, not a white blob.
+		float w = wid * mix(0.25, 1.0, smoothstep(15.0, 150.0, d));
+		float size = max(w, max(min_px, px_floor) * px);
+		// Held at px_floor (Modern IAF's motors, bursts, re-entries): full brightness, a core that fills the point.
+		v_far = px_floor > 0.0 ? 1.0 - clamp(w / size, 0.0, 1.0) : 0.0;
+		v_gain = flick * (px_floor > 0.0 ? 1.0 : clamp(w / size, 0.35, 1.0));
+		p = c + (INV_VIEW_MATRIX[0].xyz * (UV.x - 0.5) + INV_VIEW_MATRIX[1].xyz * (0.5 - UV.y)) * size;
+	} else {
+		vec3 side = cross(a, to_cam);
+		side = length(side) > 1e-4 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
+		v_gain = flick;
+		v_far = 0.0;
+		p = c + a * (UV.y * 1.15 - 0.15) * len * flick + side * (UV.x - 0.5) * wid;
+	}
+	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0));
+}
+void fragment() {
+	vec3 col;
+	if (halo) {
+		float r2 = dot(v_uv - 0.5, v_uv - 0.5) * 4.0;
+		float g = exp(-r2 * mix(70.0, 16.0, v_far)) * 5.0 + exp(-r2 * mix(14.0, 5.0, v_far)) * 1.1
+			+ exp(-r2 * 4.0) * 0.25;
+		col = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.9, 0.75), exp(-r2 * mix(30.0, 10.0, v_far))) * g * v_gain
+			* (0.6 + 0.6 * v_end_on);
+	} else {
+		float x = (v_uv.x - 0.5) * 2.0;
+		float t = clamp((v_uv.y * 1.15 - 0.15), 0.0, 1.0);
+		// A teardrop: widest a little behind the nozzle, closing to a point at the tip.
+		float r = 0.55 * sqrt(1.0 - t) * (0.6 + 0.4 * smoothstep(0.0, 0.12, t)) + 0.02;
+		float core = exp(-x * x / (r * r)) * smoothstep(1.0, 0.55, t) * smoothstep(-0.15, 0.0, v_uv.y * 1.15 - 0.15);
+		vec3 hot = vec3(1.0, 0.93, 0.8) * 7.0;
+		vec3 tip = vec3(1.0, 0.42, 0.08) * 2.2;
+		col = mix(hot, tip, smoothstep(0.08, 0.75, t)) * core * v_gain * (1.0 - 0.6 * v_end_on);
+	}
+	ALBEDO = col * gain * tint * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALPHA = 1.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7jbym"]
+render_priority = 0
+shader = SubResource("Shader_cymip")
+shader_parameter/halo = false
+shader_parameter/min_px = 12.0
+shader_parameter/px_m = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v6xyy"]
+resource_name = "pilot_suit"
+cull_mode = 2
+metallic_specular = 0.25
+roughness = 0.95
+emission_enabled = true
+emission = Color(2.24, 2.146795, 2.0224798, 1)
+emission_energy_multiplier = 0.4
+emission_operator = 1
+normal_enabled = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="Shader" id="Shader_c4041"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+uniform float px = 2.4;
+uniform float glow_m = 0.12;
+uniform float gain = 2.2;
+instance uniform float fade = 1.0;
+varying float v_x;
+varying float v_l;
+varying float v_len;
+varying float v_half;
+varying float v_dist;
+void vertex() {
+	// The round is the node's origin; its +Z axis (scaled to the streak's length) points back along its way.
+	vec4 vh = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
+	vec4 vt = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz, 1.0);
+	float nz = -0.3;
+	// Behind the camera: nothing to draw (the quad is pushed past the far plane below).
+	bool behind = vh.z > nz && vt.z > nz;
+	if (vh.z > nz && !behind) { vh = mix(vt, vh, (nz - vt.z) / (vh.z - vt.z)); }
+	if (vt.z > nz && !behind) { vt = mix(vh, vt, (nz - vh.z) / (vt.z - vh.z)); }
+	vec4 ch = PROJECTION_MATRIX * vh;
+	vec4 ct = PROJECTION_MATRIX * vt;
+	vec2 half_vp = 0.5 * VIEWPORT_SIZE;
+	vec2 sh = ch.xy / ch.w * half_vp;
+	vec2 st = ct.xy / ct.w * half_vp;
+	float len = length(st - sh);
+	vec2 a = len > 1e-3 ? (st - sh) / len : vec2(1.0, 0.0);
+	vec2 n = vec2(-a.y, a.x);
+	float wpx = max(px * VIEWPORT_SIZE.y / 1080.0, glow_m * PROJECTION_MATRIX[1][1] * half_vp.y / -vh.z);
+	float hw = 0.5 * wpx;
+	// The quad's corners: UV.y 0 at the round, 1 at the tail, each end pushed out by half a width (the round caps).
+	bool tail = UV.y > 0.5;
+	float along = tail ? len + hw : -hw;
+	vec2 sp = sh + a * along + n * (UV.x * 2.0 - 1.0) * hw;
+	vec4 c = tail ? ct : ch;
+	POSITION = behind ? vec4(0.0, 0.0, 2.0, 1.0) : vec4(sp / half_vp * c.w, c.z, c.w);
+	v_x = UV.x * 2.0 - 1.0;
+	v_l = along;
+	v_len = len;
+	v_half = hw;
+	v_dist = -(tail ? vt.z : vh.z);
+}
+void fragment() {
+	// The distance from the streak's centre line (round caps at both ends), in half widths.
+	float dl = max(max(-v_l, v_l - v_len), 0.0) / v_half;
+	float r = length(vec2(v_x, dl));
+	float core = exp(-r * r * 4.0);
+	float edge = exp(-r * r * 1.4) * (1.0 - smoothstep(0.85, 1.0, r));
+	// The round end brightest, the tail fading out.
+	float t = clamp(v_l / max(v_len, 1.0), 0.0, 1.0);
+	float along = (1.0 - t) * (1.0 - t * 0.5);
+	vec3 col = vec3(1.0, 0.5, 0.2) * core + vec3(0.9, 0.16, 0.03) * edge;
+	// Light over the sky behind it, and covering it where the core is dense (premultiplied): the orange survives
+	// against a bright sky instead of adding up to white.
+	float k = along * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * k * gain;
+	ALPHA = clamp(max(core, edge) * k, 0.0, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7kt1b"]
+render_priority = 0
+shader = SubResource("Shader_c4041")
+shader_parameter/px = 2.4
+shader_parameter/glow_m = 0.12
+shader_parameter/gain = 2.2
+
+[sub_resource type="Shader" id="Shader_kufyv"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
+uniform float size_px = 2.4;
+uniform bool moon = false;
+uniform float gain = 1.0;
+uniform float vp_h = 1080.0;
+// The moon (Modern IAF's real moon, sky_at): its direction, the sun's (world frame) and the phase angle (rad: 0 full,
+// PI new); the 1998 game's moon is full at its point's own place (moon_dir).
+uniform vec3 moon_dir = vec3(0.0);
+uniform vec3 sun_dir = vec3(0.0);
+uniform float phase = 0.0;
+#include \"res://shared/terrain/clouds_behind.gdshaderinc\"
+varying float fade;
+varying vec2 limb;
+void vertex() {
+	vec3 v = moon && moon_dir != vec3(0.0) ? moon_dir : VERTEX;
+	vec3 world = normalize((MODEL_MATRIX * vec4(v, 0.0)).xyz);
+	vec3 dir = normalize((VIEW_MATRIX * vec4(world, 0.0)).xyz);
+	POSITION = PROJECTION_MATRIX * vec4(dir * 10.0, 1.0);
+	POSITION.z = POSITION.w * 1e-6;
+	float rows = vp_h / 1080.0;
+	POINT_SIZE = (moon ? size_px * abs(PROJECTION_MATRIX[1][1]) : size_px * (0.6 + COLOR.a)) * rows;
+	fade = smoothstep(-0.01, 0.12, world.y) * gain;
+	// The bright limb's way on the screen: the sun's direction across the line of sight (view frame: x right, y up).
+	vec3 s = (VIEW_MATRIX * vec4(sun_dir, 0.0)).xyz;
+	vec2 across = (s - dir * dot(s, dir)).xy;
+	limb = length(across) > 1e-6 ? normalize(across) : vec2(1.0, 0.0);
+}
+void fragment() {
+	vec2 c = POINT_COORD * 2.0 - 1.0;
+	float r = length(c);
+	float a = exp(-r * r * 5.0) * COLOR.a;
+	if (moon) {
+		// The disc (radius 0.39 of the point) lit where its sphere faces the sun: x toward the bright limb, z toward
+		// the eye; z kept above 0.05 so a full moon (and the 1998 game's, phase 0) is lit out to its soft rim;
+		// the glow by the lit share.
+		vec2 q = vec2(c.x, -c.y) / 0.39;
+		q /= max(length(q), 1.0);
+		float z = max(sqrt(max(1.0 - dot(q, q), 0.0)), 0.05);
+		float lit = smoothstep(-0.04, 0.04, dot(q, limb) * sin(phase) + z * cos(phase));
+		a = smoothstep(0.42, 0.36, r) * lit + exp(-r * r * 6.0) * 0.12 * (1.0 + cos(phase)) * 0.5;
+	}
+	ALBEDO = COLOR.rgb * a * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, 1e9);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_heguu"]
+render_priority = 0
+shader = SubResource("Shader_kufyv")
+shader_parameter/size_px = 2.4
+shader_parameter/moon = false
+shader_parameter/gain = 1.0
+shader_parameter/vp_h = 1080.0
+shader_parameter/moon_dir = Vector3(0, 0, 0)
+shader_parameter/sun_dir = Vector3(0, 0, 0)
+shader_parameter/phase = 0.0
+
 [resource]
-metadata/materials = [SubResource("ShaderMaterial_lnmv6"), SubResource("ShaderMaterial_kcek1"), SubResource("ShaderMaterial_j64em"), SubResource("ShaderMaterial_2ap83"), SubResource("StandardMaterial3D_ynv8n"), SubResource("StandardMaterial3D_cl0d1"), SubResource("StandardMaterial3D_bno2h"), SubResource("ShaderMaterial_v8u02"), SubResource("ShaderMaterial_tu645"), SubResource("ShaderMaterial_hl2ki"), SubResource("StandardMaterial3D_31lmw"), SubResource("StandardMaterial3D_qr64h"), SubResource("StandardMaterial3D_kruwt"), SubResource("StandardMaterial3D_3lhn3"), SubResource("StandardMaterial3D_kn0e5"), SubResource("StandardMaterial3D_8w7mp"), SubResource("StandardMaterial3D_sjaen"), SubResource("StandardMaterial3D_o2ovh"), SubResource("ShaderMaterial_37wsr"), SubResource("ShaderMaterial_otxrn"), SubResource("StandardMaterial3D_q8y7i"), SubResource("ShaderMaterial_pun2s"), SubResource("StandardMaterial3D_irqts"), SubResource("StandardMaterial3D_a3hsv"), SubResource("ShaderMaterial_vndiw"), SubResource("ShaderMaterial_pmv4x"), SubResource("ShaderMaterial_naqp5"), SubResource("ShaderMaterial_35el1"), SubResource("ShaderMaterial_v88vn"), SubResource("ShaderMaterial_cf523"), SubResource("ShaderMaterial_4n3dx"), SubResource("ShaderMaterial_u4ydp"), SubResource("ShaderMaterial_nlanw"), SubResource("ShaderMaterial_6eugv"), SubResource("StandardMaterial3D_7h24d"), SubResource("StandardMaterial3D_0bmq0"), SubResource("StandardMaterial3D_3f3n4"), SubResource("StandardMaterial3D_n5rqh"), SubResource("StandardMaterial3D_ig641"), SubResource("StandardMaterial3D_2sd8i"), SubResource("StandardMaterial3D_m1jla"), SubResource("StandardMaterial3D_6vqa6"), SubResource("StandardMaterial3D_kkdlh"), SubResource("StandardMaterial3D_avs73"), SubResource("StandardMaterial3D_kg5mn"), SubResource("StandardMaterial3D_tebpf"), SubResource("ShaderMaterial_tjtw4"), SubResource("StandardMaterial3D_ljojs"), SubResource("ShaderMaterial_sshgq"), SubResource("ShaderMaterial_pbpxr"), SubResource("StandardMaterial3D_eguqb"), SubResource("StandardMaterial3D_dhyu1"), SubResource("StandardMaterial3D_1ea3d"), SubResource("ShaderMaterial_c73u0"), SubResource("ShaderMaterial_7nwgi"), SubResource("ShaderMaterial_eguqb")]
+metadata/materials = [SubResource("ShaderMaterial_lnmv6"), SubResource("ShaderMaterial_kcek1"), SubResource("ShaderMaterial_j64em"), SubResource("ShaderMaterial_2ap83"), SubResource("StandardMaterial3D_ynv8n"), SubResource("StandardMaterial3D_cl0d1"), SubResource("StandardMaterial3D_bno2h"), SubResource("ShaderMaterial_v8u02"), SubResource("ShaderMaterial_tu645"), SubResource("ShaderMaterial_hl2ki"), SubResource("StandardMaterial3D_31lmw"), SubResource("StandardMaterial3D_qr64h"), SubResource("StandardMaterial3D_kruwt"), SubResource("StandardMaterial3D_3lhn3"), SubResource("StandardMaterial3D_kn0e5"), SubResource("StandardMaterial3D_8w7mp"), SubResource("StandardMaterial3D_sjaen"), SubResource("StandardMaterial3D_o2ovh"), SubResource("ShaderMaterial_37wsr"), SubResource("ShaderMaterial_otxrn"), SubResource("StandardMaterial3D_q8y7i"), SubResource("ShaderMaterial_pun2s"), SubResource("StandardMaterial3D_irqts"), SubResource("StandardMaterial3D_a3hsv"), SubResource("ShaderMaterial_vndiw"), SubResource("ShaderMaterial_pmv4x"), SubResource("ShaderMaterial_naqp5"), SubResource("ShaderMaterial_35el1"), SubResource("ShaderMaterial_v88vn"), SubResource("ShaderMaterial_cf523"), SubResource("ShaderMaterial_4n3dx"), SubResource("ShaderMaterial_u4ydp"), SubResource("ShaderMaterial_nlanw"), SubResource("ShaderMaterial_6eugv"), SubResource("StandardMaterial3D_7h24d"), SubResource("StandardMaterial3D_0bmq0"), SubResource("StandardMaterial3D_3f3n4"), SubResource("StandardMaterial3D_n5rqh"), SubResource("StandardMaterial3D_ig641"), SubResource("StandardMaterial3D_2sd8i"), SubResource("StandardMaterial3D_m1jla"), SubResource("StandardMaterial3D_6vqa6"), SubResource("StandardMaterial3D_kkdlh"), SubResource("StandardMaterial3D_avs73"), SubResource("StandardMaterial3D_kg5mn"), SubResource("StandardMaterial3D_tebpf"), SubResource("ShaderMaterial_tjtw4"), SubResource("StandardMaterial3D_ljojs"), SubResource("ShaderMaterial_sshgq"), SubResource("ShaderMaterial_pbpxr"), SubResource("StandardMaterial3D_eguqb"), SubResource("StandardMaterial3D_dhyu1"), SubResource("StandardMaterial3D_1ea3d"), SubResource("ShaderMaterial_c73u0"), SubResource("ShaderMaterial_7nwgi"), SubResource("ShaderMaterial_eguqb"), SubResource("ShaderMaterial_ckj4r"), SubResource("ShaderMaterial_1tkcy"), SubResource("ShaderMaterial_brosr"), SubResource("ShaderMaterial_sy78k"), SubResource("ShaderMaterial_gf77r"), SubResource("ShaderMaterial_4waja"), SubResource("ShaderMaterial_jyh73"), SubResource("ShaderMaterial_vcjmq"), SubResource("ShaderMaterial_nuj1v"), SubResource("ShaderMaterial_h3cxa"), SubResource("ShaderMaterial_7jbym"), SubResource("StandardMaterial3D_v6xyy"), SubResource("ShaderMaterial_7kt1b"), SubResource("ShaderMaterial_heguu")]

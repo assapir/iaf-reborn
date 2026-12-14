@@ -1827,6 +1827,7 @@ func _exit_tree() -> void:
 		["res://shared/terrain/ground_textures.gd", "finish_preload"],
 		["res://shared/terrain/terrain_preload.gd", "finish_prepare"],
 		["res://shared/util/shader_warmup.gd", "finish"],
+		["res://shared/terrain/volumetric_clouds.gd", "finish_prepare"],
 	]:
 		load(f[0]).call(f[1])
 	if timed_log != null:

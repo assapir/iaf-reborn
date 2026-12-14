@@ -51,6 +51,26 @@ var shift := Vector3.ZERO
 static var unavailable := false
 
 
+## Makes the clouds' compute shaders and pipelines on a worker task (the shader warm-up calls it while the menus are
+## idle, shader_warmup.gd): on a first start their compile is seconds, which the flight's first clouds frame then
+## skips. Once per run, with Clouds Volumetric; nothing without a RenderingDevice.
+static func prepare() -> void:
+	if Settings.clouds == "volumetric" and Effect.task < 0 and Effect.made.is_empty() and supported():
+		var spirv := {}
+		for path in [Effect.NOISE, Effect.MARCH]:
+			spirv[path] = (load(path) as RDShaderFile).get_spirv()
+		Effect.task = WorkerThreadPool.add_task(Effect.make.bind(spirv), false, "clouds shaders")
+
+
+## Joins prepare()'s task and frees what no flight took (at exit: no pool task or device object left behind).
+static func finish_prepare() -> void:
+	Effect.join()
+	var rd := RenderingServer.get_rendering_device()
+	for k in Effect.made:
+		rd.free_rid(Effect.made[k][0])  # its pipeline goes with it
+	Effect.made.clear()
+
+
 ## Whether this renderer can draw them (a RenderingDevice: not the Compatibility renderer, not headless) and this GPU
 ## made their textures.
 static func supported() -> bool:
@@ -233,6 +253,26 @@ class Effect:
 	var failed := ""
 	## Benches (_clouds_shot.gd): GPU timestamps around the march ("clouds march" / "clouds march end").
 	static var timing := false
+	const NOISE := "res://shared/terrain/clouds_noise.glsl"
+	const MARCH := "res://shared/terrain/clouds_march.glsl"
+	## The shaders and pipelines prepare() made, by path: [shader, pipeline]; the first effect takes them.
+	static var made := {}
+	static var task := -1
+
+	## prepare()'s task: each shader and its pipeline, from the SPIR-V by path.
+	static func make(spirv: Dictionary) -> void:
+		var rd := RenderingServer.get_rendering_device()
+		var out := {}
+		for path in spirv:
+			var sh := rd.shader_create_from_spirv(spirv[path])
+			out[path] = [sh, rd.compute_pipeline_create(sh)]
+		made = out
+
+	## Waits for prepare()'s task, if one runs.
+	static func join() -> void:
+		if task >= 0:
+			WorkerThreadPool.wait_for_task_completion(task)
+			task = -1
 
 	func _init() -> void:
 		effect_callback_type = EFFECT_CALLBACK_TYPE_PRE_TRANSPARENT
@@ -248,9 +288,15 @@ class Effect:
 				if r.is_valid():
 					rd.free_rid(r)
 
-	func _shader(path: String) -> RID:
-		var spirv: RDShaderSPIRV = (load(path) as RDShaderFile).get_spirv()
-		return rd.shader_create_from_spirv(spirv)
+	## The shader at `path` and its compute pipeline: prepare()'s, else made now.
+	func _shader(path: String) -> Array[RID]:
+		join()
+		if made.has(path):
+			var m: Array = made[path]
+			made.erase(path)
+			return [m[0], m[1]]
+		var sh := rd.shader_create_from_spirv((load(path) as RDShaderFile).get_spirv())
+		return [sh, rd.compute_pipeline_create(sh)]
 
 	func _sampler(filter: RenderingDevice.SamplerFilter, repeat: bool) -> RID:
 		var s := RDSamplerState.new()
@@ -289,8 +335,9 @@ class Effect:
 	func _setup() -> void:
 		if rd == null:
 			return
-		var noise := _shader("res://shared/terrain/clouds_noise.glsl")
-		var npipe := rd.compute_pipeline_create(noise)
+		var made_noise := _shader(NOISE)
+		var noise := made_noise[0]
+		var npipe := made_noise[1]
 		_shape = _texture(RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM, 128, 128, 128)
 		_detail = _texture(RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM, 32, 32, 32)
 		if failed != "":
@@ -311,8 +358,9 @@ class Effect:
 			rd.compute_list_dispatch(cl, g, g, g)
 			rd.compute_list_end()
 		rd.free_rid(noise)  # its pipeline and sets go with it
-		_march = _shader("res://shared/terrain/clouds_march.glsl")
-		_pipe = rd.compute_pipeline_create(_march)
+		var made_march := _shader(MARCH)
+		_march = made_march[0]
+		_pipe = made_march[1]
 		_ubo = rd.uniform_buffer_create(92 * 4)
 		_none = _texture(RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM, 1, 1, 1)
 		_lin_rep = _sampler(RenderingDevice.SAMPLER_FILTER_LINEAR, true)
