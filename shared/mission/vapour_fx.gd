@@ -9,6 +9,8 @@
 # Every jet within AI_RANGE of the camera (the player's and AI jets).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
 const NightLights := preload("res://shared/terrain/night_lights.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
@@ -212,9 +214,7 @@ static var _geo := {}
 
 func _ready() -> void:
 	for m in [[_ribbon_mat, STREAMER], [_shell_mat, SHELL], [_plume_mat, PLUME]]:
-		var s := Shader.new()
-		s.code = m[1]
-		m[0].shader = s
+		m[0].shader = ShaderWarmup.shader(m[1])
 		m[0].set_shader_parameter("noise", GpuFx.noise_texture())
 	var mi := MeshInstance3D.new()
 	mi.mesh = _ribbons

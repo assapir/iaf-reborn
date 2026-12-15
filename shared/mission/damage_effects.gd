@@ -6,6 +6,8 @@
 # Positions are Godot scene coordinates (metres, Y up).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
 const ModelDetail := preload("res://shared/util/model_detail.gd")
 
@@ -237,12 +239,12 @@ func _make_layer(fire: bool) -> MultiMeshInstance3D:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	var quad := QuadMesh.new()
-	var sh := Shader.new()
-	sh.code = (SPRITE_SHADER.replace("BLEND", "blend_add" if fire else "blend_mix").replace(
-		"DEFINES", "#define ADD" if fire else ""
-	))
 	var mat := ShaderMaterial.new()
-	mat.shader = sh
+	mat.shader = ShaderWarmup.shader(
+		SPRITE_SHADER.replace("BLEND", "blend_add" if fire else "blend_mix").replace(
+			"DEFINES", "#define ADD" if fire else ""
+		)
+	)
 	mat.set_shader_parameter("tex", _soft_texture(fire))
 	quad.material = mat
 	mm.mesh = quad
@@ -441,10 +443,8 @@ func _laid_puffs(from: Vector3, pos: Vector3) -> void:
 ##   255·(1 − t).
 func _water_fx(pos: Vector3, ring: bool, life: float, scale: float) -> void:
 	if not _water_mats.has(ring):
-		var sh := Shader.new()
-		sh.code = WATER_SHADER
 		var mat := ShaderMaterial.new()
-		mat.shader = sh
+		mat.shader = ShaderWarmup.shader(WATER_SHADER)
 		mat.set_shader_parameter("albedo", Color8(250, 250, 250))
 		mat.set_shader_parameter(
 			"tex",
@@ -613,8 +613,7 @@ static func _debris_material() -> StandardMaterial3D:
 ## The shader of a model shatter's pieces, made once.
 func _shard() -> Shader:
 	if _shard_shader == null:
-		_shard_shader = Shader.new()
-		_shard_shader.code = SHATTER_SHADER
+		_shard_shader = ShaderWarmup.shader(SHATTER_SHADER)
 	return _shard_shader
 
 

@@ -49,6 +49,8 @@
 # and drags, a drag down from idle over the detent to OFF).
 extends Node
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## Control `prop` put to `value` (`put`: a click, a drag, the wheel, a spring back): the checklist card hears a test
 ## switch's moment by it (modern-iaf/flight/card.gd).
 signal moved(prop: String, value: float)
@@ -102,8 +104,7 @@ func setup(model: Node3D, table: Dictionary, generic := {}) -> void:
 		if mi != null:
 			_controls.append([mi, r])
 	_light = ShaderMaterial.new()
-	_light.shader = Shader.new()
-	_light.shader.code = RIM
+	_light.shader = ShaderWarmup.shader(RIM)
 
 
 ## Makes the hit areas of up to `count` more controls; true once all are made. Each reads its mesh back from the GPU:

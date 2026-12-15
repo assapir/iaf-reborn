@@ -47,6 +47,37 @@ static var _drain := -1  # a task queued after the compiles started so far (_bus
 static var _drain_due := false  # a step done: its compiles are queued by the frame drawn after it
 static var _file := 0  # the list's file loading (LOADING)
 
+## Shaders by their code (shader()): the list's own, registered as they load, and every shader made by shader().
+static var _by_code := {}
+static var _code_lock := Mutex.new()
+
+
+## A shader of `code`, for the shaders the flight makes from code: the one made before with the same code when there
+## is one (the list's, made and compiled in the menus with its motion-vector variants), else a new one, kept for the
+## next caller. A shader made while a TAA view draws holds that frame until Godot has compiled it (the flight's
+## effects step waited 2.4–5.1 s for its particles' and sprites' shaders, cold, Iris Xe laptop); one shared is
+## compiled once. Any thread (the models' parse makes Model detail's).
+static func shader(code: String) -> Shader:
+	_code_lock.lock()
+	var sh: Shader = _by_code.get(code)
+	if sh == null:
+		sh = Shader.new()
+		sh.code = code
+		_by_code[code] = sh
+	_code_lock.unlock()
+	return sh
+
+
+## The list's material `m`'s shaders (its next passes' too) for shader().
+static func _share(m: Material) -> void:
+	while m != null:
+		if m is ShaderMaterial and m.shader != null:
+			_code_lock.lock()
+			if not _by_code.has(m.shader.code):
+				_by_code[m.shader.code] = m.shader
+			_code_lock.unlock()
+		m = m.next_pass
+
 
 ## The list's file `i`.
 static func file(i: int) -> String:
@@ -112,6 +143,7 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 	var m = ResourceLoader.load_threaded_get(file(_file))
 	if m is Material:
 		_pending.append(m)
+		_share(m)
 	_file += 1
 	if ResourceLoader.exists(file(_file)):
 		ResourceLoader.load_threaded_request(file(_file))

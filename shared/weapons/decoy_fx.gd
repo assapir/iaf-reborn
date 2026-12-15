@@ -1,4 +1,5 @@
 extends Node3D
+
 ## The look of chaff and flares in the air (docs/weapons.md §10). Every rendered frame the original
 ## draws each live decoy by its render type (FUN_00412c60):
 ## - flare (model 0x753e, type 5): the missFLR.tga sprite (FUN_00411f80, size 0.8..1.2 re-rolled
@@ -14,6 +15,7 @@ extends Node3D
 ## Detailed effects (always on) the flare is the missile smoke's (missile_fx.gd): a white-hot light (flare_head) and a
 ## smoke trail along its falling path (`point` with flare).
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 const Stores := preload("res://shared/weapons/stores.gd")
 const Img := preload("res://shared/util/img.gd")
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
@@ -83,8 +85,7 @@ var bursts: Array = []
 func _ready() -> void:
 	_flare_tex = _texture("missflr.png", "missflr.tga")
 	_mat = ShaderMaterial.new()
-	_mat.shader = Shader.new()
-	_mat.shader.code = CHAFF_SHADER
+	_mat.shader = ShaderWarmup.shader(CHAFF_SHADER)
 	_mat.set_shader_parameter("tex", _texture("chaff.png", "chaff.bmp"))
 	_mat.set_shader_parameter("life", CHAFF_LIFE)
 	var st := SurfaceTool.new()

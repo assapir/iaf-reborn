@@ -581,13 +581,18 @@ func _ready() -> void:
 		return
 	_lap("frame")
 	# The nearest base's and the roads' first update (its mask, its signs; _process's from the next frame on), a frame
-	# before the first frame that runs every node (they took 0.2–0.7 s of it on the Iris Xe laptop).
+	# each before the first frame that runs every node (they took 0.2–0.7 s of it on the Iris Xe laptop; together
+	# 0.21 s of one frame, warm).
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
-		var cam_at := to_local(cam.global_position) + origin_shift
-		Airbases.update_view(cam_at, terrain)
-		GroundRoads.update_view(cam_at, terrain)
+		Airbases.update_view(to_local(cam.global_position) + origin_shift, terrain)
 	_lap("bases")
+	if not await _next_frame():
+		return
+	cam = get_viewport().get_camera_3d()
+	if cam != null:
+		GroundRoads.update_view(to_local(cam.global_position) + origin_shift, terrain)
+	_lap("roads")
 	if not await _next_frame():
 		return
 	_lap("frame")

@@ -10,6 +10,8 @@
 # ray) are IafScenery's.
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## Buildings are drawn to RANGE (m). Cells are loaded within RANGE + AHEAD of the focus (horizontal, to the cell's
 ## square), so a cell is made and uploaded before it comes into view (1.5 km: 6 s at 250 m/s), and freed beyond
 ## RANGE + KEEP.
@@ -338,15 +340,14 @@ static func building_shader(pixel := false, iran := false) -> Shader:
 		return base
 	var key := [base, ortho, pixel, iran]
 	if not _variants.has(key):
-		var s := Shader.new()
-		s.code = base.code
+		var code := base.code
 		if ortho:
-			s.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define SCENERY_ORTHO")
+			code = code.replace("shader_type spatial;", "shader_type spatial;\n#define SCENERY_ORTHO")
 		if iran:
-			s.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define IRAN_COLOURS")
+			code = code.replace("shader_type spatial;", "shader_type spatial;\n#define IRAN_COLOURS")
 		if pixel:
-			s.code = s.code.replace(", vertex_lighting;", ";")
-		_variants[key] = s
+			code = code.replace(", vertex_lighting;", ";")
+		_variants[key] = ShaderWarmup.shader(code)
 	return _variants[key]
 
 
@@ -895,6 +896,21 @@ func _ready() -> void:
 			_cell_dirs[k] = path
 
 
+## The cells in the square of cells within `radius` m of `at` (the grid is linear in Godot x / z): a pass over every
+## cell of the layer (≈ 4 000) took 8–19 ms in _reselect, 35–45 ms in ground_ready (the loading calls it three times a
+## frame).
+func _around(at: Vector3, radius: float) -> Array:
+	var o := _corner(Vector2i.ZERO)
+	var r := ceili(radius / _span)
+	var c := Vector2i(floori((at.x - o.x) / _span), floori((at.z - o.y) / _span))
+	var out := []
+	for i in range(c.x - r, c.x + r + 1):
+		for j in range(c.y - r, c.y + r + 1):
+			if _cells.has(Vector2i(i, j)):
+				out.append(Vector2i(i, j))
+	return out
+
+
 ## A cell's north-west corner (Godot x, z).
 func _corner(k: Vector2i) -> Vector2:
 	var p: Vector3 = terrain.terrain_to_godot(k.x * terrain._span(1), k.y * terrain._span(1))
@@ -950,18 +966,12 @@ func _reselect(fp: Vector3) -> void:
 	_mutex.lock()
 	var busy := _busy.merged(_results)  # cells whose result is not taken yet
 	_mutex.unlock()
-	# Only the cells around the focus (the grid is linear in Godot x / z) and the ones held before: a pass over every
-	# cell of the layer (≈ 4 000) took 8–19 ms.
-	var o := _corner(Vector2i.ZERO)
-	var r := ceili((RANGE + KEEP) / _span)
+	# Only the cells around the focus and the ones held before.
 	var around: Array = _live.duplicate()
 	for at in [fp, _view]:
-		var c := Vector2i(floori((at.x - o.x) / _span), floori((at.z - o.y) / _span))
-		for i in range(c.x - r, c.x + r + 1):
-			for j in range(c.y - r, c.y + r + 1):
-				var k := Vector2i(i, j)
-				if _cells.has(k) and not k in around:
-					around.append(k)
+		for k in _around(at, RANGE + KEEP):
+			if not k in around:
+				around.append(k)
 	_live = []
 	for k in around:
 		var d := minf(_dist(k, fp), _dist(k, _view))
@@ -1208,7 +1218,7 @@ func ground_ready() -> bool:
 	if terrain.focus == null:
 		return false
 	var fp: Vector3 = terrain.focus_at()
-	for k in _cells:
+	for k in _around(fp, NEAR):
 		if _dist(k, fp) <= NEAR:
 			var c: Dictionary = _cells[k]
 			if not (c.state in ["none", "built"] or (c.state in ["loaded", "preparing", "prepared"] and not draw)):

@@ -9,6 +9,8 @@
 # picture's alpha (the panel and the canopy frame hide it, the glass lets it through).
 extends Control
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## The labels' range (m) and where they start to fade.
 const RANGE_M := 25000.0
 const FADE_M := 15000.0
@@ -50,8 +52,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = Settings.display_font("ui")
 	var mat := ShaderMaterial.new()
-	mat.shader = Shader.new()
-	mat.shader.code = MASK_SHADER
+	mat.shader = ShaderWarmup.shader(MASK_SHADER)
 	material = mat
 	if places.is_empty():
 		places = load_places(Settings.converted(Settings.theatre_dir().path_join("places.json")))

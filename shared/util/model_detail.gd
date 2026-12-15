@@ -10,6 +10,8 @@
 # their dark texels) and the material (blended = glass, canopies, rotor discs, windows: left as they are).
 extends RefCounted
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const SHADER_INC := "res://shared/util/model_detail.gdshaderinc"
 
 ## The material classes, in the order of setup's list (iaf_tools::thirdparty::MODEL_DETAIL, `model.json`).
@@ -277,9 +279,9 @@ static func base_material(m: Material) -> Material:
 static func _shader(cull: int) -> Shader:
 	if not _shaders.has(cull):
 		var modes := ["cull_back", "cull_front", "cull_disabled"]
-		var sh := Shader.new()
-		sh.code = 'shader_type spatial;\nrender_mode %s;\n#include "%s"\n' % [modes[clampi(cull, 0, 2)], SHADER_INC]
-		_shaders[cull] = sh
+		_shaders[cull] = ShaderWarmup.shader(
+			'shader_type spatial;\nrender_mode %s;\n#include "%s"\n' % [modes[clampi(cull, 0, 2)], SHADER_INC]
+		)
 	return _shaders[cull]
 
 

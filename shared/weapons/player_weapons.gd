@@ -6,6 +6,8 @@
 # Generic for every aircraft: stations from the descriptor, loadout from the mission / bdb.
 extends Node
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const PlayerAircraft := preload("res://shared/aircraft/player_aircraft.gd")
 const WeaponDb := preload("res://shared/weapons/weapon_db.gd")
 const Stores := preload("res://shared/weapons/stores.gd")
@@ -4218,10 +4220,8 @@ func _muzzle_flash() -> Node3D:
 ## streak (TRACER_SHADER) placed each frame by place_tracer.
 static func tracer() -> Node3D:
 	if _tracer_mat == null:
-		var sh := Shader.new()
-		sh.code = TRACER_SHADER
 		_tracer_mat = ShaderMaterial.new()
-		_tracer_mat.shader = sh
+		_tracer_mat.shader = ShaderWarmup.shader(TRACER_SHADER)
 		_tracer_quad = QuadMesh.new()
 	var mi := MeshInstance3D.new()
 	mi.mesh = _tracer_quad

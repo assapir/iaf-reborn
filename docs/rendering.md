@@ -969,16 +969,48 @@ on the same probe:
 | loading to flying, warm | 6.8 s | 6.2 s | 7.5 s | 5.6 s |
 | longest loading frame, warm | 1.59 s | 0.39 s | 1.53 s | 0.33 s |
 
+**The fourth pass** (2026-12-15). The probe above, with a timing of `RenderingServer.force_sync()` (the renderer's
+queue of calls from other threads) and of each part of the frame:
+
+- **The flight scene's sky.** The heavy menu frame of 1.2–2.6 s was the flight scene's own `ProceduralSkyMaterial`
+  (`terrain_view.tscn`), made when the scene's load on its loader thread ends: its shader is made on the main thread
+  in the next queue flush, after the warm-up's TAA view, and that frame waits until it is compiled (made before the
+  view: 9 ms; after it: 0.86–1.0 s, warm). The recorder skipped built-in sky materials, so the list never held it. It
+  keeps them now (`_sky`), and the list holds the scene's from a recording with `FM_PREFS=sky=original` (Modern
+  IAF's default sky replaces it once the flight starts, but its load makes it whatever the setting).
+- **Shaders made from code.** Each of sixteen scripts (the particles, the damage effects, Model detail, the
+  scenery's variants, the cockpit's passes…) made a new `Shader` from its code at every flight start; made while TAA
+  draws, each held its frame until compiled (the effects step: 2.2–5.1 s cold, no pipeline compiled in it). They take
+  `ShaderWarmup.shader(code)`: one shader per code, the list's own when it holds that code (registered as the list
+  loads, made and compiled in the menus with its motion-vector variants).
+- **The scenery's ground check.** `Scenery.ground_ready` walked every cell of the layer (≈ 4 000), 35–45 ms a call,
+  and the loading calls it three times a frame; it walks the cells around the focus now (`_around`, as `_reselect`).
+- **The nearest base's and the roads' first update** a frame each (0.21 s together, warm).
+
+Iris Xe laptop, mission 3112, the mission page from 5 s, Fly at 70 s; "before" is main of 2026-12-14 (the third
+pass), the same probe. The worst menu frame leaves out the launch's first frame (1.3–1.6 s, Godot's own start):
+
+| | heavy, before | heavy, after | defaults, before | defaults, after |
+|---|---|---|---|---|
+| worst menu frame, cold | 0.73 s | 0.34 s | 0.41 s | 0.36 s |
+| worst menu frame, warm | 1.32 s | 0.33 s | 0.20 s | 0.24 s |
+| loading to flying, cold | 22.3 s | 18.0 s | 9.3 s | 6.4 s |
+| longest loading frame, cold | 3.6 s | 3.2 s | 2.4 s | 2.4 s |
+| loading to flying, warm | 5.7 s | 3.4 s | 5.6 s | 3.1 s |
+| longest loading frame, warm | 0.30 s | 0.27 s | 0.34 s | 0.23 s |
+
+The same code gave a heavy cold menu frame of 0.73, 1.58 and 2.50 s in three runs before this pass: the sky's frame
+grows with what the worker threads compile at that moment.
+
 Open, frames over 0.25 s left on the laptop:
 
-- heavy, cold, Fly before the warm-up's end (it needs 85–105 s cold with these settings): 2.5–4.5 s frames drawing,
-  waiting for the pipelines Godot compiles on its worker threads for what each frame first draws; Fly after the
-  warm-up's end: loading 14.0 s, those frames 0.6–1.5 s, one of 4.2 s (the first frame after the build);
-- heavy, one menu frame of 1.2–2.6 s, the same before this pass: no script of ours runs in it (the time falls between
-  the scene's process and the draw); inferred, not measured: the mission page's models and images made on worker
-  threads (their textures and meshes) reaching the renderer together;
-- the first frame after the build, 0.3–0.5 s warm (every node's first process); the models step, 0.25–0.4 s a frame
-  (`Gltf.model` of each model parsed ahead: a texture the worker could not mipmap is read back and mipmapped there).
+- cold, Fly before the warm-up's end (85–105 s heavy, ≈ 25 s defaults): frames of 2–3.2 s drawing (the loading's
+  warm-up scenes, the effects, the bases' and the roads' first update), each waiting for the 4–12 pipelines Godot
+  compiles on its worker threads for what the frame first draws. Godot tells no script when a pipeline is ready, and a
+  surface it has not compiled holds the draw until it is;
+- cold, menu frames of 0.25–0.36 s while the mission page's first frames and the list's materials are made together;
+- warm, heavy: the first frame after the build (0.27 s, every node's first process) and one menu frame at the mission
+  page's start (0.33 s, the warm-up's last quads with the page's prefetch).
 
 Tried 2026-12-14 and dropped:
 
@@ -992,6 +1024,10 @@ Tried 2026-12-14 and dropped:
 - each material drawn on a tiny mesh of every vertex format the flight draws it with (the recorder listed them), in
   place of the quad (third pass): the cockpit's 11 s frame stayed (its cause was the sample count, above), and the
   warm-up took 84–103 s cold, heavy, against 67 s, so a Fly at 70 s met more of its compiles (loading 41.7 s).
+- the warm-up's quads taken out of the world when a flight starts before the warm-up's end (fourth pass): the cold
+  frames of 2.5–3.75 s stayed;
+- the flight's 3D view (and the 3D cockpit's) off until the ground, the models and the compiles queued meanwhile were
+  in (fourth pass): the waits moved to other frames (the effects step 5.9 s), loading 26.1 s cold, heavy.
 
 ### 1.7 Temporal upscaler (Anti-aliasing FSR 2)
 

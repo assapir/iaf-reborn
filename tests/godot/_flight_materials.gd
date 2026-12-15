@@ -7,7 +7,9 @@
 # after a change that adds or changes a flight's shader or material, in each project:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 FM_RESET=1 -- --log-file /tmp/fm.log --path modern-iaf \
 #     -s ../tests/godot/_flight_materials.gd
-# FM_PREFS="sky=atmospheric,water=true,…": settings fields set first (as _preload_bench.gd's PB_PREFS).
+# FM_PREFS="sky=atmospheric,water=true,…": settings fields set first (as _preload_bench.gd's PB_PREFS). The flight
+# scene's own sky material (made at its load, whatever the Sky setting) is in the list from a recording with
+# FM_PREFS=sky=original.
 extends "res://../tests/godot/base.gd"
 
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
@@ -106,7 +108,7 @@ func _collect(n: Node, found: Dictionary, msaa := false) -> void:
 	if n is Camera3D and n.environment != null and n.environment.sky != null:
 		mats.append(n.environment.sky.sky_material)
 	for m in mats:
-		if m is ShaderMaterial and m.shader != null or m is BaseMaterial3D or m is ParticleProcessMaterial:
+		if m is ShaderMaterial and m.shader != null or m is BaseMaterial3D or m is ParticleProcessMaterial or _sky(m):
 			var k := _key(m)
 			if k != "" and not found.has(k):
 				found[k] = _bare(m)
@@ -114,6 +116,12 @@ func _collect(n: Node, found: Dictionary, msaa := false) -> void:
 				found[k].set_meta(ShaderWarmup.MSAA_4X, true)
 	for c in n.get_children():
 		_collect(c, found, msaa)
+
+
+## A built-in sky material (the flight scene's own ProceduralSkyMaterial): made after the warm-up's TAA view, its
+## shader held a menu frame for 1–2.5 s (the flight scene's load).
+static func _sky(m) -> bool:
+	return m is ProceduralSkyMaterial or m is PhysicalSkyMaterial or m is PanoramaSkyMaterial
 
 
 ## Material `from`'s mark (MSAA_4X) added to `to`'s.

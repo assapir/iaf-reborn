@@ -15,6 +15,8 @@
 # is the same smoke, thinner and shorter-lived, in its own FLARE_TRAILS ribbons.
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## Smoke lifetime (s).
 const LIFE := 20.0
 ## The points' spacing (a point every 1/30 s; Modern IAF's every 10 m of the way) and the 1,024 kept per trail are
@@ -392,10 +394,8 @@ var _gpu_fx: GDScript
 
 
 func _ready() -> void:
-	var s := Shader.new()
-	s.code = SMOKE_SHADER
 	_smoke_mat = ShaderMaterial.new()
-	_smoke_mat.shader = s
+	_smoke_mat.shader = ShaderWarmup.shader(SMOKE_SHADER)
 	_gpu_fx = load("res://shared/mission/gpu_fx.gd")
 	_smoke_mat.set_shader_parameter("noise", _gpu_fx.noise_texture())
 	_smoke_mat.set_shader_parameter("life", LIFE)
@@ -404,10 +404,8 @@ func _ready() -> void:
 	_flare_mat = _smoke_mat.duplicate()
 	_flare_mat.set_shader_parameter("life", FLARE_LIFE)
 	_flare_mat.set_shader_parameter("wscale", FLARE_WIDTH)
-	var fs := Shader.new()
-	fs.code = FLAME_SHADER
 	_flame_mat = ShaderMaterial.new()
-	_flame_mat.shader = fs
+	_flame_mat.shader = ShaderWarmup.shader(FLAME_SHADER)
 	_flame_mat.render_priority = 1  # after the smoke: it glows through it
 	_glow_mat = _flame_mat.duplicate()
 	_glow_mat.set_shader_parameter("halo", true)

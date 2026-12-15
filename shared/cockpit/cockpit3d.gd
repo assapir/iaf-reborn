@@ -16,6 +16,8 @@
 #     (cockpit3d_controls.gd).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const Gltf := preload("res://shared/util/gltf.gd")
 const Mfd := preload("res://shared/cockpit/mfd.gd")
 ## A 3D cockpit's model (the aircraft definition's `cockpit_3d`) has beside it <model>.json (its animations, its MFD
@@ -608,8 +610,7 @@ func _pass(path: String, mat: BaseMaterial3D) -> ShaderMaterial:
 	var cull := "cull_disabled" if mat.cull_mode == BaseMaterial3D.CULL_DISABLED else "cull_back"
 	var key := path + ":" + cull
 	if not _pass_shaders.has(key):
-		_pass_shaders[key] = Shader.new()
-		_pass_shaders[key].code = (load(path) as Shader).code.replace("cull_back", cull)
+		_pass_shaders[key] = ShaderWarmup.shader((load(path) as Shader).code.replace("cull_back", cull))
 	var m := ShaderMaterial.new()
 	m.shader = _pass_shaders[key]
 	m.set_shader_parameter("clip", mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)

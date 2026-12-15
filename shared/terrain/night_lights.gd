@@ -11,6 +11,8 @@
 # and a moon, and the moon lights the ground.
 extends RefCounted
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## The original's point: one pixel of a 640×480 screen, scaled to the viewport's height.
 const Gltf := preload("res://shared/util/gltf.gd")
 const ORIGINAL_ROWS := 480.0
@@ -208,10 +210,8 @@ static func strobe_glow() -> ShaderMaterial:
 
 
 static func _shader_material(code: String) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = code
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = ShaderWarmup.shader(code)
 	return m
 
 

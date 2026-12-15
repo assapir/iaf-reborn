@@ -13,6 +13,8 @@
 # stays a lit carpet. The lights thread lives in Rust (a std thread: no Godot pool task to wait for at quit).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const Scenery := preload("res://shared/terrain/scenery.gd")
 const GroundRoads := preload("res://shared/terrain/ground_roads.gd")
 
@@ -131,10 +133,8 @@ func setup(tv: Node) -> void:
 	# follows a change during the flight).
 	_road_lamps = GroundRoads.wanted()
 	IafCityLights.set_road_lamps(_road_lamps)
-	var sh := Shader.new()
-	sh.code = SHADER
 	_mat = ShaderMaterial.new()
-	_mat.shader = sh
+	_mat.shader = ShaderWarmup.shader(SHADER)
 	_mat.set_shader_parameter("range", FAR_RANGE)
 	_mat.set_shader_parameter("far_share", FAR_SHARE)
 	_mat.set_shader_parameter("xfar_share", XFAR_SHARE)

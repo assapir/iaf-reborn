@@ -7,6 +7,8 @@
 # (Y up = altitude).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const H := 7000.0
 ## The far plane the original draws it against (0x6284cc, 30000 static).
 const FAR := 30000.0
@@ -165,9 +167,7 @@ func _ready() -> void:
 	texture_index = _next if _next >= 0 else randi() % 6
 	_next = -1
 	_mat = ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = SHADER
-	_mat.shader = sh
+	_mat.shader = ShaderWarmup.shader(SHADER)
 	# The layer is the farthest transparent thing (sky): drawn before the other transparent objects, whose
 	# depth-sorted order would otherwise put the camera-centred dome last, over the explosions and smoke.
 	_mat.render_priority = Material.RENDER_PRIORITY_MIN

@@ -9,6 +9,8 @@
 # The textures are generated at run time (FastNoiseLite).
 extends Node3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## Particles emitted, per pool (for tests).
 var emitted := {"smoke": 0, "fire": 0, "sparks": 0, "debris": 0, "embers": 0}
 
@@ -347,15 +349,11 @@ func _pool(amount: int, draw: String, gravity: float, sorted: bool) -> GPUPartic
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if sorted:
 		p.draw_order = GPUParticles3D.DRAW_ORDER_VIEW_DEPTH
-	var ps := Shader.new()
-	ps.code = PROCESS
 	var pm := ShaderMaterial.new()
-	pm.shader = ps
+	pm.shader = ShaderWarmup.shader(PROCESS)
 	p.process_material = pm
-	var ds := Shader.new()
-	ds.code = draw
 	var dm := ShaderMaterial.new()
-	dm.shader = ds
+	dm.shader = ShaderWarmup.shader(draw)
 	dm.set_shader_parameter("noise", noise_texture())
 	dm.set_shader_parameter("gravity", gravity)
 	_mats.append_array([pm, dm])

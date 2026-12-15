@@ -5,6 +5,8 @@
 # Rendering is additive (a glow) — the original's blend state is not decoded (UNCERTAIN).
 extends MeshInstance3D
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 ## Nozzle centre (model space, metres) and base radius |ΔY(EngineX, EngineX1)|.
 var nozzle := Vector3.ZERO
 var radius := 0.4
@@ -98,8 +100,7 @@ func _init() -> void:
 	mesh = _mesh
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _flame_shader == null:
-		_flame_shader = Shader.new()
-		_flame_shader.code = FLAME_SHADER
+		_flame_shader = ShaderWarmup.shader(FLAME_SHADER)
 	_material = ShaderMaterial.new()
 	_material.shader = _flame_shader
 	if _tex == null:
@@ -119,9 +120,7 @@ func _init() -> void:
 		cyl.cap_bottom = false
 		cyl.radial_segments = 16
 		var sm := ShaderMaterial.new()
-		var sh := Shader.new()
-		sh.code = HAZE_SHADER
-		sm.shader = sh
+		sm.shader = ShaderWarmup.shader(HAZE_SHADER)
 		sm.render_priority = -1  # before the flame: the haze bends what is behind it, the flame glows on top
 		sm.set_shader_parameter("noise", preload("res://shared/mission/gpu_fx.gd").noise_texture())
 		cyl.material = sm

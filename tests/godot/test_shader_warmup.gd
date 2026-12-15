@@ -9,16 +9,46 @@ func run() -> void:
 	var W: GDScript = load("res://shared/util/shader_warmup.gd")
 	var mats: Array = W.materials()
 	check(mats.size() > 20, "the list holds the flights' materials (%d)" % mats.size())
-	var kinds := mats.all(func(m): return m is ShaderMaterial or m is BaseMaterial3D or m is ParticleProcessMaterial)
-	check(kinds, "every entry is a shader, built-in or particle process material")
+	var kinds := mats.all(
+		func(m):
+			return (
+				m is ShaderMaterial
+				or m is BaseMaterial3D
+				or m is ParticleProcessMaterial
+				or m is ProceduralSkyMaterial
+				or m is PhysicalSkyMaterial
+				or m is PanoramaSkyMaterial
+			)
+	)
+	check(kinds, "every entry is a shader, built-in, particle process or sky material")
+	# The flight scene's own sky (made at its load whatever the Sky setting): made in the menus before the TAA view.
+	check(mats.any(func(m): return m is ProceduralSkyMaterial), "the flight scene's sky material is in the list")
 	var textured := mats.filter(
 		func(m): return m.get_property_list().any(func(p): return p.type == TYPE_OBJECT and m.get(p.name) is Texture)
 	)
 	check(textured.is_empty(), "no entry holds a texture (%d do)" % textured.size())
 	var n: Node3D = W._instances(mats)
-	var spatial := mats.filter(func(m): return not m is ShaderMaterial or m.shader.get_mode() == Shader.MODE_SPATIAL)
+	var spatial := mats.filter(
+		func(m):
+			return (
+				m is BaseMaterial3D
+				or m is ParticleProcessMaterial
+				or m is ShaderMaterial and m.shader.get_mode() == Shader.MODE_SPATIAL
+			)
+	)
 	check(n.get_child_count() == spatial.size(), "a quad or emitter per 3D material (%d)" % n.get_child_count())
 	n.free()
+	# shader(): one shader per code, the list's own when it has that code (made from code at run time in the flight).
+	var code := "shader_type spatial;\n// t"
+	var first: Shader = W.shader(code)
+	check(W.shader(code) == first, "one shader per code")
+	var coded: Array = mats.filter(func(m): return m is ShaderMaterial and m.shader.resource_path.contains("::"))
+	for m in coded:
+		W._share(m)
+	check(
+		not coded.is_empty() and coded.all(func(m): return W.shader(m.shader.code) == m.shader),
+		"a code the list holds gives the list's shader (%d)" % coded.size()
+	)
 	W.poll(self, 1.0)  # a slow frame starts the count again
 	check(W._quick == 0, "a slow frame starts the count again")
 	for i in W.SETTLED - 1:  # quick frames, not the runner's (a busy CI machine's frames are slow)

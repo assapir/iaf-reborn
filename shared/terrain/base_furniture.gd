@@ -5,6 +5,8 @@
 # jet's model merged into one surface. Rendering only: the flight model does not collide with them.
 extends RefCounted
 
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+
 const Gltf := preload("res://shared/util/gltf.gd")
 const TailNumber := preload("res://shared/aircraft/tail_number.gd")
 
@@ -294,10 +296,8 @@ static func _shelters(root: Node3D, key: String, at: Array) -> void:
 
 static func _shelter_material() -> ShaderMaterial:
 	if _shelter_mat == null:
-		var sh := Shader.new()
-		sh.code = SHELTER_SHADER
 		_shelter_mat = ShaderMaterial.new()
-		_shelter_mat.shader = sh
+		_shelter_mat.shader = ShaderWarmup.shader(SHELTER_SHADER)
 	return _shelter_mat
 
 
