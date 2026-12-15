@@ -1,7 +1,8 @@
 # Modern IAF's mission page preloads the flight as reborn's TSD does (shared/terrain/terrain_preload.gd, the front end's
 # _preload_ground): the ground around the picked mission's start on the sim's 1:1 theatre and the mission's models;
-# leaving the page drops them; Fly waits for the flight scene's load (TerrainPreload.fly) and hands the loaded nodes to
-# the flight's terrain (the same textures). Prints the time from Fly to the first flying frame.
+# leaving the page drops them; Fly waits for the flight scene's load (TerrainPreload.fly), whose loading hands the
+# loaded nodes to the flight's terrain after its first frame (the same textures). Prints the time from Fly to the first
+# flying frame.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_terrain_preload.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -52,12 +53,13 @@ func run() -> void:
 		"Fly starts the flight"
 	)
 	var tv: Node = current_scene
+	# The flight's loading shows its first frame before it takes the ground (terrain_view.gd _ready).
+	check(await until(func(): return not tp._alive(), 30.0), "the preload's terrain node is gone")
 	var res: Dictionary = tv.terrain._res
 	check(
 		loaded.keys().all(func(k): return res.has(k) and res[k].tex == loaded[k]),
 		"the flight's terrain holds the preloaded nodes (the same textures)"
 	)
-	check(not tp._alive(), "the preload's terrain node is gone")
 	check(await until(func(): return tv.get("flight") != null and not tv.waiting_for_ground, 120.0), "the flight runs")
 	print("Fly to flying %.2f s" % ((Time.get_ticks_usec() - t0) / 1e6))
 	var w: Vector3 = tv.player_world()
