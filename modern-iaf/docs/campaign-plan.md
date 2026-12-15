@@ -97,7 +97,7 @@ proposal.
   sides" (6 Dec 2026): Iran's missiles and drones and Israel's interceptors are seen in the player's sky.
 - Iron Beam and THAAD: "not at all, it didn't worked in practice afaik" (6 Dec 2026): neither is in the game.
 - The effects' budget: acceptable "if FPS isn't dropped dramatically" (6 Dec 2026). The measurable line: at most 2 ms
-  of GPU and 1 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p (§16.6).
+  of GPU and 2 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p (§16.6).
 
 **The models** (§16.2, §16.9)
 - "Download where available" and "whatever you need, find a solution" (6 Dec 2026): credited redistributable models
@@ -1476,8 +1476,9 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
   0.015 ms CPU (four drones 0.06 ms); 20 drones and 20 missiles are about 0.6 ms GPU and 0.6 ms CPU (inferred from the
   same figures). The smoke: Modern IAF keeps 64 trails (at most 29 alive in the bench at the peak); their cost is
   in the measured figures below. **Budget** (the user, 6 December 2026: acceptable "if FPS isn't dropped
-  dramatically"): at most 2 ms of GPU and 1 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p,
-  measured in the prologue's real render; the oldest trails are shortened first when it is exceeded.
+  dramatically"): at most 2 ms of GPU and 2 ms of CPU for the whole air-defence picture on the Iris Xe at 1080p,
+  measured in the prologue's real render; the oldest trails are shortened first when it is exceeded (the
+  user's decision of 15 December 2026 is the entry "The CPU budget is 2 ms", below).
 - **Measured** (7 December 2026, `modern-iaf/tests/_air_defence_bench_shot.gd`: ramon_range at 22:00, the cockpit
   view 15 km from the defended point, 600 frames each; five batteries, 20 Shahed-136s, 8 Emads, 9–17 interceptors
   and 11 smoke trails alive while measured). The picture's CPU is its hosts' own time plus what it adds to the
@@ -1763,9 +1764,12 @@ bangs"[^fx-national-oct24]; "loud booms throughout the night"[^fx-national-apr24
     landed. The 20 seeded wars of the campaign (`wars_by_numbers_hold_the_real_wars_shares_and_length`) are not
     touched by the picture's code (`iaf-campaign` reads none of it): 86.2 % of the ballistic missiles intercepted,
     545.5 a war, 66 % of the launchers destroyed, 19 of 20 wars won.
-  - Still over the 1 ms budget: about 1.6–1.7 ms. What is left is the same work per drawn unit every frame (each
-    drone's and missile's place, the smoke's vertex uploads, each missile's trail head); at the bench's distances a
-    slower rate for any of it either saves under 0.05 ms or moves things by a visible step.
+  - The picture's CPU is about 1.6–1.7 ms at this load (commit c905cdfde). What is left is the same work per drawn
+    unit every frame (each drone's and missile's place, the smoke's vertex uploads, each missile's trail head); at the
+    bench's distances a slower rate for any of it either saves under 0.05 ms or moves things by a visible step.
+- **The CPU budget is 2 ms** (15 December 2026, the user, asked "Accept air defence at ~1.7 ms with the budget raised
+  to 2 ms?": "yes"). The air-defence picture's CPU budget on the Iris Xe at 1080p is 2 ms a frame, with the GPU's 2 ms
+  unchanged. The accepted measurement is 1.6–1.7 ms at the bench's default load, 0.3–0.4 ms under the budget.
 
 ### 16.7 The player's danger
 
