@@ -1,7 +1,8 @@
 # Telemetry's events (modern-iaf/docs/telemetry-plan.md §2), on a scratch telemetry folder with both answers Send (a
 # test run opens none of its own, and nothing is sent: a test run): the start event with the computer's facts; a
 # flight (mission 2012) flown a few frames and ended, its event with the frame times, the jet and the settings
-# snapshot; a campaign day left; the crash page's and the watchdog's crashes, the crash page's line never in them.
+# snapshot; a campaign day left; the crash page's and the watchdog's crashes, the crash page's line never in them, the
+# hang with the flight's loading details and the start's system fields.
 # Each event passed the schema, or it would not be in the spool.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_telemetry_events.gd --log-file <temp>
@@ -38,12 +39,20 @@ func run() -> void:
 	IafTelemetry.campaign("epic_fury", 0, "left")  # the prologue: no day
 	check(_events("campaign").size() == 1, "a campaign day left")
 	IafTelemetry.crash("crash_page", "Shaders failed: /home/someone/x.gdshader", "first frames")
-	IafTelemetry.crash("hang", "no_frame", "")
+	IafTelemetry.hang("scenery, after roads", 31500, 2400, "")
 	var crashes := _events("crash")
 	check(crashes.size() == 2, "two crash events")
 	if crashes.size() == 2:
 		check(crashes[0].get("where") == "shaders" and crashes[0].get("step") == "first_frames", "the crash page's")
-		check(crashes[1].kind == "hang" and crashes[1].get("where") == "no_frame", "the hang's")
+		var h: Dictionary = crashes[1]
+		check(
+			h.kind == "hang" and h.get("where") == "no_frame" and h.get("step") == "scenery__after_roads", "the hang's"
+		)
+		check(
+			int(h.get("no_frame_s", 0)) == 31 and int(h.get("step_s", 0)) == 2 and h.has("load_s"), "its times: %s" % h
+		)
+		check(h.get("settings", {}).has("antialiasing") and h.get("win", []).size() == 2, "its settings and window")
+		check(h.get("gpu", "") != "" and h.get("os", "") != "" and h.has("mon") and h.has("frames"), "its system")
 	check(not IafTelemetry.preview().contains("someone"), "no line of the crash page sent")
 	# Nothing more written at the game's end (IafTelemetry's close: the screens).
 	IafTelemetry.set_consent("usage", false)

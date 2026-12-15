@@ -74,6 +74,16 @@ test("valid samples are stored, invalid ones refused whole", async () => {
   assert.equal((await sql("SELECT count(*) AS n FROM events"))[0].n, before);
 });
 
+test("a hang's details: the plan's query reads them (§2.7)", async () => {
+  const id = uuid();
+  await post(A, "/v1/batch", withId(sample("valid", "crash.json"), id));
+  const r = await sql(`SELECT json_extract(data, '$.step') AS step, json_extract(data, '$.no_frame_s') AS stuck_s,
+    json_extract(data, '$.frames[#-1].draw') AS last_draw, json_extract(data, '$.native[#-1]') AS deepest,
+    json_extract(data, '$.settings.antialiasing') AS aa, json_extract(data, '$.gpu') AS gpu
+    FROM events WHERE id = '${id}' AND t = 'crash' AND json_extract(data, '$.kind') = 'hang' AND json_extract(data, '$.frames') IS NOT NULL`);
+  assert.deepEqual(r, [{ step: "first_frames", stuck_s: 30, last_draw: 4108, deepest: "MTLCompilerService::compile(...) (Metal)", aa: "taa", gpu: "Apple M2" }]);
+});
+
 test("no IP or user agent is stored", async () => {
   const cols = (await sql("PRAGMA table_info(events)")).map((c) => c.name);
   assert.deepEqual(cols, ["h", "id", "ts", "day", "t", "channel", "build", "os", "gpu", "data"]);

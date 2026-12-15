@@ -47,19 +47,20 @@ Godot writes everything the game prints, and every error and warning, with the s
   pipeline still compiling on the worker threads.
 
 **Modern IAF's log** (`shared/util/timed_log.gd`, since 2026-11-10) starts every line with the local wall-clock time,
-`HH:MM:SS.mmm`, so a stall shows as a gap. Its project turns Godot's own file log off and the sim writes the log
-itself, at the same path (`<user>/logs/godot.log`, `<user>` the "Modern IAF" folder) with the same rotation (the newest
-30). It misses only what Godot prints before the scripts load (Godot's first line and the GPU's line; the startup lines
-repeat both). Its own thread prints `hang: no frame for 30 s; loading step <step>, after <sub-step>` when the main
-thread runs no frame for 30 s (a paused game still runs frames: no hang). The hang line only logs, since a first
-start's single frame can compile shaders that long on a Mac. On macOS the watchdog then samples every thread for a
-second (macOS's `sample`), keeps the report as `hang-<time>.txt` beside the log and prints the main thread's stack
-under `hang: every thread's stack in <file>; the main thread's:`; when `sample` fails it prints `hang: no stacks
-(sample exit <n>: <its output>)`. After a flight's first 10 frames after the loading come the first world
-frame's time (`loading: first world frame drawn at <ms>`), a line per shader in use and `shaders: <n> in use, <n>
-failed, <n> shader errors logged`; `safe:` lines name the features IAF_SAFE turned off (modern-iaf/docs/front-end.md
-§11.1). A scripted run (`IAF_DEFAULT_SETTINGS=1`, with `--log-file`) gets Godot's log there,
-without the times. The original game's log is Godot's own file log, without the times.
+`HH:MM:SS.mmm`, so a stall shows as a gap. Its project turns Godot's own file log off and the sim writes the log itself,
+at the same path (`<user>/logs/godot.log`, `<user>` the "Modern IAF" folder) with the same rotation (the newest 30). It
+misses only what Godot prints before the scripts load (Godot's first line and the GPU's line; the startup lines repeat
+both). Its own thread prints `hang: no frame for 30 s; loading step <step>, after <sub-step>` when the main thread runs
+no frame for 30 s (a paused game still runs frames: no hang). The hang line only logs, since a first start's single
+frame can compile shaders that long on a Mac. On macOS the watchdog then samples every thread for a second (macOS's
+`sample`), keeps the report as `hang-<time>.txt` beside the log and prints the main thread's stack under `hang: every
+thread's stack in <file>; the main thread's:`; when `sample` fails it prints `hang: no stacks (sample exit <n>: <its
+output>)`. Modern IAF's crash reports carry the hang with its step, its last `loading: frame` lines as numbers and that
+stack's heaviest path (modern-iaf/docs/telemetry-plan.md §2.7). After a flight's first 10 frames after the loading come
+the first world frame's time (`loading: first world frame drawn at <ms>`), a line per shader in use and `shaders: <n> in
+use, <n> failed, <n> shader errors logged`; `safe:` lines name the features IAF_SAFE turned off
+(modern-iaf/docs/front-end.md §11.1). A scripted run (`IAF_DEFAULT_SETTINGS=1`, with `--log-file`) gets Godot's log
+there, without the times. The original game's log is Godot's own file log, without the times.
 
 A test or tool run with `--log-file` writes its log there instead; the startup line still names the default path
 (Godot does not show scripts that argument).

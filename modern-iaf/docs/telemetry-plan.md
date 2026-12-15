@@ -204,16 +204,37 @@ envelope fields: the batch's `id` and the event's `t`, `ts` and `channel` (§2.2
 | `stack` | `["iaf_ai::bfm::Bfm::tick", …]` | the function names of the panic's backtrace, only those of the game's own crates |
 | `minutes_in` | `12` | minutes since the start |
 
+A hang (the user, 15 December 2026: "Hang reports with details in telemetry?", "yes") also carries what the game was
+doing and on what system, so it can be found without the player's log:
+
+| field | example | meaning |
+|---|---|---|
+| `no_frame_s` | `30` | the seconds without a frame when the watchdog recorded it |
+| `step_s`, `load_s` | `31`, `64` | in a flight's loading: the seconds since its step (sub-step) began, and since the loading began |
+| `frames` | `[{"step": "scenery", "ms": 2135, "script": 1984, "draw": 151, "pipes": [0, 14, 20]}, …]` | in a flight's loading: its last 16 frames over 100 ms (the log's `loading: frame` lines, docs/logs.md), oldest first: the step, the frame's ms, the main loop's part (script) and the drawing's (draw), and the pipelines Godot compiled in it (draw, specialization, surface) |
+| `native` | `["main (Modern IAF)", "Main::iteration() (Modern IAF)", …]` | on macOS: the main thread's heaviest call path from the watchdog's `sample`, outermost first, each a function's name and its binary's name; no address and no path (a frame with a `/` is left out) |
+| `settings` | `{"antialiasing": "taa", "clouds": true, …}` | the settings snapshot of §2.3 (anti-aliasing, clouds, scenery, shadows and the rest), taken when the last flight's loading began |
+| `win` | `[1440, 900]` | the game window's size in pixels, at the same time |
+| `os`, `os_ver`, `gpu`, `gpu_driver`, `api`, `mon` | `macos`, `15.2`, `Apple M2`, … | the start event's fields of the same names (§2.2) |
+
+A hang outside a loading has no `step_s`, `load_s` or `frames`; one before the first flight has no `settings` or
+`win`. The GDScript stack is not sent: Godot gives a script stack only of the thread that asks, and the watchdog's
+own thread is not the stuck one. Each field is fitted to the schema (§5.8) on its own, and a hang event is at most
+4 KB: past it the outermost `native` frames go first, then the oldest `frames`, then `settings`, then `mon`
+(`collect::HANG_BYTES`).
+
 A panic's message is not sent: it can hold formatted values, paths among them (inferred). The log's last lines are
-not sent either; they stay what the crash page's GitHub button offers, which the player sends himself.
+not sent either; they stay what the crash page's GitHub button offers, which the player sends himself. A hang's
+`frames` are the numbers of its loading lines, with the step as an identifier, not the lines.
 
 ### 2.8 Size per session
 
-Measured on sample events with the fields above (2026-12-07, the compact JSON, two monitors, a settings snapshot of
-61 entries, `channel` on every event): the start 469 bytes, a flight **1,121** (the snapshot is 739 of them), the
-screens 133, a campaign day 100, a crash 179, the envelope 83. A session with a start, two flights and the screens is
-one batch of about **2.9 KB**. A month of daily play is under 100 KB. The 16 KB limit of §5.2 holds about 14 flights
-in one batch; the spool's 256 KB cap (§6) holds about 230.
+Measured on sample events with the fields above (2026-12-07, the compact JSON, two monitors, a settings snapshot of 61
+entries, `channel` on every event): the start 469 bytes, a flight **1,121** (the snapshot is 739 of them), the screens
+133, a campaign day 100, a crash 179, the envelope 83. A hang with its details (§2.7): about 2.4 KB with 16 loading
+frames and the snapshot, at most 4 KB with macOS's call path (measured 2026-12-15). A session with a start, two flights
+and the screens is one batch of about **2.9 KB**. A month of daily play is under 100 KB. The 16 KB limit of §5.2 holds
+about 14 flights in one batch; the spool's 256 KB cap (§6) holds about 230.
 
 Setup, once per install: the setup start 198 bytes, the run 128, a step 154. A run of ten steps is one batch of about
 **1.9 KB**.
@@ -477,6 +498,16 @@ run's outcome, a crash's `where`.
 ### 5.5 Who sees it
 
 The project's maintainer, through the Cloudflare dashboard and `wrangler d1` queries. Nobody else has the account.
+
+The last hangs with their details (§2.7), read only, from `backend/telemetry/`:
+
+```sh
+env -u CLOUDFLARE_API_TOKEN npx wrangler d1 execute moderniaf-telemetry --remote --command "SELECT ts, build, os, gpu,
+  json_extract(data, '\$.step') AS step, json_extract(data, '\$.no_frame_s') AS stuck_s,
+  json_extract(data, '\$.load_s') AS load_s, json_extract(data, '\$.frames') AS frames,
+  json_extract(data, '\$.native') AS native, json_extract(data, '\$.settings') AS settings
+  FROM events WHERE t = 'crash' AND json_extract(data, '\$.kind') = 'hang' ORDER BY ts DESC LIMIT 10"
+```
 Totals on the site are decided for later (decision 5): a page like OpenTTD's, each table published only over 100
 installs[^openttd]. Nothing of it is built in the phases of §8.
 
@@ -577,7 +608,7 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | screens (built) | `IafTelemetry.screen(page)` from `front_end.gd` `show_page` when the page changes | counted in memory, recorded at the game's clean end (the extension's last stage) |
 | campaign (built) | `IafTelemetry.campaign(id, day, result)` from `modern-iaf/flight/campaign_day.gd` | day done or failed at the day's end, left when the flight ends before it; the prologue has no day and no event |
 | setup (built) | `SetupRun` (`collect.rs`) under the wizard's `IafSetup.sim_start` (`crates/iaf-godot/src/setup.rs`) and `iaf-sim` (`crates/iaf-setup/src/bin/iaf-sim.rs`) | no stamped source changed. A step's downloaded MB and speed come from its own log lines ("N MB to download", "downloaded X of Y MB, R MB/s"), its retries from its "retrying" lines; curl's own retries inside one download are not seen. `total_sec` runs from the run's start. `iaf-sim` records only when the game's Usage data answer is Send, in the game's user folder, never in a test run |
-| crashes (built) | the panic hook in `crates/iaf-godot/src/lib.rs` (`telemetry::on_panic`); `IafTelemetry.crash(kind, what, step)` from `Settings.crash` (`modern-iaf/sim_settings.gd`) and the watchdog (`shared/util/timed_log.gd`) | a panic's place only for a path in the repository, `\` as `/`; its backtrace's frames of the game's crates, each frame the schema refuses left out. The crash page sends its fixed reason (`collect::crash_reason`: shaders, loading_stopped, ground_data, flight_start, other), never its line. The running mark `running.json` {pid, start, alive, reported}: made when the folder opens, its sign of life once a minute in a flight and at each crash, removed at the clean end; at the next start a mark whose game no longer runs and reported no crash is an `unclean` crash, its minutes from the start to the last sign of life. While another game runs, its mark stays |
+| crashes (built) | the panic hook in `crates/iaf-godot/src/lib.rs` (`telemetry::on_panic`); `IafTelemetry.crash(kind, what, step)` from `Settings.crash` (`modern-iaf/sim_settings.gd`); `IafTelemetry.hang(step, no_frame_ms, step_ms, native)` from the watchdog (`shared/util/timed_log.gd`), with `loading_begin(settings, window)` and `loading_frame(…)` from the flight's loading (`shared/terrain/terrain_view.gd`) kept in memory for it (`collect::hang`, `collect::native_path`) | a panic's place only for a path in the repository, `\` as `/`; its backtrace's frames of the game's crates, each frame the schema refuses left out. The crash page sends its fixed reason (`collect::crash_reason`: shaders, loading_stopped, ground_data, flight_start, other), never its line. The running mark `running.json` {pid, start, alive, reported}: made when the folder opens, its sign of life once a minute in a flight and at each crash, removed at the clean end; at the next start a mark whose game no longer runs and reported no crash is an `unclean` crash, its minutes from the start to the last sign of life. While another game runs, its mark stays |
 | bridge | crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` (built) | `open(dir, version)`, `consent(group)` / `set_consent(group, send)`, `record(event)`, `preview()` for §4.3, `id()`, `delete_remote()` |
 | UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
 | the server | new files, backend/telemetry/worker.ts, schema.sql and schema/events.schema.json | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
@@ -606,11 +637,12 @@ the maintainer (the server README's step 6). Its text (English; the Hebrew page 
 >
 > **What the game sends.** If you allow it, the game sends usage data to the project's server at t.moderniaf.fly, and,
 > if you allow that too, crash reports: your system's type (operating system and version, processor cores, memory,
-> graphics card model, driver and memory, your monitors' sizes and refresh rates), the game's exact version, your language, the
-> settings each flight ran with, which screens and missions you use, the results of missions and campaign days, how
-> fast the game runs (frames per second), free disk space, setup steps, their times and failures, download sizes and
-> speeds, the time of each event to the minute in UTC, and, in a crash report, where the
-> game crashed. Each install has a random id, made on your computer and renewed every 13 months.
+> graphics card model, driver and memory, your monitors' sizes and refresh rates), the game's exact version, your
+> language, the settings each flight ran with, which screens and missions you use, the results of missions and campaign
+> days, how fast the game runs (frames per second), free disk space, setup steps, their times and failures, download
+> sizes and speeds, the time of each event to the minute in UTC, and, in a crash report, where the game crashed or
+> froze, and for a freeze what it was loading, its last slow frames, the game window's size and the game's call stack.
+> Each install has a random id, made on your computer and renewed every 13 months.
 >
 > **What it never sends.** Your name, your pilot's name, your email, file paths, serial numbers, keystrokes, your
 > country, your time zone or anything else that names you. The server does not store your IP address.

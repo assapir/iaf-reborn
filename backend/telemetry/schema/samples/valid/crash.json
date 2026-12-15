@@ -1,5 +1,6 @@
 {"v":1,"id":"3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b","game":"modern-iaf","events":[
 {"t":"crash","ts":"2026-12-07T16:01Z","channel":"local","kind":"panic","where":"crates/iaf-ai/src/bfm.rs:214","stack":["iaf_ai::bfm::Bfm::tick","iaf_godot::ai::IafAi::step"],"minutes_in":12},
 {"t":"crash","ts":"2026-12-07T16:30Z","channel":"local","kind":"hang","where":"watchdog_loading","step":"terrain","minutes_in":1},
+{"t":"crash","ts":"2026-12-14T09:58Z","channel":"release","kind":"hang","where":"no_frame","step":"first_frames","no_frame_s":30,"step_s":31,"load_s":64,"frames":[{"step":"scenery","ms":2135,"script":1984,"draw":151,"pipes":[0,14,20]},{"step":"first_frames","ms":4120,"script":12,"draw":4108,"pipes":[23,0,5]}],"native":["start (dyld)","main (Modern IAF)","Main::iteration() (Modern IAF)","RenderingDevice::draw_list_end() (Modern IAF)","MTLCompilerService::compile(...) (Metal)"],"settings":{"preset":"high","antialiasing":"taa","clouds":true,"scenery":"dense","shadows":true},"os":"macos","os_ver":"15.2","gpu":"Apple M2","api":"metal","mon":[{"w":2560,"h":1664,"hz":60,"sc":2,"on":true}],"win":[1440,900],"minutes_in":2},
 {"t":"crash","ts":"2026-12-07T16:40Z","channel":"local","kind":"unclean","minutes_in":0}
 ]}

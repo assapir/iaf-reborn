@@ -6,21 +6,36 @@ use godot::prelude::*;
 use iaf_telemetry::collect::{self, Flight, FlightInfo};
 use iaf_telemetry::system::{self, Graphics};
 use iaf_telemetry::{Group, Telemetry, now};
-use serde_json::Value;
-use std::collections::BTreeMap;
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::Mutex;
+use std::time::Instant;
 
 static OPEN: Mutex<Option<Telemetry>> = Mutex::new(None);
-static SESSION: Mutex<Session> = Mutex::new(Session { flight: None, screens: BTreeMap::new(), start: 0, alive: 0 });
+static SESSION: Mutex<Session> =
+    Mutex::new(Session { flight: None, screens: BTreeMap::new(), start: 0, alive: 0, system: None, loading: None });
 
-/// This run's measures kept in memory (§2.3, §2.4): the flight under way, the screens opened, the start and the last
-/// sign of life written to the running mark.
+/// This run's measures kept in memory (§2.3, §2.4, §2.7): the flight under way, the screens opened, the start and the
+/// last sign of life written to the running mark, the system's fields of the start event and the last loading.
 struct Session {
     flight: Option<Flight>,
     screens: BTreeMap<String, u64>,
     start: i64,
     alive: i64,
+    system: Option<Map<String, Value>>,
+    loading: Option<Loading>,
 }
+
+/// A flight's loading, for a hang's details: its start, the settings and window then, its last long frames.
+struct Loading {
+    at: Instant,
+    settings: Map<String, Value>,
+    win: [i64; 2],
+    frames: VecDeque<Value>,
+}
+
+/// The start event's fields a hang carries too (§2.7).
+const SYSTEM: [&str; 6] = ["os", "os_ver", "gpu", "gpu_driver", "api", "mon"];
 
 fn with<T>(f: impl FnOnce(&Telemetry) -> T) -> Option<T> {
     OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(f)
@@ -175,7 +190,35 @@ impl IafTelemetry {
             return;
         }
         let g = graphics();
-        with(|t| t.record(system::start_event(&t.build, &t.version, &lang.to_string(), ui_scale, &g), now()));
+        let Some(e) = with(|t| system::start_event(&t.build, &t.version, &lang.to_string(), ui_scale, &g)) else {
+            return;
+        };
+        session().system = Some(SYSTEM.iter().filter_map(|k| Some((k.to_string(), e.get(*k)?.clone()))).collect());
+        with(|t| t.record(e, now()));
+    }
+
+    /// A flight's loading begins: the settings by name (as for flight_end) and the window's size, kept for a hang.
+    #[func]
+    fn loading_begin(settings: VarDictionary, win: Vector2i) {
+        let settings = collect::settings(&crate::card::object(&settings));
+        let win = [win.x as i64, win.y as i64];
+        session().loading = Some(Loading { at: Instant::now(), settings, win, frames: VecDeque::new() });
+    }
+
+    /// One long loading frame (shared/terrain/terrain_view.gd's `loading: frame` line): its step, its ms, the script's
+    /// and the draw's part, and the pipelines compiled in it [draw, specialization, surface]. The last 16 are kept.
+    #[func]
+    fn loading_frame(step: GString, ms: i64, script: i64, draw: i64, pipes: PackedInt32Array) {
+        let mut s = session();
+        let Some(l) = s.loading.as_mut() else { return };
+        let step = collect::ident(&step.to_string()).unwrap_or_else(|| "other".into());
+        let cap = |v: i64| v.clamp(0, 600_000);
+        let pipes: Vec<i64> = pipes.as_slice().iter().map(|&p| (p as i64).clamp(0, 1_000_000)).collect();
+        if l.frames.len() == 16 {
+            l.frames.pop_front();
+        }
+        l.frames
+            .push_back(json!({"step": step, "ms": cap(ms), "script": cap(script), "draw": cap(draw), "pipes": pipes}));
     }
 
     /// A flight's loading ended after `load_ms`: its frames are measured from now (§2.3).
@@ -235,7 +278,7 @@ impl IafTelemetry {
     }
 
     /// A crash the game sees (§2.7): `kind` "crash_page" (`what` its line, sent only as its fixed reason) or "hang"
-    /// (`what` the watchdog's fixed reason); `step` the loading step ("" none). Callable from any thread.
+    /// (`what` a fixed reason, hang() has the details); `step` the loading step ("" none). Callable from any thread.
     #[func]
     fn crash(kind: GString, what: GString, step: GString) {
         let (kind, what, step) = (kind.to_string(), what.to_string(), step.to_string());
@@ -252,5 +295,37 @@ impl IafTelemetry {
             t.record(e, now());
             t.mark(now(), true);
         }
+    }
+
+    /// The watchdog's hang (§2.7, shared/util/timed_log.gd), from its own thread: `step` the loading step ("" none),
+    /// no frame for `no_frame_ms`, the step under way for `step_ms`; `native` the main thread's part of macOS
+    /// `sample`'s call graph ("" elsewhere). With them: the last loading's settings, window and long frames, and the
+    /// start's system fields. Nothing waits on a lock the stuck main thread may hold.
+    #[func]
+    fn hang(step: GString, no_frame_ms: i64, step_ms: i64, native: GString) {
+        let Some(t) = opened() else { return };
+        let step = step.to_string();
+        let e =
+            collect::crash("hang", Some("no_frame"), Some(step.as_str()).filter(|s| !s.is_empty()), &[], minutes_in());
+        let mut d = Map::new();
+        d.insert("no_frame_s".into(), json!(no_frame_ms.max(0) / 1000));
+        if let Ok(s) = SESSION.try_lock() {
+            d.extend(s.system.clone().unwrap_or_default());
+            if let Some(l) = &s.loading {
+                d.insert("settings".into(), Value::Object(l.settings.clone()));
+                d.insert("win".into(), json!(l.win));
+                if !step.is_empty() {
+                    d.insert("step_s".into(), json!(step_ms.max(0) / 1000));
+                    d.insert("load_s".into(), json!(l.at.elapsed().as_secs()));
+                    d.insert("frames".into(), Value::Array(l.frames.iter().cloned().collect()));
+                }
+            }
+        }
+        let native = collect::native_path(&native.to_string());
+        if !native.is_empty() {
+            d.insert("native".into(), json!(native));
+        }
+        t.record(collect::hang(e, d), now());
+        t.mark(now(), true);
     }
 }

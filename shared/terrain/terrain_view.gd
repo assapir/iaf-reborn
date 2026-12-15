@@ -410,6 +410,7 @@ func _ready() -> void:
 	RenderOptions.apply_aa(get_viewport())
 	RenderingServer.frame_pre_draw.connect(_frame_pre_draw)
 	RenderingServer.frame_post_draw.connect(_frame_post_draw)
+	IafTelemetry.loading_begin(Settings.telemetry_settings(), DisplayServer.window_get_size())  # a hang's details
 	# The loading screen's first frame before the start is chosen (with the scene's change, the start's choice and the
 	# ground's hand-over made one frame of 0.3–0.65 s on the Iris Xe laptop): nothing of the scene runs meanwhile.
 	process_mode = Node.PROCESS_MODE_DISABLED
@@ -673,6 +674,10 @@ func _frame_post_draw() -> void:
 	]:
 		c.append(int(Performance.get_monitor(m)))
 	if (now - _post_us) / 1000 > LONG_FRAME_MS and _pre_us > _post_us:
+		var pipes := PackedInt32Array([c[0] - _pipes[0], c[1] - _pipes[1], c[2] - _pipes[2]])
+		IafTelemetry.loading_frame(
+			_frame_step, (now - _post_us) / 1000, (_pre_us - _post_us) / 1000, (now - _pre_us) / 1000, pipes
+		)
 		print(
 			(
 				"loading: frame %d ms in %s: script %d ms, draw %d ms; pipelines draw %d, specialization %d, surface %d"

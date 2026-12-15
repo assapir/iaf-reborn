@@ -104,7 +104,8 @@ send. The game works the same either way.
   days, frame rates, free disk space, setup steps with their times,
   failures, download sizes and speeds, the time of each event to the
   minute in UTC, and, in a crash report, where the game crashed or
-  froze. Each install has a random id, made on your computer and
+  froze, and for a freeze what it was loading, its last slow frames,
+  the game window's size and the game's call stack. Each install has a random id, made on your computer and
   renewed every 13 months. The full list, field by field:
   https://github.com/assapir/iaf-reborn/blob/main/modern-iaf/docs/telemetry-plan.md#2-exactly-what-is-sent
 - What is never sent: your name, your pilot's name, your email, file

@@ -51,6 +51,25 @@ export type Os = string;
  */
 export type OsVer = string;
 /**
+ * The adapter's model name.
+ *
+ * This interface was referenced by `Batch`'s JSON-Schema
+ * via the `definition` "gpu".
+ */
+export type Gpu = string;
+/**
+ * The driver's name and version; absent on macOS.
+ *
+ * This interface was referenced by `Batch`'s JSON-Schema
+ * via the `definition` "gpu_driver".
+ */
+export type GpuDriver = string;
+/**
+ * This interface was referenced by `Batch`'s JSON-Schema
+ * via the `definition` "api".
+ */
+export type Api = "vulkan" | "d3d12" | "metal" | "opengl";
+/**
  * A name from a fixed list in the game's code: lower case, digits, underscore.
  *
  * This interface was referenced by `Batch`'s JSON-Schema
@@ -114,17 +133,11 @@ export interface Start {
   lang: "en" | "he";
   cpu_cores: number;
   ram_gb: number;
-  /**
-   * The adapter's model name.
-   */
-  gpu: string;
+  gpu: Gpu;
   gpu_vendor: "intel" | "nvidia" | "amd" | "apple" | "qualcomm" | "arm" | "microsoft" | "other";
   gpu_type: "integrated" | "discrete" | "virtual" | "cpu" | "other";
-  /**
-   * The driver's name and version; absent on macOS.
-   */
-  gpu_driver?: string;
-  api: "vulkan" | "d3d12" | "metal" | "opengl";
+  gpu_driver?: GpuDriver;
+  api: Api;
   api_ver: string;
   renderer: "forward_plus" | "mobile" | "gl_compatibility";
   /**
@@ -266,12 +279,7 @@ export interface Flight {
   };
   stalls: Count;
   hangs: Count;
-  /**
-   * The settings snapshot: each key a setting's name, each value a yes / no, a number, a word from a fixed list, or a list of such words. preset is the Graphics preset.
-   */
-  settings: {
-    [k: string]: boolean | number | SettingWord | SettingWord[];
-  };
+  settings: Settings;
 }
 /**
  * This interface was referenced by `Batch`'s JSON-Schema
@@ -281,6 +289,15 @@ export interface PhaseStats {
   fps: Fps;
   p50: Ms;
   p95: Ms;
+}
+/**
+ * The settings snapshot: each key a setting's name, each value a yes / no, a number, a word from a fixed list, or a list of such words. preset is the Graphics preset.
+ *
+ * This interface was referenced by `Batch`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Settings {
+  [k: string]: boolean | number | SettingWord | SettingWord[];
 }
 /**
  * Once per session: how many times each front-end screen was opened (§2.4).
@@ -370,7 +387,7 @@ export interface SetupStep {
   error?: "download" | "disk_full" | "no_write" | "checksum" | "converter" | null;
 }
 /**
- * A crash or hang (§2.7).
+ * A crash or hang (§2.7); a hang also carries what the game was doing and on what system.
  *
  * This interface was referenced by `Batch`'s JSON-Schema
  * via the `definition` "crash".
@@ -391,5 +408,246 @@ export interface Crash {
    * @maxItems 64
    */
   stack?: string[];
+  /**
+   * A hang: the seconds without a frame when it was recorded.
+   */
+  no_frame_s?: number;
+  /**
+   * A hang in a loading: the seconds since its step began.
+   */
+  step_s?: number;
+  /**
+   * A hang in a loading: the seconds since the loading began.
+   */
+  load_s?: number;
+  /**
+   * A hang in a loading: its last long frames, oldest first.
+   *
+   * @maxItems 16
+   */
+  frames?:
+    | []
+    | [LoadFrame]
+    | [LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame, LoadFrame]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ]
+    | [
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame,
+        LoadFrame
+      ];
+  /**
+   * A hang on macOS: the main thread's heaviest call path, outermost first, each a function and its binary's name; never a path.
+   *
+   * @maxItems 32
+   */
+  native?: string[];
+  settings?: Settings;
+  os?: Os;
+  os_ver?: OsVer;
+  gpu?: Gpu;
+  gpu_driver?: GpuDriver;
+  api?: Api;
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  mon?:
+    | [Monitor]
+    | [Monitor, Monitor]
+    | [Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor, Monitor]
+    | [
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor
+      ]
+    | [
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor
+      ]
+    | [
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor
+      ]
+    | [
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor,
+        Monitor
+      ];
+  /**
+   * The game window's size in pixels.
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  win?: [number, number];
   minutes_in: number;
+}
+/**
+ * One long loading frame (over 100 ms): its step, its time, the main loop's part (script) and the drawing's (draw), and the pipelines Godot compiled in it (draw, specialization, surface).
+ *
+ * This interface was referenced by `Batch`'s JSON-Schema
+ * via the `definition` "load_frame".
+ */
+export interface LoadFrame {
+  step: Ident;
+  ms: Ms;
+  script: Ms;
+  draw: Ms;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  pipes: [Count, Count, Count];
 }

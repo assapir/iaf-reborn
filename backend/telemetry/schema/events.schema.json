@@ -63,6 +63,36 @@
       "properties": { "fps": { "$ref": "#/$defs/fps" }, "p50": { "$ref": "#/$defs/ms" }, "p95": { "$ref": "#/$defs/ms" } }
     },
     "setting_word": { "type": "string", "pattern": "^[a-z0-9_.-]{0,32}$" },
+    "gpu": { "description": "The adapter's model name.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,127}$" },
+    "gpu_driver": { "description": "The driver's name and version; absent on macOS.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,63}$" },
+    "api": { "type": "string", "enum": ["vulkan", "d3d12", "metal", "opengl"] },
+    "settings": {
+      "description": "The settings snapshot: each key a setting's name, each value a yes / no, a number, a word from a fixed list, or a list of such words. preset is the Graphics preset.",
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": { "$ref": "#/$defs/ident" },
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "boolean" },
+          { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+          { "$ref": "#/$defs/setting_word" },
+          { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/setting_word" } }
+        ]
+      }
+    },
+    "load_frame": {
+      "description": "One long loading frame (over 100 ms): its step, its time, the main loop's part (script) and the drawing's (draw), and the pipelines Godot compiled in it (draw, specialization, surface).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "ms", "script", "draw", "pipes"],
+      "properties": {
+        "step": { "$ref": "#/$defs/ident" },
+        "ms": { "$ref": "#/$defs/ms" },
+        "script": { "$ref": "#/$defs/ms" },
+        "draw": { "$ref": "#/$defs/ms" },
+        "pipes": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/count" } }
+      }
+    },
     "monitor": {
       "type": "object",
       "additionalProperties": false,
@@ -91,11 +121,11 @@
         "lang": { "type": "string", "enum": ["en", "he"] },
         "cpu_cores": { "type": "integer", "minimum": 1, "maximum": 4096 },
         "ram_gb": { "type": "integer", "minimum": 0, "maximum": 65536 },
-        "gpu": { "description": "The adapter's model name.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,127}$" },
+        "gpu": { "$ref": "#/$defs/gpu" },
         "gpu_vendor": { "type": "string", "enum": ["intel", "nvidia", "amd", "apple", "qualcomm", "arm", "microsoft", "other"] },
         "gpu_type": { "type": "string", "enum": ["integrated", "discrete", "virtual", "cpu", "other"] },
-        "gpu_driver": { "description": "The driver's name and version; absent on macOS.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ()._+/,-]{0,63}$" },
-        "api": { "type": "string", "enum": ["vulkan", "d3d12", "metal", "opengl"] },
+        "gpu_driver": { "$ref": "#/$defs/gpu_driver" },
+        "api": { "$ref": "#/$defs/api" },
         "api_ver": { "type": "string", "pattern": "^[0-9][0-9.]{0,19}$" },
         "renderer": { "type": "string", "enum": ["forward_plus", "mobile", "gl_compatibility"] },
         "vram_mb": { "description": "Windows, and Linux where the driver has it (§10).", "type": "integer", "minimum": 0, "maximum": 1048576 },
@@ -143,20 +173,7 @@
         },
         "stalls": { "$ref": "#/$defs/count" },
         "hangs": { "$ref": "#/$defs/count" },
-        "settings": {
-          "description": "The settings snapshot: each key a setting's name, each value a yes / no, a number, a word from a fixed list, or a list of such words. preset is the Graphics preset.",
-          "type": "object",
-          "maxProperties": 128,
-          "propertyNames": { "$ref": "#/$defs/ident" },
-          "additionalProperties": {
-            "anyOf": [
-              { "type": "boolean" },
-              { "type": "number", "minimum": -1000000, "maximum": 1000000 },
-              { "$ref": "#/$defs/setting_word" },
-              { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/setting_word" } }
-            ]
-          }
-        }
+        "settings": { "$ref": "#/$defs/settings" }
       }
     },
     "screens": {
@@ -244,7 +261,7 @@
       }
     },
     "crash": {
-      "description": "A crash or hang (§2.7).",
+      "description": "A crash or hang (§2.7); a hang also carries what the game was doing and on what system.",
       "type": "object",
       "additionalProperties": false,
       "required": ["t", "ts", "channel", "kind", "minutes_in"],
@@ -265,6 +282,24 @@
           "maxItems": 64,
           "items": { "type": "string", "pattern": "^<?iaf_[a-z_]+(::[A-Za-z0-9_<>{}]{1,64}){0,12}$" }
         },
+        "no_frame_s": { "description": "A hang: the seconds without a frame when it was recorded.", "type": "integer", "minimum": 0, "maximum": 100000 },
+        "step_s": { "description": "A hang in a loading: the seconds since its step began.", "type": "integer", "minimum": 0, "maximum": 100000 },
+        "load_s": { "description": "A hang in a loading: the seconds since the loading began.", "type": "integer", "minimum": 0, "maximum": 100000 },
+        "frames": { "description": "A hang in a loading: its last long frames, oldest first.", "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/load_frame" } },
+        "native": {
+          "description": "A hang on macOS: the main thread's heaviest call path, outermost first, each a function and its binary's name; never a path.",
+          "type": "array",
+          "maxItems": 32,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_?<~+-][A-Za-z0-9_:<>~.,*&'() \\[\\]{}$+=!?-]{0,159}$" }
+        },
+        "settings": { "$ref": "#/$defs/settings" },
+        "os": { "$ref": "#/$defs/os" },
+        "os_ver": { "$ref": "#/$defs/os_ver" },
+        "gpu": { "$ref": "#/$defs/gpu" },
+        "gpu_driver": { "$ref": "#/$defs/gpu_driver" },
+        "api": { "$ref": "#/$defs/api" },
+        "mon": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/monitor" } },
+        "win": { "description": "The game window's size in pixels.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 32768 } },
         "minutes_in": { "type": "integer", "minimum": 0, "maximum": 100000 }
       }
     }

@@ -13,9 +13,14 @@ const HANG_MS := 30000
 
 ## Called deferred on the main thread with an error's one line (not for warnings).
 var on_error: Callable
-## Set by Settings every frame (Time.get_ticks_msec) and by the flight's loading (the step and sub-step under way).
+## Set by Settings every frame (Time.get_ticks_msec) and by the flight's loading (the step and sub-step under way,
+## step_at when it began).
 var frame_at := 0
-var step := ""
+var step := "":
+	set(v):
+		step = v
+		step_at = Time.get_ticks_msec()
+var step_at := 0
 var path := ""
 ## The shader errors logged (a SHADER ERROR, or an error from a shader's or the Metal driver's compile), one line each
 ## naming the shader file where Godot gives it: the sim's shader check (sim_settings.gd flight_drawn) reads them.
@@ -69,24 +74,25 @@ func _watch_loop() -> void:
 		var at := frame_at
 		if at > 0 and at != reported and Time.get_ticks_msec() - at > HANG_MS:
 			reported = at
+			var now := Time.get_ticks_msec()
 			print("hang: no frame for %d s; loading step %s" % [HANG_MS / 1000, step if step != "" else "none"])
-			IafTelemetry.crash("hang", "no_frame", step)  # Modern IAF's telemetry (§2.7); the original's: none open
-			_stacks()
+			# Modern IAF's telemetry (§2.7) with the stack's heaviest path; the original's: none open
+			IafTelemetry.hang(step, now - at, now - step_at, _stacks())
 
 
 ## Every thread's stack under a hang line (docs/logs.md): macOS's own `sample` for a second, its report kept beside the
-## log and the main thread's part printed. Other systems: none (Linux's ptrace scope refuses a child reading its
-## parent).
-func _stacks() -> void:
+## log and the main thread's part printed and returned. Other systems: none, "" (Linux's ptrace scope refuses a child
+## reading its parent).
+func _stacks() -> String:
 	if OS.get_name() != "macOS":
-		return
+		return ""
 	var dir := path.get_base_dir() if path != "" else OS.get_cache_dir()
 	var file := dir.path_join("hang-%s.txt" % Time.get_datetime_string_from_system().replace(":", "."))
 	var out := []
 	var code := OS.execute("/usr/bin/sample", [str(OS.get_process_id()), "1", "-file", file], out, true)
 	if code != 0 or not FileAccess.file_exists(file):
 		print("hang: no stacks (sample exit %d: %s)" % [code, "".join(out).strip_edges()])
-		return
+		return ""
 	# The call graph's main thread: from its line (`    845 Thread_... com.apple.main-thread`) to the next thread's
 	# or the graph's end; its frames' lines start `    + `.
 	var main := PackedStringArray()
@@ -99,6 +105,7 @@ func _stacks() -> void:
 		else:
 			main.append(line)
 	print("hang: every thread's stack in %s; the main thread's:\n%s" % [file, "\n".join(main)])
+	return "\n".join(main)
 
 
 ## The last TAIL lines, oldest first.

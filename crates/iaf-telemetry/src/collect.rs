@@ -308,6 +308,65 @@ pub fn crash(kind: &str, place: Option<&str>, step: Option<&str>, stack: &[Strin
     e
 }
 
+/// A hang event's most bytes (§2.8): past it the outermost native frames, then the oldest loading frames, then the
+/// settings, then the monitors are dropped.
+pub const HANG_BYTES: usize = 4096;
+
+/// A hang's details (§2.7) added to its crash event `e`: each of `details` (no_frame_s, step_s, load_s, frames,
+/// native, settings, os, os_ver, gpu, gpu_driver, api, mon, win) kept when it fits the schema; a list's odd items are
+/// dropped and its oldest (frames) or outermost (native) items go first when it is too long. Then the event is cut to
+/// HANG_BYTES.
+pub fn hang(mut e: Value, details: Map<String, Value>) -> Value {
+    for (k, mut v) in details {
+        if let (Value::Array(a), "frames" | "native") = (&mut v, k.as_str()) {
+            a.retain(|x| fits(&e, &k, json!([x])));
+        }
+        loop {
+            if fits(&e, &k, v.clone()) {
+                e[&k] = v;
+                break;
+            }
+            match &mut v {
+                Value::Array(a) if !a.is_empty() => _ = a.remove(0),
+                _ => break,
+            }
+        }
+    }
+    while e.to_string().len() > HANG_BYTES {
+        let o = e.as_object_mut().expect("an event");
+        let list = ["native", "frames"]
+            .into_iter()
+            .find(|k| o.get(*k).and_then(Value::as_array).is_some_and(|a| !a.is_empty()));
+        match list {
+            Some(k) => _ = o[k].as_array_mut().expect("a list").remove(0),
+            None if o.remove("settings").is_some() || o.remove("mon").is_some() => {}
+            None => break,
+        }
+    }
+    e
+}
+
+/// The heaviest call path of macOS `sample`'s call graph for one thread (its lines from the thread's line on),
+/// outermost first, each as `function (binary)`: at each depth the first line (sample sorts by count), until a line
+/// no deeper than the one before. No address, offset or path.
+pub fn native_path(graph: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut depth = 0;
+    for l in graph.lines() {
+        let Some(d) = l.find(|c: char| c.is_ascii_digit()) else { continue };
+        let Some((_, f)) = l[d..].split_once(' ') else { continue };
+        let Some((name, image)) = f.split_once("  (in ") else { continue };
+        if !out.is_empty() && d <= depth {
+            break;
+        }
+        depth = d;
+        let image = image.split(')').next().unwrap_or("");
+        let name: String = name.trim().chars().take(120).collect();
+        out.push(format!("{name} ({})", image.chars().take(36).collect::<String>()));
+    }
+    out
+}
+
 /// True when `e` with `key` = `v` still passes the schema (each value checked on its own: one odd frame is dropped,
 /// not the event).
 fn fits(e: &Value, key: &str, v: Value) -> bool {
@@ -464,5 +523,52 @@ mod tests {
         assert_eq!(e["step"], "first_frames");
         check(&stamped(crash("crash_page", Some(crash_reason("Shaders failed: x")), None, &[], 0))).unwrap();
         check(&stamped(crash("unclean", None, None, &[], 3))).unwrap();
+    }
+
+    /// A hang's details: odd values and paths left out, the schema passed, the size capped (§2.7, §2.8).
+    #[test]
+    fn hang_payload() {
+        let graph = "    2484 Thread_8577129   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 2484 start  (in dyld) + 6076  [0x19b0ec274]
+    +   2484 main  (in Modern IAF) + 120  [0x104c3c5f8]
+    +     2484 Main::iteration()  (in Modern IAF) + 1004  [0x104c7a2bc]
+    +       2000 load_file(/Users/someone/x)  (in Modern IAF) + 8  [0x1]
+    +         2000 -[_MTLDevice newRenderPipelineStateWithDescriptor:error:]  (in Metal) + 8  [0x4]
+    +       484 MTLCompilerService::compile  (in Metal) + 8  [0x2]
+    +     12 other  (in Modern IAF) + 8  [0x3]";
+        let native = native_path(graph);
+        assert_eq!(native[..3], ["start (dyld)", "main (Modern IAF)", "Main::iteration() (Modern IAF)"]);
+        assert_eq!(native.len(), 5, "the heaviest path only: {native:?}");
+        let frame = |step: &str, ms: f64| json!({"step": step, "ms": ms, "script": ms - 10.0, "draw": 10, "pipes": [0, 14, 20]});
+        let mut frames: Vec<Value> = (0..30).map(|i| frame("scenery", 100.0 + i as f64)).collect();
+        frames.push(frame("My Path/x", 1.0));
+        let raw = json!({"antialiasing": "taa", "clouds": true, "name": "Has Spaces"});
+        let mut d = Map::new();
+        d.insert("no_frame_s".into(), json!(30));
+        d.insert("load_s".into(), json!(64));
+        d.insert("frames".into(), Value::Array(frames));
+        d.insert("native".into(), json!(native));
+        d.insert("settings".into(), Value::Object(settings(raw.as_object().unwrap())));
+        d.insert("gpu".into(), json!("Apple M2"));
+        d.insert("win".into(), json!([1440, 900]));
+        d.insert("mon".into(), json!([{"w": 2560, "h": 1664, "sc": 2.0, "on": true}]));
+        d.insert("os_ver".into(), json!("/home/someone"));
+        let e = stamped(hang(crash("hang", Some("no_frame"), Some("first frames"), &[], 2), d));
+        check(&e).unwrap();
+        let s = e.to_string();
+        assert!(!s.contains("someone") && !s.contains("My Path") && !s.contains("Has Spaces"), "{s}");
+        assert_eq!(e["frames"].as_array().unwrap().len(), 16, "the newest 16");
+        assert_eq!(e["frames"][15]["ms"], 129.0);
+        assert_eq!(e["native"].as_array().unwrap().len(), 4, "the path's file frame dropped: {e}");
+        assert_eq!(e["native"][3], "-[_MTLDevice newRenderPipelineStateWithDescriptor:error:] (Metal)");
+        assert_eq!((e["win"][0].as_i64(), e["settings"]["antialiasing"].as_str()), (Some(1440), Some("taa")));
+        assert!(e.get("os_ver").is_none());
+        // Past the cap: the outermost native frames, then the oldest loading frames go.
+        let mut big = Map::new();
+        big.insert("native".into(), json!(vec![format!("{}::f (Modern IAF)", "a".repeat(110)); 32]));
+        big.insert("frames".into(), json!(vec![frame("scenery", 2135.0); 16]));
+        let e = stamped(hang(crash("hang", Some("no_frame"), None, &[], 2), big));
+        check(&e).unwrap();
+        assert!(e.to_string().len() <= HANG_BYTES && e["frames"].as_array().unwrap().len() == 16, "{e}");
     }
 }

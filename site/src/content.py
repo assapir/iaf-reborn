@@ -315,15 +315,17 @@ PRIVACY = {
          "the settings each flight ran with, which screens and missions you use, the results of missions and campaign "
          "days, how fast the game runs (frames per second), free disk space, setup steps, their times and failures, "
          "download sizes and speeds, the time of each event to the minute in UTC, and, in a crash "
-         "report, where the game crashed. Each install has a random id, made on your computer and renewed every 13 "
-         "months.",
+         "report, where the game crashed or froze, and for a freeze what it was loading, its last slow frames, the game "
+         "window's size and the game's call stack. Each install has a random id, made on your computer and renewed "
+         "every 13 months.",
          "מה המשחק שולח",
          "באישור, המשחק שולח נתוני שימוש לשרת הפרויקט בכתובת t.moderniaf.fly, ובאישור נוסף גם דוחות קריסה: סוג "
          "המערכת (מערכת ההפעלה והגרסה שלה, מספר ליבות המעבד, הזיכרון, הדגם, מנהל ההתקן והזיכרון של כרטיס המסך, הגודל "
          "וקצב הרענון של כל מסך), הגרסה המדויקת של המשחק, השפה, ההגדרות שבהן נערכה כל טיסה, המסכים והמשימות שנפתחו, "
          "תוצאות המשימות וימי המערכה, מהירות המשחק (תמונות לשנייה), השטח הפנוי בדיסק, שלבי ההתקנה, משכם וכשלים בהם, "
          "גודל ההורדות ומהירותן, השעה של כל אירוע ברמת הדקה לפי UTC, ובדוח "
-         "קריסה, המקום שבו המשחק קרס. לכל התקנה יש מזהה אקראי, שנוצר במחשב ומתחדש כל 13 חודשים."),
+         "קריסה, המקום שבו המשחק קרס או נתקע, ובהיתקעות גם מה נטען, התמונות האיטיות האחרונות, גודל חלון "
+         "המשחק ומחסנית הקריאות של המשחק. לכל התקנה יש מזהה אקראי, שנוצר במחשב ומתחדש כל 13 חודשים."),
         ("What it never sends",
          "Your name, your pilot's name, your email, file paths, serial numbers, keystrokes, your country, your time "
          "zone or anything else that names you. The server does not store your IP address.",
