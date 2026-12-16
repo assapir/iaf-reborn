@@ -15,7 +15,8 @@ panel's symbology), `master.rs` `Override` and `radar.rs` `override_mode` (DGFT 
 `ins_status` (the alignment's progress). The
 bridge is `IafUfc` (`crates/iaf-godot/src/ufc.rs`); `shared/cockpit/cockpit.gd` holds it and applies what a key
 changes. It exists with the modern F-16 MFDs only (`Settings.modern_mfds()` and the jet's real MFD look), so
-reborn's jets keep their CNI page and HUD, and the F-35I has none.
+reborn's jets keep their CNI page and HUD, and Modern IAF's F-35I runs it behind its CNI format
+(avionics-plan.md P8; no DED).
 
 The layouts follow the Block 50 dash-34 manual[^dash34] and the DCS F-16C guide[^dcs-f16] (a simulator manual), as
 the plan does for the Sufa (inferred for the Sufa: its own pages are not public).

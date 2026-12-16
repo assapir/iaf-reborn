@@ -76,8 +76,7 @@ length is the way the round flew over the last frame (at most 1/45 s, and never 
 smears a real tracer. Its width is 2.4 px at 1080 lines (the same angle at any resolution), or its burning glow's
 0.12 m up close if wider; seen end on, from the cockpit, it is a round point that wide. It is an orange-hot core in a red edge, brightest at the round and fading toward the tail; it covers what is behind it where it is dense (premultiplied), so it stays orange against the daylit sky rather than adding up to white.
 A round's tracer shows for the first 1 s of its flight and fades out over the last 0.25 s of it (inferred; the user,
-2026-11-17: "flare of bullets stay for too long and are too big"). Until 2026-12-02 the tracer was `tracer.tga` on two
-crossed quads 18 m long with an orange billboard head of a fixed screen size: at a distance it read as an orange disc.
+2026-11-17: "flare of bullets stay for too long and are too big").
 
 **Missile smoke** (`missile_fx.gd`, Modern IAF's, ours; 2026-12-02; the shared smoke in
 [../../docs/rendering.md](../../docs/rendering.md) §6): a smoke point is laid every 10 m of the missile's way, their

@@ -26,17 +26,17 @@ read on 2026-11-03.
 
 | unit (file) | role | class, type | key figures | sources | open | model source (threats.md §5) |
 |---|---|---|---|---|---|---|
-| MiG-29A 9.12 (`mig29a`, approved) | fighter | `fighter`, 1020 (ours; the 1998 MiG-29 keeps 180) | Mach 2.3, 18,000 m, +9 g, 700 km combat range; GSh-30-1 150 rounds; 2 R-27R + 4 R-73 | [^w-mig29] | N019 range; chaff / flare counts (60 held); the stations | FlightGear "Mig-29" (GPL-2.0, "or later" open); Sketchfab "Mig 29 (9-13)" (CC BY) |
-| Yak-130 (`yak130`, approved) | trainer, on patrol as a fighter | `fighter`, 1030 (ours) | Mach 0.93, 12,500 m, +8 g, 2,100 km range; 2 R-73; no gun, no radar | [^w-yak130] | chaff / flare counts (60 held); the R-73s' count (2, inferred); the stations | its own, by us (another branch); the MiG-29's stands in |
+| MiG-29A 9.12 (`mig29a`, approved) | fighter | `fighter`, 1020 (ours; the 1998 MiG-29 keeps 180) | Mach 2.3, 18,000 m, +9 g, 700 km combat range; GSh-30-1 150 rounds; 2 R-27R + 4 R-73 | [^w-mig29] | N019 range; chaff / flare counts (60 held); the stations | in use: the FlightGear MiG-29 9-12 (GPL-3.0, shared/extra/models/mig29/) |
+| Yak-130 (`yak130`, approved) | trainer, on patrol as a fighter | `fighter`, 1030 (ours) | Mach 0.93, 12,500 m, +8 g, 2,100 km range; 2 R-73; no gun, no radar | [^w-yak130] | chaff / flare counts (60 held); the R-73s' count (2, inferred); the stations | the FlightGear Yak-130 (GPL-3.0, shared/extra/models/yak130/) |
 | F-14A (`f14a`) | interceptor | `fighter`, 1010 (ours) | Mach 2.34, 16,154 m, +7.5 g (all F-14D); M61A1 675 rounds; 4 AIM-54A | [^w-f14] | the F-14A (TF30) figures; AWG-9 range; range; Iran's AIM-54 stock; an own flight-model row; type 1010's place in the type-keyed tables (§4) | FlightGear "f-14b" (licence open); Sketchfab "Grumman F-14B Tomcat" (CC BY) |
 | S-300PMU-2 TEL (`s300-tel`) | long-range SAM launcher | `radar_sam`, 310 | 3–200 km, 10 m–27 km; sensor 200 km held; four 48N6E2 | [^w-s300] | vehicle size (6 m held); missiles per TEL (4 inferred); the 30N6E2's range | Sketchfab "S-300 5P85 Launcher" (CC BY, a 9M83 to rework) |
 | 30N6E2 (`s300-30n6e2`) | S-300 fire-control radar | `radar_sam`, 310 | I/J band, 6 targets; 200 km held | [^w-s300] | range; vehicle size | as the TEL; Commons "S-300PMU2" photos |
 | 64N6E2 (`s300-64n6e2`) | S-300 search radar | `ground_radar`, −1 | — | [^w-s300] | range and band; vehicle size | Commons "S-300PMU2" photos |
-| 3rd Khordad TELAR (`khordad3-telar`) | medium SAM launcher | `radar_sam`, 320 | 105 km, to 30 km; sensor 105 km held; three Ta'er-2B | [^w-3kh] | minimum range; X-band radar range; vehicle size | Sketchfab "Iranian Sevom Khordad SAM" (CC BY) |
+| 3rd Khordad TELAR (`khordad3-telar`) | medium SAM launcher | `radar_sam`, 320 | 105 km, to 30 km; sensor 105 km held; three Ta'er-2B | [^w-3kh] | minimum range; X-band radar range; vehicle size | Sketchfab "Iranian Sevom Khordad SAM" (CC BY; 42manako: out until provenance is shown, threats.md §5) |
 | Bashir (`khordad3-bashir`) | 3rd Khordad search radar | `ground_radar`, −1 | S band, 350 km | [^w-3kh] | vehicle size | own modelling (no source found) |
 | Tor-M1 (`tor-m1`) | short SAM TELAR | `radar_sam`, 330 | 1.5–12 km, to 6 km; search 25 km; eight 9M331 | [^w-tor] | — | in use: Sketchfab "Tor-M1 SAM with 9M331 Missiles (Animated)", xFORTUNAx (CC BY 4.0); 42manako's "9K331 Tor-M1" stays out (threats.md §5) |
-| Kub 2P25 / Fater-1 (`kub-2p25`) | medium SAM launcher | `radar_sam`, 320 | 4–24 km, 50–14,000 m; sensor 75 km (the 1S91's); three 3M9 | [^w-kub] | vehicle size (3.5 m held) | Sketchfab "2K12 Kub" (CC BY), "2T7 transloader" (CC BY) |
-| 1S91 (`kub-1s91`) | Kub radar | `radar_sam`, 320 | G/H band, 75 km | [^w-kub] | vehicle size | Sketchfab "1S91 Straight Flush radar" (CC BY) |
+| Kub 2P25 / Fater-1 (`kub-2p25`) | medium SAM launcher | `radar_sam`, 320 | 4–24 km, 50–14,000 m; sensor 75 km (the 1S91's); three 3M9 | [^w-kub] | vehicle size (3.5 m held) | Sketchfab "2K12 Kub" (CC BY), "2T7 transloader" (CC BY; 42manako: out until provenance is shown, threats.md §5) |
+| 1S91 (`kub-1s91`) | Kub radar | `radar_sam`, 320 | G/H band, 75 km | [^w-kub] | vehicle size | Sketchfab "1S91 Straight Flush radar" (CC BY; 42manako: out until provenance is shown, threats.md §5) |
 | ZSU-23-4 (`zsu-23-4`) | AAA | `aaa`, 360 | 2.5 km, 1.5 km up; Ku band 20 km; 2,000 rounds | [^w-zsu] | reaction time; the rate of fire (no field) | Sketchfab "Lowpoly Zsu-23-4" (CC BY) |
 | Misagh-2 team (`misagh-2-team`) | MANPADS | `ir_sam`, −1 | 6 km, to 5 km; sensor 10 km (inferred); one missile | [^w-misagh] | a sourced sensor range | none found; Commons "Misagh-2" photos |
 
@@ -112,11 +112,12 @@ These choices are ours (inferred); each record's `notes` repeats the one it uses
 - **Models:** the S-300 TEL, the Tor-M1 and the ZSU-23-4 drafts carry our models (`shared/extra/models/`,
   docs/credits.md); the other records' `model` is empty. The model sources are in §1 and threats.md §5, and the
   FlightGear licences are open.
-- **Flight models:** the MiG-29A and the Yak-130 fly on their own 6-DoF data (`data_set.rs`, flight-model.md §9.21,
+- **Flight models:** the MiG-29A and the Yak-130 fly on their own 6-DoF data (`sixdof/jets.rs`, flight-model.md §9.21,
   §9.23); the F-14A needs
   its own flight model before a mission can fly it.
-- **Missions:** red flights (`set_red_flight`) and SAM sites placed from these units come with the combat missions
-  (a radar site's name holds "RADAR", §3).
+- **Missions:** the S-300, Tor, ZSU and shoulder-fired sites that missions place run on
+  `crates/iaf-ai/src/site.rs`'s own figures (docs/ai.md §15); these records are not read. An approved record would serve
+  the mission editor's red flights (`set_red_flight`).
 
 [^w-yak130]: Wikipedia, "Yakovlev Yak-130", https://en.wikipedia.org/wiki/Yakovlev_Yak-130 (span 9.84 m, 1,060 km/h, Mach 0.93, 12,500 m, +8 / −3 g, range 2,100 km; the R-73; the gun a pod; the radar only on the Yak-130M; read 2026-12-10).
 [^w-s300]: Wikipedia, "S-300 missile system", https://en.wikipedia.org/wiki/S-300_missile_system (PMU-2 range, altitude, radars, launch interval; the comparison table's missile mass and 180 kg warhead).

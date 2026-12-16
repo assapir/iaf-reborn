@@ -153,12 +153,6 @@ The Install page has two estimates, labelled so they are not mixed up:
   (`iaf_setup::time_left`, `sim_expected`). The seconds are not part of the stamp, so they never decide what runs
   or downloads. Steps that run at once are added up, so the estimate can be high when two long steps overlap.
 
-Why the Mac run (2026-11-09) showed "about 2:50 hours left" while the log said "about 9 min left": the 2:50 was
-the terrain row's estimate (there was no total yet). With the Survey, the terrain bar gives the download
-about 9 % of the step (13.8 MB/s assumed, `part_ends`) and the Survey's 2 m 75 minutes. The download ran at
-5.3 MB/s, so the bar moved at less than half the assumed pace, and the row stretched the step's 80 minutes still to
-come to about 2:50 hours (inferred from `part_ends` and the log line). The 9 minutes were the download alone.
-
 The **Attributions** open from Welcome as a modal dialog over the page (Close or Esc closes it; it scrolls): every
 source the sim is built from and every tool it is made with, with its licence lines (`shared/credits.json` `sim`, then
 `made_with`; `wizard.gd` `credits`): the Copernicus DEM's two lines word for word ([terrain.md](terrain.md) §5), ESA
@@ -251,8 +245,8 @@ walls take the photo's colours (its stamp holds the terrain's `built_from`), and
 its `built_from` (3 November 2026) runs once more: its finished units' marks make that a matter of minutes. Inside a step the terrain resumes by its own marks (`.work/`): a cancelled or failed run keeps its finished
 units and DEM tiles.
 
-Downloads are kept by their source file name under `assets/source` and are never fetched again because the code
-changed. The stamps cover the compilers only: the GLO-30 tiles, the Sentinel-2 tiles and their listings, the Survey sheets and the OpenStreetMap extracts are found by name in
+Downloads are never fetched again because the code changed (the rule: [../../docs/setup.md](../../docs/setup.md)
+"Running only what changed"). The stamps cover the compilers only: the GLO-30 tiles, the Sentinel-2 tiles and their listings, the Survey sheets and the OpenStreetMap extracts are found by name in
 `assets/source/` (a whole Sentinel-2 tile there is used as it is, edge tiles too; an edge tile not on disk is cut
 once into its kept 20 m extract, `<tile>_20m.tif`, [terrain.md](terrain.md) §1.1). The Sentinel-2 tiles are listed
 and read only while one of the terrain's Sentinel-2 units is still to do: a built theatre rebuilt for anything else
@@ -260,12 +254,8 @@ and read only while one of the terrain's Sentinel-2 units is still to do: a buil
 
 ### After a change
 
-On each start, `./start-modern-iaf` and the downloaded game look for steps whose stamps no longer hold (a new
-version changed their code, or added a step), and for Survey of Israel sheets still missing (step `mapi2015-fetch`,
-which keeps no stamp), and offer to run them: a dialog with Update / Later and the size of any new download.
-Update opens the wizard on Install, runs those steps with their progress and goes on to the Hangar
-([../../docs/release.md](../../docs/release.md) §7.2). Settings → General → Updates on start chooses Ask (the dialog), Always download
-(the steps run without asking) or Never.
+On each start the game offers to run the steps whose stamps no longer hold and the Survey sheets still missing
+(Settings → General → Updates on start): [../../docs/release.md](../../docs/release.md) §7.2.
 
 ## 4. Sizes and times
 
@@ -347,20 +337,3 @@ On that root:
 | `modern-iaf/tests/test_front_end.gd` (Home to a mission, a `--mission` flight to its debrief) | 126 PASS, `RESULT PASS` |
 | `modern-iaf/tests/test_mvp.gd` (both missions for the three jets, to their debriefs) | 57 PASS, `RESULT PASS`, 3 min 39 s |
 | `./start-modern-iaf` (Home) and `./start-modern-iaf -- --mission 2011` and `2012`, real render, 75 s each | the screen and both missions start; no script error |
-
-What a fresh machine hit in that run (each handled on branch `wt/iaf-2026-freshroot`):
-
-- The wizard's time left jumped (2 min, then 38 min) because the terrain's progress restarted at each part: one bar
-  over the parts handles it, each part by its expected seconds, the tiles' download by its bytes (§3).
-- The scripted way named `iaf-sim terrain` and `iaf-sim all` only; the flight data (then `fm0.py`) was a step of its own (§3). Since 9 November 2026 `iaf-sim all` writes it too (`iaf-sim fm`).
-- §4 and the first page said 26 min and 450 MB for Sentinel-2 everywhere: measured 16 min (with the DEM download)
-  and 469 MB.
-- The first page's Download named the heights only: it names the Sentinel-2 tiles' one download too (§1),
-  and the disk use counts them. In Hebrew a size in a sentence showed its unit first ("MB 627"): each size is one
-  left-to-right piece.
-- `./start-modern-iaf` looked for the sim's data under `assets/` only, not under `IAF_ASSETS_DIR` as the game does.
-- macOS: Homebrew's rustup puts `cargo` in `opt/rustup/bin`, off the PATH; the launchers add it (§1).
-
-Each flight on that root also logged two errors, `converted/fonts/hud.fnt` and `converted/cockpits/f16/cockpit.json`
-not found: the shared HUD and 2D cockpit looked for the original game's converted files. Item
-[A4](plan.md#a4-the-gate), the gate, has since closed both (the sim's own HUD font and cockpit data).

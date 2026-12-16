@@ -224,7 +224,7 @@ the Sharpshooter (§1). The plan's decided §8.2 (the Litening on both F-16s) ma
 
 ## 4. What Modern IAF has today
 
-- **The plan:** [../avionics-plan.md](../avionics-plan.md) rows M6 (TGP), S11 (laser bombs), B5, R14 (TF parked),
+- **The plan:** [../avionics-plan.md](../avionics-plan.md) rows M6 (TGP), S11 (laser bombs), B5, R14 (TF from the pod),
   gap G15, slice 4; the user's "yes" to the Litening and the GBU-10 / 12 / 16 on both F-16s (§8.2).
 - **Shared logic (reborn's, reused):** the EO sensor `crates/iaf-avionics/src/eo.rs` (TV / FLIR mode, WIDE / SPOT,
   zoom 1–8, slew, gimbal limits, the laser flag) through `shared/weapons/eo_sensor.gd`; the laser bombs' aim
@@ -254,7 +254,7 @@ the Sharpshooter (§1). The plan's decided §8.2 (the Litening on both F-16s) ma
 - **The chin stations (pods part 1, step B, 17 November 2026):** the Litening on 5R (the sim's 5), the navigation
   pods on 5L (the sim's 10: the engine's 13th station, pylon J): the AN/AAQ-13 on the Sufa, the Pathfinder on the
   Barak, both drawn with `lantirn.glb` (FlightGear's AN-AAQ-13 at the real 1.99 m), weighed and kept by the
-  jettisons ([../weapons.md](../weapons.md) §7.3). They give nothing yet: their functions are P7 and P8.
+  jettisons ([../weapons.md](../weapons.md) §7.3).
 
 ## 5. What would need to be added (pick list)
 
@@ -267,7 +267,7 @@ more. Kind: **wire** = existing logic reached; **extend** = existing logic grown
 | P2 | Litening model: convert FlightGear's `AN-AAQ-28` in place of the AAQ-13 stand-in (approved and merged 17 Nov) | the right pod on the jet in the hangar, loadout and flight | S | art | FlightGear F-16 `LITENING_AT`, GPL-2.0-or-later, authors already credited | 4 |
 | P3 | **Done 17 Nov** (slice 6). Barak: fix row B5 in the plan (the Litening is already on its station 5, slice 4) | the plan as the IAF flew it | S | docs | — | 6 |
 | P4 | **Built 17 Nov** ([../weapons.md](../weapons.md) §7.3; no centreline store: no sim store hangs there). **Pod stations: split the sim's station 5 into 5L / 5R** (and a centreline 5): the navigation pod on 5L, the Litening on 5R (§2.3); weight and drag per pod; jettison keeps the pods. Now needed: both F-16s carry two chin pods | the real two-pod load, its weight and picture | M | extend (`sim.rs` stations, unit records, the loadout screen) | — | 6 |
-| P5 | TGP cockpit procedure complete: pod power and cool-down, WIDE / NARO / expand, WHOT / BHOT, CCD TV, laser code, `L` flashing, the trigger's first detent as the laser key, masking by the jet | the real pod workflow | M | extend (`eo.rs`, `f16_mfd.rs` / `.gd`) | — | 4 (rest) or 9 |
+| P5 | **Built 17 Nov** (pods part 1, [../weapons.md](../weapons.md) §7.2). TGP cockpit procedure complete: pod power and cool-down, WIDE / NARO / expand, WHOT / BHOT, CCD TV, laser code, `L` flashing, the trigger's first detent as the laser key, masking by the jet | the real pod workflow | M | extend (`eo.rs`, `f16_mfd.rs` / `.gd`) | — | 4 (rest) or 9 |
 | P6 | Not started (outside pods part 2). Laser spot search: find a wingman's or a ground team's laser spot | buddy lasing in missions | M | new (`eo.rs`; a lasing wingman in the AI) | — | 9 |
 | P9 | **Built 17 Nov** (the Pathfinder's shape the AN/AAQ-13's, inferred). **Navigation pods as stores on 5L:** the AN/AAQ-13 on the Sufa (204.6 kg[^w-lantirn]); the Pathfinder on the Barak (84 kg, 198 cm[^fi-pathfinder]) | the pod on the jet, its weight and drag; the FLIR and TF items need it | S | wire (data) | the AAQ-13: `flrpod.glb` (already ours); the Pathfinder: none found (the AAQ-13 shape is a stand-in, inferred) | 6, with P4 |
 | P7 | **Built 19 Nov** (pods part 2, [../weapons.md](../weapons.md) §7.4). **Navigation FLIR on the HUD** with the navigation pod (both jets): the FLIR format's STBY / OPER and warm-up, a thermal-look picture drawn inside the HUD, gain / level, snap-look; usable by day and at night (the user's "no" to night missions first) | the HUD picture of the terrain ahead | M–L | new (render; GPU budget on the Iris Xe) | none (a shader) | 6, after P9 |
@@ -281,10 +281,10 @@ countermeasure rows), the Litening's SAR mode (one 2026 report; parked as sensor
 ## 6. Recommendation (priority order)
 
 Re-ordered after the decisions of §7:
-1. **P2, P12, P13:** the real Litening shape, and the rule that the laser bombs need the pod (P1 merged).
+1. **P2, P12, P13 (P12, P13 built 17 November 2026):** the real Litening shape, and the rule that the laser bombs need the pod (P1 merged).
 2. **P4 and P9 together (built 17 November 2026):** the 5L / 5R stations and the navigation pods as stores, the AN/AAQ-13 on the Sufa and
    the Pathfinder on the Barak; then **P3** (the plan's B5 row).
-3. **P5:** the targeting pod's cockpit steps, which the player does alone in the two-seaters (§7).
+3. **P5 (built 17 November 2026):** the targeting pod's cockpit steps, which the player does alone in the two-seaters (§7).
 4. **P7:** the navigation FLIR on the HUD for both jets; not gated on night missions.
 5. **P8:** terrain following on the Sufa from the navigation pod, at low priority. **P6** when missions have a lasing
    wingman; **P10, P11** later.
@@ -341,7 +341,7 @@ none is proposed until night missions exist (§6).
 
 **The F-35I:** its EOTS is built in, so it always has the laser (§2.4); the Ra'am's built-in pod (§4) the same.
 
-### 8.2 What exists today
+### 8.2 What existed before pods part 1 (17 November 2026)
 
 - **Release:** `crates/iaf-avionics/src/release.rs` `laser_aim` takes the designation only with the laser on; with
   no laser (no pod, or the laser off) a laser bomb still flies the guided motion **to the ripple aim**, the

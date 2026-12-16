@@ -2,8 +2,8 @@
 
 This page records the radio calls of the AI's first milestone, where the player leads a four-ship of F-16I Sufas
 (callsign Kidon 1, its jets Kidon 1-1 to 1-4: the callsign row) and no combat takes place. For each call it gives the term the Israeli Air
-Force (IAF) uses, as public sources write it, and the English words the voice says. The voices stay English
-(synthesised) with Hebrew subtitles, so each row has both. The user asked on 19 November 2026: "I said search for IAF
+Force (IAF) uses, as public sources write it, and the English words the voice says. In English the voices say the
+English column; in Hebrew they say the Hebrew one ([sound.md](../sound.md) §3.1). The user asked on 19 November 2026: "I said search for IAF
 terms and if not fallback to NATO". Research date: 19 November 2026. It is research only: it changes no code or
 strings.
 

@@ -38,7 +38,7 @@ TAA = temporal anti-aliasing, FSR = AMD FidelityFX Super Resolution.
 | Rolling wheels | Original / Rolling | the wheels of a model with wheel frames turn as the jet rolls (today the F-35I; docs/part-animation.md §2.2) |
 | Airbases | Original / Detailed | in `terrain.gdshader`: near the ground, a procedural runway, taxiway and apron surface with ICAO markings over the nearest base's paved surface (§7); always on in World scale Real |
 | Ground textures | Original / ambientCG | in `terrain.gdshader`: near the camera, where they resolve, CC0 photo textures of asphalt, concrete, sand, gravel, grass, soil and rock, chosen per pixel from the imagery's colour, the same material at 8× its size farther out, and a macro tint over all the ground (§1.4). Greyed out and not clickable ("Not downloaded") until setup has downloaded them; a saved ambientCG without them loads as Original |
-| Roads | Original / Detailed | in `terrain.gdshader`: within 1.5 km of the camera, OpenStreetMap's roads (setup's road layer, [scenery.md](scenery.md) §6) drawn on the ground where the imagery is too coarse to show them: asphalt or dirt, at the road's width, with lane markings and railways up close (§1.8). With Night lights Detailed, lamps along the lit roads too (§5.1). Greyed out ("Not downloaded") until setup has made the road layer |
+| Roads | Original / Detailed | in `terrain.gdshader`: within 1.5 km of the camera (Modern IAF 5.5 km, §1.8), OpenStreetMap's roads (setup's road layer, [scenery.md](scenery.md) §6) drawn on the ground where the imagery is too coarse to show them: asphalt or dirt, at the road's width, with lane markings and railways up close (§1.8). With Night lights Detailed, lamps along the lit roads too (§5.1). Greyed out ("Not downloaded") until setup has made the road layer |
 | Scenery | Off / On / Detailed | On: buildings and trees over the Survey of Israel 2 m photo, streamed with the ground (`terrain/scenery.gd`, `scenery.gdshader`; [scenery.md](scenery.md) §3). Detailed: the same with the facades (recessed windows, shutters, loggias, AC units), the streets' occlusion, the roof clutter and the far walls in the photo's colour (`scenery_detailed.gdshader`, `scenery_roof.gdshader`; scenery.md §3.3); it costs about 18 % more GPU time low over a town (scenery.md §3.3). The row sits under Imagery Israel. "On" and "Detailed" are greyed out until setup has made the scenery (Detailed's place reads "Not downloaded"), and while the Israel imagery picked on the page is not a Survey 2 m layer ("Needs Survey 2 m"); picking another Israel imagery turns it off. A saved On or Detailed without either loads as Off. Takes effect at the next flight |
 | Far towns | Full / Light | Full (default): every building to the scenery's far end (4.5 km). Light: beyond the near model's 2.5 km a dense town (a cell of 2,000 buildings or more) draws only its buildings of 15 m or 1,000 m² and up, and the trees end at 1.2 km instead of 2 km ([scenery.md](scenery.md) §3.1). The row sits under Scenery and is greyed out until setup has made the scenery. Takes effect for the cells made from then on |
 | Building colours | Photo / Palette | the scenery's wall and roof colours: Photo takes the air photo's, Palette a set of building colours ([scenery.md](scenery.md) §3.4). The row sits under Far towns |
@@ -1068,7 +1068,7 @@ Detailed also draws the lane markings and the railways up close, and adds lamps 
 **The mask** (`iaf_avionics::roads::mask`, made by `IafRoads.request_mask` on a thread of the extension's own; a plain
 thread, so nothing waits at the quit). It covers 2048 × 2048 texels of 2 m (4.1 km square) around the camera, RG8
 (8 MB, no mipmaps). Modern IAF (`Settings.scenery_ortho()`, `IafRoads.set_far_mask`, shader global `ground_roads` 2):
-6 m texels (12.3 km square), every road drawn to 5.5 km as dark asphalt, 2.5 m wider each side, the fade where the
+6 m texels (12.3 km square), every road drawn to 5.5 km as dark asphalt (sRGB 70 / 70 / 72), 2.5 m wider each side, the fade where the
 photo shows the road capped at 30 % (modern-iaf/docs/scenery.md §7):
 
 - R: the signed distance from the texel's centre to the nearest road's edge, 128 + 16 per metre, up to 8 m either way
@@ -1606,12 +1606,9 @@ back to back:
 - Terrain close up ≈ +0.5–1.5 ms near the ground (16× anisotropic filtering included; one sample over 1.5 ms), and
   ≤ 0.6 ms at altitude.
 - Atmospheric sky ≈ +0.1–0.4 ms. The sky shader runs per background pixel, and Godot re-filters its radiance only
-  when the altitude step changes. These numbers predate multiple scattering, the sky's ambient and the
-  auto-exposure (2026-10-26, not yet benched): the multiple-scattering term is a few ALU per sky pixel and per
-  radiance texel (≈ 0); the ambient from the sky reads the same radiance as before (0); the auto-exposure adds
-  Godot's luminance reduction, a few compute passes over the 3D buffer each frame (expected ≈ 0.1–0.3 ms at
-  2560 × 1440 on the Iris Xe). Bench it with `_flight_bench.gd BENCH_BEST=1` against a run with Sky = Original
-  (its luminance pass off). Benched 2026-10-30 that way, with all of the above, Iris Xe, 2560 × 1440, two runs each
+  when the altitude step changes. With multiple scattering, the sky's ambient and the
+  auto-exposure, benched 2026-10-30 with `_flight_bench.gd BENCH_BEST=1` against a run with Sky = Original (its
+  luminance pass off), Iris Xe, 2560 × 1440, two runs each
   under the shared GPU lock from a quiet machine: GPU +0.35 ms at 150 m (3 %), +0.77 ms at 1500 m (5 %), about
   +1.2 ms at 6000 m (7 %). An earlier set on a busy CPU had shown 12 % at 1500 m.
 - The bench writes screenshots of each pose. `BENCH_SEED=3` selects the broken-cloud texture Cloud256_0 in place of
@@ -2266,8 +2263,7 @@ shifts the screen copy by scrolling noise, strongest across the middle of the co
 the engine level / 100, × 1.6 in afterburner; hidden below level 31. It draws before the flame, so the flame glows on
 top. The screen copy holds the opaque scene, so the haze blends in only as far as the shimmer needs. A shifted sample
 farther away than the pixel's own (by the depth texture, more than 0.5 m) is not taken: the pixel keeps its own colour,
-so the town or the sky beside the body never shows through the jet. Until 2026-11-25 it did: seen from far behind,
-where the jet is a few times the shift's width, the whole body looked see-through.
+so the town or the sky beside the body never shows through the jet.
 
 **Condensation** (new content, `vapour_fx.gd`, fed by `gpu_fx.gd contrail` with each jet's flight state): water vapour
 condenses where the air around a jet cools below its dew point[^wtv][^vcone]. Three effects, on every jet within 3 km
@@ -2282,9 +2278,7 @@ of the camera (the player's and AI jets). With Detailed they replace the origina
   drifts at 2.5 m/s in a spiral around the trail (the two tips turning opposite ways) and sinks at 0.6 m/s with the
   downwash, so the wisp twists and wavers (inferred). The tips are the outermost vertices of the model's meshes, its
   root mesh (the fuselage and wings) included (the night lights' wingtip spots, `night_lights.gd`): on the F-16 the
-  aft fin of the wingtip missile, the tip's trailing edge. Until 2026-10-30 the root mesh was left out, so the tips
-  sat at the ailerons' outer ends (the F-15's 0.9 m inboard) and the jet's length was the moving parts'; the LEX
-  spots below were re-based then to keep their places on each model.
+  aft fin of the wingtip missile, the tip's trailing edge.
   Strength follows the physics under one fixed humidity. The lift per span is ρ·V·Γ[^kj], so the tip vortex's
   circulation Γ grows with the lift; the core's pressure (and so temperature) drop grows with Γ², which for a given wing
   is ∝ n·CL·(W/S) (inferred). CL = n·(W/S) / q from the load factor n and the dynamic pressure q (ISA density at the
@@ -2474,18 +2468,17 @@ runway edges: the edge lights lie a median 2.3 m outside the derived edges (quar
 `test_airbases.gd`).
 
 **The drawing** (`terrain.gdshader`, the globals `terrain_airbases`, `airbase_mask`, `airbase_mask_rect`, `airbase_data`,
-`airbase_info`). `airbases.gd` picks the base whose runways' middle is nearest the camera (within 32 km; 20 km from
-2026-11-14 morning, 15 km before, when the paint faded out by 6 km) and hands the
+`airbase_info`). `airbases.gd` picks the base whose runways' middle is nearest the camera (within 32 km) and hands the
 shader its mask and a small float texture: per runway its centre, direction, half length and width, numbers and
-thresholds. In the terrain's fragment, inside the mask's rectangle and within 28 km (faded from 20 km since
-2026-11-14 afternoon; 12 to 16 km that morning; 2.5 to 6 km before, when the runways read faint from farther out).
+thresholds. In the terrain's fragment, inside the mask's rectangle and within 28 km (faded from 20 km).
+Tried and dropped (to 2026-11-14): a fade from 2.5 to 6 km, then 12 to 16 km; the runways read faint from farther out.
 Only the nearest base is drawn, so two bases nearer than about 30 km to each other swap at the midpoint (open):
 
 - **Edge**: the mask is read with bilinear filtering, and while a mask texel spans more than a screen pixel the
   pavement starts where the paved coverage crosses 0.5, over one screen pixel (from `fwidth`). So the edge is smooth
   instead of following the mask's 2.5 m pixels. From a texel per pixel on, the (mipmapped) coverage itself is the
-  pavement's share, so a texel holding a taxiway or a runway with sand beside it keeps that share. Before
-  2026-11-14 afternoon the edge at 0.5 held at every distance: the taxiways vanished from about 3 km and the runways
+  pavement's share, so a texel holding a taxiway or a runway with sand beside it keeps that share. Tried and
+  dropped (to 2026-11-14): the edge at 0.5 at every distance; the taxiways vanished from about 3 km and the runways
   from about 10 km, where their texels hold less than half, and popped back in on the way in.
 - **Surface**: the imagery blurred to ≈ 16 m gives the tone (so it fades into the imagery far away), pulled 80 %
   toward real asphalt's brightness (albedo 0.08) so the paint stands out on light and dark art alike (60 % toward

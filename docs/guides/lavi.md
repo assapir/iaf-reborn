@@ -12,12 +12,12 @@ to use it, the keys, a picture whose numbered yellow callouts the list under it 
 ## 1. What's different in this jet
 
 The real Lavi had a Hughes wide-angle diffractive HUD driven by Elbit's display system. Its symbology stays
-unpublished, so the Real HUD draws a reconstruction [R] of a late-1980s US / Israeli wide-angle HUD: digital boxes, a
+unpublished, so the Real HUD draws a reconstruction of a late-1980s US / Israeli wide-angle HUD: digital boxes, a
 heading scale with a steering bug, straight ladder bars, an LCOS gun sight and CCIP.
 
 | Area | The 1998 game | With the realistic options |
 | --- | --- | --- |
-| HUD | One simplified HUD for every jet: boxed speed and altitude, a heading tape, three text rows each side | The Lavi's own layout [R]: boxed airspeed and altitude, a data column under each, a 30° heading scale on top with a steering bug |
+| HUD | One simplified HUD for every jet: boxed speed and altitude, a heading tape, three text rows each side | The Lavi's own layout (a reconstruction): boxed airspeed and altitude, a data column under each, a 30° heading scale on top with a steering bug |
 | Navigation | A heading caret and a waypoint row | The steering bug over the steerpoint's bearing, or an arrow with the bearing when the steerpoint lies outside the scale; the steerpoint block `WP n`, distance, time |
 | Gun sight | A lead-computing pipper with a range arc | The LCOS (lead-computing optical sight) reticle: a ring with clock tics, a dashed inner circle, a pipper and a range arc |
 | IR missiles | A circle and a seeker cue | The missile circle, the seeker diamond, the launch-zone scale and SHOOT under the mode |

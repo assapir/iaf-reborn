@@ -115,8 +115,8 @@ Terms used on this page:
   | Ctrl+F2 | cockpit ↔ external; in Modern IAF a key-table record (220, command 272) | — |
   | Ctrl+F12 | flight-info line on / off; in Modern IAF a key-table record (221, command 273) | — |
   | F1 | cockpit | Cockpit / HUD view (28,1) — the same, runs through the table |
-  | V | the whole panel, or from there none; held (≥ 0.3 s), its release returns the panel (a glance down) | — |
-  | PgUp / PgDn | slide the panel | — |
+  | V | the 1998 game only: the whole panel, or from there none; held (≥ 0.3 s), its release returns the panel (a glance down) | — |
+  | PgUp / PgDn | the 1998 game only: slide the panel | — |
   | Shift+N | night-vision goggles on / off, with Graphics → MORE "Night vision" = Goggles (rendering.md §8); in Modern IAF a key-table record (255, command 303): the F-16s' goggles flipped down / up (modern-iaf/docs/cockpit.md §5.5) | — |
   | Alt + Left / Right | roll trim left / right while held (§5.2 "Throttle rocker") | — |
   | Alt + M (held), Alt + S | Modern IAF's 6-DoF: the MANUAL PITCH override, the STORES CONFIG switch CAT I / CAT III (modern-iaf/docs/flight-model.md §9.11); nothing on the original model | — |
@@ -134,15 +134,14 @@ Terms used on this page:
   Shift + W and its Previous waypoint on Shift + Q (the user, 2026-11-18). The 1998 game's keys stay as the table
   below lists them.
 
-  If the player binds one of these keys to a command we implement, the command wins. No table record uses
-  Ctrl + F-keys. Moving our functions to Ctrl + F-keys once the original commands on their keys are built is a
+  If the player binds one of these keys to a command we implement, the command wins. No record of the original table
+  uses Ctrl + F-keys. Moving our functions to Ctrl + F-keys once the original commands on their keys are built is a
   user decision.
 * **Modern IAF's F-35I display keys** (its `data/keys.json` records 241–250, commands 300–301; [f35i.md](f35i.md)
   §4.3): Home the MENU grid on the cursor's portal, Ctrl + F9 / Ctrl + F10 its cursor back / on, End select, Ctrl +
   Home the next window into the portal, Ctrl + End widen, Shift + Home enlarge, Shift + End the function bar's SWAP
   (its halves trade places; the portals stay), Alt + `,` the next preset, Ctrl + Delete the bay doors. The laptop map
-  (no Home / End / Delete): Shift + F5 MENU, Shift + F6 select, Shift + F7 the next window, Ctrl + F3 widen, Ctrl + F4
-  enlarge, Shift + `\` SWAP, Ctrl + F5 the bay doors. Records 251–254 (command 302): Alt + F9 / Alt + F10 the throttle's FLC
+  (no Home / End / Delete): modern-iaf/docs/front-end.md §9.1. Records 251–254 (command 302): Alt + F9 / Alt + F10 the throttle's FLC
   turned (the cursor portal's previous / next format), Alt + F8 the FLC pushed (the TSD's next layers), Alt + F7 the
   helmet's picture (night camera, DAS, off). Record 255 (command 303), Shift + N: the F-16s' night-vision goggles
   flipped down / up; the F-35I has none (a notice). Record 258 (command 302 p1 4), Alt + F6: the throttle's Lights
@@ -150,8 +149,8 @@ Terms used on this page:
   (commands 296 / 297), Shift + F1 / Shift + F2: air refuelling's door, open / close (the F-16's AIR REFUEL switch,
   the F-35I's door), and the stick's A/R disconnect (modern-iaf/docs/research/air-refuelling.md §8.2). Record 261
   (command 304), Shift + F4: the training fight's "knock it off" (the player's call; [ai.md](ai.md) §26). DMS left / right (records 149 / 150, Ctrl + `[` / `]`) move the cursor between its
-  portals; DMS up / down give the sensor of interest to the helmet and back. The F-16's ICP keys (records 152–174)
-  work the CNI.
+  portals; DMS up / down give the sensor of interest to the helmet and back. The F-16's ICP keys (records 152–172)
+  work the CNI; record 173 is the EHSI mode, 174 the backup UHF channel.
 * **Modern IAF's four-ship orders** (the formations, rejoin, RTB, the split into pairs and the regroup, engage my
   target, sort, weapons free, cover me, low level and back to altitude: `IafAi.command` / `IafAi.split` /
   `IafAi.engage` / `IafAi.attack` / `IafAi.sort` / `IafAi.weapons_free`, [ai.md](ai.md) §8.8–§8.11, §20): the radio
@@ -297,13 +296,13 @@ How to read the table:
 | 107 | Chat: Compose message to last target | Ctrl + ~ |  | (137, 3, 0) |  | yes | — |
 | 108 | Cheat: reload weapons | Ctrl + W |  | (110, 26, 0) |  | no | — |
 | 109 | Cheat: dump flight model data | Shift + D |  | (110, 28, 0) |  | no | — |
-| 110 | Cheat: stop dump flight model data | Ctrl + Return |  | (51, 0, 0) |  | no | — |
+| 110 | Cheat: stop dump flight model data | Ctrl + Return |  | (51, 0, 0) |  | no | HARM / Shrike: the next target (controller case 0x33; `player_weapons.gd` `harm_next`) |
 | 111 | Cheat: explosion effect | Shift + S |  | (110, 27, 0) |  | no | — |
 | 112 | Cheat: flight model hover | Shift + R |  | (110, 4, 0) |  | no | — |
 | 113 | Cheat: toggle target cheat view | U |  | (90, 7, 0) |  | no | — |
 | 114 | Capture screen image | Shift + T |  | (110, 25, 0) |  | no | — |
 | 115 |  | Shift + F |  | (110, 12, 0) |  | no | — |
-| 116 |  | SysRQ |  | (136, 0, 0) |  | no | — |
+| 116 |  | SysRQ |  | (136, 0, 0) |  | no | screen capture: a PNG in the screenshots folder (deviations.md) |
 
 Notes on the list:
 * **Throttle presets** (records 7–14) send command 9 with p1 = 0, 10, 19, 38, 56, 74, 78, 100; the controller sets

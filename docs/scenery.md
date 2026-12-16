@@ -316,11 +316,10 @@ Measured on this machine (Intel laptop, 8 threads, 2026-10-30), both kinds:
     `scenery.gdshader` swaps each building at 2.5 km by its own distance and raises it from the ground over the last
     400 m before 4.5 km. A cell has two materials, one per model (the shader's `far_model` a material's uniform): an
     instance uniform per mesh ran out of Godot's instance slots over Tel Aviv (1,039 "Too many instances using shader
-    instance variables" errors in a Sufa's run at 300 m, until 2026-11-25). Each mesh's range reaches half its box's
+    instance variables" errors in a Sufa's run at 300 m). Each mesh's range reaches half its box's
     diagonal past its model's (no building's centre is farther from the box's centre), so a mesh is drawn while any of
-    its buildings may be. The 250 m tiles (500 m until 2026-11-11) leave out more of the buildings off screen or beyond
-    their model's range: 0.2–0.3 ms of GPU time over Tel Aviv and Beersheba, the same picture
-    (modern-iaf/docs/scenery.md §6);
+    its buildings may be. The 250 m tiles leave out more of the buildings off screen or beyond
+    their model's range (modern-iaf/docs/scenery.md §6);
   - our own trees to 2 km, in 500 m tiles, one MultiMesh per tile, kind and model (§3.2). Godot tests a visibility
     range against an object's centre, so a whole cell's trees would appear at once; the tree shaders instead pick the
     model by each tree's own distance.
@@ -527,8 +526,7 @@ texture.
   turning into uniform pale blocks (Building colours = Palette: to their own colours, §3.4). That far colour keeps the
   building's own window grid (its bays, levels and loggias), box-filtered over each pixel: the openings darker and the
   wall between lighter, so the mean colour stays the same and a far tower keeps its rows of windows until a row is under
-  a pixel (`scenery_detailed.gdshader` `pulses`; no wall brighter than the walls' cap). Until 2026-11-25 far towers
-  were plain boxes in one colour (the Givatayim fly-by; Approvals 2). Its cost is within the noise on the laptop's Iris
+  a pixel (`scenery_detailed.gdshader` `pulses`; no wall brighter than the walls' cap). Its cost is within the noise on the laptop's Iris
   Xe over Tel Aviv (GPU 26.8 ms before and 25.5 ms after at 150 m, 28.2 and 28.0 ms at 300 m; two runs each).
 - **Roof clutter** (`roof_rows` in crates/iaf-avionics/src/scenery.rs, the models in `scenery.gd roof_mesh`, drawn
   by `scenery_roof.gdshader`): on the near flat roofs of 30 m² and more, on a 2.4 × 2.8 m grid along the roof's
@@ -644,8 +642,8 @@ measurable cost (modern-iaf/docs/scenery.md §7).
 
 ### 3.5 Town labels
 
-Extras → Town labels: Off (default) or On (Modern IAF: Preferences → Graphics, On by default; the look study's
-proposal 3, 2026-11-09). On draws each city's and town's name over the view at its place, as the Epic Fury reference
+Extras → Town labels: Off (default) or On (the 1998 game only; Modern IAF draws none, modern-iaf/docs/scenery.md
+§7). On draws each city's and town's name over the view at its place, as the Epic Fury reference
 does with "שוהם" beside Shoham (`shared/terrain/town_labels.gd`).
 
 - **Data:** `places.json` in the theatre's folder (`Settings.theatre_dir()`): `[{"kind", "en", "he", "x", "y"}]`,
@@ -659,9 +657,7 @@ does with "שוהם" beside Shoham (`shared/terrain/town_labels.gd`).
   with a dark edge, 17 px for a city and 14 px for a town at a 1080-pixel-high view. A label fades out from 15 to
   25 km. A label that would overlap one already placed is left out: the cities first, then the nearer.
 - **What hides it:** the labels lie on a canvas layer under the cockpit's, so the HUD and the 2D panel draw over them;
-  a place under the 2D panel's top has no label. Modern IAF's 3D cockpit, drawn in its own world about the origin
-  (cockpit.md "Cockpit at the origin"), masks the labels by its picture's alpha: its panel and canopy frame hide
-  them, its glass lets them through. The original game's 3D cockpit (drawn in the flight's world) has no such picture:
+  a place under the 2D panel's top has no label. The original game's 3D cockpit (drawn in the flight's world) has no such picture:
   with it on, the cockpit view shows no labels; the
   external views do (open).
 - **Cost:** see [modern-iaf/docs/scenery.md](../modern-iaf/docs/scenery.md) §7.

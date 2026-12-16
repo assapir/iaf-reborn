@@ -338,7 +338,7 @@ asked once, with an option to opt-out on general settings"). That is lawful in t
 
 ## 4. The player's side
 
-Every new element here goes on the Approvals page with pictures before it is built (the project's rule for new UI).
+The UI below was approved on the Approvals page (A174, 9 December 2026).
 Each reuses an existing pattern: the update dialog's look (docs/release.md §7) and the Settings screen's rows.
 
 ### 4.1 The first-run notice
@@ -430,8 +430,8 @@ Hebrew.
 
 ### 4.7 Setup
 
-The setup wizard is the first thing a player runs, so the first-run question (§4.1) is asked on its first page,
-once. The wizard stores the answer as the game's own setting (Usage data and Crash reports, §4.2), and the game reads
+The setup wizard is the first thing a player runs, so the first-run question (§4.1) is asked on a page of its own
+before Welcome, only while an answer is missing. The wizard stores the answer as the game's own setting (Usage data and Crash reports, §4.2), and the game reads
 it at start, so the game never asks again (the user: "setup tick is the default for the game when started, so it won't
 be asked twice").
 
@@ -445,7 +445,7 @@ be asked twice").
 
 ## 5. The server
 
-### 5.1 Recommended: a Cloudflare Worker with D1
+### 5.1 A Cloudflare Worker with D1
 
 The domain is already at Cloudflare. A Worker at `t.moderniaf.fly` takes `POST /v1/batch` and `POST /v1/delete`,
 and writes to a D1 (SQLite) database.
@@ -610,8 +610,8 @@ Per CLAUDE.md: collecting, storing and sending are Rust; GDScript shows the noti
 | setup (built) | `SetupRun` (`collect.rs`) under the wizard's `IafSetup.sim_start` (`crates/iaf-godot/src/setup.rs`) and `iaf-sim` (`crates/iaf-setup/src/bin/iaf-sim.rs`) | no stamped source changed. A step's downloaded MB and speed come from its own log lines ("N MB to download", "downloaded X of Y MB, R MB/s"), its retries from its "retrying" lines; curl's own retries inside one download are not seen. `total_sec` runs from the run's start. `iaf-sim` records only when the game's Usage data answer is Send, in the game's user folder, never in a test run |
 | crashes (built) | the panic hook in `crates/iaf-godot/src/lib.rs` (`telemetry::on_panic`); `IafTelemetry.crash(kind, what, step)` from `Settings.crash` (`modern-iaf/sim_settings.gd`); `IafTelemetry.hang(step, no_frame_ms, step_ms, native)` from the watchdog (`shared/util/timed_log.gd`), with `loading_begin(settings, window)` and `loading_frame(…)` from the flight's loading (`shared/terrain/terrain_view.gd`) kept in memory for it (`collect::hang`, `collect::native_path`) | a panic's place only for a path in the repository, `\` as `/`; its backtrace's frames of the game's crates, each frame the schema refuses left out. The crash page sends its fixed reason (`collect::crash_reason`: shaders, loading_stopped, ground_data, flight_start, other), never its line. The running mark `running.json` {pid, start, alive, reported}: made when the folder opens, its sign of life once a minute in a flight and at each crash, removed at the clean end; at the next start a mark whose game no longer runs and reported no crash is an `unclean` crash, its minutes from the start to the last sign of life. While another game runs, its mark stays |
 | bridge | crates/iaf-godot/src/telemetry.rs, class `IafTelemetry` (built) | `open(dir, version)`, `consent(group)` / `set_consent(group, send)`, `record(event)`, `preview()` for §4.3, `id()`, `delete_remote()` |
-| UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the wizard's first page), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
-| the server | new files, backend/telemetry/worker.ts, schema.sql and schema/events.schema.json | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
+| UI | `modern-iaf/menu/` (the notice, the General rows, the panel), `modern-iaf/setup/` (the question's page before Welcome), `strings_en.json` / `strings_he.json` | GDScript only shows and forwards |
+| the server | `backend/telemetry/` (`src/worker.ts`, `migrations/`, `schema/events.schema.json`; built) | the Worker, deployed with `wrangler` by the maintainer; its folder is §5.6. The code is in this repository; the data is only in D1 |
 
 **Frame time.** The game thread does only the per-frame call and, a few times a session, appends one event line to
 the spool. The network is on the sender thread, which takes the spool aside (`sending.jsonl`) before it sends, so a
@@ -682,18 +682,16 @@ the maintainer (the server README's step 6). Its text (English; the Hebrew page 
 
 ## 8. Phases
 
-| phase | what | effort (inferred) |
+| phase | what | effort planned |
 |---|---|---|
 | 0 | the user's decisions (done, 7 Dec 2026); the open items of §10; a lawyer's look at §3 if the user wants one | — |
 | 1 | **built** (9 Dec 2026): the server in `backend/telemetry/`: the Worker, the JSON Schema and the CI check of §5.8, the D1 schema, the checks, the delete path, the daily fold, the dashboard's API route (`/api/summary`) and React app (§5.7); tested under a local `wrangler dev`. **Live** (9 Dec 2026) at `t.moderniaf.fly`: D1 `moderniaf-telemetry`, the Worker with its daily cron; `/dashboard` and `/api` behind Cloudflare Access since 10 Dec 2026 (the README's step 3) | 1 day |
 | 2 | built: the Rust module, the events checked against the JSON Schema (§5.8), the spool, the id, the sender thread; unit tests (schema refuses unknown fields, spool cap, id rotation, nothing sent while off) | 2 days |
-| 3 | the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
+| 3 | built: the UI: the notice with its two questions (setup and Hangar), the two General rows, the panel; Hebrew and English; Approvals pictures | 2 days, plus the approval round |
 | 4 | built: the events: start with hardware and monitors (and which OS gives which value, §2.2), flights with FPS, phases and the settings snapshot, screens, campaign, setup and the wizard's run | 2 days |
 | 5 | built: crashes: the panic hook, hangs, unclean exits, the standing setting | 1 day |
 | 6 | built: the privacy page on the site, the READMEs' disclosure (§4.6), the docs of §7.2, the manual's paragraph (Settings, General) | ½ day |
 | 7 | **on** (10 Dec 2026): every build (the release bundles, a checkout's `./start-modern-iaf`) sends to `https://t.moderniaf.fly`, the crate's default server; only after the player's Send, never in a test run | — |
-
-About 9 to 10 working days in all, phases 1 and 2 side by side.
 
 ## 9. Tried and dropped
 

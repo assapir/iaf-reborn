@@ -155,7 +155,7 @@ item changes something on that panel.
 
 The measured scales (value / clock-degree pairs) are in `gauges.gd` `DIALS`.
 
-### Proposals (MiG-only)
+### MiG-only items
 All six are built (§1); docs/cockpit.md "MiG gauges" gives the values and the art positions.
 
 **4.1 Metric gauges (`metric_gauges`, built).** Each MiG face reads its own unit: the altimeters in metres (one turn =

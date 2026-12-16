@@ -52,12 +52,13 @@ What setup downloads, once (a later run reuses the files):
 | what | size | kept in |
 |---|---|---|
 | the Copernicus GLO-30 heights | 0.6 GB | `assets/source/dem/` |
-| ESA WorldCover's Sentinel-2 colour tiles | 11.4 GB | `assets/source/imagery/sentinel2/` |
+| ESA WorldCover's Sentinel-2 colour tiles (14 whole tiles and the edge tiles' 20 m extracts) | 8.3 GB | `assets/source/imagery/sentinel2/` |
+| the Survey of Israel's aerial photo sheets (79) | 17.3 GB | `assets/source/imagery/mapi2015/` |
 
-To skip both downloads, copy `assets/source/dem/` and `assets/source/imagery/sentinel2/` from a computer that ran
-`./modern-iaf-setup` into the same places in your clone. With every tile there, setup uses no network. The original
-game's setup writes no `dem/` folder, and its `sentinel2/` may hold only some of the 21 tiles; setup downloads the
-missing ones.
+To skip the downloads, copy `assets/source/dem/`, `assets/source/imagery/sentinel2/` and
+`assets/source/imagery/mapi2015/` from a computer that ran `./modern-iaf-setup` into the same places in your clone.
+With every file there, setup uses no network. The original game's setup writes no `dem/` folder, and its `sentinel2/`
+may hold only some of the tiles; setup downloads the missing ones.
 
 How long each step takes on the developer's Linux laptop (8 threads), measured 8 November 2026 ([setup.md](docs/setup.md)
 §7); the Install's times with the tile cache are inferred until measured:
@@ -66,7 +67,7 @@ How long each step takes on the developer's Linux laptop (8 threads), measured 8
 |---|---|
 | the first build of the extension (inside `./modern-iaf-setup`) | 6.5 min |
 | Godot's first import | 12 s |
-| the wizard's Install, the first time | about 17 min: the downloads about 14 min (at 14 MB/s), the building about 3 min (inferred) |
+| the wizard's Install, the first time | about 1 h 42 min, most of it the downloads ([setup.md](docs/setup.md) §4) |
 | the wizard's Install again | a few minutes, no download (inferred) |
 | a later `./start-modern-iaf` (build up to date) | seconds |
 

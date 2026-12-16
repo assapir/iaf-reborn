@@ -44,7 +44,7 @@ lights and the lit labels at night); the panel's night art is not used.
 - **Hide pilot's body (2026-11-17):** Alt + H hides the pilot's body while held, Alt + G hides or shows it for the
   flight (records 192 / 193 of `data/keys.json`, command 205; the Keys screen's Views group); the body is shown at
   every flight's start. The body never takes the mouse (§5.3).
-- **Lean (2026-11-15; one hold control since 2026-11-18, approved):** hold Shift + Left / Right to lean the head 6 cm
+- **Lean (2026-11-15; one hold control, approved 2026-11-18):** hold Shift + Left / Right to lean the head 6 cm
   left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift +
   = / Shift + -) 10 cm up / 15 cm down;
   the head eases there in about 0.2 s and back to the seat on the release (records 126–131 of `data/keys.json`,
@@ -61,8 +61,7 @@ lights and the lit labels at night); the panel's night art is not used.
   (the user: "Why need lean in arrows and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`,
   `_mfd_view_shot.gd`.
 - **Full MFD view (2026-11-18, approved):** Shift + , shows the left MFD close up, Shift + . the right one (the caps
-  marked < and >: left and right; records 198 / 199, command 207; on Shift + N / M for some hours, where Shift + N
-  is the night-vision goggles' key, `terrain_view.gd` `_own_key`); in the F-35I either key shows the panoramic
+  marked < and >: left and right; records 198 / 199, command 207, `terrain_view.gd` `_own_key`); in the F-35I either key shows the panoramic
   display. The eye goes 40 cm out on the display's normal
   and the view narrows until the display with its push buttons fills nine tenths of the screen's height (the F-35I's:
   of its width), in a quarter of a second; every button is clicked with the mouse there. The same key or Esc goes
@@ -83,7 +82,7 @@ lights and the lit labels at night); the panel's night art is not used.
 - **Free look:** the hat and the mouse turn the head, down to 60° (the panel and consoles) and at most 155° to each
   side: as far as a strapped pilot's neck, eyes and torso twist reach (the user, 2026-12-03: "why I can do 360
   with my head via the mouse?"; `Settings.head_yaw_max()`, docs/views.md §4.4). The padlock stops there too.
-- **The F-key and Numpad snap views** (F2 back, Numpad 1–9, Alt + 1–9 in the laptop map of front-end.md §9.1; docs/views.md §2) are head poses: the head turns to the
+- **The F-key and Numpad snap views** (Numpad 1–9, Alt + 1–9 in the laptop map of front-end.md §9.1; docs/views.md §4.2) are head poses: the head turns to the
   snap's yaw and pitch while the key is held, and the 3D cockpit turns with it. No 2D panel pans.
 
 ## 3. The profile
@@ -189,10 +188,8 @@ display's strip, scale 142 / 132 (an MFD page across its portal), pages TSD, rad
 (`cockpit.gd` `_create_mfds`).
 
 ## 5. The HUD and display fonts
-`Settings.hud_font_path(name)` gives the file of every HUD and display raster font (`hud`, `mfd`, `key`), and
-`Settings.display_font(style)` the real display formats' text font (`mono`: the F-16's MFD formats and the 3D
-cockpit's small screens; `narrow`: the F-35I's panoramic and standby displays; `hud`: the Real HUD's texts; `ui`: the
-sim's own screens). The original game returns its converted `.fnt` and the installed system fonts.
+`Settings.hud_font_path(name)` and `Settings.display_font(style)` pick the fonts (shared code:
+[docs/cockpit.md](../../docs/cockpit.md) "The HUD and display fonts"); the sim adds the style `ui`, its own screens.
 
 The sim's fonts (the user's decision, 2026-11-03):
 - **UI text: Heebo** (Oded Ezer, SIL Open Font License 1.1[^heebo]), version 3.100, the variable font
@@ -336,7 +333,7 @@ switches as FlightGear models them.
   joystick button for a cockpit switch clicks too (sound.md §1.11).
   `modern-iaf/tests/test_one_click.gd`: ICP digits through the pointer (one digit, one sound each), a toggle, MAIN
   PWR, the INS knob, the Ctrl + B key.
-- **The AVIONIC POWER switches** (2026-11-11, from the user's Mac; each its own system since 2026-11-13, "One by one"
+- **The AVIONIC POWER switches** (2026-11-11, from the user's Mac; each its own system, "One by one"
   below): each is its own `toggle` in `f16_controls.json`. A click flips that switch alone, with its click
   (`SFX_BUTTON`), and sends its own command, `[219, 1, i]` on and `[219, -1, i]` off (i: MMC 0, ST STA 1, MFD 2,
   UFC 3). Once all four are on the avionics step is done. A switch refused (before the generators) goes back off.
@@ -360,13 +357,13 @@ switches as FlightGear models them.
 | 6 | canopy switch and lock lever (`CANOPY_SWITCH`, `CANOPY_SPIDER`; §5.6) | left side wall under the canopy sill, ahead of the throttle[^milavia-canopy] | the lever `[215, ±1, 0]`; the switch runs the canopy while held | Ctrl+K (the whole sequence) | the switch 22° up (OPEN) / down (CLOSE); the lever 105° up |
 | take-off, landing | landing gear handle (`GEAR_LEVER`) | left auxiliary console (FlightGear's `LeftAuxConsole` `gear_lever`) | `[14, 0, 0]` | G | the handle's own animation (`controls/gear/gear-down`) |
 | (sensors) | FCR, RDR ALT switches (`FCR`, `RDR_ALT`) | SNSR PWR panel, right console[^fg-right] | `[219, ±1, 4]`, `[219, -1 / 2 / 1, 5]`; Ctrl+A turns both on with the avionics | Ctrl+A (on only) | ON (1) / OFF (0); RDR ALT ON (2) / STBY (1) / OFF (0) |
-| (pods) | LEFT HDPT, RIGHT HDPT switches (`l-hdpt-switch`, `r-hdpt-switch`; since 2026-11-17) | SNSR PWR panel, right console[^fg-right] | `[219, ±1, 6]`, `[219, ±1, 7]`: the chin stations' power, RIGHT HDPT the targeting pod's ([weapons.md](weapons.md) §7.2); Ctrl+A turns both on with the avionics | Ctrl+A (on only) | ON (1) / OFF (0) |
+| (pods) | LEFT HDPT, RIGHT HDPT switches (`l-hdpt-switch`, `r-hdpt-switch`) | SNSR PWR panel, right console[^fg-right] | `[219, ±1, 6]`, `[219, ±1, 7]`: the chin stations' power, RIGHT HDPT the targeting pod's ([weapons.md](weapons.md) §7.2); Ctrl+A turns both on with the avionics | Ctrl+A (on only) | ON (1) / OFF (0) |
 
 - **The throttle by the mouse** (2026-11-13 to 2026-11-15, dropped at the user's word: "shouldn't be able to move
   the throttle or stick from the mouse"): a click and the wheel stepped it 5 %, a drag moved it, a drag down from idle
   went over the detent to OFF. The throttle now moves by its keys and the lever only; OFF is Throttle OFF (Shift + 1).
 
-- **The canopy** closes with its switch and locks with its yellow lever on both F-16s (§5.6, since 2026-11-18); its
+- **The canopy** closes with its switch and locks with its yellow lever on both F-16s (§5.6); its
   key, Ctrl+K (key record 124), does the whole sequence. The Start engine command over an open canopy runs the same
   sequence: the canopy comes down, then the lever locks it (the flight model's lever is never down over an open
   canopy). **Tried and dropped (2026-11-11 to 2026-11-18):** a canopy
@@ -375,7 +372,7 @@ switches as FlightGear models them.
   step's control (`f16_controls.json` `CANOPY_HANDLE`, a `box` row with `grip`). Its place and shape were inferred
   from a forum's line[^dcs-canopy]; the user on 2026-11-18: "remove the f16 cockpit handle. It isn't right for sure".
   The rod, its click area, the `box` rows' code and the briefing's two canopy pictures went with it.
-- **The INS knob** (since 2026-11-15, the user: "Ins prod can't move to all places") turns through FlightGear's six
+- **The INS knob** (the user, 2026-11-15: "Ins prod can't move to all places") turns through FlightGear's six
   positions, 0–5 (its knob animation's range; its HUD shows ALIGN at 2 and 4, NAV at 3)[^fg-right]: OFF, STOR HDG,
   NORM, NAV, IN FLT ALIGN, ATT. The names of 1, 4 and 5 are inferred from the real knob's order (FlightGear names
   only 2 and 3; the real knob's CNTL position has no place in its six). The wheel up and a drag up turn it a position
@@ -458,7 +455,7 @@ on (`iaf-tools` `training.rs`).
   position, round from the last to the first; a drag a position either way. The commands 210, 211 and 219 take p1 2
   for the in-between position (`sim_flight.gd` `IN_BETWEEN`); the keys still go OFF / on. The recording's checklist
   event carries the switch's `position` when it changes. Each switch is one value in the flight model (`start.rs`
-  `MainPwr`, `Jfs`, and RDR ALT's `Sys::Stby` beside its time on; since 2026-11-25, the state machines audit's #10), so
+  `MainPwr`, `Jfs`, and RDR ALT's `Sys::Stby` beside its time on; the state machines audit's #10), so
   no switch can stand at two positions, such as BATT with MAIN PWR off.
 
 #### One by one (2026-11-13, the switches audit's M2b)
@@ -561,7 +558,7 @@ The PARKING BRAKE switch is the flight model's (§5.7). The rest move and keep t
 them: JETTISON's ALL / EXT / SEL, LAND/TAXI LIGHTS, HOOK, the VIDEO BRT and CONT rockers, the MFD NIGHT / DAY knob, the three radio knobs, the standby
 display's knob, ALIGN and BRT, PEDAL ADJ, AUTO RECOVERY, the BYPASS / NORM / ZEROIZE knob, FCS/ENG RESET, VS BIT, the
 throttle's friction and THROTTLE ACTIVE, ICC1, ICC2, CABIN PRESSURE, IPP EMER OFF (guarded), STICK ACTIVE, DEFOG, the
-seat's firing handle (pulled while held; since 2026-11-25 it ejects as the key does, §5.12), SAFE /
+seat's firing handle (pulled while held; it ejects as the key does, §5.12), SAFE /
 ARM / MOH and height switch, the canopy's MDC handle, ENG FIRE. The rudder trim switch is drawn but takes no mouse
 (trim stays the keys'). Places and labels whose confidence is low in the research are inferred
 ([../../docs/f35i.md](../../docs/f35i.md) §4.2).
@@ -948,7 +945,7 @@ Test: `modern-iaf/tests/test_canopy_spider.gd` (both F-16s by the mouse and the 
 
 ### 5.7 The fuel and brake switches (2026-11-18)
 
-Four switches of the F-16s' 3D cockpit that only moved now work. Their state is the flight model's (`crates/iaf-flight`
+These four switches of the F-16s' 3D cockpit work. Their state is the flight model's (`crates/iaf-flight`
 `sixdof/flight.rs` `SixDof::set_switch` / `switch`; the tanks in `sixdof/fuel.rs`); a click and a key both send command 270 (p1 the
 switch, p2 its position, -1 the next one round; `terrain_view.gd`), and each frame the switch shows the flight model's
 state (`cockpit3d_controls.gd` `FUEL_SWITCHES`).
@@ -1027,7 +1024,7 @@ was reversed.
 ### 5.9 The controls that moved only (2026-11-19)
 
 The user, 18 November 2026: "How much of our controls actually controls?" and "Prefer finishing things before moving
-to new things". The status data (`f16_status.json`) listed 47 F-16 controls that moved and did nothing. These now work
+to new things". The status data (`f16_status.json`) listed 47 F-16 controls that moved and did nothing. These work
 the system the sim has behind them; each is a click on the 3D control (no new keys). `cockpit3d.gd` `_systems` reads
 the switches each frame; F-ACK and ALT GEAR are table rows with a `system` (`f16_controls.json`).
 
@@ -1060,7 +1057,7 @@ the HUD's TEST switch (ON the first of four test patterns, STEP the others, OFF 
 picture of the patterns is public, so none is drawn) and GPS power (the GPS corrects the INS's errors[^fm-gps]; the
 sim's INS has none, and the GPS bombs take their own fix). The RF switch works: QUIET keeps the TFR in LPI, SILENT
 stops it ([weapons.md](weapons.md) TFR). The autopilot's PITCH and ROLL
-switches work since 2026-11-19 (§5.10).
+switches work (§5.10).
 
 Test: `modern-iaf/tests/test_move_only_wired.gd` (the Barak on the ground: OXY QTY, the EPU at ON, GND JETT, VOICE
 MESSAGE, COMM 1, INTERCOM and ILS at OFF, F-ACK and recall, the horn's loop, ALT REL's release, the threat display's
@@ -1134,7 +1131,7 @@ Test: `modern-iaf/tests/test_radar_cold.gd` `_hud_panel` (a click on each moves 
 ### 5.12 The controls and lamps that moved only, round two (2026-11-25)
 
 The user, 18 November 2026: "How much of our controls actually controls?" and "Prefer finishing things before moving
-to new things". The controls and lamps below had a system in the sim behind them and now work it. Each is a click on
+to new things". The controls and lamps below had a system in the sim behind them and work it. Each is a click on
 the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with a `system`
 (`cockpit3d_controls.gd` `_system_put` / `_system_state`), the F-16's lamps `iaf-avionics` `cockpit3d.rs`.
 
@@ -1152,7 +1149,7 @@ the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with 
 | F-35I | the guards of ALT GEAR, ENGINE and IPP EMER OFF | status works: a guard's real job is to gate its switch |
 | F-16 | ANTI SKID caution | lit with the brakes failed (damage 5, BRAKES FAIL): "a malfunction affecting braking performance"[^fm-antiskid] |
 | F-16 | STBY GAINS (the FLCS panel's four lights) | lit with the air data failed (damage 11): the FLCS on its standby gains, the fault list's STBY GAIN, "dual air data failure"[^fm-stbygain] |
-| F-16 | AR RDY | lit with AIR REFUEL at OPEN and hydraulic system B up: "the AR slipway door is open and the system is ready"[^fm-arrdy] (the door's hydraulics inferred); out while the tanker's boom is latched and while DISC is lit (since 2026-11-25) |
+| F-16 | AR RDY | lit with AIR REFUEL at OPEN and hydraulic system B up: "the AR slipway door is open and the system is ready"[^fm-arrdy] (the door's hydraulics inferred); out while the tanker's boom is latched and while DISC is lit |
 | F-16 | AR/NWS | lit on the ground (the nose wheel steering) and while the tanker's boom is latched in the receptacle (2026-11-25; [research/air-refuelling.md](research/air-refuelling.md) §5) |
 | F-16 | AR DISC | lit for 3 s after the boom's disconnect, then RDY again (2026-11-25; research/air-refuelling.md §5) |
 | F-16 | AIR REFUEL switch | a row with a `system` (`air_refuel`): OPEN opens the door (`terrain_view.gd` `refuel_door`, command 296 on Shift + F1), and the external tanks hold their fuel while it is open (the 6-DoF's `Tanks::ext_hold`) |

@@ -703,9 +703,7 @@ Where our port differs from the original. Everything else follows §15 (status i
       `roll_trim_holds_the_heavy_wing`). The trim works with or without this switch.
     * A model without stations (A-4, transports: no attach points) gets no moment. A change of the moment is an event
       (an aero update, like a stick move; `set_stores_moment`), so a release rolls the jet, or stops its roll, at once:
-      the roll stops at the jet's StopAccel, as when the stick is let go, and the bank then holds. Without it the jet
-      kept rolling on the old moment until the next 1 Hz update (seen in the game: a full second more roll; probe
-      `tests/godot/_drop_balance_probe.gd`). That aero update also takes the release's new weight and drag at once.
+      the roll stops at the jet's StopAccel, as when the stick is let go, and the bank then holds. That aero update also takes the release's new weight and drag at once.
       The player's roll trim stays where it was: once the load is even, the pilot takes the trim back off (the info
       line shows "TRIM L/R n%" while it is off centre).
     * The AI jets get no moment: the AI's stores send their weight and drag only (`combat.gd` `_push_stores`).
@@ -774,7 +772,7 @@ Where our port differs from the original. Everything else follows §15 (status i
   * `--at` / free flight: always airborne (debug starts).
   * Terrain type flags: `terrain.gd` `surface_at` (terraintype.dat) passes the player's flags (`set_ground_surface`,
     `Aircraft::ground_flags`). They drive the water and rough-ground crashes, the `S+0x2c8` surface states (§15.6.2),
-    EndWorld.wav with its console line and the "Tornado" (§15.5a). The AI jets get no flags (no surface rules, as before). The OutRunway
+    EndWorld.wav with its console line and the "Tornado" (§15.5a). The AI jets get no flags (no surface rules). The OutRunway
     force-feedback effect is not ported. The slope for the landing check comes from `height_at` samples ±3 m.
   * Force feedback: none. Touchdown / belly sounds: docs/sound.md.
   * Crash: the jet explodes, the flight model freezes and the mission runtime runs the player's death (destroy event,
@@ -918,9 +916,9 @@ The player picks one data set before the flight: Preferences "Flight data" (Orig
 launch option.
 * **Original**: the 1998 numbers as shipped. These are the v1.1 files (`bdgen.dat`, `<n>gen.skp`, XOR-encoded) when
   the patch output is present, else v1.0's (`iaf_flight::read_md`; v1.1 changes: docs/real-aircraft.md §1).
-* **Real**: one table row per flyable jet (F-16, F-15, F-4 / Kurnass 2000, Kfir, Lavi, Mirage, F-35I) with public
-  real-world values; a field left out keeps the original value. The F-35I has no original data and always flies its
-  Real row. Per jet:
+* **Real**: one table row per flyable jet (F-16, F-16I, F-15, F-4 / Kurnass 2000, Kfir, Lavi, Mirage, F-35I) with public
+  real-world values; a field left out keeps the original value. The F-35I and the F-16I have no original data and always fly
+  their Real row. Per jet:
   * weights, fuel;
   * thrust (SL static full AB, military ratio via `Params::dry_thrust`);
   * fuel flow at AB and military (`Params::dry_fuel_frac`);
@@ -929,8 +927,8 @@ launch option.
   * pedal nose-wheel steering (angle, wheelbase);
   * a fit of CD0 / transonic wave drag (ΔCD Mach 0.9–1.2) / 20 km thrust to the published max speeds.
 
-  Values, sources and the original-vs-real verdicts: docs/real-aircraft.md. The F-16 row is the earlier F-16 set
-  unchanged (empty 19,000 lb, thrust ×1.5, stall floor 118 kt, fuel 16.5 lb/s, wave drag 0.02, NWS ±32°); its roll
+  Values, sources and the original-vs-real verdicts: docs/real-aircraft.md. The F-16 row: empty 19,100 lb,
+  28,995.6 lbf full AB (the original's 19,330.4 × 1.5), stall floor 118 kt, fuel 16.5 lb/s, wave drag 0.02, NWS ±32°; its roll
   is the F-16's sourced 240 deg/s at 688 deg/s² (docs/real-aircraft.md §8.2).
 * The AI types have rows too, one per type (the shared sections are split): docs/real-aircraft.md §9.
 
@@ -2032,8 +2030,8 @@ mirror with gmin. F-16: `14 − 6.5617e-4·alt` (9 g at 7620 m, 0 at 21336 m), `
 The effective stall speed is the g0 speed of the **next** level up (F-16 sea level: 52.1 kt, not the level's own
 46 kt). UNCERTAIN: float32/x87 rounding (the check used doubles).
 
-### 15.10 Mismatches of an earlier port
-An audit of an earlier port found the 17 items of §15.11 (most important first). Each is ported as the original.
+### 15.10 Port rules and open questions
+The 17 items of §15.11 (most important first) are each ported as the original.
 Where the original looks wrong, a Better physics option adds the fix (**BP**, §10); the default stays the original.
 The 1 g hold has no item (§10 `flight_path_hold`).
 
@@ -2041,7 +2039,7 @@ Items still UNCERTAIN: the Euler convention of `46d056` and the Rodrigues order 
 are 100/140, the Tornado timing, the terrain flag meanings, modes c74/c78, the mover that supplies the start velocity,
 `4020a0`'s return value and the reader of `veh+0xc3c`.
 
-### 15.11 Ported (status of the §15.10 items)
+### 15.11 Port status, item by item
 **done** = ported as the original; **BP** = the opt-in fix behind its `Aircraft::better` switch (§10). Tests: Rust unit
 tests in `aircraft.rs` / `envelope.rs`; headless Godot test `tests/godot/test_crash.gd`.
 
@@ -2067,25 +2065,9 @@ tests in `aircraft.rs` / `envelope.rs`; headless Godot test `tests/godot/test_cr
 | — | Other BP items (§10): the nose-wheel ×4 lift quirk off (§14.5) and ground effect (test `better_physics_minor_fixes`); ground idle, brake pitch, unbalanced stores, wind, engine spool (tests in §10) | done |
 
 ## 16. v1.0 → v1.1 (what the patch changed in the flight model)
-The official v1.1 patch changed the flight model in the ways below. Each change comes from docs/v1.1.md, was verified
-against the v1.1 decompile / disassembly, and is ported. The port's logic is v1.1 only; v1.0 data still works (last
-column):
-
-| change | where (v1.1, v1.0) | § | with v1.0 data |
-|---|---|---|---|
-| β: second-order channel (α law) with RudderK / RudderBeta / RudderStartAccel / RudderStopAccel, threshold 375 → 400 m/s, no ±MaxBeta clamp, no HUD β ramp, ground step with stored gains, 5 Hz also in the spin | `5aa700` (`5a78f0`), `5a70f0`, `5a4230`, `5b1f30`, `5a4d40`, loader `5b2940` | §1, §15.2.6 | the exe defaults 5 / 0 / 0.5 / 0.5 (what v1.1 does with a v1.0 `bd.ibx`) |
-| params stride 0x17c → 0x18c; derived `P+0x16c..0x178` → `0x17c..0x188` | `5b2940`, `5b4470` | §1 | — |
-| roll about the saved body nose instead of the velocity | `5b9530` (`5b4840`) | §6, §15.3 | same |
-| spin recovery slope π/(1.8·MaxBeta) → π/(2.2·MaxBeta); axes re-based in the stay branch; `veh+0xc3c` | `5aab90` (`5a7d50`), `0x611cf0` | §15.5 | same |
-| ground roll: rolling drag ×0.7 → ×0.8 above 1 m/s, AI wheel brake ×2 → ×4 | `5bac40` (`5b7a20`), `0x612480`, `0x612474` | §7, §14.2 | the v1.0 WheelsBrakeDragIndex / SpeedBrakesDragIndex / Lavi values apply |
-| a throttle change cancels a pending AB request (a new AB request re-times it) | `59f7d0` (`59cb60`) | §8, §15.8 | same |
-| landed flag re-armed at lift-off (the handler fires on every landing) | `5bb9f0` (`5b87d0`; `441000` inlined) | §15.6.2 | same |
-| airbrakes ×2, taxi brakes, Lavi drag / thrust | data only (`bdgen.dat`) | — | v1.0 values |
-
-Changed only in layout or code generation, so the behaviour is the same: lift `5b4470` (the offsets above), drag / thrust / atmosphere, getters `5a9280`,
-landing check `5bb7d0`, the start state (MaxWeight·g, RPM 70 %, α = 0), the over-G logic. All our better-physics
-options are still needed (docs/v1.1.md "Our fixes made redundant"): `spin_fixes` keeps all its items, and the v1.1 slope
-and spin β apply underneath in both modes (§10).
+All v1.1 flight-model changes are ported; the port's logic is v1.1 only. The list, the addresses and the behaviour
+with v1.0 data: [v1.1.md](v1.1.md) F1–F5 and "v1.0 data compatibility". `spin_fixes` keeps all its items, and the
+v1.1 slope and spin β apply underneath in both modes (§10).
 
 [^mccormick]: B. W. McCormick, *Aerodynamics, Aeronautics, and Flight Mechanics*, Wiley, 1979 (2nd ed. 1995),
     ground effect on the induced drag.

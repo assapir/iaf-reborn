@@ -26,7 +26,8 @@ ranked order: [graphics-research.md](graphics-research.md).
 - **Modern IAF** (decided 2026-11-02): the independent sim, its plan and decisions: ../modern-iaf/docs/plan.md
 - **Iran theatre** (wishlist, user 2026-10-20): a second map east of the original's, for modern long-range strikes.
   The 1998 world is one fixed theatre (Israel and its neighbours); Iran is far outside it, so this means new terrain,
-  imagery, bases and units (large).
+  imagery, bases and units (large). Modern IAF has it (`iaf-sim terrain-iran`, ../modern-iaf/docs/terrain.md §18); for
+  the 1998 game: wishlist.
 - **Fighting in Gaza** (wishlist, user 2026-10-20): missions over Gaza, which lies inside the theatre. The Mission
   Creator (original first, then a freer editor) is the way in.
 - **More airbases, pick your base** (wishlist, user 2026-10-20; post everything). The game has ten bases (Israel:
@@ -67,7 +68,8 @@ ranked order: [graphics-research.md](graphics-research.md).
 - **Four-ship flights** (wishlist, user 2026-10-22): a real flight of four (Extras). The original's flight is a pair:
   two member slots in the mission file (formats/mis.md) and a leader / wingman formation in the AI (ai.md §7.2); its
   4-ships are two pairs on one route. Ours would add slots 3 and 4 holding finger-four on the leader, the radio's
-  commands to the whole flight, #4 taking over a lost #3, and the mission editor's flights of up to 4 jets.
+  commands to the whole flight, #4 taking over a lost #3, and the mission editor's flights of up to 4 jets. Modern IAF
+  has it (`crates/iaf-ai` `flight.rs`, ../modern-iaf/docs/ai-plan.md); for the 1998 game: wishlist.
 - **Real weather and atmosphere by date** (wishlist, user 2026-10-29: "real weather/atmosphere based on date").
   Not yet defined: e.g. the sky, sun, haze, clouds, rain and wind, and the air's temperature and density, set from
   the mission's date, either as that season's typical climate or as the recorded weather of that day. Today the
@@ -99,9 +101,8 @@ ranked order: [graphics-research.md](graphics-research.md).
   together with the high-detail model of that jet, the F-16 first.
   - **F-16: built** (2026-10-30, Extras "Cockpit": 3D; cockpit.md "3D cockpit"): the FlightGear F-16's front
     cockpit for the Barak (Block 40 panels) and the Sufa (Block 50), live MFDs, the HUD masked to the combiner,
-    FlightGear's needles driven, the view at its true size. Next: the lamps and the remaining gauges, the F-35I's
-    cockpit on the same switch, the clickable switches, head tracking (opentrack), the Sufa's own parts as photos
-    turn up, the rear seat.
+    FlightGear's needles driven, the view at its true size, the lamps, gauges and clickable controls. F-35I: built
+    (f35i.md §4.5). Next: head tracking (opentrack), the Sufa's own parts as photos turn up, the rear seat.
   - Licence rule: the repo is GPL-3.0-or-later, so a model can ship only under GPL-2.0-**or-later** or a compatible
     licence. Check each file's copyright first.
   - Open references:
@@ -277,7 +278,7 @@ live play while recording at 4K. Two ways:
 Analysed in packs.md. Left: the CD's Hebrew briefing 112 is v1.0 text (v1.1 changed its objective), unused unless
 that sentence is corrected.
 
-## Faster mission start: pre-baked terrain, shader warm-up — measured, skipped (2026-10-20)
+## Faster mission start: pre-baked terrain, shader warm-up — measured 2026-10-20, skipped then; built later in other forms
 Two ideas to shorten a mission start, both measured on 2026-10-20 (Intel Iris Xe, 8 cores, Vulkan) and skipped by
 user decision: each saves about half a second of an 8.6–9.1 s start.
 - **Pre-baked terrain tiles:** setup would store each colour tile already mipmapped and BC1-compressed, so

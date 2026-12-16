@@ -54,7 +54,7 @@ and each step uses every core inside.
 | `airbases` | theatre | `assets/converted/terrain/airbases.json`, `airbases/` |
 | `launcher` | icon | the desktop launcher (`tools/install-launcher.sh`) |
 | `extras` | the install | `assets/converted/extras/cockpit`: Modern IAF's TSD map and ground-map picture compiled into the 1998 frame (the picture's terrain from the install's `isr.bmp`), its RWR symbols and ADI ball, for the Extras options (docs/deviations.md §2: Briefing map Modern, MFDs (F-16) Real); no stamp, it runs each time (about a second) |
-| `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (≈ 250 MB download; docs/rendering.md §1.4, §9) |
+| `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (about 310 MB download; docs/rendering.md §1.4, §9) |
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am, with its front view `f15i_arm.png`, which `arm` composes (docs/aircraft-models.md §6, §6.7) |
 | `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/converted/imagery` |
 | `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
@@ -124,10 +124,8 @@ Running setup again is how you add or redo things. The last run's inputs are kep
 fills its pages from them; the CLI uses them when no ISO is given, plus the options given). Add an extra, for example
 `--imagery sentinel2`, and only its steps and the steps that wait for them run.
 
-On each start the game itself looks for steps whose stamps no longer hold (a new version changed their code, or
-added a step) and offers to run them: a dialog with Update / Later, the size of any new download first; Update runs
-those steps in the wizard with its progress and goes on to the menu ([release.md](release.md) §7.2). Extras →
-"Updates on start" chooses Ask (the dialog), Always download (the steps run without asking) or Never.
+On each start the game offers to run the steps whose stamps no longer hold (Extras → "Updates on start"):
+[release.md](release.md) §7.2.
 
 ### A step's sources
 
@@ -179,7 +177,7 @@ scenery then tries only the failed files once more.
 ## Uninstall
 
 The CD launcher's UNINSTALL button (Extras → CD launcher, docs/front-end.md §18.1) asks first, then removes what the
-setup wrote under `assets/` (`iaf_setup::OUTPUTS`): `install`, `v1.0`, `v1.1`, `patch`, `converted`,
+setup wrote under `assets/` (`iaf_setup::OUTPUTS`): `install`, `v1.0`, `v1.1`, `patch`, `converted` (Modern IAF's compiled data in `converted/modern-iaf` and `converted/own` included),
 `packs-none`, `hebrew-cd`, `hebrew-cd-pick`, the stamps and `setup.json`. The imported packs (`packs`), the imagery
 downloads (`source/imagery`), the scenery's, the roads' and the F-15's sources (`source/scenery`, `source/roads`, `source/f15`; `iaf_setup::KEPT`) and the ambientCG zips and textures
 (`source/ambientcg`, `thirdparty`) stay unless the box "Also remove the imported Hebrew packs and the

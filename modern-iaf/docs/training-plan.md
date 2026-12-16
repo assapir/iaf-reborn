@@ -1,7 +1,7 @@
 # Modern IAF: the training course plan
 
 This is the plan for Modern IAF's training lessons: the course for each jet, what a lesson is, how the instructor
-works, and how a lesson is briefed and graded. The course's data, its grades and its first two screens are built
+works, and how a lesson is briefed and graded. The course's data, its grades and its screens are built
 (§5), and the lessons of all eight phases for the three jets ([training.md](training.md) §16.4, §16.7 to §16.13). The ten earlier training missions are not part of it: the course replaces them in
 the front end (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It replaces them"). The user decided it in a planning talk on 28 November 2026; the 12 and 13 November
 decisions that still stand are marked with their date.
@@ -94,8 +94,7 @@ round it, the tanker's pre-contact and contact positions. The diagrams are our o
 the notebook's Lesson tab beside their steps (the user, 28 Nov 2026).
 
 The map stays as on today's briefing page ([front-end.md](front-end.md) §10): base, runway, area, route and
-steerpoints. The sections replace the page's mission card's content; the layout change is a visible change, so a
-mock-up goes to the Approvals page before it is built.
+steerpoints. The sections replace the page's mission card's content.
 
 The player learns everything in the briefing before the flight (the user, 28 Nov 2026: "You know in advance
 everything you would need to do so you can prepare"). The same steps and limits are on a Lesson tab in the checklist
@@ -116,10 +115,9 @@ notebook ([training.md](training.md) §11) during the flight.
 - **One demonstration.** In the overhead-break lesson (phase 2, lesson 2, §3) the F-16 instructor says "my
   controls", flies one full pattern with the stick and throttle moving, then says "your controls". The F-35I instructor leads the same
   pattern in front of the player. No other lesson has a demonstration.
-- **English voice**, with subtitles in the screen's language (Hebrew or English). The voice is the tower's
-  text-to-speech in its own voice, Kokoro `af_aoede` (12 Nov 2026; the user picked it from three samples on 28 Nov
-  2026). Lesson 2.2's script stands as written (the user, 28 Nov 2026: "A136 is ok, we will fix the voices or add
-  more longer talking when we work on each mission"); each lesson's wording is set when its mission is built.
+- **Voice:** in English Kokoro `af_aoede` (12 Nov 2026; the user picked it from three samples on 28 Nov 2026), in
+  Hebrew BlueTTS's `tamar` ([training.md](training.md) §17.3), with subtitles in the screen's language. Lesson 2.2's script stands as written (the user, 28 Nov 2026: "A136 is ok, we will fix the voices or add
+  more longer talking when we work on each mission").
 - **The calls are data** ([training.md](training.md) §17): per lesson its calls in order, each with the flight state
   it waits for and any number of lines, and any number of calls on one step. A call may explain how to do something
   at any moment of the flight, for as long as the lesson needs (the user, 28 Nov 2026: "O/c ours can have more talk
@@ -333,34 +331,14 @@ user's yes. The route is Hangar → Missions → Training → a phase → the br
   §13.1), the notebook's Lesson tab ([training.md](training.md) §11), and the course's progress in the Pilot screen's
   logbook ([front-end.md](front-end.md) §3).
 
-Each of these is a visible change: a mock-up made from the existing screens' parts goes to the Approvals page before
-it is built. The briefing's diagrams use the look of the sim's existing drawings and the notebook's approved look
+The briefing's diagrams use the look of the sim's existing drawings and the notebook's approved look
 (13 Nov 2026), not a new style.
 
 ## 6. What the lessons need
 
-The course's records and rules are built: the course as data, the grades, the debrief record's grades and faults,
-the logbook and the check ride's emergency pick ([training.md](training.md) §13). The courses need these
-capabilities. A builder checks each against [status.md](status.md) before a phase is built:
-
-- the briefing in the IDF order, with a drawn diagram for every manoeuvre; a Lesson tab in the notebook with the
-  same diagrams;
-- a grade for each item and fault markers on the debrief's track (the record holds both, [training.md](training.md)
-  §13; the debrief page shows them: [front-end.md](front-end.md) §13.1);
-- the instructor's "what's next" calls, paced by the player's actions, and their script;
-- the overhead-break demonstration: the instructor flies the player's jet (built, started by lesson 2.2's "My
-  controls" call: [training.md](training.md) §14);
-- time acceleration on the ground after phase 1;
-- failures that a lesson starts (engine fire, flameout, hydraulics, electrics): built ([training.md](training.md) §15);
-- instrument approaches and cloud (built: lesson 3.3, [training.md](training.md) §16.10); night with the goggles,
-  the DAS night camera, the targeting pod and the tanker;
-- AI wingmen in formation; the flight's commands (built: [training.md](training.md) §16.8);
-- AWACS and ground-control calls (built: the check-in and JUDY on the AWACS page, [training.md](training.md) §16.9);
-- drone targets; aggressor F-16s; simulated shots with kill calls (built: the aggressor, the set-ups and the
-  simulated shots, [../../docs/ai.md](../../docs/ai.md) §26; flown by phase 7's lessons, [training.md](training.md)
-  §16.11);
-- SAM sites at the range (built: [training.md](training.md) §16.13);
-- a tanker (built, with its lights by night and its events in the recording, [training.md](training.md) §16.9).
+The capabilities the courses need are built: the briefing, grades, calls, demonstration, failures, approaches,
+wingmen, AWACS, aggressors, sites and tanker ([training.md](training.md) §13–§17). Not built: time acceleration on
+the ground after phase 1.
 
 ## 7. Without a public source
 

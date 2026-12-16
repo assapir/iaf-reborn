@@ -9,12 +9,7 @@ to add. The recommendation (§5) is in the workflow since 2026-11-09 (§6). The 
 
 ## 1. What the workflow runs today
 
-| job | systems | covers the sim? |
-|---|---|---|
-| lint: `cargo fmt --check`, clippy `-D warnings`, gdformat and gdlint on every tracked `.gd`, `tools/doclint.py`, `tests/test_flight_timeline.py` | Linux | yes: the sim's Rust (`iaf-sim`, `sim_*.rs`), every `.gd` under `modern-iaf/` and `shared/`, and the docs under `modern-iaf/docs/` |
-| rust: `cargo test --workspace --no-fail-fast` | Linux, macOS, Windows | yes: the `sim`, `sim_bases`, `sim_cockpit` tests compile `modern-iaf/data/` into a temporary folder and need no assets |
-| godot: build the extension, install Godot 4.7.2 (and 4.8 in a second Linux job), import and parse-check `iaf-reborn` and `modern-iaf`, `tools/check_uids.sh`, 9 Godot tests without data (`tools/ci_godot_tests.sh`) | Linux (twice), macOS, Windows | yes: `modern-iaf/` is imported and parse-checked; `modern-iaf/tests/test_converted_gate.gd` and `test_setup_wizard.gd` are required |
-| godot-sweep (informational: on main, by hand, nightly, or a push whose message holds `[sweep]`): every `tests/godot/test_*.gd` and `modern-iaf/tests/test_*.gd` | Linux, macOS, Windows | yes: the sim's tests run in `modern-iaf` |
+The workflow, its jobs and its required tests: [docs/ci.md](../../docs/ci.md).
 
 ## 2. Each check without assets
 

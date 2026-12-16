@@ -1,4 +1,4 @@
-# IAF 2026: scenery, roads and city lights
+# Modern IAF: scenery, roads and city lights
 
 **Terms:** OSM = OpenStreetMap; UTM 36N = Universal Transverse Mercator zone 36 north (EPSG:32636, the sim's frame,
 [terrain.md](terrain.md) §2); node = a square of the theatre's tree (a level-1 node is 2,048 m); cell = the scenery
@@ -31,9 +31,9 @@ only the Israel and Palestine extract and the Survey layer's own files (`SCENERY
 
 Every place goes from WGS84 to UTM 36N (`sim_bases::utm36n`, checked against GDAL to 1 cm) through a bilinear grid of
 0.005° (`scenery::Warp`, as the original's georeference), so a building's world X / Y are its UTM easting and northing
-([terrain.md](terrain.md) §2). The original's code takes the frame as a parameter: `scenery::Frame` (`Game`, the
-1998 georeference; `Utm`, the sim's theatre with its `x_shift` / `y_shift`) gives the node rects and the gathering;
-`iaf_avionics::roads::Frame` cuts the road layer's blocks (a level-3 node, 8,192 m) in the theatre's frame and is
+([terrain.md](terrain.md) §2). The original's code takes the frame as a parameter: `iaf_avionics::frame::Frame` (the
+frame a theatre's `meta.json` gives: `GAME` for the 1998 georeference, the theatre's `x_shift` / `y_shift` in the sim),
+re-exported as `scenery::Frame`, gives the node rects and the gathering; as `iaf_avionics::roads::Frame` it cuts the road layer's blocks (a level-3 node, 8,192 m) in the theatre's frame and is
 written into the road manifest's `frame`, which `IafRoads` reads (the 1998 frame without it).
 
 The cell files keep the original's format (`iaf_avionics::scenery`): world metres as f32. At the theatre's northings
@@ -58,12 +58,12 @@ it over a Survey 2 m layer only). The road layer's probe (`ground_roads.gd` `ava
 `Settings.roads_dir()`'s `main.bin`, so the sim turns Roads Detailed on whenever setup made its layer, and off,
 without reading an original path, when it did not. Its cost in the sim: 500 m over Tel Aviv and Beersheba
 (2026-11-12, the probe's "no roads" case, three rounds on a busy machine) within the noise of about 1 ms; open: a
-measurement on a quiet machine. (Until 2026-11-12 the probe asked for the original's `roads/`, so
-the sim never drew its roads; `modern-iaf/tests/test_sim_look.gd` checks it).
+measurement on a quiet machine. (`modern-iaf/tests/test_sim_look.gd` checks that the sim
+draws its roads.)
 
 How a cell is made is the original's (docs/scenery.md §1.2), with these differences:
 
-| | The original game | IAF 2026 |
+| | The original game | Modern IAF |
 |---|---|---|
 | Nodes | the Survey layer's (4,664), then the rest of the theatre's | every level-1 node of the theatre (42,500) in one run |
 | Trees | one per 10 m canopy cell over the Survey layer, 20 m beyond | 10 m in every 32.8 km block that holds a Survey 2 m node, 20 m elsewhere |
@@ -172,7 +172,7 @@ same for every mode benched after it.
 **The scenery's cost by part, and the cuts that keep the picture** (2026-11-11, look batch 1 item 5):
 `modern-iaf/tests/_scenery_probe.gd` holds the jet still 500 m above Tel Aviv's centre (`--at 668000 3550689 530 330 0
 --freeze`) and Beersheba's (`--at 668500 3455500 780 330 0 --freeze`), the cockpit view, the sim's defaults (Scenery
-On, Far towns Light, Shadow reach Far; Roads Original: until 2026-11-12 the sim never drew its road layer), waits until every cell around is
+On, Far towns Light, Shadow reach Far; Roads Original), waits until every cell around is
 built, then measures the flight viewport's GPU time over 120 frames with each part hidden in turn. Six rounds,
 interleaved; the median of rounds 2–6 (their spread 0.1–0.3 ms). Intel Iris Xe, the window 1920 × 994, under the shared
 GPU lock, no other Godot running. The jet stands still, so the cells' building and upload (the CPU's share while
@@ -261,10 +261,8 @@ The cuts, each with the picture kept:
   zoom (35 pixels differ between 1 and 1.5, the frame-rate readout).
 - **Far towns Light ends the trees at 1.2 km** (`TREES_LIGHT`, 2 km before; the sim's profile has Light; the 1998
   game's default, Full, keeps 2 km): about 0.35 ms over Tel Aviv, none over Beersheba (few trees). The one visible
-  change: the trees 1.2–2 km away are gone and the photo under them shows their crowns as its colour. Pictures before
-  and after from the probe's camera: `~/.claude/iaf-2026-pages/towngpu/`; at night with a flash, a landing light and a
-  taxi light on a 26 m wall, before (per pixel), per vertex everywhere and per pixel near the light: `night_*` there.
-  Lit per vertex everywhere, the landing light's pool on the wall and the flash's at its foot were gone (2026-11-25).
+  change: the trees 1.2–2 km away are gone and the photo under them shows their crowns as its colour. At night, with
+  a flash, a landing light and a taxi light on a 26 m wall: lit per vertex everywhere, the landing light's pool on the wall and the flash's at its foot were gone (2026-11-25).
 
 Tried and dropped (2026-11-25), each the same picture: the far trees drawn with three segments round their axis
 beyond 3 pixels (no gain: their cost is not their triangles); the far trees' models indexed (no gain); the buildings'
@@ -310,8 +308,7 @@ the hotels, the palms along the beach and the pan's dikes sit where the photo ha
 pan. Wrong in it: the road is a flat grey band.
 
 **Building colours: Palette** (2026-11-09, the look study's proposal 2; the sim's profile; docs/scenery.md §3.4).
-Before, every building read grey or taupe from a few hundred metres: the walls faded to the roof photo's grey-brown.
-Now each wall keeps its own palette colour, warmed toward cream and lit brighter, and the light flat and gabled roofs
+Each wall keeps its own palette colour, warmed toward cream and lit brighter, and the light flat and gabled roofs
 are lifted out of the photo's grey. Rendered with `tests/godot/_imagery_shot.gd` (`SHOT_LAYERS=sim`, all settings on:
 `SHOT_SET=antialiasing=msaa4_fxaa,shadows=true,terrain_detail=1.0,clouds=volumetric,scenery=detailed` plus
 `building_palette=false` / `true`), 1920 × 1080 scaled to 1200 px, at the look study's poses:
@@ -382,16 +379,12 @@ missing". What the sim draws now:
 - **Wall detail**: ribbon windows that stay bands far away, a dark line at the top 0.5 m of every wall (the parapet),
   the sunward wall lit warm (× 1.06 / 1.0 / 0.9), the wall away from the sun × 0.55, and the lowest 10 m a shade darker
   with less sky light (a street-canyon term; no neighbour lookup).
-- **City ground**: until 2026-11-13 the gold tint of Colour grading Natural left built-up ground grey (the tint's
-  brightness without its colour). The tint is gone ([terrain.md](terrain.md) §15), so
-  the streets keep the photo's own grey with no test of their own.
-- **Roads** (Roads Detailed, docs/rendering.md §1.8): the road mask at 6 m texels over
-  12.3 km instead of 2 m over 4.1 km, every road drawn to 5.5 km (was 1.5 km) as dark asphalt (sRGB 70 / 70 / 72),
-  2.5 m wider each side (the carriageway with its kerb lane, as the photo shows the street), and the fade where the 2 m
-  photo already shows the street capped at 30 % (it hid every city street from 500 m).
+- **City ground**: the streets keep the photo's own grey ([terrain.md](terrain.md) §15).
+- **Roads**: Roads Detailed's Modern IAF mask (docs/rendering.md §1.8): wider than the carriageway (with its kerb
+  lane, as the photo shows the street), and the fade where the 2 m photo already shows the street capped (it hid every
+  city street from 500 m).
 
-Measured over Tel Aviv's streets (the pixels the tint changes; mean sRGB): no tint 164 / 153 / 136, before 158 / 140 /
-96, now 163 / 150 / 128; open land keeps the gold (139 / 128 / 101). Iris Xe cost, from the study's rounds over Tel Aviv at 500 m (2026-11-12): the roads to 5.5 km +0.1–0.2 ms, the grey-ground test about +0.3 ms, the buildings' shader within the noise (open: one clean before / after bench). Pictures (1920 × 1080,
+The street tint's measurements over Tel Aviv: [terrain.md](terrain.md) §15.1. Iris Xe cost, from the study's rounds over Tel Aviv at 500 m (2026-11-12): the roads to 5.5 km +0.1–0.2 ms, the grey-ground test about +0.3 ms, the buildings' shader within the noise (open: one clean before / after bench). Pictures (1920 × 1080,
 the Tel Aviv crop 1400 × 700, scaled to 1000 px; Ramon looks toward the base's access road, the base's own roads
 are off the ground layer):
 
@@ -444,17 +437,14 @@ first run of each series was dropped: it ran about 8 ms faster with a cool GPU (
 
 Both fit the Iris Xe budget, so Far is on by default in the sim.
 
-Fixed on 2026-11-08 (the "before" pictures above):
+What the "before" pictures above show, and the rules that replace it:
 
-- **The white patch on the sea off Tel Aviv** (off Herzliya, in fact): the Survey sheets' white no-data in a theatre
-  built before the photo was cut to the coastline ([terrain.md](terrain.md) §12).
-- **The sea's two blues in steps**: two seams. The 2 m photo's lighter sea beyond the coastline's 300 m reach ended at
-  the sheets' straight edges; now the sea is Sentinel-2's from the beach out. And Sentinel-2's sea, whose pixels end
-  in straight blocks offshore, met a darker fill; the fill is now the composite's own open-sea tone
-  ([terrain.md](terrain.md) §3, §12).
-- **The orange speckle near the camera at Ein Bokek**: the shared Terrain close up's colour patches, which turn pale
-  ground orange. Since 2026-11-13 the sim draws the patches as the original game does, a brown mottle there under the
-  colour grading ([terrain.md](terrain.md) §13).
+- **The white patch on the sea off Tel Aviv** (off Herzliya, in fact): the Survey sheets' white no-data; the photo is
+  cut to the coastline ([terrain.md](terrain.md) §12).
+- **The sea's two blues in steps**: the sea is Sentinel-2's from the beach out, and the fill is the composite's own
+  open-sea tone ([terrain.md](terrain.md) §3, §12).
+- **The orange speckle near the camera at Ein Bokek**: the shared Terrain close up's colour patches; the sim draws them
+  as the original game does, a brown mottle under the colour grading ([terrain.md](terrain.md) §13).
 
 ## 8. Checks
 
@@ -480,9 +470,7 @@ Fixed on 2026-11-08 (the "before" pictures above):
   latitude" on main and on the branch alike (§8).
 - **Pictures in the repo**: Ramon from 500 m, Tel Aviv at night, Tel Aviv with Far towns Full and Light, and the
   Graphics → MORE page with the Far towns row.
-- **The open sea's faint line**: fixed in the build (2026-11-11, [terrain.md](terrain.md) §3); a theatre built before
-  shows it until it is built again.
-- **The bases' buildings**: the hangars and shelters are the airbases' models' (item B2's open points).
+- **The bases' own buildings**: [base-furniture.md](base-furniture.md).
 - **Kinds**: the sim makes both buildings and trees; one row turns both on (Settings → Graphics → "Buildings and
   trees", [front-end.md](front-end.md) §4); a choice between them is open.
 

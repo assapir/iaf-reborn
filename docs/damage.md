@@ -501,7 +501,8 @@ world (they do not turn to the camera) and drawn without z-write. Their sprite t
 Our choices:
 - Puffs at a fixed 30 Hz. The original makes one per frame, so its density follows the frame rate.
 - The column follows the VISUAL EFFECTS level.
-- No wind drift, as in the original (Better physics "Wind and turbulence" moves only the flight model).
+- Wind: with Better physics "Wind and turbulence" the smoke, fire and debris puffs drift with the air mass
+  (`GpuFx.wind`); without it they rise in still air, as the original.
 - An event's duration [6] cuts its fireball short, as `FUN_004167b0` frees the event (effect 0x18: 0.8 s).
 - The splash and ring are the original quads with the install's textures. Weapons on water use them too: gun
   rounds and rockets at scale 1, bombs and missiles at scale 3 (docs/weapons.md).

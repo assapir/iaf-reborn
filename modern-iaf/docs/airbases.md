@@ -126,14 +126,14 @@ a 20 × 14 m footprint on the apron. The leader takes the first spot and its win
 
 | base | point | where | first spot: lat, lon, heading |
 |---|---|---|---|
-| Ramon | Sufa shelters | four loop-end shelters of the north-east dispersal, S2, S3, S1, S5 ([base-furniture.md](base-furniture.md) §2), the shortest taxi to 25R (1.4–1.7 km); until 2026-11-19 a row on the narrow pad along the loop taxiway by 07R/25L's western link (OSM apron 1496591869) | S2: 30.7743545, 34.6811917, 138° |
+| Ramon | Sufa shelters | four loop-end shelters of the north-east dispersal, S2, S3, S1, S5 ([base-furniture.md](base-furniture.md) §2), the shortest taxi to 25R (1.4–1.7 km) | S2: 30.7743545, 34.6811917, 138° |
 | Hatzerim | F-15I parking | the western of two sunshade rows by the parallel taxiway (OSM apron 1157437942): down the row's middle from the south end, noses east to the row's eastern lane | 31.2405291, 34.6611625, 105° |
-| Hatzerim | Sufa shelters | S5, S6, S1, S4 by 28L's end (taxi 0.25–0.5 km to 28L); until 2026-11-19 a row in the eastern of the two sunshade rows (OSM apron 1157437936) | S5: 31.2265472, 34.6793885, 172° |
-| Nevatim | F-35I shelters | S8, S7, S9, S6 (taxi about 3.0 km to 26L); until 2026-11-19 a row on the apron north of 08R/26L (OSM apron 1089049618), 337 m from the lineup | S8: 31.2047489, 35.0054906, 192° |
+| Hatzerim | Sufa shelters | S5, S6, S1, S4 by 28L's end (taxi 0.25–0.5 km to 28L) | S5: 31.2265472, 34.6793885, 172° |
+| Nevatim | F-35I shelters | S8, S7, S9, S6 (taxi about 3.0 km to 26L) | S8: 31.2047489, 35.0054906, 192° |
 | Nevatim | tower | the compound midfield between 08L/26R and 08R/26L (2015 photo) | 31.2058009, 35.0125383 |
 | Tel Nof | apron | OSM maps no apron at Tel Nof: a ring round the pale paved pad west of 18/36's middle, out to the end of the taxiway stub from the south-east (Sentinel-2, 10 m: which squadron uses it, or whether it is an apron at all, is open) | 6 points, about 200 × 200 m |
-| Tel Nof | Baz shelters | S5, S8, S6, S7 (taxi 0.5–2.7 km to 33L); until 2026-11-19 a row in that pad | S5: 31.8258363, 34.8330913, 327° |
-| Ramat David | Barak shelters | S52, S50, S53, S48 (taxi 1.1–2.4 km to 27); until 2026-11-19 a row on the base's one OSM apron (1328724315) | S52: 32.6714234, 35.1835853, 160° |
+| Tel Nof | Baz shelters | S5, S8, S6, S7 (taxi 0.5–2.7 km to 33L) | S5: 31.8258363, 34.8330913, 327° |
+| Ramat David | Barak shelters | S52, S50, S53, S48 (taxi 1.1–2.4 km to 27) | S52: 32.6714234, 35.1835853, 160° |
 
 Which squadron uses which apron, row or shelters is open at every base.
 
@@ -151,8 +151,7 @@ every shelter's figures.
 At Hatzerim five of the 14 shelters leave with room to spare: S5, S6, S1 and S4 by 28L's end (taxi 250–525 m) and
 S2 (3.8 km); the taxis from the other nine pass a sunshade row 5–9 m nearer than `room_needed` allows, and S3 has no
 taxiway route. The Sufas take the four by 28L. Open: Hatzerim's F-15I unit (the Ra'am, not yet flyable) stays on its
-sunshade row, for want of three more shelters with room besides S2. Until 2026-11-19 the Sufas stood there too: the sign builder
-put a board on the concrete by 28L and a 28R arrow that fitted two ways (§9). At Ramon the ground power unit, the fuel
+sunshade row, for want of three more shelters with room besides S2. At Ramon the ground power unit, the fuel
 truck and the fire extinguisher stand by the leader's shelter S2; at Hatzerim they stay by the F-15I row.
 
 **Each spot's own taxi route** (2026-11-19). Every spot leaves along its nose to the first taxiway within 60 m (its
@@ -228,7 +227,7 @@ code reads ([data-formats.md](data-formats.md) §12):
     (Annex 14 Table 3-2, code 4 instrument runway), with the one end a jet takes off from there: at a runway's start
     that end (FAA AIM 2-3-8[^aim]; a start reaches from before the declared runway start to 400 m past it,
     `Runway::entry_end`, inferred), partway along the runway the nearer end, the one with more runway ahead
-    (inferred). Until 2026-11-17 a sign partway along named both ends ("25L-07R");
+    (inferred);
   - a direction sign (black on yellow) before each junction on the shortest taxi from a parking spot to a runway
     start, for the jet arriving on that taxi where it has a choice (two or more of the other branches lead on to a
     runway): a board for each runway end whose taxi passes there, its designator and the arrow of the branch that
@@ -253,8 +252,7 @@ code reads ([data-formats.md](data-formats.md) §12):
   taxiway's edge and 8 m or more from a runway's edge (Annex 14 Table 5-5); where the branch is shorter (a short link),
   and always at the end of a parking spot's way out, across the junction facing the jet (inferred: from a shelter the
   pilot sees it ahead through the door, where a board before that junction would stand level with the parked jet,
-  beside its shelter's wall); where all of that is paved (a shelter's door apron), farther out beside the way, up to 36 m more
-  (until 2026-11-19 such a board stood on the concrete). Where a way out meets its lane at the lane's end (a stub, no
+  beside its shelter's wall); where all of that is paved (a shelter's door apron), farther out beside the way, up to 36 m more. Where a way out meets its lane at the lane's end (a stub, no
   choice there; Hatzerim's, Ramat David's and Tel Nof's shelters), the jet's boards for every end stand across that end
   facing it, 12–57 m past the taxiway's edge, ahead of the pilot leaving the shelter (inferred: the next sign on the
   way may stand beside or behind the turn, as Hatzerim's 28L holding sign 17 m past spot 4's turn, 51° right). Where a taxi turns on a runway and another junction lies

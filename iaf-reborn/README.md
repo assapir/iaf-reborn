@@ -14,11 +14,7 @@ The game plays as the original v1.1 by default; every improvement is an opt-in s
 
 ## Layout
 
-- `crates/` – Rust workspace: file-format parsers, extraction / conversion tools, setup, flight model, avionics,
-  Godot extension
-- `iaf-reborn/` – Godot 4.7 or 4.8 project
-- `docs/` – reverse-engineering notes per system; `docs/formats/` – file formats
-- `assets/` – generated from your ISO (git-ignored)
+The repository's folders: [README.md](../README.md#layout).
 
 ## Requirements
 
@@ -126,7 +122,7 @@ Each source comes in two looks: 1998 colours and modern colours.
 |---|---|---|---|---|---|
 | **Sentinel-2** (ESA WorldCover 2021 S2 RGB composite, 10 m) — `sentinel2` | outside Israel | `https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/` (public S3, HTTP range reads through GDAL) | CC BY 4.0 — "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | ≈ 28 GB of range reads (setup prints the estimate and asks first), ≈ 2.6 GB on disk + 8.7 GB pre-compressed (setup step `bc1`), ≈ 1 h 40 min | automatic, resumable (needs `gdal`) |
 | **Survey of Israel 2015 aerial photo, 2 m** — `mapi2015` (all 79 sheets), `mapi2015-bases` (the sheets around the airbases) | Israel, West Bank, Golan (at 2.5 m per pixel) | data.gov.il, one ZIP per 1:50 000 sheet ([tools/imagery/mapi2015_sheets.tsv](../tools/imagery/mapi2015_sheets.tsv)) | data.gov.il open licence — "© Survey of Israel 2015, via data.gov.il" | ≈ 250 MB per sheet: ≈ 20 GB all, ≈ 2 GB bases; ≈ 5.2 GB on disk + 9.3 GB pre-compressed (setup step `bc1`); ≈ 1 h to convert all on 6 threads | manual-assisted: setup downloads with curl and the bot-challenge token Firefox earned on data.gov.il (open one sheet link in Firefox first); without one, it opens the links in your browser and moves the finished ZIPs ([imagery.md §8](../docs/imagery.md)); then converts (needs `gdal`; after adding sheets only what they touch is redone) |
-| _coming:_ **SPOT 5** (CNES SPOT World Heritage, 5 m pan + 10 m colour) | outside Israel (maybe Israel too) | GEODES (`https://geodes-portal.cnes.fr/api/stac/search`), free CNES account | Etalab Open Licence 2.0 — "© CNES, distribution SWH / Airbus DS" | ≈ 20–40 GB | not yet (needs a free CNES account and orthorectification) |
+| _parked:_ **SPOT 5** (CNES SPOT World Heritage, 5 m pan + 10 m colour) | outside Israel (maybe Israel too) | GEODES (`https://geodes-portal.cnes.fr/api/stac/search`), free CNES account | Etalab Open Licence 2.0 — "© CNES, distribution SWH / Airbus DS" | ≈ 20–40 GB | not yet (needs a free CNES account and orthorectification) |
 
 The credits roll on Quit shows the converted layers' credits. Pipeline, folders and running by hand:
 [docs/imagery.md](../docs/imagery.md); the warp to the game frame: [docs/georef.md](../docs/georef.md); every source checked
@@ -172,7 +168,8 @@ the wrong control moves, edit `[devices] joy_axes` in the settings file. Details
 
 - Commands, architecture and conventions: [CLAUDE.md](../CLAUDE.md). Plans: [docs/roadmap.md](../docs/roadmap.md).
 - Tests: `cargo test -q --workspace` (tests that need game data or `python3` skip with a message);
-  `tools/test.sh` (bash) runs those and every headless Godot test `tests/godot/test_*.gd` (Windows:
+  `tools/test.sh` (bash) runs those, every headless Godot test `tests/godot/test_*.gd` and Modern IAF's
+  `modern-iaf/tests/test_*.gd`, then gdparse (Windows:
   [docs/windows.md](../docs/windows.md#tests)). The Godot tests need the
   converted assets, so they run locally. Run scripted tests with `IAF_DEFAULT_SETTINGS=1`: they then never read or
   write your saved preferences.
@@ -181,12 +178,6 @@ the wrong control moves, edit `[devices] joy_axes` in the settings file. Details
 
 ## License and trademarks
 
-The code in this repository is licensed under the GNU General Public License v3.0 or later — see [LICENSE](../LICENSE).
-It contains no data from the original game; you must supply your own copy. Third-party models, pictures and sounds
-in `shared/extra/` keep their own licences; each has its credits beside it (`SOURCES.md`, `CREDITS.md`, `README.md`).
-The CC0 textures from ambientCG (Ground textures, Model detail) are downloaded by setup into the git-ignored `assets/thirdparty/`
+Licence and trademarks: [README.md](../README.md#license-and-trademarks). The CC0 textures from ambientCG (Ground
+textures, Model detail) are downloaded by setup into the git-ignored `assets/thirdparty/`
 ([docs/credits.md](../docs/credits.md)).
-
-"Jane's" and "Jane's IAF" are trademarks of their respective owners. This project is an independent, non-commercial
-re-implementation and is not affiliated with, endorsed by or sponsored by them or by the original publisher
-(Electronic Arts) or developer.

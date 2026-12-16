@@ -102,12 +102,12 @@ around each base is the theatre's rule; they cost one cut of their 20 m overview
 
 The open sea has no Sentinel-2 pixels away from the coast: it takes one colour (`SEA`, RGB 53, 72, 82) at the DEM's
 0 m. That is the composite's own open-sea tone where its pixels end, measured 2026-11-08 at five places off Tel Aviv
-and Ashdod (50–56, 69–76, 81–83). Until then the fill was 30, 52, 78, a darker navy picked by eye, and the composite's
-edge, which runs in straight blocks, showed as steps between two blues. `iaf-sim terrain` repaints the old fill in a
+and Ashdod (50–56, 69–76, 81–83). Tried and dropped (to 2026-11-08): a darker navy fill (30, 52, 78) picked by eye,
+against which the composite's edge, which runs in straight blocks, showed as steps between two blues. `iaf-sim terrain` repaints the old fill in a
 theatre built before (`repaint_sea`, once; the stamp's "sea" holds the colour). The faint line where the composite's pixels end was its 20 m overviews' edge: averaged with the no-data (zero),
 the 32 m nodes' last one or two pixels before the fill came out darker than both the fill and the sea inside (off El
 Arish, 51, 69, 79 against the fill's 53, 72, 82 and the composite's 62, 87, 94; measured 2026-11-11). The 8 m nodes'
-bilinear warp skips the no-data, so their edge keeps the composite's own colour. Since 2026-11-11 the 32 m nodes take
+bilinear warp skips the no-data, so their edge keeps the composite's own colour. The 32 m nodes take
 the fill within two pixels of the no-data (`RIM`). A theatre built before gets the clean edge when it is built again:
 by Setup's terrain redo, or when its Survey sheets, airbase layouts or box change (its 32 m units are marked
 `s2_32m_rim`, so that rebuild makes them again; it reads the composite's tiles, which it reads for the 8 m nodes
@@ -610,9 +610,9 @@ Measured 2026-11-08 at Ein Bokek, 300 m behind the jet over the Dead Sea shore (
 off alone; with the grain off alone it stayed. The deeper colour (c² / luminance) of a pale beige is orange, and the
 2 m photo needs no made-up patches. The original game's picture at the same settings is unchanged, pixel for pixel.
 
-From 2026-11-09 to 2026-11-13 the sim drew the patches in tone only: the global `terrain_patch_hue` 0, so a patch
-was the ground's own colour × 0.7 or × 1.2, never a deeper hue, at 0.4 of the original's strength. Since 2026-11-13
-the sim draws them as the original game does (§15). With the colour grading
+The sim draws the patches as the original game does (§15). Tried and dropped (2026-11-09 to 2026-11-13): the patches
+in tone only (the global `terrain_patch_hue` 0, so a patch was the ground's own colour × 0.7 or × 1.2, never a deeper
+hue, at 0.4 of the original's strength). With the colour grading
 the pale marl no longer sits in the tone mapper's shoulder, so full-strength patches read as a brown mottle at Ein
 Bokek from 300 m (measured 2026-11-09: 32 px luminance spread 16.3 at 1, 15.1 at 0.4).
 

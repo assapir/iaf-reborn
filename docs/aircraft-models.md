@@ -557,7 +557,7 @@ The steps:
 
 ## 4. Open
 
-- The Sufa's other antenna changes and 107 Squadron's real badge (docs/f16i.md §10).
+- The Sufa's other antenna changes and 201 Squadron's real badge (docs/f16i.md §10).
 - The livery's fuselage sides are stretched (FlightGear's UVs project from above and below). The spine's aft sensor
   is not modelled.
 - Where the livery's old roundel was, near the left wing tip, the paint is a smooth blend of the colours round it:

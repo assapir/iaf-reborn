@@ -120,6 +120,7 @@ a short form, not a name the IAF writes.
 - The IAF's own page for ברד חד, אשוח and מחט: not opened (the IAF's site refuses automated access; [pods.md](pods.md)
   footnotes).
 - Whether ברד כבד covers the GBU-38 (§3).
+- docs/real-weapons.md §1.9 gives דלילה, חנית as the Delilah's code name (unverified).
 
 [^hm-litening]: Secondary. Hamichlol, "לייטנינג (פוד)":
     https://www.hamichlol.org.il/%D7%9C%D7%99%D7%99%D7%98%D7%A0%D7%99%D7%A0%D7%92_(%D7%A4%D7%95%D7%93)

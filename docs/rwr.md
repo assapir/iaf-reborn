@@ -123,9 +123,9 @@ The original RWR hears a ground site only once the site locks the jet or launche
 search or acquisition radar that paints the jet, and loses it when terrain masks the jet. With Extras "RWR: Real"
 (`Settings.rwr_search`, off by default) ours does the same:
 - **Who searches:** every hostile unit that is a radar by the HARM sensor's class rule (classes 9–11, or class 8 with
-  "RADAR" in its name: `harm.rs` `radar_class`) and has a SAM / AAA radar type with an RWR glyph (290, 300, 310, 320,
+  "RADAR" in its name: `harm.rs` `radar_class`) and has a SAM, AAA or ship radar type with an RWR glyph (290, 300, 310, 320,
   330, 340, 350, 360, 380, 390), alive (state < 4), within its radar's range (the AI sensor range, `combat.gd`
-  `sensor_nm`: SA-3 / SA-6 10 NM, SA-2 / SA-5 / SA-8 / Hawk 20 NM, the AAA radars 5 NM) and in terrain line of sight of
+  `sensor_nm`: SA-3 / SA-6 10 NM, SA-2 / SA-5 / SA-8 / Hawk 20 NM, the AAA radars (350, 360) 5 NM, the ships' (380, 390) 10 NM) and in terrain line of sight of
   the jet (`radar::line_of_sight`, both ends raised 1.5 m: the sites' own check). A SAM battery's launchers carry the
   same type but are not radars, so one battery shows one symbol.
 - **When:** on the RWR's 2 s refresh (§1).

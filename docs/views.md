@@ -299,7 +299,7 @@ Numpad snap keys turn the orbit: 8 / 2 pitch, 6 / 4 heading. F2 and 1 / 3 / 7 / 
 * **3D cockpit** (ours, Extras "Cockpit": 3D; cockpit.md "3D cockpit"): the cockpit views draw the jet's 3D cockpit
   in the cockpit-view model at the eye, 85° across, looking 12° down, zoomed by + / − to its true size (the screen's size and a 0.6 m
   viewing distance), in Modern IAF also out to 100° (Zoom out, below); free look reaches 60° down (`views.gd` `pitch_min`); hat down and Numpad 2 look 20° down at the
-  panel instead of back (F2 still looks back) (`SNAP_DOWN_3D`, the user's 2026-11-08); the other snap views are unchanged; padlock puts the camera axis on its target (Padlock above); the helmet display's centre is the camera axis, not (320, 220).
+  panel instead of back (in the 1998 game F2 still looks back) (`SNAP_DOWN_3D`, the user's 2026-11-08); the other snap views are unchanged; padlock puts the camera axis on its target (Padlock above); the helmet display's centre is the camera axis, not (320, 220).
 * **Head yaw limit** (Modern IAF; `Settings.head_yaw_max()`, `views.gd` `yaw_max` and `head_yaw`): the head turns at most
   155° each side of the nose. The mouse look, the pan keys and hat, the snap views and the padlock all stop there; more
   input in the same direction holds the head at the stop, and a recentre (double right-click, F1) works as before. A

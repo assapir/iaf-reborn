@@ -298,15 +298,11 @@ A/P 88, ELCT 97, GNRT 106. Redrawn when state+0x558.. flags change.
 
 ### RWR (7) and panel RWR
 (The RWR itself, the positions and the per-cockpit dials: docs/rwr.md.)
-- Symbols centred (66,66), radius 56 (`FUN_00531470`). When state+0x590 (damage flag 14) ≠ 0, it draws "Mal" at
-  (101,3) in place of the symbols.
 - rwrsymb.bmp glyphs 10x10 at src (0,Y,10,Y+10), drawn at pos−5. Threat type → Y: 0x122→0 "2", 300→10 "3",
   0x136→20 "5", 0x140→30 "6", 0x14a→40 "8", 0x154→50 "H", 0x168/0x17c/0x186→60 (AAA, two chevrons;
   EN 4.24), 0x15e→70 "A", then the aircraft glyphs: 150→80 "21", 160→90 "23", 180→100 "29", 170→110 "25", 120/200→120
   "4", 110→130 "15", 100→140 "16", 130/190→150 "C" (Kfir and Mirage), 140→160 "L" (Lavi).
-- Distance clamped to 37060 m → rim; heading-up; entries with +0xe90 blink at 300 ms.
-- Panel RWR (`FUN_00531330`): same drawer at [PANELRWR] Center (805,84) in panel coords, radius 28; background from
-  the panel bitmap.
+- Placement, blink, damage ("Mal") and the panel dials (background from the panel bitmap): docs/rwr.md §4.
 
 ### FLIR (6), TV (5): the EO sensor and its camera
 
@@ -821,6 +817,7 @@ The F-16's MFDs can draw the real jet's head-down formats in place of the 1998 p
 |---|---|---|
 | F-16D Barak | the original pages (§3), unchanged | the real formats in the monochrome green, RGB(0,255,0) |
 | F-16I Sufa (Extras "F-16 version") | the real formats in colour | the real formats in colour |
+| F-16D Barak in Modern IAF | the real formats in colour (Barak 2020; modern-iaf/docs/avionics-plan.md B2) | the same |
 | every other jet | the original pages | the original pages (their real formats come later, real-mfd.md) |
 
 The page an MFD shows stays the game's (§3), so a weapon, the M key and the full-screen MFD set pages as before.
@@ -884,7 +881,7 @@ with a targeting pod, as the original's MENU "FLIR"), WPN (18), SMS (6), HSD (7)
   current (filled) and next two steerpoints, the radar's scan as a wedge, the SAM sites' rings (inferred), the ownship.
   Modern IAF: in a raid's interception zone its ring, red as a preplanned threat's with the jet inside
   (`cockpit.raid_zone`, modern-iaf/docs/campaign-plan.md §16.7).
-  The Sufa only: the map (map.emf) under it, dimmed (darkened 0.62; at the cockpit's night 0.82 on the 2D panel,
+  A colour jet (the Sufa; Modern IAF's Barak): the map (map.emf) under it, dimmed (darkened 0.62; at the cockpit's night 0.82 on the 2D panel,
   0.65 in the 3D cockpit: `mfd.gd` `MAP_NIGHT_2D`, `MAP_NIGHT`), as its colour moving map.
 - SMS: INV with each station's count and store by its OSB (an empty one dashed), the gun in tens and the chaff /
   flare counts; AAM: the weapon, RDY / MAL and the stations holding it (`M` row, the selected boxed); A-G: CCIP or
@@ -902,7 +899,7 @@ with a targeting pod, as the original's MENU "FLIR"), WPN (18), SMS (6), HSD (7)
 - TEST: the damage flags (docs/damage.md §5.2) as fault lines (`ENG FAIL`, `FCR FAIL` …), NO FAULTS without
   (inferred: the MFL's layout is open).
 
-**Colours.** The Barak: one green. The Sufa (inferred from the colour F-16s): the symbols in the MLU M1 tape's
+**Colours.** The 1998 game's Barak: one green. The Sufa (inferred from the colour F-16s): the symbols in the MLU M1 tape's
 colours (table 1-1, figs. 1-17 / 1-18): scales, carets, the horizon and friends green; search returns, the route and
 the HSD's rings white; tracks, the bug and preplanned threats yellow; the ownship and the scan wedge cyan; a threat
 ring red with the jet inside it (a simulator manual). The text and mnemonics are white, the highlight a white

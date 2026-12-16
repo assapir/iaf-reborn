@@ -241,8 +241,7 @@ Original bugs (kept by default):
   record's `empty_lb` (Modern IAF's tanks) counts as stores weight until the tank is jettisoned.
 
 The Physics option **"Stores weight fix"** counts every store, in kg (the updates then stay consistent), and the tank
-fuel in kg (§2.6), on the player's jet and every AI jet with stores (`combat.gd`; the AI's were left in pounds until
-2026-11-25, so Modern IAF's MiG-29A weighed 16,540 kg instead of 15,426 kg).
+fuel in kg (§2.6), on the player's jet and every AI jet with stores (`combat.gd`).
 
 ### 2.6 Fuel tanks (stores whose name contains "LB", type 660)
 - **Start**:
@@ -1086,8 +1085,8 @@ Explosion class 0x19: the falling store's (flash + streamers, no trail). Code: `
   pilot steers it with the camera. With the slew keys released a flying TV weapon's camera locks on the EO centre
   (docs/mfd.md).
   The camera sits inside the weapon's model. The original culls back faces, so the inside never shows (inferred);
-  the detailed stores (Models: Detailed) are double-sided, and the Maverick's seeker dome filled the TV picture
-  (fixed 2026-10-28). Ours puts the flying TV weapon's model on render layer `EoSensor.SELF_LAYER` (20), which the
+  the detailed stores (Models: Detailed) are double-sided and the Maverick's seeker dome would fill the TV picture,
+  so ours puts the flying TV weapon's model on render layer `EoSensor.SELF_LAYER` (20), which the
   EO camera's cull mask leaves out.
 - **Which weapon** (`FUN_00450280` sets mcp+0xc to the store that fires next, `FUN_0053b680`; the launch, store
   event 5 in `FUN_004d6930`, sets its +0x48 = 1, event 6 at its end back to 0): the camera rides the store it was
@@ -1125,11 +1124,10 @@ on the EO self layer; then the camera is back on the jet; the last one launched 
 
 ## 13. The modern weapons (ours)
 
-Eight weapons the 1998 game does not have: the AIM-9X, Python 5, GBU-31, GBU-31(V)3, GBU-32, GBU-38, GBU-39 and SPICE
-1000. They are ours: new records built from public data whatever Weapon data says (values and sources: docs/real-weapons.md §1.6).
-- **The modern jets** always list theirs: the F-16I Sufa (Extras "F-16 version" = Sufa, `Settings.sufa(100)`,
+Eleven records the 1998 game does not have (the table below). They are ours: new records built from public data whatever Weapon data says (values and sources: docs/real-weapons.md §1.6).
+- **The modern jets** always list theirs (the AIM-9X and Python 5 only with Weapon data Real, §13.1): the F-16I Sufa (Extras "F-16 version" = Sufa, `Settings.sufa(100)`,
   docs/f16i.md) all but the SPICE 1000, the F-15I Ra'am (Extras "F-15 version" = Ra'am, docs/f15i.md §3) the Python 5,
-  GBU-31(V)3 and SPICE 1000, the F-35I (docs/f35i.md §3) the AIM-9X, GBU-31, GBU-32 and GBU-39.
+  GBU-31(V)3 and SPICE 1000, the F-35I (docs/f35i.md §3) the AIM-9X, GBU-31, GBU-31(V)3, GBU-32 and GBU-39.
 - **Extras "Weapons"** (`Settings.modern_weapons`): on Original (the default) every other jet's Arming list is the
   original's. On Modern a jet also lists each weapon a public source shows it carrying (docs/real-weapons.md §1.7):
 
@@ -1151,7 +1149,7 @@ Eight weapons the 1998 game does not have: the AIM-9X, Python 5, GBU-31, GBU-31(
   | `AIM-9X` | 570, gen. 4 | AIM-9M | AIM-9 / FlightGear AIM-9X | 1–3, 7–9 | 1–3, 7–9 | 1, 9 (two each) | 1, 9 | 1 |
   | `PYTH-5` | 570, gen. 4 | PYTH-4 (Modern IAF: its own `PYTH-5` record) | Python 4 / ours (aircraft-models.md §5.6) | 1–3, 7–9 | 1–3, 7–9 | – | – | 1 |
   | `GBU-31` | 650 + GPS | MK-84 | MK-84L / FlightGear GBU-31 | 3, 4, 6, 7 | 3, 4, 6, 7 | 2, 5, 8 | 2, 3, 7, 8 | 1 |
-  | `BLU109` (GBU-31(V)3) | 650 + GPS | MK-84 × 250 / 429 | MK-84L / FlightGear GBU-31, slimmer (the BLU-109's 370 mm) | 3, 4, 6, 7 | – | – | – | 1 |
+  | `BLU109` (GBU-31(V)3) | 650 + GPS | MK-84 × 250 / 429 | MK-84L / FlightGear GBU-31, slimmer (the BLU-109's 370 mm) | 3, 4, 6, 7 | – | – | 2, 3, 7, 8 | 1 |
   | `GBU-32` | 650 + GPS | MK-83 | MK-83L / FlightGear GBU-31 at the GBU-32's length | 3, 4, 6, 7 | – | – | 2, 3, 7, 8 | 1 |
   | `GBU-38` | 650 + GPS | MK-82 | MK-82L / FlightGear GBU-54 (the laser JDAM's look) | 3, 4, 6, 7 | 3, 4, 6, 7 | – | – | 1 |
   | `GBU-39` | 650 + GPS | MK-84 × 16 / 429 | MK-82 at 0.8 scale / ours, on its BRU-61/A rack (aircraft-models.md §5.6) | 3, 4, 6, 7 | 3, 7 | – | 3, 7 (bays) | 4 (one rack) |
@@ -1183,7 +1181,7 @@ Arming lists keep the 1998 IR missiles, also on the Sufa and the F-35I. Both are
 - **Seeker cone** 90° (AIM-9X) / 100° (Python 5) instead of the generation's 70°: the helmet (§5.4) and a radar lock
   slave the seeker that far off the nose. The lock ranges are the Real ones of the record (`real_*`), used with either
   Weapon data.
-- **Flight** (since 2026-11-19): the physical missile of docs/real-weapons.md §2.1 (`missile.rs` `Physics`, the
+- **Flight**: the physical missile of docs/real-weapons.md §2.1 (`missile.rs` `Physics`, the
   record's `phys`) in place of the chase motion: the AIM-9M's Mk 36 motor (the AIM-9X's, with thrust-vector control
   for 60 g while it burns), the Python 5's motor sized for its Mach 4, drag, gravity and proportional navigation.
 - **Agility** (`_offBoresight`, `missile.rs` `ChaseMotion::off_boresight`): the missile steers after 0.05 s (the
@@ -1192,10 +1190,7 @@ Arming lists keep the 1998 IR missiles, also on the Sufa and the F-35I. Both are
   flight when the target falls behind the missile's beam (the overshoot, §5.3); these missiles end that way only after
   the target has been ahead of them once, so a missile fired at a target beside or behind the wing line turns to it.
 - **Launch zone** (`missile.rs` `ChaseMotion::dlz`): the physical missile's straight fly-out (docs/real-weapons.md
-  §2.1). Before 2026-11-19: both ends from the distance the chase motion really flies
-  (`travelled`, as Weapon data Real), with either Weapon data. The original's `flown`, s·t + ½·a·(1 − 4β)·t², goes
-  negative for β > ¼: with these missiles' agility it gave a minimum range of −1.78 km and, with Weapon data Original,
-  no zone at all (fixed 2026-10-29). The min stays the original's rule, the distance flown in tCO + 2 s.
+  §2.1). The min stays the original's rule, the distance flown in tCO + 2 s.
 - **LOAL** (`sight.rs` `Seeker::loal`): launched without a seeker lock, the missile flies at a point 10 km along the
   cued line, the helmet's line of sight in the free-look and padlock views, else the nose. Each frame it takes the
   unit nearest the line to that point within its cone that its lock rule accepts (any side, as the original's

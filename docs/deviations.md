@@ -610,7 +610,7 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     heaters, tanks, stair heads) are our own.
   - Far towns (Graphics → MORE, under Scenery; default Full, every building to the scenery's 4.5 km): Light draws a
     dense town's buildings beyond the near model's 2.5 km only when they are 15 m tall or 1000 m² and up, and
-    ends the trees at 1.2 km instead of 2 km, for less GPU time over large towns (scenery.md §3.1). An IAF 2026
+    ends the trees at 1.2 km instead of 2 km, for less GPU time over large towns (scenery.md §3.1). A Modern IAF
     enhancement (modern-iaf/docs/shared.md).
   - Building colours (Graphics → MORE, under Far towns; default Photo, 2026-11-09, the look study's proposal 2;
     Modern IAF's profile picks Palette): Palette keeps every wall in its own palette colour (Jerusalem stone, white
@@ -727,6 +727,7 @@ debrief returns to the editor — mission-editor.md. The original has only the M
 Original and ours behave the same in each of these.
 - **Sea west of Suez:** the sea west of Suez (and the Nile delta / Western desert) is one flat plane at −557 m in
   map.ptt; ships there sit at −557 m. Kept as the original for now — **to revisit** (docs/status.md).
+- **Sounds:** the touchdown, screech and extinguisher play at the speech volume (sound.md §2).
 - **Cyprus:** marked as water in terraintype.dat, so landing there destroys the jet (kept: it lies outside the area
   you fly in).
 - **Runway numbers:** upright but wrong numbers (template 09/27, copies of 15/33).

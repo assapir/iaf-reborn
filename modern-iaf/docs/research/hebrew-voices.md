@@ -1,8 +1,9 @@
 # Hebrew radio voices — research
 
 This page compares text-to-speech (TTS) services and models that speak Hebrew, for the sim's radio calls: the
-tower, the player's own calls, the wingmen, the AWACS and perhaps the instructor. Today these voices are English
-(Kokoro, [sound.md](../sound.md) §3, §5) with Hebrew subtitles; real IAF radio is in Hebrew. The user asked on
+tower, the player's own calls, the wingmen, the AWACS and perhaps the instructor. When this was researched the voices were English
+(Kokoro, [sound.md](../sound.md) §3, §5) with Hebrew subtitles; real IAF radio is in Hebrew. Chosen and built: BlueTTS
+(§7, [sound.md](../sound.md) §3.1). The user asked on
 19 November 2026: "can we generate Hebrew for radio that doesn't sound like shit?", then "Send an agent to research.
 Online is fine, we can download and save it on our repo so the setup just diploy it". Research date: 20 November
 2026. The page changes no code or strings; the listening samples are on the Approvals page (§6).
@@ -223,16 +224,6 @@ finds its samples good enough. Either way the clips are made once and committed,
 
 **Chosen: BlueTTS** (the user, 20 November 2026, after A73: "Voices you created are awesome. Pick some male some
 female and have both"). Built in [sound.md](../sound.md) §3.1; the credits name the voices as machine-generated.
-
-**What the user does:**
-- Listen to section A73 and the linked cloud samples, and say which voice.
-- For Gemini: a Google account and a Gemini API key from Google AI Studio (or a Cloud project with billing for
-  Chirp 3 HD), given to the job as an environment variable, never committed.
-- For ElevenLabs: an account, the Starter plan and an API key.
-- His word on any further download (for example Chatterbox, 1.5–3.2 GB); the 0.71 GB of §6 is already on disk.
-- The chosen voice's credit line goes into the credits ([docs/credits.md](../../../docs/credits.md), the setup
-  wizard's attributions, the credits roll), with the note that the voices are machine-generated (OpenRAIL-M
-  Attachment A (e)[^blue-bundle], OpenAI's and Microsoft's disclosure rules).
 
 [^g-voices]: Google Cloud, "Supported voices and languages", read 20 November 2026 (he-IL: 30 Chirp 3 HD, WaveNet A–D,
     Standard A–D, with each voice's gender): https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types

@@ -1,12 +1,12 @@
 # Modern IAF training: pass / fail rules and the debrief
 
 **Terms:** blackbox = the flight recorder's JSON Lines file ([../../docs/blackbox.schema.json](../../docs/blackbox.schema.json));
-engine frame = the game's world metres (X east, Y north, [../../docs/georef.md](../../docs/georef.md)); runway start = where the
+engine frame = the sim's world metres, UTM zone 36N (X east, Y north); runway start = where the
 declared runway begins ([airbases.md](airbases.md) §4); "inferred" = our own reasoning; "open" = no source found.
 
-The scoring core (item E3a, plan.md) reads a recorded flight and a training mission and says pass or fail, with the
-debrief's numbers. It is pure Rust. Since item E3b (2026-11-03) the game runs both training missions without the front
-end: the jet parked cold, one start command (§7), the radio menu and the tower (§8), scoring at the mission's end with
+The scorer reads a recorded flight and a training mission and says pass or fail, with the debrief's numbers. It is
+pure Rust. The game runs the training missions (start-up, take-off, range, four-ship) without the front end: the jet
+parked cold, the start-up by the checklist (§7.1), the radio menu and the tower (§8), scoring at the mission's end with
 the debrief record and the pilot log (§9), and a probe that flies both missions for each jet (§10). The front end
 (item E2, [front-end.md](front-end.md)) shows the record as its debrief sheet. The front end lists none of these
 missions: its Training is the course (§13); the missions are flown by the automated tests and `--mission <id>`.
@@ -20,22 +20,16 @@ working folder; a missing folder stops the run with its name.
 
 ## 1. Where the code is, and why
 `crates/iaf-tools/src/training.rs` (module `training`) and the bin `iaf-training`. The module sits in iaf-tools beside
-the georeference (`georef.rs`) and the mission compiler (`sim.rs`), whose data readers, source checks and `place()`
-it uses: the compiler checks the rules with the same parser the scorer uses. The module is plain Rust over JSON in
+the mission compiler (`sim.rs`), whose data readers, source checks and `place()` it uses: the compiler checks the rules with the same parser the scorer uses. The module is plain Rust over JSON in
 and JSON out; the game calls it through `iaf-godot`'s `IafTraining` (§9).
 
 ## 2. Positions: the engine frame
 The recorder logs scene metres (x east, z south) from the terrain's origin. The scorer turns each sample into the
 engine frame, `(origin.x + x, origin.y − z)`, and turns the two ends of the mission's runway (lat / lon in the airbase
-file) into the same frame with `Georef::geo_to_engine`, the call the mission compiler uses to place the jet. Two
+file) into the same frame, UTM 36N, with `sim::place`, the call the mission compiler uses to place the jet. Two
 reasons to work in the engine frame:
-- the recorded heading is the engine frame's, so it compares with the runway's engine-frame heading directly (the
-  warp turns true headings by a little, which a per-sample lat / lon conversion would have to undo);
+- the recorded heading is the frame's grid heading, so it compares with the runway's grid heading directly;
 - only two points per runway are converted, not every sample.
-
-Near a base the engine frame is real metres to within the warp's local stretch ([../../docs/georef.md](../../docs/georef.md)),
-so lengths in metres are real ones (inferred). When item B1's 1:1 terrain replaces the georeference, the scorer
-follows the compiler, since both call the same function.
 
 ## 3. The rules (mission JSON, `"training"`)
 Each figure has a source in the mission's `sources` (`"training.time_budget_s"` …), checked by the compiler
@@ -163,8 +157,8 @@ says once per end "Kidon 1, you are on runway 7 left, the assigned runway is 25 
 up there only warns; the roll there (faster than 30 kt) fails at once with `wrong_runway`.
 
 ### 3.4 Weapons range: pass
-Since 2026-11-17 (avionics-plan.md §6 slice 1; the user: "avionics and playability is the next big thing") each
-flyable jet has a range mission: `ramon_range` (Sufa, menu 2013), `ramat_david_range` (Barak, 2023) and
+Each flyable jet has a range mission (the user, 2026-11-17: "avionics and playability is the next big thing";
+avionics-plan.md §6 slice 1): `ramon_range` (Sufa, menu 2013), `ramat_david_range` (Barak, 2023) and
 `nevatim_range` (Adir, 2033), `kind` `"range"`. Like every lesson it starts cold at the parking spot with the tower's
 clearances (§3.3; the user's rule of 12 Nov: every lesson starts cold). The route's first steerpoint is the air range,
 the second the ground targets ([data-formats.md](data-formats.md) §5.1):
@@ -317,8 +311,8 @@ pitch and level by the RPM, a light-off thump, and the JFS winding down at the g
 for the F-16s and 47 s / 92 s for the F-35I (the recorder samples 10 times a second; the scene takes a few frames).
 
 ### 7.1 The start-up checklist by keys
-Since 2026-11-08 (the user: "the first mission, which is just one click, is pointless") the start-up mission is the
-real start by keys, step by step. The pilot's notebook (§11) shows the steps among the card's items on its CHECKLIST
+The start-up mission is the real start by keys, step by step (the user, 2026-11-08: "the first mission, which is
+just one click, is pointless"). The pilot's notebook (§11) shows the steps among the card's items on its CHECKLIST
 page (§12), in English and
 Hebrew: each step with its switch's name and place and the state to wait for, the steps taken ticked, the step to take
 now marked, and a fault in red under it. It names no key (the user, 2026-11-13: "lets remove the kb hints"): the
@@ -561,8 +555,7 @@ power fails at once) and the take-off (the four radio
 calls and their answers, line-up at the holding point, a taxi along the base's taxi path to the lineup (on the taxi line, slowing to 2.5 m/s
 through each turn: off the pavement fails, §3.0), the roll on the centreline, the rotation,
 gear up, the debrief's goals), each ending in Pass, and a crash in the Sufa's start-up ending it at once in a Fail
-with the crash first. `-- --jet f16i` / `-- --only startup` narrow it. Item F adds the front end, Hebrew, the
-temp-root run and the other platforms.
+with the crash first. `-- --jet f16i` / `-- --only startup` narrow it.
 
 `modern-iaf/tests/_training_sweep.gd` (a probe, not a test; `tools/training_sweep.sh OUT [jet:lesson …]` runs it once
 per jet and lesson, `JOBS` at a time) flies a course lesson's mission, armed with its loadout as the game's Fly arms it, from its cold start with a scripted pilot: lessons
@@ -585,8 +578,8 @@ start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim.
 `modern-iaf/tests/_training_shot.gd` takes the pictures in a real render (its header).
 
 ## 11. The pilot's checklist notebook
-Since 2026-11-13 (the user's decisions: "a checklist notebook that opens on a key press, in every mission"; look A of
-the second mock-up approved the same day) every flight of the sim carries a paper notebook on the pilot's right thigh.
+Every flight of the sim carries a paper notebook on the pilot's right thigh (the user's decisions of 2026-11-13: "a
+checklist notebook that opens on a key press, in every mission"; look A of the second mock-up approved the same day).
 `modern-iaf/flight/notebook.gd` draws the notebook; `modern-iaf/flight/kneeboard.gd` gathers the flight's facts and
 places it; the pages' blocks, their cutting into pages, the turns, the runway row and the current item's hint are
 `iaf_tools::notebook` (`IafNotebook`); `sim_flight.gd` holds one and passes it the key and the checklist's steps.
@@ -724,9 +717,9 @@ Modern IAF's pilot guides are planned with the user before any is written (CLAUD
 
 
 ## 12. The jet's checklist card
-Since 2026-11-17 (the user: "the checklist isn't clear enough. we also need to make the checklist full", "try to find a
-real checklist and use it", "right now the checklist is very training specfic", "ok so all of this should be part of
-the checklist, ya? turning radar on etc") each jet carries one real checklist, the same card in every mission: the
+Each jet carries one real checklist (the user, 2026-11-17: "the checklist isn't clear enough. we also need to make
+the checklist full", "try to find a real checklist and use it", "right now the checklist is very training specfic",
+"ok so all of this should be part of the checklist, ya? turning radar on etc"), the same card in every mission: the
 notebook's first tab, CHECKLIST / בד"ח (§11). The card is the jet's data, not a lesson's:
 `modern-iaf/data/checklists/f16.json` (the F-16I Sufa and the F-16D Barak, one cockpit) and `f35i.json` (the F-35I
 Adir); `modern-iaf/flight/card.gd` ticks it.

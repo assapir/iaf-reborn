@@ -99,5 +99,4 @@ em dash in one breaks its parsing.
 The original HUD's numbers round as the exe did on every platform (cockpit.md, the HUD port): Godot's own `%`
 formatting goes through the platform's C library, which rounds a halfway value differently on Windows and Linux.
 
-User data is Godot's `user://` folder. It holds the settings, key bindings, pilots, screenshots and the blackbox's
-`flights/`. The game's logs are in its `logs/` folder: [logs.md](logs.md).
+User data and logs, for both games: [logs.md](logs.md) §1.

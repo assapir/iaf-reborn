@@ -34,7 +34,7 @@ The editor scene calls `IafMissionEdit` through `iaf-reborn/editor/_edit_api.gd`
 - **HiDPI:** on a Retina or other HiDPI screen the window's content grows by the screen's scale
   (`content_scale_factor`), and the window grows to hold 1600 × 1000 of those units as far as the work area allows,
   as the setup wizard's does.
-- **Side panel**, four tabs:
+- **Side panel**, five tabs:
   - **Units**, in the order of use: every entity of the main file in its side's colour (§20), a target or a
     must-survive unit tagged; **Add a unit** right under the list (kind; object, shown by its game name then its own,
     e.g. "SA 6 (sa6launcher)"; side and role on one line, Place under them); the selection's line ("Selected:

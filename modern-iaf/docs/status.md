@@ -70,7 +70,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [campaign-plan.md](campaign-plan.md) §9.4 item 8, §17 phase 4):** each Iranian target and site of the record stands
   at its own `lat`, `lon`, sourced per target: the missile bases from Alma's list, the S-300 near Tehran, the Khojir
   missile plant; the sites and radars with no place found at the nearest airbase (inferred). A day's mission places
-  its units there. Not started: the Iranian airbases as targets and Iran's roads.
+  its units there.
 - **The defensive days' larger CAP (2026-12-10, the user: "yes sure finish the campaign e2e";
   [campaign-plan.md](campaign-plan.md) §14, §17 phase 1):** some days after the first, intel sees a big salvo coming
   (the record's `big_salvo`); when the expected missiles and drones reach `defensive_salvo`, the day is defensive: one
@@ -712,7 +712,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   it"): the Adir's jammer, as the real jet's AN/ASQ-239 and Elbit EW jam ([../../docs/f35i.md](../../docs/f35i.md)
   §7.1): its definition's `jammer` (the Sufa's 0.3, inferred) on J, ECM ON on the ICAWS (`test_sim_pcd.gd`). The
   Barak's jammer is not built. The Adir's radar EA mode is out of the plan (25 November, the user: "don't do it").
-- **Shoulder-fired SAMs (2026-11-23, the user, 22 Nov: "Ok follow your suggested order"; [ai-plan.md](ai-plan.md) K16;
+- **Shoulder-fired SAMs (2026-11-23, the user, 22 Nov: "Ok follow your suggested order"; [ai-plan.md](ai-plan.md) K19;
   [../../docs/ai.md](../../docs/ai.md) §15.8):** a Strela-2M or an Igla team (`air_defence.gd spawn("strela" |
   "igla", …)`) sees a low jet by eye to 10 km, launches after its crew's reaction and drill once the jet is inside
   its envelope and its seeker has it (the Strela only at a jet's tail), two rounds, shoot-look-shoot. Nothing shows on
@@ -812,6 +812,29 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the search radar, then only the engaging site's lock. With the radar or the post destroyed every site fights alone
   again. No mission places one: the dev hook (`AirDefence.spawn_net`) and the tests (`crates/iaf-ai/tests/net.rs`,
   `modern-iaf/tests/test_sam_net.gd`).
+- **The four-ship's AI (2026-11-19 to 2026-11-20, [ai-plan.md](ai-plan.md) milestone 1):** Built (19 Nov,
+  milestone 1 slice 1, no change on screen): the Rust core `crates/iaf-ai` and `IafAi`, the slot loop and the AI's
+  6-DoF cases and the flight's collision avoidance ([../../docs/ai.md](../../docs/ai.md) §8.7), tested from Ramon's
+  shelters to parked again and with a lead landing away from home. Built (19 Nov, slice 2): the four-ship lesson
+  `ramon_four_ship` (the Sufa's; a test fixture, in no front-end section): Kidon 1-2 to 1-4 in the next shelters with the player's load, started by the
+  tower's start-up clearance, taxiing in order, a stream take-off, the join-up calling "in position", the slots in the
+  player's turns, the commands through `IafAi.command`, RTB, the landing and each parked at its own shelter
+  (`modern-iaf/tests/test_four_ship.gd`); 0.17 ms CPU and 0.127 ms GPU per AI jet on the Iris Xe laptop (ai-plan X5).
+  Built (19 Nov, slice 4, ai-plan F12–F14, [../../docs/ai.md](../../docs/ai.md) §8.8): the two pairs (#4 on #3 when
+  #3 flies on its own), the split (element 2 to its own target in the same area) and the regroup, the reactions to a
+  lock or a launch (the call, the beam or the break into an infrared missile, chaff or flares by the existing decoy
+  rule, the mate's break call, the rejoin) and the report of an AWACS contact; in the game a scripted ground radar's
+  lock on Kidon 1-2 is called, defended with chaff and left for its slot again (`test_four_ship.gd`).
+  Built (19 Nov, slice 3's logic, ai-plan F5, F8, F13, F14): every call of the flight said in the wingmen's own voice
+  (Kokoro `am_eric`) with its subtitle in the game's language (the words in
+  [research/radio-terms.md](research/radio-terms.md): IAF terms where a source has one, else NATO brevity);
+  `IafAi.engage` ("engage my target": the jets fly at the radar's locked enemy aircraft and fire through combat.gd,
+  then rejoin); a real S-300PMU-2 locking and launching at the wingmen in `test_four_ship.gd`.
+  Callsigns (20 Nov, the user: "Use kidon style, where kidon 1 is the first formation the second is kidon 2 etc"):
+  the flights are Kidon 1..4 and the jets Kidon 1-1..1-4 on every screen, subtitle and voice, in English and Hebrew
+  ([research/radio-terms.md](research/radio-terms.md)); in Hebrew a runway's side is ימין / שמאל ("25 ימין"), the
+  AWACS's clearance "רשאי לתקוף", and "מייל" is read as the mile ([sound.md](sound.md) §3.1).
+  Built (20 Nov, A72): the radio menu's Tower / Wingmen / AWACS pages, the wingman commands through the menu.
 - **Enemy AI step 2: the one-way attack drones (2026-11-19, the user: "we need to have the code for ai enemies. Just
   isn't reachable by mission yet"; Epic Fury's air threats are drones of the Shahed-136 class; [ai-plan.md](ai-plan.md)
   K14; [../../docs/ai.md](../../docs/ai.md) §16):** a salvo of drones launched one after another flies a route of
@@ -1948,32 +1971,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   in the three target areas only (terrain.md §18.2). Not started.
 - **More callsigns than Kidon (2026-11-25, the user on Approvals A99, "but later"):** more formation names, one drawn
   at random per mission. Not started.
-- **AI for allies and enemies (2026-11-19, the user's plan session):** the plan is in [ai-plan.md](ai-plan.md): a new
-  Rust AI (a behaviour tree per role, a flight and a package lead) over the existing autopilot loops and combat engine;
-  milestones in his order: the four-ship of Sufas (F1–F11), the intercept lesson with a controller and the Eitam
-  (C1–C7), one Epic Fury strike (K1–K13); the shared needs X1–X7; his open questions in its §9. Built (19 Nov,
-  milestone 1 slice 1, no change on screen): the Rust core `crates/iaf-ai` and `IafAi`, the slot loop and the AI's
-  6-DoF cases and the flight's collision avoidance ([../../docs/ai.md](../../docs/ai.md) §8.7), tested from Ramon's
-  shelters to parked again and with a lead landing away from home. Built (19 Nov, slice 2): the four-ship lesson
-  `ramon_four_ship` (the Sufa's; a test fixture, in no front-end section): Kidon 1-2 to 1-4 in the next shelters with the player's load, started by the
-  tower's start-up clearance, taxiing in order, a stream take-off, the join-up calling "in position", the slots in the
-  player's turns, the commands through `IafAi.command`, RTB, the landing and each parked at its own shelter
-  (`modern-iaf/tests/test_four_ship.gd`); 0.17 ms CPU and 0.127 ms GPU per AI jet on the Iris Xe laptop (ai-plan X5).
-  Built (19 Nov, slice 4, ai-plan F12–F14, [../../docs/ai.md](../../docs/ai.md) §8.8): the two pairs (#4 on #3 when
-  #3 flies on its own), the split (element 2 to its own target in the same area) and the regroup, the reactions to a
-  lock or a launch (the call, the beam or the break into an infrared missile, chaff or flares by the existing decoy
-  rule, the mate's break call, the rejoin) and the report of an AWACS contact; in the game a scripted ground radar's
-  lock on Kidon 1-2 is called, defended with chaff and left for its slot again (`test_four_ship.gd`).
-  Built (19 Nov, slice 3's logic, ai-plan F5, F8, F13, F14): every call of the flight said in the wingmen's own voice
-  (Kokoro `am_eric`) with its subtitle in the game's language (the words in
-  [research/radio-terms.md](research/radio-terms.md): IAF terms where a source has one, else NATO brevity);
-  `IafAi.engage` ("engage my target": the jets fly at the radar's locked enemy aircraft and fire through combat.gd,
-  then rejoin); a real S-300PMU-2 locking and launching at the wingmen in `test_four_ship.gd`.
-  Callsigns (20 Nov, the user: "Use kidon style, where kidon 1 is the first formation the second is kidon 2 etc"):
-  the flights are Kidon 1..4 and the jets Kidon 1-1..1-4 on every screen, subtitle and voice, in English and Hebrew
-  ([research/radio-terms.md](research/radio-terms.md)); in Hebrew a runway's side is ימין / שמאל ("25 ימין"), the
-  AWACS's clearance "רשאי לתקוף", and "מייל" is read as the mile ([sound.md](sound.md) §3.1).
-  Built (20 Nov, A72): the radio menu's Tower / Wingmen / AWACS pages, the wingman commands through the menu.
+- **AI for allies and enemies ([ai-plan.md](ai-plan.md)):** the package lead for an AI-led blue strike flight (ai-plan.md
+  K1).
 - **Missiles (avionics-plan.md §7.2):** step 5 built (25 Nov): the MiG-29A's R-73 and R-27R and the SAM sites' own
   missiles (the S-300's 48N6E2, the Tor's 9M331, each on its own record) fly the physical missile, fitted to
   their published speed and range ([../../docs/real-weapons.md](../../docs/real-weapons.md) §2.1; `sim.rs`,
@@ -1982,11 +1981,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The missile warning, not started (outside the user's words):** an active radar missile's own seeker as an "M" on
   the threat display (the F-15C's ALR-56C shows one, a simulator manual; the dash-34's F-16 list has none;
   [research/missile-warning.md](research/missile-warning.md) §2, §6).
-- **The manuals** ([manuals.md](manuals.md)): the Typst build and the four manuals; the three jet manuals' chapters 1 to 6 and the game manual are written whole (manuals.md §1); the game manual's Hebrew edition waits for the user's reading. The Hangar's Manuals entry opens the PDFs.
-- **Avionics, missiles and bombs (2026-11-17):** the inventory per jet, the gap list and the build order are in
-  [avionics-plan.md](avionics-plan.md); the 15 November bugs (radar standby, break X and the HUD against reborn,
-  SPICE / GPS targets, the gun flash) are its first slice; the range is slice 1. The briefing's PRE target pick for the
-  GPS bombs is built (2026-11-19, A61).
+- **The manuals** ([manuals.md](manuals.md)): the game manual's Hebrew edition waits for the user's reading.
 - **The process staying alive after Quit on macOS**: reported once, on the user's Mac on 2026-11-15; it did not
   reproduce on Linux (headless or in a hidden real render) and is not being pursued unless it is seen again. The leak
   reported with it is fixed (docs/rendering.md §1.5; `modern-iaf/tests/test_exit.gd`).
@@ -2010,7 +2005,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   apron is placed by eye ([airbases.md](airbases.md) §5).
 - **The core sounds' open points** ([sound.md](sound.md) §1.3–§1.8): the cockpit's idle-to-military step, the
   wind's real spectrum, the gun's spin-up, a real canopy's run time, the gear and flaps clips against a real F-16, the
-  F-35I's own IPP, the tower's key clicks (on `wt/iaf-2026-voices`).
+  F-35I's own IPP.
 - **The cockpit sound model's open points** ([sound.md](sound.md) §1.9): the canopy's measured transmission loss, the
   helmet in flight, the air-conditioning hiss, the engine and wind levels by ear.
 - **The afterburner's open points** ([sound.md](sound.md) §1.2): the light-off delay after the detent, the level in

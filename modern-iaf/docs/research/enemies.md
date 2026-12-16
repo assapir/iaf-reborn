@@ -247,8 +247,8 @@ is public for the MiG-29 (9.12):
 | inertia, control laws, roll rate, sustained turn | open | — |
 | the R-73, R-27R and the gun's ballistics | the missiles: out of scope here; the gun: [../../../docs/real-weapons.md](../../../docs/real-weapons.md) §1.5 | — |
 
-**Route (inferred), as the F-35I was built** ([../flight-model.md](../flight-model.md) §9.19): no MiG-29 tables are
-public, so its 6-DoF set would take TP-1538's tables on the MiG-29's wing (38 m², 11.36 m) with its own masses, the
+**Route (inferred), as the F-35I was built** ([../flight-model.md](../flight-model.md) §9.19; built 2026-11-22,
+§9.21 there): no MiG-29 tables are public, so its 6-DoF set takes TP-1538's tables on the MiG-29's wing (38 m², 11.36 m) with its own masses, the
 RD-33's thrust (the static figures above; the lapse with Mach and altitude taken from the F-16's table shape, open),
 +9 g, an α limit inside 24–28° once a manual gives the figure, and the published performance (Mach 2.3, 18,000 m,
 330 m/s) as the fit targets. The textbook's graphs, if a legitimate copy is found, would replace the inferred lift and
@@ -349,7 +349,7 @@ whose ramp props are base furniture, [models-catalogue.md](models-catalogue.md) 
 and the home folder, and found no SAM, radar or gun model. The 1998 game's own units are its data and are not used by Modern
 IAF. Candidates were found through Sketchfab's public search API (downloadable, CC BY or CC0) on 19 November
 2026[^sf-api]; sizes are the listing's glTF archive; a free Sketchfab account is needed, which the user accepted on 17
-November ([models-catalogue.md](models-catalogue.md) §7). Each download waits for his word.
+November ([models-catalogue.md](models-catalogue.md) §7).
 
 | # | unit | candidate (author) | licence | faces / size | provenance from the listing | note |
 |---|---|---|---|---|---|---|
@@ -365,7 +365,7 @@ November ([models-catalogue.md](models-catalogue.md) §7). Each download waits f
 | 6 | ZSU-23-4 | "Lowpoly Zsu-23-4" (S1Priv)[^sf-zsu] | CC BY | 67,456 / 0.9 MB | "Based on real life Soviet military technology" | the low-poly pick ([../threats.md](../threats.md) §5) |
 | 6a | ZSU-23-4, detailed | "ZSU-23-4 \| High-Quality model" (scout.)[^sf-zsu-sc] | CC BY | 211,263 / 4.1 MB | no description (open) | provenance to check |
 
-**First picks if he says yes:** 2 (or 2a), 3, 5 and 6: about 49 MB.
+**Downloaded by the user** on 22 November 2026: 2, 3, 5 and 6 (and 4a on 24 November).
 
 **Left out:**
 - Uploads marked as taken from games ("War Thunder", "WARNO"): the S-300 5P85SE and its 5N63S / 5N64S radars, several

@@ -419,7 +419,7 @@ TgenAPI (`DAT_0069942c`, 16-bit renderer vtable `0x5fd900`) draws the world into
 
 ### 3D cockpit (ours, Extras > Cockpit)
 Ours, opt-in (`cockpit_3d`: Original 2D / 3D, read at mission load; deviations.md §2): a real-time 3D cockpit in
-place of the 2D panel art. Today the F-16's, for the Barak and the Sufa, and the F-35I's (ours, below and
+place of the 2D panel art. The F-16's (the Barak and the Sufa) and the F-35I's (ours, below and
 docs/f35i.md §4.5); other jets keep their panels. The plumbing (`shared/cockpit/cockpit3d.gd`) takes any jet whose
 aircraft definition names a model in `cockpit_3d` (docs/adding-a-plane.md "Modern planes"); the F-16's HUD by the
 definition's `hud_3d`. The rules each frame are in Rust (`iaf-avionics` `cockpit3d.rs`, through `IafCockpit3d`): the
@@ -438,8 +438,8 @@ occlusion, 2.0 MB; built by
   pedals.
 * The ICP's four thumbwheels (SYM, BRT, RET DEPR, CONT) are black knurled wheels, as on the jet (`ICP_WHEELS`).
   FlightGear's are geared wheels whose teeth carry `icp_wheels.png`, white with thin dark stripes; decimated with the
-  rest of the ICP their teeth broke up, and from the eye they read as white combs. Since 2026-11-09 (the user's
-  review) they are kept whole in the knobs' black. Before and after, at 3× size:
+  rest of the ICP their teeth broke up, and from the eye they read as white combs. They are kept whole in the knobs'
+  black (tried and dropped, the user's review 2026-11-09: the decimated wheels). Both, at 3× size:
 
   ![The ICP's SYM and BRT wheels as white combs and as black wheels](img/f16_icp_wheels.jpg)
 * The ICP's six round buttons along the top (COM 1, COM 2, IFF, LIST, A-A, A-G) are kept whole too (`ICP_ROUND`):
@@ -472,10 +472,9 @@ occlusion, 2.0 MB; built by
     photo; the thickness inferred). From the eye they are seen almost edge on, two thin dark lines converging
     downward.
   - The glass's green tint (Modern IAF): docs/real-hud.md "Combiner glass".
-  The plate has no separate edge strip: the light strip added down each side on 2026-11-09 (`hud_wide_edges`, 2.5 mm,
-  pale grey) was straight and stood off FlightGear's curved posts, so it read as two white bars beside the HUD; it
-  was removed from `f16.glb` (both games) on 2026-11-12, after the user's third report. The real photos show no such
-  line. The 1998 game's optional F-16I 3D cockpit (Extras "Cockpit": 3D) draws the same model, so it has this HUD
+  The plate has no separate edge strip. Tried and dropped (2026-11-09 to 2026-11-12): a light strip down each side
+  (`hud_wide_edges`, 2.5 mm, pale grey) was straight and stood off FlightGear's curved posts, so it read as two white
+  bars beside the HUD (the user's third report). The real photos show no such line. The 1998 game's optional F-16I 3D cockpit (Extras "Cockpit": 3D) draws the same model, so it has this HUD
   too. The two boxes beside the posts' feet (`cockpit.ac`
   `box_left` / `box_right`) are the bodies of the AoA indexer (left) and the AR / NWS indicator (right), their lamps
   on their aft faces; their size and height are FlightGear's. In the F-16C front-seat photo[^f16-photos] both units
@@ -484,18 +483,18 @@ occlusion, 2.0 MB; built by
   2026-11-13, inferred; the photo is too small to set their height). FlightGear gives them no UVs, so they drew a
   flat unlit black; they take a near-black grey (`INDEXER_GREY`) and the glareshield top's baked light
   (`indexer_body`, 2026-11-12). Their lamps stay in view unlit (`LAMPS_DARK`): FlightGear hides them off, which left
-  the units' faces blank and the AR / NWS light gone. Left out for a day on 2026-11-12 (taken for stray slabs), the
-  units left the lamps floating and holes beside the posts. Each unit is an open hood 12.5 cm deep and 1.2 cm wide
+  the units' faces blank and the AR / NWS light gone. Tried and dropped (2026-11-12): leaving the units out (taken for
+  stray slabs) left the lamps floating and holes beside the posts. Each unit is an open hood 12.5 cm deep and 1.2 cm wide
   inside with FlightGear's lamps at its far end, aimed 9.5° inboard: from the eye (11.3° at FlightGear's place, 13.3°
   after `INDEXER_OUT`) the hood's inboard wall hid 50 to 60 % of each lamp, so the chevrons read as one stroke, the
-  donut as a C and the AR / NWS letters cut (the user, 2026-11-16: "you only see half of chevrons"). Since then each
+  donut as a C and the AR / NWS letters cut (the user, 2026-11-16: "you only see half of chevrons"). Each
   unit with its lamps is turned to aim at the eye, and the lamps sit at the hood's open end, 1 mm aft of its rim
   (`INDEXER_LIP`): the unit's aft face. `test_cockpit_view.gd` `_indexers_whole` checks that no opaque part of the
   cockpit cuts any of the four lamps from the eye, at rest and 4 cm aside either way. The Barak keeps them whole with
   the head up to 15 cm left and 14 cm right.
   The units are lifted 3 mm (`INDEXER_UP`): with the lamps at the mouth, the glareshield's aft edge hid the lowest
   1 to 2 mm of the fast chevron.
-  - Replaced (2026-11-12 to 2026-11-18): the Sufa's plate fitted inside FlightGear's curved posts (`hud_glass_fit`:
+  - Tried and dropped (2026-11-12 to 2026-11-18): the Sufa's plate fitted inside FlightGear's curved posts (`hud_glass_fit`:
     at 8 heights the plate's side cut 35 % of the way into a post seen from the eye), after its tinted corners showed
     past the posts as a pale rectangle around the HUD (the user's "rectangle around the HUD"). The F-16I's plate is a
     rectangle with straight posts (above), so nothing shows past them.
@@ -568,7 +567,7 @@ occlusion, 2.0 MB; built by
     FlightGear's.
   - Tried and dropped (2026-11-01): leaving out only the lid and the bar's faces lying wholly between the posts. The
     bar's faces reach 1 mm past that test's edge, so the bar stayed; with the second glass's cover behind it, the
-    view ahead still showed a dark bar joining the posts into a closed loop (fixed 2026-11-02).
+    view ahead still showed a dark bar joining the posts into a closed loop.
 * Left out: the seat, canopy frame and rear cockpit (the detailed F-16's cut model draws them, aircraft-models.md
   §1.4), the kneeboards, helmet and pilot.
 * The altimeter is ours: FlightGear's comes from FGData, outside the package. The ASI's mount and dial plate copied
@@ -686,7 +685,7 @@ occlusion, 2.0 MB; built by
   panel's pan. Extras "Real HUD view" has nothing to fit and is ignored.
 * **Free look** reaches 60° down (`views.gd` `pitch_min`, the original's −12° otherwise), and the camera's pitch is
   the head's less 12° without the original's floor (`FUN_00585270`: 0.1·(|yaw| − 90°), so −9° looking ahead), so the
-  pilot can look down at the MFDs and consoles. The F-key and Numpad snap views (docs/views.md §2) set the head's yaw
+  pilot can look down at the MFDs and consoles. The F-key and Numpad snap views (docs/views.md §4.2) set the head's yaw
   and pitch the same way, so in the 3D cockpit they are head poses: the camera turns, no panel pans.
 * **Looking down at the pilot** (Modern IAF, `Settings.cockpit_pilot_body()`, 2026-11-09;
   modern-iaf/docs/cockpit.md §5.3): at the head's lowest the camera looks 72° down. Modern IAF shows the pilot's body
@@ -761,7 +760,7 @@ occlusion, 2.0 MB; built by
     FlightGear's view; from there the Sufa's plate would cut the field's top 1.1°.
     The F-16's seat moves up and down so the pilot sits at the cockpit's design eye[^aces-seat]: the 3D cockpit
     sits 1.1 cm lower (`F16_3D_SEAT_DOWN`), set so the Sufa's plate holds the field (inferred). From that eye the
-    Sufa's plate reaches +2.6° to −12.3° (−12.8° before it leaned, 2026-11-18), the Barak's combiner +4.0° to −14.4° (their widths above). The field sits
+    Sufa's plate reaches +2.6° to −12.3°, the Barak's combiner +4.0° to −14.4° (their widths above). The field sits
     near the top of each glass, as on the F-16, whose boresight cross stands high in its combiner.
 * **Needles** (FlightGear's own value tables, `f16.json`): the altimeter (the 2D panel's altitude), the airspeed card
   and Mach scale, the ADI ball (roll,
@@ -796,7 +795,7 @@ occlusion, 2.0 MB; built by
     40,000 ft). FlightGear's F-16 holds the same schedule as a table (`Systems/jsb-misc.xml`
     `pressure-ft-pressurized`: 8,000 ft from 8,000 to 23,000 ft, 13,000 ft at 30,000, 17,000 ft at 40,000)[^fg-cabin];
     earlier fighters' systems hold 5 psi above 23,000 ft[^f22-press]; the F-16's own manual figure is open;
-  * the EPU fuel gauge: full (FlightGear's 10 minutes of hydrazine; the game has no EPU);
+  * the EPU fuel gauge: the hydrazine left (`cockpit3d.gd` `_epu`);
   * the liquid oxygen quantity: 5 L (full) and the oxygen regulator's pressure 75 psi (FlightGear's values with
     oxygen aboard): fixed, the game has no oxygen system (inferred).
 * **Lamps** (`iaf-avionics` `cockpit3d.rs` `Cockpit3d::raw`; a lit lamp glows with its own art, a `select` lamp shows
@@ -809,7 +808,7 @@ occlusion, 2.0 MB; built by
   | FLCS, TO/LDG CONFIG | `better` `flcs`, `to_ldg_config` (as the 2D panel's warning lamps) |
   | ENGINE | damage flag 2 or 22 (engine cut out, permanent engine damage; inferred), or the engine not running (the start's phase, FlightGear's) |
   | HYD/OIL PRESS | damage flag 18 (hydraulics; inferred), or the engine not running and the hydraulic pressure below 1000 psi (FlightGear's) |
-  | CANOPY (right eyebrow) | the canopy not shut (`aircraft_model.gd` `canopy_open`), or Modern IAF's lock lever up (modern-iaf/docs/cockpit.md §5.6). The model carries that yellow lever and the canopy switch on the left side wall since 2026-11-18; here they are parts that do not move, the lever down |
+  | CANOPY (right eyebrow) | the canopy not shut (`aircraft_model.gd` `canopy_open`), or Modern IAF's lock lever up (modern-iaf/docs/cockpit.md §5.6). The model carries that yellow lever and the canopy switch on the left side wall; here they are parts that do not move, the lever down |
   | DBU ON (right eyebrow) | the DBU switch on |
   | MAIN GEN, STBY GEN (ELEC panel) | on the battery (power 1: the generators off the buses; FlightGear's `jsb-electrical.xml`) |
   | FLCS PMG, FLCS RLY (ELEC panel) | on the battery before the JFS turns (the start's phase `off`) |
@@ -840,14 +839,13 @@ occlusion, 2.0 MB; built by
   lens. The 3D cockpit lights them whatever the Better cockpit items say (it is an
   opt-in of its own). The lights audit (2026-11-17) made every other lamp of the model its own node (`tools/f16d/cockpit3d.py`
   `LAMPS`; the caution panel's unlit legends too, shown while their lamp is dark), so MAL & IND LTS lights them all.
-  These light only in that test: they show a system the game does not model. TF FAIL, the blank eyebrow lamps, the AR
-  status unit's RDY and DISC, the marker beacon, the EPU's RUN, GEN, PMG, HYDRAZINE and AIR, FLCS BIT FAIL, the FLCS
+  These light only in that test: they show a system the game does not model. TF FAIL, the blank eyebrow lamps, the marker beacon, FLCS BIT FAIL, the FLCS
   FAIL lamps, STBY GAINS, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions ADC, AFT NOT
-  ENGAGED, ANTI SKID, BUC, C ADC, EEC, FLT CONT SYS, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, OXY LOW,
-  RADAR ALT, SEAT NOT ARMED, SEC, STORES CONFIG. LE FLAPS lights with the LE FLAPS switch at LOCK (part B, 2026-11-17:
+  ENGAGED, ANTI SKID, BUC, C ADC, EEC, FLT CONT SYS, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL,
+  RADAR ALT, SEAT NOT ARMED, SEC (the AR status unit, the EPU's lamps, OXY LOW and STORES CONFIG work:
+  [modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.9, §5.12). LE FLAPS lights with the LE FLAPS switch at LOCK (part B, 2026-11-17:
   the switch rests at AUTO, as the jet flies; FlightGear's failures.nas). ANTI SKID stays test only (no anti-skid
-  system; the model's switch has the parking brake's two positions only), STORES CONFIG (the lamp shows no CAT I /
-  CAT III category of the load), SEAT NOT ARMED (the model has no seat safety lever). The panels' legends of the ELEC,
+  system; the model's switch has the parking brake's two positions only), SEAT NOT ARMED (the model has no seat safety lever). The panels' legends of the ELEC,
   EPU, FLCS, AVTR, ECM and threat warning panels keep their sheet while off (`SHEET_KEPT`).
   The exterior lights panel works only where the 3D cockpit's switches can be clicked (Modern IAF,
   `Settings.cockpit_controls()`); in this game the jet's navigation lights and strobe stay on.
@@ -1702,7 +1700,6 @@ The `[PANEL]` Night shifts are listed separately. File names are case-insensitiv
 * **No reader of R+0x20f4.. was found in the exe** (UNCERTAIN: probably unused or read via an unfound alias).
 
 ### Open
-* The exact GEV key names for 0x46/0x49/0x69.
 * The emitter class ids behind AI vs SAM.
 * The R+0xc double-blit flag.
 

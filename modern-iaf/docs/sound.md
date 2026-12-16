@@ -4,7 +4,7 @@
 particle = one word file of a radio phrase (docs/radio.md §1); TTS = text to speech; VMS = the F-16's Voice Message
 System; vrms = the RMS of the samples above 2 % of the peak (the pauses left out), in dB of full scale.
 
-2 November 2026 (item E1b). The sim plays its own sounds and voices and reads its own key table. All three are
+The sim plays its own sounds and voices and reads its own key table. All three are
 authored in `modern-iaf/data/` and compiled by `iaf-sim own` into the files and shapes the shared readers already read
 (`sound_table.gd`, `radio.gd`, `key_table.gd`). Nothing comes from the original game: every clip is an openly
 licensed recording, a tone we computed or our TTS. The readers take these files under `Settings.own_dir()` and
@@ -895,21 +895,8 @@ The lock lies beside the sound folder, not in it: the folder is an input of `iaf
 no clip leaves the player's setup as it is (`stamp::tests::the_voices_lock_is_no_sim_input`).
 
 ## 6. Credits the sim's wizard and credits roll need
-The setup wizard's Attributions and the credits roll show these lines from `shared/credits.json` (also in
-[docs/credits.md](../../docs/credits.md)):
-- **Sound effects** (freesound.org, CC0): ikbenraar, pillwave, 77Pacer, nuckan, qubodup, Seidhepriest,
-  Jetrod, craigsmith (the USC Gold / Red / Sunset Editorial libraries), LilMati, Rudmer_Rotteveel, pushkin, xkeril,
-  elliott.klein, DeqstersLab, SoundDesignForYou, tranzfusion.
-- **Voices:** Kokoro-82M v1.0 by hexgrad (Apache-2.0), the voices af_heart, af_aoede, af_bella, af_kore, af_sarah,
-  am_michael, am_puck, am_fenrir, am_eric and am_onyx;
-  trained on public-domain, permissively licensed and synthetic speech and on Koniwa tnc (CC BY 3.0) and SIWIS
-  (CC BY 4.0).
-- **Music:** the main theme and the sting, our own music (CC BY-SA 4.0), played by the FluidR3_GM SoundFont by
-  Frank Wen (MIT) (§1.12).
-- **Hebrew voices** (machine-generated speech: the radio and the instructor): BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS): the code and weights
-  MIT (© 2025 Blue), the RenikudPlus G2P Apache-2.0, the voices david, ariel, jonathan, yael, lily, shira and tamar
-  (the radio and the instructor) CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M (fine-tuned from
-  Supertone's Supertonic-3).
+The credits the sim shows are the `sim` records of `shared/credits.json` (freesound.org, Kokoro, BlueTTS, Modern IAF
+music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md) "Modern IAF data".
 
 ## 7. Open
 - A human listening pass at game volume (§1.1), and the user's verdict on the Kokoro voices and Betty's pace, pitch
@@ -917,8 +904,8 @@ The setup wizard's Attributions and the credits roll show these lines from `shar
 - Loops as Ogg Vorbis: a looped ogg may click at its seam where the WAV did not (listen to the engine, the gun and the
   air-brake wind).
 - The waypoint and flight-report phrases (`radio.gd`'s other templates have no particles yet, so they are silent).
-  The wingman commands and the flight's calls are voiced since 20 November ([ai-plan.md](ai-plan.md) F5), the
-  AWACS's contact calls since 17 November ([ews.md](ews.md) §7).
+  The wingman commands and the flight's calls are voiced ([ai-plan.md](ai-plan.md) F5), and so are the
+  AWACS's contact calls ([ews.md](ews.md) §7).
 - The cockpit sound model (§1.9): the canopy's real transmission loss, the helmet in flight, the air-conditioning
   hiss, and the user's listening.
 - The core sounds (§1.3–§1.8): the cockpit's idle-to-military step, the wind's real spectrum, the gun's spin-up, a

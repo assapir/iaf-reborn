@@ -402,6 +402,8 @@ The autopilot is a tree of control loops. The brain picks a mode; the mode's roo
 | 0xc | LevelFlightCL | player autopilot only | — |
 | 0xd–0x18 | combat manoeuvres (§5) | | no |
 | 0x20 | ours: the slot (§8.7), Modern IAF's flight AI | — | no |
+| 0x21 | ours: the steer loop (§8.8) | — | no |
+| 0x22 | ours: the BFM loop (§18.2) | — | no |
 
 The player's autopilot (FM motion 0xf, `5a1e40`) runs LevelFlightCL / GoHomeCL and leaves the mode unset, so it flies
 with the player's FM rules.
@@ -1238,7 +1240,7 @@ contact calls. They change no AI behaviour. Trace and port: docs/radio.md §4, �
 Where each part of this document lives in our code:
 
 - `crates/iaf-ai`: Modern IAF's flight AI over these loops (§8.7); `crates/iaf-godot/src/ai.rs`: `IafAi`.
-- `crates/iaf-flight/src/autopilot.rs`: the control loops of §7–§8 (modes 1, 3, 7, 8, 9, 10, 0xb; ours 0x20) on an `Aircraft`,
+- `crates/iaf-flight/src/autopilot.rs`: the control loops of §7–§8 (modes 1, 3, 7, 8, 9, 10, 0xb; ours 0x20, 0x21, 0x22) on an `Aircraft`,
   one tick per ring period. Outputs go through `set_controls` (stick y = −pull), `set_pivot` (motion 0x16),
   `replace_on_ground` (`5a4d40`) and `engine_off` (motion 0x19). `airbase.rs`: iaf.ibx. Tests:
   `crates/iaf-flight/tests/autopilot.rs`.
@@ -1573,7 +1575,9 @@ locks, 430, condition 26).
 ## 15. Modern IAF's air-defence sites (ours)
 
 Modern IAF's sites run on the Rust site (`crates/iaf-ai/src/site.rs`, gdext `IafSite`), not on the 1998 brain; the 1998
-game keeps §14 as it is. No mission places a site; Scramble does (§23). `shared/ai/air_defence.gd` is the dev and test
+game keeps §14 as it is. The training missions' threat lessons place the range's sites (`range_threats`,
+`modern-iaf/flight/range.gd`), a campaign day places its target area's sites and S-300 network (range.gd), and
+Scramble places its own (§23). `shared/ai/air_defence.gd` is the dev and test
 hook: `AirDefence.of(host).spawn(kind, pos, heading, alternates)` (kind `s300`, `tor`, `zsu`, or a shoulder-fired team
 `strela` or `igla`, §15.8) adds each part as a mission entity (`ad:N`) with its model or stand-in shape (§15.4) and arms
 each firing part as a combat.gd unit without a brain (`add_ground_unit`). The test is
@@ -1853,13 +1857,13 @@ from a hostile jet; a friendly's (a defending wingman's) jams the enemy, not the
   own command post.
 - The gun's record (the 23 mm, a draft, threat-records.md) and the site's guidance of its missiles: the missile homes
   by itself and flies on when the track radar dies.
-- Roads for the move; §11-121's other moves (after a reconnaissance overflight, after 4–6 hours in place); a battery
+- §11-121's other moves (after a reconnaissance overflight, after 4–6 hours in place); a battery
   of several sites moving a third at a time.
 
 ### 15.8 Shoulder-fired teams
 
 The user, 22 Nov 2026: "Ok follow your suggested order" (the list that named shoulder-fired missiles as a missing
-low-altitude threat; modern-iaf/docs/ai-plan.md K16). A team runs on the same Rust site (`Kind::Strela`,
+low-altitude threat; modern-iaf/docs/ai-plan.md K19). A team runs on the same Rust site (`Kind::Strela`,
 `Kind::Igla`) and the same dev hook, `spawn("strela" | "igla", pos, heading, alternates)`. Two types stand for the two
 seeker generations the threat set holds (modern-iaf/docs/threats.md: the Strela-2 with Hezbollah and in Gaza, the
 Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`, `a_team_…`,
@@ -1910,7 +1914,8 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
 
 The user, 19 November 2026: "we need to have the code for ai enemies. Just isn't reachable by mission yet"; the air
 threats of the later Epic Fury work are one-way attack drones of the Shahed-136 class. Each salvo runs on the Rust
-salvo (`crates/iaf-ai/src/drone.rs`, gdext `IafSalvo`). No mission launches one; Scramble does (§23).
+salvo (`crates/iaf-ai/src/drone.rs`, gdext `IafSalvo`). The prologue's raid launches them (§28, `raid.gd`); Scramble
+does too (§23).
 `shared/ai/drones.gd` is the dev and test hook: `load("res://shared/ai/drones.gd").of(host).spawn(route, count, agl,
 interval)` launches `count` drones along `route` (world points; the last is the end point on the ground), `agl` m above
 the terrain (0: the type's),
@@ -1979,7 +1984,6 @@ engine sound: no sound on disk fits a small piston engine.
 
 - The warhead's damage at the end point, the launch from the rack and the climb (the mission work).
 - The 6-DoF data for the type (open).
-- The integrated network (ai-plan K6, §15.5) and the enemy fighters (K3, K4, §18) are built since.
 
 ## 17. Modern IAF's skill levels (ours)
 
@@ -2048,8 +2052,8 @@ MiG-29 first (modern-iaf/docs/ai-plan.md K2–K4). Step 1 (K2, 2026-11-22): the 
   `ai_flights.gd` finds the plane as for any mission aircraft and Models: Detailed draws our model.
 - **The flight.** It flies under the shared autopilot's loops (§7–§8): start-up, taxi, take-off, the route, the
   landing, the taxi in and parking, on the 6-DoF. Its final approach flies its own α (`Jet::final_alpha`, 10°).
-- **The dev hook.** No mission places one (the user, 19 Nov: "we need to have the code for ai enemies. Just isn't
-  reachable by mission yet"; Scramble's MiG-29 pairs on CAP use it, §23): `ai_flights.gd` `spawn(unit, at, heading,
+- **The dev hook.** Scramble's MiG-29 pairs on CAP use it (§23), and a campaign day's enemy patrol flies on it
+  (range.gd `enemy_flight`): `ai_flights.gd` `spawn(unit, at, heading,
   route)` puts a jet of a bdb unit in the world with its plane, flight model and model (a flyable unit, such as the
   Sufa, its plane from its aircraft definition, as a mission's wingman), its route under its autopilot, on the player's
   enemy side; the caller sets its modes (take-off 9, the waypoints 7, the landing 8), as a brain's rules would.
@@ -2085,8 +2089,8 @@ hostile jet, which the pair knows only while its radar holds it.
 | defence | a missile at it, after its reaction (a lock alone does not stop the attack): an infrared one the break into it; a radar one the beam at its height (tactics 0), the notch down into the look-down, the missile beamed (1), the drag, a 4 g turn away then full power going down, while the missile is farther than 20 km, inside that the notch (2); chaff or flares each decision while the missile is within 6 s, the 5 s clear (§8.8) | the descent: the steer point 500 m below, near 10°, down to 500 m above the ground; drag 400 m/s |
 | back | the bogey lost, past 150 km from the station, or nothing left to shoot with none flying: back to the CAP | 150 km |
 
-- **The host** (`ai_flights.gd` `_step_enemy`, each frame after every jet's step): the bogey (`IafAi.set_bogey`: the
-  vector, the jet as it is), each jet's threat (its RWR's locks and the missiles at it, as the wingmen's, now by side),
+- **The host** (`ai_flights.gd` `_step_enemy`, each frame after every jet's step): the bogey (`IafAi.set_gci`: the
+  network's or the vector's track, the jet as it is), each jet's threat (its RWR's locks and the missiles at it, as the wingmen's, now by side),
   its weapons (`set_weapons`: `_pick_aa` selects, of the missiles left, the one with the shortest reach whose envelope
   holds the bogey, else the farthest reaching, and gives its DLZ), then the shots (`combat.gd` action 300), the decoys
   (310 / 320) and its radar's lock on the bogey while it holds it (`combat.gd on_lock`: the target's RWR). A jet from
@@ -2545,7 +2549,7 @@ an enemy drawn at random, and the AWACS gives the task by radio. It is the playe
 alert launch from its base is the enemy's scramble of §18.3, a separate thing that Scramble's roll may include.
 
 The user, 22 November 2026, approving the order of the AI jobs ("Ok follow your suggested order"), whose last item was
-free combat: a small front-end setup, then fly; not a mission (modern-iaf/docs/plan.md: no missions or campaign yet).
+free combat: a small front-end setup, then fly; not a mission.
 On its first version (A81, 24 November 2026): "1. call it "Scramble" and הזנקה in hebrew. 2. where is based on the
 plane they choose, right? 3. by default, start in-air, with awacs calling or giving orders what to bomb. 3. too much
 enemy options, should be some random selection." On the second (24 November): "why we choose area if in all other
@@ -2712,11 +2716,10 @@ writing on the subject uses):
 ### 24.3 The Eitam in the sky
 
 The IAF's Eitam is the Gulfstream G550 with the EL/W-2085 (the CAEW)[^w-elw2085][^w-g550]. It flies as the other AI
-aircraft do (since 25 November 2026, the coordinator's "close that too: build its flight from the public G550
-figures"): its 6-DoF (`sixdof::jets::g550`, modern-iaf/docs/flight-model.md §9.22: TP-1538's tables on the G550's
+aircraft do: its 6-DoF (`sixdof::jets::g550`, modern-iaf/docs/flight-model.md §9.22: TP-1538's tables on the G550's
 wing, its weights, two BR710s and its limits; type 1021, the aircraft definition `shared/extra/planes/eitam`) under the
 autopilot's steer loop (`MODE_STEER`), to a point 20 km along the heading it wants at 41,000 ft. Its turns, climbs and
-speed changes are the G550's; before, it was a point mass turned and sped up at fixed rates.
+speed changes are the G550's.
 
 | figure | value | source |
 |---|---|---|

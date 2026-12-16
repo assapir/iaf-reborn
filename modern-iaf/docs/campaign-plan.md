@@ -310,7 +310,7 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
 | `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
 | `loadouts` | the picked flight's mission load by `task.unit`: station → store ([data-formats.md](data-formats.md) §5 `loadout`); `loads` lists the same stores for the day screen |
-| `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5 (proposal); `prologue_jet` the jet it flies |
+| `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5; `prologue_jet` the jet it flies |
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
 **The known campaigns.** Each card on the Campaign screen comes from one record; a campaign whose record has no
@@ -386,7 +386,7 @@ events in and events out (§12 reuses them in real time).
   flight against the sites in reach of the route (strike flights against those sites: the IAF has no sourced
   anti-radiation missile, [research/anti-radiation.md](research/anti-radiation.md)), escort if drones or threats need
   it, a tanker slot, the AWACS's orbit. Flights are four-ships or pairs.
-- **Package roles in Epic Fury** (proposal): strike, suppression of air defences, launcher hunt (armed reconnaissance
+- **Package roles in Epic Fury**: strike, suppression of air defences, launcher hunt (armed reconnaissance
   in a kill box), CAP over Israel against drones, tanker, AWACS. Each maps to a flight task (§9.3).
 - **Squadrons and jets.** Each flight takes a squadron's ready jets and rested pilots; the jet type fits the task and
   the weapon (the F-35I leads into defended areas, inferred from 2025[^fpri]); the stocks limit the loads.
@@ -417,7 +417,8 @@ the same way when loaded again.
 
 - The player's package flies live: his four-ship and the package's other flights, up to the size the Iris Xe holds
   (K12 measured 7 AI jets with sites, drones and a convoy inside a 60 fps frame after its fixes). A bigger package flies
-  its other flights by numbers (the user's rule, §1).
+  its other flights by numbers (the user's rule, §1). As built, only the player's four-ship flies live until the
+  package lead exists (§9.3, §9.4 item 1).
 - Another package flies live when its route comes within a set distance of the player's planned route within a set
   time of his (proposal: 150 km and 15 minutes, inferred from the AWACS picture's reach).
 - The sites, launchers and targets near the planned route are placed live in the state the war left them.
@@ -436,7 +437,7 @@ the same way when loaded again.
 
 ## 8. Winning and losing
 
-Each campaign's record holds its goals. For Epic Fury (proposal; the numbers are inferred and tuned in play):
+Each campaign's record holds its goals. For Epic Fury (the numbers are inferred and tuned in play):
 
 - **The length:** the war runs to its last day, day 40 (the ceasefire, §3). Meeting the goals early does not end it:
   in the real war Iran fired to the end. Only a war with nothing left standing to strike ends before day 40.
@@ -492,7 +493,7 @@ Game logic is in Rust; Godot wires and draws.
 
 ### 9.3 The GDScript side, and a package as a flyable mission
 
-- A gdext class (IafCampaign, inferred name) in `crates/iaf-godot` answers the screens: the campaigns and their states,
+- A gdext class (`IafCampaign`) in `crates/iaf-godot` answers the screens: the campaigns and their states,
   the day's ATO, a flight's briefing data, the refusal line for a pick, the day's results. The screens draw what it
   answers.
 - **As built (8 December 2026):** `State::mission` writes the picked flight's readable mission from the war as the
@@ -529,20 +530,6 @@ Game logic is in Rust; Godot wires and draws.
   every other flight by numbers, and `iaf_campaign::debrief` gives the sortie's record (its targets' units down, its
   jets lost; Debrief · Campaign). Its debrief opens; its Back opens the day's results. A flight left from the pause
   menu writes nothing and the day stays open.
-- **The plan before the build:** a package becomes a mission in today's readable format ([data-formats.md](data-formats.md) §5), written by the
-  core and compiled in-process with the same compiler (`sim.rs compile_mission`) into the player's own folder, not
-  `assets/`: it is a record of the game, not built data, so no stamp. It holds:
-  - `start`: the player's four-ship at its squadron's base;
-  - `flights`: the package's other flights (Kidon 2…4) with task, start and route;
-  - `route` with the target steerpoint;
-  - `targets` and the sites: the state's units near the route;
-  - `tanker`: the package's tanker track;
-  - `loadout`: the pick;
-  - `time` and `weather`: the day's.
-- **The existing pattern:** Scramble already makes a flight at run time from a base mission and places the enemy
-  through the dev hooks (`flight/fly.gd prepare_free`, [front-end.md](front-end.md) §2.1), with an air start. The
-  campaign either follows it or uses the compile above; the compile is the cleaner one (the briefing, the debrief and
-  the scorer read the mission file as for any mission; inferred).
 - The briefing, the Loadout screen and the debrief are the existing screens, fed by the generated mission.
 
 ### 9.4 What is missing (listed, not planned as built)
@@ -607,14 +594,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
 11. **Rescue of a downed crew:** not modelled.
 12. **The record of the debrief:** a campaign flight's goals and the day's results on the debrief.
-13. **Ballistic missiles in flight:** the body, its re-entry light, its launch seen on a launcher hunt (§16.4).
-14. **Friendly air-defence batteries:** the sites on our side, their threat-picking rule and the defended areas (§16.4).
-15. **Interceptor records:** Arrow 2, Arrow 3, the Stunner, the Tamir; stages, the vertical launch, the exo kill vehicle
-    (§16.4).
-16. **Drone types:** the Shahed-238 and a cruise missile as `drone.rs` specs (§13.3).
-17. **Models** of our own: the Stunner, Arrow 2, Arrow 3, the Shahed-238, the Kheibar Shekan and David's Sling's
-    launcher (§16.9); the Quds drawn with the Paveh's model.
-18. **The CAP against drones and the leaker goal** in missions (§13.3).
+13. **The prologue's leftovers:** the ballistic missile's re-entry light, the debris chance, an AI-led flight's own
+    CAP orbit (§13.3, §16.8).
 
 ## 10. The map problem
 
@@ -881,7 +862,7 @@ panel, the Campaign screen's goal bars and loss rows, and the footer.
   salvos at Israel").
 - **The list** at the inline start: the day's packages in the day screen's grouping, each target a row with its result
   (destroyed, damaged, missed), the player's flight marked by the pilot's initials (§11.3).
-- **The side panel:** a small map of the day's targets, each marked hit or missed (the day's route sketch, proposal);
+- **The side panel:** a small map of the day's targets, each marked hit or missed (the day's route sketch);
   under it our losses as counts (jets, aircrew missing), the home front's damage bar and the intercept stock per
   system (Arrow, David's Sling, Iron Dome) as bars.
 - **The enemy's day:** one block under the list: the salvos at Israel (launched, intercepted, landed), the sites
@@ -1050,9 +1031,9 @@ drones, is inside it. The station and the spawn points below are inside the box 
 - **The start:** on the runway with engines running, at the scramble (הזנקה), the AWACS (Eitam) sending the flight
   to its station. A mission can start this way today.
 - **The hour:** 00:00 on 14 April, under the setting crescent (inferred: the drone wave at the border).
-- **Loads** (proposal): air-to-air: the F-35I's internal AIM-120s and the gun (some flew clean[^avi-videos]).
+- **Loads**: air-to-air: the F-35I's internal AIM-120s and the gun (some flew clean[^avi-videos]).
 
-**The threats in waves** (proposal; the counts are the mission's share of the night, inferred, and compressed: the
+**The threats in waves** (the counts are the mission's share of the night, inferred, and compressed: the
 real night ran about five hours, the mission about an hour):
 
 | wave | when (mission minutes) | what | the flight's part |
@@ -1117,20 +1098,12 @@ Has (`crates/iaf-ai`, [../../docs/ai.md](../../docs/ai.md)):
 - Scramble's "drones" task: the AWACS sends the flight to a salvo (`free_combat.rs`);
 - the AWACS and the Eitam's calls, the four-ship, the night and the goggles.
 
-Missing:
-1. **Threats placed by a mission** (§9.4 item 2): salvos with their counts, routes and times as mission data.
-2. **The Shahed-238 and the cruise missile:** each a `drone.rs` `Spec` (cruise speed, height, turn), with a model.
-3. **Ballistic missiles** and the friendly batteries with their interceptors (§16.4).
-4. **A CAP task for our flights against drones** (§9.4 item 3): an orbit, the commit on a salvo, the AWACS's
-   leaker calls, the wingmen sharing the targets.
-5. **A mission goal on leakers** and the grading above (the debrief's count of threats by fate).
-6. **The engagement zones** on the maps and the call (§16.7).
-
 **Built (7 December 2026, [../../docs/ai.md](../../docs/ai.md) §28):** the mission `great_drone_night` (menu id 2101,
 category `campaign`) with its `raid` block ([data-formats.md](data-formats.md) §5): the waves of the script
-page as mission data (13: the script's salvo 3c split into 3c and 3d) (items 1–3), the leaker goal with the debrief's count by fate and the logbook entry (item 5),
-the AWACS's calls with the leakers and the south group sent to the element (item 4's calls), and the zones' call and
-graded time (item 6's call), and the zones on the maps (10 December 2026, item 6): the briefing map draws every zone
+page as mission data (13: the script's salvo 3c split into 3c and 3d), the Shahed-238, the cruise missile, the ballistic
+missiles and the friendly batteries with their interceptors, the leaker goal with the debrief's count by fate and the logbook entry,
+the AWACS's calls with the leakers and the south group sent to the element, and the zones' call and
+graded time, and the zones on the maps (10 December 2026): the briefing map draws every zone
 as a ring with its name, and in flight the zone the jet is in (the one the call names, `iaf_ai::raid` `Raid::zone`)
 shows as a red ring on the moving map (the F-35I's TSD, the F-16s' HSD, as a SAM site's) and by name on the DED's CNI
 page (`ARROW ZONE`). Nothing hits Israel: the last layer brings down what the batteries miss. The drone is
@@ -1193,7 +1166,7 @@ below).
   Scramble, "הזנקה", is this; the press: "הזניקו מטוסי קרב… שיירטו אותו"[^ynet-array]).
 - **The trade:** every jet on CAP is a jet not striking. The planner weighs the expected home-front damage saved
   against the strike's value (inferred), so a defensive day plans fewer strikes. The day's screen shows the CAP flights
-  as packages of their own ("CAP · East" / "סיור קרב אווירי · מזרח").
+  as packages of their own ("CAP · East" / "פטרול · מזרח").
 - **The player:** may pick a CAP four-ship as any flight. Its mission is the prologue's (§13) with the day's salvo, the
   day's ground air defence (§15) and the day's stocks.
 

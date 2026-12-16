@@ -1,4 +1,4 @@
-# Modern IAF flight model, step FM-0: own data for the existing model
+# Modern IAF flight model
 
 **Terms:** FM = flight model; FM-0 = this step: our own data in the 1998 model's file formats, read by today's
 `crates/iaf-flight`; 6-DoF = the own six-degrees-of-freedom model (item C2, §9); AB = afterburner; CD0 = drag
@@ -7,7 +7,8 @@ attack; lef = the F-16's leading-edge flap; REAL row = a jet's row of public fig
 `crates/iaf-flight/src/data_set.rs`; "inferred" = our own reasoning; "open" = a figure still to find; "model constant" = a
 gain of the 1998 model's own channels, the loader's built-in value.
 
-FM-0 is item C1 of [plan.md](plan.md). It gives the sim's four jets flight data made from NASA TP-1538[^tp1538] and
+The sim's jets fly the own 6-DoF (§9) on the data `iaf-sim fm` writes (§1–§4). FM-0 is item C1 of
+[plan.md](plan.md). It gives the sim's four jets flight data made from NASA TP-1538[^tp1538] and
 from the public figures already collected for the game's Real data set. The original game keeps its own data and
 behaviour.
 
@@ -24,10 +25,8 @@ IAF_JET=F-16I IAF_INSTALL=$PWD/assets/converted/own cargo test --release -p iaf-
 [docs/flight-model.md](../../docs/flight-model.md) §1 and §3. `iaf_flight::load` reads them unchanged. The file sets
 every key the loader reads, each with its source as a comment.
 
-The Rust module is the port of the first version, the Python script `fm0.py` (2026-11-02, removed), and
-keeps its arithmetic: its sums are Python's compensated `sum()`, its rounding ties to even. At commit 1c610001 its
-output equalled the script's last output (9 November 2026, Python 3.14.9) byte for byte; the files' comments name
-`iaf-sim fm`. The test `sim_fm0::tests::output_matches_fixture` holds the SHA-256 of the output.
+Its arithmetic is Python's (compensated sums, rounding ties to even); the files' comments name `iaf-sim fm`. The test
+`sim_fm0::tests::output_matches_fixture` holds the SHA-256 of the output.
 
 | sim jet | flies as (type, `data_set::TYPES`) | own section | on top: REAL row |
 |---|---|---|---|
@@ -204,7 +203,7 @@ section under its REAL row.
 `IAF_INSTALL=$PWD/assets/converted/own cargo test --release -p iaf-flight --test validation` (2026-11-02). The test
 measures each jet against the public ranges in `crates/iaf-flight/tests/validation.rs`; "ok" is inside, "close"
 within 10 %, "OFF" further. The F-16 rows' reference is the F-16C Block 30/40, so the D's smaller fuel tank reads
-OFF there. Picture: the same tables as an HTML page (the C1 section of the "IAF 2026 Progress" page).
+OFF there.
 
 **F-16D Barak, the own `[F-16]` alone (Original data set)**
 
@@ -323,12 +322,12 @@ dropped exact-military fit (§3) climbed 17,900 ft/min at 450 kt from 4,000 ft.
 
 * The F-35I's and F-15I's REAL rows hold fits for the 1998 thrust shape (`alt_thrust`, `cd0`, `wave_drag`) and the
   Sufa's `cd0` is the 1998 value + 1 %; on the own data the top speeds at altitude miss (§5). The rows also serve
-  the original game, so FM-0 leaves them. The 6-DoF (C2) replaces the 2 × 2 thrust table and the CD0 + K·CL²
-  drag with TP-1538's tables and an engine model, which removes these fits from the sim.
-* The thrust table: zero at 20 km and too much thrust aloft; military high in the transonic range (§3). C2.
+  the original game, so FM-0 leaves them. The sim's jets fly the 6-DoF (C2, §9), which uses TP-1538's tables and an engine
+  model in place of the 2 × 2 thrust table and the CD0 + K·CL² drag; these fits hold for the 1998 model on this data.
+* The thrust table: zero at 20 km and too much thrust aloft; military high in the transonic range (§3), in the 1998 model on this data.
 * The Barak's REAL row on the own data: Mach 1.63 at sea level and Mach 2.36 at 40,000 ft (public 1.2 / 2.0). Its
   wave drag 0.02 was fitted on the 1998 CD0 0.055. The row is not refitted: it also serves the original game's Real
-  flight data, where it is in range. Open for C2.
+  flight data, where it is in range.
 * LimitAlphaVisual stays 15 (the loader's): the shown α stops at 15° where TP-1538's lift curve puts a 6.3 g, 420 kt
   turn at about 21° (inferred, §4).
 * The 1998 handling gains (MaxBeta, BetaRate, G_Rate, G_RateForAoa, the α and rudder channel gains,
@@ -1179,11 +1178,6 @@ command); the numbers are from its prints and the blackbox. 2026-11-03, on the f
 
 Before the ground-surface checks (commit 417993a6), the same approach ended in a landing: touchdown at 196 kt sinking
 481 ft/min, stopped in 1,377 m (4,517 ft) on the brakes in 30 s (1 landing counted).
-
-Pictures (in the session's scratchpad, for the "IAF 2026 Progress" page): the flight's timeline
-(`tools/flight_timeline.py`: take-off, the turn, the climb, the approach and the touchdown), the earlier landing's,
-the top-speed run's, Cm(α) at three stabilator settings against TP-1538's two trims, and the Table V roll against
-TP-1538's times.
 
 ### 9.15 The wave drag: fit to public performance
 

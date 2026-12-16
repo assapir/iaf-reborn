@@ -189,13 +189,12 @@ called TFLIR on the cockpit displays"[^baseline]. The threat format is TWD. MENU
 
 ### What is left on the F-35I
 
-The pilot's layout changes, WPN-A / WPN-S, CNI, FCS, PHM, CHKLST, DIM, the HUD repeat, the DAS format's frame and the
+The pilot's layout changes, WPN-A / WPN-S, CNI, FCS, PHM, CHKLST, DIM, the HUD repeat, the DAS format's frame and picture and the
 function bar's pop-ups are built in Modern IAF (2026-11-17, [f35i.md](f35i.md) §4.3), on inferred layouts. Left:
 
 1. The real layouts of WPN-A / WPN-S, CNI and the low-value formats once a source shows them.
 2. The SRCH and TWD layouts once a source shows them (open).
-3. The DAS camera picture ([avionics-plan.md](../modern-iaf/docs/avionics-plan.md) §8 item 5).
-4. The MENU page's LITES and HMD pages (the lights and the helmet picture work from their keys, controls.md §2).
+3. The MENU page's LITES and HMD pages (the lights and the helmet picture work from their keys, controls.md §2).
 
 ## F-16C/D Barak (Block 30/40)
 
@@ -288,8 +287,8 @@ fig. 1-77).
   across (inferred).
 
 **Game frame (inferred).** The game's 132 × 132 MFD has its own button rows (mfd.md §1). The real frame needs 5 OSB
-label places per side. How the game's buttons 0xb..0x14 map onto the real OSB numbers is open until the cockpit's
-button layout is compared. The real convention: format selection at the bottom, sensor modes at the top. The game's
+label places per side. The game's buttons map onto the real OSB numbers by their place (built: mfd.md §9,
+`f16_mfd.rs` `real_osb`). The real convention: format selection at the bottom, sensor modes at the top. The game's
 MENU page becomes the real format menu.
 
 ### FCR (fire-control radar): game page 2
@@ -390,15 +389,15 @@ azimuth coverage in NM.
 |---|---|
 | Target symbols | contacts (up to 15): searched → square, tracked → triangle, locked → triangle in a circle; altitude → 2-digit kft; aspect → the triangle's rotation in 22.5° steps; speed → the velocity line and the CAS; azimuth / range → the B-scope place |
 | Mode and submode | sub-mode `state+0xa04`: LRS → CRM `LRS` (or `RWS`), TWS → `TWS`, STT → the STT layout, ACM / BORE → ACM `20` / `BORE`, GMT → GMT, MAP → GM |
-| Range scale | `state+0xa08`: the game's 5..160 NM onto the real 10..160 NM (5 NM has no real step: open; clamping to 10 is inferred) |
+| Range scale | `state+0xa08`: the game's 5..160 NM onto the real 10..160 NM (built: the game's 5 NM is kept, "F-16C/D Barak" above) |
 | Antenna carets | `state+0xa0c` / `+0xa10` |
 | Steerpoint triangle | the current waypoint |
 | Horizon | roll, pitch |
 | DLZ | the missile envelope, on the right edge in A-A missile modes (fig. 1-27 "DYNAMIC LAUNCH ZONE") |
 | GM map | the game's isr.bmp ground picture |
 
-The game has no state for the bullseye, AIFF, AIM-120 tails, the CNTL page, target history or the altitude tracker:
-draw them static or leave them out (inferred).
+The 1998 game has no state for the bullseye, AIFF, AIM-120 tails, the CNTL page, target history or the altitude
+tracker; Modern IAF's F-16s draw the bullseye, the AIFF's replies and the CNTL pages (built: mfd.md §9 "Modern MFDs").
 
 ### SMS (stores management): game page 1
 
@@ -435,8 +434,7 @@ draw them static or leave them out (inferred).
 
 **Driven by** (inferred):
 - The game's 9 stations (0x1c-byte records {type, count, name} at `state+0x3a8`) → stations 1..9; the two text lines
-  ← count and name. The order of game stations 0..8 against the real left-to-right numbering is open (the game's
-  position table puts st0 at the lower left and st3..5 across the top).
+  ← count and name. Built: SMS INV's OSBs select stations 1..9 (mfd.md §9).
 - Quantity (1..14) → `RP`; interval (10..200) → the release interval in feet (the game's unit is open).
 - The game's A-A / A-G selection → the AAM / A-G pages. Gun rounds → `ftol(rounds/10)` + `GUN`.
 - Fuel (on the game's stores page) has no SMS field; the F-16 shows fuel on a gauge and the DED. Inferred: leave it
@@ -475,7 +473,7 @@ draw them static or leave them out (inferred).
   goes.
 - The game draws heading-up with the ownship at (65,85), 0.64 of the way down: already near "¼ up from the bottom".
 - The radar's azimuth scan and range → the sensor volume wedge.
-- The map EMF (map.emf) has no real counterpart: left out.
+- The map EMF (map.emf): the colour jets draw it under the HSD (built: mfd.md §9).
 
 ### WPN and TGP: game pages 5 (TV) and 6 (FLIR)
 
@@ -579,9 +577,9 @@ The ALR-69 (the MLU's EWPI, fig. 7-3, p. 209)[^mlu1]: PRI mode shows the 5 highe
 16; a red ML (missile launch) light flashes at 3 Hz with a flashing symbol and a launch tone; `SEP` and `UNK`
 buttons.
 
-**Driven by** (inferred; the emitters in rwr.md): bearing → angle; strength / range → radius (inner ring = 25 NM);
-class → SAM digit / AAA box / wingform; lock → the lethal square; launch → the circle and a flashing `MA`; the top
-threat → the diamond. This dial is a panel instrument, outside the MFDs.
+**Built** for Modern IAF's F-16s: [modern-iaf/docs/ews.md](../modern-iaf/docs/ews.md) §2 (placed by lethality,
+inferred). The 1998 game's panel dial draws the original's symbols (rwr.md §4). This dial is a panel instrument,
+outside the MFDs.
 
 ## F-15C/D Baz
 

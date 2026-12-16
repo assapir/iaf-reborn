@@ -132,7 +132,7 @@ Done page shows no menu tick there.
 
 ## 2. The data folder
 
-In the checkout the data is `assets/` beside the projects, as before. A bundle never writes its own folder, so an
+In the checkout the data is `assets/` beside the projects. A bundle never writes its own folder, so an
 update replaces the game and keeps the data. Its data folder is per user, shared by both games (as `assets/` is):
 
 | system | the data folder |
@@ -144,7 +144,7 @@ update replaces the game and keeps the data. Its data folder is per user, shared
 The wizard's first page shows it with a Change… button (bundles only): the folder picked is written to `IAF/data-folder.txt`
 in the same per-user folder, and the wizard opens again on it. Data already built stays where it was.
 
-`$IAF_ASSETS_DIR` overrides both, as before (tests). The settings, pilot records, flights and logs stay in Godot's
+`$IAF_ASSETS_DIR` overrides both (tests). The settings, pilot records, flights and logs stay in Godot's
 user folder (`user://`, per game), in the checkout and in a bundle alike.
 
 ### One place
@@ -384,7 +384,8 @@ the last run's choices whose stamps no longer hold: their code or inputs changed
 the patch, the Hebrew packs) keeps its stamp's line while its size is the one listed, so no start reads a whole CD
 image; a file that moved or changed size is read, and its step then shows when it would run again. Steps that keep
 no stamp of their own decide for themselves (imagery, the scenery's
-fetch, the guides) and are left out, as is the launcher in a bundle. Before the first setup it finds nothing (the
+fetch, the guides) and are left out, as is the launcher in a bundle. Modern IAF also offers the Survey of Israel
+sheets still missing (step `mapi2015-fetch`, which keeps no stamp), by the sheets' mean size. Before the first setup it finds nothing (the
 game opens the wizard anyway): a data folder counts as never set up, also when some data is there, without the last
 run's choices (Jane's IAF reborn's `setup.json`; Modern IAF's `converted/modern-iaf/setup.json`, which the wizard's
 Include boxes and a run's start write) or, in Modern IAF, without a stamp of a step a run finished. So Always

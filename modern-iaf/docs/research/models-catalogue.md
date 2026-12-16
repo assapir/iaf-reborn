@@ -1,8 +1,8 @@
 # 3D models for targets and airbases — research catalogue
 
 This page lists 3D models that Modern IAF could use for ground, sea and air targets and to fill its airbases with
-shelters, hangars, vehicles and parked aircraft. It is research only: nothing here is implemented, and no model was
-downloaded to write it. The user asked for it on 17 November 2026: "find models for targets etc, without implementing
+shelters, hangars, vehicles and parked aircraft. It was written as research on 17 November 2026; the models the game
+uses are listed in [docs/credits.md](../../../docs/credits.md) "Model credits". The user asked for it on 17 November 2026: "find models for targets etc, without implementing
 them- sam, tanks, whatever might be useful" and "fill the base with hangers and building and other airplanes".
 Research date: 17 November 2026.
 
@@ -21,7 +21,7 @@ Research date: 17 November 2026.
 Scope: what each object is, where its model comes from, and its licence. Performance and use of any weapon system are
 out of scope (parked in this project).
 
-## 1. What the sim has today
+## 1. What the sim had on 17 November 2026
 
 **Models in the repo** (credits: [docs/credits.md](../../../docs/credits.md) "Model credits"):
 
@@ -260,19 +260,8 @@ What each of the sim's five bases has and lacks:
 - **Ask the project with no licence file for a licence** (question 3, OPRF assets): "yes".
 - **Parked-aircraft detail** (question 4): "why not just use the same models": parked aircraft use the flying jets'
   models.
-- **Which base first** (question 5): "pick". The orchestrator picked Ramon, the Sufa's home base.
-
-## 8. Open questions for the user (asked before the decisions)
-
-1. **Sketchfab downloads** need a free account (the F-35I's did). Is that acceptable for the CC BY vehicles and the
-   mgg8 CC0 aircraft, or should the first round use only sources without an account?
-2. **GPL v2 FlightGear models** (the database's and the older FGAddon aircraft): fetch them in setup like the F-15,
-   or first ask their authors for "or later" so they can ship?
-3. **OPRF assets**: ask its maintainers for a licence statement? One "yes" would add SAM sites, AAA, ships, depots and
-   M1 / Bradley / MLRS vehicles from one 155 MB source.
-4. **Parked aircraft detail**: low-poly static models (about 200 KiB each) or detailed ones (2–4 MB, 90–250k faces
-   each) within the Iris Xe budget?
-5. **Which base first**: Nevatim (shelters, hangars and the transports) or Ramon (the Sufa's base)?
+- **Which base first** (question 5, Nevatim with its shelters, hangars and transports, or Ramon): "pick". The
+  orchestrator picked Ramon, the Sufa's home base.
 
 [^sm-api]: FlightGear Scenemodels, model list and file sizes through the site's public API, read 2026-11-17:
     https://scenery.flightgear.org/api/models (per model: `/api/models/<id>` and `/api/models/<id>/files`)

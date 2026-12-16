@@ -200,12 +200,8 @@ terrain units (`FUN_004053f0`): `X = tx·1.2411389 − 166850`, `Y = 1043780 −
   - The tree is re-chosen after 100 m of movement, 0.5 s, or new data.
 - **Loading**: the flight scene shows the front end's mission wait screen. It starts the simulation only when
   `ground_ready()`: every node within 8 km at full detail and the heights under the jet are loaded (~3 s).
-- **Differences from the original** (rendering may be nicer):
-  - here a mesh with vertex LOD (level of detail); the original draws rows;
-  - finer imagery at distance;
-  - a 200 km view distance; the original has ~21–124 km;
-  - continuous heights; the original has 1.24 m steps;
-  - the physics height is the drawn surface; the original takes a 5-tap smoothed sample of the finest decoded tile.
+- **Differences from the original**: [deviations.md](../deviations.md) §1 (Ground height, Terrain rendering, View
+  distance); the imagery is also finer at distance.
 - **Frame rate** (Intel Iris Xe, 1920×1080, vsync off, cockpit view): on the runway 111 fps, at 1500 m 73 fps, at
   6000 m 60 fps.
 

@@ -1,7 +1,7 @@
 # Real voice warnings ("Real Betty") — research
 
 This page records what the real aircraft's voice warnings are, where recordings exist, and what we may use. It is
-the research for the wishlist item "Real Betty" in [roadmap.md](roadmap.md). The game's own Betty is in
+the research behind Extras → Real Betty (built, §7). The game's own Betty is in
 [sound.md](sound.md) §4. Research date: 2026-10-19.
 
 **Terms**
@@ -58,11 +58,11 @@ setup, like the imagery):
   speech from a voice whose licence allows redistribution (checked per voice).
 - **From the install:** the original game's `Cock_Bty_*.wav` wherever the word matches (e.g. "Altitude",
   "Pull up", "Warning", "Caution").
-- **Downloaded during setup (optional):** FlightGear's F-16 set (see §3); a folder of the player's own samples,
-  `assets/real_betty/<jet>/<phrase>.wav`.
+- **Downloaded during setup (optional; not built):** FlightGear's F-16 set (see §3); a folder of the player's own
+  samples, `assets/real_betty/<jet>/<phrase>.wav`.
 - **Not usable:** Falcon BMS, DCS, video or YouTube rips.
 
-## 5. Proposed design
+## 5. Design (built as §7)
 1. A behaviour switch first: per-jet phrase tables (which warnings speak, which words, which priority), in Rust.
    - F-16: the VMS list and priorities; WARNING in place of Fire and Engine; no Over-G voice; BINGO in place of the
      two Fuel calls; ALTITUDE at 300 ft with the gear up.

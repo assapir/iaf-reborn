@@ -15,7 +15,7 @@ The plan is the user's (17 November 2026): each jet has a full flight manual in 
 about its jet; the game manual holds what is not about a jet and links to the jets' manuals; PDF is the only
 published form.
 
-## 1. State and next (18 November 2026)
+## 1. State
 
 **State.** The user approved the manuals on 18 November 2026 ("Ok with manauals, finish them"); they are on `main`.
 Written in the three jet manuals: chapter 1 "Description and systems" whole (1.1 The aircraft, 1.2 Cockpit
@@ -36,11 +36,6 @@ outline holds a planned section.
 
 The game manual has a Hebrew edition (§2.1), written whole on 18 November 2026. The user reads it before it counts as
 final: no agent is a native reviewer.
-
-**Next, in this order.**
-
-1. Each row of section 1.2's F-16 tables against the flight manual's section I (§7); its text is searchable
-   (§2 "Chapter 1's system sections").
 
 ## 2. The outline
 
@@ -467,7 +462,9 @@ ImageMagick; the darkest good picture, the Adir's threat display with a missile 
 
 **A drone in a picture** flies where its own flight model is: moving its node (`mission_entity_moved`) does not move
 it, and it is back on its path the next frame. A script puts the jet behind the drone where it flies (`_behind` in
-`_fcr_shot.gd` and `_f16_weapons_shot.gd`: the drone's flight model state, the jet at its velocity and pitch).
+`_fcr_shot.gd` and `_f16_weapons_shot.gd`: the drone's flight model state, the jet at its velocity and pitch). For the
+helmet (`d_helmet`) the lock is taken ahead, then the jet moved, and the script turns the head itself, the camera
+`VIEW_3D_LOOK_DOWN_DEG` below it on the drone.
 
 **A night picture** (checked 19 November 2026). Modern IAF's front end has no hour setting: a mission's hour is its
 `time` in `modern-iaf/data/missions/<name>.json`, compiled into the start time (misc `0x460`). A flight that starts at
@@ -524,6 +521,7 @@ Parts:
 ## 7. Open
 
 - Cross-manual links in macOS Preview: to check on the Mac.
+- The game manual has no Campaign section, though the Missions screen's Campaign card opens the Campaign screen.
 - The manuals' marks checked against the status data and the code on 2026-11-18: the F-16's CMDS O1, O2 and JMR
   switches only move (`cmds.rs` keeps their state and nothing reads it), so their status is `moves`.
 - Found while writing chapter 1, the game's and listed, not changed here: the Manuals screen names the game manual
@@ -576,12 +574,6 @@ Parts:
 - Open in chapter 2's sources: the F-16's climb schedules (the performance manual, not public); for the F-35 the climb
   schedule, the approach speeds, the landing technique and the air-refuelling cockpit procedure; the footnote for the
   F-16's exterior inspection names figure 2-4 without its page.
-- Chapter 6's F-16 pictures are all taken. The last two, the gun's funnel with a lock (`d_hud_gun_lock`) and the
-  helmet (`d_helmet`), on 19 November 2026 (`_f16_weapons_shot.gd`, `display` figures without numbered arrows): the jet
-  is put behind the drone where its flight model has it (§4 "A drone in a picture"), the lock taken ahead, then the jet
-  moved. The script turns the head itself, the camera `VIEW_3D_LOOK_DOWN_DEG` below it on the drone. A padlock puts
-  its target on the helmet's cross too (docs/views.md §4.3 "Padlock").
-  The black ones are taken (§4 "Black captures").
 - Found by the black captures, the game's and listed, not changed here: the "start engine" command (213) sent in the
   air runs the start sequence again, so MMC, ST STA, MFD and UFC go off and the displays go dark until it ends.
 - Found while writing chapter 6, the game's and listed, not changed here:
@@ -589,12 +581,9 @@ Parts:
     has a target steerpoint.
   - HANDOFF and SYS TEST have no button in the cockpit.
 - The Adir's GPS bomb helmet picture (`d_helmet_gps`, `_adir_gps_shot.gd`, 19 November 2026) is taken level, inside the release range and outside the minimum range (inside the minimum range the HUD shows no TMR / IN RNG). PRE aims at the route's Target 1, and the radar point gets its own circle.
-- The Adir's pictures taken: the TFLIR with video
-  (`d_tflir`, `_adir_tflir_shot.gd`, 18 November 2026).
-  The SMS and the MENU grid are taken (`d_sms`, `d_menu`); the default layout is `d_pcd`. Not verified in the game: how
+- Not verified in the game: how
   the gun is selected in A-A and A-G, the zoom keys and the cursor keys on the TFLIR, the dispenser's modes on the Adir.
-- Owed after the game manual: nothing in pictures. The taxiway signs, the runway's markings (section 5.2) and the crash page (section 6.3) were taken on 18 November 2026 (§4). The full MFD view is taken
-  (`flight_mfd_view`, `_mfd_view_shot.gd`). The review of 18 November 2026 checked the lessons, the
+- The review of 18 November 2026 checked the lessons, the
   tower, the Settings, the Loadout rules, setup and the bases against the code; the pilots, Hangar, keys and joystick
   and troubleshooting sections were read with few code checks, and the one-instruction-a-step rule was sampled.
 - Found while writing the game manual, the game's and listed, not changed here (read from the code, not run):

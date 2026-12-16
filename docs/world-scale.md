@@ -17,7 +17,7 @@ depends on those sizes, the design of the switch, and what is built. Everything 
   timing and weapon / sensor ranges need no change: they are real metres today.
 - **The models are enlarged.** The raw meshes are real size; the Present scale enlarges them: ×2 aircraft and
   buildings, ×3–3.2 vehicles and SAMs, ×4 some radars and trucks (§1.1).
-- **The airbases are enlarged, and some are moved.** The game's runways are ×1.13–1.45 the real ones (Aman ×0.75).
+- **The airbases are enlarged, and some are moved.** The game's runways are ×1.18–1.45 the real ones (Aman ×0.75).
   Damascus, Kuzeir and Aman lie within 0.5–1.6 km of the real base; the other seven lie 7–63 km away (§1.2).
 - **The design:** Real 1:1 draws every model at its true size (scale 1) and moves each airbase to its real place:
   one transform per base puts the game's main runway on the real one, at its real length and heading; the base's
@@ -103,7 +103,7 @@ The ten iaf.ibx bases against the real ones. "Game" = the runways the setup meas
 | Aman | Queen Alia | 0.7 km | none in the art (AI's 3000 × 45 at 260°) | 080° 4004, 080° 4044 (61 m wide) | 1.33 |
 
 What the table shows:
-- **The runways are enlarged by 1.13–1.45** where the art has runways (k = 0.69–0.88). The bases without art
+- **The runways are enlarged by 1.18–1.45** where the art has runways (k = 0.69–0.85). The bases without art
   runways use the AI's default 3000 m, which is close to real or short (Aman).
 - **The widths are enlarged more:** 75–97 m in the game against 40–61 m real for the main runways (the OpenStreetMap
   tag, else OurAirports' width[^oa]: Ramon 45.1, Ramat David 44.2, Tel Nof 45.7, Inshas 39.9, Marj Ruhayyil 45.7,
@@ -210,7 +210,7 @@ It is read at mission load only: the models get their scale when spawned, the ba
 terrain and the mission load. No converted data changes; both modes run from the same `assets/`. In multiplayer the
 host's setting must apply to every peer (inferred: positions on bases differ between modes; docs/multiplayer.md).
 
-One helper decides every model scale: `model_scale(present, keep)` (§4.1).
+`model_scale(present, keep)` (§4.1) decides every model scale but the three ships' (`ship_scale`, §3.2).
 
 ### 3.2 Models
 
@@ -301,14 +301,13 @@ the radio's zone sizes (fixed metres in the exe), the 1998 imagery and heights a
 in Original. The moved base keeps every mission's logic (its units and markers move with it). It needs no new
 imagery: the 2015 photo hides the real Israeli bases (imagery.md §9), and the procedural surface draws the base.
 
-## 4. What is built (2026-10-20)
+## 4. What is built
 
-The switch was built in nine steps; each is testable on its own and changes nothing in Original. Steps 1–4 give
-true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs and the mission sweep (§4.2, "Sweep").
-§4.3 is the polish after them. Godot tests set `Settings.world_scale = "real"` before `start_mission()` and run with
+Each part changes nothing in Original: true-size models (§4.1), the base move and the mission sweep (§4.2), and the
+polish (§4.3). Godot tests set `Settings.world_scale = "real"` before `start_mission()` and run with
 `IAF_DEFAULT_SETTINGS=1`.
 
-### 4.1 Steps 1–4: true-size models
+### 4.1 True-size models
 
 - **The setting:** `Settings.world_scale` ("original" / "real", settings.cfg `[gameplay]`), read at mission load.
   Its Extras row: "World scale", Original / Real 1:1.
@@ -343,7 +342,7 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
   launch points; a take-off from 311 and the autopilot's landing in 312 in Real). Rust:
   `takes_off_from_ramat_david_real_size`, `lands_at_ramat_david_real_size` (crates/iaf-flight/tests/autopilot.rs).
 
-### 4.2 Steps 5–8: the base move
+### 4.2 The base move
 
 - **Rust** (`crates/iaf-flight/src/base_move.rs`): the table, the transform, zones A / B, iaf.ibx mapped
   (`map_airbase`), the surface rule, the flattened sites, and the image patches (`bake_heights`, `bake_colour`).
@@ -379,7 +378,7 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
 312): every ground start on runway ground (0x10), every mission passes, no script or engine errors.
 
 **Risks**
-- **Shorter runways.** The runways are 0.69–0.86 × the game's, and the AI's touchdown (≈ 1.9 km past the lineup point,
+- **Shorter runways.** The real runways are 0.69–0.86 × the game's (Ryak 1.02 and Aman 1.33 are longer), and the AI's touchdown (≈ 1.9 km past the lineup point,
   as in Original) leaves 0.5 km at Ramat David. A take-off from a mission start that is not the lineup can run out
   of runway: 311's start is 0.7 km from the end of the runway it faces.
 - **The old site** (§4.3): a faint smooth patch where the paved surface was; the 1998 art's painted shelters, trees
@@ -411,14 +410,9 @@ true-size models (§4.1), steps 5–8 move the bases (§4.2), step 9 is the docs
   30°. Touchdown at the moved Ramat David and Ramon: 0.0 m off the centreline (with the original's law: −8 and 78 m).
   Original keeps the exe's law. Tests: `crates/iaf-flight/tests/base_move.rs` (touchdown within 3 m of the centreline),
   `tests/godot/test_world_scale.gd`.
-- **No CH5 on a moved runway** (2026-11-01; `Leg::Ch(4, ..)` with `align`). The players' report: in 312, with the
-  autopilot from the start, "the jet crashes as the brakes come out". On a runway off the axes (Ramat David's 266.6°)
-  CH4's tangent search takes the original's general branch and can end 700 m off the centreline, 15° off its
-  heading. CH5 then chases P5 at 1.5° of bank and flew level over the whole runway for 75 s. FinalApproach began at
-  the lineup, 450 m up, its pitch law (−0.3°/m above the path) dived 36° into the runway. Step 13 also puts the speed
-  brake out, the "brakes" the players saw. Reproduced with the F-16, every Real choice and every Better physics switch
-  on (2026-11-01); it depends on where CH4 ends, so a different load (Real weapons, modern weapons) decides it. In
-  Real, CH5 ends at once and FinalApproach's centreline law above captures the line. Original keeps CH5. Tests:
+- **No CH5 on a moved runway** (`Leg::Ch(4, ..)` with `align`). In Real, CH5 ends at once and FinalApproach's
+  centreline law above captures the line, because on a runway off the axes (Ramat David's 266.6°) CH4's general
+  branch can end 700 m off the centreline. Original keeps CH5. Tests:
   `player_312_circuit_at_the_moved_ramat_david` (base_move.rs: four engage points at 20, 60 and 120 Hz; with CH5 all
   12 crash in step 13) and `tests/godot/test_autopilot_312_flow.gd` (the Jet list → TSD → Fly flow, the A key,
   every setting on; in Godot where CH4 ends varies from run to run, so this flow did not crash every time).

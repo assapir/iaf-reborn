@@ -5,8 +5,15 @@ report.
 
 ## 1. Where they are
 
-`<user>` is Godot's user folder: `~/Library/Application Support/Godot/app_userdata/iaf-reborn/` on macOS,
-`~/.local/share/godot/app_userdata/iaf-reborn/` on Linux (macos.md).
+`<user>` is Godot's user folder, `user://`. It holds the settings, key bindings, pilots, screenshots, the blackbox's
+`flights/` and the game's `logs/`. Its folder is `<base>/iaf-reborn/` for Jane's IAF reborn and `<base>/Modern IAF/`
+for Modern IAF (each project's `config/name`), where `<base>` is:
+
+| system | `<base>` |
+|---|---|
+| Linux | `~/.local/share/godot/app_userdata` |
+| macOS | `~/Library/Application Support/Godot/app_userdata` |
+| Windows | `%APPDATA%\Godot\app_userdata` |
 
 | log | where | kept |
 |---|---|---|

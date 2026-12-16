@@ -158,7 +158,7 @@ Start-up and shut-down have no sample of their own. The engine category follows 
 
 ## 4. Player cockpit sounds (controller `FUN_00448b20` per frame, `FUN_0044a240` events)
 
-The real jets' voice warnings (research for a "Real Betty" option): [real-betty.md](real-betty.md).
+The real jets' voice warnings (the research behind the Real Betty option): [real-betty.md](real-betty.md).
 
 | sound (code / sub) | file | trigger (address) | loop | vol in/out | bus | port |
 |---|---|---|---|---|---|---|
@@ -231,8 +231,8 @@ The stall buffet and touchdown / off-runway rumble are DirectInput force-feedbac
   - the setter of the inside flag `manager+0x34` was not found. We take it as "listener in the cockpit", from the
     column names;
   - that the per-frame object sound update runs every frame.
-* **Original quirk kept** (tell the user): non-resident effects (touchdown, screech, extinguisher) play at the speech
-  volume (§2).
+* **Original quirk kept**: non-resident effects (touchdown, screech, extinguisher) play at the speech volume (§2;
+  [deviations.md](deviations.md) §3).
 * **v1.1**: the sound code audited here is unchanged (engine and flight sounds `FUN_0044fe30`, `FUN_00447e70` with
   the byte table `0x448094`, the mute toggle). The only data change is the tower phrase key `CHARLY_T` → `CHARLIE_T`
   in `phraseparticalsdata.trx`. The key is built from the callsign, so with v1.0 data the tower cannot say "Charlie"

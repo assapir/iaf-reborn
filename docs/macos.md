@@ -9,7 +9,7 @@ The code builds and runs on macOS (Apple silicon), with the same Rust tools and 
    brew install rustup coreutils      # coreutils: `timeout` for tools/test.sh
    brew install --cask godot          # Godot 4.7 or 4.8 (iaf-reborn/iaf.gdextension and ./setup require it)
    brew install gdal                  # optional: modern terrain imagery
-   rustup default stable
+   "$(brew --prefix rustup)/bin/rustup" default stable
    ```
 2. Put `godot` on the PATH. The cask installs Godot to /Applications/Godot.app only. `./setup` and `./iafjets` find
    the app themselves (or read `GODOT=`), but `tools/test.sh` calls `godot`, so link it:
@@ -58,5 +58,4 @@ With Liberation Sans the in-flight menu and boxes keep the exe's font sizes but 
 GDI's exact pixels come from Arial's `hdmx` and `VDMX` tables (front-end.md §16.2), which Liberation Sans lacks.
 Install Arial (Arch: `ttf-ms-fonts`) for the exact layout; `test_views` skips its pixel checks without it.
 
-User data is Godot's `user://` folder. It holds the settings, key bindings, pilots, screenshots and the blackbox's
-`flights/`. The game's logs are in its `logs/` folder: [logs.md](logs.md).
+User data and logs, for both games: [logs.md](logs.md) §1.

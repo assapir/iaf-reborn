@@ -588,18 +588,14 @@ The screen is one panel in the front end's look (§4, `modern-iaf/menu/look.gd`)
 Measured on the development laptop (Intel Iris Xe, a real window, `--mission 2012`, 2026-11-10). "First start": a new
 `user://` (Godot's shader cache empty) with Mesa's cache off; "warm": the same again. Most of a first start is the
 graphics' shaders, compiled by Godot as each part is first drawn (behind the loading screen); Godot keeps them in
-`user://shader_cache` for the next start. Before this change the same start took 26–48 s first and 5.1 s warm: the jet,
-its cockpit and its weapons came in one frame (11.9 s on a first start, 3.4 s warm, the jet and 3D cockpit models parsed
-on the main thread), and the bar sat on "The jet on the ground, its weapons and views" through it. On a Mac (Metal)
-the shaders compile about ten times slower: the same frame took 134 s there.
+`user://shader_cache` for the next start. On a Mac (Metal) the shaders compile about ten times slower.
 
 The steps split the work so that each part's first drawing falls in its own frame: the bar moves between them and the
 step under it names the part being prepared. A frame longer than 2 s (shaders being compiled) adds a line under the
 step: "A first start after an update prepares the graphics for this computer once: it takes longer." A single frame
 cannot show progress inside it: the drawing of the screen waits for the same compilation.
 
-The log names every step with its time since the screen opened (`loading: terrain at 2250 ms`), every sub-step with its
-own time (`loading:   cockpit cut 213 ms`), and the end (`loading: done at 4199 ms`).
+The log names each step and sub-step with its time, and a frozen main thread gets a `hang:` line (docs/logs.md §2).
 
 **The watchdog.** The loading must end. The screen opens the crash page (§11) and logs `hang: the loading stopped at
 <step> (<why>); waiting for <what>` (the ground's share, the near nodes still blocked, the height under the jet, the
@@ -607,12 +603,7 @@ scenery, the models left to parse, the views) when:
 - the flight is paused under it (only the player's own pause or menu and the game's quit may pause it);
 - its step and progress do not change for 30 s while frames still run.
 
-A main thread that draws no frame for 30 s gets `hang: no frame for 30 s; loading step <step>, after <sub-step>` from
-the log's own thread (docs/logs.md §2): the line names what never returned.
-
-On 2026-11-10 a mission card opened at the start under the loading screen and froze the flight, so the loading never
-ended (the user's Mac). The flight opens no such card; `modern-iaf/tests/test_start_watch.gd` checks that the
-loading finishes and the flight runs.
+`modern-iaf/tests/test_start_watch.gd` checks that the loading finishes and the flight runs.
 
 In Hebrew the page is mirrored: the bar fills from the inline start, the right.
 
@@ -720,7 +711,7 @@ Back in the bottom bar, as Esc, goes to the Settings on Devices; the top bar's b
 Devices · Keys. A row shows the command and its key; on macOS a key with Ctrl shows as ⌘ and one with Alt as Option
 (`KeyTable.mac_symbols`, which the sim sets; the 1998 game keeps Cmd and Alt; docs/controls.md §2). Leave mission and
 Mute show Ctrl + Q and Ctrl + M there: macOS takes ⌘ + Q and ⌘ + M itself, and Ctrl works. The
-table's records without a group are the commands the sim lacks (the chat, the wingman orders, the debug keys, the
+table's records without a group are the commands the sim lacks (the chat, the 1998 wingman orders the four-ship does not use (100, 102, 103), the debug keys, the
 screen capture): no row.
 
 - **Rebind:** click a row, and its key reads "Press a key…". The next key with its one modifier (Ctrl / Cmd, Shift,
@@ -752,6 +743,10 @@ laptop map there. The commands it moves:
 | DED field up / down (DCS up / down) | Alt + Page Up / Page Down | Ctrl + = / Ctrl + − |
 | DED back to CNI / next sub-page (DCS RTN / SEQ) | Alt + Home / Alt + End | Ctrl + , / Ctrl + . |
 | Checklist notebook: previous / next page | Page Up / Page Down | Alt + Space / Shift + Space |
+| Panoramic display: MENU, select, next window | Home, End, Ctrl + Home | Shift + F5, Shift + F6, Shift + F7 |
+| Panoramic display: widen, enlarge the portal | Ctrl + End, Shift + Home | Ctrl + F3, Ctrl + F4 |
+| Panoramic display: swap the halves (SWAP) | Shift + End | Shift + `\` |
+| Weapon bay doors (F-35I) | Ctrl + Delete | Ctrl + F5 |
 
 Every listed command has a key on a Mac laptop's keyboard: iaf-tools' test
 `every_listed_command_has_a_key_on_a_mac_laptop` fails on a record whose key that keyboard lacks and that has no

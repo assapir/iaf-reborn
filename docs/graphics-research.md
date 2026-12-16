@@ -97,7 +97,7 @@ This section lists each measured hotspot and where its work should run: on the G
 | Terrain mesh / heights | already on the GPU: heights sampled in the vertex shader; JPEG decode, mipmaps, BC1 on 6 worker threads | keep; batch the node swaps to cut the main-thread part (2–3 ms worst on splits) | small | S |
 | Explosions, smoke, trails, decoys | Original: MultiMesh billboards (GPU-instanced), positions filled by GDScript each frame | **GPUParticles3D** — **done** (Particle effects = Detailed, §3.4) | the puffs per frame 0.67 → 0.08 ms CPU | M |
 | HUD / MFD drawing (`_draw` every frame) | `_process` < 0.02 ms; the `_draw` canvas calls run on the main thread (small; not separately measured) | redraw only on change, or a SubViewport per MFD updated at the original's rate; low priority, since it is a minor cost today | low | S |
-| Vegetation / clutter (new) | — | **MultiMesh**, placement from the WorldCover classes on worker threads or a compute shader | needed for §3.6 | — |
+| Vegetation / clutter (new) | — | **MultiMesh**, placement from the WorldCover classes on worker threads or a compute shader | built as the scenery's trees (§3.6) | — |
 | Flight model, AI brains, mission runtime, weapons | Rust (FM = flight model, avionics) + GDScript (brains, runtime) | keep on the CPU: the code is branchy and serial, a poor fit for the GPU. Rust per our rule; brains / sensors on the WorkerThreadPool (the M4 Pro has 12+ cores) | keeps headroom as missions grow | M–L |
 
 ## 3. Options
@@ -160,7 +160,7 @@ Sources, licences and the two phases (normal map, then geometry): docs/imagery-r
   whole view.
 - **Shoreline foam:** left to the photo's own surf; a procedural foam on the 96 m mask would draw blocks.
 
-### 3.6 Vegetation / ground clutter — payoff 4 (low level), effort L
+### 3.6 Vegetation / ground clutter — payoff 4 (low level), effort L — **built** (docs/scenery.md §3.2)
 - **Option:** trees, orchards and scrub as MultiMesh instances near the ground. Placement comes from the ESA
   WorldCover classes (CC BY 4.0, already used for imagery: tree cover, shrubland, cropland) and the imagery's own
   colour. They fade out by 1–2 km.
@@ -462,7 +462,7 @@ process cycles every mode 12 times, so load from other processes hits every mode
   (glows, base and jet lights, stars, moon); below the frame-time noise.
 - City lights: built (docs/rendering.md §5.1). Next: the panel's floodlight in the 3D cockpit (#5).
 
-### 3.12 Runway / airbase detail, buildings (OSM) — payoff 3, effort L
+### 3.12 Runway / airbase detail, buildings (OSM) — payoff 3, effort L — **built** (rendering.md §7, scenery.md)
 - **Runways (built, docs/rendering.md §7):** Graphics → MORE → Airbases = Detailed draws a procedural surface with ICAO
   markings in the terrain shader at all ten iaf.ibx bases, inside a paved mask (runways, taxiways, aprons) derived
   from the 1998 art, with a smooth edge. The original's light sets (`lt_*_h`) stand ≈ 2 m outside the derived runway
@@ -513,8 +513,8 @@ Original; visual only). The stores join this one switch, with no second toggle (
 - the Reference viewer (`model_view.gd`);
 - the mission objects (`terrain_view.gd`).
 
-With the switch on, the hook opens the detailed model mapped to that original path (`DETAILED`, today only
-`f16_h.gltf`) when there is one, else the original. Each model falls back on its own, so the models ship a few at a
+With the switch on, the hook opens the detailed model mapped to that original path (`DETAILED` for the jets and
+`STORES` for the stores, `shared/util/gltf.gd`) when there is one, else the original. Each model falls back on its own, so the models ship a few at a
 time; later, ground units and ships take the same path.
 - **Cache:** the switch is read before the cache, and detailed models have their own cache, so toggling between
   flights takes effect.
@@ -533,8 +533,8 @@ The originals are already close to real size in the same units (Mk-84 3.93 vs 3.
 original's length is scaled to it (moving rack slots would be a behaviour change, a separate question).
 
 **Sources: start from FlightGear's shapes, bring them up to the bar ourselves; committed.** The models are ours or
-GPL-compatible, and contain no original game data, so they are tracked in the repo (`models/stores/`, with a
-`SOURCES.md`). The fit happens at load time, so they are independent of the install and need no regeneration at
+GPL-compatible, and contain no original game data, so they are tracked in the repo (`shared/extra/models/stores/`,
+with a `SOURCES.md`). The fit happens at load time, so they are independent of the install and need no regeneration at
 setup.
 - **FlightGear F-16** (`github.com/NikolaiVChr/f16`, `Models/Armament/`; `copyright.txt`: "extends to all files in
   this Flightgear F-16 package", GPL-2.0-or-later — compatible with our GPL-3.0-or-later; authors in its
@@ -588,7 +588,7 @@ setup.
 M4 Pro's budget with the LODs (most stores are far). Textures: ≈ 40 × 3 × 2048² compressed (BC7) ≈ 0.5 GB of video
 memory at worst (≈ 2 GB as the RGBA8 the runtime loader decodes KTX2 to, above), less in a mission (only its loads). To be measured on 231 before shipping.
 
-**Scope:** stores and rounds only. Plumes and motor glow (`mission/trails.gd`), moving fins in flight, and aircraft
+**Scope:** stores and rounds only. Plumes and motor glow (`shared/mission/trails.gd`), moving fins in flight, and aircraft
 (§3.7) are out of scope.
 
 **Check** (to add to `tests/godot/test_detailed_models.gd`, which checks the F-16D today):
@@ -656,8 +656,7 @@ The options of §3, ranked by payoff for effort.
 | — | SSAO / SSIL / SDFGI | 1 now | S | +5 / +12 / +18 ms | nothing to shade over draped terrain; revisit with detailed models |
 | — | Volumetric clouds — **done** (rendering.md §2.1) | 4 | L | 5–8 ms on the Iris Xe at 1080p (§2.2) | high tier only |
 
-**Suggested order:** 1 (perf) → 2 + 3 → 4 → 5 → 6 → 7 → 8. Before 7–8, which add geometry near the ground, do a short
-performance pass: the 2–3 ms streaming spikes, and the AI scans on the WorkerThreadPool.
+**Open from the list:** #7 Modern DEM for the 1998 game; SSAO / SSIL.
 
 ## Shots (local, `assets/converted/research/`)
 `gfx_none.png`, `gfx_shadows_off.png`, `gfx_shadows_hq.png`, `gfx_ssao.png`, `gfx_ssil.png`, `gfx_glow.png`,

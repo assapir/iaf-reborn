@@ -93,7 +93,7 @@ of the candidate's origin. The blast then goes off at that origin (a contact hit
 The original tests the round's point against a 25 m sphere (50 m with Easy aiming) at each check (docs/weapons.md
 §3.4).
 
-**The round's flight** (`Motion::real_flight`, gun.rs; since 2026-11-14). The round leaves the muzzle with the jet's
+**The round's flight** (`Motion::real_flight`, gun.rs). The round leaves the muzzle with the jet's
 velocity plus the muzzle velocity along the shot line, slows by quadratic drag and falls under gravity:
 
   p(t) = muzzle + u · ln(1 + k·s·t) / k − ½·g·t² · up,  k = 7.43 × 10⁻⁴ /m × ρ(h) / ρ₀
@@ -204,8 +204,7 @@ Python 5: docs/f16i.md §5; the F-16I has carried the SDB since August 2015 (107
 | GBU-28 (BLU-113) | 2,130 kg | – | the laser bombs' glide (inferred) | laser (Paveway III, the GBU-27's kit) | [^gbu28kopp], [^gbu28fas], [^gbu28wp] |
 
 - **Weights** are the records' bdb weight (0x758) in whole pounds.
-- **Missiles**: they fly the physical missile of §2.1 (since 2026-11-19; before, speed and range set β and the burn
-  as §2 does), steering 0.05 s after the launch (inferred). The lock ranges (§1.2) the Python 4's for the AIM-9X (rear 16 km, front 4.5 / 12.7 km), and
+- **Missiles**: they fly the physical missile of §2.1, steering 0.05 s after the launch (inferred). The lock ranges (§1.2) the Python 4's for the AIM-9X (rear 16 km, front 4.5 / 12.7 km), and
   1.25 × that for the Python 5 (20 / 6 / 16 km), as no seeker range is published. The blast is the AIM-9M's (the AIM-9X
   keeps its 9.4 kg WDU-17/B warhead[^ds9x]); the Python 5's is the Python 4's (its warhead 11 kg[^3]; inferred: the
   same class).
@@ -277,7 +276,8 @@ Python 5: docs/f16i.md §5; the F-16I has carried the SDB since August 2015 (107
 
 Not added (docs/f16i.md §5):
 - **SPICE 1000 on the Sufa**: integrated on the F-16I[^twzspice] (planned for the Ramon squadrons in 2017[^spice1000]),
-  but no source shows its stations on the F-16I: open, not loaded (§1.7).
+  but no source shows its stations on the F-16I: open, not loaded in iaf-reborn; Modern IAF loads it on inferred
+  stations (modern-iaf/docs/weapons.md §5, modern-iaf/docs/data-formats.md §3).
 - **SPICE 2000** on the Sufa: no source shows its stations on the F-16I; Modern IAF's loadout editor offers it on
   inferred stations (modern-iaf/docs/data-formats.md §3). The **Delilah**: dropped from Modern IAF's loadouts
   2026-11-14 (no cruise-missile flight class; modern-iaf/docs/weapons.md §5).
@@ -289,14 +289,14 @@ Not added (docs/f16i.md §5):
 With Extras "Weapons" on Modern a jet lists a modern weapon when a public source shows the jet carrying it: the IAF's
 jet, or the same jet type in another air force. No source: not offered. "Open": only weak sources, or the source does
 not name the variant; not offered either. The F-16I Sufa always has all seven (§1.6, docs/f16i.md §5) and the F-35I
-always has its own, whatever the switch. Research of 29 October 2026.
+always has its own, whatever the switch (the AIM-9X and Python 5 only with Weapon data Real, docs/weapons.md §13.1). Research of 29 October 2026.
 
 | weapon | F-16D Barak (100) | F-15 Baz (110) | F-4E / Kurnass 2000 (120 / 200) | Kfir (130) | Lavi (140) | Mirage (190) | F-35I (1000) |
 |---|---|---|---|---|---|---|---|
 | AIM-9X | yes: USAF F-16C/D[^afm9x][^kunsan] | yes: USAF F-15C, first operational shot 2004[^afm9x][^acc9x] | no source | no source | no source | no source | yes: IAF F-35I[^janes35]; F-35A outboard pylons[^dt35] |
 | PYTH-5 | yes: IAF F-16 (first combat kill 2006)[^f16py5] | open: Python 4 or 5 unclear[^twzbaz] | open: Turkish F-4E 2020, a forum only | open: Colombian Kfir C10 / C12, weak sources | no source | no source | open: integration not complete[^janes35] |
 | GBU-31 | yes: IAF F-16C/D (Boeing integrated the JDAM on Peace Marble II / III, the Block 30 Barak and Block 40 Brakeet, from 2000, the first export JDAM sale[^boe00]; the IAF fielded it in 2003[^iaf03]; four per jet in 2023[^avi23]); USAF Block 30s in 2003[^aftc03] | yes: IAF Baz[^avi23][^twzbaz] | no source | no source | no source | no source | yes: F-35A internal[^dt35]; IAF F-35I[^avi23] |
-| BLU109 (GBU-31(V)3) | open | open | no source | no source | no source | no source | open |
+| BLU109 (GBU-31(V)3) | open | open | no source | no source | no source | no source | yes: F-35A internal (16 Oct 2012)[^f35a-blu109] |
 | GBU-32 | open: listed for the F-16C/D by one source[^afmjdam], not by another | no source | no source | no source | no source | no source | yes: F-35A[^afmjdam] |
 | GBU-38 | yes: USAF F-16[^afmjdam] | no source (the F-15E's) | no source | no source | no source | no source | open: a 2011 Lockheed chart only |
 | GBU-39 | yes: USAF F-16 (Block 30/40/50 integration, 8 on BRU-61 racks)[^ar39] | no source (the F-15E's) | no source | no source | no source | no source | yes: F-35A internal, RNLAF and RAAF[^raaf39] |
@@ -341,7 +341,7 @@ Stations (`modern_weapons.gd` `LOADS`; letters A–I are the Arming screen's sta
   pylons B / H[^twzspice] (the photo's caption calls the pair 2,000 lb SPICEs, the article's text 1,000 lb ones).
 - **F-15I Ra'am** (its own loads, docs/f15i.md §3): the SPICE1 on B / H as the Baz's pair (the F-15I's own stations:
   no source, inferred).
-- **F-35I** (docs/f35i.md §3.1): AIM-9X on the outboard pylons A / I[^dt35]; GBU-31 and GBU-32 in the bays C / G and on
+- **F-35I** (docs/f35i.md §3.1): AIM-9X on the outboard pylons A / I[^dt35]; GBU-31, GBU-31(V)3 (as the GBU-31) and GBU-32 in the bays C / G and on
   the heavy pylons B / H; GBU-39 four to a bay on C / G[^raaf39].
 
 ### 1.8 Spike and SPICE: the SPICE 1000 and 2000 built, the Spike NLOS a model only (open)
@@ -364,7 +364,8 @@ Spike NLOS has none. Research of 30 October 2026.
 
 **What adding them as weapons needs** (open, a follow-up; `modern_weapons.gd` belongs to the weapons work):
 - **SPICE 2000**: built (§1.6); its IAF carriers and stations: open (only Modern IAF's loadout editor loads it).
-- **SPICE 1000** on the Barak, the Sufa and the F-35I: their stations (§1.7).
+- **SPICE 1000** on the Barak, the Sufa and the F-35I: their stations in iaf-reborn (§1.7; Modern IAF loads it on
+  inferred stations, modern-iaf/docs/data-formats.md §3).
 - **Spike NLOS**: none until the game has a helicopter station; its record would be an electro-optical guided missile
   (type 600 as the AGM-65, inferred) with 25 km range[^avinlos].
 - Their models: `spice1000.glb`, `spice2000.glb`, `spikenlos.glb` in `shared/extra/models/stores/`; a record names them
@@ -400,7 +401,7 @@ not independent; no IAF page confirming them was found. "Open": no source found.
 | Rampage, Rocks, Air LORA | רמפייג', רוקס, לורה | Rampeij, Roks, Lora | transliterations; code names open | [^herampage] |
 | GBU-28, Mk 82 / 83 / 84, Paveway, AGM-65, Sniper pod | – | – | open | – |
 | Litening pod | לייטנינג | Laitning | transliteration | [^helitening] |
-| drop tanks | מכלי דלק פריקים | Mekhalei delek prikim (detachable fuel tanks) | plain term | [^hesufa] |
+| drop tanks | בידון (the project's term, terms.yaml); מכלי דלק פריקים in Hebrew Wikipedia | Bidon; Mekhalei delek prikim (detachable fuel tanks) | plain term | [^hesufa] |
 | F-16I | סופה | Sufa (storm) | IAF name | [^hesufa] |
 | F-16C/D | ברק | Barak (lightning) | IAF name | [^hef16] |
 | F-15I | רעם | Ra'am (thunder) | IAF name | [^hef15] |
@@ -408,6 +409,8 @@ not independent; no IAF page confirming them was found. "Open": no source found.
 | F-35I | אדיר | Adir (mighty) | IAF name | [^hef35] |
 
 The satellite-guided bombs share the "Barad" (hail) family: JDAM, SDB and SPICE.
+
+Pods and stores with graded sources: modern-iaf/docs/research/hebrew-store-names.md (17 Nov 2026).
 
 ### 1.10 Bomb fall (2026-11-14)
 With Weapon data Real the player's unguided bombs (`bombs.rs` `Bomb::launch_real`, `real_fall`) leave with the jet's
@@ -946,3 +949,5 @@ in flight (docs/weapons.md §10, which the 1998 game keeps):
 [^w-r27]: Wikipedia, "R-27 (air-to-air missile)" (253 kg, 230 mm diameter, the R-27R 73 km, Mach 4.5–5.8 "citation needed"; no motor figures) (read 2026-11-25), https://en.wikipedia.org/wiki/R-27_(air-to-air_missile)
 [^w-s300]: Wikipedia, "S-300 missile system" (PMU-2: 3–200 km, 0.01–27 km, 1,900 m/s; the comparison table's 330–1,900 kg and 180 kg warhead, "less reliable"; the 48N6's 519 mm from its specification table, read through a summary, second-hand) (read 2026-11-25), https://en.wikipedia.org/wiki/S-300_missile_system
 [^w-tor]: Wikipedia, "Tor missile system" (9M331: 167 kg, 235 mm, 850 m/s, 12 km "citation needed", 6 km, radio command; "up to 30 g"; the system "designed to shoot down guided weapons ... in bad weather and jamming situations") (read 2026-11-25), https://en.wikipedia.org/wiki/Tor_missile_system
+[^f35a-blu109]: F-16.net, "F-35A completes first in-flight JDAM release" (a 2,000 lb GBU-31 BLU-109 JDAM from the
+    left internal weapons bay, 16 October 2012), https://www.f-16.net/f-35-news-article4638.html

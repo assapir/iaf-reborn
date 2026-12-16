@@ -105,9 +105,8 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
      failure line ends with its process's log file, and the step's error lists the failed processes' logs.
 2. The PDFs: each guide as an A4 PDF, drawn in Rust with no browser: a title page with the Reference screen's
    picture of the jet (a guide outside the records: its own `external` shot, if it has one), contents with links,
-   the pictures with their legends kept on the same page. The layout keeps the earlier HTML print's CSS sizes and
-   colours; the text is set in Modern IAF's Heebo (the user, 25 Nov 2026: "Use heebo for guides also."), so lines and
-   pages break differently from the old Firefox print (checked on all 12 guides, 2026-11-25):
+   the pictures with their legends kept on the same page. The text is set in
+   Modern IAF's Heebo (the user, 25 Nov 2026: "Use heebo for guides also."):
    - The fonts, built into the program ([credits.md](../credits.md#the-pilot-guides-fonts)): Heebo for all text,
      Hebrew included, slanted for italic (Heebo has no italic); Noto Sans Mono for code; DejaVu Sans's arrows, maths
      signs and Cyrillic, which Heebo lacks. Text is shaped by rustybuzz (kerning, ligatures), Hebrew put in

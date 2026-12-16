@@ -9,7 +9,7 @@ The flight model has two data sets (docs/flight-model.md §11, `crates/iaf-fligh
   when present (§1), else v1.0's.
 * **Real**: one table row per aircraft type, with public real-world values: the seven flyable jets in six rows (the
   F-4E and the Kurnass 2000 share one), the F-35I (its data in [f35i.md](f35i.md) §2), the F-16I Sufa (§8.1), the
-  F-15I Ra'am (§3.1) and every AI type (§9), Modern IAF's MiG-29A and G550 Eitam included (§9.13). Anything a row
+  F-15I Ra'am (§3.1) and every AI type (§9), Modern IAF's MiG-29A, G550 Eitam and Yak-130 included (§9.13). Anything a row
   leaves out keeps the original value.
 
 **Terms**
@@ -709,8 +709,9 @@ Fit: CD0 0.0834, no wave drag.
 
 ### 9.13 Modern IAF's own AI types
 
-Two rows serve Modern IAF's AI aircraft, on their own type codes (the 1998 types keep theirs): "MiG-29A" (1020, the
-MiG-29 9.12 on its 6-DoF; modern-iaf/docs/flight-model.md §9.21) and "G550" (1021, the Eitam; §9.22 there). Both
+Three rows serve Modern IAF's AI aircraft, on their own type codes (the 1998 types keep theirs): "MiG-29A" (1020, the
+MiG-29 9.12 on its 6-DoF; modern-iaf/docs/flight-model.md §9.21) "G550" (1021, the Eitam; §9.22 there) and "Yak-130"
+(1030, Iran's trainer; §9.23 there). All three
 start from the F-16 section and fly their Real row with either Flight data (`NO_ORIGINAL`). Their values and sources
 are in those sections and in the rows' comments in `data_set.rs`.
 

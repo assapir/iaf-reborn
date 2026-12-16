@@ -73,7 +73,7 @@ Rules that hold:
 | era | 2026: modern threats and weapons only; a research doc decides the set; all sim research in its own folder |
 | MVP gameplay | training missions: 1 "starting the plane", 2 "take off, talking to the tower"; later 3 go-around and landing, 4 navigation… |
 | start-up | MVP: one "start engine" command with real timings; after MVP: the real checklist by keys with a checklist card |
-| radio | radio menu (request start-up / taxi / takeoff), tower by Piper TTS with a radio filter |
+| radio | radio menu (request start-up / taxi / takeoff), tower by Piper TTS with a radio filter. Superseded: the voices are Kokoro's ([sound.md](sound.md) §5), the Hebrew radio BlueTTS's (sound.md §3.1). |
 | scoring | pass / fail with a debrief page; a pilot log if easy (copy the game's own pilot JSON) |
 | front end | plan the full set, build only what the MVP uses, the rest visible but disabled |
 | setup | a **new** GUI wizard (no Jane's mentions, its own options), reusing the `iaf-setup` pipeline engine |
@@ -98,7 +98,7 @@ Rules that hold:
 | Hebrew wording | Formal register, always gender-neutral forms; the infinitive "לטוס" for Fly. Bases as "כנף N" (Hebrew Wikipedia's wing numbers): Ramon כנף 25, Hatzerim כנף 6, Nevatim כנף 28, Ramat David כנף 1 (since 2026-11-09 the front end's subtitles leave the wing out: the user, "the wing is the base"; the jet's tail number and squadron take its place, front-end.md §4). Attributions קרדיטים ורישיונות; Install התקנה; Settings הגדרות ("Preferences" until 2026-11-14); Pilot log יומן טיסות. CPU threads are ת'רדים (until 2026-11-18 תרדים), never תהליכונים (the user, 2026-11-08). |
 | look | Less futuristic: friendly but military. Colours from the IAF: the jets' schemes, the uniforms and the flag. Backgrounds never pure black. The language is a Settings option, never a menu toggle. Hebrew screens are mirrored for every control kind: dropdown, toggle, slider, list. |
 | debrief | Reads like a real debrief: "Plane flown", "From", "Time", "Mission", "Result", then the numbers, then remarks. |
-| voices | English only for now; the Hebrew voice is rethought later because Piper's only Hebrew voice (SASPEECH) is non-commercial. Betty sounds like the real one: intense and clipped. The TTS flows between words: whole phrases are rendered in one pass, not concatenated particles. |
+| voices | English only for now; the Hebrew voice is rethought later because Piper's only Hebrew voice (SASPEECH) is non-commercial. Betty sounds like the real one: intense and clipped. The TTS flows between words: whole phrases are rendered in one pass, not concatenated particles. Superseded: Kokoro's English voices ([sound.md](sound.md) §5) and BlueTTS's Hebrew radio (sound.md §3.1). |
 | parking spots | A7 approved. |
 | review pages | Pictures on the review pages enlarge on click. |
 
@@ -163,6 +163,9 @@ file converted from the ISO, on all three platforms, and:
    Physics / Devices toggles that still apply are in Preferences.
 
 ## Architecture (from the design agent, revised to the three folders)
+
+This is the design as of 2 November 2026. How the sim reads its data today: [README.md](../README.md#how-the-sim-reads-its-data).
+
 - **Three folders, one symlink each.** Godot has one `res://` root per project, so `shared/` cannot be a second
   root: each project carries one link, `iaf-reborn/shared -> ../shared` and `modern-iaf/shared -> ../shared` (one
   directory junction each on Windows, `tools/windows/links.ps1`), and every shared script lives at
@@ -243,7 +246,7 @@ Size: M. Blocks on: A0.
 
 ### A2 the iaf-sim compilers
 
-`iaf-sim` bin: step graph on `iaf_setup::run`, `own` assembly, `db` and `missions` compilers. **Shipped (2026-11-02):** the readable formats ([data-formats.md](data-formats.md)), `iaf-sim db` (`sim.bdb.json`, the `"sim.bdb"` key of `objects.json`, own `weapons.ibx`, read by the game once A1's `install_dir()` hook lands; the jets' `"airframe"` key, from which A1 sets the F-16 switch) and `iaf-sim missions` (`converted/modern-iaf/missions/`, not `converted/missions/`: data-formats.md §7, accepted 2026-11-02), the Sufa / Barak / F-35I units, the gun / chaff / flare and the AIM-9M / MK-84 bases, the start-up and take-off missions at Ramon, Ramat David and Nevatim (Nevatim added to real_runways.csv), `test_sim_data.gd`. **Open:** the step graph and wizard wiring (after A1), red flights and threat units (after the user's yes, D2), the units' own models, real parking spots (B2)
+`iaf-sim` bin: step graph on `iaf_setup::run`, `own` assembly, `db` and `missions` compilers. **Shipped (2026-11-02):** the readable formats ([data-formats.md](data-formats.md)), `iaf-sim db` (`sim.bdb.json`, the `"sim.bdb"` key of `objects.json`, own `weapons.ibx`, read by the game once A1's `install_dir()` hook lands; the jets' `"airframe"` key, from which A1 sets the F-16 switch) and `iaf-sim missions` (`converted/modern-iaf/missions/`, not `converted/missions/`: data-formats.md §7, accepted 2026-11-02), the Sufa / Barak / F-35I units, the gun / chaff / flare and the AIM-9M / MK-84 bases, the start-up and take-off missions at Ramon, Ramat David and Nevatim (Nevatim added to real_runways.csv), `test_sim_data.gd`. **Open:** red flights and threat units (after the user's yes, D2), the units' own models
 
 Size: M. Blocks on: A1.
 
@@ -261,13 +264,13 @@ Size: S. Blocks on: A1.
 
 ### B1 the terrain
 
-`iaf-sim terrain`: GLO-30 heights, Sentinel-2 + Survey of Israel colour, UTM frame. **Done (2026-11-03, branch wt/iaf-2026-terrain):** `iaf-sim terrain` writes `converted/terrain/israel/` (UTM 36N at 1:1, 347 × 511 km around the four bases, 2 m Survey / 8 m Sentinel-2 over Israel, 32 m beyond, GLO-30 heights at 64 m; [terrain.md](terrain.md)), `Settings.theatre_dir()` (the sim's theatre; `IAF_THEATRE` in the original game), the M0 probe's in-flight height check. **Open:** surface types (B2b), the other censored sites in the Survey photo
+`iaf-sim terrain`: GLO-30 heights, Sentinel-2 + Survey of Israel colour, UTM frame. **Done (2026-11-03, branch wt/iaf-2026-terrain):** `iaf-sim terrain` writes `converted/terrain/israel/` (UTM 36N at 1:1, 347 × 511 km around the four bases, 2 m Survey / 8 m Sentinel-2 over Israel, 32 m beyond, GLO-30 heights at 64 m; [terrain.md](terrain.md)), `Settings.theatre_dir()` (the sim's theatre; `IAF_THEATRE` in the original game), the M0 probe's in-flight height check. **Open:** the other censored sites in the Survey photo
 
 Size: L. Blocks on: —.
 
 ### B2 the airbases
 
-airbases Ramon, Hatzerim, Nevatim, Ramat David from OSM: layouts, masks, `iaf.ibx`, `terraintype.dat` runway / water planes; scenery step freed from original missions. **B2a data done (2026-11-02), compile waits for B1:** the four layouts in lat / lon (`modern-iaf/data/airbases/`, [airbases.md](airbases.md), `tools/iaf-2026/osm_airbase.py`), the parking spots and Nevatim's tower placed by eye (for approval), the 2026 squadrons. **B2b done (2026-11-03):** `iaf-sim airbases` compiles the four bases into the UTM theatre: `airbases.json` + paved masks from the OSM polygons (Detailed airbases draws them), an own `iaf.ibx` (tower, lineup, taxi paths on the OSM taxiway graph, parking spots), an own `terraintype.dat` (runways, the sea), the missions on the parking spots at the terrain's height; the M0 probe parks each jet ([airbases.md](airbases.md) §9). **2026-11-08:** the taxiways, aprons and shelters' pads paved in `terraintype.dat` (a taxiing jet crashed on "rough ground"), the taxiway signs (holding and direction boards, ICAO colours, the sim's font). **Open:** the taxiways' names (no location signs); the towers of Ramon, Hatzerim and Ramat David; inland water and the scenery step: [B3](#b3-scenery-roads-and-inland-water)
+airbases Ramon, Hatzerim, Nevatim, Ramat David from OSM: layouts, masks, `iaf.ibx`, `terraintype.dat` runway / water planes; scenery step freed from original missions. **B2a data done (2026-11-02), compile waits for B1:** the four layouts in lat / lon (`modern-iaf/data/airbases/`, [airbases.md](airbases.md), `tools/iaf-2026/osm_airbase.py`), the parking spots and Nevatim's tower placed by eye (for approval), the 2026 squadrons. **B2b done (2026-11-03):** `iaf-sim airbases` compiles the four bases into the UTM theatre: `airbases.json` + paved masks from the OSM polygons (Detailed airbases draws them), an own `iaf.ibx` (tower, lineup, taxi paths on the OSM taxiway graph, parking spots), an own `terraintype.dat` (runways, the sea), the missions on the parking spots at the terrain's height; the M0 probe parks each jet ([airbases.md](airbases.md) §9). **2026-11-08:** the taxiways, aprons and shelters' pads paved in `terraintype.dat` (a taxiing jet crashed on "rough ground"), the taxiway signs (holding and direction boards, ICAO colours, the sim's font). **Open:** the taxiways' names (no location signs); the towers of Ramon, Hatzerim and Ramat David
 
 Size: L. Blocks on: B1.
 
@@ -290,7 +293,7 @@ Size: M. Blocks on: B1.
 
 ### C1 FM-0 data
 
-FM-0 data for Sufa, Barak, F-35I (and the F-15I row). **Done (branch wt/iaf-2026-fm0, 2026-11-02):** `tools/iaf-2026/fm0.py` (since 2026-11-09 its Rust port `iaf-sim fm`, `crates/iaf-tools/src/sim_fm0.rs`, the same bytes, a setup step and part of `iaf-sim all`; branch wt/fm0-rust) writes the own `bd.ibx` (`[F-16]` the Barak and the base of the Sufa and F-35I, `[F-15]` the F-15I) and envelopes from NASA TP-1538 (thrust table fitted to the model's 2 × 2 table, bounded at zero at 20 km; joint idle / military fit) and the REAL rows' public figures, every key sourced ([flight-model.md](flight-model.md)); the F-16 REAL row's thrust written as an absolute value (same on the 1998 data); validation on the own data: weights, static thrust, fuel flow, stall, ceiling, roll, turn, climb in range or close; top speed at 40,000 ft OFF for every jet (Sufa, F-35I, F-15I low; Barak high); a real Sufa flight on the own data through `IAF_ASSETS_DIR`. **Open:** the sim's own install path (A1), the thrust table and the REAL rows' 1998-shaped fits (C2), `[Autopilot]`, LimitAlphaVisual and the 1998 handling gains (the user)
+FM-0 data for Sufa, Barak, F-35I (and the F-15I row). **Done (branch wt/iaf-2026-fm0, 2026-11-02):** `tools/iaf-2026/fm0.py` (since 2026-11-09 its Rust port `iaf-sim fm`, `crates/iaf-tools/src/sim_fm0.rs`, the same bytes, a setup step and part of `iaf-sim all`; branch wt/fm0-rust) writes the own `bd.ibx` (`[F-16]` the Barak and the base of the Sufa and F-35I, `[F-15]` the F-15I) and envelopes from NASA TP-1538 (thrust table fitted to the model's 2 × 2 table, bounded at zero at 20 km; joint idle / military fit) and the REAL rows' public figures, every key sourced ([flight-model.md](flight-model.md)); the F-16 REAL row's thrust written as an absolute value (same on the 1998 data); validation on the own data: weights, static thrust, fuel flow, stall, ceiling, roll, turn, climb in range or close; top speed at 40,000 ft OFF for every jet (Sufa, F-35I, F-15I low; Barak high); a real Sufa flight on the own data through `IAF_ASSETS_DIR`. **Open:** the thrust table and the REAL rows' 1998-shaped fits (C2), `[Autopilot]`, LimitAlphaVisual and the 1998 handling gains (the user)
 
 Size: M. Blocks on: —.
 
@@ -308,7 +311,7 @@ Size: M. Blocks on: —.
 
 ### D2 units and weapons
 
-unit / weapon DB, own `weapons.ibx`, models for the DB's units (after the MVP: combat missions). **Drafts (branch wt/iaf-2026-threats, 2026-11-03), pending the user's decision:** threats.md §6's set as 12 unit and 10 weapon records in `modern-iaf/data/db/drafts/`, which `iaf-sim db` skips; approval = move the file and drop its `status` (data-formats.md §11); the compiler's SAM / AAA / radar classes and missile kinds ([threat-records.md](threat-records.md)). **Open:** the user's decision, the open figures, the damage scale for ground units, own flight-model rows for the MiG-29 and F-14A, the models, the missions
+unit / weapon DB, own `weapons.ibx`, models for the DB's units (after the MVP: combat missions). **Drafts (branch wt/iaf-2026-threats, 2026-11-03), pending the user's decision:** threats.md §6's set as 12 unit and 10 weapon records in `modern-iaf/data/db/drafts/`, which `iaf-sim db` skips; approval = move the file and drop its `status` (data-formats.md §11); the compiler's SAM / AAA / radar classes and missile kinds ([threat-records.md](threat-records.md)). **Open:** the user's decision, the open figures, the damage scale for ground units, own flight-model rows for the F-14A, the models, the missions
 
 Size: L. Blocks on: D1, A2.
 
