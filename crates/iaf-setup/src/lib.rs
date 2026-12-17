@@ -654,7 +654,7 @@ mod tests {
             let st = |s: &Step| -> Result<Option<stamp::Stamp>> {
                 Ok(Some(stamp::Stamp {
                     path: dir.join(format!("{}.stamp", s.id)),
-                    text: stamp::describe(&dir.join(format!("{}.in", s.id)))?,
+                    text: std::fs::read_to_string(dir.join(format!("{}.in", s.id)))?,
                     output: None,
                     view: None,
                     pending: false,
@@ -780,6 +780,69 @@ mod tests {
         };
         assert_eq!(go(&he), ["arm", "briefings", "hebrew", "keys", "menu_he"]);
         assert!(go(&he).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Setup run again over built assets with the same files finds every stamped step up to date: the CD image, the
+    /// patch and a pack folder at another path (a fresh copy elsewhere), or gone since, with the inputs from setup.json (a plain
+    /// `iaf-setup`). A changed CD image redoes everything after it.
+    #[test]
+    fn a_rerun_with_the_same_files_is_up_to_date() {
+        let dir = std::env::temp_dir().join(format!("iaf-setup-rerun-{}", std::process::id()));
+        let (a, b, assets) = (dir.join("a"), dir.join("b"), dir.join("assets"));
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        std::fs::write(a.join("Jane's IAF.iso"), "cd").unwrap();
+        std::fs::write(a.join("p.exe"), "patch").unwrap();
+        let pack = |d: &Path| {
+            std::fs::create_dir_all(d.join("Brief/Brief")).unwrap();
+            for f in ["Brief/a.rtf", "Brief/b.rtf"] {
+                std::fs::write(d.join("Brief").join(f), f).unwrap();
+            }
+        };
+        pack(&a);
+        let at = |d: &Path| Inputs {
+            cd: d.join("Jane's IAF.iso"),
+            patch: Some(d.join("p.exe")),
+            hebrew: Hebrew::Packs { brief: Some(d.join("Brief")), menu: None },
+            ..inputs()
+        };
+        let ctx = |i: &Inputs| Ctx { assets: assets.clone(), repo: dir.clone(), inputs: i.clone(), guides: None };
+        let stamped: Vec<&str> =
+            plan(&at(&a)).iter().filter(|s| stamp::of(s, &ctx(&at(&a))).unwrap().is_some()).map(|s| s.id).collect();
+        assert!(stamped.contains(&"extract") && stamped.contains(&"hebrew"), "{stamped:?}");
+        // The ids of the stamped steps that ran.
+        let go = |i: &Inputs| -> Vec<&'static str> {
+            let c = ctx(i);
+            let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
+                if let Some(o) = stamp::of(s, &c)?.and_then(|s| s.output) {
+                    std::fs::create_dir_all(o)?;
+                }
+                Ok(Outcome::Done)
+            };
+            let states = run_graph(&plan(i), &|_| false, &Quiet, &AtomicBool::new(false), &|s| stamp::of(s, &c), &ex);
+            assert!(states.iter().all(|s| s.1.ok()), "{states:?}");
+            states.into_iter().filter(|(id, s)| *s == State::Done && stamped.contains(id)).map(|(id, _)| id).collect()
+        };
+        let first = at(&a);
+        assert_eq!(go(&first), stamped);
+        for f in ["Jane's IAF.iso", "p.exe", "Brief"] {
+            std::fs::rename(a.join(f), b.join(f)).unwrap();
+        }
+        assert_eq!(go(&at(&b)), [""; 0], "the same files elsewhere");
+        let c = ctx(&at(&b));
+        let quick = stamped_with(&plan(&at(&b)), &|s| stamp::of_quick(s, &c));
+        assert!(quick.iter().all(|(_, up)| *up != Some(false)), "the check on start: {quick:?}");
+        // Saved with the paths under b, while the stamps still name a.
+        save_inputs(&assets, &at(&b)).unwrap();
+        std::fs::remove_dir_all(&b).unwrap();
+        let saved = load_inputs(&assets).unwrap().unwrap();
+        assert_eq!(saved, at(&b));
+        assert_eq!(go(&saved), [""; 0], "the files gone, setup.json's inputs");
+        std::fs::write(a.join("Jane's IAF.iso"), "another cd").unwrap();
+        std::fs::write(a.join("p.exe"), "patch").unwrap();
+        pack(&a);
+        assert_eq!(go(&first), stamped, "a changed CD image: everything after it");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -70,6 +70,15 @@ fn main() -> Result<()> {
     }
     let mut pos = pos.into_iter();
     let (cd, brief, menu) = (pos.next(), pos.next(), pos.next());
+    // What is given now must be there (a file named in setup.json may be gone: the stamps keep what was made from it).
+    // The packs may be folders.
+    for (f, folder) in [(&cd, false), (&patch, false), (&hebrew_iso, false), (&brief, true), (&menu, true)] {
+        if let Some(f) = f
+            && !(f.is_file() || folder && f.is_dir())
+        {
+            bail!("{}: no such file", f.display());
+        }
+    }
     let given = match (hebrew_iso, brief, menu) {
         (Some(iso), _, _) => Some(Hebrew::Cd(iso)),
         (None, None, None) => None,
@@ -88,7 +97,12 @@ fn main() -> Result<()> {
         },
         // Setup again: the last inputs, plus what is given now.
         None => {
-            let mut i = iaf_setup::load_inputs(&assets)?.context(USAGE)?;
+            let Some(mut i) = iaf_setup::load_inputs(&assets)? else {
+                bail!(
+                    "no saved inputs in {}: give the CD image (and --patch) once; stamped steps stay up to date\n{USAGE}",
+                    iaf_setup::inputs_file(&assets).display()
+                )
+            };
             i.patch = patch.or(i.patch);
             i.hebrew = given.unwrap_or(i.hebrew);
             for m in imagery {

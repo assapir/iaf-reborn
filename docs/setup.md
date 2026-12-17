@@ -111,6 +111,11 @@ Each step writes a stamp next to its output (`<output>.stamp`). The stamp lists:
 - every outside file the step reads (the CD image, the patch, the packs, the extra planes), with its size and CRC-32;
 - the stamps of the steps it waits for.
 
+An outside file counts by its content, not its path. The same CD image or patch at another path keeps the stamp, so
+nothing reruns, and so do the extra planes in another checkout (the `launcher` step names the checkout, and runs
+again there). A CD image, patch or pack that has been deleted since setup also keeps the stamp: what was made from it
+is still in `assets/`.
+
 When a step's stamp is the same as last time and its output is still there, the step is "up to date" and does not
 run. A changed input therefore redoes its step and the steps after it, and nothing else. `--redo-all` runs every
 step anyway.
@@ -120,9 +125,11 @@ changed. A stamp holds code, inputs and the stamps before it, never a download: 
 runs the conversion again from the kept files (`crates/iaf-setup/tests/no_refetch.rs` checks this for both games'
 fetchers with a `curl` and a `gdal_translate` that fail on any call).
 
-Running setup again is how you add or redo things. The last run's inputs are kept in `assets/setup.json` (the wizard
-fills its pages from them; the CLI uses them when no ISO is given, plus the options given). Add an extra, for example
-`--imagery sentinel2`, and only its steps and the steps that wait for them run.
+Running setup again is how you add or redo things. Every run of the wizard or the CLI saves its inputs in
+`assets/setup.json`. The wizard fills its pages from them. The CLI uses them when no ISO is given, plus the options
+given; with no `setup.json` it asks for the CD image (and `--patch`) once. A file or pack folder given on the command
+line must exist.
+Add an extra, for example `--imagery sentinel2`, and only its steps and the steps that wait for them run.
 
 On each start the game offers to run the steps whose stamps no longer hold (Extras → "Updates on start"):
 [release.md](release.md) §7.2.

@@ -319,8 +319,8 @@ fn crc_file(p: &Path) -> Result<u32> {
     }
 }
 
-/// [`describe`] with each path relative to `base` and with `/` between its parts (the same stamp on every system and
-/// in every checkout).
+/// One line per file of `p` (a file, or every file under a folder): its path relative to `base` with `/` between its
+/// parts (the same stamp on every system and in every checkout), its size and CRC-32.
 pub(crate) fn describe_under(p: &Path, base: &Path) -> Result<String> {
     let rel = |f: &Path| f.strip_prefix(base).unwrap_or(f).to_string_lossy().replace('\\', "/");
     let files = if p.is_dir() {
@@ -341,23 +341,6 @@ pub(crate) fn describe_under(p: &Path, base: &Path) -> Result<String> {
     Ok(s)
 }
 
-/// One line per file of `p` (a file, or every file under a folder): path, size, CRC-32.
-pub(crate) fn describe(p: &Path) -> Result<String> {
-    if p.is_dir() {
-        let mut files = iaf_tools::walk_files(p)?;
-        files.sort();
-        let mut s = String::new();
-        for f in files {
-            s += &format!("input {} {} {:08x}\n", f.display(), std::fs::metadata(&f)?.len(), crc_file(&f)?);
-        }
-        Ok(s)
-    } else if p.is_file() {
-        Ok(format!("input {} {} {:08x}\n", p.display(), std::fs::metadata(p)?.len(), crc_file(p)?))
-    } else {
-        Ok(format!("input {} missing\n", p.display()))
-    }
-}
-
 /// The stamp of `step`, without the lines of the steps it waits for (`run_one` adds them); `None`: the step keeps none
 /// (imagery keeps its own per-unit marks; the scenery's sources their `.ok` marks and its cells `manifest.json`'s
 /// `made_from`; the guides decide per picture).
@@ -366,7 +349,7 @@ pub(crate) fn of(step: &Step, ctx: &Ctx) -> Result<Option<Stamp>> {
 }
 
 /// [`of`] for the check on start (`update::setup_stale`): a user's file (the CD image, the patch, the Hebrew packs)
-/// whose size is still the one the stamp on disk lists keeps that stamp's line, so no start reads a whole CD image.
+/// whose size is still the one its line in the stamp on disk lists keeps that line, so no start reads a whole CD image.
 pub(crate) fn of_quick(step: &Step, ctx: &Ctx) -> Result<Option<Stamp>> {
     of_with(step, ctx, true)
 }
@@ -408,19 +391,61 @@ fn of_with(step: &Step, ctx: &Ctx, quick: bool) -> Result<Option<Stamp>> {
     if step.id == "launcher" {
         text += &format!("repo {}\nxdg {:?}\n", ctx.repo.display(), std::env::var_os("XDG_DATA_HOME"));
     }
-    let old = if quick { std::fs::read_to_string(&stamp).unwrap_or_default() } else { String::new() };
-    for p in &inputs {
-        let kept = match std::fs::metadata(p) {
-            Ok(m) if quick && m.is_file() => {
-                let head = format!("input {} {} ", p.display(), m.len());
-                old.lines().find(|l| l.starts_with(&head)).map(|l| format!("{l}\n"))
+    // A file is known by its content, not by where it lies: input line k keeps the stamp's line k when that names the
+    // same file under its input (a user's file by any name) with the same size and CRC-32, so the same CD image at
+    // another path, or the repo in another checkout, redoes nothing. A user's file that is gone (moved or deleted after
+    // setup) keeps its line too: what was made from it is still there. `quick`: a user's file of the same size.
+    let old = std::fs::read_to_string(&stamp).unwrap_or_default();
+    let mut old = old.lines().filter(|l| l.starts_with("input ")).peekable();
+    for (k, p) in inputs.iter().enumerate() {
+        if !p.exists() {
+            // Gone: when every input from here on is gone, the lines left as they were (a folder's name where it lay
+            // before), at least one per input; else its line, or a folder's every line under it.
+            let left: Vec<&str> = old.clone().collect();
+            if inputs[k..].iter().all(|q| !q.exists()) && left.len() >= inputs.len() - k {
+                text += &left.iter().map(|w| format!("{w}\n")).collect::<String>();
+                break;
             }
-            _ => None,
+            let under = format!("input {}", p.join("").display());
+            match old.next() {
+                Some(w) => text += &format!("{w}\n"),
+                None => text += &format!("input {} missing\n", p.display()),
+            }
+            while let Some(w) = old.next_if(|w| w.starts_with(&under)) {
+                text += &format!("{w}\n");
+            }
+            continue;
+        }
+        let files = if p.is_dir() {
+            let mut v = iaf_tools::walk_files(p)?;
+            v.sort();
+            v
+        } else {
+            vec![p.clone()]
         };
-        text += &match kept {
-            Some(l) => l,
-            None => describe(p)?,
-        };
+        for f in files {
+            let was = old.next();
+            let m = std::fs::metadata(&f)?;
+            let rel = f.strip_prefix(p).unwrap_or(&f).to_string_lossy().replace('\\', "/");
+            let same = |crc: Option<u32>| {
+                was.is_some_and(|w| {
+                    let mut r = w.rsplitn(3, ' ');
+                    let (c, size, path) = (r.next(), r.next(), r.next().unwrap_or_default().replace('\\', "/"));
+                    size == Some(&m.len().to_string())
+                        && crc.is_none_or(|crc| c == Some(&format!("{crc:08x}")))
+                        && (rel.is_empty() || path.ends_with(&format!("/{rel}")))
+                })
+            };
+            if quick && f == *p && same(None) {
+                text += &format!("{}\n", was.unwrap_or_default());
+                continue;
+            }
+            let crc = crc_file(&f)?;
+            text += &match was {
+                Some(w) if same(Some(crc)) => format!("{w}\n"),
+                _ => format!("input {} {} {crc:08x}\n", f.display(), m.len()),
+            };
+        }
     }
     Ok(Some(Stamp { path: stamp, text, output: out, view: None, pending: false }))
 }
