@@ -957,8 +957,8 @@ inferred for the Sufa. The logic is `crates/iaf-avionics/src/f16_mfd.rs` (`Mfd::
   cannot be the SOI (SMS, TEST, DTE, FLCS, BLANK, RESET, the menu) hands it to the HUD. The cursor keys (Ctrl +
   arrows) and the TMS keys act on the SOI: the FCR's cursor and TMS ([radar.md](radar.md) §9.4), the HSD's cursor
   and TMS up, the TGP's slew and track modes; with the HUD the SOI they act as before.
-- RESET MENU: OSB 6 `MSMD RESET` puts every master mode's formats on both MFDs back to the start; OSB 7 `DCLT RESET`
-  turns both MFDs' declutter off (the layout inferred).
+- RESET MENU (real-mfd.md "RESET MENU page"): OSB 20 `MSMD RESET` puts every master mode's formats on both MFDs back
+  to the start; OSB 19 `PROG DCLT RESET` turns both MFDs' declutter off.
 
 **The keys** (`modern-iaf/data/keys.json` records 147–151; the Keys screen's Sensors and Weapons groups):
 

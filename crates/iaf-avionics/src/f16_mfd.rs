@@ -267,7 +267,7 @@ impl Mfd {
         true
     }
 
-    /// The RESET MENU's MSMD RESET (ours on its OSB, inferred): every master mode's formats back to the start.
+    /// The RESET MENU's MSMD RESET (OSB 20, dash-34 fig. 1-30): every master mode's formats back to the start.
     pub fn reset_modes(&mut self) {
         self.sets = start_sets(self.side);
         (self.slots, self.primary) = self.sets[self.group];

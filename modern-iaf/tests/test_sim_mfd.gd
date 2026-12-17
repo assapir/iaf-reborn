@@ -1,7 +1,8 @@
 # The Sufa's MFD formats (avionics-plan.md §6 slice 4; docs/mfd.md §9 "Modern MFDs") on the weapons range, headless:
 # ramon_range set up as the front end's Fly does, the Litening pod on station 5 (the chin) and a GBU-12 on 3 and 7.
 # - the frame: each format opens from the menu and from its quick-select OSB; the master modes keep their own three
-#   formats; DMS left / right steps the formats, DMS up / down moves the SOI (the SOI box, NOT SOI); RESET's MSMD;
+#   formats; DMS left / right steps the formats, DMS up / down moves the SOI (the SOI box, NOT SOI); RESET's MSMD
+#   (OSB 20) and PROG DCLT (OSB 19);
 # - SMS: INV shows the pod and the two GBU-12s; the A-G page's submode menu (OSB 2), PROF1 / PROF2 (OSB 7) keep their
 #   own release pulses; the count drops after a release;
 # - HSD: DEP / CEN, CPL, EXP, FRZ, CNTL's options; the steerpoints drawn where the route is; the HSD cursor (the SOI's
@@ -407,7 +408,11 @@ func _own_formats() -> void:
 				check(c.mfds[0].real_fmt.bit_t == t, "FLCS BIT refused airborne")
 			"RESET":
 				await osb(1, 12)
-				await osb(0, 6)
-				check(shown(1) == "HSD", "MSMD RESET: the right MFD back on HSD (%s)" % shown(1))
+				await osb(1, 11)
+				check(c.mfds[1].real.declutter(), "DCLT on the right MFD")
+				await osb(0, 19)
+				check(not c.mfds[1].real.declutter(), "PROG DCLT RESET (OSB 19): the right MFD's declutter off")
+				await osb(0, 20)
+				check(shown(1) == "HSD", "MSMD RESET (OSB 20): the right MFD back on HSD (%s)" % shown(1))
 		c.mfds[0].real_fmt.show_format("FCR")
 		await frames(2)

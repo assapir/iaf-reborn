@@ -179,6 +179,14 @@ func run() -> void:
 		tv.queue_free()
 		await frames(5)
 		return
+	# SHOT_ONLY=reset: the RESET MENU on the right MFD alone (reset.png, reset_mfds.png).
+	if OS.get_environment("SHOT_ONLY") == "reset":
+		await _show(1, "RESET")
+		await _shot("reset", 1)
+		print("RESULT PASS")
+		tv.queue_free()
+		await frames(5)
+		return
 	# NAV: the HSD (the steerpoints, the bullseye) and its settings.
 	c.soi = 1
 	await _shot("hsd", 1)

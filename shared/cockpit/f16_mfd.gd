@@ -1306,11 +1306,11 @@ func _bit() -> String:
 	return ClassDB.class_call_static("IafF16Mfd", "flcs_bit", bit_t, _clock(), fault)
 
 
-## RESET MENU (inferred layout): MSMD RESET (every master mode's formats back to the start, both MFDs) on OSB 6, DCLT
-## RESET (both MFDs' declutter off) on OSB 7.
+## RESET MENU (dash-34 fig. 1-30, p. 1-63; real-mfd.md "RESET MENU page"): MSMD RESET (every master mode's formats
+## back to the start, both MFDs) on OSB 20, PROG DCLT RESET (both MFDs' declutter off) on OSB 19.
 func reset_menu() -> void:
-	label(6, "MSMD RESET")
-	label(7, "DCLT RESET")
+	label(20, "MSMD RESET")
+	label(19, "PROG DCLT RESET")
 
 
 # --- TEST -----------------------------------------------------------------------------------------------------------
@@ -1429,11 +1429,11 @@ func _own(f: String, osb: int) -> void:
 			if osb == 3 and float(cockpit.state.get("agl_ft", 0.0)) < 10.0 and _bit() != "RUN":  # on the ground
 				bit_t = _clock()
 		"RESET":
-			if osb in [6, 7]:
+			if osb in [20, 19]:
 				for n in cockpit.mfds:
 					if n.real == null:
 						continue
-					if osb == 6:
+					if osb == 20:
 						n.real.reset_modes()
 						n.real_fmt.show_format(String(n.real.shown()))
 					else:

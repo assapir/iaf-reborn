@@ -106,7 +106,7 @@ following[^sufa-at][^sufa-lm-radar]. The pilot's view of each is the dash-34's F
 | M6 | TGP | the Litening picture, WIDE / NARO, laser, polarity, range | `f16_mfd.gd` `tgp`, `shared/weapons/eo_sensor.gd`; the Litening on station 5 (the chin; [weapons.md](weapons.md) §7); POINT / AREA / INR track, slaved to the radar's designation or the steerpoint (TMS down), the zoom, LASER ARM and the laser | Sim (17 Nov) |
 | M7 | TEST | the fault list | `f16_mfd.gd` `test` | Sim |
 | M8 | SOI | the SOI box, NOT SOI, the DMS moving it | the SOI box and NOT SOI on the MFDs, DMS on keys, the cursor and TMS keys acting on the SOI (`f16_mfd.rs` `dms`, `cockpit.gd` `soi_format`); the HUD's asterisk as the SOI ([ufc.md](ufc.md) §4) | Sim (17 Nov) |
-| M9 | DTE, FLCS, FLIR, TFR, BLANK, RESET | data transfer, flight controls, navigation FLIR, terrain following | DTE (LOAD), FLCS (branches, BIT on the ground), BLANK, RESET MENU (inferred layouts); FLIR (OSB 16, with a navigation pod) and TFR (OSB 17, the Sufa's LANTIRN): [weapons.md](weapons.md) §7.4 | Sim (17 Nov; FLIR, TFR 19 Nov) |
+| M9 | DTE, FLCS, FLIR, TFR, BLANK, RESET | data transfer, flight controls, navigation FLIR, terrain following | DTE (LOAD), FLCS (branches, BIT on the ground), BLANK (inferred layouts), the RESET MENU's MSMD / PROG DCLT RESET (OSBs 20 / 19, dash-34 fig. 1-30); FLIR (OSB 16, with a navigation pod) and TFR (OSB 17, the Sufa's LANTIRN): [weapons.md](weapons.md) §7.4 | Sim (17 Nov; FLIR, TFR 19 Nov) |
 
 ### 2.3 HUD and helmet
 
