@@ -1126,8 +1126,7 @@ on the EO self layer; then the camera is back on the jet; the last one launched 
 
 Eleven records the 1998 game does not have (the table below). They are ours: new records built from public data whatever Weapon data says (values and sources: docs/real-weapons.md §1.6).
 - **The modern jets** always list theirs (the AIM-9X and Python 5 only with Weapon data Real, §13.1): the F-16I Sufa (Extras "F-16 version" = Sufa, `Settings.sufa(100)`,
-  docs/f16i.md) all but the SPICE 1000, the F-15I Ra'am (Extras "F-15 version" = Ra'am, docs/f15i.md §3) the Python 5,
-  GBU-31(V)3 and SPICE 1000, the F-35I (docs/f35i.md §3) the AIM-9X, GBU-31, GBU-31(V)3, GBU-32 and GBU-39.
+  docs/f16i.md) all but the SPICE 1000, the F-15I Ra'am (Extras "F-15 version" = Ra'am, docs/f15i.md §3) the Python 5, GBU-31, GBU-31(V)3, GBU-28, GBU-39 and SPICE 1000, the F-35I (docs/f35i.md §3) the AIM-9X, GBU-31, GBU-31(V)3, GBU-32 and GBU-39.
 - **Extras "Weapons"** (`Settings.modern_weapons`): on Original (the default) every other jet's Arming list is the
   original's. On Modern a jet also lists each weapon a public source shows it carrying (docs/real-weapons.md §1.7):
 
@@ -1158,7 +1157,7 @@ Eleven records the 1998 game does not have (the table below). They are ours: new
   | `DELILA` (Delilah) | 650 + GPS | its own record (Modern IAF only) | none | – | – | – | – | 1 |
   | `GBU-28` (BLU-113) | 650 (laser) | MK-84 × 286 / 429 | MK-84L / ours (aircraft-models.md §5.6) | – | – | – | – | 1 |
 
-  The F-15I Ra'am (its definition, docs/f15i.md §3): `PYTH-5` on 1, 9 (two each), `BLU109` on 2–4, 6–8, `GBU-28` on 2,
+  The F-15I Ra'am (its definition, docs/f15i.md §3): `PYTH-5` on 1, 9 (two each), `BLU109` and `GBU-31` on 2–8, `GBU-28` on 2,
   5, 8, `GBU-39` four to a rack on 2, 4, 5, 6, 8, `SPICE1` on 2, 8. The names are 6 characters at most, as the original's: a station
   box shows "%dx%s" in 8 characters, centred and clipped (`FUN_005061c0`, DrawText `0x25`), so the GBU-31(V)3 is
   `BLU109` (as `GBU-31V3` it read "xGBU-31V"). The SPICE 1000 is `SPICE1` (as `SPICE-1K` it read
