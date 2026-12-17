@@ -3,7 +3,7 @@
 # Optional → Extras → Summary → Install → Done. Colours: the original menus' (iaf-reborn/menu: the frame greys, the list
 # greens, the credits' orange). Running it again adds or redoes things: the last inputs
 # (assets/setup.json) fill the pages, and the steps whose inputs did not change are "up to date".
-# Opened by ./setup, by ./iafjets without game data, and by startup.gd when assets/converted is missing.
+# Opened by ./setup, by ./iafjets without game data, and by startup.gd when assets/install is missing.
 extends "res://shared/util/setup_wizard.gd"
 
 const TITLE := "Jane's IAF (reborn) — Setup"

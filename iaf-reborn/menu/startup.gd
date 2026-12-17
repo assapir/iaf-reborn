@@ -4,7 +4,7 @@
 #   2. the main menu (menu/front_end.tscn; the exe's state 2 draws Bmp\Back0.bmp and opens it).
 # The exe plays janes.avi and intro.avi before the menu; ours goes straight on (README "Intro videos").
 # Our command-line runs (--mission, --screenshot, --hover) go straight to the menu; --guide-shots runs the pilot
-# guides' shots (setup/guide_shots.gd) in place of all of it. Without assets/converted: the
+# guides' shots (setup/guide_shots.gd) in place of all of it. Without assets/install: the
 # setup wizard (setup/wizard.tscn), also with --setup (a release bundle's way to run setup again).
 extends Control
 
