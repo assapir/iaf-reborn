@@ -3,6 +3,17 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
+  tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am
+  flies TP-1538's tables with its own lift factor (the TO's 155 KCAS stall), the final α that flies its 174 kt
+  approach, a drag table by Mach and lift, thrust tables by Mach and height and fuel consumption by height, fit
+  together to 120 of TO 1F-15E-1's appendix A figures on the TO's -220s: 108 within their tolerance, every earlier
+  figure among them (ceiling 49,110 ft against 49,700, cruise 6,505 lb/h against 6,600, Mach 1.52 against 1.52); 12
+  cruise table cells that conflict with their neighbours within 2.75 ×. A store's drag grows with Mach on every modern
+  jet (the Sufa, the Barak, the Adir and the Ra'am, §9.18). The F-15's 30° flaps on their switch (up past 250 KCAS),
+  its 15° tail strike, brake energy and gear limit. Open: the F-15's own low-α wind-tunnel tables (none public in a
+  usable form), the -229's own charts, the full-stick roll rate, the AOA units in degrees (no source found for the last
+  two). The jet is not yet flyable in Modern IAF (no cockpit).
 - **The campaign tuned (2026-12-13, the user: "Continue whatever parked"; [campaign-plan.md](campaign-plan.md) §8,
   §15.3, §17 phase 8):** Epic Fury runs to the ceasefire, day 40, and is won or lost there by its goals (or lost
   before it on the home front or the jets); about 400 launchers, hunted two a jet a sortie, about two thirds destroyed

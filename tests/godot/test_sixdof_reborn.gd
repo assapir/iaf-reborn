@@ -54,4 +54,18 @@ func run() -> void:
 		var f: Object = ClassDB.instantiate("IafFlight")
 		var err: String = f.start(s.own_dir(), section, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, flags)
 		check(err == "" and f.state().get("model") == "original", "row on: the 1998 %s keeps the original" % section)
+	# The Ra'am (Extras "F-15 version" on Ra'am): its own 6-DoF jet (modern-iaf/docs/flight-model.md §9.24), started at
+	# 3,000 m and 200 m/s north, still flying 5 s later.
+	flags.f15_variant = "raam"
+	flags.airborne = true
+	flags.engine_on = true
+	var raam: Object = ClassDB.instantiate("IafFlight")
+	var raam_err: String = raam.start(
+		s.own_dir(), "F-15", Vector3(0, 3000, 0), Vector3.ZERO, Vector3(0, 0, -200), flags
+	)
+	check(raam_err == "" and raam.state().get("model") == "6dof", "row on: the Ra'am on the 6-DoF (%s)" % raam_err)
+	for _i in 300:
+		raam.step(1.0 / 60.0)
+	var rs: Dictionary = raam.state()
+	check(not rs.get("crashed", true), "row on: the Ra'am still flies 5 s later (%.0f m/s)" % rs.get("speed", 0.0))
 	s.flight_model = "original"

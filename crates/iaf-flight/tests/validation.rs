@@ -879,9 +879,12 @@ fn sixdof_jets_against_public_data() {
             real: label(r.fuel),
             verdict: verdict(fuel, r.fuel),
         });
+        // The rating is uninstalled: the Ra'am's installed share is taken back out (`EngineSpec::install`).
         let static_t = |p: f64| {
+            let share = if p > 50.0 { jet.engine.install.1 } else { jet.engine.install.0 };
             (iaf_flight::sixdof::engine::Engine { power: p }.thrust(&jet.engine, 0.0, 0.0) * jet.engines as f64
-                / iaf_flight::sixdof::LBF) as f32
+                / iaf_flight::sixdof::LBF
+                / share) as f32
         };
         let (t_mil, t_ab) = (static_t(50.0), static_t(100.0));
         rows.push(Row {

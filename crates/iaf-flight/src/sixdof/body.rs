@@ -2,6 +2,7 @@
 //! inertia, the engine's angular momentum) with the attitude kept as a unit quaternion, so no attitude is singular
 //! (the report itself "used quaternions to allow continuity of attitude motions"). Flat earth, NED world frame.
 
+use super::aero::Aero;
 use super::{FT, G, LB, SLUG_FT2};
 use crate::Vec3;
 
@@ -24,6 +25,8 @@ pub struct Airframe {
     pub xcg: f64,
     /// The engine's angular momentum along the body x axis, kg·m²/s.
     pub h_engine: f64,
+    /// Where the aerodynamic coefficients come from ([`Aero`]).
+    pub aero: Aero,
 }
 
 impl Airframe {
@@ -42,6 +45,7 @@ impl Airframe {
         xcg_ref: 0.35,
         xcg: 0.35,
         h_engine: 160.0 * SLUG_FT2,
+        aero: Aero::TP1538,
     };
 
     /// J⁻¹·m for the inertia tensor J = [[Ix, 0, −Ixz], [0, Iy, 0], [−Ixz, 0, Iz]].

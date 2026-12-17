@@ -4106,12 +4106,17 @@ impl Landing {
             Leg::Turn(to, from, lim, vt, down) => {
                 *period = 0.2;
                 // A level turn flies to its line's height over OVERHEAD_LEVEL_S, and never lower than the original
-                // circuit's floor over the ground ahead (CIRCUIT_CLEAR_M, CIRCUIT_LOOK_S). Held level wherever it began,
-                // the Barak's initial turn begun 35 km north of Ramat David flew level into the hills at 866 m, and
-                // one begun abeam the initial at 420 kt lost 145 m in its 77° bank (2026-12-01).
+                // circuit's floor over the ground ahead (CIRCUIT_CLEAR_M, CIRCUIT_LOOK_S): under it, it climbs at
+                // CIRCUIT_LOW's 10°, as the circuit's level turns do. Held level wherever it began, the Barak's initial
+                // turn begun 35 km north of Ramat David flew level into the hills at 866 m, and one begun abeam the
+                // initial at 420 kt lost 145 m in its 77° bank (2026-12-01); climbing to the floor over
+                // OVERHEAD_LEVEL_S, the laden Barak's met a 900 m plateau 8 s ahead and passed 48 m over it (2026-12-16).
                 let mut climb = down.map_or_else(
                     || {
                         let floor = ground_ahead(l.v, l.ground, CIRCUIT_LOOK_S) + CIRCUIT_CLEAR_M;
+                        if pos[2] < floor {
+                            return CIRCUIT_LOW.0.to_radians();
+                        }
                         let dz = (pt[from][2].max(floor) - pos[2]) as f32 / (OVERHEAD_LEVEL_S * l.v.speed.max(50.0));
                         dz.clamp(-0.17, 0.17).asin()
                     },
@@ -4367,14 +4372,15 @@ impl Landing {
         let e_sum = e - v.acc[2] as f32 * lag;
         let i = (self.flare_i + e_sum * 0.2 * FLARE_KI).clamp(-FLARE_I_MAX, FLARE_I_MAX);
         let mut a = FLARE_KV * e + i;
-        // On the 6-DoF the pull stops short of the tail strike ([`FLARE_PITCH_MAX`]); its sum holds while it does.
+        // On the 6-DoF the pull stops short of the tail strike ([`FLARE_PITCH_MAX`], or the jet's own ceiling,
+        // [`ApView::flare_pitch`]); its sum holds while it does.
         let cap = v.nose_pitch.filter(|_| v.final_speed.is_some()).map(|pitch| {
             // The rate from the last tick only if it was this flare's (0.2 s ago; a flare after a go-around starts
             // at 0).
             let (t0, p0) = self.flare_pitch;
             let rate = if v.t - t0 < 0.3 { (pitch - p0) / (v.t - t0).max(0.01) as f32 } else { 0.0 };
             self.flare_pitch = (v.t, pitch);
-            FLARE_PITCH_K * (FLARE_PITCH_MAX - pitch - rate * FLARE_PITCH_LEAD)
+            FLARE_PITCH_K * (v.flare_pitch.unwrap_or(FLARE_PITCH_MAX) - pitch - rate * FLARE_PITCH_LEAD)
         });
         match cap {
             Some(cap) if a > cap => a = cap,

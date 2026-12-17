@@ -62,6 +62,21 @@ pub const TEF_CM: f64 = -0.15 * TEF_CL;
 /// at 5°, with almost no drag at α 0 (modern-iaf/docs/flight-model.md §9.17). TP-1538's ΔCm,sb stays, as in JSBSim.
 pub const SB_CD: f64 = 0.05 * 0.9333;
 
+/// Where a jet's aerodynamic coefficients come from. Every jet flies TP-1538's F-16 tables today; a jet's own tables
+/// (the F-15's NASA wind-tunnel reports, not yet read: modern-iaf/docs/research/f15i.md §2.2) become a variant here,
+/// and [`coefficients`] picks them by it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Aero {
+    /// TP-1538's tables with their normal force × `lift_k` (1: as printed). A smaller factor is a wing that lifts
+    /// less at the same α (the F-15I's fit to its stall speed, modern-iaf/docs/flight-model.md §9.24).
+    Tp1538 { lift_k: f64 },
+}
+
+impl Aero {
+    /// The tables as printed.
+    pub const TP1538: Aero = Aero::Tp1538 { lift_k: 1.0 };
+}
+
 /// Body-axis force and moment coefficients: CX forward, CY right, CZ down; Cl roll, Cm pitch, Cn yaw.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Coeffs {
@@ -153,9 +168,12 @@ pub fn coefficients(f: &Flow, s: &Surfaces, af: &Airframe) -> Coeffs {
         + (at2(&CX_LEF, al2, b) - at2(&CX[2], al1, b)) * k.lef
         + cq * (at1(&CXQ, a) + at1(&DCXQ_LEF, al2) * k.lef) * f.q;
 
-    let cz = at3(&CZ, a, b, h5)
+    // The normal force × the jet's lift factor (it also feeds the c.g. shift's moment below).
+    let Aero::Tp1538 { lift_k } = af.aero;
+    let cz = (at3(&CZ, a, b, h5)
         + (at2(&CZ_LEF, al2, b) - at2(&CZ[2], al1, b)) * k.lef
-        + cq * (at1(&CZQ, a) + at1(&DCZQ_LEF, al2) * k.lef) * f.q;
+        + cq * (at1(&CZQ, a) + at1(&DCZQ_LEF, al2) * k.lef) * f.q)
+        * lift_k;
 
     let cm = at3(&CM, a, b, h5) * at1(&ETA_DH, h5)
         + cz * dxcg
@@ -218,9 +236,10 @@ pub fn coefficients(f: &Flow, s: &Surfaces, af: &Airframe) -> Coeffs {
 /// public F-16 table covers high Mach). The normal force grows with the lift-curve slope's Mach factor of a wing of
 /// aspect ratio `ar` (DATCOM's subsonic formula, 2πA / (2 + √(4 + A²(1 − M²))), relative to Mach 0, to Mach 1.0;
 /// Ackeret's supersonic 4 / √(M² − 1) from Mach 1.4; linear between). The drag gains the wave drag `(w, k)`: ΔCD
-/// rising from 0 at Mach 0.9 to `w` at Mach 1.2 (the 1998 Real rows' shape), then `w` × (M / 1.2)^`k` (each jet's
-/// `w` and `k` fit to its published top speeds, `jets.rs`). `alpha` in deg.
-pub fn compressibility(c: &mut Coeffs, mach: f64, alpha: f64, ar: f64, (w, kw): (f64, f64)) {
+/// rising linearly from 0 at Mach `m0` to `w` at Mach `m1` (0.9 and 1.2, the 1998 Real rows' shape), then `w` × (M /
+/// `m1`)^`k` (each jet's `w` and `k` fit to its published top speeds, `jets.rs`; 0 on a jet whose drag is a table by
+/// Mach and lift, `Jet::drag`). `alpha` in deg.
+pub fn compressibility(c: &mut Coeffs, mach: f64, alpha: f64, ar: f64, (w, kw): (f64, f64), (m0, m1): (f64, f64)) {
     let slope = |m: f64| {
         if m <= 1.0 {
             2.0 * std::f64::consts::PI * ar / (2.0 + (4.0 + ar * ar * (1.0 - m * m)).sqrt())
@@ -233,7 +252,7 @@ pub fn compressibility(c: &mut Coeffs, mach: f64, alpha: f64, ar: f64, (w, kw): 
     let k = s / slope(0.0);
     // The normal force CN = −CZ cos… : scale the force normal to the body x axis and leave the axial force.
     c.cz *= k;
-    let wave = if m <= 1.2 { w * ((m - 0.9) / 0.3).clamp(0.0, 1.0) } else { w * (m / 1.2).powf(kw) };
+    let wave = if m <= m1 { w * ((m - m0) / (m1 - m0)).clamp(0.0, 1.0) } else { w * (m / m1).powf(kw) };
     add_drag(c, wave, alpha);
 }
 
@@ -244,6 +263,12 @@ pub fn aspect_drag(c: &mut Coeffs, alpha: f64, ar: f64) {
     let (sa, ca) = alpha.to_radians().sin_cos();
     let cl = -c.cz * ca + c.cx * sa;
     add_drag(c, cl * cl / (std::f64::consts::PI * 0.8) * (1.0 / ar - 1.0 / 3.0), alpha);
+}
+
+/// The lift coefficient across the flow of the body-axis coefficients at α `alpha` (deg).
+pub fn lift_coeff(c: &Coeffs, alpha: f64) -> f64 {
+    let (sa, ca) = alpha.to_radians().sin_cos();
+    -c.cz * ca + c.cx * sa
 }
 
 /// Adds a drag coefficient `cd` (along the air flow, α in deg) to the body-axis coefficients.

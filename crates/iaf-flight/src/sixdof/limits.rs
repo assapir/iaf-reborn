@@ -62,10 +62,11 @@ pub const F16: Limits =
 /// The F-35A's 700 KCAS placard (inferred: `jets.rs`) and Mach 1.6 (Lockheed Martin's top speed); the gear, the
 /// tyres and the brakes the F-16's (inferred: no public figure); no load categories.
 pub const F35: Limits = Limits { kcas: 700.0, mach: 1.6, categories: false, ..F16 };
-/// The F-15E's 800 KCAS and Mach 2.5; the gear, the tyres and the brakes the F-16's (inferred); no load categories.
-/// A jet's aircraft definition `gear_limit` is the gear's one source: the flight sets it over the `gear` here
-/// ([`crate::sixdof::flight::SixDof::set_gear_limit`]).
-pub const F15: Limits = Limits { kcas: 800.0, mach: 2.5, categories: false, ..F16 };
+/// The F-15E's 800 KCAS and Mach 2.5 (inferred); the tyres the F-16's (inferred); no load categories. The brakes: a
+/// stop from 161 kt at 1.4 × the reference weight, 48 million ft-lb on each of the two: TO 1F-15E-1's warning for
+/// "brake energies in excess of 48 million foot pounds" (its hot brakes from 23 million; the fade past 48 inferred). A jet's aircraft definition `gear_limit` is the gear's one
+/// source: the flight sets it over the `gear` here ([`crate::sixdof::flight::SixDof::set_gear_limit`]).
+pub const F15: Limits = Limits { kcas: 800.0, mach: 2.5, brake_kt: 161.0, categories: false, ..F16 };
 /// The MiG-29A: its published top speeds as its limits, 1,500 km/h (810 kt) low down and Mach 2.3 (Wikipedia; as
 /// placards inferred); the gear, the tyres and the brakes the F-16's (inferred); no load categories.
 pub const MIG29: Limits = Limits { kcas: 810.0, mach: 2.3, categories: false, ..F16 };

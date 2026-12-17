@@ -2,7 +2,7 @@
 //! and read back as the original model's [`State`] and [`ApView`] in the game's ENU frame (modern-iaf/docs/
 //! flight-model.md §9.12). The original game never builds one ([`crate::fm::Fm`]).
 
-use super::aero::{Flow, Surfaces, add_drag, aspect_drag, coefficients, compressibility, lef_schedule};
+use super::aero::{Flow, Surfaces, add_drag, coefficients, lef_schedule};
 use super::autopilot::{F16Autopilot, Panel as ApPanel, Sensed};
 use super::body::{Body, MAX_FRAME, MAX_STEP, Quat};
 use super::engine::Engine;
@@ -172,6 +172,8 @@ pub struct SixDof {
     aoa_ind: f64,
     /// The trailing-edge flaps, deg down ([`jets::tef_schedule`]).
     tef: f64,
+    /// The flaps were blown up past the flap switch's first speed and stay up until the second ([`Jet::flap_switch`]).
+    flaps_blown: bool,
     /// The autopilot's taxi pivot: its target heading, rad ([`SixDof::set_pivot`]).
     pivot: Option<f64>,
     /// The toe brakes' travel, 0…1, following the brake switch over [`BRAKE_RAMP_S`].
@@ -317,6 +319,7 @@ impl SixDof {
             ap_speeds: None,
             aoa_ind: 0.0,
             tef: if st.airborne { 0.0 } else { jet.tef_deg },
+            flaps_blown: false,
             pivot: None,
             brake: if st.airborne { 0.0 } else { 1.0 },
             parking_brake: false,
@@ -911,7 +914,19 @@ impl SixDof {
         if self.damage & (1 << 24) == 0 {
             self.surfaces = self.fcs.step(&pilot, &sensors, dt);
         }
-        let tef_cmd = jets::tef_schedule(c.gear_down, (2.0 * qbar / 1.225).sqrt() * 1.943844, self.jet.tef_deg);
+        let cas_kt = (2.0 * qbar / 1.225).sqrt() * 1.943844;
+        let tef_cmd = match self.jet.flap_switch {
+            // Blown up past the first speed, back down below the second (TO 1F-15E-1).
+            Some((up, down)) => {
+                if cas_kt > up {
+                    self.flaps_blown = true;
+                } else if cas_kt < down {
+                    self.flaps_blown = false;
+                }
+                if c.flaps > 0.0 && !self.flaps_blown { self.jet.tef_deg } else { 0.0 }
+            }
+            None => jets::tef_schedule(c.gear_down, cas_kt, self.jet.tef_deg),
+        };
         self.tef += (tef_cmd - self.tef).clamp(-TEF_RATE * dt, TEF_RATE * dt);
         self.surfaces.dtef = self.tef;
         // Both engines dead (a single-engine jet: its one) stop it like an empty tank; both afterburners dead stop the
@@ -970,7 +985,11 @@ impl SixDof {
         // Fuel.
         let thrust = if running { engine.thrust(&self.jet.engine, flow.v / sound, alt) } else { 0.0 };
         self.thrust_n = thrust * self.jet.engines as f64 * jc.thrust_k;
-        let ff = if running { engine.fuel_flow(&self.jet.engine, thrust, alt) * self.jet.engines as f64 } else { 0.0 };
+        let ff = if running {
+            engine.fuel_flow(&self.jet.engine, thrust, flow.v / sound, alt) * self.jet.engines as f64
+        } else {
+            0.0
+        };
         // The fuel leak (damage 10): a quarter of the full-throttle flow on top, engine running or not (the
         // original's rule on the type's FuelFlowAtMaxThrust).
         let ff = ff * jc.thrust_k + if bits & 0x40 != 0 { 0.25 * self.params.fuel_flow_max as f64 } else { 0.0 };
@@ -1237,6 +1256,7 @@ impl SixDof {
             lift_factor: 1.0,
             final_speed: self.ap_speeds.filter(|_| self.controls.gear_down && !s.on_ground).map(|v| v.2),
             nose_pitch: Some(s.pitch),
+            flare_pitch: self.jet.flare_pitch.map(|d| d.to_radians() as f32),
             circuit: self.ap_speeds.filter(|_| !s.on_ground).map(|v| ((s.speed / v.0).powi(2), v.1)),
             sixdof: true,
         }
@@ -1354,11 +1374,8 @@ pub fn level_trim(jet: &Jet, af: &super::body::Airframe, alt_m: f64, v: f64, sto
     let coeffs = |a: f64, dh: f64| {
         let s = Surfaces { dh, dlef: lef_schedule(a, qbar, ps), ..Surfaces::default() };
         let mut c = coefficients(&Flow { alpha: a, v, ..Flow::default() }, &s, af);
-        compressibility(&mut c, mach, a, jet.aspect_ratio(), jet.wave_drag);
-        if jet.high_aspect {
-            aspect_drag(&mut c, a, jet.aspect_ratio());
-        }
-        add_drag(&mut c, jet.stores_dcd(stores_cd), a);
+        jet.at_speed(&mut c, mach, a);
+        add_drag(&mut c, jet.stores_dcd(stores_cd, mach), a);
         c
     };
     let (mut a, mut dh) = (2.0, 0.0);
@@ -1375,21 +1392,36 @@ pub fn level_trim(jet: &Jet, af: &super::body::Airframe, alt_m: f64, v: f64, sto
         if det.abs() < 1e-12 {
             break;
         }
-        a = (a - (f0 * j22 - g0 * j12) / det).clamp(-5.0, 25.0);
-        dh = (dh - (g0 * j11 - f0 * j21) / det).clamp(-25.0, 25.0);
+        let (a1, dh1) = (
+            (a - (f0 * j22 - g0 * j12) / det).clamp(-5.0, 25.0),
+            (dh - (g0 * j11 - f0 * j21) / det).clamp(-25.0, 25.0),
+        );
+        let done = (a1 - a).abs() < 1e-9 && (dh1 - dh).abs() < 1e-9;
+        (a, dh) = (a1, dh1);
+        if done {
+            break;
+        }
     }
     let thrust_needed = w * a.to_radians().sin() - qbar * af.s * coeffs(a, dh).cx;
     LevelTrim { alpha: a, dh, thrust_needed, qbar }
 }
 
 /// The top level speed (m/s) of `jet` at its reference weight at `alt_m` with stores of drag index × 10⁻⁴
-/// `stores_cd`, full afterburner: from 150 m/s up, the first speed where the maximum thrust no longer meets the level
-/// drag (1 m/s steps).
+/// `stores_cd`, full afterburner: from 150 m/s up, past the slow speeds where the jet cannot hold its height (the
+/// back of the drag curve high up), the first speed where the maximum thrust no longer meets the level drag (1 m/s
+/// steps).
 pub fn top_speed(jet: &Jet, alt_m: f64, stores_cd: f64) -> f64 {
     let sound = atmosphere(alt_m).2;
     let max = |v: f64| Engine { power: 100.0 }.thrust(&jet.engine, v / sound, alt_m) * jet.engines as f64;
+    let meets = |v: f64| max(v) >= level_trim(jet, &jet.airframe, alt_m, v, stores_cd).thrust_needed;
     let mut v = 150.0;
-    while v < 900.0 && max(v) >= level_trim(jet, &jet.airframe, alt_m, v, stores_cd).thrust_needed {
+    while v < 900.0 && !meets(v) {
+        v += 1.0;
+    }
+    if v >= 900.0 {
+        return 150.0;
+    }
+    while v < 900.0 && meets(v) {
         v += 1.0;
     }
     v
@@ -1399,7 +1431,7 @@ pub fn top_speed(jet: &Jet, alt_m: f64, stores_cd: f64) -> f64 {
 /// slowest level flight its lift holds at any α up to the control system's limit (`Jet::alpha_max`) with the
 /// stabilator trimming the pitching moment within its ±25° (α in 0.25° steps; the flap on its schedule).
 pub fn stall_speed(jet: &Jet) -> f64 {
-    let (rho, ps, _) = atmosphere(0.0);
+    let (rho, ps, sound) = atmosphere(0.0);
     let af = &jet.airframe;
     let w = af.mass * G;
     let mut best = f64::INFINITY;
@@ -1411,6 +1443,7 @@ pub fn stall_speed(jet: &Jet) -> f64 {
             let c = |dh: f64| {
                 let s = Surfaces { dh, dlef: lef_schedule(a, qbar, ps), ..Surfaces::default() };
                 let mut c = coefficients(&Flow { alpha: a, v, ..Flow::default() }, &s, af);
+                jet.own_drag(&mut c, v / sound, a);
                 if let Some(n) = jet.nose_down {
                     c.cm += n.at(a);
                 }
@@ -1438,7 +1471,7 @@ pub fn stall_speed(jet: &Jet) -> f64 {
 /// `dtef` and the speed brake at `dsb`, deg. The lift and the thrust's share balance the weight's: qS (CL + CD tan α)
 /// = W (cos γ + sin γ tan α), the thrust being the drag less W sin γ.
 pub fn approach_speed(jet: &Jet, alt_m: f64, alpha_deg: f64, glide_deg: f64, dtef: f64, dsb: f64) -> (f64, f64, f64) {
-    let (rho, ps, _) = atmosphere(alt_m);
+    let (rho, ps, sound) = atmosphere(alt_m);
     let af = &jet.airframe;
     let w = af.mass * G;
     let (sg, cg) = glide_deg.to_radians().sin_cos();
@@ -1450,6 +1483,7 @@ pub fn approach_speed(jet: &Jet, alt_m: f64, alpha_deg: f64, glide_deg: f64, dte
             let s = Surfaces { dh, dlef: lef_schedule(alpha_deg, qbar, ps), dsb, dtef, ..Surfaces::default() };
             let mut c = coefficients(&Flow { alpha: alpha_deg, v, ..Flow::default() }, &s, af);
             add_drag(&mut c, 0.02, alpha_deg);
+            jet.own_drag(&mut c, v / sound, alpha_deg);
             c
         };
         let (c0, c1) = (c(dh), c(dh + 1e-3));

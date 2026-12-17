@@ -214,7 +214,8 @@ to final, 13 the final). Points, figures and sources: [../modern-iaf/docs/traini
 the point (sent home from a route's end at cruise speed) would circle it for good. The initial's turn begun more than
 3 km from the initial (`OVERHEAD_JOIN_M`: the route's last leg can end far from it) flies to the initial first. The
 level turns bank at most 60° onto the initial's line and 80° in the break, fly back to their line's height over 10 s
-of flight (`OVERHEAD_LEVEL_S`) and keep the circuit's floor, 150 m over the ground ahead. The base turn descends
+of flight (`OVERHEAD_LEVEL_S`) and keep the circuit's floor, 150 m over the ground ahead: under it they climb at 10°
+(`CIRCUIT_LOW`, as the circuit's level turns do). The base turn descends
 toward the lineup by way of the roll-out point, so it rolls out descending on about the 3° path, and the overhead's
 final flies the circuit's path law (`Laws::pitch_path`) in place of the original pitch law, on a path aimed 100 m
 down the runway past the lineup (`OVERHEAD_AIM_M`; the base turn's descent and the final's end aim there too). The flare of the

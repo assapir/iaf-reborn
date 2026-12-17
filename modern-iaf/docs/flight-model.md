@@ -572,7 +572,7 @@ budget, a real flight. Open:
   to 12° at full internal fuel and above, inside the manual's two ("arrive on final at 11 or 13 degrees AOA",
   T.O. GR1F-16CJ-1 p. 2-23; 12° inferred: the pitch the heavier flare needs), and the flare stops pulling at
   14.5° of pitch, under the tail strike's 15° (the struts' press lowers the tail: §9.12 "The tail strike"), with a
-  0.8 s lead on the pitch rate (its sum holds meanwhile). Every
+  0.8 s lead on the pitch rate (its sum holds meanwhile; the Ra'am's at 13°, §9.24). Every
   case touches at 13.2–14.6° of pitch and 1.3–2.7 m/s of sink (the Sufa with 3 t: 14.4°, 1.75 m/s; the Adir at full
   fuel 14.4°, 1.5 m/s), the heavy finals 8–16 kt faster. Tried and dropped (the test's 21 landings): the ceiling
   alone at 13°–14.5° with gains of 20–100 /s² and leads of 0.5–1 s (the Sufa with 3 t at 3.1–4.4 m/s, the Adir
@@ -799,8 +799,8 @@ chord (labelled, as FM-0).
 | F-15I Ra'am | 59,665 lb: 37,000 + 22,665 (FM-0) | 608 ft², 42.8 ft (FM-0) | Table I × weight × (42.8/30)² | 17.78 ft[^sac-f15], 9 ft[^to-f15e], 2.1 m | 2 × F100-PW-229 |
 
 The F-16's wheelbase 13.2 ft is the 1998 Real row's (`data_set.rs`). Inferred: the F-16's track 7.75 ft (open), every
-c.g. height, every jet's inertia but TP-1538's (scaled by weight and span²), the chord of the F-35I (14.9 ft) and the
-F-15I (16.1 ft) from the F-16's ratio of chord to area / span, the thrust line through the c.g., twin engines
+c.g. height, every jet's inertia but TP-1538's (scaled by weight and span²), the chord of the F-35I (14.9 ft) from the F-16's ratio of chord to area / span (the F-15I's own 15.94 ft since
+2026-12-14, §9.24), the thrust line through the c.g., twin engines
 turning the same way.
 
 ### 9.10 Stage (b) results
@@ -1090,15 +1090,15 @@ the same public figures as §5; "ok" inside, "close" within 10 %, "OFF" further;
 
 | test | Barak | Sufa | Adir | Ra'am |
 |---|---|---|---|---|
-| thrust SL static, military / full AB | 17,110 / 29,000 lbf ok / ok | 17,800 / 29,160 ok / ok | 28,000 / 43,000 ok / ok | 35,600 / 58,320 ok / ok |
-| 1 g stall at the α limit, SL (`flight::stall_speed`, 2026-11-16) | 125 kt ok | 136 kt close | 128 kt ok (121–147) | 136 kt **OFF** (155 KCAS) |
-| neutral stick, 60 s, 10,000 ft, military | +818 ft, to 643 kt **OFF** | +1,066 ft **OFF** | +1,164 ft **OFF** | +1,063 ft **OFF** |
-| max level speed, SL | 785 kt, Mach 1.19 ok (1.2) | Mach 1.19 ok | 750 kt, Mach 1.14 close (700 kt) | Mach 1.19 (-) |
-| max level speed, 40,000 ft | Mach 1.99 ok (2.0) | Mach 1.99 ok (1.89–2.05) | Mach 1.60 ok (1.6) | Mach 1.99 ok (2.0) |
-| max roll rate, roll 0 → 90° at 350 kt (2026-11-16: the command ramped) | 266 deg/s **OFF**, 0.80 s **OFF** (0.55) | 261 close, 0.85 s **OFF** | 258 (-), 0.93 s (-) (the F-16's roll since 2026-11-16) | 178 (-), 0.98 s (-) |
-| instantaneous turn, 420 kt, 10,000 ft | 21.4 deg/s at 7.7 g ok | 20.3 at 7.0 g ok | 20.0 at 6.7 g (-) | 19.2 at 6.8 g (-) |
-| climb (Ps), SL, full AB | 57,456 ft/min close | 47,572 (-) | 40,149 (-) | 46,583 (-) |
-| fuel flow military / full AB, SL | 10,911 / 63,618 lb/h ok / ok | 13,484 / 59,947 ok / ok | 22,066 / 89,458 ok / ok | 26,968 / 119,775 ok / ok |
+| thrust SL static, military / full AB | 17,110 / 29,000 lbf ok / ok | 17,800 / 29,160 ok / ok | 28,000 / 43,000 ok / ok | 35,600 / 58,320 ok / ok (uninstalled, §9.24) |
+| 1 g stall at the α limit, SL (`flight::stall_speed`, 2026-11-16) | 125 kt ok | 136 kt close | 128 kt ok (121–147) | 155 kt ok (155 KCAS; §9.24) |
+| neutral stick, 60 s, 10,000 ft, military | +818 ft, to 643 kt **OFF** | +1,066 ft **OFF** | +1,164 ft **OFF** | +1,901 ft, to 573 kt **OFF** |
+| max level speed, SL | 785 kt, Mach 1.19 ok (1.2) | Mach 1.19 ok | 750 kt, Mach 1.14 close (700 kt) | Mach 1.13 (-) |
+| max level speed, 40,000 ft | Mach 1.99 ok (2.0) | Mach 1.99 ok (1.89–2.05) | Mach 1.60 ok (1.6) | Mach 2.23 close (2.0, secondary; §9.24; 2.24 by `flight::top_speed`) |
+| max roll rate, roll 0 → 90° at 350 kt (2026-11-16: the command ramped) | 266 deg/s **OFF**, 0.80 s **OFF** (0.55) | 261 close, 0.85 s **OFF** | 258 (-), 0.93 s (-) (the F-16's roll since 2026-11-16) | 177 (-), 1.00 s (-) |
+| instantaneous turn, 420 kt, 10,000 ft | 21.4 deg/s at 7.7 g ok | 20.3 at 7.0 g ok | 20.0 at 6.7 g (-) | 15.5 at 5.5 g (-; its own lift, §9.24) |
+| climb (Ps), SL, full AB | 57,456 ft/min close | 47,572 (-) | 40,149 (-) | 38,976 (-) |
+| fuel flow military / full AB, SL | 10,911 / 63,618 lb/h ok / ok | 13,484 / 59,947 ok / ok | 22,066 / 89,458 ok / ok | 27,999 / 122,290 ok / close |
 
 Why the OFF rows are OFF: the "neutral stick" row holds 1 g (the control system's design), so the height follows
 the speed: at military the jets accelerate from 350 kt to 630–640 kt (the wave drag starts at Mach 0.9; no public
@@ -1188,15 +1188,16 @@ afterburner, meets its published figures: ΔCD rises from 0 at Mach 0.9 to w at 
 then w × (M / 1.2)^k (`fit_wave_drag` in `crates/iaf-flight/tests/sixdof.rs`, ignored; the top speed is
 `flight::top_speed`, the first speed where full-afterburner thrust no longer meets the level-trim drag). w comes from
 the sea-level figure (only w acts below Mach 1.2), k from the 40,000 ft one. The Adir's sea-level 700 kt is the
-F-35A's placard (inferred), not a thrust limit, and the Ra'am has no sea-level figure: both take the Barak's k and w
-from 40,000 ft. A sourced table replaces the fit when one turns up.
+F-35A's placard (inferred), not a thrust limit: it takes the Barak's k and w from 40,000 ft. The Ra'am has no wave
+drag: its drag is a table by Mach and lift fit to the F-15E manual's charts with its engines (§9.24). A sourced table replaces
+the fit when one turns up.
 
 | jet | w | k | fit to | top speed, sea level | top speed, 40,000 ft |
 |---|---|---|---|---|---|
 | F-16D Barak (and TP-1538's F-16) | 0.0509 | 0.195 | Mach 1.2 SL, 2.0 at 40,000 ft (tests/validation.rs REFS) | Mach 1.20 | Mach 2.00 |
 | F-16I Sufa | 0.0513 | 0.212 | Mach 1.2 SL, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89–2.05) | Mach 1.20 | Mach 2.00 |
 | F-35I Adir | 0.0682 | 0.195 (the Barak's) | Mach 1.6 at 40,000 ft | Mach 1.14 (700 kt placard: not fitted) | Mach 1.60 |
-| F-15I Ra'am | 0.0509 | 0.195 (the Barak's) | Mach 2.0 at 40,000 ft (F-15E with CFTs, secondary) | Mach 1.20 | Mach 2.00 |
+| F-15I Ra'am | none: a drag table by Mach and lift (§9.24) | | TO 1F-15E-1's appendix A on -220s (§9.24) | Mach 1.24 | Mach 2.29 (the secondary Mach 2.0 is outranked by the TO) |
 
 `top_speeds_meet_the_published_figures` pins these within 5 %. The validation rows fly the same jets to their top
 speeds (§9.13): within 1 % of the fit.
@@ -1204,9 +1205,8 @@ speeds (§9.13): within 1 % of the fit.
 ### 9.16 The trailing-edge flaps (2026-11-11)
 
 The F-16's flaperons are its trailing-edge flaps (TEFs): with the gear handle down they droop together, and the roll
-command rides on top. The 6-DoF flies them on every F-16 (Barak, Sufa, TP-1538's) and the Adir; the Ra'am has none: its
-δtef stays 0 and its model's flaps follow the flap key (open: an F-15E flap schedule; its flaps have no aerodynamics
-on the 6-DoF). On the F-16s and the Adir the game's flap key does nothing: the real jets have no flap lever.
+command rides on top. The 6-DoF flies them on every F-16 (Barak, Sufa, TP-1538's) and the Adir; the Ra'am's flaps follow its flap switch
+with the F-15E's speeds (§9.24). On the F-16s and the Adir the game's flap key does nothing: the real jets have no flap lever.
 
 **The schedule** (`jets::tef_schedule`), from the F-16 flight manual[^to-f16cj]:
 * gear handle down: 20° down "at all airspeeds below 240 knots"; above 240 kt less, "nearly/fully retracted at 370
@@ -1295,15 +1295,34 @@ limit with the gear down (§9.6).
 Every store, rack and tank carries a drag index (`drag` in `modern-iaf/data/db/weapons/*.json`, `rack_drag` in the
 units' `allowed` racks). A drag index is 10⁴ × the drag coefficient referenced to the F-16's wing area, and a store's
 index is referenced to that area too[^f16net-di]. The game sums them per side (`stores.rs` `init_weight_drag`) and the
-6-DoF adds the sum × 10⁻⁴ × 300 ft² / the jet's own wing area as ΔCD along the flow (`Jet::stores_dcd`): a store
-costs every jet the same drag force at the same speed. Stores inside the F-35I's bays add none (the unit's
+6-DoF adds the sum × 10⁻⁴ × 300 ft² / the jet's own wing area × a factor by Mach as ΔCD along the flow
+(`Jet::stores_dcd`): a store costs every jet the same drag force at the same speed. Stores inside the F-35I's bays add none (the unit's
 `internal` stations, `loadout::sim_load`'s fifth value).
 
 The F-16 manual's published indices were not at hand, so each index is inferred from the store's sourced diameter:
 10⁴ × C × its frontal area / 300 ft², C the installed drag of its shape on that area (inferred): 0.15 a streamlined
 tank on its pylon, 0.20 a finned low-drag bomb on its pylon, 0.25 a body with a guidance kit, 0.40 a finned missile on
-its rail. A rack counts as one of its stores. The index holds at every Mach (as the original's); a store's own wave
-drag above Mach 1 is not modelled. The same `drag` field also feeds the HUD's bomb impact prediction (`bombs.rs`
+its rail. A rack counts as one of its stores.
+
+A drag index is the store's drag coefficient at Mach 0.8[^f16net-di], and a store costs more drag per index the
+faster the jet flies. Each modern jet multiplies its stores' ΔCD by one factor by Mach, 1 at Mach 0.8, linear between
+the points and held beyond the ends (`jets::RAAM_STORES`, `Jet::stores_mach`):
+
+| Mach | 0.55 and below | 0.7 | 0.8 | 0.9 | 1.0 and above |
+|---|---|---|---|---|---|
+| factor on the index's ΔCD | 0.650 | 0.815 | 1 | 1.128 | 1.784 |
+
+The curve is fit to the F-15E manual's figures with the Ra'am's drag and engines (§9.24): above all the high-altitude
+cruise table's drag index columns (fig. A5-28, the fuel each index adds at each speed, all four heights together) and
+the combat ceilings' spread with the index, its value at Mach 0.8 held at 1. The table's cells run from Mach 0.59 to
+0.98, so the factor held below Mach 0.55 and above Mach 1.0 is inferred. The
+Barak, the Sufa and the Adir fly the same curve (inferred: no F-16 or F-35 table with a drag index by Mach was found,
+2026-12-16).
+
+The MiG-29A, the Yak-130 and the G550 carry no curve (an index holds at every Mach), and the 1998
+jets fly the original model, where an index holds at every Mach.
+
+The same `drag` field also feeds the HUD's bomb impact prediction (`bombs.rs`
 `predict_impact`, as m/s off the nose, the original's rule), and the falling bomb is solved to meet that point, so
 the pipper and the impact stay together.
 
@@ -1318,8 +1337,21 @@ the pipper and the impact stay together.
 | GBU-31 | 14.9 | 600 gal tank | 29.0 |
 | | | 300 gal centreline tank | 23.0 |
 
-Result (`stores_drag_follows_the_drag_index`, tests/sixdof.rs): two 370 gal tanks add the same drag force to all three
+Result (`stores_drag_follows_the_drag_index`, tests/sixdof.rs): two 370 gal tanks add the same drag force to all four
 jets at 400 kt and 10,000 ft (within 3 %), cut the Sufa's sea-level top speed and raise its cruise fuel flow.
+
+With a strike load (two 370 gal tanks, two Mk 84, two AIM-120, two AIM-9: index 72.6), at each jet's reference weight,
+before the curve (an index the same at every Mach) and with it (2026-12-16; clean, nothing changes):
+
+| jet | top speed, sea level / 30,000 ft | fuel flow, 10,000 ft 400 kt / 30,000 ft Mach 0.85 | drag at 160 kt, sea level |
+|---|---|---|---|
+| F-16D Barak | Mach 1.173 → 1.152 / 1.692 → 1.599 | 2,244 → 2,096 / 1,823 → 1,852 lb/h | 3,960 → 3,896 lbf |
+| F-16I Sufa | Mach 1.173 → 1.152 / 1.685 → 1.593 | 2,828 → 2,652 / 2,336 → 2,369 lb/h | 5,254 → 5,191 lbf |
+| F-35I Adir | Mach 1.125 → 1.114 / 1.421 → 1.378 | 4,267 → 4,085 / 3,629 → 3,664 lb/h | 8,849 → 8,789 lbf |
+| F-15I Ra'am (its new drag and engines too, §9.24) | Mach 1.111 → 1.193 / 2.012 → 1.745 | 8,463 → 7,742 / 7,533 → 7,659 lb/h | 13,747 → 13,658 lbf |
+
+A loaded jet flies about as before at cruise speeds, a little lighter on fuel low and slow, and the loads cost more
+near and above Mach 1: the F-16s' top speed with this load falls 2 % at sea level and 5 % at 30,000 ft.
 
 ### 9.19 The F-35I's own aerodynamics (finish list F23; plan 2026-11-15, run and tuned 2026-11-16)
 
@@ -1336,7 +1368,7 @@ keeps TP-1538's tables on the F-35A's wing (460 ft², 35 ft) and takes what diff
 | α-rate lead | 0.6 s on the limiter's second branch (1 g/deg above 20.4° + shift) | inferred | TP-1538's limiter leads α by the washed-out pitch rate (s/(s + 1)): it fades before the jet has climbed the 35° from 15° to 50°. Without the lead a full pull peaked at 63–68°; with it 50.7–52.2° (sweep of 0–1 s on both branches, 2026-11-16). Only on a jet whose limit is shifted: the F-16s' numbers are unchanged to the bit |
 | lift | TP-1538's, no factor | inferred | checked against the approach (next row): within its weight's uncertainty, so no lift factor is fitted. Tried on paper the same day: a c.g. 5 % c̄ forward (the same nose-down margin at 50°) moved the trim at every α and needed the integrator past its limit at 50°: dropped |
 | final approach | 152 KCAS at 13° α; 202 KCAS at 5.2° α; at 36,000 lb | sourced: speeds and α[^asf20]; inferred: the weight | `adir_flies_the_f35_figures`: both within 5 % (estimated on paper from the tables: about 147 and 208 kt) |
-| 1 g stall | 134 kt at 47,550 lb | inferred: the approach / 1.3, × √(47,550 / 36,000) | `flight::stall_speed` (the slowest trimmed 1 g level flight within the α limit, power off, clean): 128 kt, within the test's 10 % (the lift peaks near 38°, before the 50° limit). The same function measures every 6-DoF jet's stall row in validation since 2026-11-16 (Barak 125, Sufa 136, Ra'am 136 kt; the Ra'am is OFF against its 155 KCAS, open: the F-15E's own lift is not modelled): the 1 s pull it replaced started at 0 m and, since the ground and gear (F1), met the ground (every jet read 60 kt) |
+| 1 g stall | 134 kt at 47,550 lb | inferred: the approach / 1.3, × √(47,550 / 36,000) | `flight::stall_speed` (the slowest trimmed 1 g level flight within the α limit, power off, clean): 128 kt, within the test's 10 % (the lift peaks near 38°, before the 50° limit). The same function measures every 6-DoF jet's stall row in validation since 2026-11-16 (Barak 125, Sufa 136, Ra'am 155 kt, §9.24): the 1 s pull it replaced started at 0 m and, since the ground and gear (F1), met the ground (every jet read 60 kt) |
 | g limits | +9 / −3 | sourced: +9 (docs/f35i.md §2.1); inferred: −3 (the F-16's) | `Jet::g_limits` |
 | roll | 240 deg/s at 688 deg/s², flaperons 62 deg/s | inferred: the F-16's; open: no public F-35 figure | `Jet::roll`: the F-16's production command with its feedforward (§9.11); `f16s_roll_at_the_shared_figure` flies the Adir too (steady and peak within 5 %, 90° within 1.1 s at 350 kt, 1.0 s at 480 kt: inferred bounds for its inertia) |
 | speed brake | the F-16's drag at 60°, no gear-down limit | sourced: the function (docs/f35i.md §2.1); inferred: the drag | finish list F12's `F35_SPEED_BRAKE` (`jets.rs`) |
@@ -1361,7 +1393,7 @@ original model never reaches these rules.
 | speed | 800 KCAS, Mach 2.05 | 700 KCAS, Mach 1.6 | 800 KCAS, Mach 2.5 | F-16: the flight manual p. 5-2[^to-f16cj]; Adir: the F-35A placard (inferred, §9.9) and Lockheed Martin's top speed[^lm-f35]; Ra'am: inferred |
 | gear down or moving | 300 KCAS, Mach 0.65 | the F-16's | the F-16's | F-16: figure 5-6[^to-f16cj]; Ra'am: the F-16's (inferred, below)[^bms-f15]; the one source is the aircraft definition's `gear_limit` (`airframe.json`), which the 6-DoF and the game's gear damage both read |
 | main tyres | 225 kt ground speed | the F-16's | the F-16's | F-16: p. 5-2[^to-f16cj]; others inferred |
-| brakes | a stop from 150 kt at 1.4 × the reference weight | the F-16's | the F-16's | inferred: the brake energy charts are in a supplement, not public |
+| brakes | a stop from 150 kt at 1.4 × the reference weight | the F-16's | from 161 kt, 48 million ft-lb a brake (§9.24) | inferred: the brake energy charts are in a supplement, not public |
 | load categories | CAT I / CAT III | none | none | the F-16's STORES CONFIG switch |
 
 **g and speed.** Each step in the air the load factor and the speed get one of four grades:
@@ -1566,9 +1598,184 @@ Open: the ceiling runs high, the engine table's lapse shared by every 6-DoF jet 
 [^f16net-b50]: f-16.net, "F-16C/D Block 50/52": https://www.f-16.net/f-16_versions_article9.html
 [^usaf-f16]: USAF, "F-16 Fighting Falcon" fact sheet:
     https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104505/f-16-fighting-falcon/
+### 9.24 The F-15I's own lift, drag, engines and flaps (phase 1, 2026-12-14, tables 2026-12-16)
+
+Phase 1 of [research/f15i.md](research/f15i.md) §10: the Ra'am flies its own figures on the 6-DoF, not the F-16's
+lift and drag on its wing. The F-15's own wind-tunnel tables are not public in a usable form: NASA CR-3478 is
+spin-tunnel rotary-balance data from 8° to 90° α, printed as plots only[^cr3478], and NASA CR-186019 is a generic
+fighter with 32,000 lbf engines whose tables are not in the report[^cr186019] (both read 2026-12-15, not used). So the
+Ra'am keeps TP-1538's tables with corrections fit to the F-15E flight manual[^to-f15e], as the F-35I's set did
+(§9.19). The tables' source is one field, `Airframe::aero` (`aero::Aero`): a jet's own tables become a second variant
+there, and every caller of `aero::coefficients` (the flight, the trims, the stall and approach solvers) picks them up.
+TP-1538's tables carry the F-16's leading-edge flaps; the F-15's wing has none[^tm4604], so their terms stay on the
+Ra'am until its own tables replace them (inferred: the lift factor's fit takes them in).
+
+| part | the Ra'am | source |
+|---|---|---|
+| lift | TP-1538's normal force × 0.765 (`jets::RAAM_LIFT_K`) | fit: the 1 g stall at 59,665 lb, power off, flaps up, 155 KCAS (TO fig. A1-6); TP-1538's tables alone give 136 kt |
+| drag | a table by Mach (0.45 to 1.6, 17 rows) and lift coefficient (0 to 0.75, 7 columns), added along the flow (`jets::RAAM_DRAG`, `Jet::drag`): ΔCD 0.0075 at every lift up to Mach 0.45 (the take-off and the landing; from Mach 0.55 the drag rises with the lift, to ΔCD 0.031 at CL 0.75: the drag due to lift starts between Mach 0.45 and 0.55), rising to 0.02–0.06 near Mach 1.0 and held above the table's ends; above Mach 1.6 the 1.6 row × (M / 1.6)^−0.78; the Ra'am always carries its CFTs; no wave drag of its own (`Jet::wave_drag` 0) | fit to appendix A (below); the tail above Mach 1.6 inferred: the earlier fit's supersonic fall |
+| engines' thrust | the -229's ratings × 0.913 at military and idle, × 0.893 at maximum (`jets::RAAM_INSTALL`); Table VI's military and maximum cells, Mach 0.2–1.0 by 0–50,000 ft, × their own factors, 0.68–1.23 (`jets::RAAM_THRUST`, `EngineSpec::thrust_k`; above Mach 1.0 Table VI's line from Mach 0.8 carries the factors too); the fuel flow follows the thrust before the installed share | fit to appendix A (below); held: the maximum's sea-level column and the military's sea-level static (the ratings), the installed shares at the earlier fits' values (the figures leave them free: they trade with the fuel consumption by height and the thrust factors); the other jets fly Table VI's shape (§9.7), unchanged |
+| fuel consumption | the -229's 0.76 / 1.94 lb/(lbf·h) × (1 + 0.333 M) at military and × (1 + 0.169 M) at maximum, × √θ (`EngineSpec::tsfc_lapse`), × a factor by height, 1 at sea level, 0.88–0.95 at 10,000–40,000 ft (`jets::RAAM_TSFC_ALT`, `EngineSpec::tsfc_alt`) | the shape: Mattingly's TSFC for a low-bypass mixed-flow turbofan[^mattingly]; the factor by height fit to appendix A (below) |
+| drag index | one TO index is ΔCD 2.04 × 10⁻⁴ on the F-15's 608 ft² at Mach 0.8, × the store curve by Mach (§9.18); the CFTs are 20.1 (TO fig. A1-1), so a TO index is flown as its excess over 20.1 | fit; the cruise table's index columns and the combat ceilings' spread both ask for it |
+| final approach α | 10.83° (`jets::RAAM_FINAL_ALPHA`) | fit: the α that flies TO fig. B8-1's sample, 174.1 kt at 50,000 lb with the flaps 30° down, the TO's on-speed AOA being 20–22 units (open: units to degrees, below) |
+| α limit | the F-16's 25.2° | inferred: the F-15E has no limiter; "departures should not be encountered below 30 units AOA" (TO) |
+| flaps | 30° down with the flap switch below 250 KCAS; blown up past 250, they stay up until below 240 (`Jet::flap_switch`); the F-16's flap increments carried linearly from 20° to 30° (§9.16); 6 s of travel, the F-16's flap rate | sourced: the speeds (TO, "Flap System"); the 30°, the F-15's "trailing-edge flaps with a maximum downward deflection of 30°" (NASA, an F-15 test jet[^tm4604]; the TO gives no angle, so the F-15E's is taken as the same, inferred); inferred: the deflection's lift, drag and moment, the travel time |
+| chord | 191.33 in (15.94 ft) | second-hand: the F-15 A–D's %MAC formula as the FlightGear F-15's JSBSim model quotes it from its USAF sources[^fg-f15] |
+| inertia | TP-1538's × weight × (42.8 / 30)² (§9.9) | inferred; within 10 % of the FlightGear F-15's 28,700 / 165,100 / 187,900 slug-ft² at 28,000 lb scaled to the same weight (second-hand[^fg-f15]), so kept |
+| tail strike | 15° pitch, the tail 7.3 m behind the main wheels | sourced: "Limit pitch attitude to 15° to avoid dragging the tail" (TO, landing); inferred: the length, off the model's bounds |
+| brakes | a stop from 161 kt at 1.4 × 59,665 lb (§9.20's measure): 48 million ft-lb on each of the two | sourced: the TO's warning for "brake energies in excess of 48 million foot pounds" (hot brakes from 23 million, not modelled); inferred: the fade past it (§9.20). Tried first (2026-12-14): the fade from 23 million; the Ra'am at full fuel then ran off the end of Ramat David's 2.9 km runway in `landing_circuit_on_the_sixdof` |
+| gear limit | 300 KCAS | sourced: the gear extended, clean or missiles only, with or without CFTs (TO fig. 5-3; 250 KCAS with other stores, not modelled) |
+| nose-wheel steering | ±45° | the F-15C row's (open: the TO's normal range is ±15°, its manoeuvring range was cut off in the scan's text) |
+
+**The fit** (`fit_raam`, an ignored test in `crates/iaf-flight/tests/sixdof.rs`; 2026-12-16). The TO's appendix A
+holds the performance of the F100-PW-220; its appendix B, for the -229, says its charts "are currently being
+developed", and fig. B5-13's cruise sample, the one -229 figure used, does not depend on the engines' thrust (a cruise's
+fuel is its drag × the fuel consumption). So the Ra'am is fit on -220s (an `EngineSpec` of 14,370 / 23,450 lbf, the SAC
+F-15C's, with the Ra'am's installation and fuel consumption), on a standard day, against 120 of the TO's figures at once:
+the samples' answers and points read off the scans of the combat ceilings (fig. A4-7, maximum and military thrust,
+40,000 to 65,000 lb, index 0 and 160), all of the cruise table at 55,000 lb (fig. A5-28: each speed's fuel flow at index
+0 and at its highest index, and military power's fuel flow and top speed at each index, 20,000 to 40,000 ft; its two
+slowest rows at 40,000 ft burn more than military power's flow and stay out), the time to climb (fig. A4-1), the level
+acceleration at 58,100 lb with eight missiles (fig. A9-40, 10,000 and 40,000 ft) and the level-flight envelope's sample
+(35,000 ft). Each figure has its tolerance, set before the fit: 3 % of a ceiling or a fuel flow, 2 % of a Mach number,
+±1 s of a time read off fig. A9-40 (±1.5 s to Mach 1.0), ±0.01 g of an excess, ±0.4 min of the climb.
+
+The fit is a least-squares fit of the tables at once: each figure's error in its tolerance, the figures of the earlier
+fits (the samples, the points read, four cruise cells, the five military top speeds and the military fuel flows) × 3
+(`RAAM_FIT_PRIMARY`), solved by Levenberg–Marquardt. It moves the drag table (up to Mach 1.6), the store curve (§9.18; its Mach 0.8 value
+held at 1, where the index unit takes it), the index unit, the thrust factors and the fuel consumption's factors by
+height. Cells no figure reaches follow their neighbours: smoothness terms on the second derivatives (along Mach, the
+lift and the height) and a weak pull to the starting values; the drag rises with the lift at every Mach and with Mach
+to 1.2. A table, not a formula: one wave-drag ramp could not fit both the 20,000 ft cruise cells near Mach 0.9 and the
+acceleration to Mach 1.0 at 10,000 ft, and a drag the same at every lift could not fit the cruise table's slow rows
+high up (the drag rises with the lift faster than TP-1538's F-16 wing with its leading-edge flaps gives).
+
+**Results** (`raam_flies_the_f15e_figures`; on -220s, a standard day; quasi-steady on the level trim). "Before": the
+2026-12-15 fit (one drag, a wave-drag ramp, a store's drag the same at every Mach).
+
+| figure | TO 1F-15E-1 (-220) | before | now |
+|---|---|---|---|
+| 1 g stall, 59,665 lb, power off, flaps up | 155 KCAS (fig. A1-6) | 155 kt | 155 kt (fit) |
+| approach, 50,000 lb, flaps down | 174.1 kt (fig. B8-1) | 174.3 kt | 174.4 kt at 10.83° α (fit) |
+| cruise, 55,000 lb, 30,000 ft, Mach 0.85, index 18.6 | 6,600 lb/h (fig. B5-13's sample) | 6,490 lb/h | 6,505 lb/h (−1.4 %) |
+| cruise table, 55,000 lb, 30,000 ft, 440 KTAS, index 0 / 160 | 5,271 / 9,217 lb/h (fig. A5-28) | 5,074 / 9,631 lb/h | 5,315 / 9,150 lb/h (+0.8 / −0.7 %) |
+| military top speed, 55,000 lb, index 0, 20,000 / 30,000 / 40,000 ft | Mach 0.999 / 1.026 / 0.972 (fig. A5-28) | Mach 0.968 / 1.004 / 0.962 | Mach 0.999 / 1.028 / 0.981 |
+| military top speed, index 160, 20,000 / 30,000 ft | Mach 0.797 / 0.784 | Mach 0.820 / 0.790 | Mach 0.790 / 0.788 |
+| combat ceiling, maximum thrust, 55,000 lb, index 18.6 | 49,700 ft (fig. A4-7's sample) | 49,750 ft | 49,110 ft (−1.2 %) |
+| combat ceilings, 40,000–65,000 lb, index 0 and 160, maximum / military thrust | read off fig. A4-7 | −3.2 to +2.4 % | −1.0 to +1.6 % |
+| 250 KCAS to Mach 0.8 / 0.9 / 1.0, 58,100 lb, 10,000 ft, maximum thrust | 22.3 / 29.0 / 41.8 s (read) | 23.0 / 30.0 / 41.0 s | 22.6 / 29.6 / 40.5 s |
+| 0.03 g, 58,100 lb, eight missiles: Mach 1.07 at 10,000 ft, 1.28 at 40,000 ft (maximum), 0.88 at 10,000 ft (military) | fig. A9-40 (read) | 0.035 / 0.033 / 0.026 g | 0.030 / 0.030 / 0.030 g |
+| top speed, 52,500 lb, 35,000 ft, eight missiles | Mach 1.52, and 0.03 g at 1.44 (figs. A9-1 to A9-14's sample) | Mach 1.55, 0.023 g | Mach 1.52, 0.030 g |
+| climb to 20,000 ft, 60,000 lb, index 120, military | 5.2 min on a standard day (fig. A4-1, read along its temperature guidelines; its sample, 6.0 min, is a day 10 °C above standard) | 4.9 min | 5.2 min |
+| the rest of fig. A5-28 (63 figures) | | not checked | 51 within 1 × their tolerance, 12 within 2.7 × |
+
+Every figure of the earlier fits is within 1 × its tolerance, and 108 of the 120 figures. The 12 left are cells of fig.
+A5-28 that no drag rising smoothly with Mach and the lift meets together with their neighbours (the test bounds them at
+2.75 ×):
+
+| fig. A5-28 cell (index 0 but where named) | TO | now | against |
+|---|---|---|---|
+| 20,000 ft, 440 / 480 KTAS | 5,679 / 6,178 lb/h | −5.3 / −8.0 % | the acceleration to Mach 1.0 at 10,000 ft (fig. A9-40) and the 20,000 ft military top speed: meeting these cells costs the acceleration's 0.9 → 1.0 segment (weighted 10 ×, the acceleration fits and the 480 KTAS cell ends −14 %) |
+| 30,000 ft, 360 / 400 KTAS; 35,000 ft, 400 / 440 KTAS | 5,488 / 5,175; 5,398 / 5,096 lb/h | +6.7 / +6.8; +6.0 / +3.2 % | 35,000 ft, 360 KTAS (its fuel 32 % above 400 KTAS's): at the same Mach a drag that rises with the lift fits one side only |
+| 35,000 ft, 360 KTAS, index 100 | 8,430 lb/h | −6.2 % | the same |
+| 40,000 ft, 480 / 520 KTAS | 5,303 / 5,515 lb/h | +3.7 / +5.8 % | 30,000 ft's cells at the same Mach and less lift (the 30,000 ft row sits low against 20,000 and 35,000 ft's) |
+| 30,000 ft, 480 KTAS | 5,610 lb/h | −3.1 % | the same |
+| 20,000 ft, 520 KTAS index 120; 600 KTAS index 20 | 12,815; 14,100 lb/h | +4.9; +3.8 % | the store curve's factor at Mach 0.85–0.97, which the other heights set |
+
+On its own -229s (no TO chart) the Ra'am flies faster and higher than these: the ceiling of the sample 51,800 ft, the
+climb 3.2 min, Mach 0.8 → 0.9 in 5.1 s, top speed Mach 1.24 at sea level and 2.29 at 40,000 ft clean (the TO's limit is
+Mach 2.5; its 800 KCAS limit is Mach 1.21 at sea level).
+
+The Ra'am's single-engine, glide, take-off climb and go-around figures come from `raam_manual_figures` (`crates/iaf-flight/tests/
+sixdof.rs`, ignored, run by hand), flown on the 6-DoF with the game's engine loss (`set_damage`: one engine's flag
+halves the thrust, both leave none), on the -229s with the CFTs, a standard day; a point's climb is the energy height's
+rate over 3 s at its speed (2026-12-16):
+
+| figure | weight | the 6-DoF's |
+|---|---|---|
+| single-engine ceiling (100 ft/min), max / military | 50,000 lb | 45,900 / 33,500 ft |
+| single-engine level top speed at 1,000 ft, max / military | 50,000 lb | Mach 0.98 / 0.74 |
+| the same at 20,000 ft | 50,000 lb | Mach 1.01 / 0.86 |
+| glide, both engines gone, clean, 10,000 ft | 45,000 lb | best 240 KCAS, ratio 8.4, 3,400 ft/min |
+| take-off climb, one engine max, flaps and gear down, 200 KCAS, 500 ft | 50,000 / 68,000 lb | 8,500 / 5,200 ft/min (gear up 9,300 / 5,700) |
+| go-around, one engine max, flaps and gear down, 170 KCAS, 1,000 ft | 45,000 / 50,000 lb | 8,300 / 7,000 ft/min (two engines 21,200 / 18,300) |
+
+The landings of `landing_circuit_on_the_sixdof` (`crates/iaf-flight/tests/fm.rs`) fly the Ra'am at Ramat David from a
+landing weight to full fuel with 3 t of stores, in Modern IAF and in the 1998 game: touchdown 148–185 kt, 0.6–2.8 m/s
+of sink, pitch 12.1–13.2°, stopped 1.0–1.4 km down the runway. The Ra'am's flare pulls to 13° of pitch at most
+(`Jet::flare_pitch`), the F-15E's attitude for aerodynamic braking after the touch ("nose to approximately 13° pitch
+attitude"; "Raising the nose too high in the flare will cause ballooning, and possibly a hard landing", TO 1F-15E-1,
+landing[^to-f15e]); its use as the flare's ceiling is inferred. From its on-speed final at about 8° of pitch, the
+shared 14.5° ceiling ballooned it at full fuel from 3 km out at 300 m: it floated 270–300 m and touched at 2.98 m/s
+(Modern IAF) and 3.57 m/s (the 1998 game). Tried and dropped (2026-12-17): the TO's "delay reducing power until well
+into the flare" at high gross weights (the power held to 1 m: it ballooned higher and touched at 8.3 m/s), and the
+shared flare's gains and lead (each passed the Ra'am only by landing the other jets harder).
+
+Tested and dropped (2026-12-15): a drag-due-to-lift term (ΔCD = c × CL²): the fit came out the same without it
+(c −0.008), and with it the heavy landing touched at 3.1 m/s; one installed share for both power settings and no
+altitude term (the maximum-thrust ceilings came out 4–8 % high while the acceleration at 10,000 ft was 10 % slow);
+the index as ΔCD 1 × 10⁻⁴ on the F-15's wing (the ceilings' spread with the index came out half the TO's).
+
+Tested and dropped (2026-12-16), on the way to the tables:
+- One drag and a wave-drag ramp with a power and a rise earlier by the lift (Korn's), refit with a Mach-only store
+  curve and a military lapse by height (Nelder–Mead, 14 fits): each fit traded figures (the B5-13 sample −1.1 ×, the
+  acceleration to Mach 1.0 −1.2 ×, the 20,000 ft military top speed −1.5 ×).
+- A drag by Mach alone (a 1-D table) with the thrust tables: 54 figures over 1 ×, worst 4.6 × (the cruise table's
+  rows at the same Mach ask for different drag at different lift); with a drag due to lift by Mach (ΔCD = K(M) × CL²)
+  added: 35 over, worst 3.6 ×. The 2-D table replaced both.
+- A store's drag × (1 + c × CL): the fit set c to 0.
+- The TSFC × (1 + c (f − 1)) below military, f the share of military thrust: it bends the cruise rows but halves the
+  TSFC at 40–50 % thrust (the index-0 cells −8 ×); free, c went to 0.
+- The military installed share free: the fit took it to 0.98 (it trades with the fuel consumption by height), which
+  raised the idle thrust 8 % and the full-fuel landing from 3 km out touched at 3.19 m/s; held at 0.913 it touches at
+  2.98.
+
+Open:
+- The F-15's own wind-tunnel tables at low α and speed (none public in a usable form, above).
+- The drag due to lift below Mach 0.55: no TO figure reaches high lift there, so the table's lowest row is one value
+  (held for the take-off and the landing) and the extra drag due to lift starts between Mach 0.45 and 0.55.
+- The -229's own performance charts (appendix B: "being developed"); the jet's -229s fly the -220's installation.
+- The full-stick roll rate: the TO gives none ("Full lateral stick produces a high roll rate through most of the flight
+  envelope"; "Maximum roll rate 120°/sec (½ lateral stick)" as a store limit; cross-control rolls "in excess of
+  200°/second"), and no test report with one was found (searched 2026-12-14). The Ra'am rolls by TP-1538's control
+  system on its own span and inertia: 90° in 1.4 / 1.0 / 0.8 s, 360° in 3.4 / 2.6 / 2.2 s at 250 / 350 / 450 kt TAS,
+  10,000 ft.
+- The AOA units in degrees: the TO gives units only (on-speed 20–22, light buffet from 15, the warning tone from 28,
+  full aft stick 38 or more), and no primary conversion was found (the TO, the NASA reports and a search, 2026-12-15).
+  A forum's fit puts 21 units at 11.4° (second-hand)[^dcs-aoa]; NASA's F-15 flew its flaps-down approaches at 150 kn
+  near 10° α[^tm4604].
+- The gear's 250 KCAS with stores, and the CFT speed limit (600 KCAS above Mach 1.8, TO) as a placard.
+- The drawn flaps follow the flap key (`Fm::tef_deg` gives none on a flap-switch jet): blown up above 250 KCAS, the
+  model still shows them down.
+
 [^to-f15e]: USAF, TO 1F-15E-1, *Flight Manual, USAF Series F-15E Aircraft*, 15 August 1990, change 2 (weights §I,
-    limits fig. 5-7, CFT fuel p. A9-4, stall speeds figs. A1-4 to A1-7; as read for docs/f15i.md §1):
+    limits figs. 5-3 and 5-7, CFT fuel p. A9-4, stall speeds figs. A1-4 to A1-7, the flap system, the AOA tones,
+    landing and brakes in sections I to III, appendices A and B's sample problems; its text layer read 2026-12-14):
     https://archive.org/details/f-15-e
+    The scan (archive.org's PDF) read 2026-12-15 for the fit: the station loading fig. A1-1, the time to climb
+    fig. A4-1, the combat ceilings fig. A4-7, the high-altitude cruise at 55,000 lb fig. A5-28 and the level
+    acceleration at 58,100 lb fig. A9-40.
+[^cr3478]: B. Barnhart, *F-15 Rotary Balance Data for an Angle-of-Attack Range of 8° to 90°*, NASA CR-3478, May
+    1982 (a 1/12-scale model in the Langley spin tunnel; the data as plots), read 2026-12-15:
+    https://ntrs.nasa.gov/citations/19820016292
+[^cr186019]: R. W. Brumbaugh, *An Aircraft Model for the AIAA Controls Design Challenge*, NASA CR-186019, 1991 ("not
+    completely representative of any particular aircraft"; two engines "each capable of producing approximately
+    32,000 lb of thrust"; its tables are in the software, not the report), read 2026-12-15:
+    https://ntrs.nasa.gov/api/citations/19920003846/downloads/19920003846.pdf
+[^mattingly]: J. D. Mattingly, W. H. Heiser, D. T. Pratt, *Aircraft Engine Design*, 2nd ed., AIAA, 2002: the installed
+    TSFC of a low-bypass mixed-flow turbofan, (0.9 + 0.30 M₀)√θ at military and (1.6 + 0.27 M₀)√θ at maximum, 1/h;
+    unverified: cited from memory, the book not read for this change. Only its rise with Mach and θ is taken; the
+    TO's cruise table checks it (§9.24).
+[^tm4604]: S. Corda, M. T. Stephenson, F. W. Burcham, R. E. Curry, *Dynamic Ground Effects Flight Test of an F-15
+    Aircraft*, NASA TM-4604, September 1994 (the wing's trailing-edge flaps, 30° at most, no leading-edge devices; the
+    approaches at 150 kn with the flaps down near 10° α), read 2026-12-14:
+    https://ntrs.nasa.gov/citations/19950005778
+[^dcs-aoa]: DCS World forum, "Is it possible to convert AOA units to degrees" (a user's fit for the F-15,
+    AoA[units] = 0.7728 · AoA[deg] + 12.22; second-hand), read 2026-12-14:
+    https://forum.dcs.world/topic/228921-is-it-possible-to-convert-aoa-units-to-degrees
+[^fg-f15]: R. Harrison (Zaretto), FlightGear F-15, `aircraft/F-15/F-15-gen.xml` (its mass balance and its note on the
+    F-15 A–D's %MAC formula; GPL-2.0-only, read through GitHub's API, not copied), read 2026-12-14:
+    https://github.com/Zaretto/fg-aircraft/tree/master/aircraft/F-15
 [^umn]: University of Minnesota, Aerospace Engineering and Mechanics, F-16 nonlinear simulation package
     (R. S. Russell, 2003; `F16Simulation.tar.gz`, its high-fidelity data files typed from TP-1538), used only as the
     candidate transcription checked against the scan: https://dept.aem.umn.edu/~balas/darpa_sec/SEC.Software.html
@@ -1586,7 +1793,7 @@ Open: the ceiling runs high, the engine table's lapse shared by every 6-DoF jet 
 [^ni-f16]: The National Interest, "What It's Like To Hit the Afterburner in an F-16 for the First Time" (a 150-knot
     rotation in an afterburner take-off; secondary): https://nationalinterest.org/node/175815
 [^pw-f100]: Wikipedia, "Pratt & Whitney F100", F100-PW-229 specifications (17,800 lbf military, 29,160 lbf with
-    afterburner; citing Pratt & Whitney): https://en.wikipedia.org/wiki/Pratt_%26_Whitney_F100
+    afterburner; citing Pratt & Whitney); the F100-PW-100/200's 14,690 / 23,930 lbf (read 2026-12-14): https://en.wikipedia.org/wiki/Pratt_%26_Whitney_F100
 [^tm4320]: NASA TM-4320 (1991), F-15 with F100 engines: "The engine response is fast, 3 sec from idle to intermediate
     power": https://ntrs.nasa.gov/api/citations/19910020816/downloads/19910020816.pdf
 [^w-f135]: Wikipedia, "Pratt & Whitney F135" (28,000 lbf military, 43,000 lbf with afterburner):

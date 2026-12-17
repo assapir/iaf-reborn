@@ -34,22 +34,31 @@ const T_MAX: [[f64; 6]; 5] = [
 /// A Table VI value (lbf) at `mach`, `alt_ft`: bilinear; below Mach 0.2 the line through Mach 0.2 and 0.4 carried
 /// to Mach 0, above Mach 1.0 the line through Mach 0.8 and 1.0 carried to Mach 2.0 (the ram rise continued) and held
 /// beyond; above 50,000 ft the 50,000 ft value × the density ratio (all three inferred: the table's range ends
-/// there).
-fn table(t: &[[f64; 6]; 5], mach: f64, alt_ft: f64) -> f64 {
-    let at_alt = |row: &[f64; 6]| {
+/// there). `k`: each cell × its factor first (an engine's own thrust table, [`EngineSpec::thrust_k`]).
+fn table(t: &[[f64; 6]; 5], mach: f64, alt_ft: f64, k: Option<&[[f64; 6]; 5]>) -> f64 {
+    let cell = |i: usize, j: usize| t[i][j] * k.map_or(1.0, |k| k[i][j]);
+    let at_alt = |i: usize| {
         if alt_ft >= ALT_FT[5] {
             let ratio = air((alt_ft * FT) as f32).rho as f64 / air((ALT_FT[5] * FT) as f32).rho as f64;
-            return row[5] * ratio;
+            return cell(i, 5) * ratio;
         }
         let a = alt_ft.max(0.0);
         let j = ((a / 10_000.0) as usize).min(4);
         let f = (a - ALT_FT[j]) / 10_000.0;
-        row[j] * (1.0 - f) + row[j + 1] * f
+        cell(i, j) * (1.0 - f) + cell(i, j + 1) * f
     };
     let m = mach.clamp(0.0, 2.0);
     let i = if m < 0.4 { 0 } else { (((m - 0.2) / 0.2) as usize).min(3) };
     let f = (m - MACH[i]) / 0.2;
-    at_alt(&t[i]) * (1.0 - f) + at_alt(&t[i + 1]) * f
+    at_alt(i) * (1.0 - f) + at_alt(i + 1) * f
+}
+
+/// An engine's own thrust: factors on Table VI's military and maximum cells, Mach 0.2…1.0 (rows) by 0…50,000 ft
+/// (columns) ([`EngineSpec::thrust_k`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ThrustK {
+    pub mil: [[f64; 6]; 5],
+    pub max: [[f64; 6]; 5],
 }
 
 /// Figure 66(c): 1/τ (1/s) for an incremental power command `dp` (percent power).
@@ -104,11 +113,30 @@ pub struct EngineSpec {
     /// It has an afterburner; false: a dry engine (its maximum is its military), whose thrust above military follows
     /// Table VI's military column, not the afterburner's (that rises with the ram far more).
     pub afterburner: bool,
+    /// The share of the rated thrust the jet gets at sea level (military and idle, maximum): the installation's
+    /// losses. 1 for every jet but the Ra'am, whose ratings are uninstalled (modern-iaf/docs/flight-model.md §9.24). The fuel flow follows the
+    /// uninstalled thrust.
+    pub install: (f64, f64),
+    /// The TSFC's rise with Mach (military, maximum): None, the sea-level static TSFC everywhere; Some((a, b)), the
+    /// TSFC × (1 + a·M) at military and × (1 + b·M) at maximum, × √θ (the Ra'am, modern-iaf/docs/flight-model.md
+    /// §9.24).
+    pub tsfc_lapse: Option<(f64, f64)>,
+    /// Table VI's military and maximum cells × these: this engine's own thrust by Mach and altitude, which the fuel
+    /// flow follows too. None (Table VI's shape) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    pub thrust_k: Option<&'static ThrustK>,
+    /// The TSFC × these at 0, 10,000 … 50,000 ft (linear between, held above): this engine's own fuel consumption with
+    /// height over [`EngineSpec::tsfc_lapse`]'s. None (1) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    pub tsfc_alt: Option<&'static [f64; 6]>,
 }
+
+/// Mattingly's TSFC for a low-bypass mixed-flow turbofan, (0.9 + 0.30 M)√θ at military and (1.6 + 0.27 M)√θ at
+/// maximum, as its rise over the sea-level static value ([`EngineSpec::tsfc_lapse`]; modern-iaf/docs/flight-model.md
+/// §9.24).
+pub const TSFC_LAPSE_MIXED_TURBOFAN: (f64, f64) = (0.30 / 0.9, 0.27 / 1.6);
 
 /// Table VI's sea-level static (Mach 0) military and maximum thrust, lbf.
 fn static_sl() -> (f64, f64) {
-    (table(&T_MIL, 0.0, 0.0), table(&T_MAX, 0.0, 0.0))
+    (table(&T_MIL, 0.0, 0.0, None), table(&T_MAX, 0.0, 0.0, None))
 }
 
 impl EngineSpec {
@@ -125,6 +153,10 @@ impl EngineSpec {
             h_mil: 160.0 * SLUG_FT2 * mil_scale,
             tsfc,
             afterburner: max_lbf > mil_lbf,
+            install: (1.0, 1.0),
+            tsfc_lapse: None,
+            thrust_k: None,
+            tsfc_alt: None,
         }
     }
 
@@ -139,6 +171,10 @@ impl EngineSpec {
             h_mil: 160.0 * SLUG_FT2,
             tsfc: TSFC_F100,
             afterburner: true,
+            install: (1.0, 1.0),
+            tsfc_lapse: None,
+            thrust_k: None,
+            tsfc_alt: None,
         }
     }
 }
@@ -180,14 +216,17 @@ impl Engine {
     /// maximum, scaled to the engine.
     pub fn thrust(&self, spec: &EngineSpec, mach: f64, alt_m: f64) -> f64 {
         let alt_ft = alt_m / FT;
-        let mil = table(&T_MIL, mach, alt_ft) * spec.mil_scale;
+        let (i_mil, i_max) = spec.install;
+        let k = spec.thrust_k;
+        let mil = table(&T_MIL, mach, alt_ft, k.map(|k| &k.mil)) * spec.mil_scale * i_mil;
         let lbf = if self.power < 50.0 {
-            let idle = table(&T_IDLE, mach, alt_ft) * spec.mil_scale;
+            let idle = table(&T_IDLE, mach, alt_ft, None) * spec.mil_scale * i_mil;
             idle + (mil - idle) * self.power / 50.0
         } else if !spec.afterburner {
             mil
         } else {
-            mil + (table(&T_MAX, mach, alt_ft) * spec.max_scale - mil) * (self.power - 50.0) / 50.0
+            mil + (table(&T_MAX, mach, alt_ft, k.map(|k| &k.max)) * spec.max_scale * i_max - mil) * (self.power - 50.0)
+                / 50.0
         };
         lbf * LBF
     }
@@ -195,11 +234,28 @@ impl Engine {
     /// Fuel flow, kg/s, at `thrust_n` (this engine's) at `alt_m`: military's TSFC up to military, blending to
     /// maximum's over the afterburner range; never below the idle flow, military's TSFC × the sea-level static idle
     /// thrust (Table VI carried to Mach 0, scaled) × the density ratio (inferred: an engine burns fuel at idle, where
-    /// the net thrust at speed is near zero or below).
-    pub fn fuel_flow(&self, spec: &EngineSpec, thrust_n: f64, alt_m: f64) -> f64 {
+    /// the net thrust at speed is near zero or below). The TSFC is the uninstalled engine's, so the installed thrust
+    /// is taken back to it (`EngineSpec::install`).
+    pub fn fuel_flow(&self, spec: &EngineSpec, thrust_n: f64, mach: f64, alt_m: f64) -> f64 {
         let k = ((self.power - 50.0) / 50.0).clamp(0.0, 1.0);
-        let tsfc = spec.tsfc.0 + (spec.tsfc.1 - spec.tsfc.0) * k;
-        let idle = table(&T_IDLE, 0.0, 0.0) * spec.mil_scale * spec.tsfc.0 * air(alt_m as f32).rho as f64 / 1.225;
+        let lapse = |a: f64| 1.0 + a * mach.max(0.0);
+        let (mil, max) = match spec.tsfc_lapse {
+            None => spec.tsfc,
+            Some((a, b)) => {
+                let root_theta = (air(alt_m as f32).temperature as f64 / 288.15).sqrt();
+                (spec.tsfc.0 * lapse(a) * root_theta, spec.tsfc.1 * lapse(b) * root_theta)
+            }
+        };
+        let h = spec.tsfc_alt.map_or(1.0, |t| {
+            let a = (alt_m / FT / 10_000.0).clamp(0.0, 5.0);
+            let j = (a as usize).min(4);
+            t[j] + (t[j + 1] - t[j]) * (a - j as f64)
+        });
+        let (mil, max) = (mil * h, max * h);
+        let (i_mil, i_max) = spec.install;
+        let thrust_n = thrust_n / (i_mil + (i_max - i_mil) * k);
+        let tsfc = mil + (max - mil) * k;
+        let idle = table(&T_IDLE, 0.0, 0.0, None) * spec.mil_scale * spec.tsfc.0 * air(alt_m as f32).rho as f64 / 1.225;
         ((thrust_n.max(0.0) / LBF * tsfc).max(idle) / 3600.0) * crate::units::LB
     }
 
@@ -283,18 +339,18 @@ mod tests {
         let e = Engine::default();
         let t = e.thrust(&spec, 0.9, 0.0);
         assert!(t < 0.0);
-        let pph = e.fuel_flow(&spec, t, 0.0) * 3600.0 / crate::units::LB;
+        let pph = e.fuel_flow(&spec, t, 0.9, 0.0) * 3600.0 / crate::units::LB;
         assert!((pph - 1_210.0 * spec.mil_scale * 0.76).abs() < 1.0, "{pph}");
     }
 
     #[test]
     fn gearing_and_table() {
         assert!((power_command(0.77) - 50.0).abs() < 0.01 && (power_command(1.0) - 100.0).abs() < 1e-9);
-        assert!((table(&T_MAX, 0.6, 20_000.0) - 13_760.0).abs() < 1e-9);
+        assert!((table(&T_MAX, 0.6, 20_000.0, None) - 13_760.0).abs() < 1e-9);
         // Above Mach 1.0 the 0.8–1.0 line, to Mach 2.0.
-        assert!((table(&T_MIL, 1.2, 0.0) - (11_680.0 + (11_680.0 - 12_390.0))).abs() < 1e-9);
-        assert!((table(&T_MIL, 3.0, 0.0) - table(&T_MIL, 2.0, 0.0)).abs() < 1e-9);
+        assert!((table(&T_MIL, 1.2, 0.0, None) - (11_680.0 + (11_680.0 - 12_390.0))).abs() < 1e-9);
+        assert!((table(&T_MIL, 3.0, 0.0, None) - table(&T_MIL, 2.0, 0.0, None)).abs() < 1e-9);
         // Mach 0: the line through Mach 0.2 and 0.4.
-        assert!((table(&T_MAX, 0.0, 0.0) - 20_140.0).abs() < 1e-9);
+        assert!((table(&T_MAX, 0.0, 0.0, None) - 20_140.0).abs() < 1e-9);
     }
 }

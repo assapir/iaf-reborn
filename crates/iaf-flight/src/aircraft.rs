@@ -337,6 +337,9 @@ pub struct ApView {
     pub final_speed: Option<f32>,
     /// Modern IAF's 6-DoF: the nose's pitch, rad (`att` holds the flight path there); None on the original model.
     pub nose_pitch: Option<f32>,
+    /// Modern IAF's 6-DoF: the jet's own flare ceiling, rad ([`crate::sixdof::jets::Jet::flare_pitch`]); None: the
+    /// shared one.
+    pub flare_pitch: Option<f32>,
     /// Modern IAF's 6-DoF, airborne with an autopilot loop flying: the load factor the wing gives at this speed at
     /// the first α of [`crate::autopilot::REAL_CIRCUIT`], and the level speed, m/s, of its second; the landing
     /// circuit's legs fly inside them. None on the original model, whose circuit stays the original's.
@@ -2685,6 +2688,7 @@ impl Aircraft {
             lift_factor: self.lift_factor(t, speed),
             final_speed: None,
             nose_pitch: None,
+            flare_pitch: None,
             circuit: None,
             sixdof: false,
         }

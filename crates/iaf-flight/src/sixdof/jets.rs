@@ -2,9 +2,14 @@
 //! aerodynamics are TP-1538's F-16 tables for every jet, on each jet's own wing area, span and chord (as FM-0 does,
 //! labelled). Sources and the inferred figures: modern-iaf/docs/flight-model.md §9.9.
 
-use super::aero::{Flow, Surfaces, add_drag, aspect_drag, coefficients, compressibility, force_moment, ground_effect};
+use super::aero::{
+    Aero, Coeffs, Flow, Surfaces, add_drag, aspect_drag, coefficients, compressibility, force_moment, ground_effect,
+    lift_coeff,
+};
 use super::body::{Airframe, Body};
-use super::engine::{Engine, EngineSpec, FIG66_IDLE_MAX, FIG66_IDLE_MIL, TSFC_F100};
+use super::engine::{
+    Engine, EngineSpec, FIG66_IDLE_MAX, FIG66_IDLE_MIL, TSFC_F100, TSFC_LAPSE_MIXED_TURBOFAN, ThrustK,
+};
 use super::fcs::F16_ALPHA_MAX;
 use super::gear::{Anchors, Gear, TYRES, Wheels};
 use super::limits::{self, Limits};
@@ -14,10 +19,50 @@ use crate::airframe::TailStrike;
 use crate::atmosphere::air;
 use crate::units::{FT, G, LB, LBF};
 
+/// The wave drag's ramp, Mach: from Mach 0.9 to 1.2, the 1998 Real rows' shape (`aero::compressibility`).
+pub const WAVE_MACH: (f64, f64) = (0.9, 1.2);
+
 /// The area a drag index is referenced to, m²: the F-16's 300 ft² wing ("a store drag index is also referenced to
 /// wing area", F-16.net, modern-iaf/docs/flight-model.md §9.18). On a jet with another wing the same store's ΔCD is
 /// the index × 10⁻⁴ × this / its own area.
 pub const DI_AREA: f64 = 300.0 * FT * FT;
+
+/// A value by Mach: (Mach, value) in rising Mach, linear between the points and held beyond them (a jet's stores'
+/// drag factor, [`Jet::stores_mach`]).
+pub type MachTable = &'static [(f64, f64)];
+
+/// [`MachTable`] `p` at `mach`.
+pub fn at_mach(p: MachTable, mach: f64) -> f64 {
+    let m = mach.clamp(p[0].0, p[p.len() - 1].0);
+    let i = p.windows(2).position(|w| m <= w[1].0).unwrap_or(p.len() - 2);
+    let (a, b) = (p[i], p[i + 1]);
+    a.1 + (b.1 - a.1) * (m - a.0) / (b.0 - a.0)
+}
+
+/// A drag added along the flow by Mach and lift coefficient, ΔCD (a jet's own, [`Jet::drag`]): `cd[i × cl.len() + j]`
+/// at `mach[i]`, `cl[j]`, both rising; bilinear between the points and held beyond them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DragTable {
+    pub mach: &'static [f64],
+    pub cl: &'static [f64],
+    pub cd: &'static [f64],
+}
+
+impl DragTable {
+    /// ΔCD at `mach` and lift coefficient `cl`.
+    pub fn at(&self, mach: f64, cl: f64) -> f64 {
+        let ((i, f), (j, g), n) = (segment(self.mach, mach), segment(self.cl, cl), self.cl.len());
+        let row = |i: usize| self.cd[i * n + j] * (1.0 - g) + self.cd[i * n + j + 1] * g;
+        row(i) * (1.0 - f) + row(i + 1) * f
+    }
+}
+
+/// The segment of rising `x` that holds `v` (held within them) and the share along it.
+fn segment(x: &[f64], v: f64) -> (usize, f64) {
+    let v = v.clamp(x[0], x[x.len() - 1]);
+    let i = x.windows(2).position(|w| v <= w[1]).unwrap_or(x.len() - 2);
+    (i, (v - x[i]) / (x[i + 1] - x[i]))
+}
 
 /// One jet.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,14 +85,32 @@ pub struct Jet {
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
     /// at its reference weight meets its published figures (modern-iaf/docs/flight-model.md §9.15).
     pub wave_drag: (f64, f64),
+    /// The drag added to TP-1538's along the flow by Mach and lift coefficient ([`DragTable`]), in place of the wave
+    /// drag (0 there): a jet's own drag rise and drag due to lift fit to its flight manual's charts. None (the wave
+    /// drag) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    pub drag: Option<&'static DragTable>,
+    /// A store's drag by Mach: the factor on its drag index's ΔCD ([`MachTable`], 1 at Mach 0.8, where a drag index
+    /// is its ΔCD); None: the index's ΔCD at every Mach (§9.18).
+    pub stores_mach: Option<MachTable>,
     /// Maximum and minimum load factor, g (the REAL rows: the F-16's +9 / −3, the F-15E's +8.1 / −2).
     pub g_limits: (f64, f64),
     /// The roll the control system commands: the production F-16's (`data_set::F16_ROLL`, reborn's Real F-16 rows
     /// read it too); None: TP-1538's control system A (figure 64).
     pub roll: Option<crate::data_set::Roll>,
     /// The trailing-edge flaps' droop with the gear handle down, deg ([`tef_schedule`]): the F-16's 20° (T.O.
-    /// GR1F-16CJ-1); the F-35I's the same (inferred); 0 on the Ra'am (no public F-15E flap schedule was read: its model keeps the flap key).
+    /// GR1F-16CJ-1); the F-35I's the same (inferred); the Ra'am's 30°, on its flap switch ([`Jet::flap_switch`]).
     pub tef_deg: f64,
+    /// The flaps follow the pilot's flap switch, not the gear handle: down while the switch is down and the calibrated
+    /// airspeed is under the first figure, kt; once blown up they come back below the second (the F-15E's 250 / 240
+    /// kt, TO 1F-15E-1). None: [`tef_schedule`] with the gear handle (the F-16s).
+    pub flap_switch: Option<(f64, f64)>,
+    /// The autopilot's flare pulls to at most this pitch, deg; None: the shared ceiling under the 15° tail strike
+    /// (`autopilot::FLARE_PITCH_MAX`). The Ra'am's 13°: the F-15E's attitude for aerodynamic braking after the touch
+    /// ("nose to approximately 13° pitch attitude"; "Raising the nose too high in the flare will cause ballooning, and
+    /// possibly a hard landing", TO 1F-15E-1, landing). Its on-speed final flies at about 8° of pitch, and the pull to
+    /// 14.5° from there ballooned it at full fuel and dropped it onto the runway at 3.6 m/s (inferred from the TO
+    /// as the flare's ceiling; modern-iaf/docs/flight-model.md §9.24).
+    pub flare_pitch: Option<f64>,
     /// The ground start's sequence ([`super::start`]).
     pub start: StartSpec,
     /// The speed brake's openings ([`SpeedBrake`]).
@@ -202,9 +265,13 @@ pub fn mig29a() -> Jet {
         fuel_lb,
         // Fit: Mach 1.225 (1,500 km/h) at sea level, 2.3 at 40,000 ft (`fit_wave_drag`, 2026-11-22).
         wave_drag: (0.0434, -0.427),
+        drag: None,
+        stores_mach: None,
         g_limits: (9.0, -3.0),
         roll: None,
         tef_deg: 20.0,
+        flap_switch: None,
+        flare_pitch: None,
         start: JFS,
         epu: false,
         speed_brake: F16_SPEED_BRAKE,
@@ -259,9 +326,13 @@ pub fn yak130() -> Jet {
         fuel_lb,
         // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
         wave_drag: (YAK130_WAVE_DRAG, 0.0),
+        drag: None,
+        stores_mach: None,
         g_limits: (8.0, -3.0),
         roll: None,
         tef_deg: 20.0,
+        flap_switch: None,
+        flare_pitch: None,
         start: JFS,
         epu: false,
         speed_brake: F16_SPEED_BRAKE,
@@ -322,9 +393,13 @@ pub fn g550() -> Jet {
         nws_deg: 32.0,
         fuel_lb: G550_FUEL_LB,
         wave_drag: (0.05, 0.0),
+        drag: None,
+        stores_mach: None,
         g_limits: (2.5, -1.0),
         roll: None,
         tef_deg: 20.0,
+        flap_switch: None,
+        flare_pitch: None,
         start: JFS,
         epu: false,
         speed_brake: F16_SPEED_BRAKE,
@@ -349,9 +424,13 @@ pub fn tp1538() -> Jet {
         fuel_lb: 5_800.0,
         // The Barak's fit (inferred: the same airframe).
         wave_drag: (0.0509, 0.195),
+        drag: None,
+        stores_mach: None,
         g_limits: (9.0, -3.0),
         roll: None,
         tef_deg: 20.0,
+        flap_switch: None,
+        flare_pitch: None,
         start: JFS,
         epu: true,
         speed_brake: F16_SPEED_BRAKE,
@@ -363,6 +442,87 @@ pub fn tp1538() -> Jet {
         tail_strike: tail_strike("f16"),
     }
 }
+
+/// The F-15's mean aerodynamic chord, in: 191.33 (second-hand: the F-15 A–D's %MAC formula, (x − 408.1) × 100 /
+/// 191.33, as the FlightGear F-15's JSBSim model quotes it from its USAF sources; modern-iaf/docs/flight-model.md §9.24).
+pub const F15_MAC_IN: f64 = 191.33;
+const IN: f64 = FT / 12.0;
+
+/// The Ra'am's lift factor on TP-1538's normal force ([`Aero::Tp1538`]): fit so the 1 g stall speed at 59,665 lb,
+/// power off, flaps up, is the F-15E's 155 KCAS (TO 1F-15E-1 fig. A1-6; `raam_flies_the_f15e_figures`).
+pub const RAAM_LIFT_K: f64 = 0.765;
+
+/// The Ra'am's installed share of its engines' ratings (military and idle, maximum): the 2026-12-15 fit's military
+/// share and the maximum's of the fit before the tables, held by `fit_raam` (the TO's figures leave them free: they
+/// trade with [`RAAM_TSFC_ALT`] and [`RAAM_THRUST`]). They started from TP-1538's own share, Table VI's installed
+/// thrust carried to Mach 0 (12,750 / 20,140 lbf) over the F100-PW-200's ratings (14,690 / 23,930 lbf): 0.868 / 0.842
+/// (modern-iaf/docs/flight-model.md §9.24). The fuel flow follows the uninstalled thrust, so the military share also sets the cruise
+/// fuel flow at a given drag. The other jets fly their ratings as Table VI's sea-level values.
+pub const RAAM_INSTALL: (f64, f64) = (0.913, 0.893);
+
+/// The Ra'am's drag added to TP-1538's along the flow, ΔCD by Mach (rows) and lift coefficient (columns) ([`DragTable`]):
+/// its CFTs, its bigger airframe, its own drag rise and its drag due to lift, fit with [`RAAM_THRUST`] to TO 1F-15E-1's
+/// appendix A (`fit_raam`; modern-iaf/docs/flight-model.md §9.24). Above Mach 1.6, where no chart reaches, the 1.6
+/// row × (M / 1.6)^−0.78 (inferred: the supersonic fall of the earlier fit's wave drag).
+pub const RAAM_DRAG: DragTable = DragTable {
+    mach: &[0.45, 0.55, 0.65, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.3, 1.45, 1.6, 2.0, 2.5],
+    cl: &[0.0, 0.15, 0.3, 0.45, 0.55, 0.65, 0.75],
+    #[rustfmt::skip]
+    cd: &[
+        0.00747, 0.00747, 0.00747, 0.00747, 0.00747, 0.00747, 0.00747,
+        0.00746, 0.00750, 0.00837, 0.00821, 0.00804, 0.02049, 0.03067,
+        0.00845, 0.00839, 0.00832, 0.00804, 0.00791, 0.02189, 0.03083,
+        0.00841, 0.00836, 0.00825, 0.00796, 0.01203, 0.02182, 0.03077,
+        0.00835, 0.00828, 0.00879, 0.00858, 0.01533, 0.02371, 0.03348,
+        0.00891, 0.00975, 0.01200, 0.01151, 0.01744, 0.02857, 0.04137,
+        0.01117, 0.01116, 0.01398, 0.01695, 0.02503, 0.03927, 0.05538,
+        0.01490, 0.01482, 0.02121, 0.02885, 0.03839, 0.05404, 0.07269,
+        0.02625, 0.02618, 0.03802, 0.04484, 0.05276, 0.06681, 0.08687,
+        0.02642, 0.03677, 0.04397, 0.05039, 0.05901, 0.07165, 0.08685,
+        0.02637, 0.03676, 0.04405, 0.05077, 0.05966, 0.07190, 0.08679,
+        0.03614, 0.04055, 0.04418, 0.05091, 0.05980, 0.07200, 0.08674,
+        0.04254, 0.04657, 0.04791, 0.04916, 0.05201, 0.05614, 0.06092,
+        0.03627, 0.03626, 0.03946, 0.03952, 0.03952, 0.03958, 0.03975,
+        0.03694, 0.03693, 0.04136, 0.04135, 0.04133, 0.04131, 0.04126,
+        0.03104, 0.03103, 0.03475, 0.03474, 0.03473, 0.03471, 0.03467,
+        0.02608, 0.02608, 0.02920, 0.02919, 0.02918, 0.02917, 0.02913,
+    ],
+};
+
+/// The Ra'am's engines' own thrust: factors on Table VI's military and maximum cells, Mach 0.2…1.0 by 0…50,000 ft
+/// ([`EngineSpec::thrust_k`]), fit with [`RAAM_DRAG`] to TO 1F-15E-1's appendix A (`fit_raam`; modern-iaf/docs/
+/// flight-model.md §9.24).
+pub const RAAM_THRUST: ThrustK = ThrustK {
+    mil: [
+        [1.000, 0.952, 0.890, 0.818, 0.747, 0.675],
+        [0.998, 0.944, 0.913, 0.888, 0.848, 0.806],
+        [0.943, 0.923, 0.932, 0.965, 0.951, 0.939],
+        [0.870, 0.900, 0.943, 1.037, 1.060, 1.078],
+        [0.793, 0.883, 0.977, 1.066, 1.170, 1.227],
+    ],
+    max: [
+        [1.000, 1.048, 1.075, 1.078, 1.066, 1.049],
+        [1.000, 1.039, 1.049, 1.045, 1.038, 1.031],
+        [1.000, 1.019, 1.013, 1.009, 1.011, 1.014],
+        [1.000, 0.968, 0.960, 0.970, 0.987, 0.998],
+        [1.000, 0.897, 0.897, 0.935, 0.964, 0.981],
+    ],
+};
+
+/// The Ra'am's stores' drag with Mach ([`Jet::stores_mach`]): the drag per index of TO 1F-15E-1 fig. A5-28's drag
+/// index columns, over its value at Mach 0.8, fit with [`RAAM_DRAG`] (`fit_raam`; modern-iaf/docs/flight-model.md
+/// §9.24).
+pub const RAAM_STORES: MachTable = &[(0.55, 0.650), (0.7, 0.815), (0.8, 1.000), (0.9, 1.128), (1.0, 1.784)];
+
+/// The Ra'am's TSFC × these at 0, 10,000 … 50,000 ft ([`EngineSpec::tsfc_alt`]): fit with [`RAAM_DRAG`] to TO 1F-15E-1's
+/// appendix A (`fit_raam`; modern-iaf/docs/flight-model.md §9.24).
+pub const RAAM_TSFC_ALT: [f64; 6] = [1.000, 0.912, 0.877, 0.950, 0.898, 0.849];
+
+/// The Ra'am's final approach α, deg: the α at which the model flies fig. B8-1's sample, 174.1 kt at 50,000 lb with
+/// the flaps 30° down (TO 1F-15E-1; `raam_flies_the_f15e_figures`), so its on-speed AOA (20 to 22 units) gives the TO's approach
+/// speed. The TO gives the AOA only in units, with no conversion to degrees (open; modern-iaf/docs/flight-model.md
+/// §9.24).
+pub const RAAM_FINAL_ALPHA: f64 = 10.83;
 
 /// The heavy jet's final α, deg ([`Jet::final_alpha_at`]).
 pub const HEAVY_FINAL_ALPHA: f64 = 12.0;
@@ -381,9 +541,14 @@ pub fn all() -> [Jet; 4] {
             fuel_lb: 5_800.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
+            drag: None,
+            // The F-15E TO's, the Ra'am's (inferred: no F-16 table with a drag index by Mach found, §9.18).
+            stores_mach: Some(RAAM_STORES),
             g_limits: (9.0, -3.0),
             roll: Some(crate::data_set::F16_ROLL),
             tef_deg: 20.0,
+            flap_switch: None,
+            flare_pitch: None,
             start: JFS,
             epu: true,
             speed_brake: F16_SPEED_BRAKE,
@@ -405,10 +570,15 @@ pub fn all() -> [Jet; 4] {
             fuel_lb: 8_850.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
+            drag: None,
+            // The F-15E TO's, the Ra'am's (inferred: no F-16 table with a drag index by Mach found, §9.18).
+            stores_mach: Some(RAAM_STORES),
             g_limits: (9.0, -3.0),
             // The Barak's (inferred: the same FLCS; no Block 52 figure, docs/f16i.md §10).
             roll: Some(crate::data_set::F16_ROLL),
             tef_deg: 20.0,
+            flap_switch: None,
+            flare_pitch: None,
             start: JFS,
             epu: true,
             speed_brake: F16_SPEED_BRAKE,
@@ -432,11 +602,16 @@ pub fn all() -> [Jet; 4] {
             // Fit: Mach 1.6 at 40,000 ft (Lockheed Martin), with the Barak's k; the 700 kt at sea level is the F-35A's
             // placard (inferred), not fitted: Mach 1.14 there.
             wave_drag: (0.0682, 0.195),
+            drag: None,
+            // The F-15E TO's, the Ra'am's (inferred: no F-35 table found, §9.18).
+            stores_mach: Some(RAAM_STORES),
             // The F-35I set (`data_set::F35I`, finish list F23): its g limits, α limit, roll (the F-16's, inferred)
             // and high-α nose-down moment on TP-1538's tables.
             g_limits: crate::data_set::F35I.g,
             roll: Some(crate::data_set::F35I.roll),
             tef_deg: 20.0,
+            flap_switch: None,
+            flare_pitch: None,
             start: IPP,
             epu: false,
             speed_brake: F35_SPEED_BRAKE,
@@ -451,27 +626,45 @@ pub fn all() -> [Jet; 4] {
         // wheelbase 17.78 ft (the F-15 row, SAC), track 9 ft (TO 1F-15E-1, docs/f15i.md).
         Jet {
             name: "F-15I Ra'am",
-            airframe: scaled(59_665.0, 42.8, 608.0),
-            engine: f100_229(),
+            airframe: Airframe {
+                aero: Aero::Tp1538 { lift_k: RAAM_LIFT_K },
+                cbar: F15_MAC_IN * IN,
+                ..scaled(59_665.0, 42.8, 608.0)
+            },
+            engine: EngineSpec {
+                install: RAAM_INSTALL,
+                tsfc_lapse: Some(TSFC_LAPSE_MIXED_TURBOFAN),
+                thrust_k: Some(&RAAM_THRUST),
+                tsfc_alt: Some(&RAAM_TSFC_ALT),
+                ..f100_229()
+            },
             engines: 2,
             gear: gear(17.78, 9.0, 2.1, 59_665.0),
             nws_deg: 45.0,
             fuel_lb: 22_665.0,
-            // Fit: about Mach 2.0 at 40,000 ft with CFTs (F-15E, secondary), with the Barak's k (no sea-level figure).
-            wave_drag: (0.0509, 0.195),
+            // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
+            wave_drag: (0.0, 0.0),
+            drag: Some(&RAAM_DRAG),
+            stores_mach: Some(RAAM_STORES),
             g_limits: (8.1, -2.0),
             roll: None,
-            tef_deg: 0.0,
+            // The F-15's flaps, 30° down (NASA TM-4604), on their switch (TO 1F-15E-1); their lift the F-16's flaps'
+            // increments carried linearly to 30° (inferred: the F-15's increments are open).
+            tef_deg: 30.0,
+            flap_switch: Some((250.0, 240.0)),
+            flare_pitch: Some(13.0),
             start: JFS,
             epu: false,
             // The F-15's dorsal speed brake: no gear-down limit (inferred: nothing near the runway).
             speed_brake: SpeedBrake { max_deg: 60.0, gear_down_deg: 60.0 },
+            // The control system's limiter at the F-16's 25.2° (inferred): the F-15E has none, and "departures should
+            // not be encountered below 30 units AOA" (TO 1F-15E-1); units to degrees are open.
             alpha_max: F16_ALPHA_MAX,
-            final_alpha: crate::autopilot::REAL_FINAL.0 as f64,
+            final_alpha: RAAM_FINAL_ALPHA,
             nose_down: None,
             limits: limits::F15,
             high_aspect: false,
-            tail_strike: None,
+            tail_strike: tail_strike("f15i"),
         },
     ]
 }
@@ -550,9 +743,31 @@ impl Jet {
         self.final_alpha - k * (self.final_alpha - HEAVY_FINAL_ALPHA).max(0.0)
     }
 
-    /// The stores' ΔCD on this jet's wing from their drag index × 10⁻⁴ ([`DI_AREA`]).
-    pub fn stores_dcd(&self, di_cd: f64) -> f64 {
-        di_cd * DI_AREA / self.airframe.s
+    /// The stores' ΔCD on this jet's wing from their drag index × 10⁻⁴ ([`DI_AREA`]) at `mach` ([`Jet::stores_mach`]).
+    pub fn stores_dcd(&self, di_cd: f64, mach: f64) -> f64 {
+        let dcd = di_cd * DI_AREA / self.airframe.s;
+        match self.stores_mach {
+            Some(p) => dcd * at_mach(p, mach),
+            None => dcd,
+        }
+    }
+
+    /// Adds this jet's own drag ([`Jet::drag`]) at `mach` to the coefficients at α `alpha` (deg), at their lift
+    /// coefficient.
+    pub fn own_drag(&self, c: &mut Coeffs, mach: f64, alpha: f64) {
+        if let Some(t) = self.drag {
+            add_drag(c, t.at(mach, lift_coeff(c, alpha)), alpha);
+        }
+    }
+
+    /// TP-1538's coefficients made this jet's at `mach`: compressibility ([`compressibility`]), the drag due to lift of
+    /// a longer wing ([`aspect_drag`]) and its own drag ([`Jet::own_drag`]). `alpha` in deg.
+    pub fn at_speed(&self, c: &mut Coeffs, mach: f64, alpha: f64) {
+        compressibility(c, mach, alpha, self.aspect_ratio(), self.wave_drag, WAVE_MACH);
+        if self.high_aspect {
+            aspect_drag(c, alpha, self.aspect_ratio());
+        }
+        self.own_drag(c, mach, alpha);
     }
 
     pub fn aspect_ratio(&self) -> f64 {
@@ -597,10 +812,7 @@ impl Jet {
         let qbar = 0.5 * a.rho as f64 * flow.v * flow.v;
         let mach = flow.v / a.sound as f64;
         let mut coeffs = coefficients(&flow, &c.surfaces, &self.airframe);
-        compressibility(&mut coeffs, mach, flow.alpha, self.aspect_ratio(), self.wave_drag);
-        if self.high_aspect {
-            aspect_drag(&mut coeffs, flow.alpha, self.aspect_ratio());
-        }
+        self.at_speed(&mut coeffs, mach, flow.alpha);
         if let Some(n) = self.nose_down {
             coeffs.cm += n.at(flow.alpha);
         }
@@ -608,7 +820,8 @@ impl Jet {
             coeffs.cn += limits::cat3_cn(flow.alpha, flow.beta.to_radians(), a);
         }
         // The gear's drag, ΔCD 0.02 (FM-0's LandingGearDragIndex, inferred), and the stores'.
-        add_drag(&mut coeffs, if c.gear_down { 0.02 } else { 0.0 } + self.stores_dcd(c.stores_cd), flow.alpha);
+        let gear = if c.gear_down { 0.02 } else { 0.0 };
+        add_drag(&mut coeffs, gear + self.stores_dcd(c.stores_cd, mach), flow.alpha);
         // Ground effect at the wing's height, taken as the c.g.'s above the terrain (inferred: the wing sits near the
         // c.g.; reborn's uses the wheels' height plus the gear clearance, about the same).
         ground_effect(&mut coeffs, flow.alpha, ground_z - b.pos.z, self.airframe.b, self.aspect_ratio());
@@ -622,7 +835,7 @@ impl Jet {
         };
         // The left / right stores' drag difference at a quarter span out (inferred: the F-16's wing stations 3 / 7)
         // yaws the jet, where the original biases β by it (`Aircraft::stores_asym`).
-        let stores_yaw = qbar * self.airframe.s * self.stores_dcd(c.stores_cd_asym) * 0.25 * self.airframe.b;
+        let stores_yaw = qbar * self.airframe.s * self.stores_dcd(c.stores_cd_asym, mach) * 0.25 * self.airframe.b;
         (fa + fg + Vec3::new(thrust, 0.0, 0.0), ma + mg + Vec3::new(c.stores_roll, 0.0, stores_yaw), loads)
     }
 }
