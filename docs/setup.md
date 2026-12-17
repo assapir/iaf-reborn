@@ -55,7 +55,7 @@ and each step uses every core inside.
 | `launcher` | icon | the desktop launcher (`tools/install-launcher.sh`) |
 | `extras` | the install | `assets/converted/extras/cockpit`: Modern IAF's TSD map and ground-map picture compiled into the 1998 frame (the picture's terrain from the install's `isr.bmp`), its RWR symbols and ADI ball, for the Extras options (docs/deviations.md §2: Briefing map Modern, MFDs (F-16) Real); no stamp, it runs each time (about a second) |
 | `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (about 310 MB download; docs/rendering.md §1.4, §9) |
-| `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am, with its front view `f15i_arm.png`, which `arm` composes (docs/aircraft-models.md §6, §6.7) |
+| `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am (reborn's), and Modern IAF's Ra'am with its pictures in `assets/converted/own/planes/f15i/` (its front view is the Ra'am's Arming art: docs/f15i.md §7.1; docs/aircraft-models.md §6, §6.7) |
 | `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/converted/imagery` |
 | `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
 | `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1) |
@@ -148,7 +148,7 @@ single checkout, `git pull` writes the changed files after the last build, so th
 | `fonts`, `cockpits`, `briefings`, `reference`, `menu`, `menu_he`, `keys`, `missions`, `aircraft`, `objects`, `icon` | `convert.rs` and what it reaches (`aircraft.rs`, `exe.rs`, `gltf.rs`, `mis.rs`, `plane.rs`, `sim_files.rs`, `smooth.rs`, `upscale.rs`; emf, ini, menu, model, refs, rtf, winfnt, xfile); `image` |
 | `arm` | as `cockpits`, and `bodies.rs` |
 | `theatre`, `airbases` | `terrain.rs`, `airbases.rs`, `georef.rs`, `imagery.rs`, `runway_fix.rs`, their two data files; ini, lzo, ptt; `image` |
-| `models` | `f15.rs`, `thirdparty.rs`, `data/f15-livery`; ac3d; `image` |
+| `models` | `f15.rs`, `thirdparty.rs`, `data/f15-livery`; ac3d; `image`; the Ra'am's (`raam.rs`, `raam_paint.rs`, `raster.rs`, `aircraft.rs`, `data/raam`, `f15i.tail.json`; `rayon`) |
 | `launcher` | `tools/install-launcher.sh`, `tools/windows/install-launcher.ps1` |
 
 `progress.rs` (the log, the threads) is in no step's sources. The steps whose work is in iaf-setup itself (extract,

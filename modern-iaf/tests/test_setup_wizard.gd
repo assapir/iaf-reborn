@@ -130,6 +130,7 @@ func run() -> void:
 				"sim-db",
 				"sim-fm",
 				"sim-own",
+				"sim-models",
 				"sim-airbases",
 				"sim-missions",
 				"sim-scenery",

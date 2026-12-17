@@ -474,7 +474,9 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
 - **Textures off the main thread.** A parse decodes each model's base colour image (the file beside the `.gltf`)
   and makes its mipmaps on the worker (`Gltf._own_textures`), so no texture is read back from the GPU on the main
   thread (≈ 30 ms a model, one model a frame: ≈ 3 s for mission 224's 80 models). Mission 224's 80 models finish
-  inside its 0.8 s start. A model with an embedded image is parsed as Godot's import does.
+  inside its 0.8 s start. A model with an embedded image (a `.glb`) is parsed as Godot's import does; the textures
+  that import made of the images `_own_textures` makes again are then released, so only the mipmapped (and, for the
+  folders that are, compressed) copies stay in video memory (the Ra'am's 4096 px atlas: 13 MB in place of 86 MB).
 - **Detailed models.** With Models Detailed the list holds the detailed model in place of the original it stands
   in for: the player's jet, the AI's jets and the parked ones (`Gltf.object`). Its parse makes the LODs and the meshes
   on the worker too, and reads its embedded KTX2 base colour images itself (`Gltf._image`), so no texture is read

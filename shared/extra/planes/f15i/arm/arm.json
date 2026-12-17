@@ -1,9 +1,1 @@
-{
- "_doc": "F-15I Ra'am arming screen: front = its front view, which setup renders from the F-15I model on the player's machine (iaf_tools::f15::arm_front, under converted/, its station points in the .json beside it); iaf-convert arm-extra composes it over the original's arming background with the F-15's station boxes (base_art f-15). Weights in lb: base = the F-15's 42,000 + 8,524 heavier empty + 9,210 more fuel (the F-15I row's 37,000 lb and 22,665 lb against the F-15 row's, F-15E figures, docs/f15i.md §1; checked by iaf-flight data_set raam_arm_base_follows_the_row); max take-off 81,000 (F-15E, TO 1F-15E-1). boxes = top-left of each station's 51x32 box (menu px, stations A..I, f-15.trx).",
- "title": "F-15I",
- "base": 59734,
- "max": 81000,
- "base_art": "f-15",
- "front": "models/f15/f15i_arm.png",
- "boxes": [[1, 210], [21, 261], [81, 261], [141, 261], [201, 282], [261, 261], [321, 261], [381, 261], [401, 210]]
-}
+{"_doc": "F-15I Ra'am arming screen: setup's front view of the Ra'am it makes (front: converted/own/planes/f15i/arm_front.png and its leader points in arm_front.json, crates/iaf-tools/src/raam.rs), over the original's arming background with the F-15's station boxes (base_art f-15; iaf-convert arm-extra). Weights in lb: base = the F-15's 42,000 + 8,524 heavier empty + 9,210 more fuel (the F-15I row's 37,000 lb and 22,665 lb against the F-15 row's, F-15E figures, docs/f15i.md §1; checked by iaf-flight data_set raam_arm_base_follows_the_row); max take-off 81,000 (F-15E, TO 1F-15E-1). boxes = top-left of each station's 51x32 box (menu px, stations A..I, f-15.trx); points = where each leader line ends on the jet (the front view's own replace them).", "title": "F-15I", "front": "own/planes/f15i/arm_front.png", "base": 59734, "max": 81000, "base_art": "f-15", "boxes": [[1, 210], [21, 261], [81, 261], [141, 261], [201, 282], [261, 261], [321, 261], [381, 261], [401, 210]], "points": [[127.2, 160.0], [132.6, 162.6], [169.4, 189.4], [169.4, 189.4], [227.0, 196.5], [284.6, 189.4], [284.6, 189.4], [321.4, 162.6], [326.8, 160.0]]}

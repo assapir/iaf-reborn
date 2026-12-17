@@ -43,6 +43,8 @@ fn main() {
         "crates/iaf-tools/data",
         "crates/iaf-formats/src",
         "crates/iaf-setup/src",
+        // The Ra'am's tail numbers, copied beside the model setup makes (raam.rs).
+        "shared/extra/planes/f15i/f15i.tail.json",
         // The station table the sim's units compile against (sim.rs: STATIONS, pylon_index).
         "crates/iaf-avionics/src/stores.rs",
         // The training course built into iaf-tools (course.rs).

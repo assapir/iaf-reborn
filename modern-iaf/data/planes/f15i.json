@@ -1,0 +1,7 @@
+{
+  "plane": "f15i",
+  "notes": {
+    "": "Modern IAF's Ra'am (merged over shared/extra/planes/f15i/airframe.json by sim_settings.gd airframe_def): what the sim adds to it. The original game's F-15I is unchanged. Not in the Hangar's flyable jets yet (front_end.gd SOON): its 3D cockpit is still to come.",
+    "plane": "its own plane folder f15i: the model setup makes from the FlightGear F-15 in our paint and parts, its descriptor and tail numbers (assets/converted/own/planes/f15i, crates/iaf-tools/src/raam.rs; docs/f15i.md §7.1), in place of the converted F-15's: PlayerAircraft.plane_for and the parked jets read it"
+  }
+}

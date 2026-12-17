@@ -338,6 +338,22 @@ fn f15(a: &Path, probe: &str, pr: &dyn Progress, cancel: &AtomicBool) -> Result<
         ));
     }
     f15::setup(a, pr, cancel)?;
+    // The Ra'am Modern IAF flies, made from the same files: its front view is reborn's Arming art for the F-15I
+    // (shared/extra/planes/f15i/arm/arm.json `front`).
+    iaf_tools::raam::setup(a, pr, cancel)?;
+    Ok(Outcome::Done)
+}
+
+/// Modern IAF's `sim-models`: the F-15I Ra'am made from the FlightGear F-15 (iaf_tools::raam); skipped offline
+/// without its sources, the Ra'am then absent from the Hangar until setup runs again online.
+pub(crate) fn raam(a: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+    let src = a.join("source/f15");
+    if !f15::SOURCE.iter().all(|d| thirdparty::file_done(&src, d)) && !reachable(F15_PROBE) {
+        return Ok(Outcome::Skipped(
+            "GitHub cannot be reached (offline?): the F-15I Ra'am is not made; run setup again online".into(),
+        ));
+    }
+    iaf_tools::raam::setup(a, pr, cancel)?;
     Ok(Outcome::Done)
 }
 

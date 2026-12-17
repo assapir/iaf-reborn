@@ -750,7 +750,8 @@ pipeline and in tools/setup-cli.sh alike. It:
    faces) is projected onto every livery triangle that faces that way within 0.2 m, both sides, each texel sampled
    3 × 3 on its triangles, so it lands by its place on the jet whatever the skin's layout;
 7. writes the glb: smooth normals from AC3D's crease angles, one material per texture or colour (canopy glass tinted
-   and blended), the textures as JPEG / PNG inside.
+   and blended, its material named `canopy_glass`: only Modern IAF's cockpit views read that name, reborn's look is
+   the same), the textures as JPEG / PNG inside.
 
 ### 6.2 The livery: F-15C 802
 
@@ -862,21 +863,10 @@ the same FlightGear files as the F-15C plus two (`livery.IAF.jpg`, `f15-interior
 Everything else is the F-15C's conversion (§6.1): the same scale (0.982), helpers, hinges, gear doors, pylons and
 afterburners. The conformal tanks' pylons stay empty: the game hangs the F-15's stores on the original's stations.
 
-**Arming art.** The same build renders the jet's front view for the Arming screen (`f15::arm_front`, beside the model:
-`f15i_arm.png` and its station points `f15i_arm.json`). It is the Sufa's way (`tools/plane/kit.py`
-`arm_front_view`, f16i.md §8.1) done in Rust without Blender, as the model may not ship: orthographic from the
-front, gear down, at 2 × 2 samples a pixel; mirrored as the originals (station A on the left); the wingtips 427 menu
-px apart at height 146, as on the original `f-15.png`. Lit to match the original's glossy render (2026-11-02): a key
-light from above and a little left, a fill from the right, the sky from above, a Blinn-Phong highlight on the smooth
-normals, screen-space ambient occlusion in the recesses (a pixel more than 0.3 m behind the mean depth within 0.6 m
-darkens, fully at 1.8 m: the intakes' insides, the gaps under the wings), and the canopy a glossy tint over the
-cockpit; the brightness mapped through five greens sampled on `f-15.png` (shade, fin, fuselage, lit wing, nose
-highlight). The first version (flat Lambert light into two greens, the glass left out) looked dark and muddy beside
-the originals. Station points: the helpers', but C / D and F / G, which share one spot on each intake in front view
-(the F-15C's fore and aft Sparrows), go to the conformal tanks' racks: C and G the outer row, D and F the lower row
-(FlightGear's CFT pylon stubs; `f15::cft_stations`). The `arm` step, after `models`, then composes `arm/jets/x_f15i.png` in each menu set from it with
-`shared/extra/planes/f15i/arm/arm.json` (`iaf-convert arm-extra`; the F-15's boxes, `base_art` f-15); without the
-front view (`models` failed or offline) it leaves the F-15I out.
+**Arming art.** The Arming screen shows the front view of the Ra'am setup makes for Modern IAF (the same `models`
+step makes it: `assets/converted/own/planes/f15i/arm_front.png`, arm.json's `front`; docs/f15i.md §7.1), in the
+arming greens as the Sufa's (`tools/plane/kit.py` `arm_front_view`, f16i.md §8.1), with the conformal tanks' stations
+C, D, F and G on the tanks' racks.
 
 The real F-15I[^raam-side][^raam-front][^raam-rear]: two seats under one canopy, conformal fuel tanks with tangential
 pylons, F100-PW-229 engines, a desert camouflage of sand, tan and green over light grey, and an eagle's head on the

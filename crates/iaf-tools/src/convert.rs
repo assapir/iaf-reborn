@@ -52,8 +52,8 @@ pub fn model(
 
 /// An extra plane's arming art (docs/adding-a-plane.md §5) from the original arming art in `menu_img`
 /// (`<converted menu>/img`, its `arm/jets/*.png`) and the plane's `arm_dir` (`front.png`, `arm.json`). A front view
-/// setup makes (the F-15I's, iaf_tools::f15::ARM_FRONT) is arm.json's `front`, under `converted/`, its points in
-/// the `.json` beside it; until setup has made it, nothing is composed.
+/// made on the player's machine is arm.json's `front`, under `converted/`, its points in the `.json` beside it; until
+/// it is made, nothing is composed.
 pub fn arm_extra(menu_img: &Path, arm_dir: &Path, out: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     check(cancel)?;
     let jets = menu_img.join("arm/jets");

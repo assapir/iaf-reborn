@@ -141,6 +141,13 @@ static func _own_textures(state: GLTFState, dir: String) -> void:
 		var extras: Dictionary = json_mats[i].get("extras", {})
 		if extras.has("specular"):
 			bm.metallic_specular = float(extras.specular)
+	# The parse's own textures of the images made here (a .glb's, uncompressed and without mipmaps: the Ra'am's 4096
+	# atlas 67 MB) let go, so only ours stay in video memory; a material still using one keeps it.
+	var images := state.get_images()
+	for src in made:
+		if made[src] != null and made[src].has_meta("mipmapped") and src >= 0 and src < images.size():
+			images[src] = null
+	state.set_images(images)
 
 
 ## The texture of glTF texture index `ti` (null for none), made once per image (`made`): its image decoded and
@@ -532,10 +539,10 @@ static func is_detailed(path: String) -> bool:
 	)
 
 
-## A detailed model setup made under assets/ (DETAILED's paths without res://): its textures are compressed at the
-## parse, as the stores'.
+## A detailed model setup made under assets/ (DETAILED's paths without res://, and Modern IAF's Ra'am in its plane
+## folder, crates/iaf-tools/src/raam.rs): its textures are compressed at the parse, as the stores'.
 static func _made_by_setup(path: String) -> bool:
-	return path.contains("/converted/models/")
+	return path.contains("/converted/models/") or path.contains("/converted/own/planes/")
 
 
 ## A new scene of a model opened with open(), with Model detail when it is on (util/model_detail.gd). A detailed

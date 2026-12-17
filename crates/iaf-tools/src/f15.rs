@@ -120,11 +120,6 @@ pub const SOURCE: &[Download] = &[
     },
 ];
 
-/// The F-15I's arming art (its front view) and its stations' points, next to [`OUTPUT_I`]: made on the player's
-/// machine, as the model ([`arm_front`]); `iaf-convert arm-extra` composes them with shared/extra/planes/f15i/arm.
-pub const ARM_FRONT: &str = "f15i_arm.png";
-pub const ARM_POINTS: &str = "f15i_arm.json";
-
 /// The game's file, under `assets/`.
 pub const OUTPUT: &str = "converted/models/f15/f15c.glb";
 /// The F-15I Ra'am's (Extras "F-15 version" on Ra'am), under `assets/`.
@@ -276,7 +271,7 @@ const DROP_I: &[&str] = &["f15c-canopy"];
 /// instrument panel and seat (the rudder pedals are left out).
 const COCKPIT_BACK: &[&str] = &["interior-back", "Consoles", "InsideStructure"];
 /// The back-seater: FlightGear's pilot moved by f15c.xml's offset ("Backseater"; FlightGear's frame, m).
-const BACKSEATER: [f32; 3] = [1.4635, -0.0088, 0.1375];
+pub(crate) const BACKSEATER: [f32; 3] = [1.4635, -0.0088, 0.1375];
 
 /// The front cockpit's parts kept from f15c-interior-front.ac (the tub, glare shields and the ACES II seat; the
 /// instrument panel and pedals are left out).
@@ -355,6 +350,9 @@ pub(crate) struct Mat {
     pub(crate) two_sided: bool,
 }
 
+/// The canopy's glass: tinted, blended.
+pub(crate) const GLASS: Mat = Mat { texture: "", rgba: [38, 44, 52, 90], two_sided: true };
+
 /// A triangle: its paint, corners, corner normals and uvs.
 pub(crate) type Tri = (Mat, [V; 3], [V; 3], [[f32; 2]; 3]);
 
@@ -414,7 +412,7 @@ pub(crate) fn pieces(m: &ac3d::Model, f: impl Fn(V) -> V, textures: &[(&str, &'s
             }
             let mat = &m.materials[s.mat];
             let mat = match (glass, texture) {
-                (true, _) => Mat { texture: "", rgba: [38, 44, 52, 90], two_sided: true },
+                (true, _) => GLASS,
                 (false, Some(t)) if t != "?" => Mat { texture: t, rgba: [255; 4], two_sided: s.two_sided },
                 // Objects whose texture we do not read: a dark grey.
                 (false, Some(_)) => Mat { texture: "", rgba: [60, 62, 64, 255], two_sided: s.two_sided },
@@ -557,10 +555,33 @@ pub struct Stats {
     pub scale: f32,
 }
 
-/// Makes `out` (the glb) from the downloaded files in `src` and the original F-15 in `orig` (its converted folder):
-/// the F-15C 802, or with `raam` the F-15I.
-pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
-    let o = original(orig, "f15")?;
+/// Which jet [`assemble`] makes from the FlightGear files.
+pub(crate) struct Variant {
+    /// The F-15I: the two-seat canopy, the conformal tanks with their pylons, the rear cockpit and a back-seater.
+    pub(crate) raam: bool,
+    /// FlightGear's gear legs (LdgF / LdgL / LdgR); false leaves them out (the caller adds its own).
+    pub(crate) fg_gear: bool,
+    /// The back-seater as its own part `pilotB` (else both crew are `pilot`).
+    pub(crate) split_crew: bool,
+}
+
+/// What [`assemble`] made, in the fitted frame: the body's pieces, the parts, the helpers, the livery's triangles
+/// before the fit and the scale.
+pub(crate) struct Assembled {
+    pub(crate) body: Vec<Piece>,
+    pub(crate) nodes: Vec<Node>,
+    pub(crate) helpers: Vec<(String, V)>,
+    pub(crate) skin: Vec<Skin>,
+    pub(crate) scale: f32,
+    /// The fit: a point of FlightGear's (our frame, before the fit) is at `p · scale + shift`.
+    pub(crate) shift: V,
+}
+
+/// The FlightGear F-15 from the files in `src`, fitted to `o` (its length, its middle, its wheels on `height`): the
+/// pieces read and left out, the gear doors opened, the pylons on `o`'s stations, the moving parts on their hinges,
+/// the crew and the afterburners' helpers (steps 1-5 of the module's list).
+pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembled> {
+    let raam = var.raam;
     let read = |f: &str| -> Result<ac3d::Model> {
         let b = std::fs::read(src.join(f)).with_context(|| format!("reading {f}"))?;
         ac3d::parse(&String::from_utf8_lossy(&b)).with_context(|| f.to_string())
@@ -585,7 +606,7 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
     let pilot = read("pilot.ac")?;
     for seat in if raam { &[[0.0; 3], BACKSEATER][..] } else { &[[0.0; 3]][..] } {
         for mut p in pieces(&pilot, |v| add(ac(v), fg(*seat)), TEXTURES) {
-            p.top = "pilot".into();
+            p.top = if var.split_crew && *seat == BACKSEATER { "pilotB" } else { "pilot" }.into();
             all.push(p);
         }
     }
@@ -597,7 +618,7 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
     if raam {
         for p in pieces(&read("f15-interior-back.ac")?, ac, TEXTURES) {
             if COCKPIT_BACK.contains(&p.top.as_str()) {
-                all.push(Piece { top: "cockpit".into(), ..p });
+                all.push(Piece { top: "cockpitB".into(), ..p });
             }
         }
     }
@@ -611,7 +632,7 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
                 if p.name.ends_with("Main wheel") {
                     wheel_lo = wheel_lo.min(v[1]);
                 }
-                if p.top != "pilot" && p.top != "cockpit" {
+                if !p.top.starts_with("pilot") && !p.top.starts_with("cockpit") {
                     lo = [0, 1, 2].map(|k| lo[k].min(v[k]));
                     hi = [0, 1, 2].map(|k| hi[k].max(v[k]));
                 }
@@ -674,6 +695,10 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
     // The moving parts, each about its hinge.
     let mut helpers: Vec<(String, V)> = o.helpers.clone();
     for (part, names, hinge) in PARTS {
+        if !var.fg_gear && part.starts_with("Ldg") {
+            all.retain(|p| !p.is(names));
+            continue;
+        }
         let tris: Vec<_> = all.iter().filter(|p| p.is(names)).flat_map(|p| p.tris.clone()).collect();
         ensure!(!tris.is_empty(), "f15c.ac: no {names:?}");
         all.retain(|p| !p.is(names));
@@ -697,28 +722,27 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
         };
         nodes.push(Node { name: part.to_string(), at, tris });
     }
-    let crew: Vec<_> = all.iter().filter(|p| p.top == "pilot").flat_map(|p| p.tris.clone()).collect();
-    all.retain(|p| p.top != "pilot");
-    let crew_at = scale(crew.iter().flat_map(|t| t.1).fold([0.0; 3], add), 1.0 / (3 * crew.len().max(1)) as f32);
-    nodes.push(Node { name: "pilot".into(), at: crew_at, tris: crew });
+    for name in if var.split_crew { &["pilot", "pilotB"][..] } else { &["pilot"][..] } {
+        let crew: Vec<_> = all.iter().filter(|p| p.top == *name).flat_map(|p| p.tris.clone()).collect();
+        all.retain(|p| p.top != *name);
+        let crew_at = scale(crew.iter().flat_map(|t| t.1).fold([0.0; 3], add), 1.0 / (3 * crew.len().max(1)) as f32);
+        nodes.push(Node { name: name.to_string(), at: crew_at, tris: crew });
+    }
     nodes.push(dr);
     nodes.push(dr_up);
 
     engine_helpers(&all, &mut helpers)?;
+    Ok(Assembled { body: all, nodes, helpers, skin, scale: s, shift })
+}
 
-    let arm_helpers = if raam { cft_stations(&all, &helpers)? } else { Vec::new() };
-    let body = Node { name: "f15".into(), at: [0.0; 3], tris: all.into_iter().flat_map(|p| p.tris).collect() };
+/// Makes `out` (the glb) from the downloaded files in `src` and the original F-15 in `orig` (its converted folder):
+/// the F-15C 802, or with `raam` the F-15I.
+pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
+    let o = original(orig, "f15")?;
+    let Assembled { body, nodes, helpers, skin, scale: s, .. } =
+        assemble(src, &o, Variant { raam, fg_gear: true, split_crew: false })?;
+    let body = Node { name: "f15".into(), at: [0.0; 3], tris: body.into_iter().flat_map(|p| p.tris).collect() };
     let triangles = body.tris.len() + nodes.iter().map(|n| n.tris.len()).sum::<usize>();
-    if raam {
-        let tris: Vec<&Tri> =
-            body.tris.iter().chain(nodes.iter().filter(|n| n.name != "LdgDrUp").flat_map(|n| &n.tris)).collect();
-        let (front, points) = arm_front(&tris, &arm_helpers);
-        let dir = out.parent().context("no output folder")?;
-        std::fs::create_dir_all(dir)?;
-        front.save(dir.join(ARM_FRONT))?;
-        let points: Vec<Value> = points.iter().map(|p| json!([p[0], p[1]])).collect();
-        std::fs::write(dir.join(ARM_POINTS), serde_json::to_vec_pretty(&json!({ "points": points }))?)?;
-    }
     let livery = if raam { livery_i(src)? } else { livery(src, &skin)? };
     let mut jpg = Vec::new();
     image::DynamicImage::ImageRgba8(livery)
@@ -748,237 +772,6 @@ pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
     std::fs::write(&tmp, &glb)?;
     std::fs::rename(&tmp, out)?;
     Ok(Stats { triangles, bytes: glb.len(), scale: s })
-}
-
-/// The helpers with the arming art's C, D, F, G on the conformal tanks' racks: in the front view the F-15C's
-/// stations there (its fore and aft Sparrows) share one spot on each intake. C and G go to the tank's outer row of racks
-/// (FlightGear's pylon stubs facing out), D and F to its lower row (the stubs facing down), as the F-15E's two rows
-/// of tangential racks along each tank (f15i.md §3). The game's weapon slots keep the original's helpers.
-fn cft_stations(all: &[Piece], helpers: &[(String, V)]) -> Result<Vec<(String, V)>> {
-    let mut out = helpers.to_vec();
-    for (name, side, outer, lower) in
-        [("CFT-left-pylons", -1.0f32, "StationC", "StationD"), ("CFT-right-pylons", 1.0, "StationG", "StationF")]
-    {
-        let vs: Vec<V> = all.iter().filter(|p| p.name == name).flat_map(|p| p.tris.iter().flat_map(|t| t.1)).collect();
-        ensure!(!vs.is_empty(), "f15c.ac: no {name}");
-        let mean = |f: &dyn Fn(&V) -> bool| {
-            let sel: Vec<&V> = vs.iter().filter(|v| f(v)).collect();
-            scale(sel.iter().fold([0.0; 3], |a, v| add(a, **v)), 1.0 / sel.len() as f32)
-        };
-        let ylo = vs.iter().map(|v| v[1]).fold(f32::MAX, f32::min);
-        let xout = vs.iter().map(|v| v[0] * side).fold(f32::MIN, f32::max);
-        let at = [(outer, mean(&|v| v[0] * side > xout - 0.1)), (lower, mean(&|v| v[1] < ylo + 0.1))];
-        for (st, p) in at {
-            out.retain(|h| h.0 != st);
-            out.push((st.to_string(), p));
-        }
-    }
-    Ok(out)
-}
-
-/// The arming art's size (menu px; the converted art is ×4) and the original F-15 art's jet: its wingtips 427 menu px
-/// apart at height 146, centred (measured on f-15.png).
-const ARM_SIZE: (u32, u32) = (454, 357);
-const ARM_ART: u32 = 4;
-const ARM_SPAN_PX: f32 = 427.0;
-const ARM_WING: (f32, f32) = (227.0, 146.0);
-/// The original F-15 art's greens, shadow to highlight (sRGB 0..1, sampled on f-15.png: the intakes' shade, the fins'
-/// dark side, the fuselage, the lit wing, the nose's highlight), and the brightness each stands at.
-const ARM_RAMP: [(f32, [f32; 3]); 5] = [
-    (0.0, [0.04, 0.07, 0.01]),
-    (0.35, [0.22, 0.36, 0.08]),
-    (0.65, [0.47, 0.63, 0.37]),
-    (0.85, [0.65, 0.74, 0.63]),
-    (1.0, [0.82, 0.88, 0.84]),
-];
-
-/// The canopy glass's share of a sample's brightness over what lies behind it.
-const ARM_GLASS: f32 = 0.5;
-
-/// The front view's ambient occlusion: the radius round each pixel (m), the depth behind the surfaces there where it
-/// starts and the depth over which it grows to full (m), and the most it darkens.
-const AO_M: f32 = 0.6;
-const AO_FROM: f32 = 0.3;
-const AO_DEPTH: f32 = 1.5;
-const AO: f32 = 0.75;
-
-/// The ramp's colour at brightness `l` (0..1).
-fn arm_green(l: f32) -> [f32; 3] {
-    let l = l.clamp(0.0, 1.0);
-    let k = ARM_RAMP.iter().position(|s| s.0 >= l).unwrap_or(ARM_RAMP.len() - 1).max(1);
-    let ((a, ca), (b, cb)) = (ARM_RAMP[k - 1], ARM_RAMP[k]);
-    let t = ((l - a) / (b - a)).clamp(0.0, 1.0);
-    [0, 1, 2].map(|i| ca[i] + (cb[i] - ca[i]) * t)
-}
-
-/// The jet's front view in the arming art's greens (as tools/plane/kit.py `arm_front_view` renders the Sufa's in
-/// Blender): orthographic, gear down, the canopy glass a glossy tint over the cockpit, at 2 × 2 samples a pixel; lit as the original's glossy render: a
-/// key light from above and a little left, a fill from the right, the sky from above, a specular highlight (Blinn-Phong)
-/// on the smooth normals and ambient occlusion in the recesses, in the original F-15's greens (ARM_RAMP);
-/// transparent round it; station A (the left wing) on the image's left as the original art. Also each Station*
-/// helper's point in menu px, A..I (where the leader lines end).
-fn arm_front(tris: &[&Tri], helpers: &[(String, V)]) -> (RgbaImage, Vec<[f64; 2]>) {
-    const SS: u32 = 2;
-    let (w, h) = (ARM_SIZE.0 * ARM_ART * SS, ARM_SIZE.1 * ARM_ART * SS);
-    // The wingtips: the jet's x extremes, their height the wing's.
-    let vs = || tris.iter().flat_map(|t| t.1);
-    let tip = vs().fold([f32::MAX, 0.0, 0.0], |m, v| if v[0] < m[0] { v } else { m });
-    let right = vs().map(|v| v[0]).fold(f32::MIN, f32::max);
-    let ppm = ARM_SPAN_PX / (right - tip[0]);
-    let menu = |v: V| [ARM_WING.0 + (v[0] - (tip[0] + right) / 2.0) * ppm, ARM_WING.1 - (v[1] - tip[1]) * ppm];
-    let px = |v: V| {
-        let m = menu(v);
-        [m[0] * (ARM_ART * SS) as f32, m[1] * (ARM_ART * SS) as f32]
-    };
-    let (key, fill) = (norm([-0.35, 0.6, -0.75]), norm([0.7, 0.1, -0.7]));
-    let half = norm(add(key, [0.0, 0.0, -1.0])); // the viewer looks along +z
-    // Each sample's nearest surface (z) and brightness (< 0: none); the opaque surfaces first, then the glass in
-    // front of them.
-    // `win` (x, y, width, height): the samples `depth` / `lum` hold; `behind`: the full image's opaque depth.
-    let is_glass = |t: &&&Tri| t.0.rgba[3] < 200;
-    let raster = |glass: bool, win: [u32; 4], depth: &mut [f32], lum: &mut [f32], behind: Option<&[f32]>| {
-        let [wx, wy, ww, wh] = win;
-        for t in tris.iter().filter(|t| is_glass(t) == glass) {
-            let p = t.1.map(px);
-            let area = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1]);
-            if area.abs() < 1e-6 {
-                continue;
-            }
-            let (x0, x1) =
-                (p.iter().map(|q| q[0]).fold(f32::MAX, f32::min), p.iter().map(|q| q[0]).fold(f32::MIN, f32::max));
-            let (y0, y1) =
-                (p.iter().map(|q| q[1]).fold(f32::MAX, f32::min), p.iter().map(|q| q[1]).fold(f32::MIN, f32::max));
-            let ys = (y0.floor().max(wy as f32) as u32)..=(y1.ceil().min((wy + wh) as f32 - 1.0).max(0.0) as u32);
-            for y in ys {
-                for x in (x0.floor().max(wx as f32) as u32)..=(x1.ceil().min((wx + ww) as f32 - 1.0).max(0.0) as u32) {
-                    let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
-                    let e =
-                        |a: [f32; 2], b: [f32; 2]| ((b[0] - a[0]) * (cy - a[1]) - (cx - a[0]) * (b[1] - a[1])) / area;
-                    let b = [e(p[1], p[2]), e(p[2], p[0]), e(p[0], p[1])];
-                    if b.iter().any(|&k| k < 0.0) {
-                        continue;
-                    }
-                    // Nearer: further forward (the nose is at −z).
-                    let z = b[0] * t.1[0][2] + b[1] * t.1[1][2] + b[2] * t.1[2][2];
-                    let i = ((y - wy) * ww + x - wx) as usize;
-                    if z >= depth[i] || behind.is_some_and(|b| z >= b[(y * w + x) as usize]) {
-                        continue;
-                    }
-                    depth[i] = z;
-                    let mut n = norm((0..3).fold([0.0; 3], |n, k| add(n, scale(t.2[k], b[k]))));
-                    if n[2] > 0.0 {
-                        n = scale(n, -1.0); // the side facing the viewer
-                    }
-                    let spec = dot(n, half).max(0.0).powi(if glass { 40 } else { 10 });
-                    lum[i] = if glass {
-                        0.2 + 0.15 * dot(n, key).max(0.0) + 0.8 * spec
-                    } else {
-                        0.1 + 0.95 * dot(n, key).max(0.0)
-                            + 0.15 * dot(n, fill).max(0.0)
-                            + 0.1 * (0.5 + 0.5 * n[1])
-                            + 0.5 * spec
-                    };
-                }
-            }
-        }
-    };
-    let n = (w * h) as usize;
-    let (mut depth, mut lum) = (vec![f32::MAX; n], vec![-1.0f32; n]);
-    raster(false, [0, 0, w, h], &mut depth, &mut lum, None);
-    // The glass only over the canopy's bounding box (in the image).
-    let (mut gx0, mut gy0, mut gx1, mut gy1) = (w, h, 0, 0);
-    for t in tris.iter().filter(is_glass) {
-        for q in t.1.map(px) {
-            gx0 = gx0.min(q[0].floor().clamp(0.0, w as f32 - 1.0) as u32);
-            gy0 = gy0.min(q[1].floor().clamp(0.0, h as f32 - 1.0) as u32);
-            gx1 = gx1.max(q[0].ceil().clamp(0.0, w as f32 - 1.0) as u32 + 1);
-            gy1 = gy1.max(q[1].ceil().clamp(0.0, h as f32 - 1.0) as u32 + 1);
-        }
-    }
-    let gwin = [gx0, gy0, gx1.saturating_sub(gx0), gy1.saturating_sub(gy0)];
-    let gn = (gwin[2] * gwin[3]) as usize;
-    let (mut glass_z, mut glass_lum) = (vec![f32::MAX; gn], vec![-1.0f32; gn]);
-    raster(true, gwin, &mut glass_z, &mut glass_lum, Some(&depth));
-    let glass = |x: u32, y: u32| -> f32 {
-        if (gx0..gx1).contains(&x) && (gy0..gy1).contains(&y) {
-            glass_lum[((y - gy0) * gwin[2] + x - gx0) as usize]
-        } else {
-            -1.0
-        }
-    };
-    let (ow, oh) = (w / SS, h / SS);
-    // Ambient occlusion (screen space): a pixel further back than the mean of the surfaces within AO_M round it is
-    // shaded by how much (the intakes' insides, the gaps under the wings), as the original's dark recesses.
-    let (pw, ph) = (ow as usize, oh as usize);
-    let mut zsum = vec![0.0f64; (pw + 1) * (ph + 1)];
-    let mut zcnt = vec![0.0f64; (pw + 1) * (ph + 1)];
-    let mut zpx = vec![f32::NAN; pw * ph];
-    for y in 0..ph {
-        for x in 0..pw {
-            let (mut s, mut c) = (0.0, 0.0);
-            for k in 0..SS * SS {
-                let i = ((y as u32 * SS + k / SS) * w + x as u32 * SS + k % SS) as usize;
-                if lum[i] >= 0.0 {
-                    s += depth[i];
-                    c += 1.0;
-                }
-            }
-            if c > 0.0 {
-                zpx[y * pw + x] = s / c;
-            }
-            let (z, n) = if c > 0.0 { ((s / c) as f64, 1.0) } else { (0.0, 0.0) };
-            let at = (y + 1) * (pw + 1) + x + 1;
-            zsum[at] = z + zsum[at - 1] + zsum[at - pw - 1] - zsum[at - pw - 2];
-            zcnt[at] = n + zcnt[at - 1] + zcnt[at - pw - 1] - zcnt[at - pw - 2];
-        }
-    }
-    let r = (AO_M * ppm * ARM_ART as f32).round() as usize;
-    let occlusion = |x: usize, y: usize| -> f32 {
-        let z = zpx[y * pw + x];
-        if z.is_nan() {
-            return 0.0;
-        }
-        let (x0, y0, x1, y1) = (x.saturating_sub(r), y.saturating_sub(r), (x + r + 1).min(pw), (y + r + 1).min(ph));
-        let rect =
-            |t: &[f64]| t[y1 * (pw + 1) + x1] - t[y0 * (pw + 1) + x1] - t[y1 * (pw + 1) + x0] + t[y0 * (pw + 1) + x0];
-        let mean = (rect(&zsum) / rect(&zcnt).max(1.0)) as f32;
-        ((z - mean - AO_FROM) / AO_DEPTH).clamp(0.0, 1.0)
-    };
-    let mut img = RgbaImage::new(ow, oh);
-    for (x, y, out) in img.enumerate_pixels_mut() {
-        let (mut sum, mut n) = (0.0, 0.0);
-        let shade = 1.0 - AO * occlusion(x as usize, y as usize);
-        for k in 0..SS * SS {
-            let (sx, sy) = (x * SS + k % SS, y * SS + k / SS);
-            let i = (sy * w + sx) as usize;
-            let g = glass(sx, sy);
-            // The glass tints what lies behind it (ARM_GLASS of its own shade), or stands alone over the background.
-            let l = match (lum[i] >= 0.0, g >= 0.0) {
-                (true, true) => lum[i] * shade * (1.0 - ARM_GLASS) + g * ARM_GLASS,
-                (_, true) => g,
-                _ => lum[i] * shade,
-            };
-            if l >= 0.0 {
-                sum += l;
-                n += 1.0;
-            }
-        }
-        if n > 0.0 {
-            let g = arm_green(sum / n);
-            let c = g.map(|v| (v * 255.0).round() as u8);
-            *out = Rgba([c[0], c[1], c[2], (n / (SS * SS) as f32 * 255.0).round() as u8]);
-        }
-    }
-    let points = ('A'..='I')
-        .map(|c| {
-            let name = format!("Station{c}");
-            helpers
-                .iter()
-                .find(|h| h.0 == name)
-                .map_or([0.0, 0.0], |h| menu(h.1).map(|v| (v as f64 * 10.0).round() / 10.0))
-        })
-        .collect();
-    (img, points)
 }
 
 /// The grey livery's US markings painted out (x0, y0, x1, y1): the squadron bands at the fin tips, the tail codes
@@ -1101,12 +894,12 @@ fn livery(src: &Path, skin: &[Skin]) -> Result<RgbaImage> {
         erase(&mut grey, &inside, [(cx - r) as u32, (cy - r) as u32, (cx + r) as u32, (cy + r) as u32]);
     }
     tint(&mut grey);
-    paint(&mut grey, skin)?;
+    paint(&mut grey, skin, MARKS)?;
     Ok(grey)
 }
 
 /// A triangle of the livery: its corners (our frame, before the fit), their normals and uvs (0..1, y down).
-type Skin = ([V; 3], [V; 3], [[f32; 2]; 3]);
+pub(crate) type Skin = ([V; 3], [V; 3], [[f32; 2]; 3]);
 
 /// FlightGear's grey is neutral; the Baz's air superiority greys (FS 36375 / 36320) are bluish. Each channel is
 /// scaled to the hue of 802's paint on its photos, white-balanced on its roundel (docs/aircraft-models.md §6.1).
@@ -1123,31 +916,39 @@ fn tint(img: &mut RgbaImage) {
 /// A marking of F-15C 802 (docs/aircraft-models.md §6.1): our picture (`data/f15-livery`, drawn as seen from the
 /// jet's left), its width (m), its centre on the left half (our frame before the fit: x right, y up, z aft; m) and
 /// the way the surface faces there. The right half takes it mirrored across the centre line: text reads the same
-/// way there, art is mirrored (so it faces forward on both sides).
-struct Mark {
-    png: &'static [u8],
-    width: f32,
-    at: V,
-    facing: V,
-    text: bool,
+/// way there, art is mirrored (so it faces forward on both sides). `across`: a picture on a wing stands with its top
+/// outboard instead of forward. The Ra'am's roundels go on the same way ([`crate::raam`]).
+pub(crate) struct Mark {
+    pub(crate) png: &'static [u8],
+    pub(crate) width: f32,
+    pub(crate) at: V,
+    pub(crate) facing: V,
+    pub(crate) text: bool,
+    pub(crate) across: bool,
 }
 
 macro_rules! mark {
     ($f:literal, $w:expr, $at:expr, $facing:expr, $text:expr) => {
-        Mark {
+        $crate::f15::mark!($f, $w, $at, $facing, $text, false)
+    };
+    ($f:literal, $w:expr, $at:expr, $facing:expr, $text:expr, $across:expr) => {
+        $crate::f15::Mark {
             png: include_bytes!(concat!("../data/f15-livery/", $f, ".png")),
             width: $w,
             at: $at,
             facing: $facing,
             text: $text,
+            across: $across,
         }
     };
 }
 
-const LEFT: V = [-1.0, 0.0, 0.0];
+pub(crate) use mark;
+
+pub(crate) const LEFT: V = [-1.0, 0.0, 0.0];
 const RIGHT: V = [1.0, 0.0, 0.0];
-const UP: V = [0.0, 1.0, 0.0];
-const DOWN: V = [0.0, -1.0, 0.0];
+pub(crate) const UP: V = [0.0, 1.0, 0.0];
+pub(crate) const DOWN: V = [0.0, -1.0, 0.0];
 
 /// The markings, measured on photos of 802 and its sister jets (docs/aircraft-models.md §6.1). Later ones lie over
 /// earlier ones.
@@ -1201,11 +1002,11 @@ impl Placed {
     }
 }
 
-/// The markings both sides, each projected along its facing onto the livery's triangles that face that way within
-/// [`MARK_DEPTH`]: every texel sampled 3 × 3 on its triangles (smooth edges, also across the skin's seams).
-fn paint(img: &mut RgbaImage, skin: &[Skin]) -> Result<()> {
+/// The markings `marks` both sides, each projected along its facing onto the livery's triangles that face that way
+/// within [`MARK_DEPTH`]: every texel sampled 3 × 3 on its triangles (smooth edges, also across the skin's seams).
+pub(crate) fn paint(img: &mut RgbaImage, skin: &[Skin], marks: &[Mark]) -> Result<()> {
     let mut placed = Vec::new();
-    for m in MARKS {
+    for m in marks {
         let pic = image::load_from_memory(m.png)?.to_rgba8();
         let size = (pic.width() as usize, pic.height() as usize);
         let pre: Vec<[f32; 4]> = pic
@@ -1219,7 +1020,9 @@ fn paint(img: &mut RgbaImage, skin: &[Skin]) -> Result<()> {
         for right in [false, true] {
             let flip = |v: V| if right { [-v[0], v[1], v[2]] } else { v };
             let n = flip(m.facing);
-            let (u, v) = if n[1].abs() > 0.5 {
+            let (u, v) = if n[1].abs() > 0.5 && m.across {
+                ([0.0, 0.0, 1.0], [1.0, 0.0, 0.0])
+            } else if n[1].abs() > 0.5 {
                 ([1.0, 0.0, 0.0], [0.0, 0.0, 1.0])
             } else if n[0] > 0.0 && m.text {
                 ([0.0, 0.0, -1.0], DOWN)
@@ -1428,7 +1231,10 @@ pub(crate) fn write_glb(
             if !m.texture.is_empty() {
                 pbr["baseColorTexture"] = json!({"index": tex_index[m.texture]});
             }
-            let mut v = json!({"name": format!("m{i}"), "pbrMetallicRoughness": pbr, "doubleSided": m.two_sided});
+            // The canopy's glass by the name the game knows it by (aircraft_model.gd: left out from the seat).
+            let name =
+                if m.texture.is_empty() && m.rgba == GLASS.rgba { "canopy_glass".into() } else { format!("m{i}") };
+            let mut v = json!({"name": name, "pbrMetallicRoughness": pbr, "doubleSided": m.two_sided});
             if m.rgba[3] < 255 {
                 v["alphaMode"] = json!("BLEND");
             } else if m.texture.ends_with("_clip") {
@@ -1518,7 +1324,7 @@ mod tests {
                 ([q(0.5, -0.5), q(-0.5, 0.5), q(-0.5, -0.5)], n, [[0.0, 0.0], [1.0, 1.0], [0.0, 1.0]]),
             ];
             let mut img = RgbaImage::from_pixel(64, 64, Rgba([128, 128, 128, 255]));
-            paint(&mut img, &skin).unwrap();
+            paint(&mut img, &skin, MARKS).unwrap();
             let at = |dz: f32, dy: f32| *img.get_pixel(((dz + 0.5) * 64.0) as u32, ((0.5 - dy) * 64.0) as u32);
             let (mid, ring, corner) = (at(0.0, 0.0), at(0.0, 0.26), at(0.45, 0.45));
             assert!(mid[2] > 150 && mid[0] < 60, "{x}: star {mid:?}");
@@ -1544,27 +1350,6 @@ mod tests {
             assert!(glb.starts_with(b"glTF") && glb.len() == st.bytes);
             assert!((30_000..70_000).contains(&st.triangles), "raam {raam}: {} triangles", st.triangles);
             assert!((st.scale - 1.0).abs() < 0.05, "scale {}", st.scale);
-        }
-        // The Ra'am's arming art beside it: the art's size, its nine stations inside the art.
-        let dir = out.parent().unwrap();
-        let front = image::open(dir.join(ARM_FRONT)).unwrap();
-        let pts: Value = serde_json::from_slice(&std::fs::read(dir.join(ARM_POINTS)).unwrap()).unwrap();
-        std::fs::remove_file(dir.join(ARM_FRONT)).unwrap();
-        std::fs::remove_file(dir.join(ARM_POINTS)).unwrap();
-        assert_eq!((front.width(), front.height()), (ARM_SIZE.0 * ARM_ART, ARM_SIZE.1 * ARM_ART));
-        let pts = pts["points"].as_array().unwrap();
-        assert_eq!(pts.len(), 9);
-        for p in pts {
-            let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
-            assert!((1.0..453.0).contains(&x) && (100.0..250.0).contains(&y), "station point {p}");
-        }
-        // Each station its own spot (the CFT's C / D and F / G apart).
-        for (i, a) in pts.iter().enumerate() {
-            for b in &pts[i + 1..] {
-                let d = (a[0].as_f64().unwrap() - b[0].as_f64().unwrap())
-                    .hypot(a[1].as_f64().unwrap() - b[1].as_f64().unwrap());
-                assert!(d > 4.0, "station points {a} and {b} {d:.1} px apart");
-            }
         }
     }
 }

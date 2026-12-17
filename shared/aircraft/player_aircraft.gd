@@ -92,8 +92,13 @@ static func profile(type: int) -> Dictionary:
 	}
 
 
-## The converted plane folder whose descriptor lists `type` (f42000 serves both F-4E 120 and F-4 2000 200).
+## The converted plane folder whose descriptor lists `type` (f42000 serves both F-4E 120 and F-4 2000 200); a jet whose
+## aircraft definition names its own plane folder (`plane`, an extra plane's: Modern IAF's F-15I, its
+## data/planes/f15i.json) flies that one.
 static func plane_for(type: int) -> String:
+	var own := String(Settings.airframe(type).get("plane", ""))
+	if own != "" and not AircraftModel.load_descriptor(own).is_empty():
+		return own
 	var idx := AircraftModel.index()
 	for plane in idx:
 		var e = idx[plane]

@@ -66,6 +66,28 @@ const TERRAIN: &[&str] = &[
 /// The bodies of extract, patch, hebrew and arm in this crate (their one-line calls in steps.rs do not count).
 const STEPS: &[&str] = &["crates/iaf-setup/src/bodies.rs"];
 
+/// The FlightGear F-15's conversion (iaf_tools::f15): reborn's F-15C and F-15I, and the Ra'am below.
+const F15: &[&str] = &[
+    "crates/iaf-tools/src/f15.rs",
+    "crates/iaf-tools/src/thirdparty.rs",
+    "crates/iaf-formats/src/ac3d.rs",
+    "crates/iaf-tools/data/f15-livery",
+    "Cargo.lock:image",
+];
+/// Modern IAF's Ra'am made from the FlightGear F-15 (iaf_tools::raam): its paint, pictures and descriptor
+/// (aircraft::describe_glb), our parts and points, its tail numbers.
+const RAAM: &[&str] = &[
+    "crates/iaf-tools/src/raam.rs",
+    "crates/iaf-tools/src/raam_paint.rs",
+    "crates/iaf-tools/src/raster.rs",
+    "crates/iaf-tools/src/aircraft.rs",
+    "crates/iaf-tools/src/sim_files.rs",
+    "crates/iaf-formats/src/model.rs",
+    "crates/iaf-formats/src/xfile.rs",
+    "crates/iaf-tools/data/raam",
+    "shared/extra/planes/f15i/f15i.tail.json",
+    "Cargo.lock:rayon",
+];
 /// The sim's compilers (`iaf_tools::sim`, `sim_bases`, `sim_cockpit`) and every module they reach.
 const SIM: &[&str] = &[
     "crates/iaf-tools/src/sim_coast.rs",
@@ -193,19 +215,7 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
     ("missions", &[BASE, CONVERT]),
     ("aircraft", &[BASE, CONVERT]),
     ("objects", &[BASE, CONVERT]),
-    (
-        "models",
-        &[
-            BASE,
-            &[
-                "crates/iaf-tools/src/f15.rs",
-                "crates/iaf-tools/src/thirdparty.rs",
-                "crates/iaf-formats/src/ac3d.rs",
-                "crates/iaf-tools/data/f15-livery",
-                "Cargo.lock:image",
-            ],
-        ],
-    ),
+    ("models", &[BASE, F15, RAAM]),
     ("sim-terrain", &[BASE, SIM_TERRAIN]),
     // The Epic Fury map: the theatre's module (its submodule reads its parts) and its own.
     ("sim-terrain-iran", &[BASE, SIM_TERRAIN, &["crates/iaf-tools/src/sim_terrain/iran.rs"]]),
@@ -215,6 +225,7 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
     ("sim-missions", &[BASE, SIM]),
     ("sim-scenery", &[BASE, SIM, &["crates/iaf-tools/src/sim_scenery.rs"]]),
     ("sim-fm", &[&["crates/iaf-tools/src/sim_fm0.rs"]]),
+    ("sim-models", &[BASE, F15, RAAM]),
     ("sim-textures", &[BASE, &["crates/iaf-tools/src/thirdparty.rs", "crates/iaf-tools/src/foliage.rs"]]),
 ];
 
@@ -481,6 +492,8 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
             vec![data.join("airbases"), data.join("parking.json"), data.join("circuits.json"), data.join("furniture")],
         ),
         "sim-fm" => (a.join(iaf_tools::sim_fm0::MD_DIR).join("bd.ibx"), vec![]),
+        // Its inputs are code and the data built into it (STEP_SOURCES).
+        "sim-models" => (a.join(iaf_tools::raam::DIR).join("f15i.glb"), vec![]),
         "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![data.join("airbases")]),
         // The ambientCG materials and the trees' foliage, composed last (`steps::textures_into`).
         "sim-textures" => (a.join("thirdparty/ambientcg/trees/foliage.json"), vec![]),
@@ -634,7 +647,8 @@ mod tests {
                 ],
                 "arm" => &["crates/iaf-tools/src/convert.rs", "crates/iaf-setup/src/bodies.rs"],
                 "theatre" | "airbases" => &["crates/iaf-tools/src/terrain.rs"],
-                "models" => &["crates/iaf-tools/src/f15.rs"],
+                "models" => &["crates/iaf-tools/src/f15.rs", "crates/iaf-tools/src/raam.rs"],
+                "sim-models" => &["crates/iaf-tools/src/f15.rs", "crates/iaf-tools/src/raam.rs"],
                 "launcher" => &["tools/install-launcher.sh"],
                 "sim-terrain" => &["crates/iaf-tools/src/sim_terrain.rs"],
                 "sim-terrain-iran" => {

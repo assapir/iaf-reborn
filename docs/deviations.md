@@ -541,7 +541,8 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     up the FLIR page and the laser guides the GBU-28; the original's F-15 has no pod;
   - engine: with Better physics' engine spool, the -229's own times (under 4 s idle to maximum afterburner), not the
     -220's;
-  - the Arming screen shows its own front-view art with the conformal tanks (rendered by setup) and the Ra'am's weights
+  - the Arming screen shows its own front-view art with the conformal tanks (the front view of the Ra'am setup's
+    `models` step makes for Modern IAF, `assets/converted/own/planes/f15i/arm_front.png`, f15i.md §7.1) and the Ra'am's weights
     (base 59,734 lb, max 81,000 lb);
   - the TSD calls the selected F-15 "F-15I"; the info line shows RAAM; the Jet list's F15 button reads F-15I (Hebrew
     רעם); the Reference screen's F-15 guide is guides/f15i.md;

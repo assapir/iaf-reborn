@@ -23,6 +23,9 @@ func run() -> void:
 	check(combat.sensor_nm(100) == 40.0, "AI F-16 sensor unchanged: 40 NM")
 	check(load("res://menu/tsd.gd").unit_label({"type": 110, "cls": 2, "name": ""}) == "F-15I", "TSD names it F-15I")
 	check(settings().airframe(110).get("hud", "") == "f15e", "the Real HUD is the F-15E's")
+	# Modern IAF's own F-15I plane folder (shared/extra/planes/f15i) claims no type: reborn's Ra'am keeps the F-15's.
+	var player_aircraft = load("res://shared/aircraft/player_aircraft.gd")
+	check(player_aircraft.plane_for(110) == "f15", "the Ra'am flies the converted F-15's plane folder")
 	check(
 		ClassDB.class_call_static("IafRealHud", "real_view_px_per_deg", "f15e", Rect2(-98, -60, 196, 130)) < 6.0,
 		"the Real view fits the F-15E's 28° × 21° field"

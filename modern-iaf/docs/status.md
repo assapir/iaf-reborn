@@ -3,6 +3,20 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup"; approved
+  2026-12-17;
+  [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
+  Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and
+  HUD housing, in our 69 Squadron paint (`raam_paint.rs`, a 4096 px atlas of its own, about 6.4 mm a texel, 3 mm on the fins), our F-15E
+  gear and pods, its descriptor, tail numbers and the pictures made from it (the Arming art, the front drawing, the
+  Hangar's still); `tools/f15i/raam.py` makes the gear, pods and points. The AI's F-15Is and the parked ones draw it; the
+  Hangar lists the Ra'am greyed, not flyable, until its 3D cockpit is approved.
+  FlightGear's wing is stretched to the real 13.05 m outboard of 2.2 m and its stabilators to 4.30 m; our HUD combiner
+  (`tools/f15i/hud.py`) sits on the glare shield. The roundels are the Sufa's
+  (`data/f15-livery/roundel_f16.png`, from FlightGear's F-16 livery, put on by the F-15C's painter), the boom's
+  walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
+  user on A192). Open: the stencils are blurred at 6.4 mm a texel; the camouflage edges sit a few centimetres off
+  where FlightGear's shape differs from ours.
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am
   flies TP-1538's tables with its own lift factor (the TO's 155 KCAS stall), the final α that flies its 174 kt

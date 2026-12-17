@@ -112,9 +112,10 @@ fn main() -> Result<()> {
         "airbases" => &["sim-airbases"],
         "scenery" => &["sim-scenery"],
         "textures" => &["sim-textures"],
+        "models" => &["sim-models"],
         "all" | "adopt" => &[],
         _ => bail!(
-            "usage: iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|scenery|textures|all|adopt> [assets-dir (assets)] [--redo]\n       \
+            "usage: iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|models|scenery|textures|all|adopt> [assets-dir (assets)] [--redo]\n       \
              iaf-sim terrain --box E0 N0 E1 N1 | --out <dir> [--threads N] [assets-dir]\n       \
              iaf-sim voices [--he] [--only <part>] | --say <role> <mode> <text> <out.ogg>"
         ),

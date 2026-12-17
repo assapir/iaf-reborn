@@ -1,0 +1,14 @@
+{
+  "number": "232",
+  "others": ["201", "205", "215", "217", "220", "227", "234", "241", "259", "261", "269", "271"],
+  "marks": [
+    { "foot": [-1.83, 0.63, 6.14], "normal": [-1.0, 0.0], "height": 0.42, "pitch": 0.31, "colour": [0.07, 0.07, 0.08] },
+    { "foot": [-0.31, -7.1], "height": 0.16, "pitch": 0.12, "x": [0.3, 0.8], "colour": [0.2, 0.31, 0.4] }
+  ],
+  "notes": {
+    "": "The Ra'am's tail numbers (shared/aircraft/tail_number.gd, docs/aircraft-models.md §1.6): setup copies this file beside the f15i.glb it makes (crates/iaf-tools/src/raam.rs), whose paint holds none.",
+    "number": "F-15I 232 of 69 Squadron, whose fin art the model wears (tools/f15i/trace.py; docs/f15i.md §7, Commons \"Hatzerim 240613 Raam\")",
+    "others": "the other F-15Is seen in the Commons photos of docs/f15i.md §7 and §9, in number order; the fleet's full list is open",
+    "marks": "measured on 232's left side: the fin's number in black, digits 0.42 m tall, foot 2.91 m over the ground, centred 35 % of the chord behind the fin's leading edge as on 232 (16.27 m behind the nose tip on setup's model; the photo, taken from aft of the beam, draws the fin forward of its place: crates/iaf-tools/src/raam_paint.rs ART_FIN), on the fin's outer face (quads: the fins are thin surfaces; x just outside the FlightGear fin's outer face, measured on setup's model); the nose number in dark blue (sRGB 52, 80, 102 measured on 232), 0.16 m tall, ahead of and below the roundel, centred 3.03 m behind the nose tip"
+  }
+}

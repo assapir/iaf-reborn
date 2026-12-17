@@ -328,6 +328,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     add("sim-db", "units and weapons", &[]);
     add("sim-fm", "flight data: the jets' bd.ibx and envelopes", &[]);
     add("sim-own", "sounds, voices, keys and effects art", &[]);
+    add("sim-models", "the F-15I Ra'am: the FlightGear F-15 in our paint (download, about 18 MB)", &[]);
     add("sim-airbases", "airbases: Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof", &["sim-terrain"]);
     add("sim-missions", "training missions", &["sim-airbases", "sim-db"]);
     // Optional: the sim flies without it (no GDAL, offline, or left out).
@@ -483,6 +484,7 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
         "sim-airbases" => sim_bases::airbases(&data, assets, pr, cancel)?,
         "sim-missions" => sim::missions(&data, assets, pr, cancel)?,
         "sim-fm" => sim_fm0::fm(assets, pr)?,
+        "sim-models" => return crate::steps::raam(assets, pr, cancel),
         "sim-scenery" => return scenery(&data, assets, pr, cancel),
         "sim-textures" => return crate::steps::textures_into(assets, pr, cancel),
         IRAN => {
@@ -711,6 +713,7 @@ mod tests {
             "converted/own/keys.json",
             "converted/own/iaf.ibx",
             "converted/own/resource/md/bd.ibx",
+            "converted/own/planes/f15i/f15i.glb",
             "converted/terrain/israel/scenery/manifest.json",
             "converted/terrain/iran/meta.json",
         ] {
@@ -806,7 +809,7 @@ mod tests {
         let adopted = sim_adopt(&steps, &ctx);
         assert_eq!(adopted, ["sim-terrain", "sim-db", "sim-own", "sim-airbases", "sim-missions", IRAN], "{adopted:?}");
         let stale: Vec<_> = sim_preview(&steps, &ctx).into_iter().filter(|p| !p.1).map(|p| p.0).collect();
-        assert_eq!(stale, ["sim-fm", "sim-scenery"], "only what is not current will run");
+        assert_eq!(stale, ["sim-fm", "sim-models", "sim-scenery"], "only what is not current will run");
         assert!(sim_adopt(&steps, &ctx).is_empty(), "a stamp once written is not adopted again");
         // A terrain built from other inputs (another box) is not adopted.
         std::fs::remove_file(stamp::sim_stamp_path(&dir, "sim-terrain")).unwrap();
