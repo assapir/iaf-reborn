@@ -41,7 +41,7 @@ chapters:
   - {id: debrief, title: "התחקיר", file: game/flying/debrief.typ}
 - id: missions-training
   title: "משימות ואימון"
-  intro: "ההסבה: התרגולים והציונים, המדריכה, כל שלב, וקרב האימון מול אדום 1."
+  intro: "ההסבה: התרגולים והציונים, המדריכה, כל שלב, קרב האימון מול אדום 1, והמערכה: מלחמה, יום אחר יום."
   sections:
   - {id: course, title: "ההסבה", file: game/missions-training/course.typ}
   - {id: instructor, title: "המדריכה", file: game/missions-training/instructor.typ}
@@ -54,6 +54,7 @@ chapters:
   - {id: course-air-to-air, title: "שלב 7: קרב אוויר ויירוט", file: game/missions-training/course-air-to-air.typ}
   - {id: course-threats, title: "שלב 8: איומים ולוחמה אלקטרונית", file: game/missions-training/course-threats.typ}
   - {id: training-fight, title: "קרב אימון", file: game/missions-training/training-fight.typ}
+  - {id: campaign, title: "המערכה", file: game/missions-training/campaign.typ}
 - id: bases
   title: "בסיסים"
   intro: "הקרקע שממנה המטוסים פועלים."

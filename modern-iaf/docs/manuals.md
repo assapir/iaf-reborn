@@ -31,7 +31,7 @@ are whole. The Hangar's Manuals entry opens the four manuals, the game manual in
 Chapter 6 "Weapons and avionics" is written whole in the three jet manuals (§2 "Chapter 6"), with its pictures (the
 last two, the F-16s' gun funnel with a lock and the helmet, taken 19 November 2026).
 
-The game manual is written whole (§2 "The game manual"): six chapters, 41 sections, with the screens' pictures; no
+The game manual is written whole (§2 "The game manual"): six chapters, 42 sections, with the screens' pictures; no
 outline holds a planned section.
 
 The game manual has a Hebrew edition (§2.1), written whole on 18 November 2026. The user reads it before it counts as
@@ -178,7 +178,7 @@ A display's picture is `display("<name>", [caption])`: `pictures/<cockpit>/d_<na
 pilot log, jet and base, the Missions screen with Training's phases and lessons and Scramble, the briefing, the
 Loadout screen and its rules, Settings with every option, keys and joystick, language), 3 Flying a mission (loading,
 views, the pointer, the notebook, the tower and the radio flow, the AWACS, the tanker, pause / time / leaving, the
-debrief), 4 Missions and training (the training course, the instructor, its eight phases, the training fight), 5 Air
+debrief), 4 Missions and training (the training course, the instructor, its eight phases, the training fight, the campaign), 5 Air
 bases, 6 Troubleshooting (setup faults, after an update, the crash page, slow flight, keys on a Mac). It is written from the game as built: the code, the data and the docs named in
 each section's brief.
 
@@ -521,7 +521,6 @@ Parts:
 ## 7. Open
 
 - Cross-manual links in macOS Preview: to check on the Mac.
-- The game manual has no Campaign section, though the Missions screen's Campaign card opens the Campaign screen.
 - The manuals' marks checked against the status data and the code on 2026-11-18: the F-16's CMDS O1, O2 and JMR
   switches only move (`cmds.rs` keeps their state and nothing reads it), so their status is `moves`.
 - Found while writing chapter 1, the game's and listed, not changed here: the Manuals screen names the game manual

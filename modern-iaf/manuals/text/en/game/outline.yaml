@@ -41,7 +41,7 @@ chapters:
   - {id: debrief, title: "The debrief", file: game/flying/debrief.typ}
 - id: missions-training
   title: "Missions and training"
-  intro: "The training course: its lessons and grades, the instructor, each phase, and the training fight against an aggressor."
+  intro: "The training course: its lessons and grades, the instructor, each phase, the training fight against an aggressor, and the campaign: a war flown day by day."
   sections:
   - {id: course, title: "The training course", file: game/missions-training/course.typ}
   - {id: instructor, title: "The instructor", file: game/missions-training/instructor.typ}
@@ -54,6 +54,7 @@ chapters:
   - {id: course-air-to-air, title: "Phase 7: Air-to-air", file: game/missions-training/course-air-to-air.typ}
   - {id: course-threats, title: "Phase 8: Threats and electronic warfare", file: game/missions-training/course-threats.typ}
   - {id: training-fight, title: "Training fight", file: game/missions-training/training-fight.typ}
+  - {id: campaign, title: "The campaign", file: game/missions-training/campaign.typ}
 - id: bases
   title: "Air bases"
   intro: "The ground the jets work from."

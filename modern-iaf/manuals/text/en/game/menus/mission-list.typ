@@ -12,7 +12,7 @@ Each section is a card with its number, its title and, at its foot, your progres
   (auto, 1fr),
   ([Section], [What it holds]),
   [#scr("sec_training")#idx("Training")], [The picked jet's training course: its eight phases and their lessons (@mission-list-training). The card counts the course's lessons you passed.],
-  [#scr("sec_campaign")#idx("Campaign")], [Opens the Campaign screen: the war, day by day. The card shows no progress.],
+  [#scr("sec_campaign")#idx("Campaign")], [Opens the #scr("sec_campaign") screen: a war, flown day by day (@campaign). The card shows no progress.],
   [#scr("sec_single")#idx("Single missions")], [Comes in a later version. The card is greyed and marked #scr("coming_later").],
   [#scr("sec_fly_now")#idx("Scramble")], [A quick fight against an enemy drawn at random, with the task given by the #term("AWACS") (@mission-list-scramble). The card shows no progress.],
 )
