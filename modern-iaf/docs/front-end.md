@@ -764,7 +764,7 @@ any other: Speedbrakes open (hold) and Speedbrakes close (B, Shift + B: the SPD 
 [flight-model.md](flight-model.md) §9.11; the user, 2026-11-18, "B should be the airbrake"), Wheel brakes (hold) (W: the
 wheels only, braking while the key is held), Parking brake (Shift + G; a ground start begins with it set), MASTER
 FUEL, ENG FEED and FUEL QTY SEL (Ctrl + F, Shift + E, Shift + U; [cockpit.md](cockpit.md) §5.7), DRIFT C/O and WARN
-RESET (Shift + J, Ctrl + R), HUD CONT and the left and right MFDs' CON and GAIN (Ctrl + H, Shift + 7 / 8 / 9 / 0, a
+RESET (Shift + J, Ctrl + R), HUD CONT and the left and right MFDs' CON, GAIN and SYM (Ctrl + H, Shift + 7 / 8 / 9 / 0, Shift + F10 / F12, a
 step down each press, round from the bottom to the top; [cockpit.md](cockpit.md) §5.8), Roll trim left / right
 (Alt + Left / Right, held), MANUAL PITCH override (Alt + M, held), STORES CONFIG switch (Alt + S), GPS bomb PRE / VIS
 and GPS bomb next PRE target (K, Shift + K); and later the same day the flight scene's own Ctrl + F-keys, Leave mission
@@ -968,7 +968,7 @@ How the flight reads it:
   poller's stick y (+100 at +1, 0 inside the dead zone, +50 at 0.55); a button and the hat bound by pressing them;
   the axis mapping against the 1998 game's table (with the Hotas X's defaults every role sends reborn's event at five
   positions, every bar has its event's sign and size, the lever forward is a full throttle bar); the hat through the
-  1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 227 commands listed (no drag chute), one head-look set;
+  1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 238 commands listed (no drag chute), one head-look set;
   the Hotas X's map; with `Settings.laptop_keys` on, the laptop map: the rudder on Z / X, no key on two records, no
   numpad key, Ctrl + Q, Ctrl + M and Ctrl + H named with Ctrl on macOS, a stored key wins over it; a `devices.json` from before 2026-11-14 and a settings file with reborn's
   `[keys]` entries both load into `Settings.key_bindings`. `iaf-sim own`'s unit test checks the laptop table compiles

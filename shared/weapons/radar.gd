@@ -245,6 +245,14 @@ func set_mode(m: int, now: float) -> void:
 	_sync()
 
 
+## Ours, the F-16 MFD RESET MENU's MSMD RESET (player_weapons.gd mfd_event): the canned modes, a searching radar to
+## mode `m` (IafRadar.canned).
+func canned(m: int, now: float) -> void:
+	_feed()
+	_r.canned(m, now)
+	_sync()
+
+
 ## S (event 0x2c).
 func standby() -> void:
 	_r.standby()

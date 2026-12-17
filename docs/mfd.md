@@ -957,8 +957,27 @@ inferred for the Sufa. The logic is `crates/iaf-avionics/src/f16_mfd.rs` (`Mfd::
   cannot be the SOI (SMS, TEST, DTE, FLCS, BLANK, RESET, the menu) hands it to the HUD. The cursor keys (Ctrl +
   arrows) and the TMS keys act on the SOI: the FCR's cursor and TMS ([radar.md](radar.md) §9.4), the HSD's cursor
   and TMS up, the TGP's slew and track modes; with the HUD the SOI they act as before.
-- RESET MENU (real-mfd.md "RESET MENU page"): OSB 20 `MSMD RESET` puts every master mode's formats on both MFDs back
-  to the start; OSB 19 `PROG DCLT RESET` turns both MFDs' declutter off.
+- RESET MENU (real-mfd.md "RESET MENU page"; dash-34 fig. 1-30 p. 1-65, text p. 1-63): the menu's OSB 5 opens it over
+  the primary format (the slot keeps that format); `RESET MENU` reads highlighted by OSB 5. Each entry acts, then the
+  MFD shows the format it came from again (`f16_mfd.rs` `RESET_MENU`, `Mfd::press`):
+  - OSB 20 `MSMD RESET`: both MFDs' formats in every master mode to the canned values of fig. 1-31 (left FCR, right
+    SMS, the other two slots empty), and the sensors' modes: the FCR's A-A memory CRM RWS and A-G memory GM, a
+    searching radar to the master mode's canned mode (ACM with DGFT or the A-A gun, GM in A-G, else CRM RWS; a lock,
+    STBY and OFF stay; `radar.rs` `canned`; fig. 1-31's AGR in A-G VIS is the FCR's AGR, which a visual delivery
+    turns on by itself, [radar.md](radar.md) §9.7), the TGP to A-G in the A-G master modes (`f16_mfd.rs` `msmd_canned`).
+  - OSB 19 `PROG DCLT RESET`: both MFDs' declutter off.
+  - OSBs 6 / 7 `SBC DAY RESET` / `SBC NIGHT RESET`: the display's SYM, BRT and CON levels to the DAY / NIGHT program;
+    OSB 8 `SBC DFLT RESET` to the defaults (the rockers' rests: the displays as drawn); OSBs 9 / 10 `SBC DAY SET` /
+    `SBC NIGHT SET` keep the current levels as that program (per MFD, for the flight; the programs start at the
+    defaults). SYM is the symbols' level on the real formats (`mfd.gd` `sym`), CON the display's (the CON rocker),
+    BRT the MFD BRT rockers' one level for both displays (`Settings.mfd_brightness`, the saved setting the F-35I's
+    displays share); the levels live in the 3D cockpit (`cockpit3d.gd` `sbc`), as the rockers. Each format keeps
+    its own SYM, CON and GAIN ("remembered independently for each video format", fig. 1-26): the MFD's primary
+    format brings its levels back when it is shown again (`cockpit3d.gd` `_format_levels`).
+  - OSBs 17 / 16, the triangles about `03 STPT`: the next / previous steerpoint (the route, then the markpoints, as
+    the DED's STPT page); the page stays.
+  - Not built: the TGP's canned A-A mode (fig. 1-31), as the sim's pod has STBY and A-G only. The bottom row works as
+    on every format.
 
 **The keys** (`modern-iaf/data/keys.json` records 147–151; the Keys screen's Sensors and Weapons groups):
 

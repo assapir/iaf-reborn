@@ -800,6 +800,15 @@ func mfd_event(ev: int, arg = null) -> void:
 			tgp_stby = not tgp_stby  # ours, the modern MFDs: the TGP's OSB 1, STBY / A-G
 		-5:
 			tgp_tms(1)  # ours, the modern MFDs: the TGP's CZ, the cursor's slews zeroed: back on the SPI
+		-6:
+			# Ours, the modern MFDs: the RESET MENU's MSMD RESET, the sensors' canned modes (IafF16Mfd.msmd_canned).
+			var k: PackedInt32Array = ClassDB.class_call_static(
+				"IafF16Mfd", "msmd_canned", master, stores.current_type(), override == 1
+			)
+			if not radar.real.is_empty():
+				radar.canned(k[0], now)
+			if k[1] == 1:
+				tgp_stby = false
 		-1:
 			gps_mode_key()  # ours: the F-16 SMS / WPN format's PRE / VIS OSB (key K; cockpit/f16_mfd.gd)
 		-2:

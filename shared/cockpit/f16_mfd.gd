@@ -100,10 +100,11 @@ func _init(mfd: Control) -> void:
 
 
 ## The colour of a role: the colour ink on the Sufa, the green on the Barak.
+## Ours, Modern IAF's F-16s: times the MFD's SYM level (mfd.gd sym, the SYM rocker's keys).
 func c(role: String) -> Color:
 	var col: Color = ROLES[role] if m.real_look == "colour" else MONO
 	used[col] = true
-	return col
+	return Color(col.r * m.sym, col.g * m.sym, col.b * m.sym, col.a)
 
 
 # --- the frame ------------------------------------------------------------------------------------------------------
@@ -121,23 +122,30 @@ static func osb_at(n: int) -> Vector2:
 
 
 ## A mnemonic by OSB n (centred on the top and bottom rows, against the edge at the sides); `hl` the highlight, an
-## inverse box. Decluttered: only the bottom row.
+## inverse box. A line break stacks two lines (the RESET MENU's, dash-34 fig. 1-30): down from the top row, about the
+## OSB at the sides. Decluttered: only the bottom row.
 func label(n: int, t: String, hl := false, col_role := "text") -> void:
 	if t == "" or (m.real.declutter() and (n < 11 or n > 15)):
 		return
 	var a := osb_at(n)
-	var w := text_width(t, SIZE)
-	var x := a.x - w / 2.0
-	if n >= 6 and n <= 10:
-		x = a.x - w
-	elif n >= 16:
-		x = a.x
+	var lines := t.split("\n")
+	var lh := SIZE * 1.1
+	var y0 := a.y if n <= 5 or n >= 11 and n <= 15 else a.y - lh * (lines.size() - 1) / 2.0
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, text_width(l, SIZE))
 	var col := c(col_role)
 	if hl:
-		fill(Rect2(x - 1.0, a.y - SIZE * 0.82, w + 2.0, SIZE * 1.05), col)
-		text(Vector2(x, a.y), t, SIZE, Color.BLACK)
-	else:
-		text(Vector2(x, a.y), t, SIZE, col)
+		var x := a.x - w / 2.0 if n <= 5 or n >= 11 and n <= 15 else (a.x - w if n <= 10 else a.x)
+		fill(Rect2(x - 1.0, y0 - SIZE * 0.82, w + 2.0, SIZE * 1.05 + lh * (lines.size() - 1)), col)
+	for i in lines.size():
+		var lw := text_width(lines[i], SIZE)
+		var x := a.x - lw / 2.0
+		if n >= 6 and n <= 10:
+			x = a.x - lw
+		elif n >= 16:
+			x = a.x
+		text(Vector2(x, y0 + lh * i), lines[i], SIZE, Color.BLACK if hl else col)
 
 
 ## A line of text centred on x.
@@ -145,16 +153,18 @@ func centred(x: float, y: float, t: String, col: Color, size := SIZE) -> void:
 	text(Vector2(x - text_width(t, size) / 2.0, y), t, size, col)
 
 
-## The up / down triangles by OSBs 20 / 19 with a value between them (the range scale, the zoom; dash-34 p. 1-76).
-func stepper(value: String) -> void:
+## The two triangles by OSBs `top` and `top` - 1 with a value between them (dash-34 p. 1-76): by OSBs 20 / 19 ▽ over
+## △ (the range scale, the zoom), by OSBs 17 / 16 on the RESET MENU △ over ▽ (`up_first`, the STPT step, fig. 1-30).
+func stepper(value: String, top := 20, up_first := false) -> void:
 	if m.real.declutter():
 		return
 	var col := c("text")
+	var y0 := osb_at(top).y - 2.0
 	for k in 2:
-		var y := 24.0 if k == 0 else 44.0
-		var d := -1.0 if k == 0 else 1.0
+		var y := y0 + 20.0 * k
+		var d := (1.0 if k == 0 else -1.0) if up_first else (-1.0 if k == 0 else 1.0)
 		poly(PackedVector2Array([Vector2(3, y + 2 * d), Vector2(9, y + 2 * d), Vector2(6, y - 2 * d)]), col, LINE, true)
-	text(Vector2(3, 36), value, SIZE, col)
+	text(Vector2(3 if not up_first else 2, y0 + 12.0), value, SIZE, col)
 
 
 ## The bottom row (fig. 1-43): OSB 15 SWAP, 14..12 the three formats (the primary inverse), OSB 11 DCLT (S-J on the
@@ -228,7 +238,8 @@ func format_menu(current: String) -> void:
 		# Ours: FLIR with a navigation pod, TFR with the LANTIRN's (nav_pod.gd).
 		if e[1] == "FLIR" and cockpit.nav.is_empty() or e[1] == "TFR" and int(cockpit.nav.get("kind", 0)) != 2:
 			continue
-		label(int(e[0]), String(e[1]), e[1] == current)
+		# RESET reads RESET MENU on two lines (fig. 1-29).
+		label(int(e[0]), "RESET\nMENU" if e[1] == "RESET" else String(e[1]), e[1] == current)
 
 
 # --- FCR ------------------------------------------------------------------------------------------------------------
@@ -1306,11 +1317,18 @@ func _bit() -> String:
 	return ClassDB.class_call_static("IafF16Mfd", "flcs_bit", bit_t, _clock(), fault)
 
 
-## RESET MENU (dash-34 fig. 1-30, p. 1-63; real-mfd.md "RESET MENU page"): MSMD RESET (every master mode's formats
-## back to the start, both MFDs) on OSB 20, PROG DCLT RESET (both MFDs' declutter off) on OSB 19.
+## RESET MENU (dash-34 fig. 1-30, p. 1-65; text p. 1-63; real-mfd.md "RESET MENU page"): RESET MENU highlighted by
+## OSB 5; MSMD RESET, PROG DCLT RESET by OSBs 20, 19; SBC DAY / NIGHT / DFLT RESET, SBC DAY / NIGHT SET by OSBs 6..10
+## (IafF16Mfd.reset_menu); the steerpoint's number between its triangles by OSBs 17 (up) and 16 (down). What each does:
+## _reset_press.
 func reset_menu() -> void:
-	label(20, "MSMD RESET")
-	label(19, "PROG DCLT RESET")
+	label(5, "RESET\nMENU", true)
+	for e in ClassDB.class_call_static("IafF16Mfd", "reset_menu"):
+		label(int(e[0]), String(e[1]))
+	var all: Array = cockpit.steer_route()
+	var i: int = cockpit.steer_index()
+	var num := int(all[i].get("number", i + 1)) if i >= 0 and i < all.size() else 0
+	stepper("%02d STPT" % num, 17, true)
 
 
 # --- TEST -----------------------------------------------------------------------------------------------------------
@@ -1351,6 +1369,8 @@ func press(id: int) -> void:
 			_swap()
 		"own":
 			_own(String(m.real.shown()), int(r.osb))
+		"msmd", "prog_dclt", "sbc", "sbc_set":
+			_reset_press(r)
 
 
 func _page_of(f: String) -> int:
@@ -1429,15 +1449,8 @@ func _own(f: String, osb: int) -> void:
 			if osb == 3 and float(cockpit.state.get("agl_ft", 0.0)) < 10.0 and _bit() != "RUN":  # on the ground
 				bit_t = _clock()
 		"RESET":
-			if osb in [20, 19]:
-				for n in cockpit.mfds:
-					if n.real == null:
-						continue
-					if osb == 20:
-						n.real.reset_modes()
-						n.real_fmt.show_format(String(n.real.shown()))
-					else:
-						n.real.clear_declutter()
+			if osb in [16, 17] and not cockpit.steer_route().is_empty():  # the STPT step: the next / previous steerpoint
+				cockpit.steer_to(posmod(cockpit.steer_index() + (1 if osb == 17 else -1), cockpit.steer_route().size()))
 		"SMS":
 			_own_sms(osb)
 		"FLIR", "TFR":
@@ -1464,6 +1477,33 @@ func _own(f: String, osb: int) -> void:
 						m._mfd_event(TGP_CZ_EVENT)
 
 
+## The RESET MENU's entries (IafF16Mfd.press; dash-34 p. 1-63), then back on the format it was opened from: MSMD
+## RESET the canned formats on both MFDs (fig. 1-31) and the sensors' canned modes (player_weapons.gd mfd_event);
+## PROG DCLT RESET both MFDs' declutter off; SBC DAY / NIGHT / DFLT RESET the display's SYM, BRT and CON levels to the
+## program or the defaults, SBC DAY / NIGHT SET the current ones kept as the program (cockpit.on_sbc: the 3D cockpit's
+## rockers).
+func _reset_press(r: Dictionary) -> void:
+	match String(r.kind):
+		"msmd":
+			for n in cockpit.mfds:
+				if n.real != null and n != m:
+					n.real.reset_modes()
+					n.real_fmt.show_format(String(n.real.shown()))
+			m.real.reset_modes()
+			m._mfd_event(MSMD_EVENT)
+		"prog_dclt":
+			for n in cockpit.mfds:
+				if n.real != null:
+					n.real.clear_declutter()
+		"sbc":
+			if cockpit.on_sbc.is_valid():
+				cockpit.on_sbc.call(m.index, Array(r.levels))
+		"sbc_set":
+			if cockpit.on_sbc.is_valid():
+				m.real.sbc_set(bool(r.night), PackedFloat64Array(cockpit.on_sbc.call(m.index, [])))
+	show_format(String(m.real.shown()))
+
+
 ## Ours: the GPS bomb's PRE / VIS (key K; player_weapons.gd mfd_event).
 const GPS_MODE_EVENT := -1
 ## Ours: the SMS's S-J (player_weapons.gd mfd_event, sel_jett).
@@ -1475,6 +1515,8 @@ const PROFILE_EVENT := -3
 const NAV_EVENT := -40
 const FLIR_OSBS := {1: "stby", 6: "polarity", 20: "gain_up", 19: "gain_down", 18: "level_up", 17: "level_down"}
 const TFR_OSBS := {1: "mode", 2: "scp", 3: "ride"}
+## Ours, the modern MFDs: the RESET MENU's MSMD RESET, the sensors' canned modes (player_weapons.gd mfd_event).
+const MSMD_EVENT := -6
 ## Ours, the modern MFDs: the TGP's STBY / A-G (OSB 1) and CZ (OSB 7) (player_weapons.gd mfd_event).
 const TGP_STBY_EVENT := -4
 const TGP_CZ_EVENT := -5

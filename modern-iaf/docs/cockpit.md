@@ -995,7 +995,7 @@ commands), `crates/iaf-flight/tests/sixdof.rs` (`the_parking_brake_holds_the_jet
 
 ### 5.8 DRIFT C/O and the display knobs (2026-11-18)
 
-The ICP's DRIFT C/O switch, its CONT wheel and the two MFDs' CON and GAIN rockers of the F-16s' 3D cockpit work.
+The ICP's DRIFT C/O switch, its CONT wheel and the two MFDs' CON, GAIN and SYM rockers of the F-16s' 3D cockpit work.
 
 | Control (node) | Key | What it does |
 | --- | --- | --- |
@@ -1003,10 +1003,11 @@ The ICP's DRIFT C/O switch, its CONT wheel and the two MFDs' CON and GAIN rocker
 | CONT wheel (`cont`) | Ctrl + H (a step down, round from the bottom to the top) | Turned down, the glow round the HUD's symbols rises toward the symbols' own level (0.22 to 0.6 of it): the symbols' edges wash out. Full (its rest) the HUD as before. On the real jet the wheel sets the contrast of the HUD's infrared picture[^fm-icp], which the sim does not draw: this is a stand-in on the symbols (status: partly). |
 | CON rockers (`MFD1_MFDButtonCon` left, `MFD2_MFDButtonCon` right) | Shift + 7 (left), Shift + 8 (right) | That display's contrast on the 3D cockpit's screen (the full-MFD view shows the page as drawn): full at rest; turned down, the display's black lifts toward grey (up to a quarter of white added under the page, at the display's brightness; inferred), the other display unchanged. |
 | GAIN rockers (`MFD1_MFDButtonGain` left, `MFD2_MFDButtonGain` right) | Shift + 9 (left), Shift + 0 (right) | That display's sensor picture: the radar's ground map (the FCR's A-G picture) and the pod's or the weapon's video, at the rocker's position over its rest (FlightGear's range 1 to 2.5, rest 1.5: the picture as before; inferred), the other display unchanged. |
+| SYM rockers (no node: the model has none; the real MFD's is at the top right, dash-34 fig. 1-26) | Shift + F10 (left), Shift + F12 (right) | That display's symbols (the real formats' lines and legends) at the rocker's level: full at rest, a step a quarter down; the sensor pictures under them unchanged. The MFD RESET MENU's SBC entries keep and give back SYM with BRT and CON ([../../docs/mfd.md](../../docs/mfd.md) §9). |
 
 A click moves the 3D control; the DRIFT C/O switch sends command 252 (p1 6, p2 the position), and its key the same
 (p2 -1 flips NORM and DRIFT C/O, 0 WARN RESET). The knobs' keys send command 271 (p1 0 CONT, 1 / 2 the left / right
-CON, 3 / 4 the left / right GAIN; p2 0 a step down, round from the bottom to the top, 1 / -1 a step up / down;
+CON, 3 / 4 the left / right GAIN, 5 / 6 the left / right SYM; p2 0 a step down, round from the bottom to the top, 1 / -1 a step up / down;
 `terrain_view.gd`), which steps the knob in the cockpit's one store of positions (`cockpit3d.gd` `DISPLAY_KNOBS`,
 `step_knob`). The marker and the FUEL cue are the Real HUD's (`crates/iaf-avionics` `real_hud` `Panel::drift_co`,
 `RealHud::warn_reset`; the voice in `flight_sounds.gd` `warn_reset`). The original game's optional 3D F-16 cockpit moves

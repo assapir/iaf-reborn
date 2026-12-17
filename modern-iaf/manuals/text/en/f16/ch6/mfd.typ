@@ -26,7 +26,7 @@ At power-up the left MFD holds #term("FCR"), TGP and TEST, and the right one HSD
   [#osb(9)], [TEST], [The fault list.],
   [#osb(10)], [#term("FLCS")], [The flight control system's four branches.],
   [#osb(1)], [BLANK], [Nothing but the bottom row.],
-  [#osb(5)], [RESET], [The reset menu.],
+  [#osb(5)], [RESET MENU], [The reset menu, below.],
 )
 
 === The sensor of interest
@@ -59,10 +59,15 @@ With the HSD the SOI the cursor control's keys (@hotas) move a cross over it, an
 - *TEST* lists the faults, or NO FAULTS.
 - *DTE:* #osb(3), LOAD, loads the data cartridge #then[LOAD IN PROG for 3 s, then LOAD COMPLETE.] The data is loaded at the start of a flight in any case.
 - *FLCS* shows each of the four branches as OK, DEGR or FAIL. On the ground #osb(3), BIT, runs the built-in test #then[BIT RUN for 45 s, then BIT PASS or BIT FAIL.]
-- *RESET:* #osb(6), MSMD RESET, puts every master mode's formats back to the start. #osb(7), DCLT RESET, shows the hidden legends on both MFDs again.
+- *RESET MENU:* each choice acts, then the MFD shows its format again.
+  - #osb(20), MSMD RESET: both MFDs to the standard formats in every master mode: FCR on the left, SMS on the right, the other buttons empty. The radar goes to RWS (ACM in dogfight or with the A-A gun, GM in air-to-ground), the targeting pod to A-G in air-to-ground.
+  - #osb(19), PROG DCLT RESET: shows the hidden legends on both MFDs again.
+  - #osb(9), #osb(10), SBC DAY SET, SBC NIGHT SET: keep the display's SYM, BRT and CON settings as the day or night set; each format keeps its own SYM, CON and GAIN. #osb(6), #osb(7), SBC DAY RESET, SBC NIGHT RESET: bring that set back. #osb(8), SBC DFLT RESET: the standard settings.
+  - #osb(17), #osb(16): the next or previous steerpoint.
 
 #in-sim[
-  - The layouts of the HSD's control page, DTE, FLCS and the reset menu are inferred.
+  - The layouts of the HSD's control page, DTE and FLCS are inferred.
+  - The BRT setting is one for both MFDs. The model has no SYM rocker: its keys are #key("Left MFD SYM (symbology): next step") (left) and #key("Right MFD SYM (symbology): next step") (right).
   - #row("MFD1_MFDButtonGain"), #row("MFD1_MFDButtonBrightness") and #row("MFD1_MFDButtonCon") and the right MFD's three are described in their figures' tables.
   - #term("Not modelled"): the FLIR, TFR, HAD and RCCE formats; the menu does not offer them.
   - No picture of the format menu and of the SMS pages is in this edition.

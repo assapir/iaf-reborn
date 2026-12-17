@@ -181,7 +181,7 @@ pub fn real_osb(id: i32) -> i32 {
 }
 
 /// What an OSB press asks for.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Press {
     None,
     /// Show this format (its page).
@@ -192,8 +192,52 @@ pub enum Press {
     Swap,
     /// DCLT: the edge labels toggled (`Mfd::declutter`).
     Declutter,
-    /// One of the shown format's own OSBs (its real number).
+    /// One of the shown format's own OSBs (its real number); on the RESET MENU the STPT step (OSB 17 up, 16 down).
     Own(i32),
+    /// The RESET MENU's entries (`RESET_MENU`); each closes the page, back on the format it was opened from.
+    /// MSMD RESET (OSB 20): both MFDs' formats and the sensors' modes to the canned values (`reset_modes`,
+    /// `msmd_canned`).
+    Msmd,
+    /// PROG DCLT RESET (OSB 19): the declutter off.
+    ProgDclt,
+    /// SBC DAY / NIGHT / DFLT RESET (OSBs 6, 7, 8): the display's levels to these [SYM, BRT, CON].
+    Sbc([f64; 3]),
+    /// SBC DAY / NIGHT SET (OSBs 9, 10; true NIGHT): the display's current levels kept as the program
+    /// (`Mfd::sbc_set`).
+    SbcSet(bool),
+}
+
+/// The RESET MENU (dash-34 fig. 1-30, p. 1-65; text p. 1-63): its mnemonics, two lines each, by OSB. The format
+/// menu's OSB 5 opens it; OSBs 17 / 16 step the steerpoint (the `03 STPT` with its triangles); OSB 5 reads RESET
+/// MENU, highlighted.
+pub const RESET_MENU: [(i32, &str); 7] = [
+    (20, "MSMD\nRESET"),
+    (19, "PROG DCLT\nRESET"),
+    (6, "SBC DAY\nRESET"),
+    (7, "SBC NIGHT\nRESET"),
+    (8, "SBC DFLT\nRESET"),
+    (9, "SBC DAY\nSET"),
+    (10, "SBC NIGHT\nSET"),
+];
+
+/// The display levels SBC DFLT RESET gives, [SYM, BRT, CON] (the "default values", p. 1-60): the rockers' rests,
+/// the displays as drawn (the source gives no numbers).
+pub const SBC_DFLT: [f64; 3] = [1.0; 3];
+
+/// MSMD RESET's canned sensor modes (dash-34 fig. 1-31) for the master mode (`group`'s arguments) and the DGFT
+/// switch: the FCR's mode as the game's radar mode number (ACM 6 in DGFT and the A-A gun, GM 8 in A-G, else CRM RWS
+/// 4; A-G's AGR in VIS comes with the visual delivery, docs/radar.md §9.7) and the TGP's A-G (true in the A-G master
+/// modes; the A-A modes' canned A-A is a mode the sim's pod lacks, so it stays).
+pub fn msmd_canned(master: i32, store_type: i64, dgft: bool) -> (i32, bool) {
+    let ag = group(master, store_type) == AG && !dgft;
+    let fcr = if dgft || master == 3 {
+        6
+    } else if ag {
+        8
+    } else {
+        4
+    };
+    (fcr, ag)
 }
 
 /// One MFD: its three formats (OSBs 14, 13, 12; an empty slot shows no mnemonic), the primary one shown, the format
@@ -211,6 +255,16 @@ pub struct Mfd {
     sets: [([Option<Format>; 3], usize); 3],
     side: usize,
     pub hsd: Hsd,
+    /// The RESET MENU shown over the primary format (`shown` reads RESET), the format menu's OSB 5.
+    pub reset: bool,
+    /// The SBC programs, [SYM, BRT, CON]: DAY and NIGHT (SBC DAY / NIGHT SET); the defaults until set.
+    pub sbc: [[f64; 3]; 2],
+}
+
+/// MSMD RESET's canned formats (dash-34 fig. 1-31), the same in every master mode: the left MFD FCR, the right SMS,
+/// the other two slots BLK (empty).
+fn canned_slots(side: usize) -> [Option<Format>; 3] {
+    [Some(if side == 0 { Format::Fcr } else { Format::Sms }), None, None]
 }
 
 /// The formats at the start (inferred: the game's default pages first, radar on the left and the TSD on the right,
@@ -243,6 +297,8 @@ impl Mfd {
             sets: [(slots, 0); 3],
             side,
             hsd: Hsd::default(),
+            reset: false,
+            sbc: [SBC_DFLT; 2],
         }
     }
 
@@ -264,14 +320,22 @@ impl Mfd {
         (self.slots, self.primary) = self.sets[g];
         self.group = g;
         self.menu = false;
+        self.reset = false;
         true
     }
 
-    /// The RESET MENU's MSMD RESET (OSB 20, dash-34 fig. 1-30): every master mode's formats back to the start.
+    /// The RESET MENU's MSMD RESET (OSB 20, dash-34 p. 1-63): every master mode's formats to the canned values
+    /// (fig. 1-31), the primary the first.
     pub fn reset_modes(&mut self) {
-        self.sets = start_sets(self.side);
+        self.sets = [(canned_slots(self.side), 0); 3];
         (self.slots, self.primary) = self.sets[self.group];
         self.menu = false;
+        self.reset = false;
+    }
+
+    /// SBC DAY / NIGHT SET (`night`): the display's current levels [SYM, BRT, CON] kept as that program.
+    pub fn sbc_set(&mut self, night: bool, levels: [f64; 3]) {
+        self.sbc[usize::from(night)] = levels;
     }
 
     /// DMS left (the left MFD) / right (the right MFD): the next format of the three becomes the primary, skipping
@@ -282,6 +346,7 @@ impl Mfd {
             if self.slots[i].is_some() {
                 self.primary = i;
                 self.menu = false;
+                self.reset = false;
                 return self.slots[i];
             }
         }
@@ -295,16 +360,20 @@ impl Mfd {
         std::mem::swap(&mut self.hsd, &mut o.hsd);
         self.menu = false;
         o.menu = false;
+        self.reset = false;
+        o.reset = false;
     }
 
+    /// The format shown: RESET while the RESET MENU is up, else the primary.
     pub fn shown(&self) -> Option<Format> {
-        self.slots[self.primary]
+        if self.reset { Some(Format::Reset) } else { self.slots[self.primary] }
     }
 
     /// Follows the page the MFD shows (set by the pilot, a weapon or the M key): the menu opens or closes; a format
     /// becomes the primary, from its slot or in place of the primary's.
     pub fn follow(&mut self, p: i32) {
         self.menu = p == page::MENU;
+        self.reset &= p == page::OWN;
         let Some(f) = Format::of_page(p) else {
             return;
         };
@@ -317,8 +386,30 @@ impl Mfd {
     /// An OSB press (its real number). The bottom row on every format (fig. 1-43): OSB 15 SWAP, OSBs 14..12 the three
     /// formats (the primary's opens or closes the menu; an empty one becomes the primary with the menu open), OSB 11
     /// DCLT (`S-J` on the SMS: the format's own, the selective jettison with Weapon data Real). On the menu a format's OSB puts it in the primary slot (out of another slot
-    /// holding it).
+    /// holding it); RESET (OSB 5) opens the RESET MENU over the primary instead. On the RESET MENU an entry's OSB
+    /// acts and closes it (`RESET_MENU`; "the MFD returns to the format from which the RESET MENU was accessed",
+    /// p. 1-63).
     pub fn press(&mut self, osb: i32) -> Press {
+        if (12..=15).contains(&osb) {
+            self.reset = false;
+        }
+        if self.reset && osb != 11 {
+            let act = match osb {
+                16 | 17 => return Press::Own(osb),
+                20 => Press::Msmd,
+                19 => Press::ProgDclt,
+                6 => Press::Sbc(self.sbc[0]),
+                7 => Press::Sbc(self.sbc[1]),
+                8 => Press::Sbc(SBC_DFLT),
+                9 | 10 => Press::SbcSet(osb == 10),
+                _ => return Press::None,
+            };
+            self.reset = false;
+            if act == Press::ProgDclt {
+                self.declutter = false;
+            }
+            return act;
+        }
         match osb {
             15 => return Press::Swap,
             12..=14 => {
@@ -345,6 +436,11 @@ impl Mfd {
         let Some(f) = menu(self.modern).into_iter().find(|f| f.menu_osb() == osb) else {
             return Press::None;
         };
+        if f == Format::Reset {
+            self.menu = false;
+            self.reset = true;
+            return Press::Format(f);
+        }
         if let Some(j) = self.slots.iter().position(|&s| s == Some(f)) {
             self.slots[j] = self.slots[self.primary];
         }
@@ -700,10 +796,53 @@ mod tests {
         assert!(m.set_group(AG));
         assert_eq!(m.shown(), Some(Format::Wpn));
         m.reset_modes();
-        assert_eq!((m.primary, m.shown()), (1, Some(Format::Sms)));
+        assert_eq!((m.slots, m.primary), ([Some(Format::Sms), None, None], 0), "fig. 1-31: SMS, BLK, BLK");
+        assert!(m.set_group(NAV));
+        assert_eq!(m.shown(), Some(Format::Sms), "in every master mode");
         let mut old = Mfd::new(0);
         assert!(!old.set_group(AG), "the 1998 game's MFDs hold one set");
         assert_eq!((group(0, 0), group(4, 570), group(4, 590), group(1, 500), group(3, 565)), (NAV, AA, AG, AG, AA));
+    }
+
+    #[test]
+    fn the_reset_menu_acts_and_returns_to_its_format() {
+        let mut m = Mfd::modern(0);
+        m.press(13);
+        m.press(13);
+        assert!(m.menu);
+        assert_eq!(m.press(5), Press::Format(Format::Reset), "the menu's OSB 5 opens the RESET MENU");
+        assert_eq!((m.shown(), m.menu, m.slots[1]), (Some(Format::Reset), false, Some(Format::Tgp)), "TGP kept");
+        assert_eq!(m.press(17), Press::Own(17), "the STPT step keeps the page");
+        assert_eq!((m.press(5), m.press(18)), (Press::None, Press::None));
+        assert!(m.reset);
+        m.declutter = true;
+        assert_eq!(m.press(19), Press::ProgDclt);
+        assert_eq!((m.shown(), m.declutter), (Some(Format::Tgp), false), "back on TGP, declutter off");
+        m.reset = true;
+        assert_eq!(m.press(8), Press::Sbc(SBC_DFLT));
+        m.reset = true;
+        assert_eq!(m.press(10), Press::SbcSet(true));
+        m.sbc_set(true, [0.5, 0.3, 0.75]);
+        m.reset = true;
+        assert_eq!(m.press(7), Press::Sbc([0.5, 0.3, 0.75]), "NIGHT RESET: the NIGHT program");
+        m.reset = true;
+        assert_eq!(m.press(6), Press::Sbc(SBC_DFLT), "DAY not set: the defaults");
+        m.reset = true;
+        assert_eq!(m.press(20), Press::Msmd);
+        assert_eq!(m.shown(), Some(Format::Tgp));
+        m.reset = true;
+        assert_eq!(m.press(14), Press::Format(Format::Fcr), "the bottom row closes it");
+        assert!(!m.reset);
+        m.reset = true;
+        m.follow(page::OWN);
+        assert!(m.reset, "its own page keeps it");
+        m.follow(page::RADAR);
+        assert!(!m.reset, "a page set by a system closes it");
+        assert_eq!(RESET_MENU.map(|e| e.0), [20, 19, 6, 7, 8, 9, 10]);
+        assert_eq!(msmd_canned(0, 0, false), (4, false), "NAV: RWS");
+        assert_eq!(msmd_canned(4, 570, true), (6, false), "DGFT: ACM");
+        assert_eq!(msmd_canned(3, 565, false), (6, false), "A-A gun: ACM");
+        assert_eq!(msmd_canned(1, 500, false), (8, true), "A-G: GM, the TGP A-G");
     }
 
     #[test]

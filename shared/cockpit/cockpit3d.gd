@@ -486,7 +486,8 @@ const CONSOLE_SHEETS := ["_console", "throttle", "rear-left", "temp.zKnob"]
 const HUD_BRT := "f16/avionics/hud-brt"
 ## Ours, Modern IAF's F-16s: the display knobs in command 271's p1 order, each [min, max, rest, the key's step]: the
 ## ICP's CONT wheel (hud.gd contrast), the left and right MFDs' CON rockers (a lifted black, MFD_CON_FLOOR) and GAIN
-## rockers (the sensor picture's gain, mfd.gd gain; FlightGear's range, its rest 1.5 the picture as before). CON's
+## rockers (the sensor picture's gain, mfd.gd gain; FlightGear's range, its rest 1.5 the picture as before), and their
+## SYM rockers (the symbols' level, mfd.gd sym; the model has no SYM rocker: keys only, CON's range and steps). CON's
 ## range is the table's (f16_controls.json): full contrast at rest, the rocker turns it down (inferred).
 const DISPLAY_KNOBS := {
 	"f16/avionics/hud-cont": [0.0, 1.0, 1.0, 0.25],
@@ -494,9 +495,13 @@ const DISPLAY_KNOBS := {
 	"f16/avionics/mfd-r-con": [0.0, 1.0, 1.0, 0.25],
 	"f16/avionics/mfd-l-gain": [1.0, 2.5, 1.5, 0.25],
 	"f16/avionics/mfd-r-gain": [1.0, 2.5, 1.5, 0.25],
+	"f16/avionics/mfd-l-sym": [0.0, 1.0, 1.0, 0.25],
+	"f16/avionics/mfd-r-sym": [0.0, 1.0, 1.0, 0.25],
 }
 ## The black an MFD shows with its CON rocker fully down (the emission added under the page; inferred).
 const MFD_CON_FLOOR := 0.25
+var _levels := {}  # side + format -> {the CON, GAIN, SYM props: their values} (_format_levels)
+var _levels_of := [null, null]  # each MFD's format whose levels the knobs hold (null: none yet; "": an empty slot)
 var _rest := {}  # a control's property -> its rest (<model>.json controls' "modelled")
 var _console_mats := {}  # the lit materials of the consoles (CONSOLE_SHEETS)
 var _gains := Vector4(-1, -1, -1, -1)  # the dimmers shown: flood panel, flood consoles, primary panel, consoles
@@ -692,6 +697,8 @@ func _lighting() -> void:
 			var side: String = "lr"[e[0].index]
 			m.emission = Color.WHITE * (MFD_CON_FLOOR * (1.0 - _knob("f16/avionics/mfd-%s-con" % side)))
 			e[0].gain = _knob("f16/avionics/mfd-%s-gain" % side) / 1.5
+			_format_levels(e[0], side)
+			e[0].sym = _knob("f16/avionics/mfd-%s-sym" % side)
 	var green := nvis_lit()
 	if cockpit.night:
 		c = (NVIS_FLOOD if green else FLOOD) * FLOOD_ENERGY
@@ -750,6 +757,46 @@ func step_knob(i: int, way: int) -> void:
 	if way == 0 and v < k[0] - 0.001:
 		v = k[1]
 	switches[p] = clampf(v, k[0], k[1])
+
+
+## Each MFD's levels per format (dash-34 fig. 1-26: the rockers' values "remembered independently for each video
+## format"): when MFD `mfd`'s primary format changes, its CON, GAIN and SYM are kept for the old one and the new one's
+## come back (its rests the first time). The menu and the RESET MENU show over the primary and keep its levels.
+func _format_levels(mfd: Node, side: String) -> void:
+	if mfd.real == null:
+		return
+	var st: Dictionary = mfd.real.state()
+	var f := String(st.slots[st.primary])
+	var i: int = mfd.index
+	if f == _levels_of[i]:
+		return
+	var props := ["con", "gain", "sym"].map(func(k): return "f16/avionics/mfd-%s-%s" % [side, k])
+	if _levels_of[i] != null:
+		var kept := {}
+		for p in props:
+			kept[p] = _knob(p)
+		_levels[side + _levels_of[i]] = kept
+	var got: Dictionary = _levels.get(side + f, {})
+	for p in props:
+		switches[p] = got.get(p, _rest[p])
+	_levels_of[i] = f
+
+
+## The MFD RESET MENU's SBC entries (cockpit.on_sbc; f16_mfd.gd _reset_press): MFD i's (0 left, 1 right) display
+## levels [SYM, BRT, CON] set to `levels` (empty: left as they are), returned. BRT is the MFD BRT rockers' one level
+## for both displays (Settings.mfd_brightness, kept in the settings file as command 216 keeps it).
+func sbc(i: int, levels: Array) -> Array:
+	if not _rest.has(HUD_BRT) or i < 0 or i > 1:
+		return []
+	var side: String = "lr"[i]
+	if levels.size() == 3:
+		switches["f16/avionics/mfd-%s-sym" % side] = clampf(levels[0], 0.0, 1.0)
+		switches["f16/avionics/mfd-%s-con" % side] = clampf(levels[2], 0.0, 1.0)
+		var b := clampf(levels[1], 0.1, 1.0)
+		if b != Settings.mfd_brightness:
+			Settings.mfd_brightness = b
+			Settings.save()
+	return [_knob("f16/avionics/mfd-%s-sym" % side), Settings.mfd_brightness, _knob("f16/avionics/mfd-%s-con" % side)]
 
 
 ## Control `prop`'s position: as set, else its rest.

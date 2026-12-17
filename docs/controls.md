@@ -148,7 +148,9 @@ Terms used on this page:
   Master, the F-35I's navigation lights and strobe on / off (modern-iaf/docs/cockpit.md §5.5). Records 259 / 260
   (commands 296 / 297), Shift + F1 / Shift + F2: air refuelling's door, open / close (the F-16's AIR REFUEL switch,
   the F-35I's door), and the stick's A/R disconnect (modern-iaf/docs/research/air-refuelling.md §8.2). Record 261
-  (command 304), Shift + F4: the training fight's "knock it off" (the player's call; [ai.md](ai.md) §26). DMS left / right (records 149 / 150, Ctrl + `[` / `]`) move the cursor between its
+  (command 304), Shift + F4: the training fight's "knock it off" (the player's call; [ai.md](ai.md) §26). Records 262 / 263 (command 271 p1 5 / 6), Shift + F10 / Shift + F12: the F-16s' left / right MFD SYM, the
+  symbols' level a step down (from the bottom round to the top), which the MFD RESET MENU's SBC entries keep and give
+  back (modern-iaf/docs/cockpit.md §5.8, [mfd.md](mfd.md) §9). DMS left / right (records 149 / 150, Ctrl + `[` / `]`) move the cursor between its
   portals; DMS up / down give the sensor of interest to the helmet and back. The F-16's ICP keys (records 152–172)
   work the CNI; record 173 is the EHSI mode, 174 the backup UHF channel.
 * **Modern IAF's four-ship orders** (the formations, rejoin, RTB, the split into pairs and the regroup, engage my

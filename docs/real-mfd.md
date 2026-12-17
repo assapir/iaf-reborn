@@ -251,11 +251,24 @@ fig. 1-77).
 - Ten formats plus BLANK:
   - left column: `FCR`, `TGP`, `WPN`, `TFR`, `FLIR` (FCR on OSB 20, FLIR on OSB 16; inferred from the drawing)
   - right column: `SMS`, `HSD`, `DTE`, `TEST`, `FLCS`
-  - top: `BLANK` at the left, `RESET MENU` at the right (OSB 5, p. 1-63), `PROG DCLT RST` at the top left
+  - top: `BLANK` at the left, `RESET MENU` at the right (OSB 5, p. 1-63; two lines), `PROG DCLT RST` at the top left
     (fig. 1-29).
 - The current format is highlighted.
-- RESET MENU page (fig. 1-30, p. 1-63, text only): OSB 6 / 7 SBC DAY / NIGHT RESET; OSB 8 SBC DFLT RESET; OSB 9 / 10
-  SBC DAY / NIGHT SET; OSB 19 PROG DCLT RESET; OSB 20 MSMD RESET.
+- RESET MENU page (fig. 1-30 "Reset Menu", p. 1-65, a drawing of the upper part; text p. 1-63): `RESET MENU`
+  highlighted by OSB 5; each mnemonic on two lines: OSB 20 `MSMD RESET`, OSB 19 `PROG DCLT RESET`; OSB 6 / 7
+  `SBC DAY RESET` / `SBC NIGHT RESET`, OSB 8 `SBC DFLT RESET`, OSB 9 / 10 `SBC DAY SET` / `SBC NIGHT SET`; up and down
+  triangles by OSBs 17 / 16 about `03 STPT` (the steerpoint).
+  - "SBC DAY RESET … or SBC NIGHT RESET resets the displayed video formats to programmed values for day or night
+    operation"; SBC DFLT RESET to default values, "if programmed values become unusable"; SBC DAY / NIGHT SET "saves
+    the current symbology, brightness, and contrast values" as the program (p. 1-63). The rockers' adjustments are
+    "remembered independently for each video format" (fig. 1-26, p. 1-60).
+  - PROG DCLT RESET "resets declutter items to default values"; MSMD RESET "resets the MFD primary and secondary
+    formats and sensor mode selections to canned values (figure 1-31)".
+  - After each, "the MFD returns to the format from which the RESET MENU was accessed".
+  - Fig. 1-31 "Master Mode and Submode Configurations": in every master mode the left MFD FCR, BLK, BLK and the right
+    SMS, BLK, BLK; the FCR's default mode RWS (NAV, AAM, MSL OVRD), ACM (DGFT, A-A GUN), AGR (A-G VIS, FIX / ACAL
+    HUD), GM (A-G PRE, FIX / ACAL FCR / TGP), the last selected in JETT; the TGP's A-A in the A-A modes and NAV, A-G in
+    the A-G ones.
 
 **Steps and data entry** (p. 1-76; figs. 1-39..1-42, pp. 1-77..1-80):
 - Up and down triangles (one step) or arrowheads (held, continuous) sit next to a pair of OSBs, for example the range

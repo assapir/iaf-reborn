@@ -2678,6 +2678,8 @@ func _spawn_cockpit(loading := false) -> bool:
 			if not cockpit_3d.setup(cockpit, cockpit_origin.camera if cockpit_origin != null else camera, player.type):
 				cockpit_3d.queue_free()
 				cockpit_3d = null
+			else:
+				cockpit.on_sbc = cockpit_3d.sbc  # the MFD RESET MENU's SBC entries (f16_mfd.gd)
 			_lap("3D cockpit model")
 			if loading and not await _next_frame():
 				return false
@@ -3858,10 +3860,10 @@ func _command(cmd: Array) -> bool:
 					var label: String = ["Parking brake ", "Master fuel ", "Engine feed ", "Fuel quantity "][p1]
 					_cockpit_note(label + shown[flight.switch(sw)])
 		271:
-			# Ours, Modern IAF's F-16s: the display knobs (keys Ctrl + H, Shift + 7 / 8 / 9 / 0; the 3D cockpit's own
-			# CONT wheel and CON / GAIN rockers set them directly): p1 cockpit3d.gd DISPLAY_KNOBS' index (0 the ICP's
-			# CONT, 1 / 2 the left / right MFD's CON, 3 / 4 their GAIN), p2 1 / -1 a step up / down, 0 a step down,
-			# from the bottom round to the top (modern-iaf/docs/cockpit.md §5.8).
+			# Ours, Modern IAF's F-16s: the display knobs (keys Ctrl + H, Shift + 7 / 8 / 9 / 0, Shift + F10 / F12; the
+			# 3D cockpit's own CONT wheel and CON / GAIN rockers set them directly): p1 cockpit3d.gd DISPLAY_KNOBS'
+			# index (0 the ICP's CONT, 1 / 2 the left / right MFD's CON, 3 / 4 their GAIN, 5 / 6 their SYM), p2 1 / -1
+			# a step up / down, 0 a step down, from the bottom round to the top (modern-iaf/docs/cockpit.md §5.8).
 			if _own_keys_in_table and cockpit_3d != null:
 				cockpit_3d.step_knob(p1, int(cmd[2]))
 		280:

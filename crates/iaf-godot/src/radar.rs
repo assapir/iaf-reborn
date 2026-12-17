@@ -294,6 +294,15 @@ impl IafRadar {
         }
     }
 
+    /// The MFD RESET MENU's MSMD RESET: the canned modes, a searching radar to `mode` (`radar::Mode` as its number;
+    /// Radar::canned).
+    #[func]
+    fn canned(&mut self, mode: i64, now: f64) {
+        if let Some(&m) = Mode::ALL.get(usize::try_from(mode).unwrap_or(usize::MAX)) {
+            self.with(|r, i| r.canned(m, now, i));
+        }
+    }
+
     #[func]
     fn toggle_aa_ag(&mut self, now: f64) {
         self.with(|r, i| r.toggle_aa_ag(now, i));

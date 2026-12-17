@@ -788,6 +788,9 @@ const AG_GAIN := 2.2
 ## Ours, Modern IAF's F-16s: the MFD's GAIN rocker on that gain and on the pod's or weapon's video (cockpit3d.gd
 ## DISPLAY_KNOBS: its position / 1.5; 1 at rest, the picture as before).
 var gain := 1.0
+## Ours, Modern IAF's F-16s: the MFD's SYM level on the real formats' symbols (f16_mfd.gd c; cockpit3d.gd
+## DISPLAY_KNOBS, the SYM rocker's keys; 1 at rest, the symbols as drawn).
+var sym := 1.0
 
 var _ag_tex: ImageTexture
 var _ag_serial := -1

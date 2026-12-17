@@ -1115,7 +1115,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   line up.
 - **The Sufa's MFDs (2026-11-17, avionics-plan.md slice 4, G8 DMS, G14–G16, G24, G25;
   [../../docs/mfd.md](../../docs/mfd.md) §9 "Modern MFDs"):** each MFD keeps three formats per master mode (NAV,
-  A-A, A-G); the menu adds DTE, FLCS, BLANK and the RESET MENU; the sensor of interest with its box and NOT SOI, DMS on
+  A-A, A-G); the menu adds DTE, FLCS, BLANK and the RESET MENU (since 2026-12-17 the dash-34's whole page: MSMD RESET to the canned formats and sensor modes, PROG DCLT RESET, SBC DAY / NIGHT / DFLT RESET and DAY / NIGHT SET over the displays' SYM, BRT and CON, the STPT step; the SYM rockers on Shift + F10 / F12); the sensor of interest with its box and NOT SOI, DMS on
   Ctrl + Page Up / Down and Ctrl + `[` / `]`, the cursor and TMS keys acting on the SOI; the HSD's DEP / CEN, CPL, EXP,
   FRZ, CNTL page, bullseye and cursor (TMS up on a steerpoint makes it current); the SMS's submode menu and PROF1 /
   PROF2 per weapon; the Litening pod on the chin with the TGP's POINT / AREA / INR tracks, slaving to the radar's

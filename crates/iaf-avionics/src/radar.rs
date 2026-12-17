@@ -1501,6 +1501,21 @@ impl Radar {
         self.illumination_lost();
     }
 
+    /// Ours, the F-16 MFD RESET MENU's MSMD RESET (dash-34 p. 1-63, fig. 1-31): the sensor mode selections to the
+    /// canned values. The modes the radar returns to are CRM RWS (A-A; VSR off) and GM (A-G; SEA off); a radar
+    /// searching goes to `m`, the master mode's canned mode (`f16_mfd::msmd_canned`). A lock, STBY and OFF stay.
+    pub fn canned(&mut self, m: Mode, now: f64, input: &Input) {
+        self.last_aa = Mode::Lrs;
+        if let Some(r) = &mut self.real {
+            self.last_ag = Mode::Map;
+            r.vsr = false;
+            r.sea = false;
+        }
+        if self.mode.radiating() && self.mode != Mode::Stt {
+            self.override_mode(m, now, input);
+        }
+    }
+
     /// The tail of Q / R: an off radar starts (lists cleared), then a scan.
     fn switch_on(&mut self, was_off: bool, now: f64, input: &Input) {
         if was_off {
@@ -2496,6 +2511,22 @@ mod tests {
         assert_eq!(r.mode(), Mode::Lrs);
         r.override_mode(Mode::Standby, 3.0, &sc);
         assert_eq!(r.mode(), Mode::Standby);
+    }
+
+    #[test]
+    fn msmd_reset_gives_the_canned_modes() {
+        let sc = scene(&[]);
+        let mut r = Radar::new(F16I, None, Some(Fcr { sam_tracks: 4 }), true);
+        r.canned(Mode::Lrs, 0.0, &sc);
+        assert_eq!(r.mode(), Mode::Standby, "STBY stays");
+        r.override_mode(Mode::Tws, 1.0, &sc);
+        r.override_mode(Mode::Gmt, 2.0, &sc);
+        r.real.as_mut().unwrap().vsr = true;
+        r.canned(Mode::Map, 3.0, &sc);
+        assert_eq!((r.mode(), r.air_to_air), (Mode::Map, false), "A-G: GM");
+        assert_eq!((r.last_aa(), r.real().unwrap().vsr), (Mode::Lrs, false), "A-A memory: CRM RWS");
+        r.canned(Mode::Acm, 4.0, &sc);
+        assert_eq!((r.mode(), r.air_to_air), (Mode::Acm, true), "DGFT: ACM");
     }
 
     #[test]

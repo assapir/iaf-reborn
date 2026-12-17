@@ -1,8 +1,10 @@
 # The Sufa's MFD formats (avionics-plan.md §6 slice 4; docs/mfd.md §9 "Modern MFDs") on the weapons range, headless:
 # ramon_range set up as the front end's Fly does, the Litening pod on station 5 (the chin) and a GBU-12 on 3 and 7.
 # - the frame: each format opens from the menu and from its quick-select OSB; the master modes keep their own three
-#   formats; DMS left / right steps the formats, DMS up / down moves the SOI (the SOI box, NOT SOI); RESET's MSMD
-#   (OSB 20) and PROG DCLT (OSB 19);
+#   formats; DMS left / right steps the formats, DMS up / down moves the SOI (the SOI box, NOT SOI);
+# - the RESET MENU over the format it came from: the STPT step (OSBs 17 / 16), SBC DAY SET / DFLT / DAY / NIGHT RESET
+#   over the left SYM rocker's key (Shift + F10), PROG DCLT RESET (OSB 19), MSMD RESET (OSB 20: fig. 1-31's formats,
+#   the radar to CRM RWS);
 # - SMS: INV shows the pod and the two GBU-12s; the A-G page's submode menu (OSB 2), PROF1 / PROF2 (OSB 7) keep their
 #   own release pulses; the count drops after a release;
 # - HSD: DEP / CEN, CPL, EXP, FRZ, CNTL's options; the steerpoints drawn where the route is; the HSD cursor (the SOI's
@@ -145,6 +147,72 @@ func _jet(unit: String, base: String) -> void:
 	await _hsd()
 	await _tgp(hulk)
 	await _own_formats()
+
+
+## The RESET MENU on the left MFD again: its primary's OSB opens the format menu, OSB 5 the page.
+func _reset_menu() -> void:
+	await osb(0, 14 - c.mfds[0].real.state().primary)
+	await osb(0, 5)
+	check(shown(0) == "RESET", "the menu's OSB 5: the RESET MENU")
+
+
+## The RESET MENU (dash-34 fig. 1-30, p. 1-63), opened over the left MFD's primary format.
+func _reset_menu_checks() -> void:
+	var st: Dictionary = c.mfds[0].real.state()
+	var under := String(st.slots[st.primary])
+	check(under != "" and under != "RESET", "the RESET MENU over %s: its slot kept (%s)" % [under, st.slots])
+	var n: int = c.steer_route().size()
+	var s0: int = c.steer_index()
+	await osb(0, 17)
+	check(shown(0) == "RESET" and c.steer_index() == posmod(s0 + 1, n), "STPT up (OSB 17): the next steerpoint")
+	await osb(0, 16)
+	check(c.steer_index() == s0, "STPT down (OSB 16): the steerpoint back")
+	# SBC: the left SYM a step down (record 262), kept by SBC DAY SET; DFLT gives full, DAY RESET the program back.
+	_rec(262)
+	await frames(2)
+	check(
+		is_equal_approx(c.mfds[0].sym, 0.75) and is_equal_approx(c.mfds[1].sym, 1.0),
+		"Shift + F10: the left MFD's SYM a step down (%.2f, %.2f)" % [c.mfds[0].sym, c.mfds[1].sym]
+	)
+	await osb(0, 9)
+	check(shown(0) == under, "SBC DAY SET (OSB 9): back on %s (%s)" % [under, shown(0)])
+	for e in [[8, 1.0, "SBC DFLT RESET: SYM full"], [6, 0.75, "SBC DAY RESET: the DAY program's SYM"]]:
+		await _reset_menu()
+		await osb(0, e[0])
+		await frames(2)
+		check(is_equal_approx(c.mfds[0].sym, e[1]) and shown(0) == under, "%s (%.2f)" % [e[2], c.mfds[0].sym])
+	# Each format keeps its own levels (fig. 1-26): another slot's format at its own SYM, the first one's back with it.
+	var st0: Dictionary = c.mfds[0].real.state()
+	var k := -1
+	for j in 3:
+		if j != int(st0.primary) and String(st0.slots[j]) != "":
+			k = j
+	check(k >= 0, "another slot holds a format (%s)" % [st0.slots])
+	await osb(0, 14 - k)
+	await frames(2)
+	check(is_equal_approx(c.mfds[0].sym, 1.0), "%s: its own SYM (%.2f)" % [st0.slots[k], c.mfds[0].sym])
+	await osb(0, 14 - int(st0.primary))
+	await frames(2)
+	check(is_equal_approx(c.mfds[0].sym, 0.75), "%s again: its SYM back (%.2f)" % [under, c.mfds[0].sym])
+	await _reset_menu()
+	await osb(0, 7)
+	await frames(2)
+	check(is_equal_approx(c.mfds[0].sym, 1.0), "SBC NIGHT RESET: the NIGHT program, unset: the defaults")
+	await osb(1, 12)
+	await osb(1, 11)
+	check(c.mfds[1].real.declutter(), "DCLT on the right MFD")
+	await _reset_menu()
+	await osb(0, 19)
+	check(not c.mfds[1].real.declutter(), "PROG DCLT RESET (OSB 19): the right MFD's declutter off")
+	w.radar.set_mode(5, w.now)
+	await _reset_menu()
+	await osb(0, 20)
+	var l: Dictionary = c.mfds[0].real.state()
+	check(
+		shown(0) == "FCR" and Array(l.slots) == ["FCR", "", ""] and shown(1) == "SMS",
+		"MSMD RESET (OSB 20): fig. 1-31's FCR, BLK, BLK and SMS (%s, %s)" % [l.slots, shown(1)]
+	)
+	check(int(w.radar.mode) == 4, "MSMD RESET in NAV: the radar to CRM RWS (mode %d)" % int(w.radar.mode))
 
 
 ## The hulk named `name` (the range's ground targets), {} none.
@@ -407,12 +475,6 @@ func _own_formats() -> void:
 				await osb(0, 3)
 				check(c.mfds[0].real_fmt.bit_t == t, "FLCS BIT refused airborne")
 			"RESET":
-				await osb(1, 12)
-				await osb(1, 11)
-				check(c.mfds[1].real.declutter(), "DCLT on the right MFD")
-				await osb(0, 19)
-				check(not c.mfds[1].real.declutter(), "PROG DCLT RESET (OSB 19): the right MFD's declutter off")
-				await osb(0, 20)
-				check(shown(1) == "HSD", "MSMD RESET (OSB 20): the right MFD back on HSD (%s)" % shown(1))
+				await _reset_menu_checks()
 		c.mfds[0].real_fmt.show_format("FCR")
 		await frames(2)

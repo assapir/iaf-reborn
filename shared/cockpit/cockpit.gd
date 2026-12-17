@@ -571,15 +571,7 @@ func ufc_press(btn: int) -> String:
 	var fx: Dictionary = ufc.press(btn, ufc_nav())
 	match String(fx.get("kind", "")):
 		"steer":
-			var i := int(fx.index)
-			if i < waypoints.size():
-				steer_mark = -1
-				if on_steer.is_valid():
-					on_steer.call(i)
-				else:
-					current_waypoint = i
-			else:
-				steer_mark = i - waypoints.size()
+			steer_to(int(fx.index))
 		"edit":
 			var i := int(fx.index)
 			var w: Dictionary = steer_route()[i]
@@ -612,11 +604,27 @@ func ufc_press(btn: int) -> String:
 	return String(fx.get("kind", ""))
 
 
+## Steers to steer_route()'s index i: a route steerpoint (through on_steer) or a markpoint (the DED's STPT, the MFD
+## RESET MENU's STPT step).
+func steer_to(i: int) -> void:
+	if i < waypoints.size():
+		steer_mark = -1
+		if on_steer.is_valid():
+			on_steer.call(i)
+		else:
+			current_waypoint = i
+	else:
+		steer_mark = i - waypoints.size()
+
+
 ## The host's: select route steerpoint i (the autopilot's set_waypoint), the route edited (the autopilot's copy
 ## again), the MODE page's master mode (true A-A); the EWS page's entries.
 var on_steer: Callable
 var on_route_changed: Callable
 var on_master: Callable
+## Ours, Modern IAF's F-16s: the MFD RESET MENU's SBC entries (cockpit3d.gd sbc): MFD i's display levels [SYM, BRT,
+## CON] set (an empty array: left as they are); returns them.
+var on_sbc: Callable
 ## The modern F-16s' EWS page entries (ews.gd ded_edit).
 var on_cmds: Callable
 

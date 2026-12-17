@@ -71,10 +71,31 @@ impl IafF16Mfd {
         self.mfd.set_group(f16_mfd::group(master as i32, store_type))
     }
 
-    /// MSMD RESET.
+    /// MSMD RESET: the canned formats (`Mfd::reset_modes`).
     #[func]
     fn reset_modes(&mut self) {
         self.mfd.reset_modes();
+    }
+
+    /// SBC DAY / NIGHT SET (`night`): `levels` [SYM, BRT, CON] kept as the program (`Mfd::sbc_set`).
+    #[func]
+    fn sbc_set(&mut self, night: bool, levels: PackedFloat64Array) {
+        if let &[s, b, c] = levels.as_slice() {
+            self.mfd.sbc_set(night, [s, b, c]);
+        }
+    }
+
+    /// The RESET MENU's mnemonics: [[osb, text with a line break]] (`f16_mfd::RESET_MENU`).
+    #[func]
+    fn reset_menu() -> VarArray {
+        f16_mfd::RESET_MENU.iter().map(|(o, t)| varray![i64::from(*o), *t].to_variant()).collect()
+    }
+
+    /// MSMD RESET's canned sensor modes (`f16_mfd::msmd_canned`): [the FCR's mode number, 1 the TGP to A-G].
+    #[func]
+    fn msmd_canned(master: i64, store_type: i64, dgft: bool) -> PackedInt32Array {
+        let (fcr, tgp) = f16_mfd::msmd_canned(master as i32, store_type, dgft);
+        [fcr, i32::from(tgp)].into_iter().collect()
     }
 
     /// DCLT off (the RESET MENU's PROG DCLT RESET).
@@ -159,10 +180,13 @@ impl IafF16Mfd {
     }
 
     /// A press of the game's button `id` (`Mfd::press` on its real number): {kind: "none" | "format" | "menu" |
-    /// "swap" | "declutter" | "own", format (label), osb (the real number)}.
+    /// "swap" | "declutter" | "own" | "msmd" | "prog_dclt" | "sbc" | "sbc_set", format (label), osb (the real
+    /// number), levels ("sbc": [SYM, BRT, CON]), night ("sbc_set")}.
     #[func]
     fn press(&mut self, id: i64) -> VarDictionary {
         let osb = f16_mfd::real_osb(id as i32);
+        let mut levels = PackedFloat64Array::new();
+        let mut night = false;
         let (kind, f) = match self.mfd.press(osb) {
             Press::None => ("none", None),
             Press::Format(f) => ("format", Some(f)),
@@ -170,8 +194,20 @@ impl IafF16Mfd {
             Press::Swap => ("swap", None),
             Press::Declutter => ("declutter", None),
             Press::Own(_) => ("own", None),
+            Press::Msmd => ("msmd", None),
+            Press::ProgDclt => ("prog_dclt", None),
+            Press::Sbc(l) => {
+                levels = l.into_iter().collect();
+                ("sbc", None)
+            }
+            Press::SbcSet(n) => {
+                night = n;
+                ("sbc_set", None)
+            }
         };
-        vdict! { "kind" => kind, "format" => &label(f), "osb" => osb as i64 }
+        vdict! {
+            "kind" => kind, "format" => &label(f), "osb" => osb as i64, "levels" => &levels, "night" => night,
+        }
     }
 
     /// The game page of the format `name` (WPN: the HARM page with `harm`); -1 unknown.

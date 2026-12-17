@@ -710,7 +710,7 @@ AWACS, another flight's friendly-fire call, the ejection) in both languages for 
 speaker keeps one voice, that the player's has the gender picked and that no wingman takes it.
 
 ## 4. Keys
-`data/keys.json` holds 262 records (indices 0–261): the 117 of docs/controls.md §3 and our own after them, each
+`data/keys.json` holds 264 records (indices 0–263): the 117 of docs/controls.md §3 and our own after them, each
 with our own English and Hebrew labels, the default key as text ("Ctrl + Q"), the laptop map's key (`laptop`), the
 joystick button, the press / release commands, `shown` and the Keys screen's `group`. The file's `about` lists our
 records by number and command; the keys themselves are in [docs/controls.md](../../docs/controls.md). `iaf-sim own` compiles it to
@@ -918,7 +918,7 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
 - `cargo test -p iaf-tools --lib sim::`: every row's clip and every particle's clip exists and is a 22050 Hz mono
   Ogg Vorbis file; every joined particle names particles, and the training missions' calls have their joined clips;
   every code the shared code plays has a row and every file it opens by name exists; the templates `radio.gd`
-  calls exist and name only particles; a stale file is removed; the key table has 262 records, labels where shown, no
+  calls exist and name only particles; a stale file is removed; the key table has 264 records, labels where shown, no
   key bound twice, and only keys the reader can press.
 - `cargo test -p iaf-flight --lib cockpit_sound`: the classes, the mass law and the low-pass's fit, the levels.
 - `modern-iaf/tests/test_mvp.gd`: the classes' buses, the low-pass and the engine's level from the cockpit, unmuffled
