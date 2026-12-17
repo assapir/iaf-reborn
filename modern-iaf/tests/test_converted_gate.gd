@@ -41,7 +41,8 @@ const ALLOWED := {
 	# They read the folder off a path converted() built; they build none.
 	"res://shared/util/model_detail.gd":
 	['var rel := path.trim_prefix(assets).trim_prefix("/").trim_prefix("converted/")'],
-	"res://shared/util/gltf.gd": ['return path.contains("/converted/models/")'],
+	"res://shared/util/gltf.gd":
+	['return path.contains("/converted/models/") or path.contains("/converted/own/planes/")'],
 }
 ## The lines (stripped) that may call install_dir(), by file: the install gate (install()) and the original's
 ## own_dir() in settings.gd, the sim's answers, and comparisons that read nothing (terrain.gd, scene_script.gd).
