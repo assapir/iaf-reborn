@@ -230,7 +230,17 @@ func run() -> void:
 			w.next_button.theme_type_variation == "Primary" and w.close_button.theme_type_variation == "",
 			"%s: Start the game is the primary button" % lang
 		)
-		check(not "modern-iaf" in _texts(w), "%s: no instructions to start it" % lang)
+		# The launcher commands only: the credits name the tools folder tools/modern-iaf.
+		var texts := _texts(w)
+		check(
+			not (
+				"start-modern-iaf" in texts
+				or "./modern-iaf" in texts
+				or "modern-iaf.ps1" in texts
+				or "modern-iaf-setup" in texts
+			),
+			"%s: no instructions to start it" % lang
+		)
 	w.next_button.pressed.emit()
 	await frames(5)
 	check(
