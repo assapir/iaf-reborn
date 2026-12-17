@@ -628,7 +628,7 @@ Each data file holds its own footnotes. The ones the first data uses:
 
 ## 10. Airbases: `data/airbases/<icao>.json`
 
-Written by `tools/iaf-2026/osm_airbase.py` from OpenStreetMap and OurAirports ([airbases.md](airbases.md)); compiled
+Written by `tools/modern-iaf/osm_airbase.py` from OpenStreetMap and OurAirports ([airbases.md](airbases.md)); compiled
 by `iaf-sim airbases` into the theatre's frame (§12). Places are WGS-84 `lat` / `lon`, headings true degrees,
 lengths metres; a polygon or polyline is a list of `[lat, lon]`. Every item names its source as §1 asks: `"source"`
 (one for the item) or `"sources"` (by field), each a footnote name of the file, `"inferred"` or `"open"`; an OSM
@@ -898,8 +898,8 @@ readers take; anything there that it did not write (files and folders) is remove
 | `layers` | in paint order: `name`, `brush` [r, g, b], `radar` (0..255), `rings` (each `[[lon, lat], …]`, the outer ring only; a hole is a later layer painted over it). Ours: `land`, `israel`, `area_c`, `pa`, `lakes` ([cockpit.md](cockpit.md) §8) |
 | `source`, `license`, `_doc` | where it came from: OpenStreetMap, ODbL 1.0[^osm] |
 
-The PNGs and the map are made by `tools/iaf-2026/cockpit_displays.py` (`art`: the SVG sources in
-`tools/iaf-2026/cockpit/`, `map`) into `_shared/cockpit/`; the data folders hold no source. `cockpit.json` is written
+The PNGs and the map are made by `tools/modern-iaf/cockpit_displays.py` (`art`: the SVG sources in
+`tools/modern-iaf/cockpit/`, `map`) into `_shared/cockpit/`; the data folders hold no source. `cockpit.json` is written
 by hand. Check: `cargo test -p iaf-tools --lib sim_cockpit::` (every jet compiles from the shared folder and its own,
 the files have the readers' shapes; read back as `cockpit.gd` does, the map paints places at their UTM metres: Tel
 Aviv, Katzrin and Majdal Shams as Israel, old Quneitra and Amman as neighbours, Ramallah and Gaza City as the PA's
@@ -908,7 +908,7 @@ areas, Ariel and Ma'ale Adumim as Area C, the Mediterranean and the Sea of Galil
 cockpit or one naming panel art is refused).
 
 The HUD and display font is read where it lies, not compiled: `data/fonts/HersheySimplex.ttf` (`sim_settings.gd`
-`HUD_FONT`), made by `python3 -I tools/iaf-2026/hershey_font.py` from `tools/iaf-2026/fonts/futural.jhf`
+`HUD_FONT`), made by `python3 -I tools/modern-iaf/hershey_font.py` from `tools/modern-iaf/fonts/futural.jhf`
 ([cockpit.md](cockpit.md) §5).
 
 ## 15. The scenery and roads (`iaf-sim scenery`)

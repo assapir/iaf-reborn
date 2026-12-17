@@ -198,8 +198,8 @@ The sim's fonts (the user's decision, 2026-11-03):
   Control (`ThemeDB`'s default theme), so the sim's screens use it unless they set their own.
 - **HUD, MFD and PCD text: Hershey Simplex** (the user's choice, Approvals A9: our own stroke font if easy, else
   Hershey's; Hershey's was the shorter way). The Roman Simplex stroke font Dr. A. V. Hershey drew at the U. S.
-  National Bureau of Standards (1967), from Kamal Mostafa's `futural.jhf`[^hershey] (`tools/iaf-2026/fonts/`), is
-  stroked into outlines by `python3 -I tools/iaf-2026/hershey_font.py`: each segment a bar and each vertex a round
+  National Bureau of Standards (1967), from Kamal Mostafa's `futural.jhf`[^hershey] (`tools/modern-iaf/fonts/`), is
+  stroked into outlines by `python3 -I tools/modern-iaf/hershey_font.py`: each segment a bar and each vertex a round
   dot, 2 units wide (about a tenth of the capitals' 21), into `modern-iaf/data/fonts/HersheySimplex.ttf` (95 glyphs,
   ASCII 32–126, 45 KB). `sim_settings.gd` `HUD_FONT` names it; `hud_font_path` returns it for every name and
   `display_font` for every style but `ui`: the HUD's strokes thin, the displays' emboldened (as the original's bold
@@ -1417,7 +1417,7 @@ corner (the gun pipper, the NAV list's arrows, the 5 × 5 font, the range number
 screens with rounded corners, the marks in the MFD green (0, 255, 0), labels in our own pixel font (4 × 5 glyphs and a
 blank column: A–Z, 0–9 and `. : + - %`; the range numbers 3 × 5, the compass letters 5 × 7). The ground map's fan and
 the sensor pages' video box are transparent, so the picture under them shows, as through the original's colour key.
-Source: `tools/iaf-2026/cockpit/mfds.svg`.
+Source: `tools/modern-iaf/cockpit/mfds.svg`.
 
 ### RWR glyph sheet
 
@@ -1439,7 +1439,7 @@ type shows:
 | 160 | 140 (Lavi) | U, an unknown airborne radar, under the hat (inferred) | L |
 
 The glyphs are strokes of a 4 × 6 grid font in the ALR-56M display's green (inferred). The F-35I takes the same sheet:
-its threat display's symbols are open. Source: `tools/iaf-2026/cockpit/rwrsymb.svg`.
+its threat display's symbols are open. Source: `tools/modern-iaf/cockpit/rwrsymb.svg`.
 
 ### ADI ball
 
@@ -1448,7 +1448,7 @@ nose up toward row 0. Ours: grey sky over black ground with a white horizon, a p
 numbered (3, 6) every 30°, a ring at the zenith and a crossed ring at the nadir; the lines black on the sky and
 white on the ground (the F-16 ADI's grey over black, inferred from cockpit photos). The sim's 3D cockpit draws its
 own ADI ball in the model; this file serves a cockpit layout with a [LENHORIZON] section. Source:
-`tools/iaf-2026/cockpit/adi.svg`.
+`tools/modern-iaf/cockpit/adi.svg`.
 
 ### TSD map
 
@@ -1507,7 +1507,7 @@ inferred; 59 patches, 8 km² in all). The result: land 70 rings (8465 points; th
 Area C 1 (417), the PA's areas 164 (2766), lakes 111 (16,665; the theatre's 17); the data file 575 KB. The GM picture (`isr.png`) is the same polygons:
 every land at 150 of 255 (the PA's areas too), water 0.
 
-Made by `python3 -I tools/iaf-2026/cockpit_displays.py map [--refetch]` (a generic user agent; the boundary
+Made by `python3 -I tools/modern-iaf/cockpit_displays.py map [--refetch]` (a generic user agent; the boundary
 relations from the OSM API's `relation/<id>/full`, the theatre's lakes from the Overpass API, the Epic Fury map's
 from `assets/source/roads/*.osm.pbf`; the downloads go to their own folder, `assets/source/osm/tsd_map/`; GDAL's `ogr2ogr` cuts and simplifies). The relations' versions and the fetch
 date are in the file's `source`. The RWR sheet and the ADI are rendered by `cockpit_displays.py art`

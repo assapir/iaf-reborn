@@ -10,7 +10,7 @@ start (equal power) so it repeats with no seam; then the voiced RMS (vrms, the s
 the row's level and a soft limit at -1 dBFS. A tone: computed here (`TONES`), ours (CC0).
 
 Run (downloads each preview into its own new folder under DL, never inside the repo):
-    VENV/bin/python -I tools/iaf-2026/sounds.py DL      # VENV: numpy + scipy; ffmpeg on the PATH
+    VENV/bin/python -I tools/modern-iaf/sounds.py DL      # VENV: numpy + scipy; ffmpeg on the PATH
 """
 
 import json
@@ -340,14 +340,14 @@ VOICES_HEAD = """
 
 The speech clips (`voc_*`, `twr_*`, `num*`, `rwy*`, `acft_roger`, `endworld`) are Kokoro text to speech through
 Betty's chain or the radio chain, made by `iaf-sim voices` (`crates/iaf-tools/src/sim_voices.rs`, Kokoro through
-`tools/iaf-2026/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
+`tools/modern-iaf/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
 Kokoro-82M v1.0 and its voice packs are Apache-2.0; its training data is public-domain, permissively licensed and
 synthetic speech plus two CC BY sets, Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). `kch2` (the radio click),
 `key_on` / `key_off` (the press-to-talk click and the squelch tail around a call) and `twr_pause` (0.2 s of radio
 hiss) are computed.
 
 The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [BlueTTS BlueV3](https://github.com/maxmelichov/BlueTTS) through the same radio
-chain, made once by `iaf-sim voices --he` (`tools/iaf-2026/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
+chain, made once by `iaf-sim voices --he` (`tools/modern-iaf/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
 clip's `say_he` in [voices.json](voices.json): the code and weights MIT (© 2025 Blue), the RenikudPlus Hebrew reader
 Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M
 (fine-tuned from Supertone's Supertonic-3). The cast's other English voices (`en/<voice>/<file>`: `af_bella`, `af_kore`,
@@ -360,7 +360,7 @@ Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 202
 SOURCES_HEAD = """# Modern IAF sound clips: sources
 
 Every clip in this folder, where it comes from, its author and licence, and how it was made. The table is written
-by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
+by `tools/modern-iaf/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
 lead-in cut to 10 ms before its onset, fades or loop cross-fade, the level as dB of the voiced RMS, a soft limit at
 -1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
 The recordings are freesound's HQ previews (Ogg Vorbis, 44.1 / 48 kHz) of each sound; CC0 needs no credit, and we

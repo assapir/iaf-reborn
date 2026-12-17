@@ -1,5 +1,5 @@
 //! `iaf-sim voices`: Modern IAF's speech clips (modern-iaf/docs/sound.md §5). Kokoro text to speech says each line of
-//! `modern-iaf/data/sounds/voices.json` as a whole phrase (`tools/iaf-2026/kokoro_tts.py`, the one Python step); this
+//! `modern-iaf/data/sounds/voices.json` as a whole phrase (`tools/modern-iaf/kokoro_tts.py`, the one Python step); this
 //! module trims it, runs Betty's chain or the radio chain on it and writes the clip as Ogg Vorbis (ffmpeg) into
 //! `<data>/sounds`, the clips the repository ships; then `sim::own_sounds` compiles them into the assets.
 //! Every click and noise is computed here and seeded, so a run is repeatable up to Kokoro's own output.
@@ -20,9 +20,9 @@ use crate::progress::{Progress, check};
 /// Kokoro's sample rate; ffmpeg resamples to `sim::SOUND_RATE` as it encodes.
 pub const SR: f32 = 24000.0;
 /// The Kokoro step, run by `IAF_KOKORO_PYTHON` (default `python3`).
-pub const KOKORO: &str = "tools/iaf-2026/kokoro_tts.py";
+pub const KOKORO: &str = "tools/modern-iaf/kokoro_tts.py";
 /// The BlueTTS step for the Hebrew lines, run by `IAF_BLUE_PYTHON` (default `python3`).
-pub const BLUE: &str = "tools/iaf-2026/blue_tts.py";
+pub const BLUE: &str = "tools/modern-iaf/blue_tts.py";
 /// libvorbis quality: about 45 kbit/s for 22050 Hz mono speech.
 const OGG_Q: &str = "4";
 

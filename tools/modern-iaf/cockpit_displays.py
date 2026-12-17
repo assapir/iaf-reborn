@@ -3,8 +3,8 @@
 modern-iaf/data/planes/_shared/cockpit/ (every jet's) and <jet>/cockpit/ (its own), which `iaf-sim own` compiles into
 each jet's cockpit dir the shared readers take.
 
-    python3 -I tools/iaf-2026/cockpit_displays.py map [--refetch]   # tsd_map.json from OpenStreetMap
-    python3 -I tools/iaf-2026/cockpit_displays.py art               # the SVG sources and their PNGs
+    python3 -I tools/modern-iaf/cockpit_displays.py map [--refetch]   # tsd_map.json from OpenStreetMap
+    python3 -I tools/modern-iaf/cockpit_displays.py art               # the SVG sources and their PNGs
 
 map: the TSD map's land, Israel, the West Bank's Area C, the Palestinian Authority's areas and the lakes in
 longitude / latitude. The downloads go to their own folder, assets/source/osm/tsd_map/: OSM's simplified land
@@ -12,7 +12,7 @@ polygons (osmdata.openstreetmap.de, made from the coastline), the boundary relat
 and the theatre's large lakes (Overpass API); east of the theatre (the Epic Fury map) the land from the same land
 polygons and the lakes from the Geofabrik extracts setup keeps in assets/source/roads. GDAL's ogr2ogr cuts and
 simplifies them (each boundary relation within the land polygons, so its outline follows the coast).
-art: tools/iaf-2026/cockpit/rwrsymb.svg (the RWR glyph sheet), adi.svg (the ADI ball) and mfds.svg (the MFD atlas),
+art: tools/modern-iaf/cockpit/rwrsymb.svg (the RWR glyph sheet), adi.svg (the ADI ball) and mfds.svg (the MFD atlas),
 drawn here, rendered by rsvg-convert at the sizes the readers expect.
 
 Data © OpenStreetMap contributors, ODbL 1.0. No email or personal data goes into any request.
@@ -29,10 +29,10 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, "assets/source/osm/tsd_map")
-ART = os.path.join(ROOT, "tools/iaf-2026/cockpit")
+ART = os.path.join(ROOT, "tools/modern-iaf/cockpit")
 # Every jet's files (iaf-sim own copies them into each jet's cockpit dir; a jet's own file of the same name wins).
 SHARED = os.path.join(ROOT, "modern-iaf/data/planes/_shared/cockpit")
-AGENT = "iaf-2026-cockpit-displays/1.0"
+AGENT = "modern-iaf-cockpit-displays/1.0"
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 LAND_URL = "https://osmdata.openstreetmap.de/download/simplified-land-polygons-complete-3857.zip"
 LAND_SHP = "simplified-land-polygons-complete-3857/simplified_land_polygons.shp"
@@ -236,7 +236,7 @@ def build_map(refetch):
         "_doc": "The TSD map (modern-iaf/docs/cockpit.md \"Display data\"): polygons in longitude / latitude (WGS84), "
         "filled in order over the background; iaf-sim own compiles it into map.json (the EMF-JSON shape cockpit.gd "
         "reads) and isr.png (the GM picture, each layer's radar brightness). Made by "
-        "tools/iaf-2026/cockpit_displays.py map.",
+        "tools/modern-iaf/cockpit_displays.py map.",
         "source": "OpenStreetMap: simplified land polygons (osmdata.openstreetmap.de, %s); the relations (id version) "
         "%s: Israel %d, Area C %d, the PA's areas %d (A), %d (B), %d (Hebron H1), %d (Gaza), fetched %s (OSM API); "
         "natural=water lakes of %g km2 or more, OSM data of %s (Overpass); east of the theatre Geofabrik's extracts of "
@@ -353,7 +353,7 @@ def rwr_svg():
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
         % (s, s * len(SLOTS), s, s * len(SLOTS)),
-        "<!-- Modern IAF's RWR glyph sheet (tools/iaf-2026/cockpit_displays.py art; modern-iaf/docs/cockpit.md):",
+        "<!-- Modern IAF's RWR glyph sheet (tools/modern-iaf/cockpit_displays.py art; modern-iaf/docs/cockpit.md):",
         "     17 slots of 40 x 40 px top to bottom in docs/rwr.md's order; green strokes on transparent. -->",
         '<g fill="none" stroke="%s" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' % GREEN,
     ]
@@ -376,7 +376,7 @@ def adi_svg():
     sky, ground = "#8f9497", "#141414"  # the F-16 ADI's grey over black (inferred from cockpit photos)
     o = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">',
-        "<!-- Modern IAF's ADI ball (tools/iaf-2026/cockpit_displays.py art; modern-iaf/docs/cockpit.md): the texture",
+        "<!-- Modern IAF's ADI ball (tools/modern-iaf/cockpit_displays.py art; modern-iaf/docs/cockpit.md): the texture",
         "     lens_adi.gdshader samples, 4x. Rows wrap through 360 deg of pitch, the horizon at y 248, +90 at y 120,",
         "     -90 at y 376, +-180 at y 504. Grey sky, black ground, a pitch line every 10 deg, numbered every 30. -->",
         '<rect x="0" y="0" width="512" height="%.2f" fill="%s"/>' % (row(0), sky),
@@ -541,7 +541,7 @@ def mfds_svg():
     o = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 264 924" '
         'shape-rendering="crispEdges">' % (264 * s, 924 * s),
-        "<!-- Modern IAF's MFD atlas (tools/iaf-2026/cockpit_displays.py art; modern-iaf/docs/cockpit.md): the original",
+        "<!-- Modern IAF's MFD atlas (tools/modern-iaf/cockpit_displays.py art; modern-iaf/docs/cockpit.md): the original",
         "     mfds.bmp's layout (docs/mfd.md §1), 264 x 924 units drawn at 4x; transparent outside the tiles. -->",
     ]
     o += _tile(0, 0)  # NAV, damage, MENU and the other text pages

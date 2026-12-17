@@ -23,7 +23,7 @@ tools/setup-cli.sh [--patch v1.1.exe] "/path/to/Jane's IAF.iso"   # one-time: ex
 ./start-modern-iaf [-- --mission 2012]                           # Modern IAF: the front end; --mission flies one mission, then its debrief
 cargo test -q --workspace                                     # Rust tests (data/python3-dependent ones skip with a message)
 cargo test -q -p iaf-flight --test validation <name>          # one Rust test
-iaf-sim <terrain|db|missions|own|fm|airbases|scenery|textures|all|adopt|voices>   # one stamped setup step (target/release/iaf-sim)
+iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|models|scenery|textures|all|adopt|voices>   # one stamped setup step (target/release/iaf-sim)
 tools/test.sh                                                 # everything: cargo tests, tests/godot + modern-iaf/tests headless, gdparse
 cargo build --release -p iaf-godot                            # needed before Godot tests: game loads target/release/libiaf_godot.*
 IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path iaf-reborn -s ../tests/godot/test_radar.gd   # one Godot test

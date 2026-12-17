@@ -90,14 +90,15 @@ const PLANES := "data/planes"
 ## font (wght 100-900). modern-iaf/docs/cockpit.md §5.
 const UI_FONT := "data/fonts/Heebo-VariableFont_wght.ttf"
 ## The HUD / MFD / PCD face (Approvals A9: a stroke font): Hershey's Roman Simplex as a TTF
-## (tools/iaf-2026/hershey_font.py; the notice in data/fonts/HERSHEY.txt). modern-iaf/docs/cockpit.md §5.
+## (tools/modern-iaf/hershey_font.py; the notice in data/fonts/HERSHEY.txt). modern-iaf/docs/cockpit.md §5.
 const HUD_FONT := "data/fonts/HersheySimplex.ttf"
-## The only parts of assets/converted the sim reads (converted()): its compiled data, its terrain, its missions and
-## object database, and objects.json (its "sim.bdb" key; modern-iaf/README.md "How the sim reads its data").
 ## The joystick's axis roles in the order of joy_axes (x, y, throttle, rudder, the rocker; iaf_tools::devices ROLES).
 const JOY_ROLES := ["roll", "pitch", "throttle", "rudder", "trim"]
 ## The known joysticks' default maps (modern-iaf/docs/front-end.md §9.3).
 const DEVICE_MAPS := "data/devices"
+## The only parts of assets/converted the sim reads (converted()): its compiled data, its terrain, its missions and
+## object database, and objects.json (its "sim.bdb" key; modern-iaf/README.md "How the sim reads its data").
+## The 1998 game's UNINSTALL keeps them (iaf_setup::SIM_CONVERTED; its test checks the two lists match).
 const OWN_CONVERTED := [
 	"own/", "terrain/israel/", "terrain/iran/", "modern-iaf/", "missions/sim.bdb.json", "objects/objects.json"
 ]

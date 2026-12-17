@@ -11,8 +11,8 @@ layouts are in `modern-iaf/data/airbases/<icao>.json`, in WGS-84 latitude / long
 Research date: 2026-11-02.
 
 ```sh
-python3 -I tools/iaf-2026/osm_airbase.py [--refetch] [ICAO ...]      # fetch (cached) + write the files
-python3 -I tools/iaf-2026/osm_airbase.py overlay OUT_DIR [ICAO ...]   # the check pictures (GDAL, ImageMagick)
+python3 -I tools/modern-iaf/osm_airbase.py [--refetch] [ICAO ...]      # fetch (cached) + write the files
+python3 -I tools/modern-iaf/osm_airbase.py overlay OUT_DIR [ICAO ...]   # the check pictures (GDAL, ImageMagick)
 ```
 
 ## 1. Where the data comes from

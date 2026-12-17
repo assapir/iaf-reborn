@@ -15,7 +15,7 @@ behind the jets and the big name. Writes into modern-iaf/branding/:
 Our own drawing: the jets' outline is traced from the game's F-35I model, which is based on andertan's CC BY 4.0
 model (docs/credits.md); the letters are the repo's Heebo (OFL) as paths; the roundel is a ring and a six-pointed
 star. The colours are the front end's (modern-iaf/menu/look.gd).
-Run: python3 -I tools/iaf-2026/logo.py   (needs fontTools, rsvg-convert, ImageMagick)"""
+Run: python3 -I tools/modern-iaf/logo.py   (needs fontTools, rsvg-convert, ImageMagick)"""
 import math
 import os
 import struct

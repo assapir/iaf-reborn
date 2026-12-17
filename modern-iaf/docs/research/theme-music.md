@@ -204,7 +204,7 @@ What we took from the survey: the hybrid sound (orchestra plus synthesised low e
 outro around a fuller middle, so the menu loop does not tire and can fade into a mission; a seamless loop; the
 regional colour as one solo voice (an oboe in D Phrygian dominant, the Ahava Rabbah mode), not as the tonality.
 
-The motif (`tools/iaf-2026/music/theme.py`, `MOTIF`): D minor, horns doubled by cellos. D up a fifth to A, a step-wise turn back
+The motif (`tools/modern-iaf/music/theme.py`, `MOTIF`): D minor, horns doubled by cellos. D up a fifth to A, a step-wise turn back
 (G F G), A held for three beats, then a climb that peaks on B natural over a G major chord (the Dorian sixth) and
 a second half that ends on the leading tone C# into the next D. Harmony i-VI-III-IV / i-VI-iv-V; B section moves
 to the relative major and borrows a Neapolitan Eb major before A.

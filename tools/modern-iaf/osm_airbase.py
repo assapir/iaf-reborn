@@ -6,8 +6,8 @@ assets/source/osm/airbases/<icao>.json) and OurAirports' airports / runways tabl
 assets/source/ourairports/), and writes modern-iaf/data/airbases/<icao>.json. The points OSM lacks (the parking spots,
 a missing tower) are placed by eye on the overlay pictures and kept in PLACED below.
 
-    python3 -I tools/iaf-2026/osm_airbase.py [--refetch] [ICAO ...]
-    python3 -I tools/iaf-2026/osm_airbase.py overlay OUT_DIR [ICAO ...]   # the layout drawn on Sentinel-2 (+ 2015)
+    python3 -I tools/modern-iaf/osm_airbase.py [--refetch] [ICAO ...]
+    python3 -I tools/modern-iaf/osm_airbase.py overlay OUT_DIR [ICAO ...]   # the layout drawn on Sentinel-2 (+ 2015)
 
 Data © OpenStreetMap contributors, ODbL 1.0; OurAirports, public domain.
 """

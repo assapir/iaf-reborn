@@ -264,8 +264,9 @@ a shorter stop is part of the taxi); the roll from its start (§3.2 on the missi
 gear-down climb-out, a runway excursion, a crash on the roll (fails at once, the crash first), damage, the wheels
 off the pavement (the live check: the parking spot and the lineup paved, 200 m beside the runway not); also a rolling take-off, a one-sample glitch off the ground while
 taxiing, a rotation on the lift-off sample, a recording cut mid-line at its end), a synthetic start-up (a pass at its end with no goals, a crash with the crash first, over the budget, never started), the sample take-off `modern-iaf/tests/data/ramon_takeoff_flight.jsonl` (written by `sample_flight.py` beside it: its checks, marks and Next time; its track's phases, marks and pins; a long flight thinned keeping the lift-off), and the
-newest real recording in the flights folder (`user://flights`: `~/.local/share/godot/app_userdata/iaf-reborn/flights`
-on Linux, `~/Library/Application Support/Godot/app_userdata/iaf-reborn/flights` on macOS, or `IAF_FLIGHTS`) scored
+newest real recording in either game's flights folder (`user://flights`: `~/.local/share/godot/app_userdata/Modern IAF/flights`
+or `…/iaf-reborn/flights` on Linux, the same under `~/Library/Application Support/Godot/app_userdata/` on macOS and
+`%APPDATA%\Godot\app_userdata\` on Windows, or `IAF_FLIGHTS`) scored
 against Ramon's take-off, skipped with a message when there is none. `IAF_TRAINING_WRITE=<dir>` keeps the synthetic
 flights as JSONL. `cargo test -p iaf-tools --test training_cli`: the CLI from another working folder, a missing
 airbases folder and a `--json` without a file. `sim::tests::training_rules_are_checked`: a training figure without a source and an unknown kind

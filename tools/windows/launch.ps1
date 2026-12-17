@@ -48,7 +48,7 @@ try {
 	$project = if ($mode -like 'sim*') { 'modern-iaf' } else { 'iaf-reborn' }
 	. "$PSScriptRoot\gdal.ps1"
 	$install = 'winget install Rustlang.Rustup GodotEngine.GodotEngine Microsoft.VisualStudio.BuildTools (the C++ workload), then: rustup default stable'
-	if ($mode -eq 'game' -and -not (Test-Path 'assets\converted')) {
+	if ($mode -eq 'game' -and -not (Test-Path 'assets\install')) {
 		Write-Host 'No game data yet: starting the setup wizard.'
 		$mode = 'setup'
 	}

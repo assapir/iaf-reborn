@@ -316,12 +316,12 @@ the ones the Keys screen leaves out too (the stick on the arrows, the throttle s
 or not"). The facts, from `shared/controls/key_table.gd` and [front-end.md](front-end.md) §9.1: on macOS the sim
 reads Cmd as Ctrl (`ctrl()`, `_held_modifiers()`), Ctrl still works, its Keys screen names Ctrl ⌘ and Alt Option, and
 it starts from the laptop map (the record's `laptop` key). Keys are read by their place (`physical_keycode`), so
-Option's characters change nothing. Inferred, not yet tried on the Mac: macOS keeps Cmd + Q (quit) and Cmd + M
-(minimise) for itself, and Ctrl + arrows for its desktops. Every key a manual shows goes through one part of the
+Option's characters change nothing. Inferred, not yet tried on the Mac: macOS keeps Cmd + Q (quit), Cmd + M
+(minimise) and Cmd + H (hide) for itself, and Ctrl + arrows for its desktops. Every key a manual shows goes through one part of the
 layout (`key-of`, behind `key("<command>")`, the steps' Key column, the controls list and the key tables): it prints
 the key and, where macOS differs, one cap with the key on top and the macOS key under it, smaller (the user, 18
 November 2026: "No need to write (macos: key). Just have the other option written below the current key"): the laptop
-map's key, Cmd for Ctrl (Ctrl kept for Q and M, `mac-keeps-ctrl`), Option for Alt. The cap takes one line's height in
+map's key, Cmd for Ctrl (Ctrl kept for Q, M and H, `mac-keeps-ctrl`), Option for Alt. The cap takes one line's height in
 running text. "About this manual" explains it. The keyboards name both on the modifier caps (Win / Cmd, Alt / Option), darken Cmd
 with Ctrl, and each page says which modifier a Mac takes. The build stops on a key combination typed by hand in a
 text ("Ctrl +", `hand_keys` in `tools/manuals.py`). The keyboards draw the default map; the laptop map's 21 moved

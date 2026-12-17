@@ -839,13 +839,14 @@ occlusion, 2.0 MB; built by
   lens. The 3D cockpit lights them whatever the Better cockpit items say (it is an
   opt-in of its own). The lights audit (2026-11-17) made every other lamp of the model its own node (`tools/f16d/cockpit3d.py`
   `LAMPS`; the caution panel's unlit legends too, shown while their lamp is dark), so MAL & IND LTS lights them all.
-  These light only in that test: they show a system the game does not model. TF FAIL, the blank eyebrow lamps, the marker beacon, FLCS BIT FAIL, the FLCS
-  FAIL lamps, STBY GAINS, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions ADC, AFT NOT
-  ENGAGED, ANTI SKID, BUC, C ADC, EEC, FLT CONT SYS, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL,
-  RADAR ALT, SEAT NOT ARMED, SEC (the AR status unit, the EPU's lamps, OXY LOW and STORES CONFIG work:
-  [modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.9, §5.12). LE FLAPS lights with the LE FLAPS switch at LOCK (part B, 2026-11-17:
-  the switch rests at AUTO, as the jet flies; FlightGear's failures.nas). ANTI SKID stays test only (no anti-skid
-  system; the model's switch has the parking brake's two positions only), SEAT NOT ARMED (the model has no seat safety lever). The panels' legends of the ELEC,
+  These light only in that test: they show a system the game does not model. The blank caution and eyebrow lamps,
+  the marker beacon, the FLCS FAIL lamps, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions AFT
+  NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT, SEAT NOT ARMED (the model has no
+  seat safety lever) and SEC. Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
+  `raw`): among them ANTI SKID (damage 5), ADC, C ADC and STBY GAINS (damage 11), FLT CONT SYS (damage 24 or a flight
+  control fault), TF FAIL, FLCS BIT FAIL, the AR status unit, the EPU's lamps, OXY LOW and STORES CONFIG
+  ([modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.9, §5.12). LE FLAPS lights with the LE FLAPS switch
+  at LOCK (the switch rests at AUTO, as the jet flies; FlightGear's failures.nas). The panels' legends of the ELEC,
   EPU, FLCS, AVTR, ECM and threat warning panels keep their sheet while off (`SHEET_KEPT`).
   The exterior lights panel works only where the 3D cockpit's switches can be clicked (Modern IAF,
   `Settings.cockpit_controls()`); in this game the jet's navigation lights and strobe stay on.

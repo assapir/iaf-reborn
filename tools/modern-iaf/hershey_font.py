@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Modern IAF's HUD and display font (modern-iaf/docs/cockpit.md §5): Hershey's Roman Simplex stroke font as a TTF.
 
-    python3 -I tools/iaf-2026/hershey_font.py   # tools/iaf-2026/fonts/futural.jhf -> modern-iaf/data/fonts/HersheySimplex.ttf
+    python3 -I tools/modern-iaf/hershey_font.py   # tools/modern-iaf/fonts/futural.jhf -> modern-iaf/data/fonts/HersheySimplex.ttf
 
 The source is Kamal Mostafa's hershey-fonts `futural.jhf` (James Hurt's format; the Hershey Fonts' notice in
 modern-iaf/data/fonts/HERSHEY.txt): one line per ASCII glyph from the space, each a vertex count and pairs of letters
@@ -18,7 +18,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "tools/iaf-2026/fonts/futural.jhf")
+SRC = os.path.join(ROOT, "tools/modern-iaf/fonts/futural.jhf")
 OUT = os.path.join(ROOT, "modern-iaf/data/fonts/HersheySimplex.ttf")
 SCALE = 32  # font units per Hershey unit: the capitals' 21 units -> 672 of 1000
 BASE = 9  # the Hershey baseline (y down)
@@ -102,7 +102,7 @@ def build():
             "copyright": "The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S. "
             "National Bureau of Standards. The format of the Font data in this distribution was originally created "
             "by James Hurt, Cognition, Inc.",
-            "description": "Roman Simplex (futural.jhf) stroked into outlines by Modern IAF's tools/iaf-2026/hershey_font.py",
+            "description": "Roman Simplex (futural.jhf) stroked into outlines by Modern IAF's tools/modern-iaf/hershey_font.py",
         }
     )
     fb.setupPost()

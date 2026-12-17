@@ -394,7 +394,7 @@ func laptop() -> void:
 			twice.append([seen[k], r])
 		seen[k] = r
 	check(twice.is_empty(), "laptop: no key on two records %s" % [twice])
-	# macOS takes Cmd + Q and Cmd + M: those rows say Ctrl, which the sim reads there too; the others say ⌘.
+	# macOS takes Cmd + Q, Cmd + M and Cmd + H: those rows say Ctrl, which the sim reads there too; the others say ⌘.
 	var was: bool = kt.cmd_is_ctrl
 	kt.cmd_is_ctrl = true
 	var names := [1, 4, 2].map(func(r): return t.key_name(t.default_key(r)))

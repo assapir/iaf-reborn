@@ -7,7 +7,7 @@
 #   "REBORN").
 # - modern-iaf (Modern IAF's setup wizard, its Done page, modern-iaf/docs/setup.md "Applications menu"): "Modern IAF" runs
 #   ./start-modern-iaf and "Modern IAF — Setup" runs ./modern-iaf-setup, both with the app icon (modern-iaf/branding/,
-#   tools/iaf-2026/logo.py).
+#   tools/modern-iaf/logo.py).
 # Linux: $XDG_DATA_HOME/applications/<id>.desktop (default ~/.local/share). The game's file name matches its window's
 # app id (iaf-reborn; Modern IAF's is "Modern IAF", which GNOME reads as modern-iaf), which is how GNOME / KDE pick the
 # window icon. Modern IAF's icon goes into the user's hicolor theme ($XDG_DATA_HOME/icons/hicolor).

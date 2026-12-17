@@ -1,5 +1,5 @@
 """Every one-shot sound of Modern IAF starts at its file's start (modern-iaf/docs/sound.md §1 "Onset"): the clip of each
-`once` row of soundprop.json has its onset (tools/iaf-2026/sounds.py `onset`) at most ONSET_MAX into the file.
+`once` row of soundprop.json has its onset (tools/modern-iaf/sounds.py `onset`) at most ONSET_MAX into the file.
 Needs ffmpeg, numpy and scipy (as sounds.py): python3 -I tests/test_sound_onsets.py"""
 import json
 import pathlib
@@ -9,7 +9,7 @@ import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 try:
-    snd = runpy.run_path(str(root / "tools/iaf-2026/sounds.py"), run_name="sounds")
+    snd = runpy.run_path(str(root / "tools/modern-iaf/sounds.py"), run_name="sounds")
 except ImportError as e:
     sys.exit(print(f"sound onsets: skipped ({e})"))
 if not shutil.which("ffmpeg"):

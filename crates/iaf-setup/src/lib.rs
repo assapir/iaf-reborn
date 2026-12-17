@@ -29,7 +29,7 @@ pub use sim::{
     DEFAULT_OFF, IRAN, Optional, SimCtx, SimInputs, save_sim_excluded, sim_adopt, sim_excluded, sim_expected,
     sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch, survey_sheets,
 };
-pub use steps::{COCKPITS, KEPT, OUTPUTS, disk_bytes, imagery_stale, uninstall};
+pub use steps::{COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, uninstall};
 
 /// The Hebrew content: the Hebrew retail CD (everything translated), or the preflight.us packs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

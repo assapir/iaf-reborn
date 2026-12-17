@@ -34,6 +34,7 @@
   ([פקודה], [מה קורה ב-Mac], [מה לעשות]),
   [יציאה מהמשימה: #key("Leave mission")], [Cmd יחד עם Q הוא היציאה של macOS עצמו: הוא סוגר את המשחק מיד. המסך #scr("keys_screen") מציג את המקש הזה עם Ctrl.], [להחזיק את מקש Ctrl עצמו, כפי שציור המקש מראה. או ללחוץ על #keycap("Esc") ולבחור #scr("end_flight").],
   [השתקה: #key("Mute / unmute sound")], [Cmd יחד עם M הוא המזעור של macOS עצמו: החלון יורד ל-Dock. המסך #scr("keys_screen") מציג את המקש הזה עם Ctrl.], [להחזיק את מקש Ctrl עצמו. או להחליף את #scr("mute") בהגדרות (@settings-sound).],
+  [ניגודיות התע"ל: #key("HUD CONT (contrast): next step")], [Cmd יחד עם H הוא ההסתרה של macOS עצמו: חלון המשחק נעלם. המסך #scr("keys_screen") מציג את המקש הזה עם Ctrl.], [להחזיק את מקש Ctrl עצמו, כפי שציור המקש מראה.],
   [הזזת הסמן של החיישן: #key("Slew EO sensor / radar cursor left") ושלושת שכניו], [מקש Ctrl עצמו עם מקש חץ מחליף שולחן עבודה ב-macOS.], [להחזיק את Cmd, כפי שציור המקש מראה.],
 )
 

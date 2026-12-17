@@ -130,9 +130,9 @@
 })
 
 // macOS (shared/controls/key_table.gd, modern-iaf/docs/front-end.md §9.1): the sim starts from the laptop map (the
-// record's `laptop` key), reads Cmd as Ctrl and names Alt Option. macOS itself takes Cmd + Q (quit) and Cmd + M
-// (minimise), so those two stay on Ctrl, which the sim reads on a Mac as well.
-#let mac-keeps-ctrl = ("Q", "M")
+// record's `laptop` key), reads Cmd as Ctrl and names Alt Option. macOS itself takes Cmd + Q (quit), Cmd + M
+// (minimise) and Cmd + H (hide), so those three stay on Ctrl, which the sim reads on a Mac as well.
+#let mac-keeps-ctrl = ("Q", "M", "H")
 #let key-mac(r) = {
   let k = if r.at("laptop", default: "") != "" { r.laptop } else { r.key }
   let parts = k.split(" + ")

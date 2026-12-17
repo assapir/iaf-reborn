@@ -4364,23 +4364,37 @@ mod tests {
         assert!(tr.lift.is_some_and(|l| !tr.samples[l].on_ground));
     }
 
-    /// The newest recording in the player's flights folder (user://flights, docs/blackbox.schema.json) scores
-    /// against Ramon's take-off without an error; skipped when the folder holds none.
+    /// The players' flights folders (user://flights) of both games' Godot projects, "Modern IAF" and "iaf-reborn",
+    /// on Linux, macOS and Windows, after `IAF_FLIGHTS`.
+    fn flights_dirs() -> Vec<String> {
+        let home = std::env::var("HOME").unwrap_or_default();
+        let appdata = std::env::var("APPDATA").unwrap_or_default();
+        let mut dirs = vec![std::env::var("IAF_FLIGHTS").unwrap_or_default()];
+        for project in ["Modern IAF", "iaf-reborn"] {
+            dirs.push(format!("{home}/.local/share/godot/app_userdata/{project}/flights"));
+            dirs.push(format!("{home}/Library/Application Support/Godot/app_userdata/{project}/flights"));
+            dirs.push(format!("{appdata}/Godot/app_userdata/{project}/flights"));
+        }
+        dirs
+    }
+
+    #[test]
+    fn the_flights_folders_are_both_games() {
+        let dirs = flights_dirs();
+        assert!(dirs.iter().any(|d| d.ends_with("app_userdata/Modern IAF/flights")));
+        assert!(dirs.iter().any(|d| d.ends_with("app_userdata/iaf-reborn/flights")));
+    }
+
+    /// The newest recording in the players' flights folders (`flights_dirs`, docs/blackbox.schema.json) scores
+    /// against Ramon's take-off without an error; skipped when the folders hold none.
     #[test]
     fn a_real_recorded_flight_scores() {
-        let home = std::env::var("HOME").unwrap_or_default();
-        let dirs = [
-            std::env::var("IAF_FLIGHTS").unwrap_or_default(),
-            format!("{home}/.local/share/godot/app_userdata/iaf-reborn/flights"),
-            format!("{home}/Library/Application Support/Godot/app_userdata/iaf-reborn/flights"),
-            format!("{}/Godot/app_userdata/iaf-reborn/flights", std::env::var("APPDATA").unwrap_or_default()),
-        ];
-        let newest = dirs
+        let newest = flights_dirs()
             .iter()
             .filter(|d| !d.is_empty())
             .flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()))
             .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("flight-")))
-            .max();
+            .max_by_key(|p| p.file_name().map(|n| n.to_os_string())); // flight-<date>_<time>: the newest, any folder
         let Some(path) = newest else {
             println!("skipped: no recorded flight in the flights folder (set IAF_FLIGHTS to one)");
             return;

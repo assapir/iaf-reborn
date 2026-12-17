@@ -1,7 +1,7 @@
 """usage: prep.py ICAO OUT_ROOT. Per-base survey inputs from files on disk: S2 10 m and the SoI 2015 photo (2 m) in UTM 36N, the OSM extract's layers."""
 import json, math, os, subprocess, sys
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-sys.path.insert(0, os.path.join(R, "tools/iaf-2026"))
+sys.path.insert(0, os.path.join(R, "tools/modern-iaf"))
 import osm_airbase as oa  # noqa: E402
 S2 = R + "/assets/source/imagery/sentinel2/ESA_WorldCover_10m_2021_v200_N%02dE%03d_S2RGBNIR.tif"
 PBF = R + "/assets/source/scenery/israel-and-palestine-260101.osm.pbf"

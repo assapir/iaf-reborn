@@ -41,7 +41,7 @@
     "loadout.flare": "open"
   },
   "notes": {
-    "model": "its own file name, which the sim's own plane yak130 (iaf-sim own, converted/own/planes) describes and Models: Detailed (the sim's fixed setting) draws; until its own model the MiG-29's shared/extra/models/mig29/mig29.glb stands in (gltf.gd DETAILED)",
+    "model": "its own file name, which the sim's own plane yak130 (iaf-sim own, converted/own/planes) describes and Models: Detailed (the sim's fixed setting) draws from its own model shared/extra/models/yak130/yak130.glb (gltf.gd DETAILED)",
     "scale": "1: our models are built true size",
     "type": "1030: ours, the aircraft definition shared/extra/planes/yak130 (airframe::id_for). Its flight data: data_set.rs Yak-130 on the 6-DoF (modern-iaf/docs/flight-model.md §9.23)",
     "radius_m": "half the span, 9.84 m",

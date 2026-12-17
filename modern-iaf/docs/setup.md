@@ -131,7 +131,7 @@ launchers under one folder instead (its `applications/` and `icons/`, `Applicati
 it. A scripted run (`IAF_DEFAULT_SETTINGS=1`) changes the menu only under an `IAF_LAUNCHER_ROOT` it was given, never
 the player's own.
 
-The icon files are drawn by `tools/iaf-2026/logo.py`: `icon.ico` holds the 16 to 256 px PNGs, `icon.icns` the 16 to
+The icon files are drawn by `tools/modern-iaf/logo.py`: `icon.ico` holds the 16 to 256 px PNGs, `icon.icns` the 16 to
 1024 px ones, and the 48 px and larger PNGs use `icon.svg`, the smaller ones `icon_small.svg` (bigger jets). The project's
 `config/icon` is `icon_256.png`; its export presets (Linux, Windows, macOS) are `modern-iaf/export_presets.cfg`
 ([docs/release.md](../../docs/release.md)).

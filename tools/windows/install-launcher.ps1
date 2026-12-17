@@ -3,7 +3,7 @@
 # extracted from iafjets.exe); "Jane's IAF (reborn) - Setup" runs setup.ps1 with ours (iaf-reborn/setup/icon.png). A
 # shortcut's icon must be an .ico: each PNG is wrapped in one (an .ico entry may hold a PNG) in assets/converted.
 # -Game modern-iaf (Modern IAF's setup wizard, its Done page): "Modern IAF" runs start-modern-iaf.ps1 and
-# "Modern IAF - Setup" runs modern-iaf-setup.ps1, both with modern-iaf/branding/icon.ico (tools/iaf-2026/logo.py).
+# "Modern IAF - Setup" runs modern-iaf-setup.ps1, both with modern-iaf/branding/icon.ico (tools/modern-iaf/logo.py).
 # -Remove takes the game's shortcuts away. Safe to re-run. ASCII only: Windows PowerShell 5.1 reads a script without a
 # BOM as ANSI.
 # -Menu: the folder the shortcuts' folder goes into (default: the user's Start Menu programs; with IAF_LAUNCHER_ROOT

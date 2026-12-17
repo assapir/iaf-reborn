@@ -35,7 +35,7 @@ The other four bases, from the same kinds of source:
 
 ## 2. The survey
 
-`tools/iaf-2026/base_survey/` (run with `python3 -I`, with `D` set to the survey's work folder that holds the
+`tools/modern-iaf/base_survey/` (run with `python3 -I`, with `D` set to the survey's work folder that holds the
 extracts): `blobs.py` finds bright objects against the ground within 90 m in S2, `survey.py` crops them with the OSM
 layers, `blobplot.py` numbers them, `rows.py OUT` writes the rows and checks them against the taxiways and the AI's
 taxi paths. `s2:<n>` in a row is that survey's object number.

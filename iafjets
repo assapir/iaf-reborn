@@ -4,7 +4,7 @@
 # IAF_SCENE=res://… starts that scene instead of the main menu (./mission-editor).
 set -euo pipefail
 cd "$(dirname "$0")"
-[[ -d assets/converted ]] || { echo "No game data yet: starting the setup wizard (./setup)." >&2; exec ./setup; }
+[[ -d assets/install ]] || { echo "No game data yet: starting the setup wizard (./setup)." >&2; exec ./setup; }
 cargo build --release -p iaf-godot
 godot=${GODOT:-godot}
 if ! command -v "$godot" >/dev/null && [[ -x /Applications/Godot.app/Contents/MacOS/Godot ]]; then

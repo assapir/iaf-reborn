@@ -896,7 +896,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (a bundle in a temporary folder); Windows is the user's test.
 - **The logo (2026-11-19, the user on Approvals A67: "e3 is selected. apply it everywhere"; [front-end.md](front-end.md)
   §4):** concept 4, the four-ship, with the medium faint roundel behind it, in `modern-iaf/branding/` (SVG masters, the
-  lockups' PNGs, the app icon at 1024 to 16 px; `tools/iaf-2026/logo.py`). Its horizontal lockup (the mark beside the
+  lockups' PNGs, the app icon at 1024 to 16 px; `tools/modern-iaf/logo.py`). Its horizontal lockup (the mark beside the
   name in one line) is the front end's top bar (every screen), the pause menu's and the Mission accomplished panel's
   head, the setup wizard's top bar and, the English and the Hebrew lockup each over its loading line, the start's splash
   (approved 26 Nov 2026, A128; the boot splash image `branding/splash.png` from the first frame, then the front end's

@@ -104,8 +104,8 @@ func cms(dir: int) -> void:
 	_e.cms(dir, w.now)
 
 
-## The AIFF (the Sufa's; nothing on a jet without one): `los` a line-of-sight interrogation about the FCR's cursor,
-## else SCAN. A friend replies, a hostile does not.
+## The AIFF (the Sufa's and the Barak's; nothing on a jet without one): `los` a line-of-sight interrogation about the
+## FCR's cursor, else SCAN. A friend replies, a hostile does not.
 func interrogate(los: bool) -> void:
 	if not aiff:
 		return

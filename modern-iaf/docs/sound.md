@@ -12,16 +12,16 @@ licensed recording, a tone we computed or our TTS. The readers take these files 
 
 | what | authored in | made by | compiled to (under `assets/`) |
 |---|---|---|---|
-| sound effects | `data/sounds/*.ogg`, `soundprop.json` | `tools/iaf-2026/sounds.py` | `converted/own/resource/soundfiles/soundprop.trx` + clips |
+| sound effects | `data/sounds/*.ogg`, `soundprop.json` | `tools/modern-iaf/sounds.py` | `converted/own/resource/soundfiles/soundprop.trx` + clips |
 | voices, radio phrases | `data/sounds/voices.json` | `iaf-sim voices` (Kokoro, §5) | the same folder: `phrasetemplates.trx`, `phraseparticalsdata.trx` + clips |
 | keys | `data/keys.json` | by hand | `converted/own/keys.json` |
 
 ```sh
 cargo run --release -p iaf-setup --bin iaf-sim -- own        # or: all
-VENV/bin/python -I tools/iaf-2026/sounds.py DL      # remakes the effects from the downloads in DL
+VENV/bin/python -I tools/modern-iaf/sounds.py DL      # remakes the effects from the downloads in DL
 IAF_KOKORO_PYTHON=VENV/bin/python cargo run --release -p iaf-setup --bin iaf-sim -- voices   # remakes the voices (§5)
 ```
-`sounds.py`'s header gives its setup (a venv with numpy and scipy; ffmpeg with libvorbis); `tools/iaf-2026/kokoro_tts.py`'s
+`sounds.py`'s header gives its setup (a venv with numpy and scipy; ffmpeg with libvorbis); `tools/modern-iaf/kokoro_tts.py`'s
 header gives Kokoro's (§5.3). A `voices` run makes only the clips whose input changed or that are missing (§5.5;
 `--force` every clip, `--only` the clips it names; the five computed radio clips, `kch2`, `twr_pause`, `key_on`,
 `key_off` and `radio_gap`, when `--only` names them, they are missing or their recipe changed). A clip is written
@@ -377,7 +377,7 @@ both in `modern-iaf/data/music/`.
   bus: the fade at Fly moves the same player volume.
 - **Code:** `modern-iaf/menu/music.gd` (the player sits on the tree's root, so the fade outlives the front end) over
   `shared/audio/menu_music.gd`, which the 1998 game's front end and credits roll use for the same level and fade.
-- **Made by** `tools/iaf-2026/music/theme.py` from our own MIDI (`theme.mid`, `sting.mid` beside it), rendered with
+- **Made by** `tools/modern-iaf/music/theme.py` from our own MIDI (`theme.mid`, `sting.mid` beside it), rendered with
   FluidSynth and the FluidR3_GM SoundFont (Frank Wen, MIT), with synthesised booms, risers and a sub pulse, a
   convolution hall, mastered to −14 LUFS. Key D minor, 135 BPM, 126 bars; its header gives the form and the
   setup. The research behind it (other flight games' menu themes, how ours differs): [research/theme-music.md](research/theme-music.md). `python3 -I theme.py OUT [sting]` remakes both (or the sting only, bit for bit); `measure.sh` gives their
@@ -727,7 +727,7 @@ Records 108–114 (the original's cheats) are labelled by what they do (docs/con
 
 ## 5. The voices: Kokoro, Betty's chain and the radio chain
 9 November 2026 (item A5). `iaf-sim voices` (`crates/iaf-tools/src/sim_voices.rs`) makes every speech clip:
-1. Kokoro-82M v1.0[^kokoro] says each `voices.json` line in one pass (`tools/iaf-2026/kokoro_tts.py`, the only
+1. Kokoro-82M v1.0[^kokoro] says each `voices.json` line in one pass (`tools/modern-iaf/kokoro_tts.py`, the only
    Python step: Kokoro is a PyTorch model), in the role's voice and speed, as 24 kHz float;
 2. Rust trims it and runs Betty's chain (§5.1) or the radio chain (§5.2);
 3. ffmpeg writes it as 22050 Hz mono Ogg Vorbis, quality 4, into `modern-iaf/data/sounds/`, which ships the clips;
@@ -835,7 +835,7 @@ The Hebrew clips (§3.1) are BlueTTS BlueV3[^blue]: the code and weights MIT, th
 voices CC BY 4.0 (made from LibriTTS-R speakers), the vocoder OpenRAIL-M ([research/hebrew-voices.md](research/hebrew-voices.md)
 §4 and §6 list each file, its licence and size). Like Kokoro it runs only where the clips are made, never at the
 player's setup or in the game: the clips ship in the repository and `iaf-sim own` deploys them.
-- **Setup** (once, outside the repo; `tools/iaf-2026/blue_tts.py`'s header): a folder (named by `IAF_BLUE_DIR`)
+- **Setup** (once, outside the repo; `tools/modern-iaf/blue_tts.py`'s header): a folder (named by `IAF_BLUE_DIR`)
   with the BlueTTS code (git 91b1789), the BlueV3 ONNX files with the int8 vector estimator and the voices, and the
   RenikudPlus model; a Python with onnxruntime, numpy, soundfile and renikud-plus (`IAF_BLUE_PYTHON`); ffmpeg. Run:
   `IAF_BLUE_DIR=DIR IAF_BLUE_PYTHON=VENV/bin/python nice target/release/iaf-sim voices --he [--only <part of a file

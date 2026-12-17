@@ -85,7 +85,7 @@ func _ready() -> void:
 	_install_unattended()
 
 
-## The logo (modern-iaf/branding/, tools/iaf-2026/logo.py): the horizontal lockup for a dark background, the mark
+## The logo (modern-iaf/branding/, tools/modern-iaf/logo.py): the horizontal lockup for a dark background, the mark
 ## on the leading side of the name in language `lang` ("en": MODERN IAF, "he": הזרוע הארוכה), `h` px tall,
 ## mipmapped so it stays smooth at every window size, `name` its accessible name. The wizard's top bar and the front
 ## end's (front_end.gd _mark: its top bar, the pause menu, the Mission accomplished panel) show it.

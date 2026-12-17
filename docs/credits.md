@@ -229,15 +229,15 @@ The sim's cockpit display data (`modern-iaf/data/planes/_shared/cockpit/`, moder
 the TSD map and the radar's ground-map picture are made from OpenStreetMap (© OpenStreetMap contributors, ODbL
 1.0[^osm]): OSM's simplified land polygons from osmdata.openstreetmap.de, the boundary relations of Israel, the West
 Bank's Areas A, B and C and Hebron's H1 (the areas mapped in OSM from geomolg.ps) and the Gaza Strip, and the large
-lakes, via `tools/iaf-2026/cockpit_displays.py`. The RWR glyph sheet and the ADI ball are our own drawing (their SVG
-sources in `tools/iaf-2026/cockpit/`). The line the sim's wizard and credits roll need: "TSD map © OpenStreetMap
+lakes, via `tools/modern-iaf/cockpit_displays.py`. The RWR glyph sheet and the ADI ball are our own drawing (their SVG
+sources in `tools/modern-iaf/cockpit/`). The line the sim's wizard and credits roll need: "TSD map © OpenStreetMap
 contributors, available under the Open Database Licence (ODbL) 1.0: openstreetmap.org/copyright". The original game
 takes the same map with Briefing map on Modern (setup's `extras` step, docs/front-end.md §8 "Modern map"): its setup
 wizard's Attributions list "Modern TSD map (Extras: Briefing map Modern): © OpenStreetMap contributors (ODbL 1.0)",
 and its credits roll (`shared/credits.json` `roll`) "Modern TSD Map: Map data © OpenStreetMap contributors
 (openstreetmap.org/copyright), ODbL 1.0".
 
-The sim's sound clips (`modern-iaf/data/sounds/`, made by `tools/iaf-2026/sounds.py`) are CC0 recordings from
+The sim's sound clips (`modern-iaf/data/sounds/`, made by `tools/modern-iaf/sounds.py`) are CC0 recordings from
 freesound.org[^freesound] and tones we computed. CC0 asks for no credit; we name every author anyway: ikbenraar,
 pillwave, 77Pacer, nuckan, qubodup, Seidhepriest, Jetrod, craigsmith (the USC Gold / Red / Sunset Editorial libraries;
 also the canopy and the touchdown's tyre skid), LilMati, Rudmer_Rotteveel (also the afterburner and its light-off, from
@@ -252,7 +252,7 @@ Apache-2.0; the voices david, ariel, jonathan, yael, lily, shira and tamar CC BY
 Y. Koizumi et al.; the vocoder BigScience OpenRAIL-M, fine-tuned from Supertone's Supertonic-3), made once by
 `iaf-sim voices --he` and kept in `modern-iaf/data/sounds/he/` (modern-iaf/docs/sound.md §3.1). The lines the sim's setup wizard and its credits roll show: the `sim` records of `shared/credits.json`.
 The sim's music (`modern-iaf/data/music/`, modern-iaf/docs/sound.md §1.12), the main theme and the sting, is our own
-work under CC BY-SA 4.0[^ccbysa] (`modern-iaf/data/music/LICENCE.txt`), made by `tools/iaf-2026/music/theme.py` from our
+work under CC BY-SA 4.0[^ccbysa] (`modern-iaf/data/music/LICENCE.txt`), made by `tools/modern-iaf/music/theme.py` from our
 own MIDI. It is played by the FluidR3_GM SoundFont by Frank Wen (Copyright (c) 2000-2002, 2008 Frank Wen, MIT)[^fluidr3]:
 the game ships only the rendered audio, not the SoundFont. The sim's setup wizard and Credits page list both
 (`shared/credits.json` `sim`: "Modern IAF music", "FluidR3_GM"); the original game's Attributions and credits roll
@@ -285,8 +285,8 @@ The sim's screens (its setup wizard first) use Heebo, `modern-iaf/data/fonts/Hee
 (`modern-iaf/data/fonts/OFL.txt`), from Google Fonts[^heebo]. The wizard's Attributions page names it.
 
 The sim's HUD, MFDs and panoramic display use Hershey's Roman Simplex stroke font (the user's choice, Approvals A9),
-`modern-iaf/data/fonts/HersheySimplex.ttf`, which `tools/iaf-2026/hershey_font.py` strokes into outlines from Kamal
-Mostafa's `futural.jhf`[^hershey] (`tools/iaf-2026/fonts/`). Its terms ask for two acknowledgements, kept with the data
+`modern-iaf/data/fonts/HersheySimplex.ttf`, which `tools/modern-iaf/hershey_font.py` strokes into outlines from Kamal
+Mostafa's `futural.jhf`[^hershey] (`tools/modern-iaf/fonts/`). Its terms ask for two acknowledgements, kept with the data
 (`modern-iaf/data/fonts/HERSHEY.txt`) and on the wizard's Attributions page and the credits: "The Hershey Fonts were
 originally created by Dr. A. V. Hershey while working at the U. S. National Bureau of Standards" and "The format of
 the Font data in this distribution was originally created by James Hurt, Cognition, Inc."
@@ -323,7 +323,7 @@ cockpits: the F-16s' from the FlightGear F-16's cockpit (GPL 2.0 or later, § Mo
 
 ## Modern IAF's logo
 
-The logo (`modern-iaf/branding/`, drawn by `tools/iaf-2026/logo.py`; the user's pick of 19 November 2026) is our own
+The logo (`modern-iaf/branding/`, drawn by `tools/modern-iaf/logo.py`; the user's pick of 19 November 2026) is our own
 drawing: four F-35s over the two names, with a faint roundel behind them. The jets' outline is traced from the F-35I
 model, so the logo carries that model's credit: "Lockheed Martin F35 Lightning II" by andertan, CC BY 4.0 (§ Model
 credits). The F-35I record of `shared/credits.json` `sim` holds the line "The Modern IAF logo's aircraft outline is

@@ -218,7 +218,7 @@ const RECORDS := [
 ## The jets that may load each record: id -> {jet: [count, stations A..I]}, a jet by its bdb type code. A jet with an
 ## aircraft definition loads its weapons.loads ({"<record id>": [count, stations]}) instead, always with its
 ## weapons.modern "always" (the Sufa, the Ra'am, the F-35I); every other jet only with Extras "Weapons" on Modern.
-## Which jet carried what, and the stations: docs/real-weapons.md §1.7.
+## Which jet carried what: docs/real-weapons.md §1.7; the stations: docs/weapons.md §13.
 ## The Sufa (docs/f16i.md §5): the IR missiles on the wingtip rails and the outer pylons (1–3, 7–9, as the F-16's
 ## AIM-9L), the JDAMs on the heavy wing stations 3, 4, 6, 7, four GBU-39s on a BRU-61 rack there. The Barak (100): the
 ## IR missiles as the AIM-9L, the JDAMs on 3, 4, 6, 7 (the IAF's F-16s), the GBU-39s on 3 / 7. The F-15 (110): the

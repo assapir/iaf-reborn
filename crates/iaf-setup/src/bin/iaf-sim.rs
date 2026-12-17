@@ -3,7 +3,7 @@
 //! stamp the wizard reads, so a step built here is "up to date" there (modern-iaf/docs/setup.md §3). Outputs built
 //! before by a run that wrote no stamp are adopted when they are current (`iaf_setup::sim_adopt`).
 //!
-//! `iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|scenery|textures|all> [assets-dir (assets)] [--redo]`
+//! `iaf-sim <terrain|terrain-iran|db|missions|own|fm|airbases|models|scenery|textures|all> [assets-dir (assets)] [--redo]`
 //! (run from the repo root: the data is `modern-iaf/data`)
 //! `iaf-sim adopt [assets-dir (assets)]`: only stamp the current outputs built without a stamp; prints each step's state
 //! `iaf-sim terrain --box E0 N0 E1 N1 | --out <dir> [--threads N] [assets-dir]`: a theatre elsewhere (tests, studies):
@@ -22,13 +22,15 @@
 //! - `scenery`: the buildings, trees, roads and city lights' stand-ins (modern-iaf/docs/scenery.md) →
 //!   `converted/terrain/israel/scenery/`, `converted/terrain/israel/roads/`; needs GDAL;
 //! - `fm`: the jets' flight data (modern-iaf/docs/flight-model.md) → `converted/own/resource/md/`;
-//! - `own`: the sound table and clips, the key table, the cockpit display data, the F-16's aircraft descriptor;
+//! - `models`: the F-15I Ra'am from the FlightGear F-15 (download) → `converted/own/planes/f15i/`;
+//! - `own`: the sound table and clips, the key table, the cockpit display data, the aircraft descriptors of the F-16, the MiG-29A
+//!   and the Yak-130;
 //! - `textures`: the CC0 ground and model textures (download);
 //! - `all`: every step of the wizard's plan;
 //! - `voices`: Kokoro text to speech through Betty's chain or the radio chain (modern-iaf/docs/sound.md §5) →
 //!   the clips in `modern-iaf/data/sounds/`, then `own`; needs ffmpeg and the Python of
-//!   `tools/iaf-2026/kokoro_tts.py` (`IAF_KOKORO_PYTHON`); `voices --he`: the Hebrew radio clips by BlueTTS
-//!   (`tools/iaf-2026/blue_tts.py`, `IAF_BLUE_PYTHON`) into `modern-iaf/data/sounds/he/`.
+//!   `tools/modern-iaf/kokoro_tts.py` (`IAF_KOKORO_PYTHON`); `voices --he`: the Hebrew radio clips by BlueTTS
+//!   (`tools/modern-iaf/blue_tts.py`, `IAF_BLUE_PYTHON`) into `modern-iaf/data/sounds/he/`.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;

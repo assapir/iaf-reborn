@@ -18,7 +18,8 @@ use crate::{Ctx, Hebrew, Imagery, Outcome, Step};
 pub const COCKPITS: [&str; 9] = ["f16", "f15", "f4-2000", "phantom", "cfir", "lavi", "mirage", "mig23", "mig29"];
 
 /// What the setup writes under `assets/` (folders and files), which the CD launcher's UNINSTALL removes
-/// (docs/setup.md "Uninstall"). Anything else there (the decompile, the manuals) stays.
+/// (docs/setup.md "Uninstall"), `converted` but for [`SIM_CONVERTED`]. Anything else there (the decompile, the
+/// manuals) stays.
 pub const OUTPUTS: &[&str] = &[
     "install",
     "install.stamp",
@@ -35,24 +36,52 @@ pub const OUTPUTS: &[&str] = &[
     "setup.json",
 ];
 
+/// Modern IAF's compiled data and its stamps (in `modern-iaf`) under `assets/converted`, as its game reads them
+/// (modern-iaf/sim_settings.gd `OWN_CONVERTED`): the 1998 game's UNINSTALL keeps them. `objects/objects.json` is
+/// shared (Modern IAF's key "sim.bdb" in it).
+pub const SIM_CONVERTED: &[&str] =
+    &["own", "terrain/israel", "terrain/iran", "modern-iaf", "missions/sim.bdb.json", "objects/objects.json"];
+
 /// What the setup keeps on an uninstall unless asked: the imported packs (the pack zips may be gone) and the
 /// downloads (imagery: hours and tens of GB to fetch again; the scenery's and the F-15's sources; the third-party
 /// textures).
 pub const KEPT: &[&str] =
     &["packs", "source/imagery", "source/scenery", "source/roads", "source/f15", "source/ambientcg", "thirdparty"];
 
-/// Removes the setup's outputs ([`OUTPUTS`]) from `assets`, and with `everything` the [`KEPT`] ones too; a
-/// missing one is fine.
+/// Removes the setup's outputs ([`OUTPUTS`]) from `assets`, Modern IAF's ([`SIM_CONVERTED`]) kept, and with
+/// `everything` the [`KEPT`] ones too; a missing one is fine.
 pub fn uninstall(assets: &Path, everything: bool) -> Result<()> {
     let kept: &[&str] = if everything { KEPT } else { &[] };
     for name in OUTPUTS.iter().chain(kept) {
         let p = assets.join(name);
-        if p.is_dir() {
+        if *name == "converted" && p.is_dir() {
+            remove_except(assets, &p, SIM_CONVERTED)?;
+        } else if p.is_dir() {
             remove_dir(assets, &p)?;
         } else if p.exists() {
             std::fs::remove_file(&p).with_context(|| format!("removing {}", p.display()))?;
         }
     }
+    Ok(())
+}
+
+/// Removes everything in `dir` but the paths `keep` (relative to `dir`, `/` between their parts), then `dir` itself
+/// when that left it empty.
+fn remove_except(assets: &Path, dir: &Path, keep: &[&str]) -> Result<()> {
+    for e in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))?.flatten() {
+        let (p, name) = (e.path(), e.file_name().to_string_lossy().into_owned());
+        let inner: Vec<&str> = keep.iter().filter_map(|k| k.strip_prefix(name.as_str())?.strip_prefix('/')).collect();
+        if keep.contains(&name.as_str()) {
+            continue;
+        } else if p.is_dir() && !inner.is_empty() {
+            remove_except(assets, &p, &inner)?;
+        } else if p.is_dir() {
+            remove_dir(assets, &p)?;
+        } else {
+            std::fs::remove_file(&p).with_context(|| format!("removing {}", p.display()))?;
+        }
+    }
+    let _ = std::fs::remove_dir(dir); // only when empty
     Ok(())
 }
 
@@ -533,6 +562,61 @@ mod uninstall_tests {
         );
         uninstall(&dir, true).unwrap();
         assert!(!dir.join("packs").exists() && !dir.join("source/imagery").exists() && dir.join("manual_en").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The 1998 game's UNINSTALL keeps Modern IAF's compiled data and stamps in a folder both games share.
+    #[test]
+    fn keeps_modern_iafs_data() {
+        // The list is the one Modern IAF reads its converted data through.
+        let gd = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/sim_settings.gd"));
+        let gd = gd.unwrap();
+        let own = gd.lines().skip_while(|l| !l.starts_with("const OWN_CONVERTED")).nth(1).unwrap();
+        let mut listed: Vec<&str> = own.split('"').skip(1).step_by(2).map(|k| k.trim_end_matches('/')).collect();
+        listed.sort();
+        let mut ours = SIM_CONVERTED.to_vec();
+        ours.sort();
+        assert_eq!(listed, ours, "sim_settings.gd OWN_CONVERTED");
+        let dir = std::env::temp_dir().join(format!("iaf-setup-uninstall-sim-{}", std::process::id()));
+        let c = dir.join("converted");
+        for d in [
+            "own/planes",
+            "terrain/israel",
+            "terrain/iran",
+            "terrain/theatre",
+            "modern-iaf/missions",
+            "missions",
+            "objects",
+        ] {
+            std::fs::create_dir_all(c.join(d)).unwrap();
+        }
+        for f in [
+            "own/keys.json",
+            "modern-iaf/sim-db.stamp",
+            "missions/sim.bdb.json",
+            "missions/311.json",
+            "objects/objects.json",
+            "objects/tank.gltf",
+            "terrain/airbases.json",
+            "keys.json",
+            "planes.stamp",
+        ] {
+            std::fs::write(c.join(f), "x").unwrap();
+        }
+        uninstall(&dir, false).unwrap();
+        for kept in SIM_CONVERTED.iter().chain(&["modern-iaf/sim-db.stamp", "own/keys.json"]) {
+            assert!(c.join(kept).exists(), "{kept} kept");
+        }
+        for gone in ["terrain/theatre", "terrain/airbases.json", "missions/311.json", "objects/tank.gltf", "keys.json"]
+        {
+            assert!(!c.join(gone).exists(), "{gone} removed");
+        }
+        assert!(!c.join("planes.stamp").exists(), "the 1998 game's stamps removed");
+        std::fs::remove_dir_all(&dir).unwrap();
+        // Without Modern IAF's data the folder goes as a whole.
+        std::fs::create_dir_all(c.join("terrain/theatre")).unwrap();
+        uninstall(&dir, false).unwrap();
+        assert!(!c.exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

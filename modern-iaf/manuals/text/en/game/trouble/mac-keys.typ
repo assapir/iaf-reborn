@@ -34,6 +34,7 @@ On macOS the game starts from the #term("Laptop key map"), which uses only the k
   ([Command], [What happens on a Mac], [What to do]),
   [Leave mission: #key("Leave mission")], [Cmd with Q is macOS's own quit: it closes the game at once. The #scr("keys_screen") screen shows this key with Ctrl.], [Hold the Ctrl key itself, as the cap shows. Or press #keycap("Esc") and select #scr("end_flight").],
   [Mute: #key("Mute / unmute sound")], [Cmd with M is macOS's own minimise: the window goes to the Dock. The #scr("keys_screen") screen shows this key with Ctrl.], [Hold the Ctrl key itself. Or switch #scr("mute") in the settings (@settings-sound).],
+  [HUD contrast: #key("HUD CONT (contrast): next step")], [Cmd with H is macOS's own hide: the game's window disappears. The #scr("keys_screen") screen shows this key with Ctrl.], [Hold the Ctrl key itself, as the cap shows.],
   [The cursor's slew: #key("Slew EO sensor / radar cursor left") and its three neighbours], [The Ctrl key itself with an arrow key changes the macOS desktop.], [Hold Cmd, as the cap shows.],
 )
 

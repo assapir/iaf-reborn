@@ -406,7 +406,7 @@ centreline in the roll.
   (`setup/wizard_theme.gd`); every sim screen (the front end, the loading screen, the pause menu, the flight's
   overlays) takes its colours from there. The setup wizard keeps Godot's default dark theme (`wizard_theme.gd`).
 - **The logo** (the user's pick of 2026-11-19, concept 4 with the roundel E3, medium disc: four F-35s over the two
-  names, a faint roundel behind the jets and the big name; `modern-iaf/branding/`, drawn by `tools/iaf-2026/logo.py`,
+  names, a faint roundel behind the jets and the big name; `modern-iaf/branding/`, drawn by `tools/modern-iaf/logo.py`,
   credits in docs/credits.md "Modern IAF's logo"). The screens show its horizontal lockup (`bar_<lang>_dark`, the
   layout fix of 2026-11-19: the stacked one was too small to read in the bar): the mark (the four-ship over the faint
   disc, as in the app icon) on the inline start of the name in one line, MODERN IAF in English, הזרוע הארוכה in
@@ -709,8 +709,8 @@ Flight, Weapons, Sensors and displays, Views, General. The tabs on the inline-st
 top of the list lights as the list scrolls (`front_end.gd spy`; the Joystick screen's Devices, Axes and Buttons too).
 Back in the bottom bar, as Esc, goes to the Settings on Devices; the top bar's breadcrumbs read Hangar · Settings ·
 Devices · Keys. A row shows the command and its key; on macOS a key with Ctrl shows as ⌘ and one with Alt as Option
-(`KeyTable.mac_symbols`, which the sim sets; the 1998 game keeps Cmd and Alt; docs/controls.md §2). Leave mission and
-Mute show Ctrl + Q and Ctrl + M there: macOS takes ⌘ + Q and ⌘ + M itself, and Ctrl works. The
+(`KeyTable.mac_symbols`, which the sim sets; the 1998 game keeps Cmd and Alt; docs/controls.md §2). Leave mission,
+Mute and HUD CONT show Ctrl + Q, Ctrl + M and Ctrl + H there: macOS takes ⌘ + Q, ⌘ + M and ⌘ + H itself, and Ctrl works. The
 table's records without a group are the commands the sim lacks (the chat, the 1998 wingman orders the four-ship does not use (100, 102, 103), the debug keys, the
 screen capture): no row.
 
@@ -970,7 +970,7 @@ How the flight reads it:
   positions, every bar has its event's sign and size, the lever forward is a full throttle bar); the hat through the
   1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 227 commands listed (no drag chute), one head-look set;
   the Hotas X's map; with `Settings.laptop_keys` on, the laptop map: the rudder on Z / X, no key on two records, no
-  numpad key, Ctrl + Q and Ctrl + M named with Ctrl on macOS, a stored key wins over it; a `devices.json` from before 2026-11-14 and a settings file with reborn's
+  numpad key, Ctrl + Q, Ctrl + M and Ctrl + H named with Ctrl on macOS, a stored key wins over it; a `devices.json` from before 2026-11-14 and a settings file with reborn's
   `[keys]` entries both load into `Settings.key_bindings`. `iaf-sim own`'s unit test checks the laptop table compiles
   the same way.
 - `modern-iaf/tests/test_devices.gd` `second`: rudder pedals as a second fake device: 6 + 6 axis rows, the rudder on the

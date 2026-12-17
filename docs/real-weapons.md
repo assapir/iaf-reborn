@@ -332,17 +332,18 @@ docs/f15i.md §9):
   weapons"[^fpri26]: offered on the F-15I since 2026-11-02 (the user's decision), on the BLU109's seven stations
   B, C, D, E, F, G, H (inferred), as is the seventh BLU109 on the centreline.
 
-Stations (`modern_weapons.gd` `LOADS`; letters A–I are the Arming screen's stations 1–9):
-- **Barak**: AIM-9X and Python 5 on A, B, C, G, H, I, where the F-16 carries its AIM-9L (inferred: no official
-  station list). GBU-31 and GBU-38 on C, D, F, G: the IAF's F-16s load JDAMs on the inner wing pylons as well as the
-  standard heavy ones[^avi23]. GBU-39 four to a rack on C / G (inferred from the eight on two racks[^ar39]).
-- **F-15**: AIM-9X two to a wing pylon on A / I, as its AIM-9L; GBU-31 on B, E, H, the wing pylons and the centreline
-  ("three GBU-31(V)1 JDAM bombs, loaded on the centerline and wing stations"[^avi23]); SPICE1 a pair on the wing
-  pylons B / H[^twzspice] (the photo's caption calls the pair 2,000 lb SPICEs, the article's text 1,000 lb ones).
-- **F-15I Ra'am** (its own loads, docs/f15i.md §3): the SPICE1 on B / H as the Baz's pair (the F-15I's own stations:
-  no source, inferred).
-- **F-35I** (docs/f35i.md §3.1): AIM-9X on the outboard pylons A / I[^dt35]; GBU-31, GBU-31(V)3 (as the GBU-31) and GBU-32 in the bays C / G and on
-  the heavy pylons B / H; GBU-39 four to a bay on C / G[^raaf39].
+Stations: the table in [weapons.md](weapons.md) §13 (`modern_weapons.gd` `LOADS`; the Arming screen's stations 1–9).
+Their sources:
+- **Barak**: the AIM-9X and Python 5 where the F-16 carries its AIM-9L (inferred: no official station list). The
+  GBU-31 and GBU-38 on the inner wing pylons as well as the standard heavy ones: the IAF's F-16s load JDAMs there[^avi23].
+  The GBU-39 four to a rack on two racks (inferred from the eight on two racks[^ar39]).
+- **F-15**: the AIM-9X two to a wing pylon, as its AIM-9L; the GBU-31 on the wing pylons and the centreline ("three
+  GBU-31(V)1 JDAM bombs, loaded on the centerline and wing stations"[^avi23]); the SPICE1 a pair on the wing
+  pylons[^twzspice] (the photo's caption calls the pair 2,000 lb SPICEs, the article's text 1,000 lb ones).
+- **F-15I Ra'am** (its own loads, docs/f15i.md §3): the SPICE1 as the Baz's pair (the F-15I's own stations: no
+  source, inferred).
+- **F-35I** (docs/f35i.md §3.1): the AIM-9X on the outboard pylons[^dt35]; the GBU-31, GBU-31(V)3 and GBU-32 in the bays and on the
+  heavy pylons (inferred); the GBU-39 four to a bay[^raaf39].
 
 ### 1.8 Spike and SPICE: the SPICE 1000 and 2000 built, the Spike NLOS a model only (open)
 
@@ -364,7 +365,7 @@ Spike NLOS has none. Research of 30 October 2026.
 
 **What adding them as weapons needs** (open, a follow-up; `modern_weapons.gd` belongs to the weapons work):
 - **SPICE 2000**: built (§1.6); its IAF carriers and stations: open (only Modern IAF's loadout editor loads it).
-- **SPICE 1000** on the Barak, the Sufa and the F-35I: their stations in iaf-reborn (§1.7; Modern IAF loads it on
+- **SPICE 1000** on the Barak, the Sufa and the F-35I: their stations in iaf-reborn ([weapons.md](weapons.md) §13; Modern IAF loads it on
   inferred stations, modern-iaf/docs/data-formats.md §3).
 - **Spike NLOS**: none until the game has a helicopter station; its record would be an electro-optical guided missile
   (type 600 as the AGM-65, inferred) with 25 km range[^avinlos].

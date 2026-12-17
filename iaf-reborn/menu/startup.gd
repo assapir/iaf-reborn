@@ -34,8 +34,9 @@ func _ready() -> void:
 
 
 func run() -> void:
-	# No game data yet (a launch that bypassed ./setup and ./iafjets), or --setup: the setup wizard.
-	if Settings.setup_asked() or not DirAccess.dir_exists_absolute(Settings.assets_dir().path_join("converted")):
+	# No game data yet (a launch that bypassed ./setup and ./iafjets; assets/converted alone may be Modern IAF's), or
+	# --setup: the setup wizard.
+	if Settings.setup_asked() or not DirAccess.dir_exists_absolute(Settings.assets_dir().path_join("install")):
 		get_tree().change_scene_to_file.call_deferred(SETUP)
 		return
 	if Settings.cd_launcher:

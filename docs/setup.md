@@ -177,11 +177,13 @@ scenery then tries only the failed files once more.
 ## Uninstall
 
 The CD launcher's UNINSTALL button (Extras → CD launcher, docs/front-end.md §18.1) asks first, then removes what the
-setup wrote under `assets/` (`iaf_setup::OUTPUTS`): `install`, `v1.0`, `v1.1`, `patch`, `converted` (Modern IAF's compiled data in `converted/modern-iaf` and `converted/own` included),
+setup wrote under `assets/` (`iaf_setup::OUTPUTS`): `install`, `v1.0`, `v1.1`, `patch`, `converted` but Modern IAF's compiled data and stamps (`iaf_setup::SIM_CONVERTED`: `own`, `terrain/israel`,
+`terrain/iran`, `modern-iaf`, `missions/sim.bdb.json` and `objects/objects.json`, which Modern IAF keeps playing from),
 `packs-none`, `hebrew-cd`, `hebrew-cd-pick`, the stamps and `setup.json`. The imported packs (`packs`), the imagery
 downloads (`source/imagery`), the scenery's, the roads' and the F-15's sources (`source/scenery`, `source/roads`, `source/f15`; `iaf_setup::KEPT`) and the ambientCG zips and textures
 (`source/ambientcg`, `thirdparty`) stay unless the box "Also remove the imported Hebrew packs and the
-downloaded imagery" is ticked: getting them back needs the pack zips and hours of downloads. Everything else under
+downloaded imagery" is ticked: getting them back needs the pack zips and hours of downloads. With it ticked,
+Modern IAF's textures (in `thirdparty`) and the downloads it shares go too; its setup fetches them again. Everything else under
 `assets/` stays, and so do the pilots, settings and logs in the user folder, the repo and the built extension. The
 game then quits; `./setup` installs again. The launcher's INSTALL button opens the setup wizard.
 
@@ -216,7 +218,7 @@ Their output goes to the step's log.
 Godot 4.7 or 4.8 first. A missing one opens a dialog (zenity or kdialog on Linux,
 osascript on macOS, else the terminal) with the install command. Then it builds the game's extension and opens the
 wizard (`iaf-reborn/setup/wizard.tscn`). `./iafjets` starts `./setup` when there is no game data, and so does the game's
-start-up when `assets/converted` is missing. The desktop launcher "Jane's IAF (reborn) — Setup" runs it too.
+start-up when `assets/install` is missing (`assets/converted` alone may hold only Modern IAF's data). The desktop launcher "Jane's IAF (reborn) — Setup" runs it too.
 Windows: `.\setup.ps1`, `.\iafjets.ps1` and `.\mission-editor.ps1` (`tools/windows/launch.ps1`) do the same; a
 missing tool opens a message box. `tools\windows\setup-cli.ps1` runs the steps from a terminal through `iaf-setup`.
 

@@ -375,8 +375,8 @@ func _update_clusters(delta: float) -> void:
 
 
 ## 0x100: smoke3 puff, 2.5 s, width 1x -> 3x, grey 40 (0x400: white), rising 5.6..10.1 m/s with
-## ±2.4 m/s sideways jitter (no wind: the mission weather is not decoded). The flare's smoke (0x8000,
-## docs/weapons.md §10) is the same puff with its own `life` and start `width`.
+## ±2.4 m/s sideways jitter, drifting with the wind (GpuFx.wind; zero, the original, without Better physics' wind).
+## The flare's smoke (0x8000, docs/weapons.md §10) is the same puff with its own `life` and start `width`.
 func smoke_puff(pos: Vector3, white := false, life := PUFF_TIME, width := SMOKE_WIDTH) -> void:
 	if gpu != null and not Settings.original_art():
 		width = minf(width, SMOKE_M)

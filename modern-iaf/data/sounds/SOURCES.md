@@ -1,7 +1,7 @@
 # Modern IAF sound clips: sources
 
 Every clip in this folder, where it comes from, its author and licence, and how it was made. The table is written
-by `tools/iaf-2026/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
+by `tools/modern-iaf/sounds.py`, which also makes the clips (see its header for the processing: the cut, a one-shot's
 lead-in cut to 10 ms before its onset, fades or loop cross-fade, the level as dB of the voiced RMS, a soft limit at
 -1 dBFS; 22050 Hz mono Ogg Vorbis, quality 4).
 The recordings are freesound's HQ previews (Ogg Vorbis, 44.1 / 48 kHz) of each sound; CC0 needs no credit, and we
@@ -53,14 +53,14 @@ The rows that use each clip: [soundprop.json](soundprop.json).
 
 The speech clips (`voc_*`, `twr_*`, `num*`, `rwy*`, `acft_roger`, `endworld`) are Kokoro text to speech through
 Betty's chain or the radio chain, made by `iaf-sim voices` (`crates/iaf-tools/src/sim_voices.rs`, Kokoro through
-`tools/iaf-2026/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
+`tools/modern-iaf/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
 Kokoro-82M v1.0 and its voice packs are Apache-2.0; its training data is public-domain, permissively licensed and
 synthetic speech plus two CC BY sets, Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). `kch2` (the radio click),
 `key_on` / `key_off` (the press-to-talk click and the squelch tail around a call) and `twr_pause` (0.2 s of radio
 hiss) are computed.
 
 The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [BlueTTS BlueV3](https://github.com/maxmelichov/BlueTTS) through the same radio
-chain, made once by `iaf-sim voices --he` (`tools/iaf-2026/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
+chain, made once by `iaf-sim voices --he` (`tools/modern-iaf/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each
 clip's `say_he` in [voices.json](voices.json): the code and weights MIT (© 2025 Blue), the RenikudPlus Hebrew reader
 Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 2023), the vocoder BigScience OpenRAIL-M
 (fine-tuned from Supertone's Supertonic-3). The cast's other English voices (`en/<voice>/<file>`: `af_bella`, `af_kore`,
@@ -68,7 +68,7 @@ Apache-2.0, the voices CC BY 4.0 (speakers of LibriTTS-R, Y. Koizumi et al., 202
 
 | voice | Kokoro voice | licence | speaks |
 |---|---|---|---|
-| instructor | [af_aoede](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the training instructor's calls (the lesson files modern-iaf/data/training/lessons/, training.md §16, §17; the user picked af_aoede on Approvals A136, 28 November 2026): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; English in both languages, the subtitles in the screen's |
+| instructor | [af_aoede](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the training instructor's calls (the lesson files modern-iaf/data/training/lessons/, training.md §16, §17; the user picked af_aoede on Approvals A136, 28 November 2026): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; in English (in Hebrew, BlueTTS's tamar: he.instructor, since 3 December 2026) |
 | betty | [af_heart](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | Betty, the cockpit voice warnings: Betty's chain, +3 semitones |
 | tower | [am_michael](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the tower (radio chain) |
 | pilot | [am_puck](https://huggingface.co/hexgrad/Kokoro-82M) | Kokoro-82M v1.0 model and voice packs, Apache-2.0 | the player's own calls (radio and helmet chains) |
