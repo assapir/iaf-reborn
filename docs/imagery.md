@@ -7,13 +7,20 @@ it. Key facts:
 - Each modern source becomes its own **layer**: a node set on the game's terrain quadtree with the same keys as the
   converted map.ptt (`L<level>/c_<i>_<j>.jpg`).
 - A layer replaces only a node's colour texture. Heights, terrain types, missions and insets stay the original's.
-- Related docs: why these sources and their licences in docs/imagery-sources.md and docs/imagery-research.md; the warp
-  into the game frame in docs/georef.md; the user-facing summary in iaf-reborn/README.md, "Terrain imagery data".
+- Why these sources, and their licences: the research (§10–§13, 2026-09-30) and the licence survey for sharper
+  sources (§14, 2026-10-01). The warp into the game frame: docs/georef.md. The user-facing summary:
+  iaf-reborn/README.md, "Terrain imagery data".
 
 Terms used below:
 
-- **ESA**: the European Space Agency.
+- **ESA**: the European Space Agency. **CNES**: the French space agency.
 - **COG**: Cloud-Optimised GeoTIFF, a GeoTIFF laid out so that a client can read parts of it over HTTP.
+- **DEM**: digital elevation model. **DSM**: digital surface model (a DEM that includes buildings and trees).
+- **WMTS**: Web Map Tile Service, a standard tile server protocol. **XYZ tiles**: slippy-map tiles addressed by
+  zoom / x / y. **STAC**: SpatioTemporal Asset Catalog, a search API for scenes.
+- **GCP**: ground control point. **TPS**: thin-plate spline. **OSM**: OpenStreetMap. **UTM**: Universal Transverse
+  Mercator. **ITM**: the Israeli Transverse Mercator grid (the Israeli TM Grid). **S2**: Sentinel-2.
+- **Ln**: quadtree level n of the terrain (L0 finest; §12 lists the pixel sizes).
 - **NIR**: the near-infrared band.
 - **NDWI**: normalised difference water index, (green − NIR) / (green + NIR); above 0 means water.
 - **TM**: transverse Mercator, a map projection. The **Israeli TM Grid** is Israel's national grid (EPSG:2039).
@@ -28,7 +35,7 @@ Terms used below:
 | `sentinel2_modern` | outside Israel | the same, modern colours | built |
 | `mapi2015` | Israel | Survey of Israel 2015 aerial photo, 2 m (data.gov.il), written at level 1 (2.5 m/px), colour-matched to the 1998 imagery | built (§8) |
 | `mapi2015_modern` | Israel | the same, the photo's own colours (haze removed) | built (§8) |
-| SPOT 5 | outside Israel | CNES (the French space agency) SPOT World Heritage, 5 m | candidate (imagery-sources.md §2.2) |
+| SPOT 5 | outside Israel | CNES SPOT World Heritage, 5 m | candidate (§14.3) |
 
 ## 2. Pipeline (`iaf-imagery`, crates/iaf-tools/src/imagery_run.rs + src/imagery.rs)
 
@@ -271,7 +278,7 @@ Details:
   (`*.part`, `*.crdownload`, a ZIP that does not open) are skipped.
 - **Rules**: §3, with the region = map.ptt's Israel rectangle.
 - **Credit / licence** (manifest): attribution "© Survey of Israel 2015, via data.gov.il"; licence the data.gov.il
-  open licence (docs/imagery-sources.md §2.1); `downloaded` = the ZIPs' file dates (the licence in force at download
+  open licence (§14.2); `downloaded` = the ZIPs' file dates (the licence in force at download
   time governs); `sheets` = the sheets used.
 - **Full run** (79 ZIPs, 102 sheet parts, ≈ 34 900 km² incl. the white fill; 8-core desktop, `--threads 6`):
   - 112 work units; ≈ 13 min to measure the sheets once (cached), then ≈ 41 min;
@@ -329,3 +336,624 @@ fitted by least squares on the runway ends.
 
 Airbases in the Israel rectangle outside Israel (Damascus / Mezzeh, Bley, the Jordanian bases) lie outside the
 Survey sheets' photographed area, so they keep the original in any case.
+
+## 10. Research: the theatre in geographic terms
+
+§10 to §13 are the research for this optional modern imagery layer (and maybe elevation), drawn over the 1998
+map.ptt photos behind an opt-in switch with the original as the default. Checked 2026-09-30; licences quoted from the
+providers' own pages / capabilities. Its recommendation: ESA WorldCover Sentinel-2 2021 as the imagery base,
+Copernicus DEM GLO-30 for elevation, the original always on top (§13). Built from it: the georeference
+(docs/georef.md) and the layers above; §13 says, per part, what was built. Open: the elevation part (§13.5;
+docs/roadmap.md "Modern DEM").
+
+Every modern source is in lat/lon (EPSG:4326) or Web Mercator (EPSG:3857), so the game frame needs a lat/lon
+georeference first. The frame is the original's planar one: terrain units `tx, ty` (docs/formats/ptt.md), engine
+metres `X = tx·1.2411389 − 166850`, `Y = 1043780 − ty·1.2411389`.
+
+**First cut.** A least-squares fit to 5 hand-picked control points on the L8/L10 nodes (±1–2 km picking error): Eilat
+gulf head, Suez gulf head, Ramat David runway from takeoff.mis, Cape Andreas, Cape Arnauti.
+
+| model | rms | max |
+|---|---|---|
+| affine in (lon, lat) — plate carrée | **3.2 km** | 4.8 km |
+| similarity on UTM 36N / any transverse Mercator (lon0 33..36) | 4.9 km | 8.5 km |
+
+What the fit shows:
+
+- The affine fit has 96.10 km per degree of longitude (= plate carrée at ~30.3° N) and 110.0 km per degree of
+  latitude. So **the 1998 mosaic looks like a geographic (lat/lon) raster**, rather than UTM / ITM.
+- Theatre corners under that fit: NW 36.62 N 29.77 E, NE 36.70 N 38.24 E, SW 27.01 N 29.79 E, SE 27.09 N 38.26 E
+  (813 × 1057 km; includes NW Saudi Arabia in the south-east corner). docs/georef.md §2 starts its first pass from
+  this fit.
+- The kilometre residuals are partly picking error and partly the old mosaic's own local distortion. So the real
+  georeference must be a **dense control-point warp**; a single formula is too coarse.
+
+**Built** (docs/georef.md): a smoothed thin-plate spline fitted to 610 control points found automatically (patch
+correlation against EOxCloudless 2017). The direction is the one planned here: **the modern imagery is warped into
+the game's frame**, never the game into the real world, so missions, insets, terraintype.dat (water = crash, runway
+polygons) and the heights stay where the 1998 data put them. The airbases turned out unfit as control points
+(georef.md §4).
+
+## 11. The friend's projects (github.com/ziv, github.com/opentiles)
+
+Summary: godotiles is a full real-world terrain streamer, too different from our frame to be our terrain, but its
+fetch + cache code, Terrarium decoding and normal-map lighting are worth reusing.
+
+Relevant repos (the rest of github.com/ziv is web / Angular / Node tooling):
+
+| repo | what | licence |
+|---|---|---|
+| **ziv/godotiles** (Rust GDExtension, Godot 4.4+, dev on 4.7) | streams real-world terrain: slippy-map XYZ tiles, quadtree LOD z9–22, Terrarium heightmaps (vertex displacement) + normal maps, worker-thread HTTP with a resumable on-disk cache `cache/{texture,heightmap,normals}/z/x/y.png`, heightmap synthesis above the provider's zoom, `ground_height()` queries, large-world rebasing, pre-warm script `scripts/tiles-cache.mjs` | MIT OR Apache-2.0 |
+| ziv/raytiles (C++/raylib), ziv/bevytiles (Bevy), ziv/threetiles (three.js) | the same engine in other hosts (shared LOD policy, cache layout, tests) | MIT / Apache-2.0 |
+| **opentiles/opentiles-server** (Rust) | on-demand 3D terrain tiles as GLB (`/z/x/y.glb` + JSON metadata: height range, measured geometric error), built from the same providers, cached (disk / S3), spec in `specs.md` | MIT OR Apache-2.0 |
+| opentiles/opentiles-threejs | three.js client for the server (screen-space-error quadtree) | MIT OR Apache-2.0 |
+| ziv/hot-tail, airborne, airborne-rs | jet games (web arcade; MicroProse remake): no terrain data pipeline to reuse | — |
+
+**Can godotiles be the terrain?** Not as a drop-in:
+
+- **Frame**: it lives in Web Mercator, anchored at one lat/lon with a single metres-per-tile scale. Over our 27°–37° N
+  theatre the Mercator scale changes by ~12 %, so airbase distances would drift by tens of km against the original
+  frame, where our missions, insets, terraintype polygons and physics heights live.
+- **Providers**: its default imagery providers are closed to us: Esri World Imagery and Mapbox forbid bulk download
+  and offline caching (§14.8). The Terrarium elevation default (AWS Open Data) is fine.
+- **Duplication**: it would be a second terrain renderer next to ours (ptt quadtree, FUN_004281e0 heights, skirts,
+  inset precedence, runway fixes, surface types).
+
+**Worth reusing (licences are GPL-3-compatible; keep their notices):**
+
+- The **fetch + cache pattern** (`rust/src/core/source/native.rs`): worker threads, blocking `ureq`, `:zoom:/:x:/:y:`
+  URL templates, atomic write-through cache, resumable. It fits a setup-time downloader for XYZ / WMTS sources; the
+  COG sources below want HTTP range reads.
+- **Terrarium decode / carry-safe re-encode / quadrant upsampling** (`synth.rs`, `height.rs`) if we take the AWS
+  Terrarium DEM (§12), and the rule "never interpolate Terrarium RGB per channel".
+- The **normal-map lighting** idea from `terrain.gdshader` (sun · normal from a DEM-derived normal texture) for
+  relief shading on top of our heights (§13.5).
+- Maybe later: opentiles-server's **measured geometric error** per tile, for our split rule.
+- Feedback for ziv: a `file://` / local-mosaic provider would let godotiles use offline data, and the Esri default
+  deserves a licence note.
+
+**Plug-in point on our side** (built this way): the converter writes our own node layout (`L<L>/c_<i>_<j>.jpg`,
+1024², `2^L` units per pixel) in the game frame, using the georeference to map each node pixel to lat/lon. The runtime
+only chooses a directory per node. Web Mercator stays out of the game.
+
+## 12. Sources: 10 m imagery and elevation
+
+The theatre is ≈ 860 000 km², of which roughly 30 % is sea (kept from the original anyway).
+
+Our levels, in metres per pixel: L0 1.24 m, L1 2.5 m, L2 5.0 m, L3 9.9 m, L4 19.9 m, L5 39.7 m, L6 79.4 m.
+
+What the original covers at each level:
+
+- L6 everywhere;
+- L5/L4 over Israel, Lebanon, southern Syria, northern Jordan and the Nile delta–Suez;
+- L3 bands over Israel;
+- L2..L0 at ~20 airbases/targets.
+
+### Imagery
+
+Recommended base: the ESA WorldCover Sentinel-2 2021 composite. Abbreviations in the table: S2 = Sentinel-2; STAC =
+SpatioTemporal Asset Catalog; CDSE = Copernicus Data Space Ecosystem; MGRS = Military Grid Reference System; TCI =
+true-colour image; GIBS = NASA's Global Imagery Browse Services.
+
+| source | res. | coverage / date | licence | access | theatre size | verdict |
+|---|---|---|---|---|---|---|
+| **ESA WorldCover S2 RGBNIR composite 2021** (VITO) | 10 m (0.3″), 4 bands u16 | global land, yearly median 2020/2021, seamless | **CC BY 4.0** | AWS `s3://esa-worldcover-s2/rgbnir/2021/` (no account, HTTPS), 1°×1° COGs in EPSG:4326 with overviews (12000² → 750²) | **83 tiles, 43.5 GB** for 10 m; the 20 m overview ≈ ¼ by range reads | **recommended base** (built: `sentinel2`) |
+| EOxCloudless (Sentinel-2 cloudless) **2016, 2017** | 10 m | global, colour-balanced, very clean | **CC BY 4.0** (per the WMTS capabilities) | WMTS `tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2017_3857/default/g/{z}/{y}/{x}.jpg` (also EPSG:4326 layers) | z14 ≈ 200 k JPEG tiles ≈ 4 GB | good alternative; bulk harvesting a free WMTS should be agreed with EOX / throttled (used at z9 / z10 for the georeference) |
+| EOxCloudless **2018–2025** | 10 m | global | **CC BY-NC-SA 4.0** (commercial licence from EOX) | same WMTS | same | the licence keeps it out of a GPL distribution; skip |
+| Copernicus Sentinel-2 L2A (scenes) | 10 m | 5-day revisit, 2017– | Copernicus free, full and open ("Contains modified Copernicus Sentinel data YYYY") | AWS Element84 COGs / STAC (no account), CDSE (account) | ~100 MGRS tiles × TCI 100–200 MB ≈ 15 GB for one pass | more work: scene choice, seams between dates; the WorldCover composite already did it |
+| CDSE Sentinel-2 quarterly cloudless mosaics | 10 m (global product 20 m) | 2023+ | Copernicus open | CDSE STAC/OData/Sentinel Hub (account) | similar | possible later (newer year) |
+| Landsat 5/7/8/9 (USGS Collection 2) | 30 m (15 m pan) | 1984– | **public domain** | EarthExplorer (free account), Microsoft Planetary Computer (free), AWS (requester pays) | ~10 GB per pass | a **period-correct "1998" option** (Landsat 5 TM 1997–98: only the towns that stood by 1998), coarser, needs scene mosaicking |
+| NASA Blue Marble NG / GIBS (MODIS/VIIRS) | 500 m / 250 m | global | NASA open, no restrictions | GIBS WMTS, direct files | tens of MB | only for a horizon ring outside the theatre |
+| Esri World Imagery, Google, Bing, Mapbox | sub-metre | — | no offline / bulk use | — | — | **not usable** (§14.8) |
+| Survey of Israel / govmap orthophoto | ~0.25–0.5 m | Israel | © State of Israel, use needs the Survey director's permission | govmap viewer | — | usable only with written permission (the open 2 m set: §14.2) |
+
+**Sample check** (scratchpad, not committed): EOX 2016 and 2025 z13 tiles over Ramat David, and the 750² overview of
+the WorldCover N32E034 COG.
+
+- WorldCover is u16 reflectance ×10⁴ (R, G, B, NIR order, nodata 0 over open sea). It needs a tone curve (≈ ×0.07 →
+  8 bit plus gamma) and comes out darker / greyer than EOX's balanced mosaic.
+- EOX 2016 is bright and hazy, 2025 dark and saturated.
+- **The original L4 over Israel (19.9 m) is sharp, aerial-looking and at least as good as 10 m Sentinel-2 at that
+  scale.** The big win is outside the insets, where the original has only L6 (79 m): Sinai, Egypt, Jordan, Syria,
+  Lebanon's east, Cyprus, the Saudi corner. S2 is 8× finer there.
+
+### Elevation
+
+Recommended: Copernicus DEM GLO-30. SRTM = NASA's Shuttle Radar Topography Mission; JAXA = the Japan Aerospace
+Exploration Agency.
+
+| source | res. | licence | access | theatre size | notes |
+|---|---|---|---|---|---|
+| **Copernicus DEM GLO-30** | 30 m | Copernicus DEM licence: free, redistribution allowed with attribution (Armenia/Azerbaijan excluded, outside our theatre) | AWS `copernicus-dem-30m` COGs, 1° tiles (no account); N32E035 = 44 MB | ~2.5–3.5 GB | DSM (buildings/trees); best quality; **recommended** |
+| Copernicus DEM GLO-90 | 90 m | same | `copernicus-dem-90m`; N32E035 = 5.4 MB | ~0.4 GB | ≈ our L6 heights (79 m): little gain |
+| SRTM 1″ (NASA) | 30 m | public domain | EarthData (account), OpenTopography | ~3 GB | voids in steep terrain; GLO-30 is better |
+| ALOS AW3D30 (JAXA) | 30 m | free with credit | JAXA portal (account) | ~3 GB | alternative to GLO-30 |
+| Mapzen/Tilezen Terrarium (AWS Open Data) | z≤15 (~30 m here, SRTM/GMTED/ETOPO mix) | open, attribution list | XYZ PNGs, no account (godotiles' default) | z12 ≈ 1 GB | easiest (godotiles code applies); has bathymetry (we keep the original sea) |
+
+### Detail layers
+
+Two extra open datasets help with masks and control points:
+
+- **ESA WorldCover 2021 land cover** (10 m, CC BY 4.0, same bucket family): water / built-up / cropland masks for
+  colour matching per class, and later for a texture-splat detail layer at L0..L2.
+- **OpenStreetMap** (ODbL, the Open Database License):
+  - Licence: rendered imagery may be any licence with "© OpenStreetMap contributors"; a derived *database* must stay
+    ODbL. Fine for a user-side download.
+  - Use: `aeroway=runway` ways for runway checks (used in §9 and world-scale.md §1.2); roads / rivers as
+    an optional low-altitude overlay.
+  - Access: Geofabrik extracts (Israel-Palestine, Egypt, Jordan, Lebanon, Syria, Cyprus; clip Saudi Arabia), a few
+    hundred MB; or an Overpass query for just runways (small).
+
+## 13. Plan, and what was built
+
+The plan: modern colour nodes on land, in a 1998 palette by default, with the original winning where it has detail;
+gameplay heights unchanged.
+
+### 13.1 Levels and precedence
+
+Planned:
+
+- **Base**: ESA WorldCover S2 2021 composite (CC BY 4.0, seamless, open bucket, already EPSG:4326 like the
+  original). EOX 2017 (CC BY) as an alternative source if its bulk use is agreed.
+- New colour nodes at L3..L6 on land outside the original insets.
+- **The original wins**: the L0..L2 airbase insets stay untouched (they are sharper, carry the runway fixes and match
+  the mission objects); over the L4–L5 insets the original stays by default (1998 vs 2021 towns differ).
+- **Sea**: the original sea wherever terraintype.dat says water (0x2/0x4 bits), so the drawn coast matches the
+  gameplay water polygons (water = crash); modern pixels only on land.
+
+Built (§3): one layer per region. Outside Israel, Sentinel-2 at L3. In Israel, the Survey of Israel 2 m at
+L1, which also replaces the original's L3 regional cover. Airbases keep only their footprint, target sites their
+inset. Sea: source water near terraintype.dat's water stays the original's.
+
+### 13.2 Colour matching
+
+Planned: two looks.
+
+- **1998 palette** (detail transfer): `out = S2 · blur(orig) / blur(S2)` with the blur at L8-ish scale
+  (~300 m–1 km). It keeps the 1998 overall colour and adds the 10 m detail, and inset borders need little
+  feathering. Ratios per land-cover class (WorldCover) would keep fields from tinting towns.
+- **Modern colours**: a global tone curve only (reflectance → sRGB, gamma ≈ 2.2, slight saturation), with the insets
+  histogram-matched *to it* at their borders.
+
+Built (§4): both looks, as separate layers, so the player picks the look; the ratio uses ≈ 500 m local
+means over land pixels, without per-class ratios.
+
+### 13.3 Seams
+
+Planned: nodes composed coarse to fine (4-pixel margins, Lanczos to the node lattice), so neighbours match; a 300–500 m feather inside the inset edge;
+mipmaps / BC1 per node as today. Built: §2 step 4 and §3 (240 m / 120 m feathers).
+
+### 13.4 Airbases, runways, mission objects
+
+Planned: the L0..L2 airbase insets untouched; at the bases only in L3+ (Egypt, Jordan, Syria, Lebanon, Saudi) the
+georeference would use the OSM runways as control points so the painted runway sits under the mission's airbase.
+
+Found instead: the game's bases lie kilometres from the real ones by design (georef.md §4), so the layers keep the
+original at every game base, and the bases cannot be moved onto real imagery (§9).
+
+### 13.5 Elevation (open)
+
+- **Gameplay heights stay the original**: missions place objects at data heights, terraintype and runways, physics
+  `height_at` = the drawn surface; "no elevation west of Suez" and the −557 m plane are kept, as in deviations.md.
+- Phase 1 (safe, most of the visual gain): a **normal map from Copernicus GLO-30** per L3..L6 node (the godotiles
+  lighting idea). Ridges and wadis are shaded at 30 m on top of the 79 m geometry; positions stay the same.
+  Estimate: ~3 GB download, ~0.3–0.5 GB of normal nodes; 2–3 days.
+- Phase 2 (a separate opt-in switch "Modern relief"): replace L3+ geometry with GLO-30, blended to the original within
+  ~2 km of airbases / mission ground objects; snap ground objects to the surface; keep runways flat. Physics follows
+  the drawn surface, so this changes gameplay slightly, hence opt-in. Estimate: 3–5 days.
+- docs/graphics-research.md §3.3 rates the option against the other graphics work.
+
+### 13.6 Setup step, disk, runtime switch
+
+Built as `tools/setup-cli.sh --imagery <source>` → `iaf-imagery` (GDAL as a setup dependency; the WorldCover COGs
+downloaded whole into `assets/source/imagery/sentinel2/`, read by range through `/vsicurl/` when the disk has no room),
+layers in `assets/converted/imagery/<id>/` with a manifest that carries the attribution (§2,
+§7). Nothing is committed; the user downloads the data. Disk: §7 and §8 (measured).
+
+Runtime (§5): Graphics → MORE "Imagery Israel" / "Imagery outside Israel"; terrain.gd takes a node's
+colour from the picked layer when the layer has it. Geometry already splits to L2 everywhere (`GEOM_MIN_LEVEL`), and
+heights are untouched. The credits roll the attribution: "Contains modified Copernicus Sentinel data (2021) processed by
+ESA WorldCover consortium; ESA WorldCover project 2021 (CC BY 4.0)".
+
+### 13.7 Open questions
+
+Answered by the build: both looks are offered (§13.2); the Israel layer replaces the L3 cover but not the site insets
+(§13.1); WorldCover 2021 over EOX 2017; GDAL as the setup dependency.
+
+Still open: the period-correct Landsat-1998 variant as a later option (§14.10 also lists SPOT 2/4).
+
+## 14. High-resolution imagery sources: licence survey
+
+This survey (checked 2026-10-01) finds the **sharpest imagery we may legally use** over the game's theatre. Key
+results: the Survey of Israel's open 2 m aerial orthophoto covers Israel, and the CNES SPOT 5 archive (5 m, open
+licence) covers the rest. All commercial basemaps (Google, Bing, Esri and others) are ruled out by their terms. The
+full ranking is in §14.1, the recommendation in §14.10. It follows up the research (§10–§13), which picked ESA
+WorldCover / Sentinel-2 at 10 m as the base. The rules for a usable source:
+
+- **Theatre**: Israel, Sinai / Egypt incl. the Nile delta and Suez, Jordan, Lebanon, Syria, western Iraq, Cyprus.
+- **Project**: an open-source game under the GPL (GNU General Public License).
+- **Delivery**: the game **downloads / converts it on the user's machine at setup (or streams it), never redistributes
+  it**.
+- **Access**: no "bring your own API key" step.
+
+Built from it: the Survey of Israel 2 m layers (§8). SPOT 5 and the other sources are not started. The clauses are
+quoted from the providers' own pages (links inline). This is not legal advice; where a clause is ambiguous, the text
+says so.
+
+Check sites used below:
+
+- Ramat David (32.665 N 35.179 E)
+- Tel Nof (31.839 N 34.822 E)
+- Ramon (30.776 N 34.667 E)
+- Rishon LeZion (31.96 N 34.80 E)
+- Cairo West (30.116 N 30.915 E)
+- Damascus / Mezze (33.477 N 36.223 E)
+- Paphos (34.718 N 32.486 E)
+
+### 14.1 Result in one table
+
+Abbreviations in the table: res. = ground resolution; pan = panchromatic (one black-and-white band); B&W = black and
+white; COG = Cloud Optimized GeoTIFF; WMTS = Web Map Tile Service; STAC = SpatioTemporal Asset Catalog (a search API for
+scenes); WAF = web application firewall; RPC = rational polynomial coefficients (a sensor model for orthorectifying);
+NC = non-commercial; OAM = OpenAerialMap; DLS = Cyprus Department of Lands and Surveys; S2 = Sentinel-2.
+
+| rank | source | res. | where | dates | licence (short) | access | verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | **Survey of Israel aerial orthophoto "2015, 2 m"** on data.gov.il | **2 m** colour | all Israel + West Bank + Golan (79 map sheets) | 2015 | **data.gov.il open licence**: copy, distribute, derive, commercial OK, credit the source | direct ZIP per sheet (no account); AWS-WAF bot challenge | **use — best legal high-res for Israel** |
+| 2 | ESA WorldCover S2 composite / EOX S2 cloudless 2016–17 | 10 m colour | whole theatre | 2016–2021 | CC BY 4.0 | AWS COGs / WMTS | keep as base (built: `sentinel2`) |
+| 3 | **CNES SPOT World Heritage** (SPOT 1–5 archive) | **5 m pan** (SPOT 5; 2.5 m "THR" pairs exist), 10 m pan SPOT 1–4, 10/20 m colour | whole theatre (1 810 SPOT 5 scenes touch Ramat David, 374 Cairo, 364 Damascus, 135 one Sinai point) | 1986–2015 (incl. **1997–98**) | **Etalab Open Licence 2.0** (≈ CC BY) | GEODES STAC API, free CNES account (a free login; no paid key); raw L1A — we orthorectify | **use for the rest of the theatre** (5 m modern-ish, or 10 m period-correct 1998) |
+| 4 | **Declassified CORONA KH-4B** (USGS Declass 1) / CAST "CORONA Atlas" | **~1.8 m** B&W | very heavy Middle East coverage | 1967–72 | **public domain** (USGS); CAST's orthorectification aids CC BY-SA 4.0 | EarthExplorer (free account; $30/frame to scan unscanned film); CAST atlas download with RPCs | **use as an optional "historical" look** |
+| 5 | Declassified KH-7 GAMBIT (Declass 2) | 0.6–1.2 m B&W | targeted frames only | 1963–67 | public domain | EarthExplorer | spot patches, if frames exist over our bases |
+| 6 | Declassified KH-9 mapping camera (Declass 2) / KH-9 panoramic (Declass 3) | 6–9 m / 0.6–1.2 m B&W | mapping camera global; panoramic at USGS "primarily over the United States, Antarctica, and the Arctic Circle" | 1971–84 | public domain | EarthExplorer | mapping camera: meh; panoramic: probably no theatre frames at EROS |
+| 7 | Cyprus Dept. of Lands and Surveys orthophotos (1963, 1993, 2014 10 cm, 2019) | ≤ 0.5 m | Cyprus (2019 covers the whole island) | 1963–2019 | INSPIRE metadata says "open licence"; OSM's JOSM list says "unclear license" | ArcGIS MapServer tiles (tile export disabled) | **ask DLS first**; then a nice Cyprus patch |
+| 8 | Sentinel-2 super-resolution (ESA OpenSR **SEN2SR**) | 2.5 m (synthesised) | anywhere S2 is | any S2 date | code CC0; outputs = derived Copernicus data | run locally (GPU) | **an option only, not a recommendation** (it is learned upscaling) |
+| 9 | Landsat 7 / 8 / 9 pan-sharpened | 15 m | whole theatre | 1999– | public domain | AWS / Planetary Computer / EarthExplorer | coarser than S2; only for a 1999 look |
+| 10 | Maxar(Vantor) Open Data / OpenAerialMap | 0.3–0.8 m (sat), 2–10 cm (drones) | Beirut 2020; Hatay / Afrin / Azaz 2023; tiny drone patches in Israel | event dates | CC BY-NC 4.0 (Maxar), CC BY / BY-SA / BY-NC (OAM) | AWS / OAM API | not useful (wrong places, NC) |
+| ✗ | Google Map Tiles (2D satellite, Photorealistic 3D), Bing / Azure Maps, Mapbox Satellite, Esri World Imagery + Wayback, Apple, Yandex, HERE, MapTiler | 0.15–1 m | everywhere | current | proprietary; bulk download, offline use and derivatives forbidden, key required | — | **not usable** (details §14.8) |
+| ✗ | Copernicus Contributing Missions VHR (VHR2021/2024 mosaics) | 2–4 m | Europe (EEA39) incl. Cyprus | 2021, 2024 | eligible institutional users only; mosaic "only available as a web map service (WMS), and not for data download" | — | not usable |
+| ✗ | Planet NICFI | 4.77 m | tropical forest belt only | 2015–2025 | non-commercial; program ended Jan 2025 | — | no coverage |
+| ✗ | Satellogic EarthView, ALOS PRISM, Airbus OneAtlas / Pléiades, ESA third-party missions | 1–2.5 m | scattered chips / research-only / paid | — | gated or research-only | — | not usable |
+
+**Recommendation (§14.10):**
+
+- **Israel**: 2 m from the Survey of Israel open orthophoto (→ our L1/L2 everywhere in Israel).
+- **Sinai / delta / Suez / Jordan / Lebanon / Syria / Iraq**: SPOT 5 pan-sharpened at 5 m (→ L2/L3).
+- **Everywhere**: WorldCover 10 m as the seamless fallback and colour reference.
+- **Opt-in "historical" layer**: CORONA KH-4B (1.8 m B&W) near selected bases.
+- **Period-correct "1998" variant**: SPOT 2/4 (10 m pan, 1997–98) from the same SWH archive.
+
+### 14.2 Survey of Israel (MAPI) 2015 aerial orthophoto, 2 m — data.gov.il  ★ best find
+
+Key fact: a 2 m colour orthophoto of all Israel under an open, CC BY-like licence. The site's bot challenge makes the
+download a manual browser step.
+
+- **What**: the organisation "המרכז למיפוי ישראל" (Survey of Israel) publishes 79 datasets titled
+  "תצלום אויר 2015 2 מטר - גליון <name>" ("aerial photo 2015, 2 m — sheet <name>"), one ZIP per 1:50 000 map sheet.
+  - Found via the API of CKAN (the portal's data-catalogue software):
+    `https://data.gov.il/api/3/action/package_search?q=תצלום&rows=200`.
+  - Sheets include שפרעם / נצרת (Ramat David), גדרה / רחובות בנגב / ראשון לציון (Tel Nof, Rishon LeZion), מצפה רמון /
+    הר ארדון / הר לוץ (Ramon), תל אביב, חיפה, באר שבע, אילת, מרום גולן, עין זיון, רמאללה, שכם, יריחו … i.e. **all of
+    Israel, the West Bank and the Golan**.
+  - Published 2017-11-01, metadata updated 2023-03-21.
+- **Resolution**: 2 m, colour aerial photography (2015). That is finer than our L1 (2.5 m): the whole of Israel could
+  get L1-level imagery; today only ~20 insets have it.
+- **Licence**: the dataset carries no licence of its own, so the portal's default applies. Quoted from the data.gov.il
+  terms of use ([data.gov.il/he/terms-of-use](https://data.gov.il/he/terms-of-use), read via a text proxy because the
+  site sits behind a bot challenge):
+  > "השימוש במאגרי המידע … אינו כפוף לתנאי השימוש, אלא לרישיון השימוש המובא להלן. ככל שלמאגר מידע מוצמד רישיון
+  > שימוש השונה מהרישיון המובא להלן, יגבר הרישיון המוצמד"
+  > (use of the datasets is governed by the licence below, unless a dataset carries its own licence)
+  >
+  > "רישיון זה מעניק לך רישיון עולמי, ללא תמלוגים, בלתי מוגבל בזמן ולא בלעדי לשימוש במידע"
+  > (a worldwide, royalty-free, perpetual, non-exclusive licence)
+  >
+  > **"אתה רשאי להעתיק את המידע, להפיץ אותו, להעמיד אותו לרשות לציבור, לשדר אותו, לבצע שינויים טכניים במידע וליצור
+  > ממנו יצירות נגזרות בכל מדיום או פורמט. אתה רשאי לעשות שימוש במידע באופן מסחרי ובאופן שאינו מסחרי."**
+  > (you may copy, distribute, make available to the public, transmit, technically modify and create derivative works
+  > in any medium or format; commercial and non-commercial use allowed)
+  >
+  > "בשימוש במידע, עליך לציין את מקור המידע." (you must credit the source)
+  >
+  > Forbidden: misleading / distorting presentation, unlawful use, privacy harm, implying access to identified data.
+
+  What this means for us:
+  - It is effectively CC BY. A GPL game may ship a downloader, and the user may convert the data. We could even host
+    the converted nodes (we still won't).
+  - Attribution: "Contains aerial photography © Survey of Israel 2015, via data.gov.il".
+  - The licence text says changes apply from posting, and the version in force at download time governs. So the setup
+    tool should record the download date.
+- **Access**: direct, unauthenticated URLs, e.g.
+  `https://data.gov.il/dataset/dc0b20a2-…/resource/0d1f45b4-…/download/bqt.zip`.
+  - Sizes measured by range request: bqt 249 MB, hzf 240 MB, hmr 201 MB, bsh 328 MB → **~79 × ~250 MB ≈ 20 GB** for
+    the country (estimate).
+  - The site is behind CloudFront + AWS WAF. The first few `curl` range requests returned 206; after that every
+    request got **HTTP 202 with a JavaScript challenge** (also for the HTML pages; the CKAN `/api/3/` JSON stayed
+    open). So a plain scripted bulk download is unreliable.
+  - Built (§8): the sheet list is committed (tools/imagery/mapi2015_sheets.tsv); the download uses
+    curl with the WAF token the user's Firefox earned, else browser tabs; then the converter runs. The ZIPs hold
+    GeoTIFFs on the Israeli TM Grid (EPSG:2039).
+- **Caveats**:
+  - The photos are from 2015, newer than the game's 1998: towns, roads and airbase shelters differ. See the "original
+    wins" rule in §13.1.
+  - data.gov.il has this 2015 set only. Searched: "אורתופוטו", "orthophoto", "תצלום", and the whole Survey of Israel
+    organisation.
+  - The newer govmap orthophotos (≈ 25–50 cm) remain "© State of Israel, use needs the Survey director's permission"
+    (§12). We could ask for them, but a 2 m pack works without them.
+
+### 14.3 CNES SPOT World Heritage (SWH) — SPOT 1–5, 1986–2015
+
+Key fact: open-licence (Etalab 2.0) SPOT scenes cover the whole theatre, many times over, including 1997–98. They come
+raw, so we must orthorectify them ourselves.
+
+- **What / resolution**: the whole SPOT 1–5 archive.
+  - SPOT 1–4: 10 m pan, 20 m multispectral.
+  - SPOT 5: 5 m pan, 10 m colour, plus "THR" mode, where two 5 m pan scenes are combined to 2.5 m. The STAC items list
+    `coupled_scenes_thr`, i.e. the pairs exist; the 2.5 m product itself is not distributed.
+  - Scenes are 60 × 60 km.
+- **Coverage**: GEODES STAC search (`https://geodes-portal.cnes.fr/api/stac/search`, no auth for search) returns, per
+  point (Ramat David / Cairo / Damascus / a Sinai point):
+  - SPOT 5 L1A: 1 810 / 374 / 364 / 135.
+  - SPOT 4: 664 / 451 / 235 / 270.
+  - SPOT 1–3: 469 / 251 / 179 / 148.
+
+  Sample: `S5 HRG-1 2006-08-21`, 5 % cloud, covering Haifa–Jezreel (quicklook kept in the scratchpad). So **every part
+  of the theatre has many scenes**, including 1997–98 SPOT 2/4 for a period-correct look.
+- **Licence**:
+  - GEODES: "la licence ETALAB Ouverte 2.0", requiring only a CNES credit
+    ([geodes.cnes.fr — Les images SPOT scintillent dans Geodes](https://geodes.cnes.fr/les-images-spot-scintillent-dans-geodes/)).
+  - SWH since June 2021: "simply create an account and agree to the terms of the ETALAB 2.0 licence"
+    ([cartonumerique](https://cartonumerique.blogspot.com/2021/06/spot.html), [CNES SWH](https://regards.cnes.fr/html/swh/Home-swh3.html)).
+  - Etalab 2.0 allows reuse, modification, commercial use and redistribution with attribution ("© CNES <year>,
+    distribution SWH / Airbus DS" style credit). Fine for a GPL project and a user-side downloader.
+- **Access**: a free CNES/GEODES account gives an API key; the download endpoint returns an error without it. This is a
+  *free account*, with no payment or metering. Is that acceptable? Open question for the user; the alternative is the
+  user logging in once at setup.
+- **Effort**: the archive is **L1A (raw, no geometric correction)**. The L1C (orthorectified) SWH collections exist in
+  GEODES (`THEIA_SWH-PHASE1_SPOT*_L1C`) but returned **0 items** over our points (France-centric so far). Our own
+  pipeline would be:
+  1. Orthorectify: SPOT DIMAP metadata + Copernicus GLO-30 DEM (digital elevation model) with Orfeo ToolBox (OTB;
+     `otbcli_OrthoRectification`, supports SPOT 5), or GDAL with GCPs (ground control points).
+  2. Pan-sharpen 5 m pan + 10 m colour (`gdal_pansharpen.py`).
+  3. Colour-match to WorldCover.
+
+  Scene choice per area (cloud, season, sun) is manual-ish. Size: ~60 × 60 km per scene, 12 000² pan; theatre land
+  ≈ 600 000 km² → ~170–250 scenes per pass, **roughly 20–40 GB** download (estimate).
+- **Quality**: 5 m pan is 2× sharper than Sentinel-2, and the content is 2015 or older (closer to 1998). Radiometry is
+  older (8-bit, some striping). Colour from the 10 m MX (multispectral) bands after pan-sharpening is decent.
+
+### 14.4 Declassified US reconnaissance imagery (USGS EROS) — the "period" look
+
+Key fact: public-domain film from 1960–84 (USGS EROS = Earth Resources Observation and Science center). CORONA KH-4B
+reaches 1.8 m over the Middle East; georeferencing it takes real work.
+
+| set | system | years | ground res. | theatre | notes |
+|---|---|---|---|---|---|
+| Declass 1 (1996) | CORONA KH-1…KH-4B, ARGON, LANYARD | 1960–72 | KH-4B "6 feet" (1.8 m), KH-6 "6 feet" | **excellent** (CORONA is the standard archive for Middle East landscape archaeology) | panoramic film, stereo pairs |
+| Declass 2 (2002) | KH-7 GAMBIT, KH-9 mapping camera | 1963–67 / 1973–80 | KH-7 "2 to 4 feet" (0.6–1.2 m); KH-9 MC "20-30 feet" | KH-7 targeted (military sites — possibly our bases); KH-9 MC broad | |
+| Declass 3 (2011–13) | KH-9 HEXAGON panoramic | 1971–84 | "2-4 feet" | EROS subset "primarily over the United States, Antarctica, and the Arctic Circle" ([data.gov](https://catalog.data.gov/dataset/declass-3-2013-usgs-subset-of-hexagon-missions-kh-9-1971-1984)) | rest of the film at NARA (US National Archives) |
+
+(MC = mapping camera.)
+
+- **Licence**: USGS says "Data are **Public Domain**" (Declass 2 page) and, for Declass 3, "Imagery is public domain"
+  ([Declass 1](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-1),
+  [Declass 2](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-2),
+  [Declass 3](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3)).
+  Any use is allowed; credit "USGS EROS".
+- **Access / cost**:
+  - EarthExplorer needs a free USGS login.
+  - Already-scanned frames download free at 7 µm (3 600 dpi) or 14 µm TIFF, 188 MB–1 GB per file.
+  - Unscanned frames cost "$30.00 per frame" for an on-demand scan.
+  - The machine-to-machine API needs an approved account.
+  - Images "have not been georeferenced".
+- **CAST CORONA Atlas** ([corona.cast.uark.edu](https://corona.cast.uark.edu/), Univ. of Arkansas):
+  - Middle East focused: 279 missions / 2 214 KH-4B images.
+  - Downloadable NITF **with RPC sensor models**, so GDAL can orthorectify with a DEM.
+  - "licensed under CC BY-SA 4.0", credit "Center for Advanced Spatial Technologies, University of Arkansas/U.S.
+    Geological Survey"; the site also says access is "for non-commercial use".
+  - The CAST RPCs are the cheap way to get CORONA onto the map. The underlying pixels are public domain either way.
+- **Fit**: sub-2 m black-and-white with film grain, from 1967–72 (Sinai under Israeli control, pre-1973 airfields).
+  That is an earlier world than 1998, and a striking optional "historical recon" look for a few airbases / targets.
+  Panoramic distortion and stereo convergence make georeferencing real work (RPCs or many GCPs per frame). It suits
+  local patches only; it is not a theatre-wide layer.
+
+### 14.5 Cyprus — Department of Lands and Surveys
+
+Key fact: sharp orthophotos (incl. 1993) exist, but the licence is unclear; ask DLS before use.
+
+- **Services**: ArcGIS services at `https://eservices.dls.moi.gov.cy/arcgis/rest/services/BASEMAPS` list:
+  - `Imagery_Orthophoto_1963`
+  - `Imagery_Orthophoto_1993` (period!)
+  - `Imagery_Orthophoto_2014_10cm`
+  - `Imagery_Satellite_2009_2013`
+  - `Orthoimagery_2019_WebMercator` (tiled, 22 LODs — levels of detail; the extent covers the whole island)
+
+  A z16 sample at Paphos airport loads fine. `exportTilesAllowed: false`.
+- **Licence**: the INSPIRE geoportal record (the EU spatial-data catalogue) lists the use limitation
+  "Ανοικτής Άδειας Χρήσης" (open licence) and no access restrictions. But JOSM (an OpenStreetMap editor) removed the
+  layer in 2020 as "unclear license + server does not work"
+  ([JOSM Maps/Cyprus](https://josm.openstreetmap.de/wiki/Maps/Cyprus)).
+- **Action**: **Ask DLS** (one e-mail) before using. Cyprus is a small, mostly-sea part of the theatre anyway.
+
+### 14.6 Sentinel-2 super-resolution (flagged option, not a recommendation)
+
+Key fact: a model synthesises 2.5 m from 10 m Sentinel-2. The detail is learned, so it is listed as an experiment only.
+
+- **ESA OpenSR / SEN2SR** ([github.com/ESAOpenSR/SEN2SR](https://github.com/ESAOpenSR/SEN2SR), code **CC0-1.0**;
+  the diffusion model repo `opensr-model` has a custom licence): "super-resolve Sentinel-2 satellite imagery up to 2.5
+  meters", designed for radiometric consistency with the 10 m input. The output is derived Copernicus data (free,
+  credit "Contains modified Copernicus Sentinel data").
+- **Why only an experiment**:
+  - It is learned upscaling: plausible edges, sometimes invented detail (roads / field borders), especially in the
+    diffusion variant.
+  - The user dislikes AI upscaling of *art*. So it is listed only for areas where real imagery stops at 10 m (e.g.
+    western Iraq, Jordan desert). The SPOT 5 real 5 m data covers those, so SR (super-resolution) is probably
+    unnecessary.
+  - It needs a GPU. Theatre-wide at 2.5 m is ~100 Gpx (gigapixels), so it would run only near airbases, if at all.
+- Commercial SR (Gamma Earth S2DR3 1 m) is paid and closed: not considered.
+
+### 14.7 Others checked
+
+These sources were checked and rejected (or add nothing over the ones above):
+
+- **Landsat 7 ETM+ / 8 / 9 pan**: 15 m, public domain (USGS). Landsat 7 1999–2003 is the closest "late 90s" colour
+  source. It is coarser than Sentinel-2.
+- **Maxar (now Vantor) Open Data Program**: "licensed under the Creative Commons Attribution Non-Commercial 4.0"
+  ([AWS registry](https://registry.opendata.aws/maxar-open-data/)); events only. On OpenAerialMap over our bbox
+  (bounding box):
+  - Beirut port explosion 2020 strips (0.4–0.8 m; one strip reaches 32.4 N along 35.4–35.6 E).
+  - Turkey–Syria earthquake 2023 (Hatay, Afrin, Azaz, 0.3 m) at the theatre's northern edge.
+
+  Non-commercial is OK for a free game but incompatible with redistribution under the GPL. The places are wrong for us
+  anyway.
+- **OpenAerialMap** (`api.openaerialmap.org/meta?bbox=29.7,27.0,38.3,36.7` → 83 items): drone patches of a few
+  hectares (Weizmann Institute, Yatir forest, Nahariya, Kfar Ruppin, Douma…), CC BY / BY-SA / BY-NC. Useless as a layer.
+- **Planet NICFI**: "tropical forested regions between 30 degrees North and 30 degrees South", non-commercial, contract
+  ended 2025-01 ([Planet NICFI FAQ](https://assets.planet.com/docs/NICFI_General_FAQs.pdf)). No coverage.
+- **Copernicus Contributing Missions VHR (very high resolution)**: Europe only, for institutions; the public has no
+  access.
+  - VHR2021 mosaic: "only available as a web map service (WMS), and not for data download"
+    ([CLMS](https://land.copernicus.eu/en/products/european-image-mosaic/very-high-resolution-image-mosaic-2021-true-colour-2m)).
+  - VHR2024: for "Copernicus Services and Union Institutional Users, National Public Authorities, Union Research
+    Projects, and International Organisations" ([CDSE](https://dataspace.copernicus.eu/node/4048)).
+- **Satellogic EarthView**: CC BY 4.0, 1 m, but ~3 M scattered 384 m chips for ML (machine learning) training, gated on
+  Hugging Face. Rejected.
+- **ALOS PRISM 2.5 m**: closed (ESA third-party / commercial). JAXA's open AVNIR-2 ORI (orthorectified product) is 10 m,
+  so it adds nothing.
+- **Airbus OneAtlas, Pléiades, SPOT 6/7, ESA TPM (Third Party Missions)**: paid or research-proposal only.
+- **USGS high-res orthoimagery / NAIP**: US only.
+- Egypt, Jordan, Lebanon, Syria and Iraq: no open orthophoto programme found.
+
+### 14.8 Commercial basemaps: why not
+
+Every commercial basemap below forbids what we need. Common to all:
+
+- An API key/token is required: either ours (embedded in a public GPL client and billed to us) or the user's
+  (rejected).
+- Caching is allowed only as a transient HTTP cache.
+- Bulk download and derivative imagery are forbidden.
+
+Our use (warp into the game frame, colour-match, blend with the 1998 photos, keep on disk) breaks each of these terms.
+
+- **Google Maps Platform** (Map Tiles API: 2D satellite, Photorealistic 3D Tiles). [Terms §3.2.3](https://cloud.google.com/maps-platform/terms):
+  > "(a) No Scraping. Customer will not export, extract, or otherwise scrape Google Maps Content for use outside the
+  > Services. For example, Customer will not: (i) pre-fetch, index, store, reshare, or rehost Google Maps Content
+  > outside the services; (ii) bulk download Google Maps tiles …"
+  > "(b) No Caching. Customer will not cache Google Maps Content except as expressly permitted under the Maps Service
+  > Specific Terms." (the [Service Specific Terms](https://cloud.google.com/maps-platform/terms/maps-service-terms) grant no
+  > tile caching)
+  > "(c) No Creating Content From Google Maps Content …"
+  > "(e) No Use With Non-Google Maps. … Customer will not use the Google Maps Core Services with or near a non-Google
+  > Map in a Customer Application."
+
+  [Map Tiles API policies](https://developers.google.com/maps/documentation/tile/policies): "you must not pre-fetch,
+  index, store, or cache any Content … You may not use Map Tiles API for any non-visualization use cases, such as: …
+  Offline uses", and you must respect `Cache-Control`.
+
+  Third-party renderers (Cesium etc.) are allowed for 3D Tiles with Google logo + attribution, and you "may overlay
+  your own 3D objects on Photorealistic 3D Tiles". So *live streaming* of 3D Tiles into a Godot renderer is
+  conceptually allowed, but only:
+  - with a billed Google key;
+  - with no disk cache beyond HTTP rules;
+  - with Google branding on screen;
+  - kept apart from our own (non-Google) 1998 map ((e)).
+
+  Not compatible with this project.
+- **Bing Maps / Azure Maps**: Bing Maps for Enterprise free (Basic) accounts ended 2025-06-30, and Enterprise ends
+  2028-06-30. The successor is Azure Maps (`microsoft.imagery` tiles).
+  [Microsoft Product Terms — Azure Maps](https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/MCA):
+  - "Customer may not cache or store results delivered by the Azure Maps API for the purpose of scaling such Results …
+    to serve multiple users, or to circumvent any functionality … including … map data tiles"
+  - "Customer will not modify or create a derivative work based on Azure Maps"
+  - "Customer may not, nor may permit end users to, replace maps from Azure Maps with maps supplied by any other
+    mapping platform"
+  - and notably "When using content licensed under or subject to an open-source license, Customer may not combine the
+    use of Azure Maps … in a way that potentially compromises copyright protection."
+
+  Rejected.
+- **Mapbox Satellite**: [Product Terms (2026-07)](https://www.mapbox.com/legal/product-terms):
+  - §1.9 "not scrape or systematically download Licensed Map Content … (v) not export, download, cache or store
+    Licensed Map Content".
+  - §2.8.1 allows an on-device cache, but "limited to thirty (30) days on the same device" and populated directly from
+    the API.
+  - §2.8.2 "Customer shall not use Mapbox's satellite and/or aerial imagery to improve the accuracy of or otherwise
+    enhance any imagery".
+  - §1.6 forbids tracing / deriving.
+
+  The only legal shape would be streaming with a 30-day cache, with our token and our bill. Blending it into the 1998
+  photos is arguably "enhancing imagery". Rejected.
+- **Esri World Imagery (and World Imagery Wayback)**: item licence
+  ([ArcGIS item](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)):
+  "This work is licensed under the Esri Master License Agreement … Export: This layer is not intended to be used to
+  export tiles for offline. If you would like to export imagery for offline use in ArcGIS applications, you may use
+  the World Imagery (for Export) layer". That layer is for "offline use in ArcGIS applications and other applications
+  built with an ArcGIS Runtime SDK", max 150 000 tiles per request. Wayback export follows the same rule.
+  - Content: Vantor (ex-Maxar) Vivid 0.3–1.2 m, dates 2021–2025 at our sites (identify: Ramat David 2024-10-26, Tel Nof
+    2024-12-24, Ramon 2021-02-22, Cairo West 2025-05-07, Mezze 2025-05-31).
+  - The quality is what we'd want (a z16 sample at Ramat David clearly shows taxiways, hangars, buildings), but the
+    terms rule it out.
+  - Also: it is the godotiles default provider, see §11.
+- **Apple MapKit / MapKit JS**: Map Data "may not be cached, pre-fetched, or stored … other than on a temporary and
+  limited basis solely as necessary for your use of the Apple Maps Service"; Apple platforms / web only. Rejected.
+- **Yandex Maps API**: free tier "You may not store the data you receive from the API"
+  ([terms of free use](https://yandex.com/dev/commercial/doc/)); for web/apps open to all; logo always visible.
+  Rejected.
+- **HERE**: "Satellite Imagery is made available for online use and viewing only and may not be downloaded or
+  otherwise extracted for offline use in any capacity" ([HERE general content supplier terms](https://legal.here.com/terms/general-content-supplier/terms-and-notices/)).
+  Rejected.
+- **MapTiler Satellite**: [terms](https://www.maptiler.com/terms/): "You may not resell or redistribute … our Products",
+  "you may not produce commercial derivative works … to improve the accuracy of other satellite imagery", and
+  "It is expressly prohibited to manipulate or modify map content, in the form of vectors, pixels or underlying
+  metadata". Warping / colour-matching is modifying pixels. Rejected.
+
+Side note — Israel resolution: until 2020 the US Kyl–Bingaman Amendment capped US-sourced imagery of Israel at 2 m.
+NOAA moved the cap to 0.4 m in June 2020. That is why commercial basemaps of Israel only became sharp after 2020, and
+why a 2 m national orthophoto was "the best public" for years.
+
+### 14.9 Quality / size comparison at our levels
+
+The table shows, per source, the finest game level it can feed and the download / disk cost (WB = West Bank,
+Gpx = gigapixels).
+
+| source | native | best game level it can feed | theatre part | download | on disk (converted) |
+|---|---|---|---|---|---|
+| Survey of Israel 2015 | 2 m | **L1 (2.5 m)** | Israel, WB, Golan (~28 000 km²) | ~20 GB (79 ZIPs, estimate) | estimated L1 ≈ 4.5 Gpx → ~1.2–1.5 GB JPEG nodes, + L2/L3 ≈ 0.4 GB; measured ≈ 2.4 GB per look (§8) |
+| SPOT 5 pan-sharpened | 5 m | **L2 (5 m)** / L3 | rest of the land (~600 000 km²) | ~20–40 GB (est., per pass) | L3 everywhere ≈ 2.5 GB; L2 everywhere ≈ 10 GB (or L2 only within ~30 km of bases) |
+| SPOT 2/4 (1997–98) | 10 m pan / 20 m colour | L3 | whole theatre | ~20 GB | ~2.5 GB |
+| WorldCover / EOX | 10 m | L3 | whole theatre | 11–43 GB (COG ranges) | 0.8–3 GB |
+| CORONA KH-4B | ~1.8 m B&W | L1 | selected bases | ~0.3–1 GB per frame | small (patches) |
+
+The original's L4 (19.9 m) over Israel is already sharp. The visible wins:
+
+- Survey of Israel set: **L3→L1 everywhere in Israel** (low-level flying between bases).
+- SPOT 5: **L6 (79 m) → L2/L3** over Sinai, Egypt, Jordan, Syria.
+
+### 14.10 Recommendation
+
+Use these sources, in this order of priority:
+
+1. **Israel (incl. West Bank, Golan): Survey of Israel 2015 2 m** (open licence, credit "© Survey of Israel").
+   Built (§8): the sheets download into `assets/source/imagery/mapi2015/`, and `iaf-imagery
+   mapi2015` converts them through the georeference warp into L1 nodes and coarser. The airbases keep their
+   footprint and the target sites their inset; the original's L3 regional cover is replaced (§3).
+2. **Rest of the theatre: SPOT 5 (SWH, Etalab 2.0), 5 m pan + 10 m colour, pan-sharpened**: the best low-cloud scene
+   per area, 2003–2012, orthorectified with OTB/GDAL + GLO-30, colour-matched to WorldCover. Needs a free CNES account
+   (open question: acceptable as a one-time setup login?). Feeds L2 near bases / targets, L3 elsewhere.
+3. **Fallback / colour reference everywhere: WorldCover S2 10 m** (built outside Israel). It fills gaps (clouds, missing
+   SPOT scenes) and is the colour target for both packs.
+4. **Optional "Historical recon" layer: CORONA KH-4B 1967–72** (public domain; CAST RPCs), B&W, over a handful of
+   airbases and targets. Cheap to try on one base (Ramat David or an Egyptian base) before committing.
+5. **Optional "1998" variant**: SPOT 2/4 1997–98 at 10 m from the same SWH pipeline (period-correct towns).
+6. **Rejected**: Google / Bing / Azure / Mapbox / Esri / Apple / Yandex / HERE / MapTiler (terms), CCM (Copernicus
+   Contributing Missions) VHR (eligibility), NICFI (coverage), Maxar open data (places, NC). **Maybe later**: Cyprus
+   DLS 2019 after an e-mail confirming the licence; SEN2SR only as an experiment.
+
+Open questions for the user:
+
+- (a) Free-account downloads (CNES GEODES, USGS EarthExplorer): OK as a one-time setup step, or manual-download only?
+- (b) Answered by the build: the 2 m imagery fills around the airbase footprints and target-site insets (§3).
+- (c) Is it worth an e-mail to Cyprus DLS (licence) and to the Survey of Israel (newer orthophoto for a free
+  non-commercial game)?
+- (d) Which default outside Israel: SPOT 5 "modern-ish 5 m" or SPOT 2/4 "1998 10 m"?
+
+Scratchpad samples (not committed): Esri z13/z16 at the five sites (comparison only), EOX 2017 z13, Cyprus 2019 z16/z18,
+SPOT 5 2006 quicklook over Haifa–Jezreel.

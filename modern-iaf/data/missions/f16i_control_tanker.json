@@ -39,7 +39,7 @@
     "training.end_hold_s": "inferred"
   },
   "notes": {
-    "time": "by day (training-plan.md §1: check ride 6 by day)",
+    "time": "by day (training.md §18.1: check ride 6 by day)",
     "wind_kt": "calm (inferred)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",

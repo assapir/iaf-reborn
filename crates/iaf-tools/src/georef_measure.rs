@@ -330,7 +330,7 @@ pub fn robust_fit(
     }
 }
 
-/// Bilinear initial guess from the theatre corners (docs/imagery-research.md §1 first cut).
+/// Bilinear initial guess from the theatre corners (docs/imagery.md §10 first cut).
 pub fn initial() -> Result<Georef> {
     let c = |id: &str, tx: f64, ty: f64, lon: f64, lat: f64| Point {
         id: id.into(),

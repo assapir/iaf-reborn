@@ -1,6 +1,6 @@
 {
   "id": "ovda",
-  "about": "The training range by Ovda (modern-iaf/docs/training-plan.md §1, data-formats.md §5.2): the air-to-ground and threat lessons' one range. Compiled by iaf-sim missions into ranges.json; a mission names it with \"range\".",
+  "about": "The training range by Ovda (modern-iaf/docs/training.md §18.1, data-formats.md §5.2): the air-to-ground and threat lessons' one range. Compiled by iaf-sim missions into ranges.json; a mission names it with \"range\".",
   "name": {"en": "Ovda range", "he": "מטווח עובדה"},
   "area": [[30.06, 34.8], [30.18, 34.8], [30.18, 34.95], [30.06, 34.95]],
   "circle": {"lat": 30.09, "lon": 34.86, "rings_m": [25, 50, 100], "unit": "target_t72", "name": "Bull"},

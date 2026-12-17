@@ -49,7 +49,7 @@
     "loadout.flare": "open"
   },
   "notes": {
-    "model": "none yet (modern-iaf/docs/threat-records.md lists the model source)",
+    "model": "none yet (modern-iaf/docs/threats.md §7.1 lists the model source)",
     "scale": "1: our models are built true size",
     "type": "ours (from 1000, docs/adding-a-plane.md §1; 1000 is the F-35I's); no flight-model row yet (open)",
     "radius_m": "half the unswept span, 19.54 m",

@@ -131,7 +131,7 @@ These effects add shading from nearby geometry. Over our terrain they show no vi
 
 ### 3.3 Modern DEM (SRTM / Copernicus GLO-30) — payoff 4, effort L
 A 30 m DEM gives real relief; the work is a converter plus keeping physics, AI and missions on the same surface.
-Sources, licences and the two phases (normal map, then geometry): docs/imagery-research.md §3, §4.5.
+Sources, licences and the two phases (normal map, then geometry): docs/imagery.md §12, §13.5.
 - **Today:** the original's heights are coarse (level-6 grid), and the physics uses the same surface.
 - **Copernicus GLO-30 attribution:** "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
   under COPERNICUS by the European Union and ESA".

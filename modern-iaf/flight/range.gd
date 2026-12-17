@@ -1,4 +1,4 @@
-# The training range a mission names (`range`, modern-iaf/docs/data-formats.md §5.2; training-plan.md §1): a child of
+# The training range a mission names (`range`, modern-iaf/docs/data-formats.md §5.2; training.md §18.1): a child of
 # sim_flight.gd. Once the ground under the jet has loaded it stands the range's hulks on the ground (the bull at the
 # circle's centre and the strafe row, convoys.gd `vehicle`) and, when the mission asks for its threats
 # (`range_threats`), its SAM sites (air_defence.gd `spawn`). The positions are the compiled range's (sim.range: UTM

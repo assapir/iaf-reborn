@@ -1,6 +1,6 @@
 # The training course — research
 
-This page answers three questions of the training plan ([training-plan.md](../training-plan.md) §7): where each
+This page answers three questions of the training plan ([training.md](../training.md) §18.7): where each
 jet's new pilots are trained (§1), what public sources say about the F-35's emergencies (§2), and the Hebrew terms
 for the course, its phases and its lessons (§3). Research date: 28 November 2026. The conversion course's length
 and instructors (§4) and the terms of the pattern, instrument flight, BFM and electronic warfare (§5) were added on
@@ -81,8 +81,8 @@ One term for each thing. "In use" means the sim's Hebrew strings or docs already
 | A sortie | גיחה | ynet on two F-15 pilots, "הפלה בגיחה הראשונה" (`docs/ai.md`, footnote `ynet-uav`) |
 | A check ride | טיסת מבחן | the flight course's "טיסות מבחן" in the Efroni, second-hand[^mako-course] |
 | The briefing | תדריך | in use (the briefing screen) |
-| The debrief | תחקיר | in use (the debrief screen); the IDF's debrief order ([training-plan.md](../training-plan.md) §2.4) |
-| The debrief's parts | מה היה, מה היה צריך להיות, הפער, מסקנות ולקחים | the IDF's debrief guide ([training-plan.md](../training-plan.md) §2.4, footnote `tahkir`) |
+| The debrief | תחקיר | in use (the debrief screen); the IDF's debrief order ([training.md](../training.md) §18.2.4) |
+| The debrief's parts | מה היה, מה היה צריך להיות, הפער, מסקנות ולקחים | the IDF's debrief guide ([training.md](../training.md) §18.2.4, footnote `tahkir`) |
 | Emergency | חירום | in use ("השלכת חירום") |
 | Engine start | התנעה | in use (the tower's and the start lessons' strings) |
 | Take-off, landing | המראה, נחיתה | in use |
@@ -96,7 +96,7 @@ One term for each thing. "In use" means the sim's Hebrew strings or docs already
 | Flight control fault | תקלת בקרת טיסה | ours, inferred: open (no Hebrew source found) |
 | Go-around | הליכה סביב | in use (`modern-iaf/manuals/text/he/terms.yaml`, from the field) |
 | Wingman | מספר 2 | in use (`terms.yaml`) |
-| The grades (Unsatisfactory, Below average, Average, Above average; Pass, Marginal) | לא מספק, מתחת לממוצע, ממוצע, מעל לממוצע; עבר, גבולי | ours, inferred: no IAF grading scale was found ([training-plan.md](../training-plan.md) §2.4) |
+| The grades (Unsatisfactory, Below average, Average, Above average; Pass, Marginal) | לא מספק, מתחת לממוצע, ממוצע, מעל לממוצע; עבר, גבולי | ours, inferred: no IAF grading scale was found ([training.md](../training.md) §18.2.4) |
 
 The phase names built from these terms (ours, inferred, each from the terms above):
 
@@ -139,7 +139,7 @@ is that half year and the squadron's operational training after it (inferred: th
   conversion "הנמשכת כשנה". They spend much time in the simulator before the first take-off, and "הטיסה הראשונה של
   טייס אדיר במטוס היא טיסת סולו, ללא מדריך"[^idf-adir-2020].
 
-**What this means for the sim's course.** The plan's course (8 phases, [training-plan.md](../training-plan.md) §3)
+**What this means for the sim's course.** The plan's course (8 phases, [training.md](../training.md) §18.3)
 flies the jet's handling in phases 1 to 4 and the fighting in phases 5 to 8, as the Adir course's two halves do. Its
 F-16 instructor in the back seat matches the IAF's practice, and its F-35I instructor in a second jet matches a first
 flight with no instructor on board. No source gives a phase order or a lesson count, so the course and its lessons

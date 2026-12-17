@@ -30,7 +30,7 @@ const DIAGRAM := Vector2(580, 420)
 ## The briefing of mission `m` on `fe`; the controls named for the tests and the focus (ArmEdit, Back,
 ## Arming, Fly, MapPre (a GPS store aboard: the PRE targets panel, PreTargets), MapLabels, MapPhoto, ZoomIn, ZoomOut,
 ## PageMap, Purpose, HowScroll, Para<n>; with several flights Flights, Flight_<callsign>, FlightDetail). A course
-## lesson's (`lo`, front_end.gd lesson_of) is its briefing in the IDF order (training-plan.md §2.2, Approvals A132):
+## lesson's (`lo`, front_end.gd lesson_of) is its briefing in the IDF order (training.md §18.2.2, Approvals A132):
 ## the card's Mission and Target paragraphs (LessonMission, LessonTarget) in place of the objectives, the text card the
 ## order's other sections (Section_<id>, Graded).
 static func build(fe: Control, m: Dictionary, lo := {}) -> void:
@@ -250,7 +250,7 @@ static func _objectives(fe: Control, parent: Control, m: Dictionary) -> void:
 		fe._text(row, o, "")
 
 
-## A lesson's opening paragraphs on the card (training-plan.md §2.2): MISSION, who flies what, where and when; TARGET,
+## A lesson's opening paragraphs on the card (training.md §18.2.2): MISSION, who flies what, where and when; TARGET,
 ## what the pilot can do after it, in the accent's text colour.
 static func _lesson_opening(fe: Control, parent: Control, m: Dictionary, lo: Dictionary) -> void:
 	var ov: VBoxContainer = fe._vbox(parent, 8)

@@ -47,7 +47,7 @@ step draws runways, taxiways, aprons and signs, and paves the shelters' pads. Ea
 buildings, parked jets and vehicles are our own shapes placed from `modern-iaf/data/furniture/<icao>.json`
 ([base-furniture.md](../base-furniture.md)).
 
-**The units the plan wants** ([threats.md](../threats.md) §2–§4, [threat-records.md](../threat-records.md) §1), as
+**The units the plan wants** ([threats.md](../threats.md) §2–§4, [threats.md](../threats.md#71-units) §7.1), as
 unit types only: long-range SAM launcher, its search and fire-control radars (S-300PMU-2 family); medium SAM launcher
 and search radar (3rd Khordad, 2K12 Kub / Fater-1 with the 1S91 radar); short-range SAM vehicle (Tor-M1); AAA vehicle
 (ZSU-23-4); MANPADS team (Misagh-2); fighters MiG-29A, F-14A, F-4E; ballistic-missile launchers and their shelters;

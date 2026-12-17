@@ -95,7 +95,7 @@
         "route": "inferred"
       },
       "notes": {
-        "route": "a racetrack of 30 km legs round steerpoint 1 at about 430 kt, a target that does not manoeuvre (training-plan.md §3, phase 7, lesson 1)"
+        "route": "a racetrack of 30 km legs round steerpoint 1 at about 430 kt, a target that does not manoeuvre (training.md §18.3, phase 7, lesson 1)"
       }
     }
   ],
@@ -132,7 +132,7 @@
     "training.end_hold_s": "inferred"
   },
   "notes": {
-    "time": "a night lesson (training-plan.md §1)",
+    "time": "a night lesson (training.md §18.1)",
     "wind_kt": "calm (inferred: the fight is learnt without a wind to allow for)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",

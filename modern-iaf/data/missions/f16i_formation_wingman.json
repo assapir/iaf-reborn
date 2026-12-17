@@ -65,7 +65,7 @@
     "training.end_hold_s": "inferred"
   },
   "notes": {
-    "time": "a day lesson (training-plan.md §1)",
+    "time": "a day lesson (training.md §18.1)",
     "wind_kt": "calm (inferred: the formation lessons need no wind)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spots for the unit (data/airbases, airbases.md §5), Kidon 1-1 on the first; the player flies Kidon 1-2, an AI jet leads (data-formats.md §5 start.seat)",

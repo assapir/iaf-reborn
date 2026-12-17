@@ -118,7 +118,7 @@ ranked order: [graphics-research.md](graphics-research.md).
 - **Pilot guides: the MFD and radar pages** (after "Real MFDs"): an annotated section per real page, with pictures,
   as the HUD sections have. Started: the F-16 and F-16I guides show the F-16's real MFD formats (guides/f16.md §5
   "The real MFDs"). For the other jets the MFDs are the original pages, which the original manual covers (EN
-  4.12–4.24, manual-audit.md); their guides give only the values the realistic options change (e.g. the radar
+  4.12–4.24); their guides give only the values the realistic options change (e.g. the radar
   ranges, guides/f16.md §5).
 
 ## Mission replayer (after the missions work)
@@ -268,7 +268,7 @@ live play while recording at 4K. Two ways:
 - Follow adding-a-plane.md and the weapon data format from weapons.md; real public data with sources.
 - Needs new models and cockpits (the original data has none).
 
-## Imagery sources — decisions (2026-10-01, imagery-sources.md)
+## Imagery sources — decisions (2026-10-01, imagery.md §14)
 - Generic, pluggable imagery layers, picked per region from what was converted; an option is disabled while its data
   is missing (built: imagery.md).
 - Left: SPOT 5 (CNES SWH, 5 m) outside Israel, maybe also over Israel if it is smaller.

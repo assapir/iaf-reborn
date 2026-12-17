@@ -82,7 +82,7 @@
     "training.end_hold_s": "inferred"
   },
   "notes": {
-    "time": "a day lesson (training-plan.md §1: every lesson but the night lesson and the night check rides by day)",
+    "time": "a day lesson (training.md §18.1: every lesson but the night lesson and the night check rides by day)",
     "wind_kt": "calm (inferred: the fight is learnt without a wind to allow for)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",

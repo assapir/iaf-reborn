@@ -1,4 +1,4 @@
-# Modern IAF's instructor flies the player's jet (modern-iaf/docs/training-plan.md §2.3, modern-iaf/docs/training.md
+# Modern IAF's instructor flies the player's jet (modern-iaf/docs/training.md §18.2.3, modern-iaf/docs/training.md
 # "The instructor flies"), headless: mission ramon_takeoff (the Sufa), the player's jet put in the air 12 km out on
 # Ramon's centreline at 1,500 ft and 300 kt, then the dev hook flight/instructor.gd `demo`:
 #   - "My controls." as a subtitle, in English and Hebrew;

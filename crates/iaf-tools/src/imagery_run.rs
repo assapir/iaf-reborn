@@ -1214,7 +1214,7 @@ fn write_manifest(prep: &Prep, dir: &Path, layer: &str) -> Result<()> {
             "resolution_m": 10,
         }),
         Prep::Mapi { sheets, zips, .. } => {
-            // The data.gov.il licence in force at download time governs (docs/imagery-sources.md §2.1).
+            // The data.gov.il licence in force at download time governs (docs/imagery.md §14.2).
             let dates: BTreeSet<String> = zips.iter().map(|z| file_date(z)).collect::<Result<_>>()?;
             let downloaded = match (dates.first(), dates.last()) {
                 (Some(a), Some(b)) if a != b => format!("{a}..{b}"),

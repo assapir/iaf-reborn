@@ -1,4 +1,4 @@
-# Modern IAF's instructor in flight (modern-iaf/docs/training-plan.md §2.3, §4; modern-iaf/docs/training.md "The
+# Modern IAF's instructor in flight (modern-iaf/docs/training.md §18.2.3, §18.4; modern-iaf/docs/training.md "The
 # instructor flies"): the one demonstration of the overhead pattern. Lesson 2.2's "My controls" call starts `demo`
 # (sim_flight.gd, training.md §17); the rest are dev / test hooks.
 # - F-16s (`demo`): "My controls": the player's autopilot flies the player's jet through the overhead pattern and the

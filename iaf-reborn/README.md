@@ -126,7 +126,7 @@ Each source comes in two looks: 1998 colours and modern colours.
 
 The credits roll on Quit shows the converted layers' credits. Pipeline, folders and running by hand:
 [docs/imagery.md](../docs/imagery.md); the warp to the game frame: [docs/georef.md](../docs/georef.md); every source checked
-and why: [docs/imagery-sources.md](../docs/imagery-sources.md).
+and why: [docs/imagery.md](../docs/imagery.md#14-high-resolution-imagery-sources-licence-survey) §14.
 
 ## Flying
 

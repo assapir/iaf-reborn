@@ -73,7 +73,7 @@ pub enum Request {
     VectorTarget,
     VectorHome,
     VectorTanker,
-    /// The pilot checks in on the controller's net (training-plan.md §3, phase 6).
+    /// The pilot checks in on the controller's net (training.md §18.3, phase 6).
     CheckIn,
     /// JUDY: the pilot has the target on the radar or in sight and takes the intercept over (the hand-off).
     Judy,

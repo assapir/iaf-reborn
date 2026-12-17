@@ -1,4 +1,4 @@
-//! Modern IAF's training course (modern-iaf/docs/training.md §13, the plan modern-iaf/docs/training-plan.md): per jet
+//! Modern IAF's training course (modern-iaf/docs/training.md §13, the plan §18): per jet
 //! the eight phases and their lessons, each lesson's graded items with their standard (the data:
 //! `modern-iaf/data/training/course.json`, built into the library), and the rules every screen and the flight call:
 //! an item's grade against its standard, a lesson's grade from its items, the lesson a mission flies, the logbook
@@ -113,7 +113,7 @@ pub fn level_leg(low: [bool; 2], alt_m: [f64; 2]) -> bool {
     !low[0] && !low[1] && (alt_m[0] - alt_m[1]).abs() < 30.0
 }
 
-/// The briefing's sections in their order (training-plan.md §2.2): each a list of paragraphs.
+/// The briefing's sections in their order (training.md §18.2.2): each a list of paragraphs.
 pub const SECTIONS: [&str; 8] =
     ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"];
 
@@ -122,7 +122,7 @@ pub const SECTIONS: [&str; 8] =
 pub const TANKER_EVENTS: [&str; 7] =
     ["joined", "cleared_precontact", "cleared_contact", "contact", "disconnect", "breakaway", "complete"];
 
-/// An item's grade on the US Navy's flight-training scale (training-plan.md §2.4), worst first.
+/// An item's grade on the US Navy's flight-training scale (training.md §18.2.4), worst first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Grade {
     Unsatisfactory,
@@ -142,7 +142,7 @@ impl Grade {
     }
 }
 
-/// A lesson's grade (training-plan.md §2.4): Pass, Marginal (passed with an item Below average), Unsatisfactory.
+/// A lesson's grade (training.md §18.2.4): Pass, Marginal (passed with an item Below average), Unsatisfactory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum LessonGrade {
     Unsatisfactory,
@@ -699,7 +699,7 @@ impl Course {
     }
 
     /// Lesson `key` is a check ride: no instructor's calls or highlights in flight, an unannounced emergency
-    /// (training-plan.md §2.5); false for a key that is no lesson.
+    /// (training.md §18.2.5); false for a key that is no lesson.
     pub fn is_check_ride(&self, key: &str) -> bool {
         self.find(key).is_some_and(|(p, l)| self.phases[p].lessons[l].kind == Kind::Check)
     }
@@ -792,7 +792,7 @@ impl Course {
         out
     }
 
-    /// A check ride's unannounced emergency (training-plan.md §2.5) in jet `jet`: from check ride 2 on, one emergency
+    /// A check ride's unannounced emergency (training.md §18.2.5) in jet `jet`: from check ride 2 on, one emergency
     /// already taught, at a random time inside its window after its moment (`Emergency::at`). `seed` makes the pick; None for
     /// a lesson that is no check ride, check ride 1, or nothing taught. (emergency id, its moment, the time after it s)
     pub fn check_ride_emergency(&self, jet: &str, key: &str, seed: u64) -> Option<(String, String, f64)> {

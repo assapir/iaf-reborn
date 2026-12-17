@@ -86,7 +86,7 @@ pub struct Part {
 /// A site type's make-up and the figures of its procedure.
 #[derive(Clone, Copy, Debug)]
 pub struct Spec {
-    /// The RWR's symbol (modern-iaf/docs/threat-records.md §3: the 1998 code of the closest system).
+    /// The RWR's symbol (modern-iaf/docs/threats.md §7.3: the 1998 code of the closest system).
     pub type_code: i64,
     /// 8 a radar SAM, 10 a gun (iaf-tools `sim.rs` classes).
     pub class: i64,
@@ -170,7 +170,7 @@ const S300: Spec = Spec {
     class: 8,
     parts: S300_PARTS,
     search_reach: 300_000.0, // the 96L6E's 5–300 km (missilery.info)
-    track_reach: 200_000.0,  // the 30N6E2: open; the record's 200 km held (threat-records.md)
+    track_reach: 200_000.0,  // the 30N6E2: open; the record's 200 km held (threats.md §7)
     optical: 0.0,
     reject: 30.0, // the 96L6E's Doppler speeds ±30 to ±1,200 m/s (missilery.info); the 30N6E2's taken as its (inferred)
     floor: 0.0,
@@ -190,14 +190,14 @@ const S300: Spec = Spec {
         name: "48N6E2",
         generation: 4,
         lock: None,
-        range: (200_000.0, 3_000.0), // 3–200 km (threat-records.md, w-s300)
+        range: (200_000.0, 3_000.0), // 3–200 km (threats.md §7, w-s300)
         height: (10.0, 27_000.0),    // 10 m–27 km (w-s300)
         speed: (f64::INFINITY, f64::INFINITY),
         reject: 0.8,    // inferred: the AIM-120's, its stand-in until 25 Nov (docs/real-weapons.md §2.3)
         warhead: 180.0, // (w-s300's comparison table)
         power: SAM_POWER,
         phys: Physics {
-            mass: 1_900.0,       // the upper end of the PMU-2 column's 330–1,900 kg (threat-records.md)
+            mass: 1_900.0,       // the upper end of the PMU-2 column's 330–1,900 kg (threats.md §7)
             propellant: 1_140.0, // inferred: 60 % of the launch mass, the share a 1,900 m/s rocket from rest needs
             burn: 60.0,          // inferred: one steady burn standing in for the boost and the high coast (fitted)
             thrust: 73_496.0,    // fitted: 1,900 m/s (w-s300) from rest 10,000 m up
@@ -296,7 +296,7 @@ const IGLA_PARTS: &[Part] =
 /// A team's procedure (both types): the eye's reach, one target, a missile, the reload, the drill from the shoulder,
 /// on foot. The part "tracks" with its seeker; with no radar (`track_reach` 0) it holds a target by eye only.
 const TEAM: Spec = Spec {
-    type_code: -1, // no radar: no RWR symbol (threat-records.md §3)
+    type_code: -1, // no radar: no RWR symbol (threats.md §7.3)
     class: 9,      // an infrared SAM (iaf-tools sim.rs CLASSES)
     parts: STRELA_PARTS,
     search_reach: 0.0,
@@ -588,14 +588,14 @@ const DOME: Spec = Spec {
 };
 
 /// A shoulder-fired missile's power on our damage scale: one hit damages a fighter of 300, two destroy it
-/// (threat-records.md §3, the Misagh-2's rule for a warhead of about 1.4 kg; inferred).
+/// (threats.md §7.3, the Misagh-2's rule for a warhead of about 1.4 kg; inferred).
 pub const TEAM_POWER: f64 = 250.0;
-/// A SAM's: one hit destroys a fighter of 300 (threat-records.md §3, as the AIM-9M; inferred).
+/// A SAM's: one hit destroys a fighter of 300 (threats.md §7.3, as the AIM-9M; inferred).
 pub const SAM_POWER: f64 = 400.0;
 
 impl SiteMissile {
     /// The blast radius (m): the AIM-9A / B's 9 m for 4.5 kg times the cube root of the warhead's share
-    /// (threat-records.md §3's blast scaling; inferred).
+    /// (threats.md §7.3's blast scaling; inferred).
     pub fn blast(&self) -> f64 {
         9.0 * (self.warhead / 4.5).cbrt()
     }

@@ -10,7 +10,7 @@ downloaded for this page.
 
 What other pages already hold is cited, not repeated: the threat survey with radar bands, operators and the first
 model leads ([../threats.md](../threats.md) §1–§6); the draft unit and weapon records
-([../threat-records.md](../threat-records.md)); the models and licence rules for targets and bases
+([../threats.md](../threats.md#7-the-records-drafts) §7); the models and licence rules for targets and bases
 ([models-catalogue.md](models-catalogue.md)); the 1998 engine's ground-defence fire, which the new AI uses as its hands
 ([../../../docs/ai.md](../../../docs/ai.md) §14); the MiG-29's hit radius and gun
 ([../../../docs/real-weapons.md](../../../docs/real-weapons.md) §1.4, §1.5).

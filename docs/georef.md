@@ -60,7 +60,7 @@ They are fetched once into the developer's scratch directory. They are not commi
      or a repetitive texture.
 3. Run passes from coarse to fine. Each starts from the previous fit:
    1. level 7 vs z9, 40 km grid, ±40 px. The start is a bilinear fit of the theatre corners
-      (docs/imagery-research.md §1);
+      (docs/imagery.md §10);
    2. level 7, 16 km grid, ±8 px;
    3. level 6 vs z10, 12 km grid, ±6 px, then ±3 px;
    4. a **level-8 pass** (318 m/px, 20 km patches, high-pass radius 16 so that the land / sea contrast counts). It

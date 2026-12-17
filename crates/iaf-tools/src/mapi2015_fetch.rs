@@ -3,7 +3,7 @@
 //! that blocks a plain curl. With the WAF token (`aws-waf-token`) a Firefox profile earned, curl downloads the
 //! sheets; without one the links open in the default browser a few at a time, and each finished ZIP is moved from
 //! the download folder into place. Sheets already present are skipped; run again to resume.
-//! Licence: data.gov.il open licence, credit "© Survey of Israel 2015, via data.gov.il" (docs/imagery-sources.md §2.1).
+//! Licence: data.gov.il open licence, credit "© Survey of Israel 2015, via data.gov.il" (docs/imagery.md §14.2).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

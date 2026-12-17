@@ -125,7 +125,7 @@ modern threats, the Pi 5 profile.
 | Modern IAF music | ../modern-iaf/docs/sound.md §1.12: the sim's own theme loops in its front end (the sting once at the start), fades out over 6 s at Fly as the 1998 menu music (shared `shared/audio/menu_music.gd`); our own, CC BY-SA 4.0, played by FluidR3_GM (MIT); the Sound page's Music slider sets its level live |
 | Modern IAF voices | modern-iaf/docs/sound.md §3, §3.1, §5: the English voices (Kokoro) and, with the game in Hebrew, the radio in Hebrew (BlueTTS: the tower, the AWACS, the wingmen and the player's calls; three men's and three women's voices in eight casts, one cast per mission; the callsign its own clip; 642 clips, 6.7 MB, committed under `modern-iaf/data/sounds/he/`); Betty stays English; the training instructor speaks English (Kokoro `af_aoede`) and Hebrew (BlueTTS `tamar`) (modern-iaf/docs/sound.md §3, modern-iaf/docs/training.md §17.3) |
 | Modern IAF time of day | modern-iaf/docs/terrain.md §17: the sun at its real place over Israel at a mission's hour (the equinox: a mission has no date), its light warmer as it sinks; after sunset the sim's own twilight and night sky colours with the fog darkening to them, the moon, the stars, the airbases' and towns' lights and the cockpit's night (2026-11-19, approved: A63) |
-| Modern IAF training | modern-iaf/docs/training.md, training-plan.md: the training course's eight phases for the Barak, the Sufa and the Adir, each lesson a mission with its briefing, the instructor's calls, the graded items measured from the flight recording and the debrief; progress in the logbook (modern-iaf/docs/status.md) |
+| Modern IAF training | modern-iaf/docs/training.md: the training course's eight phases for the Barak, the Sufa and the Adir, each lesson a mission with its briefing, the instructor's calls, the graded items measured from the flight recording and the debrief; progress in the logbook (modern-iaf/docs/status.md) |
 | Modern IAF other monitors | modern-iaf/docs/cockpit.md §9: a row per monitor other than the game's (Preferences → Monitors): the jet's MFDs or the moving map on it, from the 3D cockpit's own display textures, worked with the mouse there, a side view beside the main view, the cockpit and the world turned so the views join (one camera per monitor), or the main view spread over it |
 | Tests | `tools/test.sh`: Rust + every headless Godot test of both projects (`tests/godot/test_*.gd`, `modern-iaf/tests/test_*.gd`), then gdparse on both projects, isolated from the player's settings; fails on any script error or a 300 s timeout |
 | Godot .uid files | Every tracked script and shader in `iaf-reborn/`, `modern-iaf/` and `shared/` has its tracked `.uid` (scripts in `tests/` and `tools/` lie outside `res://` and get none); `tools/check_uids.sh` checks it in `tools/test.sh` and CI |
@@ -175,6 +175,16 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
 - **Modern IAF data** (modern-iaf/docs/data-formats.md): the enemy set's records (the S-300PMU-2 and the
   Tor-M1 among them) are drafts outside the compile; the sites themselves are built and approved (A80, A91;
   [ai-plan.md](../modern-iaf/docs/ai-plan.md) §9).
+- **Against the original manual** (checked against the code on 2026-12-17):
+  - The 1998 jets' 2D panel lights are not clickable. The exe sends a command for a click on the gear handle, flaps,
+    air brake, autopilot, ECM, the fire lights (the extinguisher) and the master caution (its reset, which has no
+    key) (manual EN 5.3; cockpit.md "What drives each light").
+  - Not checked against the exe: the padlock and DASH "steer to target" arrow that shortens as the target nears the
+    nose (EN 4.1, EN 4.26). Our HUD draws the target location line from the HUD centre (`hud.gd`
+    `_draw_target_box`).
+  - Not cross-checked: Jane's data per jet (EN 5.3–5.22: weights, thrust, fuel, speeds, ceilings, gun rounds) against
+    real-aircraft.md; the AA gun reticle's marks of 900 ft each (EN 4.9) against the LCOS range arc, whose full turn
+    is 2 NM as the manual says (weapons.md §3.7).
 - **Multiplayer**: not started (missions 511–516, 777), with its RWR network messages. Research and discussion:
   [multiplayer.md](multiplayer.md).
 

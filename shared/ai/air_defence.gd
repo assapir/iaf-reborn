@@ -17,12 +17,12 @@ const Gltf := preload("res://shared/util/gltf.gd")
 
 ## The decision tick (s): the site tests line of sight only then (docs/ai.md §15.3).
 const TICK := 0.5
-## The gun's stand-in record: the existing rounds as they are (the 23 mm's record is a draft, threat-records.md).
+## The gun's stand-in record: the existing rounds as they are (the 23 mm's record is a draft, threats.md §7).
 const GUN_RECORD := "20 MM"
-## Every part's strength and spawn radius (threat-records.md §3: the vehicles held at 300).
+## Every part's strength and spawn radius (threats.md §7.3: the vehicles held at 300).
 const STRENGTH := 300.0
 const RADIUS := 8.0
-## A shoulder-fired team's (threat-records.md §3: one 20 mm hit; a person with a launcher, inferred).
+## A shoulder-fired team's (threats.md §7.3: one 20 mm hit; a person with a launcher, inferred).
 const TEAM_STRENGTH := 100.0
 const TEAM_RADIUS := 1.0
 ## A site's missile record: a team's on the AIM-9M's model, type 620 (a heat SAM: the RWR does not hear its launch,

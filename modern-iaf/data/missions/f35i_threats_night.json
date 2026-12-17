@@ -46,7 +46,7 @@
     "training.end_hold_s": "inferred"
   },
   "notes": {
-    "time": "a night lesson after dark (training-plan.md §1: phase 5's night lesson and its check ride at night)",
+    "time": "a night lesson after dark (training.md §18.1: phase 5's night lesson and its check ride at night)",
     "wind_kt": "calm (inferred: the passes are learnt without a wind to allow for)",
     "wind_from": "calm: no direction",
     "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",

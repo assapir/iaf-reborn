@@ -1,4 +1,4 @@
-//! The instructor's calls in flight (modern-iaf/docs/training.md §17, training-plan.md §2.3): each lesson's calls in
+//! The instructor's calls in flight (modern-iaf/docs/training.md §17, §18.2.3): each lesson's calls in
 //! order, from its content in the phase's lesson file (training.md §16, `course::Lesson::content`). A call fires when
 //! the call before it has fired and the flight's state passes its tests (§16.3); a call is any number of lines, and
 //! any number of calls may fire on one step. The voices step (`sim_voices`) says each line into its clip, the flight

@@ -1742,7 +1742,7 @@ fn lesson(
             Some(Graded { label: i.label.clone(), standard: i.standard.clone(), flown, at, item: i.clone(), id })
         })
         .collect::<Vec<Graded>>();
-    // A lesson passes when no item is Unsatisfactory (training-plan.md §2.4): its end come with one is a fail.
+    // A lesson passes when no item is Unsatisfactory (training.md §18.2.4): its end come with one is a fail.
     if reasons.is_empty() && graded.iter().any(|g| g.standard.grade(g.flown) == Grade::Unsatisfactory) {
         reasons.push("item_unsat");
     }

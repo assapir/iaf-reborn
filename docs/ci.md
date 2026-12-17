@@ -68,6 +68,36 @@ On 2026-10-26 the sweep gave the same result on all three systems, in about 2 mi
 | fail (0) | |
 | timeout (0) | |
 
+## Modern IAF in CI
+
+The same workflow checks Modern IAF with no assets (the git-ignored `assets/` folder: the converted data, the sim's
+built theatre and downloads), on Linux, macOS and Windows. It took this form on 2026-11-09; the free runners and the
+cost of about a minute per system decided it.
+
+- **Rust.** The sim's compiler tests read only the repo (`modern-iaf/data/`, `shared/extra/`), so they run in full.
+  The Rust tests that need assets return early with a message: about 40 places in 21 files print `skip…` or
+  `skipped…` (counted 2026-11-09), for example "skip: no converted missions" and "skipped: no assets/converted/own".
+  `--no-fail-fast` keeps a failure in one crate from hiding the sim's tests in another. With `assets/` moved aside
+  every Rust test passed locally; the one failure CI showed then was iaf-setup's stamp test (the terrain's row
+  reached `training.rs` through a constant), not missing data.
+- **Lint.** clippy, fmt, gdformat, gdlint and doclint need only the source; they run once, on Linux, for both games.
+- **Import and parse.** The godot job imports `modern-iaf` and parse-checks it after `iaf-reborn`. The sim's
+  `Settings` (`modern-iaf/sim_settings.gd`) reads its data under `Settings.assets_dir()`, which `IAF_ASSETS_DIR` can
+  point at an empty folder. Run on the development laptop on 2026-11-09 that way, after
+  `godot --headless --path modern-iaf --import`, `godot --headless --path modern-iaf -s ../tools/gdparse.gd --log-file
+  <temp>` printed `gdparse: 0 scripts failed` with no `SCRIPT ERROR` and exit code 0: the sim's autoloads load with
+  no assets. `tools/ci_install_godot.sh` downloads the official headless build from the Godot releases on
+  GitHub[^godot-rel] for all three systems.
+- **Godot tests.** With no assets, locally (2026-11-09): `test_converted_gate` and `test_setup_wizard` pass and are
+  required (`test_telemetry_quiet` joined them later);
+  `test_devices`, `test_flight_ui`, `test_front_end` and `test_sim_look` print `NEEDS DATA` and pass without checking
+  anything; `test_m0_boot`, `test_mvp`, `test_sim_gun` and `test_own_sources` print `NEEDS DATA`. The sweep runs them
+  all. A sim test that passes with no assets joins the godot job's required list, as for `tests/godot/`. The flights
+  (`test_m0_boot.gd`, `test_mvp.gd`) fly on the built theatre (the terrain, the airbases) and stay local.
+- **Runners.** Standard GitHub-hosted runners are free for public repositories; `ubuntu-latest` has 4 processors,
+  16 GB of memory and 14 GB of disk[^gh-runners]. The sim's import and parse step takes about a minute per system
+  (inferred from the `iaf-reborn` step's time).
+
 ## Actions and their versions
 
 Each action is pinned to the full commit of its latest release, with the version in a comment:
@@ -97,3 +127,6 @@ The Godot version is `GODOT_VERSION` at the top of the workflow.
   tests went on to wait anyway. It now looks for `assets/converted/keys.json` and `assets/install`.
 - 2026-10-26: 21 tests failed without data on empty lists or `Nil` values, and `test_terrain` waited for terrain
   until the time ran out. They now call `require_data()` before their first data read.
+
+[^godot-rel]: Godot Engine, releases on GitHub (`Godot_v4.7.2-stable_linux.x86_64.zip`, `macos.universal.zip`, `win64.exe.zip`), https://github.com/godotengine/godot/releases
+[^gh-runners]: GitHub Docs, "GitHub-hosted runners reference" (standard runners free and unlimited on public repositories; ubuntu-latest: 4 processors, 16 GB RAM, 14 GB SSD), https://docs.github.com/en/actions/reference/runners/github-hosted-runners

@@ -1,4 +1,4 @@
-# Modern IAF's F-35I instructor in a second F-35I (modern-iaf/docs/training-plan.md §2.3, §4;
+# Modern IAF's F-35I instructor in a second F-35I (modern-iaf/docs/training.md §18.2.3, §18.4;
 # modern-iaf/docs/training.md "The instructor flies"), headless: mission nevatim_takeoff (the Adir), the player's jet
 # put in the air 12 km out on Nevatim's centreline at 1,500 ft and 300 kt on its autopilot's level mode, then the dev
 # hooks of flight/instructor.gd:

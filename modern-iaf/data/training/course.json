@@ -1,5 +1,5 @@
 {
-  "about": "The training course of each jet (modern-iaf/docs/training-plan.md §3, modern-iaf/docs/training.md §13): its phases, lessons and graded items with their standards. Every standard is inferred (no published IAF standard was found, training-plan.md §7). The Hebrew terms follow modern-iaf/docs/research/training.md §3; the names built from them are ours.",
+  "about": "The training course of each jet (modern-iaf/docs/training.md §18.3, §13): its phases, lessons and graded items with their standards. Every standard is inferred (no published IAF standard was found, training.md §18.7). The Hebrew terms follow modern-iaf/docs/research/training.md §3; the names built from them are ours.",
   "jets": {
     "f16d": {"airframe": "f16", "base": "Ramat David", "instructor": "back_seat", "name": {"en": "F-16D Barak", "he": "ברק"}, "one": {"en": "one F-16D Barak", "he": "ברק אחד"}, "base_name": {"en": "Ramat David", "he": "רמת דוד"}},
     "f16i": {"airframe": "f16i", "base": "Ramon", "instructor": "back_seat", "name": {"en": "F-16I Sufa", "he": "סופה"}, "one": {"en": "one F-16I Sufa", "he": "סופה אחת"}, "base_name": {"en": "Ramon", "he": "רמון"}},

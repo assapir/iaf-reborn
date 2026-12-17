@@ -1635,7 +1635,7 @@ target gone, out of reach or masked) frees its channel.
   rejection; the 48N6E2 lofts, §2.4), drawn with the AIM-120's model as a radar SAM (type 630: the RWR hears its
   launch, chaff and the jammer act on it, docs/real-weapons.md §2.3, §2.6); its proximity fuze its warhead's blast
   (§2.5). The ZSU's rounds stand in as the 20 mm's. Until 25 November the SAMs fired the AIM-120's record. The
-  draft records of modern-iaf/docs/threat-records.md stay drafts: the sites' missiles are defined with the sites.
+  draft records of modern-iaf/docs/threats.md §7 stay drafts: the sites' missiles are defined with the sites.
 - **The RWR and the HARM:** each track is a lock. A site's radar is on the RWR's search list (docs/rwr.md §7) and in
   the HARM sensor's scan only while it radiates (the part's `radiating`), heard to the radar's reach (`radar_km`).
   Modern IAF has the search list on.
@@ -1855,8 +1855,8 @@ from a hostile jet; a friendly's (a defending wingman's) jams the enemy, not the
 - The network's other parts (§15.5): the 15Ya6ME relay's 90 km reach, several search radars per network, a
   hand-over delay for a siloed network ([enemies.md](../modern-iaf/docs/research/enemies.md) §5.2), the Tor battery's
   own command post.
-- The gun's record (the 23 mm, a draft, threat-records.md) and the site's guidance of its missiles: the missile homes
-  by itself and flies on when the track radar dies.
+- The gun's record (the 23 mm, a draft, modern-iaf/docs/threats.md §7) and the site's guidance of its missiles: the
+  missile homes by itself and flies on when the track radar dies.
 - §11-121's other moves (after a reconnaissance overflight, after 4–6 hours in place); a battery
   of several sites moving a third at a time.
 
@@ -1880,7 +1880,7 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
 | decoy rejection (`_decoyReject`) | 0: "flares proved to be a highly effective countermeasure"[^w-strela] | 0.6 (inferred): two bands, "much improved resistance against flares"[^w-igla] |
 
 - **The team:** two men (the gunner and one with the second round; inferred), class 9 (an infrared SAM), no radar, so no
-  RWR symbol (type −1, [threat-records.md](../modern-iaf/docs/threat-records.md) §3), strength 100 (one 20 mm hit).
+  RWR symbol (type −1, [threats.md](../modern-iaf/docs/threats.md#73-the-rules-the-drafts-follow) §7.3), strength 100 (one 20 mm hit).
   Drawn as a stand-in figure of ours (`air_defence.gd _shape`: the gunner kneeling with the launcher, the second man
   standing); no openly licensed model of a team is on disk.
 - **The sight:** the gunner sees a jet within 10 km ("a target detection range of about 10 km"[^w-manpads]) over the
@@ -1896,7 +1896,7 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
   gated to a team's entity, `shoulder`).
 - **The missile:** its own record built from the AIM-9M's (its model and drag): the warhead 1.15 and 1.17
   kg[^w-strela][^w-igla], power 250 (one hit damages a fighter, two destroy it) and a 5.7 m blast radius
-  ([threat-records.md](../modern-iaf/docs/threat-records.md) §3's rules for the Misagh-2 and the blast scaling;
+  ([threats.md](../modern-iaf/docs/threats.md#73-the-rules-the-drafts-follow) §7.3's rules for the Misagh-2 and the blast scaling;
   inferred), so the proximity fuze (docs/real-weapons.md §2.5) bursts within 5.7 m; type 620, a heat SAM, so the RWR
   does not hear its launch (`rwr.rs ir_guided`) and the MAW warns "SAM" (`ews.rs launch_class`, the class from the
   ground); the physical missile of `missile.rs` with the team's motor and body (`IafSite.missile`); the seeker's cone in
@@ -1905,7 +1905,7 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
   km. A flare within the missile's last 6 s takes a Strela one time in two, an Igla one in five (§15.6).
 - **Moving:** on foot at 1.5 m/s to its alternates after an engagement (§15.1's relocation), a 10 s march order, 5 s
   set-up and a 3 s halt before a shot (all inferred).
-- **The drafts:** the Misagh-2 team and missile drafts ([threat-records.md](../modern-iaf/docs/threat-records.md),
+- **The drafts:** the Misagh-2 team and missile drafts ([threats.md](../modern-iaf/docs/threats.md#7-the-records-drafts) §7,
   pending the user's decision) are not read: the teams' figures live in `site.rs`; the power and blast follow the
   drafts' rules.
 - **Open:** the real seekers' lock ranges, the teams' reload time, the missiles' g limits (12 and 16 g held).
@@ -2873,7 +2873,7 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
 
 ## 26. Modern IAF's training fight against an aggressor (ours)
 
-The training plan's air-to-air phase ([../modern-iaf/docs/training-plan.md](../modern-iaf/docs/training-plan.md) §3,
+The training plan's air-to-air phase ([../modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §18.3,
 phase 7): "Drones are shot down for real. Against a jet, shots are simulated as in real training: the shot's call ("Fox
 3"), the "kill" call, the killed jet leaves the fight, and "knock it off" ends the round" (the user, 28 November 2026),
 and the BFM lessons' engagements each start from a set-up in the air. Phase 7's lessons fly it from their missions'

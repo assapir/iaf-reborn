@@ -165,7 +165,7 @@ const PREFS := [
 ]
 ## The Missions screen's sections (front-end.md §2, the user's menu flow of 15 Nov): [id, the missions' `category`]; a
 ## section without missions is greyed. Scramble (§2.1, id fly_now) is the jet's Scramble start (category fly_now) and
-## opens its own screen (free_combat_page.gd). Training is the jet's course (training-plan.md §5), no missions'
+## opens its own screen (free_combat_page.gd). Training is the jet's course (training.md §18.5), no missions'
 ## category: the missions of category "training" are the tests' and --mission's, listed in no section.
 const SECTIONS := [["training", ""], ["campaign", "campaign"], ["single", "single"], ["fly_now", "fly_now"]]
 ## The screen each breadcrumb opens (_header).
@@ -1005,7 +1005,7 @@ func _page_missions() -> void:
 		# Campaign opens its own screen (campaign_page.gd), no progress at its foot.
 		var live: bool = sec[0] == "campaign"
 		if sec[0] == "training":
-			# The course of the Hangar's jet (training-plan.md §5): its phases' lessons passed of all.
+			# The course of the Hangar's jet (training.md §18.5): its phases' lessons passed of all.
 			list = course_book().get("phases", [])
 			progress = course_total(list)
 		else:
@@ -1099,7 +1099,7 @@ func _section_card(parent: Control, n: int, title: String, progress: Array, foot
 	return b
 
 
-# --- Training: the course (training-plan.md §5) -----------------------------------------------------------------------
+# --- Training: the course (training.md §18.5) -----------------------------------------------------------------------
 
 
 ## The course's lessons passed and lessons of all, over its phases (course_book's "phases").
@@ -1165,7 +1165,7 @@ func tr_label(d) -> String:
 	return str(d.get("he" if he() else "en", "")) if d is Dictionary else ""
 
 
-## Training (training-plan.md §5, Approvals A130): the jet's eight phases as the Missions screen's cards, two rows of
+## Training (training.md §18.5, Approvals A130): the jet's eight phases as the Missions screen's cards, two rows of
 ## four, each with its number, title and the lessons passed of its own; the focus on the first phase not yet passed
 ## (open_section). A card opens the phase's lessons; Back (Esc) the Missions screen.
 func _page_phases() -> void:

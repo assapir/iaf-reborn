@@ -271,7 +271,7 @@ mod tests {
             let [lon, lat] = g.to_geo(x, y);
             assert!((lon - p.geo[0]).abs() < 1e-8 && (lat - p.geo[1]).abs() < 1e-8, "{}", p.id);
         }
-        // Theatre corners: inside the expected lat/lon box (docs/imagery-research.md §1).
+        // Theatre corners: inside the expected lat/lon box (docs/imagery.md §10).
         let [lon, lat] = g.to_geo(0.0, 0.0);
         assert!((lon - 29.77).abs() < 0.3 && (lat - 36.62).abs() < 0.3, "NW corner {lon} {lat}");
         let [lon, lat] = g.to_geo(655360.0, 851968.0);

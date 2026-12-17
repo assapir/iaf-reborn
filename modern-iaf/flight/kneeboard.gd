@@ -532,7 +532,7 @@ func _marks() -> Array:
 	# Every Training lesson that starts cold rings the card's current item (until 17 Nov the start-up lesson alone: the
 	# take-off lessons rang nothing, and the user could not find MAIN PWR under the glove).
 	# A lesson that asks for no start-up call (1.1: no engine) rings from its start; a check ride rings nothing
-	# (training-plan.md §2.5).
+	# (training.md §18.2.5).
 	var lesson: bool = String(flight.rules.get("kind", "")) == "lesson"
 	var asks_start: bool = not lesson or "startup" in flight.rules.get("calls", [])
 	var waits: bool = (

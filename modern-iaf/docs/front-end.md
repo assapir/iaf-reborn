@@ -238,7 +238,7 @@ placed in flight ([../../docs/ai.md](../../docs/ai.md) §23).
 
 ### 2.2 Training: the phases and a phase's lessons
 
-Training on the Missions screen opens the Hangar jet's training course ([training-plan.md](training-plan.md) §5;
+Training on the Missions screen opens the Hangar jet's training course ([training.md](training.md) §18.5;
 the course's data and logbook: [training.md](training.md) §13). Both screens use the existing screens' parts: the
 Missions screen's cards and the section list's rows and side panel (Approvals A130 and A131, 28 November 2026).
 
@@ -1362,8 +1362,8 @@ flight starts, `flight/fly.gd` `pre_targets` hands the picks to `Settings.gps_ta
 
 ### 10.3 A course lesson's briefing
 
-A lesson of a phase's list (§2.2) opens its mission's briefing in the IDF order ([training-plan.md](training-plan.md)
-§2.2; Approvals A132, approved 28 November 2026), on the same page: the map, the chips, the Arming summary, Back,
+A lesson of a phase's list (§2.2) opens its mission's briefing in the IDF order ([training.md](training.md)
+§18.2.2; Approvals A132, approved 28 November 2026), on the same page: the map, the chips, the Arming summary, Back,
 Arming and Fly stay as above. The texts are the lesson file's, for the jet ([training.md](training.md) §16):
 
 - **The crumbs** Hangar · the jet · Phase N · Lesson N.L; Back (Esc) goes to the lesson list.
@@ -1562,7 +1562,7 @@ built by `menu/debrief_page.gd`:
 ### 13.1 A course lesson's debrief
 
 A lesson's record (its `graded` items, [training.md](training.md) §4) is debriefed in the IDF's order
-([training-plan.md](training-plan.md) §2.4; Approvals A133, approved 28 November 2026), on the same page:
+([training.md](training.md) §18.2.4; Approvals A133, approved 28 November 2026), on the same page:
 
 - **The crumbs** Hangar · the jet · Training · Debrief. The Result stamp is the lesson's grade: PASS, MARGINAL in the
   PASS stamp's look, or FAIL.

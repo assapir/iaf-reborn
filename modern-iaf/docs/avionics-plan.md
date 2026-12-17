@@ -56,7 +56,7 @@ Facts that hold for every jet (verified in the code, 17 November 2026):
   target barge). The training lessons' Ovda range (`modern-iaf/data/ranges/ovda.json`, [data-formats.md](data-formats.md)
   §5.2) adds a bull, strafe targets and three threat sites (S-300, Tor, ZSU), each mission picking its sites
   (`range_threats`). The draft threat records await the user (`modern-iaf/data/db/drafts/`,
-  [threat-records.md](threat-records.md)).
+  [threats.md](threats.md#7-the-records-drafts) §7).
 - The keys are the 1998 game's (`modern-iaf/data/keys.json`: Q radar mode, R A-A / A-G, S standby, `.` / `,` range,
   `\` boresight, Return / Shift+Return target, Backspace drop lock, M master mode, `[` / `]` weapons, Space release,
   Tab gun, L laser, I / T / U / D pages); K and Shift+K (GPS PRE / VIS, next PRE target) are its records 206 and
@@ -352,7 +352,7 @@ inferred (no published figures).
 5. **The threat missiles** (built 25 November): the approved R-73 and R-27R and the SAM sites' own missiles (the
    S-300's 48N6E2, the Tor's 9M331, in place of the AIM-120's record) fly the same physical model, their motors and
    flight times fitted to their published speed and range ([../../docs/real-weapons.md](../../docs/real-weapons.md)
-   §2.1). The AIM-54A waits for its record's approval (a draft, [threat-records.md](threat-records.md)); its F-14A
+   §2.1). The AIM-54A waits for its record's approval (a draft, [threats.md](threats.md#7-the-records-drafts) §7); its F-14A
    too.
 
 Not started (outside the user's words): the 1998 game's Real weapons (AIM-9L, Python 3 / 4, AMRAAM, the SAMs) on the

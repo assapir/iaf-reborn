@@ -199,7 +199,7 @@ var _aggressor_spec := {}
 ## The training mission: its readable file's name (res://data/missions/<name>.json) and rules; {} for a flight without.
 var mission_name := ""
 var rules := {}
-## The flight is a course lesson's check ride: no switch ringed (training-plan.md §2.5).
+## The flight is a course lesson's check ride: no switch ringed (training.md §18.2.5).
 var check_ride := false
 ## The jet the mission flies (its readable file's start.unit: f16i, f16d, f35i), stored with the sortie.
 var plane := ""
@@ -394,7 +394,7 @@ func _ready() -> void:
 
 
 ## Starts the instructor's calls of lesson `key` (a course lesson's key, "pattern.overhead") from the mission's runway;
-## the start-up calls are left out once the pilot has passed phase 1 (training-plan.md §2.1).
+## the start-up calls are left out once the pilot has passed phase 1 (training.md §18.2.1).
 func start_calls(key: String) -> void:
 	if instructor != null:
 		instructor.queue_free()

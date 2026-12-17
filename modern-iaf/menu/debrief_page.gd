@@ -38,10 +38,10 @@ const COLS := [150, 100, 92, 140]
 
 ## The debrief of `fe.record`, mission `m` as flown, on `fe` under its header; the controls named for the tests and
 ## the focus (Sheet, Goals, Remarks, NextTime, DebriefMap, Inset, Legend, Graphs, NoRecording, PilotLog, ExportFlight,
-## BackMissions, FlyAgain, NextMission). A course lesson's record (its `graded`) is the IDF's debrief (training-plan.md
-## §2.4, Approvals A133): 1 what happened, the map with its faults as numbered pins; 2 each item, its standard, what was
-## flown, the gap, the grade and the instructor's comment, a pinned item's number beside it (Item_<id>, Pin<n>); 3 the
-## conclusions and lessons (Remarks).
+## BackMissions, FlyAgain, NextMission). A course lesson's record (its `graded`) is the IDF's debrief (training.md
+## §18.2.4, Approvals A133): 1 what happened, the map with its faults as numbered pins; 2 each item, its standard, what
+## was flown, the gap, the grade and the instructor's comment, a pinned item's number beside it (Item_<id>, Pin<n>); 3
+## the conclusions and lessons (Remarks).
 static func build(fe: Control, m: Dictionary) -> void:
 	var j: Dictionary = fe.jet_of(m)
 	var pins := faults(fe.record)

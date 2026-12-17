@@ -541,7 +541,7 @@ Example, parts of `modern-iaf/data/missions/ramon_takeoff.json`:
 
 ### 5.2 The training range: `data/ranges/<id>.json`
 
-One range serves every course's air-to-ground and threat lessons ([training-plan.md](training-plan.md) §1): `ovda`,
+One range serves every course's air-to-ground and threat lessons ([training.md](training.md) §18.1): `ovda`,
 in the southern Negev 15 to 30 km north of Ovda. The IAF's training centre by Ovda has live-fire ranges with ground
 targets and SAM threats[^key-aero]; the range's name, place and layout are not published (searched 28 Nov 2026), so
 every figure of the file is inferred, its sites with the threat emitters of Blue Flag 2021 as their model[^bf21].
@@ -744,7 +744,7 @@ A draft is a unit or weapon record that waits for the user's decision. It sits i
   unit's `radar_km` in its Objects row, and each SAM's launch zone from rest against its `range_km` (§4, `burn`).
 
 The first drafts are the threat set of [threats.md](threats.md) §6, listed with their figures and open points in
-[threat-records.md](threat-records.md) (item D2, 2026-11-03).
+[threats.md](threats.md#7-the-records-drafts) §7 (item D2, 2026-11-03).
 
 ## 12. The compiled airbases (`iaf-sim airbases`)
 

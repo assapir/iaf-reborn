@@ -1,4 +1,4 @@
-# A lesson's diagram (modern-iaf/docs/training-plan.md §2.2, training.md §16.5; the approved mocks A132 / A134): a
+# A lesson's diagram (modern-iaf/docs/training.md §18.2.2, training.md §16.5; the approved mocks A132 / A134): a
 # manoeuvre of a lesson file's `diagrams` drawn in the briefing map's vocabulary (the own path a line over a dark
 # casing, numbered pins: an accent disc, a white ring, the number in navy; the runway as the map draws it; at its
 # left, in Hebrew too, the legend of the points), or with `paper` in the notebook's ink (the legend is the page's own

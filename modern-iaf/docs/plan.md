@@ -47,7 +47,7 @@ with soft clouds and horizon haze, a crisp stroke-font HUD, bright displays and 
 **P2. Sound.** Betty like the real one; fluent American tower voices (Kokoro); audio as ogg.
 
 **P3. The shared rows and the housekeeping.** The rows for reborn in [shared.md](shared.md); compact JSON; the F-15C
-data ([D3](#d3-f-15c-baz-at-tel-nof)); the sqlite design ([storage.md](storage.md), 2026-11-09: compiled data stays JSON, the pilot log and debriefs in SQLite, built 2026-11-09, §5); CI ([ci.md](ci.md), 2026-11-09: the research's points 1 to 3 in the workflow, §6).
+data ([D3](#d3-f-15c-baz-at-tel-nof)); the sqlite design ([storage.md](storage.md), 2026-11-09: compiled data stays JSON, the pilot log and debriefs in SQLite, built 2026-11-09, §5); CI ([docs/ci.md](../../docs/ci.md#modern-iaf-in-ci), 2026-11-09: in the workflow).
 
 **P4. Combat.** The records and models of the approved threat set; the first strike mission.
 
@@ -311,7 +311,7 @@ Size: M. Blocks on: —.
 
 ### D2 units and weapons
 
-unit / weapon DB, own `weapons.ibx`, models for the DB's units (after the MVP: combat missions). **Drafts (branch wt/iaf-2026-threats, 2026-11-03), pending the user's decision:** threats.md §6's set as 12 unit and 10 weapon records in `modern-iaf/data/db/drafts/`, which `iaf-sim db` skips; approval = move the file and drop its `status` (data-formats.md §11); the compiler's SAM / AAA / radar classes and missile kinds ([threat-records.md](threat-records.md)). **Open:** the user's decision, the open figures, the damage scale for ground units, own flight-model rows for the F-14A, the models, the missions
+unit / weapon DB, own `weapons.ibx`, models for the DB's units (after the MVP: combat missions). **Drafts (branch wt/iaf-2026-threats, 2026-11-03), pending the user's decision:** threats.md §6's set as 12 unit and 10 weapon records in `modern-iaf/data/db/drafts/`, which `iaf-sim db` skips; approval = move the file and drop its `status` (data-formats.md §11); the compiler's SAM / AAA / radar classes and missile kinds ([threats.md](threats.md#7-the-records-drafts) §7). **Open:** the user's decision, the open figures, the damage scale for ground units, own flight-model rows for the F-14A, the models, the missions
 
 Size: L. Blocks on: D1, A2.
 
@@ -393,7 +393,7 @@ Size: M.
 
 ### E3 the training missions
 
-training mission 1 (start engine, real timings, cockpit alive) and 2 (radio menu, tower TTS, taxi, takeoff), pass / fail rules, debrief numbers. **E3a scoring done (2026-11-02):** the rules as data in the missions' `training`, the scorer `iaf-training score` over a flight recording with the debrief record in English and Hebrew ([training.md](training.md)). **E3b core done (2026-11-03, branch wt/iaf-2026-training2):** the jet parked cold, one start command running the real start sequence's timings on the 6-DoF (the F-16's JFS, the F-35I's IPP and 90 s self test; sources and the inferred steps in [training.md](training.md) §7) with the screens, the HUD and the lamps coming alive; the numbered radio menu (Ctrl+T, English and Hebrew labels) with the English TTS tower of every own base; the recorder's version 2 (`rpm`, `avionics`, `radio` events); `IafTraining` scoring at the mission's end, the debrief record in `user://debriefs/`, the pilot log; `./iaf2026 -- --mission <id>`; `test_mvp.gd` flies both missions for the Sufa, the Barak and the F-35I to a Pass. **Built since:** the debrief page and the front end (E2), the Hebrew voices and the player's own radio voice ([sound.md](sound.md) §3.1, §3.2), the JFS's sound ([sound.md](sound.md) §1.4), the checklist notebook ([training.md](training.md) §11), and the training course, phases 1 to 8 for the F-16D, F-16I and F-35I ([training-plan.md](training-plan.md) §3, [status.md](status.md)).
+training mission 1 (start engine, real timings, cockpit alive) and 2 (radio menu, tower TTS, taxi, takeoff), pass / fail rules, debrief numbers. **E3a scoring done (2026-11-02):** the rules as data in the missions' `training`, the scorer `iaf-training score` over a flight recording with the debrief record in English and Hebrew ([training.md](training.md)). **E3b core done (2026-11-03, branch wt/iaf-2026-training2):** the jet parked cold, one start command running the real start sequence's timings on the 6-DoF (the F-16's JFS, the F-35I's IPP and 90 s self test; sources and the inferred steps in [training.md](training.md) §7) with the screens, the HUD and the lamps coming alive; the numbered radio menu (Ctrl+T, English and Hebrew labels) with the English TTS tower of every own base; the recorder's version 2 (`rpm`, `avionics`, `radio` events); `IafTraining` scoring at the mission's end, the debrief record in `user://debriefs/`, the pilot log; `./iaf2026 -- --mission <id>`; `test_mvp.gd` flies both missions for the Sufa, the Barak and the F-35I to a Pass. **Built since:** the debrief page and the front end (E2), the Hebrew voices and the player's own radio voice ([sound.md](sound.md) §3.1, §3.2), the JFS's sound ([sound.md](sound.md) §1.4), the checklist notebook ([training.md](training.md) §11), and the training course, phases 1 to 8 for the F-16D, F-16I and F-35I ([training.md](training.md) §18.3, [status.md](status.md)).
 
 Size: L. Blocks on: A2, B2, C1, E1, E2.
 

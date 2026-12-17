@@ -25,14 +25,13 @@ multiplayer is undecided and no multiplayer code exists (docs/status.md "Multipl
 
 ## 1. What the original offers
 
-From the manual (EN 7.1–7.7, HE p57–63, as summarised in [manual-audit.md](manual-audit.md) §1 row 10 and §2 rows
-2–5), the install's menu data and the v1.1 release notes (`assets/install/readme1_1.txt`):
+From the manual (EN 7.1–7.7, HE p57–63), the install's menu data and the v1.1 release notes (`assets/install/readme1_1.txt`):
 
 | Area | What the original does |
 |---|---|
 | Players | 2 to 8[^moby][^lan], on a LAN or the internet. |
 | Connection | IPX ("LAN only", `dctype1.trx`) or TCP/IP (`dctype2.trx`). Reviews also name Jane's Combat.Net[^combatsim][^wiki]. |
-| Modes (`netmis.trx`) | **Special**: six missions made for multiplayer (511–516). **Campaign**: any campaign mission. **Custom**: a Mission Creator mission (666, `0x29a`). **All-Out War**: "every man for himself" (777); the player picks one of eight jets (`netaow.trx`), MiG-23 and MiG-29 included. |
+| Modes (`netmis.trx`) | **Special**: six missions made for multiplayer (511–516). **Campaign**: any campaign mission. **Custom**: a Mission Creator mission (666, `0x29a`). **All-Out War**: "every man for himself" (777); the player picks one of eight jets (`netaow.trx`), MiG-23 and MiG-29 included; it has no TSD (EN 7.5–7.7). |
 | Special missions (`dmps1..6.trx`) | 511 an SA-6 site, 512 a naval force in the Dead Sea, 513 the control towers, 514 the tanks, 515 two convoys racing to a helicopter, 516 the nuclear reactor. Each is one side attacking, the other defending. |
 | Sides | Blue or Red (`side.trx`). A taken formation offers to join as wingman. |
 | Chat | `~` to all, Alt+`~` to friends, Shift+`~` to enemies, Ctrl+`~` to the target; Enter sends, Esc cancels. |

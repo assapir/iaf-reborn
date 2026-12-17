@@ -1,4 +1,4 @@
-# Modern IAF's Training screens (modern-iaf/docs/front-end.md §2.2, training-plan.md §5), headless, in English and
+# Modern IAF's Training screens (modern-iaf/docs/front-end.md §2.2, training.md §18.5), headless, in English and
 # Hebrew: Missions → Training opens the Hangar jet's eight phases (Approvals A130) with the course's names and each
 # phase's lessons passed of its own, counted per jet (IafPilotLog.course_logbook); a phase opens its lessons (A131):
 # numbered phase.lesson, each with its line and its best grade (Pass and Marginal in the pass chip, Unsatisfactory in

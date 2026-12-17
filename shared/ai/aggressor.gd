@@ -1,5 +1,5 @@
 # Ours, Modern IAF's training round against an aggressor F-16 with simulated shots (docs/ai.md §26,
-# modern-iaf/docs/training-plan.md §3 phase 7; the rules in Rust: crates/iaf-ai/src/aggressor.rs, IafAggressor). A
+# modern-iaf/docs/training.md §18.3 phase 7; the rules in Rust: crates/iaf-ai/src/aggressor.rs, IafAggressor). A
 # child of the flight scene (terrain_view.gd) made by `start`: by a lesson's mission (its `aggressor`, sim_flight.gd)
 # or the dev hook. The aggressor is a jet of the enemy side (a Sufa by default; ai_flights.gd `spawn`) flown by the
 # enemy fighter's trees at the High skill's tactics

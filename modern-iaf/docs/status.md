@@ -287,21 +287,21 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `test_switch_keys.gd` (the speedbrakes with a scripted stick), `cargo test -p iaf-flight cockpit_sound`.
 - **Phases 5 and 8, air-to-ground and threats (2026-11-29, the user: "ok do everything beside the text, I will do
   it", then "go with opus agnet on phases 5 and 8 wording and fix where you think it should";
-  [training-plan.md](training-plan.md) §3; [training.md](training.md) §16.12, §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
+  [training.md](training.md) §18.3; [training.md](training.md) §16.12, §16.13):** each phase's five lessons for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim, each
   a full sortie to the Ovda range: a mission per jet (menu ids 3511–3553, 3811–3853), the lesson files' structure
   (the briefing's sections, the Lesson tab's steps, the calls' triggers, five diagrams' geometry), the graded items
   measured from the recording (lesson 8.1's countermeasure time from the recorder's `countermeasure` key event, 30 Nov), check rides 5 and 8, with their briefings, Lesson tab steps, calls, graded items'
   texts and manual sections written in English and Hebrew. Checked by `course` and `training` tests
   and `modern-iaf/tests/test_course_range_lessons.gd`.
 - **The training range by Ovda (2026-11-28, the user: "The range should be in the same place always";
-  [training-plan.md](training-plan.md) §1, [data-formats.md](data-formats.md) §5.2):** one range for every course's
+  [training.md](training.md) §18.1, [data-formats.md](data-formats.md) §5.2):** one range for every course's
   air-to-ground and threat lessons, as world data (`data/ranges/ovda.json`, compiled by `iaf-sim missions`): its area
   north of Ovda, a bombing circle with a T-72 hulk as the bull, a strafe row of four truck hulks, an S-300, a Tor and a
   ZSU-23-4 site, and range control's station. A mission names it with `range` (and `range_threats` for the sites);
   in flight the hulks stand as ground units the sensors, weapons and scorer take, and the sites run as the enemy's
   air defence. The real range's name and layout are not published: all of it is inferred. Phases 5 and 8 fly to it.
   Checked by `modern-iaf/tests/test_range.gd`.
-- **Phase 3's lessons, navigation and instruments (2026-11-28, [training-plan.md](training-plan.md) §3 phase 3;
+- **Phase 3's lessons, navigation and instruments (2026-11-28, [training.md](training.md) §18.3 phase 3;
   [training.md](training.md) §16.10):** the six lessons (waypoint navigation at 15,000 ft, low-level navigation at
   500 ft, the instrument approach in cloud by the TACAN fixes and the ILS, the systems failures one after the other,
   the low route by night, check ride 3 at night) for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at
@@ -316,8 +316,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   6-DoF"):** LEVEL and NAV bank and pull within the wing's lift at 15° α, as the AI's route loops: the three jets fly
   a route on NAV at 380 kt or more.
   Test `sim_fm0::tests::the_sim_jets_fly_a_route_on_nav`.
-- **The formation phase's lessons (2026-11-28, [training.md](training.md) §16.8, [training-plan.md](training-plan.md)
-  §3 phase 4):** the six lessons of phase 4 for the Barak, the Sufa and the Adir: as number two behind an AI lead
+- **The formation phase's lessons (2026-11-28, [training.md](training.md) §16.8, [training.md](training.md)
+  §18.3 phase 4):** the six lessons of phase 4 for the Barak, the Sufa and the Adir: as number two behind an AI lead
   (the wingman lesson, tactical formation, at night), leading a pair and a four-ship, and check ride 4 as Kidon 1-3.
   A mission's `start.seat` puts the player in an AI lead's flight: the lead starts, waits for the player's engine,
   takes off in pairs with the player beside it and gives its orders from the mission's `lead_plan` (the shapes, the
@@ -328,14 +328,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `modern-iaf/tests/test_formation_lessons.gd` (4.1 and 4.2 flown end to end per jet by a test pilot, the AI
   wingman's tree on the player's jet: `IafAi.pilot`).
   The lead's talk to the tower is not voiced.
-- **Phase 6's lessons (2026-11-28, [training-plan.md](training-plan.md) §3 phase 6; [training.md](training.md) §16.9):**
+- **Phase 6's lessons (2026-11-28, [training.md](training.md) §18.3 phase 6; [training.md](training.md) §16.9):**
   the AWACS check-in and picture, the vectors to a contact with the hand-off (JUDY), air refuelling, the tanker at
   night and check ride 6, for the Barak, the Sufa and the Adir from their home bases (15 missions, menu ids
   3611–3653); the AWACS page's Check in and Judy with their voices; the tanker's events for the player in the
   recording and its navigation lights and strobe; the phase's five graded items measured from the recording; a
   mission's drones can be known to the player. The instructor's calls wait on the tanker's events
   (the call engine's `tanker:` test). `course`, `training` and `calls` tests, `iaf-ai awacs`, `test_course_control.gd`.
-- **The instructor's calls in flight (2026-11-28, [training-plan.md](training-plan.md) §2.3;
+- **The instructor's calls in flight (2026-11-28, [training.md](training.md) §18.2.3;
   [training.md](training.md) §17):** each lesson's calls as data, fired in order by the flight's state in Rust (any
   number of calls on a step, any number of lines in a call), the start-up calls left out once phase 1 is passed, none
   in a check ride; the voice Kokoro `af_aoede`, on the F-16s' intercom without key clicks, from the F-35I's second
@@ -354,7 +354,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   notebook's first tab LESSON (the steps, the diagrams in its ink with their points, the graded items' standards); the
   Pilot screen's training course box per jet. The lesson files' diagram format and the course items' comments, tips
   and places in Rust. `course` and `training` tests, `test_training_lesson.gd`, `test_course_lessons.gd`.
-- **Phase 1's lessons (2026-11-28, [training-plan.md](training-plan.md) §3 phase 1; [training.md](training.md) §16):**
+- **Phase 1's lessons (2026-11-28, [training.md](training.md) §18.3 phase 1; [training.md](training.md) §16):**
   the lesson content's shape (one file per phase: the missions by jet, the briefing's eight sections, the notebook's
   Lesson tab, the instructor's calls with their tests) and phase 1 in it for the Barak, the Sufa and the Adir at their
   home bases: cockpit and power, engine start and INS, taxi and radio, the night start-up and taxi, check ride 1; 15
@@ -365,7 +365,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the lesson screens (above). `course` and `training` tests, `test_course_lessons.gd`. Phases 1 and 2 fly a clean
   jet, no stores and no tanks, whatever the pilot stored (3 Dec 2026, [training.md](training.md) §16.2).
 - **The training course's screens (2026-11-28, Approvals A130 and A131; [front-end.md](front-end.md) §2.2,
-  [training-plan.md](training-plan.md) §5):** Missions → Training opens the Hangar jet's course: eight phase cards in
+  [training.md](training.md) §18.5):** Missions → Training opens the Hangar jet's course: eight phase cards in
   two rows of four, each with its number, title and lessons passed of its own, the title line the course's lessons
   passed of 47, counted per jet (a Marginal counts as passed). A phase opens its lessons, numbered 1.1, 1.2 …, each
   with its title, one line on what it trains (the course's `line`) and the best grade (Pass, Marginal, Unsatisfactory,
@@ -375,7 +375,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   them"); their ten files are test fixtures only: the cockpit, weapons, AI and avionics tests start them (and
   `--mission <id>` for a developer), no player screen lists them. `test_training_phases.gd`, `test_front_end.gd`,
   `test_hangar.gd`.
-- **Phase 2's lessons, the pattern and landing (2026-11-28, [training-plan.md](training-plan.md) §3 phase 2;
+- **Phase 2's lessons, the pattern and landing (2026-11-28, [training.md](training.md) §18.3 phase 2;
   [training.md](training.md) §16.6, §16.7):** the eight lessons (take-off and first flight, the overhead break, the
   touch-and-go and go-around, high AoA and G, the abort and engine fire, the flameout and air start, the night pattern,
   check ride 2) for the F-16D at Ramat David, the F-16I at Ramon and the F-35I at Nevatim: a mission per jet, the
@@ -399,7 +399,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   cautions, MASTER CAUTION and the voice, acts on the flight model, and answers to the real checklist's steps, which
   the notebook's EMERGENCY tab holds ([training.md](training.md) §15). A check ride's pick maps onto them (`IafFlight.plan_course_emergency`), planned at the check ride's start. `failures.rs`, `sixdof.rs failures::*`,
   `test_failures.gd`.
-- **The training course's records and rules (2026-11-28, [training-plan.md](training-plan.md) §2.4, §2.5, §3;
+- **The training course's records and rules (2026-11-28, [training.md](training.md) §18.2.4, §18.2.5, §18.3;
   [training.md](training.md) §13):** each jet's course as data (eight phases, 31 day lessons, 8 night lessons, 8
   check rides, each lesson's graded items with their standard), the grades in Rust (each item Unsatisfactory to Above
   average against its standard, the lesson Pass, Marginal or Unsatisfactory), the debrief record's gap and grade per
@@ -407,7 +407,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   attempt, each phase's progress, the next lesson) and the check ride's unannounced emergency (the pick and the time).
   The training missions grade the same way.
   `course` and `training` tests, `test_training_grades.gd`.
-- **The instructor flies (2026-11-28, [training-plan.md](training-plan.md) §2.3; [training.md](training.md) §14):** the
+- **The instructor flies (2026-11-28, [training.md](training.md) §18.2.3; [training.md](training.md) §14):** the
   overhead pattern on the autopilot (the initial, the break over the touchdown zone, the downwind 1 NM abeam on the circuit's side, the
   descending base turn onto a final 1 NM out, the landing). The F-16 instructor's "My controls" flies the player's jet
   through it, the stick and the throttle moving in the 3D cockpit, then "Your controls"; the F-35I instructor flies a
@@ -508,7 +508,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `crates/iaf-ai/tests/tanker.rs`, `refuel.rs`, `test_air_refuel.gd`,
   `test_awacs.gd`. Open: the flight controls' gains with the door open, the hose and drogue, the radio-silent
   procedure (research §8.5).
-- **The training fight against an aggressor (2026-11-28; [training-plan.md](training-plan.md) §3 phase 7,
+- **The training fight against an aggressor (2026-11-28; [training.md](training.md) §18.3 phase 7,
   [../../docs/ai.md](../../docs/ai.md) §26):** an aggressor Sufa flown by the enemy fighter's trees at the High
   tactics; the engagements start in the air from their set-ups (offensive "at his six o'clock, 3,000 ft", defensive,
   high aspect, BVR 40 NM head-on), one after the other. A shot between the two jets is simulated: the missile flies
@@ -1931,7 +1931,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   it yet.
 - **[D2](plan.md#d2-units-and-weapons) drafts (2026-11-03), pending the user's decision:** the threat set's 12 units and 10 weapons as readable
   records in `modern-iaf/data/db/drafts/`, every figure sourced; `iaf-sim db` skips them, and a test compiles them as if
-  approved ([threat-records.md](threat-records.md)).
+  approved ([threats.md](threats.md#7-the-records-drafts) §7).
 - **[A1](plan.md#a1-the-project-skeleton), the project (2026-11-02):** the `modern-iaf/` Godot project with its `shared` link, `sim_settings.gd`, the
   `install_dir()` / `own_dir()` / `keys_file()` calls in the shared code (the original game reads the same files as
   before), the launchers `./start-modern-iaf` and `./modern-iaf-setup` (+ `.ps1`), `tools/test.sh` over `modern-iaf/tests` and

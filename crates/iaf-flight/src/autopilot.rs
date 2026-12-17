@@ -2249,7 +2249,7 @@ pub struct Autopilot {
     /// original level float. The host sets it when the player has left the original: World scale Real, Real flight
     /// data or a Better physics switch.
     pub player_flare: bool,
-    /// Ours (Modern IAF's instructor, modern-iaf/docs/training-plan.md §2.3): the landing flies the overhead pattern
+    /// Ours (Modern IAF's instructor, modern-iaf/docs/training.md §18.2.3): the landing flies the overhead pattern
     /// ([`OVERHEAD`]) in place of the original's circuit. False: the original's (the 1998 game never sets it).
     pub overhead: bool,
     /// The overhead's downwind spacing for this jet as of its last tick ([`overhead_side`]), m: the pattern

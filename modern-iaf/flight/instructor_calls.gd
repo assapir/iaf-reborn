@@ -4,7 +4,7 @@
 # without key clicks) with its subtitle in the screen's language, shown while its clip plays (radio.gd cue_subtitle).
 extends Node
 
-## A call said (its id in the lesson file): the demonstration starts on "my_controls" (training-plan.md §2.3).
+## A call said (its id in the lesson file): the demonstration starts on "my_controls" (training.md §18.2.3).
 signal said(call: String)
 
 ## The state is read this often, s.

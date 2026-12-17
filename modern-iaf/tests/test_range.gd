@@ -1,4 +1,4 @@
-# The range by Ovda (modern-iaf/docs/data-formats.md §5.2, training-plan.md §1) in a flight that names it: Ramon's
+# The range by Ovda (modern-iaf/docs/data-formats.md §5.2, training.md §18.1) in a flight that names it: Ramon's
 # start-up lesson (unscored) with the compiled range (ranges.json) and its threats in its sim key.
 #   - range.gd stands the bull and the four strafe hulks as mission entities inside the range's area, on the side
 #     against the player's;

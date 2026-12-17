@@ -30,7 +30,7 @@
     "radar_km": "open, w-3kh"
   },
   "notes": {
-    "model": "none yet (modern-iaf/docs/threat-records.md lists the model source)",
+    "model": "none yet (modern-iaf/docs/threats.md §7.1 lists the model source)",
     "scale": "1: our models are built true size",
     "type": "320, the SA-6's code: the system is compared with the Buk family, the SA-6's successor (inferred); its RWR symbol and SPO-15 lamp stand in",
     "radius_m": "open: 6 m held (inferred)",

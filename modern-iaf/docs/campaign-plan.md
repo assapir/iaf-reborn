@@ -475,7 +475,7 @@ Game logic is in Rust; Godot wires and draws.
   is the planner's cadence in a day-by-day campaign, not a field the core is built around. This is what lets the
   real-time campaign reuse the same state, planner and resolver (§12).
 - **The resolver reads the existing records:** the sites' ranges from `crates/iaf-ai/src/site.rs` and the threat
-  records ([threat-records.md](threat-records.md)), the weapons from `modern-iaf/data/db/weapons`, the jets from the
+  records ([threats.md](threats.md#7-the-records-drafts) §7), the weapons from `modern-iaf/data/db/weapons`, the jets from the
   aircraft definitions.
 - **No compiler step:** the records are in the library (§5), so no stamped step and no asset; a change to a record
   is a rebuild of the library. The built resolver counts the standing sites in a target's area (the record's

@@ -1,4 +1,4 @@
-# Modern IAF's course lesson screens (modern-iaf/docs/front-end.md §2.2, training-plan.md §2.2, §2.4, §5), headless,
+# Modern IAF's course lesson screens (modern-iaf/docs/front-end.md §2.2, training.md §18.2.2, §18.2.4, §18.5), headless,
 # in English and Hebrew: a lesson of the list opens its briefing in the IDF order (Approvals A132: the Mission and
 # Target paragraphs on the card, the order's sections and the graded items with their standards on the text card;
 # a lesson file's diagram drawn above its paragraph), Back and Esc to the lesson list; a lesson's debrief (A133: the

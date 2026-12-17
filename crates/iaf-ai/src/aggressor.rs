@@ -1,4 +1,4 @@
-//! Modern IAF's aggressor round (modern-iaf/docs/training-plan.md §3, phase 7; docs/ai.md §26): the player against an
+//! Modern IAF's aggressor round (modern-iaf/docs/training.md §18.3, phase 7; docs/ai.md §26): the player against an
 //! aggressor F-16 flown by the enemy fighter's trees (`fighter`, `bfm`) at the High skill's tactics, with simulated
 //! shots as in real training. A round is a list of set-ups flown in turn; each engagement starts in the air from its
 //! set-up ([`place`]): "you at his six o'clock, 3,000 ft" ([`SetUp::Offensive`]), the defensive mirror of it, the

@@ -30,7 +30,7 @@
     "radar_km": "inferred"
   },
   "notes": {
-    "model": "none yet (modern-iaf/docs/threat-records.md lists the model source)",
+    "model": "none yet (modern-iaf/docs/threats.md §7.1 lists the model source)",
     "scale": "1: our models are built true size",
     "type": "-1: no radar, so no RWR symbol",
     "radar_km": "no radar: 10 km, a gunner's eye on a jet (inferred). the unit's sensor reach, compiled into its Objects row (combat.gd sensor_nm reads it before the type code's)",
