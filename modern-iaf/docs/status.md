@@ -226,11 +226,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   "yes please do all of the easy one, and calculate how bad is 32m"; [terrain.md](terrain.md) §19,
   [scenery.md](scenery.md) §10):** far nodes are lit by a per-pixel normal from the heights, so the ridges keep their
   relief; on the 32 m and 64 m colour the slopes are darker, greyer rock and the near ground has patches, grain and
-  gullies; a dated flight in winter (a mission's `date`, a Scramble) has snow above a line by month (2,400 m in
-  March); the target areas have 2,621,920 buildings with their city lights at night: OpenStreetMap's 275,590, and
+  gullies; a dated flight in winter (a mission's `date`, a Scramble) has white snow above each map's line by month
+  (`modern-iaf/data/snow.json`: the Hermon from 1,600 m in January, the Zagros 2,400 m in March), lower on north
+  faces; in winter the theatre's rain-fed ground is greener by month and by the year's rainfall (`modern-iaf/data/green.json`,
+  [terrain.md](terrain.md) §19.6: full in February and March on the Galilee, the Golan and the hills, none in the
+  Negev and the desert); the target areas have 2,621,920 buildings with their city lights at night: OpenStreetMap's 275,590, and
   Microsoft's footprints where OpenStreetMap has none (Tehran 30 % → 94 % of its streets built up, Hamadan 7 % → 99 %). The lights
   cost about 1 ms of GPU time over Tehran at night (Tel Aviv 1.3–3.8 ms). GPU time on the
-  Iris Xe laptop at 2560 × 1440, every setting on: up to 1.1 ms more over the map (3–4 % of a frame), none over the theatre. 32 m colour along the whole route is costed, not
+  Iris Xe laptop at 2560 × 1440, every setting on: up to 1.1 ms more over the map (3–4 % of a frame), none over the theatre's low ground; over the Hermon in January within the runs' spread (terrain.md §19.4). 32 m colour along the whole route is costed, not
   built (terrain.md §19.5: +10.9 GB download, +0.29 GB on disk).
 - **The Epic Fury map: Jordan, Iraq and Iran (2026-12-06, the user on the campaign plan's option E: "Yes, bring full
   cost for all options", then "yes" to its download list; [terrain.md](terrain.md) §18):** an optional setup step

@@ -105,7 +105,7 @@ func _shot(shot: String, d: Array, out: String) -> void:
 	else:
 		TimeOfDay.day = TimeOfDay.DAY
 		TimeOfDay.utc_offset = TimeOfDay.UTC_OFFSET
-	RenderingServer.global_shader_parameter_set("terrain_snow_line", TimeOfDay.snow_line())
+	TimeOfDay.apply_season()
 	_hour(d[4])
 	_view(false)
 	_hold_agl = -1.0  # a low shot's stick hold off again

@@ -496,6 +496,11 @@ func _add_node(n: Vector3i) -> MeshInstance3D:
 	mat.set_shader_parameter("quads", float(_quads(n.z)))
 	# The part of the node inside the theatre (levels 7+ overhang its east / south edge).
 	var s := _span(n.z)
+	# The snow (far_ground.gdshaderinc): which tree's line, and its rise at the node's north and south edges.
+	var map := data_dir.get_file()
+	var north := float(meta.get("y_shift", 0)) - n.y * _span_m(n.z)
+	var rise := Vector2(IafSky.snow_rise(map, north), IafSky.snow_rise(map, north - _span_m(n.z)))
+	mat.set_shader_parameter("snow_node", Vector3(1.0 if extra > 0 else 0.0, rise.x, rise.y))
 	mat.set_shader_parameter(
 		"valid_uv",
 		Vector2(clampf((_theatre[2] - n.x * s) / s, 0.0, 1.0), clampf((_theatre[3] - n.y * s) / s, 0.0, 1.0))

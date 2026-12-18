@@ -20,6 +20,7 @@ pub mod frame;
 pub mod fx;
 pub mod gaaf;
 pub mod gps;
+pub mod green;
 pub mod guided;
 pub mod gun;
 pub mod harm;
@@ -44,6 +45,7 @@ pub mod scenery;
 pub mod sight;
 pub mod sky;
 pub mod smoke;
+pub mod snow;
 pub mod stores;
 pub mod ufc;
 

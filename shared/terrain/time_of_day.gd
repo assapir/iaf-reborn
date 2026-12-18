@@ -26,19 +26,35 @@ const DAY := 79
 static var year := 0
 static var day := DAY
 static var utc_offset := UTC_OFFSET
-## The snow line (m) by month (Modern IAF's Zagros, modern-iaf/docs/terrain.md §19.3: inferred from the snow-cover
-## studies cited there); none from June to November. Only a flight with a date (year > 0: a mission's `date`, a
-## Scramble's) has snow; one without (the equinox's sun alone) has none.
-const SNOW_LINE := [2000.0, 2100.0, 2400.0, 2900.0, 3400.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2300.0]
-const NO_SNOW := 100000.0
+## The winter green's share this flight (apply_season; 0: none), which render_options.gd reads before it builds the
+## green's texture.
+static var green := 0.0
+## The snow line (m) of the theatre (x) and of the map beside it (y, Settings.extra_theatres()) on the flight's date
+## (IafSky.snow_line: each map's table by month, modern-iaf/data/snow.json; modern-iaf/docs/terrain.md §19.3):
+## 100,000 (none) without a date (year 0: the original game, a mission without `date`), in summer or on a map without
+## a table.
 
 
-## The snow line (m) of the flight's date (terrain.gdshader's terrain_snow_line), NO_SNOW without one or in summer.
-static func snow_line() -> float:
-	if year <= 0:
-		return NO_SNOW
-	var m: float = SNOW_LINE[IafFreeCombat.month_day(year, day).x - 1]
-	return m if m > 0.0 else NO_SNOW
+static func snow_line() -> Vector2:
+	var month := IafFreeCombat.month_day(year, day).x if year > 0 else 0
+	var settings: Node = Engine.get_main_loop().root.get_node("Settings")
+	# One map beside the theatre (Modern IAF's Epic Fury map): terrain.gd marks every tree beside it as that map's.
+	var extras: Array = settings.extra_theatres()
+	var beside := String(extras[0]).get_file() if not extras.is_empty() else ""
+	return Vector2(
+		IafSky.snow_line(settings.theatre_dir().get_file(), year, month), IafSky.snow_line(beside, year, month)
+	)
+
+
+## Sets the terrain's snow line (terrain.gdshader's `terrain_snow_line`) and the theatre's winter green
+## (`terrain_green`: IafSky.green_month, modern-iaf/data/green.json; modern-iaf/docs/terrain.md §19.6) for the flight's
+## date: no green without a date, in summer or on a map without a table.
+static func apply_season() -> void:
+	RenderingServer.global_shader_parameter_set("terrain_snow_line", snow_line())
+	var month := IafFreeCombat.month_day(year, day).x if year > 0 else 0
+	var settings: Node = Engine.get_main_loop().root.get_node("Settings")
+	green = IafSky.green_month(settings.theatre_dir().get_file(), year, month)
+	RenderingServer.global_shader_parameter_set("terrain_green", green)
 
 
 ## Modern IAF: night (the gradient sky in OWN_ROWS' twilight colours, the moon, the stars, the lights, the cockpit's

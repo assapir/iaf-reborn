@@ -632,6 +632,7 @@ void fragment() {
 		kw *= smoothstep(60.0, 200.0, elev) * (1.0 - wm) * (1.0 - sea);
 		ALBEDO *= mix(vec3(1.0), WARM, kw);
 	}
+	winter_green(ALBEDO, world_xz, max(sea, wm));
 	// The photo's mean 4 mip levels coarser than the pixel's own (≈ 32 m near the camera; a bias, so 16 × the pixel's
 	// footprint farther out): the base of the grade's knee.
 	float lum_mean = 0.0;
@@ -748,8 +749,9 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.1;
+	float snow;
 	far_ground(ALBEDO, NORMAL, ROUGHNESS, n_geo, world_xz, wdx, wdy, elev, max(sea, wm), max(max(sea, wm), tf), VIEW_MATRIX,
-			INV_VIEW_MATRIX);
+			INV_VIEW_MATRIX, snow);
 	// Roads (Preferences "Roads"): within 1.5 km, fading where the 2 m mask under-samples (pixels over 3–6 m) and where
 	// the imagery resolves the road itself (its texel under ≈ 0.25–0.6 of the width). The mask is read only there (read
 	// everywhere, the 2048² texture without mipmaps cost the far ground's cache): one tap rejects the pixels off the
@@ -985,7 +987,8 @@ void fragment() {
 	if (terrain_grade > 0.0) {
 		// By the ≈ 32 m mean's luminance: one factor over a neighbourhood keeps the local contrast's ratios (by the
 		// pixel's own luminance the knee flattened the wadis: its slope at sand is a seventh).
-		ALBEDO /= 1.0 + terrain_grade * lum_mean;
+		// Not the snow: its albedo is a real reflectance already, not the photo's.
+		ALBEDO /= 1.0 + terrain_grade * lum_mean * (1.0 - snow);
 	}
 	if (city_glow_k > 0.0) {
 		// The haze over the dense lamp clusters (city_glow.gdshaderinc).

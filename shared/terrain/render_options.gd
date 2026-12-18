@@ -51,6 +51,11 @@ const SURF_MOVE := 4000.0
 static var _surf_img: Image
 static var _surf_tex: ImageTexture
 static var _surf_origin := Vector2(INF, INF)  # x0, z0 of the texture shown
+## The winter green's texture (far_ground.gdshaderinc terrain_green_tex): its texel (m) and what it was made for (the
+## terrain node and its shaders' origin).
+const GREEN_CELL := 1000.0
+static var _green_tex: ImageTexture
+static var _green_key := ""
 
 ## Atmospheric sky: the camera altitude given to the sky shader, in steps of SKY_ALT_STEP m.
 const SKY_ALT_STEP := 250.0
@@ -191,8 +196,8 @@ static func apply(vp: Viewport, env: Environment) -> void:
 		or Settings.imagery_israel == "mapi2015_modern" and ImageryLayers.available("mapi2015_modern")
 	)
 	RenderingServer.global_shader_parameter_set("terrain_warm", 1.0 if warm else 0.0)
-	# Snow on the high ground on a dated flight in winter (time_of_day.gd snow_line).
-	RenderingServer.global_shader_parameter_set("terrain_snow_line", TimeOfDay.snow_line())
+	# Snow on the high ground and the winter green on a dated flight (time_of_day.gd apply_season).
+	TimeOfDay.apply_season()
 	# Scenery (docs/scenery.md §3): drawn only when Scenery.wanted (terrain.gd makes the node); its wall textures are
 	# read here, at the flight's start, not at the first town.
 	if Scenery.wanted(ImageryLayers.selected()):
@@ -331,6 +336,33 @@ static func update_view(env: Environment, cam: Vector3, terrain: Node) -> void:
 			env.fog_density = float(env.get_meta("original_sky").fog_density) * haze_factor(cam.y)
 	if (terrain_detail > 0.0 or terrain_water > 0.0 or ground_tex > 0.0) and terrain != null:
 		_update_surface(Vector2(cam.x, cam.z), terrain)
+	if TimeOfDay.green > 0.0 and terrain != null:
+		_update_green(terrain)
+
+
+## The winter green's weight by the year's rainfall over the theatre's box (IafSky.green_grid, ≈ 1 km a texel), made
+## once a flight and placed in the shaders' frame.
+static func _update_green(terrain: Node) -> void:
+	var o: Vector2 = terrain.shader_origin()
+	var key := "%d %s" % [terrain.get_instance_id(), o]
+	if key == _green_key:
+		return
+	var m: Dictionary = terrain.meta
+	var th: Array = m.get("theatre", [])
+	if th.size() < 4:
+		return
+	var mpu := float(m.get("units_to_metres", 1.0))
+	var west := float(m.get("x_shift", 0)) + float(th[0]) * mpu
+	var north := float(m.get("y_shift", 0)) - float(th[1]) * mpu
+	var w := ceili((float(th[2]) - float(th[0])) * mpu / GREEN_CELL)
+	var h := ceili((float(th[3]) - float(th[1])) * mpu / GREEN_CELL)
+	_green_key = key
+	var px: PackedByteArray = IafSky.green_grid(terrain.data_dir.get_file(), west, north, GREEN_CELL, w, h)
+	_green_tex = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_R8, px))
+	RenderingServer.global_shader_parameter_set("terrain_green_tex", _green_tex)
+	RenderingServer.global_shader_parameter_set(
+		"terrain_green_rect", Vector4(west - o.x, o.y - north, 1.0 / (w * GREEN_CELL), 1.0 / (h * GREEN_CELL))
+	)
 
 
 static func _update_surface(c: Vector2, terrain: Node) -> void:

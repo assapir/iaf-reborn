@@ -144,8 +144,20 @@ terrain_far_detail={
 "value": 1.0
 }
 terrain_snow_line={
+"type": "vec2",
+"value": Vector2(100000, 100000)
+}
+terrain_green={
 "type": "float",
-"value": 100000.0
+"value": 0.0
+}
+terrain_green_tex={
+"type": "sampler2D",
+"value": ""
+}
+terrain_green_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 terrain_patches={
 "type": "float",

@@ -3,6 +3,7 @@
 
 use godot::prelude::*;
 use iaf_avionics::sky::{self, Place};
+use iaf_avionics::{green, snow};
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
@@ -40,5 +41,32 @@ impl IafSky {
     fn moon(lat: f64, lon: f64, north: f64, n: f64) -> VarDictionary {
         let m = sky::moon(&Place { lat, lon, north }, n);
         vdict! {"dir" => v3(m.dir), "sun" => v3(m.sun), "phase" => m.phase, "lit" => m.lit}
+    }
+
+    /// The snow line (m) of map `map` (its terrain folder's name) in `month` of a flight dated in `year` (0: no
+    /// date), 100,000 for none (`snow::line`).
+    #[func]
+    fn snow_line(map: GString, year: i64, month: i64) -> f64 {
+        snow::line(&map.to_string(), year, month)
+    }
+
+    /// The line's rise (m) at UTM northing `northing` (m) on map `map` (`snow::rise`).
+    #[func]
+    fn snow_rise(map: GString, northing: f64) -> f64 {
+        snow::rise(&map.to_string(), northing)
+    }
+
+    /// The share (0–1) of the full winter green on map `map` in `month` of a flight dated in `year` (0: no date)
+    /// (`green::month`).
+    #[func]
+    fn green_month(map: GString, year: i64, month: i64) -> f64 {
+        green::month(&map.to_string(), year, month)
+    }
+
+    /// How green the ground gets at the winter's peak (0–255, by the year's rainfall) on map `map` over `w` × `h`
+    /// cells of `cell` m from the north-west corner `west` / `north` (UTM), row by row from the north (`green::grid`).
+    #[func]
+    fn green_grid(map: GString, west: f64, north: f64, cell: f64, w: i64, h: i64) -> PackedByteArray {
+        PackedByteArray::from(green::grid(&map.to_string(), west, north, cell, w.max(0) as usize, h.max(0) as usize))
     }
 }

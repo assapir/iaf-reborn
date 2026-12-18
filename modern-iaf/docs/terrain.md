@@ -1158,25 +1158,60 @@ Where the colour is coarse, the ground is varied at the scales the photo does no
 ### 19.3 Snow
 
 A flight with a date (a mission's `date`, [data-formats.md](data-formats.md) §5; a Scramble's) has snow on the high
-ground in winter: `time_of_day.gd` `snow_line()` gives the line by month, `render_options.gd` sets it at the flight's
-start (`terrain_snow_line`). A flight without a date (the missions so far: the equinox's sun alone) has none, and
-from June to November there is none.
+ground from December to June. Each map has its own snow line by month in `modern-iaf/data/snow.json`; `iaf-avionics`
+`snow.rs` reads it (`IafSky.snow_line`, `snow_rise`). `time_of_day.gd` `apply_season()` sets the theatre's line and the
+Epic Fury map's line at the flight's start (`terrain_snow_line`, x and y), and `terrain.gd` gives each node its map
+and the line's rise across it (`snow_node`). A flight without a date (the missions so far: the equinox's sun alone)
+has none, and neither does the original game.
 
-| month | Jan | Feb | Mar | Apr | May | Dec |
-|---|---|---|---|---|---|---|
-| snow line (m) | 2,000 | 2,100 | 2,400 | 2,900 | 3,400 | 2,300 |
+| map, line (m) | Jan | Feb | Mar | Apr | May | Jun | Dec |
+|---|---|---|---|---|---|---|---|
+| the theatre (the Hermon) | 1,600 | 1,600 | 1,900 | 2,300 | 2,600 | 2,750 | 2,000 |
+| the Epic Fury map (the Zagros) | 2,000 | 2,100 | 2,400 | 2,900 | 3,400 | none | 2,300 |
 
-The values are inferred from these sources; no source gives a March figure for the central Zagros:
+The theatre's line is the Hermon's (33.4° N). It is taken from these sources:
+- The Hermon ski area runs from 1,600 m to 2,040 m and opens at the peak of winter, usually January to March, when
+  enough snow has built up[^hermon-ski].
+- On Mount Lebanon the winter snow line is about 1,550 m. Snowstorms come from November to March, and the snow cover
+  is largest in January and February. Ground from 1,300 m to 2,000 m is usually free of snow by mid-March to
+  mid-April, ground above 2,300 m keeps snow to the end of May, and patches stay into June above 2,700 m[^lebanon-snow].
+- The Anti-Lebanon, the Hermon's range, lies in Mount Lebanon's rain shadow and is warmer. At the same height it has
+  less snow than Mount Lebanon[^lebanon-ersnow].
+
+January and February are taken as 1,600 m, the ski area's foot. The other months are inferred from the Lebanon
+figures: December 2,000 m (the ski area seldom opens before January), March 1,900 m, April 2,300 m, May 2,600 m, and
+June 2,750 m (only the Hermon's crest, 2,814 m). July to November have none.
+
+South of the Hermon the line rises by 250 m a degree of latitude (`rise`: 0.00225 m per metre of northing south of
+3,701 km). This is inferred. Jordan's southern highlands (Tafilah and Shobak, 1,600–1,850 m, about 30–31° N) get
+snow in storms, such as up to 10 cm at 1,640 m in February 2025[^jordan-snow], but no source found describes a cover
+that lasts the month there, so a winter month's line is drawn above them. In January that gives
+1,700 m on Meron, 1,780 m on Jebel Druze and 2,250 m at Tafilah.
+
+The Zagros line is inferred from these sources; no source gives a March figure for the central Zagros:
 - In north-west Iran the snow line is lowest in December to February: 2,230 m in the winter's maximum phase, 1,974 m
   in January[^snowline-nw].
 - On the lower Zagros the snow has melted by the middle of February; on the higher ground it lies to the end of
   winter[^snow-iran].
-- North- and east-facing slopes have more snow-covered days than west- and south-facing ones[^snow-aspect].
 
 So early March is taken as 2,400 m. On the Zagros that whitens the crests above Kermanshah (Bisotun 2,794 m) and
-Alvand (3,580 m) and leaves the plains and the lower folds bare, as in the photographs of December to April. The line is
-350 m lower on a north-facing slope and 350 m higher on a south-facing one, and its edge is patchy. Slopes over
-about 45° hold little. Over the theatre only the Hermon (2,814 m) reaches it, in a winter Scramble.
+Alvand (3,580 m) and leaves the plains and the lower folds bare, as in the photographs of December to April.
+
+Both maps draw the line the same way:
+- **Aspect:** 150 m lower on a north-facing slope and 150 m higher on a south-facing one, in full from slopes of
+  about 15°. North- and east-facing slopes hold more snow-covered days than west- and south-facing ones[^snow-aspect].
+  Between north- and south-facing glaciers the height differs by 70–320 m, most in sunny climates, in mid-latitudes
+  and on steep relief[^glacier-aspect]; the sim takes the top of that range.
+- **Edge:** patchy, by a wave of about 10–15 km (±250 m) and a 150 m noise (±125 m), with a soft 180 m edge. Slopes
+  over about 45° hold little.
+- **Colour:** fresh snow, albedo 0.9 and neutral, so the sun's light gives it its colour: white at noon, pink at
+  sunset. A slope turned away from the sun is a little bluer (its light is mostly the blue sky's, which the scene's
+  warm ambient light does not give). Colour grading Natural (`terrain_grade`, [docs/rendering.md](../../docs/rendering.md)
+  §1.9) darkens the photo's ground but not the snow, whose albedo is a real reflectance already.
+- **Brightness:** at noon in January the snow draws at sRGB 190–240, white. Near sunset (16:30 on 20 January, the
+  sun about 5° up) it draws pink, about 1.6 times the bare ground beside it in sRGB (186 against 118), as in a
+  photograph of the Hermon at sunset[^hermon-sunset]. The sunlit cloud tops draw no brighter, so the light and the
+  exposure set that level, not the snow.
 
 ### 19.4 Pictures and cost
 
@@ -1195,6 +1230,11 @@ each (a scratch helper, 3 s each):
 So the map's ground costs up to about 1 ms, 3–4 % of the frame, and the theatre's none. The snow reads no texture
 of its own (§19.3: a wave and the rock's 150 m noise): two reads over the whole screen cost about 1.5 ms (Bisotun,
 34.75 against 32.69 ms).
+
+The theatre's snow over the Hermon (20 January 12:00, 4,200 m at 751,700 / 3,677,500, 2560 × 1440, every setting
+on, GPU time, three runs each, interleaved): with snow 35.7, 34.9, 45.5 ms in the cockpit and 35.2, 36.6, 38.9 ms
+outside; without 31.0, 37.6, 44.8 ms and 34.0, 54.0, 50.2 ms. The runs spread by up to 20 ms, so the cost is below
+what the laptop can measure; it reads no texture but the rock's 150 m noise.
 
 ### 19.5 32 m colour along the whole route (costed, not built)
 
@@ -1223,12 +1263,90 @@ How much better it looks: the same pose over Kermanshah with its 32 m colour and
 Approvals page: the 64 m colour is a little softer on the near slopes, and over the town the two are hard to tell
 apart. Most of what the near ground shows is the relief and the detail of §19.1–19.2, which both draw.
 
+### 19.6 Winter green
+
+The ground's colour is the dry season's. The Sentinel-2 composite is a median of every cloud-free observation from 1
+January to 31 December 2021[^wc-pum], and the southern Levant is dry for six to seven months of that year, so its
+rain-fed ground draws as dry grass and bare fields (inferred). The Survey of Israel photo looks the same over Israel; its
+flight months are open. In winter that ground is green. A flight with a date in the theatre greens it by month and by
+the year's rainfall (`modern-iaf/data/green.json`, read by `iaf-avionics` `green.rs`). The summer and the original
+game keep the photo's colour (`terrain_green` 0).
+
+**By month.** NDVI (the vegetation index) along Israel's rainfall gradient rises with the rains and falls in spring:
+- **Arid ground, about 100 mm a year (the Negev, the Sinai):** low from May to October, a slight rise from November
+  to January, the highest values from February to April, then a steady fall from the end of May. The rise is
+  small[^sk2000].
+- **Semi-arid ground, 285 mm (Yatir):** the ground layer's NDVI is about 0.23 in summer. It rises from October, and the
+  herbs peak about February and dry out from April to June. On the wetter Carmel (550–750 mm) the herb cover peaks
+  from March to May[^helman2015].
+- **Sentinel-2 across central Israel:** NDVI follows the rain of the two months before[^isprs2022].
+- **The dry-season floor:** below 0.1 at about 200 mm, above 0.25 in the Mediterranean north[^ndvi-floor].
+
+So the share of the full green by month is taken as below. These shares are inferred from those phases; no source
+found gives monthly NDVI for the Galilee's or the Golan's open ground.
+
+| Jan | Feb | Mar | Apr | May | Jun–Oct | Nov | Dec |
+|---|---|---|---|---|---|---|---|
+| 0.8 | 1.0 | 1.0 | 0.7 | 0.3 | 0 | 0.15 | 0.45 |
+
+**By place.** The year's rainfall at a point is the gauges' long-term means weighted by the inverse cube of the
+distance. Inverse squares let the wet west's gauges green the Jordanian desert; the cube keeps the dry east and the
+Sinai on their own gauges. The green is none below 150 mm and full from 450 mm, smooth between (inferred: no source
+found gives a threshold). At the flight's start `render_options.gd` draws that green over the theatre's box into a
+texture of 1 km texels (`IafSky.green_grid`), which the terrain shader reads by its world position. The texture is
+made once a flight, on the main thread: 347 × 511 texels, each weighing every gauge.
+
+| gauge | mm | gauge | mm | gauge | mm |
+|---|---|---|---|---|---|
+| Eilat | 24[^r-eilat] | Haifa (airport) | 542[^r-haifa] | Mafraq | 135[^r-mafraq] |
+| Aqaba | 28.7[^r-aqaba] | Safed | 655[^r-safed] | Azraq (the basin) | 122[^r-azraq] |
+| Mitzpe Ramon | 69.6[^r-mramon] | Merom Golan | 830[^r-merom] | Karak | 324[^r-karak] |
+| Ma'an | 47[^r-maan] | Tiberias | 437[^r-tiberias] | Tafilah | 318[^r-tafilah] |
+| Al-Arish | 106[^r-arish] | Jericho | 204[^r-jericho] | Daraa | 251[^r-daraa] |
+| Beersheba | 192.8[^r-beersheba] | Ein Gedi | 50[^r-eingedi] | Damascus (airport) | 124.6[^r-damascus] |
+| Arad | 150[^r-arad] | Hebron | 472[^r-hebron] | Beirut (airport) | 730[^r-beirut] |
+| Gaza | 394[^r-gaza] | Dimona | 213[^r-dimona] | Zahle | 641.9[^r-zahle] |
+| Tel Aviv | 583[^r-telaviv] | Beit She'an | 305[^r-beitshean] | Amman (airport) | 238.5[^r-amman] |
+| Jerusalem | 525.5[^r-jerusalem] | Irbid | 430[^r-irbid] | Amman (university) | 525[^r-amman] |
+
+That gives the full green to the Galilee, the Golan, the coast, Samaria, the Judean hills, northern Jordan's
+highlands and Lebanon. Beersheba gets 0.06 and Jericho 0.09. The Negev, the Arava, the Dead Sea, the Sinai, Jordan's
+and Syria's desert and Damascus get none. The Hauran gets about half. The Judean desert's west edge also gets about
+half, because no gauge lies between Jerusalem and Ein Gedi.
+
+**On the ground.** `far_ground.gdshaderinc` `winter_green` tints the photo's colour before the ground textures pick
+their material, so a greened field takes the grass texture near the camera. The target is the imagery's own green
+vegetation at its native resolution: sRGB 79, 88, 71 in the Survey photo and 74, 85, 58 in Sentinel-2 (the
+north's level-3 tiles, pixels greener than red and blue). The tint uses 76, 86, 64, at 0.85 of the pixel's own
+brightness and at most sRGB 0.42 light (inferred: green vegetation is darker than dry grass, and a pale slope
+would otherwise turn mint). It leaves out ground that is:
+- green already (forest, orchards, irrigated fields);
+- bright (towns, chalk, sand);
+- dark or bluish (water, shade, roofs).
+
+The Epic Fury map has no table (not started).
+
 [^p-parau]: "Parau mountain, Kermanshah" (January 2018), Wikimedia Commons, CC BY-SA 4.0; the photographs' list with
     their authors and links: `look/photos/photos.json` beside the Approvals pictures. Comparison only; no pixel is
     in the game.
 [^p-iss]: NASA, the International Space Station's photographs of the central Zagros (29 December 2011) and of north-west
     Iran (23 March 2010), public domain, via Wikimedia Commons.
 [^p-alvand]: "Alvand" (26 December 2014, CC BY 3.0; 19 April 2024, CC0), Wikimedia Commons.
+[^hermon-ski]: "Mount Hermon ski resort", Wikipedia, read 2026-12-17,
+    https://en.wikipedia.org/wiki/Mount_Hermon_ski_resort
+[^lebanon-snow]: Fayad et al., "Snow observations in Mount Lebanon (2011–2016)", Earth System Science Data 9,
+    573–587 (2017), https://doi.org/10.5194/essd-9-573-2017
+[^lebanon-ersnow]: Alonso-González et al., "Snowpack dynamics in the Lebanese mountains from quasi-dynamically
+    downscaled ERA5 reanalysis updated by assimilating remotely sensed fractional snow-covered area", Hydrology and
+    Earth System Sciences 25, 4455–4471 (2021), https://doi.org/10.5194/hess-25-4455-2021
+[^jordan-snow]: "Southern Tafilah Highlands Witness Snowfall", Jordan News, 6 February 2025,
+    https://www.jordannews.jo/Section-109/News/Southern-Tafilah-Highlands-Witness-Snowfall-39264
+[^glacier-aspect]: Evans and Cox, "Global variations of local asymmetry in glacier altitude: separation of
+    north–south and east–west components", Journal of Glaciology 51 (174), 469–482 (2005),
+    https://doi.org/10.3189/172756505781829205
+[^hermon-sunset]: Yoni Lerner, "Mt. Hermon", 30 December 2010, CC BY 2.0, Wikimedia Commons,
+    https://commons.wikimedia.org/wiki/File:Mt._Hermon_(5330547343).jpg (snow sRGB about 227, 186, 166; the bare
+    slope below it 146, 123, 117)
 [^snowline-nw]: Salahi, Halabian and Kashan, "Analysis of Snowline Altitude Phenology in Northwestern Iran",
     Hydrogeomorphology (2025), https://hyd.tabrizu.ac.ir/article_20519.html
 [^snow-iran]: Keikhosravi Kiany and Masoodian, a climatology of Iran's snow cover from MODIS, Physical Geography
@@ -1265,3 +1383,45 @@ apart. Most of what the near ground shows is the relief and the detail of §19.1
     Society of the Pacific 103 (1991) 1033–1039, https://doi.org/10.1086/132921
 [^bsc5]: D. Hoffleit and W. H. Warren Jr., The Bright Star Catalogue, 5th revised edition (1991), public domain;
     the ASCII file from http://tdc-www.harvard.edu/catalogs/bsc5.html
+[^wc-pum]: ESA WorldCover 2021, Product User Manual V2.0, §3.4.3 (the Sentinel-2 composites: L2A, cloud-free
+    observations of 1 January to 31 December 2021, 10-day medians on a 20-day moving window, then the median):
+    https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/docs/WorldCover_PUM_V2.0.pdf
+[^sk2000]: H. Schmidt and A. Karnieli, "Remote sensing of the seasonal variability of vegetation in a semi-arid
+    environment", Journal of Arid Environments 45 (2000): https://karnieli-rsl.com/wp-content/uploads/2022/05/1049376.pdf
+[^helman2015]: Remote Sensing 7(9) (2015) 12314 (MODIS NDVI of the pine forests at Yatir and on Mount Carmel and of the
+    ground layer under the trees): https://www.mdpi.com/2072-4292/7/9/12314
+[^isprs2022]: ISPRS Archives XLIII-B3-2022, 939 (Sentinel-2 NDVI and rainfall from the Judean lowland to the Negev):
+    https://isprs-archives.copernicus.org/articles/XLIII-B3-2022/939/2022/
+[^ndvi-floor]: Remote Sensing 12(8) (2020) 1231 (late-summer NDVI along Israel's rainfall gradient):
+    https://www.mdpi.com/2072-4292/12/8/1231/htm
+[^r-eilat]: Wikipedia, "Eilat", climate table (Israel Meteorological Service, 1980–2010), read 2026-12-18: https://en.wikipedia.org/wiki/Eilat
+[^r-aqaba]: Wikipedia, "Aqaba", climate table, read 2026-12-18: https://en.wikipedia.org/wiki/Aqaba
+[^r-mramon]: Wikipedia, "Mitzpe Ramon", climate table (Israel Meteorological Service), read 2026-12-18: https://en.wikipedia.org/wiki/Mitzpe_Ramon
+[^r-maan]: Wikipedia, "Ma'an", climate table (the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Ma%27an
+[^r-arish]: Wikipedia, "Arish", climate table (NOAA), read 2026-12-18: https://en.wikipedia.org/wiki/Arish
+[^r-beersheba]: Wikipedia, "Beersheba", climate table (1991–2020), read 2026-12-18: https://en.wikipedia.org/wiki/Beersheba
+[^r-arad]: Wikipedia, "Arad, Israel", climate table (1960–1990), read 2026-12-18: https://en.wikipedia.org/wiki/Arad,_Israel
+[^r-gaza]: Wikipedia, "Gaza City", climate table, read 2026-12-18: https://en.wikipedia.org/wiki/Gaza_City
+[^r-telaviv]: Wikipedia, "Tel Aviv", climate table (Israel Meteorological Service; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Tel_Aviv
+[^r-jerusalem]: Wikipedia, "Jerusalem", climate table (1991–2020), read 2026-12-18: https://en.wikipedia.org/wiki/Jerusalem
+[^r-haifa]: Wikipedia, "Haifa", climate table (the airport; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Haifa
+[^r-safed]: Wikipedia, "Safed", climate table (Har Kenaan, 2004–2022; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Safed
+[^r-merom]: Wikipedia, "Merom Golan", climate table (Israel Meteorological Service; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Merom_Golan
+[^r-tiberias]: Wikipedia, "Tiberias", climate table (WMO, 1981–2010), read 2026-12-18: https://en.wikipedia.org/wiki/Tiberias
+[^r-jericho]: Wikipedia, "Jericho", climate table, read 2026-12-18: https://en.wikipedia.org/wiki/Jericho
+[^r-eingedi]: Wikipedia, "Ein Gedi (kibbutz)", climate table (Climate-Data.org), read 2026-12-18: https://en.wikipedia.org/wiki/Ein_Gedi_(kibbutz)
+[^r-hebron]: Wikipedia, "Hebron", climate table (Palestinian Meteorological Department, 2007–2018), read 2026-12-18: https://en.wikipedia.org/wiki/Hebron
+[^r-dimona]: Wikipedia, "Dimona", climate table (Climate-Data.org), read 2026-12-18: https://en.wikipedia.org/wiki/Dimona
+[^r-beitshean]: Wikipedia, "Beit She'an", Climate (no source given there), read 2026-12-18: https://en.wikipedia.org/wiki/Beit_She%27an
+[^r-irbid]: Wikipedia, "Irbid", climate table (the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Irbid
+[^r-mafraq]: Wikipedia, "Mafraq", climate table (the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Mafraq
+[^r-azraq]: The Azraq basin's mean, second-hand (a search engine's quote): Jordan Journal of Earth and Environmental
+    Sciences 12(3): https://jjees.hu.edu.jo/files/Vol12No3/JJEES_Vol_12_No_3_P5.pdf
+[^r-karak]: Wikipedia, "Al-Karak", climate table (Rabba), read 2026-12-18: https://en.wikipedia.org/wiki/Al-Karak
+[^r-tafilah]: Wikipedia, "Tafilah", climate table (FAO; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Tafilah
+[^r-daraa]: Wikipedia, "Daraa", climate table (WMO; the months summed), read 2026-12-18: https://en.wikipedia.org/wiki/Daraa
+[^r-damascus]: Wikipedia, "Template:Damascus weatherbox" (the airport, 1991–2020), read 2026-12-18: https://en.wikipedia.org/wiki/Template:Damascus_weatherbox
+[^r-beirut]: Wikipedia, "Beirut", climate table (the airport), read 2026-12-18: https://en.wikipedia.org/wiki/Beirut
+[^r-zahle]: Wikipedia, "Zahle", climate table (Meteostat), read 2026-12-18: https://en.wikipedia.org/wiki/Zahle
+[^r-amman]: Wikipedia, "Amman", climate tables (Jordan Meteorological Department: the airport and the university), read
+    2026-12-18: https://en.wikipedia.org/wiki/Amman

@@ -1,0 +1,40 @@
+{
+  "_doc": "modern-iaf/docs/terrain.md §19.6: months = the share of the full winter green (Jan..Dec); dry_mm / full_mm = the year's rainfall where it starts / is full; gauges = [name, lon, lat, mm a year]",
+  "israel": {
+    "months": [0.8, 1.0, 1.0, 0.7, 0.3, 0, 0, 0, 0, 0, 0.15, 0.45],
+    "dry_mm": 150,
+    "full_mm": 450,
+    "gauges": [
+      ["Eilat", 34.95, 29.56, 24],
+      ["Aqaba", 35.01, 29.53, 28.7],
+      ["Mitzpe Ramon", 34.80, 30.61, 69.6],
+      ["Ma'an", 35.73, 30.19, 47],
+      ["Al-Arish", 33.80, 31.13, 106],
+      ["Beersheba", 34.79, 31.25, 192.8],
+      ["Arad", 35.21, 31.26, 150],
+      ["Gaza", 34.45, 31.50, 394],
+      ["Tel Aviv", 34.78, 32.08, 583],
+      ["Jerusalem", 35.2163, 31.7683, 525.5],
+      ["Jericho", 35.44, 31.86, 204],
+      ["Ein Gedi", 35.39, 31.45, 50],
+      ["Hebron", 35.10, 31.53, 472],
+      ["Dimona", 35.03, 31.07, 213],
+      ["Beit She'an", 35.50, 32.50, 305],
+      ["Haifa", 34.99, 32.79, 542],
+      ["Safed", 35.50, 32.96, 655],
+      ["Merom Golan", 35.78, 33.13, 830],
+      ["Tiberias", 35.53, 32.79, 437],
+      ["Amman airport", 35.99, 31.97, 238.5],
+      ["Amman university", 35.87, 32.01, 525],
+      ["Irbid", 35.85, 32.55, 430],
+      ["Mafraq", 36.21, 32.34, 135],
+      ["Azraq basin", 36.82, 31.83, 122],
+      ["Karak", 35.70, 31.18, 324],
+      ["Tafilah", 35.60, 30.84, 318],
+      ["Daraa", 36.10, 32.62, 251],
+      ["Damascus airport", 36.52, 33.41, 124.6],
+      ["Beirut", 35.49, 33.82, 730],
+      ["Zahle", 35.90, 33.85, 641.9]
+    ]
+  }
+}

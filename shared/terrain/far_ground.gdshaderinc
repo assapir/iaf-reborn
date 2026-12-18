@@ -8,10 +8,26 @@
 //   greyer) at every distance; where the colour's texel spans several pixels (texel_m over the pixel's footprint),
 //   patches of ≈ 2.5 km and 600 m in tone, a 150 m grain and a normal detail of ≈ 40 m. The 2 m and 8 m photo
 //   resolves its own ground: nothing there.
-// - Snow (terrain_snow_line, m; 100,000 = none): above a snow line set by the flight's date (time_of_day.gd
-//   snow_line), lower on north-facing slopes and higher on south-facing ones, patchy at its edge, thin on cliffs.
+// - Snow (terrain_snow_line, m; 100,000 = none): above each map's snow line on the flight's date (time_of_day.gd
+//   snow_line: x the theatre's, y the map's beside it), rising toward the south (snow_node), lower on north-facing
+//   slopes and higher on south-facing ones, patchy at its edge, thin on cliffs. Lit as snow: white, its shade bluer.
+// - The winter green (terrain_green; 0 = none): the rain-fed ground's green in winter over the imagery's dry-season
+//   colour (winter_green).
 global uniform float terrain_far_detail;
-global uniform float terrain_snow_line;
+global uniform vec2 terrain_snow_line;
+// The toward-sun direction's level part (world; its length the cosine of the sun's height; zero at night), as the
+// scenery's walls take it (terrain_view.gd).
+global uniform vec3 scenery_sun;
+// The node's snow (terrain.gd _add_node): x 1 on the map beside the theatre (terrain_snow_line.y); y, z the line's rise
+// (m) at the node's north and south edges.
+uniform vec3 snow_node = vec3(0.0);
+// The winter green (terrain_green: the month's share of the full green, time_of_day.gd apply_season; 0 = none) and
+// the ground's green at the winter's peak by the year's rainfall over the theatre's box, ≈ 1 km a texel
+// (terrain_green_tex, IafSky.green_grid; render_options.gd _update_green): its place in the shaders' frame
+// (terrain_green_rect: x, z of its north-west corner, 1 / its width, 1 / its height).
+global uniform float terrain_green;
+global uniform sampler2D terrain_green_tex;
+global uniform vec4 terrain_green_rect;
 
 varying vec2 v_ht;  // the height texture position (texels), as vertex() reads it
 
@@ -47,9 +63,11 @@ void far_relief(inout vec3 n, mat4 view, float sea_k) {
 
 // The ground's detail and the snow, on the ground's colour `c`, normal `n` (view space) and roughness. n_geo: the
 // relief's normal (view space); xz: world position; dx / dy its screen derivatives; h_m: height (m); water: the
-// sea's or the water's share (neither there); k_off: with the ground textures' share (no detail there).
+// sea's or the water's share (neither there); k_off: with the ground textures' share (no detail there). Out: snow,
+// its snow cover (0–1), which the colour grade (terrain_grade) leaves out.
 void far_ground(inout vec3 c, inout vec3 n, inout float rough, vec3 n_geo, vec2 xz, vec2 dx, vec2 dy, float h_m,
-		float water, float k_off, mat4 view, mat4 inv_view) {
+		float water, float k_off, mat4 view, mat4 inv_view, out float snow) {
+	snow = 0.0;
 	vec3 nw = (inv_view * vec4(n_geo, 0.0)).xyz;
 	float slope = 1.0 - nw.y;
 	float rock = 0.0;
@@ -87,9 +105,13 @@ void far_ground(inout vec3 c, inout vec3 n, inout float rough, vec3 n_geo, vec2 
 			n = normalize(mix(n, normalize(t * nd.x + b * nd.y + n * max(nd.z, 0.1)), 0.35 * k * mix(0.5, 1.0, rock)));
 		}
 	}
-	// Snow only within reach of the line (its lowest: 350 m on a north face, 250 + 125 m of patches, the edge's 60 m).
-	if (h_m > terrain_snow_line - 800.0) {
-		// North-facing (Godot −Z) slopes keep it lower, south-facing ones lose it higher; its edge patchy; cliffs over
+	// Snow only within reach of the line: its lowest 150 m lower on a north face, 250 + 125 m lower in the patches and
+	// the edge's 60 m.
+	float snow_line = (snow_node.x > 0.5 ? terrain_snow_line.y : terrain_snow_line.x)
+			+ mix(snow_node.y, snow_node.z, clamp((v_ht.y - h_origin.y) / h_span, 0.0, 1.0));
+	if (h_m > snow_line - 600.0) {
+		// North-facing (Godot −Z) slopes keep it lower, south-facing ones lose it higher (± 150 m from about 15°, the
+		// glaciers' north-south difference in sunny mid-latitudes, terrain.md §19.3); its edge patchy; cliffs over
 		// ≈ 45° hold little.
 		// The patches: the 150 m noise (one read, shared with the rock) and a smooth wave of ≈ 10–15 km (no read: a
 		// texture read over the whole screen cost ≈ 0.8 ms on the Iris Xe at 2560 × 1440).
@@ -97,12 +119,46 @@ void far_ground(inout vec3 c, inout vec3 n, inout float rough, vec3 n_geo, vec2 
 			m15 = textureGrad(terrain_detail_tex, xz / 150.0, dx / 150.0, dy / 150.0).r - 0.5;
 		}
 		float m1 = 0.5 * sin(xz.x / 2300.0 + 1.3 * sin(xz.y / 3700.0)) * sin(xz.y / 3100.0 + 0.7 * sin(xz.x / 4100.0));
-		float line = terrain_snow_line + 350.0 * nw.z * min(slope * 4.0, 1.0) + 500.0 * m1 + 250.0 * m15;
+		float facing = nw.z / max(length(nw.xz), 1e-4);  // the slope's facing: 1 south, −1 north
+		float line = snow_line + 150.0 * facing * smoothstep(0.005, 0.035, slope) + 500.0 * m1 + 250.0 * m15;
 		float s = smoothstep(line - 60.0, line + 120.0, h_m) * (1.0 - smoothstep(0.35, 0.6, slope)) * (1.0 - water);
 		if (s > 0.0) {
-			// Fresh snow (albedo ≈ 0.8), a little blue in the shade of its own texture.
-			c = mix(c, vec3(0.78, 0.8, 0.84), s);
+			// Fresh snow, albedo ≈ 0.9 and neutral: the sun's light gives its colour. A slope turned from the sun is lit
+			// mostly by the blue sky, which the scene's warm ambient does not give: bluer there.
+			vec3 sun = vec3(scenery_sun.x, sqrt(max(1.0 - dot(scenery_sun, scenery_sun), 0.0)), scenery_sun.z);
+			vec3 nd = (inv_view * vec4(n, 0.0)).xyz;
+			float shade = (1.0 - smoothstep(0.0, 0.35, dot(nd, sun))) * step(1e-4, dot(scenery_sun, scenery_sun));
+			c = mix(c, vec3(0.9) * mix(vec3(1.0), vec3(0.8, 0.9, 1.08), shade), s);
 			rough = mix(rough, 0.6, s);
+			snow = s;
 		}
+	}
+}
+
+// The winter green (modern-iaf/docs/terrain.md §19.6) on the photo's colour `c` (linear), before the ground textures
+// pick their material: the imagery is the dry season's (a year's median), so in winter the rain-fed ground's dry grass
+// and fields turn toward the imagery's own green vegetation (sRGB 76, 86, 64: the Survey photo's 79, 88, 71 and
+// Sentinel-2's 74, 85, 58), a little darker and at most sRGB 0.42 light. Not on ground that is green already (forest, orchards, irrigated fields),
+// bright (towns, chalk, sand), dark or bluish (water, shade, roofs). xz: the shaders' world position; water: the
+// sea's or the water's share.
+void winter_green(inout vec3 c, vec2 xz, float water) {
+	if (terrain_green <= 0.0 || terrain_green_rect.z <= 0.0) {
+		return;  // no green, or its texture not made yet
+	}
+	vec2 uv = (xz - terrain_green_rect.xy) * terrain_green_rect.zw;
+	if (uv != clamp(uv, 0.0, 1.0)) {
+		return;  // off the theatre's box (the map beside it)
+	}
+	float node = texture(terrain_green_tex, uv).r;
+	vec3 cs = sqrt(c);
+	float ls = dot(cs, vec3(0.2126, 0.7152, 0.0722));
+	float k = terrain_green * node * (1.0 - water) * (1.0 - smoothstep(0.0, 0.03, cs.g - cs.r))
+			* (1.0 - smoothstep(0.55, 0.68, ls)) * smoothstep(0.18, 0.28, ls) * (1.0 - smoothstep(0.0, 0.03, cs.b - cs.r));
+	if (k > 0.0) {
+		const vec3 GREEN = vec3(76.0, 86.0, 64.0) / 255.0;
+		// Grass is never as light as chalk: at most sRGB 0.42 (the measured green's is 0.33), so a pale slope goes green,
+		// not mint.
+		cs = mix(cs, GREEN * (min(0.85 * ls, 0.42) / dot(GREEN, vec3(0.2126, 0.7152, 0.0722))), k);
+		c = cs * cs;
 	}
 }

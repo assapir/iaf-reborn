@@ -598,6 +598,7 @@ dependencies = [
  "iaf-flight",
  "iaf-formats",
  "rustc-hash",
+ "serde_json",
 ]
 
 [[package]]
