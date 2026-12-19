@@ -4,7 +4,8 @@
 # controls in the 3D cockpit (the clickable controls whose "click" is the step's command, 210 + its index; none: the
 # throttle's, command 5), zoomed in, and the view around them is cropped with a ring round them, a dark view
 # brightened: data/switches/<unit>/<step>.webp, 300 × 200, the switches as a cold jet has them.
-# SHOT_OUT: another folder; SHOT_MISSIONS: other missions (comma-separated menu ids).
+# SHOT_OUT: another folder; SHOT_MISSIONS: other missions (comma-separated menu ids; a lesson's: its start-up steps,
+# the parts its card items name where no click sends the step's command: the F-15I's lesson 1.2, 3124).
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_switch_crops.gd
 extends "res://tests/_switch_shot.gd"
@@ -35,21 +36,36 @@ func run() -> void:
 		var controls: Array = tv.cockpit_3d.clickable._controls
 		for c in tv.addon.rules.get("checklist", []):
 			var step := str(c)
+			if not step in tv.addon.STEP_IDS:  # a lesson's card item that is no start-up step
+				continue
 			var cmd: int = 210 + tv.addon.STEP_IDS.find(step)
 			# The avionics step: the four AVIONIC POWER switches (command 219, p2 0-3: sim_flight.gd SYSTEMS).
 			var four := func(k: Array) -> bool: return step == "avionics" and int(k[0]) == 219 and int(k[2]) < 4
 			var parts := controls.filter(
 				func(x): return x[1].has("click") and (int(x[1].click[0]) == cmd or four.call(x[1].click))
 			)
-			var throttle := parts.is_empty()
-			if throttle:
+			# Else the card item's own controls (the F-15I's GEN L and R are the main power through their system).
+			var item: Array = tv.addon.card.flat.filter(func(it): return it.id == step)
+			var named: Array = item[0].get("control", []) if not item.is_empty() else []
+			var throttle := parts.is_empty() and "throttle" in named or parts.is_empty() and named.is_empty()
+			if parts.is_empty() and not named.is_empty():
+				parts = controls.filter(func(x): return String(x[0].name) in named)
+			if parts.is_empty() and step == "avionics":
+				continue  # a jet without avionics switches (the F-15I's key): no picture
+			if parts.is_empty():
 				parts = controls.filter(func(x): return x[1].has("click") and int(x[1].click[0]) == 5)
+			var meshes: Array = parts.map(func(x): return x[0])
+			for n in named if meshes.is_empty() else []:  # an animated part, no clickable control (the F-15I's throttle)
+				var node: Node = tv.cockpit_3d.find_child(n, true, false)
+				if node != null:
+					meshes.append_array([node] if node is MeshInstance3D else [])
+					meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
 			# The pilot's body hides the consoles' switches; his glove shows the throttle's grip.
 			if tv.cockpit_3d._pilot != null:
 				tv.cockpit_3d._pilot.visible = throttle
-			check(not parts.is_empty(), "%s %s: a control" % [unit, step])
-			if not parts.is_empty():
-				await _crop(tv, parts.map(func(x): return x[0]), dir.path_join(unit).path_join(step + ".webp"))
+			check(not meshes.is_empty(), "%s %s: a control" % [unit, step])
+			if not meshes.is_empty():
+				await _crop(tv, meshes, dir.path_join(unit).path_join(step + ".webp"))
 
 
 ## The view turned to the meshes `parts`, cropped round them with a ring, saved to `file`.

@@ -9,15 +9,15 @@
 - {term: EPU, means: "Emergency power unit: gives electrical and hydraulic power when the engine cannot.", in: [f16i, f16d]}
 - {term: FCR, means: "Fire control radar.", in: [f16i, f16d]}
 - {term: FLCS, means: "Flight control system: the computer between the stick and the control surfaces.", in: [f16i, f16d]}
-- {term: FTIT, means: "Fan turbine inlet temperature: the engine's temperature gauge.", in: [f16i, f16d]}
+- {term: FTIT, means: "Fan turbine inlet temperature: the engine's temperature gauge.", in: [f16i, f16d, f15i]}
 - {term: HDPT, means: "Hardpoint: the chin stations under the intake that carry the navigation and targeting pods.", in: [f16i, f16d]}
 - {term: HMD, means: "Helmet-mounted display: the F-35's flight and weapon symbols, drawn in the helmet's visor.", in: [f35i]}
-- {term: Hot start, means: "An engine start in which fuel reaches an engine that turns too slowly: too little air flows through it, and the turbine's temperature passes its limit.", in: [f16i, f16d, game]}
-- {term: HUD, means: "Head-up display: flight and weapon symbols on the glass in front of the pilot.", in: [f16i, f16d]}
+- {term: Hot start, means: "An engine start in which fuel reaches an engine that turns too slowly: too little air flows through it, and the turbine's temperature passes its limit.", in: [f16i, f16d, game, f15i]}
+- {term: HUD, means: "Head-up display: flight and weapon symbols on the glass in front of the pilot.", in: [f16i, f16d, f15i]}
 - {term: ICP, means: "Integrated control panel: the keypad under the HUD.", in: [f16i, f16d]}
 - {term: INS, means: "Inertial navigation system. It must be aligned on the ground before it can navigate."}
 - {term: IPP, means: "Integrated power pack: the F-35's small turbine that gives power on the ground and starts the engine.", in: [f35i]}
-- {term: JFS, means: "Jet fuel starter: the small turbine that cranks the F-16's engine.", in: [f16i, f16d]}
+- {term: JFS, means: "Jet fuel starter: the small turbine that cranks the engine for a start.", in: [f16i, f16d, f15i]}
 - {term: Joker fuel, means: "A fuel quantity above bingo: the fuel at which the pilot ends what the flight is doing and starts for home.", in: [f35i]}
 - {term: MFD, means: "Multifunction display.", in: [f16i, f16d]}
 - {term: MMC, means: "Modular mission computer.", in: [f16i, f16d]}
@@ -26,6 +26,21 @@
 - {term: PCD, means: "Panoramic cockpit display: the F-35's one large touch display.", in: [f35i]}
 - {term: RPM, means: "Engine speed, in percent."}
 - {term: SNSR PWR, means: "Sensor power: the right console's panel that powers the radar, the radar altimeter and the pods.", in: [f16i, f16d]}
+- {term: AMAD, means: "Airframe mounted accessory drive: each engine's gearbox on the airframe, which drives its generator and hydraulic pumps and couples it to the JFS.", in: [f15i]}
+- {term: AOA, means: "Angle of attack: the angle between the wing and the air flowing past it. The F-15's indicator shows it in units, not degrees.", in: [f15i]}
+- {term: ARI, means: "Aileron-rudder interconnect: moves the rudders with the stick, so that a roll needs no rudder.", in: [f15i]}
+- {term: ATDPS, means: "Asymmetric thrust departure prevention system: when one engine loses much of its thrust at a high dynamic pressure, it puts both engines in their secondary control, so that the jet does not yaw out of control.", in: [f15i]}
+- {term: CAS, means: "Control augmentation system: the electronic part of the F-15's flight controls, which works beside the mechanical controls.", in: [f15i]}
+- {term: CFT, means: "Conformal fuel tank: a tank shaped to the side of the fuselage, with stores stations on it.", in: [f15i]}
+- {term: CGB, means: "Central gearbox: joins the JFS to either engine's AMAD.", in: [f15i]}
+- {term: IDEEC, means: "Improved digital electronic engine control: the engine's own computer, which runs its fuel and nozzle.", in: [f15i]}
+- {term: MPCD, means: "Multipurpose colour display: the colour display low in the front panel.", in: [f15i]}
+- {term: MPD, means: "Multipurpose display: one of the two monochrome displays either side of the front panel.", in: [f15i]}
+- {term: MSOGS, means: "Molecular sieve oxygen generating system: makes the crew's oxygen from the engines' air.", in: [f15i]}
+- {term: OWS, means: "Overload warning system: works out the g the jet may pull at its weight and load, and warns past it.", in: [f15i]}
+- {term: PC1, means: "Power control hydraulic system 1: one of the three hydraulic systems; PC1 and PC2 drive the flight controls.", in: [f15i]}
+- {term: RLS, means: "Reservoir level sensing: shuts off the part of a hydraulic system that leaks, to keep the rest.", in: [f15i]}
+- {term: WSO, means: "Weapon systems officer: the crew member in the rear seat.", in: [f15i]}
 - {term: Afterburner detent, means: "The click in a throttle lever's travel where the afterburner starts. The Settings store where it is on your lever.", in: [game]}
 - {term: Cost chip, means: "The small label on a graphics setting's row that says how much frame time the setting's choice adds.", in: [game]}
 - {term: Crash page, means: "The page the game shows when it cannot go on: what failed, the log's place and a button to report it.", in: [game]}

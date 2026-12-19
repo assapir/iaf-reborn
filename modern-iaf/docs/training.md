@@ -58,7 +58,8 @@ The course grades the lift-off against the same reference (`liftoff_speed_error`
 `course.takeoff_kt` in its aircraft definition is the 6-DoF model's lift-off at military power with the pull from
 110 kt to 12° of pitch, the earliest it lifts (inferred; `crates/iaf-flight/tests/sixdof.rs`
 `takeoff_reference_is_the_model_s_lift_off` keeps them within 5 kt). The Barak: 147 kt at 9,072 kg, 197 kt at
-21,772 kg; the Sufa: 147 kt and 199 kt; the Adir: 153 kt at 13,290 kg, 181 kt at 21,568 kg, 202 kt at 29,000 kg.
+21,772 kg; the Sufa: 147 kt and 199 kt; the Adir: 153 kt at 13,290 kg, 181 kt at 21,568 kg, 202 kt at 29,000 kg; the Ra'am: 143 kt at 16,783 kg, 158 kt at
+22,680 kg, 167 kt at 27,063 kg.
 The forum's rule lies 16 kt under the model light, and below the model's earliest lift-off no pilot can fly it.
 
 ### 3.0 Every mission: fail at once
@@ -306,7 +307,8 @@ not in the key list), runs it all at once
 | throttle to OFF (§7.2) | the fuel cut: the engine winds down, the generators off at 52 %, stopped after about a minute | the same | §7.2 |
 | engine stopped (`set_engine_on(false)`, the ejection) | winds down as after a flame-out (phase "rundown", then "off"): the ENGINE and HYD/OIL cautions light; a new command starts from the beginning | the same | inferred |
 
-The F-15I's (no mission flies it yet) is the F-16's (inferred). The F-35I's engine steps are the F-16's: no public
+The F-15I's is the F-16's with TO 1F-15E-1's own two figures: the throttles to IDLE at 18 % RPM and the generators
+on line at 56 to 58 % (57 % here; `start.rs` `RAAM_JFS`); its times are the F-16's (inferred). The F-35I's engine steps are the F-16's: no public
 figure (inferred). The sound: the JFS's (the IPP's) whine, the engine clip of E1b (`SFX_START_ENGINE`) with its
 pitch and level by the RPM, a light-off thump, and the JFS winding down at the generators ([sound.md](sound.md) §1.4). The probe measures 37 s to idle
 for the F-16s and 47 s / 92 s for the F-35I (the recorder samples 10 times a second; the scene takes a few frames).
@@ -606,10 +608,10 @@ edge, the text right to left.
 | CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged until its section opens in its phase, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
 | TAXI / T-O / הסעה / המראה | the radio calls, the taxi and the take-off as numbered steps, the runway's designator, heading, length and elevation | the take-off mission's `training.steps` (§8) of the flight's base (else its jet); the base's airbase file |
 | RADIO / קשר | the callsign, the base's frequencies (name, MHz, VHF / UHF), the five calls with the frequency to call on and the tower's answer | `data/notebook.json` `radio` and `calls`; the call names are the radio menu's (`sim_flight.gd` `ITEMS`) |
-| LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i>.landing` |
+| LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i / f15i>.landing` |
 | WEAPONS / חימוש | arming (ST STA on the F-16s, MASTER ARM, the gear up), air-to-ground (the stores from the Arming page, the master mode and the CCIP cue, the release, the jettison) and air-to-air (the master mode, the radar lock, the release, the gun); each step with its switch, its place and its key as bound: the one page with keys, as the weapons' controls have no switch to click (2026-11-14, [weapons.md](weapons.md) §5) | `pages.<family>.weapons` (`key`: a record of `data/keys.json`) |
 | AIR REFUEL / תדלוק אווירי (only with a tanker on the flight) | the jet's air refuelling checklist: BEFORE CONTACT, CONTACT, AFTER REFUELLING, ticked as the CHECKLIST's items are (the item to do now on the yellow band), its read-and-acknowledge items with ○. F-16s: the real -1's normal air refuelling procedure in outline (the -1's air refuelling section, p. 8-34)[^haf]; F-35I: inferred from the F-16's and the two public rules of research/air-refuelling.md. With eight tabs each tab is shorter (68 px in place of 78) to stay on the board | the card file's `refuel` sections, a second `card.gd` (`sim_flight.gd` `refuel_card`); the user, 2026-11-25: "the notebook should have air-refuling part for checklitst of it" |
-| EMERGENCY / חירום (a red tab, a red strip down the page) | the hot start (the F-16s), an engine fire on the ground, the failures of §15 with their checklist steps (the F-16s: the fire on take-off and in flight, the air start, hydraulic system A and B, the generators, STBY GAIN; the F-35I: the fire, the air start, ELEC FAIL, FCS DEGD), the ejection | `pages.<family>.emergency` |
+| EMERGENCY / חירום (a red tab, a red strip down the page) | the hot start (the F-16s), an engine fire on the ground, the failures of §15 with their checklist steps (the F-16s: the fire on take-off and in flight, the air start, hydraulic system A and B, the generators, STBY GAIN; the F-35I: the fire, the air start, ELEC FAIL, FCS DEGD; the F-15I: the fire on the ground, on take-off and in flight with the extinguisher, the spool-down air start, a generator, the CAS), the ejection | `pages.<family>.emergency`: the jet's own key in `pages` (`f35i`, `f15i`), else `f16` (`kneeboard.gd` `_family`) |
 | DATA / נתונים | the mission, the base and its ICAO code, the time, the wind, the jet, the runway, the route's first point | the mission's readable file; the airbase file |
 
 A section is cut into pages that fit the paper: its blocks (a step, a table, a heading) are measured at the page's
@@ -673,7 +675,10 @@ take-off and the landing) is inferred: the sim has one tower voice for all four.
 
 **The other pages' sources.** The F-16's hot start follows the T.O. checklist's steps[^ep] (weak); the fire on the
 ground, the ejection and the F-35I's pages are inferred; the F-16's on-speed AOA of 13° is open (no primary source
-checked).
+checked). The F-15I's pages follow TO 1F-15E-1 sections II and III as its flight manual gives them, in the sim's
+terms (the extinguisher, the relight from OFF); its weapons page holds only the gun, as the Ra'am carries no stores yet.
+The F-15I has no pilot's body and its board lies between the centre stick and the right console, its edges under
+them; it rings no gauge, as its engine monitor display is lit and blank.
 
 **The frame cost** (`_notebook_shot.gd` with `NB_BENCH=1`, 1920 x 1080, this Linux laptop's Intel Iris Xe, 300 frames
 each, the scripts' process time and the GPU's render time of the window and the cockpit's world):
@@ -722,8 +727,8 @@ Each jet carries one real checklist (the user, 2026-11-17: "the checklist isn't 
 the checklist full", "try to find a real checklist and use it", "right now the checklist is very training specfic",
 "ok so all of this should be part of the checklist, ya? turning radar on etc"), the same card in every mission: the
 notebook's first tab, CHECKLIST / בד"ח (§11). The card is the jet's data, not a lesson's:
-`modern-iaf/data/checklists/f16.json` (the F-16I Sufa and the F-16D Barak, one cockpit) and `f35i.json` (the F-35I
-Adir); `modern-iaf/flight/card.gd` ticks it.
+`modern-iaf/data/checklists/f16.json` (the F-16I Sufa and the F-16D Barak, one cockpit), `f35i.json` (the F-35I
+Adir) and `f15i.json` (the F-15I Ra'am); `modern-iaf/flight/card.gd` ticks it.
 
 **The source.** The F-16 card follows the real F-16C/D normal procedures: their sections and their order[^haf], cross
 checked with a checklist card derived from the real one for Falcon BMS[^bmscl]. Each item is written in our own words:
@@ -851,7 +856,7 @@ listed in no front-end section (the user, 28 Nov 2026: "The current existing tra
 replaces them"): their files stay for the automated tests and `--mission <id>` runs.
 
 ### 13.1 The course
-- `jets`: per jet's unit id (`f16d`, `f16i`, `f35i`) its home base, where its instructor flies (`back_seat`, or
+- `jets`: per jet's unit id (`f16d`, `f16i`, `f35i`, `f15i`) its home base, where its instructor flies (`back_seat`, or
   `lead`: a second F-35I), and the names a lesson's texts fill in: `name` (the jet's), `one` (one of it, the number agreeing in
   Hebrew: "סופה אחת", "ברק אחד") and `base_name` (its home base's), each `{"en", "he"}`.
 - `phases`: the eight phases in order, each with `id`, `title` (`{"en", "he"}`) and `lessons`. A lesson has `id`,
@@ -870,7 +875,10 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   hydraulic failure and the flight on the EPU, and the F-35I, which has no EPU and no central hydraulics for its
   flight controls, a landing gear fault ([research/training.md](research/training.md) §2).
 
-The course has 31 day lessons, 8 night lessons and 8 check rides. A check ride grades the items of its phase's and the
+The course has 31 day lessons, 8 night lessons and 8 check rides. A jet's course is built phase by phase: the F-15I's flies phases 1 and 2 (`lessons/ground.json`,
+`pattern.json`, the missions `f15i_<phase>_<lesson>`); its other phases wait on its radar, displays and weapons
+([research/f15i.md](research/f15i.md) §10), and their lessons show Coming later (no mission, `front_end.gd`
+`_lesson_side`). A phase has a mission for each of its lessons or for none of them (`course` test `flown`). A check ride grades the items of its phase's and the
 earlier phases' lessons that its own mission gives occasion for (`Course::items`, `course::occasion`). Its flight
 leaves out the items only emergency lessons grade when none of their emergencies came, and grades an emergency
 lesson's item when one of its emergencies came, whatever the item's occasion: the altitude held after a systems
@@ -1136,7 +1144,7 @@ A phase's file is named in `course.rs` `LESSONS` and in the stamps' sources (`cr
 - **`calls`:** the instructor's calls in order (§18.2.3): a call fires when the
   call before it has fired and every test of its `when` holds; with `new` its tests must first fail after the call
   before it; `startup` leaves it out once the pilot has passed phase 1; `jets` as a paragraph's. Its `lines` are
-  said one after the other, by the intercom in the F-16s and the radio in the F-35I. A check ride has no calls.
+  said one after the other, by the intercom in the F-16s and the F-15I and the radio in the F-35I. A check ride has no calls.
 - **Texts** take `{jet}`, `{one}` and `{base}`, which `IafTraining.course` and the mission compiler fill in with the jet's
   `name` and its `base_name` (§13.1) in each language; `{runway}` (the runway in use) and `{key:<record>}` /
   `{key:<record>:<pick>}` (a key as bound, with the radio menu's number), which the briefing page fills in; a call's
@@ -1153,7 +1161,7 @@ check ride, and a lesson file naming a lesson its phase does not have.
 A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) with:
 
 - `id` `<jet>_<phase id>_<lesson id>` and `menu_id` 3000 + 100 × phase + 10 × lesson + jet (F-16D 1, F-16I 2,
-  F-35I 3): lesson 1.1 in the Sufa is 3112;
+  F-35I 3, F-15I 4): lesson 1.1 in the Sufa is 3112;
 - `lesson`, the lesson's key (`ground.cockpit`): the briefing comes from the lesson file, so the mission has no
   `briefing` of its own. The compiler writes the jet's sections into the compiled file's `sim.briefing` (`lesson`,
   `sections`), with the Target's first paragraph as `purpose` and the Execution as `how` for the briefing page; it
@@ -1219,7 +1227,8 @@ lessons.
 its sections' read-only items; a section with none is left out. A lesson that asks for no item of an airborne
 section is flown on the ground: its `landed` sections (the shutdown) open on the ground with the jet stopped within
 30 m of the spot it started from, and in a lesson with a `runway` (a taxi out and back) only once it has left the
-spot. A card item with `"lesson": true` (the night lighting: the F-16s' `interior_lights`, the F-35I's `hmd_night`)
+spot. A card item with `"lesson": true` (the night lighting: the F-16s' and the F-15I's `interior_lights`, the F-35I's
+`hmd_night`; the F-15I's power-down, `gen_off`)
 is only on a lesson's card that asks for it; elsewhere, and in the manuals, it is left out. The throttle to OFF with
 the engine running is the shutdown a lesson teaches when its card holds `throttle_off`: its `checklist` names it, or
 it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`):
@@ -1286,10 +1295,10 @@ spot, the wind calm, the sky clear:
 
 | Lesson | Time | The card it asks for | Calls asked | Ends |
 |--------|------|----------------------|-------------|------|
-| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF | radio check | `power_off` |
+| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF, the F-15I's generators, FIRE EXT TEST, LT TEST and `gen_off` | radio check | `power_off` |
 | 1.2 Engine start and INS | 08:00 | the start-up to BEFORE TAXI's INS and canopy, then the shutdown | start-up | `engine_off`, `power_off` |
 | 1.3 Taxi and radio | 08:00 | the start-up, BEFORE TAXI, AFTER LANDING and the shutdown | start-up, taxi | `parked`, `engine_off`, `power_off` |
-| 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
+| 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s and F-15I: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.5 Check ride 1 | 08:00 | 1.3's with BEFORE TAKEOFF | start-up, taxi, line-up | `parked`, `engine_off`, `power_off` |
 
 Lesson 1.2's briefing (a ground lesson's eight sections) and its calls (each naming the next card step and how it is
@@ -1299,6 +1308,8 @@ done) are as built (Approvals A142; the user, 29 November 2026).
 lines up (its `clearances` hold `takeoff`, so a roll fails it). The F-16s' 1.1 stays on the battery: the displays
 and the HUD need the engine's generators, which 1.2 brings. The F-35I's 1.1 powers down with BATT to OFF, the card's
 one power-down item (ENGINE SHUTDOWN, §12): BATT off takes all power and stops the IPP with it (inferred). The
+F-15I's generator switches are the sim's one main power, as a battery (docs/f15i.md §4.1): its lessons end dark with
+GEN L and R at OFF, the card's lesson-only `gen_off`; it taxies with the canopy open, so 1.2 alone closes it. The
 instructor speaks as a person: short, warm sentences in the
 first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task
 without its switches, with a word on what to wait for, mid-flight as the 1998 game's instructor talks a step through
@@ -1349,6 +1360,7 @@ the final's angle of attack, the slow flight's speed and the corner speed.
 | F-16D Barak | 8,573 kg[^w-f16] | 147 kt at 9,072 kg to 197 kt at 21,772 kg (the model's lift-off, inferred; §3) | 13° (the flight manual, p. 2-23) | 200 kt (inferred) | 355 kt (the game's, [docs/guides/f16.md](../../docs/guides/f16.md)) |
 | F-16I Sufa | as the Barak's (inferred) | 147 kt at 9,072 kg to 199 kt at 21,772 kg (the model's lift-off, inferred) | 13° | 200 kt (inferred) | 385 kt (the game's with full fuel, [docs/guides/f16i.md](../../docs/guides/f16i.md)) |
 | F-35I Adir | 13,290 kg[^w-f35] | 153 kt empty, 181 kt at 21,568 kg, 202 kt at 29,000 kg (the model's lift-off, inferred; WION's about 165 kt[^wn] between the first two) | 13° (inferred: the 6-DoF's final) | 200 kt (inferred) | 360 kt (inferred: no F-35 figure is published, open) |
+| F-15I Ra'am | 16,783 kg (the sim's operating weight without fuel) | 143 kt empty, 158 kt at 22,680 kg, 167 kt at 27,063 kg (the model's lift-off; TO 1F-15E-1 fig. A3-10's 143, 150 and 163 kt at 40,000, 50,000 and 60,000 lb) | 10.8° (the 6-DoF's on-speed final: the TO's 20 to 22 units; units to degrees open) | 200 kt (inferred) | 420 kt (inferred: the 1 g stall × √8.1 at the lesson's weight; no published figure) |
 
 The samples the instructor flies (the player's autopilot on: the demonstration) are left out. Each item carries the sample it was flown at for the debrief's marker: the lift-off for the take-off's items, the worst touchdown for the landing's, the highest load, the failure's start. In a check ride an item only emergency lessons grade, not flown, is left out (`Course::emergency_only`: an airborne fire gives no abort to grade). Every figure below is
 inferred.
@@ -1391,12 +1403,12 @@ final 1 NM out at 300 ft, 13° of angle of attack.
 | Lesson | The flight | Failures |
 |---|---|---|
 | 2.1 Take-off and first flight | the climb to 10,000 ft, a level turn each way at 45° of bank, a straight-in to a full stop | none |
-| 2.2 The overhead break and landing | the F-16s: the instructor's demonstration from the initial (§14) to a stop on the runway, a second take-off, the pilot's pattern to a full stop; the F-35I: the instructor joins after the take-off and leads the pattern, "follow me", the pilot lands behind | none |
+| 2.2 The overhead break and landing | the F-16s and the F-15I: the instructor's demonstration from the initial (§14) to a stop on the runway, a second take-off, the pilot's pattern to a full stop; the F-35I: the instructor joins after the take-off and leads the pattern, "follow me", the pilot lands behind | none |
 | 2.3 Touch-and-go and go-around | an overhead pattern to a touch-and-go, a closed pattern to a go-around at 200 ft, a closed pattern to a full stop | none |
-| 2.4 High AoA and G | at 15,000 ft: 200 kt held level for 30 s, the angle-of-attack limiter (the F-16s 25°, the F-35I 50°), a level turn at the corner speed to the G limiter | none |
+| 2.4 High AoA and G | at 15,000 ft: 200 kt held level for 30 s, the angle-of-attack limiter (the F-16s 25°, the F-35I 50°; the F-15I, which has none, the sim's flight controls at 25°, inferred), a level turn at the corner speed to the G limiter (the F-15I: 8.1 G, the TO's limit with the conformal tanks) | none |
 | 2.5 Take-off abort and engine fire | the fire on the roll and the abort, the shutdown, the restart, a second take-off, the fire in flight and a straight-in | `engine_fire` on the roll at 100 kt, `engine_fire` 180 s after the next lift-off |
 | 2.6 Flameout and airstart | the climb to 15,000 ft, the flameout and the air start, the flameout pattern with the engine at idle: high key 7,000 to 10,000 ft over the touchdown point, low key abeam it at 3,000 to 5,000 ft | `flameout` 240 s after lift-off |
-| 2.7 At night | an overhead pattern to a touch-and-go and a closed pattern to a full stop, with the goggles (the F-16s) or the helmet's night camera (the F-35I) | none |
+| 2.7 At night | an overhead pattern to a touch-and-go and a closed pattern to a full stop, with the goggles (the F-16s), the helmet's night camera (the F-35I) or the cockpit lighting alone (the F-15I) | none |
 | 2.8 Check ride 2 | the start-up, the level turns, the overhead pattern to a touch-and-go, a go-around, a full stop; the tower's four calls and the cards from the start to the shutdown | the check ride's emergency (§13.4) |
 
 The instructor asks for the tower's pattern calls (§8) and waits for them (`called:`, §17.2): in lesson 2.2's own
@@ -1416,7 +1428,12 @@ go-around, slow flight and the AoA limiter, the turn at the corner speed, the ta
 `flameout_pattern`), each with its points and what to hold there. The files draw the left-hand circuit; on a right-hand runway end the
 briefing and the notebook draw the top view of a diagram with a runway mirrored across the runway's line
 (`menu/diagram.gd` `right`). The flameout pattern's heights are the F-16
-flight manual's (section III, pp. 3-99, 3-105); the F-35I flies the same (inferred: its figures are not public).
+flight manual's (section III, pp. 3-99, 3-105); the F-35I and the F-15I fly the same (inferred: their figures are
+not public). The F-15I's final is flown at its on-speed AOA, 20 to 22 units (TO 1F-15E-1, "Landing technique"), so
+its own copies of the overhead, straight-in and go-around diagrams say "21 units" for the F-16s' 13°; its abort
+diagram ends with the throttles OFF and FIRE EXT DISCH (`abort_f15`) and its corner turn at 8 G (`corner_turn_f15`).
+Its engine fire and flameout lessons fly the sim's one engine (§15): the throttles to IDLE for a fire, the windmill
+relight for the air start (§7.2).
 
 Decided on Approvals A143 (the user, 28 and 29 November 2026):
 

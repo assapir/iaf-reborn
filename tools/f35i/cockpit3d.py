@@ -665,19 +665,21 @@ def put_rotary(node, m, mats, prop, labels, deg=45.0, modelled=0.0, r=0.0065, h=
         for i, t in enumerate(labels):
             a = math.radians((i - (n - 1) / 2) * deg)
             lx, ly = label_at[i] if label_at else (math.sin(a) * rr, math.cos(a) * rr)
-            lab(m, t, lx, ly, mats, size=size)
+            if t:  # (a blank: the panel's own legend)
+                lab(m, t, lx, ly, mats, size=size)
     reg(node, parts, m @ Vector((0, 0, 0)),
         [{"centre": [0, 0, 0], "axis": gltf(m.to_3x3() @ Vector((0, 0, 1))), **anim}], c)
 
 
 def put_push(node, m, mats, prop, w=0.010, mat=None, round_=False, guard=None, travel=PUSH_M, pull=False, h=0.005,
-             parts=None):
+             parts=None, bezel=True):
     """A push button (square, or `round_`) in its bezel pressed `travel` while held; `pull`: a handle pulled out;
-    `parts`: objects already built (the handle's) in place of the button."""
+    `parts`: objects already built (the handle's) in place of the button; `bezel` False: none (the panel draws it)."""
     p = "c_" + node
     if parts is None:
         def build():
-            kit.box(p + "_bezel", (0, 0, 0.002), (w + 0.005, w + 0.005, 0.004), mats.bezel, bevel=0.001)
+            if bezel:
+                kit.box(p + "_bezel", (0, 0, 0.002), (w + 0.005, w + 0.005, 0.004), mats.bezel, bevel=0.001)
             if round_:
                 kit.cyl(p, (0, 0, 0.004 + h / 2), w / 2, h, mat or mats.hat, rot=(0, 0, 0), verts=20)
             else:
@@ -1799,4 +1801,6 @@ def main():
     json.dump(c, open(path, "w"), indent=1)
 
 
-main()
+# Run as the script (blender --python); imported (tools/f15i/cockpit3d.py borrows its builders) it builds nothing.
+if __name__ == "__main__":
+    main()

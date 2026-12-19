@@ -201,14 +201,20 @@ impl Call {
     }
 }
 
-/// Every lesson's calls: (lesson key, its calls), the lessons with content.
+/// Every lesson's calls: (lesson key, its calls), the lessons with content; each call's jets those the lesson has a
+/// mission for.
 pub fn all() -> Result<Vec<(String, Vec<Call>)>> {
     let c = course::course();
     let mut out = vec![];
     for (pi, p) in c.phases.iter().enumerate() {
         for (li, l) in p.lessons.iter().enumerate() {
-            let calls =
+            let mut calls =
                 l.content["calls"].as_array().into_iter().flatten().map(Call::of).collect::<Result<Vec<_>>>()?;
+            // Said only in the jets that fly the lesson (a jet's course is built phase by phase: the F-15I's phases 1
+            // and 2), so the voices step makes no clip of a lesson a jet has no mission for.
+            for call in &mut calls {
+                call.jets.retain(|j| l.missions.contains_key(j));
+            }
             if !calls.is_empty() {
                 out.push((c.key(pi, li), calls));
             }

@@ -304,6 +304,87 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 	return [node, eye - Vector3(0, F16_3D_SEAT_DOWN if whole else 0.0, 0)]
 
 
+## Ours (the descriptor's `cockpit_cut`, the Ra'am's): this jet's exterior as seen from its own cockpit, cut from the
+## model itself in the model's frame: the parts named in `drop` (the front crew, the canopy, the gear), hidden helpers
+## and the canopy glass left out, and the front cockpit's box round the eye cleared for the 3D cockpit (triangles whose
+## centre lies within `half` m either side of the centre line, higher than `below` m under the eye, from `ahead` m
+## ahead of it to `aft` m behind). The wings, intakes, rear cockpit and tails stay, static in the parts' rest pose.
+## Null without the record.
+func cockpit_cut() -> Node3D:
+	var cut: Dictionary = desc.get("cockpit_cut", {})
+	var e: Array = desc.get("eye", [])
+	if cut.is_empty() or e.size() < 3:
+		return null
+	var eye := Vector3(e[0], e[1], e[2])
+	var lo := Vector3(-float(cut.half), -float(cut.below), -float(cut.ahead))
+	var hi := Vector3(float(cut.half), INF, float(cut.aft))
+	var drop: Array = cut.get("drop", [])
+	var out := Node3D.new()
+	out.name = "cockpit_cut"
+	# The root frame is a mesh too (the airframe). Not the effects on it: the navigation lights (drawn on the
+	# cockpit-view model on their own, attach_nav_lights), the afterburner flames and their heat haze.
+	var meshes := root_frame.find_children("*", "MeshInstance3D", true, false)
+	if root_frame is MeshInstance3D:
+		meshes.push_front(root_frame)
+	var effects: Array = flames + flames.map(func(f): return f.haze)
+	for mi: MeshInstance3D in meshes.filter(
+		func(x): return not str(x.name) in ["NavLights", "Strobe"] and not effects.has(x)
+	):
+		# The mesh's frame in the scene's (the descriptor's points' frame), each part at its rest (the speed brake shut,
+		# the surfaces level); a dropped part or a hidden helper goes.
+		var xf := _rest(mi)
+		var gone := mi.mesh == null or str(mi.name) in drop or (not mi.visible and not parts.has(str(mi.name)))
+		var n := mi.get_parent()
+		while n != scene and n != null and not gone:
+			gone = str(n.name) in drop or (not (n as Node3D).visible and not parts.has(str(n.name)))
+			xf = _rest(n) * xf
+			n = n.get_parent()
+		if gone:
+			continue
+		var mesh := ArrayMesh.new()
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(s)
+			if mat != null and mat.resource_name == "canopy_glass":
+				continue
+			var a := Gltf.surface_arrays(mi.mesh, s)
+			# The cut in Rust (IafModelPose.cut_surface): the vertices moved, the box's triangles left out, normals and
+			# tangents turned.
+			var r: Array = ClassDB.class_call_static(
+				"IafModelPose",
+				"cut_surface",
+				xf,
+				a[Mesh.ARRAY_VERTEX],
+				a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(),
+				a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array(),
+				a[Mesh.ARRAY_TANGENT] if a[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array(),
+				PackedVector3Array([eye, lo, hi])
+			)
+			if (r[1] as PackedInt32Array).is_empty():
+				continue
+			a[Mesh.ARRAY_VERTEX] = r[0]
+			a[Mesh.ARRAY_INDEX] = r[1]
+			if a[Mesh.ARRAY_NORMAL] != null:
+				a[Mesh.ARRAY_NORMAL] = r[2]
+			if a[Mesh.ARRAY_TANGENT] != null:
+				a[Mesh.ARRAY_TANGENT] = r[3]
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+		if mesh.get_surface_count() > 0:
+			var copy := MeshInstance3D.new()
+			copy.name = mi.name
+			copy.mesh = mesh
+			out.add_child(copy)
+	return out
+
+
+## Node `n`'s transform, a part's at its rest pose (setup's record), the root frame's off its oleos (_apply_sit).
+func _rest(n: Node3D) -> Transform3D:
+	if n == root_frame and _sit_angle != 0.0:
+		return _sit_base
+	var p: Dictionary = parts.get(str(n.name), {})
+	return Transform3D(p.basis, p.origin) if not p.is_empty() and p.node == n else n.transform
+
+
 static func load_descriptor(plane: String) -> Dictionary:
 	return Settings.load_json(plane_file(plane, "aircraft.json"))
 

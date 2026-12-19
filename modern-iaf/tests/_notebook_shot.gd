@@ -37,6 +37,8 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	await fly(tv, 2.0)
 	var kb: Node = tv.addon.kneeboard
+	if not kb.raised:  # a free flight (NB_MISSION=hatzerim_free, the Ra'am) starts with the board stowed
+		kb.set_raised(true)
 	if kb._help != null:  # the first start-up's help line only in its own picture
 		kb._help.queue_free()
 		kb._help = null

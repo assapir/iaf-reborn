@@ -634,8 +634,10 @@ class OldKneeboard:
 			"engine":
 				if flight.plane == "f35i":
 					return ""  # the IPP cranks and lights it by itself: no 20 % to wait for
-				if "starter" in flight.done and float(flight.host.flight_state().get("rpm", 0.0)) < 0.2:
-					return s("nb_hint_rpm") % int(float(flight.host.flight_state().get("rpm", 0.0)) * 100.0)
+				var st: Dictionary = flight.host.flight_state()
+				var lo := float(st.get("lightoff_rpm", 0.2))
+				if "starter" in flight.done and float(st.get("rpm", 0.0)) < lo:
+					return s("nb_hint_rpm") % [int(float(st.get("rpm", 0.0)) * 100.0), roundi(lo * 100.0)]
 				if "starter" in flight.done and float(flight.host.throttle) > flight.THROTTLE_OFF:
 					return s("nb_hint_throttle_off")
 			"avionics":

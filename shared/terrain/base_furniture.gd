@@ -749,10 +749,9 @@ static func _fence(line: PackedVector3Array) -> MeshInstance3D:
 ## folder (the F-35I's); a res:// path or one under assets/converted.
 static func jet_model(kind: String) -> String:
 	var own := String(Settings.airframe_def(kind).get("plane", ""))  # the definition's own plane folder (plane_for)
-	var am: GDScript = load("res://shared/aircraft/aircraft_model.gd")
-	var own_desc: Dictionary = am.load_descriptor(own) if own != "" else {}
-	if not own_desc.is_empty():  # made by setup (skipped offline: the definition's model then, as before)
-		return am.plane_file(own, String(own_desc.get("model", own + ".glb")))
+	if own != "":
+		var am: GDScript = load("res://shared/aircraft/aircraft_model.gd")
+		return am.plane_file(own, String(am.load_descriptor(own).get("model", own + ".glb")))
 	var def := Settings.load_json(PLANES % kind + "airframe.json")
 	var f := String(def.get("model", Gltf.DETAILED.get(String(def.get("original_model", "")), "")))
 	if f == "":

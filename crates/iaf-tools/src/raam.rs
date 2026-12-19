@@ -29,6 +29,22 @@ use crate::progress::Progress;
 use crate::raam_paint;
 use crate::raster::{self, Camera, Px};
 
+macro_rules! cockpit_url {
+    ($p:literal) => {
+        concat!(
+            "https://raw.githubusercontent.com/Zaretto/fg-aircraft/",
+            "062cb58a87e1bb97367bfa3b169778ce26aacc76",
+            "/aircraft/F-15/Models/Cockpit/",
+            $p
+        )
+    };
+}
+macro_rules! cockpit_file {
+    ($f:literal, $sha:literal, $n:literal) => {
+        crate::thirdparty::Download { file: $f, url: cockpit_url!($f), sha256: $sha, bytes: $n }
+    };
+}
+
 /// Where the Ra'am is made, under `assets/`: the plane folder Modern IAF reads (`own/planes`, sim_settings.gd).
 pub const DIR: &str = "converted/own/planes/f15i";
 /// Our parts and points (tools/f15i/raam.py).
@@ -61,7 +77,7 @@ const AXES: &[(&str, V)] = &[
 const EYE_AC: V = [-5.0, 1.40, 0.0];
 
 /// The front cockpit's pieces (f15.rs COCKPIT) go into their own part `cockpit`, which the cockpit view's cut leaves
-/// out: the 3D cockpit draws them.
+/// out: the 3D cockpit draws them (tools/f15i/cockpit3d.py).
 const FRONT_COCKPIT: &str = "cockpit";
 /// Our HUD on FlightGear's glare shield (tools/f15i/raam.py `hud`, tools/f15i/hud.py: the combiner's frame, posts and glass), in
 /// parts.glb about the eye; it joins [`FRONT_COCKPIT`], so the cockpit view shows the 3D cockpit's own.
@@ -94,13 +110,41 @@ pub struct Stats {
     pub scale: f32,
     /// The share of the atlas's texels two triangles fall on.
     pub shared: f32,
+    /// The fit: a point of FlightGear's (our frame, before the fit) is at `p · scale + shift`.
+    pub shift: V,
+    /// The canopy's frame (no glass) as made, and its hinge: the 3D cockpit's canopy ([`cockpit`]).
+    pub(crate) canopy: Vec<Tri>,
+    pub(crate) hinge: V,
 }
 
+/// The FlightGear F-15's full cockpit (Zaretto's `Models/Cockpit/all-interior.ac`, the same repository and commit as
+/// [`f15::SOURCE`], GPL-2.0-only), into `assets/source/f15/` by file name: the Ra'am's 3D cockpit's tub, consoles,
+/// seat and canopy frame (docs/f15i.md §4.1), made at setup by [`cockpit`].
+pub const COCKPIT_SOURCE: &[crate::thirdparty::Download] = &[
+    cockpit_file!("all-interior.ac", "a93df346f53466656eb0c8c5ef3f42aedb4dede5986231ced8930b69593ebbbc", 13_471_614),
+    cockpit_file!("all-interior-0.jpg", "bd6293df9b7b95afe6f2e24696a1eb497f7b7e9087d64bd7aa56f70d39a29281", 1_601_642),
+    cockpit_file!("tranbg.png", "cd423e7088f6fd1dab6be54c6019dc411d392ea4c010e7a8dce553a3f88eecc6", 170),
+    crate::thirdparty::Download {
+        file: "numbers.png",
+        url: cockpit_url!("Instruments/numbers.png"),
+        sha256: "4eb955cea0300cbbfc38f3a4708976fa0fef666c2c64e8bbd35056f24071b234",
+        bytes: 13_697,
+    },
+];
+
+/// The FlightGear cockpit made at setup, in [`DIR`]: every object of all-interior.ac its own node, in the Ra'am's
+/// glTF frame (the exterior's fit).
+pub const COCKPIT_FG: &str = "cockpit_fg.glb";
+
 /// Setup's step (Modern IAF's `sim-models`, and reborn's `models` for the Arming art): the sources into
-/// `<assets>/source/f15` (kept), then the Ra'am into `<assets>/`[`DIR`].
-pub fn setup(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+/// `<assets>/source/f15` (kept), then the Ra'am into `<assets>/`[`DIR`]; with `cockpit` (Modern IAF's) also the
+/// FlightGear cockpit ([`COCKPIT_SOURCE`], [`COCKPIT_FG`]).
+pub fn setup(assets: &Path, cockpit: bool, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let src = assets.join("source/f15");
     crate::thirdparty::fetch_files(f15::SOURCE, &src, pr, cancel)?;
+    if cockpit {
+        crate::thirdparty::fetch_files(COCKPIT_SOURCE, &src, pr, cancel)?;
+    }
     pr.log("making the F-15I Ra'am: the FlightGear F-15 in 69 Squadron's paint, with the F-15E gear and the pods");
     let st = build(&src, &assets.join(DIR))?;
     pr.log(&format!(
@@ -111,7 +155,72 @@ pub fn setup(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()
         st.shared * 100.0,
         st.scale
     ));
+    if cockpit {
+        let (tris, bytes) = self::cockpit(&src, &assets.join(DIR), &st)?;
+        pr.log(&format!("{DIR}/{COCKPIT_FG}: {tris} triangles, {:.1} MB", bytes as f64 / 1e6));
+    }
     Ok(())
+}
+
+/// all-interior.ac's textures -> ours (its SGI .rgb drums, the F-15C panel's digits on parts the shell drops, are not
+/// fetched: a dark grey, pieces()).
+const COCKPIT_TEXTURES: &[(&str, &str)] = &[
+    ("all-interior-0.jpg", "all-interior-0.jpg"),
+    ("Instruments/numbers.png", "numbers.png"),
+    ("tranbg.png", "tranbg.png"),
+];
+
+/// all-interior.ac's objects the 3D cockpit does not draw: the F-15C's panel, glareshields, instruments and consoles
+/// (`mm_*`, `Consoles`), whose places tools/f15i/cockpit3d.py's FO-3 panel and consoles take.
+const COCKPIT_DROP: &[&str] =
+    &["main-instrument-panel", "GlareShield", "HudGlareShield", "HSI-bkg", "avionics-bay", "convexhull", "Consoles"];
+/// The canopy frame's inside, seen from the seat: near-black, as the photo from the seat shows the arch.
+const CANOPY_INSIDE: Mat = Mat { texture: "", rgba: [30, 31, 33, 255], two_sided: true };
+/// The windscreen's aft arch: the canopy frame's triangles ahead of this z (m; the arch is 4 cm deep at -5.97..-5.93,
+/// the canopy's next frame at -4.39). It stays when the canopy opens (the photo from the sill shows it, canopy up).
+const BOW_Z: f32 = -5.5;
+
+/// The FlightGear cockpit ([`COCKPIT_SOURCE`]) into `<dir>/`[`COCKPIT_FG`], fitted as the exterior is
+/// (`p · s + shift`): the shell the 3D cockpit (tools/f15i/cockpit3d.py) sits in, as two nodes: `shell` (the tub,
+/// walls, seat and pedals, with the windscreen's arch) and `canopy_frame` (the canopy's frame, about its hinge, which
+/// the flight turns as the jet's canopy: sim_flight.gd `_canopy`). Returns its triangles and bytes.
+pub fn cockpit(src: &Path, dir: &Path, st: &Stats) -> Result<(usize, usize)> {
+    let b = std::fs::read(src.join("all-interior.ac")).context("reading all-interior.ac")?;
+    let m = iaf_formats::ac3d::parse(&String::from_utf8_lossy(&b)).context("all-interior.ac")?;
+    let place = |v: V| add(scale(f15::ac(v), st.scale), st.shift);
+    let mut shell: Vec<Tri> = f15::pieces(&m, place, COCKPIT_TEXTURES)
+        .into_iter()
+        .filter(|p| !p.is(COCKPIT_DROP) && !p.top.starts_with("mm_"))
+        .flat_map(|p| p.tris)
+        .collect();
+    ensure!(!shell.is_empty(), "all-interior.ac: no surfaces");
+    let inside = |t: &Tri| (CANOPY_INSIDE, t.1, t.2, t.3);
+    let (bow, canopy): (Vec<&Tri>, Vec<&Tri>) = st.canopy.iter().partition(|t| t.1.iter().all(|v| v[2] < BOW_Z));
+    ensure!(!bow.is_empty() && !canopy.is_empty(), "the canopy: no windscreen arch or no frame");
+    shell.extend(bow.into_iter().map(inside));
+    let nodes = vec![
+        Node { name: "shell".into(), at: centre(&shell), tris: shell },
+        Node { name: "canopy_frame".into(), at: st.hinge, tris: canopy.into_iter().map(inside).collect() },
+    ];
+    let tris = nodes.iter().map(|n| n.tris.len()).sum();
+    let images: Vec<(&'static str, Vec<u8>, &'static str)> = vec![
+        ("all-interior-0.jpg", std::fs::read(src.join("all-interior-0.jpg"))?, "image/jpeg"),
+        ("numbers.png", std::fs::read(src.join("numbers.png"))?, "image/png"),
+        ("tranbg.png", std::fs::read(src.join("tranbg.png"))?, "image/png"),
+    ];
+    let body = Node { name: "f15i_cockpit".into(), at: [0.0; 3], tris: Vec::new() };
+    let glb = f15::write_glb(
+        body,
+        [0.0; 3],
+        nodes,
+        Vec::new(),
+        &images,
+        "FlightGear F-15 cockpit (all-interior) and canopy: Richard Harrison (Zaretto) and contributors (GPL-2.0-only)",
+        true,
+    )?;
+    std::fs::create_dir_all(dir)?;
+    write(&dir.join(COCKPIT_FG), &glb)?;
+    Ok((tris, glb.len()))
 }
 
 /// One node of a glb of ours: name, translation, triangles in the root's frame.
@@ -311,6 +420,13 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
     pictures(&body, &nodes, &helpers, &decoded, dir)?;
 
     let canopy_hinge = canopy_hinge(&nodes)?;
+    let canopy: Vec<Tri> = nodes
+        .iter()
+        .filter(|n| n.name == "canopy")
+        .flat_map(|n| &n.tris)
+        .filter(|t| t.0 != f15::GLASS)
+        .cloned()
+        .collect();
     let glb = f15::write_glb(
         body,
         [0.0; 3],
@@ -324,7 +440,16 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
     write(&dir.join("f15i.glb"), &glb)?;
     write(&dir.join("aircraft.json"), serde_json::to_string_pretty(&desc)?.as_bytes())?;
     write(&dir.join("f15i.tail.json"), TAIL.as_bytes())?;
-    Ok(Stats { triangles, bytes: glb.len(), texel_mm: texel * 1000.0, scale: s, shared })
+    Ok(Stats {
+        triangles,
+        bytes: glb.len(),
+        texel_mm: texel * 1000.0,
+        scale: s,
+        shared,
+        shift,
+        canopy,
+        hinge: canopy_hinge,
+    })
 }
 
 fn write(path: &Path, bytes: &[u8]) -> Result<()> {
@@ -1038,6 +1163,20 @@ mod tests {
             ["f15i.glb", "f15i.tail.json", "arm_front.png", "arm_front.json", "front.png", "front.json", "hangar.png"]
         {
             assert!(dir.join(f).is_file(), "{f}");
+        }
+        // The 3D cockpit's shell (Modern IAF's sim-models): the kept parts with the windscreen's arch, the canopy on
+        // its hinge.
+        if COCKPIT_SOURCE.iter().all(|d| crate::thirdparty::file_done(&src, d)) {
+            cockpit(&src, &dir, &st).unwrap();
+            let made = read_glb(&std::fs::read(dir.join(COCKPIT_FG)).unwrap()).unwrap();
+            assert_eq!(
+                made.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(),
+                ["f15i_cockpit", "shell", "canopy_frame"]
+            );
+            assert!(made[2].at == st.hinge && made[2].tris.iter().all(|t| t.1.iter().any(|v| v[2] >= BOW_Z)));
+            let arch = made[1].tris.iter().flat_map(|t| t.1).filter(|v| v[2] < BOW_Z && v[0].abs() < 0.05);
+            let top = arch.map(|v| v[1]).fold(0.0f32, f32::max);
+            assert!((1.3..1.4).contains(&top), "the windscreen's arch's top {top}");
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -1,0 +1,155 @@
+# Dev helper (not run by tools/test.sh): the F-15I's 3D cockpit (docs/f15i.md §4.1) in a real render, parked cold at
+# Hatzerim (the free flight's start, the player's jet made the Ra'am, unit number 5), then powered by the Start engine
+# command: SHOT_OUT/f15i_<view>[_night].png. Views ([name, head yaw, head pitch, view across] deg; the
+# head's pitch over the 3D cockpit's own 12° look-down, the view across 0 the wide view):
+#   - "photo": the camera of the F-15E photo from the seat (Commons "F-15e cockpit.jpg"), solved on the panel and the
+#     windscreen arch: 2.9 cm behind the eye, 1.25 cm left, 0.9 cm up (PHOTO_LEAN, the cockpit-view model's half size),
+#     83.3° across 16:9 (53.1° high), 16.4° down, 2.0° left (docs/f15i.md §4.1);
+#   - "cold": the same, the jet cold (before the start: the displays dark);
+#   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
+#   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
+# SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
+# SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
+# SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
+# FlightGear shell).
+#   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
+#     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_f15i_cockpit_shot.gd [-- --hour 22]
+extends "res://tests/test_mvp.gd"
+
+const VIEWS := [
+	["photo", -1.98, -4.41, 83.3],
+	["ahead", 0.0, 0.0, 0.0],
+	["up", 0.0, 10.0, 0.0],
+	["down", 0.0, -30.0, 0.0],
+	["console_l", -50.0, -45.0, 0.0],
+	["console_r", 50.0, -45.0, 0.0],
+	["throttles", -30.0, -50.0, 60.0],
+	["stick", 0.0, -55.0, 70.0],
+	["wall_r", 85.0, -30.0, 0.0],
+	["intake_l", -100.0, -30.0, 0.0],
+	["wing_l", -142.0, -4.0, 60.0],
+	["wing_r", 142.0, -4.0, 60.0],
+]
+const MISSION := "hatzerim_free"
+const RAAM := 5  # the unit record f15i's number (modern-iaf/data/db/units/f15i.json)
+
+
+func run() -> void:
+	if DisplayServer.get_name() == "headless":
+		check(false, "needs a window")
+		return
+	await require_data()
+	fly_gd = load("res://flight/fly.gd")
+	out = OS.get_temp_dir().path_join("modern-iaf-f15i-%d" % OS.get_process_id())
+	settings().show_info = false
+	var dir := OS.get_environment("SHOT_OUT")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var night := "_night" if "--hour" in OS.get_cmdline_user_args() else ""
+	var only := OS.get_environment("SHOT_ONLY").split(",", false)
+	var s := settings()
+	var m: Dictionary = s.load_json(s.assets_dir().path_join(MISSIONS).path_join(MISSION + ".json"))
+	for e in m.entities.items:
+		if String(e.get("0x2bc", "")) == "Player1":
+			e["0x2c6"] = RAAM
+	fly_gd.set_jet(m)
+	s.mission_files_override = [{"name": MISSION, "data": m}]
+	var tv: Node = await start_mission(int(m.sim.menu_id))
+	s.mission_files_override = []
+	tv.addon.out_dir = out
+	Engine.time_scale = 1.0
+	await fly(tv, 1.0)
+	var c3d = tv.cockpit_3d
+	check(c3d != null and c3d.find_child("JFS_HANDLE", true, false) != null, "the F-15I's 3D cockpit")
+	if c3d == null:
+		return
+	for name in OS.get_environment("SHOT_HIDE").split(",", false):  # knock-outs, as _cockpit_sharp_shot.gd's
+		for nd: Node in tv.find_children(name, "Node3D", true, false):
+			nd.visible = false
+			print("hidden ", nd.get_path())
+	if only.is_empty() or "cold" in only:
+		await _shot(tv, ["cold", -1.98, -4.41, 83.3], dir, night)
+	tv._press([200, 0, 0])  # Start engine: the whole start, the displays powered
+	Engine.time_scale = 8.0
+	await fly(tv, 90.0)
+	Engine.time_scale = 1.0
+	await fly(tv, 1.0)
+	check(tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
+	for v in VIEWS:
+		if only.is_empty() or v[0] in only:
+			await _shot(tv, v, dir, night)
+	if OS.get_environment("SHOT_PROBE") != "":
+		await _probe(tv, dir)
+	await _gens(tv)
+
+
+## SHOT_PROBE=1: the main panel's light, printed, and the photo view again with each term knocked out (its emitted day
+## fill, the ambient light, the sun): photo_no_fill, photo_no_ambient, photo_no_sun.
+func _probe(tv: Node, dir: String) -> void:
+	var c3d = tv.cockpit_3d
+	var sun: DirectionalLight3D = c3d._sun
+	print("PROBE sun ", sun.light_color, " x ", sun.light_energy)
+	var env: Environment = tv.cockpit_origin.viewport.world_3d.environment
+	print(
+		"PROBE ambient ",
+		env.ambient_light_source,
+		" ",
+		env.ambient_light_color,
+		" x ",
+		env.ambient_light_energy,
+		" sky ",
+		env.ambient_light_sky_contribution,
+		" tonemap ",
+		env.tonemap_mode
+	)
+	var face: BaseMaterial3D = null
+	for m in c3d._night_mats:
+		if m.resource_name == "f15e_panel_face":
+			face = m
+	print("PROBE face albedo ", face.albedo_color, " emission ", face.emission, " op ", face.emission_operator)
+	var e := face.emission
+	face.emission = Color.BLACK
+	await _shot(tv, ["photo_no_fill", -1.98, -4.41, 83.3], dir, "")
+	face.emission = e
+	var amb := env.ambient_light_energy
+	env.ambient_light_energy = 0.0
+	await _shot(tv, ["photo_no_ambient", -1.98, -4.41, 83.3], dir, "")
+	env.ambient_light_energy = amb
+	var se := sun.light_energy
+	sun.visible = false
+	await _shot(tv, ["photo_no_sun", -1.98, -4.41, 83.3], dir, "")
+	sun.visible = true
+	sun.light_energy = se
+
+
+## The two generator switches are one main power: one OFF keeps it, both OFF cut it, one back ON restores it.
+func _gens(tv: Node) -> void:
+	var cl = tv.cockpit_3d.clickable
+	var rec := {}
+	for e in cl._controls:
+		rec[String(e[0].name)] = e[1]
+	cl.put(rec.GEN_L, 0.0)
+	await fly(tv, 0.5)
+	check(tv.flight.start_on("main_power"), "GEN L off, GEN R on: main power kept")
+	cl.put(rec.GEN_R, 0.0)
+	await fly(tv, 0.5)
+	check(not tv.flight.start_on("main_power"), "both generators off: main power off")
+	cl.put(rec.GEN_L, 1.0)
+	await fly(tv, 0.5)
+	check(tv.flight.start_on("main_power"), "GEN L back on: main power on")
+
+
+## The photo's camera off the eye (tools/f15i/panel r_p1.json: glTF x -0.0125, y +0.009, z +0.029 m), in the
+## cockpit-view model's frame (half size): at the eye, the HUD's frame, 0.5 m ahead, drew 30 px (of 950) high in P1's
+## frame.
+const PHOTO_LEAN := Vector3(-0.0125, 0.009, 0.029) * 0.5
+
+
+func _shot(tv: Node, v: Array, dir: String, night: String) -> void:
+	tv.views.lean_to = PHOTO_LEAN if String(v[0]).begins_with("photo") or v[0] == "cold" else null
+	var cp = tv.cockpit
+	cp.focal_3d = cp.get_viewport_rect().size.x / 2.0 / tan(deg_to_rad(v[3]) / 2.0) if v[3] > 0.0 else 0.0
+	tv.views.snap = Vector2(deg_to_rad(v[1]), deg_to_rad(v[2]))
+	await fly(tv, 0.6)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dir.path_join("f15i_%s%s.png" % [v[0], night]))
+	print("SHOT ", v[0], night, " canopy ", tv.aircraft.canopy_open)

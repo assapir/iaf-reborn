@@ -135,9 +135,11 @@ const SIM: &[&str] = &[
     "modern-iaf/data/missions/f16d_ground_check.json",
     "modern-iaf/data/missions/f16i_ground_check.json",
     "modern-iaf/data/missions/f35i_ground_check.json",
+    "modern-iaf/data/missions/f15i_ground_check.json",
     "modern-iaf/data/missions/f16d_pattern_check.json",
     "modern-iaf/data/missions/f16i_pattern_check.json",
     "modern-iaf/data/missions/f35i_pattern_check.json",
+    "modern-iaf/data/missions/f15i_pattern_check.json",
     "modern-iaf/data/missions/f16d_navigation_check.json",
     "modern-iaf/data/missions/f16i_navigation_check.json",
     "modern-iaf/data/missions/f35i_navigation_check.json",
@@ -517,8 +519,9 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
             vec![data.join("airbases"), data.join("parking.json"), data.join("circuits.json"), data.join("furniture")],
         ),
         "sim-fm" => (a.join(iaf_tools::sim_fm0::MD_DIR).join("bd.ibx"), vec![]),
-        // Its inputs are code and the data built into it (STEP_SOURCES).
-        "sim-models" => (a.join(iaf_tools::raam::DIR).join("f15i.glb"), vec![]),
+        // Its inputs are code and the data built into it (STEP_SOURCES). Its output: the 3D cockpit's shell, written
+        // last (reborn's `models` writes the Ra'am's f15i.glb too, without it).
+        "sim-models" => (a.join(iaf_tools::raam::DIR).join(iaf_tools::raam::COCKPIT_FG), vec![]),
         "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![data.join("airbases")]),
         // The ambientCG materials and the trees' foliage, composed last (`steps::textures_into`).
         "sim-textures" => (a.join("thirdparty/ambientcg/trees/foliage.json"), vec![]),

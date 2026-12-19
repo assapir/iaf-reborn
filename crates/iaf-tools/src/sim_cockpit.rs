@@ -375,7 +375,7 @@ mod tests {
         std::fs::write(f16i.join("stale.png"), b"x").unwrap();
         std::fs::create_dir_all(f16i.join("stale/inner")).unwrap();
         let n = cockpits(&data(), &root, &Stdout, &AtomicBool::new(false)).unwrap();
-        assert_eq!(n, 3, "the jets, not the shared folder");
+        assert_eq!(n, 4, "the jets (the Sufa, the Barak, the F-35I, the Ra'am), not the shared folder");
         assert!(!f16i.join("stale.png").exists() && !f16i.join("stale").exists());
         let (israel, neighbour, area_c, pa, sea) = (
             json!([200, 199, 199]),

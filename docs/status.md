@@ -152,7 +152,9 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   6-DoF (Physics), its own lift, a drag table by Mach and lift, thrust tables by Mach and height and fuel consumption
   fit together to the F-15E manual's stall, approach and performance charts (all within their tolerance but 12 cruise
   table cells that conflict), a store's drag by Mach on every modern jet, its flaps on their switch, tail strike and
-  brake energy (../modern-iaf/docs/flight-model.md §9.18, §9.24, 2026-12-14, tables 2026-12-16). Open (searched
+  brake energy (../modern-iaf/docs/flight-model.md §9.18, §9.24, 2026-12-14, tables 2026-12-16); its 3D front
+  cockpit, with its own wings, intakes and tails seen from the seat (f15i.md §4.1); the Scramble's runway start rolls
+  straight once the parking brake is off, as the Sufa (`test_takeoff_track.gd`). Open (searched
   again 2026-11-08, f15i.md §9): the F-15I's own weights and fuel, the roll rate, the -229's thrust lapse, the
   upgraded radar's range, the F-15I's own displays, EW display, IFF and voice warnings, the AIM-9X / GBU-32 / GBU-38 on
   the F-15I, the GBU-28's and GBU-39's stations (inferred), the gun's rounds, the SPICE 1000's F-15I stations and

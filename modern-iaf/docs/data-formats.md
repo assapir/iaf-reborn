@@ -87,8 +87,8 @@ and up by their key ([cockpit.md](cockpit.md) §5.5).
 The three MVP jets: the Sufa (`f16i`, number 1, type 100), the Barak (`f16d`, 2, type 100) and the F-35I (`f35i`,
 3, type 1000). The Sufa and the Barak share the F-16's type code, which the shared code keys the F-16 family on;
 their aircraft definitions tell them apart. The F-15I (`f15i`, 5, type 110) has a record for the plane screen's
-Ra'am card, which is not flyable yet ([front-end.md](front-end.md)). `airframe::id_for(100, …)` picks `f16` or `f16i` by the F-16 switch alone, so the sim's settings set that switch from the player's Objects row's `"airframe"`: `Settings.set_jet(airframe)` in `modern-iaf/sim_settings.gd` (item A1, 2026-11-02). They carry the gun, chaff and flare; the F-35I's pylon stores are its two bay AIM-120s (below). The F-15C (`f15c`, 4,
-type 110) has a record for the Baz's card, which is not flyable yet either. The jets' `model`
+Ra'am card: the Hangar and Scramble fly it, with no course, missions or campaign package yet ([front-end.md](front-end.md)). `airframe::id_for(100, …)` picks `f16` or `f16i` by the F-16 switch alone, so the sim's settings set that switch from the player's Objects row's `"airframe"`: `Settings.set_jet(airframe)` in `modern-iaf/sim_settings.gd` (item A1, 2026-11-02). They carry the gun, chaff and flare; the F-35I's pylon stores are its two bay AIM-120s (below). The F-15C (`f15c`, 4,
+type 110) has a record for the Baz's card, which is not flyable yet. The jets' `model`
 is empty: the player's jet is drawn from its aircraft definition, and the sim's own model index comes later.
 
 **The F-16s' loadout (2026-11-08).** The Sufa and the Barak carry an AIM-9M on each wingtip rail, stations 1 and 9

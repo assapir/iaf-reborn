@@ -76,6 +76,11 @@ func run() -> void:
 	if only == "no_score":  # --only no_score: a run that cannot be scored ends, failed, on sim time
 		await no_score()
 		return
+	# A jet with no MVP start-up and take-off missions (the Ra'am's: its start-up and take-off are the course's lessons,
+	# test_course_lessons.gd --jet f15i) fails here rather than passing on no checks.
+	if jet != "" and not JETS.has(jet):
+		check(false, "--jet %s: no MVP missions (%s)" % [jet, ", ".join(JETS.keys())])
+		return
 	var repeat := int(args[args.find("--repeat") + 1]) if args.has("--repeat") else 1
 	for i in repeat:  # --repeat N: N runs in one process (the headless model loads, gltf.gd `ahead`)
 		for id in JETS:
@@ -556,13 +561,14 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 				for k in 2:
 					await _click_control(tv, "ENG")
 			else:
-				if not f35:
-					var rpm := func() -> bool: return float(tv.flight.state().rpm) >= 0.2
-					check(await _until(tv, rpm, 60.0), "the JFS cranks to 20 %")
+				if not f35:  # the JFS cranks to the jet's idle step (the F-16s' 20 %, the F-15I's 18 %)
+					var lo := float(tv.flight.state().get("lightoff_rpm", 0.2))
+					var rpm := func() -> bool: return float(tv.flight.state().rpm) >= lo - 0.0005
+					check(await _until(tv, rpm, 60.0), "the JFS cranks to %d %%" % roundi(lo * 100.0))
 				tv._command([5, 0, 0])  # Throttle idle: no mouse on the throttle
 				await fly(tv, 0.5)
 		"avionics":
-			if keys:
+			if keys or ctl.is_empty():  # a jet without avionics switches (the F-15I): the avionics key
 				tv._command([213, 0, 0])
 			else:
 				await _avionics_clicks(tv)

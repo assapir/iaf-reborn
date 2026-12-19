@@ -24,9 +24,9 @@ This document is the inventory and the plan only. It changes no code. It holds:
 3. the build order in slices, each ending playable and testable (§6);
 4. the missile performance work and the rows still parked (§7), and the user's decisions of 17 November (§8).
 
-The Ra'am (F-15I) gets no column: Modern IAF does not fly it yet (`modern-iaf/menu/front_end.gd` `SOON`). Its Real
-HUD (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn
-for when it does. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
+The Ra'am (F-15I) gets no column: Modern IAF flies it from the Hangar and Scramble with its flight model and 3D
+cockpit, and none of its avionics are built yet (its displays lit and blank). Its Real HUD
+(`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 
 ## 1. How to read the inventory

@@ -508,7 +508,7 @@
 	"nb_on": "תדר",
 	"nb_answer": "התשובה",
 	"nb_hint_batt": "עכשיו ב־BATT: עוד לחיצה אחת ל־MAIN PWR",
-	"nb_hint_rpm": "סל\"ד %d%%; להמתין ל־20%%, המצערת נשארת ב־OFF",
+	"nb_hint_rpm": "סל\"ד %d%%; להמתין ל־%d%%, המצערת נשארת ב־OFF",
 	"nb_hint_throttle_off": "קודם המצערת ל־OFF, ואז לסרק",
 	"nb_hint_avionics": "עדיין כבויים: %s",
 	"nb_hint_ins_off": "בורר INS: לחיצה אחת ל־STOR HDG",

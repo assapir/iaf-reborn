@@ -1360,6 +1360,8 @@ impl IafFlight {
             }
             d.set("systems", &sys.to_variant());
             d.set("start_phase", ac.start_phase());
+            // The RPM the throttle goes to idle at in the start (0..1): the F-15I's 18 %, the F-16s' 20 %.
+            d.set("lightoff_rpm", ac.lightoff_rpm() / 100.0);
         }
         d.set("vortex", ac.vortex());
         // Which model flies (iaf_flight::fm::Fm): "original" or "6dof".

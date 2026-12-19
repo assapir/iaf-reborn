@@ -1,5 +1,5 @@
 # Phase 1's lessons (modern-iaf/docs/training.md §16), headless, for each jet (the Barak at Ramat David, the Sufa at
-# Ramon, the Adir at Nevatim):
+# Ramon, the Adir at Nevatim, the Ra'am at Hatzerim):
 # - the content resolves: each lesson's briefing (its eight sections, the jet's and the base's names filled in), the
 #   notebook's Lesson tab and the instructor's calls (check ride 1 none), every call's tests known, each `item:` a
 #   card item of the jet, each `called:` a call of the radio menu; its mission compiled and naming the lesson;
@@ -12,7 +12,7 @@
 #     -s ../modern-iaf/tests/test_course_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
 extends "res://tests/test_mvp.gd"
 
-const UNITS := ["f16d", "f16i", "f35i"]
+const UNITS := ["f16d", "f16i", "f35i", "f15i"]
 const GOOD := ["average", "above"]
 
 
@@ -152,12 +152,12 @@ func work_card(tv: Node, what: String) -> void:
 		var it: Dictionary = card.current()
 		if it.is_empty():
 			break
-		if it.id in ["main_power_off", "batt_off"] and "radio_check" in calls and not checked:
+		if it.id in ["main_power_off", "batt_off", "gen_off"] and "radio_check" in calls and not checked:
 			await _radio_check(tv, what)  # lesson 1.1: the radio checked before the power goes off
 			checked = true
 		if it.check.has("throttle_off"):
 			addon.throttle_off()
-		elif it.check.get("set", {}).has("BATT") or it.check.get("set", {}).has("MAIN_PWR"):
+		elif ["BATT", "MAIN_PWR", "GEN_L"].any(func(n): return it.check.get("set", {}).has(n)):  # the power off
 			await _until(
 				tv, func(): return not tv.flight.state().engine_on and float(tv.flight.state().rpm) < 0.01, 120.0
 			)
@@ -170,8 +170,10 @@ func work_card(tv: Node, what: String) -> void:
 		if not ticked or not addon.result.is_empty():
 			break
 	# Lesson 1.1 ends dark: the power off by its switch, as the call says (the F-35I's BATT alone, which also stops
-	# the IPP).
+	# the IPP; the F-15I's generator switches are the card's own item, gen_off).
 	var sw := "BATT" if unit == "f35i" else "MAIN_PWR"
+	if addon.card.record(sw).is_empty():
+		return
 	for k in 4:
 		if tv.cockpit.power == 0 or not addon.result.is_empty():
 			break

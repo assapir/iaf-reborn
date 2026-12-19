@@ -956,31 +956,14 @@ def texels(albedo, tris, uvs):
     return pos, nz
 
 
-def value_noise(p, seed):
-    """Smooth value noise in 3D (lattice spacing 1) at the points p [n, 3]."""
-    table = np.random.default_rng(seed).random(1 << 16).astype(np.float32)
-    i = np.floor(p).astype(np.int64)
-    f = p - i
-    u = f * f * (3 - 2 * f)
-    out = np.zeros(len(p), dtype=np.float32)
-    for dx in (0, 1):
-        for dy in (0, 1):
-            for dz in (0, 1):
-                hsh = ((i[:, 0] + dx) * 73856093) ^ ((i[:, 1] + dy) * 19349663) ^ ((i[:, 2] + dz) * 83492791)
-                wgt = (u[:, 0] if dx else 1 - u[:, 0]) * (u[:, 1] if dy else 1 - u[:, 1])
-                wgt = wgt * (u[:, 2] if dz else 1 - u[:, 2])
-                out += table[hsh & 0xFFFF] * wgt
-    return out
-
-
 def camo_weights(p):
     """Our three-tone pattern at the world points p [n, 3]: the weight of each colour of CAMO [n, 3], soft over
     about 2 cm at a blotch's edge. Fields stretched 1.3 x along the jet, their coordinates warped for ragged
     edges."""
     q = p / BLOTCH_M * np.array([1.0, 1 / 1.3, 1.0], dtype=np.float32)
-    warp = np.stack([value_noise(q * 2.1 + 7.3 * k, CAMO_SEED + 10 + k) for k in range(3)], axis=1) - 0.5
+    warp = np.stack([kit.value_noise(q * 2.1 + 7.3 * k, CAMO_SEED + 10 + k) for k in range(3)], axis=1) - 0.5
     q = q + 0.35 * warp
-    f = np.stack([value_noise(q, CAMO_SEED + k) + 0.45 * value_noise(q * 2.3 + 3.1, CAMO_SEED + 5 + k)
+    f = np.stack([kit.value_noise(q, CAMO_SEED + k) + 0.45 * kit.value_noise(q * 2.3 + 3.1, CAMO_SEED + 5 + k)
                   for k in range(3)], axis=1)
     for _ in range(40):  # about a third each over the airframe's painted surface
         share = np.bincount(f.argmax(axis=1), minlength=3) / len(f)

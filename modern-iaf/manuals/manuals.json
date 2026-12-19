@@ -4,6 +4,7 @@
 "f16i": {"file": "f16i-sufa-flight-manual.pdf", "checklist": "f16", "cockpit": "f16"},
 "f16d": {"file": "f16d-barak-flight-manual.pdf", "checklist": "f16", "cockpit": "f16", "displays": {"f16d": ["hud_ccip_delayed", "hud_gps", "hud_gps_inrng", "hud_gun_lock", "hud_lock", "hud_modes"]}},
 "f35i": {"file": "f35i-adir-flight-manual.pdf", "checklist": "f35i", "cockpit": "f35i"},
+"f15i": {"file": "f15i-raam-flight-manual.pdf", "checklist": "f15i", "cockpit": "f15i"},
 "game": {"file": "game-manual.pdf"},
 "game-he": {"file": "game-manual-he.pdf", "of": "game", "lang": "he"}
 }

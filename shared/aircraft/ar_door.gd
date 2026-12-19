@@ -1,9 +1,9 @@
 ## The air refuelling receptacle's door on a jet's model (ours; modern-iaf/docs/research/air-refuelling.md §5, §6), as
 ## its aircraft definition's `receptacle_door` says: shut, nothing is drawn (the model's own skin); open, a dark opening
-## on the spine at the receptacle and the door's leaf. `slipway` (the F-16's, T.O. 1F-16A-1 p. 1-79): the door turns
-## its aft end down into the fuselage, the leaf the slipway ahead of the receptacle; the models have no cut there, so
-## it is drawn flush on the spine. `up` (the F-35's: its doors open upward, second-hand): one leaf up about its aft
-## edge (inferred). The sizes are inferred.
+## at the receptacle and the door's leaf. `slipway` (the F-16's on the spine, T.O. 1F-16A-1 p. 1-79; the F-15I's in
+## the left wing root, TO 1F-15E-1 p. 1-16): the door turns its aft end down into the fuselage, the leaf the slipway
+## ahead of the receptacle; the models have no cut there, so it is drawn flush on the skin. `up` (the F-35's: its doors
+## open upward, second-hand): one leaf up about its aft edge (inferred). The sizes are inferred.
 extends RefCounted
 
 ## The opening's width and length (m); the slipway leaf's share of its length, from its forward edge; the `up` leaf's

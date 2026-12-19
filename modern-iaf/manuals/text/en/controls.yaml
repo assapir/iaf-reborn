@@ -59,3 +59,19 @@ f35i:
   lamp_master_caution_0: {name: MASTER CAUTION light, where: "front panel, right of the standby display"}
   FCS_RESET: {name: FCS/ENG RESET button, where: "left console, beside the throttle"}
   CANOPY: {name: CANOPY switch, where: "left console, aft"}
+f15i:
+  GEN_L: {name: L GEN switch, where: "engine control panel, right console"}
+  GEN_R: {name: R GEN switch, where: "engine control panel, right console"}
+  JFS: {name: JFS switch, where: "engine control panel, right console"}
+  JFS_HANDLE: {name: JFS handle, where: "main instrument panel, lower right"}
+  ENG_MASTER_L: {name: L MASTER switch, where: "engine control panel, right console, under its guard"}
+  ENG_MASTER_R: {name: R MASTER switch, where: "engine control panel, right console, under its guard"}
+  BRAKE_HOLD: {name: BRAKE HOLD switch, where: "main instrument panel, lower right"}
+  INS: {name: INS knob, where: "sensor control panel, left console"}
+  CANOPY: {name: CANOPY handle, where: "right wall, over the console"}
+  FLAP: {name: FLAP switch, where: "throttle quadrant, left console"}
+  gear_handle: {name: Landing gear handle, where: "main instrument panel, lower left"}
+  MASTER_ARM: {name: MASTER ARM switch, where: "armament panel, main instrument panel"}
+  SLIPWAY: {name: SLIPWAY switch, where: "fuel control panel, left console"}
+  LAND_TAXI: {name: LDG/TAXI light switch, where: "exterior lights panel, left console"}
+  lamp_master_caution_0: {name: MASTER CAUTION light, where: "main instrument panel, over the left MPD"}

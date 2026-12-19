@@ -4,7 +4,8 @@
 # screen's logbook with the course box, and the flight's notebook on its LESSON tab:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
 #     --log-file <log> --path modern-iaf -s ../modern-iaf/tests/_training_lesson_shot.gd
-# Writes <dir>/{brief_top,brief_exec,brief_end,debrief,pilot,lessons_p2,nb_1…}_<lang>.png.
+# Writes <dir>/{brief_top,brief_exec,brief_end,debrief,pilot,lessons_p2,nb_1…}_<lang>.png. SHOT_JET=<unit> takes that
+# jet's lesson 1.3 and notebook (the Sufa, f16i, if unset); the debrief and the Pilot screen are the Sufa's sample only.
 extends "res://../tests/godot/base.gd"
 
 ## The sample recording's line-up call (s): the taxi lesson's flight ends before it.
@@ -20,11 +21,12 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var s := settings()
 	load("res://tests/test_front_end.gd").fixture(s)
+	var jet := OS.get_environment("SHOT_JET") if OS.has_environment("SHOT_JET") else "f16i"
 	for l in [["ground.cockpit", "pass", "2026-11-20"], ["ground.engine", "pass", "2026-11-21"]]:
-		var r := {"lesson": l[0], "grade": l[1], "plane": "f16i", "date": l[2] + "T08:00:00", "pass": true}
+		var r := {"lesson": l[0], "grade": l[1], "plane": jet, "date": l[2] + "T08:00:00", "pass": true}
 		IafPilotLog.log_sortie(s.records_db(), s.pilot(), 0, JSON.stringify(r))
-	var id := _log_debrief(s)
-	s.sim_jet = "f16i"
+	var id := _log_debrief(s) if jet == "f16i" else -1
+	s.sim_jet = jet
 	vp = SubViewport.new()
 	vp.size = Vector2i(1920, 1080)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -45,17 +47,18 @@ func run() -> void:
 		await _shot("brief_exec", lang)
 		scroll.scroll_vertical = 100000
 		await _shot("brief_end", lang)
-		fe.open_debrief(id)
-		await frames(30)
-		await _shot("debrief", lang)
-		fe.show_page("pilot")
-		await _shot("pilot", lang)
-		fe.open_phase(1)  # phase 2: no flights yet, its panel says Coming later
+		if id >= 0:
+			fe.open_debrief(id)
+			await frames(30)
+			await _shot("debrief", lang)
+			fe.show_page("pilot")
+			await _shot("pilot", lang)
+		fe.open_phase(1)  # phase 2
 		await _shot("lessons_p2", lang)
 	vp.queue_free()
 	for lang in ["en", "he"]:
 		s.language = lang
-		var tv := await start_mission(3132)
+		var tv := await start_mission(int(s.load_json("res://data/missions/%s_ground_taxi.json" % jet).menu_id))
 		await fly(tv, 3.0)
 		var nb: Control = tv.addon.kneeboard.board
 		nb.open("lesson")

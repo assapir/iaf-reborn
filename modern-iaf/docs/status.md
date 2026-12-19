@@ -3,20 +3,50 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
-- **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup"; approved
-  2026-12-17;
+- **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup";
   [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
   Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and
   HUD housing, in our 69 Squadron paint (`raam_paint.rs`, a 4096 px atlas of its own, about 6.4 mm a texel, 3 mm on the fins), our F-15E
   gear and pods, its descriptor, tail numbers and the pictures made from it (the Arming art, the front drawing, the
-  Hangar's still); `tools/f15i/raam.py` makes the gear, pods and points. The AI's F-15Is and the parked ones draw it; the
-  Hangar lists the Ra'am greyed, not flyable, until its 3D cockpit is approved.
+  Hangar's still). Our Blender exterior is gone from the game; `tools/f15i/raam.py` makes the gear, pods and points.
   FlightGear's wing is stretched to the real 13.05 m outboard of 2.2 m and its stabilators to 4.30 m; our HUD combiner
-  (`tools/f15i/hud.py`) sits on the glare shield. The roundels are the Sufa's
+  (`tools/f15i/hud.py`, the 3D cockpit's) sits on the glare shield. The roundels are the Sufa's
   (`data/f15-livery/roundel_f16.png`, from FlightGear's F-16 livery, put on by the F-15C's painter), the boom's
   walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
   user on A192). Open: the stencils are blurred at 6.4 mm a texel; the camouflage edges sit a few centimetres off
   where FlightGear's shape differs from ours.
+- **The F-15I Ra'am's training, phases 1 and 2 (2026-12-16, the user, 15 Dec: "if you have time then yes add the
+  appropriate trainings"; [training.md](training.md) §13.1, §16.4, §16.7; [research/f15i.md](research/f15i.md) §10
+  phase 6):** the course's Ra'am at Hatzerim with the instructor in the back seat: the 13 lessons of the ground phase
+  and the pattern phase, their briefings, notebook steps and instructor's calls in English and Hebrew, their missions
+  `f15i_ground_*` and `f15i_pattern_*` (28L), the check rides 1 and 2; the notebook's Ra'am pages (landing, weapons,
+  emergencies); the card's lesson items (the night lighting, the generators OFF); the start at TO 1F-15E-1's 18 % and
+  57 %; the interior lights' CONSOLE, INST and FLOOD knobs dim the cockpit's night light. Open: phases 3 to 8 and
+  Hatzerim's range mission, which need the F-15's displays, radar and weapons (phases 4 and 5).
+- **The F-15I Ra'am's flight manual (2026-12-15, the user: "you goal for tonight: F15I in approval page with exact
+  paiting, available in hanger, no training or missions yet, including cockpit and manuals"; [manuals.md](manuals.md)
+  §2 "The F-15I"):** `f15i-raam-flight-manual.pdf`, chapters 1 to 5 in the order of the F-15E's flight manual, TO
+  1F-15E-1, with chapter 1.2's panels on the Ra'am's 3D cockpit and its checklist card
+  `modern-iaf/data/checklists/f15i.json`. Its "In the sim" boxes carry the flight model's
+  figures, air refuelling included. Open: chapter 6 (no F-15 avionics or weapons built yet).
+- **The F-15I's front cockpit (2026-12-15, the user: "F15I in approval page with exact paiting, available in hanger
+  ... including cockpit and manuals"; [research/f15i.md](research/f15i.md) §10 phase 3; [../../docs/f15i.md](../../docs/f15i.md)
+  §4.1):** the main panel drawn from TO 1F-15E-1's foldout FO-3 at 1:1 (`tools/f15i/panel/`; 2026-12-17, the user:
+  "don't comeback until the pics are 1:1 sitting on you reference pic"), both consoles, HUD and combiner, two MPDs, the
+  MPCD, the UFC, the standby instruments (their dials FlightGear's photo faces, through the shell's texture), stick and throttles,
+  ours in Blender; the tub, walls, seat, pedals,
+  windscreen arch and canopy the FlightGear F-15's, made by setup into the shell the model sits in (`raam.rs`
+  `cockpit`); 109,994 triangles, 8.1 MB (the shell 14,077 triangles, 2.7 MB, made by setup). Frame cost (Ramon,
+  1920 × 1080, the Iris Xe laptop, `_cockpit_sharp_shot.gd`, two interleaved runs each): the main view and the
+  cockpit's own viewport together 22.1 ms of GPU time against the F-16I's 21.8-23.0 ms, the frame 23.5 ms against
+  23.6-24.6 ms; the main view alone is 0.4-1.0 ms longer, the cockpit's viewport 0.7-1.4 ms shorter. The cut exterior
+  seen from the seat is within the runs' noise (1.2 ms). The display formats' own viewports are in neither figure (the
+  F-16I draws its formats, the Ra'am's displays are blank).
+  Every control moves; the start (generators, JFS), canopy, INS, the radar's and pods' power, gear, brake hold, flaps, master arm, jettison, extinguisher, master caution, lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
+  work by click and key (`f15i_status.json`). The MPDs, MPCD, UFC and engine monitor display are lit and blank (no F-15
+  format built yet). Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: each engine started on its own (the
+  6-DoF has one engine), the display formats (phase 4), the pilot's body with a centre stick, the rear seat.
+  The user approved it on 19 December 2026 (Approvals A193).
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am
   flies TP-1538's tables with its own lift factor (the TO's 155 KCAS stall), the final α that flies its 174 kt
@@ -27,7 +57,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   jet (the Sufa, the Barak, the Adir and the Ra'am, §9.18). The F-15's 30° flaps on their switch (up past 250 KCAS),
   its 15° tail strike, brake energy and gear limit. Open: the F-15's own low-α wind-tunnel tables (none public in a
   usable form), the -229's own charts, the full-stick roll rate, the AOA units in degrees (no source found for the last
-  two). The jet is not yet flyable in Modern IAF (no cockpit).
+  two).
 - **The campaign tuned (2026-12-13, the user: "Continue whatever parked"; [campaign-plan.md](campaign-plan.md) §8,
   §15.3, §17 phase 8):** Epic Fury runs to the ceasefire, day 40, and is won or lost there by its goals (or lost
   before it on the home front or the jets); about 400 launchers, hunted two a jet a sortie, about two thirds destroyed
@@ -1534,7 +1564,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   it ([airbases.md](airbases.md) §5). A base names its start shelters in `data/parking.json`. Nevatim's taxi
   is now about 3 km (from 0.3 km). Hatzerim's Sufas since a later change the same day, in S5, S6, S1 and S4 by 28L:
   the sign builder no longer puts a board on a shelter's concrete or an arrow that fits two ways
-  ([airbases.md](airbases.md) §9). Open: Hatzerim's F-15I unit (not yet flyable) stays on its sunshade row, for want
+  ([airbases.md](airbases.md) §9). Open: Hatzerim's F-15I unit (the Ra'am) stays on its sunshade row, for want
   of three more shelters with room for a taxi besides S2 ([airbases.md](airbases.md) §5). A rebuild of the airbases and missions
   steps (nothing to download).
 - **The airbases from the air (2026-11-14, built, awaiting the user's yes on the pictures):** the bases' Sentinel-2
@@ -2031,6 +2061,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has no 3D cockpit and no model of its own,
   so the front end does not offer it and no mission flies it; type 110 flies the F-15I's flight-model row. Tel Nof's
   apron is placed by eye ([airbases.md](airbases.md) §5).
+- **The Ra'am in the Hangar:** the FlightGear F-15 made by setup, with 69 Squadron's
+  paint (docs/f15i.md §7.1), flyable from the Hangar and its Scramble start at Hatzerim, and in phases 1 and 2 of the course; no
+  missions or campaign package yet. Open: the paint's points listed there.
 - **The core sounds' open points** ([sound.md](sound.md) §1.3–§1.8): the cockpit's idle-to-military step, the
   wind's real spectrum, the gun's spin-up, a real canopy's run time, the gear and flaps clips against a real F-16, the
   F-35I's own IPP.

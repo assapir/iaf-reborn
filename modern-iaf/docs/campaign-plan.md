@@ -843,7 +843,7 @@ review page. The day's results (§11.4) is mocked the same way and approved: App
 A row of the list picks the flight (Enter or a click). The player's flight is always Kidon 1 (the user, 20 November
 2026), so the list numbers the picked flight Kidon 1 and the others after it, again at each pick. Only a
 four-ship of a jet the sim flies can be picked (the role is a four-ship's lead); the other rows (pairs, the tanker,
-the F-15I while it is not flyable) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
+the F-15I, which has no campaign package yet) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
 on one line (the one load rule). The briefing is the existing one, fed by the generated mission.
 
 The player's flight is marked on the day and the day's results by the pilot's initials ("NG" / "נג"), the top bar's

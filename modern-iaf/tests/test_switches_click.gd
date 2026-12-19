@@ -8,9 +8,9 @@
 extends "res://../tests/godot/base.gd"
 
 const MISSIONS := "converted/modern-iaf/missions"
-## airframe id -> [its start-up mission, [node, its command on a click (empty: a switch that only moves)]...]; an
-## F-16 power switch (AVIONIC POWER, SNSR PWR) its own (219, p1 1: on from the cold jet's OFF, p2 its index), a guarded
-## switch on its second click.
+## airframe id -> [its start-up mission (the Ra'am's: its engine-start lesson's), [node, its command on a click (empty:
+## a switch that only moves)]...]; an F-16 power switch (AVIONIC POWER, SNSR PWR) its own (219, p1 1: on from the cold
+## jet's OFF, p2 its index), a guarded switch on its second click.
 const JETS := {
 	"f16i": ["ramon_startup", F16],
 	"f16": ["ramat_david_startup", F16],
@@ -22,6 +22,24 @@ const JETS := {
 			["IPP", [211, 0, 0]],
 			["ENG", []],  # OFF to MOTOR: the switch moves only (NORM sends [212, 1, 0])
 			["START", []],
+			["CANOPY", [215, 0, 0]],
+			["gear_handle", [14, 0, 0]],
+		]
+	],
+	"f15i":
+	[
+		"f15i_ground_engine",
+		[
+			["GEN_L", [210, 1, 0]],  # OFF to ON: either generator is the main power (sim_flight.gd)
+			["GEN_R", [210, 1, 0]],
+			["ENG_MASTER_L", []],  # guarded: the guard up, then the switch ON (moves only: the fuel is the start's)
+			["ENG_MASTER_R", []],
+			["JFS", [211, 1, 0]],
+			["JFS_HANDLE", [211, 1, 0]],
+			["RADAR", [219, 1, 4]],  # a knob, OFF to ON (the drawing's)
+			["JTIDS", []],  # OFF to POLL: it moves (no data link on this jet; TO Fig 1-44)
+			["LAND_TAXI", []],  # on the MISC panel (TO FO-2): OFF to TAXI, the light's property only
+			["INS", [214, 0, 0]],
 			["CANOPY", [215, 0, 0]],
 			["gear_handle", [14, 0, 0]],
 		]
@@ -127,7 +145,7 @@ func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 ## The throttle and the stick take no mouse: neither is a control, and the pointer on them finds none of theirs. On the
 ## F-16 the MAX POWER switch beside the grip is clickable (the grip's hit area once hid it).
 func _no_mouse(tv: Node, rec: Rec, id: String) -> void:
-	if id != "f35i":
+	if id in ["f16i", "f16"]:
 		await _switch(tv, rec, id, "SW_MAX_POWER", [])
 	var c3d = tv.cockpit_3d
 	for node in ["THROTTLE", "throttle", "anim000", "STICK"]:

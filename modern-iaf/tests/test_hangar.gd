@@ -1,5 +1,5 @@
 # Modern IAF's Hangar (modern-iaf/docs/front-end.md §12), headless, in English and Hebrew: the first screen; the jets'
-# full names, the F-15s greyed and out of reach, the jet flown last picked (else the first), a click picking another
+# full names, the F-15C greyed and out of reach, the jet flown last picked (else the first), a click picking another
 # (Settings.sim_jet, the F-16 switch) with its card and its model; the card's facts and training; the Settings in the
 # top bar; the focus order by Tab and the arrows; the mirrored layout in Hebrew; Fly opening the Missions screen with
 # the Hangar crumb back; Esc on the Hangar asking to quit; the jet's view standing still
@@ -78,8 +78,8 @@ func walk(fe: Control, lang: String) -> void:
 	check(rows.size() == 5, "%s: five jets in the list" % lang)
 	for i in rows.size():
 		check(_has(rows[i], names[i]), "%s: row %d is %s" % [lang, i, names[i]])
-		check(rows[i].disabled == (i >= 3), "%s: %s %s" % [lang, names[i], "greyed" if i >= 3 else "flyable"])
-		check(rows[i].focus_mode == (Control.FOCUS_NONE if i >= 3 else Control.FOCUS_ALL), lang + ": focus " + names[i])
+		check(rows[i].disabled == (i >= 4), "%s: %s %s" % [lang, names[i], "greyed" if i >= 4 else "flyable"])
+		check(rows[i].focus_mode == (Control.FOCUS_NONE if i >= 4 else Control.FOCUS_ALL), lang + ": focus " + names[i])
 	check(not _has_part(fe, "later version") and not _has_part(fe, "בגרסה"), "%s: no text on the greyed jets" % lang)
 	check(rows[0].button_pressed and not rows[1].button_pressed, "%s: the Sufa picked" % lang)
 	var card: Control = fe.find_child("JetCard", true, false)
@@ -112,8 +112,8 @@ func walk(fe: Control, lang: String) -> void:
 	# Hebrew mirrors: the list at the right, the card at the left.
 	var list_x: float = fe.find_child("Jets", true, false).get_global_rect().get_center().x
 	check((list_x > card.get_global_rect().get_center().x) == he, "%s: the list at the inline start" % lang)
-	# A click on the Barak picks it: the F-16 switch, its card, its model; the F-15I takes no click.
-	rows[3].pressed.emit()
+	# A click on the Barak picks it: the F-16 switch, its card, its model; the F-15C takes no click.
+	rows[4].pressed.emit()
 	await frames(1)
 	check(s.sim_jet == "f16i", "%s: a greyed jet takes no pick" % lang)
 	rows[1].pressed.emit()
@@ -159,11 +159,13 @@ func walk(fe: Control, lang: String) -> void:
 	await frames(2)
 
 
-## The focus order (F1): Tab from Fly through Attributions, Manuals, Quit, Settings, the pilot, the three jets and
-## back to Fly; Down from Fly stays; Up from Fly to Settings, Down from there to the picked jet; toward the inline end
-## from a jet: Fly; Down from the last jet: Attributions.
+## The focus order (F1): Tab from Fly through Attributions, Manuals, Quit, Settings, the pilot, the four flyable jets
+## and back to Fly; Down from Fly stays; Up from Fly to Settings, Down from there to the picked jet; toward the inline
+## end from a jet: Fly; Down from the last jet: Attributions.
 func _focus_order(fe: Control, lang: String) -> void:
-	var order := ["credits", "manuals", "quit", "Settings", "PilotBlock", "sufa", "barak", "adir", "Turntable", "Fly"]
+	var order := [
+		"credits", "manuals", "quit", "Settings", "PilotBlock", "sufa", "barak", "adir", "raam", "Turntable", "Fly"
+	]
 	var walked := []
 	for n in order:
 		walked.append(await _press(fe, KEY_TAB))
@@ -173,7 +175,7 @@ func _focus_order(fe: Control, lang: String) -> void:
 	for st in steps:
 		var at := await _press(fe, st[0])
 		check(at == st[1], "%s: %s → %s (%s)" % [lang, OS.get_keycode_string(st[0]), st[1], at])
-	(fe.find_child("adir", true, false) as Control).grab_focus()
+	(fe.find_child("raam", true, false) as Control).grab_focus()
 	check(await _press(fe, KEY_DOWN) == "credits", "%s: Down from the last jet: Attributions" % lang)
 	(fe.find_child("Fly", true, false) as Control).grab_focus()
 
@@ -231,7 +233,7 @@ func orbit(fe: Control, tt: TextureRect) -> void:
 	# The white border (the user, 15 Nov): a click takes the focus without its ring; the keyboard's focus shows the
 	# theme's quiet one (never Godot's default white frame).
 	check(tt.has_focus() and not tt.has_focus(true), "a click focuses the view without a ring")
-	(fe.find_child("adir", true, false) as Control).grab_focus()
+	(fe.find_child("raam", true, false) as Control).grab_focus()
 	check(await _press(fe, KEY_TAB) == "Turntable" and tt.has_focus(true), "Tab focuses the view with its ring")
 	var ring: StyleBox = tt.get_theme_stylebox("focus", "Turntable")
 	check(

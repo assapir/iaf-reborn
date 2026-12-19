@@ -1,0 +1,1330 @@
+# The F-15I Ra'am's front cockpit (docs/f15i.md §4.1), ours: modelled in Blender in metres around the pilot's eye
+# after the TO 1F-15E-1 foldout's front cockpit (figures FO-2, FO-3 and the right console's page; the F-15I's own panels
+# are not public) and the F-15E cockpit photos of modern-iaf/docs/research/f15i.md §3.1, written as the game's real-time
+# 3D cockpit (shared/cockpit/cockpit3d.gd) the F-35I's way (tools/f35i/cockpit3d.py, docs/f35i.md §4.5). Its builders
+# are the F-35I's: this script imports that one's helpers (put_toggle, put_push, insert, grip, bake_atlas ...).
+#
+#   blender -b --python tools/f15i/cockpit3d.py -- shared/extra/planes/f15i --glb shared/extra/models/cockpit3d/f15i.glb
+#       NO_BAKE=1: plain colours, a quick look (about a minute); PREVIEW=<png>: a Cycles still from the eye instead
+#       (PREVIEW_YAW, PREVIEW_PITCH, PREVIEW_FOV deg; NIGHT=1 the night floods), nothing written to the repo.
+#
+# The model is in Blender's frame about the eye (x right, +y ahead, z up, metres); the export moves it into the
+# cockpit-view model's frame (f15i_bc.gltf beside the descriptor, half size about its eye, as the F-35I's) and writes
+# beside the glb <out>.json (its eye, lamps, animations and controls) and f15i_bc.gltf.
+#
+# Places: the main panel's parts are measured off the foldout's front view (FO-3, "MAIN PANEL" items 1-39) in its
+# pixels at FOLDOUT_M per pixel (px(); the MPD's bezel, 180 px, as 0.195 m: inferred, no public size), the consoles'
+# off FO-2 and the right console's page. Every place and size the foldout does not give is inferred.
+import importlib.util
+import json
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "plane")]
+import glb_ktx2  # noqa: E402
+import kit  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("f35_cockpit3d", os.path.join(HERE, "..", "f35i", "cockpit3d.py"))
+f35 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(f35)  # its builders only: its main() runs as a script alone
+
+OUT_DIR = sys.argv[sys.argv.index("--") + 1]
+PREVIEW = os.environ.get("PREVIEW", "")
+PRESENT_SCALE = f35.PRESENT_SCALE  # the cockpit-view model's half size about the eye (tools/f35i/bc.py)
+# The eye in the airframe's glTF frame (+Y up, -Z nose) and the canopy's hinge at its aft end: the descriptor's that
+# setup writes beside the exterior (crates/iaf-tools/src/raam.rs: "eye", "parts.canopy.hinge"). The eye agrees with the
+# photo from the seat's camera (1.158 m) and the seat's reference point + 0.795 m (docs/f15i.md §4.1).
+EYE_G = [0.0, 1.1523, -5.3563]
+
+# --- the main panel (tools/f15i/panel: FO-3 traced and folded to the photos) --------------------------------------
+PANEL_DIR = os.path.join(HERE, "panel")
+PLACES = {}  # build.py's page -> airframe move per fold group (PLACES)
+
+
+def panel_import():
+    """The main panel, its hood and the HUD's frame and glass: tools/f15i/panel/build.py's glb (the airframe's glTF
+    frame), moved into the eye's frame."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        glb, pl = os.path.join(tmp, "panel.glb"), os.path.join(tmp, "places.json")
+        subprocess.run([bpy.app.binary_path, "-b", "--python", "build.py", "--", "panel_data.json", "tex.png", "fold",
+                        glb], cwd=PANEL_DIR, env=dict(os.environ, PLACES=pl), check=True, capture_output=True)
+        PLACES.update(json.load(open(pl)))
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=glb)
+        for img in bpy.data.images:
+            img.pack()
+    eye = Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))
+    for o in set(bpy.data.objects) - before:
+        if o.parent is None:
+            o.matrix_world = Matrix.Translation(-eye) @ o.matrix_world
+    for name in ("MPD_L", "MPD_R", "MPCD", "UFC_LCD"):
+        SCREENS[name] = bpy.data.objects[name]
+
+
+def fo3(px, py, d=0.0, g="M"):
+    """The frame on the main panel at FO-3's page pixel (px, py) of fold group `g` (build.py: M upper, U the UFC, L
+    lower, C the MPCD, WL / WR the knee panels, P the pedestal), `d` m toward the pilot: x right, y up the face, z
+    toward the pilot (the eye's frame)."""
+    P = PLACES
+    flat = Vector(((px - P["CX"]) * P["S"], P["Y0"] - d, P["Z0"] - (py - P["PY0"]) * P["S"]))
+    eye = Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))
+    axes = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    return Matrix.Translation(-eye) @ Matrix(P["groups"][g]) @ Matrix.Translation(flat) @ axes
+
+
+# --- the old panel face (the tub's front wall still hangs from it) -------------------------------------------------
+TILT = 10.0  # the main panel leans back (deg; inferred from the photos)
+FACE_Y, FACE_Z = 0.74, -0.35  # the face passes through (0, FACE_Y, FACE_Z): the MPDs 0.74 m ahead of the eye
+# The foldout's front view (FO-3's right page, as rendered at 110 dpi and halved: 1,600 px across both pages): its
+# centre line (the UFC's middle) at FOLDOUT_X px, the HUD's foot (item 4's bottom) at FOLDOUT_Y px, FOLDOUT_M m a px.
+FOLDOUT_X, FOLDOUT_Y, FOLDOUT_M = 1118.0, 370.0, 0.00108
+HUD_FOOT_Z = -0.14  # the combiner's foot, 8 deg under the eye 0.62 m ahead (inferred: the photo's)
+
+
+def on_face(x, z, depth=0.0):
+    """A point on the panel face at lateral x, height z (m about the eye); `depth` toward the pilot along its normal."""
+    t = math.radians(TILT)
+    return (x, FACE_Y + (z - FACE_Z) * math.tan(t) - depth * math.cos(t), z + depth * math.sin(t))
+
+
+def face_m(x, z, depth=0.0):
+    """The local frame on the face at (x, z): x right, y up the face, z toward the pilot."""
+    return Matrix.Translation(on_face(x, z, depth)) @ Matrix.Rotation(math.radians(90 - TILT), 4, 'X')
+
+
+def fx(px):
+    return (px - FOLDOUT_X) * FOLDOUT_M
+
+
+def fz(py):
+    return HUD_FOOT_Z - (py - FOLDOUT_Y) * FOLDOUT_M
+
+
+def pm(px, py, depth=0.0):
+    """The face's frame at the foldout's pixel (px, py)."""
+    return face_m(fx(px), fz(py), depth)
+
+
+UFC_D = 0.06  # the UFC's face over the panel's (inferred)
+UFC_TOP = 418  # its top edge (foldout px): under the hood's lip, as the photo shows it
+FV = 1 / math.cos(math.radians(TILT))  # a height difference on the face as a length along it
+
+
+def outline_px(pts, py0):
+    """Foldout pixels as the face frame's local (x, y) about the row py0 (x at the centre line)."""
+    return [(fx(x), (fz(y) - fz(py0)) * FV) for x, y in pts]
+
+
+# --- the consoles, the tub, the canopy --------------------------------------------------------------------------
+CZ = -0.60  # the consoles' top (0.60 m under the eye; inferred, as the F-35I's 0.57)
+SILL_X = 0.52  # the rails' middle: the canopy's 0.58 m outside half-width less the frame (inferred)
+FLOOR_Z = -1.06
+SEAT_PAN = (-0.20, 0.24, -0.80)  # the cushion's aft and front edge (y) and its top (z)
+# The centre stick: its boot in the floor (x, y, z) and the grip's top 0.55 m above it (inferred: the stick between
+# the knees, its grip at the thighs' height, as the photos show the F-15E's).
+STICK_FOOT = (0.0, 0.36, FLOOR_Z + 0.06)
+STICK_LEN = 0.46
+# The shell's textured walls, seat and sills (FlightGear's F-15C, pale blue-grey) as the F-15E's black tub (P2):
+# their colour factor (cockpit3d.gd); the walls' mean (0.50, 0.55, 0.60) to about 0.10 grey: at 0.15 the photo's
+# light blotches showed on the left wall in the sun.
+SHELL_TINT = [0.2, 0.18, 0.17]
+STICK_DEG = 9.0  # its tilt at full deflection (inferred: the F-15's long-throw stick)
+# The throttles on the left console's inboard column (FO-2 item 4): their arms in the drawing's slots (page x 1075,
+# 1162: consoles.json throttle_px), their feet at THROTTLE_Y at military power (the quadrant's MIL, page y 645),
+# THROTTLE_AFT aft at idle (IDLE, 705) and THROTTLE_AB forward at full afterburner (MAX, 572): 0.85 mm a page pixel.
+THROTTLE_X = (-0.359, -0.285)
+THROTTLE_Y = 0.209
+THROTTLE_AFT, THROTTLE_AB = 0.051, 0.062
+DAY_FILL = 0.9
+# The main panel's face (build.py's FO-3 texture, under the glareshield where the sun does not reach) is lit by its own
+# fill: its texture is a PNG (glb_ktx2 keep_mats; as KTX2 the game loaded it as BC1 of dark linear texels, speckled
+# green), under a base colour factor FACE_FACTOR (linear) that keeps the night flood's level, and a day fill of
+# FACE_FACTOR's sRGB 0.33 × 1.85: its plain grey then 70 / 71 / 68 of 255 in the photo view, P1's 75th percentile
+# in the same regions within 5 (docs/f15i.md §4.1). The consoles' atlas (cockpit_baked), in the sun, at DAY_FILL
+# read pale grey with faint legends: the sun lights it already. The canopy jettison grip, in the shade under the left
+# sill, read a pale cream (146 / 127 / 90 of 255) at DAY_FILL (the tonemapper whitens a bright yellow); at 0.4 its
+# yellow has P1's hue (120 / 94 / 42, P1 220 / 182 / 78 in the sun).
+FACE_FACTOR = 0.09
+# The consoles' faces (panel/consoles.py's texture, a PNG as the main panel's, under FACE_FACTOR) in the sun: their own
+# day fill. At night only their legends glow (CONSOLE_GLOW × the white texels): a second layer over the faces,
+# f15e_console_legend (console_legends), draws the white print alone (console_legend.png); with the
+# glow on the faces themselves the panel grey glowed green too (26 / 63 / 35 of 255, the main panel 12 / 14 / 15).
+CONSOLE_FILL = 1.85  # the main panel's (one paint, inferred): at 0.6 the plain grey read 24-32 of 255, the panel 56-62
+CONSOLE_GLOW = [0.18, 0.6, 0.25]
+DAY_FILLS = {"f15e_panel_face": 1.85, "f15e_console_face": CONSOLE_FILL, "f15e_console_legend": CONSOLE_FILL,
+             "cockpit_baked": 0.5, "jett_yellow": 0.4,
+             "jett_yellow_dim": 0.4,
+             "jett_yellow_top": 0.4}
+NIGHT_FLOOD = 0.4
+FLOOD_RGB = (0.92, 0.96, 1.0)  # as the F-35I's neutral white (MIL-STD-3009's white; the F-15I's own tint open)
+
+REG = f35.REG  # every control its own node (f35.reg): put_toggle & co register into it
+
+
+class Mats(f35.Mats):
+    """The F-35I's materials with the F-15E's paint, as its photos show it: a mid grey main panel (build.py's texture),
+    near-black consoles, display bezels, UFC and glareshield, black dials, white legends. A fan site says the F-15I is "painted black inside
+    for goggles" (docs/f15i.md §4); no F-15I photo shows it (searched 2026-12-15), so the photos' grey stays."""
+
+    def __init__(self, flat=False):
+        super().__init__(flat)
+        m = kit.material
+        if flat:
+            def m(*a, grain=0.0, wear=0.0, coat=0.0, **k):
+                return kit.material(*a, **k)
+        self.panel = m("panel_grey", (0.016, 0.016, 0.018), roughness=0.62, grain=0.05, wear=0.5)  # consoles: P1 / P2 near black
+        self.housing = m("housing_grey", (0.022, 0.023, 0.025), roughness=0.55, grain=0.05, wear=0.45)
+        self.plate = m("insert_grey", (0.012, 0.012, 0.013), roughness=0.55, wear=0.4)
+        self.hood = m("glareshield_dark", (0.020, 0.021, 0.023), roughness=0.85, grain=0.10, wear=0.25)
+        self.floor = m("tub_floor_grey", (0.034, 0.035, 0.037), roughness=0.9, grain=0.15, wear=0.3)
+        self.dial = m("dial", (0.006, 0.006, 0.007), roughness=0.6)
+        self.needle = m("needle", (0.70, 0.70, 0.68), roughness=0.5)
+        self.sky = m("adi_sky", (0.10, 0.108, 0.14), roughness=0.4)  # P1: blue-grey 118/124/133 of 255 (0.18 read a grey 162; review 26)
+        self.earth = m("adi_earth", (0.012, 0.012, 0.012), roughness=0.4)
+        self.screen = m("mpd_glass", (0.004, 0.005, 0.006), roughness=0.05, coat=1.0)
+        self.lens_cluster = m("lens_dark", (0.03, 0.012, 0.008), roughness=0.15)
+        self.helmet = m("seat_pad", (0.03, 0.035, 0.025), roughness=0.9, grain=0.1)
+        # The handles' yellow (P1's canopy jettison handle): the F-35I's stripe_yellow reads orange in the sun, 0.70 / 0.45 cream
+        self.yellow = m("f15e_yellow", (0.55, 0.32, 0.01), roughness=0.5)
+        # The canopy jettison grip: P1's 234 / 186 / 80 in the sun (f15e_yellow reads 190 / 160 / 100 there); matte, so
+        # the sky's sheen does not wash it pale
+        # 0.70 / 0.27 read 141 / 116 / 75 in the game's shade (P1 220 / 182 / 78): full red, more green
+        # (1.0 / 0.45 / 0 read 189 / 143 / 50, 0.84 / 0.45 / 0.12 183 / 146 / 95; P1 169 / 140 / 74; review 29; 0.78 / 0.43 /
+        # 0.06 a median 173 / 134 / 62, P1 173 / 145 / 74; review 31)
+        self.jett_yellow = m("jett_yellow", (0.78, 0.51, 0.09), roughness=0.85)
+        # the lug under the unlock lever, in the grip's shade: P1 dim yellow 124 / 97 / 44 and brownish grey (review 35)
+        # its dome, in the sky light: P1 171 / 141 / 76 at its top rows (jett_yellow read a whitened 208 / 183 / 125;
+        # review 36)
+        self.jett_yellow_top = m("jett_yellow_top", (0.45, 0.28, 0.02), roughness=0.85)
+        self.jett_yellow_dim = m("jett_yellow_dim", (0.105, 0.075, 0.022), roughness=0.85)
+        self.jett_band = m("jett_band", (0.075, 0.068, 0.062), roughness=0.7)  # its bands: P1 grey 113 / 109 / 101 (0.11 / 0.085 / 0.075 read 139 / 122 / 112, review 32), not black (0.22 / 0.20 / 0.25 read 173 / 166 / 171; reviews 29, 30)
+        self.gear_knob = m("gear_knob", (0.055, 0.060, 0.068), roughness=0.5)  # P1's pale blue-grey jettison knob
+        self.hud_mount = m("hud_mount", (0.13, 0.125, 0.12), roughness=0.5)  # P1's HUD mount fittings: 150 / 145 / 140
+        self.hud_mount_l = m("hud_mount_l", (0.055, 0.05, 0.058), roughness=0.6)  # P1's left arm darker: 85-120 (review 24), lilac grey ~105/95/105 (review 29: 0.06/0.052/0.044 read tan)
+        self.red_cap = m("red_cap", (0.035, 0.004, 0.003), roughness=0.5)  # its red centre (P1)
+        self.sill_plate = m("sill_plate", (0.03, 0.03, 0.032), roughness=0.6)  # P1's mid grey wall by the canopy jettison
+        # the right wall (wall_r.json) faces the seat out of the sun: sill_plate read 45 / 255 there, P1 78, blue-grey
+        self.wall_r = m("wall_r", (0.035, 0.037, 0.040), roughness=0.6)  # 0.055 read 98 in the game's sun, P1 67-78
+        self.box_r = m("box_r", (0.009, 0.0045, 0.0045), roughness=0.7)  # P1's dark brown box right of it (30 / 19 / 23)
+        self.sill_lip = m("sill_lip", (0.09, 0.09, 0.09), roughness=0.6)  # P1's pale lip along the left sill (100-120)
+        self.sill_dark = m("sill_dark", (0.013, 0.013, 0.014), roughness=0.6)  # P1's sill under the lip (45-55)
+        self.arch_grey = m("arch_grey", (0.068, 0.068, 0.071), roughness=0.6)  # P1's windscreen arch's aft face (100-110; 0.05 read 90)
+        # unlit: a tenth of the lit colour; the engine fire lights near black (P1: their unlit lenses read 18-25)
+        for key, rgb, off in (("caution", (1.0, 0.62, 0.05), 0.10), ("fire", (1.0, 0.08, 0.04), 0.10),
+                              ("green", (0.1, 1.0, 0.2), 0.10), ("ready", (0.1, 1.0, 0.2), 0.10),
+                              ("fire_dark", (1.0, 0.6, 0.55), 0.06)):
+            self.lens[key] = m("lens_" + key, tuple(c * off for c in rgb), roughness=0.15, coat=0.5,
+                               emission=(rgb, 0.0))
+
+
+# --- builders -----------------------------------------------------------------------------------------------------
+
+pbox = f35.pbox
+
+
+def gauge(name, m, r, mats, ticks=12, needle=True, case=True):
+    """A round instrument at frame `m`: its case, black dial with white ticks and its needle (`name`_needle, about the
+    dial's centre); returns the needle's objects. Without `case` the needle alone, on the dial at `m` (the panel's
+    texture draws the dial)."""
+    def build():
+        kit.cyl(name + "_case", (0, 0, 0.006), r + 0.004, 0.012, mats.bezel, rot=(0, 0, 0), verts=32)
+        kit.cyl(name + "_dial", (0, 0, 0.0125), r, 0.001, mats.dial, rot=(0, 0, 0), verts=32)
+        for k in range(ticks):
+            a = 2 * math.pi * k / ticks
+            kit.box(f"{name}_tick{k}", (math.sin(a) * r * 0.85, math.cos(a) * r * 0.85, 0.0132),
+                    (0.0012, r * 0.18, 0.0004), mats.needle, rot=(0, 0, -math.degrees(a)), bevel=0)
+    if case:
+        f35.placed(m, build)
+    if not needle:
+        return []
+    parts = []
+    z = 0.0145 if case else 0.0025
+    f35.placed(m, lambda: parts.append(kit.box(name + "_needle", (0, r * 0.35, z), (0.0016, r * 0.95, 0.0006),
+                                               mats.needle, bevel=0)))
+    return parts
+
+
+ANIMS = {}  # node -> [its parts, pivot (Blender, full size), the animation records (their axes glTF)]
+
+
+def anim(node, parts, pivot, recs):
+    ANIMS[node] = [parts, Vector(pivot), recs]
+
+
+def face_axis(m, local=(0, 0, 1)):
+    return f35.gltf((m.to_3x3() @ Vector(local)).normalized())
+
+
+def needle(node, m, r, mats, prop, factor=0.0, offset=0.0, table=None, ticks=12, case=True):
+    """A gauge with its needle turning clockwise (seen from the eye) by `prop`."""
+    parts = gauge(node, m, r, mats, ticks=ticks, case=case)
+    rec = {"prop": prop, "centre": [0, 0, 0], "axis": face_axis(m, (0, 0, -1))}
+    if table is not None:
+        rec["table"] = table
+    else:
+        rec.update(factor=factor, offset=offset)
+    anim(node, parts, m @ Vector((0, 0, 0.0145 if case else 0.0025)), [rec])
+
+
+def screen(name, m, w, h, mat):
+    """A flat screen in frame `m` (the game draws it: a lit blank or a display), its UVs 0..1 left to right and top
+    to bottom."""
+    me = bpy.data.meshes.new(name)
+    corners = [tuple(m @ Vector((dx * w / 2, dy * h / 2, 0.0))) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    me.from_pydata(corners, [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name="UVMap")
+    for li, st in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uv.data[li].uv = st
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    kit.scene().collection.objects.link(o)
+    return o
+
+
+SCREENS = {}  # node -> object
+
+
+def lamp_lens(name, m, w, h, mat, d0=0.0):
+    pbox(m, name + "_lens", 0, 0, w, h, d0, d0 + 0.006, mat, bevel=0.001)
+    return bpy.data.objects[name + "_lens"]
+
+
+LAMPS = {}  # node -> (object, key, lens material key)
+
+
+def lamp(node, m, w, h, mats, key, colour):
+    LAMPS[node] = (lamp_lens(node, m, w, h, mats.lens[colour]), key, colour)
+
+
+def label(m, text, u, v, mats, size=0.0046):
+    f35.lab(m @ Matrix.Translation((u, v, 0.0)), text, 0, 0, mats, size=size)
+
+
+# --- the main panel (FO-3, the foldout's items numbered) ---------------------------------------------------------
+
+def main_panel(mats):
+    """The main panel's moving and lit parts on tools/f15i/panel's panel (panel_import), at FO-3's items (fo3(): page
+    pixels of the rectified drawing): the needles and the attitude ball over the drawn dials, the lamps, the handles,
+    switches and knobs, the engine monitor's screen. Their places within an item are FO-3's where the drawing shows
+    them, else inferred (marked)."""
+    px = PLACES["S"]  # m a page pixel
+    # The standby instruments (items 21-23, 28, 29): needles over the dials the texture draws (the cases' faces 12 mm
+    # proud of the panel).
+    # Their dials are FlightGear's photo faces (build.py FG_DECALS, the F-15C's same instruments): each scale below is
+    # read off its dial (the marks' angles clockwise from 12 o'clock).
+    # (the airspeed dial at P1's size: its tick ring 42 x 48 of 1420 x 950, ours was 69 x 60; review 28)
+    needle("ASI", fo3(234.5, 961, 0.012, "L"), 25 * px, mats, "instrumentation/airspeed-indicator/indicated-speed-kt",
+           table=[[0, 0], [50, 20], [100, 85], [150, 151], [200, 216], [300, 253], [400, 278], [500, 293], [600, 310],
+                  [700, 323], [800, 339]], case=False)
+    needle("ALT", fo3(396, 960, 0.012, "L"), 30 * px, mats, "instrumentation/altimeter/indicated-altitude-ft",
+           factor=0.36, case=False)
+    needle("AOA", fo3(232, 1038, 0.012, "L"), 30 * px, mats, "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
+           table=[[0, 263], [10, 182], [20, 100], [30, 30], [40, -31], [45, -60]], case=False)
+    needle("VVI", fo3(312, 1038, 0.012, "L"), 30 * px, mats, "f16/avionics/vvi-indicated-speed-fps",
+           table=[[-100, 88], [-66.7, 122], [-33.3, 162], [-16.7, 200], [-8.33, 236], [0, 270], [8.33, 304],
+                  [16.7, 340], [33.3, 378], [66.7, 418], [100, 452]], case=False)  # 1000 ft/min = 16.7 ft/s
+    adi(fo3(308, 962, 0.012, "L"), 34 * px, mats, case=False)
+    # The right side: the clock (item 15), the cabin pressure altimeter (16), the engine monitor display (17, a lit
+    # blank: its formats are not built), the fuel quantity indicator (18), the hydraulic pressure gauges (12).
+    clock_m = fo3(734, 960, 0.012, "R")
+    r = 30 * px
+    for name, length, rate in (("CLOCK_H", 0.6, 360.0 / 43200.0), ("CLOCK_M", 0.9, 360.0 / 3600.0)):
+        p = []
+        f35.placed(clock_m, lambda name=name, length=length: p.append(
+            kit.box(name + "_needle", (0, r * length * 0.4, 0.0025 + (0.0006 if "M" in name else 0)),
+                    (0.0018, r * length, 0.0006), mats.needle, bevel=0)))
+        anim(name, p, clock_m @ Vector((0, 0, 0.0025)), [{"prop": "instrumentation/clock/indicated-sec",
+                                                         "centre": [0, 0, 0], "axis": face_axis(clock_m, (0, 0, -1)),
+                                                         "factor": rate, "offset": 0.0}])
+    needle("CABIN_ALT", fo3(741.5, 1048, 0.012, "R"), 30 * px, mats, "f16/cockpit/pressure-ft",
+           table=[[0, 180], [10000, 223], [20000, 296], [30000, 360], [40000, 424], [50000, 497]], case=False)
+    # The engine monitor's window (FO-3 item 17's inner window, page 790-900 x 980-1080).
+    SCREENS["EMD"] = screen("EMD", fo3(845, 1022, 0.0125, "R"), 94 * px, 88 * px, mats.screen)  # P1's window
+    fq = fo3(964, 995, 0.012, "R")  # the fuel gauge's dial in the case's upper part (the photo from the seat)
+    p = []
+    f35.placed(fq, lambda: p.append(kit.box("FUEL_needle", (0, 0.007, 0.0025), (0.0018, 0.018, 0.0006), mats.needle,
+                                            bevel=0)))
+    # One needle on the internal fuel: the sum of the sim's two needle sources (its tanks' groups, cockpit3d.gd
+    # _fuel_qty), the dial's 0-14,000 lb from 245 deg to 467 deg.
+    k = 222.0 / 14000.0
+    anim("FUEL_QTY", p, fq @ Vector((0, 0, 0.0025)),
+         [{"prop": "f16/fuel/hand-fwd-lag", "centre": [0, 0, 0], "axis": face_axis(fq, (0, 0, -1)), "factor": k,
+           "offset": 245.0},
+          {"prop": "f16/fuel/hand-aft-lag", "centre": [0, 0, 0], "axis": face_axis(fq, (0, 0, -1)), "factor": k,
+           "offset": 0.0}])
+    # (their centres FO-3's drawn dials, where P1 shows them: the UTL in its dark inset, PC1 and PC2 under it)
+    for name, (x, y), r, prop in (("HYD_UTL", (979, 785), 16, "fdm/jsbsim/systems/hydraulics/sysa-psi"),
+                                  ("HYD_PC1", (959, 837), 14, "fdm/jsbsim/systems/hydraulics/sysa-psi"),
+                                  ("HYD_PC2", (1001, 837), 14, "fdm/jsbsim/systems/hydraulics/sysb-psi")):
+        needle(name, fo3(x, y, 0.004, "M0"), r * px, mats, prop, case=False,
+               table=[[0, 100], [1000, 180], [2000, 298], [3000, 360], [4000, 414]])
+
+    # MASTER CAUTION (item 6) over the left MPD; the fire warning / extinguishing panel (item 8): the L ENG and R ENG
+    # push-lights (its lower pair) and the extinguisher switch between (their places inferred within the panel).
+    # MASTER CAUTION at P1's place (its lens 505-542 x 434-456 of 1420 x 950): FO-3's (375, 609) on the turned upper face
+    lamp("lamp_master_caution_0", fo3(375, 609, 0.008, "M"), 30 * px, 24 * px, mats, "master_caution", "caution")
+    # The EMIS LMT light (FO-3's unnumbered light left of MASTER CAUTION, build.py's item E1 its housing): its lens
+    # black glass (no sim signal; P1 near black there, lens_dark read rust in the sun). P1's dark lens is 20-24 px wide of
+    # 1420 x 950 at 457-479: the housing's right side trimmed to page x 330 (FO-3's drawn 340.8 read 12 px wider).
+    lamp_lens("emis_lmt", fo3(319.1, 604.3, 0.008, "M0"), 17 * px, 12 * px, mats.screen)
+    # The warning / caution / advisory lights (item 11) right of the UFC: three square red lenses in dark housings where
+    # P1 shows them (its (963-987, 1015-1037, 1042-1063) x (430-452) of 1420 x 950, lit there); dark here, the sim has
+    # no signal for them. Between the first two P1 shows the row's dark face (the drawing's grey square covered).
+    for k, x in enumerate((745, 787, 809, 766)):
+        pbox(fo3(x, 604, 0.004, "M0"), f"wca_housing_{k}", 0, 0, 21 * px, 21 * px, 0.0, 0.004, mats.hatg, bevel=0.001)
+        if k < 3:
+            lamp_lens(f"wca_{k}", fo3(x, 604, 0.008, "M0"), 17 * px, 17 * px, mats.lens["fire"])
+    for k, x in enumerate((135, 177)):
+        lamp(f"lamp_eng_fire_{k}", fo3(x, 824, 0.004, "F"), 34 * px, 18 * px, mats, "eng_fire", "fire_dark")
+    f35.put_toggle("FIRE_EXT", fo3(155, 785, 0.004, "F"), mats, "f15i/fire/ext", lo=-1.0, hi=1.0, modelled=0.0,
+                   rest=0.0, length=0.012)
+
+    # The armament control panel (item 24): the jettison knob (its round dial) over MASTER ARM; the emergency
+    # jettison button (item 30).
+    # The jettison knob is FO-3's large round knob (its ring about 40 mm across): P1's pale blue-grey knob at (160, 400)
+    # of 710 x 475, its red centre facing the seat.
+    jk = fo3(145, 965, 0.004, "L")
+    f35.put_rotary("JETT_KNOB", jk, mats, "f15i/armt/jett-knob", (), deg=40.0, modelled=0.0, r=0.016, h=0.018,
+                   mat=mats.gear_knob)
+    f35.placed(jk, lambda: kit.cyl("jett_knob_red", (0, 0, 0.0185), 0.008, 0.002, mats.red_cap, rot=(0, 0, 0), verts=24))
+    f35.put_toggle("MASTER_ARM", fo3(158, 1045, 0.004, "L"), mats, "f15i/armt/master-arm", modelled=0.0,
+                   length=0.014)
+    # The button stands in the plate's wide yellow ring, 56 % down the plate (P1; tools/f15i/panel/tex.py), no bezel of
+    # its own: 24 mm across, inside the ring's dark centre, so the ring shows all round it
+    f35.put_push("EMER_JETT", fo3(408, 1042, 0.004, "L"), mats, "f15i/armt/emer-jett", w=0.024, mat=mats.hatg,
+                 round_=True, bezel=False)
+
+    # The landing gear handle (item 25): a lever standing toward the pilot with its wheel and the red lamp in it; the
+    # three gear lamps over it (their place inferred).
+    gm = fo3(122, 1168, 0.004, "L")
+    gear = []
+    f35.placed(gm, lambda: gear.extend((
+        kit.box("gearm_lever", (0, 0.0, 0.030), (0.010, 0.010, 0.060), mats.alu, bevel=0.002),
+        kit.cyl("gearm_wheel", (0, 0.0, 0.062), 0.020, 0.016, mats.gear_knob, rot=(0, 0, 0), verts=40))))
+    f35.placed(gm, lambda: gear.append(kit.cyl("gearm_lamp", (0, 0.0, 0.0705), 0.007, 0.002, mats.lens["gear"],
+                                               rot=(0, 0, 0), verts=24)))
+    LAMPS["lamp_gear_transit_0"] = (gear[-1], "gear_transit", "gear")
+    anim("gear_handle", gear, gm @ Vector((0, 0, 0.0)),
+         [{"prop": "controls/gear/gear-down", "centre": [0, 0, 0], "axis": face_axis(gm, (1, 0, 0)),
+           "factor": -30.0, "offset": 15.0}])
+    for k, key in enumerate(("gear_nose", "gear_left", "gear_right")):
+        x, y = ((152, 1116), (140, 1131), (164, 1131))[k]
+        lamp(f"lamp_{key}_0", fo3(x, y, 0.004, "L"), 0.010, 0.010, mats, key, "green")
+    f35.put_toggle("PITCH_RATIO", fo3(192, 1180, 0.004, "L"), mats, "f15i/pitch-ratio", modelled=1.0)
+    # The left knee panel: the arresting hook switch (item 36), the emergency landing gear handle (39).
+    f35.put_toggle("HOOK", fo3(322, 1298, 0.004, "WL"), mats, "f15i/hook", modelled=0.0)
+    # The emergency gear handle: FO-3's D-handle (item 39, about 5 x 9 cm), its loop standing 4 cm toward the pilot,
+    # yellow with black bands (FO-3's hatching, P1 / P2's colours), pulled out.
+    gm = fo3(284, 1226, 0.004, "WL")
+    loop = [(0.0, 0.042 * math.cos(a), 0.040 * math.sin(a)) for a in np.linspace(0.0, math.pi, 17)]
+    dh = []
+
+    def d_handle():
+        for k in range(8):  # eight bands along the loop, yellow and black in turn
+            kit.sweep(f"c_ALT_GEAR_{k}", mats.yellow if k % 2 == 0 else mats.hatg, kit.rounded_rect(0.012, 0.016, 0.005),
+                      loop[2 * k:2 * k + 3], ref=(1, 0, 0))
+            dh.append(f"c_ALT_GEAR_{k}")
+
+    f35.placed(gm, d_handle)
+    f35.put_push("ALT_GEAR", gm, mats, "f15i/gear/emer-handle", pull=True, travel=f35.PULL_M, parts=dh)
+    # The internal canopy jettison handle: "black and yellow striped ... under the left canopy sill just aft of the
+    # instrument panel" (TO 1F-15E-1 section I, Canopy). On the sill's inboard wall where P1 shows it: P1's (95, 437)
+    # of 710 x 475 cast through its camera onto the shell (the wall's normal there 0.966 / 0 / -0.259). As P1: a
+    # rounded yellow grip about 4 cm fore and aft, 6 cm high, standing 3 cm off the wall, upright, two steep black bands
+    # down its aft face (the one the pilot sees) and its white unlock lever pointing up and inboard. A part only: the
+    # sim has no canopy jettison.
+    n = Vector((0.966, 0.0, -0.259))
+    up = Vector((0.259, 0.0, 0.966))
+    wall = Matrix((up.cross(n), up, n)).transposed().to_4x4()  # x aft-to-nose, y up the wall, z inboard
+    wall.translation = Vector((-0.510, 0.679, -0.579))
+
+    def canopy_jett():
+        kit.box("canopy_jett_plate", (0, 0, 0.002), (0.060, 0.095, 0.004), mats.sill_plate, bevel=0.002)
+
+        def grip():  # in the grip's own frame: its bands square to `nrm` in that frame
+            # (53 mm high: P1's top at its y 835, ours at 827 with 58 mm; the foot stays; review 32)
+            g = kit.box("canopy_jett", (0, 0, 0), (0.042, 0.053, 0.034), mats.jett_yellow, bevel=0.011)
+            # rounded, as P1's bulbous grip (review 30: the 11 mm bevel with hard normals read a sharp cuboid)
+            bv = g.modifiers["bevel"]; bv.width, bv.segments, bv.harden_normals = 0.016, 6, False
+            # P1's lower part tapers to a narrow foot by the wall (its yellow at rows 905-917 of 1420 x 950 10-30 px
+            # wide from x 155, ours 33 px; review 33): below 10 mm under the middle, narrowed toward the wall (-z)
+            kit.bisect([g], lambda _p: True, Vector((0, -0.010, 0)), Vector((0, 1, 0)))
+            for v in g.data.vertices:
+                if v.co.y < -0.011: v.co.z = -0.017 + (v.co.z + 0.017) * 0.3
+                # its top a dome (P1's top row 1 px wide at its y 835, ours a flat face 13 px)
+                if v.co.y > 0.02: v.co.x *= 0.85; v.co.z *= 0.85
+            # and a lug inboard under the unlock lever, in shade (P1 dim yellow at x 207-232 of rows 892-902, brownish
+            # grey at row 888; review 35), out to P1's x 229-232 (review 36)
+            kit.box("canopy_jett_lug", (-0.012, -0.0015, 0.036), (0.016, 0.004, 0.024), mats.jett_yellow_dim,
+                    bevel=0.003)
+            # P1: two bands down its aft face, upright (P1's x 166-177 and 193-198 at its rows 872-896)
+            # (P1's top third solid yellow, its bands from its row 864 at x 168-175 and 194-200, ~7 px; review 34)
+            # (the left on the aft face; the right on the inboard side's aft 12 mm: P1 row 880 yellow
+            # x 176-194 between them, the right band 195-200, then yellow 201-206 to the lever; review 35)
+            band(g, mats.jett_band, Vector((0.0, 0.3, 1.0)).normalized(), (0.002,), 0.007, ymax=0.022, face=Vector((-1.0, 0.0, 0.0)))
+            band(g, mats.jett_band, Vector((1.0, 0.0, 0.0)), (-0.0195,), 0.021, ymax=0.022, face=Vector((0.0, 0.0, 1.0)))
+            # its dome's up-facing faces above the bands' top cut (P1's top rows a deeper yellow; review 36)
+            band(g, mats.jett_yellow_top, Vector((0.0, 1.0, 0.0)), (0.0335,), 0.023, face=Vector((0.0, 1.0, 0.0)))
+            # the white unlock lever on its aft face, up and inboard (P1: about 55 deg from the horizontal)
+            kit.box("canopy_jett_unlock", (-0.023, 0.031, 0.038), (0.007, 0.024, 0.007), mats.needle, rot=(25, 0, 0),
+                    bevel=0.002)
+
+        f35.placed(Matrix.Translation((-0.045, 0.0375, 0.018)), grip)
+
+    f35.placed(wall, canopy_jett)
+    # The wall around it: P1 shows it mid grey (63 / 255 sRGB) where the shell is black. P1's polygon there cast through
+    # its camera onto the shell, 4 mm proud (sill_wall.json); the handle's black placard (P1 (115-138, 423-455), about
+    # 3.5 x 7.5 cm) on it, 3 mm proud of the wall.
+    sill_wall(mats)
+    pa, pb, pc = Vector((-0.4824, 0.7022, -0.5691)), Vector((-0.4510, 0.7130, -0.5767)), Vector((-0.4948, 0.7048, -0.6431))
+    u, v = (pb - pa).normalized(), (pa - pc).normalized()
+    pl = Matrix((u, v, u.cross(v))).transposed().to_4x4()
+    pl.translation = (pb + pc) / 2 + u.cross(v) * 0.003
+    # P1's placard is black with small white lettering: four thin grey lines of it across (its mean 35 of 255; at sill_lip
+    # they read white in the game).
+    f35.placed(pl, lambda: [kit.box("canopy_jett_placard", (0, 0, 0.001), (0.034, 0.075, 0.002), mats.hatg, bevel=0.0)]
+               + [kit.box(f"canopy_jett_placard_l{k}", (0, y, 0.0022), (0.024, 0.002, 0.0004), mats.sill_plate, bevel=0.0)
+                  for k, y in enumerate((0.026, 0.012, -0.004, -0.020))])
+    # The lower right (item 19): the JFS control handle (a T) and the brake hold switch.
+    jm = fo3(940, 1140, 0.004, "R")
+    jfs = []
+    f35.placed(jm, lambda: jfs.extend((
+        kit.box("jfsm_stem", (0, 0, 0.012), (0.006, 0.006, 0.024), mats.alu, bevel=0.001),
+        kit.box("jfsm_t", (0, 0, 0.026), (0.040, 0.010, 0.010), mats.yellow, bevel=0.003))))
+    f35.put_push("JFS_HANDLE", jm, mats, "f15i/engine/jfs-handle", pull=True, travel=f35.PULL_M,
+                 parts=[o.name for o in jfs])
+    f35.put_toggle("BRAKE_HOLD", fo3(1000, 1150, 0.004, "R"), mats, "f15i/brake-hold", modelled=0.0)
+    # The centre pedestal: the emergency brake / steering handle (item 31), the pedal adjust knob (32).
+    f35.put_push("EMER_BRAKE", fo3(486, 1132, 0.004, "P"), mats, "f15i/emer-brake", w=0.04, mat=mats.yellow,
+                 pull=True, travel=f35.PULL_M)
+    f35.put_push("PEDAL_ADJ", fo3(642, 1150, 0.012, "P"), mats, "f15i/pedal-adj", w=0.024, round_=True, pull=True,
+                 travel=0.01)
+
+
+
+def band(o, mat, nrm, offsets, width, ymax=None, face=None):
+    """Paints `o` with `mat` in bands `width` wide across it, square to the local direction `nrm` at `offsets` (its
+    faces cut along the bands' edges): the hazard stripes of a handle. With `ymax`, only below that local height; with
+    `face`, only on faces whose normal is within 60 degrees of that local direction. Other faces keep their material
+    (a second call adds bands)."""
+    if mat.name not in o.data.materials:
+        o.data.materials.append(mat)
+    k = o.data.materials.find(mat.name)
+    vs = [v.co for v in o.data.vertices]
+    offsets = [c + nrm.dot((Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2) for c in offsets]  # about its centre
+    for c in offsets:
+        for d in (c - width / 2, c + width / 2):
+            kit.bisect([o], lambda _p: True, nrm * d, nrm)
+    if ymax is not None:
+        kit.bisect([o], lambda _p: True, Vector((0, ymax, 0)), Vector((0, 1, 0)))
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for f in bm.faces:
+        t = f.calc_center_median().dot(nrm)
+        if (any(abs(t - c) < width / 2 for c in offsets) and (ymax is None or f.calc_center_median().y < ymax)
+                and (face is None or f.normal.dot(face) > 0.5)):
+            f.material_index = k
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def cast_rows(name, fname, band_mats, key="rows"):
+    """A surface from rows of P1's pixels cast through its camera onto the shell (tools/f15i/<fname>, its `key`), a quad
+    between each two neighbours of two rows; the band between rows j and j + 1 takes band_mats[j] (zero-height quads
+    left out)."""
+    rows = json.load(open(os.path.join(HERE, fname)))[key]
+    n = len(rows[0])
+    verts = [p for row in rows for p in row]
+    faces, mat_ix = [], []
+    for j in range(len(rows) - 1):
+        for i in range(n - 1):
+            if rows[j][i] == rows[j + 1][i] and rows[j][i + 1] == rows[j + 1][i + 1]:
+                continue
+            faces.append([j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i][::-1])  # toward the seat
+            mat_ix.append(min(j, len(band_mats) - 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    for mt in band_mats:
+        me.materials.append(mt)
+    for f, k in zip(me.polygons, mat_ix):
+        f.material_index = k
+    kit.scene().collection.objects.link(bpy.data.objects.new(name, me))
+
+
+def sill_wall(mats):
+    """The mid grey wall left of the main panel (tools/f15i/sill_wall.json: rows of P1's pixels across its polygon cast
+    onto the shell); and the left sill's front: P1's sill runs level at its y 400 from x 46 out to the frame's edge with
+    a pale lip, where the shell's edge drops away (sill_cap.json: that edge and the lip cut at the shell's edge's
+    distance ahead, so the cap stands on the shell's sill, 4 mm proud)."""
+    cast_rows("sill_wall", "sill_wall.json", [mats.sill_plate])
+    cast_rows("sill_cap", "sill_cap.json", [mats.sill_lip, mats.sill_dark])
+    # Right of the main panel, under the right sill, P1 shows a mid grey wall with the caution lights panel (FO-3 item
+    # 34) in it: near black (P1 18 / 17 / 15), two columns of unlit lamp windows (dark glass) in rows; right of it a
+    # dark brown box. The shell is black there (wall_r.json: P1's polygons cast onto the shell as above, the wall and
+    # the box 4 mm proud of it, the panel 8 mm).
+    cast_rows("wall_r", "wall_r.json", [mats.wall_r], "wall")
+    cast_rows("caution_r", "wall_r.json", [mats.hatg] + [mats.hatg, mats.screen] * 8, "caution")
+    cast_rows("caution_r_div", "wall_r.json", [mats.panel], "divider")
+    cast_rows("box_r", "wall_r.json", [mats.box_r], "box")
+
+
+def adi(m, r, mats, case=True):
+    """The standby attitude indicator (item 22): its case and a ball, grey sky over black earth with a white horizon,
+    turned by the roll (about the view) and the pitch (about its lateral axis)."""
+    if case:
+        gauge("ADI_case", m, r, mats, needle=False, ticks=0)
+    # A ball larger than the dial (1.4 r), its centre 1.19 r behind the case's face: it stands 6 mm proud and fills the
+    # bezel's window (radius 0.74 r: build.py FG_DECALS "22", inside the photo's roll scale), so from the seat (30 deg
+    # over the face) the horizon sits near the window's middle as in P1. At 0.95 r and 0.6 r behind, a dome 8 mm proud,
+    # the seat saw its top: all sky. The pitch moves the horizon 1.4 times the real ball's (inferred).
+    R = r * 1.4
+    c = m @ Vector((0, 0, -r * 1.19))  # sunk into the case: only its front cap shows through the dial's window (P1)
+    parts = []
+    for name, mat, z0 in (("ADIm_sky", mats.sky, 1), ("ADIm_earth", mats.earth, -1)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=R, location=(0, 0, 0))
+        o = bpy.context.active_object
+        o.name = name
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0),
+                               plane_no=(0, 0, -z0), clear_outer=True)  # clear_outer drops the normal's side
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.materials.append(mat)
+        bpy.ops.object.shade_smooth()
+        parts.append(o)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=0.0008, location=(0, 0, 0))
+    hz = bpy.context.active_object
+    hz.name = "ADIm_horizon"
+    hz.data.materials.append(mats.needle)
+    parts.append(hz)
+    # The ball's z up is the face's up, its x right: placed at the dial's centre with the face's turn.
+    rot = m.to_3x3().to_4x4() @ Matrix.Rotation(math.radians(-90), 4, 'X')
+    for o in parts:
+        o.matrix_world = Matrix.Translation(c) @ rot @ o.matrix_world
+    kit.box("ADI_wings", tuple(m @ Vector((0, 0, 0.016))), (r * 1.1, 0.0016, 0.0016), mats.needle, bevel=0)
+    f35.placed(m, lambda: kit.box("ADI_wings_dot", (0, 0, 0.0165), (0.003, 0.003, 0.0016), mats.needle, bevel=0))
+    anim("ADI_ball", parts, c,
+         [{"prop": "orientation/roll-deg", "centre": [0, 0, 0], "axis": face_axis(m, (0, 0, -1)), "factor": 1.0,
+           "offset": 0.0},
+          {"prop": "orientation/pitch-deg", "centre": [0, 0, 0], "axis": face_axis(m, (1, 0, 0)), "factor": 1.0,
+           "offset": 0.0}])
+
+
+# --- the glareshield, the HUD, the canopy's bow and rails ----------------------------------------------------------
+
+# The windscreen bow's inner edge (|x|, y, z about the eye, m), sampled on setup's FlightGear canopy (raam.rs
+# cockpit) at the descriptor's eye: measured coordinates only, so the items hang where its bow is.
+BOW = [(0.007, 0.612, 0.201), (0.129, 0.607, 0.185), (0.173, 0.603, 0.172), (0.256, 0.592, 0.137),
+       (0.294, 0.585, 0.115), (0.331, 0.577, 0.089), (0.395, 0.559, 0.030), (0.423, 0.549, -0.003)]
+
+
+def canopy(mats):
+    """FO-3's canopy-bow items (bow_items: on the canopy, cockpit3d.gd). The windscreen's aft arch (fixed: P2 shows it
+    bare with the canopy up), the canopy and its rails are FlightGear's (setup's cockpit_fg.glb: raam.rs cockpit)."""
+    # On the bow's frame over its inner edge, 3 cm toward the pilot (P1 from the seat shows none of them under the
+    # edge): the lock / shoot lights (item 1) either side of the HUD, the air refuelling ready light (2) left, the
+    # standby compass (3) right. Their x is FO-3's page x scaled to the bow (0.75: the drawing's arc is wider); their
+    # sizes are FO-3's, their mounts inferred.
+    for name, x, w, h, mat in (("bow_lock_shoot_l", -0.218, 0.066, 0.060, mats.lens_cluster),
+                               ("bow_lock_shoot_r", 0.219, 0.067, 0.060, mats.lens_cluster),
+                               ("bow_ar_ready", -0.142, 0.049, 0.034, mats.lens_cluster),
+                               ("bow_compass", 0.141, 0.075, 0.096, mats.bezel)):
+        y, z = (float(np.interp(abs(x), [b[0] for b in BOW], [b[k] for b in BOW])) for k in (1, 2))
+        kit.box(name, (x, y - 0.03 - 0.015, z + h / 2), (w, 0.03, h), mat, bevel=0.003)
+    # The windscreen arch's aft face (fixed; P1: about twice the shell's arch wide, a dark lip along its inner edge
+    # (45), a mid grey face (100-110) and a thin dark rim at its outer edge): tools/f15i/arch.json, P1's edges cast on
+    # the shell's arch, 25 mm in front of it.
+    for side in ("left", "right"):
+        cast_rows(f"arch_face_{side[0]}", "arch.json", [mats.sill_dark, mats.arch_grey, mats.sill_dark], side)
+    # The HUD camera on the combiner's foot, on the jet's centre line (P1 (734-776, 330-364) of 1420 x 950, cast through
+    # its camera onto the foot): a dark box 3 cm wide, its pale grey dome on top (fixed: not on the canopy).
+    kit.box("hud_camera", (0.0, 0.665, -0.104), (0.030, 0.020, 0.022), mats.hood, bevel=0.002)
+    kit.cyl("hud_camera_top", (0.0, 0.667, -0.093), 0.011, 0.016, mats.gear_knob, verts=24)
+    # The HUD's mount fittings, pale metal, each side of its lower bar down to the coaming (P1 of 1420 x 950, cast
+    # through its camera 0.632 m ahead, just in front of the coaming): left a bent arm (553, 352) - (565, 370) -
+    # (575, 398); right an upright loop about (941, 380), 10 x 11 mm, on a stem down to (941, 402) (P1's loop 17 x 15 px,
+    # its top at y 372; 19 mm read 32 px from 363, review 32).
+    disc = [(0.003 * math.cos(a * math.pi / 4), 0.003 * math.sin(a * math.pi / 4)) for a in range(8)]
+    # left: P1's bracket ~20 px wide (13 mm), a flat bar 4 mm thick
+    kit.sweep("hud_mount_l", mats.hud_mount_l, [(u * 2.2, v * 0.8) for u, v in disc],
+              [(-0.1454, 0.632, -0.0962), (-0.1400, 0.632, -0.1040), (-0.1375, 0.632, -0.1089),
+               (-0.1340, 0.632, -0.1190), (-0.1313, 0.632, -0.1291)], ref=(0, 1, 0))
+    kit.sweep("hud_mount_r", mats.hud_mount, [(u * 0.6, v * 0.6) for u, v in disc],
+              [(0.1264 + 0.0048 * math.sin(a * math.pi / 8), 0.632, -0.1160 + 0.0055 * math.cos(a * math.pi / 8))
+               for a in range(17)], ref=(0, 1, 0))
+    kit.sweep("hud_mount_r_stem", mats.hud_mount, [(u * 0.6, v * 0.6) for u, v in disc],
+              [(0.1264, 0.632, -0.1218), (0.1276, 0.632, -0.1313)], ref=(0, 1, 0))
+
+
+# --- the consoles (tools/f15i/panel/consoles.json: TO 1F-15E-1's console pages traced) ---------------------------
+# Both consoles are the TO's face-on drawings (FO-2 the left, the right console's page) at their pixels: each panel a
+# slab CONSOLE_D proud of the deck, its face console_tex.png (panel/consoles.py: the drawing in the panel grey, its
+# legends white), every control the drawing shows built at its pixel. CS m a page pixel (FO-3's measured 0.85 mm;
+# inferred: the foldout's pages one scale); the inboard edges CONSOLE_IN off the centre line, the forward ends at
+# CONSOLE_FWD (the knee panels' foot, as before).
+CONSOLES = json.load(open(os.path.join(PANEL_DIR, "consoles.json")))
+CS = CONSOLES["scale"]
+CONSOLE_IN, CONSOLE_FWD, CONSOLE_D = 0.245, 0.52, 0.004
+CONSOLE_TEX = os.path.join(PANEL_DIR, "console_tex.png")
+
+
+def cpx(side, px, py):
+    """Console `side`'s page pixel as (x, y) about the eye."""
+    S = CONSOLES[side]
+    s = -1 if side == "left" else 1
+    return (s * CONSOLE_IN + (px - S["inner_px"]) * CS, CONSOLE_FWD - (py - S["fwd_py"]) * CS)
+
+
+def cpage(side, px, py, d=0.0):
+    """The frame on console `side`'s panel face at page pixel (px, py), `d` m above it: x right, y forward, z up."""
+    return Matrix.Translation((*cpx(side, px, py), CZ + CONSOLE_D + d))
+
+
+SLAB_BEVEL = 0.0012
+
+
+def _slab(name, side, pts, h0, h1, top, wall, to3d=None, uv=True):
+    """A prism over the page polygon `pts` (console `side`'s pixels) between heights h0 and h1 along its normal, its
+    outer face `top` (UVs into console_tex.png at the page pixels), its walls `wall`; `to3d(px, py, h)` places a page
+    pixel (by default on the deck: h the height z)."""
+    import bmesh
+    S = CONSOLES[side]
+    to3d = to3d or (lambda px, py, h: (*cpx(side, px, py), h))
+    x0, y0 = S["crop"][:2]
+    widths = [CONSOLES[k]["crop"][2] - CONSOLES[k]["crop"][0] for k in ("left", "right")]
+    off = 0 if side == "left" else widths[0]
+    W, H = sum(widths), max(CONSOLES[k]["crop"][3] - CONSOLES[k]["crop"][1] for k in ("left", "right"))
+    bm = bmesh.new()
+    lo = [bm.verts.new(to3d(px, py, h0)) for px, py in pts]
+    hi = [bm.verts.new(to3d(px, py, h1)) for px, py in pts]
+    page = {v: p for vs in (lo, hi) for v, p in zip(vs, pts)}
+    bm.faces.new(hi).material_index = 0
+    n = len(pts)
+    for i in range(n):
+        bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i])).material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ul = bm.loops.layers.uv.new("UVMap")  # (the name every part uses: one layer after the join)
+    for face in bm.faces:
+        for lp in face.loops:
+            px, py = page[lp.vert]
+            lp[ul].uv = ((off + px - x0) / W, 1 - (py - y0) / H) if uv else (0, 0)
+    # The top's edges rounded (a panel's machined edge; flat slabs read as paper): their UVs interpolated
+    rim = [e for e in bm.edges if all(v in hi for v in e.verts)]
+    bmesh.ops.bevel(bm, geom=rim, offset=min(SLAB_BEVEL, abs(h1 - h0) / 3), segments=2, affect="EDGES",
+                    profile=0.5)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(top)
+    me.materials.append(wall)
+    o = bpy.data.objects.new(name, me)
+    kit.scene().collection.objects.link(o)
+    return o
+
+
+# The wall items (consoles.json "wall"): drawn folded out beside the console, so on the wall the drawing's x away from
+# the console's outer edge is height above the deck (inferred from the fold); their housings stand WALL_D out from
+# the wall at WALL_X off the centre line, their faces toward the seat.
+# WALL_Z0: their foot above the deck, clear of the console's controls by its outer edge (at 0.012 the IFF ANT SEL and
+# EWWS housings came down over TEWS, UHF ANT and MODE; the shell's wall leans in over that strip, so they cannot go
+# further out: its inner face is at |x| 0.531 at the deck, 0.519 5 cm up).
+WALL_X, WALL_D, WALL_Z0 = 0.553, 0.035, 0.024
+
+
+def _wall_edge(side, py):
+    """The console's outer edge (page px) at page row py: the wall's foot."""
+    S = CONSOLES[side]
+    xs = [x for (x, y), (x2, y2) in zip(S["outline"], S["outline"][1:] + S["outline"][:1])
+          if x == x2 and min(y, y2) <= py <= max(y, y2)]
+    return min(xs) if side == "left" else max(xs)
+
+
+def wall3d(side, py_ref):
+    s = -1 if side == "left" else 1
+    edge = _wall_edge(side, py_ref)
+    return lambda px, py, h: (s * (WALL_X - h), cpx(side, px, py)[1], CZ + WALL_Z0 + abs(px - edge) * CS)
+
+
+def wpage(side, px, py, py_ref, d=0.0):
+    """The frame on a wall item's face at page pixel (px, py): x forward, y up, z out of the wall (toward the seat)."""
+    s = -1 if side == "left" else 1
+    p = Vector(wall3d(side, py_ref)(px, py, WALL_D + d))
+    lz, ly = Vector((-s, 0, 0)), Vector((0, 0, 1))
+    return Matrix.Translation(p) @ Matrix((ly.cross(lz), ly, lz)).transposed().to_4x4()
+
+
+def _inset(s, k=1.0):
+    """A panel's outline (page px) drawn k px in from its edges: the seams between the slabs."""
+    if "rect" in s:
+        x0, y0, x1, y1 = s["rect"]
+        return [(x0 + k, y0 + k), (x1 - k, y0 + k), (x1 - k, y1 - k), (x0 + k, y1 - k)]
+    P = s["poly"]
+    cx, cy = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)
+    return [(cx + (x - cx) * 0.99, cy + (y - cy) * 0.99) for x, y in P]
+
+
+HOUSING_H = 0.014  # the AERP connector block's height (inferred)
+
+
+def _part(kind, n, m, mats, r=0):
+    """A control the drawing shows and the sim does not work, at frame `m`: its kind as consoles.json's."""
+    if kind in "tTg":
+        f35.placed(m, lambda: f35.toggle(n, 0, 0, mats, z0=0.0, length=0.010, lean=0 if kind == "T" else 20,
+                                         guard=mats.red if kind == "g" else None))  # T: 3-position, at its centre
+    elif kind == "L":  # a lever standing in its slot
+        f35.placed(m, lambda: (kit.box(n + "_slot", (0, 0, 0.0005), (0.008, 0.026, 0.001), mats.seal, bevel=0),
+                               kit.box(n, (0, 0.004, 0.007), (0.005, 0.006, 0.014), mats.metal, bevel=0.0015)))
+    elif kind in "kK":
+        rr = 0.0075 if kind == "K" else 0.0055
+        f35.placed(m, lambda: f35.rotary_knob(n, mats, rr, 0.009, mats.knob, ribs=8 if kind == "K" else 0))
+    elif kind == "b":
+        f35.placed(m, lambda: (kit.cyl(n + "_bz", (0, 0, 0.0015), 0.0068, 0.003, mats.bezel, rot=(0, 0, 0), verts=20),
+                               kit.cyl(n, (0, 0, 0.004), 0.0052, 0.004, mats.hat, rot=(0, 0, 0), verts=20)))
+    elif kind == "B":
+        f35.placed(m, lambda: (kit.box(n + "_bz", (0, 0, 0.002), (0.019, 0.019, 0.004), mats.bezel, bevel=0.001),
+                               kit.box(n, (0, 0, 0.0055), (0.015, 0.015, 0.004), mats.hat, bevel=0.001)))
+    elif kind == "w":
+        f35.placed(m, lambda: kit.box(n, (0, 0, 0.0015), (0.017, 0.009, 0.003), mats.lens_cluster, bevel=0.0008))
+    elif kind == "r":
+        f35.placed(m, lambda: kit.cyl(n, (0, 0, 0.002), 0.0052, 0.004, mats.lens_cluster, rot=(0, 0, 0), verts=16))
+    elif kind == "d":  # a dial: the face is the texture's; its rim and needle
+        rm = r * CS
+        f35.placed(m, lambda: (kit.cyl(n + "_rim", (0, 0, 0.002), rm + 0.002, 0.004, mats.bezel, rot=(0, 0, 0),
+                                       verts=32),
+                               kit.cyl(n + "_glass", (0, 0, 0.0042), rm, 0.0004, mats.dial, rot=(0, 0, 0), verts=32),
+                               kit.box(n + "_n", (0, rm * 0.35, 0.0048), (0.0012, rm * 0.75, 0.0004), mats.needle,
+                                       bevel=0)))
+    elif kind == "X":  # a raised housing (the AERP's connector block), `r` its page size (w, h)
+        f35.placed(m, lambda: kit.box(n, (0, 0, HOUSING_H / 2), (r[0] * CS, r[1] * CS, HOUSING_H), mats.housing,
+                                      bevel=0.003))
+    elif kind == "U":  # the utility light: a lamp body lying fore and aft on its clip, its lens aft
+        f35.placed(m, lambda: (kit.box(n + "_clip", (0, 0, 0.004), (0.020, 0.016, 0.008), mats.bezel, bevel=0.002),
+                               kit.cyl(n, (0, 0, 0.022), 0.016, 0.070, mats.housing, rot=(90, 0, 0), verts=20),
+                               kit.cyl(n + "_lens", (0, -0.036, 0.022), 0.013, 0.003, mats.lens_cluster,
+                                       rot=(90, 0, 0), verts=20)))
+    elif kind == "F":  # a hose stowage fitting
+        f35.placed(m, lambda: kit.cyl(n, (0, 0, 0.006), 0.009, 0.012, mats.alu, rot=(0, 0, 0), verts=16))
+    elif kind == "V":  # the anti-g valve's square fitting with its hose port
+        f35.placed(m, lambda: (kit.box(n, (0, 0, 0.006), (0.028, 0.028, 0.012), mats.bezel, bevel=0.003),
+                               kit.cyl(n + "_port", (0, 0, 0.013), 0.009, 0.004, mats.alu, rot=(0, 0, 0), verts=20)))
+
+
+def _wired(node, m, mats):
+    """The controls the sim works or moves (their props, modes and commands as before the rebuild; their legends are
+    the texture's)."""
+    t, rot, push = f35.put_toggle, f35.put_rotary, f35.put_push
+    if node.startswith("CAS_"):
+        t(node, m, mats, f"f15i/cas/{node[4:].lower()}", modelled=1.0, length=0.011)
+    elif node == "TO_TRIM":
+        push(node, m, mats, "f15i/cas/to-trim", w=0.010, round_=True)
+    elif node == "LAND_TAXI":  # the exterior lights' shared properties (cockpit3d.gd LAND_TAXI, LIGHTS_MASTER)
+        t(node, m, mats, "f35i/lights/land-taxi", lo=0.0, hi=2.0, modelled=0.0, length=0.011)
+    elif node == "EXT_LIGHTS":
+        rot(node, m, mats, "f35i/lights/master", ("", "", ""), deg=40.0, modelled=0.0, r=0.0055)
+    elif node == "INS":  # the sim's INS alignment (command 214)
+        rot(node, m, mats, "f15i/sensor/ins", ("",) * 6, deg=36.0, modelled=0.0, r=0.0075, ribs=8)
+    elif node == "RADAR":  # the radar's power (OFF / on), as the F-16's switches: between the drawing's OFF and ON
+        # ticks (STBY between, EMERG past ON: TO Fig 1-44)
+        rot(node, m, mats, "f15i/sensor/radar", ("", ""), deg=85.0, modelled=0.0, r=0.0075, ribs=8)
+    elif node == "JTIDS":  # OFF, POLL, NORM, SIL, HOLD on the drawing's ticks (Fig 1-44: OFF 35 deg left of POLL, the
+        # rest about 34 deg apart): it moves; the sim's data link is not on this jet
+        rot(node, m @ Matrix.Rotation(math.radians(-33.0), 4, "Z"), mats, "f15i/sensor/jtids", ("",) * 5, deg=34.0,
+            modelled=0.0, r=0.0075, ribs=8)
+    elif node in ("TF_RADAR", "NAV_FLIR"):
+        t(node, m, mats, f"f15i/sensor/{node.lower()}", modelled=0.0, length=0.010)
+    elif node.startswith("FUEL_"):
+        t(node, m, mats, f"f15i/fuel/{node.lower()[5:]}", modelled=1.0, length=0.011)
+    elif node == "FLAP":  # the flaps' key's (command 12; cockpit3d_controls.gd alt_flaps)
+        t(node, m, mats, "f15i/flaps", modelled=0.0, length=0.011)
+    elif node == "ANTI_SKID":  # TO p. 1-24: NORM, PULSER, OFF (moving only)
+        t(node, m, mats, "f15i/anti-skid", lo=0.0, hi=2.0, modelled=2.0, length=0.011)
+    elif node == "SLIPWAY":  # CLOSE, OPEN: the sim's AIR REFUEL system (command 296); ORIDE left out (no boom lock)
+        rot(node, m, mats, "f15i/fuel/slipway", ("", ""), deg=45.0, modelled=0.0, r=0.0075, ribs=8)
+    elif node == "OXY_SUPPLY":
+        t(node, m, mats, "f15i/oxy/supply", modelled=1.0, length=0.012)
+    elif node in ("GEN_L", "GEN_R"):  # either is the sim's one main power (start.rs)
+        t(node, m, mats, f"f15i/elec/gen-{node[-1].lower()}", modelled=1.0, length=0.011)
+    elif node == "EMER_GEN":
+        t(node, m, mats, "f15i/elec/emer-gen", lo=0.0, hi=2.0, modelled=1.0, length=0.011)
+    elif node.startswith("ENG_CONTR_"):
+        t(node, m, mats, f"f15i/engine/contr-{node[-1].lower()}", modelled=1.0, length=0.011)
+    elif node == "JFS":  # the sim's starter step
+        t(node, m, mats, "f16/engine/jfs-start-switch", modelled=1.0, length=0.011)
+    elif node.startswith("ENG_MASTER_"):
+        t(node, m, mats, f"f15i/engine/master-{node[-1].lower()}", modelled=1.0, guard=mats.red, length=0.011)
+    elif node == "lamp_jfs_ready_0":
+        lamp(node, m @ Matrix.Translation((0, 0, 0.002)), 0.010, 0.010, mats, "jfs_run", "ready")
+    elif node in ("LT_CONSOLE", "LT_INST", "LT_FLOOD"):  # the dimmers (cockpit3d.gd F15_FLOOD, F15_LABELS)
+        rot(node, m, mats, f"f15i/lights/{node[3:].lower()}", (), slide=True, r=0.0065)
+    elif node == "LT_TEST":
+        t(node, m, mats, "f15i/lights/test", modelled=0.0, rest=0.0, length=0.011)
+    elif node.startswith("ANTI_ICE_"):
+        t(node, m, mats, f"f15i/anti-ice/{node.lower()[9:]}", modelled=0.0, length=0.010)
+    else:
+        raise KeyError(node)
+
+
+def consoles(mats):
+    face = kit.material("f15e_console_face", (1, 1, 1), roughness=0.62, image=bpy.data.images.load(CONSOLE_TEX))
+    n = 0
+    for side in ("left", "right"):
+        S = CONSOLES[side]
+        # the console's body: its outline from the floor to the deck, the deck dark between the panels
+        _slab(f"console_{side}", side, S["outline"], FLOOR_Z, CZ, mats.plate, mats.panel, uv=False)
+        for item, _, s in S["panels"]:
+            _slab(f"cpanel_{side}_{item}", side, _inset(s), CZ, CZ + CONSOLE_D, face, mats.panel)
+        for item, name, (x0, y0, x1, y1) in S.get("wall", []):
+            pts, to3d = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], wall3d(side, (y0 + y1) / 2)
+            if "VENT" in name:  # a cooling vent: a dark grille of slats
+                _slab(f"cvent_{side}_{item}", side, pts, 0.0, WALL_D, mats.housing, mats.housing, to3d, uv=False)
+                for k in range(6):
+                    py = y0 + (y1 - y0) * (k + 0.5) / 6
+                    _slab(f"cvent_{side}_{item}_{k}", side, [(x0 + 4, py - 2), (x1 - 4, py - 2), (x1 - 4, py + 2),
+                                                             (x0 + 4, py + 2)], WALL_D, WALL_D + 0.004, mats.seal, mats.seal,
+                          to3d, uv=False)
+            else:
+                _slab(f"cwall_{side}_{item}", side, pts, 0.0, WALL_D, face, mats.panel, to3d)
+        for c in S.get("wall_controls", []):
+            kind, px, py = c[:3]
+            ref = next((y0 + y1) / 2 for _, _, (x0, y0, x1, y1) in S["wall"] if y0 <= py <= y1 and x0 - 30 <= px <= x1)
+            n += 1
+            _part(kind, f"sp{n}", wpage(side, px, py, ref), mats)
+        housings = [(c[1] - c[5] / 2, c[2] - c[6] / 2, c[1] + c[5] / 2, c[2] + c[6] / 2) for c in S["controls"]
+                    if c[0] == "X"]
+        for c in S["controls"]:
+            kind, px, py, node = c[:4]
+            on_x = kind != "X" and any(x0 <= px <= x1 and y0 <= py <= y1 for x0, y0, x1, y1 in housings)
+            m = cpage(side, px, py, HOUSING_H if on_x else 0.0)  # (a control on a housing: on its top)
+            if node:
+                _wired(node, m, mats)
+            else:
+                n += 1
+                _part(kind, f"sp{n}", m, mats, c[5:] if kind == "X" else c[5] if len(c) > 5 else 0)
+    throttles(mats)
+    # The canopy control handle (item 4) on the right wall over the console: OPEN aft, CLOSE forward.
+    cm = Matrix.Translation((SILL_X - 0.06, 0.05, CZ + 0.12))
+    cparts = []
+    f35.placed(cm, lambda: cparts.extend((
+        kit.box("canopym_arm", (0, 0, 0.0), (0.012, 0.012, 0.07), mats.alu, bevel=0.002),
+        kit.box("canopym_grip", (-0.012, 0, 0.035), (0.03, 0.022, 0.016), mats.yellow, bevel=0.004))))
+    kit.box("canopy_quadrant", (SILL_X - 0.045, 0.05, CZ + 0.10), (0.006, 0.10, 0.05), mats.plate, bevel=0.002)
+    f35.reg("CANOPY", [o.name for o in cparts], cm @ Vector((0, 0, -0.035)),
+            [{"centre": [0, 0, 0], "axis": f35.gltf(Vector((1, 0, 0))), "factor": -40.0, "offset": 40.0}],
+            {"prop": "f15i/canopy", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True,
+             "modelled": 0.0})  # 0 OPEN (aft), 1 CLOSE (forward)
+
+
+# The throttle grips' plan outlines (FO-2's page px, left console, the throttles at MIL as drawn): two boxy heads canted
+# about 11 deg, nearly touching; the outboard head's thumb plate on its outboard face (FO-2's strip there), the inboard
+# head's switch housings on its inboard face. Their heights (m above the console top) after Fig 1-2 / 1-14: heads
+# about as tall as wide, the outboard one deeper (its hand rest).
+GRIP_HEADS = (
+    ([(1038, 637), (1109, 622.5), (1111, 692.5), (1057.5, 705), (1052.5, 675), (1041, 666)], 0.075, 0.165),
+    ([(1121, 616), (1190, 602.5), (1204, 671), (1125, 687.5)], 0.095, 0.165),
+)
+
+
+def _grip_prism(name, pts, z0, z1, mat, bevel=0.004):
+    """A rounded block over the left console's page polygon `pts`, from CZ + z0 up to CZ + z1."""
+    xy = [cpx("left", px, py) for px, py in pts]
+    return kit.sweep(name, mat, [(-x, y) for x, y in xy], [(0, 0, CZ + z0), (0, 0, CZ + z1)], bevel=bevel,
+                     ref=(0, 1, 0))
+
+
+# The heads' rounded tops (Fig 1-2 / 1-14: no flat lids) and the outboard head's sloped thumb face (Fig 1-2: its
+# switch stack on a face leaning inboard as it rises): the top's radius and the slope's inset at the top (m).
+GRIP_TOP_R, GRIP_SLOPE = 0.014, 0.010
+
+
+def _offset(xy, d):
+    """The closed polygon `xy` (m, counter-clockwise) with each edge moved in by its own d[i] (mitred corners)."""
+    n, lines = len(xy), []
+    for i in range(n):
+        (ax, ay), (bx, by) = xy[i], xy[(i + 1) % n]
+        tx, ty = bx - ax, by - ay
+        k = math.hypot(tx, ty)
+        nx, ny = -ty / k, tx / k  # inward (left of the edge)
+        lines.append(((ax + nx * d[i], ay + ny * d[i]), (tx, ty)))
+    out = []
+    for i in range(n):
+        (p, u), (q, v) = lines[i - 1], lines[i]
+        den = u[0] * v[1] - u[1] * v[0]
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
+        out.append((p[0] + u[0] * t, p[1] + u[1] * t))
+    return out
+
+
+def _grip_head(name, pts, z0, z1, mat, slope_out=0.0):
+    """A throttle head lofted over the page polygon `pts` (FO-2's plan at its foot) from CZ + z0 to CZ + z1: its top
+    rounded by GRIP_TOP_R, its outboard faces (outward normal mostly -x) leaning in by `slope_out` at the top."""
+    import bmesh
+    xy = [cpx("left", px, py) for px, py in pts]
+    if sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(xy, xy[1:] + xy[:1])) < 0:
+        xy = xy[::-1]
+    outb = []
+    for (ax, ay), (bx, by) in zip(xy, xy[1:] + xy[:1]):
+        k = math.hypot(bx - ax, by - ay)
+        outb.append((by - ay) / k < -0.6)  # the outward normal (dy, -dx) / k points outboard
+    h, r = z1 - z0, GRIP_TOP_R
+    levels = [(0.0, 0.002), (0.004, 0.0)] + [(h - r + r * math.sin(t), r * (1 - math.cos(t)))
+                                              for t in np.linspace(0, math.pi / 2 * 0.92, 6)]
+    bm = bmesh.new()
+    rings = []
+    for z, inset in levels:
+        d = [inset + (slope_out * z / h if o else 0.0) for o in outb]
+        rings.append([bm.verts.new((x, y, CZ + z0 + z)) for x, y in _offset(xy, d)])
+    n = len(xy)
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(n):
+            bm.faces.new((r0[i], r0[(i + 1) % n], r1[(i + 1) % n], r1[i]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    kit.scene().collection.objects.link(o)
+    me.materials.append(mat)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    b = o.modifiers.new("bevel", 'BEVEL')  # the upright corners rounded as drawn
+    b.width, b.segments, b.limit_method, b.angle_limit = 0.006, 3, 'ANGLE', math.radians(40)
+    return o
+
+
+def throttles(mats):
+    """The two throttles side by side on the left console's inboard column (item 4): boxy heads on thin arms sliding
+    in their slots (FO-2's plan, Fig 1-2 / 1-14's sides), static, their switches as parts; their parts throttlem_* (the
+    export joins them into `throttle`, slid with the throttle)."""
+    box = kit.box  # (the quadrant's slots and legends are the console texture's)
+
+    def at(px, py, z):
+        return Vector((*cpx("left", px, py), CZ + z))
+
+    for k, x in enumerate(THROTTLE_X):
+        box(f"throttlem_arm{k}", (x, THROTTLE_Y, CZ + 0.05), (0.010, 0.040, 0.10), mats.bezel, bevel=0.003)
+    for k, (pts, z0, z1) in enumerate(GRIP_HEADS):
+        _grip_head(f"throttlem_head{k}", pts, z0, z1, mats.grip, GRIP_SLOPE if k == 0 else 0.0)
+    # The outboard head's thumb plate, top to bottom: microphone, speed brake, boat switch; the weapon / mode lever
+    # out of its aft foot (FO-2's paddle); the finger lift under its front (FO-2's tab).
+    lean = math.atan2(GRIP_SLOPE, GRIP_HEADS[0][2] - GRIP_HEADS[0][1])
+    out = Vector((-math.cos(lean), 0, math.sin(lean)))
+
+    def thumb(px, py, z):  # a point on the sloped thumb face at height z (FO-2's foot px moved in by the slope)
+        return at(px, py, z) + Vector((GRIP_SLOPE * (z - GRIP_HEADS[0][1]) / (GRIP_HEADS[0][2] - GRIP_HEADS[0][1]),
+                                       0, 0))
+
+    f35.hat("throttlem_mic", thumb(1043, 645, 0.140), out, 0.0050, mats)
+    f35.hat("throttlem_spdbrk", thumb(1044, 657, 0.123), out, 0.0045, mats)
+    box("throttlem_boat", thumb(1042, 667, 0.107) + out * 0.002, (0.006, 0.013, 0.006), mats.hatg,
+        rot=(0, -math.degrees(lean), 0), bevel=0.002)
+    _grip_prism("throttlem_wpn_mode", [(1054, 683), (1030, 686.5), (1015, 681), (1017, 699), (1030, 693),
+                                       (1054, 690)], 0.088, 0.094, mats.knob, bevel=0.0015)
+    _grip_prism("throttlem_lift0", [(1075, 621.5), (1088, 619), (1089.5, 626), (1076.5, 628.5)], 0.080, 0.086,
+                mats.alu, bevel=0.0015)
+    # The inboard head: the target designator's housing on its front (FO-2's tab) with the TDC, the coolie at its
+    # front inboard corner; on its inboard face the antenna elevation wheel with the laser fire button below and aft,
+    # and the countermeasures dispenser (pinky) under them; its finger lift. (The flap switch is the quadrant's, on the
+    # console: FO-2 draws one, outboard of the slots; Fig 1-2 marks it "not in view" behind the grips.)
+    _grip_prism("throttlem_tdc_box", [(1128.75, 605), (1152.5, 598.75), (1155, 608.75), (1131.25, 613.75)], 0.122,
+                0.152, mats.knob, bevel=0.002)
+    f35.hat("throttlem_tdc", at(1142.5, 606, 0.137), Vector((0, 1, 0)), 0.0060, mats, four_way=True)
+    _grip_prism("throttlem_coolie", [(1167.5, 600), (1179, 597.5), (1180.5, 604), (1169, 606.5)], 0.142, 0.160,
+                mats.hatg, bevel=0.002)
+    kit.cyl("throttlem_ant_elev", at(1201, 629.5, 0.150), 0.009, 0.0125, mats.hatg, rot=(0, 90, 0), verts=24)
+    _grip_prism("throttlem_laser_box", [(1200, 637.5), (1213, 637.5), (1215, 663.5), (1202, 663.5)], 0.100, 0.140,
+                mats.knob, bevel=0.002)
+    f35.hat("throttlem_laser", at(1214, 646, 0.130), Vector((1, 0, 0)), 0.0045, mats)
+    box("throttlem_cmd", at(1215, 657, 0.108), (0.005, 0.012, 0.006), mats.hatg, bevel=0.002)
+    box("throttlem_lift1", at(1140, 621, 0.088), (0.022, 0.012, 0.005), mats.alu, bevel=0.0015)
+
+
+def stick(mats):
+    """The centre stick (inferred shape after the photos: a long column from a boot in the floor, the grip with its
+    trigger, weapon release and hats); its parts stickm_* (joined into `side_stick`, tilted about its foot)."""
+    sx, sy, sz = STICK_FOOT
+    for i, (r, dz) in enumerate(((0.05, 0.0), (0.042, 0.02), (0.035, 0.04), (0.028, 0.06))):
+        kit.cyl(f"stick_boot{i}", (sx, sy, sz + dz), r, 0.022, mats.boot, rot=(0, 0, 0), verts=24)
+    kit.cyl("stickm_column", (sx, sy, sz + STICK_LEN / 2), 0.011, STICK_LEN - 0.12, mats.knob, rot=(0, 0, 0),
+            verts=16)
+    sec = [(0.000, 0, 0.016, 0.018, 0.020, 0), (0.030, 4, 0.018, 0.022, 0.024, 0), (0.070, 10, 0.019, 0.024, 0.026, 0),
+           (0.100, 18, 0.019, 0.026, 0.025, 0), (0.125, 28, 0.017, 0.026, 0.020, 0),
+           (0.138, 36, 0.012, 0.018, 0.012, 0)]
+    g = f35.grip("stickm_grip", (sx, sy, sz + STICK_LEN - 0.14), sec, mats.grip, n=20)
+    top = len(sec) - 2
+    c, up, fwd = g[top][0], g[top][1], g[top][2]
+    f35.hat("stickm_trim", c + up * 0.004, up, 0.005, mats, four_way=True)
+    for name, s, a, r, four in (("pickle", top - 0.4, 150, 0.0045, False), ("castle", top - 0.6, 200, 0.0045, True),
+                                ("nws", top - 1.6, 270, 0.0040, False)):
+        p, nrm = f35.on_grip(g, s, a)
+        f35.hat(f"stickm_{name}", p, nrm + up * 0.4, r, mats, four_way=four)
+    p, _ = f35.on_grip(g, 2.6, 90)
+    blade = [tuple(p + fwd * df - up * du) for df, du in ((-0.006, 0.0), (0.004, 0.004), (0.006, 0.014),
+                                                         (0.004, 0.022), (-0.005, 0.026))]
+    kit.sweep("stickm_trigger", mats.hatg, kit.rounded_rect(0.006, 0.012, 0.002), f35.spline(blade, 10), ref=(1, 0, 0))
+
+
+def tub(mats):
+    """The ejection handles on the seat's sides (ACES II: yellow and black loops). The floor, the footwell, the pedals
+    and the seat are FlightGear's (setup's cockpit_fg.glb)."""
+    ya, yf, zt = SEAT_PAN
+    for s in (-1, 1):
+        loop = [(s * 0.262 + s * 0.012 * math.sin(a), yf - 0.05 + 0.05 * (1 - math.cos(a)),
+                 zt + 0.07 + 0.03 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
+        kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.012, 0.012, 0.004), loop)
+
+
+def console_legends():
+    """The consoles' legend layer: a copy of each panel's face (cpanel_, cwall_) LEGEND_D over it with the face's UVs,
+    drawing console_legend.png (consoles.py: the face's white print, its cover as alpha) blended; the one material that
+    glows at night (CONSOLE_GLOW). By day it draws what the face beneath shows."""
+    import bmesh
+    mat = kit.material("f15e_console_legend", (1, 1, 1), roughness=0.62,
+                       image=bpy.data.images.load(CONSOLE_LEGEND))
+    nt = mat.node_tree
+    nt.links.new(nt.nodes.active.outputs["Alpha"], nt.nodes["Principled BSDF"].inputs["Alpha"])  # (glTF: BLEND)
+    for o in list(kit.scene().objects):
+        if o.type != 'MESH' or not o.name.startswith(("cpanel_", "cwall_")):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        top = max((f for f in bm.faces if f.material_index == 0), key=lambda f: f.calc_area())
+        nrm = top.normal.copy()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != 0 or f.normal.dot(nrm) < 0.999],
+                         context='FACES')
+        for v in bm.verts:
+            v.co += nrm * LEGEND_D
+        me = bpy.data.meshes.new(o.name.replace("c", "clegend_", 1))
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(mat)
+        kit.scene().collection.objects.link(bpy.data.objects.new(me.name, me))
+
+
+LEGEND_D = 0.0004  # the legend layer over its face (m)
+CONSOLE_LEGEND = os.path.join(PANEL_DIR, "console_legend.png")
+
+
+# --- export -----------------------------------------------------------------------------------------------------
+
+def build_all(mats):
+    panel_import()
+    main_panel(mats)
+    canopy(mats)
+    consoles(mats)
+    console_legends()
+    stick(mats)
+    tub(mats)
+    # The legends' text meshes: their coplanar fill triangles dissolved into ngons (the export triangulates them
+    # again with fewer): the letters keep their shape at about half the triangles.
+    import bmesh
+    for o in kit.scene().objects:
+        if o.type == 'MESH' and o.name.startswith("lbl_"):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts, edges=bm.edges)
+            bm.to_mesh(o.data)
+            bm.free()
+
+
+def preview(path, mats):
+    """A Cycles still from the eye (no export): PREVIEW_YAW / PREVIEW_PITCH / PREVIEW_FOV deg (or from PREVIEW_AT
+    toward PREVIEW_LOOK), PREVIEW_SIZE px, NIGHT=1 the night world."""
+    sc = kit.scene()
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    yaw, pitch = float(os.environ.get("PREVIEW_YAW", "0")), float(os.environ.get("PREVIEW_PITCH", "-14"))
+    cam.rotation_euler = (math.radians(90 + pitch), 0, math.radians(-yaw))
+    if os.environ.get("PREVIEW_AT"):  # a camera at x,y,z (m about the eye) looking at PREVIEW_LOOK x,y,z
+        cam.location = Vector([float(v) for v in os.environ["PREVIEW_AT"].split(",")])
+        look = Vector([float(v) for v in os.environ.get("PREVIEW_LOOK", "0,0.7,-0.35").split(",")])
+        cam.rotation_euler = (look - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.angle = math.radians(float(os.environ.get("PREVIEW_FOV", "85")))
+    cam.data.clip_start = 0.05
+    sc.camera = cam
+    night = bool(os.environ.get("NIGHT"))
+    kit.panel_world(night=night)
+    mats.night(night)
+    size = os.environ.get("PREVIEW_SIZE", "1600x1000").split("x")
+    sc.render.resolution_x, sc.render.resolution_y = int(size[0]), int(size[1])
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = int(os.environ.get("SAMPLES", "24"))
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def export(out):
+    flat = Mats(flat=True)
+    mats = Mats()
+    build_all(mats)
+    objs = [o for o in kit.scene().objects if o.type == 'MESH']
+    kit.deselect()
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.convert(target='MESH')
+    eye = Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))  # Blender: Z up, +Y nose
+    k = Matrix.Translation(eye) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4)
+    for o in objs:
+        o.matrix_world = k @ o.matrix_world
+    kit.bake_transforms(objs)
+    baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal,
+             mats.floor]
+    if not os.environ.get("NO_BAKE"):
+        f35.bake_atlas([o for o in objs if o.data.materials and o.data.materials[0] in baked], baked)
+    swap = {getattr(mats, a): getattr(flat, a) for a in vars(mats) if a != "lens"}
+    swap.update({mats.lens[key]: flat.lens[key] for key in mats.lens})
+    for o in objs:
+        for i, m in enumerate(o.data.materials):
+            o.data.materials[i] = swap.get(m, m)
+    named = dict(SCREENS)
+    named["HUD_glass"] = bpy.data.objects["HUD_glass"]
+    for node, (o, key, colour) in LAMPS.items():
+        if node != "lamp_gear_transit_0":
+            named[node] = o
+    pivots = {}
+    for node, rec in REG.items():
+        pivots[kit.join([bpy.data.objects[p] for p in rec["parts"]], node)] = k @ rec["pivot"]
+    gear_lamp = LAMPS["lamp_gear_transit_0"][0]
+    moving = []
+    for node, (parts, pivot, recs) in ANIMS.items():
+        parts = [p for p in parts if p is not gear_lamp]
+        o = kit.join(parts, node)
+        pivots[o] = k @ pivot
+        moving.append(o)
+    stick_o = kit.join([o for o in kit.scene().objects if o.name.startswith("stickm_")], "side_stick")
+    throttle = kit.join([o for o in kit.scene().objects if o.name.startswith("throttlem_")], "throttle")
+    eject = kit.join([o for o in kit.scene().objects if o.name.startswith("ejectm_")], "EJECT_HANDLE")
+    # FO-3's bow items, one node: cockpit3d.gd hangs it on the shell's canopy_frame, so they rise with the canopy (P2,
+    # the canopy up, shows the windscreen's arch bare).
+    bow = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o.name.startswith("bow_")], "bow_items")
+    pivots.update({stick_o: k @ Vector(STICK_FOOT)})
+    moving += [stick_o, throttle, eject, bow] + [o for o in pivots if o not in moving and o is not stick_o]
+    moving = list(dict.fromkeys(moving))
+    for o in list(named.values()) + moving:
+        vs = [v.co for v in o.data.vertices]
+        at = pivots.get(o, (Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2)
+        o.data.transform(Matrix.Translation(-at))
+        o.location = at
+    for name, o in named.items():
+        o.name = o.data.name = name
+    root = bpy.data.objects.new("f15i_cockpit3d", None)
+    kit.scene().collection.objects.link(root)
+    keep = set(named.values()) | set(moving) | {gear_lamp}
+    body = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o not in keep], "f15i_cockpit3d_body")
+    for o in [body] + moving + list(named.values()):
+        o.parent = root
+    handle = bpy.data.objects["gear_handle"]
+    vs = [v.co for v in gear_lamp.data.vertices]
+    c = (Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2
+    gear_lamp.data.transform(Matrix.Translation(-c))
+    gear_lamp.location = c - handle.location
+    gear_lamp.parent = handle
+    gear_lamp.name = gear_lamp.data.name = "lamp_gear_transit_0"
+    for o in kit.scene().objects:
+        o.select_set(True)
+    tmp = out + ".png.glb"
+    bpy.ops.export_scene.gltf(filepath=tmp, export_format='GLB', export_yup=True, use_selection=True,
+                              export_apply=True, export_lights=False, export_cameras=False, export_image_format='AUTO')
+    doc, blob = glb_ktx2.read_glb(tmp)
+    for m in doc["materials"]:
+        if m["name"] == "cockpit_baked":
+            m["pbrMetallicRoughness"]["baseColorFactor"] = [1 / f35.ATLAS_GAIN] * 3 + [1.0]
+        if m["name"] in ("f15e_panel_face", "f15e_console_face", "f15e_console_legend"):
+            m["pbrMetallicRoughness"]["baseColorFactor"] = [FACE_FACTOR] * 3 + [1.0]
+    glb_ktx2.write_glb(tmp, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])
+                                  for v in doc["bufferViews"]])
+    if os.environ.get("KEEP_PNG"):  # a research render's copy (Blender cannot read the KTX2 textures)
+        import shutil
+        shutil.copy(tmp, os.environ["KEEP_PNG"])
+    if os.environ.get("NO_BAKE"):
+        os.replace(tmp, out)
+    else:
+        # (the face's and the hood's dark tone images stay PNG: see FACE_FACTOR's note)
+        glb_ktx2.convert(tmp, out, uastc_all=True,
+                         keep_mats=("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit",
+                                    "f15e_mpd_top_lit"))
+        os.remove(tmp)
+
+    def lens(key):
+        return [round(c, 3) for c in
+                flat.lens[key].node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value[:3]]
+    meta = {"source": "ours, tools/f15i/cockpit3d.py --glb", "eye": [round(v, 5) for v in EYE_G],
+            "shell": "cockpit_fg.glb", "shell_tint": SHELL_TINT,
+            "lean_forward": [-0.10, -0.30], "scale": 1.0 / PRESENT_SCALE,
+            "day_fill": DAY_FILL, "day_fills": DAY_FILLS,
+            "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
+            "night_atlas": f35.NIGHT_ATLAS,
+            "night_glow": {"label": [0.18, 0.6, 0.25], "f15e_console_legend": CONSOLE_GLOW},
+            "lamps": {node: {"key": key, "hide": False, "colour": lens(colour)}
+                      for node, (o, key, colour) in LAMPS.items()},
+            "animations": {
+                "side_stick": [{"prop": "controls/flight/elevator", "centre": [0, 0, 0], "axis": [-1, 0, 0],
+                                "factor": STICK_DEG, "offset": 0.0},
+                               {"prop": "controls/flight/aileron", "centre": [0, 0, 0], "axis": [0, 0, -1],
+                                "factor": STICK_DEG, "offset": 0.0}],
+                "throttle": [{"type": "translate", "prop": "controls/engines/engine/throttle-movement",
+                              "axis": [0, 0, -1],
+                              "table": [[0.0, -THROTTLE_AFT / PRESENT_SCALE], [0.74, 0.0],
+                                        [0.75, THROTTLE_AB * 0.4 / PRESENT_SCALE],
+                                        [1.0, THROTTLE_AB / PRESENT_SCALE]]}]}}
+    for node, (parts, pivot, recs) in ANIMS.items():
+        meta["animations"][node] = recs
+    # The displays lit and blank (cockpit3d.gd _blank_screens): no F-15 format is built yet (the MPDs' and MPCD's,
+    # phase 4a; the UFC's LCD pages, open; the engine monitor display's). Their glow: the CRTs' (MPDs) a faint green
+    # black, the colour MPCD's neutral, the EMD backlit grey-green (inferred), the UFC P1's maroon.
+    meta["blank"] = {"MPD_L": [0.06, 0.12, 0.07], "MPD_R": [0.06, 0.12, 0.07], "MPCD": [0.06, 0.06, 0.07],
+                     "EMD": [0.09, 0.11, 0.09]}
+    meta["blank"]["UFC_LCD"] = [0.14, 0.05, 0.072]  # P1: the UFC's windows dark maroon, their floor ~35/11/16 of 255 under dim text, the bars ~38/28/28, glass and bars close in tone (review 28: [0.16, 0.072, 0.10] read as one red block at half size)
+    # Dark glass (P1's unlit faces read dark grey-green, not black, not the sky's blue): a faint, blurred clear-coat
+    # sheen and the glow brighter toward the edge (cockpit3d.gd _blank_screens); a low specular, as at 0.12 (and a
+    # clear coat of 0.25, at 0.1 still 14/25/26) the sky's reflection made the MPDs blue-teal (RGB 20/34/42).
+    meta["hud_glass"] = [0.0, 0.0, 0.0, 0.05]  # P1: the combiner about 5 % darker than the sky beside it, neutral
+    meta["blank_glass"] = {"clearcoat": 0.0, "clearcoat_roughness": 0.5, "centre": 0.8, "edge": 1.5,
+                           "specular": 0.03}
+    meta["controls"] = {}
+    for node, rec in REG.items():
+        meta["animations"][node] = [dict({"prop": rec["control"]["prop"]} if rec["control"] else {}, **a)
+                                    for a in rec["anim"]]
+        if rec["control"]:
+            meta["controls"][node] = rec["control"]
+    # The master caution and fire push-lights pressed while held; the ejection handles pulled.
+    into = f35.gltf((fo3(375, 609).to_3x3() @ Vector((0, 0, -1))).normalized())
+    for node, prop in (("lamp_master_caution_0", "f15i/master-caution-push"), ("lamp_eng_fire_0", "f15i/fire-push-l"),
+                       ("lamp_eng_fire_1", "f15i/fire-push-r")):
+        meta["animations"][node] = [{"type": "translate", "prop": prop, "axis": into,
+                                     "factor": f35.PUSH_M / PRESENT_SCALE, "offset": 0.0}]
+        meta["controls"][node] = {"prop": prop, "mode": "push", "press": 1.0, "rest": 0.0, "modelled": 0.0}
+    meta["animations"]["EJECT_HANDLE"] = [{"type": "translate", "prop": "f15i/seat/eject", "axis": [0, 1, 0],
+                                           "factor": f35.PULL_M / PRESENT_SCALE, "offset": 0.0}]
+    meta["controls"]["EJECT_HANDLE"] = {"prop": "f15i/seat/eject", "mode": "push", "press": 1.0, "rest": 0.0,
+                                        "modelled": 0.0}
+    json.dump(meta, open(os.path.splitext(out)[0] + ".json", "w"), indent=1)
+    tris = sum(len(p.vertices) - 2 for o in kit.scene().objects if o.type == 'MESH' for p in o.data.polygons)
+    print("COCKPIT3D", out, "triangles", tris, "bytes", os.path.getsize(out), "materials", len(body.data.materials))
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if PREVIEW:
+        mats = Mats()
+        build_all(mats)
+        preview(PREVIEW, mats)
+        return
+    export(sys.argv[sys.argv.index("--glb") + 1])
+
+
+if __name__ == "__main__":
+    main()

@@ -1400,7 +1400,13 @@ func _canopy(delta: float) -> void:
 	if part == null or part.axis == null:
 		return
 	for f: Node3D in _frames:
-		if is_instance_valid(f) and f.name == "canopy_frame" and part.has("hinge") and not f.has_node("CanopyLid"):
+		if (
+			is_instance_valid(f)
+			and f.name == "canopy_frame"
+			and part.has("hinge")
+			and not f.has_node("CanopyLid")
+			and not f.has_meta("whole_canopy")
+		):  # the F-15I's shell's (cockpit3d.gd): the whole canopy already
 			_canopy_lid(f, part, a.desc.get("eye", []))
 	var r := Basis(part.axis, a.canopy_open * a.canopy_up)
 	for f: Node3D in _frames:

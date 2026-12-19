@@ -1,4 +1,4 @@
-# The F-15I's HUD combiner, on the exterior's parts (raam.py hud), for the 3D cockpit too:
+# The F-15I's HUD combiner, shared by the 3D cockpit (cockpit3d.py glareshield) and the exterior's parts (raam.py hud):
 # measured on the F-15E photo from the seat with its camera fitted to the MPDs' screens, in metres about the eye
 # (x right, +y ahead, z up).
 import bpy

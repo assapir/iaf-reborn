@@ -201,7 +201,8 @@ pub fn runway(dir: &Path, base: &str, designator: &str, heading: f64, he: bool) 
 }
 
 /// What the current item still misses: a string key of the screen's and its argument (Null none); "" when nothing.
-/// `f`: {id (the item's), plane, main_power (the switch's position), starter (its step done), rpm (0..1), throttle,
+/// `f`: {id (the item's), plane, main_power (the switch's position), starter (its step done), rpm (0..1), lightoff
+/// (the RPM of the throttle's idle step, 0..1), throttle,
 /// throttle_off, avionics_off (the AVIONIC POWER switches still off, upper case), avionics_all (their count),
 /// ins_knob, ins_status [t, align_s, aligned], ins_norm, ins_nav, avionics (the self test passed)}.
 pub fn hint(f: &Value) -> (String, Value) {
@@ -209,9 +210,13 @@ pub fn hint(f: &Value) -> (String, Value) {
     let num = |k: &str| f[k].as_f64().unwrap_or(0.0);
     let f35 = s(f, "plane") == "f35i";
     let starter = f["starter"] == true;
+    // The RPM the throttle goes to idle at (0..1): the jet's (`lightoff`, the F-15I's 18 %), the F-16s' 20 % without.
+    let lightoff = f["lightoff"].as_f64().unwrap_or(0.2);
     match s(f, "id") {
         "main_power" if num("main_power") as i64 == 1 && !f35 => ("nb_hint_batt".into(), Value::Null),
-        "engine" if !f35 && starter && num("rpm") < 0.2 => ("nb_hint_rpm".into(), json!((num("rpm") * 100.0) as i64)),
+        "engine" if !f35 && starter && num("rpm") < lightoff => {
+            ("nb_hint_rpm".into(), json!([(num("rpm") * 100.0) as i64, (lightoff * 100.0).round() as i64]))
+        }
         "engine" if !f35 && starter && num("throttle") > num("throttle_off") => {
             ("nb_hint_throttle_off".into(), Value::Null)
         }
@@ -539,6 +544,8 @@ mod tests {
         assert_eq!(fill("to {runway} ±{tolerance}", "25R", "10", true), "to \u{2066}25R\u{2069} ±10");
         let (k, a) = hint(&json!({"id": "ins", "ins_knob": 1, "ins_status": [10.0, 90.5, false], "ins_norm": 1}));
         assert_eq!((k.as_str(), a), ("nb_hint_ins_norm", json!(81)));
-        assert_eq!(hint(&json!({"id": "engine", "plane": "f16i", "starter": true, "rpm": 0.155})).1, json!(15));
+        assert_eq!(hint(&json!({"id": "engine", "plane": "f16i", "starter": true, "rpm": 0.155})).1, json!([15, 20]));
+        let raam = json!({"id": "engine", "plane": "f15i", "starter": true, "rpm": 0.175, "lightoff": 0.18});
+        assert_eq!(hint(&raam).1, json!([17, 18]), "the F-15I's idle step at 18 %");
     }
 }

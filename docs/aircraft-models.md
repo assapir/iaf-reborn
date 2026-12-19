@@ -712,6 +712,10 @@ of our GPL-3.0-or-later repo, but anyone may use and change it, so it is handled
 and converted on the player's machine, never committed or distributed (graphics-research.md §3.7). Without the file
 (setup offline, or not run since) every F-15 keeps the original model with Models Detailed.
 
+Measurements taken on the FlightGear F-15 model are committed: points sampled on its surfaces, shapes fitted to
+them and UVs into its texture atlas (the F-15I's 3D cockpit uses them, docs/f15i.md §4.1). The model and its
+textures are never committed.
+
 | item | value |
 |---|---|
 | source | Richard Harrison's (Zaretto) F-15C, `github.com/Zaretto/fg-aircraft` `aircraft/F-15` at commit 062cb58 (2020-01-03): 3D model by Enrique Laso, rig by Richard Harrison, cockpit textures by GeneB; GPL-2.0-only (docs/credits.md) |
@@ -871,6 +875,11 @@ authors and the licence from docs/credits.md's F-15 row.
 step makes it: `assets/converted/own/planes/f15i/arm_front.png`, arm.json's `front`; docs/f15i.md §7.1), in the
 arming greens as the Sufa's (`tools/plane/kit.py` `arm_front_view`, f16i.md §8.1), with the conformal tanks' stations
 C, D, F and G on the tanks' racks.
+
+**Measurements.** The Ra'am's 3D cockpit commits measurements taken on this model: points sampled on its shell
+(`tools/f15i/arch.json`, `sill_wall.json`, `sill_cap.json`, `wall_r.json`, `panel/coaming_fit.json`, `cockpit3d.py`
+`BOW`), the strips cast on it in `shared/extra/models/cockpit3d/f15i.glb`, and UVs into its atlas (`build.py`
+`FG_DECALS`). The model and its textures are never committed; setup makes the shell (`cockpit_fg.glb`).
 
 The real F-15I[^raam-side][^raam-front][^raam-rear]: two seats under one canopy, conformal fuel tanks with tangential
 pylons, F100-PW-229 engines, a desert camouflage of sand, tan and green over light grey, and an eagle's head on the

@@ -1,0 +1,21 @@
+{
+"GEN_L": {"system": "gen"},
+"GEN_R": {"system": "gen"},
+"JFS": {"system": "starter", "click": [211, 0, 0], "prop": "f16/engine/jfs-start-switch", "on": 1, "off": 0},
+"JFS_HANDLE": {"click": [211, 1, 0], "on": 0, "off": 0},
+"CANOPY": {"click": [215, 0, 0], "prop": "f15i/canopy", "on": 1, "off": 0},
+"INS": {"click": [214, 0, 0], "turn": [214, 1, 0], "drag_px": 20, "prop": "f15i/sensor/ins", "on": 1, "off": 0},
+"RADAR": {"click": [219, 0, 4], "prop": "f15i/sensor/radar", "on": 1, "off": 0, "modelled": 0, "toggle": true},
+"NAV_FLIR": {"click": [219, 0, 6], "prop": "f15i/sensor/nav_flir", "on": 1, "off": 0, "modelled": 0, "toggle": true},
+"gear_handle": {"click": [14, 0, 0]},
+"ALT_GEAR": {"system": "alt_gear"},
+"BRAKE_HOLD": {"system": "parking_brake"},
+"FLAP": {"system": "alt_flaps"},
+"MASTER_ARM": {"system": "master_arm"},
+"SLIPWAY": {"system": "air_refuel"},
+"EMER_JETT": {"system": "emer_jett"},
+"FIRE_EXT": {"system": "fire_push", "click_to": -1},
+"lamp_master_caution_0": {"system": "master_caution"},
+"LT_TEST": {"system": "lamp_test", "rest": 0},
+"EJECT_HANDLE": {"system": "eject"}
+}

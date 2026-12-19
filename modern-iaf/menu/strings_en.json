@@ -506,7 +506,7 @@
 	"nb_on": "on",
 	"nb_answer": "Answer",
 	"nb_hint_batt": "Now at BATT: one more click to MAIN PWR",
-	"nb_hint_rpm": "Wait: RPM %d %% of 20 %%; the throttle stays at OFF",
+	"nb_hint_rpm": "Wait: RPM %d %% of %d %%; the throttle stays at OFF",
 	"nb_hint_throttle_off": "The throttle to OFF first, then up to idle",
 	"nb_hint_avionics": "Still off: %s",
 	"nb_hint_ins_off": "INS knob: one click to STOR HDG",

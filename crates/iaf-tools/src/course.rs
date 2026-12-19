@@ -29,9 +29,11 @@ const CHECK_MISSIONS: &[(&str, &str)] = &[
     ("f16d_ground_check", include_str!("../../../modern-iaf/data/missions/f16d_ground_check.json")),
     ("f16i_ground_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_check.json")),
     ("f35i_ground_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_check.json")),
+    ("f15i_ground_check", include_str!("../../../modern-iaf/data/missions/f15i_ground_check.json")),
     ("f16d_pattern_check", include_str!("../../../modern-iaf/data/missions/f16d_pattern_check.json")),
     ("f16i_pattern_check", include_str!("../../../modern-iaf/data/missions/f16i_pattern_check.json")),
     ("f35i_pattern_check", include_str!("../../../modern-iaf/data/missions/f35i_pattern_check.json")),
+    ("f15i_pattern_check", include_str!("../../../modern-iaf/data/missions/f15i_pattern_check.json")),
     ("f16d_navigation_check", include_str!("../../../modern-iaf/data/missions/f16d_navigation_check.json")),
     ("f16i_navigation_check", include_str!("../../../modern-iaf/data/missions/f16i_navigation_check.json")),
     ("f35i_navigation_check", include_str!("../../../modern-iaf/data/missions/f35i_navigation_check.json")),
@@ -956,6 +958,24 @@ pub fn course() -> &'static Course {
 mod tests {
     use super::*;
 
+    /// Jet `jet`'s checklist card (the data/checklists file whose `jets` names it).
+    fn card_of(jet: &str) -> Value {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/checklists");
+        std::fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|e| serde_json::from_str::<Value>(&std::fs::read_to_string(e.ok()?.path()).ok()?).ok())
+            .find(|v| v["jets"].as_array().is_some_and(|js| js.iter().any(|j| j == jet)))
+            .unwrap_or_else(|| panic!("no card names {jet}"))
+    }
+
+    /// The phases jet `jet`'s course flies: those whose lessons name its missions (a jet's course is built phase by
+    /// phase: modern-iaf/docs/training.md §13.1).
+    fn flown(c: &Course, jet: &str, p: &Phase) -> bool {
+        let n = p.lessons.iter().filter(|l| l.missions.contains_key(jet)).count();
+        assert!(n == 0 || n == p.lessons.len(), "{}: {jet} has missions for some lessons only", p.id);
+        n > 0 && c.jets.contains_key(jet)
+    }
+
     /// Each course emergency the flight can start is a failure the jet has (`failures::from_course`,
     /// `Failure::allowed`, modern-iaf/docs/training.md §15).
     #[test]
@@ -964,10 +984,11 @@ mod tests {
         let jets = |jet: &str| match jet {
             "f16d" => iaf_flight::sixdof::jets::by_type("F-16"),
             "f16i" => iaf_flight::sixdof::jets::by_type("F-16I"),
+            "f15i" => iaf_flight::sixdof::jets::by_type("F-15I"),
             _ => iaf_flight::sixdof::jets::by_type("F-35I"),
         };
         for (id, e) in &course().emergencies {
-            for jet in ["f16d", "f16i", "f35i"].into_iter().filter(|j| e.of(j)) {
+            for jet in course().jets.keys().map(String::as_str).filter(|j| e.of(j)) {
                 for seed in [0, 1] {
                     let (f, _) =
                         from_course(id, &e.at, e.window_s[0], seed).unwrap_or_else(|| panic!("{id}: no failure"));
@@ -985,7 +1006,7 @@ mod tests {
         assert_eq!((count(Kind::Day), count(Kind::Night), count(Kind::Check)), (31, 8, 8));
         let night_checks: Vec<usize> = (0..8).filter(|&p| c.phases[p].lessons.last().unwrap().night).collect();
         assert_eq!(night_checks, [2, 4, 7], "check rides 3, 5 and 8 at night");
-        for jet in ["f16d", "f16i", "f35i"] {
+        for jet in c.jets.keys().map(String::as_str) {
             let j = c.to_json(jet).unwrap();
             assert_eq!(j["phases"].as_array().unwrap().len(), 8);
             assert!(j["phases"][1]["lessons"][1]["line"]["he"].is_string(), "each lesson's line for the list");
@@ -1001,8 +1022,8 @@ mod tests {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
         let read =
             |p: std::path::PathBuf| -> Value { serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap() };
-        let card_ids = |file: &str| -> Vec<String> {
-            let v = read(data.join("checklists").join(file));
+        let card_ids = |jet: &str| -> Vec<String> {
+            let v = card_of(jet);
             let all = v["sections"].as_array().into_iter().chain(v["refuel"]["sections"].as_array()).flatten();
             all.flat_map(|s| s["items"].as_array().cloned().unwrap_or_default())
                 .filter_map(|i| i["id"].as_str().map(String::from))
@@ -1054,7 +1075,7 @@ mod tests {
             let p = c.phases.iter().find(|p| p.id == *pid).unwrap();
             for l in p.lessons.iter().filter(|l| !l.content.is_null()) {
                 let key = format!("{pid}.{}", l.id);
-                for jet in ["f16d", "f16i", "f35i"] {
+                for jet in c.jets.keys().map(String::as_str).filter(|j| flown(c, j, p)) {
                     let id = l
                         .missions
                         .get(jet)
@@ -1065,7 +1086,7 @@ mod tests {
                     assert_eq!(m["start"]["unit"], jet, "{id}: its jet");
                     assert_eq!(m["start"]["base"], c.jets[jet]["base"], "{id}: the jet's home base");
                     assert_eq!(c.lesson_of(jet, id).as_deref(), Some(key.as_str()));
-                    let ids = card_ids(if jet == "f35i" { "f35i.json" } else { "f16.json" });
+                    let ids = card_ids(jet);
                     let j = c.to_json(jet).unwrap();
                     let le = j["phases"]
                         .as_array()
@@ -1122,8 +1143,8 @@ mod tests {
             t.match_indices(w).map(|(i, _)| i).filter(whole).collect()
         };
         let mut checked = 0;
-        for jet in ["f16d", "f16i", "f35i"] {
-            let card = read(data.join("checklists").join(if jet == "f35i" { "f35i.json" } else { "f16.json" }));
+        for jet in c.jets.keys().map(String::as_str) {
+            let card = card_of(jet);
             let items: Vec<Value> = card["sections"]
                 .as_array()
                 .unwrap()
@@ -1177,7 +1198,7 @@ mod tests {
         let c = course();
         let (p, l) = c.find(key).unwrap();
         let missions = &c.phases[p].lessons[l].missions;
-        assert_eq!(missions.len(), 3, "{key}: a mission per jet");
+        assert!(missions.len() >= 3, "{key}: a mission per jet");
         let mut want: Vec<&str> = want.concat();
         want.sort();
         for (jet, m) in missions {

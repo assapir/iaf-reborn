@@ -42,14 +42,18 @@ def write_glb(path, doc, chunks):
     open(path, "wb").write(out)
 
 
-def convert(src, dst, uastc_all=False):
+def convert(src, dst, uastc_all=False, keep_mats=()):
+    """keep_mats: material names whose base colour image stays PNG (Godot loads a KTX2 as BC1 of dark linear texels: a
+    mid-grey face read speckled green; a PNG is compressed from its sRGB texels at the parse, gltf.gd)."""
     if shutil.which("basisu") is None:
         raise SystemExit("basisu not found (brew install basis_universal)")
     doc, blob = read_glb(src)
     chunks = [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]]
-    normal_imgs, linear_imgs = set(), set()
+    normal_imgs, linear_imgs, keep = set(), set(), set()
     for m in doc.get("materials", []):
         pbr = m.get("pbrMetallicRoughness", {})
+        if m.get("name") in keep_mats and "baseColorTexture" in pbr:
+            keep.add(doc["textures"][pbr["baseColorTexture"]["index"]]["source"])
         for key, t in (("normal", m.get("normalTexture")), ("linear", m.get("occlusionTexture")),
                        ("linear", pbr.get("metallicRoughnessTexture"))):
             if t is not None:
@@ -57,7 +61,7 @@ def convert(src, dst, uastc_all=False):
     tmp = tempfile.mkdtemp()
     for i, img in enumerate(doc.get("images", [])):
         ext = {"image/png": ".png", "image/jpeg": ".jpg"}.get(img.get("mimeType"))
-        if ext is None:
+        if ext is None or i in keep:
             continue
         raw = os.path.join(tmp, f"{i}{ext}")
         open(raw, "wb").write(chunks[img["bufferView"]])
@@ -73,7 +77,7 @@ def convert(src, dst, uastc_all=False):
         img["mimeType"] = "image/ktx2"
         img.pop("name", None)
     for t in doc.get("textures", []):
-        if "source" in t:
+        if "source" in t and t["source"] not in keep:
             t.setdefault("extensions", {})["KHR_texture_basisu"] = {"source": t.pop("source")}
     for key in ("extensionsUsed", "extensionsRequired"):
         doc[key] = sorted(set(doc.get(key, [])) | {"KHR_texture_basisu"})

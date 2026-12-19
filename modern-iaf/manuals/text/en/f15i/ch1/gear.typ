@@ -1,0 +1,39 @@
+#import "src.typ": *
+
+=== Landing gear
+
+The gear is worked by electricity and moved by hydraulics; it cannot retract with the jet's weight on it. With the gear down and locked, the forward doors close again#to[section I, "Landing gear system"].
+
+#table(
+  columns: (auto, 1fr),
+  stroke: none,
+  inset: (x: 6pt, y: 3.5pt),
+  fill: (_, y) => if calc.even(y) { paper },
+  [#row("gear_handle")], [A wheel-shaped handle on the lower left of the main instrument panel: UP, DN#to[section I, "Landing gear control handle"].],
+  [#row("lamp_gear_transit_0")], [Red, in the handle: a gear leg or door is not locked where the handle puts it. Ten seconds after the handle goes down, a low tone sounds until all three legs are down and locked#to[section I, "Landing gear warning/UNSAFE lights and warning tone"].],
+  [#row("lamp_gear_nose_0"), #row("lamp_gear_left_0"), #row("lamp_gear_right_0")], [Three green lights, one for each leg down and locked#to[section I, "Landing gear warning/UNSAFE lights and warning tone"].],
+  [#row("ALT_GEAR")], [The emergency gear handle on the left main instrument panel. Pulled full travel and locked, it bypasses the normal system and releases the doors and the gear with the starter's accumulator pressure; the gear falls down and locks, and the doors stay open. In front it is reset by turning it 45° to the right and pushing it in#to[section I, "Emergency landing gear handle"].],
+)
+
+=== Nose wheel steering
+
+The nose wheel is steered all the time from the rudder pedals, with utility circuit A's pressure. Its normal range is 15° either side; a wider range for manoeuvring on the ground is chosen with the nose gear steering button on the stick#to[section I, "Nose gear steering system"]. With the utility pressure lost, the emergency brake and steering handle gives steering on the starter's accumulator#to[section I, "Nose gear steering system"].
+
+=== Brakes
+
+The wheel brakes are worked with the rudder pedals#to[section I, "Rudder pedals"] and have an anti-skid system. Its switch, #row("ANTI_SKID") on the miscellaneous control panel, has three positions: NORM, anti-skid with the gear down; PULSER, anti-skid off and a pulser that interrupts the brake pressure again and again, so that the wheels do not lock (the jet then cannot be stopped completely on the pulser); OFF, neither. With the anti-skid on, the brakes take no pressure until both main wheels have spun up after touchdown. The ANTI-SKID caution comes on when the anti-skid fails with the gear down, and the pulser takes over by itself#to[section I, "Anti-skid system"].
+
+- *Emergency brakes.* The emergency brake and steering handle, in either cockpit, brakes on the starter's accumulator, without anti-skid, so the brakes feel sharper#to[section I, "Emergency brake system"].
+- *Holding brake.* A switch on the lower main instrument panel, #row("BRAKE_HOLD"), holds 3,000 psi on the brakes. It switches itself off when a throttle moves above IDLE, the jet leaves the ground or the power goes. It is not set while the jet moves#to[section I, "Holding brake"].
+
+=== Arresting hook
+
+A hook under the rear fuselage stops the jet on a runway's arresting cable. Its switch, #row("HOOK") (UP, DOWN), is on the left sub panel. The hook falls by its own weight, damped by a hydraulic dashpot, and the utility hydraulics raise it. The HOOK caution and the master caution light stay on while the hook is not up and locked#to[section I, "Arresting hook system"].
+
+#in-sim[
+  - *Gear.* #key("Landing gear up / down"). #row("gear_handle") works it; #row("lamp_gear_transit_0") is red while a leg is not where the handle is, and #row("lamp_gear_nose_0"), #row("lamp_gear_left_0") and #row("lamp_gear_right_0") are green with each leg down. The gear's limit speed is 300 KCAS or Mach 0.65; flown faster with the gear down, the gear is damaged.
+  - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels; #key("Parking brake (set / off)") holds them. The brakes fade when they have taken more than 48 million ft-lb a brake of energy.
+  - *Steering.* The nose wheel steers with the rudder, up to 45° each side.
+  - *A hit.* It can damage the gear: #sym.arrow.r *a leg stays where it is.*
+  - *#term("Not modelled").* The emergency gear handle's own system (#row("ALT_GEAR") lowers the gear as the normal handle does); the anti-skid and its switch; the emergency brakes and steering; the steering's two ranges; the arresting hook (#row("HOOK") moves only).
+]

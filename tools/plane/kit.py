@@ -398,14 +398,10 @@ def _ramp(edge, x):
     return np.clip((x - edge[0]) / (edge[1] - edge[0]), 0.0, 1.0)
 
 
-def roundel(star_rgb, disc_rgb, n=512, big_r=0.78, width=0.13, solid=False):
-    """The IAF roundel as an RGBA array: a Magen David (two triangle outlines, circumradius `big_r`, stroke `width`
-    of the disc radius; `solid`: the two triangles filled) in `star_rgb` on a disc of `disc_rgb`. With `star_rgb`
-    None the star is clear: the low-visibility roundel, whose star is the skin's own grey."""
-    ys, xs = np.mgrid[0:n, 0:n]
-    px = (xs + 0.5) / n * 2 - 1
-    py = 1 - (ys + 0.5) / n * 2
-    aa = 2.0 / n
+def roundel_cover(px, py, aa, big_r=0.78, width=0.13, solid=False):
+    """The IAF roundel's coverage at points (px, py) in disc radii from its centre, antialiased over `aa` radii:
+    (disc, star) 0..1. The star is a Magen David of two triangle outlines, circumradius `big_r`, stroke `width`
+    (`solid`: the triangles filled)."""
     disc = _ramp((1.0, 1.0 - aa), np.hypot(px, py))
     star = np.zeros_like(px, dtype=np.float64)
     for rot in (-math.pi / 2, math.pi / 2):
@@ -415,10 +411,37 @@ def roundel(star_rgb, disc_rgb, n=512, big_r=0.78, width=0.13, solid=False):
             d = np.minimum(d, big_r / 2 - (px * math.cos(a) + py * math.sin(a)))
         stroke = 1.0 if solid else _ramp((width + aa, width - aa), d)
         star = np.maximum(star, _ramp((-aa, aa), d) * stroke)
+    return disc, star
+
+
+def roundel(star_rgb, disc_rgb, n=512, big_r=0.78, width=0.13, solid=False):
+    """The IAF roundel as an RGBA array: roundel_cover's star in `star_rgb` on a disc of `disc_rgb`. With `star_rgb`
+    None the star is clear: the low-visibility roundel, whose star is the skin's own grey."""
+    ys, xs = np.mgrid[0:n, 0:n]
+    px = (xs + 0.5) / n * 2 - 1
+    py = 1 - (ys + 0.5) / n * 2
+    disc, star = roundel_cover(px, py, 2.0 / n, big_r, width, solid)
     if star_rgb is None:
         return np.dstack([np.broadcast_to(np.array(disc_rgb, float), px.shape + (3,)), disc * (1 - star)])
     rgb = np.array(disc_rgb) * (1 - star[..., None]) + np.array(star_rgb) * star[..., None]
     return np.dstack([rgb, disc])
+
+
+def value_noise(p, seed):
+    """Smooth value noise in 3D (lattice spacing 1) at the points p [n, 3]."""
+    table = np.random.default_rng(seed).random(1 << 16).astype(np.float32)
+    i = np.floor(p).astype(np.int64)
+    f = p - i
+    u = f * f * (3 - 2 * f)
+    out = np.zeros(len(p), dtype=np.float32)
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                hsh = ((i[:, 0] + dx) * 73856093) ^ ((i[:, 1] + dy) * 19349663) ^ ((i[:, 2] + dz) * 83492791)
+                wgt = (u[:, 0] if dx else 1 - u[:, 0]) * (u[:, 1] if dy else 1 - u[:, 1])
+                wgt = wgt * (u[:, 2] if dz else 1 - u[:, 2])
+                out += table[hsh & 0xFFFF] * wgt
+    return out
 
 
 # --- skin: our textures with baked ambient occlusion ---------------------------------------------------------

@@ -3,7 +3,8 @@
   "jets": {
     "f16d": {"airframe": "f16", "base": "Ramat David", "instructor": "back_seat", "name": {"en": "F-16D Barak", "he": "ברק"}, "one": {"en": "one F-16D Barak", "he": "ברק אחד"}, "base_name": {"en": "Ramat David", "he": "רמת דוד"}},
     "f16i": {"airframe": "f16i", "base": "Ramon", "instructor": "back_seat", "name": {"en": "F-16I Sufa", "he": "סופה"}, "one": {"en": "one F-16I Sufa", "he": "סופה אחת"}, "base_name": {"en": "Ramon", "he": "רמון"}},
-    "f35i": {"airframe": "f35i", "base": "Nevatim", "instructor": "lead", "name": {"en": "F-35I Adir", "he": "אדיר"}, "one": {"en": "one F-35I Adir", "he": "אדיר אחד"}, "base_name": {"en": "Nevatim", "he": "נבטים"}}
+    "f35i": {"airframe": "f35i", "base": "Nevatim", "instructor": "lead", "name": {"en": "F-35I Adir", "he": "אדיר"}, "one": {"en": "one F-35I Adir", "he": "אדיר אחד"}, "base_name": {"en": "Nevatim", "he": "נבטים"}},
+    "f15i": {"airframe": "f15i", "base": "Hatzerim", "instructor": "back_seat", "name": {"en": "F-15I Ra'am", "he": "רעם"}, "one": {"en": "one F-15I Ra'am", "he": "רעם אחד"}, "base_name": {"en": "Hatzerim", "he": "חצרים"}}
   },
   "emergencies": {
     "engine_fire_roll": {"at": "roll", "window_s": [3, 12], "label": {"en": "Engine fire on the take-off roll", "he": "אש במנוע בריצת ההמראה"}},

@@ -1,0 +1,20 @@
+{
+ "_doc": "Modern IAF's F-15I layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4): no panel art, no MFD pages (the MPDs and the MPCD are lit blank until the F-15's formats are built: tools/f15i/cockpit3d.py). [HUD] in the layout's px (686.2 px focal length) fitted to the combiner seen from the eye: its glass from 1 deg over the boresight to 14.6 deg under it, 12.7 deg either side (tools/f15i/cockpit3d.py HUD_GLASS at HUD_Y), the field's centre in the glass's middle, 6.8 deg under the boresight, the borders 6 to 8 px inside the glass.",
+ "image_scale": 4,
+ "HUD": {
+  "BorePositionY": 16,
+  "GunRetPositionY": 11,
+  "GunElevationDeg": -0.414,
+  "CenterY": -66,
+  "LeftBorder": 147,
+  "RightBorder": 147,
+  "TopBorder": 88,
+  "BottomBorder": 88,
+  "Dash": 1
+ },
+ "MFD": {
+  "LeftActive": 0,
+  "RightActive": 0,
+  "MiddleActive": 0
+ }
+}

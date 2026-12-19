@@ -320,6 +320,14 @@ impl Fm {
         }
     }
 
+    /// The RPM the throttle goes to idle at in the start, % (the 6-DoF jet's; the original model's 20).
+    pub fn lightoff_rpm(&self) -> f64 {
+        match self {
+            Fm::Original(_) => 20.0,
+            Fm::SixDof(s) => s.lightoff_rpm(),
+        }
+    }
+
     /// The start sequence's step: "" in the original model.
     pub fn start_phase(&self) -> &'static str {
         match self {

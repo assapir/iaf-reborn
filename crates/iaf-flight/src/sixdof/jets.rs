@@ -13,7 +13,7 @@ use super::engine::{
 use super::fcs::F16_ALPHA_MAX;
 use super::gear::{Anchors, Gear, TYRES, Wheels};
 use super::limits::{self, Limits};
-use super::start::{IPP, JFS, StartSpec};
+use super::start::{IPP, JFS, RAAM_JFS, StartSpec};
 use crate::Vec3;
 use crate::airframe::TailStrike;
 use crate::atmosphere::air;
@@ -653,7 +653,7 @@ pub fn all() -> [Jet; 4] {
             tef_deg: 30.0,
             flap_switch: Some((250.0, 240.0)),
             flare_pitch: Some(13.0),
-            start: JFS,
+            start: RAAM_JFS,
             epu: false,
             // The F-15's dorsal speed brake: no gear-down limit (inferred: nothing near the runway).
             speed_brake: SpeedBrake { max_deg: 60.0, gear_down_deg: 60.0 },

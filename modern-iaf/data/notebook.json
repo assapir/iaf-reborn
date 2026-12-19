@@ -1,5 +1,5 @@
 {
-  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i), the stowed board's place on the right thigh in each 3D cockpit's frame, and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
+  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i; f15i: the Ra'am), the stowed board's place on the right thigh in each 3D cockpit's frame, and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
   "radio": {
     "Ramon": [["GND", 275.8], ["TWR", 251.15], ["APP", 120.9]],
     "Ramat David": [["GND", 285.25], ["TWR", 118.6], ["APP", 125.8]],
@@ -163,11 +163,69 @@
           {"en": "Ejection handle, between the knees — PULL", "he": "ידית הנטישה, בין הברכיים — משיכה"}
         ]}
       ]
+    },
+    "f15i": {
+      "landing": [
+        {"en": "Tower: contact for landing", "he": "מגדל: קריאה לנחיתה", "wait": {"en": "then wait for “proceed to runway …”", "he": "ואז המתנה ל\"המשך למסלול …\""}},
+        {"en": "Landing gear: DOWN, three green", "he": "כן הנסע: למטה, שלוש ירוקות", "where": {"en": "gear handle, left of the main panel", "he": "ידית כן הנסע, משמאל ללוח המחוונים"}},
+        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, on the left throttle", "he": "מתג המדפים, במצערת השמאלית"}},
+        {"en": "Final: on-speed AOA, 20 to 22 units", "he": "גמר: זווית התקפה לנחיתה, 20 עד 22 יחידות", "where": {"en": "AOA indicator, left of the main panel", "he": "מחוון זווית ההתקפה, משמאל ללוח המחוונים"}},
+        {"en": "Touchdown: throttles IDLE, wheel brakes", "he": "נגיעה: מצערות לסרק, בלמי גלגלים", "where": {"en": "throttles, left console; brakes on the rudder pedals", "he": "המצערות, הקונסולה השמאלית; בלמים בדוושות"}},
+        {"en": "On the parking spot: throttles OFF", "he": "בחנייה: מצערות OFF", "where": {"en": "throttles, over the idle detent", "he": "המצערות, מעבר לעצירת הסרק"}}
+      ],
+      "weapons": [
+        {"title": {"en": "ARMING", "he": "דריכה"}, "steps": [
+          {"en": "MASTER ARM: ARM (every flight starts SAFE)", "he": "MASTER ARM: ARM (כל טיסה מתחילה ב־SAFE)", "where": {"en": "armament panel, left of the main panel", "he": "לוח החימוש, משמאל ללוח המחוונים"}, "key": 125},
+          {"en": "Gear UP: nothing fires with the gear handle down", "he": "כן הנסע למעלה: אין ירי כשידית כן הנסע למטה", "where": {"en": "gear handle, left of the main panel", "he": "ידית כן הנסע, משמאל ללוח המחוונים"}, "key": 20}
+        ]},
+        {"title": {"en": "GUN", "he": "תותח"}, "steps": [
+          {"en": "Gun: the trigger, held (500 rounds)", "he": "תותח: ההדק, לחוץ (500 פגזים)", "where": {"en": "stick grip, under the index finger", "he": "ידית הסטיק, מתחת לאצבע"}, "key": 64}
+        ]}
+      ],
+      "emergency": [
+        {"title": {"en": "ENGINE FIRE ON THE GROUND", "he": "אש במנוע על הקרקע"}, "steps": [
+          {"en": "THROTTLES — OFF", "he": "מצערות — OFF"},
+          {"en": "FIRE EXT — DISCH", "he": "FIRE EXT — DISCH"},
+          {"en": "GEN L, R — OFF", "he": "GEN L, R — OFF"},
+          {"en": "Canopy open, leave the jet", "he": "פתיחת החופה ויציאה מהמטוס"}
+        ]},
+        {"title": {"en": "ENGINE FIRE ON TAKE-OFF", "he": "אש במנוע בהמראה"}, "steps": [
+          {"en": "Runway left: ABORT — THROTTLES IDLE, full brakes", "he": "נותר מסלול: ביטול המראה — מצערות IDLE, בלימה מלאה"},
+          {"en": "Light stays on: THROTTLES — OFF, FIRE EXT — DISCH", "he": "הנורית דולקת: מצערות — OFF, FIRE EXT — DISCH"},
+          {"en": "Take-off continued: one engine flies the jet; CLIMB to a safe height", "he": "המשך ההמראה: מנוע אחד מטיס את המטוס; טיפוס לגובה בטוח"}
+        ]},
+        {"title": {"en": "ENGINE FIRE IN FLIGHT", "he": "אש במנוע בטיסה"}, "steps": [
+          {"en": "THROTTLES — IDLE", "he": "מצערות — IDLE"},
+          {"en": "Light stays on: FIRE EXT — DISCH", "he": "הנורית דולקת: FIRE EXT — DISCH"},
+          {"en": "Fire goes on: EJECT", "he": "האש נמשכת: נטישה"},
+          {"en": "Fire out: LAND AS SOON AS POSSIBLE", "he": "האש כבתה: נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
+          {"en": "Speed for height: ZOOM; hold 350 kt", "he": "החלפת מהירות בגובה: טיפוס; החזקת 350 קשר"},
+          {"en": "THROTTLES — OFF, then MIDRANGE", "he": "מצערות — OFF, ואז לאמצע המהלך"},
+          {"en": "A light within 5 s: the RPM steady or rising; throttles IDLE until it settles", "he": "הצתה בתוך 5 שניות: הסל\"ד יציב או עולה; מצערות IDLE עד שהמנוע מתייצב"},
+          {"en": "No relight, below 2,000 ft above the ground: EJECT", "he": "אין התנעה, מתחת ל־2,000 רגל מעל הקרקע: נטישה"}
+        ]},
+        {"title": {"en": "L GEN OR R GEN", "he": "L GEN או R GEN"}, "steps": [
+          {"en": "The other generator carries the jet", "he": "הגנרטור השני מספק את כל החשמל"},
+          {"en": "Hydraulic gauges — CHECK", "he": "מדי הלחץ ההידראולי — בדיקה"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "FLIGHT CONTROLS (CAS)", "he": "בקרת טיסה (CAS)"}, "steps": [
+          {"en": "Odd handling: do not turn the CAS off", "he": "טיסה חריגה: אין לכבות את ה־CAS"},
+          {"en": "Slow below 250 kt; smooth inputs", "he": "האטה אל מתחת ל־250 קשר; תנועות עדינות"},
+          {"en": "LAND STRAIGHT-IN", "he": "נחיתה בגישה ישירה"}
+        ]},
+        {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
+          {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
+        ]}
+      ]
     }
   },
   "stowed": {
     "f16": {"position": [0.145, 0.36, -3.44], "rotation_deg": [-58, 0, 0], "width_m": 0.13},
-    "f35i": {"position": [0.145, 0.66, -5.52], "rotation_deg": [-58, 0, 0], "width_m": 0.13}
+    "f35i": {"position": [0.145, 0.66, -5.52], "rotation_deg": [-58, 0, 0], "width_m": 0.13},
+    "f15i": {"position": [0.078, 0.53, -5.78], "rotation_deg": [-58, 0, 0], "width_m": 0.13}
   },
   "gauges": {
     "f16": {
@@ -192,8 +250,11 @@
     "pages.f16.emergency": "the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15)",
     "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15)",
     "pages.f35i": "inferred",
-    "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13",
-    "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)"
+    "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13; the F-15I's at the same offset from its eye (shared/extra/models/cockpit3d/f15i.json) as the F-16's and the F-35I's",
+    "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
+    "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
+    "pages.f15i.weapons": "what the Ra'am fires today (no stores on its stations, the gun's 500 rounds: modern-iaf/data/db/units/f15i.json); MASTER ARM on the armament panel (docs/f15i.md §4.1); the keys are the sim's key table (data/keys.json)",
+    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground and the ejection inferred"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",

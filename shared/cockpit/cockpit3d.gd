@@ -19,6 +19,7 @@ extends Node3D
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 
 const Gltf := preload("res://shared/util/gltf.gd")
+const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const Mfd := preload("res://shared/cockpit/mfd.gd")
 ## A 3D cockpit's model (the aircraft definition's `cockpit_3d`) has beside it <model>.json (its animations, its MFD
 ## push buttons' centres MFD_<side>_<T|B|L|R><n> in the root's frame, its lamps) and optional art. The model's nodes
@@ -76,11 +77,18 @@ const SWITCH_PROPS := [
 	"f35i/engine/eng",
 	"f35i/engine/eng-guard",
 	"f35i/canopy",
+	"f15i/canopy",  # the F-15I's (tools/f15i/cockpit3d.py)
 ]
 ## The stick as the flight model holds it (terrain_view.gd's parts_in: stick_x, stick_y), for the stick's animation.
 var controls := {}
 ## f16.json: the eye (FlightGear's pilot view) and the animated nodes' records.
 var meta := {}
+## The eye in the parent's frame (the cockpit-view model's: its descriptor's "eye"), set before setup(): the model is
+## moved so its own eye (<model>.json "eye") lies there, and so does not depend on the exterior it hangs in. Null: the
+## model's frame is the parent's (the F-16's, hung in the detailed F-16's cut model).
+var eye_at = null
+## The jet's plane folder name (player.plane), set before setup(): where a model's shell is (<model>.json "shell").
+var plane := ""
 var _anims := []  # [node, rest transform, records (outermost first)]
 var _glass: MeshInstance3D
 ## The combiner glass is tinted (Modern IAF, the definition's hud_tint): its green emitted by day (_lighting).
@@ -162,6 +170,54 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 		return false
 	var n := Gltf.instance(m)
 	add_child(n)
+	meta = Settings.load_json(path.get_basename() + ".json")
+	if eye_at is Vector3 and meta.has("eye"):
+		n.position = eye_at - _v3(meta.eye)
+	# Ours: the shell the model sits in (<model>.json "shell": the F-15I's tub, seat, walls, windscreen arch and canopy,
+	# made at setup from FlightGear's F-15, raam.rs cockpit), from the jet's frame at the model's scale about the eye,
+	# under the model, so it is lit as the model is.
+	if meta.has("shell") and eye_at is Vector3 and plane != "":
+		var sm = Gltf.open(AircraftModel.plane_file(plane, str(meta.shell)))
+		if sm != null:
+			var shell := Gltf.instance(sm)
+			var k := float(meta.get("scale", 1.0))
+			shell.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), _v3(meta.eye) - eye_at * k)
+			# FlightGear's own texture, not our baked atlas: the night flood without the atlas's gain (_setup_light).
+			var photo: Texture2D = null
+			# <model>.json "shell_tint": the textured walls' colour factor (FlightGear paints the F-15C's pale blue-grey;
+			# the F-15E's tub is black, P2)
+			var tint: Array = meta.get("shell_tint", [1.0, 1.0, 1.0])
+			for mi: MeshInstance3D in shell.find_children("*", "MeshInstance3D", true, false):
+				for si in mi.mesh.get_surface_count():
+					var sm_mat := mi.get_active_material(si)
+					if sm_mat != null:
+						sm_mat.set_meta("shell", true)
+						if sm_mat is BaseMaterial3D and (sm_mat as BaseMaterial3D).albedo_texture != null:
+							photo = (sm_mat as BaseMaterial3D).albedo_texture
+							(sm_mat as BaseMaterial3D).albedo_color = Color(tint[0], tint[1], tint[2])
+			# Our model's "fg_photo" faces (the dials it shares with FlightGear's F-15) take that same photo atlas;
+			# an "fg_photo_*" one keeps its own colour, which dims the photo (the F-15I's fuel quantity face).
+			if photo != null:
+				for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+					for si in mi.mesh.get_surface_count():
+						var pm := mi.get_active_material(si) as BaseMaterial3D
+						if pm != null and pm.resource_name.begins_with("fg_photo"):
+							pm.albedo_texture = photo
+							if pm.resource_name == "fg_photo":
+								pm.albedo_color = Color.WHITE
+							pm.set_meta("shell", true)
+			n.add_child(shell)
+			# Its canopy_frame is the whole canopy, which the flight turns (sim_flight.gd _canopy): no lid on it.
+			var frame := shell.find_child("canopy_frame", true, false) as Node3D
+			if frame != null:
+				frame.set_meta("whole_canopy", true)
+				# The canopy-bow items (bow_items, tools/f15i/cockpit3d.py) ride it, where they hang when it is shut.
+				var items := n.find_child("bow_items", true, false) as Node3D
+				if items != null:
+					var at := _under(frame, n).affine_inverse() * _under(items, n)
+					items.get_parent().remove_child(items)
+					frame.add_child(items)
+					items.transform = at
 	# The F-35I's canopy rails' front ends (tools/f35i/cockpit3d.py canopy_tips): shown only with the canopy up.
 	var tips := n.find_child("canopy_tips", true, false) as Node3D
 	if tips != null:
@@ -184,7 +240,6 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 					_pilot_keys = [
 						mi.find_blend_shape_by_name("throttle_idle"), mi.find_blend_shape_by_name("throttle_full")
 					]
-	meta = Settings.load_json(path.get_basename() + ".json")
 	for k in meta.get("controls", {}):  # the lighting panel's rests (_knob)
 		if meta.controls[k].has("modelled"):
 			_rest[meta.controls[k].prop] = float(meta.controls[k].modelled)
@@ -222,7 +277,12 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 			_glass_pts = _hull_loop(_glass.mesh.get_faces())
 		var g := StandardMaterial3D.new()
 		g.albedo_color = Color(0.55, 0.75, 0.6, 0.07)
-		if Settings.hud_daylight():
+		if meta.has("hud_glass"):
+			# <model>.json `hud_glass` (rgba): the jet's own combiner as its photos show it (the F-15I's: a neutral grey
+			# a few per cent darker than the view behind it), not lit
+			var t: Array = meta.hud_glass
+			g.albedo_color = Color(t[0], t[1], t[2], t[3])
+		elif Settings.hud_daylight():
 			# Ours, Modern IAF: the combiner seen from the seat, green as the F-16I photos show it by day (its green
 			# emitted: lit by the sun alone it only darkened the view behind it), and a little of the sky in it
 			# (docs/real-hud.md "Modern IAF's HUD light").
@@ -245,6 +305,7 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 			var screen := n.find_child("MFD_" + "LRM"[mfd.index], true, false) as MeshInstance3D
 			if screen != null:
 				_attach(mfd, screen, n)
+	_blank_screens(n)
 	cockpit.hud_clip = PackedVector2Array()
 	cockpit.hud_on_glass = _glass != null
 	_sight_room.clear()
@@ -521,7 +582,13 @@ const TUB_FILL := 0.4
 ## tools/f35i/cockpit3d.py; the scene's light alone left it dark and sky-blue); at the cockpit's night by its colour
 ## × `night_flood` (the render's floodlights; the atlas × `night_atlas`), plus `night_glow` (material name -> rgb: the
 ## backlit labels). The F-16's night colour × each colour turned the whole panel olive (2026-11-01).
-var _night_mats := {}  # material -> [its emission at night, its colour (× the day's fill)]
+var _night_mats := {}  # material -> [its flood at night, its colour (× the day's fill), its backlit glow at night]
+## The F-15I's interior lights (the right console's INTERIOR LIGHTS panel, f15i.json): FLOOD dims the floodlights,
+## CONSOLE and INST the backlit labels (one label material for both: their mean; inferred), as the F-16's dimmers
+## (_dimmer); a cockpit without the knobs keeps its night light whole.
+const F15_FLOOD := "f15i/lights/flood"
+const F15_LABELS := ["f15i/lights/console", "f15i/lights/inst"]
+var _night_gains := Vector2(-1, -1)  # the F-15I's dimmers shown: flood, labels
 
 
 func _setup_light(model: Node3D) -> void:
@@ -544,8 +611,17 @@ func _setup_light(model: Node3D) -> void:
 						mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 						mat.emission_texture = mat.albedo_texture
 					var base := mat.albedo_color  # the atlas's factor (its texels stored lighter)
-					var k := float(meta.get("night_atlas", 1.0)) if mat.albedo_texture != null else 1.0
-					_night_mats[mat] = [base * Color(f[0], f[1], f[2]) * k + Color(g[0], g[1], g[2], 0), base]
+					var k := (
+						float(meta.get("night_atlas", 1.0))
+						if mat.albedo_texture != null and not mat.has_meta("shell")
+						else 1.0
+					)
+					# <model>.json `day_fills` (material name -> its own day fill, over `day_fill`)
+					var fill := float(meta.get("day_fill", 0.0))
+					var dk := (
+						float(meta.get("day_fills", {}).get(mat.resource_name, fill)) / fill if fill > 0.0 else 1.0
+					)
+					_night_mats[mat] = [base * Color(f[0], f[1], f[2]) * k, base * dk, Color(g[0], g[1], g[2], 0)]
 				continue
 			if mat.albedo_texture == null:
 				continue
@@ -706,11 +782,14 @@ func _lighting() -> void:
 		c = _sun.light_color * (FILL * _sun.light_energy)
 	c.a = 1.0
 	var g := Vector4(_dimmer(FLOOD_PANEL), _dimmer(FLOOD_CONSOLE), _dimmer(PRI_PANEL), _dimmer(PRI_CONSOLE))
+	var n := Vector2(_dimmer(F15_FLOOD), (_dimmer(F15_LABELS[0]) + _dimmer(F15_LABELS[1])) / 2.0)
 	# Written only when it changed by more than an 8-bit step (the sun's colour moves once a sim second).
-	if maxf(maxf(absf(c.r - _lit.r), absf(c.g - _lit.g)), absf(c.b - _lit.b)) <= 1.0 / 255.0 and g == _gains:
+	var same := maxf(maxf(absf(c.r - _lit.r), absf(c.g - _lit.g)), absf(c.b - _lit.b)) <= 1.0 / 255.0
+	if same and g == _gains and n == _night_gains:
 		return
 	_lit = c
 	_gains = g
+	_night_gains = n
 	for mat: BaseMaterial3D in _lit_mats:
 		mat.emission = c * ((g.y if _console_mats.has(mat) else g.x) if cockpit.night else 1.0)
 	for mat: BaseMaterial3D in _glows:
@@ -718,13 +797,24 @@ func _lighting() -> void:
 		_glows[mat].set_shader_parameter("glow", Vector3(b.r, b.g, b.b))
 	var day := c * (float(meta.get("day_fill", 0.0)) / FILL)
 	for mat: BaseMaterial3D in _night_mats:
-		mat.emission = _night_mats[mat][0] if cockpit.night else _night_mats[mat][1] * day
+		var e: Array = _night_mats[mat]
+		mat.emission = (e[0] * n.x + e[2] * n.y) if cockpit.night else e[1] * day
 
 
 ## The F-16's FUEL QTY SEL knob (its FlightGear property: 0 TEST, 1 NORM, 2 RSVR, 3 INT WING, 4 EXT WING, 5 EXT CTR;
 ## the flight model's switch "fuel_qty_sel", command 270 p1 3, modern-iaf/docs/cockpit.md §5.7).
 const FQS := "controls/fuel/qty-selector"
 const RF_SW := "f16/avionics/rf/rf-switch"
+
+
+## `node`'s transform in its ancestor `top`'s frame (before either is in the tree).
+static func _under(node: Node3D, top: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var p: Node = node
+	while p != top and p is Node3D:
+		t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
 
 
 ## The fuel quantity indicator at FUEL QTY SEL's position: (FWD pointer, AFT pointer, totalizer), lb
@@ -915,6 +1005,45 @@ func _attach_pcd(screen: MeshInstance3D, esis_screen: MeshInstance3D) -> void:
 		esis.screen_px = PCD_PX
 		esis.screen_origin = Vector2(r[0], r[1])
 		evp.add_child(esis)
+
+
+## Ours (the F-15I's MPDs, MPCD, UFC and engine monitor display: tools/f15i/cockpit3d.py): a display whose formats are
+## not built yet shows lit and blank, never another jet's pages: <model>.json `blank` {node: its glow's colour}, the
+## screen's own glow as a powered screen with nothing drawn, dark without power and at the displays' brightness
+## (_lighting, as every screen).
+func _blank_screens(model: Node3D) -> void:
+	var blank: Dictionary = meta.get("blank", {})
+	for name in blank:
+		var mi := model.find_child(name, true, false) as MeshInstance3D
+		if mi == null:
+			continue
+		var c: Array = blank[name]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color.BLACK
+		mat.roughness = 0.7  # matte as the F-35I's screens (_matte): at 0.25 the sky's reflection read as a blue picture
+		mat.metallic_specular = 0.12
+		mat.emission_enabled = true
+		mat.emission = Color(c[0], c[1], c[2])
+		# <model>.json "blank_glass" (the F-15I's): dark glass, its face glowing faintly toward the edge, a soft sheen
+		var gl: Dictionary = meta.get("blank_glass", {})
+		if not gl.is_empty():
+			mat.clearcoat_enabled = true
+			mat.clearcoat = float(gl.get("clearcoat", 0.5))
+			mat.clearcoat_roughness = float(gl.get("clearcoat_roughness", 0.35))
+			mat.metallic_specular = float(gl.get("specular", mat.metallic_specular))
+			# The gradient scales the glow's colour (the default, ADD, added it whole: a white screen)
+			mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			var g := GradientTexture2D.new()
+			g.use_hdr = true  # the edge's gain above 1
+			g.fill = GradientTexture2D.FILL_SQUARE
+			g.fill_from = Vector2(0.5, 0.5)
+			g.fill_to = Vector2(1.0, 0.5)
+			g.gradient = Gradient.new()
+			g.gradient.set_color(0, Color.WHITE * float(gl.get("centre", 0.6)))
+			g.gradient.set_color(1, Color.WHITE * float(gl.get("edge", 1.6)))
+			mat.emission_texture = g
+		mi.material_override = mat
+		_screen_mats.append(mat)
 
 
 ## A SubViewport of `px` drawn on `screen` (emissive, under the glass's sheen), a child of this node.

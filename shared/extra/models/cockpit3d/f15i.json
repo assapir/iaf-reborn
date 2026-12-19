@@ -1,0 +1,1945 @@
+{
+ "source": "ours, tools/f15i/cockpit3d.py --glb",
+ "eye": [
+  0.0,
+  1.1523,
+  -5.3563
+ ],
+ "shell": "cockpit_fg.glb",
+ "shell_tint": [
+  0.2,
+  0.18,
+  0.17
+ ],
+ "lean_forward": [
+  -0.1,
+  -0.3
+ ],
+ "scale": 0.5,
+ "day_fill": 0.9,
+ "day_fills": {
+  "f15e_panel_face": 1.85,
+  "f15e_console_face": 1.85,
+  "f15e_console_legend": 1.85,
+  "cockpit_baked": 0.5,
+  "jett_yellow": 0.4,
+  "jett_yellow_dim": 0.4,
+  "jett_yellow_top": 0.4
+ },
+ "night_flood": [
+  0.368,
+  0.384,
+  0.4
+ ],
+ "night_atlas": 2.6,
+ "night_glow": {
+  "label": [
+   0.18,
+   0.6,
+   0.25
+  ],
+  "f15e_console_legend": [
+   0.18,
+   0.6,
+   0.25
+  ]
+ },
+ "lamps": {
+  "lamp_master_caution_0": {
+   "key": "master_caution",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "lamp_eng_fire_0": {
+   "key": "eng_fire",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.6,
+    0.55
+   ]
+  },
+  "lamp_eng_fire_1": {
+   "key": "eng_fire",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.6,
+    0.55
+   ]
+  },
+  "lamp_gear_transit_0": {
+   "key": "gear_transit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.1,
+    0.05
+   ]
+  },
+  "lamp_gear_nose_0": {
+   "key": "gear_nose",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_gear_left_0": {
+   "key": "gear_left",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_gear_right_0": {
+   "key": "gear_right",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_jfs_ready_0": {
+   "key": "jfs_run",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  }
+ },
+ "animations": {
+  "side_stick": [
+   {
+    "prop": "controls/flight/elevator",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "factor": 9.0,
+    "offset": 0.0
+   },
+   {
+    "prop": "controls/flight/aileron",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "factor": 9.0,
+    "offset": 0.0
+   }
+  ],
+  "throttle": [
+   {
+    "type": "translate",
+    "prop": "controls/engines/engine/throttle-movement",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "table": [
+     [
+      0.0,
+      -0.0255
+     ],
+     [
+      0.74,
+      0.0
+     ],
+     [
+      0.75,
+      0.012400000000000001
+     ],
+     [
+      1.0,
+      0.031
+     ]
+    ]
+   }
+  ],
+  "ASI": [
+   {
+    "prop": "instrumentation/airspeed-indicator/indicated-speed-kt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "table": [
+     [
+      0,
+      0
+     ],
+     [
+      50,
+      20
+     ],
+     [
+      100,
+      85
+     ],
+     [
+      150,
+      151
+     ],
+     [
+      200,
+      216
+     ],
+     [
+      300,
+      253
+     ],
+     [
+      400,
+      278
+     ],
+     [
+      500,
+      293
+     ],
+     [
+      600,
+      310
+     ],
+     [
+      700,
+      323
+     ],
+     [
+      800,
+      339
+     ]
+    ]
+   }
+  ],
+  "ALT": [
+   {
+    "prop": "instrumentation/altimeter/indicated-altitude-ft",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.36,
+    "offset": 0.0
+   }
+  ],
+  "AOA": [
+   {
+    "prop": "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "table": [
+     [
+      0,
+      263
+     ],
+     [
+      10,
+      182
+     ],
+     [
+      20,
+      100
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      40,
+      -31
+     ],
+     [
+      45,
+      -60
+     ]
+    ]
+   }
+  ],
+  "VVI": [
+   {
+    "prop": "f16/avionics/vvi-indicated-speed-fps",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "table": [
+     [
+      -100,
+      88
+     ],
+     [
+      -66.7,
+      122
+     ],
+     [
+      -33.3,
+      162
+     ],
+     [
+      -16.7,
+      200
+     ],
+     [
+      -8.33,
+      236
+     ],
+     [
+      0,
+      270
+     ],
+     [
+      8.33,
+      304
+     ],
+     [
+      16.7,
+      340
+     ],
+     [
+      33.3,
+      378
+     ],
+     [
+      66.7,
+      418
+     ],
+     [
+      100,
+      452
+     ]
+    ]
+   }
+  ],
+  "ADI_ball": [
+   {
+    "prop": "orientation/roll-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   },
+   {
+    "prop": "orientation/pitch-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "CLOCK_H": [
+   {
+    "prop": "instrumentation/clock/indicated-sec",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.008333333333333333,
+    "offset": 0.0
+   }
+  ],
+  "CLOCK_M": [
+   {
+    "prop": "instrumentation/clock/indicated-sec",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.1,
+    "offset": 0.0
+   }
+  ],
+  "CABIN_ALT": [
+   {
+    "prop": "f16/cockpit/pressure-ft",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "table": [
+     [
+      0,
+      180
+     ],
+     [
+      10000,
+      223
+     ],
+     [
+      20000,
+      296
+     ],
+     [
+      30000,
+      360
+     ],
+     [
+      40000,
+      424
+     ],
+     [
+      50000,
+      497
+     ]
+    ]
+   }
+  ],
+  "FUEL_QTY": [
+   {
+    "prop": "f16/fuel/hand-fwd-lag",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.015857142857142858,
+    "offset": 245.0
+   },
+   {
+    "prop": "f16/fuel/hand-aft-lag",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.015857142857142858,
+    "offset": 0.0
+   }
+  ],
+  "HYD_UTL": [
+   {
+    "prop": "fdm/jsbsim/systems/hydraulics/sysa-psi",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.08959,
+     -0.99598
+    ],
+    "table": [
+     [
+      0,
+      100
+     ],
+     [
+      1000,
+      180
+     ],
+     [
+      2000,
+      298
+     ],
+     [
+      3000,
+      360
+     ],
+     [
+      4000,
+      414
+     ]
+    ]
+   }
+  ],
+  "HYD_PC1": [
+   {
+    "prop": "fdm/jsbsim/systems/hydraulics/sysa-psi",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.08959,
+     -0.99598
+    ],
+    "table": [
+     [
+      0,
+      100
+     ],
+     [
+      1000,
+      180
+     ],
+     [
+      2000,
+      298
+     ],
+     [
+      3000,
+      360
+     ],
+     [
+      4000,
+      414
+     ]
+    ]
+   }
+  ],
+  "HYD_PC2": [
+   {
+    "prop": "fdm/jsbsim/systems/hydraulics/sysb-psi",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.08959,
+     -0.99598
+    ],
+    "table": [
+     [
+      0,
+      100
+     ],
+     [
+      1000,
+      180
+     ],
+     [
+      2000,
+      298
+     ],
+     [
+      3000,
+      360
+     ],
+     [
+      4000,
+      414
+     ]
+    ]
+   }
+  ],
+  "gear_handle": [
+   {
+    "prop": "controls/gear/gear-down",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 15.0
+   }
+  ],
+  "FIRE_EXT": [
+   {
+    "prop": "f15i/fire/ext",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 20.0
+   }
+  ],
+  "JETT_KNOB": [
+   {
+    "prop": "f15i/armt/jett-knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "factor": -40.0,
+    "offset": -20.0
+   }
+  ],
+  "MASTER_ARM": [
+   {
+    "prop": "f15i/armt/master-arm",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EMER_JETT": [
+   {
+    "prop": "f15i/armt/emer-jett",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "PITCH_RATIO": [
+   {
+    "prop": "f15i/pitch-ratio",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "HOOK": [
+   {
+    "prop": "f15i/hook",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ALT_GEAR": [
+   {
+    "prop": "f15i/gear/emer-handle",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.51868,
+     0.85497
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "JFS_HANDLE": [
+   {
+    "prop": "f15i/engine/jfs-handle",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "BRAKE_HOLD": [
+   {
+    "prop": "f15i/brake-hold",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EMER_BRAKE": [
+   {
+    "prop": "f15i/emer-brake",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0914,
+     0.99581
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "PEDAL_ADJ": [
+   {
+    "prop": "f15i/pedal-adj",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0914,
+     0.99581
+    ],
+    "factor": 0.005,
+    "offset": 0.0
+   }
+  ],
+  "ANTI_SKID": [
+   {
+    "prop": "f15i/anti-skid",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "LAND_TAXI": [
+   {
+    "prop": "f35i/lights/land-taxi",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_EXT_WING": [
+   {
+    "prop": "f15i/fuel/ext_wing",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_EXT_CTR": [
+   {
+    "prop": "f15i/fuel/ext_ctr",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_CFT": [
+   {
+    "prop": "f15i/fuel/cft",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "SLIPWAY": [
+   {
+    "prop": "f15i/fuel/slipway",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -45.0,
+    "offset": 22.5
+   }
+  ],
+  "CAS_YAW": [
+   {
+    "prop": "f15i/cas/yaw",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "CAS_ROLL": [
+   {
+    "prop": "f15i/cas/roll",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "CAS_PITCH": [
+   {
+    "prop": "f15i/cas/pitch",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "TO_TRIM": [
+   {
+    "prop": "f15i/cas/to-trim",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "FLAP": [
+   {
+    "prop": "f15i/flaps",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EXT_LIGHTS": [
+   {
+    "prop": "f35i/lights/master",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "TF_RADAR": [
+   {
+    "prop": "f15i/sensor/tf_radar",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RADAR": [
+   {
+    "prop": "f15i/sensor/radar",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -85.0,
+    "offset": 42.5
+   }
+  ],
+  "INS": [
+   {
+    "prop": "f15i/sensor/ins",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -36.0,
+    "offset": 90.0
+   }
+  ],
+  "NAV_FLIR": [
+   {
+    "prop": "f15i/sensor/nav_flir",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "JTIDS": [
+   {
+    "prop": "f15i/sensor/jtids",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -34.0,
+    "offset": 68.0
+   }
+  ],
+  "OXY_SUPPLY": [
+   {
+    "prop": "f15i/oxy/supply",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "GEN_L": [
+   {
+    "prop": "f15i/elec/gen-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "GEN_R": [
+   {
+    "prop": "f15i/elec/gen-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EMER_GEN": [
+   {
+    "prop": "f15i/elec/emer-gen",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_CONTR_L": [
+   {
+    "prop": "f15i/engine/contr-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_CONTR_R": [
+   {
+    "prop": "f15i/engine/contr-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "JFS": [
+   {
+    "prop": "f16/engine/jfs-start-switch",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_MASTER_L_GUARD": [
+   {
+    "prop": "f15i/engine/master-l-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "ENG_MASTER_L": [
+   {
+    "prop": "f15i/engine/master-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_MASTER_R_GUARD": [
+   {
+    "prop": "f15i/engine/master-r-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "ENG_MASTER_R": [
+   {
+    "prop": "f15i/engine/master-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_WSHLD": [
+   {
+    "prop": "f15i/anti-ice/wshld",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_PITOT": [
+   {
+    "prop": "f15i/anti-ice/pitot",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_ENG": [
+   {
+    "prop": "f15i/anti-ice/eng",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LT_CONSOLE": [
+   {
+    "prop": "f15i/lights/console",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "LT_INST": [
+   {
+    "prop": "f15i/lights/inst",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "LT_TEST": [
+   {
+    "prop": "f15i/lights/test",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LT_FLOOD": [
+   {
+    "prop": "f15i/lights/flood",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "CANOPY": [
+   {
+    "prop": "f15i/canopy",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "lamp_master_caution_0": [
+   {
+    "type": "translate",
+    "prop": "f15i/master-caution-push",
+    "axis": [
+     -0.01091,
+     -0.08382,
+     -0.99642
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "lamp_eng_fire_0": [
+   {
+    "type": "translate",
+    "prop": "f15i/fire-push-l",
+    "axis": [
+     -0.01091,
+     -0.08382,
+     -0.99642
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "lamp_eng_fire_1": [
+   {
+    "type": "translate",
+    "prop": "f15i/fire-push-r",
+    "axis": [
+     -0.01091,
+     -0.08382,
+     -0.99642
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "EJECT_HANDLE": [
+   {
+    "type": "translate",
+    "prop": "f15i/seat/eject",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ]
+ },
+ "blank": {
+  "MPD_L": [
+   0.06,
+   0.12,
+   0.07
+  ],
+  "MPD_R": [
+   0.06,
+   0.12,
+   0.07
+  ],
+  "MPCD": [
+   0.06,
+   0.06,
+   0.07
+  ],
+  "EMD": [
+   0.09,
+   0.11,
+   0.09
+  ],
+  "UFC_LCD": [
+   0.14,
+   0.05,
+   0.072
+  ]
+ },
+ "hud_glass": [
+  0.0,
+  0.0,
+  0.0,
+  0.05
+ ],
+ "blank_glass": {
+  "clearcoat": 0.0,
+  "clearcoat_roughness": 0.5,
+  "centre": 0.8,
+  "edge": 1.5,
+  "specular": 0.03
+ },
+ "controls": {
+  "FIRE_EXT": {
+   "prop": "f15i/fire/ext",
+   "mode": "cycle",
+   "min": -1.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "rest": 0.0
+  },
+  "JETT_KNOB": {
+   "prop": "f15i/armt/jett-knob",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": -1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "MASTER_ARM": {
+   "prop": "f15i/armt/master-arm",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EMER_JETT": {
+   "prop": "f15i/armt/emer-jett",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "PITCH_RATIO": {
+   "prop": "f15i/pitch-ratio",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "HOOK": {
+   "prop": "f15i/hook",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ALT_GEAR": {
+   "prop": "f15i/gear/emer-handle",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "JFS_HANDLE": {
+   "prop": "f15i/engine/jfs-handle",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BRAKE_HOLD": {
+   "prop": "f15i/brake-hold",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EMER_BRAKE": {
+   "prop": "f15i/emer-brake",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "PEDAL_ADJ": {
+   "prop": "f15i/pedal-adj",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "ANTI_SKID": {
+   "prop": "f15i/anti-skid",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 2.0
+  },
+  "LAND_TAXI": {
+   "prop": "f35i/lights/land-taxi",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "FUEL_EXT_WING": {
+   "prop": "f15i/fuel/ext_wing",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "FUEL_EXT_CTR": {
+   "prop": "f15i/fuel/ext_ctr",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "FUEL_CFT": {
+   "prop": "f15i/fuel/cft",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "SLIPWAY": {
+   "prop": "f15i/fuel/slipway",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "CAS_YAW": {
+   "prop": "f15i/cas/yaw",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "CAS_ROLL": {
+   "prop": "f15i/cas/roll",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "CAS_PITCH": {
+   "prop": "f15i/cas/pitch",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "TO_TRIM": {
+   "prop": "f15i/cas/to-trim",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "FLAP": {
+   "prop": "f15i/flaps",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EXT_LIGHTS": {
+   "prop": "f35i/lights/master",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "TF_RADAR": {
+   "prop": "f15i/sensor/tf_radar",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RADAR": {
+   "prop": "f15i/sensor/radar",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "INS": {
+   "prop": "f15i/sensor/ins",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 5.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "NAV_FLIR": {
+   "prop": "f15i/sensor/nav_flir",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "JTIDS": {
+   "prop": "f15i/sensor/jtids",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 4.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "OXY_SUPPLY": {
+   "prop": "f15i/oxy/supply",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "GEN_L": {
+   "prop": "f15i/elec/gen-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "GEN_R": {
+   "prop": "f15i/elec/gen-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "EMER_GEN": {
+   "prop": "f15i/elec/emer-gen",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_CONTR_L": {
+   "prop": "f15i/engine/contr-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_CONTR_R": {
+   "prop": "f15i/engine/contr-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "JFS": {
+   "prop": "f16/engine/jfs-start-switch",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_MASTER_L_GUARD": {
+   "prop": "f15i/engine/master-l-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ENG_MASTER_L": {
+   "prop": "f15i/engine/master-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0,
+   "guard": "f15i/engine/master-l-guard",
+   "safe": 0.0
+  },
+  "ENG_MASTER_R_GUARD": {
+   "prop": "f15i/engine/master-r-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ENG_MASTER_R": {
+   "prop": "f15i/engine/master-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0,
+   "guard": "f15i/engine/master-r-guard",
+   "safe": 0.0
+  },
+  "ANTI_ICE_WSHLD": {
+   "prop": "f15i/anti-ice/wshld",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ANTI_ICE_PITOT": {
+   "prop": "f15i/anti-ice/pitot",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ANTI_ICE_ENG": {
+   "prop": "f15i/anti-ice/eng",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_CONSOLE": {
+   "prop": "f15i/lights/console",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "LT_INST": {
+   "prop": "f15i/lights/inst",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "LT_TEST": {
+   "prop": "f15i/lights/test",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "rest": 0.0
+  },
+  "LT_FLOOD": {
+   "prop": "f15i/lights/flood",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "CANOPY": {
+   "prop": "f15i/canopy",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "lamp_master_caution_0": {
+   "prop": "f15i/master-caution-push",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "lamp_eng_fire_0": {
+   "prop": "f15i/fire-push-l",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "lamp_eng_fire_1": {
+   "prop": "f15i/fire-push-r",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "EJECT_HANDLE": {
+   "prop": "f15i/seat/eject",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  }
+ }
+}

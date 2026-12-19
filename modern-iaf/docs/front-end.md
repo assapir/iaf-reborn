@@ -138,10 +138,12 @@ loadout screen) or Debrief.
   briefing with Fly focused: Enter or a click on Fly starts the flight); Back to missions (the section's list). Each
   picks the jet flown (the record's `plane`).
 
-The Ra'am (F-15I, `f15i`) and the Baz (F-15C, `f15c`) are listed after the three flyable jets, disabled until the sim
-flies them (the user, 2026-11-10 and A25): the row dimmed, no click, no focus, no text on why. Each row shows the full
-name, the squadron's number and the base like the others (`SOON` in `front_end.gd`; the squadrons in the Hatzerim and
-Tel Nof base files, airbases.md §3). Making one flyable moves its row from `SOON` to `JETS`.
+The Ra'am (F-15I, `f15i`) is the fourth flyable jet, from Hatzerim (69 Squadron): the model setup makes on the turntable
+(docs/f15i.md §7.1) and its Scramble start (`data/missions/hatzerim_free.json`); it has no training course, missions or
+campaign package yet. The Baz (F-15C, `f15c`) is listed after it, disabled until the sim flies it (the user, 2026-11-10
+and A25): the row dimmed, no click, no focus, no text on why. Each row shows the full name, the squadron's number and
+the base like the others (`SOON` in `front_end.gd`; the squadrons in the Hatzerim and Tel Nof base files, airbases.md
+§3). Making one flyable moves its row from `SOON` to `JETS`.
 
 - **The plane:** a row's click stores the unit (`Settings.sim_jet`: `f16i`, `f16d` or `f35i`; `settings.cfg` section
   `[sim]`, key `jet`) and sets the F-16 switch (`Settings.set_jet`).
@@ -227,8 +229,10 @@ placed in flight ([../../docs/ai.md](../../docs/ai.md) §23).
   seed for the area and the enemy and flies the picks (`front_end.gd fly_free`, `flight/fly.gd prepare_free`: the
   start's flight cut to the size picked; in the air 60 km from the area for the air start; for the runway start lined
   up in pairs on the home base's runway, Kidon 1-2 15 m left of the lead, the second element 60 m behind, every
-  engine running (the start rule's 100 m of the lineup point, docs/ai.md §7.1), and the take-off in pairs, docs/ai.md
-  §8.7).
+  engine running (the start rule's 100 m of the lineup point, docs/ai.md §7.1), the player's jet held by the parking
+  brake as every ground start (Shift + G releases it, cockpit.md §5.7), and the take-off in pairs, docs/ai.md §8.7).
+  Left set through the roll, the brake drags both main wheels at their grip limit; on the runway's cross-slope the low
+  wheel carries more load and the jet yaws off the runway (`test_takeoff_track.gd`).
 - **Keyboard:** Tab and Shift+Tab go through the segments row by row (the Date and time row's arrows and Randoms too),
   then Back, Arming, Fly; the arrows move by place; Enter or Space picks or steps.
 - **The flight:** the AWACS gives the task once the jet is in the air ("Kidon 1, attack the convoy, bearing 040, 25
@@ -493,7 +497,7 @@ ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributi
   tests' training missions: the Sufa's missions with their statuses (the range not flown: Next), the
   next one marked and focused, the side panel following the focus, the layout direction; each jet's own missions
   (numbered 1, 2, the Barak's own progress and Next, Next mission by the flown mission's jet);
-  the plane pick; the Ra'am's and the Baz's rows greyed and not pickable; the Settings' controls and the live language switch; the Pilot log
+  the plane pick; the Ra'am's row flyable, the Baz's greyed and not pickable; the Settings' controls and the live language switch; the Pilot log
   and Attributions. With `-- --fly` it also flies Ramon's start-up from the mission screen to a pass, finds the flight
   paused under Mission accomplished, continues it with Esc (the panel not coming back), opens the pause menu, ends the
   flight and finds that flight's debrief. Run in a real render through `tools/godot_window.sh` it is
@@ -526,8 +530,11 @@ ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributi
 - `cargo test -p iaf-tools --lib briefing`: the map of Ramon's take-off (the base, the taxi from the parking spot to
   the lineup, the waypoint west-south-west of it, the aspect, the fills inside the map, the base's shapes, the towns
   inside it only), of every start-up and take-off; the Sufa's and the F-35I's stores.
+- `modern-iaf/tests/test_sim_raam.gd` checks the Ra'am: type 110 flies the `f15i` plane folder, our model loads with
+  every part its descriptor names and both afterburners, the parked jets draw it, the Hangar's row picks it and its
+  turntable shows it, Hatzerim its home.
 - `modern-iaf/tests/test_hangar.gd` checks the Hangar (§12) in English and Hebrew: the first screen, the jet picked
-  last (else the first) picked, the five rows with the full names, the F-15s greyed with no focus and no text, a click
+  last (else the first) picked, the five rows with the full names, the F-15C greyed with no focus and no text, a click
   picking the Barak (the F-16 switch) and the Adir with their cards and models, the card's facts and no training progress,
   no campaign button, Settings and the pilot in the top bar, the focus order by Tab and the arrows, the mirrored sides,
   Fly to the Missions screen and the Hangar crumb back, Esc's quit prompt, the jet's view (still
@@ -1462,7 +1469,7 @@ round 3 of the menu ideas (`r3_hangar_en.png`, `r3_hangar_he.png`, outside the r
 | what | where, from what |
 |---|---|
 | the top bar | the logo (§4) and the Hangar crumb; Settings (the gear and the word; "הגדרות") and the pilot (the nickname, the name under it, the picture or initials: one button to the Pilot screen) at the inline end |
-| the jets | at the inline start under "Aircraft" / "מטוסים": the full name ("F-16I Sufa"), the squadron's number and the base; the Ra'am and the Baz greyed (§2). A click, or Enter on the focused row, picks the jet; the arrows move between the rows and on to the card |
+| the jets | at the inline start under "Aircraft" / "מטוסים": the full name ("F-16I Sufa"), the squadron's number and the base; the Baz greyed (§2). A click, or Enter on the focused row, picks the jet; the arrows move between the rows and on to the card |
 | the jet | in the middle, standing still in its start view; the player looks at it from any side (below); its full name in large faint letters behind it; no help line (the user: "it should be obvious you can use the mouse") |
 | the card | at the inline end: the full name, then this jet's own data, the same three for every jet (the user, A31: "Just the specific plane data"): Squadron (its number and name, the airbase file's), Base and Tail number (the unit record's, the number painted on the model); no type figures (weight, gun rounds, radar range: tried 13 November and dropped by the user). Then Fly (focused on entry; opens the Missions screen, §2). The card shows no training progress: the course's progress is in the Pilot screen's logbook (Approvals A135). Without missions (the sim's data not built) the box says so with the command `./modern-iaf-setup` on a line of its own (Windows: `.\modern-iaf-setup.ps1`) and Fly is greyed, out of the focus |
 | the foot | Attributions at the inline start: the models' credits live there (`docs/credits.md`; the FlightGear F-16 is GPL, the F-35I CC BY 4.0, neither asks for a line on the screen) |

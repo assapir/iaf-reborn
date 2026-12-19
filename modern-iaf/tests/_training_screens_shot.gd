@@ -3,7 +3,7 @@
 # Unsatisfactory), the lesson list on phase 2 with the side panel on 2.2:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
 #     --log-file <log> --path modern-iaf -s ../modern-iaf/tests/_training_screens_shot.gd
-# Writes <dir>/{phases,lessons}_<lang>.png.
+# Writes <dir>/{phases,lessons}_<lang>.png. SHOT_JET=<unit> takes that jet's course (the Sufa, f16i, if unset).
 extends "res://../tests/godot/base.gd"
 
 var dir := ""
@@ -26,12 +26,11 @@ func run() -> void:
 		["pattern.overhead", "marginal"],
 		["pattern.flameout", "unsat"],
 	]
+	var jet := OS.get_environment("SHOT_JET") if OS.has_environment("SHOT_JET") else "f16i"
 	for l in lessons:
-		var r := {
-			"lesson": l[0], "grade": l[1], "plane": "f16i", "date": "2026-11-26T08:00:00", "pass": l[1] != "unsat"
-		}
+		var r := {"lesson": l[0], "grade": l[1], "plane": jet, "date": "2026-11-26T08:00:00", "pass": l[1] != "unsat"}
 		IafPilotLog.log_sortie(s.records_db(), s.pilot(), 0, JSON.stringify(r))
-	s.sim_jet = "f16i"
+	s.sim_jet = jet
 	vp = SubViewport.new()
 	vp.size = Vector2i(1920, 1080)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -47,7 +46,8 @@ func run() -> void:
 		fe.open_phase(1)
 		await frames(2)
 		var row: Control = fe.find_child("Lesson2", true, false)
-		row.grab_focus()
+		if row != null:  # a jet without a course: the Missions screen
+			row.grab_focus()
 		await _shot("lessons", lang)
 	s.language = "en"
 	s.pilot_name = ""

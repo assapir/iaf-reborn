@@ -40,7 +40,7 @@ const GAP := 18.0
 const MIN_SHOWN := 220.0
 const RING := Color("6699ff")
 const NAVY := Color(0, 0, 0.333, 0.85)
-const JETS := {"f16i": "F-16I", "f16d": "F-16D", "f35i": "F-35I"}
+const JETS := {"f16i": "F-16I", "f16d": "F-16D", "f35i": "F-35I", "f15i": "F-15I"}
 
 var flight: Node  # sim_flight.gd
 var board: Notebook
@@ -66,6 +66,7 @@ func hint() -> String:
 		"main_power": f.start_position("main_power"),
 		"starter": "starter" in flight.done,
 		"rpm": float(st.get("rpm", 0.0)),
+		"lightoff": float(st.get("lightoff_rpm", 0.2)),
 		"throttle": float(flight.host.throttle),
 		"throttle_off": flight.THROTTLE_OFF,
 		"avionics_all": flight.AVIONIC_POWER.size(),
@@ -209,7 +210,7 @@ func _jet() -> String:
 
 
 func _family() -> String:
-	return "f35i" if flight.plane == "f35i" else "f16"
+	return flight.plane if data.get("pages", {}).has(flight.plane) else "f16"
 
 
 func _readable() -> Dictionary:

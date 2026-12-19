@@ -1,6 +1,6 @@
 # Modern IAF's manuals
 
-Four manuals and one Hebrew edition, five PDFs, built by one command from text, the game's data and pictures taken
+Five manuals and one Hebrew edition, six PDFs, built by one command from text, the game's data and pictures taken
 from the game:
 
 | manual | PDF (`modern-iaf/manuals/pdf/`) | text (`modern-iaf/manuals/text/en/`) |
@@ -8,6 +8,7 @@ from the game:
 | F-16I Sufa flight manual | `f16i-sufa-flight-manual.pdf` | `f16i/outline.yaml`, `f16/` |
 | F-16D Barak flight manual | `f16d-barak-flight-manual.pdf` | `f16d/outline.yaml`, `f16/` |
 | F-35I Adir flight manual | `f35i-adir-flight-manual.pdf` | `f35i/` |
+| F-15I Ra'am flight manual (§2 "The F-15I") | `f15i-raam-flight-manual.pdf` | `f15i/` |
 | Modern IAF game manual | `game-manual.pdf` | `game/outline.yaml`, `game/<chapter>/<section>.typ` |
 | the game manual in Hebrew (§2.1) | `game-manual-he.pdf` | `text/he/game/`, the same files |
 
@@ -55,6 +56,20 @@ A jet manual's chapters: 1 Description and systems, 2 Normal procedures, 3 Emerg
 characteristics, 6 Weapons and avionics; then the appendices A Checklist, B Key card, C Controls of the 3D cockpit, D
 Abbreviations, E Glossary, F Index. The game manual's appendices: A Key card, B Attributions, C Glossary, D Index. The `sim` marks come from [avionics-plan.md](avionics-plan.md) §2–4, [cockpit.md](cockpit.md) §5.2
 and [training.md](training.md); each is checked against the game again when its section is written.
+
+**The F-15I** (the user, 15 December 2026, asked for the Ra'am's manuals that night; the outline is the agreed
+plan of this page applied to the jet, the default of the orchestrator's brief). Its outline is the F-15E's flight
+manual, TO 1F-15E-1 (1990, Change 2 of 1991; a public scan, read from its text layer), in the TO's own order, mapped to
+the jet manuals' chapters: section I "Description and operation" is chapter 1 (its sections in the TO's order:
+engines, fire, secondary power and the JFS, fuel with the conformal tanks, electrical, hydraulic, gear, flight
+controls, the OWS, warnings, instruments, lighting, then canopy, seat and oxygen in one section as in the other jets' manuals), II "Normal procedures" chapter 2, III "Emergency
+procedures and abnormal operation" chapter 3, V "Operating limitations" chapter 4, VI "Flight characteristics" chapter
+5, and appendix A's charts section 5.5. Left out: section IV (crew duties: the rear seat is not modelled), section VII
+(adverse weather), section I's avionics, and chapter 6, since the Ra'am's avionics and weapons are not built yet; a
+chapter 6 joins when they are. Appendix A's charts are the F100-PW-220's (appendix B, the -229's, was still empty in
+this change), so a performance figure is marked as the -220's. The manual is English only, as the other jets' (§2.1).
+Its checklist card is `modern-iaf/data/checklists/f15i.json` (card data only, from section II; no lesson reads it yet).
+Its sim figures are the Ra'am flight model's ([flight-model.md](flight-model.md) §9.24).
 
 The Sufa and the Barak share one cockpit and one checklist card in the game, so their written sections share text files
 (`text/en/f16/`), filled with each jet's own name, base, pictures and data. Each PDF is complete by itself.
@@ -593,7 +608,7 @@ Parts:
     the F1 command, so in the cockpit it toggles the HUD-only view.
   - `strings_en.json` `shadow_reach_about` says "Far draws…" while the row is an Off / On switch; the fourth
     Antialiasing choice (FSR 2 / MetalFX) has no string key.
-  - The Hangar's greyed Ra'am and Baz rows carry no "Coming later" text; the Keys screen's "Reset all" asks no
+  - The Hangar's greyed Baz row carries no "Coming later" text; the Keys screen's "Reset all" asks no
     confirmation.
 
 ## 8. The footnotes checked at their sources

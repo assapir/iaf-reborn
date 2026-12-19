@@ -4,6 +4,7 @@
 
 use crate::world::Keys;
 use godot::prelude::*;
+use iaf_flight::cockpit_cut::{CutBox, Xf, cut_surface};
 use iaf_flight::model_pose::{Crew, ModelInput, ModelPose, RAMPS};
 
 /// The input's keys (aircraft_model.gd `update`); the first `AI_KEYS` are the ones an AI jet's state gives
@@ -122,6 +123,40 @@ impl IafModelPose {
             out.push(f64::from(u8::from(shown.unwrap_or(v))));
         }
         out
+    }
+
+    /// One surface of the own jet's exterior cut for its cockpit view (`iaf_flight::cockpit_cut`, aircraft_model.gd
+    /// `cockpit_cut`): `xf` moves it into the scene's frame, `cut` is [eye, lo, hi] (the box about the eye whose
+    /// triangles go), `indices` empty for an unindexed surface. Returns [vertices, kept indices, normals, tangents]
+    /// (empty normals / tangents when given none).
+    #[func]
+    fn cut_surface(
+        xf: Transform3D,
+        vertices: PackedVector3Array,
+        indices: PackedInt32Array,
+        normals: PackedVector3Array,
+        tangents: PackedFloat32Array,
+        cut: PackedVector3Array,
+    ) -> VarArray {
+        let r = xf.basis.rows;
+        let a = |v: Vector3| [v.x, v.y, v.z];
+        let x = Xf { basis: [0, 1, 2].map(|c| [0, 1, 2].map(|i| a(r[i])[c])), origin: a(xf.origin) };
+        let c = cut.as_slice();
+        if c.len() < 3 {
+            let none = PackedInt32Array::new();
+            return varray![&vertices, &none, &normals, &tangents];
+        }
+        let b = CutBox { eye: a(c[0]), lo: a(c[1]), hi: a(c[2]) };
+        let v: Vec<[f32; 3]> = vertices.as_slice().iter().map(|&p| a(p)).collect();
+        let n: Vec<[f32; 3]> = normals.as_slice().iter().map(|&p| a(p)).collect();
+        let s = cut_surface(&x, &v, indices.as_slice(), &n, tangents.as_slice(), &b);
+        let v3 = |p: &Vec<[f32; 3]>| p.iter().map(|q| Vector3::new(q[0], q[1], q[2])).collect::<PackedVector3Array>();
+        varray![
+            &v3(&s.vertices),
+            &s.indices.iter().copied().collect::<PackedInt32Array>(),
+            &v3(&s.normals),
+            &s.tangents.iter().copied().collect::<PackedFloat32Array>()
+        ]
     }
 
     /// Every ramp at its target at once.

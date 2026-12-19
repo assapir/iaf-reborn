@@ -11,6 +11,8 @@
 #   - The tanker is a friendly contact on the radar's units.
 #   - The notebook's AIR REFUEL tab (training.md §11) only with a tanker; its items tick: MASTER ARM OFF and the door
 #     open (BEFORE CONTACT), the contact, the door closed (AFTER REFUELLING).
+#   - JET=f15i: the Ra'am's four-ship instead (its Scramble mission hatzerim_free in the air; its receptacle in the
+#     left wing root, its card's SLIPWAY items; no refuelling lamps: the F-16's lamp checks are skipped).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_air_refuel.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -23,6 +25,8 @@ const ALT := 9144.0
 const ROOM := 500.0
 
 var _tv: Node
+## The F-16's refuelling lamps (AR/NWS, RDY, DISC) in the 3D cockpit: the Sufa's, not the Ra'am's.
+var _lamps := true
 
 
 func run() -> void:
@@ -32,7 +36,16 @@ func run() -> void:
 		print("NEEDS DATA: this test reads the sim's compiled missions (./modern-iaf-setup)")
 		return
 	s.language = "en"
-	load("res://flight/fly.gd").start(id)
+	var fly_gd = load("res://flight/fly.gd")
+	if _env("JET", "") == "f15i":
+		# The Ra'am's four-ship: its Scramble mission from Hatzerim, in the air over Ramon (the card: the mission's unit).
+		var fc := {"flight": 4, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+		check(fly_gd.prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble four-ship")
+		s.free_combat = fc
+		change_scene_to_file("res://shared/terrain/terrain_view.tscn")
+		_lamps = false
+	else:
+		fly_gd.start(id)
 	var tv: Node = null
 	while tv == null or tv.get("flight") == null or tv.waiting_for_ground or tv.get("addon") == null:
 		await process_frame
@@ -131,16 +144,24 @@ func _player(tv: Node, tk: Node) -> void:
 	check(tv.addon.shown == ["tanker:request"], "the Tanker page: %s" % [tv.addon.shown])
 	tv.addon.choose(1)
 	check(_said(tk, "cleared_precontact", me), "the tanker: cleared pre-contact (%s)" % [tk.said])
-	tv._command([296, 1, 0])  # Shift + F1: the door open
+	if _lamps:
+		tv._command([296, 1, 0])  # Shift + F1: the door open
+	else:  # the Ra'am's SLIPWAY switch to OPEN, by a click (cockpit3d_controls.gd air_refuel)
+		var cl = tv.cockpit_3d.clickable
+		for e in cl._controls:
+			if String(e[0].name) == "SLIPWAY":
+				cl.put(e[1], 1.0)
+		await frames(2)
 	check(tv.refuel_door, "the door open (command 296)")
 	await frames(2)
 	var card: Node = tv.addon.refuel_card
 	check(card.done.has("ar_door_open"), "notebook: AIR REFUEL – OPEN ticked (%s)" % [card.done])
-	check("✓" in _ar_block(tv, "AIR REFUEL – OPEN"), "notebook: its tick on the page")
+	var door_line := "AIR REFUEL – OPEN" if _lamps else "SLIPWAY – OPEN"
+	check("✓" in _ar_block(tv, door_line), "notebook: its tick on the page")
 	if tv.get("cockpit_3d") != null:
 		check(card.done.has("ar_arm_off") and card.section == 1, "notebook: BEFORE CONTACT done (%d)" % card.section)
 	var rc: Vector3 = tv.receptacle()
-	check(rc != Vector3.INF, "the Sufa has a receptacle")
+	check(rc != Vector3.INF, "the jet has a receptacle")
 	var fuel0: float = float(tv.flight.state().fuel_lbs) * 0.45359
 	# Room for 400 kg: the fuel below its internal tanks'.
 	var internal: float = float(tv.flight.state().internal_fuel_kg)
@@ -154,7 +175,7 @@ func _player(tv: Node, tk: Node) -> void:
 	check(await _while(tv, hold, contact, 30.0), "the boom latched: contact")
 	await frames(3)
 	check(card.done.has("ar_contact"), "notebook: the contact ticked")
-	var c3 = tv.get("cockpit_3d")
+	var c3 = tv.get("cockpit_3d") if _lamps else null
 	if c3 != null:
 		check(c3._lamp_on("ar_nws") and not c3._lamp_on("ar_rdy"), "AR/NWS lit, RDY out in contact")
 	check(tk.tk.boom().get("pdl") == Vector2i(0, 0), "the PDLs centred: %s" % [tk.tk.boom().get("pdl")])

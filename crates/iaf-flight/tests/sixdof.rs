@@ -387,7 +387,9 @@ fn takeoff_reference_is_the_model_s_lift_off() {
     // earliest it lifts (an earlier pull does not lift it sooner), so a pilot who rotates 10 kt before it lifts off
     // near it (lesson 2.1's `liftoff_speed_error`, ±15 kt). Within 5 kt at each of the table's weights.
     let planes = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shared/extra/planes");
-    for (j, id) in [(jets::all()[0], "f16"), (jets::all()[1], "f16i"), (jets::all()[2], "f35i")] {
+    for (j, id) in
+        [(jets::all()[0], "f16"), (jets::all()[1], "f16i"), (jets::all()[2], "f35i"), (jets::all()[3], "f15i")]
+    {
         let def: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(planes.join(id).join("airframe.json")).unwrap()).unwrap();
         for p in def["course"]["takeoff_kt"].as_array().unwrap() {

@@ -1,0 +1,293 @@
+{
+"about": "Each control's state in the sim (modern-iaf/docs/manuals.md §2), as f35i_status.json: per node of the F-15I's 3D cockpit (tools/f15i/cockpit3d.py) and per lamp, gauge and display, status works (does its real job), partly (some of it), moves (moves, nothing else happens) or none (not driven), with a short note. From the cockpit's build on 15 December 2026.",
+"controls": {
+"GEN_L": {
+"status": "partly",
+"note": "The two switches are the sim's one main power, as a battery: either ON powers the lamps, gauges and the start at once, both OFF cut it (the real jet's power comes from the engines' generators; the 6-DoF has one engine)."
+},
+"GEN_R": {
+"status": "partly",
+"note": "As GEN_L."
+},
+"EMER_GEN": {
+"status": "moves",
+"note": "The sim has no emergency generator."
+},
+"ENG_CONTR_L": {
+"status": "moves",
+"note": "The sim's engine has no control mode to switch."
+},
+"ENG_CONTR_R": {
+"status": "moves",
+"note": "As ENG_CONTR_L."
+},
+"JFS": {
+"status": "works",
+"note": "The JFS (the starter step): ON starts it and cranks the engine; it goes OFF by itself once the engine sustains itself, as the sim's F-16 JFS switch."
+},
+"JFS_HANDLE": {
+"status": "works",
+"note": "Pulled, it starts the JFS (the starter step), as the JFS switch."
+},
+"lamp_jfs_ready_0": {
+"status": "partly",
+"note": "Lit while the JFS runs, from the crank until it shuts down."
+},
+"ENG_MASTER_L": {
+"status": "moves",
+"note": "The sim's engines have no fuel shut-off here: the throttle at OFF stops them."
+},
+"ENG_MASTER_R": {
+"status": "moves",
+"note": "As ENG_MASTER_L."
+},
+"ENG_MASTER_L_GUARD": {
+"status": "moves",
+"note": "Its cover."
+},
+"ENG_MASTER_R_GUARD": {
+"status": "moves",
+"note": "Its cover."
+},
+"CANOPY": {
+"status": "works",
+"note": "Forward closes and locks the canopy (the canopy step), aft opens it."
+},
+"INS": {
+"status": "works",
+"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob."
+},
+"RADAR": {
+"status": "works",
+"note": "The radar's power."
+},
+"TF_RADAR": {
+"status": "moves",
+"note": "The terrain-following radar is not built for this jet."
+},
+"NAV_FLIR": {
+"status": "partly",
+"note": "The navigation pod's power only: its FLIR picture and terrain following are not built for this jet."
+},
+"JTIDS": {
+"status": "moves",
+"note": "Turns through OFF, POLL, NORM, SIL and HOLD; this jet carries no data link in the sim. The targeting pod's power (the rear cockpit's TGT FLIR in the real jet) comes on with the Avionics power key."
+},
+"gear_handle": {
+"status": "works"
+},
+"lamp_gear_transit_0": {
+"status": "works",
+"note": "Lit while a leg is not locked where the handle points."
+},
+"lamp_gear_nose_0": {
+"status": "works"
+},
+"lamp_gear_left_0": {
+"status": "works"
+},
+"lamp_gear_right_0": {
+"status": "works"
+},
+"ALT_GEAR": {
+"status": "works",
+"note": "Pulled, it lowers the gear."
+},
+"BRAKE_HOLD": {
+"status": "works",
+"note": "The parking brake."
+},
+"FLAP": {
+"status": "works",
+"note": "The flaps up or down (the flaps key's)."
+},
+"ANTI_SKID": {
+"status": "moves",
+"note": "The sim's brakes have no anti-skid to switch."
+},
+"MASTER_ARM": {
+"status": "works"
+},
+"JETT_KNOB": {
+"status": "moves",
+"note": "The selective jettison is not built for this jet."
+},
+"EMER_JETT": {
+"status": "works",
+"note": "Jettisons the stores."
+},
+"FIRE_EXT": {
+"status": "partly",
+"note": "A click holds TEST (the switch springs back), a drag up DISCH: DISCH fires the extinguisher; TEST moves only."
+},
+"lamp_eng_fire_0": {
+"status": "partly",
+"note": "Lit by a fire; pressing it moves only."
+},
+"lamp_eng_fire_1": {
+"status": "partly",
+"note": "Lit by a fire; pressing it moves only."
+},
+"lamp_master_caution_0": {
+"status": "works",
+"note": "Lit by a caution; pressing it puts it out until the next one."
+},
+"LT_TEST": {
+"status": "works",
+"note": "Held, every lamp lights."
+},
+"LAND_TAXI": {
+"status": "works",
+"note": "The landing and taxi lights."
+},
+"EXT_LIGHTS": {
+"status": "partly",
+"note": "Out of OFF the position lights and the strobe come on with the generators; DIM and BRT are the same."
+},
+"HOOK": {
+"status": "moves",
+"note": "The sim has no arresting hook."
+},
+"PITCH_RATIO": {
+"status": "moves",
+"note": "The sim's flight controls have no pitch ratio to switch."
+},
+"CAS_PITCH": {
+"status": "moves",
+"note": "The sim's flight controls have no CAS to switch off."
+},
+"CAS_ROLL": {
+"status": "moves",
+"note": "As CAS_PITCH."
+},
+"CAS_YAW": {
+"status": "moves",
+"note": "As CAS_PITCH."
+},
+"TO_TRIM": {
+"status": "moves",
+"note": "The sim has no take-off trim setting."
+},
+"FUEL_CFT": {
+"status": "moves",
+"note": "The sim's fuel has no transfer switches."
+},
+"FUEL_EXT_WING": {
+"status": "moves",
+"note": "As FUEL_CFT."
+},
+"FUEL_EXT_CTR": {
+"status": "moves",
+"note": "As FUEL_CFT."
+},
+"SLIPWAY": {
+"status": "partly",
+"note": "CLOSE and OPEN: the refuelling door (the Air refuelling door key's). ORIDE is left out; the READY light and the receptacle's lights are not drawn."
+},
+"OXY_SUPPLY": {
+"status": "moves",
+"note": "The sim has no oxygen system for this jet."
+},
+"ANTI_ICE_WSHLD": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"ANTI_ICE_PITOT": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"ANTI_ICE_ENG": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"LT_CONSOLE": {
+"status": "works",
+"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
+},
+"LT_INST": {
+"status": "works",
+"note": "As LT_CONSOLE."
+},
+"LT_FLOOD": {
+"status": "works",
+"note": "At night it dims the floodlights: OFF dark, the middle as modelled, full brighter."
+},
+"EMER_BRAKE": {
+"status": "moves",
+"note": "The sim has one brake system."
+},
+"PEDAL_ADJ": {
+"status": "moves"
+},
+"EJECT_HANDLE": {
+"status": "works",
+"note": "Three pulls within a second eject, as the E key."
+},
+"MPD_L": {
+"status": "none",
+"note": "Lit and blank: the F-15's display formats are not built yet."
+},
+"MPD_R": {
+"status": "none",
+"note": "Lit and blank: the F-15's display formats are not built yet."
+},
+"MPCD": {
+"status": "none",
+"note": "Lit and blank: the F-15's display formats are not built yet."
+},
+"EMD": {
+"status": "none",
+"note": "Lit and blank: the engine monitor display's format is not built yet."
+},
+"ASI": {
+"status": "works"
+},
+"ALT": {
+"status": "works"
+},
+"AOA": {
+"status": "works"
+},
+"VVI": {
+"status": "works"
+},
+"ADI_ball": {
+"status": "works"
+},
+"CLOCK_H": {
+"status": "works"
+},
+"CLOCK_M": {
+"status": "works"
+},
+"CABIN_ALT": {
+"status": "works"
+},
+"FUEL_QTY": {
+"status": "works",
+"note": "The internal fuel."
+},
+"HYD_UTL": {
+"status": "partly",
+"note": "Reads the sim's first hydraulic system, as PC1."
+},
+"HYD_PC1": {
+"status": "works"
+},
+"HYD_PC2": {
+"status": "works"
+},
+"throttle": {
+"status": "works",
+"note": "Both throttles slide together with the throttle keys or the joystick's axis (the sim's one engine); the mouse does not move them."
+},
+"side_stick": {
+"status": "works",
+"note": "The centre stick tilts with the stick's keys or the joystick; the mouse does not move it."
+},
+"UFC_LCD": {
+"status": "none",
+"note": "The UFC's six-row display, lit and blank: the F-15I's LCD pages are not public."
+}
+}
+}

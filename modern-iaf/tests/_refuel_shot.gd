@@ -1,18 +1,20 @@
 # Dev helper (not run by tools/test.sh): the player's air refuelling in pictures (modern-iaf/docs/research/
 # air-refuelling.md §8), every setting on (pref_choices "everything"). The Scramble start in the air of SHOT_JET (f16i
-# from Ramon, f35i from Nevatim; default f16i: each jet's own Scramble mission, as the front end's), a KC-46A placed
-# by the hook shared/ai/tanker.gd `place` 25 km north: the AWACS page with Vector to tanker on and its answer, the
-# radio menu's Tanker page (English and Hebrew), then the request, the door, the jet held on the tanker's stations
-# (tanker.gd `test_player_state`, as test_air_refuel.gd; the jet's model posed there too, its flight model stopped)
-# until the boom is latched: the tanker and the jet from outside (VIEWS, each matched to a photograph's camera), the
-# boom and the tanker from the cockpit. Files <SHOT_JET>_<view>.png in SHOT_DIR. SHOT_BENCH=1: also the mean frame
-# time over 600 frames at the boom_close view (the tanker's model close). A real render:
+# from Ramon, f35i from Nevatim, f15i from Hatzerim; default f16i: each jet's own Scramble mission, as the front end's),
+# a KC-46A placed by the hook shared/ai/tanker.gd `place` 25 km north: the AWACS page with Vector to tanker on and its
+# answer, the radio menu's Tanker page (English and Hebrew), then the request, the door, the jet held on the tanker's
+# stations (tanker.gd `test_player_state`, as test_air_refuel.gd; the jet's model posed there too, its flight model
+# stopped) until the boom is latched: the tanker and the jet from outside (VIEWS, each matched to a photograph's
+# camera), the boom and the tanker from the cockpit. Files <SHOT_JET>_<view>.png in SHOT_DIR. SHOT_BENCH=1: also the
+# mean frame time over 600 frames at the boom_close view (the tanker's model close). A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> SHOT_JET=f35i -- \
 #     --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_refuel_shot.gd
 extends "res://../tests/godot/base.gd"
 
 ## Each jet's Scramble mission and home base (modern-iaf/data/missions/*_free.json).
-const SCRAMBLE := {"f16i": ["ramon_free", "Ramon"], "f35i": ["nevatim_free", "Nevatim"]}
+const SCRAMBLE := {
+	"f16i": ["ramon_free", "Ramon"], "f35i": ["nevatim_free", "Nevatim"], "f15i": ["hatzerim_free", "Hatzerim"]
+}
 ## The outside views, each matched to a reference photograph's camera (~/.claude/iaf-2026-pages/airrefuel/ref/, not in
 ## the repo): name, the camera's place (forward, right, up m in the tanker's frame) from its anchor, the anchor and
 ## the point looked at (nozzle, centre: the tanker's, tail: its boom hinge, mid: half way down the boom), the
@@ -68,7 +70,11 @@ func run() -> void:
 		s.set(k, pc[k])
 	s.show_info = false
 	s.invulnerable = true
-	var fc := {"flight": 2, "area": "Hatzerim", "home": SCRAMBLE[_jet][1], "seed": 7, "start": "air"}
+	var home: String = SCRAMBLE[_jet][1]
+	# The air start's area: another base than home (Hatzerim's own Ra'am starts over Ramon).
+	var fc := {
+		"flight": 2, "area": "Ramon" if home == "Hatzerim" else "Hatzerim", "home": home, "seed": 7, "start": "air"
+	}
 	var id := sim_mission(SCRAMBLE[_jet][0])
 	fly_gd.prepare_free(id, fc)
 	s.free_combat = fc

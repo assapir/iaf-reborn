@@ -407,7 +407,7 @@ def describe(path):
         "stations": {k: gl(v) for k, v in sorted(pts.items()) if k.startswith("Station")},
         "landing_light": {"part": "LdgF", "at": [0.0, -0.55, -0.13]},
         # The cockpit view's own jet cut from this model (aircraft_model.gd cockpit_cut): the front cockpit's box round
-        # the eye cleared for the 3D cockpit: out to the sills (SILL_W) and 4 cm more, down
+        # the eye cleared for the 3D cockpit (tools/f15i/cockpit3d.py): out to the sills (SILL_W) and 4 cm more, down
         # to 6 cm under them, from the windscreen's base (WINDSCREEN) to behind the seat's head box.
         "cockpit_cut": {"half": round(SILL_W + 0.04, 3), "below": round(EYE_FRONT.z - SILL_Z + 0.06, 3),
                         "ahead": round(WINDSCREEN[0] - EYE_FRONT.y + 0.08, 3), "aft": 0.5,

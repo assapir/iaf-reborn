@@ -1,10 +1,12 @@
 # Dev helper (not run by tools/test.sh): the briefing's front views of our own jets (modern-iaf/docs/front-end.md §10),
-# each model (the Sufa's f16i.glb, the Barak's f16d.glb, the Adir's f35i.gltf) rendered orthographic from the front
-# with its surfaces coloured by their normals, then traced into light lines (an edge where the normal or the outline
-# changes) on a transparent ground, into modern-iaf/data/drawings/<jet>_front.png, with the F-16 stations' places on
-# it (sim.rs F16_SIM_STATIONS, the F-35I's F35_STATIONS, projected through the same camera) in <jet>_front.json:
+# each model (the Sufa's f16i.glb, the Barak's f16d.glb, the Adir's f35i.gltf) rendered
+# orthographic from the front with its surfaces coloured by their normals, then traced into light lines (an edge where
+# the normal or the outline changes) on a transparent ground, into modern-iaf/data/drawings/<jet>_front.png, with the
+# F-16 stations' places on it (sim.rs F16_SIM_STATIONS, the F-35I's F35_STATIONS, projected through the same
+# camera) in <jet>_front.json:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <temp> --path modern-iaf \
 #     -s ../modern-iaf/tests/_jet_fronts.gd
+# The Ra'am's front view is made by setup with its model (crates/iaf-tools/src/raam.rs).
 extends "res://../tests/godot/base.gd"
 
 const JETS := {

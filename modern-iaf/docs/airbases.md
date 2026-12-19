@@ -83,7 +83,7 @@ F-35I since January 2020[^he-116]. Before 2026-11-13 the texts named 253 "Negev"
 Eagle". From 2026-11-13 to 2026-11-19 the Barak's was 101 "First Fighter" (הקרב הראשונה), after the FlightGear
 livery's art; 101 flies the single-seat F-16C only, so the Barak became a 109 Squadron jet again, F-16D 034, whose
 fin art the game draws (the user, 19 November 2026: "Fix the Barak problem. Make sure the tail art match";
-docs/aircraft-models.md §1.6). The F-15s' squadrons, for their greyed
+docs/aircraft-models.md §1.6). The F-15s' squadrons, for their
 cards: at Hatzerim 69 "The Hammers" (הפטישים), which flies the F-15I Ra'am[^he-69]; at Tel Nof 133 "Knights of the
 Twin Tail" (אבירי הזנב הכפול), which flies the F-15 Baz[^he-133]. Pick a plane's cards show them (front-end.md §1).
 
@@ -150,7 +150,7 @@ every shelter's figures.
 
 At Hatzerim five of the 14 shelters leave with room to spare: S5, S6, S1 and S4 by 28L's end (taxi 250–525 m) and
 S2 (3.8 km); the taxis from the other nine pass a sunshade row 5–9 m nearer than `room_needed` allows, and S3 has no
-taxiway route. The Sufas take the four by 28L. Open: Hatzerim's F-15I unit (the Ra'am, not yet flyable) stays on its
+taxiway route. The Sufas take the four by 28L. Open: Hatzerim's F-15I unit (the Ra'am) stays on its
 sunshade row, for want of three more shelters with room besides S2. At Ramon the ground power unit, the fuel
 truck and the fire extinguisher stand by the leader's shelter S2; at Hatzerim they stay by the F-15I row.
 

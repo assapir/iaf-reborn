@@ -2649,6 +2649,16 @@ func _spawn_cockpit(loading := false) -> bool:
 		var e = AircraftModel.load_descriptor(player.plane).get("eye")
 		if e is Array:
 			own_bc.position = -Vector3(e[0], e[1], e[2]) * aircraft.scale
+		# Ours: a jet whose descriptor names a cockpit cut (the Ra'am's) sees its own exterior's wings, intakes and
+		# tails from the seat, cut from the model it flies (AircraftModel.cockpit_cut), in the same frame.
+		var cut: Node3D = aircraft.cockpit_cut() if own else null
+		if cut != null:
+			own_bc.add_child(cut)
+			_lap("cockpit cut")
+			if loading and not await _next_frame():
+				own_bc.free()  # not in the tree yet
+				own_bc = null
+				return false
 	if own_bc != null:
 		own_bc.visible = false
 		_bc_rest = own_bc.position
@@ -2674,6 +2684,10 @@ func _spawn_cockpit(loading := false) -> bool:
 		if c3d_model != "":
 			cockpit_3d = Cockpit3d.new()
 			cockpit_3d.command = _press
+			if own:  # placed by the cockpit-view model's eye (its descriptor's), whatever eye the model was made at
+				var de = AircraftModel.load_descriptor(player.plane).get("eye")
+				cockpit_3d.eye_at = Vector3(de[0], de[1], de[2]) if de is Array else null
+				cockpit_3d.plane = player.plane
 			own_bc.add_child(cockpit_3d)
 			if not cockpit_3d.setup(cockpit, cockpit_origin.camera if cockpit_origin != null else camera, player.type):
 				cockpit_3d.queue_free()

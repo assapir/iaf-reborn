@@ -509,6 +509,11 @@ impl SixDof {
         self.start_seq.ins_status(&self.jet.start)
     }
 
+    /// The RPM the throttle goes to idle at in the start, % (its [`StartSpec::lightoff_rpm`]).
+    pub fn lightoff_rpm(&self) -> f64 {
+        self.jet.start.lightoff_rpm
+    }
+
     /// The F-16's EPU runs (its cockpit's EPU switch and hydrazine, each frame): in the air it holds the displays'
     /// power with the generators off line ([`Sequence::epu`]).
     pub fn set_epu(&mut self, run: bool) {

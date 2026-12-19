@@ -77,10 +77,10 @@ const JETS := [
 	{"unit": "f16i", "airframe": "f16i", "name": "sufa", "code": "F-16I", "base": "ramon", "icao": "llrm"},
 	{"unit": "f16d", "airframe": "f16", "name": "barak", "code": "F-16D", "base": "ramat_david", "icao": "llrd"},
 	{"unit": "f35i", "airframe": "f35i", "name": "adir", "code": "F-35I", "base": "nevatim", "icao": "llnv"},
+	{"unit": "f15i", "airframe": "f15i", "name": "raam", "code": "F-15I", "base": "hatzerim", "icao": "llhb"},
 ]
 ## The jets shown after them in the Hangar, greyed and not pickable until the sim flies them (the user, 2026-11-10).
 const SOON := [
-	{"unit": "f15i", "name": "raam", "code": "F-15I", "base": "hatzerim", "icao": "llhb"},
 	{"unit": "f15c", "name": "baz", "code": "F-15C", "base": "tel_nof", "icao": "llek"},
 ]
 ## The Settings: [group, [[setting, control, choices]]]. Controls: "segments" (segmented buttons, [[label key, value]];
@@ -835,13 +835,15 @@ func _hangar_pick(j: Dictionary) -> void:
 
 
 ## The jet turning in the middle (shared/aircraft/turntable.gd) with its stores: the pilot's loadout for it, else its
-## unit record's (the missions' own). A still picture of it (data/hangar/<unit>.webp) when the model does not load or
+## unit record's (the missions' own). A still picture of it (data/hangar/<unit>.webp, else the hangar.png setup made
+## beside a model it made) when the model does not load or
 ## its converted descriptor is missing (no model load tried then).
 func _jet_view(j: Dictionary) -> void:
 	Settings.set_jet(j.airframe)  # the F-16 switch picks the Sufa's or the Barak's model
 	var plane := str(
 		Settings.load_json("res://shared/extra/planes/%s/airframe.json" % j.airframe).get("base", j.airframe)
 	)
+	plane = str(Settings.airframe_def(j.airframe).get("plane", plane))  # its own plane folder (the F-15I's)
 	# The model only when its descriptor is there: a fresh install before setup has none of the converted planes.
 	if not AircraftModel.load_descriptor(plane).is_empty():
 		var tt: TextureRect = Turntable.new()
@@ -853,7 +855,10 @@ func _jet_view(j: Dictionary) -> void:
 		tt.queue_free()
 	var still := TextureRect.new()
 	still.name = "Still"
-	still.texture = Img.load_texture(Settings.disk_path("res://data/hangar/%s.webp" % j.unit))
+	var picture := Settings.disk_path("res://data/hangar/%s.webp" % j.unit)
+	if not FileAccess.file_exists(picture):  # made by setup with the model (the Ra'am's, crates/iaf-tools/src/raam.rs)
+		picture = Settings.converted(Settings.planes_folder().path_join(plane).path_join("hangar.png"))
+	still.texture = Img.load_texture(picture)
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	still.mouse_filter = Control.MOUSE_FILTER_IGNORE

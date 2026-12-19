@@ -173,7 +173,7 @@ pub struct StartSpec {
     pub ins_align_s: f64,
 }
 
-/// The F-16's (the Sufa, the Barak; the F-15I's inferred the same): the JFS cranks the engine to 20 % in 15 s, the
+/// The F-16's (the Sufa, the Barak): the JFS cranks the engine to 20 % in 15 s, the
 /// throttle to idle at 20 % (a T.O. checklist), light-off 5 s later, idle 15 s after it, the main
 /// generator at 52 % (the engine self-sustaining, the JFS off), the displays 3 s after it. The times are inferred.
 pub const JFS: StartSpec = StartSpec {
@@ -191,6 +191,10 @@ pub const JFS: StartSpec = StartSpec {
     fadec: false,
     ins_align_s: 90.0,
 };
+
+/// The F-15I's (TO 1F-15E-1 section II, "Starting engines"): the F-16's JFS sequence with the throttle to IDLE at 18 %
+/// RPM and the main generator on line at 56 to 58 % (57 % here); the times are the F-16's (inferred).
+pub const RAAM_JFS: StartSpec = StartSpec { lightoff_rpm: 18.0, generator_rpm: 57.0, ..JFS };
 
 /// The F-35I's: battery, the IPP (10 s to run, inferred), the engine start button; the displays on the IPP's power;
 /// the aircraft declares itself ready 90 s after the start (AIR International, 2012). The engine's own steps are the

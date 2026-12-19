@@ -1,0 +1,37 @@
+#import "src.typ": *
+
+The jet's electrical power comes from two main AC generators, one on each engine's accessory gearbox, through three transformer-rectifiers for the DC buses. A hydraulic emergency generator backs them up, the starter's generator gives a little power during a start, and external power can be plugged in on the ground#to[section I, "Electrical power supply system"].
+
+=== Main generators
+
+The two generators share the buses between them; if one fails, the other takes its buses too, and either can power the whole jet. A generator comes on line by itself with its switch ON, at about 56~% engine #term("RPM"). Its control unit takes it off line on a fault; after the fault clears, its switch is cycled to bring it back, except after a low frequency, when it comes back by itself. L GEN or R GEN lights while that generator is off line#to[section I, "AC electrical power"].
+
+#table(
+  columns: (auto, 1fr),
+  stroke: none,
+  inset: (x: 6pt, y: 3.5pt),
+  fill: (_, y) => if calc.even(y) { paper },
+  [#row("GEN_L"), #row("GEN_R")], [The generator control switches on the engine control panel: ON, OFF, lever-locked#to[section I, "Generator control switches"].],
+  [#row("EMER_GEN")], [The emergency generator switch: AUTO, MAN, ISOLATE (held there electrically)#to[section I, "Emergency generator control switch"].],
+  [*EXT PWR*], [The external power switch: NORM, RESET (springs back), OFF#to[section I, "External power control switch"].],
+)
+
+=== DC power
+
+Two of the transformer-rectifiers work together, and either can carry all the DC buses. The third, the essential one, works by itself. No light shows the failure of a single transformer-rectifier#to[section I, "DC electrical power"].
+
+=== Emergency generator
+
+The emergency generator is driven by a utility hydraulic motor. With EMER GEN at AUTO it starts by itself when a main generator or a main fuel boost pump fails, or both main transformer-rectifiers. With one main generator lost it powers the emergency buses only: the emergency boost pump, the arresting hook, the emergency opening of the refuelling door, and the control augmentation system. With both lost it also powers the essential buses#to[section I, "Emergency generator"]. On the ground, during a start on the jet's own power, it stops by itself 30 seconds after the first main generator comes on line; until the second generator is on line, EMER BST ON and BST SYS MAL show that it is working#to[section I, "Emergency generator"].
+
+At ISOLATE it powers only the emergency boost pump, the hook, the refuelling door's emergency opening and the engine monitor display; the rear cockpit loses its power and intercom. After a total electrical failure, ISOLATE and back to MAN may bring it back#to[section I, "Emergency generator control switch"].
+
+=== External power
+
+External power plugs in near the nose wheel well and feeds the buses as a main generator would#to[section I, "External electrical power"]. The seven ground power switches on the left console choose which groups of systems may run on it#to[section I, "Ground power switches"].
+
+#in-sim[
+  - *Power.* #row("GEN_L") or #row("GEN_R") at ON powers the jet at once, as a battery: the lamps, the gauges and the start. Both at OFF cut the power. #row("EMER_GEN") moves only.
+  - *A hit.* It can stop the main generator, or all the generators. #sym.arrow.r *The radar and the threat warning go; with all generators lost, the weapons, the instruments, the #term("HUD") and the jammer go too.*
+  - *#term("Not modelled").* Each generator on its own; the transformer-rectifiers; the emergency generator and its buses; external power and the ground power switches.
+]

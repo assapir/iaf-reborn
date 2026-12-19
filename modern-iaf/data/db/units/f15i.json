@@ -29,7 +29,7 @@
   },
   "notes": {
     "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15i makes it the Ra'am",
-    "model": "none: the jet is drawn from its plane folder, the Ra'am setup makes (assets/converted/own/planes/f15i, the definition's `plane`: modern-iaf/data/planes/f15i.json); the sim has no 3D cockpit of its own for it yet, so its front end shows the Ra'am's card greyed (front-end.md §1)",
+    "model": "none: the player's jet is drawn from its plane folder, the Ra'am setup makes (assets/converted/own/planes/f15i, the definition's `plane`: modern-iaf/data/planes/f15i.json)",
     "scale": "1: our models are built true size",
     "radius_m": "half the span, 42 ft 9.6 in (13.04 m)",
     "strength": "our damage scale's fighter (modern-iaf/docs/data-formats.md, damage scale)",
