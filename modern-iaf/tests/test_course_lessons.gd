@@ -2,7 +2,8 @@
 # Ramon, the Adir at Nevatim, the Ra'am at Hatzerim):
 # - the content resolves: each lesson's briefing (its eight sections, the jet's and the base's names filled in), the
 #   notebook's Lesson tab and the instructor's calls (check ride 1 none), every call's tests known, each `item:` a
-#   card item of the jet, each `called:` a call of the radio menu; its mission compiled and naming the lesson;
+#   card item of the jet, each `called:` a call of the radio menu; its mission compiled and naming the lesson (phase 2's
+#   lessons too);
 # - each lesson loads: the lesson's rules, its card (the items it asks for, the lesson-only items left out
 #   elsewhere; the not modelled items of the sections reached ticked), no stores on the jet as Fly arms it, the
 #   notebook raised, the record scored with the course's graded items;
@@ -31,7 +32,7 @@ func run() -> void:
 		var course = JSON.parse_string(IafTraining.course(unit))
 		var lessons: Array = course.phases[0].lessons
 		var ids := _card_ids(unit)
-		for le: Dictionary in lessons:
+		for le: Dictionary in lessons + course.phases[1].lessons:  # phase 2's references checked too
 			_content(unit, le, ids, calls)
 		for le: Dictionary in lessons:
 			await _loads(unit, le)

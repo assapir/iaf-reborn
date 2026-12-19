@@ -79,7 +79,7 @@ func run() -> void:
 	settings().invulnerable = true
 	await ground_streamed(tv, 30000, 20)
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
-	var ins = Instructor.of(tv)
+	var ins = instructor_gd.of(tv)
 	var me: Node3D = tv.rig
 	if not f35:
 		ins.demo()

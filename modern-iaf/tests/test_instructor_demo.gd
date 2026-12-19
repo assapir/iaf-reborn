@@ -16,12 +16,12 @@ func run() -> void:
 	var tv: Node = await start_in_air("ramon_takeoff", "Ramon")
 	if tv == null:
 		return
-	var ins = Instructor.of(tv)
+	var ins = instructor_gd.of(tv)
 	check(ins.demo(), "the demonstration starts")
 	check(ins.said == ["my_controls"], "my controls said (%s)" % [ins.said])
 	check(tv.addon.ui.band_texts().has("My controls."), "its subtitle shown")
 	var pair = tv.radio.subtitles.get("My controls.")
-	check(pair != null and pair[1] == Instructor.LINES.my_controls[1], "its Hebrew subtitle")
+	check(pair != null and pair[1] == instructor_gd.LINES.my_controls[1], "its Hebrew subtitle")
 	var steps := []
 	var stick := Vector2(INF, -INF)
 	var thr := Vector2(INF, -INF)

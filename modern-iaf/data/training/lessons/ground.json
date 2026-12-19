@@ -103,8 +103,8 @@
               "f15i"
             ],
             "at": "start",
-            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR, NAV FLIR and TGT FLIR at OFF (SENSOR panel, left console), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
-            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR, ‏NAV FLIR ו-TGT FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
+            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR and NAV FLIR at OFF (SENSOR panel, left console), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
+            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR ו-NAV FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
           },
           {
             "jets": [
@@ -113,8 +113,8 @@
             "switches": [
               "main_power"
             ],
-            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): in the sim either switch powers the jet at once, as a battery; the real jet's power comes once the engines turn the generators. Then EMER GEN at AUTO, ENG CONTR and ENG MASTER, both, on: lift each red guard first. The displays light up blank: the F-15I's formats are not built yet.",
-            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): בסימולטור כל אחד מהמתגים מזין את המטוס מיד, כמו מצבר; במטוס האמיתי החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR ואת שני ה-ENG MASTER, אחרי הרמת המכסה האדום של כל אחד. התצוגות נדלקות ריקות: דפי התצוגה של ה-F-15I עוד לא נבנו."
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): in the sim either switch powers the jet at once, as a battery; the real jet's power comes once the engines turn the generators. Then EMER GEN at AUTO, both ENG CONTR on, and both ENG MASTER on: lift each red guard first. The displays light up blank: the F-15I's formats are not built yet.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): בסימולטור כל אחד מהמתגים מזין את המטוס מיד, כמו מצבר; במטוס האמיתי החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR, ואת שני ה-ENG MASTER אחרי הרמת המכסה האדום של כל אחד. התצוגות נדלקות ריקות: דפי התצוגה של ה-F-15I עוד לא נבנו."
           },
           {
             "jets": [
@@ -799,8 +799,8 @@
             "jets": [
               "f15i"
             ],
-            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR and TGT FLIR off, the INS off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
-            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR ואת TGT FLIR ואת ה-INS, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
+            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off, the INS off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
+            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR ואת ה-INS, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
           }
         ],
         "coordination": [

@@ -2,7 +2,6 @@
 # put in the air on a base's centreline before the overhead pattern's initial point. Not a test itself.
 extends "res://../tests/godot/base.gd"
 
-const Instructor := preload("res://flight/instructor.gd")
 const TIME_SCALE := 8.0
 ## The player's start: this far before the lineup on the centreline, m; its height above the field, m; its speed, m/s.
 const START_OUT := 12000.0
@@ -10,12 +9,15 @@ const START_UP := 457.0
 const START_SPEED := 154.3
 
 var lineup := Vector3.ZERO  # the base's lineup point (world)
+## The instructor's script, loaded in start_in_air: a preload compiles it before the Settings autoload exists (-s).
+var instructor_gd: GDScript
 
 
 ## Mission `mission` started unscored, the player's jet 12 km out on `base`'s centreline at 1,500 ft and 300 kt, gear
 ## up; null without the sim's data.
 func start_in_air(mission: String, base: String) -> Node:
 	var s := settings()
+	instructor_gd = load("res://flight/instructor.gd")
 	var id := sim_mission(mission)
 	if id < 0:
 		print("NEEDS DATA: this test reads the sim's compiled missions (./modern-iaf-setup)")

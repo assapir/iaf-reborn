@@ -1,0 +1,36 @@
+# The Ra'am's checklist card on its 3D cockpit (modern-iaf/docs/training.md §12): from the cold jet of its check ride
+# (f15i_ground_check), every card item is worked by real clicks on the cockpit's controls, in the card's order
+# (test_mvp.gd _do_item, as the lessons' runs; the start-up's power, JFS and engines too; the light knobs by the
+# wheel), and each switch reaches the position the card asks for. The taxi, take-off and landing items are checked on
+# the ground: their switches, not the flight (the gear handle and the throttle to OFF are the lessons' own).
+# The clicks act once a frame: run it with `--fixed-fps 60` (test_checklist_card.gd).
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
+#     -s ../modern-iaf/tests/test_raam_card_switches.gd --log-file <temp>
+extends "res://tests/test_mvp.gd"
+
+
+func run() -> void:
+	await require_data()
+	fly_gd = load("res://flight/fly.gd")
+	out = OS.get_temp_dir().path_join("modern-iaf-raam-card-%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(out)
+	var tv := await _start("f15i_ground_check", true)
+	tv.addon.rules = {}  # unscored: the items are worked out of the flight's order
+	Engine.time_scale = 1.0
+	await fly(tv, 1.0)
+	var card = tv.addon.card
+	var d: Dictionary = settings().load_json("res://data/checklists/f15i.json")
+	var n := 0
+	for sec in d.sections:
+		for it: Dictionary in sec.items:
+			var c: Dictionary = it.get("check", {})
+			if c.is_empty() or c.has("throttle_off") or c.has("gear"):
+				continue
+			await _do_item(tv, it, false)
+			for k in c.get("set", {}):
+				check(card.at(k, c.set[k]), "%s: %s at %s (%s)" % [it.id, k, c.set[k], card.record(k).get("prop")])
+			for k in c.get("test", {}):
+				check(card.seen(k, float(c.test[k])), "%s: %s seen at %s" % [it.id, k, c.test[k]])
+			n += 1
+	check(n > 30, "the card's switch items worked (%d)" % n)
+	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit

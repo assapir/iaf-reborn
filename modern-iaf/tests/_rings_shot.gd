@@ -16,7 +16,7 @@ func run() -> void:
 	s.show_info = false
 	s.language = OS.get_environment("SHOW_LANG") if OS.get_environment("SHOW_LANG") != "" else "en"
 	var only := OS.get_environment("SHOW_JETS").split(",", false)
-	for jet in ["f16d", "f16i", "f35i"]:
+	for jet in ["f16d", "f16i", "f35i", "f15i"]:
 		if not only.is_empty() and not jet in only:
 			continue
 		var tv: Node = await start_mission(sim_mission(jet + "_ground_cockpit"))
@@ -33,7 +33,9 @@ func run() -> void:
 			for le in ph.lessons:
 				for id in kb._missions.get(str(le.get("mission", "")), {}).get("training", {}).get("checklist", []):
 					asked[id] = true
-		var card: Dictionary = s.load_json(tv.addon.card.DIR.path_join("f35i.json" if jet == "f35i" else "f16.json"))
+		var card: Dictionary = s.load_json(
+			tv.addon.card.DIR.path_join({"f35i": "f35i.json", "f15i": "f15i.json"}.get(jet, "f16.json"))
+		)
 		var n := 0
 		for sec in card.sections:
 			for it in sec.items:

@@ -715,10 +715,13 @@ current step from the notebook.
 **The ring.** Every card item with a part in the 3D cockpit rings it (`control`), the throttle at OFF included: the
 F-16s' engine lights ring their ENGINE and HYD/OIL PRESS lamps, their speedbrakes the throttle that carries the SPD BRK
 switch. An item read off a display, or worked by a key with no part of its own (the F-35I's refuelling door), has no
-ring. Its line says where to look. The F-35I's self test rings the RPM on the panoramic display. An item with no
+ring. Its line says where to look; the F-15I's Avionics power, a key with no switch in the front seat, names its
+key. The F-35I's self test rings the RPM on the panoramic display. An item with no
 `check` ticks as its section opens and is never the one to do. `modern-iaf/tests/test_training_rings.gd` checks every
 item a course lesson asks for, on every jet: its parts are in the 3D cockpit and outlined in the view with the head
-turned to them, its line in both languages; and lesson 1.1's ring with the body hidden off it. The notebook has no GUIDE tab:
+turned to them, its line in both languages; and lesson 1.1's ring with the body hidden off it (the F-15I has no
+body in the seat). `modern-iaf/tests/test_raam_card_switches.gd` works every switch item of the F-15I's card on its
+3D cockpit by clicks (the light knobs by the wheel) to the position the card asks for. The notebook has no GUIDE tab:
 Modern IAF's pilot guides are planned with the user before any is written (CLAUDE.md).
 
 
@@ -1314,8 +1317,8 @@ instructor speaks as a person: short, warm sentences in the
 first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task
 without its switches, with a word on what to wait for, mid-flight as the 1998 game's instructor talks a step through
 ([../../docs/autopilot.md](../../docs/autopilot.md) §3); 1.1 has the most. The budgets (15 minutes for 1.1 and 1.2,
-30 for the taxi lessons) are inferred. `modern-iaf/tests/test_course_lessons.gd` checks the content for each jet,
-loads every lesson and flies 1.1 and 1.2 by the card's switches to a Pass.
+30 for the taxi lessons) are inferred. `modern-iaf/tests/test_course_lessons.gd` checks the content for each jet
+(phase 2's references too), loads every lesson and flies 1.1 and 1.2 by the card's switches to a Pass.
 
 ### 16.5 The diagrams
 

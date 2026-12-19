@@ -17,7 +17,7 @@ func run() -> void:
 		return
 	tv.flight.ap_engage(1, 0)  # the player's jet on level
 	tv.autopilot._lamp()
-	var ins = Instructor.of(tv)
+	var ins = instructor_gd.of(tv)
 	check(ins.chase(), "the instructor's F-35I in the player's flight")
 	check(tv.ai.flight_ai != null and tv.ai._ai_members.size() == 2, "Kidon 1-1 and 1-2")
 	Engine.time_scale = TIME_SCALE

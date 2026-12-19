@@ -1,7 +1,7 @@
 # Phase 2's lessons (modern-iaf/docs/training.md §16.7), headless:
-#   - each of the eight lessons in each jet (the Barak, the Sufa, the Adir) resolves: its mission compiled into the
-#     sim and naming the lesson, the briefing's eight sections in English and Hebrew, the notebook's Lesson tab, the
-#     calls (none in the check ride), the graded items with their standards;
+#   - each of the eight lessons in each jet (the Barak, the Sufa, the Adir, the Ra'am) resolves: its mission compiled
+#     into the sim and naming the lesson, the briefing's eight sections in English and Hebrew, the notebook's Lesson
+#     tab, the calls (none in the check ride), the graded items with their standards;
 #   - the briefing's words for the circuit's side follow each base's runway end (IafBriefing.pattern_words);
 #   - lesson 2.2's mission flown in each jet: the player's jet put in the air before the initial, the autopilot flies
 #     the overhead pattern to a stop on the runway (instructor.gd demo, standing in for the pilot), and the recording,
@@ -12,7 +12,7 @@
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
 const SECTIONS := ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]
-const JETS := {"f16d": "David", "f16i": "Ramon", "f35i": "Nevatim"}
+const JETS := {"f16d": "David", "f16i": "Ramon", "f35i": "Nevatim", "f15i": "Hatzerim"}
 
 
 func run() -> void:
@@ -74,7 +74,7 @@ func _overhead(jet: String) -> void:
 	var tv: Node = await start_in_air("%s_pattern_overhead" % jet, JETS[jet])
 	if tv == null:
 		return
-	var ins = Instructor.of(tv)
+	var ins = instructor_gd.of(tv)
 	check(ins.demo(), "%s: the autopilot flies the pattern" % jet)
 	Engine.time_scale = TIME_SCALE
 	var t0: float = tv._sim_time

@@ -587,10 +587,16 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 				break
 			await _click_control(tv, n, _moves(tv, n))
 	for n in c.get("set", {}):
+		var r: Dictionary = card.record(n)
 		for k in 6:
 			if card.at(n, c.set[n]):
 				break
-			await _click_control(tv, n, _moves(tv, n))
+			if r.get("mode", "") == "slide":  # a continuous knob (the F-15I's lights): the wheel turns it, a click none
+				var want: float = float(c.set[n][0] if c.set[n] is Array else c.set[n])
+				var up: bool = tv.cockpit_3d.clickable.value(r) < want
+				await _click_control(tv, n, true, MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN)
+			else:
+				await _click_control(tv, n, _moves(tv, n))
 	if c.has("lamp_off") and bool(tv.cockpit_3d.lamps_lit.get(String(c.lamp_off), false)) and not ctl.is_empty():
 		await _click_control(tv, String(ctl[0]), false)
 	if c.has("gear") and tv.cockpit.gear_handle_down != (String(c.gear) == "down"):
@@ -684,8 +690,9 @@ func _target(tv: Node, node: String, done := "") -> void:
 
 
 ## A left click on the 3D cockpit's control `node` (f16_controls.json), the head turned to it, as the window's mouse
-## events: hovering lights it, the click sends its command; a switch with a FlightGear property turns.
-func _click_control(tv: Node, node: String, moves := true) -> void:
+## events: hovering lights it, the click sends its command; a switch with a FlightGear property turns. `button`: a wheel
+## notch instead (pressed only, as the wheel's events).
+func _click_control(tv: Node, node: String, moves := true, button := MOUSE_BUTTON_LEFT) -> void:
 	var c3d = tv.cockpit_3d
 	var mi: MeshInstance3D = c3d.find_child(node, true, false) if c3d != null else null
 	check(mi != null and c3d.clickable != null, "the 3D cockpit's control %s" % node)
@@ -704,8 +711,9 @@ func _click_control(tv: Node, node: String, moves := true) -> void:
 	var twin: bool = hov != null and _prop_of(c3d, mi) != "" and _prop_of(c3d, hov) == _prop_of(c3d, mi)
 	check(mi.material_overlay != null or twin, "%s: the pointer over it lights it (at %s)" % [node, at])
 	var rest := mi.transform
-	vp.push_input(_click(at, MOUSE_BUTTON_LEFT, true))
-	vp.push_input(_click(at, MOUSE_BUTTON_LEFT, false))
+	vp.push_input(_click(at, button, true))
+	if button == MOUSE_BUTTON_LEFT:
+		vp.push_input(_click(at, button, false))
 	await frames(2)
 	if moves and node != "THROTTLE":  # the throttle: its own animation
 		check(not mi.transform.is_equal_approx(rest), "%s: the switch turned" % node)
