@@ -3,8 +3,9 @@
 Modern IAF's Ra'am is made by setup on the player's machine (`iaf-sim models`, `crates/iaf-tools/src/raam.rs`;
 docs/f15i.md §7.1) from the FlightGear F-15C/D by Zaretto (https://github.com/Zaretto/fg-aircraft, `aircraft/F-15`,
 commit 062cb58; 3D model by Enrique Laso, rig by Richard Harrison, cockpit textures by GeneB), GPL-2.0-only. It is
-downloaded and converted there and never kept in the repo or the game's distribution, nor any picture made from it
-(the Arming art, the front drawing, the Hangar's still and every render: setup makes them beside the model).
+downloaded and converted there and never kept in the repo or the game's distribution. The game's pictures of it (the
+Arming art, the front drawing, the Hangar's still) are made by setup beside the model. Other pictures rendered from it,
+such as the public site's, may be committed and published with the credit above beside them.
 
 Ours in this repository: the paint's rules (`crates/iaf-tools/src/raam_paint.rs`), the gear and pods and the points
 the game reads (`tools/f15i/raam.py`, written to `crates/iaf-tools/data/raam/`), the tail numbers (`f15i.tail.json`)
