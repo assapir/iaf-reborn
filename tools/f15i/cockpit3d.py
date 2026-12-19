@@ -390,9 +390,9 @@ def main_panel(mats):
     # The armament control panel (item 24): the jettison knob (its round dial) over MASTER ARM; the emergency
     # jettison button (item 30).
     # The jettison knob is FO-3's large round knob (its ring about 40 mm across): P1's pale blue-grey knob at (160, 400)
-    # of 710 x 475, its red centre facing the seat.
+    # of 710 x 475, its red centre facing the seat. Its four positions (the manual's) are printed on the panel.
     jk = fo3(145, 965, 0.004, "L")
-    f35.put_rotary("JETT_KNOB", jk, mats, "f15i/armt/jett-knob", (), deg=40.0, modelled=0.0, r=0.016, h=0.018,
+    f35.put_rotary("JETT_KNOB", jk, mats, "f15i/armt/jett-knob", ("",) * 4, deg=40.0, modelled=0.0, r=0.016, h=0.018,
                    mat=mats.gear_knob)
     f35.placed(jk, lambda: kit.cyl("jett_knob_red", (0, 0, 0.0185), 0.008, 0.002, mats.red_cap, rot=(0, 0, 0), verts=24))
     f35.put_toggle("MASTER_ARM", fo3(158, 1045, 0.004, "L"), mats, "f15i/armt/master-arm", modelled=0.0,
