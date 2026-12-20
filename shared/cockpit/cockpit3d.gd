@@ -307,6 +307,8 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	else:
 		for mfd in cockpit.mfds:
 			var screen := n.find_child("MFD_" + "LRM"[mfd.index], true, false) as MeshInstance3D
+			if screen == null and mfd.f15 != null:  # the F-15I's (tools/f15i/cockpit3d.py)
+				screen = n.find_child(["MPD_L", "MPD_R", "MPCD"][mfd.index], true, false) as MeshInstance3D
 			if screen != null:
 				_attach(mfd, screen, n)
 	_blank_screens(n)
@@ -966,9 +968,13 @@ func ext_lights() -> Dictionary:
 
 ## The MFD node drawn into a SubViewport shown on `screen` (emissive, under the glass's sheen).
 func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
+	if mfd.f15 != null:
+		_fit_uvs(screen, model.get_child(0) as Node3D)
 	var vp := _screen_viewport(screen, Vector2i(SCREEN_PX, SCREEN_PX))
 	var bg := ColorRect.new()
-	bg.color = Color.BLACK
+	# A display of the F-15I's: its blank glow (<model>.json `blank`) under the formats, a format not built lit blank
+	var glow: Array = meta.get("blank", {}).get(screen.name, [0, 0, 0])
+	bg.color = Color(glow[0], glow[1], glow[2])
 	bg.size = Vector2(SCREEN_PX, SCREEN_PX)
 	vp.add_child(bg)
 	mfd.reparent(vp, false)
@@ -988,6 +994,8 @@ func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
 		pts.sort_custom(func(x, y): return x[along] < y[along])
 		for i in pts.size():
 			entry[6][{"T": 1, "B": 6, "L": 11, "R": 16}[side] + i] = pts[i]
+	if entry[6].is_empty() and mfd.f15 != null:  # the F-15I's buttons: none in the model, the frame's places
+		entry[6] = mfd.f15.osb_points()
 	_screens.append(entry)
 
 
@@ -1028,7 +1036,7 @@ func _blank_screens(model: Node3D) -> void:
 	var blank: Dictionary = meta.get("blank", {})
 	for name in blank:
 		var mi := model.find_child(name, true, false) as MeshInstance3D
-		if mi == null:
+		if mi == null or _screens.any(func(e): return e[2] == mi):  # drawn by its MFD node (_attach)
 			continue
 		var c: Array = blank[name]
 		var mat := StandardMaterial3D.new()
@@ -1131,6 +1139,27 @@ func _matte(screen: MeshInstance3D) -> void:
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## The F-15I's screens (tools/f15i/cockpit3d.py) take their UVs from the panel's atlas, one point for the whole glass:
+## UVs 0..1 across the glass as the pilot sees it (the model root's right and up), for the display's picture.
+func _fit_uvs(screen: MeshInstance3D, root: Node3D) -> void:
+	var a := screen.mesh.surface_get_arrays(0)
+	var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var to_root := root.global_transform.affine_inverse() * screen.global_transform
+	var q := PackedVector2Array()
+	var box := Rect2()
+	for i in p.size():
+		var r := to_root * p[i]
+		q.append(Vector2(r.x, -r.y))
+		box = Rect2(q[i], Vector2.ZERO) if i == 0 else box.expand(q[i])
+	var t := PackedVector2Array()
+	for v in q:
+		t.append((v - box.position) / box.size)
+	a[Mesh.ARRAY_TEX_UV] = t
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	screen.mesh = m
+
+
 ## The screen's UV frame (its quad: local = origin + u · U + v · V), for the clicks and the buttons' places:
 ## [origin, u, v].
 func _uv_frame(screen: MeshInstance3D) -> Array:
@@ -1138,8 +1167,10 @@ func _uv_frame(screen: MeshInstance3D) -> Array:
 	var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var t: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
 	var j := 1
-	var k := 2
-	for i in range(2, p.size()):
+	while j < t.size() - 2 and t[j].is_equal_approx(t[0]):  # a model's repeated corners (the F-15I's)
+		j += 1
+	var k := j + 1
+	for i in range(j + 1, p.size()):
 		var d1 := t[j] - t[0]
 		var d2 := t[i] - t[0]
 		if absf(d1.cross(d2)) > absf((t[j] - t[0]).cross(t[k] - t[0])):

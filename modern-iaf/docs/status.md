@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's display frame (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
+  campagin"; [research/f15i.md](research/f15i.md) §10 phase 4a):** the two MPDs and the MPCD as one frame
+  (`crates/iaf-avionics/src/mpd.rs`, `shared/cockpit/f15_mpd.gd`; [../../docs/f15i.md](../../docs/f15i.md) §4.2):
+  MENU 1 / 2 by the TO's push buttons, the programmed rotation and master modes, the castle switch's take command.
+  Its look waits on approval (`Settings.mpd_frame` off, the displays lit and blank); open: the formats themselves.
 - **The F-15I's avionics switches (2026-12-20, the user on A196: "instead of removing from the checklist, add the
   buttons?!"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the front cockpit's own avionics power, by TO 1F-15E-1:
   each display's power rocker (Fig 1-24, FO-3: MPD L, MPD R, the MPCD, each lighting its own display), the HUD's BRT

@@ -74,6 +74,9 @@ var _under: Control
 var real_look := ""
 var real = null
 var real_fmt: RefCounted
+## Ours, the F-15I's display frame (cockpit.mpd, IafMpd; docs/f15i.md §4.2): f15_mpd.gd draws this display and takes its
+## buttons in place of the pages above; null on every other jet.
+var f15: RefCounted
 static var _crisp_material: ShaderMaterial
 ## The original bitmaps (install resource/cockpits/<file>) and the crisp sprites cut from them, by "file rect".
 static var _art := {}
@@ -85,6 +88,8 @@ func setup(c: Control, idx: int, start_page: int) -> void:
 	index = idx
 	page = start_page
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if c.get("mpd") != null:
+		f15 = preload("res://shared/cockpit/f15_mpd.gd").new(self)
 	_under = Control.new()
 	_under.show_behind_parent = true
 	_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,7 +102,7 @@ func _panel_offset() -> Vector2:
 	if m.has("Portals"):
 		return Vector2(float(m.Portals[index][0]), float(m.Portals[index][1]))
 	var side: String = ["Left", "Right", "Middle"][index]
-	return Vector2(float(m[side + "OffsetX"]), float(m[side + "OffsetY"]))
+	return Vector2(float(m.get(side + "OffsetX", 0)), float(m.get(side + "OffsetY", 0)))
 
 
 ## The bezel the node covers around its page: none for a portal (its neighbours' pages are there; it is pressed on
@@ -139,7 +144,8 @@ func _process(_delta: float) -> void:
 	real_look = Settings.real_mfd(Settings.cockpit_folder(cockpit.cockpit_dir)) if _bezel() > 0.0 else ""
 	if real_look != "":
 		_follow_real()
-	var want := Settings.better_cockpit_on("crisp_mfd") and real_look == ""  # the real formats draw their own vectors
+	# the real formats and the F-15I's draw their own vectors
+	var want := Settings.better_cockpit_on("crisp_mfd") and real_look == "" and f15 == null
 	if want != crisp:
 		_set_crisp(want)
 	# FUN_005296d0 after every page: a new current waypoint (clamped 0..count) scrolls the NAV list to keep it in its
@@ -355,6 +361,12 @@ func _draw() -> void:
 	var s := _s()
 	_k = s if crisp else 1.0
 	draw_set_transform(Vector2.ONE * _bezel() * s, 0.0, Vector2.ONE * s / _k)
+	if f15 != null:
+		if trace != null:
+			_rec(["f15", String(cockpit.mpd.state(index).shown)])
+		f15.draw_format(s)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if real_look != "":
 		_rec(["real", real.shown() if not real.state().menu else "MENU", real_look])
 		real_fmt.draw_format(s)
@@ -933,6 +945,9 @@ func _draw_pictures() -> void:
 		return
 	var s := _s()
 	_under.draw_set_transform(Vector2.ONE * _bezel() * s, 0.0, Vector2(s, s))
+	if f15 != null:
+		f15.draw_under(_under)
+		return
 	if real_look != "":  # the real formats' black screen (the original's tiles bring their own), under the pictures
 		_under.draw_rect(Rect2(2, 2, 128, 128), Color.BLACK)
 	var r: Dictionary = cockpit.radar
@@ -1425,6 +1440,13 @@ static func touch_osb(p: Vector2) -> int:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if f15 != null:  # the F-15I's displays: their push buttons only (no 1998 page under them)
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var osb := osb_at(event.position / _s() - Vector2.ONE * _bezel())
+			if osb > 0:
+				press(osb)
+				accept_event()
+		return
 	if event is InputEventMouseMotion:
 		var q: Vector2 = event.position / _s() - Vector2.ONE * _bezel()
 		mouse = q if Rect2(10, 10, 112, 112).has_point(q) else null
@@ -1522,6 +1544,9 @@ func _click_tws(p: Vector2, double: bool) -> void:
 
 ## OSB actions.
 func press(osb: int) -> void:
+	if f15 != null:
+		f15.press(osb)
+		return
 	if real_look != "":
 		real_fmt.press(osb)
 		return

@@ -1,0 +1,530 @@
+//! The F-15I's front display frame (docs/f15i.md §4.2, TO 1F-15E-1 figs. 1-24 to 1-28): the two MPDs and the MPCD, each
+//! with 20 push buttons, MENU 1 / MENU 2, the programmed display rotation (PROG, up to three formats a display), the
+//! master-mode programming, the INST master mode's fixed set, and take command (the castle switch pressed, then moved
+//! toward a display within two seconds). The formats themselves are drawn by `shared/cockpit/f15/<id>.gd`; this module
+//! keeps what each display shows and which format the front seat commands.
+//!
+//! Push buttons are the TO's: PB1–PB5 down the left side, PB6–PB10 along the bottom left to right, PB11–PB15 up the
+//! right side, PB16–PB20 along the top right to left (PB20 the top left one). Displays: 0 the left MPD, 1 the right MPD,
+//! 2 the MPCD (the colour one), in `mfd.gd`'s index order. Only the front seat: the player flies it (docs/research/
+//! f15i.md §3.3).
+
+/// Master modes (the HUD control panel's A/A, A/G, NAV and INST buttons, fig. 1-27).
+pub const NAV: u8 = 0;
+pub const AA: u8 = 1;
+pub const AG: u8 = 2;
+pub const INST: u8 = 3;
+/// The master modes' legends (index = the master mode).
+pub const MASTER_NAMES: [&str; 4] = ["NAV", "A/A", "A/G", "INST"];
+
+/// The F-15's master mode for the selected store's (`master::Master` as u8): NAV, the A-A ones (the AA gun, the
+/// missiles) A/A, the rest A/G.
+pub fn master_of(game: u8) -> u8 {
+    use crate::master::Master;
+    match game {
+        g if g == Master::Nav as u8 => NAV,
+        g if g == Master::AaGun as u8 || g == Master::Missiles as u8 => AA,
+        _ => AG,
+    }
+}
+
+/// The displays.
+pub const LEFT: usize = 0;
+pub const RIGHT: usize = 1;
+pub const MPCD: usize = 2;
+
+/// One menu entry: `id` names the format's drawing (`shared/cockpit/f15/<id lower case>.gd`), `legend` its menu text,
+/// `menu` / `pb` where MENU 1 or 2 shows it, `soi` the sensor the HOTAS works when it is commanded (FCR, TGP and WPN
+/// as the F-16's sensors of interest; TSD the F-15's map; None: no take command), `mono` only on a monochrome MPD,
+/// `video` only with a video weapon loaded, `action` a press that shows no format (EVENT marks the recorder).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Format {
+    pub id: &'static str,
+    pub legend: &'static str,
+    pub menu: u8,
+    pub pb: u8,
+    pub soi: Option<&'static str>,
+    pub mono: bool,
+    pub video: bool,
+    pub action: bool,
+}
+
+const fn f(id: &'static str, legend: &'static str, menu: u8, pb: u8) -> Format {
+    Format { id, legend, menu, pb, soi: None, mono: false, video: false, action: false }
+}
+
+const fn cmd(mut x: Format, soi: &'static str) -> Format {
+    x.soi = Some(soi);
+    x
+}
+
+/// MENU 1 and MENU 2 (fig. 1-24 and its list; the TO's names: the F-15I's own are open). TEWS is the F-15E's; on the
+/// Ra'am the legend opens its threat display (inferred).
+pub const FORMATS: [Format; 18] = [
+    f("ADI", "ADI", 1, 1),
+    f("ARMT", "ARMT", 1, 2),
+    f("HSI", "HSI", 1, 3),
+    f("TF", "TF", 1, 4),
+    cmd(f("TSD", "TSD", 1, 5), "TSD"),
+    Format { video: true, ..cmd(f("WPN1", "WPN 1", 1, 8), "WPN") },
+    Format { video: true, ..cmd(f("WPN2", "WPN 2", 1, 9), "WPN") },
+    f("VTRS", "VTRS", 1, 10),
+    cmd(f("TGT_IR", "TGT IR", 1, 12), "TGP"),
+    f("TEWS", "TEWS", 1, 13),
+    Format { mono: true, ..cmd(f("AG_RDR", "A/G RDR", 1, 14), "FCR") },
+    cmd(f("AA_RDR", "A/A RDR", 1, 15), "FCR"),
+    f("HUD", "HUD", 1, 17),
+    f("ENG", "ENG", 1, 18),
+    Format { action: true, ..f("EVENT", "EVENT", 1, 19) },
+    f("BIT", "BIT", 1, 20),
+    f("OWS", "OWS", 2, 16),
+    f("DTM", "DTM", 2, 19),
+];
+
+/// The frame's own buttons on the menus: PROG, the M/M legend (the master mode being programmed), M2 / M.
+pub const PB_PROG: u8 = 6;
+pub const PB_MM: u8 = 7;
+pub const PB_MENU: u8 = 11;
+
+/// A format's index by id.
+pub fn index(id: &str) -> Option<usize> {
+    FORMATS.iter().position(|x| x.id == id)
+}
+
+fn fi(id: &str) -> usize {
+    index(id).expect("a known format")
+}
+
+/// A format on the side columns takes up to three master modes, one on the top or bottom row only one (fig. 1-27).
+fn side(x: &Format) -> bool {
+    (1..=5).contains(&x.pb) || (11..=15).contains(&x.pb)
+}
+
+/// One display's state.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Display {
+    /// The format shown (an index into FORMATS).
+    pub shown: usize,
+    /// 0 a format, 1 MENU 1, 2 MENU 2.
+    pub menu: u8,
+    /// PROG boxed.
+    pub prog: bool,
+    /// The M/M legend: the master mode being programmed (None blank).
+    pub mm: Option<u8>,
+    /// The programmed rotation: (format, its master modes as bits 1 << NAV / AA / AG), in sequence order.
+    pub program: Vec<(usize, u8)>,
+}
+
+impl Display {
+    fn new(shown: &str, program: &[(&str, &[u8])]) -> Self {
+        Display {
+            shown: fi(shown),
+            menu: 0,
+            prog: false,
+            mm: None,
+            program: program.iter().map(|(id, m)| (fi(id), m.iter().fold(0, |a, b| a | 1 << b))).collect(),
+        }
+    }
+}
+
+/// Take command: the display commanded (None the HUD) and its format.
+pub type Command = (Option<usize>, Option<usize>);
+
+/// The front cockpit's three displays.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Mpd {
+    pub units: [Display; 3],
+    pub master: u8,
+    /// The format the front seat commands: (display, format), (None, None) the HUD ("IN CMD" in HUD window 4).
+    pub command: Command,
+    /// A video weapon loaded: WPN 1 / WPN 2 offered.
+    pub video: bool,
+    /// Seconds left to move the castle switch after its press (take command).
+    arm: f64,
+}
+
+/// The castle switch's directions (fig. 1-26): forward the HUD, aft the MPCD, left / right the MPDs.
+pub const FWD: u8 = 0;
+pub const AFT: u8 = 1;
+pub const TO_LEFT: u8 = 2;
+pub const TO_RIGHT: u8 = 3;
+/// The take command window after the castle switch's press (s).
+pub const ARM_S: f64 = 2.0;
+
+impl Default for Mpd {
+    /// At power up each display shows the format it showed at shutdown; ours start on these programs (inferred, as the
+    /// INST set: radar left, the map in colour, the HSI right).
+    fn default() -> Self {
+        Mpd {
+            units: [
+                Display::new("AA_RDR", &[("AA_RDR", &[AA, NAV]), ("AG_RDR", &[AG])]),
+                Display::new("HSI", &[("HSI", &[NAV]), ("ARMT", &[AA]), ("TGT_IR", &[AG])]),
+                Display::new("TSD", &[("TSD", &[NAV, AA, AG]), ("ADI", &[])]),
+            ],
+            master: NAV,
+            command: (None, None),
+            video: false,
+            arm: 0.0,
+        }
+    }
+}
+
+impl Mpd {
+    /// Format `i` can be shown on display `u` now.
+    pub fn offered(&self, u: usize, i: usize) -> bool {
+        let x = &FORMATS[i];
+        !(x.mono && u == MPCD) && !(x.video && !self.video) && !x.action
+    }
+
+    /// Display `u` shows format `i` (when offered there), its menu closed.
+    pub fn show(&mut self, u: usize, i: usize) {
+        if self.offered(u, i) {
+            let d = &mut self.units[u];
+            d.shown = i;
+            d.menu = 0;
+            d.prog = false;
+        }
+    }
+
+    /// The format id display `u` shows, "MENU" while a menu is up.
+    pub fn shown(&self, u: usize) -> &'static str {
+        if self.units[u].menu > 0 { "MENU" } else { FORMATS[self.units[u].shown].id }
+    }
+
+    /// A push button on display `u`: Some(pb) when it belongs to the format shown (its own legends), None when the
+    /// frame took it.
+    pub fn press(&mut self, u: usize, pb: u8) -> Option<u8> {
+        let d = &mut self.units[u];
+        if d.menu == 0 {
+            if pb == PB_MENU {
+                d.menu = 1;
+                return None;
+            }
+            return Some(pb);
+        }
+        match pb {
+            PB_MENU => d.menu = 3 - d.menu,
+            PB_PROG => d.prog = !d.prog,
+            PB_MM if d.prog => {
+                d.mm = match d.mm {
+                    None => Some(AA),
+                    Some(AA) => Some(AG),
+                    Some(AG) => Some(NAV),
+                    _ => None,
+                }
+            }
+            _ => {
+                let menu = d.menu;
+                if let Some(i) = FORMATS.iter().position(|x| x.menu == menu && x.pb == pb) {
+                    if !self.offered(u, i) {
+                        return None;
+                    }
+                    if self.units[u].prog {
+                        self.program(u, i);
+                    } else {
+                        self.show(u, i);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// PROG: format `i` into display `u`'s sequence (with the M/M legend's master mode), its master mode added, or
+    /// taken out (TO p. 1-85: a master mode on one format a display; the top and bottom rows' formats one master
+    /// mode, the sides' up to three).
+    fn program(&mut self, u: usize, i: usize) {
+        let d = &mut self.units[u];
+        let bit = d.mm.map_or(0, |m| 1u8 << m);
+        let at = d.program.iter().position(|p| p.0 == i);
+        match at {
+            None if d.program.len() < 3 => d.program.push((i, 0)),
+            Some(k) if bit != 0 && d.program[k].1 & bit == 0 => {}
+            Some(k) => {
+                d.program.remove(k);
+                return;
+            }
+            None => return,
+        }
+        if bit != 0 {
+            for p in d.program.iter_mut() {
+                p.1 &= !bit;
+            }
+            let p = d.program.iter_mut().find(|p| p.0 == i).expect("just programmed");
+            p.1 = if side(&FORMATS[i]) { p.1 | bit } else { bit };
+        }
+    }
+
+    /// A new master mode: each display shows the format programmed to it; INST the fixed set (A/A radar, ADI, HSI).
+    pub fn set_master(&mut self, m: u8) {
+        if m == self.master || m > INST {
+            return;
+        }
+        self.master = m;
+        if m == INST {
+            self.show(LEFT, fi("AA_RDR"));
+            self.show(MPCD, fi("ADI"));
+            self.show(RIGHT, fi("HSI"));
+            return;
+        }
+        for u in 0..3 {
+            if let Some(&(i, _)) = self.units[u].program.iter().find(|p| p.1 & (1 << m) != 0) {
+                self.show(u, i);
+            }
+        }
+    }
+
+    /// A video weapon loaded or not: WPN 1 / 2 offered; a display showing one goes to its menu without.
+    pub fn set_video(&mut self, on: bool) {
+        self.video = on;
+        for u in 0..3 {
+            if !self.offered(u, self.units[u].shown) {
+                self.units[u].menu = 1;
+            }
+        }
+    }
+
+    /// Time passes (the take command window).
+    pub fn tick(&mut self, dt: f64) {
+        self.arm = (self.arm - dt).max(0.0);
+    }
+
+    /// The castle switch pressed and released: the next move takes command (within ARM_S).
+    pub fn castle_press(&mut self) {
+        self.arm = ARM_S;
+    }
+
+    /// The castle switch moved (FWD, AFT, TO_LEFT, TO_RIGHT): take command after its press, else the display's next
+    /// programmed format (fig. 1-26; the MPCD's first aft move the ADI). True when something changed.
+    pub fn castle(&mut self, dir: u8) -> bool {
+        let u = match dir {
+            FWD => None,
+            AFT => Some(MPCD),
+            TO_LEFT => Some(LEFT),
+            TO_RIGHT => Some(RIGHT),
+            _ => return false,
+        };
+        if self.arm > 0.0 {
+            self.arm = 0.0;
+            return self.take(u);
+        }
+        match u {
+            Some(u) => self.scroll(u),
+            None => false,
+        }
+    }
+
+    /// Take command of the HUD (None) or of the format display `u` shows, when that format can be commanded.
+    pub fn take(&mut self, u: Option<usize>) -> bool {
+        match u {
+            None => self.command = (None, None),
+            Some(u) => {
+                let d = &self.units[u];
+                if d.menu > 0 || FORMATS[d.shown].soi.is_none() {
+                    return false;
+                }
+                self.command = (Some(u), Some(d.shown));
+            }
+        }
+        true
+    }
+
+    /// Display `u` to its next programmed format (the MPCD's rotation starts at the ADI when it is not programmed).
+    pub fn scroll(&mut self, u: usize) -> bool {
+        let mut list: Vec<usize> = self.units[u].program.iter().map(|p| p.0).filter(|&i| self.offered(u, i)).collect();
+        let adi = fi("ADI");
+        if u == MPCD && !list.contains(&adi) {
+            list.insert(0, adi);
+        }
+        let d = &self.units[u];
+        let next = match list.iter().position(|&i| i == d.shown) {
+            Some(k) if d.menu == 0 => list.get((k + 1) % list.len()),
+            _ => list.first(),
+        };
+        match next {
+            Some(&i) if i != d.shown || d.menu > 0 => {
+                self.show(u, i);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Display `u` shows the commanded format (the vertical bars along its foot).
+    pub fn commanded(&self, u: usize) -> bool {
+        self.command.0 == Some(u) && self.units[u].menu == 0 && self.command.1 == Some(self.units[u].shown)
+    }
+
+    /// The sensor the HOTAS works: the commanded format's (FCR, TSD, TGP, WPN) while it is in view, "" the HUD (and a
+    /// commanded format scrolled off: its HOTAS functions wait until it is shown again).
+    pub fn soi(&self) -> &'static str {
+        match self.command {
+            (Some(u), Some(i)) if self.commanded(u) => FORMATS[i].soi.unwrap_or(""),
+            _ => "",
+        }
+    }
+
+    /// The menu legends of display `u` by push button (index 0 = PB1) and which are boxed; empty strings on a format
+    /// (its own legends are its drawing's), except PB11's M.
+    pub fn legends(&self, u: usize) -> ([String; 20], [bool; 20]) {
+        let d = &self.units[u];
+        let mut t: [String; 20] = Default::default();
+        let mut boxed = [false; 20];
+        let pb = |n: u8| n as usize - 1;
+        if d.menu == 0 {
+            t[pb(PB_MENU)] = "M".into();
+            return (t, boxed);
+        }
+        for (i, x) in FORMATS.iter().enumerate() {
+            if x.menu == d.menu && (self.offered(u, i) || x.action) {
+                t[pb(x.pb)] = x.legend.into();
+                boxed[pb(x.pb)] = d.prog && d.program.iter().any(|p| p.0 == i);
+            }
+        }
+        t[pb(PB_PROG)] = "PROG".into();
+        boxed[pb(PB_PROG)] = d.prog;
+        t[pb(PB_MM)] = d.mm.map_or("", |m| MASTER_NAMES[m as usize]).into();
+        t[pb(PB_MENU)] = if d.menu == 1 { "M2" } else { "M" }.into();
+        (t, boxed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(m: &Mpd, u: usize) -> &'static str {
+        m.shown(u)
+    }
+
+    #[test]
+    fn menus_alternate_and_pick_a_format() {
+        let mut m = Mpd::default();
+        assert_eq!(m.press(LEFT, 3), Some(3), "a format's own button");
+        assert_eq!(m.press(LEFT, PB_MENU), None);
+        assert_eq!(id(&m, LEFT), "MENU");
+        let (t, _) = m.legends(LEFT);
+        assert_eq!((t[0].as_str(), t[14].as_str(), t[10].as_str(), t[19].as_str()), ("ADI", "A/A RDR", "M2", "BIT"));
+        m.press(LEFT, PB_MENU);
+        let (t, _) = m.legends(LEFT);
+        assert_eq!((t[15].as_str(), t[18].as_str(), t[10].as_str()), ("OWS", "DTM", "M"));
+        m.press(LEFT, PB_MENU);
+        m.press(LEFT, 5);
+        assert_eq!(id(&m, LEFT), "TSD");
+        assert_eq!(m.legends(LEFT).0[10], "M");
+    }
+
+    #[test]
+    fn colour_and_video_limits() {
+        let mut m = Mpd::default();
+        m.press(MPCD, PB_MENU);
+        assert_eq!(m.legends(MPCD).0[13], "", "no A/G radar on the MPCD");
+        m.press(MPCD, 14);
+        assert_eq!(id(&m, MPCD), "MENU");
+        assert_eq!(m.legends(MPCD).0[7], "", "WPN 1 only with a video weapon");
+        m.set_video(true);
+        m.press(MPCD, 8);
+        assert_eq!(id(&m, MPCD), "WPN1");
+        m.set_video(false);
+        assert_eq!(id(&m, MPCD), "MENU");
+    }
+
+    #[test]
+    fn programming_and_master_modes() {
+        let mut m = Mpd::default();
+        m.units[LEFT].program.clear();
+        m.press(LEFT, PB_MENU);
+        m.press(LEFT, PB_PROG);
+        m.press(LEFT, 12); // TGT IR, no master mode
+        m.press(LEFT, PB_MM); // A/A
+        m.press(LEFT, 15); // A/A RDR with A/A
+        m.press(LEFT, PB_MM); // A/G
+        m.press(LEFT, 12); // TGT IR gets A/G
+        m.press(LEFT, PB_MM); // NAV
+        m.press(LEFT, 4); // TF with NAV
+        m.press(LEFT, 3); // a fourth: refused
+        let p: Vec<(&str, u8)> = m.units[LEFT].program.iter().map(|p| (FORMATS[p.0].id, p.1)).collect();
+        assert_eq!(p, [("TGT_IR", 1 << AG), ("AA_RDR", 1 << AA), ("TF", 1 << NAV)]);
+        let (t, b) = m.legends(LEFT);
+        assert!(b[5] && b[11] && b[14] && b[3] && !b[2] && t[6] == "NAV");
+        // A master mode on one format a display: NAV moves from TF to A/A RDR (a side format keeps its A/A too).
+        m.press(LEFT, 15);
+        assert_eq!(m.units[LEFT].program[1].1, 1 << AA | 1 << NAV);
+        assert_eq!(m.units[LEFT].program[2].1, 0);
+        // The bottom row's WPN 1 takes one master mode only.
+        m.set_video(true);
+        m.press(LEFT, PB_MM); // none
+        m.press(LEFT, 4); // TF out
+        m.press(LEFT, PB_MM); // A/A
+        m.press(LEFT, PB_MM); // A/G
+        m.press(LEFT, 8); // WPN 1 with A/G (TGT IR loses it)
+        m.press(LEFT, PB_MM); // NAV
+        m.press(LEFT, 8); // NAV replaces A/G there, leaves A/A RDR
+        let p: Vec<(&str, u8)> = m.units[LEFT].program.iter().map(|p| (FORMATS[p.0].id, p.1)).collect();
+        assert_eq!(p, [("TGT_IR", 0), ("AA_RDR", 1 << AA), ("WPN1", 1 << NAV)]);
+        m.press(LEFT, PB_PROG);
+        m.press(LEFT, PB_MENU);
+        m.press(LEFT, PB_MENU);
+        m.set_master(AA);
+        assert_eq!(id(&m, LEFT), "AA_RDR");
+        assert_eq!((id(&m, RIGHT), id(&m, MPCD)), ("ARMT", "TSD"));
+        m.set_master(NAV);
+        assert_eq!((id(&m, LEFT), id(&m, RIGHT)), ("WPN1", "HSI"));
+        m.set_master(INST);
+        assert_eq!((id(&m, LEFT), id(&m, MPCD), id(&m, RIGHT)), ("AA_RDR", "ADI", "HSI"));
+    }
+
+    #[test]
+    fn castle_scrolls_and_takes_command() {
+        let mut m = Mpd::default();
+        assert!(m.castle(AFT));
+        assert_eq!(id(&m, MPCD), "ADI", "the MPCD's rotation: TSD then ADI");
+        m.units[MPCD].program.retain(|p| p.0 != fi("ADI"));
+        m.show(MPCD, fi("TSD"));
+        m.castle(AFT);
+        assert_eq!(id(&m, MPCD), "ADI", "the first aft move: the ADI");
+        m.castle(AFT);
+        assert_eq!(id(&m, MPCD), "TSD");
+        m.castle(TO_RIGHT);
+        assert_eq!(id(&m, RIGHT), "ARMT");
+        // Take command: press, then move within two seconds.
+        assert_eq!(m.soi(), "");
+        m.castle_press();
+        m.tick(1.5);
+        assert!(m.castle(TO_LEFT));
+        assert_eq!((m.soi(), m.commanded(LEFT)), ("FCR", true));
+        assert_eq!(id(&m, LEFT), "AA_RDR", "the move took command, no scroll");
+        // Too late: the move scrolls.
+        m.castle_press();
+        m.tick(2.1);
+        m.castle(TO_LEFT);
+        assert_eq!(id(&m, LEFT), "AG_RDR");
+        assert_eq!(m.soi(), "", "the commanded format out of view: its HOTAS waits");
+        m.castle(TO_LEFT);
+        assert_eq!(m.soi(), "FCR", "back in view");
+        // A format without take command; then the HUD.
+        m.castle_press();
+        assert!(!m.castle(TO_RIGHT));
+        m.castle_press();
+        assert!(m.castle(FWD));
+        assert_eq!(m.command, (None, None));
+    }
+
+    #[test]
+    fn game_master_modes() {
+        use crate::master::Master;
+        let m = |g: Master| master_of(g as u8);
+        assert_eq!(
+            [m(Master::Nav), m(Master::Missiles), m(Master::AaGun), m(Master::Bombs), m(Master::Tv)],
+            [NAV, AA, AA, AG, AG]
+        );
+    }
+
+    #[test]
+    fn formats_have_one_button_each() {
+        for (i, a) in FORMATS.iter().enumerate() {
+            assert!((1..=20).contains(&a.pb) && ![PB_PROG, PB_MM, PB_MENU].contains(&a.pb), "{}", a.id);
+            assert!(FORMATS[i + 1..].iter().all(|b| (a.menu, a.pb) != (b.menu, b.pb) && a.id != b.id), "{}", a.id);
+        }
+    }
+}

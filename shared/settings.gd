@@ -170,6 +170,10 @@ var harm_targets := "original"
 ## Briefing language: "en" or "he" (Hebrew only when the Hebrew pack is installed).
 var language := "en"
 
+## Ours, the F-15I's display frame (cockpit.gd mpd; docs/f15i.md §4.2): off until its look is approved (its displays
+## lit and blank meanwhile); the formats' tests and pictures turn it on. Not saved.
+var mpd_frame := false
+
 ## --- Original preferences (docs/front-end.md §12), original defaults (FUN_004f0750) ---------
 ## Sound page. The master volume is not stored (the original sets the Windows mixer).
 var mute := false

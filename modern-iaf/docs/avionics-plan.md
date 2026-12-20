@@ -25,7 +25,8 @@ This document is the inventory and the plan only. It changes no code. It holds:
 4. the missile performance work and the rows still parked (§7), and the user's decisions of 17 November (§8).
 
 The Ra'am (F-15I) gets no column: Modern IAF flies it from the Hangar and Scramble with its flight model and 3D
-cockpit, and none of its avionics are built yet (its displays lit and blank). Its Real HUD
+cockpit; its display frame (MPDs and MPCD: menus, programming, take command; `crates/iaf-avionics/src/mpd.rs`,
+[../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and waits on the look's approval, its displays lit and blank meanwhile. Its Real HUD
 (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 

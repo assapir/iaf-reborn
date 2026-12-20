@@ -32,6 +32,7 @@ pub mod map_clip;
 pub mod master;
 pub mod missile;
 pub mod monitors;
+pub mod mpd;
 pub mod nav_pod;
 pub mod nvg;
 pub mod pcd;

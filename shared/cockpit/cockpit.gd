@@ -231,6 +231,7 @@ func load_cockpit(rel: String) -> void:
 	compasses.clear()
 	pcd = null
 	_pcd_sheen = null
+	mpd = null
 	tex.clear()
 	map_clip = ClassDB.instantiate("IafMapClip")
 	# An extra plane's cockpit lives in the repo (res://shared/extra/..., docs/adding-a-plane.md §4); a test's anywhere.
@@ -337,6 +338,10 @@ func _load_tsd_map() -> void:
 
 ## Ours: the panoramic display's layers (pcd.gd), null without a [PCD] section.
 var pcd: Control
+## Ours, the F-15I's display frame (IafMpd; docs/f15i.md §4.2): the layout's [MFD] Frame "mpd" makes the three
+## displays (the left MPD, the right MPD, the MPCD) draw through f15_mpd.gd (with Settings.mpd_frame on); null on every
+## other jet.
+var mpd: RefCounted
 var _pcd_sheen: Control
 
 
@@ -367,6 +372,14 @@ func _create_mfds() -> void:
 			mfds.append(node)
 		if layout.has("PCD"):
 			_pcd_sheen = _pcd_layer(1)
+		return
+	if m.get("Frame", "") == "mpd" and Settings.mpd_frame:
+		mpd = ClassDB.instantiate("IafMpd")
+		for i in 3:
+			var node := Mfd.new()
+			node.setup(self, i, 2)
+			add_child(node)
+			mfds.append(node)
 		return
 	var active := []
 	for i in 3:
@@ -424,6 +437,8 @@ func place_mfd_page(page: int) -> Node:
 ## Ours, the modern MFDs: the format of the sensor of interest ("" the HUD, or an MFD whose format cannot be the SOI,
 ## which hands the SOI to the HUD: IafF16Mfd.soi_valid).
 func soi_format() -> String:
+	if mpd != null:
+		return String(mpd.soi())  # the F-15I: the commanded format's sensor (IafMpd soi)
 	if pcd != null:
 		return pcd.soi_format()  # the F-35I: the portal with the cursor (pcd.gd)
 	var ok := _soi_ok()
@@ -444,6 +459,12 @@ func _soi_ok() -> Array:
 ## Ours, the modern MFDs' DMS (keys; IafF16Mfd.dms / step): 0 up (the SOI to the HUD), 1 down (to an MFD, then the
 ## other), 2 left / 3 right (the left / right MFD's next format).
 func dms(dir: int) -> void:
+	if mpd != null:  # the F-15I's castle switch: 0 forward, 1 aft, 2 left, 3 right moved, 4 pressed (IafMpd)
+		if dir == 4:
+			mpd.castle_press()
+		else:
+			mpd.castle(dir)
+		return
 	var ok := _soi_ok()
 	if dir < 2:
 		soi = ClassDB.class_call_static("IafF16Mfd", "dms", soi, dir == 1, ok[0], ok[1])
@@ -1024,6 +1045,10 @@ var _glance_at := 0
 
 func _process(delta: float) -> void:
 	_lag_dt = delta
+	if mpd != null:
+		mpd.tick(delta)
+		if not weapons.is_empty():
+			mpd.set_master(int(ClassDB.class_call_static("IafMpd", "master_of", int(weapons.get("master", 0)))))
 	panel_shift = move_toward(panel_shift, panel_target, PANEL_SLIDE_SPEED * delta)
 	position = (view_shift if three_d() else head_pan() * ui_scale()) if view_mode == 0 else Vector2.ZERO
 	# The mission computer draws the HUD's symbology. Ours, the full MFD view (focal_3d): the display alone, without the
