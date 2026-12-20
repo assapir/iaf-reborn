@@ -10,6 +10,7 @@
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
+# SHOT_FIRE_TEST=1: the powered views with FIRE EXT held at TEST (both engine fire lights lit).
 # SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
 # FlightGear shell).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
@@ -74,6 +75,8 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
 	check(tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
+	if OS.get_environment("SHOT_FIRE_TEST") != "":
+		c3d.switches["f15i/fire/ext"] = -1.0
 	for v in VIEWS:
 		if only.is_empty() or v[0] in only:
 			await _shot(tv, v, dir, night)

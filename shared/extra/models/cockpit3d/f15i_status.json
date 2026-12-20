@@ -118,15 +118,15 @@
 },
 "FIRE_EXT": {
 "status": "partly",
-"note": "A click holds TEST (the switch springs back), a drag up DISCH: DISCH fires the extinguisher; TEST moves only."
+"note": "A click holds TEST (the switch springs back): both engine fire lights and the voice warning; a drag up DISCH fires the extinguisher. No AMAD fire or burn-through lights on the panel."
 },
 "lamp_eng_fire_0": {
 "status": "partly",
-"note": "Lit by a fire; pressing it moves only."
+"note": "Lit by a fire or by FIRE EXT at TEST; pressing it moves only."
 },
 "lamp_eng_fire_1": {
 "status": "partly",
-"note": "Lit by a fire; pressing it moves only."
+"note": "Lit by a fire or by FIRE EXT at TEST; pressing it moves only."
 },
 "lamp_master_caution_0": {
 "status": "works",

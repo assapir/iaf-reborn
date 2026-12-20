@@ -25,6 +25,7 @@ A fire in a bay can reach the fuel, the hydraulic lines and the flight controls 
 
 #in-sim[
   - *A fire.* A hit can set either engine on fire. #sym.arrow.r *That engine's fire light: #row("lamp_eng_fire_0") or #row("lamp_eng_fire_1") lights; the voice says "Warning", and that engine gives no thrust: the jet keeps half its thrust.*
-  - *The extinguisher.* #key("Extinguish engine fire") puts the fire out once a flight. #sym.arrow.r *The fire goes out and the engine's thrust comes back; its afterburner stays lost.* With both afterburners lost, the throttle stops at military power. #row("FIRE_EXT") at DISCH does the same. Pressing a fire light moves it only; TEST moves the switch only.
-  - *#term("Not modelled").* An AMAD fire, the burn-through lights, the overtemperature warning, the 120 seconds an engine runs on after its light is pressed, the fire sensor's failure.
+  - *The extinguisher.* #key("Extinguish engine fire") puts the fire out once a flight. #sym.arrow.r *The fire goes out and the engine's thrust comes back; its afterburner stays lost.* With both afterburners lost, the throttle stops at military power. #row("FIRE_EXT") at DISCH does the same. Pressing a fire light moves it only.
+  - *The test.* #row("FIRE_EXT") held at TEST. #sym.arrow.r *Both engine fire lights come on and the voice says "Warning".*
+  - *#term("Not modelled").* An AMAD fire and its light, the burn-through lights, the AMAD light's own test on the starter's power, the overtemperature warning, the 120 seconds an engine runs on after its light is pressed, the fire sensor's failure.
 ]

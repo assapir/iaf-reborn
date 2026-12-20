@@ -61,6 +61,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
     starter: [The JFS whines up; JFS READY lights],
     engine: [The RPM climbs to idle; the generators come on line],
     lamp_test: [Every warning and caution light comes on],
+    fire_test: [Both engine fire lights come on; the voice says "Warning"],
   ),
   notes: (
     starter: [If the JFS does not start, set its switch to OFF and wait 30 seconds before the next try, so that it runs down#to[section II, "JFS start", the note, page 2-7].],
@@ -68,7 +69,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
     engine_gauges: [Abort the start if no oil pressure shows within one minute#to[section II, "Engine start", the caution, page 2-7].],
     jfs_off: [After the first engine the JFS uncouples by itself and is ready for the second; after the second it shuts down by itself#to[section II, "Starting engines", page 2-7].],
     other_engine: [The sim starts both engines in one sequence: this step is read only.],
-    fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7]. In the sim TEST moves the switch only.],
+    fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7]. In the sim the #term("AMAD") fire light and the burn-through lights are not modelled.],
   ),
 )
 

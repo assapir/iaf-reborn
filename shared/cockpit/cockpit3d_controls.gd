@@ -739,6 +739,10 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"fire_push":  # the F-35I's ENG FIRE push-light: the fire extinguisher (command 73, the X key; inferred)
 			if on:
 				tv._press([73, 0, 0])
+			# The F-15I's FIRE EXT into TEST (-1): the fire voice warning with the fire lights (IafCockpit3d eng_fire;
+			# TO 1F-15E-1 p. 2-7, engine start item 3), on power
+			elif v < -0.5 and not (was < -0.5) and tv.cockpit.power >= 1:
+				tv.damage_sound("VOC_BBETTY", "BTY_FIRE")
 		"video_brt", "video_cont":  # the F-35I's VIDEO BRT / CONT rockers: the helmet's picture a step (terrain_view.gd)
 			if absf(v) > 0.5:
 				tv.helmet_video_adjust(name == "video_cont", int(signf(v)))

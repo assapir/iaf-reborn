@@ -804,7 +804,7 @@ occlusion, 2.0 MB; built by
   | Lamp | Lit when |
   |---|---|
   | MASTER CAUTION (left eyebrow) | the master caution indicator (`indicators[0]`: any damage, "Panel lights"), or a caution panel lamp lit since MASTER CAUTION was last pushed (FlightGear's `failures.nas`; ELEC SYS is acknowledged by the ELEC panel's CAUTION RESET only) |
-  | ENG FIRE (right eyebrow) | either engine fire indicator (`indicators[1]`, `[2]`), or the FIRE & OHEAT DETECT test |
+  | ENG FIRE (right eyebrow) | either engine fire indicator (`indicators[1]`, `[2]`), or the FIRE & OHEAT DETECT test; on the F-15I also its FIRE EXT switch at TEST (TO 1F-15E-1 p. 1-9) |
   | FLCS, TO/LDG CONFIG | `better` `flcs`, `to_ldg_config` (as the 2D panel's warning lamps) |
   | ENGINE | damage flag 2 or 22 (engine cut out, permanent engine damage; inferred), or the engine not running (the start's phase, FlightGear's) |
   | HYD/OIL PRESS | damage flag 18 (hydraulics; inferred), or the engine not running and the hydraulic pressure below 1000 psi (FlightGear's) |

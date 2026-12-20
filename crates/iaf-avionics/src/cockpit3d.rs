@@ -114,6 +114,8 @@ const LE_FLAPS: &str = "f16/fcs/le-flaps-switch";
 const JFS: &str = "f16/engine/jfs-start-switch";
 const PROBE_HEAT: &str = "f16/avionics/probe-heat-switch";
 const FIRE_TEST: &str = "controls/test/test-panel/fire-ovht-test";
+/// The F-15I's FIRE TEST / EXTINGUISHER switch: -1 TEST, 0 OFF, 1 DISCHARGE (TO 1F-15E-1 p. 1-9).
+const FIRE_EXT: &str = "f15i/fire/ext";
 const ADV_MODE: &str = "f16/fcs/adv-mode-sel";
 const SPIDER: &str = "f16/canopy/spider";
 const DBU: &str = "f16/fcs/digital-backup";
@@ -425,8 +427,9 @@ fn lamp_of(key: &str) -> Option<Lamp> {
 }
 
 /// The switches the lamp rules read, with the position each has unset (the model's rest).
-const LAMP_SWITCHES: [(&str, f64); 15] = [
+const LAMP_SWITCHES: [(&str, f64); 16] = [
     (FIRE_TEST, 0.0),
+    (FIRE_EXT, 0.0),
     (ADV_MODE, 0.0),
     (SPIDER, 0.0),
     (DBU, 0.0),
@@ -803,7 +806,14 @@ impl Cockpit3d {
         let battery = i("power") == 1.0;
         match l {
             MasterCaution => b("ind_caution") || self.cautions.iter().any(|c| !c.2),
-            EngFire => b("ind_fire1") || b("ind_fire2") || fail(0) || self.on(f, FIRE_TEST),
+            // The F-16's FIRE & OHEAT DETECT test, the F-15I's FIRE EXT at TEST (TO 1F-15E-1 p. 1-9: the fire lights).
+            EngFire => {
+                b("ind_fire1")
+                    || b("ind_fire2")
+                    || fail(0)
+                    || self.on(f, FIRE_TEST)
+                    || self.sw_or(f, FIRE_EXT, 0.0) < -0.5
+            }
             Flcs => b("flcs") || fail(5),
             ToLdgConfig => b("to_ldg_config"),
             ArNws => b("ar_nws") || b("ar_contact"),
@@ -959,6 +969,18 @@ mod tests {
         let s = sw(&c, &[]);
         let out = c.animate(&Frame { inputs: &v, switches: &s, flags: &[] });
         assert_eq!(out[0].1, rest);
+    }
+
+    #[test]
+    fn fire_tests_light_the_fire_lights() {
+        let c = cockpit(&["eng_fire"]);
+        let v = frame_inputs();
+        let lit =
+            |set: &[(&str, f64)]| c.lamp_on("eng_fire", &Frame { inputs: &v, switches: &sw(&c, set), flags: &[] });
+        assert!(!lit(&[]));
+        assert!(lit(&[(FIRE_TEST, 1.0)]), "the F-16's FIRE & OHEAT DETECT");
+        assert!(lit(&[(FIRE_EXT, -1.0)]), "the F-15I's FIRE EXT at TEST");
+        assert!(!lit(&[(FIRE_EXT, 1.0)]), "DISCHARGE is no test");
     }
 
     #[test]

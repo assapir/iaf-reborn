@@ -100,6 +100,7 @@ func run() -> void:
 		check(c3d != null and c3d.clickable != null, "%s: the 3D cockpit's clickable controls" % id)
 		if c3d == null or c3d.clickable == null:
 			continue
+		var own: Callable = c3d.command
 		var rec := Rec.new()
 		rec.tv = tv
 		c3d.command = Callable(rec, "run")
@@ -108,6 +109,9 @@ func run() -> void:
 		await _no_mouse(tv, rec, id)
 		if id != "f35i":
 			await _knob(tv, rec, id, "INS", 214)
+		if id == "f15i":
+			c3d.command = own
+			await _fire_test(tv)
 		tv.views.snap = null
 
 
@@ -140,6 +144,24 @@ func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 		check(c3d.switches.get(r.prop) != was, "%s: %s moved (%s -> %s)" % [id, node, was, c3d.switches.get(r.prop)])
 	hover.position = Vector2.ZERO
 	vp.push_input(hover)
+
+
+## The Ra'am's FIRE EXT held at TEST on the generators: both fire lights lit and the fire voice warning; let go (it
+## springs back to OFF), dark (TO 1F-15E-1 pp. 1-9, 2-7).
+func _fire_test(tv: Node) -> void:
+	var c3d = tv.cockpit_3d
+	tv._press([210, 1, 0])
+	await frames(2)
+	check(tv.cockpit.power >= 1, "f15i: the generators on: power")
+	var r: Dictionary = c3d.clickable._controls.filter(func(c): return c[0].name == "FIRE_EXT")[0][1]
+	var n: int = tv.sounds.played.size()
+	c3d.clickable.press(r)
+	c3d._process(0.0)
+	check(c3d.lamps_lit.get("eng_fire", false), "f15i: FIRE EXT at TEST lights the fire lights")
+	check(tv.sounds.played.slice(n).has("VOC_BBETTY/BTY_FIRE"), "f15i: TEST sounds the fire voice warning")
+	c3d.clickable.release()
+	c3d._process(0.0)
+	check(not c3d.lamps_lit.get("eng_fire", false), "f15i: FIRE EXT back at OFF, the fire lights dark")
 
 
 ## The throttle and the stick take no mouse: neither is a control, and the pointer on them finds none of theirs. On the
