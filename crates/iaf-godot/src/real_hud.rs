@@ -264,6 +264,8 @@ fn input_of(i: &VarDictionary) -> Input {
             _ => None,
         },
         agr_m: num(i, "agr_m"),
+        radar_cue: get::<GString>(i, "radar_cue").map(|c| c.to_string()).filter(|c| !c.is_empty()),
+        vi_speed_ms: num(i, "vi_speed_ms"),
         ils: pt(i, "ils"),
         steerpoint: dict("steerpoint").map(|s| Steerpoint {
             number: num(&s, "number").unwrap_or_default() as i64,

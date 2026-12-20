@@ -116,6 +116,68 @@ pub const CNTL: [(u8, &str, &[&str]); 8] = [
 const CNTL_MTR: usize = 4;
 const CNTL_TGT_HIS: usize = 6;
 
+// Ours, the F-15I's APG-70 controls on its A/A radar format (TO 1F-15E-1 fig. 1-28; docs/f15i.md §4.3). Only the
+// Ra'am's row has them (`Real::apg70`); every other radar is unchanged.
+/// The PRFs on PB6 (`RWS-H`; the bars' readout `HI`, `2 MED`, fig. 1-28) and the range-gated high waveform RGH on PB7:
+/// each one's reach against a closing target and an opening one, as shares of the row's detection range. High PRF
+/// sees the nose aspect far and the tail poorly, medium PRF all aspects alike but shorter, interleaved between, RGH
+/// the high PRF range-gated (inferred, every number: secondary sources name the waveforms, docs/f15i.md §4.3; their
+/// reach is not public).
+pub const PRF: [(&str, f64, f64); 4] = [("HI", 1.0, 0.5), ("MED", 0.7, 0.7), ("INTLV", 0.9, 0.6), ("RGH", 0.9, 0.5)];
+const PRF_RGH: usize = 3;
+/// GMTR (PB4), the ground moving target reject: the speed along the line of sight (kt) under which a target in
+/// look-down is lost (the shared MTR's gate: LO and HI its values, MED between, CHAFF over HI; inferred).
+pub const GMTR: [(&str, f64); 4] = [("LO", 60.0), ("MED", 80.0), ("HI", 100.0), ("CHAFF", 140.0)];
+/// The electronic protection modes E-1, E-2, E-3 (PB18 to PB16): the self-protection jammers' burn-through grows by
+/// the first factor, the search frame by the second (inferred: a secondary source names them electronic protection,
+/// docs/f15i.md §4.3).
+pub const EP: [(f64, f64); 4] = [(1.0, 1.0), (1.25, 1.0), (1.5, 1.25), (2.0, 1.5)];
+/// The radar channels on PB20 (`CHAN A5`, fig. 1-28): band A, channels 1 to 8 (inferred).
+pub const CHANNELS: u8 = 8;
+/// A radar of the own flight on the own channel inside this range interferes: its strobe on the scope (m; inferred,
+/// 30 NM).
+const CHAN_M: f64 = 55_560.0;
+/// FLOOD (PB13): the wide beam ahead ranges the nearest aircraft inside this half angle and range for the gun (deg, m;
+/// inferred: 10°, 5 NM).
+const FLOOD_DEG: f64 = 10.0;
+const FLOOD_M: f64 = 9_260.0;
+
+/// The F-15I's APG-70 settings (fig. 1-28's legends), indices into the tables above.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Apg70 {
+    /// Into [`PRF`] (0 HI, 1 MED, 2 INTLV, 3 RGH).
+    pub prf: usize,
+    /// The PRF PB6 returns to from RGH.
+    pub last_prf: usize,
+    /// BCN: the beacon mode, no search (the beacons' replies are the format's).
+    pub bcn: bool,
+    /// 0 none, 1..3 E-1..E-3.
+    pub ep: usize,
+    /// 0..CHANNELS (A1..A8).
+    pub chan: u8,
+    /// Into [`GMTR`].
+    pub gmtr: usize,
+    /// FLOOD: the wide beam, no search; its range to the nearest aircraft ahead.
+    pub flood: bool,
+    pub flood_m: Option<f64>,
+    /// VI: the visual ident mode (the HUD's target Mach, window 7).
+    pub vi: bool,
+}
+
+impl Default for Apg70 {
+    fn default() -> Self {
+        // Fig. 1-28's: HI, GMTR MED, CHAN A5 (the flight's own channel set by `set_channel`).
+        Apg70 { prf: 0, last_prf: 0, bcn: false, ep: 0, chan: 4, gmtr: 1, flood: false, flood_m: None, vi: false }
+    }
+}
+
+impl Apg70 {
+    /// The channel's legend (`A5`).
+    pub fn channel(&self) -> String {
+        format!("A{}", self.chan + 1)
+    }
+}
+
 // Ours, the real FCR's air-to-ground modes (docs/radar.md §9.7; the dash-34's GM, GMT, SEA and AGR, docs/real-mfd.md
 // "A-G modes").
 /// GM's fields of view on OSB 3 (the pinky switch): NORM, EXP 4:1, DBS1 8:1, DBS2 64:1 (a simulator guide; the
@@ -266,6 +328,10 @@ pub struct Real {
     pub cntl: [usize; 8],
     /// RWS's earlier search frames for TGT HIS, the newest first.
     pub history: Vec<Vec<Contact>>,
+    /// Ours: the F-15I's APG-70 controls (the Ra'am's row only).
+    pub apg70: Option<Apg70>,
+    /// The own flight's other radars and their channels (world positions; `set_interferers`).
+    interferers: Vec<(Vec3, u8)>,
     /// A-G: the field of view (index into `AG_FOV`), SEA (in [`Mode::Map`]), the ground cursor (a world point,
     /// ground-stabilised; None until the first A-G frame), SP (snowplow: the cursor half the range ahead), OSB 10's
     /// TGT (CZ to the designated point, else the steerpoint), FZ's frozen frame, AGR's slant range and its aim point.
@@ -323,6 +389,8 @@ impl Real {
             exp_at: (0.5, 0.5),
             cntl: [0, 0, 0, 0, 0, 0, 2, 0],
             history: Vec::new(),
+            apg70: None,
+            interferers: Vec::new(),
             fov: 0,
             sea: false,
             ground: None,
@@ -390,11 +458,11 @@ impl Mode {
     }
 }
 
-/// The F-15I's A/A radar format's mode legend (ours, docs/f15i.md §2) for the game's `mode` (as [`Mode`]), CRM's
-/// velocity search `vsr` and ACM's pattern `acm` (0 20, 1 60, 2 SLEW). The APG-70's modes are a list without symbology
-/// (docs/f15i.md §9 "Radar"); the abbreviations are inferred: RWS, VS (velocity search), TWS, STT, SS (super search:
-/// ACM's 20), VERT (vertical search: ACM's 60), BST (boresight); ACM's slewed patch has no APG-70 name and keeps the
-/// shared SLEW.
+/// The F-15I's A/A radar format's mode legend (ours, docs/f15i.md §4.3) for the game's `mode` (as [`Mode`]), CRM's
+/// velocity search `vsr` and ACM's pattern `acm` (0 20, 1 60, 2 SLEW). TO 1F-15E-1 names RWS (fig. 1-28's `RWS-H`),
+/// VS (its legend), TWS and the auto acquisition switch's SS, BST and "vertical scan" (fig. 1-13); STT is the single
+/// target track of a secondary list. Inferred: VERT for vertical scan (ACM's 60; no abbreviation found); ACM's slewed
+/// patch has no APG-70 name and keeps the shared SLEW.
 pub fn f15_mode(mode: i32, vsr: bool, acm: i64) -> &'static str {
     match mode {
         4 if vsr => "VS",
@@ -571,9 +639,10 @@ impl Unit {
     }
 
     /// A detection range `base` (against `REF_RCS`) against this unit seen from `from`: scaled by its cross-section
-    /// from there, its nose along its velocity; jamming, the nearer of that and its burn-through.
-    fn reach_from(&self, base: f64, from: Vec3) -> f64 {
-        crate::ecm::jammed_reach(base, self.sigma_from(from), self.jam())
+    /// from there, its nose along its velocity; jamming, the nearer of that and its burn-through (grown by the own
+    /// radar's electronic protection `ep`, 1 without).
+    fn reach_from(&self, base: f64, from: Vec3, ep: f64) -> f64 {
+        crate::ecm::jammed_reach(base, self.sigma_from(from), self.jam() * ep)
     }
 
     /// Its jammer's share against the own radar: a friendly's jams the enemy, not us.
@@ -586,9 +655,9 @@ impl Unit {
     }
 
     /// Jamming and beyond its burn-through, yet inside the range it would be seen at: the radar shows its strobe.
-    fn strobe_from(&self, base: f64, from: Vec3) -> bool {
+    fn strobe_from(&self, base: f64, from: Vec3, ep: f64) -> bool {
         let d = self.pos.distance(from);
-        self.jam() > 0.0 && d > self.reach_from(base, from) && d <= reach(base, self.sigma_from(from))
+        self.jam() > 0.0 && d > self.reach_from(base, from, ep) && d <= reach(base, self.sigma_from(from))
     }
 }
 
@@ -813,7 +882,15 @@ impl Radar {
             own_z: 0.0,
             own: Own::default(),
             auto_on: ours,
-            real: fcr.map(Real::new),
+            real: fcr.map(|f| {
+                let mut r = Real::new(f);
+                // The Ra'am's APG-70 controls, its frame store at fig. 1-28's FS 1.
+                if cockpit == F15I {
+                    r.apg70 = Some(Apg70::default());
+                    r.cntl[CNTL_TGT_HIS] = 0;
+                }
+                r
+            }),
             now: 0.0,
             last_scan: 0.0,
         }
@@ -879,7 +956,7 @@ impl Radar {
         match self.mode {
             Mode::Lrs | Mode::Tws => {
                 let (half, bars) = r.scan(self.mode == Mode::Tws);
-                (2.0 * half * f64::from(bars) / SCAN_RATE).max(MIN_FRAME)
+                (2.0 * half * f64::from(bars) / SCAN_RATE).max(MIN_FRAME) * EP[r.apg70.as_ref().map_or(0, |a| a.ep)].1
             }
             Mode::Acm | Mode::Bore => ACM_FRAME,
             _ => SCAN_PERIOD,
@@ -956,9 +1033,10 @@ impl Radar {
     pub fn contacts(&self) -> &[Contact] {
         &self.contacts
     }
-    /// Ours: the jam strobes of the last search (azimuths off the nose, rad), none while it does not radiate.
+    /// Ours: the jam strobes of the last search (azimuths off the nose, rad), none while it does not radiate (the
+    /// F-15I's SNIFF listens: its strobes show).
     pub fn strobes(&self) -> &[f64] {
-        if self.radiating() { &self.strobes } else { &[] }
+        if self.radiating() || self.sniffing() { &self.strobes } else { &[] }
     }
     pub fn selection(&self) -> Option<&Selection> {
         self.selection.as_ref()
@@ -994,7 +1072,29 @@ impl Radar {
 
     /// Ours, Modern IAF's FCR: the ground's band in look-down, CNTL's MTR (kt); 0 for the original's radar.
     fn gate_kt(&self) -> f64 {
-        self.real.as_ref().map_or(0.0, |r| MTR_KT[r.cntl[CNTL_MTR]])
+        self.real.as_ref().map_or(0.0, |r| r.apg70.as_ref().map_or(MTR_KT[r.cntl[CNTL_MTR]], |a| GMTR[a.gmtr].1))
+    }
+
+    /// Ours, the F-15I's E-1..E-3: the jammers' burn-through factor (1 without).
+    fn ep_k(&self) -> f64 {
+        EP[self.apg70().map_or(0, |a| a.ep)].0
+    }
+
+    /// Ours: the F-15I's APG-70 controls (None: any other radar).
+    pub fn apg70(&self) -> Option<&Apg70> {
+        self.real.as_ref()?.apg70.as_ref()
+    }
+
+    /// Ours, the F-15I's PRF: the share of the detection range at which a target closing at `closure_kt` is seen in
+    /// the A-A search (1 for any other radar, VS and the A-G modes).
+    fn prf_k(&self, closure_kt: f64) -> f64 {
+        match self.apg70() {
+            Some(a) if matches!(self.mode, Mode::Lrs | Mode::Tws) && !self.real.as_ref().is_some_and(|r| r.vsr) => {
+                let (_, hot, cold) = PRF[a.prf];
+                if closure_kt > 0.0 { hot } else { cold }
+            }
+            _ => 1.0,
+        }
     }
 
     /// The current mode's range scale index (1 without one).
@@ -1099,6 +1199,10 @@ impl Radar {
             if self.ours && self.wow && (!self.contacts.is_empty() || self.selection.is_some()) {
                 self.silence();
             }
+            // Ours, the F-15I's SNIFF listens on.
+            if self.sniffing() && now >= self.next_scan {
+                self.scan(now, input);
+            }
             return;
         }
         let yaw = input.own.yaw;
@@ -1188,11 +1292,12 @@ impl Radar {
         }
         let reach = self.ranges.get(Mode::Stt).map_or(0.0, Range::detection_m);
         let gate = self.gate_kt();
+        let ep = self.ep_k();
         let keys = self.real.as_ref().map(|r| r.sam.clone()).unwrap_or_default();
         for key in keys {
             let record = input
                 .unit(&key)
-                .filter(|u| u.alive() && u.pos.distance(input.own.pos) <= u.reach_from(reach, input.own.pos))
+                .filter(|u| u.alive() && u.pos.distance(input.own.pos) <= u.reach_from(reach, input.own.pos, ep))
                 .and_then(|u| hit(u, &input.own, true, CONE_COS, None, input.terrain))
                 .filter(|c| !notched(c, &input.own, gate, reach, input.terrain));
             self.contacts.retain(|c| c.key != key);
@@ -1288,6 +1393,9 @@ impl Radar {
     pub fn scan(&mut self, now: f64, input: &Input) {
         self.dirty = true;
         self.live = None;
+        if self.apg70_scan(now, input) {
+            return;
+        }
         if !self.radiating() {
             return; // the first update that radiates scans
         }
@@ -1307,6 +1415,7 @@ impl Radar {
         let scale = self.range_m();
         let centre = own.pos + own.fwd.flat_dir() * (scale / 2.0);
         let detection = self.ranges.get(self.mode).map_or(0.0, Range::detection_m);
+        let ep = self.ep_k();
         // Ours, the real FCR's SEA: ships only.
         let sea = self.mode == Mode::Map && self.real.as_ref().is_some_and(|r| r.sea);
         let test = |u: &Unit| {
@@ -1332,14 +1441,17 @@ impl Radar {
                 old_unit = Some(u);
             }
             // Ours: a jammer beyond its burn-through shows as a strobe at its azimuth (docs/radar.md §8).
-            if u.strobe_from(detection, own.pos) {
+            if u.strobe_from(detection, own.pos, ep) {
                 if let Some(c) = hit(u, own, air, cone, vol.as_ref(), input.terrain) {
                     strobes.push(c.az);
                 }
                 continue;
             }
-            if u.pos.distance(own.pos) <= u.reach_from(detection, own.pos) {
-                let record = test(u);
+            let reach = u.reach_from(detection, own.pos, ep);
+            if u.pos.distance(own.pos) <= reach {
+                // Ours, the F-15I's PRF: its share of the reach by the target's closure.
+                let record =
+                    test(u).filter(|c| c.dist <= u.reach_from(detection * self.prf_k(c.closure_kt), own.pos, ep));
                 self.detected(&record);
                 insert(&mut list, record);
             }
@@ -1379,6 +1491,9 @@ impl Radar {
             r.history.truncate(r.cntl[CNTL_TGT_HIS]);
         }
         self.contacts = list;
+        if air {
+            strobes.extend(self.channel_strobes(own, cone));
+        }
         self.strobes = if air { strobes } else { Vec::new() };
         // The cursor: the old selection if still listed, else the nearest (its RWR hears a lock); the real FCR's
         // search waits for the pilot's bug.
@@ -1413,9 +1528,12 @@ impl Radar {
     fn track(&mut self, input: &Input) {
         let Some(key) = self.stt.as_ref().map(|s| s.key.clone()) else { return };
         let Some(&range) = self.ranges.get(Mode::Stt) else { return };
+        let ep = self.ep_k();
         let record = input
             .unit(&key)
-            .filter(|u| u.alive() && u.pos.distance(input.own.pos) <= u.reach_from(range.detection_m(), input.own.pos))
+            .filter(|u| {
+                u.alive() && u.pos.distance(input.own.pos) <= u.reach_from(range.detection_m(), input.own.pos, ep)
+            })
             .and_then(|u| hit(u, &input.own, true, CONE_COS, None, input.terrain))
             .filter(|c| !notched(c, &input.own, self.gate_kt(), range.detection_m(), input.terrain));
         let Some(record) = record else {
@@ -1931,9 +2049,138 @@ impl Radar {
         let Some(r) = &mut self.real else { return };
         r.ovrd = !r.ovrd;
         if r.ovrd {
+            // The F-15I's SNIFF: FLOOD and BCN off.
+            if let Some(a) = &mut r.apg70 {
+                (a.flood, a.bcn, a.flood_m) = (false, false, None);
+            }
             self.silence();
         }
+        if self.apg70().is_some() {
+            self.next_scan = 0.0; // the F-15I's SNIFF listens from the next update
+        }
         self.dirty = true;
+    }
+
+    // --- ours: the F-15I's APG-70 controls (TO 1F-15E-1 fig. 1-28; docs/f15i.md §4.3) ------------------------
+
+    /// A press on one of the A/A radar format's APG-70 legends: `prf` (PB6: HI → MED → INTLV; from RGH back to the
+    /// last), `rgh` (PB7, on and off), `bcn` (PB9), `e1`..`e3` (PB18..PB16: on, the same again off), `chan` (PB20: the
+    /// next channel), `gmtr` (PB4), `flood` (PB13), `vi` (PB5). SNIFF (PB15) is OVRD (`toggle_ovrd`), FS (PB3) CNTL's
+    /// TGT HIS. BCN and FLOOD stop the search (the bugs and the lock go); one of SNIFF, FLOOD and BCN at a time.
+    pub fn apg70_press(&mut self, what: &str) {
+        let Some(r) = &mut self.real else { return };
+        let Some(a) = &mut r.apg70 else { return };
+        let mut stop = false;
+        match what {
+            "prf" if a.prf == PRF_RGH => a.prf = a.last_prf,
+            "prf" => {
+                a.prf = (a.prf + 1) % PRF_RGH;
+                a.last_prf = a.prf;
+            }
+            "rgh" if a.prf == PRF_RGH => a.prf = a.last_prf,
+            "rgh" => a.prf = PRF_RGH,
+            "bcn" => {
+                a.bcn = !a.bcn;
+                a.flood &= !a.bcn;
+                stop = a.bcn;
+            }
+            "flood" => {
+                a.flood = !a.flood;
+                a.bcn &= !a.flood;
+                stop = a.flood;
+            }
+            "e1" | "e2" | "e3" => {
+                let n = usize::from(what.as_bytes()[1] - b'0');
+                a.ep = if a.ep == n { 0 } else { n };
+            }
+            "chan" => a.chan = (a.chan + 1) % CHANNELS,
+            "gmtr" => a.gmtr = (a.gmtr + 1) % GMTR.len(),
+            "vi" => a.vi = !a.vi,
+            _ => return,
+        }
+        a.flood_m = None;
+        if stop {
+            r.ovrd = false;
+            self.silence();
+        }
+        self.next_scan = 0.0; // the next update scans with the new setting
+        self.dirty = true;
+    }
+
+    /// The own flight's channel (its slot's as briefed, the lead's A1; `chan` 0..CHANNELS).
+    pub fn set_channel(&mut self, chan: u8) {
+        if let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+            a.chan = chan % CHANNELS;
+        }
+    }
+
+    /// The own flight's other radars this frame: (world position, channel) each.
+    pub fn set_interferers(&mut self, list: Vec<(Vec3, u8)>) {
+        if let Some(r) = &mut self.real {
+            r.interferers = list;
+        }
+    }
+
+    /// SNIFF: the F-15I's radar in an A-A search mode, powered, not radiating (OVRD), listening.
+    pub fn sniffing(&self) -> bool {
+        self.apg70().is_some()
+            && self.real.as_ref().is_some_and(|r| r.ovrd)
+            && !self.damaged
+            && matches!(self.mode, Mode::Lrs | Mode::Tws)
+            && !(self.ours && self.wow)
+    }
+
+    /// The own flight's radars on the own channel inside `CHAN_M` and the cone `cone`: their azimuths (rad).
+    fn channel_strobes(&self, own: &Own, cone: f64) -> Vec<f64> {
+        let (Some(a), Some(r)) = (self.apg70(), self.real.as_ref()) else { return Vec::new() };
+        r.interferers
+            .iter()
+            .filter(|(p, c)| *c == a.chan && p.distance(own.pos) <= CHAN_M)
+            .filter_map(|&(p, _)| off_nose(own, p).filter(|&(cos, _)| cos >= cone).map(|(_, az)| az))
+            .collect()
+    }
+
+    /// SNIFF, FLOOD and BCN in the A-A search modes: no search, and true. SNIFF hears the jammers inside the range
+    /// they would be seen at and the own flight's radars on the own channel (strobes); FLOOD ranges the nearest
+    /// aircraft inside its beam; BCN leaves the scope to the beacons' replies. False otherwise (FLOOD's range gone).
+    fn apg70_scan(&mut self, now: f64, input: &Input) -> bool {
+        let Some(a) = self.apg70().cloned() else { return false };
+        let sniff = self.sniffing();
+        let on = (a.flood || a.bcn) && self.radiating() && matches!(self.mode, Mode::Lrs | Mode::Tws);
+        if !sniff && !on {
+            if let Some(x) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+                x.flood_m = None;
+            }
+            return false;
+        }
+        self.next_scan = now + SCAN_PERIOD;
+        self.last_scan = now;
+        self.contacts.clear();
+        let own = &input.own;
+        let mut strobes = Vec::new();
+        let mut flood = None::<f64>;
+        let detection = self.ranges.get(self.mode).map_or(0.0, Range::detection_m);
+        let flood_cos = FLOOD_DEG.to_radians().cos();
+        for u in input.units.iter().filter(|u| u.alive() && Mode::Lrs.sees(u)) {
+            if sniff && u.jam() > 0.0 && u.pos.distance(own.pos) <= reach(detection, u.sigma_from(own.pos)) {
+                strobes.extend(hit(u, own, true, CONE_COS, None, input.terrain).map(|c| c.az));
+            }
+            if a.flood && u.pos.distance(own.pos) <= FLOOD_M {
+                let d = hit(u, own, true, flood_cos, None, input.terrain).map(|c| c.dist);
+                flood = match (flood, d) {
+                    (Some(f), Some(d)) => Some(f.min(d)),
+                    (f, d) => f.or(d),
+                };
+            }
+        }
+        if sniff {
+            strobes.extend(self.channel_strobes(own, CONE_COS));
+        }
+        self.strobes = strobes;
+        if let Some(x) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+            x.flood_m = flood.filter(|_| x.flood);
+        }
+        true
     }
 
     /// Radiating stopped (OVRD, weight on wheels): the bugs, the lock, the contacts and the target history go.
@@ -2306,6 +2553,19 @@ pub fn look_down(from: Vec3, to: Vec3, reach: f64, terrain: &dyn Fn(Vec3) -> Opt
     drop > 0.0 && d.x.hypot(d.y) * (from.z - terrain(to).unwrap_or(0.0)) / drop <= reach
 }
 
+/// Ours: a world point `p` off the own nose, flat: the cosine of its angle and its azimuth (rad, + right), as `hit`'s;
+/// None on the own jet.
+fn off_nose(own: &Own, p: Vec3) -> Option<(f64, f64)> {
+    let d = p - own.pos;
+    if d.x.hypot(d.y) < 1.0 {
+        return None;
+    }
+    let bearing = d.flat_dir();
+    let cos = bearing.dot(own.fwd.flat_dir());
+    let right = Vec3::new(own.yaw.cos(), -own.yaw.sin(), 0.0);
+    Some((cos, cos.clamp(-1.0, 1.0).acos().copysign(right.dot(bearing))))
+}
+
 /// Azimuth (+ right) and elevation (+ up) of `d` about the jet's own axes (deg).
 fn body_angles(own: &Own, d: Vec3) -> (f64, f64) {
     let up = if own.up == Vec3::ZERO { Vec3::UP } else { own.up };
@@ -2615,6 +2875,81 @@ mod tests {
         // The F-35I's aircraft definition names this row (radar.gd setup).
         let def = iaf_flight::airframe::get("f35i").and_then(|a| a.radar.as_ref()?.row);
         assert_eq!(def, Some(F35I as u32));
+    }
+
+    /// The Ra'am's radar airborne in RWS, `units` scanned.
+    fn raam(units: &[Unit]) -> Radar {
+        let mut r = Radar::new(F15I, None, Some(Fcr { sam_tracks: 1 }), true);
+        r.update(0.0, &scene(units));
+        assert_eq!(r.mode(), Mode::Lrs);
+        r
+    }
+
+    /// A jet `km` ahead, `deg` right, flying toward us (closing) or away faster than us (opening).
+    fn ahead(key: &str, deg: f64, km: f64, closing: bool) -> Unit {
+        Unit { vel: Vec3::new(0.0, if closing { -200.0 } else { 400.0 }, 0.0), ..at(key, deg, km, 0.0) }
+    }
+
+    #[test]
+    fn apg70_prf_rgh_and_gmtr() {
+        let units = [ahead("hot", 0.0, 90.0, true), ahead("cold", 5.0, 60.0, false)];
+        let mut r = raam(&units);
+        assert_eq!(r.apg70().map(|a| (a.prf, a.gmtr, a.channel())), Some((0, 1, "A5".to_string())), "fig. 1-28's");
+        assert_eq!(r.real().unwrap().cntl[CNTL_TGT_HIS], 0, "FS 1");
+        assert_eq!(keys(&r), ["hot"], "HI: the nose aspect far, the tail short");
+        r.apg70_press("prf");
+        r.scan(1.0, &scene(&units));
+        assert_eq!(keys(&r), ["cold"], "MED: all aspects alike, shorter");
+        r.apg70_press("rgh");
+        assert_eq!(r.apg70().unwrap().prf, PRF_RGH);
+        r.apg70_press("prf");
+        assert_eq!(r.apg70().unwrap().prf, 1, "PB6 from RGH: back to MED");
+        r.apg70_press("gmtr");
+        assert_eq!(r.gate_kt(), 100.0, "GMTR HI");
+        // Every other radar is unchanged.
+        let mut s = sufa();
+        s.apg70_press("prf");
+        assert!(s.apg70().is_none());
+        assert_eq!(s.gate_kt(), 60.0, "MTR LO");
+    }
+
+    #[test]
+    fn apg70_ep_sniff_flood_bcn_and_channel() {
+        // A jammer 60 km out closing: its burn-through 0.3 of the reach is short of it: a strobe; E-3 doubles it.
+        let jam = [Unit { jam: 0.3, ..ahead("j", 5.0, 60.0, true) }];
+        let mut r = raam(&jam);
+        assert_eq!((keys(&r).len(), r.strobes().len()), (0, 1));
+        r.apg70_press("e3");
+        r.scan(1.0, &scene(&jam));
+        assert_eq!((keys(&r), r.strobes().len()), (vec!["j"], 0), "E-3: burnt through");
+        r.apg70_press("e3");
+        assert_eq!(r.apg70().unwrap().ep, 0, "E-3 again: off");
+        // SNIFF: no radiating, no contacts, the jammer heard.
+        r.toggle_ovrd();
+        r.update(5.0, &scene(&jam));
+        assert!(!r.radiating() && r.sniffing() && r.contacts().is_empty());
+        assert_eq!(r.strobes().len(), 1, "SNIFF hears the jammer");
+        r.toggle_ovrd();
+        // FLOOD: the nearest aircraft in its beam ranged, no search.
+        let near = [ahead("near", 3.0, 3.0, true), ahead("side", 20.0, 2.0, true)];
+        r.apg70_press("flood");
+        r.update(10.0, &scene(&near));
+        let f = r.apg70().unwrap().flood_m.expect("flood range");
+        assert!((f - 3000.0).abs() < 50.0 && r.contacts().is_empty(), "{f}");
+        // BCN: no search either; FLOOD goes.
+        r.apg70_press("bcn");
+        r.update(15.0, &scene(&near));
+        assert!(r.contacts().is_empty() && !r.apg70().unwrap().flood && r.apg70().unwrap().flood_m.is_none());
+        r.apg70_press("bcn");
+        // CHAN: a wingman's radar on the own channel 20 km ahead strobes; another channel clears it.
+        r.set_interferers(vec![(Vec3::new(0.0, 20_000.0, 5000.0), 4)]);
+        r.update(20.0, &scene(&[]));
+        assert_eq!(r.strobes().len(), 1, "same channel");
+        r.apg70_press("chan");
+        r.update(25.0, &scene(&[]));
+        assert!(r.strobes().is_empty(), "A6: clear");
+        r.apg70_press("vi");
+        assert!(r.apg70().unwrap().vi);
     }
 
     #[test]

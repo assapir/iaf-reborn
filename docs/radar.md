@@ -80,6 +80,9 @@ start every mode at its largest scale, 80 NM, as their search reaches past the o
 Modern IAF's F-15I Ra'am takes row 11 (`F15I`; docs/f15i.md §2) from the sim's override: the APG-70I's sourced 56 NM
 search, the rest as the F-15's row 0 (inferred). The original game's Ra'am keeps row 0. It starts every mode at its
 largest scale too.
+On the real FCR the row adds the APG-70's controls (`radar.rs` `Apg70`; docs/f15i.md §4.3): the PRF's reach by the
+target's closure, RGH, the GMTR gate in place of MTR, E-1 to E-3 growing the jammers' burn-through, SNIFF (OVRD that
+still hears the jammers), FLOOD (the gun's range), BCN and the channel's strobes. Every other radar is unchanged.
 
 ## 2. Keys (`FUN_0044a240`)
 | key | event | rule |

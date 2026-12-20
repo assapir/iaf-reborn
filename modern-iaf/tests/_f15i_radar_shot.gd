@@ -2,7 +2,8 @@
 # the display frame on: the Ra'am's Scramble air start at Hatzerim with a pair, the player put 6 km behind its wingman,
 # the radar in RWS. Pictures (SHOT_OUT): f15i_radar_aa_<view>.png with the left MPD's A/A radar (the wingman bugged)
 # and the MPCD's TSD (the data link on: the wingman's track), then f15i_radar_ag_<view>.png with the left MPD's A/G
-# radar (the real beam map over the Negev). Views: "photo" (the F-15E photo's camera, _f15i_cockpit_shot.gd's), "mpd_l"
+# radar (the real beam map over the Negev); f15i_radar_aa2_mpd_l.png the A/A radar with VS, E-2, GMTR HI and RCD
+# recording. Views: "photo" (the F-15E photo's camera, _f15i_cockpit_shot.gd's), "mpd_l"
 # and "mpcd" (the left MPD and the MPCD close).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_f15i_radar_shot.gd
@@ -85,6 +86,18 @@ func run() -> void:
 	await fly(tv, 1.0)
 	for v in VIEWS:
 		await _shot(v, dir, "aa")
+	# The APG-70's legends at work (docs/f15i.md §4.3): VS boxed as fig. 1-28 has it, E-2, GMTR HI, the left MPD
+	# recording (its clock time for RCD).
+	for pb in [8, 17, 4, 12]:
+		for osb in range(1, 21):
+			if c.mfds[0].f15.pb_of(osb) == pb:
+				c.mfds[0].f15.press(osb)
+	await fly(tv, 1.0)
+	await _shot(VIEWS[1], dir, "aa2")
+	for pb in [8, 17, 12]:
+		for osb in range(1, 21):
+			if c.mfds[0].f15.pb_of(osb) == pb:
+				c.mfds[0].f15.press(osb)
 	c.on_radar_event.call(0x2b)  # A-G
 	c.mpd.show(0, "AG_RDR")
 	await fly(tv, 4.0)

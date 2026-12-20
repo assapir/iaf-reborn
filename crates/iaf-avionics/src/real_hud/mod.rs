@@ -416,6 +416,11 @@ pub struct Input {
     pub acm: Option<AcmCue>,
     /// The real FCR's AGR slant range to the visual delivery's aim point (m; docs/radar.md §9.7).
     pub agr_m: Option<f64>,
+    /// Ours, the F-15I's radar cue in HUD window 14: `SNIFF` (not radiating, listening) or `FLOOD` (TO 1F-15E-1 "HUD
+    /// Window 14").
+    pub radar_cue: Option<String>,
+    /// Ours, the F-15I's VI (visual ident) mode with a target: its speed (m/s), the target Mach of HUD window 7.
+    pub vi_speed_ms: Option<f64>,
     /// The ILS bars drawn over the HUD (NAV, gear down): the localizer's x and the glide slope's y (HUD px).
     pub ils: Option<P>,
     pub steerpoint: Option<Steerpoint>,

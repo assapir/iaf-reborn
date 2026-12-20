@@ -98,6 +98,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         // Current g / maximum allowable g (window 7): the game has no overload warning system's weight curve; the
         // jet's own limit (the F-15I row's +8.1) stands for it (inferred).
         rows.push(format!("{:.1}  {:.1}G", i.g, i.g_limit));
+        // The target Mach (window 7), "displayed only in the visual ident (VI) mode" (TO "HUD Window 7"): its speed
+        // over the own speed of sound (the own altitude's; inferred), a row under the g (its legend inferred).
+        if let Some(v) = i.vi_speed_ms.filter(|_| i.mach > 0.01 && i.tas_ms > 1.0) {
+            rows.push(format!("{:.2} TGT", v * i.mach / i.tas_ms));
+        }
     }
     for (k, t) in rows.into_iter().enumerate() {
         o.push(text((lx, ly + k as f64 * ROW), t, Align::Right));
@@ -113,6 +118,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     let mut ry = by + 5.0 + ROW + 1.0;
     if mode == 0 && i.gear_down {
         o.push(text((rx, ry), format!("VV {}", (i.vs_fpm / 100.0).round() as i64 * 100), Align::Left));
+        ry += ROW;
+    }
+    // Window 14 outside NAV with the gear down: SNIFF or FLOOD while the radar is in it (TO "HUD Window 14").
+    if let Some(c) = i.radar_cue.as_ref().filter(|_| !(mode == 0 && i.gear_down)) {
+        o.push(text((rx, ry), c.clone(), Align::Left));
         ry += ROW;
     }
     if let Some(agl) = i.agl_ft.filter(|_| !aa) {
@@ -446,6 +456,19 @@ mod tests {
         let i = Input { gear_down: true, vs_fpm: -720.0, ..nav() };
         let t = texts(&frame(FIELD, &i, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
         assert!(t.contains(&"VV -700".to_string()) && !t.iter().any(|s| s.ends_with('G')), "{t:?}");
+    }
+
+    /// The APG-70's cues: window 14's SNIFF out of NAV with the gear down, window 7's target Mach in VI.
+    #[test]
+    fn sniff_and_vi_windows() {
+        let i = Input { radar_cue: Some("SNIFF".into()), vi_speed_ms: Some(0.4 * nav().tas_ms), ..nav() };
+        let fr = frame(FIELD, &i, false);
+        let t = texts(&fr.outer);
+        assert!(t.contains(&"SNIFF") && t.contains(&"0.34 TGT"), "{t:?}");
+        let i = Input { gear_down: true, ..i };
+        let fr = frame(FIELD, &i, false);
+        let t = texts(&fr.outer);
+        assert!(!t.contains(&"SNIFF") && !t.iter().any(|s| s.ends_with("TGT")), "{t:?}");
     }
 
     /// A GPS bomb's range cue is a row of the right column under window 19, clear of the LAR staple and range text;

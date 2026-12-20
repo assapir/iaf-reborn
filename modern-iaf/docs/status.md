@@ -15,7 +15,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `F15I`, 56 NM) on the shared real FCR's controls; the A/A radar format after TO 1F-15E-1 fig. 1-28, the A/G radar
   format and the TSD in the display frame (`shared/cockpit/f15/`; [../../docs/f15i.md](../../docs/f15i.md) §4.3); the
   EW set's AIFF and data link from the definition's `ews`, the JTIDS knob working the link. Their look waits on the
-  frame's approval; open: the A/A figure's legends for functions the sim lacks (CHAN, SNIFF, BCN …).
+  frame's approval. Every legend of the A/A figure works (the user, 20 Dec: "why not fix knonw issues in A200?"): the
+  PRFs and RGH, VS, BCN (the tanker's beacon), the frame store, GMTR, VI (the HUD's target Mach), SNIFF and FLOOD (the
+  HUD's window 14; FLOOD ranges for the gun), RCD (the video recorder, in the flight recorder), E-1 to E-3 against the
+  jammers and the radar channel against the flight's own radars (`radar.rs` `Apg70`). Not started: FLOOD's AIM-7 part
+  (no AIM-7 record); ENTER is not drawn (no source says what it does).
 - **The F-15I Ra'am's release sequence, 610 US gal tank and ARMT format (2026-12-20, the user, 20 Dec: "think how we
   can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
   `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal

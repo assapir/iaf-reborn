@@ -16,6 +16,8 @@ const EV_CNTL := -27
 ## Ours, the real FCR's A-G: the GM format's OSBs 7..10 (arg the OSB), the ground cursor on a world point (arg).
 const EV_AG_OSB := -28
 const EV_GROUND := -29
+## Ours, the F-15I's APG-70: a press on its A/A radar format's legends (arg: radar.rs apg70_press's name).
+const EV_APG70 := -30
 
 ## bdb type code → cockpit index (FUN_00447e70).
 const COCKPIT := preload("res://shared/aircraft/player_aircraft.gd").COCKPIT
@@ -366,6 +368,21 @@ func cntl_press(osb: int) -> void:
 func toggle_ovrd() -> void:
 	_r.toggle_ovrd()
 	_sync()
+
+
+## Ours, the F-15I's APG-70: a press on one of its A/A radar format's legends (IafRadar.apg70_press).
+func apg70_press(what: String) -> void:
+	_r.apg70_press(what)
+	_sync()
+
+
+## Ours, the F-15I's APG-70: the own flight's channel and its other radars ([[world position, channel], …]).
+func set_channel(chan: int) -> void:
+	_r.set_channel(chan)
+
+
+func set_interferers(list: Array) -> void:
+	_r.set_interferers(list)
 
 
 ## The GM format's OSB 7 FZ, 8 SP, 9 CZ, 10 STP / TGT.

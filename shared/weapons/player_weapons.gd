@@ -27,6 +27,7 @@ const RADAR_CURSOR := Radar.EV_CURSOR
 const RADAR_CNTL := Radar.EV_CNTL
 const RADAR_AG_OSB := Radar.EV_AG_OSB
 const RADAR_GROUND := Radar.EV_GROUND
+const RADAR_APG70 := Radar.EV_APG70
 const Rwr := preload("res://shared/weapons/rwr.gd")
 const Ews := preload("res://shared/weapons/ews.gd")
 const WorldMap := preload("res://shared/util/world_map.gd")
@@ -3185,6 +3186,30 @@ func rocket_effect(pos: Vector3) -> void:
 
 # --- radar (docs/radar.md) ---------------------------------------------------------------------------
 
+## Ours, the F-15I's APG-70 channels (docs/f15i.md §4.3): each jet of the player's flight on its slot's channel as
+## briefed (Kidon 1-1 A1); the player's set once, then the PB20 legend's; the other jets' radars handed to the radar.
+var _chan_set := false
+
+
+func _feed_channels() -> void:
+	var ai = host.get("ai")
+	var members: Array = ai.flight_members() if ai != null else []
+	var me: Dictionary = host.runtime.player_entity() if host.runtime != null else {}
+	var list := []
+	for m in members:
+		if is_same(m[1], me):
+			if not _chan_set:
+				radar.set_channel(int(m[0]) - 1)
+				_chan_set = true
+		else:
+			var u := _unit(_units(), String(m[1].get("key", "")))
+			if not u.is_empty():
+				list.append([u.pos, int(m[0]) - 1])
+	if not _chan_set:  # flying alone: A1
+		radar.set_channel(0)
+		_chan_set = true
+	radar.set_interferers(list)
+
 
 ## Radar key events (FUN_0044a240): 0x21 / 0x22 range, 0x24 Q modes, 0x2b R A-A / A-G, 0x2c S standby,
 ## 0x2d / 0x2e boresight down / up, 0x26 / 0x27 next / previous target, 0x31 deselect, 0x2a lock (key),
@@ -3212,6 +3237,11 @@ func radar_event(ev: int, arg = null) -> void:
 			radar.ag_press(int(arg), now)
 		RADAR_GROUND:
 			radar.set_ground_cursor(arg)
+		RADAR_APG70:
+			if String(arg).begins_with("rcd"):
+				_vtrs(int(String(arg).substr(3)))
+			else:
+				radar.apg70_press(String(arg))
 		0x21:
 			radar.step_range(1, now)
 		0x22:
@@ -3299,6 +3329,33 @@ func _rwr_search() -> void:
 	rwr.search(sites, host.mission_ground)
 
 
+## Ours, the F-15I's VTRS (TO 1F-15E-1 "Video tape recorder set"; docs/f15i.md §4.3): the displays recording, display
+## (0 the left MPD, 1 the right MPD, 2 the MPCD) -> true. The format's RCD push button starts and stops a display's
+## recording; the flight recorder (the blackbox) keeps each start and stop.
+var vtrs := {}
+
+
+func _vtrs(unit: int) -> void:
+	var on := not vtrs.has(unit)
+	if on:
+		vtrs[unit] = true
+	else:
+		vtrs.erase(unit)
+	if host.has_method("blackbox_event"):
+		host.blackbox_event(
+			{"event": "vtrs", "display": ["MPD L", "MPD R", "MPCD"][clampi(unit, 0, 2)], "format": "A/A RDR", "on": on}
+		)
+
+
+## Ours, the F-15I's BCN mode (docs/f15i.md §4.3): the tanker's beacon replies, its world position; none outside BCN.
+func _beacons() -> Array:
+	var tk = host.get("tanker")
+	if tk == null or not radar.real.get("apg70", {}).get("bcn", false) or not radar.emit:
+		return []
+	var u := _unit(_units(), String(tk.ent.get("key", "")))
+	return [u.pos] if not u.is_empty() else []
+
+
 ## The cockpit's radar snapshot (FUN_00445f10 → state+0x640.., +0xa00..): mode, range index (1..6),
 ## scope width, heading shift, antenna carets, the contacts and the lock.
 func radar_snapshot() -> Dictionary:
@@ -3318,6 +3375,8 @@ func radar_snapshot() -> Dictionary:
 		"antenna": radar.antenna,
 		"contacts": radar.contacts,
 		"strobes": radar.strobes(),
+		# Ours, the F-15I's BCN: the tanker's beacon (world positions).
+		"beacons": _beacons(),
 		"lock": lk,
 		"closure": closure,
 		"has_lock": not lk.is_empty(),
@@ -3328,7 +3387,9 @@ func radar_snapshot() -> Dictionary:
 		"pic": radar.pic,
 		"dlz": s348,
 		"emit": radar.emit,
-		"real": radar.real
+		"real": radar.real,
+		# Ours, the F-15I's VTRS: the displays recording (display 0..2 -> true).
+		"vtrs": vtrs
 	}
 
 
@@ -3575,6 +3636,8 @@ func _update(t: float) -> void:
 		var o := own()
 		agr = gun.aim_point(o.pos, o.vel, shot_line(o), true)
 	radar.set_agr(agr)
+	if not radar.real.get("apg70", {}).is_empty():
+		_feed_channels()
 	radar.update(now)
 	rwr.damaged = _flag(14)
 	var refreshed: bool = now >= rwr._next_refresh
@@ -3606,10 +3669,12 @@ func _update(t: float) -> void:
 		var st: Dictionary = stores.station(stores.cur)
 		seeker.update(now, own(), _units(), int(st.get("w", {}).get("type", 0)), _station_has_rounds())
 		_log_seeker()
-	# The AA gun LCOS (mode 3): the lock's range, else 450 m; out of mode 3 its rate filters restart.
+	# The AA gun LCOS (mode 3): the lock's range, else (ours, the F-15I's FLOOD) the flood beam's, else 450 m; out of
+	# mode 3 its rate filters restart.
 	if hud_mode == 3 and host.flight != null:
 		var lk: Dictionary = radar.locked()
-		lcos.step(now, host.flight_state(), lk.dist if not lk.is_empty() else null)
+		var flood := float(radar.real.get("apg70", {}).get("flood_m", -1.0))
+		lcos.step(now, host.flight_state(), lk.dist if not lk.is_empty() else (flood if flood >= 0.0 else null))
 	else:
 		lcos.reset()
 	_update_cockpit_dlz()

@@ -2,7 +2,8 @@
 # Scramble air start at Hatzerim with a pair (Fly.prepare_free) and the display frame on:
 # - the APG-70I's row (radar.rs F15I: 56 NM search) under the shared real FCR's controls, from the sim's override;
 # - the A/A radar format (shared/cockpit/f15/aa_rdr.gd, TO fig. 1-28) on the left MPD: the F-15's mode names, PB6 steps
-#   RWS → TWS → VS, PB8 VS in and out, PB2 the bars; the wingman drawn, and the AIFF's reply;
+#   PB6 the PRF, PB8 VS in and out, PB2 the bars, fig. 1-28's APG-70 legends each at work (PRF, RGH, BCN, FS,
+#   GMTR, VI, CHAN, E-1, SNIFF and FLOOD with the HUD's window 14, RCD); the wingman drawn, and the AIFF's reply;
 # - the A/G radar format (ag_rdr.gd) on the left MPD: RBM with its picture, PB7 the patch (HRM);
 # - the EW set from the definition's ews (the AIFF): the JTIDS knob turns the data link on, the TSD (tsd.gd) on the
 #   MPCD and on a monochrome MPD draws the wingman's track, PB20 steps its range.
@@ -60,6 +61,66 @@ func run() -> void:
 	s.mpd_frame = false
 
 
+## The APG-70's legends of fig. 1-28, each at work (radar.rs Apg70; docs/f15i.md §4.3).
+func _apg70(f) -> void:
+	var ap := func() -> Dictionary: return w.radar.real.get("apg70", {})
+	var hud: GDScript = load("res://shared/cockpit/hud.gd")  # loaded here: its script needs the autoloads
+	var sh: Dictionary = (await _drawn(0)).get("aa", {})
+	var legends: Array = sh.get("legends", [])
+	for want in [
+		"CHAN A1", "E-1", "E-2", "E-3", "SNIFF", "FLOOD", "RCD", "EL", "FS", "GMTR", "MED", "VI", "RGH", "VS", "BCN"
+	]:
+		check(legends.has(want), "fig. 1-28's %s drawn (%s)" % [want, legends])
+	check(not legends.has("AZ") and not legends.has("ENTER"), "no AZ, no ENTER")
+	f.press(_osb(6))
+	await frames(1)
+	sh = (await _drawn(0)).get("aa", {})
+	check(String(ap.call().prf) == "MED" and String(sh.mode) == "RWS-M", "PB6: the PRF HI -> MED (%s)" % sh.mode)
+	f.press(_osb(6))
+	f.press(_osb(6))
+	check(String(ap.call().prf) == "HI", "PB6 twice more: INTLV, HI")
+	f.press(_osb(7))
+	check(bool(ap.call().rgh), "PB7: RGH")
+	f.press(_osb(7))
+	f.press(_osb(8))
+	await frames(1)
+	sh = (await _drawn(0)).get("aa", {})
+	check(bool(w.radar.real.vsr) and String(sh.mode) == "RWS-H", "PB8: VS boxed beside RWS-H (%s)" % sh.mode)
+	f.press(_osb(8))
+	check(not bool(w.radar.real.vsr), "PB8 again: RWS")
+	var fs := int(w.radar.real.cntl[6])
+	f.press(_osb(3))
+	check(int(w.radar.real.cntl[6]) == fs + 1, "PB3: the frame store FS 1 -> 2")
+	f.press(_osb(4))
+	check(String(ap.call().gmtr) == "HI", "PB4: GMTR MED -> HI")
+	f.press(_osb(5))
+	check(bool(ap.call().vi), "PB5: VI")
+	f.press(_osb(5))
+	f.press(_osb(20))
+	check(String(ap.call().chan) == "A2", "PB20: the channel A1 -> A2 (%s)" % ap.call().chan)
+	f.press(_osb(18))
+	check(int(ap.call().ep) == 1, "PB18: E-1")
+	f.press(_osb(18))
+	f.press(_osb(15))
+	await fly(tv, 0.3)
+	check(bool(ap.call().sniff) and not w.radar.emit, "PB15: SNIFF, not radiating")
+	check(hud._apg70_cue(c.radar) == "SNIFF", "the HUD's window 14: SNIFF")
+	f.press(_osb(15))
+	f.press(_osb(13))
+	await fly(tv, 0.3)
+	check(bool(ap.call().flood) and hud._apg70_cue(c.radar) == "FLOOD", "PB13: FLOOD, the HUD's window 14")
+	f.press(_osb(9))
+	check(bool(ap.call().bcn) and not bool(ap.call().flood), "PB9: BCN, FLOOD off")
+	f.press(_osb(9))
+	f.press(_osb(12))
+	await frames(1)
+	sh = (await _drawn(0)).get("aa", {})
+	check(w.vtrs.has(0) and not sh.legends.has("RCD"), "PB12: the left MPD records, its clock time for RCD")
+	f.press(_osb(12))
+	check(not w.vtrs.has(0), "PB12 again: recording stops")
+	await fly(tv, 0.5)
+
+
 ## Display `u`'s frame redrawn; its last shown dictionary.
 func _drawn(u: int) -> Dictionary:
 	c.mfds[u].queue_redraw()
@@ -79,20 +140,7 @@ func _aa() -> void:
 	f.press(_osb(2))  # PB2: the bars
 	await frames(1)
 	check(int(w.radar.real.bars) != bars, "PB2 steps the bars (%d -> %d)" % [bars, w.radar.real.bars])
-	f.press(_osb(6))
-	await frames(1)
-	check(int(w.radar.mode) == w.radar.TWS, "PB6: RWS -> TWS")
-	f.press(_osb(6))
-	await frames(1)
-	sh = (await _drawn(0)).get("aa", {})
-	check(bool(w.radar.real.vsr) and String(sh.get("mode", "")) == "VS", "PB6 again: VS (%s)" % sh)
-	f.press(_osb(8))
-	await frames(1)
-	check(not bool(w.radar.real.vsr) and int(w.radar.mode) == w.radar.LRS, "PB8: VS out, back to RWS")
-	f.press(_osb(8))
-	await frames(1)
-	check(bool(w.radar.real.vsr) and int(w.radar.mode) == w.radar.LRS, "PB8 from RWS: VS")
-	f.press(_osb(8))
+	await _apg70(f)
 	# The wingman 6 km ahead (behind it again each 3 s: it turns back to rejoin) until RWS lists it: drawn as a hit, and
 	# an AIFF SCAN's friendly reply drawn on the format.
 	for k in 6:

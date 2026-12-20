@@ -440,6 +440,34 @@ impl IafRadar {
         self.with(|r, _| r.toggle_ovrd());
     }
 
+    /// Ours, the F-15I's APG-70: a press on one of its A/A radar format's legends (`Radar::apg70_press`: prf, rgh,
+    /// bcn, e1, e2, e3, chan, gmtr, flood, vi).
+    #[func]
+    fn apg70_press(&mut self, what: GString) {
+        self.with(|r, _| r.apg70_press(&what.to_string()));
+    }
+
+    /// Ours, the F-15I's APG-70: the own flight's channel (0 A1, its slot's as briefed).
+    #[func]
+    fn set_channel(&mut self, chan: i64) {
+        self.with(|r, _| r.set_channel(chan.clamp(0, 255) as u8));
+    }
+
+    /// Ours, the F-15I's APG-70: the own flight's other radars, [[world position, channel], …].
+    #[func]
+    fn set_interferers(&mut self, list: VarArray) {
+        let list = list
+            .iter_shared()
+            .filter_map(|v| {
+                let a = v.try_to::<VarArray>().ok()?;
+                let p = a.get(0)?.try_to::<Vector3>().ok()?;
+                let c = a.get(1)?.try_to::<i64>().ok()?;
+                Some((vec3(p), c.clamp(0, 255) as u8))
+            })
+            .collect();
+        self.with(|r, _| r.set_interferers(list));
+    }
+
     /// Ours, the real FCR's A-G: a press on the GM format's OSB 7 FZ, 8 SP, 9 CZ or 10 STP / TGT.
     #[func]
     fn ag_press(&mut self, osb: i64, now: f64) {
@@ -524,6 +552,24 @@ impl IafRadar {
                 "sam" => &x.sam.iter().map(|k| k.to_variant()).collect::<VarArray>(),
                 "acm" => x.acm as i64,
                 "ovrd" => x.ovrd,
+                "apg70" => &x.apg70.as_ref().map_or_else(VarDictionary::new, |a| {
+                    use iaf_avionics::radar::{GMTR, PRF};
+                    let search = r.radiating() && matches!(r.mode(), Mode::Lrs | Mode::Tws);
+                    vdict! {
+                        "prf" => PRF[a.prf].0,
+                        "rgh" => a.prf == 3,
+                        "prf_name" => PRF[a.last_prf].0,
+                        // FLOOD and BCN as working: on, radiating, in an A-A search mode.
+                        "bcn" => a.bcn && search,
+                        "ep" => a.ep as i64,
+                        "chan" => a.channel(),
+                        "gmtr" => GMTR[a.gmtr].0,
+                        "flood" => a.flood && search,
+                        "flood_m" => a.flood_m.unwrap_or(-1.0),
+                        "vi" => a.vi,
+                        "sniff" => r.sniffing(),
+                    }
+                }),
                 "volume" => v.map_or(Vector4::ZERO, |v| {
                     Vector4::new((v.az - v.half) as f32, (v.az + v.half) as f32, v.lo as f32, v.hi as f32)
                 }),

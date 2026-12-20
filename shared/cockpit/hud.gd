@@ -819,6 +819,9 @@ func real_hud() -> Dictionary:
 		"target": target,
 		# Ours, the real FCR's AGR slant range (m; docs/radar.md §9.7), null without one.
 		"agr_m": _agr_m(rd),
+		# Ours, the F-15I's APG-70 (docs/f15i.md §4.3): window 14's SNIFF / FLOOD, window 7's target Mach in VI.
+		"radar_cue": _apg70_cue(rd),
+		"vi_speed_ms": _vi_speed(rd),
 		"dlz": rd.get("dlz", []) if not target.is_empty() else [],
 		# Ours, the MAW's warnings (ews.gd; the F-35I's DAS in its helmet): [{bearing, label}].
 		"maw": cockpit.ews.get("maw", []),
@@ -1730,6 +1733,20 @@ func _draw_target_box(s: float, w: float) -> void:
 			col,
 			w
 		)
+
+
+## The F-15I's APG-70 cue for HUD window 14: SNIFF, FLOOD or "".
+static func _apg70_cue(rd: Dictionary) -> String:
+	var a: Dictionary = rd.get("real", {}).get("apg70", {})
+	return "SNIFF" if a.get("sniff", false) else ("FLOOD" if a.get("flood", false) else "")
+
+
+## The F-15I's VI mode with a lock: the target's speed (m/s), null otherwise.
+static func _vi_speed(rd: Dictionary):
+	var lk: Dictionary = rd.get("lock", {})
+	if not rd.get("real", {}).get("apg70", {}).get("vi", false) or lk.is_empty():
+		return null
+	return float(lk.get("speed", 0.0)) / MS_TO_KT
 
 
 ## The real FCR's AGR slant range (m), null without one (radar.rs ground_controls).
