@@ -413,6 +413,14 @@ Open (no source found): LO TF's meaning; the dash-34's FLIR and TFR format layou
 `crates/iaf-avionics/src/nav_pod.rs` (the warm-up, the command, the fly-ups, TF FAIL, the stick law),
 `modern-iaf/tests/test_sim_nav_pod.gd` (both jets in flight).
 
+**The Ra'am's LANTIRN** (built in on the right intake: its sim override's `nav_pod`; [../../docs/f15i.md](../../docs/f15i.md)
+§4.4) runs the same logic under the F-15E's switches: the SENSOR panel's NAV FLIR (OFF / STBY / ON: the pod's power and
+the FLIR's STBY / OPER) and TF RDR (OFF / STBY / ON: the TFR radiates and works only at ON, in place of the RF switch),
+and the CAS panel's TF COUPLE (automatic TF, in place of ADV MODE: its key, Shift + F8, throws it). Its TF format
+(`shared/cockpit/f15/tf.gd`) shows the TFR format's content; the F-15E HUD draws the same TF cues. The SENSOR panel's
+NAV FLIR GAIN knob sets the FLIR's gain over its turn (the format's six steps); the polarity stays WHOT (the F-15E
+picks it on the UFC: open until the Ra'am's UFC pages). **Test:** `modern-iaf/tests/test_f15i_pods.gd`.
+
 ## 8. The air-to-air missiles
 
 The employment flow is the same on the Sufa, the Barak and the Adir (avionics-plan.md §6 slice 8, built 18 Nov 2026):
@@ -550,10 +558,10 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
 | no. | label | place (Loadout screen) | engine pylon | stores |
 |---|---|---|---|---|
 | 1 / 9 | 2A/B, 8A/B | Rails | A / I | two Python 5, or two AIM-120, on the wing pylon's two rails |
-| 2 / 8 | 2, 8 | Wing | B / H | 610 US gal tank, GBU-31, GBU-31(V)3, SPICE 1000, four GBU-39 on a BRU-61/A |
+| 2 / 8 | 2, 8 | Wing | B / H | 610 US gal tank, GBU-31, GBU-31(V)3, SPICE 1000, four GBU-39 on a BRU-61/A, GBU-28 |
 | 3 / 7 | LCT-1, RCT-1 | CFT rear | C / G | GBU-31, GBU-31(V)3, AIM-120 (the 4C / 6C launcher) |
 | 4 / 6 | LCT-3, RCT-3 | CFT front | D / F | GBU-31, GBU-31(V)3, AIM-120 (3C / 7C), four GBU-39 |
-| 5 | 5 | Centreline | E | 610 US gal tank, GBU-31, GBU-31(V)3, four GBU-39 |
+| 5 | 5 | Centreline | E | 610 US gal tank, GBU-31, GBU-31(V)3, four GBU-39, GBU-28 |
 
 - **The CFTs' tandem pair.** Each CFT's front and rear stations hold one store each, in tandem: the 2024 photos show
   two 2,000 lb JDAMs there, front and rear. The CFT's centre station and its outboard row have no station of their
@@ -578,7 +586,11 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
   FLARE at the foot. A store's push button selects its station. WPN 1 / WPN 2 are offered only with a video weapon,
   which the Ra'am does not carry.
 - **Not offered:** the AIM-9L and AIM-7 (both on IAF photos of 2024, not started: the sim has no record of them),
-  the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source). The GBU-28 comes with the targeting pod's work.
+  the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source).
+- **The GBU-28** (`gbu-28`, the laser-guided penetrator; the sim flies `modern_weapons.gd`'s record 1010) on the wing
+  pylons and the centreline: the IAF equips its F-15I squadron with it; at 2,130 kg it is too heavy for the CFT racks,
+  rated 2,000 lb (stations inferred, as the original game's Ra'am). The built-in targeting pod designates for it
+  ([../../docs/f15i.md](../../docs/f15i.md) §4.4).
 - **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `every_campaign_load_hangs_and_flies`,
   `heaviest_loadouts_stay_under_the_maximum`; `crates/iaf-avionics/src/stores.rs`
   `real_pulses_follow_the_jets_sequence`; `modern-iaf/tests/test_sim_raam_stores.gd` (the load in flight, the tank's fuel,

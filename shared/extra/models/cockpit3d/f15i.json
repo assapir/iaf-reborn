@@ -1015,6 +1015,23 @@
     "offset": 40.0
    }
   ],
+  "TF_COUPLE": [
+   {
+    "prop": "f15i/cas/tf_couple",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
   "TO_TRIM": [
    {
     "prop": "f15i/cas/to-trim",
@@ -1075,7 +1092,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1130,6 +1147,23 @@
     "offset": 90.0
    }
   ],
+  "NAV_FLIR_GAIN": [
+   {
+    "prop": "f15i/sensor/nav_flir_gain",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
   "NAV_FLIR": [
    {
     "prop": "f15i/sensor/nav_flir",
@@ -1143,7 +1177,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1162,6 +1196,23 @@
     ],
     "factor": -34.0,
     "offset": 68.0
+   }
+  ],
+  "TEWS_VOL": [
+   {
+    "prop": "f15i/comm/tews",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
    }
   ],
   "OXY_SUPPLY": [
@@ -1793,6 +1844,15 @@
    "wrap": true,
    "modelled": 1.0
   },
+  "TF_COUPLE": {
+   "prop": "f15i/cas/tf_couple",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
   "TO_TRIM": {
    "prop": "f15i/cas/to-trim",
    "mode": "push",
@@ -1822,7 +1882,7 @@
    "prop": "f15i/sensor/tf_radar",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
@@ -1854,11 +1914,20 @@
    "wrap": true,
    "modelled": 0.0
   },
+  "NAV_FLIR_GAIN": {
+   "prop": "f15i/sensor/nav_flir_gain",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
   "NAV_FLIR": {
    "prop": "f15i/sensor/nav_flir",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
@@ -1871,6 +1940,15 @@
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
+  },
+  "TEWS_VOL": {
+   "prop": "f15i/comm/tews",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
   },
   "OXY_SUPPLY": {
    "prop": "f15i/oxy/supply",

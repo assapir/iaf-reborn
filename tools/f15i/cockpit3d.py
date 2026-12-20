@@ -858,8 +858,16 @@ def _wired(node, m, mats):
         # rest about 34 deg apart): it moves; the sim's data link is not on this jet
         rot(node, m @ Matrix.Rotation(math.radians(-33.0), 4, "Z"), mats, "f15i/sensor/jtids", ("",) * 5, deg=34.0,
             modelled=0.0, r=0.0075, ribs=8)
-    elif node in ("TF_RADAR", "NAV_FLIR", "RDR_ALT"):
+    elif node in ("TF_RADAR", "NAV_FLIR"):  # OFF, STBY, ON (Fig 1-44): the navigation pod's (nav_pod.gd)
+        t(node, m, mats, f"f15i/sensor/{node.lower()}", hi=2.0, modelled=0.0, length=0.010)
+    elif node == "RDR_ALT":
         t(node, m, mats, f"f15i/sensor/{node.lower()}", modelled=0.0, length=0.010)
+    elif node == "TF_COUPLE":  # the CAS panel's: terrain following coupled (nav_pod.gd TF_COUPLE)
+        t(node, m, mats, "f15i/cas/tf_couple", modelled=0.0, length=0.011)
+    elif node == "TEWS_VOL":  # the intercom panel's TEWS volume: the threat warning's tones (system threat_vol)
+        rot(node, m, mats, "f15i/comm/tews", (), slide=True, r=0.0075, h=0.009, ribs=8)
+    elif node == "NAV_FLIR_GAIN":  # the navigation FLIR's gain (nav_pod.gd GAINS, cockpit3d_controls.gd nav_flir_gain)
+        rot(node, m, mats, "f15i/sensor/nav_flir_gain", (), slide=True, r=0.0075, h=0.009, ribs=8)
     elif node.startswith("FUEL_"):
         t(node, m, mats, f"f15i/fuel/{node.lower()[5:]}", modelled=1.0, length=0.011)
     elif node == "FLAP":  # the flaps' key's (command 12; cockpit3d_controls.gd alt_flaps)

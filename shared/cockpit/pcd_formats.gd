@@ -714,6 +714,30 @@ func _diamond(p: Vector2, col: Color) -> void:
 	)
 
 
+## The TFR's E-scope's span: the terrain ahead (m) across 104 px, ±600 m about the jet's altitude up and down (ours).
+const ESCOPE_M := Vector2(6000.0, 600.0)
+
+
+## The navigation pod's TFR E-scope (the F-16's TFR format, f16_mfd.gd; the F-15I's TF format, f15/tf.gd), MFD px:
+## the jet on the left at the middle height, the terrain ahead (`n` the pod's state, nav_pod.gd: its profile), the set
+## clearance under the jet in `scale`.
+func tf_escope(n: Dictionary, col: Color, scale: Color) -> void:
+	var x0 := 14.0
+	var y0 := 66.0
+	var px := Vector2(104.0 / ESCOPE_M.x, 30.0 / ESCOPE_M.y)
+	var prof: Array = n.get("profile", [])
+	var pts := PackedVector2Array()
+	for k in prof.size():
+		if prof[k] != null:
+			var d := (k + 1) * float(ClassDB.class_call_static("IafNavPod", "profile_step"))
+			pts.append(Vector2(x0 + d * px.x, clampf(y0 - float(prof[k]) * px.y, 36.0, 100.0)))
+	if pts.size() > 1:
+		poly(pts, col, LINE)
+	var scp_y := y0 + float(n.get("scp_ft", 1000.0)) * 0.3048 * px.y
+	line(Vector2(x0, scp_y), Vector2(118, scp_y), scale, THIN)
+	poly(PackedVector2Array([Vector2(x0 - 4, y0 - 3), Vector2(x0 + 4, y0), Vector2(x0 - 4, y0 + 3)]), col, LINE, true)
+
+
 # --- SMS ---------------------------------------------------------------------------------------------------------
 
 ## The real stations (1..11, docs/f35i.md §3.1) of the game's A..I, and where they sit on the planform (x from the

@@ -1,0 +1,42 @@
+{
+  "id": "gbu-28",
+  "number": 53,
+  "name": "GBU-28",
+  "kind": "laser_bomb",
+  "needs": ["laser"],
+  "generation": 3,
+  "model": "weapons/sufa/gbu28_m.gltf",
+  "kg": 2130,
+  "power": 14300,
+  "blast_m": 87,
+  "drag": 9.5,
+  "motion": {},
+  "sim": 1010,
+  "length_m": 5.82,
+  "diameter_m": 0.368,
+  "sources": {
+    "kg": "gbu28kopp",
+    "power": "gbu28fas, inferred",
+    "blast_m": "inferred",
+    "drag": "inferred",
+    "length_m": "gbu28wp",
+    "diameter_m": "gbu28fas"
+  },
+  "notes": {
+    "number": "ours",
+    "kind": "a laser-guided bomb (the Paveway III's kit on the BLU-113): the shared laser path (docs/weapons.md §9.8), guided onto the targeting pod's laser spot when the laser fires",
+    "needs": "a laser designator: the Ra'am's built-in targeting pod gives it (its aircraft definition's flir; modern-iaf/docs/weapons.md §7.1)",
+    "sim": "the sim flies modern_weapons.gd's record 1010, built on the MK-84 with the BLU-113's fill and penetration (docs/real-weapons.md §1.6), in its place (loadout::sim_load)",
+    "power": "the BLU-113's 630 lb (286 kg) of explosive at 50 points a kilogram (our damage scale), as iaf_ai::damage's GBU-28",
+    "blast_m": "the MK-84's 100 m x the cube root of 286 / 429, rounded (as the BLU-109's)",
+    "drag": "the GBU-10's 14.9 scaled by the frontal area, (0.368 / 0.460)^2 (inferred)",
+    "model": "our GBU-28 (shared/extra/models/stores/gbu28.glb)",
+    "generation": "ours: the weapons.ibx section key (generation · 1000 + type) is one per weapon of a kind",
+    "carried": "the F-15I only (docs/real-weapons.md §1.7: Globes 2005 and 2010, FPRI 2026)"
+  },
+  "footnotes": {
+    "gbu28kopp": "C. Kopp, \"Raytheon / Texas Instruments GBU-28 Bunker Buster\", Air Power Australia APA-TR-2005-0501 (4,700 lb, 2,130 kg; 630 lb of explosive), https://ausairpower.net/GBU-28.html",
+    "gbu28fas": "FAS, \"Guided Bomb Unit-28 (GBU-28) Bunker Buster\", 22 February 1998 (630 lb of explosive, 14.5 in), https://man.fas.org/dod-101/sys/smart/gbu-28.htm",
+    "gbu28wp": "Wikipedia, \"GBU-28\" (5.824 m), https://en.wikipedia.org/wiki/GBU-28"
+  }
+}

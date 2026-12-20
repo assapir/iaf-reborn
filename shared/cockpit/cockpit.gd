@@ -689,8 +689,10 @@ func failure_flags() -> Array:
 
 ## The Real HUD's panel input (real_hud.rs `panel`), {} without the UFC (reborn's HUD as it is).
 func hud_panel_input() -> Dictionary:
-	if ufc == null or pcd != null:  # the F-35I's helmet has no HUD control panel
+	if pcd != null:  # the F-35I's helmet has no HUD control panel
 		return {}
+	if ufc == null:  # ours: a jet without the F-16's panel still gets its navigation pod's cues (the Ra'am's)
+		return {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
 	var ded := PackedStringArray()
 	if int(hud_panel.ded) == 0:
 		ded = ded_lines()

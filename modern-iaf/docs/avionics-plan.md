@@ -29,7 +29,9 @@ cockpit; its display frame (MPDs and MPCD: menus, programming, take command; `cr
 [../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and waits on the look's approval, its displays lit and blank meanwhile. Its radar (the APG-70I's row `F15I`
 on the real FCR's controls, R1–R13 under the F-15's names), A/A and A/G radar formats, TSD, data link (the JTIDS knob)
 and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and wait on the same approval; its stations
-and stores are built ([weapons.md](weapons.md) §10). Its Real HUD
+and stores are built ([weapons.md](weapons.md) §10). Its EW suite (E1 the TEWS format, E2 the MAW, E3 the jammer, E4 the
+CMDS on its keys) and pods (R14's TF from the built-in LANTIRN with the TF format and the HUD's TF cues, S11's TGT IR
+format, the GBU-28) are built (§4.4 there). Its Real HUD
 (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 

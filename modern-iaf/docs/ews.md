@@ -23,13 +23,18 @@ itself, is a friend; a unit the AWACS's track names hostile or whose radar the t
 unknown). The CMDS runs as the F-16s' (STBY at the start, its keys of §1); the jet has no CMDS panel.
 
 The F-15I Ra'am runs the set from its definition's `ews` too (`modern-iaf/data/planes/f15i.json` `"ews": {"aiff":
-true}`; `player_weapons.gd` makes the set for any Modern IAF jet whose definition has an `ews`): the AIFF on its keys
-of §1, its replies on the A/A radar format, and the data link on the JTIDS knob, on at any position but OFF (inferred),
-its tracks on the TSD ([../../docs/f15i.md](../../docs/f15i.md) §4.3). With the set its RWR takes the modern F-16s'
-rules: every aspect, radars only (an infrared missile's launch is silent; the Ra'am has no MAW), the new-threat tone
-played by the threat display; the threat display and the CMDS run on their keys (inferred for the Elisra suite, whose
-behaviour is open: [../../docs/f15i.md](../../docs/f15i.md) §5). The Ra'am's threat display format and CMDS panel are not
-built yet.
+true, "maw": true}`; `player_weapons.gd` makes the set for any Modern IAF jet whose definition has an `ews`): the AIFF
+on its keys of §1, its replies on the A/A radar format, and the data link on the JTIDS knob, on at any position but OFF
+(inferred), its tracks on the TSD ([../../docs/f15i.md](../../docs/f15i.md) §4.3). With the set its RWR takes the
+modern F-16s' rules: every aspect, radars only, the new-threat tone played by the threat display. Its MAW (the Elisra
+suite's, a PAWS inferred: [research/missile-warning.md](research/missile-warning.md) §6) warns of every missile at the
+jet as §3, so an infrared launch, silent on the RWR, is warned of. The threat display and the MAW's warnings are on the
+TEWS format, with the CMDS's mode, program and counts at its foot; PB20 PRI / OPEN, PB18 UNKNOWN. The CMDS runs as the
+F-16s' on its keys of §1 (STBY at the start): the F-15E's dispenser and TEWS control panels are the rear cockpit's, so
+the front seat has the throttle's CMD switch (the CMS keys) and the intercom panel's TEWS knob (the THREAT knob's
+tones). The
+jammer is the suite's (the definition's `jammer`, on J). Its sources and layout: [../../docs/f15i.md](../../docs/f15i.md)
+§4.4, §5.
 
 ## 1. Keys and controls
 

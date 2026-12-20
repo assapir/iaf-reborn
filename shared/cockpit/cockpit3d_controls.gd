@@ -515,6 +515,12 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 				var ap: Dictionary = memo.ap
 				if ap.has("pitch"):
 					return float(ap[name.trim_prefix("ap_")])
+		"nav_flir":  # the F-15I's NAV FLIR, OFF / STBY / ON: OFF without the pod's power (start.rs l_hdpt), else as the
+			# pod's FLIR is (nav_pod.gd flir_stby)
+			if tv.flight != null:
+				if not tv.flight.start_on("l_hdpt"):
+					return 0.0
+				return 1.0 if tv.weapons.nav == null or tv.weapons.nav.flir_stby else 2.0
 		"main_power", "starter", "rdr_alt":  # the flight model's (start.rs Start::position)
 			return float(tv.flight.start_position(name)) if tv.flight != null else NAN
 		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
@@ -602,6 +608,13 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 	if name == "mpd":  # the F-15I's display power rockers, one system (MFD, command 219's p2 2): on with any ON
 		if is_nan(was) or (v > 0.5) != (was > 0.5):
 			cmd.call([219, 1 if gens_on("mpd") > 0 else -1, 2])
+		return
+	if name == "nav_flir":  # OFF cuts the pod's power (command 219, p2 6), STBY and ON power it and set the FLIR
+		if is_nan(was) or (v > 0.5) != (was > 0.5):
+			cmd.call([219, 1 if v > 0.5 else -1, 6])
+		var tv0: Object = cmd.get_object() if cmd.is_valid() else null
+		if tv0 != null and tv0.get("weapons") != null and tv0.weapons.nav != null:
+			tv0.weapons.nav.flir_stby = v < 1.5
 		return
 	if name in F35_START:  # a command as the switch moves into or out of its on position: p1 1 on, -1 off
 		var at: float = F35_START[name][1]
@@ -713,6 +726,9 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"dl", "jtids":
 			if tv.weapons.ews != null:
 				tv.weapons.ews.link_power(on)
+		"nav_flir_gain":  # the F-15I's NAV FLIR GAIN knob (the knob keeps its own turn): the FLIR's gain step over it
+			if tv.weapons.nav != null:
+				tv.weapons.nav.gain_i = roundi(v * (tv.weapons.nav.GAINS.size() - 1))
 		"threat_vol":
 			if tv.weapons.ews != null:
 				tv.weapons.rwr.threat_volume = v

@@ -3,7 +3,8 @@
 # FLIR's power, warm-up and STBY / OPER; its picture on the HUD (shared/cockpit/hud_flir.gdshader) with the FLIR
 # format's polarity, gain and level, snap-look (the cursor with the HUD the SOI) and look-into-turn; the TFR's settings,
 # ADV MODE, MANUAL TF FLYUP, the paddle, the fly-ups and the pitch it flies. The logic is iaf_avionics::nav_pod through
-# IafNavPod.
+# IafNavPod. Modern IAF's F-15I Ra'am carries the AN/AAQ-13 built in on its right intake (its aircraft definition's
+# `nav_pod`), worked by its own switches (TF_RDR, TF_COUPLE, cockpit3d_controls.gd "nav_flir").
 extends RefCounted
 
 ## The 3D cockpit's ADV MODE button and the MISC panel's RF switch (FlightGear's properties: 0 NORM, 1 QUIET, 2
@@ -11,6 +12,11 @@ extends RefCounted
 const ADV := "f16/fcs/adv-mode-sel"
 const RF := "f16/avionics/rf/rf-switch"
 const RF_MODELLED := 1.0
+## Ours, Modern IAF's F-15I Ra'am (docs/f15i.md §4.3): the SENSOR panel's TF RDR switch (0 OFF, 1 STBY, 2 ON; TO
+## 1F-15E-1 fig. 1-44) in place of the RF switch, the TFR radiating only at ON; the CAS panel's TF COUPLE (TO p.
+## 1-28A: it couples the terrain following to the flight controls) in place of ADV MODE.
+const TF_RDR := "f15i/sensor/tf_radar"
+const TF_COUPLE := "f15i/cas/tf_couple"
 ## The FLIR format's gain steps and level step (ours).
 const GAINS := [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
 const LEVEL_STEP := 0.1
@@ -25,6 +31,9 @@ const HUD_FLIR := "res://shared/cockpit/hud_flir.gdshader"
 var weapons: Node  # player_weapons.gd
 ## 0 none, 1 the Pathfinder (the FLIR), 2 the LANTIRN (the FLIR and the TFR).
 var kind := 0
+## The pod is built into the jet (the aircraft definition's `nav_pod`: the Ra'am's, on the right intake), with the
+## Ra'am's switches.
+var built_in := false
 ## When the pod got its power (NAN none; a jet powered in the air, or from the start, has it warm).
 var power_at := NAN
 var flir_stby := true
@@ -50,9 +59,12 @@ var _fly_up := ""
 var _profile := []  # the terrain ahead against the jet's altitude (m), for the TFR format's E-scope
 
 
-func _init(w: Node, names: Array) -> void:
+func _init(w: Node, names: Array, def := "") -> void:
 	weapons = w
 	kind = 2 if "NVP" in names else (1 if "PATH" in names else 0)
+	if def == "lantirn":
+		kind = 2
+		built_in = true
 
 
 func tfr() -> bool:
@@ -72,11 +84,13 @@ func _switches() -> Variant:
 
 func adv_on() -> bool:
 	var s = _switches()
-	return float(s.get(ADV, 0.0)) > 0.5 if s != null else adv
+	return float(s.get(TF_COUPLE if built_in else ADV, 0.0)) > 0.5 if s != null else adv
 
 
 func rf_pos() -> int:
 	var s = _switches()
+	if s != null and built_in:
+		return 0 if float(s.get(TF_RDR, 0.0)) > 1.5 else 2  # ON: NORM; OFF and STBY: SILENT
 	return int(round(float(s.get(RF, RF_MODELLED)))) if s != null else rf
 
 
@@ -84,7 +98,7 @@ func rf_pos() -> int:
 func adv_key() -> void:
 	var s = _switches()
 	if s != null:
-		s[ADV] = 0.0 if adv_on() else 1.0
+		s[TF_COUPLE if built_in else ADV] = 0.0 if adv_on() else 1.0
 	else:
 		adv = not adv
 
@@ -242,6 +256,9 @@ func state() -> Dictionary:
 		"hud_tf": hud_tf(),
 		"shifted": shifted()
 	}
+	if built_in:
+		var sw = _switches()
+		s.tf_rdr = roundi(float(sw.get(TF_RDR, 0.0))) if sw != null else (2 if rf == 0 else 0)  # 0 OFF, 1 STBY, 2 ON
 	if tfr():
 		s.merge(settings())
 		s.merge(out)

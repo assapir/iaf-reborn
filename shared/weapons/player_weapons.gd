@@ -396,11 +396,14 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	)
 	modern_f35 = Settings.modern_mfds() and pit != null and pit.pcd != null
 	laser_arm = not modern_f16  # its LASER ARM starts OFF
-	if modern_f16:
+	# Ours, Modern IAF: the navigation pod on the modern F-16s' 5L, or built into the jet (its definition's `nav_pod`,
+	# the Ra'am's AN/AAQ-13; nav_pod.gd).
+	var nav_def := str(Settings.airframe(jet_type).get("nav_pod", "")) if Settings.modern_mfds() else ""
+	if modern_f16 or nav_def != "":
 		var names := []
 		for i in Stores.PYLONS:
 			names.append(stores.name_of(i))
-		nav = preload("res://shared/weapons/nav_pod.gd").new(self, names)
+		nav = preload("res://shared/weapons/nav_pod.gd").new(self, names, nav_def)
 		if nav.kind == 0:
 			nav = null
 	# Ours, Modern IAF's other jets: their EW set from their definition's "ews" (the F-35I's TWD, MAW, data link and
@@ -3584,8 +3587,11 @@ func _update(t: float) -> void:
 	_last_t = t
 	if modern_f16:
 		_modern_update()
-	elif ews != null:
-		ews.update()  # ours, Modern IAF's F-35I: its EW set alone (ews.gd)
+	else:
+		if ews != null:
+			ews.update()  # ours, Modern IAF's other jets: their EW set alone (ews.gd)
+		if nav != null:
+			nav.update()  # ours, the Ra'am's built-in navigation pod (nav_pod.gd)
 	_eo_update()
 	_update_full_screen()
 	# FUN_00461680: an A-A radar lock slaves the IR seeker (any lock clears the seeker's own target).

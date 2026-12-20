@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's EW suite and pods (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
+  campagin"; [research/f15i.md](research/f15i.md) §10 phases 4e, 4f):** the MAW (an infrared launch warned of), the
+  jammer on J, the TEWS format with the CMDS's state; the LANTIRN navigation pod built in, worked by NAV FLIR, NAV
+  FLIR GAIN, TF RDR and TF COUPLE (the FLIR's picture on the HUD, terrain following), the TF format and the F-15E
+  HUD's TF cues; the TGT IR format; the GBU-28 on stations 2, 5 and 8 ([../../docs/f15i.md](../../docs/f15i.md) §4.4).
+  The formats' look waits on the frame's approval. Open: the HUD's TF bank limit carets and turn obstacle windows (no
+  data from the pod's logic), the FLIR's polarity (on the Ra'am's UFC: waits on its UFC pages, A198).
 - **The F-15I Ra'am's radar, TSD, data link and AIFF (2026-12-20, the user, 20 Dec: "think how we can add F15I into
   the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4c, 4d):** the APG-70I's row (`radar.rs`
   `F15I`, 56 NM) on the shared real FCR's controls; the A/A radar format after TO 1F-15E-1 fig. 1-28, the A/G radar

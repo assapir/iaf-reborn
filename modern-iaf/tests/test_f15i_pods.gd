@@ -1,0 +1,171 @@
+# The F-15I Ra'am's pods (docs/f15i.md §4.3; modern-iaf/docs/weapons.md §7.4), headless, its Scramble in the air:
+# - the LANTIRN navigation pod built in (its definition's nav_pod, nav_pod.gd): the SENSOR panel's NAV FLIR
+#   (OFF / STBY / ON: the pod's power and its FLIR; the picture on the HUD at ON), TF RDR (OFF and STBY silent, ON
+#   radiating) and TF COUPLE (the ADV MODE key's: automatic TF), the TF format (f15/tf.gd: its state, PB19 the set
+#   clearance), TF FAIL when TF RDR leaves ON under automatic TF;
+# - the TGT IR format on the display frame (f15/tgt_ir.gd): the pod's video under it, its push buttons (zoom);
+# - the EW suite (its definition's ews, jammer): an infrared launch warned by the MAW alone, on the TEWS format
+#   (f15/tews.gd) with the CMDS's state; PB20 PRI / OPEN; the J key's jammer with its burn-through.
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+#     -s ../modern-iaf/tests/test_f15i_pods.gd --log-file <temp>
+extends "res://../tests/godot/base.gd"
+
+
+class FakeMissile:
+	extends RefCounted
+	var p0: Vector3
+	var v: Vector3
+	var t0: float
+
+	func position(now: float) -> Vector3:
+		return p0 + v * (now - t0)
+
+	func velocity(_now: float) -> Vector3:
+		return v
+
+
+func run() -> void:
+	await require_data()
+	var s := settings()
+	s.language = "en"
+	s.mpd_frame = true
+	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+	check(load("res://flight/fly.gd").prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble")
+	s.free_combat = fc
+	change_scene_to_file("res://shared/terrain/terrain_view.tscn")
+	var tv: Node = null
+	while tv == null or tv.get("flight") == null or tv.waiting_for_ground or tv.get("addon") == null:
+		await process_frame
+		tv = current_scene
+	await frames(2)
+	tv.addon.rules = {}  # unscored
+	var w = tv.weapons
+	var c = tv.cockpit
+	var nav = w.nav
+	check(nav != null and nav.kind == 2 and nav.built_in, "the Ra'am's built-in LANTIRN navigation pod")
+	var ctl = tv.cockpit_3d.clickable if tv.get("cockpit_3d") != null else null
+	if nav == null or ctl == null:
+		check(false, "the pod and the 3D cockpit's controls")
+		s.mpd_frame = false
+		return
+	await _nav(tv, nav, ctl)
+	await _tgt_ir(tv, w, c)
+	await _ew(tv, w, c)
+	s.mpd_frame = false
+	tv.queue_free()
+	await frames(3)
+
+
+func _nav(tv: Node, nav, ctl) -> void:
+	var sw: Dictionary = tv.cockpit_3d.switches
+	# NAV FLIR ON: powered, the FLIR operating; warm, its picture on the HUD.
+	ctl._system_put("nav_flir", 2.0, 0.0)
+	nav.power_at = -1.0e6
+	await frames(5)
+	check(tv.flight.start_on("l_hdpt") and not nav.flir_stby, "NAV FLIR ON: the pod powered, its FLIR operating")
+	check(ctl._system_state(tv, "nav_flir", 0.0) == 2.0, "the switch shows ON")
+	check(nav.flir_state() == 3, "warm: the FLIR operating (%d)" % nav.flir_state())
+	check(not tv.cockpit.nav.is_empty(), "the cockpit has the pod's state")
+	check(nav.picture_on() and nav._picture != null and nav._picture.visible, "the FLIR's picture on the HUD")
+	# STBY: the FLIR at standby; OFF: no power.
+	ctl._system_put("nav_flir", 1.0, 2.0)
+	await frames(3)
+	check(nav.flir_stby and nav.flir_state() == 2, "NAV FLIR STBY: the FLIR at standby")
+	ctl._system_put("nav_flir", 0.0, 1.0)
+	await frames(5)
+	check(not tv.flight.start_on("l_hdpt") and nav.flir_state() == 0, "NAV FLIR OFF: no power")
+	check(ctl._system_state(tv, "nav_flir", 1.0) == 0.0, "the switch shows OFF")
+	ctl._system_put("nav_flir", 1.0, 0.0)
+	var t0: float = tv._sim_time
+	while not tv.cockpit.up("l_hdpt") and tv._sim_time - t0 < 60.0:
+		await fly(tv, 1.0)  # the pod's power after its warm-up (start.rs warmup_s)
+	nav.power_at = -1.0e6
+	# TF RDR at OFF: the TFR silent; ON: it works; TF COUPLE (the ADV MODE key's): automatic TF.
+	sw[nav.TF_RDR] = 0.0
+	await frames(3)
+	check(nav.rf_pos() == 2 and not nav.out.get("operating", true), "TF RDR OFF: silent (%s)" % [nav.out])
+	sw[nav.TF_RDR] = 2.0
+	tv._command([242, 0, 0])
+	await frames(5)
+	check(nav.adv_on() and float(sw.get(nav.TF_COUPLE, 0.0)) == 1.0, "the ADV MODE key sets TF COUPLE")
+	check(nav.out.get("operating", false) and nav.out.get("active", false), "TF RDR ON, coupled: active TF")
+	# The TF format on the left MPD: the state, PB19 the next set clearance.
+	var m = tv.cockpit.mfds[0]
+	tv.cockpit.mpd.show(0, "TF")
+	m.queue_redraw()
+	await frames(3)
+	check(String(m.f15.shown.get("tf", {}).get("state", "")) == "ATF ACTIVE", "TF: ATF ACTIVE (%s)" % [m.f15.shown])
+	var scp := int(tv.cockpit.nav.get("scp_ft", 0))
+	m.press(2)  # PB19
+	await frames(3)
+	check(int(tv.cockpit.nav.get("scp_ft", 0)) != scp, "PB19: the next set clearance (%d)" % scp)
+	# TF RDR to STBY under automatic TF: TF FAIL.
+	sw[nav.TF_RDR] = 1.0
+	await frames(5)
+	check(String(nav.out.get("fly_up", "")) == "TF FAIL", "TF RDR STBY under automatic TF: TF FAIL (%s)" % [nav.out])
+	sw[nav.TF_RDR] = 0.0
+	tv._command([242, 0, 0])
+	await frames(3)
+
+
+func _tgt_ir(tv: Node, w, c) -> void:
+	var m = c.mfds[1]
+	c.mpd.show(1, "TGT_IR")
+	w._eo_start(2)  # the pod's FLIR (eo_sensor.gd FLIR), as the A/G master mode starts it
+	m.queue_redraw()
+	await frames(5)
+	check(tv._f15_video(m), "the right MPD shows a video format: the pod's picture renders")
+	var shown: Dictionary = m.f15.shown.get("tgt_ir", {})
+	check(not shown.is_empty(), "the TGT IR format drawn (%s)" % [m.f15.shown.keys()])
+	var z := int(shown.get("zoom", 0))
+	m.press(2)  # PB19: zoom in
+	m.queue_redraw()
+	await frames(5)
+	check(int(m.f15.shown.get("tgt_ir", {}).get("zoom", 0)) == z + 1, "PB19 zooms in (%d -> %s)" % [z, m.f15.shown])
+
+
+func _ew(tv: Node, w, c) -> void:
+	check(w.ews != null and w.ews.maw and w.ews.aiff, "the EW suite with the MAW and the AIFF")
+	check(w.ecm_fitted, "the jammer fitted")
+	if w.ews == null:
+		return
+	# An infrared missile from 8 km ahead, launched by another aircraft: the RWR does not hear it, the MAW warns.
+	var from: Dictionary = {}
+	for u in w._units():
+		if int(u.klass) in w.ews.AIRCRAFT and String(u.key) != String(w._me().get("key", "")):
+			from = u
+			break
+	check(not from.is_empty(), "another aircraft to launch")
+	var o: Dictionary = w.own()
+	var m := FakeMissile.new()
+	m.p0 = o.pos + o.fwd * 8000.0
+	m.v = -o.fwd * 700.0
+	m.t0 = w.now
+	var rec := {"id": 9103, "pos": m.p0, "decoy": false, "m": m, "weapon": 570, "launcher": int(from.get("klass", 2))}
+	w.rwr.launch(String(from.get("key", "")), rec)
+	await fly(tv, 0.3)
+	var wn: Array = c.ews.get("maw", [])
+	check(not w.rwr.any_launch() and wn.size() == 1, "an infrared launch: the MAW warns, the RWR is silent (%s)" % [wn])
+	# The TEWS format on the right MPD: the warning, the CMDS's line; PB20 OPEN.
+	var mp = c.mfds[1]
+	c.mpd.show(1, "TEWS")
+	mp.queue_redraw()
+	await frames(3)
+	var shown: Dictionary = mp.f15.shown.get("twd", {})
+	check(shown.get("maw", []).size() == 1, "TEWS: the MAW's M and its class (%s)" % [shown])
+	var open: bool = w.ews.twd_state().open
+	mp.press(1)  # PB20: mfd.gd's button 1, the top row's left one
+	check(w.ews.twd_state().open != open, "PB20: PRI / OPEN")
+	w.rwr.missile_end(String(from.get("key", "")), {"id": 9103, "m": m})
+	await fly(tv, 0.3)
+	check(c.ews.get("maw", []).is_empty(), "the missile gone, no warning")
+	# The TEWS knob: the threat tones' volume.
+	tv.cockpit_3d.clickable._system_put("threat_vol", 0.25, 0.5)
+	check(is_equal_approx(w.rwr.threat_volume, 0.25), "the TEWS knob sets the threat tones' volume")
+	# The jammer: J on, its burn-through the definition's.
+	tv._command([70, 0, 0])
+	await frames(3)
+	check(w.ecm_on() and is_equal_approx(w.jam_share(), 0.3), "J: the jammer on, burn-through 0.3 (%s)" % w.jam_share())
+	tv._command([70, 0, 0])
+	await frames(3)
+	check(not w.ecm_on() and w.jam_share() == 0.0, "J again: off")

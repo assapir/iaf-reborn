@@ -67,12 +67,20 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     let gps = w.gps.filter(|_| matches!(mode, 5 | 6));
     let fit =
         Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
+    // The LANTIRN navigation pod's terrain following while its TFR works (`Panel::tf`, the F-16's cues: the pod's).
+    let tf = i.panel.tf.as_ref();
     let o = &mut fr.outer;
 
     heading(o, f, i);
     // Left: window 1 (boxed CAS), 2 (AoA); 5 (rounds / missiles), 6 (Mach, gear up), 7 (g, gear up).
     let (lx, by) = fit.at(LEFT_X, BOX_Y);
-    boxed(o, lx - 30.0, by, lx, &format!("{}", i.kcas.max(0.0).round() as i64), Align::Right);
+    // Outside the TF speed band the airspeed flashes (inferred: as the F-16's scale, research/pods.md §3.3).
+    let cas = if tf.is_some_and(|t| t.speed_out) && !f16::flash_on(i.time_s) {
+        String::new()
+    } else {
+        format!("{}", i.kcas.max(0.0).round() as i64)
+    };
+    boxed(o, lx - 30.0, by, lx, &cas, Align::Right);
     // Its source letter left of the box (fig. 1-22): C, calibrated (T / G, true / ground speed: UFC selections the
     // game has not).
     o.push(text((lx - 32.0, by + 3.0), "C", Align::Right));
@@ -165,7 +173,8 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         let top_nm = dlz_scale(o, sx, sy, half, t, z);
         o.push(text((sx + 3.0, sy + 3.0), format!("{}", (top_nm / 2.0) as i64), Align::Left));
     }
-    if mode == 0 && !i.gear_down {
+    // The bank scale in NAV, and in terrain following with NAV or A/G (p. 1-70).
+    if (mode == 0 || (ag && tf.is_some())) && !i.gear_down {
         bank_scale(o, &fit, i.roll_deg);
     }
 
@@ -212,6 +221,9 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         };
         ladder(p, i, fpm, f, style);
         marker(p, fpm, i.mr(6.0), i.mr(8.0), i.mr(5.0));
+        if let Some(t) = tf {
+            f16::tf_cues(p, i, f, fpm, t);
+        }
     }
     if aa
         && let Some(t) = i.target
@@ -458,6 +470,27 @@ mod tests {
         i.weapons.tti = Some(188.0);
         let t = texts(&frame(FIELD, &i, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
         assert!(t.contains(&"IN RNG".to_string()) && t.iter().any(|s| s.ends_with("TIMPCT")), "{t:?}");
+    }
+
+    /// The navigation pod's terrain following: the TF box (four lines more), LIMIT, NO TER and the fly-up's legend in
+    /// the field; the bank scale in A/G too; the airspeed flashing outside the TF speed band.
+    #[test]
+    fn terrain_following_cues() {
+        let mut i = nav();
+        i.weapons.hud_mode = 5;
+        let plain = frame(FIELD, &i, false);
+        i.panel.tf = Some(TfCue { above_deg: 2.0, limit: true, fly_up: Some("FLY UP"), no_ter: true, speed_out: true });
+        i.time_s = 0.0;
+        let fr = frame(FIELD, &i, false);
+        let t = texts(&fr.field);
+        for want in ["LIMIT", "NO TER", "FLY UP"] {
+            assert!(t.contains(&want), "{want} in {t:?}");
+        }
+        assert_eq!(fr.field.len(), plain.field.len() + 4 + 3, "the TF box's four sides and three legends");
+        assert!(fr.outer.len() > plain.outer.len(), "the bank scale in A/G with TF");
+        assert!(texts(&fr.outer).contains(&"352"), "the airspeed's lit half");
+        i.time_s = 0.3;
+        assert!(!texts(&frame(FIELD, &i, false).outer).contains(&"352"), "its dark half");
     }
 
     #[test]

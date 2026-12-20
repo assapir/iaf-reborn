@@ -333,8 +333,9 @@ fn near(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
 
 /// The TFR's cues (modern-iaf/docs/weapons.md §7.4; research/pods.md §3.3, secondary; sizes and places ours): the TF
 /// box, which the pilot flies the flight path marker into, held inside the field; LIMIT left of it and NO TER right of
-/// it; the fly-up's legend flashing under the field's centre.
-fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) {
+/// it; the fly-up's legend flashing under the field's centre. The F-15E HUD (the Ra'am's) draws the same pod's cues
+/// (`f15e`).
+pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) {
     let h = i.mr(7.0);
     let (c, _) = f.clamp_from(fpm, add(fpm, (0.0, -i.deg(tf.above_deg))));
     p.push(line((c.0 - h, c.1 - h), (c.0 + h, c.1 - h)));
@@ -400,7 +401,7 @@ fn pullup_cue(p: &mut Vec<Prim>, i: &Input, (x, y): P, s: f64) {
 }
 
 /// The flashing cues' lit half (ours: 2 Hz).
-fn flash_on(t: f64) -> bool {
+pub(super) fn flash_on(t: f64) -> bool {
     (t * 4.0).floor() as i64 % 2 == 0
 }
 

@@ -1123,12 +1123,17 @@ const LOOK_MIN_ZOOM := 1.3
 const LOOK_AWAY_M := 1000.0
 
 
+## Ours, the F-15I's display frame (f15_mpd.gd): display `m` shows a format with the pod's or a weapon's video.
+func _f15_video(m) -> bool:
+	return m.f15 != null and String(cockpit.mpd.state(m.index).shown) in ["TGT_IR", "WPN1", "WPN2"]
+
+
 func _update_eo_view() -> void:
 	var full: bool = weapons != null and weapons.full_screen
 	var show: bool = (
 		weapons != null
 		and weapons.eo.camera
-		and (full or views.cockpit_drawn() and cockpit.mfds.any(func(m): return m.page in [5, 6]))
+		and (full or views.cockpit_drawn() and cockpit.mfds.any(func(m): return m.page in [5, 6] or _f15_video(m)))
 	)
 	if eo_viewport == null:
 		if not show:
@@ -3825,7 +3830,8 @@ func _command(cmd: Array) -> bool:
 			match p1:
 				0:
 					nav.adv_key()
-					_cockpit_note("ADV MODE on" if nav.adv_on() else "ADV MODE off")
+					var sw_name := "TF COUPLE" if nav.built_in else "ADV MODE"  # the Ra'am's switch (nav_pod.gd)
+					_cockpit_note(sw_name + (" on" if nav.adv_on() else " off"))
 				1:
 					nav.man_flyup = not nav.man_flyup
 					_cockpit_note("Manual TF fly-up " + ("enabled" if nav.man_flyup else "disabled"))

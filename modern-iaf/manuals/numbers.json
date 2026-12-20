@@ -42,12 +42,12 @@
  "display":{"PCD":1,"lamp_master_caution_0":2,"lamp_eng_fire_0":3,"AUTO_RECOVERY":4,"ZEROIZE":5},
  "front":{"HMD_BRT":1,"HMD_MODE":2,"VIDEO_BRT":3,"VIDEO_CONT":4,"MFD_MODE":5,"MFD_BRT":6,"COM_A":7,"COM_B":8,"COM_C":9,"MASTER_ARM":10,"ESIS":11,"SFD_ALIGN":12,"SFD_BRT":13,"SFD_BARO":14},
  "seat":{"side_stick":1,"STICK_ACTIVE":2,"MDC":3,"EJECT_HANDLE":4,"SEAT_SAFE":5,"SEAT_HEIGHT":6,"PEDAL_ADJ":7}},
-"f15i": {"cas":{"CAS_PITCH":1,"CAS_ROLL":2,"CAS_YAW":3,"TO_TRIM":4},
+"f15i": {"cas":{"CAS_PITCH":1,"CAS_ROLL":2,"CAS_YAW":3,"TO_TRIM":4,"TF_COUPLE":5},
  "misc":{"ANTI_SKID":1,"LAND_TAXI":2},
  "fuel":{"FUEL_CFT":1,"FUEL_EXT_WING":2,"FUEL_EXT_CTR":3,"SLIPWAY":4},
  "throttle":{"FLAP":1,"throttle":2},
  "ext_lights":{"LAND_TAXI":1,"EXT_LIGHTS":2},
- "sensor":{"INS":1,"RADAR":2,"TF_RADAR":3,"NAV_FLIR":4,"JTIDS":5,"RDR_ALT":6},
+ "sensor":{"INS":1,"RADAR":2,"TF_RADAR":3,"NAV_FLIR":4,"JTIDS":5,"RDR_ALT":6,"NAV_FLIR_GAIN":7},
  "displays":{"lamp_master_caution_0":1,"MPD_L":2,"MPCD":3,"MPD_R":4,"UFC_LCD":5,"PWR_MPD_L":6,"PWR_MPCD":7,"PWR_MPD_R":8,"HUD_BRT":9},
  "fire":{"lamp_eng_fire_0":1,"lamp_eng_fire_1":2,"FIRE_EXT":3},
  "armt":{"JETT_KNOB":1,"MASTER_ARM":2,"EMER_JETT":3},
@@ -62,5 +62,6 @@
  "int_lights":{"LT_CONSOLE":1,"LT_INST":2,"LT_FLOOD":3,"LT_TEST":4},
  "canopy":{"CANOPY":1},
  "seat":{"EJECT_HANDLE":1},
- "stick":{"side_stick":1}}
+ "stick":{"side_stick":1},
+ "intercom":{"TEWS_VOL":1}}
 }

@@ -807,7 +807,8 @@ press); the SMS's OSBs 2, 17 and 18 and the 3D cockpit's wheel do the same.
 
 **The navigation pod's TFR keys (2026-11-19).** Two records in the Sensors group work the Sufa's terrain-following
 radar ([weapons.md](weapons.md) §7.4), both command 242: ADV MODE (automatic TF) on Shift + F8 (record 238, p1 0; the 3D
-cockpit's ADV MODE button does the same) and the MANUAL TF FLYUP switch on Shift + F9 (239, p1 1). The paddle switch
+cockpit's ADV MODE button does the same; on the Ra'am it throws the CAS panel's TF COUPLE, 2026-12-20) and the MANUAL
+TF FLYUP switch on Shift + F9 (239, p1 1). The paddle switch
 (Shift + I, held, record 235, command 293) is the autopilot's and the TFR's: one switch on the stick, so it also holds
 a TF fly-up off (2026-11-19). With the navigation FLIR's picture
 on the HUD and the HUD the SOI, the cursor keys (records 48–51) shift the picture (snap-look).

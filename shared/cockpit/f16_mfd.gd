@@ -1152,10 +1152,6 @@ func flir_format() -> void:
 	centred(66, 76, "GAIN %.2f  LVL %+.1f" % [float(n.gain), float(n.level)], col, SMALL)
 
 
-## The E-scope's span: the terrain ahead (m) across 104 px, ±600 m about the jet's altitude up and down (ours).
-const ESCOPE_M := Vector2(6000.0, 600.0)
-
-
 ## TFR (inferred layout: the format is not traced, research/pods.md §3.3): OSB 1 the mode (LPI under the RF switch's
 ## QUIET), OSB 2 the SCP, OSB 3 the ride; the TF state at the top; an E-scope of the terrain ahead with the clearance
 ## line under the jet; the fly-up's legend, with an X over the format for OBSTACLE and G-LIMIT.
@@ -1176,21 +1172,7 @@ func tfr_format() -> void:
 	centred(66, 26, state, col)
 	if not n.get("man_flyup", true):
 		centred(66, 34, "MAN FLYUP OFF", col, SMALL)
-	# The E-scope: the jet on the left at the middle height, the terrain ahead, the clearance under the jet.
-	var x0 := 14.0
-	var y0 := 66.0
-	var px := Vector2(104.0 / ESCOPE_M.x, 30.0 / ESCOPE_M.y)
-	var prof: Array = n.get("profile", [])
-	var pts := PackedVector2Array()
-	for k in prof.size():
-		if prof[k] != null:
-			var d := (k + 1) * float(ClassDB.class_call_static("IafNavPod", "profile_step"))
-			pts.append(Vector2(x0 + d * px.x, clampf(y0 - float(prof[k]) * px.y, 36.0, 100.0)))
-	if pts.size() > 1:
-		poly(pts, col, LINE)
-	var scp_y := y0 + float(n.get("scp_ft", 1000.0)) * 0.3048 * px.y
-	line(Vector2(x0, scp_y), Vector2(118, scp_y), c("scale"), THIN)
-	poly(PackedVector2Array([Vector2(x0 - 4, y0 - 3), Vector2(x0 + 4, y0), Vector2(x0 - 4, y0 + 3)]), col, LINE, true)
+	tf_escope(n, col, c("scale"))
 	var fly := String(n.get("fly_up", ""))
 	if fly != "":
 		centred(66, 112, fly, c("warning"))

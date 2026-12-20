@@ -62,12 +62,24 @@
 "note": "The radar's power."
 },
 "TF_RADAR": {
-"status": "moves",
-"note": "The terrain-following radar is not built for this jet."
+"status": "works",
+"note": "The LANTIRN navigation pod's terrain-following radar: OFF and STBY keep it silent, ON lets it radiate and work (the TF format, terrain following with TF COUPLE)."
+},
+"TEWS_VOL": {
+"status": "works",
+"note": "The threat warning's tones' volume (the new-threat tone)."
+},
+"TF_COUPLE": {
+"status": "works",
+"note": "Couples the terrain following to the flight controls: automatic TF with TF RDR ON (its key throws it too)."
+},
+"NAV_FLIR_GAIN": {
+"status": "works",
+"note": "The navigation FLIR's gain on the HUD, over the knob's turn."
 },
 "NAV_FLIR": {
-"status": "partly",
-"note": "The navigation pod's power only: its FLIR picture and terrain following are not built for this jet."
+"status": "works",
+"note": "The LANTIRN navigation pod: OFF cuts its power, STBY powers it with the FLIR at standby, ON puts the FLIR's picture on the HUD once it has warmed up."
 },
 "RDR_ALT": {
 "status": "works",
