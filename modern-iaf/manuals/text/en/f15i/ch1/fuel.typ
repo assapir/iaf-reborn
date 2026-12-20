@@ -29,7 +29,7 @@ Each engine has its own feed system: the left main boost pump feeds the left eng
 
 === Quantity, low fuel and bingo
 
-The fuel quantity indicator, #row("FUEL_QTY"), is on the lower right of the main instrument panel. Its pointer shows the internal fuel; the TOTAL LBS counter all the fuel, internal, conformal and external; the LEFT and RIGHT counters a group of tanks chosen with the selector knob, such as the feed tanks, the wing tanks or the conformal tanks. BIT drives the pointer and the total to 6,000 lb and the two counters to 600 lb#to[section I, "Fuel quantity indicating system" and "Fuel quantity indicator"].
+The fuel quantity indicator, #row("FUEL_QTY"), is on the lower right of the main instrument panel. Its pointer shows the internal fuel; the TOTAL LBS counter all the fuel, internal, conformal and external; the LEFT and RIGHT counters a group of tanks chosen with the selector knob, such as the feed tanks, the wing tanks or the conformal tanks. #term("BIT") drives the pointer and the total to 6,000 lb and the two counters to 600 lb#to[section I, "Fuel quantity indicating system" and "Fuel quantity indicator"].
 
 FUEL LOW has its own sensors in the feed tanks, at 960 lb in the right one and 540 lb in the left. It comes on when either is uncovered, normally at 1,500 ± 200 lb of internal fuel, and the voice says "Warning, fuel low". It also makes the conformal and external tanks transfer, whatever their switches#to[section I, "FUEL LOW caution" and "FUEL LOW voice warning"]. FUEL LOW means the last of the fuel: land as soon as possible (inferred).
 

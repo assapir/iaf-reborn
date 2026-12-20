@@ -1736,8 +1736,8 @@ var lamps_lit := {}
 ## The MAL & IND LTS test held (cockpit3d_controls.gd): every lamp lit, with power.
 var lamp_test := false
 ## An always-shown lamp's material drawn lit (FlightGear's sheet paints the F-16's gear lamps lit green, the gear
-## handle's light is plain red; the F-35I's own lenses are dark): material -> its lit albedo, darkened by LAMP_OFF
-## while the lamp is off (an unlit lens; inferred).
+## handle's light is plain red; the F-15I's and the F-35I's lenses are drawn dark, lit by their emission): material ->
+## its lit albedo, darkened by LAMP_OFF while the lamp is off (an unlit lens; inferred).
 var _lamp_albedo := {}
 const LAMP_OFF := 0.7
 ## The panels' lamps drawn as their sheet paints them while off (the lights audit, 2026-11-17: the ELEC, EPU, FLCS, AVTR
@@ -1797,8 +1797,11 @@ func _setup_instruments(model: Node3D) -> void:
 			m.emission_enabled = true
 			# Its texture × its colour (FlightGear's emission). Godot's default adds the two: the colour (white on the
 			# AoA indexer) lit the whole face white (until 2026-11-02).
-			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-			m.emission_texture = m.albedo_texture
+			# A lens without a texture (the F-15I's and the F-35I's) glows by its colour alone: multiplied by the
+			# missing texture (black) it stayed dark, the lamp test included.
+			if m.albedo_texture != null:
+				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				m.emission_texture = m.albedo_texture
 			m.emission = Color(c[0], c[1], c[2])
 			if not rec.hide and m.albedo_color.v > 0.5 and rec.key not in SHEET_KEPT:
 				_lamp_albedo[m] = m.albedo_color

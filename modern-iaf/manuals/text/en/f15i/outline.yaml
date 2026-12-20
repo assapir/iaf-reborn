@@ -1,12 +1,15 @@
 # The F-15I Ra'am flight manual's outline: the chapters of the F-15E's flight manual, TO 1F-15E-1, in its order,
-# mapped to the F-16I manual's chapters (modern-iaf/docs/manuals.md §2 "The F-15I"). Section I -> chapter 1, II -> 2,
-# III -> 3, V -> 4, VI -> 5, appendix A's charts -> 5.5. Section IV (crew duties), VII (adverse weather) and the
-# avionics of section I are left out. sim: full | part | none; file: a written section's text.
+# mapped to the F-16I manual's chapters (modern-iaf/docs/manuals.md §2 "The F-15I"). Section I's systems -> chapter 1,
+# II -> 2, III -> 3, V -> 4, VI -> 5, appendix A's charts -> 5.5, and section I's avionics and armament (UFC to the
+# stores jettison systems) -> chapter 6. Section IV (crew duties: the rear seat) and VII (adverse weather) are not
+# written. sim: full | part | none; file: a written section's text.
 title: "F-15I Ra'am"
 subtitle: Flight manual
 tagline: "The Israeli Air Force's two-seat long-range strike fighter, as flown in Modern IAF."
-scope: "It is the flight manual of the F-15I Ra'am as Modern IAF models it: the jet's systems, its normal and emergency procedures, its limits and how it flies. The real jet's figures are the F-15E's, from its public flight manual; where the Ra'am's own differ or are not public, the text says so."
+scope: "It is the flight manual of the F-15I Ra'am as Modern IAF models it, for the whole jet: its systems, its avionics and weapons, its normal and emergency procedures, its limits and how it flies. A part of the jet the sim does not have yet is marked. The real jet's figures are the F-15E's, from its public flight manual; where the Ra'am's own differ or are not public, the text says so."
 jet: {name: "F-15I Ra'am", short: "Ra'am"}
+# The sources of shared/credits.json the cockpit pictures are rendered from: about.typ credits them.
+picture_credits: [FlightGear F-15, F-15I cockpit references]
 chapters:
 - id: description
   title: Description and systems
@@ -24,8 +27,10 @@ chapters:
   - {id: flight-controls, title: "Flight controls, flaps and speed brake", sim: part, file: f15i/ch1/flight-controls.typ}
   - {id: ows, title: Overload warning system, sim: part, file: f15i/ch1/ows.typ}
   - {id: warnings, title: "Warning, caution and advisory lights", sim: part, file: f15i/ch1/warnings.typ}
+  - {id: avionics-core, title: "Central computer and built-in test", sim: none, file: f15i/ch1/avionics-core.typ}
   - {id: instruments, title: Flight instruments, sim: part, file: f15i/ch1/instruments.typ}
   - {id: lighting, title: Lighting, sim: part, file: f15i/ch1/lighting.typ}
+  - {id: ecs, title: "Environmental control system and anti-ice", sim: part, file: f15i/ch1/ecs.typ}
   - {id: canopy-seat, title: "Canopy, ejection seat and oxygen", sim: part, file: f15i/ch1/canopy-seat.typ}
 - id: normal
   title: Normal procedures
@@ -66,3 +71,19 @@ chapters:
   - {id: handling-stores, title: "Flight with asymmetric loads", sim: part, file: f15i/ch5/stores.typ}
   - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: part, file: f15i/ch5/special.typ}
   - {id: handling-performance, title: "Performance", sim: part, file: f15i/ch5/performance.typ}
+- id: avionics
+  title: Weapons and avionics
+  intro: Each control and display, then each weapon's employment procedure, as the F-15E's flight manual gives them. Where that manual refers to the avionics manual, which is not public, the section says so.
+  sections:
+  - {id: hotas, title: The stick and throttle switches, sim: part, file: f15i/ch6/hotas.typ}
+  - {id: displays, title: The multipurpose displays, sim: none, file: f15i/ch6/displays.typ}
+  - {id: ufc, title: The upfront controls, sim: none, file: f15i/ch6/ufc.typ}
+  - {id: hud, title: The head-up display, sim: part, file: f15i/ch6/hud.typ}
+  - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: part, file: f15i/ch6/navigation.typ}
+  - {id: radios, title: "Radios, identification and the interference blanker", sim: none, file: f15i/ch6/radios.typ}
+  - {id: radar, title: The radar, sim: part, file: f15i/ch6/radar.typ}
+  - {id: pods, title: The LANTIRN pods, sim: part, file: f15i/ch6/pods.typ}
+  - {id: ew, title: "Electronic warfare and countermeasures", sim: part, file: f15i/ch6/ew.typ}
+  - {id: stores, title: "Stores, master arm and jettison", sim: part, file: f15i/ch6/stores.typ}
+  - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: part, file: f15i/ch6/aa-weapons.typ}
+  - {id: ag-weapons, title: "Air-to-ground employment: bombs", sim: part, file: f15i/ch6/ag-weapons.typ}

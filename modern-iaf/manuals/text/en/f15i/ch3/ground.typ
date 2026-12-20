@@ -43,7 +43,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 - *Auto-acceleration above idle.* The engine runs up past idle by itself: throttle OFF, then the engine's fire warning light pushed and the engine master switch OFF#to[section III, "Auto-acceleration above idle", page 3-3].
 
 #in-sim[
-  - The start's sequence is the F-16's, taken as the #jet.short's (inferred): the JFS cranks the engine to 20~% #term("RPM") in 15 seconds; the throttle to idle at 20~% lights it 5 seconds later, and it reaches idle 15 seconds after that.
+  - The start's times are the F-16’s, taken as the #jet.short's (inferred): the JFS cranks the engine to 18~% #term("RPM") in about 13.5 seconds; the throttle to idle at 18~% lights it 5 seconds later, and it reaches idle about 15 seconds after that.
   - #term("Not modelled"): a no-light, a hung start and an auto-acceleration.
 ]
 
@@ -57,7 +57,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 + If the limit was passed: let the engine windmill if practical, engine master switch OFF, JFS switch OFF, and the shutdown procedure#to[section III, "Hot start", pages 3-3 and 3-4].
 
 #in-sim[
-  - The throttle moved out of OFF before the cranking engine reaches 20~% RPM #sym.arrow.r *a hot start: the engine is shut down.* The start is made again from the beginning.
+  - The throttle moved out of OFF before the cranking engine reaches 18~% RPM #sym.arrow.r *a hot start: the engine is shut down.* The start is made again from the beginning.
   - #term("Not modelled"): the FTIT's own limit and its rise; a start in which the temperature passes 680~°C with the throttle at the right moment.
 ]
 
@@ -72,7 +72,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 === Air conditioning on the ground <emergency-ecs-ground>
 #state("none")
 
-An ECS caution on the ground with both engines running means the cooling of the avionics has failed, and the avionics can be damaged by heat. Set the cockpit temperature control switch to AUTO and the air source knob to BOTH. If the caution stays on for 2 minutes, shut down either engine: the jet then shuts down its avionics by itself to protect them. If it does not, turn off every avionics set but the UHF radio and shut down the other engine as soon as practical#to[section III, "ECS malfunctions", page 3-4]. On one engine the cooling air can also run short; the jet's avionics then shut down, and the only sign is blank displays. Raise that engine to 73~% RPM: normal operation resumes within two minutes#to[section III, "Single engine operation (automatic avionics shutdown)", page 3-4].
+An #term("ECS") caution on the ground with both engines running means the cooling of the avionics has failed, and the avionics can be damaged by heat. Set the cockpit temperature control switch to AUTO and the air source knob to BOTH. If the caution stays on for 2 minutes, shut down either engine: the jet then shuts down its avionics by itself to protect them. If it does not, turn off every avionics set but the UHF radio and shut down the other engine as soon as practical#to[section III, "ECS malfunctions", page 3-4]. On one engine the cooling air can also run short; the jet's avionics then shut down, and the only sign is blank displays. Raise that engine to 73~% RPM: normal operation resumes within two minutes#to[section III, "Single engine operation (automatic avionics shutdown)", page 3-4].
 
 #in-sim[#term("Not modelled"): the air conditioning and the avionics' cooling.]
 

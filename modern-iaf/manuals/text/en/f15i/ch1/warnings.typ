@@ -41,6 +41,6 @@ In 2012 the Ra'am warned of a fault with a light and a high-pitched tone, with n
 #in-sim[
   - *Lights.* #row("lamp_master_caution_0") lights with a caution and goes out when pressed; #row("LT_TEST") lights every lamp. The warning and caution lights over the right MPD are drawn and do not light.
   - *Master caution.* A hit that damages a system #sym.arrow.r *lights the master caution.*
-  - *Voice.* The sim speaks the F-15's voice warnings: "Warning", "Caution" and "Bingo"; the #jet.short's own voice set is open.
+  - *Voice.* The sim speaks the F-15’s voice warnings: "Warning", "Caution" and "Bingo"; the #jet.short's own voice set is open.
   - *#term("Not modelled").* The displays' cautions and moving them between displays; the silence button.
 ]

@@ -1092,13 +1092,13 @@ the same public figures as §5; "ok" inside, "close" within 10 %, "OFF" further;
 |---|---|---|---|---|
 | thrust SL static, military / full AB | 17,110 / 29,000 lbf ok / ok | 17,800 / 29,160 ok / ok | 28,000 / 43,000 ok / ok | 35,600 / 58,320 ok / ok (uninstalled, §9.24) |
 | 1 g stall at the α limit, SL (`flight::stall_speed`, 2026-11-16) | 125 kt ok | 136 kt close | 128 kt ok (121–147) | 155 kt ok (155 KCAS; §9.24) |
-| neutral stick, 60 s, 10,000 ft, military | +818 ft, to 643 kt **OFF** | +1,066 ft **OFF** | +1,164 ft **OFF** | +1,901 ft, to 573 kt **OFF** |
-| max level speed, SL | 785 kt, Mach 1.19 ok (1.2) | Mach 1.19 ok | 750 kt, Mach 1.14 close (700 kt) | Mach 1.13 (-) |
-| max level speed, 40,000 ft | Mach 1.99 ok (2.0) | Mach 1.99 ok (1.89–2.05) | Mach 1.60 ok (1.6) | Mach 2.23 close (2.0, secondary; §9.24; 2.24 by `flight::top_speed`) |
+| neutral stick, 60 s, 10,000 ft, military | +818 ft, to 643 kt **OFF** | +1,066 ft **OFF** | +1,164 ft **OFF** | +1,732 ft, to 554 kt **OFF** |
+| max level speed, SL | 785 kt, Mach 1.19 ok (1.2) | Mach 1.19 ok | 750 kt, Mach 1.14 close (700 kt) | 818 kt, Mach 1.24 (-) |
+| max level speed, 40,000 ft | Mach 1.99 ok (2.0) | Mach 1.99 ok (1.89–2.05) | Mach 1.60 ok (1.6) | Mach 2.28 **OFF** (2.0, secondary; the TO's figures outrank it, §9.24) |
 | max roll rate, roll 0 → 90° at 350 kt (2026-11-16: the command ramped) | 266 deg/s **OFF**, 0.80 s **OFF** (0.55) | 261 close, 0.85 s **OFF** | 258 (-), 0.93 s (-) (the F-16's roll since 2026-11-16) | 177 (-), 1.00 s (-) |
-| instantaneous turn, 420 kt, 10,000 ft | 21.4 deg/s at 7.7 g ok | 20.3 at 7.0 g ok | 20.0 at 6.7 g (-) | 15.5 at 5.5 g (-; its own lift, §9.24) |
-| climb (Ps), SL, full AB | 57,456 ft/min close | 47,572 (-) | 40,149 (-) | 38,976 (-) |
-| fuel flow military / full AB, SL | 10,911 / 63,618 lb/h ok / ok | 13,484 / 59,947 ok / ok | 22,066 / 89,458 ok / ok | 27,999 / 122,290 ok / close |
+| instantaneous turn, 420 kt, 10,000 ft | 21.4 deg/s at 7.7 g ok | 20.3 at 7.0 g ok | 20.0 at 6.7 g (-) | 15.2 at 5.3 g (-; its own lift, §9.24) |
+| climb (Ps), SL, full AB | 57,456 ft/min close | 47,572 (-) | 40,149 (-) | 37,870 (-) |
+| fuel flow military / full AB, SL | 10,911 / 63,618 lb/h ok / ok | 13,484 / 59,947 ok / ok | 22,066 / 89,458 ok / ok | 28,019 / 122,112 ok / close |
 
 Why the OFF rows are OFF: the "neutral stick" row holds 1 g (the control system's design), so the height follows
 the speed: at military the jets accelerate from 350 kt to 630–640 kt (the wave drag starts at Mach 0.9; no public
@@ -1197,7 +1197,7 @@ the fit when one turns up.
 | F-16D Barak (and TP-1538's F-16) | 0.0509 | 0.195 | Mach 1.2 SL, 2.0 at 40,000 ft (tests/validation.rs REFS) | Mach 1.20 | Mach 2.00 |
 | F-16I Sufa | 0.0513 | 0.212 | Mach 1.2 SL, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89–2.05) | Mach 1.20 | Mach 2.00 |
 | F-35I Adir | 0.0682 | 0.195 (the Barak's) | Mach 1.6 at 40,000 ft | Mach 1.14 (700 kt placard: not fitted) | Mach 1.60 |
-| F-15I Ra'am | none: a drag table by Mach and lift (§9.24) | | TO 1F-15E-1's appendix A on -220s (§9.24) | Mach 1.24 | Mach 2.29 (the secondary Mach 2.0 is outranked by the TO) |
+| F-15I Ra'am | none: a drag table by Mach and lift (§9.24) | | TO 1F-15E-1's appendix A on -220s (§9.24) | Mach 1.24 | Mach 2.28 (the secondary Mach 2.0 is outranked by the TO) |
 
 `top_speeds_meet_the_published_figures` pins these within 5 %. The validation rows fly the same jets to their top
 speeds (§9.13): within 1 % of the fit.
@@ -1683,7 +1683,7 @@ A5-28 that no drag rising smoothly with Mach and the lift meets together with th
 | 20,000 ft, 520 KTAS index 120; 600 KTAS index 20 | 12,815; 14,100 lb/h | +4.9; +3.8 % | the store curve's factor at Mach 0.85–0.97, which the other heights set |
 
 On its own -229s (no TO chart) the Ra'am flies faster and higher than these: the ceiling of the sample 51,800 ft, the
-climb 3.2 min, Mach 0.8 → 0.9 in 5.1 s, top speed Mach 1.24 at sea level and 2.29 at 40,000 ft clean (the TO's limit is
+climb 3.2 min, Mach 0.8 → 0.9 in 5.1 s, top speed Mach 1.24 at sea level and 2.28 at 40,000 ft clean (the TO's limit is
 Mach 2.5; its 800 KCAS limit is Mach 1.21 at sea level).
 
 The Ra'am's single-engine, glide, take-off climb and go-around figures come from `raam_manual_figures` (`crates/iaf-flight/tests/

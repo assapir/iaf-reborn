@@ -827,7 +827,8 @@ occlusion, 2.0 MB; built by
   | LAUNCH (RWR threat panel) | an active RWR entry with its launch flag, blinking at 300 ms as the 2D RWR symbols |
 
   A lit lamp glows by its sheet × its FlightGear emission colour (`EMISSION_OP_MULTIPLY`; Godot's default adds the two, and the
-  AoA indexer's white emission would light its whole face white). An unlit lamp that stays in view (the gear lamps, the gear handle's light,
+  AoA indexer's white emission would light its whole face white). A lens without a sheet (every F-15I lamp; the F-35I's fire,
+  master caution and gear handle lights; the F-16's gear handle light) glows by its emission colour alone. An unlit lamp that stays in view (the gear lamps, the gear handle's light,
   LAUNCH) shows its sheet darkened by `LAMP_OFF` (70 %, inferred: an unlit lens): FlightGear's sheet paints the gear
   lamps lit green and the handle's light is plain red, so undarkened they would read lit with the gear up or on a
   cold jet. The AoA indexer's and the AR / NWS lamps beside the HUD (2026-11-16, the user: barely visible; mostly their

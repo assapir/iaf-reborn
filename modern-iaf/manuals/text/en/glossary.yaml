@@ -64,3 +64,5 @@
 - {term: Station, means: "A place under the jet's wing or body, or in a weapon bay, where one store or one rack hangs.", in: [game]}
 - {term: Time allowed, means: "The time from the start of a flight within which a mission's goals must be reached.", in: [game]}
 - {term: Tanker, means: "An aircraft that gives fuel to other aircraft in the air, through a boom that its operator flies into the receiving jet's receptacle.", in: [game]}
+- {term: ECS, means: "Environmental control system: the engines' bleed air made into cockpit and avionics air, pressure and cooling.", in: [f15i]}
+- {term: BIT, means: "Built-in test: a system's own check of itself.", in: [f15i]}

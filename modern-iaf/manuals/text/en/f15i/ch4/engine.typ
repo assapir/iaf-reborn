@@ -44,7 +44,7 @@ The limits are the flight manual's#to[section V, "Systems limitations", figure 5
 
 #in-sim[
   - *The engines.* The two engines are modelled as one, with twice one engine's thrust and fuel flow: one throttle and one set of gauges' values drive both. The engine monitor display is lit and blank.
-  - *The start.* It has one limit: the throttle leaves OFF at 20~% RPM or more. Below it the start is a hot start (@emergency-ground).
+  - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-ground).
   - No temperature, RPM or oil-pressure limit has a consequence.
   - #term("Not modelled"): the JFS's time limits, the negative-g limit, the kinds of fuel, the nozzle, VMAX.
 ]

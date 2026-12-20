@@ -17,10 +17,10 @@
 === Landing on one engine <emergency-single-engine-landing>
 #state("part")
 
-One engine gives enough power to land. The larger concern is the loss of electric and hydraulic redundancy, so keep the failing engine running, even at idle, where it is safe to. Otherwise fly the normal procedures, allowing for the lower thrust: reduce the weight, and plan so that no high thrust is needed. With an ECS caution, the avionics may shut down on the landing roll: the #term("HUD"), the displays and the first UHF radio go out; aerobrake by the view outside. Without the caution, and below 73~% #term("RPM"), expect the same#to[section III, "Single-engine operation", pages 3-30 and 3-31].
+One engine gives enough power to land. The larger concern is the loss of electric and hydraulic redundancy, so keep the failing engine running, even at idle, where it is safe to. Otherwise fly the normal procedures, allowing for the lower thrust: reduce the weight, and plan so that no high thrust is needed. With an #term("ECS") caution, the avionics may shut down on the landing roll: the #term("HUD"), the displays and the first UHF radio go out; aerobrake by the view outside. Without the caution, and below 73~% #term("RPM"), expect the same#to[section III, "Single-engine operation", pages 3-30 and 3-31].
 
 #in-sim[
-  - On one engine the jet has half its thrust. A go-around in afterburner with the gear and flaps down at 170 KCAS climbs about 8,400 ft a minute at 45,000 lb and 7,200 ft a minute at 50,000 lb, against 21,600 and 18,600 on two engines (the flight model's figures at 1,000 ft).
+  - On one engine the jet has half its thrust. A go-around in afterburner with the gear and flaps down at 170 KCAS climbs about 8,300 ft a minute at 45,000 lb and 7,000 ft a minute at 50,000 lb, against 21,200 and 18,300 on two engines (the flight model's figures at 1,000 ft).
   - #term("Not modelled"): the asymmetric thrust, the avionics' shutdown.
 ]
 
@@ -67,7 +67,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 ]
 
 === Landing gear emergency extension <emergency-gear-extension>
-#state("none")
+#state("part")
 
 #idx("Emergency gear extension")A gear that does not come down has lost utility A's pressure, or has an electrical or mechanical fault, or is jammed. The emergency landing gear handle, pulled until it locks, bypasses the normal electrical and hydraulic controls and sends the #term("JFS") accumulators' pressure to open the doors and unlock the gear; the gear falls down and locks by its weight and the air loads. Resetting the handle with the normal handle down, without such a failure, closes the doors and lets the accumulators recharge. A jam may give way to repeated normal cycles, 10 seconds apart, pulling g during each#to[section III, "Landing gear emergency extension", page 3-34].
 

@@ -18,7 +18,7 @@ Do not move the throttles unless in afterburner; in afterburner, bring them back
 #warning[If the departure tone fails (a failed yaw-rate gyro) and stops before the yaw rate is below 30° a second, neutral controls can speed the yaw and the spin can come back. Read the other signs of recovery with the tone#to[section III, "Out-of-control recovery", the warning, page 3-10].]
 
 #in-sim[
-  - The jet departs and spins as its flight model flies it: the limiter keeps the jet below its angle-of-attack limit, so a departure takes a load or a manoeuvre the limiter cannot hold (inferred: the control laws are the F-16's).
+  - The jet departs and spins as its flight model flies it: the limiter keeps the jet below its angle-of-attack limit, so a departure takes a load or a manoeuvre the limiter cannot hold (inferred: the control laws are the F-16’s).
   - The control laws hold the angle of attack under their limit: 25.2° (@handling-high-aoa).
   - The yaw-rate departure tone is #term("not modelled").
   - #term("Not modelled"): the auto-roll by name.

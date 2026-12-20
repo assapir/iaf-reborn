@@ -10,7 +10,9 @@
 # ([x0, y0, x1, y1], parts of the picture's width and height). The Typst build draws the numbers and arrows from the
 # boxes. Chapter 1's pictures come from the cockpit's systems.json: p_<panel> with a box for every row, overview_<area>
 # with a box for every panel. SHOT_JETS: only these jets (comma-separated). SHOT_ONLY: only the shots whose name
-# starts so (p_, overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures.
+# starts so (p_, overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures. SHOT_NO_EXTERIOR=1: the own
+# jet's exterior model (the cut model seen past the cockpit, `own_bc`) hidden, so a picture holds only our 3D cockpit,
+# the sky and the terrain.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <t> \
 #     --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_manual_shots.gd
 extends "res://tests/_switch_shot.gd"
@@ -21,11 +23,13 @@ const ZOOMS := [1.3, 1.0, 0.8, 0.6]
 const SPAN := 0.6
 ## The saved picture's width (px).
 const WIDTH := 1600
-## A shot's head off the seat's eye (views.gd lean: m, x right, y up, z aft): the stick from its side, the whole
-## cockpit from as high and far back as the head goes.
+## A shot's head off the seat's eye (views.gd lean: m, x right, y up, z aft; "<cockpit>/<shot>": one cockpit's): the
+## stick from its side, the whole cockpit from as high and far back as the head goes.
 const LEAN := {
 	"p_stick": Vector3(-0.15, 0.1, 0.1),
 	"overview_all": Vector3(0.0, 0.1, 0.1),
+	# The F-15I's flap switch stands on the quadrant under the left grip: seen from outboard and ahead.
+	"f15i/p_throttle": Vector3(-0.25, 0.15, 0.05),
 }
 ## The whole cockpit's picture (overview_all): the view's height (degrees), wider than the game's widest view.
 const ALL_FOV := 110.0
@@ -88,6 +92,12 @@ func run() -> void:
 		tv.addon.ui.visible = false
 		var c3d = tv.cockpit_3d
 		c3d.body_off = true  # the body covers the consoles
+		if OS.get_environment("SHOT_NO_EXTERIOR") != "":
+			var exterior: Variant = tv.get("own_bc")  # the exterior past the cockpit; the 3D cockpit's parent
+			if exterior is Node3D:
+				for part in exterior.get_children():  # own_bc.visible is reset every frame: hide its children
+					if part != c3d and part is Node3D:
+						part.visible = false
 		_cam = c3d.camera
 		_pose = null
 		_sides = spec.jets[jet].get("legends", "") != "nose"
@@ -154,7 +164,8 @@ func run() -> void:
 				if n3 != null and n3.visible:
 					n3.visible = false
 					hidden.append(n3)
-			tv.views.lean_to = LEAN.get(shot, Vector3.ZERO)  # held: no lean key pulls it back to the seat (views.gd)
+			# held: no lean key pulls it back to the seat (views.gd)
+			tv.views.lean_to = LEAN.get(cockpit + "/" + shot, LEAN.get(shot, Vector3.ZERO))
 			_fov = ALL_FOV if shot == "overview_all" else 0.0
 			if panel and not c3d.lamp_test:  # the panels' pictures: the battery on, every lamp lit
 				tv._command([210, 1, 0])

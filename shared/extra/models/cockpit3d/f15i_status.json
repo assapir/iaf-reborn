@@ -7,7 +7,7 @@
 },
 "GEN_R": {
 "status": "partly",
-"note": "As GEN_L."
+"note": "The two switches are the sim's one main power, as a battery: either ON powers the lamps, gauges and the start at once, both OFF cut it (the real jet's power comes from the engines' generators; the 6-DoF has one engine)."
 },
 "EMER_GEN": {
 "status": "moves",
@@ -19,7 +19,7 @@
 },
 "ENG_CONTR_R": {
 "status": "moves",
-"note": "As ENG_CONTR_L."
+"note": "The sim's engine has no control mode to switch."
 },
 "JFS": {
 "status": "works",
@@ -39,15 +39,15 @@
 },
 "ENG_MASTER_R": {
 "status": "moves",
-"note": "As ENG_MASTER_L."
+"note": "The sim's engines have no fuel shut-off here: the throttle at OFF stops them."
 },
 "ENG_MASTER_L_GUARD": {
 "status": "moves",
-"note": "Its cover."
+"note": "The guard lifts and closes; the switch under it does nothing in the sim."
 },
 "ENG_MASTER_R_GUARD": {
 "status": "moves",
-"note": "Its cover."
+"note": "The guard lifts and closes; the switch under it does nothing in the sim."
 },
 "CANOPY": {
 "status": "works",
@@ -158,11 +158,11 @@
 },
 "CAS_ROLL": {
 "status": "moves",
-"note": "As CAS_PITCH."
+"note": "The sim's flight controls have no CAS to switch off."
 },
 "CAS_YAW": {
 "status": "moves",
-"note": "As CAS_PITCH."
+"note": "The sim's flight controls have no CAS to switch off."
 },
 "TO_TRIM": {
 "status": "moves",
@@ -174,11 +174,11 @@
 },
 "FUEL_EXT_WING": {
 "status": "moves",
-"note": "As FUEL_CFT."
+"note": "The sim's fuel has no transfer switches."
 },
 "FUEL_EXT_CTR": {
 "status": "moves",
-"note": "As FUEL_CFT."
+"note": "The sim's fuel has no transfer switches."
 },
 "SLIPWAY": {
 "status": "partly",
@@ -206,7 +206,7 @@
 },
 "LT_INST": {
 "status": "works",
-"note": "As LT_CONSOLE."
+"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
 },
 "LT_FLOOD": {
 "status": "works",

@@ -1,0 +1,48 @@
+#import "src.typ": *
+
+#to-line
+
+The front cockpit has two monochrome multipurpose displays (#term("MPD")) and one multipurpose colour display (#term("MPCD")); the rear cockpit has two MPDs and two MPCDs. Each has twenty buttons round its frame, numbered counterclockwise from the upper button on the left side to the left button on the top edge, a power rocker switch, a brightness switch, a contrast switch and a built-in-test (#term("BIT")) ball that rolls white when the unit has failed#to[section I, "Multipurpose display / multipurpose color display (MPD/MPCD)", pages 1-83 and 1-84, figure 1-24]. A legend beside each button names what it does on the format shown. The content of the formats is software programmable#to[section I, "Multipurpose display / multipurpose color display (MPD/MPCD)", page 1-83].
+
+=== Switching on
+
++ Turn the display's power rocker switch on. #then[The display comes up at 50~% brightness, showing the format it showed at shutdown, with its menu button (M or M2) in the lower right corner.]
++ Set the brightness with the brightness rocker, whose backlit arrows show the direction, and the raster contrast with the contrast rocker, which springs back to the centre#to[section I, "Multipurpose display / multipurpose color display (MPD/MPCD)", figure 1-24].
+
+After a short power interruption in flight the displays return by themselves; the power switch is not set again. The default brightness follows the DAY / NIGHT switch of the interior lights panel#to[section I, "Power up operation"].
+
+=== The menu formats
+
+The lower right button, always labelled M or M2, opens the menu and then alternates between the two menu formats. Any format may be shown on any display, except the air-to-ground radar, which a colour display does not offer#to[section I, "Menu display", page 1-83].
+
+#table(columns: (24%, 1fr), table.header[*Menu*][*Legends*],
+  [Menu 1], [PROG (master mode program), NAV (the navigation master mode), WPN 1, WPN 2 (the weapon formats, offered when a video weapon is loaded), VTRS (the video tape recording system), TGT IR (the LANTIRN targeting FLIR), TEWS, BIT, ADI, ARMT (the armament format), HSI, TF (terrain following), TSD (the tactical situation display), and M2.],
+  [Menu 2], [PROG, A/G (the air-to-ground master mode), M, #term("OWS") (the overload warning system), DTM (the data transfer module).],
+)
+
+The radar's air-to-air and air-to-ground formats are chosen from the same menu formats#to[section I, "Menu display", page 1-84; the radar formats themselves are in TO 1F-15E-34-1-1].
+
+=== Display rotation and master modes
+
+Each display can be set to give the crew hands-on access to up to three formats. Open the menu, press PROG (it is boxed), then select the formats in the order wanted; the boxed sequence number shows in the middle of the screen with the format's name to its left. The castle switch then scrolls the formats of the display it points to; its first aft move shows the first of the sequence#to[section I, "Display sequence programming", figure 1-25, figure 1-26].
+
+A format can also be tied to a master mode: select PROG, then the master mode's button, then the format; a format cannot be assigned to a master mode before it is on a display. Each master mode goes to one format at a time; the displays on the sides can be assigned three master modes. The front and rear cockpits program their displays independently#to[section I, "Master mode programming", figure 1-27, page 1-85].
+
+The instrument master mode calls up in one step the air-to-air radar on the left MPD, the ADI on the MPCD and the HSI on the right MPD#to[section I, "Instrument master mode", pages 1-85 and 1-86]. The ADI and the HSI are described with the instruments (@instruments).
+
+=== Take command
+
+Each cockpit can take command of a display from the other, never give it. The front cockpit may command one display; the rear, two (one each side). The formats that can be taken are TSD, the air-to-air radar, the air-to-ground radar, TGT IR, WPN 1, WPN 2, the #term("HUD") and the armament display. Press and release the stick's castle switch, then within two seconds move it toward the display or the HUD that shows the format; vertical bars at the foot of the format show that the command is taken#to[section I, "Take command operation", page 1-86].
+
+=== When the central computer fails
+
+The displays then fall back: in the front cockpit the left MPD shows the air-to-air radar (the air-to-ground format may be chosen), the MPCD the ADI and the right MPD the TEWS; the HUD shows a backup format#to[section I, "Central computer (CC)", page 1-42] (@avionics-core).
+
+=== Video tape recording
+
+The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the weapon videos. The stick's gun trigger starts the camera video at its first detent, and the weapon release button, pressed with the VTRS selected, enables the programmed recording#to[section I, "Control stick", figure 1-13 sheet 2, page 1-45; section I, "Video tape recorder set (VTRS)", page 1-146].
+
+#in-sim[
+  - The two MPDs, the MPCD and the engine monitor display are drawn in the 3D cockpit, lit and blank: dark without power, a faint glow with it. No format is built, so no menu, no rotation and no take command works, and the displays show no other jet's pages. #nig
+  - #term("Not modelled"): every format named above, the display programming, the BIT balls, and the video recorder.
+]

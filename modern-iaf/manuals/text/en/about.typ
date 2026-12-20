@@ -22,6 +22,13 @@
 
 *Pictures.* Every cockpit picture is taken from the sim. In a procedure, a picture stands just before the steps it serves, and the number on an arrow is the number of the step that uses that control.#if is-jet [ In chapter 1 every item of a panel has a number of its own, and the table under the picture describes each.]
 
+// A jet's picture credits: the sources of shared/credits.json its outline names (picture_credits), with their lines,
+// licence and link, as the attributions appendix gives them.
+#let credited = json("/shared/credits.json").sim.filter(c => c.name in book.at("picture_credits", default: ()))
+#if credited.len() > 0 [*Picture credits.* The cockpit pictures are rendered from these sources:
+  #for c in credited [- #c.lines.join(". ")#if not c.lines.join(" ").contains(c.licence) [, #c.licence]: #link(c.link)]
+]
+
 #if is-jet [*Controls.* A control's name is followed by its figure in chapter 1 and its number there: *#systems.panels.first().controls.first().label* #ctl-ref(systems.panels.first().controls.first().node) is a control of the first panel's figure. The reference is a link to the control's description.]
 
 *Safety words.* The manual uses three:

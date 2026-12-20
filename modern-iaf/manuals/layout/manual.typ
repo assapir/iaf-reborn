@@ -1055,6 +1055,8 @@
         let mode = c.at("mode", default: "hit")
         let kind = if mode == "cycle" {
           ui.kinds.switch.replace("{}", str(int((c.max - c.min) / c.step) + 1))
+        } else if row.at("positions", default: ()) == ("Handle",) {
+          ui.kinds.hit  // a handle pulled by a click: systems.json names it, as its panel table does
         } else { ui.kinds.at(mode, default: ui.kinds.push) }
         let ks = keys-of(node)
         (
@@ -1251,11 +1253,11 @@
       line(length: 100%, stroke: 2pt + navy)
     })
   }
-  show heading.where(level: 2): it => block(above: 20pt, below: 10pt, width: 100%, stroke: (bottom: 0.6pt + rule-c), inset: (bottom: 5pt), text(size: 15pt, weight: 700, {
+  show heading.where(level: 2): it => block(above: 20pt, below: 10pt, sticky: true, width: 100%, stroke: (bottom: 0.6pt + rule-c), inset: (bottom: 5pt), text(size: 15pt, weight: 700, {
     if it.numbering != none { text(fill: accent, counter(heading).display(it.numbering)) + h(0.6em) }
     it.body
   }))
-  show heading.where(level: 3): it => block(above: 16pt, below: 8pt, text(size: 11.5pt, weight: 700, {
+  show heading.where(level: 3): it => block(above: 16pt, below: 8pt, sticky: true, text(size: 11.5pt, weight: 700, {
     if it.numbering != none { text(fill: accent, counter(heading).display(it.numbering)) + h(0.6em) }
     it.body
   }))

@@ -35,5 +35,5 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
   - *Contact.* Close at 2 to 3 kt; within 1.5 m of the contact position the boom latches. #sym.arrow.r *"Contact".* Fuel flows at 3,000 lb a minute from the KC-46A and 2,000 lb a minute from the Re'em. The pilot director lights under the tanker's nose command the moves: the left row up (U) and down (D), the right row forward (F) and aft (A).
   - *Disconnect.* Leaving the boom's envelope, #key("A/R DISC: disconnect from the boom") (the release button's job), or the door closed. #sym.arrow.r *"Disconnect".* Back to pre-contact to be cleared again.
   - *Tanks full.* #sym.arrow.r *The boom lets go; "refuelling complete, cleared right wing".*
-  - *#term("Not modelled").* The fuel control switches' STOP REFUEL (every tank fills), the fill order and tank 1's float switch, the external tanks' depressurisation, the switch's ORIDE position, the emergency air refuelling switch, the rendezvous, refuelling without radio.
+  - *#term("Not modelled").* The fuel control switches' STOP REFUEL (every tank fills), the fill order and tank 1’s float switch, the external tanks' depressurisation, the switch's ORIDE position, the emergency air refuelling switch, the rendezvous, refuelling without radio.
 ]

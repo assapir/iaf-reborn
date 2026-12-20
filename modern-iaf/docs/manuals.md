@@ -59,14 +59,27 @@ and [training.md](training.md); each is checked against the game again when its 
 
 **The F-15I** (the user, 15 December 2026, asked for the Ra'am's manuals that night; the outline is the agreed
 plan of this page applied to the jet, the default of the orchestrator's brief). Its outline is the F-15E's flight
-manual, TO 1F-15E-1 (1990, Change 2 of 1991; a public scan, read from its text layer), in the TO's own order, mapped to
+manual, TO 1F-15E-1 (1990, Change 2 of 1991; a public scan with no text layer: read from its OCR text and the page images), in the TO's own order, mapped to
 the jet manuals' chapters: section I "Description and operation" is chapter 1 (its sections in the TO's order:
 engines, fire, secondary power and the JFS, fuel with the conformal tanks, electrical, hydraulic, gear, flight
 controls, the OWS, warnings, instruments, lighting, then canopy, seat and oxygen in one section as in the other jets' manuals), II "Normal procedures" chapter 2, III "Emergency
 procedures and abnormal operation" chapter 3, V "Operating limitations" chapter 4, VI "Flight characteristics" chapter
-5, and appendix A's charts section 5.5. Left out: section IV (crew duties: the rear seat is not modelled), section VII
-(adverse weather), section I's avionics, and chapter 6, since the Ra'am's avionics and weapons are not built yet; a
-chapter 6 joins when they are. Appendix A's charts are the F100-PW-220's (appendix B, the -229's, was still empty in
+5, and appendix A's charts section 5.5. Left out: section IV (crew duties: the rear seat is not modelled) and section VII (adverse weather). Section I's other
+systems are written in the TO's order (the environmental control system, anti-ice and the central computer joined on
+16 December 2026, the user: "A194: we should modeled much more"; the user chose "Manual covers the whole jet"), and
+chapter 6 holds section I's avionics and armament: the stick and throttle switches (figures 1-13 and 1-14), the
+displays (MPD / MPCD frame, menus, rotation, take command), the UFC, the HUD, the INS, AHRS, TACAN and ILS, the radios,
+the IFF and the interference blanker, and the stores jettison systems with the armament panel. Where the flight manual
+holds only a reference (radar, the LANTIRN pods, TEWS, PACS, the weapons: "Refer to TO 1F-15E-34-1-1", which is not
+public), the section says so, gives what the project's own sources record (docs/f15i.md) and marks the rest open. The
+Ra'am's displays, radar format, UFC, selective jettison and navigation formats are not built (docs/f15i.md §4,
+research/f15i.md §10 phases 4a to 4h and 5): each section's "In the sim" box says "not in the game yet" and lists
+what is not modelled; chapter 6 therefore describes the real jet's controls first and the sim's keys after. Pictures
+of the cockpit show it as the player sees it, the shell setup makes from the FlightGear F-15 included (the user, 19
+December 2026: Ra'am pictures may be published with the FlightGear F-15's credit); "About this manual" credits it from
+`shared/credits.json` (the outline's `picture_credits`). The pictures were taken on the approved cockpit (A193) on 19
+December 2026, and the "In the sim" figures are the Ra'am flight model's of [flight-model.md](flight-model.md) §9.24
+and its validation table. Appendix A's charts are the F100-PW-220's (appendix B, the -229's, was still empty in
 this change), so a performance figure is marked as the -220's. The manual is English only, as the other jets' (§2.1).
 Its checklist card is `modern-iaf/data/checklists/f15i.json` (card data only, from section II; no lesson reads it yet).
 Its sim figures are the Ra'am flight model's ([flight-model.md](flight-model.md) §9.24).
@@ -493,7 +506,9 @@ original (`FUN_004d8eb0`); such a script also sets `cockpit.night` (`_cockpit_sh
 when the cockpit's model, the shot list or a panel's rows change.
 
 The F-16's cockpit model is derived from the FlightGear F-16 (GPL-2.0-or-later,
-`shared/extra/models/cockpit3d/SOURCES.md`), so its pictures carry that licence; the F-35I's cockpit is ours.
+`shared/extra/models/cockpit3d/SOURCES.md`), so its pictures carry that licence; the F-35I's cockpit is ours. The
+F-15I's pictures show its shell made from the FlightGear F-15 (GPL 2.0 only) and carry that credit
+([../../docs/aircraft-models.md](../../docs/aircraft-models.md) §6.7).
 
 ## 5. The page design
 

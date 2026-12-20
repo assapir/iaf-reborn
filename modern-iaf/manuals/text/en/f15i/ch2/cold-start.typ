@@ -4,8 +4,8 @@
   engine_panel: [The engine control panel, right console.],
   lower_right: [The #term("JFS") handle and BRAKE HOLD, under the main instrument panel on the right.],
   lower_left: [The landing gear handle, HOOK and PITCH RATIO, under the main instrument panel on the left.],
-  left_fwd: [The #term("CAS") panel and the anti-skid switch, left console, forward.],
-  left_aft: [The exterior lights, the flap switch and the sensor control panel, left console, aft.],
+  left_fwd: [The #term("CAS") panel, the anti-skid, landing light and flap switches, left console, forward.],
+  left_aft: [The sensor control panel, left console, aft.],
   right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
   canopy: [The canopy control handle, right wall.],
@@ -42,7 +42,7 @@ These steps are the front cockpit's interior check, in the order of its panels: 
   ),
   notes: (
     anti_ice: [A warm engine restarted without the anti-ice's air can start hot#to[section II, "Starting engines", page 2-7].],
-    main_power: [The F-15 has no battery switch: the generators' switches are set ON before the start, and the jet's power comes once the engines turn the generators#to[section II, "Front cockpit interior check", the engine control panel, page 2-7]. In the sim either switch at ON powers the jet, and both at OFF cut the power.],
+    main_power: [The F-15 has no battery switch: the generators' switches are set ON before the start, and the jet's power comes once the engines turn the generators#to[section II, "Front cockpit interior check", the engine control panel, page 2-7].],
     eng_master: [Each engine master switch opens its engine's fuel shut-off valve and powers the fuel transfer pumps; an engine couples to the JFS only with its switch ON#to[section I, "Engine master switches"]. In the sim both move and do nothing.],
   ),
 )
@@ -76,7 +76,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
 
 === After engine start <cold-start-after-start>
 
-This section of the card is ours: it gathers the items of the flight manual's "Before taxiing (front cockpit)" that come before the taxi.
+This section of the card gathers the items of the flight manual's "Before taxiing (front cockpit)" that come before the taxi.
 
 #steps(
   "after_start",
@@ -88,7 +88,7 @@ This section of the card is ours: it gathers the items of the flight manual's "B
   ),
   notes: (
     avionics: [The F-15 has no avionics master switch: each system has its own. In the sim the key powers the displays and the systems together.],
-    ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8]. In the sim STOR takes 90 seconds and GC 8 minutes.],
+    ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8].],
     to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. In the sim the button moves only.],
     flight_controls: [The real check is made twice, with the #term("CAS") off and on, and watches the stabilators and the rudders from the cockpit#to[section II, "Before taxiing (front cockpit)", items 8 and 25, pages 2-8 to 2-11].],
   ),
@@ -99,7 +99,7 @@ This section of the card is ours: it gathers the items of the flight manual's "B
 #steps(
   "before_taxi",
   captions: caps,
-  figs: ("left_aft", "lower_right"),
+  figs: ("left_fwd", "left_aft", "lower_right"),
   notes: (
     altimeter: [The altimeter and the #term("HUD")'s height agree within 60 ft#to[section II, "Before taxiing (front cockpit)", item 36, page 2-12].],
   ),
@@ -125,7 +125,7 @@ Do these steps at the holding point or lined up, before the take-off clearance.
 #steps(
   "before_takeoff",
   captions: caps,
-  figs: ("left_aft", "canopy", "front"),
+  figs: ("left_fwd", "canopy", "front"),
   seen: (
     canopy: [The canopy down in about 10 seconds],
   ),
@@ -146,14 +146,14 @@ The take-off is flown from memory. It is not on the card.
 + #idx("Rotation speed")At the rotation speed (@handling-performance), move the stick about halfway back and raise the nose to 10° to 12° of pitch. Pulled earlier, the nose wheel can bounce. With the conformal tanks the pitch answer is quicker: too much stick brings a high pitch rate#to[section II, "Takeoff", "With CFT", page 2-13].
 + When the jet climbs, go on with the next phase. The gear and the flaps come up once airborne.
 
-#in-sim[The rotation and lift-off speeds of the sim's #jet.short: the flight model has no rotation speed of its own: the jet lifts off as the speed and the stick allow; the landings touch down at 147 to 184 kt by weight.]
+#in-sim[The sim's #jet.short has no rotation or lift-off speed of its own: the jet lifts off as the speed and the stick allow. It touches down at 148 to 185 kt by weight.]
 
 === After take-off <cold-start-after-takeoff>
 
 #steps(
   "after_takeoff",
   captions: caps,
-  figs: ("lower_left", "left_aft"),
+  figs: ("lower_left", "left_fwd"),
 )
 
 === If the start goes wrong <cold-start-faults>
@@ -171,7 +171,7 @@ The take-off is flown from memory. It is not on the card.
 )
 
 #in-sim[
-  - *The start.* The JFS turns both engines to 20~% RPM in 15 seconds. With the throttle out of OFF the engines light 5 seconds later and reach idle 15 seconds after that; the generators come on line at 52~% and the JFS stops. These times are the sim's own (inferred).
-  - A throttle out of OFF below 20~% RPM is a #term("hot start"): the engines shut down (@emergency-ground).
+  - *The start.* The JFS turns both engines to 18~% RPM in about 13.5 seconds. With the throttle out of OFF the engines light 5 seconds later and reach idle about 15 seconds after that; the generators come on line at 57~% and the JFS stops. These times are the sim's own (inferred).
+  - A throttle out of OFF below 18~% RPM is a #term("hot start"): the engines shut down (@emergency-ground).
   - #term("Not modelled"): one engine at a time, the finger lifts, the emergency generator, the JFS accumulators, the flight control checks with the CAS off, the engine control transfer check.
 ]

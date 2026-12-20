@@ -1,6 +1,6 @@
 #import "src.typ": *
 
-The #jet.short has two Pratt & Whitney F100-PW-229 afterburning turbofans, side by side in the rear fuselage#wp-e. Each engine has its own intake, its own fuel feed, oil system and ignition, so one engine keeps running when the other fails#to[section I, "Engines", "Engine oil system", "Ignition system", "Fuel feed system"]. The F-15E's flight manual covers jets with the F100-PW-220 and jets with the -229; this section gives the -229's figures.
+The #jet.short has two Pratt & Whitney F100-PW-229 afterburning turbofans, side by side in the rear fuselage#wp-e. Each engine has its own intake, its own fuel feed, oil system and ignition, so one engine keeps running when the other fails#to[section I, "Engines", "Engine oil system", "Ignition system", "Fuel feed system"]. The F-15E's flight manual covers jets with the F100-PW-220 and jets with the -229; this section gives the -229’s figures.
 
 === Intakes
 
@@ -16,7 +16,7 @@ On the ground the -229 has a lower idle, for the same taxi speed as the older en
 
 === Afterburner and nozzle
 
-The -229's afterburner has 11 segments, which light one after another as the throttle moves from MIL to MAX. High up and slow, fewer segments light. If the afterburner fails to light or blows out, the control resets to MIL and tries twice more; bringing the throttle back to MIL or below resets it#to[section I, "Afterburner system"].
+The -229’s afterburner has 11 segments, which light one after another as the throttle moves from MIL to MAX. High up and slow, fewer segments light. If the afterburner fails to light or blows out, the control resets to MIL and tries twice more; bringing the throttle back to MIL or below resets it#to[section I, "Afterburner system"].
 
 The exhaust nozzle opens and closes with the throttle and the gear handle. With the gear handle down and the throttle at IDLE it is 90 to 100~% open, which lowers the idle thrust for taxiing; with the gear handle up it stays near its smallest opening, about 10~%, up to MIL. At MIL it shows 6 to 20~% open, and it opens further through the afterburner range#to[section I, "Variable area exhaust nozzle", -229 engines].
 
@@ -39,7 +39,7 @@ The ignition has four igniter plugs on each engine, two for the engine and two f
 
 === Engine instruments
 
-The engine monitor display on the front cockpit's lower main instrument panel shows each engine's values on its own liquid crystal display (the -229's):
+The engine monitor display on the front cockpit's lower main instrument panel shows each engine's values on its own liquid crystal display (the -229’s):
 
 #table(
   columns: (auto, 1fr),
@@ -61,7 +61,7 @@ The ENGINE caution light comes on with the master caution light whenever one of 
 The engine ANTI-ICE switch (ON, OFF, TEST), #row("ANTI_ICE_ENG"), sends hot air to the engine's nose cone and inlet guide vanes. The engine control turns it off by itself above 30,000 ft or above 15~°C at the engine's inlet. An ice detector in the left intake lights INLET ICE while ice builds up, whatever the switch#to[section I, "Engine anti-ice"].
 
 #in-sim[
-  - *Two engines, one model.* The two engines are modelled as one engine with twice the thrust: they run up, burn fuel and give thrust together. The start is one sequence for both, the F-16's (inferred for the #jet.short): the #term("JFS") turns the engines to 20~% #term("RPM") in 15 seconds; with the throttle out of OFF they light 5 seconds later and reach idle 15 seconds after that; the generators come on line at 52~% and the JFS stops (the times are inferred).
+  - *Two engines, one model.* The two engines are modelled as one engine with twice the thrust: they run up, burn fuel and give thrust together. The start is one sequence for both, the F-16’s times with the #jet.short's own speeds: the #term("JFS") turns the engines to 18~% #term("RPM") in about 13.5 seconds; with the throttle out of OFF they light 5 seconds later and reach idle about 15 seconds after that; the generators come on line at 57~% and the JFS stops (the speeds are the flight manual's, the times inferred).
   - *Power.* The throttles move together with the throttle keys or a throttle axis. The afterburner has two steps on the keys, #key("Afterburner stage 1") and #key("Afterburner stage 2"), and the whole range on a throttle axis. The engines take about 3 seconds from idle to military power.
   - *One engine lost.* A hit can stop one engine: #sym.arrow.r *the jet keeps half its thrust.* With both lost it has none.
   - *Instruments.* #row("EMD") is lit and blank: its format is not built.

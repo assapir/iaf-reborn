@@ -30,8 +30,8 @@ The radar altimeter measures the height over land and water. Its RDR ALT switch 
 The LOW ALT light, at the top of the instrument panel in both cockpits, comes on when the jet has climbed above a radar height set on the upfront control and then goes below it, and the voice says "Low altitude". It stays on until the jet climbs above that height again, the radar altimeter is turned off, the height is changed, or the warning is turned off on the upfront control#to[section I, "Low altitude warning light" and "Low altitude voice warning"].
 
 #in-sim[
-  - *HUD.* The HUD draws the F-15E's flight symbols: the airspeed and the height in boxed windows, the angle of attack, the Mach number and the g, and the heading scale.
-  - *Instruments.* The standby airspeed, altimeter, attitude, angle of attack and vertical velocity, the clock, the cabin altimeter, the fuel quantity and the three hydraulic gauges are driven. The #term("HUD") is the F-15E's. The MPDs, the MPCD, the UFC and the engine monitor display are lit and blank: their formats are not built.
+  - *HUD.* The #term("HUD") draws the F-15E's flight symbols: the airspeed and the height in boxed windows, the angle of attack, the Mach number and the g, and the heading scale.
+  - *Instruments.* The standby airspeed, altimeter, attitude, angle of attack and vertical velocity, the clock, the cabin altimeter, the fuel quantity and the three hydraulic gauges are driven. The MPDs, the MPCD, the UFC and the engine monitor display are lit and blank: their formats are not built.
   - *A hit.* Damage to the instruments shows on the damage page only: the gauges go on reading (the sim's own rule).
   - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks; the standby attitude's caging and tumbling; the low altitude warning and the radar altimeter.
 ]

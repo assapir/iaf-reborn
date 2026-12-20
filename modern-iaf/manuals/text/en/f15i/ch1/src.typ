@@ -14,4 +14,6 @@
 #let f15einfo-cft = footnote[F-15E.info, "Conformal Fuel Tanks" (a fan site), archived 30 July 2013. Read 2 November 2026; not read again for this chapter.]
 #let iaf = footnote[Israeli Air Force, the F-15I (Ra'am) page, archived 21 September 2022, #link("https://web.archive.org/web/20220921104106/https://www.iaf.org.il/187-he/IAF.aspx"). Read 2 November 2026; not read again for this chapter.]
 #let toi = footnote[M. Ginsburg, "Top guns, top geeks", _The Times of Israel_, 2 December 2012, #link("https://www.timesofisrael.com/me-and-the-top-geeks/"). Read 2 November 2026; not read again for this chapter.]
-#let usaf = footnote[US Air Force, "F-15E Strike Eagle" fact sheet, current as of April 2019, #link("https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104499/f-15e-strike-eagle/"). Read for docs/f15i.md in November 2026; not read again for this chapter.]
+#let usaf = footnote[US Air Force, "F-15E Strike Eagle" fact sheet, current as of April 2019, #link("https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104499/f-15e-strike-eagle/"). Read in November 2026; not read again for this chapter.]
+/// The line after a part of the jet the game does not have yet.
+#let nig = [This is not in the game yet.]

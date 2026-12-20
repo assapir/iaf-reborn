@@ -34,7 +34,7 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 #in-sim[
   - An engine lost to damage #sym.arrow.r *the thrust is halved, and so is the fuel flow.* The jet does not yaw toward the dead engine.
   - Both engines lost #sym.arrow.r *no thrust:* an abort or an ejection.
-  - On one engine in afterburner, flaps down, the jet still climbs well: at 200 KCAS about 8,700 ft a minute at 50,000 lb and 5,300 ft a minute at 68,000 lb with the gear down, 500 to 600 ft a minute more with it up (the flight model's figures, near sea level).
+  - On one engine in afterburner, flaps down, the jet still climbs well: at 200 KCAS about 8,500 ft a minute at 50,000 lb and 5,200 ft a minute at 68,000 lb with the gear down, 500 to 800 ft a minute more with it up (the flight model's figures, near sea level).
   - #term("Not modelled"): the thrust's asymmetry, the take-off charts' speeds.
 ]
 

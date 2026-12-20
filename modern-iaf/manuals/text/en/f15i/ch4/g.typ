@@ -22,7 +22,7 @@ The limits are a chart of the weight, for each of six loads, A to F#to[section V
   [C and D], [about +8.1~g], [about +4.1~g], [C: −2.0~g, less at heavier weights],
   [E and F], [about +7.5~g], [about +3.8~g], [E: −2.0~g, less at heavier weights],
 )
-The values are read off the chart. In a rolling manoeuvre the limits are lower: sheet 2 of the figure gives them#to[section V, figure 5-7, sheet 2, "Asymmetrical maneuvering", page 5-13]; its values are open (the scan's chart cannot be read). With load A the negative limit falls from −3~g at 750 KCAS to −1~g at 800 KCAS#to[figure 5-7, sheet 1, note 1, page 5-12].
+The values are read off the chart. In a rolling manoeuvre the limits are lower: sheet 2 of the figure gives them#to[section V, figure 5-7, sheet 2, "Asymmetrical maneuvering", page 5-13]\; its values are open (the scan's chart cannot be read). With load A the negative limit falls from −3~g at 750 KCAS to −1~g at 800 KCAS#to[figure 5-7, sheet 1, note 1, page 5-12].
 
 === Prohibited manoeuvres
 
@@ -37,7 +37,7 @@ The values are read off the chart. In a rolling manoeuvre the limits are lower: 
 The list is the flight manual's#to[section V, "Prohibited maneuvers", pages 5-8 and 5-9]. Mild to moderate rolls below 550 kt or Mach 1.4 are allowed with the full CAS in every load the list does not name#to[section V, "Prohibited maneuvers", the note, page 5-8]. Angle of attack is in units, the scale of the jet's own gauge (@instruments); their relation to degrees is open.
 
 #in-sim[
-  - *Load factor.* The #jet.short's limits are +8.1 and −2.0 g, the manual's with the OWS off at the operating weight, at every weight and load. The control system flies the F-16's laws (inferred for the #jet.short), so it holds the jet near those limits. Past them the over-g is counted. Further past them #sym.arrow.r *the structure is damaged:* the master caution and more drag; from then on it fails sooner. Further still #sym.arrow.r *the airframe fails, and the jet is lost.* The margins are 1.15 × the limit to damage and 1.5 × to failure (1.3 × once damaged), inferred.
+  - *Load factor.* The #jet.short's limits are +8.1 and −2.0 g, the manual's with the OWS off at the operating weight, at every weight and load. The control system flies the F-16’s laws (inferred for the #jet.short), so it holds the jet near those limits. Past them the over-g is counted. Further past them #sym.arrow.r *the structure is damaged:* the master caution and more drag; from then on it fails sooner. Further still #sym.arrow.r *the airframe fails, and the jet is lost.* The margins are 1.15 × the limit to damage and 1.5 × to failure (1.3 × once damaged), inferred.
   - *The HUD.* It shows the present g beside the jet's fixed limit, which stands for the OWS's allowed g. #term("Not modelled"): the OWS's weight curve, its tones and its voice.
   - #term("Not modelled"): the OWS's computation by weight, fuel and stores and its failures, the rolling limits, the chart's loads, the prohibited manoeuvres' consequences.
 ]

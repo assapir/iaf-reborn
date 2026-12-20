@@ -1,0 +1,38 @@
+#import "src.typ": *
+
+#to-line
+
+The F-15E's stick and throttles carry the switches that work the sensors, the weapons and the displays, so that the crew's hands stay on them. The front stick has the weapon release button, the castle switch, the trim switch, the gun trigger, the nosewheel steering button, the paddle switch and the auto acquisition switch; the throttles have the communications switch, the BOAT switch, the speed brake switch, the weapon mode select switch, the COOLIE switch, the target designator controller (TDC), the laser fire button, the thumbwheel and the pinky switch#to[section I, "Front cockpit controls", figures 1-13 and 1-14, pages 1-45 to 1-51].
+
+=== The stick
+
+#table(columns: (24%, 1fr), table.header[*Switch*][*Action*],
+  [Weapon release button], [Pressed: the weapon system's release and consent#to[figure 1-13 sheet 2, page 1-45]. With the VTRS selected, the programmed recording enable.],
+  [Castle switch], [Forward or aft scrolls the displays. Aft, left or right scrolls the formats of the #term("MPCD"), the left #term("MPD") or the right MPD. Pressed and released, then moved within two seconds toward a display or the #term("HUD"), it takes command of the display (@displays). With the NAV FLIR on, with the throttle's COOLIE switch down, it snaps the look down, up, left or right. With the MASTER CAUTION light pressed at the same time, aft, left and right choose the MPCD, the left MPD or the right MPD (the caution control)#to[figure 1-13 sheet 2, page 1-45; section I, "Take command operation"].],
+  [Trim switch], [Nose down or up, left or right wing down; pressed, the countermeasures dispenser's manual program 1#to[figure 1-13 sheet 2, page 1-45].],
+  [Gun trigger], [The first detent starts the camera video; the second fires the gun; releasing stops the gun and the camera#to[figure 1-13 sheet 2, page 1-45].],
+  [Nosewheel steering button], [On the ground, held: the manoeuvre mode of the nosewheel steering. In the air, pressed and released: cage or uncage an air-to-air weapon or a guided air-to-ground weapon#to[figure 1-13 sheet 4, page 1-47].],
+  [Paddle switch], [Pressed: the AFCS disengages the autopilot; with the weight on the wheels it ends the AFCS test. Held: the terrain-following control stick override in the air, the nosewheel steering disengaged on the ground#to[figure 1-13 sheet 4, page 1-47].],
+  [Auto acquisition switch], [A five-way switch whose action follows the format the pilot works. On the air-to-air radar: forward the search's scan and high data rate choice, aft the vertical scan, down the mode reject. On the TSD: forward the smaller cue footprint, aft the larger, down the return to the present position map. On the targeting FLIR: forward the narrow or wide field of view, aft the return to cue, down track or untrack. On a guided air-to-ground weapon: forward cage or uncage, down slew enable, released the track command. On the A/G HUD: aft steps the delivery mode (AUTO, CDIP, DIRECT)#to[figure 1-13 sheet 3, page 1-46].],
+)
+
+=== The throttles
+
+#table(columns: (24%, 1fr), table.header[*Switch*][*Action*],
+  [Communications switch], [Forward: transmit on radio 1 or radio 3; aft: transmit on radio 2 or radio 4#to[figure 1-14 sheet 2, page 1-49].],
+  [BOAT switch], [Forward on the air-to-air radar and on a guided air-to-ground weapon: missile reject. Aft: undesignate the target; on the HRM, RBM and BCN set, undesignate the target or the PSL#to[figure 1-14 sheet 2, page 1-49].],
+  [Speed brake switch], [Forward retracts; aft extends; the centre holds#to[figure 1-14 sheet 2, page 1-49].],
+  [Weapon mode select switch], [Forward: the medium-range missiles (MRM); centre: the short-range missiles (SRM); aft: the gun#to[figure 1-14 sheet 2, page 1-49].],
+  [COOLIE switch], [Up: on the targeting FLIR and the ground radar's formats, the next point of the sequence; on the air-to-air radar, a quick step. Down: on the air-to-air radar, the missile boresight and the gun sight stiffen, and the look into the turn is enabled; on a guided weapon, the weapon boresight. Inboard: the EWWS and NCTR activate. Outboard: the IFF interrogates#to[figure 1-14 sheet 3, page 1-50].],
+  [Target designator controller (TDC)], [Pressed, it enables the control of the format it works: the line of sight of the targeting FLIR, the cursor of the HRM and RBM, the radar's acquisition symbol or its search mode, the range and bearing line of the TSD, or the HUD's circle or diamond. Released, it designates the target or commands the cue#to[figure 1-14 sheet 3, page 1-50].],
+  [Laser fire button], [Pressed and released: on the targeting FLIR the laser fires or stops; on the HRM and RBM the picture freezes or unfreezes; on the HUD the velocity vector cages or uncages (in the NAV or INST master mode); on the TSD the track or untrack#to[figure 1-14 sheet 4, page 1-51].],
+  [Thumbwheel], [Rotated: the radar's elevation and rate control#to[figure 1-14 sheet 4, page 1-51].],
+  [Pinky switch], [Up: the countermeasures dispenser's manual program 2 (semiautomatic); down: manual program 1#to[figure 1-14 sheet 4, page 1-51].],
+)
+
+The rear cockpit's stick has a paddle switch, a weapon release button, a trim switch and an air refuelling release button; its trigger does not work#to[section I, "Control stick"]. The rear seat is not in the sim.
+
+#in-sim[
+  - The stick and the throttle are drawn and move: the stick tilts with the sim's stick keys or the joystick, and both throttles slide together with the throttle keys or the joystick's axis. The grips' switches are not drawn. #term("Not modelled"): the castle, COOLIE, TDC, BOAT, thumbwheel, pinky and auto acquisition switches and the paddle switch.
+  - The sim's own keys do the functions the sim has: #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close"), #key("Flaps up / down"), #key("Drop chaff") and #key("Drop flares"), #key("Next air-to-air weapon") and #key("Next air-to-ground weapon"), #key("Radar: bug / lock (TMS up)"). That each of these stands for the switch named above is inferred.
+]

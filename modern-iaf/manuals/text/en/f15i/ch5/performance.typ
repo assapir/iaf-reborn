@@ -66,7 +66,7 @@ The figures are the worked examples of the level flight envelope and level fligh
   [Landing roll, 40,000 lb, 20~°C, 2,000 ft, 15 kt of headwind, dry runway], [4,500 ft],
   [The same over a 50~ft obstacle], [5,600 ft],
 )
-The two power-off stall speeds are read off the stall speeds chart#to[appendix A, part 1, figure A1-6, "Stall speeds, military thrust", page A1-13; read off the chart]; the others are the worked examples of the stall speeds, approach speed and landing distance charts#to[appendix A, part 1, "Stall speeds charts", the sample problem; part 8, "Landing approach speed chart" and "Landing distance chart", the sample problems].
+The two power-off stall speeds are read off the stall speeds chart#to[appendix A, part 1, figure A1-6, "Stall speeds, military thrust", page A1-13; read off the chart]\; the others are the worked examples of the stall speeds, approach speed and landing distance charts#to[appendix A, part 1, "Stall speeds charts", the sample problem; part 8, "Landing approach speed chart" and "Landing distance chart", the sample problems].
 
 #in-sim[
   #table(
@@ -74,17 +74,30 @@ The two power-off stall speeds are read off the stall speeds chart#to[appendix A
     stroke: none,
     inset: (x: 6pt, y: 3.5pt),
     table.header([*Measure*], [*#jet.short*]),
-    [Thrust at sea level, standing, both engines: military power / full afterburner], [2 × 17,800 / 2 × 29,160 lb, the -229's ratings; installed, 0.913 and 0.912 of them],
-    [Stall in level flight, power off, flaps up, at a weight], [155 KCAS at 59,665 lb (the manual: 155)],
-    [Approach speed, flaps down, 50,000 lb], [174.3 kt (the manual: 174.1)],
-    [Cruise at 55,000 lb, 30,000 ft, Mach 0.85: fuel flow], [6,490 lb an hour (the manual: 6,600)],
-    [Climb to 20,000 ft, 60,000 lb, military thrust], [4.9 minutes on a standard day (the manual: 5.2 minutes)],
-    [Combat ceiling, 55,000 lb], [49,750 ft (the manual: 49,700)],
-    [Acceleration from Mach 0.8 to 0.9, 10,000 ft, 58,100 lb], [7.0 seconds (the manual's standard-day curve: 6.7)],
-    [Greatest level speed, 35,000 ft, 52,500 lb, eight missiles], [Mach 1.55 (the manual: 1.52)],
-    [Fuel flow at sea level: military power / full afterburner], [about 27,000 / 113,000 lb an hour, both engines],
+    [Thrust at sea level, standing, both engines: military power / full afterburner], [2 × 17,800 / 2 × 29,160 lb],
+    [Greatest level speed at sea level], [Mach 1.24],
+    [Greatest level speed at 40,000 ft], [Mach 2.28],
+    [Least speed at 1 g, power off, flaps up], [155 KCAS],
+    [Turn at 420 kt, 10,000 ft, full back stick], [15.2° a second at 5.3 g],
+    [Fuel flow at sea level, both engines: military power / full afterburner], [28,000 / 122,100 lb an hour],
   )
-  The figures from the stall down are the sim's flight model flown with the manual's own F100-PW-220 engines, on a standard day, so that they compare with the charts: its lift, drag and the engines' installation are fitted to 29 of the manual's figures at once (inferred: the F-15's own wind-tunnel data are open).
+  The weight is the #jet.short's with full internal fuel and the conformal tanks, no stores: 59,665 lb. Stores lower every figure but the thrust. The thrust is the F100-PW-229’s rating; installed, the engines give 0.913 of it at military power and 0.893 at full afterburner.
 
-  The sim's #jet.short flies its F100-PW-229s, with more thrust than the charts' engines: at the same weights its combat ceiling is about 53,400 ft, the climb to 20,000 ft takes about 3 minutes, Mach 0.8 to 0.9 about 5 seconds, and clean it reaches about Mach 2.2 at 40,000 ft and Mach 1.13 at sea level. Stores lower every figure but the thrust.
+  To compare with the charts above, the flight model is flown with the manual's own F100-PW-220 engines, on a standard day. Its lift, drag, the engines' installation and their fuel consumption are fitted to 120 of the manual's figures at once (inferred: the F-15’s own wind-tunnel data are open):
+
+  #table(
+    columns: (1fr, auto),
+    stroke: none,
+    inset: (x: 6pt, y: 3.5pt),
+    table.header([*Measure, F100-PW-220s*], [*Sim (manual)*]),
+    [Stall in level flight, power off, flaps up, 59,665 lb], [155 KCAS (155)],
+    [Approach speed, flaps down, 50,000 lb], [174.4 kt (174.1)],
+    [Cruise at 55,000 lb, 30,000 ft, Mach 0.85: fuel flow], [6,505 lb an hour (6,600)],
+    [Climb to 20,000 ft, 60,000 lb, military thrust, a standard day], [5.2 minutes (5.2)],
+    [Combat ceiling, maximum thrust, 55,000 lb], [49,110 ft (49,700)],
+    [Acceleration from Mach 0.8 to 0.9, 10,000 ft, 58,100 lb], [7.0 seconds (6.7, read off the chart)],
+    [Greatest level speed, 35,000 ft, 52,500 lb, eight missiles], [Mach 1.52 (1.52)],
+  )
+  The manual's figures here are read off its charts for a standard day, so two of them differ from the worked examples in the tables above: the climb (6.0 minutes there, on a day 10~°C hotter and at drag index 120) and the acceleration (6 seconds there, the example's rounded answer).
+  On its own F100-PW-229s, at the same weights, the #jet.short's combat ceiling is about 51,800 ft, the climb to 20,000 ft takes about 3.2 minutes and Mach 0.8 to 0.9 about 5.1 seconds.
 ]

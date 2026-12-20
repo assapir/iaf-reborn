@@ -25,10 +25,15 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Hatzerim's range mission, which need the F-15's displays, radar and weapons (phases 4 and 5).
 - **The F-15I Ra'am's flight manual (2026-12-15, the user: "you goal for tonight: F15I in approval page with exact
   paiting, available in hanger, no training or missions yet, including cockpit and manuals"; [manuals.md](manuals.md)
-  §2 "The F-15I"):** `f15i-raam-flight-manual.pdf`, chapters 1 to 5 in the order of the F-15E's flight manual, TO
+  §2 "The F-15I"):** `f15i-raam-flight-manual.pdf`, chapters 1 to 6 (chapter 6 and the ECS and central computer sections added 2026-12-16,
+  A194, the user: "we should modeled much more"; 151 pages) in the order of the F-15E's flight manual, TO
   1F-15E-1, with chapter 1.2's panels on the Ra'am's 3D cockpit and its checklist card
   `modern-iaf/data/checklists/f15i.json`. Its "In the sim" boxes carry the flight model's
-  figures, air refuelling included. Open: chapter 6 (no F-15 avionics or weapons built yet).
+  figures, air refuelling included. Chapter 6 gives the real jet's controls from the TO (the stick and throttle switches,
+  the display frame, the UFC, the HUD, the INS, TACAN and ILS, the radios, the stores jettison systems) and marks every
+  part the game does not have yet; radar, pods, TEWS and the weapons are a reference to the non-public TO
+  1F-15E-34-1-1 and say so. The pictures and the switch pictures were taken on the approved cockpit on 2026-12-19,
+  the FlightGear shell shown and credited; the chapters 3 to 5 figures are the refit flight model's.
 - **The F-15I's front cockpit (2026-12-15, the user: "F15I in approval page with exact paiting, available in hanger
   ... including cockpit and manuals"; [research/f15i.md](research/f15i.md) §10 phase 3; [../../docs/f15i.md](../../docs/f15i.md)
   §4.1):** the main panel drawn from TO 1F-15E-1's foldout FO-3 at 1:1 (`tools/f15i/panel/`; 2026-12-17, the user:

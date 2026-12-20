@@ -13,7 +13,7 @@ Every airspeed in this chapter is a calibrated airspeed (KCAS)#to[section V, "Ge
 
 === The afterburner's envelope
 
-At low speed and high altitude the engine control limits the afterburner by itself, so the throttle may be moved anywhere in the whole envelope. In region 1 of the chart it lights segments I to IV only; in region 2 it holds the afterburner at segment 1 or stops the segments' sequence#to[section V, figure 5-3, the notes, page 5-4]. The regions lie above about 30,000 ft at the low speeds (read off the chart). The chart is drawn for the F100-PW-220; the -229's envelope is open.
+At low speed and high altitude the engine control limits the afterburner by itself, so the throttle may be moved anywhere in the whole envelope. In region 1 of the chart it lights segments I to IV only; in region 2 it holds the afterburner at segment 1 or stops the segments' sequence#to[section V, figure 5-3, the notes, page 5-4]. The regions lie above about 30,000 ft at the low speeds (read off the chart). The chart is drawn for the F100-PW-220; the -229’s envelope is open.
 
 === Systems limits
 

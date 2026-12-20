@@ -1,11 +1,11 @@
 #import "src.typ": *
 
-The procedures of this section are the F100-PW-229's, the #jet.short's engine; where the manual gives a step for the -229 alone, this section follows it. One engine flies the jet, so the first aim is to keep one engine giving normal power and both generators' and hydraulic systems' work covered (inferred from @emergency-double-engine).
+The procedures of this section are the F100-PW-229’s, the #jet.short's engine; where the manual gives a step for the -229 alone, this section follows it. One engine flies the jet, so the first aim is to keep one engine giving normal power and both generators' and hydraulic systems' work covered (inferred from @emergency-double-engine).
 
 === Engine stall and stagnation <emergency-stall>
 #state("none")
 
-#idx("Engine stall")A stall is a break in the airflow over the fan or compressor blades. Most come from the afterburner: a nozzle out of position sends pressure pulses forward through the fan's bypass duct to the fan. Flight high and slow, and hard manoeuvring, make a stall more likely; so does a change of the engine control mode (PRI to SEC or back) while the throttle moves or at idle high up. The -229's engine control finds and clears most stalls by itself. A stall sounds as a pop, a bang or a thud, or makes no sound; a hard one at MIL or above shows as falling #term("RPM"), rising #term("FTIT") and an opening nozzle#to[section III, "Engine stall/stagnation", page 3-11].
+#idx("Engine stall")A stall is a break in the airflow over the fan or compressor blades. Most come from the afterburner: a nozzle out of position sends pressure pulses forward through the fan's bypass duct to the fan. Flight high and slow, and hard manoeuvring, make a stall more likely; so does a change of the engine control mode (PRI to SEC or back) while the throttle moves or at idle high up. The -229’s engine control finds and clears most stalls by itself. A stall sounds as a pop, a bang or a thud, or makes no sound; a hard one at MIL or above shows as falling #term("RPM"), rising #term("FTIT") and an opening nozzle#to[section III, "Engine stall/stagnation", page 3-11].
 
 A stall that does not clear can become a *stagnation*: unstable burning that holds the engine below idle (less than 60~% #term("RPM")) with the FTIT rising and the throttle unmoved. Above 1,070~°C FTIT the engine is damaged. A stagnated engine may trail a plume of fire until its throttle goes to OFF. The first sign may be the GEN OUT and EMER BST ON cautions#to[section III, "Engine stall/stagnation", page 3-11]. If height permits, lower the nose to hold 350 kt.
 
@@ -24,7 +24,7 @@ After a stagnation the engine's figures at MIL are lower until its control has t
 
 #in-sim[
   - One engine lost to damage #sym.arrow.r *the thrust and the fuel flow are halved.* The jet flies straight: the asymmetric thrust is #term("not modelled").
-  - On one engine the jet keeps half its thrust. At 50,000 lb it climbs at 100 ft a minute up to 44,800 ft in afterburner and 35,100 ft at MIL, and holds level Mach 0.94 at 1,000 ft in afterburner (Mach 0.78 at MIL) and Mach 1.0 at 20,000 ft (Mach 0.86 at MIL): the flight model's figures on the -229 with the CFTs, a standard day.
+  - On one engine the jet keeps half its thrust. At 50,000 lb it climbs at 100 ft a minute up to 45,900 ft in afterburner and 33,500 ft at MIL, and holds level Mach 0.98 at 1,000 ft in afterburner (Mach 0.74 at MIL) and Mach 1.01 at 20,000 ft (Mach 0.86 at MIL): the flight model's figures on the -229 with the CFTs, a standard day.
 ]
 
 === Both engines: stall, stagnation or failure <emergency-double-engine>
@@ -42,7 +42,7 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
 + If these fail: the JFS assisted restart (@emergency-jfs-restart), if conditions permit#to[section III, "Double engine stall/stagnation (-229 engines)", page 3-13].
 
 #in-sim[
-  - Both engines lost to damage, or both tanks dry #sym.arrow.r *no thrust:* the jet glides. At 45,000 lb, clean, the best glide is at 230 KCAS: a glide ratio of about 8 (1.4 NM for each 1,000 ft of height), sinking 3,300 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
+  - Both engines lost to damage, or both tanks dry #sym.arrow.r *no thrust:* the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
   - The flight controls keep working with both engines out.
   - #term("Not modelled"): the hydraulic power falling with the RPM, the emergency generator, stagnations.
 ]
@@ -127,8 +127,8 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
 + If the fire goes on: eject (@ejection)#to[section III, "Engine fire inflight", page 3-19].
 
 #in-sim[
-  - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on half its thrust. #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts it out, once a flight.
-  - #key("Extinguish engine fire") puts out the fires of both engines, once a flight. #sym.arrow.r *The fire lights go out and the engine's thrust comes back.* Its afterburner stays lost. The extinguisher's single charge is the sim's own.
+  - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on half its thrust.
+  - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #sym.arrow.r *The fire lights go out and the engine's thrust comes back.* Its afterburner stays lost. The extinguisher's single charge is the sim's own.
   - #term("Not modelled"): a fire that spreads, the fire light's push, the fuel shut-off, the afterburner fire.
 ]
 

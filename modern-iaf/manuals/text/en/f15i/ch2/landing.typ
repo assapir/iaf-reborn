@@ -2,7 +2,8 @@
 #let caps = (
   lower_left: [The landing gear handle, HOOK and PITCH RATIO, under the main instrument panel on the left.],
   lower_right: [The #term("JFS") handle and BRAKE HOLD, under the main instrument panel on the right.],
-  left_aft: [The exterior lights, the flap switch and the sensor control panel, left console, aft.],
+  left_fwd: [The #term("CAS") panel, the anti-skid, landing light and flap switches, left console, forward.],
+  left_aft: [The sensor control panel, left console, aft.],
   right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
   canopy: [The canopy control handle, right wall.],
@@ -25,7 +26,7 @@ This section takes the #jet.name from the descent to the end of the landing roll
 #steps(
   "before_landing",
   captions: caps,
-  figs: ("lower_left", "left_aft"),
+  figs: ("lower_left", "left_fwd"),
   seen: (
     gear_down_ldg: [Three green lights; the handle's light out],
   ),

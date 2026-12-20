@@ -2,7 +2,8 @@
 #let caps = (
   lower_left: [The landing gear handle, HOOK and PITCH RATIO, under the main instrument panel on the left.],
   lower_right: [The #term("JFS") handle and BRAKE HOLD, under the main instrument panel on the right.],
-  left_aft: [The exterior lights, the flap switch and the sensor control panel, left console, aft.],
+  left_fwd: [The #term("CAS") panel, the anti-skid, landing light and flap switches, left console, forward.],
+  left_aft: [The sensor control panel, left console, aft.],
   right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
   canopy: [The canopy control handle, right wall.],
@@ -22,7 +23,7 @@ Do these steps once the jet is off the runway and slow.
 #steps(
   "after_landing",
   captions: caps,
-  figs: ("left_aft", "right_console", "front"),
+  figs: ("left_fwd", "left_aft", "right_console", "front"),
 )
 
 The real jet may taxi on one engine: the avionics off but the right display, one throttle OFF and its engine master switch OFF. The other engine then runs at 71 to 73~% to keep enough cooling air for the avionics#to[section II, "Single-engine taxi", pages 2-17 and 2-18]. In the sim the two engines run as one: #term("not modelled").
@@ -47,4 +48,4 @@ Stop on the parking spot.
 
 #idx("Throttle OFF")#caution[The throttles at OFF cut the engines' fuel at once, wherever the jet is. In the air it stops the engines: the jet glides. The key is apart from the other throttle keys for this reason.]
 
-#in-sim[A jet shut down can be started again with the card from its first section, once the RPM is under 20~%.]
+#in-sim[A jet shut down can be started again with the card from its first section, once the RPM is under 18~%.]
