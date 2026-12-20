@@ -19,6 +19,16 @@ extends "res://../tests/godot/base.gd"
 const CASES := {
 	"f16i": ["mk-84", "3", "tank-370", "2", [[3, "mk-84"], [2, "aim-120"]], 17000, [[3, "gbu-38"], [4, "mk-82"]]],
 	"f35i": ["gbu-31", "4", "gbu-31", "5", [[4, "gbu-31"], [3, "gbu-31"]], 24000, [[4, "gbu-39"], [1, "aim-9x"]]],
+	"f15i":
+	[
+		"gbu-31v3",
+		"4",
+		"tank-610",
+		"3",
+		[[4, "gbu-31v3"], [3, "gbu-31v3"], [2, "tank-610"], [1, "python-5"]],
+		30000,
+		[[4, "gbu-39"], [5, "gbu-39"], [1, "aim-120"]]
+	],
 }
 
 var vp: SubViewport
@@ -49,6 +59,9 @@ func run() -> void:
 	for lang in ["en", "he"]:
 		s.language = lang
 		s.pilot_name = "נועה גולן" if lang == "he" else "Noa Golan"
+		if OS.get_environment("SHOT_JET") != "":
+			await _cases(db, lang)
+			continue
 		# A laser bomb with no targeting pod (weapons.md §7.1): the Loadout screen's line and Fly off, the briefing's line.
 		IafPilotLog.set_loadout(db, s.pilot(), "f16i", JSON.stringify({"3": "gbu-12", "7": "gbu-12"}))
 		await _open("f16i")
@@ -71,68 +84,78 @@ func run() -> void:
 		IafPilotLog.set_loadout(db, s.pilot(), "f16i", "")
 		if OS.get_environment("SHOT_ONLY") == "need":
 			continue
-		for jet in CASES:
-			var c: Array = CASES[jet]
-			IafPilotLog.set_loadout(db, s.pilot(), jet, "")
-			# A saved loadout on the list: the heavy one, under a name of the pilot's.
-			var rec_path := ProjectSettings.globalize_path("res://data/db/units/%s.json" % jet)
-			var heavy := ""
-			for p in c[4]:
-				heavy = IafBriefing.put(rec_path, heavy, p[0], p[1], true)
-			var title := "תקיפה" if lang == "he" else "Strike"
-			var kept: int = IafPilotLog.save_loadout(db, s.pilot(), jet, title, heavy)
-			await _open(jet)
-			await _save("%s_%s_inventory" % [jet, lang])
-			# A drag in progress: the store from the inventory over its station.
-			await _drag(c[0], c[1])
-			await _save("%s_%s_drag" % [jet, lang])
-			await _drop()
-			# A refused drop: held over a station that does not take it, then let go there.
-			await _drag(c[2], c[3])
-			await _save("%s_%s_refused_hover" % [jet, lang])
-			await _drop()
-			_live("Stage").dropped({"store": c[2], "from": ""}, c[3])
-			await frames(3)
-			await _save("%s_%s_refused_shake" % [jet, lang])
-			await create_timer(0.5).timeout
-			# Over a lowered maximum.
-			var u := ProjectSettings.globalize_path("res://data/db/units/%s.json" % jet)
-			var lo := ""
-			for p in c[4]:
-				lo = IafBriefing.put(u, lo, p[0], p[1], true)
-			IafPilotLog.set_loadout(db, s.pilot(), jet, lo)
-			var tmp := OS.get_temp_dir().path_join("modern-iaf-shot-units")
-			DirAccess.make_dir_recursive_absolute(tmp)
-			var rec: Dictionary = s.load_json(u)
-			rec["max_takeoff_kg"] = c[5]
-			FileAccess.open(tmp.path_join(jet + ".json"), FileAccess.WRITE).store_string(JSON.stringify(rec))
-			fe.units_dir = tmp
-			await _open(jet)
-			await _save("%s_%s_over" % [jet, lang])
-			fe.units_dir = "res://data/db/units"
-			# One station edited (Mirror off): the store on the dragged one's station alone, the wings uneven.
-			IafPilotLog.set_loadout(db, s.pilot(), jet, IafBriefing.put(u, "", int(c[1]), c[0], false))
-			await _open(jet)
-			await _save("%s_%s_one_side" % [jet, lang])
-			# Racks.
-			lo = ""
-			for p in c[6]:
-				lo = IafBriefing.put(u, lo, p[0], p[1], true)
-			IafPilotLog.set_loadout(db, s.pilot(), jet, lo)
-			await _open(jet)
-			await _save("%s_%s_rack" % [jet, lang])
-			IafPilotLog.set_loadout(db, s.pilot(), jet, "")
-			IafPilotLog.delete_saved_loadout(db, s.pilot(), kept)
+		await _cases(db, lang)
 	s.language = "en"
 	s.pilot_name = ""
+
+
+## Each jet's cases (CASES; SHOT_JET only that jet's) in language `lang`.
+func _cases(db: String, lang: String) -> void:
+	var s := settings()
+	for jet in CASES:
+		if OS.get_environment("SHOT_JET") not in ["", jet]:
+			continue
+		var c: Array = CASES[jet]
+		IafPilotLog.set_loadout(db, s.pilot(), jet, "")
+		# A saved loadout on the list: the heavy one, under a name of the pilot's.
+		var rec_path := ProjectSettings.globalize_path("res://data/db/units/%s.json" % jet)
+		var heavy := ""
+		for p in c[4]:
+			heavy = IafBriefing.put(rec_path, heavy, p[0], p[1], true)
+		var title := "תקיפה" if lang == "he" else "Strike"
+		var kept: int = IafPilotLog.save_loadout(db, s.pilot(), jet, title, heavy)
+		await _open(jet)
+		await _save("%s_%s_inventory" % [jet, lang])
+		# A drag in progress: the store from the inventory over its station.
+		await _drag(c[0], c[1])
+		await _save("%s_%s_drag" % [jet, lang])
+		await _drop()
+		# A refused drop: held over a station that does not take it, then let go there.
+		await _drag(c[2], c[3])
+		await _save("%s_%s_refused_hover" % [jet, lang])
+		await _drop()
+		_live("Stage").dropped({"store": c[2], "from": ""}, c[3])
+		await frames(3)
+		await _save("%s_%s_refused_shake" % [jet, lang])
+		await create_timer(0.5).timeout
+		# Over a lowered maximum.
+		var u := ProjectSettings.globalize_path("res://data/db/units/%s.json" % jet)
+		var lo := ""
+		for p in c[4]:
+			lo = IafBriefing.put(u, lo, p[0], p[1], true)
+		IafPilotLog.set_loadout(db, s.pilot(), jet, lo)
+		var tmp := OS.get_temp_dir().path_join("modern-iaf-shot-units")
+		DirAccess.make_dir_recursive_absolute(tmp)
+		var rec: Dictionary = s.load_json(u)
+		rec["max_takeoff_kg"] = c[5]
+		FileAccess.open(tmp.path_join(jet + ".json"), FileAccess.WRITE).store_string(JSON.stringify(rec))
+		fe.units_dir = tmp
+		await _open(jet)
+		await _save("%s_%s_over" % [jet, lang])
+		fe.units_dir = "res://data/db/units"
+		# One station edited (Mirror off): the store on the dragged one's station alone, the wings uneven.
+		IafPilotLog.set_loadout(db, s.pilot(), jet, IafBriefing.put(u, "", int(c[1]), c[0], false))
+		await _open(jet)
+		await _save("%s_%s_one_side" % [jet, lang])
+		# Racks.
+		lo = ""
+		for p in c[6]:
+			lo = IafBriefing.put(u, lo, p[0], p[1], true)
+		IafPilotLog.set_loadout(db, s.pilot(), jet, lo)
+		await _open(jet)
+		await _save("%s_%s_rack" % [jet, lang])
+		IafPilotLog.set_loadout(db, s.pilot(), jet, "")
+		IafPilotLog.delete_saved_loadout(db, s.pilot(), kept)
 
 
 ## The jet's take-off on the Loadout screen.
 func _open(jet: String) -> void:
 	var s := settings()
 	s.sim_jet = jet
-	fe.show_page("mission")
+	# The take-off; the Ra'am has none: its Scramble start (the Scramble screen's Loadout).
+	fe.show_page("free" if jet == "f15i" else "mission")
 	fe.mission_i = fe.missions.map(func(x): return str(x.get("id", "")).ends_with("_takeoff")).find(true)
+	fe.mission_i = maxi(fe.mission_i, 0)
 	await frames(2)  # the briefing's deferred map aim runs before its screen goes
 	fe.show_page("arming")
 	await frames(10)

@@ -11,12 +11,193 @@
   "radius_m": 6.52,
   "strength": 300,
   "tail": "232",
+  "max_takeoff_kg": 36741,
   "loadout": {
     "20mm": 500,
     "chaff": 60,
     "flare": 60
   },
-  "pylons": {},
+  "pylons": {
+    "A": {
+      "weapon": "python-5",
+      "count": 2
+    },
+    "I": {
+      "weapon": "python-5",
+      "count": 2
+    },
+    "C": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "D": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "F": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "G": {
+      "weapon": "aim-120",
+      "count": 1
+    }
+  },
+  "lateral_limit_kgm": 968,
+  "lateral_limit_hard": false,
+  "positions": {
+    "1": "rails",
+    "2": "wing",
+    "3": "cft_rear",
+    "4": "cft_front",
+    "5": "centreline",
+    "6": "cft_front",
+    "7": "cft_rear",
+    "8": "wing",
+    "9": "rails"
+  },
+  "labels": {
+    "1": "2A/B",
+    "3": "LCT-1",
+    "4": "LCT-3",
+    "6": "RCT-3",
+    "7": "RCT-1",
+    "9": "8A/B"
+  },
+  "allowed": {
+    "1": [
+      {
+        "id": "python-5",
+        "count": 2
+      },
+      {
+        "id": "aim-120",
+        "count": 2
+      }
+    ],
+    "2": [
+      "tank-610",
+      "gbu-31",
+      "gbu-31v3",
+      "spice-1000",
+      {
+        "id": "gbu-39",
+        "count": 4,
+        "rack": "BRU-61/A",
+        "rack_kg": 147,
+        "rack_drag": 2.5
+      }
+    ],
+    "3": [
+      "gbu-31",
+      "gbu-31v3",
+      "aim-120"
+    ],
+    "4": [
+      "gbu-31",
+      "gbu-31v3",
+      "aim-120",
+      {
+        "id": "gbu-39",
+        "count": 4,
+        "rack": "BRU-61/A",
+        "rack_kg": 147,
+        "rack_drag": 2.5
+      }
+    ],
+    "5": [
+      "tank-610",
+      "gbu-31",
+      "gbu-31v3",
+      {
+        "id": "gbu-39",
+        "count": 4,
+        "rack": "BRU-61/A",
+        "rack_kg": 147,
+        "rack_drag": 2.5
+      }
+    ],
+    "6": [
+      "gbu-31",
+      "gbu-31v3",
+      "aim-120",
+      {
+        "id": "gbu-39",
+        "count": 4,
+        "rack": "BRU-61/A",
+        "rack_kg": 147,
+        "rack_drag": 2.5
+      }
+    ],
+    "7": [
+      "gbu-31",
+      "gbu-31v3",
+      "aim-120"
+    ],
+    "8": [
+      "tank-610",
+      "gbu-31",
+      "gbu-31v3",
+      "spice-1000",
+      {
+        "id": "gbu-39",
+        "count": 4,
+        "rack": "BRU-61/A",
+        "rack_kg": 147,
+        "rack_drag": 2.5
+      }
+    ],
+    "9": [
+      {
+        "id": "python-5",
+        "count": 2
+      },
+      {
+        "id": "aim-120",
+        "count": 2
+      }
+    ]
+  },
+  "real_loadouts": [
+    {
+      "id": "strike-jdam",
+      "name": {
+        "en": "Strike, six penetrators",
+        "he": "תקיפה, שש פצצות חודרות"
+      },
+      "stations": {
+        "2": "gbu-31v3",
+        "3": "gbu-31v3",
+        "4": "gbu-31v3",
+        "6": "gbu-31v3",
+        "7": "gbu-31v3",
+        "8": "gbu-31v3"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "weapon": "python-5"
+    },
+    {
+      "weapon": "aim-120"
+    },
+    {
+      "weapon": "gbu-31"
+    },
+    {
+      "weapon": "gbu-31v3"
+    },
+    {
+      "weapon": "gbu-39"
+    },
+    {
+      "weapon": "spice-1000"
+    },
+    {
+      "weapon": "tank-610"
+    }
+  ],
   "sources": {
     "type": "inferred",
     "scale": "inferred",
@@ -25,7 +206,15 @@
     "loadout.20mm": "w-f15e",
     "loadout.chaff": "open",
     "loadout.flare": "open",
-    "tail": "model-232"
+    "tail": "model-232",
+    "max_takeoff_kg": "to-gw",
+    "pylons": "usaf-f15e, avi24, flight97, inferred",
+    "lateral_limit_kgm": "to-asym",
+    "positions": "to-fig59, kopp85, v-220, inferred",
+    "labels": "to-fig59, inferred",
+    "allowed": "to-stations, kopp85, avi24, flight97, fpri26, twz-blu, armyrec, v-220, twz-spice, inferred, to-tanks",
+    "real_loadouts": "v-220, v-205, armyrec",
+    "inventory": "avi24, flight97, fpri26, twz-blu, twz-spice, globes10, to-tanks"
   },
   "notes": {
     "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15i makes it the Ra'am",
@@ -36,10 +225,35 @@
     "loadout.20mm": "the F-15E's M61A1 20 mm with 500 rounds; the F-15I's own count is open",
     "loadout.chaff": "no public count found; 60 held until one is",
     "loadout.flare": "no public count found; 60 held until one is",
-    "tail": "the number the game draws on the player's Ra'am (shared/extra/planes/f15i/f15i.tail.json `number`: F-15I 232 of 69 Squadron, whose fin art our paint carries; docs/f15i.md §7), so every screen shows the jet the player sees"
+    "tail": "the number the game draws on the player's Ra'am (shared/extra/planes/f15i/f15i.tail.json `number`: F-15I 232 of 69 Squadron, whose fin art our paint carries; docs/f15i.md §7), so every screen shows the jet the player sees",
+    "max_takeoff_kg": "the F-15E's maximum allowable gross weight for flight, ground operations and landing, 81,000 lb (TO 1F-15E-1 section V, to-gw); the F-15I's own is not published (inferred the same)",
+    "pylons": "the air-to-air load the sim flies where a mission gives none (Scramble, the AI): a Python 5 on each rail of the wing pylons (1 / 9, A / I: the real 2A / 2B and 8A / 8B; avi24: IAF photos of F-15Is with the Python 5, 2024) and an AIM-120 on each CFT's lower front and rear launcher (3, 4, 6, 7; C, D, F, G: the LAU-106s, to-stations; flight97: the first F-15I with the AIM-120); four short-range and four AIM-120 as the USAF's F-15E (usaf-f15e); the Python 5 in place of its AIM-9 (inferred)",
+    "lateral_limit_kgm": "the F-15E is spin resistant below 7,000 ft-lb of lateral weight asymmetry (967.8 kg·m; very departure resistant below 5,000) (to-asym, the TO's own numbers; the F-15I's taken the same, inferred); the TO names no maximum, so this marks where the briefing's balance turns amber",
+    "lateral_limit_hard": "false: a warning only; the TO lets the jet fly below 30 units AOA with as much as one full wing tank on one side (to-asym)",
+    "positions": "each station's place as the Loadout screen names it, numbered 1..9 from the left wing as the engine's pylons A..I: 1 / 9 the wing pylon's two missile rails (2A / 2B, 8A / 8B; A / I), 2 / 8 the wing pylons (B / H), 4 / 6 each CFT's inboard front stores station (LCT-3 / RCT-3; D / F), 3 / 7 its inboard rear one (LCT-1 / RCT-1; C / G), 5 the centreline (E) (to-fig59). The front and rear stations are the CFT's tandem pair: photos show two 2,000 lb JDAMs there, front and rear (v-220, v-205); the inboard centre (2) and the outboard row (4, 5, 6) have no station of their own (inferred: the engine has nine pylons). The intake pods are drawn with the model and carry no station (docs/f15i.md §7.1)",
+    "labels": "the TO's names shown in place of the numbers (to-fig59): 2A/B and 8A/B the wing pylons' missile rails, LCT-3 / RCT-3 and LCT-1 / RCT-1 each CFT's inboard front and rear stores stations; their missile stations 3C / 4C (left) and 7C / 6C (right) share those places (inferred, one engine pylon each); 2, 5 and 8 the wing and centreline stations",
+    "allowed": "the stores each station takes, by its number. Sourced: the 610 US gal tank on the wing pylons and the centreline (to-tanks); the Python 5 (avi24) and the AIM-120 (flight97) on the F-15I; the AIM-120 on the CFTs' LAU-106 launchers (to-stations); 2,000 lb JDAMs on the wing pylons and the CFTs' lower front and rear racks (v-220, v-205; six per jet, armyrec; seven with the centreline, twz-blu, fpri26), the CFT racks rated 2,000 lb (kopp85); the GBU-39 on BRU-61/A racks of four, up to 20 a jet (fpri26: five racks, inferred on the wing pylons, the centreline and the CFTs' front racks); the SPICE 1000 on the F-15I (twz-spice), a pair on the wing pylons as on the Baz (inferred). Inferred: two missiles on a pylon's rails, one store type a station; the BRU-61/A's weight and drag the F-35I's record's. Not offered: the AIM-9L and AIM-7 (sourced, avi24, but the sim has no record of them), the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source), the GBU-28 (its record waits on the targeting pod's job)",
+    "real_loadouts": "Strike, six penetrators: Operation New Order, 27 September 2024: 220's left side carries a 2,000 lb JDAM on the wing pylon and two in the CFT's lower row, front and rear, 205's right side the same three (v-220, v-205), six GBU-31(V)3 per jet (armyrec); the rails and the centreline empty on these views",
+    "inventory": "the stores the briefing lists as the jet's: the Python 5, the AIM-120, the GBU-31 and GBU-31(V)3, the GBU-39 the SPICE 1000 and the 610 US gal tank; no counts published"
   },
   "footnotes": {
     "w-f15e": "Wikipedia, \"McDonnell Douglas F-15E Strike Eagle\", Specifications (F-15E): span 42 ft 9.6 in, 1 × 20 mm M61A1 with 500 rounds, https://en.wikipedia.org/wiki/McDonnell_Douglas_F-15E_Strike_Eagle",
-    "model-232": "Oren Rozen, \"Hatzerim 240613 Raam\" (F-15I 232, Hatzerim, 24 June 2013), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg"
+    "model-232": "Oren Rozen, \"Hatzerim 240613 Raam\" (F-15I 232, Hatzerim, 24 June 2013), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg",
+    "to-gw": "USAF, TO 1F-15E-1, Flight Manual F-15E, change 2 of 15 March 1991, section V, Gross weight limitations (\"The maximum allowable gross weight for flight/ground operations and landing is 81,000 pounds\"), https://archive.org/details/f-15-e",
+    "to-asym": "USAF, TO 1F-15E-1, section VI, Flight with asymmetric loads, Weight limits (\"very departure resistant below 5,000 foot-pounds of asymmetry\"; \"spin resistant below 7,000 foot-pounds\"; \"safely flown at 30 units AOA or below with an asymmetric load as great as one full external wing tank\"), https://archive.org/details/f-15-e",
+    "to-stations": "USAF, TO 1F-15E-1 (the wing stations 2 and 8 with two missile rails each, the centreline 5, six racks on each CFT, LC-1..LC-6 and RC-1..RC-6, LAU-106 launchers in the CFTs' lower rows), as docs/f15i.md §3 reads it, https://archive.org/details/f-15-e",
+    "kopp85": "C. Kopp, \"F-15E – Anatomy of Strike Fighter\", Australian Aviation, March 1985 (each CFT's racks), as docs/f15i.md §3 cites it",
+    "usaf-f15e": "US Air Force, \"F-15E Strike Eagle\" fact sheet (four AIM-9 and four AIM-120), https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104499/f-15e-strike-eagle/",
+    "avi24": "D. Cenciotti, The Aviationist, 15 April 2024 (IAF photos: F-15Is with AIM-7, Python 5 and AIM-9L), https://theaviationist.com/2024/04/15/biden-talked-to-f-15e-aircrews/",
+    "flight97": "Flight International, \"Thunder due in 1997\", 12 November 1997 (the AIM-120 on the first F-15I), https://www.flightglobal.com/thunder-due-in-1997/18083.article",
+    "fpri26": "G. Plopsky, FPRI, \"Rising Lion's Air Offensive: Part I\", 12 March 2026 (the F-15I \"up to 20 SDBs or seven GBU-31 series weapons\"; BRU-61/As loaded onto F-15Is), https://www.fpri.org/article/2026/03/rising-lions-air-offensive-part-i/",
+    "twz-blu": "T. Rogoway and J. Trevithick, The War Zone, \"Unprecedented New View Of BLU-109 Bunker Buster Strike That Killed Hezbollah's Leadership\", 7 February 2025 (\"seven BLU-109/B-equipped JDAMs each\"), https://www.twz.com/air/unprecedented-new-view-of-blu-109-bunker-buster-strike-that-killed-hezbollahs-leadership",
+    "armyrec": "Army Recognition, 2024 (six GBU-31(V)3/B per jet; a defence site's analysis, secondary), https://www.armyrecognition.com/archives/archives-land-defense/land-defense-2024/analysis-which-bunker-buster-bomb-did-israel-use-to-eliminate-hezbollah-leader-nasrallah-in-beirut",
+    "v-220": "IDF Spokesperson's Unit, \"IAF - Operation New Order - 04\" (220 taking off: a 2,000 lb JDAM on the left wing pylon and two in the left CFT's lower row, front and rear), 27 September 2024, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:IAF_-_Operation_New_Order_-_04.jpg",
+    "v-205": "IDF Spokesperson's Unit, \"IAF - Operation New Order - 07\" (205 in its shelter, right side: the same three), 27 September 2024, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:IAF_-_Operation_New_Order_-_07.jpg",
+    "twz-spice": "T. Newdick, The War Zone, \"Israel Is Bringing SPICE 1000 Standoff Weapon To The F-35\", 16 September 2026 (the SPICE 1000 integrated on the F-15I Ra'am), https://www.twz.com/air/israel-is-bringing-spice-1000-standoff-weapon-to-the-f-35",
+    "globes10": "Globes, \"US to upgrade Israel Air Force precision munitions\", 4 May 2010 (the GBU-39 on the F-15I), https://en.globes.co.il/en/article-1000557096",
+    "to-tanks": "USAF, TO 1F-15E-1, section I, fuel system (\"External fuel can be carried in three external tanks ... mounted on the centerline and inboard wing station pylons\"), https://archive.org/details/f-15-e",
+    "to-fig59": "USAF, TO 1F-15E-1, section V, figure 5-9 sheet 1, External stores station identification (2A, 2, 2B; each CFT's inboard stores stations 3 FWD, 2 CTR, 1 AFT and outboard 6, 5, 4; the CFT missile stations 3C / 4C and 7C / 6C; the centreline 5; the LANTIRN targeting pod under the left intake, the navigation pod under the right), and sheet 2 (the normal release sequence LCT-1 / RCT-1, 5, LCT-3 / RCT-3 … 2, 8; CFT air-to-ground stores released before the wings'), https://archive.org/details/f-15-e"
   }
 }

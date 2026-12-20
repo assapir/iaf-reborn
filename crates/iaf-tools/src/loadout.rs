@@ -521,6 +521,41 @@ mod tests {
         assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["unmet"], json!([]));
     }
 
+    #[test]
+    fn raam_rails_cfts_and_racks() {
+        // The Ra'am (docs/f15i.md §3): 1..9 the engine's A..I, two missiles to a pylon's rails, the CFTs' tandem racks.
+        let u = unit("f15i");
+        let mut lo = default(&u);
+        assert_eq!((at(&lo, 1), at(&lo, 9), at(&lo, 4)), (("python-5", 2), ("python-5", 2), ("aim-120", 1)));
+        assert_eq!((mirror(&u, 1), mirror(&u, 3), mirror(&u, 4), mirror(&u, 5)), (Some(9), Some(7), Some(6), None));
+        assert_eq!((letter(&u, 3), letter(&u, 5)), (Some(2), Some(4)), "3 the CFT's rear rack C, 5 the centreline E");
+        // The 2,000 lb penetrators on the wing pylons and both CFT racks, as the 2024 photos; none on the rails.
+        for st in [2, 3, 4] {
+            assert!(put(&u, &mut lo, st, "gbu-31v3", true), "{st}");
+        }
+        assert!(!put(&u, &mut lo, 1, "gbu-31v3", true));
+        assert_eq!((at(&lo, 6), at(&lo, 7), at(&lo, 8)), (("gbu-31v3", 1), ("gbu-31v3", 1), ("gbu-31v3", 1)));
+        // Four GBU-39 to a BRU-61/A on a CFT's front rack, not its rear one (it holds the LAU-106).
+        assert!(put(&u, &mut lo, 4, "gbu-39", true) && !put(&u, &mut lo, 3, "gbu-39", false));
+        let load = sim_load(&u, &weapons(), &lo);
+        let row = |i: usize| (load[i][0].as_i64().unwrap(), load[i][1].as_i64().unwrap());
+        assert_eq!([row(0), row(1), row(2), row(3), row(5)], [(1002, 2), (1004, 1), (1004, 1), (1007, 4), (1007, 4)]);
+        assert_eq!(load[3][2], 147.0, "the BRU-61/A");
+        // The centreline's rack weighs on neither wing.
+        assert!(put(&u, &mut lo, 5, "gbu-39", false));
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!(a["imbalance_kg"].as_f64(), Some(0.0), "{}", a["imbalance_kg"]);
+        assert_eq!((&a["unmet"], &a["blocked"], &a["imbalanced"]), (&json!([]), &json!(false), &json!(false)));
+        assert_eq!((a["positions"]["4"].as_str(), a["labels"]["4"].as_str()), (Some("cft_front"), Some("LCT-3")));
+        // One penetrator off the left wing: past the TO's 7,000 ft-lb, a warning only.
+        take(&u, &mut lo, 2, false);
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!((a["imbalanced"].as_bool(), a["blocked"].as_bool()), (Some(true), Some(false)));
+        // Its sourced loadout hangs as written.
+        let real = &u["real_loadouts"][0]["stations"];
+        assert_eq!(parse(&u, real).len(), real.as_object().unwrap().len());
+    }
+
     /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
     /// (the one-load rule: a mission's default is refused where it is made).
     #[test]
@@ -721,9 +756,10 @@ mod tests {
     #[test]
     fn heaviest_loadouts_stay_under_the_maximum() {
         // No sourced loadout reaches a jet's maximum: the heaviest store on every station; a lower maximum is over.
-        let heavy: [(&str, &[(u32, &str)]); 2] = [
+        let heavy: [(&str, &[(u32, &str)]); 3] = [
             ("f16i", &[(1, "aim-120"), (2, "aim-120"), (3, "gbu-31"), (4, "tank-600")]),
             ("f35i", &[(1, "aim-9x"), (3, "gbu-31"), (4, "gbu-31"), (5, "aim-120")]),
+            ("f15i", &[(1, "aim-120"), (2, "gbu-31v3"), (3, "gbu-31v3"), (4, "gbu-31v3"), (5, "gbu-31v3")]),
         ];
         for (id, stores) in heavy {
             let mut u = unit(id);

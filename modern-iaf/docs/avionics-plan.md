@@ -28,7 +28,8 @@ The Ra'am (F-15I) gets no column: Modern IAF flies it from the Hangar and Scramb
 cockpit; its display frame (MPDs and MPCD: menus, programming, take command; `crates/iaf-avionics/src/mpd.rs`,
 [../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and waits on the look's approval, its displays lit and blank meanwhile. Its radar (the APG-70I's row `F15I`
 on the real FCR's controls, R1–R13 under the F-15's names), A/A and A/G radar formats, TSD, data link (the JTIDS knob)
-and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and wait on the same approval. Its Real HUD
+and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and wait on the same approval; its stations
+and stores are built ([weapons.md](weapons.md) §10). Its Real HUD
 (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 

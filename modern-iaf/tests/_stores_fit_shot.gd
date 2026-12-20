@@ -9,7 +9,7 @@
 extends "res://../tests/godot/base.gd"
 
 ## jet (airframe) -> its unit record and the plane folder.
-const JETS := {"f16i": ["f16i", "f16"], "f16": ["f16d", "f16"], "f35i": ["f35i", "f35i"]}
+const JETS := {"f16i": ["f16i", "f16"], "f16": ["f16d", "f16"], "f35i": ["f35i", "f35i"], "f15i": ["f15i", "f15i"]}
 ## The real station number -> the engine's pylon (front_end.gd jet_stores: the F-16's 10 J, 11 K, the F-35I's 5 D).
 const PYLON_F16 := {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 12, 11: 13}
 const PYLON_F35 := {1: 0, 3: 1, 4: 2, 5: 3, 7: 5, 8: 6, 9: 7, 11: 8}
@@ -49,6 +49,21 @@ const WHOLE := {
 		}
 	],
 	"f35i": [{1: "aim-9x", 3: "gbu-31", 9: "spice-1000", 11: "aim-9x"}],
+	"f15i":
+	[
+		{},
+		{
+			1: "python-5",
+			2: "tank-610",
+			3: "gbu-31v3",
+			4: "gbu-31v3",
+			5: "tank-610",
+			6: "gbu-39",
+			7: "aim-120",
+			8: "spice-1000",
+			9: "aim-120"
+		}
+	],
 }
 
 var dir := ""
@@ -133,7 +148,7 @@ func _shoot(jet: String, stores: Dictionary, i: int, name: String) -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	if i < 0:
-		cam.size = 9.0
+		cam.size = 12.0 if jet == "f15i" else 9.0  # the Ra'am's 19.4 m in the picture
 		cam.position = Vector3(60 if OS.get_environment("SHOT_RIGHT") != "" else -60, 0.3, 0)
 		cam.look_at(Vector3(0, 0.3, 0), Vector3.UP)
 		cam.near = 1.0

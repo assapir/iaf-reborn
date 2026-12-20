@@ -541,6 +541,49 @@ spread of the target (its blast radius, 50 m); a release at 150 ft shows LOW and
 delay OSBs and keys; CCRP, DTOS, LADD and MAN each burst within the blast radius of Target 1; MAN at 150 ft is LOW and
 a dud; a GBU-12 in CCRP with the Litening slaved and LASER ARM leaves by itself and hits on the spot.
 
+## 10. The F-15I Ra'am's stations and stores
+
+The Ra'am's stores are data on its unit record (`data/db/units/f15i.json`) over the shared stores code, as the
+Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station chart (TO 1F-15E-1 fig. 5-9 sheet
+1)[^to-f15e] names the real stations; the engine's nine pylons carry them as follows (numbers from the left wing):
+
+| no. | label | place (Loadout screen) | engine pylon | stores |
+|---|---|---|---|---|
+| 1 / 9 | 2A/B, 8A/B | Rails | A / I | two Python 5, or two AIM-120, on the wing pylon's two rails |
+| 2 / 8 | 2, 8 | Wing | B / H | 610 US gal tank, GBU-31, GBU-31(V)3, SPICE 1000, four GBU-39 on a BRU-61/A |
+| 3 / 7 | LCT-1, RCT-1 | CFT rear | C / G | GBU-31, GBU-31(V)3, AIM-120 (the 4C / 6C launcher) |
+| 4 / 6 | LCT-3, RCT-3 | CFT front | D / F | GBU-31, GBU-31(V)3, AIM-120 (3C / 7C), four GBU-39 |
+| 5 | 5 | Centreline | E | 610 US gal tank, GBU-31, GBU-31(V)3, four GBU-39 |
+
+- **The CFTs' tandem pair.** Each CFT's front and rear stations hold one store each, in tandem: the 2024 photos show
+  two 2,000 lb JDAMs there, front and rear. The CFT's centre station and its outboard row have no station of their
+  own (inferred: the engine has nine pylons).
+- **The default load** (Scramble, the AI): two Python 5 on each wing pylon's rails, an AIM-120 on each CFT station,
+  four and four as the USAF's F-15E. The real load "Strike, six penetrators" (Operational on the Loadout screen):
+  six GBU-31(V)3 on 2, 3, 4, 6, 7, 8, as photographed on 27 September 2024.
+- **The 610 US gal tank** (`tank-610`, ours, finless, 6.10 m by 0.82 m: `shared/extra/models/stores/SOURCES.md`) on the
+  wing pylons and the centreline, as the TO puts the external tanks[^to-f15e]: 1,847 kg of fuel, 288 kg empty.
+- **The limits.** The maximum take-off weight is the TO's 81,000 lb (36,741 kg); the balance turns amber past the TO's
+  7,000 ft-lb (968 kg·m), below which the jet is spin resistant[^to-f15e], a warning only.
+- **The release sequence.** The definition's `weapons.release_order` `CGEDFBH`: the CFTs' rear stations, the
+  centreline, their front stations, then the wings, the TO's normal sequence (CFT air-to-ground stores before the
+  wings'); Bomb release Real's pulses follow it ([../../docs/weapons.md](../../docs/weapons.md) §9.10).
+- **The hanging.** Bombs and tanks hang their lugs on the pylons' and racks' bottoms (the descriptor's `lugs`); the
+  two missiles of a wing pylon hang one on each rail, 2A and 2B (the descriptor's `rails`, `stores.gd` `place`).
+- **The ARMT format** (`shared/cockpit/f15/armt.gd`, on the display frame, which stays off until its look is approved:
+  `Settings.mpd_frame`). Its layout is inferred from TO 1F-15E-1 figs. 1-51, 1-55 and 1-57 (the real format is in the
+  non-public -34): the wing pylons and the centreline on the top row's PB20 / PB18 / PB16 (the store, its count under
+  it, a tank FUEL), the rails' missiles at PB1 / PB15, a column for each CFT (LCFT, RCFT) with its front and rear
+  stations at PB3 / PB4 and PB13 / PB12; the master mode, the selected weapon and RDY in the middle; GUN, CHAFF and
+  FLARE at the foot. A store's push button selects its station. WPN 1 / WPN 2 are offered only with a video weapon,
+  which the Ra'am does not carry.
+- **Not offered:** the AIM-9L and AIM-7 (both on IAF photos of 2024, not started: the sim has no record of them),
+  the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source). The GBU-28 comes with the targeting pod's work.
+- **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `every_campaign_load_hangs_and_flies`,
+  `heaviest_loadouts_stay_under_the_maximum`; `crates/iaf-avionics/src/stores.rs`
+  `real_pulses_follow_the_jets_sequence`; `modern-iaf/tests/test_sim_raam_stores.gd` (the load in flight, the tank's fuel,
+  the release sequence, the selection, the ARMT format's station select).
+
 [^dcs-f16]: Eagle Dynamics, *DCS: F-16C Viper Early Access Guide* (EN, 2026), a simulator manual of a Block 50 M4
     tape, "AIM-9 Missile Seeker Cueing", "SRM HUD Symbology" and "MRM MFD Symbology" (pp. 571–598):
     https://www.digitalcombatsimulator.com/en/downloads/documentation/dcs-viper_early_access_manual_en/
@@ -591,3 +634,6 @@ a dud; a GBU-12 in CCRP with the Litening slaved and LASER ARM leaves by itself 
 [^grayling]: U.S. Air Force photo, "A-10 Thunderbolt II drops live Mk 82, 500lb bombs on the Grayling Aerial Gunnery
     Range during Exercise Northern Strike 2014", Wikimedia Commons (public domain),
     https://commons.wikimedia.org/wiki/File:A-10_Thunderbolt_II_drops_live_Mk_82,_500lb_bombs_on_the_Grayling_Aerial_Gunnery_Range_during_Exercise_Northern_Strike_2014.png
+[^to-f15e]: USAF, TO 1F-15E-1, *Flight Manual F-15E*, change 2 of 15 March 1991: section I fuel system (the external
+    tanks on the centerline and inboard wing stations), section V fig. 5-9 (stores stations and release sequence),
+    section VI weight limits (lateral asymmetry): https://archive.org/details/f-15-e
