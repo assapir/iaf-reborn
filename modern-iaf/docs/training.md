@@ -308,7 +308,10 @@ not in the key list), runs it all at once
 | engine stopped (`set_engine_on(false)`, the ejection) | winds down as after a flame-out (phase "rundown", then "off"): the ENGINE and HYD/OIL cautions light; a new command starts from the beginning | the same | inferred |
 
 The F-15I's is the F-16's with TO 1F-15E-1's own two figures: the throttles to IDLE at 18 % RPM and the generators
-on line at 56 to 58 % (57 % here; `start.rs` `RAAM_JFS`); its times are the F-16's (inferred). The F-35I's engine steps are the F-16's: no public
+on line at 56 to 58 % (57 % here; `start.rs` `RAAM_JFS`); its times are the F-16's (inferred). Its avionics step is
+the three displays' power rockers and the HUD's BRT knob (the F-15 has no avionics master switch; TO p. 2-8); the
+up-front controls, the armament and the WSO's targeting pod come with the generators (`powered`;
+[../../docs/f15i.md](../../docs/f15i.md) §4.1). The F-35I's engine steps are the F-16's: no public
 figure (inferred). The sound: the JFS's (the IPP's) whine, the engine clip of E1b (`SFX_START_ENGINE`) with its
 pitch and level by the RPM, a light-off thump, and the JFS winding down at the generators ([sound.md](sound.md) §1.4). The probe measures 37 s to idle
 for the F-16s and 47 s / 92 s for the F-35I (the recorder samples 10 times a second; the scene takes a few frames).
@@ -715,8 +718,7 @@ current step from the notebook.
 **The ring.** Every card item with a part in the 3D cockpit rings it (`control`), the throttle at OFF included: the
 F-16s' engine lights ring their ENGINE and HYD/OIL PRESS lamps, their speedbrakes the throttle that carries the SPD BRK
 switch. An item read off a display, or worked by a key with no part of its own (the F-35I's refuelling door), has no
-ring. Its line says where to look; the F-15I's Avionics power, a key with no switch in the front seat, names its
-key. The F-35I's self test rings the RPM on the panoramic display. An item with no
+ring. Its line says where to look. The F-35I's self test rings the RPM on the panoramic display. An item with no
 `check` ticks as its section opens and is never the one to do. `modern-iaf/tests/test_training_rings.gd` checks every
 item a course lesson asks for, on every jet: its parts are in the 3D cockpit and outlined in the view with the head
 turned to them, its line in both languages; and lesson 1.1's ring with the body hidden off it (the F-15I has no

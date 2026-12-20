@@ -9,6 +9,7 @@
   right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
   canopy: [The canopy control handle, right wall.],
+  avionics: [The displays' power rockers and the #term("HUD")'s BRT knob, main instrument panel.],
 )
 
 This procedure takes the #jet.name from a cold, dark jet on its parking spot to a climb with the gear up. It follows the jet's checklist card, which keeps the sections and the order of the F-15E's normal procedures#to[section II, "Starting engines" to "Before takeoff", pages 2-6 to 2-12C]. The start takes a few minutes; most of that is the #term("INS") alignment.
@@ -36,7 +37,7 @@ These steps are the front cockpit's interior check, in the order of its panels: 
 #steps(
   "before_start",
   captions: caps,
-  figs: ("front", "lower_left", "left_fwd", "left_aft", "right_console", "engine_panel"),
+  figs: ("front", "avionics", "lower_left", "left_fwd", "left_aft", "right_console", "engine_panel"),
   seen: (
     main_power: [The lamps and the engine instruments come alive],
   ),
@@ -82,13 +83,14 @@ This section of the card gathers the items of the flight manual's "Before taxiin
 #steps(
   "after_start",
   captions: caps,
-  figs: ("lower_right", "left_aft", "left_fwd", "front"),
+  figs: ("avionics", "lower_right", "left_aft", "left_fwd", "front"),
   seen: (
     avionics: [The displays come up],
     cautions: [MASTER CAUTION light out],
   ),
   notes: (
-    avionics: [The F-15 has no avionics master switch: each system has its own. In the sim the key powers the displays and the systems together.],
+    avionics: [The F-15 has no avionics master switch: each system has its own; each display has its own power rocker#to[section I, "Multi-purpose display", figure 1-24, page 1-84]. #key("Avionics power") turns the three displays, the HUD and the sensor control panel's RADAR, RDR ALT and NAV FLIR on together.],
+    hud_on: [The BRT knob's detented OFF removes the HUD's power; turned clockwise it powers the HUD and sets the symbols' brightness#to[section I, "HUD controls", figure 1-21, page 1-68]. In the sim the knob has OFF and on.],
     ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8].],
     to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. In the sim the button moves only.],
     flight_controls: [The real check is made twice, with the #term("CAS") off and on, and watches the stabilators and the rudders from the cockpit#to[section II, "Before taxiing (front cockpit)", items 8 and 25, pages 2-8 to 2-11].],
@@ -167,7 +169,8 @@ The take-off is flown from memory. It is not on the card.
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
   [Nothing lights.], [No electrical power.], [Set #ctl("GEN_L") or #ctl("GEN_R") to ON.],
   [The throttle step does not start the engines.], [The JFS is not running yet.], [Pull #ctl("JFS_HANDLE") first; wait for JFS READY.],
-  [The displays stay dark.], [The avionics are off.], [#key("Avionics power").],
+  [The displays stay dark.], [Their power rockers are off.], [Set #ctl("PWR_MPD_L"), #ctl("PWR_MPCD") and #ctl("PWR_MPD_R") to ON, or #key("Avionics power").],
+  [The HUD stays dark.], [Its BRT knob is at OFF.], [Turn #ctl("HUD_BRT") out of OFF.],
   [The INS does not align.], [The knob is at OFF, or the jet moves.], [Set #ctl("INS") to GC or STOR, #ctl("BRAKE_HOLD") to HOLD.],
 )
 

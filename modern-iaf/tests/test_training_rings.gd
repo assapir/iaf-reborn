@@ -82,7 +82,7 @@ func _every_step(tv: Node, kb: Node, jet: String) -> void:
 				continue  # no lesson asks for it, or it ticks as its section opens: never the current item
 			var g: Dictionary = kb.data.get("gauges", {}).get(kb._family(), {}).get(it.id, {})
 			var ctl: Array = it.get("control", [])
-			# A key alone (the F-15I's Avionics power, which has no switch in the front seat): the notebook names it.
+			# A key alone (an item with no part of its own in the 3D cockpit): the notebook names it.
 			var ringed: bool = not ctl.is_empty() or not g.is_empty() or it.has("key")
 			check(ringed, "%s %s: a ring (a control or a gauge) or its key" % [jet, it.id])
 			for lang in ["en", "he"]:

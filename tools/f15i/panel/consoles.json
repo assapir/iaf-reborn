@@ -35,7 +35,7 @@
    ["t", 1047, 752, "FLAP", "FLAP"], ["k", 1195, 755, "", "RUD TRIM"],
    ["k", 1070, 821, "", "FORMATION"], ["t", 1123, 808, "", "ANTI COLLISION"], ["t", 1123, 846, "", "VERT TAIL FLOOD"],
    ["k", 1158, 821, "EXT_LIGHTS", "POSITION"],
-   ["T", 1073, 893, "TF_RADAR", "TF RDR"], ["T", 1118, 893, "", "RDR ALT"], ["K", 1160, 893, "RADAR", "RADAR"],
+   ["T", 1073, 893, "TF_RADAR", "TF RDR"], ["T", 1118, 893, "RDR_ALT", "RDR ALT"], ["K", 1160, 893, "RADAR", "RADAR"],
    ["r", 1190, 905, "", "RADAR EMERG light"],
    ["K", 1072, 946, "INS", "INS"], ["K", 1133, 950, "", "NAV FLIR GAIN"], ["T", 1173, 950, "NAV_FLIR", "NAV FLIR"],
    ["K", 1077, 998, "JTIDS", "JTIDS"], ["b", 1170, 998, "", "CC RESET"],

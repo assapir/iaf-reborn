@@ -7,6 +7,7 @@
   right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
   canopy: [The canopy control handle, right wall.],
+  avionics: [The displays' power rockers and the #term("HUD")'s BRT knob, main instrument panel.],
 )
 
 This section takes the #jet.name from the end of the landing roll to a cold, dark jet. It follows the last two sections of the checklist card, which are the F-15E's after-landing and engine shutdown procedures#to[section II, "After landing" and "Engine shutdown", pages 2-17 and 2-18A].
@@ -35,7 +36,7 @@ Stop on the parking spot.
 #steps(
   "shutdown",
   captions: caps,
-  figs: ("lower_right", "left_aft", "canopy"),
+  figs: ("lower_right", "left_aft", "avionics", "canopy"),
   seen: (
     throttle_off: [The #term("RPM") falls; the lamps and displays go dark as the generators drop off],
   ),

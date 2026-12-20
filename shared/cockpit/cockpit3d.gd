@@ -112,6 +112,10 @@ var _screen_mats := []  # every screen's material (_screen_viewport)
 ## The screens', the DED's levels, the DED knob's and the threat display's BRT shown (_lighting): unpowered 0, else
 ## MFD BRT.
 var _on_shown := Vector4.ONE
+## The F-15I's displays each lit by its own power rocker too (<model>.json "blank_power": {material: the rocker's
+## switch}; _blank_screens), and the rockers' positions last shown.
+var _blank_power := {}
+var _power_shown := []
 var _ded_mat: StandardMaterial3D  # the F-16's DED screen (_attach_display): dark with its UFC switch off
 var _pfl_mat: StandardMaterial3D  # the F-16's pilot fault list (_attach_display)
 var _rwr_mat: StandardMaterial3D  # the F-16's threat warning azimuth display (_attach_display)
@@ -752,13 +756,17 @@ func _lighting() -> void:
 			_rwr_seeded = true
 			switches[RWR_INT] = 1.0
 		twd = _knob(RWR_INT)
-	if Vector4(on, ded, dk, twd) != _on_shown:
+	var power := _blank_power.values().map(_powered)
+	if Vector4(on, ded, dk, twd) != _on_shown or power != _power_shown:
 		_on_shown = Vector4(on, ded, dk, twd)
+		_power_shown = power
 		for m: StandardMaterial3D in _screen_mats:
 			if not _screens.any(func(e): return e[2].material_override == m):
 				m.emission_energy_multiplier = (
 					ded if m == _ded_mat else (on * dk if m == _pfl_mat else (on * twd if m == _rwr_mat else on))
 				)
+				if _blank_power.has(m) and not _powered(_blank_power[m]):
+					m.emission_energy_multiplier = 0.0
 	# The display knobs (DISPLAY_KNOBS) in Modern IAF's F-16s; the 1998 game's 3D F-16 cockpit moves them only.
 	var knobs := _rest.has(HUD_BRT) and _ours()
 	if _rest.has(HUD_BRT):
@@ -1007,6 +1015,11 @@ func _attach_pcd(screen: MeshInstance3D, esis_screen: MeshInstance3D) -> void:
 		evp.add_child(esis)
 
 
+## An F-15I display's power: its rocker `prop` ON and the displays' system (MFD) up.
+func _powered(prop: String) -> bool:
+	return float(switches.get(prop, 1.0)) > 0.5 and cockpit.up("mfd")
+
+
 ## Ours (the F-15I's MPDs, MPCD, UFC and engine monitor display: tools/f15i/cockpit3d.py): a display whose formats are
 ## not built yet shows lit and blank, never another jet's pages: <model>.json `blank` {node: its glow's colour}, the
 ## screen's own glow as a powered screen with nothing drawn, dark without power and at the displays' brightness
@@ -1044,6 +1057,8 @@ func _blank_screens(model: Node3D) -> void:
 			mat.emission_texture = g
 		mi.material_override = mat
 		_screen_mats.append(mat)
+		if meta.get("blank_power", {}).has(name):
+			_blank_power[mat] = meta.blank_power[name]
 
 
 ## A SubViewport of `px` drawn on `screen` (emissive, under the glass's sheen), a child of this node.

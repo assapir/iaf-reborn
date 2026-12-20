@@ -26,9 +26,16 @@ func run() -> void:
 			var c: Dictionary = it.get("check", {})
 			if c.is_empty() or c.has("throttle_off") or c.has("gear"):
 				continue
+			if it.id == "jfs_off":  # JFS READY goes out by itself at the generators: a lamp, no click
+				var lit := func() -> bool: return not bool(tv.cockpit_3d.lamps_lit.get("jfs_run", false))
+				check(await _until(tv, lit, 120.0), "JFS READY out")
+			if it.id == "avionics":  # the displays' rockers and the HUD's knob need the generators (start.rs)
+				check(await _until(tv, func(): return tv.cockpit.power == 2, 120.0), "the generators on line")
 			await _do_item(tv, it, false)
 			for k in c.get("set", {}):
 				check(card.at(k, c.set[k]), "%s: %s at %s (%s)" % [it.id, k, c.set[k], card.record(k).get("prop")])
+			if it.id == "hud_on":  # no avionics master: the three rockers and the HUD's knob are the avionics step
+				check(tv.flight.start_on("avionics"), "the avionics on by the rockers and the HUD's knob")
 			for k in c.get("test", {}):
 				check(card.seen(k, float(c.test[k])), "%s: %s seen at %s" % [it.id, k, c.test[k]])
 			n += 1

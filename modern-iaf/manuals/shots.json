@@ -27,7 +27,7 @@
 "lower_right": ["JFS_HANDLE", "BRAKE_HOLD"],
 "lower_left": ["gear_handle", "HOOK", "PITCH_RATIO"],
 "left_fwd": ["CAS_PITCH", "CAS_ROLL", "CAS_YAW", "TO_TRIM", "ANTI_SKID", "LAND_TAXI", "FLAP"],
-"left_aft": ["INS", "RADAR", "TF_RADAR", "NAV_FLIR", "JTIDS"],
+"left_aft": ["INS", "RADAR", "TF_RADAR", "RDR_ALT", "NAV_FLIR", "JTIDS"], "avionics": ["PWR_MPD_L", "PWR_MPCD", "PWR_MPD_R", "HUD_BRT"],
 "right_console": ["OXY_SUPPLY", "ANTI_ICE_WSHLD", "ANTI_ICE_PITOT", "ANTI_ICE_ENG", "LT_TEST"],
 "front": ["MASTER_ARM", "FIRE_EXT", "lamp_master_caution_0"],
 "canopy": ["CANOPY"],

@@ -507,6 +507,23 @@ def main_panel(mats):
                  pull=True, travel=f35.PULL_M)
     f35.put_push("PEDAL_ADJ", fo3(642, 1150, 0.012, "P"), mats, "f15i/pedal-adj", w=0.024, round_=True, pull=True,
                  travel=0.01)
+    # The avionics' own power (the F-15E has no avionics master; TO pp. 1-68, 1-84, 2-8): the HUD control panel's BRT
+    # knob (Fig 1-21, under the UFC: build.py's knob 5, FO-3's at (474, 782)), OFF at its detent 120 deg left of the
+    # drawn index (inferred: Fig 1-21 prints OFF at its lower left), and each display's power rocker (Fig 1-24, build.py
+    # POWER), ON up.
+    hb = fo3(474, 782, 0.020, "U")
+    f35.reg("HUD_BRT", [f"knob5_{p}" for p in ("skirt", "body", "cap", "index")], hb @ Vector((0, 0, 0)),
+            [{"centre": [0, 0, 0], "axis": f35.gltf(hb.to_3x3() @ Vector((0, 0, 1))), "factor": -120.0,
+              "offset": 120.0}],
+            {"prop": "f15i/hud/brt", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True,
+             "modelled": 1.0})
+    for name, (x, y, d, g) in PLACES["power"].items():
+        pm = fo3(x, y, d + 0.0015, g)
+        f35.reg("PWR_" + name, [f"pwr_{name}"], pm @ Vector((0, 0, 0)),
+                [{"centre": [0, 0, 0], "axis": f35.gltf(pm.to_3x3() @ Vector((1, 0, 0))), "factor": -16.0,
+                  "offset": 8.0}],
+                {"prop": f"f15i/power/{name.lower()}", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0,
+                 "wrap": True, "modelled": 1.0})
 
 
 
@@ -841,7 +858,7 @@ def _wired(node, m, mats):
         # rest about 34 deg apart): it moves; the sim's data link is not on this jet
         rot(node, m @ Matrix.Rotation(math.radians(-33.0), 4, "Z"), mats, "f15i/sensor/jtids", ("",) * 5, deg=34.0,
             modelled=0.0, r=0.0075, ribs=8)
-    elif node in ("TF_RADAR", "NAV_FLIR"):
+    elif node in ("TF_RADAR", "NAV_FLIR", "RDR_ALT"):
         t(node, m, mats, f"f15i/sensor/{node.lower()}", modelled=0.0, length=0.010)
     elif node.startswith("FUEL_"):
         t(node, m, mats, f"f15i/fuel/{node.lower()[5:]}", modelled=1.0, length=0.011)
@@ -1287,6 +1304,7 @@ def export(out):
     # black, the colour MPCD's neutral, the EMD backlit grey-green (inferred), the UFC P1's maroon.
     meta["blank"] = {"MPD_L": [0.06, 0.12, 0.07], "MPD_R": [0.06, 0.12, 0.07], "MPCD": [0.06, 0.06, 0.07],
                      "EMD": [0.09, 0.11, 0.09]}
+    meta["blank_power"] = {n: f"f15i/power/{n.lower()}" for n in PLACES["power"]}  # each lit by its rocker too
     meta["blank"]["UFC_LCD"] = [0.14, 0.05, 0.072]  # P1: the UFC's windows dark maroon, their floor ~35/11/16 of 255 under dim text, the bars ~38/28/28, glass and bars close in tone (review 28: [0.16, 0.072, 0.10] read as one red block at half size)
     # Dark glass (P1's unlit faces read dark grey-green, not black, not the sky's blue): a faint, blurred clear-coat
     # sheen and the glow brighter toward the edge (cockpit3d.gd _blank_screens); a low specular, as at 0.12 (and a

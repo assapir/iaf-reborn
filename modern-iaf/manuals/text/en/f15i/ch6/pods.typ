@@ -13,7 +13,7 @@ The sensor control panel on the front left console carries the navigation pod's 
 The terrain-following radar flies the jet automatically at a set height above the ground; the pilot's stick override is the paddle switch held. A bell tone says that automatic terrain following has gone to manual, and the voice calls "TF FAILED" and "Obstacle ahead"#to[section I, "Audio warning system" and "Control stick", figure 1-13 sheet 4, page 1-47].
 
 #in-sim[
-  - The SENSOR panel's switches are drawn: NAV FLIR is the navigation pod's power only (#row("NAV_FLIR")), TF RADAR moves only. The rear cockpit is #term("not modelled"), so the targeting pod comes on with #key("Avionics power"). The sim gives the Ra'am a built-in targeting pod (`flir`), as the F-35I's: the real pod's station is not a game station and no pod is drawn.
+  - The SENSOR panel's switches are drawn: NAV FLIR is the navigation pod's power only (#row("NAV_FLIR")), TF RADAR moves only. The rear cockpit is #term("not modelled"): the targeting pod comes on with the generators, as the weapon systems officer would set its switch. The sim gives the Ra'am a built-in targeting pod (`flir`), as the F-35I's: the real pod's station is not a game station and no pod is drawn.
   - With a laser bomb selected, the sim's FLIR page can come up, and with the laser on (#key("Laser designator")) the GBU-28 flies to the camera's point (@ag-weapons). Its keys are #key("FLIR page"), #key("Laser designator") and #key("Laser arm").
   - #term("Not modelled"): the navigation pod's picture and terrain following, the TGT IR format on the displays, and the pods' crew controls. #nig
 ]

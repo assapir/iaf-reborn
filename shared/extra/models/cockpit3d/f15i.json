@@ -794,6 +794,74 @@
     "offset": 0.0
    }
   ],
+  "HUD_BRT": [
+   {
+    "prop": "f15i/hud/brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.40131,
+     0.91594
+    ],
+    "factor": -120.0,
+    "offset": 120.0
+   }
+  ],
+  "PWR_MPD_L": [
+   {
+    "prop": "f15i/power/mpd_l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": -16.0,
+    "offset": 8.0
+   }
+  ],
+  "PWR_MPD_R": [
+   {
+    "prop": "f15i/power/mpd_r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": -16.0,
+    "offset": 8.0
+   }
+  ],
+  "PWR_MPCD": [
+   {
+    "prop": "f15i/power/mpcd",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -16.0,
+    "offset": 8.0
+   }
+  ],
   "ANTI_SKID": [
    {
     "prop": "f15i/anti-skid",
@@ -997,6 +1065,23 @@
   "TF_RADAR": [
    {
     "prop": "f15i/sensor/tf_radar",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RDR_ALT": [
+   {
+    "prop": "f15i/sensor/rdr_alt",
     "centre": [
      0,
      0,
@@ -1482,6 +1567,11 @@
    0.072
   ]
  },
+ "blank_power": {
+  "MPD_L": "f15i/power/mpd_l",
+  "MPD_R": "f15i/power/mpd_r",
+  "MPCD": "f15i/power/mpcd"
+ },
  "hud_glass": [
   0.0,
   0.0,
@@ -1585,6 +1675,42 @@
    "press": 1.0,
    "rest": 0.0,
    "modelled": 0.0
+  },
+  "HUD_BRT": {
+   "prop": "f15i/hud/brt",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "PWR_MPD_L": {
+   "prop": "f15i/power/mpd_l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "PWR_MPD_R": {
+   "prop": "f15i/power/mpd_r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "PWR_MPCD": {
+   "prop": "f15i/power/mpcd",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
   },
   "ANTI_SKID": {
    "prop": "f15i/anti-skid",
@@ -1694,6 +1820,15 @@
   },
   "TF_RADAR": {
    "prop": "f15i/sensor/tf_radar",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RDR_ALT": {
+   "prop": "f15i/sensor/rdr_alt",
    "mode": "cycle",
    "min": 0.0,
    "max": 1.0,

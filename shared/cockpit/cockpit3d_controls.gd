@@ -520,13 +520,15 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
 			if tv.flight != null:
 				return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
-		"gen":  # the F-15I's GEN L / R: OFF without main power; with it, as set, or both ON when it came by its key
+		"gen", "mpd":  # the F-15I's GEN L / R: OFF without main power; with it, as set, or both ON when it came by its
+			# key. Its display power rockers the same with the displays' system (MFD): all ON when it came by the
+			# avionics key or a hot start.
 			if tv.flight != null:
-				if not tv.flight.start_on("main_power"):
+				if not tv.flight.start_on("main_power" if name == "gen" else "mfd"):
 					return 0.0
-				if not memo.has("gens"):  # counted once a sync, before either switch is shown
-					memo.gens = tv.cockpit_3d.clickable.gens_on()
-				return NAN if memo.gens > 0 else 1.0
+				if not memo.has(name):  # counted once a sync, before any of its switches is shown
+					memo[name] = tv.cockpit_3d.clickable.gens_on(name)
+				return NAN if memo[name] > 0 else 1.0
 		"twd_open", "twd_unknowns", "twd_sep":  # the threat warning prime panel's MODE, UNKNOWN, TGT SEP (ews.gd)
 			if tv.weapons.ews != null:
 				return 1.0 if bool(_ews(tv, memo, "twd")[name.trim_prefix("twd_")]) else 0.0
@@ -574,12 +576,13 @@ static func _ews(tv: Object, memo: Dictionary, which: String) -> Dictionary:
 	return memo[which]
 
 
-## The F-15I's generator switches set ON (system "gen"; the store's positions).
-func gens_on() -> int:
+## The F-15I's switches of system `system` set ON (the generators' "gen", the display power rockers' "mpd"; the
+## store's positions).
+func gens_on(system := "gen") -> int:
 	var sw: Dictionary = get_parent().switches
 	var n := 0
 	for e in _controls:
-		if e[1].get("system", "") == "gen" and float(sw.get(e[1].prop, 0.0)) > 0.5:
+		if e[1].get("system", "") == system and float(sw.get(e[1].prop, 0.0)) > 0.5:
 			n += 1
 	return n
 
@@ -591,6 +594,10 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 	if name == "gen":  # the F-15I's two generators, one main power: on with either, off only with both off
 		if is_nan(was) or (v > 0.5) != (was > 0.5):
 			cmd.call([210, 1 if gens_on() > 0 else -1, 0])  # the store already holds this switch's `v`
+		return
+	if name == "mpd":  # the F-15I's display power rockers, one system (MFD, command 219's p2 2): on with any ON
+		if is_nan(was) or (v > 0.5) != (was > 0.5):
+			cmd.call([219, 1 if gens_on("mpd") > 0 else -1, 2])
 		return
 	if name in F35_START:  # a command as the switch moves into or out of its on position: p1 1 on, -1 off
 		var at: float = F35_START[name][1]

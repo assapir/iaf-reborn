@@ -67,6 +67,10 @@ f15i:
   ENG_MASTER_L: {name: L MASTER switch, where: "engine control panel, right console, under its guard"}
   ENG_MASTER_R: {name: R MASTER switch, where: "engine control panel, right console, under its guard"}
   BRAKE_HOLD: {name: BRAKE HOLD switch, where: "main instrument panel, lower right"}
+  PWR_MPD_L: {name: left MPD power rocker, where: "the left MPD's top right corner"}
+  PWR_MPD_R: {name: right MPD power rocker, where: "the right MPD's top right corner"}
+  PWR_MPCD: {name: MPCD power rocker, where: "the MPCD's top right corner"}
+  HUD_BRT: {name: HUD BRT knob, where: "HUD control panel, under the UFC"}
   INS: {name: INS knob, where: "sensor control panel, left console"}
   CANOPY: {name: CANOPY handle, where: "right wall, over the console"}
   FLAP: {name: FLAP switch, where: "throttle quadrant, left console"}

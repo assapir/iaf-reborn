@@ -69,9 +69,29 @@
 "status": "partly",
 "note": "The navigation pod's power only: its FLIR picture and terrain following are not built for this jet."
 },
+"RDR_ALT": {
+"status": "works",
+"note": "The radar altimeter's power: its altitude on the HUD. OVERRIDE is not built."
+},
 "JTIDS": {
 "status": "moves",
-"note": "Turns through OFF, POLL, NORM, SIL and HOLD; this jet carries no data link in the sim. The targeting pod's power (the rear cockpit's TGT FLIR in the real jet) comes on with the Avionics power key."
+"note": "Turns through OFF, POLL, NORM, SIL and HOLD; this jet carries no data link in the sim. The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
+},
+"HUD_BRT": {
+"status": "partly",
+"note": "The HUD's power: OFF and on. The brightness between is not built."
+},
+"PWR_MPD_L": {
+"status": "works",
+"note": "The left MPD's power."
+},
+"PWR_MPD_R": {
+"status": "works",
+"note": "The right MPD's power."
+},
+"PWR_MPCD": {
+"status": "works",
+"note": "The MPCD's power."
 },
 "gear_handle": {
 "status": "works"

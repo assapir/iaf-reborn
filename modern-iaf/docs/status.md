@@ -3,6 +3,14 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I's avionics switches (2026-12-20, the user on A196: "instead of removing from the checklist, add the
+  buttons?!"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the front cockpit's own avionics power, by TO 1F-15E-1:
+  each display's power rocker (Fig 1-24, FO-3: MPD L, MPD R, the MPCD, each lighting its own display), the HUD's BRT
+  knob (Fig 1-21: the HUD's power), RDR ALT on the SENSOR panel (Fig 1-44: the radar altimeter's power). They work by
+  click; Ctrl+A throws the rockers, the HUD, RADAR, RDR ALT and NAV FLIR on together. The card and lessons 1.1 and 1.2 ask for them in the TO's
+  order (p. 2-8). TGT FLIR is the rear cockpit's (TO p. 2-12A, FO-7): the briefings name it as the instructor's in the
+  back seat, and the targeting pod, the up-front controls and the armament come with the generators. Open: the HUD's
+  brightness between OFF and on, RDR ALT's OVERRIDE.
 - **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup";
   [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
   Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and
@@ -47,7 +55,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   23.6-24.6 ms; the main view alone is 0.4-1.0 ms longer, the cockpit's viewport 0.7-1.4 ms shorter. The cut exterior
   seen from the seat is within the runs' noise (1.2 ms). The display formats' own viewports are in neither figure (the
   F-16I draws its formats, the Ra'am's displays are blank).
-  Every control moves; the start (generators, JFS), canopy, INS, the radar's and pods' power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), master caution, lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
+  Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), master caution, lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
   work by click and key (`f15i_status.json`). The MPDs, MPCD, UFC and engine monitor display are lit and blank (no F-15
   format built yet). Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: each engine started on its own (the
   6-DoF has one engine), the display formats (phase 4), the pilot's body with a centre stick, the rear seat.

@@ -103,8 +103,8 @@
               "f15i"
             ],
             "at": "start",
-            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR and NAV FLIR at OFF (SENSOR panel, left console), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
-            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR ו-NAV FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
+            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR, RDR ALT and NAV FLIR at OFF (SENSOR panel, left console), the HUD's BRT knob at OFF (under the UFC), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. TGT FLIR, at OFF, is on the rear cockpit's SENSOR panel: the instructor in the back seat sets it. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
+            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR, ‏RDR ALT ו-NAV FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להעביר את בורר BRT של ה-HUD ל-OFF (מתחת ל-UFC), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. TGT FLIR, ב-OFF, נמצא בלוח SENSOR של התא האחורי: המדריכה במושב האחורי מכוונת אותו. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
           },
           {
             "jets": [
@@ -735,8 +735,8 @@
             "switches": [
               "avionics"
             ],
-            "en": "AFTER ENGINE START: BRAKE HOLD at HOLD, then the avionics on ({key:122}: the F-15 has no avionics master switch), the INS knob one click to STOR (SENSOR panel, left console), RADAR, NAV FLIR and TF RADAR on, T/O TRIM pressed until its light, the cautions read and MASTER CAUTION out.",
-            "he": "יש לבצע את AFTER ENGINE START: להעביר את BRAKE HOLD ל-HOLD, ואז להפעיל את האוויוניקה ({key:122}: ב-F-15 אין מתג אוויוניקה ראשי), להעביר את בורר ה-INS בלחיצה אחת ל-STOR (לוח SENSOR, הקונסולה השמאלית), להפעיל את RADAR, ‏NAV FLIR ו-TF RADAR, ללחוץ על T/O TRIM עד שנורית שלו נדלקת, לבדוק את נוריות האזהרה והזהירות ולכבות את MASTER CAUTION."
+            "en": "AFTER ENGINE START: BRAKE HOLD at HOLD, then the three displays' power rockers to ON (each at its display's top right corner) and the HUD's BRT knob out of OFF ({key:122} throws them on together with the sensors: the F-15 has no avionics master switch), the INS knob one click to STOR (SENSOR panel, left console), NAV FLIR, RADAR, RDR ALT and TF RADAR on, T/O TRIM pressed until its light, the cautions read and MASTER CAUTION out. TGT FLIR to STBY is the rear cockpit's: the instructor in the back seat sets it.",
+            "he": "יש לבצע את AFTER ENGINE START: להעביר את BRAKE HOLD ל-HOLD, ואז להעביר את מתגי ההפעלה של שלוש התצוגות ל-ON (כל אחד בפינה הימנית העליונה של התצוגה שלו) ולהוציא את בורר BRT של ה-HUD מ-OFF ({key:122} מפעיל אותם יחד עם החיישנים: ב-F-15 אין מתג אוויוניקה ראשי), להעביר את בורר ה-INS בלחיצה אחת ל-STOR (לוח SENSOR, הקונסולה השמאלית), להפעיל את NAV FLIR, ‏RADAR, ‏RDR ALT ו-TF RADAR, ללחוץ על T/O TRIM עד שנורית שלו נדלקת, לבדוק את נוריות האזהרה והזהירות ולכבות את MASTER CAUTION. את TGT FLIR ל-STBY מכוונת המדריכה במושב האחורי, בלוח של התא האחורי."
           },
           {
             "jets": [
@@ -799,8 +799,8 @@
             "jets": [
               "f15i"
             ],
-            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off, the INS off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
-            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR ואת ה-INS, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
+            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off (the instructor turns TGT FLIR off in the back seat), the INS off, RDR ALT and the HUD's BRT knob off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
+            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR (המדריכה במושב האחורי מכבה את TGT FLIR), לכבות את ה-INS, לכבות את RDR ALT ואת בורר BRT של ה-HUD, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
           }
         ],
         "coordination": [
@@ -946,8 +946,8 @@
           "jets": [
             "f15i"
           ],
-          "en": "AFTER ENGINE START: BRAKE HOLD, the avionics, INS – STOR, the sensors",
-          "he": "יש לבצע את AFTER ENGINE START: ‏BRAKE HOLD, האוויוניקה, ‏INS – ‏STOR, החיישנים",
+          "en": "AFTER ENGINE START: BRAKE HOLD, the displays, the HUD, INS – STOR, the sensors",
+          "he": "יש לבצע את AFTER ENGINE START: ‏BRAKE HOLD, התצוגות, ה-HUD, ‏INS – ‏STOR, החיישנים",
           "wait": {
             "en": "aligned: 90 s",
             "he": "יישור: 90 שנ'"
@@ -964,8 +964,8 @@
           "jets": [
             "f15i"
           ],
-          "en": "INS off, the FLIRs off; throttles – OFF",
-          "he": "יש לכבות את ה-INS ואת ה-FLIR; מצערות – OFF",
+          "en": "NAV FLIR off; INS off; RDR ALT, HUD off; throttles – OFF",
+          "he": "יש לכבות את NAV FLIR, את ה-INS, את RDR ALT ואת ה-HUD; מצערות – OFF",
           "wait": {
             "en": "the RPM down, about a minute",
             "he": "הסל\"ד יורד, כדקה"
@@ -1227,7 +1227,7 @@
             "f15i"
           ],
           "when": [
-            "item:avionics"
+            "item:hud_on"
           ],
           "lines": [
             {

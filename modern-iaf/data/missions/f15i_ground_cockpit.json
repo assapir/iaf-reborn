@@ -64,6 +64,7 @@
     ],
     "checklist": [
       "sensors_off",
+      "hud_off",
       "cas_on",
       "anti_skid",
       "land_taxi_off",

@@ -89,6 +89,7 @@
     ],
     "checklist": [
       "sensors_off",
+      "hud_off",
       "cas_on",
       "anti_skid",
       "land_taxi_off",
@@ -112,6 +113,7 @@
       "jfs_off",
       "brake_hold",
       "avionics",
+      "hud_on",
       "ins_align",
       "sensors",
       "flight_controls",
@@ -147,8 +149,10 @@
       "anti_ice_off",
       "arm_safe",
       "brake_hold_on",
-      "avionics_off",
+      "pods_off",
       "ins_off",
+      "avionics_off",
+      "hud_off_end",
       "throttle_off",
       "gen_out",
       "canopy_open"

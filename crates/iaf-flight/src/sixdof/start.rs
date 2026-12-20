@@ -171,6 +171,8 @@ pub struct StartSpec {
     pub fadec: bool,
     /// By keys: the INS stored-heading alignment, s (0: none to fly).
     pub ins_align_s: f64,
+    /// Of `SYSTEMS`, those with no switch in the player's cockpit: on once the displays have power (the F-15I's).
+    pub powered: &'static [&'static str],
 }
 
 /// The F-16's (the Sufa, the Barak): the JFS cranks the engine to 20 % in 15 s, the
@@ -190,11 +192,16 @@ pub const JFS: StartSpec = StartSpec {
     starter_emergency: false,
     fadec: false,
     ins_align_s: 90.0,
+    powered: &[],
 };
 
 /// The F-15I's (TO 1F-15E-1 section II, "Starting engines"): the F-16's JFS sequence with the throttle to IDLE at 18 %
-/// RPM and the main generator on line at 56 to 58 % (57 % here); the times are the F-16's (inferred).
-pub const RAAM_JFS: StartSpec = StartSpec { lightoff_rpm: 18.0, generator_rpm: 57.0, ..JFS };
+/// RPM and the main generator on line at 56 to 58 % (57 % here); the times are the F-16's (inferred). The F-15E has no
+/// avionics master switch: the HUD's BRT knob (`mmc`), the displays' power rockers (`mfd`), RADAR and RDR ALT are the
+/// front cockpit's; the up-front controls and the armament system come with the power (the GND PWR panel's CC and
+/// PACS at AUTO), and the targeting pod is the rear cockpit's TGT FLIR, the WSO's (TO pp. 2-5, 2-8, 2-12A, 2-12B).
+pub const RAAM_JFS: StartSpec =
+    StartSpec { lightoff_rpm: 18.0, generator_rpm: 57.0, powered: &["st_sta", "ufc", "r_hdpt"], ..JFS };
 
 /// The F-35I's: battery, the IPP (10 s to run, inferred), the engine start button; the displays on the IPP's power;
 /// the aircraft declares itself ready 90 s after the start (AIR International, 2012). The engine's own steps are the
@@ -467,6 +474,14 @@ impl Start {
         }
         if self.displays_at.is_none() && (powered || emergency || (main && self.phase == Phase::Running)) {
             self.displays_at = Some(self.t);
+        }
+        // The systems with no switch of their own (`StartSpec::powered`) come on with the displays' power.
+        if self.displays_at.is_some() {
+            for (sw, _) in
+                self.systems.iter_mut().zip(SYSTEMS).filter(|(sw, n)| **sw == Sys::Off && s.powered.contains(n))
+            {
+                *sw = Sys::On(self.t);
+            }
         }
         // The INS knob left on through a main power loss aligns again once main power is back (inferred).
         if self.ins_aligning() && self.ins_at.is_none() && self.main_on() {
@@ -944,6 +959,28 @@ mod tests {
         assert_eq!(st.position("rdr_alt"), 2, "RDR ALT at RDR ALT");
         st.release("avionics");
         assert!(st.system(&JFS, "fcr") && st.system(&JFS, "rdr_alt") && !st.system(&JFS, "mmc"));
+    }
+
+    /// The user, 20 Dec 2026 ("instead of removing from the checklist, add the buttons?!"): the F-15I's avionics are its
+    /// HUD knob and display rockers; the up-front controls, the armament and the WSO's targeting pod come with the power.
+    #[test]
+    fn the_raam_avionics_are_the_hud_and_the_displays() {
+        let mut st = Start::default();
+        st.press(&RAAM_JFS, "main_power").unwrap();
+        st.displays_at = Some(0.0);
+        st.t = 10.0;
+        st.step(&RAAM_JFS, 0.1);
+        st.t = 20.0;
+        assert!(["st_sta", "ufc", "r_hdpt"].iter().all(|n| st.system(&RAAM_JFS, n)), "with the power");
+        assert!(!st.system(&RAAM_JFS, "mmc") && !st.on("avionics"), "the HUD and the displays wait for their switches");
+        st.press(&RAAM_JFS, "mmc").unwrap();
+        st.press(&RAAM_JFS, "mfd").unwrap();
+        st.t = 30.0;
+        assert!(st.on("avionics") && st.system(&RAAM_JFS, "mmc") && st.system(&RAAM_JFS, "mfd"));
+        // The avionics key off leaves the switchless ones to come back with the next step.
+        st.release("avionics");
+        st.step(&RAAM_JFS, 0.1);
+        assert!(st.on("ufc") && !st.on("mmc"));
     }
 
     #[test]

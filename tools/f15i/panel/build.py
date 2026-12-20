@@ -229,6 +229,16 @@ for i, (x, y, X, Y, host) in enumerate(D["buttons"]):
 # the MPDs' BRT / CONT rockers (P1: dark rockers at their bottom corners)
 for i, (x, y, X, Y, host) in enumerate(D.get("rockers", [])):
     hd = D["items"][host]["depth"]; prism(f"rocker{i}_{host}", rect([x, y, X, Y]), hd, hd + 0.003, grp(host, D["items"][host]), side=M_SCREEN)
+# Each display's power rocker at its top right corner, ON up (TO Fig 1-24; FO-3 draws all three, MPCD included), the
+# size of the bottom ones: the switches the 3D cockpit works (tools/f15i/cockpit3d.py PWR_*), their page place and
+# group handed on in PLACES. FO-3 at 150 dpi: the left MPD's 17 px in from its bezel's right edge and 27 px under its
+# top, the right MPD's 14 / 26 px, the MPCD's 13 / 30 px (the drawing's own asymmetry kept).
+POWER = {"MPD_L": (418.8, 653.7, "9L"), "MPD_R": (924.2, 652.5, "9R"), "MPCD": (656.7, 871.5, "20")}
+POWER_PLACE = {}
+for n_, (x, y, host) in POWER.items():
+    hd, g_ = D["items"][host]["depth"], grp(host, D["items"][host])
+    prism(f"pwr_{n_}", rect([x - 3.5, y - 9, x + 3.5, y + 9]), hd, hd + 0.003, g_, side=M_SCREEN)
+    POWER_PLACE[n_] = [x, y, hd, g_]
 def knob(i, x, y, r, g, hd, t):
     """P1: a black skirt, a knurled metal body t tall, a black cap with a white index line; its base hd proud"""
     prism(f"knob{i}_skirt", circ((x, y, r * 1.25), 20), hd, hd + 0.003, g, front=M_KNOB_CAP, side=M_KNOB_CAP)
@@ -490,6 +500,7 @@ FOLD["M"] = about_x(PY0, TILT).inverted() @ QM @ about_x(PY0, TILT)  # the fold 
 if MODE == "fold" and os.environ.get("PLACES"):  # each group's page -> airframe move, for tools/f15i/cockpit3d.py
     MU0 = about_x(PY0, TILT)
     json.dump({"S": S, "CX": CX, "Y0": Y0, "Z0": Z0, "PY0": PY0, "HROW": HROW,
+               "power": POWER_PLACE,
                "groups": dict({g: [list(r) for r in (MU0 @ FOLD.get(g, Matrix.Identity(4)))] for g in ("M", "U", "L", "R", "C", "WL", "WR", "P", "F")},
                           M0=[list(r) for r in MU0])},  # M0: the upper face unturned (parts placed at P1's pixels)
               open(os.environ["PLACES"], "w"))
