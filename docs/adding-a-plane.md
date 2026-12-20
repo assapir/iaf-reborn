@@ -96,7 +96,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `gun_rounds` (int) | `real_weapons.gd` `gun_rounds` | the Real gun rounds |
 | `gun` ({rpm, muzzle, guns}) | `real_weapons.gd` `jet_gun` | the jet's own gun's rate and muzzle velocity, where the record it fires stands in |
 | `flir` (bool) | `player_weapons.gd` | a built-in FLIR |
-| `weapons` {`arm_art`, `modern`, `loads`} | `mission_weapons.gd` `jet`, `modern_weapons.gd` `loads` | Arming art (`x_<id>`: `shared/extra/planes/<id>/arm`), the modern weapons `"always"`, and their stations (`{"<record id>": [count, "stations"]}`, the id a whole number) |
+| `weapons` {`arm_art`, `modern`, `loads`, `release_order`} | `mission_weapons.gd` `jet`, `modern_weapons.gd` `loads`, `player_weapons.gd` (`stores.set_order`) | Arming art (`x_<id>`: `shared/extra/planes/<id>/arm`), the modern weapons `"always"`, their stations (`{"<record id>": [count, "stations"]}`, the id a whole number), and the jet's normal release sequence as pylon letters (optional; [weapons.md](weapons.md) §9.10) |
 | `cockpit_3d` (string) | `cockpit3d.gd` `model_for` | the 3D cockpit's model (Extras "Cockpit": 3D; cockpit.md "3D cockpit") |
 | `hud_3d` | `cockpit3d.gd` | the 3D cockpit's HUD (`HUD_std` / `HUD_wide` / `HUD_arch`) |
 | `hud_tint` (number) | `cockpit3d.gd` | Modern IAF's combiner tint, a fraction of the full one (`SIM_TINT` 0 when absent) |

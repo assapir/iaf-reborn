@@ -198,13 +198,15 @@ pub struct Gun {
     pub guns: u32,
 }
 
-/// `weapons`: the Arming art, the modern weapons ("always"), and their stations: record id -> (count, stations A..I).
+/// `weapons`: the Arming art, the modern weapons ("always"), their stations: record id -> (count, stations A..I), and
+/// the jet's normal release sequence as pylon letters (`stores.rs` `Stores::order`).
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Weapons {
     pub arm_art: Option<String>,
     pub modern: Option<String>,
     pub loads: Option<BTreeMap<u32, (u32, String)>>,
+    pub release_order: Option<String>,
 }
 
 impl Airframe {

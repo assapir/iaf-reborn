@@ -91,6 +91,8 @@ const STORES := {
 	"spice1000": {"parts": Ours.SPICE1000},
 	"spice2000": {"parts": Ours.SPICE2000},
 	"spikenlos": {"parts": Ours.SPIKE_NLOS},
+	# The F-15's 610 US gal tank (tank-610, the Ra'am's), ours at its real size (SOURCES.md).
+	"f15ftk610": {"parts": Ours.TANK610},
 	"cbu87": {"orig": "cbu87/cbu87_m.gltf", "ac": ["Weapons/CBU-87/CBU-87.ac"], "drop": ["BLU-97"], "tris": 5000},
 	"f16ftk":
 	{

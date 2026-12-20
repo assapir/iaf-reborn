@@ -327,6 +327,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	master_arm = not Settings.starts_safe()
 	var load: Array = _given_load if not _given_load.is_empty() else _arm(Stores.loadout(entity, object), entity)
 	stores.setup(load, db, desc, _pilon_of, jet_type)
+	stores.set_order(str(Settings.airframe(jet_type).get("weapons", {}).get("release_order", "")))
 	# The selection starts on a loaded station: the first loaded pylon, else the gun. On an empty station '[' never
 	# cycles (an empty type counts as "not AA" in NAV, master.rs ag_key_cycles), so 315's bombs were unreachable.
 	# UNCERTAIN: the original's initial selection (its store setup FUN_0053b580 is not fully read).

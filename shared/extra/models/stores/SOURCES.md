@@ -93,7 +93,7 @@ the same licence.
 
 ## Our own
 
-`pyth5.glb`, `gbu39.glb`, `bru61.glb`, `ter9.glb`, `bru57.glb`, `popeye.glb`, `gbu28.glb`, `spice1000.glb`, `spice2000.glb` and `spikenlos.glb` are ours,
+`pyth5.glb`, `gbu39.glb`, `bru61.glb`, `ter9.glb`, `bru57.glb`, `popeye.glb`, `gbu28.glb`, `spice1000.glb`, `spice2000.glb`, `spikenlos.glb` and `f15ftk610.glb` are ours,
 made by `tools/stores/build.gd` from the shapes in `tools/stores/ours.gd` (no third-party mesh or texture), under the
 repository's licence (GPL-3.0-or-later). Their sizes come from these sources; the rest is measured by eye on the
 photos (inferred):
@@ -105,6 +105,14 @@ photos (inferred):
   https://www.boeing.com/content/dam/boeing/boeingdotcom/defense/weapons-weapons/images/small_diameter_bomb_product_card.pdf;
   BRU-61/A 143 × 16 × 16 in: the same card; photos: Commons, Category:GBU-39 Small Diameter Bomb ("BRU-61+4xGBU-39.jpg",
   "Boeing GBU-39 Small Diameter Bomb.jpg", "SDB3.jpg"), https://commons.wikimedia.org/wiki/Category:GBU-39_Small_Diameter_Bomb
+- F-15 610 US gal tank (`f15ftk610.glb`): 610 US gal: USAF, TO 1F-15E-1 ("CENTERLINE 610 GAL FUEL TANK", the
+  external tanks on the centreline and the inboard wing stations), https://archive.org/details/f-15-e; 240 in (6.10 m)
+  long: T. H. Thomason, "Things under wings: F4H / F-4 Phantom", Tailspin Topics, June 2013 (his reading of a McDonnell
+  stores drawing; his 26 in diameter could not hold 610 US gal, so the 0.82 m across is inferred from the capacity),
+  https://tailspintopics.blogspot.com/2013/06/things-under-wings-f4h-f-4-phantom.html; the profile's shape measured from
+  FlightGear's F-15 tank (Zaretto's `f15c.ac`, the shape's proportions only, no mesh taken); finless, as on the photo
+  "Two F-15I Ra'am.JPEG" (TSgt K. Gruenwald, USAF, public domain),
+  https://commons.wikimedia.org/wiki/File:Two_F-15I_Ra%27am.JPEG
 - TER-9/A and BRU-57/A (Modern IAF's racks of three Mk 82 and two GBU-38): no published dimensions found; their
   shapes and sizes are inferred, set by the bombs they carry (a beam with slanted lower sides; a beam with a
   crosspiece and two ejector housings).

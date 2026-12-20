@@ -493,6 +493,8 @@ fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V) -> Resu
         "gun",
         "end_wing",
         "stations",
+        "lugs",
+        "rails",
         "landing_light",
         "cockpit_cut",
         "notes",
@@ -915,9 +917,20 @@ const ARM_LIGHT: [f32; 3] = [0.42, 0.7, 0.36];
 const DRAW_PX_M: f32 = 90.0;
 const DRAW_SS: usize = 2;
 const DRAW_LINE: [u8; 3] = [0xdf, 0xe3, 0xe8];
-/// The F-15I's stations on the drawing, by real station number (docs/f15i.md §3): the wing pylons 2 / 8 and the
-/// centreline 5, from the descriptor's StationB / StationE / StationH.
-const DRAW_STATIONS: &[(&str, &str)] = &[("2", "StationB"), ("5", "StationE"), ("8", "StationH")];
+/// The F-15I's stations on the drawing, by the unit record's numbers (modern-iaf/data/db/units/f15i.json `positions`):
+/// 1..9 from the left wing, the engine's pylons A..I. The wing pylons' rails 1 / 9, the wing pylons 2 / 8 (the real
+/// 2 and 8), the CFTs' lower rear and front racks 3 / 7 and 4 / 6 (one place each side from ahead), the centreline 5.
+const DRAW_STATIONS: &[(&str, &str)] = &[
+    ("1", "StationA"),
+    ("2", "StationB"),
+    ("3", "StationC"),
+    ("4", "StationD"),
+    ("5", "StationE"),
+    ("6", "StationF"),
+    ("7", "StationG"),
+    ("8", "StationH"),
+    ("9", "StationI"),
+];
 
 /// The model's triangles as it stands on the ground (every part at rest, the closed gear doors left out), for the
 /// pictures.

@@ -236,3 +236,33 @@ const GBU28 := [
 	{"box": [Vector3(0, 0.195, 2.98), Vector3(0.05, 0.03, 0.10)], "rgb": DARK},
 	{"box": [Vector3(0, 0.195, 3.74), Vector3(0.05, 0.03, 0.10)], "rgb": DARK},
 ]
+
+## The F-15's 610 US gal tank (Modern IAF's tank-610, the Ra'am's wing and centreline tank): 6.10 m long (240 in, a
+## McDonnell stores drawing scaled, SOURCES.md), 0.82 m across (inferred: the size that holds 610 US gal in this
+## profile, 667 US gal outside the skin); finless, an ogive nose over its first 1.7 m and a tail tapering over its last
+## 2 m to a small blunt end, as on F-15I 234's photo (SOURCES.md); the profile's shape measured from FlightGear's F-15
+## tank (Zaretto's f15c.ac, 5.30 m by 0.71 m: smaller than the real tank, its shape only); light grey, two suspension
+## lugs on top 30 in apart (the 14 / 30 in lugs' larger spacing, inferred).
+const TK610_BODY := [
+	[0.0, 0.0],
+	[0.01, 0.05],
+	[0.035, 0.09],
+	[0.13, 0.153],
+	[0.25, 0.20],
+	[0.48, 0.274],
+	[0.77, 0.337],
+	[1.19, 0.391],
+	[1.67, 0.41],
+	[4.08, 0.41],
+	[4.71, 0.372],
+	[5.36, 0.36],
+	[5.66, 0.211],
+	[5.87, 0.155],
+	[6.08, 0.06],
+	[6.10, 0.0]
+]
+const TANK610 := [
+	{"lathe": TK610_BODY, "rgb": GREY},
+	{"box": [Vector3(0, 0.42, 2.67), Vector3(0.05, 0.03, 0.10)], "rgb": DARK},
+	{"box": [Vector3(0, 0.42, 3.43), Vector3(0.05, 0.03, 0.10)], "rgb": DARK},
+]

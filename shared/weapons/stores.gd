@@ -164,7 +164,10 @@ func setup(load: Array, db: RefCounted, descriptor: Dictionary, pilon_of: Callab
 		if st.drawn:
 			var pilon = pilon_of.call(w.model_path) if pilon_of.is_valid() else null
 			var racked: bool = load[i].size() > 2 and float(load[i][2]) > 0.0  # a rack's weight: the stores on a rack
-			st.merge(place(i, attach, n, w.type in BOMBS or w.has("gps"), String(w.model_path), pilon, racked), true)
+			st.merge(
+				place(i, attach, n, w.type in BOMBS or w.has("gps"), String(w.model_path), pilon, racked, descriptor),
+				true
+			)
 		stations[i] = st
 		var r := {
 			"type": w.type,
@@ -208,8 +211,14 @@ static func pylon_pitch(descriptor: Dictionary, i: int) -> Array:
 ## The store places of station `i` (`count` stores of the model at `path`, `bomb` the bomb rack layout, `pilon` the
 ## store's Pilon helper or null): {slots [glTF]}, the original's (IafStores.slots, FUN_0053c990); with `racked` and a
 ## rack of ours for the store (rack_layout) {slots, rolls, rack, rack_at}. The flight (setup) and the Hangar's and the
-## Loadout screen's jet (turntable.gd) alike.
-static func place(i: int, attach: Vector3, count: int, bomb: bool, path: String, pilon, racked: bool) -> Dictionary:
+## Loadout screen's jet (turntable.gd) alike. Ours: a descriptor's `rails` for the station (the Ra'am's wing pylons' two
+## rails, raam.py) place its missiles there, one to a rail.
+static func place(
+	i: int, attach: Vector3, count: int, bomb: bool, path: String, pilon, racked: bool, descriptor := {}
+) -> Dictionary:
+	var rails: Array = descriptor.get("rails", {}).get(FRAMES[i], [])
+	if not bomb and count > 1 and rails.size() >= count:
+		return {"slots": rails.slice(0, count).map(func(r): return Vector3(r[0], r[1], r[2]))}
 	var lay := rack_layout(path, attach) if racked else {}
 	if not lay.is_empty():
 		return lay
@@ -392,6 +401,15 @@ func next_station() -> int:
 ## in pairs mode, else one), the selection moved to the first; empty without rounds.
 func real_pulse(pairs: bool) -> PackedInt32Array:
 	return _s.real_pulse(pairs)
+
+
+## Ours: the jet's normal release sequence, pylon letters (its definition's `weapons.release_order`: the F-15I's CFT
+## stations before its wings', TO 1F-15E-1 fig. 5-9); real_pulse follows it. "" keeps the outboard-first rule.
+func set_order(letters: String) -> void:
+	var order := PackedInt32Array()
+	for c in letters:
+		order.append(LETTERS.find(c))
+	_s.set_order(order)
 
 
 ## After a store left station i (FUN_0053bf10 -> FUN_0053c8b0): count, weight and drag.

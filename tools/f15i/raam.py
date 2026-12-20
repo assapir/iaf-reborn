@@ -405,6 +405,13 @@ def describe(path):
         "gun": gl(pts["StationGun"]),
         "end_wing": {"left": gl(pts["EndWingL"]), "right": gl(pts["EndWingR"])},
         "stations": {k: gl(v) for k, v in sorted(pts.items()) if k.startswith("Station")},
+        # The pylons' and the CFTs' bottoms, where a bomb's or a tank's lugs hang (stores.gd attach_point): the stations'
+        # own points, set on the pylons' and racks' bottoms (Modern IAF's weapons.md §10).
+        "lugs": {"Station" + c: gl(pts["Station" + c]) for c in "BCDEFGH"},
+        # A wing pylon's two missile rails, 2A / 2B (8A / 8B), its outer one the station's point and its inner one as
+        # far in (stores.gd place: two missiles on a station).
+        "rails": {"Station" + c: [gl(pts["Station" + c]), gl(pts["Station" + c] + Vector((s * 0.34, 0, 0)))]
+                  for c, s in (("A", 1), ("I", -1))},
         "landing_light": {"part": "LdgF", "at": [0.0, -0.55, -0.13]},
         # The cockpit view's own jet cut from this model (aircraft_model.gd cockpit_cut): the front cockpit's box round
         # the eye cleared for the 3D cockpit (tools/f15i/cockpit3d.py): out to the sills (SILL_W) and 4 cm more, down

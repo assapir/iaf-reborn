@@ -977,6 +977,9 @@ pub fn pre_set(
     Some(loadout::to_json_with(&stores, &picks))
 }
 
+/// How near the jet's middle a station in the drawing is on it (m).
+const CENTRE_M: f64 = 0.05;
+
 /// Each station's distance from the jet's middle (m, + toward the right wing) in the drawing
 /// (`data/drawings/<unit id>_front.json` beside `weapons`' folder, its `px_per_m`; station 1, the left wing tip, at the
 /// drawing's right). Empty without the drawing.
@@ -988,8 +991,10 @@ fn arms(unit: &Value, weapons: &Path) -> Vec<(u32, f64)> {
         let xs: Vec<(u32, f64)> =
             d["stations"].as_object()?.iter().filter_map(|(k, v)| Some((k.parse().ok()?, v[0].as_f64()?))).collect();
         let mid = xs.iter().map(|x| x.1).sum::<f64>() / xs.len().max(1) as f64;
-        // The drawing faces the reader: the left wing (station 1) on its right, x above the middle.
-        Some(xs.into_iter().map(|(st, x)| (st, (mid - x) / px)).collect())
+        // The drawing faces the reader: the left wing (station 1) on its right, x above the middle. A station within
+        // CENTRE_M of the middle is on it (the Ra'am's centreline: the drawing's places are rounded to 0.1 px).
+        let arm = |x: f64| if ((mid - x) / px).abs() > CENTRE_M { (mid - x) / px } else { 0.0 };
+        Some(xs.into_iter().map(|(st, x)| (st, arm(x))).collect())
     };
     read().unwrap_or_default()
 }

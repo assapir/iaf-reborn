@@ -521,6 +521,27 @@ mod tests {
         assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["unmet"], json!([]));
     }
 
+    /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
+    /// (the one-load rule: a mission's default is refused where it is made).
+    #[test]
+    fn every_campaign_load_hangs_and_flies() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/campaigns");
+        for f in std::fs::read_dir(dir).unwrap() {
+            let c: Value = serde_json::from_slice(&std::fs::read(f.unwrap().path()).unwrap()).unwrap();
+            for (key, load) in c["loadouts"].as_object().into_iter().flatten() {
+                let u = unit(key.rsplit('.').next().unwrap());
+                let lo = parse(&u, load);
+                assert_eq!(lo.len(), load.as_object().unwrap().len(), "{key}: a store its station does not take");
+                let a = crate::briefing::arming(&u, &weapons(), &lo);
+                assert_eq!(
+                    (&a["unmet"], &a["blocked"], &a["over"]),
+                    (&json!([]), &json!(false), &json!(false)),
+                    "{key}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn modern_records_carry_their_public_figures() {
         // id → its modern_weapons.gd record, then each figure within its public range (real-weapons.md §1.6).

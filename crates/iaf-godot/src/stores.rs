@@ -148,6 +148,13 @@ impl IafStores {
         self.stores.real_pulse(pairs).into_iter().map(|i| i as i32).collect()
     }
 
+    /// The jet's normal release sequence, pylon indexes (its definition's `weapons.release_order`); empty: outboard
+    /// first.
+    #[func]
+    fn set_order(&mut self, order: PackedInt32Array) {
+        self.stores.order = order.as_slice().iter().filter_map(|&i| usize::try_from(i).ok()).collect();
+    }
+
     #[func]
     fn fired(&mut self, i: i64) {
         self.stores.fired(idx(i));

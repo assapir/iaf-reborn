@@ -25,6 +25,7 @@
   "weapons": {
     "arm_art": "x_f15i",
     "modern": "always",
+    "release_order": "CGEDFBH",
     "loads": {
       "1002": [2, "AI"],
       "1003": [1, "BCDEFGH"],
@@ -60,6 +61,7 @@
     "flir": "a built-in targeting pod with a laser for the laser bombs (the GBU-28): Israel bought the LANTIRN navigation pod and the Sharpshooter targeting pod for its F-15Is (Aviation Week, 11 October 1996); the real pods hang on the intake pylons, which have no game station (inferred); docs/f15i.md §3",
     "gun_rounds": "F-15E: M61A1, 500 rounds (USAF fact sheet); the F-15I's own count is open",
     "weapons.arm_art": "its own Arming art, x_f15i (arm/arm.json; the front view setup renders from the model)",
+    "weapons.release_order": "the normal release sequence, pylon letters (TO 1F-15E-1 fig. 5-9 sheet 2: LCT-1 / RCT-1, station 5, LCT-3 / RCT-3, then stations 2 and 8; CFT air-to-ground stores before the wings'): C / G the CFTs' rear stations, E the centreline, D / F their front ones, B / H the wing pylons; Bomb release Real's pulses follow it (stores.rs real_pulse)",
     "weapons.loads": "modern_weapons.gd record id -> [count, stations A..I] (docs/f15i.md §3): Python 5 two per wing pylon as the F-15's AIM-9L (IAF photos, April 2024); BLU109 (1004, the GBU-31(V)3) and GBU-31 (1003, the Mk 84 body, GBU-31(V)1) each on the wing pylons B / H, the CFT stations C, D, F, G and the centreline E: seven per jet (BLU109: The War Zone 2025; GBU-31: \"seven GBU-31 series weapons\", FPRI 2026; stations inferred; the user's decision 2026-11-02); SPICE 1000 a pair on the wing pylons B / H, as on the Baz (The War Zone 2026; the F-15I's own stations inferred); GBU-39 four to a BRU-61/A on B, D, E, F, H: 20 (FPRI 2026; stations inferred: the CFTs' inner 2,000 lb racks D / F); GBU-28 on B, E, H (Globes 2005 / 2010; stations inferred: too heavy for the CFT racks)"
   }
 }

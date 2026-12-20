@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's release sequence, 610 US gal tank and ARMT format (2026-12-20, the user, 20 Dec: "think how we
+  can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
+  `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal
+  tank (`tank-610`, ours), the descriptor's lugs and the wing pylons' two rails, and the ARMT format on the display
+  frame (off with the frame; layout inferred). The stations themselves wait on the Loadout screen's approval. Fixed:
+  Epic Fury's Barak CAP load named the AIM-9X, which the Barak does not take, so it flew two missiles short; it
+  carries the Python 5, and a test checks that every campaign load hangs as written.
 - **The F-15I Ra'am's display frame (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
   campagin"; [research/f15i.md](research/f15i.md) §10 phase 4a):** the two MPDs and the MPCD as one frame
   (`crates/iaf-avionics/src/mpd.rs`, `shared/cockpit/f15_mpd.gd`; [../../docs/f15i.md](../../docs/f15i.md) §4.2):

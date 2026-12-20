@@ -154,7 +154,9 @@ func show_jet(plane: String, stores: Dictionary) -> bool:
 		var attach := Stores.attach_point(desc, i, path, st.lugged)
 		var n := int(st.count)
 		var at := {"index": i, "w": {"model_path": path}}
-		at.merge(Stores.place(i, attach, n, st.bomb, path, PlayerWeapons._pilon_of(path), st.get("racked", false)))
+		at.merge(
+			Stores.place(i, attach, n, st.bomb, path, PlayerWeapons._pilon_of(path), st.get("racked", false), desc)
+		)
 		var nodes: Array = PlayerWeapons.hang(at, m).nodes
 		for k in nodes.size():
 			nodes[k].visible = k < n  # as the flight shows them (PlayerWeapons._update_store_nodes)

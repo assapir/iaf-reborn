@@ -188,6 +188,9 @@ pub struct Stores {
     pub player: bool,
     /// Physics option "Stores weight fix" (ours): every store counted, pounds converted to kg.
     pub weight_fix: bool,
+    /// Ours: the jet's normal release sequence, pylon indexes (its aircraft definition's `weapons.release_order`; the
+    /// F-15E's TO puts the CFT stations before the wings'), which [`Self::real_pulse`] follows; empty: outboard first.
+    pub order: Vec<usize>,
     /// W+0x94 Unlimited ammo.
     unlimited: bool,
     /// W+0xc0: a fuel tank is carried.
@@ -370,11 +373,23 @@ impl Stores {
         let Some(w) = self.current().map(|s| s.weapon.clone()) else { return Vec::new() };
         let has = |i: usize| self.station(i).is_some_and(|s| s.same_weapon(&w) && s.displayed() > 0);
         let mirror = |i: usize| (i < PYLONS && i != 4).then(|| PYLONS - 1 - i);
+        let last_same = |st: &Self| st.just_fired && st.station(st.last_fired).is_some_and(|s| s.same_weapon(&w));
+        // The next station in the jet's sequence that holds rounds, with its mirror when that holds rounds too.
+        if let Some(&i) = self.order.iter().find(|&&i| has(i)) {
+            let mut out = match mirror(self.last_fired).filter(|&m| !pairs && last_same(self) && has(m)) {
+                Some(m) => vec![m],
+                None => vec![i],
+            };
+            if pairs && let Some(m) = mirror(out[0]).filter(|&m| has(m)) {
+                out.push(m);
+            }
+            self.cur = out[0];
+            return out;
+        }
         let full = (0..4).find(|&i| has(i) && has(PYLONS - 1 - i));
-        let last_same = self.just_fired && self.station(self.last_fired).is_some_and(|s| s.same_weapon(&w));
         let out = match (pairs, full) {
             (true, Some(i)) => vec![i, PYLONS - 1 - i],
-            _ => match mirror(self.last_fired).filter(|&m| last_same && has(m)) {
+            _ => match mirror(self.last_fired).filter(|&m| last_same(self) && has(m)) {
                 Some(m) => vec![m],
                 None => match full {
                     Some(i) => vec![i],
@@ -806,6 +821,25 @@ mod tests {
     fn real_singles_alternate_wings() {
         let mut s = six_singles();
         assert_eq!(run(&mut s, false), [[1], [7], [2], [6], [3], [5]]);
+    }
+
+    /// The F-15E's normal release sequence (TO 1F-15E-1 fig. 5-9 sheet 2): the CFTs' rear stations, the centreline,
+    /// the CFTs' front stations, the wings last, in pairs and in singles.
+    #[test]
+    fn real_pulses_follow_the_jets_sequence() {
+        let raam = || {
+            let mut s = Stores { player: true, order: vec![2, 6, 4, 3, 5, 1, 7], ..Stores::default() };
+            let mut stations: [Option<Station>; STATIONS] = Default::default();
+            for (i, s) in stations.iter_mut().enumerate().take(8).skip(1) {
+                *s = st(500, "GBU-31", 1.0);
+                s.as_mut().unwrap().arm = i as f64 - 4.0;
+            }
+            s.setup(stations);
+            s.cur = 1;
+            s
+        };
+        assert_eq!(run(&mut raam(), true), [vec![2, 6], vec![4], vec![3, 5], vec![1, 7]]);
+        assert_eq!(run(&mut raam(), false), [[2], [6], [4], [3], [5], [1], [7]]);
     }
 
     #[test]

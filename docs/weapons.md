@@ -807,6 +807,12 @@ releases stay original.
 - **One pulse in SGL**, or in PAIRS with no full pair left: after a store, its mirror station on the other wing when
   that holds the weapon; else the left station of the outboard-most full pair; else the station whose store leaves
   the lateral moment nearest 0 (an odd store left, the centreline last). Inferred from the sources above.
+- **A jet's own sequence** (ours, the F-15I Ra'am): an aircraft definition's `weapons.release_order` (pylon letters)
+  replaces the outboard-first rule: each pulse starts at the first station in it that holds the weapon, PAIRS adds
+  its mirror station when that holds the weapon too, SGL still takes the mirror after a store. The Ra'am's is the
+  F-15E's normal release sequence, `CGEDFBH`: the CFTs' rear stations, the centreline, the CFTs' front stations,
+  the wing pylons last (TO 1F-15E-1 fig. 5-9 sheet 2: "CFT air-to-ground stores must be released before wing
+  air-to-ground stores"; [f15i.md](f15i.md) §3).
 - **Interval:** the original's period and ripple line (§9.1, §9.3) with one line point per pulse; both stores of a
   pair share the point.
 - The probe load (6 MK-82 singles) at RP 1: Real PAIRS releases (1, 7), (2, 6), (3, 5), one pair per press, each

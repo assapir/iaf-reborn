@@ -339,6 +339,7 @@ const STAND_INS := {
 	"weapons/sufa/spice1000_m.gltf": "weapons/mk83lb/mk83lb_m.gltf",
 	"weapons/sufa/spice2000_m.gltf": "weapons/mk84lb/mk84lb_m.gltf",
 	"weapons/sufa/gbu28_m.gltf": "weapons/mk84lb/mk84lb_m.gltf",
+	"weapons/sufa/f15ftk610_m.gltf": "weapons/f16ftk/f16ftk_m.gltf",
 	"weapons/sufa/litening_m.gltf": "weapons/flrpod/flrpod_m.gltf",
 	"weapons/sufa/lantirn_m.gltf": "weapons/flrpod/flrpod_m.gltf",
 }
@@ -450,6 +451,7 @@ const STORES := {
 	"f16ftkm.gltf": "f16ftkm",
 	"f16ftk600_m.gltf": "f16ftk600",
 	"f16ftk300_m.gltf": "f16ftk300",
+	"f15ftk610_m.gltf": "f15ftk610",
 	"ecmpod_m.gltf": "ecmpod",
 	"flrpod_m.gltf": "flrpod",
 	"litening_m.gltf": "litening",
