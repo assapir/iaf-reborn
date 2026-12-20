@@ -74,8 +74,8 @@
 "note": "The radar altimeter's power: its altitude on the HUD. OVERRIDE is not built."
 },
 "JTIDS": {
-"status": "moves",
-"note": "Turns through OFF, POLL, NORM, SIL and HOLD; this jet carries no data link in the sim. The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
+"status": "partly",
+"note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD (inferred: the positions' own modes are not built). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
 },
 "HUD_BRT": {
 "status": "partly",

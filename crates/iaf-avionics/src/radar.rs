@@ -390,6 +390,40 @@ impl Mode {
     }
 }
 
+/// The F-15I's A/A radar format's mode legend (ours, docs/f15i.md §2) for the game's `mode` (as [`Mode`]), CRM's
+/// velocity search `vsr` and ACM's pattern `acm` (0 20, 1 60, 2 SLEW). The APG-70's modes are a list without symbology
+/// (docs/f15i.md §9 "Radar"); the abbreviations are inferred: RWS, VS (velocity search), TWS, STT, SS (super search:
+/// ACM's 20), VERT (vertical search: ACM's 60), BST (boresight); ACM's slewed patch has no APG-70 name and keeps the
+/// shared SLEW.
+pub fn f15_mode(mode: i32, vsr: bool, acm: i64) -> &'static str {
+    match mode {
+        4 if vsr => "VS",
+        4 => "RWS",
+        5 => "TWS",
+        2 => "STT",
+        3 => "BST",
+        6 => ["SS", "VERT", "SLEW"][acm.clamp(0, 2) as usize],
+        7 => "GMT",
+        8 => "RBM",
+        1 => "STBY",
+        _ => "OFF",
+    }
+}
+
+/// The F-15I's A/G radar format's legend for the shared ground map's mode `name` (GM, GMT, SEA, AGR) and field of
+/// view `fov` (`AG_FOV`): GM is the real beam map (RBM), its DBS patches the high resolution map (HRM; TO 1F-15E-1,
+/// docs/f15i.md §2); the other modes keep the shared names (inferred).
+pub fn f15_ag_mode(name: &str, fov: &str) -> &'static str {
+    match (name, fov) {
+        ("GM", "DBS1" | "DBS2") => "HRM",
+        ("GM", _) => "RBM",
+        ("GMT", _) => "GMT",
+        ("SEA", _) => "SEA",
+        ("AGR", _) => "AGR",
+        _ => "",
+    }
+}
+
 /// A mode's range: the largest scale index, the detection range (NM) and the current scale index 1..max.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Range {
@@ -420,10 +454,12 @@ type Row = [(u8, f64); 6];
 pub const F16I: usize = 9;
 /// Ours: the row of the F-35I's AN/APG-81 (docs/f35i.md), after the Sufa's.
 pub const F35I: usize = 10;
+/// Ours: the row of the F-15I Ra'am's AN/APG-70I in Modern IAF (docs/f15i.md §2), after the F-35I's.
+pub const F15I: usize = 11;
 
 /// Per cockpit index (`FUN_00447e70`: 0 F-15, 1 F-16, 2 F-4-2000, 3 Lavi, 4 Kfir, 5 F-4E, 6 Mirage, 7 MiG-29,
-/// 8 MiG-23): A-A table `0x640a74` and A-G table `0x640bbc`; then ours, [`F16I`] and [`F35I`].
-const TABLES: [Row; 11] = [
+/// 8 MiG-23): A-A table `0x640a74` and A-G table `0x640bbc`; then ours, [`F16I`], [`F35I`] and [`F15I`].
+const TABLES: [Row; 12] = [
     [(6, 90.0), (4, 40.0), (2, 10.0), (2, 10.0), (4, 40.0), (4, 20.0)],
     [(5, 45.0), (4, 35.0), (2, 10.0), (2, 10.0), (4, 40.0), (4, 30.0)],
     [(5, 55.0), (4, 40.0), (2, 10.0), (2, 10.0), (5, 60.0), (5, 40.0)],
@@ -439,6 +475,10 @@ const TABLES: [Row; 11] = [
     // The F-35I's APG-81: search to 80 NM (148 km, as its Weapon data Real `RADAR_KM`), track-while-scan and the
     // SAR map to 60 NM, GMT 40 NM, all on scales to 80 NM (inferred; the public figures give only "beyond 80 NM").
     [(5, 80.0), (5, 60.0), (2, 10.0), (2, 10.0), (5, 60.0), (4, 40.0)],
+    // The F-15I's APG-70I: search to 56 NM ("fighter-sized targets at 56 nmi", 104 km, as its Weapon data Real
+    // `RADAR_KM`); track-while-scan, ACM, BORE, the real beam map and GMT as the F-15's row 0 (inferred: no source
+    // gives their ranges; the APG-70I has the USAF set's "identical air-to-air capabilities").
+    [(5, 56.0), (4, 40.0), (2, 10.0), (2, 10.0), (4, 40.0), (4, 20.0)],
 ];
 
 /// The modes a jet's radar has, with their ranges.
@@ -458,7 +498,8 @@ impl Ranges {
             }
             let nm = if mode == Mode::Lrs { lrs_nm.unwrap_or(nm) } else { nm };
             let mut range = Range::new(max, nm);
-            // BORE starts at its largest scale; ours (the Sufa, the F-35I: their search reaches past 40 NM) every mode.
+            // BORE starts at its largest scale; ours (the Sufa, the F-35I, the Ra'am: their search reaches past 40 NM)
+            // every mode.
             if mode == Mode::Bore || cockpit >= F16I {
                 range.index = max;
             }
@@ -2574,6 +2615,21 @@ mod tests {
         // The F-35I's aircraft definition names this row (radar.gd setup).
         let def = iaf_flight::airframe::get("f35i").and_then(|a| a.radar.as_ref()?.row);
         assert_eq!(def, Some(F35I as u32));
+    }
+
+    #[test]
+    fn f15i_row_searches_56_nm() {
+        let r = Radar::new(F15I, None, Some(Fcr { sam_tracks: 1 }), true);
+        assert_eq!(r.ranges().get(Mode::Lrs).map(|t| (t.nm, t.index)), Some((56.0, 5)), "the APG-70I's 104 km");
+        assert_eq!(r.ranges().get(Mode::Tws).map(|t| t.nm), Some(40.0));
+        assert_eq!(r.ranges().get(Mode::Stt).map(|t| t.nm), Some(56.0));
+        assert_eq!(r.ranges().get(Mode::Map).map(|m| m.nm), Some(40.0));
+        // Reborn's Ra'am keeps the F-15's row 0: its definition names no row (Modern IAF's override does).
+        assert_eq!(iaf_flight::airframe::get("f15i").and_then(|a| a.radar.as_ref()?.row), None);
+        assert_eq!(f15_mode(4, true, 0), "VS");
+        assert_eq!(f15_mode(6, false, 1), "VERT");
+        assert_eq!(f15_ag_mode("GM", "DBS2"), "HRM");
+        assert_eq!(f15_ag_mode("GM", "NORM"), "RBM");
     }
 
     #[test]

@@ -1,9 +1,13 @@
 {
   "plane": "f15i",
   "cockpit_3d": "res://shared/extra/models/cockpit3d/f15i.glb",
+  "radar": { "row": 11, "km": 104.0, "ai_nm": 30.8, "fcr": { "sam_tracks": 1 } },
+  "ews": { "aiff": true },
   "notes": {
     "": "Modern IAF's Ra'am (merged over shared/extra/planes/f15i/airframe.json by sim_settings.gd airframe_def): what the sim adds to it. The original game's F-15I is unchanged.",
     "plane": "its own plane folder f15i: the model setup makes from the FlightGear F-15 in our paint and parts, its descriptor and tail numbers (assets/converted/own/planes/f15i, crates/iaf-tools/src/raam.rs; docs/f15i.md §7.1), in place of the converted F-15's: PlayerAircraft.plane_for, the hangar's turntable and the parked jets read it",
-    "cockpit_3d": "the 3D cockpit, Modern IAF only: ours, tools/f15i/cockpit3d.py --glb (docs/f15i.md §4.1), the front seat after TO 1F-15E-1's foldout and the F-15E photos"
+    "cockpit_3d": "the 3D cockpit, Modern IAF only: ours, tools/f15i/cockpit3d.py --glb (docs/f15i.md §4.1), the front seat after TO 1F-15E-1's foldout and the F-15E photos",
+    "radar": "the APG-70I's row in Modern IAF (crates/iaf-avionics radar.rs F15I: search to 56 NM, 104 km; docs/f15i.md §2) and the shared real FCR's controls (docs/radar.md §9) under the F-15's names (radar.rs f15_mode; one bugged target, as the APG-68's, inferred); km and ai_nm as the definition's. The original game's Ra'am keeps the F-15's row 0",
+    "ews": "the air-to-air interrogator (the F-15E's AAI, docs/f15i.md §6; replies on the A/A radar format) and with it the data link on the JTIDS knob (Link 16 on the upgraded jets, inferred)"
   }
 }

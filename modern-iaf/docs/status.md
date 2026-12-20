@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's radar, TSD, data link and AIFF (2026-12-20, the user, 20 Dec: "think how we can add F15I into
+  the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4c, 4d):** the APG-70I's row (`radar.rs`
+  `F15I`, 56 NM) on the shared real FCR's controls; the A/A radar format after TO 1F-15E-1 fig. 1-28, the A/G radar
+  format and the TSD in the display frame (`shared/cockpit/f15/`; [../../docs/f15i.md](../../docs/f15i.md) §4.3); the
+  EW set's AIFF and data link from the definition's `ews`, the JTIDS knob working the link. Their look waits on the
+  frame's approval; open: the A/A figure's legends for functions the sim lacks (CHAN, SNIFF, BCN …).
 - **The F-15I Ra'am's release sequence, 610 US gal tank and ARMT format (2026-12-20, the user, 20 Dec: "think how we
   can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
   `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal

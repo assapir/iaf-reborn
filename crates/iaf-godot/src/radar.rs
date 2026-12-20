@@ -407,6 +407,18 @@ impl IafRadar {
         self.with(|r, _| r.cntl_press(osb as u8));
     }
 
+    /// The F-15I's A/A radar format's mode legend (`radar::f15_mode`).
+    #[func]
+    fn f15_mode(mode: i64, vsr: bool, acm: i64) -> GString {
+        iaf_avionics::radar::f15_mode(i32::try_from(mode).unwrap_or(0), vsr, acm).into()
+    }
+
+    /// The F-15I's A/G radar format's mode legend (`radar::f15_ag_mode`).
+    #[func]
+    fn f15_ag_mode(name: GString, fov: GString) -> GString {
+        iaf_avionics::radar::f15_ag_mode(&name.to_string(), &fov.to_string()).into()
+    }
+
     /// The CNTL page's options: [osb, legend, values…] each, in the `cntl` state's order.
     #[func]
     fn cntl_table() -> VarArray {

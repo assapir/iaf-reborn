@@ -544,6 +544,10 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"dl":
 			if tv.weapons.ews != null:
 				return 1.0 if tv.weapons.ews.link_on() else 0.0
+		"jtids":  # the F-15I's JTIDS knob (OFF, POLL, NORM, SIL, HOLD): the data link on at any but OFF (inferred); the
+			# knob kept where it is set, NORM when the DL key turned the link on with the knob at OFF
+			if tv.weapons.ews != null:
+				return (NAN if now > 0.5 else 2.0) if tv.weapons.ews.link_on() else 0.0
 		"threat_vol", "msl_vol":  # the RWR's tones (rwr.gd), on the modern F-16s
 			if tv.weapons.ews != null:
 				return tv.weapons.rwr.threat_volume if name == "threat_vol" else tv.weapons.rwr.launch_volume
@@ -706,7 +710,7 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"cmds_ch", "cmds_fl", "cmds_o1", "cmds_o2", "cmds_rwr", "cmds_jmr", "cmds_mws", "cmds_jett":
 			if tv.weapons.ews != null:
 				tv.weapons.ews.cmds_switch(name.trim_prefix("cmds_"), on)
-		"dl":
+		"dl", "jtids":
 			if tv.weapons.ews != null:
 				tv.weapons.ews.link_power(on)
 		"threat_vol":

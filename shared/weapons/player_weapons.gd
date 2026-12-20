@@ -403,9 +403,10 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 		nav = preload("res://shared/weapons/nav_pod.gd").new(self, names)
 		if nav.kind == 0:
 			nav = null
-	# Ours, Modern IAF's F-35I: its EW set from its definition too (its TWD, MAW, data link and combat ID; ews.gd).
+	# Ours, Modern IAF's other jets: their EW set from their definition's "ews" (the F-35I's TWD, MAW, data link and
+	# combat ID; the Ra'am's AIFF and data link; ews.gd).
 	var ews_def: Dictionary = Settings.airframe(jet_type).get("ews", {})
-	if modern_f16 or (Settings.modern_radar() and ews_def.get("combat_id", false)):
+	if modern_f16 or (Settings.modern_radar() and not ews_def.is_empty()):
 		ews = Ews.new(self, ews_def)
 		if pit != null:
 			pit.on_cmds = ews.ded_edit

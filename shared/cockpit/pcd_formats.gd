@@ -54,6 +54,8 @@ var font: Font
 ## What the last draw of each format showed (tests): srch {mode, kinds, cursor, no_rad}, asr {name, fov, picture,
 ## kinds}, tsd {link, tracks}, twd {labels, maw}.
 var shown := {}
+## Ours, the F-15I's monochrome MPDs (f15/tsd.gd): every primitive in this one ink; null keeps each its colour.
+var mono = null
 
 
 func _init(canvas: CanvasItem, c: Control, f: Font) -> void:
@@ -73,7 +75,7 @@ func text(at: Vector2, t: String, size: float, col: Color, align := HORIZONTAL_A
 	if align != HORIZONTAL_ALIGNMENT_LEFT and width > 0.0:
 		x += (width - text_width(t, size)) * (0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else 1.0)
 	ci.draw_set_transform_matrix(Transform2D(0.0, (_base * Vector2(x, at.y)).round()))
-	ci.draw_string(font, Vector2.ZERO, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	ci.draw_string(font, Vector2.ZERO, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col if mono == null else mono)
 	ci.draw_set_transform_matrix(_base)
 
 
@@ -102,24 +104,24 @@ func end() -> void:
 
 
 func line(a: Vector2, b: Vector2, col: Color, w := LINE) -> void:
-	ci.draw_line(a, b, col, w, true)
+	ci.draw_line(a, b, col if mono == null else mono, w, true)
 
 
 func poly(pts: PackedVector2Array, col: Color, w := LINE, closed := false) -> void:
 	if closed and pts.size() > 0:
 		pts = pts.duplicate()
 		pts.append(pts[0])
-	ci.draw_polyline(pts, col, w, true)
+	ci.draw_polyline(pts, col if mono == null else mono, w, true)
 
 
 func circle(c: Vector2, r: float, col: Color, w := LINE) -> void:
-	ci.draw_arc(c, r, 0.0, TAU, maxi(24, int(r * 2.0)), col, w, true)
+	ci.draw_arc(c, r, 0.0, TAU, maxi(24, int(r * 2.0)), col if mono == null else mono, w, true)
 
 
 func dashed_circle(c: Vector2, r: float, col: Color, w := LINE, dashes := 36) -> void:
 	for i in dashes:
 		var a0 := TAU * i / dashes
-		ci.draw_arc(c, r, a0, a0 + TAU / dashes * 0.55, 4, col, w, true)
+		ci.draw_arc(c, r, a0, a0 + TAU / dashes * 0.55, 4, col if mono == null else mono, w, true)
 
 
 func dashed_line(a: Vector2, b: Vector2, col: Color, w := LINE, dash := 3.0) -> void:
@@ -138,7 +140,7 @@ func box(r: Rect2, col: Color, w := LINE) -> void:
 
 
 func fill(r: Rect2, col: Color) -> void:
-	ci.draw_rect(r, col)
+	ci.draw_rect(r, col if mono == null else mono)
 
 
 ## A legend on the portal's edge: cyan text; `boxed` draws the selected-option box around it (white).
@@ -628,6 +630,88 @@ func _asr(r: Rect2, rd: Dictionary, ag: Dictionary, nm: float) -> void:
 	if not bool(rd.get("emit", false)):
 		text(Vector2(r.position.x, sq.get_center().y), "NO RAD", 6.0, YELLOW, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	shown.asr = {"name": String(ag.name), "fov": String(ag.fov), "picture": picture, "kinds": kinds}
+
+
+## The real FCR's A-G symbols over its picture (the F-16's FCR, f16_mfd.gd _real_ground_map; the F-15I's A/G radar,
+## f15/ag_rdr.gd), MFD px in the A-G window (12, 12)–(120, 118): the fan in NORM, the 1500 ft yardstick top left in
+## EXP / DBS; GMT's movers as squares; a ground track or the designated point as the solid diamond; the steerpoint `sp`
+## (world X-Y, null none); the jet over a frozen map (`mark` draws it); the X-Y cursors; the time to the cursor bottom
+## right. `ink` gives a role's colour ("text", "scale", "track", "search", "route", "cursor"), `size` the small text's.
+func ag_symbols(r: Dictionary, ag: Dictionary, nm: float, ink: Callable, size: float, sp, mark: Callable) -> void:
+	var fr: Dictionary = ag.frame
+	if fr.is_empty():
+		return
+	var win := Rect2(12, 12, 108, 106)
+	if fr.sym == Vector2(66, 109):
+		ag_fan(nm, ink.call("scale"))
+	else:
+		# The 1500 ft yardstick (fig. 1-97), where it fits.
+		var px := 457.2 / float(fr.k)
+		if px <= 60.0:
+			line(Vector2(16, 16), Vector2(16 + px, 16), ink.call("scale"), LINE)
+	var any_track := false
+	for ct in r.get("contacts", []):
+		var p: Vector2 = Mfd.ag_px(fr, ct.pos)
+		if not win.has_point(p):
+			continue
+		if ct.locked:
+			any_track = true
+			_diamond(p, ink.call("track"))
+		elif ag.name == "GMT":
+			fill(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), ink.call("search"))
+	if r.get("designated", false) and not any_track:
+		var dp: Vector2 = Mfd.ag_px(fr, r.desig)
+		if win.has_point(dp):
+			_diamond(dp, ink.call("track"))
+	if sp != null:
+		var p: Vector2 = Mfd.ag_px(fr, Vector3(sp.x, sp.y, 0.0))
+		if win.has_point(p):
+			ci.draw_colored_polygon(
+				PackedVector2Array([p + Vector2(0, -3), p + Vector2(3, 2), p + Vector2(-3, 2)]), ink.call("route")
+			)
+	if ag.frozen:
+		var op: Vector2 = Mfd.ag_px(fr, Vector3(own_world().x, own_world().y, 0.0))
+		if win.has_point(op):
+			mark.call(op)
+	if ag.cursor != null:
+		var q: Vector2 = ag.cursor
+		var cc: Color = ink.call("cursor")
+		if win.has_point(q):
+			line(Vector2(12, q.y), Vector2(q.x - 3, q.y), cc, THIN)
+			line(Vector2(q.x + 3, q.y), Vector2(120, q.y), cc, THIN)
+			line(Vector2(q.x, 12), Vector2(q.x, q.y - 3), cc, THIN)
+			line(Vector2(q.x, q.y + 3), Vector2(q.x, 118), cc, THIN)
+		# The time to the cursor at the ground speed (bottom right, fig. 1-97 "00:29").
+		var gs := float(cockpit.state.get("ground_kt", 0.0)) / 1.9438445
+		var g = ag.ground
+		if g != null and gs > 1.0:
+			var t := int(own_world().distance_to(Vector2(g.x, g.y)) / gs)
+			text(Vector2(96, 116), "%02d:%02d" % [mini(t / 60, 99), t % 60], size, ink.call("text"))
+
+
+## The real FCR's A-G fan (f16_mfd.gd, f15/ag_rdr.gd): the PPI fan's edges at ±60° and its range arcs (10 NM: one at
+## 5; else three a quarter apart), from (66, 109), cut at the A-G window.
+func ag_fan(nm: float, sc: Color) -> void:
+	var apex := Vector2(66, 109)
+	var rect := PackedVector2Array([Vector2(12, 12), Vector2(120, 12), Vector2(120, 118), Vector2(12, 118)])
+	for a in [-PI / 3.0, PI / 3.0]:
+		for seg in Geometry2D.intersect_polyline_with_polygon(
+			PackedVector2Array([apex, apex + Vector2(sin(a), -cos(a)) * 94.0]), rect
+		):
+			poly(seg, sc, THIN)
+	for f in [0.5] if nm <= 10 else [0.25, 0.5, 0.75]:
+		var pts := PackedVector2Array()
+		for i in 25:
+			var a := -PI / 3.0 + 2.0 * PI / 3.0 * i / 24.0
+			pts.append(apex + Vector2(sin(a), -cos(a)) * 94.0 * f)
+		for seg in Geometry2D.intersect_polyline_with_polygon(pts, rect):
+			poly(seg, sc, THIN)
+
+
+func _diamond(p: Vector2, col: Color) -> void:
+	ci.draw_colored_polygon(
+		PackedVector2Array([p + Vector2(0, -3), p + Vector2(3, 0), p + Vector2(0, 3), p + Vector2(-3, 0)]), col
+	)
 
 
 # --- SMS ---------------------------------------------------------------------------------------------------------

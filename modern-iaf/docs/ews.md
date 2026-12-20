@@ -22,6 +22,15 @@ identity in `state.ident` (`aiff.rs` `combat_id`, inferred: a friend that answer
 itself, is a friend; a unit the AWACS's track names hostile or whose radar the threat warning hears is hostile; else
 unknown). The CMDS runs as the F-16s' (STBY at the start, its keys of §1); the jet has no CMDS panel.
 
+The F-15I Ra'am runs the set from its definition's `ews` too (`modern-iaf/data/planes/f15i.json` `"ews": {"aiff":
+true}`; `player_weapons.gd` makes the set for any Modern IAF jet whose definition has an `ews`): the AIFF on its keys
+of §1, its replies on the A/A radar format, and the data link on the JTIDS knob, on at any position but OFF (inferred),
+its tracks on the TSD ([../../docs/f15i.md](../../docs/f15i.md) §4.3). With the set its RWR takes the modern F-16s'
+rules: every aspect, radars only (an infrared missile's launch is silent; the Ra'am has no MAW), the new-threat tone
+played by the threat display; the threat display and the CMDS run on their keys (inferred for the Elisra suite, whose
+behaviour is open: [../../docs/f15i.md](../../docs/f15i.md) §5). The Ra'am's threat display format and CMDS panel are not
+built yet.
+
 ## 1. Keys and controls
 
 The user has no HOTAS ([avionics-plan.md](avionics-plan.md) §8, decision 3), so each function has a key, a click in the 3D cockpit, or both.
