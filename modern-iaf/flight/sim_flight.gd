@@ -26,6 +26,7 @@ const MonitorWindow := preload("monitor_window.gd")
 const FrameMeter := preload("frame_meter.gd")
 const InstructorCalls := preload("instructor_calls.gd")
 const Instructor := preload("instructor.gd")
+const Wso := preload("wso.gd")
 ## A pass pauses the flight under the front end's "accomplished" panel (training.md §9) once the radio's queued speech
 ## is said; a fail flies on end_hold_s with nothing over the view, then ends into the debrief.
 ## The menu's lines: [request id, English, Hebrew] (radio.gd request; "landing": its Ctrl+T contact_tower; the overhead
@@ -361,6 +362,8 @@ func _ready() -> void:
 		host.blackbox_path = _dir().path_join("flight-%s-%s.jsonl" % [Settings.file_stamp(), mission_name])
 	if _lesson != "":
 		start_calls(_lesson)
+	elif Settings.wso_voice and bool(Settings.airframe_def(plane).get("wso", false)):
+		add_child(Wso.new(host))  # the back seat's calls; in a lesson the instructor sits there (§3.3)
 	var layer := CanvasLayer.new()
 	layer.layer = 16
 	add_child(layer)

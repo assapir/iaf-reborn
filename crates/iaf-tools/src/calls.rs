@@ -562,6 +562,127 @@ impl Calls {
     }
 }
 
+// --- The WSO ------------------------------------------------------------------------------------------------------
+
+/// The WSO's first contact waits for the radar to have shown none for this long, s (inferred: one call a fight, not
+/// one a track).
+pub const WSO_CONTACT_QUIET_S: f64 = 20.0;
+/// A spike or a mud call again after this, s (inferred).
+pub const WSO_LOCK_AGAIN_S: f64 = 5.0;
+/// The bomb-timing calls: the seconds to release each is said at (inferred, after the F-15E crews' count).
+pub const WSO_TIMES: [(f64, &str); 2] = [(30.0, "WSO_30S"), (10.0, "WSO_10S")];
+/// "Bombs away" again only after this, s: a ripple's stores are one release (inferred).
+pub const WSO_AWAY_AGAIN_S: f64 = 3.0;
+/// A timing call is said only within this of its time, s: later it would be wrong.
+const WSO_LATE_S: f64 = 2.0;
+
+/// What the WSO sees this frame (modern-iaf/docs/research/f15i.md §3.3): each list (id, bearing off the nose in
+/// degrees, right +).
+#[derive(Debug, Clone, Default)]
+pub struct WsoNow {
+    pub now: f64,
+    /// The radar's contacts.
+    pub contacts: Vec<(i64, f64)>,
+    /// The threat display's air radars locking the jet, and the ground ones.
+    pub spikes: Vec<(i64, f64)>,
+    pub muds: Vec<(i64, f64)>,
+    /// The missiles launched at the jet (the MAW's, the RWR's launch).
+    pub missiles: Vec<(i64, f64)>,
+    /// Seconds to the release point or into the GPS bomb's range (None: no solution).
+    pub to_release: Option<f64>,
+    /// The GPS bomb's aim in range.
+    pub in_range: bool,
+    /// An air-to-ground store left the jet since the last frame.
+    pub released: bool,
+}
+
+/// One WSO call: its template (`WSO_CALL` with one particle, `WSO_CALL2`, `WSO_CALL3`) and particles; `urgent` (a
+/// missile: ahead of the calls waiting), `timely` (a bomb-timing call: dropped when it cannot be said at once).
+#[derive(Debug, Clone, PartialEq)]
+pub struct WsoCall {
+    pub template: &'static str,
+    pub keys: Vec<String>,
+    pub urgent: bool,
+    pub timely: bool,
+}
+
+/// The WSO's voice in the F-15I (f15i.md §3.3): the radar's first contact, a lock or a missile from the threat
+/// warning and the bomb timing, each said once as it comes up. No actions of its own.
+#[derive(Debug, Clone, Default)]
+pub struct Wso {
+    seen: [Vec<i64>; 3],
+    lock_at: [Option<f64>; 2],
+    /// The radar shows a contact; when its last one went.
+    contact_on: bool,
+    contact_gone: Option<f64>,
+    last_ttr: Option<f64>,
+    in_range: bool,
+    away_at: Option<f64>,
+}
+
+/// The clock position of `bearing` (degrees off the nose, right +): its particle, `WSO_CLOCK1`..`WSO_CLOCK12`.
+pub fn wso_clock(bearing: f64) -> String {
+    let h = (bearing / 30.0).round().rem_euclid(12.0) as i64;
+    format!("WSO_CLOCK{}", if h == 0 { 12 } else { h })
+}
+
+impl Wso {
+    /// The calls of this frame, the most urgent first.
+    pub fn tick(&mut self, s: &WsoNow) -> Vec<WsoCall> {
+        let call = |template, keys: Vec<String>, urgent, timely| WsoCall { template, keys, urgent, timely };
+        let mut out = vec![];
+        // Each list's ids new since the last frame (the first new one's bearing).
+        let mut fresh = |i: usize, l: &[(i64, f64)]| {
+            let b = l.iter().find(|(id, _)| !self.seen[i].contains(id)).map(|&(_, b)| b);
+            self.seen[i] = l.iter().map(|&(id, _)| id).collect();
+            b
+        };
+        let missile = fresh(0, &s.missiles);
+        let spike = fresh(1, &s.spikes);
+        let mud = fresh(2, &s.muds);
+        if let Some(b) = missile {
+            let side = if b < 0.0 { "WSO_BREAK_LEFT" } else { "WSO_BREAK_RIGHT" };
+            out.push(call("WSO_CALL3", vec!["WSO_MISSILE".into(), wso_clock(b), side.into()], true, false));
+        }
+        for (i, b, key) in [(0, spike, "WSO_SPIKE"), (1, mud, "WSO_MUD")] {
+            if let Some(b) = b.filter(|_| self.lock_at[i].is_none_or(|t| s.now - t >= WSO_LOCK_AGAIN_S)) {
+                self.lock_at[i] = Some(s.now);
+                out.push(call("WSO_CALL2", vec![key.into(), wso_clock(b)], false, false));
+            }
+        }
+        match s.contacts.first() {
+            None if self.contact_on => {
+                self.contact_on = false;
+                self.contact_gone = Some(s.now);
+            }
+            Some(&(_, b)) if !self.contact_on => {
+                self.contact_on = true;
+                if self.contact_gone.is_none_or(|t| s.now - t >= WSO_CONTACT_QUIET_S) {
+                    out.push(call("WSO_CALL2", vec!["WSO_CONTACT".into(), wso_clock(b)], false, false));
+                }
+            }
+            _ => {}
+        }
+        if let (Some(was), Some(t)) = (self.last_ttr, s.to_release) {
+            for (at, key) in WSO_TIMES {
+                if was > at && t <= at && t > at - WSO_LATE_S {
+                    out.push(call("WSO_CALL", vec![key.into()], false, true));
+                }
+            }
+        }
+        self.last_ttr = s.to_release;
+        if s.in_range && !self.in_range {
+            out.push(call("WSO_CALL", vec!["WSO_IN_RANGE".into()], false, true));
+        }
+        self.in_range = s.in_range;
+        if s.released && self.away_at.is_none_or(|t| s.now - t >= WSO_AWAY_AGAIN_S) {
+            self.away_at = Some(s.now);
+            out.push(call("WSO_CALL", vec!["WSO_AWAY".into()], false, false));
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -916,5 +1037,41 @@ mod tests {
         c.jets = vec!["f35i".into()];
         assert!(!c.said_in("f16i", false, false), "another jet's");
         assert!(Calls::open("ground.check", "f16i", &ramon(), "", false).unwrap().left().is_empty());
+    }
+
+    /// The WSO says each event once as it comes up: the first contact, a new lock, a missile with its break, the bomb
+    /// timing as the release nears, the release.
+    #[test]
+    fn wso_calls() {
+        let mut w = Wso::default();
+        let keys = |c: Vec<WsoCall>| c.into_iter().map(|c| c.keys.join(" ")).collect::<Vec<_>>();
+        let mut s = WsoNow { contacts: vec![(1, 58.0)], to_release: Some(35.0), ..WsoNow::default() };
+        assert_eq!(keys(w.tick(&s)), ["WSO_CONTACT WSO_CLOCK2"]);
+        s.now = 1.0;
+        s.contacts.push((2, 0.0));
+        s.to_release = Some(29.5);
+        assert_eq!(keys(w.tick(&s)), ["WSO_30S"], "no second contact call; thirty seconds");
+        s.contacts.clear();
+        s.now = 2.0;
+        w.tick(&s);
+        s.contacts = vec![(3, -10.0)];
+        s.now = 10.0;
+        assert!(w.tick(&s).is_empty(), "contact again after a short gap: quiet");
+        s.missiles = vec![(7, -120.0)];
+        s.spikes = vec![(4, 95.0)];
+        let c = w.tick(&s);
+        assert!(c[0].urgent);
+        assert_eq!(keys(c), ["WSO_MISSILE WSO_CLOCK8 WSO_BREAK_LEFT", "WSO_SPIKE WSO_CLOCK3"]);
+        assert!(w.tick(&s).is_empty(), "said once");
+        s.to_release = Some(5.0);
+        s.in_range = true;
+        s.released = true;
+        assert_eq!(keys(w.tick(&s)), ["WSO_IN_RANGE", "WSO_AWAY"], "ten seconds passed unsaid: too late");
+        s.now = 10.2;
+        assert!(w.tick(&s).is_empty(), "a ripple's next store: one release");
+        s.now = 14.0;
+        assert_eq!(keys(w.tick(&s)), ["WSO_AWAY"], "the next release");
+        assert_eq!(wso_clock(-10.0), "WSO_CLOCK12");
+        assert_eq!(wso_clock(180.0), "WSO_CLOCK6");
     }
 }

@@ -11,6 +11,7 @@
   },
   "fm": "F-15I",
   "sixdof": true,
+  "wso": true,
   "engine_spool": [3.0, 5.0, 0.0, 0.9],
   "gear_limit": { "kcas": 300, "mach": 0.65 },
   "tail_strike": { "deg": 15, "aft_m": 7.3 },

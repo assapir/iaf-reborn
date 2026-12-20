@@ -1,8 +1,8 @@
 # The voice cast (modern-iaf/docs/sound.md §3.2, the user, 25 Nov 2026: "for each mission, the voices not switched in
 # the middle"): a mission's calls played interleaved (the tower, the player's calls, the wingmen #2-#4, the AWACS,
-# another flight's friendly-fire call, the ejection), in English and Hebrew, for a pilot who picked a man's and a
-# woman's radio voice: each speaker keeps one voice for the whole mission, the player's voice has the gender picked,
-# no wingman speaks in the player's voice, and another mission may draw another cast.
+# another flight's friendly-fire call, the ejection, the F-15I's WSO), in English and Hebrew, for a pilot who picked a
+# man's and a woman's radio voice: each speaker keeps one voice for the whole mission, the player's voice has the
+# gender picked, no wingman speaks in the player's voice, and another mission may draw another cast.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_voice_cast.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -58,6 +58,7 @@ func _mission(tv: Node, table, roles: Dictionary, pilot_clips: Array, voice: int
 			r.flight_call(from, ["ack", "lead_change", "fuel_state"][(from + k) % 3], 1800.0)
 			tv.sounds.play_phrase_wav(pilot_clips[k * 3 + 1])
 		tv.sounds.play_phrase_wav("awx_clean.ogg")
+		tv.sounds.play_phrase_wav("wso_contact.ogg")  # the F-15I's WSO on the intercom
 		tv.mission_voice("VOC_TARGET_SAY_FRIENDLY_HIT", {"key": "kidon 2-1"})
 		tv.sounds.play_phrase_wav(pilot_clips[k * 3 + 2])
 		tv.sounds.play_eject()
@@ -79,7 +80,7 @@ func _mission(tv: Node, table, roles: Dictionary, pilot_clips: Array, voice: int
 		var who := "%s#%d" % [role, h[1]] if role == "wingman" else role
 		by[who] = by.get(who, {})
 		by[who][v] = true
-	for who in ["tower", "pilot", "awacs", "wingman#2", "wingman#3", "wingman#4"]:
+	for who in ["tower", "pilot", "awacs", "wso", "wingman#2", "wingman#3", "wingman#4"]:
 		check(by.has(who), "%s: %s spoke: %s" % [what, who, by.keys()])
 	for who in by:
 		check(by[who].size() == 1, "%s: %s keeps one voice: %s" % [what, who, by[who].keys()])

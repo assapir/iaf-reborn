@@ -173,6 +173,9 @@ var language := "en"
 ## Ours, the F-15I's display frame (cockpit.gd mpd; docs/f15i.md §4.2): off until its look is approved (its displays
 ## lit and blank meanwhile); the formats' tests and pictures turn it on. Not saved.
 var mpd_frame := false
+## Ours, the F-15I WSO's voice (modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2): off until its voice is
+## approved; its tests turn it on. Not saved.
+var wso_voice := false
 
 ## --- Original preferences (docs/front-end.md §12), original defaults (FUN_004f0750) ---------
 ## Sound page. The master volume is not stored (the original sets the Windows mixer).

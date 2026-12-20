@@ -414,6 +414,7 @@ licence:
 | AWACS | `am_fenrir`, 1.1 | the contact calls `ACFT_FCTRL_LONG` / `_SHORT` ([ews.md](ews.md) §7); Scramble's task call `AWX_TASK` ([../../docs/ai.md](../../docs/ai.md) §23); the controller's answers to the radio menu's requests and the Eitam's call for help (`AWX_*`, [../../docs/ai.md](../../docs/ai.md) §24) |
 | wingman | `am_eric`, 1.1 | the four-ship's wingmen Kidon 1-2 to 1-4: their answers and calls (`WNG_*`, `radio.gd flight_call`; the words in [research/radio-terms.md](research/radio-terms.md)); the friendly-fire calls of the unit hit and of the shooter's wingman; the player's commands to them (`CMD_*`) are the pilot's; an AI lead's orders to the player's flight (`LEAD_CALL`: `WNG_KIDON1` and a `WNG_L_*` order, "Kidon 1, tac right", [training.md](training.md) §16.8) |
 | instructor | `af_aoede`, 1.0 | the training instructor's calls ([training.md](training.md) §17): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; in English, picked by the user on 28 November 2026 from three voices no other role uses (in Hebrew BlueTTS's `tamar`, §3.1) |
+| WSO (the F-15I's back seat) | `am_liam`, 1.1 | the weapon systems officer on the intercom (helmet chain, no key clicks; [research/f15i.md](research/f15i.md) §3.3): `WSO_*`, the particles of "Contact, two o'clock.", "Spike! three o'clock.", "Mud!", "Missile! four o'clock. Break right!", "Thirty seconds.", "Ten seconds.", "In range.", "Bombs away." (`modern-iaf/flight/wso.gd`, the rule `calls.rs` `Wso`); a woman's voice `af_nova` (VOICES.md's C, on disk) where the cast gives the WSO a woman; in Hebrew BlueTTS's `michael` or `noa`, voices no other role takes (on disk, CC BY 4.0) |
 | boom (the tanker's boom operator) | `am_onyx`, 1.1 | the tanker's boom operator: its clearances and calls (`TNK_*`, `radio.gd tanker_call`; the words in [research/air-refuelling.md](research/air-refuelling.md) §8.4); the player's request (`REQ_REFUEL`, its address `GIDEON_P` / `REEM_P`) and the command "Refuel" (`CMD_REFUEL`) are the pilot's. Its Hebrew voice in each cast is the tower's (the tower is far below at the tanker's height; 25 November 2026); in English a woman's voice `af_kore` (VOICES.md's C+, on disk) when the cast gives it a woman (§3.2) |
 
 **Choice** (9 November 2026; the user on 3 November: "less British", American or neutral voices). Kokoro's
@@ -704,6 +705,18 @@ voice of `role` said by member `who` in this flight's cast (`cast()`):
 - **The tanker's boom operator** is the key `boom` in every cast (`he.casts`, the tower's voice) and the role of the
   `TNK_*` clips; its calls resolve through `cast_voice` like the others, so it keeps one voice for the mission. Its
   English woman's voice is `voices.boom.other` (`af_kore`). A new role that speaks is added the same way.
+- **The F-15I's WSO** is the key `wso` in every cast: `michael` (a man) in casts 1, 3, 5 and 7, `noa` (a woman) in
+  the others, two voices no other role takes, so the WSO never sounds like the player or the radio; in English
+  `am_liam`, or `af_nova` (`voices.wso.other`) where the cast's WSO is a woman. The WSO speaks in a jet whose definition
+  has `"wso": true`, outside the training lessons (the instructor sits in the back seat there), with
+  `Settings.wso_voice` on (off until the voice is approved).
+- **The WSO's calls** (`calls.rs` `Wso`, read every 0.2 s by `modern-iaf/flight/wso.gd`; inferred timings): the
+  radar's first contact after 20 s with none; a new air radar locking the jet ("Spike") or a ground one ("Mud"), again
+  after 5 s; each new missile launched at the jet with the break toward it ("Missile, four o'clock, break right"), ahead
+  of the lines waiting; 30 s and 10 s to the release point (the release computer's) or into the GPS bomb's range (its
+  time to max range); "In range" as the GPS bomb's aim comes in range; "Bombs away" on a release (again after 3 s
+  at the soonest, so a ripple is one call). A timing call that cannot start at once is dropped. The WSO presses,
+  locks and releases nothing.
 
 `modern-iaf/tests/test_voice_cast.gd` plays a mission's calls interleaved (the tower, the player, the wingmen, the
 AWACS, another flight's friendly-fire call, the ejection) in both languages for both picks and checks that each

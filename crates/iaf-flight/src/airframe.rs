@@ -83,6 +83,9 @@ pub struct Airframe {
     /// aft end down into the fuselage) or `up` (the F-35's: up about its aft edge); none: `slipway`.
     pub receptacle_door: Option<String>,
     pub guide: Option<String>,
+    /// A weapon systems officer in the back seat speaks the radar, threat and bomb-timing calls on the intercom
+    /// (modern-iaf/flight/wso.gd, `iaf_tools::calls::Wso`; modern-iaf/docs/research/f15i.md §3.3).
+    pub wso: Option<bool>,
     /// The training course's reference figures, which a lesson's graded items are measured against
     /// (`iaf_tools::training`, modern-iaf/docs/training.md §16.6).
     pub course: Option<CourseFigures>,

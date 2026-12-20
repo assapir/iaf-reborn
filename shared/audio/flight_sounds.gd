@@ -726,6 +726,12 @@ func _row_volume(r: Dictionary, inside: bool) -> float:
 	return r.vol_in if inside and SoundBuses.outside_class(r) == "" else r.vol_out
 
 
+## Ours (Modern IAF): a line plays or waits on the phrase channel (the F-15I WSO's timing calls, wso.gd).
+func phrase_busy() -> bool:
+	var c: Dictionary = _channels.get(101, {"cur": null, "queue": []})
+	return not c.queue.is_empty() or (c.cur != null and is_instance_valid(c.cur) and c.cur.playing)
+
+
 ## Ours (Modern IAF): `f` runs when the phrase channel reaches it, at once on an idle one: a radio line's subtitle
 ## shown as its voice starts (radio.gd cue_subtitle).
 func phrase_cue(f: Callable) -> void:

@@ -2831,6 +2831,8 @@ func _drop_store(i: int, aim: Vector3, safe := false) -> void:
 ## ballistic one.
 func release_store(w: Dictionary, p0: Vector3, vel: Vector3, aim: Vector3, owner: Dictionary) -> void:
 	var type := int(w.type)
+	if is_same(owner, _me()) and type != 560:  # a bomb, not a rocket
+		ag_released += 1
 	if w.has("gps"):
 		_launch_gps(w, p0, vel, aim, owner)
 		return
@@ -2871,6 +2873,8 @@ func drop_bomb(w: Dictionary, p0: Vector3, vel: Vector3, aim: Vector3, owner: Di
 
 ## GPS bombs in flight (ours, gps.rs): {g (IafGpsBomb), w, node, sound, owner, t0 (launch time, the F11 view)}.
 var gps_bombs: Array = []
+## Ours: the player's air-to-ground stores released so far (release_store; the F-15I WSO's "bombs away", wso.gd).
+var ag_released := 0
 
 
 ## One GPS bomb (the Sufa's JDAMs and GBU-39, docs/weapons.md §13.2) leaves `p0` at `vel` for `aim`, fixed now.

@@ -70,6 +70,20 @@
         "use": "the boom operator's English voice in a flight whose cast gives the boom operator a woman (he.casts' boom: lily); af_kore, VOICES.md's C+ (sound.md §3.2)"
       },
       "gender": "m"
+    },
+    "wso": {
+      "model": "am_liam",
+      "speed": 1.1,
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "licence": "Kokoro-82M v1.0 model and voice packs, Apache-2.0",
+      "use": "the F-15I's weapon systems officer in the back seat (helmet chain on the intercom, no key clicks): the radar, threat and bomb-timing calls WSO_* (modern-iaf/flight/wso.gd, modern-iaf/docs/research/f15i.md §3.3)",
+      "other": {
+        "model": "af_nova",
+        "speed": 1.1,
+        "gender": "f",
+        "use": "the WSO's English voice in a flight whose cast gives the WSO a woman (he.casts' wso: noa); af_nova, VOICES.md's C (sound.md §3.2)"
+      },
+      "gender": "m"
     }
   },
   "clips": [
@@ -7044,6 +7058,182 @@
       "mode": "particle",
       "say_he": "חזרה לבסיס",
       "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
+    },
+    {
+      "file": "wso_contact.ogg",
+      "voice": "wso",
+      "say": "Contact,",
+      "mode": "helmet",
+      "say_he": "מגע,",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_spike.ogg",
+      "voice": "wso",
+      "say": "Spike!",
+      "mode": "helmet",
+      "say_he": "נעילה!",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_mud.ogg",
+      "voice": "wso",
+      "say": "Mud!",
+      "mode": "helmet",
+      "say_he": "נעילה מהקרקע!",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_missile.ogg",
+      "voice": "wso",
+      "say": "Missile!",
+      "mode": "helmet",
+      "say_he": "טיל!",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_break_left.ogg",
+      "voice": "wso",
+      "say": "Break left!",
+      "mode": "helmet",
+      "say_he": "שבירה שמאלה!",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_break_right.ogg",
+      "voice": "wso",
+      "say": "Break right!",
+      "mode": "helmet",
+      "say_he": "שבירה ימינה!",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_30s.ogg",
+      "voice": "wso",
+      "say": "Thirty seconds.",
+      "mode": "helmet",
+      "say_he": "שלושים שניות.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_10s.ogg",
+      "voice": "wso",
+      "say": "Ten seconds.",
+      "mode": "helmet",
+      "say_he": "עשר שניות.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_in_range.ogg",
+      "voice": "wso",
+      "say": "In range.",
+      "mode": "helmet",
+      "say_he": "בטווח.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_away.ogg",
+      "voice": "wso",
+      "say": "Bombs away.",
+      "mode": "helmet",
+      "say_he": "חימוש שוחרר.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock01.ogg",
+      "voice": "wso",
+      "say": "one o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה אחת.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock02.ogg",
+      "voice": "wso",
+      "say": "two o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שתיים.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock03.ogg",
+      "voice": "wso",
+      "say": "three o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שלוש.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock04.ogg",
+      "voice": "wso",
+      "say": "four o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה ארבע.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock05.ogg",
+      "voice": "wso",
+      "say": "five o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה חמש.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock06.ogg",
+      "voice": "wso",
+      "say": "six o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שש.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock07.ogg",
+      "voice": "wso",
+      "say": "seven o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שבע.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock08.ogg",
+      "voice": "wso",
+      "say": "eight o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שמונה.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock09.ogg",
+      "voice": "wso",
+      "say": "nine o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה תשע.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock10.ogg",
+      "voice": "wso",
+      "say": "ten o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה עשר.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock11.ogg",
+      "voice": "wso",
+      "say": "eleven o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה אחת עשרה.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
+    },
+    {
+      "file": "wso_clock12.ogg",
+      "voice": "wso",
+      "say": "twelve o'clock.",
+      "mode": "helmet",
+      "say_he": "בשעה שתים עשרה.",
+      "note": "the F-15I's WSO on the intercom (iaf_tools::calls::Wso, modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2); the words: modern-iaf/docs/research/radio-terms.md"
     }
   ],
   "particles": {
@@ -11995,6 +12185,116 @@
       "file": "awx_rtb.ogg",
       "text": "return to base",
       "text_he": "חזרה לבסיס"
+    },
+    "WSO_CONTACT": {
+      "file": "wso_contact.ogg",
+      "text": "contact",
+      "text_he": "מגע"
+    },
+    "WSO_SPIKE": {
+      "file": "wso_spike.ogg",
+      "text": "spike",
+      "text_he": "נעילה"
+    },
+    "WSO_MUD": {
+      "file": "wso_mud.ogg",
+      "text": "mud",
+      "text_he": "נעילה מהקרקע"
+    },
+    "WSO_MISSILE": {
+      "file": "wso_missile.ogg",
+      "text": "missile",
+      "text_he": "טיל"
+    },
+    "WSO_BREAK_LEFT": {
+      "file": "wso_break_left.ogg",
+      "text": "break left",
+      "text_he": "שבירה שמאלה"
+    },
+    "WSO_BREAK_RIGHT": {
+      "file": "wso_break_right.ogg",
+      "text": "break right",
+      "text_he": "שבירה ימינה"
+    },
+    "WSO_30S": {
+      "file": "wso_30s.ogg",
+      "text": "thirty seconds",
+      "text_he": "שלושים שניות"
+    },
+    "WSO_10S": {
+      "file": "wso_10s.ogg",
+      "text": "ten seconds",
+      "text_he": "עשר שניות"
+    },
+    "WSO_IN_RANGE": {
+      "file": "wso_in_range.ogg",
+      "text": "in range",
+      "text_he": "בטווח"
+    },
+    "WSO_AWAY": {
+      "file": "wso_away.ogg",
+      "text": "bombs away",
+      "text_he": "חימוש שוחרר"
+    },
+    "WSO_CLOCK1": {
+      "file": "wso_clock01.ogg",
+      "text": "one o'clock",
+      "text_he": "בשעה אחת"
+    },
+    "WSO_CLOCK2": {
+      "file": "wso_clock02.ogg",
+      "text": "two o'clock",
+      "text_he": "בשעה שתיים"
+    },
+    "WSO_CLOCK3": {
+      "file": "wso_clock03.ogg",
+      "text": "three o'clock",
+      "text_he": "בשעה שלוש"
+    },
+    "WSO_CLOCK4": {
+      "file": "wso_clock04.ogg",
+      "text": "four o'clock",
+      "text_he": "בשעה ארבע"
+    },
+    "WSO_CLOCK5": {
+      "file": "wso_clock05.ogg",
+      "text": "five o'clock",
+      "text_he": "בשעה חמש"
+    },
+    "WSO_CLOCK6": {
+      "file": "wso_clock06.ogg",
+      "text": "six o'clock",
+      "text_he": "בשעה שש"
+    },
+    "WSO_CLOCK7": {
+      "file": "wso_clock07.ogg",
+      "text": "seven o'clock",
+      "text_he": "בשעה שבע"
+    },
+    "WSO_CLOCK8": {
+      "file": "wso_clock08.ogg",
+      "text": "eight o'clock",
+      "text_he": "בשעה שמונה"
+    },
+    "WSO_CLOCK9": {
+      "file": "wso_clock09.ogg",
+      "text": "nine o'clock",
+      "text_he": "בשעה תשע"
+    },
+    "WSO_CLOCK10": {
+      "file": "wso_clock10.ogg",
+      "text": "ten o'clock",
+      "text_he": "בשעה עשר"
+    },
+    "WSO_CLOCK11": {
+      "file": "wso_clock11.ogg",
+      "text": "eleven o'clock",
+      "text_he": "בשעה אחת עשרה"
+    },
+    "WSO_CLOCK12": {
+      "file": "wso_clock12.ogg",
+      "text": "twelve o'clock",
+      "text_he": "בשעה שתים עשרה"
     }
   },
   "templates": {
@@ -12071,7 +12371,10 @@
     "RAID_ZONE": "%S1 , %S2 , AWX_LEAVE_EAST",
     "RAID_CLEAN_RTB": "%S1 , AWX_CLEAN , AWX_RTB",
     "RAID_AIRBORNE": "%S1 , PLT_AIRBORNE",
-    "RAID_ON_PATROL": "%S1 , PLT_ON_PATROL"
+    "RAID_ON_PATROL": "%S1 , PLT_ON_PATROL",
+    "WSO_CALL": "%S1",
+    "WSO_CALL2": "%S1 , %S2",
+    "WSO_CALL3": "%S1 , %S2 , %S3"
   },
   "he": {
     "engine": "BlueTTS BlueV3 (github.com/maxmelichov/BlueTTS, git 91b1789): code and weights MIT, the RenikudPlus G2P Apache-2.0, the voices CC BY 4.0 (LibriTTS-R speakers), the vocoder OpenRAIL-M (modern-iaf/docs/research/hebrew-voices.md §4)",
@@ -12104,6 +12407,16 @@
         "gender": "f",
         "speed": 1.0,
         "use": "the instructor only (the user, 20 November 2026: \"Always the same voice, female\"; the instructor speaks Hebrew in it since 3 December 2026): never in a cast"
+      },
+      "michael": {
+        "gender": "m",
+        "speed": 1.0,
+        "use": "the WSO only (he.casts' wso)"
+      },
+      "noa": {
+        "gender": "f",
+        "speed": 1.0,
+        "use": "the WSO only (he.casts' wso)"
       }
     },
     "instructor": "tamar",
@@ -12117,7 +12430,8 @@
           "jonathan",
           "shira"
         ],
-        "boom": "david"
+        "boom": "david",
+        "wso": "michael"
       },
       {
         "tower": "lily",
@@ -12128,7 +12442,8 @@
           "yael",
           "david"
         ],
-        "boom": "lily"
+        "boom": "lily",
+        "wso": "noa"
       },
       {
         "tower": "david",
@@ -12139,7 +12454,8 @@
           "ariel",
           "lily"
         ],
-        "boom": "david"
+        "boom": "david",
+        "wso": "michael"
       },
       {
         "tower": "lily",
@@ -12150,7 +12466,8 @@
           "shira",
           "david"
         ],
-        "boom": "lily"
+        "boom": "lily",
+        "wso": "noa"
       },
       {
         "tower": "david",
@@ -12161,7 +12478,8 @@
           "lily",
           "ariel"
         ],
-        "boom": "david"
+        "boom": "david",
+        "wso": "michael"
       },
       {
         "tower": "lily",
@@ -12172,7 +12490,8 @@
           "david",
           "yael"
         ],
-        "boom": "lily"
+        "boom": "lily",
+        "wso": "noa"
       },
       {
         "tower": "david",
@@ -12183,7 +12502,8 @@
           "yael",
           "lily"
         ],
-        "boom": "david"
+        "boom": "david",
+        "wso": "michael"
       },
       {
         "tower": "lily",
@@ -12194,7 +12514,8 @@
           "ariel",
           "jonathan"
         ],
-        "boom": "lily"
+        "boom": "lily",
+        "wso": "noa"
       }
     ],
     "ipa": {

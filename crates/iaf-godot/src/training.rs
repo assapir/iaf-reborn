@@ -408,3 +408,49 @@ impl IafCalls {
         self.calls.as_ref().map_or(vec![], |c| c.left()).iter().map(|s| GString::from(*s)).collect()
     }
 }
+
+/// `IafWso`: the F-15I WSO's calls (`iaf_tools::calls::Wso`, modern-iaf/docs/research/f15i.md §3.3).
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct IafWso {
+    wso: calls::Wso,
+}
+
+#[godot_api]
+impl IafWso {
+    /// The calls of this frame, the most urgent first, each {template, keys, urgent, timely}: `now` = {now (s),
+    /// contacts, spikes, muds, missiles (each a PackedFloat64Array of id, bearing pairs: degrees off the nose, right
+    /// +), to_release (s, absent: none), in_range, released}.
+    #[func]
+    fn tick(&mut self, now: VarDictionary) -> VarArray {
+        let pairs = |k: &str| -> Vec<(i64, f64)> {
+            let a = now.get(k).and_then(|v| v.try_to::<PackedFloat64Array>().ok()).unwrap_or_default();
+            a.as_slice().as_chunks::<2>().0.iter().map(|&[id, b]| (id as i64, b)).collect()
+        };
+        let b = |k: &str| now.get(k).and_then(|v| v.try_to::<bool>().ok()).unwrap_or(false);
+        let s = calls::WsoNow {
+            now: now.get("now").and_then(|v| v.try_to::<f64>().ok()).unwrap_or(0.0),
+            contacts: pairs("contacts"),
+            spikes: pairs("spikes"),
+            muds: pairs("muds"),
+            missiles: pairs("missiles"),
+            to_release: now.get("to_release").and_then(|v| v.try_to::<f64>().ok()),
+            in_range: b("in_range"),
+            released: b("released"),
+        };
+        self.wso
+            .tick(&s)
+            .into_iter()
+            .map(|c| {
+                let keys: PackedStringArray = c.keys.iter().map(|k| GString::from(k.as_str())).collect();
+                vdict! {
+                    "template" => c.template,
+                    "keys" => &keys,
+                    "urgent" => c.urgent,
+                    "timely" => c.timely,
+                }
+                .to_variant()
+            })
+            .collect()
+    }
+}
