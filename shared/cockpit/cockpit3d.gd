@@ -1318,6 +1318,10 @@ func _process(delta: float) -> void:
 	if _rules != null:  # the frame's rules in Rust (IafCockpit3d): the parts that moved, the lamps, the scrolls
 		_hotas()
 		_in = _inputs()
+		if _needs.has("eng_fire_l"):  # the F-15I: its own cautions light MASTER CAUTION (docs/f15i.md §4.1)
+			var tv := _tv()
+			if tv != null and tv.get("flight") != null:
+				_rules.set_jet_cautions(tv.flight.f15_cautions())
 		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
 		var moved: PackedInt32Array = _frame[0]
 		var xfs: Array = _frame[1]

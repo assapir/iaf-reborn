@@ -55,7 +55,7 @@
    ]
   },
   "lamp_eng_fire_0": {
-   "key": "eng_fire",
+   "key": "eng_fire_l",
    "hide": false,
    "colour": [
     1.0,
@@ -64,7 +64,7 @@
    ]
   },
   "lamp_eng_fire_1": {
-   "key": "eng_fire",
+   "key": "eng_fire_r",
    "hide": false,
    "colour": [
     1.0,

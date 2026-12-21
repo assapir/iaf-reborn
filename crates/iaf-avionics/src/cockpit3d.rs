@@ -359,6 +359,8 @@ enum Lamp {
     AntiSkid,
     StbyGains,
     ArRdy,
+    EngFireL,
+    EngFireR,
 }
 
 fn lamp_of(key: &str) -> Option<Lamp> {
@@ -366,6 +368,8 @@ fn lamp_of(key: &str) -> Option<Lamp> {
     Some(match key {
         "master_caution" => MasterCaution,
         "eng_fire" => EngFire,
+        "eng_fire_l" => EngFireL,
+        "eng_fire_r" => EngFireR,
         "flcs" => Flcs,
         "to_ldg_config" => ToLdgConfig,
         "ar_nws" => ArNws,
@@ -477,6 +481,9 @@ pub struct Cockpit3d {
     caution_keys: Vec<(String, Lamp)>,
     /// The fault rows F-ACK acknowledged: their caution lamps out, also after a recall.
     faults_acked: Vec<usize>,
+    /// The jet's own cautions on now (the F-15I's MPD / MPCD cautions, `set_jet_cautions`), each with whether
+    /// MASTER CAUTION was pushed since it came on.
+    jet: Vec<(String, bool)>,
 }
 
 impl Cockpit3d {
@@ -491,6 +498,7 @@ impl Cockpit3d {
             cautions: vec![],
             caution_keys: vec![],
             faults_acked: vec![],
+            jet: vec![],
         };
         for (n, _) in LAMP_SWITCHES {
             c.switch(n);
@@ -760,6 +768,17 @@ impl Cockpit3d {
         self.keys.iter().map(|(l, _)| powered && (test || l.is_some_and(|l| self.raw(l, f)))).collect()
     }
 
+    /// The jet's own cautions on this frame (the F-15I's: iaf-flight `SixDof::cautions15`): a new one lights MASTER
+    /// CAUTION until MASTER CAUTION is pushed; each stays on until its cause is gone (TO 1F-15E-1 p. 1-38).
+    pub fn set_jet_cautions(&mut self, names: &[String]) {
+        self.jet.retain(|c| names.contains(&c.0));
+        for n in names {
+            if !self.jet.iter().any(|c| &c.0 == n) {
+                self.jet.push((n.clone(), false));
+            }
+        }
+    }
+
     /// The caution lamps lit, each with whether it is acknowledged.
     pub fn cautions(&self) -> impl Iterator<Item = (&str, bool)> {
         self.cautions.iter().map(|c| (c.0.as_str(), c.2))
@@ -771,6 +790,9 @@ impl Cockpit3d {
             if (c.1 == Lamp::ElecSys) == elec {
                 c.2 = true;
             }
+        }
+        if !elec {
+            self.jet.iter_mut().for_each(|c| c.1 = true);
         }
     }
 
@@ -807,7 +829,7 @@ impl Cockpit3d {
         let gens_low = b("systems") && i("rpm") < EPU_GEN_RPM;
         let battery = i("power") == 1.0;
         match l {
-            MasterCaution => b("ind_caution") || self.cautions.iter().any(|c| !c.2),
+            MasterCaution => b("ind_caution") || self.cautions.iter().any(|c| !c.2) || self.jet.iter().any(|c| !c.1),
             // The F-16's FIRE & OHEAT DETECT test, the F-15I's FIRE EXT at TEST (TO 1F-15E-1 p. 1-9: the fire lights).
             EngFire => {
                 b("ind_fire1")
@@ -816,6 +838,10 @@ impl Cockpit3d {
                     || self.on(f, FIRE_TEST)
                     || self.sw_or(f, FIRE_EXT, 0.0) < -0.5
             }
+            // The F-15I's L / R ENG FIRE lights: the left engine's fire (damage flag 16), the right's (17, and the
+            // lesson's fire, the right engine's), both with FIRE EXT at TEST (TO 1F-15E-1 p. 1-8B).
+            EngFireL => flag(16) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            EngFireR => flag(17) || fail(0) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
             Flcs => b("flcs") || fail(5),
             ToLdgConfig => b("to_ldg_config"),
             ArNws => b("ar_nws") || b("ar_contact"),
@@ -1004,6 +1030,35 @@ mod tests {
         off[slot("power")] = 0.0;
         assert_eq!(c.lamps(&Frame { inputs: &off, switches: &s, flags: &[] }, true), vec![false; 4]);
         assert!(c.lamps(&f, true)[0], "lit anew");
+    }
+
+    #[test]
+    fn the_jets_cautions_light_master_caution_until_pushed_and_fire_lights_by_engine() {
+        let mut c = cockpit(&["master_caution", "eng_fire_l", "eng_fire_r"]);
+        let v = frame_inputs();
+        let s = sw(&c, &[]);
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        let names = |n: &[&str]| n.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        c.set_jet_cautions(&names(&["L GEN", "ENGINE"]));
+        assert_eq!(c.lamps(&f, true), vec![true, false, false]);
+        c.acknowledge(true);
+        assert!(c.lamps(&f, true)[0], "CAUTION RESET is the F-16's ELEC panel's");
+        c.acknowledge(false);
+        assert!(!c.lamps(&f, true)[0]);
+        c.set_jet_cautions(&names(&["L GEN", "ENGINE", "HOOK"]));
+        assert!(c.lamps(&f, true)[0], "a new caution lights it again");
+        c.acknowledge(false);
+        c.set_jet_cautions(&[]);
+        c.set_jet_cautions(&names(&["L GEN"]));
+        assert!(c.lamps(&f, true)[0], "gone and back: new");
+        let mut flags = vec![false; 41];
+        flags[16] = true;
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true)[1..], [true, false]);
+        flags[16] = false;
+        flags[34] = true;
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true)[1..], [false, true]);
+        let s = sw(&c, &[(FIRE_EXT, -1.0)]);
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[1..], [true, true]);
     }
 
     #[test]

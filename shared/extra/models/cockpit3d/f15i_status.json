@@ -153,16 +153,16 @@
 "note": "A click holds TEST (the switch springs back): both engine fire lights and the voice warning; a drag up DISCH fires the extinguisher. No AMAD fire or burn-through lights on the panel."
 },
 "lamp_eng_fire_0": {
-"status": "partly",
-"note": "Lit by a fire or by FIRE EXT at TEST; pressing it moves only."
+"status": "works",
+"note": "L ENG FIRE: lit by a fire in the left engine or by FIRE EXT at TEST. Pressed, it shuts off that engine's fuel and bleed air, so the engine winds down (a fire from battle damage needs the extinguisher) and the JFS does not crank it; pressed again, the fuel is restored. The armed light's striped edge is not drawn."
 },
 "lamp_eng_fire_1": {
-"status": "partly",
-"note": "Lit by a fire or by FIRE EXT at TEST; pressing it moves only."
+"status": "works",
+"note": "R ENG FIRE: lit by a fire in the right engine (a lesson's engine fire is the right engine's) or by FIRE EXT at TEST. Pressed, it shuts off that engine's fuel and bleed air, so the engine winds down (a lesson's fire then goes out; a fire from battle damage needs the extinguisher) and the JFS does not crank it; pressed again, the fuel is restored. The armed light's striped edge is not drawn."
 },
 "lamp_master_caution_0": {
 "status": "works",
-"note": "Lit by a caution; pressing it puts it out until the next one."
+"note": "Lit by a new caution of the jet's systems (the generators, the boost system, the engine controls and oil, the hydraulic pumps, the fuel, CAS and the ratios, anti-skid, the hook, the oxygen); pressing it puts it out until the next one. The caution stays on until its cause is gone."
 },
 "LT_TEST": {
 "status": "works",

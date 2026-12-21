@@ -22,8 +22,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   PC2 and the utility system on their engines' pumps, each gauge its own system. Keys: Ctrl + Shift + 1 / 2 a
   throttle alone OFF / IDLE, Ctrl + Alt + 1 / 2 an ENG MASTER (records 300–303, command 320). Each engine's RPM, FTIT,
   fuel flow, nozzle and oil pressure are computed for the engine monitor display. Open: the engine monitor display's
-  drawing (C2), the GEN / EMER BST / pump caution lights (C3) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the ATDP caution
-  and test; a lost hydraulic system's flight effects (C6).
+  drawing (C2) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
+  ATDP test; a lost hydraulic system's flight effects (C6). The caution legends (GEN, EMER BST ON, BST SYS MAL, ENG
+  CONTR, OIL PRESS, ATDP, pumps, fuel, CAS, ratios, ANTI-SKID, HOOK, OXYGEN) are computed and light MASTER CAUTION;
+  open: their own lamps on the caution panel, the MPD caution page (TO figure 1-11), the ENGINE / FLT CONTR / HYD
+  lights and the voice warnings (C8b, C9).
 - **The F-15I Ra'am's wall switches at work (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO
   GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** FLYUP ENABLE arms the TF's manual flyup (as the F-16s'
   MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and
@@ -157,7 +160,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   23.6-24.6 ms; the main view alone is 0.4-1.0 ms longer, the cockpit's viewport 0.7-1.4 ms shorter. The cut exterior
   seen from the seat is within the runs' noise (1.2 ms). The display formats' own viewports are in neither figure (the
   F-16I draws its formats; measured with the Ra'am's displays blank).
-  Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), master caution, lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
+  Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), the ENG FIRE push lights (each cuts its engine's fuel), master caution (lit by the computed caution legends), lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
   work by click and key (`f15i_status.json`). The MPDs and MPCD draw the F-15E's formats and the UFC its
   pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display is lit and blank. Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: each engine started on its own (the
   6-DoF has one engine), the engine monitor display's format, the pilot's body with a centre stick, the rear seat.

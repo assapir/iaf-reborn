@@ -162,11 +162,28 @@ func _fire_test(tv: Node) -> void:
 	var n: int = tv.sounds.played.size()
 	c3d.clickable.press(r)
 	c3d._process(0.0)
-	check(c3d.lamps_lit.get("eng_fire", false), "f15i: FIRE EXT at TEST lights the fire lights")
+	var both := func() -> bool: return c3d.lamps_lit.get("eng_fire_l", false) and c3d.lamps_lit.get("eng_fire_r", false)
+	check(both.call(), "f15i: FIRE EXT at TEST lights the fire lights")
 	check(tv.sounds.played.slice(n).has("VOC_BBETTY/BTY_FIRE"), "f15i: TEST sounds the fire voice warning")
 	c3d.clickable.release()
 	c3d._process(0.0)
-	check(not c3d.lamps_lit.get("eng_fire", false), "f15i: FIRE EXT back at OFF, the fire lights dark")
+	check(not c3d.lamps_lit.get("eng_fire_l", true), "f15i: FIRE EXT back at OFF, the fire lights dark")
+	# The L ENG FIRE push-light: pressed, the left engine's fuel off (TO 1F-15E-1 p. 1-8A); pressed again, restored.
+	var push: Dictionary = c3d.clickable._controls.filter(func(c): return c[0].name == "lamp_eng_fire_0")[0][1]
+	for want in [1, 0]:
+		c3d.clickable.press(push)
+		c3d.clickable.release()
+		check(tv.flight.switch("fire_push_l") == want, "f15i: L ENG FIRE pushed: %d" % want)
+	# A caution of the jet's own lights MASTER CAUTION until it is pushed.
+	tv.flight.set_switch("hook", 1)
+	await frames(90)
+	c3d._process(0.0)
+	check(Array(tv.flight.f15_cautions()).has("HOOK"), "f15i: the hook down: HOOK %s" % tv.flight.f15_cautions())
+	check(c3d.lamps_lit.get("master_caution", false), "f15i: HOOK lights MASTER CAUTION")
+	c3d.acknowledge()
+	c3d._process(0.0)
+	check(not c3d.lamps_lit.get("master_caution", true), "f15i: MASTER CAUTION pushed: out")
+	tv.flight.set_switch("hook", 0)
 
 
 ## The throttle and the stick take no mouse: neither is a control, and the pointer on them finds none of theirs. On the

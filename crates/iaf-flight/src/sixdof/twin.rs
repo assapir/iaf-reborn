@@ -66,6 +66,10 @@ pub struct TwinSystems {
     /// The guarded ENG MASTER switches: ON opens the engine's fuel shutoff valve; an engine is coupled to the JFS
     /// only with its master ON, and OFF cuts the fuel and decouples it (TO section I, "Engine").
     pub master: [bool; 2],
+    /// The L / R ENG FIRE PUSH lights pressed (armed, the striped edge showing): the engine's bleed air and fuel shut
+    /// off and the extinguisher armed for its bay; pressed again they restore it (TO section I, "Fire Warning /
+    /// Extinguishing System").
+    pub fire_push: [bool; 2],
     /// The ENG CONTR switches: ON the primary mode (the IDEEC), OFF the secondary mode (TO section I, "Engine").
     pub contr: [bool; 2],
     /// GEN L / GEN R (index [`RIGHT`], [`LEFT`]): ON brings the generator on line once its engine is at speed.
@@ -96,6 +100,7 @@ impl Default for TwinSystems {
     fn default() -> TwinSystems {
         TwinSystems {
             master: [true; 2],
+            fire_push: [false; 2],
             contr: [true; 2],
             gens: [true; 2],
             emer_gen: 0,
@@ -185,7 +190,7 @@ impl TwinSystems {
         !self.contr[i] || self.sec_locked[i] || self.atdps
     }
 
-    /// A switch by name: "eng_master_r" / "_l", "eng_contr_r" / "_l", "gen_r" / "_l" (0 OFF, 1 ON), "emer_gen"
+    /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l" (0 out, 1 pressed), "eng_contr_r" / "_l", "gen_r" / "_l" (0 OFF, 1 ON), "emer_gen"
     /// ([`EMER_GEN`]), "ext_pwr" ([`EXT_PWR`]: RESET re-establishes the power and springs to NORM), "ext_connected"
     /// (the ground power unit plugged in), the ground power panel's [`GND_PWR`]. `pos` -1: the next position, round
     /// to the first. None: no such switch.
@@ -200,6 +205,9 @@ impl TwinSystems {
         if let Some(s) = name.strip_prefix("eng_master_") {
             let i = side(s)?;
             self.master[i] = flip(self.master[i]);
+        } else if let Some(s) = name.strip_prefix("fire_push_") {
+            let i = side(s)?;
+            self.fire_push[i] = flip(self.fire_push[i]);
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             let i = side(s)?;
             self.contr[i] = flip(self.contr[i]);
@@ -230,6 +238,8 @@ impl TwinSystems {
         };
         Some(if let Some(s) = name.strip_prefix("eng_master_") {
             i8::from(self.master[side(s)?])
+        } else if let Some(s) = name.strip_prefix("fire_push_") {
+            i8::from(self.fire_push[side(s)?])
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             i8::from(self.contr[side(s)?])
         } else if let Some(s) = name.strip_prefix("gen_") {

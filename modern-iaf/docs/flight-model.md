@@ -1810,8 +1810,9 @@ Open, with the reason:
   effect.
 - The JFS's air-start envelope (TO figure 3-1, a chart not read in the text layer): the F-16's JFS constants stay.
 - The start time with the engine control in the secondary mode: the TO gives no figure.
-- The ATDP caution and its test (an MPD menu item), the GEN, EMER BST ON, BST SYS MAL and pump caution lights: their
-  lights and voices are the F-15I's caution lights work item (C3); the values are computed here.
+- The ATDP test (an MPD menu item). The caution legends (`SixDof::cautions15`) light MASTER CAUTION; their own lamps,
+  the MPD caution page (TO figure 1-11), the ENGINE / FLT CONTR / HYD lights and the voices are the F-15I's work
+  items C8b and C9.
 - The engine monitor display's drawing: the F-15I's EMD work item (C2), from `instruments` "engines".
 - The flight effects of a lost hydraulic system: the F-15I's hydraulics work item (C6).
 

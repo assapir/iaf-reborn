@@ -37,6 +37,8 @@
 "EMER_JETT": {"system": "emer_jett"},
 "FIRE_EXT": {"system": "fire_push", "click_to": -1},
 "lamp_master_caution_0": {"system": "master_caution"},
+"lamp_eng_fire_0": {"system": "f15:fire_push_l!"},
+"lamp_eng_fire_1": {"system": "f15:fire_push_r!"},
 "LT_TEST": {"system": "lamp_test", "rest": 0},
 "EJECT_HANDLE": {"system": "eject"},
 "FLYUP_ENABLE": {"system": "man_flyup", "guard_puts": true},

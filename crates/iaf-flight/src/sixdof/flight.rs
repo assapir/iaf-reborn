@@ -22,6 +22,8 @@ use crate::{Envelope, Params, Vec3};
 
 /// The game's military throttle (the original's `MILITARY`).
 const MILITARY: f32 = 0.74;
+/// The F-15E's L / R OIL PRESS caution: the oil at or under 8 psi (TO 1F-15E-1 p. 1-8).
+const OIL_PRESS_PSI: f32 = 8.0;
 
 /// The gear lever's ramp, as the original's: 0 down … 1.569 up at 0.5/s.
 const GEAR_UP: f32 = 1.569;
@@ -536,17 +538,18 @@ impl SixDof {
                 seq.cut_off(rpm)
             }
             "starter" if !self.twin_sys.master[i] => Err("eng_master"),
+            "starter" if self.twin_sys.fire_push[i] => Err("fire_push"),
             "starter" if other.cranking() => Err("jfs_busy"),
             _ => seq.press(&spec, step),
         }
     }
 
-    /// A twin's frame before the sequences step: the masters cut the fuel of their engines (and decouple the JFS), the
+    /// A twin's frame before the sequences step: the masters and the fire push-lights cut the fuel of their engines (and decouple the JFS), the
     /// power and hydraulic systems ([`TwinSystems::step`]), the first engine's displays kept by the other generator or
     /// external power.
     fn twin_step(&mut self) {
         for i in [RIGHT, LEFT] {
-            if !self.twin_sys.master[i] {
+            if !self.twin_sys.master[i] || self.twin_sys.fire_push[i] {
                 let rpm = self.engine_rpm(i);
                 let (seq, on) = if i == RIGHT {
                     (&mut self.start_seq, &mut self.engine_on)
@@ -669,7 +672,13 @@ impl SixDof {
                     let r = self.engine_step(i, "engine");
                     // The right lit on the JFS: the left follows by itself once the right runs, the TO's second start
                     // flown for the pilot (as the Start engine command's; inferred: the sim's one throttle step).
-                    if i == RIGHT && r.is_ok() && on_jfs && !self.engine2_on && self.twin_sys.master[LEFT] {
+                    if i == RIGHT
+                        && r.is_ok()
+                        && on_jfs
+                        && !self.engine2_on
+                        && self.twin_sys.master[LEFT]
+                        && !self.twin_sys.fire_push[LEFT]
+                    {
                         self.left_follow = 1;
                     }
                     return r;
@@ -905,6 +914,68 @@ impl SixDof {
         let ratio = if cas.pitch_emerg { super::fcs::RATIO_EMERG } else { super::fcs::pitch_ratio(qbar_psf) };
         let limited = v / sound >= super::fcs::RUDDER_LIMIT_MACH;
         Some((ratio, cas.pitch_emerg, cas.roll_emerg, limited, r.cas.to_trim_light(self.roll_trim)))
+    }
+
+    /// The F-15E's cautions on now, each by its MPD / MPCD legend (TO 1F-15E-1 pp. 1-37 to 1-38, fig. 1-11, and each
+    /// system's own page), then the caution lights panel's major category lights ENGINE, FLT CONTR and HYD that they
+    /// light. Empty on another jet. The sim's systems give these: the generators and the boost system (p. 1-18A), the
+    /// engine controls in SEC (L / R ENG CONTR, ATDP), the oil at or under 8 psi (L / R OIL PRESS, p. 1-8), the
+    /// utility pumps (L / R PUMP) and a PC pump low (HYD alone, "an indication", p. 1-21), FUEL LOW, BINGO FUEL, XFER
+    /// PUMP, the CAS axes off, the ratios at EMERG, ANTI-SKID, HOOK, OXYGEN.
+    pub fn cautions15(&self) -> Vec<&'static str> {
+        let (Some(r), Some(rat)) = (self.f15.as_ref(), self.ratios15()) else { return Vec::new() };
+        let mut c = Vec::new();
+        let mut add = |on: bool, legend: &'static str| {
+            if on {
+                c.push(legend)
+            }
+        };
+        let (mut engine, mut flt) = (false, false);
+        let hyd = if self.twin_split() {
+            let t = &self.twin_sys;
+            let p = &t.power;
+            add(p.gen_caution[LEFT], "L GEN");
+            add(p.gen_caution[RIGHT], "R GEN");
+            add(p.emer_bst_on, "EMER BST ON");
+            add(p.bst_sys_mal, "BST SYS MAL");
+            let gear = self.controls().gear_down;
+            let damage = crate::instruments::EngineDamage::default();
+            for (i, contr, oil, pump) in
+                [(LEFT, "L ENG CONTR", "L OIL PRESS", "L PUMP"), (RIGHT, "R ENG CONTR", "R OIL PRESS", "R PUMP")]
+            {
+                let sec = !t.contr[i] || t.sec_locked[i];
+                let oil_psi =
+                    crate::instruments::nozzle_and_oil((self.engine_rpm(i) / 100.0) as f32, 0, gear, damage)[1];
+                let low = oil_psi <= OIL_PRESS_PSI;
+                add(sec, contr);
+                add(low, oil);
+                add(t.hyd.pump_low[i], pump);
+                engine |= sec || low;
+            }
+            add(t.atdps, "ATDP");
+            engine |= t.atdps;
+            t.hyd.pump_low.contains(&true) || t.hyd.pc_low.contains(&true)
+        } else {
+            !self.f15_hyd().0
+        };
+        let [bingo, xfer] = self.fuel_cautions15();
+        add(self.fuel_low().contains(&true), "FUEL LOW");
+        add(bingo, "BINGO FUEL");
+        add(xfer, "XFER PUMP");
+        for (k, legend) in ["CAS PITCH", "CAS ROLL", "CAS YAW"].into_iter().enumerate() {
+            add(!r.cas.engaged[k], legend);
+            flt |= !r.cas.engaged[k];
+        }
+        add(rat.1, "PITCH RATIO");
+        add(rat.2, "ROLL RATIO");
+        flt |= rat.1 || rat.2;
+        add(r.brakes.caution(self.controls().gear_down), "ANTI-SKID");
+        add(r.brakes.hook_caution(), "HOOK");
+        add(r.ecs.oxy_low(), "OXYGEN");
+        add(engine, "ENGINE");
+        add(flt, "FLT CONTR");
+        add(hyd, "HYD");
+        c
     }
 
     /// The pilot's systems damage (docs/damage.md §5.2), read as the original reads it (`Aircraft::set_damage`): the
@@ -2057,6 +2128,30 @@ mod tests {
         let (fb, mb, _) = jet.forces_split(&b, &c, &[e, e], &split, 1.0e6, &Default::default());
         assert_eq!((fa, ma), (fb, mb));
         assert_eq!(jet.airframe(&e), jet.airframe_split(&[e, e]));
+    }
+
+    #[test]
+    fn the_raams_cautions_and_its_fire_push_light() {
+        // Airborne with every system up: no caution. The L ENG FIRE push-light cuts the left engine's fuel: it winds
+        // down and its oil pressure, its generator and its utility pump light their cautions and ENGINE and HYD.
+        let mut f = airborne(raam());
+        for _ in 0..120 {
+            f.step(1.0 / 60.0);
+        }
+        assert_eq!(f.cautions15(), Vec::<&str>::new());
+        assert!(f.set_switch("fire_push_l", 1));
+        assert_eq!(f.switch("fire_push_l"), 1);
+        for _ in 0..60 * 60 {
+            f.step(1.0 / 60.0);
+        }
+        assert!(!f.engine2_on && f.engine_on);
+        let c = f.cautions15();
+        for l in ["L OIL PRESS", "L GEN", "ENGINE"] {
+            assert!(c.contains(&l), "{l} in {c:?}");
+        }
+        assert!(!c.contains(&"R OIL PRESS") && !c.contains(&"R GEN"), "{c:?}");
+        // The push-light pressed refuses the JFS's crank of its engine, as ENG MASTER OFF does.
+        assert_eq!(f.start_step("starter_l"), Err("fire_push"));
     }
 
     #[test]

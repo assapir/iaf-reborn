@@ -383,7 +383,7 @@ def main_panel(mats):
         if k < 3:
             lamp_lens(f"wca_{k}", fo3(x, 604, 0.008, "M0"), 17 * px, 17 * px, mats.lens["fire"])
     for k, x in enumerate((135, 177)):
-        lamp(f"lamp_eng_fire_{k}", fo3(x, 824, 0.004, "F"), 34 * px, 18 * px, mats, "eng_fire", "fire_dark")
+        lamp(f"lamp_eng_fire_{k}", fo3(x, 824, 0.004, "F"), 34 * px, 18 * px, mats, ("eng_fire_l", "eng_fire_r")[k], "fire_dark")
     f35.put_toggle("FIRE_EXT", fo3(155, 785, 0.004, "F"), mats, "f15i/fire/ext", lo=-1.0, hi=1.0, modelled=0.0,
                    rest=0.0, length=0.012)
 

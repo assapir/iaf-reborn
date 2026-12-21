@@ -74,6 +74,8 @@ const F15_SWITCHES := [
 	["compass_slave", "Compass ", ["COMP", "DG", "SLAVED"]],
 	["compass_ns", "Compass hemisphere ", ["N", "S"]],
 	["compass_lat", "", []],
+	["fire_push_l", "L ENG FIRE push-light ", ["out", "pressed: fuel and bleed air off"]],
+	["fire_push_r", "R ENG FIRE push-light ", ["out", "pressed: fuel and bleed air off"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the

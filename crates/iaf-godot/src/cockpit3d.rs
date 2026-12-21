@@ -191,6 +191,13 @@ impl IafCockpit3d {
         d
     }
 
+    /// The jet's own cautions on this frame (the F-15I's `IafFlight.f15_cautions`): each new one lights MASTER CAUTION
+    /// until it is pushed.
+    #[func]
+    fn set_jet_cautions(&mut self, names: PackedStringArray) {
+        self.c.set_jet_cautions(&names.as_slice().iter().map(|n| n.to_string()).collect::<Vec<_>>());
+    }
+
     /// MASTER CAUTION (or, `elec`, the ELEC panel's CAUTION RESET) pushed.
     #[func]
     fn acknowledge(&mut self, elec: bool) {

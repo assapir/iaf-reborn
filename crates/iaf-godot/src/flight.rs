@@ -781,6 +781,16 @@ impl IafFlight {
         d
     }
 
+    /// The F-15I's cautions on now: the MPD / MPCD cautions' legends, then the caution lights panel's ENGINE, FLT CONTR
+    /// and HYD (iaf-flight `SixDof::cautions15`, docs/f15i.md §4.1); empty on another jet.
+    #[func]
+    fn f15_cautions(&self) -> PackedStringArray {
+        match self.aircraft.as_ref() {
+            Some(Fm::SixDof(s)) => s.cautions15().into_iter().map(GString::from).collect(),
+            _ => PackedStringArray::new(),
+        }
+    }
+
     /// The F-16's fuel quantity indicator at its FUEL QTY SEL knob (the switch "fuel_qty_sel"): (the FR pointer, the
     /// AL pointer, the totalizer), lb (iaf-flight `Fm::fuel_gauge`).
     #[func]
