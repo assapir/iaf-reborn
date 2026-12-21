@@ -1,10 +1,10 @@
-# Ours (docs/f15i.md §4.3): the F-15I's TGT IR format on the display frame (f15_mpd.gd), 132 x 132 MFD px: the
-# targeting pod's picture (the game's FLIR view, as the F-35I's TFLIR: pcd_formats.gd tflir) with its cross, the zoom,
-# WIDE / NARO, the laser and the range. The F-15E's TGT IR format is in the non-public TO 1F-15E-34; the Ra'am's pod
-# is the Litening (modern-iaf/docs/research/pods.md P10): the layout is inferred. The pod's power and LASER switch are
-# the rear cockpit's (TO 1F-15E-1 FO-7): in the front seat the pod comes with the displays and lases on the laser key,
-# as the F-35I's EOTS. Push buttons: PB20 WIDE / NARO, PB19 / PB18 the zoom in / out, PB16 LSR (boxed while it fires),
-# PB1 CZ (back on the steerpoint).
+# Ours (docs/f15i.md §4.3): the F-15I's TGT IR format on the display frame (f15_mpd.gd), 132 x 132 MFD px: the targeting
+# pod's infrared picture (the game's view from the pod, monochrome white-hot: tgt_ir.gdshader) with its cross, the zoom,
+# WIDE / NARO, the laser and the range. The F-15E's TGT IR format is in the non-public TO 1F-15E-34; the Ra'am's pod is
+# the Litening (modern-iaf/docs/research/pods.md P10): the layout is inferred. The pod's power and LASER switch are the
+# rear cockpit's (TO 1F-15E-1 FO-7): in the front seat the pod comes with the displays and lases on the laser key, as
+# the F-35I's EOTS. Push buttons: PB20 WIDE / NARO, PB19 / PB18 the zoom in / out, PB16 LSR (boxed while it fires), PB1
+# CZ (back on the steerpoint).
 extends RefCounted
 
 ## The picture's place (the 1998 FLIR page's 112 px video rect).
@@ -13,9 +13,16 @@ const SIZE := 6.0
 ## The push buttons' events (player_weapons.gd mfd_event, as the F-35I's TFLIR buttons; f16_mfd.gd TGP_CZ_EVENT).
 const EVENTS := {20: 0x20, 19: 0x14, 18: 0x15, 16: 0x6a, 1: -5}
 
+## The pod's infrared video: monochrome, white-hot (tgt_ir.gdshader).
+static var _ir: ShaderMaterial
+
 
 func under(d, ci: CanvasItem) -> void:
 	if d.cockpit.eo_texture != null and d.cockpit.eo.get("camera", false):
+		if _ir == null:
+			_ir = ShaderMaterial.new()
+			_ir.shader = load("res://shared/cockpit/f15/tgt_ir.gdshader")
+		ci.material = _ir  # f15_mpd.gd draw_under clears it for the other formats
 		ci.draw_texture_rect(d.cockpit.eo_texture, VIDEO, false)
 
 

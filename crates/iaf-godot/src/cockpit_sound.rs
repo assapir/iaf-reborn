@@ -1,8 +1,10 @@
 //! `IafCockpitSound`: Modern IAF's cockpit sound model (`iaf_flight::cockpit_sound`, modern-iaf/docs/sound.md §1.9) for
 //! `shared/audio/sound_buses.gd`.
 
+use crate::world::{get, num};
 use godot::prelude::*;
 use iaf_flight::cockpit_sound::{self, Class};
+use iaf_flight::ows::{self, Warnings};
 use iaf_flight::sound_rules::{self, Sounds};
 
 #[derive(GodotClass)]
@@ -37,16 +39,71 @@ impl IafCockpitSound {
     }
 }
 
+/// The weapon types that hang by their lugs (`shared/weapons/stores.gd` `LUGGED`): bombs, guided bombs, tanks, pods.
+const LUGGED: [i32; 4] = [500, 510, 650, 660];
+
 /// `IafFlightSounds`: the flight sounds' per-frame rules (`iaf_flight::sound_rules`) for `shared/audio/flight_sounds.gd`,
 /// which keeps the players and applies what these return.
 #[derive(GodotClass)]
 #[class(base = RefCounted, init)]
 pub struct IafFlightSounds {
     s: Sounds,
+    /// The F-15I's OWS and warning tones (`iaf_flight::ows`).
+    warnings: Warnings,
 }
 
 #[godot_api]
 impl IafFlightSounds {
+    /// The F-15I's OWS maximum allowable g at gross weight `weight_lb` and Mach `mach` (`iaf_flight::ows`).
+    #[func]
+    fn allowable_g(weight_lb: f64, mach: f64) -> f64 {
+        ows::allowable_g(weight_lb, mach)
+    }
+
+    /// The same with the stores: `types` the nine pylon stations', unit stations 1–9, each its store's weapon type (0
+    /// empty): a bomb, guided bomb, tank or pod (`LUGGED`) hangs on its lugs, the rest (missiles) on a rail
+    /// (`ows::Config::of`).
+    #[func]
+    fn allowable_g_stores(weight_lb: f64, mach: f64, types: PackedInt32Array) -> f64 {
+        let st: Vec<u8> = types
+            .as_slice()
+            .iter()
+            .map(|t| {
+                if *t == 0 {
+                    0
+                } else if LUGGED.contains(t) {
+                    2
+                } else {
+                    1
+                }
+            })
+            .collect();
+        ows::allowable_g_with(weight_lb, mach, ows::Config::of(&st))
+    }
+
+    /// The F-15I's warnings this frame (`iaf_flight::ows`): `i` {g, allowable_g, alpha_deg, yaw_rate_dps, gear_down,
+    /// airborne, agl_ft (absent: no radar height), law_ft (absent: LAW off), voice_busy, dt}. Returns {hz, rate (beeps
+    /// a second, 0 steady; hz 0: no tone), over_g, low_alt}.
+    #[func]
+    fn f15_warnings(&mut self, i: VarDictionary) -> VarDictionary {
+        let f = |k: &str| num(&i, k).unwrap_or_default();
+        let b = |k: &str| get::<bool>(&i, k).unwrap_or(false);
+        let o = self.warnings.step(&ows::In {
+            g: f("g"),
+            allowable_g: f("allowable_g"),
+            alpha_deg: f("alpha_deg"),
+            yaw_rate_dps: f("yaw_rate_dps"),
+            gear_down: b("gear_down"),
+            airborne: b("airborne"),
+            agl_ft: num(&i, "agl_ft"),
+            law: num(&i, "law_ft"),
+            voice_busy: b("voice_busy"),
+            dt: f("dt"),
+        });
+        let (hz, rate) = o.tone.unwrap_or((0.0, 0.0));
+        vdict! { "hz" => hz, "rate" => rate, "over_g" => o.over_g, "low_alt" => o.low_alt }
+    }
+
     /// The jet carries the Betty voice warnings.
     #[func]
     fn set_betty(&mut self, on: bool) {

@@ -170,9 +170,8 @@ var harm_targets := "original"
 ## Briefing language: "en" or "he" (Hebrew only when the Hebrew pack is installed).
 var language := "en"
 
-## Ours, the F-15I's display frame (cockpit.gd mpd; docs/f15i.md §4.2): off until its look is approved (its displays
-## lit and blank meanwhile); the formats' tests and pictures turn it on. Not saved.
-var mpd_frame := false
+## Ours, the F-15I's display frame (cockpit.gd mpd; docs/f15i.md §4.2): on; off, its displays lit and blank. Not saved.
+var mpd_frame := true
 ## Ours, the F-15I WSO's voice (modern-iaf/flight/wso.gd; modern-iaf/docs/sound.md §3.2): off until its voice is
 ## approved; its tests turn it on. Not saved.
 var wso_voice := false

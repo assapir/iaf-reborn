@@ -90,8 +90,8 @@
 "note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD (inferred: the positions' own modes are not built). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
 },
 "HUD_BRT": {
-"status": "partly",
-"note": "The HUD's power: OFF and on. The brightness between is not built."
+"status": "works",
+"note": "The HUD's power: OFF and on by a click; the wheel turns its brightness."
 },
 "PWR_MPD_L": {
 "status": "works",

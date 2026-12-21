@@ -392,6 +392,10 @@ pub struct Input {
     pub g: f64,
     /// The jet's positive g limit (its flight data's MaxG; the F-15E HUD's allowable g).
     pub g_limit: f64,
+    /// The F-15E HUD's speed (window 1, the UFC's DATA 1): 0 calibrated (C), 1 true (T), 2 ground speed (G).
+    pub speed_src: u8,
+    /// The F-15E HUD's radar altitude (window 14A) turned off on the UFC's DATA 1.
+    pub ralt_off: bool,
     pub aoa_deg: f64,
     pub gear_down: bool,
     /// The F-16's data columns' inner edges this far either side of the HUD centre (HUD px), symmetric as the dash-34

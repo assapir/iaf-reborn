@@ -40,6 +40,7 @@ const DRAWN := [500, 510, 640, 635, 570, 650, 580, 590, 600, 610, 660]
 ## Ours: the stores that hang by their lugs (bombs, the guided bombs, tanks and pods), on a descriptor's `lugs` point
 ## where it has one (Modern IAF's F-16, sim.rs F16_SIM_LUGS; the F-35I's wing pylons): the top of their lugs (_top) on
 ## the pylon's bottom (attach_point). The rest (the missiles) hang at the station's own point, the rail.
+## The same list is IafFlightSounds' LUGGED (crates/iaf-godot/src/cockpit_sound.rs): keep the two in step.
 const LUGGED := [500, 510, 650, 660]
 ## The middle share of a store's length its lugs stand in (_top): the suspension lugs are 14 or 30 inches apart about
 ## its centre (MIL-A-8591), inside the middle 40 % of every store we draw; the fins, wings and canards are outside it.

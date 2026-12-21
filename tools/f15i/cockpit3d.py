@@ -860,8 +860,8 @@ def _wired(node, m, mats):
             modelled=0.0, r=0.0075, ribs=8)
     elif node in ("TF_RADAR", "NAV_FLIR"):  # OFF, STBY, ON (Fig 1-44): the navigation pod's (nav_pod.gd)
         t(node, m, mats, f"f15i/sensor/{node.lower()}", hi=2.0, modelled=0.0, length=0.010)
-    elif node == "RDR_ALT":
-        t(node, m, mats, f"f15i/sensor/{node.lower()}", modelled=0.0, length=0.010)
+    elif node == "RDR_ALT":  # OFF, ON, OVERRIDE bottom to top (TO Fig 1-44): the system rdr_alt15
+        t(node, m, mats, "f15i/sensor/rdr_alt", hi=2.0, modelled=0.0, length=0.010)
     elif node == "TF_COUPLE":  # the CAS panel's: terrain following coupled (nav_pod.gd TF_COUPLE)
         t(node, m, mats, "f15i/cas/tf_couple", modelled=0.0, length=0.011)
     elif node == "TEWS_VOL":  # the intercom panel's TEWS volume: the threat warning's tones (system threat_vol)

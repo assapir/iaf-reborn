@@ -578,7 +578,7 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
   wings'); Bomb release Real's pulses follow it ([../../docs/weapons.md](../../docs/weapons.md) §9.10).
 - **The hanging.** Bombs and tanks hang their lugs on the pylons' and racks' bottoms (the descriptor's `lugs`); the
   two missiles of a wing pylon hang one on each rail, 2A and 2B (the descriptor's `rails`, `stores.gd` `place`).
-- **The ARMT format** (`shared/cockpit/f15/armt.gd`, on the display frame, which stays off until its look is approved:
+- **The ARMT format** (`shared/cockpit/f15/armt.gd`, on the display frame,
   `Settings.mpd_frame`). Its layout is inferred from TO 1F-15E-1 figs. 1-51, 1-55 and 1-57 (the real format is in the
   non-public -34): the wing pylons and the centreline on the top row's PB20 / PB18 / PB16 (the store, its count under
   it, a tank FUEL), the rails' missiles at PB1 / PB15, a column for each CFT (LCFT, RCFT) with its front and rear
@@ -590,7 +590,7 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
 - **The GBU-28** (`gbu-28`, the laser-guided penetrator; the sim flies `modern_weapons.gd`'s record 1010) on the wing
   pylons and the centreline: the IAF equips its F-15I squadron with it; at 2,130 kg it is too heavy for the CFT racks,
   rated 2,000 lb (stations inferred, as the original game's Ra'am). The built-in targeting pod designates for it
-  ([../../docs/f15i.md](../../docs/f15i.md) §4.4).
+  ([../../docs/f15i.md](../../docs/f15i.md) §4.6).
 - **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `every_campaign_load_hangs_and_flies`,
   `heaviest_loadouts_stay_under_the_maximum`; `crates/iaf-avionics/src/stores.rs`
   `real_pulses_follow_the_jets_sequence`; `modern-iaf/tests/test_sim_raam_stores.gd` (the load in flight, the tank's fuel,

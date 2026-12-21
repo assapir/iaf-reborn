@@ -51,6 +51,15 @@ impl IafNavPod {
         }
     }
 
+    /// The set clearance plane to `ft`, one of `nav_pod::SCP_FT` (the F-15I UFC's MENU 1 entry); false (unchanged) for
+    /// any other height. VLC keeps its own clearance.
+    #[func]
+    fn set_scp_ft(&mut self, ft: f64) -> bool {
+        let Some(i) = nav_pod::SCP_FT.iter().position(|v| *v == ft) else { return false };
+        self.tfr.settings.scp = i;
+        true
+    }
+
     /// {mode (under the RF switch `rf`: 0 NORM, 1 QUIET, 2 SILENT), scp_ft (the clearance held), ride}.
     #[func]
     fn settings(&self, rf: i64) -> VarDictionary {

@@ -793,9 +793,12 @@ func real_hud() -> Dictionary:
 		"roll": st.get("roll", 0.0),
 		"mach": st.get("mach", 0.0),
 		"g": st.get("g", 1.0),
-		"g_limit": st.get("g_limit", 9.0),
+		"g_limit": cockpit.ows_g if cockpit.ows_g > 0.0 else st.get("g_limit", 9.0),
 		"aoa": st.get("aoa", 0.0),
 		"gear_down": cockpit.gear_handle_down,
+		# The F-15I's UFC DATA 1 selections (IafUfc state f15_speed, f15_ralt): the speed's source, the radar altitude.
+		"speed_src": cockpit.ufc_state.get("f15_speed", 0),
+		"ralt_off": not cockpit.ufc_state.get("f15_ralt", true),
 		# Modern IAF's F-16s: the data columns symmetric about the centre (cockpit.json [HUD] DataColumns).
 		"columns": _key("DataColumns", 0.0),
 		"fuel_lbs": st.get("fuel_lbs", 0.0),

@@ -153,6 +153,15 @@ Terms used on this page:
   back (modern-iaf/docs/cockpit.md §5.8, [mfd.md](mfd.md) §9). DMS left / right (records 149 / 150, Ctrl + `[` / `]`) move the cursor between its
   portals; DMS up / down give the sensor of interest to the helmet and back. The F-16's ICP keys (records 152–172)
   work the CNI; record 173 is the EHSI mode, 174 the backup UHF channel.
+  The F-15I's castle switch is the DMS records (147–150): forward the HUD, aft the MPCD, left and right the MPDs,
+  each display stepping through its programmed formats. Record 264 (command 240 p1 4), Alt + F5, presses the castle
+  switch; a move within 2 s then takes command of that display's format ([f15i.md](f15i.md) §4.2).
+  The F-15I's up-front controls take the ICP's records (command 250, [f15i.md](f15i.md) §4.5): Ctrl + 0–9 the digits,
+  Alt + Backspace CLR, Alt + L MENU, Alt + Home DATA, Alt + Page Up MARK, Alt + [ / ] UHF 1 / UHF 2 (PB5 / PB6), Alt +
+  = / - the left channel knob, and Alt + Return then a digit within 2 s the option button of that number (0 is PB10):
+  Alt + [ then Alt + Return, Ctrl + 2 turns UHF 1's ADF on or off ([f15i.md](f15i.md) §4.4).
+  The rest of the UFC (SHF, the point, A/P, I/P, EMIS LMT, GREC C/M, the right channel knob) is clicked in the 3D
+  cockpit. Shift + N (record 255) flips its night-vision goggles too.
 * **Modern IAF's four-ship orders** (the formations, rejoin, RTB, the split into pairs and the regroup, engage my
   target, sort, weapons free, cover me, low level and back to altitude: `IafAi.command` / `IafAi.split` /
   `IafAi.engage` / `IafAi.attack` / `IafAi.sort` / `IafAi.weapons_free`, [ai.md](ai.md) §8.8–§8.11, §20): the radio

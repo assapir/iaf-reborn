@@ -521,6 +521,13 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 				if not tv.flight.start_on("l_hdpt"):
 					return 0.0
 				return 1.0 if tv.weapons.nav == null or tv.weapons.nav.flir_stby else 2.0
+		"rdr_alt15":  # the F-15I's RDR ALT: ON while the radar altimeter's switch is on (start.rs Start::position, as
+			# "rdr_alt": it follows the click at once); off, OVERRIDE if the switch was put there
+			if tv.flight != null:
+				if float(tv.flight.start_position("rdr_alt")) > 0.5:
+					return 1.0
+				var c3 = tv.get("cockpit_3d")
+				return 2.0 if c3 != null and float(c3.switches.get("f15i/sensor/rdr_alt", 0.0)) > 1.5 else 0.0
 		"main_power", "starter", "rdr_alt":  # the flight model's (start.rs Start::position)
 			return float(tv.flight.start_position(name)) if tv.flight != null else NAN
 		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
@@ -604,6 +611,10 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 	if name == "gen":  # the F-15I's two generators, one main power: on with either, off only with both off
 		if is_nan(was) or (v > 0.5) != (was > 0.5):
 			cmd.call([210, 1 if gens_on() > 0 else -1, 0])  # the store already holds this switch's `v`
+		return
+	if name == "rdr_alt15":  # the F-15I's RDR ALT: OFF, ON, OVERRIDE (TO Fig 1-44); the radar altimeter on at ON only
+		if is_nan(was) or (roundi(v) == 1) != (roundi(was) == 1):
+			cmd.call([219, 1 if roundi(v) == 1 else -1, 5])
 		return
 	if name == "mpd":  # the F-15I's display power rockers, one system (MFD, command 219's p2 2): on with any ON
 		if is_nan(was) or (v > 0.5) != (was > 0.5):

@@ -6,11 +6,18 @@
 #     windscreen arch: 2.9 cm behind the eye, 1.25 cm left, 0.9 cm up (PHOTO_LEAN, the cockpit-view model's half size),
 #     83.3° across 16:9 (53.1° high), 16.4° down, 2.0° left (docs/f15i.md §4.1);
 #   - "cold": the same, the jet cold (before the start: the displays dark);
+#   - "hsi": the right MPD close (the HSI in INST);
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
 # SHOT_FIRE_TEST=1: the powered views with FIRE EXT held at TEST (both engine fire lights lit).
+# SHOT_ADF=1: UHF 1's ADF on (the HSI's ADF symbol on Ramon's tower, docs/f15i.md §4.4).
+# SHOT_UFC=menu: the UFC's MENU 1 (docs/f15i.md §4.5; else its DATA 1); the "ufc" view is its close-up.
+# SHOT_MPCD=<format id>: that format on the MPCD (e.g. TSD, TEWS); "menu" its MENU 1.
+# SHOT_UFC_KEYS=12,12: those UFC keys pressed in turn (command 250's numbers, ufc::F15Key::from_id) before the views.
+# SHOT_MPD=1: the displays in INST (docs/f15i.md §4.2): the left MPD the A/A radar, the MPCD the ADI, the right MPD
+# the HSI; SHOT_MPD=menu the left MPD's MENU 1 too.
 # SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
 # FlightGear shell).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
@@ -27,6 +34,9 @@ const VIEWS := [
 	["throttles", -30.0, -50.0, 60.0],
 	["stick", 0.0, -55.0, 70.0],
 	["wall_r", 85.0, -30.0, 0.0],
+	["displays", 0.0, -24.0, 42.0],
+	["ufc", 0.0, -4.0, 30.0],
+	["hsi", 17.6, -11.5, 30.0],
 	["intake_l", -100.0, -30.0, 0.0],
 	["wing_l", -142.0, -4.0, 60.0],
 	["wing_r", 142.0, -4.0, 60.0],
@@ -48,6 +58,7 @@ func run() -> void:
 	var night := "_night" if "--hour" in OS.get_cmdline_user_args() else ""
 	var only := OS.get_environment("SHOT_ONLY").split(",", false)
 	var s := settings()
+	var mpd := OS.get_environment("SHOT_MPD")
 	var m: Dictionary = s.load_json(s.assets_dir().path_join(MISSIONS).path_join(MISSION + ".json"))
 	for e in m.entities.items:
 		if String(e.get("0x2bc", "")) == "Player1":
@@ -75,6 +86,22 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
 	check(tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
+	if mpd != "" and tv.cockpit.mpd != null:
+		tv.cockpit.mpd.set_master(3)  # INST: the A/A radar, the ADI, the HSI
+		if mpd == "menu":
+			tv.cockpit.mfds[0].press(20)  # PB11: MENU 1
+	if OS.get_environment("SHOT_MPCD") != "" and tv.cockpit.mpd != null:
+		if OS.get_environment("SHOT_MPCD") == "menu":
+			tv.cockpit.mfds[2].press(20)  # PB11: the MPCD's MENU 1 (every PB's legend)
+		else:
+			tv.cockpit.mpd.show(2, OS.get_environment("SHOT_MPCD"))  # a format on the MPCD (its top row's legends)
+	if OS.get_environment("SHOT_UFC") == "menu":
+		tv._command([250, 12, 0])
+	for k in OS.get_environment("SHOT_UFC_KEYS").split(",", false):  # UFC keys by command 250's numbers
+		tv._command([250, int(k), 0])
+	if OS.get_environment("SHOT_ADF") != "":
+		for k in [13, 32]:  # UHF 1's submenu, PB2: ADF on (preset 1, Ramon's tower; docs/f15i.md §4.4)
+			tv._command([250, k, 0])
 	if OS.get_environment("SHOT_FIRE_TEST") != "":
 		c3d.switches["f15i/fire/ext"] = -1.0
 	for v in VIEWS:

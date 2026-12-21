@@ -19,6 +19,11 @@ const SIZE := 6.0
 ## buttons 20.5 px apart from 25, 9 px outside the glass; MPD_L, MPD_R and MPCD within 4 px of these).
 const ALONG := [25.0, 45.0, 66.0, 86.0, 107.0]
 const OUT := 9.0
+## The MPCD's glass in the 3D cockpit sits higher in its bezel than the MPDs': its side buttons face these heights
+## (MFD px) and its top 9 px lie under the bezel, so the top row's legends are drawn below that band (both measured on
+## the close-up render, `_f15i_cockpit_shot.gd` SHOT_MPCD=menu).
+const MPCD_SIDE := [33.0, 54.5, 76.0, 98.0, 120.0]
+const MPCD_TOP := 9.0
 
 static var _font: Font
 static var _font_of: Script
@@ -70,19 +75,20 @@ static func pb_of(osb: int) -> int:
 	return 31 - osb
 
 
-## PB `pb`'s button centre (MFD px).
-static func pb_centre(pb: int) -> Vector2:
+## PB `pb`'s button centre (MFD px) on this display.
+func pb_centre(pb: int) -> Vector2:
+	var side: Array = MPCD_SIDE if unit == 2 else ALONG
 	if pb <= 5:
-		return Vector2(-OUT, ALONG[pb - 1])
+		return Vector2(-OUT, side[pb - 1])
 	if pb <= 10:
 		return Vector2(ALONG[pb - 6], 132.0 + OUT)
 	if pb <= 15:
-		return Vector2(132.0 + OUT, ALONG[15 - pb])
+		return Vector2(132.0 + OUT, side[15 - pb])
 	return Vector2(ALONG[20 - pb], -OUT)
 
 
 ## The buttons' centres in mfd.gd's numbering, for the 3D screen's clicks (cockpit3d.gd _attach).
-static func osb_points() -> Dictionary:
+func osb_points() -> Dictionary:
 	var out := {}
 	for osb in range(1, 21):
 		out[osb] = pb_centre(pb_of(osb))
@@ -104,7 +110,7 @@ func legend_pb(pb: int, t: String, boxed := false, col := MONO) -> void:
 	elif pb <= 15:
 		at = Vector2(129.0 - w, c.y + SIZE * 0.35)
 	else:
-		at = Vector2(c.x - w / 2.0, 3.0 + SIZE * 0.8)
+		at = Vector2(c.x - w / 2.0, (MPCD_TOP if unit == 2 else 0.0) + 3.0 + SIZE * 0.8)
 	text(at, t, SIZE, col)
 	if boxed:
 		box(Rect2(at.x - 1.0, at.y - SIZE * 0.85, w + 2.0, SIZE * 1.1), col, THIN)
@@ -175,6 +181,7 @@ func press(osb: int) -> void:
 
 ## The picture under the format's symbols (mfd.gd _draw_pictures), MFD px.
 func draw_under(ci_under: CanvasItem) -> void:
+	ci_under.material = null  # a format's video sets its own (tgt_ir.gd)
 	var d := st()
 	if int(d.menu) > 0:
 		return

@@ -1109,7 +1109,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1891,7 +1891,7 @@
    "prop": "f15i/sensor/rdr_alt",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0

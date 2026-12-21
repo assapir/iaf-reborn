@@ -174,6 +174,7 @@ func _ready() -> void:
 	if _old != null:
 		_old.betty = betty
 	_real_voice = real_voice(type_code)
+	_ows = bool(Settings.airframe(type_code).get("ows", false))
 	table = SoundTable.load_table()
 	if not table.betty_rows.is_empty():
 		_betty_set = betty_set(type_code)
@@ -252,8 +253,11 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 		_speed_brake_toggle(inp.brakes, airborne)
 	if lv & 8:
 		_touchdown(float(st.gear))
-	# Per frame (FUN_00448b20).
-	_aoa_warning(_call("aoa", [float(st.get("drag_x", 0.0)), airborne], true))
+	# Per frame (FUN_00448b20); the F-15I's own tones in its place (_f15_warnings).
+	if _ows:
+		_f15_warnings(st, inp, airborne)
+	else:
+		_aoa_warning(_call("aoa", [float(st.get("drag_x", 0.0)), airborne], true))
 	if inp.brakes:
 		if airborne:
 			if _speed_brake_loop == null:
@@ -519,6 +523,7 @@ func _touchdown(gear: float) -> void:
 ## (FUN_004c4310). The controller's loops end with the player.
 func _crash() -> void:
 	_crashed = true
+	_warning_tone(Vector2.ZERO)
 	_engine.stop()
 	_tail.stop()
 	engine_code = ""
@@ -698,24 +703,104 @@ func gear_horn(on: bool) -> void:
 	_horn.play()
 
 
-## One HORN_S of the horn, looped: a square wave of HORN_HZ the first half, silence the second.
-static func horn_stream() -> AudioStreamWAV:
-	var rate := 22050
-	var n := int(rate * HORN_S)
+## Ours, the F-15I's overload warning system and warning tones (its definition's `ows`; IafFlightSounds.f15_warnings,
+## iaf_flight::ows; docs/f15i.md §6.1): the tone (900 Hz beeping at 4 or 10 Hz, or steady; 1600 Hz with the gear down),
+## "Over G" while over the allowable g and "Low altitude" through the LAW height (their Betty clips).
+var _ows := false
+var _tone: AudioStreamPlayer
+var _tone_now := Vector2.ZERO
+var _over_g: Node
+
+
+func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
+	var ck = host.get("cockpit") if host != null else null
+	if ck == null:
+		return
+	var agl = ck.state.get("agl_ft") if ck.up("rdr_alt") else null
+	var i := {
+		"g": float(st.get("g", 1.0)),
+		"allowable_g": float(ck.ows_g),
+		"alpha_deg": float(st.get("aoa", 0.0)),
+		"yaw_rate_dps": float(ck.state.get("yaw_rate_dps", 0.0)),
+		"gear_down": bool(inp.gear_down),
+		"airborne": airborne,
+		"voice_busy": _over_g != null and is_instance_valid(_over_g) and _over_g.playing,
+		"dt": get_process_delta_time(),
+	}
+	if agl != null:
+		i.agl_ft = float(agl)
+	if bool(ck.ufc_state.get("law", false)):
+		i.law_ft = float(ck.ufc_state.get("alow_ft", 0.0))
+	var o: Dictionary = rules.f15_warnings(i)
+	_warning_tone(Vector2(float(o.hz), float(o.rate)))
+	if o.over_g:
+		_over_g = _clip("BTY_OVER_G")
+	if o.low_alt:
+		_clip("BTY_LOW_ALT")
+
+
+## A Betty clip of the sim's table by its sub code, outside Real Betty's sets (the F-15I's OWS and LAW calls).
+func _clip(sub: String) -> Node:
+	var r: Dictionary = table.betty_rows.get(sub, {}) if table != null else {}
+	var s: AudioStream = table.stream(r) if not r.is_empty() else null
+	if silenced or s == null or vms_inhibit:
+		return null
+	var p := AudioStreamPlayer.new()
+	p.bus = SoundBuses.SPEECH
+	p.stream = s
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()
+	played.append("VOC_BBETTY/" + sub)
+	return p
+
+
+## The warning tone `t` (Hz, beeps a second; 0 Hz none) on, changed or off.
+func _warning_tone(t: Vector2) -> void:
+	t = t if not silenced else Vector2.ZERO
+	if t == _tone_now:
+		return
+	_tone_now = t
+	if _tone != null:
+		_tone.queue_free()
+		_tone = null
+	if t.x <= 0.0:
+		return
+	_tone = AudioStreamPlayer.new()
+	_tone.bus = SoundBuses.SFX
+	_tone.stream = tone_stream(t.x, t.y)
+	add_child(_tone)
+	_tone.play()
+
+
+## A looped tone: a square wave of `hz`, on the first half of each beep at `rate` a second (0 steady).
+static func tone_stream(hz: float, rate: float) -> AudioStreamWAV:
+	var mix := 22050
+	# Steady: 20 whole periods of the period rounded to a sample, so the loop joins without a click; beeping: one beep,
+	# the loop joining in its silent half (the horn's, unchanged).
+	var p := maxi(2, roundi(mix / hz))
+	var n := int(mix / rate) if rate > 0.0 else p * 20
 	var data := PackedByteArray()
 	data.resize(n * 2)
 	for i in n:
 		var v := 0
-		if i < int(n * 0.5):
-			v = 6000 if sin(TAU * HORN_HZ * i / rate) >= 0.0 else -6000
+		if rate <= 0.0:
+			v = 6000 if i % p < p / 2 else -6000
+		elif i < int(n * 0.5):
+			v = 6000 if sin(TAU * hz * i / mix) >= 0.0 else -6000
 		data.encode_s16(i * 2, v)
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = rate
+	w.mix_rate = mix
 	w.data = data
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_end = n
 	return w
+
+
+## One HORN_S of the horn, looped: a square wave of HORN_HZ the first half, silence the second.
+static func horn_stream() -> AudioStreamWAV:
+	return tone_stream(HORN_HZ, 1.0 / HORN_S)
 
 
 ## The row's volume in the cockpit or outside. An outside class of the cockpit sound model takes its outside volume

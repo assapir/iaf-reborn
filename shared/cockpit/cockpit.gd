@@ -232,6 +232,7 @@ func load_cockpit(rel: String) -> void:
 	pcd = null
 	_pcd_sheen = null
 	mpd = null
+	_mpd_master = -1
 	tex.clear()
 	map_clip = ClassDB.instantiate("IafMapClip")
 	# An extra plane's cockpit lives in the repo (res://shared/extra/..., docs/adding-a-plane.md §4); a test's anywhere.
@@ -339,9 +340,15 @@ func _load_tsd_map() -> void:
 ## Ours: the panoramic display's layers (pcd.gd), null without a [PCD] section.
 var pcd: Control
 ## Ours, the F-15I's display frame (IafMpd; docs/f15i.md §4.2): the layout's [MFD] Frame "mpd" makes the three
-## displays (the left MPD, the right MPD, the MPCD) draw through f15_mpd.gd (with Settings.mpd_frame on); null on every
-## other jet.
+## displays (the left MPD, the right MPD, the MPCD) draw through f15_mpd.gd; null on every other
+## jet.
 var mpd: RefCounted
+var _mpd_master := -1
+## The UFC's settings this frame (IafUfc.state, set by the host each frame; {} without the UFC).
+var ufc_state := {}
+## Ours, the F-15I's overload warning system (its definition's `ows`; iaf_flight::ows): the maximum allowable g this
+## frame, 0 on every other jet (the HUD then shows the flight data's limit).
+var ows_g := 0.0
 var _pcd_sheen: Control
 
 
@@ -508,11 +515,12 @@ func home_tacan() -> void:
 		_tacan_homed = true
 
 
-## Modern IAF's F-35I keeps the same state behind its CNI format (pcd.gd: radios, TACAN, IFF; the ICP keys work it).
+## Modern IAF's F-35I keeps the same state behind its CNI format (pcd.gd: radios, TACAN, IFF; the ICP keys work it);
+## the F-15I's display frame (mpd) for its HSI's TACAN and steerpoints.
 func _create_ufc() -> void:
 	var f16 := Settings.modern_mfds() and Settings.real_mfd(Settings.cockpit_folder(cockpit_dir)) != ""
 	var adir := Settings.modern_mfds() and pcd != null
-	ufc = ClassDB.instantiate("IafUfc") if (f16 or adir) and ClassDB.class_exists("IafUfc") else null
+	ufc = ClassDB.instantiate("IafUfc") if (f16 or adir or mpd != null) and ClassDB.class_exists("IafUfc") else null
 
 
 ## A grid heading or bearing (°) at the ownship as the instruments read it: true, 0..360 (state.north added; Modern
@@ -589,7 +597,39 @@ func ins_nav() -> bool:
 func ufc_press(btn: int) -> String:
 	if ufc == null:
 		return ""
-	var fx: Dictionary = ufc.press(btn, ufc_nav())
+	if mpd != null:  # the F-15I's UFC (IafUfc.f15_press: command 250's numbers; docs/f15i.md §4.5)
+		return _ufc_effect(ufc.f15_press(btn, _ufc15_nav()))
+	return _ufc_effect(ufc.press(btn, ufc_nav()))
+
+
+## The F-15I's UFC rows (IafUfc.f15_lines), [] without the UFC or the jet's power.
+func ufc15_lines() -> PackedStringArray:
+	if ufc == null or mpd == null or power < 2:
+		return PackedStringArray()
+	return ufc.f15_lines(_ufc15_nav())
+
+
+## ufc_nav with the F-15I's view (IafUfc air_of): the speeds, the radar altitude, the autopilot's mode and the
+## navigation pod's TF and NAV FLIR (nav_pod.gd state, `nav`).
+func _ufc15_nav() -> Dictionary:
+	var n := ufc_nav()
+	n.kcas = float(state.get("ias_kt", 0.0))
+	n.ktas = float(state.get("tas_kt", 0.0))
+	if up("rdr_alt") and state.get("agl_ft") != null:
+		n.agl_ft = float(state.agl_ft)
+	n.ap = int(state.get("ap_mode", 0))
+	if nav.has("tf_rdr"):
+		n.tf_rdr = int(nav.tf_rdr)
+		n.tf_operating = bool(nav.get("operating", false))
+		n.tf_mode = String(nav.get("mode", "NORM"))
+	if nav.has("flir"):
+		n.flir = int(nav.flir)
+		n.black_hot = bool(nav.get("black_hot", false))
+	return n
+
+
+## Applies what a UFC key changed outside it (IafUfc.press's dictionary); returns its kind.
+func _ufc_effect(fx: Dictionary) -> String:
 	match String(fx.get("kind", "")):
 		"steer":
 			steer_to(int(fx.index))
@@ -622,6 +662,12 @@ func ufc_press(btn: int) -> String:
 		"cmds_program", "cmds_bingo", "cmds_opts":
 			if on_cmds.is_valid():
 				on_cmds.call(fx)
+		"autopilot":  # the F-15I's A/P key and autopilot submenu
+			if on_autopilot.is_valid():
+				on_autopilot.call(int(fx.mode))
+		"nav_flir", "tf_scp":  # the F-15I's NAV FLIR submenu, MENU 1's TF set clearance (nav_pod.gd osb)
+			if on_mfd_event.is_valid():
+				on_mfd_event.call(-40, fx.action if fx.kind == "nav_flir" else "scp=%d" % int(fx.ft))
 	return String(fx.get("kind", ""))
 
 
@@ -648,6 +694,8 @@ var on_master: Callable
 var on_sbc: Callable
 ## The modern F-16s' EWS page entries (ews.gd ded_edit).
 var on_cmds: Callable
+## The F-15I's UFC: the autopilot to a mode (0 off, 1 level, 2 NAV; terrain_view.gd set_autopilot).
+var on_autopilot: Callable
 
 
 ## The DED's lines (IafUfc), [] without the UFC or its power (AVIONIC POWER's UFC switch).
@@ -691,7 +739,7 @@ func failure_flags() -> Array:
 func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
 		return {}
-	if ufc == null:  # ours: a jet without the F-16's panel still gets its navigation pod's cues (the Ra'am's)
+	if ufc == null or mpd != null:  # ours: a jet without the F-16's panel (the Ra'am's) gets its nav pod's cues
 		return {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
 	var ded := PackedStringArray()
 	if int(hud_panel.ded) == 0:
@@ -1049,8 +1097,11 @@ func _process(delta: float) -> void:
 	_lag_dt = delta
 	if mpd != null:
 		mpd.tick(delta)
-		if not weapons.is_empty():
-			mpd.set_master(int(ClassDB.class_call_static("IafMpd", "master_of", int(weapons.get("master", 0)))))
+		# the store's master mode when it changes (INST, the HUD panel's, stays until then)
+		var g: int = ClassDB.class_call_static("IafMpd", "master_of", int(weapons.get("master", 0)))
+		if not weapons.is_empty() and g != _mpd_master:
+			_mpd_master = g
+			mpd.set_master(g)
 	panel_shift = move_toward(panel_shift, panel_target, PANEL_SLIDE_SPEED * delta)
 	position = (view_shift if three_d() else head_pan() * ui_scale()) if view_mode == 0 else Vector2.ZERO
 	# The mission computer draws the HUD's symbology. Ours, the full MFD view (focal_3d): the display alone, without the

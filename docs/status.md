@@ -154,11 +154,13 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   table cells that conflict), a store's drag by Mach on every modern jet, its flaps on their switch, tail strike and
   brake energy (../modern-iaf/docs/flight-model.md §9.18, §9.24, 2026-12-14, tables 2026-12-16); its 3D front
   cockpit, with its own wings, intakes and tails seen from the seat (f15i.md §4.1); the Scramble's runway start rolls
-  straight once the parking brake is off, as the Sufa (`test_takeoff_track.gd`). Open (searched
+  straight once the parking brake is off, as the Sufa (`test_takeoff_track.gd`); the UHF 1 radio's ADF (fig. 1-41) and
+  its symbol on the HSI, pointing at a base's tower, the Eitam or the tanker (f15i.md §4.4); its display frame with the ADI, HSI, radar, TSD, ARMT, TEWS, TF and
+  TGT IR formats on the MPDs and MPCD, live since 2026-12-21 (f15i.md §4.2, §4.3, §4.6). Open (searched
   again 2026-11-08, f15i.md §9): the F-15I's own weights and fuel, the roll rate, the -229's thrust lapse, the
   upgraded radar's range, the F-15I's own displays, EW display, IFF and voice warnings, the AIM-9X / GBU-32 / GBU-38 on
   the F-15I, the GBU-28's and GBU-39's stations (inferred), the gun's rounds, the SPICE 1000's F-15I stations and
-  weight, 269's camouflage; also the F-15E MPD / MPCD formats (f15i.md §4), the rear seat, the missile-approach cue.
+  weight, 269's camouflage; also the F-15E's other MPD / MPCD formats (f15i.md §4), the rear seat, the missile-approach cue.
 - **World scale Real 1:1**: the real blast radii of the missiles / SAMs without a published lethal radius.
 - **Flight start**: the loading still has frames over 0.25 s on the Iris Xe laptop: cold, a Fly before the
   warm-up's end (85–105 s heavy, ≈ 25 s defaults) waits 2–3.2 s in a few frames for pipelines; warm, heavy, the first

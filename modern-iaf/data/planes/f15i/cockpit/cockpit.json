@@ -1,15 +1,15 @@
 {
- "_doc": "Modern IAF's F-15I layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4): no panel art, [MFD] Frame mpd: the two MPDs and the MPCD drawn by the F-15I's display frame (shared/cockpit/f15_mpd.gd, IafMpd; docs/f15i.md §4.2), lit blank while Settings.mpd_frame is off. [HUD] in the layout's px (686.2 px focal length) fitted to the combiner seen from the eye: its glass from 1 deg over the boresight to 14.6 deg under it, 12.7 deg either side (tools/f15i/cockpit3d.py HUD_GLASS at HUD_Y), the field's centre in the glass's middle, 6.8 deg under the boresight, the borders 6 to 8 px inside the glass.",
+ "_doc": "Modern IAF's F-15I layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4): no panel art, [MFD] Frame mpd: the two MPDs and the MPCD drawn by the F-15I's display frame (shared/cockpit/f15_mpd.gd, IafMpd; docs/f15i.md §4.2). [HUD] in the layout's px (686.2 px focal length): the F-15E's total field of view, 28 deg wide by 21 deg tall (TO 1F-15E-1 p. 1-68): half widths 686.2 tan 14 = 171 px, half heights 686.2 tan 10.5 = 127 px; its centre in the middle of the combiner glass seen from the eye (the frame's inner edge HUD_glass, from 6 deg over the boresight to 16.5 deg under it, about 16 deg either side, measured in the game), 62 px (5.2 deg) under the boresight: CenterY 16 - 62.",
  "image_scale": 4,
  "HUD": {
   "BorePositionY": 16,
   "GunRetPositionY": 11,
   "GunElevationDeg": -0.414,
-  "CenterY": -66,
-  "LeftBorder": 147,
-  "RightBorder": 147,
-  "TopBorder": 88,
-  "BottomBorder": 88,
+  "CenterY": -46,
+  "LeftBorder": 171,
+  "RightBorder": 171,
+  "TopBorder": 127,
+  "BottomBorder": 127,
   "Dash": 1
  },
  "MFD": {

@@ -1039,6 +1039,12 @@ func _setup_weapons() -> void:
 			weapons.select_aa()
 		else:
 			weapons.select_ag()
+	# The F-15I's A/P key and autopilot submenu: the A key's cycle (off, level, NAV) stepped to the mode asked for.
+	cockpit.on_autopilot = func(m: int):
+		for _i in 3:
+			if autopilot == null or autopilot.mode == m:
+				break
+			autopilot.key()
 	cockpit.mark_points = mark_points
 	cockpit.on_ripple_event = weapons.ripple_event
 	weapons.bomb_burst_fix = Settings.better.get("fix_bomb_burst", false)
@@ -2457,10 +2463,16 @@ func _route_points() -> PackedFloat64Array:
 
 ## Ours, the DED's MARK page (cockpit.gd ufc_nav): the sensors' points in the mission world (x east, y north,
 ## elevation ft): the FCR's designated ground point, the targeting pod's point on the ground, the HUD's: the ground
-## along the flight path within 10 NM (inferred: the HUD mark cue starts on the flight path marker).
+## along the flight path within 10 NM (inferred: the HUD mark cue starts on the flight path marker). Also the airborne
+## UHF transmitters the F-15I's ADF points at (IafUfc.adf, docs/f15i.md §4.4): the Eitam and the tanker, while flying.
 func mark_points() -> Dictionary:
-	var out := {"fcr_at": null, "tgp_at": null, "hud_at": null}
+	var out := {"fcr_at": null, "tgp_at": null, "hud_at": null, "awacs_at": null, "tanker_at": null}
 	var to_ft := func(w: Vector3) -> Vector3: return Vector3(w.x, w.y, w.z / 0.3048)
+	var eitam: Node = ai.get_node_or_null("Eitam") if ai != null else null
+	if eitam != null and eitam.ent.get("world") is Vector3 and int(eitam.ent.get("state", 0)) < 3:
+		out.awacs_at = to_ft.call(eitam.ent.world)
+	if tanker != null and tanker.ent.get("world") is Vector3 and int(tanker.ent.get("state", 0)) < 3:
+		out.tanker_at = to_ft.call(tanker.ent.world)
 	var rd: Dictionary = cockpit.radar
 	if rd.get("designated", false) and rd.get("desig") is Vector3:
 		out.fcr_at = to_ft.call(rd.desig)
@@ -3724,6 +3736,7 @@ func _command(cmd: Array) -> bool:
 		250:
 			# Ours, Modern IAF's F-16 ICP (its keys.json Alt + digits and the rest, the 3D cockpit's ICP buttons): p1 the
 			# key (IafUfc.press's numbers; modern-iaf/docs/ufc.md).
+			# The F-15I's UFC takes the same numbers (IafUfc.f15_press; docs/f15i.md §4.5).
 			if cockpit.ufc != null:
 				cockpit.ufc_press(p1)
 				sounds.play("SFX_BUTTON")
@@ -3739,7 +3752,7 @@ func _command(cmd: Array) -> bool:
 			# DRIFT C/O and NORM, Ctrl + R WARN RESET): -1 flips NORM and DRIFT C/O; 0, WARN RESET, puts the HUD's FUEL
 			# cue out (IafRealHud.warn_reset) and the repeating "Altitude" call (flight_sounds.gd), and leaves the switch
 			# at NORM (modern-iaf/docs/cockpit.md §5.8).
-			if cockpit.ufc != null and p1 >= 0 and p1 < cockpit.HUD_PANEL.size():
+			if cockpit.ufc != null and cockpit.mpd == null and p1 >= 0 and p1 < cockpit.HUD_PANEL.size():
 				var k: String = cockpit.HUD_PANEL[p1]
 				var to := int(cmd[2])
 				if k == "drift":
@@ -3752,11 +3765,11 @@ func _command(cmd: Array) -> bool:
 					cockpit.hud_panel[k] = (int(cockpit.hud_panel[k]) + 1) % 3 if to < 0 else clampi(to, 0, 2)
 		253:
 			# Ours, the EHSI's M button (Alt + N, the 3D cockpit's button): NAV / TCN.
-			if cockpit.ufc != null:
+			if cockpit.ufc != null and cockpit.mpd == null:
 				cockpit.ehsi_tcn = not cockpit.ehsi_tcn
 		254:
 			# Ours, the backup UHF panel's channel knob (Alt + U): one channel on, the UHF on BACKUP.
-			if cockpit.ufc != null:
+			if cockpit.ufc != null and cockpit.mpd == null:
 				cockpit.ufc.backup_channel()
 		255:
 			# Ours, the IFF IDENT button (Alt + K): the transponder's IDENT for 18 s (modern-iaf/docs/ews.md §8).
@@ -3766,9 +3779,12 @@ func _command(cmd: Array) -> bool:
 		240:
 			# Ours, the modern MFDs' DMS (Modern IAF's keys.json): p1 0 up, 1 down, 2 left, 3 right (cockpit.gd dms); the
 			# F-35I's moves the sensor of interest between the helmet and the panoramic display's portals (pcd.gd dms).
-			if Settings.modern_mfds() and cockpit.pcd != null:
+			# p1 4, the F-15I's castle press, acts on its frame only.
+			if not Settings.modern_mfds() or (p1 == 4 and cockpit.mpd == null):
+				pass
+			elif cockpit.pcd != null:
 				cockpit.pcd.dms(p1)
-			elif Settings.modern_mfds():
+			else:
 				cockpit.dms(p1)
 		300:
 			# Ours, the F-35I's panoramic display keys (Modern IAF's keys.json; pcd.gd key): p1 0 MENU, 1 / 2 its cursor,
@@ -4756,7 +4772,7 @@ func _goggles_frame() -> void:
 	var rect: ColorRect = _goggles.get_child(0)
 	rect.visible = cockpit.goggles.drawn(views.cockpit_like())
 	var mat: ShaderMaterial = rect.material
-	mat.set_shader_parameter("glare", cockpit.goggles.glare(cockpit_3d != null and cockpit_3d.nvis()))
+	mat.set_shader_parameter("glare", cockpit.goggles.glare(cockpit_3d != null and cockpit_3d.goggle_light()))
 	var up := deg_to_rad(cockpit.VIEW_3D_LOOK_DOWN_DEG)
 	mat.set_shader_parameter("field", deg_to_rad(cockpit.goggles.field_deg() / 2.0))
 	mat.set_shader_parameter("field_axis", Vector3(0.0, sin(up), -cos(up)))
@@ -5102,7 +5118,23 @@ func _process(delta: float) -> void:
 			cockpit.state["fuel_pph"] = flight.fuel_flow() * 3600.0 / 0.45359237
 			cockpit.state["ins"] = [flight.ins_knob()] + Array(flight.ins_status())
 			cockpit.state["wind"] = Vector2(wind_from, wind_kt)
-			cockpit.state["alow_ft"] = float(cockpit.ufc.state().alow_ft)
+			cockpit.ufc_state = cockpit.ufc.state()
+			cockpit.state["alow_ft"] = float(cockpit.ufc_state.alow_ft)
+		if Settings.airframe(player.type).get("ows", false):
+			# Ours, the F-15I's OWS (iaf_flight::ows): the allowable g by the gross weight, Mach and the stores on the
+			# nine pylons (each its store's weapon type, 0 none; IafFlightSounds.allowable_g_stores).
+			var loads := PackedInt32Array()
+			var sto = weapons.stores if weapons != null else null
+			for i in 9:
+				var stn = sto.stations.get(i) if sto != null else null
+				loads.append(int(stn.w.type) if stn != null and float(stn.count) > 0.0 else 0)
+			cockpit.ows_g = ClassDB.class_call_static(
+				"IafFlightSounds",
+				"allowable_g_stores",
+				float(st.get("mass_kg", 0.0)) / 0.45359237,
+				float(st.get("mach", 0.0)),
+				loads
+			)
 		cockpit.power = int(st.get("power", 2))  # the 6-DoF's ground start (Modern IAF); always 2 in the original game
 		cockpit.systems = st.get("systems", {})
 		cockpit.state["start_phase"] = String(st.get("start_phase", "running"))  # the 3D cockpit's ENGINE, ELEC lamps
@@ -5128,6 +5160,12 @@ func _process(delta: float) -> void:
 		cockpit.state["north"] = Settings.north(cockpit.state.world)
 		cockpit.home_tacan()
 		cockpit.hud.velocity_dir = st.velocity.normalized() if st.velocity.length() > 1.0 else null
+		# The velocity's angle off the nose, sideways (deg, right positive): the F-15I ADI's flight path symbol.
+		cockpit.state["drift"] = (
+			rad_to_deg(atan2(st.velocity.dot(st.right), st.velocity.dot(st.forward)))
+			if st.velocity.length() > 1.0
+			else 0.0
+		)
 	if aircraft != null:
 		var parts_in := {
 			"stick_x": stick.x,

@@ -74,16 +74,20 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     heading(o, f, i);
     // Left: window 1 (boxed CAS), 2 (AoA); 5 (rounds / missiles), 6 (Mach, gear up), 7 (g, gear up).
     let (lx, by) = fit.at(LEFT_X, BOX_Y);
+    // Its source letter left of the box (fig. 1-22): C calibrated, T true or G ground speed (the UFC's DATA 1).
+    let (src, kt) = match i.speed_src {
+        1 => ("T", i.tas_ms * 3600.0 / 1852.0),
+        2 => ("G", i.ground_kt),
+        _ => ("C", i.kcas),
+    };
     // Outside the TF speed band the airspeed flashes (inferred: as the F-16's scale, research/pods.md §3.3).
-    let cas = if tf.is_some_and(|t| t.speed_out) && !f16::flash_on(i.time_s) {
+    let shown = if tf.is_some_and(|t| t.speed_out) && !f16::flash_on(i.time_s) {
         String::new()
     } else {
-        format!("{}", i.kcas.max(0.0).round() as i64)
+        format!("{}", kt.max(0.0).round() as i64)
     };
-    boxed(o, lx - 30.0, by, lx, &cas, Align::Right);
-    // Its source letter left of the box (fig. 1-22): C, calibrated (T / G, true / ground speed: UFC selections the
-    // game has not).
-    o.push(text((lx - 32.0, by + 3.0), "C", Align::Right));
+    boxed(o, lx - 30.0, by, lx, &shown, Align::Right);
+    o.push(text((lx - 32.0, by + 3.0), src, Align::Right));
     o.push(text((lx, by + 5.0 + ROW + 1.0), format!("α {:.1}", i.aoa_deg), Align::Right));
     let (_, ly) = fit.at(0.0, LOW_Y);
     let mut rows = Vec::new();
@@ -109,7 +113,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     }
 
     // Right: window 13 (boxed baro altitude, to 10 ft), 14 (vertical velocity: NAV, gear down), 14A (radar altitude,
-    // outside A-A: the UFC selection, inferred on); 17 to 20.
+    // outside A-A, unless the UFC's DATA 1 turns it off); 17 to 20.
     let (rx, _) = fit.at(RIGHT_X, 0.0);
     boxed(o, rx + 4.0, by, rx + 38.0, &format!("{}", (i.alt_ft / 10.0).round() as i64 * 10), Align::Right);
     // Its source letter left of the box (fig. 1-22): B, barometric (R, radar: a UFC selection; the radar altitude is
@@ -125,7 +129,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         o.push(text((rx, ry), c.clone(), Align::Left));
         ry += ROW;
     }
-    if let Some(agl) = i.agl_ft.filter(|_| !aa) {
+    if let Some(agl) = i.agl_ft.filter(|_| !aa && !i.ralt_off) {
         o.push(text((rx, ry), format!("R {}", (agl / 10.0).round() as i64 * 10), Align::Left));
     }
     let mut right = Vec::new();

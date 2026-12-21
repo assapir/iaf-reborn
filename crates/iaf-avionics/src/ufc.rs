@@ -14,6 +14,9 @@
 use crate::cmds::{Dispense, Program};
 use crate::frame::{utm36n, utm36n_geo};
 
+mod f15;
+pub use f15::{Air, F15, F15Key, F15Page};
+
 /// The DED's width (characters).
 pub const W: usize = 24;
 /// The up-down arrow the DED shows beside a number INC / DEC steps.
@@ -41,6 +44,27 @@ pub const STATIONS: [Station; 5] = [
     Station { name: "HATZERIM", channel: 62, y_band: false, lat: 31.2334, lon: 34.662601, elev_ft: 725.0 },
     Station { name: "RAMAT DAVID", channel: 99, y_band: false, lat: 32.6651, lon: 35.179501, elev_ft: 184.0 },
     Station { name: "TEL NOF", channel: 31, y_band: false, lat: 31.8395, lon: 34.8218, elev_ft: 194.0 },
+];
+
+/// A UHF transmitter the F-15I's ADF points at (TO 1F-15E-1 p. 1-114: the UHF radios' automatic direction finding):
+/// a base's tower (a [`STATIONS`] index), the Eitam or the tanker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UhfTx {
+    Tower(usize),
+    Awacs,
+    Tanker,
+}
+
+/// Who transmits on which UHF preset (ours, inferred: the IAF's frequencies are not public): presets 1–5 the bases'
+/// towers in [`STATIONS`]' order, 6 the Eitam, 7 the tanker.
+pub const UHF_TX: [(u8, UhfTx); 7] = [
+    (1, UhfTx::Tower(0)),
+    (2, UhfTx::Tower(1)),
+    (3, UhfTx::Tower(2)),
+    (4, UhfTx::Tower(3)),
+    (5, UhfTx::Tower(4)),
+    (6, UhfTx::Awacs),
+    (7, UhfTx::Tanker),
 ];
 
 /// The radios' presets, kHz (ours: the IAF's frequencies are not public; values in the UHF military band 225–400 MHz
@@ -335,6 +359,9 @@ pub struct Nav {
     pub ews: Option<EwsView>,
     /// The interception zone the jet is in (a raid's, `iaf_ai::raid::Zone::ded`), shown on the CNI page.
     pub zone: Option<String>,
+    /// The airborne UHF transmitters the ADF can point at (UTM metres and altitude ft): the Eitam and the tanker.
+    pub awacs_at: Option<[f64; 3]>,
+    pub tanker_at: Option<[f64; 3]>,
 }
 
 impl Nav {
@@ -374,6 +401,12 @@ pub enum Effect {
     Master(bool),
     /// An EWS page entry.
     Cmds(CmdsEdit),
+    /// The F-15I's UFC: the autopilot to this mode (0 off, 1 level, 2 NAV; shared/controls/autopilot.gd).
+    Autopilot(u8),
+    /// The F-15I's UFC: a NAV FLIR action of the navigation pod (nav_pod.gd osb: "stby", "polarity").
+    NavFlir(&'static str),
+    /// The F-15I's UFC: the TF set clearance (ft, one of nav_pod::SCP_FT).
+    TfScp(f64),
 }
 
 /// A radio: its preset, or a frequency typed in (kHz).
@@ -503,6 +536,8 @@ pub struct Ufc {
     pub tcn_chan: u8,
     pub tcn_y: bool,
     pub tcn_mode: u8,
+    /// The TACAN on (the F-15I's UFC turns it off; always on for the F-16's).
+    pub tcn_on: bool,
     /// The ILS frequency (kHz) and course (°); command steering on.
     pub ils_khz: u32,
     pub ils_crs: u16,
@@ -527,6 +562,8 @@ pub struct Ufc {
     /// The EWS PRGM pages' program (0–3; INC / DEC).
     pub ews_prog: usize,
     pub xpdr: Xpdr,
+    /// The F-15I's UFC pages (`f15.rs`).
+    pub f15: F15,
 }
 
 impl Default for Ufc {
@@ -541,6 +578,7 @@ impl Default for Ufc {
             tcn_chan: STATIONS[0].channel,
             tcn_y: false,
             tcn_mode: 1,
+            tcn_on: true,
             ils_khz: 108_100,
             ils_crs: 0,
             cmd_strg: true,
@@ -558,6 +596,7 @@ impl Default for Ufc {
             bull_no: 0,
             ews_prog: 0,
             xpdr: Xpdr::default(),
+            f15: F15::default(),
         }
     }
 }
@@ -1029,7 +1068,7 @@ impl Ufc {
     /// The selected TACAN station in reach, (name, bearing °, slant range m): T/R gives both, REC the bearing only
     /// (range 0), A/A TR no ground station. The line of sight limits it: 1.23 · (√h_jet + √h_station) NM (ft).
     pub fn tacan(&self, nav: &Nav) -> Option<(&'static str, f64, f64)> {
-        if self.tcn_mode == 2 {
+        if self.tcn_mode == 2 || !self.tcn_on {
             return None;
         }
         let s = STATIONS.iter().find(|s| s.channel == self.tcn_chan && s.y_band == self.tcn_y)?;
@@ -1038,6 +1077,29 @@ impl Ufc {
         let reach = 1.23 * (nav.alt_ft.max(0.0).sqrt() + 30.0_f64.sqrt()) * NM;
         let dz = (nav.alt_ft - s.elev_ft) * FT;
         (d <= reach.max(5.0 * NM)).then(|| (s.name, b, if self.tcn_mode == 1 { d.hypot(dz) } else { 0.0 }))
+    }
+
+    /// The F-15I's ADF (TO 1F-15E-1 p. 1-114, fig. 1-41: UHF 1's submenu, PB2): with ADF on, the transmitter on UHF
+    /// 1's frequency (a preset's, or a manual one equal to it) in reach, (name, true bearing °). Reach is the radio
+    /// line of sight, 1.23 · (√h_jet + √h_tx) NM (ft), as the TACAN's (inferred: UHF travels by line of sight).
+    pub fn adf(&self, nav: &Nav) -> Option<(&'static str, f64)> {
+        if !self.f15.adf {
+            return None;
+        }
+        let khz = self.uhf.khz(&UHF_PRESETS);
+        let tx = UHF_TX.iter().find(|(p, _)| UHF_PRESETS[usize::from(*p - 1)] == khz)?.1;
+        let (name, [e, n, ft]) = match tx {
+            UhfTx::Tower(i) => {
+                let s = &STATIONS[i];
+                let [e, n] = utm36n(s.lon, s.lat);
+                (s.name, [e, n, s.elev_ft + 30.0])
+            }
+            UhfTx::Awacs => ("EITAM", nav.awacs_at?),
+            UhfTx::Tanker => ("TANKER", nav.tanker_at?),
+        };
+        let (b, d) = nav.to(e, n);
+        let reach = 1.23 * (nav.alt_ft.max(0.0).sqrt() + ft.max(0.0).sqrt()) * NM;
+        (d <= reach.max(5.0 * NM)).then_some((name, b))
     }
 
     /// An ICP key.
@@ -1503,6 +1565,32 @@ mod tests {
         n.fcr_at = Some([1.0, 2.0, 300.0]);
         let Effect::Mark(m) = keys(&mut u, &n, &[10]) else { panic!() };
         assert_eq!((m.e, m.n, m.elev_ft), (1.0, 2.0, 300.0));
+    }
+
+    #[test]
+    fn adf_points_at_the_tuned_transmitter() {
+        let [e, n0] = utm36n(34.666698, 30.7761);
+        let mut v = nav();
+        (v.e, v.n, v.alt_ft) = (e, n0 - 20.0 * NM, 20_000.0);
+        let mut u = Ufc::default();
+        assert!(u.adf(&v).is_none(), "ADF off");
+        u.f15.adf = true;
+        let (name, b) = u.adf(&v).unwrap();
+        assert_eq!(name, "RAMON", "preset 1: Ramon's tower");
+        assert!((b - 0.85).abs() < 0.05, "north of us: {b}");
+        u.uhf.manual = Some(UHF_PRESETS[1]);
+        assert_eq!(u.adf(&v).unwrap().0, "NEVATIM", "a manual frequency equal to preset 2's");
+        u.uhf = Radio { preset: 7, manual: None };
+        assert!(u.adf(&v).is_none(), "no tanker in the sky");
+        v.tanker_at = Some([v.e + 10.0 * NM, v.n, 25_000.0]);
+        let (name, b) = u.adf(&v).unwrap();
+        assert!(name == "TANKER" && (b - 90.0).abs() < 1.5, "{b}");
+        u.uhf = Radio { preset: 9, manual: None };
+        assert!(u.adf(&v).is_none(), "nobody on preset 9");
+        // Low and far: below the line of sight.
+        u.uhf = Radio { preset: 1, manual: None };
+        (v.alt_ft, v.n) = (50.0, n0 - 150.0 * NM);
+        assert!(u.adf(&v).is_none());
     }
 
     #[test]

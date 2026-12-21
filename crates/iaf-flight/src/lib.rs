@@ -18,6 +18,7 @@ pub mod fm;
 pub mod instruments;
 pub mod model_pose;
 pub mod near_ground;
+pub mod ows;
 pub mod params;
 pub mod player_ap;
 pub mod sixdof;

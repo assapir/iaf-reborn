@@ -312,6 +312,7 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 			if screen != null:
 				_attach(mfd, screen, n)
 	_blank_screens(n)
+	_attach_ufc(n)
 	cockpit.hud_clip = PackedVector2Array()
 	cockpit.hud_on_glass = _glass != null
 	_sight_room.clear()
@@ -778,6 +779,10 @@ func _lighting() -> void:
 	for e in _screens:  # the MFDs turned down at night (MFD_NIGHT), their map fill darker (MAP_NIGHT)
 		var m := e[2].material_override as StandardMaterial3D
 		m.emission_energy_multiplier = (MFD_NIGHT if cockpit.night else 1.0) * mfd
+		# the F-15I's: each display by its own power rocker too (<model>.json blank_power)
+		var rocker: String = meta.get("blank_power", {}).get(String(e[2].name), "")
+		if rocker != "" and not _powered(rocker):
+			m.emission_energy_multiplier = 0.0
 		e[0].map_dim = Mfd.MAP_NIGHT if cockpit.night else 0.0
 		if knobs and e[0].index < 2:  # CON lifts the black (added under the page), GAIN the sensor picture's gain
 			var side: String = "lr"[e[0].index]
@@ -971,6 +976,10 @@ func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
 	if mfd.f15 != null:
 		_fit_uvs(screen, model.get_child(0) as Node3D)
 	var vp := _screen_viewport(screen, Vector2i(SCREEN_PX, SCREEN_PX))
+	if mfd.f15 != null:  # matte as its blank glass (_blank_screens): at 0.25 the sky's reflection turned it navy
+		var sm := screen.material_override as StandardMaterial3D
+		sm.roughness = 0.7
+		sm.metallic_specular = float(meta.get("blank_glass", {}).get("specular", 0.12))
 	var bg := ColorRect.new()
 	# A display of the F-15I's: its blank glow (<model>.json `blank`) under the formats, a format not built lit blank
 	var glow: Array = meta.get("blank", {}).get(screen.name, [0, 0, 0])
@@ -1067,6 +1076,40 @@ func _blank_screens(model: Node3D) -> void:
 		_screen_mats.append(mat)
 		if meta.get("blank_power", {}).has(name):
 			_blank_power[mat] = meta.blank_power[name]
+
+
+## Ours, the F-15I's UFC (cockpit.mpd's jet; docs/f15i.md §4.5): its rows (f15_ufc.gd) drawn over the UFC_LCD glass's
+## lit blank (_blank_screens: its power and brightness as every screen's), its keys clickable (_unhandled_input).
+## [the drawing, viewport, screen, origin, u, v, {key number: centre in Mfd px}], [] on every other jet.
+var _ufc: Array = []
+
+
+func _attach_ufc(model: Node3D) -> void:
+	_ufc = []
+	var screen := model.find_child("UFC_LCD", true, false) as MeshInstance3D
+	var mat := screen.material_override as StandardMaterial3D if screen != null else null
+	if cockpit.mpd == null or cockpit.ufc == null or mat == null:
+		return
+	_fit_uvs(screen, model.get_child(0) as Node3D)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(SCREEN_PX, SCREEN_PX)
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE  # again on each change of rows (f15_ufc.gd)
+	add_child(vp)
+	var bg := ColorRect.new()
+	var glow: Array = meta.get("blank", {}).get("UFC_LCD", [0, 0, 0])
+	bg.color = Color(glow[0], glow[1], glow[2])
+	bg.size = Vector2(SCREEN_PX, SCREEN_PX)
+	vp.add_child(bg)
+	var u := preload("res://shared/cockpit/f15_ufc.gd").new()
+	u.cockpit = cockpit
+	u.size = Vector2(SCREEN_PX, SCREEN_PX)
+	vp.add_child(u)
+	# The glow and the rows from the picture (the blank's gradient replaced; its emission energy stays _lighting's).
+	mat.emission = Color.WHITE
+	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
+	mat.emission_texture = vp.get_texture()
+	_ufc = [u, vp, screen] + _uv_frame(screen) + [u.points(Mfd.SIZE)]
 
 
 ## A SubViewport of `px` drawn on `screen` (emissive, under the glass's sheen), a child of this node.
@@ -1594,6 +1637,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		if uv != null and Rect2(0, 0, 1, 1).has_point(uv) and _pcd[0].click(uv * Vector2(_pcd[1].size)):
 			get_viewport().set_input_as_handled()
 		return
+	if not _ufc.is_empty():  # the F-15I's UFC: the key nearest the click, within OSB_REACH
+		var hit = _hit_uv(_ufc, ray)
+		if hit != null:
+			var at: Vector2 = hit * Mfd.SIZE
+			var best := -1
+			for k in _ufc[6]:
+				if (
+					at.distance_to(_ufc[6][k]) <= OSB_REACH
+					and (best < 0 or at.distance_to(_ufc[6][k]) < at.distance_to(_ufc[6][best]))
+				):
+					best = k
+			if best >= 0:
+				command.call([250, best, 0])
+				get_viewport().set_input_as_handled()
+				return
 	for e in _screens:
 		var hit = _hit_uv(e, ray)
 		if hit == null:
@@ -1948,6 +2006,12 @@ func nvis() -> bool:
 	return _knob(NVIS) > 0.5
 
 
+## The cockpit's light suits the goggles: the NVIS switch at NVIS, or a cockpit without the switch (the F-15I's, lit for
+## them throughout: docs/f15i.md §4).
+func goggle_light() -> bool:
+	return nvis() or not _rest.has(NVIS)
+
+
 ## The cockpit lit NVIS green (NVIS_FLOOD, NVIS_BACKLIGHT): the switch at NVIS in Modern IAF's F-16s; the 1998 game's
 ## 3D F-16 cockpit keeps its light.
 func nvis_lit() -> bool:
@@ -2190,6 +2254,8 @@ func _epu(delta: float, ground: bool) -> void:
 
 ## The ILS receiver powered (its AUDIO 2 knob off its OFF stop).
 func ils_power() -> bool:
+	if cockpit.mpd != null:  # the F-15I: MENU 2's ILS on its UFC (IafUfc state ils_on; docs/f15i.md §4.5)
+		return bool(cockpit.ufc_state.get("ils_on", true))
 	return audio_gain("ils") > 0.0
 
 

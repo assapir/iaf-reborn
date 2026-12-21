@@ -1,6 +1,6 @@
-# The F-15I's display frame (docs/f15i.md §4.2; IafMpd, shared/cockpit/f15_mpd.gd), headless: with Settings.mpd_frame
-# off (main until the look is approved) the Ra'am's layout makes no frame and its displays stay lit blank; on, its
-# cold jet's three displays (the left MPD, the right MPD, the MPCD) are drawn by the frame into the 3D screens, their
+# The F-15I's display frame (docs/f15i.md §4.2, §4.3; IafMpd, shared/cockpit/f15_mpd.gd), headless: the Ra'am's
+# layout names the frame; its cold jet's three displays (the left MPD, the right MPD, the MPCD) are drawn by the frame
+# into the 3D screens (the ADI and the HSI too), their
 # buttons click by the TO's numbering (MENU 1 / 2, a format picked), the castle switch's moves rotate the programmed
 # formats and, after its press, take command (the sensor the HOTAS works). The start (powering the displays) runs at
 # the test's time scale.
@@ -17,15 +17,8 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-f15i-mpd-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
-	# Off: the Ra'am's layout names the frame, the cockpit makes none.
 	var lay: Dictionary = s.load_json(s.converted(s.own_cockpits).path_join("f15i/cockpit.json"))
 	check(lay.get("MFD", {}).get("Frame", "") == "mpd", "the Ra'am's layout names the display frame")
-	check(not s.mpd_frame, "the frame off until its look is approved")
-	var c0: Control = load("res://shared/cockpit/cockpit.tscn").instantiate()
-	c0.cockpit_dir = s.own_cockpits.path_join("f15i")
-	root.add_child(c0)
-	check(c0.mpd == null and c0.mfds.is_empty(), "off: no frame, no display nodes (the displays lit blank)")
-	c0.free()
 	# The TO's buttons: PB1 the left side's top, counter-clockwise; PB20 the top row's left one.
 	check(
 		(
@@ -34,13 +27,11 @@ func run() -> void:
 		),
 		"mfd.gd's buttons as the TO's PBs"
 	)
-	s.mpd_frame = true
 	var tv := await _start("f15i_ground_check")
 	tv.addon.rules = {}  # unscored: the lesson's own steps are not flown
 	var c: Control = tv.cockpit
-	check(c.mpd != null and c.mfds.size() == 3, "on: the frame and its three displays")
+	check(c.mpd != null and c.mfds.size() == 3, "the frame and its three displays")
 	if c.mpd == null:
-		s.mpd_frame = false
 		return
 	# The 3D screens show the displays' viewports, their buttons where the panel has them.
 	var c3 = tv.cockpit_3d
@@ -84,8 +75,16 @@ func run() -> void:
 	check(c.soi_format() == "FCR" and c.mpd.state(0).commanded, "castle pressed, then left: the A/A radar commanded")
 	c.dms(1)
 	check(c.mpd.state(2).shown == "ADI", "castle aft: the MPCD's ADI")
+	# The ADI (MPCD) and the HSI (right MPD) drawn (their files, shared/cockpit/f15/): no script error in a frame.
+	var mc = c.mfds[2]
+	mc.trace = []
+	mc.queue_redraw()
+	c.mfds[1].queue_redraw()
+	await frames(2)
+	check(mc.trace.any(func(op): return op[0] == "f15" and op[1] == "ADI"), "the MPCD draws its ADI")
+	check(c.mpd.state(1).shown == "HSI", "the right MPD's HSI")
+	mc.trace = null
 	c.dms(4)
 	c.dms(0)
 	check(c.soi_format() == "" and c.mpd.state(0).hud_cmd, "castle pressed, then forward: the HUD commanded")
-	s.mpd_frame = false
 	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit

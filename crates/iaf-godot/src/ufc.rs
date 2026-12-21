@@ -8,7 +8,7 @@
 use crate::world::{get, num};
 use godot::prelude::*;
 use iaf_avionics::cmds::{Dispense, Program};
-use iaf_avionics::ufc::{Btn, CmdsEdit, Effect, EwsView, Ins, Nav, Stpt, UHF_PRESETS, Ufc, VHF_PRESETS};
+use iaf_avionics::ufc::{Air, Btn, CmdsEdit, Effect, EwsView, F15Key, Ins, Nav, Stpt, UHF_PRESETS, Ufc, VHF_PRESETS};
 
 /// `nav.ews` (IafEws.cmds_state's programs / bingo / opts, with chaff, flares, mode (name), aiff, intg (-1 none, 0
 /// SCAN, 1 LOS), friends, unknowns, dl, team, tracks), None when absent.
@@ -86,6 +86,26 @@ fn nav_of(d: &VarDictionary) -> Nav {
         hud_at: at("hud_at"),
         ews: ews_of(d),
         zone: get::<GString>(d, "zone").map(|z| z.to_string()).filter(|z| !z.is_empty()),
+        awacs_at: at("awacs_at"),
+        tanker_at: at("tanker_at"),
+    }
+}
+
+/// The F-15I's `nav` beyond the F-16's: kcas, ktas, agl_ft (the radar altimeter's height, absent when it is off), ap
+/// (the autopilot's mode), the navigation pod's tf_rdr (absent without a TFR), tf_operating, tf_mode, flir (absent
+/// without a NAV FLIR) and black_hot.
+fn air_of(d: &VarDictionary) -> Air {
+    let small = |k: &str| num(d, k).map(|v| v.clamp(0.0, 255.0) as u8);
+    Air {
+        kcas: num(d, "kcas").unwrap_or_default(),
+        ktas: num(d, "ktas").unwrap_or_default(),
+        agl_ft: num(d, "agl_ft"),
+        ap: small("ap").unwrap_or(0),
+        tf_rdr: small("tf_rdr"),
+        tf_operating: get(d, "tf_operating").unwrap_or(false),
+        tf_mode: get::<GString>(d, "tf_mode").map(|s| s.to_string()).unwrap_or_default(),
+        flir: small("flir"),
+        black_hot: get(d, "black_hot").unwrap_or(false),
     }
 }
 
@@ -108,38 +128,26 @@ impl IafUfc {
     /// down, 18 RTN, 19 SEQ, 20 INC, 21 DEC). Returns what the host applies: {kind: "steer" {index}, "edit" {index,
     /// number, e, n, elev_ft, tos}, "mark" {number, e, n, elev_ft (NaN: the ground under it)}, "bingo" {value},
     /// "master" {aa}, "cmds_program" {index, flare, d [bq, bi, sq, si]}, "cmds_bingo" {chaff, flares}, "cmds_opts"
-    /// {opts}} or {}.
+    /// {opts}}, for the F-15I's UFC "autopilot" {mode}, "nav_flir" {action}, "tf_scp" {ft}; or {}.
     #[func]
     fn press(&mut self, btn: i64, nav: VarDictionary) -> VarDictionary {
         let Some(b) = Btn::from_id(btn) else { return VarDictionary::new() };
-        match self.ufc.press(b, &nav_of(&nav)) {
-            Effect::None => VarDictionary::new(),
-            Effect::Steer(i) => vdict! { "kind" => "steer", "index" => i as i64 },
-            Effect::Edit(i, p) => {
-                let mut d = stpt_dict(i as i64, p);
-                d.set("kind", "edit");
-                d
-            }
-            Effect::Mark(p) => {
-                let mut d = stpt_dict(-1, p);
-                d.set("kind", "mark");
-                d
-            }
-            Effect::Bingo(v) => vdict! { "kind" => "bingo", "value" => v },
-            Effect::Master(aa) => vdict! { "kind" => "master", "aa" => aa },
-            Effect::Cmds(CmdsEdit::Program { index, flare, d }) => {
-                let v = PackedFloat64Array::from(&[d.bq as f64, d.bi, d.sq as f64, d.si]);
-                vdict! { "kind" => "cmds_program", "index" => index as i64, "flare" => flare, "d" => &v }
-            }
-            Effect::Cmds(CmdsEdit::Bingo(b)) => {
-                vdict! { "kind" => "cmds_bingo", "chaff" => i64::from(b[0]), "flares" => i64::from(b[1]) }
-            }
-            Effect::Cmds(CmdsEdit::Opts(o)) => {
-                vdict! { "kind" => "cmds_opts", "opts" => &PackedByteArray::from(&o.map(u8::from)) }
-            }
-        }
+        effect(self.ufc.press(b, &nav_of(&nav)))
     }
 
+    /// The F-15I's UFC key `key` (`ufc::F15Key::from_id`: command 250's numbers, docs/f15i.md §4.5). Returns as
+    /// press.
+    #[func]
+    fn f15_press(&mut self, key: i64, nav: VarDictionary) -> VarDictionary {
+        let Some(k) = F15Key::from_id(key) else { return VarDictionary::new() };
+        effect(self.ufc.f15_press(k, &nav_of(&nav), &air_of(&nav)))
+    }
+
+    /// The F-15I's UFC: six rows of 20 characters. `nav` also carries the F-15's view (`air_of`).
+    #[func]
+    fn f15_lines(&self, nav: VarDictionary) -> PackedStringArray {
+        self.ufc.f15_lines(&nav_of(&nav), &air_of(&nav)).iter().map(GString::from).collect()
+    }
     /// The DED's five lines of 24 characters.
     #[func]
     fn lines(&self, nav: VarDictionary) -> PackedStringArray {
@@ -154,9 +162,20 @@ impl IafUfc {
         })
     }
 
+    /// The F-15I's ADF (`Ufc::adf`): {name, bearing (true °)} of the transmitter on UHF 1; {} with ADF off or none in
+    /// reach.
+    #[func]
+    fn adf(&self, nav: VarDictionary) -> VarDictionary {
+        self.ufc
+            .adf(&nav_of(&nav))
+            .map_or_else(VarDictionary::new, |(name, b)| vdict! { "name" => name, "bearing" => b })
+    }
+
     /// The settings the cockpit reads: {page, alow_ft, floor_ft, tcn_chan, tcn_y, tcn_mode, uhf_khz, vhf_khz, backup
     /// (the backup panel's channel, 0 none), auto_seq, laser_code, bull, bull_no}; for the F-35I's CNI also uhf_preset,
-    /// vhf_preset (0 a typed frequency), xpdr_on [modes 1, 2, 3/A, C], xpdr_codes [1, 2, 3/A] and ident_until (tod).
+    /// vhf_preset (0 a typed frequency), xpdr_on [modes 1, 2, 3/A, C], xpdr_codes [1, 2, 3/A] and ident_until (tod);
+    /// for the F-15I's UFC tcn_on, adf (UHF 1's ADF), f15_page, f15_speed (the HUD's and ADI's speed: 0 C, 1 T, 2 G),
+    /// f15_ralt (the radar altitude shown), law (LAW enabled; its height alow_ft), ils_on and emis (EMIS LMT).
     #[func]
     fn state(&self) -> VarDictionary {
         let u = &self.ufc;
@@ -171,6 +190,9 @@ impl IafUfc {
             "xpdr_on" => &u.xpdr.on.iter().map(|b| b.to_variant()).collect::<VarArray>(),
             "xpdr_codes" => &u.xpdr.codes.iter().map(|c| i64::from(*c)).collect::<PackedInt64Array>(),
             "ident_until" => u.xpdr.ident_until,
+            "tcn_on" => u.tcn_on, "adf" => u.f15.adf, "f15_page" => u.f15.page.name(),
+            "f15_speed" => i64::from(u.f15.speed),
+            "f15_ralt" => u.f15.ralt, "law" => u.f15.law, "ils_on" => u.f15.ils_on, "emis" => u.f15.emis,
         }
     }
 
@@ -204,5 +226,38 @@ impl IafUfc {
     #[func]
     fn north(e: f64, n: f64) -> f64 {
         iaf_avionics::frame::convergence(e, n)
+    }
+}
+
+/// What a key did, for the host (press's dictionary).
+fn effect(fx: Effect) -> VarDictionary {
+    match fx {
+        Effect::None => VarDictionary::new(),
+        Effect::Steer(i) => vdict! { "kind" => "steer", "index" => i as i64 },
+        Effect::Edit(i, p) => {
+            let mut d = stpt_dict(i as i64, p);
+            d.set("kind", "edit");
+            d
+        }
+        Effect::Mark(p) => {
+            let mut d = stpt_dict(-1, p);
+            d.set("kind", "mark");
+            d
+        }
+        Effect::Bingo(v) => vdict! { "kind" => "bingo", "value" => v },
+        Effect::Master(aa) => vdict! { "kind" => "master", "aa" => aa },
+        Effect::Cmds(CmdsEdit::Program { index, flare, d }) => {
+            let v = PackedFloat64Array::from(&[d.bq as f64, d.bi, d.sq as f64, d.si]);
+            vdict! { "kind" => "cmds_program", "index" => index as i64, "flare" => flare, "d" => &v }
+        }
+        Effect::Cmds(CmdsEdit::Bingo(b)) => {
+            vdict! { "kind" => "cmds_bingo", "chaff" => i64::from(b[0]), "flares" => i64::from(b[1]) }
+        }
+        Effect::Cmds(CmdsEdit::Opts(o)) => {
+            vdict! { "kind" => "cmds_opts", "opts" => &PackedByteArray::from(&o.map(u8::from)) }
+        }
+        Effect::Autopilot(m) => vdict! { "kind" => "autopilot", "mode" => i64::from(m) },
+        Effect::NavFlir(a) => vdict! { "kind" => "nav_flir", "action" => a },
+        Effect::TfScp(ft) => vdict! { "kind" => "tf_scp", "ft" => ft },
     }
 }

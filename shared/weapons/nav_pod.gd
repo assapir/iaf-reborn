@@ -27,6 +27,10 @@ const SNAP_DEG := Vector2(20.0, 10.0)
 const TURN_K := 0.15
 const TURN_MAX_DEG := 10.0
 const HUD_FLIR := "res://shared/cockpit/hud_flir.gdshader"
+## The F-15I's FLIR raster on the HUD (hud_flir.gdshader strength, curve): fainter than the F-16s' small picture, the
+## cool ground showing the view through (inferred: no photo of the Ra'am's raster in daylight).
+const RAAM_STRENGTH := 0.3
+const RAAM_CURVE := 1.8
 
 var weapons: Node  # player_weapons.gd
 ## 0 none, 1 the Pathfinder (the FLIR), 2 the LANTIRN (the FLIR and the TFR).
@@ -231,6 +235,12 @@ func _update_picture() -> void:
 	mat.set_shader_parameter("gain", GAINS[gain_i])
 	mat.set_shader_parameter("level", level)
 	mat.set_shader_parameter("black_hot", black_hot)
+	if built_in:  # the F-15I's raster over its whole field: the cool ground see-through (ours, inferred)
+		mat.set_shader_parameter("strength", RAAM_STRENGTH)
+		mat.set_shader_parameter("curve", RAAM_CURVE)
+		mat.set_shader_parameter("cold_lo", 0.0)
+		mat.set_shader_parameter("cold_hi", 0.15)  # a soft edge at the horizon
+		mat.set_shader_parameter("cold_k", 1.0)
 	# The shift in screen UV: the view's degrees per screen height (the camera's vertical field of view).
 	var cam: Camera3D = c.hud.camera
 	var fov := cam.fov if cam != null else 60.0
@@ -266,7 +276,7 @@ func state() -> Dictionary:
 	return s
 
 
-## The FLIR and TFR formats' OSBs (f16_mfd.gd FLIR_OSBS, TFR_OSBS).
+## The FLIR and TFR formats' OSBs (f16_mfd.gd FLIR_OSBS, TFR_OSBS); "scp=<ft>" the F-15I UFC's set clearance.
 func osb(action: String) -> void:
 	match action:
 		"stby":
@@ -279,6 +289,8 @@ func osb(action: String) -> void:
 			step_level(action == "level_up")
 		"mode", "scp", "ride":
 			next_setting(["mode", "scp", "ride"].find(action))
+		_ when action.begins_with("scp="):  # the F-15I's UFC: a set clearance by its feet (IafNavPod.set_scp_ft)
+			_pod.set_scp_ft(float(action.substr(4)))
 
 
 func _roll() -> float:

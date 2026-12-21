@@ -26,12 +26,14 @@ This document is the inventory and the plan only. It changes no code. It holds:
 
 The Ra'am (F-15I) gets no column: Modern IAF flies it from the Hangar and Scramble with its flight model and 3D
 cockpit; its display frame (MPDs and MPCD: menus, programming, take command; `crates/iaf-avionics/src/mpd.rs`,
-[../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and waits on the look's approval, its displays lit and blank meanwhile. Its radar (the APG-70I's row `F15I`
+[../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and draws its ADI and HSI, with the UHF ADF's symbol (§4.4); its up-front controls
+(the F-15E's DATA, MENU and system pages over `ufc.rs`, the A/P key on the sim's autopilot, §4.5) and its overload warning system and warning tones (§6.1)
+are built and live (approved 21 December 2026, A198). Its radar (the APG-70I's row `F15I`
 on the real FCR's controls, R1–R13 under the F-15's names), A/A and A/G radar formats, TSD, data link (the JTIDS knob)
-and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and wait on the same approval; its stations
+and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and live (A200, 21 December 2026); its stations
 and stores are built ([weapons.md](weapons.md) §10). Its EW suite (E1 the TEWS format, E2 the MAW, E3 the jammer, E4 the
 CMDS on its keys) and pods (R14's TF from the built-in LANTIRN with the TF format and the HUD's TF cues, S11's TGT IR
-format, the GBU-28) are built (§4.4 there). Its Real HUD
+format, the GBU-28) are built (§4.6 there). Its Real HUD
 (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 

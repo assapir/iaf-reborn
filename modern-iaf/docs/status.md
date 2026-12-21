@@ -12,15 +12,27 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   campagin"; [research/f15i.md](research/f15i.md) §10 phases 4e, 4f):** the MAW (an infrared launch warned of), the
   jammer on J, the TEWS format with the CMDS's state; the LANTIRN navigation pod built in, worked by NAV FLIR, NAV
   FLIR GAIN, TF RDR and TF COUPLE (the FLIR's picture on the HUD, terrain following), the TF format and the F-15E
-  HUD's TF cues; the TGT IR format; the GBU-28 on stations 2, 5 and 8 ([../../docs/f15i.md](../../docs/f15i.md) §4.4).
-  The formats' look waits on the frame's approval. Open: the HUD's TF bank limit carets and turn obstacle windows (no
-  data from the pod's logic), the FLIR's polarity (on the Ra'am's UFC: waits on its UFC pages, A198).
+  HUD's TF cues; the TGT IR format; the GBU-28 on stations 2, 5 and 8 ([../../docs/f15i.md](../../docs/f15i.md) §4.6).
+  Live in the cockpit (the user, 21 Dec: "A201: nice"). Open: the HUD's TF bank limit carets and turn obstacle windows (no
+  data from the pod's logic). The FLIR's polarity is on the UFC's NAV FLIR submenu (A198).
+- **The F-15I Ra'am's up-front controls, warning tones and goggles (2026-12-20, the user, 20 Dec: "think how we can add
+  F15I into the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4b, 4g):** the F-15E's UFC on the 3D
+  cockpit's UFC glass ([../../docs/f15i.md](../../docs/f15i.md) §4.5: DATA 1 / 2, MENU 1 / 2, the TACAN, IFF, UHF and
+  point-data submenus over `ufc.rs`; MENU 1's A/P, AAI, TF and N-F rows and MENU 2's JTIDS codes and UPDT SEL with
+  the autopilot, AAI, NAV FLIR and update submenus; its keypad and knobs clickable, the ICP's keys standing for its
+  keys; the A/P key on the sim's autopilot); DATA 1's
+  speed and radar altitude on the HUD and ADI; the OWS's allowable g on the HUD with its tones and "Over G", the
+  high-AOA, gear-down AOA and departure tones, LAW's "Low altitude" (§6.1); RDR ALT's OVERRIDE; the night-vision
+  goggles; the ADI's turn rate scale, inclinometer and flight path symbol with its drift; the HSI's two bearing
+  pointers, TACAN station and NAV position symbols (§4.4); the OWS by the stores (the airplane and interface charts).
+  Live with the display frame (the user, 21 Dec: "A198: approved"). The UFC rows of systems the sim does not have (KY-58, BOTH
+  TX, PP keeping, A/G DLVRY, the UHF anti-jam, the guard receiver) are blank, each with its reason (§4.5).
 - **The F-15I Ra'am's radar, TSD, data link and AIFF (2026-12-20, the user, 20 Dec: "think how we can add F15I into
   the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4c, 4d):** the APG-70I's row (`radar.rs`
   `F15I`, 56 NM) on the shared real FCR's controls; the A/A radar format after TO 1F-15E-1 fig. 1-28, the A/G radar
   format and the TSD in the display frame (`shared/cockpit/f15/`; [../../docs/f15i.md](../../docs/f15i.md) §4.3); the
-  EW set's AIFF and data link from the definition's `ews`, the JTIDS knob working the link. Their look waits on the
-  frame's approval. Every legend of the A/A figure works (the user, 20 Dec: "why not fix knonw issues in A200?"): the
+  EW set's AIFF and data link from the definition's `ews`, the JTIDS knob working the link. Live (the user, 21 Dec:
+  "A200: awosome"). Every legend of the A/A figure works (the user, 20 Dec: "why not fix knonw issues in A200?"): the
   PRFs and RGH, VS, BCN (the tanker's beacon), the frame store, GMTR, VI (the HUD's target Mach), SNIFF and FLOOD (the
   HUD's window 14; FLOOD ranges for the gun), RCD (the video recorder, in the flight recorder), E-1 to E-3 against the
   jammers and the radar channel against the flight's own radars (`radar.rs` `Apg70`). Not started: FLOOD's AIM-7 part
@@ -29,22 +41,23 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
   `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal
   tank (`tank-610`, ours), the descriptor's lugs and the wing pylons' two rails, and the ARMT format on the display
-  frame (off with the frame; layout inferred). The stations themselves wait on the Loadout screen's approval. Fixed:
+  frame (layout inferred). The stations and the Loadout screen were approved on 20 December 2026 (A199). Fixed:
   Epic Fury's Barak CAP load named the AIM-9X, which the Barak does not take, so it flew two missiles short; it
   carries the Python 5, and a test checks that every campaign load hangs as written.
 - **The F-15I Ra'am's display frame (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
   campagin"; [research/f15i.md](research/f15i.md) §10 phase 4a):** the two MPDs and the MPCD as one frame
   (`crates/iaf-avionics/src/mpd.rs`, `shared/cockpit/f15_mpd.gd`; [../../docs/f15i.md](../../docs/f15i.md) §4.2):
   MENU 1 / 2 by the TO's push buttons, the programmed rotation and master modes, the castle switch's take command.
-  Its look waits on approval (`Settings.mpd_frame` off, the displays lit and blank); open: the formats themselves.
+  The ADI and the HSI after the TO (figs. 1-29, 1-35); the castle's press on Alt + F5. Live (`Settings.mpd_frame` on): the user
+  approved it on 21 December 2026 (A198).
 - **The F-15I's avionics switches (2026-12-20, the user on A196: "instead of removing from the checklist, add the
   buttons?!"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the front cockpit's own avionics power, by TO 1F-15E-1:
   each display's power rocker (Fig 1-24, FO-3: MPD L, MPD R, the MPCD, each lighting its own display), the HUD's BRT
   knob (Fig 1-21: the HUD's power), RDR ALT on the SENSOR panel (Fig 1-44: the radar altimeter's power). They work by
   click; Ctrl+A throws the rockers, the HUD, RADAR, RDR ALT and NAV FLIR on together. The card and lessons 1.1 and 1.2 ask for them in the TO's
   order (p. 2-8). TGT FLIR is the rear cockpit's (TO p. 2-12A, FO-7): the briefings name it as the instructor's in the
-  back seat, and the targeting pod, the up-front controls and the armament come with the generators. Open: the HUD's
-  brightness between OFF and on, RDR ALT's OVERRIDE.
+  back seat, and the targeting pod, the up-front controls and the armament come with the generators. The HUD's BRT
+  knob's wheel turns its brightness (2026-12-20); RDR ALT's OVERRIDE (2026-12-20).
 - **The F-15I Ra'am's stations and stores (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
   campagin"; [weapons.md](weapons.md) §10, [research/f15i.md](research/f15i.md) §10 phase 5):** the unit record's nine
   stations named by TO 1F-15E-1 fig. 5-9 (the wing pylons and their rails, each CFT's front and rear stations in

@@ -1,9 +1,10 @@
-# Dev helper (not run by tools/test.sh): the F-15I's EW and pod formats (docs/f15i.md §4.4) in a real render, with the
+# Dev helper (not run by tools/test.sh): the F-15I's EW and pod formats (docs/f15i.md §4.6) in a real render, with the
 # display frame on: the Ra'am's Scramble air start at Hatzerim with a pair, put 300 m over the Negev, the navigation
 # pod on (NAV FLIR ON, warm; TF RDR ON, TF COUPLE), the targeting pod looking ahead, the jammer on and an infrared
 # missile at the jet from ahead (the MAW's warning). Pictures (SHOT_OUT): f15i_pods_<view>.png with the left MPD's TF,
 # the right MPD's TGT IR and the MPCD's TEWS. Views: "photo" (the F-15E photo's camera, _f15i_cockpit_shot.gd's),
-# "mpd_l", "mpd_r", "mpcd" (each display close) and "hud" (the HUD's TF cues over the navigation FLIR's picture).
+# "mpd_l", "mpd_r", "mpcd" (each display close), "hud" (the UFC close) and "ahead" (the wide view: the HUD on its
+# combiner, with the TF cues over the navigation FLIR's picture; the zoomed views draw no HUD).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_f15i_pods_shot.gd
 extends "res://../tests/godot/base.gd"
@@ -27,7 +28,8 @@ const VIEWS := [
 	["mpd_l", -17.5, -10.5, 22.0],
 	["mpd_r", 17.5, -10.5, 22.0],
 	["mpcd", 0.0, -22.3, 20.0],
-	["hud", 0.0, -4.0, 32.0]
+	["hud", 0.0, -4.0, 32.0],
+	["ahead", 0.0, 0.0, 0.0],
 ]
 const PHOTO_LEAN := Vector3(-0.0125, 0.009, 0.029) * 0.5
 
@@ -111,7 +113,8 @@ func run() -> void:
 func _shot(v: Array, dir: String) -> void:
 	tv.views.lean_to = PHOTO_LEAN if v[0] == "photo" else null
 	var cp = tv.cockpit
-	cp.focal_3d = cp.get_viewport_rect().size.x / 2.0 / tan(deg_to_rad(v[3]) / 2.0)
+	# Across 0: the wide view (focal_3d 0), the only one that draws the HUD (cockpit.gd: a set focal is the MFD view).
+	cp.focal_3d = 0.0 if v[3] == 0.0 else cp.get_viewport_rect().size.x / 2.0 / tan(deg_to_rad(v[3]) / 2.0)
 	tv.views.snap = Vector2(deg_to_rad(v[1]), deg_to_rad(v[2]))
 	await fly(tv, 0.6)
 	await RenderingServer.frame_post_draw

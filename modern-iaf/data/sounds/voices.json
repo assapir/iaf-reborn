@@ -102,6 +102,21 @@
       "repeat": 2
     },
     {
+      "file": "voc_bbetty_over_g.ogg",
+      "voice": "betty",
+      "say": "Over G!",
+      "mode": "betty",
+      "note": "the F-15's overload warning system at 100 % (TO 1F-15E-1: \"OVER G, OVER G\")",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_low_altitude.ogg",
+      "voice": "betty",
+      "say": "Low altitude!",
+      "mode": "betty",
+      "note": "the F-15's LAW (TO 1F-15E-1: the low altitude voice warning)"
+    },
+    {
       "file": "voc_bbetty_warning.ogg",
       "voice": "betty",
       "say": "Warning!",

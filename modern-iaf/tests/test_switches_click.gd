@@ -38,6 +38,7 @@ const JETS := {
 			["JFS_HANDLE", [211, 1, 0]],
 			["RADAR", [219, 1, 4]],  # a knob, OFF to ON (the drawing's)
 			["JTIDS", []],  # OFF to POLL: it moves (no data link on this jet; TO Fig 1-44)
+			["RDR_ALT", [219, 1, 5]],  # OFF to ON (then OVERRIDE: TO Fig 1-44)
 			["LAND_TAXI", []],  # on the MISC panel (TO FO-2): OFF to TAXI, the light's property only
 			["INS", [214, 0, 0]],
 			["CANOPY", [215, 0, 0]],

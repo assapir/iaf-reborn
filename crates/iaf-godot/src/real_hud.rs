@@ -239,6 +239,8 @@ fn input_of(i: &VarDictionary) -> Input {
         tas_ms: f("tas_ms"),
         alt_ft: f("alt_ft"),
         agl_ft: num(i, "agl_ft"),
+        speed_src: f("speed_src") as u8,
+        ralt_off: get::<bool>(i, "ralt_off").unwrap_or(false),
         vs_fpm: f("vs_fpm"),
         heading_deg: f("heading"),
         pitch_deg: f("pitch"),
