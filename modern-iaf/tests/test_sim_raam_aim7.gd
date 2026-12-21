@@ -4,6 +4,8 @@
 #   pylon's rails (A / I); the air-to-air cycle reaches the AIM-7M, a semi-active (610) missile with no unmet need;
 # - FLOOD (TO 1F-15E-1 HUD window 19, "Flood Launch"): with no lock the AIM-7M goes for the flood beam's nearest
 #   aircraft, without a lock, and loses its guidance once the beam no longer holds it;
+# - the HUD's window 19 (TO "HUD Window 19"): the flood launch's time to go counts down in real time;
+# - the HUD's windows and scales, at their widest, stay inside the combiner glass seen from the eye;
 # - the emergency jettison ejects the AIM-7Ms ("all AIM-7 missiles") and keeps the Python 5s.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_sim_raam_aim7.gd --log-file <temp>
@@ -88,9 +90,35 @@ func run() -> void:
 		w._release_missile()
 		check(w.missiles.size() == n + 1 and w.flood_guided.size() == 1, "a flood launch, guided by the beam")
 		check(w.semi_active.is_empty() and w.radar.locked().is_empty(), "no lock taken")
+		# The HUD's window 19: a flood launch counts down in real time from its first count.
+		var first = w.msl_cues().mrm
+		var t0: float = w.now
+		await frames(5)
+		var cues: Dictionary = w.msl_cues()
+		check(
+			first != null and not cues.lost and absf(float(first) - float(cues.mrm) - (w.now - t0)) < 0.01,
+			"window 19: the flood launch counts in real time (%s, then %s)" % [first, cues]
+		)
 		ap["flood_key"] = ""
 		w._flood_illumination()
 		check(w.flood_guided.is_empty() and w.missiles[-1].guidance_off, "the beam lost: no guidance")
+	# The Real HUD on its combiner (cockpit.json HUD): every window and scale at its widest, the radar altimeter's
+	# thermometer and the target's aspect (window 20) included, inside the glass seen from the eye. The field's corners
+	# and the world-fixed symbols may leave it.
+	var was: Vector2i = await project_window()
+	var c = tv.cockpit
+	var rh = ClassDB.instantiate("IafRealHud")
+	var pts := []
+	for i in widest_real_hud_inputs(c.hud):
+		i.target.aspect = 2.9
+		for agl in [1000.0, 49990.0]:
+			i.agl_ft = agl
+			pts.append_array(real_hud_points(c.hud, {"outer": rh.frame(c.hud._field(), i).outer}))
+	var off := pts.filter(func(p): return not Geometry2D.is_point_in_polygon(c.hud.position + p, c.hud_clip))
+	check(
+		c.hud_on_glass and not pts.is_empty() and off.is_empty(), "the HUD's windows on the glass (outside: %s)" % [off]
+	)
+	root.size = was
 	# The emergency jettison: the AIM-7Ms go, the Python 5s stay.
 	w.emergency_jettison()
 	got = [0, 2, 3, 5, 6, 8].map(func(i): return w.stores.displayed(i))

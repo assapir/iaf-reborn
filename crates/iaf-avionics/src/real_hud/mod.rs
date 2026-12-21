@@ -285,6 +285,12 @@ pub struct Weapons {
     pub srm_track: bool,
     /// The post-launch cue of the player's air-to-air missile in flight (modern-iaf/docs/weapons.md §8.2).
     pub msl_time: Option<MslTime>,
+    /// The F-15E HUD's window 19 (modern-iaf/docs/weapons.md §10): the selected MRM's predicted time of flight at the
+    /// radar's target (s), the time to go of the player's MRM in flight (s), and an MRM in flight that can no longer
+    /// reach its target.
+    pub mrm_tof: Option<f64>,
+    pub mrm_tgo: Option<f64>,
+    pub mrm_lost: bool,
 }
 
 /// The post-launch cue: the seconds until the missile's seeker goes active (`active`, "A") or until it reaches its
@@ -549,7 +555,13 @@ pub struct RealHud {
     gs_captured: bool,
     /// WARN RESET has put the F-16's FUEL cue out; it re-arms once the fuel is above the bingo again (inferred).
     fuel_reset: bool,
+    /// The F-15E's window 19: an MRM was lost at the last frame; LOST shows until this time (s).
+    mrm_lost: bool,
+    lost_until: f64,
 }
+
+/// The F-15E's LOST shows this long (s; TO 1F-15E-1 "HUD Window 19").
+const LOST_S: f64 = 15.0;
 
 impl RealHud {
     pub fn max_g(&self) -> f64 {
@@ -569,6 +581,10 @@ impl RealHud {
     pub fn frame(&mut self, f: Field, i: &Input) -> Frame {
         self.max_g = self.max_g.max(i.g);
         self.fuel_reset &= i.fuel_lbs < i.bingo_lbs;
+        if i.weapons.mrm_lost && !self.mrm_lost {
+            self.lost_until = i.time_s + LOST_S;
+        }
+        self.mrm_lost = i.weapons.mrm_lost;
         let mut fr = self.jet_frame(f, i);
         if i.weapons.hud_mode == 2 && !i.off_boresight {
             fr.mrm_inside = mrm_circle(i)
@@ -594,7 +610,7 @@ impl RealHud {
             }
             Jet::F15E => {
                 self.gs_captured = f15::gs_capture(i, self.gs_captured);
-                f15e::frame(f, i, self.gs_captured)
+                f15e::frame(f, i, self.gs_captured, i.time_s < self.lost_until)
             }
             Jet::F35 => f35::frame(f, i, self.max_g),
             Jet::Phantom => sights::lcoss(i),

@@ -607,15 +607,19 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
     air-to-air missiles. The record's `jettison` says so. The selective jettison keeps them, as every air-to-air
     missile (inferred).
   - *The HUD* shows M for it in the missile count (window 5).
-  - *Not started:* window 19's MRM time to go, before and after launch: a new HUD symbol, which waits on its own
-    approval.
+  - *The HUD's window 19* shows the MRM time to go (`35 SEC`): before the launch, steady, the predicted time of flight
+    in radar track between Rmax and Rmin; after it, flashing, the time to go of the AIM-7 or AIM-120 in flight; `LOST`
+    for 15 s when one can no longer reach its target (TO 1F-15E-1 "HUD Window 19"; [../../docs/real-hud.md](../../docs/real-hud.md)
+    "F-15E").
 - **Not offered:** the AIM-9L (on IAF photos of 2024, not started: the sim has no record of it), the AIM-9X, GBU-38,
   Mk 82 and SPICE 2000 (no F-15I source).
 - **The GBU-28** (`gbu-28`, the laser-guided penetrator; the sim flies `modern_weapons.gd`'s record 1010) on the wing
   pylons and the centreline: the IAF equips its F-15I squadron with it; at 2,130 kg it is too heavy for the CFT racks,
   rated 2,000 lb (stations inferred, as the original game's Ra'am). The built-in targeting pod designates for it
   ([../../docs/f15i.md](../../docs/f15i.md) §4.6).
-- **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `raam_aim7_on_the_cfts_and_never_with_a_tank`,
+- **Tests:** `crates/iaf-avionics/src/real_hud/f15e.rs` `mrm_time_to_go_in_window_19`, `crates/iaf-avionics/src/missile.rs`
+  `physical_post_launch_times_match_the_flight` (the prelaunch time of flight);
+  `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `raam_aim7_on_the_cfts_and_never_with_a_tank`,
   `every_campaign_load_hangs_and_flies`,
   `heaviest_loadouts_stay_under_the_maximum`; `crates/iaf-avionics/src/stores.rs`
   `real_pulses_follow_the_jets_sequence`; `modern-iaf/tests/test_sim_raam_stores.gd` (the load in flight, the tank's fuel,

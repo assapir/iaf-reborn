@@ -162,3 +162,9 @@ static func flown(m: Dictionary, s: float, t: float) -> float:
 ## [max, min] metres.
 static func dlz(m: Dictionary, own: Dictionary, target: Dictionary) -> Array:
 	return ClassDB.class_call_static("IafMissile", "dlz", m, own, target)
+
+
+## The predicted time of flight (ChaseMotion::tof, the F-15E HUD's prelaunch MRM time to go) of motion record `m` from
+## {pos, fwd, vel} at {pos, vel}: seconds, -1 when the flight ends first.
+static func tof(m: Dictionary, own: Dictionary, target: Dictionary) -> float:
+	return ClassDB.class_call_static("IafMissile", "tof", m, own, target)

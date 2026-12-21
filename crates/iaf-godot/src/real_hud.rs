@@ -151,7 +151,7 @@ impl IafRealHud {
     /// ACM pattern: 1 the 10 × 60, 2 SLEW at acm_at ([az, el] deg), 3 BORE; else none), ils (the ILS bars' [x, y] or null), steerpoint ({number, bearing, dist_m, eta_s, at} or {}),
     /// target ({range_m, closure, at, aspect, ident ("friend" / "unknown" / "hostile", the F-35I's combat ID)} or {}), maw ([{bearing, label}], the MAW's warnings), dlz ([max, min] or []), weapons {hud_mode, name, selected, srm, mrm, seeker,
     /// lcos, pipper, steering, circle, shoot, delay (the delayed CCIP's time to go, or null), delay_at
-    /// (the target under its pipper), designated, gps ({pre, at, range, rmin, rmax, in_range, tmr} or {}), hobs ({cone, at (the seeker's target or null), loal} or {}), delivery (`delivery`, or {})}}. Returns {field, outer, colour (Color or null), sight (no HUD), mrm_inside (the MRM dot in the drawn circle, or null)}.
+    /// (the target under its pipper), designated, gps ({pre, at, range, rmin, rmax, in_range, tmr} or {}), hobs ({cone, at (the seeker's target or null), loal} or {}), delivery (`delivery`, or {}), mrm_tof, mrm_tgo (s or null), mrm_lost}}. Returns {field, outer, colour (Color or null), sight (no HUD), mrm_inside (the MRM dot in the drawn circle, or null)}.
     #[func]
     fn frame(&mut self, field: Rect2, i: VarDictionary) -> VarDictionary {
         let out = self.hud.frame(field_of(field), &input_of(&i));
@@ -331,6 +331,10 @@ fn input_of(i: &VarDictionary) -> Input {
                     s: num(&m, "s").unwrap_or_default(),
                 }
             }),
+            // The F-15E's window 19: seconds (absent or null: none) and the lost MRM.
+            mrm_tof: num(&w, "mrm_tof"),
+            mrm_tgo: num(&w, "mrm_tgo"),
+            mrm_lost: get(&w, "mrm_lost").unwrap_or(false),
         },
         maw: get::<VarArray>(i, "maw")
             .unwrap_or_default()

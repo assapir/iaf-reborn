@@ -342,7 +342,8 @@ Symbology (from the sources):
 - Velocity vector, ghost velocity vector (caged), aircraft waterline symbol (NAV and the A-A missile modes), gun cross
   2° above the waterline with Master Arm on.
 - Radar altimeter thermometer at the right edge (fig. 1-22): 0 to 500 ft with 100 ft ticks, 500 to 1,500 ft
-  compressed (labels 5, 10, 15), the bar filled to the radar altitude; NAV and A-G.
+  compressed (labels 5, 10, 15), the bar filled to the radar altitude; NAV and A-G. Its zero sits at 0.79 of the
+  field's half height under the centre (the figure's 0.87), the least that keeps it on the 3D cockpit's glass.
 - Bank scale at the bottom (NAV): ticks at 0, 10, 20, 30, 45 and 60°, 0° and 45° double width, 30° and 60° double
   length.
 - A-A: the range scale right of centre (window 10 its scale at the top, 11 half the scale at its middle, 12 the
@@ -361,7 +362,8 @@ Ours (what `f15e.rs` draws):
   the game's font; inferred).
 - Drawn: windows 1 (`C`), 2, 5, 6, 7, 13 (`B`: the game's box shows the barometric altitude; one font size, the
   larger thousands digits not drawn), 14, 14A (outside A-A: the UFC selection taken as on), 17 (`NAV n`, `ILSN n`),
-  18, 19 (nav time to go, `TREL` for the delayed CDIP, `TIMPCT` for a released GPS bomb), 20 (aspect; `GUN`, `CDIP`,
+  18, 19 (nav time to go, `TREL` for the delayed CDIP, `TIMPCT` for a released GPS bomb; in the A/A modes the MRM time
+  to go, below), 20 (aspect; `GUN`, `CDIP`,
   `GUIDED`, `PRE` / `VIS` for a GPS bomb, with `RALT` or `BARO`); a GPS bomb's `IN RNG` / `TMR m:ss` a row of its own
   under window 19 (the F-16's under the LAR staple, which here stands left of the right column; inferred); the heading scale with the command heading marker
   on the steerpoint's bearing; the ladder and velocity vector; the waterline symbol; the gun cross; the radar
@@ -376,7 +378,19 @@ Ours (what `f15e.rs` draws):
 - The missile letter: none for the Python 3 / 4 / 5 and the AIM-9X (the manual lists none; open).
 - Not drawn: windows 3, 4, 8, 9, 15, 16, 21 (terrain following, IN CMD, alignment, PDT altitude, training: the game
   has none), 2A (true / ground speed: off unless selected on the UFC), the ghost velocity vector (no caging), command
-  velocity, the laser cue, the reticle range bar (the game gives the HUD no A-G slant range), the MRM time to go.
+  velocity, the laser cue, the reticle range bar (the game gives the HUD no A-G slant range).
+- Window 19 in the A/A modes (TO "HUD Window 19"; fig. 1-23 sheet 4 `35 SEC` and `LOST`, both in all four A/A master
+  modes): the MRM time to go in whole seconds. Before the launch, steady, in MRM with a radar track between Rmax and
+  Rmin: the selected MRM's predicted time of flight (`ChaseMotion::tof`: the post-launch count taken at the launch, so
+  the cue does not jump at the trigger; ours has one Rmax, the TO's Rmax 1). After the launch, flashing: the time to
+  go of the MRM (AIM-120, AIM-7) in flight with the longest time left, counted from the target's motion (the TO's
+  "countdown adjusted for target maneuvers"): its time to impact, the TO's "required illumination period" (for the
+  AIM-120, whose seeker goes active before it, inferred: the same count as its prelaunch time of flight). A FLOOD
+  launch counts down in real time from its first value (the TO's "Flood Launch"). `LOST` for 15 s once an MRM in flight's predicted
+  flight ends before it reaches its target (the TO's "target has maneuvered to or beyond missile limit"; ours, the
+  sim's own fly-out), also after the missile has gone; it takes the window from a second MRM's count (inferred). An
+  AIM-7 whose lock broke keeps its count (inferred). In A/A the row stays when empty, so window 20 keeps its place; the
+  GPS bomb's `TIMPCT` shows only outside A/A (fig. 1-23 sheet 4: A/G and NAV).
 
 ## F-4E Kurnass: AN/ASG-26 LCOSS (no HUD)
 

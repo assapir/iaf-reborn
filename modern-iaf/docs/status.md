@@ -14,8 +14,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   with AIM-7s. The record `aim-7m` hangs on the CFTs' four LAU-106 stations, as the F-15E's flight manual puts it. It
   guides only while the radar illuminates its target: STT, or FLOOD's nearest aircraft for a launch with no lock. A
   fuel tank aboard refuses the load where it is made, and the flight holds the release until the tanks are gone. The
-  emergency jettison ejects the AIM-7s. Not started: the HUD's window 19 MRM time to go (a new symbol, waiting on its
-  own approval); the IAF's own variant is open (the M is held).
+  emergency jettison ejects the AIM-7s. The HUD's window 19 shows the MRM time to go: the predicted time of flight
+  before the launch, the flashing count after it, LOST for 15 s. The IAF's own variant is open (the M is held).
 - **The F-15I Ra'am's WSO voice (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current campagin";
   [research/f15i.md](research/f15i.md) §10 phase 4h):** the back seat's calls on the intercom, a new voice in the cast
   ([sound.md](sound.md) §3, §3.2): the radar's first contact, a lock and a missile with its break from the threat

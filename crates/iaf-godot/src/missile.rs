@@ -427,6 +427,17 @@ impl IafMissile {
         let t = (!target.is_empty()).then(|| Kinematics { pos: v(&target, "pos"), vel: v(&target, "vel") });
         dlz_array(chase_motion(&m, false).dlz(&launcher, t.as_ref()))
     }
+
+    /// The predicted time of flight (`ChaseMotion::tof`, the F-15E HUD's prelaunch MRM time to go) of record `m` from
+    /// {pos, fwd, vel} at {pos, vel}: seconds, -1 when the flight ends first.
+    #[func]
+    fn tof(m: VarDictionary, own: VarDictionary, target: VarDictionary) -> f64 {
+        let v = |d: &VarDictionary, k: &str| vec3(get(d, k).unwrap_or_default());
+        let launcher =
+            Launcher { pos: v(&own, "pos"), vel: v(&own, "vel"), fwd: v(&own, "fwd"), up: Default::default() };
+        let t = Kinematics { pos: v(&target, "pos"), vel: v(&target, "vel") };
+        chase_motion(&m, true).tof(&launcher, t).unwrap_or(-1.0)
+    }
 }
 
 /// The guided motion of a weapons.ibx record (`FUN_00563d30`; the ibx comments name their real use) and the

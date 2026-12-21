@@ -3733,6 +3733,9 @@ func _update(t: float) -> void:
 ## below 0 → 0, above 300 → 60).
 var s348: Array = []
 var s380 := 0.0
+## Ours, Modern IAF: the selected MRM's predicted time of flight at the radar's target (s; null none), the F-15E HUD's
+## window 19 before the launch (modern-iaf/docs/weapons.md §10).
+var mrm_tof = null
 var harm_in_range := false
 ## The SRM circle's statics (0x82f6a8 max, 0x82f6b0 min, 0x82f6f0 dist): the mode-1 shoot cue's DLZ.
 var _srm_dlz := [0.0, 0.0, 0.0]
@@ -3741,6 +3744,7 @@ var last_launched: RefCounted
 
 
 func _update_cockpit_dlz() -> void:
+	mrm_tof = null
 	if not (radar.has_lock() or (harm.active and harm.selected != "")):
 		return
 	var o := own()
@@ -3750,6 +3754,10 @@ func _update_cockpit_dlz() -> void:
 		var u := _unit(_units(), String(lk.key))
 		target = u if not u.is_empty() else {"pos": lk.pos, "vel": Vector3.ZERO}
 	s348 = selected_dlz(o, target)
+	if Settings.modern_radar() and hud_mode == 2 and not lk.is_empty() and stores.current_type() in [600, 610]:
+		var w: Dictionary = stores.station(stores.cur).get("w", {})
+		var t := Missile.tof(_motion(w), {"pos": o.pos, "fwd": o.fwd, "vel": o.vel}, target)
+		mrm_tof = t if t >= 0.0 else null
 	s380 = 0.0
 	if last_launched != null:
 		s380 = ClassDB.class_call_static("IafRelease", "shown_time", last_launched.time_left(now))
@@ -3978,6 +3986,10 @@ func _publish() -> void:
 		# the post-launch cues (msl_cues).
 		"srm_head": seeker.head,
 		"msl_time": cues.moi,
+		# The F-15E HUD's window 19 (modern-iaf/docs/weapons.md §10).
+		"mrm_tof": mrm_tof,
+		"mrm_tgo": cues.mrm,
+		"mrm_lost": cues.lost,
 		"msl_targets": cues.targets,
 		# Ours, the F-35I's SMS: the bay stations (0-based pylons), the doors' opening and command, DOORS held; the
 		# selected GPS bomb's per-bomb targets (gps_bombs).
@@ -4008,9 +4020,11 @@ func seeker_key(what: int) -> String:
 ## Ours, Modern IAF's jets: the post-launch cues (modern-iaf/docs/weapons.md §8.2) of the player's air-to-air missiles
 ## flying at a target, from the shared model (Missile.times): `moi` the one with the longest time left (the DCS F-16C
 ## guide's missile of interest) as {active (the time counts to its seeker going active, the AIM-120 only), s}, null
-## none; `targets` {target key: {active (its radar seeker is on), final (8 s or less to impact)}} for the FCR's marks.
+## none; `targets` {target key: {active (its radar seeker is on), final (8 s or less to impact)}} for the FCR's marks;
+## the F-15E HUD's window 19 (§10): `mrm` the longest time to impact of the MRMs (AIM-120, AIM-7) in flight (null none),
+## `lost` an MRM in flight can no longer reach its target.
 func msl_cues() -> Dictionary:
-	var out := {"moi": null, "targets": {}}
+	var out := {"moi": null, "targets": {}, "mrm": null, "lost": false}
 	if not Settings.modern_radar() or missiles.is_empty():
 		return out
 	var me := _me()
@@ -4035,6 +4049,21 @@ func msl_cues() -> Dictionary:
 		var s = to_active if to_active != null else to_impact
 		if s != null and (out.moi == null or float(s) > float(out.moi.s)):
 			out.moi = {"active": to_active != null, "s": float(s)}
+		# The F-15E HUD's window 19: the MRMs alone, their time to impact (the prelaunch time of flight's, so the count
+		# does not jump at the trigger). A flood launch counts down in real time from its first count (TO 1F-15E-1 "HUD
+		# Window 19"); an MRM that can no longer reach its target is lost.
+		if not int(w.type) in [600, 610]:
+			continue
+		if to_impact == null:
+			out.lost = true
+			continue
+		if mis in flood_guided and not mis.has_meta("tgo_end"):
+			mis.set_meta("tgo_end", now + float(to_impact))
+		var tgo: float = (
+			maxf(float(mis.get_meta("tgo_end")) - now, 0.0) if mis.has_meta("tgo_end") else float(to_impact)
+		)
+		if out.mrm == null or tgo > float(out.mrm):
+			out.mrm = tgo
 	return out
 
 

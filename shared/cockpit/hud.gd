@@ -854,7 +854,11 @@ func real_hud() -> Dictionary:
 			# Ours, Modern IAF's jets (modern-iaf/docs/weapons.md §8): the uncaged seeker's large diamond, the post-launch
 			# time to active / to impact.
 			"srm_track": mode == 1 and bool(wp.get("srm_head", {}).get("tracking", false)),
-			"msl_time": wp.get("msl_time")
+			"msl_time": wp.get("msl_time"),
+			# The F-15E's window 19, the MRM's time to go (modern-iaf/docs/weapons.md §10).
+			"mrm_tof": wp.get("mrm_tof"),
+			"mrm_tgo": wp.get("mrm_tgo"),
+			"mrm_lost": wp.get("mrm_lost", false)
 		}
 	}
 	_real = _real_hud.frame_packed(_field(), _real_in)

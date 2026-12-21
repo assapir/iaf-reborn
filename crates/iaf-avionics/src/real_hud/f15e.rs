@@ -24,10 +24,11 @@ const LOW_Y: f64 = 0.33;
 const RANGE_X: f64 = 0.27;
 const RANGE_TOP: f64 = -0.47;
 const RANGE_BOTTOM: f64 = 0.33;
-/// The radar altimeter thermometer (fig. 1-22): its x, the 1,500 ft top and the zero.
+/// The radar altimeter thermometer (fig. 1-22): its x, the 1,500 ft top and the zero. The zero is raised from the
+/// figure's 0.87 by the least that keeps it on the 3D cockpit's glass, whose lower edge rises toward the sides.
 const RALT_X: f64 = 0.92;
 const RALT_TOP: f64 = -0.72;
-const RALT_ZERO: f64 = 0.87;
+const RALT_ZERO: f64 = 0.79;
 /// The bank scale's centre (y) and radius (x fraction).
 const BANK_Y: f64 = 0.24;
 const BANK_R: f64 = 0.35;
@@ -57,7 +58,7 @@ impl Fit {
     }
 }
 
-pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
+pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame {
     let mut fr = Frame::default();
     let w = &i.weapons;
     let mode = w.hud_mode;
@@ -143,8 +144,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         (false, _, Some(s)) => right.push(format!("N{:.1}", s.dist_m / NM)),
         _ => {}
     }
-    // 19: time to go (NAV h:mm:ss), to release (the delayed CDIP), to impact (a released GPS bomb).
-    if let Some(t) = w.tti {
+    // 19: in A-A the MRM's time to go (`mrm_window`); else the time to go (NAV h:mm:ss), to release (the delayed
+    // CDIP), to impact (a released GPS bomb).
+    if aa {
+        right.push(mrm_window(i, lost));
+    } else if let Some(t) = w.tti {
         right.push(format!("{} TIMPCT", mmss(t)));
     } else if let Some(d) = w.delay.filter(|_| matches!(mode, 5 | 6) && gps.is_none()) {
         right.push(format!("{} TREL", mmss(d.ttg)));
@@ -288,6 +292,25 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         p.push(line((f.left + 10.0, f.bottom - 10.0), (f.right - 10.0, f.top + 20.0)));
     }
     fr
+}
+
+/// Window 19 in the A/A modes (TO 1F-15E-1 "HUD Window 19"; fig. 1-23 sheet 4 `35 SEC` and `LOST`, in all four
+/// A/A master modes): `LOST` for 15 s once an MRM in flight can no longer reach its target (`lost`), else the time to
+/// go of the MRM in flight flashing, else in MRM the selected MRM's predicted time of flight, steady, while the radar's
+/// target is between Rmax and Rmin. Empty otherwise: the row stays, so window 20 keeps its place.
+fn mrm_window(i: &Input, lost: bool) -> String {
+    let w = &i.weapons;
+    let sec = |t: f64| format!("{:>2} SEC", t.clamp(0.0, 99.0).ceil() as i64);
+    if lost {
+        return "LOST".into();
+    }
+    if let Some(t) = w.mrm_tgo {
+        return if f16::flash_on(i.time_s) { sec(t) } else { String::new() };
+    }
+    match (w.mrm_tof, i.target, i.dlz) {
+        (Some(t), Some(tg), Some(z)) if w.hud_mode == 2 && (z.min..=z.max).contains(&tg.range_m) => sec(t),
+        _ => String::new(),
+    }
 }
 
 /// Text in a box `x0`..`x1` centred on `y`, aligned to the box's inner edge.
@@ -450,7 +473,7 @@ mod tests {
 
     #[test]
     fn nav_windows_as_fig_1_23() {
-        let fr = frame(FIELD, &nav(), false);
+        let fr = frame(FIELD, &nav(), false, false);
         let t = texts(&fr.outer);
         for want in ["C", "352", "B", "10450", "α 0.0", "0.850", "2.3  8.1G", "NAV 3", "N12.0", "00:05:23", "33", "34"]
         {
@@ -458,7 +481,7 @@ mod tests {
         }
         // Gear down: no Mach / g, the vertical velocity.
         let i = Input { gear_down: true, vs_fpm: -720.0, ..nav() };
-        let t = texts(&frame(FIELD, &i, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
+        let t = texts(&frame(FIELD, &i, false, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
         assert!(t.contains(&"VV -700".to_string()) && !t.iter().any(|s| s.ends_with('G')), "{t:?}");
     }
 
@@ -466,11 +489,11 @@ mod tests {
     #[test]
     fn sniff_and_vi_windows() {
         let i = Input { radar_cue: Some("SNIFF".into()), vi_speed_ms: Some(0.4 * nav().tas_ms), ..nav() };
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         let t = texts(&fr.outer);
         assert!(t.contains(&"SNIFF") && t.contains(&"0.34 TGT"), "{t:?}");
         let i = Input { gear_down: true, ..i };
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         let t = texts(&fr.outer);
         assert!(!t.contains(&"SNIFF") && !t.iter().any(|s| s.ends_with("TGT")), "{t:?}");
     }
@@ -484,7 +507,7 @@ mod tests {
         i.weapons.hud_mode = 5;
         let lar = Lar { range: 8000.0, rmin: 2000.0, rmax: 12_000.0, in_range: true, tmr: None };
         i.weapons.gps = Some(GpsCue { pre: true, at: Some((20.0, 40.0)), lar });
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         let at = |s: &str| {
             fr.outer.iter().find_map(|p| match p {
                 Prim::Text { at, text, align, .. } if text.starts_with(s) => Some((*at, *align)),
@@ -495,7 +518,7 @@ mod tests {
         assert_eq!((cue.0.0, cue.1), (range.0.0, Align::Left), "{cue:?} {range:?}");
         assert!(cue.0.1 > range.0.1, "under window 18");
         i.weapons.tti = Some(188.0);
-        let t = texts(&frame(FIELD, &i, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
+        let t = texts(&frame(FIELD, &i, false, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
         assert!(t.contains(&"IN RNG".to_string()) && t.iter().any(|s| s.ends_with("TIMPCT")), "{t:?}");
     }
 
@@ -505,10 +528,10 @@ mod tests {
     fn terrain_following_cues() {
         let mut i = nav();
         i.weapons.hud_mode = 5;
-        let plain = frame(FIELD, &i, false);
+        let plain = frame(FIELD, &i, false, false);
         i.panel.tf = Some(TfCue { above_deg: 2.0, limit: true, fly_up: Some("FLY UP"), no_ter: true, speed_out: true });
         i.time_s = 0.0;
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         let t = texts(&fr.field);
         for want in ["LIMIT", "NO TER", "FLY UP"] {
             assert!(t.contains(&want), "{want} in {t:?}");
@@ -517,12 +540,12 @@ mod tests {
         assert!(fr.outer.len() > plain.outer.len(), "the bank scale in A/G with TF");
         assert!(texts(&fr.outer).contains(&"352"), "the airspeed's lit half");
         i.time_s = 0.3;
-        assert!(!texts(&frame(FIELD, &i, false).outer).contains(&"352"), "its dark half");
+        assert!(!texts(&frame(FIELD, &i, false, false).outer).contains(&"352"), "its dark half");
     }
 
     #[test]
     fn airspeed_left_altitude_right_and_inside_the_field() {
-        let fr = frame(FIELD, &nav(), false);
+        let fr = frame(FIELD, &nav(), false, false);
         let x_of = |s: &str| {
             fr.outer.iter().find_map(|p| match p {
                 Prim::Text { at, text, .. } if text == s => Some(at.0),
@@ -548,7 +571,7 @@ mod tests {
         i.target =
             Some(Target { range_m: 15.0 * NM, closure: 300.0, at: Some((5.0, 5.0)), aspect: Some(-0.3), ident: None });
         i.dlz = Some(Dlz { max: 20.0 * NM, min: 2.0 * NM });
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         let t = texts(&fr.outer);
         for want in ["M4A", "R15.0", "02R", "40", "20"] {
             assert!(t.contains(&want), "{want} in {t:?}");
@@ -559,7 +582,49 @@ mod tests {
         i.weapons.hud_mode = 1;
         i.weapons.srm = 2;
         i.weapons.name = "PYTH-5".into();
-        assert!(texts(&frame(FIELD, &i, false).outer).contains(&"S2"), "no letter for the Python");
+        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"S2"), "no letter for the Python");
+    }
+
+    /// Window 19 in A-A (fig. 1-23 sheet 4): the prelaunch time of flight steady between Rmax and Rmin, the MRM in
+    /// flight's time to go flashing, LOST for 15 s; the row kept so window 20 stays put.
+    #[test]
+    fn mrm_time_to_go_in_window_19() {
+        let mut i = nav();
+        i.weapons.hud_mode = 2;
+        i.target = Some(Target { range_m: 15.0 * NM, closure: 300.0, at: None, aspect: Some(0.01), ident: None });
+        i.dlz = Some(Dlz { max: 20.0 * NM, min: 2.0 * NM });
+        let rows = |i: &Input| -> Vec<String> {
+            texts(&frame(FIELD, i, false, false).outer).iter().map(|s| s.to_string()).collect()
+        };
+        let shown: Vec<String> = rows(&i);
+        let aspect_at = shown.iter().position(|s| s == "T").unwrap();
+        assert_eq!(shown[aspect_at - 1], "", "no prediction: the row is kept empty");
+        i.weapons.mrm_tof = Some(34.2);
+        assert!(rows(&i).contains(&"35 SEC".to_string()), "prelaunch, steady");
+        i.target = i.target.map(|t| Target { range_m: 25.0 * NM, ..t });
+        assert!(!rows(&i).iter().any(|s| s.ends_with("SEC")), "beyond Rmax: none");
+        i.weapons.hud_mode = 1;
+        i.weapons.mrm_tgo = Some(8.4);
+        assert!(rows(&i).contains(&" 9 SEC".to_string()), "post-launch in SRM too, the lit half");
+        i.time_s = 0.3;
+        let dark: Vec<String> = rows(&i);
+        assert!(!dark.iter().any(|s| s.ends_with("SEC")) && dark.contains(&"T".to_string()), "the dark half");
+        assert!(texts(&frame(FIELD, &i, false, true).outer).contains(&"LOST"));
+        i.weapons.hud_mode = 0;
+        assert!(!rows(&i).iter().any(|s| s.ends_with("SEC")), "NAV: the nav time");
+        // LOST shows 15 s from the moment an MRM is lost, also after the missile has gone.
+        let mut hud = RealHud::default();
+        i.weapons.hud_mode = 2;
+        i.weapons.mrm_tgo = None;
+        let lost = |hud: &mut RealHud, i: &Input| texts(&hud.frame(FIELD, i).outer).contains(&"LOST");
+        i.time_s = 10.0;
+        i.weapons.mrm_lost = true;
+        assert!(lost(&mut hud, &i));
+        i.time_s = 20.0;
+        i.weapons.mrm_lost = false;
+        assert!(lost(&mut hud, &i), "the missile gone, LOST stays");
+        i.time_s = 25.1;
+        assert!(!lost(&mut hud, &i), "15 s on");
     }
 
     #[test]
@@ -568,7 +633,7 @@ mod tests {
         let mut i = Input { agl_ft: Some(1300.0), tas_ms: v, vs_fpm: -v * 0.5 / FT * 60.0, ..nav() };
         i.weapons.hud_mode = 5;
         i.weapons.pipper = Some((0.0, 30.0));
-        let fr = frame(FIELD, &i, false);
+        let fr = frame(FIELD, &i, false, false);
         assert!(texts(&fr.outer).contains(&"CDIP   RALT"), "{:?}", texts(&fr.outer));
         assert!(fr.field.iter().any(|p| matches!(p, Prim::Circle { c, .. } if *c == (0.0, 30.0))));
         let long = |fr: &Frame| {
@@ -576,16 +641,16 @@ mod tests {
         };
         assert_eq!(long(&fr), 2, "a 30° dive at 450 kt from 1,300 ft: break X");
         i.agl_ft = Some(8000.0);
-        assert_eq!(long(&frame(FIELD, &i, false)), 0);
+        assert_eq!(long(&frame(FIELD, &i, false, false)), 0);
         i.weapons.hud_mode = 0;
         i.agl_ft = Some(1300.0);
-        assert_eq!(long(&frame(FIELD, &i, false)), 0, "A-G only");
+        assert_eq!(long(&frame(FIELD, &i, false, false)), 0, "A-G only");
     }
 
     #[test]
     fn released_gps_bomb_time_to_impact() {
         let mut i = nav();
         i.weapons.tti = Some(74.2);
-        assert!(texts(&frame(FIELD, &i, false).outer).contains(&"1:15 TIMPCT"));
+        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"1:15 TIMPCT"));
     }
 }

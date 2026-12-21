@@ -461,6 +461,14 @@ impl ChaseMotion {
         self.real || self.off_boresight
     }
 
+    /// The predicted time of flight (s) from `launcher` to `target` (ours, the F-15E HUD's prelaunch MRM time to go;
+    /// modern-iaf/docs/weapons.md §10): the post-launch cue's `Missile::time_to` taken at the launch, so the cue does
+    /// not jump at the trigger. None when the flight ends first.
+    pub fn tof(&self, launcher: &Launcher, target: Kinematics) -> Option<f64> {
+        let aim = Aim::Unit(String::new());
+        Missile::launch(*self, Tuning::default(), 0.0, launcher.pos, launcher, aim, 1.0).time_to(0.0, target, HIT_DIST)
+    }
+
     /// Weapon data Real: the DLZ max looks at the whole flight (burn + 6 s) less the original's 2 s margin.
     fn real_dlz_time(&self) -> f64 {
         self.burn + END_AFTER_BURN - DLZ_BURN_CUT
@@ -1353,6 +1361,9 @@ mod tests {
             miss < 5.0 && (at_launch - flown).abs() < 0.1 * flown && (later - flown).abs() < 0.1 * flown,
             "lofted: predicted {at_launch:.1} s, {later:.1} s from 20 s on, flown {flown:.1} s"
         );
+        // The prelaunch time of flight is the launched missile's own first count.
+        assert_eq!(physical(p).tof(&jet, target), Some(predicted));
+        assert_eq!(physical(p).tof(&jet, Kinematics { pos: Vec3::new(0.0, 1.0e6, 6000.0), ..target }), None);
         assert!((mi.motor_left(1.0) - (p.burn - 1.0)).abs() < 1e-9, "the trail burns with the motor");
         assert!((mi.time_left(1.0) - (p.max_time - 1.0)).abs() < 1e-9, "the HUD counts the flight");
     }
