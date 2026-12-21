@@ -1170,7 +1170,8 @@ editing pieces (the callout, the store, the stores' column).
 
 - **The jet from beneath**, in the middle under "Seen from below, where the stores hang": the Hangar's live model
   (`shared/aircraft/turntable.gd`, the flight's own model with the stores hung as the flight hangs them) with its
-  camera straight under the jet, the nose up the screen, still, lit from below, the F-35I's bay doors open with the
+  camera straight under the jet, the nose up the screen, still, lit from below (the aircraft definition's `below_light`:
+  weak daylight, energy 0.25, on the F-16s' and the F-15I's pale grey belly; the full sun, 1.6, on the F-35I), the F-35I's bay doors open with the
   bays' stores in view (`below`). The jet never mirrors: seen from beneath, its left wing (station 1) is on the right.
   Without the converted model (before setup) the callouts stand alone, with no lines.
 - **The callouts:** one per station that takes a store (the record's `allowed`; the Adir's 2 / 10 take none, so they
@@ -1482,7 +1483,8 @@ id), with the stores hung as the flight hangs them (`PlayerWeapons` store models
 their top from the station's lugs). The stores are the loadout the Loadout screen shows (§10.1): the pilot's for the
 jet, else the unit record's (the missions' own), each on the pylon its real station maps to (`IafBriefing.arming`'s
 slot `pylon`: the F-35I's station 5 is D); the F-35I's bay stores stay inside its shut bays, as in flight. The Loadout
-screen shows the same turntable from beneath (`below`: the camera straight under the jet, still, the bays open). It renders in a SubViewport of its own world at the window's pixel size
+screen shows the same turntable from beneath (`below`: the camera straight under the jet, still, the bays open, the sun
+moved under it at the aircraft definition's `below_light`). It renders in a SubViewport of its own world at the window's pixel size
 of its area (the canvas is scaled to the window, so a SubViewportContainer would render at the canvas size and blur),
 with MSAA 4× and one shadowed sun, and only while it is shown: a hidden or freed turntable, or a minimised window,
 renders nothing. When the model's converted descriptor is missing (no `assets/converted/own/planes/f16` before setup)

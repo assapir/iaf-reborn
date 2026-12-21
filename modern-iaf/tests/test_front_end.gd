@@ -1434,6 +1434,10 @@ func _loadout_checks(fe: Control, lang: String) -> void:
 			scr.call().tt.below and scr.call().tt.focus_mode == Control.FOCUS_NONE,
 			"%s: loadout: the jet from beneath, still" % lang
 		)
+		check(
+			is_equal_approx(scr.call().tt._sun.light_energy, 0.25),
+			"%s: loadout: the Sufa lit weakly from beneath (its below_light)" % lang
+		)
 	var mission_row: Button = fe.find_child("LoadoutMission", true, false)
 	check(mission_row.button_pressed and _has_part(mission_row, "AIM-9M"), "%s: loadout: the mission's own, on" % lang)
 	check(_has(mission_row, "המשימה" if he else "Mission"), "%s: loadout: the Mission badge" % lang)

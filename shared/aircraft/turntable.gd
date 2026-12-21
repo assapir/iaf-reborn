@@ -28,10 +28,11 @@ const KEY_STEP := 6.0
 const STICK_SPEED := 120.0
 const STICK_DEAD := 0.2
 ## The camera: its field of view and its direction from the jet's centre (a three-quarter view from the front, a
-## little above), the distance in the jet's half-diagonals.
+## little above), the distance in the jet's half-diagonals. SUN: the sun's energy.
 const FOV := 28.0
 const VIEW := Vector3(-1.0, 0.42, -1.05)
 const DISTANCE := 3.0
+const SUN := 1.6
 ## The camera's height over the jet's level, degrees: the start view's (VIEW's), and the limits (from beneath the
 ## belly to almost straight down on the jet; the camera's up never flips).
 const PITCH_START := 16.15
@@ -59,6 +60,8 @@ static var _yaw_rtl := false
 var failed := false
 ## Seen from beneath, fixed, the bays open (set before show_jet).
 var below := false
+## The light's energy from beneath when `below` (the aircraft definition's `below_light`; the sun's without).
+var below_light := SUN
 ## Renders in a minimised window too (tests).
 var ignore_minimised := false
 var vp: SubViewport
@@ -95,7 +98,7 @@ func _init() -> void:
 	_sun = DirectionalLight3D.new()
 	var sun := _sun
 	sun.rotation_degrees = Vector3(-55, 35, 0)
-	sun.light_energy = 1.6
+	sun.light_energy = SUN
 	sun.shadow_enabled = true
 	vp.add_child(sun)
 	_pivot = Node3D.new()
@@ -179,6 +182,7 @@ func show_jet(plane: String, stores: Dictionary) -> bool:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_pivot.rotation_degrees.y = 0.0
 		_sun.rotation_degrees = Vector3(60, 25, 0)  # the light from beneath, on the side seen
+		_sun.light_energy = below_light
 		var span := maxf(box.size.x, box.size.z)
 		_cam.position = Vector3(0, -span * 0.5 / tan(deg_to_rad(FOV) * 0.5) - box.size.y * 0.5, 0)
 		_cam.look_at(Vector3.ZERO, Vector3.FORWARD)

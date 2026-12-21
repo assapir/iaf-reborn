@@ -40,6 +40,9 @@ pub struct Airframe {
     /// Modern IAF's combiner tint on the 3D cockpit's HUD glass, a fraction of its full tint (cockpit3d.gd
     /// `SIM_TINT` when absent; docs/real-hud.md "Modern IAF's HUD light").
     pub hud_tint: Option<f32>,
+    /// Modern IAF's Loadout screen: the energy of the light on the jet seen from beneath (`turntable.gd`
+    /// `below_light`; the turntable's sun, 1.6, when absent). A pale belly at the full sun reads near white.
+    pub below_light: Option<f32>,
     /// The 3D cockpit's model (Extras "Cockpit": 3D; docs/cockpit.md "3D cockpit").
     pub cockpit_3d: Option<String>,
     pub mfd: Option<String>,
@@ -429,7 +432,8 @@ mod tests {
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
     /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
-    /// 6-DoF reads, and `course`, which only Modern IAF's training course reads (`iaf_tools::training`).
+    /// 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), and
+    /// `below_light`, which only Modern IAF's Loadout screen reads.
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -455,6 +459,7 @@ mod tests {
                         "tail_strike",
                         "cg_aft_m",
                         "course",
+                        "below_light",
                     ]
                     .contains(k)
                 }),

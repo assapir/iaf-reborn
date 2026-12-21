@@ -141,6 +141,7 @@ func _stage(j: Dictionary) -> void:
 		tt = Turntable.new()
 		tt.name = "Jet"
 		tt.below = true
+		tt.below_light = float(Settings.airframe_def(j.airframe).get("below_light", Turntable.SUN))
 		stage.add_child(tt)
 		if not tt.show_jet(plane, fe.jet_stores(j, _shown())):
 			tt.queue_free()

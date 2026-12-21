@@ -37,7 +37,9 @@
     }
   },
   "course": { "empty_kg": 16783, "takeoff_kt": [[16783, 143], [22680, 158], [27063, 167]], "final_aoa_deg": 10.8, "slow_kt": 200, "corner_kt": 420 },
+  "below_light": 0.25,
   "notes": {
+    "below_light": "the Loadout screen's light from beneath (turntable.gd): weak daylight on the belly, matched by eye to a ground photo of F-15I 232 (21 Dec 2026; the F-16s share the pale grey belly); the full sun drew the pale grey near white",
     "course.empty_kg": "the sim's operating weight without fuel, 37,000 lb (crates/iaf-flight jets.rs, the F-15I REAL row)",
     "course.takeoff_kt": "the 6-DoF Ra'am's lift-off at military power with the pull from 110 kt to 12 deg (crates/iaf-flight/tests/sixdof.rs takeoff_reference_is_the_model_s_lift_off): 143 kt at 16,783 kg, 158 kt at 22,680 kg, 167 kt at 27,063 kg, linear between; TO 1F-15E-1 fig. A3-10 (with CFTs, military thrust, CG 24 %) gives 143 kt at 40,000 lb, 150 kt at 50,000 lb and 163 kt at 60,000 lb",
     "course.final_aoa_deg": "the sim's on-speed final, 10.83 deg rounded (jets.rs RAAM_FINAL_ALPHA: the TO's 20 to 22 units at its approach speed; units to degrees open)",

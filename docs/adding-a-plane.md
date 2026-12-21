@@ -100,6 +100,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `cockpit_3d` (string) | `cockpit3d.gd` `model_for` | the 3D cockpit's model (Extras "Cockpit": 3D; cockpit.md "3D cockpit") |
 | `hud_3d` | `cockpit3d.gd` | the 3D cockpit's HUD (`HUD_std` / `HUD_wide` / `HUD_arch`) |
 | `hud_tint` (number) | `cockpit3d.gd` | Modern IAF's combiner tint, a fraction of the full one (`SIM_TINT` 0 when absent) |
+| `below_light` (number) | `loadout_screen.gd`, `turntable.gd` | Modern IAF's Loadout screen: the energy of the light on the jet seen from beneath (the turntable's sun, 1.6, when absent; 0.25 on the F-16s and the F-15I, whose pale grey belly drew near white at the full sun) |
 | `fly_by_wire` (bool) | `aircraft.rs` `fly_by_wire` | the F-16's roll-rate command, and the deep stall in place of the spin |
 | `canopy_deg` (number) | `aircraft_model.gd` | Modern IAF's cold start: the canopy's full opening about its hinge, in degrees (30 without; the F-16s' 34 measured on a photo) |
 | `drag_chute` (bool) | `terrain_view.gd` | `false`: the jet has no drag chute, so the flight never asks the flight model for one (every F-16 and F-35) |

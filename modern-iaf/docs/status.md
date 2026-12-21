@@ -1373,7 +1373,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   is its own job.
 - **The Loadout screen (2026-11-14, the front-end finish list's F3, [front-end.md](front-end.md) §10.1):** Arming on
   the briefing opens a screen of its own: the jet seen from beneath (the Hangar's live model, the camera under it, the
-  F-35I's bays open) with a callout per station (number, place on the wing, store, weight; an empty one dashed) and
+  F-35I's bays open; the light from beneath per jet, weak on the F-16s' and F-15I's pale belly) with a callout per station (number, place on the wing, store, weight; an empty one dashed) and
   its line to the station on the model; LOADOUTS (the mission's own and the pilot's saved ones, named per jet, saved,
   picked and deleted on the screen; the one on the jet tinted, no side bar); TAKE-OFF WEIGHT (figure, share of the
   maximum, the wings' balance, fuel, gun rounds, chaff / flares) and STORES; Reset to the mission's, Briefing, Fly.
