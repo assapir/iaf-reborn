@@ -1494,7 +1494,10 @@ fn eng_feed_and_the_fuel_quantity_selector_work_over_the_tanks() {
     fly_for(&mut f, 120.0, |_| c);
     let t = *f.tanks();
     println!("after 120 s: {:?}", t.lb);
-    assert!(t.lb[3][0] < 2_400.0 && (t.lb[3][0] - t.lb[3][1]).abs() < 0.1 && (t.fuselage(0) - 2_810.0).abs() < 0.1);
+    let ext = iaf_flight::sixdof::fuel::EXT;
+    assert!(
+        t.lb[ext][0] < 2_400.0 && (t.lb[ext][0] - t.lb[ext][1]).abs() < 0.1 && (t.fuselage(0) - 2_810.0).abs() < 0.1
+    );
     // The tanks gone, ENG FEED at FWD: the forward system feeds the engine and the aft tanks.
     f.set_fuel((3_000.0 * LB) as f32);
     f.set_switch("eng_feed", 3);

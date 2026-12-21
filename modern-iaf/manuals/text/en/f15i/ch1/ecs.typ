@@ -29,6 +29,9 @@ The cockpit pressure regulator is automatic, with a differential of 5 psi at hei
 The engine anti-ice is described with the engines (@engine). The windshield anti-ice switch (ON, OFF) sends hot air from the primary heat exchanger to the windshield's exterior nozzle; using it in non-icing conditions may damage the windshield. The WINDSHLD HOT caution says the anti-ice air is too hot; it does not measure the glass, so it may not warn of damage coming#to[section I, "Anti-icing systems", "Windshield anti-ice switch"]. The pitot heat is described with the instruments (@instruments).
 
 #in-sim[
-  - The cockpit pressure altimeter (#row("CABIN_ALT")) is drawn and follows the jet. The windshield anti-ice and the pitot heat switches are drawn and move only: the sim has no icing (#row("ANTI_ICE_WSHLD"), #row("ANTI_ICE_PITOT")).
-  - #term("Not modelled"): the air conditioning panel (the 3D cockpit has none of its switches yet), the bleed air, the pressure schedule, the avionics' cooling and the ECS, bleed air and display flow cautions, and the emergency vent. #nig
+  - *Pressure.* AIR SOURCE (BOTH, L ENG, R ENG, OFF) with its engine running keeps the cabin on its schedule; at OFF the cabin climbs to the jet's height. The cockpit pressure altimeter (#row("CABIN_ALT")) shows it.
+  - *Oxygen.* #row("OXY_SUPPLY") at ON, the 100 % lever (#key("Oxygen regulator 100% / NORMAL")) and the emergency lever (#key("Oxygen emergency lever: next position (EMERGENCY / NORMAL / TEST MASK)")) draw on the 10 litres of LOX; the OXY TEST button runs the gauge to 0. Without oxygen above a cabin height of 10,000 ft #sym.arrow.r *the crew loses consciousness within the time of useful consciousness.*
+  - *Temperature and anti-g.* TEMP AUTO holds the knob's temperature, MAN lets the outside air pull on it. The ANTI-G TEST button fills the suit.
+  - The windshield anti-ice and the pitot heat switches are drawn and move only: the sim has no icing (#row("ANTI_ICE_WSHLD"), #row("ANTI_ICE_PITOT")).
+  - #term("Not modelled"): the avionics' cooling, the ECS, bleed air and display flow cautions, the emergency vent, the windshield's fog and the cautions' lights (a later slice).
 ]

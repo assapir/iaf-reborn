@@ -41,8 +41,9 @@ The jet takes fuel from a tanker through a fixed receptacle behind a slipway doo
 The procedure is in @air-refuelling.
 
 #in-sim[
-  - *Quantity.* 22,665 lb, the conformal tanks included, in one set of tanks. The external tanks add fuel, weight and drag.
-  - *Low fuel and bingo.* #row("FUEL_QTY") shows the internal fuel. The FUEL LOW and BINGO lights are not in the cockpit. The voice says "Bingo" when the fuel runs low.
+  - *Tanks.* 22,665 lb in the tanks of the #jet.short, the conformal tanks included: the feed tanks, tank 1, the internal wing tanks and the CFTs in the proportions of the F-15E's; the external tanks add fuel, weight and drag. Each engine feeds from its own feed tank, and the transfer runs in the order above: tank 1's first 200 lb, tank 1 and the wings together, the external tanks to keep the internal tanks full.
+  - *Switches.* #row("FUEL_CFT"), #row("FUEL_EXT_WING") and #row("FUEL_EXT_CTR") at STOP hold their tanks, in transfer and in refuelling; FUEL LOW overrides them. EXT TRANS chooses which external tanks go first. The CFT emergency transfer switch runs one CFT's pump on the emergency generator (its key #key("CONF TANK EMERG TRANS: next position")). #key("FUEL DUMP (DUMP / NORM)") dumps 910 lb a minute until the BINGO caution.
+  - *Quantity.* #row("FUEL_QTY") shows the internal fuel. Its selector turns with #key("FUEL QTY SEL: next position"); the bingo index moves with #key("BINGO 100 lb up") and #key("BINGO 100 lb down"), the same bingo as the other jets'. The counters, the FUEL LOW, BINGO and TRANSFER PUMP cautions and their voices are not drawn yet; the voice says "Bingo" when the fuel runs low.
   - *A leak.* A hit can hole a tank: #sym.arrow.r *the fuel runs out faster.*
-  - *#term("Not modelled").* The tanks' own order and the centre of gravity's move with the fuel; the transfer and boost pumps and their cautions; the external transfer switches; the conformal tanks' emergency transfer; the fuel dump.
+  - *#term("Not modelled").* The boost pumps and their cautions; the transfer rates are the sim's own (the manual gives none).
 ]

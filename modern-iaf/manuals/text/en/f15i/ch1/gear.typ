@@ -32,8 +32,9 @@ A hook under the rear fuselage stops the jet on a runway's arresting cable. Its 
 
 #in-sim[
   - *Gear.* #key("Landing gear up / down"). #row("gear_handle") works it; #row("lamp_gear_transit_0") is red while a leg is not where the handle is, and #row("lamp_gear_nose_0"), #row("lamp_gear_left_0") and #row("lamp_gear_right_0") are green with each leg down. The gear's limit speed is 300 KCAS or Mach 0.65; flown faster with the gear down, the gear is damaged.
-  - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels; #key("Parking brake (set / off)") holds them. The brakes fade when they have taken more than 48 million ft-lb a brake of energy.
-  - *Steering.* The nose wheel steers with the rudder, up to 45° each side.
+  - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels; #key("Parking brake (set / off)") holds them. The brakes fade when they have taken more than 48 million ft-lb a brake of energy. #row("ANTI_SKID") (#key("ANTI-SKID: next position")): PULSER brakes less; OFF #sym.arrow.r *a hard pedal locks the wheels and the tyres slide.* #row("EMER_BRAKE") (#key("Emergency brake / steering handle (pull / reset)")) keeps the brakes and the steering on the #term("JFS") accumulator, without anti-skid.
+  - *Steering.* The nose wheel steers with the rudder, 15° each side; #key("Missile seeker: UNCAGE / CAGE") on the ground, the nose gear steering button, gives 45° until the next press or the take-off.
+  - *Hook.* #row("HOOK") (#key("Arresting hook (DOWN / UP)")) lowers and raises the hook. The runways have no cable to catch.
   - *A hit.* It can damage the gear: #sym.arrow.r *a leg stays where it is.*
-  - *#term("Not modelled").* The emergency gear handle's own system (#row("ALT_GEAR") lowers the gear as the normal handle does); the anti-skid and its switch; the emergency brakes and steering; the steering's two ranges; the arresting hook (#row("HOOK") moves only).
+  - *#term("Not modelled").* The emergency gear handle's own system (#row("ALT_GEAR") lowers the gear as the normal handle does).
 ]

@@ -53,8 +53,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 
 #in-sim[
   - A leak after a hit #sym.arrow.r *the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,* with the engines running or not.
-  - #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. The FUEL LOW and BINGO lights are not in the cockpit.
-  - #term("Not modelled"): the transfer between the tanks and its faults, the venting, the dump.
+  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). A failed transfer pump leaves the left wing tank's fuel to gravity: it transfers slower. #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. The FUEL LOW, BINGO and TRANSFER PUMP lights are not drawn yet.
+  - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
 ]
 
 === Generator failure <emergency-generator>
@@ -112,9 +112,9 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 + *Runaway trim.* There is enough control to land with a runaway trim in any direction. Leave the ratio switches in AUTO; the take-off trim button may bring the trim back near neutral; the AFCS ESS AC circuit breakers cut the trim's power and leave the rest#to[section III, "Runaway trim", page 3-24].
 
 #in-sim[
-  - The control laws are the sim's own (@flight-controls): #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") move only.
+  - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls. A trim runaway (a failure of the sim's failure list) drives the roll trim to its stop; #row("TO_TRIM") does not bring it back.
   - Damage to the flight controls #sym.arrow.r *the console says "Total flight control": the control surfaces stay where they are, and the stick does nothing.* Eject.
-  - #term("Not modelled"): the CAS's channels, the pitch and roll ratio, the rudder cables, the trim's runaway.
+  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables, the pitch trim's runaway.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

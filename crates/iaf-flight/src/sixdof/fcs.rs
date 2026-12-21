@@ -36,6 +36,8 @@ pub struct Pilot {
     /// The STORES CONFIG switch at CAT III: figure 1-44's CAT III α limit, the roll command × 0.6 and no pedal
     /// rudder from α 15°.
     pub cat3: bool,
+    /// The F-15E's CAS and ratios ([`Cas`]; the default changes nothing).
+    pub cas: Cas,
 }
 
 /// What the control system senses.
@@ -199,6 +201,169 @@ const PUSH_N: f64 = 80.0;
 const LAT_N: f64 = 75.0;
 const PEDAL_N: f64 = 480.0;
 
+/// The F-15E's control augmentation (CAS) and its hydromechanical controls as the control laws see them (TO 1F-15E-1
+/// pp. 1-24 to 1-31). The default, every axis engaged and both ratios at AUTO with no rudder limiter, leaves the
+/// control laws as they are (every other jet's).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Cas {
+    /// An axis disengaged: pitch, roll, yaw.
+    pub off: [bool; 3],
+    /// The pitch and roll ratios locked mid-range (the ratio switch at EMERG or the hydraulic pressure lost).
+    pub pitch_emerg: bool,
+    pub roll_emerg: bool,
+    /// The mechanical aileron-rudder interconnect disengaged (a ratio at EMERG, the anti-skid OFF or PULSER with
+    /// the gear handle down, on the ground).
+    pub ari_off: bool,
+    /// The jet has the rudder travel limiter (above Mach 1.5).
+    pub rudder_limiter: bool,
+}
+
+/// The pitch and roll ratios locked mid-range: "The indicator will show 0.3 to 0.5 if the pitch ratio switch is
+/// placed in EMERG or hydraulic pressure is lost" (p. 1-27); the roll ratio's "mid-range" taken alike.
+pub const RATIO_EMERG: f64 = 0.4;
+/// The pitch-axis loop gain, pitch-rate damping and roll-rate loop left with an axis' CAS off: the hydromechanical
+/// system alone, "reduced response" (inferred size: half).
+const CAS_OFF_K: f64 = 0.5;
+/// The rudder travel limiter's Mach and the pedals' travel it leaves (inferred: the TO gives no figure).
+pub const RUDDER_LIMIT_MACH: f64 = 1.5;
+const RUDDER_LIMIT_K: f64 = 0.5;
+
+/// The automatic pitch ratio at `qbar_psf`: 1.0 at slow speeds, near zero at Mach 0.9 near sea level (p. 1-27;
+/// inferred: linear in dynamic pressure from 150 to 1,200 psf, 0.05 at least).
+pub fn pitch_ratio(qbar_psf: f64) -> f64 {
+    (1.0 - (qbar_psf - 150.0) / 1_050.0).clamp(0.05, 1.0)
+}
+
+/// The automatic roll ratio: high subsonic, 2/3 above Mach 1.0 (the ROLL RATIO caution's limit), reduced as the
+/// stick moves forward or aft (inferred: by half at full travel), full with the gear down (p. 1-27).
+pub fn roll_ratio(mach: f64, stick_y: f64, gear_down: bool) -> f64 {
+    if gear_down {
+        return 1.0;
+    }
+    (if mach > 1.0 { 2.0 / 3.0 } else { 1.0 }) * (1.0 - 0.5 * stick_y.abs().min(1.0))
+}
+
+/// The CAS control panel and the ratio switches (TO 1F-15E-1 pp. 1-24 to 1-31): the three CAS switches, PITCH RATIO
+/// and ROLL RATIO, the T/O TRIM button and the BIT button.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CasPanel {
+    /// The CAS switches ON (pitch, roll, yaw) and the axes engaged: pitch or yaw disengaging takes roll with it, and
+    /// roll engages only with yaw engaged (its switch moved again: the RESET).
+    pub sw: [bool; 3],
+    pub engaged: [bool; 3],
+    /// PITCH RATIO and ROLL RATIO at EMERG.
+    pub pitch_emerg: bool,
+    pub roll_emerg: bool,
+    /// The T/O TRIM and BIT buttons held.
+    pub to_trim: bool,
+    pub bit_held: bool,
+    /// The AFCS BIT: 0 not run, 1 in test, 2 passed, 3 failed; the test's time, s.
+    pub bit: u8,
+    bit_t: f64,
+}
+
+/// The AFCS BIT's run, s (inferred: the TO gives no time).
+const BIT_S: f64 = 20.0;
+
+impl Default for CasPanel {
+    fn default() -> CasPanel {
+        CasPanel {
+            sw: [true; 3],
+            engaged: [true; 3],
+            pitch_emerg: false,
+            roll_emerg: false,
+            to_trim: false,
+            bit_held: false,
+            bit: 0,
+            bit_t: 0.0,
+        }
+    }
+}
+
+impl CasPanel {
+    /// A switch set: "cas_pitch", "cas_roll", "cas_yaw" 0 OFF, 1 ON (ON engages the axis: the RESET); "pitch_ratio"
+    /// 0 EMERG, 1 AUTO; "roll_ratio" 0 AUTO, 1 EMERG (as the cockpit's switches stand); "to_trim", "cas_bit" 1 held.
+    /// False for another name.
+    pub fn set(&mut self, name: &str, pos: i8) -> bool {
+        let b = |now: bool| super::fuel::next_pos(i8::from(now), pos, 2) == 1;
+        match name {
+            "cas_pitch" | "cas_roll" | "cas_yaw" => {
+                let i = ["cas_pitch", "cas_roll", "cas_yaw"].iter().position(|n| *n == name).unwrap_or(0);
+                self.sw[i] = b(self.sw[i]);
+                self.engaged[i] = self.sw[i] && (i != 1 || self.engaged[2]);
+                if !self.engaged[0] || !self.engaged[2] {
+                    self.engaged[1] = false;
+                }
+            }
+            "pitch_ratio" => self.pitch_emerg = !b(!self.pitch_emerg),
+            "roll_ratio" => self.roll_emerg = b(self.roll_emerg),
+            "to_trim" => self.to_trim = b(self.to_trim),
+            "cas_bit" => {
+                let held = b(self.bit_held);
+                if held && !self.bit_held && self.bit != 1 {
+                    self.bit = 0;
+                }
+                self.bit_held = held;
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// A switch's position ([`CasPanel::set`]'s values); None for another name.
+    pub fn get(&self, name: &str) -> Option<i8> {
+        Some(i8::from(match name {
+            "cas_pitch" => self.sw[0],
+            "cas_roll" => self.sw[1],
+            "cas_yaw" => self.sw[2],
+            "pitch_ratio" => !self.pitch_emerg,
+            "roll_ratio" => self.roll_emerg,
+            "to_trim" => self.to_trim,
+            "cas_bit" => self.bit_held,
+            _ => return None,
+        }))
+    }
+
+    /// A step of `dt` s: T/O TRIM held drives the roll trim (`roll_trim`, stick units) to the take-off position, 0, at
+    /// `trim_rate` per s; the BIT runs while its button is held on the ground with the holding brake on (the MPD's AFCS
+    /// push left out: the displays are a later slice) and passes with every axis engaged.
+    pub fn step(&mut self, dt: f64, on_ground: bool, holding_brake: bool, roll_trim: &mut f64, trim_rate: f64) {
+        if self.to_trim {
+            *roll_trim -= roll_trim.clamp(-trim_rate * dt, trim_rate * dt);
+        }
+        if !on_ground {
+            if self.bit == 1 {
+                self.bit = 0;
+            }
+        } else if self.bit_held && holding_brake && self.bit == 0 {
+            (self.bit, self.bit_t) = (1, 0.0);
+        } else if self.bit == 1 {
+            self.bit_t += dt;
+            if self.bit_t >= BIT_S {
+                self.bit = if self.engaged == [true; 3] { 2 } else { 3 };
+            }
+        }
+    }
+
+    /// The T/O TRIM light: the button held with the trims at the take-off position (p. 1-25).
+    pub fn to_trim_light(&self, roll_trim: f64) -> bool {
+        self.to_trim && roll_trim.abs() < 1e-3
+    }
+
+    /// The control laws' view ([`Cas`]); `hyd_ok` the ratios' hydraulic pressure, `ari_off` the anti-skid's or the
+    /// ground's.
+    pub fn cas(&self, hyd_ok: bool, ari_off: bool) -> Cas {
+        let (pitch_emerg, roll_emerg) = (self.pitch_emerg || !hyd_ok, self.roll_emerg || !hyd_ok);
+        Cas {
+            off: self.engaged.map(|e| !e),
+            pitch_emerg,
+            roll_emerg,
+            ari_off: ari_off || pitch_emerg || roll_emerg,
+            rudder_limiter: true,
+        }
+    }
+}
+
 /// The control system's state.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Fcs {
@@ -268,7 +433,12 @@ impl Fcs {
         // --- Pitch (figure 62(a)) ---
         let force = if pilot.stick_y >= 0.0 { pilot.stick_y * PULL_N } else { pilot.stick_y * PUSH_N };
         let f = self.f_long.step(60.0, force, dt);
-        let n = pilot.g_command.map_or_else(|| table(&PITCH_GRADIENT, f), |g| g - 1.0) + pilot.ap_g;
+        let cas = &pilot.cas;
+        // Pitch CAS off: the hydromechanical system alone, its pitch ratio scheduled for a constant g per stick
+        // travel; at EMERG the ratio stays mid-range, so the stick's g is the schedule's times RATIO_EMERG over it
+        // (inferred).
+        let ratio_k = if cas.off[0] && cas.pitch_emerg { RATIO_EMERG / pitch_ratio(s.qbar * 0.020885) } else { 1.0 };
+        let n = pilot.g_command.map_or_else(|| table(&PITCH_GRADIENT, f) * ratio_k, |g| g - 1.0) + pilot.ap_g;
         // The MPO overrides the negative g limiter (T.O. 1F-16A-1, "MANUAL PITCH Override"): the jet's own limit
         // stays (inferred).
         let neg = if pilot.mpo { self.min_g - 1.0 } else { table(&NEG_G, qbar_k).max(self.min_g - 1.0) };
@@ -294,11 +464,12 @@ impl Fcs {
         } else {
             0.0
         };
-        let fb_in = l1 + l3 + 0.334 * q_wo + an;
+        let damp = if cas.off[0] { CAS_OFF_K } else { 1.0 };
+        let fb_in = l1 + l3 + 0.334 * damp * q_wo + an;
         // (3s + 12)/(s + 12) = 3 − 24/(s + 12): x' = u − 12 x, y = 3u − 24x.
         self.lead_x += (fb_in / 12.0 - self.lead_x) * (1.0 - (-12.0 * dt).exp());
         let fb = 3.0 * fb_in - 24.0 * self.lead_x;
-        let u = 1.5 * loop_gain(qbar_k) * (n_f - fb - l2);
+        let u = 1.5 * damp * loop_gain(qbar_k) * (n_f - fb - l2);
         // The integrator (±25°), held at zero with weight on the wheels (inferred: the F-16's weight-on-wheels
         // switch; TP-1538 flies no ground phase), and the proportional path (5, ±25°). Below the α limiter the
         // production F-16 is a g command system ("Commanded pitch responses are in g increments per stick force for
@@ -309,7 +480,14 @@ impl Fcs {
         // limit allows (below −1 g at −3 g), where the g error alone wound the integrator up and overshot the −3 g
         // limit to −3.9 g (modern-iaf/docs/flight-model.md §9.11).
         let push = n_f < 0.5 * neg && alpha_f < 0.0;
-        let ui = if l1 + l2 + l3 > 0.0 || push { 5.0 * u } else { G_INTEGRATOR * 1.5 * loop_gain(qbar_k) * (n_f - an) };
+        // Pitch CAS off: no integrator (the hydromechanical system does not hold the g).
+        let ui = if cas.off[0] {
+            0.0
+        } else if l1 + l2 + l3 > 0.0 || push {
+            5.0 * u
+        } else {
+            G_INTEGRATOR * 1.5 * loop_gain(qbar_k) * (n_f - an)
+        };
         // The negative g limiter (the "AOA/g limiter"'s negative g, T.O. GR1F-16CJ-1 p. 1-121): past the negative
         // limit the integrator is driven back (`G_RELIEF`), so a speed that grows in the dive does not carry the jet
         // past it. The pull keeps its tuning (§9.11: 9.3 g at most, 9.51 g low down at high speed).
@@ -373,7 +551,15 @@ impl Fcs {
         } else {
             (p_cmd + trim - p_f, F16_CLP * p_cmd.to_radians() * ff_span / (2.0 * s.tas.max(30.0)) / F16_CL_DA)
         };
-        let da_c = (ff + 0.12 * roll_cmd).clamp(-da_max, da_max);
+        // Roll CAS off: the ailerons by the stick alone through the roll ratio (mid-range at EMERG), no rate
+        // feedback (the CAS moves the stabilators only, p. 1-29: inferred as the rate loop's share).
+        let mach = (2.0 * s.qbar / (1.4 * s.ps.max(1.0))).sqrt();
+        let da_c = if pilot.cas.off[1] && alpha_f < 29.0 + sh {
+            let ratio = if pilot.cas.roll_emerg { RATIO_EMERG } else { roll_ratio(mach, pilot.stick_y, false) };
+            (pilot.stick_x + pilot.roll_trim).clamp(-1.0, 1.0) * da_max * ratio
+        } else {
+            (ff + 0.12 * roll_cmd).clamp(-da_max, da_max)
+        };
         let da = -self.da.step(20.2, da_rate, (-da_max, da_max), da_c, dt);
 
         // --- Yaw (figure 65(a)) ---
@@ -387,7 +573,8 @@ impl Fcs {
         } else {
             ((30.0 + sh - alpha_f) / 10.0).clamp(0.0, 1.0)
         };
-        let pedal = table(&RUDDER_GRADIENT, f) * fade;
+        let limited = pilot.cas.rudder_limiter && mach >= RUDDER_LIMIT_MACH;
+        let pedal = table(&RUDDER_GRADIENT, f) * fade * if limited { RUDDER_LIMIT_K } else { 1.0 };
         // Stability-axis yaw rate r − p·α, (3s + 15)/(s + 15), washed out 1.5 s/(s + 1).
         let r_stab = r_f - p_f * alpha_f / 57.3;
         self.yaw_lead_x += (r_stab / 15.0 - self.yaw_lead_x) * (1.0 - (-15.0 * dt).exp());
@@ -396,9 +583,12 @@ impl Fcs {
         // The aileron-rudder interconnect: 0.075 α minus a term that fades in with q̄/ps (figure 65(a)).
         let tri = (1.0 - alpha_f.abs() / 10.0).max(0.0);
         let ramp = ((s.qbar / s.ps.max(1.0) - 0.187) / (1.129 - 0.187)).clamp(0.0, 1.0);
-        let ari = (0.075 * alpha_f - tri * ramp) * da_c;
-        let yaw_right =
-            if alpha_f >= 29.0 + sh { pedal - 0.75 * r_f } else { pedal + ari - 0.5 * (damper + 19.32 * s.ay) };
+        // The F-15E's mechanical ARI: off at EMERG, with the anti-skid's rule, supersonic and on the ground (p. 1-27).
+        let ari_off = pilot.cas.ari_off || (pilot.cas.rudder_limiter && (mach > 1.0 || s.on_ground));
+        let ari = if ari_off { 0.0 } else { (0.075 * alpha_f - tri * ramp) * da_c };
+        // Yaw CAS off: no yaw damper or sideslip feedback.
+        let aug = if pilot.cas.off[2] { 0.0 } else { 0.5 * (damper + 19.32 * s.ay) };
+        let yaw_right = if alpha_f >= 29.0 + sh && !pilot.cas.off[2] { pedal - 0.75 * r_f } else { pedal + ari - aug };
         let dr = -self.dr.step(20.2, 120.0, (-30.0, 30.0), yaw_right, dt);
 
         // --- Leading-edge flap (appendix A): 1.38 (2s + 7.25)/(s + 7.25) α − 9.05 q̄/ps + 1.45, its actuator a
@@ -470,5 +660,66 @@ mod tests {
             a.step(20.2, 60.0, (-25.0, 25.0), 90.0, 0.1);
         }
         assert_eq!(a.y, 25.0);
+    }
+
+    #[test]
+    fn the_cas_panel_interlocks_trim_and_bit() {
+        let mut c = CasPanel::default();
+        c.set("cas_yaw", 0);
+        assert_eq!(c.engaged, [true, false, false], "yaw off takes roll with it");
+        c.set("cas_roll", -1);
+        c.set("cas_roll", -1);
+        assert!(!c.engaged[1], "roll needs yaw");
+        c.set("cas_yaw", 1);
+        c.set("cas_roll", 0);
+        c.set("cas_roll", 1);
+        assert_eq!(c.engaged, [true; 3]);
+        c.set("pitch_ratio", 0);
+        assert!(c.cas(true, false).pitch_emerg && c.cas(true, false).ari_off && c.get("pitch_ratio") == Some(0));
+        assert!(CasPanel::default().cas(false, false).roll_emerg, "no hydraulics: mid-range");
+        // T/O TRIM drives the roll trim to 0 and lights; the BIT on the ground with the holding brake.
+        let mut trim = 0.3;
+        c.set("to_trim", 1);
+        c.step(1.0, true, false, &mut trim, 0.2);
+        assert!((trim - 0.1).abs() < 1e-12 && !c.to_trim_light(trim));
+        c.step(1.0, true, false, &mut trim, 0.2);
+        assert!(c.to_trim_light(trim));
+        c.set("cas_bit", 1);
+        c.step(0.1, true, false, &mut trim, 0.2);
+        assert_eq!(c.bit, 0, "holding brake off");
+        c.step(0.1, true, true, &mut trim, 0.2);
+        for _ in 0..300 {
+            c.step(0.1, true, true, &mut trim, 0.2);
+        }
+        assert_eq!(c.bit, 2);
+    }
+
+    #[test]
+    fn cas_off_flies_on_the_hydromechanical_system() {
+        // Roll CAS off: the ailerons follow the stick through the roll ratio; EMERG locks it mid-range.
+        let s = Sensors { an: 1.0, qbar: 20_000.0, ps: 100_000.0, tas: 180.0, ..Sensors::default() };
+        let roll = |cas: Cas| {
+            let mut f = Fcs::new((8.1, -2.0), None);
+            for _ in 0..100 {
+                f.step(&Pilot { stick_x: 0.5, cas, ..Pilot::default() }, &s, 0.01);
+            }
+            f.da.y
+        };
+        let off = Cas { off: [false, true, false], ..Cas::default() };
+        assert!((roll(off).abs() - 0.5 * 21.5).abs() < 0.1, "{}", roll(off));
+        assert!((roll(Cas { roll_emerg: true, ..off }).abs() - 0.5 * 21.5 * RATIO_EMERG).abs() < 0.1);
+        // Pitch CAS off: the same pull commands the same g, flown with half the loop's gain and no integrator.
+        let pull = |cas: Cas| {
+            let mut f = Fcs::new((8.1, -2.0), None);
+            for _ in 0..100 {
+                f.step(&Pilot { stick_y: 0.3, cas, ..Pilot::default() }, &s, 0.01);
+            }
+            (f.n_cmd.y, f.integ)
+        };
+        let (n_on, _) = pull(Cas::default());
+        let (n_off, i_off) = pull(Cas { off: [true, true, false], ..Cas::default() });
+        assert!((n_on - n_off).abs() < 1e-9 && i_off == 0.0);
+        assert_eq!(pitch_ratio(100.0), 1.0);
+        assert!(pitch_ratio(1_200.0) < 0.1 && roll_ratio(1.2, 0.0, false) < 0.7 && roll_ratio(1.2, 1.0, true) == 1.0);
     }
 }

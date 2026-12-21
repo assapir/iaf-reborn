@@ -212,7 +212,7 @@
     {"index": 208, "group": "flight", "label": {"en": "Parking brake (set / off)", "he": "בלם חניה (הפעלה / שחרור)"}, "key": "Shift + G", "joystick": -1, "press": [270, 0, -1], "release": [0, 0, 0], "shown": true},
     {"index": 209, "group": "flight", "label": {"en": "MASTER FUEL (MASTER / OFF)", "he": "MASTER FUEL (MASTER / OFF)"}, "key": "Ctrl + F", "joystick": -1, "press": [270, 1, -1], "release": [0, 0, 0], "shown": true},
     {"index": 210, "group": "flight", "label": {"en": "ENG FEED: next position", "he": "ENG FEED: המצב הבא"}, "key": "Shift + E", "joystick": -1, "press": [270, 2, -1], "release": [0, 0, 0], "shown": true},
-    {"index": 211, "group": "flight", "label": {"en": "FUEL QTY SEL: next position", "he": "FUEL QTY SEL: המצב הבא"}, "key": "Shift + U", "joystick": -1, "press": [270, 3, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 211, "group": "flight", "label": {"en": "FUEL QTY SEL: next position (F-15I: the fuel quantity selector)", "he": "FUEL QTY SEL: המצב הבא (F-15I: בורר כמות הדלק)"}, "key": "Shift + U", "joystick": -1, "press": [270, 3, -1], "release": [0, 0, 0], "shown": true},
     {"index": 212, "group": "sensors", "label": {"en": "DRIFT C/O (DRIFT C/O / NORM)", "he": "DRIFT C/O בתע\"ל ‏(DRIFT C/O / NORM)"}, "key": "Shift + J", "joystick": -1, "press": [252, 6, -1], "release": [0, 0, 0], "shown": true},
     {"index": 213, "group": "sensors", "label": {"en": "WARN RESET", "he": "WARN RESET (איפוס התרעת FUEL בתע\"ל)"}, "key": "Ctrl + R", "joystick": -1, "press": [252, 6, 0], "release": [0, 0, 0], "shown": true},
     {"index": 214, "group": "sensors", "label": {"en": "HUD CONT (contrast): next step", "he": "CONT בתע\"ל (ניגודיות): הצעד הבא"}, "key": "Ctrl + H", "joystick": -1, "press": [271, 0, 0], "release": [0, 0, 0], "shown": true},
@@ -304,6 +304,21 @@
     {"index": 300, "group": "flight", "label": {"en": "Left throttle OFF / IDLE (F-15I)", "he": "מצערת שמאלית OFF / IDLE (F-15I)"}, "key": "Ctrl + Shift + 1", "joystick": -1, "press": [320, 0, -1], "release": [0, 0, 0], "shown": true},
     {"index": 301, "group": "flight", "label": {"en": "Right throttle OFF / IDLE (F-15I)", "he": "מצערת ימנית OFF / IDLE (F-15I)"}, "key": "Ctrl + Shift + 2", "joystick": -1, "press": [320, 1, -1], "release": [0, 0, 0], "shown": true},
     {"index": 302, "group": "flight", "label": {"en": "L ENG MASTER ON / OFF (F-15I)", "he": "L ENG MASTER ON / OFF (F-15I)"}, "key": "Ctrl + Alt + 1", "joystick": -1, "press": [320, 2, -1], "release": [0, 0, 0], "shown": true},
-    {"index": 303, "group": "flight", "label": {"en": "R ENG MASTER ON / OFF (F-15I)", "he": "R ENG MASTER ON / OFF (F-15I)"}, "key": "Ctrl + Alt + 2", "joystick": -1, "press": [320, 3, -1], "release": [0, 0, 0], "shown": true}
+    {"index": 303, "group": "flight", "label": {"en": "R ENG MASTER ON / OFF (F-15I)", "he": "R ENG MASTER ON / OFF (F-15I)"}, "key": "Ctrl + Alt + 2", "joystick": -1, "press": [320, 3, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 304, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
+    {"index": 305, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
+    {"index": 306, "group": "flight", "label": {"en": "FUEL DUMP (DUMP / NORM)", "he": "FUEL DUMP (DUMP / NORM)"}, "key": "Ctrl + Alt + F", "joystick": -1, "press": [326, 0, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 307, "group": "flight", "label": {"en": "CONF TANK EMERG TRANS: next position", "he": "CONF TANK EMERG TRANS: המצב הבא"}, "key": "Ctrl + Alt + C", "joystick": -1, "press": [326, 1, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 308, "group": "flight", "label": {"en": "BINGO 100 lb up", "he": "BINGO, הוספת 100 ליברות"}, "key": "Ctrl + Alt + B", "joystick": -1, "press": [326, 2, 1], "release": [0, 0, 0], "shown": true},
+    {"index": 309, "group": "flight", "label": {"en": "BINGO 100 lb down", "he": "BINGO, הפחתת 100 ליברות"}, "key": "Ctrl + Alt + V", "joystick": -1, "press": [326, 2, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 310, "group": "flight", "label": {"en": "ANTI-SKID: next position (NORM / OFF / PULSER)", "he": "ANTI-SKID: המצב הבא (NORM / OFF / PULSER)"}, "key": "Ctrl + Alt + K", "joystick": -1, "press": [326, 3, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 311, "group": "flight", "label": {"en": "Emergency brake / steering handle (pull / reset)", "he": "ידית בלם והיגוי חירום (משיכה / החזרה)"}, "key": "Ctrl + Alt + E", "joystick": -1, "press": [326, 4, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 312, "group": "flight", "label": {"en": "Arresting hook (DOWN / UP)", "he": "וו עצירה (DOWN / UP)"}, "key": "Ctrl + Alt + G", "joystick": -1, "press": [326, 5, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 313, "group": "flight", "label": {"en": "PITCH CAS (OFF / ON)", "he": "PITCH CAS (OFF / ON)"}, "key": "Ctrl + Alt + P", "joystick": -1, "press": [326, 6, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 314, "group": "flight", "label": {"en": "ROLL CAS (OFF / ON)", "he": "ROLL CAS (OFF / ON)"}, "key": "Ctrl + Alt + R", "joystick": -1, "press": [326, 7, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 315, "group": "flight", "label": {"en": "YAW CAS (OFF / ON)", "he": "YAW CAS (OFF / ON)"}, "key": "Ctrl + Alt + Y", "joystick": -1, "press": [326, 8, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 316, "group": "flight", "label": {"en": "Oxygen regulator 100% / NORMAL", "he": "וסת החמצן 100% / NORMAL"}, "key": "Ctrl + Alt + O", "joystick": -1, "press": [326, 9, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 317, "group": "flight", "label": {"en": "Oxygen emergency lever: next position (EMERGENCY / NORMAL / TEST MASK)", "he": "ידית חמצן החירום: המצב הבא (EMERGENCY / NORMAL / TEST MASK)"}, "key": "Ctrl + Alt + X", "joystick": -1, "press": [326, 10, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 318, "group": "flight", "label": {"en": "Compass PUSH TO SYNC (held)", "he": "מצפן, PUSH TO SYNC (בלחיצה)"}, "key": "Ctrl + Alt + S", "joystick": -1, "press": [326, 11, 1], "release": [326, 11, 0], "shown": true}
   ]
 }

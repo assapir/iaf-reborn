@@ -105,8 +105,8 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 + Brakes: apply lightly first, to feel how hard they brake#to[section III, "Loss of brakes", page 3-6].
 
 #in-sim[
-  - The wheel brakes go with damage to the brakes: #row("ANTI_SKID") and #row("EMER_BRAKE") move only.
-  - #term("Not modelled"): the anti-skid and its pulser, the accumulators.
+  - The wheel brakes go with damage to the brakes. #row("ANTI_SKID") at PULSER brakes less, at OFF a hard pedal locks the wheels; #row("EMER_BRAKE") keeps the brakes and the steering on the #term("JFS") accumulator without the utility pressure.
+  - #term("Not modelled"): the anti-skid's own failure, the accumulator's limited number of applications.
 ]
 
 === Loss of directional control <emergency-directional>
@@ -126,7 +126,7 @@ On the ground the jet can veer with a blown tyre, nose gear shimmy, a steering f
 
 A pressure fault is felt in the ears and read on the cabin altimeter. On the ground, if the cabin altimeter does not read the field's elevation, turn the emergency vent handle before you open the canopy: a canopy opened under pressure can tear off#to[section III, "Cabin pressurization malfunction", page 3-6].
 
-#in-sim[#term("Not modelled"): the cabin's pressure.]
+#in-sim[The cabin's pressure follows its schedule while an engine supplies the air (@ecs). #term("Not modelled"): the emergency vent.]
 
 === Ground egress <emergency-egress>
 #state("part")

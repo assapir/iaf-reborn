@@ -61,5 +61,5 @@ Advance the power as needed and close the speed brake. Raise the gear and the fl
 #in-sim[
   - *Flaps:* #ctl("FLAP") or #key("Flaps up / down"). *Gear:* #key("Landing gear up / down"). *Wheel brakes:* #key("Wheel brakes (hold)").
   - The tail strikes the runway past 15° of pitch; the gear breaks above 3 m/s (10 ft/s) of sink (@limits-weight).
-  - #term("Not modelled"): the weight-off-wheels switch's loss of the brakes, the windshield fogging, the anti-skid's limit.
+  - #term("Not modelled"): the weight-off-wheels switch's loss of the brakes, the windshield fogging.
 ]

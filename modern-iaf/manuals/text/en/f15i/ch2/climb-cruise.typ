@@ -42,6 +42,6 @@ When all the conformal tanks' fuel has gone, their transfer switch goes to STOP 
 #in-sim[
   - *Power.* #key("Throttle military power") is MIL; #key("Afterburner stage 1") and #key("Afterburner stage 2") the afterburner. Both engines answer the one throttle together.
   - *Climb and cruise* follow the flight model: about 6,500 lb of fuel an hour at 30,000 ft, Mach 0.85, at 55,000 lb, as the manual's cruise table; the climbs and the speeds are in @handling-performance.
-  - *Fuel* is one quantity for the internal and conformal tanks, burnt from the sum. #term("Not modelled"): the transfer order, the feed tanks, the gauge's error in manoeuvres, the wing tanks' imbalance, STOP TRANS.
+  - *Fuel* transfers in the F-15E's order (@fuel); the conformal tanks' switch at STOP holds their fuel. #term("Not modelled"): the gauge's error in manoeuvres.
   - *Speed brake:* #key("Speedbrakes open (hold)"), #key("Speedbrakes close").
 ]

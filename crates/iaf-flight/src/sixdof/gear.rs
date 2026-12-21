@@ -249,6 +249,110 @@ impl Gear {
     }
 }
 
+/// The F-15E's normal nose-wheel steering range, deg; the NWS button selects the manoeuvring range, the jet's
+/// [`super::jets::Jet::nws_deg`] (45°) (TO 1F-15E-1 p. 1-21).
+pub const F15_NWS_NORMAL_DEG: f64 = 15.0;
+/// Without anti-skid (OFF, the emergency brakes) a pedal pressed past this locks the wheels: the tyres slide (inferred
+/// point).
+const SKID_PEDAL: f64 = 0.8;
+/// A sliding (locked) tyre's friction against the anti-skid's braking: TP-1051's locked-wheel runs give about 0.6
+/// of the peak friction against the anti-skid's 0.92 (inferred from its dry-runway plots).
+const SKID_K: f64 = 0.6 / 0.92;
+/// The brake pulser's mean braking against the anti-skid's (inferred: the TO gives no figure; it interrupts the
+/// pressure "repeatedly").
+const PULSER_K: f64 = 0.7;
+/// The arresting hook's travel times, s: down by gravity and its dashpot, up by utility hydraulic pressure (inferred).
+const HOOK_DOWN_S: f64 = 1.0;
+const HOOK_UP_S: f64 = 4.0;
+
+/// The F-15E's brake and steering controls and the arresting hook (TO 1F-15E-1 pp. 1-21 to 1-23).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct F15Brakes {
+    /// The anti-skid switch: 0 OFF, 1 PULSER, 2 NORM.
+    pub anti_skid: u8,
+    /// The emergency brake / steering handle pulled: the brakes and the steering on the JFS accumulator, no anti-skid
+    /// (it stays pulled until reset).
+    pub emer: bool,
+    /// The NWS button's manoeuvring range (on the ground; off as the nose strut extends).
+    pub nws_high: bool,
+    /// The arresting hook switch DOWN, and the hook's travel 0 (up and locked) … 1 (down).
+    pub hook_down: bool,
+    pub hook: f64,
+}
+
+impl Default for F15Brakes {
+    fn default() -> F15Brakes {
+        F15Brakes { anti_skid: 2, emer: false, nws_high: false, hook_down: false, hook: 0.0 }
+    }
+}
+
+impl F15Brakes {
+    /// A switch set: "anti_skid" 0 OFF, 1 PULSER, 2 NORM; "emer_brake" 1 pulled, 0 reset; "nws_high" 1 the
+    /// manoeuvring range (only with weight on the nose wheel, `on_ground`); "hook" 0 UP, 1 DOWN. False for another
+    /// name.
+    pub fn set(&mut self, name: &str, pos: i8, on_ground: bool) -> bool {
+        let b = |now: bool| super::fuel::next_pos(i8::from(now), pos, 2) == 1;
+        match name {
+            "anti_skid" => self.anti_skid = super::fuel::next_pos(self.anti_skid as i8, pos, 3) as u8,
+            "emer_brake" => self.emer = b(self.emer),
+            "nws_high" => self.nws_high = on_ground && b(self.nws_high),
+            "hook" => self.hook_down = b(self.hook_down),
+            _ => return false,
+        }
+        true
+    }
+
+    /// A switch's position ([`F15Brakes::set`]'s values); None for another name.
+    pub fn get(&self, name: &str) -> Option<i8> {
+        Some(match name {
+            "anti_skid" => self.anti_skid as i8,
+            "emer_brake" => i8::from(self.emer),
+            "nws_high" => i8::from(self.nws_high),
+            "hook" => i8::from(self.hook_down),
+            _ => return None,
+        })
+    }
+
+    /// A step of `dt` s: the hook moves (up only with utility hydraulic pressure, `utl`); the manoeuvring range
+    /// ends in the air.
+    pub fn step(&mut self, dt: f64, on_ground: bool, utl: bool) {
+        self.nws_high &= on_ground;
+        if self.hook_down {
+            self.hook = (self.hook + dt / HOOK_DOWN_S).min(1.0);
+        } else if utl {
+            self.hook = (self.hook - dt / HOOK_UP_S).max(0.0);
+        }
+    }
+
+    /// The braking at pedal travel `pedal` (0…1) against the anti-skid's (the `Wheels::brake` to use): NORM the
+    /// pedal's; PULSER [`PULSER_K`] of it; OFF and the emergency brakes the pedal's until the wheels lock, then the
+    /// sliding tyre's (TO 1F-15E-1 p. 1-22: "emergency brakes may feel more sensitive than normal brakes because
+    /// anti-skid protection is not available").
+    pub fn braking(&self, pedal: f64) -> f64 {
+        match (self.emer, self.anti_skid) {
+            (false, 2) => pedal,
+            (false, 1) => pedal * PULSER_K,
+            _ if pedal > SKID_PEDAL => pedal * SKID_K,
+            _ => pedal,
+        }
+    }
+
+    /// The nose-wheel steering's limit, deg, the jet's manoeuvring range `high_deg` with the NWS button.
+    pub fn nws_deg(&self, high_deg: f64) -> f64 {
+        if self.nws_high { high_deg } else { F15_NWS_NORMAL_DEG.min(high_deg) }
+    }
+
+    /// The ANTI-SKID caution: the gear down with the anti-skid out of NORM (PULSER, TO p. 1-22; OFF inferred alike).
+    pub fn caution(&self, gear_down: bool) -> bool {
+        gear_down && self.anti_skid != 2
+    }
+
+    /// The HOOK caution: the hook not up and locked.
+    pub fn hook_caution(&self) -> bool {
+        self.hook > 0.0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -291,5 +395,30 @@ mod tests {
         let tilted = g.loads(&b, 0.0);
         assert!((level[1] - level[2]).abs() < 1e-6);
         assert!(tilted[2] > level[2] && tilted[1] < level[1], "{tilted:?}");
+    }
+
+    #[test]
+    fn the_f15e_brakes_steering_and_hook() {
+        let mut b = F15Brakes::default();
+        assert_eq!((b.braking(1.0), b.nws_deg(45.0), b.caution(true)), (1.0, 15.0, false));
+        b.set("anti_skid", 1, true);
+        assert!((b.braking(1.0) - PULSER_K).abs() < 1e-12 && b.caution(true) && !b.caution(false));
+        b.set("anti_skid", 0, true);
+        assert_eq!(b.braking(0.5), 0.5);
+        assert!((b.braking(1.0) - SKID_K).abs() < 1e-12, "locked wheels");
+        b.set("nws_high", 1, false);
+        assert!(!b.nws_high, "only on the ground");
+        b.set("nws_high", -1, true);
+        assert_eq!(b.nws_deg(45.0), 45.0);
+        b.step(0.1, false, true);
+        assert!(!b.nws_high, "the strut extends");
+        b.set("hook", 1, false);
+        b.step(0.5, false, true);
+        assert!(b.hook_caution() && b.hook == 0.5);
+        b.set("hook", 0, false);
+        b.step(10.0, false, false);
+        assert_eq!(b.hook, 0.5, "no utility pressure: stays where it is");
+        b.step(10.0, false, true);
+        assert!(!b.hook_caution());
     }
 }

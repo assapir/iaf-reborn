@@ -196,6 +196,14 @@ Terms used on this page:
   Alt + [ then Alt + Return, Ctrl + 2 turns UHF 1's ADF on or off ([f15i.md](f15i.md) §4.4).
   The rest of the UFC (SHF, the point, A/P, I/P, EMIS LMT, GREC C/M, the right channel knob) is clicked in the 3D
   cockpit. Shift + N (record 255) flips its night-vision goggles too.
+  The F-15I's console switches used in flight (command 326, `terrain_view.gd F15_SWITCHES`, [f15i.md](f15i.md) §4.1)
+  take Ctrl + Alt keys, records 306–318: F the fuel dump, C the CFT emergency transfer's next position, B / V the
+  bingo index 100 lb up / down (the sim's one bingo setting, `Settings.bingo_lbs`, as the F-16's DED BINGO), K the
+  anti-skid's next position, E the emergency brake / steering handle (pull / reset), G the arresting hook, P / R / Y
+  the pitch, roll and yaw CAS (OFF / ON: ON is the RESET), O the oxygen regulator's 100 %, X its emergency lever's next position (EMERGENCY, NORMAL, TEST MASK), S the
+  compass's PUSH TO SYNC (held). Shift + U (record 211, FUEL QTY SEL) turns its fuel quantity selector; Shift + M
+  (record 224) on the ground is its nose gear steering button (the manoeuvring range, again: the normal one). The
+  other F-15I console switches are start-up or rare ones and are clicked.
 * **Modern IAF's four-ship orders** (the formations, rejoin, RTB, the split into pairs and the regroup, engage my
   target, sort, weapons free, cover me, low level and back to altitude: `IafAi.command` / `IafAi.split` /
   `IafAi.engage` / `IafAi.attack` / `IafAi.sort` / `IafAi.weapons_free`, [ai.md](ai.md) §8.8–§8.11, §20): the radio

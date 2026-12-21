@@ -5,11 +5,11 @@
 {"id": "before_start", "en": "BEFORE STARTING ENGINES", "he": "לפני התנעה", "items": [
   {"id": "sensors_off", "en": "RADAR, TF RADAR, RDR ALT, NAV FLIR – OFF", "he": "RADAR, ‏TF RADAR, ‏RDR ALT, ‏NAV FLIR – ‏OFF", "how": {"en": "the avionics are off for the start", "he": "האוויוניקה כבויה בזמן ההתנעה"}, "where": {"en": "SENSOR panel, left console", "he": "לוח SENSOR, הקונסולה השמאלית"}, "check": {"set": {"RADAR": 0, "TF_RADAR": 0, "RDR_ALT": 0, "NAV_FLIR": 0}}, "control": ["RADAR", "TF_RADAR", "RDR_ALT", "NAV_FLIR"]},
   {"id": "hud_off", "en": "HUD – OFF", "he": "HUD – ‏OFF", "how": {"en": "the BRT knob at its OFF detent", "he": "בורר BRT בנקודת OFF"}, "where": {"en": "HUD control panel, under the UFC", "he": "לוח הבקרה של ה־HUD, מתחת ל־UFC"}, "check": {"set": {"HUD_BRT": 0}}, "control": ["HUD_BRT"]},
-  {"id": "cas_on", "en": "CAS PITCH, ROLL, YAW – ON", "he": "CAS PITCH, ‏ROLL, ‏YAW – ‏ON", "check": {"set": {"CAS_PITCH": 1, "CAS_ROLL": 1, "CAS_YAW": 1}}, "control": ["CAS_PITCH", "CAS_ROLL", "CAS_YAW"]},
-  {"id": "anti_skid", "en": "ANTI-SKID – NORM", "he": "ANTI-SKID – ‏NORM", "check": {"set": {"ANTI_SKID": 2}}, "control": ["ANTI_SKID"]},
+  {"id": "cas_on", "en": "CAS PITCH, ROLL, YAW – ON", "he": "CAS PITCH, ‏ROLL, ‏YAW – ‏ON", "how": {"en": "a click on each switch, or the PITCH CAS, ROLL CAS and YAW CAS keys (Ctrl + Alt + P, R, Y); roll engages only with yaw on", "he": "לחיצה על כל מתג, או מקשי PITCH CAS, ‏ROLL CAS ו־YAW CAS ‏(Ctrl + Alt + P, R, Y); ROLL נכנס רק כש־YAW מופעל"}, "check": {"set": {"CAS_PITCH": 1, "CAS_ROLL": 1, "CAS_YAW": 1}}, "control": ["CAS_PITCH", "CAS_ROLL", "CAS_YAW"]},
+  {"id": "anti_skid", "en": "ANTI-SKID – NORM", "he": "ANTI-SKID – ‏NORM", "how": {"en": "a click on the switch, or the ANTI-SKID key (Ctrl + Alt + K)", "he": "לחיצה על המתג, או מקש ANTI-SKID ‏(Ctrl + Alt + K)"}, "check": {"set": {"ANTI_SKID": 2}}, "control": ["ANTI_SKID"]},
   {"id": "land_taxi_off", "en": "LDG/TAXI light – OFF", "he": "LDG/TAXI – ‏OFF", "check": {"set": {"LAND_TAXI": 0}}, "control": ["LAND_TAXI"]},
   {"id": "alt_gear_in", "en": "Emergency landing gear handle – IN", "he": "ידית כן הנסע לחירום – פנימה"},
-  {"id": "hook_up", "en": "HOOK – UP", "he": "HOOK – ‏UP", "check": {"set": {"HOOK": 0}}, "control": ["HOOK"]},
+  {"id": "hook_up", "en": "HOOK – UP", "he": "HOOK – ‏UP", "how": {"en": "a click on the handle, or the Arresting hook key (Ctrl + Alt + G)", "he": "לחיצה על הידית, או מקש וו העצירה (Ctrl + Alt + G)"}, "check": {"set": {"HOOK": 0}}, "control": ["HOOK"]},
   {"id": "gear_down", "en": "Landing gear handle – DOWN", "he": "ידית כן הנסע – ‏DOWN", "check": {"gear": "down"}, "control": ["gear_handle"]},
   {"id": "pitch_ratio", "en": "PITCH RATIO – AUTO", "he": "PITCH RATIO – ‏AUTO", "check": {"set": {"PITCH_RATIO": 1}}, "control": ["PITCH_RATIO"]},
   {"id": "master_arm_safe", "en": "MASTER ARM – SAFE", "he": "MASTER ARM – ‏SAFE", "check": {"set": {"MASTER_ARM": 0}}, "control": ["MASTER_ARM"]},
@@ -37,9 +37,9 @@
   {"id": "ins_align", "en": "INS – GC (align)", "he": "INS – ‏GC (יישור)", "how": {"en": "one click to STOR, one more to GC; in the sim STOR takes 90 s and GC 8 minutes", "he": "לחיצה אחת ל־STOR, ועוד אחת ל־GC; בסימולטור ‏STOR נמשך 90 שנ' ו־GC ‏8 דקות"}, "where": {"en": "SENSOR panel, left console", "he": "לוח SENSOR, הקונסולה השמאלית"}, "check": {"set": {"INS": [1, 2]}}, "control": ["INS"], "key": 123},
   {"id": "sensors", "en": "NAV FLIR, RADAR, RDR ALT, TF RADAR – ON", "he": "NAV FLIR, ‏RADAR, ‏RDR ALT, ‏TF RADAR – ‏ON", "where": {"en": "SENSOR panel, left console", "he": "לוח SENSOR, הקונסולה השמאלית"}, "check": {"set": {"NAV_FLIR": 1, "RADAR": 1, "RDR_ALT": 1, "TF_RADAR": 1}}, "control": ["NAV_FLIR", "RADAR", "RDR_ALT", "TF_RADAR"]},
   {"id": "flight_controls", "en": "Flight controls – check, stick and rudder through full travel", "he": "היגוי – בדיקה, סטיק והגה כיוון במלוא התנועה"},
-  {"id": "to_trim", "en": "T/O TRIM – push until the T/O trim light; release", "he": "T/O TRIM – ללחוץ עד נורית T/O; לשחרר", "check": {"test": {"TO_TRIM": 1}}, "control": ["TO_TRIM"]},
-  {"id": "oxygen", "en": "Oxygen – check", "he": "חמצן – בדיקה"},
-  {"id": "fuel", "en": "Fuel quantity – check; BINGO set", "he": "כמות הדלק – בדיקה; ‏BINGO – כיוון"},
+  {"id": "to_trim", "en": "T/O TRIM – push until the T/O trim light; release", "he": "T/O TRIM – ללחוץ עד נורית T/O; לשחרר", "how": {"en": "hold a click on the button until the roll trim reaches the take-off position", "he": "להחזיק לחיצה על הכפתור עד שקיזוז הגלגול מגיע למצב ההמראה"}, "check": {"test": {"TO_TRIM": 1}}, "control": ["TO_TRIM"]},
+  {"id": "oxygen", "en": "Oxygen – check", "he": "חמצן – בדיקה", "how": {"en": "the LOX gauge reads above 4 l; the OXY TEST button runs it to 0", "he": "מד ה־LOX מראה יותר מ־4 ליטר; כפתור OXY TEST מוריד אותו ל־0"}},
+  {"id": "fuel", "en": "Fuel quantity – check; BINGO set", "he": "כמות הדלק – בדיקה; ‏BINGO – כיוון", "how": {"en": "BINGO up and down 100 lb at a time: Ctrl + Alt + B, Ctrl + Alt + V; the quantity selector: Shift + U", "he": "BINGO למעלה ולמטה ב־100 ליברות: Ctrl + Alt + B, ‏Ctrl + Alt + V; בורר הכמות: Shift + U"}},
   {"id": "cautions", "en": "Cautions and warnings – none lit, MASTER CAUTION out", "he": "אזהרות – אין, ‏MASTER CAUTION כבויה", "how": {"en": "push MASTER CAUTION once a caution has been read", "he": "ללחוץ על MASTER CAUTION אחרי קריאת האזהרה"}, "check": {"lamp_off": "master_caution"}, "control": ["lamp_master_caution_0"]}
 ]},
 {"id": "before_taxi", "en": "BEFORE TAXIING", "he": "לפני הסעה", "starts": "hot", "items": [
@@ -68,7 +68,7 @@
 ]},
 {"id": "before_landing", "en": "DESCENT CHECK / BEFORE LANDING", "he": "בדיקת הנמכה / לפני נחיתה", "when": "approach", "items": [
   {"id": "altimeters", "en": "Altimeter – set and check; fuel – check", "he": "מד גובה – כיוון ובדיקה; דלק – בדיקה"},
-  {"id": "hook_up_ldg", "en": "HOOK – UP", "he": "HOOK – ‏UP", "check": {"set": {"HOOK": 0}}, "control": ["HOOK"]},
+  {"id": "hook_up_ldg", "en": "HOOK – UP", "he": "HOOK – ‏UP", "how": {"en": "a click on the handle, or the Arresting hook key (Ctrl + Alt + G)", "he": "לחיצה על הידית, או מקש וו העצירה (Ctrl + Alt + G)"}, "check": {"set": {"HOOK": 0}}, "control": ["HOOK"]},
   {"id": "landing_light_on", "en": "LDG/TAXI light – LDG", "he": "LDG/TAXI – ‏LDG", "check": {"set": {"LAND_TAXI": 2}}, "control": ["LAND_TAXI"]},
   {"id": "gear_down_ldg", "en": "Landing gear handle – DOWN, three green", "he": "ידית כן הנסע – ‏DOWN, שלוש ירוקות", "how": {"en": "below 250 kt on the downwind", "he": "מתחת ל־250 קשר ברגל הרוח"}, "check": {"gear": "down"}, "control": ["gear_handle"], "key": 20},
   {"id": "flaps_ldg", "en": "FLAP – DN", "he": "FLAP – ‏DN", "check": {"set": {"FLAP": 1}}, "control": ["FLAP"], "key": 19}

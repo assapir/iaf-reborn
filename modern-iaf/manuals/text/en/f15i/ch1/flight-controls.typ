@@ -38,11 +38,14 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
 - *Departure.* With the gear up, a 900 Hz beep from 30° a second of yaw rate, at its fastest at 60° a second#to[section I, "Departure warning"].
 
 #in-sim[
-  - *Control laws.* The sim flies the #jet.short with a fly-by-wire control system that commands g with the stick and limits the angle of attack (inferred for the #jet.short: its own CAS and mechanical schedules are #term("not modelled")): it holds the angle of attack below 25.2° and the load factor within the #jet.short's +8.1 and −2.0 g limits (@limits-g). How it flies is in @handling-general.
-  - *Trim.* #key("Roll trim left") and #key("Roll trim right") trim the roll; the pitch is trimmed by itself.
+  - *Control laws.* The sim flies the #jet.short with a control system that commands g with the stick and limits the angle of attack, standing for the CAS and the mechanical system together: it holds the angle of attack below 25.2° and the load factor within the #jet.short's +8.1 and −2.0 g limits (@limits-g). How it flies is in @handling-general.
+  - *CAS.* #row("CAS_PITCH"), #row("CAS_ROLL") and #row("CAS_YAW") (#key("PITCH CAS (OFF / ON)"), #key("ROLL CAS (OFF / ON)"), #key("YAW CAS (OFF / ON)")): pitch off #sym.arrow.r *a slower, less damped pitch response, the stick moving the stabilators without a g command*; roll off #sym.arrow.r *the ailerons by the stick alone*; yaw off #sym.arrow.r *no yaw damping*. Pitch or yaw off takes roll off too; ON again is the reset, roll only with yaw on.
+  - *Ratios.* #row("PITCH_RATIO") and ROLL RATIO at EMERG lock the ratios mid-range and take the interconnect off; it shows with the CAS off. The rudder limiter halves the pedals above Mach 1.5.
+  - *Trim.* #key("Roll trim left") and #key("Roll trim right") trim the roll; the pitch is trimmed by itself. #row("TO_TRIM") held brings the roll trim to the take-off position. A trim runaway drives the roll trim to its stop: hold the stick against it.
+  - *#term("BIT").* The CAS panel's BIT button, held on the ground with the holding brake on, runs the flight control BIT for 20 seconds.
   - *Flaps.* #key("Flaps up / down"). The flaps go 30° down in about 6 seconds; above 250 KCAS they blow up, and below 240 KCAS they come down again while the switch is at DN.
   - *Speed brake.* #key("Speedbrakes open (hold)") opens it, #key("Speedbrakes close") closes it. It opens to 60°, with the gear up or down. #term("Not modelled"): its closing past 25 units of angle of attack.
   - *Tone.* A tone sounds in the air as the jet nears the angle-of-attack limit (the sim's own rule).
   - *A hit.* #sym.arrow.r *Flaps damaged: the flap key does nothing. Speed brake damaged: it closes and stays closed. All flight controls lost: the surfaces stay where they were.*
-  - *#term("Not modelled").* The mechanical system, the pitch and roll ratios and their switches; the interconnect; the rudder limiter; the CAS axes and their switches; T/O TRIM; the autopilot; the spin recovery aid; the departure tone.
+  - *#term("Not modelled").* The autopilot; the spin recovery aid; the departure tone; the cautions' lights (a later slice).
 ]

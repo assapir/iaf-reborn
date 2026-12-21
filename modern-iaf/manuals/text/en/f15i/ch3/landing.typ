@@ -54,7 +54,7 @@ An ANTI-SKID caution, in flight or on the ground, may mean the loss of the anti-
 + Anti-skid switch: PULSER.
 + At taxi speed: anti-skid switch OFF.
 
-#in-sim[#term("Not modelled"): the anti-skid.]
+#in-sim[#row("ANTI_SKID") works (@gear); the ANTI-SKID caution and the pulser's coming on by itself are #term("not modelled").]
 
 === Landing gear unsafe <emergency-gear-unsafe>
 #state("part")
@@ -112,4 +112,4 @@ The chart's cases#to[section III, figure 3-4, page 3-36]:
 
 *Departure end.* If the jet may not stop on the runway left, lower the hook: stopping short only needs the hook up again, but rolling over a needed cable can cause serious damage. Engage as near the centre as you can, without brakes, with the throttles at idle and on all three wheels. An engagement up to a quarter of the cable's length off centre gives only a small yaw, easily held with the nose wheel steering#to[section III, "Departure end arrestment", pages 3-35 and 3-37].
 
-#in-sim[#term("Not modelled"): the hook's engagement and the arresting cables. #row("HOOK") moves only.]
+#in-sim[#row("HOOK") lowers and raises the hook. #term("Not modelled"): the arresting cables: the bases' cable positions are not in the sim's sources.]

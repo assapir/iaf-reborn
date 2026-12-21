@@ -32,6 +32,7 @@ The LOW ALT light, at the top of the instrument panel in both cockpits, comes on
 #in-sim[
   - *HUD.* The #term("HUD") draws the F-15E's flight symbols: the airspeed and the height in boxed windows, the angle of attack, the Mach number and the g, and the heading scale.
   - *Instruments.* The standby airspeed, altimeter, attitude, angle of attack and vertical velocity, the clock, the cabin altimeter, the fuel quantity and the three hydraulic gauges are driven. The MPDs, the MPCD, the UFC and the engine monitor display are lit and blank: their formats are not built.
+  - *Compass.* The compass control panel works the AHRS heading: SLAVED follows the magnetic heading, DG drifts with the earth's turn less the latitude set, COMP reads the detector; #key("Compass PUSH TO SYNC (held)") synchronises it. The AHRS heading shows on the HSI with the displays.
   - *A hit.* Damage to the instruments shows on the damage page only: the gauges go on reading (the sim's own rule).
   - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks; the standby attitude's caging and tumbling; the low altitude warning and the radar altimeter.
 ]

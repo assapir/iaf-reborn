@@ -39,6 +39,42 @@ const SCREENSHOT_TIMEOUT_MS := 20000
 ## position is the scene position − render_shift: to_local() / to_global() convert. The shaders that anchor a pattern
 ## to the ground read the global shader parameter `world_shift` (= origin_shift + render_shift).
 const REBASE_M := 4096.0
+## The F-15I's system switches by command 326's p1 (iaf-flight `sixdof::ecs::F15Systems`, docs/f15i.md §4.1): the
+## flight model's name, the cockpit note's words and its positions' words (none: no note, a push button).
+const F15_SWITCHES := [
+	["fuel_dump", "Fuel dump ", ["NORM", "DUMP"]],
+	["cft_emerg", "CFT emergency transfer ", ["NORM", "L", "R"]],
+	["bingo", "Bingo ", []],
+	["anti_skid", "Anti-skid ", ["OFF", "PULSER", "NORM"]],
+	["emer_brake", "Emergency brake ", ["reset", "pulled"]],
+	["hook", "Arresting hook ", ["UP", "DOWN"]],
+	["cas_pitch", "Pitch CAS ", ["OFF", "ON"]],
+	["cas_roll", "Roll CAS ", ["OFF", "ON"]],
+	["cas_yaw", "Yaw CAS ", ["OFF", "ON"]],
+	["oxy_100", "Oxygen ", ["NORMAL", "100 %"]],
+	["oxy_emerg", "Oxygen emergency lever ", ["EMERGENCY", "NORMAL", "TEST MASK"]],
+	["compass_sync", "", []],
+	["nws_high", "Nose-wheel steering: ", ["normal range", "manoeuvring range"]],
+	["fuel_cft", "CONF TANK ", ["STOP", "NORM"]],
+	["fuel_wing", "WING tanks ", ["STOP", "NORM"]],
+	["fuel_ctr", "CTR tank ", ["STOP", "NORM"]],
+	["ext_trans", "EXT TRANS ", ["WING/CTR", "CONF TANK"]],
+	["fuel_qty15", "Fuel quantity ", ["BIT", "FEED", "INT WING", "TANK 1", "EXT WING", "EXT CTR", "CONF TANK"]],
+	["pitch_ratio", "PITCH RATIO ", ["EMERG", "AUTO"]],
+	["roll_ratio", "ROLL RATIO ", ["AUTO", "EMERG"]],
+	["to_trim", "", []],
+	["cas_bit", "", []],
+	["oxy_supply", "Oxygen supply ", ["OFF", "ON"]],
+	["lox_test", "", []],
+	["air_source", "AIR SOURCE ", ["BOTH", "L ENG", "R ENG", "OFF"]],
+	["temp_mode", "Cockpit temperature ", ["AUTO", "MAN", "OFF"]],
+	["temp_knob", "", []],
+	["anti_fog", "Anti-fog ", ["COLD", "NORMAL", "HOT"]],
+	["anti_g_test", "", []],
+	["compass_slave", "Compass ", ["COMP", "DG", "SLAVED"]],
+	["compass_ns", "Compass hemisphere ", ["N", "S"]],
+	["compass_lat", "", []],
+]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
 ## origin (a 32-bit step of 8 mm) all the way to Iran.
@@ -3966,7 +4002,11 @@ func _command(cmd: Array) -> bool:
 				return true
 			if p1 >= 0 and p1 < 4 and flight != null:
 				var sw: String = ["parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel"][p1]  # FUEL_SWITCHES
-				if flight.set_switch(sw, to):
+				if not flight.set_switch(sw, to):
+					pass
+				elif p1 == 3 and flight.switch("fuel_qty15") >= 0:  # the F-15I's selector
+					_cockpit_note("Fuel quantity " + F15_SWITCHES[17][2][flight.switch("fuel_qty15")])
+				else:
 					var shown: Array = [
 						["off", "set"],
 						["OFF", "MASTER"],
@@ -3983,6 +4023,19 @@ func _command(cmd: Array) -> bool:
 				var tw: Array = TWIN_SWITCHES[p1]
 				if flight.set_switch(tw[0], int(cmd[2])):
 					_cockpit_note("%s %s" % [tw[1], tw[2][clampi(flight.switch(tw[0]), 0, tw[2].size() - 1)]])
+		326:
+			# Ours, Modern IAF: an F-15I system switch (keys.json records 306-318, Ctrl + Alt; the 3D cockpit's switches,
+			# cockpit3d_controls.gd): p1 its index in F15_SWITCHES, p2 its position (-1 the next one round); the bingo
+			# (p1 2) steps Settings.bingo_lbs by p2 × 100 lb.
+			if flight != null and p1 >= 0 and p1 < F15_SWITCHES.size() and flight.switch(F15_SWITCHES[p1][0]) >= 0:
+				var e: Array = F15_SWITCHES[p1]
+				var to := int(cmd[2])
+				if e[0] == "bingo":
+					Settings.bingo_lbs = clampi(Settings.bingo_lbs + 100 * to, 0, 12700)
+					to = int(Settings.bingo_lbs / 100.0)
+					_cockpit_note("Bingo %d lb" % Settings.bingo_lbs)
+				if flight.set_switch(e[0], to) and not e[2].is_empty() and e[0] != "bingo":
+					_cockpit_note(e[1] + e[2][clampi(flight.switch(e[0]), 0, e[2].size() - 1)])
 		271:
 			# Ours, Modern IAF's F-16s: the display knobs (keys Ctrl + H, Shift + 7 / 8 / 9 / 0, Shift + F10 / F12; the
 			# 3D cockpit's own CONT wheel and CON / GAIN rockers set them directly): p1 cockpit3d.gd DISPLAY_KNOBS'
@@ -3993,7 +4046,11 @@ func _command(cmd: Array) -> bool:
 		280:
 			# Ours, Modern IAF's jets: the SRM seeker head (keys.json records 224 Shift + M, 225 Ctrl + S; the F-16 SMS's
 			# OSB 2; modern-iaf/docs/weapons.md §8.1): p1 0 the uncage button, 1 SPOT / SCAN.
-			if weapons != null:
+			# The F-15I's button is the nose gear steering / weapons button: on the ground its steering's manoeuvring
+			# range (TO 1F-15E-1 p. 1-21).
+			if p1 == 0 and flight != null and flight.switch("nws_high") >= 0 and flight.state().on_ground:
+				_press([326, 12, -1])
+			elif weapons != null:
 				var said: String = weapons.seeker_key(p1)
 				if said != "" and p1 == 1:
 					_cockpit_note(said)  # SPOT / SCAN: the SMS's OSB 2

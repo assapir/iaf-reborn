@@ -3,6 +3,15 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's fuel, flight control, brake, ECS and compass systems (2026-12-21, the user, 21 Dec: "FINISH THE
+  F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.1, [flight-model.md](flight-model.md) §9.26):**
+  the F-15E's tanks with their transfer order, the fuel control panel (CONF TANK / WING / CTR, EXT TRANS, CFT emergency
+  transfer, DUMP), the quantity selector, BINGO and FUEL LOW; the CAS switches, PITCH / ROLL RATIO, T/O TRIM, the BIT,
+  the rudder limiter and a trim runaway; ANTI-SKID with PULSER, the emergency brake, the NWS button's 45° range, the
+  hook; AIR SOURCE and the cabin's pressure, the oxygen regulator, the LOX gauge and its test, hypoxia, the cockpit
+  temperature, the anti-g test; the compass control panel. Keys: Ctrl + Alt, records 306-318. Open: the lamps, voices
+  and gauges that show them (the next slice); the bases' arresting cables (where they lie is not sourced); icing (the
+  user's word).
 - **The F-15I Ra'am's two engines, electrical and hydraulic systems (2026-12-21, the user, 21 Dec: "FINISH THE F15I.
   there should be NO GAPS"; [flight-model.md](flight-model.md) §9.25, [../../docs/f15i.md](../../docs/f15i.md)
   §4.1):** each engine has its own start, spool, fuel flow and damage; with both alike the thrust and fuel flow are the

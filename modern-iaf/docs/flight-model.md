@@ -1938,3 +1938,26 @@ detrimental permanent deformation", https://www.ecfr.gov/current/title-14/sectio
     System*, NASA/TP-2004-212046, March 2004, p. 11–12, figure 10 "Time to roll to 90° bank angle as a function of
     velocity" (its reference 7: MIL-STD-1797, *Flying Qualities of Piloted Vehicles*, 1987):
     https://ntrs.nasa.gov/citations/20040040334
+
+### 9.26 The F-15I's fuel, flight control, brake and ECS systems (2026-12-21)
+
+A jet with the F-15E's tank set (`Jet::tank_set`, `TankSet::F15e`: the Ra'am) carries the F-15E's own systems
+(`sixdof/ecs.rs` `F15Systems`), described with their sources in [docs/f15i.md](../../docs/f15i.md) §4.1 "The systems
+behind the consoles":
+
+- `fuel.rs`: the tanks gain a conformal level (`CFT`, empty on the F-16s, whose conformal tanks stay in their wing
+  level); `Tanks::f15e` shares the jet's fuel out by TO 1F-15E-1 figure 1-6, `feed_f15` feeds each engine from its feed
+  tank and transfers tank 1, the wings, the external tanks and the CFTs in the TO's order, `refuel_f15` fills at NORM
+  only. The F-16s' tanks and feed are unchanged. The Ra'am's c.g. stays at its reference (the CFTs' transfer "is
+  sequenced to automatically maintain the aircraft center of gravity", TO p. 1-11).
+- `fcs.rs`: `Pilot::cas` (`Cas`) changes the control laws only on the Ra'am: an axis' CAS off, the ratios at EMERG,
+  the mechanical ARI and the rudder travel limiter above Mach 1.5. `CasPanel` holds the switches, T/O TRIM and the BIT.
+- `gear.rs`: `F15Brakes` scales the brakes for the anti-skid, PULSER, OFF and the emergency handle, and sets the
+  steering's 15° or 45° range; the hook moves.
+- `ecs.rs`: the cabin's pressure, the LOX and hypoxia, the cockpit temperature, the anti-g suit; `instruments.rs`
+  `Ahrs`: the AHRS heading.
+- `failures.rs`: `trim_runaway` runs the roll trim to its stop on any 6-DoF jet.
+
+They run on the twin's buses and hydraulics (`twin.rs`, §9.25): the transfer pumps on the main buses, the CFT
+emergency transfer on the emergency generator; the ratios on PC1 or PC2 and the hook on the utility system, each above
+a pump's low pressure, 1,000 psi (the supplies inferred).

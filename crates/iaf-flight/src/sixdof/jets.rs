@@ -81,6 +81,8 @@ pub struct Jet {
     pub nws_deg: f64,
     /// Internal fuel at the reference weight, lb.
     pub fuel_lb: f64,
+    /// The jet's tanks and their feed rules ([`super::fuel::TankSet`]).
+    pub tank_set: super::fuel::TankSet,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
     /// at its reference weight meets its published figures (modern-iaf/docs/flight-model.md §9.15).
@@ -268,6 +270,7 @@ pub fn mig29a() -> Jet {
         gear: gear(4.25 / FT, 2.65 / FT, 1.61, weight_lb),
         nws_deg: 32.0,
         fuel_lb,
+        tank_set: super::fuel::TankSet::F16,
         // Fit: Mach 1.225 (1,500 km/h) at sea level, 2.3 at 40,000 ft (`fit_wave_drag`, 2026-11-22).
         wave_drag: (0.0434, -0.427),
         drag: None,
@@ -330,6 +333,7 @@ pub fn yak130() -> Jet {
         gear: gear(4.25 / FT, 2.65 / FT, 1.61, weight_lb),
         nws_deg: 32.0,
         fuel_lb,
+        tank_set: super::fuel::TankSet::F16,
         // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
         wave_drag: (YAK130_WAVE_DRAG, 0.0),
         drag: None,
@@ -399,6 +403,7 @@ pub fn g550() -> Jet {
         gear: gear(45.0, 14.0, 2.4, weight_lb),
         nws_deg: 32.0,
         fuel_lb: G550_FUEL_LB,
+        tank_set: super::fuel::TankSet::F16,
         wave_drag: (0.05, 0.0),
         drag: None,
         stores_mach: None,
@@ -430,6 +435,7 @@ pub fn tp1538() -> Jet {
         gear: gear(13.2, 7.75, 1.75, 20_500.0),
         nws_deg: 32.0,
         fuel_lb: 5_800.0,
+        tank_set: super::fuel::TankSet::F16,
         // The Barak's fit (inferred: the same airframe).
         wave_drag: (0.0509, 0.195),
         drag: None,
@@ -548,6 +554,7 @@ pub fn all() -> [Jet; 4] {
             gear: gear(13.2, 7.75, 1.75, 24_900.0),
             nws_deg: 32.0,
             fuel_lb: 5_800.0,
+            tank_set: super::fuel::TankSet::F16,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
             drag: None,
@@ -578,6 +585,7 @@ pub fn all() -> [Jet; 4] {
             gear: gear(13.2, 7.75, 1.75, 29_350.0),
             nws_deg: 32.0,
             fuel_lb: 8_850.0,
+            tank_set: super::fuel::TankSet::F16,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
             drag: None,
@@ -610,6 +618,7 @@ pub fn all() -> [Jet; 4] {
             gear: gear(19.75, 14.24, 2.0, 47_550.0),
             nws_deg: 32.0,
             fuel_lb: 18_250.0,
+            tank_set: super::fuel::TankSet::F16,
             // Fit: Mach 1.6 at 40,000 ft (Lockheed Martin), with the Barak's k; the 700 kt at sea level is the F-35A's
             // placard (inferred), not fitted: Mach 1.14 there.
             wave_drag: (0.0682, 0.195),
@@ -654,6 +663,7 @@ pub fn all() -> [Jet; 4] {
             gear: gear(17.78, 9.0, 2.1, 59_665.0),
             nws_deg: 45.0,
             fuel_lb: 22_665.0,
+            tank_set: super::fuel::TankSet::F15e,
             // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
             wave_drag: (0.0, 0.0),
             drag: Some(&RAAM_DRAG),

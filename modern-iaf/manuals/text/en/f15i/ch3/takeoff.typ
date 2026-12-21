@@ -13,7 +13,7 @@
 #in-sim[
   - The throttles to idle and the wheel brakes stop the jet; the speed brake opens on the ground: the brakes fade past 48 million ft-lb a brake, the energy of a stop from about 161 kt at about 83,500 lb.
   - #row("HOOK") and #row("ANTI_SKID") move only: no cable and no anti-skid.
-  - #term("Not modelled"): the arresting gear, the anti-skid's pulser.
+  - #term("Not modelled"): the arresting gear.
 ]
 
 === External stores jettison <emergency-jettison>
@@ -73,7 +73,7 @@ To go on: climb to a safe height and follow the engine fire procedure (@emergenc
 
 With the #term("CAS") on, a pitch ratio failure is unlikely to make the jet hard to control, and the take-off can go on; the PITCH RATIO caution may be its only sign. With the CAS off, the stick forces can be much higher than normal and the nose wheel lifts late: abort if conditions permit. A take-off continued with the CAS off is flown gently, because the aileron-rudder interconnect (#term("ARI")) does not work#to[section III, "Pitch ratio failure", page 3-9].
 
-#in-sim[#term("Not modelled"): the pitch ratio and the CAS (@flight-controls).]
+#in-sim[The pitch ratio and the CAS work as in @flight-controls; a failure of the pitch ratio itself is #term("not modelled").]
 
 === Tyre failure on take-off <emergency-tyre-takeoff>
 #state("none")

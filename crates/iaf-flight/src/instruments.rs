@@ -427,6 +427,98 @@ pub fn g_memory(held: f32, g: f32, on_ground: bool) -> f32 {
     if on_ground { g } else { held.max(g) }
 }
 
+/// The earth's rate, deg/h: a free directional gyro drifts apparently by this × sin(latitude).
+const EARTH_DEG_H: f64 = 15.041;
+/// The AHRS's slaving rate to the magnetic azimuth detector, and its own gyro's drift beyond the earth's, deg/min
+/// (inferred: the TO gives neither).
+const SLAVE_DEG_MIN: f64 = 2.0;
+const GYRO_DEG_H: f64 = 1.0;
+
+/// The F-15E's attitude heading reference set and its compass control panel (TO 1F-15E-1 pp. 1-127 to 1-129): the
+/// mode selector COMP / DG / SLAVED, PUSH TO SYNC, the hemisphere switch and the latitude knob. Its heading goes to
+/// the HSI with AHRS selected (a later slice draws it).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ahrs {
+    /// The mode: 0 COMP, 1 DG, 2 SLAVED.
+    pub mode: u8,
+    /// The hemisphere switch at S, the latitude knob's setting, deg (0…90).
+    pub south: bool,
+    pub lat_set: f64,
+    /// PUSH TO SYNC held.
+    pub sync: bool,
+    /// The directional gyro's heading, deg.
+    pub gyro: f64,
+    started: bool,
+}
+
+impl Default for Ahrs {
+    fn default() -> Ahrs {
+        Ahrs { mode: 2, south: false, lat_set: 45.0, sync: false, gyro: 0.0, started: false }
+    }
+}
+
+/// `a − b` in −180…180, deg.
+fn wrap180(d: f64) -> f64 {
+    (d + 180.0).rem_euclid(360.0) - 180.0
+}
+
+impl Ahrs {
+    /// A switch set: "compass_slave" 0 COMP, 1 DG, 2 SLAVED; "compass_ns" 0 N, 1 S; "compass_lat" 0…90, deg;
+    /// "compass_sync" 1 held. False for another name.
+    pub fn set(&mut self, name: &str, pos: i8) -> bool {
+        let next = |now: i8, n: i8| crate::sixdof::fuel::next_pos(now, pos, n);
+        match name {
+            "compass_slave" => self.mode = next(self.mode as i8, 3) as u8,
+            "compass_ns" => self.south = next(i8::from(self.south), 2) == 1,
+            "compass_lat" => self.lat_set = pos.clamp(0, 90) as f64,
+            "compass_sync" => self.sync = next(i8::from(self.sync), 2) == 1,
+            _ => return false,
+        }
+        true
+    }
+
+    /// A switch's position ([`Ahrs::set`]'s values); None for another name.
+    pub fn get(&self, name: &str) -> Option<i8> {
+        Some(match name {
+            "compass_slave" => self.mode as i8,
+            "compass_ns" => i8::from(self.south),
+            "compass_lat" => self.lat_set.round() as i8,
+            "compass_sync" => i8::from(self.sync),
+            _ => return None,
+        })
+    }
+
+    /// A step of `dt` s with the magnetic heading `mag` (deg) at latitude `lat` (deg, north positive): the gyro drifts
+    /// by the earth's rate less the compensation the hemisphere switch and the latitude knob set, plus its own; SLAVED
+    /// pulls it to the magnetic heading, PUSH TO SYNC at once (SLAVED: the fast synchronisation; DG: the heading set
+    /// in, inferred for the knob's slew).
+    pub fn step(&mut self, dt: f64, mag: f64, lat: f64) {
+        if !self.started {
+            (self.gyro, self.started) = (mag, true);
+        }
+        let set = if self.south { -self.lat_set } else { self.lat_set };
+        let drift = EARTH_DEG_H * (lat.to_radians().sin() - set.to_radians().sin()) + GYRO_DEG_H;
+        self.gyro = (self.gyro + drift * dt / 3_600.0).rem_euclid(360.0);
+        let err = wrap180(mag - self.gyro);
+        if self.sync && self.mode != 0 {
+            self.gyro = mag.rem_euclid(360.0);
+        } else if self.mode == 2 {
+            self.gyro =
+                (self.gyro + err.clamp(-SLAVE_DEG_MIN * dt / 60.0, SLAVE_DEG_MIN * dt / 60.0)).rem_euclid(360.0);
+        }
+    }
+
+    /// The AHRS's heading, deg: the magnetic azimuth detector's in COMP, the gyro's otherwise.
+    pub fn heading(&self, mag: f64) -> f64 {
+        if self.mode == 0 { mag.rem_euclid(360.0) } else { self.gyro }
+    }
+
+    /// The sync indicator meter: the gyro less the magnetic heading in SLAVED, deg (−180…180), 0 otherwise.
+    pub fn sync_error(&self, mag: f64) -> f64 {
+        if self.mode == 2 { wrap180(self.gyro - mag) } else { 0.0 }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -626,5 +718,29 @@ mod tests {
         assert_eq!(hydraulic_systems(0.9, false), [1.0, 1.0]);
         assert_eq!(hydraulic_systems(0.9, true), [0.0, 1.0]);
         assert_eq!(hydraulic_systems(0.0, false), [0.0, 0.0]);
+    }
+
+    #[test]
+    fn the_ahrs_drifts_in_dg_and_slaves() {
+        let mut a = Ahrs { mode: 1, lat_set: 0.0, ..Ahrs::default() };
+        // DG at 31.5° N with the knob at 0: the earth's rate drifts it about 7.9 + 1 deg/h.
+        for _ in 0..3_600 {
+            a.step(1.0, 90.0, 31.5);
+        }
+        assert!((a.heading(90.0) - 90.0 - 15.041 * 31.5_f64.to_radians().sin() - 1.0).abs() < 0.01, "{}", a.gyro);
+        // Set the latitude: only the gyro's own 1 deg/h; PUSH TO SYNC sets it back.
+        a.set("compass_sync", 1);
+        a.step(0.1, 90.0, 31.5);
+        assert_eq!(a.gyro, 90.0);
+        a.set("compass_sync", 0);
+        a.set("compass_lat", 32);
+        assert_eq!(a.get("compass_lat"), Some(32));
+        // SLAVED pulls a 10° error out at 2 deg/min; COMP shows the detector.
+        a.set("compass_slave", 2);
+        a.gyro = 100.0;
+        a.step(60.0, 90.0, 32.0);
+        assert!((a.sync_error(90.0) - 8.0).abs() < 0.05, "{}", a.sync_error(90.0));
+        a.set("compass_slave", 0);
+        assert_eq!(a.heading(91.0), 91.0);
     }
 }

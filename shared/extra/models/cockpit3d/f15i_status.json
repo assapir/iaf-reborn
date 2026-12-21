@@ -134,8 +134,8 @@
 "note": "The flaps up or down (the flaps key's)."
 },
 "ANTI_SKID": {
-"status": "moves",
-"note": "The sim's brakes have no anti-skid to switch."
+"status": "works",
+"note": "NORM the anti-skid; PULSER brakes at 0.7; OFF locks the wheels under a hard pedal. Out of NORM the mechanical ARI is off with the gear handle down."
 },
 "MASTER_ARM": {
 "status": "works"
@@ -177,60 +177,60 @@
 "note": "Out of OFF the position lights and the strobe come on with the generators; DIM and BRT are the same."
 },
 "HOOK": {
-"status": "moves",
-"note": "The sim has no arresting hook."
+"status": "partly",
+"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). No runway cable: where the bases' cables lie is not sourced."
 },
 "PITCH_RATIO": {
-"status": "moves",
-"note": "The sim's flight controls have no pitch ratio to switch."
+"status": "works",
+"note": "AUTO follows the schedule; EMERG locks the pitch ratio mid-range and takes the mechanical ARI off; it matters with the pitch CAS off."
 },
 "CAS_PITCH": {
-"status": "moves",
-"note": "The sim's flight controls have no CAS to switch off."
+"status": "works",
+"note": "OFF flies on the hydromechanical system (half the loop's gain and damping, no g command) and takes roll CAS off; ON engages it."
 },
 "CAS_ROLL": {
-"status": "moves",
-"note": "The sim's flight controls have no CAS to switch off."
+"status": "works",
+"note": "OFF moves the ailerons by the stick through the roll ratio, no rate feedback; ON engages it only with yaw CAS engaged."
 },
 "CAS_YAW": {
-"status": "moves",
-"note": "The sim's flight controls have no CAS to switch off."
+"status": "works",
+"note": "OFF drops the yaw damper and takes roll CAS off; ON engages it."
 },
 "TO_TRIM": {
-"status": "moves",
-"note": "The sim has no take-off trim setting."
+"status": "works",
+"note": "Held: the roll trim runs to the take-off position (the T/O TRIM light in the systems' data). The sim has no pitch trim."
 },
 "FUEL_CFT": {
-"status": "moves",
-"note": "The sim's fuel has no transfer switches."
+"status": "works",
+"note": "NORM transfers and fills the CFTs, STOP holds them (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
 },
 "FUEL_EXT_WING": {
-"status": "moves",
-"note": "The sim's fuel has no transfer switches."
+"status": "works",
+"note": "NORM transfers and fills the external wing tanks, STOP holds them (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
 },
 "FUEL_EXT_CTR": {
-"status": "moves",
-"note": "The sim's fuel has no transfer switches."
+"status": "works",
+"note": "NORM transfers and fills the centreline tank, STOP holds it (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
 },
 "SLIPWAY": {
 "status": "partly",
 "note": "CLOSE and OPEN: the refuelling door (the Air refuelling door key's). ORIDE is left out; the READY light and the receptacle's lights are not drawn."
 },
 "OXY_SUPPLY": {
-"status": "moves",
-"note": "The sim has no oxygen system for this jet."
+"status": "works",
+"note": "ON lets the LOX reach the mask; OFF above a 10,000 ft cabin brings hypoxia."
 },
 "ANTI_ICE_WSHLD": {
 "status": "moves",
-"note": "The sim has no icing."
+"note": "The sim has no icing (an icing model waits on the user's word)."
 },
 "ANTI_ICE_PITOT": {
 "status": "moves",
-"note": "The sim has no icing."
+"note": "The sim has no icing (an icing model waits on the user's word)."
 },
 "ANTI_ICE_ENG": {
 "status": "moves",
-"note": "The sim has no icing."
+"note": "The sim has no icing (an icing model waits on the user's word)."
 },
 "LT_CONSOLE": {
 "status": "works",
@@ -245,8 +245,8 @@
 "note": "At night it dims the floodlights: OFF dark, the middle as modelled, full brighter."
 },
 "EMER_BRAKE": {
-"status": "moves",
-"note": "The sim has one brake system."
+"status": "works",
+"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest."
 },
 "PEDAL_ADJ": {
 "status": "moves"
@@ -296,8 +296,8 @@
 "status": "works"
 },
 "FUEL_QTY": {
-"status": "works",
-"note": "The internal fuel."
+"status": "partly",
+"note": "The pointer shows the internal fuel. The selector (Shift + U), its counters, BIT and the bingo index are in the systems' data for the gauge's later slice."
 },
 "HYD_UTL": {
 "status": "works",
@@ -324,12 +324,12 @@
 "note": "The F-15E's UFC rows on the LCD (docs/f15i.md §4.5): the radios, the navigation and the update submenus; the F-15I's own LCD pages are not public, the F-15E's stand in."
 },
 "CAS_BIT": {
-"status": "moves",
-"note": "The sim's flight controls have no AFCS built-in test."
+"status": "works",
+"note": "Held on the ground with the holding brake on: the AFCS BIT runs 20 s, passed with every axis engaged (shown with the displays' slice)."
 },
 "ROLL_RATIO": {
-"status": "moves",
-"note": "The sim's flight controls have no roll ratio to switch."
+"status": "works",
+"note": "AUTO follows the schedule; EMERG locks the roll ratio mid-range and takes the mechanical ARI off; it matters with the roll CAS off."
 },
 "RAMP_L": {
 "status": "moves",
@@ -340,16 +340,16 @@
 "note": "The sim's engine has no inlet ramps."
 },
 "FUEL_DUMP": {
-"status": "moves",
-"note": "The sim's fuel has no dump."
+"status": "works",
+"note": "DUMP dumps the wing tanks and tank 1, 910 lb/min, until the BINGO caution drops it to NORM."
 },
 "CFT_EMERG_TRANS": {
-"status": "moves",
-"note": "The sim's fuel has no transfer switches."
+"status": "works",
+"note": "L or R: on the emergency generator that CFT's pump runs."
 },
 "EXT_TRANS": {
-"status": "moves",
-"note": "The sim's fuel has no transfer switches."
+"status": "works",
+"note": "WING/CTR or CONF TANK: which external tanks transfer first."
 },
 "RUD_TRIM": {
 "status": "moves",
@@ -420,12 +420,12 @@
 "note": "The sim's IFF transponder has no settings."
 },
 "OXY_EMERG": {
-"status": "moves",
-"note": "The sim has no oxygen system for this jet."
+"status": "works",
+"note": "EMERGENCY and TEST MASK: oxygen under pressure, the LOX drawn faster; NORMAL."
 },
 "OXY_100": {
-"status": "moves",
-"note": "The sim has no oxygen system for this jet."
+"status": "works",
+"note": "100 % or NORMAL: the LOX drawn faster at 100 %."
 },
 "EXT_PWR": {
 "status": "works",
@@ -484,8 +484,8 @@
 "note": "AUTO (centre), ON (up), the third position down (TO p. 1-20; which end is which is inferred): ON lights the displays on external power alone, before the engines run."
 },
 "ANTI_G_TEST": {
-"status": "moves",
-"note": "The sim has no anti-g suit."
+"status": "works",
+"note": "Held: the anti-g suit inflates."
 },
 "VMAX": {
 "status": "moves",
@@ -528,20 +528,20 @@
 "note": "The sim has no video recorder."
 },
 "COMPASS_SYNC": {
-"status": "moves",
-"note": "The sim has no AHRS compass system."
+"status": "works",
+"note": "Held: SLAVED synchronises at once; DG takes the magnetic heading."
 },
 "COMPASS_SLAVE": {
-"status": "moves",
-"note": "The sim has no AHRS compass system."
+"status": "works",
+"note": "COMP, DG or SLAVED: the AHRS heading's mode (shown on the HSI with the displays' slice)."
 },
 "COMPASS_NS": {
-"status": "moves",
-"note": "The sim has no AHRS compass system."
+"status": "works",
+"note": "N or S: the sign of the latitude correction."
 },
 "COMPASS_LAT": {
-"status": "moves",
-"note": "The sim has no AHRS compass system."
+"status": "works",
+"note": "The latitude the DG's earth-rate correction takes, 0 to 90°."
 },
 "AERP_1": {
 "status": "moves",
@@ -564,28 +564,28 @@
 "note": "The sim has no intercom."
 },
 "LOX_TEST": {
-"status": "moves",
-"note": "The sim has no oxygen system for this jet."
+"status": "works",
+"note": "Held: the LOX gauge runs to 0 (OXY LOW) and back on release."
 },
 "ANTI_FOG": {
-"status": "moves",
-"note": "The sim's windshield does not fog."
+"status": "partly",
+"note": "COLD, NORMAL or HOT is held for the windshield's fog, which a later slice draws."
 },
 "TEMP_MODE": {
-"status": "moves",
-"note": "The sim has no cockpit temperature."
+"status": "works",
+"note": "AUTO holds the knob's cockpit temperature; MAN lets the outside air pull on it; OFF lets it drift to the outside's."
 },
 "ECS_FLOW": {
 "status": "moves",
 "note": "The sim has no cockpit air flow."
 },
 "TEMP_KNOB": {
-"status": "moves",
-"note": "The sim has no cockpit temperature."
+"status": "works",
+"note": "The cockpit temperature, 15 to 30 °C."
 },
 "AIR_SOURCE": {
-"status": "moves",
-"note": "The sim has no bleed air."
+"status": "works",
+"note": "BOTH, L ENG, R ENG or OFF: with its engine running the cabin keeps its pressure schedule; OFF lets the cabin climb to the jet's altitude."
 },
 "NUC_CONSENT_GUARD": {
 "status": "moves",

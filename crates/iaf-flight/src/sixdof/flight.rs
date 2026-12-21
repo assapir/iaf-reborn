@@ -5,10 +5,11 @@
 use super::aero::{Flow, Surfaces, add_drag, coefficients, lef_schedule};
 use super::autopilot::{F16Autopilot, Panel as ApPanel, Sensed};
 use super::body::{Body, MAX_FRAME, MAX_STEP, Quat};
+use super::ecs::{EcsInputs, F15Systems};
 use super::engine::Engine;
 use super::failures::{Failure, Failures, Inputs as FailureInputs};
 use super::fcs::{Fcs, Pilot, Sensors};
-use super::fuel::Tanks;
+use super::fuel::{F15Feed, TankSet, Tanks};
 use super::gear::Anchors;
 use super::jets::{self, Jet, Split};
 use super::limits::{self, Brakes, Stress};
@@ -217,6 +218,8 @@ pub struct SixDof {
     gear_overspeed: bool,
     /// The brakes' heat.
     brakes: Brakes,
+    /// The F-15E's own systems (a jet with its tank set, [`TankSet::F15e`]).
+    f15: Option<F15Systems>,
 }
 
 /// One engine of a twin as the cockpit reads it ([`SixDof::engines`]).
@@ -301,7 +304,11 @@ impl SixDof {
             surfaces: Surfaces::default(),
             t: 0.0,
             controls: Controls { throttle: 0.0, ..Controls::default() },
-            tanks: Tanks::new(jet.fuel_lb),
+            tanks: match jet.tank_set {
+                TankSet::F16 => Tanks::new(jet.fuel_lb),
+                TankSet::F15e => Tanks::f15e(jet.fuel_lb),
+            },
+            f15: (jet.tank_set == TankSet::F15e).then(F15Systems::default),
             stores_kg: 0.0,
             stores_cd: 0.0,
             stores_moment: 0.0,
@@ -780,6 +787,10 @@ impl SixDof {
     /// Ours (Modern IAF's air refuelling): `kg` more fuel, the tanks filled from the engine out up to their capacity
     /// (the capacity kept, unlike [`Self::set_fuel`]).
     pub fn add_fuel(&mut self, kg: f32) {
+        if let Some(r) = &self.f15 {
+            self.tanks.refuel_f15(kg.max(0.0) as f64 / LB, &r.fuel);
+            return;
+        }
         self.tanks.fill(self.tanks.total() + kg.max(0.0) as f64 / LB);
     }
 
@@ -819,7 +830,81 @@ impl SixDof {
     /// The roll trim moved by a rocker −1..1 held `dt` s, as the original's (`aircraft::step_roll_trim`). Every 6-DoF
     /// jet flies TP-1538's F-16 control law, so the F-16's authority (type 100: ±66.8 of 308 deg/s, fig. 64) for all.
     pub fn trim_roll(&mut self, rocker: f32, dt: f32) {
+        if self.failures.on(Failure::TrimRunaway) {
+            return;
+        }
         self.roll_trim = crate::aircraft::step_roll_trim(self.roll_trim as f32, rocker, dt, 100) as f64;
+    }
+
+    /// The F-15E's hydraulic pressure for the flight controls (PC1 or PC2) and the utility system, each above a pump's
+    /// low pressure ([`super::twin::PUMP_LOW_PSI`]; the ratios' and the hook's supply inferred); a jet without the
+    /// twin's systems, the failures' systems A and B.
+    fn f15_hyd(&self) -> (bool, bool) {
+        if self.twin_split() {
+            let h = &self.twin_sys.hyd;
+            let low = super::twin::PUMP_LOW_PSI;
+            (h.pc1.max(h.pc2) >= low, h.utl >= low)
+        } else {
+            let h = self.failures.hyd_ok();
+            (h[0], h[1])
+        }
+    }
+
+    /// The F-15E's systems over a frame of `dt` s: the hook and the steering range, the T/O TRIM and the BIT, the ECS
+    /// and the oxygen, the AHRS.
+    fn f15_step(&mut self, dt: f64) {
+        let (_, utl) = self.f15_hyd();
+        let Some(r) = self.f15.as_mut() else { return };
+        // The hook retracts on utility pressure.
+        r.brakes.step(dt, self.on_ground, utl);
+        let rate = crate::aircraft::ROLL_TRIM_RATE as f64;
+        r.cas.step(dt, self.on_ground, self.parking_brake, &mut self.roll_trim, rate);
+        let b = &self.body;
+        let (_, _, sound) = atmosphere(-b.pos.z);
+        let running = self.engine_on && self.start_seq.phase == Phase::Running;
+        let i = EcsInputs {
+            alt_ft: -b.pos.z / super::FT,
+            engines: [running; 2],
+            oat_c: sound * sound / (1.4 * 287.05) - 273.15,
+            g: -self.accel_g.z,
+        };
+        r.ecs.step(dt, &i);
+        // The magnetic heading: the true one (the game's world has no magnetic variation).
+        r.ahrs.step(dt, b.att.euler().2.to_degrees(), r.lat_deg);
+    }
+
+    /// The true heading, deg.
+    pub fn heading_deg(&self) -> f64 {
+        self.body.att.euler().2.to_degrees()
+    }
+
+    /// The F-15E's systems, None on another jet.
+    pub fn f15(&self) -> Option<&F15Systems> {
+        self.f15.as_ref()
+    }
+
+    /// The F-15E's fuel quantity indicator at its selector ([`Tanks::gauge_f15`]): [pointer, TOTAL, LEFT, RIGHT], lb.
+    pub fn fuel_gauge15(&self) -> Option<[f64; 4]> {
+        self.f15.map(|r| self.tanks.gauge_f15(r.fuel.qty_sel))
+    }
+
+    /// The F-15E's fuel cautions: [BINGO, TRANSFER PUMP].
+    pub fn fuel_cautions15(&self) -> [bool; 2] {
+        self.f15.map_or([false; 2], |r| [self.tanks.f15_bingo(&r.fuel), r.fuel.pump_failed])
+    }
+
+    /// The pitch ratio indicator (0…1, [`super::fcs::pitch_ratio`]), the PITCH RATIO and ROLL RATIO cautions, the
+    /// rudder travel limiter engaged, the T/O TRIM light; None on another jet.
+    pub fn ratios15(&self) -> Option<(f64, bool, bool, bool, bool)> {
+        let r = self.f15?;
+        let cas = r.cas.cas(self.f15_hyd().0, false);
+        let b = &self.body;
+        let (rho, _, sound) = atmosphere(-b.pos.z);
+        let v = b.vel.length();
+        let qbar_psf = 0.5 * rho * v * v * 0.020885;
+        let ratio = if cas.pitch_emerg { super::fcs::RATIO_EMERG } else { super::fcs::pitch_ratio(qbar_psf) };
+        let limited = v / sound >= super::fcs::RUDDER_LIMIT_MACH;
+        Some((ratio, cas.pitch_emerg, cas.roll_emerg, limited, r.cas.to_trim_light(self.roll_trim)))
     }
 
     /// The pilot's systems damage (docs/damage.md §5.2), read as the original reads it (`Aircraft::set_damage`): the
@@ -857,6 +942,9 @@ impl SixDof {
 
     /// The [AFT, FWD] FUEL LOW caution lights ([`Tanks::low`]).
     pub fn fuel_low(&self) -> [bool; 2] {
+        if self.f15.is_some() {
+            return self.tanks.f15_low();
+        }
         self.tanks.low(self.fuel_qty_sel)
     }
 
@@ -871,6 +959,11 @@ impl SixDof {
     /// round to the first; out of range: clamped. False for another name. Fuel cut off flames the engine out at the
     /// next step ([`SixDof::step`]).
     pub fn set_switch(&mut self, name: &str, pos: i8) -> bool {
+        if let Some(r) = self.f15.as_mut()
+            && r.set(name, pos, self.on_ground)
+        {
+            return true;
+        }
         let n = match name {
             "eng_feed" => ENG_FEED.len(),
             "fuel_qty_sel" => FUEL_QTY_SEL.len(),
@@ -895,6 +988,9 @@ impl SixDof {
 
     /// A fuel or brake switch's position ([`SixDof::set_switch`]'s values), -1 for another name.
     pub fn switch(&self, name: &str) -> i8 {
+        if let Some(v) = self.f15.as_ref().and_then(|r| r.get(name)) {
+            return v;
+        }
         match name {
             "parking_brake" => i8::from(self.parking_brake),
             "master_fuel" => i8::from(self.master_fuel),
@@ -1009,6 +1105,11 @@ impl SixDof {
             if self.left_seq.step(&self.jet.start, dt) {
                 self.engine2_on = true;
             }
+        }
+        self.f15_step(dt);
+        // A trim runaway: the roll trim runs to its stop at the trim's rate.
+        if self.failures.on(Failure::TrimRunaway) {
+            self.roll_trim = crate::aircraft::step_roll_trim(self.roll_trim as f32, 1.0, dt as f32, 100) as f64;
         }
         let sensed = self.ap_sensed();
         self.ap_cmd = self.autopilot.step(&sensed, &self.ap_panel, dt);
@@ -1155,6 +1256,11 @@ impl SixDof {
             roll_trim: if self.ap_flying { 0.0 } else { self.roll_trim * stick_k },
             mpo: self.mpo,
             cat3: self.cat3,
+            // The F-15E's CAS and ratios: the ratios on the PC systems' pressure ([`SixDof::f15_hyd`]), the mechanical
+            // ARI off with the anti-skid out of NORM and the gear handle down.
+            cas: self
+                .f15
+                .map_or_else(Default::default, |r| r.cas.cas(self.f15_hyd().0, c.gear_down && r.brakes.anti_skid != 2)),
             ap_g: self.ap_cmd.0,
             ap_p: self.ap_cmd.1,
             g_command: self.ap_flying.then_some(if stick_y >= 0.0 {
@@ -1306,7 +1412,27 @@ impl SixDof {
         self.fuel_flow = ff as f32;
         if !self.unlimited_fuel {
             self.tanks.ext_hold = self.ap_panel.air_refuel;
-            self.tanks.feed(ff * dt / LB, dt / 3600.0, self.eng_feed, self.fuel_qty_sel == 1);
+            // The F-15E's: the main buses' power, else the emergency generator's (TO p. 1-18); a jet without the
+            // twin's buses, the failures' generators.
+            let (main_power, emer_power) = if self.twin_split() {
+                let p = &self.twin_sys.power;
+                (p.main, p.emer_gen && !p.main)
+            } else {
+                let (power, gens) = (self.power() >= 1, self.failures.gens_ok() != [false, false]);
+                (power && gens, power && !gens)
+            };
+            if let Some(r) = self.f15.as_mut() {
+                let i = F15Feed {
+                    main_power,
+                    emer_power,
+                    gear_up: !c.gear_down,
+                    slipway_open: self.ap_panel.air_refuel || r.fuel.emer_ar,
+                    on_ground: self.on_ground,
+                };
+                self.tanks.feed_f15(ff * dt / LB, dt / 3600.0, &mut r.fuel, &i);
+            } else {
+                self.tanks.feed(ff * dt / LB, dt / 3600.0, self.eng_feed, self.fuel_qty_sel == 1);
+            }
         }
         self.check_ground(was_on_ground, gear_down, ground_z);
         let cas_kt = crate::atmosphere::cas(flow.v as f32, alt as f32) as f64 * 1.943844;
@@ -1316,6 +1442,11 @@ impl SixDof {
     /// The c.g., fraction of the chord ([`limits::xcg`]).
     pub fn xcg(&self) -> f64 {
         let a = &self.jet.airframe;
+        // The F-15E's transfer keeps its c.g. ("CFT transfer is sequenced to automatically maintain the aircraft
+        // center of gravity within limits", TO 1F-15E-1 p. 1-11): its reference (inferred for the rest).
+        if self.f15.is_some() {
+            return a.xcg_ref;
+        }
         limits::xcg(&self.tanks, self.mass(), a.cbar, a.xcg_ref)
     }
 
@@ -1614,7 +1745,9 @@ impl SixDof {
         };
         let mut w = self.wheels(c);
         w.brake *= k;
-        if !hyd_b && self.pivot.is_none() {
+        // The F-15E's emergency brake / steering handle: the steering kept on the JFS accumulator (TO 1F-15E-1).
+        let emer = self.f15.is_some_and(|r| r.brakes.emer);
+        if !hyd_b && !emer && self.pivot.is_none() {
             (w.steer, w.castor) = (0.0, true);
         }
         w
@@ -1623,7 +1756,12 @@ impl SixDof {
     fn wheels(&self, c: &Controls) -> super::gear::Wheels {
         // The brakes' heat takes their braking away ([`limits::Brakes`]).
         let brake = self.brake * self.brakes.left(self.brake_limit());
-        let steer = c.rudder as f64 * self.jet.nws_deg;
+        // The F-15E's anti-skid / pulser / emergency brakes and its two steering ranges.
+        let (brake, nws) = match &self.f15 {
+            Some(r) => (r.brakes.braking(brake), r.brakes.nws_deg(self.jet.nws_deg)),
+            None => (brake, self.jet.nws_deg),
+        };
+        let steer = c.rudder as f64 * nws;
         let Some(target) = self.pivot.filter(|_| self.on_ground) else {
             let castor = c.rudder.abs() < NWS_ON_PEDAL && self.body.speed() >= NWS_TAXI_KT * 0.514444;
             return super::gear::Wheels { brake, steer, castor };
@@ -2415,6 +2553,8 @@ mod tests {
         for jet in jets::all() {
             for (kt, share, stores) in [(10.0, 0.2, 0.0), (20.0, 0.35, 0.0), (10.0, 0.2, 0.24), (20.0, 0.35, 0.24)] {
                 let mut f = settled(jet, (stores * jet.airframe.mass) as f32);
+                // The F-15E taxies its turns in the manoeuvring range (the nose gear steering button).
+                f.set_switch("nws_high", 1);
                 f.body.vel = Vec3::new(kt * 0.514444, 0.0, 0.0);
                 let mut at = [0.0f64; 4];
                 for i in 0..7 * 60 {

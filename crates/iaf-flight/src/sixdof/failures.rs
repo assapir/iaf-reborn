@@ -31,10 +31,13 @@ pub enum Failure {
     /// The landing gear stays where it is (GEAR FAIL): in the F-35A crash at Eielson on 28 January 2025 the gear did
     /// not retract after take-off (modern-iaf/docs/research/training.md §3.4).
     GearFault,
+    /// The roll trim runs away to its stop (a trim runaway, TO 1F-15E-1 section III; inferred for the other jets'
+    /// roll trim): the trim switch no longer moves it; the pilot holds the stick against it.
+    TrimRunaway,
 }
 
 impl Failure {
-    pub const ALL: [Failure; 9] = [
+    pub const ALL: [Failure; 10] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -44,6 +47,7 @@ impl Failure {
         Failure::GenEpu,
         Failure::StandbyGains,
         Failure::GearFault,
+        Failure::TrimRunaway,
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -58,6 +62,7 @@ impl Failure {
             Failure::GenEpu => "gen_epu",
             Failure::StandbyGains => "standby_gains",
             Failure::GearFault => "gear_fault",
+            Failure::TrimRunaway => "trim_runaway",
         }
     }
 
@@ -71,7 +76,10 @@ impl Failure {
 
     /// Lights a warning light (the voice says "Warning"); else a caution ("Caution").
     pub fn warning(self) -> bool {
-        !matches!(self, Failure::GenMain | Failure::GenBoth | Failure::GenEpu | Failure::GearFault)
+        !matches!(
+            self,
+            Failure::GenMain | Failure::GenBoth | Failure::GenEpu | Failure::GearFault | Failure::TrimRunaway
+        )
     }
 
     /// The one rule every screen, mission and the flight take: whether the jet has this failure. `epu`: the jet has
