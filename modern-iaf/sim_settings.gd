@@ -172,7 +172,9 @@ func _ready() -> void:
 	# Telemetry's folder; a test, CI or agent run opens none (it records, asks and sends nothing, telemetry-plan.md §4.5).
 	if not isolated() and not IafTelemetry.test_run():
 		IafTelemetry.open(ProjectSettings.globalize_path("user://telemetry"), version())
-	load("res://shared/controls/key_table.gd").mac_symbols = true  # "Option" and "⌘" on a Mac (front-end.md §9.1)
+	var key_table: GDScript = load("res://shared/controls/key_table.gd")
+	key_table.mac_symbols = true  # "Option" and "⌘" on a Mac (front-end.md §9.1)
+	key_table.combos = true  # two modifiers on a key (docs/controls.md §2)
 	_apply_profile()
 	_take_old_bindings()
 	apply_devices.call_deferred()  # after the Joystick autoload is in the tree

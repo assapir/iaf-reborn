@@ -6,7 +6,8 @@
 # default. A null in an entry is that column's default (Modern IAF binds one column at a time).
 extends RefCounted
 
-## Modifier bits of a key (FUN_004e08c0 / 511dc0): one modifier per key, tested in this order.
+## Modifier bits of a key (FUN_004e08c0 / 511dc0): one modifier per key, tested in this order (with `combos`, up to
+## two together, their bits or'ed).
 const CTRL := 0x11
 const SHIFT := 0x22
 const ALT := 0x44
@@ -17,6 +18,10 @@ static var cmd_is_ctrl := OS.get_name() == "macOS"
 ## Ours (Modern IAF sets it, sim_settings.gd): with cmd_is_ctrl the key names say the Mac's own words, "⌘" for Cmd and
 ## "Option" for Alt. The 1998 game keeps "Cmd" and "Alt" (its Controls page draws the original's font).
 static var mac_symbols := false
+## Ours (Modern IAF sets it, sim_settings.gd): a key takes up to two modifiers ("Ctrl + Shift + X"), every modifier
+## held counts, and a key matches only with exactly its own (docs/controls.md §2). The 1998 game keeps one modifier
+## per key, the first held in CTRL, SHIFT, ALT, WIN order.
+static var combos := false
 ## macOS takes Cmd + Q (quit), Cmd + M (minimise) and Cmd + H (hide) before the game sees them: with these keys
 ## (scancodes) the name keeps "Ctrl", which the game reads on a Mac as well.
 const MACOS_TAKES_CMD := [0x10, 0x32, 0x23]
@@ -214,8 +219,9 @@ func key_name(key: int) -> String:
 	var prefix := ""
 	for m in modifier_prefixes:
 		if mods & int(m.bits):
-			prefix = m.prefix
-			break
+			prefix += String(m.prefix)
+			if not combos:
+				break
 	if cmd_is_ctrl and mods & CTRL and not (key & 0xffff) in MACOS_TAKES_CMD:
 		prefix = prefix.replace("Ctrl", "⌘" if mac_symbols else "Cmd")
 	if cmd_is_ctrl and mac_symbols:
@@ -251,9 +257,11 @@ func godot_key(dik: int) -> Key:
 	return DIK_TO_KEY.get(dik, KEY_NONE)
 
 
-## The one modifier of an event: Ctrl, then Shift, Alt, Win (the capture's order). On macOS Cmd is Ctrl
-## (cmd_is_ctrl).
+## The one modifier of an event: Ctrl, then Shift, Alt, Win (the capture's order); with `combos` all of them. On macOS
+## Cmd is Ctrl (cmd_is_ctrl).
 static func modifiers_of(event: InputEventWithModifiers) -> int:
+	if combos:
+		return _mods(ctrl(event), event.shift_pressed, event.alt_pressed, event.meta_pressed and not cmd_is_ctrl)
 	if ctrl(event):
 		return CTRL
 	if event.shift_pressed:
@@ -270,12 +278,14 @@ static func ctrl(event: InputEventWithModifiers) -> bool:
 	return event.ctrl_pressed or (cmd_is_ctrl and event.meta_pressed)
 
 
-## The key of an event as the table stores it (0 for a lone modifier or an unknown key).
+## The key of an event as the table stores it (0 for a lone modifier, an unknown key or, with `combos`, modifiers the
+## table cannot hold).
 func key_of_event(event: InputEventKey) -> int:
 	var dik := dik_of(event)
-	if dik == 0:
-		return 0
-	return dik | (modifiers_of(event) << 16)
+	var m := modifiers_of(event)
+	if dik == 0 or (combos and not combo_ok(m)):
+		return 0  # with `combos`: three modifiers, or Win with another, are no key (the rebind waits)
+	return dik | (m << 16)
 
 
 ## The first record bound to this key (FUN_004e0b80 stops at the first match), -1 = none.
@@ -310,6 +320,14 @@ func cap_down(i: int, overrides: Dictionary) -> bool:
 
 
 static func _held_modifiers() -> int:
+	if combos:
+		var meta := Input.is_key_pressed(KEY_META)
+		return _mods(
+			Input.is_key_pressed(KEY_CTRL) or (cmd_is_ctrl and meta),
+			Input.is_key_pressed(KEY_SHIFT),
+			Input.is_key_pressed(KEY_ALT),
+			meta and not cmd_is_ctrl
+		)
 	if Input.is_key_pressed(KEY_CTRL) or (cmd_is_ctrl and Input.is_key_pressed(KEY_META)):
 		return CTRL
 	if Input.is_key_pressed(KEY_SHIFT):
@@ -319,3 +337,14 @@ static func _held_modifiers() -> int:
 	if Input.is_key_pressed(KEY_META):
 		return WIN
 	return 0
+
+
+## A key's modifiers as Modern IAF's table takes them (`combos`): at most two, Win only alone (sim.rs compile_keys).
+static func combo_ok(m: int) -> bool:
+	var n := int(m & CTRL != 0) + int(m & SHIFT != 0) + int(m & ALT != 0) + int(m & WIN != 0)
+	return n <= 2 and (m & WIN == 0 or m == WIN)
+
+
+## The modifier bits of the modifiers held (`combos`).
+static func _mods(c: bool, sh: bool, alt: bool, win: bool) -> int:
+	return (CTRL if c else 0) | (SHIFT if sh else 0) | (ALT if alt else 0) | (WIN if win else 0)

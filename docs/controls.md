@@ -85,6 +85,31 @@ Terms used on this page:
 * **Scancode**: the port turns the Godot key into the scancode by its **physical** position (`physical_keycode`,
   the US layout, like DirectInput). The tests send plain keycodes; the port uses them when there is no physical
   code. It adds one modifier, checked in this order: Ctrl, Shift, Alt, Meta (= Win).
+* **Two modifiers (Modern IAF).** Modern IAF's key table (`modern-iaf/data/keys.json`, compiled by `iaf-sim own`)
+  gives a key up to two modifiers, written in the order Ctrl, Shift, Alt: `Ctrl + Shift + X`, `Ctrl + Alt + X`,
+  `Shift + Alt + X`. Their bits are or'ed (Ctrl + Shift is 0x33). The sim sets `KeyTable.combos`: every modifier held
+  counts, and a key runs only with exactly its own modifiers, so Ctrl + Shift + W is not Ctrl + W. The Keys screen's
+  rebind takes the two as well; three modifiers, or Win with another, are no key there and it waits for another
+  (`KeyTable.combo_ok`). Two held keys with different modifiers no longer run together: with Shift + Up (lean) held,
+  Ctrl added runs neither record until one is let go. The 1998 game keeps one modifier per key. `iaf-sim own` refuses
+  three modifiers, Win with another, an order other than Ctrl, Shift, Alt, and the combinations the systems keep
+  (`RESERVED_KEYS`; the systems take these before the sim sees them, so the rebind never gets them): Ctrl + Alt + Delete,
+  Ctrl + Shift + Esc, Ctrl + Alt + an F-key or an arrow, Ctrl + Alt + T / L, and on a Mac (Ctrl is Cmd, Alt is
+  Option) Cmd + Shift + 3 / 4 / 5 / Q and Cmd + Option + Esc / D / H / M / W.
+* **Two-modifier convention (Modern IAF).** The single-modifier keys stay where they are. A new command takes a
+  single-modifier key only while one is free; then a two-modifier one, by the part of the cockpit it works:
+  - **Ctrl + Shift: the stick and throttle (HOTAS)** of one jet that the shared keys do not cover. The letter is the
+    one of the nearest function on a single key, so a switch's positions sit together (for example, a third position
+    of the switch on V / Shift + V would take Ctrl + Shift + V).
+  - **Shift + Alt: the up-front controls, the displays and the radios** (the UFC's and ICP's buttons and knobs, the
+    displays' rockers, the radio panels). The letter follows the F-16's ICP keys where the function is the same.
+  - **Ctrl + Alt: the consoles' and panels' switches** used in flight (fuel, electrical, lights, the EW panels).
+    Start-up-only and rare switches stay click-only in the 3D cockpit.
+  - The same function on two jets takes the same key, with the jet in the label ("(F-15I: …)"), as the DMS keys
+    are the F-15I's castle switch. Each new key goes in the laptop check (`every_listed_command_has_a_key_on_a_mac_laptop`):
+    no Insert, Delete, Home, End, Page Up / Down or numpad.
+  The grouping is ours (inferred), after the table's own: one function family on one letter, its rarer switches with
+  more modifiers.
 * **macOS: Cmd is Ctrl.** macOS keeps Ctrl + arrows and Ctrl + F-keys for its desktops (Mission Control), so on a
   Mac Cmd counts as Ctrl: for the table's keys, the held keys and our own Ctrl + F1 / F2 / F12. Ctrl still works.
   The Controls page and the Preferences labels say "Cmd" there (`key_table.gd` `cmd_is_ctrl`). The Win modifier

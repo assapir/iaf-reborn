@@ -54,8 +54,21 @@ func run() -> void:
 	js.fake_devices = []
 	await frames(2)
 	mr = load("res://shared/mission/mission_runtime.gd")
-	var keys = load("res://shared/controls/key_table.gd").load_table()
+	var kt = load("res://shared/controls/key_table.gd")
+	var keys = kt.load_table()
 	check(keys.records.size() > 0, "key table %s: %d records" % [s.keys_file(), keys.records.size()])
+	# Two modifiers on a key (docs/controls.md §2): the event's both count, its name says both, one alone is another key.
+	var e := InputEventKey.new()
+	e.keycode = KEY_V
+	e.ctrl_pressed = true
+	e.shift_pressed = true
+	var k2: int = keys.key_of_event(e)
+	check(kt.combos and k2 >> 16 == kt.CTRL | kt.SHIFT, "Ctrl + Shift + V reads both modifiers")
+	check(
+		keys.key_name(k2).ends_with("Shift + V") and keys.key_name(k2) != "Shift + V", "its name: " + keys.key_name(k2)
+	)
+	e.shift_pressed = false
+	check(keys.key_of_event(e) != k2, "Ctrl + V is another key")
 	var sounds = load("res://shared/audio/sound_table.gd").load_table()
 	check(sounds.rows.size() > 0, "sound table: %d rows" % sounds.rows.size())
 	# Every row's clip and every radio particle's clip opens (Ogg Vorbis, sound_table.gd open()), and the files the

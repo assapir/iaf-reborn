@@ -65,9 +65,9 @@ func record_key(keys: RefCounted, i: int, down := true) -> InputEventKey:
 	var e := InputEventKey.new()
 	e.keycode = keys.godot_key(k & 0xffff)
 	e.physical_keycode = e.keycode
-	e.ctrl_pressed = m == keys.CTRL
-	e.shift_pressed = m == keys.SHIFT
-	e.alt_pressed = m == keys.ALT
+	e.ctrl_pressed = m & keys.CTRL == keys.CTRL
+	e.shift_pressed = m & keys.SHIFT == keys.SHIFT
+	e.alt_pressed = m & keys.ALT == keys.ALT
 	e.pressed = down
 	return e
 

@@ -1469,6 +1469,31 @@ const KEY_CODES: &[(&str, u32)] = &[
 /// The modifier bits of a key (docs/controls.md §1) and the prefix the Controls page shows.
 const MODIFIERS: &[(u32, &str)] = &[(0x11, "Ctrl + "), (0x22, "Shift + "), (0x44, "Alt + "), (0x88, "Win + ")];
 
+/// Two-modifier keys the systems keep for themselves (docs/controls.md §2 "Two modifiers"): Windows' and Linux
+/// desktops' (Ctrl + Alt + Delete, the task manager, the consoles on Ctrl + Alt + F-keys, workspaces on Ctrl + Alt +
+/// arrows), and on a Mac, where Ctrl stands for Cmd and Alt is Option, the screenshots (Cmd + Shift + 3 / 4 / 5), log
+/// out (Cmd + Shift + Q), force quit (Cmd + Option + Esc), the Dock (Cmd + Option + D), hide others (Cmd + Option + H),
+/// minimise all (Cmd + Option + M) and close all (Cmd + Option + W).
+const RESERVED_KEYS: &[&str] = &[
+    "Ctrl + Alt + Delete",
+    "Ctrl + Shift + Esc",
+    "Ctrl + Alt + Left",
+    "Ctrl + Alt + Right",
+    "Ctrl + Alt + Up",
+    "Ctrl + Alt + Down",
+    "Ctrl + Alt + T",
+    "Ctrl + Alt + L",
+    "Ctrl + Shift + 3",
+    "Ctrl + Shift + 4",
+    "Ctrl + Shift + 5",
+    "Ctrl + Shift + Q",
+    "Ctrl + Alt + Esc",
+    "Ctrl + Alt + D",
+    "Ctrl + Alt + H",
+    "Ctrl + Alt + M",
+    "Ctrl + Alt + W",
+];
+
 /// The readable key table (`keys.json`: label {en, he}, key "Ctrl + Q", joystick, press, release, shown, group) in the
 /// shape of `iaf-convert keys`' output (records with dik / modifiers / label / label_he, key_names, modifiers,
 /// button_format), so `key_table.gd` reads it unchanged; `laptop`: a record's `laptop` key, when it has one, in place
@@ -1479,10 +1504,29 @@ pub fn compile_keys(src: &Value, laptop: bool) -> Result<Value> {
         ensure!(r["index"] == i, "keys: record {i} holds index {}", r["index"]);
         let col = if laptop && r.get("laptop").is_some() { "laptop" } else { "key" };
         let mut key = r[col].as_str().with_context(|| format!("keys {i}: \"{col}\" must be a string"))?;
-        let mut modifiers = 0;
-        if let Some(&(bits, prefix)) = MODIFIERS.iter().find(|m| key.starts_with(m.1)) {
-            (modifiers, key) = (bits, &key[prefix.len()..]);
+        // Up to two modifiers, in MODIFIERS' order ("Ctrl + Shift + X"); Modern IAF's key_table.gd reads them all
+        // (`combos`), the 1998 game's one.
+        let (mut modifiers, mut n) = (0, 0);
+        for &(bits, prefix) in MODIFIERS {
+            if let Some(rest) = key.strip_prefix(prefix) {
+                (modifiers, key, n) = (modifiers | bits, rest, n + 1);
+            }
         }
+        ensure!(
+            n <= 2 && (n == 1 || modifiers & 0x88 == 0),
+            "keys {i}: \"{}\": at most two modifiers, Win only alone",
+            r[col]
+        );
+        let full = r[col].as_str().unwrap_or("");
+        ensure!(
+            !RESERVED_KEYS.contains(&full) && !(full.starts_with("Ctrl + Alt + F") && full.len() > 14),
+            "keys {i}: \"{full}\" belongs to the system"
+        );
+        ensure!(
+            MODIFIERS.iter().all(|m| !key.starts_with(m.1)),
+            "keys {i}: \"{}\": modifiers go in the order Ctrl, Shift, Alt",
+            r[col]
+        );
         let dik = match key {
             "" => 0,
             k => {
@@ -2642,8 +2686,9 @@ mod tests {
 
     /// `iaf-sim own`: every sound row's clip exists and parses as the game's format, every code the shared flight
     /// code plays has a row, every file it opens by name is there, the radio's templates name only particles with a
-    /// clip, a stale clip is removed, the key table compiles to the 265 records `key_table.gd` reads (the 117 of
-    /// docs/controls.md and Modern IAF's own, listed in modern-iaf/data/keys.json's "about"), and the gun art is there.
+    /// clip, a stale clip is removed, the key table compiles to the records `key_table.gd` reads, one per source record
+    /// (the 117 of docs/controls.md and Modern IAF's own, listed in modern-iaf/data/keys.json's "about"), and the gun
+    /// art is there.
     #[test]
     fn own_sounds_and_keys_compile() {
         let root = TempRoot(std::env::temp_dir().join(format!("iaf-sim-own-{}", std::process::id())));
@@ -2827,7 +2872,9 @@ mod tests {
         }
         let keys: Value = serde_json::from_str(&std::fs::read_to_string(root.0.join(KEYS_FILE)).unwrap()).unwrap();
         let recs = keys["records"].as_array().unwrap();
-        assert_eq!(recs.len(), 265);
+        let src: Value = serde_json::from_str(&std::fs::read_to_string(data().join("keys.json")).unwrap()).unwrap();
+        let n = src["records"].as_array().unwrap().len();
+        assert_eq!(recs.len(), n);
         for r in recs {
             let labelled = r["label"].as_str().is_some_and(|l| !l.is_empty());
             assert!(labelled || r["shown"] == false, "{r}");
@@ -2846,7 +2893,7 @@ mod tests {
         let lap: Value =
             serde_json::from_str(&std::fs::read_to_string(root.0.join(KEYS_LAPTOP_FILE)).unwrap()).unwrap();
         let lrecs = lap["records"].as_array().unwrap();
-        assert_eq!((lrecs.len(), lrecs[37]["dik"].as_u64(), lrecs[38]["dik"].as_u64()), (265, Some(0x2c), Some(0x2d)));
+        assert_eq!((lrecs.len(), lrecs[37]["dik"].as_u64(), lrecs[38]["dik"].as_u64()), (n, Some(0x2c), Some(0x2d)));
         for r in lrecs {
             let dik = r["dik"].as_u64().unwrap();
             assert!(!matches!(dik, 0x37 | 0x47..=0x53 | 0x9c | 0xb5), "{r}");
@@ -2871,6 +2918,24 @@ mod tests {
         let mut lap = json!({"records": [rec(0, "Numpad 0", "a", true), rec(1, "Z", "b", true)]});
         lap["records"][0]["laptop"] = "Z".into();
         assert!(compile_keys(&lap, false).is_ok() && compile_keys(&lap, true).is_err());
+    }
+
+    /// Two modifiers on a key: their bits together, apart from the same key with one; three, or out of order, refused.
+    #[test]
+    fn two_modifiers_on_a_key() {
+        let rec = |i: usize, key: &str| {
+            json!({"index": i, "label": {"en": "a", "he": "a"}, "key": key, "joystick": -1, "press": [1, 0, 0],
+                "release": [0, 0, 0], "shown": true})
+        };
+        let k = compile_keys(&json!({"records": [rec(0, "Ctrl + Shift + Q"), rec(1, "Ctrl + Q")]}), false).unwrap();
+        let mods: Vec<u64> =
+            k["records"].as_array().unwrap().iter().map(|r| r["modifiers"].as_u64().unwrap()).collect();
+        assert_eq!(mods, [0x33, 0x11]);
+        assert!(compile_keys(&json!({"records": [rec(0, "Ctrl + Shift + Alt + Q")]}), false).is_err());
+        assert!(compile_keys(&json!({"records": [rec(0, "Shift + Ctrl + Q")]}), false).is_err());
+        assert!(compile_keys(&json!({"records": [rec(0, "Ctrl + Win + Q")]}), false).is_err());
+        assert!(compile_keys(&json!({"records": [rec(0, "Ctrl + Alt + F2")]}), false).is_err(), "a Linux console");
+        assert!(compile_keys(&json!({"records": [rec(0, "Ctrl + Shift + 4")]}), false).is_err(), "a Mac screenshot");
     }
 
     /// Every command the Keys screen lists (a record with a group) can be pressed on a Mac laptop's keyboard, where

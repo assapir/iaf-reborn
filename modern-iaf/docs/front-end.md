@@ -722,8 +722,8 @@ Mute and HUD CONT show Ctrl + Q, Ctrl + M and Ctrl + H there: macOS takes ⌘ + 
 table's records without a group are the commands the sim lacks (the chat, the 1998 wingman orders the four-ship does not use (100, 102, 103), the debug keys, the
 screen capture): no row.
 
-- **Rebind:** click a row, and its key reads "Press a key…". The next key with its one modifier (Ctrl / Cmd, Shift,
-  Alt) becomes the command's key. Esc cancels; a lone modifier waits for the key.
+- **Rebind:** click a row, and its key reads "Press a key…". The next key with its modifiers (Ctrl / Cmd, Shift,
+  Alt; up to two: docs/controls.md §2) becomes the command's key. Esc cancels; a lone modifier waits for the key.
 - **Conflict:** a key another command already has opens a line under the row: "K already runs “Pitch up”." Its
   choices: **Swap** (the other command takes this one's old key), **Use it here** (the other command has no key then),
   **Cancel**. The check covers every record of the table, listed or not, since the flight runs the first record bound
