@@ -253,7 +253,9 @@ mod tests {
         assert!(files.contains(&"/3dobjects/noncontrollableplanes/mig21/mig21_h.x"), "{files:?}");
         let mig = links.iter().find(|l| l["file"].as_str().unwrap().contains("mig21")).unwrap();
         assert_eq!(mig["title"]["en"], "MiG-21", "the originals' title");
-        assert!(mig["title"]["he"].as_str().unwrap().contains("21"));
+        // Hebrew only when setup had the Hebrew content (setup.json "hebrew"); without it the title has no Hebrew.
+        let he = &mig["title"]["he"];
+        assert!(he.is_null() || he.as_str().is_some_and(|t| t.contains("21")), "{he}");
     }
 
     #[test]

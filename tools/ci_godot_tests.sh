@@ -43,6 +43,8 @@ one() {
 	echo "$r" >"$out/$n.r"
 	local line
 	line="$r $n ($((SECONDS - s)) s) $(grep -E "^NEEDS DATA|^FAIL|SCRIPT ERROR|ERROR" "$f" | grep -v "boot splash\|back0.png" | head -1 | cut -c1-160)"
+	# A failure's exit code: the one clue when Godot dies at start-up with no output (Windows, main 1b0a60bb0 attempt 1).
+	[[ $r == fail ]] && line+=" (exit $rc)"
 	# A failure or timeout: its FAIL lines and the output's tail, in one write so parallel tests seldom interleave.
 	[[ $r == fail || $r == timeout ]] && line+=$'\n'"$(grep -E "^FAIL|SCRIPT ERROR" "$f" | head -20; echo "--- $n: last 40 lines"; tail -n 40 "$f")"
 	echo "$line"

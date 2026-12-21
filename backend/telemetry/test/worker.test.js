@@ -54,7 +54,14 @@ after(() => {
 
 const post = (base, path, body, key = `k${n++}`) =>
   fetch(base + path, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "x-dev-key": key } });
-const sample = (kind, f) => JSON.parse(readFileSync(join(root, "schema/samples", kind, f), "utf8"));
+// The samples are dated 7-14 Dec 2026; their events move by whole days so the newest is two days old, inside every window.
+const shift = Math.floor((Date.now() - Date.parse("2026-12-16")) / 86_400_000) * 86_400_000;
+const redate = (ts) => (typeof ts === "string" ? new Date(Date.parse(ts) + shift).toISOString().slice(0, 16) + "Z" : ts);
+const sample = (kind, f) => {
+  const b = JSON.parse(readFileSync(join(root, "schema/samples", kind, f), "utf8"));
+  if (kind === "valid") b.events = b.events.map((e) => ({ ...e, ts: redate(e.ts) }));
+  return b;
+};
 const uuid = () => crypto.randomUUID();
 const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 16) + "Z";
 const withId = (b, id) => ({ ...b, id });
