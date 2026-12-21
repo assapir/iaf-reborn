@@ -73,13 +73,15 @@
     },
     "wso": {
       "model": "am_liam",
-      "speed": 1.1,
+      "speed": 1.2,
+      "semitones": 2.0,
       "url": "https://huggingface.co/hexgrad/Kokoro-82M",
       "licence": "Kokoro-82M v1.0 model and voice packs, Apache-2.0",
       "use": "the F-15I's weapon systems officer in the back seat (helmet chain on the intercom, no key clicks): the radar, threat and bomb-timing calls WSO_* (modern-iaf/flight/wso.gd, modern-iaf/docs/research/f15i.md §3.3)",
       "other": {
         "model": "af_nova",
-        "speed": 1.1,
+        "speed": 1.2,
+        "semitones": 2.0,
         "gender": "f",
         "use": "the WSO's English voice in a flight whose cast gives the WSO a woman (he.casts' wso: noa); af_nova, VOICES.md's C (sound.md §3.2)"
       },
@@ -12425,12 +12427,14 @@
       },
       "michael": {
         "gender": "m",
-        "speed": 1.0,
+        "speed": 1.1,
+        "semitones": 2.0,
         "use": "the WSO only (he.casts' wso)"
       },
       "noa": {
         "gender": "f",
-        "speed": 1.0,
+        "speed": 1.1,
+        "semitones": 2.0,
         "use": "the WSO only (he.casts' wso)"
       }
     },

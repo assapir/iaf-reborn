@@ -7,6 +7,8 @@ extends Node
 
 ## The state is read this often, s.
 const EVERY_S := 0.2
+## The quiet after each call (sim_voices.rs WSO_GAP, 0.5 s; the user, 21 December 2026).
+const GAP := "wso_gap.ogg"
 
 var host: Node  # terrain_view.gd
 var wso: RefCounted = ClassDB.instantiate("IafWso")
@@ -98,6 +100,8 @@ func say(c: Dictionary) -> void:
 	var players: Array = []
 	for f in p.wavs:
 		players.append(host.radio.play_wav(f))
+	# GAP s of quiet in the line, before anything else on the phrase channel (sound.md §3.2); not in the subtitle's.
+	host.radio.play_wav(GAP)
 	if snd != null:
 		snd.phrase_group(false)
 	host.radio.cue_subtitle(String(p.shown), players)

@@ -56,8 +56,8 @@ Betty's chain or the radio chain, made by `iaf-sim voices` (`crates/iaf-tools/sr
 `tools/modern-iaf/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
 Kokoro-82M v1.0 and its voice packs are Apache-2.0; its training data is public-domain, permissively licensed and
 synthetic speech plus two CC BY sets, Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). `kch2` (the radio click),
-`key_on` / `key_off` (the press-to-talk click and the squelch tail around a call) and `twr_pause` (0.2 s of radio
-hiss) are computed.
+`key_on` / `key_off` (the press-to-talk click and the squelch tail around a call), `twr_pause` (0.2 s of radio
+hiss), `radio_gap` (0.6 s of silence) and `wso_gap` (0.5 s of silence) are computed.
 
 The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [BlueTTS BlueV3](https://github.com/maxmelichov/BlueTTS) through the same radio
 chain, made once by `iaf-sim voices --he` (`tools/modern-iaf/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each

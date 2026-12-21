@@ -1,9 +1,9 @@
 # The F-15I WSO's voice (modern-iaf/flight/wso.gd, IafWso; modern-iaf/docs/research/f15i.md §3.3), headless, the
-# Ra'am's Scramble in the air with Settings.wso_voice on: the WSO is in the flight (its definition's "wso"); a missile
+# Ra'am's Scramble in the air (Settings.wso_voice on): the WSO is in the flight (its definition's "wso"); a missile
 # at the jet on the EW suite's MAW (ews.gd state) brings "Missile, twelve o'clock, break …" once; the radar's first
 # contact, the bomb timing and the release come once each as the state brings them; the calls play as intercom lines,
-# the WSO's clips without key clicks, with their subtitles in both languages; a timing call is dropped while the speech
-# channel is busy.
+# the WSO's clips without key clicks and then wso_gap.ogg's quiet, with their subtitles in both languages; a timing call
+# is dropped while the speech channel is busy.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15i_wso.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -25,11 +25,10 @@ class FakeMissile:
 func run() -> void:
 	await require_data()
 	var s := settings()
-	check(not s.wso_voice, "the WSO's voice off until approved")
+	check(s.wso_voice, "the WSO's voice on (approved)")
 	check(bool(s.airframe_def("f15i").get("wso", false)), "the Ra'am has a WSO")
 	check(not s.airframe_def("f16i").get("wso", false), "the Sufa has none")
 	s.language = "en"
-	s.wso_voice = true
 	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble")
 	s.free_combat = fc
@@ -43,11 +42,9 @@ func run() -> void:
 	var wso: Node = tv.addon.get_node_or_null("Wso")
 	check(wso != null, "the WSO in the Ra'am's flight")
 	if wso == null:
-		s.wso_voice = false
 		return
 	await _missile(tv, wso)
 	_calls(tv, wso)
-	s.wso_voice = false
 	tv.queue_free()
 	await frames(3)
 
@@ -91,7 +88,10 @@ func _calls(tv: Node, wso: Node) -> void:
 	var voice: Array = tv.sounds.played.slice(played_from).filter(
 		func(f): return f.begins_with("wso_") or f.begins_with("key_")
 	)
-	check(voice == ["wso_contact.ogg", "wso_clock02.ogg"], "intercom, no key clicks: %s" % [voice])
+	check(
+		voice == ["wso_contact.ogg", "wso_clock02.ogg", "wso_gap.ogg"],
+		"intercom, no key clicks, then the 0.5 s quiet: %s" % [voice]
+	)
 	base.now = 1.0
 	base.to_release = 29.0
 	base.missiles = PackedFloat64Array([5, 100.0])

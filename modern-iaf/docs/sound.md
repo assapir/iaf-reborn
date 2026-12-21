@@ -23,8 +23,8 @@ IAF_KOKORO_PYTHON=VENV/bin/python cargo run --release -p iaf-setup --bin iaf-sim
 ```
 `sounds.py`'s header gives its setup (a venv with numpy and scipy; ffmpeg with libvorbis); `tools/modern-iaf/kokoro_tts.py`'s
 header gives Kokoro's (§5.3). A `voices` run makes only the clips whose input changed or that are missing (§5.5;
-`--force` every clip, `--only` the clips it names; the five computed radio clips, `kch2`, `twr_pause`, `key_on`,
-`key_off` and `radio_gap`, when `--only` names them, they are missing or their recipe changed). A clip is written
+`--force` every clip, `--only` the clips it names; the six computed clips, `kch2`, `twr_pause`, `key_on`,
+`key_off`, `radio_gap` and `wso_gap`, when `--only` names them, they are missing or their recipe changed). A clip is written
 bit-exact and only when its bytes change. Kokoro's output may differ slightly between machines and versions (inferred).
 
 ## 1. The sound set
@@ -53,7 +53,8 @@ clip made from one of them (the afterburner's light-off, §1.2) and 8 computed t
   in the cockpit, the gear and flaps at 0.75, explosions heard to 3 km.
 - **By name** (`soundprop.json` `by_name`): the files the shared code opens by name, not by code: `cock_g_02.wav`
   (the G strain, `g_effects.gd`), `endworld.wav` (the map edge, `terrain_view.gd`), `kch2.wav` (the radio click,
-  `radio.gd`), `key_on.ogg` and `key_off.ogg` (the keyed quiet around a radio call, §5.2). `g_effects.gd`'s `cock_bty_over.wav` is left out: the VMS has no Over-G voice, so it stays silent.
+  `radio.gd`), `key_on.ogg` and `key_off.ogg` (the keyed quiet around a radio call, §5.2), `radio_gap.ogg` (0.6 s before the
+  tower's reply, §5.2) and `wso_gap.ogg` (0.5 s after each call of the F-15I's WSO, `wso.gd`, §3.2). `g_effects.gd`'s `cock_bty_over.wav` is left out: the VMS has no Over-G voice, so it stays silent.
 - **Silent on purpose:** a code with no row plays nothing (`flight_sounds.gd play`): Betty's missile, Over-G and
   spin calls (§3).
 - `SFX_WIND` (§1.6) and `SFX_DOOR_CLOSE` (§1.7) play in the sim since 9 November 2026; `SFX_DOOR_OPEN` since 13
@@ -414,7 +415,7 @@ licence:
 | AWACS | `am_fenrir`, 1.1 | the contact calls `ACFT_FCTRL_LONG` / `_SHORT` ([ews.md](ews.md) §7); Scramble's task call `AWX_TASK` ([../../docs/ai.md](../../docs/ai.md) §23); the controller's answers to the radio menu's requests and the Eitam's call for help (`AWX_*`, [../../docs/ai.md](../../docs/ai.md) §24) |
 | wingman | `am_eric`, 1.1 | the four-ship's wingmen Kidon 1-2 to 1-4: their answers and calls (`WNG_*`, `radio.gd flight_call`; the words in [research/radio-terms.md](research/radio-terms.md)); the friendly-fire calls of the unit hit and of the shooter's wingman; the player's commands to them (`CMD_*`) are the pilot's; an AI lead's orders to the player's flight (`LEAD_CALL`: `WNG_KIDON1` and a `WNG_L_*` order, "Kidon 1, tac right", [training.md](training.md) §16.8) |
 | instructor | `af_aoede`, 1.0 | the training instructor's calls ([training.md](training.md) §17): the helmet chain on the F-16s' intercom (no key clicks), the radio chain from the F-35I's second jet; in English, picked by the user on 28 November 2026 from three voices no other role uses (in Hebrew BlueTTS's `tamar`, §3.1) |
-| WSO (the F-15I's back seat) | `am_liam`, 1.1 | the weapon systems officer on the intercom (helmet chain, no key clicks; [research/f15i.md](research/f15i.md) §3.3): `WSO_*`, the particles of "Contact, two o'clock.", "Spike! three o'clock.", "Mud!", "Missile! four o'clock. Break right!", "Thirty seconds.", "Ten seconds.", "In range.", "Bombs away." (`modern-iaf/flight/wso.gd`, the rule `calls.rs` `Wso`); a woman's voice `af_nova` (VOICES.md's C, on disk) where the cast gives the WSO a woman; in Hebrew BlueTTS's `michael` or `noa`, voices no other role takes (on disk, CC BY 4.0) |
+| WSO (the F-15I's back seat) | `am_liam`, 1.2, +2 semitones | the weapon systems officer on the intercom (helmet chain, no key clicks; [research/f15i.md](research/f15i.md) §3.3): `WSO_*`, the particles of "Contact, two o'clock.", "Spike! three o'clock.", "Mud!", "Missile! four o'clock. Break right!", "Thirty seconds.", "Ten seconds.", "In range.", "Bombs away." (`modern-iaf/flight/wso.gd`, the rule `calls.rs` `Wso`); a woman's voice `af_nova` (VOICES.md's C, on disk) where the cast gives the WSO a woman; in Hebrew BlueTTS's `michael` or `noa`, voices no other role takes (on disk, CC BY 4.0) |
 | boom (the tanker's boom operator) | `am_onyx`, 1.1 | the tanker's boom operator: its clearances and calls (`TNK_*`, `radio.gd tanker_call`; the words in [research/air-refuelling.md](research/air-refuelling.md) §8.4); the player's request (`REQ_REFUEL`, its address `GIDEON_P` / `REEM_P`) and the command "Refuel" (`CMD_REFUEL`) are the pilot's. Its Hebrew voice in each cast is the tower's (the tower is far below at the tanker's height; 25 November 2026); in English a woman's voice `af_kore` (VOICES.md's C+, on disk) when the cast gives it a woman (§3.2) |
 
 **Choice** (9 November 2026; the user on 3 November: "less British", American or neutral voices). Kokoro's
@@ -709,7 +710,7 @@ voice of `role` said by member `who` in this flight's cast (`cast()`):
   the others, two voices no other role takes, so the WSO never sounds like the player or the radio; in English
   `am_liam`, or `af_nova` (`voices.wso.other`) where the cast's WSO is a woman. The WSO speaks in a jet whose definition
   has `"wso": true`, outside the training lessons (the instructor sits in the back seat there), with
-  `Settings.wso_voice` on (off until the voice is approved).
+  `Settings.wso_voice` on (on since the user approved the voice, A202, 21 December 2026).
 - **The WSO's calls** (`calls.rs` `Wso`, read every 0.2 s by `modern-iaf/flight/wso.gd`; inferred timings): the
   radar's first contact after 20 s with none; a new air radar locking the jet ("Spike") or a ground one ("Mud"), again
   after 5 s; each new missile launched at the jet with the break toward it ("Missile, four o'clock, break right"), ahead
@@ -717,6 +718,15 @@ voice of `role` said by member `who` in this flight's cast (`cast()`):
   time to max range); "In range" as the GPS bomb's aim comes in range; "Bombs away" on a release (again after 3 s
   at the soonest, so a ripple is one call). A timing call that cannot start at once is dropped. The WSO presses,
   locks and releases nothing.
+- **The WSO's delivery** (the user, 21 December 2026: "should have 0.5 sec of silence when finished speaking, and with
+  more urgency"). Each call ends in 0.5 s of quiet: `wso.gd` queues `wso_gap.ogg` (computed by `iaf-sim voices`,
+  `WSO_GAP`) on the phrase channel after the call's last particle, in the same line, so the next WSO call, a missile
+  call included, and any other speech wait for it; a timing call that comes in the quiet is dropped like one that comes
+  while the WSO speaks. The words stay the same; the voice is said higher and faster: every WSO voice (`voices.wso`,
+  its `other`, `he.voices` `michael` and `noa`) carries `"semitones": 2.0` (Kokoro's or BlueTTS's speech raised two
+  semitones with its formants kept, as Betty's) and speaks at 1.2 in English, 1.1 in Hebrew. A raised pitch is the
+  sign of stress that studies of pilots' speech report most often; for the speaking rate the studies disagree[^stress],
+  so the pace rises less (inferred). A voice without `semitones` is made as before (its clips' keys unchanged).
 
 `modern-iaf/tests/test_voice_cast.gd` plays a mission's calls interleaved (the tower, the player, the wingmen, the
 AWACS, another flight's friendly-fire call, the ejection) in both languages for both picks and checks that each
@@ -747,7 +757,7 @@ Records 108–114 (the original's cheats) are labelled by what they do (docs/con
 4. `sim::own_sounds` compiles the sound folder into `assets/converted/own/resource/soundfiles/`, as `iaf-sim own`
    (the wizard's "sounds, voices, keys and effects art" step) does.
 The folder holds (counted 1 December 2026) 939 clips of the voices and the computed ones (`kch2`, `key_on`,
-`key_off`, `twr_pause`, `radio_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
+`key_off`, `twr_pause`, `radio_gap`, `wso_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
 `af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio), each again in Hebrew under
 `he/tamar/` (§3.1).
 `iaf-sim voices --only <name part>[,<name part>…]` limits the run to the clips whose file name holds one of the parts
@@ -855,7 +865,7 @@ player's setup or in the game: the clips ship in the repository and `iaf-sim own
   name>]`: about 0.5 s a clip on a laptop's CPU, each line from the same seed.
 - **Speed and delivery.** BlueTTS has no style control (its guidance scale and step count change the voice's
   grain, not its pace); each voice speaks at speed 1.0 (`he.voices`; the instructor's too, the user, 3 December
-  2026: "1.0 should be used"). `IAF_BLUE_SPEED` says a run at another speed (an approval sample's other pace).
+  2026: "1.0 should be used"), the WSO's `michael` and `noa` at 1.1 and two semitones higher (§3.2). `IAF_BLUE_SPEED` says a run at another speed (an approval sample's other pace).
 - **The instructor's ending.** An instructor's clip on the intercom ends in 1 s of silence (`KEY.quiet_after`), as a
   radio call does after its key-off (the user, 3 December 2026: "in the end, it missing a second of silence").
 
@@ -892,8 +902,8 @@ A clip is due when its file is missing, when the lock has no entry for it, or wh
 The run says only the due lines (no speech step at all when none is due), writes each clip and then its lock entry;
 the lock is saved also when a clip fails. The other clips stay untouched: the speech engines do not say a line
 byte for byte the same twice, so remaking an unchanged clip would change its file.
-- **The computed clips** (`kch2`, `twr_pause`, `key_on`, `key_off`, `radio_gap`) are in the lock too, keyed by their
-  recipe: the file name, `CHAIN`, `RADIO`, `KEY`, the seed, `RADIO_GAP`, the Ogg quality and the sample rate. One is
+- **The computed clips** (`kch2`, `twr_pause`, `key_on`, `key_off`, `radio_gap`, `wso_gap`) are in the lock too, keyed
+  by their recipe: the file name, `CHAIN`, `RADIO`, `KEY`, the seed, `RADIO_GAP` (`wso_gap`'s also `WSO_GAP`), the Ogg quality and the sample rate. One is
   due when its file is missing, its key differs from the lock's, or `--only` names it; `--force` leaves them as they
   are. Another ffmpeg or libvorbis can encode the same samples into other bytes, so a run on another machine leaves
   them untouched unless their recipe changed. A change to their code (the noise, the click, their lengths) raises
@@ -995,6 +1005,12 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
     https://apps.dtic.mil/sti/pdfs/ADA239984.pdf
 [^f15d]: Matt Dunn, "F 15D Incentive Flight Strafing 20MM", YouTube, 19 December 2015 (reference only; the bursts at
     11:21 and 12:48): https://www.youtube.com/watch?v=5OxjiD3uaE8
+[^stress]: Second-hand, from a search engine's summary of these papers (the first site refuses automated access): R. Ruiz,
+    E. Absil, B. Harmegnies, C. Legros, D. Poch, "Time- and spectrum-related variabilities in stressed speech under
+    laboratory and real conditions", Speech Communication 20 (1996), real cockpit voice recorder speech:
+    https://blogs.univ-tlse2.fr/robert-ruiz/files/2012/02/Ruiz-speech-com-96.pdf; a NASA Ames study of pilots'
+    read-backs (no link between workload and F0 or rate; it cites Brenner and Shipp 1987, heart rate linked to both):
+    https://ntrs.nasa.gov/citations/20130013791.
 [^blue]: BlueTTS, GitHub repository at 91b1789 (19 November 2026), its model card and LICENSES.md: https://github.com/maxmelichov/BlueTTS
 [^pereg-fouga]: Alon Pereg, "לקראת ראשוני – סולו פוגה" (his IAF flight course on the Fouga, 1978), read
     3 December 2026, https://alonpereg.co.il/ראשוני-סולו-פוגה

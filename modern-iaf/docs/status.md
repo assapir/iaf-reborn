@@ -7,7 +7,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [research/f15i.md](research/f15i.md) §10 phase 4h):** the back seat's calls on the intercom, a new voice in the cast
   ([sound.md](sound.md) §3, §3.2): the radar's first contact, a lock and a missile with its break from the threat
   warning, the bomb timing (30 s, 10 s, in range) and the release, each with its clock position, in English and
-  Hebrew (`calls.rs` `Wso`, `modern-iaf/flight/wso.gd`). Its voice waits on approval (`Settings.wso_voice` off).
+  Hebrew (`calls.rs` `Wso`, `modern-iaf/flight/wso.gd`); 0.5 s of quiet after each call and a higher, faster
+  delivery (21 Dec, A202). Live: the user approved the voice on 21 Dec ("a202 much better"; `Settings.wso_voice` on).
 - **The F-15I Ra'am's EW suite and pods (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current
   campagin"; [research/f15i.md](research/f15i.md) §10 phases 4e, 4f):** the MAW (an infrared launch warned of), the
   jammer on J, the TEWS format with the CMDS's state; the LANTIRN navigation pod built in, worked by NAV FLIR, NAV

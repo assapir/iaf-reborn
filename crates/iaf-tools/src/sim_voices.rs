@@ -91,6 +91,10 @@ pub const HELMET: Radio = Radio { band: (300.0, 2600.0), emphasis: 0.75, low_mid
 /// approved with item A21).
 pub const RADIO_GAP: f32 = 0.6;
 
+/// Seconds of quiet after each call of the F-15I's WSO before anything else on the phrase channel (`wso_gap.ogg`,
+/// modern-iaf/flight/wso.gd; the user, 21 December 2026: "should have 0.5 sec of silence when finished speaking").
+pub const WSO_GAP: f32 = 0.5;
+
 const PEAK: f32 = 0.79; // the soft limit, -2 dBFS
 const SEED: u64 = 2026;
 
@@ -419,7 +423,8 @@ fn replace_if_changed(out: &Path, bytes: &[u8]) -> Result<()> {
 /// A computed clip's key in the lock: its recipe (the chain's code, the radio and key settings, the seed, the encode),
 /// so it is remade only when one of them changes.
 fn computed_key(file: &str) -> String {
-    let recipe = format!("{file} {CHAIN} {RADIO:?} {KEY:?} {SEED} {RADIO_GAP} {OGG_Q} {}", crate::sim::SOUND_RATE);
+    let gap = if file == "wso_gap.ogg" { format!(" {WSO_GAP}") } else { String::new() };
+    let recipe = format!("{file} {CHAIN} {RADIO:?} {KEY:?} {SEED} {RADIO_GAP} {OGG_Q} {}{gap}", crate::sim::SOUND_RATE);
     Sha256::digest(recipe).iter().take(8).map(|b| format!("{b:02x}")).collect()
 }
 
@@ -513,6 +518,15 @@ fn role<'a>(v: &'a Value, name: &str) -> Result<(&'a str, f64)> {
     Ok((voice, r["speed"].as_f64().unwrap_or(1.0)))
 }
 
+/// `c` with its voice's `semitones` (voices.json: a voice said higher, the F-15I WSO's urgency, sound.md §3.2).
+fn pitched(c: &Value, voice: &Value) -> Value {
+    let mut c = c.clone();
+    if !voice["semitones"].is_null() {
+        c["semitones"] = voice["semitones"].clone();
+    }
+    c
+}
+
 /// One clip of the voice set: Kokoro's speech made into the clip of `mode`.
 fn make(x: &[f32], split: Option<[f32; 2]>, c: &Value, mode: Mode, noise: &mut Noise, tmp: &Path) -> Result<Vec<f32>> {
     match mode {
@@ -521,6 +535,10 @@ fn make(x: &[f32], split: Option<[f32; 2]>, c: &Value, mode: Mode, noise: &mut N
             let x = match c["cut"].as_str() {
                 Some(part) => cut(x, part, split.with_context(|| format!("{}: no \";\" to cut at", c["say"]))?)?,
                 None => x.to_vec(),
+            };
+            let x = match c["semitones"].as_f64() {
+                Some(s) if s != 0.0 => pitch(&x, s as f32, tmp)?,
+                _ => x,
             };
             Ok(radio(&x, mode, noise))
         }
@@ -557,11 +575,14 @@ impl Job {
             Mode::Phrase => format!("{RADIO:?}"),
             Mode::Helmet => format!("{HELMET:?} {RADIO:?}"), // the hiss is in RADIO's band
         };
-        let all = json!({
+        let mut all = json!({
             "model": model, "text": line.text, "voice": line.voice, "speed": line.speed, "ipa": line.ipa,
             "cut": clip["cut"], "repeat": clip["repeat"], "mode": format!("{mode:?}"), "tail": tail,
             "chain": format!("{CHAIN} {chain} {PEAK} {OGG_Q} {}", crate::sim::SOUND_RATE),
         });
+        if !clip["semitones"].is_null() {
+            all["semitones"] = clip["semitones"].clone(); // only where set: the other clips' keys stay
+        }
         let key = Sha256::digest(all.to_string()).iter().take(8).map(|b| format!("{b:02x}")).collect();
         Job { out, line, clip, mode, tail, key }
     }
@@ -644,10 +665,11 @@ fn en_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
         }
         let name = c["voice"].as_str().context("voices.json: a clip without \"voice\"")?;
         let (voice, speed) = role(v, name)?;
-        jobs.push(job(file.into(), text, voice, speed, c)?);
+        jobs.push(job(file.into(), text, voice, speed, &pitched(c, &v["voices"][name]))?);
         if let Some(o) = crate::sim::en_other(v, name) {
             let model = o["model"].as_str().context("voices.json: an \"other\" voice without \"model\"")?;
-            jobs.push(job(format!("en/{model}/{file}"), text, model, o["speed"].as_f64().unwrap_or(1.0), c)?);
+            let speed = o["speed"].as_f64().unwrap_or(1.0);
+            jobs.push(job(format!("en/{model}/{file}"), text, model, speed, &pitched(c, o))?);
         }
     }
     // The instructor's calls (the lesson files, training.md §16, §17): each line in the instructor's voice, through the
@@ -683,7 +705,7 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     let job = |voice: &str, sub: &str, file: &str, text: &str, mode: Mode, tail: f32| {
         let line = Line { text: text.into(), voice: voice.into(), speed: speed(voice), ipa: fixes(text, sub) };
         let out = if sub.is_empty() { format!("he/{voice}/{file}") } else { format!("he/{voice}/{sub}/{file}") };
-        Job::new(out, line, json!({"say": text}), mode, tail, BLUE_MODEL)
+        Job::new(out, line, pitched(&json!({"say": text}), &v["he"]["voices"][voice]), mode, tail, BLUE_MODEL)
     };
     let mut jobs = vec![];
     for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
@@ -711,12 +733,12 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
 }
 
 /// The clips computed here, not said: the radio's key clicks, hiss and gap.
-const COMPUTED: [&str; 5] = ["kch2.ogg", "twr_pause.ogg", "key_on.ogg", "key_off.ogg", "radio_gap.ogg"];
+const COMPUTED: [&str; 6] = ["kch2.ogg", "twr_pause.ogg", "key_on.ogg", "key_off.ogg", "radio_gap.ogg", "wso_gap.ogg"];
 
-/// `iaf-sim voices`: the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg` and `radio_gap.ogg` (those
-/// [`computed_due`]: named by `only`, missing or with another recipe than the lock's), then every English clip
-/// ([`en_jobs`]; `only`: the clips whose file name contains one of its comma-separated parts) that is due ([`run`];
-/// every one with `force`) into `<data>/sounds`, then [`deploy`].
+/// `iaf-sim voices`: the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg`, `radio_gap.ogg` and
+/// `wso_gap.ogg` (those [`computed_due`]: named by `only`, missing or with another recipe than the lock's), then every
+/// English clip ([`en_jobs`]; `only`: the clips whose file name contains one of its comma-separated parts) that is due
+/// ([`run`]; every one with `force`) into `<data>/sounds`, then [`deploy`].
 pub fn voices(
     data: &Path,
     repo: &Path,
@@ -737,6 +759,7 @@ pub fn voices(
         noise.key_on(),
         noise.key_off(),
         silence(RADIO_GAP),
+        silence(WSO_GAP),
     ];
     let mut lock = read_lock(data)?;
     for (f, x) in COMPUTED.into_iter().zip(computed) {
@@ -840,7 +863,7 @@ pub fn say(data: &Path, repo: &Path, role_name: &str, mode: &str, text: &str, ou
     let tmp = tmp_dir()?;
     let said = kokoro(repo, &[Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null }], &tmp.0)?;
     let (x, split) = &said[0];
-    let c = json!({"say": text, "repeat": if mode == "betty" { 2 } else { 1 }});
+    let c = pitched(&json!({"say": text, "repeat": if mode == "betty" { 2 } else { 1 }}), &v["voices"][role_name]);
     let y = make(x, *split, &c, Mode::of(mode)?, &mut Noise(SEED), &tmp.0)?;
     write_ogg(&y, out, &tmp.0)
 }
@@ -1026,6 +1049,14 @@ mod tests {
         let tail =
             Job::new("a.ogg".into(), again[0].line.clone(), json!({"say": "x"}), Mode::Phrase, 1.0, KOKORO_MODEL);
         assert!(other_mode.key != again[0].key && tail.key != again[0].key);
+        // A voice's semitones: in the key only where set, so the other clips keep theirs.
+        let clip = json!({"say": "x"});
+        let plain = pitched(&clip, &json!({"model": "m"}));
+        let higher = pitched(&clip, &json!({"model": "m", "semitones": 2.0}));
+        assert_eq!(plain, clip);
+        let key = |c: &Value| Job::new("a.ogg".into(), again[0].line.clone(), c.clone(), Mode::Helmet, 0.0, "").key;
+        assert_eq!(key(&plain), other_mode.key);
+        assert_ne!(key(&higher), other_mode.key);
     }
 
     /// Marks the clips on disk as made from today's input (the clips made before the lock). Run once, by hand:
