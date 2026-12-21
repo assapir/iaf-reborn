@@ -317,7 +317,7 @@ Size: L. Blocks on: D1, A2.
 
 ### D3 F-15C Baz at Tel Nof
 
-the F-15C Baz joins the sim's jets at Tel Nof. **Data (2026-11-09, branch wt/iaf-2026-rules):** the unit record `data/db/units/f15c.json` (type 110, the shared `f15` definition, the M61A1's 940 rounds, sourced) and Tel Nof's airbase file `data/airbases/llek.json` (OpenStreetMap, OurAirports; the apron and the Baz's spot placed by eye), compiled by `iaf-sim db` / `airbases` ([airbases.md](airbases.md)). **Not flyable yet:** no 3D cockpit and no model of its own, so the front end does not offer it and no mission flies it; type 110 flies the F-15I's flight-model row. **Open:** the cockpit, the model, the Baz's own flight-model row, the Tel Nof missions
+the F-15C Baz joins the sim's jets at Tel Nof. **Data (2026-11-09, branch wt/iaf-2026-rules):** the unit record `data/db/units/f15c.json` (type 110, the shared `f15` definition, the M61A1's 940 rounds, sourced) and Tel Nof's airbase file `data/airbases/llek.json` (OpenStreetMap, OurAirports; the apron and the Baz's spot placed by eye), compiled by `iaf-sim db` / `airbases` ([airbases.md](airbases.md)). **Not flyable yet:** no 3D cockpit and no model of its own, so the front end does not offer it and no mission flies it; type 110 flies the F-15I's flight-model row. **Research (2026-12-21):** [research/f15baz.md](research/f15baz.md), with a proposed plan. **Open:** the cockpit, the model, the Baz's own flight-model row, the Tel Nof missions
 
 Size: S. Blocks on: C1, B2.
 
