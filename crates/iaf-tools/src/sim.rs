@@ -2927,7 +2927,7 @@ mod tests {
             json!({"index": i, "label": {"en": "a", "he": "a"}, "key": key, "joystick": -1, "press": [1, 0, 0],
                 "release": [0, 0, 0], "shown": true})
         };
-        let k = compile_keys(&json!({"records": [rec(0, "Ctrl + Shift + Q"), rec(1, "Ctrl + Q")]}), false).unwrap();
+        let k = compile_keys(&json!({"records": [rec(0, "Ctrl + Shift + W"), rec(1, "Ctrl + W")]}), false).unwrap();
         let mods: Vec<u64> =
             k["records"].as_array().unwrap().iter().map(|r| r["modifiers"].as_u64().unwrap()).collect();
         assert_eq!(mods, [0x33, 0x11]);
