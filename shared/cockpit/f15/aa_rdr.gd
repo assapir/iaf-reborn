@@ -10,8 +10,8 @@
 # its number, the altitude coverage on the left edge, the range scale top right, IFF replies a circle (a friend) or a
 # diamond, a jammer's or a same-channel radar's strobe dashed, the tanker's beacon two bars (inferred). The radar is
 # the shared real FCR (radar.rs, the Ra'am's row F15I with its APG-70 controls; docs/radar.md §9) under the F-15's
-# names (IafRadar.f15_mode). Not drawn: ENTER (PB10; no source says what it does) and the VS under E-3 (no source says
-# what it shows).
+# names (IafRadar.f15_mode). Not drawn: ENTER (PB10; TO 1F-15E-1 names no radar ENTER, the format is TO 1F-15E-34's)
+# and the VS under E-3 (no source says what it shows).
 extends RefCounted
 
 const Radar := preload("res://shared/weapons/radar.gd")

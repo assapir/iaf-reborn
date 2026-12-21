@@ -373,8 +373,8 @@ Ours (what `f15e.rs` draws):
 - Inferred where the -34 holds the symbol (marked F-15A/C in the code): the TD box, the ASE circle and steering dot
   (60 mr, on the HUD centre), the SRM seeker circle, `SHOOT` under the ASE circle, the LCOS gunsight (the F-15A/C's),
   the ILS bank and pitch steering bars (the F-15A/C's flight director).
-- Allowable g: the jet's own limit, its flight data's MaxG (the F-15I row's +8.1, f15i.md §1; the game has no
-  overload warning system's weight curve, inferred).
+- Allowable g: the overload warning system's (f15i.md §6.1: the gross weight, the Mach number and the stores); a jet
+  without one, its flight data's MaxG.
 - The missile letter: none for the Python 3 / 4 / 5 and the AIM-9X (the manual lists none; open).
 - Not drawn: windows 3, 4, 8, 9, 15, 16, 21 (terrain following, IN CMD, alignment, PDT altitude, training: the game
   has none), 2A (true / ground speed: off unless selected on the UFC), the ghost velocity vector (no caging), command

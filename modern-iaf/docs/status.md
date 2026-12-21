@@ -55,7 +55,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   PRFs and RGH, VS, BCN (the tanker's beacon), the frame store, GMTR, VI (the HUD's target Mach), SNIFF and FLOOD (the
   HUD's window 14; FLOOD ranges for the gun), RCD (the video recorder, in the flight recorder), E-1 to E-3 against the
   jammers and the radar channel against the flight's own radars (`radar.rs` `Apg70`); FLOOD's AIM-7 launch (since
-  2026-12-21). ENTER is not drawn (no source says what it does).
+  2026-12-21). ENTER is not drawn: TO 1F-15E-1 uses an ENTER only for the UFC's INS update and the jettison
+  programs; the radar's is in the non-public TO 1F-15E-34.
 - **The F-15I Ra'am's release sequence, 610 US gal tank and ARMT format (2026-12-20, the user, 20 Dec: "think how we
   can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
   `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal

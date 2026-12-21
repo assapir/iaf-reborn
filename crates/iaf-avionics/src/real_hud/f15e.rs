@@ -100,8 +100,8 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     }
     if !i.gear_down {
         rows.push(format!("{:.3}", i.mach));
-        // Current g / maximum allowable g (window 7): the game has no overload warning system's weight curve; the
-        // jet's own limit (the F-15I row's +8.1) stands for it (inferred).
+        // Current g / maximum allowable g (window 7): the OWS's allowable g (iaf_flight::ows, hud.gd `g_limit`), the
+        // jet's own limit without the OWS.
         rows.push(format!("{:.1}  {:.1}G", i.g, i.g_limit));
         // The target Mach (window 7), "displayed only in the visual ident (VI) mode" (TO "HUD Window 7"): its speed
         // over the own speed of sound (the own altitude's; inferred), a row under the g (its legend inferred).

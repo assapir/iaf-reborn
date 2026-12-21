@@ -735,6 +735,8 @@ impl Ufc {
             }
             (F15Page::Menu2, 9) if blank => f.page = F15Page::Updt,
             (F15Page::Updt, 7..=10) if blank => f.page = F15Page::Update(10 - pb),
+            // Each update submenu's PB9 goes back to the update select submenu (fig. 1-20's matrix).
+            (F15Page::Update(_), 9) if blank => f.page = F15Page::Updt,
             (F15Page::Ap, 2) if blank => {
                 f.ap_nav = !f.ap_nav;
                 if air.ap > 0 {
@@ -1103,5 +1105,7 @@ mod tests {
         keys_in(&mut u, &n, &a, &[39, 38]);
         assert_eq!(u.f15.page, F15Page::Update(2));
         assert!(u.f15_lines(&n, &a)[0].starts_with("ALT UPDT"));
+        keys_in(&mut u, &n, &a, &[39]);
+        assert_eq!(u.f15.page, F15Page::Updt, "PB9 back to UPDATE (fig. 1-20)");
     }
 }
