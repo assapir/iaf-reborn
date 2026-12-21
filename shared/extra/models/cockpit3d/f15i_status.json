@@ -320,6 +320,282 @@
 "UFC_LCD": {
 "status": "works",
 "note": "The F-15E's UFC rows on the LCD (docs/f15i.md §4.5): the radios, the navigation and the update submenus; the F-15I's own LCD pages are not public, the F-15E's stand in."
+},
+"CAS_BIT": {
+"status": "moves",
+"note": "The sim's flight controls have no AFCS built-in test."
+},
+"ROLL_RATIO": {
+"status": "moves",
+"note": "The sim's flight controls have no roll ratio to switch."
+},
+"RAMP_L": {
+"status": "moves",
+"note": "The sim's engine has no inlet ramps."
+},
+"RAMP_R": {
+"status": "moves",
+"note": "The sim's engine has no inlet ramps."
+},
+"FUEL_DUMP": {
+"status": "moves",
+"note": "The sim's fuel has no dump."
+},
+"CFT_EMERG_TRANS": {
+"status": "moves",
+"note": "The sim's fuel has no transfer switches."
+},
+"EXT_TRANS": {
+"status": "moves",
+"note": "The sim's fuel has no transfer switches."
+},
+"RUD_TRIM": {
+"status": "moves",
+"note": "The sim's flight controls have no rudder trim here."
+},
+"LT_FORMATION": {
+"status": "moves",
+"note": "The sim's jet has no formation lights."
+},
+"LT_ANTI_COLL": {
+"status": "moves",
+"note": "The sim's anti-collision light follows POSITION."
+},
+"LT_TAIL_FLOOD": {
+"status": "moves",
+"note": "The sim's jet has no tail flood lights."
+},
+"CC_RESET": {
+"status": "moves",
+"note": "The sim's central computer has no faults to reset."
+},
+"RIC_ICS": {
+"status": "moves",
+"note": "The sim has no intercom."
+},
+"RIC_ILS": {
+"status": "moves",
+"note": "The sim's ILS has no audio."
+},
+"RIC_CRYPTO": {
+"status": "moves",
+"note": "The sim's IFF has no mode 4 codes."
+},
+"RIC_MIC": {
+"status": "moves",
+"note": "The sim has no intercom."
+},
+"RIC_VW_SILENCE": {
+"status": "moves",
+"note": "The sim's voice warnings have no silence button."
+},
+"UHF_ANT": {
+"status": "moves",
+"note": "The sim's radios have no antennas to select."
+},
+"VHF_ANT": {
+"status": "moves",
+"note": "Inoperative on the F-15E (TO section I)."
+},
+"RIC_TONE": {
+"status": "moves",
+"note": "The sim's radios send no tone."
+},
+"RIC_CIPHER": {
+"status": "moves",
+"note": "The sim's radios have no secure speech (KY-58)."
+},
+"IFF_MODE4": {
+"status": "moves",
+"note": "The sim's IFF has no mode 4."
+},
+"IFF_M4_LIGHT": {
+"status": "moves",
+"note": "The sim's IFF has no mode 4."
+},
+"IFF_MASTER": {
+"status": "moves",
+"note": "The sim's IFF transponder has no settings."
+},
+"OXY_EMERG": {
+"status": "moves",
+"note": "The sim has no oxygen system for this jet."
+},
+"OXY_100": {
+"status": "moves",
+"note": "The sim has no oxygen system for this jet."
+},
+"EXT_PWR": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"LT_UFC": {
+"status": "moves",
+"note": "The sim's UFC lighting has no control."
+},
+"LT_STBY_COMP": {
+"status": "moves",
+"note": "The cockpit has no lit standby compass."
+},
+"LT_CHART": {
+"status": "moves",
+"note": "The sim's cockpit has no chart light."
+},
+"LT_DISPLAY": {
+"status": "moves",
+"note": "The sim's displays have no day and night ranges."
+},
+"LT_WARN_CAUT": {
+"status": "moves",
+"note": "The sim's warning and caution lights have no dimming."
+},
+"NUC_CONSENT": {
+"status": "moves",
+"note": "The sim has no nuclear weapons."
+},
+"GND_PWR_1": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_2": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_3": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_4": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_CC": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_PACS": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"GND_PWR_MPDP": {
+"status": "moves",
+"note": "The sim has no external power."
+},
+"ANTI_G_TEST": {
+"status": "moves",
+"note": "The sim has no anti-g suit."
+},
+"VMAX": {
+"status": "moves",
+"note": "The sim's engine has no VMAX."
+},
+"NCTR_ENABLE": {
+"status": "moves",
+"note": "The sim's radar has no NCTR."
+},
+"FLYUP_ENABLE": {
+"status": "moves",
+"note": "The sim's terrain following has no automatic flyup."
+},
+"SEAT_ADJUST": {
+"status": "moves",
+"note": "The sim's seat does not move: the eye's height comes from the view settings."
+},
+"IFF_ANT_SEL": {
+"status": "moves",
+"note": "The sim's IFF has no antennas to select."
+},
+"EWWS_ENABLE": {
+"status": "moves",
+"note": "The sim has no EWWS."
+},
+"ARMT_SAFETY_ORIDE": {
+"status": "moves",
+"note": "The sim's armament has no gear handle interlock."
+},
+"VTRS_REC": {
+"status": "moves",
+"note": "The sim has no video recorder."
+},
+"VTRS_RESET": {
+"status": "moves",
+"note": "The sim has no video recorder."
+},
+"VTRS_MODE": {
+"status": "moves",
+"note": "The sim has no video recorder."
+},
+"COMPASS_SYNC": {
+"status": "moves",
+"note": "The sim has no AHRS compass system."
+},
+"COMPASS_SLAVE": {
+"status": "moves",
+"note": "The sim has no AHRS compass system."
+},
+"COMPASS_NS": {
+"status": "moves",
+"note": "The sim has no AHRS compass system."
+},
+"COMPASS_LAT": {
+"status": "moves",
+"note": "The sim has no AHRS compass system."
+},
+"AERP_1": {
+"status": "moves",
+"note": "The sim has no AERP gear."
+},
+"AERP_2": {
+"status": "moves",
+"note": "The sim has no AERP gear."
+},
+"AERP_KNOB": {
+"status": "moves",
+"note": "The sim has no AERP gear."
+},
+"OXY_COMM_OXY": {
+"status": "moves",
+"note": "The sim has no oxygen system for this jet."
+},
+"OXY_COMM_COMM": {
+"status": "moves",
+"note": "The sim has no intercom."
+},
+"LOX_TEST": {
+"status": "moves",
+"note": "The sim has no oxygen system for this jet."
+},
+"ANTI_FOG": {
+"status": "moves",
+"note": "The sim's windshield does not fog."
+},
+"TEMP_MODE": {
+"status": "moves",
+"note": "The sim has no cockpit temperature."
+},
+"ECS_FLOW": {
+"status": "moves",
+"note": "The sim has no cockpit air flow."
+},
+"TEMP_KNOB": {
+"status": "moves",
+"note": "The sim has no cockpit temperature."
+},
+"AIR_SOURCE": {
+"status": "moves",
+"note": "The sim has no bleed air."
+},
+"NUC_CONSENT_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+},
+"FLYUP_ENABLE_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+},
+"EWWS_ENABLE_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes; the switch under it does nothing in the sim."
 }
 }
 }

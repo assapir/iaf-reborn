@@ -837,6 +837,14 @@ def _part(kind, n, m, mats, r=0):
                                kit.cyl(n + "_port", (0, 0, 0.013), 0.009, 0.004, mats.alu, rot=(0, 0, 0), verts=20)))
 
 
+# The controls the sim works through _wired's own props and modes; every other named control is _control's.
+WIRED = {"ANTI_ICE_ENG", "ANTI_ICE_PITOT", "ANTI_ICE_WSHLD", "ANTI_SKID", "CAS_PITCH", "CAS_ROLL", "CAS_YAW",
+         "EMER_GEN", "ENG_CONTR_L", "ENG_CONTR_R", "ENG_MASTER_L", "ENG_MASTER_R", "EXT_LIGHTS", "FLAP", "FUEL_CFT",
+         "FUEL_EXT_CTR", "FUEL_EXT_WING", "GEN_L", "GEN_R", "INS", "JFS", "JTIDS", "LAND_TAXI", "LT_CONSOLE",
+         "LT_FLOOD", "LT_INST", "LT_TEST", "NAV_FLIR", "NAV_FLIR_GAIN", "OXY_SUPPLY", "RADAR", "RDR_ALT", "SLIPWAY",
+         "TEWS_VOL", "TF_COUPLE", "TF_RADAR", "TO_TRIM", "lamp_jfs_ready_0"}
+
+
 def _wired(node, m, mats):
     """The controls the sim works or moves (their props, modes and commands as before the rebuild; their legends are
     the texture's)."""
@@ -900,6 +908,40 @@ def _wired(node, m, mats):
         raise KeyError(node)
 
 
+# The rest of the consoles' controls (consoles.json's names): each its own node that a click moves through its
+# positions, as the drawing draws it (f15i_status.json says what each does in the sim). The knobs that turn without
+# detents (volumes, dimmers, trims, latitude) slide; the others step through these positions, `deg` apart.
+SLIDE_KNOBS = {"RUD_TRIM", "LT_FORMATION", "RIC_ICS", "RIC_ILS", "OXY_COMM_OXY", "OXY_COMM_COMM", "TEMP_KNOB",
+               "ECS_FLOW", "LT_UFC", "LT_CHART", "LT_WARN_CAUT", "COMPASS_LAT", "AERP_KNOB"}
+KNOB_STEPS = {"AIR_SOURCE": 4, "COMPASS_SLAVE": 3, "CFT_EMERG_TRANS": 3, "EXT_TRANS": 2}
+THREE_WAY = "T"  # consoles.json's 3-position toggle, drawn at its centre
+# The 2-position kinds (t, g, L) of three positions on the real jet (TO section I), drawn at the centre too
+THREE_POS = {"NUC_CONSENT", "RIC_CRYPTO", "RIC_MIC", "UHF_ANT", "IFF_MODE4", "IFF_M4_LIGHT", "SEAT_ADJUST",
+             "IFF_ANT_SEL", "OXY_EMERG", "TEMP_MODE"}
+SPRING_CENTRE = {"SEAT_ADJUST"}  # held up or down, back to the centre when let go (TO section I)
+
+
+def _control(node, kind, m, mats):
+    """A console control by its consoles.json kind, its property f15i/console/<node>."""
+    prop = "f15i/console/" + node.lower()
+    if kind in "tTgL":
+        three = kind == THREE_WAY or node in THREE_POS
+        f35.put_toggle(node, m, mats, prop, hi=2.0 if three else 1.0, modelled=1.0 if three else 0.0,
+                       guard=mats.red if kind == "g" else None, length=0.014 if kind == "L" else 0.010,
+                       rest=1.0 if node in SPRING_CENTRE else None)
+    elif kind in "kK":
+        r = 0.0075 if kind == "K" else 0.0055
+        if node in SLIDE_KNOBS:
+            f35.put_rotary(node, m, mats, prop, (), slide=True, r=r, h=0.009, ribs=8 if kind == "K" else 0)
+        else:
+            f35.put_rotary(node, m, mats, prop, ("",) * KNOB_STEPS.get(node, 3), deg=30.0, r=r, h=0.009,
+                           ribs=8 if kind == "K" else 0)
+    elif kind in "bB":
+        f35.put_push(node, m, mats, prop, w=0.0104 if kind == "b" else 0.015, round_=kind == "b")
+    else:
+        raise KeyError(node)
+
+
 def consoles(mats):
     face = kit.material("f15e_console_face", (1, 1, 1), roughness=0.62, image=bpy.data.images.load(CONSOLE_TEX))
     n = 0
@@ -923,16 +965,21 @@ def consoles(mats):
         for c in S.get("wall_controls", []):
             kind, px, py = c[:3]
             ref = next((y0 + y1) / 2 for _, _, (x0, y0, x1, y1) in S["wall"] if y0 <= py <= y1 and x0 - 30 <= px <= x1)
-            n += 1
-            _part(kind, f"sp{n}", wpage(side, px, py, ref), mats)
+            if c[3]:
+                _control(c[3], kind, wpage(side, px, py, ref), mats)
+            else:
+                n += 1
+                _part(kind, f"sp{n}", wpage(side, px, py, ref), mats)
         housings = [(c[1] - c[5] / 2, c[2] - c[6] / 2, c[1] + c[5] / 2, c[2] + c[6] / 2) for c in S["controls"]
                     if c[0] == "X"]
         for c in S["controls"]:
             kind, px, py, node = c[:4]
             on_x = kind != "X" and any(x0 <= px <= x1 and y0 <= py <= y1 for x0, y0, x1, y1 in housings)
             m = cpage(side, px, py, HOUSING_H if on_x else 0.0)  # (a control on a housing: on its top)
-            if node:
+            if node and node in WIRED:
                 _wired(node, m, mats)
+            elif node:
+                _control(node, kind, m, mats)
             else:
                 n += 1
                 _part(kind, f"sp{n}", m, mats, c[5:] if kind == "X" else c[5] if len(c) > 5 else 0)
@@ -1029,6 +1076,52 @@ def _grip_head(name, pts, z0, z1, mat, slope_out=0.0):
     return o
 
 
+# The grips' switches (TO Figs 1-13 and 1-14): each its own node, child of the stick or of the throttle, pressed
+# HOTAS_TRAVEL along its direction while its key is held (cockpit3d.gd _hotas: f15i.json "hotas"), the
+# antenna elevation wheel turned. HOTAS[node]: its grip's node.
+HOTAS = {}
+HOTAS_TRAVEL = 0.0015  # m (inferred: a hat's throw)
+HOTAS_WHEEL_DEG = 25.0  # the thumbwheel's turn at full up or down (inferred)
+
+
+# Each switch's key commands (modern-iaf/data/keys.json, the F-15I's notes on their labels; docs/f15i.md §4.1): the gun
+# trigger (66), weapon release (64), the castle (240: DMS and its press), trim (230), nosewheel steering (280, 0),
+# the auto acquisition switch (222: the radar's submode), the paddle (293), the communications switch (107: the
+# tower's call), speed brake (206), BOAT (62: forward, missile reject; 221, 1: aft, undesignate), weapon mode select
+# (251: SRM, MRM; 305, 2: GUN), TDC (221, 0: released, designate; 139, 140: the cursor's slew), COOLIE (101: up; 45:
+# down; 260: outboard), the thumbwheel (225: the antenna's elevation), laser fire (106), pinky (261, 263: the
+# countermeasures programs; 68, 69: chaff and flares).
+HOTAS_KEYS = {"trigger": [[66]], "pickle": [[64]], "castle": [[240]], "trim": [[230]], "nws": [[280, 0]],
+              "auto_acq": [[222]], "paddle": [[293]], "mic": [[107]], "spdbrk": [[206]], "boat": [[62], [221, 1]],
+              "wpn_mode": [[251], [305, 2]], "tdc": [[221, 0], [139], [140]], "coolie": [[101], [45], [260]],
+              "ant_elev": [[225]], "laser": [[106]], "cmd": [[261], [263], [68], [69]]}
+
+
+def hotas_hat(grip_, name, c, nrm, r, mats, four_way=False):
+    """f35.hat as a grip switch: its boss stays on the grip, the cap moves."""
+    pre = {"stick": "stickh_", "throttle": "throttleh_"}[grip_] + name
+    f35.hat(pre, c, nrm, r, mats, four_way=four_way)
+    bpy.data.objects[pre + "_boss"].name = pre.replace("h_", "m_", 1) + "_boss"
+    hotas_reg(grip_, name, -Vector(nrm).normalized())
+
+
+def hotas_reg(grip_, name, press, turn=False):
+    """The switch `name`'s parts (every object named <grip>h_<name>*) as the node hotas_<name>: pressed along
+    `press` (Blender's frame), or `turn`ed about it (the wheel)."""
+    pre = {"stick": "stickh_", "throttle": "throttleh_"}[grip_] + name
+    bpy.context.view_layer.update()
+    parts = [o.name for o in kit.scene().objects if o.name == pre or o.name.startswith(pre + "_")]
+    vs = [o.matrix_world @ Vector(b) for o in map(bpy.data.objects.get, parts) for b in o.bound_box]
+    centre = (Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2
+    prop = "f15i/hotas/" + name
+    anim = ({"prop": prop, "centre": [0, 0, 0], "axis": f35.gltf(press), "factor": HOTAS_WHEEL_DEG, "offset": 0.0}
+            if turn else
+            {"prop": prop, "type": "translate", "axis": f35.gltf(press.normalized()),
+             "factor": HOTAS_TRAVEL / PRESENT_SCALE, "offset": 0.0})
+    f35.reg("hotas_" + name, parts, centre, [anim], None)
+    HOTAS["hotas_" + name] = {"stick": "side_stick", "throttle": "throttle"}[grip_]
+
+
 def throttles(mats):
     """The two throttles side by side on the left console's inboard column (item 4): boxy heads on thin arms sliding
     in their slots (FO-2's plan, Fig 1-2 / 1-14's sides), static, their switches as parts; their parts throttlem_* (the
@@ -1051,12 +1144,14 @@ def throttles(mats):
         return at(px, py, z) + Vector((GRIP_SLOPE * (z - GRIP_HEADS[0][1]) / (GRIP_HEADS[0][2] - GRIP_HEADS[0][1]),
                                        0, 0))
 
-    f35.hat("throttlem_mic", thumb(1043, 645, 0.140), out, 0.0050, mats)
-    f35.hat("throttlem_spdbrk", thumb(1044, 657, 0.123), out, 0.0045, mats)
-    box("throttlem_boat", thumb(1042, 667, 0.107) + out * 0.002, (0.006, 0.013, 0.006), mats.hatg,
+    hotas_hat("throttle", "mic", thumb(1043, 645, 0.140), out, 0.0050, mats)
+    hotas_hat("throttle", "spdbrk", thumb(1044, 657, 0.123), out, 0.0045, mats)
+    box("throttleh_boat", thumb(1042, 667, 0.107) + out * 0.002, (0.006, 0.013, 0.006), mats.hatg,
         rot=(0, -math.degrees(lean), 0), bevel=0.002)
-    _grip_prism("throttlem_wpn_mode", [(1054, 683), (1030, 686.5), (1015, 681), (1017, 699), (1030, 693),
+    hotas_reg("throttle", "boat", -out)
+    _grip_prism("throttleh_wpn_mode", [(1054, 683), (1030, 686.5), (1015, 681), (1017, 699), (1030, 693),
                                        (1054, 690)], 0.088, 0.094, mats.knob, bevel=0.0015)
+    hotas_reg("throttle", "wpn_mode", Vector((0, 1, 0)))  # forward MRM, aft GUN: pressed toward its selection
     _grip_prism("throttlem_lift0", [(1075, 621.5), (1088, 619), (1089.5, 626), (1076.5, 628.5)], 0.080, 0.086,
                 mats.alu, bevel=0.0015)
     # The inboard head: the target designator's housing on its front (FO-2's tab) with the TDC, the coolie at its
@@ -1065,14 +1160,17 @@ def throttles(mats):
     # console: FO-2 draws one, outboard of the slots; Fig 1-2 marks it "not in view" behind the grips.)
     _grip_prism("throttlem_tdc_box", [(1128.75, 605), (1152.5, 598.75), (1155, 608.75), (1131.25, 613.75)], 0.122,
                 0.152, mats.knob, bevel=0.002)
-    f35.hat("throttlem_tdc", at(1142.5, 606, 0.137), Vector((0, 1, 0)), 0.0060, mats, four_way=True)
-    _grip_prism("throttlem_coolie", [(1167.5, 600), (1179, 597.5), (1180.5, 604), (1169, 606.5)], 0.142, 0.160,
+    hotas_hat("throttle", "tdc", at(1142.5, 606, 0.137), Vector((0, 1, 0)), 0.0060, mats, four_way=True)
+    _grip_prism("throttleh_coolie", [(1167.5, 600), (1179, 597.5), (1180.5, 604), (1169, 606.5)], 0.142, 0.160,
                 mats.hatg, bevel=0.002)
-    kit.cyl("throttlem_ant_elev", at(1201, 629.5, 0.150), 0.009, 0.0125, mats.hatg, rot=(0, 90, 0), verts=24)
+    hotas_reg("throttle", "coolie", Vector((0, -1, 0)))
+    kit.cyl("throttleh_ant_elev", at(1201, 629.5, 0.150), 0.009, 0.0125, mats.hatg, rot=(0, 90, 0), verts=24)
+    hotas_reg("throttle", "ant_elev", Vector((1, 0, 0)), turn=True)
     _grip_prism("throttlem_laser_box", [(1200, 637.5), (1213, 637.5), (1215, 663.5), (1202, 663.5)], 0.100, 0.140,
                 mats.knob, bevel=0.002)
-    f35.hat("throttlem_laser", at(1214, 646, 0.130), Vector((1, 0, 0)), 0.0045, mats)
-    box("throttlem_cmd", at(1215, 657, 0.108), (0.005, 0.012, 0.006), mats.hatg, bevel=0.002)
+    hotas_hat("throttle", "laser", at(1214, 646, 0.130), Vector((1, 0, 0)), 0.0045, mats)
+    box("throttleh_cmd", at(1215, 657, 0.108), (0.005, 0.012, 0.006), mats.hatg, bevel=0.002)
+    hotas_reg("throttle", "cmd", Vector((0, 0, 1)))  # the pinky switch: up program 2, down program 1
     box("throttlem_lift1", at(1140, 621, 0.088), (0.022, 0.012, 0.005), mats.alu, bevel=0.0015)
 
 
@@ -1090,15 +1188,20 @@ def stick(mats):
     g = f35.grip("stickm_grip", (sx, sy, sz + STICK_LEN - 0.14), sec, mats.grip, n=20)
     top = len(sec) - 2
     c, up, fwd = g[top][0], g[top][1], g[top][2]
-    f35.hat("stickm_trim", c + up * 0.004, up, 0.005, mats, four_way=True)
+    hotas_hat("stick", "trim", c + up * 0.004, up, 0.005, mats, four_way=True)
     for name, s, a, r, four in (("pickle", top - 0.4, 150, 0.0045, False), ("castle", top - 0.6, 200, 0.0045, True),
-                                ("nws", top - 1.6, 270, 0.0040, False)):
+                                ("nws", top - 1.6, 270, 0.0040, False), ("auto_acq", top - 0.9, 240, 0.0040, True)):
         p, nrm = f35.on_grip(g, s, a)
-        f35.hat(f"stickm_{name}", p, nrm + up * 0.4, r, mats, four_way=four)
+        hotas_hat("stick", name, p, nrm + up * 0.4, r, mats, four_way=four)
     p, _ = f35.on_grip(g, 2.6, 90)
     blade = [tuple(p + fwd * df - up * du) for df, du in ((-0.006, 0.0), (0.004, 0.004), (0.006, 0.014),
                                                          (0.004, 0.022), (-0.005, 0.026))]
-    kit.sweep("stickm_trigger", mats.hatg, kit.rounded_rect(0.006, 0.012, 0.002), f35.spline(blade, 10), ref=(1, 0, 0))
+    kit.sweep("stickh_trigger", mats.hatg, kit.rounded_rect(0.006, 0.012, 0.002), f35.spline(blade, 10), ref=(1, 0, 0))
+    hotas_reg("stick", "trigger", -fwd)
+    # The paddle switch: a lever across the grip's front below the trigger (TO Fig 1-13), pressed toward the grip.
+    p, _ = f35.on_grip(g, 1.4, 90)
+    kit.box("stickh_paddle", p + fwd * 0.012, (0.024, 0.004, 0.010), mats.hatg, bevel=0.0015)
+    hotas_reg("stick", "paddle", -fwd)
 
 
 def tub(mats):
@@ -1251,6 +1354,10 @@ def export(out):
     body = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o not in keep], "f15i_cockpit3d_body")
     for o in [body] + moving + list(named.values()):
         o.parent = root
+    for node, grip_ in HOTAS.items():  # the grips' switches ride on their grip (their place kept)
+        o, g = bpy.data.objects[node], bpy.data.objects[grip_]
+        o.parent = g
+        o.matrix_parent_inverse = Matrix.Translation(-g.location)
     handle = bpy.data.objects["gear_handle"]
     vs = [v.co for v in gear_lamp.data.vertices]
     c = (Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2
@@ -1307,6 +1414,10 @@ def export(out):
                                         [1.0, THROTTLE_AB / PRESENT_SCALE]]}]}}
     for node, (parts, pivot, recs) in ANIMS.items():
         meta["animations"][node] = recs
+    # The grips' switches and the key commands that press them (keys.json `press`: [command] or [command, p1]); the
+    # wheel turns by the sign of its command's p2 (cockpit3d.gd _hotas).
+    meta["hotas"] = {node: {"prop": "f15i/hotas/" + node[6:], "held": HOTAS_KEYS[node[6:]],
+                            "turn": node == "hotas_ant_elev"} for node in HOTAS}
     # The displays lit and blank (cockpit3d.gd _blank_screens): no F-15 format is built yet (the MPDs' and MPCD's,
     # phase 4a; the UFC's LCD pages, open; the engine monitor display's). Their glow: the CRTs' (MPDs) a faint green
     # black, the colour MPCD's neutral, the EMD backlit grey-green (inferred), the UFC P1's maroon.

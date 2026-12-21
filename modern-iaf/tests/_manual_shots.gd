@@ -55,8 +55,9 @@ const HIDE := ["THROTTLE", "anim000", "throttle", "side_stick"]
 ## picture's top follows the grid of their marks, so their rows lie level in the picture.
 const GRID := ["p_caution"]
 ## The panels whose far rows the model's own side wall hides from the square view (the landing gear panel's GND JETT and
-## EMER JETT): the camera turns about the picture's top by these degrees, to look past it.
-const TURN := {"p_gear": 25.0}
+## EMER JETT, the F-15I's intercom panel's outboard column, its left wall's switches): the camera turns about the
+## picture's top by these degrees, to look past it.
+const TURN := {"p_gear": 25.0, "p_left_wall": 40.0, "p_intercom": 20.0}
 
 var _turn := 0.0  # the next square picture's camera is turned about its top by this many degrees (TURN)
 var _grid := false  # the next square picture's top follows its marks' grid (GRID)

@@ -360,6 +360,7 @@ func setup_more() -> bool:
 ## panel's, then the legend lamps').
 func _setup_rules() -> void:
 	var props := PackedStringArray(SWITCH_PROPS) + PackedStringArray(meta.controls_props.keys())
+	props += PackedStringArray(meta.get("hotas", {}).values().map(func(h): return h.prop))  # the grips' (_hotas)
 	_rules = ClassDB.class_call_static("IafCockpit3d", "create", props)
 	for a in _anims:
 		_rules.add_anim(a[1], a[2])
@@ -1315,6 +1316,7 @@ func _process(delta: float) -> void:
 		clickable.sync()  # the switches wired to a system show its state
 		_systems(delta)
 	if _rules != null:  # the frame's rules in Rust (IafCockpit3d): the parts that moved, the lamps, the scrolls
+		_hotas()
 		_in = _inputs()
 		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
 		var moved: PackedInt32Array = _frame[0]
@@ -1329,6 +1331,46 @@ func _process(delta: float) -> void:
 	cockpit.hud_clip = _glass_outline()
 	cockpit.helmet_blanked = cockpit.dash() and _sight_in_cockpit()
 	_lighting()
+
+
+## Ours, the F-15I's grips' switches (<model>.json `hotas`, docs/f15i.md §4.1): each pressed while a key whose
+## command it stands for is held; the thumbwheel turned by the sign of its key's third value. The key records per
+## switch are found once, and again when the key table is reloaded.
+func _hotas() -> void:
+	var tv := _tv()
+	if not meta.has("hotas") or tv == null or tv.get("keys") == null:
+		return
+	if _hotas_keys.is_empty() or _hotas_table != tv.keys:
+		_hotas_table = tv.keys
+		_hotas_keys.clear()
+		for node in meta.hotas:
+			var h: Dictionary = meta.hotas[node]
+			var recs := []
+			for i in tv.keys.records.size():
+				var press: Array = tv.keys.records[i].press
+				if h.held.any(func(c): return _prefix(c, press)):
+					recs.append([i, signf(float(press[2])) if h.turn else 1.0])
+			_hotas_keys[h.prop] = recs
+	for prop in _hotas_keys:
+		var v := 0.0
+		for r in _hotas_keys[prop]:
+			if tv.keys.held(r[0], Settings.key_bindings):
+				v = r[1]
+		switches[prop] = v
+
+
+## A key command `c` ([command] or [command, p1]) that `press` begins with.
+static func _prefix(c: Array, press: Array) -> bool:
+	if c.size() > press.size():
+		return false
+	for k in c.size():
+		if int(c[k]) != int(press[k]):
+			return false
+	return true
+
+
+var _hotas_keys := {}  # the grips' switches' props -> [[key record, value]] (_hotas)
+var _hotas_table: RefCounted  # the key table they were found in
 
 
 ## The share (0..1) of the eye's move from `from` to `to` (points in the cockpit-view model's frame, this node's
