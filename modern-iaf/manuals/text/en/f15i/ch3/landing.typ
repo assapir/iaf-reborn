@@ -54,7 +54,7 @@ An ANTI-SKID caution, in flight or on the ground, may mean the loss of the anti-
 + Anti-skid switch: PULSER.
 + At taxi speed: anti-skid switch OFF.
 
-#in-sim[#row("ANTI_SKID") works (@gear); the ANTI-SKID caution and the pulser's coming on by itself are #term("not modelled").]
+#in-sim[#row("ANTI_SKID") works (@gear); out of NORM with the gear down it lights the ANTI-SKID caution and MASTER CAUTION. The anti-skid's own failure and the pulser's coming on by itself are #term("not modelled").]
 
 === Landing gear unsafe <emergency-gear-unsafe>
 #state("part")
@@ -79,7 +79,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 + If the gear extends: landing gear control circuit breaker reset.
 + If a leg still does not extend or cannot be seen down: the gear emergency landing chart (below). If any leg retracts: emergency landing gear handle pull, and do not reset it#to[section III, "Landing gear emergency extension", pages 3-34 and 3-35].
 
-#in-sim[#term("Not modelled"): the emergency extension. #row("ALT_GEAR") lowers the gear as the normal handle does.]
+#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (the course's hydraulic emergency); once pulled, the gear keeps coming down. #term("Not modelled"): the handle's RESET, the circuit breaker, a leg that does not extend.]
 
 === Landing with the gear not down <emergency-abnormal-gear>
 #state("part")

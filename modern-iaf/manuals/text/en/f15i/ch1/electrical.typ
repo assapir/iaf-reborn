@@ -35,5 +35,6 @@ External power plugs in near the nose wheel well and feeds the buses as a main g
   - *Emergency generator.* #row("EMER_GEN") at AUTO runs it on the utility hydraulic pumps while a main generator is off line, on the ground until 30 seconds after the first comes on line; at MAN and ISOLATE whenever the pumps turn it.
   - *External power.* A cold jet stands on the shelter's ground power unit. #row("EXT_PWR") at NORM puts it on the buses until the left generator comes on line; RESET springs back to NORM. #row("GND_PWR_MPDP") at ON lights the displays on external power alone; the other ground power switches keep their positions.
   - *A hit.* It can stop the main generator, or all the generators. #sym.arrow.r *The radar and the threat warning go; with all generators lost, the weapons, the instruments, the #term("HUD") and the jammer go too.*
-  - *#term("Not modelled").* The transformer-rectifiers; the L GEN, R GEN and EMER BST ON lights (the sim computes them; they are not drawn yet).
+  - *Cautions.* A generator off line lights its L GEN or R GEN light; the emergency generator running lights EMER BST ON, and on the ground with one generator on line after the emergency generator has shut off, EMER BST ON and BST SYS MAL light together. Each lights MASTER CAUTION (@warnings).
+  - *#term("Not modelled").* The transformer-rectifiers.
 ]

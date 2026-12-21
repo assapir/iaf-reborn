@@ -43,7 +43,7 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 
 The #term("ATDPS") guards against the yaw of a large thrust loss on one engine at high dynamic pressure: it puts both engines in their secondary mode until the jet leaves that region#to[section I, "Asymmetric thrust departure prevention system (ATDPS)"] (@engine). When its ATDP caution is on, the loss of an afterburner or a change to the secondary mode on one engine can take thrust off both engines: follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Asymmetric thrust departure prevention system (ATDPS) failure", page 3-8].
 
-#in-sim[The ATDPS puts both engines in the secondary mode when one engine's thrust is lost with the other in afterburner at high speed, and gives primary back as the speed falls (its region inferred: the flight manual gives no figure). #term("Not modelled"): the ATDP caution and its test.]
+#in-sim[The ATDPS puts both engines in the secondary mode when one engine's thrust is lost with the other in afterburner at high speed, and gives primary back as the speed falls (its region inferred: the flight manual gives no figure). The ATDP caution lights the ENGINE light and MASTER CAUTION. #term("Not modelled"): the ATDPS's test.]
 
 === Afterburner failure <emergency-ab-takeoff>
 #state("part")

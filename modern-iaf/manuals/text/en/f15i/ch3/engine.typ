@@ -131,7 +131,9 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
 #in-sim[
   - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on the other.
   - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #sym.arrow.r *The fire lights go out and the engine's thrust comes back.* Its afterburner stays lost. The extinguisher's single charge is the sim's own.
-  - #term("Not modelled"): a fire that spreads, the fire light's push, the fuel shut-off, the afterburner fire.
+  - Pressing the fire light shuts off that engine's fuel and bleed air: the engine winds down. The course's engine fire goes out with it; a fire from a hit needs the extinguisher (@fire).
+  - The course's engine fire goes out about 15 seconds after its throttle comes back to a quarter of its travel or less, or its fuel is cut. Kept above that, after 60 seconds it takes #term("PC1"), and after 120 seconds the engine fails for good.
+  - #term("Not modelled"): a fire from a hit that spreads, the afterburner fire.
 ]
 
 === Afterburner burn-through <emergency-burn-thru>

@@ -53,7 +53,7 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 
 #in-sim[
   - A leak after a hit #sym.arrow.r *the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,* with the engines running or not.
-  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). A failed transfer pump leaves the left wing tank's fuel to gravity: it transfers slower. #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. The FUEL LOW, BINGO and TRANSFER PUMP lights are not drawn yet.
+  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). A failed transfer pump leaves the left wing tank's fuel to gravity: it transfers slower. #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. FUEL LOW lights its light; FUEL LOW, the bingo caution and XFER PUMP light MASTER CAUTION (@fuel).
   - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
 ]
 
@@ -75,7 +75,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
   - Damage to the main generator #sym.arrow.r *the console says "Main generator failure"; the radar and the warning receiver are lost.*
   - Damage to both #sym.arrow.r *"Total generator failure": the radar, the weapons, the warning receiver, the instruments and the HUD are lost.* The engines and the flight controls keep working.
   - #row("GEN_L") and #row("GEN_R") each bring their own engine's generator on line; #row("EMER_GEN") runs the emergency generator as @electrical describes.
-  - #term("Not modelled"): the cautions' lights of this procedure (the sim computes them; they are not drawn yet).
+  - A generator off line lights its L GEN or R GEN light, the emergency generator running EMER BST ON, with MASTER CAUTION (@electrical).
+  - The course's electrical emergencies take the left generator, both, or both with the emergency generator's automatic start failed: #row("EMER_GEN") through ISOLATE to MAN brings it.
 ]
 
 === AMAD failure <emergency-amad>
@@ -97,7 +98,9 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 #in-sim[
   - Damage to the hydraulics #sym.arrow.r *the console says "Hydraulic control"; the stick moves the jet a quarter as much in pitch and roll.* The rudder pedals keep their effect.
   - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
-  - #term("Not modelled"): the cautions, the reservoir level sensing shutting a circuit.
+  - A utility pump low lights L PUMP or R PUMP, and a pump low the HYD light, with MASTER CAUTION (@hydraulic).
+  - The course's hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
+  - #term("Not modelled"): the other circuits' failures and their reservoir level sensing.
 ]
 
 === Flight control failures <emergency-flight-controls>

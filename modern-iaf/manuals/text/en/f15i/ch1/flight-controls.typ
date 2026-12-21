@@ -45,7 +45,9 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
   - *#term("BIT").* The CAS panel's BIT button, held on the ground with the holding brake on, runs the flight control BIT for 20 seconds.
   - *Flaps.* #key("Flaps up / down"). The flaps go 30° down in about 6 seconds; above 250 KCAS they blow up, and below 240 KCAS they come down again while the switch is at DN.
   - *Speed brake.* #key("Speedbrakes open (hold)") opens it, #key("Speedbrakes close") closes it. It opens to 60°, with the gear up or down. #term("Not modelled"): its closing past 25 units of angle of attack.
-  - *Tone.* A tone sounds in the air as the jet nears the angle-of-attack limit (the sim's own rule).
+  - *Tones.* The angle-of-attack tones (gear up and down) and the departure tone (gear up) sound as above (@ows).
+  - *Autopilot.* The UFC's A/P button or #key("Autopilot: level / nav / off") engages the autopilot: it holds the attitude and the heading, or, with NAV selected on its UFC submenu, steers to the steerpoint (@ufc). #term("Not modelled"): the TACAN and ground-track steering, attitude hold beyond 7° of bank, the radar altitude hold.
   - *A hit.* #sym.arrow.r *Flaps damaged: the flap key does nothing. Speed brake damaged: it closes and stays closed. All flight controls lost: the surfaces stay where they were.*
-  - *#term("Not modelled").* The autopilot; the spin recovery aid; the departure tone; the cautions' lights (a later slice).
+  - *Cautions.* A CAS axis off or a ratio at EMERG lights its caution: the FLT CONTR light on the caution lights panel and MASTER CAUTION (@warnings).
+  - *#term("Not modelled").* The spin recovery aid.
 ]

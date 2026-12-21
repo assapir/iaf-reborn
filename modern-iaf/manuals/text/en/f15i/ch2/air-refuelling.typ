@@ -36,5 +36,5 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
   - *Disconnect.* Leaving the boom's envelope, #key("A/R DISC: disconnect from the boom") (the release button's job), or the door closed. #sym.arrow.r *"Disconnect".* Back to pre-contact to be cleared again.
   - *Fuel switches.* The tanks fill only where the fuel control switches are at NORM (@fuel).
   - *Tanks full.* #sym.arrow.r *The boom lets go; "refuelling complete, cleared right wing".*
-  - *#term("Not modelled").* The fuel control switches' STOP REFUEL (every tank fills), the fill order and tank 1’s float switch, the external tanks' depressurisation, the switch's ORIDE position, the emergency air refuelling switch, the rendezvous, refuelling without radio.
+  - *#term("Not modelled").* The fuel control switches' STOP REFUEL as a position of its own (their one STOP position holds the tank in transfer and in refuelling), the fill order and tank 1’s float switch, the external tanks' depressurisation, the switch's ORIDE position, the emergency air refuelling switch, the rendezvous, refuelling without radio.
 ]

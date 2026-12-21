@@ -39,8 +39,10 @@ The headsets carry the tones of the gear warning, the angle of attack and depart
 In 2012 the Ra'am warned of a fault with a light and a high-pitched tone, with no voice#toi. Whether today's jet speaks, and in which language, is open.
 
 #in-sim[
-  - *Lights.* #row("lamp_master_caution_0") lights with a caution and goes out when pressed; #row("LT_TEST") lights every lamp. The warning and caution lights over the right MPD are drawn and do not light.
+  - *Lights.* #row("lamp_master_caution_0") lights with a new caution of the jet's systems and goes out when pressed; the caution stays until its cause is gone. #row("LT_TEST") lights every lamp.
+  - *Over the right MPD.* AI and SAM light with the threat warning's air intercept and SAM threats, TF FAIL with a terrain-following failure (@pods). EMIS LMT, left of MASTER CAUTION, lights while the UFC's EMIS LMT is selected. The legends' places are a secondary source's (second-hand).
+  - *Caution lights panel.* L GEN and R GEN (@electrical), EMER BST ON and BST SYS MAL, FUEL LOW (@fuel), ENGINE (@engine), FLT CONTR (@flight-controls), HYD (@hydraulic), and the dispenser's PROGRAM, MINIMUM, CHAFF and FLARE (@ew) light with their causes. After a #term("BIT") ends NO GO, AV BIT lights. NUCLEAR lights on the lamp test only.
   - *Master caution.* A hit that damages a system #sym.arrow.r *lights the master caution.*
-  - *Voice.* The sim speaks the F-15’s voice warnings: "Warning", "Caution" and "Bingo"; the #jet.short's own voice set is open.
-  - *#term("Not modelled").* The displays' cautions and moving them between displays; the silence button.
+  - *Voice.* The sim speaks the F-15’s voice warnings "Warning", "Caution" and "Bingo", and the F-15E's "Over G" (@ows) and "Low altitude" (@instruments); the #jet.short's own voice set is open.
+  - *#term("Not modelled").* The displays' caution legends and moving them between displays; the AB BURN THRU, CANOPY UNLOCKED and LOW ALT lights; the silence button.
 ]

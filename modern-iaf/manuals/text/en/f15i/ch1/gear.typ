@@ -36,5 +36,6 @@ A hook under the rear fuselage stops the jet on a runway's arresting cable. Its 
   - *Steering.* The nose wheel steers with the rudder, 15° each side; #key("Missile seeker: UNCAGE / CAGE") on the ground, the nose gear steering button, gives 45° until the next press or the take-off.
   - *Hook.* #row("HOOK") (#key("Arresting hook (DOWN / UP)")) lowers and raises the hook. The runways have no cable to catch.
   - *A hit.* It can damage the gear: #sym.arrow.r *a leg stays where it is.*
-  - *#term("Not modelled").* The emergency gear handle's own system (#row("ALT_GEAR") lowers the gear as the normal handle does).
+  - *Emergency gear.* #row("ALT_GEAR") pulled lowers the gear, also with the utility system's circuit A lost (@hydraulic); once pulled, the gear keeps coming down.
+  - *Cautions.* ANTI-SKID out of NORM with the gear down, and the hook down, light their cautions and MASTER CAUTION (@warnings).
 ]

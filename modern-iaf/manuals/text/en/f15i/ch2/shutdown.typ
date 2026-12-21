@@ -27,7 +27,7 @@ Do these steps once the jet is off the runway and slow.
   figs: ("left_fwd", "left_aft", "right_console", "front"),
 )
 
-The real jet may taxi on one engine: the avionics off but the right display, one throttle OFF and its engine master switch OFF. The other engine then runs at 71 to 73~% to keep enough cooling air for the avionics#to[section II, "Single-engine taxi", pages 2-17 and 2-18]. In the sim the two engines run as one: #term("not modelled").
+The real jet may taxi on one engine: the avionics off but the right display, one throttle OFF and its engine master switch OFF. The other engine then runs at 71 to 73~% to keep enough cooling air for the avionics#to[section II, "Single-engine taxi", pages 2-17 and 2-18]. In the sim one throttle to OFF (#key("Left throttle OFF / IDLE") or #key("Right throttle OFF / IDLE")) stops its engine, and the jet taxis on the other; the avionics' cooling is #term("not modelled").
 
 === Engine shutdown <shutdown-engine>
 

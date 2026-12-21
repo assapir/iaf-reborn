@@ -21,8 +21,9 @@ The #jet.short has two engines, each with its own generator, hydraulic pumps and
 A fault shows on the red warning lights, on the amber caution lights with the master caution light, as a caution message on the displays, and by the voice warning system ("Warning, engine fire, left"). Chapter 1 describes them (@warnings).
 
 #in-sim[
-  - A fault comes from damage (a hit, the gear down at too high a speed, a hard touchdown, a load past the structure's limit) or from the pilot's own actions (an empty tank, a throttle at OFF). Systems do not fail by chance.
+  - A fault comes from damage (a hit, the gear down at too high a speed, a hard touchdown, a load past the structure's limit) or from the pilot's own actions (an empty tank, a throttle at OFF), or is one of the training course's emergencies (an engine fire, a flame-out, a hydraulic, generator or flight control failure). Systems do not fail by chance.
   - Every piece of damage #sym.arrow.r *lights the master caution and the voice says "Caution"* (with "Warning" for a fire, an engine). A missile's hit also shakes the jet. #row("lamp_master_caution_0") lights.
   - Damage can take: either engine (it stops, or it burns), either afterburner, the fuel (a leak), the hydraulics, the flight controls, the generators, the flaps, the speed brake, the gear, the instruments, the #term("HUD") and the weapons. The left and right engines are hit apart.
-  - #term("Not modelled"): the failures this chapter names that come without damage (a stall, an engine control fault, a single generator, a boost pump, the #term("CAS")), the caution messages and the voice warnings by name.
+  - The jet's cautions light the caution lights panel and MASTER CAUTION (@warnings).
+  - #term("Not modelled"): the other failures this chapter names that come without damage (a stall, an engine control fault, a boost pump, the #term("CAS")), the caution messages on the displays and the voice warnings by name.
 ]

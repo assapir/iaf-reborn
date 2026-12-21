@@ -66,6 +66,7 @@ The engine ANTI-ICE switch (ON, OFF, TEST), #row("ANTI_ICE_ENG"), sends hot air 
   - *Switches.* #row("ENG_MASTER_L") and #row("ENG_MASTER_R") open and cut each engine's fuel (#key("L ENG MASTER ON / OFF"), #key("R ENG MASTER ON / OFF")). #row("ENG_CONTR_L") or #row("ENG_CONTR_R") at OFF puts its engine in the secondary mode: no afterburner, about 70~% of military thrust. The ATDPS puts both in it when one engine's thrust is lost with the other in afterburner at high speed (its region inferred: the flight manual gives no figure).
   - *One engine lost.* A hit or a cut-off stops one engine: #sym.arrow.r *the jet keeps half its thrust and yaws toward the stopped engine.* In the air a stopped engine windmills: 12~% RPM at 350 kt, and the throttle relights it from there.
   - *Instruments.* #row("EMD") is lit and blank: its format is not drawn yet.
-  - *#term("Not modelled").* The intakes' ramps and their switches; the ground idle; the anti-ice and the inlet ice; the oil system.
+  - *Cautions.* An engine in the secondary mode lights its ENG CONTR caution, its oil pressure at 8~psi or less its OIL PRESS caution, and the ATDPS the ATDP caution; each lights the ENGINE light on the caution lights panel and MASTER CAUTION (@warnings).
+  - *#term("Not modelled").* The intakes' ramps and their switches; the ground idle; the anti-ice and the inlet ice; the oil system's own faults.
   - *VMAX.* #row("VMAX") moves; the -229 engine does not respond to it, as in the real jet.
 ]
