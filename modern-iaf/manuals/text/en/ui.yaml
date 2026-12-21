@@ -32,7 +32,7 @@ checklist: Checklist
 checklist_intro: The jet's full checklist card, as the notebook shows it in flight. An open circle marks an item the sim does not check; read it and go on.
 keys: Key card
 keys_intro: "Every key of the sim's key table: first on a drawn keyboard, one for the keys alone and one for each modifier key held, then in tables by the groups of the Keys screen. A key can be changed on that screen; this card shows the defaults."
-key_layers: {"": Keys alone, Shift: Keys with Shift held, Ctrl: Keys with Ctrl held, Alt: Keys with Alt held, Ctrl + Shift: Keys with Ctrl and Shift held, Ctrl + Alt: Keys with Ctrl and Alt held}
+key_layers: {"": Keys alone, Shift: Keys with Shift held, Ctrl: Keys with Ctrl held, Alt: Keys with Alt held, Ctrl Shift: Keys with Ctrl and Shift held, Ctrl Alt: Keys with Ctrl and Alt held}
 keyboard_number: "A function too long for its cap: see the list under the keyboard."
 keyboard_note: "The sim reads a key by its place on the keyboard, so the drawing holds for every language's keyboard. The caps show the US legends on the ISO layout."
 key_layers_mac:
@@ -40,8 +40,8 @@ key_layers_mac:
   Shift: "macOS: hold Shift."
   Ctrl: "macOS: hold Cmd (the dark Win / Cmd key); Ctrl works as well. With Q and with M hold Ctrl: macOS keeps Cmd with those two keys for itself (quit, minimise). With the arrows hold Cmd: macOS keeps Ctrl with the arrows for its desktops."
   Alt: "macOS: hold Option."
-  Ctrl + Shift: "macOS: hold Cmd and Shift; Ctrl and Shift work as well."
-  Ctrl + Alt: "macOS: hold Cmd and Option; Ctrl and Option work as well."
+  Ctrl Shift: "macOS: hold Cmd and Shift; Ctrl and Shift work as well."
+  Ctrl Alt: "macOS: hold Cmd and Option; Ctrl and Option work as well."
 key_tables: Key tables
 attributions: Attributions
 attributions_intro: "Every third-party source the game uses, with its licence. The list is drawn from the game's own record of credits, the one its setup and its Attributions screen show."

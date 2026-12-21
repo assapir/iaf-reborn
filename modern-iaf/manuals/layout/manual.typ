@@ -877,7 +877,7 @@
 )
 #let kb-split(r) = {
   let p = r.key.split(" + ")
-  (p.slice(0, -1).join(" + ", default: ""), p.last())
+  (p.slice(0, -1).join(" ", default: ""), p.last())
 }
 // Every listed command has its cap on one of the keyboards, and a cap holds one command. (A second command on a key,
 // a jet's own for one, stops the build here: the cap then needs a way to show two.)
@@ -917,7 +917,7 @@
     let r = bound.at(c.name, default: none)
     let enter = c.name == "Return"
     let (w, h) = (c.w * kb-u - 2pt, (if enter { 1 } else { c.h }) * kb-v - 2pt)
-    let held = c.name in mods.split(" + ") or (c.name == "Win" and mods.contains("Ctrl"))
+    let held = c.name in mods.split(" ") or (c.name == "Win" and mods.contains("Ctrl"))
     let body = if r != none {
       let (aw, ah) = (w - 2 * pad, h - 2 * pad - 10pt)
       let fits = (
