@@ -131,6 +131,18 @@ impl IafEo {
         eo::time_to_impact(vec3(pos), vec3(vel), vec3(aim_at))
     }
 
+    /// The TGP's next picture mode (`eo::video_next`): 0 WHOT, 1 BHOT, 2 TV.
+    #[func]
+    fn video_next(cur: i64, polarity_only: bool) -> i64 {
+        eo::video_next(cur, polarity_only)
+    }
+
+    /// Picture mode `v`'s legend (`eo::VIDEO`).
+    #[func]
+    fn video_legend(v: i64) -> GString {
+        GString::from(*usize::try_from(v).ok().and_then(|i| eo::VIDEO.get(i)).unwrap_or(&eo::VIDEO[0]))
+    }
+
     /// The automatic laser's lead (s): the DED's LASER ST TIME.
     #[func]
     fn laser_start_s() -> f64 {

@@ -90,6 +90,8 @@ var on_radar_event: Callable
 ## in_range}); MFD events for them (mfd_event(ev, arg)) and MENU "FLIR" (flir_on(mfd) -> bool).
 var eo := {}
 var eo_texture: Texture2D
+## Ours, Modern IAF: the pod's monochrome video (terrain_view.gd eo_video), null in the 1998 game.
+var eo_video: Texture2D
 ## Ours (Modern IAF, the F-35I's DAS format; pcd_formats.gd das): the DAS camera's picture (terrain_view.gd
 ## _update_das_view), when the format last drew (ms; the camera renders only while it does) and its picture's aspect.
 var das_texture: Texture2D

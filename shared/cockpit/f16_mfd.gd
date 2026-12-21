@@ -1080,7 +1080,8 @@ func _has() -> void:
 
 
 ## The TGP (figs. 1-163, 1-164): over the pod's picture, the mode row (A-G, WIDE / NARO, the laser on OSB 3, ours),
-## the zoom by its triangles, WHOT, the cross, and the range bottom right (L with the laser, T without).
+## the zoom by its triangles, the picture mode on OSB 6 (WHOT; with the modern MFDs WHOT / BHOT / TV), the cross,
+## and the range bottom right (L with the laser, T without).
 func tgp() -> void:
 	var f: Dictionary = cockpit.eo.get("flir", {})
 	var pod := int(cockpit.eo.get("pod", 3)) if modern else 3
@@ -1088,7 +1089,7 @@ func tgp() -> void:
 	label(1, "STBY" if pod == 2 else "A-G")
 	if not modern:
 		label(5, "CNTL")
-	label(6, "WHOT")
+	label(6, ClassDB.class_call_static("IafEo", "video_legend", int(cockpit.eo.get("video", 0))) if modern else "WHOT")
 	var col := c("text")
 	if modern and not cockpit.eo.get("flir_pod", false):
 		centred(66, 66, "NO POD", col)
@@ -1383,6 +1384,9 @@ func _own(f: String, osb: int) -> void:
 				7:
 					if f == "TGP" and modern:
 						m._mfd_event(TGP_CZ_EVENT)
+				6:
+					if f == "TGP" and modern:
+						m._mfd_event(TGP_VIDEO_EVENT)
 
 
 ## The RESET MENU's entries (IafF16Mfd.press; dash-34 p. 1-63), then back on the format it was opened from: MSMD
@@ -1428,6 +1432,8 @@ const MSMD_EVENT := -6
 ## Ours, the modern MFDs: the TGP's STBY / A-G (OSB 1) and CZ (OSB 7) (player_weapons.gd mfd_event).
 const TGP_STBY_EVENT := -4
 const TGP_CZ_EVENT := -5
+## Ours, the modern MFDs: the TGP's OSB 6, the picture mode WHOT / BHOT / TV (player_weapons.gd mfd_event).
+const TGP_VIDEO_EVENT := -7
 ## Ours, Modern IAF's bombs: the A-G submode menu's pick, OSB 18 the fuze, OSB 17 the arming delay (player_weapons.gd
 ## mfd_event; modern-iaf/docs/weapons.md §9).
 const SUBMODE_EVENT := -30

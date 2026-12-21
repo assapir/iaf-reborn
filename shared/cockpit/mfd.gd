@@ -958,8 +958,10 @@ func _draw_pictures() -> void:
 		_draw_map_picture(r, RADAR_RANGES[clampi(int(r.get("idx", 1)), 1, 6) - 1])
 	elif page == FLIR or (page == TV and int(cockpit.eo.get("tv", {}).get("status", 0)) != 0 and _video()):
 		if cockpit.eo_texture != null and cockpit.eo.get("camera", false):
-			# The video at the GAIN rocker's gain (gain: 1 at rest, the picture as before).
-			_under.draw_texture_rect(cockpit.eo_texture, Rect2(10, 10, 112, 112), false, Color(gain, gain, gain))
+			# The video at the GAIN rocker's gain (gain: 1 at rest, the picture as before); Modern IAF's TGP the pod's
+			# monochrome video (cockpit.eo_video).
+			var pod: Texture2D = cockpit.eo_video if page == FLIR and cockpit.eo_video != null else cockpit.eo_texture
+			_under.draw_texture_rect(pod, Rect2(10, 10, 112, 112), false, Color(gain, gain, gain))
 
 
 ## The TV page's video: the real formats' WPN decides (f16_mfd.gd wpn_video), the original's always.

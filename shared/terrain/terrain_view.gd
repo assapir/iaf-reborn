@@ -1060,6 +1060,9 @@ func _setup_weapons() -> void:
 ## 6 with the cockpit drawn.
 var eo_viewport: SubViewport
 var eo_camera: Camera3D
+## Ours, Modern IAF's targeting pods (modern-iaf/docs/research/pods.md §3.1): the EO picture as the pod's monochrome
+## video (pod_video.gdshader, in the TGP's mode cockpit.eo.video), a pass every pod format draws (cockpit.eo_video).
+var eo_video: SubViewport
 ## The full-screen weapon MFD (Z, docs/mfd.md §3): the overlay (shared/cockpit/fs_mfd.gd) while weapons.full_screen.
 var fs_mfd: Control
 
@@ -1106,6 +1109,8 @@ func _update_full_screen() -> void:
 	get_viewport().disable_3d = on
 	if on:
 		fs_mfd.picture = eo_viewport.get_texture() if eo_viewport != null else null
+		if eo_video != null and weapons.eo.mode == weapons.eo.FLIR:
+			fs_mfd.picture = eo_video.get_texture()  # Modern IAF: the pod's monochrome video
 		fs_mfd.waypoint_at = null
 		if eo_camera != null and cockpit.current_waypoint < route.size():
 			var w: Vector2 = route[cockpit.current_waypoint].world
@@ -1154,12 +1159,15 @@ func _update_eo_view() -> void:
 		add_child(eo_viewport)
 		cockpit.eo_texture = eo_viewport.get_texture()
 	eo_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if show else SubViewport.UPDATE_DISABLED
+	if eo_video != null:
+		eo_video.render_target_update_mode = eo_viewport.render_target_update_mode
 	if not show:
 		return
 	# The MFD's 112 px video rect, or the full-screen RENDER_RECT 385×382 (the window height over 480).
 	var px := maxi(int(round(112.0 * cockpit.ui_scale())), 16)
 	var s := get_viewport().get_visible_rect().size.y / 480.0
 	eo_viewport.size = Vector2i(int(385 * s), int(382 * s)) if full else Vector2i(px, px)
+	_update_eo_video()
 	eo_camera.near = camera.near
 	eo_camera.far = camera.far
 	eo_camera.fov = weapons.eo.FOV_DEG / weapons.eo.zoom
@@ -1168,6 +1176,28 @@ func _update_eo_view() -> void:
 	var ahead: Vector3 = world_to_scene(w + weapons.eo_dir * 1000.0)
 	eo_camera.current = true
 	eo_camera.look_at_from_position(to_global(eye), to_global(ahead), Vector3.UP)  # its own viewport: global
+
+
+## The pod's video pass (eo_video), Modern IAF only: the 1998 game's pages keep the view's colours.
+func _update_eo_video() -> void:
+	if not Settings.modern_mfds():
+		return
+	if eo_video == null:
+		eo_video = SubViewport.new()
+		eo_video.disable_3d = true
+		var r := TextureRect.new()
+		r.texture = eo_viewport.get_texture()
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shared/cockpit/pod_video.gdshader")
+		r.material = mat
+		eo_video.add_child(r)
+		add_child(eo_video)
+		cockpit.eo_video = eo_video.get_texture()
+	eo_video.size = eo_viewport.size
+	eo_video.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	(eo_video.get_child(0).material as ShaderMaterial).set_shader_parameter("video", int(cockpit.eo.get("video", 0)))
 
 
 ## The views the terrain refines for besides the jet (terrain.gd `looks`): the active camera when its field of view is

@@ -169,7 +169,7 @@ secondary sources[^dcs-f16][^hb-lantirn][^bms-forum-laser]):
    the last "a digital zoom of the Narrow FoV"[^hb-lantirn]).
 5. **Track:** TMS up starts a track; point track holds a vehicle, area track holds a patch of ground, with no track
    the line of sight is inertially stabilised (the branch's `INR`, §4); TMS down returns to slaved.
-6. **Picture:** FLIR white-hot / black-hot, gain and level; CCD TV by day on the Litening[^fas-litening].
+6. **Picture:** FLIR white-hot / black-hot, gain and level; CCD TV by day on the Litening[^fas-litening] (§3.5).
 7. **Laser:** LASER ARM on the cockpit's switch panel; with the TGP the SOI and its line of sight not blocked by the
    jet, the trigger's first detent fires the laser while held[^bms-forum-laser]; the page shows the laser code and
    `L` flashing while it fires (F-14 LANTIRN[^hb-lantirn]). Laser spot search (the Litening's spot tracker) looks for
@@ -222,6 +222,32 @@ Correction for [../avionics-plan.md](../avionics-plan.md) row B5 ("LANTIRN on th
 carried the LANTIRN family's export pods, the Sharpshooter and the Pathfinder (1992), then the Litening in place of
 the Sharpshooter (§1). The plan's decided §8.2 (the Litening on both F-16s) matches this.
 
+### 3.5 The pod's picture (researched 21 December 2026)
+
+The user, 21 December 2026, approved making the F-16s' and the F-35I's pod pictures black and white like the
+F-15I's: "pods: ok".
+
+- **Litening (F-16I, F-16C/D, F-15I):** a FLIR and a CCD television camera[^fas-litening][^w-litening]. The US maker
+  offers "FLIR, B/W and color TV" video, the colour high-definition TV on newer cockpit displays and tablets, for its
+  fourth-generation pods[^ngc-litening]. Which Litening version and which display the IAF's jets have in 2026 is open
+  (§2.3); the game shows the FLIR and a black and white TV (inferred: the colour TV needs the newest pod and display).
+- **The modes on the F-16 TGP format:** OSB 6 shows the mode, `WHOT` / `BHOT` (the dash-34's format, already traced in
+  [../../../docs/real-mfd.md](../../../docs/real-mfd.md)). Secondary, simulator manuals: WHOT shows hot things white,
+  BHOT black, TV the camera's picture; TMS left with the TGP the SOI flips WHOT and BHOT, and OSB 6 also reaches
+  TV[^hoggit-tgp][^uoaf-tgp]. The two disagree on the details (one has TV only on the OSB); the game steps OSB 6
+  WHOT → BHOT → TV and flips WHOT / BHOT on TMS left.
+- **F-35I EOTS:** the EOTS combines a FLIR and infrared search and track; the Advanced EOTS upgrade adds short-wave
+  infrared, high-definition television and an infrared marker[^lm-aeots]. No public source shows a TV camera in the
+  baseline EOTS, whether the Adir has the Advanced EOTS (open), or the TFLIR format's polarity control (open). The
+  game shows the EOTS's FLIR white-hot, with no polarity or TV control.
+- **F-15I:** its TGT IR format shows the FLIR white-hot (docs/f15i.md §4.6); a polarity or TV control on it is not
+  started (the format's layout is in the non-public TO 1F-15E-34).
+- **How the game draws it:** the game's view from the pod, through one monochrome pass
+  (`shared/cockpit/pod_video.gdshader`, `terrain_view.gd` `_update_eo_video`) that the F-16 TGP, the F-15I's TGT IR and
+  the F-35I's TFLIR draw: the FLIR's heat inferred from the view's brightness with the sky and water cold; the TV the
+  view's brightness in grey. The mode rule is `iaf_avionics::eo::video_next`.
+- **Reference photos:** no openly licensed photo of a Litening's or the EOTS's cockpit video was found (open).
+
 ## 4. What Modern IAF has today
 
 - **The plan:** [../avionics-plan.md](../avionics-plan.md) rows M6 (TGP), S11 (laser bombs), B5, R14 (TF from the pod),
@@ -267,7 +293,7 @@ more. Kind: **wire** = existing logic reached; **extend** = existing logic grown
 | P2 | Litening model: convert FlightGear's `AN-AAQ-28` in place of the AAQ-13 stand-in (approved and merged 17 Nov) | the right pod on the jet in the hangar, loadout and flight | S | art | FlightGear F-16 `LITENING_AT`, GPL-2.0-or-later, authors already credited | 4 |
 | P3 | **Done 17 Nov** (slice 6). Barak: fix row B5 in the plan (the Litening is already on its station 5, slice 4) | the plan as the IAF flew it | S | docs | — | 6 |
 | P4 | **Built 17 Nov** ([../weapons.md](../weapons.md) §7.3; no centreline store: no sim store hangs there). **Pod stations: split the sim's station 5 into 5L / 5R** (and a centreline 5): the navigation pod on 5L, the Litening on 5R (§2.3); weight and drag per pod; jettison keeps the pods. Now needed: both F-16s carry two chin pods | the real two-pod load, its weight and picture | M | extend (`sim.rs` stations, unit records, the loadout screen) | — | 6 |
-| P5 | **Built 17 Nov** (pods part 1, [../weapons.md](../weapons.md) §7.2). TGP cockpit procedure complete: pod power and cool-down, WIDE / NARO / expand, WHOT / BHOT, CCD TV, laser code, `L` flashing, the trigger's first detent as the laser key, masking by the jet | the real pod workflow | M | extend (`eo.rs`, `f16_mfd.rs` / `.gd`) | — | 4 (rest) or 9 |
+| P5 | **Built 17 Nov** (pods part 1, [../weapons.md](../weapons.md) §7.2). TGP cockpit procedure complete: pod power and cool-down, WIDE / NARO / expand, WHOT / BHOT and CCD TV (the monochrome picture, 21 Dec, §3.5), laser code, `L` flashing, the trigger's first detent as the laser key, masking by the jet | the real pod workflow | M | extend (`eo.rs`, `f16_mfd.rs` / `.gd`) | — | 4 (rest) or 9 |
 | P6 | Not started (outside pods part 2). Laser spot search: find a wingman's or a ground team's laser spot | buddy lasing in missions | M | new (`eo.rs`; a lasing wingman in the AI) | — | 9 |
 | P9 | **Built 17 Nov** (the Pathfinder's shape the AN/AAQ-13's, inferred). **Navigation pods as stores on 5L:** the AN/AAQ-13 on the Sufa (204.6 kg[^w-lantirn]); the Pathfinder on the Barak (84 kg, 198 cm[^fi-pathfinder]) | the pod on the jet, its weight and drag; the FLIR and TF items need it | S | wire (data) | the AAQ-13: `flrpod.glb` (already ours); the Pathfinder: none found (the AAQ-13 shape is a stand-in, inferred) | 6, with P4 |
 | P7 | **Built 19 Nov** (pods part 2, [../weapons.md](../weapons.md) §7.4). **Navigation FLIR on the HUD** with the navigation pod (both jets): the FLIR format's STBY / OPER and warm-up, a thermal-look picture drawn inside the HUD, gain / level, snap-look; usable by day and at night (the user's "no" to night missions first) | the HUD picture of the terrain ahead | M–L | new (render; GPU budget on the Iris Xe) | none (a shader) | 6, after P9 |
@@ -395,6 +421,18 @@ front end's strings: [hebrew-store-names.md](hebrew-store-names.md) (17 November
     https://ainonline.com/aviation-news/2011-06-19/paris-2011-rafael-celebrates-litening-pod-success-shows-new-version-here
 [^fas-litening]: FAS Military Analysis Network, "LITENING" (three fields of view, the wide one on the HUD for
     navigation; CCD; laser spot detector): https://man.fas.org/dod-101/sys/smart/litening.htm
+[^ngc-litening]: Northrop Grumman, *LITENING Advanced Targeting Pod* datasheet DS-456 (2020; "Digital, high definition
+    video in the cockpit. Available for tablet computers and newer cockpit displays in FLIR, B/W and color TV"):
+    https://cdn.northropgrumman.com/-/media/wp-content/uploads/Northrop-Grumman-LITENING-Targeting-Pod-datasheet.pdf
+[^hoggit-tgp]: Secondary. Hoggit wiki, "The TGP" (Falcon BMS: WHOT, BHOT, TV; TMS left, the OSB):
+    https://wiki.hoggitworld.com/view/The_TGP
+[^uoaf-tgp]: Secondary. UOAF Codex, "Air-to-ground TGP" (Falcon BMS: the polarity on OSB 6 or TMS left; TV on OSB 6 or
+    TMS left twice), https://codex.uoaf.net/index.php/Air-to-ground_TGP (refused automated access; as the search
+    engine returned it, 21 December 2026)
+[^lm-aeots]: Lockheed Martin, "Lockheed Martin Offers Advanced Electro-Optical Targeting System for the F-35 Lightning
+    II", 10 September 2015 (EOTS: a FLIR and IRST; Advanced EOTS: short-wave infrared, high-definition television, an
+    infrared marker):
+    https://news.lockheedmartin.com/2015-09-10-Lockheed-Martin-Offers-Advanced-Electro-Optical-Targeting-System-for-the-F-35-Lightning-II
 [^fas-lantirn]: FAS Military Analysis Network, "LANTIRN" (the navigation pod's TFR and FLIR on the HUD; the targeting
     pod; weights): https://man.fas.org/dod-101/sys/smart/lantirn.htm
 [^w-lantirn]: Wikipedia, "LANTIRN" (the two pods, weights, operators): https://en.wikipedia.org/wiki/LANTIRN

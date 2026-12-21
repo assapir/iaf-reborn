@@ -393,11 +393,33 @@ pub fn time_to_impact(pos: Vec3, vel: Vec3, aim: Vec3) -> f64 {
     (aim - pos).length() / vel.length().max(1.0)
 }
 
+/// The Litening's picture modes on the TGP format's OSB 6 (modern-iaf/docs/research/pods.md §3.1): 0 the FLIR
+/// white-hot, 1 the FLIR black-hot, 2 the CCD television; all three monochrome.
+pub const VIDEO: [&str; 3] = ["WHOT", "BHOT", "TV"];
+
+/// The next picture mode after `cur`: OSB 6 (`polarity_only` false) steps WHOT, BHOT, TV; TMS left with the TGP the
+/// SOI (`polarity_only`) flips the FLIR's polarity, from TV back to WHOT (secondary: simulator manuals, §3.1).
+pub fn video_next(cur: i64, polarity_only: bool) -> i64 {
+    match (cur, polarity_only) {
+        (0, _) => 1,
+        (1, false) => 2,
+        _ => 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const NONE: &dyn Fn(&str) -> Option<Vec3> = &|_| None;
+
+    #[test]
+    fn video_modes() {
+        let osb: Vec<_> = (0..3).map(|v| VIDEO[video_next(v, false) as usize]).collect();
+        assert_eq!(osb, ["BHOT", "TV", "WHOT"]);
+        let tms: Vec<_> = (0..3).map(|v| VIDEO[video_next(v, true) as usize]).collect();
+        assert_eq!(tms, ["BHOT", "WHOT", "WHOT"]);
+    }
 
     #[test]
     fn pod_procedure() {

@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The targeting pods' picture in black and white (2026-12-21, the user, 21 Dec: "pods: ok";
+  [research/pods.md](research/pods.md) §3.5, [weapons.md](weapons.md) §7.2):** the F-16s' TGP and the F-35I's TFLIR
+  show the pod's video monochrome, through the F-15I TGT IR's pass (`pod_video.gdshader`). The F-16s' Litening steps
+  WHOT, BHOT and TV (its CCD camera) on OSB 6; TMS left flips WHOT and BHOT. The F-35I's EOTS and the F-15I's pod show
+  white-hot only (the EOTS's polarity and TV are open). Live: the user approved it on 21 Dec ("A204 approved").
 - **The F-15I Ra'am in the Epic Fury campaign (2026-12-21, the user, 20 Dec: "think how we can add F15I into the
   current campagin", "do all steps at once"; [campaign-plan.md](campaign-plan.md) §9.4 item 10):** 69 Squadron's
   strike and hunt four-ships at Hatzerim can be picked: two 610 US gal tanks, four Python 5 and four GBU-31(V)3

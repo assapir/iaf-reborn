@@ -328,6 +328,7 @@ procedure", bridged by `IafEo`). Wiring: `player_weapons.gd` `_update_pod`. Draw
 | Fields of view and zoom | WIDE / NARO on OSB 2; the zoom steps 1, 2, 4, 8 (the digital expand) on OSB 20 / 19 | TGP OSB 2, 20, 19 |
 | Tracks | TMS up POINT (a unit under the cross) or AREA, TMS right AREA, TMS down slaved to the SPI; the legend AREA / POINT / INR (slewed). A POINT track whose unit is gone becomes an AREA track on its last point | the TMS keys |
 | Cursor zero | CZ (OSB 7) zeroes the slews: the pod back on the SPI | TGP OSB 7 |
+| Picture | the pod's video is monochrome (`shared/cockpit/pod_video.gdshader`, one pass every pod format draws: the F-16s' TGP, the F-15I's TGT IR, the F-35I's TFLIR). OSB 6 steps WHOT (the FLIR white-hot), BHOT (black-hot) and TV (the Litening's CCD camera, in grey); TMS left with the TGP the SOI flips WHOT and BHOT ([research/pods.md](research/pods.md) §3.5; the rule `iaf_avionics::eo::video_next`). The F-35I's EOTS and the F-15I's pod show white-hot only | TGP OSB 6, TMS left (Shift + ;) |
 | The HUD's TD box | once the pod tracks or was slewed off the SPI, the HUD's target designator box sits on the pod's aim point with its slant range | — |
 | Laser code | the DED's LASR page (LIST, 0 MISC, 5 LASR) sets the TGP CODE (default 1688). The page shows it bottom left, above ARM's place. The laser bombs carry code 1688, set on the ground (inferred). A bomb takes the spot only when the codes match | the ICP |
 | Laser | LASER ARM (Shift + L, the 3D cockpit's switch), then L fires the laser until pressed again. It fires only with the pod in A-G and the line of sight clear; the pod leaving A-G (STBY, its power lost) ends the key's latch: L again once it works. The legend LASR is highlighted while the laser fires | Shift + L, L |
@@ -335,8 +336,7 @@ procedure", bridged by `IafEo`). Wiring: `player_weapons.gd` `_update_pod`. Draw
 | Masking | a line of sight more than 2° above the belly's plane passes through the jet (inferred: the chin pod sees the lower half). The page shows MASK and the laser holds | — |
 
 The laser is modelled only as cockpit procedure. A bomb takes its aim at its release (the shared laser path), and its
-guidance is not modelled further. Not built here: the FLIR polarity (WHOT / BHOT) and the CCD TV picture, which
-change the picture's look and wait for the user's approval of a picture. Test: `modern-iaf/tests/test_sim_pod.gd`.
+guidance is not modelled further. Test: `modern-iaf/tests/test_sim_pod.gd`.
 
 ### 7.3 The chin stations, the centreline and the navigation pods
 The user, 17 November 2026: the pods "are on the side of the air intake"; the Sufa carries a Litening and a LANTIRN

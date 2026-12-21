@@ -181,7 +181,6 @@ func press(osb: int) -> void:
 
 ## The picture under the format's symbols (mfd.gd _draw_pictures), MFD px.
 func draw_under(ci_under: CanvasItem) -> void:
-	ci_under.material = null  # a format's video sets its own (tgt_ir.gd)
 	var d := st()
 	if int(d.menu) > 0:
 		return

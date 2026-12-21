@@ -251,6 +251,8 @@ var nav: RefCounted = null
 ## cue) and the released laser bomb whose time to impact starts the automatic laser.
 var pod_power_at := NAN
 var tgp_stby := false
+## Ours, the modern F-16s' Litening: the TGP's picture mode (IafEo.video_next: 0 WHOT, 1 BHOT, 2 TV; OSB 6, TMS left).
+var tgp_video := 0
 var laser_fire := false
 var tgp_masked := false
 var _laser_bomb: RefCounted = null
@@ -804,6 +806,9 @@ func mfd_event(ev: int, arg = null) -> void:
 			seeker_key(1)  # ours, Modern IAF's jets: the F-16 SMS's SPOT / SCAN (OSB 2 of the AAM page; f16_mfd.gd)
 		-4:
 			tgp_stby = not tgp_stby  # ours, the modern MFDs: the TGP's OSB 1, STBY / A-G
+		-7:
+			# Ours, the modern MFDs: the TGP's OSB 6, WHOT / BHOT / TV.
+			tgp_video = ClassDB.class_call_static("IafEo", "video_next", tgp_video, false)
 		-5:
 			tgp_tms(1)  # ours, the modern MFDs: the TGP's CZ, the cursor's slews zeroed: back on the SPI
 		-6:
@@ -874,6 +879,10 @@ const HSD_SLEW := 0.4
 ## Litening): `dir` 0 up a POINT track on the unit under the cross, else an AREA track on the ground there; 2 right an
 ## AREA track; 1 down back to the SPI (slaved); 3 left nothing.
 func tgp_tms(dir: int) -> void:
+	if dir == 3 and modern_f16 and eo.mode == EoSensor.FLIR and host.get("cockpit").soi_format() == "TGP":
+		# TMS left with the TGP the SOI: the FLIR's polarity (modern-iaf/docs/research/pods.md §3.5).
+		tgp_video = ClassDB.class_call_static("IafEo", "video_next", tgp_video, true)
+		return
 	if eo.mode != EoSensor.FLIR or pod_state() != 3:  # no track while NOT TIMED OUT or in STBY
 		return
 	match dir:
@@ -3891,6 +3900,7 @@ func _publish() -> void:
 			"IafF16Mfd", "tgp_track", 0 if eo.track == 1 else (2 if eo.target != "" else 1), tgp_slaved
 		),
 		"laser_arm": laser_arm,
+		"video": tgp_video,  # ours, the modern F-16s' TGP: the picture mode (pod_video.gdshader)
 		# Ours, the modern F-16s' pod procedure (weapons.md §7.2): its state (pod_state), the masking cue, the DED's TGP
 		# CODE, the released laser bomb's time to impact (-1 none) and the pod's aim point for the HUD's TD box once
 		# the pod tracks or was slewed off the SPI (null while slaved: the SPI's own cue shows; or not working).

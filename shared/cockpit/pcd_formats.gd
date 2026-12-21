@@ -1240,7 +1240,8 @@ func tflir(r: Rect2) -> Dictionary:
 	var v := Rect2(Vector2(r.get_center().x - (side + col_w) / 2.0, r.position.y + 12.0), Vector2(side, side))
 	var eo: Dictionary = cockpit.eo
 	if cockpit.eo_texture != null and eo.get("camera", false):
-		ci.draw_texture_rect(cockpit.eo_texture, v, false)
+		# Modern IAF's EOTS: the pod's monochrome video, white-hot (cockpit.eo_video); reborn's the view's colours.
+		ci.draw_texture_rect(cockpit.eo_video if cockpit.eo_video != null else cockpit.eo_texture, v, false)
 	else:
 		fill(v, Color(0.06, 0.07, 0.08))
 		text(Vector2(v.position.x, v.get_center().y), "NO VIDEO", 6.0, GREY, HORIZONTAL_ALIGNMENT_CENTER, v.size.x)

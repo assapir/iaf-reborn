@@ -107,10 +107,27 @@ func _power_and_stby(p: Vector3) -> void:
 	check(w.pod_state() == 2 and c.eo.tgp_at == null, "OSB 1: STBY, no track")
 	await osb(0, 1)
 	check(w.pod_state() == 3, "OSB 1 again: A-G, the pod works")
+	await _video()
 	w.radar.designate(p.x, p.y, p.z, w.now)
 	_tap(KEY_SLASH, true)  # TMS down: slaved to the radar's designation
 	await fly(tv, 0.5)
 	check(w.tgp_slaved and c.eo.tgp_at == null, "slaved to the SPI: no pod TD box of its own")
+
+
+## The picture's modes: OSB 6 WHOT, BHOT, TV; TMS left flips the polarity; the video the monochrome pass.
+func _video() -> void:
+	var seen := []
+	for i in 3:
+		seen.append(ClassDB.class_call_static("IafEo", "video_legend", int(c.eo.video)))
+		await osb(0, 6)
+	check(seen == ["WHOT", "BHOT", "TV"] and int(c.eo.video) == 0, "OSB 6: WHOT, BHOT, TV, WHOT (%s)" % [seen])
+	_tap(KEY_SEMICOLON, true)  # TMS left
+	await frames(2)
+	var bhot := int(c.eo.video)
+	_tap(KEY_SEMICOLON, true)
+	await frames(2)
+	check(bhot == 1 and int(c.eo.video) == 0, "TMS left: BHOT, then WHOT again")
+	check(c.eo_video != null and tv.eo_video.size == tv.eo_viewport.size, "the pod's video pass")
 
 
 ## AREA track: the HUD's TD box on the pod's aim; CZ back on the SPI; the TGP CODE and the bomb's match.
