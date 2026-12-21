@@ -207,8 +207,9 @@ pub struct Record {
     pub bases: HashMap<String, [f64; 2]>,
     pub squadrons: Vec<Squadron>,
     pub loads: HashMap<String, Vec<(String, u32)>>,
-    /// The picked flight's mission load by "task.unit": station → store (data-formats.md §5 `loadout`).
-    pub loadouts: HashMap<String, BTreeMap<String, String>>,
+    /// The picked flight's mission load by "task.unit": station → store, or {id, count} for a rack or a pylon's two
+    /// rails (data-formats.md §5 `loadout`).
+    pub loadouts: HashMap<String, BTreeMap<String, Value>>,
     pub areas: HashMap<String, Area>,
     pub tanker_area: Text,
     pub cap_area: Text,

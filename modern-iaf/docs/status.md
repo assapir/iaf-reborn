@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am in the Epic Fury campaign (2026-12-21, the user, 20 Dec: "think how we can add F15I into the
+  current campagin", "do all steps at once"; [campaign-plan.md](campaign-plan.md) §9.4 item 10):** 69 Squadron's
+  strike and hunt four-ships at Hatzerim can be picked: two 610 US gal tanks, four Python 5 and four GBU-31(V)3
+  (airbases) or GBU-31 on the CFTs; the hunt eight GBU-39 and two AIM-120. A campaign load may name a rack's or the
+  rails' count (`{id, count}`). The loads hold the one-load rule (`loadout.rs` `every_campaign_load_hangs_and_flies`);
+  no AIM-7M, as every load carries the tanks and the TO allows no AIM-7 with a tank aboard.
 - **The F-15I Ra'am's AIM-7M Sparrow (2026-12-21, the user, 21 Dec: "if IAF has aim7 then we need to add it";
   [weapons.md](weapons.md) §10, [research/f15i.md](research/f15i.md) §5.1):** IAF photos of April 2024 show F-15Is
   with AIM-7s. The record `aim-7m` hangs on the CFTs' four LAU-106 stations, as the F-15E's flight manual puts it. It

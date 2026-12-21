@@ -56,7 +56,7 @@ fn the_day_plans_picks_and_refuses() {
     assert_eq!(ato.numbers()[ato.pick], 1);
     // A pair, the tanker and a jet the sim does not fly are refused; the pick renumbers.
     for (i, (_, f)) in fl.iter().enumerate() {
-        let can = f.count == 4 && ["f16i", "f35i", "f16d"].contains(&f.unit.as_str());
+        let can = f.count == 4 && ["f16i", "f35i", "f16d", "f15i"].contains(&f.unit.as_str());
         assert_eq!(refusal(r, &s, i).is_none(), can, "{} × {}", f.unit, f.count);
         if can {
             s.pick(r, i).unwrap();
@@ -283,7 +283,11 @@ fn a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot() {
                 s.pick(r, i).unwrap();
                 let m = s.mission(r).expect("a hunt flight's mission");
                 assert_eq!(m["start"]["task"], "strike");
-                assert_eq!(m["loadout"]["5"], "litening", "the hunt's pod");
+                // The Sufa's hunt carries the Litening and laser bombs, the Ra'am's (built-in pod) small-diameter bombs.
+                match fl[i].1.unit.as_str() {
+                    "f15i" => assert_eq!(m["loadout"]["4"]["id"], "gbu-39", "the Ra'am's hunt"),
+                    _ => assert_eq!(m["loadout"]["5"], "litening", "the hunt's pod"),
+                }
                 let tels: Vec<_> =
                     m["campaign"]["targets"].as_array().unwrap().iter().filter(|u| u["tel"].is_object()).collect();
                 assert!(!tels.is_empty(), "its launchers drive: {}", m["campaign"]);
@@ -349,11 +353,12 @@ fn the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_c
     // Its load is the airbases' penetrators (§9.4 item 5: `strike.airbases.<unit>` before `strike.<unit>`).
     let unit = fl[i].1.unit.clone();
     let pens = m["loadout"].as_object().unwrap().values().filter(|v| *v == "gbu-31v3").count();
-    assert_eq!(pens, 2, "the {unit}'s load: {}", m["loadout"]);
+    let want = r.loadouts[&format!("strike.airbases.{unit}")].values().filter(|v| *v == "gbu-31v3").count();
+    assert!(want >= 2 && pens == want, "the {unit}'s load: {}", m["loadout"]);
     let day = s.day_view(r);
     let mut load = day["packages"].as_array().unwrap().iter().flat_map(|p| p["flights"].as_array().unwrap());
     let load = load.find(|f| f["picked"] == true).unwrap()["load"].clone();
-    assert_eq!(load[0], serde_json::json!(["GBU-31(V)3", 2]), "the day screen's load");
+    assert_eq!(load[0], serde_json::json!(["GBU-31(V)3", want]), "the day screen's load");
     for (u, p) in units.iter().zip(&t.places) {
         assert_eq!(u["unit"], "target_shelter");
         assert_eq!([u["lat"].as_f64(), u["lon"].as_f64(), u["heading"].as_f64()], p.map(Some));

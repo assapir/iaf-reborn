@@ -139,8 +139,9 @@ loadout screen) or Debrief.
   picks the jet flown (the record's `plane`).
 
 The Ra'am (F-15I, `f15i`) is the fourth flyable jet, from Hatzerim (69 Squadron): the model setup makes on the turntable
-(docs/f15i.md §7.1) and its Scramble start (`data/missions/hatzerim_free.json`); it has no training course, missions or
-campaign package yet. The Baz (F-15C, `f15c`) is listed after it, disabled until the sim flies it (the user, 2026-11-10
+(docs/f15i.md §7.1) and its Scramble start (`data/missions/hatzerim_free.json`), its course's first phases and 69
+Squadron's four-ships in the Epic Fury campaign ([campaign-plan.md](campaign-plan.md) §9.4 item 10); it has no single
+missions yet. The Baz (F-15C, `f15c`) is listed after it, disabled until the sim flies it (the user, 2026-11-10
 and A25): the row dimmed, no click, no focus, no text on why. Each row shows the full name, the squadron's number and
 the base like the others (`SOON` in `front_end.gd`; the squadrons in the Hatzerim and Tel Nof base files, airbases.md
 §3). Making one flyable moves its row from `SOON` to `JETS`.

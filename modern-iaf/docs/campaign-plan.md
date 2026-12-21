@@ -309,7 +309,7 @@ built record holds the fields below that the core reads today; `sides`, `daily` 
 | `cap_stations` | the defensive days' CAP stations (§14): each its `label` and the drones it meets (`target`) |
 | `rules` | the numbers the resolver uses (§7.2), each with its source or "inferred" |
 | `air_defence` | our side's systems, their defended areas, stocks, resupply and rates (§15) |
-| `loadouts` | the picked flight's mission load by `task.unit`: station → store ([data-formats.md](data-formats.md) §5 `loadout`); `loads` lists the same stores for the day screen |
+| `loadouts` | the picked flight's mission load by `task.unit`: station → store, or `{id, count}` for a rack or a pylon's two rails ([data-formats.md](data-formats.md) §5 `loadout`); `loads` lists the same stores for the day screen |
 | `prologue` | the id of a single mission flown before day 1 (Epic Fury: 13 April 2024, §13), a normal mission file of [data-formats.md](data-formats.md) §5; `prologue_jet` the jet it flies |
 | `sources`, `notes`, `footnotes` | as every data file ([data-formats.md](data-formats.md) §1) |
 
@@ -591,7 +591,11 @@ From the status rows of the AI plan, the avionics plan and the research pages:
    (§7.1); it is not a goal of the war (§8). Not started: the roads (an OpenStreetMap extract of Iran: a download).
 9. **Stand-off weapons of the war** without a record: Rampage, Air LORA, ROCKS (2025's list[^fpri]); SPICE 1000 / 2000,
    Delilah, GBU-31 / 38 / 39 have records.
-10. **The F-15I as the player's jet** (listed as coming later); as an AI jet it flies the 6-DoF today.
+10. **The F-15I as the player's jet:** built (the user, 20 December 2026: "think how we can add F15I into the current
+    campagin"): 69 Squadron's four-ships at Hatzerim are the player's in its strike and hunt packages, with their loads
+    (`loadouts` `strike.airbases.f15i`, `strike.f15i`, `hunt.f15i`; [weapons.md](weapons.md) §10). The loads carry no
+    AIM-7M: each carries the two 610 US gal tanks for the range to Iran, and the TO allows no AIM-7 with a tank aboard
+    (weapons.md §10); the Loadout screen refuses that load the same way, naming the tank to take off.
 11. **Rescue of a downed crew:** not modelled.
 12. **The record of the debrief:** a campaign flight's goals and the day's results on the debrief.
 13. **The prologue's leftovers:** the ballistic missile's re-entry light, the debris chance, an AI-led flight's own
@@ -842,8 +846,8 @@ review page. The day's results (§11.4) is mocked the same way and approved: App
 
 A row of the list picks the flight (Enter or a click). The player's flight is always Kidon 1 (the user, 20 November
 2026), so the list numbers the picked flight Kidon 1 and the others after it, again at each pick. Only a
-four-ship of a jet the sim flies can be picked (the role is a four-ship's lead); the other rows (pairs, the tanker,
-the F-15I, which has no campaign package yet) are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
+four-ship of a jet the sim flies can be picked (the role is a four-ship's lead); the other rows (pairs, the tanker)
+are dimmed, with no click and no focus, as the Hangar's coming jets. The Loadout screen offers what the base's stock holds; a store out of stock is greyed with the reason
 on one line (the one load rule). The briefing is the existing one, fed by the generated mission.
 
 The player's flight is marked on the day and the day's results by the pilot's initials ("NG" / "נג"), the top bar's
