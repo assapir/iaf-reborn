@@ -185,11 +185,13 @@ Terms used on this page:
   the weapon mode select switch's SRM / MRM and record 265 (command 305 p1 2), Alt + F1, its GUN; ] BOAT forward,
   Shift + / BOAT aft; the cursor keys and / the TDC; Alt + Up / Down the thumbwheel; Shift + W, `\` and O the COOLIE
   up, down and outboard; Shift + M the nosewheel steering button ([f15i.md](f15i.md) §4.3).
-  The F-15I's two engines (records 300–303, command 320: p1 0–3 the switch, p2 -1 the next position;
+  The F-15I's two engines (records 298–303, command 320: p1 0–3, 17 and 18 the switch, p2 -1 the next position;
   [f15i.md](f15i.md) §4.1): Ctrl + Shift + 1 / 2 the left / right throttle alone between OFF and IDLE (its finger
-  lift; the throttle keys and axis move both levers together above IDLE), Ctrl + Alt + 1 / 2 the L / R ENG MASTER
-  switch. Its other engine and power switches (ENG CONTR, GEN, EMER GEN, EXT PWR and the seven GND PWR switches; command
-  320 p1 4–16) are click-only in the 3D cockpit.
+  lift; the throttle keys and axis move both levers together above IDLE), Ctrl + Alt + 3 / 4 the left / right throttle
+  held apart at mid-range, pressed again at IDLE (the airstart, TO p. 3-14; the lever rejoins the throttle control
+  once the control comes to it), Ctrl + Alt + 1 / 2 the L / R ENG MASTER switch. Its other engine and power switches
+  (ENG CONTR, GEN, EMER GEN, EXT PWR and the seven GND PWR switches; command 320 p1 4–16) are click-only in the 3D
+  cockpit.
   The F-15I's up-front controls take the ICP's records (command 250, [f15i.md](f15i.md) §4.5): Ctrl + 0–9 the digits,
   Alt + Backspace CLR, Alt + L MENU, Alt + Home DATA, Alt + Page Up MARK, Alt + [ / ] UHF 1 / UHF 2 (PB5 / PB6), Alt +
   = / - the left channel knob, and Alt + Return then a digit within 2 s the option button of that number (0 is PB10):

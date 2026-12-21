@@ -1766,7 +1766,11 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
   FlightGear's F-15 scaled to the true 19.43 m length: −0.68 / +0.74 m; inferred, the TO gives no figure). The
   difference of the two thrusts × 0.71 m is a yawing moment toward the weaker engine (`Jet::forces_split`).
 - **The levers.** Above IDLE the throttle keys and the axis move both levers together. Each lever alone goes between
-  OFF and IDLE (its finger lift; IafFlight `set_switch("throttle_l" / "throttle_r")`, keys Ctrl + Shift + 1 / 2).
+  OFF and IDLE (its finger lift; IafFlight `set_switch("throttle_l" / "throttle_r")`, keys Ctrl + Shift + 1 / 2), or
+  is held apart at mid-range or IDLE (`set_switch("throttle_mid_l" / "throttle_mid_r")`, keys Ctrl + Alt + 3 / 4;
+  `switch("throttle_*")` 2 at mid-range): the airstart's mid-range (TO p. 3-14; halfway from IDLE to MIL, inferred)
+  and a single-engine approach with the other at idle. A held lever rejoins the throttle control once the control
+  crosses it (`SixDof::lever_stop`).
 - **The start.** The right engine first ("to permit checking utility hydraulic pressure with only the right pump
   operating", TO p. 2-7): the JFS couples to one engine at a time and only with its ENG MASTER ON. The throttle
   step on the JFS lights the right, and the left follows by itself once the right runs (the TO's second start flown
@@ -1799,7 +1803,19 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
   flow diagram's, a picture: inferred), the utility system on both pumps, 3,000 psi from the left and 2,775 psi from
   the right; each pump's pressure follows its engine's RPM up to `HYD_FULL_RPM`. The hydraulic damage (flag 18)
   empties PC1. The 3D cockpit's three gauges read their own systems (IafFlight `instruments` "hyd_ab": PC1, PC2,
-  UTL). The reservoir level sensing's circuits are kept (`rls_off`); the sim has no leak to shut one.
+  UTL). The reservoir level sensing's circuits are kept (`rls_off`); the one leak is the lessons' UTL A failure below.
+- **The lessons' failures** ([training.md](training.md) §15; TO section III, pp. 3-23 and 3-32[^to-f15e]): `gen_main`
+  takes the left generator (L GEN OUT; which side is inferred), and the emergency generator comes on in AUTO;
+  `gen_both` takes both, and the emergency generator holds the essential buses; `gen_epu` takes both and keeps the
+  emergency generator off in AUTO, so only MAN or ISOLATE bring it. In the air the running emergency generator keeps
+  the displays' power, as the F-16's EPU does (the TO powers only the front MPCD); on the ground it powers only the
+  engine monitor. `hyd_a` empties PC1, with no other effect (no crew action, p. 3-32). `hyd_b` shuts UTL A: the gear
+  handle no longer moves the gear (the emergency gear handle lowers it, and once pulled it stays pulled), and the
+  brakes, the holding brake (inferred) and the nose wheel steering are lost until the emergency brake/steering
+  handle is pulled; then they run on the JFS accumulator, which UTL B keeps charged (section I, "Emergency brake
+  system"). The speed brake is on the utility system (p. 3-32's flow diagram): `hyd_b`, or no generator of any kind on
+  line (the electric failure; its bus is not given, inferred), closes it by air pressure (p. 3-26); `hyd_a` leaves it
+  working. The lesson's flameout and fire are the right engine's.
 - **The engine monitor's values.** IafFlight `instruments` "engines" gives per engine, left then right: RPM, FTIT,
   fuel flow, nozzle position and oil pressure, running, in SEC and the start's phase; `engines()` gives
   each engine's RPM, fuel flow, power, running, SEC and phase, `twin_power()` the buses, generators and cautions,
@@ -1814,7 +1830,7 @@ Open, with the reason:
   the MPD caution page (TO figure 1-11), the ENGINE / FLT CONTR / HYD lights and the voices are the F-15I's work
   items C8b and C9.
 - The engine monitor display's drawing: the F-15I's EMD work item (C2), from `instruments` "engines".
-- The flight effects of a lost hydraulic system: the F-15I's hydraulics work item (C6).
+- The flight effects of the hydraulic damage (flag 18, PC1 empty): the F-15I's hydraulics work item (C6).
 
 [^to-f15e]: USAF, TO 1F-15E-1, *Flight Manual, USAF Series F-15E Aircraft*, 15 August 1990, change 2 (weights §I,
     limits figs. 5-3 and 5-7, CFT fuel p. A9-4, stall speeds figs. A1-4 to A1-7, the flap system, the AOA tones,

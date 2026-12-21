@@ -2346,6 +2346,11 @@ fn flown(
         .and_then(|lift| Some((lift, field.on(&s[lift - 1])?)));
     let after = |id: &'static str| failures(f).into_iter().filter(move |(k, _)| k == id).map(|(_, i)| i);
     let idle = |x: &Sample| x.engine && x.rpm.unwrap_or(0.0) >= IDLE_RPM;
+    // After a flameout: the first sample of the engine at idle again in the air, once it had run down.
+    let relit = |r: &[Sample]| {
+        let down = r.iter().position(|x| !idle(x))?;
+        r[down..].iter().position(|x| !x.on_ground && idle(x)).map(|k| down + k)
+    };
     let lever = iaf_flight::sixdof::failures::FIRE_MIN_LEVER;
     let none = (None, None);
     match id {
@@ -2454,9 +2459,13 @@ fn flown(
                         rest.iter().any(|x| x.on_ground && !x.engine),
                     ],
                     "engine_fire" => vec![rest.iter().any(|x| x.throttle <= lever), rest.iter().any(|x| x.on_ground)],
+                    // The throttle to OFF, then the engine relit in the air. A twin's failed engine has a throttle of
+                    // its own (the F-15I's, keys.json record 301) that the recording does not carry; a relight needs
+                    // the throttle through OFF on every jet (flight.rs `start_step`), so the relight counts it.
                     "flameout" => {
-                        let back = rest.iter().position(|x| x.throttle <= 0.0);
-                        vec![back.is_some(), back.is_some_and(|k| rest[k..].iter().any(|x| !x.on_ground && idle(x)))]
+                        let relit = relit(rest);
+                        let back = rest.iter().position(|x| x.throttle <= 0.0).or(relit);
+                        vec![back.is_some(), back.is_some_and(|k| relit.is_some_and(|r| r >= k))]
                     }
                     // The systems failures (training.md §16.10): their limits held after them, and a landing on a runway.
                     "standby_gains" => vec![
@@ -2492,7 +2501,7 @@ fn flown(
         }
         "airstart_done" => {
             let Some(i) = after("flameout").next() else { return none };
-            at(Some(if s[i..].iter().any(|x| !x.on_ground && idle(x)) { 1.0 } else { 0.0 }), i)
+            at(Some(if relit(&s[i..]).is_some() { 1.0 } else { 0.0 }), i)
         }
         "flameout_landing" => {
             let Some(i) = after("flameout").next() else { return none };
@@ -3456,6 +3465,18 @@ mod tests {
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(50.0));
         f2.samples[20].power = Some(2);
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(100.0));
+        // A twin's flameout: the other engine keeps the throttles up; the failed one's own throttle (not recorded)
+        // cut and relit counts its OFF step. No relight: neither step, no air start.
+        let mut f3 = Flight { samples: f.samples.clone(), ..Default::default() };
+        f3.events.push(json!({"t": f3.samples[5].t, "event": "failure", "failure": "flameout"}));
+        for (k, s) in f3.samples.iter_mut().enumerate() {
+            (s.throttle, s.engine, s.rpm) = (0.6, k < 6, Some(if k < 6 { 90.0 } else { 30.0 }));
+        }
+        assert_eq!(flown(&f3, "emergency_checklist", &field, None).0, Some(0.0));
+        assert_eq!(flown(&f3, "airstart_done", &field, None).0, Some(0.0));
+        (f3.samples[20].engine, f3.samples[20].rpm) = (true, Some(IDLE_RPM));
+        assert_eq!(flown(&f3, "emergency_checklist", &field, None).0, Some(100.0));
+        assert_eq!(flown(&f3, "airstart_done", &field, None).0, Some(1.0));
         // The taxi speed: the landing's roll-out on the runway is no taxi; a taxi off it is.
         let td_roll = Sample { t: 301.0, speed_kt: 140.0, ..f2.samples[f2.samples.len() - 1].clone() };
         f2.samples.push(td_roll);

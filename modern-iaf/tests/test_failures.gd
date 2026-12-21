@@ -10,7 +10,9 @@
 #   - standby_gains: STBY GAINS, the FLCS light, STBY GAIN on the fault list;
 #   - the F-35I: the fire on its ENG FIRE light and the ICAWS, its generator on the IPP, the gear fault (GEAR FAIL,
 #     the gear stays down), and the F-16-only failures
-#     refused with their reason.
+#     refused with their reason;
+#   - the F-15I in its own terms (TO 1F-15E-1 pp. 3-23, 3-32): both generators on the emergency generator, its AUTO
+#     failed until EMER GEN at MAN, PC1 at zero, UTL A with the emergency gear handle.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_failures.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -38,6 +40,10 @@ func run() -> void:
 	f35.addon.rules = {}
 	await frames(5)
 	await adir(f35)
+	var raam_tv := await _start("hatzerim_free")
+	raam_tv.addon.rules = {}
+	await frames(5)
+	await raam(raam_tv)
 
 
 ## The jet placed airborne again (a new flight: no failures), the throttle at `throttle`.
@@ -209,3 +215,49 @@ func adir(tv: Node) -> void:
 		"F-35I gear_fault: the gear stays down with the handle up (%s)" % [tv.cockpit.gear_legs]
 	)
 	check(lines.any(func(c): return c[0] == "GEAR FAIL"), "F-35I gear_fault: ICAWS GEAR FAIL (%s)" % [lines])
+
+
+func raam(tv: Node) -> void:
+	var power := func() -> int: return int(tv.flight.state().get("power", 0))
+	await _air(tv)
+	await _fail(tv, "gen_both")
+	await fly(tv, 3.0)
+	var p: Dictionary = tv.flight.twin_power()
+	check(
+		bool(p.emer_gen) and not bool(p.main) and power.call() == 2,
+		"F-15I gen_both: the emergency generator holds the displays (%s, %d)" % [p, power.call()]
+	)
+	await _air(tv)
+	await _fail(tv, "gen_epu")
+	await fly(tv, 3.0)
+	check(
+		not bool(tv.flight.twin_power().emer_gen) and power.call() == 1,
+		"F-15I gen_epu: AUTO does not bring the emergency generator, the displays dark"
+	)
+	tv.cockpit_3d.clickable._system_put("emer_gen", 1.0)  # EMER GEN - MAN
+	await fly(tv, 6.0)
+	check(
+		bool(tv.flight.twin_power().emer_gen) and power.call() == 2,
+		"F-15I gen_epu: EMER GEN at MAN brings it and the displays (%d)" % power.call()
+	)
+	await _air(tv)
+	await _fail(tv, "hyd_a")
+	var h: Dictionary = tv.flight.hydraulics()
+	check(float(h.pc1) == 0.0 and float(h.pc2) > 2000.0, "F-15I hyd_a: PC1 at zero, PC2 up (%s)" % h)
+	await _air(tv, 0.6)
+	await _fail(tv, "hyd_b")
+	tv.throttle = 0.0
+	tv.brakes = true
+	await _until(tv, func(): return float(tv.flight.state().cas_kt) < 220.0, 120.0)
+	tv.brakes = false
+	tv.throttle = 0.6
+	tv._press([14, 0, 0])  # the gear handle down: nothing moves
+	await fly(tv, 8.0)
+	check(not tv.cockpit.gear_legs.any(func(v): return int(v) == 2), "F-15I hyd_b: the gear handle alone leaves it up")
+	tv.cockpit_3d.clickable._system_put("alt_gear", 1.0)  # the emergency gear handle - PULL
+	tv.cockpit_3d.clickable._system_put("alt_gear", 0.0)  # let go: the gear keeps coming down
+	await fly(tv, 8.0)
+	check(
+		tv.cockpit.gear_legs.all(func(v): return int(v) == 2),
+		"F-15I hyd_b: the emergency gear handle lowers it (%s)" % [tv.cockpit.gear_legs]
+	)

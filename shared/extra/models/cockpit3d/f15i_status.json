@@ -11,7 +11,7 @@
 },
 "EMER_GEN": {
 "status": "works",
-"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone and cuts the rear cockpit's bus. Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
+"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone and cuts the rear cockpit's bus. With both generators failed in the air it holds the displays; when the course's failure keeps it off in AUTO, MAN brings it (TO p. 3-23). Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
 },
 "ENG_CONTR_L": {
 "status": "works",
@@ -123,7 +123,7 @@
 },
 "ALT_GEAR": {
 "status": "works",
-"note": "Pulled, it lowers the gear."
+"note": "Pulled, it lowers the gear, also with the utility system's circuit A lost (TO 1F-15E-1 p. 3-32); once pulled the gear keeps coming down."
 },
 "BRAKE_HOLD": {
 "status": "works",
@@ -246,7 +246,7 @@
 },
 "EMER_BRAKE": {
 "status": "works",
-"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest."
+"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest. With the utility system's circuit A lost (the course's hydraulic failure) the brakes and the nose wheel steering work only with it pulled (TO 1F-15E-1 p. 3-32)."
 },
 "PEDAL_ADJ": {
 "status": "moves"

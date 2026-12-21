@@ -172,8 +172,8 @@ const LOOK_BACK_LEAN := Vector3(0, 0.1, -0.1)
 ## Ours, the F-15I: command 320's switches (p1; cockpit3d_controls.gd TWIN_SWITCHES): the flight model's name, the
 ## note's label, its positions (TO 1F-15E-1 section I, "Engine"; p. 1-18A).
 const TWIN_SWITCHES := [
-	["throttle_l", "Left throttle", ["OFF", "IDLE"]],
-	["throttle_r", "Right throttle", ["OFF", "IDLE"]],
+	["throttle_l", "Left throttle", ["OFF", "IDLE", "MID RANGE"]],
+	["throttle_r", "Right throttle", ["OFF", "IDLE", "MID RANGE"]],
 	["eng_master_l", "L ENG MASTER", ["OFF", "ON"]],
 	["eng_master_r", "R ENG MASTER", ["OFF", "ON"]],
 	["eng_contr_l", "L ENG CONTR", ["OFF", "ON"]],
@@ -189,6 +189,8 @@ const TWIN_SWITCHES := [
 	["gnd_pwr_cc", "GND PWR CC", ["AUTO", "ON", "OFF"]],
 	["gnd_pwr_pacs", "GND PWR PACS", ["AUTO", "ON", "OFF"]],
 	["gnd_pwr_mpdp", "GND PWR MPDP/AIU 1", ["AUTO", "ON", "OFF"]],
+	["throttle_mid_l", "Left throttle", ["OFF", "IDLE", "MID RANGE"]],
+	["throttle_mid_r", "Right throttle", ["OFF", "IDLE", "MID RANGE"]],
 ]
 ## Ours, with the pilot's body in the 3D cockpit (Settings.cockpit_pilot_body, Modern IAF): looking down the head bends
 ## forward on the neck, so the eye moves forward (toward the head's yaw, never aft) and down by up to this, blended in
@@ -4018,7 +4020,7 @@ func _command(cmd: Array) -> bool:
 					var label: String = ["Parking brake ", "Master fuel ", "Engine feed ", "Fuel quantity "][p1]
 					_cockpit_note(label + shown[flight.switch(sw)])
 		320:
-			# Ours, the F-15I's engine and power switches (keys.json records 300-303, the 3D cockpit's switches; docs/f15i.md
+			# Ours, the F-15I's engine and power switches (keys.json records 298-303, the 3D cockpit's switches; docs/f15i.md
 			# §4.1): p1 the switch in TWIN_SWITCHES (the flight model's, IafFlight.set_switch), p2 its position, -1 the next
 			# one round.
 			if flight != null and p1 >= 0 and p1 < TWIN_SWITCHES.size():

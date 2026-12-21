@@ -20,7 +20,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   secondary mode, the ATDPS both in it; a stopped engine windmills and relights in the air. Each generator on its own
   switch and engine, EMER GEN AUTO / MAN / ISOLATE, external power and the GND PWR panel (TO pp. 1-18 to 1-20); PC1,
   PC2 and the utility system on their engines' pumps, each gauge its own system. Keys: Ctrl + Shift + 1 / 2 a
-  throttle alone OFF / IDLE, Ctrl + Alt + 1 / 2 an ENG MASTER (records 300–303, command 320). Each engine's RPM, FTIT,
+  throttle alone OFF / IDLE, Ctrl + Alt + 3 / 4 a throttle held apart at mid-range or IDLE (the airstart), Ctrl + Alt
+  + 1 / 2 an ENG MASTER (records 298–303, command 320). Each engine's RPM, FTIT,
   fuel flow, nozzle and oil pressure are computed for the engine monitor display. Open: the engine monitor display's
   drawing (C2) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
   ATDP test; a lost hydraulic system's flight effects (C6). The caution legends (GEN, EMER BST ON, BST SYS MAL, ENG
@@ -128,6 +129,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
   user on A192). Open: the stencils are blurred at 6.4 mm a texel; the camouflage edges sit a few centimetres off
   where FlightGear's shape differs from ours.
+- **The F-15I Ra'am's emergencies in its own terms (2026-12-21, the user: "FINISH THE F15I. there should be NO
+  GAPS"; [training.md](training.md) §7.2, §15; [flight-model.md](flight-model.md) §9.25):** the lesson failures on
+  the twin from TO 1F-15E-1 section III: a generator, both generators with the emergency generator on by itself or by
+  MAN (`emer_gen`, the Ra'am's flight on its emergency power in place of the F-16s' EPU), PC1, and UTL A with the
+  emergency gear handle and the emergency brake/steering handle; the flameout lesson as one engine's air start and a
+  single-engine landing, its calls, briefing and notebook page; the notebook's double generator and hydraulic pages.
+  Open: on the emergency generator the real jet lights only the front MPCD, with its ADI; the sim keeps the displays
+  up as on the F-16's EPU (a visible change, for the Approvals page).
 - **The F-15I Ra'am's training, phases 1 and 2 (2026-12-16, the user, 15 Dec: "if you have time then yes add the
   appropriate trainings"; [training.md](training.md) §13.1, §16.4, §16.7; [research/f15i.md](research/f15i.md) §10
   phase 6):** the course's Ra'am at Hatzerim with the instructor in the back seat: the 13 lessons of the ground phase

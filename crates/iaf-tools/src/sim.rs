@@ -974,8 +974,8 @@ fn mission_failures(f: &File, unit: &File) -> Result<()> {
             "{}: failures[{k}]: \"on\" is \"time\", \"takeoff_roll\", \"takeoff_roll_s\" or \"airborne\", not \"{on}\"",
             f.name
         );
-        let epu = jet.is_none_or(|j| j.epu);
-        if let Err(e) = fail.allowed(epu) {
+        let systems = jet.map_or(iaf_flight::sixdof::jets::Systems::F16, |j| j.systems);
+        if let Err(e) = fail.allowed(systems) {
             anyhow::bail!("{}: failures[{k}]: {id} on the {label}: {e}", f.name);
         }
     }

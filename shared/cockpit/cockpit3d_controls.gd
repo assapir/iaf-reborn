@@ -469,6 +469,8 @@ const TWIN_SWITCHES := [
 	"gnd_pwr_cc",
 	"gnd_pwr_pacs",
 	"gnd_pwr_mpdp",
+	"throttle_mid_l",
+	"throttle_mid_r",
 ]
 ## The F-15I's three-position ground power switches: the model's position (0 bottom, 1 centre, 2 top) of each of the
 ## flight model's (twin.rs GND_PWR: 0 AUTO, 1 ON, 2 the third, de-energized): AUTO at the centre, ON up, the third

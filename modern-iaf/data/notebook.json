@@ -201,15 +201,29 @@
           {"en": "Fire out: LAND AS SOON AS POSSIBLE", "he": "האש כבתה: נחיתה בהקדם האפשרי"}
         ]},
         {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
-          {"en": "Speed for height: ZOOM; hold 350 kt", "he": "החלפת מהירות בגובה: טיפוס; החזקת 350 קשר"},
-          {"en": "THROTTLES — OFF, then MIDRANGE", "he": "מצערות — OFF, ואז לאמצע המהלך"},
-          {"en": "A light within 5 s: the RPM steady or rising; throttles IDLE until it settles", "he": "הצתה בתוך 5 שניות: הסל\"ד יציב או עולה; מצערות IDLE עד שהמנוע מתייצב"},
-          {"en": "No relight, below 2,000 ft above the ground: EJECT", "he": "אין התנעה, מתחת ל־2,000 רגל מעל הקרקע: נטישה"}
+          {"en": "One engine out: the other flies the jet; hold 350 kt", "he": "מנוע אחד כבה: השני מטיס את המטוס; החזקת 350 קשר"},
+          {"en": "Its THROTTLE — OFF", "he": "המצערת שלו — OFF", "key": 301},
+          {"en": "As the RPM unwinds, by 30 %, FTIT below 800 °C: THROTTLE — MID RANGE", "he": "כשהסל\"ד יורד, לכל המאוחר ב־30%, ‏FTIT מתחת ל־800°C: מצערת — לאמצע המהלך", "key": 299},
+          {"en": "A light within 5 s: the RPM steady or rising; THROTTLE — IDLE", "he": "הצתה בתוך 5 שניות: הסל\"ד יציב או עולה; מצערת — לסרק", "key": 299},
+          {"en": "No relight: SINGLE-ENGINE LANDING, on-speed AOA, power on to touchdown", "he": "אין התנעה: נחיתה על מנוע אחד, זווית התקפה לנחיתה, דחף עד הנגיעה"},
+          {"en": "Both out, no relight below 2,000 ft above the ground: EJECT", "he": "שניהם כבו, אין התנעה מתחת ל־2,000 רגל מעל הקרקע: נטישה"}
         ]},
-        {"title": {"en": "L GEN OR R GEN", "he": "L GEN או R GEN"}, "steps": [
-          {"en": "The other generator carries the jet", "he": "הגנרטור השני מספק את כל החשמל"},
+        {"title": {"en": "L GEN OR R GEN OUT", "he": "L GEN OUT או R GEN OUT"}, "steps": [
+          {"en": "The other generator carries the jet; the emergency generator comes on", "he": "הגנרטור השני מספק את כל החשמל; גנרטור החירום נכנס לפעולה"},
           {"en": "Hydraulic gauges — CHECK", "he": "מדי הלחץ ההידראולי — בדיקה"},
+          {"en": "Its GEN switch — CYCLE; still out: OFF", "he": "מתג ה־GEN שלו — OFF ובחזרה; עדיין מנותק: OFF"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "DOUBLE GENERATOR FAILURE", "he": "שני הגנרטורים נפלו"}, "steps": [
+          {"en": "The emergency generator holds the essential buses: the displays — CHECK ON", "he": "גנרטור החירום מחזיק את פסי החשמל החיוניים: התצוגות — לוודא שפועלות"},
+          {"en": "Displays dark: EMER GEN — ISOLATE, then MAN", "he": "התצוגות כבויות: EMER GEN — ‏ISOLATE, ואז MAN"},
+          {"en": "GEN L, R — CYCLE", "he": "GEN L, ‏R — ‏OFF ובחזרה"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "HYDRAULIC: PC1, PC2, UTL A", "he": "הידראוליקה: PC1, ‏PC2, ‏UTL A"}, "steps": [
+          {"en": "PC1 or PC2 alone: no action; LAND AS SOON AS PRACTICAL", "he": "PC1 או PC2 לבד: אין פעולה; נחיתה בהקדם המעשי"},
+          {"en": "UTL A: gear — EMERGENCY EXTENSION (the emergency gear handle)", "he": "UTL A: כן הנסע — הורדת חירום (ידית החירום של כן הנסע)"},
+          {"en": "After the nose wheel is down, below 70 kt: EMERGENCY BRAKE/STEER HANDLE — PULL", "he": "אחרי שגלגל האף על הקרקע, מתחת ל־70 קשר: ידית בלם/היגוי החירום — משיכה"}
         ]},
         {"title": {"en": "FLIGHT CONTROLS (CAS)", "he": "בקרת טיסה (CAS)"}, "steps": [
           {"en": "Odd handling: do not turn the CAS off", "he": "טיסה חריגה: אין לכבות את ה־CAS"},

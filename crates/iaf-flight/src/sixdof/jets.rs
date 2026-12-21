@@ -64,6 +64,18 @@ fn segment(x: &[f64], v: f64) -> (usize, f64) {
     (i, (v - x[i]) / (x[i + 1] - x[i]))
 }
 
+/// A jet's emergency power and hydraulic systems, as the lesson failures (`failures.rs`) read them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Systems {
+    /// Neither below (the F-35I: its IPP, its surfaces on their own electric actuators; the AI-only jets).
+    None,
+    /// The F-16's EPU and its hydraulic systems A and B.
+    F16,
+    /// The F-15's emergency generator on the utility hydraulic system, and its PC1, PC2 and utility systems
+    /// (`twin.rs`).
+    F15,
+}
+
 /// One jet.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Jet {
@@ -73,9 +85,9 @@ pub struct Jet {
     pub engine: EngineSpec,
     /// Engines (all alike, turning the same way: inferred).
     pub engines: u32,
-    /// The jet has the F-16's EPU and its two hydraulic systems A and B (the lesson failures that need them,
-    /// `failures::Failure::allowed`).
-    pub epu: bool,
+    /// Its emergency power and hydraulic systems, for the lesson failures that need them
+    /// (`failures::Failure::allowed`).
+    pub systems: Systems,
     pub gear: Gear,
     /// Nose-wheel steering limit, deg.
     pub nws_deg: f64,
@@ -281,7 +293,7 @@ pub fn mig29a() -> Jet {
         flap_switch: None,
         flare_pitch: None,
         start: JFS,
-        epu: false,
+        systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
         alpha_max: MIG29_ALPHA_MAX,
         final_alpha: MIG29_FINAL_ALPHA,
@@ -344,7 +356,7 @@ pub fn yak130() -> Jet {
         flap_switch: None,
         flare_pitch: None,
         start: JFS,
-        epu: false,
+        systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
         alpha_max: YAK130_ALPHA_MAX,
         final_alpha: MIG29_FINAL_ALPHA,
@@ -413,7 +425,7 @@ pub fn g550() -> Jet {
         flap_switch: None,
         flare_pitch: None,
         start: JFS,
-        epu: false,
+        systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
         alpha_max: 14.0,
         final_alpha: 8.0,
@@ -446,7 +458,7 @@ pub fn tp1538() -> Jet {
         flap_switch: None,
         flare_pitch: None,
         start: JFS,
-        epu: true,
+        systems: Systems::F16,
         speed_brake: F16_SPEED_BRAKE,
         alpha_max: F16_ALPHA_MAX,
         final_alpha: crate::autopilot::REAL_FINAL.0 as f64,
@@ -566,7 +578,7 @@ pub fn all() -> [Jet; 4] {
             flap_switch: None,
             flare_pitch: None,
             start: JFS,
-            epu: true,
+            systems: Systems::F16,
             speed_brake: F16_SPEED_BRAKE,
             alpha_max: F16_ALPHA_MAX,
             final_alpha: crate::autopilot::REAL_FINAL.0 as f64,
@@ -598,7 +610,7 @@ pub fn all() -> [Jet; 4] {
             flap_switch: None,
             flare_pitch: None,
             start: JFS,
-            epu: true,
+            systems: Systems::F16,
             speed_brake: F16_SPEED_BRAKE,
             alpha_max: F16_ALPHA_MAX,
             final_alpha: crate::autopilot::REAL_FINAL.0 as f64,
@@ -633,7 +645,7 @@ pub fn all() -> [Jet; 4] {
             flap_switch: None,
             flare_pitch: None,
             start: IPP,
-            epu: false,
+            systems: Systems::None,
             speed_brake: F35_SPEED_BRAKE,
             alpha_max: crate::data_set::F35I.alpha_max,
             final_alpha: crate::autopilot::REAL_FINAL.0 as f64,
@@ -676,7 +688,7 @@ pub fn all() -> [Jet; 4] {
             flap_switch: Some((250.0, 240.0)),
             flare_pitch: Some(13.0),
             start: RAAM_JFS,
-            epu: false,
+            systems: Systems::F15,
             // The F-15's dorsal speed brake: no gear-down limit (inferred: nothing near the runway).
             speed_brake: SpeedBrake { max_deg: 60.0, gear_down_deg: 60.0 },
             // The control system's limiter at the F-16's 25.2° (inferred): the F-15E has none, and "departures should

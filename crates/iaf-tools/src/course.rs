@@ -992,7 +992,7 @@ mod tests {
                 for seed in [0, 1] {
                     let (f, _) =
                         from_course(id, &e.at, e.window_s[0], seed).unwrap_or_else(|| panic!("{id}: no failure"));
-                    assert_eq!(f.allowed(jets(jet).unwrap().epu), Ok(()), "{id} on {jet}");
+                    assert_eq!(f.allowed(jets(jet).unwrap().systems), Ok(()), "{id} on {jet}");
                 }
             }
         }

@@ -24,6 +24,9 @@ use crate::{Envelope, Params, Vec3};
 const MILITARY: f32 = 0.74;
 /// The F-15E's L / R OIL PRESS caution: the oil at or under 8 psi (TO 1F-15E-1 p. 1-8).
 const OIL_PRESS_PSI: f32 = 8.0;
+/// A twin's throttle held at mid-range for an airstart (TO 1F-15E-1 p. 3-14, the -229's restart): halfway from IDLE to
+/// MIL on the lever (inferred: the TO gives no figure).
+const MID_RANGE: f32 = MILITARY / 2.0;
 
 /// The gear lever's ramp, as the original's: 0 down … 1.569 up at 0.5/s.
 const GEAR_UP: f32 = 1.569;
@@ -144,6 +147,11 @@ pub struct SixDof {
     /// The left after the right on the pilot's throttle step: 1 the JFS goes to the left once the right runs, 2 its
     /// throttle to IDLE at the light-off RPM (inferred: the TO's second start flown for the pilot).
     left_follow: u8,
+    /// A twin's throttles apart from the throttle control (right, left): 0 with it (both levers moved together), 1 held
+    /// at IDLE, 2 held at mid-range ([`MID_RANGE`]). A held lever rejoins once the control comes to it (the hand
+    /// takes both levers again); `last_lever` is the control's last frame.
+    lever_stop: [u8; 2],
+    last_lever: f32,
     /// The twin's switches and power systems ([`TwinSystems`]), the last step's engines apart and each one's fuel
     /// flow, kg/s.
     pub twin_sys: TwinSystems,
@@ -336,6 +344,8 @@ impl SixDof {
             left_seq: if st.engine_on || st.airborne { Sequence::running() } else { Sequence::default() },
             auto_left: false,
             left_follow: 0,
+            lever_stop: [0; 2],
+            last_lever: 0.0,
             twin_sys: TwinSystems::default(),
             split: Split::default(),
             ff_split: [0.0; 2],
@@ -580,7 +590,12 @@ impl SixDof {
             on_ground: self.on_ground,
             rpm: [self.rpm() as f64, self.rpm2() as f64],
             generator_rpm: self.jet.start.generator_rpm,
-            gens_failed: self.start_seq.gens_failed,
+            // The F-16's main generator is the twin's left, its standby the right (`Failure::GenMain` the left alone).
+            gens_failed: {
+                let g = self.failures.gens_ok();
+                [!g[1], !g[0]]
+            },
+            emer_auto_failed: !self.failures.epu_auto(),
             jfs,
             qbar: 0.5 * rho * flow.v * flow.v,
             thrust_loss,
@@ -588,9 +603,11 @@ impl SixDof {
             hyd_ok: self.failures.hyd_ok(),
         });
         let p = self.twin_sys.power;
-        // The first engine's generator: its switch; the other's or external power keeps the displays.
+        // The first engine's generator: its switch; the other's or external power keeps the displays, and in the air
+        // the emergency generator (TO p. 3-23: the front MPCD; here the sim's one display power, as the F-16's EPU).
+        // On the ground it powers only the engine monitor display (TO p. 3-2A).
         self.start_seq.gens_failed |= !self.twin_sys.gens[RIGHT];
-        self.start_seq.other_power = p.gen_on[LEFT] || p.ext_displays;
+        self.start_seq.other_power = p.gen_on[LEFT] || p.ext_displays || (p.emer_gen && !self.on_ground);
     }
 
     /// The left engine's RPM, %, as [`SixDof::rpm`]'s (a twin's).
@@ -1046,10 +1063,29 @@ impl SixDof {
             "master_fuel" => self.master_fuel = to(i8::from(self.master_fuel)) == 1,
             "eng_feed" => self.eng_feed = to(self.eng_feed as i8) as u8,
             "fuel_qty_sel" => self.fuel_qty_sel = to(self.fuel_qty_sel as i8) as u8,
-            // A twin's throttle alone: 0 OFF (its fuel cut), 1 IDLE (lit if it turns); `pos` -1 the other one.
-            "throttle_r" | "throttle_l" if self.twin_split() => {
-                let to_idle = to(self.switch(name)) == 1;
-                let _ = self.start_step(&format!("{}_{}", if to_idle { "engine" } else { "cutoff" }, &name[9..]));
+            // A twin's throttle alone: 0 OFF (its fuel cut), 1 IDLE (lit if it turns), 2 mid-range (TO p. 3-14's
+            // airstart); `pos` -1 OFF to IDLE, else to OFF. "throttle_mid_*": `pos` -1 mid-range, from there IDLE.
+            "throttle_r" | "throttle_l" | "throttle_mid_r" | "throttle_mid_l" if self.twin_split() => {
+                let side = if name.ends_with('r') { "r" } else { "l" };
+                let now = self.switch(&format!("throttle_{side}"));
+                let to = match pos {
+                    0.. => pos.min(2),
+                    _ if name.starts_with("throttle_mid") => {
+                        if now == 2 {
+                            1
+                        } else {
+                            2
+                        }
+                    }
+                    _ => i8::from(now == 0),
+                };
+                let i = if side == "r" { RIGHT } else { LEFT };
+                if to == 0 {
+                    self.lever_stop[i] = 0;
+                    let _ = self.start_step(&format!("cutoff_{side}"));
+                } else if now != 0 || self.start_step(&format!("engine_{side}")).is_ok() {
+                    self.lever_stop[i] = to as u8;
+                }
             }
             _ if self.twin_split() => return self.twin_sys.set(name, pos).is_some(),
             _ => return false,
@@ -1067,8 +1103,20 @@ impl SixDof {
             "master_fuel" => i8::from(self.master_fuel),
             "eng_feed" => self.eng_feed as i8,
             "fuel_qty_sel" => self.fuel_qty_sel as i8,
-            "throttle_r" if self.twin_split() => i8::from(self.start_seq.fuel_on()),
-            "throttle_l" if self.twin_split() => i8::from(self.left_seq.fuel_on()),
+            "throttle_r" | "throttle_mid_r" if self.twin_split() => {
+                if self.start_seq.fuel_on() {
+                    1 + i8::from(self.lever_stop[RIGHT] == 2)
+                } else {
+                    0
+                }
+            }
+            "throttle_l" | "throttle_mid_l" if self.twin_split() => {
+                if self.left_seq.fuel_on() {
+                    1 + i8::from(self.lever_stop[LEFT] == 2)
+                } else {
+                    0
+                }
+            }
             _ if self.twin_split() => self.twin_sys.get(name).unwrap_or(-1),
             _ => -1,
         }
@@ -1314,8 +1362,19 @@ impl SixDof {
             }
             _ => sb.command(c.brakes && !self.on_ground, gear_locked),
         };
-        // Hydraulic system A lost: the speed brakes are inoperative (p. 3-123) and stay where they are.
-        let speed_brake = if hyd[0] { speed_brake } else { self.surfaces.dsb };
+        // Hydraulic system A lost: the speed brakes are inoperative (p. 3-123) and stay where they are. The F-15's
+        // speed brake is on the utility system, not PC1 (TO 1F-15E-1 p. 3-32's flow diagram), electrically controlled
+        // (p. 1-23): on "either a hydraulic or electric failure" it "will be closed by air pressure" (p. 3-26). Its
+        // electric failure here: no generator of any kind on line (the bus is not given; inferred).
+        let speed_brake = match self.jet.systems {
+            jets::Systems::F15 if !hyd[1] || self.power() < 2 => {
+                self.sb_cmd = 0.0;
+                0.0
+            }
+            jets::Systems::F15 => speed_brake,
+            _ if hyd[0] => speed_brake,
+            _ => self.surfaces.dsb,
+        };
         let pilot = Pilot {
             stick_x,
             stick_y,
@@ -1392,8 +1451,20 @@ impl SixDof {
             ];
             let sec = [self.twin_sys.sec(RIGHT), self.twin_sys.sec(LEFT)];
             let no_ab = [tbits & 0x100 != 0 || sec[0], tbits & 0x80 != 0 || sec[1]];
+            for stop in self.lever_stop.iter_mut() {
+                let held = if *stop == 2 { MID_RANGE } else { 0.0 };
+                if *stop > 0 && (self.last_lever - held) * (c.throttle - held) <= 0.0 {
+                    *stop = 0;
+                }
+            }
+            self.last_lever = c.throttle;
             for (i, e) in [&mut self.engine, &mut self.engine2].into_iter().enumerate() {
-                let lever = if no_ab[i] { c.throttle.min(MILITARY) } else { c.throttle };
+                let lever = match self.lever_stop[i] {
+                    0 => c.throttle,
+                    1 => 0.0,
+                    _ => MID_RANGE,
+                };
+                let lever = if no_ab[i] { lever.min(MILITARY) } else { lever };
                 e.step(&self.jet.engine, if on[i] { lever_to_travel(lever) } else { 0.0 }, dt);
             }
             self.split = Split { on, sec };
@@ -1807,7 +1878,20 @@ impl SixDof {
     /// fluid is not depleted" and it is "available until the brake/JFS accumulators deplete", T.O. GR1F-16CJ-1
     /// section I), the nose wheel castering (no steering; inferred: the strut is free
     /// without its actuator's pressure).
+    /// The F-15's circuit A of the utility system lost: no brakes (the holding brake's too, inferred) and the nose
+    /// wheel castering until the emergency brake/steering handle is pulled, then both on the JFS accumulator, kept
+    /// charged by circuit B (TO 1F-15E-1 section I, "Emergency brake system"; p. 3-32).
     fn failed_wheels(&mut self, c: &Controls, hyd_b: bool, dt: f64) -> super::gear::Wheels {
+        if self.jet.systems == jets::Systems::F15 {
+            let mut w = self.wheels(c);
+            if !hyd_b && !self.f15.is_some_and(|r| r.brakes.emer) {
+                w.brake = 0.0;
+                if self.pivot.is_none() {
+                    (w.steer, w.castor) = (0.0, true);
+                }
+            }
+            return w;
+        }
         let pedals = if c.brakes && self.on_ground { self.brake } else { 0.0 };
         let k = if self.parking_brake && self.failures.accumulator_s() > 0.0 {
             1.0
@@ -2173,6 +2257,88 @@ mod tests {
         assert!(r < 0.0, "yaw rate {r}: toward the dead left engine");
         let v = f.engines();
         assert!(!v[0].running && v[1].running && v[0].fuel_flow_pph == 0.0 && v[1].fuel_flow_pph > 0.0);
+    }
+
+    #[test]
+    fn a_raam_throttle_held_apart_for_the_airstart() {
+        // TO 1F-15E-1 p. 3-14: the restart with the throttle at mid-range; then held at IDLE while the other flies.
+        // Hands off on one engine the jet dives into the ground in about 20 s (and a crashed jet no longer steps), so
+        // the flight is held where it started: only the engines move.
+        let mut f = airborne(raam());
+        f.controls.throttle = 0.9;
+        let held = f.body;
+        let run = |f: &mut SixDof, s: f64| {
+            (0..(s * 60.0) as usize).for_each(|_| {
+                f.step(1.0 / 60.0);
+                f.body = held;
+            });
+            assert!(f.crashed.is_none());
+        };
+        assert!(f.set_switch("throttle_r", 0));
+        run(&mut f, 3.0);
+        assert_eq!(f.switch("throttle_r"), 0);
+        assert!(f.set_switch("throttle_mid_r", -1));
+        assert_eq!(f.switch("throttle_r"), 2, "OFF straight to mid-range");
+        run(&mut f, 20.0);
+        assert_eq!(f.start_seq.phase, crate::sixdof::start::Phase::Running, "relit");
+        let mid = f.engine.power;
+        assert!(f.engine2.power > mid + 10.0, "{mid} {}", f.engine2.power);
+        assert!(f.set_switch("throttle_mid_r", -1));
+        assert_eq!(f.switch("throttle_r"), 1);
+        run(&mut f, 10.0);
+        assert!(f.engine.power < 0.5 * mid, "held at IDLE: {} mid {mid}", f.engine.power);
+        // The throttle control back to idle takes both levers again.
+        f.controls.throttle = 0.0;
+        run(&mut f, 0.1);
+        f.controls.throttle = 0.5;
+        run(&mut f, 10.0);
+        assert_eq!(f.lever_stop, [0, 0]);
+        assert!((f.engine.power - f.engine2.power).abs() < 1.0);
+    }
+
+    #[test]
+    fn the_raams_lesson_failures_in_its_own_terms() {
+        use super::Failure;
+        // TO 1F-15E-1 p. 3-23: one generator, the other carries the jet; both, the emergency generator holds the
+        // displays in the air; with its AUTO failed they go dark until EMER GEN at MAN.
+        let run = |f: &mut SixDof, s: f64| (0..(s * 60.0) as usize).for_each(|_| f.step(1.0 / 60.0));
+        let mut f = airborne(raam());
+        f.failures.start(Failure::GenMain);
+        run(&mut f, 2.0);
+        assert_eq!(f.twin_sys.power.gen_on, [true, false]);
+        assert!(f.twin_sys.power.emer_gen && f.power() == 2);
+        let mut f = airborne(raam());
+        f.failures.start(Failure::GenBoth);
+        run(&mut f, 2.0);
+        assert!(f.twin_sys.power.emer_gen && !f.twin_sys.power.main && f.power() == 2);
+        let mut f = airborne(raam());
+        f.failures.start(Failure::GenEpu);
+        run(&mut f, 2.0);
+        assert!(!f.twin_sys.power.emer_gen && f.power() == 1, "AUTO does not bring it");
+        assert!(f.set_switch("emer_gen", 1));
+        run(&mut f, 5.0);
+        assert!(f.twin_sys.power.emer_gen && f.power() == 2, "MAN brings it and the displays");
+        // PC1 lost: the speed brake still opens (it is on the utility system); UTL A lost: air closes it (p. 3-26).
+        let mut f = airborne(raam());
+        f.failures.start(Failure::HydA);
+        f.sb_switch = Some(1);
+        run(&mut f, 2.0);
+        assert_eq!(f.twin_sys.hyd.pc1, 0.0);
+        assert!(f.surfaces.dsb > 20.0, "{}", f.surfaces.dsb);
+        f.failures.start(Failure::HydB);
+        run(&mut f, 3.0);
+        assert!(f.surfaces.dsb < 1.0, "{}", f.surfaces.dsb);
+        // UTL A (p. 3-32): no brakes and a castering nose wheel until the emergency brake/steering handle.
+        let mut f = on_runway(raam());
+        f.failures.start(Failure::HydB);
+        run(&mut f, 0.5);
+        f.brake = 1.0;
+        let c = crate::aircraft::Controls { brakes: true, ..f.controls };
+        let w = f.failed_wheels(&c, f.failures.hyd_ok()[1], 0.1);
+        assert!(w.brake == 0.0 && w.castor, "{w:?}");
+        assert!(f.set_switch("emer_brake", 1));
+        let w = f.failed_wheels(&c, f.failures.hyd_ok()[1], 0.1);
+        assert!(w.brake > 0.0 && !w.castor, "{w:?}");
     }
 
     #[test]

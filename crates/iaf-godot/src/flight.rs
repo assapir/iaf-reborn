@@ -236,7 +236,7 @@ impl IafFlight {
         w: Option<iaf_flight::sixdof::failures::When>,
     ) -> GString {
         let Some(Fm::SixDof(s)) = self.aircraft.as_mut() else { return "original_model".into() };
-        if let Err(e) = f.allowed(s.jet.epu) {
+        if let Err(e) = f.allowed(s.jet.systems) {
             return e.into();
         }
         match w {
@@ -267,18 +267,21 @@ impl IafFlight {
         self.plan_checked(f, None)
     }
 
-    /// The ALT GEAR handle pulled: the gear comes down with hydraulic system B lost (sixdof/failures.rs).
+    /// The ALT GEAR handle (the F-15I's emergency gear handle too) pulled: the gear comes down with hydraulic system B
+    /// lost (sixdof/failures.rs). A latch for both jets: once pulled it stays for the rest of the flight (the stored air
+    /// is spent into the gear; a handle let go does not stop it halfway), and `pulled` false does nothing.
     #[func]
     fn set_alt_gear(&mut self, pulled: bool) {
         if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
-            s.alt_gear = pulled;
+            s.alt_gear |= pulled;
         }
     }
 
     /// The lesson's failures (sixdof/failures.rs): `active` the started ones' names, `warnings` those of them that
     /// light a warning light, `fire` (ENG FIRE lit), `seized`
-    /// (the engine failed for good), `hyd` (systems A, B up), `gens` (the main, the standby generator up), `epu_auto`
-    /// (the EPU gets its automatic start), `standby_gains`, `accumulator_s` (the brakes' application left), `gear_held` (the gear does not move). Empty on
+    /// (the engine failed for good), `hyd` (systems A, B up; the F-15I's PC1 and the utility system's circuit A),
+    /// `gens` (the main, the standby generator up; the F-15I's left and right), `epu_auto` (the EPU, or the F-15I's
+    /// emergency generator, gets its automatic start), `standby_gains`, `accumulator_s` (the brakes' application left), `gear_held` (the gear does not move). Empty on
     /// the original model.
     #[func]
     fn failures(&self) -> VarDictionary {
@@ -288,7 +291,7 @@ impl IafFlight {
         let ids = |warning_only: bool| -> PackedStringArray {
             iaf_flight::sixdof::failures::Failure::ALL
                 .iter()
-                .filter(|x| f.on(**x) && (!warning_only || x.warning()))
+                .filter(|x| f.on(**x) && (!warning_only || x.warning(s.jet.systems)))
                 .map(|x| GString::from(x.id()))
                 .collect()
         };

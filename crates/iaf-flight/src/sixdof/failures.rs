@@ -1,11 +1,13 @@
 //! The failures a lesson starts (modern-iaf/docs/training.md §15): a mission, a check ride's pick or a dev hook names
 //! a failure and when it comes (a time, the take-off roll, after lift-off). Each failure is a real emergency of the
 //! jet with its real indications; the pilot recovers by the real checklist's steps (T.O. GR1F-16CJ-1 section III for
-//! the F-16s). The 6-DoF ([`super::flight::SixDof`]) applies the effects; the cockpit reads [`Failures`] for its
+//! the F-16s, TO 1F-15E-1 section III for the F-15I: its hydraulic and generator failures are `twin.rs`'s). The 6-DoF ([`super::flight::SixDof`]) applies the effects; the cockpit reads [`Failures`] for its
 //! lamps, the fault list and the ICAWS.
 //!
 //! These are not the game's systems damage (docs/damage.md §5.2, a hit's random pick): that stays as it is, and both
 //! act at once when both are set.
+
+use super::jets::Systems;
 
 /// One failure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,16 +17,27 @@ pub enum Failure {
     EngineFire,
     /// The engine flames out (fuel starvation or a mechanical failure): the air start relights it.
     Flameout,
-    /// Hydraulic system A lost: HYD/OIL PRESS, its gauge at zero, the speed brakes stay where they are.
+    /// Hydraulic system A lost: HYD/OIL PRESS, its gauge at zero, the speed brakes stay where they are. The F-15I: PC1
+    /// lost, its gauge at zero; the flight controls fly on PC2 and the utility system, no crew action (TO 1F-15E-1
+    /// p. 3-32).
     HydA,
     /// Hydraulic system B lost: HYD/OIL PRESS, its gauge at zero; the normal gear extension, the nose wheel steering
-    /// and the normal brakes lost (ALT GEAR lowers the gear; the brakes run on the accumulators).
+    /// and the normal brakes lost (ALT GEAR lowers the gear; the brakes run on the accumulators). The F-15I: the
+    /// utility system's circuit A shut by its reservoir level sensing (UTL A), the one single hydraulic failure with
+    /// crew action: the gear by its emergency extension, the brakes and steering by the emergency brake/steering
+    /// handle on the JFS accumulator (TO 1F-15E-1 p. 3-32).
     HydB,
     /// The main generator (the F-35I's starter/generator): MAIN GEN, ELEC SYS; the standby generator carries the jet.
+    /// The F-15I: its left generator (L GEN OUT); the other carries the jet, the emergency generator comes on in AUTO
+    /// (TO 1F-15E-1 p. 3-23, "Generator failure"; which side fails is inferred).
     GenMain,
-    /// The main and standby generators: the EPU starts by itself and holds the emergency buses (the F-16s).
+    /// The main and standby generators: the EPU starts by itself and holds the emergency buses (the F-16s). The
+    /// F-15I: both generators; the emergency generator holds the essential buses (TO 1F-15E-1 p. 3-23, "Double
+    /// generator failure").
     GenBoth,
     /// The main and standby generators, and the EPU does not get its automatic start: EPU switch to ON (the F-16s).
+    /// The F-15I: both generators, and the emergency generator does not come on in AUTO: EMER GEN through ISOLATE to
+    /// MAN brings it (TO 1F-15E-1 p. 3-23, step 1).
     GenEpu,
     /// A dual air data failure: the FLCS on its standby gains (STBY GAINS, the FLCS warning light).
     StandbyGains,
@@ -74,21 +87,26 @@ impl Failure {
         1 << Failure::ALL.iter().position(|f| *f == self).unwrap_or(0)
     }
 
-    /// Lights a warning light (the voice says "Warning"); else a caution ("Caution").
-    pub fn warning(self) -> bool {
-        !matches!(
-            self,
-            Failure::GenMain | Failure::GenBoth | Failure::GenEpu | Failure::GearFault | Failure::TrimRunaway
-        )
+    /// Lights a warning light (the voice says "Warning"); else a caution ("Caution"). The F-15's hydraulic failures
+    /// are cautions (PC1, UTL A; TO 1F-15E-1 p. 3-32).
+    pub fn warning(self, systems: Systems) -> bool {
+        match self {
+            Failure::HydA | Failure::HydB => systems != Systems::F15,
+            _ => !matches!(
+                self,
+                Failure::GenMain | Failure::GenBoth | Failure::GenEpu | Failure::GearFault | Failure::TrimRunaway
+            ),
+        }
     }
 
-    /// The one rule every screen, mission and the flight take: whether the jet has this failure. `epu`: the jet has
-    /// the F-16's EPU and its two hydraulic systems; the F-35I (IPP, its surfaces on their own electric actuators)
-    /// has the fire, the flameout, its generator and its control system's degraded mode. Err: why not.
-    pub fn allowed(self, epu: bool) -> Result<(), &'static str> {
+    /// The one rule every screen, mission and the flight take: whether the jet has this failure. The F-16s (the EPU,
+    /// hydraulic systems A and B) and the F-15I (the emergency generator, PC1, PC2 and the utility system) have them
+    /// all; the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
+    /// and its control system's degraded mode. Err: why not.
+    pub fn allowed(self, systems: Systems) -> Result<(), &'static str> {
         match self {
-            Failure::HydA | Failure::HydB if !epu => Err("no_hydraulic_systems"),
-            Failure::GenBoth | Failure::GenEpu if !epu => Err("no_epu"),
+            Failure::HydA | Failure::HydB if systems == Systems::None => Err("no_hydraulic_systems"),
+            Failure::GenBoth | Failure::GenEpu if systems == Systems::None => Err("no_epu"),
             _ => Ok(()),
         }
     }
@@ -127,14 +145,14 @@ pub const ROLL_START_KT: f64 = 40.0;
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
 /// `course::Course::check_ride_emergency`: its id, its moment `at` "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
-/// EPU starting by itself or not). None: an emergency with no failure here (the F-35I's `gear_fault`).
+/// EPU or the F-15's emergency generator starting by itself or not). None: an unknown emergency.
 pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failure, When)> {
     let either = |a, b| if seed.is_multiple_of(2) { a } else { b };
     let f = match id {
         "engine_fire_roll" | "engine_fire" => Failure::EngineFire,
         "flameout" => Failure::Flameout,
         "hydraulic" => either(Failure::HydA, Failure::HydB),
-        "epu" => either(Failure::GenBoth, Failure::GenEpu),
+        "epu" | "emer_gen" => either(Failure::GenBoth, Failure::GenEpu),
         "electrical" => Failure::GenMain,
         "flight_controls" => Failure::StandbyGains,
         "gear_fault" => Failure::GearFault,
@@ -339,13 +357,16 @@ mod tests {
     fn ids_round_trip_and_the_f35i_has_its_own() {
         for f in Failure::ALL {
             assert_eq!(Failure::from_id(f.id()), Some(f));
-            assert_eq!(f.allowed(true), Ok(()));
+            assert_eq!(f.allowed(Systems::F16), Ok(()));
+            assert_eq!(f.allowed(Systems::F15), Ok(()), "the Ra'am's in its own terms");
         }
-        assert_eq!(Failure::HydB.allowed(false), Err("no_hydraulic_systems"));
-        assert_eq!(Failure::GenEpu.allowed(false), Err("no_epu"));
+        assert_eq!(Failure::HydB.allowed(Systems::None), Err("no_hydraulic_systems"));
+        assert_eq!(Failure::GenEpu.allowed(Systems::None), Err("no_epu"));
         for f in [Failure::EngineFire, Failure::Flameout, Failure::GenMain, Failure::StandbyGains] {
-            assert_eq!(f.allowed(false), Ok(()), "{f:?}");
+            assert_eq!(f.allowed(Systems::None), Ok(()), "{f:?}");
         }
+        assert!(Failure::HydB.warning(Systems::F16) && !Failure::HydB.warning(Systems::F15));
+        assert_eq!(from_course("emer_gen", "airborne", 300.0, 1), Some((Failure::GenEpu, When::Airborne(300.0))));
         assert_eq!(When::parse("takeoff_roll", 100.0), Some(When::Roll(100.0)));
         assert_eq!(When::parse("later", 1.0), None);
         assert_eq!(from_course("hydraulic", "airborne", 300.0, 1), Some((Failure::HydB, When::Airborne(300.0))));
@@ -353,7 +374,7 @@ mod tests {
         assert_eq!(from_course("gear_fault", "airborne", 300.0, 0), Some((Failure::GearFault, When::Airborne(300.0))));
         let mut f = Failures::default();
         f.start(Failure::GearFault);
-        assert!(f.gear_held(true) && !Failure::GearFault.warning());
+        assert!(f.gear_held(true) && !Failure::GearFault.warning(Systems::F16));
     }
 
     #[test]

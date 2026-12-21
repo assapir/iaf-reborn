@@ -60,6 +60,9 @@ const GND_PWR_THREE: [bool; 7] = [true, false, false, false, true, true, true];
 /// MPDP/AIU 1's index: the displays' processor, so the displays on external power.
 const MPDP: usize = 6;
 
+/// The utility system's circuit A in [`Hydraulics::rls_off`].
+pub const UTL_A: usize = 4;
+
 /// The switches of a twin (one per engine: [`RIGHT`], [`LEFT`]) and its power systems' state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TwinSystems {
@@ -157,7 +160,7 @@ pub struct Hydraulics {
     /// PC1 or PC2's pump low.
     pub pc_low: [bool; 2],
     /// The reservoir level sensing's circuits shut off (PC1 A, PC1 B, PC2 A, PC2 B, UTL A, UTL B): a leak in a circuit
-    /// shuts it; the sim has no leaks, so none is shut, and the HYD caution follows the pumps.
+    /// shuts it. The lesson's UTL A failure (`failures::Failure::HydB`) is the one leak: [`UTL_A`] shut.
     pub rls_off: [bool; 6],
 }
 
@@ -170,8 +173,11 @@ pub struct Inputs {
     pub rpm: [f64; 2],
     /// The generator's own RPM to come on line, %.
     pub generator_rpm: f64,
-    /// The failures: both generators failed (the lesson's).
-    pub gens_failed: bool,
+    /// The lesson's generator failures (`failures.rs`), [`RIGHT`], [`LEFT`]: that generator off line at any RPM.
+    pub gens_failed: [bool; 2],
+    /// The lesson's failure of the emergency generator's automatic start: AUTO does not bring it on line, MAN and
+    /// ISOLATE do (TO 1F-15E-1 p. 3-23, "Double generator failure", step 1).
+    pub emer_auto_failed: bool,
     /// The JFS turns.
     pub jfs: bool,
     /// The flight's dynamic pressure, Pa, and whether an engine runs in afterburner while the other has lost its
@@ -180,7 +186,8 @@ pub struct Inputs {
     pub thrust_loss: bool,
     /// The hydraulics damage (flag 18): PC1 empty.
     pub hyd_damaged: bool,
-    /// The lessons' hydraulic failures (`Failures::hyd_ok`): system A's up (PC1), system B's (PC2).
+    /// The lessons' hydraulic failures (`Failures::hyd_ok`): system A's up (PC1), system B's (the utility system's
+    /// circuit A).
     pub hyd_ok: [bool; 2],
 }
 
@@ -265,15 +272,15 @@ impl TwinSystems {
         let (utl_l, utl_r) = (UTL_L_PSI * kl, UTL_R_PSI * kr);
         self.hyd = Hydraulics {
             pc1,
-            pc2: if i.hyd_ok[1] { PC_PSI * kr } else { 0.0 },
+            pc2: PC_PSI * kr,
             // Both pumps feed one system: the higher pressure reads (inferred).
             utl: utl_l.max(utl_r),
             pump_low: [utl_r < PUMP_LOW_PSI, utl_l < PUMP_LOW_PSI],
-            pc_low: [pc1 < PUMP_LOW_PSI, !i.hyd_ok[1] || PC_PSI * kr < PUMP_LOW_PSI],
-            rls_off: [false; 6],
+            pc_low: [pc1 < PUMP_LOW_PSI, PC_PSI * kr < PUMP_LOW_PSI],
+            rls_off: std::array::from_fn(|c| c == UTL_A && !i.hyd_ok[1]),
         };
         // The generators: on line with the switch ON and the engine at speed, unless failed.
-        let gen_on = [0, 1].map(|e| self.gens[e] && !i.gens_failed && i.rpm[e] >= i.generator_rpm);
+        let gen_on = [0, 1].map(|e| self.gens[e] && !i.gens_failed[e] && i.rpm[e] >= i.generator_rpm);
         let gens = gen_on.iter().filter(|g| **g).count();
         if gens == 0 || !i.on_ground {
             self.first_gen_at = None;
@@ -292,7 +299,11 @@ impl TwinSystems {
         let isolate = self.emer_gen == 2;
         let emer_gen = turns
             && match self.emer_gen {
-                0 => gens < 2 && !(i.on_ground && (self.ext_connected && self.ext_pwr == 1 || ground_off)),
+                0 => {
+                    !i.emer_auto_failed
+                        && gens < 2
+                        && !(i.on_ground && (self.ext_connected && self.ext_pwr == 1 || ground_off))
+                }
                 _ => true,
             };
         let main = gens > 0 || ext_on;
@@ -381,6 +392,29 @@ mod tests {
         // One engine at 10 %: too little hydraulic power to turn it.
         s.step(&Inputs { on_ground: false, ..inputs(1.0, [10.0, 0.0]) });
         assert!(!s.power.emer_gen && !s.power.gps1);
+    }
+
+    #[test]
+    fn the_lessons_generator_and_hydraulic_failures() {
+        // One generator (TO p. 3-23, "Generator failure"): L GEN OUT, the right carries the jet and the emergency
+        // generator comes on in AUTO (EMER BST ON).
+        let mut s = TwinSystems::default();
+        let air = Inputs { on_ground: false, gens_failed: [false, true], ..inputs(0.0, [90.0, 90.0]) };
+        s.step(&air);
+        assert_eq!(s.power.gen_on, [true, false]);
+        assert!(s.power.main && s.power.emer_gen && s.power.emer_bst_on && s.power.gen_caution == [false, true]);
+        // Both, and AUTO fails to bring the emergency generator: the buses dark until MAN (p. 3-23, step 1).
+        let both = Inputs { gens_failed: [true, true], emer_auto_failed: true, ..air };
+        s.step(&both);
+        assert!(!s.power.main && !s.power.emer_gen && !s.power.essential && !s.power.emer_bst_on);
+        s.set("emer_gen", 1);
+        s.step(&both);
+        assert!(s.power.emer_gen && s.power.essential && s.power.emer_bst_on && !s.power.main);
+        // UTL A (`Failure::HydB`): its circuit shut, PC2 and the utility pumps' pressure kept; PC1 (`HydA`) at zero.
+        s.step(&Inputs { hyd_ok: [false, false], ..air });
+        assert!(s.hyd.rls_off[UTL_A] && s.hyd.rls_off.iter().filter(|c| **c).count() == 1);
+        assert_eq!((s.hyd.pc1, s.hyd.pc2, s.hyd.utl), (0.0, PC_PSI, UTL_L_PSI));
+        assert_eq!(s.hyd.pc_low, [true, false]);
     }
 
     #[test]
