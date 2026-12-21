@@ -156,7 +156,9 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   cockpit, with its own wings, intakes and tails seen from the seat (f15i.md §4.1); the Scramble's runway start rolls
   straight once the parking brake is off, as the Sufa (`test_takeoff_track.gd`); the UHF 1 radio's ADF (fig. 1-41) and
   its symbol on the HSI, pointing at a base's tower, the Eitam or the tanker (f15i.md §4.4); its display frame with the ADI, HSI, radar, TSD, ARMT, TEWS, TF and
-  TGT IR formats on the MPDs and MPCD, live since 2026-12-21 (f15i.md §4.2, §4.3, §4.6). Open (searched
+  TGT IR formats on the MPDs and MPCD, live since 2026-12-21 (f15i.md §4.2, §4.3, §4.6); the warning lights right of
+  the UFC, EMIS LMT and the caution lights panel's seven rows lit by the sim's causes, their legends' places the DCS
+  manual's (second-hand, f15i.md "The warning and caution lights' legends", 2026-12-21). Open (searched
   again 2026-11-08, f15i.md §9): the F-15I's own weights and fuel, the roll rate, the -229's thrust lapse, the
   upgraded radar's range, the F-15I's own displays, EW display, IFF and voice warnings, the AIM-9X / GBU-32 / GBU-38 on
   the F-15I, the GBU-28's and GBU-39's stations (inferred), the gun's rounds, the SPICE 1000's F-15I stations and

@@ -176,6 +176,8 @@ var eo_eye = null
 var full_screen := false
 var _tv_was_flying := false
 var now := 0.0
+## The time (`now`) of the last chaff and flare release (the F-15I's CHAFF / FLARE lights flash while dispensing).
+var dispensed_at := [-1e9, -1e9]
 ## The sim time of the mission units' states: the last update's (the runtime and the AI step after the weapons).
 var _units_at := 0.0
 ## [[the runtime's unit serial, entity count], the list] while `update` runs, else null (`_units`).
@@ -3516,6 +3518,7 @@ func dispense(type: int) -> bool:
 	):
 		return false
 	stores.consume(i)
+	dispensed_at[i - 10] = now
 	return true
 
 

@@ -54,6 +54,51 @@
     0.05
    ]
   },
+  "emis_lmt": {
+   "key": "emis_lmt",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "wca_0_0": {
+   "key": "rwr_ai",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "wca_0_1": {
+   "key": "rwr_sam",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "wca_1": {
+   "key": "wca_spare",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "wca_2": {
+   "key": "tf_fail",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
   "lamp_eng_fire_0": {
    "key": "eng_fire_l",
    "hide": false,
@@ -106,6 +151,132 @@
     0.1,
     1.0,
     0.2
+   ]
+  },
+  "caution_0_0": {
+   "key": "cm_program",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_0_1": {
+   "key": "cm_minimum",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_1_0": {
+   "key": "cm_chaff",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_1_1": {
+   "key": "cm_flare",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_2_0": {
+   "key": "jet_emer_bst_on",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_2_1": {
+   "key": "jet_bst_sys_mal",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_3_0": {
+   "key": "nuclear",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_3_1": {
+   "key": "jet_fuel_low",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_4_0": {
+   "key": "jet_l_gen",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_4_1": {
+   "key": "jet_r_gen",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_5_0": {
+   "key": "jet_engine",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_5_1": {
+   "key": "jet_flt_contr",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_6_0": {
+   "key": "jet_hyd",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "caution_6_1": {
+   "key": "av_bit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
    ]
   },
   "lamp_jfs_ready_0": {

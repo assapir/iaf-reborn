@@ -1765,6 +1765,35 @@ func _inputs() -> PackedFloat64Array:
 	var twd := _twd()
 	var tv := _tv()
 	var a = tv.get("aircraft") if tv != null else null
+	var st: Dictionary = {}
+	if _needs.has("low_alt") and tv != null and tv.get("flight") != null:
+		st = tv.flight_state()
+	var agl = s.get("agl_ft") if cockpit.up("rdr_alt") else null
+	var ecs_air := -1.0
+	var av_bit := false
+	if (_needs.has("displ_flo_lo") or _needs.has("av_bit")) and tv != null and tv.get("flight") != null:
+		var f15: Dictionary = tv.flight.f15_systems()
+		ecs_air = float(bool(f15.get("ecs_air", true)))
+		av_bit = int(f15.get("bit", 0)) == 3
+	# The F-15I's CHAFF / FLARE / MINIMUM lights: the counts (-1 no dispenser), the CMDS's BINGO, the time since a release.
+	var cm := [-1.0, -1.0, 0.0, 0.0, 1e9, 1e9]
+	var cm_running := false
+	if (
+		(_needs.has("cm_chaff") or _needs.has("cm_flare") or _needs.has("cm_minimum") or _needs.has("cm_program"))
+		and tv != null
+		and tv.get("weapons") != null
+	):
+		var w = tv.weapons
+		for k in 2:
+			if w.stores.stations.has(10 + k):
+				cm[k] = float(w.stores.displayed(10 + k))
+			cm[4 + k] = w.now - float(w.dispensed_at[k])
+		if w.ews != null:
+			var cs: Dictionary = w.ews.cmds_state()
+			var bingo = cs.get("bingo", [0, 0])
+			cm[2] = float(bingo[0])
+			cm[3] = float(bingo[1])
+			cm_running = bool(cs.get("running", false))
 	var fuel_low := [false, false]
 	if (_needs.has("caution_fwd_fuel_low") or _needs.has("caution_aft_fuel_low")) and tv != null:
 		if tv.get("flight") != null:
@@ -1855,6 +1884,21 @@ func _inputs() -> PackedFloat64Array:
 			float(bool(epu.run)),
 			float(not cockpit.systems.is_empty()),
 			float(lamp_test),
+			float(cockpit.ufc_state.get("alow_ft", 0.0)) if bool(cockpit.ufc_state.get("law", false)) else -1.0,
+			float(agl) if agl != null else -1.0,
+			float(not bool(st.get("on_ground", true))),
+			float(bool(cockpit.ufc_state.get("emis", false))),
+			cm[0],
+			cm[1],
+			cm[2],
+			cm[3],
+			cm[4],
+			cm[5],
+			ecs_air,
+			float(av_bit),
+			float(bool(ind[3])),
+			float(bool(ind[4])),
+			float(cm_running),
 		]
 	)
 

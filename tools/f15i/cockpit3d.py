@@ -220,7 +220,9 @@ class Mats(f35.Mats):
         # unlit: a tenth of the lit colour; the engine fire lights near black (P1: their unlit lenses read 18-25)
         for key, rgb, off in (("caution", (1.0, 0.62, 0.05), 0.10), ("fire", (1.0, 0.08, 0.04), 0.10),
                               ("green", (0.1, 1.0, 0.2), 0.10), ("ready", (0.1, 1.0, 0.2), 0.10),
-                              ("fire_dark", (1.0, 0.6, 0.55), 0.06)):
+                              ("fire_dark", (1.0, 0.6, 0.55), 0.06),
+                              # the caution lights panel and EMIS LMT: P1's unlit windows near black (18 / 17 / 15)
+                              ("caution_dark", (1.0, 0.62, 0.05), 0.006)):
             self.lens[key] = m("lens_" + key, tuple(c * off for c in rgb), roughness=0.15, coat=0.5,
                                emission=(rgb, 0.0))
 
@@ -372,16 +374,21 @@ def main_panel(mats):
     # MASTER CAUTION at P1's place (its lens 505-542 x 434-456 of 1420 x 950): FO-3's (375, 609) on the turned upper face
     lamp("lamp_master_caution_0", fo3(375, 609, 0.008, "M"), 30 * px, 24 * px, mats, "master_caution", "caution")
     # The EMIS LMT light (FO-3's unnumbered light left of MASTER CAUTION, build.py's item E1 its housing): its lens
-    # black glass (no sim signal; P1 near black there, lens_dark read rust in the sun). P1's dark lens is 20-24 px wide of
+    # near black unlit (P1 near black there, lens_dark read rust in the sun), lit while EMIS LMT is selected. P1's dark lens is 20-24 px wide of
     # 1420 x 950 at 457-479: the housing's right side trimmed to page x 330 (FO-3's drawn 340.8 read 12 px wider).
-    lamp_lens("emis_lmt", fo3(319.1, 604.3, 0.008, "M0"), 17 * px, 12 * px, mats.screen)
+    lamp("emis_lmt", fo3(319.1, 604.3, 0.008, "M0"), 17 * px, 12 * px, mats, "emis_lmt", "caution_dark")
     # The warning / caution / advisory lights (item 11) right of the UFC: three square red lenses in dark housings where
-    # P1 shows them (its (963-987, 1015-1037, 1042-1063) x (430-452) of 1420 x 950, lit there); dark here, the sim has
-    # no signal for them. Between the first two P1 shows the row's dark face (the drawing's grey square covered).
+    # P1 shows them (its (963-987, 1015-1037, 1042-1063) x (430-452) of 1420 x 950, lit there), each lit by its
+    # own cause below. Between the first two P1 shows the row's dark face (the drawing's grey square covered).
     for k, x in enumerate((745, 787, 809, 766)):
         pbox(fo3(x, 604, 0.004, "M0"), f"wca_housing_{k}", 0, 0, 21 * px, 21 * px, 0.0, 0.004, mats.hatg, bevel=0.001)
-        if k < 3:
-            lamp_lens(f"wca_{k}", fo3(x, 604, 0.008, "M0"), 17 * px, 17 * px, mats.lens["fire"])
+        if k == 2:  # the row's fourth cell: TF FAIL (the DCS F-15E manual's row, second-hand; the TO draws no legends)
+            lamp("wca_2", fo3(x, 604, 0.008, "M0"), 17 * px, 17 * px, mats, "tf_fail", "fire")
+        elif k == 0:  # AI over SAM, one split lens (the DCS F-15E manual's first cell, second-hand)
+            for half, (key, dv) in enumerate((("rwr_ai", 4.25), ("rwr_sam", -4.25))):
+                lamp(f"wca_0_{half}", fo3(x, 604 - dv, 0.008, "M0"), 17 * px, 8.5 * px, mats, key, "fire")
+        elif k == 1:  # the row's third cell: spare in the DCS manual (OBST on the real jet? docs/f15i.md §4.1)
+            lamp("wca_1", fo3(x, 604, 0.008, "M0"), 17 * px, 17 * px, mats, "wca_spare", "fire")
     for k, x in enumerate((135, 177)):
         lamp(f"lamp_eng_fire_{k}", fo3(x, 824, 0.004, "F"), 34 * px, 18 * px, mats, ("eng_fire_l", "eng_fire_r")[k], "fire_dark")
     f35.put_toggle("FIRE_EXT", fo3(155, 785, 0.004, "F"), mats, "f15i/fire/ext", lo=-1.0, hi=1.0, modelled=0.0,
@@ -577,6 +584,42 @@ def cast_rows(name, fname, band_mats, key="rows"):
     kit.scene().collection.objects.link(bpy.data.objects.new(name, me))
 
 
+# The caution lights panel's legends top down, (left, right) per window row (the DCS F-15E manual's 2 x 10 panel,
+# second-hand: TO 1F-15E-1 p. 3-45 gives the set, no places); P1's frame cuts the panel after the seventh row.
+CAUTION_ROWS = [("cm_program", "cm_minimum"), ("cm_chaff", "cm_flare"), ("jet_emer_bst_on", "jet_bst_sys_mal"),
+                ("nuclear", "jet_fuel_low"), ("jet_l_gen", "jet_r_gen"), ("jet_engine", "jet_flt_contr"),
+                ("jet_hyd", "av_bit")]
+
+
+def caution_lenses(mats):
+    """The caution lights panel's lamps: a lens over each dark window of caution_r (its screen bands j = 2, 4, ..., 14
+    between rows j and j + 1, left and right of the divider), 1 mm toward the eye."""
+    d = json.load(open(os.path.join(HERE, "wall_r.json")))
+    rows, div = [[Vector(p) for p in r] for r in d["caution"]], [[Vector(p) for p in e] for e in d["divider"]]
+
+    def at(row, s):  # the row's point at fractional index s
+        i = min(int(s), len(row) - 2)
+        return row[i].lerp(row[i + 1], s - i)
+
+    def split(row, side):  # the fractional index nearest the divider's edge at the row's height
+        t = (row[len(row) // 2].z - div[0][side].z) / (div[1][side].z - div[0][side].z)
+        c = div[0][side].lerp(div[1][side], t)
+        return min((k / 20.0 for k in range(20 * (len(row) - 1) + 1)), key=lambda s: (at(row, s) - c).length)
+
+    for r, keys in enumerate(CAUTION_ROWS):
+        j = 2 + 2 * r
+        for side, key in enumerate(keys):
+            ends = [(0.0, split(rw, 0)) if side == 0 else (split(rw, 1), len(rw) - 1.0) for rw in rows[j:j + 2]]
+            pts = [at(rw, a + (b - a) * u / 4) for rw, (a, b) in zip(rows[j:j + 2], ends) for u in range(5)]
+            pts = [p * (1 - 0.001 / p.length) for p in pts]
+            me = bpy.data.meshes.new(f"caution_{r}_{side}_lens")
+            me.from_pydata(pts, [], [(i, i + 5, i + 6, i + 1) for i in range(4)])
+            me.materials.append(mats.lens["caution_dark"])
+            o = bpy.data.objects.new(me.name, me)
+            kit.scene().collection.objects.link(o)
+            LAMPS[f"caution_{r}_{side}"] = (o, key, "caution_dark")
+
+
 def sill_wall(mats):
     """The mid grey wall left of the main panel (tools/f15i/sill_wall.json: rows of P1's pixels across its polygon cast
     onto the shell); and the left sill's front: P1's sill runs level at its y 400 from x 46 out to the frame's edge with
@@ -591,6 +634,7 @@ def sill_wall(mats):
     cast_rows("wall_r", "wall_r.json", [mats.wall_r], "wall")
     cast_rows("caution_r", "wall_r.json", [mats.hatg] + [mats.hatg, mats.screen] * 8, "caution")
     cast_rows("caution_r_div", "wall_r.json", [mats.panel], "divider")
+    caution_lenses(mats)
     cast_rows("box_r", "wall_r.json", [mats.box_r], "box")
 
 

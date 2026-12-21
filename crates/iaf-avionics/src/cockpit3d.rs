@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 74] = [
+pub const INPUTS: [&str; 89] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -82,6 +82,21 @@ pub const INPUTS: [&str; 74] = [
     "epu_run",
     "systems", // Modern IAF's per-system power (cockpit.systems not empty)
     "lamp_test",
+    "law_ft",   // the F-15I's LAW height, -1 with LAW off (the UFC's alow_ft)
+    "agl_ft",   // the radar altimeter's height, -1 with none (off, OVERRIDE, out of track)
+    "airborne", // the weight off the wheels
+    "emis_lmt", // the F-15I's UFC EMIS LMT selected
+    "chaff_n",  // the chaff left, -1 with no dispenser (stores.displayed(10))
+    "flare_n",
+    "chaff_bingo", // the CMDS's BINGO quantities
+    "flare_bingo",
+    "chaff_ago_s", // seconds since the last chaff release (player_weapons.gd dispensed_at)
+    "flare_ago_s",
+    "ecs_air",     // the F-15I's ECS has bleed air (IafFlight.f15_systems ecs_air), -1 on another jet
+    "av_bit_fail", // a BIT ended in NO GO (the F-15I's CAS BIT, IafFlight.f15_systems bit 3)
+    "ind_ai",      // the RWR's AI / SAM lamps (cockpit.indicators[3], [4]; rwr.gd lamps)
+    "ind_sam",
+    "cm_running", // the CMDS runs a program (IafEws cmds_state running)
 ];
 
 fn slot(name: &str) -> usize {
@@ -108,6 +123,8 @@ const LOX_LOW_L: f64 = 0.5;
 const EPU_GEN_RPM: f64 = 0.52;
 /// The RWR's launch lamp's blink half-period, ms.
 const BLINK_MS: f64 = 300.0;
+/// The F-15I's CHAFF / FLARE lights flash this long after a release ("dispensing", TO 1F-15E-1 p. 3-45; inferred).
+const DISPENSING_S: f64 = 1.0;
 
 const CLOCK_OFFSET: &str = "instrumentation/clock/offset-sec";
 const AIR_SOURCE: &str = "controls/ventilation/airconditioning-source";
@@ -361,7 +378,35 @@ enum Lamp {
     ArRdy,
     EngFireL,
     EngFireR,
+    LowAlt,
+    EmisLmt,
+    FireTest,
+    RwrAi,
+    RwrSam,
+    CmProgram,
+    CmChaff,
+    CmFlare,
+    CmMinimum,
+    DisplFloLo,
+    AvBit,
+    /// The F-15I's caution lights panel light lit by its MPD / MPCD cautions ([`JET_LAMPS`]' index).
+    Jet(u8),
 }
+
+/// The F-15I's caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
+/// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights): (lamp key, legend in
+/// iaf-flight `SixDof::cautions15`).
+pub const JET_LAMPS: [(&str, &str); 9] = [
+    ("jet_engine", "ENGINE"),
+    ("jet_flt_contr", "FLT CONTR"),
+    ("jet_hyd", "HYD"),
+    ("jet_emer_bst_on", "EMER BST ON"),
+    ("jet_bst_sys_mal", "BST SYS MAL"),
+    ("jet_fuel_low", "FUEL LOW"),
+    ("jet_l_gen", "L GEN"),
+    ("jet_r_gen", "R GEN"),
+    ("jet_oxygen", "OXYGEN"),
+];
 
 fn lamp_of(key: &str) -> Option<Lamp> {
     use Lamp::*;
@@ -427,7 +472,18 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "caution_anti_skid" => AntiSkid,
         "stby_gains" => StbyGains,
         "ar_rdy" => ArRdy,
-        _ => return None,
+        "low_alt" => LowAlt,
+        "emis_lmt" => EmisLmt,
+        "amad_fire" | "burn_thru_l" | "burn_thru_r" => FireTest,
+        "rwr_ai" => RwrAi,
+        "rwr_sam" => RwrSam,
+        "cm_program" => CmProgram,
+        "cm_chaff" => CmChaff,
+        "cm_flare" => CmFlare,
+        "cm_minimum" => CmMinimum,
+        "displ_flo_lo" => DisplFloLo,
+        "av_bit" => AvBit,
+        k => return JET_LAMPS.iter().position(|j| j.0 == k).map(|i| Jet(i as u8)),
     })
 }
 
@@ -484,6 +540,8 @@ pub struct Cockpit3d {
     /// The jet's own cautions on now (the F-15I's MPD / MPCD cautions, `set_jet_cautions`), each with whether
     /// MASTER CAUTION was pushed since it came on.
     jet: Vec<(String, bool)>,
+    /// AV BIT put out by MASTER CAUTION (until the failure is over).
+    av_bit_acked: bool,
 }
 
 impl Cockpit3d {
@@ -498,6 +556,7 @@ impl Cockpit3d {
             cautions: vec![],
             caution_keys: vec![],
             faults_acked: vec![],
+            av_bit_acked: false,
             jet: vec![],
         };
         for (n, _) in LAMP_SWITCHES {
@@ -753,6 +812,7 @@ impl Cockpit3d {
             self.faults_acked.retain(|r| active.contains(r));
         }
         let powered = f.inputs[slot("power")] >= 1.0;
+        self.av_bit_acked &= f.inputs[slot("av_bit_fail")] > 0.5;
         for (key, l) in self.caution_keys.clone() {
             let lit = powered && self.raw(l, f);
             let at = self.cautions.iter().position(|c| c.0 == key);
@@ -793,6 +853,7 @@ impl Cockpit3d {
         }
         if !elec {
             self.jet.iter_mut().for_each(|c| c.1 = true);
+            self.av_bit_acked = true;
         }
     }
 
@@ -906,6 +967,35 @@ impl Cockpit3d {
             StbyGains => flag(11) || fail(5),
             // AIR REFUEL at OPEN on hydraulic system B; out while the boom is latched and while DISC is lit.
             ArRdy => self.on(f, AIR_REFUEL) && HYD_PSI * i("hyd_b") > 1000.0 && !b("ar_contact") && !b("ar_disc"),
+            // The F-15I's LOW ALT light (TO 1F-15E-1 pp. 1-88, 3-44): on while airborne below the LAW height, or with
+            // LAW enabled and no radar height (the radar altimeter OFF or at OVERRIDE), until that is over.
+            LowAlt => b("airborne") && i("law_ft") >= 0.0 && (i("agl_ft") < 0.0 || i("agl_ft") < i("law_ft")),
+            // EMIS LMT (TO 1F-15E-1, the UFC's EMIS LMT key): on while it is selected.
+            EmisLmt => b("emis_lmt"),
+            // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): FIRE EXT at TEST; the sim's failures have no
+            // AMAD fire and no afterburner burn-through.
+            FireTest => self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            // AI and SAM (p. 3-44): the RWR's air intercept and SAM threat lights.
+            RwrAi => b("ind_ai"),
+            RwrSam => b("ind_sam"),
+            // PROGRAM: the CMDS runs a program (the DCS F-15E manual's legend, second-hand; its cause inferred).
+            CmProgram => b("cm_running"),
+            Jet(k) => self.jet.iter().any(|c| c.0 == JET_LAMPS[k as usize].1),
+            // CHAFF / FLARE (p. 3-45): flashing while dispensing, steady with the dispenser empty.
+            CmChaff | CmFlare => {
+                let (n, ago) = if l == CmChaff { ("chaff_n", "chaff_ago_s") } else { ("flare_n", "flare_ago_s") };
+                let blink = (i("ticks_ms") / BLINK_MS).floor() as i64 % 2 == 0;
+                i(n) >= 0.0 && if (0.0..DISPENSING_S).contains(&i(ago)) { blink } else { i(n) == 0.0 }
+            }
+            // AV BIT (p. 1-39): a BIT failed, until MASTER CAUTION is pressed; it does not light MASTER CAUTION.
+            AvBit => b("av_bit_fail") && !self.av_bit_acked,
+            // DSPL FLO LO (p. 1-142): low cooling air to the displays; the sim's cause no bleed air reaching the ECS
+            // (AIR SOURCE OFF or its engines stopped; inferred).
+            DisplFloLo => i("ecs_air") == 0.0,
+            // MINIMUM (p. 3-45): the dispensable stores at the set level (the CMDS's BINGO quantities).
+            CmMinimum => [("chaff_n", "chaff_bingo"), ("flare_n", "flare_bingo")]
+                .iter()
+                .any(|(n, b)| i(n) >= 0.0 && i(n) <= i(b)),
         }
     }
 
@@ -1059,6 +1149,87 @@ mod tests {
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true)[1..], [false, true]);
         let s = sw(&c, &[(FIRE_EXT, -1.0)]);
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[1..], [true, true]);
+    }
+
+    #[test]
+    fn the_f15i_panel_lights_low_alt_emis_and_amad() {
+        let mut c = cockpit(&["jet_engine", "jet_l_gen", "jet_hyd", "low_alt", "emis_lmt", "amad_fire"]);
+        let mut v = frame_inputs();
+        v[slot("law_ft")] = -1.0;
+        v[slot("agl_ft")] = 300.0;
+        let s = sw(&c, &[]);
+        c.set_jet_cautions(&["L GEN".to_string(), "ENGINE".to_string()]);
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true), vec![true, true, false, false, false, false]);
+        c.acknowledge(false);
+        assert!(c.lamps(&f, true)[0], "the panel's light stays on until its cause is gone");
+        v[slot("law_ft")] = 500.0;
+        v[slot("emis_lmt")] = 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true)[3..], [false, true, false], "LOW ALT only airborne");
+        v[slot("airborne")] = 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(c.lamps(&f, true)[3], "below the LAW height");
+        v[slot("agl_ft")] = 800.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(!c.lamps(&f, true)[3], "above it");
+        v[slot("agl_ft")] = -1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(c.lamps(&f, true)[3], "no radar height with LAW enabled");
+        let s = sw(&c, &[(FIRE_EXT, -1.0)]);
+        assert!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[5], "FIRE EXT at TEST");
+        let mut c = cockpit(&["burn_thru_l", "burn_thru_r", "rwr_ai", "rwr_sam", "cm_program", "nuclear"]);
+        let mut v = frame_inputs();
+        let s = sw(&c, &[(FIRE_EXT, -1.0)]);
+        v[slot("ind_sam")] = 1.0;
+        v[slot("cm_running")] = 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true), vec![true, true, false, true, true, false], "TEST, SAM, a CMDS program");
+        v[slot("lamp_test")] = 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(c.lamps(&f, true)[5], "a light with no cause in the sim lights on the lamp test");
+    }
+
+    #[test]
+    fn the_f15i_chaff_flare_and_minimum_lights() {
+        let mut c = cockpit(&["cm_chaff", "cm_flare", "cm_minimum"]);
+        let mut v = frame_inputs();
+        let s = sw(&c, &[]);
+        for (k, x) in [("chaff_n", 30.0), ("flare_n", 0.0), ("chaff_bingo", 10.0), ("flare_bingo", 0.0)] {
+            v[slot(k)] = x;
+        }
+        v[slot("chaff_ago_s")] = 99.0;
+        v[slot("flare_ago_s")] = 99.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true), vec![false, true, true], "the flares out: FLARE steady, MINIMUM");
+        v[slot("chaff_ago_s")] = 0.2;
+        v[slot("ticks_ms")] = 0.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(c.lamps(&f, true)[0], "dispensing: the flash's lit half");
+        v[slot("ticks_ms")] = BLINK_MS + 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(!c.lamps(&f, true)[0], "and its dark half");
+        v[slot("flare_n")] = -1.0;
+        v[slot("chaff_ago_s")] = 99.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true), vec![false, false, false], "no flare dispenser, the chaff above its bingo");
+        let mut c = cockpit(&["displ_flo_lo"]);
+        let s = sw(&c, &[]);
+        v[slot("ecs_air")] = 0.0;
+        assert!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[0], "no bleed air");
+        v[slot("ecs_air")] = 1.0;
+        assert!(!c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[0]);
+        let mut c = cockpit(&["av_bit", "master_caution"]);
+        let s = sw(&c, &[]);
+        v[slot("av_bit_fail")] = 1.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert_eq!(c.lamps(&f, true), vec![true, false], "AV BIT without MASTER CAUTION");
+        c.acknowledge(false);
+        assert!(!c.lamps(&f, true)[0], "MASTER CAUTION pressed puts it out");
+        v[slot("av_bit_fail")] = 0.0;
+        c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true);
+        v[slot("av_bit_fail")] = 1.0;
+        assert!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[0], "a new failure lights it again");
     }
 
     #[test]

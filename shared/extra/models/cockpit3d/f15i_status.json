@@ -3,11 +3,11 @@
 "controls": {
 "GEN_L": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions are computed; their lights are drawn by a later slice."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "GEN_R": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions are computed; their lights are drawn by a later slice."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "EMER_GEN": {
 "status": "works",
@@ -163,6 +163,82 @@
 "lamp_master_caution_0": {
 "status": "works",
 "note": "Lit by a new caution of the jet's systems (the generators, the boost system, the engine controls and oil, the hydraulic pumps, the fuel, CAS and the ratios, anti-skid, the hook, the oxygen); pressing it puts it out until the next one. The caution stays on until its cause is gone."
+},
+"emis_lmt": {
+"status": "works",
+"note": "EMIS LMT: lit while the UFC's EMIS LMT is selected; it does not light MASTER CAUTION (TO p. 1-38). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"wca_0_0": {
+"status": "works",
+"note": "AI (the upper half of the row's first lens): the RWR's air intercept threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"wca_0_1": {
+"status": "works",
+"note": "SAM (the lower half): the RWR's SAM threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"wca_1": {
+"status": "partly",
+"note": "The row's third lens: spare in the DCS manual, OBST on the real jet is open; it lights on the lamp test only."
+},
+"wca_2": {
+"status": "works",
+"note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_0_0": {
+"status": "works",
+"note": "Caution lights panel, row 1 left: PROGRAM: lit while the CMDS runs a program (the cause inferred). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_0_1": {
+"status": "works",
+"note": "Caution lights panel, row 1 right: MINIMUM: the chaff or flares at or under the CMDS's BINGO quantity. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_1_0": {
+"status": "works",
+"note": "Caution lights panel, row 2 left: CHAFF: flashes for 1 s after a release, steady with the chaff gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_1_1": {
+"status": "works",
+"note": "Caution lights panel, row 2 right: FLARE: flashes for 1 s after a release, steady with the flares gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_2_0": {
+"status": "works",
+"note": "Caution lights panel, row 3 left: EMER BST ON: the emergency boost pump runs. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_2_1": {
+"status": "works",
+"note": "Caution lights panel, row 3 right: BST SYS MAL: a boost pump fault. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_3_0": {
+"status": "partly",
+"note": "Caution lights panel, row 4 left: NUCLEAR: the sim carries no nuclear stores, so it lights on the lamp test only. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_3_1": {
+"status": "works",
+"note": "Caution lights panel, row 4 right: FUEL LOW: the jet's fuel low caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_4_0": {
+"status": "works",
+"note": "Caution lights panel, row 5 left: L GEN: the left generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_4_1": {
+"status": "works",
+"note": "Caution lights panel, row 5 right: R GEN: the right generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_5_0": {
+"status": "works",
+"note": "Caution lights panel, row 6 left: ENGINE: an engine caution (the engine controls and oil). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_5_1": {
+"status": "works",
+"note": "Caution lights panel, row 6 right: FLT CONTR: a flight control caution (CAS and the ratios). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_6_0": {
+"status": "works",
+"note": "Caution lights panel, row 7 left: HYD: a hydraulic caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+},
+"caution_6_1": {
+"status": "works",
+"note": "Caution lights panel, row 7 right: AV BIT: a BIT ended NO GO, until MASTER CAUTION is pressed; it does not light MASTER CAUTION. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
 },
 "LT_TEST": {
 "status": "works",
