@@ -122,6 +122,12 @@ var _own_eye = null
 ## Ours: the cockpit-view model's place with the eye at the seat (_spawn_cockpit), the lean's start where the model
 ## has no detailed cut (_own_eye null: the F-35I's).
 var _bc_rest := Vector3.ZERO
+## Ours, the 3D cockpit's seat adjust switch (a control of system "seat_adjust": 0 DN, 1 off, 2 UP; the F-15I's, TO
+## 1F-15E-1 "Seat Adjust Switch"): the seat's height (m) from the middle of its travel, the eye with it.
+var seat_h := 0.0
+## The seat's whole vertical travel (TO: 5 inches) and its speed (inferred: the TO gives none).
+const SEAT_TRAVEL := 0.127
+const SEAT_RATE := 0.025
 ## Ours, detailed cockpit model: looking back the head rises and leans forward by up to this (m: +y up, −z forward),
 ## as a pilot checking six looks over the headrest, not into it; blended in from 90° to 150° of head yaw.
 const LOOK_BACK_LEAN := Vector3(0, 0.1, -0.1)
@@ -2857,6 +2863,12 @@ func _apply_view() -> void:
 			bend = LOOK_DOWN_LEAN.rotated(Vector3.UP, -hd.x) * smoothstep(deg_to_rad(25.0), deg_to_rad(60.0), -hd.y)
 			bend.z = minf(bend.z, 0.0)  # forward and aside only: looking back and down it undid LOOK_BACK_LEAN
 			bend *= float(cockpit_3d.meta.get("scale", 1.0))  # the F-35I's cockpit at half size about the eye
+		if cockpit_3d != null and cockpit_3d.clickable != null:
+			var sa: float = cockpit_3d.clickable.system_value("seat_adjust")
+			if not is_nan(sa):
+				var h := SEAT_TRAVEL / 2.0
+				seat_h = clampf(seat_h + (sa - 1.0) * SEAT_RATE * dt, -h, h)  # a motor: sim time
+				bend.y += seat_h * float(cockpit_3d.meta.get("scale", 1.0))
 		if _own_eye != null:
 			var lean := smoothstep(PI / 2.0, PI * 5.0 / 6.0, absf(views.head_angles().x))
 			var at: Vector3 = _own_eye + LOOK_BACK_LEAN * lean + bend

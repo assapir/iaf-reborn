@@ -25,5 +25,8 @@
 "FIRE_EXT": {"system": "fire_push", "click_to": -1},
 "lamp_master_caution_0": {"system": "master_caution"},
 "LT_TEST": {"system": "lamp_test", "rest": 0},
-"EJECT_HANDLE": {"system": "eject"}
+"EJECT_HANDLE": {"system": "eject"},
+"FLYUP_ENABLE": {"system": "man_flyup", "guard_puts": true},
+"ARMT_SAFETY_ORIDE": {"system": "armt_oride"},
+"SEAT_ADJUST": {"system": "seat_adjust"}
 }

@@ -35,6 +35,8 @@
 #   - "modelled": the position the model shows it at, its value until moved;
 #   - "system" (a table row's, laid over the model's control): the game's system the control works (_system_put) and
 #     shows (_system_state, each frame: a key moves the switch too);
+#   - "guard_puts" (a table row's): its guard shut puts the switch's system to the safe position too (the F-15I's
+#     FLYUP ENABLE; the others' systems are shown back at their state by the next sync);
 #   - "lamp", "lit_uv" (a table row's): the part is also a lamp, lit by showing its sheet's lit legend `lit_uv` away
 #     (cockpit3d.gd _setup_legend_lamps: the ADV MODE button's STBY and ACTIVE);
 #   - "shows" (a table row's): the node that shows the control's setting (the EHSI's screen for its HDG and CRS knobs;
@@ -434,7 +436,10 @@ func put(r: Dictionary, v: float) -> void:
 	if v < 0.5:
 		for e in _controls:
 			if e[1].get("guard", "") == r.prop and e[1].has("safe") and _generic(e[1]):
+				var was_under := value(e[1])
 				sw[e[1].prop] = float(e[1].safe)
+				if e[1].get("guard_puts", false):  # the switch's system to safe as well (the F-15I's FLYUP ENABLE)
+					_system_put(e[1].system, float(e[1].safe), was_under)
 
 
 ## The RET DEPR wheel's full travel: the standby reticle's depression, mr (inferred: the dash-34's manual reticle
@@ -573,6 +578,17 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"eng":  # the F-35I's ENGINE OFF / MOTOR / NORM: not running keeps MOTOR or OFF
 			if tv.flight != null:
 				return 2.0 if tv.flight.start_on("engine") else (1.0 if is_equal_approx(now, 1.0) else 0.0)
+		"man_flyup":  # the F-15I's flyup enable switch: the TF's manual flyup (nav_pod.gd man_flyup, command 242 p1 1)
+			if tv.weapons.nav != null:
+				return 1.0 if tv.weapons.nav.man_flyup else 0.0
+		"armt_oride":  # the F-15I's armament safety switch: OVERRIDE is the gear handle's interlock bypassed
+			# (player_weapons.gd safety_off, Shift + S), solenoid held only with the gear handle down and power on
+			var powered: bool = tv.flight == null or tv.flight.start_on("main_power")
+			var held: bool = ClassDB.class_call_static(
+				"IafRelease", "armt_override_held", tv.weapons.safety_off, tv.gear_down, powered
+			)
+			tv.weapons.safety_off = held
+			return 1.0 if held else 0.0
 		# The F-35I's controls whose system reads the switch (modern-iaf/docs/cockpit.md §5.12): the switch's own position
 		# handed to the system each frame (its start the model's), the switch kept as it is.
 		"jett_sel":  # JETTISON: ALL / EXT / SEL, what EMER JETT drops (player_weapons.gd jett_select)
@@ -591,6 +607,14 @@ static func _ews(tv: Object, memo: Dictionary, which: String) -> Dictionary:
 	if not memo.has(which):
 		memo[which] = tv.weapons.ews.twd_state() if which == "twd" else tv.weapons.ews.cmds_state()
 	return memo[which]
+
+
+## The position of the control of system `name` (held or not; NAN: no such control).
+func system_value(name: String) -> float:
+	for e in _controls:
+		if e[1].get("system", "") == name:
+			return value(e[1])
+	return NAN
 
 
 ## The F-15I's switches of system `system` set ON (the generators' "gen", the display power rockers' "mpd"; the
@@ -710,6 +734,11 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 				tv._press([14, 0, 0])
 			if tv.get("flight") != null and tv.flight.has_method("set_alt_gear"):
 				tv.flight.set_alt_gear(on)  # the gear's stored air with hydraulic system B lost (failures.rs)
+		"man_flyup":
+			if tv.weapons.nav != null:
+				tv.weapons.nav.man_flyup = on
+		"armt_oride":  # OVERRIDE holds only with the gear handle down and power on (the next sync drops it otherwise)
+			tv.weapons.safety_off = on
 		"alt_flaps":  # command 12 flips the flaps lever
 			if on != (float(tv.flaps) > 0.0):
 				tv._press([12, 0, 0])

@@ -240,7 +240,7 @@
     {"index": 236, "group": "flight", "label": {"en": "TRIM/AP DISC switch (NORM / DISC)", "he": "מתג TRIM/AP DISC ‏(NORM / DISC)"}, "key": "Shift + 6", "joystick": -1, "press": [294, 0, 0], "release": [0, 0, 0], "shown": true},
     {"index": 237, "group": "flight", "label": {"en": "FLCS RESET", "he": "מתג FLCS RESET"}, "key": "Ctrl + L", "joystick": -1, "press": [295, 0, 0], "release": [0, 0, 0], "shown": true},
     {"index": 238, "group": "sensors", "label": {"en": "ADV MODE (automatic TF)", "he": "ADV MODE (TF אוטומטי)"}, "key": "Shift + F8", "joystick": -1, "press": [242, 0, 0], "release": [0, 0, 0], "shown": true},
-    {"index": 239, "group": "sensors", "label": {"en": "MANUAL TF FLYUP switch", "he": "מתג MANUAL TF FLYUP"}, "key": "Shift + F9", "joystick": -1, "press": [242, 1, 0], "release": [0, 0, 0], "shown": true},
+    {"index": 239, "group": "sensors", "label": {"en": "MANUAL TF FLYUP switch (F-15I: FLYUP ENABLE)", "he": "מתג MANUAL TF FLYUP (F-15I: FLYUP ENABLE)"}, "key": "Shift + F9", "joystick": -1, "press": [242, 1, 0], "release": [0, 0, 0], "shown": true},
     {"index": 240, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
     {"index": 241, "group": "sensors", "label": {"en": "Panoramic display: MENU on the cursor's portal", "he": "תצוגה פנורמית: תפריט MENU בפורטל שבסמן"}, "key": "Home", "laptop": "Shift + F5", "joystick": -1, "press": [300, 0, 0], "release": [0, 0, 0], "shown": true},
     {"index": 242, "group": "sensors", "label": {"en": "Panoramic display: MENU cursor back", "he": "תצוגה פנורמית: סמן התפריט אחורה"}, "key": "Ctrl + F9", "joystick": -1, "press": [300, 2, 0], "release": [0, 0, 0], "shown": true},

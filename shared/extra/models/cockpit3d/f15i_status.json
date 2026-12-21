@@ -487,19 +487,19 @@
 },
 "VMAX": {
 "status": "moves",
-"note": "The sim's engine has no VMAX."
+"note": "The F-15I's F100-PW-229 does not respond to VMAX (TO 1F-15E-1 \"VMAX Switch -229 Engines\"): the switch moves and does nothing, as in the real jet."
 },
 "NCTR_ENABLE": {
 "status": "moves",
 "note": "The sim's radar has no NCTR."
 },
 "FLYUP_ENABLE": {
-"status": "moves",
-"note": "The sim's terrain following has no automatic flyup."
+"status": "works",
+"note": "ENABLE arms the manual TF's automatic flyup (the TF format's MAN FLYUP OFF at OFF); behind its guard."
 },
 "SEAT_ADJUST": {
-"status": "moves",
-"note": "The sim's seat does not move: the eye's height comes from the view settings."
+"status": "works",
+"note": "Held UP or DN the seat, and the eye with it, moves up or down; 5 inches of travel, from the middle (inferred)."
 },
 "IFF_ANT_SEL": {
 "status": "moves",
@@ -510,8 +510,8 @@
 "note": "The sim has no EWWS."
 },
 "ARMT_SAFETY_ORIDE": {
-"status": "moves",
-"note": "The sim's armament has no gear handle interlock."
+"status": "works",
+"note": "OVERRIDE bypasses the gear handle's interlock for every store; it drops to SAFE when the gear handle goes up or power goes off."
 },
 "VTRS_REC": {
 "status": "moves",

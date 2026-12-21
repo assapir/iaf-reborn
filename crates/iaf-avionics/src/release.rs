@@ -75,6 +75,13 @@ pub fn space_allowed(hud: i64, gear_down: bool, safety_off: bool, gun: bool, wea
     (1..=8).contains(&hud) && (!gear_down || (safety_off && gun)) && !weapons_damaged
 }
 
+/// The F-15E's armament safety switch at OVERRIDE (TO 1F-15E-1 p. 1-144): it bypasses the gear handle's interlock and is
+/// solenoid held until electrical power is removed or the landing gear handle is placed UP. `was` the switch at
+/// OVERRIDE; the result whether it stays there.
+pub fn armt_override_held(was: bool, gear_down: bool, powered: bool) -> bool {
+    was && gear_down && powered
+}
+
 /// The ripple settings (W+0xd4 quantity 1..14, W+0xd8 interval 10..200: the spacing in m and the period in ms, W+0xdc
 /// the period: interval × 0.001 s @0x600f48, at least 0.1 s @0x600f0c).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -264,6 +271,13 @@ pub fn shown_time(v: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn armt_override_drops_with_gear_up_or_no_power() {
+        assert!(armt_override_held(true, true, true));
+        assert!(!armt_override_held(true, false, true));
+        assert!(!armt_override_held(true, true, false));
+        assert!(!armt_override_held(false, true, true));
+    }
 
     #[test]
     fn ai_ripple_from_the_action() {

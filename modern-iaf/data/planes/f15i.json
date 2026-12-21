@@ -7,10 +7,12 @@
   "nav_pod": "lantirn",
   "nvg": true,
   "ows": true,
+  "armt_override": true,
   "notes": {
     "": "Modern IAF's Ra'am (merged over shared/extra/planes/f15i/airframe.json by sim_settings.gd airframe_def): what the sim adds to it. The original game's F-15I is unchanged.",
     "plane": "its own plane folder f15i: the model setup makes from the FlightGear F-15 in our paint and parts, its descriptor and tail numbers (assets/converted/own/planes/f15i, crates/iaf-tools/src/raam.rs; docs/f15i.md §7.1), in place of the converted F-15's: PlayerAircraft.plane_for, the hangar's turntable and the parked jets read it",
     "nvg": "night-vision goggles on the helmet, flipped down / up by Shift + N (modern-iaf/docs/cockpit.md §5.5): the F-15I's cockpit has NVG-compatible lighting (Baugher; docs/f15i.md §4); the goggle model open, the F-16s' set (inferred)",
+    "armt_override": "the F-15E's armament safety switch: at OVERRIDE the gear handle's interlock is lifted for every store, not the gun only (TO 1F-15E-1 p. 1-144; player_weapons.gd armt_switch, docs/f15i.md §4.1)",
     "ows": "the F-15E's overload warning system: the allowable g on the HUD (fig. A9-28), its tones at 85 % and 92 % and \"OVER G\" at 100 %, with the high-AOA, gear-down AOA and departure tones and the LAW call (TO 1F-15E-1; crates/iaf-flight/src/ows.rs, docs/f15i.md §6.1)",
     "cockpit_3d": "the 3D cockpit, Modern IAF only: ours, tools/f15i/cockpit3d.py --glb (docs/f15i.md §4.1), the front seat after TO 1F-15E-1's foldout and the F-15E photos",
     "radar": "the APG-70I's row in Modern IAF (crates/iaf-avionics radar.rs F15I: search to 56 NM, 104 km; docs/f15i.md §2) and the shared real FCR's controls (docs/radar.md §9) under the F-15's names (radar.rs f15_mode; one bugged target, as the APG-68's, inferred); km and ai_nm as the definition's. The original game's Ra'am keeps the F-15's row 0",

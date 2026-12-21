@@ -47,6 +47,12 @@ impl IafRelease {
         release::space_allowed(hud, gear_down, safety_off, gun, weapons_damaged)
     }
 
+    /// The F-15I's armament safety switch: whether OVERRIDE stays held (`release::armt_override_held`).
+    #[func]
+    fn armt_override_held(was: bool, gear_down: bool, powered: bool) -> bool {
+        release::armt_override_held(was, gear_down, powered)
+    }
+
     #[func]
     fn first_bomb_waits(off_hud: bool, first: bool, ttg: f64) -> bool {
         release::first_bomb_waits(off_hud, first, ttg)

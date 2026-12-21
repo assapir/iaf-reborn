@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's wall switches at work (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO
+  GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** FLYUP ENABLE arms the TF's manual flyup (as the F-16s'
+  MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and
+  drops to SAFE with the gear handle up or the power off (TO 1F-15E-1 p. 1-144, `release.rs` `armt_override_held`);
+  SEAT ADJUST held moves the seat and the eye over 5 inches (its speed inferred). VMAX moves only: the F100-PW-229
+  does not respond to it. Open, with the rows that own them: NCTR and EWWS (A3), the IFF antenna (B7), the canopy's
+  internal jettison and the boarding steps (no canopy jettison or ladder in the sim; C23 waits on the user).
 - **The targeting pods' picture in black and white (2026-12-21, the user, 21 Dec: "pods: ok";
   [research/pods.md](research/pods.md) §3.5, [weapons.md](weapons.md) §7.2):** the F-16s' TGP and the F-35I's TFLIR
   show the pod's video monochrome, through the F-15I TGT IR's pass (`pod_video.gdshader`). The F-16s' Litening steps

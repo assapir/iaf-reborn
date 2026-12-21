@@ -210,6 +210,10 @@ var hud_mode: int:
 var _modes = ClassDB.instantiate("IafModes")
 ## ctl+0x970: Safety off (the cheat; firing with the gear handle down).
 var safety_off := false
+## Ours: the jet has the F-15E's armament safety switch (Modern IAF's definition's armt_override; cockpit3d_controls.gd
+## "armt_oride"): at OVERRIDE (safety_off)
+## the gear handle's interlock is bypassed for every store, not the gun only (TO 1F-15E-1 p. 1-144).
+var armt_switch := false
 ## Ours: the master arm; safe, no gun or store fires (gun_trigger, fire_selected). The original has none, so it stays
 ## armed; Modern IAF starts safe (Settings.starts_safe) and the Master arm key (command 202) toggles it. One switch
 ## with master_sim: IafModes.arm (-1 SIMULATE, 0 OFF, 1 ARM); true sets ARM, false moves ARM to OFF.
@@ -331,6 +335,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	var load: Array = _given_load if not _given_load.is_empty() else _arm(Stores.loadout(entity, object), entity)
 	stores.setup(load, db, desc, _pilon_of, jet_type)
 	stores.set_order(str(Settings.airframe(jet_type).get("weapons", {}).get("release_order", "")))
+	armt_switch = bool(Settings.airframe(jet_type).get("armt_override", false))
 	# The selection starts on a loaded station: the first loaded pylon, else the gun. On an empty station '[' never
 	# cycles (an empty type counts as "not AA" in NAV, master.rs ag_key_cycles), so 315's bombs were unreachable.
 	# UNCERTAIN: the original's initial selection (its store setup FUN_0053b580 is not fully read).
@@ -1347,7 +1352,7 @@ func fire_selected() -> void:
 		hud_mode,
 		host.gear_down,
 		safety_off,
-		stores.current_type() == Stores.GUN,
+		stores.current_type() == Stores.GUN or armt_switch,
 		_flag(20)
 	):
 		return
