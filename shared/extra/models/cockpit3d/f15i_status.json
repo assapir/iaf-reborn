@@ -83,7 +83,7 @@
 },
 "RDR_ALT": {
 "status": "works",
-"note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and with LAW enabled call \"Low altitude\" (docs/f15i.md §4.1)."
+"note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and, with the low altitude warning enabled, call \"Low altitude\" (docs/f15i.md §4.1)."
 },
 "JTIDS": {
 "status": "partly",
