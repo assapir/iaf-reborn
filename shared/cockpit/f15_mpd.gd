@@ -172,11 +172,24 @@ func _fmt(id: String):
 ## A push button in mfd.gd's numbering: the frame's, else the format's own.
 func press(osb: int) -> void:
 	var pb := pb_of(osb)
-	if int(cockpit.mpd.press(unit, pb)) == 0:
+	var r := int(cockpit.mpd.press(unit, pb))
+	if r == -1:
+		_event_mark()
+	if r <= 0:
 		return
 	var f = _fmt(String(st().shown))
 	if f != null and f.has_method("press"):
 		f.press(self, pb)
+
+
+## EVENT (MENU 1 PB19): a mark in the flight recorder (the blackbox's `event` mark; inferred: the TO names the
+## legend only, fig. 1-24).
+func _event_mark() -> void:
+	var host = cockpit.get_parent()
+	while host != null and not host.has_method("blackbox_event"):
+		host = host.get_parent()
+	if host != null:
+		host.blackbox_event({"event": "event_mark", "display": ["MPD L", "MPD R", "MPCD"][clampi(unit, 0, 2)]})
 
 
 ## The picture under the format's symbols (mfd.gd _draw_pictures), MFD px.

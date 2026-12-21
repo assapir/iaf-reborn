@@ -43,6 +43,10 @@ The displays then fall back: in the front cockpit the left MPD shows the air-to-
 The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the weapon videos. The stick's gun trigger starts the camera video at its first detent, and the weapon release button, pressed with the VTRS selected, enables the programmed recording#to[section I, "Control stick", figure 1-13 sheet 2, page 1-45; section I, "Video tape recorder set (VTRS)", page 1-146].
 
 #in-sim[
-  - The two MPDs, the MPCD and the engine monitor display are drawn in the 3D cockpit, lit and blank: dark without power, a faint glow with it. No format is built, so no menu, no rotation and no take command works, and the displays show no other jet's pages. #nig
-  - #term("Not modelled"): every format named above, the display programming, the BIT balls, and the video recorder.
+  - The two MPDs and the MPCD come on with their power rocker switches (#row("PWR_MPD_L"), #row("PWR_MPCD"), #row("PWR_MPD_R")) and draw the F-15E's formats (the F-15I's own are not public). The two menus, PROG with its sequences and master modes, the instrument master mode and the castle switch's rotation and take command work as above; command of the air-to-ground radar is refused with the radar in an air-to-air mode or within 15 seconds of release. The menus' places are the flight manual's figures; the default programs are the sim's own (inferred).
+  - The formats drawn: the air-to-air radar and the air-to-ground radar (@radar), the TSD, the ADI and the HSI (@instruments), ARMT (@stores), TEWS (@ew), TF and TGT IR (@pods). Their layouts are inferred where the avionics manual holds them. EVENT draws no format: it marks the flight recorder. A format without a drawing (VTRS, HUD, ENG, BIT, OWS, DTM) shows the lit display with M only.
+  - The radar format's RCD button starts and stops that display's video recording (@radar).
+  - WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon.
+  - The engine monitor display is lit and blank. #nig
+  - #term("Not modelled"): the rear cockpit's displays and its take command, the formats listed above as blank, the fallback when the central computer fails, the BIT balls, and the displays' brightness and contrast rockers.
 ]

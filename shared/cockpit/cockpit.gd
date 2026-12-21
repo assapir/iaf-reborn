@@ -1104,6 +1104,12 @@ func _process(delta: float) -> void:
 		if not weapons.is_empty() and g != _mpd_master:
 			_mpd_master = g
 			mpd.set_master(g)
+		# The A/G radar's take command refused in A/A priority or within 15 s of release (IafMpd set_ag_refusal).
+		var ag: Dictionary = weapons.get("ag", {})
+		var ttr = ag.get("delivery", {}).get("ttr")
+		if ttr == null:
+			ttr = float(ag.get("ttg", -1.0)) if ag.get("off", false) else -1.0
+		mpd.set_ag_refusal(bool(radar.get("aa", false)), float(ttr))
 	panel_shift = move_toward(panel_shift, panel_target, PANEL_SLIDE_SPEED * delta)
 	position = (view_shift if three_d() else head_pan() * ui_scale()) if view_mode == 0 else Vector2.ZERO
 	# The mission computer draws the HUD's symbology. Ours, the full MFD view (focal_3d): the display alone, without the

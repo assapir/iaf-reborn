@@ -87,4 +87,18 @@ func run() -> void:
 	c.dms(4)
 	c.dms(0)
 	check(c.soi_format() == "" and c.mpd.state(0).hud_cmd, "castle pressed, then forward: the HUD commanded")
+	# EVENT (MENU 1 PB19) marks the recorder, no format; the A/G radar refused within 15 s of release (A5).
+	c.mpd.press(1, 11)
+	check(int(c.mpd.press(1, 19)) == -1 and c.mpd.state(1).shown == "MENU", "EVENT: a recorder mark")
+	c.mpd.press(1, 11)
+	c.mpd.press(1, 11)
+	c.mpd.press(1, 14)
+	c.mpd.set_ag_refusal(false, 10.0)
+	c.dms(4)
+	c.dms(3)
+	check(c.mpd.state(1).shown == "AG_RDR" and not c.mpd.state(1).commanded, "A/G RDR not commanded 10 s to release")
+	c.mpd.set_ag_refusal(false, -1.0)
+	c.dms(4)
+	c.dms(3)
+	check(c.mpd.state(1).commanded, "A/G RDR commanded with no release near and the radar in A/G")
 	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit

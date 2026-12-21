@@ -1214,6 +1214,25 @@ func override_key(to: int) -> int:
 	return override
 
 
+## Ours, the F-15I's weapon mode select switch (TO 1F-15E-1 fig. 1-14; docs/f15i.md §4.3): `to` 0 MRM, 1 SRM, 2 GUN
+## selects that station and the A/A master mode (IafModes.weapon_mode_station: MRM a radar missile, else any A/A
+## missile; SRM an IR missile, else any; GUN the gun); nothing to select: no change. Returns the store selected ("GUN"
+## the gun), "" none.
+func weapon_mode(to: int) -> String:
+	if releasing or firing:
+		return ""
+	var st := []
+	for i in 10:
+		st.append([stores.type_of(i), stores.displayed(i)])
+	var i: int = ClassDB.class_call_static("IafModes", "weapon_mode_station", to, st)
+	if i < 0 or not stores.select_station(i):
+		return ""
+	_master_from_type(true)
+	_mfd_page()
+	host.sounds.play("SFX_BUTTON")
+	return "GUN" if to == 2 else stores.name_of(stores.cur)
+
+
 ## FUN_00454210 / FUN_00454240: not while releasing or firing.
 func _next(kind: int) -> void:
 	if releasing or firing:
@@ -3420,6 +3439,7 @@ func radar_snapshot() -> Dictionary:
 		closure = (o.vel - (lk.unit.vel as Vector3)).dot(d) if lk.has("unit") else 0.0
 	return {
 		"mode": radar.mode,
+		"aa": radar.aa,
 		"last_aa": radar.last_aa,
 		"idx": radar.range_index(),
 		"width": radar.scope_width(),

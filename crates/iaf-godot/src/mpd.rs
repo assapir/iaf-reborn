@@ -53,10 +53,19 @@ impl IafMpd {
     }
 
     /// A push button (PB1–PB20) on display `u`: the PB when it is the format's own (its drawing acts on it), 0 when the
-    /// frame took it.
+    /// frame took it, -1 for EVENT (the caller marks the flight recorder).
     #[func]
     fn press(&mut self, u: i64, pb: i64) -> i64 {
-        self.mpd.press(unit(u), pb.clamp(1, 20) as u8).map_or(0, i64::from)
+        let marks = self.mpd.marks;
+        let r = self.mpd.press(unit(u), pb.clamp(1, 20) as u8).map_or(0, i64::from);
+        if self.mpd.marks != marks { -1 } else { r }
+    }
+
+    /// The A/G radar's take command refused (`Mpd::set_ag_refusal`): the radar in an A/A mode, or the time to release
+    /// (s; negative: none) under 15 s.
+    #[func]
+    fn set_ag_refusal(&mut self, radar_aa: bool, to_release_s: f64) {
+        self.mpd.set_ag_refusal(radar_aa, (to_release_s >= 0.0).then_some(to_release_s));
     }
 
     /// Display `u` shows format `id` (when offered there: no A/G radar on the MPCD, WPN 1 / 2 with a video weapon).

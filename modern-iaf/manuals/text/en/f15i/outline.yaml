@@ -76,11 +76,11 @@ chapters:
   intro: Each control and display, then each weapon's employment procedure, as the F-15E's flight manual gives them. Where that manual refers to the avionics manual, which is not public, the section says so.
   sections:
   - {id: hotas, title: The stick and throttle switches, sim: part, file: f15i/ch6/hotas.typ}
-  - {id: displays, title: The multipurpose displays, sim: none, file: f15i/ch6/displays.typ}
-  - {id: ufc, title: The upfront controls, sim: none, file: f15i/ch6/ufc.typ}
+  - {id: displays, title: The multipurpose displays, sim: part, file: f15i/ch6/displays.typ}
+  - {id: ufc, title: The upfront controls, sim: part, file: f15i/ch6/ufc.typ}
   - {id: hud, title: The head-up display, sim: part, file: f15i/ch6/hud.typ}
   - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: part, file: f15i/ch6/navigation.typ}
-  - {id: radios, title: "Radios, identification and the interference blanker", sim: none, file: f15i/ch6/radios.typ}
+  - {id: radios, title: "Radios, identification and the interference blanker", sim: part, file: f15i/ch6/radios.typ}
   - {id: radar, title: The radar, sim: part, file: f15i/ch6/radar.typ}
   - {id: pods, title: The LANTIRN pods, sim: part, file: f15i/ch6/pods.typ}
   - {id: ew, title: "Electronic warfare and countermeasures", sim: part, file: f15i/ch6/ew.typ}

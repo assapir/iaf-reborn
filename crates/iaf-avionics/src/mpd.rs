@@ -141,7 +141,14 @@ pub struct Mpd {
     pub video: bool,
     /// Seconds left to move the castle switch after its press (take command).
     arm: f64,
+    /// Command of the A/G radar refused (`set_ag_refusal`).
+    pub ag_refused: bool,
+    /// EVENT presses so far: each marks the flight recorder (the caller compares the count).
+    pub marks: u32,
 }
+
+/// Command of the A/G radar is refused within this time to release (s; TO p. 1-81 "Take command operation").
+pub const AG_REFUSE_S: f64 = 15.0;
 
 /// The castle switch's directions (fig. 1-26): forward the HUD, aft the MPCD, left / right the MPDs.
 pub const FWD: u8 = 0;
@@ -165,6 +172,8 @@ impl Default for Mpd {
             command: (None, None),
             video: false,
             arm: 0.0,
+            ag_refused: false,
+            marks: 0,
         }
     }
 }
@@ -216,6 +225,10 @@ impl Mpd {
             _ => {
                 let menu = d.menu;
                 if let Some(i) = FORMATS.iter().position(|x| x.menu == menu && x.pb == pb) {
+                    if FORMATS[i].action {
+                        self.marks += 1;
+                        return None;
+                    }
                     if !self.offered(u, i) {
                         return None;
                     }
@@ -284,6 +297,13 @@ impl Mpd {
         }
     }
 
+    /// Command of the A/G radar "cannot be taken ... if in radar A/A priority mode or the aircraft is within 15 seconds
+    /// time to release" (TO p. 1-81): `radar_aa` the radar in an air-to-air mode (our reading of "A/A priority":
+    /// inferred), `to_release_s` the time to release when a release is computed (None or negative: none).
+    pub fn set_ag_refusal(&mut self, radar_aa: bool, to_release_s: Option<f64>) {
+        self.ag_refused = radar_aa || to_release_s.is_some_and(|t| (0.0..AG_REFUSE_S).contains(&t));
+    }
+
     /// Time passes (the take command window).
     pub fn tick(&mut self, dt: f64) {
         self.arm = (self.arm - dt).max(0.0);
@@ -320,7 +340,7 @@ impl Mpd {
             None => self.command = (None, None),
             Some(u) => {
                 let d = &self.units[u];
-                if d.menu > 0 || FORMATS[d.shown].soi.is_none() {
+                if d.menu > 0 || FORMATS[d.shown].soi.is_none() || (self.ag_refused && d.shown == fi("AG_RDR")) {
                     return false;
                 }
                 self.command = (Some(u), Some(d.shown));
@@ -412,6 +432,30 @@ mod tests {
         m.press(LEFT, 5);
         assert_eq!(id(&m, LEFT), "TSD");
         assert_eq!(m.legends(LEFT).0[10], "M");
+    }
+
+    #[test]
+    fn event_marks_the_recorder() {
+        let mut m = Mpd::default();
+        m.press(LEFT, PB_MENU);
+        assert_eq!(m.press(LEFT, 19), None);
+        assert_eq!((m.marks, id(&m, LEFT)), (1, "MENU"), "EVENT shows no format");
+    }
+
+    #[test]
+    fn ag_radar_command_refused_in_aa_priority_or_near_release() {
+        let mut m = Mpd::default();
+        m.set_master(AG);
+        assert_eq!(id(&m, LEFT), "AG_RDR");
+        for (aa, t, ok) in
+            [(true, None, false), (false, Some(14.0), false), (false, Some(16.0), true), (false, None, true)]
+        {
+            m.take(None);
+            m.set_ag_refusal(aa, t);
+            assert_eq!(m.take(Some(LEFT)), ok, "{aa} {t:?}");
+        }
+        m.set_ag_refusal(true, None);
+        assert!(m.take(Some(RIGHT)), "another format is still taken");
     }
 
     #[test]

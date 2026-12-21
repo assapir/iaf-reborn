@@ -5,7 +5,7 @@ use crate::world::{get, num, terrain, vec3, vector3};
 use godot::prelude::*;
 use iaf_avionics::bombs::{self, Bomb};
 use iaf_avionics::gps::{self, GpsBomb, Kit};
-use iaf_avionics::master::{Hud, Master, MasterKey, Modes, Override};
+use iaf_avionics::master::{self, Hud, Master, MasterKey, Modes, Override};
 
 /// The falling store's state as a dictionary {t0, p0, v0, aim, acc, end, next_check, opened, done, beta, wind} (bombs.gd keeps
 /// it in a plain Dictionary).
@@ -176,20 +176,19 @@ impl IafModes {
     /// none), radar (-1 none)}.
     #[func]
     fn override_throw(&mut self, to: i64, stations: VarArray) -> VarDictionary {
-        let st: Vec<(i64, i64)> = stations
-            .iter_shared()
-            .map(|v| {
-                let a = v.try_to::<VarArray>().unwrap_or_default();
-                let n = |i: usize| a.get(i).and_then(|x| x.try_to::<i64>().ok()).unwrap_or(0);
-                (n(0), n(1))
-            })
-            .collect();
-        let (at, station, radar) = self.modes.throw_override(Override::from_index(to), &st);
+        let (at, station, radar) = self.modes.throw_override(Override::from_index(to), &type_counts(&stations));
         vdict! {
             "at" => at as i64,
             "station" => station.map_or(-1, |i| i as i64),
             "radar" => radar.unwrap_or(-1),
         }
+    }
+
+    /// The F-15I's weapon mode select switch (`master::weapon_mode_station`): `to` 0 MRM, 1 SRM, 2 GUN, over
+    /// `stations` ([[type, count], ...]): the station it selects, -1 none.
+    #[func]
+    fn weapon_mode_station(to: i64, stations: VarArray) -> i64 {
+        master::weapon_mode_station(to.clamp(0, 2) as u8, &type_counts(&stations)).map_or(-1, |i| i as i64)
     }
 
     /// The DGFT / MSL OVRD switch's position: 0 centred, 1 DGFT, 2 MSL OVRD.
@@ -400,4 +399,16 @@ impl IafGpsBomb {
     fn reach(gps: VarDictionary, h: f64, s: f64) -> f64 {
         kit(&gps).reach(h, s)
     }
+}
+
+/// [[type, count], ...] as pairs.
+fn type_counts(stations: &VarArray) -> Vec<(i64, i64)> {
+    stations
+        .iter_shared()
+        .map(|v| {
+            let a = v.try_to::<VarArray>().unwrap_or_default();
+            let n = |i: usize| a.get(i).and_then(|x| x.try_to::<i64>().ok()).unwrap_or(0);
+            (n(0), n(1))
+        })
+        .collect()
 }

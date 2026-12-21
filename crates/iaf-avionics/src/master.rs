@@ -258,6 +258,18 @@ impl Override {
     }
 }
 
+/// Ours, the F-15I: the right throttle's weapon mode select switch (TO 1F-15E-1 fig. 1-14 sheet 2): `to` 0 forward
+/// MRM, 1 centre SRM, 2 aft GUN. The station it selects among `stations` ([type, count] each): MRM and SRM as MSL OVRD
+/// and DGFT pick theirs (`Override::station`: a radar or an IR missile first, else any A/A missile), GUN the gun; None
+/// when there is nothing to select.
+pub fn weapon_mode_station(to: u8, stations: &[(i64, i64)]) -> Option<usize> {
+    match to {
+        0 => Override::Msl.station(stations),
+        1 => Override::Dgft.station(stations),
+        _ => stations.iter().position(|&(t, _)| t == GUN),
+    }
+}
+
 /// Ours: the MASTER ARM switch, one of three positions (modern-iaf/docs/weapons.md §3). The original game has none,
 /// so its jets stay at ARM; Modern IAF starts at OFF (safe), and its F-16s have SIMULATE (safe, the HUD's SIM).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -350,6 +362,15 @@ mod tests {
         assert_eq!(m.master_key(), MasterKey::Nav);
         assert_eq!((m.master, m.prev), (Master::Nav, Master::Missiles));
         assert_eq!(m.mfd_page(570, false), Some(0));
+    }
+
+    #[test]
+    fn f15_weapon_mode_select() {
+        let st = [(GUN, 500), (570, 2), (600, 2), (610, 0)];
+        assert_eq!(weapon_mode_station(0, &st), Some(2), "MRM: the AIM-120");
+        assert_eq!(weapon_mode_station(1, &st), Some(1), "SRM: the IR missile");
+        assert_eq!(weapon_mode_station(2, &st), Some(0), "GUN");
+        assert_eq!(weapon_mode_station(0, &[(GUN, 500)]), None);
     }
 
     #[test]

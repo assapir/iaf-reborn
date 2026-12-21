@@ -51,6 +51,6 @@ An out-of-control manoeuvre can stall an engine so that it must be shut down and
 #in-sim[
   - *The limiter.* The control system holds the angle of attack below 25.2° with the stick fully back, so the 1~g stall's speed is 155 KCAS at 59,665 lb, power off, flaps up.
   - *Past it.* The flight model carries the F-16’s high angle-of-attack tables on the #jet.short's own lift; departures, spins and deep stalls of the real F-15 are #term("not modelled") as such (inferred).
-  - *Warning tone.* A tone sounds near the angle-of-attack limit (the sim's own rule); the yaw-rate tone is #term("not modelled").
+  - *Warning tones* (@ows). With the gear up a 900~Hz tone beeps from 28 units, faster from 30, and is steady from 33; with the gear down a 1600~Hz tone beeps from 30 units, faster as the angle of attack rises. The yaw-rate tone, 900~Hz, beeps from 30° a second of yaw and fastest at 60° a second. The units are a secondary source's fit to degrees (second-hand); the beep rates between the flight manual's levels are inferred.
   - #term("Not modelled"): the buffet, the spin modes as the real jet flies them, the spin recovery mode, autorolls, an engine stall in a departure.
 ]

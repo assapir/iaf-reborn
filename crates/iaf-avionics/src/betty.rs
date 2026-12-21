@@ -8,7 +8,8 @@
 ///   for a fire or an engine failure, BINGO for the fuel calls, the CMDS's COUNTER and CHAFF FLARE LOW / OUT (Modern
 ///   IAF's `cmds`); no voice for the missile, Over-G or the spin;
 /// * `f15` (the F-15C Baz and the F-15I Ra'am): "Warning" for a fire or an engine failure, CAUTION and BINGO; no
-///   altitude or pull-up call (none in the sources), no Over-G clip;
+///   game altitude or pull-up call (none in the sources), no game Over-G call: the Ra'am's "Over G" and "Low
+///   altitude" are its OWS's and LAW's own (`iaf_flight::ows`, docs/f15i.md §6.1);
 /// * `tones` (F-4E, Kfir, Mirage) and any other set: silent.
 ///
 /// The sim's table maps BTY_FIRE / BTY_ENGINE to its "Warning" clip and BTY_FUEL / BTY_BINGO to "Bingo", so a kept

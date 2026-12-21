@@ -181,6 +181,10 @@ Terms used on this page:
   The F-15I's castle switch is the DMS records (147–150): forward the HUD, aft the MPCD, left and right the MPDs,
   each display stepping through its programmed formats. Record 264 (command 240 p1 4), Alt + F5, presses the castle
   switch; a move within 2 s then takes command of that display's format ([f15i.md](f15i.md) §4.2).
+  The F-15I's HOTAS switches take the keys of the same functions, their labels naming the F-15 switch: V / Shift + V
+  the weapon mode select switch's SRM / MRM and record 265 (command 305 p1 2), Alt + F1, its GUN; ] BOAT forward,
+  Shift + / BOAT aft; the cursor keys and / the TDC; Alt + Up / Down the thumbwheel; Shift + W, `\` and O the COOLIE
+  up, down and outboard; Shift + M the nosewheel steering button ([f15i.md](f15i.md) §4.3).
   The F-15I's up-front controls take the ICP's records (command 250, [f15i.md](f15i.md) §4.5): Ctrl + 0–9 the digits,
   Alt + Backspace CLR, Alt + L MENU, Alt + Home DATA, Alt + Page Up MARK, Alt + [ / ] UHF 1 / UHF 2 (PB5 / PB6), Alt +
   = / - the left channel knob, and Alt + Return then a digit within 2 s the option button of that number (0 is PB10):

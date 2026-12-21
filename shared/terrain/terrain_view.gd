@@ -2219,6 +2219,15 @@ func mission_play_wav(wav: String) -> void:
 ## original game's console line. Modern IAF shows only radio lines over the flight (the user, 25 Nov 2026: "remove
 ## this functionality completely for nothing which isn't radio"), so there it is no line, only the recorded flight's
 ## (Settings.cockpit_notes; modern-iaf/docs/front-end.md §8). Radio lines go to _on_subtitle.
+## The F-15I's weapon mode select switch to `to` (0 MRM, 1 SRM, 2 GUN), its note: the store selected, none loaded,
+## or nothing while a release or the gun runs.
+func _f15_weapon_mode(to: int) -> void:
+	if weapons.releasing or weapons.firing:
+		return
+	var at: String = weapons.weapon_mode(to)
+	_cockpit_note(at if at != "" else "No %s loaded" % ["MRM", "SRM", "gun"][to])
+
+
 func _cockpit_note(text: String) -> void:
 	if Settings.cockpit_notes():
 		_on_subtitle(text)
@@ -3776,6 +3785,9 @@ func _command(cmd: Array) -> bool:
 			if weapons != null and weapons.modern_f16:
 				var at: int = weapons.override_key(p1)
 				_cockpit_note(["Dogfight / missile override off", "Dogfight", "Missile override"][at])
+			elif weapons != null and cockpit.mpd != null and p1 in [1, 2]:
+				# the F-15I: V / Shift + V the weapon mode select switch's SRM / MRM (player_weapons.gd weapon_mode)
+				_f15_weapon_mode(2 - p1)
 		252:
 			# Ours, the F-16's HUD control panel (the 3D cockpit's switches, Alt + D DED DATA, Alt + R DEPR RET): p1 the
 			# switch (cockpit.gd HUD_PANEL), p2 its position, -1 the next one round. The ICP's DRIFT C/O switch (Shift + J
@@ -3816,6 +3828,11 @@ func _command(cmd: Array) -> bool:
 				cockpit.pcd.dms(p1)
 			else:
 				cockpit.dms(p1)
+		305:
+			# Ours, the F-15I's HOTAS switches with no other key (Modern IAF's keys.json, docs/f15i.md §4.3): p1 0 / 1 / 2
+			# the weapon mode select switch's MRM / SRM / GUN.
+			if weapons != null and cockpit.mpd != null and p1 in [0, 1, 2]:
+				_f15_weapon_mode(p1)
 		300:
 			# Ours, the F-35I's panoramic display keys (Modern IAF's keys.json; pcd.gd key): p1 0 MENU, 1 / 2 its cursor,
 			# 3 select, 4 the next window, 5 widen, 6 enlarge, 7 SWAP, 8 the next preset.

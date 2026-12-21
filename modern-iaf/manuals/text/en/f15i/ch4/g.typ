@@ -38,6 +38,6 @@ The list is the flight manual's#to[section V, "Prohibited maneuvers", pages 5-8 
 
 #in-sim[
   - *Load factor.* The #jet.short's limits are +8.1 and −2.0 g, the manual's with the OWS off at the operating weight, at every weight and load. The control system flies the F-16’s laws (inferred for the #jet.short), so it holds the jet near those limits. Past them the over-g is counted. Further past them #sym.arrow.r *the structure is damaged:* the master caution and more drag; from then on it fails sooner. Further still #sym.arrow.r *the airframe fails, and the jet is lost.* The margins are 1.15 × the limit to damage and 1.5 × to failure (1.3 × once damaged), inferred.
-  - *The HUD.* It shows the present g beside the jet's fixed limit, which stands for the OWS's allowed g. #term("Not modelled"): the OWS's weight curve, its tones and its voice.
-  - #term("Not modelled"): the OWS's computation by weight, fuel and stores and its failures, the rolling limits, the chart's loads, the prohibited manoeuvres' consequences.
+  - *The OWS* (@ows). It computes the allowed g from the gross weight, the Mach number and the stores, by the flight manual's charts, 9~g at most. The HUD shows the present g beside it. A tone beeps from 85~% of the allowed g, faster from 92~%, and the voice calls "Over G" from 100~%.
+  - #term("Not modelled"): the OWS's failures and stored overloads, the rolling limits, the chart's loads, the prohibited manoeuvres' consequences.
 ]

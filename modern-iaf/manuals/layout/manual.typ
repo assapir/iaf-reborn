@@ -162,11 +162,13 @@
   box(width: w, height: 6pt, place(horizon + center, cap))
 }
 
-/// The key of the key table's command `name` (its English label, the command's name in every language).
+/// The key of the key table's command `name` (its English label, the command's name in every language; a label's
+/// " (F-15I: …)" note, the F-15I's switch for the same key, is left out).
+#let key-label(l) = l.split(" (F-15I").first()
 #let key(name) = {
-  let found = key-records.filter(r => r.label.en == name and r.at("group", default: none) != none)
+  let found = key-records.filter(r => key-label(r.label.en) == name and r.at("group", default: none) != none)
   assert(found.len() == 1, message: "key \"" + name + "\": the key table (modern-iaf/data/keys.json) has no such command")
-  idx(found.first().label.at(lang))
+  idx(key-label(found.first().label.at(lang)))
   key-of(found.first())
 }
 

@@ -128,11 +128,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   cockpit's own viewport together 22.1 ms of GPU time against the F-16I's 21.8-23.0 ms, the frame 23.5 ms against
   23.6-24.6 ms; the main view alone is 0.4-1.0 ms longer, the cockpit's viewport 0.7-1.4 ms shorter. The cut exterior
   seen from the seat is within the runs' noise (1.2 ms). The display formats' own viewports are in neither figure (the
-  F-16I draws its formats, the Ra'am's displays are blank).
+  F-16I draws its formats; measured with the Ra'am's displays blank).
   Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), master caution, lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
-  work by click and key (`f15i_status.json`). The MPDs, MPCD, UFC and engine monitor display are lit and blank (no F-15
-  format built yet). Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: each engine started on its own (the
-  6-DoF has one engine), the display formats (phase 4), the pilot's body with a centre stick, the rear seat.
+  work by click and key (`f15i_status.json`). The MPDs and MPCD draw the F-15E's formats and the UFC its
+  pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display is lit and blank. Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: each engine started on its own (the
+  6-DoF has one engine), the engine monitor display's format, the pilot's body with a centre stick, the rear seat.
   The user approved it on 19 December 2026 (Approvals A193).
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am
