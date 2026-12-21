@@ -5,7 +5,7 @@ Each store's side view on the Arming page (modern-iaf/docs/front-end.md §10), r
 
 | file | model | licence |
 |---|---|---|
-| aim-9m.png | `shared/extra/models/stores/aim9.glb` | GPL 2.0 or later (the FlightGear F-16's stores, `shared/extra/models/stores/SOURCES.md`) |
+| aim-9m.png, aim-9l.png | `shared/extra/models/stores/aim9.glb` | GPL 2.0 or later (the FlightGear F-16's stores, `shared/extra/models/stores/SOURCES.md`) |
 | tank-370.png | `shared/extra/models/stores/f16ftk.glb` (the 370 US gal drop tank) | the same |
 | tank-600.png | `shared/extra/models/stores/f16ftk600.glb` (the 600 US gal drop tank) | the same |
 | tank-300.png | `shared/extra/models/stores/f16ftk300.glb` (the 300 US gal centreline tank) | the same |

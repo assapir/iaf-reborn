@@ -277,7 +277,7 @@ Example, parts of `modern-iaf/data/db/units/f16i.json`:
 |---|---|
 | `id`, `number`, `name` | the weapon's id, bdb number and the name the shared code finds it by |
 | `kind` | the weapon kind by name (§2), which gives its type code and station |
-| `generation` | the missile generation (weapons.ibx's: 3 = 1983–1995, 4 = from 1995); 0 otherwise. The weapons.ibx section key is generation · 1000 + the kind's type, one per weapon, so a second store of a kind takes the next free generation (the bombs 0–9, the IR missiles 3, 6, 7, the semi-active missiles 2, 3, the tanks 0, 1) |
+| `generation` | the missile generation (weapons.ibx's: 3 = 1983–1995, 4 = from 1995); 0 otherwise. The weapons.ibx section key is generation · 1000 + the kind's type, one per weapon, so a second store of a kind takes the next free generation (the bombs 0–9, the IR missiles 2, 3, 4, 6, 7, the semi-active missiles 2, 3, the tanks 0, 1) |
 | `model` | the model under `assets/converted/objects/` (empty: none) |
 | `kg` | the weight (compiled to whole pounds, as the bdb holds it); a pylon store's must be above 0 |
 | `power`, `blast_m` | the warhead on our damage scale (§6) and the blast's zero-damage edge; a physical missile's proximity fuze fires within `blast_m` (docs/real-weapons.md §2.5) |

@@ -9,6 +9,7 @@ extends "res://../tests/godot/base.gd"
 ## The store's weapon id (data/db/weapons) → its model.
 const STORES := {
 	"aim-9m": "aim9.glb",
+	"aim-9l": "aim9.glb",
 	"tank-370": "f16ftk.glb",
 	"tank-600": "f16ftk600.glb",
 	"tank-300": "f16ftk300.glb",

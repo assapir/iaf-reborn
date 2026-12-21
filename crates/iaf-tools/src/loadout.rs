@@ -576,6 +576,20 @@ mod tests {
         assert_eq!(a["unmet"][0], json!({"weapon": "aim-7m", "need": "!tank", "store": "tank-610", "station": 5}));
     }
 
+    #[test]
+    fn raam_aim9_two_on_each_wing_pylon() {
+        // TO 1F-15E-1 fig. 5-9 sheet 7, line 303: the AIM-9P / L / M on the wing pylons' rails, stations 2 and 8 only.
+        let u = unit("f15i");
+        let mut lo = default(&u);
+        // The AIM-9L, the variant the IAF photos' reader names (research/f15i.md §5.2); not the F-16s' AIM-9M.
+        assert!(!put(&u, &mut lo, 1, "aim-9m", true));
+        assert!(put(&u, &mut lo, 1, "aim-9l", true));
+        assert_eq!((at(&lo, 1), at(&lo, 9)), (("aim-9l", 2), ("aim-9l", 2)));
+        assert!(!put(&u, &mut lo, 3, "aim-9l", true) && !put(&u, &mut lo, 5, "aim-9l", false));
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!((&a["unmet"], &a["blocked"]), (&json!([]), &json!(false)));
+    }
+
     /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
     /// (the one-load rule: a mission's default is refused where it is made).
     #[test]

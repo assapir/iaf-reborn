@@ -324,7 +324,8 @@ Field of view: 21° tall by 28° wide (p. 1-68), the Real view's field (below).
 Symbology (from the sources):
 - Digital windows in place of the F-15A/C's tapes. Left: window 1 the airspeed in a box, its source letter left of the
   box (`C` calibrated; `T` true or `G` ground speed when selected on the UFC; fig. 1-22), window 2 the AoA
-  (`α 10.2`) under it; lower left window 5 (gun rounds `700`; the missile count `M4A` / `S4L`: M or S, the count, the
+  (`α 10.2`) under it, and below that the command ground speed (`CG 412`) while the UFC's DATA 2 selects CG (p.
+  1-63); lower left window 5 (gun rounds `700`; the missile count `M4A` / `S4L`: M or S, the count, the
   type in priority, A AIM-120A, F / M AIM-7F / M, J / P / L / M the AIM-9s), window 6 the Mach (`0.900`, gear up),
   window 7 current g on the left and maximum allowable g on the right (`-4.5  9.0G`, gear up). Right: window 13 the
   altitude in a box, its source letter left of the box (`B` barometric, `R` radar when selected on the UFC; fig.
@@ -371,7 +372,8 @@ Ours (what `f15e.rs` draws):
   12; the A-G reticle and the target diamond; the break X (ours: one second at the present sink stands for the 2 s g
   onset).
 - Inferred where the -34 holds the symbol (marked F-15A/C in the code): the TD box, the ASE circle and steering dot
-  (60 mr, on the HUD centre), the SRM seeker circle, `SHOOT` under the ASE circle, the LCOS gunsight (the F-15A/C's),
+  (60 mr, on the HUD centre), the SRM seeker circle (caged on the waterline symbol, the missile boresight, p.
+  1-81), `SHOOT` under the ASE circle, the LCOS gunsight (the F-15A/C's),
   the ILS bank and pitch steering bars (the F-15A/C's flight director).
 - Allowable g: the overload warning system's (f15i.md §6.1: the gross weight, the Mach number and the stores); a jet
   without one, its flight data's MaxG.

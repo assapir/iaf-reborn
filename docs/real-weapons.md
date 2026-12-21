@@ -119,8 +119,9 @@ toward the high wing. At 4 g and 900 m the jet's move is about 2°. Tests: `the_
 `real_rounds_slow_and_fall_as_the_m56` (1,000 m in 1.41 s at sea level
 from a still jet, against 0.97 s for the 1998 round).
 
-Modern IAF's jets fire along their HUD's gun cross: the cockpit's `[HUD] GunElevationDeg` (−0.414°, the cross 5 px
-under the boresight; modern-iaf/docs/cockpit.md) in place of the original's nose 1° up (`player_weapons.gd`
+Modern IAF's jets fire along their HUD's gun cross: the cockpit's `[HUD] GunElevationDeg` (the F-16s' and the F-35I's
+−0.414°, the cross 5 px under the boresight; the F-15I's 1.978°, its cross 2° over the waterline, TO 1F-15E-1 p.
+1-71; modern-iaf/docs/cockpit.md) in place of the original's nose 1° up (`player_weapons.gd`
 `shot_line`). Test: modern-iaf/tests/test_gun_aim.gd (the shot line within 1 mr of the cross; a round at 300 / 600 /
 900 m ahead within the 4 mr dispersion of the funnel's centre level, within 8 mr at about 4 g: 0.32° at 900 m, from
 the funnel's small-angle sums and the jet's changing g and speed, which the funnel, reading the present state only,
@@ -654,6 +655,7 @@ missile taken chases the decoy:
 
 | missile | seeker | rejection | basis |
 |---|---|---|---|
+| AIM-9L | infrared | 0.25 | open: below the AIM-9M's, which improved on the AIM-9L's rejection[^2] (0.25 ours; the F-15I's, modern-iaf/docs/weapons.md §10) |
 | AIM-9M | infrared | 0.5 | "better background rejection and infrared countermeasures discrimination" over the AIM-9L[^2] |
 | AIM-9X | imaging infrared | 0.85 | the imaging seeker and its reprogrammable IRCCM[^2] |
 | Python 5 | electro-optical and imaging infrared | 0.85 | as the AIM-9X[^3] |

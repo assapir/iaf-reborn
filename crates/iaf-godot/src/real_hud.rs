@@ -145,7 +145,7 @@ impl IafRealHud {
     }
 
     /// One frame. `field` the symbology field (Rect2, HUD px from the HUD centre); `i` {cockpit (the cockpit dir), time, off_boresight, helmet_off (the HMCS off), goggles_down (the night-vision goggles), head_heading, head_view, head_rel ([az, el]),
-    /// kcas, ground_kt, tas_ms, alt_ft, agl_ft (null), vs_fpm, heading, pitch, roll, mach, g, g_limit, aoa, gear_down,
+    /// kcas, ground_kt, tas_ms, alt_ft, agl_ft (null), cg_kt (null), vs_fpm, heading, pitch, roll, mach, g, g_limit, aoa, gear_down,
     /// columns (the F-16 data columns' inner edges' distance from the centre; 0 the original game's), fuel_lbs, bingo_lbs, fpm
     /// (null), boresight, gun_cross, horizon, px_per_deg, radar_mode, acm (the real FCR's
     /// ACM pattern: 1 the 10 × 60, 2 SLEW at acm_at ([az, el] deg), 3 BORE; else none), ils (the ILS bars' [x, y] or null), steerpoint ({number, bearing, dist_m, eta_s, at} or {}),
@@ -241,6 +241,7 @@ fn input_of(i: &VarDictionary) -> Input {
         agl_ft: num(i, "agl_ft"),
         speed_src: f("speed_src") as u8,
         ralt_off: get::<bool>(i, "ralt_off").unwrap_or(false),
+        cg_kt: num(i, "cg_kt"),
         vs_fpm: f("vs_fpm"),
         heading_deg: f("heading"),
         pitch_deg: f("pitch"),

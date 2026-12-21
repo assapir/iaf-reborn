@@ -611,7 +611,11 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
     in radar track between Rmax and Rmin; after it, flashing, the time to go of the AIM-7 or AIM-120 in flight; `LOST`
     for 15 s when one can no longer reach its target (TO 1F-15E-1 "HUD Window 19"; [../../docs/real-hud.md](../../docs/real-hud.md)
     "F-15E").
-- **Not offered:** the AIM-9L (on IAF photos of 2024, not started: the sim has no record of it), the AIM-9X, GBU-38,
+- **The AIM-9 Sidewinder** (`aim-9l`, the AIM-9L: the variant the IAF photos' reader names) two on each wing pylon's rails, 2A / 2B and 8A /
+  8B, as TO 1F-15E-1 fig. 5-9 sheet 7 line 303 allows the AIM-9P / L / M (carriage and employment to 700 KCAS or Mach
+  2.0); one store type a station, so a pylon holds two AIM-9s or two Python 5s, not one of each as the 2024 photos show
+  ([research/f15i.md](research/f15i.md) §5.2). The HUD shows L for it in the missile count (window 5).
+- **Not offered:** the AIM-9X, GBU-38,
   Mk 82 and SPICE 2000 (no F-15I source).
 - **The GBU-28** (`gbu-28`, the laser-guided penetrator; the sim flies `modern_weapons.gd`'s record 1010) on the wing
   pylons and the centreline: the IAF equips its F-15I squadron with it; at 2,130 kg it is too heavy for the CFT racks,

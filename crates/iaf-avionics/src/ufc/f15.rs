@@ -144,6 +144,8 @@ pub struct F15 {
     /// DATA 2: ETE in place of ETA (PB9), bearing / range in place of the fuel (PB10).
     pub ete: bool,
     pub brg: bool,
+    /// DATA 2's CG selected (PB4, `*`): the command ground speed on the HUD under the AoA (TO p. 1-63).
+    pub cg: bool,
     /// LAW enabled (MENU 1 PB1); its height is the `Ufc`'s `alow_ft`.
     pub law: bool,
     /// The ILS receiver on (MENU 2 PB3).
@@ -185,6 +187,7 @@ impl Default for F15 {
             ralt: true,
             ete: false,
             brg: false,
+            cg: false,
             law: false,
             ils_on: true,
             emis: false,
@@ -271,6 +274,39 @@ fn ap_status(ap: u8) -> String {
 }
 
 impl Ufc {
+    /// DATA 2's points from the line-of-sight point on: each one's (time, distance) along the route from the jet.
+    fn along(nav: &Nav) -> Vec<(f64, f64)> {
+        let (mut at, mut t, mut d) = ([nav.e, nav.n], 0.0, 0.0);
+        let mut along = Vec::new();
+        for p in nav.route.iter().skip(nav.stpt) {
+            let m = (p.e - at[0]).hypot(p.n - at[1]);
+            at = [p.e, p.n];
+            d += m;
+            t += nav.time_for(m).unwrap_or(f64::INFINITY);
+            along.push((t, d));
+        }
+        along
+    }
+
+    /// The point DATA 2 shows second: the next after the line-of-sight point with a time over it, else the next one.
+    fn data2_next(nav: &Nav) -> usize {
+        let i = nav.stpt;
+        (i + 1..nav.route.len()).find(|&k| nav.route[k].tos_s.is_some()).unwrap_or(i + 1)
+    }
+
+    /// The command ground speed (kt) to make DATA 2's next point at its time over it; None without one or past it.
+    fn cg_kt(nav: &Nav, along: &[(f64, f64)]) -> Option<i64> {
+        let k = Self::data2_next(nav);
+        let tot = nav.route.get(k)?.tos_s.filter(|t| *t > nav.tod_s)?;
+        let &(_, dk) = along.get(k - nav.stpt)?;
+        Some((dk / NM / (tot - nav.tod_s) * 3600.0).round() as i64)
+    }
+
+    /// The HUD's CG under the AoA (TO p. 1-63): the command ground speed while DATA 2's CG is selected.
+    pub fn f15_cg(&self, nav: &Nav) -> Option<i64> {
+        if self.f15.cg { Self::cg_kt(nav, &Self::along(nav)) } else { None }
+    }
+
     /// The UFC's six rows of [`W15`] characters.
     pub fn f15_lines(&self, nav: &Nav, air: &Air) -> [String; ROWS] {
         let f = &self.f15;
@@ -306,15 +342,7 @@ impl Ufc {
                 // The line-of-sight point (the steerpoint) and the next one with a time over it, else the next one;
                 // their times and distances along the route from the jet.
                 let i = nav.stpt;
-                let (mut at, mut t, mut d) = ([nav.e, nav.n], 0.0, 0.0);
-                let mut along = Vec::new();
-                for p in nav.route.iter().skip(i) {
-                    let m = (p.e - at[0]).hypot(p.n - at[1]);
-                    at = [p.e, p.n];
-                    d += m;
-                    t += nav.time_for(m).unwrap_or(f64::INFINITY);
-                    along.push((t, d));
-                }
+                let along = Self::along(nav);
                 let fuel = |t: f64| match t.is_finite() {
                     true => format!(
                         "{} LBS",
@@ -330,17 +358,15 @@ impl Ufc {
                     let when =
                         if f.ete { format!("ETE {}", clock(t1)) } else { format!("ETA {}", clock(nav.tod_s + t1)) };
                     r[1] = row(&format!("G {}", nav.ground_kt.round() as i64), &when);
-                    let k = (i + 1..nav.route.len()).find(|&k| nav.route[k].tos_s.is_some()).unwrap_or(i + 1);
-                    if let (Some(q), Some(&(tk, dk))) = (nav.route.get(k), along.get(k - i)) {
+                    let k = Self::data2_next(nav);
+                    if let (Some(q), Some(&(tk, _))) = (nav.route.get(k), along.get(k - i)) {
                         r[2] = row(&format!("SP {}A", q.number), &fuel(tk));
-                        r[3] = match q.tos_s {
-                            // The command ground speed that makes the time over it.
-                            Some(tot) if tot > nav.tod_s => row(
-                                &format!("CG{}", (dk / NM / (tot - nav.tod_s) * 3600.0).round() as i64),
-                                &format!("TOT {}", hhmmss(tot)),
-                            ),
-                            Some(tot) => row("CG---", &format!("TOT {}", hhmmss(tot))),
-                            None => row("CG OFF", &format!("TOA {}", clock(nav.tod_s + tk))),
+                        // The command ground speed that makes the time over it; `*` selected for the HUD.
+                        let cg = |v: &str| format!("{}CG{v}", if f.cg { "*" } else { "" });
+                        r[3] = match (q.tos_s, Self::cg_kt(nav, &along)) {
+                            (Some(tot), Some(v)) => row(&cg(&v.to_string()), &format!("TOT {}", hhmmss(tot))),
+                            (Some(tot), None) => row(&cg("---"), &format!("TOT {}", hhmmss(tot))),
+                            (None, _) => row(&cg(" OFF"), &format!("TOA {}", clock(nav.tod_s + tk))),
                         };
                     }
                 }
@@ -436,8 +462,9 @@ impl Ufc {
             F15Page::Update(k) => {
                 // TO p. 2-25: the point (OFLY, HUD, ALT) or the TACAN channel (TCN) on line 2, the source on PB10 (INS:
                 // the sim has no mission navigator), the difference found: N/S and E/W in feet under 3000 ft, and the
-                // altitude's (OFLY, ALT). The sim's INS keeps its position exactly: every update finds no difference
-                // and there is nothing to accept (inferred, as the F-16's FIX).
+                // altitude's (OFLY, ALT). ENTER on PB7 accepts them (p. 2-25 "To accept the update, ENTER button";
+                // its place fig. 1-39's). The sim's INS keeps its position exactly: every update finds no difference,
+                // so accepting it changes nothing (as the F-16's FIX).
                 let no = nav.selected().map_or("--".into(), |p| format!("{}A", p.number));
                 r[0] = row(&format!("{} UPDT", UPDATES[usize::from(k.min(3))]), "INS");
                 r[1] = match k {
@@ -447,9 +474,7 @@ impl Ufc {
                 if k != 2 {
                     r[2] = row("N 0 FT", "E 0 FT");
                 }
-                if k == 0 || k == 2 {
-                    r[3] = row("ALT 0 FT", "");
-                }
+                r[3] = row(if k == 0 || k == 2 { "ALT 0 FT" } else { "" }, "ENTER");
             }
             F15Page::Tacan => {
                 let star = |m: u8, s: &str| format!("{}{s}", if self.tcn_mode == m { "*" } else { " " });
@@ -698,6 +723,7 @@ impl Ufc {
                 }
             }
             (F15Page::Data2, 9) if blank => f.ete = !f.ete,
+            (F15Page::Data2, 4) if blank => f.cg = !f.cg,
             (F15Page::Menu1, 9) if blank => f.page = F15Page::Ap,
             (F15Page::Menu1, 8) if blank => f.page = F15Page::Aai,
             // The AAI's mode and code as the IFF's: "3-4321" on MENU 1, the code beside its mode on the submenu; a
@@ -737,6 +763,8 @@ impl Ufc {
             (F15Page::Updt, 7..=10) if blank => f.page = F15Page::Update(10 - pb),
             // Each update submenu's PB9 goes back to the update select submenu (fig. 1-20's matrix).
             (F15Page::Update(_), 9) if blank => f.page = F15Page::Updt,
+            // ENTER accepts the update: its differences are all 0 with the sim's exact INS.
+            (F15Page::Update(_), 7) if blank => {}
             (F15Page::Ap, 2) if blank => {
                 f.ap_nav = !f.ap_nav;
                 if air.ap > 0 {
@@ -1082,6 +1110,23 @@ mod tests {
     }
 
     #[test]
+    fn cg_on_data_2_and_the_hud() {
+        // TO p. 1-63: CG, the ground speed that makes the next point's time over it; selected (`*`) it shows on the HUD.
+        let mut u = Ufc::default();
+        let mut n = nav();
+        n.route[2].tos_s = Some(n.tod_s + 600.0);
+        keys(&mut u, &n, &[18]);
+        assert_eq!(u.f15.page, F15Page::Data2);
+        assert!(u.f15_lines(&n, &air())[3].starts_with("CG180"), "30 NM in 10 min: {:?}", u.f15_lines(&n, &air()));
+        assert_eq!(u.f15_cg(&n), None, "not selected");
+        keys(&mut u, &n, &[34]);
+        assert!(u.f15_lines(&n, &air())[3].starts_with("*CG180"));
+        assert_eq!(u.f15_cg(&n), Some(180));
+        n.route[2].tos_s = None;
+        assert_eq!(u.f15_cg(&n), None, "no time over it: CG OFF, none on the HUD");
+    }
+
+    #[test]
     fn nav_flir_aai_and_update_submenus() {
         let mut u = Ufc::default();
         let n = Nav { ews: ews(true, true), ..nav() };
@@ -1105,6 +1150,9 @@ mod tests {
         keys_in(&mut u, &n, &a, &[39, 38]);
         assert_eq!(u.f15.page, F15Page::Update(2));
         assert!(u.f15_lines(&n, &a)[0].starts_with("ALT UPDT"));
+        assert!(u.f15_lines(&n, &a)[3].ends_with("ENTER"), "ENTER beside PB7 (fig. 1-39)");
+        assert_eq!(keys_in(&mut u, &n, &a, &[37]), Effect::None);
+        assert_eq!(u.f15.page, F15Page::Update(2), "ENTER accepts, the submenu stays");
         keys_in(&mut u, &n, &a, &[39]);
         assert_eq!(u.f15.page, F15Page::Updt, "PB9 back to UPDATE (fig. 1-20)");
     }

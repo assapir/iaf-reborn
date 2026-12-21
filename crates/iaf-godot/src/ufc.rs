@@ -171,11 +171,17 @@ impl IafUfc {
             .map_or_else(VarDictionary::new, |(name, b)| vdict! { "name" => name, "bearing" => b })
     }
 
+    /// The F-15I's HUD CG (`Ufc::f15_cg`): the command ground speed (kt) while DATA 2's CG is selected, -1 none.
+    #[func]
+    fn cg(&self, nav: VarDictionary) -> i64 {
+        self.ufc.f15_cg(&nav_of(&nav)).unwrap_or(-1)
+    }
+
     /// The settings the cockpit reads: {page, alow_ft, floor_ft, tcn_chan, tcn_y, tcn_mode, uhf_khz, vhf_khz, backup
     /// (the backup panel's channel, 0 none), auto_seq, laser_code, bull, bull_no}; for the F-35I's CNI also uhf_preset,
     /// vhf_preset (0 a typed frequency), xpdr_on [modes 1, 2, 3/A, C], xpdr_codes [1, 2, 3/A] and ident_until (tod);
     /// for the F-15I's UFC tcn_on, adf (UHF 1's ADF), f15_page, f15_speed (the HUD's and ADI's speed: 0 C, 1 T, 2 G),
-    /// f15_ralt (the radar altitude shown), law (LAW enabled; its height alow_ft), ils_on and emis (EMIS LMT).
+    /// f15_ralt (the radar altitude shown), f15_cg (DATA 2's CG selected for the HUD), law (LAW enabled; its height alow_ft), ils_on and emis (EMIS LMT).
     #[func]
     fn state(&self) -> VarDictionary {
         let u = &self.ufc;
@@ -191,7 +197,7 @@ impl IafUfc {
             "xpdr_codes" => &u.xpdr.codes.iter().map(|c| i64::from(*c)).collect::<PackedInt64Array>(),
             "ident_until" => u.xpdr.ident_until,
             "tcn_on" => u.tcn_on, "adf" => u.f15.adf, "f15_page" => u.f15.page.name(),
-            "f15_speed" => i64::from(u.f15.speed),
+            "f15_speed" => i64::from(u.f15.speed), "f15_cg" => u.f15.cg,
             "f15_ralt" => u.f15.ralt, "law" => u.f15.law, "ils_on" => u.f15.ils_on, "emis" => u.f15.emis,
         }
     }

@@ -90,6 +90,10 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     boxed(o, lx - 30.0, by, lx, &shown, Align::Right);
     o.push(text((lx - 32.0, by + 3.0), src, Align::Right));
     o.push(text((lx, by + 5.0 + ROW + 1.0), format!("α {:.1}", i.aoa_deg), Align::Right));
+    // The command ground speed just below the AoA while the UFC's DATA 2 selects CG (TO p. 1-63).
+    if let Some(cg) = i.cg_kt {
+        o.push(text((lx, by + 5.0 + 2.0 * ROW + 1.0), format!("CG {}", cg.round() as i64), Align::Right));
+    }
     let (_, ly) = fit.at(0.0, LOW_Y);
     let mut rows = Vec::new();
     match mode {
@@ -483,6 +487,13 @@ mod tests {
         let i = Input { gear_down: true, vs_fpm: -720.0, ..nav() };
         let t = texts(&frame(FIELD, &i, false, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
         assert!(t.contains(&"VV -700".to_string()) && !t.iter().any(|s| s.ends_with('G')), "{t:?}");
+    }
+
+    #[test]
+    fn cg_under_the_aoa() {
+        assert!(!texts(&frame(FIELD, &nav(), false, false).outer).iter().any(|t| t.starts_with("CG")));
+        let fr = frame(FIELD, &Input { cg_kt: Some(412.4), ..nav() }, false, false);
+        assert!(texts(&fr.outer).contains(&"CG 412"), "{:?}", texts(&fr.outer));
     }
 
     /// The APG-70's cues: window 14's SNIFF out of NAV with the gear down, window 7's target Mach in VI.

@@ -402,6 +402,8 @@ pub struct Input {
     pub speed_src: u8,
     /// The F-15E HUD's radar altitude (window 14A) turned off on the UFC's DATA 1.
     pub ralt_off: bool,
+    /// The F-15E HUD's command ground speed (kt) under the AoA, while the UFC's DATA 2 selects CG (TO p. 1-63).
+    pub cg_kt: Option<f64>,
     pub aoa_deg: f64,
     pub gear_down: bool,
     /// The F-16's data columns' inner edges this far either side of the HUD centre (HUD px), symmetric as the dash-34

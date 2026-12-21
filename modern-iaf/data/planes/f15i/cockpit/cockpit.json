@@ -1,10 +1,10 @@
 {
- "_doc": "Modern IAF's F-15I layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4): no panel art, [MFD] Frame mpd: the two MPDs and the MPCD drawn by the F-15I's display frame (shared/cockpit/f15_mpd.gd, IafMpd; docs/f15i.md §4.2). [HUD] in the layout's px (686.2 px focal length): the F-15E's total field of view, 28 deg wide by 21 deg tall (TO 1F-15E-1 p. 1-68): half widths 686.2 tan 14 = 171 px, half heights 686.2 tan 10.5 = 127 px; its centre in the middle of the combiner glass seen from the eye (the frame's inner edge HUD_glass, from 12.6 deg over the boresight to 9.8 deg under it at its lowest, about 16 deg either side, measured in the game from the cockpit's own eye: modern-iaf/tests/_f15i_mrm_hud_shot.gd), 18 px (1.5 deg) over the boresight: CenterY 16 + 18.",
+ "_doc": "Modern IAF's F-15I layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4): no panel art, [MFD] Frame mpd: the two MPDs and the MPCD drawn by the F-15I's display frame (shared/cockpit/f15_mpd.gd, IafMpd; docs/f15i.md §4.2). [HUD] in the layout's px (686.2 px focal length): the F-15E's total field of view, 28 deg wide by 21 deg tall (TO 1F-15E-1 p. 1-68): half widths 686.2 tan 14 = 171 px, half heights 686.2 tan 10.5 = 127 px; its centre in the middle of the combiner glass seen from the eye (the frame's inner edge HUD_glass, from 12.6 deg over the boresight to 9.8 deg under it at its lowest, about 16 deg either side, measured in the game from the cockpit's own eye: modern-iaf/tests/_f15i_mrm_hud_shot.gd), 18 px (1.5 deg) over the boresight: CenterY 16 + 18. The gun cross 2 deg over the boresight, the waterline (TO 1F-15E-1 p. 1-71: \"fixed 2° above waterline\"): 686.2 tan 2 = 24 px, GunRetPositionY 16 + 24; the gun line through it, GunElevationDeg atan(90 / 686.2) - atan(66 / 686.2).",
  "image_scale": 4,
  "HUD": {
   "BorePositionY": 16,
-  "GunRetPositionY": 11,
-  "GunElevationDeg": -0.414,
+  "GunRetPositionY": 40,
+  "GunElevationDeg": 1.978,
   "CenterY": 34,
   "LeftBorder": 171,
   "RightBorder": 171,

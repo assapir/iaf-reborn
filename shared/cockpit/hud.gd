@@ -799,6 +799,8 @@ func real_hud() -> Dictionary:
 		# The F-15I's UFC DATA 1 selections (IafUfc state f15_speed, f15_ralt): the speed's source, the radar altitude.
 		"speed_src": cockpit.ufc_state.get("f15_speed", 0),
 		"ralt_off": not cockpit.ufc_state.get("f15_ralt", true),
+		# DATA 2's CG selected: the command ground speed under the AoA (IafUfc.cg), null without one.
+		"cg_kt": _f15_cg(),
 		# Modern IAF's F-16s: the data columns symmetric about the centre (cockpit.json [HUD] DataColumns).
 		"columns": _key("DataColumns", 0.0),
 		"fuel_lbs": st.get("fuel_lbs", 0.0),
@@ -1754,6 +1756,14 @@ static func _vi_speed(rd: Dictionary):
 	if not rd.get("real", {}).get("apg70", {}).get("vi", false) or lk.is_empty():
 		return null
 	return float(lk.get("speed", 0.0)) / MS_TO_KT
+
+
+## The F-15I's HUD CG (TO p. 1-63): the command ground speed (kt) while the UFC's DATA 2 selects CG, null otherwise.
+func _f15_cg():
+	if cockpit.ufc == null or not cockpit.ufc_state.get("f15_cg", false):
+		return null
+	var kt: int = cockpit.ufc.cg(cockpit.ufc_nav())
+	return float(kt) if kt >= 0 else null
 
 
 ## The real FCR's AGR slant range (m), null without one (radar.rs ground_controls).

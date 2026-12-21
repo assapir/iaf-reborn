@@ -83,8 +83,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   stations named by TO 1F-15E-1 fig. 5-9 (the wing pylons and their rails, each CFT's front and rear stations in
   tandem, the centreline), the Python 5, AIM-120, GBU-31, GBU-31(V)3, GBU-39 on BRU-61/A, SPICE 1000 and our 610 US gal
   tank; the default air-to-air load and the real load "Strike, six penetrators"; the TO's 81,000 lb maximum and its
-  7,000 ft-lb asymmetry as the balance warning; the Loadout screen draws the Ra'am from below. Not started: the
-  AIM-9L.
+  7,000 ft-lb asymmetry as the balance warning; the Loadout screen draws the Ra'am from below. The AIM-9 two on each
+  wing pylon's rails (the AIM-9L record; [research/f15i.md](research/f15i.md) §5.2; 2026-12-21).
 - **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup";
   [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
   Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and

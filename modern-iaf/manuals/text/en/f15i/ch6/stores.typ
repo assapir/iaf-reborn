@@ -29,6 +29,6 @@ The programmable armament control set (PACS) is described in TO 1F-15E-34-1-1, w
 
 #in-sim[
   - The MASTER ARM switch works (#row("MASTER_ARM")), and so does the emergency jettison button (#row("EMER_JETT"), the sim's #key("Emergency jettison")). The SELECT JETT knob moves only: selective jettison is not built for this jet (#row("JETT_KNOB")).
-  - The jet's loads are the sim's records: Python 5 two to a wing pylon, the GBU-31 and its BLU-109 version, GBU-28, GBU-39, SPICE 1000, the AIM-120, the AIM-7M on the conformal stations and the gun of 500 rounds; the stores screen before the flight refuses a load the jet cannot use (#other("game", "loadout")).
+  - The jet's loads are the sim's records: Python 5 or AIM-9L two to a wing pylon, the GBU-31 and its BLU-109 version, GBU-28, GBU-39, SPICE 1000, the AIM-120, the AIM-7M on the conformal stations and the gun of 500 rounds; the stores screen before the flight refuses a load the jet cannot use (#other("game", "loadout")).
   - #term("Not modelled"): the ARMT format and the CBT JETT programs, the stations' inventory, selective jettison in all modes, the armament safety switch, and the cartridge release of pylons and racks. #nig
 ]
