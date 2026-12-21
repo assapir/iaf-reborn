@@ -1751,6 +1751,70 @@ Open:
 - The drawn flaps follow the flap key (`Fm::tef_deg` gives none on a flap-switch jet): blown up above 250 KCAS, the
   model still shows them down.
 
+### 9.25 The F-15I's two engines and its power and hydraulic systems (2026-12-21)
+
+A jet whose definition has two engines with their thrust lines apart (`jets.rs` `Jet::engines` 2 and `engine_y`: the
+6-DoF Ra'am) runs them apart (`sixdof/flight.rs`, `sixdof/twin.rs`); the AI twins (MiG-29A, Yak-130, G550) keep one
+engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^to-f15e]:
+
+- **Two engines, one formula.** Each engine has its own spool, start sequence (`start.rs`), fuel flow and damage (the
+  left engine's flags 4 / 0x80, the right's 8 / 0x100). Fuel starvation stops both; the lessons' flame-out and
+  seized engine stop the right engine alone. Each gives half of the jet's thrust at its own lever; with
+  both alike the thrust, the fuel flow and the spool are the single engine's exactly (the test
+  `a_twin_at_equal_throttles_is_the_single_formula_exactly`), so the validated figures of §9.24 do not move.
+- **Asymmetric thrust.** Their thrust lines sit 0.71 m either side of the centreline (the drawn model's nozzles,
+  FlightGear's F-15 scaled to the true 19.43 m length: −0.68 / +0.74 m; inferred, the TO gives no figure). The
+  difference of the two thrusts × 0.71 m is a yawing moment toward the weaker engine (`Jet::forces_split`).
+- **The levers.** Above IDLE the throttle keys and the axis move both levers together. Each lever alone goes between
+  OFF and IDLE (its finger lift; IafFlight `set_switch("throttle_l" / "throttle_r")`, keys Ctrl + Shift + 1 / 2).
+- **The start.** The right engine first ("to permit checking utility hydraulic pressure with only the right pump
+  operating", TO p. 2-7): the JFS couples to one engine at a time and only with its ENG MASTER ON. The throttle
+  step on the JFS lights the right, and the left follows by itself once the right runs (the TO's second start flown
+  for the pilot, inferred); so does the Start engine command. With the right running, the JFS's step turns the left
+  alone. The start steps "starter_r" / "_l", "engine_r" / "_l", "cutoff_r" / "_l"
+  work one engine; "engine" lights the engine the JFS turns.
+- **ENG MASTER** ON opens the engine's fuel shut-off valve; OFF cuts its fuel and uncouples the JFS (TO section I,
+  "Engine").
+- **ENG CONTR** OFF, the secondary mode: no afterburner, about 70 % of primary military thrust (TO section I,
+  "Engine"), the nozzle closed. In the air below 12 % RPM the engine stays in the secondary mode until a ground
+  restart (inferred from section III's airstart).
+- **ATDPS.** A large thrust loss on one engine (stopped, or its afterburner lost) with the other in afterburner at a
+  high dynamic pressure puts both engines in the secondary mode; below that pressure primary comes back (TO section
+  I). The TO gives no figure for the region: 1,000 lb/ft² here (inferred, about Mach 0.8 at sea level).
+- **Windmill and relight.** In the air the airflow turns a stopped engine at 12 % RPM per 350 KCAS ("An airspeed of
+  350 knots will normally maintain 12% rpm or greater", section III; the line through zero inferred); the throttle
+  relights it from 12 %, or the JFS turns it as on the ground.
+- **Electrical** (TO pp. 1-18 to 1-20): each generator on line from about 56 % RPM with its GEN switch ON (57 % in
+  the start's spec); either powers every bus. External power (the shelter's ground power unit, `ext_connected`, EXT
+  PWR OFF / NORM / RESET; plugged in on a cold jet on the ground) powers the buses until the left generator comes on
+  line; the GND PWR panel's switches
+  (1–4, CC, PACS, MPDP/AIU 1) are kept, and MPDP/AIU 1 at ON lights the displays on external power alone. EMER GEN AUTO / MAN / ISOLATE
+  (p. 1-18A): the emergency generator runs on the utility hydraulic pumps (one engine at 18 % or both at 12 %,
+  section III); in AUTO with a main generator off line, on the ground until 30 s after the first came on line; MAN
+  and ISOLATE whenever the pumps turn it, ISOLATE keeping it on the emergency/essential bus alone and cutting the
+  rear cockpit's. The buses after a step (`twin::Power`): main, essential, emergency/essential, ground power 1, rear;
+  the cautions L GEN, R GEN, EMER BST ON and BST SYS MAL as the TO's table gives them. The F-15I's GEN switches are
+  also the sim's main power step (either ON).
+- **Hydraulics** (pp. 1-20, 1-21): PC1 on the left engine's pump, PC2 on the right's (which PC system is whose is the
+  flow diagram's, a picture: inferred), the utility system on both pumps, 3,000 psi from the left and 2,775 psi from
+  the right; each pump's pressure follows its engine's RPM up to `HYD_FULL_RPM`. The hydraulic damage (flag 18)
+  empties PC1. The 3D cockpit's three gauges read their own systems (IafFlight `instruments` "hyd_ab": PC1, PC2,
+  UTL). The reservoir level sensing's circuits are kept (`rls_off`); the sim has no leak to shut one.
+- **The engine monitor's values.** IafFlight `instruments` "engines" gives per engine, left then right: RPM, FTIT,
+  fuel flow, nozzle position and oil pressure, running, in SEC and the start's phase; `engines()` gives
+  each engine's RPM, fuel flow, power, running, SEC and phase, `twin_power()` the buses, generators and cautions,
+  `hydraulics()` the pressures and the pump cautions.
+
+Open, with the reason:
+- VMAX: the -229 "does not respond to changes in the" VMAX switch (TO section I, "VMAX Switch -229 engines"): no
+  effect.
+- The JFS's air-start envelope (TO figure 3-1, a chart not read in the text layer): the F-16's JFS constants stay.
+- The start time with the engine control in the secondary mode: the TO gives no figure.
+- The ATDP caution and its test (an MPD menu item), the GEN, EMER BST ON, BST SYS MAL and pump caution lights: their
+  lights and voices are the F-15I's caution lights work item (C3); the values are computed here.
+- The engine monitor display's drawing: the F-15I's EMD work item (C2), from `instruments` "engines".
+- The flight effects of a lost hydraulic system: the F-15I's hydraulics work item (C6).
+
 [^to-f15e]: USAF, TO 1F-15E-1, *Flight Manual, USAF Series F-15E Aircraft*, 15 August 1990, change 2 (weights §I,
     limits figs. 5-3 and 5-7, CFT fuel p. A9-4, stall speeds figs. A1-4 to A1-7, the flap system, the AOA tones,
     landing and brakes in sections I to III, appendices A and B's sample problems; its text layer read 2026-12-14):

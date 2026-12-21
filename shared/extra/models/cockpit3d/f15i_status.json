@@ -2,28 +2,28 @@
 "about": "Each control's state in the sim (modern-iaf/docs/manuals.md §2), as f35i_status.json: per node of the F-15I's 3D cockpit (tools/f15i/cockpit3d.py) and per lamp, gauge and display, status works (does its real job), partly (some of it), moves (moves, nothing else happens) or none (not driven), with a short note. From the cockpit's build on 15 December 2026.",
 "controls": {
 "GEN_L": {
-"status": "partly",
-"note": "The two switches are the sim's one main power, as a battery: either ON powers the lamps, gauges and the start at once, both OFF cut it (the real jet's power comes from the engines' generators; the 6-DoF has one engine)."
+"status": "works",
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions are computed; their lights are drawn by a later slice."
 },
 "GEN_R": {
-"status": "partly",
-"note": "The two switches are the sim's one main power, as a battery: either ON powers the lamps, gauges and the start at once, both OFF cut it (the real jet's power comes from the engines' generators; the 6-DoF has one engine)."
+"status": "works",
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions are computed; their lights are drawn by a later slice."
 },
 "EMER_GEN": {
-"status": "moves",
-"note": "The sim has no emergency generator."
+"status": "works",
+"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone and cuts the rear cockpit's bus. Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
 },
 "ENG_CONTR_L": {
-"status": "moves",
-"note": "The sim's engine has no control mode to switch."
+"status": "works",
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
 },
 "ENG_CONTR_R": {
-"status": "moves",
-"note": "The sim's engine has no control mode to switch."
+"status": "works",
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
 },
 "JFS": {
 "status": "works",
-"note": "The JFS (the starter step): ON starts it and cranks the engine; it goes OFF by itself once the engine sustains itself, as the sim's F-16 JFS switch."
+"note": "The JFS (the starter step): ON starts it and cranks the right engine; with the throttles at IDLE the left follows once the right runs; it goes OFF by itself once the engines sustain themselves. With the right running, ON again turns the left alone."
 },
 "JFS_HANDLE": {
 "status": "works",
@@ -34,20 +34,20 @@
 "note": "Lit while the JFS runs, from the crank until it shuts down."
 },
 "ENG_MASTER_L": {
-"status": "moves",
-"note": "The sim's engines have no fuel shut-off here: the throttle at OFF stops them."
+"status": "works",
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
 },
 "ENG_MASTER_R": {
-"status": "moves",
-"note": "The sim's engines have no fuel shut-off here: the throttle at OFF stops them."
+"status": "works",
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
 },
 "ENG_MASTER_L_GUARD": {
-"status": "moves",
-"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+"status": "works",
+"note": "The guard lifts and closes; the switch under it works the engine's fuel (ENG MASTER)."
 },
 "ENG_MASTER_R_GUARD": {
-"status": "moves",
-"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+"status": "works",
+"note": "The guard lifts and closes; the switch under it works the engine's fuel (ENG MASTER)."
 },
 "CANOPY": {
 "status": "works",
@@ -269,7 +269,7 @@
 },
 "EMD": {
 "status": "none",
-"note": "Lit and blank: the engine monitor display's format is not built yet."
+"note": "Lit and blank: the engine monitor display's format is not drawn yet; the sim computes each engine's RPM, FTIT, fuel flow, nozzle and oil pressure for it (IafFlight.instruments \"engines\")."
 },
 "ASI": {
 "status": "works"
@@ -300,18 +300,20 @@
 "note": "The internal fuel."
 },
 "HYD_UTL": {
-"status": "partly",
-"note": "Reads the sim's first hydraulic system, as PC1."
+"status": "works",
+"note": "The utility system on its two pumps, one on each engine: the left's 3,000 psi, the right's 2,775 psi (TO p. 1-21); the right engine alone reads the right pump."
 },
 "HYD_PC1": {
-"status": "works"
+"status": "works",
+"note": "PC1 on the left engine's pump (which engine drives PC1 is inferred: the TO's flow diagram is a picture)."
 },
 "HYD_PC2": {
-"status": "works"
+"status": "works",
+"note": "PC2 on the right engine's pump."
 },
 "throttle": {
-"status": "works",
-"note": "Both throttles slide together with the throttle keys or the joystick's axis (the sim's one engine); the mouse does not move them."
+"status": "partly",
+"note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. The model has one node for both levers: the split is not drawn; the mouse does not move them."
 },
 "side_stick": {
 "status": "works",
@@ -426,8 +428,8 @@
 "note": "The sim has no oxygen system for this jet."
 },
 "EXT_PWR": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "OFF, NORM, RESET (springs back to NORM; TO p. 1-19): with the ground power unit plugged in (a cold jet on the ground), NORM puts external power on the buses until the left generator comes on line. Its positions' order on the switch (OFF down, RESET up) is inferred."
 },
 "LT_UFC": {
 "status": "moves",
@@ -454,32 +456,32 @@
 "note": "The sim has no nuclear weapons."
 },
 "GND_PWR_1": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_2": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_3": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_4": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_CC": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_PACS": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
 },
 "GND_PWR_MPDP": {
-"status": "moves",
-"note": "The sim has no external power."
+"status": "works",
+"note": "AUTO (centre), ON (up), the third position down (TO p. 1-20; which end is which is inferred): ON lights the displays on external power alone, before the engines run."
 },
 "ANTI_G_TEST": {
 "status": "moves",

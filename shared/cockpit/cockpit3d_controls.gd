@@ -448,6 +448,33 @@ const DEPR_MAX_MR := 260.0
 
 ## The F-16's fuel and brake switches in command 270's order (p1): PARKING BRAKE, MASTER FUEL, ENG FEED, FUEL QTY SEL.
 const FUEL_SWITCHES := ["parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel"]
+## The F-15I's engine and power switches the flight model keeps (IafFlight.set_switch, twin.rs) in command 320's order
+## (p1; terrain_view.gd's TWIN_SWITCHES): the throttles' OFF / IDLE (the finger lifts), ENG MASTER, ENG CONTR, GEN,
+## EMER GEN (TO 1F-15E-1 section I, "Engine"; p. 1-18A).
+const TWIN_SWITCHES := [
+	"throttle_l",
+	"throttle_r",
+	"eng_master_l",
+	"eng_master_r",
+	"eng_contr_l",
+	"eng_contr_r",
+	"gen_l",
+	"gen_r",
+	"emer_gen",
+	"ext_pwr",
+	"gnd_pwr_1",
+	"gnd_pwr_2",
+	"gnd_pwr_3",
+	"gnd_pwr_4",
+	"gnd_pwr_cc",
+	"gnd_pwr_pacs",
+	"gnd_pwr_mpdp",
+]
+## The F-15I's three-position ground power switches: the model's position (0 bottom, 1 centre, 2 top) of each of the
+## flight model's (twin.rs GND_PWR: 0 AUTO, 1 ON, 2 the third, de-energized): AUTO at the centre, ON up, the third
+## down (inferred: TO 1F-15E-1 p. 1-20 names the positions, figure 1-7 is not legible).
+const GND_PWR_THREE := ["gnd_pwr_1", "gnd_pwr_cc", "gnd_pwr_pacs", "gnd_pwr_mpdp"]
+const GND_PWR_NODE := [1, 2, 0]
 
 ## The start-up switches of three positions (f16_controls.json `system`) and their command [id, p2]: MAIN PWR 210,
 ## the JFS 211, RDR ALT 219 with its index in sim_flight.gd SYSTEMS.
@@ -538,11 +565,13 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
 			if tv.flight != null:
 				return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
-		"gen", "mpd":  # the F-15I's GEN L / R: OFF without main power; with it, as set, or both ON when it came by its
-			# key. Its display power rockers the same with the displays' system (MFD): all ON when it came by the
-			# avionics key or a hot start.
+		"gen_l", "gen_r":  # the F-15I's GEN L / R, the sim's main power as well: OFF without it, else the flight model's
+			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
+				return float(tv.flight.switch(name)) if tv.flight.start_on("main_power") else 0.0
+		"mpd":  # the F-15I's display power rockers, one system (MFD): OFF without it; with it, as set, or all ON when it
+			# came by the avionics key or a hot start
 			if tv.flight != null:
-				if not tv.flight.start_on("main_power" if name == "gen" else "mfd"):
+				if not tv.flight.start_on("mfd"):
 					return 0.0
 				if not memo.has(name):  # counted once a sync, before any of its switches is shown
 					memo[name] = tv.cockpit_3d.clickable.gens_on(name)
@@ -572,6 +601,13 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel":  # the flight model's (IafFlight.switch; -1: none)
 			if tv.flight != null and tv.get("_own_keys_in_table") and int(tv.flight.switch(name)) >= 0:
 				return float(tv.flight.switch(name))
+		"eng_master_l", "eng_master_r", "eng_contr_l", "eng_contr_r", "emer_gen", "ext_pwr":  # the F-15I's
+			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
+				return float(tv.flight.switch(name))
+		"gnd_pwr_1", "gnd_pwr_2", "gnd_pwr_3", "gnd_pwr_4", "gnd_pwr_cc", "gnd_pwr_pacs", "gnd_pwr_mpdp":
+			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
+				var p := int(tv.flight.switch(name))
+				return float(GND_PWR_NODE[p] if name in GND_PWR_THREE else p)
 		"canopy_lock":  # the F-16's lock lever: 0 down, the canopy closed and locked (the flight model's step); 1 up
 			if tv.flight != null:
 				return 0.0 if tv.flight.start_on("canopy") else 1.0
@@ -617,13 +653,13 @@ func system_value(name: String) -> float:
 	return NAN
 
 
-## The F-15I's switches of system `system` set ON (the generators' "gen", the display power rockers' "mpd"; the
-## store's positions).
-func gens_on(system := "gen") -> int:
+## The F-15I's switches of a system beginning `system` set ON (the generators' "gen_l" / "gen_r", the display power
+## rockers' "mpd"; the store's positions).
+func gens_on(system := "gen_") -> int:
 	var sw: Dictionary = get_parent().switches
 	var n := 0
 	for e in _controls:
-		if e[1].get("system", "") == system and float(sw.get(e[1].prop, 0.0)) > 0.5:
+		if String(e[1].get("system", "")).begins_with(system) and float(sw.get(e[1].prop, 0.0)) > 0.5:
 			n += 1
 	return n
 
@@ -632,8 +668,19 @@ func gens_on(system := "gen") -> int:
 ## or state.
 func _system_put(name: String, v: float, was := NAN) -> void:
 	var cmd: Callable = get_parent().command
-	if name == "gen":  # the F-15I's two generators, one main power: on with either, off only with both off
-		if is_nan(was) or (v > 0.5) != (was > 0.5):
+	if name in TWIN_SWITCHES:  # command 320: p1 the switch, p2 its position
+		var pos := roundi(v)
+		if name in GND_PWR_THREE:
+			pos = GND_PWR_NODE.find(pos)
+		cmd.call([320, TWIN_SWITCHES.find(name), pos])
+		# The F-15I's two GEN switches are also the sim's one main power: on with either, off only with both off; both
+		# handed to the flight model as the store has them (the other one shown OFF while the power was off).
+		if name.begins_with("gen_") and (is_nan(was) or (v > 0.5) != (was > 0.5)):
+			var sw: Dictionary = get_parent().switches
+			for e in _controls:
+				var other: String = e[1].get("system", "")
+				if other.begins_with("gen_") and other != name:
+					cmd.call([320, TWIN_SWITCHES.find(other), roundi(float(sw.get(e[1].prop, 0.0)))])
 			cmd.call([210, 1 if gens_on() > 0 else -1, 0])  # the store already holds this switch's `v`
 		return
 	if name == "rdr_alt15":  # the F-15I's RDR ALT: OFF, ON, OVERRIDE (TO Fig 1-44); the radar altimeter on at ON only

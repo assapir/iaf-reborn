@@ -14,6 +14,7 @@ The amber HYD caution light comes on with the master caution light for any hydra
 What each system powers, and what its loss costs, is in @emergency-systems.
 
 #in-sim[
+  - *Systems.* PC1 runs on the left engine's pump, PC2 on the right's, the utility system on both. #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems: with the right engine alone, PC1 reads 0 and the utility system 2,775~psi.
   - *A hit.* It can damage the hydraulics: #sym.arrow.r *the stick moves the controls a quarter as far.*
-  - *#term("Not modelled").* The three systems and their circuits as separate systems; the reservoir level sensing; the gauges and the cautions; #row("HYD_PC1") and #row("HYD_UTL") read the sim's one hydraulic system, #row("HYD_PC2") its second.
+  - *#term("Not modelled").* The circuits as separate systems; a leak and the reservoir level sensing shutting a circuit; the cautions.
 ]

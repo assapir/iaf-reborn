@@ -74,7 +74,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 #in-sim[
   - Damage to the main generator #sym.arrow.r *the console says "Main generator failure"; the radar and the warning receiver are lost.*
   - Damage to both #sym.arrow.r *"Total generator failure": the radar, the weapons, the warning receiver, the instruments and the HUD are lost.* The engines and the flight controls keep working.
-  - #term("Not modelled"): the emergency generator, the generator switches, the cautions of this procedure.
+  - #row("GEN_L") and #row("GEN_R") each bring their own engine's generator on line; #row("EMER_GEN") runs the emergency generator as @electrical describes.
+  - #term("Not modelled"): the cautions' lights of this procedure (the sim computes them; they are not drawn yet).
 ]
 
 === AMAD failure <emergency-amad>
@@ -95,7 +96,8 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 
 #in-sim[
   - Damage to the hydraulics #sym.arrow.r *the console says "Hydraulic control"; the stick moves the jet a quarter as much in pitch and roll.* The rudder pedals keep their effect.
-  - #term("Not modelled"): the separate hydraulic systems, their pressures and cautions, the reservoir level sensing.
+  - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
+  - #term("Not modelled"): the cautions, the reservoir level sensing shutting a circuit.
 ]
 
 === Flight control failures <emergency-flight-controls>

@@ -155,12 +155,18 @@ impl EngineTemps {
     /// Steps both engines to the FM time `time` (s) and returns their temperatures (°C). A time going back (a
     /// restarted flight) starts again at the target.
     pub fn update(&mut self, time: f64, rpm: f32, ab_stage: u8, d: [EngineDamage; 2]) -> [f32; 2] {
+        self.update_each(time, [rpm; 2], [ab_stage; 2], d)
+    }
+
+    /// [`EngineTemps::update`] with each engine at its own RPM and afterburner stage (a twin whose engines run
+    /// apart, modern-iaf/docs/flight-model.md §9.25).
+    pub fn update_each(&mut self, time: f64, rpm: [f32; 2], ab_stage: [u8; 2], d: [EngineDamage; 2]) -> [f32; 2] {
         let dt = match self.t {
             Some(t0) if time >= t0 => (time - t0) as f32,
             _ => f32::INFINITY,
         };
         self.t = Some(time);
-        for (c, d) in self.c.iter_mut().zip(d) {
+        for ((c, d), (rpm, ab_stage)) in self.c.iter_mut().zip(d).zip(rpm.into_iter().zip(ab_stage)) {
             let target = Self::target(rpm, ab_stage, d);
             let tau = if target > *c { Self::TAU_HEAT } else { Self::TAU_COOL };
             *c += (target - *c) * (1.0 - (-dt / tau).exp());

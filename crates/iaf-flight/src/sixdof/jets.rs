@@ -131,6 +131,11 @@ pub struct Jet {
     /// Where the tail meets the runway (the airframe definition's `tail_strike`, `SixDof::check_ground`); None: the
     /// touchdown's pitch limit only (the AI-only jets and the Ra'am: no figure).
     pub tail_strike: Option<TailStrike>,
+    /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
+    /// ([`Jet::forces_split`]). The Ra'am's 0.71 m: its drawn model's nozzles (FlightGear's F-15 fitted to the true
+    /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
+    /// single engine, and the AI twins, whose engines never run apart.
+    pub engine_y: f64,
 }
 
 /// The airframe definition `id`'s tail strike (`shared/extra/planes/<id>/airframe.json`).
@@ -281,6 +286,7 @@ pub fn mig29a() -> Jet {
         limits: limits::MIG29,
         high_aspect: false,
         tail_strike: None,
+        engine_y: 0.0,
     }
 }
 
@@ -342,6 +348,7 @@ pub fn yak130() -> Jet {
         limits: limits::YAK130,
         high_aspect: true,
         tail_strike: None,
+        engine_y: 0.0,
     }
 }
 
@@ -409,6 +416,7 @@ pub fn g550() -> Jet {
         limits: limits::G550,
         high_aspect: true,
         tail_strike: None,
+        engine_y: 0.0,
     }
 }
 
@@ -440,6 +448,7 @@ pub fn tp1538() -> Jet {
         limits: limits::F16,
         high_aspect: false,
         tail_strike: tail_strike("f16"),
+        engine_y: 0.0,
     }
 }
 
@@ -558,6 +567,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F16,
             high_aspect: false,
             tail_strike: tail_strike("f16"),
+            engine_y: 0.0,
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
         Jet {
@@ -588,6 +598,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F16,
             high_aspect: false,
             tail_strike: tail_strike("f16i"),
+            engine_y: 0.0,
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
         // wheelbase 19.75 ft, track 14.24 ft (Mason, Virginia Tech, F-35A data).
@@ -621,6 +632,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F35,
             high_aspect: false,
             tail_strike: tail_strike("f35i"),
+            engine_y: 0.0,
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
         // wheelbase 17.78 ft (the F-15 row, SAC), track 9 ft (TO 1F-15E-1, docs/f15i.md).
@@ -665,6 +677,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F15,
             high_aspect: false,
             tail_strike: tail_strike("f15i"),
+            engine_y: 0.71,
         },
     ]
 }
@@ -694,6 +707,31 @@ pub fn by_type(name: &str) -> Option<Jet> {
 /// inferred); with the handle up, 0 (the manual's up-and-away schedule by Mach is not public: inferred streamlined).
 pub fn tef_schedule(handle_down: bool, cas_kt: f64, max: f64) -> f64 {
     if handle_down { max * ((370.0 - cas_kt) / 130.0).clamp(0.0, 1.0) } else { 0.0 }
+}
+
+/// A twin's engines apart ([`Jet::forces_split`]): each one (index `twin::RIGHT`, `twin::LEFT`) running, and in the
+/// secondary mode, its thrust capped at `twin::SEC_THRUST` of its military.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Split {
+    pub on: [bool; 2],
+    pub sec: [bool; 2],
+}
+
+impl Split {
+    /// Each engine's thrust, N, at `mach` and `alt_m`.
+    pub fn thrust(&self, jet: &Jet, engines: &[Engine; 2], mach: f64, alt_m: f64) -> [f64; 2] {
+        [0, 1].map(|i| {
+            if !self.on[i] {
+                return 0.0;
+            }
+            let t = engines[i].thrust(&jet.engine, mach, alt_m);
+            if self.sec[i] {
+                t.min(super::twin::SEC_THRUST * Engine { power: 50.0 }.thrust(&jet.engine, mach, alt_m))
+            } else {
+                t
+            }
+        })
+    }
 }
 
 /// The pilot's and the systems' inputs.
@@ -790,6 +828,12 @@ impl Jet {
         Airframe { h_engine: engine.angular_momentum(&self.engine) * self.engines as f64, ..self.airframe }
     }
 
+    /// The airframe for a twin whose engines are at `engines` (each its own spool): their rotors' momenta summed.
+    pub fn airframe_split(&self, engines: &[Engine; 2]) -> Airframe {
+        let h = engines[0].angular_momentum(&self.engine) + engines[1].angular_momentum(&self.engine);
+        Airframe { h_engine: h, ..self.airframe }
+    }
+
     /// The gear's strut loads (N) at `b` on a runway at `ground_z`.
     pub fn gear_loads(&self, b: &Body, ground_z: f64) -> [f64; 3] {
         self.gear.loads(b, ground_z)
@@ -809,6 +853,44 @@ impl Jet {
         let a = air(alt as f32);
         // The aerodynamics see the velocity through the air.
         let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
+        let mach = flow.v / a.sound as f64;
+        let thrust =
+            if c.engine_on { engine.thrust(&self.engine, mach, alt) * self.engines as f64 * c.thrust_k } else { 0.0 };
+        self.forces_with(b, c, (thrust, 0.0), ground_z, anchors)
+    }
+
+    /// [`Jet::forces`] for a twin whose engines run apart (`engines`, `split`: each one's state, its thrust's cap):
+    /// their thrusts summed along the body x axis, their difference × [`Jet::engine_y`] a yawing moment (the nose
+    /// toward the weaker engine). Both alike give [`Jet::forces`]'s exactly.
+    pub fn forces_split(
+        &self,
+        b: &Body,
+        c: &Controls,
+        engines: &[Engine; 2],
+        split: &Split,
+        ground_z: f64,
+        anchors: &Anchors,
+    ) -> (Vec3, Vec3, [f64; 3]) {
+        let alt = -b.pos.z;
+        let a = air(alt as f32);
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
+        let t = split.thrust(self, engines, flow.v / a.sound as f64, alt);
+        // Right (index 0) at +y, left at −y: N = y_L·(−T_L)… = (T_L − T_R)·y.
+        self.forces_with(b, c, (t[0] + t[1], (t[1] - t[0]) * self.engine_y), ground_z, anchors)
+    }
+
+    /// The forces with the engines' thrust and yawing moment given.
+    fn forces_with(
+        &self,
+        b: &Body,
+        c: &Controls,
+        (thrust, thrust_yaw): (f64, f64),
+        ground_z: f64,
+        anchors: &Anchors,
+    ) -> (Vec3, Vec3, [f64; 3]) {
+        let alt = -b.pos.z;
+        let a = air(alt as f32);
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
         let qbar = 0.5 * a.rho as f64 * flow.v * flow.v;
         let mach = flow.v / a.sound as f64;
         let mut coeffs = coefficients(&flow, &c.surfaces, &self.airframe);
@@ -826,8 +908,6 @@ impl Jet {
         // c.g.; reborn's uses the wheels' height plus the gear clearance, about the same).
         ground_effect(&mut coeffs, flow.alpha, ground_z - b.pos.z, self.airframe.b, self.aspect_ratio());
         let (fa, ma) = force_moment(&coeffs, qbar, &self.airframe);
-        let thrust =
-            if c.engine_on { engine.thrust(&self.engine, mach, alt) * self.engines as f64 * c.thrust_k } else { 0.0 };
         let (fg, mg, loads) = if c.gear_down {
             self.gear.forces(b, ground_z, &self.wheels(c), &TYRES, anchors)
         } else {
@@ -836,6 +916,6 @@ impl Jet {
         // The left / right stores' drag difference at a quarter span out (inferred: the F-16's wing stations 3 / 7)
         // yaws the jet, where the original biases β by it (`Aircraft::stores_asym`).
         let stores_yaw = qbar * self.airframe.s * self.stores_dcd(c.stores_cd_asym, mach) * 0.25 * self.airframe.b;
-        (fa + fg + Vec3::new(thrust, 0.0, 0.0), ma + mg + Vec3::new(c.stores_roll, 0.0, stores_yaw), loads)
+        (fa + fg + Vec3::new(thrust, 0.0, 0.0), ma + mg + Vec3::new(c.stores_roll, 0.0, stores_yaw + thrust_yaw), loads)
     }
 }

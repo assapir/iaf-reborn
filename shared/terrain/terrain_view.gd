@@ -131,6 +131,27 @@ const SEAT_RATE := 0.025
 ## Ours, detailed cockpit model: looking back the head rises and leans forward by up to this (m: +y up, −z forward),
 ## as a pilot checking six looks over the headrest, not into it; blended in from 90° to 150° of head yaw.
 const LOOK_BACK_LEAN := Vector3(0, 0.1, -0.1)
+## Ours, the F-15I: command 320's switches (p1; cockpit3d_controls.gd TWIN_SWITCHES): the flight model's name, the
+## note's label, its positions (TO 1F-15E-1 section I, "Engine"; p. 1-18A).
+const TWIN_SWITCHES := [
+	["throttle_l", "Left throttle", ["OFF", "IDLE"]],
+	["throttle_r", "Right throttle", ["OFF", "IDLE"]],
+	["eng_master_l", "L ENG MASTER", ["OFF", "ON"]],
+	["eng_master_r", "R ENG MASTER", ["OFF", "ON"]],
+	["eng_contr_l", "L ENG CONTR", ["OFF", "ON"]],
+	["eng_contr_r", "R ENG CONTR", ["OFF", "ON"]],
+	["gen_l", "L GEN", ["OFF", "ON"]],
+	["gen_r", "R GEN", ["OFF", "ON"]],
+	["emer_gen", "EMER GEN", ["AUTO", "MAN", "ISOLATE"]],
+	["ext_pwr", "EXT PWR", ["OFF", "NORM", "RESET"]],
+	["gnd_pwr_1", "GND PWR 1", ["AUTO", "ON", "OFF"]],
+	["gnd_pwr_2", "GND PWR 2", ["AUTO", "ON"]],
+	["gnd_pwr_3", "GND PWR 3", ["AUTO", "ON"]],
+	["gnd_pwr_4", "GND PWR 4", ["AUTO", "ON"]],
+	["gnd_pwr_cc", "GND PWR CC", ["AUTO", "ON", "OFF"]],
+	["gnd_pwr_pacs", "GND PWR PACS", ["AUTO", "ON", "OFF"]],
+	["gnd_pwr_mpdp", "GND PWR MPDP/AIU 1", ["AUTO", "ON", "OFF"]],
+]
 ## Ours, with the pilot's body in the 3D cockpit (Settings.cockpit_pilot_body, Modern IAF): looking down the head bends
 ## forward on the neck, so the eye moves forward (toward the head's yaw, never aft) and down by up to this, blended in
 ## from 25° to 60° of head pitch. The eye then sees the chest and harness from above; turning about the eye alone, at
@@ -3954,6 +3975,14 @@ func _command(cmd: Array) -> bool:
 					][p1]
 					var label: String = ["Parking brake ", "Master fuel ", "Engine feed ", "Fuel quantity "][p1]
 					_cockpit_note(label + shown[flight.switch(sw)])
+		320:
+			# Ours, the F-15I's engine and power switches (keys.json records 300-303, the 3D cockpit's switches; docs/f15i.md
+			# §4.1): p1 the switch in TWIN_SWITCHES (the flight model's, IafFlight.set_switch), p2 its position, -1 the next
+			# one round.
+			if flight != null and p1 >= 0 and p1 < TWIN_SWITCHES.size():
+				var tw: Array = TWIN_SWITCHES[p1]
+				if flight.set_switch(tw[0], int(cmd[2])):
+					_cockpit_note("%s %s" % [tw[1], tw[2][clampi(flight.switch(tw[0]), 0, tw[2].size() - 1)]])
 		271:
 			# Ours, Modern IAF's F-16s: the display knobs (keys Ctrl + H, Shift + 7 / 8 / 9 / 0, Shift + F10 / F12; the
 			# 3D cockpit's own CONT wheel and CON / GAIN rockers set them directly): p1 cockpit3d.gd DISPLAY_KNOBS'

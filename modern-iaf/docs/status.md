@@ -3,6 +3,18 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's two engines, electrical and hydraulic systems (2026-12-21, the user, 21 Dec: "FINISH THE F15I.
+  there should be NO GAPS"; [flight-model.md](flight-model.md) §9.25, [../../docs/f15i.md](../../docs/f15i.md)
+  §4.1):** each engine has its own start, spool, fuel flow and damage; with both alike the thrust and fuel flow are the
+  single engine's exactly. The right engine starts first, then the left (the Start engine command too); one engine's
+  thrust lost yaws the jet. ENG MASTER L / R cut each engine's fuel and the JFS's coupling, ENG CONTR OFF its
+  secondary mode, the ATDPS both in it; a stopped engine windmills and relights in the air. Each generator on its own
+  switch and engine, EMER GEN AUTO / MAN / ISOLATE, external power and the GND PWR panel (TO pp. 1-18 to 1-20); PC1,
+  PC2 and the utility system on their engines' pumps, each gauge its own system. Keys: Ctrl + Shift + 1 / 2 a
+  throttle alone OFF / IDLE, Ctrl + Alt + 1 / 2 an ENG MASTER (records 300–303, command 320). Each engine's RPM, FTIT,
+  fuel flow, nozzle and oil pressure are computed for the engine monitor display. Open: the engine monitor display's
+  drawing (C2), the GEN / EMER BST / pump caution lights (C3) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the ATDP caution
+  and test; a lost hydraulic system's flight effects (C6).
 - **The F-15I Ra'am's wall switches at work (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO
   GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** FLYUP ENABLE arms the TF's manual flyup (as the F-16s'
   MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and

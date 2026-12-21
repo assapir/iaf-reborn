@@ -21,6 +21,7 @@ pub mod jets;
 pub mod limits;
 pub mod start;
 pub mod tables;
+pub mod twin;
 
 pub use aero::{Coeffs, Flow, Surfaces, coefficients};
 pub use body::{Airframe, Body, Quat};

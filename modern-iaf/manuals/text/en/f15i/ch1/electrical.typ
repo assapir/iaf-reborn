@@ -31,7 +31,9 @@ At ISOLATE it powers only the emergency boost pump, the hook, the refuelling doo
 External power plugs in near the nose wheel well and feeds the buses as a main generator would#to[section I, "External electrical power"]. The seven ground power switches on the left console choose which groups of systems may run on it#to[section I, "Ground power switches"].
 
 #in-sim[
-  - *Power.* #row("GEN_L") or #row("GEN_R") at ON powers the jet at once, as a battery: the lamps, the gauges and the start. Both at OFF cut the power. #row("EMER_GEN") moves only.
+  - *Power.* #row("GEN_L") or #row("GEN_R") at ON powers the jet at once, as a battery: the lamps, the gauges and the start. Both at OFF cut the power. Each switch also brings its own engine's generator on line at 57~% #term("RPM"); with one off line the other powers every bus.
+  - *Emergency generator.* #row("EMER_GEN") at AUTO runs it on the utility hydraulic pumps while a main generator is off line, on the ground until 30 seconds after the first comes on line; at MAN and ISOLATE whenever the pumps turn it.
+  - *External power.* A cold jet stands on the shelter's ground power unit. #row("EXT_PWR") at NORM puts it on the buses until the left generator comes on line; RESET springs back to NORM. #row("GND_PWR_MPDP") at ON lights the displays on external power alone; the other ground power switches keep their positions.
   - *A hit.* It can stop the main generator, or all the generators. #sym.arrow.r *The radar and the threat warning go; with all generators lost, the weapons, the instruments, the #term("HUD") and the jammer go too.*
-  - *#term("Not modelled").* Each generator on its own; the transformer-rectifiers; the emergency generator and its buses; external power and the ground power switches.
+  - *#term("Not modelled").* The transformer-rectifiers; the L GEN, R GEN and EMER BST ON lights (the sim computes them; they are not drawn yet).
 ]

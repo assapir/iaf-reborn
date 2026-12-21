@@ -746,6 +746,67 @@ impl IafFlight {
         varray![a, f]
     }
 
+    /// A twin's engines, left then right (the engine monitor display's values, modern-iaf/docs/flight-model.md §9.25):
+    /// [rpm %, fuel flow lb/h, power 0-100, running, sec, phase] each; empty for a single-engine jet. Its FTIT, nozzle
+    /// and oil come with `instruments`' "engines".
+    #[func]
+    fn engines(&self) -> VarArray {
+        let Some(Fm::SixDof(f)) = self.aircraft.as_ref() else { return VarArray::new() };
+        f.engines()
+            .iter()
+            .map(|v| varray![v.rpm, v.fuel_flow_pph, v.power, v.running, v.sec, v.phase].to_variant())
+            .collect()
+    }
+
+    /// A twin's electrical power (sixdof twin.rs `Power`): gen_on [right, left], ext_on, emer_gen, jfs_gen, the buses
+    /// main, essential, emer_ess, gps1, rear, and the cautions gen_caution [right, left], emer_bst_on, bst_sys_mal,
+    /// atdps; empty for a single-engine jet.
+    #[func]
+    fn twin_power(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        let Some(Fm::SixDof(f)) = self.aircraft.as_ref() else { return d };
+        if !f.twin_split() {
+            return d;
+        }
+        let p = f.twin_sys.power;
+        d.set("gen_on", &varray![p.gen_on[0], p.gen_on[1]]);
+        d.set("gen_caution", &varray![p.gen_caution[0], p.gen_caution[1]]);
+        for (k, v) in [
+            ("ext_on", p.ext_on),
+            ("emer_gen", p.emer_gen),
+            ("jfs_gen", p.jfs_gen),
+            ("main", p.main),
+            ("essential", p.essential),
+            ("emer_ess", p.emer_ess),
+            ("gps1", p.gps1),
+            ("rear", p.rear),
+            ("emer_bst_on", p.emer_bst_on),
+            ("bst_sys_mal", p.bst_sys_mal),
+            ("atdps", f.twin_sys.atdps),
+        ] {
+            d.set(k, v);
+        }
+        d
+    }
+
+    /// A twin's hydraulics (sixdof twin.rs `Hydraulics`): pc1, pc2, utl (psi), pump_low [right, left] (the R / L PUMP
+    /// cautions), pc_low [PC1, PC2]; empty for a single-engine jet.
+    #[func]
+    fn hydraulics(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        let Some(Fm::SixDof(f)) = self.aircraft.as_ref() else { return d };
+        if !f.twin_split() {
+            return d;
+        }
+        let h = f.twin_sys.hyd;
+        d.set("pc1", h.pc1);
+        d.set("pc2", h.pc2);
+        d.set("utl", h.utl);
+        d.set("pump_low", &varray![h.pump_low[0], h.pump_low[1]]);
+        d.set("pc_low", &varray![h.pc_low[0], h.pc_low[1]]);
+        d
+    }
+
     /// The INS alignment for the DED's INS page: [seconds run, its length, done] (start.rs `ins_status`).
     #[func]
     fn ins_status(&self) -> VarArray {
@@ -1187,15 +1248,29 @@ impl IafFlight {
             dmg,
         );
         let rpm = s.rpm * 0.01;
-        let temps = self.temps.update(s.time, rpm, s.afterburner, dmg);
+        // A twin's engines apart (sixdof `SixDof::engines`, left then right): each gauge its own engine's RPM and
+        // afterburner stage; otherwise both the one engine's.
+        let twin = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) => f.engines(),
+            _ => Vec::new(),
+        };
+        let ab_of = |p: f64| if p > 75.0 { 2 } else { u8::from(p > 50.0) };
+        let (rpms, abs) = match twin.as_slice() {
+            [l, r] => ([l.rpm as f32 * 0.01, r.rpm as f32 * 0.01], [ab_of(l.power), ab_of(r.power)]),
+            _ => ([rpm; 2], [s.afterburner; 2]),
+        };
+        let temps = self.temps.update_each(s.time, rpms, abs, dmg);
         let better: Vec<f32> =
-            (0..2).flat_map(|e| instruments::better_engine_needles(rpm, s.afterburner, temps[e], dmg[e])).collect();
+            (0..2).flat_map(|e| instruments::better_engine_needles(rpms[e], abs[e], temps[e], dmg[e])).collect();
         d.set("engines_better", &PackedFloat32Array::from(better.as_slice()));
         d.set("engine_temp_c", &PackedFloat32Array::from(temps.as_slice()));
         let no: Vec<f32> = (0..2)
-            .flat_map(|e| instruments::nozzle_and_oil(better[3 * e + 1], s.afterburner, s.gear <= 0.0, dmg[e]))
+            .flat_map(|e| instruments::nozzle_and_oil(better[3 * e + 1], abs[e], s.gear <= 0.0, dmg[e]))
             .collect();
-        let noz = self.nozzle.update(s.time, [no[0], no[2]]);
+        // In SEC the nozzle closes to its minimum (sixdof twin.rs `SEC_NOZZLE`).
+        let sec = |e: usize| twin.get(e).is_some_and(|v| v.sec);
+        let target = [0, 1].map(|e| if sec(e) { iaf_flight::sixdof::twin::SEC_NOZZLE } else { no[2 * e] });
+        let noz = self.nozzle.update(s.time, target);
         d.set("nozzle_oil", &PackedFloat32Array::from(&[noz[0], no[1], noz[1], no[3]][..]));
         d.set("fuel_fill_total", i.fuel_fill_total);
         d.set("fuel_flow_pph", ac.fuel_flow() * 3600.0 / 0.45359);
@@ -1212,7 +1287,35 @@ impl IafFlight {
                 *p = if ok { *p } else { 0.0 };
             }
         }
-        d.set("hyd_ab", &PackedFloat32Array::from(&hyd[..]));
+        // A twin: PC1, PC2 and the utility system, each its own pumps' (sixdof twin.rs `Hydraulics`), of 3,000 psi.
+        let hyd: Vec<f32> = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) if f.twin_split() => {
+                let h = f.twin_sys.hyd;
+                [h.pc1, h.pc2, h.utl].iter().map(|p| p / iaf_flight::sixdof::twin::PC_PSI).collect()
+            }
+            _ => hyd.to_vec(),
+        };
+        d.set("hyd_ab", &PackedFloat32Array::from(hyd.as_slice()));
+        // A twin's engine monitor display's values, left then right ("engines": `engines`).
+        if let [l, r] = twin.as_slice() {
+            let engines: VarArray = [l, r]
+                .iter()
+                .enumerate()
+                .map(|(e, v)| {
+                    let mut x = VarDictionary::new();
+                    x.set("rpm", v.rpm);
+                    x.set("ftit_c", temps[e]);
+                    x.set("fuel_flow_pph", v.fuel_flow_pph);
+                    x.set("nozzle_pct", noz[e]);
+                    x.set("oil_psi", no[2 * e + 1]);
+                    x.set("running", v.running);
+                    x.set("sec", v.sec);
+                    x.set("phase", &GString::from(v.phase));
+                    x.to_variant()
+                })
+                .collect();
+            d.set("engines", &engines);
+        }
         // The lesson's failures for the cockpit's lamps and lists (cockpit.gd `failure_flags`); none on the original.
         let failures = self.failures();
         if !failures.is_empty() {

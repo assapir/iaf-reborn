@@ -23,7 +23,7 @@ After a stagnation the engine's figures at MIL are lower until its control has t
 #idx("Single-engine flight")If the dead engine will not start, the best cruise is about a climb at 250 kt until the climb stops, then an acceleration to Mach 0.7 at MIL, and a cruise climb as the fuel burns off#to[section III, "Single engine operation", page 3-12]. The landing on one engine is in @emergency-single-engine-landing.
 
 #in-sim[
-  - One engine lost to damage #sym.arrow.r *the thrust and the fuel flow are halved.* The jet flies straight: the asymmetric thrust is #term("not modelled").
+  - One engine lost to damage #sym.arrow.r *that engine gives no thrust and burns no fuel; the other's thrust yaws the jet toward the dead engine.* The rudder holds it.
   - On one engine the jet keeps half its thrust. At 50,000 lb it climbs at 100 ft a minute up to 45,900 ft in afterburner and 33,500 ft at MIL, and holds level Mach 0.98 at 1,000 ft in afterburner (Mach 0.74 at MIL) and Mach 1.01 at 20,000 ft (Mach 0.86 at MIL): the flight model's figures on the -229 with the CFTs, a standard day.
 ]
 
@@ -44,7 +44,8 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
 #in-sim[
   - Both engines lost to damage, or both tanks dry #sym.arrow.r *no thrust:* the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
   - The flight controls keep working with both engines out.
-  - #term("Not modelled"): the hydraulic power falling with the RPM, the emergency generator, stagnations.
+  - The hydraulic pressures fall with the RPM; the windmilling engines keep the emergency generator running from 12~% RPM.
+  - #term("Not modelled"): stagnations.
 ]
 
 === Restart <emergency-restart>
@@ -60,9 +61,10 @@ The fastest restart is a *spool-down restart*: the throttle to midrange while th
 During the restart the engine does not answer the throttle above IDLE until it has settled at idle. A steady or rising RPM is the first sign of a light, normally within 5 seconds of the throttle to midrange; the RPM and FTIT turn slowly, so the light is easy to miss. Below 30,000 ft in the primary mode, with no light after 20 seconds: throttle OFF and a start in SEC. The engine's control holds the FTIT near 870~°C in the start; a hung start (RPM steady below 60~%, FTIT steady at 870~°C or less) below 30,000 ft calls for more speed, up to 400 kt or Mach 0.9, and then a start in SEC. Above 30,000 ft: throttle to midrange at 50~% RPM whatever the FTIT and speed, 400 kt or Mach 0.9, and a quick descent below 30,000 ft. A start in SEC takes 60 to 70 seconds from the throttle out of OFF to midrange#to[section III, "Restart (-229 engines)", pages 3-14 and 3-15].
 
 #in-sim[
-  - An engine stopped by the fuel or the throttle relights from OFF: with the engines windmilling, the throttle out of OFF lights them again, as the start on the ground does.
+  - An engine stopped by the fuel, its throttle or its #row("ENG_MASTER_L") / #row("ENG_MASTER_R") relights: windmilling at 12~% RPM or more (350 kt keeps 12~%), its throttle out of OFF lights it again; slower, the JFS turns it as on the ground.
+  - Below 12~% RPM in the air the engine's control stays in the secondary mode (SEC) until a restart on the ground.
   - An engine lost to damage stays dead.
-  - #term("Not modelled"): the engine's own relight, SEC, a hot or hung start in the air, the seized engine.
+  - #term("Not modelled"): a hot or hung start in the air, the seized engine.
 ]
 
 === JFS assisted restart <emergency-jfs-restart>
@@ -82,7 +84,7 @@ The JFS can be started in flight to help a restart, after the other options have
 
 #caution[Do not move the engine control switch before the engine reaches idle, and when an engine is shut down with the JFS running, let go of the finger lift before the throttle reaches cut-off: the gearbox's shear section can fail#to[section III, "JFS assisted restart", page 3-17].]
 
-#in-sim[#term("Not modelled"): the JFS in flight.]
+#in-sim[The JFS turns an engine in flight as on the ground, with the F-16's limits (the JFS's own air-start chart is not read).]
 
 === Air inlet malfunction <emergency-inlet>
 #state("none")
@@ -111,7 +113,7 @@ The ENG CONTR caution comes on with a failed electrical signal of the afterburne
 
 *Nozzle failure.* The cockpit shows the nozzle's command, not its position: a nozzle can fail open or closed with normal readings. A stall when the afterburner is selected may mean a nozzle failed closed; less thrust and a low FTIT at MIL, a nozzle failed open. Leave the ENG CONTR switch ON, and use MIL or afterburner only to stay in the air#to[section III, "Nozzle failure", pages 3-18 and 3-19].
 
-#in-sim[#term("Not modelled"): the engine's control modes and the nozzle's faults.]
+#in-sim[#row("ENG_CONTR_L") or #row("ENG_CONTR_R") at OFF: that engine in the secondary mode, no afterburner and about 70~% of military thrust. #term("Not modelled"): the nozzle's faults.]
 
 === Engine fire in flight <emergency-fire>
 #state("part")
@@ -127,7 +129,7 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
 + If the fire goes on: eject (@ejection)#to[section III, "Engine fire inflight", page 3-19].
 
 #in-sim[
-  - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on half its thrust.
+  - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on the other.
   - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #sym.arrow.r *The fire lights go out and the engine's thrust comes back.* Its afterburner stays lost. The extinguisher's single charge is the sim's own.
   - #term("Not modelled"): a fire that spreads, the fire light's push, the fuel shut-off, the afterburner fire.
 ]

@@ -501,7 +501,7 @@
   ],
   "HYD_UTL": [
    {
-    "prop": "fdm/jsbsim/systems/hydraulics/sysa-psi",
+    "prop": "f15i/hydraulics/utl-psi",
     "centre": [
      0,
      0,

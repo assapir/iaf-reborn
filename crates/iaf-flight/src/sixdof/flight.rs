@@ -10,9 +10,10 @@ use super::failures::{Failure, Failures, Inputs as FailureInputs};
 use super::fcs::{Fcs, Pilot, Sensors};
 use super::fuel::Tanks;
 use super::gear::Anchors;
-use super::jets::{self, Jet};
+use super::jets::{self, Jet, Split};
 use super::limits::{self, Brakes, Stress};
 use super::start::{Phase, Start as Sequence};
+use super::twin::{self, LEFT, RIGHT, TwinSystems};
 use crate::aircraft::{ApView, Controls, Crash, Euler, Start, State};
 use crate::atmosphere::air;
 use crate::units::{G, LB};
@@ -129,6 +130,22 @@ pub struct SixDof {
     pub engine_on: bool,
     /// The ground start ([`SixDof::start_engine`]); a running engine's is [`Sequence::running`].
     start_seq: Sequence,
+    /// A twin's second engine (`Jet::engines` 2; modern-iaf/docs/flight-model.md §9.25): `engine`, `engine_on` and
+    /// `start_seq` are its first, the right ([`twin::RIGHT`], started first), these its left: its spool, running, its
+    /// start (the jet-wide switches its first's, [`Sequence::follow`]). The start engine command starts the left once
+    /// the right runs (`auto_left`).
+    engine2: Engine,
+    pub engine2_on: bool,
+    left_seq: Sequence,
+    auto_left: bool,
+    /// The left after the right on the pilot's throttle step: 1 the JFS goes to the left once the right runs, 2 its
+    /// throttle to IDLE at the light-off RPM (inferred: the TO's second start flown for the pilot).
+    left_follow: u8,
+    /// The twin's switches and power systems ([`TwinSystems`]), the last step's engines apart and each one's fuel
+    /// flow, kg/s.
+    pub twin_sys: TwinSystems,
+    split: Split,
+    ff_split: [f64; 2],
     gear: f32,
     /// Specific force along the body axes, g (from the last step).
     accel_g: Vec3,
@@ -200,6 +217,17 @@ pub struct SixDof {
     gear_overspeed: bool,
     /// The brakes' heat.
     brakes: Brakes,
+}
+
+/// One engine of a twin as the cockpit reads it ([`SixDof::engines`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EngineView {
+    pub rpm: f64,
+    pub fuel_flow_pph: f64,
+    pub power: f64,
+    pub running: bool,
+    pub sec: bool,
+    pub phase: &'static str,
 }
 
 /// What the limits have done so far ([`SixDof::limits`], modern-iaf/docs/flight-model.md §9.20).
@@ -294,6 +322,14 @@ impl SixDof {
             wheel_height: None,
             engine_on: st.engine_on || st.airborne,
             start_seq: if st.engine_on || st.airborne { Sequence::running() } else { Sequence::default() },
+            engine2: Engine::default(),
+            engine2_on: st.engine_on || st.airborne,
+            left_seq: if st.engine_on || st.airborne { Sequence::running() } else { Sequence::default() },
+            auto_left: false,
+            left_follow: 0,
+            twin_sys: TwinSystems::default(),
+            split: Split::default(),
+            ff_split: [0.0; 2],
             gear: 0.0,
             accel_g: Vec3::new(0.0, 0.0, -1.0),
             acc: Vec3::ZERO,
@@ -344,6 +380,8 @@ impl SixDof {
             s.aoa_ind = s.body.alpha().to_degrees();
         } else {
             s.controls = Controls { throttle: 0.0, gear_down: true, brakes: true, flaps: 1.0, ..Controls::default() };
+            // A cold jet: the shelter's ground power unit plugged in (the TO's EXT PWR "AS REQUIRED", p. 2-6).
+            s.twin_sys.ext_connected = !st.engine_on;
         }
         s
     }
@@ -351,7 +389,11 @@ impl SixDof {
     /// The airframe at the flight's mass: the jet's, scaled by mass (fuel and stores at the c.g., inferred), with the
     /// rotors' momentum.
     fn airframe(&self) -> super::body::Airframe {
-        let mut a = self.jet.airframe(&self.engine);
+        let mut a = if self.twin_split() {
+            self.jet.airframe_split(&[self.engine, self.engine2])
+        } else {
+            self.jet.airframe(&self.engine)
+        };
         let k = self.mass() / a.mass;
         (a.mass, a.ix, a.iy, a.iz, a.ixz) = (a.mass * k, a.ix * k, a.iy * k, a.iz * k, a.ixz * k);
         a
@@ -380,6 +422,7 @@ impl SixDof {
             if thrust < t.thrust_needed { lo = mid } else { hi = mid }
         }
         self.engine.power = 0.5 * (lo + hi);
+        self.engine2 = self.engine;
         self.controls.throttle = travel_to_lever(super::engine::travel_for(self.engine.power));
         self.fcs.settle(t.alpha, t.dh, t.qbar, ps);
     }
@@ -435,6 +478,8 @@ impl SixDof {
         if on && self.fuel_feeds() {
             self.engine_on = true;
             self.start_seq = Sequence::running_from(&self.start_seq);
+            self.engine2_on = true;
+            self.left_seq = Sequence::running();
         } else {
             self.engine_off();
         }
@@ -446,6 +491,10 @@ impl SixDof {
         // The command flies the whole checklist: the fuel to the engine first.
         self.master_fuel = true;
         self.eng_feed = self.eng_feed.max(1);
+        if self.twin_split() {
+            self.twin_sys.master = [true; 2];
+            self.auto_left = !self.engine2_on;
+        }
         if !self.engine_on {
             if self.start_seq.phase == Phase::Running {
                 self.start_seq.shutdown(); // stopped since its last start: from the beginning
@@ -454,9 +503,178 @@ impl SixDof {
         }
     }
 
+    /// The jet is a twin whose engines run apart ([`twin`]): two engines with their thrust lines apart
+    /// ([`Jet::engine_y`], the Ra'am's). The AI twins (MiG-29A, Yak-130, G550) keep one engine model.
+    pub fn twin_split(&self) -> bool {
+        self.jet.engines == 2 && self.jet.engine_y > 0.0
+    }
+
+    /// One twin engine's step: "cutoff" (its throttle to OFF), "starter" (the JFS coupled to it: its master ON, the
+    /// JFS not on the other engine), "engine" (its throttle to IDLE). `i`: [`RIGHT`], [`LEFT`].
+    fn engine_step(&mut self, i: usize, step: &str) -> Result<(), &'static str> {
+        let rpm = self.engine_rpm(i);
+        let spec = self.jet.start;
+        if i == LEFT {
+            self.left_seq.follow(&self.start_seq);
+        }
+        let (seq, other) =
+            if i == RIGHT { (&mut self.start_seq, &self.left_seq) } else { (&mut self.left_seq, &self.start_seq) };
+        match step {
+            "cutoff" => {
+                if i == RIGHT {
+                    self.engine_on = false
+                } else {
+                    self.engine2_on = false
+                }
+                seq.cut_off(rpm)
+            }
+            "starter" if !self.twin_sys.master[i] => Err("eng_master"),
+            "starter" if other.cranking() => Err("jfs_busy"),
+            _ => seq.press(&spec, step),
+        }
+    }
+
+    /// A twin's frame before the sequences step: the masters cut the fuel of their engines (and decouple the JFS), the
+    /// power and hydraulic systems ([`TwinSystems::step`]), the first engine's displays kept by the other generator or
+    /// external power.
+    fn twin_step(&mut self) {
+        for i in [RIGHT, LEFT] {
+            if !self.twin_sys.master[i] {
+                let rpm = self.engine_rpm(i);
+                let (seq, on) = if i == RIGHT {
+                    (&mut self.start_seq, &mut self.engine_on)
+                } else {
+                    (&mut self.left_seq, &mut self.engine2_on)
+                };
+                if seq.cranking() {
+                    seq.release("starter");
+                }
+                if seq.flame_out(rpm) {
+                    *on = false;
+                }
+            }
+        }
+        let b = self.body;
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(self.wind), ..b });
+        let (rho, _, _) = atmosphere(-b.pos.z);
+        // An engine in afterburner with the other's thrust lost (stopped, or its afterburner out: damaged or in SEC).
+        let bits = crate::aircraft::damage_bits(self.damage, true);
+        let lost = |i: usize| {
+            let on = if i == RIGHT { self.engine_on } else { self.engine2_on };
+            !on || bits & if i == RIGHT { 0x100 } else { 0x80 } != 0 || self.twin_sys.sec(i)
+        };
+        let thrust_loss = (self.engine.power > 50.0 && lost(LEFT)) || (self.engine2.power > 50.0 && lost(RIGHT));
+        let jfs = self.start_seq.cranking() || self.left_seq.cranking() || self.start_seq.on("starter");
+        self.twin_sys.step(&twin::Inputs {
+            t: self.t,
+            on_ground: self.on_ground,
+            rpm: [self.rpm() as f64, self.rpm2() as f64],
+            generator_rpm: self.jet.start.generator_rpm,
+            gens_failed: self.start_seq.gens_failed,
+            jfs,
+            qbar: 0.5 * rho * flow.v * flow.v,
+            thrust_loss,
+            hyd_damaged: self.damage & (1 << 18) != 0,
+            hyd_ok: self.failures.hyd_ok(),
+        });
+        let p = self.twin_sys.power;
+        // The first engine's generator: its switch; the other's or external power keeps the displays.
+        self.start_seq.gens_failed |= !self.twin_sys.gens[RIGHT];
+        self.start_seq.other_power = p.gen_on[LEFT] || p.ext_displays;
+    }
+
+    /// The left engine's RPM, %, as [`SixDof::rpm`]'s (a twin's).
+    fn rpm2(&self) -> f32 {
+        if self.engine2_on {
+            (60.0 + 40.0 * (self.engine2.power / 50.0).min(1.0)) as f32
+        } else if self.left_seq.phase == Phase::Running {
+            0.0
+        } else {
+            self.left_seq.rpm as f32
+        }
+    }
+
+    /// A twin's engines, left then right (modern-iaf/docs/flight-model.md §9.25): RPM %, fuel flow lb/h, the power
+    /// (0 idle, 50 military, 100 maximum), running, in SEC, the start's phase. Empty for a single-engine jet.
+    pub fn engines(&self) -> Vec<EngineView> {
+        if !self.twin_split() {
+            return Vec::new();
+        }
+        [LEFT, RIGHT]
+            .map(|i| {
+                let (e, on, seq) = if i == RIGHT {
+                    (self.engine, self.engine_on, &self.start_seq)
+                } else {
+                    (self.engine2, self.engine2_on, &self.left_seq)
+                };
+                EngineView {
+                    rpm: self.engine_rpm(i),
+                    fuel_flow_pph: self.ff_split[i] * 3600.0 / LB,
+                    power: if on { e.power } else { 0.0 },
+                    running: on,
+                    sec: self.twin_sys.sec(i),
+                    phase: seq.phase.name(),
+                }
+            })
+            .to_vec()
+    }
+
+    /// Engine `i`'s RPM, % ([`RIGHT`] the first engine's).
+    fn engine_rpm(&self, i: usize) -> f64 {
+        if i == RIGHT { self.rpm() as f64 } else { self.rpm2() as f64 }
+    }
+
     /// One start-up checklist step by its key ([`Sequence::press`]). "cutoff": the
     /// throttle to OFF, the fuel cut ([`Sequence::cut_off`]): the engine stops giving thrust and winds down.
     pub fn start_step(&mut self, step: &str) -> Result<(), &'static str> {
+        if self.twin_split() {
+            // The main power key with both GEN switches OFF puts both ON: the 3D cockpit's GEN switches are the main
+            // power (inferred, as cockpit3d_controls.gd shows them).
+            if step == "main_power" && self.twin_sys.gens == [false; 2] {
+                self.twin_sys.gens = [true; 2];
+            }
+            // The throttle keys move both throttles; "_r" / "_l" one (the starter's: that engine's finger lift).
+            let (base, one) = match step.rsplit_once('_') {
+                Some((b, "r")) if b != "main_power" => (b, Some(RIGHT)),
+                Some((b, "l")) => (b, Some(LEFT)),
+                _ => (step, None),
+            };
+            if base == "engine" && !self.fuel_feeds() {
+                return Err("no_fuel");
+            }
+            match (base, one) {
+                (_, Some(i)) => return self.engine_step(i, base),
+                ("cutoff", None) => {
+                    let l = self.engine_step(LEFT, "cutoff");
+                    return self.engine_step(RIGHT, "cutoff").and(l);
+                }
+                // The throttles to IDLE light the engine the JFS turns (the left once the right runs), else a
+                // windmilling one; the other stays at OFF.
+                ("engine", None) => {
+                    let i = if self.left_seq.cranking()
+                        || (!self.start_seq.cranking() && self.start_seq.phase == Phase::Running)
+                    {
+                        LEFT
+                    } else {
+                        RIGHT
+                    };
+                    let on_jfs = self.start_seq.cranking();
+                    let r = self.engine_step(i, "engine");
+                    // The right lit on the JFS: the left follows by itself once the right runs, the TO's second start
+                    // flown for the pilot (as the Start engine command's; inferred: the sim's one throttle step).
+                    if i == RIGHT && r.is_ok() && on_jfs && !self.engine2_on && self.twin_sys.master[LEFT] {
+                        self.left_follow = 1;
+                    }
+                    return r;
+                }
+                // The JFS switch or handle: the right engine, once it runs the left (the TO's order, p. 2-7).
+                ("starter", None) => {
+                    let i = if self.engine_on && !self.start_seq.cranking() { LEFT } else { RIGHT };
+                    return self.engine_step(i, "starter");
+                }
+                _ => {}
+            }
+        }
         if step == "cutoff" {
             let rpm = self.rpm() as f64;
             self.engine_on = false;
@@ -664,6 +882,12 @@ impl SixDof {
             "master_fuel" => self.master_fuel = to(i8::from(self.master_fuel)) == 1,
             "eng_feed" => self.eng_feed = to(self.eng_feed as i8) as u8,
             "fuel_qty_sel" => self.fuel_qty_sel = to(self.fuel_qty_sel as i8) as u8,
+            // A twin's throttle alone: 0 OFF (its fuel cut), 1 IDLE (lit if it turns); `pos` -1 the other one.
+            "throttle_r" | "throttle_l" if self.twin_split() => {
+                let to_idle = to(self.switch(name)) == 1;
+                let _ = self.start_step(&format!("{}_{}", if to_idle { "engine" } else { "cutoff" }, &name[9..]));
+            }
+            _ if self.twin_split() => return self.twin_sys.set(name, pos).is_some(),
             _ => return false,
         }
         true
@@ -676,6 +900,9 @@ impl SixDof {
             "master_fuel" => i8::from(self.master_fuel),
             "eng_feed" => self.eng_feed as i8,
             "fuel_qty_sel" => self.fuel_qty_sel as i8,
+            "throttle_r" if self.twin_split() => i8::from(self.start_seq.fuel_on()),
+            "throttle_l" if self.twin_split() => i8::from(self.left_seq.fuel_on()),
+            _ if self.twin_split() => self.twin_sys.get(name).unwrap_or(-1),
             _ => -1,
         }
     }
@@ -686,6 +913,11 @@ impl SixDof {
         let rpm = self.rpm() as f64;
         self.engine_on = false;
         self.start_seq.flame_out(rpm);
+        if self.twin_split() {
+            let rpm = self.rpm2() as f64;
+            self.engine2_on = false;
+            self.left_seq.flame_out(rpm);
+        }
     }
 
     /// Re-placed at rest on the ground at (x, y) ENU facing `heading` (the autopilot's taxi re-placement).
@@ -734,6 +966,11 @@ impl SixDof {
         {
             self.engine_on = false;
         }
+        // A twin's left engine stops with the fuel too; the lesson's flame-out and seized engine are the right's alone.
+        let lit2 = self.engine2_on || self.left_seq.phase != Phase::Running;
+        if self.twin_split() && !self.fuel_feeds() && lit2 && self.left_seq.flame_out(self.rpm2() as f64) {
+            self.engine2_on = false;
+        }
         // In the air the engine windmills and the emergency power can run (`start::WINDMILL_RPM_PER_KT`).
         self.start_seq.air = (!self.on_ground).then(|| {
             let b = self.body;
@@ -741,8 +978,37 @@ impl SixDof {
             let alt = -b.pos.z;
             (crate::atmosphere::cas(flow.v as f32, alt as f32) as f64 * 1.943844, alt / super::FT)
         });
+        if self.twin_split() {
+            self.twin_step();
+        }
         if self.start_seq.step(&self.jet.start, dt) {
             self.engine_on = true; // the sequence reached idle
+        }
+        if self.twin_split() {
+            // The left after the right: the start engine command's second start; its own sequence.
+            if self.auto_left && self.start_seq.phase == Phase::Running && !self.start_seq.cranking() {
+                self.left_seq.follow(&self.start_seq);
+                if self.left_seq.phase == Phase::Running {
+                    self.left_seq.shutdown();
+                }
+                self.left_seq.begin(&self.jet.start);
+                self.auto_left = false;
+            }
+            match self.left_follow {
+                1 if self.start_seq.phase == Phase::Running && !self.start_seq.cranking() => {
+                    self.left_follow = if self.engine_step(LEFT, "starter").is_ok() { 2 } else { 0 };
+                }
+                2 if self.left_seq.cranking() && self.left_seq.rpm >= self.jet.start.lightoff_rpm => {
+                    self.left_follow = 0;
+                    let _ = self.engine_step(LEFT, "engine");
+                }
+                2 if !self.left_seq.cranking() => self.left_follow = 0,
+                _ => {}
+            }
+            self.left_seq.follow(&self.start_seq);
+            if self.left_seq.step(&self.jet.start, dt) {
+                self.engine2_on = true;
+            }
         }
         let sensed = self.ap_sensed();
         self.ap_cmd = self.autopilot.step(&sensed, &self.ap_panel, dt);
@@ -939,7 +1205,22 @@ impl SixDof {
         let fuel_left = self.fuel_feeds() && bits & 0xc != 0xc;
         let throttle = if bits & 0x180 == 0x180 { c.throttle.min(MILITARY) } else { c.throttle };
         let travel = if self.engine_on && fuel_left { lever_to_travel(throttle) } else { 0.0 };
-        if self.engine_on && fuel_left {
+        // A twin's engines apart: each on its own lever (OFF its fuel cut, `start_step`), its damage (left 4, right 8;
+        // the afterburners 0x80, 0x100), its control mode (SEC: no afterburner); none of it with both alike.
+        if self.twin_split() {
+            let tbits = crate::aircraft::damage_bits(self.damage, true);
+            let on = [
+                self.engine_on && self.fuel_feeds() && tbits & 8 == 0,
+                self.engine2_on && self.fuel_feeds() && tbits & 4 == 0,
+            ];
+            let sec = [self.twin_sys.sec(RIGHT), self.twin_sys.sec(LEFT)];
+            let no_ab = [tbits & 0x100 != 0 || sec[0], tbits & 0x80 != 0 || sec[1]];
+            for (i, e) in [&mut self.engine, &mut self.engine2].into_iter().enumerate() {
+                let lever = if no_ab[i] { c.throttle.min(MILITARY) } else { c.throttle };
+                e.step(&self.jet.engine, if on[i] { lever_to_travel(lever) } else { 0.0 }, dt);
+            }
+            self.split = Split { on, sec };
+        } else if self.engine_on && fuel_left {
             self.engine.step(&self.jet.engine, travel, dt);
         } else {
             // A stopped engine winds down to idle power and then gives no thrust (inferred).
@@ -961,23 +1242,36 @@ impl SixDof {
                 * G
                 * -self.accel_g.z,
             stores_cd_asym: self.stores_cd_asym,
-            engine_on: self.engine_on && fuel_left,
-            // One engine of a twin dead: half the thrust.
-            thrust_k: if bits & 0xc != 0 { 0.5 } else { 1.0 },
+            engine_on: if self.twin_split() {
+                self.split.on[0] || self.split.on[1]
+            } else {
+                self.engine_on && fuel_left
+            },
+            // One engine of a twin dead: half the thrust (a twin's split: each engine's own, `Split`).
+            thrust_k: if bits & 0xc != 0 && !self.twin_split() { 0.5 } else { 1.0 },
             wind: air,
             // From the CAT III line at the jet's load factor (it rises with g, figure 1-44).
             cat3_alpha: (self.cat3_load && self.jet.limits.categories)
                 .then(|| super::fcs::cat3_alpha_limit(self.mass() / LB, (-self.accel_g.z).max(1.0))),
         };
         let running = jc.engine_on;
-        let (jet, engine, anchors) = (&self.jet, self.engine, self.anchors);
+        let twin = self.twin_split();
+        let (jet, engine, anchors, split) = (&self.jet, self.engine, self.anchors, self.split);
+        let engines = [self.engine, self.engine2];
+        let forces_at = |s: &Body, anchors: &Anchors| {
+            if twin {
+                jet.forces_split(s, &jc, &engines, &split, ground_z, anchors)
+            } else {
+                jet.forces(s, &jc, &engine, ground_z, anchors)
+            }
+        };
         let forces = |s: &Body| {
-            let (f, m, _) = jet.forces(s, &jc, &engine, ground_z, &anchors);
+            let (f, m, _) = forces_at(s, &anchors);
             (f, m)
         };
         let v0 = self.body.att.rotate(self.body.vel);
         self.body.rk4(af, dt, &mut { forces });
-        let (f, _, _) = jet.forces(&self.body, &jc, &engine, ground_z, &self.anchors);
+        let (f, _, _) = forces_at(&self.body, &self.anchors);
         self.accel_g = f * (1.0 / (af.mass * G));
         self.acc = enu((self.body.att.rotate(self.body.vel) - v0) * (1.0 / dt));
         if gear_down {
@@ -994,6 +1288,17 @@ impl SixDof {
             engine.fuel_flow(&self.jet.engine, thrust, flow.v / sound, alt) * self.jet.engines as f64
         } else {
             0.0
+        };
+        // A twin: each engine's thrust and fuel flow on its own, summed (both alike: the line above's exactly).
+        let ff = if twin {
+            let t = split.thrust(&self.jet, &engines, flow.v / sound, alt);
+            self.ff_split = [0, 1].map(|i| {
+                if split.on[i] { engines[i].fuel_flow(&self.jet.engine, t[i], flow.v / sound, alt) } else { 0.0 }
+            });
+            self.thrust_n = t[0] + t[1];
+            self.ff_split[0] + self.ff_split[1]
+        } else {
+            ff
         };
         // The fuel leak (damage 10): a quarter of the full-throttle flow on top, engine running or not (the
         // original's rule on the type's FuelFlowAtMaxThrust).
@@ -1583,6 +1888,169 @@ mod tests {
             assert_eq!(rolling(jet, deg + 0.2, 0.0), Some(Crash::TailStrike), "{}: tail down", jet.name);
         }
         assert_eq!(barak.tail_strike.unwrap().deg, 15.0, "the F-16 manual's 15°");
+    }
+
+    /// The Ra'am (`jets::all()[3]`).
+    fn raam() -> jets::Jet {
+        jets::all().into_iter().find(|j| j.engines == 2).unwrap()
+    }
+
+    #[test]
+    fn a_twin_at_equal_throttles_is_the_single_formula_exactly() {
+        // Both engines alike: the thrust and the fuel flow are the one-engine formula × 2, bit for bit, and no yaw.
+        use crate::sixdof::jets::Split;
+        let jet = raam();
+        let mut f = airborne(jet);
+        for _ in 0..240 {
+            f.step(1.0 / 60.0);
+        }
+        let e = f.engine;
+        assert_eq!(e, f.engine2);
+        let b = f.body;
+        let alt = -b.pos.z;
+        let mach = b.speed() / crate::atmosphere::air(alt as f32).sound as f64;
+        let t = e.thrust(&jet.engine, mach, alt);
+        let split = Split { on: [true; 2], sec: [false; 2] };
+        let ts = split.thrust(&jet, &[e, e], mach, alt);
+        assert_eq!(ts[0] + ts[1], t * jet.engines as f64);
+        assert_eq!(e.fuel_flow(&jet.engine, ts[0], mach, alt), e.fuel_flow(&jet.engine, ts[1], mach, alt));
+        let c = crate::sixdof::jets::Controls { engine_on: true, thrust_k: 1.0, ..Default::default() };
+        let (fa, ma, _) = jet.forces(&b, &c, &e, 1.0e6, &Default::default());
+        let (fb, mb, _) = jet.forces_split(&b, &c, &[e, e], &split, 1.0e6, &Default::default());
+        assert_eq!((fa, ma), (fb, mb));
+        assert_eq!(jet.airframe(&e), jet.airframe_split(&[e, e]));
+    }
+
+    #[test]
+    fn one_engine_out_yaws_toward_it_and_halves_the_thrust() {
+        let jet = raam();
+        let mut f = airborne(jet);
+        f.step(1.0 / 60.0);
+        let both = f.thrust_n;
+        // The left's throttle to OFF: its fuel cut, it winds down; the thrust is the right's alone and the nose
+        // swings left.
+        assert!(f.set_switch("throttle_l", 0));
+        assert_eq!(f.switch("throttle_l"), 0);
+        for _ in 0..60 {
+            f.step(1.0 / 60.0);
+        }
+        assert!(!f.engine2_on && f.engine_on);
+        assert!(f.thrust_n < 0.6 * both, "{} of {both}", f.thrust_n);
+        let r = f.body.att.rotate(f.body.omega).z;
+        assert!(r < 0.0, "yaw rate {r}: toward the dead left engine");
+        let v = f.engines();
+        assert!(!v[0].running && v[1].running && v[0].fuel_flow_pph == 0.0 && v[1].fuel_flow_pph > 0.0);
+    }
+
+    #[test]
+    fn eng_contr_off_is_sec_and_the_master_cuts_the_fuel() {
+        let jet = raam();
+        let mut f = airborne(jet);
+        f.controls.throttle = 1.0;
+        for _ in 0..240 {
+            f.step(1.0 / 60.0);
+        }
+        assert!(f.engine.power > 90.0 && f.engine2.power > 90.0);
+        assert!(f.set_switch("eng_contr_r", 0));
+        for _ in 0..240 {
+            f.step(1.0 / 60.0);
+        }
+        assert!(f.engine.power <= 50.0 && f.engines()[1].sec, "SEC: no afterburner");
+        assert!(f.set_switch("eng_master_l", 0));
+        f.step(1.0 / 60.0);
+        assert!(!f.engine2_on && f.engines()[0].phase == "rundown");
+    }
+
+    #[test]
+    fn the_jfs_turns_the_right_then_the_left() {
+        let ini = iaf_formats::ini::Ini::parse(b"[X]\nMaxRollRate=308\n");
+        let st = Start { velocity: Vec3::ZERO, airborne: false, engine_on: false, ..start_at_rest() };
+        let mut f = SixDof::start(Params::from_section(ini.section("X").unwrap()), Envelope::parse(b""), raam(), st);
+        f.set_ground_height(0.0);
+        assert_eq!(f.start_step("main_power"), Ok(()));
+        assert_eq!(f.start_step("starter"), Ok(()));
+        assert!(!f.left_seq.cranking());
+        assert!(f.twin_sys.ext_connected, "a cold jet on the ground power unit");
+        let mut held = 0;
+        for _ in 0..(90 * 30) {
+            if f.switch("throttle_r") == 0 && f.rpm() as f64 >= f.lightoff_rpm() - 0.001 {
+                held += 1; // a second at 18 %, then the right throttle alone to IDLE: the left does not follow
+                if held > 30 {
+                    assert_eq!(f.start_step("engine_r"), Ok(()));
+                }
+            }
+            f.step(1.0 / 30.0);
+        }
+        assert!(f.engine_on && !f.engine2_on, "the right runs");
+        assert_eq!(f.start_step("starter"), Ok(()), "the JFS again: the left");
+        for _ in 0..(5 * 30) {
+            f.step(1.0 / 30.0);
+        }
+        assert!(f.left_seq.cranking() && f.rpm2() > 5.0, "the JFS turns the left: {}", f.rpm2());
+    }
+
+    #[test]
+    fn the_throttles_on_the_jfs_start_the_right_then_the_left() {
+        let ini = iaf_formats::ini::Ini::parse(b"[X]\nMaxRollRate=308\n");
+        let st = Start { velocity: Vec3::ZERO, airborne: false, engine_on: false, ..start_at_rest() };
+        let mut f = SixDof::start(Params::from_section(ini.section("X").unwrap()), Envelope::parse(b""), raam(), st);
+        f.set_ground_height(0.0);
+        assert_eq!(f.start_step("main_power"), Ok(()));
+        assert_eq!(f.start_step("starter"), Ok(()));
+        let (mut lit, mut held) = (false, 0);
+        for _ in 0..(180 * 30) {
+            if !lit && f.rpm() as f64 >= f.lightoff_rpm() - 0.001 {
+                held += 1; // the JFS holds at 18 %: a second there, then the throttles to IDLE
+                if held > 30 {
+                    lit = f.start_step("engine").is_ok();
+                }
+            }
+            f.step(1.0 / 30.0);
+        }
+        assert!(lit && f.engine_on && f.engine2_on, "both run: {} {}", f.engine_on, f.engine2_on);
+    }
+
+    #[test]
+    fn the_start_command_starts_the_right_then_the_left() {
+        let jet = raam();
+        let ini = iaf_formats::ini::Ini::parse(b"[X]\nMaxRollRate=308\n");
+        let st = Start { velocity: Vec3::ZERO, airborne: false, engine_on: false, ..start_at_rest() };
+        let mut f = SixDof::start(Params::from_section(ini.section("X").unwrap()), Envelope::parse(b""), jet, st);
+        f.set_ground_height(0.0);
+        assert!(f.set_switch("gen_l", 0) && f.set_switch("gen_r", 0));
+        assert_eq!(f.start_step("main_power"), Ok(()));
+        assert_eq!(f.twin_sys.gens, [true; 2], "the main power key with both GEN OFF puts both ON");
+        f.start_engine();
+        let mut right_first = None;
+        for i in 0..(180 * 30) {
+            f.step(1.0 / 30.0);
+            if right_first.is_none() && f.engine_on {
+                right_first = Some((i, f.engine2_on));
+            }
+        }
+        assert_eq!(right_first.map(|r| r.1), Some(false), "the right runs before the left starts");
+        assert!(f.engine_on && f.engine2_on);
+        assert_eq!(f.power(), 2);
+        let p = f.twin_sys.power;
+        assert!(p.gen_on == [true, true] && !p.emer_gen && !p.emer_bst_on);
+        assert_eq!(f.twin_sys.hyd.utl, crate::sixdof::twin::UTL_L_PSI);
+        // The JFS starts one engine at a time; a master OFF refuses the crank.
+        assert!(f.start_step("cutoff_l").is_err());
+        assert!(f.set_switch("eng_master_l", 0));
+        f.step(1.0);
+        assert_eq!(f.start_step("starter_l"), Err("eng_master"));
+    }
+
+    fn start_at_rest() -> Start {
+        Start {
+            position: Vec3::ZERO,
+            pitch: 0.0,
+            roll: 0.0,
+            heading: 0.0,
+            velocity: Vec3::ZERO,
+            airborne: false,
+            engine_on: false,
+        }
     }
 
     fn airborne(jet: jets::Jet) -> SixDof {

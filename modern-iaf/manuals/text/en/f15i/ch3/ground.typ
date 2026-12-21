@@ -33,7 +33,7 @@ If the fire goes on, the ground crew's extinguishers are needed.
 
 On a start from the jet's own power, the emergency generator comes on line within 30 seconds of raising the finger lift for the first engine: the RPM starts to show on the engine display. It stays on line for 30 seconds after the first main generator. If it is not on line in 30 seconds: cycle the emergency generator switch through ISOLATE; if it still does not come on line, engine master switches OFF, JFS OFF, and abort the start. If it drops off line early, the RPM and #term("FTIT") go blank: throttles OFF and engine master switches OFF#to[section III, "Emergency generator not on line on start", page 3-3].
 
-#in-sim[#term("Not modelled"): the emergency generator.]
+#in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical).]
 
 === Abnormal engine start <emergency-abnormal-start>
 #state("part")
@@ -43,7 +43,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 - *Auto-acceleration above idle.* The engine runs up past idle by itself: throttle OFF, then the engine's fire warning light pushed and the engine master switch OFF#to[section III, "Auto-acceleration above idle", page 3-3].
 
 #in-sim[
-  - The start's times are the F-16’s, taken as the #jet.short's (inferred): the JFS cranks the engine to 18~% #term("RPM") in about 13.5 seconds; the throttle to idle at 18~% lights it 5 seconds later, and it reaches idle about 15 seconds after that.
+  - The start's times are the F-16’s, taken as the #jet.short's (inferred): the JFS cranks the engine to 18~% #term("RPM") in about 13.5 seconds; the throttle to idle at 18~% lights it 5 seconds later, and it reaches idle about 15 seconds after that. Each engine starts on its own, the right first.
   - #term("Not modelled"): a no-light, a hung start and an auto-acceleration.
 ]
 

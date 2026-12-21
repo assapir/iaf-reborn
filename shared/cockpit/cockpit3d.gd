@@ -1804,6 +1804,7 @@ func _inputs() -> PackedFloat64Array:
 			pnp.y,
 			ab[0] if ab.size() > 0 else 0.0,
 			ab[1] if ab.size() > 1 else 0.0,
+			ab[2] if ab.size() > 2 else (ab[0] if ab.size() > 0 else 0.0),
 			float(s.get("cabin_alt_ft", 0.0)),
 			float(s.get("alt_ft", 0.0)),
 			_hydrazine_min,

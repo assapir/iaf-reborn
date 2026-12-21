@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 73] = [
+pub const INPUTS: [&str; 74] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -35,6 +35,7 @@ pub const INPUTS: [&str; 73] = [
     "pnp_y",
     "hyd_a", // 0..1 of HYD_PSI
     "hyd_b",
+    "hyd_utl",      // the F-15I's UTL (IafFlight hyd_ab[2]; hyd_a on a jet without one)
     "cabin_alt_ft", // the pressure schedule's
     "jet_alt_ft",   // the jet's own (state alt_ft)
     "hydrazine_min",
@@ -549,6 +550,7 @@ impl Cockpit3d {
             "instrumentation/nav/heading-needle-deflection" => Src::LocNeedle,
             "fdm/jsbsim/systems/hydraulics/sysa-psi" => Src::HydPsi(slot("hyd_a")),
             "fdm/jsbsim/systems/hydraulics/sysb-psi" => Src::HydPsi(slot("hyd_b")),
+            "f15i/hydraulics/utl-psi" => Src::HydPsi(slot("hyd_utl")),
             "f16/cockpit/pressure-ft" => Src::CabinAlt,
             "f16/cockpit/hydrazine-minutes" => s("hydrazine_min"),
             "f16/cockpit/oxygen-liters-output" => s("lox_l"),
@@ -939,6 +941,8 @@ mod tests {
         assert_eq!(c.prop("consumables/fuel/total-fuel-lbs-1", &v, &none), 4.5);
         assert_eq!(c.prop("f16/avionics/vvi-indicated-speed-fps", &v, &none), 10.0);
         assert_eq!(c.prop("fdm/jsbsim/systems/hydraulics/sysa-psi", &v, &none), 3000.0);
+        v[slot("hyd_utl")] = 0.5;
+        assert_eq!(c.prop("f15i/hydraulics/utl-psi", &v, &none), 1500.0);
         assert!(c.prop("sw/a", &v, &none).is_nan());
         assert_eq!(c.prop("sw/a", &v, &|n| if n == "sw/a" { 1.0 } else { f64::NAN }), 1.0);
         assert_eq!(c.prop("no/such/prop", &v, &none), 0.0);

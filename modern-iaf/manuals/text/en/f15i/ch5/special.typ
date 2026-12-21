@@ -24,6 +24,6 @@ The wing is large for the jet's weight, so low and fast the jet feels gusts. In 
 
 #in-sim[
   - *Negative g.* A slow full push at full throttle reaches −2.3 to −2.46 g, past the #jet.short's −2.0 g limit: the over-g is counted, and from −2.3 g the structure is damaged. Push with care.
-  - *One engine.* With one engine damaged #sym.arrow.r *the jet keeps half its thrust*, along its centre line: it does not yaw. Both damaged #sym.arrow.r *no thrust.*
-  - #term("Not modelled"): the yaw of asymmetric thrust and the ATDPS, the engines' secondary control mode.
+  - *One engine.* With one engine damaged or shut down #sym.arrow.r *the jet keeps the other's thrust and yaws toward the dead engine:* hold it with the rudder. Both damaged #sym.arrow.r *no thrust.*
+  - *ATDPS.* One engine's thrust lost with the other in afterburner at high speed puts both engines in the secondary mode: no afterburner until the speed falls.
 ]

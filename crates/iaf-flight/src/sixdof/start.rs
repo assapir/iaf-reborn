@@ -173,6 +173,8 @@ pub struct StartSpec {
     pub ins_align_s: f64,
     /// Of `SYSTEMS`, those with no switch in the player's cockpit: on once the displays have power (the F-15I's).
     pub powered: &'static [&'static str],
+    /// In the air the airflow windmills the core at this × KCAS, % (`WINDMILL_RPM_PER_KT` but on the Ra'am).
+    pub windmill_per_kt: f64,
 }
 
 /// The F-16's (the Sufa, the Barak): the JFS cranks the engine to 20 % in 15 s, the
@@ -193,6 +195,7 @@ pub const JFS: StartSpec = StartSpec {
     fadec: false,
     ins_align_s: 90.0,
     powered: &[],
+    windmill_per_kt: WINDMILL_RPM_PER_KT,
 };
 
 /// The F-15I's (TO 1F-15E-1 section II, "Starting engines"): the F-16's JFS sequence with the throttle to IDLE at 18 %
@@ -200,8 +203,17 @@ pub const JFS: StartSpec = StartSpec {
 /// avionics master switch: the HUD's BRT knob (`mmc`), the displays' power rockers (`mfd`), RADAR and RDR ALT are the
 /// front cockpit's; the up-front controls and the armament system come with the power (the GND PWR panel's CC and
 /// PACS at AUTO), and the targeting pod is the rear cockpit's TGT FLIR, the WSO's (TO pp. 2-5, 2-8, 2-12A, 2-12B).
-pub const RAAM_JFS: StartSpec =
-    StartSpec { lightoff_rpm: 18.0, generator_rpm: 57.0, powered: &["st_sta", "ufc", "r_hdpt"], ..JFS };
+///
+/// In the air the F-15E's windmill: "An airspeed of 350 knots will normally maintain 12% rpm or greater" (TO section
+/// III, "Double engine stall/stagnation/failure"): 12 % at 350 KCAS (taken as the line through zero, inferred); the
+/// throttle relights it from 12 % ("Restarts may be made with rpm as low as 12%", `AIRSTART_RPM`).
+pub const RAAM_JFS: StartSpec = StartSpec {
+    lightoff_rpm: 18.0,
+    generator_rpm: 57.0,
+    powered: &["st_sta", "ufc", "r_hdpt"],
+    windmill_per_kt: 12.0 / 350.0,
+    ..JFS
+};
 
 /// The F-35I's: battery, the IPP (10 s to run, inferred), the engine start button; the displays on the IPP's power;
 /// the aircraft declares itself ready 90 s after the start (AIR International, 2012). The engine's own steps are the
@@ -299,6 +311,10 @@ pub struct Start {
     /// Both generators failed (set by the flight each frame from its failures, `failures.rs`): the generators off
     /// line at any RPM, so the displays drop unless the emergency power holds them.
     pub gens_failed: bool,
+    /// Another source powers the buses (set by the flight each frame): a twin's other generator on line, or external
+    /// power with the displays' ground power switch ON (`twin.rs`). The displays keep their power with this engine
+    /// stopped or its generator off.
+    pub other_power: bool,
 }
 
 impl Start {
@@ -400,7 +416,7 @@ impl Start {
     pub fn step(&mut self, s: &StartSpec, dt: f64) -> bool {
         // On main power the clock runs for the INS alignment (a jet with one), the engine stopped or not.
         let aligning = self.main_on() && s.ins_align_s > 0.0;
-        if dt.is_nan() || dt <= 0.0 || (self.phase == Phase::Off && !aligning) {
+        if dt.is_nan() || dt <= 0.0 || (self.phase == Phase::Off && !aligning && !self.other_power) {
             return false;
         }
         let was = self.phase;
@@ -423,11 +439,11 @@ impl Start {
             }
             Phase::Rundown => {
                 // Toward the windmill's RPM in the air (`WINDMILL_RPM_PER_KT`), to a stop on the ground.
-                let wind = self.windmill_rpm();
+                let wind = self.windmill_rpm(s);
                 self.rpm = wind + (self.rpm - wind) * (-dt / RUNDOWN_TAU).exp();
                 // The generators off line: the displays and the avionics down (the INS stays on main power), unless
                 // the emergency power holds them in the air.
-                if self.rpm < s.generator_rpm && !self.emergency(s) {
+                if self.rpm < s.generator_rpm && !self.emergency(s) && !self.other_power {
                     self.displays_at = None;
                 }
                 if self.rpm < STOP_RPM {
@@ -456,8 +472,7 @@ impl Start {
             self.starter_on = Jfs::Off;
         }
         let main = self.main == MainPwr::Main; // MAIN PWR at MAIN PWR: the generators on the buses
-        let powered = main
-            && !self.gens_failed
+        let own = !self.gens_failed
             && self.phase != Phase::Rundown
             && self.phase != Phase::Off
             // The F-35I's displays on the IPP once it is up to speed, also while it holds for the engine start by keys.
@@ -466,10 +481,11 @@ impl Start {
             } else {
                 self.rpm >= s.generator_rpm
             };
+        let powered = main && (own || self.other_power);
         // The emergency power coming on after the generators dropped (the EPU starts once they are off line) brings
         // the displays back after their warm-up.
         let emergency = main && self.emergency(s);
-        if self.gens_failed && !emergency {
+        if self.gens_failed && !emergency && !self.other_power {
             self.displays_at = None;
         }
         if self.displays_at.is_none() && (powered || emergency || (main && self.phase == Phase::Running)) {
@@ -491,9 +507,24 @@ impl Start {
         was != Phase::Running && self.phase == Phase::Running
     }
 
-    /// The RPM the airflow windmills the core at: in the air `WINDMILL_RPM_PER_KT` × KCAS, on the ground none.
-    fn windmill_rpm(&self) -> f64 {
-        self.air.map_or(0.0, |(kcas, _)| WINDMILL_RPM_PER_KT * kcas.max(0.0))
+    /// The RPM the airflow windmills the core at: in the air `StartSpec::windmill_per_kt` × KCAS, on the ground none.
+    fn windmill_rpm(&self, s: &StartSpec) -> f64 {
+        self.air.map_or(0.0, |(kcas, _)| s.windmill_per_kt * kcas.max(0.0))
+    }
+
+    /// A twin's second engine's sequence takes `first`'s jet-wide state: main power, flown by keys, in the air.
+    pub fn follow(&mut self, first: &Start) {
+        (self.main, self.manual, self.air) = (first.main, first.manual, first.air);
+    }
+
+    /// The JFS is coupled to this engine: its starter spooling or cranking.
+    pub fn cranking(&self) -> bool {
+        matches!(self.phase, Phase::Starter | Phase::Crank)
+    }
+
+    /// Its fuel on (the throttle off OFF).
+    pub fn fuel_on(&self) -> bool {
+        self.fuel_on
     }
 
     /// The emergency power runs in the air: the EPU ([`Start::epu`]), or the starter ([`StartSpec::starter_emergency`]).

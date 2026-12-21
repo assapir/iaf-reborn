@@ -9,8 +9,8 @@ extends "res://../tests/godot/base.gd"
 
 const MISSIONS := "converted/modern-iaf/missions"
 ## airframe id -> [its start-up mission (the Ra'am's: its engine-start lesson's), [node, its command on a click (empty:
-## a switch that only moves)]...]; an F-16 power switch (AVIONIC POWER, SNSR PWR) its own (219, p1 1: on from the cold
-## jet's OFF, p2 its index), a guarded switch on its second click.
+## a switch that only moves; a list of commands: all of them in order)]...]; an F-16 power switch (AVIONIC POWER, SNSR
+## PWR) its own (219, p1 1: on from the cold jet's OFF, p2 its index), a guarded switch on its second click.
 const JETS := {
 	"f16i": ["ramon_startup", F16],
 	"f16": ["ramat_david_startup", F16],
@@ -30,10 +30,13 @@ const JETS := {
 	[
 		"f15i_ground_engine",
 		[
-			["GEN_L", [210, 1, 0]],  # OFF to ON: either generator is the main power (sim_flight.gd)
-			["GEN_R", [210, 1, 0]],
-			["ENG_MASTER_L", []],  # guarded: the guard up, then the switch ON (moves only: the fuel is the start's)
-			["ENG_MASTER_R", []],
+			# OFF to ON: its generator (command 320, both GEN switches as the store has them), and either generator is
+			# the main power (sim_flight.gd)
+			["GEN_L", [[320, 6, 1], [320, 7, 0], [210, 1, 0]]],
+			["GEN_R", [[320, 7, 1], [320, 6, 1], [210, 1, 0]]],  # GEN_L already ON from its click
+			# guarded: the guard up, then the switch: ON (the cold jet's, the TO's interior check) to OFF, its fuel cut
+			["ENG_MASTER_L", [320, 2, 0]],
+			["ENG_MASTER_R", [320, 3, 0]],
 			["JFS", [211, 1, 0]],
 			["JFS_HANDLE", [211, 1, 0]],
 			["RADAR", [219, 1, 4]],  # a knob, OFF to ON (the drawing's)
@@ -140,7 +143,8 @@ func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 		vp.push_input(_click(at, true))
 		vp.push_input(_click(at, false))
 	var got: Array = rec.sent.slice(n)
-	check(got == ([cmd] if not cmd.is_empty() else []), "%s: a click on %s sends %s (%s)" % [id, node, cmd, got])
+	var want: Array = cmd if cmd.is_empty() or cmd[0] is Array else [cmd]
+	check(got == want, "%s: a click on %s sends %s (%s)" % [id, node, want, got])
 	if r.get("toggle", false):
 		check(c3d.switches.get(r.prop) != was, "%s: %s moved (%s -> %s)" % [id, node, was, c3d.switches.get(r.prop)])
 	hover.position = Vector2.ZERO

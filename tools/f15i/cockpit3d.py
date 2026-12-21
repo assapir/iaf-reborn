@@ -361,7 +361,7 @@ def main_panel(mats):
           {"prop": "f16/fuel/hand-aft-lag", "centre": [0, 0, 0], "axis": face_axis(fq, (0, 0, -1)), "factor": k,
            "offset": 0.0}])
     # (their centres FO-3's drawn dials, where P1 shows them: the UTL in its dark inset, PC1 and PC2 under it)
-    for name, (x, y), r, prop in (("HYD_UTL", (979, 785), 16, "fdm/jsbsim/systems/hydraulics/sysa-psi"),
+    for name, (x, y), r, prop in (("HYD_UTL", (979, 785), 16, "f15i/hydraulics/utl-psi"),
                                   ("HYD_PC1", (959, 837), 14, "fdm/jsbsim/systems/hydraulics/sysa-psi"),
                                   ("HYD_PC2", (1001, 837), 14, "fdm/jsbsim/systems/hydraulics/sysb-psi")):
         needle(name, fo3(x, y, 0.004, "M0"), r * px, mats, prop, case=False,

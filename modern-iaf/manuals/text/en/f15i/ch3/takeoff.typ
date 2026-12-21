@@ -32,10 +32,10 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 + Climb to a safe height and find the fault#to[section III, "Engine failure on takeoff", page 3-9].
 
 #in-sim[
-  - An engine lost to damage #sym.arrow.r *the thrust is halved, and so is the fuel flow.* The jet does not yaw toward the dead engine.
+  - An engine lost to damage #sym.arrow.r *that engine's thrust and fuel flow are gone, and the jet yaws toward it.* The rudder holds it.
   - Both engines lost #sym.arrow.r *no thrust:* an abort or an ejection.
   - On one engine in afterburner, flaps down, the jet still climbs well: at 200 KCAS about 8,500 ft a minute at 50,000 lb and 5,200 ft a minute at 68,000 lb with the gear down, 500 to 800 ft a minute more with it up (the flight model's figures, near sea level).
-  - #term("Not modelled"): the thrust's asymmetry, the take-off charts' speeds.
+  - #term("Not modelled"): the take-off charts' speeds.
 ]
 
 === Asymmetric thrust departure prevention system <emergency-atdps-takeoff>
@@ -43,7 +43,7 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 
 The #term("ATDPS") guards against the yaw of a large thrust loss on one engine at high dynamic pressure: it puts both engines in their secondary mode until the jet leaves that region#to[section I, "Asymmetric thrust departure prevention system (ATDPS)"] (@engine). When its ATDP caution is on, the loss of an afterburner or a change to the secondary mode on one engine can take thrust off both engines: follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Asymmetric thrust departure prevention system (ATDPS) failure", page 3-8].
 
-#in-sim[#term("Not modelled"): the ATDPS.]
+#in-sim[The ATDPS puts both engines in the secondary mode when one engine's thrust is lost with the other in afterburner at high speed, and gives primary back as the speed falls (its region inferred: the flight manual gives no figure). #term("Not modelled"): the ATDP caution and its test.]
 
 === Afterburner failure <emergency-ab-takeoff>
 #state("part")
@@ -51,9 +51,9 @@ The #term("ATDPS") guards against the yaw of a large thrust loss on one engine a
 When an afterburner does not light, or blows out, the engine's control relights it by itself up to three times in about 12 seconds while the throttle stays above MIL. If it still does not light, bring the throttle to MIL or below before the next try. With the ENG CONTR caution on, the afterburner may not light or may light only its first and second segment; in the secondary mode it does not light, and about 80 to 85~% of the military thrust is left. Cycling the engine control switch ON, OFF, ON at MIL or below may bring the engine back to normal; if the caution comes on again with the afterburner, follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Afterburner failure", pages 3-8 and 3-9].
 
 #in-sim[
-  - Damage to one afterburner #sym.arrow.r *that engine's flame stays out.* Its thrust stays the same while the other afterburner works.
+  - Damage to one afterburner #sym.arrow.r *that engine stays at military power while the other's afterburner works:* the jet yaws a little toward it, and at high speed the ATDPS puts both in the secondary mode.
   - Damage to both #sym.arrow.r *the throttles stop at military power.*
-  - #term("Not modelled"): the relight, the secondary mode.
+  - #term("Not modelled"): the afterburner's relight.
 ]
 
 === Engine fire on take-off <emergency-fire-takeoff>
