@@ -1295,6 +1295,15 @@ func unmet_need() -> String:
 	return left[0] if not left.is_empty() else ""
 
 
+## The SMS's word for an unmet need `n` in RDY's place (ours, weapons.md §7.1; the dash-34 legends are not public):
+## NO LASER for a missing laser, the blocking store's own name for a need `!x` (TANK: a tank aboard holds the
+## AIM-7M; inferred), "" none.
+static func need_legend(n: String) -> String:
+	if n == "":
+		return ""
+	return n.substr(1).to_upper() if n.begins_with("!") else "NO " + n.to_upper()
+
+
 ## Space (event 0x40): HUD mode 1..8; the gear handle down only with Safety off and the gun; not
 ## with weapon systems damage (flag 20).
 func fire_selected() -> void:
@@ -1435,11 +1444,11 @@ func emergency_jettison() -> void:
 		return
 	match jett_select:
 		JETT_EXT:
-			_jettison_stations(Stores.PYLONS.filter(func(i): return not _internal(i)))
+			_jettison_stations(Stores.PYLONS.filter(func(i): return not _internal(i)), true)
 		JETT_SEL:
 			selective_jettison()
 		_:
-			_jettison_stations(Stores.PYLONS)
+			_jettison_stations(Stores.PYLONS, true)
 
 
 ## The flight model has the jet on the ground (weight on wheels).
@@ -1465,8 +1474,8 @@ func selective_jettison() -> void:
 ## Stations `list` (pylons, Stores.PYLONS) jettisoned the Real way: each store but the A-A missiles and the pods falls
 ## unarmed (no burst) and unguided, a tank's fuel goes (as FUN_00458760), the station's rack goes too. Bay stations
 ## wait for their doors (_bay_wait; update() goes on with them once open).
-func _jettison_stations(list: Array) -> void:
-	list = list.filter(_jettisonable)
+func _jettison_stations(list: Array, emergency := false) -> void:
+	list = list.filter(func(i): return _jettisonable(i, emergency))
 	var bays := list.filter(func(i): return _internal(i))
 	if not bays.is_empty() and _bay_wait(bays[0]):
 		_bay_jett = bays
@@ -1493,13 +1502,15 @@ func _jettison_stations(list: Array) -> void:
 	_update_store_nodes()
 
 
-## Station i holds what a Real jettison drops: a store but an A-A missile, or a rack.
-func _jettisonable(i: int) -> bool:
+## Station i holds what a Real jettison drops: a store but an A-A missile (in an `emergency` jettison, save one whose
+## record's `jettison` says the button ejects it: the F-15's AIM-7, TO 1F-15E-1 "all AIM-7 missiles"), or a rack.
+func _jettisonable(i: int, emergency := false) -> bool:
 	# The pods stay too (the F-16's targeting, navigation and ECM pods hang on stations the jettison does not release;
 	# inferred), so the laser and the ECM keep their pod: the 1998 game's by name, Modern IAF's by their record.
 	var n: String = stores.name_of(i)
-	var pod: bool = "FLIR" in n or "ECM" in n or bool(stores.station(i).get("w", {}).get("pod", false))
-	if stores.type_of(i) in AA_TYPES or pod:
+	var w: Dictionary = stores.station(i).get("w", {})
+	var pod: bool = "FLIR" in n or "ECM" in n or bool(w.get("pod", false))
+	if (stores.type_of(i) in AA_TYPES and not (emergency and bool(w.get("jettison", false)))) or pod:
 		return false
 	return stores.displayed(i) > 0 or float(stores.station(i).get("rack_kg", 0.0)) > 0.0
 
@@ -1747,6 +1758,9 @@ const LOAL_CUE_M := 10000.0
 ## W+0x274: the semi-active (610) missiles launched at a target and still flying; the radar losing its track
 ## (FUN_00458130) turns their guidance off.
 var semi_active: Array = []
+## Ours, the F-15I's FLOOD (TO 1F-15E-1 HUD window 19, "Flood Launch"): the AIM-7s launched on the flood beam's
+## nearest aircraft; each guides while the beam still holds that aircraft (_flood_illumination).
+var flood_guided: Array = []
 var _missile_id := 0
 
 
@@ -1782,8 +1796,11 @@ func _release_missile() -> void:
 	_log_shot(w, o, target)
 	var mis := launch_homing(w, body_to_world(at), o, String(target.get("key", "")), q, _me(), cue)
 	if int(w.type) == 610 and not target.is_empty():
-		radar.lock_stt()
-		semi_active.append(mis)
+		if radar.locked().is_empty() and String(target.get("key", "")) == _flood_key():
+			flood_guided.append(mis)  # a flood launch: no lock, the beam illuminates
+		else:
+			radar.lock_stt()
+			semi_active.append(mis)
 	if not mis.has_meta("sim"):
 		_place_sound(
 			host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", WEAPON_OST.get(int(w.type), "OST_RADARMISSILE")), mis.p0
@@ -1901,6 +1918,10 @@ func _launch_target(o: Dictionary) -> Array:
 			):
 				target = s.target
 				sight_q = float(s.q)
+	# Ours, the F-15I's FLOOD: an AIM-7 without a lock goes for the flood beam's nearest aircraft (TO 1F-15E-1 HUD
+	# window 19, "Flood Launch"; inferred: the -34's procedure is not public).
+	if target.is_empty() and hud_mode == 2 and stores.current_type() == 610 and _flood_key() != "":
+		target = _unit_of(_flood_key())
 	if target.is_empty():
 		return [target, 1.0]
 	var ecm = float(randi() & 0x7fff) / 32767.0 if hud_mode == 2 and bool(target.get("ecm", false)) else null
@@ -2185,6 +2206,7 @@ func _loal(mis: RefCounted, units: Dictionary) -> void:
 func _missile_detonate(mis: RefCounted) -> void:
 	missiles.erase(mis)
 	semi_active.erase(mis)
+	flood_guided.erase(mis)
 	if mis.has_meta("sim"):
 		var agg = host.get_node_or_null("Aggressor")
 		if agg != null:
@@ -2238,6 +2260,23 @@ func _illumination_lost() -> void:
 	for mis in semi_active:
 		mis.guidance_off = true
 	semi_active.clear()
+
+
+## The F-15I's FLOOD beam's nearest aircraft (radar.rs Apg70 flood_key), "" none (FLOOD off, nothing in the beam).
+func _flood_key() -> String:
+	return String(radar.real.get("apg70", {}).get("flood_key", "")) if not radar.real.is_empty() else ""
+
+
+## Every frame: an AIM-7 launched in FLOOD loses its guidance once the beam no longer holds its target (FLOOD off, the
+## target out of the beam or past a nearer aircraft; inferred, as the STT launch's FUN_00458130).
+func _flood_illumination() -> void:
+	if flood_guided.is_empty():
+		return
+	var key := _flood_key()
+	for mis in flood_guided.duplicate():
+		if String(mis.target_key) != key:
+			mis.guidance_off = true
+			flood_guided.erase(mis)
 
 
 ## FUN_0053bcd0: the selected station has rounds left (not the weapon's total over every station).
@@ -3625,6 +3664,7 @@ func _update(t: float) -> void:
 		_ripple_tick()
 	_update_bombs()
 	_update_missiles()
+	_flood_illumination()
 	_update_guided()
 	_update_decoys()
 	# Radar damage (15; generator failures 19 / 21 set it too): FUN_004adb20 switches it off for good. Ours, Modern
@@ -3881,6 +3921,7 @@ func _publish() -> void:
 		"stores_power": _up("st_sta"),
 		# Ours (Modern IAF's data rule): the selected store's unmet need ("laser": the SMS's NO LASER), "" none.
 		"need": unmet_need(),
+		"need_legend": need_legend(unmet_need()),
 		"srm": srm,
 		"mrm": mrm,
 		"gun": stores.displayed(9),

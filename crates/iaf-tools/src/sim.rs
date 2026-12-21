@@ -511,6 +511,10 @@ pub fn compile_db(db: &Db) -> Result<(Value, Map<String, Value>, String)> {
         if w.v["kind"] == "pod" {
             rec["pod"] = json!(true);
         }
+        // Ours, unhexed: an air-to-air missile the emergency jettison ejects (the F-15's AIM-7, player_weapons.gd).
+        if w.v["jettison"] == true {
+            rec["jettison"] = json!(true);
+        }
         weapons.push(rec);
     }
     for u in &db.units {
@@ -2284,16 +2288,17 @@ mod tests {
         assert!(e.to_string().contains("status"), "{e}");
     }
 
-    /// The enemy fighters' approved missiles (the R-73, the R-27R) fly the physical missile (docs/real-weapons.md §2.1)
-    /// from their records' motion: their published Mach from Mach 0.9 12,000 m up, and their published range on the
-    /// straight shot head on, both jets at Mach 0.9 12,000 m up (the AIM-120's rule).
+    /// The enemy fighters' approved missiles (the R-73, the R-27R) and the F-15I's AIM-7M, whose figures are fitted the
+    /// same way, fly the physical missile (docs/real-weapons.md §2.1) from their records' motion: their published Mach
+    /// from Mach 0.9 12,000 m up, and their published range on the straight shot head on, both jets at Mach 0.9
+    /// 12,000 m up (the AIM-120's rule).
     #[test]
     fn threat_missiles_fly_their_published_figures() {
         use iaf_avionics::missile::{Chase, ChaseMotion, Kinematics, Launcher, Physics};
         use iaf_avionics::{Vec3, missile};
         let db = Db::read(&data()).unwrap();
         let sound = f64::from(iaf_flight::atmosphere::air(12_000.0).sound);
-        for (id, mach) in [("r-73", 2.5), ("r-27r", 4.5)] {
+        for (id, mach) in [("r-73", 2.5), ("r-27r", 4.5), ("aim-7m", 4.0)] {
             let w = db.weapon(id).unwrap();
             let m = &w.v["motion"];
             let f = |k: &str| m[k].as_f64().unwrap_or_else(|| panic!("{id}: motion.{k}"));

@@ -566,6 +566,7 @@ impl IafRadar {
                         "gmtr" => GMTR[a.gmtr].0,
                         "flood" => a.flood && search,
                         "flood_m" => a.flood_m.unwrap_or(-1.0),
+                        "flood_key" => &GString::from(a.flood_key.as_deref().unwrap_or("")),
                         "vi" => a.vi,
                         "sniff" => r.sniffing(),
                     }

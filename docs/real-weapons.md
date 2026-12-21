@@ -577,6 +577,7 @@ The player's and the AI's missiles fly the same code.
 | AIM-120 | 161.5 | 17,188 N for 7.75 s (51.3 kg at 265 s) | 51.3 kg | 0.178 m | 35 (weak: a forum's table; 28–40 quoted) | 120 s (inferred) | [^iasg], [^wt120] |
 | R-73 (the MiG-29A's) | 105 | 8,840 N for 5.0 s (fitted) | 33 kg (inferred: the AIM-9M's share) | 0.165 m | 40 (open; the AIM-9M's) | 39.4 s (fitted) | [^w-r73] |
 | R-27R (the MiG-29A's) | 253 | 39,242 N for 6.0 s (fitted) | 81 kg (inferred: the same share) | 0.23 m | 35 (open; the AIM-120's) | 73.1 s (fitted) | [^w-r27] |
+| AIM-7M (the F-15I's) | 230 | 30,538 N for 6.0 s (fitted; the Mk 58's figures are not published) | 73.6 kg (inferred: the AIM-9M's share) | 0.203 m | 35 (open; the AIM-120's) | 72.2 s (fitted) | [^16] |
 | 48N6E2 (the S-300's) | 1,900 | 73,496 N for 60 s (fitted) | 1,140 kg (inferred: 60 %) | 0.519 m (second-hand) | 25 (open) | 200.8 s (fitted) | [^w-s300] |
 | 9M331 (the Tor's) | 167 | 42,153 N for 3.0 s (fitted) | 58 kg (inferred: 35 %) | 0.235 m | 30 | 32.1 s (fitted) | [^w-tor] |
 
@@ -594,7 +595,7 @@ The player's and the AI's missiles fly the same code.
   - an air-to-air missile's thrust reaches its published Mach from Mach 0.9 12,000 m up (the Python 5's rule: the
     R-73 Mach 2.5, the R-27R Mach 4.5, the low end of its "citation needed" 4.5–5.8), and its flight time makes its
     published range on the straight shot head on, both jets at Mach 0.9 12,000 m up (the AIM-120's rule: 30 km,
-    73 km);
+    73 km); the F-15I's AIM-7M (2026-12-21) is fitted the same way to Mach 4 and 70 km;
   - a SAM's thrust reaches its published speed from rest, and its flight time makes its published range as the zone
     from rest at a still target: the 48N6E2 1,900 m/s and 200 km 10,000 m up, the 9M331 850 m/s and 12 km 3,000 m up
     (the middle of its 6 km ceiling). The model flies no ballistic arc, so the 48N6E2's one steady burn of 60 s

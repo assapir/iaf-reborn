@@ -827,7 +827,9 @@ pub fn mission_arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout, missi
 /// The loadout's unmet needs (modern-iaf/docs/weapons.md §7.1, `iaf_avionics::stores::unmet`): for each store on the jet
 /// whose record `needs` what no store on the jet `gives` (nor the jet's built-in pod, its aircraft definition's `flir`,
 /// which gives the laser), {weapon, need, store, station}: the store the record's inventory holds that gives it and the
-/// first station that takes that store (null when none), for the line that says what to add.
+/// first station that takes that store (null when none), for the line that says what to add; for a need `!x` (unmet
+/// while a store on the jet gives x) the store on the jet that gives it and its station, for the line that says what to
+/// take off.
 fn needs(unit: &Value, record: &dyn Fn(&str) -> Option<Value>, lo: &loadout::Loadout) -> Vec<Value> {
     let list = |v: &Value| -> Vec<String> {
         v.as_array().into_iter().flatten().filter_map(|s| s.as_str().map(String::from)).collect()
@@ -845,6 +847,13 @@ fn needs(unit: &Value, record: &dyn Fn(&str) -> Option<Value>, lo: &loadout::Loa
         let wanted: Vec<&str> = wanted.iter().map(String::as_str).collect();
         for n in iaf_avionics::stores::unmet(&wanted, &gives) {
             if out.iter().any(|o| o["weapon"] == id.as_str() && o["need"] == n) {
+                continue;
+            }
+            // `!x`: the store on the jet that gives x and its station, the one to take off.
+            if let Some(x) = n.strip_prefix('!') {
+                let on =
+                    lo.iter().find(|(_, (s, _))| record(s).is_some_and(|g| list(&g["gives"]).iter().any(|y| y == x)));
+                out.push(json!({"weapon": id, "need": n, "store": on.map(|o| &o.1.0), "station": on.map(|o| o.0)}));
                 continue;
             }
             let store = unit["inventory"]

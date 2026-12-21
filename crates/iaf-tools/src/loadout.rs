@@ -556,6 +556,26 @@ mod tests {
         assert_eq!(parse(&u, real).len(), real.as_object().unwrap().len());
     }
 
+    #[test]
+    fn raam_aim7_on_the_cfts_and_never_with_a_tank() {
+        // TO 1F-15E-1 fig. 5-9 sheets 7 and 8: the AIM-7F / M on the CFTs' LAU-106s only; note 6, no employment with a
+        // fuel tank on the centreline or the wings: the load is refused where it is made, the tank named to take off.
+        let u = unit("f15i");
+        let mut lo = default(&u);
+        for st in [3, 4] {
+            assert!(put(&u, &mut lo, st, "aim-7m", true), "{st}");
+        }
+        assert!(!put(&u, &mut lo, 1, "aim-7m", true) && !put(&u, &mut lo, 2, "aim-7m", true));
+        assert!(!put(&u, &mut lo, 5, "aim-7m", false));
+        assert_eq!((at(&lo, 6), at(&lo, 7)), (("aim-7m", 1), ("aim-7m", 1)));
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!((&a["unmet"], &a["blocked"]), (&json!([]), &json!(false)));
+        assert!(put(&u, &mut lo, 5, "tank-610", false));
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!(a["blocked"], true, "an AIM-7 with a tank aboard: Fly off");
+        assert_eq!(a["unmet"][0], json!({"weapon": "aim-7m", "need": "!tank", "store": "tank-610", "station": 5}));
+    }
+
     /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
     /// (the one-load rule: a mission's default is refused where it is made).
     #[test]

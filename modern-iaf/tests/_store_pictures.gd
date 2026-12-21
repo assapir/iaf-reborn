@@ -13,6 +13,7 @@ const STORES := {
 	"tank-600": "f16ftk600.glb",
 	"tank-300": "f16ftk300.glb",
 	"aim-120": "aim120.glb",
+	"aim-7m": "aim7.glb",
 	"mk-84": "mk84.glb",
 	"gbu-31": "gbu31.glb",
 	"gbu-31v3": "gbu31v3.glb",

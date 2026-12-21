@@ -3,6 +3,7 @@
   "number": 22,
   "name": "2002LB",
   "kind": "tank",
+  "gives": ["tank"],
   "generation": 5,
   "model": "weapons/sufa/f16ftk300_m.gltf",
   "kg": 908,
@@ -23,6 +24,7 @@
     "diameter_m": "fg-300g, inferred"
   },
   "notes": {
+    "gives": "a fuel tank aboard, which the AIM-7 may not be employed with (its \"needs\" !tank; modern-iaf/docs/weapons.md §7.1)",
     "empty_kg": "the empty tank, 360 lb (f16net-300); the centreline pylon it hangs on is the jet's (the model's own, always fitted). FlightGear's F-16 gives the tank with its pylon 462 lb (fg-f16-pylons)",
     "number": "ours",
     "name": "the fuel it holds in pounds, as the 370's and the 600's: a name with LB is a tank (stores.rs is_tank)",

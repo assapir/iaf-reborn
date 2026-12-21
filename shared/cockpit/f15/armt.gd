@@ -65,8 +65,8 @@ func _side(d, wp: Dictionary, pb: int, i: int, sel: int) -> void:
 func _status(wp: Dictionary) -> String:
 	if not wp.get("ready", true):
 		return "MAL"
-	if String(wp.get("need", "")) != "":
-		return "NO " + String(wp.need).to_upper()
+	if String(wp.get("need_legend", "")) != "":
+		return String(wp.need_legend)
 	if not wp.get("armed", true) or not wp.get("stores_power", true):
 		return ""
 	return "RDY" if int(wp.get("total", 0)) > 0 else ""

@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's AIM-7M Sparrow (2026-12-21, the user, 21 Dec: "if IAF has aim7 then we need to add it";
+  [weapons.md](weapons.md) §10, [research/f15i.md](research/f15i.md) §5.1):** IAF photos of April 2024 show F-15Is
+  with AIM-7s. The record `aim-7m` hangs on the CFTs' four LAU-106 stations, as the F-15E's flight manual puts it. It
+  guides only while the radar illuminates its target: STT, or FLOOD's nearest aircraft for a launch with no lock. A
+  fuel tank aboard refuses the load where it is made, and the flight holds the release until the tanks are gone. The
+  emergency jettison ejects the AIM-7s. Not started: the HUD's window 19 MRM time to go (a new symbol, waiting on its
+  own approval); the IAF's own variant is open (the M is held).
 - **The F-15I Ra'am's WSO voice (2026-12-20, the user, 20 Dec: "think how we can add F15I into the current campagin";
   [research/f15i.md](research/f15i.md) §10 phase 4h):** the back seat's calls on the intercom, a new voice in the cast
   ([sound.md](sound.md) §3, §3.2): the radar's first contact, a lock and a missile with its break from the threat
@@ -36,8 +43,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   "A200: awosome"). Every legend of the A/A figure works (the user, 20 Dec: "why not fix knonw issues in A200?"): the
   PRFs and RGH, VS, BCN (the tanker's beacon), the frame store, GMTR, VI (the HUD's target Mach), SNIFF and FLOOD (the
   HUD's window 14; FLOOD ranges for the gun), RCD (the video recorder, in the flight recorder), E-1 to E-3 against the
-  jammers and the radar channel against the flight's own radars (`radar.rs` `Apg70`). Not started: FLOOD's AIM-7 part
-  (no AIM-7 record); ENTER is not drawn (no source says what it does).
+  jammers and the radar channel against the flight's own radars (`radar.rs` `Apg70`); FLOOD's AIM-7 launch (since
+  2026-12-21). ENTER is not drawn (no source says what it does).
 - **The F-15I Ra'am's release sequence, 610 US gal tank and ARMT format (2026-12-20, the user, 20 Dec: "think how we
   can add F15I into the current campagin"; [../../docs/f15i.md](../../docs/f15i.md) §11):** the definition's
   `weapons.release_order` (the TO's sequence: the CFTs before the wings) for Bomb release Real, the F-15's 610 US gal
@@ -65,7 +72,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   tandem, the centreline), the Python 5, AIM-120, GBU-31, GBU-31(V)3, GBU-39 on BRU-61/A, SPICE 1000 and our 610 US gal
   tank; the default air-to-air load and the real load "Strike, six penetrators"; the TO's 81,000 lb maximum and its
   7,000 ft-lb asymmetry as the balance warning; the Loadout screen draws the Ra'am from below. Not started: the
-  AIM-9L and AIM-7.
+  AIM-9L.
 - **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup";
   [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
   Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and

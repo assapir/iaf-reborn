@@ -92,12 +92,14 @@
     "3": [
       "gbu-31",
       "gbu-31v3",
-      "aim-120"
+      "aim-120",
+      "aim-7m"
     ],
     "4": [
       "gbu-31",
       "gbu-31v3",
       "aim-120",
+      "aim-7m",
       {
         "id": "gbu-39",
         "count": 4,
@@ -123,6 +125,7 @@
       "gbu-31",
       "gbu-31v3",
       "aim-120",
+      "aim-7m",
       {
         "id": "gbu-39",
         "count": 4,
@@ -134,7 +137,8 @@
     "7": [
       "gbu-31",
       "gbu-31v3",
-      "aim-120"
+      "aim-120",
+      "aim-7m"
     ],
     "8": [
       "tank-610",
@@ -186,6 +190,9 @@
       "weapon": "aim-120"
     },
     {
+      "weapon": "aim-7m"
+    },
+    {
       "weapon": "gbu-31"
     },
     {
@@ -218,9 +225,9 @@
     "lateral_limit_kgm": "to-asym",
     "positions": "to-fig59, kopp85, v-220, inferred",
     "labels": "to-fig59, inferred",
-    "allowed": "to-stations, kopp85, avi24, flight97, fpri26, twz-blu, armyrec, v-220, twz-spice, globes10, inferred, to-tanks",
+    "allowed": "to-stations, to-fig59-s8, idf-215, kopp85, avi24, flight97, fpri26, twz-blu, armyrec, v-220, twz-spice, globes10, inferred, to-tanks",
     "real_loadouts": "v-220, v-205, armyrec",
-    "inventory": "avi24, flight97, fpri26, twz-blu, twz-spice, globes10, to-tanks"
+    "inventory": "avi24, idf-215, flight97, fpri26, twz-blu, twz-spice, globes10, to-tanks"
   },
   "notes": {
     "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15i makes it the Ra'am",
@@ -238,7 +245,7 @@
     "lateral_limit_hard": "false: a warning only; the TO lets the jet fly below 30 units AOA with as much as one full wing tank on one side (to-asym)",
     "positions": "each station's place as the Loadout screen names it, numbered 1..9 from the left wing as the engine's pylons A..I: 1 / 9 the wing pylon's two missile rails (2A / 2B, 8A / 8B; A / I), 2 / 8 the wing pylons (B / H), 4 / 6 each CFT's inboard front stores station (LCT-3 / RCT-3; D / F), 3 / 7 its inboard rear one (LCT-1 / RCT-1; C / G), 5 the centreline (E) (to-fig59). The front and rear stations are the CFT's tandem pair: photos show two 2,000 lb JDAMs there, front and rear (v-220, v-205); the inboard centre (2) and the outboard row (4, 5, 6) have no station of their own (inferred: the engine has nine pylons). The intake pods are drawn with the model and carry no station (docs/f15i.md §7.1)",
     "labels": "the TO's names shown in place of the numbers (to-fig59): 2A/B and 8A/B the wing pylons' missile rails, LCT-3 / RCT-3 and LCT-1 / RCT-1 each CFT's inboard front and rear stores stations; their missile stations 3C / 4C (left) and 7C / 6C (right) share those places (inferred, one engine pylon each); 2, 5 and 8 the wing and centreline stations",
-    "allowed": "the stores each station takes, by its number. Sourced: the 610 US gal tank on the wing pylons and the centreline (to-tanks); the Python 5 (avi24) and the AIM-120 (flight97) on the F-15I; the AIM-120 on the CFTs' LAU-106 launchers (to-stations); 2,000 lb JDAMs on the wing pylons and the CFTs' lower front and rear racks (v-220, v-205; six per jet, armyrec; seven with the centreline, twz-blu, fpri26), the CFT racks rated 2,000 lb (kopp85); the GBU-39 on BRU-61/A racks of four, up to 20 a jet (fpri26: five racks, inferred on the wing pylons, the centreline and the CFTs' front racks); the SPICE 1000 on the F-15I (twz-spice), a pair on the wing pylons as on the Baz (inferred); the GBU-28 on the F-15I (globes10), too heavy at 2,130 kg for the CFT racks (kopp85), so on the wing pylons and the centreline (inferred, as the original game's Ra'am, docs/real-weapons.md §1.7). Inferred: two missiles on a pylon's rails, one store type a station; the BRU-61/A's weight and drag the F-35I's record's. Not offered: the AIM-9L and AIM-7 (sourced, avi24, but the sim has no record of them), the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source)",
+    "allowed": "the stores each station takes, by its number. Sourced: the 610 US gal tank on the wing pylons and the centreline (to-tanks); the Python 5 (avi24) and the AIM-120 (flight97) on the F-15I; the AIM-120 on the CFTs' LAU-106 launchers (to-stations); 2,000 lb JDAMs on the wing pylons and the CFTs' lower front and rear racks (v-220, v-205; six per jet, armyrec; seven with the centreline, twz-blu, fpri26), the CFT racks rated 2,000 lb (kopp85); the GBU-39 on BRU-61/A racks of four, up to 20 a jet (fpri26: five racks, inferred on the wing pylons, the centreline and the CFTs' front racks); the SPICE 1000 on the F-15I (twz-spice), a pair on the wing pylons as on the Baz (inferred); the GBU-28 on the F-15I (globes10), too heavy at 2,130 kg for the CFT racks (kopp85), so on the wing pylons and the centreline (inferred, as the original game's Ra'am, docs/real-weapons.md §1.7). Inferred: two missiles on a pylon's rails, one store type a station; the BRU-61/A's weight and drag the F-35I's record's. the AIM-7M on each CFT's two LAU-106A/A missile stations, 3C / 4C and 7C / 6C (3, 4, 6, 7; to-fig59-s8), an IAF F-15I with one on its right CFT's front station on 14 April 2024 (idf-215; avi24). Not offered: the AIM-9L (sourced, avi24, but the sim has no record of it), the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source)",
     "real_loadouts": "Strike, six penetrators: Operation New Order, 27 September 2024: 220's left side carries a 2,000 lb JDAM on the wing pylon and two in the CFT's lower row, front and rear, 205's right side the same three (v-220, v-205), six GBU-31(V)3 per jet (armyrec); the rails and the centreline empty on these views",
     "inventory": "the stores the briefing lists as the jet's: the Python 5, the AIM-120, the GBU-31 and GBU-31(V)3, the GBU-39, the SPICE 1000, the GBU-28 and the 610 US gal tank; no counts published"
   },
@@ -260,6 +267,8 @@
     "twz-spice": "T. Newdick, The War Zone, \"Israel Is Bringing SPICE 1000 Standoff Weapon To The F-35\", 16 September 2026 (the SPICE 1000 integrated on the F-15I Ra'am), https://www.twz.com/air/israel-is-bringing-spice-1000-standoff-weapon-to-the-f-35",
     "globes10": "Globes, \"US to upgrade Israel Air Force precision munitions\", 4 May 2010 (the GBU-39 on the F-15I), https://en.globes.co.il/en/article-1000557096",
     "to-tanks": "USAF, TO 1F-15E-1, section I, fuel system (\"External fuel can be carried in three external tanks ... mounted on the centerline and inboard wing station pylons\"), https://archive.org/details/f-15-e",
-    "to-fig59": "USAF, TO 1F-15E-1, section V, figure 5-9 sheet 1, External stores station identification (2A, 2, 2B; each CFT's inboard stores stations 3 FWD, 2 CTR, 1 AFT and outboard 6, 5, 4; the CFT missile stations 3C / 4C and 7C / 6C; the centreline 5; the LANTIRN targeting pod under the left intake, the navigation pod under the right), and sheet 2 (the normal release sequence LCT-1 / RCT-1, 5, LCT-3 / RCT-3 … 2, 8; CFT air-to-ground stores released before the wings'), https://archive.org/details/f-15-e"
+    "to-fig59": "USAF, TO 1F-15E-1, section V, figure 5-9 sheet 1, External stores station identification (2A, 2, 2B; each CFT's inboard stores stations 3 FWD, 2 CTR, 1 AFT and outboard 6, 5, 4; the CFT missile stations 3C / 4C and 7C / 6C; the centreline 5; the LANTIRN targeting pod under the left intake, the navigation pod under the right), and sheet 2 (the normal release sequence LCT-1 / RCT-1, 5, LCT-3 / RCT-3 … 2, 8; CFT air-to-ground stores released before the wings'), https://archive.org/details/f-15-e",
+    "to-fig59-s8": "USAF, TO 1F-15E-1, change 2 of 15 March 1991, figure 5-9 sheets 7 and 8, External stores limitations, missiles, line 304 (the AIM-7F / M on LAU-106A/A at 3C, 4C, 7C, 6C; mixed loads of AIM-7F and Ms authorised; note 6: no employment with a fuel tank on station 5 or wing fuel tanks), https://archive.org/details/f-15-e",
+    "idf-215": "IDF Spokesperson's Unit, \"F-15I vs Iranian strikes on Israel 02\" (F-15I 215 in its shelter, 14 April 2024: a Sparrow's white ogive radome on the right CFT's lower front station, read by us, inferred), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:F-15I_vs_Iranian_strikes_on_Israel_02.jpg"
   }
 }

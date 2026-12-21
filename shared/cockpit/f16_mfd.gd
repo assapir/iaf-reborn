@@ -852,8 +852,8 @@ func _status(wp: Dictionary) -> String:
 		return "MAL"
 	# Ours (Modern IAF's data rule, weapons.md §7.1): a store whose need is unmet, e.g. a laser bomb with no pod: NO
 	# LASER in RDY's place (the public dash-34 legend for this case was not found).
-	if String(wp.get("need", "")) != "":
-		return "NO " + String(wp.need).to_upper()
+	if String(wp.get("need_legend", "")) != "":
+		return String(wp.need_legend)
 	if not wp.get("armed", true) or not wp.get("stores_power", true):
 		return ""
 	return "RDY" if int(wp.get("total", 0)) > 0 else ""

@@ -55,6 +55,7 @@ static func _record(w: Dictionary, paths: Dictionary) -> Dictionary:
 		"needs": PackedStringArray(w.get("needs", [])),
 		"gives": PackedStringArray(w.get("gives", [])),
 		"pod": bool(w.get("pod", false)),  # ours, Modern IAF's data: a pod (sim.rs), kept by the Real jettison
+		"jettison": bool(w.get("jettison", false)),  # ours: an A-A missile the Real jettison ejects (the AIM-7M)
 		"drag": float(w.get("0x73a", 0)),
 		"model": model,
 		"model_path": String(paths.get(str(model), "")),

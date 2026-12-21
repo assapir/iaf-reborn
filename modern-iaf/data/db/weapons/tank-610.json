@@ -3,6 +3,7 @@
   "number": 52,
   "name": "4073LB",
   "kind": "tank",
+  "gives": ["tank"],
   "generation": 6,
   "model": "weapons/sufa/f15ftk610_m.gltf",
   "kg": 1847,
@@ -23,6 +24,7 @@
     "diameter_m": "to-610, inferred"
   },
   "notes": {
+    "gives": "a fuel tank aboard, which the AIM-7 may not be employed with (its \"needs\" !tank; modern-iaf/docs/weapons.md §7.1)",
     "number": "ours",
     "name": "the fuel it holds in pounds, as the other tanks: a name with LB is a tank (stores.rs is_tank)",
     "kg": "the fuel of a full tank: 610 US gal (2309 l, to-610) of JP-8 at 0.80 kg/l (inferred density, as the 600's), 1847 kg (4073 lb)",

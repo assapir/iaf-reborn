@@ -588,9 +588,10 @@ impl Stores {
 /// What a store needs from the rest of the jet (ours, Modern IAF's data rule, modern-iaf/docs/weapons.md §7.1): the
 /// needs of a weapon record's `needs` that no store's `gives` on the jet, nor a built-in sensor, meets. A store with
 /// an unmet need cannot be employed: the loadout screen keeps Fly off, the release logic holds it. The 1998 game's
-/// records name no needs.
+/// records name no needs. A need written `!x` is the other way round: unmet while a store on the jet gives `x` (the
+/// AIM-7's `!tank`: no employment with a fuel tank aboard, TO 1F-15E-1 fig. 5-9 sheet 8 note 6).
 pub fn unmet<'a>(needs: &[&'a str], gives: &[&str]) -> Vec<&'a str> {
-    needs.iter().copied().filter(|n| !gives.contains(n)).collect()
+    needs.iter().copied().filter(|n| n.strip_prefix('!').map_or(!gives.contains(n), |x| gives.contains(&x))).collect()
 }
 
 #[cfg(test)]
@@ -602,6 +603,8 @@ mod tests {
         assert_eq!(unmet(&["laser"], &[]), ["laser"]);
         assert!(unmet(&["laser"], &["laser"]).is_empty());
         assert!(unmet(&[], &[]).is_empty());
+        assert!(unmet(&["!tank"], &["laser"]).is_empty());
+        assert_eq!(unmet(&["!tank", "laser"], &["tank"]), ["!tank", "laser"]);
     }
 
     fn st(type_code: i64, name: &str, count: f64) -> Option<Station> {

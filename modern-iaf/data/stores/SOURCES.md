@@ -10,6 +10,7 @@ Each store's side view on the Arming page (modern-iaf/docs/front-end.md §10), r
 | tank-600.png | `shared/extra/models/stores/f16ftk600.glb` (the 600 US gal drop tank) | the same |
 | tank-300.png | `shared/extra/models/stores/f16ftk300.glb` (the 300 US gal centreline tank) | the same |
 | aim-120.png | `shared/extra/models/stores/aim120.glb` (the AIM-120) | the same |
+| aim-7m.png | `shared/extra/models/stores/aim7.glb` (FlightGear's AIM-7F, for the AIM-7M) | the same |
 | mk-84.png | `shared/extra/models/stores/mk84.glb` (the Mk 84) | the same |
 | gbu-31.png | `shared/extra/models/stores/gbu31.glb` (the GBU-31 JDAM) | the same |
 | gbu-31v3.png | `shared/extra/models/stores/gbu31v3.glb` (the GBU-31(V)3 JDAM) | the same |

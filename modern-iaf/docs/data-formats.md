@@ -48,7 +48,7 @@ reader takes them.
 |---|---|---|---|
 | unit | `id`, `category` (from `class`), `label`, `brain`, `radius_m`, `strength`, `collider`, `class`, `type` | `0x514`, `0x51e`, `0x528`, `0x532`, `0x564`, `0x56e`, `0x58c`, `0x5aa`, `0x5b4` | class `fighter` 0x1c "Controlled aircraft", `radar_sam` 8 "Radar sam", `ir_sam` 9 "Infra red sam", `aaa` 10 "Gundish", `ground_radar` 11 "Ground radar", `vehicle` 6 "Vehicle", `ship` 15 "Boat" |
 | unit (model) | `id`, `model`, `scale` | Present `0x640`, `0x64a`, `0x65e`; the unit's `0x53c` = its number | — |
-| weapon | `name`, `kind`, `model`, `drag`, `power`, `blast_m`, `kg` (→ pounds), `generation`, type (from `kind`); a tank's `empty_kg` (→ pounds) | `0x708`, `0x712`, `0x730`, `0x73a`, `0x744`, `0x74e`, `0x758`, `0x762`, `0x780`; `empty_lb` (ours: the original's record has no such field; `weapon_db.gd` reads it) | `gun` 565, `chaff` 540, `flare` 550, `ir_missile` 570, `bomb` 500, `radar_missile` 600, `semi_radar_missile` 610, `ir_sam` 620, `radar_sam` 630, `tank` 660, `pod` 660 (found by name, as the original's FLIR pod), `laser_bomb` 650 |
+| weapon | `name`, `kind`, `model`, `drag`, `power`, `blast_m`, `kg` (→ pounds), `generation`, type (from `kind`); a tank's `empty_kg` (→ pounds); `needs` and `gives` (lists of names; a need `!x` is unmet while a store gives x, [weapons.md](weapons.md) §7.1); `jettison` (an air-to-air missile the emergency jettison ejects) | `0x708`, `0x712`, `0x730`, `0x73a`, `0x744`, `0x74e`, `0x758`, `0x762`, `0x780`; `empty_lb` (ours: the original's record has no such field; `weapon_db.gd` reads it); `needs`, `gives`, `pod`, `jettison` (ours, unhexed) | `gun` 565, `chaff` 540, `flare` 550, `ir_missile` 570, `bomb` 500, `radar_missile` 600, `semi_radar_missile` 610, `ir_sam` 620, `radar_sam` 630, `tank` 660, `pod` 660 (found by name, as the original's FLIR pod), `laser_bomb` 650 |
 | mission | `title.en`, `time`, `wind_kt`, `wind_from`, `win.en`, `lose.en`, `category` | misc `0x44c`, `0x460`, `0x46a`, `0x474`, `0x47e`, `0x492`, `0x4d8` | — |
 | placed unit | name, unit, side, x, y, `alt_m`, `heading` | `0x2bc`, `0x2c6`, `0x2d0`, `0x2e4`, `0x2ee`, `0x2f8`, `0x302` | side `blue` 1, `red` 2 |
 
@@ -277,7 +277,7 @@ Example, parts of `modern-iaf/data/db/units/f16i.json`:
 |---|---|
 | `id`, `number`, `name` | the weapon's id, bdb number and the name the shared code finds it by |
 | `kind` | the weapon kind by name (§2), which gives its type code and station |
-| `generation` | the missile generation (weapons.ibx's: 3 = 1983–1995, 4 = from 1995); 0 otherwise. The weapons.ibx section key is generation · 1000 + the kind's type, one per weapon, so a second store of a kind takes the next free generation (the bombs 0–9, the IR missiles 3, 6, 7, the tanks 0, 1) |
+| `generation` | the missile generation (weapons.ibx's: 3 = 1983–1995, 4 = from 1995); 0 otherwise. The weapons.ibx section key is generation · 1000 + the kind's type, one per weapon, so a second store of a kind takes the next free generation (the bombs 0–9, the IR missiles 3, 6, 7, the semi-active missiles 2, 3, the tanks 0, 1) |
 | `model` | the model under `assets/converted/objects/` (empty: none) |
 | `kg` | the weight (compiled to whole pounds, as the bdb holds it); a pylon store's must be above 0 |
 | `power`, `blast_m` | the warhead on our damage scale (§6) and the blast's zero-damage edge; a physical missile's proximity fuze fires within `blast_m` (docs/real-weapons.md §2.5) |

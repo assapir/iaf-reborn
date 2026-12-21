@@ -283,7 +283,12 @@ to use without them" ([research/pods.md](research/pods.md) §8, items P12–P14,
   store names what it gives, `"gives": ["laser"]` (the Litening). A jet's built-in pod (its aircraft definition's
   `flir`: the F-35I's EOTS, the Ra'am's) gives the laser too. `iaf-sim db` copies both lists into the compiled
   weapon records; one Rust rule, `iaf_avionics::stores::unmet`, compares them for the loadout, the briefing and the
-  flight. A later dependency is a new name in the records, with no new code.
+  flight. A later dependency is a new name in the records, with no new code. A need written `!x` works the other way
+  round: unmet while a store on the jet gives x. The AIM-7M needs `!tank`, and every fuel tank gives `tank` (the
+  F-15E's TO allows no AIM-7 employment with a tank aboard, §10). Its line names the tank to take off: "AIM-7M cannot
+  be fired with the 610 gal tank aboard: take the tank off" (Hebrew: "לא ניתן לשגר AIM-7M עם בידון 610: יש להסיר את
+  הבידון"). In flight the SMS shows TANK in RDY's place (inferred: the dash-34's legends are not public), as it shows
+  NO LASER for a laser bomb with no pod.
 - **The Loadout screen.** A load with an unmet need keeps Fly off (`briefing::arming`'s `blocked`; its `unmet` lists
   each such store, the store in the jet's inventory that gives the need and the first station that takes it). The
   footer shows one short warning-coloured line at the screen's notice size (16 px, as the balance warning): "GBU-12
@@ -559,8 +564,8 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
 |---|---|---|---|---|
 | 1 / 9 | 2A/B, 8A/B | Rails | A / I | two Python 5, or two AIM-120, on the wing pylon's two rails |
 | 2 / 8 | 2, 8 | Wing | B / H | 610 US gal tank, GBU-31, GBU-31(V)3, SPICE 1000, four GBU-39 on a BRU-61/A, GBU-28 |
-| 3 / 7 | LCT-1, RCT-1 | CFT rear | C / G | GBU-31, GBU-31(V)3, AIM-120 (the 4C / 6C launcher) |
-| 4 / 6 | LCT-3, RCT-3 | CFT front | D / F | GBU-31, GBU-31(V)3, AIM-120 (3C / 7C), four GBU-39 |
+| 3 / 7 | LCT-1, RCT-1 | CFT rear | C / G | GBU-31, GBU-31(V)3, AIM-120 or AIM-7M (the 4C / 6C launcher) |
+| 4 / 6 | LCT-3, RCT-3 | CFT front | D / F | GBU-31, GBU-31(V)3, AIM-120 or AIM-7M (3C / 7C), four GBU-39 |
 | 5 | 5 | Centreline | E | 610 US gal tank, GBU-31, GBU-31(V)3, four GBU-39, GBU-28 |
 
 - **The CFTs' tandem pair.** Each CFT's front and rear stations hold one store each, in tandem: the 2024 photos show
@@ -585,16 +590,39 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
   stations at PB3 / PB4 and PB13 / PB12; the master mode, the selected weapon and RDY in the middle; GUN, CHAFF and
   FLARE at the foot. A store's push button selects its station. WPN 1 / WPN 2 are offered only with a video weapon,
   which the Ra'am does not carry.
-- **Not offered:** the AIM-9L and AIM-7 (both on IAF photos of 2024, not started: the sim has no record of them),
-  the AIM-9X, GBU-38, Mk 82 and SPICE 2000 (no F-15I source).
+- **The AIM-7M** (`aim-7m`, the semi-active Sparrow; the user, 21 December 2026: "if IAF has aim7 then we need to add
+  it"). IAF photos of 14 April 2024 show F-15Is with AIM-7s ([../../docs/f15i.md](../../docs/f15i.md) §3). It hangs
+  only on the CFTs' four LAU-106A/A launchers, 3C / 4C and 7C / 6C (TO 1F-15E-1 fig. 5-9 sheet 7, line 304)[^to-f15e].
+  - *The variant.* The TO allows the AIM-7F and M, mixed; the IAF's own is open, so the record is the M (inferred).
+  - *Its figures.* 230 kg, Mach 4, 70 km and a 40 kg warhead; the motor and the flight time are fitted by the threat
+    missiles' rule ([../../docs/real-weapons.md](../../docs/real-weapons.md) §2.1).
+  - *Guidance.* It guides only while the radar illuminates its target. A launch with a lock takes STT, and every
+    change of the track ends the guidance (the 1998 game's semi-active rule, `FUN_00458130`). With FLOOD on and no
+    lock, it goes for the flood beam's nearest aircraft and guides while the beam holds that aircraft (TO HUD window
+    19, "Flood Launch"; the -34's procedure is not public, so the rest is inferred).
+  - *No tank aboard.* The TO allows no employment with a fuel tank on the centreline or the wings (sheet 8, note 6).
+    The record's `needs` `!tank` keeps the Loadout screen's Fly off and names the tank to take off (§7.1). In flight
+    the release is held until the tanks are jettisoned.
+  - *The emergency jettison* ejects the AIM-7s with the other stores ("all AIM-7 missiles"); it keeps the other
+    air-to-air missiles. The record's `jettison` says so. The selective jettison keeps them, as every air-to-air
+    missile (inferred).
+  - *The HUD* shows M for it in the missile count (window 5).
+  - *Not started:* window 19's MRM time to go, before and after launch: a new HUD symbol, which waits on its own
+    approval.
+- **Not offered:** the AIM-9L (on IAF photos of 2024, not started: the sim has no record of it), the AIM-9X, GBU-38,
+  Mk 82 and SPICE 2000 (no F-15I source).
 - **The GBU-28** (`gbu-28`, the laser-guided penetrator; the sim flies `modern_weapons.gd`'s record 1010) on the wing
   pylons and the centreline: the IAF equips its F-15I squadron with it; at 2,130 kg it is too heavy for the CFT racks,
   rated 2,000 lb (stations inferred, as the original game's Ra'am). The built-in targeting pod designates for it
   ([../../docs/f15i.md](../../docs/f15i.md) §4.6).
-- **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `every_campaign_load_hangs_and_flies`,
+- **Tests:** `crates/iaf-tools/src/loadout.rs` `raam_rails_cfts_and_racks`, `raam_aim7_on_the_cfts_and_never_with_a_tank`,
+  `every_campaign_load_hangs_and_flies`,
   `heaviest_loadouts_stay_under_the_maximum`; `crates/iaf-avionics/src/stores.rs`
   `real_pulses_follow_the_jets_sequence`; `modern-iaf/tests/test_sim_raam_stores.gd` (the load in flight, the tank's fuel,
-  the release sequence, the selection, the ARMT format's station select).
+  the release sequence, the selection, the ARMT format's station select); `crates/iaf-tools/src/sim.rs`
+  `threat_missiles_fly_their_published_figures` (the AIM-7M's Mach and range); `crates/iaf-avionics/src/radar.rs`
+  `apg70_ep_sniff_flood_bcn_and_channel` (FLOOD's aircraft); `modern-iaf/tests/test_sim_raam_aim7.gd` (the AIM-7M's
+  load, the flood launch and its lost guidance, the emergency jettison).
 
 [^dcs-f16]: Eagle Dynamics, *DCS: F-16C Viper Early Access Guide* (EN, 2026), a simulator manual of a Block 50 M4
     tape, "AIM-9 Missile Seeker Cueing", "SRM HUD Symbology" and "MRM MFD Symbology" (pp. 571–598):

@@ -3,6 +3,7 @@
   "number": 15,
   "name": "4006LB",
   "kind": "tank",
+  "gives": ["tank"],
   "generation": 1,
   "model": "weapons/sufa/f16ftk600_m.gltf",
   "kg": 1817,
@@ -23,6 +24,7 @@
     "diameter_m": "imi-600"
   },
   "notes": {
+    "gives": "a fuel tank aboard, which the AIM-7 may not be employed with (its \"needs\" !tank; modern-iaf/docs/weapons.md §7.1)",
     "empty_kg": "the empty tank, 380 lb (imi-600; its non-jettisonable pylon, 293 lb, is the jet's): it loads the jet as the 370's; FlightGear's F-16 gives the tank with its pylon 675 lb (fg-f16-pylons), within 2 lb of the sum",
     "number": "ours",
     "drag": "carriage drag index (10^4 x the drag coefficient on the F-16's 300 sq ft wing, flight-model.md §9.18): 0.15 x its 0.828 m across (imi-600) frontal area, 0.15 the drag of a streamlined tank on its pylon on that area (inferred); the F-16 manual's published indices were not at hand",

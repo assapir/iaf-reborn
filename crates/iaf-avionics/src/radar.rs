@@ -157,9 +157,11 @@ pub struct Apg70 {
     pub chan: u8,
     /// Into [`GMTR`].
     pub gmtr: usize,
-    /// FLOOD: the wide beam, no search; its range to the nearest aircraft ahead.
+    /// FLOOD: the wide beam, no search; its range to the nearest aircraft ahead, and that aircraft's key, which an
+    /// AIM-7 launched in FLOOD guides on while the beam holds it (TO 1F-15E-1 HUD window 19, "Flood Launch").
     pub flood: bool,
     pub flood_m: Option<f64>,
+    pub flood_key: Option<String>,
     /// VI: the visual ident mode (the HUD's target Mach, window 7).
     pub vi: bool,
 }
@@ -167,7 +169,18 @@ pub struct Apg70 {
 impl Default for Apg70 {
     fn default() -> Self {
         // Fig. 1-28's: HI, GMTR MED, CHAN A5 (the flight's own channel set by `set_channel`).
-        Apg70 { prf: 0, last_prf: 0, bcn: false, ep: 0, chan: 4, gmtr: 1, flood: false, flood_m: None, vi: false }
+        Apg70 {
+            prf: 0,
+            last_prf: 0,
+            bcn: false,
+            ep: 0,
+            chan: 4,
+            gmtr: 1,
+            flood: false,
+            flood_m: None,
+            flood_key: None,
+            vi: false,
+        }
     }
 }
 
@@ -2051,7 +2064,7 @@ impl Radar {
         if r.ovrd {
             // The F-15I's SNIFF: FLOOD and BCN off.
             if let Some(a) = &mut r.apg70 {
-                (a.flood, a.bcn, a.flood_m) = (false, false, None);
+                (a.flood, a.bcn, a.flood_m, a.flood_key) = (false, false, None, None);
             }
             self.silence();
         }
@@ -2098,7 +2111,7 @@ impl Radar {
             "vi" => a.vi = !a.vi,
             _ => return,
         }
-        a.flood_m = None;
+        (a.flood_m, a.flood_key) = (None, None);
         if stop {
             r.ovrd = false;
             self.silence();
@@ -2149,7 +2162,7 @@ impl Radar {
         let on = (a.flood || a.bcn) && self.radiating() && matches!(self.mode, Mode::Lrs | Mode::Tws);
         if !sniff && !on {
             if let Some(x) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
-                x.flood_m = None;
+                (x.flood_m, x.flood_key) = (None, None);
             }
             return false;
         }
@@ -2158,7 +2171,7 @@ impl Radar {
         self.contacts.clear();
         let own = &input.own;
         let mut strobes = Vec::new();
-        let mut flood = None::<f64>;
+        let mut flood = None::<(f64, &str)>;
         let detection = self.ranges.get(self.mode).map_or(0.0, Range::detection_m);
         let flood_cos = FLOOD_DEG.to_radians().cos();
         for u in input.units.iter().filter(|u| u.alive() && Mode::Lrs.sees(u)) {
@@ -2166,9 +2179,9 @@ impl Radar {
                 strobes.extend(hit(u, own, true, CONE_COS, None, input.terrain).map(|c| c.az));
             }
             if a.flood && u.pos.distance(own.pos) <= FLOOD_M {
-                let d = hit(u, own, true, flood_cos, None, input.terrain).map(|c| c.dist);
+                let d = hit(u, own, true, flood_cos, None, input.terrain).map(|c| (c.dist, u.key.as_str()));
                 flood = match (flood, d) {
-                    (Some(f), Some(d)) => Some(f.min(d)),
+                    (Some(f), Some(d)) => Some(if d.0 < f.0 { d } else { f }),
                     (f, d) => f.or(d),
                 };
             }
@@ -2178,7 +2191,8 @@ impl Radar {
         }
         self.strobes = strobes;
         if let Some(x) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
-            x.flood_m = flood.filter(|_| x.flood);
+            let f = flood.filter(|_| x.flood);
+            (x.flood_m, x.flood_key) = (f.map(|f| f.0), f.map(|f| f.1.to_string()));
         }
         true
     }
@@ -2936,10 +2950,12 @@ mod tests {
         r.update(10.0, &scene(&near));
         let f = r.apg70().unwrap().flood_m.expect("flood range");
         assert!((f - 3000.0).abs() < 50.0 && r.contacts().is_empty(), "{f}");
+        assert_eq!(r.apg70().unwrap().flood_key.as_deref(), Some("near"), "the AIM-7's flood target");
         // BCN: no search either; FLOOD goes.
         r.apg70_press("bcn");
         r.update(15.0, &scene(&near));
         assert!(r.contacts().is_empty() && !r.apg70().unwrap().flood && r.apg70().unwrap().flood_m.is_none());
+        assert!(r.apg70().unwrap().flood_key.is_none());
         r.apg70_press("bcn");
         // CHAN: a wingman's radar on the own channel 20 km ahead strobes; another channel clears it.
         r.set_interferers(vec![(Vec3::new(0.0, 20_000.0, 5000.0), 4)]);
