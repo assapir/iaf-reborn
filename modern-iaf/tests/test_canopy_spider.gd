@@ -8,8 +8,8 @@
 #   - the Canopy key (command 215) does the whole sequence each way: down then the lever, the lever then up;
 #   - a short tap's door sound stops with the canopy; in the air the lever stays down (key, lever, switch);
 #   - an air restart (Start engine in the air) and a stop() on a door sound that freed itself print no error.
-# The F-35I keeps its one CANOPY switch: its key closes and locks at once. Every jet, up, moving and shut: no canopy
-# glass from the seat (clear), the outside model's tinted (cockpit.md §5.6).
+# The F-35I and the F-15I keep one CANOPY switch: its key closes and locks at once. Every jet, up, moving and shut: no
+# canopy glass from the seat (clear), the outside model's tinted (cockpit.md §5.6).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_canopy_spider.gd --log-file <temp>
 extends "res://tests/test_switches_click.gd"
@@ -34,8 +34,8 @@ func run() -> void:
 		tv.addon.kneeboard.set_raised(false)
 		await frames(5)
 		Engine.time_scale = TIME_SCALE
-		if id == "f35i":
-			await _adir(tv)
+		if id in ["f35i", "f15i"]:
+			await _adir(tv, id)
 		else:
 			await _f16(tv, id)
 		Engine.time_scale = 1.0
@@ -178,17 +178,17 @@ func _f16(tv: Node, id: String) -> void:
 	tv.sounds.stop(once)
 
 
-## The F-35I: one CANOPY switch, the key closes and locks at once (as before).
-func _adir(tv: Node) -> void:
-	check(not tv.cockpit_3d.clickable.has_system("canopy_lock"), "f35i: no lock lever")
-	await _glass(tv, "f35i", "up")
+## The F-35I and the F-15I: one CANOPY switch, the key closes and locks at once.
+func _adir(tv: Node, id: String) -> void:
+	check(not tv.cockpit_3d.clickable.has_system("canopy_lock"), "%s: no lock lever" % id)
+	await _glass(tv, id, "up")
 	tv._command([215, 0, 0])
 	await frames(2)
-	check(tv.flight.start_on("canopy") and "canopy" in tv.addon.done, "f35i: the key closes and locks at once")
-	check(await _until(tv, func(): return tv.aircraft.canopy_open < 0.6, 12.0), "f35i: the canopy moving")
-	await _glass(tv, "f35i", "moving")
-	check(await _until(tv, func(): return tv.aircraft.canopy_open <= 0.0, 12.0), "f35i: the canopy comes down")
-	await _glass(tv, "f35i", "shut")
+	check(tv.flight.start_on("canopy") and "canopy" in tv.addon.done, "%s: the key closes and locks at once" % id)
+	check(await _until(tv, func(): return tv.aircraft.canopy_open < 0.6, 12.0), "%s: the canopy moving" % id)
+	await _glass(tv, id, "moving")
+	check(await _until(tv, func(): return tv.aircraft.canopy_open <= 0.0, 12.0), "%s: the canopy comes down" % id)
+	await _glass(tv, id, "shut")
 
 
 ## The canopy's glass by the viewer's side (cockpit.md §5.6): from the seat (the cockpit's own model) none is drawn, so
