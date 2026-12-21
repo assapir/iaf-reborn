@@ -83,7 +83,7 @@
 },
 "RDR_ALT": {
 "status": "works",
-"note": "The radar altimeter's power: its altitude on the HUD. OVERRIDE is not built."
+"note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and with LAW enabled call \"Low altitude\" (docs/f15i.md §4.1)."
 },
 "JTIDS": {
 "status": "partly",
@@ -256,16 +256,16 @@
 "note": "Three pulls within a second eject, as the E key."
 },
 "MPD_L": {
-"status": "none",
-"note": "Lit and blank: the F-15's display formats are not built yet."
+"status": "partly",
+"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "MPD_R": {
-"status": "none",
-"note": "Lit and blank: the F-15's display formats are not built yet."
+"status": "partly",
+"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "MPCD": {
-"status": "none",
-"note": "Lit and blank: the F-15's display formats are not built yet."
+"status": "partly",
+"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "EMD": {
 "status": "none",
@@ -318,8 +318,8 @@
 "note": "The centre stick tilts with the stick's keys or the joystick; the mouse does not move it."
 },
 "UFC_LCD": {
-"status": "none",
-"note": "The UFC's six-row display, lit and blank: the F-15I's LCD pages are not public."
+"status": "works",
+"note": "The F-15E's UFC rows on the LCD (docs/f15i.md §4.5): the radios, the navigation and the update submenus; the F-15I's own LCD pages are not public, the F-15E's stand in."
 }
 }
 }

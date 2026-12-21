@@ -40,13 +40,15 @@ func run() -> void:
 				continue
 			var cmd: int = 210 + tv.addon.STEP_IDS.find(step)
 			# The avionics step: the four AVIONIC POWER switches (command 219, p2 0-3: sim_flight.gd SYSTEMS).
-			var four := func(k: Array) -> bool: return step == "avionics" and int(k[0]) == 219 and int(k[2]) < 4
+			# Else the card item's own controls (the F-15I's GEN L and R are the main power through their system); its
+			# avionics item names the display rockers, so the HUD's knob (command 219, p2 0) does not stand for them.
+			var item: Array = tv.addon.card.flat.filter(func(it): return it.id == step)
+			var named: Array = item[0].get("control", []) if not item.is_empty() else []
+			var four := func(k: Array) -> bool:
+				return step == "avionics" and named.is_empty() and int(k[0]) == 219 and int(k[2]) < 4
 			var parts := controls.filter(
 				func(x): return x[1].has("click") and (int(x[1].click[0]) == cmd or four.call(x[1].click))
 			)
-			# Else the card item's own controls (the F-15I's GEN L and R are the main power through their system).
-			var item: Array = tv.addon.card.flat.filter(func(it): return it.id == step)
-			var named: Array = item[0].get("control", []) if not item.is_empty() else []
 			var throttle := parts.is_empty() and "throttle" in named or parts.is_empty() and named.is_empty()
 			if parts.is_empty() and not named.is_empty():
 				parts = controls.filter(func(x): return String(x[0].name) in named)

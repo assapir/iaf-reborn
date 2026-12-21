@@ -1743,7 +1743,10 @@ Open:
 - The AOA units in degrees: the TO gives units only (on-speed 20–22, light buffet from 15, the warning tone from 28,
   full aft stick 38 or more), and no primary conversion was found (the TO, the NASA reports and a search, 2026-12-15).
   A forum's fit puts 21 units at 11.4° (second-hand)[^dcs-aoa]; NASA's F-15 flew its flaps-down approaches at 150 kn
-  near 10° α[^tm4604].
+  near 10° α[^tm4604]. Searched again 2026-12-21: the TO's AOA indicator paragraph (section I) gives units 0-45 and the
+  on-speed index only; a second forum gives an offset of about 10° (units = α + 10) that varies over the envelope
+  (second-hand)[^pprune-aoa]. That offset matches the fit at on-speed (21 units) and departs from it above: 3.9 units
+  apart at 33, 5.4 at 38. The fit stays (open: no primary source).
 - The gear's 250 KCAS with stores, and the CFT speed limit (600 KCAS above Mach 1.8, TO) as a placard.
 - The drawn flaps follow the flap key (`Fm::tef_deg` gives none on a flap-switch jet): blown up above 250 KCAS, the
   model still shows them down.
@@ -1770,6 +1773,9 @@ Open:
     Aircraft*, NASA TM-4604, September 1994 (the wing's trailing-edge flaps, 30° at most, no leading-edge devices; the
     approaches at 150 kn with the flaps down near 10° α), read 2026-12-14:
     https://ntrs.nasa.gov/citations/19950005778
+[^pprune-aoa]: PPRuNe forum, "AOA units - Angle of Attack" (users' posts: units about 10° above the true AOA,
+    the offset varying over the envelope; seen in a search engine's quote, second-hand), read 2026-12-21,
+    <https://www.pprune.org/military-aviation/620878-aoa-units-angle-attack.html>.
 [^dcs-aoa]: DCS World forum, "Is it possible to convert AOA units to degrees" (a user's fit for the F-15,
     AoA[units] = 0.7728 · AoA[deg] + 12.22; second-hand), read 2026-12-14:
     https://forum.dcs.world/topic/228921-is-it-possible-to-convert-aoa-units-to-degrees
