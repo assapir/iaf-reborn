@@ -178,7 +178,26 @@
           {"en": "MASTER ARM: ARM (every flight starts SAFE)", "he": "MASTER ARM: ARM (כל טיסה מתחילה ב־SAFE)", "where": {"en": "armament panel, left of the main panel", "he": "לוח החימוש, משמאל ללוח המחוונים"}, "key": 125},
           {"en": "Gear UP: nothing fires with the gear handle down", "he": "כן הנסע למעלה: אין ירי כשידית כן הנסע למטה", "where": {"en": "gear handle, left of the main panel", "he": "ידית כן הנסע, משמאל ללוח המחוונים"}, "key": 20}
         ]},
-        {"title": {"en": "GUN", "he": "תותח"}, "steps": [
+        {"title": {"en": "AIR-TO-GROUND", "he": "אוויר-קרקע"}, "steps": [
+          {"en": "The bombs: hung on the briefing's Arming page before Fly", "he": "הפצצות: נתלות בדף החימוש בתדריך לפני הטיסה", "where": {"en": "the mission's briefing, Arming tab", "he": "תדריך המשימה, לשונית החימוש"}},
+          {"en": "Bombs: the next air-to-ground weapon, the HUD shows the CDIP reticle", "he": "פצצות: חימוש האוויר-קרקע הבא, בתע\"ל מוצגת כוונת ה־CDIP", "where": {"en": "ARMT format, or the store's button on it", "he": "תצוגת ARMT, או הלחצן שליד החימוש"}, "key": 65},
+          {"en": "Weapon release held: the bomb leaves when the pipper reaches the aim point", "he": "לחצן שחרור החימוש לחוץ: הפצצה משתחררת כשהסמן מגיע לנקודת הכיוון", "where": {"en": "stick grip, weapon release button", "he": "ידית הסטיק, לחצן שחרור החימוש"}, "key": 69},
+          {"en": "GPS bombs (GBU-31, GBU-31(V)3, SPICE 1000): PRE or VIS, then release in the range the HUD gives", "he": "פצצות GPS ‏(GBU-31, GBU-31(V)3, ספייס 1000): PRE או VIS, ושחרור בטווח שמוצג בתע\"ל", "key": 206},
+          {"en": "GPS bombs, PRE: the next target", "he": "פצצות GPS, ‏PRE: המטרה הבאה", "key": 207},
+          {"en": "GBU-28: the FLIR page comes up; laser arm", "he": "GBU-28: דף ה־FLIR עולה; דריכת הלייזר", "key": 151},
+          {"en": "Laser on: the GBU-28 flies to the spot (laser off: to the CDIP aim)", "he": "הלייזר פועל: ה־GBU-28 מונחית אל נקודת הלייזר (בלי לייזר: אל כיוון ה־CDIP)", "where": {"en": "throttles, laser fire button", "he": "המצערות, לחצן ירי הלייזר"}, "key": 44},
+          {"en": "GBU-39: four to a rack, released as a bomb", "he": "GBU-39: ארבע במתלה, משתחררות כפצצה"},
+          {"en": "Emergency jettison: all stores but the Python 5, AIM-9L and AIM-120 (the AIM-7Ms go too)", "he": "השלכת חירום: כל החימוש מלבד פיתון 5, AIM-9L ו־AIM-120 (גם טילי ה־AIM-7M מושלכים)", "where": {"en": "front panel, left of the MPCD, under a guard", "he": "הלוח הקדמי, משמאל ל־MPCD, תחת מכסה"}, "key": 72}
+        ]},
+        {"title": {"en": "AIR-TO-AIR", "he": "אוויר-אוויר"}, "steps": [
+          {"en": "Short range (Python 5, AIM-9L): weapon mode select SRM", "he": "טווח קצר (פיתון 5, AIM-9L): בורר מצב החימוש ל־SRM", "where": {"en": "throttles, weapon mode select switch, centre", "he": "המצערות, בורר מצב החימוש, באמצע"}, "key": 177},
+          {"en": "Medium range (AIM-120, AIM-7M): weapon mode select MRM", "he": "טווח בינוני (AIM-120, AIM-7M): בורר מצב החימוש ל־MRM", "where": {"en": "throttles, weapon mode select switch, forward", "he": "המצערות, בורר מצב החימוש, קדימה"}, "key": 178},
+          {"en": "Next missile: BOAT forward; the HUD shows its letter and count", "he": "הטיל הבא: BOAT קדימה; בתע\"ל מוצגים האות שלו ומספר הטילים", "where": {"en": "throttles, BOAT switch", "he": "המצערות, מתג BOAT"}, "key": 66},
+          {"en": "Next target: the radar locks it", "he": "המטרה הבאה: המכ\"ם ננעל עליה", "where": {"en": "A/A RDR format", "he": "תצוגת A/A RDR"}, "key": 58},
+          {"en": "IR missile: UNCAGE once the tone is heard, the seeker tracks the target", "he": "טיל מונחה חום: UNCAGE כשנשמע הצליל, ראש הביות עוקב אחר המטרה", "where": {"en": "stick grip, nosewheel steering button", "he": "ידית הסטיק, לחצן היגוי גלגל האף"}, "key": 224},
+          {"en": "AIM-7M: guided only while the radar holds the lock; not fired with a tank aboard", "he": "AIM-7M: מונחה רק כל עוד המכ\"ם נעול; אינו משוגר כשבידון תלוי"},
+          {"en": "Fire: the weapon release button", "he": "שיגור: לחצן שחרור החימוש", "where": {"en": "stick grip, weapon release button", "he": "ידית הסטיק, לחצן שחרור החימוש"}, "key": 69},
+          {"en": "Gun: weapon mode select GUN", "he": "תותח: בורר מצב החימוש ל־GUN", "where": {"en": "throttles, weapon mode select switch, aft", "he": "המצערות, בורר מצב החימוש, אחורה"}, "key": 265},
           {"en": "Gun: the trigger, held (500 rounds)", "he": "תותח: ההדק, לחוץ (500 פגזים)", "where": {"en": "stick grip, under the index finger", "he": "ידית הסטיק, מתחת לאצבע"}, "key": 64}
         ]}
       ],
@@ -267,7 +286,7 @@
     "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13; the F-15I's at the same offset from its eye (shared/extra/models/cockpit3d/f15i.json) as the F-16's and the F-35I's",
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
-    "pages.f15i.weapons": "what the Ra'am fires today (no stores on its stations, the gun's 500 rounds: modern-iaf/data/db/units/f15i.json); MASTER ARM on the armament panel (docs/f15i.md §4.1); the keys are the sim's key table (data/keys.json)",
+    "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
     "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground and the ejection inferred"
   },
   "footnotes": {
