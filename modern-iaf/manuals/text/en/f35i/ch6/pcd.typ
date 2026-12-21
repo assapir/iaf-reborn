@@ -63,7 +63,7 @@ A format shows in one place only: one picked from another portal, tab or window 
 + *Press #key("Panoramic display: MENU cursor on") or #key("Panoramic display: MENU cursor back")* until the cursor is on the format.
 + *Press #key("Panoramic display: select (the MENU's pick)").* #sym.arrow.r *The format shows in the portal.*
 
-#key("Panoramic display: next window into the portal") brings the portal's next window or tab into it, round. The cursor moves between the portals with a click on a portal, or with #key("DMS left (left MFD's next format; F-35I: the cursor to the portal on the left)") and #key("DMS right (right MFD's next format; F-35I: the cursor to the portal on the right)"). #key("DMS up (SOI to the HUD)") gives the sensor of interest to the helmet, #key("DMS down (SOI to an MFD)") back to the portal. The TMS keys work the format under the cursor: the radar on SRCH, the targeting sensor's track on TFLIR.
+#key("Panoramic display: next window into the portal") brings the portal's next window or tab into it, round. The cursor moves between the portals with a click on a portal, or with #key("DMS left (left MFD's next format; F-35I: the cursor to the portal on the left; F-15I: the castle left)") and #key("DMS right (right MFD's next format; F-35I: the cursor to the portal on the right; F-15I: the castle right)"). #key("DMS up (SOI to the HUD; F-15I: the castle switch forward)") gives the sensor of interest to the helmet, #key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)") back to the portal. The TMS keys work the format under the cursor: the radar on SRCH, the targeting sensor's track on TFLIR.
 
 === Arranging the portals <pcd-layout>
 

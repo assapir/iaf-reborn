@@ -62,9 +62,9 @@
   [מבט קדימה], [#key("Look forward")], [מבט ימינה], [#key("Look right (90 deg)")],
   [מבט קדימה-שמאלה], [#key("Look front-left (45 deg)")], [מבט למעלה], [#key("Look up (30 deg)")],
   [מבט קדימה-ימינה], [#key("Look front-right (45 deg)")], [הרמת הראש], [#key("Raise the head")],
-  [הורדת הראש], [#key("Lower the head")], [DMS למעלה], [#key("DMS up (SOI to the HUD)")],
-  [DMS למטה], [#key("DMS down (SOI to an MFD)")], [שדה קודם ב-DED], [#key("DED field up (DCS up)")],
-  [שדה הבא ב-DED], [#key("DED field down (DCS down)")], [חזרה לדף CNI], [#key("DED back to CNI (DCS RTN)")],
+  [הורדת הראש], [#key("Lower the head")], [DMS למעלה], [#key("DMS up (SOI to the HUD; F-15I: the castle switch forward)")],
+  [DMS למטה], [#key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)")], [שדה קודם ב-DED], [#key("DED field up (DCS up); F-15I UFC: MARK")],
+  [שדה הבא ב-DED], [#key("DED field down (DCS down)")], [חזרה לדף CNI], [#key("DED back to CNI (DCS RTN); F-15I UFC: DATA")],
   [תת-הדף הבא ב-DED], [#key("DED next sub-page (DCS SEQ)")], [בד"ח: הדף הקודם], [#key("Checklist notebook: previous page")],
   [בד"ח: הדף הבא], [#key("Checklist notebook: next page")], [], [],
 )

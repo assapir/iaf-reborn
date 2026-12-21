@@ -62,9 +62,9 @@ In this manual a key cap with two lines shows the default key on top and the mac
   [Look forward], [#key("Look forward")], [Look right], [#key("Look right (90 deg)")],
   [Look front-left], [#key("Look front-left (45 deg)")], [Look up], [#key("Look up (30 deg)")],
   [Look front-right], [#key("Look front-right (45 deg)")], [Raise the head], [#key("Raise the head")],
-  [Lower the head], [#key("Lower the head")], [DMS up], [#key("DMS up (SOI to the HUD)")],
-  [DMS down], [#key("DMS down (SOI to an MFD)")], [DED field up], [#key("DED field up (DCS up)")],
-  [DED field down], [#key("DED field down (DCS down)")], [DED back to CNI], [#key("DED back to CNI (DCS RTN)")],
+  [Lower the head], [#key("Lower the head")], [DMS up], [#key("DMS up (SOI to the HUD; F-15I: the castle switch forward)")],
+  [DMS down], [#key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)")], [DED field up], [#key("DED field up (DCS up); F-15I UFC: MARK")],
+  [DED field down], [#key("DED field down (DCS down)")], [DED back to CNI], [#key("DED back to CNI (DCS RTN); F-15I UFC: DATA")],
   [DED next sub-page], [#key("DED next sub-page (DCS SEQ)")], [#term("Notebook"): previous page], [#key("Checklist notebook: previous page")],
   [Notebook: next page], [#key("Checklist notebook: next page")], [], [],
 )
