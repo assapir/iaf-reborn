@@ -614,7 +614,7 @@ func _fill_rows(steps: Array) -> void:
 			why.name = "Reason"
 			var retry := _button(why_row, s("retry"), start_install)
 			retry.name = "Retry"
-			var report := _button(why_row, s("report_problem"), func(): OS.shell_open(report_url(id)))
+			var report := _button(why_row, s("report_problem"), func(): Settings.open_outside(report_url(id)))
 			report.name = "Report"
 			# The Survey's expired pass: the failure names a data.gov.il link to open in Firefox.
 			var copy := _link("", "")

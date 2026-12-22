@@ -1187,6 +1187,15 @@ static func disk_path(path: String) -> String:
 const LOOSE := ["res://data/", "res://branding/", "res://manuals/", "res://shared/extra/"]
 
 
+## Opens a web address or a file in the system's program for it (every link and manual of both games). On Windows that
+## program starts outside the game's folder, and a file of the game is opened as a copy, so it cannot keep a later
+## update from replacing the folder (update::open_outside).
+static func open_outside(target: String) -> void:
+	var app: String = IafSetup.update_app_dir(OS.get_executable_path(), OS.get_name())
+	if not IafSetup.update_open_outside(target, app):
+		OS.shell_open(target)
+
+
 ## `path` as FileAccess, DirAccess, Image and the glTF reader open it: in a release bundle a file of the LOOSE folders
 ## is its copy on disk (disk_path); anything else is `path` itself. Every reader of those folders opens through here.
 static func readable(path: String) -> String:

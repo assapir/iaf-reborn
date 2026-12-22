@@ -196,7 +196,7 @@ func _show(i: int) -> void:
 				w.text_px = GUIDE_PX
 				var head := "[url=pdf][b]%s[/b][/url]\n\n" % fe._t("Open PDF") if guide_pdf(i) != "" else ""
 				w.set_guide(FileAccess.get_file_as_string(guide_path(i)), guides_out, head)
-				w.rich.meta_clicked.connect(func(_m): OS.shell_open(guide_pdf(shown)))
+				w.rich.meta_clicked.connect(func(_m): Settings.open_outside(guide_pdf(shown)))
 			else:
 				w.text_px = DESC_PX
 				w.set_text(String(r.text) if r.get("text") != null else "", [])

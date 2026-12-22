@@ -146,7 +146,7 @@ func _link(text: String, url: String) -> LinkButton:
 	b.text = text
 	b.tooltip_text = url
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.pressed.connect(func(): OS.shell_open(url))
+	b.pressed.connect(func(): Settings.open_outside(url))
 	return b
 
 

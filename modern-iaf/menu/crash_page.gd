@@ -58,7 +58,7 @@ func _ready() -> void:
 	box.add_child(row)
 	var report := _button(row, "Primary", str(s.get("crash_report", "")))
 	report.name = "Report"
-	report.pressed.connect(func(): OS.shell_open(issue_url()))
+	report.pressed.connect(func(): Settings.open_outside(issue_url()))
 	var quit := _button(row, "Secondary", str(s.get("crash_quit", "")))
 	quit.name = "Quit"
 	quit.pressed.connect(func(): get_tree().quit(1))

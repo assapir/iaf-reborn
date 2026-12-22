@@ -349,6 +349,41 @@ pub fn launch(exe: &Path, args: &[String], cwd: &Path) -> Result<u32> {
     Ok(start(exe, args, cwd)?.id())
 }
 
+/// Windows: opens `target` (a web address or a file) in the system's program for it, so that the program keeps no later
+/// update from moving the game's folder `app`: it starts in the temporary folder (a working folder cannot be moved) and
+/// a file of the game (a manual's PDF, which a viewer may keep open) is copied there first. It inherits nothing:
+/// ShellExecuteW passes no handles on. False when nothing was opened.
+#[cfg(windows)]
+pub fn open_outside(target: &str, app: &Path) -> bool {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let temp = std::env::temp_dir();
+    let mut target = target.to_owned();
+    let file = Path::new(&target);
+    if file.starts_with(app) && file.is_file() {
+        let dir = temp.join("IAF-opened");
+        let copy = dir.join(file.file_name().unwrap_or_default());
+        // A copy a viewer still holds open cannot be written again: that one is opened.
+        if std::fs::create_dir_all(&dir).and_then(|()| std::fs::copy(file, &copy)).is_ok() || copy.is_file() {
+            target = copy.to_string_lossy().into_owned();
+        }
+    }
+    let wide = |s: &std::ffi::OsStr| std::os::windows::ffi::OsStrExt::encode_wide(s).chain([0]).collect::<Vec<u16>>();
+    let (target, dir) = (wide(target.as_ref()), wide(temp.as_os_str()));
+    // SAFETY: both strings are NUL-terminated and outlive the call; null for the rest is the default.
+    let r = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            target.as_ptr(),
+            std::ptr::null(),
+            dir.as_ptr(),
+            SW_SHOWNORMAL,
+        )
+    };
+    r as usize > 32
+}
+
 /// `from` copied to `to`, links as links (a macOS app's frameworks), the files' permissions kept.
 fn copy_tree(from: &Path, to: &Path) -> Result<()> {
     std::fs::create_dir_all(to)?;

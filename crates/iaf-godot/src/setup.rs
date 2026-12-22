@@ -305,6 +305,19 @@ impl IafSetup {
         iaf_setup::update::launch(exe.to_string().as_ref(), &args, cwd.to_string().as_ref()).map_or(-1, i64::from)
     }
 
+    /// `update::open_outside` for the game in `app`: false when the caller has to open `target` itself (every system
+    /// but Windows, and a failure).
+    #[func]
+    fn update_open_outside(target: GString, app: GString) -> bool {
+        #[cfg(windows)]
+        return iaf_setup::update::open_outside(&target.to_string(), app.to_string().as_ref());
+        #[cfg(not(windows))]
+        {
+            let _ = (target, app);
+            false
+        }
+    }
+
     /// Starts a background job (gdext objects can only be called on the main thread, so the slow checks run here);
     /// `result(job)` gives its answer. `job` is a kind, optionally with `#<anything>` after it:
     /// - "preview" [assets, repo, inputs JSON]: {step id: true when a run would find it up to date} (reads the inputs);

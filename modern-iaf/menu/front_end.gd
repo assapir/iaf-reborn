@@ -2645,13 +2645,13 @@ func _act_telemetry_delete() -> void:
 
 ## Preferences → General → Privacy: the site's privacy page in the browser (telemetry-plan.md §7.1).
 func _act_telemetry_privacy() -> void:
-	OS.shell_open(Settings.privacy_url())
+	Settings.open_outside(Settings.privacy_url())
 
 
 ## Preferences → General → Report a problem: the crash page's prefilled GitHub issue (front-end.md §11) in the browser,
 ## with nothing failed; the player writes what happened and sends it there.
 func _act_report_problem() -> void:
-	OS.shell_open(report_url())
+	Settings.open_outside(report_url())
 
 
 func report_url() -> String:
@@ -3620,7 +3620,7 @@ func _page_manuals() -> void:
 	for m in manuals():
 		var of: Array = JETS.filter(func(j): return j.unit == m[0])
 		var t: String = full_name(of[0]) if not of.is_empty() else str(setup_strings.get("name", ""))
-		var b := _button(v, t, "Secondary", func(): OS.shell_open(m[1]))
+		var b := _button(v, t, "Secondary", func(): Settings.open_outside(m[1]))
 		b.name = "Manual_" + str(m[0])
 		b.disabled = not FileAccess.file_exists(m[1])
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

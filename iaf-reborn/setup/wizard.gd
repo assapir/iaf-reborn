@@ -299,7 +299,7 @@ func _link(text: String, url: String) -> LinkButton:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_color_override("font_color", ORANGE)
 	b.add_theme_color_override("font_hover_color", YELLOW)
-	b.pressed.connect(func(): OS.shell_open(url))
+	b.pressed.connect(func(): Settings.open_outside(url))
 	return b
 
 
@@ -609,7 +609,7 @@ func _rich(parent: Control, bbcode: String) -> RichTextLabel:
 	r.add_theme_constant_override("paragraph_separation", 4)
 	r.add_theme_color_override("default_color", TEXT)
 	r.meta_underlined = true
-	r.meta_clicked.connect(func(m): OS.shell_open(str(m)))
+	r.meta_clicked.connect(func(m): Settings.open_outside(str(m)))
 	# Links look and act like links: orange (as the link buttons), a hand over them.
 	r.meta_hover_started.connect(func(_m): r.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
 	r.meta_hover_ended.connect(func(_m): r.mouse_default_cursor_shape = Control.CURSOR_ARROW)

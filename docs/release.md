@@ -384,6 +384,10 @@ none of them.
    (tried again for up to 30 s, as Windows keeps a folder locked a moment after its program quit) and the new
    version is copied into the game's folder; a failed copy puts the old one back. A swap is refused while an
    earlier `.<folder>.old/` is still there. A failed update deletes its download.
+   On Windows, what the player opens from the game (a manual, a web link; `Settings.open_outside`) starts in the
+   temporary folder, and a file of the game is opened as a copy there, so a viewer left open does not keep the game's
+   folder from moving. When something else holds the folder (a program of the player's own inside it), the move fails
+   before anything changes, and the old version starts again and says the update did not install.
 6. The copy starts the game again from its folder with `--update-done --update-pid <its pid>` and waits for it to
    write `updates/started-<project>` (one file per game, as both share the per-user folder; `update::start_and_wait`
    keeps the program's handle). A start that is slow but alive (macOS's first-launch check) is waited for up to
