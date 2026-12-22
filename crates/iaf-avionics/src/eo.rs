@@ -7,7 +7,7 @@
 //! (heading, pitch).
 
 use crate::vec3::Vec3;
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::PI;
 
 /// The start elevation (0xbdb2b8c2 = −5°).
 pub const EL0: f64 = -0.08726646;
@@ -88,6 +88,7 @@ impl Default for Eo {
             mode: Mode::None,
             camera: false,
             limits: POD_LIMITS,
+            short_way: false,
             aim: Aim::Free,
             point: Vec3::ZERO,
             az: 0.0,
