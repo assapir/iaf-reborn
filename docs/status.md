@@ -148,7 +148,9 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   none), the APG-70I's 104 km and the AI's 30.8 NM, the F-15E's 500 rounds, the Python 5, seven GBU-31 (Mk 84) or GBU-31(V)3 (named
   BLU109), the GBU-28 (our record and model; laser-guided by the Ra'am's built-in targeting pod, 2026-11-08) and the GBU-39, the SPICE 1000,
   its own Arming art (setup's front view of Modern IAF's Ra'am, lit as the original's, the CFT stations apart), the TSD / info line / Jet list names, the livery
-  fixes, the pilot guide guides/f15i.md, the F-15E's Real HUD (real-hud.md "F-15E (F-15I Ra'am)"); on Modern IAF's
+  fixes, the pilot guide guides/f15i.md, the F-15E's Real HUD (real-hud.md "F-15E (F-15I Ra'am)": with its terrain-following limit carets and
+  turn obstacle windows, windows 2A, 4 and 16, the caged velocity vector and its ghost, the A-G designator box and range
+  bar, 2026-12-22); on Modern IAF's
   6-DoF (Physics), its own lift, a drag table by Mach and lift, thrust tables by Mach and height and fuel consumption
   fit together to the F-15E manual's stall, approach and performance charts (all within their tolerance but 12 cruise
   table cells that conflict), a store's drag by Mach on every modern jet, its flaps on their switch, tail strike and

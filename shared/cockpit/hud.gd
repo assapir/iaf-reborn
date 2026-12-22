@@ -710,7 +710,15 @@ func real_hud() -> Dictionary:
 		}
 	var lk: Dictionary = rd.get("lock", {})
 	var target := {}
-	if not lk.is_empty():
+	# Which sensor gives the HUD's target, and whether its range is measured (IafRealHud.target_from).
+	var lasing := bool(cockpit.eo.get("lasing", false))
+	var radar_ground: bool = not rd.get("real", {}).is_empty() and rd.get("designated", false)
+	var pod_at: Variant = cockpit.eo.get("tgp_at")
+	var from: Vector2i = ClassDB.class_call_static(
+		"IafRealHud", "target_from", not lk.is_empty(), radar_ground, pod_at != null, lasing, cockpit.mpd != null
+	)
+	var ag_ranged: bool = from.y == 1
+	if from.x == 1:
 		target = {
 			"range_m": float(lk.dist),
 			"closure": float(rd.get("closure", 0.0)),
@@ -719,10 +727,10 @@ func real_hud() -> Dictionary:
 			# Ours, Modern IAF's F-35I: the lock's combat ID (ews.gd state.ident) in its helmet.
 			"ident": cockpit.ews.get("ident", {}).get(lk.get("key", ""))
 		}
-	elif cockpit.eo.get("tgp_at") != null or (not rd.get("real", {}).is_empty() and rd.get("designated", false)):
+	elif from.x > 1:
 		# Ours, the real FCR's designated ground point (docs/radar.md §9.7), or the targeting pod's aim point once it
 		# tracks off the SPI (modern-iaf/docs/weapons.md §7.2): its TD box and slant range.
-		var dp: Vector3 = cockpit.eo.tgp_at if cockpit.eo.get("tgp_at") != null else rd.desig
+		var dp: Vector3 = pod_at if from.x == 3 else rd.desig
 		var dist := 0.0
 		if camera != null and host_world_to_scene.is_valid():
 			dist = camera.global_position.distance_to(host_world_to_scene.call(dp))
@@ -841,6 +849,7 @@ func real_hud() -> Dictionary:
 		"weapons":
 		{
 			"hud_mode": mode,
+			"ag_ranged": ag_ranged,
 			"name": wp.get("name", ""),
 			"selected": wp.get("total", 0),
 			"srm": wp.get("srm", 0),

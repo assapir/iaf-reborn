@@ -32,12 +32,29 @@ const RALT_ZERO: f64 = 0.79;
 /// The bank scale's centre (y) and radius (x fraction).
 const BANK_Y: f64 = 0.24;
 const BANK_R: f64 = 0.35;
-/// Rows 9 px apart (the HUD font).
+/// The bank pointer's length (inside the scale), and the HUD font's width a character.
+const BANK_POINTER: f64 = 6.0;
+const CHAR: f64 = 5.0;
+/// Windows 8 and 9's rows above and below the velocity vector (inferred), and the margin that keeps them on the field.
+const TF_WARN_DY: f64 = 2.0;
+const TF_CAUTION_DY: f64 = 3.0;
+const TF_WINDOW_INSET: f64 = 30.0;
+/// The top of the HUD camera's box, which stands in front of the foot of the combiner in our F-15I cockpit, as a
+/// fraction of the field's half height under its centre (measured on a render from the pilot's eye,
+/// modern-iaf/tests/_f15i_hud_windows_shot.gd). Every symbol held inside the field stays above it.
+const CAMERA_TOP: f64 = 0.80;
+/// Rows 9 px apart (the HUD font), its capitals 7 px over the baseline.
 const ROW: f64 = 9.0;
+const CAPS: f64 = 7.0;
 /// The heading scale: 30° (window 12A: "the displayed 30° scale") over this many px either side, 2° ticks, labels
 /// every 10° (inferred: widened from the figure's third of the frame so that the two-digit labels stay apart).
 const HDG_HALF: f64 = 45.0;
 const HDG_WINDOW: f64 = 30.0;
+/// The heading scale's line under the field's top, and the command heading's digits under that line: its lowest ink.
+const HDG_Y: f64 = 10.0;
+const HDG_CMD_DY: f64 = 13.0;
+/// The gap the TF box keeps under them.
+const HDG_CLEAR: f64 = 2.0;
 /// Break X (p. 1-71): dive steeper than 3°, the pull-out on a 4.0 g pull attained in 2 s (ours: one second at the
 /// present sink stands for the onset), shown when the recovery ends below 200 ft of radar altitude.
 const BREAK_DIVE_DEG: f64 = 3.0;
@@ -59,6 +76,19 @@ impl Fit {
 }
 
 pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame {
+    // The velocity vector caged (the laser fire button in NAV / INST, p. 1-69), and while snap-look or look-into-turn
+    // shifts the FLIR picture: centred laterally, with the pitch ladder and steering on it, and a ghost vector at the
+    // true velocity, held 1.5° inside the field's edge.
+    let caged = (i.panel.vv_caged && i.weapons.hud_mode == 0) || i.panel.flir_shift;
+    let ghost = i.fpm.filter(|_| caged);
+    let held;
+    let i = match i.fpm {
+        Some(p) if caged => {
+            held = Input { fpm: Some((i.boresight.0, p.1)), ..i.clone() };
+            &held
+        }
+        _ => i,
+    };
     let mut fr = Frame::default();
     let w = &i.weapons;
     let mode = w.hud_mode;
@@ -71,28 +101,41 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     // The LANTIRN navigation pod's terrain following while its TFR works (`Panel::tf`, the F-16's cues: the pod's).
     let tf = i.panel.tf.as_ref();
     let o = &mut fr.outer;
+    // The part of the field a held symbol is held in: all of it above the HUD camera.
+    let held_in = Field { bottom: fit.at(0.0, CAMERA_TOP).1, ..f };
 
     heading(o, f, i);
     // Left: window 1 (boxed CAS), 2 (AoA); 5 (rounds / missiles), 6 (Mach, gear up), 7 (g, gear up).
     let (lx, by) = fit.at(LEFT_X, BOX_Y);
-    // Its source letter left of the box (fig. 1-22): C calibrated, T true or G ground speed (the UFC's DATA 1).
-    let (src, kt) = match i.speed_src {
-        1 => ("T", i.tas_ms * 3600.0 / 1852.0),
-        2 => ("G", i.ground_kt),
-        _ => ("C", i.kcas),
-    };
     // Outside the TF speed band the airspeed flashes (inferred: as the F-16's scale, research/pods.md §3.3).
     let shown = if tf.is_some_and(|t| t.speed_out) && !f16::flash_on(i.time_s) {
         String::new()
     } else {
-        format!("{}", kt.max(0.0).round() as i64)
+        format!("{}", i.kcas.max(0.0).round() as i64)
     };
     boxed(o, lx - 30.0, by, lx, &shown, Align::Right);
-    o.push(text((lx - 32.0, by + 3.0), src, Align::Right));
+    // C, calibrated (fig. 1-22).
+    o.push(text((lx - 32.0, by + 3.0), "C", Align::Right));
     o.push(text((lx, by + 5.0 + ROW + 1.0), format!("α {:.1}", i.aoa_deg), Align::Right));
-    // The command ground speed just below the AoA while the UFC's DATA 2 selects CG (TO p. 1-63).
+    // Under it: window 2A, the true or ground speed the UFC's DATA 1 selects; the command ground speed while DATA 2
+    // selects CG (TO p. 1-63); 3, the left turn obstacle; 4, IN CMD.
+    let mut under = Vec::new();
+    match i.speed_src {
+        1 => under.push(format!("T {}", (i.tas_ms * 3600.0 / 1852.0).round() as i64)),
+        2 => under.push(format!("G {}", i.ground_kt.round() as i64)),
+        _ => {}
+    }
     if let Some(cg) = i.cg_kt {
-        o.push(text((lx, by + 5.0 + 2.0 * ROW + 1.0), format!("CG {}", cg.round() as i64), Align::Right));
+        under.push(format!("CG {}", cg.round() as i64));
+    }
+    if tf.is_some_and(|t| t.obst_left) {
+        under.push("OBST".into());
+    }
+    if i.panel.in_cmd {
+        under.push("IN CMD".into());
+    }
+    for (k, t) in under.into_iter().enumerate() {
+        o.push(text((lx, by + 5.0 + (k + 2) as f64 * ROW + 1.0), t, Align::Right));
     }
     let (_, ly) = fit.at(0.0, LOW_Y);
     let mut rows = Vec::new();
@@ -137,8 +180,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     if let Some(agl) = i.agl_ft.filter(|_| !aa && !i.ralt_off) {
         o.push(text((rx, ry), format!("R {}", (agl / 10.0).round() as i64 * 10), Align::Left));
     }
-    // 16, the row over 17 (fig. 1-23 sheet 1): the INS alignment's titling (TO p. 1-126, note 12: GC NO TAXI, GC
-    // 15.9, GC OK, NAV DEGD …).
+    // Over window 17: 15, the right turn obstacle; 16, the INS alignment's titling (fig. 1-23 sheet 1; TO p. 1-126,
+    // note 12: GC NO TAXI, GC 15.9, GC OK, NAV DEGD …).
+    if tf.is_some_and(|t| t.obst_right) {
+        o.push(text((rx, ly - 2.0 * ROW), "OBST", Align::Left));
+    }
     if !i.panel.ins_title.is_empty() {
         o.push(text((rx, ly - ROW), i.panel.ins_title.clone(), Align::Left));
     }
@@ -150,6 +196,8 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     // 18: range with its source letter.
     match (aa, i.target, i.steerpoint) {
         (true, Some(t), _) => right.push(format!("R{:.1}", t.range_m / NM)),
+        // G, the A-G designated range (p. 1-80).
+        (false, Some(t), _) if ag && t.range_m > 0.0 => right.push(format!("G{:.1}", t.range_m / NM)),
         (false, _, Some(s)) => right.push(format!("N{:.1}", s.dist_m / NM)),
         _ => {}
     }
@@ -202,7 +250,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     }
     // The bank scale in NAV, and in terrain following with NAV or A/G (p. 1-70).
     if (mode == 0 || (ag && tf.is_some())) && !i.gear_down {
-        bank_scale(o, &fit, i.roll_deg);
+        bank_scale(o, &fit, i.roll_deg, tf.map(|t| t.bank_limit_deg));
     }
 
     // The field.
@@ -247,12 +295,68 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
             horizon_tabs: true,
         };
         ladder(p, i, fpm, f, style);
-        marker(p, fpm, i.mr(6.0), i.mr(8.0), i.mr(5.0));
+        // The caged vector flashes (p. 1-69).
+        if !caged || f16::flash_on(i.time_s) {
+            marker(p, fpm, i.mr(6.0), i.mr(8.0), i.mr(5.0));
+        }
         if let Some(t) = tf {
-            f16::tf_cues(p, i, f, fpm, t);
+            // The pitch command (p. 1-102): the box in manual TF, a bar in automatic TF, held whole (inferred: the TO
+            // gives no rule at the field's edge): above the HUD camera, inside the sides, and under the heading scale,
+            // which wins over a velocity vector that high.
+            let h = i.mr(f16::TF_BOX_MR);
+            let half_w = if t.auto { 2.0 * h } else { h };
+            let at = (fpm.0.clamp(f.left + half_w, f.right - half_w), fpm.1);
+            let above = |y: f64| (at.1 - y) / i.deg(1.0);
+            let lowest = above(held_in.bottom - h);
+            let highest = above(f.top + HDG_Y + HDG_CMD_DY + HDG_CLEAR + h);
+            let t = TfCue { above_deg: t.above_deg.max(lowest).min(highest), ..t.clone() };
+            if t.auto {
+                let (c, h) = f16::tf_box(&mut Vec::new(), i, f, at, &t);
+                p.push(line((c.0 - 2.0 * h, c.1), (c.0 + 2.0 * h, c.1)));
+            } else {
+                f16::tf_box(p, i, f, at, &t);
+            }
         }
     }
-    if aa
+    if let Some(at) = ghost {
+        let (at, _) = within(held_in, i.deg(1.5)).clamp_from(i.boresight, at);
+        super::dashed_marker(p, at, i.mr(6.0), i.mr(8.0), i.mr(5.0));
+    }
+    // Windows 8 (the TF warnings: the fly-up) above and 9 (its cautions) below the velocity vector, which they follow
+    // (p. 1-72), held inside the field above the HUD camera.
+    if let Some(t) = tf {
+        let (x, y) = held_in.inset(TF_WINDOW_INSET).clamp_from(i.boresight, i.fpm.unwrap_or(i.boresight)).0;
+        // Held on the field vertically too (inferred: the TO gives no rule): on its top or bottom edge, and on the other
+        // side of the velocity vector once that edge would put them on its symbol.
+        let above = (y - TF_WARN_DY * ROW).max(f.top + CAPS);
+        let cautions = [t.limit.then_some("LIMIT"), t.no_ter.then_some("NO TER")];
+        let cautions = cautions.into_iter().flatten().collect::<Vec<_>>().join(" ");
+        // Low on the HUD they also stay over the bank scale, where that scale shows (inferred), the warning a row over
+        // the cautions.
+        let banked = (mode == 0 || ag) && !i.gear_down;
+        let lowest = |s: &str| {
+            let scale = if banked { over_bank_scale(&fit, x, s) } else { f64::MAX };
+            held_in.bottom.min(scale)
+        };
+        let low = lowest(&cautions);
+        let below = (y + TF_CAUTION_DY * ROW).min(low);
+        let caution = if below - CAPS > y + i.mr(6.0) { below } else { (y - i.mr(11.0) - 1.0).min(low) };
+        let above = match t.fly_up {
+            Some(s) => above.min(if cautions.is_empty() { lowest(s) } else { lowest(s).min(caution - ROW) }),
+            None => above,
+        };
+        let warn = if above < y - i.mr(11.0) { above } else { y + i.mr(6.0) + CAPS + 1.0 };
+        if let Some(s) = t.fly_up
+            && f16::flash_on(i.time_s)
+        {
+            p.push(text((x, warn), s, Align::Centre));
+        }
+        if !cautions.is_empty() {
+            p.push(text((x, caution), cautions, Align::Centre));
+        }
+    }
+    // The target designator box: the radar's target (A-A), the designated ground point (A-G; a GPS bomb draws its own).
+    if (aa || (ag && gps.is_none()))
         && let Some(t) = i.target
         && let Some(at) = t.at.filter(|a| f.contains(*a))
     {
@@ -266,7 +370,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
             if mode == 2
                 && let Some(s) = w.steering
             {
-                let (q, _) = f.clamp_from(c, s);
+                let (q, _) = within(held_in, i.mr(3.0)).clamp_from(c, s);
                 p.push(Prim::Dot { c: q, r: i.mr(3.0) });
             }
             if mode == 1
@@ -283,10 +387,15 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
                 f15::lcos(p, i, c);
             }
         }
-        5 | 6 if gps.is_some() => gps_cues(p, o, i, f, (sx, sy, half), i.mr(4.0), false),
+        5 | 6 if gps.is_some() => gps_cues(p, o, i, (f, held_in), (sx, sy, half), i.mr(4.0), false),
         4..=6 => {
             if let Some(c) = w.pipper {
                 reticle(p, i, c);
+                if w.ag_ranged
+                    && let Some(t) = i.target
+                {
+                    range_bar(p, i, c, t.range_m / FT);
+                }
             }
             if let Some(t) = w.delay.and_then(|d| d.target) {
                 diamond(p, t, i.mr(5.0));
@@ -301,6 +410,20 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         p.push(line((f.left + 10.0, f.bottom - 10.0), (f.right - 10.0, f.top + 20.0)));
     }
     fr
+}
+
+/// The lowest baseline at which the legend `s`, centred on `x`, is over the bank scale's pointer at any bank.
+fn over_bank_scale(fit: &Fit, x: f64, s: &str) -> f64 {
+    let (cx, cy) = fit.at(0.0, BANK_Y);
+    let r = BANK_R * fit.hw - BANK_POINTER;
+    let dx = (x - cx).abs() + 0.5 * CHAR * s.len() as f64;
+    // The scale ends at 60° of bank: no lower than half its radius.
+    cy + (r * r - dx * dx).max(0.25 * r * r).sqrt() - 1.0
+}
+
+/// The field `d` in from all four edges: where a symbol's centre stays for the whole of it to show.
+fn within(f: Field, d: f64) -> Field {
+    Field { top: f.top + d, bottom: f.bottom - d, ..f.inset(d) }
 }
 
 /// Window 19 in the A/A modes (TO 1F-15E-1 "HUD Window 19"; fig. 1-23 sheet 4 `35 SEC` and `LOST`, in all four
@@ -365,7 +488,7 @@ fn mmss(t: f64) -> String {
 /// command heading marker (the steerpoint's bearing) on it, held at its end with the bearing's digits (window 12A)
 /// when outside.
 fn heading(p: &mut Vec<Prim>, f: Field, i: &Input) {
-    let y = f.top + 10.0;
+    let y = f.top + HDG_Y;
     let k = 2.0 * HDG_HALF / HDG_WINDOW;
     p.push(line((-HDG_HALF, y), (HDG_HALF, y)));
     let hdg = i.heading_deg;
@@ -390,7 +513,7 @@ fn heading(p: &mut Vec<Prim>, f: Field, i: &Input) {
         }
         if (d * k).abs() > HDG_HALF {
             let b = (s.bearing_deg.round() as i64).rem_euclid(360);
-            p.push(text((x, y + 13.0), format!("{b:03}"), Align::Centre));
+            p.push(text((x, y + HDG_CMD_DY), format!("{b:03}"), Align::Centre));
         }
     }
 }
@@ -427,7 +550,7 @@ fn thermometer(p: &mut Vec<Prim>, fit: &Fit, agl: f64) {
 
 /// The bank angle scale (p. 1-70) at the bottom: ticks at 0, 10, 20, 30, 45 and 60° either side, 0° and 45° double
 /// width, 30° and 60° double length; the pointer at the bank (inferred: the F-16's lower roll scale's sense).
-fn bank_scale(p: &mut Vec<Prim>, fit: &Fit, roll: f64) {
+fn bank_scale(p: &mut Vec<Prim>, fit: &Fit, roll: f64, limit: Option<f64>) {
     let (cx, cy) = fit.at(0.0, BANK_Y);
     let r = BANK_R * fit.hw;
     let at = |deg: f64, rr: f64| {
@@ -446,13 +569,29 @@ fn bank_scale(p: &mut Vec<Prim>, fit: &Fit, roll: f64) {
         }
     }
     let b = roll.clamp(-60.0, 60.0);
-    p.push(line(at(b, r - 6.0), at(b, r)));
+    p.push(line(at(b, r - BANK_POINTER), at(b, r)));
+    // The terrain following bank limit carets, outside the ticks, pointing in (p. 1-70).
+    for s in limit.into_iter().flat_map(|l| [-l, l]) {
+        p.push(line(at(s - 3.0, r + 11.0), at(s, r + 7.0)));
+        p.push(line(at(s, r + 7.0), at(s + 3.0, r + 11.0)));
+    }
 }
 
 /// The A-G reticle (p. 1-71): a 50 mil circle and a 2 mil pipper.
 fn reticle(p: &mut Vec<Prim>, i: &Input, c: P) {
     p.push(Prim::Circle { c, r: i.mr(25.0) });
     p.push(Prim::Dot { c, r: i.mr(1.0).max(0.8) });
+}
+
+/// The reticle range bar (p. 1-71): the slant range round the inside of the 50 mil circle, clockwise from 12 o'clock,
+/// a revolution 12,000 ft, to 23,000 ft; the index a tick at its end, the second revolution inside the first.
+fn range_bar(p: &mut Vec<Prim>, i: &Input, c: P, range_ft: f64) {
+    let turns = range_ft.clamp(0.0, 23_000.0) / 12_000.0;
+    let (r, frac) = if turns > 1.0 { (i.mr(19.0), turns - 1.0) } else { (i.mr(22.0), turns) };
+    p.push(Prim::Arc { c, r, from: 0.0, sweep: std::f64::consts::TAU * frac });
+    let a = std::f64::consts::TAU * frac;
+    let at = |rr: f64| (c.0 + rr * a.sin(), c.1 - rr * a.cos());
+    p.push(line(at(r - i.mr(3.0)), at(r + i.mr(3.0))));
 }
 
 /// Break X (p. 1-71): diving more than 3° with a radar altitude, and the pull-out (a 4 g pull; `BREAK_ONSET_S`) ends
@@ -540,6 +679,207 @@ mod tests {
         assert!(t.contains(&"IN RNG".to_string()) && t.iter().any(|s| s.ends_with("TIMPCT")), "{t:?}");
     }
 
+    /// The fly-up's legend stays on the field and off the velocity vector's symbol with the vector at the field's top.
+    #[test]
+    fn tf_warning_stays_in_the_field_with_the_vector_high() {
+        let mut i = nav();
+        i.time_s = 0.0;
+        for y in [-70.0, -66.0, -60.0, -50.0, -40.0, 0.0] {
+            i.fpm = Some((0.0, y));
+            i.panel.tf = Some(TfCue { fly_up: Some("FLY UP"), ..TfCue::default() });
+            let fr = frame(FIELD, &i, false, false);
+            let at = fr
+                .field
+                .iter()
+                .find_map(|p| match p {
+                    Prim::Text { at, text, .. } if text == "FLY UP" => Some(*at),
+                    _ => None,
+                })
+                .expect("the warning");
+            assert!(at.1 - CAPS >= FIELD.top, "{y}: {at:?}");
+            assert!(at.1 < y - i.mr(11.0) || at.1 - CAPS > y + i.mr(6.0), "{y}: {at:?} on the symbol");
+        }
+    }
+
+    /// LIMIT / NO TER stay on the field and off the velocity vector's symbol at high angles of attack.
+    #[test]
+    fn tf_cautions_stay_in_the_field_at_high_aoa() {
+        let mut i = nav();
+        for y in [0.0, 20.0, 44.0, 50.0, 60.0, 68.0, 70.0, 90.0] {
+            i.fpm = Some((0.0, y));
+            i.panel.tf = Some(TfCue { limit: true, no_ter: true, ..TfCue::default() });
+            let fr = frame(FIELD, &i, false, false);
+            let at = fr
+                .field
+                .iter()
+                .find_map(|p| match p {
+                    Prim::Text { at, text, .. } if text == "LIMIT NO TER" => Some(*at),
+                    _ => None,
+                })
+                .expect("the cautions");
+            let vv = y.min(camera_top());
+            assert!(at.1 <= camera_top() && at.1 - CAPS >= FIELD.top, "{y}: {at:?}");
+            assert!(at.1 - CAPS > vv + i.mr(6.0) || at.1 <= vv - i.mr(11.0), "{y}: {at:?} on the symbol");
+        }
+    }
+
+    fn camera_top() -> f64 {
+        let hh = 0.5 * (FIELD.bottom - FIELD.top);
+        FIELD.centre_y() + CAMERA_TOP * hh
+    }
+
+    /// The TF box / bar whole, above the HUD camera and inside the sides, however steep the dive commanded and wherever
+    /// the velocity vector is.
+    #[test]
+    fn tf_box_stays_whole_above_the_hud_camera() {
+        let mut i = nav();
+        for (x, y) in [(0.0, 0.0), (0.0, 60.0), (0.0, 90.0), (-200.0, 20.0), (200.0, 90.0)] {
+            i.fpm = Some((x, y));
+            i.panel.tf = None;
+            let plain = frame(FIELD, &i, false, false).field;
+            for (above_deg, auto) in [-90.0, -10.0, -2.0, 0.0].into_iter().flat_map(|d| [(d, false), (d, true)]) {
+                i.panel.tf = Some(TfCue { above_deg, auto, ..TfCue::default() });
+                let with = frame(FIELD, &i, false, false).field;
+                let sides: Vec<_> = with.iter().filter(|p| !plain.contains(p)).collect();
+                assert_eq!(sides.len(), if auto { 1 } else { 4 }, "({x}, {y}) {above_deg}");
+                for p in sides {
+                    let Prim::Line { a, b } = p else { panic!("{p:?}") };
+                    for q in [a, b] {
+                        assert!(q.1 <= camera_top() + 1e-9, "({x}, {y}) {above_deg}: {p:?} on the camera");
+                        assert!(q.0 >= FIELD.left - 1e-9 && q.0 <= FIELD.right + 1e-9, "({x}, {y}): {p:?} cut");
+                    }
+                }
+            }
+        }
+    }
+
+    /// The fly-up's legend and LIMIT / NO TER never on the bank scale or each other, wherever the velocity vector is.
+    #[test]
+    fn tf_legends_stay_off_the_bank_scale() {
+        // The F-15I's field (its cockpit's [HUD] borders).
+        let field = Field { left: -171.0, top: -127.0, right: 171.0, bottom: 127.0 };
+        let fit = Fit { c: (0.0, 0.0), hw: 171.0, hh: 127.0 };
+        let mut i = nav();
+        i.time_s = 0.0;
+        // Both legends and each alone, in NAV and A/G.
+        let sets = [(true, true), (true, false), (false, true)];
+        for ((up, caution), mode) in sets.into_iter().flat_map(|c| [(c, 0), (c, 5)]) {
+            i.weapons.hud_mode = mode;
+            for (roll, limit) in [(-60.0, 0.0), (-30.0, 30.0), (0.0, 0.0), (15.0, 60.0), (60.0, 45.0)] {
+                let mut scale = Vec::new();
+                bank_scale(&mut scale, &fit, roll, Some(limit));
+                for x in [-100.0, -40.0, 0.0, 25.0, 100.0] {
+                    for y in [0.0, 60.0, 75.0, 90.0, 106.0, 200.0] {
+                        i.fpm = Some((x, y));
+                        let fly_up = up.then_some("OBSTACLE");
+                        i.panel.tf = Some(TfCue { limit: caution, no_ter: caution, fly_up, ..TfCue::default() });
+                        let legends: Vec<_> = frame(field, &i, false, false)
+                            .field
+                            .into_iter()
+                            .filter_map(|p| match p {
+                                Prim::Text { at, text, .. } if text == "OBSTACLE" || text == "LIMIT NO TER" => {
+                                    Some((at, 0.5 * CHAR * text.len() as f64))
+                                }
+                                _ => None,
+                            })
+                            .collect();
+                        assert_eq!(legends.len(), usize::from(up) + usize::from(caution), "({x}, {y})");
+                        if let [a, b] = legends[..] {
+                            assert!((a.0.1 - b.0.1).abs() >= CAPS, "({x}, {y}): {legends:?}");
+                        }
+                        for (at, half) in legends {
+                            for p in &scale {
+                                let Prim::Line { a, b } = p else { panic!("{p:?}") };
+                                for q in [*a, *b, (0.5 * (a.0 + b.0), 0.5 * (a.1 + b.1))] {
+                                    let on = (q.0 - at.0).abs() < half && q.1 > at.1 - CAPS && q.1 < at.1;
+                                    assert!(!on, "bank {roll}, vector ({x}, {y}): {at:?} on {q:?}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The ghost vector, the MRM steering dot and the GPS bomb's box whole above the HUD camera, however far out.
+    #[test]
+    fn held_symbols_stay_above_the_hud_camera() {
+        for (x, y) in [(0.0, 500.0), (0.0, -500.0), (500.0, 40.0), (-500.0, 500.0)] {
+            let mut i = nav();
+            i.panel.vv_caged = true;
+            i.fpm = Some((x, y));
+            let arcs: Vec<_> = frame(FIELD, &i, false, false)
+                .field
+                .into_iter()
+                .filter_map(|p| if let Prim::Arc { c, r, .. } = p { Some((c, r)) } else { None })
+                .collect();
+            assert!(!arcs.is_empty(), "the ghost");
+            for (c, r) in arcs {
+                assert!(c.1 + r <= camera_top() && c.1 - r >= FIELD.top, "({x}, {y}): {c:?}");
+                assert!(c.0 - r >= FIELD.left && c.0 + r <= FIELD.right, "({x}, {y}): {c:?}");
+            }
+            let mut i = nav();
+            i.weapons.hud_mode = 2;
+            i.weapons.steering = Some((x, y));
+            let dot = frame(FIELD, &i, false, false)
+                .field
+                .into_iter()
+                .find_map(|p| if let Prim::Dot { c, r } = p { Some((c, r)) } else { None })
+                .expect("the steering dot");
+            assert!(dot.0.1 + dot.1 <= camera_top() + 1e-9, "({x}, {y}): {dot:?}");
+            let mut i = nav();
+            i.weapons.hud_mode = 5;
+            let lar = crate::gps::Lar { range: 8000.0, rmin: 2000.0, rmax: 12_000.0, in_range: true, tmr: None };
+            i.weapons.gps = Some(GpsCue { pre: true, at: Some((x, y)), lar });
+            let side = 2.0 * i.mr(4.0);
+            let edges: Vec<_> = frame(FIELD, &i, false, false)
+                .field
+                .into_iter()
+                .filter_map(|p| match p {
+                    Prim::Line { a, b } if a.1 == b.1 && ((b.0 - a.0).abs() - side).abs() < 1e-9 => Some(a.1),
+                    _ => None,
+                })
+                .collect();
+            assert!(edges.len() >= 2, "({x}, {y}): the box {edges:?}");
+            assert!(edges.iter().all(|&e| e <= camera_top() + 1e-9), "({x}, {y}): {edges:?}");
+        }
+    }
+
+    /// The TF box under the heading scale, however high the climb commanded and wherever the velocity vector is.
+    #[test]
+    fn tf_box_never_reaches_the_heading_scale() {
+        let mut i = nav();
+        i.steerpoint.as_mut().unwrap().bearing_deg = i.heading_deg + 120.0;
+        let mut scale = Vec::new();
+        heading(&mut scale, FIELD, &i);
+        let lowest = scale
+            .iter()
+            .map(|p| match p {
+                Prim::Line { a, b } => a.1.max(b.1),
+                Prim::Text { at, .. } => at.1,
+                _ => panic!("a new kind of symbol on the heading scale"),
+            })
+            .fold(f64::MIN, f64::max);
+        for y in [-60.0, -30.0, 0.0, 40.0] {
+            i.fpm = Some((0.0, y));
+            i.panel.tf = None;
+            let plain = frame(FIELD, &i, false, false).field;
+            for (above_deg, auto) in
+                [-2.0, 0.0, 2.0, 5.0, 10.0, 30.0, 90.0].into_iter().flat_map(|d| [(d, false), (d, true)])
+            {
+                i.panel.tf = Some(TfCue { above_deg, auto, ..TfCue::default() });
+                let with = frame(FIELD, &i, false, false).field;
+                let sides: Vec<_> = with.iter().filter(|p| !plain.contains(p)).collect();
+                assert_eq!(sides.len(), if auto { 1 } else { 4 }, "the box's sides or the bar at {y} {above_deg}");
+                for p in sides {
+                    let Prim::Line { a, b } = p else { panic!("{p:?}") };
+                    assert!(a.1.min(b.1) > lowest, "vector {y}, climb {above_deg}: {p:?} against {lowest}");
+                }
+            }
+        }
+    }
+
     /// The navigation pod's terrain following: the TF box (four lines more), LIMIT, NO TER and the fly-up's legend in
     /// the field; the bank scale in A/G too; the airspeed flashing outside the TF speed band.
     #[test]
@@ -547,18 +887,62 @@ mod tests {
         let mut i = nav();
         i.weapons.hud_mode = 5;
         let plain = frame(FIELD, &i, false, false);
-        i.panel.tf = Some(TfCue { above_deg: 2.0, limit: true, fly_up: Some("FLY UP"), no_ter: true, speed_out: true });
+        i.panel.tf = Some(TfCue {
+            above_deg: 2.0,
+            auto: false,
+            limit: true,
+            fly_up: Some("FLY UP"),
+            no_ter: true,
+            speed_out: true,
+            bank_limit_deg: 30.0,
+            obst_left: true,
+            obst_right: true,
+        });
         i.time_s = 0.0;
         let fr = frame(FIELD, &i, false, false);
         let t = texts(&fr.field);
-        for want in ["LIMIT", "NO TER", "FLY UP"] {
+        for want in ["LIMIT NO TER", "FLY UP"] {
             assert!(t.contains(&want), "{want} in {t:?}");
         }
-        assert_eq!(fr.field.len(), plain.field.len() + 4 + 3, "the TF box's four sides and three legends");
+        assert_eq!(fr.field.len(), plain.field.len() + 4 + 2, "the TF box's four sides, windows 8 and 9");
         assert!(fr.outer.len() > plain.outer.len(), "the bank scale in A/G with TF");
+        assert_eq!(texts(&fr.outer).iter().filter(|s| **s == "OBST").count(), 2, "windows 3 and 15");
         assert!(texts(&fr.outer).contains(&"352"), "the airspeed's lit half");
         i.time_s = 0.3;
         assert!(!texts(&frame(FIELD, &i, false, false).outer).contains(&"352"), "its dark half");
+    }
+
+    #[test]
+    fn windows_2a_and_4() {
+        let mut i = nav();
+        i.speed_src = 2;
+        i.ground_kt = 431.0;
+        i.panel.in_cmd = true;
+        let fr = frame(FIELD, &i, false, false);
+        let t = texts(&fr.outer);
+        for want in ["G 431", "IN CMD"] {
+            assert!(t.contains(&want), "{want} in {t:?}");
+        }
+    }
+
+    /// The caged vector sits on the boresight's azimuth with the ghost at the true velocity.
+    #[test]
+    fn caged_velocity_vector_and_its_ghost() {
+        let mut i = nav();
+        i.fpm = Some((i.boresight.0 + 20.0, i.boresight.1 + 5.0));
+        i.time_s = 0.0;
+        let free = frame(FIELD, &i, false, false);
+        i.panel.vv_caged = true;
+        let caged = frame(FIELD, &i, false, false);
+        let circles = |fr: &Frame| {
+            fr.field
+                .iter()
+                .filter_map(|p| if let Prim::Circle { c, .. } = p { Some(c.0) } else { None })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(circles(&free), vec![i.boresight.0 + 20.0]);
+        assert_eq!(circles(&caged), vec![i.boresight.0]);
+        assert!(caged.field.iter().any(|p| matches!(p, Prim::Arc { .. })), "the ghost");
     }
 
     #[test]

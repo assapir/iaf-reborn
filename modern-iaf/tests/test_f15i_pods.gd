@@ -84,7 +84,9 @@ func _nav(tv: Node, nav, ctl) -> void:
 	sw[nav.TF_RDR] = 0.0
 	await frames(3)
 	check(nav.rf_pos() == 2 and not nav.out.get("operating", true), "TF RDR OFF: silent (%s)" % [nav.out])
+	check(not nav.obst_tracks(), "silent: no turn obstacle tracks")
 	sw[nav.TF_RDR] = 2.0
+	check(nav.obst_tracks(), "TF RDR ON: the turn obstacle tracks")
 	tv._command([242, 0, 0])
 	await frames(5)
 	check(nav.adv_on() and float(sw.get(nav.TF_COUPLE, 0.0)) == 1.0, "the ADV MODE key sets TF COUPLE")
@@ -122,6 +124,37 @@ func _tgt_ir(tv: Node, w, c) -> void:
 	m.queue_redraw()
 	await frames(5)
 	check(int(m.f15.shown.get("tgt_ir", {}).get("zoom", 0)) == z + 1, "PB19 zooms in (%d -> %s)" % [z, m.f15.shown])
+	# CZ slaves the pod to the SPI; a slew takes it off; lasing, the HUD's target is the pod's point.
+	w.select_ag()
+	await fly(tv, 0.5)
+	check(w.hud_mode >= 4, "A/G (%d)" % w.hud_mode)
+	w._eo_start(2)
+	# The navigation FLIR's picture on the HUD, the TGT IR commanded: the cursor keys are the pod's, not snap-look.
+	tv.cockpit_3d.clickable._system_put("nav_flir", 2.0, 1.0)
+	w.nav.power_at = -1.0e6
+	c.mpd.show(1, "TGT_IR")
+	c.dms(4)
+	c.dms(3)
+	await frames(3)
+	check(w.nav.picture_on() and c.soi_format() == "TGP", "the picture on, TGT IR commanded (%s)" % c.soi_format())
+	m.press(11)  # PB1: CZ
+	await fly(tv, 0.5)
+	check(w.tgp_slaved, "CZ: the pod on the SPI")
+	w.eo_pan(100, 0)
+	await fly(tv, 0.5)
+	w.eo_pan(0, 0)
+	w.mfd_event(0x6a)
+	await fly(tv, 0.5)
+	var at = c.eo.get("tgp_at")
+	check(
+		not w.tgp_slaved and w.eo.laser and at != null, "slewed and lasing: %s %s %s" % [w.hud_mode, w.eo_on_ground, at]
+	)
+	if at != null:
+		var target: Dictionary = c.hud._real_in.get("target", {})
+		var hud_at: Vector2 = target.get("at") if target.get("at") != null else Vector2.INF
+		var pod_px: Vector2 = c.hud._hud_point(at, true)
+		check(hud_at.distance_to(pod_px) < 2.0, "the HUD's target is the pod's point (%s %s)" % [hud_at, pod_px])
+	w.mfd_event(0x6a)
 
 
 func _ew(tv: Node, w, c) -> void:

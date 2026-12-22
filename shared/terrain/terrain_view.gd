@@ -3766,7 +3766,7 @@ func _command(cmd: Array) -> bool:
 		106:
 			# L (event 0x6a): the laser, with the FLIR pod.
 			if weapons != null:
-				weapons.mfd_event(0x6a)
+				weapons.laser_button()
 		60:
 			weapons.select_ag()
 		62:

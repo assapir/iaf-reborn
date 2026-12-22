@@ -361,6 +361,12 @@ Ours (what `f15e.rs` draws):
   fractions of the cockpit's HUD field from its centre, with rows 9 px apart (the HUD font is larger against the glass
   than the real HUD's; inferred). The heading scale is 90 px wide (the figure's would put its labels 3 px apart at
   the game's font; inferred).
+- Drawn: window 2A (`T 450` / `G 450` while the UFC selects it), 3 and 15 (`OBST`, a turn's obstacle), 4 (`IN CMD`),
+  8 and 9 (above and below the velocity vector: the fly-up's legend; `LIMIT` `NO TER`, side by side: ours, the TO shows one at a time and gives no order), 16 (the INS titling, f15i.md);
+  the TF bank limit carets on the bank scale; the
+  velocity vector caged by the laser fire button (NAV, the HUD in command, TO p. 1-69; p. 1-102 also names A/G, not built;
+  flashing, with the dashed ghost vector at the true velocity; also while snap-look or look-into-turn shifts the picture); in A-G the TD box on the designated point (the radar's, or the one the targeting pod tracks),
+  its range as `G` in window 18 and, for a radar or laser range, the reticle's range bar.
 - Drawn: windows 1 (`C`), 2, 5, 6, 7, 13 (`B`: the game's box shows the barometric altitude; one font size, the
   larger thousands digits not drawn), 14, 14A (outside A-A: the UFC selection taken as on), 17 (`NAV n`, `ILSN n`),
   18, 19 (nav time to go, `TREL` for the delayed CDIP, `TIMPCT` for a released GPS bomb; in the A/A modes the MRM time
@@ -377,10 +383,16 @@ Ours (what `f15e.rs` draws):
   the ILS bank and pitch steering bars (the F-15A/C's flight director).
 - Allowable g: the overload warning system's (f15i.md §6.1: the gross weight, the Mach number and the stores); a jet
   without one, its flight data's MaxG.
-- The missile letter: none for the Python 3 / 4 / 5 and the AIM-9X (the manual lists none; open).
-- Not drawn: windows 3, 4, 8, 9, 15, 16, 21 (terrain following, IN CMD, alignment, PDT altitude, training: the game
-  has none), 2A (true / ground speed: off unless selected on the UFC), the ghost velocity vector (no caging), command
-  velocity, the laser cue, the reticle range bar (the game gives the HUD no A-G slant range).
+- The missile letter: P for the Python 5 (inferred; the manual lists no Python); none for the Python 3 / 4 and the
+  AIM-9X (the manual lists none; open).
+- Not drawn: window 21, `TRNG` in all master modes while the armament control system (PACS) is in a training mode
+  (TO p. 1-81); its training programs and loads come with the mission data from the data transfer module (p. 1-44), and
+  the sim has no training stores or training releases. Also not drawn: PDT altitude, command velocity,
+  a laser firing legend (the TO shows none; lasing draws the range bar).
+- Held symbols (the TF command box or bar, windows 8 and 9, the ghost vector, the MRM steering dot, the GPS bomb's
+  box) stay whole inside the field and above the HUD camera, which stands in front of the combiner's foot in our
+  cockpit (the ghost 1.5° inside: TO p. 1-70; the rest inferred). The fly-up's legend and LIMIT / NO TER also stay
+  over the bank scale (inferred); the TF box or bar, which closes on the velocity vector, may pass through them.
 - Window 19 in the A/A modes (TO "HUD Window 19"; fig. 1-23 sheet 4 `35 SEC` and `LOST`, both in all four A/A master
   modes): the MRM time to go in whole seconds. Before the launch, steady, in MRM with a radar track between Rmax and
   Rmin: the selected MRM's predicted time of flight (`ChaseMotion::tof`: the post-launch count taken at the launch, so

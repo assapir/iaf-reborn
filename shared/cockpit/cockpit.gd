@@ -100,6 +100,8 @@ var das_aspect := 2.0
 var harm := {}
 ## Ours, Modern IAF's F-16s: the navigation pod (nav_pod.gd state(): the FLIR and the TFR; {} without one).
 var nav := {}
+## Ours, the F-15I: the HUD's velocity vector caged by the laser fire button (player_weapons.gd laser_button).
+var vv_caged := false
 var on_mfd_event: Callable
 var on_flir: Callable
 ## The RWR copy (FUN_00446200 → state+0xe80..: the first `count` slots): [{type, pos: Vector2, launch, active}].
@@ -804,11 +806,19 @@ func failure_flags() -> Array:
 func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
 		return {}
-	if ufc == null or mpd != null:  # ours: a jet without the F-16's panel (the Ra'am's) gets its nav pod's cues
-		var p := {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
+	if mpd != null:  # ours, the Ra'am's: its nav pod's cues and the F-15E HUD's windows
+		vv_caged = ClassDB.class_call_static("IafRealHud", "cage_kept", vv_caged, int(weapons.get("hud_mode", 0)))
+		var p := {
+			"tf": nav.get("hud_tf"),
+			"flir_shift": bool(nav.get("shifted", false)),
+			"vv_caged": vv_caged,
+			"in_cmd": bool(mpd.state(0).hud_cmd),
+		}
 		if not ins15.is_empty():
 			p.ins_title = String(ins15.title)  # the F-15I's INS titling, HUD window 16
 		return p
+	if ufc == null:  # ours: a jet without the F-16's panel gets its nav pod's cues
+		return {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
 	var ded := PackedStringArray()
 	if int(hud_panel.ded) == 0:
 		ded = ded_lines()

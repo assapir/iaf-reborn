@@ -14,10 +14,14 @@ pub fn tf_cue(d: &VarDictionary) -> TfCue {
     let fly = get::<GString>(d, "fly_up").unwrap_or_default().to_string();
     TfCue {
         above_deg: num(d, "above_deg").unwrap_or(0.0),
+        auto: get(d, "auto").unwrap_or(false),
         limit: get(d, "limit").unwrap_or(false),
         fly_up: FLY_UPS.iter().map(|f| f.label()).find(|l| *l == fly),
         no_ter: get(d, "no_ter").unwrap_or(false),
         speed_out: get(d, "speed_out").unwrap_or(false),
+        bank_limit_deg: num(d, "bank_limit_deg").unwrap_or(0.0),
+        obst_left: get(d, "obst_left").unwrap_or(false),
+        obst_right: get(d, "obst_right").unwrap_or(false),
     }
 }
 
@@ -82,15 +86,23 @@ impl IafNavPod {
         nav_pod::SAMPLES as i64
     }
 
+    /// The turn obstacle tracks' heading off the ground track (degrees).
+    #[func]
+    fn obst_turn_deg() -> f64 {
+        nav_pod::OBST_TURN_DEG
+    }
+
     /// One frame. `i` {agl_m, alt_m, tas_ms, gamma_deg, roll_deg, kcas, gear_down, profile (an Array of heights or
-    /// null)}, `sw` {powered, rf, adv, man_flyup, paddle}. Returns {operating, active, flies, g_cmd, gamma_cmd_deg,
-    /// tf (the HUD's cues: above_deg, limit, fly_up, no_ter, speed_out)}.
+    /// null), left / right the same along the turn obstacle tracks}, `sw` {powered, rf, adv, man_flyup, paddle}. Returns {operating, active, flies, g_cmd, gamma_cmd_deg,
+    /// tf (the HUD's cues: above_deg, auto, limit, fly_up, no_ter, speed_out, bank_limit_deg, obst_left, obst_right)}.
     #[func]
     fn step(&mut self, i: VarDictionary, sw: VarDictionary, dt: f64) -> VarDictionary {
         let n = |k: &str| num(&i, k).unwrap_or(0.0);
-        let profile = get::<VarArray>(&i, "profile")
-            .map(|a| a.iter_shared().map(|v| v.try_to::<f64>().ok()).collect())
-            .unwrap_or_default();
+        let heights = |k: &str| -> Vec<Option<f64>> {
+            get::<VarArray>(&i, k)
+                .map(|a| a.iter_shared().map(|v| v.try_to::<f64>().ok()).collect())
+                .unwrap_or_default()
+        };
         let input = Input {
             agl_m: n("agl_m"),
             alt_m: n("alt_m"),
@@ -98,7 +110,9 @@ impl IafNavPod {
             gamma: n("gamma_deg").to_radians(),
             roll: n("roll_deg").to_radians(),
             kcas: n("kcas"),
-            profile,
+            profile: heights("profile"),
+            left: heights("left"),
+            right: heights("right"),
             gear_down: get(&i, "gear_down").unwrap_or(false),
         };
         let b = |k: &str| get(&sw, k).unwrap_or(false);
@@ -113,10 +127,14 @@ impl IafNavPod {
         let gamma_cmd_deg = c.gamma_cmd.to_degrees();
         let tf = vdict! {
             "above_deg" => gamma_cmd_deg - n("gamma_deg"),
+            "auto" => c.active,
             "limit" => c.limit,
             "fly_up" => c.fly_up.map_or("", FlyUp::label),
             "no_ter" => c.no_ter,
             "speed_out" => c.speed_out,
+            "bank_limit_deg" => c.bank_limit_deg,
+            "obst_left" => c.obst_left,
+            "obst_right" => c.obst_right,
         };
         vdict! {
             "operating" => c.operating,

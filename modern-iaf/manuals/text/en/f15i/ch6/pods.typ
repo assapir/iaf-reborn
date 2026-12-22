@@ -18,5 +18,5 @@ The terrain-following radar flies the jet automatically at a set height above th
   - With a laser bomb selected and the laser on (#key("Laser designator")) the GBU-28 flies to the pod's point (@ag-weapons). Its keys are #key("FLIR page"), #key("Laser designator") and #key("Laser arm").
   - #row("FLYUP_ENABLE") on the left wall, its guard lifted, arms the automatic flyup in terrain following flown by hand (#key("MANUAL TF FLYUP switch") too); at OFF the TF format shows MAN FLYUP OFF.
   - The UFC's NAV FLIR submenu sets the navigation FLIR to operate or stand by and its polarity, white hot or black hot (@ufc). The targeting pod's picture is white hot.
-  - #term("Not modelled"): the HUD's terrain-following bank limit carets and turn obstacle cautions, which need data the pod's logic does not give, and the targeting pod's crew controls of the rear cockpit. #nig
+  - #term("Not modelled"): the targeting pod's crew controls of the rear cockpit. #nig
 ]

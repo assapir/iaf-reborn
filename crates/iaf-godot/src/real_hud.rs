@@ -7,6 +7,7 @@ use crate::world::{get, num, v2};
 use godot::prelude::*;
 use iaf_avionics::aiff::Ident;
 use iaf_avionics::gps::Lar;
+use iaf_avionics::hud;
 use iaf_avionics::missile::Dlz;
 use iaf_avionics::real_hud::{
     AcmCue, Align, AltSwitch, Delay, Field, FpmSwitch, GpsCue, Hobs, Input, Jet, P, Panel, Prim, RealHud, Scales,
@@ -66,6 +67,8 @@ fn panel(p: &VarDictionary) -> Panel {
         tf: get::<VarDictionary>(p, "tf").map(|t| crate::nav_pod::tf_cue(&t)),
         flir_shift: get(p, "flir_shift").unwrap_or(false),
         ins_title: get::<GString>(p, "ins_title").map(|s| s.to_string()).unwrap_or_default(),
+        vv_caged: get(p, "vv_caged").unwrap_or(false),
+        in_cmd: get(p, "in_cmd").unwrap_or(false),
     }
 }
 
@@ -132,6 +135,26 @@ impl IafRealHud {
     #[func]
     fn helmet_only(dir: GString) -> bool {
         Jet::of_cockpit(&dir.to_string()).fov_deg().is_none()
+    }
+
+    /// The F-15E's laser fire button (hud.rs `cage_key`): the velocity vector's new caged state (0 / 1), -1: the key
+    /// works the laser.
+    #[func]
+    fn cage_key(caged: bool, hud_mode: i64, in_cmd: bool, lasing: bool) -> i64 {
+        hud::cage_key(caged, hud_mode, in_cmd, lasing).map_or(-1, i64::from)
+    }
+
+    #[func]
+    fn cage_kept(caged: bool, hud_mode: i64) -> bool {
+        hud::cage_kept(caged, hud_mode)
+    }
+
+    /// The HUD's target (hud.rs `target_from`): (0 none, 1 the lock, 2 the radar's designated point, 3 the pod's aim;
+    /// 1 when its range is a radar or laser range).
+    #[func]
+    fn target_from(lock: bool, radar_ground: bool, pod: bool, lasing: bool, f15e: bool) -> Vector2i {
+        let (from, ranged) = hud::target_from(lock, radar_ground, pod, lasing, f15e);
+        Vector2i::new(from as i32, i32::from(ranged))
     }
 
     #[func]
@@ -319,6 +342,7 @@ fn input_of(i: &VarDictionary) -> Input {
                 },
             }),
             tti: num(&w, "tti"),
+            ag_ranged: get(&w, "ag_ranged").unwrap_or(false),
             hobs: get::<VarDictionary>(&w, "hobs").filter(|h| !h.is_empty()).map(|h| Hobs {
                 cone_deg: num(&h, "cone").unwrap_or_default(),
                 target: pt(&h, "at"),

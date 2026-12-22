@@ -90,8 +90,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   jammer on J, the TEWS format with the CMDS's state; the LANTIRN navigation pod built in, worked by NAV FLIR, NAV
   FLIR GAIN, TF RDR and TF COUPLE (the FLIR's picture on the HUD, terrain following), the TF format and the F-15E
   HUD's TF cues; the TGT IR format; the GBU-28 on stations 2, 5 and 8 ([../../docs/f15i.md](../../docs/f15i.md) §4.6).
-  Live in the cockpit (the user, 21 Dec: "A201: nice"). Open: the HUD's TF bank limit carets and turn obstacle windows (no
-  data from the pod's logic). The FLIR's polarity is on the UFC's NAV FLIR submenu (A198).
+  Live in the cockpit (the user, 21 Dec: "A201: nice"). The HUD shows the TF bank limit carets and turn obstacle
+  windows. The FLIR's polarity is on the UFC's NAV FLIR submenu (A198).
 - **The F-15I Ra'am's up-front controls, warning tones and goggles (2026-12-20, the user, 20 Dec: "think how we can add
   F15I into the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4b, 4g):** the F-15E's UFC on the 3D
   cockpit's UFC glass ([../../docs/f15i.md](../../docs/f15i.md) §4.5: DATA 1 / 2, MENU 1 / 2, the TACAN, IFF, UHF and

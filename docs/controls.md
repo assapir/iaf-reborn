@@ -184,7 +184,8 @@ Terms used on this page:
   The F-15I's HOTAS switches take the keys of the same functions, their labels naming the F-15 switch: V / Shift + V
   the weapon mode select switch's SRM / MRM and record 265 (command 305 p1 2), Alt + F1, its GUN, and record 266 (command 305 p1 3), Alt + F2, the auto acquisition switch forward (HDR in TWS, RAM in RWS, SS / BST in ACM), and record 267 (command 305 p1 4), Alt + F3, the COOLIE switch inboard (NCTR and EWWS on or off, each when its wall switch is enabled; on the A/G radar's PVU page the TDC's full action, `/`, accepts the update); ] BOAT forward,
   Shift + / BOAT aft; the cursor keys and / the TDC; Alt + Up / Down the thumbwheel; Shift + W, `\` and O the COOLIE
-  up, down and outboard; Shift + M the nosewheel steering button ([f15i.md](f15i.md) §4.3).
+  up, down and outboard; Shift + M the nosewheel steering button ([f15i.md](f15i.md) §4.3). L is the laser fire button: with the HUD commanded
+  in NAV it cages / uncages the HUD's velocity vector, or stops a firing laser ([real-hud.md](real-hud.md) "F-15E").
   The F-15I's two engines (records 298–303, command 320: p1 0–3, 17 and 18 the switch, p2 -1 the next position;
   [f15i.md](f15i.md) §4.1): Ctrl + Shift + 1 / 2 the left / right throttle alone between OFF and IDLE (its finger
   lift; the throttle keys and axis move both levers together above IDLE), Ctrl + Alt + 3 / 4 the left / right throttle

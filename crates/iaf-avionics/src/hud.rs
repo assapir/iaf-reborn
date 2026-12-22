@@ -77,6 +77,46 @@ pub fn ttg_shown(ttg: f64) -> f64 {
     ttg.min(TTG_MAX)
 }
 
+/// The F-15E's laser fire button (TO 1F-15E-1 p. 1-69): with the HUD in command in NAV (`hud_mode` 0) and no laser
+/// firing it cages / uncages the velocity vector (the new state); None: it works the laser.
+pub fn cage_key(caged: bool, hud_mode: i64, in_cmd: bool, lasing: bool) -> Option<bool> {
+    (hud_mode == 0 && in_cmd && !lasing).then_some(!caged)
+}
+
+/// The velocity vector stays caged in NAV only: NAV selected anew finds it at its true place (p. 1-102).
+pub fn cage_kept(caged: bool, hud_mode: i64) -> bool {
+    caged && hud_mode == 0
+}
+
+/// Where the HUD's target comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TargetFrom {
+    None,
+    /// The radar's lock.
+    Lock,
+    /// The radar's designated ground point.
+    Radar,
+    /// The targeting pod's aim point.
+    Pod,
+}
+
+/// The HUD's target, and whether its range is a radar or laser range (the F-15E reticle's range bar). On the F-15E
+/// (`f15e`) the laser's range comes first, then the radar's: the pod's point is taken over the radar's lock or
+/// designated point only while lasing (p. 1-71). Elsewhere the lock, then the pod, then the designated point.
+pub fn target_from(lock: bool, radar_ground: bool, pod: bool, lasing: bool, f15e: bool) -> (TargetFrom, bool) {
+    let pod = pod && !(f15e && radar_ground && !lasing);
+    let from = if lock && !(f15e && lasing && pod) {
+        TargetFrom::Lock
+    } else if pod {
+        TargetFrom::Pod
+    } else if radar_ground {
+        TargetFrom::Radar
+    } else {
+        TargetFrom::None
+    };
+    (from, lock || !pod || lasing)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,6 +142,31 @@ mod tests {
         assert!(!srm_shoot_cue(false, true, 10000.0, 2000.0, 5000.0) && !srm_shoot_cue(true, false, 0.0, 0.0, 0.0));
         assert!(harm_in_range(true, z, 9000.0) && !harm_in_range(true, None, 9000.0));
         assert!((lock_bearing(Vec3::ZERO, 0.1, Vec3::new(0.0, -1.0, 0.0)) - (PI - 0.1)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_laser_key_cages_in_nav_in_command_only() {
+        assert_eq!(cage_key(false, 0, true, false), Some(true));
+        assert_eq!(cage_key(true, 0, true, false), Some(false));
+        for (mode, cmd, lasing) in [(5, true, false), (0, false, false), (0, true, true)] {
+            assert_eq!(cage_key(false, mode, cmd, lasing), None, "{mode} {cmd} {lasing}");
+        }
+        assert!(cage_kept(true, 0) && !cage_kept(true, 5));
+    }
+
+    #[test]
+    fn the_hud_target_laser_then_radar_on_the_f15e() {
+        use TargetFrom::*;
+        // lock, radar ground, pod, lasing
+        assert_eq!(target_from(false, true, true, false, true), (Radar, true));
+        assert_eq!(target_from(false, true, true, true, true), (Pod, true));
+        assert_eq!(target_from(true, false, true, true, true), (Pod, true));
+        assert_eq!(target_from(true, false, true, false, true), (Lock, true));
+        assert_eq!(target_from(false, false, true, false, true), (Pod, false), "the pod alone: no range bar");
+        assert_eq!(target_from(false, false, false, false, true), (None, true));
+        // The other jets: the lock first, the pod over the designated point.
+        assert_eq!(target_from(true, true, true, true, false), (Lock, true));
+        assert_eq!(target_from(false, true, true, false, false), (Pod, false));
     }
 
     #[test]

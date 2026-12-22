@@ -78,6 +78,8 @@ pub const FLY_UP_G: f64 = 2.0;
 const OBSTACLE_DEG: f64 = 10.0;
 /// G-LIMIT: the climb needed is past the ride's g this long (s; ours).
 const G_LIMIT_S: f64 = 1.0;
+/// The turn obstacle windows look along tracks this far off the ground track (degrees; ours).
+pub const OBST_TURN_DEG: f64 = 30.0;
 /// The clearance under the jet is closed over this many times the ride's time, slow enough to level off at the SCP
 /// from GAMMA_MIN_DEG within the ride's g (ours; a point-mass closed loop, the test levels_off_at_the_scp_and_rides_over_a_ridge).
 const OWN_TAU_K: f64 = 2.0;
@@ -154,6 +156,9 @@ pub struct Input {
     pub kcas: f64,
     /// The terrain's height (m) STEP_M · (k + 1) ahead along the ground track; None where there is none (NO TER).
     pub profile: Vec<Option<f64>>,
+    /// The same along tracks OBST_TURN_DEG left and right of the ground track (the turn obstacle cautions).
+    pub left: Vec<Option<f64>>,
+    pub right: Vec<Option<f64>>,
     pub gear_down: bool,
 }
 
@@ -189,6 +194,11 @@ pub struct Cue {
     pub no_ter: bool,
     /// The speed is outside the TF band.
     pub speed_out: bool,
+    /// The bank either side the ride's g still holds the climb at (degrees, to 60; ours).
+    pub bank_limit_deg: f64,
+    /// A turn left / right would meet terrain the ride cannot clear.
+    pub obst_left: bool,
+    pub obst_right: bool,
     /// The system flies the jet: automatic TF or a fly-up.
     pub flies: bool,
 }
@@ -231,23 +241,44 @@ impl Tfr {
         // and the clearance plane over the ground here (where the jet levels off) (ours).
         let own = ((scp - i.agl_m) / (v * self.settings.ride.tau_s() * OWN_TAU_K)).atan();
         let ground = i.alt_m - i.agl_m;
-        let mut need = own;
-        for (k, h) in i.profile.iter().enumerate() {
-            let d = STEP_M * (k + 1) as f64;
-            match h {
-                Some(h) => {
-                    let over = h + scp - (i.alt_m + d * own.tan()).max(ground + scp);
-                    if over > 0.0 {
-                        need = need.max(own + (over / d).atan());
+        // The path needed over a track, and whether part of it is unknown.
+        let need_over = |profile: &[Option<f64>]| {
+            let (mut need, mut unknown) = (own, false);
+            for (k, h) in profile.iter().enumerate() {
+                let d = STEP_M * (k + 1) as f64;
+                match h {
+                    Some(h) => {
+                        let over = h + scp - (i.alt_m + d * own.tan()).max(ground + scp);
+                        if over > 0.0 {
+                            need = need.max(own + (over / d).atan());
+                        }
                     }
+                    None => unknown = true,
                 }
-                None => c.no_ter = true,
             }
-        }
+            (need, unknown)
+        };
+        let (need, no_ter) = need_over(&i.profile);
+        c.no_ter = no_ter;
         c.gamma_cmd = need.clamp(GAMMA_MIN_DEG.to_radians(), GAMMA_MAX_DEG.to_radians());
         let (lo, hi) = self.settings.ride.g_limits();
         let g_vert = i.gamma.cos() + v * (c.gamma_cmd - i.gamma) / (G * self.settings.ride.tau_s());
         c.limit = g_vert > hi;
+        c.bank_limit_deg = (g_vert.max(1.0) / hi).min(1.0).acos().to_degrees().min(60.0);
+        // A turn's obstacle: terrain on the track there that asks a climb past the ride's g or past the obstacle
+        // fly-up's (ours). A sample's climb is from the jet to its clearance over it, and no more than the terrain rises
+        // above the ground here: flat ground under a low jet and hills under a high one are quiet.
+        let blocked = |profile: &[Option<f64>]| {
+            profile.iter().enumerate().any(|(k, h)| {
+                let Some(h) = h else { return false };
+                let rise = (h + scp - i.alt_m).min(h - ground);
+                let climb = (rise / (STEP_M * (k + 1) as f64)).atan() - i.gamma.max(0.0);
+                rise > 0.0
+                    && (climb > OBSTACLE_DEG.to_radians() || 1.0 + v * climb / (G * self.settings.ride.tau_s()) > hi)
+            })
+        };
+        c.obst_left = blocked(&i.left);
+        c.obst_right = blocked(&i.right);
         self.over_s = if c.limit { self.over_s + dt } else { 0.0 };
         c.g_cmd = g_vert.clamp(lo, hi) / i.roll.cos().max(0.5);
         c.speed_out = i.kcas < SPEED_BAND_KT.0 || i.kcas > SPEED_BAND_KT.1;
@@ -437,5 +468,28 @@ mod tests {
         t.flying = true;
         let s = t.stick(2.0, 1.0, 0.1, 0.1);
         assert!(s > 0.1, "{s}");
+    }
+
+    #[test]
+    fn a_turn_into_a_ridge_shows_obst_and_a_climb_narrows_the_bank() {
+        let flat = vec![Some(0.0); SAMPLES];
+        let mut i = Input { agl_m: 300.0, alt_m: 300.0, tas_ms: 200.0, kcas: 400.0, ..Input::default() };
+        i.profile = flat.clone();
+        i.left = vec![Some(1500.0); SAMPLES];
+        i.right = flat.clone();
+        let sw = Switches { powered: true, ..Switches::default() };
+        let c = Tfr::default().step(&i, sw, 0.1);
+        assert!(c.obst_left && !c.obst_right);
+        assert!(c.bank_limit_deg <= 60.0);
+        let low = Input { agl_m: 30.0, alt_m: 30.0, gamma: -0.2, left: flat.clone(), ..i.clone() };
+        let c_low = Tfr::default().step(&low, sw, 0.1);
+        assert!(!c_low.obst_left && !c_low.obst_right, "flat ground is no obstacle");
+        let hill = Input { agl_m: 3000.0, alt_m: 3000.0, left: vec![Some(300.0); SAMPLES], ..i.clone() };
+        assert!(!Tfr::default().step(&hill, sw, 0.1).obst_left, "high over a hill");
+        let cliff = Input { agl_m: 60.0, alt_m: 60.0, ..i.clone() };
+        assert!(Tfr::default().step(&cliff, sw, 0.1).obst_left, "low, a wall to the side");
+        i.profile = vec![Some(1500.0); SAMPLES];
+        let up = Tfr::default().step(&i, sw, 0.1);
+        assert!(up.bank_limit_deg < c.bank_limit_deg, "{} {}", up.bank_limit_deg, c.bank_limit_deg);
     }
 }

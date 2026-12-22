@@ -803,6 +803,20 @@ func flir_on(mfd = null) -> bool:
 	return true
 
 
+## The laser key (the F-15I's laser fire button, TO 1F-15E-1 p. 1-69): with its HUD in command in NAV and no laser
+## firing it cages / uncages the velocity vector; else event 0x6a, as the displays' LSR buttons always are.
+func laser_button() -> void:
+	var c = host.cockpit
+	if c != null and c.mpd != null:
+		var caged: int = ClassDB.class_call_static(
+			"IafRealHud", "cage_key", c.vv_caged, hud_mode, bool(c.mpd.state(0).hud_cmd), eo.laser
+		)
+		if caged >= 0:
+			c.vv_caged = caged == 1
+			return
+	mfd_event(0x6a)
+
+
 ## The MFD and key events of the EO / HARM / stores pages (FUN_005219e0 → the controller): 0x14 / 0x15 EO zoom,
 ## 0x20 WIDE / SPOT, 0x6a laser, 0x37 HARM select; ours −1 the GPS bomb's PRE / VIS.
 func mfd_event(ev: int, arg = null) -> void:
@@ -886,7 +900,10 @@ func eo_pan(x: int, y: int) -> void:
 	if soi == "FCR" and not radar.real.is_empty():
 		radar.set_cursor_slew(x * 0.01, y * 0.01)
 		return
-	if soi in ["TGP", "WPN"] and (x != 0 or y != 0):
+	# A slew takes the pod off the SPI (CZ slaved it): with the pod the SOI, and on a jet with a built-in pod (its
+	# definition's `flir`) whenever the pod's picture is on, as its cursor keys then move it.
+	var built_in: bool = eo.mode == EoSensor.FLIR and bool(Settings.airframe(jet_type).get("flir", false))
+	if (soi in ["TGP", "WPN"] or built_in) and (x != 0 or y != 0):
 		tgp_slaved = false
 	if not radar.real.is_empty() and eo.mode == EoSensor.NONE and not soi in ["TGP", "WPN"]:
 		radar.set_cursor_slew(x * 0.01, y * 0.01)
@@ -3999,6 +4016,7 @@ func _publish() -> void:
 		"tv": eo.tv_page(eo_ae, tv_status()),
 		"tv_time": tv_time(),
 		"flir_pod": flir_pod,
+		"lasing": eo.laser,  # the laser firing: the F-15E HUD's reticle range bar
 		# Ours, the modern MFDs: the TGP's track legend (IafF16Mfd.tgp_track) and LASER ARM.
 		"track_mode":
 		ClassDB.class_call_static(
@@ -4016,7 +4034,13 @@ func _publish() -> void:
 		"tgp_at":
 		(
 			eo_centre
-			if modern_f16 and flir_pod and eo.mode == EoSensor.FLIR and pod_state() == 3 and not tgp_slaved
+			if (
+				(modern_f16 or (host.cockpit != null and host.cockpit.mpd != null and hud_mode >= 4 and eo_on_ground))
+				and flir_pod
+				and eo.mode == EoSensor.FLIR
+				and pod_state() == 3
+				and not tgp_slaved
+			)
 			else null
 		)
 	}

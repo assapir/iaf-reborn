@@ -291,6 +291,8 @@ pub struct Weapons {
     pub mrm_tof: Option<f64>,
     pub mrm_tgo: Option<f64>,
     pub mrm_lost: bool,
+    /// The F-15E's: the target's slant range is a radar or laser range (the A/G reticle's range bar).
+    pub ag_ranged: bool,
 }
 
 /// The post-launch cue: the seconds until the missile's seeker goes active (`active`, "A") or until it reaches its
@@ -478,6 +480,9 @@ pub struct Panel {
     pub flir_shift: bool,
     /// The F-15I's INS alignment titling (`ins::InsNav::title`: GC NO TAXI, SH 12.3, NAV DEGD …), HUD window 16.
     pub ins_title: String,
+    /// The F-15E's: the velocity vector caged (the laser fire button) and the pilot in command of the HUD (window 4).
+    pub vv_caged: bool,
+    pub in_cmd: bool,
 }
 
 /// The TFR's HUD cues (research/pods.md §3.3, secondary; places ours): the TF box this far above the flight path marker
@@ -485,10 +490,16 @@ pub struct Panel {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TfCue {
     pub above_deg: f64,
+    /// Automatic TF: the F-15E shows a pitch command bar in the box's place.
+    pub auto: bool,
     pub limit: bool,
     pub fly_up: Option<&'static str>,
     pub no_ter: bool,
     pub speed_out: bool,
+    /// The F-15E's bank limit carets and turn obstacle windows.
+    pub bank_limit_deg: f64,
+    pub obst_left: bool,
+    pub obst_right: bool,
 }
 
 /// SCALES: VV/VAH (the vertical velocity scale too), VAH (airspeed, altitude, heading), OFF.
@@ -941,12 +952,13 @@ fn dlz_scale(p: &mut Vec<Prim>, x: f64, y0: f64, half: f64, t: Target, z: Dlz) -
 ///   Rmin to Rmax opening left, the range caret on its left; with `cue`, under it, ending at the bracket, the range cue
 ///   ([`gps_cue`]; the F-15E puts it in its window 19 instead).
 ///
-/// Field symbols go to `p`, the scale to `o`.
+/// Field symbols go to `p`, the scale to `o`. The lines end on the field `f`; the box is held in `held` (the F-15E's
+/// above its HUD camera, else `f`).
 fn gps_cues(
     p: &mut Vec<Prim>,
     o: &mut Vec<Prim>,
     i: &Input,
-    f: Field,
+    (f, held): (Field, Field),
     (x, y0, half): (f64, f64, f64),
     box_half: f64,
     cue: bool,
@@ -958,12 +970,14 @@ fn gps_cues(
         let long = 2.0 * (f.right - f.left).hypot(f.bottom - f.top);
         // Through the aim's point on the field's edge when it is far out (behind the view: 10,000 px away).
         let inner = Field {
-            left: f.left + box_half,
-            top: f.top + box_half,
-            right: f.right - box_half,
-            bottom: f.bottom - box_half,
+            left: held.left + box_half,
+            top: held.top + box_half,
+            right: held.right - box_half,
+            bottom: held.bottom - box_half,
         };
-        let (q, limited) = inner.clamp_from(i.fpm.unwrap_or(i.boresight), at);
+        let from = i.fpm.unwrap_or(i.boresight);
+        let from = (from.0.clamp(inner.left, inner.right), from.1.clamp(inner.top, inner.bottom));
+        let (q, limited) = inner.clamp_from(from, at);
         // Ended at the field's edges (the F-35's helmet draws unclipped).
         let (top, _) = f.clamp_from(q, (q.0 - down.0 * long, q.1 - down.1 * long));
         let (bottom, _) = f.clamp_from(q, (q.0 + down.0 * long, q.1 + down.1 * long));

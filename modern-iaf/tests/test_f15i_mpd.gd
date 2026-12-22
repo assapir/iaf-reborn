@@ -87,6 +87,15 @@ func run() -> void:
 	c.dms(4)
 	c.dms(0)
 	check(c.soi_format() == "" and c.mpd.state(0).hud_cmd, "castle pressed, then forward: the HUD commanded")
+	# The laser key on the commanded HUD in NAV cages the velocity vector, then frees it; the LSR button does not.
+	tv.weapons.laser_button()
+	var panel: Dictionary = c.hud_panel_input()
+	check(panel.get("vv_caged", false) and panel.get("in_cmd", false), "IN CMD; the laser key cages the vector")
+	tv.weapons.mfd_event(0x6a)
+	check(c.hud_panel_input().get("vv_caged", false), "the LSR button leaves it caged")
+	tv.weapons.mfd_event(0x6a)  # the laser off again: while it fires the key stops it
+	tv.weapons.laser_button()
+	check(not c.hud_panel_input().get("vv_caged", true), "and the key frees it")
 	# EVENT (MENU 1 PB19) marks the recorder, no format; the A/G radar refused within 15 s of release (A5).
 	c.mpd.press(1, 11)
 	check(int(c.mpd.press(1, 19)) == -1 and c.mpd.state(1).shown == "MENU", "EVENT: a recorder mark")

@@ -290,7 +290,7 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
             }
         }
         3 => eegs(p, i, f),
-        5 | 6 if gps => gps_cues(p, o, i, f, (sc.right - DLZ_IN, tape_y, DLZ_HALF), i.mr(4.0), true),
+        5 | 6 if gps => gps_cues(p, o, i, (f, f), (sc.right - DLZ_IN, tape_y, DLZ_HALF), i.mr(4.0), true),
         5 | 6 if let Some(d) = dv.filter(|_| computed) => delivery_cues(p, i, f, d),
         5 | 6 if let Some((d, t)) = delayed => delayed_ccip(p, i, f, d, t),
         4..=6 => {
@@ -331,17 +331,26 @@ fn near(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
     a.0 < b.2 + 1.0 && b.0 < a.2 + 1.0 && a.1 < b.3 + 1.0 && b.1 < a.3 + 1.0
 }
 
-/// The TFR's cues (modern-iaf/docs/weapons.md §7.4; research/pods.md §3.3, secondary; sizes and places ours): the TF
-/// box, which the pilot flies the flight path marker into, held inside the field; LIMIT left of it and NO TER right of
-/// it; the fly-up's legend flashing under the field's centre. The F-15E HUD (the Ra'am's) draws the same pod's cues
-/// (`f15e`).
-pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) {
-    let h = i.mr(7.0);
+/// The TF box's half size (mr).
+pub(super) const TF_BOX_MR: f64 = 7.0;
+
+/// The TF box, which the pilot flies the flight path marker into; its centre and half size.
+pub(super) fn tf_box(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) -> (P, f64) {
+    let h = i.mr(TF_BOX_MR);
     let (c, _) = f.clamp_from(fpm, add(fpm, (0.0, -i.deg(tf.above_deg))));
     p.push(line((c.0 - h, c.1 - h), (c.0 + h, c.1 - h)));
     p.push(line((c.0 + h, c.1 - h), (c.0 + h, c.1 + h)));
     p.push(line((c.0 + h, c.1 + h), (c.0 - h, c.1 + h)));
     p.push(line((c.0 - h, c.1 + h), (c.0 - h, c.1 - h)));
+    (c, h)
+}
+
+/// The TFR's cues (modern-iaf/docs/weapons.md §7.4; research/pods.md §3.3, secondary; sizes and places ours): the TF
+/// box, which the pilot flies the flight path marker into, held inside the field; LIMIT left of it and NO TER right of
+/// it; the fly-up's legend flashing under the field's centre. The F-15E HUD (the Ra'am's) draws the same box, its legends
+/// in windows 8 and 9 (`f15e`).
+pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) {
+    let (c, h) = tf_box(p, i, f, fpm, tf);
     if tf.limit {
         p.push(text((c.0 - h - 4.0, c.1 + 3.0), "LIMIT", Align::Right));
     }

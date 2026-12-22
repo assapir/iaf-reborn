@@ -146,13 +146,12 @@ func _step_tfr(up: bool, o: Dictionary) -> void:
 	var v: Vector3 = o.vel
 	var dir := Vector2(v.x, v.y)
 	dir = dir.normalized() if dir.length() > 1.0 else Vector2(o.fwd.x, o.fwd.y).normalized()
-	var profile := []
-	var step: float = _pod.profile_step()
-	for k in int(_pod.profile_samples()):
-		var p := Vector2(pos.x, pos.y) + dir * step * (k + 1)
-		profile.append(host.mission_ground(Vector3(p.x, p.y, 0.0)))
+	var profile := _heights(pos, dir)
+	# The turn obstacle tracks (world x east, y north: a left turn is counter-clockwise).
+	var turn := deg_to_rad(float(_pod.obst_turn_deg()))
 	_profile = profile.map(func(h): return null if h == null else float(h) - pos.z)
 	var g = host.mission_ground(pos)
+	var turns: bool = up and obst_tracks()
 	var input := {
 		"agl_m": pos.z - float(g) if g != null else 1.0e4,
 		"alt_m": pos.z,
@@ -161,7 +160,9 @@ func _step_tfr(up: bool, o: Dictionary) -> void:
 		"roll_deg": float(st.get("roll", 0.0)),
 		"kcas": float(st.get("cas_kt", 0.0)),
 		"gear_down": bool(st.get("gear_down", false)),
-		"profile": profile
+		"profile": profile,
+		"left": _heights(pos, dir.rotated(turn)) if turns else [],
+		"right": _heights(pos, dir.rotated(-turn)) if turns else []
 	}
 	var sw := {"powered": up, "rf": rf_pos(), "adv": adv_on(), "man_flyup": man_flyup, "paddle": paddle}
 	out = _pod.step(input, sw, weapons._dt)
@@ -170,6 +171,16 @@ func _step_tfr(up: bool, o: Dictionary) -> void:
 	if f != "" and _fly_up == "" and host.get("sounds") != null:
 		host.sounds.play("VOC_BBETTY", "BTY_PULL_UP")
 	_fly_up = f
+
+
+## The terrain's heights ahead along `dir` from `pos`, one every profile step (null where there is none).
+func _heights(pos: Vector3, dir: Vector2) -> Array:
+	var out_heights := []
+	var step: float = _pod.profile_step()
+	for k in int(_pod.profile_samples()):
+		var p := Vector2(pos.x, pos.y) + dir * step * (k + 1)
+		out_heights.append(weapons.host.mission_ground(Vector3(p.x, p.y, 0.0)))
+	return out_heights
 
 
 ## The pitch (and with TF FAIL the roll) the TFR flies this frame, from the pilot's `stick` (terrain_view.gd, before
@@ -184,6 +195,12 @@ func fly(stick: Vector2, dt: float, g: float) -> Vector2:
 	if String(out.fly_up) == "TF FAIL":
 		s.x = _pod.level_wings(_roll())
 	return s
+
+
+## Whether the turn obstacle tracks are looked along (they cost terrain lookups): only for the HUD that shows them
+## (the F-15E's), the TFR not silent (rf_pos 2).
+func obst_tracks() -> bool:
+	return rf_pos() != 2 and weapons.host.get("cockpit") != null and weapons.host.cockpit.mpd != null
 
 
 ## The HUD's TF cues (real_hud.rs panel "tf"), null while the TFR does not work.
