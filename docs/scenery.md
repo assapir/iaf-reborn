@@ -47,6 +47,9 @@ the same grid, projection, data type (Float32) and height in every cell (compare
 as "no buildings". The second form's checksums are listed in `thirdparty.rs` (`REPUBLISHED`): such a file passes its
 pin's check and is kept under the pin, so the scenery is the same with either form and a file kept before is never
 downloaded again.
+ETH's canopy tiles come from the share's direct file addresses (`public.php/dav/files/<share>/3deg_cogs/<tile>`): they
+give each file's size and resume. The share's `download?path=…&files=…` links redirect without the folder and send an
+empty answer (checked 2026-12-22).
 The road extracts are `ROADS` in `thirdparty.rs`; the rest of the theatre's files `SCENERY_THEATRE`. Microsoft's
 README gives the footprints' licence as CDLA Permissive 2.0 (checked 2026-10-30)[^ms]. The theatre (lon 29.65°–38.29° E, lat 27.04°–36.62° N through the
 georeference) also reaches into Turkey's Hatay strip and Saudi Arabia's north-west corner; their extracts (Turkey

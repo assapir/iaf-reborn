@@ -3172,7 +3172,7 @@ mod tests {
         for (d, dir) in crate::sim_coast::water_extracts(geo) {
             let dir = run.osm.join(dir);
             std::fs::create_dir_all(&dir).unwrap();
-            std::fs::write(dir.join(d.file), "").unwrap();
+            std::fs::File::create(dir.join(d.file)).unwrap().set_len(d.bytes).unwrap();
             std::fs::write(dir.join(format!("{}.ok", d.file)), d.sha256).unwrap();
         }
         // A sheet ZIP: the extracts count (`colour` reads them for the shore).

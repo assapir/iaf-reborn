@@ -179,7 +179,8 @@ pub fn error_class(why: &str) -> &'static str {
     let has = |words: &[&str]| words.iter().any(|x| w.contains(x));
     if has(&["no space", "disk full", "not enough space", "os error 28", "os error 112"]) {
         "disk_full"
-    } else if has(&["permission denied", "access is denied", "read-only", "os error 13", "os error 5)"]) {
+    } else if has(&["permission denied", "access is denied", "read-only", "os error 13", "os error 5)", "os error 32)"])
+    {
         "no_write"
     } else if has(&["checksum", "sha256", "sha-256", "hash", "size mismatch", "corrupt"]) {
         "checksum"
@@ -477,6 +478,9 @@ mod tests {
         assert_eq!(ident("3d"), None);
         assert_eq!(error_class("curl: (28) Operation timed out"), "download");
         assert_eq!(error_class("writing /home/x/a: No space left on device (os error 28)"), "disk_full");
+        assert_eq!(error_class("a.tif: download failed (the server sent nothing); run setup again later"), "download");
+        // Windows: another program (a virus scanner) holds the file.
+        assert_eq!(error_class("a.tif.part: The process cannot access the file (os error 32)"), "no_write");
         assert_eq!(error_class("gdal: bad tile"), "converter");
     }
 

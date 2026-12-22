@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Setup mends a bad download (2026-12-22, the user: "important: fix the setup!"; GitHub issue 5;
+  [../../docs/setup.md](../../docs/setup.md) "Running only what changed"):** ETH's canopy tiles come from the share's
+  direct addresses, so the scenery step downloads again; an empty or short answer is a failed download, asked for
+  again; a part or file cut short or of other bytes is fetched again on the next run. A failed optional step leaves
+  its reason and Retry on its row, and Next goes on to Done.
 - **The F-15I Ra'am's fuel, flight control, brake, ECS and compass systems (2026-12-21, the user, 21 Dec: "FINISH THE
   F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.1, [flight-model.md](flight-model.md) §9.26):**
   the F-15E's tanks with their transfer order, the fuel control panel (CONF TANK / WING / CTR, EXT TRANS, CFT emergency

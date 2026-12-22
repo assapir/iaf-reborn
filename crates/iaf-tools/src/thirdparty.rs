@@ -355,19 +355,19 @@ pub const SCENERY: &[Download] = &[
     },
     Download {
         file: "eth-N27E033.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N27E033_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N27E033_Map.tif",
         sha256: "a04beddf060b9ae81eeb018af83118aa1fe27efd129370e2a6f8bad917493061",
         bytes: 23_739_396,
     },
     Download {
         file: "eth-N30E033.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N30E033_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N30E033_Map.tif",
         sha256: "70257c317658ee5a50eb2311b9e12d88701b8b5949b90c66a8ef3e71a8a0ab0d",
         bytes: 59_449_031,
     },
     Download {
         file: "eth-N33E033.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N33E033_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N33E033_Map.tif",
         sha256: "a83031c078015a1d7bc2a146a55ece8186440a0a6db56071ff958c2c75e0c3e6",
         bytes: 64_675_563,
     },
@@ -393,43 +393,43 @@ pub const SCENERY_THEATRE: &[Download] = &[
     },
     Download {
         file: "eth-N30E027.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N30E027_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N30E027_Map.tif",
         sha256: "453f1a1c1929b064cb860bd62af21444488a7e0b8f47f85f15eae3d82603f3bd",
         bytes: 17_780_434,
     },
     Download {
         file: "eth-N27E030.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N27E030_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N27E030_Map.tif",
         sha256: "4642b29869e65ce9ed3aeaea13709bef9ab6d64b1fede41b449b0d4b936c3f84",
         bytes: 46_260_071,
     },
     Download {
         file: "eth-N30E030.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N30E030_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N30E030_Map.tif",
         sha256: "37154279a53f975902ccd8d533aef9746c0abbf6f2897e6ef681ba1a673f1b10",
         bytes: 110_966_880,
     },
     Download {
         file: "eth-N33E030.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N33E030_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N33E030_Map.tif",
         sha256: "02d9a753f7dfa0f355115b8ef5f61cef85e0ed3381d87c68daca6b4dbb073de5",
         bytes: 23_554_498,
     },
     Download {
         file: "eth-N27E036.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N27E036_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N27E036_Map.tif",
         sha256: "e0ba548253c88f0f7258e2219779b6908ded6552404aa8d72b2fc7c3cb06ccda",
         bytes: 18_943_451,
     },
     Download {
         file: "eth-N30E036.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N30E036_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N30E036_Map.tif",
         sha256: "2b0e61ff65af184ac780c59cb54942740b7a131649b9ab08d64e53a170a4bb14",
         bytes: 17_748_296,
     },
     Download {
         file: "eth-N33E036.tif",
-        url: "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files=ETH_GlobalCanopyHeight_10m_2020_N33E036_Map.tif",
+        url: "https://libdrive.ethz.ch/public.php/dav/files/cO8or7iOe5dT2Rt/3deg_cogs/ETH_GlobalCanopyHeight_10m_2020_N33E036_Map.tif",
         sha256: "f2f0a0f9edcf9cb3967c6d04da91d1828540444098994ff31925e26b4954f5f9",
         bytes: 58_849_913,
     },
@@ -1317,43 +1317,67 @@ pub const ROADS: &[Download] = &[
     },
 ];
 
-/// Sources the server publishes again as other bytes with the same content: (file, the SHA-256 it is served with now).
+/// Sources the server publishes again as other bytes with the same content: (file, the SHA-256 it is served with now,
+/// its size).
 /// A download with this checksum passes its pin's check and is kept under the pin (its `.ok` records the pin), so the
 /// scenery's release and the files kept before stay as they are. JRC's GHS-BUILT-H tiles: the same R2023A V1-0
 /// tiles (grid, projection, every height), the no-data value -1 in place of 255 (docs/scenery.md §1.1).
-const REPUBLISHED: &[(&str, &str)] = &[
+const REPUBLISHED: &[(&str, &str, u64)] = &[
     (
         "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_R5_C22.zip",
         "8fb7929d02803a2915dbf25ff3472f36ed0f18e3d8d29dfb6244e721dfd51c08",
+        10_034_374,
     ),
     (
         "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_R6_C22.zip",
         "38317f8552ef5fa7fb8d456baae3c62070c0305d98cf1a95e73eb292ae128cd2",
+        5_630_573,
     ),
     (
         "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_R5_C21.zip",
         "0a73510429d43f68192267bd65a04a6606d3b77bf0ceef2591fe7cf5af8d3397",
+        8_224_628,
     ),
     (
         "GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_54009_100_V1_0_R6_C21.zip",
         "3f9dca17cccb85c2ffe74e777de0154606249e332ab63f82f7afa4f05688f372",
+        6_570_367,
     ),
 ];
 
 /// True when `sum` is the checksum `file` is pinned to (`sha256`) or the one it is published again with.
 fn pinned(file: &str, sha256: &str, sum: &str) -> bool {
-    sum == sha256 || REPUBLISHED.contains(&(file, sum))
+    sum == sha256 || REPUBLISHED.iter().any(|r| r.0 == file && r.1 == sum)
 }
 
-/// True when `<dir>/<file>.ok` records the pinned checksum (downloaded and checked before) and the file is there.
+/// True when `<dir>/<file>.ok` records the pinned checksum (downloaded and checked before) and the file is there whole.
 pub fn file_done(dir: &Path, d: &Download) -> bool {
-    kept(dir, d.file, d.sha256)
+    kept(dir, &d.source())
 }
 
-/// True when `<dir>/<file>.ok` records `sha256` and the file is there: a download kept by its own name.
-fn kept(dir: &Path, file: &str, sha256: &str) -> bool {
-    std::fs::read_to_string(dir.join(format!("{file}.ok"))).is_ok_and(|t| t.lines().next() == Some(sha256))
-        && dir.join(file).is_file()
+/// One file to fetch: its name in the folder, its address, its pin and its size (0: not known).
+struct Source<'a> {
+    file: &'a str,
+    url: &'a str,
+    sha256: &'a str,
+    bytes: u64,
+}
+
+impl Download {
+    fn source(&self) -> Source<'static> {
+        Source { file: self.file, url: self.url, sha256: self.sha256, bytes: self.bytes }
+    }
+}
+
+/// True when `<dir>/<file>.ok` records the pin and the file is there with its size (a republished one has another): a
+/// download kept by its own name. A file cut short after its check (a crash, a full disk) is not kept.
+fn kept(dir: &Path, s: &Source) -> bool {
+    let whole = |len: u64| match s.bytes {
+        0 => len > 0,
+        b => len == b || REPUBLISHED.iter().any(|r| r.0 == s.file && r.2 == len),
+    };
+    std::fs::read_to_string(dir.join(format!("{}.ok", s.file))).is_ok_and(|t| t.lines().next() == Some(s.sha256))
+        && std::fs::metadata(dir.join(s.file)).is_ok_and(|m| m.is_file() && whole(m.len()))
 }
 
 /// The day (YYYY-MM-DD, UTC) `fetch_files` checked the file, from its `.ok` mark.
@@ -1396,7 +1420,7 @@ pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &At
             if stop() {
                 return;
             }
-            match fetch_file(d.file, d.url, d.sha256, dir, slot, &stop) {
+            match fetch_file(&d.source(), dir, slot, pr, &stop) {
                 Ok(got) => {
                     fetched.fetch_add(usize::from(got), Ordering::Relaxed);
                     done_bytes.fetch_add(d.bytes, Ordering::Relaxed);
@@ -1490,45 +1514,103 @@ pub fn curl_error(status: std::process::ExitStatus) -> String {
 const FETCH_JOBS: usize = 4;
 pub(crate) const FETCH_LOG_S: u64 = 15;
 
-/// One file `file` from `url` into `dir`, checked against `sha256` (`fetch_files`, an ambientCG zip): true when it was
+/// Removes the part `p` when it is there. One that cannot go (Windows: the curl of a setup that was killed still
+/// writes it) stops the download: resuming it would fail the same way again.
+fn clear(p: &Path) -> Result<()> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(e).with_context(|| format!("{} is still in use: wait a few minutes, then run setup again", p.display()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// The waits before an empty or short answer is asked for again.
+const EMPTY_WAITS_MS: [u64; 2] = if cfg!(test) { [10, 10] } else { [3_000, 15_000] };
+
+/// One file from its address into `dir`, checked against its pin (`fetch_files`, an ambientCG zip): true when it was
 /// downloaded, false when it was there already. `slot` follows the bytes on disk; `stop` kills curl.
-fn fetch_file(
-    file: &str,
-    url: &str,
-    sha256: &str,
-    dir: &Path,
-    slot: &AtomicU64,
-    stop: &dyn Fn() -> bool,
-) -> Result<bool> {
-    if kept(dir, file, sha256) {
+///
+/// What an earlier run left mends itself: a whole `.part` is kept, one the server cannot resume or that ends in other
+/// bytes is started again. An empty or short answer is a failed download, asked for again after `EMPTY_WAITS_MS`;
+/// only a whole file with other bytes is a checksum mismatch.
+fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop: &dyn Fn() -> bool) -> Result<bool> {
+    if kept(dir, s) {
         return Ok(false);
     }
+    let file = s.file;
     let (p, part) = (dir.join(file), dir.join(format!("{file}.part")));
+    let len = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
+    let good = |p: &Path| -> Result<bool> { Ok(len(p) > 0 && pinned(file, s.sha256, &sha256_file(p)?)) };
     // A file already there (copied in by hand) only needs its check.
-    let got = !(p.is_file() && pinned(file, sha256, &sha256_file(&p)?));
+    let got = !good(&p)?;
+    if got && !good(&part)? {
+        // As long as the file and not it: nothing to resume.
+        if s.bytes > 0 && len(&part) >= s.bytes {
+            clear(&part)?;
+        }
+        let mut waits = EMPTY_WAITS_MS.iter();
+        loop {
+            let resumed = len(&part) > 0;
+            let child = Command::new("curl")
+                .args(["-fsSL", "-C", "-"])
+                .args(CURL_PATIENCE)
+                .arg("-o")
+                .arg(&part)
+                .arg(s.url)
+                .spawn()
+                .context("running curl")?;
+            let status = wait_curl(child, &part, stop, &|| slot.store(len(&part), Ordering::Relaxed))?;
+            // The part's own fault: curl 33 / 36, the server cannot go on from where it ends; an HTTP error where the
+            // size is not known (416, longer than the file). Any other HTTP error (503) keeps the part.
+            let unfit = matches!(status.code(), Some(33 | 36)) || (status.code() == Some(22) && s.bytes == 0);
+            if resumed && unfit {
+                clear(&part)?;
+                continue;
+            }
+            if !status.success() {
+                bail!("{file}: download failed ({}); run setup again to resume it", curl_error(status));
+            }
+            if good(&part)? {
+                break;
+            }
+            let n = len(&part);
+            // Without a pinned size (an ambientCG zip), a whole answer is one that is a zip at all.
+            let whole =
+                if s.bytes > 0 { n == s.bytes } else { std::fs::read(&part).unwrap_or_default().starts_with(b"PK") };
+            let sum = if whole { sha256_file(&part)? } else { String::new() };
+            clear(&part)?;
+            if resumed {
+                pr.log(&format!("{file}: the part kept from before does not fit, downloading it again"));
+                continue;
+            }
+            if whole {
+                bail!("{file}: checksum mismatch (got {sum}, pinned {}): the file at {} changed", s.sha256, s.url);
+            }
+            let sent = match (n, s.bytes) {
+                (0, _) => "nothing".into(),
+                (_, 0) => format!("{n} bytes that are no zip file"),
+                (_, b) => format!("{n} bytes in place of {b}"),
+            };
+            match waits.next().filter(|_| s.bytes == 0 || n < s.bytes) {
+                Some(&ms) => {
+                    pr.log(&format!("{file}: the server sent {sent}, retrying"));
+                    let t0 = std::time::Instant::now();
+                    while t0.elapsed().as_millis() < u128::from(ms) {
+                        if stop() {
+                            bail!("cancelled");
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(ms.min(100)));
+                    }
+                }
+                None => bail!("{file}: download failed (the server sent {sent}); run setup again later: {}", s.url),
+            }
+        }
+    }
     if got {
-        let child = Command::new("curl")
-            .args(["-fsSL", "-C", "-"])
-            .args(CURL_PATIENCE)
-            .arg("-o")
-            .arg(&part)
-            .arg(url)
-            .spawn()
-            .context("running curl")?;
-        let status = wait_curl(child, &part, stop, &|| {
-            slot.store(std::fs::metadata(&part).map_or(0, |m| m.len()), Ordering::Relaxed)
-        })?;
-        if !status.success() {
-            bail!("{file}: download failed ({}); run setup again to resume it", curl_error(status));
-        }
-        let sum = sha256_file(&part)?;
-        if !pinned(file, sha256, &sum) {
-            let _ = std::fs::remove_file(&part);
-            bail!("{file}: checksum mismatch (got {sum}, pinned {sha256}): the file at {url} changed");
-        }
         std::fs::rename(&part, &p)?;
     }
-    std::fs::write(dir.join(format!("{file}.ok")), format!("{sha256}\n{}\n", today()))?;
+    std::fs::write(dir.join(format!("{file}.ok")), format!("{}\n{}\n", s.sha256, today()))?;
     Ok(got)
 }
 
@@ -1561,7 +1643,7 @@ pub const AMBIENTCG_SOURCE: &str = "source/ambientcg";
 
 /// The zip of `m` is kept in `src` ([`AMBIENTCG_SOURCE`]): packing it needs no network.
 pub fn zip_kept(src: &Path, m: &Material) -> bool {
-    kept(src, &zip_name(m), m.sha256)
+    kept(src, &Source { file: &zip_name(m), url: "", sha256: m.sha256, bytes: 0 })
 }
 
 fn zip_name(m: &Material) -> String {
@@ -1616,7 +1698,8 @@ fn fetch_one(m: &Material, base: &str, src: &Path, dir: &Path, pr: &dyn Progress
         std::fs::create_dir_all(src)?;
         pr.log(&format!("{}: downloading {zip_name}", m.id));
         let url = format!("{base}{zip_name}");
-        if fetch_file(&zip_name, &url, m.sha256, src, &AtomicU64::new(0), &|| cancel.load(Ordering::Relaxed))? {
+        let from = Source { file: &zip_name, url: &url, sha256: m.sha256, bytes: 0 };
+        if fetch_file(&from, src, &AtomicU64::new(0), pr, &|| cancel.load(Ordering::Relaxed))? {
             bytes = std::fs::metadata(&zip)?.len();
         }
     }
@@ -1783,7 +1866,12 @@ mod tests {
         let base = format!("file://{}/", zp.parent().unwrap().display());
         let (kept, out) = (d.join("source"), d.join("out"));
         let no = AtomicBool::new(false);
+        std::fs::create_dir_all(d.join("page")).unwrap();
+        std::fs::write(d.join("page/Fake001_2K-JPG.zip"), "<html>").unwrap();
         let bad = [Material { id: "Fake001", sha256: "00", size_m: 2.0, used_for: "test" }];
+        let page = format!("file://{}/", d.join("page").display());
+        let e = fetch("test", &bad, &page, &kept, &out, &Stdout, &no).unwrap_err();
+        assert!(format!("{e:#}").contains("sent 6 bytes that are no zip file"), "{e:#}");
         let e = fetch("test", &bad, &base, &kept, &out, &Stdout, &no).unwrap_err();
         assert!(format!("{e:#}").contains("checksum mismatch"), "{e:#}");
         assert!(!out.join("Fake001/material.json").exists() && !kept.join("Fake001_2K-JPG.zip.part").exists());
@@ -1804,10 +1892,19 @@ mod tests {
     /// GHS-BUILT-H's tiles as the server sends them now pass their pins' check; any other bytes still fail it.
     #[test]
     fn a_republished_source_passes_its_pin() {
-        for (file, sum) in REPUBLISHED {
+        for (file, sum, size) in REPUBLISHED {
             let d = SCENERY.iter().chain(SCENERY_THEATRE).find(|d| d.file == *file).expect("a scenery source");
             assert!(pinned(d.file, d.sha256, sum) && pinned(d.file, d.sha256, d.sha256) && d.sha256 != *sum);
             assert!(!pinned(d.file, d.sha256, "00"));
+            // Kept with either form's size, not cut short.
+            let dir = std::env::temp_dir().join(format!("iaf-republished-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join(format!("{file}.ok")), d.sha256).unwrap();
+            for (bytes, is) in [(d.bytes, true), (*size, true), (size / 2, false)] {
+                std::fs::File::create(dir.join(file)).unwrap().set_len(bytes).unwrap();
+                assert_eq!(file_done(&dir, d), is, "{file} {bytes}");
+            }
+            std::fs::remove_dir_all(&dir).unwrap();
         }
         // Only for its own file.
         let (other, sum) = (SCENERY[0], REPUBLISHED[0].1);
@@ -1839,30 +1936,78 @@ mod tests {
         let (d, zp) = fake_zip("files");
         let url: &'static str = Box::leak(format!("file://{}", zp.display()).into_boxed_str());
         let sum: &'static str = Box::leak(sha256_file(&zp).unwrap().into_boxed_str());
+        let bytes = std::fs::metadata(&zp).unwrap().len();
         let out = d.join("out");
         let no = AtomicBool::new(false);
-        let bad = [Download { file: "a.zip", url, sha256: "00", bytes: 1 }];
+        let bad = [Download { file: "a.zip", url, sha256: "00", bytes }];
         assert!(format!("{:#}", fetch_files(&bad, &out, &Stdout, &no).unwrap_err()).contains("checksum mismatch"));
         assert!(!out.join("a.zip").exists() && !out.join("a.zip.part").exists());
-        let good = [Download { file: "a.zip", url, sha256: sum, bytes: 1 }];
+        let good = [Download { file: "a.zip", url, sha256: sum, bytes }];
         assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 1);
         assert!(file_done(&out, &good[0]) && file_date(&out, &good[0]).is_some_and(|d| d.len() == 10));
         assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 0, "kept");
         // A kept source opens no connection (a code change never re-downloads): its URL is never asked.
-        let offline = [Download { file: "a.zip", url: "http://127.0.0.1:9/never", sha256: sum, bytes: 1 }];
+        let offline = [Download { file: "a.zip", url: "http://127.0.0.1:9/never", sha256: sum, bytes }];
         assert_eq!(fetch_files(&offline, &out, &Stdout, &no).unwrap(), 0, "kept, no connection");
         // A run after an incomplete one: the kept file opens no connection, only the missing one is fetched.
-        let next = [offline[0], Download { file: "m.zip", url, sha256: sum, bytes: 1 }];
+        let next = [offline[0], Download { file: "m.zip", url, sha256: sum, bytes }];
         assert_eq!(fetch_files(&next, &out, &Stdout, &no).unwrap(), 1, "only the missing file");
         assert!(file_done(&out, &next[1]));
         // A failed file leaves the others to finish: the next try fetches only the failed one.
         let mixed = [
-            Download { file: "x.zip", url, sha256: "00", bytes: 1 },
-            Download { file: "b.zip", url, sha256: sum, bytes: 1 },
-            Download { file: "c.zip", url, sha256: sum, bytes: 1 },
+            Download { file: "x.zip", url, sha256: "00", bytes },
+            Download { file: "b.zip", url, sha256: sum, bytes },
+            Download { file: "c.zip", url, sha256: sum, bytes },
         ];
         assert!(fetch_files(&mixed, &out, &Stdout, &no).is_err());
         assert!(file_done(&out, &mixed[1]) && file_done(&out, &mixed[2]), "the good files done despite x.zip");
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// What a bad download left behind mends itself on the next run: a part cut short, one of other bytes, a whole one
+    /// (setup killed before its check), and a kept file cut short, emptied or of other bytes without its mark. An empty
+    /// or short answer is a failed download, never "changed", and leaves nothing behind.
+    #[test]
+    fn a_bad_part_or_file_is_fetched_again() {
+        let (d, zp) = fake_zip("mend");
+        let url: &'static str = Box::leak(format!("file://{}", zp.display()).into_boxed_str());
+        let sha256: &'static str = Box::leak(sha256_file(&zp).unwrap().into_boxed_str());
+        let whole = std::fs::read(&zp).unwrap();
+        let bytes = whole.len() as u64;
+        let (out, no) = (d.join("out"), AtomicBool::new(false));
+        std::fs::create_dir_all(&out).unwrap();
+        let good = [Download { file: "a.zip", url, sha256, bytes }];
+        let (file, part, ok) = (out.join("a.zip"), out.join("a.zip.part"), out.join("a.zip.ok"));
+        let long = [whole.as_slice(), b"more"].concat();
+        let parts = [&whole[..whole.len() / 2], b"", b"<html>", &vec![7; whole.len()], &long, &whole];
+        for (k, left) in parts.iter().enumerate() {
+            let _ = std::fs::remove_file(&file);
+            let _ = std::fs::remove_file(&ok);
+            std::fs::write(&part, left).unwrap();
+            assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 1, "part {k}");
+            assert!(std::fs::read(&file).unwrap() == whole && !part.exists() && file_done(&out, &good[0]), "part {k}");
+        }
+        for (k, left) in [&whole[..9], b""].iter().enumerate() {
+            std::fs::write(&file, left).unwrap();
+            assert!(ok.exists() && !file_done(&out, &good[0]), "kept {k}");
+            assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 1, "kept {k}");
+            assert!(std::fs::read(&file).unwrap() == whole, "kept {k}");
+        }
+        std::fs::remove_file(&ok).unwrap();
+        std::fs::write(&file, vec![7; whole.len()]).unwrap();
+        assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 1);
+        assert!(std::fs::read(&file).unwrap() == whole);
+
+        for (name, sent, says) in
+            [("empty", &b""[..], "sent nothing"), ("short", b"<html>", "sent 6 bytes in place of")]
+        {
+            std::fs::write(d.join(name), sent).unwrap();
+            let url: &'static str = Box::leak(format!("file://{}", d.join(name).display()).into_boxed_str());
+            let bad = [Download { file: "b.zip", url, sha256, bytes }];
+            let e = format!("{:#}", fetch_files(&bad, &out, &Stdout, &no).unwrap_err());
+            assert!(e.contains("download failed") && e.contains(says) && !e.contains("changed"), "{e}");
+            assert!(["b.zip", "b.zip.part", "b.zip.ok"].iter().all(|f| !out.join(f).exists()), "{name}");
+        }
         std::fs::remove_dir_all(&d).unwrap();
     }
 

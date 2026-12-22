@@ -193,6 +193,36 @@ func run() -> void:
 	var part := "built, incomplete: 3 sources missing (a, b, c); Retry fetches them"
 	check(w.reason(part) == w.s("why_incomplete") % 3, "an incomplete scenery: its reason in the page's language")
 	check("1 skipped" in w.install_note.text and w.next_button.text == "Next", "the note counts the skipped step")
+	# A failed optional step does not hold the player on Install; a required one, or a cancelled run, does.
+	for c in [
+		["sim-scenery", "failed", "Next"], ["sim-db", "failed", "Install"], ["sim-scenery", "cancelled", "Install"]
+	]:
+		var steps: Array = IafSetup.sim_plan(w.SURVEY_ID).map(
+			func(st):
+				return {
+					"id": st.id,
+					"title": st.title,
+					"required": st.required,
+					"state": c[1] if st.id == c[0] else "done",
+					"detail": "why" if st.id == c[0] else "",
+					"fraction": 1.0
+				}
+		)
+		w.failed = "%s: %s" % [c[0], c[1]]
+		w.finished = true
+		w._finished({"steps": steps})
+		w._update()
+		check(w.next_button.text == c[2], "%s %s: the button says %s" % c)
+		if c[2] == "Next":
+			check(
+				sc.why.visible and "1 skipped" in w.install_note.text, "its reason and Retry stay, the note counts it"
+			)
+	w.failed = ""
+	w.finished = true
+	w.last_steps = w.last_steps.map(
+		func(st): return st.merged({"state": "skipped" if st.id == "sim-scenery" else "up_to_date"}, true)
+	)
+	w._show_result()
 	sc.redo.button_pressed = true
 	check(not w.finished and w.next_button.text == "Install", "a ticked Run again brings Install back")
 	sc.redo.button_pressed = false

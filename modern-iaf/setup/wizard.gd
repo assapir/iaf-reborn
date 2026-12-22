@@ -811,6 +811,10 @@ func _polled(p: Dictionary) -> void:
 
 func _finished(p: Dictionary) -> void:
 	last_steps = p.steps
+	if failed != "" and not unattended and only_optional_failed(last_steps):
+		failed = ""
+		run = Run.OK
+		then_front = false  # the front end's Update stays here, on the failed row's reason and Retry
 	_load_optional()
 	for id in optional:
 		if rows.has(id):
@@ -818,11 +822,23 @@ func _finished(p: Dictionary) -> void:
 	_show_result()
 
 
+## Every step ended and only optional ones failed: the sim is set up without them, so the run counts as finished; their
+## rows keep the reason and Retry.
+static func only_optional_failed(steps: Array) -> bool:
+	return steps.all(
+		func(st):
+			return (
+				st.state in ["done", "up_to_date", "skipped"]
+				or (not st.get("required", true) and st.state in ["failed", "blocked"])
+			)
+	)
+
+
 ## The finished run on the Install and Done pages (again after the pages are built anew in another language).
 func _show_result() -> void:
 	_fill_rows(last_steps)
 	var up: int = last_steps.filter(func(st): return st.state == "up_to_date").size()
-	var skipped: int = last_steps.filter(func(st): return st.state == "skipped").size()
+	var skipped: int = last_steps.filter(func(st): return st.state in ["skipped", "failed", "blocked"]).size()
 	var done := (
 		s("finished") % [last_steps.size() - up - skipped, up]
 		if skipped == 0

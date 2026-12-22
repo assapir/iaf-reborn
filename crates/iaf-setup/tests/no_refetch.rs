@@ -19,15 +19,16 @@ impl Events for Quiet {
     fn log(&self, _: &Step, _: &str) {}
 }
 
-/// A stand-in for a download: one byte, and its `.ok` mark with the pinned hash (as `fetch_files` leaves it).
-fn kept(dir: &Path, file: &str, sha256: &str) {
+/// A stand-in for a download: an empty (sparse) file of its size, and its `.ok` mark with the pinned hash (as
+/// `fetch_files` leaves it).
+fn kept(dir: &Path, file: &str, sha256: &str, bytes: u64) {
     std::fs::create_dir_all(dir).unwrap();
-    std::fs::write(dir.join(file), "x").unwrap();
+    std::fs::File::create(dir.join(file)).unwrap().set_len(bytes).unwrap();
     std::fs::write(dir.join(format!("{file}.ok")), format!("{sha256}\n2026-01-01\n")).unwrap();
 }
 
 fn keep_all(dir: &Path, list: &[Download]) {
-    list.iter().for_each(|d| kept(dir, d.file, d.sha256));
+    list.iter().for_each(|d| kept(dir, d.file, d.sha256, d.bytes));
 }
 
 #[test]
@@ -52,12 +53,12 @@ fn kept_downloads_are_never_fetched_again() {
     keep_all(&src.join("roads"), thirdparty::ROADS);
     keep_all(&src.join("f15"), f15::SOURCE);
     for m in thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()) {
-        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256);
+        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256, 1);
     }
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let sheets = std::fs::read_to_string(repo.join("tools/imagery/mapi2015_sheets.tsv")).unwrap();
     for url in sheets.lines().filter_map(|l| l.split_once('\t')).map(|(_, u)| u) {
-        kept(&src.join("imagery/mapi2015"), url.rsplit('/').next().unwrap(), "-");
+        kept(&src.join("imagery/mapi2015"), url.rsplit('/').next().unwrap(), "-", 1);
     }
     let geo = sim_bases::theatre_geo(sim_terrain::BOX);
     let (dem, s2) = (a.join(imagery_run::DEM_CACHE), a.join(imagery_run::S2_CACHE));

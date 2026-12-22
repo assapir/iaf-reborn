@@ -97,7 +97,7 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    units' marks are dropped). Each row's own **Run again** tick runs that step alone although it is up to date
    (ticking one after a finished run brings the Install button back). A skipped or failed step shows its reason under
    its row with **Retry** (in the page's language where the text is the wizard's own: no GDAL, offline), which runs setup again (the step keeps no stamp, so it runs); the status line counts the
-   skipped steps. A step whose own check finds its outputs current (the scenery's `made_from`) is stamped like a
+   skipped steps. A failed optional step counts as skipped: Next goes on to Done, and the sim runs without it. A step whose own check finds its outputs current (the scenery's `made_from`) is stamped like a
    step that ran, so the next preview says "up to date". Back from Install forgets the finished run, so other choices can be installed; a
    language change keeps it.
 4. **Done**: whether the sim is set up, with two buttons. **Start the game** ("להתחיל לשחק") opens the sim's front
