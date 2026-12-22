@@ -270,7 +270,9 @@ Sufa and the Barak (the F-16I carries all three and the Litening II[^sufa-at]). 
 - **The laser bombs** fly the shared laser path ([../../docs/weapons.md](../../docs/weapons.md) §9.8): released in
   CCRP at the pod's track, or as bombs on the CCIP rules (§9), guided onto the laser spot while the laser fires (within 60° of the line to the bomb's
   point), else to the bomb's CCIP point. Their motion is the shared guided motion's defaults (`guided.rs`
-  `GuidedMotion::default`; no new performance modelling, avionics-plan.md §7).
+  `GuidedMotion::default`; no new performance modelling, avionics-plan.md §7), ended where the path meets the ground: a
+  level release from 3,100 m above the target at 220 to 340 m/s reaches the aim. From 4,000 m and higher at 350 m/s the
+  motion turns down too slowly and falls past it (computed from the motion's rules).
 - **The flow** on the range: A-G with a GBU selected, the radar's ground map designates a hulk, the TGP the SOI
   (DMS), TMS down slaves the pod there (or TMS up / right tracks what is under its cross), LASER ARM (Shift+L), L
   fires the laser, MASTER ARM, the pickle. Test: `modern-iaf/tests/test_sim_mfd.gd` (a GBU-12 hits Target 1).

@@ -1060,7 +1060,7 @@ Explosion class 0x19: the falling store's (flash + streamers, no trail). Code: `
   reset; the pose = the position and the velocity's heading / pitch. At or below the terrain: z held at the terrain,
   no steering. Else (from age +0x90, UNCERTAIN: the release push via +0x80 / +0x90 reads fields nothing sets, taken as
   none): the errors (`FUN_00564fe0`): heading = atan2(dx, dy) − heading, wrapped only above π (original quirk: below −π
-  it turns the long way, kept; Modern IAF wraps both ways, `short_way`); pitch target = asin(LOS z), in mode 0 the maximum up angle, never above it. Then
+  it turns the long way, kept; Modern IAF wraps both ways, `GuidedMotion::modern`); pitch target = asin(LOS z), in mode 0 the maximum up angle, never above it. Then
   - lateral: right (D × U, roll 0) · turn gain · heading error;
   - mode 0: (0, 0, −9.806) + up · (x > 0 ? up accel : down accel) · x, x = min(pitch error + 24°, 40°) (0x60cf58 /
     0x60cf5c); modes 1 / 2: up · 2 · down accel · pitch error, no gravity;
@@ -1070,7 +1070,8 @@ Explosion class 0x19: the falling store's (flash + streamers, no trail). Code: `
   squared) → the weapon's pre-explosion event (vfunc +4, not ported: no receiver traced); the mode for the **next**
   update: d² > switch → 0, switch > d² > _debugParam014² (200 m) → 1, d² < _debugParam014² → 2. End: (age > end time
   or below the terrain) and age ≥ tCO; the burst at the aim if within _debugParam013 (200 m, 3D) of it, else where it
-  is (`FUN_004d6130`). The 650's switch distance (3e37) is never passed: after the start's mode 0 its first updates
+  is (`FUN_004d6130`). The end is read at an update, up to 0.5 s of flight past the ground (about 165 m at 330 m/s);
+  Modern IAF ends it where its path meets the ground (`GuidedMotion::modern`, `bombs::ground_crossing`). The 650's switch distance (3e37) is never passed: after the start's mode 0 its first updates
   run in mode 1, its 0.5–1 s step in mode 0 (pulled up toward 0.34 rad at up to 165 · 0.698 ≈ 115 m/s²; traced).
 - **Time left** (`FUN_00564f10`): |aim − position| / speed, at most 280 s (0x60cf70).
 - **DLZ** (`FUN_005641c0`, max = min): h = the height above the terrain (≥ 0); a = 9.806 − _debugParam011 (70) · π/180
