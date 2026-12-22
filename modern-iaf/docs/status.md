@@ -8,6 +8,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   direct addresses, so the scenery step downloads again; an empty or short answer is a failed download, asked for
   again; a part or file cut short or of other bytes is fetched again on the next run. A failed optional step leaves
   its reason and Retry on its row, and Next goes on to Done.
+- **The ejection's seat and parachute (2026-12-22, approved by the user the same day;
+  [docs/f15i.md](../../docs/f15i.md) §4.7):** every jet throws its own crew figure, then a parachute canopy over it and
+  the survival kit on its line, which the debrief, 5 s after the pull, mostly cuts off. The F-15I ejects both seats, the rear first and the front 0.4 s later; the other
+  two-seaters' leave together. Pictures by `modern-iaf/tests/_eject_shot.gd`. Inferred: the canopy's size and colour,
+  the kit's timing.
 - **The F-15I Ra'am's auto acquisition switch forward and the Python 5's HUD letter (2026-12-22, the user, 21 Dec: "FINISH
   THE F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.3):** TMS forward (record 266, Alt + F2)
   toggles HDR in TWS (half the scan, so the frame and track updates are half as long), RAM in RWS on a bugged
@@ -202,7 +207,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   work by click and key (`f15i_status.json`). The MPDs and MPCD draw the F-15E's formats and the UFC its
   pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display draws both engines' readouts (TO figure 1-3). Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. The pilot's body sits in the front seat,
   the man's or the woman's, the right glove on the centre stick and following it, the left over both throttles
-  ([cockpit.md](cockpit.md) §5.3); the control surfaces seen from the seat move with the jet's. Open: the rear seat.
+  ([cockpit.md](cockpit.md) §5.3); the control surfaces seen from the seat move with the jet's.
   The user approved it on 19 December 2026 (Approvals A193).
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am

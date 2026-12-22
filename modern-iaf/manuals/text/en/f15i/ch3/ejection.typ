@@ -25,7 +25,8 @@ Eject when the jet is out of control and has not recovered by 10,000 ft above th
 *After the seat.* If the emergency oxygen does not start by itself, pull its ring on the back of the left armrest. If the survival kit does not come down by itself after the parachute opens, open the face mask and pull the kit's handle with the right hand; the raft inflates when its drop line is fully out. Below 15,000 ft, if the harness release does not work, the manual release separates you from the seat by hand: use it only as a last resort#to[section III, figure 3-7, "Descent and manual survival equipment deployment" and "Manual separation", page 3-43].
 
 #in-sim[
-  - #key("Eject (press 3 times)"): three presses, each within a second of the one before. #sym.arrow.r *The canopy goes, the seat fires and the parachute opens.* The engines wind down as after a flame-out, and the controls are dead.
+  - #key("Eject (press 3 times)"): three presses, each within a second of the one before. #sym.arrow.r *The canopy goes, the rear seat fires, then yours 0.4 seconds later, and the parachutes open.* The engines wind down as after a flame-out, and the controls are dead.
   - The height and the speed at ejection make no difference in the sim: the seat works from any height and speed. #row("EJECT_HANDLE"): three pulls within a second eject, as #key("Eject (press 3 times)").
-  - #term("Not modelled"): the rear seat's ejection, the canopy's failure to separate, the survival kit.
+  - The debrief opens 5 seconds after the last pull, before your survival kit comes down on its line.
+  - #term("Not modelled"): the canopy's failure to separate, the kit's own handle and raft.
 ]

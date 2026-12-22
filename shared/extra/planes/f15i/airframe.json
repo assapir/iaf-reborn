@@ -12,6 +12,7 @@
   "fm": "F-15I",
   "sixdof": true,
   "wso": true,
+  "front_seat_delay": 0.4,
   "canopy_sound": "F15",
   "engine_spool": [3.0, 5.0, 0.0, 0.9],
   "gear_limit": { "kcas": 300, "mach": 0.65 },
@@ -41,6 +42,7 @@
   "course": { "empty_kg": 16783, "takeoff_kt": [[16783, 143], [22680, 158], [27063, 167]], "final_aoa_deg": 10.8, "slow_kt": 200, "corner_kt": 420 },
   "below_light": 0.25,
   "notes": {
+    "front_seat_delay": "a dual ejection fires the rear seat first, \"0.4 second delay between rear and front seat catapult initiation\" (TO 1F-15E-1 fig. 1-54); docs/f15i.md §4.7",
     "canopy_sound": "the F-15's clamshell canopy moves on a hydraulic actuator and locks on latches along the sill (TO 1F-15E-1 p. 1-155): its own door sounds, soundprop.json rows SFX_DOOR_CLOSE / SFX_DOOR_OPEN sub F15 (modern-iaf/docs/sound.md §1.7)",
     "below_light": "the Loadout screen's light from beneath (turntable.gd): weak daylight on the belly, matched by eye to a ground photo of F-15I 232 (21 Dec 2026; the F-16s share the pale grey belly); the full sun drew the pale grey near white",
     "course.empty_kg": "the sim's operating weight without fuel, 37,000 lb (crates/iaf-flight jets.rs, the F-15I REAL row)",

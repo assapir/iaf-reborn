@@ -52,7 +52,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `f16` | F-16D Barak, the 1998 F-16 (type 100) | — | the F-16 family's base: `original_model`, `cockpit_3d`, `hud_3d`, `drag_chute`, `gear_limit`, `tail_strike`, `cg_aft_m`, `canopy_deg`, `rcs`, `receptacle`, `course` |
 | `f16i` | F-16I Sufa | `f16` | Jet list name, flight-model type, `sixdof`, model, radar, stations, Arming art, guide, TSD label, info tag, 3D HUD and its tint, MFD colours, `ews`, `jammer`, `course` |
 | `f15` | F-15C Baz, the 1998 F-15 (type 110) | — | the F-15 family's base: `original_model` |
-| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, `wso`, `canopy_sound`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
+| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, `wso`, `front_seat_delay`, `canopy_sound`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
 | `f35i` | F-35I Adir | — | Jet list name, `flyable`, `sixdof`, cockpit, 3D cockpit, HUD, voice, radar, `ews`, gun, built-in FLIR, fly-by-wire, engine spool, goggles, stations, Arming art, and the 6-DoF, radar-signature, jammer, refuelling and course fields |
 | `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, `engines`, gun rounds, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |
 | `eitam` | Eitam (G550 CAEW), Modern IAF's AI airborne early warning aircraft (type 1021) | — | flight-model type, `sixdof`, `engines`, model, `rcs`, `flyable` false (docs/ai.md) |
@@ -111,6 +111,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `sixdof` (bool) | `data_set.rs` `sixdof` | Physics "Flight model" on 6-DoF flies it on Modern IAF's 6-DoF from the sim's data (deviations.md §2) |
 | `engine_spool` [4 numbers] | `spool.rs` `of_type` (via `lib.rs` `load_section`) | Better physics engine spool, before the type code's row: idle → military, military → idle, afterburner light-off, light-off → full (s) |
 | `engines` (number) | `ai_flights.gd` `_twin` | 2: a twin, whose AI jet's hits break one engine of two (docs/damage.md); without it the 1998 type-code table `PlayerAircraft.TWIN` |
+| `front_seat_delay` (number) | `terrain_view.gd` `_front_seat_delay` | Modern IAF: in a dual ejection the front seat fires this long after the rear (s); without it the seats leave together ([f15i.md](f15i.md) §4.7) |
 | `goggles` | `terrain_view.gd` `goggles_tube`, `goggles_lit` | the night goggles' tube whatever the year (`TUBES`), the cockpit lit for them |
 | `rcs` (`front_m2`, `side_m2`, `rear_m2`, `bays_open_m2`, `store_m2`) | `iaf_ai::site` (via `air_defence.gd`) | the radar cross-section (m²) Modern IAF's enemy radars see: from ahead, the side and behind, what the open bays add, what each loaded external station adds; without it an untreated fighter's (ai.md §15.2) |
 | `jammer` (`burn_through`) | `iaf_avionics::ecm` (via `air_defence.gd`, `radar.gd`, `ai_flights.gd`) | Modern IAF's self-protection jammer: the share of an enemy radar's reach against 5 m² inside which it still sees the jet while the jammer is on (the player's J key, an AI jet's tree); without it the jet jams no radar (ai.md §15.6) |

@@ -30,7 +30,7 @@ The F-15E's stick and throttles carry the switches that work the sensors, the we
   [Pinky switch], [Up: the countermeasures dispenser's manual program 2 (semiautomatic); down: manual program 1#to[figure 1-14 sheet 4, page 1-51].],
 )
 
-The rear cockpit's stick has a paddle switch, a weapon release button, a trim switch and an air refuelling release button; its trigger does not work#to[section I, "Control stick"]. The rear seat is not in the sim.
+The rear cockpit's stick has a paddle switch, a weapon release button, a trim switch and an air refuelling release button; its trigger does not work#to[section I, "Control stick"]. The rear cockpit is #term("not modelled").
 
 #in-sim[
   - The stick and the throttle are drawn and move: the stick tilts with the sim's stick keys or the joystick, and both throttles slide together with the throttle keys or the joystick's axis. Each switch on the grips is drawn and is pressed while a key of its function is held; the thumbwheel turns with the antenna elevation keys.

@@ -70,7 +70,7 @@ func run() -> void:
 	await frames(3)
 	check(tv.ejected and rt._all_dead, "ejected: rule 1 runs (short ejection: the FlyTSD at once: %s)" % tv.eject_short)
 	# (As after a full ejection: the seats thrown, the chute view shown, the EjectReport said.)
-	tv._seats_thrown = true
+	tv._seats_thrown.assign(["pilot", "pilotB"])
 	tv._chute_view_done = true
 	tv._eject_radio_done = true
 	await fly_bravo(tv)

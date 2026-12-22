@@ -92,6 +92,9 @@ pub struct Airframe {
     /// A weapon systems officer in the back seat speaks the radar, threat and bomb-timing calls on the intercom
     /// (modern-iaf/flight/wso.gd, `iaf_tools::calls::Wso`; modern-iaf/docs/research/f15i.md §3.3).
     pub wso: Option<bool>,
+    /// Modern IAF's dual ejection: the front seat fires this long after the rear (s; terrain_view.gd
+    /// `_front_seat_delay`); a jet without it throws its seats together.
+    pub front_seat_delay: Option<f32>,
     /// The jet's radios heard by channel (`"f15e"`: the F-15E's two UHF radios with guard, the KY-58 and Have Quick;
     /// `iaf_avionics::comms`, radio.gd `radios`, docs/f15i.md §4.5); a jet without it hears every radio call.
     pub radios: Option<String>,

@@ -37,6 +37,6 @@ Later jets breathe from an oxygen concentrator (#term("MSOGS")), which takes the
 #in-sim[
   - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CANOPY UNLOCKED light is not in the cockpit.
   - *Seat height.* #row("SEAT_ADJUST") held UP or DN moves the seat, and your eye with it, up or down: 5 inches in all, from the middle of the travel at the start.
-  - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects you; the rear seat is #term("not modelled").
-  - *#term("Not modelled").* The seat's modes, its safety lever and the command selector valve; the canopy's seal, its jettison and the accumulator. The oxygen system is in @ecs.
+  - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects both seats: the rear leaves first, the front 0.4 seconds later, as with the command selector valve at AFT INITIATION.
+  - *#term("Not modelled").* The seat's modes, its safety lever and the command selector valve's other positions; the canopy's seal, its jettison and the accumulator. The oxygen system is in @ecs.
 ]

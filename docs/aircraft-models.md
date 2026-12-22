@@ -895,7 +895,7 @@ outer fins. What differs on ours (open):
   photo). The livery is flat paint now (sand blue / red 0.94; the blotches stand apart). The rest of the cool cast is
   the scene's sky light (open);
 - the rear cockpit's instrument panel is dark grey (its textures are SGI `.rgb` files, as the front's);
-- the cockpit view stays the F-15C's (the Real HUD is the F-15E's, f15i.md §4); the rear seat's cockpit view is open.
+- the cockpit view stays the F-15C's (the Real HUD is the F-15E's, f15i.md §4).
 
 ## 7. The detailed MiG-29
 

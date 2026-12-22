@@ -240,7 +240,8 @@ The parachute opens without an animation or a sound (no code references `parachu
 - The pilots are hidden.
 - The canopies ride the 0.05 s ticks (+3 m straight up in the jet frame, v1.1) until 100 m.
 - The seat (`objects/pilot/ejecta`, unscaled: `Cull/PilotOnChairSize` is a cull size) starts after 2 s and turns
-  into the parachuter (`ejectb`) at 100 m.
+  into the parachuter (`ejectb`) at 100 m. Modern IAF throws the jet's own crew figure, with its own parachute canopy
+  and survival kit (`_own_seat`), and the F-15I's front seat after its rear ([f15i.md](f15i.md) §4.7).
 - The parachuter follows p0 + v0·t + a·t²/2 with v0 = (25, 30, −5), a = (0, 0, −3) in world X east / Y north / Z up
   and stops at 20 m AGL. The port leaves out the original's `land − 10 s` factor-4 freeze: in single player the
   flight has ended by then. v1.1 did not change the parachuter, so this deviation stays.

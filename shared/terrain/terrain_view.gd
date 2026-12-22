@@ -340,9 +340,10 @@ var _eject_ticks := 0.0
 var _eject_radio_done := false
 ## The thrown seats, one per crew part of the model (pilot, and pilotB on two-seaters: FUN_0053ee90 adds the
 ## second record only when the model has a pilotB): {node, part, offset}; and the parachuters they become:
-## {node, p0, t0}. _chute is the first parachuter (the fly-by view follows it).
+## {node, p0, t0}. _chute is the player's own, the front seat's (the fly-by view follows it). _seats_thrown: the crew
+## parts whose seat has left.
 var _seats: Array = []
-var _seats_thrown := false
+var _seats_thrown: Array[String] = []
 var _parachuters: Array = []
 var _chute: Node3D
 ## The ejected old jet after a Fly (_leave_downed): {ent, flight}; empty = none.
@@ -4344,7 +4345,7 @@ func _leave_downed(old: Dictionary) -> void:
 	jet_gone = false
 	fm_stopped = false
 	# The next ejection is the new jet's own: its seats, chute view and EjectReport (the old parachuters fly on).
-	_seats_thrown = false
+	_seats_thrown.clear()
 	_chute_view_done = false
 	_eject_radio_done = false
 	_chute = null
@@ -5889,17 +5890,18 @@ func _eject_update(delta: float) -> void:
 		for seat in _seats.duplicate():
 			seat.offset += EJECT_STEP
 			if seat.offset.y > EJECT_TOP:
-				_spawn_parachuter(to_local(seat.node.global_position))
+				_spawn_parachuter(to_local(seat.node.global_position), seat.part)
 				seat.node.queue_free()
 				_seats.erase(seat)
-	if t >= EJECT_SEAT_DELAY and not _seats_thrown:
-		_seats_thrown = true
-		for part in ["pilot", "pilotB"]:
-			if aircraft != null and aircraft.part_node(part) == null and part == "pilotB":
-				continue
-			var node := _load_eject_model("ejecta")
-			if node != null:
-				_seats.append({"node": node, "part": part, "offset": Vector3.ZERO})
+	for part: String in ["pilot", "pilotB"]:
+		if part in _seats_thrown or t < EJECT_SEAT_DELAY + (_front_seat_delay() if part == "pilot" else 0.0):
+			continue
+		_seats_thrown.append(part)
+		if aircraft != null and aircraft.part_node(part) == null and part == "pilotB":
+			continue
+		var node := _load_eject_model("ejecta", part)
+		if node != null:
+			_seats.append({"node": node, "part": part, "offset": Vector3.ZERO})
 	for seat in _seats:
 		var pilot: Node3D = aircraft.part_node(seat.part) if aircraft != null else null
 		var base: Vector3 = pilot.global_position if pilot != null else rig.global_position
@@ -5913,6 +5915,12 @@ func _eject_update(delta: float) -> void:
 		_eject_radio_done = true
 		if runtime != null:
 			radio.ejected(runtime.player_entity())  # EjectReport: "<callsign> ejected" (docs/radio.md §4)
+
+
+## Ours, Modern IAF: the front seat's delay after the rear's in a dual ejection (s; the definition's
+## `front_seat_delay`, the F-15I's). 0 in the original game, whose seats leave together.
+func _front_seat_delay() -> float:
+	return 0.0 if Settings.original_art() else float(Settings.airframe(player.type).get("front_seat_delay", 0.0))
 
 
 ## The parachuters fall on, also after a Fly into another jet.
@@ -5933,8 +5941,8 @@ func _chutes_update() -> void:
 			)
 
 
-func _spawn_parachuter(at: Vector3) -> void:
-	var node := _load_eject_model("ejectb")
+func _spawn_parachuter(at: Vector3, part: String) -> void:
+	var node := _load_eject_model("ejectb", part)
 	if node == null:
 		return
 	node.position = at
@@ -5952,8 +5960,57 @@ func _spawn_parachuter(at: Vector3) -> void:
 			"last": 0.0
 		}
 	)
-	if _chute == null:
+	if _chute == null and part == "pilot":
 		_chute = node
+
+
+## Ours, Modern IAF's thrown seat: a copy of the jet's crew `part` (its exterior's, at the jet's scale), and under the
+## parachute (`chute`) the canopy over it and the survival kit hung below it (TO 1F-15E-1: the kit drops on its line
+## after the parachute opens; CHUTE_*, KIT_DROP inferred). Null when the jet has no such part.
+const CHUTE_RADIUS := 3.5
+const CHUTE_RISERS := 7.0
+const KIT_DROP := 4.0
+const CHUTE_RGB := Color(0.85, 0.82, 0.74)
+const KIT_RGB := Color(0.36, 0.38, 0.27)
+
+
+func _own_seat(chute: bool, part: String) -> Node3D:
+	var crew: Node3D = aircraft.part_node(part) if aircraft != null else null
+	if crew == null:
+		return null
+	var node := Node3D.new()
+	node.name = "ejectb" if chute else "ejecta"
+	var copy := crew.duplicate() as Node3D
+	copy.transform = Transform3D(crew.global_basis.orthonormalized().inverse() * crew.global_basis, Vector3.ZERO)
+	copy.visible = true
+	node.add_child(copy)
+	if chute:
+		var dome := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = CHUTE_RADIUS
+		sm.height = CHUTE_RADIUS
+		sm.is_hemisphere = true
+		dome.mesh = sm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = CHUTE_RGB
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		dome.material_override = m
+		dome.position = Vector3(0, CHUTE_RISERS, 0)
+		node.add_child(dome)
+		var kit := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.4, 0.15, 0.35)
+		kit.mesh = bm
+		var km := StandardMaterial3D.new()
+		km.albedo_color = KIT_RGB
+		kit.material_override = km
+		kit.name = "survival_kit"
+		node.add_child(kit)
+		var tw := node.create_tween()
+		tw.tween_interval(1.0)
+		tw.tween_property(kit, "position:y", -KIT_DROP, 1.0)
+	add_child(node)
+	return node
 
 
 ## CMParachuteUpdateEvent (FUN_0054a250) at tick time `t`: the attitude is re-based at t, then it turns at
@@ -5968,8 +6025,11 @@ static func chute_swing(pc: Dictionary, t: float) -> void:
 	pc.last = t
 
 
-## The seat (pilot on chair) and the parachuter models from the converted objects (Pilot\ejectA, ejectB).
-func _load_eject_model(name: String) -> Node3D:
+## The seat (pilot on chair) and the parachuter models from the converted objects (Pilot\ejectA, ejectB). Ours,
+## Modern IAF (none of the original's objects): the jet's own crew `part` (_own_seat).
+func _load_eject_model(name: String, part: String) -> Node3D:
+	if not Settings.original_art():
+		return _own_seat(name == "ejectb", part)
 	var model = Gltf.open(Settings.converted("objects/pilot/%s/%s.gltf" % [name, name]))
 	if model == null:
 		return null
