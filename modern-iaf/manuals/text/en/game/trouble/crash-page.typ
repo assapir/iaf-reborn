@@ -50,6 +50,11 @@ For the last two, run setup again (@after-update-data).
 + Send the issue.
 + Back in the game, select #scr("crash_quit").
 
-#note[The report's text is sent only when you send the issue in the browser. The log's lines can hold folder names of your computer; read them before you send.]
+#note[The report's text is sent only when you send the issue in the browser. The report is public. It shows your home folder, and any folder with your user name, as `~`; the log's lines can hold other folder names of your computer. Read them before you send.]
 
-For a fault without a crash page, write an issue on the same GitHub page and attach the run's log file.
+For a fault without a crash page, report it before you close the game, so that the report holds the log of the same run:
+
++ In #scr("preferences"), section #scr("general") (@settings-general), select #scr("show") beside #scr("report_problem").
+  #then[Your web browser opens the same report, with an empty title and without a fault's line and a loading step.]
++ Write a title. Under `What happened:`, write what happened and what you did before it.
++ Read the text, and send the issue.

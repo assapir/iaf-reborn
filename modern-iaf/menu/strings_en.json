@@ -323,6 +323,8 @@
 	"privacy": "Privacy",
 	"telemetry_privacy": "Privacy",
 	"telemetry_privacy_about": "The privacy page on the game's website: what usage data and crash reports send, why, and how to turn them off or delete them.",
+	"report_problem": "Report a problem",
+	"report_problem_about": "Opens a new report in your browser, on the game's public GitHub page, with the game's version, your system and graphics card, and the log's last lines filled in. Read it, write what happened, and send it there. The game itself sends nothing. GitHub asks you to sign in.",
 	"flight_controls": "Flight controls",
 	"joystick": "Joystick",
 	"keyboard": "Keyboard",

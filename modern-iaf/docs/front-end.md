@@ -37,7 +37,7 @@ the line or the theme changes.
 | A phase's lessons | a phase card (§2.2): the phase's lessons numbered 1.1, 1.2 …, each with its title, one line on what it trains and the pilot's best grade (Pass, Marginal, Unsatisfactory, Not flown yet); beside the list a panel on the lesson under the focus or the pointer; the footer's Back (Esc) | ![A phase's lessons](pictures/front-end/lessons_en.webp) | ![A phase's lessons, Hebrew](pictures/front-end/lessons_he.webp) |
 | A section's list | Campaign's and Single missions' list (none built yet): the Hangar jet's missions of the section in order, numbered 1, 2 …: the title, the base and what it trains, the last result (Pass with the best time, Fail, Not flown yet); the next one to fly marked Next, tinted and focused (every mission passed: no Next, the first focused); beside the list a panel on the mission under the focus or the pointer (§2); the footer's Back (Esc) | ![A section's list](pictures/front-end/section_en.webp) | ![A section's list, Hebrew](pictures/front-end/section_he.webp) |
 | Briefing | the briefing, map first (§10): the map over the screen, opened on the base and the route with the pins; the mission card (the facts, the objectives, the Arming summary with Edit, Back to the section's list, Arming, Fly: Edit and Arming open the Loadout screen §10.1); what you will learn and how to fly it, the keys as bound; the map's chips | ![Briefing](pictures/front-end/mission_en.webp) | ![Briefing, Hebrew](pictures/front-end/mission_he.webp) |
-| Settings | the search; the sections Graphics, Monitors (the monitors' layout and the picked monitor's row, cockpit.md §9), Sound, Devices and General (the language; Updates on start: Ask / Always download / Never, ../../docs/release.md §7; telemetry's Usage data and Crash reports, each Send / Don't send, Show what is sent, a screen with the data as it will be sent and the install id, Delete my data, after a question, and Privacy, whose Show opens the site's privacy page in the game's language; Show what is sent's footer and the Hangar's first-run question carry the same Privacy button; [telemetry-plan.md](telemetry-plan.md) §4.2–§4.4, §7.1) with their counts at the inline start; the picked one's settings beside them as segmented buttons, switches and sliders, Graphics with its Preset row and a cost chip per row; the pane at the inline end on the hovered setting (§14; none on Updates on start: the game manual explains it, the user 25 Nov 2026); Devices has the afterburner detent (§9.2); the footer's Defaults, Export settings file / Import settings file (below) and Back to the hangar | ![Settings](pictures/front-end/prefs_graphics_en.webp) | ![Settings, Hebrew](pictures/front-end/prefs_graphics_he.webp) |
+| Settings | the search; the sections Graphics, Monitors (the monitors' layout and the picked monitor's row, cockpit.md §9), Sound, Devices and General (the language; Updates on start: Ask / Always download / Never, ../../docs/release.md §7; telemetry's Usage data and Crash reports, each Send / Don't send, Show what is sent, a screen with the data as it will be sent and the install id, Delete my data, after a question, and Privacy, whose Show opens the site's privacy page in the game's language; Show what is sent's footer and the Hangar's first-run question carry the same Privacy button; [telemetry-plan.md](telemetry-plan.md) §4.2–§4.4, §7.1; and Report a problem, §11) with their counts at the inline start; the picked one's settings beside them as segmented buttons, switches and sliders, Graphics with its Preset row and a cost chip per row; the pane at the inline end on the hovered setting (§14; none on Updates on start: the game manual explains it, the user 25 Nov 2026); Devices has the afterburner detent (§9.2); the footer's Defaults, Export settings file / Import settings file (below) and Back to the hangar | ![Settings](pictures/front-end/prefs_graphics_en.webp) | ![Settings, Hebrew](pictures/front-end/prefs_graphics_he.webp) |
 | Debrief | the sheet at the inline start (Plane flown, From, Time, Mission, Result; the goals with the target, the flown figure and ✓ / !; Remarks with "Next time:"), at the inline end the whole flight on the map and the flight's graphs (§13); Pilot log, Export flight data (below), Back to missions, Fly again, Next mission (§2) | ![Debrief](pictures/front-end/debrief_en.webp) | ![Debrief, Hebrew](pictures/front-end/debrief_he.webp) |
 | Pilot | the Hangar → the pilot: the name and the nickname, the enemy's skill (Low / Medium / High), under them the picture in a service ID photo's fixed 3:4 frame (a click on it, or Choose a picture…, opens the system's file dialog; without a picture the initials, or a head and shoulders before there is a name), and beside that column the logbook panel down to the bottom bar (§3) with its Pilot log button, and once the pilot has flown combat the four combat totals and More stats (§3); the footer's Reset the log, Delete profile, Change pilot, Back and Save (§3) | ![Pilot](pictures/front-end/pilot_en.webp) | ![Pilot, Hebrew](pictures/front-end/pilot_he.webp) |
 | Create your pilot | the first start, before the Hangar: the Pilot screen with Save only and no pilot in the top bar yet; the logbook panel says "No flights yet." (§3) | ![Create your pilot](pictures/front-end/pilot_first_en.webp) | ![Create your pilot, Hebrew](pictures/front-end/pilot_first_he.webp) |
@@ -1410,10 +1410,17 @@ the front end's look (§4), mirrored in Hebrew. It shows:
 - **Report the problem on GitHub:** opens a new issue on `github.com/assapir/iaf-reborn` in the browser
   (`OS.shell_open`). The title is the failure's line. The body holds the step, the build (the extension's commit, the
   Godot version), the OS and its version, the GPU, its vendor, the renderer and the driver API, then the log's last 60
-  lines. The link stays within 8,000 characters: the log's oldest lines go first;
+  lines. The link stays within 8,000 characters: the log's oldest lines go first. The issue is public, so the player's
+  home folder, which holds their user name, reads `~` in the title and the log's lines, and so does a folder of that
+  name elsewhere in a path (a Linux drive's `/run/media/<user name>/`; `hide_home`);
 - **Quit.**
 
-What opens it:
+**Settings → General → Report a problem** ("דיווח על תקלה") opens the same issue at any time (`front_end.gd`
+`report_url`, through `issue_link`). Its title is empty and its body opens with "What happened:" for the player's own
+words in place of the failure and the step. The game sends nothing: the player reads the text in the browser and
+submits it there. `modern-iaf/tests/test_report_link.gd` checks the row and the link in both languages.
+
+What opens the crash page:
 
 | failure | where |
 |---|---|
@@ -1614,7 +1621,8 @@ The Settings follow the approved mock r3_settings (the finish list's F7, 2026-11
   to Off." under its name; set to Off, the row goes. With one monitor, no layout and one row "Other monitors", greyed
   with "Needs another monitor.". A search lists each monitor's row, without the layout.
 - **General** (the last section; the user, 3 Dec 2026: "can we move updates and language to the same "general"
-  settings page?", "and move it to the buttom"): the Language row, then Updates on start.
+  settings page?", "and move it to the buttom"): the Language row, Updates on start, telemetry's rows
+  (telemetry-plan.md §4.2) and Report a problem (§11).
 
 | setting | Laptop | Balanced | High | Everything on |
 |---|---|---|---|---|

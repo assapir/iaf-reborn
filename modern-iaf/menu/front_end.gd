@@ -9,6 +9,7 @@ extends Control
 const Look := preload("res://menu/look.gd")
 const Fly := preload("res://flight/fly.gd")
 const MonitorWindow := preload("res://flight/monitor_window.gd")
+const CrashPage := preload("res://menu/crash_page.gd")
 const Wizard := preload("res://setup/wizard.gd")
 const Updater := preload("res://shared/util/updater.gd")
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
@@ -160,6 +161,7 @@ const PREFS := [
 			["telemetry_screen", "page", []],
 			["telemetry_delete", "action", []],
 			["telemetry_privacy", "action", []],
+			["report_problem", "action", []],
 		]
 	],
 ]
@@ -2644,6 +2646,19 @@ func _act_telemetry_delete() -> void:
 ## Preferences → General → Privacy: the site's privacy page in the browser (telemetry-plan.md §7.1).
 func _act_telemetry_privacy() -> void:
 	OS.shell_open(Settings.privacy_url())
+
+
+## Preferences → General → Report a problem: the crash page's prefilled GitHub issue (front-end.md §11) in the browser,
+## with nothing failed; the player writes what happened and sends it there.
+func _act_report_problem() -> void:
+	OS.shell_open(report_url())
+
+
+func report_url() -> String:
+	var lines: Array[String] = []
+	if Settings.timed_log != null:
+		lines = Settings.timed_log.tail()
+	return CrashPage.issue_link("", "", lines)
 
 
 ## A Secondary button that opens the privacy page (the first-run question, Show what is sent), named Privacy.

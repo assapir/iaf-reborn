@@ -1061,9 +1061,9 @@ func prefs(fe: Control) -> void:
 func settings_screen(fe: Control) -> void:
 	var s := settings()
 	var pc = load("res://shared/util/pref_choices.gd")
-	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179).
+	# General: the language, Updates on start and telemetry's five rows (telemetry-plan.md §4.2, A179), Report a problem.
 	var counts := {
-		"graphics": 9, "monitors": maxi(DisplayServer.get_screen_count() - 1, 1), "sound": 5, "devices": 7, "general": 7
+		"graphics": 9, "monitors": maxi(DisplayServer.get_screen_count() - 1, 1), "sound": 5, "devices": 7, "general": 8
 	}
 	for g in counts:
 		var n: Label = fe.find_child("Section_" + g, true, false).find_child("Count", true, false)

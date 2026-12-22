@@ -72,13 +72,21 @@ func issue_url() -> String:
 	return issue_link(what, step, log_lines)
 
 
+## The same for Settings → General → Report a problem (front_end.gd report_url), `failed` "": no title, and an empty
+## prompt for the player's own words in place of the failure and the step. The issue is public, so the home folder
+## (it holds the player's user name) reads "~" everywhere.
 static func issue_link(failed: String, at_step: String, lines: Array[String]) -> String:
+	failed = hide_home(failed)
+	at_step = hide_home(at_step)
 	var info = ClassDB.instantiate("IafInfo") if ClassDB.class_exists("IafInfo") else null
 	var head := (
-		"**What failed:** %s\n**Step:** %s\n**Build:** %s, Godot %s\n**OS:** %s %s\n**GPU:** %s (%s), %s %s\n\n"
+		"%s**Build:** %s, Godot %s\n**OS:** %s %s\n**GPU:** %s (%s), %s %s\n\n"
 		% [
-			failed,
-			at_step if at_step != "" else "-",
+			(
+				"**What failed:** %s\n**Step:** %s\n" % [failed, at_step if at_step != "" else "-"]
+				if failed != ""
+				else "**What happened:**\n\n\n"
+			),
 			info.commit() if info != null else "(no extension)",
 			Engine.get_version_info().string,
 			OS.get_name(),
@@ -89,7 +97,7 @@ static func issue_link(failed: String, at_step: String, lines: Array[String]) ->
 			RenderingServer.get_video_adapter_api_version(),
 		]
 	)
-	var tail := lines.duplicate()
+	var tail := lines.map(hide_home)
 	while true:
 		var body := head + "The log's last %d lines:\n```\n%s\n```\n" % [tail.size(), "\n".join(tail)]
 		var url := "%s?title=%s&body=%s" % [ISSUES, failed.left(200).uri_encode(), body.uri_encode()]
@@ -97,6 +105,21 @@ static func issue_link(failed: String, at_step: String, lines: Array[String]) ->
 			return url.left(URL_MAX)
 		tail.pop_front()
 	return ""
+
+
+## `text` with the home folder as "~", written with either slash (Windows' paths come both ways, in any case), and a
+## folder of the same name elsewhere too: a Linux drive is mounted under /run/media/<user name>/.
+static func hide_home(text: String) -> String:
+	for key in ["HOME", "USERPROFILE"]:
+		var home := OS.get_environment(key).replace("\\", "/").trim_suffix("/")
+		if home != "":
+			for form in [home, home.replace("/", "\\"), home.replace("/", "\\\\")]:
+				text = text.replacen(form, "~")
+			var user := home.get_file().replace("\\E", "")
+			text = RegEx.create_from_string("(?i)(?<=[/\\\\])\\Q%s\\E(?=[/\\\\\\s\"'),:;|\\]]|$)" % user).sub(
+				text, "~", true
+			)
+	return text
 
 
 func _fit() -> void:

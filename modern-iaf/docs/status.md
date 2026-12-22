@@ -312,6 +312,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (the running mark). The UI (phase 3): the first-run question (the setup wizard's page, or once in the Hangar), the
   General rows Usage data, Crash reports, Show what is sent, Delete my data and Privacy, and the Show what is sent
   screen.
+- **Report a problem** ([front-end.md](front-end.md) §11): Settings → General opens the crash page's prefilled GitHub
+  issue at any time, with a place for the player's words; the game sends nothing, and the issue holds no home folder.
 - **Telemetry, the privacy page and the disclosure (2026-12-09, the user: "finish all telemetry";
   [telemetry-plan.md](telemetry-plan.md) §4.6, §7)**: the site builds the privacy page in English and Hebrew
   (`privacy/`, `privacy/he.html`, linked in the footer); `modern-iaf/README.md` holds the full disclosure in both

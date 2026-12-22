@@ -414,7 +414,8 @@ func has_setting(key: String) -> bool:
 		_keys = PROFILE.keys() + ["blackbox", "show_info", "ground_textures", "model_detail", "ground_roads"]
 		for g in load(FRONT_END).PREFS:
 			for row in g[1]:
-				if not row[0].begins_with("telemetry_"):  # the consent and its actions: not settings
+				# The consent and the action buttons: not settings.
+				if row[1] != "action" and not row[0].begins_with("telemetry_"):
 					_keys.append(row[0])
 	return key in _keys
 

@@ -193,6 +193,8 @@ What the language changes is in @language. What the game looks for on start, and
 
 #idx("Usage data")#idx("Crash reports")#idx("Privacy")The game asks once, on the first run, whether to send #scr("telemetry_usage") and #scr("telemetry_crash") to the project's server; the same two settings are here. Usage data is your system and graphics card, the game's version, the settings of each flight, frame rates, and the screens and missions used; a crash report says where the game crashed or froze. Neither holds your name, your pilot's name, file paths or where you are. #scr("telemetry_screen") shows the data before it leaves the computer, and #scr("telemetry_delete") deletes everything the server keeps under this install's id. The full text is on the privacy page, privacy.moderniaf.fly.
 
+#idx("Report a problem")#scr("report_problem") opens a new report on the game's public GitHub page in your web browser. What it holds and how to send it is in @crash-page-report.
+
 === Searching for a setting <settings-search>
 
 #idx("Settings, search")
