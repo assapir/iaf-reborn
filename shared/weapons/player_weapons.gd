@@ -862,16 +862,18 @@ func mfd_event(ev: int, arg = null) -> void:
 ## Ours: with the real F-16 FCR and no EO picture running, the same keys slew the radar's acquisition cursor (the
 ## cursor control moves the sensor of interest; inferred until the SOI is built, avionics-plan.md G8).
 func eo_pan(x: int, y: int) -> void:
-	# Ours, the modern MFDs: the cursor keys move the sensor of interest (cockpit.gd soi_format): the HSD's cursor, the
-	# FCR's, the pod; with the HUD the SOI the 1998 rule below.
-	var soi: String = host.cockpit.soi_format() if modern_f16 and host.cockpit != null else ""
+	# Ours, Modern IAF: the cursor keys move the sensor whose display is commanded (cockpit.gd soi_format; the F-15E's
+	# TDC works the commanded format, TO 1F-15E-1 fig. 1-14; the F-35I the same, inferred): the HSD's cursor, the FCR's,
+	# the pod; with the HUD, or a format without a cursor of its own (the F-15I's TSD), the 1998 rule below.
+	var soi: String = host.cockpit.soi_format() if Settings.modern_mfds() and host.cockpit != null else ""
 	hsd_rate = Vector2(x, -y) * HSD_SLEW if soi == "HSD" else Vector2.ZERO
 	# Ours: a cursor still slewing stops with every key event; the one the keys move now starts again below. The display
 	# command can have moved on with the key held, and the release then reaches another sensor.
 	if not radar.real.is_empty():
 		radar.set_cursor_slew(0.0, 0.0)
-	if _pod_slew and soi in ["FCR", "HSD"]:
-		_pan_eo(0, 0)
+	var o := own()
+	if soi in ["FCR", "HSD"] and eo.mode != EoSensor.NONE and eo.track == eo.FREE and eo.rate != Vector2.ZERO:
+		eo.pan(0, 0, now, _eo_base(o), _eo_from(o), eo_centre, tv_flying())
 	# Ours: with the HUD the SOI and the navigation FLIR's picture on it, the cursor is snap-look (held; nav_pod.gd).
 	if nav != null:
 		nav.snap = Vector2(signf(x), signf(y)) if soi == "" and nav.picture_on() else Vector2.ZERO
@@ -884,19 +886,9 @@ func eo_pan(x: int, y: int) -> void:
 		return
 	if soi in ["TGP", "WPN"] and (x != 0 or y != 0):
 		tgp_slaved = false
-	if not radar.real.is_empty() and eo.mode == EoSensor.NONE:
+	if not radar.real.is_empty() and eo.mode == EoSensor.NONE and not soi in ["TGP", "WPN"]:
 		radar.set_cursor_slew(x * 0.01, y * 0.01)
 		return
-	_pan_eo(x, y)
-
-
-## The pod slews (_pan_eo's last keys).
-var _pod_slew := false
-
-
-func _pan_eo(x: int, y: int) -> void:
-	_pod_slew = x != 0 or y != 0
-	var o := own()
 	eo.pan(x, y, now, _eo_base(o), _eo_from(o), eo_centre, tv_flying())
 
 

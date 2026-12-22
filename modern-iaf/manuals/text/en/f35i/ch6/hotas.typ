@@ -23,7 +23,7 @@ What each switch does in each format of the display is not public: open.
   [TMS down], [#key("Radar: drop bug / lock (TMS down)")], [Drops the lock, the marks or the designation.],
   [TMS right], [#key("Radar: next submode, ACM 10 x 60 (TMS right)")], [Steps the search submode; in ACM selects the tall pattern (@radar-aa).],
   [TMS left], [#key("Radar: ACM slew (TMS left)")], [In ACM selects the pattern that follows the cursor.],
-  [Cursor], [#key("Slew EO sensor / radar cursor up") #key("Slew EO sensor / radar cursor down") #key("Slew EO sensor / radar cursor left") #key("Slew EO sensor / radar cursor right")], [Moves the radar's cursor. While the TFLIR's picture runs, moves its line of sight (@tflir).],
+  [Cursor], [#key("Slew EO sensor / radar cursor up") #key("Slew EO sensor / radar cursor down") #key("Slew EO sensor / radar cursor left") #key("Slew EO sensor / radar cursor right")], [Moves the radar's cursor with the display's cursor on SRCH, and the camera's line of sight with it on TFLIR (@tflir). On any other format: the camera's while its picture runs, else the radar's.],
   [Master mode], [#key("Cycle master mode")], [Steps navigation, air-to-air and air-to-surface.],
   [Weapon choice], [#key("Next air-to-air weapon") #key("Next air-to-ground weapon")], [Selects the next weapon of that kind and its master mode.],
   [Expand], [#key("Radar expand (EXP)")], [Enlarges the radar's picture.],

@@ -3724,6 +3724,8 @@ func _command(cmd: Array) -> bool:
 				# Ours: the F-35I's panoramic display starts a TFLIR it already shows (pcd.gd flir_key).
 				if weapons != null and ((cockpit.pcd != null and cockpit.pcd.flir_key()) or weapons.flir_on()):
 					sounds.play("SFX_BUTTON")
+				if Settings.modern_mfds():
+					cockpit.command_pod()
 			else:
 				return false
 		106:
