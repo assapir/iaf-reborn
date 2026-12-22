@@ -2,7 +2,8 @@
 # (f15i_ground_check), every card item is worked by real clicks on the cockpit's controls, in the card's order
 # (test_mvp.gd _do_item, as the lessons' runs; the start-up's power, JFS and engines too; the light knobs by the
 # wheel), and each switch reaches the position the card asks for. The taxi, take-off and landing items are checked on
-# the ground: their switches, not the flight (the gear handle and the throttle to OFF are the lessons' own).
+# the ground: their switches, not the flight (the gear handle and the throttle to OFF are the lessons' own). Then the
+# start's sounds: the canopy's own clip, the F-15's JFS and both engines' loops.
 # The clicks act once a frame: run it with `--fixed-fps 60` (test_checklist_card.gd).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_raam_card_switches.gd --log-file <temp>
@@ -21,6 +22,7 @@ func run() -> void:
 	var card = tv.addon.card
 	var d: Dictionary = settings().load_json("res://data/checklists/f15i.json")
 	var n := 0
+	var jfs_heard := false  # the JFS's sound playing after some card item (between or during the starts)
 	for sec in d.sections:
 		for it: Dictionary in sec.items:
 			var c: Dictionary = it.get("check", {})
@@ -32,6 +34,7 @@ func run() -> void:
 			if it.id == "avionics":  # the displays' rockers and the HUD's knob need the generators (start.rs)
 				check(await _until(tv, func(): return tv.cockpit.power == 2, 120.0), "the generators on line")
 			await _do_item(tv, it, false)
+			jfs_heard = jfs_heard or tv.sounds._jfs != null
 			for k in c.get("set", {}):
 				check(card.at(k, c.set[k]), "%s: %s at %s (%s)" % [it.id, k, c.set[k], card.record(k).get("prop")])
 			if it.id == "hud_on":  # no avionics master: the three rockers and the HUD's knob are the avionics step
@@ -40,4 +43,14 @@ func run() -> void:
 				check(card.seen(k, float(c.test[k])), "%s: %s seen at %s" % [it.id, k, c.test[k]])
 			n += 1
 	check(n > 30, "the card's switch items worked (%d)" % n)
+	# Its sounds (modern-iaf/docs/sound.md §1.4, §1.7): the hydraulic canopy's own clip, the F-15's JFS for both
+	# engines, wound down once both run, and each engine's own loop.
+	var snd = tv.sounds
+	check(snd.played.has("SFX_DOOR_CLOSE/F15"), "the canopy closes with the F-15I's own sound")
+	check(snd.played.has("SFX_JFS_F15/None") and jfs_heard, "the F-15's JFS heard during the start")
+	var st: Dictionary = tv.flight.state()
+	var phases := PackedStringArray(st.get("twin_phase", []))
+	check(phases == PackedStringArray(["running", "running"]), "both engines running (%s)" % [phases])
+	check(await _until(tv, func(): return snd._jfs == null, 15.0), "the JFS wound down with both engines running")
+	check(snd._engine.playing and snd._engine2.playing, "each engine plays its own loop")
 	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit

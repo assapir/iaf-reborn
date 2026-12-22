@@ -50,6 +50,9 @@ pub struct Airframe {
     pub fly_by_wire: Option<bool>,
     /// Modern IAF's canopy: its full opening in degrees about its hinge (`aircraft_model.gd` `canopy_up`; 30 without).
     pub canopy_deg: Option<f32>,
+    /// Modern IAF: the sub of the canopy's door sounds (`SFX_DOOR_CLOSE` / `SFX_DOOR_OPEN`, sim_flight.gd `_canopy_sub`;
+    /// "None" without; "F15" the F-15I's hydraulic canopy).
+    pub canopy_sound: Option<String>,
     /// A drag chute (`false`: none, so the flight never asks the flight model for one; terrain_view.gd).
     pub drag_chute: Option<bool>,
     /// Flight data Real: the gear's airspeed limit; above it with the gear down the gear is damaged

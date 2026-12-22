@@ -59,6 +59,12 @@ var table: RefCounted
 var engine_code := ""
 var engine_pitch := 1.0
 var _engine: AudioStreamPlayer3D
+## A twin's left engine (Modern IAF, the F-15I: st.twin_rpm): its own loop by its own RPM, the engine rules' second
+## instance (_update_engine2); each loop 3 dB down, the pair as loud as the one loop (sound.md §1.4).
+var _engine2: AudioStreamPlayer3D
+var _engine2_row := {}
+var _rules2 = null
+const TWIN_GAIN := 0.7071
 var _engine_row := {}
 var _tail: AudioStreamPlayer3D  # the loop swapped out, fading (ab_sound_real)
 var _tail_row := {}
@@ -188,6 +194,10 @@ func _ready() -> void:
 	_engine.bus = engine_bus
 	_setup_3d(_engine)
 	add_child(_engine)
+	_engine2 = AudioStreamPlayer3D.new()
+	_engine2.bus = engine_bus
+	_setup_3d(_engine2)
+	add_child(_engine2)
 	_tail = AudioStreamPlayer3D.new()
 	_tail.bus = engine_bus
 	_setup_3d(_tail)
@@ -240,9 +250,16 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 	if st.get("crashed", false):
 		_crash()
 		return
-	_update_engine(int(st.afterburner), float(st.rpm), inside)
+	var twin: PackedStringArray = st.get("twin_phase", PackedStringArray())
+	var twin_rpm: PackedFloat32Array = st.get("twin_rpm", PackedFloat32Array())
+	_update_engine(int(st.afterburner), twin_rpm[1] if twin.size() == 2 else float(st.rpm), inside, twin.size() == 2)
+	if twin.size() == 2:
+		_update_engine2(int(st.afterburner), twin_rpm[0], inside)
 	if Settings.core_sound_real():
-		_jfs_update(String(st.get("start_phase", "")), float(st.rpm))
+		if twin.size() == 2:
+			_jfs_twin(twin)
+		else:
+			_jfs_update(String(st.get("start_phase", "")), float(st.rpm))
 		_wind_update(float(inp.get("kcas", 0.0)), inside)
 	SoundBuses.set_view(inside)
 	# Levers: the host changes them only when the original accepts the command.
@@ -311,7 +328,7 @@ func _engine_only() -> void:
 	_update_3d()
 
 
-func _update_engine(stage: int, rpm: float, inside: bool) -> void:
+func _update_engine(stage: int, rpm: float, inside: bool, twin := false) -> void:
 	var dt := get_process_delta_time()
 	var playing := (1 if _engine.playing else 0) | (2 if _tail.playing else 0)
 	var core := Settings.core_sound_real()
@@ -347,7 +364,7 @@ func _update_engine(stage: int, rpm: float, inside: bool) -> void:
 				_engine.play(at if out & 4 else 0.0)
 			played.append(code + "/None")
 	_engine.pitch_scale = engine_pitch
-	_engine.set_meta("base_volume", _row_volume(_engine_row, inside) * rules.gain())
+	_engine.set_meta("base_volume", _row_volume(_engine_row, inside) * rules.gain() * (TWIN_GAIN if twin else 1.0))
 	if _tail.playing:
 		var l: float = _call("tail", [dt])
 		if l < 0.0:
@@ -365,6 +382,53 @@ func _call(rule: String, args: Array, stateless := false) -> Variant:
 	if _old != null:
 		_old.same(rule, got, _old.callv(rule, args))
 	return got
+
+
+## A twin's left engine: the engine rules' code, pitch and gain by its own RPM; the burner's light-off thump and the
+## burner cut's tail stay the main loop's (one burner stage for both, st.afterburner); at its fuel cut the loop follows
+## its RPM's run-down.
+func _update_engine2(stage: int, rpm: float, inside: bool) -> void:
+	if _rules2 == null:
+		_rules2 = ClassDB.instantiate("IafFlightSounds")
+	var playing := 1 if _engine2.playing else 0
+	var out: int = _rules2.engine(
+		stage, rpm, Settings.core_sound_real(), Settings.ab_sound_real(), playing, get_process_delta_time()
+	)
+	if out & 2:
+		var code: String = _rules2.code()
+		_engine2.stop()
+		_engine2_row = table.row(code)
+		var s: AudioStream = table.stream(_engine2_row)
+		_engine2.stream = _looped(s) if s != null and _engine2_row.cyclic else s
+		if s != null and code != "SFX_LANDING":
+			_engine2.play()
+	elif out & 1:
+		_engine2_row = table.row(_rules2.code())
+	_engine2.pitch_scale = _rules2.pitch()
+	_engine2.set_meta("base_volume", _row_volume(_engine2_row, inside) * _rules2.gain() * TWIN_GAIN)
+
+
+## The F-15's one JFS for both engines (TO 1F-15E-1 p. 1-9, 2-7; IafFlightSounds.jfs_twin): it runs from the first
+## start until the second start ends, its whine dipping at each clutch engagement and 8 % higher while coupled; a
+## light-off thump for each engine. SFX_JFS_F15 is the free-running JFS (freesound 221664, sound.md §1.4).
+func _jfs_twin(phases: PackedStringArray) -> void:
+	for i in 2:
+		if rules.twin_light(i, phases[i]):
+			var p := play("SFX_AB_LIGHT")
+			if p != null:
+				p.set_meta("base_volume", float(p.get_meta("base_volume")) * db_to_linear(LIGHT_OFF_DB))
+	var j: Vector2 = rules.jfs_twin(phases[0], phases[1], get_process_delta_time())
+	if j.x <= 0.0:
+		if _jfs != null:
+			_stop(_jfs)
+			_jfs = null
+		return
+	if _jfs == null:
+		_jfs = play("SFX_JFS_F15")
+		if _jfs == null:
+			return
+	_jfs.pitch_scale = (0.5 + 0.5 * j.x) * j.y
+	_jfs.set_meta("base_volume", _row_volume(table.row("SFX_JFS_F15"), _inside) * smoothstep(0.0, 1.0, j.x))
 
 
 ## The JFS whine (Modern IAF): spools up while the start runs below JFS_OFF_RPM, winds down after; pitch 0.5 → 1.
@@ -529,6 +593,7 @@ func _crash() -> void:
 	_crashed = true
 	_warning_tone(Vector2.ZERO)
 	_engine.stop()
+	_engine2.stop()
 	_tail.stop()
 	engine_code = ""
 	for h in [_speed_brake_loop, _aoa_loop, _jfs, _wind]:
@@ -971,6 +1036,8 @@ func _update_3d() -> void:
 	var list: Array = _players3d.duplicate()
 	if _engine != null and not _engine_row.is_empty():
 		list.append([_engine, _engine_row])
+	if _engine2 != null and _engine2.playing:
+		list.append([_engine2, _engine2_row])
 	if _tail != null and _tail.playing:
 		list.append([_tail, _tail_row])
 	for e in list:

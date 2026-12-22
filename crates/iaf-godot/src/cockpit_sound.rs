@@ -171,6 +171,19 @@ impl IafFlightSounds {
         self.s.jfs(&phase.to_string(), rpm, dt)
     }
 
+    /// A twin's light-off: true once when engine `i`'s (0 left, 1 right) start's "accel" phase begins.
+    #[func]
+    fn twin_light(&mut self, i: i64, phase: GString) -> bool {
+        self.s.twin_light(i.clamp(0, 1) as usize, &phase.to_string())
+    }
+
+    /// The F-15's one JFS from the engines' start phases (left, right): (spool 0..1, pitch factor, 1 free-running).
+    #[func]
+    fn jfs_twin(&mut self, left: GString, right: GString, dt: f64) -> Vector2 {
+        let (spin, pitch) = self.s.jfs_twin([&left.to_string(), &right.to_string()], dt);
+        Vector2::new(spin as f32, pitch as f32)
+    }
+
     /// The wind loop's share of its row's level, -1 below its speed (stop it).
     #[func]
     fn wind(kcas: f64) -> f64 {

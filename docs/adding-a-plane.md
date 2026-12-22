@@ -52,7 +52,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `f16` | F-16D Barak, the 1998 F-16 (type 100) | — | the F-16 family's base: `original_model`, `cockpit_3d`, `hud_3d`, `drag_chute`, `gear_limit`, `tail_strike`, `cg_aft_m`, `canopy_deg`, `rcs`, `receptacle`, `course` |
 | `f16i` | F-16I Sufa | `f16` | Jet list name, flight-model type, `sixdof`, model, radar, stations, Arming art, guide, TSD label, info tag, 3D HUD and its tint, MFD colours, `ews`, `jammer`, `course` |
 | `f15` | F-15C Baz, the 1998 F-15 (type 110) | — | the F-15 family's base: `original_model` |
-| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
+| `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, `wso`, `canopy_sound`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
 | `f35i` | F-35I Adir | — | Jet list name, `flyable`, `sixdof`, cockpit, 3D cockpit, HUD, voice, radar, `ews`, gun, built-in FLIR, fly-by-wire, engine spool, goggles, stations, Arming art, and the 6-DoF, radar-signature, jammer, refuelling and course fields |
 | `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, `engines`, gun rounds, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |
 | `eitam` | Eitam (G550 CAEW), Modern IAF's AI airborne early warning aircraft (type 1021) | — | flight-model type, `sixdof`, `engines`, model, `rcs`, `flyable` false (docs/ai.md) |
@@ -103,6 +103,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `below_light` (number) | `loadout_screen.gd`, `turntable.gd` | Modern IAF's Loadout screen: the energy of the light on the jet seen from beneath (the turntable's sun, 1.6, when absent; 0.25 on the F-16s and the F-15I, whose pale grey belly drew near white at the full sun) |
 | `fly_by_wire` (bool) | `aircraft.rs` `fly_by_wire` | the F-16's roll-rate command, and the deep stall in place of the spin |
 | `canopy_deg` (number) | `aircraft_model.gd` | Modern IAF's cold start: the canopy's full opening about its hinge, in degrees (30 without; the F-16s' 34 measured on a photo) |
+| `canopy_sound` (string) | `sim_flight.gd` | Modern IAF: the sub of the canopy's door sounds (`SFX_DOOR_CLOSE` / `SFX_DOOR_OPEN` in soundprop.json; `None`, the F-16s' motor, when absent; `F15` on the F-15I, its hydraulic canopy) |
 | `drag_chute` (bool) | `terrain_view.gd` | `false`: the jet has no drag chute, so the flight never asks the flight model for one (every F-16 and F-35) |
 | `tail_strike` (`deg`, `aft_m`) | `iaf_flight::sixdof::jets` | the 6-DoF: the tail meets the runway at `deg` of pitch, its point `aft_m` behind the main wheels, a "tail strike" crash at any time on the ground (modern-iaf/docs/flight-model.md §9.12); without it only the touchdown's 15° limit |
 | `cg_aft_m` | `terrain_view.gd` `_fit_model_to_flight` | the 6-DoF: its c.g. this far behind the model's origin, m; the flight draws the model that far ahead of the flight model, so the drawn main wheels stand where the 6-DoF's touch and the jet turns about them (aircraft-models.md §1.1); without it the model's origin is the c.g. |

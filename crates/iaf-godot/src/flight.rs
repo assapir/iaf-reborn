@@ -1556,6 +1556,14 @@ impl IafFlight {
             }
             d.set("systems", &sys.to_variant());
             d.set("start_phase", ac.start_phase());
+            // A twin's engines apart, left then right (the F-15's sounds, modern-iaf/docs/sound.md §1.4): each one's
+            // start phase and RPM (0..1).
+            if let Fm::SixDof(f) = ac
+                && let [l, r] = f.engines().as_slice()
+            {
+                d.set("twin_phase", &PackedStringArray::from(&[GString::from(l.phase), GString::from(r.phase)][..]));
+                d.set("twin_rpm", &PackedFloat32Array::from(&[(l.rpm / 100.0) as f32, (r.rpm / 100.0) as f32][..]));
+            }
             // The RPM the throttle goes to idle at in the start (0..1): the F-15I's 18 %, the F-16s' 20 %.
             d.set("lightoff_rpm", ac.lightoff_rpm() / 100.0);
         }

@@ -1361,11 +1361,19 @@ func _set_switch(sw: String, want: int, id: String) -> void:
 		_canopy_locked = on  # recorded here, not again by _canopy
 	if on != was and id == "canopy" and host.sounds != null and not _spider:
 		# The canopy runs down and locks, or opens (modern-iaf/docs/sound.md §1.7); with a canopy switch: _canopy.
-		host.sounds.play("SFX_DOOR_CLOSE" if on else "SFX_DOOR_OPEN")
+		# A turn before the run ends stops the last run's sound.
+		if is_instance_valid(_canopy_snd):
+			host.sounds.stop(_canopy_snd)
+		_canopy_snd = host.sounds.play("SFX_DOOR_CLOSE" if on else "SFX_DOOR_OPEN", _canopy_sub())
 	_shown.erase(sw)  # shown again from the flight model: a click it refused goes back
 	_sync_switches()
 	if kneeboard != null:  # made a frame after the addon (_ready)
 		kneeboard.refresh()  # a fault shows on the START-UP page even with no switch changed
+
+
+## The canopy's door sounds' sub (airframe.json `canopy_sound`): "F15" the F-15I's hydraulic canopy, else "None".
+func _canopy_sub() -> String:
+	return String(Settings.airframe_def(plane).get("canopy_sound", "None"))
 
 
 ## The position of switch `sw` when it has more than two (the INS knob, IN_BETWEEN's), else -9.
@@ -1469,7 +1477,7 @@ func _canopy(delta: float) -> void:
 				host.sounds.stop(_canopy_snd)
 			_canopy_snd = null
 			if dir != 0.0:
-				_canopy_snd = host.sounds.play("SFX_DOOR_CLOSE" if dir < 0.0 else "SFX_DOOR_OPEN")
+				_canopy_snd = host.sounds.play("SFX_DOOR_CLOSE" if dir < 0.0 else "SFX_DOOR_OPEN", _canopy_sub())
 		_canopy_dir = dir
 	else:
 		var up := 0.0 if host.start_engine_on else 1.0

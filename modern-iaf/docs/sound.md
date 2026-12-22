@@ -78,10 +78,13 @@ original's clips of the same codes were measured for level only: ours are mostly
 | `sfx_button` | 0.26 | -20.0 | -2.5 | a guitar-pedal toggle; longer than the original's 30 ms click |
 | `sfx_door_close` | 4.25 | -18.0 | -2.7 | cut by the loudness envelope only; check the lock thump is in it |
 | `sfx_door_open` | 3.71 | -18.0 | -4.2 | the canopy motor's second run (§1.7; USC vintage optical recording, noisy) |
+| `sfx_door_close_f15` | 9.84 | -19.7 | -1.2 | the F-15I's hydraulic canopy closing (§1.7): check the repeats of the run are not heard as a rhythm |
+| `sfx_door_open_f15` | 9.85 | -19.7 | -1.2 | the F-15I's canopy unlocking and opening (§1.7) |
 | `sfx_entity_fired_weapon_ost_gunbullet` | 1.25 | -14.0 | -8.8 | Phalanx burst as the AI's gun and AAA |
 | `sfx_fire_extinguisher` | 1.19 | -17.2 | -1.2 | one burst of a real extinguisher |
 | `sfx_flaps` | 2.50 | -14.0 | -2.2 | 3 dB quieter than the original's; a steady motor, cut at 2.5 s with a fade |
 | `sfx_jfs` | 1.00 | -20.0 | -9.0 | our JFS whine (§1.4): check it does not sound like an organ |
+| `sfx_jfs_f15` | 3.00 | -20.0 | -7.9 | an F-15's JFS running free on the ramp (§1.4), looped |
 | `sfx_ir_lock` | 1.00 | -16.0 | -14.5 | our lock tone |
 | `sfx_ir_seek` | 1.00 | -18.0 | -15.4 | our growl; compare with a real AIM-9 tone |
 | `sfx_landing` | 0.10 | – | – | silence (engine off) |
@@ -179,7 +182,7 @@ figures are in the review folder (`~/.claude/iaf-2026-pages/sound/core/`, notes.
 | the start (§1.4) | from the first crank the idle loop at pitch 1.13–1.18, at full level; no JFS, no light-off | the JFS whine: partials at 2126, 3252, 4247, 5259, 6401 Hz, 20–30 dB over the broadband, rising from half that pitch over about 15 s[^start] | the JFS whine, the engine's pitch and level by its RPM, a light-off thump, the JFS winding down at the generators |
 | the gun (§1.5) | 48 rounds a second (the recording's own rate) | 105 rounds a second, two F-16 firing videos[^gun1][^gun2]; the M61A1 fires 6,000 a minute | 100 rounds a second |
 | the wind (§1.6) | silent (no caller) | open: the cockpit videos' sound is the intercom | the KC-135 wind loop, its amplitude as the dynamic pressure |
-| the canopy (§1.7) | silent (no caller); the opening clip was the library's spoken slate | — | the closing plays at the checklist's canopy step (the F-16s: as the canopy starts down, [cockpit.md](cockpit.md) §5.6); the opening clip is the motor |
+| the canopy (§1.7) | silent (no caller); the opening clip was the library's spoken slate | the F-15: TO 1F-15E-1 p. 1-155, a hydraulic actuator and sill latches | the closing plays at the checklist's canopy step (the F-16s: as the canopy starts down, [cockpit.md](cockpit.md) §5.6); the opening clip is the motor; the F-15I has its own hydraulic run and latch |
 | the touchdown (§1.8) | a bicycle brake's squeal: two tones at 1.6 and 3.3 kHz, 0.55 s | an airplane tyre skid (CC0[^skid]): broadband 0.2–4 kHz, 0.35 s | that skid with a 60 Hz thump under it, 0.45 s |
 | gear and flaps | the gear clip (a flight-sim recording) runs 3.5 s against the sim's 3 s gear travel; the flaps clip is a steady motor whine, its centroid at 3.8 kHz | open: no usable recording | unchanged (open) |
 | the tower's key clicks | none: a call's particles played alone | a tower frequency on a scanner[^mco] | the radio's keyed quiet, §5.2 |
@@ -209,6 +212,14 @@ engine spools. Now:
   fades over about 20 s and goes silent at the stop (inferred). A restart plays the JFS whine again.
 - **The light-off:** `SFX_AB_LIGHT` (the burner's low thump, §1.2) 6 dB down as the engine lights (inferred: the
   references' level rises about 6 dB over several seconds there, with no sharp bang).
+- **The F-15I:** one JFS starts both engines in turn (TO 1F-15E-1 p. 1-9, 2-7). Its sound is `sfx_jfs_f15.ogg`, an
+  F-15's JFS running free on the ramp (daveincamas, freesound 221664, CC BY 4.0: 2-5 s, the steadiest stretch of its
+  1648 Hz tone). It plays from the first start until the second engine's start ends (`IafFlightSounds.jfs_twin`): its
+  pitch dips 12 % over 0.8 s as the clutch takes each engine, stays 8 % higher while it turns an engine, and returns
+  to its free pitch between the two starts (inferred). Each engine has its own loop by its own RPM (the flight's
+  `twin_rpm`), each 3 dB down so the pair at the same RPM is as loud as one loop, and its own light-off thump; the
+  burner's cut tail is the right loop's (one burner stage for both). With no second start the free-running JFS stops
+  after 60 s (`JFS_FREE_S`, inferred), and at once when a start ends in a run-down.
 
 ### 1.5 The gun
 `player_weapons.gd` loops `SFX_AIRCRAFT_FIRED_WEAPON` / `OST_GUNBULLET` from the first round to the trigger's
@@ -232,6 +243,12 @@ the start-up checklist's canopy step (`sim_flight.gd`). `sfx_door_open.ogg` was 
 library's spoken slate (speech formants every 0.3 s); it is now the motor's second run (21.25–25 s), still with no
 caller. On the F-16s each run of the canopy plays one door sound; the sound stops when the run stops or turns, so
 short taps of the canopy switch never stack it (§5.6 of [cockpit.md](cockpit.md)). Open: a real F-16 canopy's run time (the references could not separate it from the ground power).
+
+The F-15I's clamshell canopy moves on a hydraulic actuator and locks on latches along the sill (TO 1F-15E-1
+p. 1-155). Its door sounds are the rows `SFX_DOOR_CLOSE` / `SFX_DOOR_OPEN` with sub `F15` (the airframe's
+`canopy_sound`): nuckan's hydraulic run (freesound 212941, CC0) repeated over the canopy's 10 s travel, the closing
+ending on a latch with a 60 Hz sill thump, the opening starting on the unlock (inferred). Each move of the canopy
+handle plays one; a move before the run ends stops the last one.
 
 ### 1.8 The touchdown
 `flight_sounds.gd` plays `SFX_TOUCHDOWN` when the wheels touch with the gear down. The clip was a bicycle tyre's

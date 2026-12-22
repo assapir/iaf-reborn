@@ -48,6 +48,8 @@ CLIPS = {
     "sfx_flaps": (425274, "77Pacer", "Airplane flaps,", CC0, 0.0, 2.5, -14, False, "first 2.5 s"),
     "sfx_speed_breakes": (212941, "nuckan", "hydraulics.wav", CC0, 0.25, 1.6, -18, False,
                           "the first hydraulic stroke"),
+    "sfx_jfs_f15": (221664, "daveincamas", "F15StartupPart1.WAV", "CC BY 4.0", 2.0, 5.0, -20, True,
+                    "an F-15's JFS running free on the ramp, 1648 Hz"),
     "sfx_speed_breakes_loop": (162417, "qubodup", "Jet Plane Wind Noise Loop of a KC-135 Stratotanker 1", CC0,
                                0.0, 6.2, -20, True, "whole (US Government video, public domain)"),
     "sfx_aircraft_fired_weapon_ost_gunbullet": (611449, "Seidhepriest", "M61A2 Minigun", CC0, 0.75, 3.25, -12, True,
@@ -93,6 +95,12 @@ CLIPS = {
                       "the canopy motor's second run, 21.25-25 s (0-6.5 s is the library's spoken slate)"),
     "sfx_door_close": (479492, "craigsmith", "R02-48-Jet Fighter Canopy Closing", CC0, 12.75, 17.0, -18, False,
                        "the run to the lock, 12.75-17 s"),
+    "sfx_door_close_f15": (212941, "nuckan", "hydraulics.wav", CC0, 0.0, 9.2, -20, False,
+                           "the F-15's hydraulic canopy: the steady run 0.3-2.65 s laid over the 10 s travel, then the "
+                           "7.37 s stroke's end as the latch over a 60 Hz sill thump"),
+    "sfx_door_open_f15": (212941, "nuckan", "hydraulics.wav", CC0, 0.0, 9.2, -20, False,
+                          "the F-15's hydraulic canopy: the 7.37 s stroke's end as the unlock, then the steady run "
+                          "0.3-2.65 s laid over the 10 s travel"),
 }
 
 
@@ -220,9 +228,45 @@ def touchdown(x):
     return x / vrms(x) + 1.5 * thump
 
 
+def hyd_run(x, n):
+    """The steady hydraulic run (0.3-2.65 s of nuckan's recording) laid end to end, every other copy reversed, with
+    XFADE s equal-power seams, to n samples: the F-15's canopy actuator over its whole travel (inferred)."""
+    run = x[int(0.3 * SR): int(2.65 * SR)]
+    k = int(XFADE * SR)
+    w = np.sin(np.linspace(0, np.pi / 2, k))
+    y = run.copy()
+    while len(y) < n:
+        r = run[::-1] if len(y) // len(run) % 2 else run
+        y = np.concatenate([y[:-k], y[-k:] * w[::-1] + r[:k] * w, r[k:]])
+    return y[:n]
+
+
+def latch(x):
+    """The stroke's end at 7.37 s (0.25 s) with a 60 Hz thump under it, 50 ms decay (inferred): the canopy on its sill
+    and the latches."""
+    c = x[int(7.37 * SR): int(7.62 * SR)]
+    t = np.arange(len(c)) / SR
+    return c + 0.3 * tone(60, t) * np.exp(-t / 0.05)
+
+
+CANOPY_RUN = 9.6  # s: the clip's run, the canopy's 10 s travel (iaf-flight sixdof/start.rs CANOPY_S) less the latch
+
+
+def canopy_close(x):
+    y = hyd_run(x, int(CANOPY_RUN * SR))
+    y[-int(0.4 * SR):] *= np.linspace(1, 0.3, int(0.4 * SR))
+    return np.concatenate([y, latch(x)])
+
+
+def canopy_open(x):
+    y = hyd_run(x, int(CANOPY_RUN * SR))
+    y[-SR:] *= np.linspace(1, 0, SR)
+    return np.concatenate([0.6 * latch(x), y])
+
+
 # CLIPS processed before the fades and the level
 PROCESS = {"sfx_afterburner_thrust": ab_roar, "sfx_aircraft_fired_weapon_ost_gunbullet": gun_rate,
-           "sfx_touchdown": touchdown}
+           "sfx_touchdown": touchdown, "sfx_door_close_f15": canopy_close, "sfx_door_open_f15": canopy_open}
 
 
 def preview(dl, sid, user):

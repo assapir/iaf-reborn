@@ -243,7 +243,8 @@ freesound.org[^freesound] and tones we computed. CC0 asks for no credit; we name
 pillwave, 77Pacer, nuckan, qubodup, Seidhepriest, Jetrod, craigsmith (the USC Gold / Red / Sunset Editorial libraries;
 also the canopy and the touchdown's tyre skid), LilMati, Rudmer_Rotteveel (also the afterburner and its light-off, from
 an RNLAF F-16 take-off), pushkin, xkeril, elliott.klein, DeqstersLab, SoundDesignForYou and tranzfusion. The JFS
-whine is a tone we computed. Each clip's source page, licence and processing: `modern-iaf/data/sounds/SOURCES.md`.
+whine is a tone we computed; the F-15I's JFS is daveincamas's "F15StartupPart1.WAV"[^jfs15] (CC BY 4.0: credited on
+Modern IAF's Credits page and in the credits roll). Each clip's source page, licence and processing: `modern-iaf/data/sounds/SOURCES.md`.
 The sim's voices are Kokoro text to speech[^kokoro] (Kokoro-82M v1.0 by hexgrad, Apache-2.0; its voice packs ship in
 the same repository under the same licence) in the American voices af_heart, af_aoede, af_bella, af_kore,
 af_sarah, am_michael, am_puck, am_fenrir, am_eric and am_onyx. Its training data is public-domain, permissively
@@ -360,6 +361,7 @@ are Heebo (§ Modern IAF's font) set as paths; the roundel is a ring and a six-p
 [^osm]: OpenStreetMap, "Copyright and License": https://www.openstreetmap.org/copyright
 [^bluetts]: BlueTTS, the code and the licences of each file: https://github.com/maxmelichov/BlueTTS
 [^kokoro]: Kokoro-82M, model card (licence, training data, the CC BY sets) and VOICES.md: https://huggingface.co/hexgrad/Kokoro-82M
+[^jfs15]: daveincamas, "F15StartupPart1.WAV", freesound.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): https://freesound.org/people/daveincamas/sounds/221664/
 [^freesound]: Freesound, the sounds' pages (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/): https://freesound.org
 [^ms]: Microsoft, Global ML Building Footprints, "License": https://github.com/microsoft/GlobalMLBuildingFootprints
 [^ghsl]: European Commission, GHSL Data Package 2023, "Terms of Use" (in each GHS-BUILT-H tile's zip).
