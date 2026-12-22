@@ -132,6 +132,8 @@ func _drop(jet: String, heading: float, bearing: float, outside: bool) -> void:
 	var bomb = w.guided.back()
 	while not bomb.ended and tv._sim_time - t0 < 120.0:
 		await process_frame
+	var hk: Dictionary = hits[0]
+	print("PROBE burst %s aim %s target %s hulk world %s alt %s state %s dmgable %s shield %s damage %s size %s strength %s duds %d arm %s power %s radius %s now %.1f" % [bomb.last_pos, bomb.aim, target, hk.world, hk.get("alt"), hk.state, hk.damageable, hk.shield, hk.damage, hk.size, hk.strength, w.duds, bomb.get_meta("arm", {}), bomb.weapon.power, bomb.weapon.radius, w.now])
 	var off: float = Vector2(bomb.last_pos.x - target.x, bomb.last_pos.y - target.y).length()
 	check(off < 15.0, "%s: it hits %.0f m from the target" % [what, off])
 	await fly(tv, 1.0)

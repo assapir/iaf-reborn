@@ -456,8 +456,9 @@ fn delayed_ccip(p: &mut Vec<Prim>, i: &Input, f: Field, d: Delay, t: P) {
 fn steering_line(p: &mut Vec<Prim>, i: &Input, f: Field, t: P) -> P {
     let roll = i.roll_deg.to_radians();
     let down = (roll.sin(), roll.cos());
-    let long = (f.right - f.left).hypot(f.bottom - f.top);
-    p.push(line((t.0 - down.0 * long, t.1 - down.1 * long), (t.0 + down.0 * long, t.1 + down.1 * long)));
+    if let Some((a, b)) = f.cut(t, down) {
+        p.push(line(a, b));
+    }
     down
 }
 
@@ -1458,7 +1459,7 @@ mod tests {
         assert!(!fr.field.iter().any(|p| matches!(p, Prim::Dot { .. })), "no CCIP pipper");
         assert!(has_box(&fr, (10.0, -20.0)), "the TD box");
         let asl = fr.field.iter().any(
-            |p| matches!(p, Prim::Line { a, b } if a.0 == 10.0 && b.0 == 10.0 && a.1 < FIELD.top && b.1 > FIELD.bottom),
+            |p| matches!(p, Prim::Line { a, b } if a.0 == 10.0 && b.0 == 10.0 && (a.1 - FIELD.top).abs() < 1e-6 && (b.1 - FIELD.bottom).abs() < 1e-6),
         );
         assert!(asl, "the azimuth steering line");
         // LADD 4 s before the pull-up: the time to it, the anticipation cue 40 mr above the marker's top.
@@ -1514,7 +1515,7 @@ mod tests {
         let fr = frame(FIELD, &i, 1.0, false);
         assert_eq!(pip(&fr), None);
         let steer = fr.field.iter().any(
-            |p| matches!(p, Prim::Line { a, b } if a.0 == 20.0 && b.0 == 20.0 && a.1 < FIELD.top && b.1 > FIELD.bottom),
+            |p| matches!(p, Prim::Line { a, b } if a.0 == 20.0 && b.0 == 20.0 && (a.1 - FIELD.top).abs() < 1e-6 && (b.1 - FIELD.bottom).abs() < 1e-6),
         );
         assert!(steer, "the steering line through the target");
         let cue_y = -i.mr(CUE_MR_PER_S) * 4.0;

@@ -198,6 +198,23 @@ impl Field {
         Field { left: self.left + dx, right: self.right - dx, ..*self }
     }
 
+    /// The line through `p` along `d` cut to the field; None when it passes the field by.
+    fn cut(&self, p: P, d: P) -> Option<(P, P)> {
+        let (mut lo, mut hi) = (f64::NEG_INFINITY, f64::INFINITY);
+        for (p, d, min, max) in [(p.0, d.0, self.left, self.right), (p.1, d.1, self.top, self.bottom)] {
+            if d.abs() < 1e-9 {
+                if p < min || p > max {
+                    return None;
+                }
+                continue;
+            }
+            let (a, b) = ((min - p) / d, (max - p) / d);
+            lo = lo.max(a.min(b));
+            hi = hi.min(a.max(b));
+        }
+        (lo < hi).then(|| ((p.0 + d.0 * lo, p.1 + d.1 * lo), (p.0 + d.0 * hi, p.1 + d.1 * hi)))
+    }
+
     fn centre_y(&self) -> f64 {
         0.5 * (self.top + self.bottom)
     }

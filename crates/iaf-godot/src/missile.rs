@@ -460,7 +460,7 @@ fn guided_motion(m: &VarDictionary, debug_param: &Callable) -> GuidedMotion {
         burst_dist: debug(debug_param, 13, d.burst_dist),
         terminal_dist: debug(debug_param, 14, d.terminal_dist),
         dive_deg: debug(debug_param, 11, d.dive_deg),
-        short_way: m.get("short_way").is_some_and(|v| v.booleanize()),
+        modern: m.get("modern").is_some_and(|v| v.booleanize()),
     }
 }
 

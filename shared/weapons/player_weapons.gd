@@ -1905,7 +1905,7 @@ func _release_tv() -> void:
 ## model, no trail (FUN_004da090 draws them for 560..635 only). Not player-specific.
 func launch_guided(w: Dictionary, pos: Vector3, vel: Vector3, point: Vector3, owner: Dictionary) -> RefCounted:
 	var g := Guided.new()
-	g.launch(w, _motion(w).merged({"short_way": Settings.modern_mfds()}), now, pos, vel, point, db.debug_param)
+	g.launch(w, _motion(w).merged({"modern": Settings.modern_mfds()}), now, pos, vel, point, db.debug_param)
 	g.set_meta("owner", owner)
 	var node := _instance(String(w.get("model_path", "")), w.get("detailed", true))
 	if node != null:

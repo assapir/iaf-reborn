@@ -352,6 +352,7 @@ func _laser(unit: String, base: String) -> void:
 	w.release_selected()
 	check(w.stores.total(650, "GBU-12") == before - 1, "CCRP released the GBU-12 by itself")
 	var g = w.guided.back() if not w.guided.is_empty() else null
+	print("PROBE aim %s p %s eo %s spi %s desig %s %s slaved %s target %s mode %s pos %s t %.1f" % [g.aim if g != null else null, p, w.eo_centre, w.spi(), w.radar.designated, w.radar.desig, w.tgp_slaved, w.ag.get("delivery", {}).get("target"), w.eo.mode, w.own().pos, tv._sim_time - t0])
 	check(g != null and g.aim.distance_to(p) < 40.0, "the GBU-12 takes the target at the release")
 	var lased := false
 	while g != null and g in w.guided and tv._sim_time - t0 < 90.0:
