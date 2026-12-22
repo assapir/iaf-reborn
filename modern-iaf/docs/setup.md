@@ -95,8 +95,10 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    downloads, and the textures' data, stay.
    "Redo every step" runs the steps that are up to date too; for the terrain that is a full rebuild (its finished
    units' marks are dropped). Each row's own **Run again** tick runs that step alone although it is up to date
-   (ticking one after a finished run brings the Install button back). A skipped or failed step shows its reason under
-   its row with **Retry** (in the page's language where the text is the wizard's own: no GDAL, offline; a failed step one of five lines by the error's class, `IafSetup.error_class`: the download, a changed source, a file in use, the disk, anything else; the log and the state's tooltip keep the error itself; Report a problem beside Retry opens the prefilled GitHub issue with the step, that error and the log's end, the home folder as `~`: [front-end.md](front-end.md) §11), which runs setup again (the step keeps no stamp, so it runs); the status line counts the
+   (ticking one after a finished run brings the Install button back). Both ticks count for one run and clear when it
+   ends, also when it fails or is cancelled: the next Install goes on from what is finished (a step the
+   stopped redo had not reached is up to date). A skipped or failed step shows its reason under
+   its row with **Retry** (in the page's language where the text is the wizard's own: no GDAL, offline; a failed step one of five lines by the error's class, `IafSetup.error_class`: the download, a changed source, a file in use, the disk, anything else; the log and the state's tooltip keep the error itself; Report a problem beside Retry opens the prefilled GitHub issue with the step, that error and the log's end, the home folder as `~`: [front-end.md](front-end.md) §11), which runs setup again (the step keeps no stamp, so it runs, and the terrain goes on from its finished units); the status line counts the
    skipped steps. A failed optional step counts as skipped: Next goes on to Done, and the sim runs without it. A step whose own check finds its outputs current (the scenery's `made_from`) is stamped like a
    step that ran, so the next preview says "up to date". Back from Install forgets the finished run, so other choices can be installed; a
    language change keeps it.

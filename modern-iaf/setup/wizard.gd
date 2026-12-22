@@ -551,7 +551,8 @@ func total_text(p: Dictionary) -> String:
 
 
 ## The step rows: the name, its own "Run again" tick (that step only, though it is up to date), the bar, the state;
-## under a skipped or failed step its reason and Retry (runs setup again: the step has no stamp, so it runs).
+## under a skipped or failed step its reason and Retry (runs setup again: the step has no stamp, so it runs, and goes on
+## from the units it finished; a redo would drop them).
 func _fill_rows(steps: Array) -> void:
 	for st in steps:
 		var r: Dictionary = rows.get(st.id, {})
@@ -611,7 +612,7 @@ func _fill_rows(steps: Array) -> void:
 			box.add_child(why_row)
 			var why := _text(why_row, "", "Note")
 			why.name = "Reason"
-			var retry := _button(why_row, s("retry"), func(): retry_step(id))
+			var retry := _button(why_row, s("retry"), start_install)
 			retry.name = "Retry"
 			var report := _button(why_row, s("report_problem"), func(): OS.shell_open(report_url(id)))
 			report.name = "Report"
@@ -805,12 +806,6 @@ func _forget_run() -> void:
 		_update()
 
 
-## Retry under a skipped or failed step: that step (and what is not up to date) runs again.
-func retry_step(id: String) -> void:
-	rows[id].redo.set_pressed_no_signal(true)
-	start_install()
-
-
 ## A failed step's "Report a problem": the crash page's prefilled GitHub issue (menu/crash_page.gd issue_link, the
 ## home folder as "~") with the step, its error as setup wrote it and the end of this run's log.
 func report_url(id: String) -> String:
@@ -830,6 +825,7 @@ func _polled(p: Dictionary) -> void:
 
 
 func _finished(p: Dictionary) -> void:
+	super._finished(p)
 	last_steps = p.steps
 	if failed != "" and not unattended and only_optional_failed(last_steps):
 		failed = ""
@@ -865,8 +861,6 @@ func _show_result() -> void:
 		else s("finished_skipped") % [last_steps.size() - up - skipped, up, skipped]
 	)
 	_note((s("stopped") % [failed, log_file]) if failed != "" else done)
-	for id in rows:
-		rows[id].redo.set_pressed_no_signal(false)
 	done_label.text = s("set_up") if failed == "" else s("not_set_up") % failed
 	if failed != "":
 		_show_log(true)

@@ -1232,6 +1232,7 @@ func _polled(p: Dictionary) -> void:
 
 
 func _finished(p: Dictionary) -> void:
+	super._finished(p)
 	var up: int = p.steps.filter(func(x): return x.state == "up_to_date").size()
 	_note(
 		(

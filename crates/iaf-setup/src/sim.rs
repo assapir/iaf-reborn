@@ -787,6 +787,101 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A failed scenery step costs no finished step: the second run finds both terrains up to date and runs the
+    /// scenery alone. A redo of everything that failed there goes on the same way once the redo is asked no more.
+    #[test]
+    fn a_failed_scenery_leaves_the_terrain_finished() {
+        struct Quiet;
+        impl Events for Quiet {
+            fn state(&self, _: &Step, _: &State) {}
+            fn log(&self, _: &Step, _: &str) {}
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-sim-scenery-fails-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = SimCtx { assets: dir.clone(), repo, inputs: SimInputs::default() };
+        let steps = sim_plan(&ctx.inputs);
+        // The steps a run executes; the scenery fails when `fails`. Adoption first, as `sim_run`.
+        let go = |redo: bool, fails: bool| {
+            sim_adopt(&steps, &ctx);
+            let ran = Mutex::new(Vec::new());
+            let exec = |s: &Step, _: &dyn Progress| {
+                ran.lock().unwrap().push(s.id);
+                anyhow::ensure!(!(fails && s.id == "sim-scenery"), "no canopy tile");
+                let out = stamp::sim_io(s.id, &ctx).unwrap().0;
+                std::fs::create_dir_all(out.parent().unwrap())?;
+                if s.id == "sim-missions" {
+                    std::fs::create_dir_all(out)?
+                } else {
+                    std::fs::write(out, "{}")?
+                }
+                Ok(Outcome::Done)
+            };
+            let stamp = |s: &Step| stamp::sim_of(s, &ctx);
+            crate::run_graph(&steps, &|_| redo, &Quiet, &AtomicBool::new(false), &stamp, &exec);
+            ran.into_inner().unwrap()
+        };
+        assert_eq!(go(false, true).len(), steps.len(), "the first run");
+        assert_eq!(go(false, true), ["sim-scenery"], "it fails again");
+        assert_eq!(go(true, true).len(), steps.len(), "a redo of every step");
+        assert_eq!(go(false, false), ["sim-scenery"], "Retry after it");
+        assert!(go(false, false).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A terrain that failed in a redo goes on from its finished units: at Retry, and after the wizard was closed in
+    /// the middle of that and opened again. Then it is up to date.
+    #[test]
+    fn a_failed_terrain_goes_on_from_its_marks() {
+        struct Quiet;
+        impl Events for Quiet {
+            fn state(&self, _: &Step, _: &State) {}
+            fn log(&self, _: &Step, _: &str) {}
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-sim-terrain-fails-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let out = dir.join(THEATRE);
+        std::fs::create_dir_all(&out).unwrap();
+        // One run of the terrain, 4 units long, in a wizard just opened (a new context, adoption first): the units it
+        // makes until it stops `after` that many, with an error or by the wizard's close.
+        let go = |redo: bool, after: usize, close: bool| {
+            let ctx = SimCtx { assets: dir.clone(), repo: repo.clone(), inputs: SimInputs::default() };
+            let steps = crate::only(&sim_plan(&ctx.inputs), &["sim-terrain"]);
+            assert!(sim_adopt(&steps, &ctx).is_empty(), "a half made terrain is not adopted");
+            let (made, cancel) = (Mutex::new(Vec::new()), AtomicBool::new(false));
+            let exec = |_: &Step, _: &dyn Progress| {
+                if redo {
+                    forget_terrain(&out)?;
+                }
+                std::fs::create_dir_all(out.join(".work"))?;
+                for u in 0..4 {
+                    let mark = out.join(".work").join(format!("done_{u}"));
+                    if mark.exists() {
+                        continue;
+                    }
+                    if made.lock().unwrap().len() == after {
+                        cancel.store(close, std::sync::atomic::Ordering::Relaxed);
+                        anyhow::bail!("stopped");
+                    }
+                    std::fs::write(mark, "")?;
+                    made.lock().unwrap().push(u);
+                }
+                std::fs::write(out.join("meta.json"), "{}")?;
+                Ok(Outcome::Done)
+            };
+            let stamp = |s: &Step| stamp::sim_of(s, &ctx);
+            let state = crate::run_graph(&steps, &|_| redo, &Quiet, &cancel, &stamp, &exec).remove(0).1;
+            (made.into_inner().unwrap(), state)
+        };
+        assert_eq!(go(false, 4, false), (vec![0, 1, 2, 3], State::Done));
+        assert_eq!(go(true, 1, false), (vec![0], State::Failed("stopped".into())), "a redo starts from nothing");
+        assert_eq!(go(false, 2, true), (vec![1, 2], State::Cancelled), "Retry goes on, the wizard is closed");
+        assert_eq!(go(false, 4, false), (vec![3], State::Done), "opened again, it goes on");
+        assert_eq!(go(false, 4, false), (vec![], State::UpToDate));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// The wizard's "Nothing to download" check on an empty root: it reads the airbases under the repo given, not
     /// under the working folder (Godot runs in the project's folder, the tests in the crate's), lists what the
     /// terrain would fetch, and writes nothing.

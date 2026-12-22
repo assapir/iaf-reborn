@@ -126,3 +126,4 @@ func run() -> void:
 		w.rows.fonts.state.text == "done" and w.rows.missions.state.text == "up to date",
 		"redo one step: only it runs (%s, %s)" % [w.rows.fonts.state.text, w.rows.missions.state.text]
 	)
+	check(w.redo_ids().is_empty(), "a redo counts for one run")

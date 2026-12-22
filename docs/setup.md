@@ -287,7 +287,8 @@ menus' colours. Pages:
    (`iaf_setup::preview`, checked in the background: it reads the CD images). Then its state and progress (a long
    step adds the time left at its pace so far, once it has run 30 s), the log, Cancel, "Redo everything", and a
    "redo" tick per step: a ticked step runs again although it is up to date. The steps after it stay up to date; tick them too
-   to redo them. When a step fails, the page names the error and the log file, and says to do what the error says,
+   to redo them. The ticks count for one run and clear when it ends, also when it fails or is cancelled.
+   When a step fails, the page names the error and the log file, and says to do what the error says,
    then Back and Install again (the steps that finished are kept). An error naming a data.gov.il link (no sheet of
    the Survey arrived) adds "Copy the data.gov.il link above".
 8. **Done**: "Start the game".

@@ -414,9 +414,13 @@ func _polled(_p: Dictionary) -> void:
 	pass
 
 
-## The run's last poll, after it ended (`failed` holds its error, "" when it finished).
+## The run's last poll, after it ended (`failed` holds its error, "" when it finished); the game's override calls it
+## first. A redo counts for one run: the next one goes on from what this one finished (left ticked, every press of
+## Install built the whole terrain again).
 func _finished(_p: Dictionary) -> void:
-	pass
+	redo_check.set_pressed_no_signal(false)
+	for id in rows:
+		rows[id].redo.set_pressed_no_signal(false)
 
 
 ## A running step's time left (s) at its pace so far, once there is one (30 s in and 2 % done); -1 before. `r` is

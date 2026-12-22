@@ -189,6 +189,7 @@ func run() -> void:
 		),
 		"a skipped step shows its reason and Retry"
 	)
+	check(sc.retry.pressed.is_connected(w.start_install), "Retry runs setup again, with no redo of its own")
 	check(not w.rows["sim-db"].why.visible, "an up-to-date step shows no reason")
 	var part := "built, incomplete: 3 sources missing (a, b, c); Retry fetches them"
 	check(w.reason(part) == w.s("why_incomplete") % 3, "an incomplete scenery: its reason in the page's language")
@@ -242,7 +243,11 @@ func run() -> void:
 		)
 		w.failed = "%s: %s" % [c[0], c[1]]
 		w.finished = true
+		w.redo_check.button_pressed = true
+		w.rows["sim-terrain"].redo.set_pressed_no_signal(true)
+		check(w.redo_ids() == PackedStringArray(["*"]), "Redo every step is asked for")
 		w._finished({"steps": steps})
+		check(w.redo_ids().is_empty(), "%s %s: Install and Retry go on, no finished step is built again" % [c[0], c[1]])
 		w._update()
 		check(w.next_button.text == c[2], "%s %s: the button says %s" % c)
 		if c[2] == "Next":
