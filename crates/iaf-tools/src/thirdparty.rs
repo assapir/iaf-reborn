@@ -1746,21 +1746,32 @@ pub fn fetch(
 }
 
 /// One material: its zip from `src` (downloaded into it first when it is not there, `fetch_file`), packed into `dir`;
-/// the bytes downloaded.
+/// the bytes downloaded. A kept zip that does not unpack and no longer has its pinned checksum (damaged after its
+/// check) is removed and downloaded once more; any other failure (a full disk) keeps it.
 fn fetch_one(m: &Material, base: &str, src: &Path, dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<u64> {
     let zip_name = zip_name(m);
     let zip = src.join(&zip_name);
-    let mut bytes = 0;
-    if !zip_kept(src, m) {
+    let download = || -> Result<u64> {
         std::fs::create_dir_all(src)?;
         pr.log(&format!("{}: downloading {zip_name}", m.id));
         let url = format!("{base}{zip_name}");
         let from = Source { file: &zip_name, url: &url, sha256: m.sha256, bytes: 0 };
-        if fetch_file(&from, src, &AtomicU64::new(0), pr, &|| cancel.load(Ordering::Relaxed))? {
-            bytes = std::fs::metadata(&zip)?.len();
+        let got = fetch_file(&from, src, &AtomicU64::new(0), pr, &|| cancel.load(Ordering::Relaxed))?;
+        Ok(if got { std::fs::metadata(&zip)?.len() } else { 0 })
+    };
+    let out = dir.join(m.id);
+    let mut bytes = if zip_kept(src, m) { 0 } else { download()? };
+    if let Err(e) = unpack(m, &zip, &out) {
+        let damaged = sha256_file(&zip).is_ok_and(|sum| !pinned(&zip_name, m.sha256, &sum));
+        if !damaged {
+            return Err(e);
         }
+        pr.log(&format!("{zip_name}: damaged since its download, downloading it again"));
+        clear(&src.join(format!("{zip_name}.ok")))?;
+        clear(&zip)?;
+        bytes += download()?;
+        unpack(m, &zip, &out)?;
     }
-    unpack(m, &zip, &dir.join(m.id))?;
     Ok(bytes)
 }
 
@@ -1782,10 +1793,15 @@ fn unpack(m: &Material, zip_path: &Path, out: &Path) -> Result<()> {
     let (_, rough) = map("Roughness")?;
     // A leaf set's cut-out, kept as it comes (foliage.rs composes the trees from it).
     let opacity = format!("{}_2K-JPG_Opacity.jpg", m.id);
-    if let Ok(mut f) = zip.by_name(&opacity) {
-        let mut data = Vec::new();
-        f.read_to_end(&mut data)?;
-        std::fs::write(out.join(&opacity), data)?;
+    match zip.by_name(&opacity) {
+        Ok(mut f) => {
+            let mut data = Vec::new();
+            f.read_to_end(&mut data)?;
+            std::fs::write(out.join(&opacity), data)?;
+        }
+        // Most materials have none (the bark too); one that is there and cannot be read is a damaged zip.
+        Err(zip::result::ZipError::FileNotFound) => {}
+        Err(e) => return Err(e).with_context(|| opacity.clone()),
     }
     let bright = brightness_detail(&image::DynamicImage::ImageRgba8(colour.clone()).to_luma8());
     let albedo = detail_ratio(&colour);
@@ -1985,6 +2001,41 @@ mod tests {
         assert!(!is_done(&out, &m[0]));
         assert_eq!(fetch("test", &m, "http://127.0.0.1:9/", &kept, &out, &Stdout, &no).unwrap(), 1);
         assert!(is_done(&out, &m[0]) && zip_kept(&kept, &m[0]));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// A kept zip damaged after its check is downloaded once more in the same run; a sound one that does not unpack
+    /// for another reason stays.
+    #[test]
+    fn a_damaged_kept_zip_is_fetched_again() {
+        let (d, zp) = fake_zip("damaged");
+        let sum: &'static str = Box::leak(sha256_file(&zp).unwrap().into_boxed_str());
+        let m = [Material { id: "Fake001", sha256: sum, size_m: 2.0, used_for: "test" }];
+        let base = format!("file://{}/", zp.parent().unwrap().display());
+        let (kept, out, no) = (d.join("source"), d.join("out"), AtomicBool::new(false));
+        let (zip, ok) = (kept.join("Fake001_2K-JPG.zip"), kept.join("Fake001_2K-JPG.zip.ok"));
+        std::fs::create_dir_all(&kept).unwrap();
+        let damage = || {
+            std::fs::write(&zip, "PK damaged").unwrap();
+            std::fs::write(&ok, sum).unwrap();
+            assert!(zip_kept(&kept, &m[0]) && !is_done(&out, &m[0]));
+        };
+        // The server sends a page: the damaged zip is gone, so the next run downloads it.
+        std::fs::create_dir_all(d.join("page")).unwrap();
+        std::fs::write(d.join("page/Fake001_2K-JPG.zip"), "<html>").unwrap();
+        let page = format!("file://{}/", d.join("page").display());
+        damage();
+        fetch("test", &m, &page, &kept, &out, &Stdout, &no).unwrap_err();
+        assert!(!zip.exists() && !ok.exists());
+        damage();
+        assert_eq!(fetch("test", &m, &base, &kept, &out, &Stdout, &no).unwrap(), 1);
+        assert!(is_done(&out, &m[0]) && zip_kept(&kept, &m[0]) && sha256_file(&zip).unwrap() == sum);
+        // The output cannot be written (a file in the folder's place): the sound zip stays.
+        std::fs::remove_dir_all(&out).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        std::fs::write(out.join("Fake001"), "").unwrap();
+        fetch("test", &m, &page, &kept, &out, &Stdout, &no).unwrap_err();
+        assert!(zip_kept(&kept, &m[0]) && sha256_file(&zip).unwrap() == sum);
         std::fs::remove_dir_all(&d).unwrap();
     }
 

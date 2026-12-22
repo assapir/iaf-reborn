@@ -52,9 +52,6 @@ fn kept_downloads_are_never_fetched_again() {
     keep_all(&src.join("scenery"), thirdparty::SCENERY_THEATRE);
     keep_all(&src.join("roads"), thirdparty::ROADS);
     keep_all(&src.join("f15"), f15::SOURCE);
-    for m in thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()) {
-        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256, 1);
-    }
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let sheets = std::fs::read_to_string(repo.join("tools/imagery/mapi2015_sheets.tsv")).unwrap();
     for url in sheets.lines().filter_map(|l| l.split_once('\t')).map(|(_, u)| u) {
@@ -77,17 +74,18 @@ fn kept_downloads_are_never_fetched_again() {
         std::fs::write(s2.join(format!("listing_N{lat:02}.tsv")), listing).unwrap();
     }
 
-    // The original game's fetch steps, each run again (as after a code change).
+    // The original game's fetch steps, each run again (as after a code change). `textures` comes last, below.
     let inputs = Inputs { scenery: true, imagery: vec![Imagery::Mapi2015 { bases: false }], ..Default::default() };
-    let steps: Vec<Step> = iaf_setup::plan(&inputs)
-        .into_iter()
-        .filter(|s| ["scenery-fetch", "textures", "models", "mapi2015-fetch"].contains(&s.id))
-        .map(|s| Step { after: vec![], ..s })
-        .collect();
-    assert_eq!(steps.len(), 4);
+    let pick = |ids: &[&str]| -> Vec<Step> {
+        let all = iaf_setup::plan(&inputs).into_iter().filter(|s| ids.contains(&s.id));
+        all.map(|s| Step { after: vec![], ..s }).collect()
+    };
+    let steps = pick(&["scenery-fetch", "models", "mapi2015-fetch"]);
+    let textures = pick(&["textures"]);
+    assert_eq!(steps.len(), 3);
     let ctx = iaf_setup::Ctx { assets: a.clone(), repo, inputs, guides: None };
     let states = iaf_setup::run(&steps, &ctx, &|_| true, &Quiet, &AtomicBool::new(false));
-    // textures and models then fail on the stand-in files: only the network matters here.
+    // models then fails on the stand-in files: only the network matters here.
     println!("{states:?}");
     let state = |id: &str| states.iter().find(|(s, _)| *s == id).unwrap().1.clone();
     assert_eq!(state("scenery-fetch"), State::UpToDate);
@@ -119,5 +117,16 @@ fn kept_downloads_are_never_fetched_again() {
     assert!(line.contains(&format!("{} kept, 0 cut", third)) && line.contains("0 fetched"), "{line}");
 
     assert!(!log.exists(), "the network was used:\n{}", std::fs::read_to_string(&log).unwrap_or_default());
+
+    // The texture step goes to its kept zips without asking whether the server answers (`curl -sI`). It unpacks them,
+    // and a stand-in is a damaged zip, so its own download follows; a sound one is packed with no network
+    // (iaf_tools::thirdparty's `a_new_pack_reuses_the_kept_zip`).
+    for m in thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()) {
+        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256, 1);
+    }
+    assert_eq!(textures.len(), 1);
+    iaf_setup::run(&textures, &ctx, &|_| true, &Quiet, &AtomicBool::new(false));
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(calls.lines().count() == 1 && calls.contains("_2K-JPG.zip.part") && !calls.contains("-sI"), "{calls}");
     std::fs::remove_dir_all(&root).unwrap();
 }

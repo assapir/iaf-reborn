@@ -71,7 +71,7 @@ after a failed or offline `models` and leaves only the F-15I's art out.
 `textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl
 into `assets/source/ambientcg` (kept under the zip's own name), checks the zip against the pinned SHA-256 and packs
 its maps. A material done before is kept, so the step is up to date without the network; new packing code packs
-again from the kept zips. When ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE →
+again from the kept zips. A kept zip damaged since its check is removed and downloaded once more. When ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE →
 Ground textures and Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves nothing
 behind.
 
