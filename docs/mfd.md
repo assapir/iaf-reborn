@@ -352,7 +352,8 @@ rates 0, start time `+0x1d8` = now, zoom `+0xc` = 1 when the slot was not alread
 store's class** (`+0x30`→+8): **0x1a (660: the pod) az ±45°, el +30° / −80°**; any other (the weapons) **az ±30°, el
 +15° / −45°** (`+0x1fc` / `+0x200` / `+0x204`).
 - **Angles** (`FUN_005805e0(t, &az, &el, pose)`): free: az = az0 + rate_az·(t − t0), el = el0 + rate_el·(t − t0);
-  tracking: az = atan2(dx, dy) − pose heading, el = atan2(dz, √(dx² + dy²)) − pose pitch (wrapped to ±π), d = target −
+  tracking: az = atan2(dx, dy) − pose heading, el = atan2(dz, √(dx² + dy²)) − pose pitch (wrapped above π only, so a point across
+  south from the nose clamps to the wrong limit, original quirk; Modern IAF wraps both ways, `short_way`), d = target −
   eye, and stored as az0 / el0; then **clamped** to the limits (the output, so a stored value never winds up).
 - **Pose** (`FUN_00582880` case 1/2): eye = the store's world position (`+0x224` node), heading = the base heading +
   az, pitch = the base pitch + el, **roll 0**; base = the jet's live heading / pitch, or the frozen base (`+0x208`)

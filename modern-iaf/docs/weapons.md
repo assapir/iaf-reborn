@@ -514,7 +514,8 @@ release at the solution lands on the target. The 1998 game and the Adir (GPS bom
 **The SMS.** OSB 2 opens the submode menu (CCIP CCRP DTOS LADD MAN down the left, the current one boxed); OSB 18 steps
 the fuze option NSTL → NOSE → TAIL; OSB 17 (AD/BA) steps the arming delay, shown as `AD 4.80SEC` on OSB 19's
 row[^mlu-ag][^dcs-bombs]. Each weapon keeps its submode, fuze and arming delay in each of its two profiles (PROF1 /
-PROF2, as the guide's profiles hold them[^dcs-bombs]); a profile never set starts as the other's copy.
+PROF2, as the guide's profiles hold them[^dcs-bombs]); a profile never set starts as the other's copy. A laser bomb
+starts in CCRP, whose target is the pod's track, every other bomb in CCIP (inferred).
 
 **Fuzing.** A bomb arms its arming delay after the release: 4.80 s at the start (the MLU's SMS figure[^mlu-ag]);
 the steps 2, 3, 4.8, 6, 8 and 10 s are ours (inferred). A bomb that hits sooner is a dud: no burst, no damage ("will

@@ -393,6 +393,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 		rwr.stop = host.sounds.stop
 	eo = EoSensor.new()
 	eo.pan_k = db.debug_param(8, 0.09)
+	eo.short_way = Settings.modern_mfds()
 	eo.unit_pos = func(key: String):
 		var u: Dictionary = _rwr_unit(key)
 		return u.get("pos")
@@ -1903,7 +1904,7 @@ func _release_tv() -> void:
 ## model, no trail (FUN_004da090 draws them for 560..635 only). Not player-specific.
 func launch_guided(w: Dictionary, pos: Vector3, vel: Vector3, point: Vector3, owner: Dictionary) -> RefCounted:
 	var g := Guided.new()
-	g.launch(w, _motion(w), now, pos, vel, point, db.debug_param)
+	g.launch(w, _motion(w).merged({"short_way": Settings.modern_mfds()}), now, pos, vel, point, db.debug_param)
 	g.set_meta("owner", owner)
 	var node := _instance(String(w.get("model_path", "")), w.get("detailed", true))
 	if node != null:
@@ -2612,7 +2613,9 @@ func delivery_set() -> Dictionary:
 	var key := "%s/%d" % [name, p]
 	if not _delivery_set.has(key):
 		var other = _delivery_set.get("%s/%d" % [name, 1 - p])
-		var start := {"sub": "CCIP", "fuze": "NSTL", "ad": ClassDB.class_call_static("IafDelivery", "arm_delay")}
+		# A laser bomb starts in CCRP: its target is the pod's track, its release in level flight (the start inferred).
+		var sub := "CCRP" if stores.current_type() == 650 else "CCIP"
+		var start := {"sub": sub, "fuze": "NSTL", "ad": ClassDB.class_call_static("IafDelivery", "arm_delay")}
 		_delivery_set[key] = other.duplicate() if other != null else start
 	return _delivery_set[key]
 
@@ -3067,6 +3070,7 @@ func _update_ag() -> void:
 			var t = _ray_ground(host.to_local(c.origin), c.dir)  # the camera's ray: global
 			if t != null:
 				ag.target = t
+			ag.target = _spot(ag.target)
 			ag.ttg = _hdist(ag.impact, ag.target) / maxf(gs, 1.0)
 	elif ag.off:
 		ag.impact = (
@@ -3074,6 +3078,7 @@ func _update_ag() -> void:
 			. predict_impact(o.pos, o.vel, o.fwd, float(w.get("drag", 0.0)), extra, host.mission_ground, cockpit, beta)
 			. point
 		)
+		ag.target = _spot(ag.target)
 		ag.ttg = _hdist(ag.impact, ag.target) / maxf(gs, 1.0)
 		ag.pipper = ag.target
 	else:
@@ -3094,6 +3099,15 @@ func _update_ag() -> void:
 		}
 	# Ours, Modern IAF's F-16 release submodes and fuzing (modern-iaf/docs/weapons.md §9): the release computer.
 	ag.delivery = _delivery_state(o, w) if delivery_on() else {}
+
+
+## Ours, Modern IAF's jets without release submodes (the F-15I, the F-35I): a laser bomb's delayed release goes at the
+## pod's point, tracked with the laser on, as the F-15E's AUTO mode does (docs/f15i.md); else at `target`, the ground
+## under the HUD's edge.
+func _spot(target: Vector3) -> Vector3:
+	if not Settings.modern_mfds() or modern_f16 or stores.current_type() != 650 or not eo.laser:
+		return target
+	return eo_centre if eo.mode == EoSensor.FLIR and eo.track == eo.TRACK else target
 
 
 static func _hdist(a: Vector3, b: Vector3) -> float:
