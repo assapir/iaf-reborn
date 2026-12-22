@@ -496,7 +496,7 @@ func _draw_outer() -> void:
 	var mode := _mode()
 	var dash: bool = cockpit.dash()
 	var scales := _key("ShowLRScales", 1) != 0 and not dash
-	var nav := nav_cues(st, cockpit.waypoints, cockpit.current_waypoint)
+	var nav := nav_cues(st, cockpit.nav_waypoints(), cockpit.current_waypoint)
 	var vy := -_key("VertSclOffY", 150)
 	var gear: bool = cockpit.gear_handle_down
 
@@ -688,8 +688,9 @@ func real_hud() -> Dictionary:
 	var horizon := anchor - Vector2(-sin(roll_r), -cos(roll_r)) * e * px_deg
 	var fpm = _fpm_position()
 	var gun: Vector2 = (gun_cross() - position - _c) / _s
-	# The steerpoints: the route and Modern IAF's markpoints (cockpit.gd steer_route), none until the INS navigates.
-	var route: Array = cockpit.steer_route() if cockpit.ins_nav() else []
+	# The steerpoints: the route and Modern IAF's markpoints (cockpit.gd steer_route) where the INS puts them
+	# (steer_points), none until the INS navigates.
+	var route: Array = cockpit.steer_points() if cockpit.ins_nav() else []
 	var nav := nav_cues(st, route, cockpit.steer_index())
 	var steer := {}
 	if not route.is_empty():
@@ -1821,7 +1822,7 @@ func _draw_waypoint_marker(w: float) -> void:
 	):
 		return
 	var i := clampi(cockpit.current_waypoint, 0, cockpit.waypoints.size() - 1)
-	var wpt: Dictionary = cockpit.waypoints[i]
+	var wpt: Dictionary = cockpit.nav_waypoints()[i]
 	var z := 0.0
 	if host_ground.is_valid():
 		var g = host_ground.call(wpt.world.x, wpt.world.y)

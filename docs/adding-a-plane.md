@@ -117,6 +117,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `receptacle_door` | `shared/aircraft/ar_door.gd` | how the receptacle's door is drawn open on the model: `slipway` (the F-16's: its aft end down into the fuselage; the default) or `up` (the F-35's: up about its aft edge) |
 | `ews` {`aiff`, `maw`, `combat_id`} (bools) | `shared/weapons/ews.gd` | the AIFF interrogator (`aiff`), the missile approach warning (`maw`) and the F-35I's combat ID on every track (`combat_id`, `iaf_avionics::aiff::combat_id`), [modern-iaf/docs/ews.md](../modern-iaf/docs/ews.md) |
 | `mfd` | `settings.gd` `real_mfd` | the F-16's real MFD formats |
+| `radios` | `radio.gd` `radios`, `iaf_avionics::comms` | `f15e`: the F-15E's two UHF radios with guard, the KY-58 and Have Quick; a radio call is heard only on a radio tuned to its speaker ([f15i.md](f15i.md) §4.5); without it the jet hears every call |
 | `guide` | `reference.gd` `guide_name` | the pilot guide (`docs/guides/<guide>.md`) |
 | `course` (`empty_kg`, `takeoff_kt`, `final_aoa_deg`, `slow_kt`, `corner_kt`) | `iaf_tools::training` | Modern IAF's training course: the figures a lesson's graded items are measured against (the lift-off speed, the final's angle of attack, the slow flight's speed, the corner speed; [modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §16.6); a jet without it has those items ungraded |
 | `label` | `tsd.gd` `unit_label` | the TSD's selected-unit label |

@@ -258,6 +258,47 @@ impl Noise {
     }
 }
 
+impl Noise {
+    /// A KY-58 line heard on a radio in the clear (ours, inferred: the TO names no sound): 1.6 s of loud radio-band
+    /// noise chopped at the cipher's 50 Hz frame.
+    pub fn cipher(&mut self) -> Vec<f32> {
+        let mut x = self.hiss(1.6, -20.0);
+        for (i, v) in x.iter_mut().enumerate() {
+            *v *= if ((i as f32 / SR * 50.0) as u32).is_multiple_of(2) { 1.0 } else { 0.4 };
+        }
+        fade(&mut x, 0.01, 0.05);
+        x
+    }
+    /// A line that cannot be read (anti-jam out of step, or jammed; ours, inferred): 1.6 s of hiss under tones that hop
+    /// every 30 ms between 300 and 2800 Hz.
+    pub fn garbled(&mut self) -> Vec<f32> {
+        let mut x = self.hiss(1.6, -26.0);
+        let hop = (0.03 * SR) as usize;
+        let mut f = 1000.0;
+        for (i, v) in x.iter_mut().enumerate() {
+            if i % hop == 0 {
+                f = 300.0 + (self.next().abs() * 1000.0) % 2500.0;
+            }
+            *v += 0.05 * (std::f32::consts::TAU * f * i as f32 / SR).sin();
+        }
+        fade(&mut x, 0.01, 0.05);
+        x
+    }
+}
+
+/// The Have Quick time of day received: "a short burst of varying tones followed by a steady tone" (TO 1F-15E-1 p.
+/// 1-121): 0.6 s of 40 ms tones stepping through 800–2000 Hz, then 1.2 s at 1000 Hz (the pitches inferred).
+fn tod_tones() -> Vec<f32> {
+    let steps = [1200.0, 2000.0, 800.0, 1600.0, 1000.0, 1800.0, 900.0, 1400.0];
+    let n = (0.04 * SR) as usize;
+    let mut x: Vec<f32> = (0..15 * n)
+        .map(|i| 0.1 * (std::f32::consts::TAU * steps[(i / n) % steps.len()] * i as f32 / SR).sin())
+        .collect();
+    x.extend((0..(1.2 * SR) as usize).map(|i| 0.1 * (std::f32::consts::TAU * 1000.0 * i as f32 / SR).sin()));
+    fade(&mut x, 0.005, 0.02);
+    x
+}
+
 /// The timing of a keyed transmission, in seconds. `lead` and `tail` are the carrier hiss between the squelch and
 /// the voice, from a tower frequency recorded on a scanner (sound.md §5.2: the voice starts a median 60 ms, upper
 /// quartile 120 ms, after the squelch opens and ends a median 150 ms, quartiles 95-230 ms, before it closes).
@@ -732,8 +773,19 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     Ok(jobs)
 }
 
-/// The clips computed here, not said: the radio's key clicks, hiss and gap.
-const COMPUTED: [&str; 6] = ["kch2.ogg", "twr_pause.ogg", "key_on.ogg", "key_off.ogg", "radio_gap.ogg", "wso_gap.ogg"];
+/// The clips computed here, not said: the radio's key clicks, hiss and gap; the F-15I's radios' noises (docs/f15i.md
+/// §4.5): a ciphered line on a radio in the clear, a garbled one, and the Have Quick time of day's tones.
+const COMPUTED: [&str; 9] = [
+    "kch2.ogg",
+    "twr_pause.ogg",
+    "key_on.ogg",
+    "key_off.ogg",
+    "radio_gap.ogg",
+    "wso_gap.ogg",
+    "cipher.ogg",
+    "garbled.ogg",
+    "tod.ogg",
+];
 
 /// `iaf-sim voices`: the computed `kch2.ogg`, `twr_pause.ogg`, `key_on.ogg`, `key_off.ogg`, `radio_gap.ogg` and
 /// `wso_gap.ogg` (those [`computed_due`]: named by `only`, missing or with another recipe than the lock's), then every
@@ -760,6 +812,9 @@ pub fn voices(
         noise.key_off(),
         silence(RADIO_GAP),
         silence(WSO_GAP),
+        noise.cipher(),
+        noise.garbled(),
+        tod_tones(),
     ];
     let mut lock = read_lock(data)?;
     for (f, x) in COMPUTED.into_iter().zip(computed) {

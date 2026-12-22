@@ -137,6 +137,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     if let Some(agl) = i.agl_ft.filter(|_| !aa && !i.ralt_off) {
         o.push(text((rx, ry), format!("R {}", (agl / 10.0).round() as i64 * 10), Align::Left));
     }
+    // 16, the row over 17 (fig. 1-23 sheet 1): the INS alignment's titling (TO p. 1-126, note 12: GC NO TAXI, GC
+    // 15.9, GC OK, NAV DEGD …).
+    if !i.panel.ins_title.is_empty() {
+        o.push(text((rx, ly - ROW), i.panel.ins_title.clone(), Align::Left));
+    }
     let mut right = Vec::new();
     // 17: the steering mode and destination (NAV, also the A-G default: note 14).
     if let Some(s) = i.steerpoint.filter(|_| !aa) {

@@ -112,6 +112,8 @@ var _awacs_next := INF
 ## (IafAwacs); `awacs_task` the flight's task target (world; Scramble's free_combat.gd sets it), null none.
 var awacs: RefCounted = ClassDB.instantiate("IafAwacs") if ClassDB.class_exists("IafAwacs") else null
 var awacs_task := Callable()
+## Ours, the Ra'am's radios: the base whose tower speaks in the exchange under way (_speak), -1 none.
+var _tower_said := -1
 
 
 func _ready() -> void:
@@ -189,6 +191,18 @@ func say(
 	if host != null and host.get("sounds") is Object and (host.sounds.get("silenced") or host.sounds.get("radio_off")):
 		return p  # the sortie ended (an ejection in IAF 2026) or the jet is down: no more radio
 	said.append(p)
+	# Ours, the Ra'am's radios (IafUfc.hear; docs/f15i.md §4.5): a line no radio is tuned to is not heard; a ciphered
+	# or garbled one is its noise, without its words. The line is still said (`said`, the state it changes).
+	var h := hearing(template, strings)
+	p.heard = h.is_empty() or (bool(h.heard) and h.sound == "clear")
+	if not p.heard:
+		if not h.is_empty() and bool(h.heard):
+			_noise(String(h.sound), float(h.gain))
+		return p
+	var snd0 = host.get("sounds") if host != null else null
+	var gain0: float = snd0.radio_gain if snd0 is Object and not h.is_empty() else 1.0
+	if snd0 is Object and not h.is_empty():
+		snd0.radio_gain = gain0 * float(h.gain)
 	var text: String = subtitle if subtitle != "" else (p.shown if print_it and p.text != "" else "")
 	if subtitle == "" and text != "":
 		bilingual(p.text, p.text_he)
@@ -208,9 +222,52 @@ func say(
 		play_wav("key_off.ogg")
 	if snd is Object and snd.has_method("phrase_group"):
 		snd.phrase_group(false)
+	if snd is Object and not h.is_empty():
+		snd.radio_gain = gain0
 	if shown and menu:
 		cue_subtitle(text, players)
 	return p
+
+
+## Ours, the Ra'am's radios (its aircraft definition's `radios`, docs/f15i.md §4.5): what they make of the line
+## `template` with `strings` (IafUfc.hear: heard, sound, radio, gain); {} on every other jet, which hears every call.
+## The tower speaking is `_tower_said`'s inside its exchange, else the one the jet is at, else the radio's base.
+func hearing(template: String, strings: Array) -> Dictionary:
+	var u = radios()
+	if u == null:
+		return {}
+	var b := _tower_said if _tower_said >= 0 else base_at(_pos())
+	if b < 0:
+		b = base
+	var tower: String = String(bases[b].name) if b >= 0 and b < bases.size() else ""
+	return u.hear(template, strings, tower, _tower_said >= 0)
+
+
+## The Ra'am's radios (IafUfc), null on a jet whose aircraft definition has no `radios`.
+func radios() -> Object:
+	if host == null or host.get("cockpit") == null or host.get("player") == null:
+		return null
+	if not Settings.airframe(int(host.player.get("type", 0))).get("radios", false):
+		return null
+	return host.cockpit.get("ufc")
+
+
+## A line heard as noise (docs/f15i.md §4.5): the KY-58's cipher on a radio in the clear, or garbled (anti-jam out of
+## step, or jammed), keyed as a call, at the radio's volume `gain`.
+func _noise(sound: String, gain: float) -> void:
+	var snd = host.get("sounds") if host != null else null
+	if not snd is Object:
+		return
+	var g0: float = snd.radio_gain
+	snd.radio_gain = g0 * gain
+	if snd.has_method("phrase_group"):
+		snd.phrase_group(true)
+	play_wav("key_on.ogg")
+	play_wav("cipher.ogg" if sound == "cipher" else "garbled.ogg")
+	play_wav("key_off.ogg")
+	if snd.has_method("phrase_group"):
+		snd.phrase_group(false)
+	snd.radio_gain = g0
 
 
 ## Ours (Modern IAF, `menu`): the subtitle `text` of the line spoken by `players` (play_wav's, in order) shows as the
@@ -226,6 +283,20 @@ func cue_subtitle(text: String, players: Array = []) -> void:
 		s.phrase_cue(host._on_subtitle.bind(text))
 	else:
 		host._on_subtitle(text)
+
+
+## Ours, a clip on the intercom (the F-15I's WSO, the instructor; never gated by the radios): play_wav's, at the
+## Ra'am's intercom panel's ICS level (IafUfc.comms_state ics; 1 on other jets).
+func play_intercom(file: String) -> Node:
+	var u = radios()
+	var snd = host.get("sounds") if host != null else null
+	if u == null or not snd is Object:
+		return play_wav(file)
+	var g0: float = snd.radio_gain
+	snd.radio_gain = g0 * float(u.comms_state().ics)
+	var n := play_wav(file)
+	snd.radio_gain = g0
+	return n
 
 
 ## FUN_004c5470(file, 0, 1): a plain wav on the phrase channel; its player (null: not shipped, or no sound).
@@ -638,6 +709,7 @@ func _say(code: int) -> void:
 ## (Modern IAF's flight AI): `cs` another callsign particle (a wingman's), answered by its own `answer` in place of the
 ## player's "Roger".
 func _speak(at: int, code: int, cs := "", answer := []) -> Dictionary:
+	_tower_said = at  # the Ra'am's radios: the tower's exchange (hearing)
 	cs = cs if cs != "" else _tower_callsign()
 	var rwy: Variant = runway_of(at)
 	var t: String = IafPhrases.template_of(code)
@@ -666,8 +738,9 @@ func _speak(at: int, code: int, cs := "", answer := []) -> Dictionary:
 			p = say(t, [cs])
 	if not answer.is_empty():
 		say("WNG_ACK", answer)
-	else:
+	elif p.get("heard", true):  # a line not heard gets no readback
 		readback(t, rwy)
+	_tower_said = -1
 	return p
 
 

@@ -129,6 +129,11 @@ func link_on() -> bool:
 	return _e.link_on()
 
 
+## The F-15I's JTIDS knob: 0 OFF, 1 POLL, 2 NORM, 3 SIL, 4 HOLD (IafEws.link_mode).
+func link_mode(knob: int) -> void:
+	_e.link_mode(knob)
+
+
 # --- every frame ---------------------------------------------------------------------------------------------------
 
 

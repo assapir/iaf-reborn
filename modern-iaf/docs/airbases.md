@@ -151,7 +151,13 @@ every shelter's figures.
 At Hatzerim five of the 14 shelters leave with room to spare: S5, S6, S1 and S4 by 28L's end (taxi 250–525 m) and
 S2 (3.8 km); the taxis from the other nine pass a sunshade row 5–9 m nearer than `room_needed` allows, and S3 has no
 taxiway route. The Sufas take the four by 28L. Open: Hatzerim's F-15I unit (the Ra'am) stays on its
-sunshade row, for want of three more shelters with room besides S2. At Ramon the ground power unit, the fuel
+sunshade row, for want of three more shelters with room besides S2.
+
+Checked again on 21 December 2026 (`dump_shelter_starts`, the user's "FINISH THE F15I"): room to spare (m, after
+`room_needed`) at the 14 shelters is 58, 32, 14, 5 (the Sufas' four), 34 (S2, taxi 3.8 km), and -5, -6, -6, -6, -6,
+-7, -7, -9 for the other eight, with one shelter (31.2629555, 34.6544087) on no taxiway route. Every short one fails
+on a sunshade row of the OSM data; no source moves a sunshade or adds a taxiway, `room_needed` stays and the Sufas
+stay, so the Ra'am keeps its row until a source shows the shelters' real taxi lanes. At Ramon the ground power unit, the fuel
 truck and the fire extinguisher stand by the leader's shelter S2; at Hatzerim they stay by the F-15I row.
 
 **Each spot's own taxi route** (2026-11-19). Every spot leaves along its nose to the first taxiway within 60 m (its

@@ -116,7 +116,7 @@ Fail reasons, in the order checked: the §3.0 reason first (the earliest event);
 engine never at idle with the avionics up), `over_time` (start-up); `no_liftoff`, `wrong_runway`, `excursion`,
 `gear_down`, `over_time`, `off_heading` (take-off; after a §3.0 fail the climb-out is not judged).
 
-**The four-ship (2026-11-19).** `ramon_four_ship` (Sufa, menu 2014) is a take-off lesson with three AI wingmen, Kidon
+**The four-ship (2026-11-19).** `ramon_four_ship` (Sufa, menu 2014; the Ra'am's `hatzerim_four_ship`, 2044, the same from 69 Squadron's row with a box south, east and north of Hatzerim) is a take-off lesson with three AI wingmen, Kidon
 1-2 to 1-4, in the next shelters ([ai-plan.md](ai-plan.md) F1). The tower's start-up clearance clears the whole flight: the
 wingmen start their engines 3 s apart, taxi behind the player in order and take off in a stream, then join the
 player in fingertip. The pass is the player's take-off above; the wingmen do not change it. A Take-off kneeboard page
@@ -160,7 +160,7 @@ up there only warns; the roll there (faster than 30 kt) fails at once with `wron
 ### 3.4 Weapons range: pass
 Each flyable jet has a range mission (the user, 2026-11-17: "avionics and playability is the next big thing";
 avionics-plan.md §6 slice 1): `ramon_range` (Sufa, menu 2013), `ramat_david_range` (Barak, 2023) and
-`nevatim_range` (Adir, 2033), `kind` `"range"`. Like every lesson it starts cold at the parking spot with the tower's
+`nevatim_range` (Adir, 2033) and `hatzerim_range` (Ra'am, 2043: two GBU-31, two AIM-120, four Python 5), `kind` `"range"`. Like every lesson it starts cold at the parking spot with the tower's
 clearances (§3.3; the user's rule of 12 Nov: every lesson starts cold). The route's first steerpoint is the air range,
 the second the ground targets ([data-formats.md](data-formats.md) §5.1):
 
@@ -581,7 +581,7 @@ Hebrew, a missing debrief page or record, the items Unsatisfactory in the record
 demonstration, the formation slots, the tanker, the fights) stays with each phase's own test (§16).
 
 `./start-modern-iaf -- --mission <id>` flies one mission at once (`modern-iaf/flight/fly.gd`), then shows its debrief: 2011 / 2012 Ramon
-start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim.
+start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim, 2041 / 2042 Hatzerim.
 `modern-iaf/tests/_training_shot.gd` takes the pictures in a real render (its header).
 
 ## 11. The pilot's checklist notebook
@@ -680,7 +680,7 @@ take-off and the landing) is inferred: the sim has one tower voice for all four.
 **The other pages' sources.** The F-16's hot start follows the T.O. checklist's steps[^ep] (weak); the fire on the
 ground, the ejection and the F-35I's pages are inferred; the F-16's on-speed AOA of 13° is open (no primary source
 checked). The F-15I's pages follow TO 1F-15E-1 sections II and III as its flight manual gives them, in the sim's
-terms (the extinguisher, the relight from OFF); its weapons page holds the arming and the gun only.
+terms (the extinguisher, the relight from OFF); its weapons page holds the arming, the bombs (the CDIP reticle, the GPS bombs' PRE and VIS, the GBU-28's laser, the GBU-39), the air-to-air missiles (the weapon mode select SRM / MRM, BOAT forward, the AIM-7M's lock) and the gun, with the stick's and throttles' switches of TO 1F-15E-1 figs. 1-13 and 1-14 and the emergency jettison button left of the MPCD (p. 1-164).
 The F-15I has no pilot's body and its board lies between the centre stick and the right console, its edges under
 them; it rings no gauge, as its engine monitor display is lit and blank.
 
@@ -882,10 +882,12 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   generator (`emer_gen`), and the F-35I, which has no EPU and no central hydraulics for its
   flight controls, a landing gear fault ([research/training.md](research/training.md) §2).
 
-The course has 31 day lessons, 8 night lessons and 8 check rides. A jet's course is built phase by phase: the F-15I's flies phases 1 and 2 (`lessons/ground.json`,
-`pattern.json`, the missions `f15i_<phase>_<lesson>`); its other phases wait on its radar, displays and weapons
-([research/f15i.md](research/f15i.md) §10), and their lessons show Coming later (no mission, `front_end.gd`
-`_lesson_side`). A phase has a mission for each of its lessons or for none of them (`course` test `flown`). A check ride grades the items of its phase's and the
+The course has 31 day lessons, 8 night lessons and 8 check rides. A jet's course is built phase by phase (a phase without its missions shows its lessons as Coming later, `front_end.gd`
+`_lesson_side`); the F-16s and the F-35I fly all eight, the F-15I all but phase 5 (air-to-ground), whose Ra'am lessons are not
+written yet. The F-15I's missions `f15i_<phase>_<lesson>` fly from Hatzerim: phases 3, 4 and 6 to 8 over the F-35I's areas from Nevatim, 33 km east (the northern Negev, the Ovda range), their points on Nevatim's
+runway line moved to Hatzerim's 28L at the same distance; its loads are its own (two Python 5 on each wing pylon's
+rails, AIM-120 on the conformal tanks); its systems lesson flies the F-35I's failures (the gear, a generator, the CAS) until its emergency
+generator and hydraulic systems are built. A phase has a mission for each of its lessons or for none of them (`course` test `flown`). A check ride grades the items of its phase's and the
 earlier phases' lessons that its own mission gives occasion for (`Course::items`, `course::occasion`). Its flight
 leaves out the items only emergency lessons grade when none of their emergencies came, and grades an emergency
 lesson's item when one of its emergencies came, whatever the item's occasion: the altitude held after a systems
@@ -1108,7 +1110,7 @@ the recording gets a `failure` event with its id.
 | both generators (`gen_both`) | the F-15I | the displays stay up; the L GEN, R GEN and EMER BST ON lights on the caution lights panel, MASTER CAUTION | the emergency generator holds the essential buses and the displays (§7.2) | the displays checked on, the GEN switches cycled; land as soon as possible | p. 3-23, "Double generator failure"[^raam-to] |
 | the generators and the EPU's automatic start (`gen_epu`) | the F-16s | as `gen_both`, EPU run and AIR dark, the displays dark | the EPU gets no automatic start | EPU switch to ON: it runs and the displays come back | p. 3-44 ("manually turning the EPU on may correct this failure")[^haf3] |
 | both generators and the emergency generator's automatic start (`gen_epu`) | the F-15I | the displays and the caution lights dark (no bus powers them) | the emergency generator does not come on in AUTO | EMER GEN through ISOLATE to MAN: it comes on and the displays come back | p. 3-23, step 1[^raam-to] |
-| gear fault (`gear_fault`) | all (the course gives it the F-35I) | GEAR FAIL on the ICAWS (the F-16s' fault list), the gear handle's light with the handle moved | the gear stays where it is, down or up; down past its speed limit it is damaged as any gear (§9.20 of flight-model.md) | stay below 300 kt with the gear down, hold, then a planned full-stop landing straight in | the F-35A at Eielson, 28 January 2025: the gear did not retract after take-off, and the board's lesson is the planned full-stop landing[^aviationist-2025]; the steps' wording and the 300 kt (the gear limit, flight-model.md §9.20) inferred |
+| gear fault (`gear_fault`) | all (the course gives it the F-35I and the F-15I) | GEAR FAIL on the ICAWS (the F-16s' fault list), the gear handle's light with the handle moved | the gear stays where it is, down or up; down past its speed limit it is damaged as any gear (§9.20 of flight-model.md) | stay below 300 kt with the gear down, hold, then a planned full-stop landing straight in | the F-35A at Eielson, 28 January 2025: the gear did not retract after take-off, and the board's lesson is the planned full-stop landing[^aviationist-2025]; the steps' wording and the 300 kt (the gear limit, flight-model.md §9.20) inferred |
 | standby gains (`standby_gains`) | all | STBY GAINS and the FLCS light, STBY GAIN and FLCS ADC FAIL on the fault list, FLCS FAULT (the F-35I: FCS DEGD) | the flight controls take fixed gains, those of sea level at 600 kt with the gear handle up and 230 kt with it down, the leading-edge flaps at 0° and 15° | 1 g, AOA 12° or less, 240 to 650 kt with the gear up, FLCS RESET, land as soon as practical | p. 3-108[^haf3]; the F-35I's: inferred |
 
 Not modelled: a reset that brings a generator back or leaves the standby gains (ELEC CAUTION RESET and FLCS RESET
@@ -1305,7 +1307,7 @@ the first switch label of the jet's card (the capitals before " – " in a card 
 
 ### 16.4 Phase 1
 
-The five lessons of §18.3, phase 1, each for the three jets at their home bases
+The five lessons of §18.3, phase 1, each for the four jets at their home bases
 (`lessons/ground.json`, the missions `<jet>_ground_<lesson>`, menu ids 3111–3153), cold and dark on the jet's parking
 spot, the wind calm, the sky clear:
 
@@ -1538,7 +1540,7 @@ and the graded `formation_position` (and 4.1's `rejoin_time`) with the values fl
 ### 16.9 Phase 6
 
 The five lessons of §18.3, phase 6 (`lessons/control.json`, the missions
-`<jet>_control_<lesson>`, menu ids 3611–3653), each for the three jets from their home bases, cold and dark on the
+`<jet>_control_<lesson>`, menu ids 3611–3653), each for the four jets from their home bases, cold and dark on the
 parking spot, the wind calm, the sky clear. Each takes off, flies its work and lands back to the spot with the engine
 off (`end`: `parked`, `engine_off`).
 
@@ -1571,7 +1573,7 @@ its graded items. The budgets (60 minutes for 6.1, 75 for 6.2 to 6.4, 90 for the
 
 ### 16.10 Phase 3
 
-The six lessons of §18.3, phase 3, each for the three jets at their home bases
+The six lessons of §18.3, phase 3, each for the four jets at their home bases
 (`lessons/navigation.json`, the missions `<jet>_navigation_<lesson>`, menu ids 3311–3363), cold and dark on the jet's
 parking spot, the wind calm. Each takes off from the take-off missions' runway (Ramat David 27, Ramon 25R, Nevatim
 26L) and ends parked with the engine off; none asks for card items or tower calls but the check ride. The routes and
@@ -1583,7 +1585,7 @@ the approach fixes are ours (inferred), placed away from the borders; a steerpoi
 | 3.1 Waypoint navigation | 08:00, clear | four steerpoints at 15,000 ft, 420 kt; the last on the runway's line, 15 NM out (12 at Ramat David) | the route on time, a straight-in | `steerpoint_miss`, `altitude_error`, `time_on_target` |
 | 3.2 Low-level navigation | 08:00, clear | four steerpoints at 500 ft above the ground, 420 kt | the low route, a climb, a straight-in | `steerpoint_miss`, `low_level_height_error`, `time_on_target` |
 | 3.3 Instrument approach | 08:00, `weather` heavy: the cloud deck from about 450 m above the ground to 5,500 m ([../../docs/rendering.md](../../docs/rendering.md) §10.1) | two fixes on the runway's line: 12 NM at 5,000 ft and 10 NM at 3,000 ft above the field (under the 3° glide path, which it meets at about 9.4 NM), 300 kt | the departure in cloud, the TACAN to the fixes, the ILS to the decision height (200 ft) and a landing | `localizer_deviation`, `glideslope_deviation`, `approach_speed_error`, `touchdown_distance` |
-| 3.4 Systems failures | 08:00, clear | lesson 3.1's first two steerpoints at 12,000 ft | the F-16s: `gen_main`, `standby_gains`, `gen_epu`, `hyd_b` at 180, 330, 480 and 600 s after the lift-off; the F-35I: `gear_fault` on the roll at 100 kt, `gen_main`, `standby_gains` (§15) | `emergency_checklist`, `altitude_error` |
+| 3.4 Systems failures | 08:00, clear | lesson 3.1's first two steerpoints at 12,000 ft | the F-16s: `gen_main`, `standby_gains`, `gen_epu`, `hyd_b` at 180, 330, 480 and 600 s after the lift-off; the F-35I and the F-15I: `gear_fault` on the roll at 100 kt, `gen_main`, `standby_gains` (§15) | `emergency_checklist`, `altitude_error` |
 | 3.5 At night | 20:00, clear | lesson 3.2's at 1,000 ft above the ground | the low route by night, the goggles or the night camera | `steerpoint_miss`, `low_level_height_error` |
 | 3.6 Check ride 3 | 20:00, clear | 3.1's first two steerpoints, 3.2's last two at 1,000 ft above the ground, 3.3's fixes | phases 1 to 3, the check ride's emergency (§13.4) | phases 1 to 3's (§13.1) |
 
@@ -1622,7 +1624,7 @@ the items from synthetic flights; `calls::tests::the_steerpoint_and_failure_call
 
 ### 16.11 Phase 7: air-to-air
 
-The seven lessons of §18.3, phase 7, each for the three jets at their home bases
+The seven lessons of §18.3, phase 7, each for the four jets at their home bases
 (`lessons/air_to_air.json`, the missions `<jet>_air_to_air_<lesson>`, menu ids 3711–3773), cold and dark on the
 spot, the wind calm, the sky clear. Each flies the full sortie: start-up, take-off, the training area, the way home,
 the landing and the shutdown; each ends `parked`, `engine_off`. After phase 1 the instructor names only the next
@@ -1639,7 +1641,7 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
 | 7.7 Check ride 7 | 08:00 | Red 1 with AIM-120s: `bvr`, `offensive`, `defensive`; the full card, the tower's four calls | phases 1 to 7 |
 
 - **The area.** Every base's training area lies over the Negev (the user, 29 November 2026: "All over negev"): the
-  one south of Ramon (30.45° N 34.72° E and 30.1° N 34.8° E), for all three jets. Steerpoint 2 holds the drones,
+  one south of Ramon (30.45° N 34.72° E and 30.1° N 34.8° E), for all four jets. Steerpoint 2 holds the drones,
   steerpoint 3 the fight. Steerpoint 1 and the last steerpoint are the way there and back: for the Adir and the Barak
   31.35° N 34.68° E, west of the prohibited area LLP14, as Nevatim lies between LLP14 and the Dimona area LLP15, a
   corridor about 5 km wide; for the Sufa 30.65° N 34.69° E, on its way. Every area point and every leg flown, from
@@ -1682,7 +1684,7 @@ least Average. `cargo test -p iaf-tools --lib the_air_to_air_items_read_the_figh
 
 ### 16.12 Phase 5: air-to-ground
 
-The five lessons of §18.3, phase 5, each for the three jets at their home bases
+The five lessons of §18.3, phase 5, each for the four jets at their home bases
 (`lessons/ground_attack.json`, the missions `<jet>_ground_attack_<lesson>`, menu ids 3511–3553), cold and dark on the
 spot, the wind calm, the sky clear. Each is a full sortie: start-up, take-off, the Ovda range
 ([data-formats.md](data-formats.md) §5.2; steerpoint 1 its bull at 3,600 m), the way home, the landing and the
@@ -1863,7 +1865,7 @@ the subtitles in English and Hebrew.
 
 This section is the plan for Modern IAF's training lessons: the course for each jet, what a lesson is, how the instructor
 works, and how a lesson is briefed and graded. The course's data, its grades and its screens are built
-(§18.5), and the lessons of all eight phases for the three jets (§16.4, §16.7 to §16.13). The ten earlier training missions are not part of it: the course replaces them in
+(§18.5), and the lessons of all eight phases for the four jets (§16.4, §16.7 to §16.13). The ten earlier training missions are not part of it: the course replaces them in
 the front end (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It replaces them"). The user decided it in a planning talk on 28 November 2026; the 12 and 13 November
 decisions that still stand are marked with their date.
 
@@ -2070,7 +2072,7 @@ The help line above the notebook appears in lesson 1 only (13 Nov 2026).
    the helmet (F-35I).
 8. **Check ride 2.**
 
-Built for the three jets: the lessons' missions, briefings, Lesson tabs and calls (§16.7).
+Built for the four jets: the lessons' missions, briefings, Lesson tabs and calls (§16.7).
 
 #### Phase 3: Navigation and instruments
 

@@ -1,0 +1,170 @@
+{
+  "category": "training",
+  "time": "09:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15i",
+    "base": "Hatzerim",
+    "at": "parking",
+    "elevation_m": 221
+  },
+  "runway": "28L",
+  "loadout": {
+    "1": {
+      "id": "python-5",
+      "count": 2
+    },
+    "9": {
+      "id": "python-5",
+      "count": 2
+    },
+    "3": "aim-120",
+    "7": "aim-120"
+  },
+  "fixed_loadout": true,
+  "range": "ovda",
+  "range_threats": [
+    "Site 2"
+  ],
+  "route": [
+    {
+      "lat": 30.09,
+      "lon": 34.86,
+      "alt_m": 3600,
+      "speed_kmh": 800
+    }
+  ],
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a day lesson (training.md §18.1)",
+    "wind_kt": "calm (inferred: the passes are learnt without a wind to allow for)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "range": "the one range of every course by Ovda (data-formats.md §5.2); its sites picked by name (range_threats): Site 2; the S-300 left out, its reach covers the home bases",
+    "loadout": "air-to-air missiles: two Python 5 on each wing pylon's rails, two AIM-120 on the conformal tanks",
+    "route": "steerpoint 1 the range's bull at 3,600 m, inside Site 2's reach",
+    "training.checklist": "the jet's whole checklist card (data/checklists), its items a lesson must ask for included",
+    "training.time_budget_s": "the start-up, the taxi, the flight to the range (from Ramon about 75 km, Hatzerim 125 km, Ramat David 330 km), the passes and the way home with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLHB elevation 725 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f15i_threats_rwr",
+  "menu_id": 3814,
+  "lesson": "threats.rwr",
+  "title": {
+    "en": "The RWR and countermeasures",
+    "he": "RWR ואמצעי נגד"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [],
+    "checklist": [
+      "sensors_off",
+      "hud_off",
+      "cas_on",
+      "anti_skid",
+      "land_taxi_off",
+      "alt_gear_in",
+      "hook_up",
+      "gear_down",
+      "pitch_ratio",
+      "master_arm_safe",
+      "oxygen_on",
+      "anti_ice",
+      "main_power",
+      "emer_gen",
+      "eng_contr",
+      "eng_master",
+      "interior_lights",
+      "starter",
+      "fire_test",
+      "engine",
+      "engine_gauges",
+      "lamp_test",
+      "other_engine",
+      "jfs_off",
+      "brake_hold",
+      "avionics",
+      "hud_on",
+      "ins_align",
+      "sensors",
+      "flight_controls",
+      "to_trim",
+      "oxygen",
+      "fuel",
+      "cautions",
+      "ins",
+      "altimeter",
+      "taxi_light",
+      "brake_hold_off",
+      "brakes_nws",
+      "harness",
+      "seat_arm",
+      "flight_controls_free",
+      "flaps_down",
+      "trim_check",
+      "canopy",
+      "pitot",
+      "cautions_to",
+      "gear_up",
+      "flaps_up",
+      "climb_checks",
+      "altimeters",
+      "hook_up_ldg",
+      "landing_light_on",
+      "gear_down_ldg",
+      "flaps_ldg",
+      "seat_safe",
+      "sensors_stby",
+      "flaps_up_ldg",
+      "taxi_light_in",
+      "anti_ice_off",
+      "arm_safe",
+      "brake_hold_on",
+      "pods_off",
+      "ins_off",
+      "avionics_off",
+      "hud_off_end",
+      "throttle_off",
+      "gen_out",
+      "canopy_open",
+      "gen_off"
+    ],
+    "time_budget_s": 4200,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

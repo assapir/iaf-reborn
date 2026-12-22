@@ -6,6 +6,9 @@
 
 use std::collections::HashMap;
 
+use crate::comms::Agency;
+use crate::ufc::STATIONS;
+
 /// FUN_005bd3c0's formation names (radio.gd KIND_NAMES' values).
 pub const KIND_NAMES: [&str; 10] =
     ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Enemy", "Other", "Hotel", "India"];
@@ -440,6 +443,54 @@ pub fn code_of(template: &str) -> i64 {
     MSG_TEMPLATES.iter().find(|m| m.1 == template && !template.is_empty()).map_or(-1, |m| m.0)
 }
 
+/// The Ra'am's radios (crate::comms, docs/f15i.md §4.5): who says the line `template` with `args`, and whether it is
+/// a guard broadcast. `tower`: the base whose tower speaks (radio.gd's base name, "Ramon" … "Nevatim"), `exchange`
+/// true inside a tower's exchange (its message and the answer to it: a wingman's "WNG_ACK" to the tower is on the
+/// tower's frequency, to the lead on the flight's). The player's own calls (the pilot's callsign particle `_P` first,
+/// PILOT_CALL, the readbacks, the flight's orders) are the side tone; the original game's controller reports
+/// (AIRBORNE_PHRASE, LANDED_PHRASE) and the Eitam's are the Eitam's. A line nobody is known for is heard as the
+/// player's own (every radio hears it). Guard broadcasts (ours, inferred: guard is the emergency frequency, TO p.
+/// 1-116): the Eitam's ballistic missile warning and its all clear, and a tower's go-around order.
+pub fn agency(template: &str, args: &[String], tower: &str, exchange: bool) -> (Agency, bool) {
+    let t = template;
+    let guard = matches!(t, "RAID_BALLISTIC" | "RAID_BALLISTIC_OVER" | "ACFT_GO_AROUND_RUNWAY");
+    let own = matches!(t, "PILOT_CALL" | "FLT_CMD" | "ACFT_ROGER" | "WINGMAN_COMMAND" | "KCH2")
+        || t.starts_with("RB_")
+        || t.starts_with("WSO_")
+        || args.first().is_some_and(|a| a.to_ascii_uppercase().ends_with("_P"));
+    let towered = || tower_station(tower).map_or(Agency::Own, Agency::Tower);
+    let a = if own {
+        Agency::Own
+    } else if exchange {
+        towered()
+    } else if t.starts_with("AWX_")
+        || t.starts_with("RAID_")
+        || t.starts_with("ACFT_FCTRL_")
+        || matches!(t, "AIRBORNE_PHRASE" | "LANDED_PHRASE")
+    {
+        Agency::Eitam
+    } else if t.starts_with("TNK_") {
+        Agency::Tanker
+    } else if t.starts_with("WNG_") || t.starts_with("WINGMAN_") || t == "LEAD_CALL" {
+        Agency::Flight
+    } else if t.starts_with("ACFT_") {
+        towered()
+    } else {
+        Agency::Own
+    };
+    (a, guard && a != Agency::Own)
+}
+
+/// The TACAN station (crate::ufc::STATIONS index) of a radio.gd base name: "David" is Ramat David's, "TelNof" Tel
+/// Nof's (the names without blanks, upper case, the station's ending with the base's).
+pub fn tower_station(base: &str) -> Option<usize> {
+    let key: String = base.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_ascii_uppercase();
+    if key.is_empty() {
+        return None;
+    }
+    STATIONS.iter().position(|s| s.name.replace(' ', "").ends_with(&key))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -524,5 +575,38 @@ mod tests {
         assert_eq!(template_of(6), "ACFT_CLEAR_TO_LAND");
         assert_eq!(code_of("ACFT_TOWER_ROGER"), 18);
         assert_eq!(code_of("X"), -1);
+    }
+
+    #[test]
+    fn every_sim_line_has_its_speaker() {
+        // Modern IAF's templates (voices.json): each one the player's own by name, or someone's on a frequency.
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/data/sounds/voices.json");
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let cs = vec!["ALPHA_T".to_string()];
+        for t in v["templates"].as_object().unwrap().keys() {
+            let own_by_name = ["PILOT_CALL", "FLT_CMD", "ACFT_ROGER"].contains(&t.as_str())
+                || t.starts_with("RB_")
+                || t.starts_with("WSO_");
+            let (a, _) = agency(t, &cs, "Hatzerim", false);
+            assert_eq!(a == Agency::Own, own_by_name, "{t}: {a:?}");
+        }
+    }
+
+    #[test]
+    fn speakers_and_guard() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(agency("ACFT_CLEAR_TO_START", &s(&["Alpha_t"]), "Hatzerim", false), (Agency::Tower(2), false));
+        assert_eq!(agency("ACFT_GO_AROUND_RUNWAY", &s(&["Alpha_t"]), "David", false), (Agency::Tower(3), true));
+        assert_eq!(agency("WNG_ACK", &s(&["WNG_2"]), "TelNof", true), (Agency::Tower(4), false), "to the tower");
+        assert_eq!(agency("WNG_ACK", &s(&["WNG_2"]), "TelNof", false).0, Agency::Flight, "to the lead");
+        assert_eq!(agency("WNG_CALL", &s(&["Alpha_P", "FOX2"]), "", false).0, Agency::Own, "the player's call");
+        assert_eq!(agency("WNG_CALL", &s(&["AGR_RED1", "FOX2"]), "", false).0, Agency::Flight);
+        assert_eq!(agency("RAID_AIRBORNE", &s(&["Alpha_P"]), "", false).0, Agency::Own);
+        assert_eq!(agency("RAID_BALLISTIC", &[], "", false), (Agency::Eitam, true));
+        assert_eq!(agency("TNK_CALL", &s(&["TNK_KIDON1", "TNK_CONTACT"]), "", false).0, Agency::Tanker);
+        assert_eq!(agency("ACFT_FCTRL_SHORT", &s(&["ALPHALEADER"]), "Ramon", false).0, Agency::Eitam);
+        assert_eq!(agency("ACFT_HOLD_POS", &s(&["Alpha_t"]), "Nowhere", false).0, Agency::Own, "no station");
+        assert_eq!(tower_station("Nevatim"), Some(1));
+        assert_eq!(tower_station("Ramon"), Some(0));
     }
 }

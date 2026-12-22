@@ -89,6 +89,9 @@ pub struct Airframe {
     /// A weapon systems officer in the back seat speaks the radar, threat and bomb-timing calls on the intercom
     /// (modern-iaf/flight/wso.gd, `iaf_tools::calls::Wso`; modern-iaf/docs/research/f15i.md §3.3).
     pub wso: Option<bool>,
+    /// The jet's radios heard by channel (`"f15e"`: the F-15E's two UHF radios with guard, the KY-58 and Have Quick;
+    /// `iaf_avionics::comms`, radio.gd `radios`, docs/f15i.md §4.5); a jet without it hears every radio call.
+    pub radios: Option<String>,
     /// The training course's reference figures, which a lesson's graded items are measured against
     /// (`iaf_tools::training`, modern-iaf/docs/training.md §16.6).
     pub course: Option<CourseFigures>,

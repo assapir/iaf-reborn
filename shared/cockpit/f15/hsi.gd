@@ -129,6 +129,11 @@ func draw(d) -> void:
 		d.legend_pb(6 + i, MODES[i], i == mode)
 	if int(c.state.get("ap_mode", 0)) == 2:  # fig. 1-34: "A/P shown here if selected"
 		d.text(Vector2(66.0 - d.text_width("A/P", 4.5) / 2.0, 104.0), "A/P", 4.5, ink)
+	# Ours: the INS alignment's titling as the HUD's window 16 (cockpit.gd ins15; TO p. 1-126 shows it on the HUD and
+	# the PVU display), under the card between the data blocks.
+	var title := String(c.ins15.get("title", ""))
+	if title != "":
+		d.text(Vector2(66.0 - d.text_width(title, 4.5) / 2.0, 110.0), title, 4.5, ink)
 	# The data blocks: the TACAN's lower left, the steerpoint's lower right (fig. 1-29: "TCN 105X / 305 / 16.0 /
 	# 0:02:20", "STR 14B / 105 / 12.0 / 0:01:48").
 	if not tcn.is_empty():
@@ -152,7 +157,7 @@ func _block(d, at: Vector2, title: String, brg: float, range_m: float, ink: Colo
 ## The selected steerpoint: {number, bearing (true), range_m}; {} none.
 func _steer(d) -> Dictionary:
 	var c: Control = d.cockpit
-	var r: Array = c.steer_route() if c.ins_nav() else []  # as the HUD: no steerpoint before the INS navigates
+	var r: Array = c.steer_points() if c.ins_nav() else []  # as the HUD: no steerpoint before the INS navigates
 	var i: int = c.steer_index()
 	if i < 0 or i >= r.size():
 		return {}

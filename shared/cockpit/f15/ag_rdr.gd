@@ -42,7 +42,7 @@ func draw(d) -> void:
 		var m_agr := float(ag.agr)
 		d.text(Vector2(0, 66), "%.1f" % (m_agr / 1852.0) if m_agr >= 0.0 else "---", 7.0, col, 1, 132.0)
 		return
-	var wps: Array = d.cockpit.waypoints
+	var wps: Array = d.cockpit.nav_waypoints()
 	var i: int = d.cockpit.current_waypoint
 	var sp = wps[i].world if i >= 0 and i < wps.size() else null
 	# The shared A-G symbols (pcd_formats.gd ag_symbols, the F-16 FCR's) in the MPD's one ink; the jet over a frozen

@@ -132,7 +132,7 @@ func tick(now: Dictionary) -> Array:
 		var he := String(s.he_f if Settings.radio_voice() == 1 else s.he)
 		host.radio.bilingual(en, he)
 		lines.append([en, he])
-		var clip: Node = host.radio.play_wav(String(s.file))
+		var clip: Node = host.radio.play_intercom(String(s.file))
 		host.radio.cue_subtitle(he if Settings.language == "he" else en, [clip])
 		if done.is_empty() or done[-1] != String(s.call):
 			done.append(String(s.call))

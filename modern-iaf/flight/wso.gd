@@ -99,7 +99,7 @@ func say(c: Dictionary) -> void:
 		snd.phrase_group(true, c.urgent)
 	var players: Array = []
 	for f in p.wavs:
-		players.append(host.radio.play_wav(f))
+		players.append(host.radio.play_intercom(f))
 	# GAP s of quiet in the line, before anything else on the phrase channel (sound.md §3.2); not in the subtitle's.
 	host.radio.play_wav(GAP)
 	if snd != null:

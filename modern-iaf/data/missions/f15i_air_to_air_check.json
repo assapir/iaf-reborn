@@ -1,0 +1,215 @@
+{
+  "category": "training",
+  "time": "08:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15i",
+    "base": "Hatzerim",
+    "at": "parking",
+    "elevation_m": 221
+  },
+  "runway": "28L",
+  "loadout": {
+    "1": {
+      "id": "python-5",
+      "count": 2
+    },
+    "9": {
+      "id": "python-5",
+      "count": 2
+    },
+    "3": "aim-120",
+    "4": "aim-120",
+    "6": "aim-120",
+    "7": "aim-120"
+  },
+  "fixed_loadout": true,
+  "route": [
+    {
+      "lat": 31.05,
+      "lon": 34.67,
+      "alt_m": 6096,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 30.45,
+      "lon": 34.72,
+      "alt_m": 6096,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 30.1,
+      "lon": 34.8,
+      "alt_m": 6096,
+      "speed_kmh": 800
+    },
+    {
+      "lat": 31.05,
+      "lon": 34.67,
+      "alt_m": 6096,
+      "speed_kmh": 800
+    }
+  ],
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "aggressor": {
+    "unit": "f16i",
+    "setups": [
+      "bvr",
+      "offensive",
+      "defensive"
+    ],
+    "lat": 30.1,
+    "lon": 34.8,
+    "heading": 180,
+    "arm": {
+      "0": "aim-120",
+      "8": "aim-120"
+    },
+    "sources": {
+      "lat": "inferred",
+      "lon": "inferred",
+      "heading": "inferred"
+    },
+    "notes": {
+      "setups": "the lesson's engagements in order, each from its set-up (docs/ai.md §26)",
+      "heading": "the player's heading in the set-ups: away from the base",
+      "arm": "the aggressor's AIM-120 at its wingtips for the BVR shots"
+    }
+  },
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a day lesson (training.md §18.1: every lesson but the night lesson and the night check rides by day)",
+    "wind_kt": "calm (inferred: the fight is learnt without a wind to allow for)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "loadout": "the Ra'am's air-to-air load: two Python 5 on each wing pylon's rails, four AIM-120 on the conformal tanks' lower stations (db/units/f15i.json pylons)",
+    "route": "steerpoints 1 and 4 (the drone lesson's 1 and 3) the transit gate 11 NM south of Hatzerim, west of the prohibited area LLP14 (data/airspace.json), steerpoint 2 the drones' area, steerpoint 3 the fight's, at the lesson's height: the area south of Ramon, every base's (the user, 29 Nov 2026: \"All over negev\") (inferred: the IAF's own areas are not public)",
+    "training.time_budget_s": "the start-up, the taxi, the flight to the area (about 125 km out and 165 km back, round the prohibited areas), the lesson's engagements and the way home with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)",
+    "failures": "none of its own: the check ride's unannounced emergency comes from training.md §13.4",
+    "training.checklist": "the cards from the start to the shutdown, as check ride 2 (data/checklists, training.md §12)",
+    "training.calls": "the tower's four ground calls: phase 1's tower_calls item (training.md §3.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLHB elevation 725 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f15i_air_to_air_check",
+  "menu_id": 3774,
+  "lesson": "air_to_air.check",
+  "title": {
+    "en": "Check ride 7",
+    "he": "טיסת מבחן 7"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [
+      "startup",
+      "taxi",
+      "lineup",
+      "takeoff"
+    ],
+    "checklist": [
+      "sensors_off",
+      "hud_off",
+      "cas_on",
+      "anti_skid",
+      "land_taxi_off",
+      "alt_gear_in",
+      "hook_up",
+      "gear_down",
+      "pitch_ratio",
+      "master_arm_safe",
+      "oxygen_on",
+      "anti_ice",
+      "main_power",
+      "emer_gen",
+      "eng_contr",
+      "eng_master",
+      "starter",
+      "fire_test",
+      "engine",
+      "engine_gauges",
+      "lamp_test",
+      "other_engine",
+      "jfs_off",
+      "brake_hold",
+      "avionics",
+      "hud_on",
+      "ins_align",
+      "sensors",
+      "flight_controls",
+      "to_trim",
+      "oxygen",
+      "fuel",
+      "cautions",
+      "ins",
+      "altimeter",
+      "taxi_light",
+      "brake_hold_off",
+      "brakes_nws",
+      "harness",
+      "seat_arm",
+      "flight_controls_free",
+      "flaps_down",
+      "trim_check",
+      "canopy",
+      "pitot",
+      "cautions_to",
+      "gear_up",
+      "flaps_up",
+      "climb_checks",
+      "altimeters",
+      "hook_up_ldg",
+      "landing_light_on",
+      "gear_down_ldg",
+      "flaps_ldg",
+      "seat_safe",
+      "sensors_stby",
+      "flaps_up_ldg",
+      "taxi_light_in",
+      "anti_ice_off",
+      "arm_safe",
+      "brake_hold_on",
+      "pods_off",
+      "ins_off",
+      "avionics_off",
+      "hud_off_end",
+      "throttle_off",
+      "gen_out",
+      "canopy_open"
+    ],
+    "time_budget_s": 5400,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

@@ -193,6 +193,9 @@ var _tel_frame := 0
 ## deg}; modern-iaf/docs/research/air-refuelling.md §8.1), or `--tanker kc46|reem` (a developer's hook: its track
 ## starts 5 km ahead of the jet on its heading); placed once the ground is in. {} none.
 var _tanker_spec := {}
+## Ours, the enemy's comms jamming (a mission's `comms_jam`, docs/f15i.md §4.5; inferred, off unless a mission sets it):
+## on the Ra'am's radios a jammed line is heard garbled unless anti-jam is on (IafUfc set_level "jam"). True until set.
+var _comms_jam := false
 var _tanker_tried := false
 ## A lesson's aggressor round (the compiled sim.aggressor, data-formats.md §5; docs/ai.md §26): started once the jet
 ## flies into its area ("fight's on", IafAggressor.fights_on); {} none, or started.
@@ -335,6 +338,7 @@ func _ready() -> void:
 		check_ride = IafTraining.is_check_ride(key)  # the course's rule (course.rs is_check_ride)
 		_lesson = String(IafCalls.lesson_of(plane, String(files[0].name)))
 		_tanker_spec = readable.get("tanker", {})
+		_comms_jam = bool(readable.get("comms_jam", false))
 		_aggressor_spec = sim.get("aggressor", {})
 		_failures_plan = readable.get("failures", [])
 		_check_ride_emergency(key, plane)
@@ -545,9 +549,62 @@ func _lines() -> Array:
 			if it[0] == shown[i]:
 				lines.append(_bi("%d. %s" % [i + 1, it[lang]]))
 				break
+	if page != "" and _notice() != "":
+		lines.append(_bi(_notice()))  # the Ra'am's radios: why this page's calls go unanswered, shown off
 	if page != "":
 		lines.append("0. %s" % ui.s("fl_radio_back"))
 	return lines
+
+
+## Ours, the Ra'am's radios (radio.gd radios, IafUfc.reach; docs/f15i.md §4.5): who the page's calls go to: [kind,
+## tower base name]; [] for the first page.
+func _addressee() -> Array:
+	match page:
+		"":
+			return []
+		"tower":
+			var r: Node = host.radio
+			var at: int = r.base_at(r._pos())
+			at = at if at >= 0 else r.base
+			return ["tower", String(r.bases[at].name) if at >= 0 and at < r.bases.size() else ""]
+		"awacs":
+			return ["eitam", ""]
+		"tanker":
+			return ["tanker", ""]
+	return ["flight", ""]
+
+
+## The one line that says why a call on this page reaches no one (the transmitting radio off, on another frequency,
+## ciphered to a net in the clear, garbled, on another fill), "" when it reaches them or on another jet.
+func _notice(to: Array = []) -> String:
+	var a: Array = to if not to.is_empty() else _addressee()
+	var u = host.radio.radios() if host.get("radio") != null else null
+	if a.is_empty() or u == null:
+		return ""
+	var r: Dictionary = u.reach(String(a[0]), String(a[1]))
+	if bool(r.ok):
+		return ""
+	var who: String
+	match String(a[0]):
+		"tower":
+			var i: int = -1
+			for k in host.radio.bases.size():
+				if String(host.radio.bases[k].name) == String(a[1]):
+					i = k
+			who = (TOWER.he if _he() else TOWER.en) % _base_name(i)
+		_:
+			who = ui.s("fl_radio_" + String(a[0]))
+	var n := int(r.radio) + 1
+	match String(r.why):
+		"off":
+			return ui.s("fl_radio_off") % n
+		"tune":
+			return ui.s("fl_radio_tune") % [n, who, int(r.preset)]
+		"plain":
+			return ui.s("fl_radio_plain") % [n, who]
+		"garbled":
+			return ui.s("fl_radio_garbled") % [n, who]
+	return ui.s("fl_radio_fill") % n
 
 
 ## The lines shown off (index in `shown` -> true), dimmed and clickable no more: the AWACS's requests that cannot be
@@ -555,6 +612,8 @@ func _lines() -> Array:
 ## manual says when each is off (the user, 25 Nov 2026: "no need to write why something is disabled").
 func _off() -> Dictionary:
 	var off := {}
+	if page != "" and _notice() != "":
+		off[shown.size()] = true  # the notice line
 	if page == "awacs":
 		for i in shown.size():
 			if host.radio.awacs_refusal(String(shown[i])) != "":
@@ -723,6 +782,13 @@ func key(event: InputEventKey) -> bool:
 	if rec >= 0 and int(host.keys.records[rec].press[0]) == 107:
 		set_open(not open)
 		return true
+	if rec >= 0 and int(host.keys.records[rec].press[0]) == 306:
+		# The F-15I's microphone switch (records 280 / 281): forward UHF 1, aft UHF 2 transmits; the menu opens.
+		var u = host.radio.radios()
+		if u != null:
+			u.comm_switch(int(host.keys.records[rec].press[1]))
+		set_open(true)
+		return true
 	if not open:
 		if rec >= 0:
 			_idle_key(host.keys.records[rec].press)
@@ -759,6 +825,9 @@ func flight_command(to: int, id: String) -> void:
 	var said: Array = (COMMANDS + SHAPES + SPACING).filter(func(c): return c[0] == id)
 	if not said.is_empty():
 		r.say("FLT_CMD", [addr, said[0][3]])
+	if _notice(["flight", ""]) != "":
+		host._log_event(host._log_st, {"event": "radio", "call": "%s:%d" % [id, to], "answer": "none"})
+		return  # the Ra'am's radios: the flight is not on the transmitting radio
 	var now: float = host.runtime.now
 	var ok: bool
 	match id:
@@ -788,6 +857,12 @@ func awacs_pick(id: String) -> Array:
 	var said_cs: String = r.kidon(r.formation_name(r._player_ent()))
 	var lines := ["Eitam, %s, %s" % [said_cs, it[3]], "עיטם, %s, %s" % [said_cs.replace("Kidon", "כידון"), it[4]]]
 	r.bilingual(lines[0], lines[1])
+	if _notice(["eitam", ""]) != "":
+		# The Ra'am's radios: the call goes out, the Eitam is not on the transmitting radio and does not answer.
+		var cs: String = r.formation_name(r._player_ent())
+		r.say("PILOT_CALL", ["EITAM_P", cs + "_P", "REQ_AWX_" + id.to_upper()], [], false, lines[1 if _he() else 0])
+		host._log_event(host._log_st, {"event": "radio", "call": "awacs:" + id, "answer": ""})
+		return []
 	var out: Array = r.awacs_request(id, lines[1 if _he() else 0])
 	if not out.is_empty():
 		called.append("awacs:" + id)
@@ -868,6 +943,9 @@ func request_refuelling() -> void:
 	var addr: String = TANKER_NAMES.get(String(t.kind), TANKER_NAMES.kc46)[2]
 	r.say("PILOT_CALL", [addr, cs + "_P", "REQ_REFUEL"], [], false, lines[1 if _he() else 0])
 	r.play_wav("radio_gap.ogg")
+	if _notice(["tanker", ""]) != "":
+		host._log_event(host._log_st, {"event": "radio", "call": "tanker", "answer": "none"})
+		return  # the Ra'am's radios: the tanker is not on the transmitting radio
 	t.request(t._player_id())
 	called.append("tanker")
 	host._log_event(host._log_st, {"event": "radio", "call": "tanker", "answer": "request"})
@@ -907,6 +985,10 @@ func pick(id: String) -> String:
 	var twr: String = String(r.bases[at].name).to_upper() + "_TWR" if has_tower else ""
 	r.say("PILOT_CALL", [twr, cs + "_P", "REQ_" + id.to_upper()], [], false, line)  # the line as the voice starts
 	r.play_wav("radio_gap.ogg")
+	if has_tower and _notice(["tower", String(r.bases[at].name)]) != "":
+		called.remove_at(called.size() - 1)  # the Ra'am's radios: the tower is not on the transmitting radio, no answer
+		host._log_event(host._log_st, {"event": "radio", "call": id, "answer": "none"})
+		return ""
 	if id == "landing":
 		r.contact_tower()
 		return ""
@@ -950,6 +1032,9 @@ func _flight_setup() -> void:
 func _process(delta: float) -> void:
 	_telemetry_frame()
 	_flight_setup()
+	if _comms_jam and host.radio.radios() != null:
+		host.radio.radios().set_level("jam", 1.0)
+		_comms_jam = false
 	if float(host._sim_time) >= _end_at:
 		trainer.run_ended()
 		host._end_flight(true)  # into the debrief (Settings.flown_sortie)

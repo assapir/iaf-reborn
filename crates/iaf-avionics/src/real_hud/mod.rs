@@ -476,6 +476,8 @@ pub struct Panel {
     pub tf: Option<TfCue>,
     /// The navigation FLIR's picture shifted by snap-look or look-into-turn: the flight path marker dashed.
     pub flir_shift: bool,
+    /// The F-15I's INS alignment titling (`ins::InsNav::title`: GC NO TAXI, SH 12.3, NAV DEGD …), HUD window 16.
+    pub ins_title: String,
 }
 
 /// The TFR's HUD cues (research/pods.md §3.3, secondary; places ours): the TF box this far above the flight path marker

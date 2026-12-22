@@ -40,6 +40,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   SEAT ADJUST held moves the seat and the eye over 5 inches (its speed inferred). VMAX moves only: the F100-PW-229
   does not respond to it. Open, with the rows that own them: NCTR and EWWS (A3), the IFF antenna (B7), the canopy's
   internal jettison and the boarding steps (no canopy jettison or ladder in the sim; C23 waits on the user).
+- **The F-15I Ra'am's INS and navigation, IFF and JTIDS modes (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there
+  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.3, §4.5, §6):** the INS drifts 0.8 NM an hour once it
+  navigates (the definition's `ins.drift_nm_h`; the Sufa none), and the steering uses the PP keeping source's position
+  (MN, GPS-aided and exact, by default; INS, TCN, A/D); the alignment's titling (GC / SH, NO TAXI, PP REQ, HOLD, the
+  quality, OK, NAV DEGD) in HUD window 16, on the HSI and the UFC, with HOLD while moving and a GC restart on a new PP;
+  the update submenus freeze and accept real differences; the TACAN program's twelve stations; point data's UTM and
+  UTM program, M1 to M5 and B; DATA 2's point steps; the NAV FLIR boresight; the IFF's mode 4 / 5, phasing and EMERG
+  7700 with the remote panel's switches as logic; the JTIDS knob's POLL, NORM, SIL and HOLD.
 - **The targeting pods' picture in black and white (2026-12-21, the user, 21 Dec: "pods: ok";
   [research/pods.md](research/pods.md) §3.5, [weapons.md](weapons.md) §7.2):** the F-16s' TGP and the F-35I's TFLIR
   show the pod's video monochrome, through the F-15I TGT IR's pass (`pod_video.gdshader`). The F-16s' Litening steps
@@ -81,8 +89,17 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   high-AOA, gear-down AOA and departure tones, LAW's "Low altitude" (§6.1); RDR ALT's OVERRIDE; the night-vision
   goggles; the ADI's turn rate scale, inclinometer and flight path symbol with its drift; the HSI's two bearing
   pointers, TACAN station and NAV position symbols (§4.4); the OWS by the stores (the airplane and interface charts).
-  Live with the display frame (the user, 21 Dec: "A198: approved"). The UFC rows of systems the sim does not have (KY-58, BOTH
-  TX, PP keeping, A/G DLVRY, the UHF anti-jam, the guard receiver) are blank, each with its reason (§4.5).
+  Live with the display frame (the user, 21 Dec: "A198: approved"). The UFC rows of systems the sim does not have (PP
+  keeping, A/G DLVRY) are blank, each with its reason (§4.5).
+- **The F-15I Ra'am's radios (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS"):** UHF 1 and
+  UHF 2 with their channels per agency, the guard receiver, the microphone switch and BOTH TX, the KY-58 (MENU 2's
+  submenu) and Have Quick (AJ, TOD, WOD) in `crates/iaf-avionics/src/comms.rs`
+  ([../../docs/f15i.md](../../docs/f15i.md) §4.5): the Ra'am hears a radio line only on a radio tuned to its speaker, a
+  secure line on a radio in the clear as the cipher's noise; the radio menu's call to an agency not on the
+  transmitting radio gets no answer and the page says why. The UFC's VOL and BRT knobs, the intercom panel's levels
+  and VW silence (logic entries for its 3D nodes), keys for the UFC's in-flight buttons. Every other jet hears every
+  call as before. Owed: the cipher, garbled and TOD clips (`iaf-sim voices --only cipher,garbled,tod`); the enemy's
+  comms jamming (`comms_jam`) is built and set by no mission.
 - **The F-15I Ra'am's radar, TSD, data link and AIFF (2026-12-20, the user, 20 Dec: "think how we can add F15I into
   the current campagin"; [research/f15i.md](research/f15i.md) §10 phases 4c, 4d):** the APG-70I's row (`radar.rs`
   `F15I`, 56 NM) on the shared real FCR's controls; the A/A radar format after TO 1F-15E-1 fig. 1-28, the A/G radar
@@ -2197,8 +2214,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   so the front end does not offer it and no mission flies it; type 110 flies the F-15I's flight-model row. Tel Nof's
   apron is placed by eye ([airbases.md](airbases.md) §5).
 - **The Ra'am in the Hangar:** the FlightGear F-15 made by setup, with 69 Squadron's
-  paint (docs/f15i.md §7.1), flyable from the Hangar and its Scramble start at Hatzerim, in phases 1 and 2 of the course, and in
-  the Epic Fury campaign with 69 Squadron's strike and hunt loads. Open: the paint's points listed there.
+  paint (docs/f15i.md §7.1), flyable from the Hangar and its Scramble start at Hatzerim, in the course and in
+  Epic Fury (strike, hunt, and the defensive days' CAP turns, [campaign-plan.md](campaign-plan.md) §14). Open: the paint's points listed there.
 - **The core sounds' open points** ([sound.md](sound.md) §1.3–§1.8): the cockpit's idle-to-military step, the
   wind's real spectrum, the gun's spin-up, a real canopy's run time, the gear and flaps clips against a real F-16, the
   F-35I's own IPP.

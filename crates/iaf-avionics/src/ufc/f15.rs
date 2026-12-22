@@ -6,13 +6,17 @@
 //! The pages are the TO's DATA 1, DATA 2, MENU 1 and MENU 2 and the submenus of the systems the sim has: TACAN, IFF,
 //! UHF 1, UHF 2, POINT DATA (latitude / longitude), the autopilot, AAI, NAV FLIR and the updates. They run on the
 //! F-16's state (`Ufc`): the TACAN, ILS, radios, transponder, LAW height (`alow_ft`) and the route through `Nav` and
-//! `Effect`; the autopilot and the navigation pod through `Air` and `Effect`. The rows of systems the sim does not have
-//! (KY-58, BOTH TX, PP keeping, A/G DLVRY, the radios' anti-jam) stay blank (docs/f15i.md §4.5). Each option is
+//! `Effect`; the autopilot and the navigation pod through `Air` and `Effect`; the radios' guard, KY-58, Have Quick,
+//! transmitting radio and volumes through `comms::Comms`. The A/G DLVRY row stays blank (docs/f15i.md §4.5); the
+//! navigation and IFF submenus (PP keeping, HUD titling, the updates, TACAN and its program, IFF, NAV FLIR boresight,
+//! point data and UTM) are `f15_nav.rs`'s, over the INS model (`crate::ins`). Each option is
 //! entered by typing into the scratchpad and pressing the button beside it; a button pressed with an empty scratchpad
 //! opens its submenu or steps its option (TO p. 1-65).
 
-use super::{Effect, MARK_FIRST, MARKS, NM, Nav, Radio, Stpt, UHF_PRESETS, Ufc, deg_min, parse_deg_min, parse_hms};
-use crate::frame::{utm36n, utm36n_geo};
+use super::f15_nav::{F15Nav, parse_pt, pt_name};
+use super::{Effect, MARK_FIRST, MARKS, NM, Nav, Radio, Stpt, UHF_PRESETS, Ufc};
+use crate::comms::Comms;
+use crate::ins::Align;
 
 /// The width of a row.
 pub const W15: usize = 20;
@@ -47,6 +51,18 @@ pub enum F15Page {
     Updt,
     /// An update submenu: 0 OFLY, 1 HUD, 2 ALT, 3 TCN (fig. 1-20: UPDT SEL's PB10 to PB7).
     Update(u8),
+    /// The PP keeping (present position source) submenu (MENU 2 PB4) and its HUD titling (PB8).
+    PpSrc,
+    HudTitl,
+    /// The TACAN program submenu (TACAN PB9).
+    TcnProg,
+    /// The NAV FLIR boresight submenu (NAV FLIR PB9).
+    FlirBst,
+    /// Point data's UTM submenu and its program (fig. 1-36 sheet 3) of point number n.
+    Utm(u8),
+    UtmProg(u8),
+    /// The KY-58 submenu (MENU 2 PB10, fig. 1-42).
+    Ky58,
 }
 
 /// The update submenus' names (fig. 1-20).
@@ -69,6 +85,13 @@ impl F15Page {
             F15Page::NavFlir => "NAV FLIR",
             F15Page::Updt => "UPDATE",
             F15Page::Update(_) => "UPDATE DATA",
+            F15Page::PpSrc => "PP SOURCE",
+            F15Page::HudTitl => "HUD TITLING",
+            F15Page::TcnProg => "TACAN PROGRAM",
+            F15Page::FlirBst => "NAV FLIR BORESIGHT",
+            F15Page::Utm(_) => "UTM",
+            F15Page::UtmProg(_) => "UTM PROGRAM",
+            F15Page::Ky58 => "KY-58",
         }
     }
 }
@@ -94,6 +117,9 @@ pub enum F15Key {
     Knob(bool, i8),
     /// ENTR, the keyboard's: the next digit within [`CHORD_S`] presses that option button (0 = PB10).
     Chord,
+    /// A volume knob (0 R1, UHF 1; 1 R2, UHF 2; 2 R3, the JTIDS voice; 3 R4, a spare) or the brightness knob (4),
+    /// a click either way (TO p. 1-117).
+    Vol(u8, i8),
 }
 
 impl F15Key {
@@ -101,7 +127,8 @@ impl F15Key {
     /// ENTR (the option-button chord), 11 RCL (CLR), 12 LIST (MENU), 13 COM1 (PB5, UHF 1), 14 COM2 (PB6, UHF 2), 16
     /// DCS up (MARK), 18 RTN (DATA), 20 / 21 INC / DEC (the left channel knob); the 3D cockpit's own: 31–40 PB1–PB10,
     /// 41 the decimal point, 42 SHF, 43 A/P, 44 I/P, 45 EMIS LMT, 46 / 47 GREC C/M left / right, 48 / 49 the right
-    /// channel knob up / down, 50 MARK.
+    /// channel knob up / down, 50 MARK, 51–60 the volume knobs R1, R2, R3, R4 and BRT up / down in pairs (51 R1 up, 52
+    /// R1 down … 59 BRT up, 60 BRT down).
     pub fn from_id(i: i64) -> Option<F15Key> {
         Some(match i {
             0..=9 => F15Key::Digit(i as u8),
@@ -124,6 +151,7 @@ impl F15Key {
             47 => F15Key::Grec(true),
             48 => F15Key::Knob(true, 1),
             49 => F15Key::Knob(true, -1),
+            51..=60 => F15Key::Vol(((i - 51) / 2) as u8, if (i - 51) % 2 == 0 { 1 } else { -1 }),
             _ => return None,
         })
     }
@@ -175,6 +203,13 @@ pub struct F15 {
     /// JTIDS voice code and mission code, kept (TO p. 1-65: "provisions only").
     pub jvc: String,
     pub jmc: String,
+    /// The navigation and identification submenus' state and the INS model (`f15_nav.rs`).
+    pub nav: F15Nav,
+    /// The preset channels' frequencies (kHz), programmed on the UHF submenus' PB10 (TO p. 1-118); the nets keep
+    /// [`UHF_PRESETS`]'.
+    pub presets: [u32; 20],
+    /// The radios' guard, KY-58, Have Quick, transmitting radio and volumes.
+    pub comms: Comms,
 }
 
 impl Default for F15 {
@@ -196,13 +231,18 @@ impl Default for F15 {
             chord_at: None,
             iff_shown: None,
             manual: [None; 2],
-            uhf2: Radio { preset: 2, manual: None },
+            // UHF 2 on the flight's own frequency (preset 8); UHF 1 is tuned to the home base's tower at the start
+            // (`tune_home_uhf`). docs/f15i.md §4.5.
+            uhf2: Radio { preset: crate::comms::FLIGHT_PRESET, manual: None },
             adf: false,
             ap_nav: false,
             aai: 3,
             aai_codes: [0; 3],
             jvc: String::new(),
             jmc: String::new(),
+            nav: F15Nav::default(),
+            presets: UHF_PRESETS,
+            comms: Comms::default(),
         }
     }
 }
@@ -225,10 +265,12 @@ pub struct Air {
     /// polarity.
     pub flir: Option<u8>,
     pub black_hot: bool,
+    /// The INS's alignment as the flight model runs it, the jet off the ground (`ins::Align`).
+    pub align: Align,
 }
 
 /// One row: `l` from the left, `r` to the right edge.
-fn row(l: &str, r: &str) -> String {
+pub(super) fn row(l: &str, r: &str) -> String {
     let l: String = l.chars().take(W15).collect();
     let room = W15 - l.chars().count();
     let r: String = r.chars().rev().take(room).collect::<Vec<_>>().into_iter().rev().collect();
@@ -236,7 +278,7 @@ fn row(l: &str, r: &str) -> String {
 }
 
 /// hhmmss of seconds of the day (the TO's "ETA 102954").
-fn hhmmss(s: f64) -> String {
+pub(super) fn hhmmss(s: f64) -> String {
     let t = s.rem_euclid(86_400.0).floor() as i64;
     format!("{:02}{:02}{:02}", t / 3600, t / 60 % 60, t % 60)
 }
@@ -288,15 +330,19 @@ impl Ufc {
         along
     }
 
-    /// The point DATA 2 shows second: the next after the line-of-sight point with a time over it, else the next one.
-    fn data2_next(nav: &Nav) -> usize {
+    /// The point DATA 2 shows second, the look-ahead point: the one stepped or entered on PB3 (TO p. 1-112), else the
+    /// next after the line-of-sight point with a time over it, else the next one.
+    fn data2_next(&self, nav: &Nav) -> usize {
         let i = nav.stpt;
+        if let Some(k) = self.f15.nav.look.filter(|k| *k > i && *k < nav.route.len()) {
+            return k;
+        }
         (i + 1..nav.route.len()).find(|&k| nav.route[k].tos_s.is_some()).unwrap_or(i + 1)
     }
 
     /// The command ground speed (kt) to make DATA 2's next point at its time over it; None without one or past it.
-    fn cg_kt(nav: &Nav, along: &[(f64, f64)]) -> Option<i64> {
-        let k = Self::data2_next(nav);
+    fn cg_kt(&self, nav: &Nav, along: &[(f64, f64)]) -> Option<i64> {
+        let k = self.data2_next(nav);
         let tot = nav.route.get(k)?.tos_s.filter(|t| *t > nav.tod_s)?;
         let &(_, dk) = along.get(k - nav.stpt)?;
         Some((dk / NM / (tot - nav.tod_s) * 3600.0).round() as i64)
@@ -304,241 +350,249 @@ impl Ufc {
 
     /// The HUD's CG under the AoA (TO p. 1-63): the command ground speed while DATA 2's CG is selected.
     pub fn f15_cg(&self, nav: &Nav) -> Option<i64> {
-        if self.f15.cg { Self::cg_kt(nav, &Self::along(nav)) } else { None }
+        if self.f15.cg { self.cg_kt(nav, &Self::along(nav)) } else { None }
     }
 
     /// The UFC's six rows of [`W15`] characters.
     pub fn f15_lines(&self, nav: &Nav, air: &Air) -> [String; ROWS] {
         let f = &self.f15;
         let mut r: [String; ROWS] = std::array::from_fn(|_| String::new());
-        let str_row = || format!("STR {}", nav.selected().map_or("--".to_string(), |p| format!("{}A", p.number)));
-        match f.page {
-            F15Page::Data1 => {
-                let l1 = match (nav.selected(), f.pb1) {
-                    (None, _) => String::new(),
-                    (Some(p), k) => {
-                        let (b, d) = nav.to(p.e, p.n);
-                        match (k, nav.time_for(d)) {
-                            (0, _) => format!("{:03}/{:.1}", b.round() as i64 % 360, d / NM),
-                            (1, Some(t)) => format!("ETE {}", hhmmss(t)),
-                            (2, Some(t)) => format!("ETA {}", hhmmss(nav.tod_s + t)),
-                            _ => "ETE ------".into(),
+        // The navigation submenus read the truth (the TACAN measures it); the data pages the jet where its PP keeping
+        // puts it.
+        let truth = nav;
+        let shown = self.shown(nav, air);
+        let nav = &shown;
+        let str_row = || format!("STR {}", nav.selected().map_or("--".to_string(), |p| pt_name(p.number)));
+        if !self.nav_lines(truth, air, &mut r) {
+            match f.page {
+                F15Page::Data1 => {
+                    let l1 = match (nav.selected(), f.pb1) {
+                        (None, _) => String::new(),
+                        (Some(p), k) => {
+                            let (b, d) = nav.to(p.e, p.n);
+                            match (k, nav.time_for(d)) {
+                                (0, _) => format!("{:03}/{:.1}", b.round() as i64 % 360, d / NM),
+                                (1, Some(t)) => format!("ETE {}", hhmmss(t)),
+                                (2, Some(t)) => format!("ETA {}", hhmmss(nav.tod_s + t)),
+                                _ => "ETE ------".into(),
+                            }
+                        }
+                    };
+                    let star = |on: bool, s: String| if on { format!("*{s}") } else { s };
+                    let ralt = air.agl_ft.map_or("R".into(), |h| format!("R {}", (h / 10.0).round() as i64 * 10));
+                    r[0] = row(&l1, &str_row());
+                    r[1] = row(&format!("C {}", air.kcas.round() as i64), &format!("B {}", nav.alt_ft.round() as i64));
+                    r[2] = row(&star(f.speed == 1, format!("T {}", air.ktas.round() as i64)), &star(f.ralt, ralt));
+                    let r4 = if f.wind {
+                        format!("W {:03}/{}", nav.wind_from_deg.round() as i64 % 360, nav.wind_kt.round() as i64)
+                    } else {
+                        format!("TIME {}", super::hms(nav.tod_s))
+                    };
+                    r[3] = row(&star(f.speed == 2, format!("G {}", nav.ground_kt.round() as i64)), &r4);
+                }
+                F15Page::Data2 => {
+                    // The line-of-sight point (the steerpoint) and the next one with a time over it, else the next one;
+                    // their times and distances along the route from the jet.
+                    let i = nav.stpt;
+                    let along = Self::along(nav);
+                    let fuel = |t: f64| match t.is_finite() {
+                        true => format!(
+                            "{} LBS",
+                            ((nav.fuel_lbs - nav.fuel_pph * t / 3600.0).max(0.0) / 10.0).round() as i64 * 10
+                        ),
+                        false => "---- LBS".into(),
+                    };
+                    let clock = |t: f64| if t.is_finite() { hhmmss(t) } else { "------".into() };
+                    if let (Some(p), Some(&(t1, _))) = (nav.route.get(i), along.first()) {
+                        let (b, dist) = nav.to(p.e, p.n);
+                        let rhs =
+                            if f.brg { format!("{:03}/{:.1}", b.round() as i64 % 360, dist / NM) } else { fuel(t1) };
+                        r[0] = row(&format!("SP {}", pt_name(p.number)), &rhs);
+                        let when =
+                            if f.ete { format!("ETE {}", clock(t1)) } else { format!("ETA {}", clock(nav.tod_s + t1)) };
+                        r[1] = row(&format!("G {}", nav.ground_kt.round() as i64), &when);
+                        let k = self.data2_next(nav);
+                        if let (Some(q), Some(&(tk, _))) = (nav.route.get(k), along.get(k - i)) {
+                            r[2] = row(&format!("SP {}", pt_name(q.number)), &fuel(tk));
+                            // The command ground speed that makes the time over it; `*` selected for the HUD.
+                            let cg = |v: &str| format!("{}CG{v}", if f.cg { "*" } else { "" });
+                            r[3] = match (q.tos_s, self.cg_kt(nav, &along)) {
+                                (Some(tot), Some(v)) => row(&cg(&v.to_string()), &format!("TOT {}", hhmmss(tot))),
+                                (Some(tot), None) => row(&cg("---"), &format!("TOT {}", hhmmss(tot))),
+                                (None, _) => row(&cg(" OFF"), &format!("TOA {}", clock(nav.tod_s + tk))),
+                            };
                         }
                     }
-                };
-                let star = |on: bool, s: String| if on { format!("*{s}") } else { s };
-                let ralt = air.agl_ft.map_or("R".into(), |h| format!("R {}", (h / 10.0).round() as i64 * 10));
-                r[0] = row(&l1, &str_row());
-                r[1] = row(&format!("C {}", air.kcas.round() as i64), &format!("B {}", nav.alt_ft.round() as i64));
-                r[2] = row(&star(f.speed == 1, format!("T {}", air.ktas.round() as i64)), &star(f.ralt, ralt));
-                let r4 = if f.wind {
-                    format!("W {:03}/{}", nav.wind_from_deg.round() as i64 % 360, nav.wind_kt.round() as i64)
-                } else {
-                    format!("TIME {}", super::hms(nav.tod_s))
-                };
-                r[3] = row(&star(f.speed == 2, format!("G {}", nav.ground_kt.round() as i64)), &r4);
-            }
-            F15Page::Data2 => {
-                // The line-of-sight point (the steerpoint) and the next one with a time over it, else the next one;
-                // their times and distances along the route from the jet.
-                let i = nav.stpt;
-                let along = Self::along(nav);
-                let fuel = |t: f64| match t.is_finite() {
-                    true => format!(
-                        "{} LBS",
-                        ((nav.fuel_lbs - nav.fuel_pph * t / 3600.0).max(0.0) / 10.0).round() as i64 * 10
-                    ),
-                    false => "---- LBS".into(),
-                };
-                let clock = |t: f64| if t.is_finite() { hhmmss(t) } else { "------".into() };
-                if let (Some(p), Some(&(t1, _))) = (nav.route.get(i), along.first()) {
-                    let (b, dist) = nav.to(p.e, p.n);
-                    let rhs = if f.brg { format!("{:03}/{:.1}", b.round() as i64 % 360, dist / NM) } else { fuel(t1) };
-                    r[0] = row(&format!("SP {}A", p.number), &rhs);
-                    let when =
-                        if f.ete { format!("ETE {}", clock(t1)) } else { format!("ETA {}", clock(nav.tod_s + t1)) };
-                    r[1] = row(&format!("G {}", nav.ground_kt.round() as i64), &when);
-                    let k = Self::data2_next(nav);
-                    if let (Some(q), Some(&(tk, _))) = (nav.route.get(k), along.get(k - i)) {
-                        r[2] = row(&format!("SP {}A", q.number), &fuel(tk));
-                        // The command ground speed that makes the time over it; `*` selected for the HUD.
-                        let cg = |v: &str| format!("{}CG{v}", if f.cg { "*" } else { "" });
-                        r[3] = match (q.tos_s, Self::cg_kt(nav, &along)) {
-                            (Some(tot), Some(v)) => row(&cg(&v.to_string()), &format!("TOT {}", hhmmss(tot))),
-                            (Some(tot), None) => row(&cg("---"), &format!("TOT {}", hhmmss(tot))),
-                            (None, _) => row(&cg(" OFF"), &format!("TOA {}", clock(nav.tod_s + tk))),
+                }
+                F15Page::Menu1 => {
+                    let colon = |on: bool| if on { ":" } else { " " };
+                    let modes: Vec<&str> =
+                        ["1", "2", "3", "C"].into_iter().zip(self.xpdr.on).filter(|m| m.1).map(|m| m.0).collect();
+                    let iff = match f.iff_shown {
+                        Some((m, until)) if nav.tod_s < until => {
+                            let c = self.xpdr.codes[usize::from(m - 1)];
+                            format!("{}IFF {m}-{:0w$}", colon(true), c, w = if m == 1 { 2 } else { 4 })
+                        }
+                        _ => format!("{}IFF {}", colon(!modes.is_empty()), modes.join("/")),
+                    };
+                    r[0] = row(
+                        &format!("{}LAW {}", if f.law { "*" } else { " " }, self.alow_ft.round() as i64),
+                        &str_row(),
+                    );
+                    r[1] = row(
+                        &format!("{}TCN {}{}", colon(self.tcn_on), self.tcn_chan, if self.tcn_y { 'Y' } else { 'X' }),
+                        &ap_status(air.ap),
+                    );
+                    // The AAI's mode and code, its colon after it, a space from the IFF's: with too little room the colon
+                    // gives way, then the code's last digits (fig. 1-19 shows "AAI3-432 :" for 3-4321).
+                    let aai = nav.ews.as_ref().filter(|e| e.aiff).map(|_| {
+                        let m = f.aai;
+                        let a =
+                            format!("AAI{m}-{:0w$}", f.aai_codes[usize::from(m - 1)], w = if m == 1 { 2 } else { 4 });
+                        let room = W15 - iff.chars().count() - 1;
+                        if a.len() < room { a + ":" } else { a[..a.len().min(room)].to_string() }
+                    });
+                    r[2] = row(&iff, &aai.unwrap_or_default());
+                    // TF (TO p. 1-64): blank OFF, N/R not ready, STBY, or the mode; N-F the NAV FLIR's (ours: N/R while
+                    // it warms up). Each with a colon while the pod has power.
+                    let pod_on = air.flir.is_some_and(|v| v > 0);
+                    let tf = air.tf_rdr.map(|sw| {
+                        let st = match sw {
+                            0 => "",
+                            1 => "STBY",
+                            _ if air.tf_operating => air.tf_mode.as_str(),
+                            _ => "N/R",
                         };
+                        format!("{}TF {st}", colon(pod_on))
+                    });
+                    let nf = air.flir.map(|v| {
+                        format!(
+                            "N-F {}{}",
+                            ["", "N/R", "STBY", "NORM"][usize::from(v.min(3))],
+                            if pod_on { ":" } else { "" }
+                        )
+                    });
+                    r[3] = row(&tf.unwrap_or_default(), &nf.unwrap_or_default());
+                }
+                F15Page::Menu2 => {
+                    // JVC and JMC (provisions only, TO p. 1-65): kept, the colon with the data link on (the JTIDS knob
+                    // not at OFF). PP keeping (PB4) shows its source (fig. 1-39's PP-INS); KY-58 (PB10) and BOTH TX
+                    // (PB7, `*` on) as fig. 1-39's. A/G DLVRY is blank (docs/f15i.md §4.5).
+                    let jtids = nav.ews.as_ref().is_some_and(|e| e.dl);
+                    let mhz = self.ils_khz;
+                    r[0] = row(&format!("{}JVC {}", if jtids { ":" } else { " " }, f.jvc), "KY-58");
+                    r[1] = row("", "UPDT SEL");
+                    r[2] = row(
+                        &format!("{}ILS {}.{:02}", if f.ils_on { ":" } else { " " }, mhz / 1000, mhz % 1000 / 10),
+                        &format!("JMC {}", f.jmc),
+                    );
+                    r[3] = row(
+                        &format!(" PP-{}", f.nav.ins.source.name()),
+                        if f.comms.both_tx { "BOTH TX*" } else { "BOTH TX " },
+                    );
+                }
+                F15Page::Ky58 => {
+                    // Fig. 1-42: OPR and RV (the colon on the one operating), CIPHER or PLAIN, BB or DP, DELAY (`*` on),
+                    // the fill variable, and the radio it serves (`*`).
+                    let k = &f.comms.ky;
+                    let colon = |on: bool| if on { ":" } else { " " };
+                    let star = |on: bool| if on { "*" } else { " " };
+                    r[0] = row(&format!("{}OPR  -KY58-", colon(k.mode == 1)), &format!("{}RV", colon(k.mode == 2)));
+                    r[1] = row(
+                        if k.cipher { " CIPHER" } else { " PLAIN" },
+                        &format!("{}DELAY", star(k.delay && k.mode > 0)),
+                    );
+                    r[2] = row(if k.baseband { " BB" } else { " DP" }, &format!("FILL-{}", k.fill));
+                    r[3] = row(&format!("{}U1", star(k.radio == 0)), &format!("{}U2", star(k.radio == 1)));
+                }
+                F15Page::Ap => {
+                    // TO p. 1-30: the status centred on the top line, the HSI's steer mode on line 2 (the sim's autopilot
+                    // couples NAV only), ALT HOLD and its source: the sim's level mode holds a level path on the
+                    // barometric altitude (inferred).
+                    let st = ap_status(air.ap);
+                    r[0] = format!("{st:^W15$}");
+                    r[1] = row(if f.ap_nav { "*NAV" } else { " NAV" }, "");
+                    r[2] = row(if air.ap == 1 { "*ALT HOLD" } else { " ALT HOLD" }, "BARO");
+                }
+                F15Page::Aai => {
+                    let on = nav.ews.as_ref().is_some_and(|e| e.aiff);
+                    r[0] = row(&format!("{}AAI", if on { ":" } else { " " }), "");
+                    for (k, w) in [2, 4, 4].into_iter().enumerate() {
+                        let m = k as u8 + 1;
+                        r[k + 1] =
+                            row(&format!("{}M{m} {:0w$}", if f.aai == m { "*" } else { " " }, f.aai_codes[k]), "");
                     }
                 }
-            }
-            F15Page::Menu1 => {
-                let colon = |on: bool| if on { ":" } else { " " };
-                let modes: Vec<&str> =
-                    ["1", "2", "3", "C"].into_iter().zip(self.xpdr.on).filter(|m| m.1).map(|m| m.0).collect();
-                let iff = match f.iff_shown {
-                    Some((m, until)) if nav.tod_s < until => {
-                        let c = self.xpdr.codes[usize::from(m - 1)];
-                        format!("{}IFF {m}-{:0w$}", colon(true), c, w = if m == 1 { 2 } else { 4 })
+                F15Page::NavFlir => {
+                    // Ours (the layout is TO 1F-15E-34's): power, STBY / OPER and the polarity.
+                    let v = air.flir.unwrap_or(0);
+                    r[0] = row(&format!("{}NAV FLIR", if v > 0 { ":" } else { " " }), "");
+                    r[1] = row(if v == 3 { "*OPER  STBY" } else { " OPER *STBY" }, "BORESIGHT");
+                    r[2] = row(if air.black_hot { " WHOT *BHOT" } else { "*WHOT  BHOT" }, "");
+                }
+                F15Page::Updt => {
+                    for (k, u) in UPDATES.into_iter().enumerate() {
+                        r[k] = row("", u);
                     }
-                    _ => format!("{}IFF {}", colon(!modes.is_empty()), modes.join("/")),
-                };
-                r[0] =
-                    row(&format!("{}LAW {}", if f.law { "*" } else { " " }, self.alow_ft.round() as i64), &str_row());
-                r[1] = row(
-                    &format!("{}TCN {}{}", colon(self.tcn_on), self.tcn_chan, if self.tcn_y { 'Y' } else { 'X' }),
-                    &ap_status(air.ap),
-                );
-                // The AAI's mode and code, its colon after it, a space from the IFF's: with too little room the colon
-                // gives way, then the code's last digits (fig. 1-19 shows "AAI3-432 :" for 3-4321).
-                let aai = nav.ews.as_ref().filter(|e| e.aiff).map(|_| {
-                    let m = f.aai;
-                    let a = format!("AAI{m}-{:0w$}", f.aai_codes[usize::from(m - 1)], w = if m == 1 { 2 } else { 4 });
-                    let room = W15 - iff.chars().count() - 1;
-                    if a.len() < room { a + ":" } else { a[..a.len().min(room)].to_string() }
-                });
-                r[2] = row(&iff, &aai.unwrap_or_default());
-                // TF (TO p. 1-64): blank OFF, N/R not ready, STBY, or the mode; N-F the NAV FLIR's (ours: N/R while
-                // it warms up). Each with a colon while the pod has power.
-                let pod_on = air.flir.is_some_and(|v| v > 0);
-                let tf = air.tf_rdr.map(|sw| {
-                    let st = match sw {
-                        0 => "",
-                        1 => "STBY",
-                        _ if air.tf_operating => air.tf_mode.as_str(),
-                        _ => "N/R",
-                    };
-                    format!("{}TF {st}", colon(pod_on))
-                });
-                let nf = air.flir.map(|v| {
-                    format!(
-                        "N-F {}{}",
-                        ["", "N/R", "STBY", "NORM"][usize::from(v.min(3))],
-                        if pod_on { ":" } else { "" }
-                    )
-                });
-                r[3] = row(&tf.unwrap_or_default(), &nf.unwrap_or_default());
-            }
-            F15Page::Menu2 => {
-                // JVC and JMC (provisions only, TO p. 1-65): kept, the colon with the data link on (the JTIDS knob
-                // not at OFF). A/G DLVRY, PP keeping, KY-58 and BOTH TX are blank (docs/f15i.md §4.5).
-                let jtids = nav.ews.as_ref().is_some_and(|e| e.dl);
-                let mhz = self.ils_khz;
-                r[0] = row(&format!("{}JVC {}", if jtids { ":" } else { " " }, f.jvc), "");
-                r[1] = row("", "UPDT SEL");
-                r[2] = row(
-                    &format!("{}ILS {}.{:02}", if f.ils_on { ":" } else { " " }, mhz / 1000, mhz % 1000 / 10),
-                    &format!("JMC {}", f.jmc),
-                );
-            }
-            F15Page::Ap => {
-                // TO p. 1-30: the status centred on the top line, the HSI's steer mode on line 2 (the sim's autopilot
-                // couples NAV only), ALT HOLD and its source: the sim's level mode holds a level path on the
-                // barometric altitude (inferred).
-                let st = ap_status(air.ap);
-                r[0] = format!("{st:^W15$}");
-                r[1] = row(if f.ap_nav { "*NAV" } else { " NAV" }, "");
-                r[2] = row(if air.ap == 1 { "*ALT HOLD" } else { " ALT HOLD" }, "BARO");
-            }
-            F15Page::Aai => {
-                let on = nav.ews.as_ref().is_some_and(|e| e.aiff);
-                r[0] = row(&format!("{}AAI", if on { ":" } else { " " }), "");
-                for (k, w) in [2, 4, 4].into_iter().enumerate() {
-                    let m = k as u8 + 1;
-                    r[k + 1] = row(&format!("{}M{m} {:0w$}", if f.aai == m { "*" } else { " " }, f.aai_codes[k]), "");
                 }
-            }
-            F15Page::NavFlir => {
-                // Ours (the layout is TO 1F-15E-34's): power, STBY / OPER and the polarity.
-                let v = air.flir.unwrap_or(0);
-                r[0] = row(&format!("{}NAV FLIR", if v > 0 { ":" } else { " " }), "");
-                r[1] = row(if v == 3 { "*OPER  STBY" } else { " OPER *STBY" }, "");
-                r[2] = row(if air.black_hot { " WHOT *BHOT" } else { "*WHOT  BHOT" }, "");
-            }
-            F15Page::Updt => {
-                for (k, u) in UPDATES.into_iter().enumerate() {
-                    r[k] = row("", u);
-                }
-            }
-            F15Page::Update(k) => {
-                // TO p. 2-25: the point (OFLY, HUD, ALT) or the TACAN channel (TCN) on line 2, the source on PB10 (INS:
-                // the sim has no mission navigator), the difference found: N/S and E/W in feet under 3000 ft, and the
-                // altitude's (OFLY, ALT). ENTER on PB7 accepts them (p. 2-25 "To accept the update, ENTER button";
-                // its place fig. 1-39's). The sim's INS keeps its position exactly: every update finds no difference,
-                // so accepting it changes nothing (as the F-16's FIX).
-                let no = nav.selected().map_or("--".into(), |p| format!("{}A", p.number));
-                r[0] = row(&format!("{} UPDT", UPDATES[usize::from(k.min(3))]), "INS");
-                r[1] = match k {
-                    3 => row(&format!("TCN {}{}", self.tcn_chan, if self.tcn_y { 'Y' } else { 'X' }), ""),
-                    _ => row(&format!("PT {no}"), ""),
-                };
-                if k != 2 {
-                    r[2] = row("N 0 FT", "E 0 FT");
-                }
-                r[3] = row(if k == 0 || k == 2 { "ALT 0 FT" } else { "" }, "ENTER");
-            }
-            F15Page::Tacan => {
-                let star = |m: u8, s: &str| format!("{}{s}", if self.tcn_mode == m { "*" } else { " " });
-                r[0] = row(
-                    &format!(
-                        "{}TCN {}{}",
-                        if self.tcn_on { ":" } else { " " },
-                        self.tcn_chan,
-                        if self.tcn_y { 'Y' } else { 'X' }
-                    ),
-                    &star(1, "T/R"),
-                );
-                r[1] = row(if self.tcn_on { "*ON  OFF" } else { " ON *OFF" }, &star(2, "A/A"));
-                r[2] = row(if self.tcn_y { " X *Y" } else { "*X  Y" }, &star(0, "REC"));
-                if let Some((name, b, d)) = self.tacan(nav) {
-                    let rng = if d > 0.0 { format!("/{:.1}", d / NM) } else { String::new() };
-                    r[3] = row(name, &format!("{:03}{rng}", b.round() as i64 % 360));
-                }
-            }
-            F15Page::Iff => {
-                for (k, (m, w)) in [("1", 2), ("2", 4), ("3", 4)].into_iter().enumerate() {
-                    let on = if self.xpdr.on[k] { "*" } else { " " };
-                    r[k] = row(&format!("{on}M{m} {:0w$}", self.xpdr.codes[k]), "");
-                }
-                r[3] = row(
-                    &format!("{}MC", if self.xpdr.on[3] { "*" } else { " " }),
-                    if self.xpdr.ident(nav.tod_s) { "I/P" } else { "" },
-                );
-            }
-            F15Page::Uhf(two) => {
-                // Fig. 1-41: the radio on (colon), its preset channel and that channel's frequency; ADF on UHF 1's
-                // PB2 (UHF 2's has none), `*` on. WB / NB, AJ, -HQ- and TOD are blank: the sim has no anti-jam radio
-                // (docs/f15i.md §4.5).
-                let radio = if two { f.uhf2 } else { self.uhf };
-                let p = Radio { manual: None, ..radio };
-                r[0] = row(
-                    &format!(":U{} CHAN-{}", if two { 2 } else { 1 }, radio.preset),
-                    &freq(p.khz(&UHF_PRESETS))[1..],
-                );
-                if !two {
-                    r[1] = row(if f.adf { "*ADF" } else { " ADF" }, "");
-                }
-            }
-            F15Page::Point(no) => {
-                r[0] = row(&format!("PT {no}A"), "LAT/LONG");
-                if let Some(p) = nav.route.iter().find(|p| p.number == no) {
-                    let [lon, lat] = utm36n_geo(p.e, p.n);
-                    r[1] = row(&deg_min(lat, 'N', 'S', 2), "");
-                    r[2] = row(&deg_min(lon, 'E', 'W', 3), "");
-                    let el = if p.elev_ft.is_finite() {
-                        format!("ELEV {}", p.elev_ft.round() as i64)
+                F15Page::Uhf(two) => {
+                    // Fig. 1-41: the radio on (colon), its preset channel (G: the knob at guard) and that channel's
+                    // frequency; ADF on UHF 1's PB2 (UHF 2's has none), `*` on; WB / NB; AJ (`*` on), the Have Quick
+                    // row's -HQ- and TOD (`*` a valid time of day); WOD (ours, the layout's: the colon with a word of
+                    // day loaded, the day of a multiple word of day's date code after it).
+                    let k = usize::from(two);
+                    let u = f.comms.uhf[k];
+                    let radio = if two { f.uhf2 } else { self.uhf };
+                    let (ch, khz) = if u.guard_ch {
+                        ("G".to_string(), crate::comms::GUARD_KHZ)
                     } else {
-                        "ELEV".into()
+                        (radio.preset.to_string(), Radio { manual: None, ..radio }.khz(&f.presets))
                     };
-                    r[3] = row(&el, &p.tos_s.map_or(String::new(), |t| format!("TOT {}", hhmmss(t))));
+                    let colon = |on: bool| if on { ":" } else { " " };
+                    let star = |on: bool| if on { "*" } else { " " };
+                    r[0] = row(&format!("{}U{} CHAN-{ch}", colon(u.on), k + 1), &freq(khz)[1..]);
+                    r[1] = row(
+                        if two {
+                            ""
+                        } else if f.adf {
+                            "*ADF"
+                        } else {
+                            " ADF"
+                        },
+                        if u.wide { "WB" } else { "NB" },
+                    );
+                    r[2] = row(&format!("{:<8}-HQ-", format!("{}AJ", star(u.aj))), &format!("TOD{}", star(u.tod)));
+                    let wod = match u.wod {
+                        Some(d) if d > 0 => format!("WOD {d}"),
+                        _ => "WOD".to_string(),
+                    };
+                    r[3] = row(&format!("{}{wod}", colon(u.wod.is_some())), "");
                 }
+                // The navigation and IFF submenus: `nav_lines` above.
+                _ => {}
             }
         }
-        // The radios (row 5, every page), the channels and the scratchpad (row 6; inferred: fig. 1-18 shows a channel
-        // by each knob and the scratchpad between them).
-        let chan = |r: Radio| if r.manual.is_some() { "M".to_string() } else { r.preset.to_string() };
-        r[4] = row(&freq(self.uhf.khz(&UHF_PRESETS)), &freq(f.uhf2.khz(&UHF_PRESETS)));
-        let ch1 = chan(self.uhf);
-        let ch2 = chan(f.uhf2);
+        // The radios (figs. 1-40, 1-41): row 5 each one's manual frequency, G with its guard receiver, `*` when the
+        // manual frequency is selected; row 6 each one's preset channel (G: the knob at guard), `*` when the channel
+        // is selected, C ciphered, A anti-jam, and the scratchpad between them. A radio off has no asterisk.
+        let c = &f.comms;
+        let radios = [self.uhf, f.uhf2];
+        let r5 = |k: usize| {
+            let r = radios[k];
+            let m = r.manual.or(f.manual[k]).unwrap_or_else(|| r.khz(&f.presets));
+            let sel = c.uhf[k].on && r.manual.is_some() && !c.uhf[k].guard_ch;
+            format!("{}{}{}", freq(m), if c.uhf[k].grec { "G" } else { "" }, if sel { "*" } else { "" })
+        };
+        let r6 = |k: usize| {
+            let (r, u) = (radios[k], c.uhf[k]);
+            let ch = if u.guard_ch { "G".to_string() } else { r.preset.to_string() };
+            let sel = u.on && (r.manual.is_none() || u.guard_ch);
+            let flags = format!("{}{}", if c.ciphered(k) { "C" } else { "" }, if u.aj { "A" } else { "" });
+            format!("{}{flags}{ch}", if sel { "*" } else { "" })
+        };
+        r[4] = row(&r5(0), &r5(1));
+        let ch1 = r6(0);
+        let ch2 = r6(1);
         let room = W15 - ch1.len() - ch2.len() - 1;
         r[5] = format!(
             "{ch1}{:>room$} {ch2}",
@@ -584,6 +638,7 @@ impl Ufc {
         let shift = std::mem::take(&mut self.f15.shift);
         match key {
             F15Key::Chord => {
+                // Hook for the combat jettison program (package A's A20, not built): its ENTER would select it here.
                 self.f15.chord_at = Some(nav.tod_s);
                 Effect::None
             }
@@ -629,11 +684,12 @@ impl Ufc {
                 Effect::None
             }
             F15Key::Mark => {
-                // A markpoint at the jet's position (overfly), its point data shown.
+                // A markpoint at the jet's position (overfly) as its PP keeping gives it, its point data shown.
+                let at = self.shown(nav, air);
                 let number = MARK_FIRST + self.next_mark;
                 self.next_mark = (self.next_mark + 1) % MARKS;
                 self.f15.page = F15Page::Point(number);
-                Effect::Mark(Stpt { number, e: nav.e, n: nav.n, elev_ft: f64::NAN, tos_s: None })
+                Effect::Mark(Stpt { number, e: at.e, n: at.n, elev_ft: f64::NAN, tos_s: None })
             }
             F15Key::Ip => {
                 self.ident(nav.tod_s);
@@ -657,19 +713,42 @@ impl Ufc {
             }
             F15Key::Grec(right) => {
                 let k = usize::from(right);
+                // SHF then GREC: that radio's guard receiver on or off (TO p. 1-117).
+                if shift {
+                    let u = &mut self.f15.comms.uhf[k];
+                    u.grec = !u.grec;
+                    return Effect::None;
+                }
                 let r = if right { &mut self.f15.uhf2 } else { &mut self.uhf };
                 match r.manual.take() {
                     Some(m) => self.f15.manual[k] = Some(m),
                     None => r.manual = self.f15.manual[k],
                 }
+                if r.manual.is_some() {
+                    self.f15.comms.uhf[k].guard_ch = false;
+                }
                 Effect::None
             }
             F15Key::Knob(right, d) => {
+                // The presets 1–20, then G (guard: TO p. 1-117, "rotated until the letter G appears"), round.
+                let k = usize::from(right);
                 let r = if right { &mut self.f15.uhf2 } else { &mut self.uhf };
-                r.preset = ((i16::from(r.preset) - 1 + i16::from(d)).rem_euclid(20) + 1) as u8;
-                if let Some(m) = r.manual.take() {
-                    self.f15.manual[usize::from(right)] = Some(m);
+                let u = &mut self.f15.comms.uhf[k];
+                if u.guard_ch {
+                    u.guard_ch = false;
+                    r.preset = if d > 0 { 1 } else { 20 };
+                } else if (r.preset >= 20 && d > 0) || (r.preset <= 1 && d < 0) {
+                    u.guard_ch = true;
+                } else {
+                    r.preset = (i16::from(r.preset) + i16::from(d)).clamp(1, 20) as u8;
                 }
+                if let Some(m) = r.manual.take() {
+                    self.f15.manual[k] = Some(m);
+                }
+                Effect::None
+            }
+            F15Key::Vol(n, d) => {
+                self.f15.comms.turn(["uhf1", "uhf2", "r3", "r4", "brt"][usize::from(n.min(4))], f64::from(d));
                 Effect::None
             }
             F15Key::Pb(pb) => {
@@ -688,6 +767,15 @@ impl Ufc {
 
     /// Option button `pb` with the scratchpad `s` (empty: its submenu or its next setting). None: `s` refused.
     fn option(&mut self, pb: u8, s: &str, nav: &Nav, air: &Air) -> Option<Effect> {
+        // The navigation and IFF submenus (`f15_nav.rs`); an entry one of them cannot read falls through and is
+        // refused below.
+        if pb != 5
+            && pb != 6
+            && let Some(fx) = self.nav_option(pb, s, nav, air)
+        {
+            return fx;
+        }
+        let home = self.home;
         let f = &mut self.f15;
         let num = s.parse::<u32>().ok();
         let blank = s.is_empty();
@@ -705,8 +793,8 @@ impl Ufc {
             if s.is_empty() {
                 return None;
             }
-            let v: u32 = s.trim_end_matches(['A', '.']).parse().ok()?;
-            nav.route.iter().position(|p| u32::from(p.number) == v).map(Effect::Steer)
+            let v = parse_pt(s, home)?;
+            nav.route.iter().position(|p| p.number == v).map(Effect::Steer)
         };
         match (f.page, pb) {
             (F15Page::Data1, 1) if blank => f.pb1 = (f.pb1 + 1) % 3,
@@ -760,11 +848,72 @@ impl Ufc {
                 f.jmc = s.into();
             }
             (F15Page::Menu2, 9) if blank => f.page = F15Page::Updt,
-            (F15Page::Updt, 7..=10) if blank => f.page = F15Page::Update(10 - pb),
-            // Each update submenu's PB9 goes back to the update select submenu (fig. 1-20's matrix).
-            (F15Page::Update(_), 9) if blank => f.page = F15Page::Updt,
-            // ENTER accepts the update: its differences are all 0 with the sim's exact INS.
-            (F15Page::Update(_), 7) if blank => {}
+            (F15Page::Menu2, 10) if blank => f.page = F15Page::Ky58,
+            (F15Page::Menu2, 7) if blank => f.comms.both_tx = !f.comms.both_tx,
+            // The KY-58 (TO p. 1-120): OPR or RV operates it (the other deselected; pressed again, off: ours), CIPHER /
+            // PLAIN (CIPHER brings DP), BB / DP only in PLAIN, DELAY while it operates, a fill variable 1–6, the radio.
+            (F15Page::Ky58, 1 | 10) if blank => {
+                let m = if pb == 1 { 1 } else { 2 };
+                f.comms.ky.mode = if f.comms.ky.mode == m { 0 } else { m };
+            }
+            (F15Page::Ky58, 2) if blank => {
+                f.comms.ky.cipher = !f.comms.ky.cipher;
+                if f.comms.ky.cipher {
+                    f.comms.ky.baseband = false;
+                }
+            }
+            (F15Page::Ky58, 3) if blank => {
+                if f.comms.ky.cipher {
+                    return None;
+                }
+                f.comms.ky.baseband = !f.comms.ky.baseband;
+            }
+            (F15Page::Ky58, 9) if blank => {
+                if f.comms.ky.mode == 0 {
+                    return None;
+                }
+                f.comms.ky.delay = !f.comms.ky.delay;
+            }
+            (F15Page::Ky58, 8) if !blank => match num {
+                Some(v @ 1..=6) => f.comms.ky.fill = v as u8,
+                _ => return None,
+            },
+            (F15Page::Ky58, 4 | 7) if blank => f.comms.ky.radio = usize::from(pb == 7),
+            // The UHF submenus (fig. 1-41; TO pp. 1-117 to 1-121): PB1 the radio on / off; PB10 the preset channel's
+            // frequency programmed; PB9 WB / NB; PB3 AJ; PB8 TOD, taken from the net (received: its tones); PB4 the
+            // word of day (ours: a date code 301.000–331.000 loads that day's, blank erases it).
+            (F15Page::Uhf(two), 1) if blank => {
+                let u = &mut f.comms.uhf[usize::from(two)];
+                u.on = !u.on;
+            }
+            (F15Page::Uhf(two), 10) if !blank => {
+                let khz = milli(s, 3).filter(|v| (225_000..=399_975).contains(v))?;
+                let r = if two { f.uhf2 } else { self.uhf };
+                f.presets[usize::from(r.preset.clamp(1, 20) - 1)] = khz;
+            }
+            (F15Page::Uhf(two), 9) if blank => {
+                let u = &mut f.comms.uhf[usize::from(two)];
+                u.wide = !u.wide;
+            }
+            (F15Page::Uhf(two), 3) if blank => {
+                let u = &mut f.comms.uhf[usize::from(two)];
+                u.aj = !u.aj;
+            }
+            (F15Page::Uhf(two), 8) if blank => {
+                let k = usize::from(two);
+                let r = if two { f.uhf2 } else { self.uhf };
+                let khz = f.comms.khz(k, r, &f.presets);
+                return Some(if f.comms.take_tod(k, khz) { Effect::Tod(two) } else { Effect::None });
+            }
+            (F15Page::Uhf(two), 4) => {
+                let u = &mut f.comms.uhf[usize::from(two)];
+                if blank {
+                    u.wod = None;
+                } else {
+                    let v = milli(s, 3).filter(|v| (301_000..=331_000).contains(v) && v % 1000 == 0)?;
+                    u.wod = Some(((v - 300_000) / 1000) as u8);
+                }
+            }
             (F15Page::Ap, 2) if blank => {
                 f.ap_nav = !f.ap_nav;
                 if air.ap > 0 {
@@ -779,7 +928,7 @@ impl Ufc {
                 Some(v @ 0..=50_000) => self.alow_ft = f64::from(v),
                 _ => return None,
             },
-            (F15Page::Tacan, 1) | (F15Page::Menu1, 2) => match num {
+            (F15Page::Menu1, 2) => match num {
                 None if blank => f.page = F15Page::Tacan,
                 Some(v @ 1..=126) => self.tcn_chan = v as u8,
                 _ => return None,
@@ -802,54 +951,16 @@ impl Ufc {
                 _ => return None,
             },
             (F15Page::Uhf(false), 2) if blank => f.adf = !f.adf,
-            (F15Page::Tacan, 2) if blank => self.tcn_on = !self.tcn_on,
-            (F15Page::Tacan, 3) if blank => self.tcn_y = !self.tcn_y,
-            (F15Page::Tacan, 10) if blank => self.tcn_mode = 1,
-            (F15Page::Tacan, 9) if blank => self.tcn_mode = 2,
-            (F15Page::Tacan, 8) if blank => self.tcn_mode = 0,
-            (F15Page::Iff, 1..=4) => {
-                let k = usize::from(pb - 1);
-                if blank {
-                    self.xpdr.on[k] = !self.xpdr.on[k];
-                } else if pb <= 3 {
-                    self.iff_code(pb, s)?;
-                } else {
-                    return None;
-                }
-            }
-            (F15Page::Point(_), 1) if !blank => {
-                let v: u8 = s.parse().ok()?;
-                nav.route.iter().find(|p| p.number == v)?;
-                f.page = F15Page::Point(v);
-            }
-            (F15Page::Point(no), 2..=4) if !blank => {
-                let i = nav.route.iter().position(|p| p.number == no)?;
-                let mut p = nav.route[i];
-                let t: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
-                match pb {
-                    2 | 3 => {
-                        let [lon, lat] = utm36n_geo(p.e, p.n);
-                        let ll = if pb == 2 {
-                            parse_deg_min(&t, 2, 90.0).map(|v| [lon, v])
-                        } else {
-                            parse_deg_min(&t, 3, 180.0).map(|v| [v, lat])
-                        }?;
-                        [p.e, p.n] = utm36n(ll[0], ll[1]);
-                    }
-                    _ => p.elev_ft = f64::from(t.parse::<u32>().ok().filter(|v| *v <= 30_000)?),
-                }
-                return Some(Effect::Edit(i, p));
-            }
-            (F15Page::Point(no), 7) if !blank => {
-                let t: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
-                let tot = parse_hms(&t)?;
-                let i = nav.route.iter().position(|p| p.number == no)?;
-                return Some(Effect::Edit(i, Stpt { tos_s: Some(tot), ..nav.route[i] }));
-            }
             _ if blank => {}
             _ => return None,
         }
         none
+    }
+
+    /// Each UHF radio's frequency now (kHz): its channel's, its manual frequency, or guard.
+    pub fn f15_khz(&self) -> [u32; 2] {
+        let c = &self.f15.comms;
+        [c.khz(0, self.uhf, &self.f15.presets), c.khz(1, self.f15.uhf2, &self.f15.presets)]
     }
 
     /// Mode `m`'s code typed as `s` (octal: two digits for mode 1, four for 2 and 3).
@@ -867,6 +978,7 @@ impl Ufc {
             (_, Some(khz)) if (225_000..=399_975).contains(&khz) => r.manual = Some(khz),
             _ => return false,
         }
+        self.f15.comms.uhf[usize::from(two)].guard_ch = false;
         if !two {
             self.uhf_backup = None;
         }
@@ -877,6 +989,7 @@ impl Ufc {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::frame::utm36n;
     use crate::ufc::Ins;
 
     fn nav() -> Nav {
@@ -932,8 +1045,16 @@ mod tests {
             F15Page::NavFlir,
             F15Page::Updt,
             F15Page::Update(0),
+            F15Page::Update(1),
             F15Page::Update(2),
             F15Page::Update(3),
+            F15Page::PpSrc,
+            F15Page::HudTitl,
+            F15Page::TcnProg,
+            F15Page::FlirBst,
+            F15Page::Utm(2),
+            F15Page::UtmProg(2),
+            F15Page::Ky58,
         ] {
             u.f15.page = p;
             for l in u.f15_lines(&n, &air()) {
@@ -976,10 +1097,12 @@ mod tests {
         assert!(u.f15_lines(&n, &air())[1].starts_with(":TCN 62X"));
         keys(&mut u, &n, &[32]);
         assert_eq!(u.f15.page, F15Page::Tacan);
-        keys(&mut u, &n, &[32]);
-        assert!(!u.tcn_on && u.tacan(&n).is_none(), "OFF: no station");
-        keys(&mut u, &n, &[33, 39]);
-        assert_eq!(u.tcn_mode, 2);
+        keys(&mut u, &n, &[31]);
+        assert!(!u.tcn_on && u.tacan(&n).is_none(), "PB1 blank: OFF, no station");
+        keys(&mut u, &n, &[31, 32]);
+        assert_eq!((u.tcn_on, u.tcn_mode), (true, 2), "A/A beside PB2 (fig. 1-46)");
+        keys(&mut u, &n, &[39]);
+        assert_eq!(u.f15.page, F15Page::TcnProg);
     }
 
     #[test]
@@ -1015,7 +1138,82 @@ mod tests {
         keys(&mut u, &n, &[46]);
         assert_eq!(u.uhf.manual, Some(226_125), "and to the manual frequency");
         keys(&mut u, &n, &[48]);
-        assert_eq!(u.f15.uhf2.preset, 3);
+        assert_eq!(u.f15.uhf2.preset, 9, "UHF 2 from the flight's preset one up");
+    }
+
+    #[test]
+    fn radio_rows_as_figs_1_40_and_1_41() {
+        let mut u = Ufc::default();
+        let n = nav();
+        let l = u.f15_lines(&n, &air());
+        // UHF 1 on its preset (`*` by the channel), UHF 2 ciphered on the flight's with the guard receiver (G).
+        assert_eq!(l[4], format!("U305.000   {}G", freq(UHF_PRESETS[7])), "{l:?}");
+        assert!(l[5].starts_with("*1 ") && l[5].ends_with(" *C8"), "{l:?}");
+        keys(&mut u, &n, &[2, 2, 6, 41, 1, 2, 5, 35]);
+        let l = u.f15_lines(&n, &air());
+        assert!(l[4].starts_with("U226.125*") && l[5].starts_with("1 "), "the manual frequency selected: {l:?}");
+        // The right channel knob: 20, then G (guard), then 1.
+        u.f15.uhf2.preset = 20;
+        keys(&mut u, &n, &[48]);
+        assert!(u.f15.comms.uhf[1].guard_ch && u.f15_khz()[1] == crate::comms::GUARD_KHZ);
+        assert!(u.f15_lines(&n, &air())[5].ends_with(" *CG"));
+        keys(&mut u, &n, &[48]);
+        assert_eq!((u.f15.comms.uhf[1].guard_ch, u.f15.uhf2.preset), (false, 1));
+        // SHF, GREC: the guard receiver on UHF 1.
+        keys(&mut u, &n, &[42, 46]);
+        assert!(u.f15.comms.uhf[0].grec && u.uhf.manual.is_some(), "SHF GREC leaves C/M alone");
+    }
+
+    #[test]
+    fn uhf_submenu_have_quick() {
+        let mut u = Ufc::default();
+        u.f15.uhf2.preset = crate::comms::EITAM_PRESET;
+        let n = nav();
+        keys(&mut u, &n, &[36]);
+        let l = u.f15_lines(&n, &air());
+        assert!(l[0].starts_with(":U2 CHAN-6") && l[0].ends_with(&freq(UHF_PRESETS[5])[1..]), "{l:?}");
+        assert!(l[1].ends_with("WB") && l[2].starts_with(" AJ     -HQ-") && l[2].ends_with("TOD "), "{l:?}");
+        keys(&mut u, &n, &[33, 39]);
+        assert!(u.f15.comms.uhf[1].aj && !u.f15.comms.uhf[1].wide);
+        assert_eq!(keys(&mut u, &n, &[38]), Effect::Tod(true), "the Eitam's net gives the time of day");
+        assert!(u.f15_lines(&n, &air())[2].ends_with("TOD*") && u.f15_lines(&n, &air())[5].ends_with("*CA6"));
+        keys(&mut u, &n, &[3, 2, 1, 41, 0, 0, 0, 34]);
+        assert_eq!(u.f15.comms.uhf[1].wod, Some(21), "MWOD date code 321.000: the 21st");
+        assert!(u.f15_lines(&n, &air())[3].starts_with(":WOD 21"));
+        keys(&mut u, &n, &[34]);
+        assert_eq!(u.f15.comms.uhf[1].wod, None, "erased");
+        keys(&mut u, &n, &[2, 5, 1, 41, 5, 40]);
+        assert_eq!(u.f15.presets[5], 251_500, "preset 6 programmed");
+        keys(&mut u, &n, &[31]);
+        assert!(!u.f15.comms.uhf[1].on && u.f15_lines(&n, &air())[0].starts_with(" U2"));
+        keys(&mut u, &n, &[35]);
+        assert_eq!(keys(&mut u, &n, &[38]), Effect::None, "a tower's net gives no time of day");
+    }
+
+    #[test]
+    fn menu_2_ky58_and_both_tx() {
+        let mut u = Ufc::default();
+        let n = nav();
+        keys(&mut u, &n, &[12, 12]);
+        let l = u.f15_lines(&n, &air());
+        assert!(l[0].ends_with("KY-58") && l[3].ends_with("BOTH TX "), "{l:?}");
+        keys(&mut u, &n, &[37]);
+        assert!(u.f15.comms.both_tx && u.f15_lines(&n, &air())[3].ends_with("BOTH TX*"));
+        keys(&mut u, &n, &[40]);
+        assert_eq!(u.f15.page, F15Page::Ky58);
+        let l = u.f15_lines(&n, &air());
+        assert!(l[0].starts_with(":OPR  -KY58-") && l[0].ends_with(" RV"), "{l:?}");
+        assert!(l[1].starts_with(" CIPHER") && l[2].starts_with(" DP") && l[2].ends_with("FILL-1"), "{l:?}");
+        assert!(l[3].starts_with(" U1") && l[3].ends_with("*U2"), "{l:?}");
+        keys(&mut u, &n, &[33]);
+        assert!(!u.f15.comms.ky.baseband, "BB refused in CIPHER");
+        keys(&mut u, &n, &[32, 33, 34, 3, 38, 40]);
+        let k = u.f15.comms.ky;
+        assert!(!k.cipher && k.baseband && k.radio == 0 && k.fill == 3 && k.mode == 2, "{k:?}");
+        keys(&mut u, &n, &[40, 39]);
+        assert!(u.f15.comms.ky.mode == 0 && !u.f15.comms.ky.delay, "RV off; DELAY only while it operates");
+        keys(&mut u, &n, &[9, 38]);
+        assert_eq!(u.scratch, "9", "fill 1 to 6");
     }
 
     #[test]
@@ -1040,14 +1238,14 @@ mod tests {
         let Effect::Mark(m) = keys(&mut u, &n, &[50]) else { panic!() };
         assert_eq!((m.number, u.f15.page), (26, F15Page::Point(26)));
         u.f15.page = F15Page::Point(2);
-        let fx = keys(&mut u, &n, &[1, 5, 0, 0, 34]);
-        assert!(matches!(fx, Effect::Edit(1, p) if p.elev_ft == 1500.0), "{fx:?}");
+        let fx = keys(&mut u, &n, &[1, 5, 0, 0, 37]);
+        assert!(matches!(fx, Effect::Edit(1, p) if p.elev_ft == 1500.0), "the elevation on PB7: {fx:?}");
         keys(&mut u, &n, &[7, 7]);
         keys(&mut u, &n, &[11]);
         assert_eq!(u.scratch, "7");
         keys(&mut u, &n, &[11, 11]);
         assert!(u.f15_lines(&n, &air())[0].trim().is_empty(), "the third push blanks the top rows");
-        keys(&mut u, &n, &[5, 34]);
+        keys(&mut u, &n, &[5, 37]);
         assert!(u.f15_lines(&n, &air())[0].trim().is_empty(), "typed after the third push: the rows stay blank");
         assert_eq!(u.scratch, "5", "and an option button with data is refused");
         keys(&mut u, &n, &[11]);
@@ -1055,8 +1253,8 @@ mod tests {
         keys(&mut u, &n, &[18]);
         assert!(!u.f15_lines(&n, &air())[0].trim().is_empty());
         u.f15.page = F15Page::Point(2);
-        let fx = keys(&mut u, &n, &[1, 2, 3, 0, 0, 0, 37]);
-        assert!(matches!(fx, Effect::Edit(1, p) if p.tos_s == Some(45_000.0)), "TOT 12:30:00 on PB7: {fx:?}");
+        let fx = keys(&mut u, &n, &[1, 2, 3, 0, 0, 0, 39]);
+        assert!(matches!(fx, Effect::Edit(1, p) if p.tos_s == Some(45_000.0)), "TOT 12:30:00 on PB9: {fx:?}");
     }
 
     fn ews(aiff: bool, dl: bool) -> Option<crate::ufc::EwsView> {
@@ -1149,7 +1347,7 @@ mod tests {
         assert!(l[0].starts_with(":JVC 41") && l[2].ends_with("JMC 102"), "{l:?}");
         keys_in(&mut u, &n, &a, &[39, 38]);
         assert_eq!(u.f15.page, F15Page::Update(2));
-        assert!(u.f15_lines(&n, &a)[0].starts_with("ALT UPDT"));
+        assert!(u.f15_lines(&n, &a)[0].starts_with("ALT 1A"), "{:?}", u.f15_lines(&n, &a));
         assert!(u.f15_lines(&n, &a)[3].ends_with("ENTER"), "ENTER beside PB7 (fig. 1-39)");
         assert_eq!(keys_in(&mut u, &n, &a, &[37]), Effect::None);
         assert_eq!(u.f15.page, F15Page::Update(2), "ENTER accepts, the submenu stays");

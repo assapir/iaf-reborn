@@ -11,7 +11,7 @@
 #     -s ../modern-iaf/tests/test_course_control.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
 extends "res://tests/test_mvp.gd"
 
-const UNITS := ["f16d", "f16i", "f35i"]
+const UNITS := ["f16d", "f16i", "f35i", "f15i"]
 const GOOD := ["average", "above"]
 
 ## The track's speed, m/s (480 kt; tanker.rs).
@@ -138,6 +138,10 @@ func _refuel(unit: String) -> void:
 	tv.throttle = 0.7
 	s.invulnerable = true
 	await frames(2)
+	if unit == "f15i":  # the lesson's radios: UHF 1 on the Eitam (6), the microphone switch forward
+		for k in [6, 13]:  # 6 typed, then UHF 1's PB5: its channel
+			tv._command([250, k, 0])
+		tv._command([306, 0, 0])
 	var said: Array = addon.awacs_pick("checkin")
 	check(said.size() == 1 and String(said[0].template) == "AWX_CHECKIN", "%s: checked in (%s)" % [what, said])
 	said = addon.awacs_pick("vector_tanker")
@@ -145,6 +149,10 @@ func _refuel(unit: String) -> void:
 		said.size() == 1 and String(said[0].text).ends_with("tanker"),
 		"%s: the vector to the tanker (%s)" % [what, said]
 	)
+	if unit == "f15i":  # UHF 2 on the tanker (7), the microphone switch aft
+		for k in [7, 14]:
+			tv._command([250, k, 0])
+		tv._command([306, 1, 0])
 	addon.request_refuelling()
 	var me: int = tk._player_id()
 	check(_said(tk, "cleared_precontact", me), "%s: cleared pre-contact (%s)" % [what, tk.said])

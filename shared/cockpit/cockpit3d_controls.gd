@@ -601,6 +601,12 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 			# knob kept where it is set, NORM when the DL key turned the link on with the knob at OFF
 			if tv.weapons.ews != null:
 				return (NAN if now > 0.5 else 2.0) if tv.weapons.ews.link_on() else 0.0
+		"ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol":  # the F-15I's intercom panel's volumes
+			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:  # (IafUfc.comms_state; docs/f15i.md §4.5)
+				return float(tv.cockpit.ufc.comms_state()[name.trim_suffix("_vol")])
+		"cipher_text":  # the F-15I's KY-58 cipher text selector: 0 NORM, 1 ONLY (TO 1F-15E-1 p. 1-120)
+			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+				return 1.0 if tv.cockpit.ufc.comms_state().only else 0.0
 		"threat_vol", "msl_vol":  # the RWR's tones (rwr.gd), on the modern F-16s
 			if tv.weapons.ews != null:
 				return tv.weapons.rwr.threat_volume if name == "threat_vol" else tv.weapons.rwr.launch_volume
@@ -839,12 +845,25 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"cmds_ch", "cmds_fl", "cmds_o1", "cmds_o2", "cmds_rwr", "cmds_jmr", "cmds_mws", "cmds_jett":
 			if tv.weapons.ews != null:
 				tv.weapons.ews.cmds_switch(name.trim_prefix("cmds_"), on)
-		"dl", "jtids":
+		"dl":
 			if tv.weapons.ews != null:
 				tv.weapons.ews.link_power(on)
+		"jtids":  # POLL, NORM, SIL, HOLD their own modes (datalink.rs Mode)
+			if tv.weapons.ews != null:
+				tv.weapons.ews.link_mode(roundi(v))
+		"iff_m4", "iff_crypto", "iff_master", "iff_reply", "iff_antenna":  # the F-15I's remote intercom panel's IFF
+			if tv.get("cockpit") != null and tv.cockpit.ufc != null and tv.cockpit.mpd != null:  # (IafUfc.f15_iff_switch)
+				tv.cockpit.ufc.f15_iff_switch(name.trim_prefix("iff_"), roundi(v))
 		"nav_flir_gain":  # the F-15I's NAV FLIR GAIN knob (the knob keeps its own turn): the FLIR's gain step over it
 			if tv.weapons.nav != null:
 				tv.weapons.nav.gain_i = roundi(v * (tv.weapons.nav.GAINS.size() - 1))
+		"ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol", "cipher_text":
+			# The F-15I's intercom panel (docs/f15i.md §4.5): its volumes, the KY-58's cipher text selector.
+			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+				tv.cockpit.ufc.set_level("only" if name == "cipher_text" else name.trim_suffix("_vol"), v)
+		"vw_silence":  # the F-15I's voice warning silence pushbutton (the key Ctrl + Alt + Q's, command 307)
+			if on:
+				cmd.call([307, 0, 0])
 		"threat_vol":
 			if tv.weapons.ews != null:
 				tv.weapons.rwr.threat_volume = v

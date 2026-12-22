@@ -245,7 +245,9 @@ func _update_picture() -> void:
 	var cam: Camera3D = c.hud.camera
 	var fov := cam.fov if cam != null else 60.0
 	var view: Vector2 = c.get_viewport_rect().size
-	var d := picture_shift_deg() / fov
+	# The F-15I's NAV FLIR boresight correction (the UFC's submenu, mr; cockpit.gd ins15.bst) moves the picture with it.
+	var bst: Vector2 = c.ins15.get("bst", Vector2.ZERO) if c.get("ins15") is Dictionary else Vector2.ZERO
+	var d := (picture_shift_deg() + Vector2(rad_to_deg(bst.x / 1000.0), rad_to_deg(bst.y / 1000.0))) / fov
 	mat.set_shader_parameter("shift", Vector2(d.x * view.y / maxf(view.x, 1.0), -d.y))
 
 

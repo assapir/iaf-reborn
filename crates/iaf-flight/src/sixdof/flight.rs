@@ -760,6 +760,17 @@ impl SixDof {
         self.start_seq.ins_status(&self.jet.start)
     }
 
+    /// The F-15E's INS: (on HOLD, a GC alignment, navigating degraded) ([`Sequence::ins_mode`]).
+    pub fn ins_mode(&self) -> (bool, bool, bool) {
+        self.start_seq.ins_mode(&self.jet.start)
+    }
+
+    /// A new present position entered on the UFC: the F-15E's INS starts a GC alignment again in an alignment mode on
+    /// the ground ([`Sequence::ins_new_pp`]); true when it did.
+    pub fn ins_new_pp(&mut self) -> bool {
+        self.start_seq.ins_new_pp(&self.jet.start)
+    }
+
     /// The RPM the throttle goes to idle at in the start, % (its [`StartSpec::lightoff_rpm`]).
     pub fn lightoff_rpm(&self) -> f64 {
         self.jet.start.lightoff_rpm
@@ -1196,6 +1207,10 @@ impl SixDof {
         if self.twin_split() {
             self.twin_step();
         }
+        // The F-15E's INS holds its alignment while the jet rolls (faster than 1 kt, inferred) until it stands with the
+        // holding brake on (`start::StartSpec::ins_f15e`).
+        self.start_seq.moving = self.on_ground && fi.ground_kt > 1.0;
+        self.start_seq.holding_brake = self.parking_brake;
         if self.start_seq.step(&self.jet.start, dt) {
             self.engine_on = true; // the sequence reached idle
         }

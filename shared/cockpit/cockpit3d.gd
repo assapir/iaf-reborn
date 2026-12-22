@@ -2316,7 +2316,7 @@ func ap_inputs(tv: Object) -> void:
 	if tv.get("flight") == null or not tv.has_method("set_ap_switch") or not tv._ap_switches():
 		return
 	var steer := -1.0
-	var route: Array = cockpit.steer_route() if cockpit.ins_nav() else []
+	var route: Array = cockpit.steer_points() if cockpit.ins_nav() else []
 	if not route.is_empty():
 		steer = fposmod(float(Display.Hud.nav_cues(cockpit.state, route, cockpit.steer_index()).bearing_deg), 360.0)
 	# The heading marker is set on the EHSI's true rose; the autopilot flies the grid's.

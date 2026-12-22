@@ -296,6 +296,22 @@ impl Fm {
         }
     }
 
+    /// The F-15E's INS: (on HOLD, a GC alignment); the original model's neither.
+    pub fn ins_mode(&self) -> (bool, bool, bool) {
+        match self {
+            Fm::SixDof(s) => s.ins_mode(),
+            Fm::Original(_) => (false, false, false),
+        }
+    }
+
+    /// A new present position entered: the F-15E's INS realigns as GC in an alignment mode on the ground.
+    pub fn ins_new_pp(&mut self) -> bool {
+        match self {
+            Fm::SixDof(s) => s.ins_new_pp(),
+            Fm::Original(_) => false,
+        }
+    }
+
     /// The electrical power (0 none, 1 the battery, 2 the displays up): the original model's is always up.
     pub fn power(&self) -> u8 {
         match self {

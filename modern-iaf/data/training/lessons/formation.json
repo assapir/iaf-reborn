@@ -5,7 +5,8 @@
    "missions": {
     "f16d": "f16d_formation_wingman",
     "f16i": "f16i_formation_wingman",
-    "f35i": "f35i_formation_wingman"
+    "f35i": "f35i_formation_wingman",
+    "f15i": "f15i_formation_wingman"
    },
    "briefing": {
     "mission": [
@@ -30,7 +31,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
       "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
@@ -51,8 +53,21 @@
     ],
     "execution": [
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i"
+      ],
       "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engine has run two minutes. Follow it out at taxi spacing.",
       "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנוע שלכם עובד. יש להסיע אחריו, במרווח הסעה.",
+      "at": "start"
+     },
+     {
+      "jets": [
+       "f15i"
+      ],
+      "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engines have run two minutes. Follow it out at taxi spacing.",
+      "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנועים שלכם עובדים. יש להסיע אחריו, במרווח הסעה.",
       "at": "start"
      },
      {
@@ -92,7 +107,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
       "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
@@ -152,11 +168,27 @@
      }
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Land behind the lead; taxi in; shut down",
      "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
      "wait": {
       "en": "parked, the engine off: the end",
       "he": "בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Land behind the lead; taxi in; shut down",
+     "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
+     "wait": {
+      "en": "parked, both engines off: the end",
+      "he": "בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ],
@@ -166,10 +198,30 @@
      "when": [
       "start"
      ],
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "lines": [
       {
        "en": "Today we fly as number two. The lead does the leading, we stay with it. Let's start up as usual; the lead taxis a couple of minutes after our engine is running.",
        "he": "היום אנחנו מספר 2: המוביל מוביל, ואנחנו נצמדים אליו. נתניע כרגיל. המוביל ייצא להסעה כמה דקות אחרי שהמנוע שלנו יעבוד."
+      }
+     ]
+    },
+    {
+     "id": "intro_f15",
+     "when": [
+      "start"
+     ],
+     "jets": [
+      "f15i"
+     ],
+     "lines": [
+      {
+       "en": "Today we fly as number two. The lead does the leading, we stay with it. Let's start up as usual; the lead taxis a couple of minutes after our engines are running.",
+       "he": "היום אנחנו מספר 2: המוביל מוביל, ואנחנו נצמדים אליו. נתניע כרגיל. המוביל ייצא להסעה כמה דקות אחרי שהמנועים שלנו יעבדו."
       }
      ]
     },
@@ -276,7 +328,8 @@
    "missions": {
     "f16d": "f16d_formation_tactical",
     "f16i": "f16i_formation_tactical",
-    "f35i": "f35i_formation_tactical"
+    "f35i": "f35i_formation_tactical",
+    "f15i": "f15i_formation_tactical"
    },
    "briefing": {
     "mission": [
@@ -301,7 +354,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
       "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
@@ -361,7 +415,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
       "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
@@ -405,11 +460,27 @@
      }
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Fingertip; land behind the lead; taxi in; shut down",
      "he": "יש לחזור לארבע אצבעות, לנחות אחרי המוביל, להסיע ולכבות",
      "wait": {
       "en": "parked, the engine off: the end",
       "he": "בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Fingertip; land behind the lead; taxi in; shut down",
+     "he": "יש לחזור לארבע אצבעות, לנחות אחרי המוביל, להסיע ולכבות",
+     "wait": {
+      "en": "parked, both engines off: the end",
+      "he": "בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ],
@@ -504,7 +575,8 @@
    "missions": {
     "f16d": "f16d_formation_lead_pair",
     "f16i": "f16i_formation_lead_pair",
-    "f35i": "f35i_formation_lead_pair"
+    "f35i": "f35i_formation_lead_pair",
+    "f15i": "f15i_formation_lead_pair"
    },
    "briefing": {
     "mission": [
@@ -529,7 +601,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Two {jet}: Kidon 1-1, yours, the lead, with the instructor in the back seat on the intercom; Kidon 1-2, your wingman, in the next shelter. {base} tower on the radio.",
       "he": "שני {jet}: כידון 1-1, אתם, מוביל, המדריכה במושב האחורי, באינטרקום; כידון 1-2, מספר 2, בדת\"ק הסמוך. מגדל {base} בקשר."
@@ -566,8 +639,21 @@
       "diagram": "pair_orders"
      },
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i"
+      ],
       "en": "Recovery: fly to the last steerpoint, 10 km out on the runway's centreline, and request landing ({key:47:1}). With your gear down near the base your wingman drops into trail and lands behind you. Taxi in; the lesson ends when both jets are down and you are parked with the engine off.",
       "he": "בחזרה יש לטוס לנקודת הציון האחרונה, 10 ק\"מ על קו המרכז של המסלול, ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, מספר 2 יורד לטור ונוחת אחריכם. התרגול מסתיים כששני המטוסים על הקרקע ואתם בחניה, מנוע כבוי.",
+      "at": "start"
+     },
+     {
+      "jets": [
+       "f15i"
+      ],
+      "en": "Recovery: fly to the last steerpoint, 10 km out on the runway's centreline, and request landing ({key:47:1}). With your gear down near the base your wingman drops into trail and lands behind you. Taxi in; the lesson ends when both jets are down and you are parked with both engines off.",
+      "he": "בחזרה יש לטוס לנקודת הציון האחרונה, 10 ק\"מ על קו המרכז של המסלול, ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, מספר 2 יורד לטור ונוחת אחריכם. התרגול מסתיים כששני המטוסים על הקרקע ואתם בחניה, שני המנועים כבויים.",
       "at": "start"
      }
     ],
@@ -581,7 +667,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1. You talk to the tower for the whole flight; your wingmen answer \"Kidon 1-2\" and so on. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}). The instructor on the intercom.",
       "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריכה באינטרקום."
@@ -635,11 +722,27 @@
      }
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Taxi in; shut down",
      "he": "יש להסיע ולכבות",
      "wait": {
       "en": "both down, parked, the engine off: the end",
       "he": "שניהם על הקרקע, אתם בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Taxi in; shut down",
+     "he": "יש להסיע ולכבות",
+     "wait": {
+      "en": "both down, parked, both engines off: the end",
+      "he": "שניהם על הקרקע, אתם בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ],
@@ -770,7 +873,8 @@
    "missions": {
     "f16d": "f16d_formation_lead_four",
     "f16i": "f16i_formation_lead_four",
-    "f35i": "f35i_formation_lead_four"
+    "f35i": "f35i_formation_lead_four",
+    "f15i": "f15i_formation_lead_four"
    },
    "briefing": {
     "mission": [
@@ -795,7 +899,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Four {jet}: Kidon 1-1, yours, the lead, with the instructor in the back seat on the intercom; Kidon 1-2 your wingman; Kidon 1-3 leads the second pair with Kidon 1-4 on it, in the next shelters. {base} tower on the radio.",
       "he": "ארבעה {jet}: כידון 1-1, אתם, מוביל, המדריכה במושב האחורי, באינטרקום; כידון 1-2, מספר 2; כידון 1-3 מוביל את הזוג השני, כידון 1-4 עליו; בדת\"קים הסמוכים. מגדל {base} בקשר."
@@ -832,8 +937,22 @@
       "diagram": "four_ship_shapes"
      },
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i"
+      ],
       "en": "Recovery: fly to the last steerpoint and request landing ({key:47:1}). Once your gear is down near the base the flight goes into trail and lands in its order, 1-2, 1-3, 1-4, each about 30 s behind the one before. The lesson ends when all four are down and you are parked with the engine off.",
       "he": "בחזרה יש לטוס לנקודת הציון האחרונה ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, המבנה עובר לטור ונוחת בסדרו, 1-2, 1-3, 1-4, כ-30 שניות בין מטוס למטוס. התרגול מסתיים כשכל הארבעה על הקרקע ואתם בחניה, מנוע כבוי.",
+      "at": "start",
+      "diagram": "landing_order"
+     },
+     {
+      "jets": [
+       "f15i"
+      ],
+      "en": "Recovery: fly to the last steerpoint and request landing ({key:47:1}). Once your gear is down near the base the flight goes into trail and lands in its order, 1-2, 1-3, 1-4, each about 30 s behind the one before. The lesson ends when all four are down and you are parked with both engines off.",
+      "he": "בחזרה יש לטוס לנקודת הציון האחרונה ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, המבנה עובר לטור ונוחת בסדרו, 1-2, 1-3, 1-4, כ-30 שניות בין מטוס למטוס. התרגול מסתיים כשכל הארבעה על הקרקע ואתם בחניה, שני המנועים כבויים.",
       "at": "start",
       "diagram": "landing_order"
      }
@@ -848,7 +967,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1. You talk to the tower for the whole flight; your wingmen answer \"Kidon 1-2\" and so on. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}). The instructor on the intercom.",
       "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1, מול המגדל בשם כל המבנה; מספר 2 עונה \"כידון 1-2\". תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47}). המדריכה באינטרקום."
@@ -903,11 +1023,27 @@
      }
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Taxi in; shut down",
      "he": "יש להסיע ולכבות",
      "wait": {
       "en": "all four down, parked, the engine off: the end",
       "he": "ארבעתם על הקרקע, אתם בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Taxi in; shut down",
+     "he": "יש להסיע ולכבות",
+     "wait": {
+      "en": "all four down, parked, both engines off: the end",
+      "he": "ארבעתם על הקרקע, אתם בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ],
@@ -1026,7 +1162,8 @@
    "missions": {
     "f16d": "f16d_formation_night",
     "f16i": "f16i_formation_night",
-    "f35i": "f35i_formation_night"
+    "f35i": "f35i_formation_night",
+    "f15i": "f15i_formation_night"
    },
    "briefing": {
     "mission": [
@@ -1051,7 +1188,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Two {jet}: Kidon 1-1, the lead, and Kidon 1-2, yours, with the instructor in the back seat on the intercom. {base} tower on the radio.",
       "he": "שני {jet}: כידון 1-1, מוביל; כידון 1-2, אתם, המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר."
@@ -1072,8 +1210,21 @@
     ],
     "execution": [
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i"
+      ],
       "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engine has run two minutes. Follow it out at taxi spacing.",
       "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנוע שלכם עובד. יש להסיע אחריו, במרווח הסעה.",
+      "at": "start"
+     },
+     {
+      "jets": [
+       "f15i"
+      ],
+      "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engines have run two minutes. Follow it out at taxi spacing.",
+      "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנועים שלכם עובדים. יש להסיע אחריו, במרווח הסעה.",
       "at": "start"
      },
      {
@@ -1083,8 +1234,20 @@
       "diagram": "formation_takeoff"
      },
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i"
+      ],
       "en": "By night: set the cockpit lighting and the NVIS setting before the taxi, as in the night start-up lesson. In the air judge your slot by the lead's navigation lights: in fingertip its left (red) wingtip light sits over its canopy. Move more slowly than by day; distance is harder to judge.",
       "he": "בלילה יש לכוון את תאורת תא הטייס ואת מצב ה-NVIS לפני ההסעה, כמו בתרגול ההתנעה בלילה. באוויר יש לשמור על המקום לפי אורות הניווט של המוביל: בארבע אצבעות, אור קצה הכנף השמאלי (האדום) שלו מעל החופה שלו. יש לזוז לאט יותר מביום; קשה יותר להעריך מרחק."
+     },
+     {
+      "jets": [
+       "f15i"
+      ],
+      "en": "By night: set the interior lights for the night, CONSOLE, INST and FLOOD, before the taxi, as in the night start-up lesson. In the air judge your slot by the lead's navigation lights: in fingertip its left (red) wingtip light sits over its canopy. Move more slowly than by day; distance is harder to judge.",
+      "he": "בלילה יש לכוון את התאורה הפנימית ללילה, CONSOLE, ‏INST ו-FLOOD, לפני ההסעה, כמו בתרגול ההתנעה בלילה. באוויר יש לשמור על המקום לפי אורות הניווט של המוביל: בארבע אצבעות, אור קצה הכנף השמאלי (האדום) שלו מעל החופה שלו. יש לזוז לאט יותר מביום; קשה יותר להעריך מרחק."
      },
      {
       "en": "Fingertip: your slot is 60 m behind and 60 m left of the lead, level with it. Hold it with small throttle and stick inputs; keep the lead's wingtip on its canopy.",
@@ -1117,7 +1280,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Callsign Kidon 1: the lead Kidon 1-1, you Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the intercom.",
       "he": "אות קריאה כידון 1: המוביל כידון 1-1, אתם כידון 1-2. המוביל מול המגדל בשם המבנה; אתם עונים למוביל. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. המדריכה באינטרקום."
@@ -1133,8 +1297,20 @@
    },
    "lesson_tab": [
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Cockpit lighting and NVIS set before the taxi",
      "he": "יש לכוון את תאורת תא הטייס ואת ה-NVIS לפני ההסעה"
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Interior lights for the night before the taxi",
+     "he": "יש לכוון את התאורה הפנימית ללילה לפני ההסעה"
     },
     {
      "en": "Start-up; wait for the lead",
@@ -1181,11 +1357,27 @@
      }
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Land behind the lead; taxi in; shut down",
      "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
      "wait": {
       "en": "parked, the engine off: the end",
       "he": "בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Land behind the lead; taxi in; shut down",
+     "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
+     "wait": {
+      "en": "parked, both engines off: the end",
+      "he": "בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ],
@@ -1195,10 +1387,30 @@
      "when": [
       "start"
      ],
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "lines": [
       {
        "en": "Tonight we fly formation in the dark. Let's set the cockpit lights before we taxi. The lead goes a couple of minutes after our engine is running.",
        "he": "הלילה נטוס במבנה בחושך. לפני ההסעה נכוון את תאורת תא הטייס. המוביל ייצא כמה דקות אחרי שהמנוע שלנו יעבוד."
+      }
+     ]
+    },
+    {
+     "id": "intro_f15",
+     "when": [
+      "start"
+     ],
+     "jets": [
+      "f15i"
+     ],
+     "lines": [
+      {
+       "en": "Tonight we fly formation in the dark. Let's set the cockpit lights before we taxi. The lead goes a couple of minutes after our engines are running.",
+       "he": "הלילה נטוס במבנה בחושך. לפני ההסעה נכוון את תאורת תא הטייס. המוביל ייצא כמה דקות אחרי שהמנועים שלנו יעבדו."
       }
      ]
     },
@@ -1305,7 +1517,8 @@
    "missions": {
     "f16d": "f16d_formation_check",
     "f16i": "f16i_formation_check",
-    "f35i": "f35i_formation_check"
+    "f35i": "f35i_formation_check",
+    "f15i": "f15i_formation_check"
    },
    "briefing": {
     "mission": [
@@ -1330,7 +1543,8 @@
      {
       "jets": [
        "f16d",
-       "f16i"
+       "f16i",
+       "f15i"
       ],
       "en": "Four {jet}: Kidon 1-1 leads with Kidon 1-2; Kidon 1-3, yours, with the instructor in the back seat, leads the second pair with Kidon 1-4 on your wing. {base} tower on the radio.",
       "he": "ארבעה {jet}: כידון 1-1 מוביל, כידון 1-2 עליו; כידון 1-3, אתם, המדריכה במושב האחורי, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
@@ -1408,11 +1622,27 @@
      "diagram": "tac_turn"
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i"
+     ],
      "en": "Land in your turn; taxi in; shut down",
      "he": "יש לנחות בתורכם, להסיע ולכבות",
      "wait": {
       "en": "all four down, parked, the engine off: the end",
       "he": "ארבעתם על הקרקע, אתם בחניה, מנוע כבוי: סוף התרגול"
+     }
+    },
+    {
+     "jets": [
+      "f15i"
+     ],
+     "en": "Land in your turn; taxi in; shut down",
+     "he": "יש לנחות בתורכם, להסיע ולכבות",
+     "wait": {
+      "en": "all four down, parked, both engines off: the end",
+      "he": "ארבעתם על הקרקע, אתם בחניה, שני המנועים כבויים: סוף התרגול"
      }
     }
    ]

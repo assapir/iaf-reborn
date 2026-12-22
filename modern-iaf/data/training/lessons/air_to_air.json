@@ -1215,7 +1215,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_drone",
         "f16i": "f16i_air_to_air_drone",
-        "f35i": "f35i_air_to_air_drone"
+        "f35i": "f35i_air_to_air_drone",
+        "f15i": "f15i_air_to_air_drone"
       },
       "briefing": {
         "mission": [
@@ -1240,7 +1241,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -1274,6 +1276,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drones' area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"טים. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drones' area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"טים. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -1302,7 +1311,19 @@
           },
           {
             "en": "Shoot ({key:69}) inside the missile's reach: the target's range between the DLZ's Rmax and Rmin on the HUD. A shot outside it counts against \"Shots inside the missile's reach\".",
-            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\"."
+            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Shoot ({key:69}) inside the missile's reach: the target's range caret between the Rmax and Rmin ticks of the HUD's range scale. A shot outside it counts against \"Shots inside the missile's reach\".",
+            "he": "יש לירות ({key:69}) רק כשסמן הטווח של המטרה בין סימוני Rmin ו-Rmax בסרגל הטווח ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Splash one: the second drone the same way, bogey dope first.",
@@ -1310,7 +1331,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -1327,6 +1360,13 @@
             ],
             "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -1351,6 +1391,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -1394,7 +1441,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -1402,7 +1461,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -1428,6 +1503,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -1514,6 +1610,26 @@
               "en": "Both down. Master arm off, and let's head home.",
               "he": "שניהם נפלו. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "kills:2"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Both down. Master arm safe, and let's head home.",
+              "he": "שניהם נפלו. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -1547,7 +1663,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_bvr",
         "f16i": "f16i_air_to_air_bvr",
-        "f35i": "f35i_air_to_air_bvr"
+        "f35i": "f35i_air_to_air_bvr",
+        "f15i": "f15i_air_to_air_bvr"
       },
       "briefing": {
         "mission": [
@@ -1572,7 +1689,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -1606,6 +1724,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -1629,7 +1754,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -1646,7 +1772,19 @@
           },
           {
             "en": "Shoot ({key:69}) inside the missile's reach: the target's range between the DLZ's Rmax and Rmin on the HUD. A shot outside it counts against \"Shots inside the missile's reach\".",
-            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\"."
+            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Shoot ({key:69}) inside the missile's reach: the target's range caret between the Rmax and Rmin ticks of the HUD's range scale. A shot outside it counts against \"Shots inside the missile's reach\".",
+            "he": "יש לירות ({key:69}) רק כשסמן הטווח של המטרה בין סימוני Rmin ו-Rmax בסרגל הטווח ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "diagram": "crank",
@@ -1659,7 +1797,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -1676,6 +1826,13 @@
             ],
             "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -1700,6 +1857,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -1748,7 +1912,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -1756,7 +1932,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -1782,6 +1974,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -1856,6 +2069,26 @@
               "en": "Knock it off for today. Master arm off, and let's head home.",
               "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "fight_done"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Knock it off for today. Master arm safe, and let's head home.",
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -1889,7 +2122,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_offensive_bfm",
         "f16i": "f16i_air_to_air_offensive_bfm",
-        "f35i": "f35i_air_to_air_offensive_bfm"
+        "f35i": "f35i_air_to_air_offensive_bfm",
+        "f15i": "f15i_air_to_air_offensive_bfm"
       },
       "briefing": {
         "mission": [
@@ -1914,7 +2148,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -1948,6 +2183,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -1971,7 +2213,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -2000,21 +2243,28 @@
               "f16d"
             ],
             "en": "The AIM-9M: DGFT ({key:177}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי ה-AIM-9M יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
           },
           {
             "jets": [
               "f16i"
             ],
             "en": "The Python 5: DGFT ({key:177}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי פייתון 5 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "The AIM-9X: the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי ה-AIM-9X יש לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+          },
+          {
+            "en": "The Python 5: selected ({key:66}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
+            "he": "לירי פיתון 5 יש לבחור אותו ({key:66}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Three engagements, then home.",
@@ -2022,7 +2272,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -2039,6 +2301,13 @@
             ],
             "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -2063,6 +2332,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -2120,7 +2396,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -2128,7 +2416,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -2154,6 +2458,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -2228,6 +2553,26 @@
               "en": "Knock it off for today. Master arm off, and let's head home.",
               "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "fight_done"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Knock it off for today. Master arm safe, and let's head home.",
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -2261,7 +2606,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_defensive_bfm",
         "f16i": "f16i_air_to_air_defensive_bfm",
-        "f35i": "f35i_air_to_air_defensive_bfm"
+        "f35i": "f35i_air_to_air_defensive_bfm",
+        "f15i": "f15i_air_to_air_defensive_bfm"
       },
       "briefing": {
         "mission": [
@@ -2286,7 +2632,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -2320,6 +2667,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -2343,7 +2697,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -2360,7 +2715,20 @@
           {
             "diagram": "break_turn",
             "en": "The break turn, at once: full afterburner, the stick back to the G limit, the turn into him; flares ({key:71}) against his IR missile. The highest load is graded: hold the G at the jet's limit, never past it.",
-            "he": "יש לבצע מיד פניית שבירה לכיוונו: מבער מלא וסטיק אחורה עד מגבלת ה-G, ולשחרר נורים ({key:71}) נגד הטיל מונחה החום. העומס הגבוה ביותר נבדק: אין לעבור את מגבלת ה-G של המטוס."
+            "he": "יש לבצע מיד פניית שבירה לכיוונו: מבער מלא וסטיק אחורה עד מגבלת ה-G, ולשחרר נורים ({key:71}) נגד הטיל מונחה החום. העומס הגבוה ביותר נבדק: אין לעבור את מגבלת ה-G של המטוס.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "The break turn, at once: full afterburner, the stick back to the allowable G (the right figure of the HUD's window 7; the overload warning sounds near it), the turn into him; flares ({key:71}) against his IR missile. The highest load is graded: hold the G at the jet's limit, never past it.",
+            "he": "יש לבצע מיד פניית שבירה לכיוונו: מבער מלא וסטיק אחורה עד ה-G המותר (המספר הימני בחלון 7 ב-HUD; אזהרת העומס היתר נשמעת לידו), ולשחרר נורים ({key:71}) נגד הטיל מונחה החום. העומס הגבוה ביותר נבדק: אין לעבור את מגבלת ה-G של המטוס.",
+            "diagram": "break_turn",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "diagram": "guns_jink",
@@ -2378,7 +2746,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -2395,6 +2775,13 @@
             ],
             "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -2419,6 +2806,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -2477,7 +2871,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -2485,7 +2891,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -2511,6 +2933,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -2585,6 +3028,26 @@
               "en": "Knock it off for today. Master arm off, and let's head home.",
               "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "fight_done"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Knock it off for today. Master arm safe, and let's head home.",
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -2618,7 +3081,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_enemy_types",
         "f16i": "f16i_air_to_air_enemy_types",
-        "f35i": "f35i_air_to_air_enemy_types"
+        "f35i": "f35i_air_to_air_enemy_types",
+        "f15i": "f15i_air_to_air_enemy_types"
       },
       "briefing": {
         "mission": [
@@ -2643,7 +3107,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -2677,6 +3142,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -2700,7 +3172,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -2724,25 +3197,44 @@
               "f16d"
             ],
             "en": "The AIM-9M: DGFT ({key:177}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי ה-AIM-9M יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
           },
           {
             "jets": [
               "f16i"
             ],
             "en": "The Python 5: DGFT ({key:177}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי פייתון 5 יש לעבור ל-DGFT ({key:177}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
           },
           {
             "jets": [
               "f35i"
             ],
             "en": "The AIM-9X: the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
-            "he": "לירי $1 יש לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+            "he": "לירי ה-AIM-9X יש לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות."
+          },
+          {
+            "en": "The Python 5: selected ({key:66}), the seeker on him, UNCAGE ({key:224}) at the tone, shoot ({key:69}). Inside 3,000 ft, the gun: the pipper on him and held there ({key:64}); three hits kill.",
+            "he": "לירי פיתון 5 יש לבחור אותו ({key:66}), לכוון את ראש הביות עליו, ללחוץ UNCAGE ({key:224}) עם הצליל ולירות ({key:69}). מ-3,000 רגל ופנימה יש לעבור לתותח ({key:64}) ולהחזיק עליו את הכוונת ברציפות; שלוש פגיעות מפילות.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -2759,6 +3251,13 @@
             ],
             "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -2783,6 +3282,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -2827,7 +3333,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -2835,7 +3353,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -2861,6 +3395,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -2935,6 +3490,26 @@
               "en": "Knock it off for today. Master arm off, and let's head home.",
               "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "fight_done"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Knock it off for today. Master arm safe, and let's head home.",
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -2968,7 +3543,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_night",
         "f16i": "f16i_air_to_air_night",
-        "f35i": "f35i_air_to_air_night"
+        "f35i": "f35i_air_to_air_night",
+        "f15i": "f15i_air_to_air_night"
       },
       "briefing": {
         "mission": [
@@ -2993,7 +3569,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -3027,13 +3604,21 @@
             ],
             "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drone's area, steerpoint 3 the fight's. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"ט; נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 2 is the drone's area, steerpoint 3 the fight's. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 2: אזור המל\"ט; נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "at": "start",
             "en": "Start-up and taxi with the cockpit lighting as in phase 1's night lesson. Before the take-off the goggles down ({key:255}).",
@@ -3063,7 +3648,19 @@
           },
           {
             "en": "Shoot ({key:69}) inside the missile's reach: the target's range between the DLZ's Rmax and Rmin on the HUD. A shot outside it counts against \"Shots inside the missile's reach\".",
-            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\"."
+            "he": "יש לירות ({key:69}) רק כשטווח המטרה בין Rmin ל-Rmax של ה-DLZ ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Shoot ({key:69}) inside the missile's reach: the target's range caret between the Rmax and Rmin ticks of the HUD's range scale. A shot outside it counts against \"Shots inside the missile's reach\".",
+            "he": "יש לירות ({key:69}) רק כשסמן הטווח של המטרה בין סימוני Rmin ו-Rmax בסרגל הטווח ב-HUD. ירי מחוץ לטווח נספר לחובה בסעיף \"שיגורים בתוך טווח הטיל\".",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Then on to steerpoint 3, climbing to 20,000 ft.",
@@ -3079,7 +3676,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -3096,7 +3694,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -3113,6 +3723,13 @@
             ],
             "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "The drones are shot down for real: MASTER ARM to ARM only in the area, the nose away from {base} and the coast. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "ירי חי על המל\"טים: MASTER ARM ל-ARM רק באזור, האף הרחק מ{base} ומהחוף. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -3137,6 +3754,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -3152,7 +3776,8 @@
         {
           "jets": [
             "f16d",
-            "f16i"
+            "f16i",
+            "f15i"
           ],
           "en": "Goggles down; take-off",
           "he": "יש להוריד את אמר\"ל ולהמריא"
@@ -3184,7 +3809,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -3192,7 +3829,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -3218,6 +3871,27 @@
             {
               "en": "Let's start the engine by the checklist.",
               "he": "נתניע לפי הבד\"ח."
+            }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "start_f15",
+          "when": [
+            "start"
+          ],
+          "startup": true,
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
+              "he": "נתניע את המנועים לפי הבד\"ח."
             }
           ]
         },
@@ -3304,6 +3978,26 @@
               "en": "Knock it off for today. Master arm off, and let's head home.",
               "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-OFF ונחזור הביתה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "home_f15",
+          "when": [
+            "fight_done"
+          ],
+          "jets": [
+            "f15i"
+          ],
+          "lines": [
+            {
+              "en": "Knock it off for today. Master arm safe, and let's head home.",
+              "he": "סיום קרב, זהו להיום. נעביר את ה-MASTER ARM ל-SAFE ונחזור הביתה."
+            }
           ]
         },
         {
@@ -3337,7 +4031,8 @@
       "missions": {
         "f16d": "f16d_air_to_air_check",
         "f16i": "f16i_air_to_air_check",
-        "f35i": "f35i_air_to_air_check"
+        "f35i": "f35i_air_to_air_check",
+        "f15i": "f15i_air_to_air_check"
       },
       "briefing": {
         "mission": [
@@ -3362,7 +4057,8 @@
           {
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ],
             "en": "One {jet}, Kidon 1, with the instructor in the back seat on the intercom. {base} tower and Eitam, the controller, on the radio.",
             "he": "כידון 1, {jet}, המדריכה במושב האחורי באינטרקום. בקשר: מגדל {base} ועיטם (בקר)."
@@ -3396,6 +4092,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1 and the last steerpoint lead round the prohibited areas.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. הנתיב דרך נקודות הציון הראשונה והאחרונה עוקף את השטחים האסורים לטיסה."
+          },
+          {
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. Steerpoint 3 is the fight's area. The training area lies south of Ramon, over the Negev. Steerpoint 1, 11 NM south of {base}, is the way out and the last steerpoint, the same point, the way home, west of the prohibited area by Rotem.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}, התנעה קרה מעמדת החניה. נקודת ציון 3: אזור הקרב. אזור האימונים מדרום לרמון, מעל הנגב. נקודת הציון הראשונה, 11 מייל דרומית ל{base}, היא נתיב היציאה, והאחרונה, באותה נקודה, נתיב החזרה, ממערב לשטח האסור ליד רותם.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "execution": [
@@ -3419,7 +4122,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15i"
             ],
             "en": "On the way, MASTER ARM to ARM ({key:125}): every shot at Red 1 is simulated all the same.",
             "he": "בדרך יש להעביר את MASTER ARM ל-ARM ({key:125}): הירי על אדום 1 מדומה גם כך."
@@ -3434,7 +4138,19 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות לעצירה מלאה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
@@ -3451,6 +4167,13 @@
             ],
             "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
             "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד."
+          },
+          {
+            "en": "Every shot at Red 1 is simulated: nothing leaves the jet that can hurt him. The fight's floor is 5,000 ft above the ground: below it, or the two jets more than 20 km apart (BVR: 150 km), the engagement is knocked off. At bingo fuel, 4,000 lb, knock it off and return to {base}. Alternate: Nevatim. \"Knock it off\" ({key:261}) from either jet ends the engagement at once.",
+            "he": "כל ירי על אדום 1 מדומה ואינו פוגע בו. רצפת הקרב: 5,000 רגל מעל הקרקע. מתחת לרצפה, או יותר מ-20 ק\"מ בין המטוסים (BVR: 150 ק\"מ), הקרב מסתיים. דלק בינגו, 4,000 ליברות: סיום קרב וחזרה ל{base}. שדה חלופי: נבטים. \"סיום קרב\" ({key:261}) מכל מטוס עוצר את הקרב מיד.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "jets": [
@@ -3475,6 +4198,13 @@
             ],
             "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower: {key:47}; Eitam on the radio menu's AWACS page ({key:47}). The instructor on the radio. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; היריב: אדום 1. מגדל {base} ועיטם (דף ה-AWACS) בתפריט הקשר ({key:47}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
+          },
+          {
+            "en": "Callsign Kidon 1; the aggressor Red 1. {base} tower on UHF 1 (preset 3) and the flight on UHF 2 (preset 8) at start-up; Eitam (preset 6) on UHF 1 after the take-off, UHF 1 back to 3 for the landing. All on the radio menu ({key:47}), Eitam on its AWACS page. The instructor on the intercom. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1; היריב: אדום 1. בהתנעה: מגדל {base} ב-UHF 1 (ערוץ 3), תדר המבנה ב-UHF 2 (ערוץ 8); אחרי ההמראה עיטם ב-UHF 1 (ערוץ 6), ולנחיתה UHF 1 חוזר לערוץ 3. הכול בתפריט הקשר ({key:47}), עיטם בדף ה-AWACS. המדריכה באינטרקום. מילת קוד: \"סיום קרב\".",
+            "jets": [
+              "f15i"
+            ]
           }
         ]
       },
@@ -3524,7 +4254,19 @@
         },
         {
           "en": "MASTER ARM OFF; back to {base}; full stop",
-          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה"
+          "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base} ולנחות לעצירה מלאה",
+          "jets": [
+            "f15i"
+          ]
         },
         {
           "wait": {
@@ -3532,7 +4274,23 @@
             "he": "המנוע כבוי: הסוף"
           },
           "en": "Shelter; shut down",
-          "he": "יש להסיע לדת\"ק ולכבות"
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Shelter; shut down",
+          "he": "יש להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off: the end",
+            "he": "המנועים כבויים: הסוף"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": []

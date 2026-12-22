@@ -27,13 +27,17 @@ This document is the inventory and the plan only. It changes no code. It holds:
 The Ra'am (F-15I) gets no column: Modern IAF flies it from the Hangar and Scramble with its flight model and 3D
 cockpit; its display frame (MPDs and MPCD: menus, programming, take command; `crates/iaf-avionics/src/mpd.rs`,
 [../../docs/f15i.md](../../docs/f15i.md) §4.2) is built and draws its ADI and HSI, with the UHF ADF's symbol (§4.4); its up-front controls
-(the F-15E's DATA, MENU and system pages over `ufc.rs`, the A/P key on the sim's autopilot, §4.5) and its overload warning system and warning tones (§6.1)
+(the F-15E's DATA, MENU and system pages over `ufc.rs`, the A/P key on the sim's autopilot, §4.5; its radios with
+guard, the KY-58 and Have Quick, heard by channel: `comms.rs`, 21 December 2026) and its overload warning system and warning tones (§6.1)
 are built and live (approved 21 December 2026, A198). Its radar (the APG-70I's row `F15I`
 on the real FCR's controls, R1–R13 under the F-15's names), A/A and A/G radar formats, TSD, data link (the JTIDS knob)
 and AIFF (R15) are built ([../../docs/f15i.md](../../docs/f15i.md) §4.3) and live (A200, 21 December 2026); its stations
 and stores are built ([weapons.md](weapons.md) §10). Its EW suite (E1 the TEWS format, E2 the MAW, E3 the jammer, E4 the
 CMDS on its keys) and pods (R14's TF from the built-in LANTIRN with the TF format and the HUD's TF cues, S11's TGT IR
-format, the GBU-28) are built (§4.6 there). Its Real HUD
+format, the GBU-28) are built (§4.6 there). Its INS and navigation (the INS's drift, the PP keeping sources with the GPS-aided mission
+navigator, the alignment's titling, the update submenus with real differences, the TACAN program, the point data's
+UTM, the NAV FLIR boresight, `crates/iaf-avionics/src/ins.rs`, `ufc/f15_nav.rs`, §4.5 there), its transponder's modes 4
+and 5, phasing and emergency (§6 there) and the JTIDS knob's four modes (§4.3 there) are built (21 December 2026). Its Real HUD
 (`crates/iaf-avionics/src/real_hud/f15e.rs`) and SPICE 1000 test (`tests/godot/test_raam.gd`) exist in reborn. Its research, its F-16I rows mapped to the F-15 and a proposed plan: [research/f15i.md](research/f15i.md)
 (14 December 2026).
 

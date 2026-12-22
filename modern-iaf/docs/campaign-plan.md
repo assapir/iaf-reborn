@@ -1144,7 +1144,11 @@ that intel sees coming (inferred).
 and its size against an ordinary day's); the expected salvo is the launchers standing times `missiles_per_launcher`
 plus the day's drones, both times that size. At `rules.defensive_salvo` or more the day is defensive: one strike
 objective instead of two, and a CAP package per station of `cap_stations` (East and North, each with the drones it
-meets), each a four-ship on station at a time, in turns of `rules.cap_turn_min` through the CAP window. The resolver
+meets), each a four-ship on station at a time, in turns of `rules.cap_turn_min` through the CAP window. The turns go
+in order to every squadron with the CAP task, the one with CAP as its only task first: in Epic Fury 109 Squadron's
+Barak and 69 Squadron's Ra'am (the F-15Is flew the intercepts of 13-14 April 2024 with AIM-7s,
+[research/f15i.md](research/f15i.md) §5.1; its CAP load is two AIM-7M, two AIM-120 and four Python 5 with no tank, as
+the AIM-7 may not be fired with a tank). An ordinary day's CAP of pairs is the CAP-only squadron's. The resolver
 fires the salvo the day's strikes left standing; it shares the drones between the stations, and each drone meets one
 station's jets with a chance per pair on station (`1 − (1 − cap_kill)^pairs`). An ordinary day keeps its one CAP of
 pairs.

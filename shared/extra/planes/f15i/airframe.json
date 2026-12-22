@@ -21,6 +21,7 @@
   "radar": { "km": 104.0, "ai_nm": 30.8 },
   "gun_rounds": 500,
   "flir": true,
+  "radios": "f15e",
   "receptacle": [2.3, -1.25, 0.45],
   "receptacle_door": "slipway",
   "weapons": {
@@ -61,6 +62,7 @@
     "radar.ai_nm": "the AI's sensor range: the 40 NM of every AI jet x 104 / 135 (the APG-70I's km against the F-15's Real 135 km), as the Sufa's 40 x 1.3",
     "receptacle": "the boom's receptacle in the left wing root (a pilot's account: the F-15's is the one fighter receptacle off the centre line, Fighter Sweep, \"From the cockpit: NASA F-15D refueling\", https://fightersweep.com/2387/from-the-cockpit-nasa-f-15d-refueling/): on the left intake trunk's top just ahead of the wing's root, read off our model (tools/f15i/raam.py; TO 1F-15E-1 names the receptacle but no figure places it: open)",
     "receptacle_door": "a hydraulically operated slipway door (TO 1F-15E-1 §I, Air refueling system); drawn by shared/aircraft/ar_door.gd",
+    "radios": "the F-15E's two UHF radios with guard, the KY-58 and Have Quick (TO 1F-15E-1 pp. 1-115 to 1-121): a radio line is heard only on a radio tuned to its speaker's frequency (crates/iaf-avionics/src/comms.rs, docs/f15i.md §4.5); every other jet hears every call",
     "flir": "a built-in targeting pod with a laser for the laser bombs (the GBU-28): Israel bought the LANTIRN navigation pod and the Sharpshooter targeting pod for its F-15Is (Aviation Week, 11 October 1996); the real pods hang on the intake pylons, which have no game station (inferred); docs/f15i.md §3",
     "gun_rounds": "F-15E: M61A1, 500 rounds (USAF fact sheet); the F-15I's own count is open",
     "weapons.arm_art": "its own Arming art, x_f15i (arm/arm.json; the front view setup renders from the model)",

@@ -14,12 +14,15 @@ const ID := "epic_fury"
 var dir := ""
 var vp: SubViewport
 var fe: Control
+## SHOT_JET: the player's jet (the Sufa, f16i, if unset; f15i: 69 Squadron's days).
+var jet := "f16i"
 
 
 func run() -> void:
 	campaign_page = load("res://menu/campaign_page.gd")
 	dir = OS.get_environment("SHOT_DIR")
 	check(dir != "", "SHOT_DIR is set")
+	jet = OS.get_environment("SHOT_JET") if OS.get_environment("SHOT_JET") != "" else "f16i"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var s := settings()
 	load("res://tests/test_front_end.gd").fixture(s)
@@ -28,7 +31,7 @@ func run() -> void:
 	for t in ["map/israel", "map/iran", "nomap/israel"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(t))
 		FileAccess.open(tmp.path_join(t + "/meta.json"), FileAccess.WRITE).store_string("{}")
-	s.sim_jet = "f16i"
+	s.sim_jet = jet
 	vp = SubViewport.new()
 	vp.size = Vector2i(1920, 1080)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -39,7 +42,7 @@ func run() -> void:
 	for lang in ["en", "he"]:
 		s.language = lang
 		s.pilot_name = "נועה גולן" if lang == "he" else "Noa Golan"
-		s.sim_jet = "f16i"
+		s.sim_jet = jet
 		IafCampaign.forget(db, s.pilot(), ID)
 		campaign_page.id = ID
 		campaign_page.terrain_dir = tmp.path_join("nomap")
@@ -53,7 +56,7 @@ func run() -> void:
 		st.prologue_flown = true
 		check(IafCampaign.set_state(db, s.pilot(), ID, JSON.stringify(st)), "state set")
 		for d in 3:
-			IafCampaign.day(db, s.pilot(), ID, "f16i", campaign_page._terrain())
+			IafCampaign.day(db, s.pilot(), ID, jet, campaign_page._terrain())
 			IafCampaign.flown(db, s.pilot(), ID, "")
 		var day4: String = IafCampaign.state(db, s.pilot(), ID)
 		await _page("campaign", "campaign", lang)
@@ -74,7 +77,7 @@ func run() -> void:
 					break
 		await _shot("refusal", lang)
 		check(IafCampaign.set_state(db, s.pilot(), ID, day4), "state set")
-		IafCampaign.day(db, s.pilot(), ID, "f16i", campaign_page._terrain())
+		IafCampaign.day(db, s.pilot(), ID, jet, campaign_page._terrain())
 		IafCampaign.flown(db, s.pilot(), ID, "")
 		await _page("campaign_results", "results", lang)
 		st = JSON.parse_string(IafCampaign.state(db, s.pilot(), ID))

@@ -1,7 +1,8 @@
 # The F-15I's up-front controls and warnings (docs/f15i.md §4.5, §6.1), headless: the UFC's rows drawn on the 3D
 # cockpit's UFC glass with its keys to click; command 250's keys work its pages (MENU, a TACAN channel entered by the
 # option button, the Alt + Return chord, DATA 1's speed for the HUD, MENU 2's ILS off, UHF 1's ADF and the HSI's ADF
-# symbol, MENU 1's A/P, AAI, TF and N-F, the A/P key, the NAV FLIR's polarity, the TF set clearance, UPDT SEL); the
+# symbol, MENU 1's A/P, AAI, TF and N-F, the A/P key, the NAV FLIR's polarity, the TF set clearance, UPDT SEL, the INS
+# model and the PP source submenu); the
 # OWS's allowable g and its tones (IafFlightSounds).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15i_ufc.gd --log-file <temp>
@@ -31,6 +32,9 @@ func run() -> void:
 			break
 		await fly(tv, 1.0)
 	await frames(2)
+	# At GC or STORE the UFC calls up the PP source submenu (TO p. 1-126); DATA brings DATA 1 back.
+	if String(c.ufc.state().f15_page) != "DATA 1":
+		tv._command([250, 18, 0])
 	var l: PackedStringArray = c.ufc15_lines()
 	check(l.size() == 6 and l[0].length() == 20 and l[0].contains("STR"), "DATA 1: six rows, the steerpoint: %s" % l)
 	tv._command([250, 12, 0])  # Alt + L: MENU
@@ -82,7 +86,21 @@ func run() -> void:
 	check(int(c.nav.get("scp_ft", 0)) == 500, "MENU 1 PB4: the TF set clearance 500 ft (%s)" % c.nav.get("scp_ft"))
 	for k in [12, 39, 40]:  # MENU 2, PB9 UPDT SEL, PB10 OFLY
 		tv._command([250, k, 0])
-	check(c.ufc15_lines()[0].begins_with("OFLY UPDT"), "UPDT SEL, OFLY: %s" % c.ufc15_lines())
+	check(c.ufc15_lines()[0].begins_with("OFLY "), "UPDT SEL, OFLY: %s" % c.ufc15_lines())
+	# The INS model (docs/f15i.md §4.5): the Ra'am's drift data fitted, each frame's step, MN the default source (no
+	# offset), MENU 2's PB4 the PP source submenu.
+	check(c.ins15.has("offset") and c.ins15.has("title"), "the F-15I's INS steps each frame: %s" % c.ins15)
+	check(c.ins_offset() == Vector2.ZERO and String(c.ins15.source) == "MN", "MN, GPS-aided: no offset")
+	for k in [12, 12, 34]:  # MENU 2 (from UPDATE: MENU 1, MENU 2), PB4
+		tv._command([250, k, 0])
+	l = c.ufc15_lines()
+	check(String(c.ufc.state().f15_page) == "PP SOURCE" and l[1].begins_with("*MN"), "PP SOURCE: %s" % l)
+	tv._command([250, 31, 0])  # PB1: INS
+	await fly(tv, 2.0)
+	check(String(c.ins15.source) == "INS", "PB1: the INS's position steers")
+	# The definition's 0.8 NM an hour fitted: the INS has drifted off (about 0.4 m a second).
+	check(c.ins_offset().length() > 0.2, "the INS drifts: %s m" % c.ins_offset())
+	c.steer_points()  # the steering's copies: no script error
 	# The OWS (fig. A9-28) and its tones.
 	var ag: float = ClassDB.class_call_static("IafFlightSounds", "allowable_g", 40000.0, 0.6)
 	check(is_equal_approx(ag, 9.0), "light and slow: 9 g allowed")

@@ -83,7 +83,8 @@
    "crews": 28,
    "tasks": [
     "strike",
-    "hunt"
+    "hunt",
+    "cap"
    ],
    "player": true
   },
@@ -257,6 +258,20 @@
    [
     "tank",
     2
+   ]
+  ],
+  "cap.f15i": [
+   [
+    "AIM-120C",
+    2
+   ],
+   [
+    "AIM-7M",
+    2
+   ],
+   [
+    "Python 5",
+    4
    ]
   ],
   "tanker.kc46a": []
@@ -1255,7 +1270,7 @@
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
-  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or eight small-diameter bombs on the CFTs' front stations (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5); the F-15I's: two Python 5 on each wing pylon's rails, a 610 US gal tank on each wing pylon (the TO's external tanks, docs/f15i.md §3), its bombs on the CFTs' front and rear stations (photos of 2024: two 2,000 lb JDAMs on each CFT; modern-iaf/docs/weapons.md §10), the hunt's AIM-120s on the CFTs' rear stations; a rack or the rails as {id, count}",
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or eight small-diameter bombs on the CFTs' front stations (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5); the F-15I's: two Python 5 on each wing pylon's rails, a 610 US gal tank on each wing pylon (the TO's external tanks, docs/f15i.md §3), its bombs on the CFTs' front and rear stations (photos of 2024: two 2,000 lb JDAMs on each CFT; modern-iaf/docs/weapons.md §10), the hunt's AIM-120s on the CFTs' rear stations; a rack or the rails as {id, count}; the F-15I's CAP (69 Squadron on the defensive days, as on the night of 13-14 April 2024 when the IAF's F-15Is came back from the intercepts with AIM-7s, research/f15i.md §5.1): two AIM-7M on the conformal tanks' lower front stations (the right one in the IDF's photo of jet 215), two AIM-120 on the lower rear ones, two Python 5 on each wing pylon's rails and no fuel tank, as the TO forbids the AIM-7's employment with a centreline or wing tank (fig. 5-9 sheet 8, note 6)",
   "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
   "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)",
@@ -1337,6 +1352,20 @@
    "8": "aim-120",
    "4": "tank-370",
    "6": "tank-370"
+  },
+  "cap.f15i": {
+   "1": {
+    "id": "python-5",
+    "count": 2
+   },
+   "9": {
+    "id": "python-5",
+    "count": 2
+   },
+   "3": "aim-120",
+   "7": "aim-120",
+   "4": "aim-7m",
+   "6": "aim-7m"
   },
   "strike.airbases.f15i": {
    "1": {

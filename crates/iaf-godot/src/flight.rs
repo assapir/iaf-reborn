@@ -877,6 +877,20 @@ impl IafFlight {
         varray![ran, need, done]
     }
 
+    /// The F-15E's INS (start.rs `ins_mode`, docs/f15i.md §4.5): [on HOLD, a GC alignment, navigating degraded].
+    #[func]
+    fn ins_mode(&self) -> VarArray {
+        let (held, gc, degd) = self.aircraft.as_ref().map_or((false, false, false), |ac| ac.ins_mode());
+        varray![held, gc, degd]
+    }
+
+    /// A present position entered on the F-15I's UFC: its INS starts a GC alignment again when it is aligning on the
+    /// ground (start.rs `ins_new_pp`); true when it did.
+    #[func]
+    fn ins_new_pp(&mut self) -> bool {
+        self.aircraft.as_mut().is_some_and(|ac| ac.ins_new_pp())
+    }
+
     // --- AI (docs/ai.md) ------------------------------------------------------------------------------
 
     /// An AI jet: the FM's AI "team" test (not on the player's side) and the Preferences AI level (0..2).

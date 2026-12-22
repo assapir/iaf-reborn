@@ -13,7 +13,7 @@
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
 const SECTIONS := ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]
-const JETS := ["f16d", "f16i", "f35i"]
+const JETS := ["f16d", "f16i", "f35i", "f15i"]
 ## The route's start: this far before steerpoint 1, m; its altitude (m) and speed (m/s, 420 kt).
 const BEFORE_M := 6000.0
 const ALT_M := 4572.0

@@ -196,7 +196,13 @@ Terms used on this page:
   Alt + Backspace CLR, Alt + L MENU, Alt + Home DATA, Alt + Page Up MARK, Alt + [ / ] UHF 1 / UHF 2 (PB5 / PB6), Alt +
   = / - the left channel knob, and Alt + Return then a digit within 2 s the option button of that number (0 is PB10):
   Alt + [ then Alt + Return, Ctrl + 2 turns UHF 1's ADF on or off ([f15i.md](f15i.md) §4.4).
-  The rest of the UFC (SHF, the point, A/P, I/P, EMIS LMT, GREC C/M, the right channel knob) is clicked in the 3D
+  The rest of the UFC has the F-15I's keys: record 174 (command 254), Alt + U, and record 282 (command 254 p1 -1),
+  Shift + Alt + U, turn UHF 2's channel knob up / down; record 191, Alt + K, is I/P and record 18, A, the A/P key;
+  records 283–287 (command 250) are SHF (Shift + Alt + S), the point (Shift + Alt + .), EMIS LMT (Shift + Alt + E)
+  and GREC C/M of UHF 1 / UHF 2 (Shift + Alt + [ / ]). Records 280 / 281 (command 306 p1 0 / 1), Ctrl + Shift + [ /
+  ], are the throttle's microphone switch forward / aft: UHF 1 / UHF 2 transmits, and the radio menu opens. Record
+  288 (command 307), Ctrl + Alt + Q, is the intercom panel's voice warning silence, a minute
+  ([f15i.md](f15i.md) §4.5, §6). Records 266–279 are empty slots. The VOL and BRT knobs are clicked in the 3D
   cockpit. Shift + N (record 255) flips its night-vision goggles too.
   The F-15I's console switches used in flight (command 326, `terrain_view.gd F15_SWITCHES`, [f15i.md](f15i.md) §4.1)
   take Ctrl + Alt keys, records 306–318: F the fuel dump, C the CFT emergency transfer's next position, B / V the

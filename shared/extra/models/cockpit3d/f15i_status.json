@@ -55,7 +55,7 @@
 },
 "INS": {
 "status": "works",
-"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob."
+"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with the F-15E's titling, HOLD while moving and the INS's drift (docs/f15i.md §4.5)."
 },
 "RADAR": {
 "status": "works",
@@ -86,8 +86,8 @@
 "note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and, with the low altitude warning enabled, call \"Low altitude\" (docs/f15i.md §4.1)."
 },
 "JTIDS": {
-"status": "partly",
-"note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD (inferred: the positions' own modes are not built). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
+"status": "works",
+"note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD; NORM refreshes them every 4 s, POLL every 12 s, SIL receives only, HOLD keeps the last picture (inferred; docs/f15i.md §4.3). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
 },
 "HUD_BRT": {
 "status": "works",

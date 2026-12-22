@@ -38,6 +38,8 @@ The list holds the calls of the moment:
 
 The tower that answers is the base nearest to you, within about 18 km.
 
+The F-15I hears and calls only on the channel its radio is tuned to. Channels 1 to 5 are the towers of Ramon, Nevatim, Hatzerim, Ramat David and Tel Nof, 6 is the Eitam, 7 the tanker and 8 your flight. When the one you call is on another channel, the menu names the channel to select.
+
 === The calls on the ground, in order <tower-ground>
 
 #idx("Start-up clearance")#idx("Taxi clearance")#idx("Line-up clearance")#idx("Take-off clearance")Your callsign is Kidon 1 (kidon style: the first flight is Kidon 1, the next Kidon 2, and a flight's jets are Kidon 1-1, 1-2 and so on). The runway in the tower's answers is the runway in use: your mission's runway, or its other end when the wind blows from behind it (@tower-wind).

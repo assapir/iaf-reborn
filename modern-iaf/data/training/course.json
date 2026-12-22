@@ -11,7 +11,7 @@
     "engine_fire": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Engine fire in flight", "he": "אש במנוע בטיסה"}},
     "flameout": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Flameout", "he": "המנוע כבה באוויר"}},
     "hydraulic": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i", "f15i"], "label": {"en": "Hydraulic failure", "he": "תקלה הידראולית"}},
-    "gear_fault": {"at": "airborne", "window_s": [120, 900], "jets": ["f35i"], "label": {"en": "Landing gear fault", "he": "תקלת כן נסע"}},
+    "gear_fault": {"at": "airborne", "window_s": [120, 900], "jets": ["f35i", "f15i"], "label": {"en": "Landing gear fault", "he": "תקלת כן נסע"}},
     "epu": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i"], "label": {"en": "Flight on the EPU", "he": "טיסה על ה-EPU"}},
     "emer_gen": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i"], "label": {"en": "Flight on the emergency generator", "he": "טיסה על גנרטור החירום"}},
     "flight_controls": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Flight control fault", "he": "תקלת בקרת טיסה"}},

@@ -945,7 +945,8 @@
       stroke: if enter { none } else { edge },
       stack(
         spacing: 2pt,
-        text(size: 6.5pt, weight: 700, fill: if held { white } else if r != none { ink } else { muted }, c.legend),
+        // Left to right in Hebrew too, or [ ] < are drawn mirrored.
+        text(dir: ltr, size: 6.5pt, weight: 700, fill: if held { white } else if r != none { ink } else { muted }, c.legend),
         body,
       ),
     )))
@@ -966,7 +967,7 @@
           columns: (11pt, 8pt, 1fr),
           column-gutter: 3pt,
           align: horizon,
-          kb-no(i + 1), kb-mark(r.group), [#strong(c.name)#h(4pt)#r.label.at(lang)],
+          kb-no(i + 1), kb-mark(r.group), [#box(text(dir: ltr, strong(c.name)))#h(4pt)#r.label.at(lang)],
         )))),
     )
   }

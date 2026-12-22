@@ -17,7 +17,7 @@
 #     -s ../modern-iaf/tests/test_formation_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only] [-- --full]
 extends "res://tests/test_mvp.gd"
 
-const UNITS := ["f16d", "f16i", "f35i"]
+const UNITS := ["f16d", "f16i", "f35i", "f15i"]
 const TESTS := [
 	"start",
 	"idle",

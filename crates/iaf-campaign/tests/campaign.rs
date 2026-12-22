@@ -122,7 +122,7 @@ fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
         if !ato.defensive {
             ordinary += 1;
             assert_eq!(caps.len(), 1, "an ordinary day: one CAP of pairs");
-            assert!(caps[0].flights.iter().all(|f| f.count == 2));
+            assert!(caps[0].flights.iter().all(|f| f.count == 2 && f.squadron == "109"), "the Barak's own CAP");
             continue;
         }
         seen += 1;
@@ -133,6 +133,8 @@ fn a_big_salvo_makes_a_defensive_day_with_cap_stations() {
             let w = p.window.unwrap();
             let turns = p.flights.len() as u32 * r.rules.cap_turn_min;
             assert!(turns >= w[1] - w[0], "the turns cover the window");
+            let sqs: Vec<&str> = p.flights.iter().map(|f| f.squadron.as_str()).collect();
+            assert_eq!(&sqs[..2], ["109", "69"], "the CAP squadrons' four-ships take turns: {sqs:?}");
         }
         assert!(strikes <= 2, "one objective (and its SEAD) on a defensive day: {strikes}");
         // Each station's CAP four-ship flies its station's raid with the day's drones (§14).

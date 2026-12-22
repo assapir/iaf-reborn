@@ -267,7 +267,7 @@ func _horizon(d, col: Color) -> void:
 
 ## The steerpoint: a triangle at its range and bearing, its number under it (the VSD's destination).
 func _steerpoint(d, col: Color, nm: float, h: float) -> void:
-	var wps: Array = d.cockpit.waypoints
+	var wps: Array = d.cockpit.nav_waypoints()
 	var i: int = d.cockpit.current_waypoint
 	if i < 0 or i >= wps.size():
 		return

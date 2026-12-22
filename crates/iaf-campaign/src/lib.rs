@@ -788,9 +788,13 @@ impl State {
                 .map_or(packages.len(), |i| i + 1);
             packages.insert(at, t);
         }
-        // CAP over Israel against the drones, every day (§14): a pair at a time; on a defensive day each station a
-        // four-ship at a time, in turns through the window.
-        if let Some(sq) = by_task("cap").first() {
+        // CAP over Israel against the drones, every day (§14): a pair at a time, by the squadron with CAP as its only
+        // task; on a defensive day each station a four-ship at a time, in turns through the window, the turns shared
+        // in order by every squadron with the CAP task (the F-15Is flew the intercepts of 13-14 April 2024,
+        // research/f15i.md §5.1).
+        let mut caps = by_task("cap");
+        caps.sort_by_key(|s| s.tasks.len());
+        if let Some(sq) = caps.first() {
             let c0 = ru.cap_windows.first().copied().unwrap_or([0, 0, 0]);
             let w = [c0[1], c0[2]];
             if defensive && !r.cap_stations.is_empty() && ru.cap_turn_min > 0 {
@@ -801,7 +805,9 @@ impl State {
                         label: st.label.clone(),
                         window: Some(w),
                         flights: (0..turns)
-                            .map(|k| flight(sq, 4, "cap", c0[0] + k * ru.cap_turn_min, vec![]))
+                            .map(|k| {
+                                flight(caps[k as usize % caps.len()], 4, "cap", c0[0] + k * ru.cap_turn_min, vec![])
+                            })
                             .collect(),
                         ..Package::default()
                     });

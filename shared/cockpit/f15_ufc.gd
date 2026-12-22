@@ -32,13 +32,19 @@ const PB := {
 const KX := [501, 526, 551, 576, 601, 627]
 const KY := [661, 685, 710, 735, 758]
 const KEYS := [[46, 1, 2, 3, 47], [50, 4, 5, 6, 44], [41, 7, 8, 9, 42], [43, 11, 0, 18, 12]]
-## EMIS LMT right of the keypad, the UHF channel knobs by the scratchpad row (a click on the upper half steps up).
+## EMIS LMT right of the keypad; the UHF channel knobs by the scratchpad row, the VOL knobs below them (R1 inside R3
+## on the left, R2 inside R4 on the right) and BRT under the left one (TO 1F-15E-1 fig. 1-18, the panel's `knobs`). A
+## click on a knob's upper half turns it up, on its lower half down; on a VOL knob's left / right side its outer ring.
 const EMIS := Vector2(679.5, 717.5)
-const KNOBS := [Vector2(476.8, 692.5), Vector2(647, 692.5)]
+const KNOBS := [Vector2(459.5, 644), Vector2(669.5, 641)]
+const VOLS := [Vector2(476.8, 692.5), Vector2(647, 692.5)]
+const BRT := Vector2(478, 742)
 
 var cockpit
 var _font: Font
 var shown := PackedStringArray()
+## The BRT knob's level the rows are drawn at (IafUfc.comms_state brt).
+var brt := 1.0
 
 
 func _ready() -> void:
@@ -47,8 +53,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var l: PackedStringArray = cockpit.ufc15_lines() if cockpit != null else PackedStringArray()
-	if l != shown:
+	var b: float = float(cockpit.ufc.comms_state().brt) if not l.is_empty() else brt
+	if l != shown or b != brt:
 		shown = l
+		brt = b
 		queue_redraw()
 		var vp := get_parent() as SubViewport
 		if vp != null:  # its viewport redraws only on a change of rows
@@ -70,7 +78,7 @@ func _draw() -> void:
 					at + Vector2(-_font.get_char_size(line.unicode_at(j), fs).x / 2.0, fs * 0.35),
 					line[j],
 					fs,
-					INK
+					Color(INK, brt)
 				)
 
 
@@ -88,4 +96,12 @@ static func points(unit: float) -> Dictionary:
 	d[21] = to.call(KNOBS[0] + Vector2(0, 4))
 	d[48] = to.call(KNOBS[1] - Vector2(0, 4))
 	d[49] = to.call(KNOBS[1] + Vector2(0, 4))
+	# The VOL knobs and BRT, F15Key::Vol's numbers: 51 / 52 R1 up / down, 53 / 54 R2, 55 / 56 R3, 57 / 58 R4, 59 / 60 BRT.
+	for i in 2:
+		d[51 + 2 * i] = to.call(VOLS[i] - Vector2(0, 4))
+		d[52 + 2 * i] = to.call(VOLS[i] + Vector2(0, 4))
+		d[55 + 2 * i] = to.call(VOLS[i] + Vector2(6, 0))
+		d[56 + 2 * i] = to.call(VOLS[i] - Vector2(6, 0))
+	d[59] = to.call(BRT - Vector2(0, 4))
+	d[60] = to.call(BRT + Vector2(0, 4))
 	return d

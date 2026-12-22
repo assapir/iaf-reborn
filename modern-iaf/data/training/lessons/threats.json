@@ -202,7 +202,8 @@
       "missions": {
         "f16d": "f16d_threats_rwr",
         "f16i": "f16i_threats_rwr",
-        "f35i": "f35i_threats_rwr"
+        "f35i": "f35i_threats_rwr",
+        "f15i": "f15i_threats_rwr"
       },
       "briefing": {
         "mission": [
@@ -234,7 +235,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -278,6 +280,13 @@
             ]
           },
           {
+            "en": "Before the take-off put the threat display on the MPCD: its M button (PB11), then TEWS (PB13), clicked. On the way to steerpoint 1 watch it: the site's symbol and its bearing. A search shows the symbol alone, a lock a square round it, a launch a flashing circle and the launch tone; the missile warning adds an M at the missile's bearing, with SAM and the seconds to impact. At a launch drop chaff ({key:70}) and flares ({key:71}) at once and turn hard until the site is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. As the missile closes, drop chaff each second until it has passed; then hold that heading until out of the site's reach. MASTER ARM stays at SAFE.",
+            "he": "לפני ההמראה יש להציג את צג האיומים ב-MPCD: לחצן M ‏(PB11) ואחר כך TEWS ‏(PB13), בלחיצה. בדרך לנקודת ציון 1 יש לעקוב אחריו: סמל האתר והכיוון אליו. בסריקה מופיע הסמל לבדו, בנעילה ריבוע סביבו, ובשיגור עיגול מהבהב וצליל שיגור; התרעת הטילים מוסיפה M בכיוון הטיל, עם SAM והשניות עד הפגיעה. בשיגור יש לשחרר מיד מוץ ({key:70}) ונורים ({key:71}) ולבצע פנייה חדה עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. כשהטיל מתקרב יש לשחרר מוץ בכל שנייה עד שיחלוף, ואחר כך להחזיק את הכיוון עד היציאה מטווח האתר. MASTER ARM נשאר ב-SAFE.",
+            "jets": [
+              "f15i"
+            ]
+          },
+          {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
@@ -285,7 +294,19 @@
         "coordination": [
           {
             "en": "Site 2 is up and fires at the jet in range: a hit fails the lesson. At bingo fuel, head home to {base}.",
-            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעה מכשילה את התרגול. דלק בינגו: חזרה ל{base}."
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעה מכשילה את התרגול. דלק בינגו: חזרה ל{base}.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Site 2 is up and fires at the jet in range: a hit fails the lesson. Bingo: 4,000 lb, then home to {base}. Alternate: Nevatim.",
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעה מכשילה את התרגול. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: נבטים.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "signal": [
@@ -294,7 +315,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -341,7 +363,23 @@
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Back to {base}; full stop; shelter; shut down",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off on the parking spot",
+            "he": "המנועים כבויים בעמדת החניה"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -359,6 +397,11 @@
         },
         {
           "id": "start",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "start"
           ],
@@ -366,6 +409,21 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי הבד\"ח."
+            }
+          ]
+        },
+        {
+          "id": "start_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
               "he": "נתניע לפי הבד\"ח."
             }
           ]
@@ -438,7 +496,8 @@
       "missions": {
         "f16d": "f16d_threats_defeat_sam",
         "f16i": "f16i_threats_defeat_sam",
-        "f35i": "f35i_threats_defeat_sam"
+        "f35i": "f35i_threats_defeat_sam",
+        "f15i": "f15i_threats_defeat_sam"
       },
       "briefing": {
         "mission": [
@@ -465,7 +524,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -496,7 +556,20 @@
           {
             "diagram": "sam_masking",
             "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
-            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at SAFE.",
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-SAFE.",
+            "diagram": "sam_masking",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -506,7 +579,19 @@
         "coordination": [
           {
             "en": "Site 2 is up and fires at the jet in range: the hits count against you. At bingo fuel, head home to {base}.",
-            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. דלק בינגו: חזרה ל{base}."
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. דלק בינגו: חזרה ל{base}.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Site 2 is up and fires at the jet in range: the hits count against you. Bingo: 4,000 lb, then home to {base}. Alternate: Nevatim.",
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: נבטים.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "signal": [
@@ -515,7 +600,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -555,7 +641,23 @@
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Back to {base}; full stop; shelter; shut down",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off on the parking spot",
+            "he": "המנועים כבויים בעמדת החניה"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -573,6 +675,11 @@
         },
         {
           "id": "start",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "start"
           ],
@@ -580,6 +687,21 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי הבד\"ח."
+            }
+          ]
+        },
+        {
+          "id": "start_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
               "he": "נתניע לפי הבד\"ח."
             }
           ]
@@ -652,7 +774,8 @@
       "missions": {
         "f16d": "f16d_threats_strike_sam",
         "f16i": "f16i_threats_strike_sam",
-        "f35i": "f35i_threats_strike_sam"
+        "f35i": "f35i_threats_strike_sam",
+        "f15i": "f15i_threats_strike_sam"
       },
       "briefing": {
         "mission": [
@@ -679,7 +802,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -723,19 +847,50 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "en": "The load is fixed: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
+            "jets": [
+              "f15i"
+            ]
+          },
+          {
             "diagram": "sam_strike",
             "en": "The release: from steerpoint 1 fly level at 25,000 ft towards Site 2 and release ({key:69}) as soon as the HUD shows IN RNG. From that height IN RNG comes outside the site's reach, and its missile does not reach that high. Then turn away at once. The site's destruction is graded, and so are the hits and the time in its sight.",
             "he": "השחרור: מנקודת ציון 1 יש לטוס ישר ב-25,000 רגל לעבר אתר 2 ולשחרר ({key:69}) ברגע שב-HUD מופיע IN RNG. מהגובה הזה IN RNG מופיע מחוץ לטווח האתר, והטיל שלו לא מגיע לגובה כזה. אחר כך יש לפנות מיד החוצה. השמדת האתר נבדקת, וכך גם הפגיעות והזמן בשדה הראייה שלו."
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
           {
             "en": "Site 2 is up and fires at the jet in range: the hits count against you. MASTER ARM to ARM only for the strike, and back to OFF after the release. At bingo fuel, head home to {base}.",
-            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה, וחזרה ל-OFF אחרי השחרור. דלק בינגו: חזרה ל{base}."
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה, וחזרה ל-OFF אחרי השחרור. דלק בינגו: חזרה ל{base}.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Site 2 is up and fires at the jet in range: the hits count against you. MASTER ARM to ARM only for the strike, and back to SAFE after the release. Bingo: 4,000 lb, then home to {base}. Alternate: Nevatim.",
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה, וחזרה ל-SAFE אחרי השחרור. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: נבטים.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "signal": [
@@ -744,7 +899,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -784,7 +940,23 @@
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off on the parking spot",
+            "he": "המנועים כבויים בעמדת החניה"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -802,6 +974,11 @@
         },
         {
           "id": "start",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "start"
           ],
@@ -809,6 +986,21 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי הבד\"ח."
+            }
+          ]
+        },
+        {
+          "id": "start_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
               "he": "נתניע לפי הבד\"ח."
             }
           ]
@@ -881,7 +1073,8 @@
       "missions": {
         "f16d": "f16d_threats_night",
         "f16i": "f16i_threats_night",
-        "f35i": "f35i_threats_night"
+        "f35i": "f35i_threats_night",
+        "f15i": "f15i_threats_night"
       },
       "briefing": {
         "mission": [
@@ -908,7 +1101,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -938,12 +1132,37 @@
           },
           {
             "en": "What changes at night: the goggles down before the take-off ({key:255}) in the F-16s, the helmet's night camera on ({key:254}) in the F-35I. The site's radar needs no light: it sees the jet by night as by day.",
-            "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). מכ\"ם האתר לא צריך אור: הוא רואה את המטוס בלילה כמו ביום."
+            "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). מכ\"ם האתר לא צריך אור: הוא רואה את המטוס בלילה כמו ביום.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "What changes at night: the goggles down before the take-off ({key:255}). The site's radar needs no light: it sees the jet by night as by day.",
+            "he": "מה משתנה בלילה: יש להוריד את אמר\"ל לפני ההמראה ({key:255}). מכ\"ם האתר לא צריך אור: הוא רואה את המטוס בלילה כמו ביום.",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "diagram": "sam_masking",
             "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at OFF.",
-            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF."
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-OFF.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "From steerpoint 1 fly low to steerpoint 2, keeping the terrain between the jet and Site 2. If the site locks on (a square on the threat display), turn until it is at 3 or 9 o'clock: its radar loses a jet that flies across its line of sight. The time the site sees the jet is graded, and so is every hit. Chaff ({key:70}) and flares ({key:71}) at a launch. MASTER ARM stays at SAFE.",
+            "he": "מנקודת ציון 1 יש לטוס נמוך לנקודת ציון 2, כשהשטח מסתיר את המטוס מאתר 2. אם האתר ננעל (ריבוע בצג האיומים), יש לפנות עד שהאתר יהיה בשעה 3 או בשעה 9: המכ\"ם שלו מאבד מטוס שטס בניצב לקו הראייה אליו. הזמן שהאתר רואה את המטוס נבדק, וכך גם כל פגיעה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71}). MASTER ARM נשאר ב-SAFE.",
+            "diagram": "sam_masking",
+            "jets": [
+              "f15i"
+            ]
           },
           {
             "en": "Then back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -953,7 +1172,19 @@
         "coordination": [
           {
             "en": "Site 2 is up and fires at the jet in range: the hits count against you. At bingo fuel, head home to {base}.",
-            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. דלק בינגו: חזרה ל{base}."
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. דלק בינגו: חזרה ל{base}.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Site 2 is up and fires at the jet in range: the hits count against you. Bingo: 4,000 lb, then home to {base}. Alternate: Nevatim.",
+            "he": "אתר 2 פעיל ויורה על המטוס בטווחו: פגיעות נספרות לחובתכם. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: נבטים.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "signal": [
@@ -962,7 +1193,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1002,7 +1234,23 @@
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "Back to {base}; full stop; shelter; shut down",
+          "he": "יש לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off on the parking spot",
+            "he": "המנועים כבויים בעמדת החניה"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ],
       "calls": [
@@ -1020,6 +1268,11 @@
         },
         {
           "id": "start",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "start"
           ],
@@ -1027,6 +1280,21 @@
           "lines": [
             {
               "en": "Let's start the engine by the checklist.",
+              "he": "נתניע לפי הבד\"ח."
+            }
+          ]
+        },
+        {
+          "id": "start_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Let's start the engines by the checklist.",
               "he": "נתניע לפי הבד\"ח."
             }
           ]
@@ -1099,7 +1367,8 @@
       "missions": {
         "f16d": "f16d_threats_check",
         "f16i": "f16i_threats_check",
-        "f35i": "f35i_threats_check"
+        "f35i": "f35i_threats_check",
+        "f15i": "f15i_threats_check"
       },
       "briefing": {
         "mission": [
@@ -1126,7 +1395,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1170,6 +1440,13 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "en": "The load is fixed: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
+            "jets": [
+              "f15i"
+            ]
+          },
+          {
             "diagram": "sam_strike",
             "en": "The strike on Site 2 with Site 3 close by: level at 25,000 ft, release the GPS bombs as soon as the HUD shows IN RNG, outside Site 2's reach, then turn away at once. Chaff ({key:70}) and flares ({key:71}) at a launch.",
             "he": "התקיפה על אתר 2 כשאתר 3 קרוב אליו: בטיסה ישרה ב-25,000 רגל יש לשחרר את פצצות ה-GPS ברגע שב-HUD מופיע IN RNG, מחוץ לטווח אתר 2, ולפנות מיד החוצה. בשיגור יש לשחרר מוץ ({key:70}) ונורים ({key:71})."
@@ -1180,13 +1457,37 @@
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
-            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+            "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "coordination": [
           {
             "en": "Sites 2 and 3 are up and fire at the jet in range: the hits count against you. MASTER ARM to ARM only for the strike. At bingo fuel, head home to {base}.",
-            "he": "אתרים 2 ו-3 פעילים ויורים על המטוס בטווחם: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה. דלק בינגו: חזרה ל{base}."
+            "he": "אתרים 2 ו-3 פעילים ויורים על המטוס בטווחם: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה. דלק בינגו: חזרה ל{base}.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "en": "Sites 2 and 3 are up and fire at the jet in range: the hits count against you. MASTER ARM to ARM only for the strike. Bingo: 4,000 lb, then home to {base}. Alternate: Nevatim.",
+            "he": "אתרים 2 ו-3 פעילים ויורים על המטוס בטווחם: פגיעות נספרות לחובתכם. MASTER ARM ל-ARM רק לתקיפה. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: נבטים.",
+            "jets": [
+              "f15i"
+            ]
           }
         ],
         "signal": [
@@ -1195,7 +1496,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1235,7 +1537,23 @@
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "the engines off on the parking spot",
+            "he": "המנועים כבויים בעמדת החניה"
+          },
+          "jets": [
+            "f15i"
+          ]
         }
       ]
     }

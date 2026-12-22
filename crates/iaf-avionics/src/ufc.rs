@@ -15,7 +15,9 @@ use crate::cmds::{Dispense, Program};
 use crate::frame::{utm36n, utm36n_geo};
 
 mod f15;
+mod f15_nav;
 pub use f15::{Air, F15, F15Key, F15Page};
+pub use f15_nav::{EMERGENCY_CODE, F15Nav, Iff, Phase, TcnStn};
 
 /// The DED's width (characters).
 pub const W: usize = 24;
@@ -46,27 +48,9 @@ pub const STATIONS: [Station; 5] = [
     Station { name: "TEL NOF", channel: 31, y_band: false, lat: 31.8395, lon: 34.8218, elev_ft: 194.0 },
 ];
 
-/// A UHF transmitter the F-15I's ADF points at (TO 1F-15E-1 p. 1-114: the UHF radios' automatic direction finding):
-/// a base's tower (a [`STATIONS`] index), the Eitam or the tanker.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum UhfTx {
-    Tower(usize),
-    Awacs,
-    Tanker,
-}
-
-/// Who transmits on which UHF preset (ours, inferred: the IAF's frequencies are not public): presets 1–5 the bases'
-/// towers in [`STATIONS`]' order, 6 the Eitam, 7 the tanker.
-pub const UHF_TX: [(u8, UhfTx); 7] = [
-    (1, UhfTx::Tower(0)),
-    (2, UhfTx::Tower(1)),
-    (3, UhfTx::Tower(2)),
-    (4, UhfTx::Tower(3)),
-    (5, UhfTx::Tower(4)),
-    (6, UhfTx::Awacs),
-    (7, UhfTx::Tanker),
-];
-
+/// Who transmits on which UHF preset (ours, inferred: the IAF's frequencies are not public) is
+/// [`crate::comms::Agency::preset`]: presets 1–5 the bases' towers in [`STATIONS`]' order, 6 the Eitam, 7 the tanker, 8
+/// the flight's own frequency.
 /// The radios' presets, kHz (ours: the IAF's frequencies are not public; values in the UHF military band 225–400 MHz
 /// and the VHF air band 118–137 MHz, inferred).
 pub const UHF_PRESETS: [u32; 20] = [
@@ -407,6 +391,11 @@ pub enum Effect {
     NavFlir(&'static str),
     /// The F-15I's UFC: the TF set clearance (ft, one of nav_pod::SCP_FT).
     TfScp(f64),
+    /// The F-15I's UFC: a present position entered on the PP keeping submenu (the flight model's INS restarts its
+    /// alignment on the ground: TO p. 1-126).
+    InsPp,
+    /// The F-15I's UFC: UHF 1 (false) or UHF 2 (true) took the time of day from its net (its tones heard).
+    Tod(bool),
 }
 
 /// A radio: its preset, or a frequency typed in (kHz).
@@ -599,6 +588,15 @@ impl Default for Ufc {
             f15: F15::default(),
         }
     }
+}
+
+/// The index in [`STATIONS`] of the station nearest (e, n) (UTM 36N metres).
+fn nearest_station(e: f64, n: f64) -> usize {
+    let d = |s: &Station| {
+        let [se, sn] = utm36n(s.lon, s.lat);
+        (se - e).hypot(sn - n)
+    };
+    (0..STATIONS.len()).min_by(|&a, &b| d(&STATIONS[a]).total_cmp(&d(&STATIONS[b]))).unwrap_or(0)
 }
 
 /// Pads or cuts `s` to the DED's width.
@@ -1086,16 +1084,16 @@ impl Ufc {
         if !self.f15.adf {
             return None;
         }
-        let khz = self.uhf.khz(&UHF_PRESETS);
-        let tx = UHF_TX.iter().find(|(p, _)| UHF_PRESETS[usize::from(*p - 1)] == khz)?.1;
-        let (name, [e, n, ft]) = match tx {
-            UhfTx::Tower(i) => {
+        let khz = self.f15.comms.khz(0, self.uhf, &self.f15.presets);
+        let (name, [e, n, ft]) = match crate::comms::Agency::by_khz(khz)? {
+            crate::comms::Agency::Tower(i) => {
                 let s = &STATIONS[i];
                 let [e, n] = utm36n(s.lon, s.lat);
                 (s.name, [e, n, s.elev_ft + 30.0])
             }
-            UhfTx::Awacs => ("EITAM", nav.awacs_at?),
-            UhfTx::Tanker => ("TANKER", nav.tanker_at?),
+            crate::comms::Agency::Eitam => ("EITAM", nav.awacs_at?),
+            crate::comms::Agency::Tanker => ("TANKER", nav.tanker_at?),
+            _ => return None,
         };
         let (b, d) = nav.to(e, n);
         let reach = 1.23 * (nav.alt_ft.max(0.0).sqrt() + ft.max(0.0).sqrt()) * NM;
@@ -1429,14 +1427,16 @@ impl Ufc {
     /// The TACAN tuned to the station nearest (e, n) (UTM 36N metres), X band: the jet's home base at the start
     /// (ours: the pilot's preset, inferred). Without it every jet started on Ramon's channel.
     pub fn tune_nearest(&mut self, e: f64, n: f64) {
-        let d = |s: &Station| {
-            let [se, sn] = utm36n(s.lon, s.lat);
-            (se - e).hypot(sn - n)
-        };
-        if let Some(s) = STATIONS.iter().min_by(|a, b| d(a).total_cmp(&d(b))) {
-            self.tcn_chan = s.channel;
-            self.tcn_y = s.y_band;
-        }
+        let s = &STATIONS[nearest_station(e, n)];
+        self.tcn_chan = s.channel;
+        self.tcn_y = s.y_band;
+    }
+
+    /// The F-15I's UHF 1 on the tower preset of the station nearest (e, n): the home base's at the start (ours,
+    /// inferred: the crew's preflight setting; UHF 2 starts on the flight's, `F15::default`).
+    pub fn tune_home_uhf(&mut self, e: f64, n: f64) {
+        self.uhf = Radio { preset: nearest_station(e, n) as u8 + 1, manual: None };
+        self.f15.comms.uhf[0].guard_ch = false;
     }
 
     /// The backup UHF panel's channel knob (the UHF goes to BACKUP on it), one channel on.

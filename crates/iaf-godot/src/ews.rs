@@ -313,6 +313,18 @@ impl IafEws {
         self.link.set_power(on);
     }
 
+    /// The F-15I's JTIDS knob: 1 POLL, 2 NORM, 3 SIL, 4 HOLD (the link on), 0 OFF (`datalink::Mode`).
+    #[func]
+    fn link_mode(&mut self, knob: i64) {
+        use iaf_avionics::datalink::Mode;
+        if self.link.power != (knob > 0) {
+            self.link.set_power(knob > 0);
+        }
+        if knob > 0 {
+            self.link.set_mode([Mode::Poll, Mode::Norm, Mode::Sil, Mode::Hold][(knob.min(4) - 1) as usize]);
+        }
+    }
+
     #[func]
     fn link_on(&self) -> bool {
         self.link.power

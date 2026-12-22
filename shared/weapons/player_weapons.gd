@@ -283,6 +283,13 @@ var _gun_k := 1
 var _gun_sound: Node
 var _seek_sound: Node
 var _lock_sound: Node
+## Ours, the F-15I's intercom panel WPN knob (IafUfc.comms_state wpn, terrain_view.gd): the missiles' tones' level.
+var tone_volume := 1.0:
+	set(v):
+		if v != tone_volume:
+			tone_volume = v
+			for p in [_seek_sound, _lock_sound]:
+				Rwr.scaled(p, v)
 ## The jet's bdb type code and the stores / gun attach points (descriptor, glTF metres).
 var jet_type := 100
 var descriptor := {}
@@ -578,7 +585,7 @@ func own() -> Dictionary:
 	# Ours: the current steerpoint (the real FCR's A-G cursor starts there, CZ returns it; radar.rs Own.steer).
 	var c = host.get("cockpit")
 	if c != null and c.current_waypoint >= 0 and c.current_waypoint < c.waypoints.size():
-		var sp: Vector2 = c.waypoints[c.current_waypoint].world
+		var sp: Vector2 = c.nav_waypoints()[c.current_waypoint].world  # where the F-15I's INS puts it
 		o.steer = Vector3(sp.x, sp.y, 0.0)
 	o.merge(seeker_view())
 	return o
@@ -2327,6 +2334,8 @@ func _tone(kind: String) -> void:
 		if kind == pair[0]:
 			if cur == null:
 				set(pair[1], host.sounds.play(pair[2]))
+				if tone_volume != 1.0:
+					Rwr.scaled(get(pair[1]), tone_volume)
 		elif cur != null:
 			host.sounds.stop(cur)
 			set(pair[1], null)

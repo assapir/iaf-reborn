@@ -1,0 +1,130 @@
+{
+  "category": "training",
+  "time": "08:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15i",
+    "base": "Hatzerim",
+    "at": "parking",
+    "count": 2,
+    "elevation_m": 221,
+    "pairs": true,
+    "seat": 2
+  },
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "runway": "28L",
+  "route": [
+    {
+      "lat": 31.2582,
+      "lon": 34.53814,
+      "alt_m": 1121,
+      "speed_kmh": 600
+    },
+    {
+      "lat": 31.00408,
+      "lon": 34.89001,
+      "alt_m": 3221,
+      "speed_kmh": 556
+    },
+    {
+      "lat": 31.00408,
+      "lon": 34.68017,
+      "alt_m": 3221,
+      "speed_kmh": 556
+    },
+    {
+      "lat": 30.82422,
+      "lon": 34.68017,
+      "alt_m": 3221,
+      "speed_kmh": 556
+    },
+    {
+      "lat": 31.00408,
+      "lon": 34.66132,
+      "alt_m": 3221,
+      "speed_kmh": 556
+    },
+    {
+      "lat": 31.20162,
+      "lon": 34.78114,
+      "alt_m": 671,
+      "speed_kmh": 550,
+      "land": true
+    }
+  ],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a day lesson (training.md §18.1)",
+    "wind_kt": "calm (inferred: the formation lessons need no wind)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spots for the unit (data/airbases, airbases.md §5), Kidon 1-1 on the first; the player flies Kidon 1-2, an AI jet leads (data-formats.md §5 start.seat)",
+    "route": "the departure point of the Take-off lesson, then straight 20 km legs for the tactical turns, each leg the heading after the turn at 3,000 m above the field, and the last point 10 km out on runway 28L's extended centreline (`land`: the flight goes home from it)",
+    "training.time_budget_s": "forty-five minutes: the start-up, the taxi, the sortie of about 100 km with its turns, the landing and the taxi in (inferred; the test pilot flew it in 40 minutes at Ramat David)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "lead_plan": "the AI lead's orders, each once it has passed its waypoint (data-formats.md §5)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f15i_formation_tactical",
+  "menu_id": 3424,
+  "lesson": "formation.tactical",
+  "title": {
+    "en": "Tactical formation",
+    "he": "מבנה טקטי"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off",
+      "flight_landed"
+    ],
+    "clearances": [],
+    "calls": [],
+    "time_budget_s": 2700,
+    "end_hold_s": 5,
+    "goals": []
+  },
+  "lead_plan": [
+    {
+      "wp": 0,
+      "order": "line_abreast"
+    },
+    {
+      "wp": 1,
+      "order": "tac_right"
+    },
+    {
+      "wp": 2,
+      "order": "tac_left"
+    },
+    {
+      "wp": 3,
+      "order": "in_place_right"
+    },
+    {
+      "wp": 4,
+      "order": "fingertip"
+    }
+  ]
+}

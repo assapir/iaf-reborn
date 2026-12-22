@@ -97,7 +97,10 @@ func update(world: Vector2) -> void:
 		key()  # StopPlaneCL in FM mode 0 presses the autopilot key (forced)
 		if host.get("radio") != null and host.get("runtime") != null:
 			host.radio.report_landed(host.runtime.player_entity())  # its LandedReport (5d44d0, docs/radio.md §4)
-	_nav_update(world)
+	# Ours: the F-15I sequences its route where its INS puts the jet, as it flies it (cockpit.gd ins_offset; zero on
+	# every other jet).
+	var c = host.get("cockpit")
+	_nav_update(world + (c.ins_offset() if c != null and c.has_method("ins_offset") else Vector2.ZERO))
 
 
 ## Selects waypoint i (FUN_004532a0 / FUN_00453370 and the next / previous keys): the box state restarts and

@@ -1,0 +1,152 @@
+{
+  "category": "training",
+  "time": "08:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15i",
+    "base": "Hatzerim",
+    "at": "parking",
+    "elevation_m": 221
+  },
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "the MVP's conditions: day (plan.md, MVP)",
+    "wind_kt": "the MVP's conditions: calm (plan.md, MVP)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "training.time_budget_s": "ten minutes from the mission's start: the card's items before taxi by clicks, the JFS crank and the engines' run-up, and the INS stored-heading alignment (90 s), with time to read the card",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.checklist": "the Ra'am's checklist card's items from BEFORE STARTING ENGINES through BEFORE TAXI (data/checklists/f15i.json, training.md §12)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLHB elevation 725 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "hatzerim_startup",
+  "menu_id": 2041,
+  "title": {
+    "en": "Start-up",
+    "he": "התנעה"
+  },
+  "briefing": {
+    "purpose": {
+      "en": "To bring a cold F-15I Ra'am to life in the real order: the generators on, the jet fuel starter, the engines to idle, then the displays, the sensors and the INS, all within {minutes} minutes.",
+      "he": "להתניע רעם קר בסדר האמיתי: הגנרטורים, המתנע (JFS), המנועים לסרק, ואחריהם התצוגות, החיישנים וה-INS, הכול בתוך {minutes} דקות."
+    },
+    "how": [
+      {
+        "at": "start",
+        "en": "Call the tower first: {key:47:1} requests start-up; wait for \"cleared to start\". The engines turned before that clearance, or a move off the spot before taxi clearance, fails the mission.",
+        "he": "קודם לקרוא למגדל: {key:47:1} מבקש התנעה; להמתין ל\"אישור התנעה\". סיבוב המנועים לפני האישור, או תזוזה מהחניה לפני אישור הסעה, מכשילים את המשימה."
+      },
+      {
+        "switches": [
+          "main_power"
+        ],
+        "en": "BEFORE STARTING ENGINES, from the top of the card, as in lesson 1.1: the switches set, GEN L and R to ON, EMER GEN at AUTO, ENG CONTR and ENG MASTER on.",
+        "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס, כמו בתרגול 1.1: להעמיד את המתגים במקומם, להעביר את GEN L ו-GEN R ל-ON ואת EMER GEN ל-AUTO, ולהפעיל את ENG CONTR ואת ENG MASTER."
+      },
+      {
+        "switches": [
+          "starter",
+          "engine"
+        ],
+        "en": "STARTING ENGINES: the JFS switch at ON, then the JFS handle (front panel, lower right) pulled and let go: JFS READY lights within 10 s and the JFS cranks the engines to 18 % RPM in about 15 s, holding them there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the throttles from OFF to IDLE: the engines light about 5 s later and run up to idle. Then LT TEST held: every warning and caution light comes on. Below 18 % it is a hot start, and the engines shut down. In the sim the two engines start as one. At about 57 % the generators come on line, the JFS shuts down by itself and JFS READY goes out.",
+        "he": "התנעה: להעביר את מתג JFS ל-ON, ואז למשוך את ידית ה-JFS (הלוח הקדמי, למטה מימין) ולשחרר: נורית JFS READY נדלקת תוך 10 שניות, וה-JFS מסובב את המנועים עד 18% סל\"ד תוך כ-15 שניות ומחזיק אותם שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להעביר את המצערות מ-OFF לסרק: המנועים ניצתים כעבור כ-5 שניות ומאיצים לסרק. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. מתחת ל-18% זה Hot start, והמנועים נכבים. בסימולטור שני המנועים מותנעים כאחד. בסביבות 57% הגנרטורים נכנסים, ה-JFS נכבה מעצמו ונורית JFS READY כבה."
+      },
+      {
+        "switches": [
+          "avionics"
+        ],
+        "en": "AFTER ENGINE START: BRAKE HOLD at HOLD, then the three displays' power rockers to ON (each at its display's top right corner) and the HUD's BRT knob out of OFF ({key:122} throws them on together with the sensors: the F-15 has no avionics master switch), the INS knob one click to STOR (SENSOR panel, left console), NAV FLIR, RADAR, RDR ALT and TF RADAR on, T/O TRIM pressed until its light, the cautions read and MASTER CAUTION out. TGT FLIR to STBY is the rear cockpit's: the instructor in the back seat sets it.",
+        "he": "יש לבצע את AFTER ENGINE START: להעביר את BRAKE HOLD ל-HOLD, ואז להעביר את מתגי ההפעלה של שלוש התצוגות ל-ON (כל אחד בפינה הימנית העליונה של התצוגה שלו) ולהוציא את בורר BRT של ה-HUD מ-OFF ({key:122} מפעיל אותם יחד עם החיישנים: ב-F-15 אין מתג אוויוניקה ראשי), להעביר את בורר ה-INS בלחיצה אחת ל-STOR (לוח SENSOR, הקונסולה השמאלית), להפעיל את NAV FLIR, ‏RADAR, ‏RDR ALT ו-TF RADAR, ללחוץ על T/O TRIM עד שנורית שלו נדלקת, לבדוק את נוריות האזהרה והזהירות ולכבות את MASTER CAUTION. את TGT FLIR ל-STBY מכוונת המדריכה במושב האחורי, בלוח של התא האחורי."
+      },
+      {
+        "switches": [
+          "ins",
+          "canopy"
+        ],
+        "en": "The stored-heading alignment takes 90 s from STOR; the notebook counts it. Then the knob two more clicks, through GC, to NAV. Then the canopy as BEFORE TAKEOFF has it: the CANOPY handle on the right wall forward: it closes and locks.",
+        "he": "היישור בכיוון השמור נמשך 90 שניות מ-STOR, והפנקס סופר אותן. אחר כך יש ללחוץ עוד פעמיים על הבורר, דרך GC, ל-NAV. אחר כך החופה, כמו ב-BEFORE TAKEOFF: ידית CANOPY בדופן הימנית קדימה: החופה נסגרת וננעלת."
+      },
+      {
+        "en": "The mission passes when every step is done, the engines idle and the displays are up within {minutes} minutes. A step out of order fails it at once, with the reason first in the debrief.",
+        "he": "המשימה מצליחה כשכל השלבים בוצעו, המנועים בסרק והתצוגות פועלות בתוך {minutes} דקות. שלב שבוצע שלא לפי הסדר מכשיל אותה מיד, והסיבה מופיעה ראשונה בתחקיר."
+      }
+    ]
+  },
+  "win": {
+    "en": "Mission - successful. The engines are at idle and the displays are up.",
+    "he": "המשימה הצליחה. המנועים בסרק והתצוגות פועלות."
+  },
+  "lose": {
+    "en": "Mission - failed. Better try again.",
+    "he": "המשימה נכשלה. כדאי לנסות שוב."
+  },
+  "training": {
+    "kind": "startup",
+    "clearances": [
+      "startup",
+      "taxi"
+    ],
+    "steps": [
+      {
+        "key": 47,
+        "pick": 1,
+        "en": "Call the tower: request start-up",
+        "he": "קריאה למגדל: בקשת התנעה",
+        "wait": {
+          "en": "wait for \"cleared to start\"",
+          "he": "המתנה ל\"אישור התנעה\""
+        }
+      }
+    ],
+    "time_budget_s": 600,
+    "end_hold_s": 5,
+    "goals": [],
+    "checklist": [
+      "sensors_off",
+      "hud_off",
+      "cas_on",
+      "anti_skid",
+      "land_taxi_off",
+      "hook_up",
+      "gear_down",
+      "pitch_ratio",
+      "master_arm_safe",
+      "oxygen_on",
+      "anti_ice",
+      "main_power",
+      "emer_gen",
+      "eng_contr",
+      "eng_master",
+      "starter",
+      "fire_test",
+      "engine",
+      "lamp_test",
+      "jfs_off",
+      "brake_hold",
+      "avionics",
+      "hud_on",
+      "ins_align",
+      "sensors",
+      "to_trim",
+      "cautions",
+      "ins",
+      "taxi_light",
+      "brake_hold_off",
+      "canopy"
+    ]
+  },
+  "runway": "28L"
+}

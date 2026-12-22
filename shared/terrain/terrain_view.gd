@@ -1101,6 +1101,9 @@ func _setup_weapons() -> void:
 	cockpit.on_route_changed = func():
 		if flight != null:
 			flight.ap_set_route(_route_points())
+	cockpit.on_ins_pp = func():
+		if flight != null:
+			flight.ins_new_pp()
 	cockpit.on_master = func(aa: bool):
 		if aa:
 			weapons.select_aa()
@@ -1442,6 +1445,7 @@ func _choose_player() -> void:
 	if cockpit.cockpit_dir != player.cockpit_dir:
 		cockpit.load_cockpit(player.cockpit_dir)
 	cockpit.hud_key = Settings.airframe(player.type).get("hud", "")
+	cockpit.fit_ins(float(Settings.airframe(player.type).get("ins", {}).get("drift_nm_h", 0.0)))
 	cockpit.twin_engines = player.twin
 
 
@@ -2562,9 +2566,17 @@ func _setup_autopilot(install: String) -> void:
 ## The route as the flight model's autopilot takes it: [X, Y, alt, T, action] per waypoint.
 func _route_points() -> PackedFloat64Array:
 	var pts := PackedFloat64Array()
+	# The F-15I flies its route where its INS puts the jet (cockpit.ins_offset; zero on every other jet).
+	var o: Vector2 = cockpit.ins_offset() if cockpit != null else Vector2.ZERO
+	_route_offset = o
 	for w in route:
-		pts.append_array([w.world.x, w.world.y, w.get("alt", 0.0), w.get("t", 0.0), w.get("action", 0)])
+		var p: Vector2 = w.world - o
+		pts.append_array([p.x, p.y, w.get("alt", 0.0), w.get("t", 0.0), w.get("action", 0)])
 	return pts
+
+
+## The INS offset the flight model's route was last given (_route_points).
+var _route_offset := Vector2.ZERO
 
 
 ## Ours, the DED's MARK page (cockpit.gd ufc_nav): the sensors' points in the mission world (x east, y north,
@@ -3850,7 +3862,9 @@ func _command(cmd: Array) -> bool:
 			# key (IafUfc.press's numbers; modern-iaf/docs/ufc.md).
 			# The F-15I's UFC takes the same numbers (IafUfc.f15_press; docs/f15i.md §4.5).
 			if cockpit.ufc != null:
-				cockpit.ufc_press(p1)
+				# The F-15I's TOD taken from the net: its tones in the headset (TO 1F-15E-1 p. 1-121).
+				if cockpit.ufc_press(p1) == "tod" and radio != null:
+					radio.play_wav("tod.ogg")
 				sounds.play("SFX_BUTTON")
 		251:
 			# Ours, the throttle's DGFT / MSL OVRD switch (V / Shift + V): p1 1 DGFT, 2 MSL OVRD; the same again centres it
@@ -3883,9 +3897,25 @@ func _command(cmd: Array) -> bool:
 			if cockpit.ufc != null and cockpit.mpd == null:
 				cockpit.ehsi_tcn = not cockpit.ehsi_tcn
 		254:
-			# Ours, the backup UHF panel's channel knob (Alt + U): one channel on, the UHF on BACKUP.
+			# Ours, the backup UHF panel's channel knob (Alt + U): one channel on, the UHF on BACKUP. The F-15I's: its
+			# UFC's UHF 2 channel knob, p1 -1 down (Shift + Alt + U), else up (docs/f15i.md §4.5).
 			if cockpit.ufc != null and cockpit.mpd == null:
 				cockpit.ufc.backup_channel()
+			elif cockpit.ufc != null:
+				cockpit.ufc_press(49 if p1 < 0 else 48)
+				sounds.play("SFX_BUTTON")
+		306:
+			# Ours, the F-15I's microphone switch (records 280 / 281, a key or a joystick button): p1 0 forward, UHF 1
+			# transmits, 1 aft, UHF 2; the radio menu opens (sim_flight.gd takes the keys the same way).
+			if radio != null and radio.radios() != null:
+				radio.radios().comm_switch(p1)
+				if addon != null and addon.has_method("set_open"):
+					addon.set_open(true)
+		307:
+			# Ours, the F-15I's voice warning silence pushbutton (Ctrl + Alt + Q; TO 1F-15E-1 p. 1-116): the voice
+			# warnings and tones silenced for a minute (flight_sounds.gd vms_inhibit, cockpit.gd radios_frame).
+			if radio != null and radio.radios() != null:
+				cockpit.ufc.silence(float(cockpit.state.get("tod", 0.0)))
 		255:
 			# Ours, the IFF IDENT button (Alt + K): the transponder's IDENT for 18 s (modern-iaf/docs/ews.md §8).
 			if cockpit.ufc != null and weapons != null and (weapons.ews != null or cockpit.pcd != null):
@@ -4383,6 +4413,7 @@ func _take_over(target: Dictionary, old: Dictionary) -> void:
 	if cockpit.cockpit_dir != player.cockpit_dir:
 		cockpit.load_cockpit(player.cockpit_dir)
 	cockpit.hud_key = Settings.airframe(player.type).get("hud", "")
+	cockpit.fit_ins(float(Settings.airframe(player.type).get("ins", {}).get("drift_nm_h", 0.0)))
 	cockpit.twin_engines = player.twin
 	sounds.queue_free()
 	sounds = FlightSounds.create(self, player.type)
@@ -5266,6 +5297,9 @@ func _process(delta: float) -> void:
 			# ([knob, seconds run, its length, done]), the mission's wind (from, kt).
 			cockpit.state["fuel_pph"] = flight.fuel_flow() * 3600.0 / 0.45359237
 			cockpit.state["ins"] = [flight.ins_knob()] + Array(flight.ins_status())
+			# The F-15I's INS (IafUfc.f15_step): held / GC (IafFlight.ins_mode), off the ground.
+			cockpit.state["ins_mode"] = flight.ins_mode()
+			cockpit.state["airborne"] = not bool(st.on_ground)
 			cockpit.state["wind"] = Vector2(wind_from, wind_kt)
 			cockpit.ufc_state = cockpit.ufc.state()
 			cockpit.state["alow_ft"] = float(cockpit.ufc_state.alow_ft)
@@ -5309,6 +5343,14 @@ func _process(delta: float) -> void:
 		)
 		cockpit.state["north"] = Settings.north(cockpit.state.world)
 		cockpit.home_tacan()
+		if flight != null and cockpit.ins_offset().distance_to(_route_offset) > 50.0:
+			flight.ap_set_route(_route_points())  # the F-15I's INS drifted on: the route where it now puts the jet
+		if radio != null and radio.radios() != null:
+			# The F-15I's radios (docs/f15i.md §4.5): the VW silence pushbutton's minute, the WPN knob on the tones.
+			if sounds != null:
+				sounds.vms_inhibit = cockpit.ufc.silenced(float(cockpit.state.get("tod", 0.0)))
+			if weapons != null:
+				weapons.tone_volume = float(cockpit.ufc.comms_state().wpn)
 		cockpit.hud.velocity_dir = st.velocity.normalized() if st.velocity.length() > 1.0 else null
 		# The velocity's angle off the nose, sideways (deg, right positive): the F-15I ADI's flight path symbol.
 		cockpit.state["drift"] = (
@@ -5760,6 +5802,8 @@ func _can_eject() -> bool:
 ## flight or camera, straight to the end (the original jumps to its in-flight TSD, not built here).
 func _eject() -> void:
 	ejected = true
+	if cockpit.mpd != null and cockpit.ufc != null:  # ours: the F-15I's IFF zeroized, EMERG with a mode on (TO p. 1-122)
+		cockpit.ufc.f15_iff_switch("eject", 1)
 	if flight != null:
 		flight.ap_player_mode(0, 0)  # FM motion 0xf (0): the autopilot loop stops (the lamp is not touched)
 	_eject_t0 = _sim_time

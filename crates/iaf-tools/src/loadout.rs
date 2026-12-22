@@ -784,7 +784,7 @@ mod tests {
                 assert!(count(&|k| k.ends_with("bomb")) >= ground, "{id}: {ground} ground kills, no bombs for them");
             }
         }
-        assert_eq!(ranges, 3, "the three jets' range lessons");
+        assert_eq!(ranges, 4, "the four jets' range lessons");
     }
 
     #[test]

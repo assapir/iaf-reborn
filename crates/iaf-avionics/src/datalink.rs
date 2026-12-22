@@ -8,6 +8,22 @@ use crate::vec3::Vec3;
 
 /// The tracks are refreshed this often (inferred).
 pub const PERIOD: f64 = 4.0;
+/// The F-15I's JTIDS knob at POLL: the terminal answers only when polled, the picture refreshed this often (inferred).
+pub const POLL_PERIOD: f64 = 12.0;
+
+/// The F-15I's JTIDS knob (TO 1F-15E-1's JTIDS control: OFF, POLL, NORM, SIL, HOLD; what each does is inferred, the
+/// F-15E's dash-1 has no JTIDS chapter): the F-16's DL switch is NORM on and OFF off.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Mode {
+    /// Transmits when the net polls it: the picture every [`POLL_PERIOD`].
+    Poll,
+    #[default]
+    Norm,
+    /// Silent: receives only, its own position not sent.
+    Sil,
+    /// Holds the picture last received (no refresh) and transmits nothing.
+    Hold,
+}
 /// The AWACS's query (`fctrl`: |p − c|² < r² · 3).
 const REACH_SQ: f64 = AWACS_RADIUS * AWACS_RADIUS * 3.0;
 
@@ -51,6 +67,7 @@ pub struct Track {
 #[derive(Clone, Debug, Default)]
 pub struct Link {
     pub power: bool,
+    pub mode: Mode,
     tracks: Vec<Track>,
     next: f64,
 }
@@ -67,13 +84,26 @@ impl Link {
         self.next = f64::NEG_INFINITY;
     }
 
+    /// The JTIDS knob's position on (POLL, NORM, SIL, HOLD); POLL and NORM refresh at once.
+    pub fn set_mode(&mut self, m: Mode) {
+        if m != self.mode && matches!(m, Mode::Poll | Mode::Norm) {
+            self.next = f64::NEG_INFINITY;
+        }
+        self.mode = m;
+    }
+
+    /// The own position is sent to the net (POLL, NORM).
+    pub fn transmits(&self) -> bool {
+        self.power && matches!(self.mode, Mode::Poll | Mode::Norm)
+    }
+
     /// Every frame from the own position: every [`PERIOD`] the flight's members wherever they are, and the AWACS's
     /// tracks: those it sees (`seen`), else within its reach and above the terrain + 175 m.
     pub fn update(&mut self, now: f64, own: Vec3, units: &[Unit]) {
-        if !self.power || now < self.next {
+        if !self.power || now < self.next || self.mode == Mode::Hold {
             return;
         }
-        self.next = now + PERIOD;
+        self.next = now + if self.mode == Mode::Poll { POLL_PERIOD } else { PERIOD };
         self.tracks = units
             .iter()
             .filter(|u| {
@@ -100,6 +130,28 @@ impl Link {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn jtids_modes() {
+        let bandit = |x: f64| Unit { key: "b".into(), pos: Vec3::new(x, 0.0, 5000.0), ..Default::default() };
+        let mut l = Link::default();
+        l.set_power(true);
+        l.set_mode(Mode::Poll);
+        l.update(0.0, Vec3::ZERO, &[bandit(1000.0)]);
+        l.update(PERIOD, Vec3::ZERO, &[bandit(2000.0)]);
+        assert_eq!(l.tracks()[0].pos.x, 1000.0, "POLL: no refresh at 4 s");
+        l.update(POLL_PERIOD, Vec3::ZERO, &[bandit(3000.0)]);
+        assert_eq!(l.tracks()[0].pos.x, 3000.0);
+        l.set_mode(Mode::Hold);
+        assert!(!l.transmits());
+        l.update(100.0, Vec3::ZERO, &[]);
+        assert_eq!(l.tracks().len(), 1, "HOLD keeps the picture");
+        l.set_mode(Mode::Sil);
+        l.update(101.0, Vec3::ZERO, &[]);
+        assert!(l.tracks().is_empty() && !l.transmits(), "SIL receives, sends nothing");
+        l.set_mode(Mode::Norm);
+        assert!(l.transmits());
+    }
 
     #[test]
     fn members_and_awacs_tracks_with_the_switch() {

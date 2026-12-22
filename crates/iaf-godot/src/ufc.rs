@@ -8,6 +8,9 @@
 use crate::world::{get, num};
 use godot::prelude::*;
 use iaf_avionics::cmds::{Dispense, Program};
+use iaf_avionics::comms::{Agency, Refusal, SILENCE_S, Sound};
+use iaf_avionics::ins::Align;
+use iaf_avionics::phrases;
 use iaf_avionics::ufc::{Air, Btn, CmdsEdit, Effect, EwsView, F15Key, Ins, Nav, Stpt, UHF_PRESETS, Ufc, VHF_PRESETS};
 
 /// `nav.ews` (IafEws.cmds_state's programs / bingo / opts, with chaff, flares, mode (name), aiff, intg (-1 none, 0
@@ -42,9 +45,20 @@ fn ews_of(d: &VarDictionary) -> Option<EwsView> {
     })
 }
 
+/// The INS's state from the dictionary's `ins` (read alone: `air_of` needs no route).
+fn ins_of(d: &VarDictionary) -> Ins {
+    let ins = get::<VarArray>(d, "ins").unwrap_or_default();
+    let x = |i: usize| ins.get(i).and_then(|v| v.try_to::<f64>().ok()).unwrap_or_default();
+    Ins {
+        knob: x(0) as u8,
+        elapsed_s: x(1),
+        need_s: x(2),
+        aligned: ins.get(3).and_then(|v| v.try_to::<bool>().ok()).unwrap_or(true),
+    }
+}
+
 fn nav_of(d: &VarDictionary) -> Nav {
     let f = |k: &str| num(d, k).unwrap_or_default();
-    let ins = get::<VarArray>(d, "ins").unwrap_or_default();
     let x = |a: &VarArray, i: usize| a.get(i).and_then(|v| v.try_to::<f64>().ok()).unwrap_or_default();
     let route = get::<VarArray>(d, "route")
         .unwrap_or_default()
@@ -72,12 +86,7 @@ fn nav_of(d: &VarDictionary) -> Nav {
         wind_from_deg: f("wind_from"),
         wind_kt: f("wind_kt"),
         bingo_lbs: f("bingo_lbs"),
-        ins: Ins {
-            knob: x(&ins, 0) as u8,
-            elapsed_s: x(&ins, 1),
-            need_s: x(&ins, 2),
-            aligned: ins.get(3).and_then(|v| v.try_to::<bool>().ok()).unwrap_or(true),
-        },
+        ins: ins_of(d),
         route,
         stpt: usize::try_from(f("stpt") as i64).unwrap_or(0),
         master_aa: (master >= 0).then_some(master == 1),
@@ -93,10 +102,24 @@ fn nav_of(d: &VarDictionary) -> Nav {
 
 /// The F-15I's `nav` beyond the F-16's: kcas, ktas, agl_ft (the radar altimeter's height, absent when it is off), ap
 /// (the autopilot's mode), the navigation pod's tf_rdr (absent without a TFR), tf_operating, tf_mode, flir (absent
-/// without a NAV FLIR) and black_hot.
+/// without a NAV FLIR), black_hot, and for the INS (with `ins`) ins_mode [held, gc, degraded] (IafFlight.ins_mode) and
+/// airborne.
 fn air_of(d: &VarDictionary) -> Air {
     let small = |k: &str| num(d, k).map(|v| v.clamp(0.0, 255.0) as u8);
+    let ins = ins_of(d);
+    let mode = get::<VarArray>(d, "ins_mode").unwrap_or_default();
+    let flag = |i: usize| mode.get(i).and_then(|v| v.try_to::<bool>().ok()).unwrap_or(false);
     Air {
+        align: Align {
+            knob: ins.knob,
+            ran_s: ins.elapsed_s,
+            need_s: ins.need_s,
+            aligned: ins.aligned,
+            held: flag(0),
+            gc: flag(1),
+            degraded: flag(2),
+            airborne: get(d, "airborne").unwrap_or(false),
+        },
         kcas: num(d, "kcas").unwrap_or_default(),
         ktas: num(d, "ktas").unwrap_or_default(),
         agl_ft: num(d, "agl_ft"),
@@ -128,7 +151,7 @@ impl IafUfc {
     /// down, 18 RTN, 19 SEQ, 20 INC, 21 DEC). Returns what the host applies: {kind: "steer" {index}, "edit" {index,
     /// number, e, n, elev_ft, tos}, "mark" {number, e, n, elev_ft (NaN: the ground under it)}, "bingo" {value},
     /// "master" {aa}, "cmds_program" {index, flare, d [bq, bi, sq, si]}, "cmds_bingo" {chaff, flares}, "cmds_opts"
-    /// {opts}}, for the F-15I's UFC "autopilot" {mode}, "nav_flir" {action}, "tf_scp" {ft}; or {}.
+    /// {opts}}, for the F-15I's UFC "autopilot" {mode}, "nav_flir" {action}, "tf_scp" {ft}, "ins_pp"; or {}.
     #[func]
     fn press(&mut self, btn: i64, nav: VarDictionary) -> VarDictionary {
         let Some(b) = Btn::from_id(btn) else { return VarDictionary::new() };
@@ -148,6 +171,45 @@ impl IafUfc {
     fn f15_lines(&self, nav: VarDictionary) -> PackedStringArray {
         self.ufc.f15_lines(&nav_of(&nav), &air_of(&nav)).iter().map(GString::from).collect()
     }
+
+    /// The F-15I's INS model fitted with its drift rate (NM an hour: the aircraft definition's `ins.drift_nm_h`; 0, the
+    /// default, none: the steering stays exact).
+    #[func]
+    fn f15_ins_fit(&mut self, drift_nm_h: f64) {
+        self.ufc.f15_ins_fit(drift_nm_h);
+    }
+
+    /// The F-15I's frame (`Ufc::f15_step`, `dt` s; `nav` as f15_lines): the INS, the TACAN fix, the IFF's phasing.
+    /// Returns {offset: Vector2(e, n) m (where the steering and displays put the jet less the truth), title (the
+    /// alignment's HUD titling), source (PP keeping: INS, MN, TCN, A/D), mode4_caution, mode3 (the code replied),
+    /// emergency, bst: Vector2(az, el) the NAV FLIR boresight (mr), navigating (the INS navigates: `ins::Align`)}.
+    #[func]
+    fn f15_step(&mut self, dt: f64, nav: VarDictionary) -> VarDictionary {
+        let (n, a) = (nav_of(&nav), air_of(&nav));
+        self.ufc.f15_step(dt, &n, &a);
+        let o = self.ufc.f15_ins_offset(&a.align);
+        let f = &self.ufc.f15.nav;
+        vdict! {
+            "offset" => Vector2::new(o[0] as f32, o[1] as f32), "title" => self.ufc.f15_ins_title(&a.align),
+            "source" => f.ins.source.name(), "mode4_caution" => f.iff.mode4_caution(),
+            "mode3" => i64::from(self.ufc.f15_mode3()), "emergency" => f.iff.emergency,
+            "bst" => Vector2::new(f.bst[0] as f32, f.bst[1] as f32), "navigating" => a.align.navigating(),
+        }
+    }
+
+    /// An IFF switch on the remote intercom panel or the seat (`Ufc::f15_iff_switch`: "m4", "crypto", "master",
+    /// "reply", "antenna", "eject"); false: no such switch.
+    #[func]
+    fn f15_iff_switch(&mut self, name: GString, v: i64) -> bool {
+        self.ufc.f15_iff_switch(&name.to_string(), v.clamp(0, 2) as u8)
+    }
+
+    /// The precision velocity update (A/G radar PVU): the INS's drift rate taken out (`ins::InsNav::pvu`).
+    #[func]
+    fn f15_pvu(&mut self) {
+        self.ufc.f15.nav.ins.pvu();
+    }
+
     /// The DED's five lines of 24 characters.
     #[func]
     fn lines(&self, nav: VarDictionary) -> PackedStringArray {
@@ -214,6 +276,108 @@ impl IafUfc {
         self.ufc.tune_nearest(e, n);
     }
 
+    /// The F-15I's UHF 1 on the home base's tower preset (the station nearest UTM 36N (e, n)), at the start.
+    #[func]
+    fn tune_home_uhf(&mut self, e: f64, n: f64) {
+        self.ufc.tune_home_uhf(e, n);
+    }
+
+    /// The F-15I's radios (`iaf_avionics::comms`, docs/f15i.md §4.5): what they make of the line `template` with `args`
+    /// (`tower`: the speaking tower's base name, `exchange`: inside its exchange; `phrases::agency`). {heard (false: no
+    /// radio hears it), sound ("clear", "cipher" the KY-58's noise, "garbled"), radio (0 UHF 1, 1 UHF 2), gain (that
+    /// radio's volume knob), agency (`Agency::code`), guard}.
+    #[func]
+    fn hear(&self, template: GString, args: VarArray, tower: GString, exchange: bool) -> VarDictionary {
+        let args: Vec<String> = args.iter_shared().map(|v| v.stringify().to_string()).collect();
+        let (a, guard) = phrases::agency(&template.to_string(), &args, &tower.to_string(), exchange);
+        let c = &self.ufc.f15.comms;
+        let h = c.hear(self.ufc.f15_khz(), a, guard);
+        let sound = match h.map(|h| h.sound) {
+            Some(Sound::Cipher) => "cipher",
+            Some(Sound::Garbled) => "garbled",
+            _ => "clear",
+        };
+        let k = h.map_or(c.tx, |h| h.radio);
+        vdict! {
+            "heard" => h.is_some(), "sound" => sound, "radio" => k as i64, "gain" => c.uhf[k.min(1)].vol,
+            "agency" => a.code(), "guard" => guard,
+        }
+    }
+
+    /// Whether the player's call reaches `kind` ("tower" of base `tower`, "eitam", "tanker", "flight"): {ok, radio (0
+    /// UHF 1, 1 UHF 2), why ("off", "tune", "plain", "garbled", "fill"), preset (the one to tune, for "tune")}.
+    #[func]
+    fn reach(&self, kind: GString, tower: GString) -> VarDictionary {
+        let a = match kind.to_string().as_str() {
+            "tower" => phrases::tower_station(&tower.to_string()).map_or(Agency::Own, Agency::Tower),
+            "eitam" => Agency::Eitam,
+            "tanker" => Agency::Tanker,
+            "flight" => Agency::Flight,
+            _ => Agency::Own,
+        };
+        match self.ufc.f15.comms.reach(self.ufc.f15_khz(), a) {
+            Ok(k) => vdict! { "ok" => true, "radio" => k as i64 },
+            Err(r) => {
+                let (why, k, p) = match r {
+                    Refusal::Off(k) => ("off", k, 0),
+                    Refusal::Tune(k, p) => ("tune", k, p),
+                    Refusal::Plain(k) => ("plain", k, 0),
+                    Refusal::Garbled(k) => ("garbled", k, 0),
+                    Refusal::Fill(k) => ("fill", k, 0),
+                };
+                vdict! { "ok" => false, "why" => why, "radio" => k as i64, "preset" => i64::from(p) }
+            }
+        }
+    }
+
+    /// The throttle's microphone switch: forward (0) transmits on UHF 1, aft (1) on UHF 2 (TO p. 1-116).
+    #[func]
+    fn comm_switch(&mut self, radio: i64) {
+        self.ufc.f15.comms.tx = usize::from(radio == 1);
+    }
+
+    /// The radios' levels and switches for the sounds and the cockpit: {khz1, khz2 (each radio's frequency), uhf1,
+    /// uhf2, r3, r4, brt, ics, wpn, tacan, ils (0–1), tx, both_tx, only (the cipher text selector at ONLY), jam}.
+    #[func]
+    fn comms_state(&self) -> VarDictionary {
+        let c = &self.ufc.f15.comms;
+        let khz = self.ufc.f15_khz();
+        vdict! {
+            "khz1" => i64::from(khz[0]), "khz2" => i64::from(khz[1]),
+            "uhf1" => c.uhf[0].vol, "uhf2" => c.uhf[1].vol, "r3" => c.r3, "r4" => c.r4, "brt" => c.brt,
+            "ics" => c.ics, "wpn" => c.wpn, "tacan" => c.tacan, "ils" => c.ils, "tx" => c.tx as i64,
+            "both_tx" => c.both_tx, "only" => c.ky.only, "jam" => c.jam,
+        }
+    }
+
+    /// A knob's level `v` (0–1) by name (`Comms::level_mut`: uhf1, uhf2, r3, r4, brt, ics, wpn, tacan, ils); the
+    /// switches "only" (the cipher text selector, 1 ONLY) and "jam" (the enemy's comms jamming, a mission's data).
+    #[func]
+    fn set_level(&mut self, name: GString, v: f64) {
+        let c = &mut self.ufc.f15.comms;
+        match name.to_string().as_str() {
+            "only" => c.ky.only = v > 0.5,
+            "jam" => c.jam = v > 0.5,
+            n => {
+                if let Some(l) = c.level_mut(n) {
+                    *l = v.clamp(0.0, 1.0);
+                }
+            }
+        }
+    }
+
+    /// The voice warning silence pushbutton at `tod` (s of the day): the voice warnings and tones silenced a minute.
+    #[func]
+    fn silence(&mut self, tod: f64) {
+        self.ufc.f15.comms.silence_until = tod + SILENCE_S;
+    }
+
+    /// The voice warnings silenced at `tod`.
+    #[func]
+    fn silenced(&self, tod: f64) -> bool {
+        self.ufc.f15.comms.silenced(tod)
+    }
+
     /// The backup UHF panel's channel knob one channel on (the UHF goes to BACKUP).
     #[func]
     fn backup_channel(&mut self) {
@@ -265,5 +429,7 @@ fn effect(fx: Effect) -> VarDictionary {
         Effect::Autopilot(m) => vdict! { "kind" => "autopilot", "mode" => i64::from(m) },
         Effect::NavFlir(a) => vdict! { "kind" => "nav_flir", "action" => a },
         Effect::TfScp(ft) => vdict! { "kind" => "tf_scp", "ft" => ft },
+        Effect::InsPp => vdict! { "kind" => "ins_pp" },
+        Effect::Tod(two) => vdict! { "kind" => "tod", "radio" => i64::from(two) },
     }
 }

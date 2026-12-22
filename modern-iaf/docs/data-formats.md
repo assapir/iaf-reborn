@@ -465,7 +465,7 @@ sim's own (the user's decision of 17 Nov 2026, avionics-plan.md §8, item 1); no
 | `drone_evade` (3) | tracks the nearest jet; inside 9 km of it breaks 90° or turns away, at random every period; else flies its route |
 
 The first six missions, two per MVP base (plan.md, MVP): start-up (`<base>_startup`) and take-off (`<base>_takeoff`)
-at Ramon (Sufa, menu 2011 / 2012), Ramat David (Barak, 2021 / 2022) and Nevatim (F-35I, 2031 / 2032). Each jet
+at Ramon (Sufa, menu 2011 / 2012), Ramat David (Barak, 2021 / 2022), Nevatim (F-35I, 2031 / 2032) and Hatzerim (F-15I, 2041 / 2042). Each jet
 stands on its base's parking spot for its unit (B2b, 2026-11-03; [airbases.md](airbases.md) §5). The take-off route is
 one point 10 km beyond the runway's far end, 900 m above the field. Their pass rules are in `training`
 ([training.md](training.md)).

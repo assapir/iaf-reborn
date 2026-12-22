@@ -34,6 +34,9 @@ The multifunction buttons are numbered 1 to 10: 1 to 5 down the left, 6 to 10 do
 - *MENU 1 and MENU 2.* The menu formats of the submenus: the TACAN, the ILS, the IFF, the radios, the autopilot and the others (@navigation, @radios).
 
 #in-sim[
-  - The UFC's six rows are drawn in the 3D cockpit, lit and blank: the F-15I's LCD pages are not public (the Israeli jet has "a more modern LCD display" in place of the F-15E's#f15einfo), and none of the F-15E's is built. #nig
-  - The sim's own up-front keys (ICP 1 to 0, ENTR, RCL) were built for the F-16’s panel and have no button here. #term("Not modelled"): every key, button and knob above, the scratchpad, and the submenus.
+  - The UFC's six rows show the F-15E's pages (the F-15I's own LCD pages are not public#f15einfo): DATA 1 and 2, MENU 1 and 2 and their submenus, among them the present position source and its HUD titling, the four update submenus, the TACAN and its program, the IFF and its phasing program, the navigation FLIR and its boresight, and the point data with its UTM and UTM program. Every button, key and knob is a click on the 3D UFC, and the sim's up-front keys stand for its keyboard.
+  - The point names follow the flight manual: route points 1A to 25A, the markpoints M1 to M5, and B the home base; DATA 2's buttons 1 and 3 step its two points.
+  - The IFF submenu holds modes 1, 2, 3 and C, mode 5 on button 7, and up to 13 phases by time of day. The remote intercom panel's IFF switches (mode 4, its crypto, the master's EMERG, the reply light and the antenna) are logic the panel's switches work; with EMERG the jet replies 7700.
+  - Keys for the radios' controls: #key("UHF 2 channel knob down"), #key("UFC SHF"), #key("UFC decimal point"), #key("UFC EMIS LMT"), #key("UFC GREC C/M, UHF 1") and #key("UFC GREC C/M, UHF 2"). The VOL and BRT knobs are clicks only: the upper half of a knob turns it up, the lower half down, a VOL knob's side its outer ring (R3, R4), which turns without sound.
+  - #term("Not modelled"): A/G DLVRY and the point offsets (RNG/BRG, DIR/RNG). #nig
 ]

@@ -732,7 +732,8 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 	if bool(ck.ufc_state.get("law", false)):
 		i.law_ft = float(ck.ufc_state.get("alow_ft", 0.0))
 	var o: Dictionary = rules.f15_warnings(i)
-	_warning_tone(Vector2(float(o.hz), float(o.rate)))
+	# The F-15I's VW silence (docs/f15i.md §6): the tones silenced with the voice warnings.
+	_warning_tone(Vector2.ZERO if vms_inhibit else Vector2(float(o.hz), float(o.rate)))
 	if o.over_g:
 		_over_g = _clip("BTY_OVER_G")
 	if o.low_alt:

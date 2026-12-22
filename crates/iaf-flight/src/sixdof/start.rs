@@ -70,6 +70,9 @@ const INS_NAV: u8 = 3;
 const INS_ATT: u8 = 5;
 /// The NORM (gyrocompass) alignment, s: about 8 minutes (the user's training decisions, 2026-11-12; inferred figure).
 pub const NORM_ALIGN_S: f64 = 480.0;
+/// The F-15E's INS: NO TAXI, the attitude not yet valid, this long after the alignment starts (TO 1F-15E-1 p. 2-22:
+/// "GC NO TAXI - displayed for 60 seconds").
+pub const INS_NO_TAXI_S: f64 = 60.0;
 /// RDR ALT's index in `SYSTEMS` (the switch with a STBY position).
 const RDR_ALT: usize = 5;
 
@@ -171,6 +174,11 @@ pub struct StartSpec {
     pub fadec: bool,
     /// By keys: the INS stored-heading alignment, s (0: none to fly).
     pub ins_align_s: f64,
+    /// The F-15E's INS rules (TO 1F-15E-1 pp. 1-125 to 1-127, 2-22 to 2-23; docs/f15i.md §4.5): moving on the ground
+    /// holds the alignment until the jet stands with its holding brake on (moved in its first [`INS_NO_TAXI_S`] it
+    /// starts again); taking off while held, it navigates as it is (degraded); OFF straight to NAV or IFA aligns as a
+    /// gyrocompass (GC) alignment; a present position entered on the ground in an alignment mode starts a GC again.
+    pub ins_f15e: bool,
     /// Of `SYSTEMS`, those with no switch in the player's cockpit: on once the displays have power (the F-15I's).
     pub powered: &'static [&'static str],
     /// In the air the airflow windmills the core at this × KCAS, % (`WINDMILL_RPM_PER_KT` but on the Ra'am).
@@ -194,6 +202,7 @@ pub const JFS: StartSpec = StartSpec {
     starter_emergency: false,
     fadec: false,
     ins_align_s: 90.0,
+    ins_f15e: false,
     powered: &[],
     windmill_per_kt: WINDMILL_RPM_PER_KT,
 };
@@ -210,6 +219,7 @@ pub const JFS: StartSpec = StartSpec {
 pub const RAAM_JFS: StartSpec = StartSpec {
     lightoff_rpm: 18.0,
     generator_rpm: 57.0,
+    ins_f15e: true,
     powered: &["st_sta", "ufc", "r_hdpt"],
     windmill_per_kt: 12.0 / 350.0,
     ..JFS
@@ -286,6 +296,13 @@ pub struct Start {
     ins_at: Option<f64>,
     ins_need: f64,
     ins_aligned: bool,
+    /// The F-15E's INS ([`StartSpec::ins_f15e`]): the alignment on HOLD (the jet moved), and moving now (set by the
+    /// flight before each step: on the ground faster than a walk) with the holding brake on.
+    ins_held: bool,
+    /// Taken off while held: navigating from an unfinished alignment (NAV DEGD) until the next alignment.
+    ins_degraded: bool,
+    pub moving: bool,
+    pub holding_brake: bool,
     /// The F-16's `SYSTEMS` switches.
     systems: [Sys; SYSTEMS.len()],
     /// The starter's switch (the JFS, the IPP), the INS knob's position (`INS_KNOB`).
@@ -502,6 +519,9 @@ impl Start {
         // The INS knob left on through a main power loss aligns again once main power is back (inferred).
         if self.ins_aligning() && self.ins_at.is_none() && self.main_on() {
             self.ins_start(s);
+        }
+        if s.ins_f15e {
+            self.ins_hold(dt);
         }
         self.ins_aligned = self.ins_aligned || self.ins_done(s);
         was != Phase::Running && self.phase == Phase::Running
@@ -720,6 +740,53 @@ impl Start {
         (ran, self.ins_need, s.ins_align_s <= 0.0 || self.ins_aligned || self.ins_done(s))
     }
 
+    /// The F-15E's alignment and motion (TO 1F-15E-1 pp. 1-126, 2-23): moving on the ground holds it (its clock
+    /// paused) until the jet stands with the holding brake on; moved within NO TAXI it starts again (the TO's off and
+    /// on again; inferred as a restart); off the ground while held it navigates as it stands (NAV DEGD).
+    fn ins_hold(&mut self, dt: f64) {
+        let Some(at) = self.ins_at.filter(|_| !self.ins_aligned) else {
+            self.ins_held = false;
+            return;
+        };
+        if self.air.is_some() {
+            if self.ins_held {
+                (self.ins_held, self.ins_aligned, self.ins_degraded) = (false, true, true);
+            }
+            return;
+        }
+        if self.moving {
+            self.ins_held = true;
+            if self.t - at < INS_NO_TAXI_S {
+                self.ins_at = Some(self.t);
+                return;
+            }
+        } else if self.holding_brake {
+            self.ins_held = false;
+        }
+        if self.ins_held {
+            self.ins_at = Some(at + dt);
+        }
+    }
+
+    /// The F-15E's INS ([`StartSpec::ins_f15e`]): (on HOLD, a gyrocompass alignment). GC is NORM's, and any mode
+    /// started at a length other than the stored heading's.
+    pub fn ins_mode(&self, s: &StartSpec) -> (bool, bool, bool) {
+        let gc = self.ins_knob == INS_NORM || (self.ins_at.is_some() && self.ins_need != s.ins_align_s);
+        (self.ins_held, gc, self.ins_degraded)
+    }
+
+    /// A new present position entered (the F-15I's UFC, TO 1F-15E-1 pp. 1-113, 1-126): on the ground with the knob
+    /// at STORE or GC (an alignment mode) the INS starts a full GC alignment again; otherwise nothing. True when it
+    /// restarted.
+    pub fn ins_new_pp(&mut self, s: &StartSpec) -> bool {
+        if !s.ins_f15e || self.air.is_some() || !matches!(self.ins_knob, INS_STOR_HDG | INS_NORM) || !self.main_on() {
+            return false;
+        }
+        (self.ins_at, self.ins_need, self.ins_aligned, self.ins_held, self.ins_degraded) =
+            (Some(self.t), NORM_ALIGN_S, false, false, false);
+        true
+    }
+
     /// The knob at a position where the INS runs its alignment on (STOR HDG, NORM, NAV, IN FLT ALIGN).
     fn ins_aligning(&self) -> bool {
         self.ins_knob != INS_OFF && self.ins_knob != INS_ATT
@@ -729,7 +796,10 @@ impl Start {
     /// position the stored-heading `ins_align_s`.
     fn ins_start(&mut self, s: &StartSpec) {
         self.ins_at = Some(self.t);
-        self.ins_need = if self.ins_knob == INS_NORM { NORM_ALIGN_S } else { s.ins_align_s };
+        (self.ins_held, self.ins_degraded) = (false, false);
+        // The F-15E's: OFF straight to NAV (or IFA) aligns as GC (TO 1F-15E-1 p. 1-125).
+        let gc = self.ins_knob == INS_NORM || (s.ins_f15e && self.ins_knob != INS_STOR_HDG);
+        self.ins_need = if gc { NORM_ALIGN_S } else { s.ins_align_s };
     }
 
     /// The alignment's time done (its length as it started).
@@ -1199,6 +1269,53 @@ mod tests {
         assert_eq!((st.position("rdr_alt"), st.system(&JFS, "rdr_alt")), (1, false));
         st.release("rdr_alt");
         assert_eq!(st.position("rdr_alt"), 0);
+    }
+
+    #[test]
+    fn the_raam_s_ins_holds_while_moving_and_realigns_on_a_new_pp() {
+        // TO 1F-15E-1 pp. 1-126, 2-23: motion holds the alignment until the jet stands with the holding brake on;
+        // moved within NO TAXI it starts again; a PP entered in an alignment mode starts a GC; the Sufa's runs on.
+        let tick = |st: &mut Start, s: &StartSpec, secs: f64| {
+            for _ in 0..(secs * 10.0) as usize {
+                st.step(s, 0.1);
+            }
+        };
+        let s = &RAAM_JFS;
+        let mut st = Start::default();
+        st.press(s, "main_power").unwrap();
+        st.turn_ins(s, 1).unwrap();
+        st.turn_ins(s, 1).unwrap();
+        assert_eq!(st.ins_mode(s), (false, true, false), "GC");
+        tick(&mut st, s, 30.0);
+        st.moving = true;
+        tick(&mut st, s, 5.0);
+        assert!(st.ins_status(s).0 < 0.2, "moved within NO TAXI: the alignment starts again");
+        st.moving = false;
+        tick(&mut st, s, 100.0);
+        assert!(st.ins_status(s).0 < 0.2, "stopped without the holding brake: still held");
+        st.holding_brake = true;
+        tick(&mut st, s, 100.0);
+        let ran = st.ins_status(s).0;
+        assert!((99.0..101.0).contains(&ran), "{ran}");
+        st.moving = true;
+        tick(&mut st, s, 50.0);
+        assert!(st.ins_mode(s).0, "HOLD");
+        assert!((st.ins_status(s).0 - ran).abs() < 0.2, "HOLD keeps the quality");
+        st.air = Some((200.0, 1000.0));
+        tick(&mut st, s, 0.2);
+        assert!(st.ins_status(s).2 && !st.ins_mode(s).0 && st.ins_mode(s).2, "airborne while held: NAV, degraded");
+        assert!(!st.ins_new_pp(s), "no realignment in the air");
+        st.air = None;
+        (st.moving, st.holding_brake) = (false, true);
+        st.turn_ins(s, -1).unwrap();
+        assert!(st.ins_new_pp(s) && !st.ins_status(s).2 && st.ins_mode(s).1, "a new PP at STORE: a GC from the start");
+        // The Sufa's (JFS) alignment runs on while it moves.
+        let mut f16 = Start::default();
+        f16.press(&JFS, "main_power").unwrap();
+        f16.turn_ins(&JFS, 1).unwrap();
+        f16.moving = true;
+        tick(&mut f16, &JFS, 91.0);
+        assert!(f16.ins_status(&JFS).2 && !f16.ins_new_pp(&JFS));
     }
 
     /// The INS knob through its six positions both ways (cockpit.md §5.2): each position reached by a turn on and a

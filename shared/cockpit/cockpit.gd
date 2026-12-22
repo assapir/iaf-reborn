@@ -510,10 +510,13 @@ var mark_points: Callable
 var _tacan_homed := false
 
 
-## Tunes the TACAN to the station nearest the jet, once, at the start (IafUfc.tune_nearest; modern-iaf/docs/ufc.md).
+## Tunes the TACAN to the station nearest the jet, once, at the start (IafUfc.tune_nearest; modern-iaf/docs/ufc.md);
+## the F-15I's UHF 1 to that base's tower (IafUfc.tune_home_uhf; docs/f15i.md §4.5).
 func home_tacan() -> void:
 	if ufc != null and not _tacan_homed and state.world != Vector2.ZERO:
 		ufc.tune_nearest(state.world.x, state.world.y)
+		if mpd != null:
+			ufc.tune_home_uhf(state.world.x, state.world.y)
 		_tacan_homed = true
 
 
@@ -588,8 +591,46 @@ func _ins_floats() -> Array:
 
 ## The INS can navigate (aligned, the knob at NAV or IN FLT ALIGN); always without the UFC.
 func ins_nav() -> bool:
+	if ins15.has("navigating"):  # the F-15I's rule (ins.rs Align::navigating: also taken off on HOLD)
+		return bool(ins15.navigating)
 	var i: Array = state.get("ins", [3, 0.0, 0.0, true])
 	return ufc == null or pcd != null or (bool(i[3]) and int(i[0]) in [3, 4])  # the F-35I: its own 90 s step
+
+
+## The F-15I's INS frame (IafUfc.f15_step: {offset, title, source, mode4_caution, mode3, emergency, bst}); {} on
+## every other jet.
+var ins15 := {}
+
+
+## The F-15I's INS model fitted with the aircraft definition's drift (NM an hour; 0 none: the steering stays exact).
+func fit_ins(drift_nm_h: float) -> void:
+	if ufc != null and mpd != null:
+		ufc.f15_ins_fit(drift_nm_h)
+
+
+## Where the F-15I's steering and displays put the jet less where it is (UTM m); zero on every other jet.
+func ins_offset() -> Vector2:
+	return ins15.get("offset", Vector2.ZERO)
+
+
+## steer_route() as the steering sees it: each point moved by the INS's offset, so a bearing or range from the true
+## position reads as the F-15I's INS (or its PP keeping) gives it. Copies; steer_route() itself when there is none.
+func steer_points() -> Array:
+	var o := ins_offset()
+	var all := steer_route()
+	if o == Vector2.ZERO:
+		return all
+	var out := []
+	for w in all:
+		var c: Dictionary = w.duplicate()
+		c.world = (w.world as Vector2) - o
+		out.append(c)
+	return out
+
+
+## The route's own points (waypoints) as steer_points moves them.
+func nav_waypoints() -> Array:
+	return waypoints if ins_offset() == Vector2.ZERO else steer_points().slice(0, waypoints.size())
 
 
 ## An ICP key (command 250; IafUfc.press): the DED's page changes, and what it changes outside it is applied here:
@@ -627,6 +668,8 @@ func _ufc15_nav() -> Dictionary:
 	if nav.has("flir"):
 		n.flir = int(nav.flir)
 		n.black_hot = bool(nav.get("black_hot", false))
+	n.ins_mode = state.get("ins_mode", [false, false])
+	n.airborne = bool(state.get("airborne", false))
 	return n
 
 
@@ -667,6 +710,9 @@ func _ufc_effect(fx: Dictionary) -> String:
 		"autopilot":  # the F-15I's A/P key and autopilot submenu
 			if on_autopilot.is_valid():
 				on_autopilot.call(int(fx.mode))
+		"ins_pp":  # the F-15I's PP entered: the INS realigns on the ground (IafFlight.ins_new_pp)
+			if on_ins_pp.is_valid():
+				on_ins_pp.call()
 		"nav_flir", "tf_scp":  # the F-15I's NAV FLIR submenu, MENU 1's TF set clearance (nav_pod.gd osb)
 			if on_mfd_event.is_valid():
 				on_mfd_event.call(-40, fx.action if fx.kind == "nav_flir" else "scp=%d" % int(fx.ft))
@@ -698,6 +744,8 @@ var on_sbc: Callable
 var on_cmds: Callable
 ## The F-15I's UFC: the autopilot to a mode (0 off, 1 level, 2 NAV; terrain_view.gd set_autopilot).
 var on_autopilot: Callable
+## The F-15I's UFC: a present position entered (the flight model's INS realigns: IafFlight.ins_new_pp).
+var on_ins_pp: Callable
 
 
 ## The DED's lines (IafUfc), [] without the UFC or its power (AVIONIC POWER's UFC switch).
@@ -742,7 +790,10 @@ func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
 		return {}
 	if ufc == null or mpd != null:  # ours: a jet without the F-16's panel (the Ra'am's) gets its nav pod's cues
-		return {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
+		var p := {} if nav.is_empty() else {"tf": nav.get("hud_tf"), "flir_shift": bool(nav.get("shifted", false))}
+		if not ins15.is_empty():
+			p.ins_title = String(ins15.title)  # the F-15I's INS titling, HUD window 16
+		return p
 	var ded := PackedStringArray()
 	if int(hud_panel.ded) == 0:
 		ded = ded_lines()
@@ -1101,6 +1152,8 @@ func _process(delta: float) -> void:
 	_lag_dt = delta
 	if mpd != null:
 		mpd.tick(delta)
+		if ufc != null and state.has("ins"):
+			ins15 = ufc.f15_step(delta, _ufc15_nav())
 		# the store's master mode when it changes (INST, the HUD panel's, stays until then)
 		var g: int = ClassDB.class_call_static("IafMpd", "master_of", int(weapons.get("master", 0)))
 		if not weapons.is_empty() and g != _mpd_master:
