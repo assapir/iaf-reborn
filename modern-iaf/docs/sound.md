@@ -661,6 +661,7 @@ with a Latin letter, a digit or a symbol left over. The readings (inferred where
   "כידון שתיים"), a clock bearing as the hour ("בשעה שלוש").
 The readings the user decides (3 December 2026) are each one `he.terms` row: A-G, EOTS, "1 G" and IN RNG, with their
 `he.ipa` rows where they have one (איי-ג'י, האי-או-טי-אס, אין-ריינג').
+CDIP is read letter by letter, as CCIP is (inferred: no source found for how Hebrew-speaking F-15 crews say it).
 The G2P's transcription of every instructor line was read word by word, each word in every line it is in (3 December 2026); `he.ipa` holds the
 spelled initials and the words it misread, among them ארם (ʔˈaʁm, not "Aram"), נכבה (neχabˈe), כיוון (kivˈun),
 הופל (hupˈal), ימינה (jamˈina), הקפה (hakafˈa, not "the coffee"), בלם (bˈelem), חזרה (χazaʁˈa), סרק (sʁˈak, the idle), מצערת (matsʔˈeʁet), הכן (hakˈan, the gear), נוריות

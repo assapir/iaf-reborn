@@ -109,8 +109,10 @@
     {"id": "ground_attack", "title": {"en": "Air-to-ground", "he": "תקיפה"}, "lessons": [
       {"id": "ccip", "title": {"en": "Unguided bombs with CCIP", "he": "פצצות לא מונחות ב-CCIP"}, "line": {"en": "Unguided bombs with CCIP at the range.", "he": "פצצות לא מונחות ב-CCIP במטווח."}, "items": ["bomb_hits", "dive_angle_error", "release_height_error"]},
       {"id": "strafe", "title": {"en": "Gun strafe", "he": "ירי תותח לקרקע"}, "line": {"en": "Gun strafe at the range.", "he": "ירי תותח לקרקע במטווח."}, "items": ["strafe_hits", "recovery_height"]},
-      {"id": "guided", "title": {"en": "Guided bombs", "he": "פצצות מונחות"}, "line": {"en": "GPS bombs, and laser bombs with the targeting pod.", "he": "פצצות GPS, ופצצות לייזר עם פוד הכוונה."}, "items": ["guided_hits"]},
-      {"id": "night", "kind": "night", "title": {"en": "At night: guided bombs", "he": "בלילה: פצצות מונחות"}, "line": {"en": "GPS and laser bombs at the range by night.", "he": "פצצות GPS ולייזר במטווח בלילה."}, "items": ["guided_hits"]},
+      {"id": "guided",
+          "jets": ["f16d", "f16i", "f35i"], "title": {"en": "Guided bombs", "he": "פצצות מונחות"}, "line": {"en": "GPS bombs, and laser bombs with the targeting pod.", "he": "פצצות GPS, ופצצות לייזר עם פוד הכוונה."}, "items": ["guided_hits"]},
+      {"id": "night",
+          "jets": ["f16d", "f16i", "f35i"], "kind": "night", "title": {"en": "At night: guided bombs", "he": "בלילה: פצצות מונחות"}, "line": {"en": "GPS and laser bombs at the range by night.", "he": "פצצות GPS ולייזר במטווח בלילה."}, "items": ["guided_hits"]},
       {"id": "check", "kind": "check", "night": true, "title": {"en": "Check ride 5", "he": "טיסת מבחן 5"}, "line": {"en": "Everything of phases 1 to 5, at night.", "he": "כל שלבים 1 עד 5, בלילה."}}
     ]},
     {"id": "control", "title": {"en": "AWACS, ground control, tanker", "he": "בקרה ותדלוק אווירי"}, "lessons": [

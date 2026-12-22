@@ -1,5 +1,6 @@
 # Phases 5 and 8 (Air-to-ground; Threats and electronic warfare; modern-iaf/docs/training.md §16.12, §16.13), headless,
-# for each jet (the Barak at Ramat David, the Sufa at Ramon, the Adir at Nevatim):
+# for each jet (the Barak at Ramat David, the Sufa at Ramon, the Adir at Nevatim,
+# the Ra'am at Hatzerim):
 # - the content resolves: each lesson's briefing (its eight sections), the Lesson tab, its diagrams (each one a step
 #   or a paragraph names), the calls (the check rides none); its mission compiled, naming the lesson, flying to the
 #   Ovda range (`sim.range`): phase 5 with its six targets, phase 8 with the sites its `range_threats` picks;
@@ -45,7 +46,9 @@ func run() -> void:
 		var course = JSON.parse_string(IafTraining.course(unit))
 		for phase in [GA, THREATS]:
 			var lessons: Array = course.phases.filter(func(p): return p.id == phase)[0].lessons
-			check(lessons.size() == 5, "%s: phase %s's five lessons" % [unit, phase])
+			# The Ra'am's phase 5 has no guided-bomb lessons yet (training.md §16.12).
+			var want := 3 if unit == "f15i" and phase == GA else 5
+			check(lessons.size() == want, "%s: phase %s's %d lessons" % [unit, phase, want])
 			for le: Dictionary in lessons:
 				_ga_content(unit, le)
 			for le: Dictionary in lessons:

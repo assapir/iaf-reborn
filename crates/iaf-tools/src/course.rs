@@ -53,6 +53,7 @@ const CHECK_MISSIONS: &[(&str, &str)] = &[
     ("f16d_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16d_ground_attack_check.json")),
     ("f16i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_attack_check.json")),
     ("f35i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_attack_check.json")),
+    ("f15i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f15i_ground_attack_check.json")),
     ("f16d_threats_check", include_str!("../../../modern-iaf/data/missions/f16d_threats_check.json")),
     ("f16i_threats_check", include_str!("../../../modern-iaf/data/missions/f16i_threats_check.json")),
     ("f35i_threats_check", include_str!("../../../modern-iaf/data/missions/f35i_threats_check.json")),
@@ -288,6 +289,8 @@ pub struct Lesson {
     pub items: Vec<String>,
     /// The emergencies it teaches.
     pub emergencies: Vec<String>,
+    /// The jets whose course has the lesson (course.json `jets`); empty: every jet's.
+    pub jets: Vec<String>,
     /// The mission that flies it, by jet.
     pub missions: Map<String, Value>,
     /// Its content from the phase's lesson file (training.md §16): `briefing`, `lesson_tab`, `calls`, `diagrams` (the
@@ -654,6 +657,7 @@ impl Course {
                     }
                 }
                 lessons.push(Lesson {
+                    jets: strings(&l["jets"], &key)?,
                     night: kind == Kind::Night || l["night"] == true,
                     title: label(&l["title"], &key)?,
                     line: label(&l["line"], &format!("{key}: \"line\""))?,
@@ -731,7 +735,12 @@ impl Course {
     /// formation's items only with a flight, the tanker's only with a tanker, the night lighting only with the night
     /// cards, an overhead pattern only when its plan flies one). Another lesson's: its own items.
     pub fn items(&self, phase: usize, lesson: usize, mission: &Value) -> Vec<String> {
-        self.ride_items(phase, lesson, |i| self.given(i, mission))
+        self.ride_items(phase, lesson, mission, |i| self.given(i, mission))
+    }
+
+    /// Jet `jet`'s course has lesson `l`.
+    fn flies(l: &Lesson, jet: &str) -> bool {
+        l.jets.is_empty() || l.jets.iter().any(|j| j == jet)
     }
 
     /// Mission `mission` gives occasion for item `id` (its `occasion`; none: every sortie).
@@ -741,13 +750,16 @@ impl Course {
 
     /// A lesson's own items; a check ride's, the items of its phase's and the earlier phases' lessons that `keep`
     /// keeps, in course order.
-    fn ride_items(&self, phase: usize, lesson: usize, keep: impl Fn(&String) -> bool) -> Vec<String> {
+    fn ride_items(&self, phase: usize, lesson: usize, mission: &Value, keep: impl Fn(&String) -> bool) -> Vec<String> {
         let l = &self.phases[phase].lessons[lesson];
         if l.kind != Kind::Check {
             return l.items.clone();
         }
         let mut out: Vec<String> = vec![];
-        for i in self.phases[..=phase].iter().flat_map(|p| &p.lessons).flat_map(|x| &x.items) {
+        let jet = mission["start"]["unit"].as_str().unwrap_or("");
+        for i in
+            self.phases[..=phase].iter().flat_map(|p| &p.lessons).filter(|x| Self::flies(x, jet)).flat_map(|x| &x.items)
+        {
             if !out.contains(i) && keep(i) {
                 out.push(i.clone());
             }
@@ -766,7 +778,8 @@ impl Course {
             iaf_flight::sixdof::failures::from_course(e, "airborne", 0.0, 0)
                 .is_some_and(|(f, _)| failures.contains(&(f.id(), roll)))
         };
-        let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons);
+        let jet = mission["start"]["unit"].as_str().unwrap_or("");
+        let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons).filter(|x| Self::flies(x, jet));
         // An item is given when a lesson grading it teaches no emergency and the mission gives its occasion, or one of
         // the lesson's emergencies came (a failure's altitude held, without a level leg).
         let given = |i: &String| {
@@ -775,7 +788,7 @@ impl Course {
                     && if x.emergencies.is_empty() { self.given(i, mission) } else { x.emergencies.iter().any(came) }
             })
         };
-        self.ride_items(phase, lesson, given)
+        self.ride_items(phase, lesson, mission, given)
     }
 
     /// Item `id` is graded by emergency lessons only, in phases up to `phase`: a check ride leaves it out when the
@@ -794,7 +807,12 @@ impl Course {
     /// earlier phases'.
     pub fn taught(&self, phase: usize, jet: &str) -> Vec<String> {
         let mut out: Vec<String> = vec![];
-        for e in self.phases[..=phase].iter().flat_map(|p| &p.lessons).flat_map(|l| &l.emergencies) {
+        for e in self.phases[..=phase]
+            .iter()
+            .flat_map(|p| &p.lessons)
+            .filter(|l| Self::flies(l, jet))
+            .flat_map(|l| &l.emergencies)
+        {
             if !out.contains(e) && self.emergency(e).is_some_and(|x| x.of(jet)) {
                 out.push(e.clone());
             }
@@ -838,6 +856,7 @@ impl Course {
                     .lessons
                     .iter()
                     .enumerate()
+                    .filter(|(_, l)| Self::flies(l, jet))
                     .map(|(li, l)| {
                         let mission = l.missions.get(jet).and_then(Value::as_str).and_then(check_mission);
                         let items: Vec<Value> = self
@@ -881,14 +900,15 @@ impl Course {
     /// `passed` (lessons passed, Marginal included), `lessons` and `next` (the first lesson not passed, or null); the
     /// course's `next` (the first not passed in course order, or null when all are). Attempts of keys outside the
     /// course are left out.
-    pub fn logbook(&self, attempts: &[(String, String, String)]) -> Value {
+    pub fn logbook(&self, jet: &str, attempts: &[(String, String, String)]) -> Value {
         let mut phases = vec![];
         let mut next = Value::Null;
         for (pi, p) in self.phases.iter().enumerate() {
             let mut lessons = vec![];
             let mut passed = 0;
             let mut first_open = Value::Null;
-            for li in 0..p.lessons.len() {
+            let mine_lessons = (0..p.lessons.len()).filter(|&li| Self::flies(&p.lessons[li], jet));
+            for li in mine_lessons {
                 let key = self.key(pi, li);
                 let mine: Vec<_> = attempts.iter().filter(|a| a.0 == key).collect();
                 let best = mine.iter().filter_map(|a| Some((LessonGrade::of(&a.1)?, a))).fold(
@@ -914,7 +934,7 @@ impl Course {
             phases.push(json!({
                 "id": p.id,
                 "passed": passed,
-                "lessons": p.lessons.len(),
+                "lessons": lessons.len(),
                 "next": first_open,
                 "results": lessons,
             }));
@@ -979,8 +999,9 @@ mod tests {
     /// The phases jet `jet`'s course flies: those whose lessons name its missions (a jet's course is built phase by
     /// phase: modern-iaf/docs/training.md §13.1).
     fn flown(c: &Course, jet: &str, p: &Phase) -> bool {
-        let n = p.lessons.iter().filter(|l| l.missions.contains_key(jet)).count();
-        assert!(n == 0 || n == p.lessons.len(), "{}: {jet} has missions for some lessons only", p.id);
+        let own = p.lessons.iter().filter(|l| Course::flies(l, jet));
+        let n = own.clone().filter(|l| l.missions.contains_key(jet)).count();
+        assert!(n == 0 || n == own.count(), "{}: {jet} has missions for some lessons only", p.id);
         n > 0 && c.jets.contains_key(jet)
     }
 
@@ -1083,7 +1104,7 @@ mod tests {
             let p = c.phases.iter().find(|p| p.id == *pid).unwrap();
             for l in p.lessons.iter().filter(|l| !l.content.is_null()) {
                 let key = format!("{pid}.{}", l.id);
-                for jet in c.jets.keys().map(String::as_str).filter(|j| flown(c, j, p)) {
+                for jet in c.jets.keys().map(String::as_str).filter(|j| flown(c, j, p) && Course::flies(l, j)) {
                     let id = l
                         .missions
                         .get(jet)
@@ -1216,6 +1237,11 @@ mod tests {
             let m = check_mission(m.as_str().unwrap()).unwrap();
             let mut got = c.graded_items(p, l, m, &[]);
             got.sort();
+            // The Ra'am's phase 5 has no guided-bomb lessons yet (training.md §16.12).
+            let mut want = want.clone();
+            if jet == "f15i" && key == "ground_attack.check" {
+                want.retain(|i| *i != "guided_hits");
+            }
             assert_eq!(got, want, "{key} {jet}");
         }
     }
@@ -1389,14 +1415,17 @@ mod tests {
     fn the_logbook_keeps_the_best_attempt_and_names_the_next_lesson() {
         let c = course();
         let a = |k: &str, g: &str, d: &str| (k.to_string(), g.to_string(), d.to_string());
-        let log = c.logbook(&[
-            a("ground.cockpit", "unsat", "2026-11-28T10:00:00"),
-            a("ground.cockpit", "marginal", "2026-11-28T11:00:00"),
-            a("ground.cockpit", "unsat", "2026-11-28T12:00:00"),
-            a("ground.taxi", "pass", "2026-11-28T13:00:00"),
-            a("pattern.overhead", "pass", "2026-11-28T14:00:00"),
-            a("nowhere.lesson", "pass", "2026-11-28T15:00:00"),
-        ]);
+        let log = c.logbook(
+            "f16i",
+            &[
+                a("ground.cockpit", "unsat", "2026-11-28T10:00:00"),
+                a("ground.cockpit", "marginal", "2026-11-28T11:00:00"),
+                a("ground.cockpit", "unsat", "2026-11-28T12:00:00"),
+                a("ground.taxi", "pass", "2026-11-28T13:00:00"),
+                a("pattern.overhead", "pass", "2026-11-28T14:00:00"),
+                a("nowhere.lesson", "pass", "2026-11-28T15:00:00"),
+            ],
+        );
         let g = &log["phases"][0];
         assert_eq!(g["results"][0]["best"], "marginal");
         assert_eq!(g["results"][0]["date"], "2026-11-28T11:00:00");
@@ -1405,7 +1434,7 @@ mod tests {
         assert_eq!(g["next"], "ground.engine", "everything is open: the first lesson not passed");
         assert_eq!(log["next"], "ground.engine");
         assert_eq!(log["phases"][1]["next"], "pattern.first_flight");
-        assert_eq!(c.logbook(&[])["next"], "ground.cockpit");
+        assert_eq!(c.logbook("f16i", &[])["next"], "ground.cockpit");
     }
 
     #[test]

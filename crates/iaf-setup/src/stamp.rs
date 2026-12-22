@@ -159,6 +159,7 @@ const SIM: &[&str] = &[
     "modern-iaf/data/missions/f16d_ground_attack_check.json",
     "modern-iaf/data/missions/f16i_ground_attack_check.json",
     "modern-iaf/data/missions/f35i_ground_attack_check.json",
+    "modern-iaf/data/missions/f15i_ground_attack_check.json",
     "modern-iaf/data/missions/f16d_threats_check.json",
     "modern-iaf/data/missions/f16i_threats_check.json",
     "modern-iaf/data/missions/f35i_threats_check.json",

@@ -11,8 +11,8 @@
           "en": "Entry",
           "he": "כניסה",
           "hold": {
-            "en": "level, bombs in CCIP, MASTER ARM at ARM",
-            "he": "טיסה ישרה, פצצות ב-CCIP, MASTER ARM ב-ARM"
+            "en": "level, bombs selected, MASTER ARM at ARM",
+            "he": "טיסה ישרה, הפצצות נבחרו, MASTER ARM ב-ARM"
           }
         },
         {
@@ -20,7 +20,7 @@
           "he": "כניסה לצלילה",
           "hold": {
             "en": "30° dive, the pipper on the target",
-            "he": "צלילה של 30°, סמן ה-CCIP על המטרה"
+            "he": "צלילה של 30°, הכוונת על המטרה"
           }
         },
         {
@@ -499,19 +499,44 @@
       "missions": {
         "f16d": "f16d_ground_attack_ccip",
         "f16i": "f16i_ground_attack_ccip",
-        "f35i": "f35i_ground_attack_ccip"
+        "f35i": "f35i_ground_attack_ccip",
+        "f15i": "f15i_ground_attack_ccip"
       },
       "briefing": {
         "mission": [
           {
             "en": "One {jet} from {base}, runway {runway}, by day: dive bomb passes with CCIP at the Ovda range, one target a pass, then home.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי הפצצה בצלילה ב-CCIP במטווח עובדה, מעבר אחד לכל מטרה, וחזרה לבסיס."
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי הפצצה בצלילה ב-CCIP במטווח עובדה, מעבר אחד לכל מטרה, וחזרה לבסיס.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "One {jet} from {base}, runway {runway}, by day: dive bomb passes on the CDIP reticle at the Ovda range, one target a pass, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי הפצצה בצלילה על כוונת ה-CDIP במטווח עובדה, מעבר אחד לכל מטרה, וחזרה לבסיס."
           }
         ],
         "target": [
           {
             "en": "After this lesson you can bomb a target in a dive with CCIP: a 30° dive, the release at 4,500 ft above the ground, and every bomb on its target.",
-            "he": "בסיום התרגול הזה תדעו להפציץ מטרה בצלילה ב-CCIP, בזווית צלילה של 30° ושחרור ב-4,500 רגל מעל הקרקע, תוך פגיעה במטרה בכל פצצה."
+            "he": "בסיום התרגול הזה תדעו להפציץ מטרה בצלילה ב-CCIP, בזווית צלילה של 30° ושחרור ב-4,500 רגל מעל הקרקע, תוך פגיעה במטרה בכל פצצה.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "After this lesson you can bomb a target in a dive on the CDIP reticle: a 30° dive, the release at 4,500 ft above the ground, and every bomb on its target.",
+            "he": "בסיום התרגול הזה תדעו להפציץ מטרה בצלילה על כוונת ה-CDIP, בזווית צלילה של 30° ושחרור ב-4,500 רגל מעל הקרקע, תוך פגיעה במטרה בכל פצצה."
           }
         ],
         "enemy": [
@@ -526,7 +551,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -570,9 +596,29 @@
             "he": "התצורה קבועה: ארבע פצצות GBU-31. ב-F-35I אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על סמן ה-CCIP; הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations. The Ra'am carries no unguided bomb: it drops the GBU-31s on the HUD's CDIP reticle (the F-15's name for CCIP), and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), the CDIP reticle on the HUD, and MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים. ברעם אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על כוונת ה-CDIP שבתע\"ל (שמו של CCIP ב-F-15); הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}), לוודא שכוונת ה-CDIP מופיעה בתע\"ל ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
             "diagram": "dive_bomb",
             "en": "The dive bomb pass, one target each: roll in with the CCIP pipper on the target, hold a 30° dive, release ({key:69}) at 4,500 ft above the ground and pull out.",
-            "he": "מעבר הפצצה, מטרה אחת בכל מעבר: יש להיכנס לצלילה כשסמן ה-CCIP על המטרה, להחזיק צלילה של 30°, לשחרר ({key:69}) ב-4,500 רגל מעל הקרקע ולצאת מהצלילה."
+            "he": "מעבר הפצצה, מטרה אחת בכל מעבר: יש להיכנס לצלילה כשסמן ה-CCIP על המטרה, להחזיק צלילה של 30°, לשחרר ({key:69}) ב-4,500 רגל מעל הקרקע ולצאת מהצלילה.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The dive bomb pass, one target each: roll in with the CDIP pipper on the target, hold a 30° dive, release ({key:69}) at 4,500 ft above the ground and pull out.",
+            "he": "מעבר הפצצה, מטרה אחת בכל מעבר: יש להיכנס לצלילה כשכוונת ה-CDIP על המטרה, להחזיק צלילה של 30°, לשחרר ({key:69}) ב-4,500 רגל מעל הקרקע ולצאת מהצלילה.",
+            "diagram": "dive_bomb"
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -591,7 +637,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -623,6 +670,23 @@
           "wait": {
             "en": "the bombs gone",
             "he": "הפצצות שוחררו"
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "jets": [
+            "f15i"
+          ],
+          "en": "Dive passes: the CDIP pipper on the target, 30°, release at 4,500 ft",
+          "he": "יש לבצע מעברי צלילה: כוונת ה-CDIP על המטרה, 30°, שחרור ב-4,500 רגל",
+          "diagram": "dive_bomb",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
           }
         },
         {
@@ -645,6 +709,11 @@
               "en": "Today we'll dive-bomb the range's targets with CCIP, one pass each.",
               "he": "היום נפציץ בצלילה את המטרות במטווח, ב-CCIP, מעבר אחד על כל מטרה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
           ]
         },
         {
@@ -695,6 +764,11 @@
               "en": "We're over the range. Let's set A-G mode, select the bombs and arm. Then we roll in on a target, hold thirty degrees, release at forty-five hundred feet, and pull out.",
               "he": "הגענו למטווח. נעבור למצב A-G, נבחר פצצות ונחמש. אחר כך ניכנס לצלילה על מטרה, נחזיק 30 מעלות, נשחרר ב-4,500 רגל ונצא מהצלילה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
           ]
         },
         {
@@ -721,6 +795,36 @@
               "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
             }
           ]
+        },
+        {
+          "id": "intro_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "Today we'll dive-bomb the range's targets, one pass each, on the CDIP reticle.",
+              "he": "היום נפציץ בצלילה את המטרות במטווח, על כוונת ה-CDIP, מעבר אחד על כל מטרה."
+            }
+          ]
+        },
+        {
+          "id": "range_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's set A-G mode, select the bombs and arm, and check the CDIP reticle on the HUD. Then we roll in on a target, hold thirty degrees, release at forty-five hundred feet, and pull out.",
+              "he": "הגענו למטווח. נעבור למצב A-G, נבחר פצצות ונחמש, ונוודא שכוונת ה-CDIP מופיעה בתע\"ל. אחר כך ניכנס לצלילה על מטרה, נחזיק 30 מעלות, נשחרר ב-4,500 רגל ונצא מהצלילה."
+            }
+          ]
         }
       ]
     },
@@ -728,7 +832,8 @@
       "missions": {
         "f16d": "f16d_ground_attack_strafe",
         "f16i": "f16i_ground_attack_strafe",
-        "f35i": "f35i_ground_attack_strafe"
+        "f35i": "f35i_ground_attack_strafe",
+        "f15i": "f15i_ground_attack_strafe"
       },
       "briefing": {
         "mission": [
@@ -755,7 +860,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -784,6 +890,13 @@
             "he": "אחרי ההמראה יש לטפס ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה."
           },
           {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The gun: the weapon mode select switch aft, GUN ({key:265}); the HUD shows GUN and the gun's reticle. The load is four Python 5, two on each wing pylon's rails; the M61 has 500 rounds.",
+            "he": "התותח: בורר מצב החימוש לאחור, GUN ({key:265}); בתע\"ל מופיעים GUN וכוונת התותח. בתצורה ארבעה טילי פיתון 5, שניים על פסי כל עמוד כנף; בתותח M61 יש 500 קליעים."
+          },
+          {
             "diagram": "strafe",
             "en": "The strafe pass, one truck each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft.",
             "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל."
@@ -805,7 +918,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -909,6 +1023,11 @@
               "en": "We're over the range. Let's arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
               "he": "הגענו למטווח. נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 500 רגל."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
           ]
         },
         {
@@ -933,6 +1052,21 @@
             {
               "en": "Let's shut down by the checklist. See you in the debrief.",
               "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
+            }
+          ]
+        },
+        {
+          "id": "range_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's select the gun on the weapon mode switch, arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
+              "he": "הגענו למטווח. נבחר תותח בבורר מצב החימוש, נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 500 רגל."
             }
           ]
         }
@@ -1404,13 +1538,26 @@
       "missions": {
         "f16d": "f16d_ground_attack_check",
         "f16i": "f16i_ground_attack_check",
-        "f35i": "f35i_ground_attack_check"
+        "f35i": "f35i_ground_attack_check",
+        "f15i": "f15i_ground_attack_check"
       },
       "briefing": {
         "mission": [
           {
             "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes, guided releases and strafe passes at the Ovda range, and the landing.",
-            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה."
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes and strafe passes at the Ovda range, and the landing.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה וירי תותח במטווח עובדה, נחיתה."
           }
         ],
         "target": [
@@ -1431,7 +1578,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1475,12 +1623,42 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31 למעברי הצלילה, על סמן ה-CCIP, וארבע פצצות GBU-39 (מתוכננות על מטרות 1, 2, 3 ו-5). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
-            "diagram": "dive_bomb",
-            "en": "The dive passes: CCIP, a 30° dive, the release at 4,500 ft above the ground.",
-            "he": "במעברי הצלילה יש לשחרר ב-CCIP, בצלילה של 30°, ב-4,500 רגל מעל הקרקע."
+            "jets": [
+              "f15i"
+            ],
+            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations for the dive passes, on the CDIP reticle, and four Python 5. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
-            "diagram": "level_release",
+            "diagram": "dive_bomb",
+            "en": "The dive passes: CCIP, a 30° dive, the release at 4,500 ft above the ground.",
+            "he": "במעברי הצלילה יש לשחרר ב-CCIP, בצלילה של 30°, ב-4,500 רגל מעל הקרקע.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The dive passes: the CDIP reticle, a 30° dive, the release at 4,500 ft above the ground.",
+            "he": "במעברי הצלילה יש לשחרר על כוונת ה-CDIP, בצלילה של 30°, ב-4,500 רגל מעל הקרקע.",
+            "diagram": "dive_bomb"
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i"
+            ],
+            "en": "The guided releases, in level flight, each bomb on its target: a GPS bomb on IN RNG, a laser bomb with the cue on the target and the laser on until the hit.",
+            "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה: פצצת GPS ב-IN RNG, פצצת לייזר כשהסמן על המטרה, והלייזר מאיר עד הפגיעה."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
             "en": "The guided releases, in level flight, each bomb on its target: a GPS bomb on IN RNG.",
             "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה: פצצת GPS ב-IN RNG."
           },
@@ -1510,7 +1688,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1551,7 +1730,12 @@
           "wait": {
             "en": "the bombs gone",
             "he": "הפצצות שוחררו"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
         },
         {
           "diagram": "strafe",

@@ -354,7 +354,7 @@ pub fn course_logbook(c: &Connection, pilot: i64, jet: &str) -> Result<Value> {
     let rows = q.query_map(params![pilot, jet], |r| {
         Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?.unwrap_or_default(), r.get::<_, String>(2)?))
     })?;
-    Ok(course.logbook(&rows.collect::<rusqlite::Result<Vec<_>>>()?))
+    Ok(course.logbook(jet, &rows.collect::<rusqlite::Result<Vec<_>>>()?))
 }
 
 /// The combat logbook (`combat_log`): with `sortie` that sortie's record, else the sum of the pilot's sorties. Its
