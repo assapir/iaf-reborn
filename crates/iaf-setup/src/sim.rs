@@ -312,7 +312,7 @@ pub fn survey_sheets(assets: &Path) -> usize {
 pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     let mut v = Vec::new();
     let mut add = |id, title, after: &[&'static str]| v.push(Step { id, title, required: true, after: after.to_vec() });
-    // The Survey's missing sheets, before every other step (`sim_run`).
+    // The Survey's missing sheets, before the terrain (`sim_run`).
     if inputs.survey_fetch.is_some() {
         add(SURVEY_FETCH, "imagery: Survey of Israel 2015 2 m sheets (data.gov.il)", &[]);
     }
@@ -371,9 +371,9 @@ fn move_old_converted(ctx: &SimCtx) {
 /// The step that downloads the Survey's missing sheets (the original game's step of the same id).
 pub const SURVEY_FETCH: &str = "mapi2015-fetch";
 
-/// Runs the sim's `steps` (from [`sim_plan`]) as [`crate::run`] does the original's. The Survey's sheets download
-/// before every other step: the terrain's stamp lists the sheets on disk, and an `after` line on the terrain would
-/// change the stamp of every theatre already built from sheets on disk (a rebuild of over an hour).
+/// Runs the sim's `steps` (from [`sim_plan`]) as [`crate::run`] does the original's. The terrain waits for the
+/// Survey's sheets, and the steps that need neither run meanwhile. The wait is added here and leaves no line in the
+/// terrain's stamp (`crate::after_lines`), which lists the sheets on disk: every theatre already built stays current.
 pub fn sim_run(
     steps: &[Step],
     ctx: &SimCtx,
@@ -385,10 +385,16 @@ pub fn sim_run(
     sim_adopt(steps, ctx);
     let exec = |s: &Step, pr: &dyn Progress| exec(s, ctx, redo(s.id), pr, cancel);
     let stamp = |s: &Step| stamp::sim_of(s, ctx);
-    let (first, rest): (Vec<Step>, Vec<Step>) = steps.iter().cloned().partition(|s| s.id == SURVEY_FETCH);
-    let mut states = crate::run_graph(&first, redo, events, cancel, &stamp, &exec);
-    states.extend(crate::run_graph(&rest, redo, events, cancel, &stamp, &exec));
-    states
+    crate::run_graph(&with_sheets_first(steps), redo, events, cancel, &stamp, &exec)
+}
+
+/// `steps` with the terrain waiting for the Survey's sheets.
+fn with_sheets_first(steps: &[Step]) -> Vec<Step> {
+    let mut steps = steps.to_vec();
+    if let Some(t) = steps.iter_mut().find(|s| s.id == "sim-terrain") {
+        t.after.push(SURVEY_FETCH);
+    }
+    steps
 }
 
 /// Stamps the steps whose outputs were built without a stamp and are current (`crate::adopt_with`), so the wizard
@@ -553,6 +559,48 @@ fn forget_terrain(out: &Path) -> Result<()> {
 mod tests {
     use super::*;
     use std::sync::Mutex;
+
+    /// The steps that need no sheets run while they download, and also when that fails; the terrain waits for them, and
+    /// its stamp has no line of it.
+    #[test]
+    fn only_the_terrain_waits_for_the_sheets() {
+        struct Quiet;
+        impl Events for Quiet {
+            fn state(&self, _: &Step, _: &State) {}
+            fn log(&self, _: &Step, _: &str) {}
+        }
+        let steps = with_sheets_first(&sim_plan(&SimInputs::default().with_survey("mapi2015")));
+        let get = |id: &str| steps.iter().find(|s| s.id == id).unwrap();
+        assert_eq!(get("sim-terrain").after, [SURVEY_FETCH]);
+        assert_eq!(crate::after_lines(&get("sim-terrain").after, &Default::default()), "");
+        for fails in [false, true] {
+            // The sheets end only after a step that does not need them.
+            let db = std::sync::Barrier::new(2);
+            let sheets = AtomicBool::new(false);
+            let exec = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
+                match s.id {
+                    "sim-db" => _ = db.wait(),
+                    SURVEY_FETCH => {
+                        db.wait();
+                        sheets.store(true, std::sync::atomic::Ordering::SeqCst);
+                        anyhow::ensure!(!fails, "no sheet arrived");
+                    }
+                    "sim-terrain" => assert!(sheets.load(std::sync::atomic::Ordering::SeqCst)),
+                    _ => {}
+                }
+                Ok(Outcome::Done)
+            };
+            let states = crate::run_graph(&steps, &|_| false, &Quiet, &AtomicBool::new(false), &|_| Ok(None), &exec);
+            for (id, state) in states {
+                let behind = ["sim-terrain", "sim-airbases", "sim-missions", "sim-scenery"].contains(&id);
+                match id {
+                    SURVEY_FETCH if fails => assert!(matches!(state, State::Failed(_)), "{state:?}"),
+                    _ if fails && behind => assert_eq!(state, State::Blocked, "{id}"),
+                    _ => assert_eq!(state, State::Done, "{id}"),
+                }
+            }
+        }
+    }
 
     #[test]
     fn the_plan_waits_terrain_then_bases_then_missions() {

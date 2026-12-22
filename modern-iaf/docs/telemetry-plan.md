@@ -189,7 +189,7 @@ envelope fields: the batch's `id` and the event's `t`, `ts` and `channel` (§2.2
 |---|---|---|
 | `step` | `terrain` | the step's name, as `iaf-sim` names it |
 | `outcome` | `done` | done, failed, skipped, cancelled |
-| `sec`, `dl_mb` | `412`, `380` | its time, and the MB it downloaded |
+| `sec`, `dl_mb` | `412`, `380` | its time, and the MB it downloaded (the Survey sheets that came through the browser's tabs not counted) |
 | `mbit` | `74` | the download speed in whole Mbit/s (absent without a download) |
 | `retries` | `0` | how many times a download was retried |
 | `error` | `null` | a class from a fixed list (download, disk full, no write permission, checksum, converter), never the error's text |

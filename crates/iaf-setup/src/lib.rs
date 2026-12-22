@@ -212,10 +212,11 @@ pub fn only(steps: &[Step], ids: &[&str]) -> Vec<Step> {
 }
 
 /// A stamp's lines for the steps `after` names: each one's id and the CRC-32 of its stamp text in `done` ("none"
-/// before it ran), so a dependency's change runs the step again.
+/// before it ran), so a dependency's change runs the step again. The Survey's sheets leave no line: the terrain waits
+/// for them, and its own stamp lists the sheets on disk.
 fn after_lines(after: &[&'static str], done: &HashMap<&'static str, String>) -> String {
     let crc = |a| crc32fast::hash(done.get(a).map_or("none", String::as_str).as_bytes());
-    after.iter().map(|a| format!("after {a} {:08x}\n", crc(a))).collect()
+    after.iter().filter(|a| **a != sim::SURVEY_FETCH).map(|a| format!("after {a} {:08x}\n", crc(a))).collect()
 }
 
 /// A step's state as `run` reports it.
@@ -469,7 +470,8 @@ pub(crate) fn run_graph(
                         };
                         if let State::Failed(e) = &state {
                             pr.warn(&format!("FAILED: {e}"));
-                            if step.required {
+                            // The Survey's sheets stop only the steps that wait for them.
+                            if step.required && step.id != sim::SURVEY_FETCH {
                                 cancel.store(true, Ordering::Relaxed);
                             }
                         }

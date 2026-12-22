@@ -687,10 +687,12 @@ impl IafSetup {
         let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
             let _busy = busy;
-            let _alone = alone(prefix.as_ref(), &cancel, || {
-                shared.lock().unwrap().log.push("waiting for another setup in this folder to end".into());
-            });
             let sink = Sink(shared.clone(), prefix, file, tel);
+            let _alone = alone(sink.1.as_ref(), &cancel, || {
+                let line = "waiting for another setup in this folder to end";
+                sink.write(line);
+                shared.lock().unwrap().log.push(line.into());
+            });
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| body(&sink, &cancel)));
             if let Some(t) = &sink.3 {
                 t.finish(match &result {

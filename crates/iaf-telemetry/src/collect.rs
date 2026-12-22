@@ -189,6 +189,7 @@ pub fn error_class(why: &str) -> &'static str {
     } else if has(&[
         "curl",
         "download failed",
+        "no download arrived",
         "download it again",
         "the download holds",
         "bytes, want",
@@ -496,6 +497,7 @@ mod tests {
         assert_eq!(error_class("a.tif: download failed (the server sent nothing); run setup again later"), "download");
         // Windows: another program (a virus scanner) holds the file.
         assert_eq!(error_class("a.tif.part: The process cannot access the file (os error 32)"), "no_write");
+        assert_eq!(error_class("hzr.zip: no download arrived in 60 min. Let the browser save into /x"), "download");
         assert_eq!(error_class("gdal: bad tile"), "converter");
         assert_eq!(error_class("https://x.org/a.tif: HTTP 503 (busy); run again to resume it"), "download");
         assert_eq!(error_class("https://x.org/a.zip: 10 bytes, want 20"), "download");

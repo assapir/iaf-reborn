@@ -67,9 +67,9 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    sheets still to download), the page says so in Welcome's free-space line and Next waits.
 3. **Install**: one row per step with its progress bar and state. The first row is
    `mapi2015-fetch`, the Survey's sheets: its row gives the download still to do (the missing sheets
-   by their mean size), or "Nothing to download", read again each time the page shows. It runs before every other
-   step and downloads only the missing sheets, as the original game's step of the same id does; with them all there it is up to date at once. A failure
-   naming a data.gov.il link (the pass expired) shows "Copy the data.gov.il link above" under its reason.
+   by their mean size), or "Nothing to download", read again each time the page shows. The terrain waits
+   for it, the steps that need no sheets run meanwhile (and also when it fails), and it downloads only the missing sheets, as the original game's step of the same id does; with them all there it is up to date at once. A failure
+   naming a data.gov.il link (no sheet arrived for an hour) shows "Copy the data.gov.il link above" under its reason.
    Before a run the rows say which steps are up to date (a background check; the Survey's download row is up to
    date with all 79 sheets on disk, and the terrain row says it runs while some are missing); during a run the page shows two estimates (see "Time left" below). Back becomes Cancel: the running steps
    stop at their next item. "Show the log" opens the log; the whole run is also in `assets/logs/modern-iaf-setup-<date>-<time>.log`.
@@ -280,6 +280,10 @@ The other five steps take seconds together. The first page shows these figures.
   run is all up to date, the Survey choice runs the terrain, the airbases and the missions again, a changed airbase outline the terrain), a terrain redo drops its
   marks, inputs relative to the repo; every sim step's source row holds every module its
   code reaches.
+- `cargo test -p iaf-tools --lib mapi2015_fetch`: the Survey's sheets through a fake browser and a fake site: a slow
+  download, `hzr (1).zip`, a stalled `.crdownload` / `.part`, half a ZIP, the check page saved as a ZIP, a browser that
+  saves into another folder, a sheet that never comes, a token refused at once, after some sheets, and a new one.
+  **Untested**: a real browser on Windows.
 - `cargo test -p iaf-setup --test no_refetch`: with every source in `assets/source` (the edge tiles' 20 m extracts
   too), both games' fetchers make no `curl` or `gdal_translate` call (fakes on the PATH record any).
 - `modern-iaf/tests/test_setup_wizard.gd` (headless, `IAF_ASSETS_DIR` at an empty folder): the four pages in order in
