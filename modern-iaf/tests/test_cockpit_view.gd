@@ -52,21 +52,31 @@ func run() -> void:
 		for up in [20.0, -20.0]:
 			await _padlock(tv, jet, up)
 		await _blanking(tv, jet)
-		await _woman(jet)
+		await _woman(jet, JETS[jet])
+	# The F-15I's body (tools/f16d/pilot.py): the gloves on the centre stick's grip and the throttles' heads, the legs
+	# still with the throttles, the right glove following the stick; the man's and the woman's.
+	var f15i := sim_mission("f15i_ground_cockpit")
+	var tv := await _start(f15i)
+	var body: Node3D = tv.cockpit_3d.pilot_body
+	check(body != null and body.name == _body("f15i"), "f15i: the man's body (%s)" % [body.name if body else ""])
+	_gloves_on_grips(tv.cockpit_3d, "f15i")
+	_legs_still(tv.cockpit_3d, "f15i")
+	_stick_glove(tv.cockpit_3d)
+	await _woman("f15i", f15i)
 
 
 ## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
 func _body(jet: String, woman := false) -> String:
-	return ("f16" if jet.begins_with("f16") else "f35i") + ("_pilot_female" if woman else "_pilot")
+	return ("f16" if jet.begins_with("f16") else jet) + ("_pilot_female" if woman else "_pilot")
 
 
 ## The body follows the active pilot's Gender on the Pilot screen (Settings.cockpit_pilot_body_file; the user,
 ## 2026-12-03: "It should follow the female/male in the pilot record"): a woman's voice, the woman's body, its gloves
 ## on the grips and its legs still with the throttle; the man's voice again after.
-func _woman(jet: String) -> void:
+func _woman(jet: String, id: int) -> void:
 	var s := settings()
 	IafPilotLog.set_voice(s.records_db(), s.pilot(), 1)
-	var tv := await _start(JETS[jet])
+	var tv := await _start(id)
 	var body: Node3D = tv.cockpit_3d.pilot_body
 	check(
 		body != null and body.name == _body(jet, true), "%s: the woman's body (%s)" % [jet, body.name if body else ""]
@@ -391,9 +401,10 @@ func _left_glove(c3d: Node3D, jet: String) -> void:
 	)
 
 
-## The throttle's shape keys move the left arm and glove only (tools/f16d/pilot.py: the arms' own meshes; the user,
-## 2026-11-15: "moving the throttle change the left leg?"): no vertex of the legs moves, in the body's frame the F-16s'
-## below the thigh's top (y 0.25), the F-35I's under it (y 0.87) inboard of the left arm (x −0.15).
+## The throttle's shape keys (throttle_*) move the left arm and glove only (tools/f16d/pilot.py: the arms' own meshes;
+## the user, 2026-11-15: "moving the throttle change the left leg?"): no vertex of the legs moves, in the body's frame
+## the F-16s' below the thigh's top (y 0.25), the F-35I's and the F-15I's under it (y 0.87) inboard of the left arm
+## (x −0.15).
 func _legs_still(c3d: Node3D, jet: String) -> void:
 	var body: MeshInstance3D = c3d._pilot
 	check(body != null, "%s: the pilot's body with its throttle keys" % jet)
@@ -409,8 +420,11 @@ func _legs_still(c3d: Node3D, jet: String) -> void:
 	var low := 0
 	for s in m.get_surface_count():
 		var base: PackedVector3Array = m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
-		for shape in m.surface_get_blend_shape_arrays(s):
-			var at: PackedVector3Array = shape[Mesh.ARRAY_VERTEX]
+		var shapes := m.surface_get_blend_shape_arrays(s)
+		for k in shapes.size():
+			if not m.get_blend_shape_name(k).begins_with("throttle"):
+				continue
+			var at: PackedVector3Array = shapes[k][Mesh.ARRAY_VERTEX]
 			for i in base.size():
 				var d: Vector3 = at[i] - base[i] if m.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else at[i]
 				if d.length() > 0.001:
@@ -420,6 +434,31 @@ func _legs_still(c3d: Node3D, jet: String) -> void:
 		moved > 1000 and low == 0,
 		"%s: the throttle's keys move the arm only (%d moved, %d below it)" % [jet, moved, low]
 	)
+
+
+## The F-15I's right arm follows its centre stick (cockpit3d.gd _pilot_stick): the body's two stick keys each way
+## each move the arm (more than 100 vertices by over 1 cm in the model's half size).
+func _stick_glove(c3d: Node3D) -> void:
+	var keys: Array = c3d._pilot_stick_keys
+	check(keys.size() == 2, "f15i: the body's stick keys (%s)" % [keys])
+	var m: ArrayMesh = c3d._pilot.mesh if c3d._pilot != null else null
+	if keys.size() != 2 or m == null:
+		return
+	for k: Array in keys:
+		for key: int in [k[1], k[2]]:
+			var moved := 0
+			for s in m.get_surface_count():
+				var base: PackedVector3Array = m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				var at: PackedVector3Array = m.surface_get_blend_shape_arrays(s)[key][Mesh.ARRAY_VERTEX]
+				for i in base.size():
+					var d: Vector3 = (
+						at[i] - base[i] if m.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else at[i]
+					)
+					moved += int(d.length() > 0.01)
+			check(
+				moved > 100,
+				"f15i: the stick key %s moves the right arm (%d vertices)" % [m.get_blend_shape_name(key), moved]
+			)
 
 
 ## The F-35I's gloves on its grips (tools/f16d/pilot.py reach; the user, 2026-12-03: "in the adir there is no pilot,
@@ -437,7 +476,11 @@ func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
 		for a in c3d._anims:
 			if a[0] == mi:
 				rest = a[1]
-		var grip: Vector3 = (to_model * mi.get_parent().global_transform * rest) * mi.get_aabb().get_center()
+		var box := mi.get_aabb()
+		var c := box.get_center()
+		if jet.begins_with("f15i"):  # the grips at the top: the centre stick's, the two throttles' heads
+			c.y = box.end.y - (0.03 if name == "side_stick" else 0.015)
+		var grip: Vector3 = (to_model * mi.get_parent().global_transform * rest) * c
 		var near := _points(
 			[body], to_model * body.global_transform, func(g: Vector3) -> bool: return g.distance_to(grip) < 0.04
 		)

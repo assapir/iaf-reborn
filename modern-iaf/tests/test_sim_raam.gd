@@ -115,3 +115,18 @@ func run() -> void:
 	check(str(tv.player.get("plane", "")) == "f15i", "the free flight flies the Ra'am (%s)" % tv.player.get("plane"))
 	var own_cut: Node = tv.own_bc.find_child("cockpit_cut", false, false) if tv.own_bc != null else null
 	check(own_cut != null and own_cut.get_child_count() > 0, "the seat sees its own jet (cockpit_cut)")
+	# Its control surfaces move as the jet's (aircraft_model.gd _follow_cut): the stick full left, in one frame.
+	if own_cut != null:
+		var moved := {}
+		for c: Node3D in own_cut.get_children():
+			moved[c] = c.transform
+		for i in 8:
+			tv.aircraft.update({"stick_x": -1.0, "stick_y": 1.0, "on_ground": false}, 0.25)
+		var turned: Array = (
+			moved.keys().filter(func(c): return c.transform != moved[c]).map(func(c): return str(c.name))
+		)
+		check(
+			turned.any(func(n): return n.begins_with("Ailer")) and turned.any(func(n): return n.begins_with("Eleva")),
+			"the cut's ailerons and stabilators move with the stick (%s)" % [turned]
+		)
+		check(not turned.has("pilotB"), "the rest of the cut stays")

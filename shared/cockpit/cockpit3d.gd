@@ -95,6 +95,9 @@ var _glass: MeshInstance3D
 var _tinted := false
 ## The pilot body's throttle shape keys (throttle_idle, throttle_full), found once.
 var _pilot_keys := [-1, -1]
+## The body's stick shape keys (the F-15I's centre stick: stick_<record>_pos / _neg, tools/f16d/pilot.py), one
+## [record of `side_stick`, key pos, key neg] each; empty for a body without them.
+var _pilot_stick_keys := []
 var _dir := ""  # the model's folder
 ## The combiner glass's outline (its mesh's frame), one loop in order (_outline).
 var _glass_pts := PackedVector3Array()
@@ -244,6 +247,11 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 					_pilot_keys = [
 						mi.find_blend_shape_by_name("throttle_idle"), mi.find_blend_shape_by_name("throttle_full")
 					]
+					for i in meta.get("animations", {}).get("side_stick", []).size():
+						var k := [i, mi.find_blend_shape_by_name("stick_%d_pos" % i)]
+						k.append(mi.find_blend_shape_by_name("stick_%d_neg" % i))
+						if k[1] >= 0 and k[2] >= 0:
+							_pilot_stick_keys.append(k)
 	for k in meta.get("controls", {}):  # the lighting panel's rests (_knob)
 		if meta.controls[k].has("modelled"):
 			_rest[meta.controls[k].prop] = float(meta.controls[k].modelled)
@@ -1329,6 +1337,7 @@ func _process(delta: float) -> void:
 			_anims[moved[i]][0].transform = xfs[i]
 		_update_instruments()
 	_pilot_throttle()
+	_pilot_stick()
 	cockpit.view_shift = _nose_shift()
 	if cockpit.view_mode == 0:
 		cockpit.position = cockpit.view_shift  # this frame's (cockpit.gd may have run before the camera moved)
@@ -1505,6 +1514,19 @@ func _pilot_throttle() -> void:
 	)
 	_pilot.set_blend_shape_value(_pilot_keys[0], clampf(v / ends[0], 0.0, 1.0) if ends[0] != 0.0 else 0.0)
 	_pilot.set_blend_shape_value(_pilot_keys[1], clampf(v / ends[1], 0.0, 1.0) if ends[1] != 0.0 else 0.0)
+
+
+## The right glove moved with the stick's grip (the F-15I's centre stick): each record of `side_stick` (pitch, roll)
+## weights its shape key for that way (tools/f16d/pilot.py STICK) by the record's turn over its full turn.
+func _pilot_stick() -> void:
+	if _pilot == null or _pilot_stick_keys.is_empty():
+		return
+	var recs: Array = meta.animations.side_stick
+	for k: Array in _pilot_stick_keys:
+		var r: Dictionary = recs[k[0]]
+		var t := (_angle(r) - float(r.get("offset", 0.0))) / float(r.factor)
+		_pilot.set_blend_shape_value(k[1], clampf(t, 0.0, 1.0))
+		_pilot.set_blend_shape_value(k[2], clampf(-t, 0.0, 1.0))
 
 
 ## The nose's place on the screen against its place with the head straight ahead (cockpit.view_shift); zero when the

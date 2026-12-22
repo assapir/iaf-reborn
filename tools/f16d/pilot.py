@@ -4,9 +4,12 @@
 # head: the view is from the eye. The body is rigged with MPFB's game-engine skeleton and posed per jet from JETS: the
 # torso reclined as the seat, the eye on the cockpit's eye, the hands on the stick's and the throttle's grips, the feet
 # on the pedals. The rig is cut away before export; two shape keys (`throttle_idle`, `throttle_full`) hold the left
-# arm re-posed onto the throttle's grip at its travel's ends (cockpit3d.gd _pilot_throttle).
+# arm re-posed onto the throttle's grip at its travel's ends (cockpit3d.gd _pilot_throttle); a stick that turns (the
+# F-15I's centre stick) adds four that hold the right arm on its grip turned full each way (cockpit3d.gd _pilot_stick).
+# A cockpit with a shell (<model>.json "shell", the F-15I's, made by setup) is tested with that shell's file beside the
+# output too.
 # The output's name picks the jet and the body: <model>_pilot.glb (male) or <model>_pilot_female.glb; <model>.json
-# beside it gives the eye and the model's scale (the F-35I's half size, about the eye).
+# beside it gives the eye and the model's scale (the F-35I's and the F-15I's half size, about the eye).
 #
 #   blender -b --python tools/f16d/pilot.py -- <elvs_male_coveralls_1.mhclo> shared/extra/models/cockpit3d/f16_pilot.glb
 #
@@ -37,7 +40,9 @@ ROOT_AT = Vector((0.001, 0.001, 0.001))
 # angle from the vertical (deg). `stick`, `throttle`: the right and the left palm's centre, set so each
 # glove's middle sits on its grip (the throttle at rest; test_cockpit_view.gd); `ankle`: the left ankle joint (the right one mirrored); `knee_out`: how far out of the hip-ankle line the
 # knees go (m). The grips are measured on each cockpit model (f16.glb anim006, the stick's grip, and THROTTLE's head;
-# f35i.glb side_stick and throttle).
+# f35i.glb side_stick and throttle; f15i.glb side_stick, the centre stick, and throttle, both throttles' heads).
+# `stick_anim`, `stick_pivot`: a stick that turns in the game (the F-15I's centre stick, its record in <model>.json
+# and its node's origin about the eye, m): the right arm follows it in shape keys (STICK_KEYS).
 JETS = {
     # The F-16: the ACES II seat leans back 30°. The pedals: FlightGear's F-16 boots' soles (toes 1.07 m ahead of the
     # eye, 0.61 m under it). The throttle turns about its pivot (f16.glb's THROTTLE node), 40° either way (f16.json
@@ -49,6 +54,14 @@ JETS = {
     # knees either side of the centre pedestal); the throttle slides (f35i.json throttle).
     "f35i": {"recline": 18.0, "stick": Vector((0.371, -0.43, -0.181)), "throttle": Vector((-0.375, -0.465, -0.28)),
              "ankle": Vector((-0.165, -0.76, -0.74)), "knee_out": 0.08},
+    # The F-15I (docs/f15i.md §4.1): the ACES II seat as the shell made by setup from FlightGear's F-15 has it (its
+    # pan 10° up at the front, its back 7° from the vertical: the seat leans back 10°); the right glove on the centre
+    # stick's grip between the knees, the left over both throttles' heads (the palm between them); the feet on the
+    # shell's pedals (their aft faces 0.96-1.13 m ahead of the eye, 0.69-0.94 m under it, 0.09-0.29 m out); the
+    # throttles slide (f15i.json throttle), the stick turns 9° about its foot (f15i.json side_stick).
+    "f15i": {"recline": 10.0, "stick": Vector((0.017, -0.60, -0.375)), "throttle": Vector((-0.33, -0.42, -0.215)),
+             "ankle": Vector((-0.17, -1.0, -0.78)), "knee_out": 0.07,
+             "stick_anim": "side_stick", "stick_pivot": Vector((0.0, -1.0, -0.36))},
 }
 JET = JETS[MODEL]
 META = json.load(open(os.path.join(os.path.dirname(OUT), MODEL + ".json")))
@@ -633,6 +646,10 @@ for s, throttle in (("r", False), ("l", True)):
     elbow = sh + Vector((0.12 if s == "l" else -0.12, -0.05, -0.30))
     wrist = empty("wrist_" + s, sh)
     hand[s] = (wrist, turn, ik("lowerarm_" + s, wrist, empty("elbow_pole_" + s, elbow)), elbow)
+    if s == "r" and "stick_anim" in JET:
+        # The centre stick lies further ahead than the arm alone reaches (the woman's by 10 cm): the shoulder comes
+        # forward too, as a seated pilot's does reaching it.
+        hand[s][2].chain_count = 3
 
 
 def place_hand(s, palm_at):
@@ -695,15 +712,36 @@ def shapes_only(path):
     return out
 
 
-def cockpit_tree():
+def imported(path):
+    """The objects of the GLB at `path`, its shapes only."""
     before = set(bpy.data.objects)
-    shapes = shapes_only(os.path.join(os.path.dirname(OUT), MODEL + ".glb"))
+    shapes = shapes_only(path)
     bpy.ops.import_scene.gltf(filepath=shapes)
     os.remove(shapes)
-    new = [o for o in bpy.data.objects if o not in before]
+    return [o for o in bpy.data.objects if o not in before]
+
+
+def cockpit_tree():
+    """The cockpit model's meshes and its shell's (<model>.json "shell" beside the output, the F-15I's tub, seat,
+    walls and pedals: setup's, in the jet's frame at its real size, the eye where the model's is)."""
     bm = bmesh.new()
-    dg = bpy.context.evaluated_depsgraph_get()
     names = []
+    new = imported(os.path.join(os.path.dirname(OUT), MODEL + ".glb"))
+    add_meshes(bm, names, new)
+    for v in bm.verts:  # the model's frame (scaled about the eye) to real metres
+        v.co = eye_b + (v.co - eye_b) / SCALE
+    shell = os.path.join(os.path.dirname(OUT), META.get("shell", ""))
+    if "shell" in META:
+        assert os.path.exists(shell), f"the shell {shell} beside the output"
+        add_meshes(bm, names, imported(shell))
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree, names
+
+
+def add_meshes(bm, names, new):
+    """The meshes of `new` into `bm` in the world's frame, each face's object's name onto `names`; `new` removed."""
+    dg = bpy.context.evaluated_depsgraph_get()
     for o in new:
         if o.type == "MESH":
             t = bmesh.new()
@@ -718,11 +756,6 @@ def cockpit_tree():
             bpy.data.meshes.remove(me)
     for o in new:
         bpy.data.objects.remove(o)
-    for v in bm.verts:  # the model's frame (scaled about the eye) to real metres
-        v.co = eye_b + (v.co - eye_b) / SCALE
-    tree = BVHTree.FromBMesh(bm)
-    bm.free()
-    return tree, names
 
 
 COCKPIT, COCKPIT_PART = cockpit_tree()
@@ -938,12 +971,34 @@ for name in KEYS:
     throttle(name)
     keys[name] = posed()
 got_l = throttle(None)
+# A stick that turns (JET "stick_anim": the F-15I's centre stick): the right glove on its grip at each record's full
+# turn either way, a shape key each (stick_<record>_pos / _neg; cockpit3d.gd _pilot_stick), the hand turned with the
+# grip, the elbow as at rest. The game turns the record's node by the record's angle about its origin + centre (m in
+# the model's frame) and axis (IafCockpit3d).
+STICK = set()
+if "stick_anim" in JET:
+    STICK = {JET["stick_anim"]}
+    turn_r = hand["r"][1]
+    q_r = turn_r.rotation_quaternion.copy()
+    for i, rec in enumerate(META["animations"][JET["stick_anim"]]):
+        piv = target(JET["stick_pivot"] + Vector(rec.get("centre", (0.0, 0.0, 0.0))) / SCALE)
+        for sign in ("pos", "neg"):
+            deg = float(rec["factor"]) * (1.0 if sign == "pos" else -1.0) + float(rec.get("offset", 0.0))
+            r = Matrix.Rotation(math.radians(deg), 3, blender(Vector(rec["axis"])))
+            turn_r.rotation_quaternion = r.to_quaternion() @ q_r
+            got = place_hand("r", piv + r @ (target(JET["stick"]) - piv))
+            print(f"PILOT right palm at stick_{i}_{sign}", godot(got) - EYE)
+            keys[f"stick_{i}_{sign}"] = posed()
+    turn_r.rotation_quaternion = q_r
+    got_r = place_hand("r", target(JET["stick"]))
 pose = posed()
 ALL = [i for i in faces_on(("",)) if i not in FEET]
-half = {name + " half-way": [a.lerp(b, 0.5) for a, b in zip(pose, keys[name])] for name in KEYS}
+half = {name + " half-way": [a.lerp(b, 0.5) for a, b in zip(pose, keys[name])] for name in keys}
 for name, pts in [("rest", pose)] + list(keys.items()) + list(half.items()):
     where = {}
-    print("PILOT clear of the cockpit,", name, ":", clashes(ALL, pts, LEVER if name != "rest" else (), where)
+    # The lever the key's hand holds is left out away from its rest (the game moves it with the grip).
+    skip = () if name == "rest" else STICK if name.startswith("stick") else LEVER
+    print("PILOT clear of the cockpit,", name, ":", clashes(ALL, pts, skip, where)
           or "nothing cut", sorted(where.items(), key=lambda x: -x[1])[:6])
 # The kneeboard's card (kneeboard.gd) on the plate's top face: x the pilot's right, y toward the knee, z out of the
 # plate, as the thigh carries it. glTF's node axes are Blender's turned (x, z, -y).

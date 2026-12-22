@@ -176,7 +176,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   F-16I draws its formats; measured with the Ra'am's displays blank).
   Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), the ENG FIRE push lights (each cuts its engine's fuel), master caution (lit by the computed caution legends), lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
   work by click and key (`f15i_status.json`). The MPDs and MPCD draw the F-15E's formats and the UFC its
-  pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display is lit and blank. Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. Open: the engine monitor display's format, the pilot's body with a centre stick, the rear seat.
+  pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display is lit and blank. Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. The pilot's body sits in the front seat,
+  the man's or the woman's, the right glove on the centre stick and following it, the left over both throttles
+  ([cockpit.md](cockpit.md) §5.3); the control surfaces seen from the seat move with the jet's. Open: the engine monitor display's format, the rear seat.
   The user approved it on 19 December 2026 (Approvals A193).
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am

@@ -308,7 +308,8 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 ## model itself in the model's frame: the parts named in `drop` (the front crew, the canopy, the gear), hidden helpers
 ## and the canopy glass left out, and the front cockpit's box round the eye cleared for the 3D cockpit (triangles whose
 ## centre lies within `half` m either side of the centre line, higher than `below` m under the eye, from `ahead` m
-## ahead of it to `aft` m behind). The wings, intakes, rear cockpit and tails stay, static in the parts' rest pose.
+## ahead of it to `aft` m behind). The wings, intakes, rear cockpit and tails stay; a mesh on a moving part (the
+## ailerons, flaps, stabilators, rudders, speed brake: `parts`) follows its part as this model poses it (_follow_cut).
 ## Null without the record.
 func cockpit_cut() -> Node3D:
 	var cut: Dictionary = desc.get("cockpit_cut", {})
@@ -334,9 +335,11 @@ func cockpit_cut() -> Node3D:
 		# the surfaces level); a dropped part or a hidden helper goes.
 		var xf := _rest(mi)
 		var gone := mi.mesh == null or str(mi.name) in drop or (not mi.visible and not parts.has(str(mi.name)))
+		var moving := _is_part(mi)
 		var n := mi.get_parent()
 		while n != scene and n != null and not gone:
 			gone = str(n.name) in drop or (not (n as Node3D).visible and not parts.has(str(n.name)))
+			moving = moving or _is_part(n)
 			xf = _rest(n) * xf
 			n = n.get_parent()
 		if gone:
@@ -374,7 +377,37 @@ func cockpit_cut() -> Node3D:
 			copy.name = mi.name
 			copy.mesh = mesh
 			out.add_child(copy)
+			if moving:
+				_cut_parts.append([copy, mi, xf.affine_inverse()])
 	return out
+
+
+## The cut's meshes on moving parts: [copy, the model's mesh, its rest frame inverted] (cockpit_cut).
+var _cut_parts: Array = []
+
+
+func _is_part(n: Node) -> bool:
+	return parts.has(str(n.name)) and parts[str(n.name)].node == n
+
+
+## Each cut mesh on a moving part (cockpit_cut) moved as its part has moved from its rest and shown as it is shown:
+## the cut keeps the rest pose's vertices, so its transform is the mesh's frame now times its rest frame's inverse
+## (the root frame at its rest: the cut does not sit on the oleos).
+func _follow_cut() -> void:
+	for e in _cut_parts:
+		var copy: Node3D = e[0]
+		if not is_instance_valid(copy):
+			continue
+		var mi: Node3D = e[1]
+		var xf := mi.transform
+		var shown := mi.visible
+		var n := mi.get_parent()
+		while n != scene and n != null:
+			xf = (_rest(n) if n == root_frame else (n as Node3D).transform) * xf
+			shown = shown and (n as Node3D).visible
+			n = n.get_parent()
+		copy.transform = xf * e[2]
+		copy.visible = shown
 
 
 ## Node `n`'s transform, a part's at its rest pose (setup's record), the root frame's off its oleos (_apply_sit).
@@ -818,6 +851,8 @@ func _apply() -> void:
 	# The wheels roll about their axle (the leg's X): one ground distance, each wheel's own radius.
 	for w in wheels:
 		w.node.transform.basis = Basis(Vector3.RIGHT, fmod(wheel_roll / w.radius, TAU)) * w.basis
+	if not _cut_parts.is_empty():
+		_follow_cut()
 
 
 ## True while any afterburner flame is drawn.

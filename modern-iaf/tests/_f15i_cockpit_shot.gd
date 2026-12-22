@@ -18,6 +18,8 @@
 # SHOT_UFC_KEYS=12,12: those UFC keys pressed in turn (command 250's numbers, ufc::F15Key::from_id) before the views.
 # SHOT_MPD=1: the displays in INST (docs/f15i.md §4.2): the left MPD the A/A radar, the MPCD the ADI, the right MPD
 # the HSI; SHOT_MPD=menu the left MPD's MENU 1 too.
+# SHOT_STICK=x,y: the stick held there (-1..1: x roll right, y pull) for the powered views, the files
+#   *_stick<x>_<y>: the centre stick, the right glove on it and the control surfaces seen from the seat moving with it.
 # SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
 # FlightGear shell).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
@@ -104,6 +106,11 @@ func run() -> void:
 			tv._command([250, k, 0])
 	if OS.get_environment("SHOT_FIRE_TEST") != "":
 		c3d.switches["f15i/fire/ext"] = -1.0
+	var held := OS.get_environment("SHOT_STICK").split(",", false)
+	if held.size() == 2:
+		tv.scripted_stick = Vector2(float(held[0]), float(held[1]))
+		night += "_stick%s_%s" % [held[0], held[1]]
+		await fly(tv, 2.0)  # the surfaces' ramps
 	for v in VIEWS:
 		if only.is_empty() or v[0] in only:
 			await _shot(tv, v, dir, night)

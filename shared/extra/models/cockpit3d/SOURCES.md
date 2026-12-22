@@ -7,8 +7,8 @@ docs/f15i.md §4.1), the F-15I's, are our own. Its shell (`f15i.json` `shell`, t
 canopy, GPL 2.0 only) is made by setup on the player's machine and is not in this folder. The dials' faces it shares
 with that F-15 (material `fg_photo`) carry only UV coordinates into the shell's texture: the game takes the texture
 from setup's shell, so no FlightGear pixel is in `f15i.glb`.
-The pilot's bodies (`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`) have their
-own section, "The pilot's bodies", at the end. The rest of this file is the FlightGear F-16's.
+The pilot's bodies (`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`,
+`f15i_pilot.glb`, `f15i_pilot_female.glb`) have their own section, "The pilot's bodies", at the end. The rest of this file is the FlightGear F-16's.
 
 `f16.glb`, `f16.json`, `f16_light.png` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
 **GNU GPL, version 2 or (at your option) any later version**, as their source is. This repository distributes them
@@ -115,8 +115,8 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
 
 ## The pilot's bodies
 
-`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb` and `f35i_pilot_female.glb` (Modern IAF's pilot in the
-3D cockpits, modern-iaf/docs/cockpit.md §5.3) are built by `tools/f16d/pilot.py` (Blender 5.2 LTS, MPFB 2.0.18) from:
+`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`, `f15i_pilot.glb` and
+`f15i_pilot_female.glb` (Modern IAF's pilot in the 3D cockpits, modern-iaf/docs/cockpit.md §5.3) are built by `tools/f16d/pilot.py` (Blender 5.2 LTS, MPFB 2.0.18) from:
 
 - the MakeHuman system assets (`makehuman_system_assets_cc0.zip`, makehumancommunity.org): the base body, its
   game-engine skeleton and its skin's shape, **CC0 1.0**, made into the body with MPFB 2
@@ -128,7 +128,9 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
   over it (its normal map too), the G-suit's area recoloured and stood out, the legs narrowed across from the knee down.
 - Ours: the G-suit, harness, lap belt, leg loops, fittings, buckle, pockets, velcro field, sleeve pocket, flag patch,
   gloves, boots and kneeboard (their shapes cut from the suit's surface or boxes, their colours after the IDF
-  Spokesperson's photos of IAF crews), the pose and the throttle's shape keys.
+  Spokesperson's photos of IAF crews), the pose and the throttle's and the F-15I's centre stick's shape keys. The
+  F-15I's bodies are checked against the setup-made shell (the FlightGear F-15's seat and pedals) on the build
+  machine; no part of that shell is in them.
 
 The bodies are distributed under the coverall's CC BY terms, crediting Elvaerwyn (docs/credits.md, the setup's
 Attributions and the front end's Credits); MakeHuman's CC0 parts are credited there too.
