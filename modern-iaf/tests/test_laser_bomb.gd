@@ -1,14 +1,15 @@
 # The guided-bomb lesson's laser bomb as its briefing says it, on the lesson's own mission, headless: level at 3,600 m
 # towards Target 3, the bomb selected, I (the FLIR page), the cursor keys on the target, LASER ARM, the laser on, the
 # release held: the bomb leaves by itself in level flight, hits, and the lesson's `guided_hits` counts it. North, and
-# on both sides of south, where the angle to the target wraps.
+# across south both ways, where the angle to the target wraps: the nose on one side of 180°, the target on the other.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_laser_bomb.gd --log-file <temp> [-- --jet f15i]
 extends "res://../tests/godot/base.gd"
 
 ## Per jet its bomb. The Ra'am's lesson, where it is not compiled: its base's range, unscored.
 const BOMBS := {"f16i": "GBU-12", "f16d": "GBU-12", "f15i": "GBU-28"}
-const HEADINGS := [0.0, 176.0, 184.0]
+## [the heading, the target's bearing].
+const RUNS := [[0.0, 0.0], [179.8, 180.2], [180.2, 179.8]]
 const RUN_IN := 14000.0
 const SPEED := 222.0  # the lesson's 800 km/h
 
@@ -23,12 +24,12 @@ func run() -> void:
 	var only: String = args[args.find("--jet") + 1] if args.has("--jet") else ""
 	for jet: String in BOMBS:
 		if only in ["", jet]:
-			for heading in HEADINGS:
-				await _drop(jet, heading)
+			for r in RUNS:
+				await _drop(jet, r[0], r[1])
 
 
-func _drop(jet: String, heading: float) -> void:
-	var what := "%s heading %.0f" % [jet, heading]
+func _drop(jet: String, heading: float, bearing: float) -> void:
+	var what := "%s heading %.1f" % [jet, heading]
 	var s := settings()
 	s.sim_jet = jet
 	s.mpd_frame = true
@@ -54,7 +55,8 @@ func _drop(jet: String, heading: float) -> void:
 	var target: Vector3 = hits[0].world
 	target.z = float(tv.mission_ground(target))
 	var h := deg_to_rad(heading)
-	var from := target - Vector3(sin(h), cos(h), 0.0) * RUN_IN
+	var b := deg_to_rad(bearing)
+	var from := target - Vector3(sin(b), cos(b), 0.0) * RUN_IN
 	tv.rig.position = tv.world_to_scene(Vector3(from.x, from.y, 3600.0))
 	tv.flight.start(
 		s.own_dir(),
@@ -66,6 +68,7 @@ func _drop(jet: String, heading: float) -> void:
 	)
 	tv.gear_down = false
 	tv.throttle = 0.85
+	w.release_pairs = false  # SGL: one bomb a press
 	w.pod_power_at = w.now - 3600.0  # cooled down on the way to the range
 	await fly(tv, 0.5)
 	for i in 12:
@@ -87,6 +90,10 @@ func _drop(jet: String, heading: float) -> void:
 	var n: int = w.stores.total(650, BOMBS[jet])
 	var t0: float = tv._sim_time
 	tv._press([64, 0, 0])
+	await fly(tv, 0.5)
+	if jet == "f15i":
+		var shown := str(c.hud.real_hud_prims().get("outer", []))
+		check("AUTO" in shown and "TREL" in shown, "%s: held: the HUD shows AUTO and the time to release" % what)
 	while w.stores.total(650, BOMBS[jet]) == n and tv._sim_time - t0 < 60.0:
 		await process_frame
 	tv._press([65, 0, 0])

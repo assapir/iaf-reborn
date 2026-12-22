@@ -1073,7 +1073,8 @@ func _eo_update() -> void:
 	eo_ae = eo.angles(now, b, eye)
 	eo_dir = eo.los(eo_ae, b)
 	var views = host.get("views")
-	if views != null and not views.cockpit_drawn() and not full_screen:
+	# Ours, Modern IAF: the pod keeps its point in every view (a release waits for it).
+	if views != null and not views.cockpit_drawn() and not full_screen and not Settings.modern_mfds():
 		eo_centre = eye + eo_dir * 1.0e7
 		eo_on_ground = false
 		return
@@ -3052,7 +3053,6 @@ func _update_ag() -> void:
 	var extra := 0.0
 	if int(w.get("type", 0)) == 560:
 		extra = float(db.motion_for(560, 0).get("_limitVel", 1000.0))
-	var gs := Vector2(o.vel.x, o.vel.y).length()
 	# Weapon data Real: CCIP from the store's own fall (rockets keep the original's).
 	var beta := Bombs.real_beta(w, db.real) if int(w.get("type", 0)) in [500, 510] and not w.has("gps") else 0.0
 	var views = host.get("views")
@@ -3071,7 +3071,7 @@ func _update_ag() -> void:
 			if t != null:
 				ag.target = t
 			ag.target = _spot(ag.target)
-			ag.ttg = _hdist(ag.impact, ag.target) / maxf(gs, 1.0)
+			ag.ttg = _ttg(o.vel)
 	elif ag.off:
 		ag.impact = (
 			Bombs
@@ -3079,7 +3079,7 @@ func _update_ag() -> void:
 			. point
 		)
 		ag.target = _spot(ag.target)
-		ag.ttg = _hdist(ag.impact, ag.target) / maxf(gs, 1.0)
+		ag.ttg = _ttg(o.vel)
 		ag.pipper = ag.target
 	else:
 		ag.ttg = -1.0
@@ -3109,11 +3109,24 @@ func _spot(target: Vector3) -> Vector3:
 		Settings.modern_mfds()
 		and not modern_f16
 		and stores.current_type() == 650
+		and not stores.station(stores.cur).get("w", {}).has("gps")
 		and eo.laser
 		and eo.mode == EoSensor.FLIR
 		and eo.track == eo.TRACK
 	)
 	return eo_centre if ag.auto else target
+
+
+## The time (s) until the impact reaches the target at world velocity `vel`: |I − T| / ground speed. Ours, in AUTO
+## (`_spot`): along the track, the bomb steering the rest, and INF once the target is more than 1 s behind (the release
+## computer's window, delivery.rs `solve`).
+func _ttg(vel: Vector3) -> float:
+	var v := Vector2(vel.x, vel.y)
+	var gs := maxf(v.length(), 1.0)
+	if not ag.auto:
+		return _hdist(ag.impact, ag.target) / gs
+	var s: float = Vector2(ag.target.x - ag.impact.x, ag.target.y - ag.impact.y).dot(v) / (gs * gs)
+	return s if s > -1.0 else INF
 
 
 static func _hdist(a: Vector3, b: Vector3) -> float:
@@ -4106,6 +4119,9 @@ func _publish() -> void:
 			"frozen": ag.frozen,
 			"target": ag.target,
 			"ttg": ClassDB.class_call_static("IafRelease", "ttg_shown", float(ag.ttg)),
+			# Ours, the F-15I's AUTO (_spot), and its point more than 1 s behind.
+			"auto": ag.get("auto", false),
+			"passed": not is_finite(ag.ttg),
 			"blink": now < float(ag.blink_until),
 			"gps": ag.get("gps", {}) if hud_mode in [5, 6] else {},
 			# Ours, Modern IAF's F-16 release submodes (_delivery_state) for the HUD.

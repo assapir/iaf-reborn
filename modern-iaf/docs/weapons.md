@@ -267,8 +267,8 @@ Sufa and the Barak (the F-16I carries all three and the Litening II[^sufa-at]). 
   on the jet's middle (its 0.69 m offset, about a third of a wingtip AIM-9M's moment, inferred as negligible).
 - **The pod.** `player_weapons.gd` takes a store named TGP (or the 1998 game's FLIR) as the targeting pod: the TGP
   format ([../../docs/mfd.md](../../docs/mfd.md) §9 "Modern MFDs"), its picture, the track modes, the laser.
-- **The laser bombs** fly the shared laser path ([../../docs/weapons.md](../../docs/weapons.md) §9.8): released as
-  bombs on the CCIP rules, guided onto the laser spot while the laser fires (within 60° of the line to the bomb's
+- **The laser bombs** fly the shared laser path ([../../docs/weapons.md](../../docs/weapons.md) §9.8): released in
+  CCRP at the pod's track, or as bombs on the CCIP rules (§9), guided onto the laser spot while the laser fires (within 60° of the line to the bomb's
   point), else to the bomb's CCIP point. Their motion is the shared guided motion's defaults (`guided.rs`
   `GuidedMotion::default`; no new performance modelling, avionics-plan.md §7).
 - **The flow** on the range: A-G with a GBU selected, the radar's ground map designates a hulk, the TGP the SOI

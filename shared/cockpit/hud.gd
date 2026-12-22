@@ -851,7 +851,7 @@ func real_hud() -> Dictionary:
 			"steering": _hud_point(wp.mrm_point, false) if mode == 2 and wp.get("mrm_point") != null else null,
 			"circle": wp.get("circle", 5.0),
 			"shoot": wp.get("shoot", false),
-			"delay": float(ag.ttg) if delay_on else null,
+			"delay": float(ag.ttg) if delay_on and not ag.get("passed", false) else null,
 			"delay_at": _hud_point(ag.get("target", ag.pipper), false) if delay_on else null,
 			"designated": delay_on and ag.get("frozen", false),
 			"ag_auto": delay_on and ag.get("auto", false),
