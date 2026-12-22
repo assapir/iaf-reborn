@@ -1246,11 +1246,24 @@ func _update_eo_view() -> void:
 	eo_camera.near = camera.near
 	eo_camera.far = camera.far
 	eo_camera.fov = weapons.eo.FOV_DEG / weapons.eo.zoom
+	eo_camera.environment = _sensor_env()
 	var eye: Vector3 = rig.position if weapons.eo_eye == null else world_to_scene(weapons.eo_eye)
 	var w: Vector3 = scene_to_world(eye)
 	var ahead: Vector3 = world_to_scene(w + weapons.eo_dir * 1000.0)
 	eo_camera.current = true
 	eo_camera.look_at_from_position(to_global(eye), to_global(ahead), Vector3.UP)  # its own viewport: global
+
+
+## A sensor picture's environment (the pod's / weapon's, the DAS's): the world's (null) unless the night glow is on
+## (RenderOptions.night_glow), then a copy of it this frame without the glow. The city lights keep their least size in
+## pixels, so in a picture this small they overlap, pass the glow's threshold and bloom over all of it (a grey picture).
+func _sensor_env() -> Environment:
+	var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
+	if not env.glow_enabled:
+		return null
+	env = env.duplicate()
+	env.glow_enabled = false
+	return env
 
 
 ## The pod's video pass (eo_video), Modern IAF only: the 1998 game's pages keep the view's colours.
@@ -5148,6 +5161,7 @@ func _update_das_view() -> void:
 	das_camera.near = camera.near
 	das_camera.far = camera.far
 	das_camera.fov = DAS_FOV_DEG
+	das_camera.environment = _sensor_env()
 	das_camera.current = true
 	das_camera.global_transform = rig.global_transform
 

@@ -117,6 +117,20 @@ func _tgt_ir(tv: Node, w, c) -> void:
 	m.queue_redraw()
 	await frames(5)
 	check(tv._f15_video(m), "the right MPD shows a video format: the pod's picture renders")
+	# At night the pod's picture has no bloom: the city lights' would cover it in grey (terrain_view.gd _sensor_env).
+	var clock: float = tv.runtime.misc.get("0x460", 0.0)
+	tv.runtime.misc["0x460"] = 22.0 * 3600.0 - tv.runtime.now
+	tv._tod_t = -INF
+	await frames(3)
+	var env: Environment = (tv.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var pod: Environment = tv.eo_camera.environment
+	check(env.glow_enabled and pod != null and not pod.glow_enabled, "night: the world glows, the pod's picture not")
+	tv.runtime.misc["0x460"] = clock
+	tv._tod_t = -INF
+	await frames(3)
+	check(
+		not env.glow_enabled and tv.eo_camera.environment == null, "day: the pod's picture in the world's environment"
+	)
 	var shown: Dictionary = m.f15.shown.get("tgt_ir", {})
 	check(not shown.is_empty(), "the TGT IR format drawn (%s)" % [m.f15.shown.keys()])
 	var z := int(shown.get("zoom", 0))

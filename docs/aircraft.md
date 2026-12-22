@@ -90,6 +90,8 @@ flight-model.md §15.8) and both nozzles show the same level. Port choices:
 * We draw the 3D-card path (`DAT_007d1960`): two cones, i = 2 at 0.7·r and i = 3 at r.
 * A fresh texture offset per cone per frame; double-sided, without depth write. Blend: additive glow (the original's
   blend state is undecoded, UNCERTAIN).
+* The texture repeats round the cone and ends at the tip: the shader wraps u itself and the sampler clamps, so the
+  nozzle's bright row stays out of the tip's faint one.
 * F-16 at full AB: ≈ 4.4 m flame (3.5 + 0.9), base radius 0.44 m.
 * The cones' triangles are made in Rust each frame (`iaf-flight` `flame.rs`, `IafFx.afterburner`) from the frame's
   random numbers; `afterburner.gd` draws them as one mesh.

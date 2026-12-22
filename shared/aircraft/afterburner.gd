@@ -26,15 +26,17 @@ var haze: MeshInstance3D
 var _oracle = load("res://../tests/godot/ai_oracle.gd") if OS.get_environment("IAF_AI_CHECK") == "1" else null
 
 ## The flame: afterburn.tga (else a plain orange) added unshaded, both sides, no depth write; behind a Volumetric cloud
-## by the light the cloud lets through (clouds_behind.gdshaderinc).
+## by the light the cloud lets through (clouds_behind.gdshaderinc). The art goes round the cone (u wraps) and once along
+## it (v ends at the tip), so u wraps by hand and the sampler clamps: with a repeating sampler the filter blends the
+## nozzle's bright row into the tip's faint one, a small ring at each cone's tip. The gradients are the unwrapped UV's.
 const FLAME_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
-uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable, hint_default_white;
 uniform vec4 albedo : source_color = vec4(1.0);
 void fragment() {
-	vec4 c = texture(tex, UV) * albedo;
+	vec4 c = textureGrad(tex, vec2(fract(UV.x), UV.y), dFdx(UV), dFdy(UV)) * albedo;
 	ALBEDO = c.rgb;
 	ALPHA = c.a * clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX));
 }

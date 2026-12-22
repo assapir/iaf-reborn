@@ -2155,7 +2155,9 @@ brightness (`NIGHT_FLOOR`: the moon, the stars and the towns' light on it).
 1.5 (the motors, the flashes and fireballs) blooms, added over glow levels 2, 4 and 6 (weights 0.5, 0.8, 1.0) at
 intensity 0.9. It is off by day, with Original effects and in the 1998 game. Its cost is measured in the prologue's
 peak bench at night, with the bigger intercepts ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.6: with the bigger bursts, +0.3 ms GPU on the
-build PC and about +1.8 ms on the Iris Xe).
+build PC and about +1.8 ms on the Iris Xe). The sensors' small pictures (the pod's or weapon's video, the F-35I's DAS)
+draw without it (`terrain_view.gd _sensor_env`): the city lights, at their least size in pixels, overlap there, pass
+the threshold and their bloom covers the picture in grey.
 
 **Least sizes in pixels.** A smoke trail (3 px), a motor's glow (12 px; Modern IAF's sized flames 20 px) and an
 ember keep a least size on screen. The metres a pixel spans at 1 m from the camera, 2 tan(fov / 2) / the view's
