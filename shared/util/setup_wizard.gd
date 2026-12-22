@@ -121,7 +121,7 @@ func _pick_data_folder() -> void:
 func _exit_tree() -> void:
 	if running:
 		setup.cancel()
-	# Jobs still running end on their own (their threads only read).
+	# Jobs still running end on their own (their threads write no more than a stamp).
 
 
 ## The game's text `key` (the game overrides it).

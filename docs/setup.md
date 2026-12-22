@@ -120,6 +120,10 @@ When a step's stamp is the same as last time and its output is still there, the 
 run. A changed input therefore redoes its step and the steps after it, and nothing else. `--redo-all` runs every
 step anyway.
 
+While a step runs, `<output>.unfinished` stands beside its stamp's place; it goes when the step is done. A step that
+was stopped half way keeps it, so what it left is made again. One wizard's run at a time works in an assets folder
+(`setup.lock`): a second one waits until the first has ended.
+
 Downloads are kept by their source file name under `assets/source` and are never fetched again because the code
 changed. A stamp holds code, inputs and the stamps before it, never a download: a fetch is up to date when its file is there under that name and its size or pinned hash matches. New code
 runs the conversion again from the kept files (`crates/iaf-setup/tests/no_refetch.rs` checks this for both games'

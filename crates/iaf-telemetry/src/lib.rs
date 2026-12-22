@@ -454,7 +454,7 @@ impl Telemetry {
 }
 
 /// The "running" mark (§2.7, an unclean exit): `running.json`, {pid, start, alive, reported}, made at the game's start,
-/// kept up to date while it runs (`mark`) and removed at its clean end (`end_run`).
+/// kept up to date while it runs (`mark`) and removed when its quit begins (`end_run`).
 impl Telemetry {
     /// At the game's start: an earlier run's mark, whose game no longer runs and which reported no crash of its own,
     /// becomes an `unclean` crash event, its minutes from its start to its last sign of life; then this run's mark.
@@ -486,7 +486,7 @@ impl Telemetry {
         }
     }
 
-    /// The clean end: this run's mark removed.
+    /// The quit begins, or the clean end: this run's mark removed, and not made again.
     pub fn end_run(&self) {
         if self.read_mark().is_some_and(|m| m["pid"].as_u64() == Some(std::process::id() as u64)) {
             let _ = fs::remove_file(self.path("running.json"));

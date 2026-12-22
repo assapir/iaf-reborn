@@ -236,7 +236,7 @@ pub fn sim_remove(assets: &Path, id: &str, downloads: bool) -> Result<u64> {
     anyhow::ensure!(!(shared && id == "sim-textures"), "the textures are shared with another setup in this folder");
     let mut gone: Vec<PathBuf> = outputs;
     let stamp = stamp::sim_stamp_path(assets, id);
-    gone.extend([stamp.with_extension("secs"), stamp]);
+    gone.extend([stamp.with_extension("secs"), stamp.with_extension("unfinished"), stamp]);
     if downloads {
         // The Epic Fury map's downloads are its own (files of their own names in the shared caches).
         anyhow::ensure!(!shared || id == IRAN, "the downloads are shared with another setup in this folder");

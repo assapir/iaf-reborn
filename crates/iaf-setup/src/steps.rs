@@ -24,16 +24,19 @@ pub const OUTPUTS: &[&str] = &[
     "install",
     "install.stamp",
     "install.secs",
+    "install.unfinished",
     "v1.0",
     "v1.1",
     "v1.1.stamp",
     "v1.1.secs",
+    "v1.1.unfinished",
     "patch",
     "converted",
     "packs-none",
     "hebrew-cd",
     "hebrew-cd-pick",
     "setup.json",
+    "setup.lock",
 ];
 
 /// Modern IAF's compiled data and its stamps (in `modern-iaf`) under `assets/converted`, as its game reads them

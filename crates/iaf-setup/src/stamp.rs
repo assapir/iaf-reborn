@@ -284,8 +284,18 @@ impl Stamp {
             && std::fs::read_to_string(&self.path).is_ok_and(|t| t == self.text)
             && self.output.as_ref().is_none_or(|o| o.exists())
     }
+    /// Beside the stamp while the step runs, and after a run that did not finish: what it left is half made, so
+    /// `adopt_with` does not take it for a build without a stamp.
+    pub fn unfinished_path(&self) -> PathBuf {
+        self.path.with_extension("unfinished")
+    }
     /// Removed before the step runs, so a step that fails half way is not up to date.
     pub fn clear(&self) -> Result<()> {
+        if let Some(d) = self.path.parent() {
+            std::fs::create_dir_all(d)?;
+        }
+        let mark = self.unfinished_path();
+        std::fs::write(&mark, "").with_context(|| format!("{}", mark.display()))?;
         match std::fs::remove_file(&self.path) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
                 Err(e).with_context(|| format!("{}", self.path.display()))
@@ -302,7 +312,9 @@ impl Stamp {
         if let Some(d) = self.path.parent() {
             std::fs::create_dir_all(d)?;
         }
-        std::fs::write(&self.path, &self.text).with_context(|| format!("{}", self.path.display()))
+        std::fs::write(&self.path, &self.text).with_context(|| format!("{}", self.path.display()))?;
+        let _ = std::fs::remove_file(self.unfinished_path());
+        Ok(())
     }
 }
 

@@ -353,10 +353,11 @@ pub fn preview(steps: &[Step], ctx: &Ctx) -> Vec<(&'static str, bool)> {
     preview_with(steps, &|step| stamp::of(step, ctx))
 }
 
-/// Stamps the steps built without one (by an older setup or a command line run before every run stamped): a step
-/// with no stamp file whose output `verify` finds current gets the stamp it would have written, in the plan's order
-/// (a step's stamp holds those of the steps before it). Only when every step it waits for is up to date: a stale one
-/// runs again, and what it makes may differ from what the output was built from. Returns the steps adopted.
+/// Stamps the steps built without one (by an older setup or a command line run before every run stamped): a step with
+/// no stamp file (nor a run that did not finish) whose output `verify` finds current gets the stamp it would have
+/// written, in the plan's order (a step's stamp holds those of the steps before it). Only when every step it waits for
+/// is up to date: a stale one runs again, and what it makes may differ from what the output was built from. Returns the
+/// steps adopted.
 pub(crate) fn adopt_with(steps: &[Step], stamp: &StampFn, verify: &dyn Fn(&Step) -> bool) -> Vec<&'static str> {
     let mut texts: HashMap<&'static str, String> = HashMap::new();
     let mut stale: Vec<&'static str> = Vec::new();
@@ -368,6 +369,7 @@ pub(crate) fn adopt_with(steps: &[Step], stamp: &StampFn, verify: &dyn Fn(&Step)
         };
         s.text += &after_lines(&step.after, &texts);
         if !s.path.exists()
+            && !s.unfinished_path().exists()
             && s.output.as_ref().is_none_or(|o| o.exists())
             && !step.after.iter().any(|a| stale.contains(a))
             && verify(step)
@@ -738,6 +740,15 @@ mod tests {
         let pending =
             stamp::Stamp { path: dir.join("a.stamp"), text: "a\n".into(), output: None, view: None, pending: true };
         assert!(!pending.holds(), "a pending stamp does not hold");
+        // A step under way in another process, or stopped half way, is not adopted; one built without a stamp is.
+        let s = st(&steps[0]).unwrap().unwrap();
+        s.clear().unwrap();
+        assert!(adopt_with(&steps, &st, &|_| true).is_empty(), "half made");
+        std::fs::remove_file(s.unfinished_path()).unwrap();
+        assert_eq!(adopt_with(&steps, &st, &|_| true), ["a"]);
+        s.clear().unwrap();
+        s.write().unwrap();
+        assert!(!s.unfinished_path().exists() && s.holds(), "finished");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

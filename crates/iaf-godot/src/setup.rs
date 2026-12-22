@@ -106,6 +106,31 @@ impl Events for Sink {
     }
 }
 
+/// One wizard's setup at a time in the assets folder `dir`, across processes: a lock on its `setup.lock`, held until the
+/// file is dropped (the system lets go of a dead process's). A game that quit in the middle of a setup step ends the
+/// step after its window is gone (workers.rs); one started meanwhile waits here for it, unless cancelled; `wait` is
+/// called once when it has to. None when cancelled, or when the file cannot be made (the steps then say why).
+fn alone(dir: &std::path::Path, cancel: &AtomicBool, wait: impl FnOnce()) -> Option<std::fs::File> {
+    let _ = std::fs::create_dir_all(dir);
+    let f = std::fs::File::create(dir.join("setup.lock")).ok()?;
+    let mut wait = Some(wait);
+    loop {
+        match f.try_lock() {
+            Ok(()) => return Some(f),
+            Err(std::fs::TryLockError::Error(_)) => return None,
+            Err(std::fs::TryLockError::WouldBlock) => {
+                if cancel.load(Ordering::Relaxed) {
+                    return None;
+                }
+                if let Some(w) = wait.take() {
+                    w();
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+        }
+    }
+}
+
 fn err(e: anyhow::Error) -> GString {
     GString::from(format!("{e:#}").as_str())
 }
@@ -662,6 +687,9 @@ impl IafSetup {
         let busy = crate::workers::Busy::start();
         std::thread::spawn(move || {
             let _busy = busy;
+            let _alone = alone(prefix.as_ref(), &cancel, || {
+                shared.lock().unwrap().log.push("waiting for another setup in this folder to end".into());
+            });
             let sink = Sink(shared.clone(), prefix, file, tel);
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| body(&sink, &cancel)));
             if let Some(t) = &sink.3 {
@@ -689,6 +717,23 @@ impl IafSetup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_setup_at_a_time() {
+        let dir = std::env::temp_dir().join(format!("iaf-setup-lock-{}", std::process::id()));
+        let go = AtomicBool::new(false);
+        let first = alone(&dir, &go, || panic!("nothing to wait for")).unwrap();
+        assert!(alone(&dir, &AtomicBool::new(true), || ()).is_none(), "cancelled while another runs");
+        let t = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            drop(first);
+        });
+        let (t0, waited) = (std::time::Instant::now(), std::cell::Cell::new(false));
+        assert!(alone(&dir, &go, || waited.set(true)).is_some());
+        assert!(waited.get() && t0.elapsed().as_millis() >= 250, "waits for the first to end");
+        t.join().unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn a_run_is_running_until_its_thread_is_done() {

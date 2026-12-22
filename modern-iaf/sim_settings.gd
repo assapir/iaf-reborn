@@ -169,9 +169,12 @@ func _ready() -> void:
 	super()
 	if restarting:
 		return
+	if OS.get_name() == "Windows" and DisplayServer.get_name() != "headless":
+		IafTelemetry.watch_window(DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE))
 	# Telemetry's folder; a test, CI or agent run opens none (it records, asks and sends nothing, telemetry-plan.md §4.5).
 	if not isolated() and not IafTelemetry.test_run():
 		IafTelemetry.open(ProjectSettings.globalize_path("user://telemetry"), version())
+		_watch_run()
 	var key_table: GDScript = load("res://shared/controls/key_table.gd")
 	key_table.mac_symbols = true  # "Option" and "⌘" on a Mac (front-end.md §9.1)
 	key_table.combos = true  # two modifiers on a key (docs/controls.md §2)
@@ -179,6 +182,25 @@ func _ready() -> void:
 	_take_old_bindings()
 	apply_devices.call_deferred()  # after the Joystick autoload is in the tree
 	ThemeDB.get_default_theme().default_font = display_font("ui")  # every Control's text unless it sets its own
+
+
+## The running mark's sign of life (telemetry-plan.md §2.7), once a minute on every screen, paused or not.
+func _watch_run() -> void:
+	var t := Timer.new()
+	t.name = "RunAlive"
+	t.wait_time = 60.0
+	t.autostart = true
+	t.ignore_time_scale = true
+	t.process_mode = Node.PROCESS_MODE_ALWAYS
+	t.timeout.connect(IafTelemetry.alive)
+	add_child(t)
+
+
+## The player asked to quit: from here the run counts as ended cleanly, so a game that takes seconds to close (setup's
+## last step, a load) and is ended by hand is no crash.
+func quit() -> void:
+	IafTelemetry.quitting()
+	await super()
 
 
 func read_config(cfg: ConfigFile) -> void:
@@ -243,6 +265,7 @@ func records_dir() -> String:
 
 
 func _exit_tree() -> void:
+	IafTelemetry.quitting()  # a quit without quit(): the wizard's Close
 	super()
 	if isolated() and DirAccess.dir_exists_absolute(records_dir()):  # a free flight writes no records
 		_remove_dir(records_dir())

@@ -13,15 +13,14 @@ use std::time::Instant;
 
 static OPEN: Mutex<Option<Telemetry>> = Mutex::new(None);
 static SESSION: Mutex<Session> =
-    Mutex::new(Session { flight: None, screens: BTreeMap::new(), start: 0, alive: 0, system: None, loading: None });
+    Mutex::new(Session { flight: None, screens: BTreeMap::new(), start: 0, system: None, loading: None });
 
-/// This run's measures kept in memory (§2.3, §2.4, §2.7): the flight under way, the screens opened, the start and the
-/// last sign of life written to the running mark, the system's fields of the start event and the last loading.
+/// This run's measures kept in memory (§2.3, §2.4, §2.7): the flight under way, the screens opened, the start, the
+/// system's fields of the start event and the last loading.
 struct Session {
     flight: Option<Flight>,
     screens: BTreeMap<String, u64>,
     start: i64,
-    alive: i64,
     system: Option<Map<String, Value>>,
     loading: Option<Loading>,
 }
@@ -135,8 +134,7 @@ impl IafTelemetry {
         if game {
             // An unclean end of the last run is counted, this run's mark made (§2.7).
             t.begin_run(now());
-            let mut s = session();
-            (s.start, s.alive) = (now(), now());
+            session().start = now();
         }
         *OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(t);
         sends
@@ -230,16 +228,33 @@ impl IafTelemetry {
     /// One frame of the flight under way, its time in ms (real time, not the sim's).
     #[func]
     fn frame(ms: f64) {
-        let mut s = session();
-        if let Some(f) = s.flight.as_mut() {
+        if let Some(f) = session().flight.as_mut() {
             f.frame(ms);
         }
-        // The running mark's sign of life, once a minute.
-        if now() - s.alive >= 60 {
-            s.alive = now();
-            drop(s);
-            with(|t| t.mark(now(), false));
-        }
+    }
+
+    /// The running mark's sign of life (§2.7), once a minute from the main loop, on every screen.
+    #[func]
+    fn alive() {
+        with(|t| t.mark(now(), false));
+    }
+
+    /// The quit has begun: the running mark removed (§2.7). The quit may take seconds more (`workers::drain`), its
+    /// window not answering; ended by hand then, the run is no crash.
+    #[func]
+    fn quitting() {
+        with(|t| t.end_run());
+    }
+
+    /// Windows only: `window` (the game's HWND) hears that Windows shuts down or signs out, and the run ends cleanly
+    /// (Windows ends the process after it; Godot has no notification for it); at the quit it is hidden while the last
+    /// jobs end (window.rs). On the main thread, once.
+    #[func]
+    fn watch_window(window: i64) {
+        #[cfg(windows)]
+        crate::window::watch(window as isize);
+        #[cfg(not(windows))]
+        let _ = window;
     }
 
     /// The flight's end (§2.3): `info` {mission, kind, jet, result: pass, fail, quit, crash or ejected, settings

@@ -1214,10 +1214,13 @@ func _check_spread(rects: Array) -> void:
 		ui.subtitle(ui.s("monitor_span_failed"))
 
 
-## The player ended the flight before the mission's end: scored as it stands.
+## The player ended the flight before the mission's end: scored as it stands. Telemetry counts it as quit, not fail,
+## unless something had failed already.
 func _exit_tree() -> void:
 	MonitorWindow.restore(_spread)
+	var left := false
 	if not rules.is_empty() and not trainer.run_finished() and host.get("_log") != null:
+		left = _why == ""
 		_end_now(0.0, true)
 	(
 		IafTelemetry
@@ -1226,7 +1229,7 @@ func _exit_tree() -> void:
 				"mission": int(host.mission_id),
 				"kind": _kind if _kind != "" or rules.is_empty() else "training",
 				"jet": plane,
-				"result": _telemetry_result(),
+				"result": _telemetry_result(left),
 				"settings": Settings.telemetry_settings(),
 			}
 		)
@@ -1249,8 +1252,8 @@ func _telemetry_frame() -> void:
 
 
 ## How the flight ended, for telemetry (§2.3): ejected, crash (the jet), pass or fail (the mission's debrief record:
-## training, a campaign day, a raid), else quit.
-func _telemetry_result() -> String:
+## training, a campaign day, a raid), else quit; `left`: the player ended a training flight nothing had failed.
+func _telemetry_result(left: bool) -> String:
 	if bool(host.get("ejected")):
 		return "ejected"
 	if bool(host.get("crashed")) or bool(host.get("fatal_hit")):
@@ -1262,7 +1265,9 @@ func _telemetry_result() -> String:
 			d = r.debrief if r.get("debrief") is Dictionary else r
 	if not d.has("pass"):
 		return "quit"
-	return "pass" if d.pass else "fail"
+	if d.pass:
+		return "pass"
+	return "quit" if left else "fail"
 
 
 func _readable() -> String:
@@ -1325,6 +1330,8 @@ func start_step(i: int, want := 0) -> void:
 		return
 	if STEP_IDS[i] == "avionics" and want == 0 and host.flight != null:
 		want = 0 if SYSTEMS.all(func(s): return host.flight.start_on(s)) else 1
+	if STEP_IDS[i] == "main_power" and want == 0 and _position("main_power") == 1:
+		want = 1  # the key at BATT goes on to MAIN PWR, never back to OFF (lesson 1.1 ends as the power goes off)
 	_set_switch(STEP_IDS[i], want, STEP_IDS[i])
 
 

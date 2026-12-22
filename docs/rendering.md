@@ -613,8 +613,10 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   (`crates/iaf-godot/src/workers.rs`); the last deinit stage (Scene) waits until none runs, 10 s at most, then 50 ms for
   the thread's way back into its queue. A job counts from its sending. The setup wizard's threads count too (the run,
   its background checks, the update's clean-up): a quit in the middle of a setup step cancels the run
-  (`setup_wizard.gd` `_exit_tree`), and the step ends at its next item. A queue thread idle in its `recv` is not woken
-  again. A job still running after the 10 s (a setup step between its items, the update's wait for the old copy to
+  (`setup_wizard.gd` `_exit_tree`), and the step ends at its next item. On Windows Modern IAF's window is hidden before the
+  wait (`crates/iaf-godot/src/window.rs`), so it does not stand there without answering; a setup started again meanwhile
+  waits for the old one to end (`setup.lock` in the assets folder, `setup.rs` `alone`). A queue thread idle in its
+  `recv` is not woken again. A job still running after the 10 s (a setup step between its items, the update's wait for the old copy to
   quit) runs in mapped code to the end: in the game, not the editor (which reloads the library), the extension pins
   itself at its Scene init (`workers::pin`: Windows `GetModuleHandleExW` with the PIN flag, Unix `dlopen` with
   `RTLD_NODELETE`), so Godot's unload leaves it mapped and the thread ends with the process. Modern IAF's telemetry sender

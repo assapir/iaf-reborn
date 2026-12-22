@@ -67,6 +67,8 @@ mod tanker;
 mod telemetry;
 mod training;
 mod ufc;
+#[cfg(windows)]
+mod window;
 mod workers;
 mod world;
 
@@ -98,6 +100,8 @@ unsafe impl ExtensionLibrary for IafExtension {
         // The extension's last stage: its threads' jobs done before Godot unloads it (workers.rs); Godot deletes its
         // display server after it (exit_wake.rs).
         if stage == InitStage::Scene {
+            #[cfg(windows)]
+            window::hide();
             workers::drain();
             telemetry::close();
             #[cfg(target_os = "linux")]

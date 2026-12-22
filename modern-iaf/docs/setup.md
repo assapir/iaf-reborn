@@ -223,7 +223,7 @@ call a compiler around it, and never copy a folder of `assets/converted` in by h
 builds a theatre elsewhere (tests, studies): not the theatre setup reads, so not a step and not stamped.
 
 Outputs built without a stamp (by `iaf-sim` before 13 November 2026, or by hand) are adopted before every preview
-and run, the wizard's and `iaf-sim`'s (`iaf_setup::sim_adopt`): a step with no stamp file whose output is current gets
+and run, the wizard's and `iaf-sim`'s (`iaf_setup::sim_adopt`): a step with no stamp file, nor a run stopped half way (`.unfinished`), whose output is current gets
 the stamp it would have written. Current means: the terrain's `meta.json` holds the `built_from` a run would compare
 (its inputs and the rules of its photo, `sim_terrain::stamp`); the scenery's own stamps hold (`sim_scenery::current`);
 any other step's output is newer than every file that decides it (its code in the repo, its authored data). A step waiting for a step that will run is not adopted. `iaf-sim` builds with the Survey photo from the sheets on disk and downloads none. A pull
