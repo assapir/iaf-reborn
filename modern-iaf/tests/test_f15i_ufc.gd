@@ -108,6 +108,23 @@ func run() -> void:
 	var w = ClassDB.instantiate("IafFlightSounds")
 	var o: Dictionary = w.f15_warnings({"g": 8.4, "allowable_g": 9.0, "airborne": true, "dt": 0.1})
 	check(o.hz == 900.0 and o.rate == 10.0, "92 %: 900 Hz at 10 a second")
-	o = w.f15_warnings({"g": 9.2, "allowable_g": 9.0, "airborne": true, "dt": 0.1})
-	check(o.over_g, "100 %: Over G")
+	o = w.f15_warnings({"g": 9.2, "allowable_g": 9.0, "airborne": true, "power": true, "dt": 0.1})
+	check(o.call == "BTY_OVER_G", "100 %%: Over G (%s)" % o.call)
+	# The voice warnings (TO 1F-15E-1 p. 1-39): one call at a time by the order, each sound table row there.
+	w = ClassDB.instantiate("IafFlightSounds")
+	var lit := {"eng_fire_r": true, "bingo": true, "power": true, "airborne": true, "dt": 0.1}
+	var said: Array = []
+	for _i in 3:
+		said.append(String(w.f15_warnings(lit).call))
+	check(said == ["BTY_ENGINE_FIRE_R", "BTY_BINGO_FUEL", ""], "fire then bingo, each once: %s" % [said])
+	o = w.f15_warnings(lit.merged({"silence": true}))
+	check(o.hush and o.call == "" and o.hz == 0.0, "VW SILENCE: hushed")
+	for sub in ["BTY_OBSTACLE", "BTY_TF_FAILED", "BTY_AMAD_FIRE", "BTY_OVERTEMP_L", "BTY_BURN_THRU_R", "BTY_XFER_PUMP"]:
+		var p: Node = tv.sounds._clip(sub)
+		check(p != null, "a clip for %s plays" % sub)
+		if p != null:
+			p.queue_free()
+	check(tv.sounds._betty_set == "f15e", "the Ra'am: none of the game's Betty calls (%s)" % tv.sounds._betty_set)
+	tv._command([307, 0, 0])
+	check(tv.sounds.vw_silence, "command 307: VW SILENCE")
 	tv.addon.result = {"pass": true}

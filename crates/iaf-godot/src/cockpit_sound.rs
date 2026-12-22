@@ -66,8 +66,10 @@ impl IafFlightSounds {
     }
 
     /// The F-15I's warnings this frame (`iaf_flight::ows`): `i` {g, allowable_g, alpha_deg, yaw_rate_dps, gear_down,
-    /// airborne, agl_ft (absent: no radar height), law_ft (absent: LAW off), voice_busy, dt}. Returns {hz, rate (beeps
-    /// a second, 0 steady; hz 0: no tone), over_g, low_alt}.
+    /// airborne, agl_ft (absent: no radar height), law_ft (absent: LAW off), voice_busy, dt; the voice calls' lights
+    /// eng_fire_l / _r, amad_fire, burn_thru_l / _r, obstacle, tf_fail, fuel_low, xfer_pump, bingo, ftit_c [left,
+    /// right]; power, jfs, silence}. Returns {hz, rate (beeps a second, 0 steady; hz 0: no tone), call (the clip's
+    /// VOC_BBETTY sub code, "" none), hush (VW SILENCE: stop the call playing)}.
     #[func]
     fn f15_warnings(&mut self, i: VarDictionary) -> VarDictionary {
         let f = |k: &str| num(&i, k).unwrap_or_default();
@@ -82,10 +84,26 @@ impl IafFlightSounds {
             agl_ft: num(&i, "agl_ft"),
             law: num(&i, "law_ft"),
             voice_busy: b("voice_busy"),
+            lights: ows::Lights {
+                fire: [b("eng_fire_l"), b("eng_fire_r")],
+                amad_fire: b("amad_fire"),
+                burn_thru: [b("burn_thru_l"), b("burn_thru_r")],
+                obstacle: b("obstacle"),
+                tf_fail: b("tf_fail"),
+                fuel_low: b("fuel_low"),
+                xfer_pump: b("xfer_pump"),
+                bingo: b("bingo"),
+                ftit_c: get::<PackedFloat32Array>(&i, "ftit_c")
+                    .map_or([0.0; 2], |t| [0, 1].map(|e| t.get(e).unwrap_or_default() as f64)),
+            },
+            power: b("power"),
+            jfs: b("jfs"),
+            silence: b("silence"),
             dt: f("dt"),
         });
         let (hz, rate) = o.tone.unwrap_or((0.0, 0.0));
-        vdict! { "hz" => hz, "rate" => rate, "over_g" => o.over_g, "low_alt" => o.low_alt }
+        let call = o.call.map_or("", ows::Call::sub);
+        vdict! { "hz" => hz, "rate" => rate, "call" => call, "hush" => o.hush }
     }
 
     /// The jet carries the Betty voice warnings.

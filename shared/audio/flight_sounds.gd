@@ -176,7 +176,11 @@ func _ready() -> void:
 	_real_voice = real_voice(type_code)
 	_ows = bool(Settings.airframe(type_code).get("ows", false))
 	table = SoundTable.load_table()
-	if not table.betty_rows.is_empty():
+	if _ows and (Settings.core_sound_real() or not table.betty_rows.is_empty()):
+		# The F-15I speaks only its own voice warnings (_f15_warnings, TO 1F-15E-1 p. 1-39): none of the game's calls
+		# (Modern IAF, or Extras Real Betty).
+		_betty_set = "f15e"
+	elif not table.betty_rows.is_empty():
 		_betty_set = betty_set(type_code)
 	# The engine rows are all of one class: the engine's player takes the first's bus (sound_buses.gd bus_for).
 	var engine_bus := SoundBuses.bus_for(table.row("SFX_START_ENGINE"))
@@ -703,13 +707,18 @@ func gear_horn(on: bool) -> void:
 	_horn.play()
 
 
-## Ours, the F-15I's overload warning system and warning tones (its definition's `ows`; IafFlightSounds.f15_warnings,
-## iaf_flight::ows; docs/f15i.md §6.1): the tone (900 Hz beeping at 4 or 10 Hz, or steady; 1600 Hz with the gear down),
-## "Over G" while over the allowable g and "Low altitude" through the LAW height (their Betty clips).
+## Ours, the F-15I's overload warning system, warning tones and voice warnings (its definition's `ows`;
+## IafFlightSounds.f15_warnings, iaf_flight::ows; docs/f15i.md §6, §6.1): the tone (900 Hz beeping at 4 or 10 Hz, or
+## steady; 1600 Hz with the gear down) and one voice call at a time (TO 1F-15E-1 p. 1-39) from the warning lights and
+## cautions they come with (the 3D cockpit's lamp rules, IafFlight.f15_cautions, the navigation pod's fly-ups).
 var _ows := false
 var _tone: AudioStreamPlayer
 var _tone_now := Vector2.ZERO
-var _over_g: Node
+var _voice: Node
+## VW SILENCE pressed (command 307, the RIC's VW SILENCE button): taken by the next frame's rule.
+var vw_silence := false
+## The voice calls' lamps (IafCockpit3d's lamp rules, the power aside: the rule gates the power).
+const VOICE_LAMPS := ["eng_fire_l", "eng_fire_r", "amad_fire", "burn_thru_l", "burn_thru_r"]
 
 
 func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
@@ -717,6 +726,7 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 	if ck == null:
 		return
 	var agl = ck.state.get("agl_ft") if ck.up("rdr_alt") else null
+	var busy: bool = _voice != null and is_instance_valid(_voice) and _voice.playing
 	var i := {
 		"g": float(st.get("g", 1.0)),
 		"allowable_g": float(ck.ows_g),
@@ -724,25 +734,48 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 		"yaw_rate_dps": float(ck.state.get("yaw_rate_dps", 0.0)),
 		"gear_down": bool(inp.gear_down),
 		"airborne": airborne,
-		"voice_busy": _over_g != null and is_instance_valid(_over_g) and _over_g.playing,
+		"voice_busy": busy,
+		"silence": vw_silence,
+		"ftit_c": ck.state.get("ftit_c", PackedFloat32Array()),
 		"dt": get_process_delta_time(),
 	}
+	vw_silence = false
 	if agl != null:
 		i.agl_ft = float(agl)
 	if bool(ck.ufc_state.get("law", false)):
 		i.law_ft = float(ck.ufc_state.get("alow_ft", 0.0))
+	var c3 = host.get("cockpit_3d")
+	if c3 != null:
+		var lit: PackedByteArray = c3.lamps_now(PackedStringArray(VOICE_LAMPS))
+		for n in lit.size():
+			i[VOICE_LAMPS[n]] = lit[n] == 1
+	var fl = host.get("flight")
+	if fl != null:
+		var p: Dictionary = fl.twin_power()
+		i.power = bool(p.get("main", false)) or bool(p.get("ext_on", false)) or bool(p.get("emer_gen", false))
+		i.jfs = bool(p.get("jfs_gen", false))
+		var cautions: PackedStringArray = c3.jet_cautions if c3 != null else fl.f15_cautions()
+		i.fuel_low = cautions.has("FUEL LOW")
+		i.xfer_pump = cautions.has("XFER PUMP")
+		i.bingo = cautions.has("BINGO FUEL")
+	var fly := String(ck.nav.get("fly_up", ""))
+	i.obstacle = fly == "OBSTACLE"
+	i.tf_fail = fly == "TF FAIL"
 	var o: Dictionary = rules.f15_warnings(i)
 	# The F-15I's VW silence (docs/f15i.md §6): the tones silenced with the voice warnings.
 	_warning_tone(Vector2.ZERO if vms_inhibit else Vector2(float(o.hz), float(o.rate)))
-	if o.over_g:
-		_over_g = _clip("BTY_OVER_G")
-	if o.low_alt:
-		_clip("BTY_LOW_ALT")
+	if o.hush and busy:
+		_voice.stop()
+		_voice.queue_free()
+		_voice = null
+	if String(o.call) != "":
+		_voice = _clip(String(o.call))
 
 
-## A Betty clip of the sim's table by its sub code, outside Real Betty's sets (the F-15I's OWS and LAW calls).
+## A Betty clip of the sim's table by its sub code, outside Real Betty's sets (the F-15I's OWS and LAW calls): Real
+## Betty's row, else the base table's (Modern IAF's own set is its base table, so its betty_rows stay empty).
 func _clip(sub: String) -> Node:
-	var r: Dictionary = table.betty_rows.get(sub, {}) if table != null else {}
+	var r: Dictionary = table.betty_rows.get(sub, table.row("VOC_BBETTY", sub)) if table != null else {}
 	var s: AudioStream = table.stream(r) if not r.is_empty() else null
 	if silenced or s == null or vms_inhibit:
 		return null

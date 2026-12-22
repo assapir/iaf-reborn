@@ -464,8 +464,8 @@
 "note": "The sim has no intercom."
 },
 "RIC_VW_SILENCE": {
-"status": "moves",
-"note": "The sim's voice warnings have no silence button."
+"status": "works",
+"note": "Silences the voice warnings and the warning tones for one minute (key Ctrl + Alt + Q)."
 },
 "UHF_ANT": {
 "status": "moves",

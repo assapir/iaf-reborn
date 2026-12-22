@@ -31,8 +31,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   drawing (C2) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
   ATDP test; a lost hydraulic system's flight effects (C6). The caution legends (GEN, EMER BST ON, BST SYS MAL, ENG
   CONTR, OIL PRESS, ATDP, pumps, fuel, CAS, ratios, ANTI-SKID, HOOK, OXYGEN) are computed and light MASTER CAUTION;
-  the MPD caution page (TO figure 1-11) shows them; open: their own lamps on the caution panel, the ENGINE / FLT CONTR / HYD
-  lights and the voice warnings (C8b, C9).
+  the MPD caution page (TO figure 1-11) shows them; the voice warnings speak with them
+  (../../docs/f15i.md §6); open: their own lamps on the caution panel, the ENGINE / FLT CONTR / HYD lights (C8b).
 - **The F-15I Ra'am's wall switches at work (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO
   GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** FLYUP ENABLE arms the TF's manual flyup (as the F-16s'
   MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and

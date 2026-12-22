@@ -160,7 +160,9 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   overload matrix), BIT (initiated and AUTO BIT), VTRS (programmed and non-programmed recording), DTM and HUD repeater
   formats (f15i.md §4.2); on the emergency generator alone only the MPCD lit, in the ADI (§4.2); the warning lights right of
   the UFC, EMIS LMT and the caution lights panel's seven rows lit by the sim's causes, their legends' places the DCS
-  manual's (second-hand, f15i.md "The warning and caution lights' legends", 2026-12-21). Open (searched
+  manual's (second-hand, f15i.md "The warning and caution lights' legends", 2026-12-21); the F-15E's 14 voice warnings
+  with their lights and cautions, one at a time, and VW SILENCE (f15i.md §6; the order between them inferred; OVERTEMP
+  never sounds, because the FTIT model stays under 1,107 °C). Open (searched
   again 2026-11-08, f15i.md §9): the F-15I's own weights and fuel, the roll rate, the -229's thrust lapse, the
   upgraded radar's range, the F-15I's own displays, EW display, IFF and voice warnings, the AIM-9X / GBU-32 / GBU-38 on
   the F-15I, the GBU-28's and GBU-39's stations (inferred), the gun's rounds, the SPICE 1000's F-15I stations and

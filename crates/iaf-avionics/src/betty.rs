@@ -10,6 +10,8 @@
 /// * `f15` (the F-15C Baz and the F-15I Ra'am): "Warning" for a fire or an engine failure, CAUTION and BINGO; no
 ///   game altitude or pull-up call (none in the sources), no game Over-G call: the Ra'am's "Over G" and "Low
 ///   altitude" are its OWS's and LAW's own (`iaf_flight::ows`, docs/f15i.md §6.1);
+/// * `f15e` (Modern IAF's F-15I Ra'am, its definition's `ows`): silent; it speaks only the F-15E's own voice warnings
+///   (`iaf_flight::ows::Call`, docs/f15i.md §6);
 /// * `tones` (F-4E, Kfir, Mirage) and any other set: silent.
 ///
 /// The sim's table maps BTY_FIRE / BTY_ENGINE to its "Warning" clip and BTY_FUEL / BTY_BINGO to "Bingo", so a kept
@@ -53,5 +55,6 @@ mod tests {
         assert_eq!(real_call("f15", "BTY_ALT"), None);
         assert_eq!(real_call("f15", "BTY_PULL_UP"), None);
         assert_eq!(real_call("tones", "BTY_FUEL"), None);
+        assert_eq!(real_call("f15e", "BTY_FIRE"), None);
     }
 }

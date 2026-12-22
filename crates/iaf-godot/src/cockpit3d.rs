@@ -181,6 +181,22 @@ impl IafCockpit3d {
         self.c.lamp_on(&key.to_string(), &Frame { inputs: inputs.as_slice(), switches: &sw, flags: &flags })
     }
 
+    /// Each of `keys` lit by these inputs, the power aside, 1 or 0 (the F-15I's voice warnings, one call a frame).
+    #[func]
+    fn lamps_on(
+        &mut self,
+        keys: PackedStringArray,
+        inputs: PackedFloat64Array,
+        switches: VarDictionary,
+        flags: VarArray,
+    ) -> PackedByteArray {
+        let sw = self.switches(&switches);
+        let flags = self::flags(&flags);
+        let f = Frame { inputs: inputs.as_slice(), switches: &sw, flags: &flags };
+        let on: Vec<u8> = keys.as_slice().iter().map(|k| u8::from(self.c.lamp_on(&k.to_string(), &f))).collect();
+        PackedByteArray::from(on.as_slice())
+    }
+
     /// The caution lamps lit: key -> acknowledged (tests).
     #[func]
     fn cautions(&self) -> VarDictionary {

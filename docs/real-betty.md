@@ -67,6 +67,8 @@ setup, like the imagery):
    - F-16: the VMS list and priorities; WARNING in place of Fire and Engine; no Over-G voice; BINGO in place of the
      two Fuel calls; ALTITUDE at 300 ft with the gear up.
    - F-15C: its smaller set.
+   - F-15I Ra'am (Modern IAF, its definition's `ows`): the set `f15e`, none of the game's calls. It speaks only the
+     F-15E's own voice warnings (TO 1F-15E-1 p. 1-39; f15i.md §6).
    - F-4E, Kfir, Mirage: tones only.
    - F-35I: PULL UP and the generic set.
    - Kurnass 2000, Lavi: the game's Betty until a source says otherwise.

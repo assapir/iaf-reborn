@@ -3921,7 +3921,10 @@ func _command(cmd: Array) -> bool:
 					addon.set_open(true)
 		307:
 			# Ours, the F-15I's voice warning silence pushbutton (Ctrl + Alt + Q; TO 1F-15E-1 p. 1-116): the voice
-			# warnings and tones silenced for a minute (flight_sounds.gd vms_inhibit, cockpit.gd radios_frame).
+			# warnings and tones silenced for a minute (flight_sounds.gd vms_inhibit, cockpit.gd radios_frame); the voice
+			# speaking now stops (flight_sounds.gd vw_silence, iaf_flight::ows).
+			if sounds != null:
+				sounds.vw_silence = true
 			if radio != null and radio.radios() != null:
 				cockpit.ufc.silence(float(cockpit.state.get("tod", 0.0)))
 		255:

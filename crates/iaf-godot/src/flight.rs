@@ -1406,6 +1406,8 @@ impl IafFlight {
                 })
                 .collect();
             d.set("engines", &engines);
+            // Each engine's FTIT for the F-15I's voice warnings (OVERTEMP; `engines` is the needles' array above).
+            d.set("ftit_c", &PackedFloat32Array::from(&temps[..]));
         }
         // The lesson's failures for the cockpit's lamps and lists (cockpit.gd `failure_flags`); none on the original.
         let failures = self.failures();

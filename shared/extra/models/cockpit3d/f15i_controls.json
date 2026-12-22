@@ -72,5 +72,6 @@
 "COMPASS_SLAVE": {"system": "f15:compass_slave"},
 "COMPASS_NS": {"system": "f15:compass_ns"},
 "COMPASS_LAT": {"system": "f15:compass_lat/90"},
-"COMPASS_SYNC": {"system": "f15:compass_sync"}
+"COMPASS_SYNC": {"system": "f15:compass_sync"},
+"RIC_VW_SILENCE": {"system": "vw_silence"}
 }

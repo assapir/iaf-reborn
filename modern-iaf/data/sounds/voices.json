@@ -116,7 +116,102 @@
       "voice": "betty",
       "say": "Low altitude!",
       "mode": "betty",
-      "note": "the F-15's LAW (TO 1F-15E-1: the low altitude voice warning)"
+      "note": "the F-15's LAW (TO 1F-15E-1: the low altitude voice warning, said twice)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_obstacle_ahead.ogg",
+      "voice": "betty",
+      "say": "Obstacle ahead!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)"
+    },
+    {
+      "file": "voc_bbetty_tf_failed.ogg",
+      "voice": "betty",
+      "say": "T-F failed!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)"
+    },
+    {
+      "file": "voc_bbetty_engine_fire_left.ogg",
+      "voice": "betty",
+      "say": "Warning, engine fire left!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_engine_fire_right.ogg",
+      "voice": "betty",
+      "say": "Warning, engine fire right!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_amad_fire.ogg",
+      "voice": "betty",
+      "say": "Warning, Ay-mad fire!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_overtemp_left.ogg",
+      "voice": "betty",
+      "say": "Warning, overtemp left!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_overtemp_right.ogg",
+      "voice": "betty",
+      "say": "Warning, overtemp right!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_burn_thru_left.ogg",
+      "voice": "betty",
+      "say": "A-B burn through left!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_burn_thru_right.ogg",
+      "voice": "betty",
+      "say": "A-B burn through right!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_fuel_low.ogg",
+      "voice": "betty",
+      "say": "Warning, fuel low!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_transfer_pump.ogg",
+      "voice": "betty",
+      "say": "Warning, transfer pump!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
+    },
+    {
+      "file": "voc_bbetty_bingo_fuel.ogg",
+      "voice": "betty",
+      "say": "Bingo fuel!",
+      "mode": "betty",
+      "note": "the F-15I's voice warning (TO 1F-15E-1 p. 1-39; iaf_flight::ows::Call)",
+      "repeat": 2
     },
     {
       "file": "voc_bbetty_warning.ogg",

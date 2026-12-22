@@ -11,7 +11,12 @@
 //! * **Gear-down AOA:** 1600 Hz from 30 units, beeping faster as the AOA rises.
 //! * **Departure (gear up):** 900 Hz from a yaw rate of 30°/s, faster to its fastest at 60°/s.
 //! * **LAW:** "LOW ALTITUDE" once the radar height falls below the LAW height after the jet was above it, or when the
-//!   radar altimeter goes off (OFF, OVERRIDE) with LAW enabled.
+//!   radar altimeter goes off (OFF, OVERRIDE) with LAW enabled; it re-arms when the jet is above the LAW height again.
+//! * **Voice warnings** (TO 1F-15E-1 p. 1-39, [`Call`]): one call at a time. OBSTACLE AHEAD, OVER-G and TF FAILED go
+//!   on while their condition lasts; every other call is said once (its clip says it twice with a pause) and comes back
+//!   only when its condition clears and recurs. The fire, AMAD and FTIT calls need power (p. 1-39: the JFS generator or
+//!   external power for the AMAD fire and FTIT calls, the emergency generator or external power for the others). VW
+//!   SILENCE stops the voice and the tones for a minute; a condition still there after it is heard again (p. 1-116).
 
 /// The tone's pitch (Hz): the OWS's, the high-AOA and the departure warning's, and the gear-down AOA tone's.
 pub const MID_HZ: f64 = 900.0;
@@ -21,6 +26,10 @@ pub const OWS_FIRST: f64 = 0.85;
 pub const OWS_SECOND: f64 = 0.92;
 /// The voice's shutdown after this much of it (s).
 pub const VOICE_MAX_S: f64 = 30.0;
+/// FTIT over this is the OVERTEMP call (°C; the F100-PW-229, TO p. 1-9).
+pub const OVERTEMP_C: f64 = 1107.0;
+/// VW SILENCE's hush (s).
+pub const SILENCE_S: f64 = 60.0;
 /// The structural ceiling, g.
 pub const G_MAX: f64 = 9.0;
 
@@ -160,12 +169,105 @@ fn beeps(x: f64) -> f64 {
 /// A tone: its pitch (Hz) and beeps a second (0 steady); `None` silent.
 pub type Tone = Option<(f64, f64)>;
 
-/// What the warnings want this frame: the tone, and the voice calls to start (OVER G, LOW ALTITUDE).
+/// The F-15E's voice warnings (TO 1F-15E-1 p. 1-39), each a clip of the sim's sound table. The TO lists them
+/// alphabetically and gives no order between them; ours, first first (inferred): the ground ahead, the fires and
+/// heat, the overload, the fuel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Call {
+    ObstacleAhead,
+    TfFailed,
+    LowAltitude,
+    EngineFireL,
+    EngineFireR,
+    AmadFire,
+    OvertempL,
+    OvertempR,
+    BurnThruL,
+    BurnThruR,
+    OverG,
+    FuelLow,
+    TransferPump,
+    BingoFuel,
+}
+
+impl Call {
+    /// Every call in its order.
+    pub const ALL: [Call; 14] = [
+        Call::ObstacleAhead,
+        Call::TfFailed,
+        Call::LowAltitude,
+        Call::EngineFireL,
+        Call::EngineFireR,
+        Call::AmadFire,
+        Call::OvertempL,
+        Call::OvertempR,
+        Call::BurnThruL,
+        Call::BurnThruR,
+        Call::OverG,
+        Call::FuelLow,
+        Call::TransferPump,
+        Call::BingoFuel,
+    ];
+
+    /// The sound table's `VOC_BBETTY` sub code of its clip.
+    pub fn sub(self) -> &'static str {
+        [
+            "BTY_OBSTACLE",
+            "BTY_TF_FAILED",
+            "BTY_LOW_ALT",
+            "BTY_ENGINE_FIRE_L",
+            "BTY_ENGINE_FIRE_R",
+            "BTY_AMAD_FIRE",
+            "BTY_OVERTEMP_L",
+            "BTY_OVERTEMP_R",
+            "BTY_BURN_THRU_L",
+            "BTY_BURN_THRU_R",
+            "BTY_OVER_G",
+            "BTY_FUEL_LOW",
+            "BTY_XFER_PUMP",
+            "BTY_BINGO_FUEL",
+        ][self as usize]
+    }
+
+    /// Said while its condition lasts (p. 1-39), not once.
+    pub fn continuous(self) -> bool {
+        matches!(self, Call::ObstacleAhead | Call::TfFailed | Call::OverG)
+    }
+
+    /// Spoken from the JFS generator's power too (the AMAD fire and FTIT calls, p. 1-39).
+    fn on_jfs(self) -> bool {
+        matches!(self, Call::AmadFire | Call::OvertempL | Call::OvertempR)
+    }
+
+    fn bit(self) -> u16 {
+        1 << self as u16
+    }
+}
+
+/// What the warnings want this frame: the tone, the voice call to start, and VW SILENCE's stop of the call playing.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Out {
     pub tone: Tone,
-    pub over_g: bool,
-    pub low_alt: bool,
+    pub call: Option<Call>,
+    pub hush: bool,
+}
+
+/// The voice calls' lights and cautions this frame (TO p. 1-39: the voice comes with its warning light or caution).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Lights {
+    /// L / R ENG FIRE, AMAD FIRE, L / R BURN THRU.
+    pub fire: [bool; 2],
+    pub amad_fire: bool,
+    pub burn_thru: [bool; 2],
+    /// The navigation pod's fly-ups: OBSTACLE and TF FAIL.
+    pub obstacle: bool,
+    pub tf_fail: bool,
+    /// The FUEL LOW, XFER PUMP and BINGO FUEL cautions.
+    pub fuel_low: bool,
+    pub xfer_pump: bool,
+    pub bingo: bool,
+    /// Each engine's FTIT (°C).
+    pub ftit_c: [f64; 2],
 }
 
 /// One frame's input.
@@ -181,8 +283,14 @@ pub struct In {
     pub agl_ft: Option<f64>,
     /// LAW: enabled, its height (ft).
     pub law: Option<f64>,
-    /// The voice still saying the last OVER G.
+    /// The voice still saying the last call.
     pub voice_busy: bool,
+    pub lights: Lights,
+    /// AC power on the buses (a generator, external power or the emergency generator); the JFS generator runs.
+    pub power: bool,
+    pub jfs: bool,
+    /// VW SILENCE pressed this frame.
+    pub silence: bool,
     pub dt: f64,
 }
 
@@ -197,6 +305,12 @@ pub struct Warnings {
     law_armed: bool,
     /// The radar height was valid last frame.
     had_agl: bool,
+    /// Below the LAW height since the warning, until above it again.
+    law_low: bool,
+    /// The calls said once whose condition still holds.
+    said: u16,
+    /// VW SILENCE's time left (s).
+    silence_s: f64,
 }
 
 impl Warnings {
@@ -221,9 +335,10 @@ impl Warnings {
         } else {
             3
         };
-        if ows == 3 && self.voice_s < VOICE_MAX_S {
+        let over_g = ows == 3 && self.voice_s < VOICE_MAX_S;
+        if over_g && !i.silence && self.silence_s <= 0.0 {
+            // Only the voice actually given counts toward its 30 s: VW SILENCE's minute keeps it.
             self.voice_s += i.dt;
-            out.over_g = !i.voice_busy;
         }
         let rate = |level: u8| [4.0, 10.0, 0.0][usize::from(level - 1)];
         out.tone = if ows > 0 {
@@ -246,18 +361,59 @@ impl Warnings {
             (Some(law), Some(h)) if i.airborne => {
                 if h > law {
                     self.law_armed = true;
+                    self.law_low = false;
                 } else if self.law_armed {
                     self.law_armed = false;
-                    out.low_alt = true;
+                    self.law_low = true;
                 }
             }
-            (Some(_), None) if i.airborne && self.had_agl => {
+            (Some(_), None) if i.airborne => {
                 self.law_armed = false;
-                out.low_alt = true;
+                self.law_low |= self.had_agl;
             }
-            _ => self.law_armed = false,
+            _ => (self.law_armed, self.law_low) = (false, false),
         }
         self.had_agl = i.agl_ft.is_some();
+        // The voice: the first call by the order whose condition holds and that has power, a once-only call not yet
+        // said; VW SILENCE hushes the voice and the tones for a minute, then the calls still on are heard again.
+        let l = &i.lights;
+        let holds = |c: Call| match c {
+            Call::ObstacleAhead => l.obstacle,
+            Call::TfFailed => l.tf_fail,
+            Call::LowAltitude => self.law_low,
+            Call::EngineFireL => l.fire[0],
+            Call::EngineFireR => l.fire[1],
+            Call::AmadFire => l.amad_fire,
+            Call::OvertempL => l.ftit_c[0] > OVERTEMP_C,
+            Call::OvertempR => l.ftit_c[1] > OVERTEMP_C,
+            Call::BurnThruL => l.burn_thru[0],
+            Call::BurnThruR => l.burn_thru[1],
+            Call::OverG => over_g,
+            Call::FuelLow => l.fuel_low,
+            Call::TransferPump => l.xfer_pump,
+            Call::BingoFuel => l.bingo,
+        };
+        let on =
+            Call::ALL.iter().filter(|c| holds(**c) && (i.power || (i.jfs && c.on_jfs()))).fold(0, |m, c| m | c.bit());
+        self.said &= on;
+        if i.silence {
+            self.silence_s = SILENCE_S;
+            out.hush = true;
+        } else if self.silence_s > 0.0 {
+            self.silence_s -= i.dt;
+            if self.silence_s <= 0.0 {
+                self.said = 0;
+            }
+        }
+        if self.silence_s > 0.0 {
+            out.tone = None;
+        } else if !i.voice_busy {
+            out.call =
+                Call::ALL.into_iter().find(|c| on & c.bit() != 0 && (c.continuous() || self.said & c.bit() == 0));
+            if let Some(c) = out.call.filter(|c| !c.continuous()) {
+                self.said |= c.bit();
+            }
+        }
         out
     }
 }
@@ -267,7 +423,7 @@ mod tests {
     use super::*;
 
     fn flying() -> In {
-        In { g: 1.0, allowable_g: 9.0, alpha_deg: 3.0, airborne: true, dt: 0.1, ..In::default() }
+        In { g: 1.0, allowable_g: 9.0, alpha_deg: 3.0, airborne: true, power: true, dt: 0.1, ..In::default() }
     }
 
     #[test]
@@ -304,20 +460,20 @@ mod tests {
         assert_eq!(at(&mut w, 7.7).tone, Some((MID_HZ, 4.0)), "85 %");
         assert_eq!(at(&mut w, 8.3).tone, Some((MID_HZ, 10.0)), "92 %");
         let o = at(&mut w, 9.1);
-        assert!(o.over_g && o.tone == Some((MID_HZ, 10.0)));
+        assert!(o.call == Some(Call::OverG) && o.tone == Some((MID_HZ, 10.0)));
         // 1 g below a low limit comes first: 3 g of 4 is 75 %.
         let o = w.step(&In { g: 3.0, allowable_g: 4.0, ..flying() });
         assert_eq!(o.tone, Some((MID_HZ, 4.0)));
         for _ in 0..400 {
             at(&mut w, 9.5);
         }
-        assert!(!at(&mut w, 9.5).over_g, "the voice shut down after 30 s");
+        assert_eq!(at(&mut w, 9.5).call, None, "the voice shut down after 30 s");
     }
 
     #[test]
     fn no_limit_no_ows() {
         let o = Warnings::default().step(&In { g: 1.0, allowable_g: 0.0, ..flying() });
-        assert!(o.tone.is_none() && !o.over_g, "no allowable g given yet: no tone, no Over G");
+        assert!(o.tone.is_none() && o.call.is_none(), "no allowable g given yet: no tone, no Over G");
     }
 
     #[test]
@@ -340,12 +496,59 @@ mod tests {
         let mut w = Warnings::default();
         assert_eq!(w.step(&In { yaw_rate_dps: 45.0, ..flying() }).tone, Some((MID_HZ, 6.0)));
         let law = |h| In { agl_ft: Some(h), law: Some(500.0), ..flying() };
-        assert!(!w.step(&law(400.0)).low_alt, "not armed until above it");
-        assert!(!w.step(&law(800.0)).low_alt);
-        assert!(w.step(&law(450.0)).low_alt, "through it on the way down");
-        assert!(!w.step(&law(300.0)).low_alt, "once");
+        let low = |w: &mut Warnings, i: &In| w.step(i).call == Some(Call::LowAltitude);
+        assert!(!low(&mut w, &law(400.0)), "not armed until above it");
+        assert!(!low(&mut w, &law(800.0)));
+        assert!(low(&mut w, &law(450.0)), "through it on the way down");
+        assert!(!low(&mut w, &law(300.0)), "once");
         let off = In { agl_ft: None, law: Some(500.0), ..flying() };
-        assert!(w.step(&off).low_alt, "the radar altimeter off with LAW on");
-        assert!(!w.step(&off).low_alt, "once");
+        assert!(!low(&mut w, &law(800.0)));
+        assert!(low(&mut w, &off), "the radar altimeter off with LAW on");
+        assert!(!low(&mut w, &off), "once");
+    }
+
+    #[test]
+    fn voice_calls_by_order_once_power_and_silence() {
+        let mut w = Warnings::default();
+        let lit = |l: Lights| In { lights: l, ..flying() };
+        let fires = Lights { fire: [true, true], bingo: true, ..Lights::default() };
+        let mut said = Vec::new();
+        for _ in 0..5 {
+            said.extend(w.step(&lit(fires)).call);
+        }
+        assert_eq!(said, [Call::EngineFireL, Call::EngineFireR, Call::BingoFuel], "by the order, each once");
+        let busy = In { voice_busy: true, ..lit(Lights { obstacle: true, ..fires }) };
+        assert_eq!(w.step(&busy).call, None, "one call at a time");
+        let obstacle = lit(Lights { obstacle: true, ..fires });
+        assert_eq!(w.step(&obstacle).call, Some(Call::ObstacleAhead));
+        assert_eq!(w.step(&obstacle).call, Some(Call::ObstacleAhead), "continuous while it lasts");
+        w.step(&lit(Lights { fire: [false, true], ..fires }));
+        assert_eq!(w.step(&lit(fires)).call, Some(Call::EngineFireL), "cleared and recurred: said again");
+        // Power: the JFS generator alone speaks the AMAD fire and FTIT calls only.
+        let mut w = Warnings::default();
+        let jfs = |l: Lights| In { power: false, jfs: true, airborne: false, lights: l, ..flying() };
+        let hot = Lights { fire: [true, false], ftit_c: [1150.0, 600.0], ..Lights::default() };
+        assert_eq!(w.step(&jfs(hot)).call, Some(Call::OvertempL));
+        assert_eq!(w.step(&jfs(hot)).call, None, "no engine fire call on the JFS generator");
+        // VW SILENCE: the voice and tones off for a minute, then the calls still on again.
+        let mut w = Warnings::default();
+        w.step(&lit(fires));
+        let o = w.step(&In { silence: true, g: 9.1, ..lit(fires) });
+        assert!(o.hush && o.call.is_none() && o.tone.is_none());
+        for _ in 0..590 {
+            assert_eq!(w.step(&In { g: 8.3, ..lit(fires) }).tone, None);
+        }
+        let mut after = Vec::new();
+        for _ in 0..20 {
+            after.extend(w.step(&lit(fires)).call);
+        }
+        assert_eq!(after, [Call::EngineFireL, Call::EngineFireR, Call::BingoFuel], "heard again after the minute");
+        // Over-G hushed for the minute keeps its 30 s of voice for after it.
+        let mut w = Warnings::default();
+        w.step(&In { silence: true, ..flying() });
+        for _ in 0..600 {
+            w.step(&In { g: 9.1, ..flying() });
+        }
+        assert_eq!(w.step(&In { g: 9.1, ..flying() }).call, Some(Call::OverG), "the voice budget kept while silenced");
     }
 }

@@ -40,6 +40,9 @@ pub struct Betty {
     pub vrms_db: f32,
     /// Seconds of silence between the repeats.
     pub gap: f32,
+    /// Seconds kept after the last sample over 2 % of the peak, the last of them a fade: the word's own decay, so its
+    /// end is never cut (the user on A217, 22 December 2026: "make sure the end isn't cut").
+    pub release: f32,
 }
 
 pub const BETTY: Betty = Betty {
@@ -52,6 +55,7 @@ pub const BETTY: Betty = Betty {
     ratio: 8.0,
     vrms_db: -13.0,
     gap: 0.2,
+    release: 0.08,
 };
 
 /// The radio chain (sound.md §5.2): band-pass, compressor, a little drive, the level, hiss, and for a whole
@@ -193,14 +197,14 @@ fn drive(x: &mut [f32], drive: f32, mix: f32) {
     x.iter_mut().for_each(|v| *v = (1.0 - mix) * *v / p + mix * (drive * *v / p).tanh() / drive.tanh());
 }
 
-/// The clip between the first and last sample above `rel` of the peak, 10 ms margin each side.
-fn trim(x: &[f32], rel: f32) -> Vec<f32> {
+/// The clip between the first and last sample above `rel` of the peak, 10 ms margin before and `after` seconds after.
+fn trim(x: &[f32], rel: f32, after: f32) -> Vec<f32> {
     let p = rel * peak(x);
     let (Some(a), Some(b)) = (x.iter().position(|v| v.abs() > p), x.iter().rposition(|v| v.abs() > p)) else {
         return x.to_vec();
     };
     let m = (SR / 100.0) as usize;
-    x[a.saturating_sub(m)..(b + m).min(x.len())].to_vec()
+    x[a.saturating_sub(m)..(b + (after * SR) as usize).min(x.len())].to_vec()
 }
 
 /// Linear fades of `a` and `b` seconds at the ends.
@@ -342,7 +346,7 @@ impl Mode {
 
 /// Betty's chain on Kokoro's speech `x`.
 pub fn betty(x: &[f32], c: &Betty, repeat: usize) -> Vec<f32> {
-    let mut x = trim(x, 0.02);
+    let mut x = trim(x, 0.02, c.release);
     for q in BUTTER4 {
         Biquad::highpass(c.highpass_hz, q).run(&mut x);
         Biquad::lowpass(c.lowpass_hz, q).run(&mut x);
@@ -357,7 +361,7 @@ pub fn betty(x: &[f32], c: &Betty, repeat: usize) -> Vec<f32> {
         Biquad::lowpass(c.lowpass_hz, q).run(&mut x);
     }
     gain_to(&mut x, c.vrms_db);
-    fade(&mut x, 0.003, 0.01);
+    fade(&mut x, 0.003, c.release / 2.0);
     let pad = silence(0.01);
     let one = [pad.clone(), x, pad].concat();
     let mut out = one.clone();
@@ -371,7 +375,7 @@ pub fn betty(x: &[f32], c: &Betty, repeat: usize) -> Vec<f32> {
 /// The radio chain on Kokoro's speech `x`.
 pub fn radio(x: &[f32], mode: Mode, noise: &mut Noise) -> Vec<f32> {
     let c = if mode == Mode::Helmet { &HELMET } else { &RADIO };
-    let mut x = trim(x, 0.01);
+    let mut x = trim(x, 0.01, 0.01);
     x = [vec![x[0]], x.windows(2).map(|w| w[1] - c.emphasis * w[0]).collect()].concat(); // a headset mic's presence lift
     drive(&mut x, c.drive, c.mix);
     band(&mut x, c.band.0, c.band.1);

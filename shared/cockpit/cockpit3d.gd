@@ -1337,12 +1337,14 @@ func _process(delta: float) -> void:
 		if _needs.has("eng_fire_l"):  # the F-15I: its own cautions light MASTER CAUTION (docs/f15i.md §4.1)
 			var tv := _tv()
 			if tv != null and tv.get("flight") != null:
-				var names: PackedStringArray = tv.flight.f15_cautions()
-				_rules.set_jet_cautions(names)
+				jet_cautions = tv.flight.f15_cautions()
+				_rules.set_jet_cautions(jet_cautions)
 				if cockpit.mpd != null:  # the MPD / MPCD cautions (IafMpd; only the MPCD on the emergency generator)
 					var p: Dictionary = tv.flight.twin_power()
 					var gens: Array = p.get("gen_on", [true, true])
-					cockpit.mpd.set_cautions(names, not gens[0] and not gens[1] and bool(p.get("emer_gen", false)))
+					cockpit.mpd.set_cautions(
+						jet_cautions, not gens[0] and not gens[1] and bool(p.get("emer_gen", false))
+					)
 		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
 		var moved: PackedInt32Array = _frame[0]
 		var xfs: Array = _frame[1]
@@ -1956,6 +1958,8 @@ var _lamps := {}
 var _rules: RefCounted
 var _in := PackedFloat64Array()
 var _frame := []
+## The F-15I's own cautions this frame (IafFlight.f15_cautions), shared with its voice warnings (flight_sounds.gd).
+var jet_cautions := PackedStringArray()
 var _lamp_keys := []
 var _needs := {}
 ## The caution lamps lit: key -> acknowledged (IafCockpit3d; tests).
@@ -2204,6 +2208,14 @@ func _update_instruments() -> void:
 ## sources in iaf-avionics cockpit3d.rs).
 func _lamp_on(key: String) -> bool:
 	return _rules.lamp_on(key, _inputs(), switches, cockpit.pfl_flags())
+
+
+## Each of `keys` lit by this frame's cockpit state, 1 or 0 (the F-15I's voice warnings, flight_sounds.gd, one call a
+## frame); empty before the first frame.
+func lamps_now(keys: PackedStringArray) -> PackedByteArray:
+	if _rules == null or _in.is_empty():
+		return PackedByteArray()
+	return _rules.lamps_on(keys, _in, switches, cockpit.pfl_flags())
 
 
 ## The air refuelling door's hydraulics: system B up (the slipway door, T.O. 1F-16A-1 p. 1-79; shared/ai/tanker.gd).

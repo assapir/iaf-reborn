@@ -790,7 +790,7 @@ says little about the cockpit's). Our band is 250–4000 Hz, which keeps the wor
 The chain (`BETTY`): Kokoro `af_heart` at speed 1.3 says the word once ("Pull up!"); ffmpeg rubberband raises it
 3 semitones with the formants kept; high-pass 250 Hz and low-pass 4 kHz (4th-order Butterworth); a presence peak
 +5 dB at 2.5 kHz; an 8:1 compressor above −26 dB (2 ms attack, 60 ms release); the voiced RMS to −13 dB with a soft
-limit at −2 dBFS; the low-pass again on the limiter's harmonics; the word twice, 0.2 s apart. Kokoro's raw voice
+limit at −2 dBFS; the low-pass again on the limiter's harmonics; the word twice, 0.2 s apart. The trim keeps 80 ms after the last sample over 2 % of the peak, the last 40 ms a fade, so a word's decay is never cut (the user on A217, 22 December 2026: "make sure the end isn't cut"). Kokoro's raw voice
 is 220–230 Hz, under both references, hence the 3 semitones. The 0.2 s gap lies between the F-16 upload's
 0.08 s ("Pull up") and 0.23–0.27 s ("Bingo"); the user's ear decides (§7). Before (E1c, §2) and after, "Pull up" twice, 0–6 kHz:
 
