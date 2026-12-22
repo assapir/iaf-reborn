@@ -278,7 +278,12 @@ func real_hud_points(hud: Control, real := {}) -> Array:
 	if real.is_empty():
 		real = hud.real_hud_prims()
 	var pts := []
-	for p in real.get("field", []) + real.get("outer", []):
+	# The field's layer is drawn cut to the HUD (hud.gd clip_contents): a steering line runs on past it, unseen.
+	var edge := PackedVector2Array([Vector2.ZERO, Vector2(hud.size.x, 0.0), hud.size, Vector2(0.0, hud.size.y)])
+	for p in real.get("field", []).filter(func(q): return q.k == "line"):
+		for cut in Geometry2D.intersect_polyline_with_polygon([hud._pt(p.a), hud._pt(p.b)], edge):
+			pts.append_array(Array(cut))
+	for p in real.get("field", []).filter(func(q): return q.k != "line") + real.get("outer", []):
 		match p.k:
 			"line":
 				pts.append_array([hud._pt(p.a), hud._pt(p.b)])
