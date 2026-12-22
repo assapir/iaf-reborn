@@ -16,7 +16,8 @@
 //!   decals (f15i.tail.json).
 //! - Wear (232, 259 and 227 are faded and dirty, not new paint): panel lines, the panels' own shades, a mottled fade
 //!   bleached on the upper faces, streaks running aft, soot behind the gun and round the nozzles; and the markings 232
-//!   shows: formation lights, the rescue triangles, the ejection-seat warning, stencils, the refuelling door.
+//!   shows: formation lights, the rescue triangles, the ejection-seat warning, the refuelling door (its stencils are
+//!   decals, f15i.tail.json).
 //!
 //! The colours are measured on the photos against each photo's own white roundel (its albedo taken as 236, 236, 230):
 //! 232 (low sun, Hatzerim 2013) and 234 (high sun, 2004; docs/f15i.md §7) give sand 193-220, 172-210, 140-181; brown
@@ -496,13 +497,7 @@ fn markings(p: V, n: V, mut out: Rgb, pal: &Palette, side: bool, fit: &Fit) -> R
     let (u, v) = (y - 5.02, z + 0.30);
     out = lerp(out, pal.yellow, f(v < 0.06 && v > -0.06 && u.abs() < (0.06 - v) * 0.7) * body_side);
     out = lerp(out, pal.black, f(u.abs() < 0.012 && v.abs() < 0.03) * body_side);
-    // Stencils: rows of small black text (each row a broken line 1.4 cm tall).
-    for (y0, y1, zz) in
-        [(7.35, 6.95, 0.12), (7.35, 7.05, 0.07), (4.25, 3.65, -0.10), (2.30, 1.95, -0.62), (-0.40, -0.90, 0.40)]
-    {
-        let dash = f(((y - y0) * 260.0).sin() > -0.2) * f(((y - y0) * 23.0).sin() > -0.75);
-        out = lerp(out, pal.black, line(z - zz, 0.007) * f(y < y0 && y > y1) * dash * near_side * 0.85);
-    }
+    // The stencils are the game's decals, sharper than the atlas's 6.4 mm (`f15i.tail.json`, tools/f15i/stencils.py).
     // The refuelling receptacle's door on the left intake's top, outlined in black (the 2016 plan view: an H and a
     // box with a rounded aft end, 1.2 m long).
     if n[2] > 0.6 && x < 0.0 && y > 0.4 && y < 1.8 {

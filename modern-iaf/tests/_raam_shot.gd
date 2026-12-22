@@ -31,6 +31,9 @@ const LOW := [
 const GROUND := [
 	["raam_ground_front_left", -16.0, -10.0, 2.5, 0.0],
 	["raam_ground_rear_right", 18.0, 12.0, 3.0, 0.0],
+	["raam_ground_stencil_nose_left", -5.0, -2.6, 0.2, 7.0],
+	["raam_ground_stencil_nose_right", -5.0, 2.6, 0.2, 7.0],
+	["raam_ground_stencil_intake_left", -2.5, -3.6, -0.2, 3.0],
 ]
 
 var tv: Node

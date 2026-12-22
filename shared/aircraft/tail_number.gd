@@ -11,7 +11,8 @@
 # absent)}], squadrons: [{squadron, tails: [its jets' numbers], marks: [the marks its jets wear instead]}]}; a mark
 # with `art` (a picture's path) is a squadron's painted art in place of a number, its width from the picture's
 # shape; each mark is drawn on both sides, a number reading front to back on the left, art mirrored on the right (the
-# same paint seen from the other side): as decals, or, with `normal`, as quads (_quads).
+# same paint seen from the other side; with `mirror` false, art that reads as text, read front to back on the left and
+# back to front on the right, as a number): as decals, or, with `normal`, as quads (_quads).
 extends RefCounted
 
 ## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
@@ -95,7 +96,7 @@ static func mark(scene: Node3D, model: String, k: int) -> void:
 			d.set_meta("tail", full)
 			if art != "":
 				d.set_meta("art", art)
-			d.texture_albedo = tex if art == "" or side < 0 else _art(art, true)
+			d.texture_albedo = tex if art == "" or side < 0 or not m.get("mirror", true) else _art(art, true)
 			var c: Array = m.get("colour", [1, 1, 1])
 			d.modulate = Color(c[0], c[1], c[2])
 			d.size = Vector3(w, x1 - x0, h)

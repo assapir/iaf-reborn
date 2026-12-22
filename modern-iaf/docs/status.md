@@ -132,8 +132,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (`tools/f15i/hud.py`, the 3D cockpit's) sits on the glare shield. The roundels are the Sufa's
   (`data/f15-livery/roundel_f16.png`, from FlightGear's F-16 livery, put on by the F-15C's painter), the boom's
   walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
-  user on A192). Open: the stencils are blurred at 6.4 mm a texel; the camouflage edges sit a few centimetres off
-  where FlightGear's shape differs from ours.
+  user on A192). The stencils are decals at 1 mm a pixel (2026-12-21,
+  `tools/f15i/stencils.py`). Open: the camouflage edges sit a few centimetres off where FlightGear's shape differs
+  from the F-15E's (no measured F-15E shape is public).
 - **The F-15I Ra'am's emergencies in its own terms (2026-12-21, the user: "FINISH THE F15I. there should be NO
   GAPS"; [training.md](training.md) §7.2, §15; [flight-model.md](flight-model.md) §9.25):** the lesson failures on
   the twin from TO 1F-15E-1 section III: a generator, both generators with the emergency generator on by itself or by
