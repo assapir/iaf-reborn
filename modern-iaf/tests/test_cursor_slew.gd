@@ -1,7 +1,8 @@
-# The cursor keys (Ctrl + arrows, commands 139 / 140) held while they go over to another sensor, on each jet, headless
-# in the air: let go there, the radar's cursor stops, as it does with nothing changed. The F-16s' keys follow the
-# display command (the HSD commanded), the F-35I's and the F-15I's the pod's picture (started). The other way on the
-# F-16s: the pod slewed, then the radar commanded, stops too.
+# The cursor keys (Ctrl + arrows, commands 139 / 140) on each jet, headless in the air: they move the sensor whose
+# display is commanded (the radar's cursor with the pod's picture running too), and it stops when they are let go, also
+# after the display command moved on with the key held: the F-16s' to the HSD, the F-35I's and the F-15I's to the pod.
+# The other way too: the pod slewed, then the radar commanded. A pod that tracks keeps its track when the radar's cursor
+# moves. The FLIR page key commands the pod's display.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cursor_slew.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -48,6 +49,12 @@ func _jet(jet: String) -> void:
 		c.mfds[0].real_fmt.show_format("FCR")
 		c.mfds[1].real_fmt.show_format("HSD")
 		await frames(2)
+	else:  # the pod's picture running, on the F-15I's right MPD
+		if jet == "f15i":
+			c.mpd.show(1, "TGT_IR")
+		if w.eo.mode == w.EoSensor.NONE:
+			w._eo_start(w.EoSensor.FLIR)
+		await frames(3)
 	for change in [false, true]:
 		check(await _command(true), "%s: the radar commanded (%s)" % [jet, c.soi_format()])
 		w.radar.set_cursor(0.3, 0.5)
@@ -56,11 +63,8 @@ func _jet(jet: String) -> void:
 		tv._apply_held(-1, [139, 40, 0])
 		await fly(tv, 0.3)
 		check(_cursor().distance_to(at) > 0.001, "%s: the key moves the cursor" % jet)
-		if change and jet.begins_with("f16"):
+		if change:
 			check(await _command(false), "%s: another display commanded (%s)" % [jet, c.soi_format()])
-		elif change:
-			w._eo_start(w.EoSensor.FLIR)
-			check(w.eo.mode == w.EoSensor.FLIR, "%s: the pod's picture started" % jet)
 		tv._apply_held(-1, [139, 0, 0])
 		await fly(tv, 0.2)
 		at = _cursor()
@@ -69,15 +73,31 @@ func _jet(jet: String) -> void:
 			_cursor().distance_to(at) < 0.001,
 			"%s: the key let go%s: it stops (%s -> %s)" % [jet, " after the change" if change else "", at, _cursor()]
 		)
+	# The pod: with the HUD commanded on the F-16s (no pod on them here), by the FLIR page key on the others.
 	if jet.begins_with("f16"):
-		tv._press([240, 0, 0])  # the HUD commanded: the keys slew the pod
+		tv._press([240, 0, 0])
 		w._eo_start(w.EoSensor.FLIR)
-		await frames(2)
-		tv._apply_held(-1, [139, 40, 0])
-		check(w.eo.track == w.eo.FREE and w.eo.rate.x != 0.0, "%s: the key slews the pod" % jet)
-		check(await _command(true), "%s: the radar commanded" % jet)
-		tv._apply_held(-1, [139, 0, 0])
-		check(w.eo.track == w.eo.TRACK, "%s: the key let go: the pod stops" % jet)
+	else:
+		check(await _command(true), "%s: the radar commanded, the pod's picture running" % jet)
+		tv._press([90, 6, 0])
+	await frames(3)
+	check(c.soi_format() == ("" if jet.begins_with("f16") else "TGP"), "%s: commanded (%s)" % [jet, c.soi_format()])
+	var radar_at := _cursor()
+	tv._apply_held(-1, [139, 40, 0])
+	check(w.eo.track == w.eo.FREE and w.eo.rate.x != 0.0, "%s: the key slews the pod" % jet)
+	await fly(tv, 0.3)
+	check(_cursor().distance_to(radar_at) < 0.001, "%s: not the radar's cursor" % jet)
+	check(await _command(true), "%s: the radar commanded" % jet)
+	tv._apply_held(-1, [139, 0, 0])
+	check(w.eo.track == w.eo.TRACK, "%s: the key let go: the pod stops" % jet)
+	# A slew ended by the picture going off, then a unit tracked: the radar's cursor leaves that track alone.
+	w.eo.pan(40, 0, w.now, Vector2.ZERO, Vector3.ZERO, null)
+	w.eo.stop()
+	w.eo.start(w.EoSensor.FLIR, true, "unit", w.now)
+	check(w.eo.target == "unit", "%s: the pod tracks a unit" % jet)
+	tv._apply_held(-1, [139, 40, 0])
+	tv._apply_held(-1, [139, 0, 0])
+	check(w.eo.target == "unit", "%s: the radar's cursor moved, the pod keeps its track" % jet)
 	s.mpd_frame = false
 	tv.queue_free()
 	await frames(5)

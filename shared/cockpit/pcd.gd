@@ -125,6 +125,11 @@ func _process(_delta: float) -> void:
 	modulate = Color(0.8, 0.8, 0.8) if cockpit != null and cockpit.night else Color.WHITE  # dimmed at night
 	if layer == 0 and cockpit != null:
 		_follow_pages()
+		if _to_tflir:
+			_to_tflir = false
+			for i in 4:
+				if shown(i) and main[i] == "TFLIR":
+					_do(func(): lay.set_focus(i))
 	queue_redraw()
 
 
@@ -273,6 +278,14 @@ func flir_key() -> bool:
 		if shown(i) and main[i] == "TFLIR" and i < cockpit.mfds.size():
 			return _start_flir(cockpit.mfds[i])
 	return false
+
+
+## The FLIR page key: the cursor goes to the portal with TFLIR, once _follow_pages has placed it there.
+func command_tflir() -> void:
+	_to_tflir = true
+
+
+var _to_tflir := false
 
 
 ## The strip's MENU page's CRUS: the layout the display starts with, the strip unswapped, every page open closed
