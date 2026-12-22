@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use image::{GrayImage, RgbaImage, imageops::FilterType};
@@ -29,7 +30,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use texpresso::{Algorithm, Format, Params};
 
-use crate::progress::{Progress, check, download_line};
+use crate::progress::{Progress, check, download_line, duration};
 
 /// One ambientCG material: its asset id, the SHA-256 of its `<id>_2K-JPG.zip`, the real size one texture repeat
 /// covers (metres; ambientCG's dimension where it gives one, else inferred) and what the game uses it for.
@@ -1405,8 +1406,21 @@ fn today() -> String {
 /// before are kept. `FETCH_JOBS` files download at once; the progress follows the bytes on disk, with a log line every
 /// `FETCH_LOG_S` seconds. Returns how many it fetched.
 pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<usize> {
-    std::fs::create_dir_all(dir)?;
-    let total: u64 = list.iter().map(|d| d.bytes).sum::<u64>().max(1);
+    fetch_into(&list.iter().map(|d| (*d, dir)).collect::<Vec<_>>(), None, pr, cancel)
+}
+
+/// `fetch_files` with each file's own folder: one queue, in the list's order, and one time left for them all. After
+/// `wait` it stops with an error, the parts kept for the next run.
+pub fn fetch_into(
+    list: &[(Download, &Path)],
+    wait: Option<Duration>,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<usize> {
+    for (_, dir) in list {
+        std::fs::create_dir_all(dir)?;
+    }
+    let total: u64 = list.iter().map(|d| d.0.bytes).sum::<u64>().max(1);
     let next = AtomicUsize::new(0);
     let done_bytes = AtomicU64::new(0);
     let fetched = AtomicUsize::new(0);
@@ -1414,9 +1428,11 @@ pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &At
     // A failed file does not stop the others: they finish (or keep their part for the next run), and the first
     // error is returned at the end, so a retry fetches only the failed files.
     let failed: Mutex<Option<anyhow::Error>> = Mutex::new(None);
-    let stop = || cancel.load(Ordering::Relaxed);
+    let t0 = Instant::now();
+    let left = || wait.map(|w| w.saturating_sub(t0.elapsed()));
+    let stop = || cancel.load(Ordering::Relaxed) || left().is_some_and(|l| l.is_zero());
     let worker = |slot: &AtomicU64| {
-        while let Some(d) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
+        while let Some((d, dir)) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
             if stop() {
                 return;
             }
@@ -1434,7 +1450,7 @@ pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &At
         }
     };
     // The files kept from before count as done, not as speed.
-    let kept: u64 = list.iter().filter(|d| file_done(dir, d)).map(|d| d.bytes).sum();
+    let kept: u64 = list.iter().filter(|(d, dir)| file_done(dir, d)).map(|d| d.0.bytes).sum();
     pr.log(&format!(
         "{} MB to download ({} MB kept from before)",
         (total - kept.min(total)) / 1_000_000,
@@ -1442,7 +1458,7 @@ pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &At
     ));
     std::thread::scope(|sc| {
         let workers: Vec<_> = slots.iter().map(|slot| sc.spawn(|| worker(slot))).collect();
-        let (t0, mut last_log) = (std::time::Instant::now(), 0u64);
+        let mut last_log = 0u64;
         while !workers.iter().all(|w| w.is_finished()) {
             std::thread::sleep(std::time::Duration::from_millis(500));
             let now = done_bytes.load(Ordering::Relaxed) + slots.iter().map(|s| s.load(Ordering::Relaxed)).sum::<u64>();
@@ -1450,10 +1466,22 @@ pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &At
             let secs = t0.elapsed().as_secs();
             if secs >= last_log + FETCH_LOG_S {
                 last_log = secs;
-                pr.log(&download_line(now, total, now.saturating_sub(kept), t0.elapsed().as_secs_f64()));
+                let (got, secs) = (now.saturating_sub(kept), t0.elapsed().as_secs_f64());
+                let mut line = download_line(now, total, got, secs);
+                // Not longer than `wait` still allows.
+                if let (Some(l), Some((said, _))) = (left(), line.rsplit_once(", about "))
+                    && total.saturating_sub(now) as f64 * secs > l.as_secs_f64() * got as f64
+                {
+                    line = format!("{said}, about {} left", duration(l));
+                }
+                pr.log(&line);
             }
         }
     });
+    if left().is_some_and(|l| l.is_zero()) && !list.iter().all(|(d, dir)| file_done(dir, d)) {
+        check(cancel)?;
+        bail!("the time for these downloads is up");
+    }
     if let Some(e) = failed.into_inner().unwrap() {
         return Err(e);
     }

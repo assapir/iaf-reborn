@@ -491,10 +491,19 @@ impl IafSetup {
         iaf_setup::sim_excluded(&PathBuf::from(assets.to_string())).iter().map(|s| GString::from(s.as_str())).collect()
     }
 
-    /// Whether the scenery was built without some building heights (`sim_scenery::heights_missing`).
+    /// What the scenery was built without (`sim_scenery::missing`): "" nothing, "heights" only building heights,
+    /// "areas" more.
     #[func]
-    fn sim_heights_missing(assets: GString) -> bool {
-        iaf_tools::sim_scenery::heights_missing(&PathBuf::from(assets.to_string()))
+    fn sim_scenery_missing(assets: GString) -> GString {
+        let left = iaf_tools::sim_scenery::missing(&PathBuf::from(assets.to_string()));
+        let heights = left.iter().all(|f| iaf_tools::thirdparty::is_heights(f));
+        GString::from(if left.is_empty() {
+            ""
+        } else if heights {
+            "heights"
+        } else {
+            "areas"
+        })
     }
 
     /// Remembers the optional steps the player left out (the wizard's unticked rows); "" or the error.

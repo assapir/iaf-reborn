@@ -511,7 +511,7 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
     });
     // A Sentinel-2 tile whose download stopped short (`sim_terrain::s2_pending`): the terrain runs until it is whole.
     let pending = step.id == "sim-terrain" && iaf_tools::sim_terrain::s2_pending(&ctx.terrain());
-    let again = step.id == "sim-scenery" && iaf_tools::sim_scenery::heights_missing(a);
+    let again = step.id == "sim-scenery" && !iaf_tools::sim_scenery::missing(a).is_empty();
     Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending, again }))
 }
 

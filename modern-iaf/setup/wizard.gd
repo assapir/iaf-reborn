@@ -642,17 +642,17 @@ func _fill_rows(steps: Array) -> void:
 		if st.id in excluded:
 			name = "excluded"
 		r.state.text = s("state_" + name)
-		# Built without some building heights: done, and a line says that a later run adds them.
-		var later := false
+		# Built without some optional files: done, and a line says that a later run adds them.
+		var later := ""
 		if st.id == "sim-scenery" and not running and name in ["done", "up_to_date"]:
-			later = IafSetup.sim_heights_missing(assets)
-		r.why.visible = later or (name in ["skipped", "failed"] and not running)
-		r.retry.visible = not later
+			later = IafSetup.sim_scenery_missing(assets)
+		r.why.visible = later != "" or (name in ["skipped", "failed"] and not running)
+		r.retry.visible = later == ""
 		r.report.visible = name == "failed"
 		var detail: String = st.get("detail", "")
 		r.reason.text = failure(detail) if name == "failed" else reason(detail)
-		if later:
-			r.reason.text = s("why_heights")
+		if later != "":
+			r.reason.text = s("why_" + later)
 		# iaf-setup's own wording is English: left to right; ours follows the page.
 		var raw: bool = r.reason.text == detail
 		r.reason.text_direction = Control.TEXT_DIRECTION_LTR if raw else Control.TEXT_DIRECTION_INHERITED
@@ -741,8 +741,6 @@ func reason(detail: String) -> String:
 		return s("why_gdal")
 	if "cannot be reached (offline?)" in detail:
 		return s("why_offline")
-	if detail.begins_with("built, incomplete: "):
-		return s("why_incomplete") % detail.get_slice(" ", 2).to_int()
 	return detail
 
 

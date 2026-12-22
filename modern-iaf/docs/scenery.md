@@ -24,10 +24,12 @@ canopy heights. No new source: their credits are in [docs/credits.md](../../docs
 The download cache is shared with the original game: `assets/source/scenery/` and `assets/source/roads/`. The step
 downloads only what the cache lacks, and only the tiles whose box meets the theatre: of the Microsoft quadkey files
 and the ETH tiles, those in or around the theatre (76 of 165 Microsoft files and 6 of 10 ETH tiles; Cyprus and the
-Nile delta lie outside it). A file that fails to download is logged and left out (its area has no buildings or trees);
-only the Israel and Palestine extract and the Survey layer's own files (`SCENERY`) are required, without its building
-heights: while a GHS-BUILT-H tile is missing, its buildings take a height by their area, and every later setup run asks
-for the tile again.
+Nile delta lie outside it). Only the Israel and Palestine extract and the Survey layer's own files (`SCENERY`, without
+its building heights) are required. The optional files download four at a time, those near the bases first and there the
+largest first, for 15 minutes at most (`OPTIONAL_WAIT`); then the step builds with what it has and is done. A file that
+is not there is logged: its area has no buildings, trees or roads from it, and without a GHS-BUILT-H tile the buildings
+take a height by their area. The `manifest.json` lists it (`missing`), and every later setup run asks for it again,
+goes on from the part on disk, and builds the scenery anew.
 
 ## 2. The frame
 

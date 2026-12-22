@@ -16,6 +16,11 @@ func run() -> void:
 	check(assets != "", "IAF_ASSETS_DIR is set (a scratch folder)")
 	if assets == "":
 		return
+	# The test removes built data and downloads: never in a folder that holds any.
+	var bare := DirAccess.get_files_at(assets).is_empty() and DirAccess.get_directories_at(assets).is_empty()
+	check(bare, "IAF_ASSETS_DIR is an empty folder")
+	if not bare:
+		return
 	change_scene_to_file("res://menu/startup.tscn")
 	await frames(5)
 	var w: Control = current_scene

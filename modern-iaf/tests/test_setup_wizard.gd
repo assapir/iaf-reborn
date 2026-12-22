@@ -29,6 +29,11 @@ func run() -> void:
 	check(assets != "", "IAF_ASSETS_DIR is set (a scratch folder)")
 	if assets == "":
 		return
+	# The test removes built data and downloads: never in a folder that holds any.
+	var bare := DirAccess.get_files_at(assets).is_empty() and DirAccess.get_directories_at(assets).is_empty()
+	check(bare, "IAF_ASSETS_DIR is an empty folder")
+	if not bare:
+		return
 	# Done's menu tick writes here, never into the player's menu.
 	OS.set_environment("IAF_LAUNCHER_ROOT", assets.path_join("xdg"))
 	# A fresh choice: nothing left out (an earlier run's choice file goes).
@@ -191,15 +196,11 @@ func run() -> void:
 	)
 	check(sc.retry.pressed.is_connected(w.start_install), "Retry runs setup again, with no redo of its own")
 	check(not w.rows["sim-db"].why.visible, "an up-to-date step shows no reason")
-	var part := "built, incomplete: 3 sources missing (a, b, c); Retry fetches them"
-	check(w.reason(part) == w.s("why_incomplete") % 3, "an incomplete scenery: its reason in the page's language")
 	check("1 skipped" in w.install_note.text and w.next_button.text == "Next", "the note counts the skipped step")
 	# A scenery built without its building heights: done, one line in the page's language, nothing to press.
 	var made: String = w.assets.path_join("converted/terrain/israel/scenery")
 	DirAccess.make_dir_recursive_absolute(made)
-	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string(
-		'{"heights_missing": ["GHS_x.zip"]}'
-	)
+	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string('{"missing": ["GHS_x.zip"]}')
 	for lang in ["he", "en"]:
 		w.set_language(lang)
 		sc = w.rows["sim-scenery"]
@@ -214,7 +215,12 @@ func run() -> void:
 			),
 			"no building heights yet: done, and the row says so (%s)" % lang
 		)
-	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string('{"heights_missing": []}')
+	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string(
+		'{"missing": ["GHS_x.zip", "ms-Syria-1.csv.gz"]}'
+	)
+	w._fill_rows([{"id": "sim-scenery", "title": "", "state": "done", "detail": ""}])
+	check(sc.why.visible and sc.reason.text == w.s("why_areas"), "more than heights missing: the areas' line")
+	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string('{"missing": []}')
 	w._fill_rows([{"id": "sim-scenery", "title": "", "state": "done", "detail": ""}])
 	check(not sc.why.visible, "the heights there: no line")
 	DirAccess.remove_absolute(made.path_join("manifest.json"))
