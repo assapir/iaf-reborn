@@ -533,6 +533,12 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
   static assets[^wsa] at `t.moderniaf.fly/dashboard`, behind Cloudflare Access as above.
 - **Its data.** It reads aggregated JSON from the Worker's own API route, `/api/summary` (days, channels, build, OS). It never
   reads raw events; the SQL stays in the Worker.
+- **Open issues and pull requests.** The user, 22 December 2026: "make the t.moderniaf.fly/dashboard show open
+  issues/PR also on top of everything". The first section lists what is open in the public repository: the title with a
+  link, issue or pull request, the author, the age, the comments, and whether the project has replied. A person's item
+  without a reply is highlighted and comes first. The filters do not change it. The Worker's `/api/github` reads
+  GitHub's public API about once in 5 minutes in each Cloudflare data centre. When GitHub does not answer, the section says so and shows the last
+  good list with its age. Issue authors are never joined with installs.
 - **Charts.** Recharts[^recharts]: a maintained React chart library with the bar, line and area charts the fixed
   charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.
 - **Types.** The API's types come from the schema of §5.8 where they overlap, and from a small shared TypeScript file

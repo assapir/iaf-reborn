@@ -1,5 +1,5 @@
 // Modern IAF telemetry Worker (modern-iaf/docs/telemetry-plan.md §5): POST /v1/batch, POST /v1/delete, the daily
-// fold, and the dashboard's API (/api/summary). The dashboard's files (/dashboard/) come through its Access check.
+// fold, and the dashboard's API (/api/summary, /api/github). The dashboard's files (/dashboard/) come through its Access check.
 import { Validator } from "@cfworker/json-schema";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import batchSchema from "../schema/events.schema.json";
@@ -8,6 +8,7 @@ import type { Batch } from "./events";
 import type { DeleteRequest } from "./delete";
 import { LIMITS } from "./config";
 import { summary } from "./api";
+import { github } from "./github";
 
 export interface Env {
   DB: D1Database;
@@ -16,6 +17,8 @@ export interface Env {
   ACCESS_TEAM: string;
   ACCESS_AUD: string;
   DEV?: string; // "1" under `wrangler dev` (npm run dev, the tests): /api and /dashboard open without Access
+  GITHUB_TOKEN?: string; // optional Worker secret: a higher request limit at GitHub
+  GITHUB_API?: string; // the tests' stand-in for api.github.com, read under DEV only
 }
 
 const batchValidator = new Validator(batchSchema as object, "2020-12", false);
@@ -60,6 +63,13 @@ export default {
       if (req.method !== "GET") return answer(405, "GET only");
       if (!(await accessOk(req, env))) return answer(403, "forbidden");
       if (url.pathname === "/api/summary") return answer(200, await summary(env.DB, url.searchParams, new Date()));
+      if (url.pathname === "/api/github") {
+        const dev = env.DEV === "1";
+        const later = dev ? Number(req.headers.get("x-dev-later-min") ?? 0) * 60_000 : 0; // the tests' clock
+        const api = (dev && env.GITHUB_API) || "https://api.github.com";
+        const g = await github({ api, token: env.GITHUB_TOKEN }, Date.now() + later);
+        return answer(g.items ? 200 : 502, g);
+      }
     }
     return answer(404, "not found");
   },

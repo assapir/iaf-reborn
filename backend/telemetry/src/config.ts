@@ -8,6 +8,15 @@ export const LIMITS = {
   maxRangeDays: 90, // the dashboard's widest range
 };
 
+// The open issues and pull requests (/api/github). GitHub allows 60 requests an hour per IP without a token.
+export const GITHUB = {
+  repo: "assapir/iaf-reborn",
+  freshMinutes: 5, // between two tries, a failed one included
+  keepDays: 30, // the last good copy, for when GitHub does not answer
+  timeoutMs: 8000,
+  lookups: 15, // items whose replies are read in one try (two requests each at most; a Worker may make 50)
+};
+
 export const DASHBOARD = {
   spotlightGpu: "Iris(R) Xe", // the weak-GPU target the spotlight card follows (a substring of the model name)
   minFlightsPerCard: 3, // a card / preset pair needs this many flights to be drawn

@@ -7,6 +7,7 @@ The Cloudflare Worker behind `t.moderniaf.fly` ([the plan](../../modern-iaf/docs
 | `POST /v1/batch` | a batch of events, checked against `schema/events.schema.json`; 204 stored, 400 refused whole, 413 over 16 KB, 429 over the rate limit |
 | `POST /v1/delete` | `{"v":1,"id":"<install id>"}` (`schema/delete.schema.json`): deletes every stored event of that id; 204 |
 | `GET /api/summary` | the dashboard's aggregates (`src/aggregates.ts`); only through Cloudflare Access |
+| `GET /api/github` | the repository's open issues and pull requests (`src/github.ts`), from GitHub's public API; only through Cloudflare Access |
 | `/dashboard/` | the React dashboard (`dashboard/`), static files |
 
 A daily cron (03:17 UTC) folds raw events past 90 days (crashes past 180) into the `daily` table, which holds no
@@ -24,6 +25,9 @@ npm run dev                     # http://127.0.0.1:8787/dashboard/, local D1, /a
 npm run seed                    # in a second shell: the A175 mock's sample installs, sent as real batches
 npm run types                   # after a schema change: regenerates src/events.d.ts and src/delete.d.ts
 ```
+
+The open issues at the top of the local dashboard are the real ones, read from GitHub without a login. The tests use a
+stand-in for GitHub (`GITHUB_API`, read under `DEV=1` only).
 
 A change to `schema/` is a change to the game's side too: the game's Rust types and its test read the same files.
 
@@ -72,3 +76,17 @@ deploy`), so the logged-in account is used.
    Email Routing forwards `privacy@moderniaf.fly` to the maintainer (a rule on the zone, its address verified).
 
 Workers Logs stay off (`[observability]` in `wrangler.toml`), and there is no `workers.dev` or preview URL.
+
+## The open issues
+
+The Worker asks GitHub about once in 5 minutes (`GITHUB` in `src/config.ts`) and keeps the last good list for up to 30
+days, in the cache of the Cloudflare data centre that serves the page. When GitHub does not answer, the dashboard shows that list with its age, or an
+error when there is no list. Nothing here is stored in D1 or joined with the telemetry.
+
+GitHub allows 60 requests an hour for each IP address without a token, and Workers share their addresses with other
+Cloudflare customers. A token raises the limit. It is optional: without one, or with an expired one, the Worker asks
+without a login.
+
+1. On GitHub: Settings, Developer settings, Fine-grained tokens, Generate new token. Repository access: Public
+   repositories. Add no permissions.
+2. `env -u CLOUDFLARE_API_TOKEN npx wrangler secret put GITHUB_TOKEN`, and paste the token when it asks.

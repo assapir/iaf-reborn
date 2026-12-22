@@ -89,3 +89,7 @@ summary{cursor:pointer;color:var(--ink)}
 @media(max-width:600px){.sample{margin-left:0;width:100%}.spot{grid-template-columns:1fr}.range{grid-template-columns:minmax(90px,max-content) minmax(0,1fr) max-content}h2{font-size:24px}}
 .insights{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
 .insights a{color:var(--mute);text-decoration:none;font-size:14px}.insights a:hover{color:var(--ink)}
+.open{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.open li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:baseline;overflow-wrap:anywhere}
+.open .tag{white-space:normal;text-align:center}.open .sub{margin:0}
+#open a{color:var(--ink)}#open a:hover{color:var(--blue)}#open .card p{margin:0}#open .card p+ul{margin-top:12px}

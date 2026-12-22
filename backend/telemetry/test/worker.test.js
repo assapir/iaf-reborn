@@ -1,9 +1,10 @@
 // The Worker end to end under `wrangler dev` (local D1, nothing leaves the machine): the checks, the stamps, a
-// resent batch, the delete path, the daily fold, the API, Access and the rate limit. Two instances: one with DEV=1
+// resent batch, the delete path, the daily fold, the API, the open issues (a stand-in for GitHub), Access and the rate limit. Two instances: one with DEV=1
 // (/api open, the rate limit keyed per test by x-dev-key), one as deployed (no DEV).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
+import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,8 +18,8 @@ const dir = mkdtempSync(join(process.env.TMPDIR || tmpdir(), "telemetry-test-"))
 const procs = [];
 let n = 0;
 
-async function start(port, dev, persist) {
-  const args = ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", persist, "--test-scheduled", "--show-interactive-dev-session=false"];
+async function start(port, dev, persist, ...more) {
+  const args = ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", String(port + 1000), "--persist-to", persist, "--test-scheduled", "--show-interactive-dev-session=false", "--var", `GITHUB_API:http://127.0.0.1:${gh.address().port}`, ...more];
   if (dev) args.push("--var", "DEV:1");
   const p = spawn(wrangler, args, { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -41,14 +42,30 @@ async function start(port, dev, persist) {
 // SQL on the DEV instance's D1, through the Worker (a second process on the SQLite file would race workerd).
 const sql = async (command) => (await fetch(`${A}/__dev/sql`, { method: "POST", body: command })).json();
 
-let A, B;
+// The stand-in for api.github.com: answers `routes` by path, or `down` for everything, and keeps what it was asked.
+let routes = {}, down = 0, asked = [];
+const gh = createServer((req, res) => {
+  asked.push(req);
+  if (req.headers.authorization) return res.writeHead(401).end("{}"); // an expired token
+  const body = routes[req.url.replace("/repos/assapir/iaf-reborn/", "").split("?")[0]];
+  res.writeHead(down || (body ? 200 : 404), { "content-type": "application/json" }).end(JSON.stringify(down ? { message: "secret upstream text" } : body));
+});
+
+let A, B, C;
 before(async () => {
+  await new Promise((r) => gh.listen(0, "127.0.0.1", r));
   execFileSync(wrangler, ["d1", "migrations", "apply", "DB", "--local", "--persist-to", dir], { cwd: root, env, stdio: "ignore" });
   // B (as deployed) never reaches D1; its own folder keeps the two workerd processes off one SQLite file.
-  [A, B] = await Promise.all([start(8811, true, dir), start(8812, false, join(dir, "b"))]);
+  // C has a GitHub token, which the stand-in refuses.
+  [A, B, C] = await Promise.all([
+    start(8811, true, dir),
+    start(8812, false, join(dir, "b")),
+    start(8813, true, join(dir, "c"), "--var", "GITHUB_TOKEN:expired"),
+  ]);
 });
 after(() => {
   for (const p of procs) p.kill("SIGTERM");
+  gh.close();
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -184,8 +201,86 @@ test("the summary API", async () => {
   assert.equal((await fetch(`${A}/api/summary`, { method: "POST" })).status, 405);
 });
 
+const open = async (laterMin) => {
+  asked = [];
+  const r = await fetch(`${A}/api/github`, { headers: { "x-dev-later-min": String(laterMin) } });
+  return { status: r.status, ...(await r.json()), asked: asked.map((q) => q.url.split("?")[0].split("iaf-reborn/")[1]) };
+};
+const issue = (number, x = {}) => ({
+  number, title: `t${number}`, user: { login: "player", type: "User" }, created_at: "2026-12-16T02:18:42Z", updated_at: "2026-12-16T02:18:42Z",
+  comments: 0, author_association: "NONE", html_url: "javascript:alert(1)", body: "long", ...x,
+});
+
+test("open issues: failure, list, cache, last good copy", async () => {
+  down = 403;
+  let r = await open(0);
+  assert.deepEqual([r.status, r.items, r.at, r.error], [502, null, null, "GitHub answered 403"]);
+  // A failed try also waits its five minutes.
+  down = 0;
+  r = await open(4);
+  assert.deepEqual([r.status, r.items, r.asked], [502, null, []]);
+
+  const pr = { pull_request: {} };
+  routes = {
+    issues: [
+      issue(9, { title: "<img src=x onerror=alert(1)>" }), issue(8, { comments: 2 }), issue(7, { comments: 1 }), issue(6, { ...pr, user: { login: "dependabot[bot]", type: "Bot" } }),
+      issue(5, pr), issue(4, { author_association: "OWNER" }), issue(3, { comments: 1, user: null }),
+    ],
+    "issues/8/comments": [{ author_association: "NONE" }, { author_association: "OWNER" }],
+    "issues/7/comments": [{ author_association: "NONE" }],
+    "pulls/6/reviews": [],
+    "pulls/5/reviews": [{ author_association: "COLLABORATOR" }],
+  }; // no route for issue 3's comments: 404
+  r = await open(6);
+  assert.deepEqual([r.status, r.error, r.more], [200, null, false]);
+  assert.deepEqual(r.items.map((i) => [i.number, i.pr, i.bot, i.reply]), [
+    [9, false, false, "no"], [8, false, false, "yes"], [7, false, false, "no"], [6, true, true, "no"], [5, true, false, "yes"], [4, false, false, "own"], [3, false, false, "unknown"],
+  ]);
+  assert.equal(r.items[0].title, "<img src=x onerror=alert(1)>");
+  assert.equal(r.items[6].author, "ghost");
+  assert.ok(!JSON.stringify(r.items).includes("javascript:"));
+  assert.equal(asked[0].headers["user-agent"], "issue-list");
+  assert.equal(asked[0].headers.authorization, undefined);
+  const at = r.at;
+
+  r = await open(10);
+  assert.deepEqual([r.items.length, r.at, r.asked], [7, at, []]);
+  // Past five minutes: the list again, and replies only for what changed or is not known yet.
+  routes.issues[2] = issue(7, { comments: 2, updated_at: "2026-12-17T00:00:00Z" });
+  routes["issues/7/comments"].push({ author_association: "MEMBER" });
+  r = await open(12);
+  assert.deepEqual(r.asked.sort(), ["issues", "issues/3/comments", "issues/7/comments"]);
+  assert.deepEqual([r.items[1].reply, r.items[2].reply], ["yes", "yes"]);
+
+  const good = r.at;
+  down = 500;
+  r = await open(180);
+  assert.deepEqual([r.status, r.items.length, r.at, r.error], [200, 7, good, "GitHub answered 500"]);
+  assert.ok(!JSON.stringify(r).includes("secret"));
+
+  down = 0;
+  routes = { issues: [] };
+  r = await open(200);
+  assert.deepEqual([r.status, r.items, r.error], [200, [], null]);
+  routes = { issues: { message: "not a list" } };
+  r = await open(210);
+  assert.deepEqual([r.items, r.error], [[], "GitHub did not answer"]);
+});
+
+test("open issues: a refused token falls back to a request without one", async () => {
+  routes = { issues: [issue(2, { comments: 1 })], "issues/2/comments": [{ author_association: "OWNER" }] };
+  asked = [];
+  const r = await (await fetch(`${C}/api/github`)).json();
+  assert.deepEqual([r.items[0].reply, r.error], ["yes", null]);
+  assert.deepEqual(asked.map((q) => q.headers.authorization), ["Bearer expired", undefined, undefined]);
+});
+
 test("as deployed: /api and /dashboard need Access, the rate limit holds", async () => {
   assert.equal((await fetch(`${B}/api/summary`)).status, 403);
+  asked = [];
+  assert.equal((await fetch(`${B}/api/github`)).status, 403);
+  assert.equal((await fetch(`${B}/api/github`, { headers: { "cf-access-jwt-assertion": "x.y.z" } })).status, 403);
+  assert.equal(asked.length, 0);
   const files = readdirSync(join(root, "dashboard/dist/dashboard/assets")).map((f) => `/dashboard/assets/${f}`);
   for (const p of ["/dashboard", "/dashboard/", "/dashboard/index.html", ...files]) {
     assert.equal((await fetch(B + p)).status, 403, p);
