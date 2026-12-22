@@ -1408,6 +1408,35 @@ impl IafFlight {
             d.set("engines", &engines);
             // Each engine's FTIT for the F-15I's voice warnings (OVERTEMP; `engines` is the needles' array above).
             d.set("ftit_c", &PackedFloat32Array::from(&temps[..]));
+            // The engine monitor display's readouts (iaf_avionics::emd), left then right: [[RPM, TEMP, FF, OIL] text,
+            // the nozzle 0-1 or -1 blank]; [] without its power (the ground power switch 1 bus, or the JFS generator
+            // during a start: TO p. 1-13 shows RPM and TEMP then; the JFS generator as their source is inferred); all of
+            // them with the main buses up (a generator or external power), else RPM and TEMP only.
+            let power = match self.aircraft.as_ref() {
+                Some(Fm::SixDof(f)) => Some(f.twin_sys.power),
+                _ => None,
+            };
+            let emd: VarArray = match power {
+                Some(p) if p.gps1 || p.jfs_gen => (0..2)
+                    .map(|e| {
+                        let v = &twin[e];
+                        let r = iaf_avionics::emd::readout(
+                            &iaf_avionics::emd::Engine {
+                                rpm: v.rpm as f32,
+                                ftit_c: temps[e],
+                                fuel_flow_pph: v.fuel_flow_pph as f32,
+                                nozzle_pct: noz[e],
+                                oil_psi: no[2 * e + 1],
+                            },
+                            p.main,
+                        );
+                        let text: PackedStringArray = r.text.iter().map(GString::from).collect();
+                        varray![&text, r.nozzle.unwrap_or(-1.0)].to_variant()
+                    })
+                    .collect(),
+                _ => VarArray::new(),
+            };
+            d.set("emd", &emd);
         }
         // The lesson's failures for the cockpit's lamps and lists (cockpit.gd `failure_flags`); none on the original.
         let failures = self.failures();

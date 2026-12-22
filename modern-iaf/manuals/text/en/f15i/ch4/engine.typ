@@ -43,7 +43,7 @@ The limits are the flight manual's#to[section V, "Systems limitations", figure 5
 - *External tanks.* Do not stop the external tanks' transfer while they hold fuel: the internal fuel keeps feeding the engines while the external fuel moves, and the centre of gravity can pass its limit. With the pitch #term("CAS") off, stop it only in an emergency#to[section V, "External fuel transfer", page 5-6].
 
 #in-sim[
-  - *The engines.* The two engines are modelled as one, with twice one engine's thrust and fuel flow: one throttle and one set of gauges' values drive both. The engine monitor display is lit and blank.
+  - *The engines.* The two engines are modelled as one, with twice one engine's thrust and fuel flow: one throttle and one set of gauges' values drive both. The engine monitor display shows each engine's RPM, temperature, fuel flow, nozzle position and oil pressure.
   - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-ground).
   - No temperature, RPM or oil-pressure limit has a consequence.
   - #term("Not modelled"): the JFS's time limits, the negative-g limit, the kinds of fuel, the nozzle.

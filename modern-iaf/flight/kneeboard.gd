@@ -576,6 +576,10 @@ func _marks() -> Array:
 	var dial := _dial(c3d, gauge, float(g.radius_m)) if gauge != null else {}
 	if g.has("pcd") and not c3d._pcd.is_empty():  # a readout on the panoramic display: its circle on the glass
 		out.append(_mark([[c3d._pcd[2], _pcd_dial(c3d, g)]], String(g.label[lang()]), c3d.camera))
+	elif g.has("emd") and not c3d._emd.is_empty():  # the F-15I's engine monitor: both engines' readouts on the glass
+		var at: Array = g.emd
+		var dials := at.map(func(xy): return [c3d._emd[0], _emd_ring(c3d, xy, float(g.radius))])
+		out.append(_mark(dials, String(g.label[lang()]), c3d.camera))
 	elif not dial.is_empty():
 		out.append(_mark([[gauge, dial]], String(g.label[lang()]), c3d.camera))
 	return out
@@ -632,11 +636,23 @@ static func _pcd_dial(c3d: Node, g: Dictionary) -> Dictionary:
 	var x: float = e[0].strip_x(float(g.pcd[0]))
 	var r: float = e[0].strip_x(float(g.pcd[0]) + float(g.radius_px)) - x  # narrowed with the strip's group
 	var at := Vector2(x / float(rect[2]), float(g.pcd[1]) / float(rect[3]))
-	var b := screen.global_transform.basis
+	return _glass_dial(screen, e.slice(3, 6), at, r / float(rect[2]))
+
+
+## A readout on the F-15I's engine monitor display for _mark: its centre `xy` and radius `r` as fractions of the
+## glass's width and height (f15_emd.gd's frame; cockpit3d.gd _emd).
+static func _emd_ring(c3d: Node, xy: Array, r: float) -> Dictionary:
+	return _glass_dial(c3d._emd[0], c3d._emd.slice(1, 4), Vector2(float(xy[0]), float(xy[1])), r)
+
+
+## A circle on a screen's glass for _mark, as a dial: at `at` (fractions of the glass's width and height) in its UV
+## frame `frame` ([origin, u, v], cockpit3d.gd _uv_frame), of radius `r` (a fraction of the glass's width).
+static func _glass_dial(screen: MeshInstance3D, frame: Array, at: Vector2, r: float) -> Dictionary:
+	var t := screen.global_transform
 	return {
-		"ring": r / float(rect[2]) * (b * e[4]).length(),
-		"centre": screen.global_transform * (e[3] + e[4] * at.x + e[5] * at.y),
-		"axis": (b * e[4].cross(e[5])).normalized(),
+		"ring": r * (t.basis * frame[1]).length(),
+		"centre": t * (frame[0] + frame[1] * at.x + frame[2] * at.y),
+		"axis": (t.basis * frame[1].cross(frame[2])).normalized(),
 	}
 
 

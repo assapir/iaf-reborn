@@ -97,6 +97,10 @@ func _every_step(tv: Node, kb: Node, jet: String) -> void:
 			if g.has("pcd"):
 				await _aim(tv, c3d._pcd[2])
 				rings += int(_ringed(kb, [[c3d._pcd[2], kb._pcd_dial(c3d, g)]], "%s %s PCD" % [jet, it.id]))
+			elif g.has("emd"):
+				await _aim(tv, c3d._emd[0])
+				var dials: Array = g.emd.map(func(xy): return [c3d._emd[0], kb._emd_ring(c3d, xy, float(g.radius))])
+				rings += int(_ringed(kb, dials, "%s %s EMD" % [jet, it.id]))
 			elif not g.is_empty():
 				var needle: Node3D = kb._gauge(c3d, String(g.prop))
 				check(needle != null, "%s %s: the gauge %s" % [jet, it.id, g.prop])

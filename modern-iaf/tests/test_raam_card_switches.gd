@@ -35,6 +35,15 @@ func run() -> void:
 				check(await _until(tv, func(): return tv.cockpit.power == 2, 120.0), "the generators on line")
 			await _do_item(tv, it, false)
 			jfs_heard = jfs_heard or tv.sounds._jfs != null
+			if it.id == "starter":  # the JFS turning: the engine monitor shows RPM and TEMP (TO p. 1-13)
+				var on_jfs := func() -> bool: return bool(tv.flight.twin_power().jfs_gen)
+				check(await _until(tv, on_jfs, 30.0), "the JFS generator runs")
+				var emd: Array = tv.flight.instruments([]).get("emd", [])
+				var main := bool(tv.flight.twin_power().main)
+				check(
+					emd.size() == 2 and emd.all(func(e): return e[0][0] != "" and (main or e[0][2] == "")),
+					"the engine monitor display on the JFS start: RPM shown, FF only with the main buses (%s)" % [emd]
+				)
 			for k in c.get("set", {}):
 				check(card.at(k, c.set[k]), "%s: %s at %s (%s)" % [it.id, k, c.set[k], card.record(k).get("prop")])
 			if it.id == "hud_on":  # no avionics master: the three rockers and the HUD's knob are the avionics step

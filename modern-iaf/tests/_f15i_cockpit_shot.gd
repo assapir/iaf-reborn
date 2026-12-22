@@ -7,6 +7,7 @@
 #     83.3° across 16:9 (53.1° high), 16.4° down, 2.0° left (docs/f15i.md §4.1);
 #   - "cold": the same, the jet cold (before the start: the displays dark);
 #   - "hsi": the right MPD close (the HSI in INST);
+#   - "emd": the engine monitor display close (docs/f15i.md §4.1);
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
@@ -42,6 +43,7 @@ const VIEWS := [
 	["displays", 0.0, -24.0, 42.0],
 	["ufc", 0.0, -4.0, 30.0],
 	["hsi", 17.6, -11.5, 30.0],
+	["emd", 16.5, -23.5, 20.0],
 	["intake_l", -100.0, -30.0, 0.0],
 	["wing_l", -142.0, -4.0, 60.0],
 	["wing_r", 142.0, -4.0, 60.0],

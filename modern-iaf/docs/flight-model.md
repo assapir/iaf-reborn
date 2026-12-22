@@ -1819,7 +1819,8 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
 - **The engine monitor's values.** IafFlight `instruments` "engines" gives per engine, left then right: RPM, FTIT,
   fuel flow, nozzle position and oil pressure, running, in SEC and the start's phase; `engines()` gives
   each engine's RPM, fuel flow, power, running, SEC and phase, `twin_power()` the buses, generators and cautions,
-  `hydraulics()` the pressures and the pump cautions.
+  `hydraulics()` the pressures and the pump cautions; `instruments` "emd" the engine monitor display's readouts from
+  them (`iaf_avionics::emd`, [../../docs/f15i.md](../../docs/f15i.md) §4.1).
 
 Open, with the reason:
 - VMAX: the -229 "does not respond to changes in the" VMAX switch (TO section I, "VMAX Switch -229 engines"): no
@@ -1829,7 +1830,6 @@ Open, with the reason:
 - The ATDP test (an MPD menu item). The caution legends (`SixDof::cautions15`) light MASTER CAUTION; the MPD caution
   page (TO figure 1-11) shows them (docs/f15i.md §4.2); the voice warnings speak with them (docs/f15i.md §6); their own lamps and the ENGINE /
   FLT CONTR / HYD lights are the F-15I's work item C8b.
-- The engine monitor display's drawing: the F-15I's EMD work item (C2), from `instruments` "engines".
 - The flight effects of the hydraulic damage (flag 18, PC1 empty): the F-15I's hydraulics work item (C6).
 
 [^to-f15e]: USAF, TO 1F-15E-1, *Flight Manual, USAF Series F-15E Aircraft*, 15 August 1990, change 2 (weights §I,

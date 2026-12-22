@@ -13,6 +13,7 @@ pub mod comms;
 pub mod datalink;
 pub mod delivery;
 pub mod ecm;
+pub mod emd;
 pub mod eo;
 pub mod ews;
 pub mod f15_formats;

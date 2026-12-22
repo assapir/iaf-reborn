@@ -324,6 +324,7 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 				_attach(mfd, screen, n)
 	_blank_screens(n)
 	_attach_ufc(n)
+	_attach_emd(n)
 	cockpit.hud_clip = PackedVector2Array()
 	cockpit.hud_on_glass = _glass != null
 	_sight_room.clear()
@@ -777,7 +778,7 @@ func _lighting() -> void:
 		_on_shown = Vector4(on, ded, dk, twd)
 		_power_shown = power
 		for m: StandardMaterial3D in _screen_mats:
-			if not _screens.any(func(e): return e[2].material_override == m):
+			if m != _emd_mat and not _screens.any(func(e): return e[2].material_override == m):  # EMD: its own
 				m.emission_energy_multiplier = (
 					ded if m == _ded_mat else (on * dk if m == _pfl_mat else (on * twd if m == _rwr_mat else on))
 				)
@@ -1127,6 +1128,41 @@ func _attach_ufc(model: Node3D) -> void:
 	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
 	mat.emission_texture = vp.get_texture()
 	_ufc = [u, vp, screen] + _uv_frame(screen) + [u.points(Mfd.SIZE)]
+
+
+## Ours, the F-15I's engine monitor display (docs/f15i.md §4.1): its readouts (f15_emd.gd) drawn over the EMD glass's
+## glow, which is on with the display's own power (f15_emd.gd), not the displays' system; null on every other jet.
+var _emd_mat: StandardMaterial3D
+## The EMD's glass and its UV frame ([screen] + _uv_frame), for the training's ring on a readout
+## (modern-iaf/flight/kneeboard.gd _emd_ring); [] on every other jet.
+var _emd := []
+
+
+func _attach_emd(model: Node3D) -> void:
+	_emd_mat = null
+	_emd = []
+	var screen := model.find_child("EMD", true, false) as MeshInstance3D
+	var mat := screen.material_override as StandardMaterial3D if screen != null else null
+	if mat == null or not meta.get("blank", {}).has("EMD"):
+		return
+	_fit_uvs(screen, model.get_child(0) as Node3D)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(SCREEN_PX, roundi(SCREEN_PX * 88.0 / 94.0))  # the glass's 94 x 88 (tools/f15i/cockpit3d.py)
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE  # again on each change of readouts (f15_emd.gd)
+	add_child(vp)
+	var e := preload("res://shared/cockpit/f15_emd.gd").new()
+	var glow: Array = meta.blank.EMD
+	e.glow = Color(glow[0], glow[1], glow[2])
+	e.cockpit = cockpit
+	e.mat = mat
+	e.size = Vector2(vp.size)
+	vp.add_child(e)
+	mat.emission = Color.WHITE
+	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
+	mat.emission_texture = vp.get_texture()
+	_emd_mat = mat
+	_emd = [screen] + _uv_frame(screen)
 
 
 ## A SubViewport of `px` drawn on `screen` (emissive, under the glass's sheen), a child of this node.

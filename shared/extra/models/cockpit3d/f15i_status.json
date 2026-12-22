@@ -344,8 +344,8 @@
 "note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "EMD": {
-"status": "none",
-"note": "Lit and blank: the engine monitor display's format is not drawn yet; the sim computes each engine's RPM, FTIT, fuel flow, nozzle and oil pressure for it (IafFlight.instruments \"engines\")."
+"status": "works",
+"note": "Each engine's RPM, TEMP, FF, nozzle and oil pressure as TO figure 1-3 lays them out (IafFlight.instruments \"emd\", f15_emd.gd); RPM and TEMP only without a main generator or external power."
 },
 "ASI": {
 "status": "works"

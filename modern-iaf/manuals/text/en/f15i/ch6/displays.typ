@@ -51,6 +51,6 @@ The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the w
   - VTRS picks up to two displays to record, numbered by priority, and OFF, STBY (recording from the weapon release), RUN (recording now) and AUTO (the HUD with the gun and a radar target within 10 nautical miles, or after an air-to-air missile launch). RCD beside a format's button records that display alone; the clock time beside the button shows it recording#to[section I, "Video tape recorder set (VTRS)", pages 1-132 to 1-136, figure 1-48].
   - DTM loads the flight's data (LOAD) and clears the central computer's buffer (CLR); the HUD format repeats the HUD's symbols.
   - WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon.
-  - The engine monitor display is lit and blank. #nig
+  - The engine monitor display shows each engine's #term("RPM"), temperature, fuel flow, nozzle position and oil pressure.
   - #term("Not modelled"): the rear cockpit's displays and its take command, the fallback when the central computer fails, the BIT balls, the displays' brightness and contrast rockers, and the VTRS control panel (its record switch stays at ENABLE).
 ]

@@ -27,8 +27,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   PC2 and the utility system on their engines' pumps, each gauge its own system. Keys: Ctrl + Shift + 1 / 2 a
   throttle alone OFF / IDLE, Ctrl + Alt + 3 / 4 a throttle held apart at mid-range or IDLE (the airstart), Ctrl + Alt
   + 1 / 2 an ENG MASTER (records 298–303, command 320). Each engine's RPM, FTIT,
-  fuel flow, nozzle and oil pressure are computed for the engine monitor display. Open: the engine monitor display's
-  drawing (C2) and the split throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
+  fuel flow, nozzle and oil pressure are computed and drawn on the engine monitor display. Open: the split
+  throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
   ATDP test; a lost hydraulic system's flight effects (C6). The caution legends (GEN, EMER BST ON, BST SYS MAL, ENG
   CONTR, OIL PRESS, ATDP, pumps, fuel, CAS, ratios, ANTI-SKID, HOOK, OXYGEN) are computed and light MASTER CAUTION;
   the MPD caution page (TO figure 1-11) shows them; the voice warnings speak with them
@@ -194,9 +194,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   F-16I draws its formats; measured with the Ra'am's displays blank).
   Every control moves; the start (generators, JFS), canopy, INS, the radar's, radar altimeter's and navigation pod's power, the displays' and HUD's power, gear, brake hold, flaps, master arm, jettison, extinguisher and its fire test (both engine fire lights, the voice warning), the ENG FIRE push lights (each cuts its engine's fuel), master caution (lit by the computed caution legends), lamp test, lights, ejection and the SLIPWAY switch (the refuelling door)
   work by click and key (`f15i_status.json`). The MPDs and MPCD draw the F-15E's formats and the UFC its
-  pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display is lit and blank. Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. The pilot's body sits in the front seat,
+  pages ([../../docs/f15i.md](../../docs/f15i.md) §4.2 to §4.6); the engine monitor display draws both engines' readouts (TO figure 1-3). Pictures by `modern-iaf/tests/_f15i_cockpit_shot.gd`. The pilot's body sits in the front seat,
   the man's or the woman's, the right glove on the centre stick and following it, the left over both throttles
-  ([cockpit.md](cockpit.md) §5.3); the control surfaces seen from the seat move with the jet's. Open: the engine monitor display's format, the rear seat.
+  ([cockpit.md](cockpit.md) §5.3); the control surfaces seen from the seat move with the jet's. Open: the rear seat.
   The user approved it on 19 December 2026 (Approvals A193).
 - **The F-15I Ra'am's flight model, phase 1 (2026-12-14; refit 2026-12-15, the user: "why not exactly as manual?";
   tables 2026-12-16; [flight-model.md](flight-model.md) §9.24, [research/f15i.md](research/f15i.md) §10):** the Ra'am

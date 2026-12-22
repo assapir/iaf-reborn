@@ -7,6 +7,7 @@
 #     ALT GEAR lowers it;
 #   - gen_main: MAIN GEN and ELEC SYS, the displays stay up; gen_both: MAIN GEN and STBY GEN, the EPU starts by itself
 #     and holds the displays; gen_epu: the EPU does not start until its switch goes to ON;
+#   - the F-15I's gen_both: the engine monitor display keeps RPM and TEMP only (every value before it);
 #   - standby_gains: STBY GAINS, the FLCS light, STBY GAIN on the fault list;
 #   - the F-35I: the fire on its ENG FIRE light and the ICAWS, its generator on the IPP, the gear fault (GEAR FAIL,
 #     the gear stays down), and the F-16-only failures
@@ -220,9 +221,23 @@ func adir(tv: Node) -> void:
 func raam(tv: Node) -> void:
 	var power := func() -> int: return int(tv.flight.state().get("power", 0))
 	await _air(tv)
+	var emd := func() -> Array: return tv.flight.instruments([]).get("emd", [])
+	var full: Array = emd.call()
+	check(
+		full.size() == 2 and full.all(func(e): return not "" in e[0] and float(e[1]) >= 0.0),
+		"F-15I: the engine monitor display shows every value with a generator on line (%s)" % [full]
+	)
 	await _fail(tv, "gen_both")
 	await fly(tv, 3.0)
 	var p: Dictionary = tv.flight.twin_power()
+	var part: Array = emd.call()
+	check(
+		(
+			part.size() == 2
+			and part.all(func(e): return e[0][0] != "" and e[0][1] != "" and e[0][2] == "" and float(e[1]) < 0.0)
+		),
+		"F-15I gen_both: the engine monitor display keeps RPM and TEMP only (TO p. 1-13) (%s)" % [part]
+	)
 	check(
 		bool(p.emer_gen) and not bool(p.main) and power.call() == 2,
 		"F-15I gen_both: the emergency generator holds the displays (%s, %d)" % [p, power.call()]

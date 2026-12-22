@@ -269,6 +269,9 @@
     "f35i": {
       "engine": {"pcd": [13.5, 7.5], "radius_px": 11.5, "label": {"en": "RPM · watch idle", "he": "סל\"ד · עד סרק"}},
       "selftest": {"pcd": [13.5, 7.5], "radius_px": 11.5, "label": {"en": "RPM · watch idle", "he": "סל\"ד · עד סרק"}}
+    },
+    "f15i": {
+      "engine": {"emd": [[0.29, 0.22], [0.71, 0.22]], "radius": 0.1, "label": {"en": "RPM · watch 18 %", "he": "סל\"ד · 18%"}}
     }
   },
   "sources": {
@@ -284,7 +287,7 @@
     "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15)",
     "pages.f35i": "inferred",
     "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13; the F-15I's at the same offset from its eye (shared/extra/models/cockpit3d/f15i.json) as the F-16's and the F-35I's",
-    "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
+    "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
     "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground and the ejection inferred"
