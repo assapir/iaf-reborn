@@ -772,7 +772,7 @@
           {"en": "Today we lose the engine on purpose, start it again in the air, and fly the flameout pattern.", "he": "היום נכבה את המנוע בכוונה, נתניע אותו מחדש באוויר, ונטוס הקפת מנוע כבוי."}
         ]},
         {"id": "intro_twin", "jets": ["f15i"], "when": ["start"], "lines": [
-          {"en": "Today we lose an engine on purpose, start it again in the air, and land on the other one.", "he": "היום נכבה מנוע בכוונה, נתניע אותו מחדש באוויר, וננחת על המנוע השני."}
+          {"en": "Today we lose an engine on purpose, start it again in the air, and land on the other one.", "he": "היום נכבה מנוע בכוונה, נתניע אותו מחדש באוויר, וננחת באמצעות המנוע השני."}
         ]},
         {"id": "start", "when": ["start"], "startup": true, "lines": [
           {"en": "Let's start up. We'll follow the checklist.", "he": "נתניע לפי הבד\"ח."}
