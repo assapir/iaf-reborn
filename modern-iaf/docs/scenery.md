@@ -25,7 +25,9 @@ The download cache is shared with the original game: `assets/source/scenery/` an
 downloads only what the cache lacks, and only the tiles whose box meets the theatre: of the Microsoft quadkey files
 and the ETH tiles, those in or around the theatre (76 of 165 Microsoft files and 6 of 10 ETH tiles; Cyprus and the
 Nile delta lie outside it). A file that fails to download is logged and left out (its area has no buildings or trees);
-only the Israel and Palestine extract and the Survey layer's own files (`SCENERY`) are required.
+only the Israel and Palestine extract and the Survey layer's own files (`SCENERY`) are required, without its building
+heights: while a GHS-BUILT-H tile is missing, its buildings take a height by their area, and every later setup run asks
+for the tile again.
 
 ## 2. The frame
 

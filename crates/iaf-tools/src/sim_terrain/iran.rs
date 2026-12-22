@@ -25,7 +25,7 @@ use image::RgbImage;
 use super::{
     Frame, HEIGHT_SCALE, Key, NODE_PIXELS, SEA_LEVEL_RAW, geo_bbox, par, parents, sentinel_unit, units, warp, written,
 };
-use crate::imagery_run::{BUCKET, dem_tile, edge_file, gdal, list_tiles, tile_url};
+use crate::imagery_run::{BUCKET, dem_tile, edge_file, gdal, list_tiles, resumable, tile_url};
 use crate::progress::{Progress, check, utf8};
 use crate::sim_bases::{utm36n, utm36n_geo};
 use crate::thirdparty::{self, Download};
@@ -260,14 +260,15 @@ fn no_key(code: &str, body: &Path) -> bool {
 fn fetch(url: &str, dest: &Path) -> Result<bool> {
     let part = dest.with_extension("part");
     // A part left by a cut download resumes; one holding anything but a TIFF's start (an error page) goes first.
-    let mut head = [0u8; 4];
-    let tiff = std::fs::File::open(&part).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok()
-        && (head == *b"II*\0" || head == *b"MM\0*");
-    if !tiff {
+    if !resumable(&part) {
         let _ = std::fs::remove_file(&part);
     }
     let (code, status) = curl_code(url, Some(&part))?;
     match code.as_str() {
+        "200" | "206" if status.success() && !resumable(&part) => {
+            let _ = std::fs::remove_file(&part);
+            bail!("{url}: download failed (the server is unavailable: it sent no map tile); run again later")
+        }
         "200" | "206" if status.success() => {
             std::fs::rename(&part, dest)?;
             Ok(true)

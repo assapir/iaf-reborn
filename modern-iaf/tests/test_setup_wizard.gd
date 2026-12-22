@@ -194,6 +194,31 @@ func run() -> void:
 	var part := "built, incomplete: 3 sources missing (a, b, c); Retry fetches them"
 	check(w.reason(part) == w.s("why_incomplete") % 3, "an incomplete scenery: its reason in the page's language")
 	check("1 skipped" in w.install_note.text and w.next_button.text == "Next", "the note counts the skipped step")
+	# A scenery built without its building heights: done, one line in the page's language, nothing to press.
+	var made: String = w.assets.path_join("converted/terrain/israel/scenery")
+	DirAccess.make_dir_recursive_absolute(made)
+	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string(
+		'{"heights_missing": ["GHS_x.zip"]}'
+	)
+	for lang in ["he", "en"]:
+		w.set_language(lang)
+		sc = w.rows["sim-scenery"]
+		w._fill_rows([{"id": "sim-scenery", "title": "", "state": "done", "detail": ""}])
+		check(
+			(
+				sc.why.visible
+				and sc.reason.text == w.s("why_heights")
+				and not sc.retry.visible
+				and not sc.report.visible
+				and sc.state.text == w.s("state_done")
+			),
+			"no building heights yet: done, and the row says so (%s)" % lang
+		)
+	FileAccess.open(made.path_join("manifest.json"), FileAccess.WRITE).store_string('{"heights_missing": []}')
+	w._fill_rows([{"id": "sim-scenery", "title": "", "state": "done", "detail": ""}])
+	check(not sc.why.visible, "the heights there: no line")
+	DirAccess.remove_absolute(made.path_join("manifest.json"))
+	DirAccess.remove_absolute(made)
 	# A failed step says what to do in the page's language, by the error's class; the tooltip keeps the error.
 	for c in [
 		["a.tif: download failed (the server sent nothing); run setup again later", "download"],

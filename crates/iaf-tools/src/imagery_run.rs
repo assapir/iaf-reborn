@@ -216,6 +216,10 @@ pub(crate) fn curl_to(
             bail!("{url}: {}; run again to resume it", crate::thirdparty::curl_error(s));
         }
     }
+    if crate::thirdparty::web_page(&part) {
+        let _ = std::fs::remove_file(&part);
+        bail!("{url}: {}; run again later", crate::thirdparty::UNAVAILABLE);
+    }
     let got = std::fs::metadata(&part)?.len();
     if bytes > 0 && got != bytes {
         let _ = std::fs::remove_file(&part);
@@ -486,6 +490,10 @@ pub fn fetch_dem(
                 "200" | "206" if !status.success() => {
                     bail!("{url}: {}; run again to resume it", crate::thirdparty::curl_error(status));
                 }
+                "200" | "206" if !resumable(&part) => {
+                    let _ = std::fs::remove_file(&part);
+                    bail!("{url}: download failed (the server is unavailable: it sent no map tile); run again later");
+                }
                 "200" | "206" => {
                     std::fs::rename(&part, &tif)?;
                     fetched += mb(&tif);
@@ -517,7 +525,7 @@ pub fn fetch_dem(
 }
 
 /// A DEM part a download can resume: it begins as a TIFF does (an error page written by an older run does not).
-fn resumable(part: &Path) -> bool {
+pub(crate) fn resumable(part: &Path) -> bool {
     let mut head = [0u8; 4];
     std::fs::File::open(part).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok()
         && (head == *b"II*\0" || head == *b"MM\0*")

@@ -272,6 +272,9 @@ pub(crate) struct Stamp {
     /// Its sources are not all on disk (a download begun and not finished): the stamp does not hold, so the step
     /// runs again and finishes them, though its text is unchanged.
     pub pending: bool,
+    /// Something optional is missing in its output (the scenery's building heights): the step runs at every run and
+    /// asks for it, though the stamp holds. The stamp stays meanwhile, so a run stopped there leaves it finished.
+    pub again: bool,
 }
 
 impl Stamp {
@@ -466,7 +469,7 @@ fn of_with(step: &Step, ctx: &Ctx, quick: bool) -> Result<Option<Stamp>> {
             };
         }
     }
-    Ok(Some(Stamp { path: stamp, text, output: out, view: None, pending: false }))
+    Ok(Some(Stamp { path: stamp, text, output: out, view: None, pending: false, again: false }))
 }
 
 /// Where Modern IAF's step `id` keeps its stamp.
@@ -508,7 +511,8 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
     });
     // A Sentinel-2 tile whose download stopped short (`sim_terrain::s2_pending`): the terrain runs until it is whole.
     let pending = step.id == "sim-terrain" && iaf_tools::sim_terrain::s2_pending(&ctx.terrain());
-    Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending }))
+    let again = step.id == "sim-scenery" && iaf_tools::sim_scenery::heights_missing(a);
+    Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending, again }))
 }
 
 /// Sim step `id`'s output (it must exist for the stamp to hold) and the authored inputs its stamp describes.

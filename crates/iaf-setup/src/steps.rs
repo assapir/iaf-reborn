@@ -399,7 +399,7 @@ const F15_PROBE: &str = "https://raw.githubusercontent.com/";
 pub(crate) const SCENERY_PROBE: &str = "https://download.geofabrik.de/";
 
 /// The scenery's sources the chosen kinds need (`list`, from iaf_tools::thirdparty::SCENERY) into `dir`: up to date
-/// when every file is there; skipped (Scenery then stays off in the game) when `probe` cannot be reached.
+/// when every file is there; done also without the building heights; skipped (Scenery then stays off in the game) when `probe` cannot be reached.
 fn scenery_fetch(
     list: &[thirdparty::Download],
     dir: &Path,
@@ -410,12 +410,22 @@ fn scenery_fetch(
     if list.iter().all(|d| thirdparty::file_done(dir, d)) {
         return Ok(Outcome::UpToDate);
     }
+    let (heights, rest): (Vec<_>, Vec<_>) = list.iter().copied().partition(|d| thirdparty::is_heights(d.file));
     if !reachable(probe) {
+        if rest.iter().all(|d| thirdparty::file_done(dir, d)) {
+            pr.log("offline: the building heights are added by a later setup run");
+            return Ok(Outcome::Done);
+        }
         return Ok(Outcome::Skipped(
             "the scenery's sources cannot be reached (offline?): Scenery stays off; run setup again online".into(),
         ));
     }
-    thirdparty::fetch_files(list, dir, pr, cancel)?;
+    thirdparty::fetch_files(&rest, dir, pr, cancel)?;
+    // The building heights are optional: a later run asks for them again, and the scenery is then made anew.
+    if let Err(e) = thirdparty::fetch_files(&heights, dir, pr, cancel) {
+        iaf_tools::progress::check(cancel)?;
+        pr.log(&format!("the building heights are added by a later setup run: {e:#}"));
+    }
     Ok(Outcome::Done)
 }
 
@@ -426,7 +436,10 @@ fn scenery(a: &Path, kinds: iaf_tools::scenery::Kinds, pr: &dyn Progress, cancel
     if !crate::tools().gdal {
         return Ok(Outcome::Skipped("GDAL is needed (gdalwarp, ogr2ogr)".into()));
     }
-    if !kinds.downloads().iter().all(|d| thirdparty::file_done(&a.join("source/scenery"), d)) {
+    let there = |d: &thirdparty::Download| {
+        thirdparty::is_heights(d.file) || thirdparty::file_done(&a.join("source/scenery"), d)
+    };
+    if !kinds.downloads().iter().all(there) {
         return Ok(Outcome::Skipped("the scenery's sources are not downloaded (step scenery-fetch)".into()));
     }
     // The road layer (docs/scenery.md §6) needs only the OpenStreetMap extract.
@@ -541,6 +554,28 @@ mod textures_tests {
         let r = scenery_fetch(list, &dir, "http://127.0.0.1:9/", &Quiet, &AtomicBool::new(false)).unwrap();
         assert!(matches!(r, Outcome::Skipped(ref w) if w.contains("offline")));
         assert!(!dir.exists(), "nothing written");
+        // The building heights' server down: the rest is there and the step is done; back again, they are fetched.
+        let web = dir.with_extension("web");
+        std::fs::create_dir_all(&web).unwrap();
+        let of = |file: &'static str, text: &str| {
+            std::fs::write(web.join(file), text).unwrap();
+            let sum = thirdparty::sha256_file(&web.join(file)).unwrap();
+            let url = format!("file://{}", web.join(file).display());
+            let (url, sha256) = (&*Box::leak(url.into_boxed_str()), &*Box::leak(sum.into_boxed_str()));
+            thirdparty::Download { file, url, sha256, bytes: text.len() as u64 }
+        };
+        let list = [of("a.osm.pbf", "roads"), of("GHS_x.zip", "heights")];
+        std::fs::write(web.join("GHS_x.zip"), "<html>closed</html>").unwrap();
+        let go = || scenery_fetch(&list, &dir, list[0].url, &Quiet, &AtomicBool::new(false)).unwrap();
+        assert!(matches!(go(), Outcome::Done));
+        assert!(thirdparty::file_done(&dir, &list[0]) && !dir.join("GHS_x.zip").exists());
+        let offline = scenery_fetch(&list, &dir, "http://127.0.0.1:9/", &Quiet, &AtomicBool::new(false)).unwrap();
+        assert!(matches!(offline, Outcome::Done), "offline with the heights alone missing");
+        std::fs::write(web.join("GHS_x.zip"), "heights").unwrap();
+        assert!(matches!(go(), Outcome::Done) && thirdparty::file_done(&dir, &list[1]));
+        assert!(matches!(go(), Outcome::UpToDate));
+        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&web).unwrap();
         let r = f15(&dir, "http://127.0.0.1:9/", &Quiet, &AtomicBool::new(false)).unwrap();
         assert!(matches!(r, Outcome::Skipped(ref w) if w.contains("F-15 stays Original")));
         assert!(!dir.exists(), "nothing written");

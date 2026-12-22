@@ -1378,6 +1378,13 @@ impl Kinds {
         SCENERY.iter().filter(|d| self.needs(d.file)).copied().collect()
     }
 
+    /// Those downloads in `dir`, or an error naming the first missing one; building heights not there are left out
+    /// (`thirdparty::is_heights`).
+    fn inputs(self, dir: &Path) -> Result<Vec<PathBuf>> {
+        let there = |d: &Download| !thirdparty::is_heights(d.file) || thirdparty::file_done(dir, d);
+        self.downloads().iter().filter(|d| there(d)).map(|d| input(dir, d)).collect()
+    }
+
     /// The downloads of `SCENERY_THEATRE` the kinds need (the rest of the theatre, `build_theatre`; each optional).
     pub fn theatre_downloads(self) -> Vec<Download> {
         SCENERY_THEATRE.iter().filter(|d| self.needs(d.file)).copied().collect()
@@ -1399,7 +1406,7 @@ pub fn fetch_theatre(assets: &Path, kinds: Kinds, pr: &dyn Progress, cancel: &At
             Ok(k) => n += k,
             Err(e) => {
                 check(cancel)?;
-                log!(pr, "scenery: {} not downloaded, its area has no buildings or trees: {e:#}", d.file);
+                log!(pr, "scenery: {} not downloaded, {}: {e:#}", d.file, thirdparty::without(d.file));
             }
         }
     }
@@ -1493,10 +1500,17 @@ pub fn release(kinds: Kinds) -> String {
 }
 
 /// What the cells are made from besides the release: the nodes, the converted missions and airbases, the area.
-fn made_from(r: &Run, keys: &[(u32, u32)]) -> String {
+/// `all`: as if every building height were there.
+fn made_from(r: &Run, keys: &[(u32, u32)], all: bool) -> String {
     let a = &r.assets;
     let mut h = Sha256::new();
     h.update(release(r.kinds).as_bytes());
+    // Building heights still missing: with them there the cells are made again.
+    let src = a.join("source/scenery");
+    let gone = |d: &&Download| !all && thirdparty::is_heights(d.file) && !thirdparty::file_done(&src, d);
+    for d in r.kinds.downloads().iter().filter(gone) {
+        h.update(format!("without {}\n", d.file).as_bytes());
+    }
     for k in keys {
         for l in ["mapi2015", "mapi2015_modern"] {
             let p = a.join(format!("converted/imagery/{l}/L1/c_{}_{}.jpg", k.0, k.1));
@@ -1610,15 +1624,16 @@ pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary>
     if keys.is_empty() {
         bail!("no node of the Survey 2 m layer within the given distance");
     }
-    let made = made_from(r, &keys);
+    let made = made_from(r, &keys, false);
     let manifest_p = out.join("manifest.json");
     if let Ok(m) = std::fs::read(&manifest_p).map(|b| serde_json::from_slice::<Value>(&b).unwrap_or(Value::Null))
-        && m["made_from"] == made.as_str()
+        // Made with every height is current also when their files are gone since.
+        && (m["made_from"] == made.as_str() || m["made_from"] == made_from(r, &keys, true).as_str())
     {
         return Ok(Summary { up_to_date: true, ..Summary::default() });
     }
     let kinds = r.kinds;
-    let files: Vec<PathBuf> = kinds.downloads().iter().map(|d| input(&src, d)).collect::<Result<_>>()?;
+    let files: Vec<PathBuf> = kinds.inputs(&src)?;
     std::fs::create_dir_all(&work)?;
     log!(pr, "scenery ({}): {} nodes of the Survey 2 m layer", kinds.name(), keys.len());
     let Sources { warp, nodes, node_geos, heights, chm } = sources(GAME, &keys, kinds, &files, &work, pr, cancel)?;
@@ -1851,8 +1866,9 @@ pub(crate) fn sources(
         g.nodes
     };
     pr.fraction(0.25);
-    let heights = if kinds.buildings {
-        let ghs: Vec<String> = pick("GHS_BUILT_H")
+    let ghs = pick("GHS_BUILT_H");
+    let heights = if kinds.buildings && !ghs.is_empty() {
+        let ghs: Vec<String> = ghs
             .iter()
             .map(|z| {
                 let name = z.file_name().unwrap_or_default().to_string_lossy().replace(".zip", ".tif");
@@ -1913,7 +1929,7 @@ pub fn build_lights(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<S
     }
     let kinds = Kinds { buildings: true, trees: false };
     let src = a.join("source/scenery");
-    let files: Vec<PathBuf> = kinds.downloads().iter().map(|d| input(&src, d)).collect::<Result<_>>()?;
+    let files: Vec<PathBuf> = kinds.inputs(&src)?;
     let work = a.join("converted/scenery/.work");
     std::fs::create_dir_all(&work)?;
     log!(pr, "city lights: {} nodes of the Survey 2 m layer", keys.len());
@@ -2019,7 +2035,7 @@ pub fn build_theatre(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<
         .or_else(|| made_of("manifest.json"))
         .context("the scenery is not made (iaf-scenery build)")?;
     let src = a.join("source/scenery");
-    let mut files: Vec<PathBuf> = r.kinds.downloads().iter().map(|d| input(&src, d)).collect::<Result<_>>()?;
+    let mut files: Vec<PathBuf> = r.kinds.inputs(&src)?;
     let extra: Vec<Download> =
         r.kinds.theatre_downloads().into_iter().filter(|d| thirdparty::file_done(&src, d)).collect();
     files.extend(extra.iter().map(|d| src.join(d.file)));
@@ -2413,6 +2429,32 @@ pub(crate) fn median_ring(img: &RgbImage, q: &[[f64; 2]], ring: f64) -> [u8; 3] 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The cells are made without the building heights that are not there, and anew once they are; any other source
+    /// missing is an error.
+    #[test]
+    fn inputs_without_the_heights() {
+        let a = std::env::temp_dir().join(format!("iaf-scenery-no-heights-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&a);
+        let src = a.join("source/scenery");
+        std::fs::create_dir_all(&src).unwrap();
+        // Files of the pinned sizes with their marks, holding nothing.
+        let keep = |d: &Download| {
+            std::fs::File::create(src.join(d.file)).unwrap().set_len(d.bytes).unwrap();
+            std::fs::write(src.join(format!("{}.ok", d.file)), format!("{}\n", d.sha256)).unwrap();
+        };
+        let r = Run { assets: a.clone(), near: None, kinds: Kinds::BOTH };
+        SCENERY.iter().filter(|d| !thirdparty::is_heights(d.file)).for_each(keep);
+        assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len() - 2);
+        let without = made_from(&r, &[], false);
+        SCENERY.iter().for_each(keep);
+        assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len());
+        assert_ne!(made_from(&r, &[], false), without);
+        assert_eq!(made_from(&r, &[], false), made_from(&r, &[], true));
+        std::fs::remove_file(src.join("eth-N30E033.tif")).unwrap();
+        assert!(Kinds::BOTH.inputs(&src).is_err());
+        std::fs::remove_dir_all(&a).unwrap();
+    }
 
     /// Microsoft's `.csv.gz` read in-process (no gzip program): the footprint inside the coverage, not the one
     /// outside; a file that is not gzip fails.

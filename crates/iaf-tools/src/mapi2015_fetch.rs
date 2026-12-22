@@ -215,10 +215,14 @@ fn with_token(run: &Run, sheets: &[Sheet], token: &str) -> Result<bool> {
             ));
             run.fraction();
         } else {
+            let page = crate::thirdparty::web_page(&part);
             let _ = std::fs::remove_file(&part);
             if ["202", "401", "403", "405", "429"].contains(&code.as_str()) {
                 pr.log(&format!("data.gov.il turned {f} away (HTTP {code}): the browser goes on"));
                 return Ok(false);
+            }
+            if whole && page {
+                bail!("{f}: {}; run setup again later", crate::thirdparty::UNAVAILABLE);
             }
             if whole {
                 bail!("{f} is not a whole ZIP: removed, run setup again to download it again");

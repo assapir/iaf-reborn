@@ -184,7 +184,8 @@ try a failed transfer (a stall, a reset connection) 5 more times (`CURL_PATIENCE
 next run resumes it; a server that cannot resume starts the file again. For every download but the
 Survey sheets, what an earlier run left mends itself on the next one: a whole `.part` is checked and kept; one that
 ends in other bytes, or a kept file whose size is not the pinned one, is downloaded again. An empty or short answer is
-a failed download ("the server sent nothing"), asked for twice more after 3 and 15 s; only a whole file with other
+a failed download ("the server sent nothing"), asked for twice more after 3 and 15 s; a web page in place of a file
+(a server's maintenance notice) is one at once ("the server is unavailable"), for every source of both games; only a whole file with other
 bytes is reported as changed. A file that fails does not stop the others
 downloading beside it: they finish, the failure is logged with the file's name, and the rest of the theatre's
 scenery then tries only the failed files once more.

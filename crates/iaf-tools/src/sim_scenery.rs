@@ -27,7 +27,7 @@ use sha2::{Digest, Sha256};
 use crate::progress::{Progress, check};
 use crate::scenery::{self, Env, Kinds, NodeIn, Sources};
 use crate::sim_terrain::Meta;
-use crate::thirdparty::{self, Download};
+use crate::thirdparty::{self, Download, is_heights};
 use crate::{log, roads, sim_bases, sim_coast};
 
 /// The version of these rules: part of `made_from`.
@@ -240,6 +240,60 @@ pub fn current(data: &Path, assets: &Path) -> bool {
     check().unwrap_or(false)
 }
 
+/// Downloads what the shared cache lacks of `files` (each with its folder); the files still missing then. The Israel
+/// and Palestine extract and the Survey layer's files are required; the rest is optional: a file that fails leaves
+/// its area without buildings, trees or roads, and one of the building heights its buildings with
+/// `scenery::default_height`.
+fn fetch(files: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool) -> Result<Vec<&'static str>> {
+    let missing = || files.iter().filter(|(d, dir)| !thirdparty::file_done(dir, d));
+    let required = |d: &Download| !is_heights(d.file) && thirdparty::SCENERY.iter().any(|s| s.file == d.file);
+    if let Some((_, dir)) = missing().find(|(d, _)| required(d)) {
+        // All of them in the scenery's folder.
+        let list: Vec<Download> = files.iter().map(|f| f.0).filter(required).collect();
+        thirdparty::fetch_files(&list, dir, pr, cancel)?;
+    }
+    for (d, dir) in missing() {
+        if let Err(e) = thirdparty::fetch_files(std::slice::from_ref(d), dir, pr, cancel) {
+            check(cancel)?;
+            log!(pr, "scenery: {} not downloaded, {}: {e:#}", d.file, thirdparty::without(d.file));
+        }
+    }
+    Ok(missing().map(|(d, _)| d.file).collect())
+}
+
+/// The building heights among `missing`.
+fn heights_of(missing: &[&str]) -> serde_json::Value {
+    json!(missing.iter().filter(|f| is_heights(f)).collect::<Vec<_>>())
+}
+
+/// Written whole or not at all: its being there says that the scenery is finished.
+fn write_manifest(p: &Path, m: &serde_json::Value) -> Result<()> {
+    let tmp = p.with_extension("tmp");
+    std::fs::write(&tmp, serde_json::to_string(m)? + "\n")?;
+    Ok(std::fs::rename(&tmp, p)?)
+}
+
+/// Writes the building heights among `missing` into the scenery's manifest (`heights_missing`).
+fn note_heights(manifest: &Path, missing: &[&str]) -> Result<()> {
+    let mut m: serde_json::Value = serde_json::from_slice(&std::fs::read(manifest)?)?;
+    let heights = heights_of(missing);
+    if m["heights_missing"] != heights {
+        m["heights_missing"] = heights;
+        write_manifest(manifest, &m)?;
+    }
+    Ok(())
+}
+
+/// Whether the scenery in `assets` was built without some of the building heights: every setup run then asks for
+/// them again (`iaf_setup::sim_run`) and builds the scenery anew once they came.
+pub fn heights_missing(assets: &Path) -> bool {
+    let m: serde_json::Value = std::fs::read(assets.join(SCENERY_DIR).join("manifest.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    m["heights_missing"].as_array().is_some_and(|a| !a.is_empty())
+}
+
 /// `iaf-sim scenery`: downloads what the shared cache lacks, then the road layer and the cells (module doc). Up to
 /// date when the manifests say they were made from the same inputs. Needs the theatre (`iaf-sim terrain`), its
 /// `terraintype.dat` (`iaf-sim airbases`) and GDAL.
@@ -290,20 +344,7 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         return Ok(s);
     }
 
-    // What the shared cache lacks: the Israel and Palestine extract and the Survey layer's files are required, the
-    // rest optional (a file that fails leaves its area without buildings, trees or roads).
-    let required: Vec<Download> =
-        list.iter().filter(|d| thirdparty::SCENERY.iter().any(|s| s.file == d.file)).copied().collect();
-    if required.iter().any(|d| !thirdparty::file_done(&src, d)) {
-        thirdparty::fetch_files(&required, &src, pr, cancel)?;
-    }
-    for (d, dir) in scenery_files.iter().filter(|(d, dir)| !thirdparty::file_done(dir, d)) {
-        if let Err(e) = thirdparty::fetch_files(std::slice::from_ref(d), dir, pr, cancel) {
-            check(cancel)?;
-            log!(pr, "scenery: {} not downloaded, its area is left out: {e:#}", d.file);
-        }
-    }
-    s.missing = scenery_files.iter().filter(|(d, dir)| !thirdparty::file_done(dir, d)).map(|(d, _)| d.file).collect();
+    s.missing = fetch(&scenery_files, pr, cancel)?;
     let files: Vec<PathBuf> =
         list.iter().filter(|d| thirdparty::file_done(&src, d)).map(|d| src.join(d.file)).collect();
     let pbfs: Vec<(&Download, PathBuf)> = road_files
@@ -328,9 +369,16 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     }
     let made = stamp("scenery", &scenery_files, false);
     if roads::up_to_date(&out, &made) {
+        note_heights(&out.join("manifest.json"), &s.missing)?;
         return Ok(s);
     }
-    let _ = std::fs::remove_file(out.join("manifest.json"));
+    // First, and only with it gone the cells: what is left half way is never taken for a finished scenery.
+    match std::fs::remove_file(out.join("manifest.json")) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            return Err(e).with_context(|| format!("{}", out.join("manifest.json").display()));
+        }
+        _ => {}
+    }
     for d in ["L1", "lights/L1"] {
         if out.join(d).is_dir() {
             std::fs::remove_dir_all(out.join(d))?;
@@ -443,7 +491,7 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     ]);
     // The game lists the cells by theatre.json's "israel" (drawn whatever the imagery, shared/terrain/scenery.gd).
     std::fs::write(out.join("theatre.json"), serde_json::to_string(&json!({ "israel": cells }))? + "\n")?;
-    let manifest = json!({
+    let mut manifest = json!({
         "name": "scenery",
         "release": scenery::release(Kinds::BOTH),
         "generator": scenery::GENERATOR,
@@ -458,7 +506,8 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         "light_cells": s.light_cells,
         "light_buildings": s.lights,
     });
-    std::fs::write(out.join("manifest.json"), serde_json::to_string(&manifest)? + "\n")?;
+    manifest["heights_missing"] = heights_of(&s.missing);
+    write_manifest(&out.join("manifest.json"), &manifest)?;
     // The countries' cut extracts are not kept (as the original's rest of the theatre, docs/scenery.md §1.7).
     let _ = std::fs::remove_dir_all(&work);
     log!(
@@ -567,6 +616,77 @@ mod tests {
         assert!(!open_at(&tt, &water, &outlines, [605_000.0, 3_400_000.0]), "the sea");
         assert!(!open_at(&tt, &water, &outlines, [654_000.0, 3_434_000.0]), "the lake");
         assert!(open_at(&tt, &water, &outlines, [640_000.0, 3_400_000.0]), "the desert west of the base");
+    }
+
+    /// The server of the building heights down (it sends a web page): the scenery goes on without them, all or some;
+    /// back again, only they are fetched and only the scenery's stamp changes. Any other of the Survey layer's
+    /// sources still stops it.
+    #[test]
+    fn the_heights_are_optional() {
+        let d = std::env::temp_dir().join(format!("iaf-sim-heights-fetch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (web, src) = (d.join("web"), d.join("src"));
+        std::fs::create_dir_all(&web).unwrap();
+        let url = |f: &str| -> &'static str { Box::leak(format!("file://{}", web.join(f).display()).into_boxed_str()) };
+        // The real names, small files.
+        let names: Vec<&'static str> = thirdparty::SCENERY
+            .iter()
+            .chain(thirdparty::SCENERY_THEATRE)
+            .map(|d| d.file)
+            .filter(|f| is_heights(f) || f.starts_with("israel-and") || *f == "eth-N30E033.tif")
+            .collect();
+        let heights: Vec<&'static str> = names.iter().copied().filter(|f| is_heights(f)).collect();
+        assert_eq!((names.len(), heights.len()), (6, 4));
+        let list: Vec<Download> = names
+            .iter()
+            .map(|&file| {
+                std::fs::write(web.join(file), format!("the bytes of {file}")).unwrap();
+                let sum = thirdparty::sha256_file(&web.join(file)).unwrap();
+                let bytes = std::fs::metadata(web.join(file)).unwrap().len();
+                Download { file, url: url(file), sha256: Box::leak(sum.into_boxed_str()), bytes }
+            })
+            .collect();
+        let files: Vec<(Download, &Path)> = list.iter().map(|d| (*d, src.as_path())).collect();
+        let page = |f: &str| std::fs::write(web.join(f), "<!DOCTYPE html><html>until 4 January</html>").unwrap();
+        let real = |f: &str| std::fs::write(web.join(f), format!("the bytes of {f}")).unwrap();
+        let go = || fetch(&files, &crate::progress::Stdout, &AtomicBool::new(false));
+        let stamps = || {
+            let i = StampInputs { theatre: &d, meta: b"m", types: b"t", water: b"w", bases: &[] };
+            (layer_stamp(&i, "roads", &files[..1], false), layer_stamp(&i, "scenery", &files, false))
+        };
+
+        heights.iter().for_each(|f| page(f));
+        assert_eq!(go().unwrap(), heights, "all four missing");
+        assert_eq!(std::fs::read_dir(&src).unwrap().count(), 4, "the two others and their marks, no web page");
+        let none = stamps();
+        real(heights[0]);
+        real(heights[3]);
+        assert_eq!(go().unwrap(), heights[1..3], "some missing");
+        let some = stamps();
+        // Back again: what is there is not asked for (its address is gone).
+        for f in names.iter().filter(|f| !heights[1..3].contains(f)) {
+            std::fs::remove_file(web.join(f)).unwrap();
+        }
+        heights[1..3].iter().for_each(|f| real(f));
+        assert!(go().unwrap().is_empty());
+        let all = stamps();
+        assert!(none.0 == some.0 && some.0 == all.0, "the roads stay");
+        assert!(none.1 != some.1 && some.1 != all.1, "the scenery is built again");
+
+        // The manifest of a build that did not note them yet.
+        let m = d.join(SCENERY_DIR).join("manifest.json");
+        std::fs::create_dir_all(m.parent().unwrap()).unwrap();
+        std::fs::write(&m, "{\"made_from\":\"x\"}\n").unwrap();
+        assert!(!heights_missing(&d));
+        note_heights(&m, &["eth-N30E030.tif", heights[1]]).unwrap();
+        assert!(heights_missing(&d) && std::fs::read_to_string(&m).unwrap().contains("\"made_from\":\"x\""));
+        note_heights(&m, &["eth-N30E030.tif"]).unwrap();
+        assert!(!heights_missing(&d));
+
+        std::fs::remove_file(src.join("eth-N30E033.tif")).unwrap();
+        page("eth-N30E033.tif");
+        assert!(format!("{:#}", go().unwrap_err()).contains("the server is unavailable"));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     /// The tiles' boxes: a zoom-9 quadkey and an ETH tile; the downloads over the sim's box leave out what lies

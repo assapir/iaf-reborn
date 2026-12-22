@@ -97,6 +97,7 @@
 	"disk_will": "about %s on disk",
 	"why_gdal": "GDAL is needed (gdalwarp, ogr2ogr): install it, then press Retry.",
 	"why_offline": "The sources cannot be reached (offline?): press Retry when online.",
+	"why_heights": "The building heights will be added by a later setup run: their server is not available now.",
 	"why_incomplete": "Built, incomplete: %d sources could not be downloaded, so their areas are left out. Retry fetches only them.",
 	"fail_download": "The download failed: the server did not send the file. Press Retry later.",
 	"fail_checksum": "A source file has changed on its server. Update the game, then press Retry.",

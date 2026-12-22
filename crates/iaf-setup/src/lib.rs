@@ -509,11 +509,14 @@ fn run_one(
         stamps.lock().unwrap().insert(step.id, text);
     };
     if let Some(s) = &s {
-        if !redo && s.holds() {
+        let holds = !redo && s.holds();
+        if holds && !s.again {
             record(s.for_dependents());
             return Ok(State::UpToDate);
         }
-        s.clear()?;
+        if !holds {
+            s.clear()?;
+        }
     }
     let t0 = std::time::Instant::now();
     match exec(step, pr)? {
@@ -541,7 +544,13 @@ fn run_one(
             record(s.as_ref().map_or_else(|| "ran".to_string(), |s| s.for_dependents()));
             Ok(State::UpToDate)
         }
-        Outcome::Skipped(why) => Ok(State::Skipped(why)),
+        Outcome::Skipped(why) => {
+            // Not finished: a stamp that held while the step asked for what is missing (`Stamp::again`) goes.
+            if let Some(s) = &s {
+                s.clear()?;
+            }
+            Ok(State::Skipped(why))
+        }
     }
 }
 
@@ -662,6 +671,7 @@ mod tests {
                     output: None,
                     view: None,
                     pending: false,
+                    again: false,
                 }))
             };
             let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
@@ -729,6 +739,7 @@ mod tests {
                 output: None,
                 view: None,
                 pending: false,
+                again: false,
             }))
         };
         let go =
@@ -739,8 +750,14 @@ mod tests {
         assert!(dir.join("a.stamp").exists(), "its own check's up to date is stamped");
         assert_eq!(preview_with(&steps, &st), [("a", true)]);
         // A stamp with its sources not all on disk (a download begun) does not hold: the step runs to finish them.
-        let pending =
-            stamp::Stamp { path: dir.join("a.stamp"), text: "a\n".into(), output: None, view: None, pending: true };
+        let pending = stamp::Stamp {
+            path: dir.join("a.stamp"),
+            text: "a\n".into(),
+            output: None,
+            view: None,
+            pending: true,
+            again: false,
+        };
         assert!(!pending.holds(), "a pending stamp does not hold");
         // A step under way in another process, or stopped half way, is not adopted; one built without a stamp is.
         let s = st(&steps[0]).unwrap().unwrap();
@@ -768,6 +785,7 @@ mod tests {
                     output: None,
                     view: None,
                     pending: false,
+                    again: false,
                 }))
             };
             let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {

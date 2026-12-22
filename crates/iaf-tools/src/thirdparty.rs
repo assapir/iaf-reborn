@@ -1511,6 +1511,30 @@ pub fn curl_error(status: std::process::ExitStatus) -> String {
     }
 }
 
+/// True when `p` holds a web page: a server that is down sends every file's address to its notice, with a good status
+/// (JRC's, December 2026). No source is a web page.
+pub(crate) fn web_page(p: &Path) -> bool {
+    let mut head = Vec::new();
+    let _ = std::fs::File::open(p).map(|f| f.take(512).read_to_end(&mut head));
+    // Anywhere in the start: a comment or an XML line may come first.
+    let head = String::from_utf8_lossy(&head).to_lowercase();
+    head.contains("<!doctype html") || head.contains("<html")
+}
+
+/// What a download that brought a [`web_page`] fails with.
+pub(crate) const UNAVAILABLE: &str = "download failed (the server is unavailable: it sent a web page)";
+
+/// A GHS-BUILT-H tile. The scenery is built without the ones missing: its buildings then take
+/// `scenery::default_height`, and a later setup run adds the heights.
+pub fn is_heights(file: &str) -> bool {
+    file.starts_with("GHS_")
+}
+
+/// What the scenery is built without when `file` is missing, for the log.
+pub(crate) fn without(file: &str) -> &'static str {
+    if is_heights(file) { "its buildings take a default height" } else { "its area is left out" }
+}
+
 /// Files downloading at once, and the seconds between `fetch_files`' progress lines.
 const FETCH_JOBS: usize = 4;
 pub(crate) const FETCH_LOG_S: u64 = 15;
@@ -1533,8 +1557,8 @@ const EMPTY_WAITS_MS: [u64; 2] = if cfg!(test) { [10, 10] } else { [3_000, 15_00
 /// downloaded, false when it was there already. `slot` follows the bytes on disk; `stop` kills curl.
 ///
 /// What an earlier run left mends itself: a whole `.part` is kept, one the server cannot resume or that ends in other
-/// bytes is started again. An empty or short answer is a failed download, asked for again after `EMPTY_WAITS_MS`;
-/// only a whole file with other bytes is a checksum mismatch.
+/// bytes is started again. An empty or short answer is a failed download, asked for again after `EMPTY_WAITS_MS`; a
+/// web page (`web_page`) is one at once; only a whole file with other bytes is a checksum mismatch.
 fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop: &dyn Fn() -> bool) -> Result<bool> {
     if kept(dir, s) {
         return Ok(false);
@@ -1580,6 +1604,7 @@ fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop:
             let whole =
                 if s.bytes > 0 { n == s.bytes } else { std::fs::read(&part).unwrap_or_default().starts_with(b"PK") };
             let sum = if whole { sha256_file(&part)? } else { String::new() };
+            let page = web_page(&part);
             clear(&part)?;
             if resumed {
                 pr.log(&format!("{file}: the part kept from before does not fit, downloading it again"));
@@ -1587,6 +1612,9 @@ fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop:
             }
             if whole {
                 bail!("{file}: checksum mismatch (got {sum}, pinned {}): the file at {} changed", s.sha256, s.url);
+            }
+            if page {
+                bail!("{file}: {UNAVAILABLE}; run setup again later: {}", s.url);
             }
             let sent = match (n, s.bytes) {
                 (0, _) => "nothing".into(),
@@ -1872,7 +1900,7 @@ mod tests {
         let bad = [Material { id: "Fake001", sha256: "00", size_m: 2.0, used_for: "test" }];
         let page = format!("file://{}/", d.join("page").display());
         let e = fetch("test", &bad, &page, &kept, &out, &Stdout, &no).unwrap_err();
-        assert!(format!("{e:#}").contains("sent 6 bytes that are no zip file"), "{e:#}");
+        assert!(format!("{e:#}").contains("the server is unavailable"), "{e:#}");
         let e = fetch("test", &bad, &base, &kept, &out, &Stdout, &no).unwrap_err();
         assert!(format!("{e:#}").contains("checksum mismatch"), "{e:#}");
         assert!(!out.join("Fake001/material.json").exists() && !kept.join("Fake001_2K-JPG.zip.part").exists());
@@ -1999,9 +2027,11 @@ mod tests {
         assert_eq!(fetch_files(&good, &out, &Stdout, &no).unwrap(), 1);
         assert!(std::fs::read(&file).unwrap() == whole);
 
-        for (name, sent, says) in
-            [("empty", &b""[..], "sent nothing"), ("short", b"<html>", "sent 6 bytes in place of")]
-        {
+        for (name, sent, says) in [
+            ("empty", &b""[..], "sent nothing"),
+            ("short", b"cut...", "sent 6 bytes in place of"),
+            ("page", b"<!-- notice -->\n<!DOCTYPE html>\n<html lang=\"en\">", "the server is unavailable"),
+        ] {
             std::fs::write(d.join(name), sent).unwrap();
             let url: &'static str = Box::leak(format!("file://{}", d.join(name).display()).into_boxed_str());
             let bad = [Download { file: "b.zip", url, sha256, bytes }];

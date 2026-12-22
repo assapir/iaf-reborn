@@ -74,7 +74,9 @@ much is down, the speed and the time left ("downloaded 170 of 520 MB, 4.2 MB/s, 
    - Buildings: OSM's first, then Microsoft's whose centre lies in no OSM footprint. A footprint is kept when it is
      6 m² to 200 000 m² and every corner and its centre are open ground (§1.3).
    - Height: OSM `height`; else `building:levels` × 3 m; else the GHS-BUILT-H cell at its centre; else by its area
-     (under 40 m²: 3 m, under 150 m²: 6 m, under 600 m²: 9 m, larger: 12 m; inferred).
+     (under 40 m²: 3 m, under 150 m²: 6 m, under 600 m²: 9 m, larger: 12 m; inferred). The cells are also built
+     while the GHS-BUILT-H tiles cannot be downloaded; every later setup run asks for them again and, once they are
+     there, makes the cells anew.
    - Roof shape: OSM `roof:shape` gabled, hipped, pyramidal and similar → gabled; dome or onion → dome; else flat.
    - Wall material (0 plaster, 1 stone, 2 concrete, 3 corrugated metal): OSM `building:material` when given; sheds,
      warehouses, hangars, barns, greenhouses and industrial buildings → metal; places of worship, castles, ruins,
@@ -216,7 +218,7 @@ Survey layer lacks: 128 456 nodes, of them 41 819 with a building or tree. Its s
 is downloaded: the six OpenStreetMap extracts (Israel and Palestine's and the other countries'; a building or tree in
 two of them is kept once), Microsoft's footprints of Israel, the West Bank, Gaza, Lebanon, Syria, Jordan, Egypt and
 Cyprus, the four GHS-BUILT-H tiles and ten ETH canopy tiles. A file that failed to download leaves its area without
-buildings or trees. Turkey's Hatay strip and Saudi Arabia's corner have no source (as for the roads, §1.1).
+buildings or trees; a missing GHS-BUILT-H tile leaves its buildings with the height by area (§1.2). Turkey's Hatay strip and Saudi Arabia's corner have no source (as for the roads, §1.1).
 
 The cells follow §1.2 and §1.3 with these differences:
 

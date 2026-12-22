@@ -374,6 +374,8 @@ pub const SURVEY_FETCH: &str = "mapi2015-fetch";
 /// Runs the sim's `steps` (from [`sim_plan`]) as [`crate::run`] does the original's. The terrain waits for the
 /// Survey's sheets, and the steps that need neither run meanwhile. The wait is added here and leaves no line in the
 /// terrain's stamp (`crate::after_lines`), which lists the sheets on disk: every theatre already built stays current.
+/// A scenery built without some building heights holds its stamp (the game does not offer it at its start), and runs
+/// here all the same: it asks for them again (`Stamp::again`).
 pub fn sim_run(
     steps: &[Step],
     ctx: &SimCtx,
@@ -450,6 +452,7 @@ pub fn sim_preview(steps: &[Step], ctx: &SimCtx) -> Vec<(&'static str, bool)> {
         match *id {
             SURVEY_FETCH => *up = !missing,
             "sim-terrain" => *up = *up && !missing,
+            "sim-scenery" => *up = *up && !sim_scenery::heights_missing(&ctx.assets),
             _ => {}
         }
     }
@@ -528,13 +531,14 @@ fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -
 
 /// A finished scenery run as the step's outcome. Built without some optional sources: skipped with "built,
 /// incomplete" (the wizard translates it by that start, wizard.gd reason), so no stamp is written and the next run
-/// fetches the missing files, only them, and builds again.
+/// fetches the missing files, only them, and builds again. Without building heights alone it is done (`sim_run`).
 fn scenery_outcome(s: &sim_scenery::Summary) -> Outcome {
-    if !s.missing.is_empty() {
-        let n = s.missing.len();
+    let left_out: Vec<&str> = s.missing.iter().copied().filter(|f| !iaf_tools::thirdparty::is_heights(f)).collect();
+    if !left_out.is_empty() {
+        let n = left_out.len();
         return Outcome::Skipped(format!(
             "built, incomplete: {n} sources missing ({}); Retry fetches them",
-            s.missing.join(", ")
+            left_out.join(", ")
         ));
     }
     if s.up_to_date { Outcome::UpToDate } else { Outcome::Done }
@@ -652,7 +656,14 @@ mod tests {
             sim_scenery::Summary { missing: vec!["eth-N30E033.tif", "ms-Cyprus-1.csv.gz"], ..Default::default() };
         assert!(matches!(scenery_outcome(&s), Outcome::Skipped(ref w)
             if w.starts_with("built, incomplete: 2 sources missing") && w.contains("eth-N30E033.tif")));
-        s.missing.clear();
+        // The building heights alone are no gap: done, whatever else is there.
+        s.missing.push("GHS_BUILT_H_x_R5_C22.zip");
+        assert!(matches!(scenery_outcome(&s), Outcome::Skipped(ref w) if w.starts_with("built, incomplete: 2 ")));
+        s.missing.retain(|f| f.starts_with("GHS_"));
+        assert!(matches!(scenery_outcome(&s), Outcome::Done));
+        s.up_to_date = true;
+        assert!(matches!(scenery_outcome(&s), Outcome::UpToDate));
+        (s.up_to_date, s.missing) = (false, vec![]);
         assert!(matches!(scenery_outcome(&s), Outcome::Done));
         s.up_to_date = true;
         assert!(matches!(scenery_outcome(&s), Outcome::UpToDate));
@@ -826,6 +837,67 @@ mod tests {
         assert_eq!(go(true, true).len(), steps.len(), "a redo of every step");
         assert_eq!(go(false, false), ["sim-scenery"], "Retry after it");
         assert!(go(false, false).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Built without its building heights the scenery is done and stamped: the game offers no step at its start. Each
+    /// later run runs it, and it alone, with nothing ticked, until the heights are there.
+    #[test]
+    fn a_scenery_without_heights_asks_for_them_at_every_run() {
+        struct Quiet;
+        impl Events for Quiet {
+            fn state(&self, _: &Step, _: &State) {}
+            fn log(&self, _: &Step, _: &str) {}
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-sim-heights-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = SimCtx { assets: dir.clone(), repo, inputs: SimInputs::default() };
+        let steps = sim_plan(&ctx.inputs);
+        // The steps a run executes, and the states it ends with; the scenery lacks `missing`, and with `gap` also
+        // another source.
+        let gap = AtomicBool::new(false);
+        let go = |missing: &str| {
+            sim_adopt(&steps, &ctx);
+            let ran = Mutex::new(Vec::new());
+            let exec = |s: &Step, _: &dyn Progress| {
+                ran.lock().unwrap().push(s.id);
+                anyhow::ensure!(missing != "stopped", "stopped");
+                let out = stamp::sim_io(s.id, &ctx).unwrap().0;
+                std::fs::create_dir_all(out.parent().unwrap())?;
+                match s.id {
+                    "sim-missions" => std::fs::create_dir_all(out)?,
+                    "sim-scenery" => std::fs::write(out, format!("{{\"heights_missing\": [{missing}]}}"))?,
+                    _ => std::fs::write(out, "{}")?,
+                }
+                if s.id == "sim-scenery" && gap.load(std::sync::atomic::Ordering::Relaxed) {
+                    return Ok(Outcome::Skipped("built, incomplete".into()));
+                }
+                Ok(Outcome::Done)
+            };
+            let stamp = |s: &Step| stamp::sim_of(s, &ctx);
+            let states = crate::run_graph(&steps, &|_| false, &Quiet, &AtomicBool::new(false), &stamp, &exec);
+            let ok = |s: &State| matches!(s, State::Done | State::UpToDate | State::Skipped(_));
+            assert!(missing == "stopped" || states.iter().all(|(_, s)| ok(s)), "{states:?}");
+            ran.into_inner().unwrap()
+        };
+        let to_do = || -> Vec<_> { sim_preview(&steps, &ctx).into_iter().filter(|p| !p.1).map(|p| p.0).collect() };
+        let stamped = || {
+            let of = |s: &Step| stamp::sim_of(s, &ctx);
+            crate::stamped_with(&steps, &of).iter().all(|(_, up)| *up == Some(true))
+        };
+        assert_eq!(go(r#""a", "b", "c", "d""#).len(), steps.len(), "the first run, no heights at all");
+        assert!(stamped(), "nothing to offer at the game's start");
+        assert_eq!(to_do(), ["sim-scenery"]);
+        assert_eq!(go("stopped"), ["sim-scenery"], "a run stopped while it asks");
+        assert!(stamped(), "leaves the scenery finished");
+        assert_eq!(go(r#""a", "b""#), ["sim-scenery"], "a later run, two of them there");
+        gap.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(go(""), ["sim-scenery"], "the server is back, another source is gone");
+        assert!(!stamped() && to_do() == ["sim-scenery"], "built with a gap: not finished");
+        gap.store(false, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(go(""), ["sim-scenery"], "all there");
+        assert!(go("").is_empty() && to_do().is_empty() && stamped(), "then up to date");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
