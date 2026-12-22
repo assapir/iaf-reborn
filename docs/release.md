@@ -375,7 +375,7 @@ none of them.
 5. The game starts the unpacked copy with `--update-apply <game folder> --update-pid <its pid>` and quits. Every
    program the update starts runs in the game's folder's parent (`update::launch`), never inside the game's folder:
    on Windows a program's working folder cannot be moved. Such a program holds none of the game's open files
-   (`update::spawn_alone`: on Windows `CreateProcessW` without inherited handles; on Linux and macOS every file but
+   (`iaf_telemetry::alone::spawn_alone`, which telemetry's `curl` starts with too: on Windows `CreateProcessW` without inherited handles; on Linux and macOS every file but
    standard input and output closed at its start): a started program holding the copy's `.pck` would keep the
    unpacked download from being removed on Windows. The copy waits in Rust for the old game's process to end
    (`update::wait_exit`, 60 s at most: `ps` on Linux and macOS, where an ended process not yet reaped counts as

@@ -6,6 +6,7 @@
 //! unanswered, dropped once it is "Don't send", and sent once it is "Send". Nothing is sent in a test run
 //! (`test_run`) or with an empty `IAF_TELEMETRY_URL` (`endpoint`).
 
+pub mod alone;
 pub mod collect;
 pub mod events;
 pub mod system;
@@ -14,7 +15,6 @@ use serde_json::{Value, json};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -210,6 +210,16 @@ impl Telemetry {
         self.state()[g.key()].as_bool()
     }
 
+    /// Removes the files a `curl` left (`curl_post`): a game that quit during a send could not. One a live `curl` of
+    /// another game holds stays on Windows; without it that send is tried again.
+    fn sweep(&self) {
+        for f in fs::read_dir(&self.dir).into_iter().flatten().flatten() {
+            if f.file_name().to_string_lossy().starts_with("curl-") {
+                let _ = fs::remove_file(f.path());
+            }
+        }
+    }
+
     /// Records an answer. "Don't send" drops the group's events from the spool at once (§4.2); "Send" makes the
     /// install id if there is none (§3.5).
     pub fn set_consent(&self, g: Group, send: bool, now: i64) {
@@ -220,6 +230,7 @@ impl Telemetry {
         if send {
             self.id_locked(now);
         } else {
+            self.sweep();
             let lines = read_lines(&self.path("spool.jsonl"));
             let keep: Vec<String> = lines.into_iter().filter(|l| group_of_line(l) != Some(g)).collect();
             write_lines(&self.path("spool.jsonl"), &keep);
@@ -309,6 +320,7 @@ impl Telemetry {
     /// next send, and a new id made.
     pub fn delete_remote(&self, now: i64) {
         let _f = lock();
+        self.sweep();
         let mut s = self.state();
         let deletes: Vec<String> =
             read_lines(&self.path("spool.jsonl")).into_iter().filter(|l| group_of_line(l).is_none()).collect();
@@ -427,7 +439,7 @@ impl Telemetry {
     pub fn send(&self, endpoint: &str, now: i64) {
         let base = endpoint.trim_end_matches('/');
         let agent = format!("ModernIAF/{}", if self.build.is_empty() { "unknown" } else { &self.build });
-        self.send_with(now, &mut |path, body| curl_post(&format!("{base}{path}"), body, &agent));
+        self.send_with(now, &mut |path, body| curl_post(&self.dir, &format!("{base}{path}"), body, &agent));
     }
 
     /// The sender thread (§6), started once per run when `may_send` and an endpoint allow it: the previous runs'
@@ -440,6 +452,7 @@ impl Telemetry {
             return true;
         }
         *started = true;
+        self.sweep();
         let t = self.clone();
         std::thread::Builder::new()
             .name("telemetry".into())
@@ -567,27 +580,45 @@ pub fn batches(id: &str, events: &[Value]) -> Vec<(String, usize)> {
 }
 
 /// POSTs `body` as JSON with `curl` (as setup's downloads do; no other header of the player's): the HTTP status, 0
-/// when there was no answer.
-fn curl_post(url: &str, body: &str, agent: &str) -> u16 {
+/// when there was no answer. The body and the answer's headers go through files in `dir`, not pipes, and `curl`
+/// starts with [`alone::spawn_alone`]: it can outlive a game that quits for an update (up to 30 s), and one holding
+/// a file of the game or its folder keeps the update from moving the folder on Windows.
+fn curl_post(dir: &Path, url: &str, body: &str, agent: &str) -> u16 {
     let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
-    let mut c = Command::new("curl");
+    // Windows' own curl by its path: CreateProcessW looks beside the game first.
+    let curl = match std::env::var_os("SystemRoot") {
+        Some(root) if cfg!(windows) => PathBuf::from(root).join(r"System32\curl.exe"),
+        _ => "curl".into(),
+    };
+    // Names relative to `dir`: Windows' curl reads its arguments in the system's code page, the folder's path may not
+    // fit it.
+    let [json, headers] = ["json", "txt"].map(|x| format!("curl-{}.{x}", std::process::id()));
+    // A reused process id's old answer is not this send's.
+    let _ = fs::remove_file(dir.join(&headers));
+    if fs::write(dir.join(&json), body).is_err() {
+        return 0;
+    }
+    let data = format!("@{json}");
     // -q first: no ~/.curlrc, so nothing of the player's own configuration is added.
-    c.args(["-q", "-s", "-m", "30", "-o", null, "-w", "%{http_code}", "-A", agent])
-        .args(["-H", "Content-Type: application/json", "--data-binary", "@-", url])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // CREATE_NO_WINDOW: no console flashes over the game.
-        c.creation_flags(0x0800_0000);
+    let args = [
+        &["-q", "-s", "-m", "30", "-o", null, "--suppress-connect-headers", "-D", &headers, "-A", agent][..],
+        &["-H", "Content-Type: application/json", "--data-binary", &data, url],
+    ]
+    .concat()
+    .into_iter()
+    .map(str::to_owned)
+    .collect::<Vec<_>>();
+    if let Ok(mut curl) = alone::spawn_alone(&curl, &args, dir) {
+        while matches!(curl.ended(), Ok(false)) {
+            std::thread::sleep(Duration::from_millis(100));
+        }
     }
-    let Ok(mut child) = c.spawn() else { return 0 };
-    if let Some(mut stdin) = child.stdin.take() {
-        let _ = stdin.write_all(body.as_bytes());
-    }
-    child.wait_with_output().ok().and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse().ok()).unwrap_or(0)
+    let answer = fs::read(dir.join(&headers)).unwrap_or_default();
+    let _ = fs::remove_file(dir.join(json));
+    let _ = fs::remove_file(dir.join(headers));
+    // The last status line: a "100 Continue" comes before the answer's own.
+    let status = |l: &str| l.strip_prefix("HTTP/")?.split_whitespace().nth(1)?.parse().ok();
+    String::from_utf8_lossy(&answer).lines().filter_map(status).next_back().unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -688,6 +719,20 @@ mod tests {
         t.record(flight(), T0);
         assert!(read_lines(&d.join("spool.jsonl")).is_empty(), "not recorded after Don't send");
         assert_eq!(t.id(T0), None);
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_quit_sends_leftover_files_go_with_a_no_and_a_delete() {
+        let d = dir("sweep");
+        let t = Telemetry::new(&d, "abc", "dev");
+        let left = d.join("curl-1.json");
+        for forget in [|t: &Telemetry| t.set_consent(Group::Usage, false, T0), |t: &Telemetry| t.delete_remote(T0)] {
+            t.set_consent(Group::Usage, true, T0);
+            fs::write(&left, "{}").unwrap();
+            forget(&t);
+            assert!(!left.exists());
+        }
         let _ = fs::remove_dir_all(d);
     }
 

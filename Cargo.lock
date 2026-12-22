@@ -689,6 +689,7 @@ dependencies = [
  "getrandom",
  "iaf-campaign",
  "jsonschema",
+ "libc",
  "serde_json",
  "sysinfo",
  "windows-sys 0.101.0",

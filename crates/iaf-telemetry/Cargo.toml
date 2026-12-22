@@ -12,5 +12,14 @@ getrandom = "0.4"
 jsonschema = { version = "0.66", default-features = false }
 sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
 
+# alone::spawn_alone
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.101", features = ["Win32_System_Registry"] }
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
