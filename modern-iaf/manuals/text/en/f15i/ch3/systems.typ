@@ -76,6 +76,7 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
   - Damage to both #sym.arrow.r *"Total generator failure": the radar, the weapons, the warning receiver, the instruments and the HUD are lost.* The engines and the flight controls keep working.
   - #row("GEN_L") and #row("GEN_R") each bring their own engine's generator on line; #row("EMER_GEN") runs the emergency generator as @electrical describes.
   - A generator off line lights its L GEN or R GEN light, the emergency generator running EMER BST ON, with MASTER CAUTION (@electrical).
+  - With both main generators off line in the air, only the front MPCD (ADI and cautions) and the engine monitor display stay lit; the MPDs, the UFC and the #term("HUD") go dark until a generator is back.
   - The course's electrical emergencies take the left generator, both, or both with the emergency generator's automatic start failed: #row("EMER_GEN") through ISOLATE to MAN brings it.
 ]
 

@@ -71,6 +71,21 @@ fn frame(f: Option<GroundFrame>) -> VarDictionary {
     })
 }
 
+/// The A/G PVU page: {on, mn (the MN is the source), settled, src [GS, N/S, E/W kt], radar [the same], updates}.
+fn pvu(a: &iaf_avionics::radar::Apg70, r: &Radar) -> VarDictionary {
+    let col = |c: [f64; 3]| c.iter().map(|&v| v as f32).collect::<PackedFloat32Array>();
+    let (settled, src, rad) = r.pvu_view().unwrap_or_default();
+    vdict! {
+        "on" => a.pvu.on,
+        "mn" => a.pvu.source == iaf_avionics::pvu::Source::Mn,
+        "started" => a.pvu.started,
+        "settled" => settled,
+        "src" => &col(src),
+        "radar" => &col(rad),
+        "updates" => i64::from(a.pvu.updates),
+    }
+}
+
 /// The real FCR's A-G state ({} outside A-G): name (OSB 1), fov (OSB 3's legend), zoom, frame (the display's
 /// {centre, yaw, k (m per MFD px), sym (MFD px of the centre)}), cursor (MFD px), ground (the cursor's world point),
 /// frozen, snowplow, tgt, agr (the slant range m, -1 none), pic {serial, frame, window (x, y, w, h)}.
@@ -449,6 +464,24 @@ impl IafRadar {
         self.with(|r, _| r.apg70_press(&what.to_string()));
     }
 
+    /// Ours, the F-15I's wall NCTR ENABLE switch (`Radar::nctr_enable`).
+    #[func]
+    fn nctr_enable(&mut self, on: bool) {
+        self.with(|r, _| r.nctr_enable(on));
+    }
+
+    /// Ours, the F-15I's COOLIE switch inboard: NCTR on or off; false when it is not enabled.
+    #[func]
+    fn nctr_set(&mut self, on: bool) -> bool {
+        self.with(|r, _| r.nctr_set(on))
+    }
+
+    /// Ours, the INS's velocity error (m/s east, north) for the A/G PVU page.
+    #[func]
+    fn pvu_ins(&mut self, err: Vector2) {
+        self.with(|r, _| r.pvu_ins([f64::from(err.x), f64::from(err.y)]));
+    }
+
     /// Ours, the F-15I's APG-70: the own flight's channel (0 A1, its slot's as briefed).
     #[func]
     fn set_channel(&mut self, chan: i64) {
@@ -573,6 +606,11 @@ impl IafRadar {
                         "hdr" => a.hdr,
                         "ram" => a.ram,
                         "sniff" => r.sniffing(),
+                        "nctr_enable" => a.nctr_enable,
+                        "nctr" => a.nctr_on,
+                        "nctr_work" => a.nctr_on && r.mode() == Mode::Stt && a.nctr_id.is_none(),
+                        "nctr_id" => &GString::from(a.nctr_id.as_ref().map_or("", |(_, t)| iaf_avionics::radar::nctr_name(*t))),
+                        "pvu" => &pvu(a, r),
                     }
                 }),
                 "volume" => v.map_or(Vector4::ZERO, |v| {

@@ -3,7 +3,7 @@
   "cockpit_3d": "res://shared/extra/models/cockpit3d/f15i.glb",
   "radar": { "row": 11, "km": 104.0, "ai_nm": 30.8, "fcr": { "sam_tracks": 1 } },
   "ews": { "aiff": true, "maw": true },
-  "jammer": { "burn_through": 0.3 },
+  "jammer": { "burn_through": 0.3, "ewws": true },
   "nav_pod": "lantirn",
   "nvg": true,
   "ows": true,

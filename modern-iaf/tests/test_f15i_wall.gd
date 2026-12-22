@@ -23,6 +23,24 @@ func run() -> void:
 		check(nav.man_flyup, "FLYUP ENABLE on: the manual flyup armed")
 		cl.put(_row(cl, "FLYUP_ENABLE"), 0.0)
 		check(not nav.man_flyup, "FLYUP ENABLE off: disarmed")
+	# NCTR ENABLE and EWWS ENABLE (A3): the COOLIE inboard activates each only after its switch; the Ra'am's jammer
+	# (the J key) needs the EWWS active.
+	var w = tv.weapons
+	check(w.ews != null and w.ecm_fitted, "the Ra'am has the EW set and the jammer")
+	check(w.ewws_blocks_jammer(), "the jammer is refused with the EWWS off")
+	check(w.ewws_nctr_activate().begins_with("NCTR / EWWS not"), "COOLIE inboard: nothing enabled, nothing happens")
+	cl.put(_row(cl, "NCTR_ENABLE"), 1.0)
+	cl.put(_row(cl, "EWWS_ENABLE_GUARD"), 1.0)
+	cl.put(_row(cl, "EWWS_ENABLE"), 1.0)
+	check(bool(w.ews.ewws_state().enable), "EWWS ENABLE on")
+	var said: String = w.ewws_nctr_activate()
+	check(said.contains("EWWS ON") and said.contains("NCTR ON"), "COOLIE inboard activates both (%s)" % said)
+	check(w.ewws_active() and not w.ewws_blocks_jammer(), "the EWWS active: the jammer may go on")
+	check(w.ewws_nctr_activate().contains("EWWS OFF") and not w.ewws_active(), "COOLIE inboard again: off")
+	w.ewws_nctr_activate()
+	cl.put(_row(cl, "EWWS_ENABLE_GUARD"), 0.0)
+	check(not bool(w.ews.ewws_state().enable) and not w.ewws_active(), "the guard down: ENABLE off, EWWS off")
+	cl.put(_row(cl, "NCTR_ENABLE"), 0.0)
 	tv._press([210, 1, 0])  # main power, for the solenoid
 	await fly(tv, 0.5)
 	check(tv.gear_down, "on the ground the gear handle is down")

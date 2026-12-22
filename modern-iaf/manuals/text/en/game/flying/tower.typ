@@ -137,9 +137,20 @@ To go around on your own, fly the go-around, then press #key("Call the tower"), 
 
 The page puts the start-up and taxi calls on GND and the line-up, take-off and landing calls on TWR. Ramon's and Nevatim's APP and Ramat David's TWR and APP are the published frequencies. The others are the sim's own.
 
-#note[In the sim the #key("Call the tower") key reaches the tower whatever frequency the jet's radio is set to, and one controller's voice answers all the calls. Setting the radios is a procedure of the jet: the #other("f16i", "radios"), the #other("f16d", "radios") and the #other("f35i", "radios").]
+#note[In the sim, on every jet but the F-15I, the #key("Call the tower") key reaches the tower whatever frequency the jet's radio is set to, and one controller's voice answers all the calls. Setting the radios is a procedure of the jet: the #other("f16i", "radios"), the #other("f16d", "radios"), the #other("f35i", "radios") and the #other("f15i", "radios").]
 
 #screen("notebook_radio", [The RADIO tab at Ramon.])
+
+On the F-15I a call is heard only on a radio tuned to the one who speaks, on these channels, the sim's own (#other("f15i", "radios")):
+
+#grid-table(
+  (auto, auto),
+  ([Channel], [Who answers]),
+  [1 to 5], [the towers of Ramon, Nevatim, Hatzerim, Ramat David and Tel Nof],
+  [6], [the Eitam],
+  [7], [the tanker],
+  [8], [the flight],
+)
 
 === The radio's lines on the screen <tower-subtitles>
 

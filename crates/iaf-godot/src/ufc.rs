@@ -210,6 +210,13 @@ impl IafUfc {
         self.ufc.f15.nav.ins.pvu();
     }
 
+    /// The INS's velocity error (m/s east, north; `ins::InsNav::vel_err`).
+    #[func]
+    fn f15_ins_vel_err(&self) -> Vector2 {
+        let v = self.ufc.f15.nav.ins.vel_err();
+        Vector2::new(v[0] as f32, v[1] as f32)
+    }
+
     /// The DED's five lines of 24 characters.
     #[func]
     fn lines(&self, nav: VarDictionary) -> PackedStringArray {

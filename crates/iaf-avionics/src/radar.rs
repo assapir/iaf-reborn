@@ -6,6 +6,7 @@
 //! World frame X east, Y north, Z up, metres, sim seconds. Every call that can scan takes the scene (`Input`);
 //! the RWR lock notices and the semi-active missiles' illumination loss come out as `Event`s.
 
+use crate::pvu::{Pvu, Source as PvuSource};
 use crate::vec3::Vec3;
 use iaf_flight::airframe::Rcs;
 use std::f64::consts::PI;
@@ -151,6 +152,33 @@ const HDR_K: f64 = 0.5;
 /// across, 0.5 NM deep).
 const RAID_AZ: f64 = 3.3 * PI / 180.0;
 const RAID_M: f64 = 926.0;
+/// NCTR (non-cooperative target recognition: the engine's compressor modulation of a locked target; the TO names it
+/// and gives no numbers, all inferred): the reach, the dwell, and the sector off the nose or the tail the compressor
+/// shows in.
+const NCTR_RANGE_M: f64 = 55_560.0;
+const NCTR_DWELL: f64 = 5.0;
+const NCTR_SECTOR: f64 = 50.0 * PI / 180.0;
+
+/// The name NCTR gives a target by its bdb type code (the Modern IAF jets from 1000); "UNKN" for a type it holds no
+/// signature of.
+pub fn nctr_name(type_code: i64) -> &'static str {
+    match type_code {
+        100 => "F-16",
+        110 => "F-15",
+        120 | 200 => "F-4",
+        130 => "KFIR",
+        140 => "LAVI",
+        150 => "MIG-21",
+        160 => "MIG-23",
+        170 => "MIG-25",
+        180 | 1020 => "MIG-29",
+        190 => "MIRAGE",
+        210 => "MIG-17",
+        1000 => "F-35",
+        1030 => "YAK-130",
+        _ => "UNKN",
+    }
+}
 
 /// The F-15I's APG-70 settings (fig. 1-28's legends), indices into the tables above.
 #[derive(Clone, Debug, PartialEq)]
@@ -177,6 +205,14 @@ pub struct Apg70 {
     /// HDR TWS and RAM (the auto acquisition switch forward; `Radar::tms`).
     pub hdr: bool,
     pub ram: bool,
+    /// The wall's NCTR ENABLE switch, and the COOLIE inboard's activation (TO 1F-15E-1 fig. 1-17 sheet 1; needs the
+    /// enable). The lock NCTR is working on and since when, and the type it named (key, bdb type code).
+    pub nctr_enable: bool,
+    pub nctr_on: bool,
+    nctr_work: Option<(String, f64)>,
+    pub nctr_id: Option<(String, i64)>,
+    /// The A/G PVU display (pvu.rs).
+    pub pvu: Pvu,
 }
 
 impl Default for Apg70 {
@@ -195,6 +231,11 @@ impl Default for Apg70 {
             vi: false,
             hdr: false,
             ram: false,
+            nctr_enable: false,
+            nctr_on: false,
+            nctr_work: None,
+            nctr_id: None,
+            pvu: Pvu::new(),
         }
     }
 }
@@ -1230,6 +1271,13 @@ impl Radar {
             self.toggle_aa_ag(now, input);
         }
         self.real_controls(dt, now, input);
+        let ground = self.radiating() && self.mode.air_to_ground();
+        if let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+            a.pvu.step(now);
+            if !ground {
+                a.pvu.select(false, now);
+            }
+        }
         if !self.radiating() {
             // Ours: touched down with returns listed, they go as in OVRD.
             if self.ours && self.wow && (!self.contacts.is_empty() || self.selection.is_some()) {
@@ -1259,6 +1307,7 @@ impl Radar {
         if self.mode == Mode::Stt {
             self.track(input);
         }
+        self.nctr_step(now);
         self.sam_track(now, input);
         self.follow(input);
         self.bug_range();
@@ -1971,6 +2020,11 @@ impl Radar {
             return;
         }
         self.auto_on = false;
+        // The A/G PVU display's update is the TDC's full action, the designate (TMS up) key.
+        if let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()).filter(|a| a.pvu.on && dir == Tms::Up) {
+            a.pvu.full_action(now);
+            return;
+        }
         let acm = matches!(self.mode, Mode::Acm | Mode::Bore);
         match dir {
             Tms::Up if self.mode == Mode::Acm => {
@@ -2159,6 +2213,9 @@ impl Radar {
             "chan" => a.chan = (a.chan + 1) % CHANNELS,
             "gmtr" => a.gmtr = (a.gmtr + 1) % GMTR.len(),
             "vi" => a.vi = !a.vi,
+            "pvu" if self.mode.air_to_ground() && !self.wow => a.pvu.select(!a.pvu.on, self.now),
+            "pvu_mn" => a.pvu.set_source(PvuSource::Mn, self.now),
+            "pvu_ins" => a.pvu.set_source(PvuSource::Ins, self.now),
             _ => return,
         }
         (a.flood_m, a.flood_key) = (None, None);
@@ -2168,6 +2225,71 @@ impl Radar {
         }
         self.next_scan = 0.0; // the next update scans with the new setting
         self.dirty = true;
+    }
+
+    /// The wall's NCTR ENABLE switch; off, NCTR stops and forgets its answer.
+    pub fn nctr_enable(&mut self, on: bool) {
+        if let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+            a.nctr_enable = on;
+            if !on {
+                (a.nctr_on, a.nctr_work, a.nctr_id) = (false, None, None);
+            }
+        }
+    }
+
+    /// The COOLIE switch inboard (fig. 1-17): NCTR on or off (`ews::Ewws::coolie` says which); only while enabled.
+    pub fn nctr_set(&mut self, on: bool) -> bool {
+        let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()).filter(|a| a.nctr_enable) else {
+            return false;
+        };
+        if a.nctr_on != on {
+            (a.nctr_on, a.nctr_work, a.nctr_id) = (on, None, None);
+        }
+        true
+    }
+
+    /// NCTR on the STT lock: inside its reach and with the nose or the tail toward the radar for the dwell, the lock's
+    /// type is named; losing the lock or the aspect starts the count again.
+    fn nctr_step(&mut self, now: f64) {
+        let lock = self.stt.as_ref().filter(|_| self.mode == Mode::Stt).map(|c| {
+            let side = c.aspect.abs();
+            (c.key.clone(), c.type_code, c.dist <= NCTR_RANGE_M && (side < NCTR_SECTOR || PI - side < NCTR_SECTOR))
+        });
+        let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()).filter(|a| a.nctr_on) else {
+            return;
+        };
+        match lock {
+            Some((key, tc, true)) => {
+                if a.nctr_id.as_ref().is_some_and(|(k, _)| *k == key) {
+                    return;
+                }
+                a.nctr_id = None; // another key than the named one: its name goes (STT keeps its track key, so only a guard)
+                let since = match &a.nctr_work {
+                    Some((k, t)) if *k == key => *t,
+                    _ => now,
+                };
+                a.nctr_work = Some((key.clone(), since));
+                if now - since >= NCTR_DWELL {
+                    (a.nctr_id, a.nctr_work) = (Some((key, tc)), None);
+                }
+            }
+            Some((key, _, false)) if a.nctr_id.as_ref().is_some_and(|(k, _)| *k == key) => {}
+            _ => (a.nctr_work, a.nctr_id) = (None, None),
+        }
+    }
+
+    /// The INS's velocity error (`ins::InsNav::vel_err`) the PVU page compares with the radar's.
+    pub fn pvu_ins(&mut self, err: [f64; 2]) {
+        if let Some(a) = self.real.as_mut().and_then(|r| r.apg70.as_mut()) {
+            a.pvu.ins = err;
+        }
+    }
+
+    /// The PVU display's readout: (settled, the source's column, the radar's column) at the radar's clock.
+    pub fn pvu_view(&self) -> Option<(bool, crate::pvu::Column, crate::pvu::Column)> {
+        let p = &self.apg70()?.pvu;
+        let (src, rad) = p.columns(self.own.vel, self.now);
+        Some((p.settled(self.now), src, rad))
     }
 
     /// The own flight's channel (its slot's as briefed, the lead's A1; `chan` 0..CHANNELS).
@@ -3833,5 +3955,67 @@ mod tests {
         r.set_agr(None);
         r.update(0.3, &land(&units));
         assert_eq!((r.ag_mode(), r.real().unwrap().agr), (Some("GM"), None));
+    }
+
+    #[test]
+    fn nctr_names_a_lock_after_its_dwell_and_needs_the_switches() {
+        // A MiG-29 (180) 30 km ahead, flying away: the tail toward us.
+        let mut mig = ahead("m", 0.0, 30.0, false);
+        mig.type_code = 180;
+        let units = [mig];
+        let mut r = raam(&units);
+        assert!(r.lock_key("m") && r.lock_key("m"), "bugged, then locked");
+        let sc = scene(&units);
+        r.update(1.0, &sc);
+        assert_eq!(r.mode(), Mode::Stt);
+        assert!(!r.nctr_set(true), "no activation without the enable switch");
+        r.nctr_enable(true);
+        assert!(r.nctr_set(true));
+        let id = |r: &Radar| r.apg70().unwrap().nctr_id.as_ref().map(|(_, t)| nctr_name(*t));
+        r.update(2.0, &sc);
+        r.update(5.0, &sc);
+        assert_eq!(id(&r), None, "the dwell has not run");
+        r.update(7.5, &sc);
+        assert_eq!(id(&r), Some("MIG-29"));
+        assert!(r.nctr_set(true));
+        assert_eq!(id(&r), Some("MIG-29"), "on again keeps the name");
+        r.nctr_enable(false);
+        assert_eq!(id(&r), None, "the enable switch off clears it");
+        // Beam on to the target (its heading across the line of sight): no signature.
+        let mut side = Unit { vel: Vec3::new(300.0, 0.0, 0.0), heading: 90.0, ..at("s", 0.0, 30.0, 0.0) };
+        side.type_code = 180;
+        let units = [side];
+        let mut r = raam(&units);
+        r.nctr_enable(true);
+        r.nctr_set(true);
+        assert!(r.lock_key("s") && r.lock_key("s"));
+        let sc = scene(&units);
+        for t in 1..=20 {
+            r.update(f64::from(t), &sc);
+        }
+        assert_eq!(id(&r), None);
+    }
+
+    #[test]
+    fn pvu_is_taken_in_a_ground_mode_and_the_designate_key_accepts_it() {
+        let units = [];
+        let mut r = raam(&units);
+        let sc = scene(&units);
+        r.apg70_press("pvu");
+        assert!(!r.apg70().unwrap().pvu.on, "an air-to-air mode has no PVU");
+        r.override_mode(Mode::Map, 0.5, &sc);
+        r.apg70_press("pvu");
+        assert!(r.apg70().unwrap().pvu.on);
+        r.apg70_press("pvu_ins");
+        r.tms(Tms::Up, 1.0, &sc);
+        assert_eq!(r.apg70().unwrap().pvu.updates, 0, "the first full action initiates");
+        for t in 2..=12 {
+            r.update(f64::from(t), &sc);
+        }
+        r.tms(Tms::Up, 12.5, &sc);
+        assert_eq!(r.apg70().unwrap().pvu.updates, 1);
+        r.override_mode(Mode::Lrs, 13.0, &sc);
+        r.update(13.5, &sc);
+        assert!(!r.apg70().unwrap().pvu.on, "leaving the ground mode leaves the PVU");
     }
 }

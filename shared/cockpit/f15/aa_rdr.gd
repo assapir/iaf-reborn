@@ -213,6 +213,15 @@ func draw(d) -> void:
 		var trk := posmod(int(round(d.cockpit.true_deg(float(lk.get("heading", 0.0))))), 360)
 		var top := "%d %s %03d" % [int(float(lk.get("speed", 0.0))), asp, trk]
 		d.text(Vector2(0, SCOPE.position.y + 6), top, SMALL, col, 1, 132.0)
+		# NCTR (fig. 1-17: enabled on the wall, activated by the COOLIE switch inboard): the lock's type under its
+		# window once the compressor modulation has been read, NCTR flashing while it is read (the layout inferred).
+		var nctr := String(ap.get("nctr_id", ""))
+		if bool(ap.get("nctr", false)):
+			if nctr != "":
+				d.text(Vector2(0, SCOPE.position.y + 13), nctr, SMALL, col, 1, 132.0)
+			elif Time.get_ticks_msec() % 500 < 350:
+				d.text(Vector2(0, SCOPE.position.y + 13), "NCTR", SMALL, col, 1, 132.0)
+		d.shown.aa["nctr"] = nctr
 		var alt := int(float(lk.get("pos", Vector3.ZERO).z) * 3.28084 / 100.0)
 		d.text(
 			Vector2(SCOPE.position.x + 2, SCOPE.get_center().y + 10), "%d-%d" % [alt / 10, absi(alt % 10)], SMALL, col

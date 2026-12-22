@@ -22,6 +22,11 @@ func draw(d) -> void:
 	var mode := int(r.get("mode", 0))
 	var nm: float = Mfd.RADAR_RANGES[clampi(int(r.get("idx", 1)), 1, 6) - 1]
 	d.shown["ag"] = {"mode": "", "picture": false}
+	var pvu: Dictionary = r.get("real", {}).get("apg70", {}).get("pvu", {})
+	d.shown["pvu"] = bool(pvu.get("on", false))
+	if bool(pvu.get("on", false)):
+		_pvu(d, pvu, col)
+		return
 	if ag.is_empty():
 		d.legend_pb(6, "STBY" if mode == 1 else ("OFF" if mode == 0 else "A/A"))
 		return
@@ -29,6 +34,7 @@ func draw(d) -> void:
 	d.shown.ag = {"mode": name, "picture": d.m._ag_tex != null}
 	d.legend_pb(6, name)
 	d.legend_pb(7, String(ag.fov))
+	d.legend_pb(8, "PVU")
 	d.legend_pb(20, "FZ", ag.frozen)
 	d.legend_pb(19, "SP", ag.snowplow)
 	d.legend_pb(18, "CZ")
@@ -53,11 +59,44 @@ func draw(d) -> void:
 	d.ag_symbols(r, ag, nm, func(_role: String) -> Color: return col, SMALL, sp, own)
 
 
+## The A/G PVU display (TO 1F-15E-1 fig. 1-45, pp. 2-25, 2-26; the layout inferred from the figure's header and
+## columns): the source's (INS or the MN's) and the radar's ground speed, N/S and E/W side by side, the errors flashing
+## until they settle; PB6 PVU (leaves), PB8 MN (the default), PB9 INS pick the source; the TDC's full action (TMS up)
+## initiates the INS's update, and accepts the settled one.
+func _pvu(d, pvu: Dictionary, col: Color) -> void:
+	d.legend_pb(6, "PVU", true)
+	d.legend_pb(8, "MN", bool(pvu.mn))
+	d.legend_pb(9, "INS", not bool(pvu.mn))
+	var src: PackedFloat32Array = pvu.src
+	var rad: PackedFloat32Array = pvu.radar
+	var head: String = "MN" if pvu.mn else "INS"
+	var settled := bool(pvu.settled)
+	d.text(Vector2(0, 22), "PVU", 7.0, col, 1, 132.0)
+	d.text(Vector2(52, 38), head, SMALL, col)
+	d.text(Vector2(90, 38), "RADAR", SMALL, col)
+	for i in 3:
+		var y := 52.0 + 14.0 * i
+		d.text(Vector2(14, y), ["GS", "N/S", "E/W"][i], SMALL, col)
+		if settled:
+			for c in 2:
+				var t := "%.1f" % [src, rad][c][i]
+				d.text(Vector2(80.0 + 38.0 * c - d.text_width(t, SMALL), y), t, SMALL, col)
+	if settled:
+		var err := Vector2(src[1] - rad[1], src[2] - rad[2]).length()
+		d.text(Vector2(0, 100), "ERR %.1f KT" % err, SMALL, col, 1, 132.0)
+		d.text(Vector2(0, 110), "TDC ACCEPT", SMALL, col, 1, 132.0)
+	elif not bool(pvu.started):
+		d.text(Vector2(0, 100), "TDC INITIATE", SMALL, col, 1, 132.0)
+	elif Time.get_ticks_msec() % 500 < 350:
+		d.text(Vector2(0, 100), "WAIT", SMALL, col, 1, 132.0)
+	d.text(Vector2(0, 120), "UPD %d" % int(pvu.updates), SMALL, col, 1, 132.0)
+
+
 ## The ground map's picture under the symbols (mfd.gd _draw_ag_picture, green).
 func under(d, ci: CanvasItem) -> void:
 	var r: Dictionary = d.cockpit.radar
 	var ag: Dictionary = r.get("real", {}).get("ag", {})
-	if not ag.is_empty():
+	if not ag.is_empty() and not bool(r.get("real", {}).get("apg70", {}).get("pvu", {}).get("on", false)):
 		d.m._draw_ag_picture(r, ag, ci)
 
 
@@ -66,7 +105,15 @@ func press(d, pb: int) -> void:
 	var r: Dictionary = d.cockpit.radar
 	if r.get("real", {}).get("ag", {}).is_empty():
 		return
-	if pb == 6:
+	var pvu: Dictionary = r.real.get("apg70", {}).get("pvu", {})
+	if bool(pvu.get("on", false)):
+		var ev = {6: "pvu", 8: "pvu_mn", 9: "pvu_ins"}.get(pb)
+		if ev != null:
+			d.m._radar_event(Radar.EV_APG70, ev)
+		return
+	if pb == 8:
+		d.m._radar_event(Radar.EV_APG70, "pvu")
+	elif pb == 6:
 		d.m.cycle_radar_mode()
 	elif pb == 7:
 		d.m._radar_event(0x30)

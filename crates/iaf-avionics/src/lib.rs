@@ -41,6 +41,7 @@ pub mod nav_pod;
 pub mod nvg;
 pub mod pcd;
 pub mod phrases;
+pub mod pvu;
 pub mod radar;
 pub mod real_hud;
 pub mod release;

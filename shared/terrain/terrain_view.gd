@@ -3952,6 +3952,9 @@ func _command(cmd: Array) -> bool:
 			elif p1 == 3 and weapons != null and not weapons.radar.real.is_empty():
 				cockpit.radar_mfd()
 				weapons.radar_event(weapons.RADAR_TMS, 4)
+			# p1 4 the COOLIE switch inboard: the NCTR and the EWWS on or off (TO fig. 1-17 sheet 1).
+			elif p1 == 4 and weapons != null and cockpit.mpd != null:
+				_cockpit_note(weapons.ewws_nctr_activate())
 		300:
 			# Ours, the F-35I's panoramic display keys (Modern IAF's keys.json; pcd.gd key): p1 0 MENU, 1 / 2 its cursor,
 			# 3 select, 4 the next window, 5 widen, 6 enlarge, 7 SWAP, 8 the next preset.

@@ -49,7 +49,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and
   drops to SAFE with the gear handle up or the power off (TO 1F-15E-1 p. 1-144, `release.rs` `armt_override_held`);
   SEAT ADJUST held moves the seat and the eye over 5 inches (its speed inferred). VMAX moves only: the F100-PW-229
-  does not respond to it. Open, with the rows that own them: NCTR and EWWS (A3), the IFF antenna (B7), the canopy's
+  does not respond to it. NCTR and EWWS ENABLE work (A3: the COOLIE inboard, Alt + F3, activates; NCTR names an STT lock, the EWWS arms the jammer). Open, with the rows that own them: the IFF antenna (B7), the canopy's
   internal jettison and the boarding steps (no canopy jettison or ladder in the sim; C23 waits on the user).
 - **The F-15I Ra'am's INS and navigation, IFF and JTIDS modes (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there
   should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.3, §4.5, §6):** the INS drifts 0.8 NM an hour once it

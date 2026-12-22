@@ -376,6 +376,24 @@ func apg70_press(what: String) -> void:
 	_sync()
 
 
+## Ours, the F-15I's wall NCTR ENABLE switch, and the COOLIE switch inboard (IafRadar.nctr_set: false while not
+## enabled).
+func nctr_enable(on: bool) -> void:
+	_r.nctr_enable(on)
+	_sync()
+
+
+func nctr_set(on: bool) -> bool:
+	var ok: bool = _r.nctr_set(on)
+	_sync()
+	return ok
+
+
+## Ours, the INS's velocity error for the A/G PVU page.
+func pvu_ins(err: Vector2) -> void:
+	_r.pvu_ins(err)
+
+
 ## Ours, the F-15I's APG-70: the own flight's channel and its other radars ([[world position, channel], …]).
 func set_channel(chan: int) -> void:
 	_r.set_channel(chan)

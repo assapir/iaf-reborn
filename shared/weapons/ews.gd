@@ -119,6 +119,19 @@ func interrogate(los: bool) -> void:
 	_e.interrogate(los, own, (cur.x - 0.5) * SCOPE_AZ, targets, w.now)
 
 
+## The F-15I's EWWS: the wall's ENABLE switch, the COOLIE inboard's rule, and {enable, on} (ews.rs `Ewws`).
+func ewws_enable(on: bool) -> void:
+	_e.ewws_enable(on)
+
+
+func coolie(nctr_waiting: bool) -> bool:
+	return _e.coolie(nctr_waiting)
+
+
+func ewws_state() -> Dictionary:
+	return _e.ewws_state()
+
+
 ## The DL switch.
 func link_power(on: bool) -> void:
 	if on != link_on():

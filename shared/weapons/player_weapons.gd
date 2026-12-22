@@ -3301,6 +3301,22 @@ func _feed_channels() -> void:
 	radar.set_interferers(list)
 
 
+## The A/G PVU page (F-15I): it reads the INS's velocity error, and closes when no display shows the A/G radar.
+func _feed_pvu() -> void:
+	var cp = host.cockpit
+	if cp.ufc != null:
+		radar.pvu_ins(cp.ufc.f15_ins_vel_err())
+	var pvu: Dictionary = radar.real.apg70.get("pvu", {})
+	if bool(pvu.get("on", false)) and cp.mpd != null:
+		if not range(3).any(func(u: int) -> bool: return cp.mpd.state(u).format == "AG_RDR"):
+			radar.apg70_press("pvu")
+
+
+## The INS updates the A/G PVU page has accepted (IafRadar apg70.pvu.updates; 0 without one).
+func _pvu_updates() -> int:
+	return int(radar.real.get("apg70", {}).get("pvu", {}).get("updates", 0))
+
+
 ## Radar key events (FUN_0044a240): 0x21 / 0x22 range, 0x24 Q modes, 0x2b R A-A / A-G, 0x2c S standby,
 ## 0x2d / 0x2e boresight down / up, 0x26 / 0x27 next / previous target, 0x31 deselect, 0x2a lock (key),
 ## 0x32 select (key, FUN_004add20: a TWS press). Ours, the real F-16 FCR (docs/radar.md §9): RADAR_TMS (arg the
@@ -3310,7 +3326,11 @@ func _feed_channels() -> void:
 func radar_event(ev: int, arg = null) -> void:
 	match ev:
 		RADAR_TMS:
+			var accepted := _pvu_updates()
 			radar.tms(int(arg), now)
+			# The F-15I's PVU accept goes into the INS (ins.rs `InsNav::pvu`).
+			if _pvu_updates() > accepted and host.cockpit.ufc != null:
+				host.cockpit.ufc.f15_pvu()
 		RADAR_SUBMODE:
 			radar.cycle_submode(now)
 		RADAR_AZIMUTH, RADAR_BARS:
@@ -3384,7 +3404,52 @@ func ecm_on() -> bool:
 func jam_share() -> float:
 	if not Settings.modern_ew() or not ecm_on():
 		return 0.0
-	return float(Settings.airframe(jet_type).get("jammer", {}).get("burn_through", 0.0))
+	var jam: Dictionary = Settings.airframe(jet_type).get("jammer", {})
+	if bool(jam.get("ewws", false)) and not ewws_active():
+		return 0.0
+	return float(jam.get("burn_through", 0.0))
+
+
+## Ours, the F-15I: the jammer is the EWWS's (`jammer.ewws` in its definition) and works only while the EWWS is enabled
+## and activated (ews.rs `Ewws`; inferred, the TO gives the switches and no effect).
+func ewws_active() -> bool:
+	return ews != null and bool(ews.ewws_state().on)
+
+
+## The jammer's lamp goes out when the EWWS (its owner on the F-15I) is no longer active.
+func ewws_jammer_sync() -> void:
+	if ecm_on() and bool(Settings.airframe(jet_type).get("jammer", {}).get("ewws", false)) and not ewws_active():
+		host.cockpit.indicators[6] = false
+
+
+## The J key would switch the jammer on, and the EWWS (its owner on the F-15I) is not active.
+func ewws_blocks_jammer() -> bool:
+	return (
+		ecm_fitted
+		and not ecm_on()
+		and bool(Settings.airframe(jet_type).get("jammer", {}).get("ewws", false))
+		and not ewws_active()
+	)
+
+
+## Ours, the F-15I's COOLIE switch inboard (TO 1F-15E-1 fig. 1-17 sheet 1): the NCTR and the EWWS on or off (ews.rs
+## `Ewws::coolie`), each only while its wall switch is enabled; the note says what happened.
+func ewws_nctr_activate() -> String:
+	var ap: Dictionary = radar.real.get("apg70", {})
+	var waiting: bool = bool(ap.get("nctr_enable", false)) and not bool(ap.get("nctr", false))
+	var on: bool = ews != null and ews.coolie(waiting)
+	var n: bool = radar.nctr_set(on)
+	var e: bool = ews != null and bool(ews.ewws_state().enable)
+	ewws_jammer_sync()
+	if not n and not e:
+		return "NCTR / EWWS not enabled"
+	return (
+		"%s%s"
+		% [
+			"NCTR %s" % ("ON" if radar.real.apg70.nctr else "OFF") if n else "",
+			(" " if n and e else "") + ("EWWS %s" % ("ON" if ewws_active() else "OFF") if e else "")
+		]
+	)
 
 
 ## An emitter for the RWR: {pos, klass, type, state} of a mission unit, {} when gone.
@@ -3614,6 +3679,9 @@ func ecm_key() -> void:
 		return
 	if not ecm_fitted:
 		return
+	if ewws_blocks_jammer():
+		host._cockpit_note("EWWS not active")
+		return
 	var me := String(_me().get("key", ""))
 	# (Modern IAF, Settings.modern_ew: the jammer acts on the radars' burn-through instead, docs/ai.md §15.6.)
 	for mis in missiles if not Settings.modern_ew() else []:
@@ -3718,6 +3786,7 @@ func _update(t: float) -> void:
 	radar.set_agr(agr)
 	if not radar.real.get("apg70", {}).is_empty():
 		_feed_channels()
+		_feed_pvu()
 	radar.update(now)
 	rwr.damaged = _flag(14)
 	var refreshed: bool = now >= rwr._next_refresh

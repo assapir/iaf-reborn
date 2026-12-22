@@ -189,6 +189,9 @@ pub struct CourseFigures {
 #[serde(deny_unknown_fields)]
 pub struct Jammer {
     pub burn_through: f64,
+    /// The jammer is the EWWS's (the F-15I's): it works only while the EWWS is enabled and activated.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ewws: bool,
 }
 
 /// `rcs`: the radar cross-section (m²) seen from ahead, from the side and from behind; what the open weapon bays add;

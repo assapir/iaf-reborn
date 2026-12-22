@@ -95,6 +95,33 @@ pub struct Symbol {
     pub jammed: bool,
 }
 
+/// The F-15I's EWWS (the Elisra suite's active part; the TO names it only on the wall's EWWS ENABLE switch, under its
+/// guard, and the COOLIE switch inboard, fig. 1-17 sheet 1; what it does is inferred: it arms the jammer). The
+/// enable switch is the guard's, so the jammer works only after ENABLE and an activation; ENABLE off deactivates.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Ewws {
+    pub enable: bool,
+    pub on: bool,
+}
+
+impl Ewws {
+    pub fn set_enable(&mut self, on: bool) {
+        self.enable = on;
+        self.on &= on;
+    }
+
+    /// The COOLIE switch inboard, one rule for the NCTR and the EWWS (inferred): any enabled system that is off turns
+    /// all enabled ones on, else all off. `nctr_waiting`: NCTR enabled and off. Sets the EWWS; returns the state the
+    /// NCTR takes.
+    pub fn coolie(&mut self, nctr_waiting: bool) -> bool {
+        let on = nctr_waiting || (self.enable && !self.on);
+        if self.enable {
+            self.on = on;
+        }
+        on
+    }
+}
+
 /// The threat warning prime panel's state and the display it drives.
 #[derive(Clone, Debug, Default)]
 pub struct Twd {
@@ -425,5 +452,23 @@ mod tests {
         let sam = Approach { id: 8, launcher: 8, ..a };
         assert_eq!(m.update(&[sam], Vec3::ZERO, Vec3::ZERO, 0.0)[0].class, "SAM", "from a ground launcher");
         assert_eq!(launch_class(-1), "AAM", "unknown: the air");
+    }
+
+    #[test]
+    fn ewws_needs_its_enable_switch_to_activate() {
+        let mut e = Ewws::default();
+        e.coolie(false);
+        assert!(!e.on, "not enabled");
+        e.set_enable(true);
+        e.coolie(false);
+        assert!(e.on);
+        assert!(!e.coolie(false) && !e.on, "again: off");
+        // The EWWS active, NCTR then enabled: one press brings the NCTR on and leaves the EWWS on.
+        e.coolie(false);
+        assert!(e.coolie(true) && e.on);
+        assert!(!e.coolie(false) && !e.on);
+        e.coolie(false);
+        e.set_enable(false);
+        assert!(!e.on, "the enable switch off deactivates");
     }
 }

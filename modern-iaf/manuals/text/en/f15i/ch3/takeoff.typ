@@ -12,8 +12,7 @@
 
 #in-sim[
   - The throttles to idle and the wheel brakes stop the jet; the speed brake opens on the ground: the brakes fade past 48 million ft-lb a brake, the energy of a stop from about 161 kt at about 83,500 lb.
-  - #row("HOOK") and #row("ANTI_SKID") move only: no cable and no anti-skid.
-  - #term("Not modelled"): the arresting gear.
+  - #row("HOOK") lowers the hook; where the runway has an arresting cable, the hook catches it at up to 165~kt over the ground (@gear).
 ]
 
 === External stores jettison <emergency-jettison>

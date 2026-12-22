@@ -240,6 +240,11 @@ impl InsNav {
         self.rate = [0.0; 2];
     }
 
+    /// Its velocity error now (m/s east, north): the drift rate while it navigates.
+    pub fn vel_err(&self) -> [f64; 2] {
+        if self.q_nav.is_some() { self.rate } else { [0.0; 2] }
+    }
+
     /// The INS position's error (the INS's own, whatever the source).
     pub fn ins_err(&self) -> [f64; 2] {
         if self.fitted() { self.err } else { [0.0; 2] }
@@ -406,6 +411,21 @@ mod tests {
             s.step(1.0, &nav, &t);
         }
         assert_eq!(s.offset(true), [0.0; 2]);
+    }
+
+    #[test]
+    fn a_velocity_update_stops_the_drift_and_keeps_the_position_error() {
+        let t = Truth::default();
+        let nav = Align { knob: 3, aligned: true, airborne: true, ..Align::default() };
+        let mut i = InsNav::new(0.8);
+        for _ in 0..600 {
+            i.step(1.0, &nav, &t);
+        }
+        let e = i.err;
+        assert!(e != [0.0; 2] && i.vel_err() != [0.0; 2]);
+        i.pvu();
+        i.step(1.0, &nav, &t);
+        assert_eq!((i.err, i.vel_err()), (e, [0.0; 2]));
     }
 
     #[test]

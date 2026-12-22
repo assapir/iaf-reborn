@@ -568,8 +568,8 @@
 "note": "The F-15I's F100-PW-229 does not respond to VMAX (TO 1F-15E-1 \"VMAX Switch -229 Engines\"): the switch moves and does nothing, as in the real jet."
 },
 "NCTR_ENABLE": {
-"status": "moves",
-"note": "The sim's radar has no NCTR."
+"status": "works",
+"note": "ENABLE lets the COOLIE switch inboard (Alt + F3) activate NCTR: on an STT lock inside 30 NM with its nose or tail toward the radar, the A/A format names its type after 5 s (the numbers are inferred)."
 },
 "FLYUP_ENABLE": {
 "status": "works",
@@ -584,8 +584,8 @@
 "note": "The sim's IFF has no antennas to select."
 },
 "EWWS_ENABLE": {
-"status": "moves",
-"note": "The sim has no EWWS."
+"status": "works",
+"note": "ENABLE (behind its guard) lets the COOLIE switch inboard (Alt + F3) activate the EWWS; the Ra'am's jammer (J) works only while it is active (inferred: the TO gives the switches and no effect)."
 },
 "ARMT_SAFETY_ORIDE": {
 "status": "works",
@@ -672,8 +672,8 @@
 "note": "The guard lifts and closes; the switch under it does nothing in the sim."
 },
 "EWWS_ENABLE_GUARD": {
-"status": "moves",
-"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+"status": "works",
+"note": "The guard lifts and closes; closing it puts the EWWS ENABLE switch to OFF."
 }
 }
 }

@@ -112,6 +112,15 @@ func run() -> void:
 	await fly(tv, 4.0)
 	for v in VIEWS:
 		await _shot(v, dir, "ag")
+	# PB8 PVU (A4): the position-update page, errors settling, then settled with MN picked.
+	for osb in range(1, 21):
+		if c.mfds[0].f15.pb_of(osb) == 8:
+			c.mfds[0].f15.press(osb)
+			break
+	await fly(tv, 1.0)
+	await _shot(VIEWS[1], dir, "pvu")
+	await fly(tv, 9.0)
+	await _shot(VIEWS[1], dir, "pvu_settled")
 	s.mpd_frame = false
 
 

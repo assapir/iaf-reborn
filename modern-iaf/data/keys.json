@@ -268,7 +268,7 @@
     {"index": 264, "group": "sensors", "label": {"en": "Castle switch pressed (F-15I: a DMS move within 2 s then takes command of that display)", "he": "לחיצת Castle (F-15I: הזזת DMS תוך 2 שניות אחריה - Take Command על התצוגה)"}, "key": "Alt + F5", "joystick": -1, "press": [240, 4, 0], "release": [0, 0, 0], "shown": true},
     {"index": 265, "group": "weapons", "label": {"en": "Weapon mode select GUN (F-15I)", "he": "בורר מצב חימוש GUN (F-15I)"}, "key": "Alt + F1", "joystick": -1, "press": [305, 2, 0], "release": [0, 0, 0], "shown": true},
     {"index": 266, "group": "sensors", "label": {"en": "Radar: HDR TWS / RAM (TMS forward) (F-15I: the auto acquisition switch)", "he": "מכ\"ם: HDR TWS / RAM (TMS קדימה) (F-15I)"}, "key": "Alt + F2", "joystick": -1, "press": [305, 3, 0], "release": [0, 0, 0], "shown": true},
-    {"index": 267, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
+    {"index": 267, "group": "sensors", "label": {"en": "NCTR / EWWS activate (COOLIE inboard) (F-15I)", "he": "הפעלת NCTR / EWWS (COOLIE פנימה) (F-15I)"}, "key": "Alt + F3", "joystick": -1, "press": [305, 4, 0], "release": [0, 0, 0], "shown": true},
     {"index": 268, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
     {"index": 269, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},
     {"index": 270, "label": {"en": "", "he": ""}, "key": "", "joystick": -1, "press": [0, 0, 0], "release": [0, 0, 0], "shown": false},

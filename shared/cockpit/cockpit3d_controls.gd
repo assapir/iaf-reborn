@@ -636,6 +636,11 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"man_flyup":  # the F-15I's flyup enable switch: the TF's manual flyup (nav_pod.gd man_flyup, command 242 p1 1)
 			if tv.weapons.nav != null:
 				return 1.0 if tv.weapons.nav.man_flyup else 0.0
+		"nctr_enable":  # the F-15I's NCTR enable switch (radar.rs nctr_enable)
+			return 1.0 if bool(tv.weapons.radar.real.get("apg70", {}).get("nctr_enable", false)) else 0.0
+		"ewws_enable":  # its EWWS enable switch, under its guard (ews.rs Ewws)
+			if tv.weapons.ews != null:
+				return 1.0 if bool(tv.weapons.ews.ewws_state().enable) else 0.0
 		"armt_oride":  # the F-15I's armament safety switch: OVERRIDE is the gear handle's interlock bypassed
 			# (player_weapons.gd safety_off, Shift + S), solenoid held only with the gear handle down and power on
 			var powered: bool = tv.flight == null or tv.flight.start_on("main_power")
@@ -819,6 +824,12 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"man_flyup":
 			if tv.weapons.nav != null:
 				tv.weapons.nav.man_flyup = on
+		"nctr_enable":
+			tv.weapons.radar.nctr_enable(on)
+		"ewws_enable":
+			if tv.weapons.ews != null:
+				tv.weapons.ews.ewws_enable(on)
+				tv.weapons.ewws_jammer_sync()
 		"armt_oride":  # OVERRIDE holds only with the gear handle down and power on (the next sync drops it otherwise)
 			tv.weapons.safety_off = on
 		"alt_flaps":  # command 12 flips the flaps lever

@@ -8,7 +8,7 @@ use godot::prelude::*;
 use iaf_avionics::aiff::{Aiff, Answer, Own, Target, combat_id};
 use iaf_avionics::cmds::{Cmds, Cms, Dispense, Expendable, Mode};
 use iaf_avionics::datalink::{Kind as LinkKind, Link, Unit};
-use iaf_avionics::ews::{Approach, Kind, Maw, Twd};
+use iaf_avionics::ews::{Approach, Ewws, Kind, Maw, Twd};
 use iaf_avionics::rwr::Shown;
 use iaf_avionics::vec3::Vec3;
 
@@ -39,10 +39,31 @@ pub struct IafEws {
     cmds: Cmds,
     aiff: Aiff,
     link: Link,
+    ewws: Ewws,
 }
 
 #[godot_api]
 impl IafEws {
+    // --- the F-15I's EWWS (ews.rs `Ewws`) --------------------------------------------------------------------------
+
+    /// The wall's EWWS ENABLE switch (its guard up and the switch on).
+    #[func]
+    fn ewws_enable(&mut self, on: bool) {
+        self.ewws.set_enable(on);
+    }
+
+    /// The COOLIE switch inboard (`Ewws::coolie`): the state the NCTR takes, the EWWS set with it.
+    #[func]
+    fn coolie(&mut self, nctr_waiting: bool) -> bool {
+        self.ewws.coolie(nctr_waiting)
+    }
+
+    /// {enable, on}.
+    #[func]
+    fn ewws_state(&self) -> VarDictionary {
+        vdict! { "enable" => self.ewws.enable, "on" => self.ewws.on }
+    }
+
     // --- the threat warning prime panel ----------------------------------------------------------------------------
 
     /// MODE: PRI (false) or OPEN (true).

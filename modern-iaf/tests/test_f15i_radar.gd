@@ -200,6 +200,36 @@ func _ag() -> void:
 	c.mfds[0].f15.press(_osb(7))
 	await fly(tv, 2.0)
 	check(String(w.radar.real.ag.fov) != fov, "PB7 steps the field of view (%s -> %s)" % [fov, w.radar.real.ag.fov])
+	# PB8 PVU (A4): the page, the errors settling, the designate key's accept, PB6 back to the map.
+	var f = c.mfds[0].f15
+	var pvu := func() -> Dictionary: return w.radar.real.apg70.pvu
+	f.press(_osb(8))
+	check(bool(pvu.call().on) and bool((await _drawn(0)).get("pvu", false)), "PB8: the PVU page")
+	w.radar_event(w.RADAR_TMS, 0)
+	check(int(pvu.call().updates) == 0, "the update waits for the errors to settle")
+	check(bool(pvu.call().mn), "the MN is the source on taking the page")
+	await fly(tv, 9.0)
+	w.radar_event(w.RADAR_TMS, 0)
+	var drift: Vector2 = c.ufc.f15_ins_vel_err()
+	check(int(pvu.call().updates) == 0 and drift != Vector2.ZERO, "an MN update leaves the INS drifting")
+	f.press(_osb(9))  # INS
+	check(not bool(pvu.call().mn) and not bool(pvu.call().started), "PB9: the INS, waiting to be initiated")
+	w.radar_event(w.RADAR_TMS, 0)  # initiate
+	await fly(tv, 9.0)
+	check(bool(pvu.call().settled), "the errors settled")
+	var err := Vector2(pvu.call().src[1] - pvu.call().radar[1], pvu.call().src[2] - pvu.call().radar[2]).length()
+	check(err > 0.5, "the INS reads off by %.2f kt" % err)
+	w.radar_event(w.RADAR_TMS, 0)
+	check(int(pvu.call().updates) == 1, "the full action accepts the INS update")
+	await fly(tv, 0.3)
+	check(c.ufc.f15_ins_vel_err() == Vector2.ZERO, "the accept takes the drift out of the INS")
+	f.press(_osb(6))
+	check(not bool(pvu.call().on), "PB6 PVU: back to the ground map")
+	f.press(_osb(8))
+	c.mpd.show(0, "TSD")
+	await fly(tv, 0.3)
+	check(not bool(pvu.call().on), "no display on the A/G radar: the PVU is left")
+	c.mpd.show(0, "AG_RDR")
 	c.on_radar_event.call(0x2b)  # back to A-A
 
 

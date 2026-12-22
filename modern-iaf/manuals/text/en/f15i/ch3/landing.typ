@@ -96,7 +96,7 @@ The chart's cases#to[section III, figure 3-4, page 3-36]:
 
 #in-sim[
   - A touchdown with the gear up #sym.arrow.r *the jet is destroyed.*
-  - #term("Not modelled"): a landing on part of the gear, the arresting cables.
+  - #term("Not modelled"): a landing on part of the gear.
 ]
 
 === Arrested landing <emergency-arrestment>
@@ -112,4 +112,4 @@ The chart's cases#to[section III, figure 3-4, page 3-36]:
 
 *Departure end.* If the jet may not stop on the runway left, lower the hook: stopping short only needs the hook up again, but rolling over a needed cable can cause serious damage. Engage as near the centre as you can, without brakes, with the throttles at idle and on all three wheels. An engagement up to a quarter of the cable's length off centre gives only a small yaw, easily held with the nose wheel steering#to[section III, "Departure end arrestment", pages 3-35 and 3-37].
 
-#in-sim[#row("HOOK") lowers and raises the hook. #term("Not modelled"): the arresting cables: the bases' cable positions are not in the sim's sources.]
+#in-sim[#row("HOOK") lowers and raises the hook. Where a runway has an arresting cable, the lowered hook rolling over it catches it and the jet stops in about 290~m (inferred); above 165~kt over the ground the hook fails (@gear). #term("Not modelled"): the cable's engaging limits by weight.]

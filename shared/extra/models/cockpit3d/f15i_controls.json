@@ -42,6 +42,8 @@
 "LT_TEST": {"system": "lamp_test", "rest": 0},
 "EJECT_HANDLE": {"system": "eject"},
 "FLYUP_ENABLE": {"system": "man_flyup", "guard_puts": true},
+"NCTR_ENABLE": {"system": "nctr_enable"},
+"EWWS_ENABLE": {"system": "ewws_enable", "guard_puts": true},
 "ARMT_SAFETY_ORIDE": {"system": "armt_oride"},
 "SEAT_ADJUST": {"system": "seat_adjust"},
 "FUEL_CFT": {"system": "f15:fuel_cft"},
