@@ -854,6 +854,7 @@ func real_hud() -> Dictionary:
 			"delay": float(ag.ttg) if delay_on else null,
 			"delay_at": _hud_point(ag.get("target", ag.pipper), false) if delay_on else null,
 			"designated": delay_on and ag.get("frozen", false),
+			"ag_auto": delay_on and ag.get("auto", false),
 			"gps": gps_cue,
 			# Ours: the player's last released GPS bomb's time to impact (docs/weapons.md §13.3).
 			"tti": wp.get("gps_tti"),
