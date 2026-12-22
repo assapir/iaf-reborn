@@ -79,7 +79,7 @@ A bomb's fuze arms some seconds after the release, the arming delay. A bomb that
 + Arm. Select the bomb.
 + Find the target with the pod and track it (@tgp).
 + #row("laser-arm-switch") to ARM.
-+ Release as in CCIP. #then[The TGP format counts the time to impact.]
++ Release as in CCRP, the mode a laser bomb starts in, with the tracked point as the target; or pick CCIP and release as in CCIP. #then[The TGP format counts the time to impact.]
 + Hold the pod on the target until the impact. The laser fires by itself for the last seconds, or fire it with #key("Laser designator").
 
 === GPS-guided bombs

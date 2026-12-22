@@ -271,6 +271,8 @@ pub struct Weapons {
     /// The delayed CCIP (modes 5 / 6 with the impact point below the HUD; docs/weapons.md §9.4): the time to go (s),
     /// the target under the HUD-edge pipper (HUD px; None: behind the view) and whether Space designated it.
     pub delay: Option<Delay>,
+    /// Ours (the F-15I): the delayed release aims at the pod's point (player_weapons.gd `_spot`): the F-15E's AUTO.
+    pub ag_auto: bool,
     /// A GPS bomb selected (modes 5 / 6) with coordinates to fly to (docs/weapons.md §13.3).
     pub gps: Option<GpsCue>,
     /// The time to impact (s) of the player's last released GPS bomb while it flies (docs/weapons.md §13.3), in any

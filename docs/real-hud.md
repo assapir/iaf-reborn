@@ -363,8 +363,8 @@ Ours (what `f15e.rs` draws):
   the game's font; inferred).
 - Drawn: windows 1 (`C`), 2, 5, 6, 7, 13 (`B`: the game's box shows the barometric altitude; one font size, the
   larger thousands digits not drawn), 14, 14A (outside A-A: the UFC selection taken as on), 17 (`NAV n`, `ILSN n`),
-  18, 19 (nav time to go, `TREL` for the delayed CDIP, `TIMPCT` for a released GPS bomb; in the A/A modes the MRM time
-  to go, below), 20 (aspect; `GUN`, `CDIP`,
+  18, 19 (nav time to go, `TREL` for the delayed CDIP and AUTO, `TIMPCT` for a released GPS bomb; in the A/A modes the MRM time
+  to go, below), 20 (aspect; `GUN`, `CDIP`, `AUTO` for a laser bomb's release at the pod's point, docs/f15i.md,
   `GUIDED`, `PRE` / `VIS` for a GPS bomb, with `RALT` or `BARO`); a GPS bomb's `IN RNG` / `TMR m:ss` a row of its own
   under window 19 (the F-16's under the LAR staple, which here stands left of the right column; inferred); the heading scale with the command heading marker
   on the steerpoint's bearing; the ladder and velocity vector; the waterline symbol; the gun cross; the radar
