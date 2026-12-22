@@ -46,7 +46,10 @@ jobs:
           echo "last=$last" >>"$GITHUB_OUTPUT"
           # One version stamp for every bundle and the manifest (tools/release/manifest.sh).
           echo "nightly=$(date -u +%Y%m%d)+${GITHUB_SHA::7}" >>"$GITHUB_OUTPUT"
-          if [[ "${{ github.event_name }}" == schedule && "$last" == "$GITHUB_SHA" ]]; then
+          # A nightly with a download kept from the one before (keep_missing.sh) lists two builds: try again.
+          whole=$(gh release download nightly -R "${{ github.repository }}" -p nightly.json -O - 2>/dev/null |
+            jq '(.assets | length) == 8 and ([.assets[].version | split("+")[1]] | unique | length) == 1' || true)
+          if [[ "${{ github.event_name }}" == schedule && "$last" == "$GITHUB_SHA" && "$whole" == true ]]; then
             echo "main has not changed since the last nightly ($last)"
             echo build=false >>"$GITHUB_OUTPUT"
           else
@@ -59,15 +62,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - { os: ubuntu-latest, games: modern-iaf iaf-reborn }
+          - { os: windows-latest, games: modern-iaf iaf-reborn }
+          # One job a game: the Metal shader bake takes up to 30 minutes for each (docs/release.md "Baked shaders").
+          - { os: macos-latest, games: modern-iaf }
+          - { os: macos-latest, games: iaf-reborn }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true # a run stopped by its time limit too: the next one does not build from nothing
       - run: cargo build --release -p iaf-godot
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -85,12 +95,14 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends mesa-vulkan-drivers xvfb
       - name: Setup's tools (GDAL, curl)
         run: tools/release/tools_env.sh "$RUNNER_TEMP/tools"
+      # Its own limit, under the job's: a step out of time fails the job, and publish goes on without it.
       - name: Bundles
+        timeout-minutes: 65
         env:
           IAF_TOOLS: ${{ runner.temp }}/tools
           IAF_NIGHTLY: ${{ needs.changed.outputs.nightly }}
         run: |
-          for p in modern-iaf iaf-reborn; do tools/release/bundle.sh "$p" "$RUNNER_TEMP/bundles"; done
+          for p in ${{ matrix.games }}; do tools/release/bundle.sh "$p" "$RUNNER_TEMP/bundles"; done
           ls -l "$RUNNER_TEMP/bundles"
       - name: Start each bundle headless
         run: for b in "$RUNNER_TEMP"/bundles/*; do tools/release/smoke.sh "$b"; done
@@ -118,16 +130,18 @@ jobs:
           ls -l "$RUNNER_TEMP/bundles"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: bundles-${{ runner.os }}
+          name: bundles-${{ runner.os }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/bundles
           retention-days: 7
           if-no-files-found: error
 
   publish:
     needs: [changed, bundle]
+    # Also when a bundle job failed or ran out of time: the others are published (keep_missing.sh below).
     if: >-
-      (github.event_name == 'schedule' && github.ref == 'refs/heads/main') ||
-      (inputs.publish && (github.ref == 'refs/heads/main' || (inputs.tag || 'nightly') != 'nightly'))
+      !cancelled() && needs.changed.outputs.build == 'true' &&
+      ((github.event_name == 'schedule' && github.ref == 'refs/heads/main') ||
+      (inputs.publish && (github.ref == 'refs/heads/main' || (inputs.tag || 'nightly') != 'nightly')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -144,6 +158,21 @@ jobs:
         env:
           IAF_NIGHTLY: ${{ needs.changed.outputs.nightly }}
         run: tools/release/manifest.sh bundles && cat bundles/nightly.json
+      # A download this run did not build keeps the last nightly's file and manifest entry, and the notes say so.
+      - name: The missing downloads, from the last nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || 'nightly' }}
+        run: |
+          tools/release/keep_missing.sh bundles "$TAG" >kept.txt
+          if [[ -s kept.txt ]]; then mv kept.txt missing.txt; cat missing.txt; fi
+      # Kept in the run too: the next step deletes the release that holds them.
+      - if: hashFiles('missing.txt') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: bundles
+          retention-days: 7
       - name: Replace the nightly pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -155,6 +184,11 @@ jobs:
             echo "Nightly build of main at ${GITHUB_SHA::7} (docs/release.md). Unsigned:"
             echo "- macOS: open the app once, then System Settings, Privacy & Security, Open Anyway; or \`xattr -dr com.apple.quarantine \"/Applications/<the game>.app\"\`. Each download's README.txt has the steps."
             echo "- Windows: \`<game>-nightly-windows-x86_64-setup.exe\` installs the game for this user (Start menu, desktop, an uninstaller); the \`.zip\` is the same game to unpack. SmartScreen's \"Windows protected your PC\" (the installer, or the zip's game on its first start): More info, Run anyway."
+            if [[ -s missing.txt ]]; then
+              echo
+              echo "**Not built this time:**"
+              cat missing.txt
+            fi
             echo
             echo "Changes since the last nightly:"
             if [[ -n $LAST ]] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then

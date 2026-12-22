@@ -194,15 +194,22 @@ it in the game log's first line.
 
 The Nightly workflow runs every day at 02:41 UTC:
 
-1. **changed**: compares `main` with the commit of the `nightly` tag; when they are the same, nothing else runs.
+1. **changed**: compares `main` with the commit of the `nightly` tag; when they are the same and that nightly has every
+   download from one build, nothing else runs.
 2. **bundle**, on Linux, macOS (arm64) and Windows: builds the extension, installs Godot 4.7.2 and this system's
    export templates (`tools/ci_install_godot.sh templates`, the templates file cached), imports both projects, runs
    `tools/release/bundle.sh` for each game and starts each bundle headless (`tools/release/smoke.sh`). On Windows it
    then installs Inno Setup and builds each game's installer from its zip (`tools/release/installer.sh`). The
-   bundles stay as the run's artifacts for 7 days.
+   bundles stay as the run's artifacts for 7 days. macOS has one job for each game, side by side: baking the Metal
+   shaders takes about 25 minutes for each ("Baked shaders" below). Baking and packing stop after 65 minutes, a job after 90; its Rust cache is
+   kept also when it fails or is stopped, so the next run does not build from nothing.
 3. **publish**, on `main` only: deletes the `nightly` pre-release and its tag, then creates them again at this commit
    with the six bundles, the two Windows installers and `nightly.json`. The notes list the commits since the last
-   nightly and the two unsigned-program notes.
+   nightly and the two unsigned-program notes. A bundle job that failed or ran out of time does not hold back the
+   others: `tools/release/keep_missing.sh` puts the last nightly's file in the missing one's place, with its entry in
+   `nightly.json`. Its version is the old one, so the update on start offers nothing for it, and the notes name it
+   under "Not built this time" (a file the last nightly did not have reads "no download"). With no new bundle at all,
+   or when GitHub does not give the old file whole, nothing is published and the last nightly stays.
 
 Run workflow (by hand) builds the bundles from any branch as artifacts; its "publish" box also replaces the
 pre-release, on `main` only. Its "tag" field (default `nightly`) names the release to replace: another tag, a test
@@ -243,7 +250,7 @@ profile from that version (Godot 4.7.2's `shader_baker_export_plugin_platform_me
 `bundle.sh` turns that baker message into a `::warning::` in the run's log. Vulkan (Linux, Windows) and Direct3D 12
 have no such limit: their baker stores every shader.
 
-The baker needs a rendering device, so `bundle.sh` exports without `--headless` (stopped after 30 minutes): on Linux
+The baker needs a rendering device, so `bundle.sh` exports without `--headless` (stopped after 45 minutes): on Linux
 under `xvfb-run` (the workflow installs Mesa's software Vulkan, `mesa-vulkan-drivers`, and Xvfb), on macOS with the
 runner's Metal, on Windows with Direct3D 12's software adapter when Vulkan has no device (the project's
 `fallback_to_d3d12`). It checks the `.pck` for baked shaders (`shader_cache/….vulkan.cache`, `.metal.cache` or

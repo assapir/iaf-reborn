@@ -54,9 +54,9 @@ export_game() {
 	if [[ ${IAF_BAKE:-1} == 1 ]]; then
 		local run=("$godot") to
 		[[ $os == linux ]] && run=(xvfb-run -a "$godot" --display-driver x11)
-		# A hung windowed export falls through to the headless one after 30 minutes.
+		# A hung windowed export falls through to the headless one after 45 minutes.
 		to=$(command -v timeout || command -v gtimeout || true)
-		[[ -n $to ]] && run=("$to" 1800 "${run[@]}")
+		[[ -n $to ]] && run=("$to" 2700 "${run[@]}")
 		local log
 		log=$(mktemp)
 		"${run[@]}" --audio-driver Dummy --path "$project" --export-release "$preset" "$1" 2>&1 | tee "$log" || true
