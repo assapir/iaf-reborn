@@ -348,6 +348,10 @@ var _parachuters: Array = []
 var _chute: Node3D
 ## The ejected old jet after a Fly (_leave_downed): {ent, flight}; empty = none.
 var _derelict := {}
+## Ours, Modern IAF: the mission is over but the flight stays until the parachute was seen (mission_over); the end's
+## `debrief`.
+var _over_waits := false
+var _over_debrief := true
 ## Landings the flight model has reported (its `landings` counter; the landed handler runs on each new one).
 var _landings := 0
 var _hard_landings := 0
@@ -1528,7 +1532,7 @@ func _spawn_mission_objects() -> void:
 	runtime.subtitle.connect(_on_subtitle)
 	runtime.event_fired.connect(func(id, name): _log_event(_log_st, {"event": "mission", "id": id, "name": name}))
 	runtime.message_box.connect(_on_mission_box)
-	runtime.end_flight.connect(_end_flight)
+	runtime.end_flight.connect(mission_over)
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = "IafSpeech"  # speech volume (docs/sound.md §2)
 	add_child(_voice)
@@ -2354,6 +2358,8 @@ func _console_update(sim_time: float) -> void:
 
 
 func _on_mission_box(msg: int, buttons: Array, on_choice := Callable()) -> void:
+	if _over_waits:
+		return  # the mission is over: nothing over the parachute's view
 	if _msgbox != null:
 		_msgbox.queue_free()
 	# In flight the box is CIAFRenderMsgBoxDlg, drawn into the flight's surface (docs/front-end.md §16.4).
@@ -2387,8 +2393,37 @@ func _on_box_choice(choice: String, on_choice: Callable) -> void:
 			_end_flight(false)
 
 
+## The mission's own end (rule 1, a training run's, a raid's, a campaign day's), not the player's: the flight ends now;
+## in Modern IAF after an ejection, once the parachute was seen (_eject_seen). The addon closes the mission's records
+## first, so the wait changes nothing in them; the player's End flight never waits.
+func mission_over(debrief: bool) -> void:
+	_close_records()
+	if _eject_seen():
+		_end_flight(debrief)
+	else:
+		_over_waits = true
+		_over_debrief = debrief
+
+
+func _close_records() -> void:
+	if addon != null and addon.has_method("close_records"):
+		addon.close_records()
+
+
+## The player's jet is lost: crashed, left or fatally hit.
+func jet_lost() -> bool:
+	return crashed or ejected or jet_gone or fatal_hit
+
+
+## The player leaves the flight (End flight, a quit): a jet lost before the mission's end counts.
+func close_if_lost() -> void:
+	if jet_lost():
+		_close_records()
+
+
 ## `auto`: the debrief's button the front end presses itself (On-The-Fly Restart / New mission).
 func _end_flight(debrief: bool, auto := "") -> void:
+	close_if_lost()
 	print(
 		(
 			"flight end: mission %d, %s after %.0f s sim%s"
@@ -5248,6 +5283,9 @@ func _process(delta: float) -> void:
 		if ejected:
 			_eject_update(delta)
 		_chutes_update()
+		if _over_waits and _eject_seen():
+			_over_waits = false
+			_end_flight.call_deferred(_over_debrief)  # the scene leaves the tree at once: not amid this frame
 		if not _derelict.is_empty() and not frozen and not waiting_for_ground:
 			_derelict_update(delta)
 		if st.crashed and not crashed:
@@ -5833,7 +5871,7 @@ func _can_eject() -> bool:
 
 
 ## FUN_005485a0: engine off, stick fixed, controls ignored; the jet flies on until it crashes. The
-## mission counts the player as lost at once (debrief 5 s later). Low (short ejection): no seat
+## mission counts the player as lost at once (debrief 5 s later; Modern IAF: _eject_seen). Low (short ejection): no seat
 ## flight or camera, straight to the end (the original jumps to its in-flight TSD, not built here).
 func _eject() -> void:
 	ejected = true
@@ -5875,7 +5913,19 @@ func _eject() -> void:
 	views.snap = null
 	views.set_orbit(rig, [1500.0, 900.0, -200.0, deg_to_rad(-10.0), 0.0, deg_to_rad(120.0)], 2.0, Views.FLYBY, true)
 	if runtime == null:
-		get_tree().create_timer(5.0, false).timeout.connect(func(): _end_flight(false))
+		get_tree().create_timer(5.0, false).timeout.connect(func(): mission_over(false))
+
+
+## Ours, Modern IAF: nothing of an ejection is left to see: the player's parachute opened, its kit came down and the
+## pilot hung under it (IafMissionRules.eject_end). Always true without an ejection and in the original game.
+func _eject_seen() -> bool:
+	if not ejected or not Settings.eject_ends_sortie():
+		return true
+	var open := -1.0
+	for pc in _parachuters:
+		if pc.node == _chute:
+			open = pc.t0 - _eject_t0
+	return _sim_time - _eject_t0 >= IafMissionRules.eject_end(open, KIT_WAIT + KIT_FALL)
 
 
 ## Per frame after a full ejection: the 0.05 s throw ticks, the seat, the parachuter and the radio.
@@ -5921,7 +5971,7 @@ func _eject_update(delta: float) -> void:
 
 
 ## Ours, Modern IAF: the front seat's delay after the rear's in a dual ejection (s; the definition's
-## `front_seat_delay`, the F-15I's). 0 in the original game, whose seats leave together.
+## `front_seat_delay`). 0 in the original game, whose seats leave together.
 func _front_seat_delay() -> float:
 	return 0.0 if Settings.original_art() else float(Settings.airframe(player.type).get("front_seat_delay", 0.0))
 
@@ -5973,6 +6023,9 @@ func _spawn_parachuter(at: Vector3, part: String) -> void:
 const CHUTE_RADIUS := 3.5
 const CHUTE_RISERS := 7.0
 const KIT_DROP := 4.0
+## The kit leaves this long after the parachute opens and falls this long (s).
+const KIT_WAIT := 1.0
+const KIT_FALL := 1.0
 const CHUTE_RGB := Color(0.85, 0.82, 0.74)
 const KIT_RGB := Color(0.36, 0.38, 0.27)
 
@@ -6010,8 +6063,8 @@ func _own_seat(chute: bool, part: String) -> Node3D:
 		kit.name = "survival_kit"
 		node.add_child(kit)
 		var tw := node.create_tween()
-		tw.tween_interval(1.0)
-		tw.tween_property(kit, "position:y", -KIT_DROP, 1.0)
+		tw.tween_interval(KIT_WAIT)
+		tw.tween_property(kit, "position:y", -KIT_DROP, KIT_FALL)
 	add_child(node)
 	return node
 

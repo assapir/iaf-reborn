@@ -5,9 +5,9 @@
 # salvo (drones.gd) or a ballistic missile (ballistic.gd), says a call (radio.gd), brings a threat down by the last
 # layer (the existing damage path), sends the element (IafAi.awacs_free), and at the end logs the sortie with its
 # debrief record (IafRaid.debrief, IafPilotLog) and ends the flight into the debrief. Once the ground is in it places
-# Israel's batteries (air_defence.gd spawn_battery) and the Eitam on its station. Leaving from the pause menu before
-# the flow's end logs nothing (the campaign's rule: a quit is not flown). On a campaign CAP day (a CampaignDay
-# sibling) the flow's end only keeps its record: campaign_day.gd ends the day with it.
+# Israel's batteries (air_defence.gd spawn_battery) and the Eitam on its station. A lost jet ends the raid with the
+# flight (close). Leaving before either with the jet whole logs nothing (the campaign's rule: a quit is not flown). On
+# a campaign CAP day (a CampaignDay sibling) the flow's end only keeps its record: campaign_day.gd ends the day with it.
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -104,7 +104,7 @@ func _facts(now: float) -> Dictionary:
 		"player": host.player_world(),
 		"on_ground": on_ground,
 		"stopped": on_ground and float(st.get("speed_kt", 0.0)) < STOP_KT,
-		"lost": bool(host.crashed) or bool(host.ejected),
+		"lost": host.jet_lost(),
 		"interceptors": _interceptors(),
 		"threats": [],
 	}
@@ -188,14 +188,28 @@ func _do(a: Dictionary) -> void:
 			finish()
 
 
-## The flow's end: the debrief record logged with the sortie, then the flight ends into the debrief.
+## The flow's end: its record, then the flight ends into the debrief. On a campaign CAP day the day's node resolves the
+## war, logs the sortie and ends the flight.
 func finish() -> void:
+	close()
+	if get_parent().get_node_or_null("CampaignDay") == null:
+		host.mission_over(true)
+
+
+## The debrief record logged with the sortie, once; before the flow's end (the jet lost: sim_flight.gd close_records)
+## with the last facts, what is open resolved by numbers.
+func close() -> void:
+	if not result.is_empty() or flow == null:
+		return
+	if not flow.ended():
+		flow.step(_facts(host.runtime.now))
+		flow.end_now()
 	var path := ""
 	if host.get("_log") != null:
 		host._log.flush()
 		path = ProjectSettings.globalize_path(host._log.get_path_absolute())
 	# The flight's jets at the end, the player's first: lost, and the height above the ground (IafRaid.debrief).
-	var jets := [_jet(host.player_world(), bool(host.crashed) or bool(host.ejected))]
+	var jets := [_jet(host.player_world(), host.jet_lost())]
 	for m in host.ai.flight_members():
 		var e: Dictionary = m[1]
 		if not e.get("player", false):
@@ -203,7 +217,7 @@ func finish() -> void:
 	var d = JSON.parse_string(flow.debrief(path, JSON.stringify(jets)))
 	if not d is Dictionary:
 		push_warning("raid: no debrief")
-		host._end_flight(true)
+		result = {"error": true}
 		return
 	(
 		d
@@ -220,13 +234,12 @@ func finish() -> void:
 	)
 	result = d
 	if get_parent().get_node_or_null("CampaignDay") != null:
-		return  # a campaign CAP day's raid: the day's node resolves the war, logs the sortie and ends the flight
+		return  # a campaign CAP day's raid: the day's node logs the sortie
 	sortie = IafPilotLog.log_sortie(
 		db if db != "" else Settings.records_db(), Settings.pilot(), int(host.mission_id), JSON.stringify(d)
 	)
 	Settings.flown_sortie = sortie
 	print("raid %s: %s, %d passed" % [mission, "PASS" if d.pass else "FAIL", int(d.passed)])
-	host._end_flight(true)
 
 
 ## A jet's facts for the debrief: lost, and its height above the ground (none off the loaded ground).

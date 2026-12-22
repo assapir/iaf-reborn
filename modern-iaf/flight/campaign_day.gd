@@ -4,8 +4,8 @@
 # (IafCampaign.ended: the jet landed and stopped, or lost; a CAP day ends with its raid's flow, raid.gd); at the
 # end it hands Rust what the flight did (each placed unit's parts lost, the flight's jets, a CAP day's sector), which
 # resolves the day into the war (IafCampaign.flown), logs the sortie with its debrief record and ends the flight into
-# the debrief. Leaving from the pause menu before then writes
-# nothing: a quit is not flown, and the day stays open.
+# the debrief. Leaving before then with the jet whole writes
+# nothing: a quit is not flown, and the day stays open; with the jet lost the day is written (close).
 extends Node
 
 ## The facts' step, s of the runtime's clock.
@@ -69,10 +69,10 @@ func live() -> Dictionary:
 		var ents: Array = rec.ents
 		var id := String(rec.get("cid", ""))
 		units.append({"id": id, "parts": ents.size(), "lost": ents.filter(_down).size(), "hit": ents.any(_hit)})
-	var jets := [{"lost": bool(host.crashed) or bool(host.ejected)}]
+	var jets := [{"lost": host.jet_lost()}]
 	var cap := {}
 	var raid: Node = get_parent().get_node_or_null("Raid")
-	if raid != null and not raid.result.is_empty():
+	if raid != null and not raid.result.is_empty() and not raid.result.has("error"):
 		# The sector's drones flown at the flight and those that passed it (iaf_campaign::LiveCap).
 		var met := 0
 		for w in raid.spec.get("waves", []):
@@ -104,16 +104,22 @@ func _hit(e: Dictionary) -> bool:
 	return float(e.get("damage", 0.0)) > 0.0
 
 
-## The day's end: the war resolved with what the flight did, the sortie logged with its debrief record, the flight
-## ended into the debrief.
+## The day's end: its record, then the flight ends into the debrief.
 func finish() -> void:
+	close()
+	host.mission_over(true)
+
+
+## The war resolved with what the flight did and the sortie logged with its debrief record, once.
+func close() -> void:
+	if not result.is_empty():
+		return
 	var where: String = db if db != "" else Settings.records_db()
 	var id := String(Settings.campaign_flight.get("id", spec.get("id", "")))
 	var d = JSON.parse_string(IafCampaign.flown(where, Settings.pilot(), id, JSON.stringify(live())))
 	if not d is Dictionary or not d.get("debrief") is Dictionary:
 		push_warning("campaign day: the day was not resolved")
 		result = {"error": true}
-		host._end_flight(true)
 		return
 	result = d
 	IafTelemetry.campaign(id, int(spec.get("day", 0)), "day_done" if d.debrief.get("pass", false) else "day_failed")
@@ -137,4 +143,3 @@ func finish() -> void:
 	sortie = IafPilotLog.log_sortie(where, Settings.pilot(), int(host.mission_id), JSON.stringify(rec))
 	Settings.flown_sortie = sortie
 	print("campaign day %s: %s" % [spec.get("day", ""), "PASS" if rec.get("pass", false) else "FAIL"])
-	host._end_flight(true)

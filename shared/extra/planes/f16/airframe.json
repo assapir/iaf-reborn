@@ -9,11 +9,13 @@
   "tail_strike": { "deg": 15, "aft_m": 4.9 },
   "cg_aft_m": 1.064,
   "canopy_deg": 34,
+  "front_seat_delay": 0.4,
   "below_light": 0.25,
   "rcs": { "front_m2": 1.2, "side_m2": 6.0, "rear_m2": 3.0, "store_m2": 0.5 },
   "receptacle": [-0.4, 0.0, 0.9],
   "course": {"empty_kg": 8573, "takeoff_kt": [[9072, 147], [21772, 197]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 355},
   "notes": {
+    "front_seat_delay": "an ejection pulled in the front cockpit, EJECTION MODE SEL at NORM: \"aft seat ejection, and a .4-second delay followed by forward seat ejection\" (T.O. GR1F-16CJ-1, the F-16D, p. 1-220); the F-16I inherits it, inferred the same; docs/f15i.md §4.7",
     "below_light": "the Loadout screen's light from beneath (turntable.gd): weak daylight on the belly, matched by eye to a ground photo of F-15I 232 (21 Dec 2026; the F-16s share the pale grey belly); the full sun drew the pale grey near white",
     "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on a side photo of an F-16AM with its canopy up (the frame's lower edge 32.7 deg over the sill's 2.5 deg, seen a little from ahead; Wikimedia Commons, F-16 Vipers NL Air Force Days 9320352297), matched on the Barak from the same camera (modern-iaf/tests/_canopy_shot.gd SHOT_FOV)",
     "receptacle": "on the spine's centreline behind the canopy (T.O. 1F-16A-1 p. 1-79): read off the model, 0.9 m behind the canopy's aft end on the spine's top (inferred)",

@@ -3115,9 +3115,11 @@ file names a source).
   calls. Its first `live` threats fly; each is brought down `down_m` along its route from its entry, through the
   existing damage path with no battery as the source (the host reports it down by `allies`). The rest of its `count`
   is down by numbers from the start. The compiler checks that `down_m` lies on the route, east of the border.
-- **The end.** The player's jet stopped on the ground for 5 s after flying, or 8 s after it is lost (crashed or
-  ejected). What is still to come is resolved by numbers: every drone and cruise missile not down passes the sector
-  (launched or not); every ballistic missile is its wave's layer's; an allies' threat is the allies'. Leaving from the pause menu before the end logs
+- **The end.** The player's jet stopped on the ground for 5 s after flying, or the flight's end once the jet is lost
+  (crashed, shot down or ejected): what ends the flight closes the raid's record first (`terrain_view.gd`
+  `mission_over`, `sim_flight.gd` `close_records`), so the loss is logged once. What is still to come is
+  resolved by numbers: every drone and cruise missile not down passes the sector (launched or not); every ballistic
+  missile is its wave's layer's; an allies' threat is the allies'. Leaving before the end with the jet whole logs
   nothing: the prologue is not flown (../modern-iaf/docs/campaign-plan.md §7.4).
 
 ### 28.2 The calls

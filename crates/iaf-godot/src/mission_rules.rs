@@ -348,6 +348,13 @@ impl IafMissionRules {
         out
     }
 
+    /// Modern IAF: when the flight may end after an ejection, s after the last pull (`mission_rules::eject_end`):
+    /// `chute_open` when the player's parachute opened (< 0: none), `kit_down` how long after it the kit is down.
+    #[func]
+    fn eject_end(chute_open: f64, kit_down: f64) -> f64 {
+        mr::eject_end((chute_open >= 0.0).then_some(chute_open), kit_down)
+    }
+
     /// The debrief's bonus (FUN_0059a0f0): the MissBonus when passed, else trunc(-0.5 · bonus).
     #[func]
     fn debrief_bonus(bonus: i64, passed: bool) -> i64 {

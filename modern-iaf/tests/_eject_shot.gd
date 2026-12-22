@@ -5,8 +5,8 @@
 #     --log-file <t> --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_eject_shot.gd
 extends "res://../tests/godot/base.gd"
 
-## In a flight the debrief comes 5 s after the pull; air_start holds it open for the later ones.
-const SHOTS := [2.3, 2.8, 4.5, 7.0]
+## The view moves at 5 s; the flight ends at 9.1 s, the F-35I's at 8.7 (terrain_view.gd _eject_seen).
+const SHOTS := [2.8, 4.5, 5.1, 7.0, 8.0, 8.6, 9.0]
 
 
 func run() -> void:
@@ -15,14 +15,17 @@ func run() -> void:
 		return
 	await require_data()
 	var jet := OS.get_environment("SHOT_JET") if OS.has_environment("SHOT_JET") else "f15i"
-	var tv: Node = await load("res://tests/test_eject_own.gd").air_start(self, jet)
+	var tv: Node = await load("res://tests/test_eject_own.gd").air_start(self, jet, false)
 	var dir := OS.get_environment("SHOT_OUT")
 	DirAccess.make_dir_recursive_absolute(dir)
 	tv._eject()
 	var t0: float = tv._sim_time
 	for t: float in SHOTS:
-		while tv._sim_time - t0 < t:
+		while is_instance_valid(tv) and tv._sim_time - t0 < t:
 			await process_frame
+		if not is_instance_valid(tv) or current_scene != tv:
+			print("the flight ended before %.1f s" % t)
+			return
 		await _save(dir.path_join("%s_%.1f.png" % [jet, t]))
 		print("SHOT ", jet, " ", t, " seats ", tv._seats.size(), " parachuters ", tv._parachuters.size())
 	check(tv._chute != null, "%s: the player's parachute" % jet)

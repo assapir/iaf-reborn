@@ -1,9 +1,9 @@
 # A campaign CAP day (modern-iaf/docs/campaign-plan.md §14), headless, on a new pilot log: a defensive day of Epic
 # Fury found by its seed, a CAP station's four-ship picked; its mission written and compiled (IafCampaign.mission)
 # holds the station's raid with the day's drones; flown (Fly.prepare of the day's menu id): the raid's flow (raid.gd)
-# and the day's end node (campaign_day.gd) both run; at the raid's own end (raid.finish, which logs nothing) the day
-# ends: the war moves to the next day, the station's row counts the sector's drones down, the sortie is logged with
-# its debrief record.
+# and the day's end node (campaign_day.gd) both run; the player ejects: the raid closes
+# (it logs nothing itself) and with it the day: the war moves to the next day, the station's row counts the sector's
+# drones, the sortie is logged once with its debrief record.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_campaign_cap.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -75,9 +75,13 @@ func run() -> void:
 	var met := 0
 	for w in waves:
 		met += int(w.count)
-	# The raid's own end (its debrief record from the flow): the day's node ends the day with it on its next tick.
-	raid.finish()
-	check(raid.sortie == 0, "the raid logs nothing on a campaign day")
+	# The jet lost by an ejection: rule 1 ends the mission 5 s later, which closes the raid's record and with it the
+	# day's; the flight stays for the parachute.
+	var logged: int = JSON.parse_string(String(IafPilotLog.sorties(db, pilot))).size()
+	tv._eject()
+	await fly(tv, 6.0)
+	check(is_instance_valid(tv) and current_scene == tv, "the flight still there 6 s after the ejection")
+	check(raid.result.get("lost", false) and raid.sortie == 0, "the raid closed with the loss, logging nothing itself")
 	# The day's node ends the flight into the debrief once it has written the day: it may be freed by then, so its
 	# sortie is kept as it leaves the tree.
 	var got := {"sortie": 0}
@@ -91,6 +95,10 @@ func run() -> void:
 		got.sortie = cd.sortie
 	var rec = JSON.parse_string(String(IafPilotLog.debrief(db, int(got.sortie)))) if got.sortie > 0 else null
 	check(rec is Dictionary and rec.get("kind") == "campaign", "the sortie logged with its debrief record")
+	while is_instance_valid(tv) and current_scene == tv:
+		await process_frame
+	var now: int = JSON.parse_string(String(IafPilotLog.sorties(db, pilot))).size()
+	check(now == logged + 1, "one sortie logged (%d -> %d)" % [logged, now])
 	var after: Dictionary = JSON.parse_string(IafCampaign.state(db, pilot, CID))
 	check(int(after.day) == 3, "the next day")
 	var row := {}
@@ -98,8 +106,6 @@ func run() -> void:
 		for r in p.rows:
 			if p.task == "cap" and r.picked:
 				row = r
-	check(
-		not row.is_empty() and int(row.detail.of[0]) >= mini(met, int(row.detail.of[1])), "the station's row: %s" % row
-	)
+	check(not row.is_empty() and int(row.detail.of[1]) >= met, "the station's row: %s" % row)
 	IafCampaign.forget(db, pilot, CID)
 	quit()

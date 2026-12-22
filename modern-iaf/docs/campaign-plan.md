@@ -432,8 +432,9 @@ the same way when loaded again.
   §5; gap in §9.4).
 - A jet that ejected or was shot down: the pilot is missing; the next day's intel says rescued, captured or killed
   (inferred; rescue is not modelled).
-- A flight the player quits before its end does not count as flown (the user, 6 December 2026: "no"): nothing of it
-  is written back, and the day stays open on the same flight (inferred), as a quit mission is not logged today.
+- A flight the player quits before its end, with the jet whole, does not count as flown (the user, 6 December 2026:
+  "no"): nothing of it is written back, and the day stays open on the same flight (inferred), as a quit mission is not
+  logged today.
 
 ## 8. Winning and losing
 
@@ -528,8 +529,9 @@ Game logic is in Rust; Godot wires and draws.
   hands Rust each placed unit's parts and the parts destroyed, and the flight's jets: `State::resolve` writes them
   into the war in TOT order (a unit with half its parts or more destroyed is down; a lost jet's crew is missing),
   every other flight by numbers, and `iaf_campaign::debrief` gives the sortie's record (its targets' units down, its
-  jets lost; Debrief · Campaign). Its debrief opens; its Back opens the day's results. A flight left from the pause
-  menu writes nothing and the day stays open.
+  jets lost; Debrief · Campaign). Its debrief opens; its Back opens the day's results. Whatever ends the flight
+  writes the day first (`close_records`), a lost jet left from the pause menu included; a flight left with the jet
+  whole writes nothing and the day stays open.
 - The briefing, the Loadout screen and the debrief are the existing screens, fed by the generated mission.
 
 ### 9.4 What is missing (listed, not planned as built)

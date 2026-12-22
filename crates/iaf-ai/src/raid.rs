@@ -16,9 +16,9 @@
 //!   goal and gets no calls: its `live` threats fly and are brought down [`Wave::down_m`] along their route, east of
 //!   the border ([`Action::Down`] by [`ALLIES`]); the rest of its count is theirs by numbers from the start. An
 //!   allies' ballistic wave (the US Navy's SM-3s, a US Patriot) has no aims: all of it is theirs by numbers.
-//! - The mission ends when the player's jet stops on the ground after flying ([`STOP_S`]), or [`LOST_S`] after it is
-//!   lost. What is still to come then is resolved by numbers: every drone and cruise missile not down passes the
-//!   sector; every ballistic missile is its wave's layer's.
+//! - The mission ends when the player's jet stops on the ground after flying ([`STOP_S`]), or with the flight
+//!   once it is lost ([`Raid::end_now`]). What is still to come then is resolved by numbers: every drone and cruise
+//!   missile not down passes the sector; every ballistic missile is its wave's layer's.
 
 use crate::awacs;
 use crate::{ballistic, free_combat};
@@ -27,8 +27,6 @@ use iaf_flight::Vec3;
 
 /// The player's jet stopped on the ground this long ends the mission (s; inferred: the roll-out over).
 pub const STOP_S: f64 = 5.0;
-/// The mission ends this long after the player's jet is lost (s; inferred: the crash or the ejection seen).
-pub const LOST_S: f64 = 8.0;
 /// The scramble is said again this long after the start when the jet is still on the ground (s; the script's 3 min).
 const SCRAMBLE_AGAIN_S: f64 = 180.0;
 /// The picture call this long after the lift-off (s; the script: about T+3 with the take-off at T+2).
@@ -288,7 +286,6 @@ pub struct Raid {
     airborne_at: Option<f64>,
     said_on_patrol: bool,
     stopped_at: Option<f64>,
-    lost_at: Option<f64>,
     said_scramble_again: bool,
     said_picture: bool,
     called: Vec<f64>,
@@ -351,7 +348,6 @@ impl Raid {
             airborne_at: None,
             said_on_patrol: false,
             stopped_at: None,
-            lost_at: None,
             said_scramble_again: false,
             said_picture: false,
             called: vec![f64::NEG_INFINITY; n],
@@ -427,14 +423,10 @@ impl Raid {
             self.calls(t, up, f, &mut out);
         }
         self.zones(t, dt, f, &mut out);
-        // The end: stopped on the ground after flying, or lost.
+        // The end: stopped on the ground after flying. A lost jet ends the flight, and the host the raid (`end_now`).
         self.stopped_at = if f.stopped && self.airborne_at.is_some() { self.stopped_at.or(Some(t)) } else { None };
-        if f.lost {
-            self.lost_at = self.lost_at.or(Some(t));
-            self.tally.lost = true;
-        }
-        let stop = self.stopped_at.is_some_and(|s| t - s >= STOP_S);
-        if stop || self.lost_at.is_some_and(|s| t - s >= LOST_S) {
+        self.tally.lost |= f.lost;
+        if self.stopped_at.is_some_and(|s| t - s >= STOP_S) {
             self.finish();
             out.push(Action::End);
         }
@@ -874,8 +866,8 @@ mod tests {
         let mut r = Raid::new(plan(), "Alpha_r");
         r.step(&Facts { on_ground: true, ..facts(0.0, Vec3::ZERO, vec![]) });
         r.step(&Facts { lost: true, ..facts(5.0, Vec3::ZERO, vec![]) });
-        assert!(r.step(&Facts { lost: true, ..facts(5.0 + LOST_S, Vec3::ZERO, vec![]) }).contains(&Action::End));
-        assert!(r.tally.lost);
+        r.end_now();
+        assert!(r.tally.lost && r.ended);
         assert_eq!(r.tally.passed(), 4, "both waves of drones");
         let b = r.tally.threats.iter().find(|t| t.kind == Kind::Ballistic).unwrap();
         assert_eq!(b.fate, Fate::Numbers("arrow3".into()));

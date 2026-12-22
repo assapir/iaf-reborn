@@ -27,6 +27,6 @@ Eject when the jet is out of control and has not recovered by 10,000 ft above th
 #in-sim[
   - #key("Eject (press 3 times)"): three presses, each within a second of the one before. #sym.arrow.r *The canopy goes, the rear seat fires, then yours 0.4 seconds later, and the parachutes open.* The engines wind down as after a flame-out, and the controls are dead.
   - The height and the speed at ejection make no difference in the sim: the seat works from any height and speed. #row("EJECT_HANDLE"): three pulls within a second eject, as #key("Eject (press 3 times)").
-  - The flight ends 5 seconds after the last pull, before your survival kit comes down on its line.
+  - After 5 seconds the view moves to your parachute. The flight ends about 9 seconds after the last pull, once the survival kit has come down on its line.
   - #term("Not modelled"): the canopy's failure to separate, the kit's own handle and raft.
 ]

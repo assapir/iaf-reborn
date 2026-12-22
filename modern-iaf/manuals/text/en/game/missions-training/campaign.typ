@@ -46,7 +46,7 @@ The buttons under the panel:
 + On the debrief, select #scr("back_missions").
   #then[The #cmp screen opens with #strong(scr-text("cmp_continue").replace("%d", "1")).]
 
-A prologue left from the pause menu does not count: the #cmp screen offers #scr("fc_start") again, which opens the same prologue.
+A prologue left from the pause menu before you lose your jet does not count: the #cmp screen offers #scr("fc_start") again, which opens the same prologue.
 
 === The day <campaign-day>
 

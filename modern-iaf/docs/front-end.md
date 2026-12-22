@@ -58,10 +58,10 @@ At a training mission's goal the flight pauses under a panel in the pause menu's
   back in that flight, and the pass stays stored. Esc also continues, so Esc never ends the flight by accident.
 - **Debrief** ends the flight into its debrief, as the pause menu's End the flight does.
 
-The panel waits until the radio has said every line already queued (the tower's last answer), so the pause never cuts
-a voice; the flight runs on meanwhile. The pilot's notebook (H) and the radio menu are put away when the panel opens.
-A fail ends the flight about 5 s later into its debrief, the reason first, with nothing over the view meanwhile (only
-radio over the flight, the user 2026-11-25; [training.md](training.md) §9).
+The panel waits until the radio has said every line already queued (the tower's last answer), so the pause never cuts a
+voice; the flight runs on meanwhile. The pilot's notebook (H) and the radio menu are put away when the panel opens. A
+fail ends the flight about 5 s later (an ejection: about 9 s) into its debrief, the reason first, with nothing over the
+view meanwhile (only radio over the flight, the user 2026-11-25; [training.md](training.md) §9).
 
 Over a flight, Esc opens the pause menu: the mission and the jet flown ("Take-off · F-16I Sufa"), then Continue the
 flight, Settings, End the flight, Quit to desktop ("יציאה לשולחן העבודה"; it asks "Quit the sim?" first; the user,
@@ -291,10 +291,10 @@ and A168; `menu/campaign_page.gd`, the war's rules in `crates/iaf-campaign` thro
   at its squadron's base, the route over the tanker's track and the push point to the target and home, the day's
   time, date and weather, the record's load, and the target's area as the war left it. Flown to its end (landed and
   stopped, or the jet lost; `flight/campaign_day.gd`) the day is resolved with what the flight did and its debrief
-  opens (Fly again greyed: a day is flown once), whose Back opens the day's results; left from the pause menu it is
+  opens (Fly again greyed: a day is flown once), whose Back opens the day's results; left with the jet whole it is
   not flown and the day stays open. The prologue flies its own mission
   (The Great Drone Night, docs/ai.md §28): flown to its end (landed, or the jet lost) its debrief opens and day 1 is
-  next, the debrief's Back opens the Campaign screen; left from the pause menu it is not flown. Its debrief's band
+  next, the debrief's Back opens the Campaign screen; left with the jet whole it is not flown. Its debrief's band
   reads Debrief · Campaign (תחקיר · מערכה; a training sortie's reads Debrief · Training).
 - **The day's results:** the packages' targets with their results (Destroyed, Damaged, Missed; "3 of 4", "moved before
   TOT"), the picked flight's row marked; the enemy's day (the salvos at Israel, the sites repaired, the moves; "—"

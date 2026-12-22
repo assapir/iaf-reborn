@@ -586,6 +586,7 @@ No "ejected"/"rescued"/"MIA" strings exist in the exe or the menu texts. The pla
 - a short ejection (AGL < 50 m, or < 200 m with |roll| > 90°) opens the FlyTSD at once (event 0x7f); the debrief
   follows 5 s of sim time after the player leaves it (UNCERTAIN in the original);
 - without a mission the flight ends after 5 s;
+- Modern IAF's flight stays until the parachute was seen ([f15i.md](f15i.md) §4.7);
 - the radio says "<callsign> ejected" (EJECTED_PHRASE, docs/radio.md §4) at +4.5 s.
 
 ### 5.5 Landed handler (`FUN_00440f90`)

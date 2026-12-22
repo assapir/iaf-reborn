@@ -444,8 +444,9 @@ mod tests {
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
     /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
-    /// 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), and
-    /// `below_light`, which only Modern IAF's Loadout screen reads.
+    /// 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
+    /// which only Modern IAF's Loadout screen reads, and `front_seat_delay`, which only Modern IAF's ejection reads
+    /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together).
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -472,6 +473,7 @@ mod tests {
                         "cg_aft_m",
                         "course",
                         "below_light",
+                        "front_seat_delay",
                     ]
                     .contains(k)
                 }),

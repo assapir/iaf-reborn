@@ -6,7 +6,7 @@ One canopy covers both seats. It is hinged at its aft end; #row("CANOPY_SWITCH")
 
 === Ejection seat
 
-Each seat is an ACES II ejection seat. Pulling the ejection handle jettisons the canopy and fires the seat. The ejection safety lever locks the handle; the #row("lamp_caution_seat_not_armed_0") caution light is on while it is locked#fm[page 1-161]. When to eject is in @ejection.
+Each seat is an ACES II ejection seat. Pulling the ejection handle jettisons the canopy and fires the seat. The ejection safety lever locks the handle; the #row("lamp_caution_seat_not_armed_0") caution light is on while it is locked#fm[page 1-161]. When the front pilot pulls the handle, both seats go: the rear first, the front 0.4 seconds later#fm[page 1-220] (the F-16D's manual; inferred the same for the F-16I). When to eject is in @ejection.
 
 === Oxygen
 

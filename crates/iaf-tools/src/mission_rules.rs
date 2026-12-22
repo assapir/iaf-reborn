@@ -119,6 +119,18 @@ pub fn counter_action(v: i64, op: i64, x: i64) -> Option<i64> {
     }
 }
 
+/// Ours, Modern IAF: the pilot hangs under the open parachute, its kit down, this long before the flight ends (s;
+/// inferred: the fly-by view needs about 3 s to reach the parachute it turned to at 5 s).
+pub const CHUTE_HANG_S: f64 = 3.0;
+/// The earliest end after an ejection: rule 1's delay (s, `ALL_DEAD_DELAY`; FUN_00599da0).
+pub const EJECT_END_S: f64 = 5.0;
+
+/// Ours, Modern IAF: when the flight may end after an ejection, s after the last pull. `chute_open`: when the
+/// player's parachute opened (None: none did), `kit_down`: how long after that its survival kit is down.
+pub fn eject_end(chute_open: Option<f64>, kit_down: f64) -> f64 {
+    chute_open.map_or(EJECT_END_S, |t| (t + kit_down + CHUTE_HANG_S).max(EJECT_END_S))
+}
+
 /// FUN_0059a0f0's bonus: the mission's MissBonus when passed, else trunc(-0.5 · bonus).
 pub fn debrief_bonus(bonus: i64, passed: bool) -> i64 {
     if passed { bonus } else { (-0.5 * bonus as f64) as i64 }
@@ -182,6 +194,14 @@ mod tests {
         assert_eq!(player_flight(&[l(1, 1, true), l(2, 2, true)], 2), Some((1, 2)));
         assert_eq!(player_flight(&[l(2, 3, true), l(1, 1, false)], 4), Some((0, 3)));
         assert_eq!(player_flight(&[l(1, 1, false), l(1, 2, true)], 0), None);
+    }
+
+    #[test]
+    fn the_flight_waits_for_the_parachute() {
+        // The seat leaves at 2 s (the F-15I's front at 2.4) and opens about 1.7 s later.
+        assert!((eject_end(Some(3.7), 2.0) - 8.7).abs() < 1e-9);
+        assert!((eject_end(Some(4.1), 2.0) - 9.1).abs() < 1e-9);
+        assert_eq!((eject_end(None, 2.0), eject_end(Some(-1.0), 2.0)), (EJECT_END_S, EJECT_END_S));
     }
 
     #[test]

@@ -1019,10 +1019,11 @@ func _enemy_of_player(ent: Dictionary) -> bool:
 ## The player ejected (FUN_005485a0, docs/mission-runtime.md §5.4): the player no longer counts as
 ## alive (control mode 0), so the role rules run at once (role "survive": misc audio 0x4c4, failed)
 ## and game event 0x82 ends the flight into the debrief 5 s later. The jet itself is not destroyed
-## here; its later crash does not run the rules again.
+## here; its later crash does not run the rules again. In a falling jet (state 3) the control mode is 0 already:
+## there the original's rules wait for the wreck; where the ejection ends the sortie they run at the pull too.
 func player_ejected() -> void:
 	var p := player_entity()
-	if not p.is_empty() and p.control != 0:
+	if not p.is_empty() and (p.control != 0 or Settings.eject_ends_sortie()):
 		p.control = 0
 		_role_rules(p)
 

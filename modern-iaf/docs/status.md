@@ -10,8 +10,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   its reason and Retry on its row, and Next goes on to Done.
 - **The ejection's seat and parachute (2026-12-22, approved by the user the same day;
   [docs/f15i.md](../../docs/f15i.md) §4.7):** every jet throws its own crew figure, then a parachute canopy over it and
-  the survival kit on its line, which the debrief, 5 s after the pull, mostly cuts off. The F-15I ejects both seats, the rear first and the front 0.4 s later; the other
-  two-seaters' leave together. Pictures by `modern-iaf/tests/_eject_shot.gd`. Inferred: the canopy's size and colour,
+  the survival kit on its line. The two-seat jets eject both seats, the rear first and the front 0.4 s later
+  (the F-15I's and the F-16D's manuals; the Sufa's inferred from the F-16D). The flight stays about 9 s after the pull, until the pilot has hung under the open
+  parachute (the user, 22 Dec: "yes"). A raid's record is closed by whatever ends the flight, so a jet lost in the
+  prologue or on a CAP day is logged once. Pictures by `modern-iaf/tests/_eject_shot.gd`. Inferred: the canopy's size and colour,
   the kit's timing.
 - **The F-15I Ra'am's auto acquisition switch forward and the Python 5's HUD letter (2026-12-22, the user, 21 Dec: "FINISH
   THE F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.3):** TMS forward (record 266, Alt + F2)

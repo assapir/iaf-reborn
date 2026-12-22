@@ -197,9 +197,12 @@ func _watch_run() -> void:
 
 
 ## The player asked to quit: from here the run counts as ended cleanly, so a game that takes seconds to close (setup's
-## last step, a load) and is ended by hand is no crash.
+## last step, a load) and is ended by hand is no crash. A flight quit with the jet lost keeps its record.
 func quit() -> void:
 	IafTelemetry.quitting()
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("close_if_lost"):
+		scene.close_if_lost()
 	await super()
 
 

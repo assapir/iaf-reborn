@@ -1037,7 +1037,7 @@ func _process(delta: float) -> void:
 		_comms_jam = false
 	if float(host._sim_time) >= _end_at:
 		trainer.run_ended()
-		host._end_flight(true)  # into the debrief (Settings.flown_sortie)
+		host.mission_over(true)  # into the debrief (Settings.flown_sortie)
 	if open and Time.get_ticks_msec() - _menu_at > MENU_S * 1000.0:
 		set_open(false)  # not in use
 	_throttle_step()
@@ -1249,6 +1249,15 @@ func _telemetry_frame() -> void:
 		IafTelemetry.frame((now - _tel_at) / 1000.0)
 	_tel_at = now
 	_tel_frame = n
+
+
+## The mission is over (terrain_view.gd mission_over) or left with the jet lost: the raid's record, then the campaign
+## day's, which reads it, each written once.
+func close_records() -> void:
+	for flow in ["Raid", "CampaignDay"]:
+		var n := get_node_or_null(flow)
+		if n != null:
+			n.close()
 
 
 ## How the flight ended, for telemetry (§2.3): ejected, crash (the jet), pass or fail (the mission's debrief record:

@@ -55,6 +55,6 @@ To leave a flight at any moment:
 #idx("Ejection, in the game")#warning[An ejection ends the flight. The key works at any moment, on the ground too, as long as the jet is in one piece: once it has blown up in the air, the key does nothing and the flight ends 5 seconds later. It needs three presses so that one stray press does nothing.]
 
 + Press #key("Eject (press 3 times)") three times.
-  #then[The seat leaves the jet. Every sound and the radio stop. The view stays outside, on the seat and the jet.]
+  #then[The seat leaves the jet. Every sound and the radio stop. The view stays outside, on the seat and the jet, then moves to your parachute.]
 
-The flight is over; its debrief opens 5 seconds later (@debrief). When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection") and the #other("f35i", "ejection").
+The flight is over; its debrief opens about 9 seconds after the last press (@debrief). When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection") and the #other("f35i", "ejection").

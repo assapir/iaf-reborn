@@ -61,8 +61,14 @@ func run() -> void:
 	var hit: Dictionary = placed[0]
 	hit.state = 3
 	cd.db = db
-	cd.finish()
+	# The jet lost by an ejection: the day is written at once, the flight stays for the parachute.
+	var t0: float = tv._sim_time
+	tv._eject()
+	while cd.result.is_empty() and tv._sim_time - t0 < 3.0:
+		await process_frame
 	check(cd.result.get("debrief") is Dictionary, "the day resolved with the flight")
+	await fly(tv, 6.0 - (tv._sim_time - t0))
+	check(is_instance_valid(tv) and current_scene == tv, "the flight still there 6 s after the ejection")
 	var after: Dictionary = JSON.parse_string(IafCampaign.state(db, pilot, CID))
 	var id := String(hit.cid)
 	check(int(after.day) == 2, "day 2 next")
