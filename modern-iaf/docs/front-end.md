@@ -1410,9 +1410,12 @@ the front end's look (§4), mirrored in Hebrew. It shows:
 - **Report the problem on GitHub:** opens a new issue on `github.com/assapir/iaf-reborn` in the browser
   (`OS.shell_open`). The title is the failure's line. The body holds the step, the build (the extension's commit, the
   Godot version), the OS and its version, the GPU, its vendor, the renderer and the driver API, then the log's last 60
-  lines. The link stays within 8,000 characters: the log's oldest lines go first. The issue is public, so the player's
-  home folder, which holds their user name, reads `~` in the title and the log's lines, and so does a folder of that
-  name elsewhere in a path (a Linux drive's `/run/media/<user name>/`; `hide_home`);
+  lines. The link stays within 8,000 characters: the log's oldest lines go first. The issue is public, so `hide_home`
+  writes `~` in the title, the step and the log's lines for the player's home folder, any other folder under `Users`
+  or `home`, the player's user name as a whole word (one of one or two letters only as a folder), an e-mail address, a
+  Windows short name (`DANALO~1`) and a network computer's name. It reads either slash, doubled or URL-encoded, and in
+  doubt hides too much. Two limits, at a path's end: another account's name with a comma shows what follows the comma,
+  and a folder that starts with the user name and a space (`D:\Dana Lowe`) shows its second word;
 - **Quit.**
 
 **Settings → General → Report a problem** ("דיווח על תקלה") opens the same issue at any time (`front_end.gd`
