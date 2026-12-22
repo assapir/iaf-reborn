@@ -76,7 +76,16 @@ func draw(d) -> void:
 	d.text(Vector2(SCOPE.end.x - d.text_width(scale, SMALL) - 1, SCOPE.position.y + 6), scale, SMALL, col)
 	if not real.is_empty():
 		var prf := String(ap.get("prf", "HI"))
-		d.text(Vector2(SCOPE.position.x + 5, SCOPE.end.y - 2), "%d %s" % [int(real.bars), prf], SMALL, col)
+		# HDR (TWS) and RAM (RWS on a bugged contact) from the auto acquisition switch forward, after the PRF.
+		var mode_tag: String = "HDR" if mode == 5 and bool(ap.get("hdr", false)) else ""
+		if mode == 4 and bool(ap.get("ram", false)):
+			mode_tag = "RAM"
+		d.text(
+			Vector2(SCOPE.position.x + 5, SCOPE.end.y - 2),
+			("%d %s %s" % [int(real.bars), prf, mode_tag]).strip_edges(),
+			SMALL,
+			col
+		)
 	# SNIFF listens (no radiating); FLOOD's beam ranges the nearest aircraft ahead for the gun (its range in NM).
 	if bool(ap.get("sniff", false)):
 		d.text(Vector2(0, 92), "SNIFF", SMALL + 1.0, col, 1, 132.0)
@@ -158,6 +167,8 @@ func draw(d) -> void:
 		else:
 			d.fill(Rect2(p - Vector2(2, 1), Vector2(4, 2)), col)  # a search hit
 		d.shown.aa.tracks += 1
+		if int(ct.get("raid", 0)) > 1:  # an unresolved raid: its aircraft count beside the return (RAM resolves it)
+			d.text(p + Vector2(4, 0), "%d" % int(ct.raid), SMALL, col)
 	# A jammer beyond its burn-through: a dashed strobe at its azimuth (docs/radar.md §8; the VSD's).
 	if not blank:
 		for az: float in r.get("strobes", PackedFloat64Array()):

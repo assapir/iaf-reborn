@@ -118,6 +118,19 @@ func _apg70(f) -> void:
 	check(c.mpd.vtrs().rcd[0] and not sh.legends.has("RCD"), "PB12: the left MPD records, its clock time for RCD")
 	f.press(_osb(12))
 	check(not c.mpd.vtrs().rcd[0], "PB12 again: recording stops")
+	# TMS forward (record 266, command 305 p1 3): TWS's HDR halves the scan; RWS needs a bugged contact for RAM.
+	w.radar_event(w.RADAR_TMS, 4)
+	check(not bool(ap.call().ram), "TMS forward in RWS with nothing bugged: no RAM")
+	w.radar_event(w.RADAR_TMS, 2)
+	check(int(w.radar.mode) == 5, "TMS right: TWS")
+	var half := float(w.radar.real.half)
+	w.radar_event(w.RADAR_TMS, 4)
+	check(bool(ap.call().hdr) and is_equal_approx(float(w.radar.real.half), half * 0.5), "TMS forward in TWS: HDR")
+	w.radar_event(w.RADAR_TMS, 4)
+	check(not bool(ap.call().hdr), "TMS forward again: HDR off")
+	w.radar_event(w.RADAR_TMS, 2)
+	w.radar_event(w.RADAR_TMS, 2)
+	check(int(w.radar.mode) == 4 and not bool(w.radar.real.vsr), "TMS right twice: back to RWS")
 	await fly(tv, 0.5)
 
 

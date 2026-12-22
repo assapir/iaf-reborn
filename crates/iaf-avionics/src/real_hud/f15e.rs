@@ -330,7 +330,8 @@ fn boxed(p: &mut Vec<Prim>, x0: f64, y: f64, x1: f64, t: &str, align: Align) {
 }
 
 /// The missile count's type letter (window 5): A for the AIM-120A, F / M for the AIM-7F / M, J / P / L / M for the
-/// AIM-9s; none for a missile the F-15E's manual does not list (the Pythons, the AIM-9X: open).
+/// AIM-9s; P for the Python 5 (inferred: the F-15E's manual lists no Python; the user approved the letter, 22 Dec 2026);
+/// none for the AIM-9X.
 fn letter(name: &str) -> &'static str {
     match name {
         "AMRAAM" => "A",
@@ -338,6 +339,7 @@ fn letter(name: &str) -> &'static str {
         "AIM-7M" => "M",
         "AIM-9L" => "L",
         "AIM-9M" => "M",
+        "PYTH-5" => "P",
         _ => "",
     }
 }
@@ -598,7 +600,7 @@ mod tests {
         i.weapons.hud_mode = 1;
         i.weapons.srm = 2;
         i.weapons.name = "PYTH-5".into();
-        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"S2"), "no letter for the Python");
+        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"S2P"), "the Python 5's P (inferred)");
     }
 
     /// Window 19 in A-A (fig. 1-23 sheet 4): the prelaunch time of flight steady between Rmax and Rmin, the MRM in

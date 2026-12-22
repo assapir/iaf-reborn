@@ -49,6 +49,7 @@ fn contact(r: &Radar, c: &Contact) -> VarDictionary {
         "type" => c.type_code,
         "alt" => c.pos.z,
         "mach" => c.mach,
+        "raid" => i64::from(c.raid),
         "closure" => c.closure_kt,
         "age" => r.now() - c.seen,
         "scope" => { let (x, y) = r.scope_xy(c); Vector2::new(x as f32, y as f32) },
@@ -359,13 +360,14 @@ impl IafRadar {
         self.with(|r, _| r.toggle_exp());
     }
 
-    /// Ours, the real FCR: the TMS (0 up, 1 down, 2 right, 3 left).
+    /// Ours, the real FCR: the TMS (0 up, 1 down, 2 right, 3 left, 4 forward: the F-15I's HDR / RAM / SS).
     #[func]
     fn tms(&mut self, dir: i64, now: f64) {
         let dir = match dir {
             0 => Tms::Up,
             1 => Tms::Down,
             2 => Tms::Right,
+            4 => Tms::Forward,
             _ => Tms::Left,
         };
         self.with(|r, i| r.tms(dir, now, i));
@@ -568,6 +570,8 @@ impl IafRadar {
                         "flood_m" => a.flood_m.unwrap_or(-1.0),
                         "flood_key" => &GString::from(a.flood_key.as_deref().unwrap_or("")),
                         "vi" => a.vi,
+                        "hdr" => a.hdr,
+                        "ram" => a.ram,
                         "sniff" => r.sniffing(),
                     }
                 }),

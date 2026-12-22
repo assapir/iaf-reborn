@@ -3947,6 +3947,10 @@ func _command(cmd: Array) -> bool:
 			# the weapon mode select switch's MRM / SRM / GUN.
 			if weapons != null and cockpit.mpd != null and p1 in [0, 1, 2]:
 				_f15_weapon_mode(p1)
+			# p1 3 the auto acquisition switch forward (TO 1F-15E-1 fig. 1-13): TWS's HDR, RWS's RAM, ACM's SS / BST.
+			elif p1 == 3 and weapons != null and not weapons.radar.real.is_empty():
+				cockpit.radar_mfd()
+				weapons.radar_event(weapons.RADAR_TMS, 4)
 		300:
 			# Ours, the F-35I's panoramic display keys (Modern IAF's keys.json; pcd.gd key): p1 0 MENU, 1 / 2 its cursor,
 			# 3 select, 4 the next window, 5 widen, 6 enlarge, 7 SWAP, 8 the next preset.

@@ -142,6 +142,16 @@ const CHAN_M: f64 = 55_560.0;
 const FLOOD_DEG: f64 = 10.0;
 const FLOOD_M: f64 = 9_260.0;
 
+/// HDR TWS (the auto acquisition switch forward in TWS, fig. 1-13: "SS/BST - HIGH DATA RATE TWS/RAM"): the scan's
+/// azimuth shrinks by this factor, so the frame (and each track's update) is as much shorter (inferred: the TO names
+/// the mode and gives no numbers).
+const HDR_K: f64 = 0.5;
+/// RAM, the raid assessment mode (the same switch in RWS on a bugged contact): returns inside one beam cell are one
+/// raid return, its count beside the blip; RAM resolves the bugged group into its aircraft (inferred cell: 3.3 deg
+/// across, 0.5 NM deep).
+const RAID_AZ: f64 = 3.3 * PI / 180.0;
+const RAID_M: f64 = 926.0;
+
 /// The F-15I's APG-70 settings (fig. 1-28's legends), indices into the tables above.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Apg70 {
@@ -164,6 +174,9 @@ pub struct Apg70 {
     pub flood_key: Option<String>,
     /// VI: the visual ident mode (the HUD's target Mach, window 7).
     pub vi: bool,
+    /// HDR TWS and RAM (the auto acquisition switch forward; `Radar::tms`).
+    pub hdr: bool,
+    pub ram: bool,
 }
 
 impl Default for Apg70 {
@@ -180,6 +193,8 @@ impl Default for Apg70 {
             flood_m: None,
             flood_key: None,
             vi: false,
+            hdr: false,
+            ram: false,
         }
     }
 }
@@ -294,6 +309,8 @@ pub enum Tms {
     Down,
     Right,
     Left,
+    /// The F-15I's auto acquisition switch forward (TO 1F-15E-1 fig. 1-13): HIGH DATA RATE TWS, RWS's RAM, ACM's SS / BST.
+    Forward,
 }
 
 /// A scan volume (deg): azimuth centre and half width, elevation low and high; `body` about the jet's axes, else
@@ -421,7 +438,11 @@ impl Real {
 
     /// The azimuth half width and bars of the RWS / TWS scan.
     pub fn scan(&self, tws: bool) -> (f64, u8) {
-        if tws { TWS_SCANS[self.tws] } else { (RWS_AZ[self.rws_az], RWS_BARS[self.rws_bars]) }
+        match (tws, &self.apg70) {
+            (true, Some(a)) if a.hdr => (TWS_SCANS[self.tws].0 * HDR_K, TWS_SCANS[self.tws].1),
+            (true, _) => TWS_SCANS[self.tws],
+            _ => (RWS_AZ[self.rws_az], RWS_BARS[self.rws_bars]),
+        }
     }
 
     /// The cursor's azimuth off the nose (deg).
@@ -729,6 +750,8 @@ pub struct Contact {
     pub closure_kt: f64,
     pub vel: Vec3,
     pub seen: f64,
+    /// Ours, the F-15I's RWS: the returns this one stands for, 2 or more when a raid is unresolved (0 otherwise).
+    pub raid: u8,
 }
 
 impl Contact {
@@ -1487,12 +1510,22 @@ impl Radar {
             .iter()
             .filter(|c| keep(c) && !list.iter().any(|n| n.key == c.key))
             .map(|c| if self.mode == Mode::Tws { c.extrapolated(since, own) } else { c.clone() })
+            .map(|c| Contact { raid: 0, ..c })
             .collect();
         for c in kept {
             insert(&mut list, Some(c));
         }
         if self.real.is_some() && self.mode == Mode::Tws {
             list.truncate(TWS_FILES);
+        }
+        // Ours, the F-15I's RWS: returns inside one beam cell are a raid, unless RAM resolves the bugged group.
+        let lrs = self.mode == Mode::Lrs;
+        if let Some(r) = self.real.as_mut().filter(|r| r.apg70.is_some() && !r.vsr && lrs) {
+            if let Some(a) = r.apg70.as_mut().filter(|_| r.sam.is_empty()) {
+                a.ram = false;
+            }
+            let ram = r.apg70.as_ref().is_some_and(|a| a.ram);
+            list = raid_merge(list, &r.sam, ram);
         }
         // TGT HIS: RWS keeps its last frames' search returns (TGT HIS n shows n frames, the current one included).
         if let Some(r) = &mut self.real
@@ -1964,8 +1997,25 @@ impl Radar {
             Tms::Right if acm => self.acm_pattern(Acm::Sixty, now, input),
             Tms::Left if acm => self.acm_pattern(Acm::Slew, now, input),
             Tms::Right if matches!(self.mode, Mode::Lrs | Mode::Tws) => self.cycle_submode(now, input),
+            Tms::Forward => self.forward(now, input),
             _ => {}
         }
+    }
+
+    /// The F-15I's auto acquisition switch forward (fig. 1-13): TWS toggles HDR; RWS with a bugged contact toggles
+    /// RAM (bugs gone, RAM goes); ACM's SS (the 30 x 20 pattern) and BST (the boresight) alternate.
+    fn forward(&mut self, now: f64, input: &Input) {
+        let Some(r) = &mut self.real else { return };
+        let Some(a) = &mut r.apg70 else { return };
+        match self.mode {
+            Mode::Tws => a.hdr = !a.hdr,
+            Mode::Lrs if !r.vsr && !r.sam.is_empty() => a.ram = !a.ram,
+            Mode::Acm if r.acm == Acm::Twenty => self.tms(Tms::Up, now, input),
+            Mode::Acm | Mode::Bore => self.acm_pattern(Acm::Twenty, now, input),
+            _ => return,
+        }
+        self.next_scan = 0.0;
+        self.dirty = true;
     }
 
     /// An ACM pattern (out of BORE, a lock dropped).
@@ -2551,6 +2601,7 @@ fn hit(
         closure_kt: (own.vel - u.vel).dot(d / dist) * KT,
         vel: u.vel,
         seen: 0.0,
+        raid: 0,
     })
 }
 
@@ -2762,6 +2813,39 @@ pub fn line_of_sight(a: Vec3, b: Vec3, terrain: &dyn Fn(Vec3) -> Option<f64>) ->
     true
 }
 
+/// Returns inside one beam cell as one raid return (the first in priority order, or the bugged one) with its count;
+/// with `ram` a group holding a bugged contact stays resolved. Order kept.
+fn raid_merge(list: Vec<Contact>, bugged: &[String], ram: bool) -> Vec<Contact> {
+    let bug = |c: &Contact| bugged.contains(&c.key);
+    let near = |a: &Contact, b: &Contact| (a.az - b.az).abs() < RAID_AZ && (a.dist - b.dist).abs() < RAID_M;
+    let mut order: Vec<usize> = (0..list.len()).collect();
+    order.sort_by_key(|&i| !bug(&list[i]));
+    let (mut gone, mut count) = (vec![false; list.len()], vec![1u8; list.len()]);
+    for &i in &order {
+        if gone[i] {
+            continue;
+        }
+        let group: Vec<usize> = order
+            .iter()
+            .copied()
+            .filter(|&j| j != i && !gone[j] && !bug(&list[j]) && near(&list[i], &list[j]))
+            .collect();
+        let held = ram && (bug(&list[i]) || order.iter().any(|&j| j != i && bug(&list[j]) && near(&list[i], &list[j])));
+        if held {
+            continue;
+        }
+        for j in group {
+            gone[j] = true;
+            count[i] = count[i].saturating_add(1);
+        }
+    }
+    list.into_iter()
+        .enumerate()
+        .filter(|&(i, _)| !gone[i])
+        .map(|(i, c)| Contact { raid: if count[i] > 1 { count[i] } else { 0 }, ..c })
+        .collect()
+}
+
 /// Sorted insert, 15 at most (`FUN_004b08e0`): when full, a record replaces the last only with a strictly higher
 /// priority.
 fn insert(list: &mut Vec<Contact>, record: Option<Contact>) {
@@ -2902,6 +2986,44 @@ mod tests {
     /// A jet `km` ahead, `deg` right, flying toward us (closing) or away faster than us (opening).
     fn ahead(key: &str, deg: f64, km: f64, closing: bool) -> Unit {
         Unit { vel: Vec3::new(0.0, if closing { -200.0 } else { 400.0 }, 0.0), ..at(key, deg, km, 0.0) }
+    }
+
+    #[test]
+    fn forward_ram_resolves_a_raid_and_hdr_shortens_the_tws_frame() {
+        // Three jets inside one beam cell, a fourth apart.
+        let units = [
+            ahead("a", 0.0, 60.0, true),
+            ahead("b", 0.5, 60.2, true),
+            ahead("c", -0.5, 60.4, true),
+            ahead("far", 20.0, 60.0, true),
+        ];
+        let mut r = raam(&units);
+        let raid = |r: &Radar, k: &str| r.contacts().iter().find(|c| c.key == k).map(|c| c.raid);
+        assert_eq!(r.contacts().len(), 2, "the cell is one return");
+        assert_eq!(raid(&r, "a"), Some(3));
+        r.tms(Tms::Forward, 0.1, &scene(&units));
+        assert!(!r.apg70().unwrap().ram, "RAM needs a bugged contact");
+        assert!(r.lock_key("a"));
+        r.tms(Tms::Forward, 0.3, &scene(&units));
+        assert!(r.apg70().unwrap().ram);
+        r.update(10.0, &scene(&units));
+        assert_eq!(r.contacts().len(), 4, "RAM resolves the bugged group");
+        r.tms(Tms::Down, 10.1, &scene(&units));
+        r.update(20.0, &scene(&units));
+        assert!(!r.apg70().unwrap().ram, "the bugs go, RAM goes");
+        assert_eq!(r.contacts().len(), 2);
+        // HDR in TWS: half the azimuth, half the frame.
+        r.tms(Tms::Right, 20.1, &scene(&units));
+        assert_eq!(r.mode(), Mode::Tws);
+        let before = r.real().unwrap().scan(true).0;
+        r.tms(Tms::Forward, 20.2, &scene(&units));
+        assert!(r.apg70().unwrap().hdr);
+        assert_eq!(r.real().unwrap().scan(true).0, before * HDR_K);
+        // The F-16's radar has no auto acquisition switch forward.
+        let mut f = Radar::new(F16I, None, Some(Fcr { sam_tracks: 4 }), true);
+        f.update(0.0, &scene(&units));
+        f.tms(Tms::Forward, 0.1, &scene(&units));
+        assert!(f.apg70().is_none());
     }
 
     #[test]

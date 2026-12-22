@@ -182,7 +182,7 @@ Terms used on this page:
   each display stepping through its programmed formats. Record 264 (command 240 p1 4), Alt + F5, presses the castle
   switch; a move within 2 s then takes command of that display's format ([f15i.md](f15i.md) §4.2).
   The F-15I's HOTAS switches take the keys of the same functions, their labels naming the F-15 switch: V / Shift + V
-  the weapon mode select switch's SRM / MRM and record 265 (command 305 p1 2), Alt + F1, its GUN; ] BOAT forward,
+  the weapon mode select switch's SRM / MRM and record 265 (command 305 p1 2), Alt + F1, its GUN, and record 266 (command 305 p1 3), Alt + F2, the auto acquisition switch forward (HDR in TWS, RAM in RWS, SS / BST in ACM); ] BOAT forward,
   Shift + / BOAT aft; the cursor keys and / the TDC; Alt + Up / Down the thumbwheel; Shift + W, `\` and O the COOLIE
   up, down and outboard; Shift + M the nosewheel steering button ([f15i.md](f15i.md) §4.3).
   The F-15I's two engines (records 298–303, command 320: p1 0–3, 17 and 18 the switch, p2 -1 the next position;

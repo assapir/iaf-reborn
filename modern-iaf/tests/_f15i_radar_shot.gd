@@ -98,6 +98,15 @@ func run() -> void:
 		for osb in range(1, 21):
 			if c.mfds[0].f15.pb_of(osb) == pb:
 				c.mfds[0].f15.press(osb)
+	# TMS forward: RAM in RWS on the bugged wingman (aa_ram), then TWS with HDR (aa_hdr).
+	w.radar_event(w.RADAR_TMS, 4)
+	await fly(tv, 1.0)
+	await _shot(VIEWS[1], dir, "aa_ram")
+	w.radar_event(w.RADAR_TMS, 4)
+	w.radar_event(w.RADAR_TMS, 2)
+	w.radar_event(w.RADAR_TMS, 4)
+	await fly(tv, 1.0)
+	await _shot(VIEWS[1], dir, "aa_hdr")
 	c.on_radar_event.call(0x2b)  # A-G
 	c.mpd.show(0, "AG_RDR")
 	await fly(tv, 4.0)
