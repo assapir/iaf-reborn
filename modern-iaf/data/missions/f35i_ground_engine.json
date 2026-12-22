@@ -53,6 +53,7 @@
   "training": {
     "kind": "lesson",
     "end": [
+      "item:canopy",
       "engine_off",
       "power_off"
     ],

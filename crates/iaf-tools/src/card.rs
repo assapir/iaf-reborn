@@ -224,7 +224,9 @@ impl Card {
         self.ticks.push((id.to_string(), on));
     }
 
-    /// The card from the flight's state; true when an item or the section changed (`ticks` the items).
+    /// The card from the flight's state; true when an item or the section changed (`ticks` the items). On a ground
+    /// lesson the last section stays current when done: the power off too early (lesson 1.1) unticks with the power on
+    /// again, so the item is rung when its turn comes.
     pub fn update(&mut self, f: &Facts, cockpit: &mut Cockpit) -> bool {
         self.ticks.clear();
         if self.sections.is_empty() {
@@ -241,6 +243,10 @@ impl Card {
         self.approach = air && low && (self.approach || f.num("vs_fpm") < 0.0);
         let mut changed = false;
         let n = self.sections.len() as i64;
+        let was = self.section;
+        if self.ground_lesson && was == n {
+            self.section = n - 1;
+        }
         // The flight's phase moved past an open section: the card goes on at the phase's first section.
         let at = self.first(
             "when",
@@ -292,9 +298,8 @@ impl Card {
                 break;
             }
             self.section += 1;
-            changed = true;
         }
-        changed
+        changed || self.section != was
     }
 }
 
@@ -361,5 +366,15 @@ mod tests {
         c.update(&f(0.0), &mut |_, _| gear_up);
         assert_eq!(c.section, 3);
         assert!(c.phase_ok(&f(0.0)));
+        // Done, the card stays done when its last item is undone, but on a ground lesson that item opens again.
+        c.update(&f(1.0), &mut |_, _| gear_up);
+        assert_eq!(c.section, 3);
+        let last = json!([{"id": "off", "items": [{"id": "off", "check": {"set": {"SW": 0}}}]}]);
+        let mut c = Card::new(last.as_array().unwrap().clone(), true, false, 30.0);
+        assert!(c.update(&f(1.0), &mut |_, _| true));
+        assert_eq!((c.section, c.current()), (1, None));
+        assert!(!c.update(&f(1.0), &mut |_, _| true), "nothing changed");
+        assert!(c.update(&f(1.0), &mut |_, _| false));
+        assert_eq!((c.current(), c.ticks.clone()), (Some((0, 0)), vec![("off".to_string(), false)]));
     }
 }

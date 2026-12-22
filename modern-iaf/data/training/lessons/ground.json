@@ -120,8 +120,8 @@
             "jets": [
               "f15i"
             ],
-            "en": "The fire and warning lights: FIRE EXT to TEST (the fire panel, left of the main panel): the fire lights come on and the voice warns; let go. Then LT TEST held: every warning and caution light comes on; let go.",
-            "he": "בדיקת נוריות האש והאזהרה: להעביר את FIRE EXT ל-TEST (לוח האש, משמאל ללוח המחוונים): נוריות האש נדלקות ונשמעת אזהרה קולית; לשחרר. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות; לשחרר."
+            "en": "The fire and warning lights: FIRE EXT to TEST (the fire panel, on the left side of the main panel): the fire lights come on and the voice warns; let go. Then LT TEST held: every warning and caution light comes on; let go.",
+            "he": "בדיקת נוריות האש והאזהרה: להעביר את FIRE EXT ל-TEST (לוח האש, בצד שמאל של לוח המחוונים): נוריות האש נדלקות ונשמעת אזהרה קולית; לשחרר. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות; לשחרר."
           },
           {
             "jets": [
@@ -360,8 +360,54 @@
               "he": "בוקר טוב. היום נכיר את תא הטייס: נדליק חשמל, נבדוק את נוריות האזהרה ונעשה בדיקת קשר. לא נתניע היום."
             },
             {
-              "en": "Let's take the checklist from the top, before engine start, one line at a time.",
-              "he": "נעבור על הבד\"ח מההתחלה, עד לפני ההתנעה, שורה אחרי שורה."
+              "en": "Let's take the checklist from the top, line by line. The notebook says where each switch is.",
+              "he": "נעבור על הבד\"ח מההתחלה, שורה אחרי שורה. בפנקס כתוב איפה נמצא כל מתג."
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "First, MAIN PWR to BATT: the ELEC panel, left console, by the throttle.",
+              "he": "קודם MAIN PWR ל-BATT: לוח ELEC, בקונסולה השמאלית, ליד המצערת."
+            }
+          ]
+        },
+        {
+          "id": "first_f35",
+          "jets": [
+            "f35i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "First, the battery: the BATT switch on the start panel, left console.",
+              "he": "קודם המצבר: מתג BATT בלוח ההתנעה, בקונסולה השמאלית."
+            }
+          ]
+        },
+        {
+          "id": "first_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "We start on the SENSOR panel, left console: the radar and the other sensors off. Then GEN L and GEN R on, on the ENGINE CONTROL panel, right console.",
+              "he": "נתחיל בלוח SENSOR, בקונסולה השמאלית: המכ\"ם ושאר החיישנים כבויים. אחר כך GEN L ו-GEN R ל-ON, בלוח ENGINE CONTROL בקונסולה הימנית."
             }
           ]
         },
@@ -376,8 +422,8 @@
           ],
           "lines": [
             {
-              "en": "We've got the battery. Now let's test the flight control power.",
-              "he": "המצבר עובד. עכשיו נבדוק את החשמל של בקרת הטיסה."
+              "en": "We've got the battery. Now FLCS PWR TEST, on the TEST panel, left console: we hold it, then let go.",
+              "he": "המצבר עובד. עכשיו FLCS PWR TEST, בלוח TEST בקונסולה השמאלית: נחזיק ונשחרר."
             }
           ]
         },
@@ -392,8 +438,8 @@
           ],
           "lines": [
             {
-              "en": "Good. Now main power.",
-              "he": "יפה. עכשיו חשמל ראשי."
+              "en": "Good. Now MAIN PWR, one more click, back on the ELEC panel by the throttle.",
+              "he": "יפה. עכשיו עוד לחיצה על MAIN PWR, בלוח ELEC ליד המצערת."
             }
           ]
         },
@@ -412,8 +458,8 @@
               "he": "עכשיו אנחנו על המצבר. הצגים יישארו כבויים עד שהגנרטורים ייכנסו, אחרי ההתנעה."
             },
             {
-              "en": "Next, let's test the warning lights.",
-              "he": "עכשיו נבדוק את נוריות האזהרה."
+              "en": "Now the warning lights, on the TEST panel, left console: we switch FIRE and OHEAT DETECT on and back, then hold MAL and IND LTS.",
+              "he": "עכשיו נוריות האזהרה, בלוח TEST בקונסולה השמאלית: נפעיל את FIRE & OHEAT DETECT ונחזיר, ואז נחזיק את MAL & IND LTS."
             }
           ]
         },
@@ -427,8 +473,8 @@
           ],
           "lines": [
             {
-              "en": "The generators are on. In the sim they give us power at once; in the real jet that waits for the engines. Then the rest of the engine panel.",
-              "he": "הגנרטורים מחוברים. בסימולטור הם נותנים חשמל מיד; במטוס האמיתי זה מחכה למנועים. אחר כך נשלים את לוח המנועים."
+              "en": "The generators are on. In the sim they give us power at once; in the real jet that waits for the engines. Now the rest of the ENGINE CONTROL panel, right here on the right console.",
+              "he": "הגנרטורים מחוברים. בסימולטור הם נותנים חשמל מיד; במטוס האמיתי זה מחכה למנועים. עכשיו נשלים את לוח ENGINE CONTROL, כאן בקונסולה הימנית."
             }
           ]
         },
@@ -442,8 +488,8 @@
           ],
           "lines": [
             {
-              "en": "Good. Now let's test the fire lights and the warning lights.",
-              "he": "יפה. עכשיו נבדוק את נוריות האש ואת נוריות האזהרה."
+              "en": "Good. Now the lights: FIRE EXT to TEST, on the left side of the main panel, then we hold LT TEST, right console.",
+              "he": "יפה. עכשיו הנוריות: FIRE EXT ל-TEST, בצד שמאל של הלוח הראשי, ואז נחזיק את LT TEST, בקונסולה הימנית."
             }
           ]
         },
@@ -457,8 +503,8 @@
           ],
           "lines": [
             {
-              "en": "We've got the battery. Next we'll start the IPP: it gives us power without the engine.",
-              "he": "המצבר עובד. עכשיו נפעיל את ה-IPP: הוא מספק חשמל גם כשהמנוע כבוי."
+              "en": "We've got the battery. Now the IPP switch, on the same panel: it gives us power without the engine.",
+              "he": "המצבר עובד. עכשיו מתג IPP, באותו לוח: הוא נותן לנו חשמל גם בלי המנוע."
             }
           ]
         },
@@ -472,8 +518,8 @@
           ],
           "lines": [
             {
-              "en": "Here come the screens. Let's set up the helmet and wait for the self test.",
-              "he": "הצגים עולים. נכוון את הקסדה ונחכה שהבדיקה העצמית תסתיים."
+              "en": "Here come the screens. Let's set the HMD knob, on the front panel under the display, and wait for the self test.",
+              "he": "הצגים עולים. נכוון את בורר HMD, בלוח הקדמי מתחת לתצוגה, ונחכה לסוף הבדיקה העצמית."
             }
           ]
         },
@@ -487,8 +533,8 @@
           ],
           "lines": [
             {
-              "en": "Now let's read the cautions. We want nothing lit.",
-              "he": "עכשיו נעבור על האזהרות. שום נורית לא אמורה לדלוק."
+              "en": "Now the cautions, on the ICAWS page of the display. We want none, and MASTER CAUTION out.",
+              "he": "עכשיו האזהרות, בדף ICAWS בתצוגה. לא אמורה להופיע אף אזהרה, ו-MASTER CAUTION כבויה."
             }
           ]
         },
@@ -504,8 +550,8 @@
           ],
           "lines": [
             {
-              "en": "Lights are good. Now let's check the radio with the tower.",
-              "he": "הנוריות תקינות. עכשיו נעשה בדיקת קשר עם המגדל."
+              "en": "Lights are good. Now a radio check: in the radio menu, Tower, then Radio check.",
+              "he": "הנוריות תקינות. עכשיו בדיקת קשר: בתפריט הקשר נבחר מגדל, ואז בדיקת קשר."
             }
           ]
         },
@@ -519,8 +565,8 @@
           ],
           "lines": [
             {
-              "en": "No cautions. Now let's check the radio with the tower.",
-              "he": "אין אזהרות. עכשיו נעשה בדיקת קשר עם המגדל."
+              "en": "No cautions. Now a radio check: in the radio menu, Tower, then Radio check.",
+              "he": "אין אזהרות. עכשיו בדיקת קשר: בתפריט הקשר נבחר מגדל, ואז בדיקת קשר."
             }
           ]
         },
@@ -535,8 +581,8 @@
           ],
           "lines": [
             {
-              "en": "Lights are good. Now let's check the radio with the tower.",
-              "he": "הנוריות תקינות. עכשיו נעשה בדיקת קשר עם המגדל."
+              "en": "Lights are good. Now a radio check: in the radio menu, Tower, then Radio check.",
+              "he": "הנוריות תקינות. עכשיו בדיקת קשר: בתפריט הקשר נבחר מגדל, ואז בדיקת קשר."
             }
           ]
         },
@@ -544,7 +590,21 @@
           "id": "power_down",
           "jets": [
             "f16d",
-            "f16i",
+            "f16i"
+          ],
+          "when": [
+            "called:radio_check"
+          ],
+          "lines": [
+            {
+              "en": "We hear them fine. Now we power down: MAIN PWR to OFF, on the ELEC panel by the throttle.",
+              "he": "שומעים אותם היטב. עכשיו נכבה את החשמל: MAIN PWR ל-OFF, בלוח ELEC ליד המצערת."
+            }
+          ]
+        },
+        {
+          "id": "power_down_f15",
+          "jets": [
             "f15i"
           ],
           "when": [
@@ -552,8 +612,8 @@
           ],
           "lines": [
             {
-              "en": "We hear them fine. The cockpit is up. Now let's power down.",
-              "he": "שומעים אותם היטב. תא הטייס מוכן. עכשיו נכבה את החשמל."
+              "en": "We hear them fine. Now we power down: GEN L and GEN R to OFF, right console.",
+              "he": "שומעים אותם היטב. עכשיו נכבה את החשמל: GEN L ו-GEN R ל-OFF, בקונסולה הימנית."
             }
           ]
         },
@@ -567,8 +627,8 @@
           ],
           "lines": [
             {
-              "en": "We hear them fine. The cockpit is up. Now let's power down: the battery off.",
-              "he": "שומעים אותם היטב. תא הטייס מוכן. עכשיו נכבה את המצבר."
+              "en": "We hear them fine. Now we power down: BATT to OFF, on the start panel, left console.",
+              "he": "שומעים אותם היטב. עכשיו נכבה את החשמל: BATT ל-OFF, בלוח ההתנעה בקונסולה השמאלית."
             }
           ]
         },
@@ -582,6 +642,55 @@
             {
               "en": "We're dark. Nicely done. Next time we start the engine.",
               "he": "המטוס כבוי. יפה מאוד. בפעם הבאה נתניע את המנוע."
+            }
+          ]
+        },
+        {
+          "id": "early_off",
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "called:radio_check",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring MAIN PWR back on, by the throttle.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את MAIN PWR, ליד המצערת."
+            }
+          ]
+        },
+        {
+          "id": "early_off_f35",
+          "jets": [
+            "f35i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "called:radio_check",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring back BATT, then the IPP, on the start panel.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את BATT ואז את IPP, בלוח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "early_off_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "called:radio_check",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring the generators back on, right console.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את הגנרטורים, בקונסולה הימנית."
             }
           ]
         }
@@ -1064,8 +1173,8 @@
               "he": "היום נתניע את המנוע וניישר את ה-INS, לפי הבד\"ח, ובסוף נכבה שוב."
             },
             {
-              "en": "First we'll ask the tower for start-up. Nothing turns before they clear us.",
-              "he": "קודם נבקש מהמגדל אישור התנעה. עד שהם לא מאשרים, שום דבר לא מסתובב."
+              "en": "First we call the tower: in the radio menu, Tower, then Request start-up. Nothing turns before they clear us.",
+              "he": "קודם נקרא למגדל: בתפריט הקשר, מגדל, ואז בקשת התנעה. עד שלא מאשרים לנו, שום דבר לא מסתובב."
             }
           ]
         },
@@ -1076,8 +1185,8 @@
           ],
           "lines": [
             {
-              "en": "We're cleared to start. Checklist from the top.",
-              "he": "קיבלנו אישור התנעה. נעבור על הבד\"ח מההתחלה."
+              "en": "We're cleared to start. Checklist from the top; the notebook says where each switch is.",
+              "he": "קיבלנו אישור התנעה. נעבור על הבד\"ח מההתחלה; בפנקס כתוב איפה כל מתג."
             }
           ]
         },
@@ -1092,8 +1201,8 @@
           ],
           "lines": [
             {
-              "en": "Main power's on. Now the starter: it spins the engine up to twenty percent and holds it there.",
-              "he": "החשמל הראשי עובד. עכשיו המתנע: הוא מסובב את המנוע עד עשרים אחוז ומחזיק אותו שם."
+              "en": "Main power's on. Now the JFS switch to START 2, on the ENG and JET START panel, left console. It spins the engine up to twenty percent.",
+              "he": "החשמל הראשי עובד. עכשיו מתג JFS ל-START 2, בלוח ENG & JET START בקונסולה השמאלית. הוא מסובב את המנוע עד עשרים אחוז."
             }
           ]
         },
@@ -1108,8 +1217,8 @@
           ],
           "lines": [
             {
-              "en": "Let's watch the RPM. At twenty percent we bring the throttle to idle. Not before.",
-              "he": "נעקוב אחרי הסל\"ד. בעשרים אחוז נעביר את המצערת לסרק, לא לפני."
+              "en": "Let's watch the RPM gauge. At twenty percent, not before, the throttle comes up to idle.",
+              "he": "נעקוב אחרי מד הסל\"ד. בעשרים אחוז, לא לפני, נעביר את המצערת לסרק."
             }
           ]
         },
@@ -1140,8 +1249,8 @@
           ],
           "lines": [
             {
-              "en": "Generators are in. Now the after-start checks, then the avionics.",
-              "he": "הגנרטורים עובדים. עכשיו הבדיקות שאחרי ההתנעה, ואז האוויוניקה."
+              "en": "Generators are in. Now the tests on the TEST panel, left console, then AVIONIC POWER, right console.",
+              "he": "הגנרטורים עובדים. עכשיו הבדיקות בלוח TEST, בקונסולה השמאלית, ואז לוח AVIONIC POWER, בקונסולה הימנית."
             }
           ]
         },
@@ -1156,8 +1265,8 @@
           ],
           "lines": [
             {
-              "en": "Avionics are up. Let's start the INS alignment: ninety seconds. We'll carry on with the checks meanwhile.",
-              "he": "האוויוניקה עלתה. נתחיל את יישור ה-INS, תשעים שניות. בינתיים נמשיך בבדיקות."
+              "en": "Avionics are up. On the same panel, the INS knob to STOR HDG: ninety seconds. Meanwhile we carry on with the checks.",
+              "he": "האוויוניקה עלתה. באותו לוח, בורר INS ל-STOR HDG: תשעים שניות. בינתיים נמשיך בבדיקות."
             }
           ]
         },
@@ -1171,8 +1280,8 @@
           ],
           "lines": [
             {
-              "en": "The engine panel is set. Now the starter: it spins the engines up to eighteen percent and holds them there.",
-              "he": "לוח המנועים מוכן. עכשיו המתנע: הוא מסובב את המנועים עד שמונה עשר אחוז ומחזיק אותם שם."
+              "en": "The engine panel is set. JFS switch on, right console; then we pull the JFS handle, front panel, lower right.",
+              "he": "לוח המנועים מוכן. מתג JFS ל-ON, בקונסולה הימנית; ואז נמשוך את ידית JFS, בלוח הקדמי למטה מימין."
             }
           ]
         },
@@ -1186,8 +1295,8 @@
           ],
           "lines": [
             {
-              "en": "JFS ready. Let's test the fire lights, then watch the RPM. At eighteen percent we bring the throttles to idle. Not before.",
-              "he": "המתנע מוכן. נבדוק את נוריות האש, ואז נעקוב אחרי הסל\"ד. בשמונה עשר אחוז נעביר את המצערות לסרק, לא לפני."
+              "en": "JFS ready. FIRE EXT to TEST, on the left side of the main panel. Then at eighteen percent, not before, the throttles to idle.",
+              "he": "המתנע מוכן. FIRE EXT ל-TEST, בצד שמאל של הלוח הראשי. ואז בשמונה עשר אחוז, לא לפני, המצערות לסרק."
             }
           ]
         },
@@ -1216,8 +1325,8 @@
           ],
           "lines": [
             {
-              "en": "Generators are in. Now the after-start checks: the brake hold, then the avionics.",
-              "he": "הגנרטורים עובדים. עכשיו הבדיקות שאחרי ההתנעה: בלם ההחזקה, ואז האוויוניקה."
+              "en": "Generators are in. BRAKE HOLD, front panel, lower right; then the displays, each by its top right corner.",
+              "he": "הגנרטורים עובדים. BRAKE HOLD, בלוח הקדמי למטה מימין; ואז התצוגות, כל אחת בפינה הימנית העליונה שלה."
             }
           ]
         },
@@ -1231,8 +1340,8 @@
           ],
           "lines": [
             {
-              "en": "Avionics are up. Let's start the INS alignment on the stored heading: ninety seconds. We'll carry on with the checks meanwhile.",
-              "he": "האוויוניקה עלתה. נתחיל את יישור ה-INS בכיוון השמור, תשעים שניות. בינתיים נמשיך בבדיקות."
+              "en": "Avionics are up. INS knob to STOR, on the SENSOR panel, left console: ninety seconds. Meanwhile we carry on.",
+              "he": "האוויוניקה עלתה. בורר INS ל-STOR, בלוח SENSOR בקונסולה השמאלית: תשעים שניות. בינתיים נמשיך."
             }
           ]
         },
@@ -1240,7 +1349,21 @@
           "id": "nav",
           "jets": [
             "f16d",
-            "f16i",
+            "f16i"
+          ],
+          "when": [
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're aligned. INS knob to NAV, right console. Then the canopy: its switch, then the yellow handle, on the left wall.",
+              "he": "היישור הסתיים. בורר INS ל-NAV, בקונסולה הימנית. אחר כך החופה: המתג ואז הידית הצהובה, בדופן השמאלית."
+            }
+          ]
+        },
+        {
+          "id": "nav_f15",
+          "jets": [
             "f15i"
           ],
           "when": [
@@ -1248,8 +1371,8 @@
           ],
           "lines": [
             {
-              "en": "We're aligned. INS to navigate, then let's close the canopy.",
-              "he": "היישור הסתיים. ה-INS למצב ניווט, ואז נסגור את החופה."
+              "en": "We're aligned. INS knob to NAV, left console, then the CANOPY handle, on the right wall.",
+              "he": "היישור הסתיים. בורר INS ל-NAV, בקונסולה השמאלית, ואז ידית CANOPY, בדופן הימנית."
             }
           ]
         },
@@ -1257,7 +1380,22 @@
           "id": "shutdown",
           "jets": [
             "f16d",
-            "f16i",
+            "f16i"
+          ],
+          "when": [
+            "item:ins",
+            "item:canopy"
+          ],
+          "lines": [
+            {
+              "en": "Ready to taxi, but not today. INS and avionics off, right console, then the throttle to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. נכבה את ה-INS ואת האוויוניקה, בקונסולה הימנית, ואז המצערת ל-OFF."
+            }
+          ]
+        },
+        {
+          "id": "shutdown_f15",
+          "jets": [
             "f15i"
           ],
           "when": [
@@ -1266,8 +1404,8 @@
           ],
           "lines": [
             {
-              "en": "That's a jet ready to taxi. Not today: let's shut it down.",
-              "he": "המטוס מוכן להסעה. אבל לא היום: נכבה אותו."
+              "en": "Ready to taxi, but not today. BRAKE HOLD on, the SENSOR panel off, left console, then the throttles to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. BRAKE HOLD, אחר כך נכבה את לוח SENSOR, בקונסולה השמאלית, ואז המצערות ל-OFF."
             }
           ]
         },
@@ -1281,8 +1419,8 @@
           ],
           "lines": [
             {
-              "en": "We've got the battery. Now the IPP: it powers us and it starts the engine.",
-              "he": "המצבר עובד. עכשיו ה-IPP: הוא מספק חשמל, והוא גם מתניע את המנוע."
+              "en": "We've got the battery. Now the IPP switch, on the same panel: it powers us and it starts the engine.",
+              "he": "המצבר עובד. עכשיו מתג IPP, באותו לוח: הוא נותן חשמל, והוא גם מתניע את המנוע."
             }
           ]
         },
@@ -1296,8 +1434,8 @@
           ],
           "lines": [
             {
-              "en": "The IPP is running. Now let's start the engine; it does the rest by itself.",
-              "he": "ה-IPP עובד. עכשיו נתניע את המנוע; את השאר הוא עושה לבד."
+              "en": "The IPP is running. Now the ENG switch, on the ENGINE panel aft of the throttle, under its guard; the engine does the rest by itself.",
+              "he": "ה-IPP עובד. עכשיו מתג ENG, בלוח ENGINE מאחורי המצערת, מתחת למכסה; את השאר המנוע עושה לבד."
             }
           ]
         },
@@ -1311,8 +1449,8 @@
           ],
           "lines": [
             {
-              "en": "Engine at idle. Let's wait out the self test, then the helmet and the cautions.",
-              "he": "המנוע בסרק. נחכה לסוף הבדיקה העצמית, ואז הקסדה והאזהרות."
+              "en": "Engine at idle. We wait out the self test, then the HMD knob, under the display, and the cautions.",
+              "he": "המנוע בסרק. נחכה לסוף הבדיקה העצמית, ואז בורר HMD, מתחת לתצוגה, והאזהרות."
             }
           ]
         },
@@ -1326,8 +1464,8 @@
           ],
           "lines": [
             {
-              "en": "No cautions. Let's close the canopy and arm the seat.",
-              "he": "אין אזהרות. נסגור את החופה ונדרוך את כיסא המפלט."
+              "en": "No cautions. Now the CANOPY lever, left console aft, then the seat's arming lever, on its left side.",
+              "he": "אין אזהרות. עכשיו ידית CANOPY, בקונסולה השמאלית מאחור, ואז ידית הנצרה של כיסא המפלט, בצד שמאל שלו."
             }
           ]
         },
@@ -1342,8 +1480,8 @@
           ],
           "lines": [
             {
-              "en": "That's a jet ready to taxi. Not today: let's shut it down.",
-              "he": "המטוס מוכן להסעה. אבל לא היום: נכבה אותו."
+              "en": "Ready to taxi, but not today. Parking brake on, on the gear panel left of the front panel, then the throttle to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. בלם חניה בלוח כן הנסע, משמאל ללוח הקדמי, ואז המצערת ל-OFF."
             }
           ]
         },
@@ -1370,8 +1508,8 @@
           ],
           "lines": [
             {
-              "en": "The engine has stopped. Now main power off.",
-              "he": "המנוע נעצר. עכשיו נכבה את החשמל הראשי."
+              "en": "The engine has stopped. Now MAIN PWR to OFF, on the ELEC panel by the throttle.",
+              "he": "המנוע נעצר. עכשיו MAIN PWR ל-OFF, בלוח ELEC ליד המצערת."
             }
           ]
         },
@@ -1385,8 +1523,8 @@
           ],
           "lines": [
             {
-              "en": "The engine has stopped. Now the battery off.",
-              "he": "המנוע נעצר. עכשיו נכבה את המצבר."
+              "en": "The engine has stopped. Now BATT to OFF, on the start panel, left console.",
+              "he": "המנוע נעצר. עכשיו BATT ל-OFF, בלוח ההתנעה בקונסולה השמאלית."
             }
           ]
         },
@@ -1400,8 +1538,8 @@
           ],
           "lines": [
             {
-              "en": "The engines have stopped. Now the canopy open, then both generators off.",
-              "he": "המנועים נעצרו. עכשיו נפתח את החופה, ואז נכבה את שני הגנרטורים."
+              "en": "The engines have stopped. The CANOPY handle, on the right wall, to open; then GEN L and GEN R off, right console.",
+              "he": "המנועים נעצרו. ידית CANOPY, בדופן הימנית, לפתיחה; ואז GEN L ו-GEN R ל-OFF, בקונסולה הימנית."
             }
           ]
         },
@@ -1415,6 +1553,55 @@
             {
               "en": "We're dark. That's a start and a shutdown. Next time we taxi.",
               "he": "המטוס כבוי. זאת הייתה התנעה וכיבוי. בפעם הבאה נסיע."
+            }
+          ]
+        },
+        {
+          "id": "early_off",
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "item:ins",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring MAIN PWR back on, by the throttle.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את MAIN PWR, ליד המצערת."
+            }
+          ]
+        },
+        {
+          "id": "early_off_f35",
+          "jets": [
+            "f35i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "item:canopy",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring back BATT, then the IPP, on the start panel.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את BATT ואז את IPP, בלוח ההתנעה."
+            }
+          ]
+        },
+        {
+          "id": "early_off_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "power_off"
+          ],
+          "before": "item:ins",
+          "lines": [
+            {
+              "en": "The power is off, and we're not done yet. Let's bring the generators back on, right console.",
+              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את הגנרטורים, בקונסולה הימנית."
             }
           ]
         }

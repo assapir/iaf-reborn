@@ -167,6 +167,8 @@ pub struct Call {
     pub new: bool,
     /// A start-up call: left out once the pilot has passed phase 1.
     pub startup: bool,
+    /// Out of the order: said each time its tests come to hold (they must fail first), until this test has held once.
+    pub before: Option<Test>,
     /// The jets it is said in.
     pub jets: Vec<String>,
     /// Its lines, each {en, he}.
@@ -188,6 +190,7 @@ impl Call {
             when,
             new: v["new"] == true,
             startup: v["startup"] == true,
+            before: v["before"].as_str().map(Test::of).transpose()?,
             jets,
             lines: v["lines"].as_array().cloned().unwrap_or_default(),
         })
@@ -395,6 +398,8 @@ pub struct Said {
 pub struct Calls {
     key: String,
     calls: Vec<Call>,
+    /// The calls out of the order (`Call::before`), each with its tests failed since it was last said.
+    asides: Vec<(Call, bool)>,
     radio: bool,
     runway: Runway,
     /// The runway end in use (its index in `runway`).
@@ -417,12 +422,14 @@ impl Calls {
         let check = c.phases[p].lessons[l].kind == Kind::Check;
         let content = &c.phases[p].lessons[l].content["calls"];
         let calls = content.as_array().into_iter().flatten().map(Call::of).collect::<Result<Vec<_>>>()?;
-        let calls = calls.into_iter().filter(|x| x.said_in(jet, check, startup_known)).collect();
+        let said = calls.into_iter().filter(|x| x.said_in(jet, check, startup_known));
+        let (calls, asides): (Vec<Call>, Vec<Call>) = said.partition(|x| x.before.is_none());
         let (ri, end) = if rwy.is_empty() { Some(base.main) } else { base.end(rwy) }
             .with_context(|| format!("calls: {} has no runway {rwy}", base.name_en))?;
         Ok(Calls {
             key: key.into(),
             calls,
+            asides: asides.into_iter().map(|c| (c, false)).collect(),
             radio: on_radio(jet),
             runway: base.runways[ri].clone(),
             end,
@@ -527,7 +534,25 @@ impl Calls {
         }
     }
 
-    /// The lines to say now: those of every call whose turn came and whose tests hold, in order.
+    /// Call `c`'s lines as said.
+    fn lines(&self, c: &Call) -> Vec<Said> {
+        let rwy = self.runway();
+        let w = runway_words(rwy);
+        let said = |(n, l): (usize, &Value)| {
+            let (en, he) = (l["en"].as_str().unwrap_or(""), l["he"].as_str().unwrap_or(""));
+            Said {
+                call: c.id.clone(),
+                file: file(&self.key, &c.id, n, en.contains("{rwy}").then_some(rwy), self.radio),
+                en: en.replace("{rwy}", &w[1]),
+                he: he.replace("{rwy}", &w[2]),
+                he_f: line_he(l, true).replace("{rwy}", &w[2]),
+            }
+        };
+        c.lines.iter().enumerate().map(said).collect()
+    }
+
+    /// The lines to say now: those of every call whose turn came and whose tests hold, in order, then the calls out
+    /// of the order.
     pub fn tick(&mut self, s: &Now) -> Vec<Said> {
         if s.on_ground && self.spot.is_none() {
             self.spot = Some([s.x, s.y]);
@@ -542,22 +567,20 @@ impl Calls {
             if !ok {
                 break;
             }
-            let rwy = self.runway().to_string();
-            let w = runway_words(&rwy);
-            for (n, l) in c.lines.iter().enumerate() {
-                let (en, he) = (l["en"].as_str().unwrap_or(""), l["he"].as_str().unwrap_or(""));
-                let has = en.contains("{rwy}");
-                out.push(Said {
-                    call: c.id.clone(),
-                    file: file(&self.key, &c.id, n, has.then_some(rwy.as_str()), self.radio),
-                    en: en.replace("{rwy}", &w[1]),
-                    he: he.replace("{rwy}", &w[2]),
-                    he_f: line_he(l, true).replace("{rwy}", &w[2]),
-                });
-            }
+            out.extend(self.lines(c));
             self.next += 1;
             self.armed = false;
         }
+        let mut asides = std::mem::take(&mut self.asides);
+        asides.retain(|(c, _)| !c.before.as_ref().is_some_and(|t| self.holds(t, s)));
+        for (c, armed) in &mut asides {
+            let ok = c.when.iter().all(|t| self.holds(t, s));
+            if ok && *armed {
+                out.extend(self.lines(c));
+            }
+            *armed = !ok;
+        }
+        self.asides = asides;
         out
     }
 }
@@ -773,8 +796,18 @@ mod tests {
         fly(&mut c, &n);
         n.power = 0;
         fly(&mut c, &n);
-        let want =
-            ["intro", "intro", "batt", "main_power", "dark_displays", "dark_displays", "radio", "power_down", "end"];
+        let want = [
+            "intro",
+            "intro",
+            "first",
+            "batt",
+            "main_power",
+            "dark_displays",
+            "dark_displays",
+            "radio",
+            "power_down",
+            "end",
+        ];
         assert_eq!(flown, want, "each line of each call");
         assert!(c.left().is_empty());
         // The Adir's calls are its own.
@@ -1025,6 +1058,31 @@ mod tests {
         assert!(c.tick(&idle).is_empty(), "b's step has not come again");
         assert!(c.tick(&Now::default()).is_empty());
         assert_eq!(c.tick(&idle).len(), 1, "b");
+    }
+
+    /// The early power-off's prompt (`before`) in each jet: said each time the power goes off until the step that ends
+    /// the lesson beside it, then no more.
+    #[test]
+    fn the_early_power_off_is_said_until_the_lessons_late_step() {
+        let radio = Now { called: vec!["radio_check".into()], ..Now::default() };
+        let item = |i: &str| Now { items: vec![i.into()], ..Now::default() };
+        for jet in ["f16d", "f16i", "f35i", "f15i"] {
+            let late = item(if jet == "f35i" { "canopy" } else { "ins" });
+            for (lesson, step) in [("ground.cockpit", &radio), ("ground.engine", &late)] {
+                let mut c = Calls::open(lesson, jet, &ramon(), "", false).unwrap();
+                let off = Now { on_ground: true, ..Now::default() };
+                let on = Now { power: 1, ..off.clone() };
+                let mut early = |n: &Now| c.tick(n).iter().filter(|s| s.call.starts_with("early_off")).count();
+                assert_eq!(early(&off), 0, "{jet} {lesson}: the cold jet is dark from the start");
+                assert_eq!(early(&on), 0);
+                assert_eq!(early(&off), 1, "{jet} {lesson}: off too early");
+                assert_eq!(early(&off), 0, "once");
+                assert_eq!(early(&on), 0);
+                assert_eq!(early(&off), 1, "off again");
+                assert_eq!(early(&Now { power: 1, on_ground: true, ..step.clone() }), 0);
+                assert_eq!(early(&off), 0, "{jet} {lesson}: after the step the power off is the lesson's");
+            }
+        }
     }
 
     #[test]

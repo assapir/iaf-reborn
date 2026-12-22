@@ -1644,18 +1644,13 @@ pub fn instructor_files(data: &Path) -> Result<Vec<String>> {
 /// comma's pause. A Latin letter, a digit or a symbol left over is an error: every term has one reading.
 pub fn instructor_he(data: &Path, voices: &Value) -> Result<Vec<crate::calls::Clip>> {
     let terms = voices["he"]["terms"].as_object().context("voices: no \"he.terms\"")?;
-    let mut keys: Vec<&String> = terms.keys().collect();
-    keys.sort_by_key(|k| std::cmp::Reverse(k.len()));
     let clips = crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)?;
     clips
         .into_iter()
         .map(|mut c| {
             let said = |text: &str| -> Result<String> {
-                let mut t = text.to_string();
-                for k in &keys {
-                    t = replace_word(&t, k, terms[k.as_str()].as_str().unwrap_or(""));
-                }
-                t = joined_prefixes(&t.replace('°', " מעלות").replace([':', ';'], ","));
+                let t = read_terms(text, terms);
+                let t = joined_prefixes(&t.replace('°', " מעלות").replace([':', ';'], ","));
                 let left = t.contains(|ch: char| ch.is_ascii_alphanumeric() || "°:;{}()/".contains(ch));
                 ensure!(!left, "voices: {}: \"{t}\" holds a term without a reading in he.terms", c.file);
                 Ok(t)
@@ -1689,6 +1684,13 @@ fn joined_prefixes(text: &str) -> String {
         }
     }
     out
+}
+
+/// `text` with each of `terms` (term: its reading) read, whole words only, the longest term first.
+pub(crate) fn read_terms(text: &str, terms: &Map<String, Value>) -> String {
+    let mut keys: Vec<&String> = terms.keys().collect();
+    keys.sort_by_key(|k| std::cmp::Reverse(k.len()));
+    keys.iter().fold(text.to_string(), |t, k| replace_word(&t, k, terms[k.as_str()].as_str().unwrap_or("")))
 }
 
 /// `text` with every whole-word `word` (no letter, digit or apostrophe on either side) as `by`.

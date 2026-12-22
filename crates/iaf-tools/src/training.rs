@@ -416,6 +416,11 @@ pub fn rules(mission: &Value) -> Result<Option<Rules>> {
                     "training: \"end\": {e} is no test the scorer reads ({END_TESTS:?}, training.md §16.3)"
                 );
             }
+            // The power off too early ends nothing (training.md §16.2): the engine has also not run before the start.
+            ensure!(
+                !end.iter().any(|e| e == "power_off") || end.iter().any(|e| e != "power_off" && e != "engine_off"),
+                "training: \"end\": power_off needs a step late in the lesson beside it"
+            );
             Kind::Lesson { end, calls }
         }
         k => bail!("training: \"kind\" must be \"startup\", \"takeoff\", \"range\" or \"lesson\", not {k:?}"),
@@ -1656,7 +1661,10 @@ fn holds(f: &Flight, i: usize, test: &str, count: usize) -> bool {
             let last = f.events.iter().rev().filter(before).find(|e| e["event"] == "checklist" && e["item"] == arg);
             last.is_some_and(|e| e["on"] != false)
         }
-        "called" => f.events.iter().filter(before).any(|e| e["event"] == "radio" && e["call"] == arg),
+        // A call no one answered (the radio off or on another frequency) is not made, as in `Calls`' `called`.
+        "called" => {
+            (f.events.iter().filter(before)).any(|e| e["event"] == "radio" && e["call"] == arg && e["answer"] != "none")
+        }
         // Every jet of the player's flight down: each AI jet's `landed` event (ai_flights.gd, the stop after its
         // roll) or its `flight_lost` (a jet lost counts for none: IafAi.facts' rule), and the player on the ground
         // after its flight.
@@ -3110,6 +3118,31 @@ mod tests {
         let four = json!({"start": {"count": 4}});
         assert_eq!(measure(&f, "flight_landed", &four, &r, &calls).0, Some(0.0), "two jets still in the air");
     }
+
+    /// Lesson 1.1's end (training.md §16.2): the power off before the radio check ends nothing; back on, the check
+    /// made and off again, the lesson has ended; left off, it never does.
+    #[test]
+    fn an_early_power_off_does_not_end_the_cockpit_lesson() {
+        let end = ["called:radio_check".to_string(), "power_off".to_string()];
+        let flight = |power: &[i64]| Flight {
+            samples: (power.iter().enumerate())
+                .map(|(t, p)| Sample { t: t as f64, on_ground: true, power: Some(*p), ..Default::default() })
+                .collect(),
+            events: vec![],
+            ..Default::default()
+        };
+        let mut f = flight(&[0, 1, 0, 0, 1, 1, 0]);
+        assert_eq!(end_at(&f, &end, 1), None, "no radio check");
+        f.events = vec![json!({"event": "radio", "call": "radio_check", "t": 5.0})];
+        assert_eq!(end_at(&f, &end, 1), Some(6.0), "off, on again, the check, off");
+        f.events[0]["answer"] = "none".into();
+        assert_eq!(end_at(&f, &end, 1), None, "the check with no answer");
+        assert_eq!(end_at(&flight(&[0, 1, 0, 0, 0, 0, 0]), &end, 1), None, "off and left off");
+        let early = json!({"lesson": "ground.cockpit", "training": {"kind": "lesson", "goals": [],
+            "end": ["engine_off", "power_off"], "calls": []}});
+        assert!(rules(&early).is_err_and(|e| e.to_string().contains("power_off")), "refused where it is read");
+    }
+
     use std::path::{Path, PathBuf};
 
     const KT: f64 = 1852.0 / 3600.0; // m/s per knot

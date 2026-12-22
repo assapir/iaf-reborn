@@ -813,6 +813,7 @@ modelled in the sim". It is never the current item and never holds a section ope
 **How it runs.** The sections run in order. The current section is the first with a checked item still open, and its
 first open item is the current one: on a yellow band in the notebook and, in a Training lesson that starts cold, ringed
 in the 3D cockpit (§11). In the current section a switch put back unticks its item; the sections before it stay done.
+In a lesson on the ground the last section opens again when one of its items is undone.
 AFTER TAKEOFF waits for the air, BEFORE LANDING for the approach (airborne, descending below 3,000 ft above the ground,
 and on until the jet lands or climbs above 3,000 ft again; inferred), AFTER LANDING and the shutdown for the ground
 after a flight. Once airborne (or landed) the card goes on at
@@ -1147,7 +1148,7 @@ A phase's file is named in `course.rs` `LESSONS` and in the stamps' sources (`cr
   "briefing": {"mission": [P], "target": [P], "enemy": [P], "our_forces": [P], "weather_area": [P],
                "execution": [P], "coordination": [P], "signal": [P]},
   "lesson_tab": [{"en", "he", "wait"?, "jets"?, "diagram"?}],
-  "calls": [{"id", "when": [test], "new"?, "startup"?, "jets"?, "lines": [{"en", "he"}]}]
+  "calls": [{"id", "when": [test], "new"?, "before"?: test, "startup"?, "jets"?, "lines": [{"en", "he"}]}]
 }}, "diagrams": {"overhead": D}}
 ```
 
@@ -1164,7 +1165,8 @@ A phase's file is named in `course.rs` `LESSONS` and in the stamps' sources (`cr
   or a notebook step's `diagram` names one. `IafTraining.course` gives each lesson the diagrams it names.
 - **`calls`:** the instructor's calls in order (§18.2.3): a call fires when the
   call before it has fired and every test of its `when` holds; with `new` its tests must first fail after the call
-  before it; `startup` leaves it out once the pilot has passed phase 1; `jets` as a paragraph's. Its `lines` are
+  before it; `startup` leaves it out once the pilot has passed phase 1; with `before` (a test) it stands outside
+  the order and is said each time its tests come to hold, until that test has held; `jets` as a paragraph's. Its `lines` are
   said one after the other, by the intercom in the F-16s and the F-15I and the radio in the F-35I. A check ride has no calls.
 - **Texts** take `{jet}`, `{one}` and `{base}`, which `IafTraining.course` and the mission compiler fill in with the jet's
   `name` and its `base_name` (§13.1) in each language; `{runway}` (the runway in use) and `{key:<record>}` /
@@ -1256,6 +1258,11 @@ it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`):
 no fault while the card's item to do now is `throttle_off`, so the lesson goes on; a cut-off earlier in the lesson,
 and any elsewhere, still fails the mission (§7.2).
 
+**The power off too early.** A lesson that ends dark names in its `end`, beside `power_off`, a step that comes late in
+it (the radio check, the alignment, the jet moved and parked again). The power off before that step ends nothing: the
+pilot switches it back on and carries on. In 1.1 and 1.2 a call out of the order (`before`, §16.1) says so each time,
+until that step.
+
 ### 16.3 The tests
 
 A call's `when` and a mission's `end` name tests of the flight's state. Each has its rule in the instructor's call
@@ -1305,8 +1312,8 @@ needs a new test (a steerpoint reached, a kill, the tanker's contact) adds its n
 Two checks keep the words and the screen in step. The course refuses a lesson whose briefing section or LESSON tab
 shows the same text twice in one jet's view, in English or Hebrew (`course::check_content`). A call that says what to
 do next names the control the kneeboard rings once it is said: in the call's English after its last "Now" or "Next",
-the first switch label of the jet's card (the capitals before " – " in a card line) is the label of the mission's first
-`checklist` item still open (`course` test `each_call_names_the_control_it_rings`).
+up to a "then", the first switch label of the jet's card (the capitals before " – " in a card line) is the label of
+the mission's first `checklist` item still open (`course` test `each_call_names_the_control_it_rings`).
 
 ### 16.4 Phase 1
 
@@ -1316,8 +1323,8 @@ spot, the wind calm, the sky clear:
 
 | Lesson | Time | The card it asks for | Calls asked | Ends |
 |--------|------|----------------------|-------------|------|
-| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF, the F-15I's generators, FIRE EXT TEST, LT TEST and `gen_off` | radio check | `power_off` |
-| 1.2 Engine start and INS | 08:00 | the start-up to BEFORE TAXI's INS and canopy, then the shutdown | start-up | `engine_off`, `power_off` |
+| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF, the F-15I's generators, FIRE EXT TEST, LT TEST and `gen_off` | radio check | `called:radio_check`, `power_off` |
+| 1.2 Engine start and INS | 08:00 | the start-up to BEFORE TAXI's INS and canopy, then the shutdown | start-up | `aligned` (F-35I: `item:canopy`), `engine_off`, `power_off` |
 | 1.3 Taxi and radio | 08:00 | the start-up, BEFORE TAXI, AFTER LANDING and the shutdown | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s and F-15I: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.5 Check ride 1 | 08:00 | 1.3's with BEFORE TAKEOFF | start-up, taxi, line-up | `parked`, `engine_off`, `power_off` |
@@ -1332,7 +1339,8 @@ one power-down item (ENGINE SHUTDOWN, §12): BATT off takes all power and stops 
 F-15I's generator switches are the sim's one main power, as a battery (docs/f15i.md §4.1): its lessons end dark with
 GEN L and R at OFF, the card's lesson-only `gen_off`; it taxies with the canopy open, so 1.2 alone closes it. The
 instructor speaks as a person: short, warm sentences in the
-first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task
+first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task,
+in 1.1 and 1.2 with its switch and the panel it is on (Approvals A224, the user, 22 December 2026) and elsewhere
 without its switches, with a word on what to wait for, mid-flight as the 1998 game's instructor talks a step through
 ([../../docs/autopilot.md](../../docs/autopilot.md) §3); 1.1 has the most. The budgets (15 minutes for 1.1 and 1.2,
 30 for the taxi lessons) are inferred. `modern-iaf/tests/test_course_lessons.gd` checks the content for each jet
@@ -1777,8 +1785,10 @@ A call fires when the call before it has fired and every test of its `when` hold
 together fire in the same moment, in order. So a step can carry any number of calls and a call any number of lines,
 said one after the other. With `new` the call's tests must first fail after the call before it fired (a step that
 comes a second time, such as the initial point after the demonstration, or the jet dark at the end of a lesson that
-started dark). A call with `startup` is left out once the pilot has passed phase 1 (every lesson of the course
-logbook's first phase passed, §13.3), a call with `jets` is said only in those jets, and a check ride has no calls.
+started dark). A call with `before` stands outside the order: it is said each time its `when` comes to hold, until
+its `before` test has held once (§16.1). A call with `startup` is left out once the pilot has passed phase 1 (every
+lesson of the course logbook's first phase passed, §13.3), a call with `jets` is said only in those jets, and a
+check ride has no calls.
 In a line, `{rwy}` is the runway in use: said "two five right" and shown "25 right" / "25 ימין"; in Hebrew a leading zero is said and shown ("אפס שבע
 שמאל", "07 שמאל") (the tower's way,
 [sound.md](sound.md) §3).
@@ -1970,12 +1980,15 @@ notebook (§11) during the flight.
 
 - **The instructor says only what comes next** (the user, 28 Nov 2026: "Talk through only what you need to do/will
   be doing next. You fly it. Get debrief"). A call names the task at the level of the checklist, never a switch to
-  click (the user, 28 Nov 2026: "just something like 'follow the checklist to start engine'"). Examples: "Follow the
+  click (the user, 28 Nov 2026: "just something like 'follow the checklist to start engine'"); lessons 1.1 and 1.2 alone
+  name each switch and its panel (Approvals A224, 22 Dec 2026). Examples: "Follow the
   checklist to start the engine." "Next: line up runway 25R and hold." A call comes when the player has finished the
   step before it. This replaces the 12 Nov "full talk-through" that explained every step.
 - **Fewer calls as the course goes.** The first phases name every step; later phases name only the change to the next
   exercise.
 - **No corrections in flight.** The instructor does not comment on a mistake; every fault waits for the debrief.
+  The one prompt is in lessons 1.1 and 1.2: the power off too early, which would leave the lesson without an end
+  (§16.2).
 - **No safety calls.** In danger (low altitude, over-G, gear up on final) only the jet's own warnings speak (Betty,
   the gear horn), as in the real jet.
 - **One demonstration.** In the overhead-break lesson (phase 2, lesson 2, §18.3) the F-16 instructor says "my
@@ -2006,8 +2019,8 @@ not a limit (described here in our words; none of its lines is used):
 - **How long:** from two words of praise to about 90 words (the wingman commands, one key after another); most how-to
   calls are three to five sentences.
 
-Ours keeps the plan's rules above (the task at the checklist's level, no switch or key named, no corrections and no
-safety calls). Its calls are data, so a lesson can carry each of these kinds of call (inferred).
+Ours keeps the plan's rules above (the task at the checklist's level, no switch or key named after lesson 1.2, no
+corrections and no safety calls). Its calls are data, so a lesson can carry each of these kinds of call (inferred).
 
 #### 18.2.4 The debrief
 

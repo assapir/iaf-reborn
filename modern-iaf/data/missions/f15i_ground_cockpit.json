@@ -53,6 +53,7 @@
   "training": {
     "kind": "lesson",
     "end": [
+      "called:radio_check",
       "power_off"
     ],
     "clearances": [

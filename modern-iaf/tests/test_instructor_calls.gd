@@ -1,6 +1,7 @@
 # The instructor's calls (modern-iaf/docs/training.md §17), headless: lesson 1.1's mission in the Sufa
 # (f16i_ground_cockpit) starts the lesson's calls (lessons/ground.json) by itself; then a scripted flight, frame by
-# frame (instructor_calls.gd tick): the checklist's items ticked, the radio check made, the jet dark. Every call fires
+# frame (instructor_calls.gd tick): the checklist's items ticked, the power off too early and on
+# again, the radio check made, the jet dark. Every call fires
 # in order, once, at its step; each line's clip plays on the speech queue and its subtitle is kept in English and
 # Hebrew; in Hebrew the subtitle shown is the Hebrew line and the clip is the instructor's Hebrew one (he/tamar/,
 # modern-iaf/docs/sound.md §3.1). Each line's subtitle shows while its own clip plays, in both languages.
@@ -8,8 +9,21 @@
 #     -s ../modern-iaf/tests/test_instructor_calls.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
-## Each line's call, in order (ground.json's Sufa calls: intro and dark_displays have two lines).
-const ORDER := ["intro", "intro", "batt", "main_power", "dark_displays", "dark_displays", "radio", "power_down", "end"]
+## Each line's call, in order (ground.json's Sufa calls: intro and dark_displays have two lines; the power off too
+## early, then the rest).
+const ORDER := [
+	"intro",
+	"intro",
+	"first",
+	"batt",
+	"early_off",
+	"main_power",
+	"dark_displays",
+	"dark_displays",
+	"radio",
+	"power_down",
+	"end"
+]
 
 
 func run() -> void:
@@ -37,6 +51,9 @@ func run() -> void:
 		n.items.append(item)
 		n.power = 1
 		said.append_array(ins.tick(n))
+		if item == "batt":
+			n.power = 0
+			said.append_array(ins.tick(n))
 	n.called.append("radio_check")
 	said.append_array(ins.tick(n))
 	n.power = 0

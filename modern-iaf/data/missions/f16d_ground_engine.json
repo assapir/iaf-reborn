@@ -53,6 +53,7 @@
   "training": {
     "kind": "lesson",
     "end": [
+      "aligned",
       "engine_off",
       "power_off"
     ],

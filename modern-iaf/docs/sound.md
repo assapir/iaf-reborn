@@ -679,6 +679,13 @@ is ours (inferred, no source found): the brevity calls without a Hebrew call wri
 on" "הקרב התחיל", "נדליק חשמל", crank "נסטה הצידה, ונשאיר אותו נעול", lag and lead "נישאר קצת מאחוריו… ניתן הקדמה לירי"), "קח
 את המטוס" for the hand-back, "האופק המלאכותי", "קצה המעטפת", "עודף דחף".
 
+**The panels' labels** (Approvals A224, 22 December 2026: lessons 1.1 and 1.2 name each switch and its panel) are read
+as words where aircrew say words and as letters where they say letters: in Hebrew a `he.terms` row each (MAIN PWR
+"מיין פאוור", ELEC "אלק", ICAWS "איי-קוז", FIRE & OHEAT DETECT "פייר אנד אוברהיט דיטקט", JFS "ג'יי-אף-אס"), in English
+the `terms` of the role `instructor` (`voices.json`; `sim.rs` `read_terms`: "MAIN PWR" said "main power", "GEN L"
+said "gen left", spelled "jen" for Kokoro, ICAWS and ELEC as Kokoro phonemes). The subtitle keeps the label. The
+readings are ours (inferred).
+
 **The address** (the user, 3 December 2026: "as singular, but can we have female/male as they checked in their
 profile?"): the instructor tells the pilot in the singular, in the gender of the voice picked on the Pilot screen
 (`Settings.radio_voice()`), and speaks of herself in the feminine ("אני לוקחת", "אני מובילה"). A line that addresses

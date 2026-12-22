@@ -718,12 +718,15 @@ fn en_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
         }
     }
     // The instructor's calls (the lesson files, training.md §16, §17): each line in the instructor's voice, through the
-    // helmet chain (the F-16s' intercom) or the radio chain (the F-35I's second jet).
+    // helmet chain (the F-16s' intercom) or the radio chain (the F-35I's second jet). A panel's label is read as the
+    // role's `terms` give it ("MAIN PWR": "main power"); the subtitle keeps the label.
     let (voice, speed) = role(v, "instructor")?;
+    let terms = v["voices"]["instructor"]["terms"].as_object().context("voices.json: the instructor's \"terms\"")?;
     for c in crate::calls::clips(&crate::sim_bases::load(&data.join("airbases"))?)? {
         if picked(only, &c.file) {
-            let clip = json!({"say": c.say, "mode": if c.radio { "radio" } else { "helmet" }});
-            jobs.push(job(c.file, &c.say, voice, speed, &clip)?);
+            let say = crate::sim::read_terms(&c.say, terms);
+            let clip = json!({"say": say, "mode": if c.radio { "radio" } else { "helmet" }});
+            jobs.push(job(c.file, &say, voice, speed, &clip)?);
         }
     }
     Ok(jobs)
@@ -1031,6 +1034,16 @@ mod tests {
         assert_eq!(std::fs::metadata(&f).unwrap().modified().unwrap(), t, "same bytes: not rewritten");
         replace_if_changed(&f, b"abd").unwrap();
         assert_eq!(std::fs::read(&f).unwrap(), b"abd");
+    }
+
+    /// The instructor's English lines say a panel's label as the role's `terms` read it; a word that is no label stays.
+    #[test]
+    fn the_instructors_labels_are_read() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let v: Value =
+            serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json")).unwrap()).unwrap();
+        let jobs = en_jobs(&data, &v, Some("ins_ground_cockpit_batt")).unwrap();
+        assert!(jobs[0].line.text.contains("F L C S power test, on the TEST panel"), "{}", jobs[0].line.text);
     }
 
     /// `--only`'s comma-separated parts; the clips still to make in either language, whichever run came first.

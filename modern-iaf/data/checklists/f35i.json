@@ -6,15 +6,15 @@
   {"id": "survival_kit", "en": "Survival kit switch – AUTO", "he": "מתג ערכת ההישרדות – ‏AUTO", "where": {"en": "on the ejection seat", "he": "בכיסא המפלט"}},
   {"id": "loose_items", "en": "Loose items – stow", "he": "חפצים לא מאובטחים – לאחסן", "how": {"en": "nothing loose by the stick and the throttle", "he": "ללא חפצים לא מאובטחים ליד הסטיק והמצערת"}},
   {"id": "park_brake", "en": "PARKING BRAKE – ON", "he": "PARKING BRAKE – ‏ON", "where": {"en": "gear panel, left of the front panel", "he": "לוח כן הנסע, משמאל ללוח הקדמי"}, "check": {"set": {"PARK_BRAKE": 1}}, "control": ["PARK_BRAKE"]},
-  {"id": "master_arm_safe", "en": "MASTER ARM – SAFE", "he": "MASTER ARM – ‏SAFE", "check": {"set": {"MASTER_ARM": 0}}, "control": ["MASTER_ARM"]},
-  {"id": "alt_gear_norm", "en": "ALT GEAR – in, guard down", "he": "ALT GEAR – פנימה, מכסה סגור", "check": {"set": {"ALT_GEAR": 0}}, "control": ["ALT_GEAR"]},
-  {"id": "land_taxi_off", "en": "LAND/TAXI LIGHTS – OFF", "he": "LAND/TAXI LIGHTS – ‏OFF", "check": {"set": {"LAND_TAXI": 0}}, "control": ["LAND_TAXI"]},
-  {"id": "gear_down", "en": "Landing gear handle – DN", "he": "ידית כן הנסע – ‏DN", "check": {"gear": "down"}, "control": ["gear_handle"]}
+  {"id": "master_arm_safe", "en": "MASTER ARM – SAFE", "he": "MASTER ARM – ‏SAFE", "where": {"en": "front panel, under the display", "he": "הלוח הקדמי, מתחת לתצוגה"}, "check": {"set": {"MASTER_ARM": 0}}, "control": ["MASTER_ARM"]},
+  {"id": "alt_gear_norm", "en": "ALT GEAR – in, guard down", "he": "ALT GEAR – פנימה, מכסה סגור", "where": {"en": "gear panel, left of the front panel", "he": "לוח כן הנסע, משמאל ללוח הקדמי"}, "check": {"set": {"ALT_GEAR": 0}}, "control": ["ALT_GEAR"]},
+  {"id": "land_taxi_off", "en": "LAND/TAXI LIGHTS – OFF", "he": "LAND/TAXI LIGHTS – ‏OFF", "where": {"en": "gear panel, left of the front panel", "he": "לוח כן הנסע, משמאל ללוח הקדמי"}, "check": {"set": {"LAND_TAXI": 0}}, "control": ["LAND_TAXI"]},
+  {"id": "gear_down", "en": "Landing gear handle – DN", "he": "ידית כן הנסע – ‏DN", "where": {"en": "gear panel, left of the front panel", "he": "לוח כן הנסע, משמאל ללוח הקדמי"}, "check": {"gear": "down"}, "control": ["gear_handle"]}
 ]},
 {"id": "start", "en": "ENGINE START", "he": "התנעה", "items": [
   {"id": "main_power", "en": "BATT – ON", "he": "BATT – ‏ON", "how": {"en": "one click; the lamps come alive", "he": "לחיצה אחת; הנוריות נדלקות"}, "where": {"en": "BATT switch: start panel, left console", "he": "מתג BATT: לוח ההתנעה, הקונסולה השמאלית"}, "check": {"step": "main_power"}, "control": ["BATT"]},
   {"id": "starter", "en": "IPP – ON", "he": "IPP – ‏ON", "how": {"en": "one click: the 90 s self test starts; then WAIT 10 s for the IPP to run up; the display lights 3 s later", "he": "לחיצה אחת: הבדיקה העצמית (90 שנ') מתחילה; ואז להמתין 10 שנ' להאצת ה־IPP; התצוגה נדלקת 3 שנ' אחר כך"}, "where": {"en": "IPP switch: start panel, left console", "he": "מתג IPP: לוח ההתנעה, הקונסולה השמאלית"}, "check": {"step": "starter"}, "control": ["IPP"]},
-  {"id": "engine", "en": "ENG – NORM", "he": "ENG – ‏NORM", "how": {"en": "the first click lifts the guard; then two clicks (OFF, MOTOR, NORM); WAIT about 35 s for idle", "he": "הלחיצה הראשונה מרימה את המכסה; ואז שתי לחיצות (OFF, ‏MOTOR, ‏NORM); להמתין כ־35 שנ' לסרק"}, "where": {"en": "ENG switch: start panel, left console, under its guard", "he": "מתג ENG: לוח ההתנעה, הקונסולה השמאלית, מתחת למכסה"}, "check": {"step": "engine", "state": {"power": 2}}, "control": ["ENG"]},
+  {"id": "engine", "en": "ENG – NORM", "he": "ENG – ‏NORM", "how": {"en": "the first click lifts the guard; then two clicks (OFF, MOTOR, NORM); WAIT about 35 s for idle", "he": "הלחיצה הראשונה מרימה את המכסה; ואז שתי לחיצות (OFF, ‏MOTOR, ‏NORM); להמתין כ־35 שנ' לסרק"}, "where": {"en": "ENG switch: ENGINE panel, left console, aft of the throttle, under its guard", "he": "מתג ENG: לוח ENGINE, הקונסולה השמאלית, מאחורי המצערת, מתחת למכסה"}, "check": {"step": "engine", "state": {"power": 2}}, "control": ["ENG"]},
   {"id": "selftest", "en": "Self test – WAIT until done (90 s from IPP)", "he": "בדיקה עצמית – להמתין לסיום (90 שנ' מ־IPP)", "how": {"en": "the helmet display shows the steering when the test is done", "he": "בסיום הבדיקה תצוגת הקסדה מציגה את נתוני הניווט"}, "check": {"state": {"avionics": true}}}
 ]},
 {"id": "after_start", "en": "AFTER ENGINE START", "he": "אחרי התנעה", "items": [
@@ -23,7 +23,7 @@
   {"id": "hmd_preflight", "en": "Helmet display – test and adjust", "he": "תצוגת הקסדה – בדיקה והתאמה"},
   {"id": "displays", "en": "HMD BRT, MFD BRT – set", "he": "HMD BRT, ‏MFD BRT – כיוון", "where": {"en": "front panel, under the display", "he": "הלוח הקדמי, מתחת לתצוגה"}},
   {"id": "fuel_joker", "en": "Joker and bingo fuel – set", "he": "דלק Joker ו־Bingo – כיוון", "how": {"en": "normal recovery fuel: 2,500 lb or more at the final approach fix", "he": "דלק רגיל לחזרה: 2,500 ליברות לפחות בנקודת הגישה הסופית"}},
-  {"id": "icaw", "en": "Cautions – none lit, MASTER CAUTION out", "he": "אזהרות – אין, MASTER CAUTION כבויה", "check": {"lamp_off": "master_caution"}, "control": ["lamp_master_caution_0"]}
+  {"id": "icaw", "en": "Cautions – none lit, MASTER CAUTION out", "he": "אזהרות – אין, MASTER CAUTION כבויה", "where": {"en": "the display's ICAWS page; MASTER CAUTION light: front panel, under the display", "he": "דף ICAWS בתצוגה; נורית MASTER CAUTION: הלוח הקדמי, מתחת לתצוגה"}, "check": {"lamp_off": "master_caution"}, "control": ["lamp_master_caution_0"]}
 ]},
 {"id": "before_taxi", "en": "BEFORE TAXI", "he": "לפני הסעה", "starts": "hot", "items": [
   {"id": "canopy", "en": "CANOPY – close and lock", "he": "CANOPY – סגירה ונעילה", "how": {"en": "one click, or the Canopy key; the canopy closes in about 10 s", "he": "לחיצה אחת, או מקש החופה; החופה נסגרת תוך כ־10 שנ'"}, "where": {"en": "CANOPY lever: left console, aft", "he": "ידית CANOPY: הקונסולה השמאלית, מאחור"}, "check": {"step": "canopy"}, "control": ["CANOPY"]},
@@ -56,9 +56,9 @@
   {"id": "seat_safe", "en": "SEAT – SAFE", "he": "SEAT – ‏SAFE", "where": {"en": "SAFE / ARM / MOH lever: left side of the seat", "he": "ידית SAFE / ARM / MOH: בצד שמאל של הכיסא"}, "check": {"set": {"SEAT_SAFE": 0}}, "control": ["SEAT_SAFE"]}
 ]},
 {"id": "shutdown", "en": "ENGINE SHUTDOWN", "he": "כיבוי מנוע", "when": "landed", "items": [
-  {"id": "park_brake_on", "en": "PARKING BRAKE – ON", "he": "PARKING BRAKE – ‏ON", "check": {"set": {"PARK_BRAKE": 1}}, "control": ["PARK_BRAKE"]},
-  {"id": "throttle_off", "en": "Throttle – OFF", "he": "מצערת – ‏OFF", "how": {"en": "over the idle detent: the Throttle OFF key", "he": "מעבר לעצירת הסרק: מקש Throttle OFF"}, "check": {"throttle_off": true, "state": {"engine_on": false}}, "control": ["throttle"], "key": 121},
-  {"id": "batt_off", "en": "BATT – OFF", "he": "BATT – ‏OFF", "how": {"en": "one click (through to RESET or OFF): the lamps and the display go dark", "he": "לחיצה אחת (ל־RESET או ל־OFF): הנוריות והתצוגה כבות"}, "check": {"set": {"BATT": [-1, 0]}}, "control": ["BATT"]},
+  {"id": "park_brake_on", "en": "PARKING BRAKE – ON", "he": "PARKING BRAKE – ‏ON", "where": {"en": "gear panel, left of the front panel", "he": "לוח כן הנסע, משמאל ללוח הקדמי"}, "check": {"set": {"PARK_BRAKE": 1}}, "control": ["PARK_BRAKE"]},
+  {"id": "throttle_off", "en": "Throttle – OFF", "he": "מצערת – ‏OFF", "how": {"en": "over the idle detent: the Throttle OFF key", "he": "מעבר לעצירת הסרק: מקש Throttle OFF"}, "where": {"en": "throttle, left console", "he": "המצערת, הקונסולה השמאלית"}, "check": {"throttle_off": true, "state": {"engine_on": false}}, "control": ["throttle"], "key": 121},
+  {"id": "batt_off", "en": "BATT – OFF", "he": "BATT – ‏OFF", "how": {"en": "one click (through to RESET or OFF): the lamps and the display go dark", "he": "לחיצה אחת (ל־RESET או ל־OFF): הנוריות והתצוגה כבות"}, "where": {"en": "BATT switch: start panel, left console", "he": "מתג BATT: לוח ההתנעה, הקונסולה השמאלית"}, "check": {"set": {"BATT": [-1, 0]}}, "control": ["BATT"]},
   {"id": "walkaround", "en": "Post-flight walk-around – bird strikes, missing panels, over-G damage", "he": "בדיקה חיצונית אחרי הטיסה – פגיעות ציפורים, פנלים חסרים, נזקי עומס יתר"}
 ]}
 ],

@@ -146,6 +146,9 @@ class OldCard:
 		var low: bool = ground != null and (at_y.y - float(ground)) / 0.3048 < APPROACH_FT
 		_approach = air and low and (_approach or float(st.get("vs_fpm", 0.0)) < 0.0)
 		var changed := false
+		var was := section
+		if _ground_lesson and was == sections.size():
+			section -= 1  # card.rs update: a ground lesson's last section opens again
 		# The flight's phase moved past an open section (an item skipped): the card goes on at the phase's first section.
 		var at := _first("when", "air" if air else ("landed" if _flown else "-"))
 		if at > section and at < sections.size() and section >= 0:
@@ -175,8 +178,7 @@ class OldCard:
 			if open:
 				break
 			section += 1
-			changed = true
-		return changed
+		return changed or section != was
 
 	## The current section's phase is on ("when": airborne, landed): its controls are rung only then. True when every
 	## section is done.

@@ -529,6 +529,9 @@ fn check_content(key: &str, c: &Value, jets: &Value, check_ride: bool) -> Result
         for t in &when {
             ensure!(crate::calls::Test::of(t).is_ok(), "{key}: call {id}: \"{t}\" is no test");
         }
+        if let Some(b) = call["before"].as_str() {
+            ensure!(crate::calls::Test::of(b).is_ok(), "{key}: call {id}: \"before\": \"{b}\" is no test");
+        }
         for j in strings(&call["jets"], id)? {
             ensure!(jets[&j].is_object(), "{key}: call {id}: \"jets\" names {j}, no jet of the course");
         }
@@ -1134,7 +1137,8 @@ mod tests {
     /// A call that says what to do now names the control the lesson rings once it is said (kneeboard.gd `_marks`: the
     /// first of the mission's `checklist` items still open), so the voice, its subtitle and the ring agree (3 Dec 2026:
     /// lesson 1.1's power-down said "the IPP first" while BATT was ringed). The call's names are the capitals of the
-    /// card's "LABEL – POSITION" items in its text after its last "Now" or "Next"; the first named is the ringed item's.
+    /// card's "LABEL – POSITION" items in its text after its last "Now" or "Next", up to a "then"; the first named is
+    /// the ringed item's.
     #[test]
     fn each_call_names_the_control_it_rings() {
         let c = course();
@@ -1182,7 +1186,9 @@ mod tests {
                     let Some(from) = ["Now", "Next"].iter().filter_map(|w| words(&text, w).pop()).max() else {
                         continue;
                     };
+                    // What comes after a "then" is a later step.
                     let tail = &text[from..];
+                    let tail = &tail[..words(tail, "then").first().copied().unwrap_or(tail.len())];
                     let Some((_, named)) = labels.iter().filter_map(|l| Some((*words(tail, l).first()?, l))).min()
                     else {
                         continue;

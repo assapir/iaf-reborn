@@ -49,7 +49,7 @@ f16:
 f35i:
   BATT: {name: BATT switch, where: "start panel, left console"}
   IPP: {name: IPP switch, where: "start panel, left console"}
-  ENG: {name: ENG switch, where: "start panel, left console, under its guard"}
+  ENG: {name: ENG switch, where: "ENGINE panel, left console, aft of the throttle, under its guard"}
   PARK_BRAKE: {name: PARKING BRAKE switch, where: "gear panel, left of the front panel"}
   MASTER_ARM: {name: MASTER ARM switch, where: "front panel, under the display"}
   ALT_GEAR: {name: ALT GEAR handle, where: "gear panel, under its guard"}
@@ -77,5 +77,5 @@ f15i:
   gear_handle: {name: Landing gear handle, where: "main instrument panel, lower left"}
   MASTER_ARM: {name: MASTER ARM switch, where: "armament panel, main instrument panel"}
   SLIPWAY: {name: SLIPWAY switch, where: "fuel control panel, left console"}
-  LAND_TAXI: {name: LDG/TAXI light switch, where: "exterior lights panel, left console"}
+  LAND_TAXI: {name: LDG/TAXI light switch, where: "miscellaneous control panel, left console"}
   lamp_master_caution_0: {name: MASTER CAUTION light, where: "main instrument panel, over the left MPD"}
