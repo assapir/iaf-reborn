@@ -5329,6 +5329,12 @@ func _process(delta: float) -> void:
 				)
 		cockpit.power = int(st.get("power", 2))  # the 6-DoF's ground start (Modern IAF); always 2 in the original game
 		cockpit.systems = st.get("systems", {})
+		# The F-15I in the air on its emergency generator alone (both main generators off line): only the front MPCD
+		# is lit, in the ADI format with the cautions (TO 1F-15E-1 p. 3-23; cockpit3d.gd, f15_mpd.gd).
+		# The jet's model JSON lists what stays lit (emer_gen_lit); a jet without the list keeps everything lit.
+		var lit = cockpit_3d.meta.get("emer_gen_lit") if cockpit_3d != null else null
+		cockpit.state["emer_gen_only"] = lit != null and bool(st.get("emer_gen_only", false))
+		cockpit.state["emer_gen_hud"] = lit == null or "HUD" in lit
 		cockpit.state["start_phase"] = String(st.get("start_phase", "running"))  # the 3D cockpit's ENGINE, ELEC lamps
 		_record(st, delta)
 		if not frozen and not waiting_for_ground:

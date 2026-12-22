@@ -158,8 +158,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   MAN (`emer_gen`, the Ra'am's flight on its emergency power in place of the F-16s' EPU), PC1, and UTL A with the
   emergency gear handle and the emergency brake/steering handle; the flameout lesson as one engine's air start and a
   single-engine landing, its calls, briefing and notebook page; the notebook's double generator and hydraulic pages.
-  Open: on the emergency generator the real jet lights only the front MPCD, with its ADI; the sim keeps the displays
-  up as on the F-16's EPU (a visible change, for the Approvals page).
+  On the emergency generator alone only the front MPCD is lit, in the ADI, as on the real jet (TO p. 3-23;
+  [../../docs/f15i.md](../../docs/f15i.md) §4.2).
 - **The F-15I Ra'am's training, phases 1 and 2 (2026-12-16, the user, 15 Dec: "if you have time then yes add the
   appropriate trainings"; [training.md](training.md) §13.1, §16.4, §16.7; [research/f15i.md](research/f15i.md) §10
   phase 6):** the course's Ra'am at Hatzerim with the instructor in the back seat: the 13 lessons of the ground phase

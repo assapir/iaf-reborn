@@ -142,7 +142,9 @@ func legend_pb(pb: int, t: String, boxed := false, col := MONO) -> void:
 func draw_format(s: float) -> void:
 	begin(Vector2.ONE * m.BEZEL * s, s)
 	var d := st()
-	if int(d.menu) > 0:
+	if _emer_adi():
+		_fmt("ADI").draw(self)
+	elif int(d.menu) > 0:
 		_menu(d)
 	else:
 		var id := String(d.shown)
@@ -274,8 +276,16 @@ func _fmt(id: String):
 	return _fmts[id]
 
 
+## The MPCD on the emergency generator alone: the ADI format only, whatever was selected, its buttons doing nothing
+## (TO 1F-15E-1 p. 3-23: "the front MPCD which will display ADI format and cautions").
+func _emer_adi() -> bool:
+	return unit == 2 and bool(cockpit.state.get("emer_gen_only", false))
+
+
 ## A push button in mfd.gd's numbering: the frame's, else the format's own.
 func press(osb: int) -> void:
+	if _emer_adi():
+		return
 	var pb := pb_of(osb)
 	var r := int(cockpit.mpd.press(unit, pb))
 	if r == -1:
@@ -300,7 +310,7 @@ func _event_mark() -> void:
 ## The picture under the format's symbols (mfd.gd _draw_pictures), MFD px.
 func draw_under(ci_under: CanvasItem) -> void:
 	var d := st()
-	if int(d.menu) > 0:
+	if int(d.menu) > 0 or _emer_adi():
 		return
 	var f = _fmt(String(d.shown))
 	if f != null and f.has_method("under"):

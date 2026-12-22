@@ -227,7 +227,28 @@ func raam(tv: Node) -> void:
 		bool(p.emer_gen) and not bool(p.main) and power.call() == 2,
 		"F-15I gen_both: the emergency generator holds the displays (%s, %d)" % [p, power.call()]
 	)
+	check(
+		bool(tv.cockpit.state.get("emer_gen_only", false)) and not tv.cockpit.hud.visible,
+		"F-15I gen_both: only the front MPCD lit, the HUD dark (TO p. 3-23)"
+	)
+	var lit := {}
+	var adi := {}
+	for e in tv.cockpit_3d._screens:
+		lit[String(e[2].name)] = (e[2].material_override as StandardMaterial3D).emission_energy_multiplier
+		adi[String(e[2].name)] = e[0].f15 != null and e[0].f15._emer_adi()
+	check(
+		lit.get("MPD_L", 1.0) == 0.0 and lit.get("MPD_R", 1.0) == 0.0 and lit.get("MPCD", 0.0) > 0.0,
+		"F-15I gen_both: the MPDs dark, the MPCD lit (%s)" % lit
+	)
+	check(
+		adi.get("MPCD", false) and not adi.get("MPD_L", true), "F-15I gen_both: the MPCD in the ADI format (%s)" % adi
+	)
 	await _air(tv)
+	await fly(tv, 1.0)
+	check(
+		not bool(tv.cockpit.state.get("emer_gen_only", true)) and tv.cockpit.hud.visible,
+		"F-15I main generators back: the displays and the HUD lit again"
+	)
 	await _fail(tv, "gen_epu")
 	await fly(tv, 3.0)
 	check(

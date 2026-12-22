@@ -3311,6 +3311,10 @@
    0.072
   ]
  },
+ "emer_gen_lit": [
+  "MPCD",
+  "EMD"
+ ],
  "blank_power": {
   "MPD_L": "f15i/power/mpd_l",
   "MPD_R": "f15i/power/mpd_r",

@@ -1178,7 +1178,10 @@ func _process(delta: float) -> void:
 	position = (view_shift if three_d() else head_pan() * ui_scale()) if view_mode == 0 else Vector2.ZERO
 	# The mission computer draws the HUD's symbology. Ours, the full MFD view (focal_3d): the display alone, without the
 	# look-down readout or the helmet's symbols over its buttons.
-	hud.visible = view_mode != 2 and up("mmc") and focal_3d == 0.0
+	# On the emergency generator alone the HUD is lit only when the jet's emer_gen_lit lists it (the F-15I's does not:
+	# TO 1F-15E-1 p. 3-23, only the front MPCD is powered).
+	var hud_dark: bool = state.get("emer_gen_only", false) and not state.get("emer_gen_hud", true)
+	hud.visible = view_mode != 2 and up("mmc") and focal_3d == 0.0 and not hud_dark
 	for m in mfds + [pcd, _pcd_sheen]:
 		if m != null:
 			# The PCD's portal nodes keep the pages only; unpowered, the screens stay dark (their black ground).

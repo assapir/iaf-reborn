@@ -119,6 +119,9 @@ var _on_shown := Vector4.ONE
 ## switch}; _blank_screens), and the rockers' positions last shown.
 var _blank_power := {}
 var _power_shown := []
+## The F-15I's displays dark on the emergency generator alone (cockpit.state.emer_gen_only, TO 1F-15E-1 p. 3-23): every
+## screen but <model>.json "emer_gen_lit" (_blank_screens' materials here; the MFD nodes' by name in _lighting).
+var _emer_dark := {}
 var _ded_mat: StandardMaterial3D  # the F-16's DED screen (_attach_display): dark with its UFC switch off
 var _pfl_mat: StandardMaterial3D  # the F-16's pilot fault list (_attach_display)
 var _rwr_mat: StandardMaterial3D  # the F-16's threat warning azimuth display (_attach_display)
@@ -768,7 +771,8 @@ func _lighting() -> void:
 			_rwr_seeded = true
 			switches[RWR_INT] = 1.0
 		twd = _knob(RWR_INT)
-	var power := _blank_power.values().map(_powered)
+	var emer := bool(cockpit.state.get("emer_gen_only", false))
+	var power := _blank_power.values().map(_powered) + [emer]
 	if Vector4(on, ded, dk, twd) != _on_shown or power != _power_shown:
 		_on_shown = Vector4(on, ded, dk, twd)
 		_power_shown = power
@@ -777,7 +781,7 @@ func _lighting() -> void:
 				m.emission_energy_multiplier = (
 					ded if m == _ded_mat else (on * dk if m == _pfl_mat else (on * twd if m == _rwr_mat else on))
 				)
-				if _blank_power.has(m) and not _powered(_blank_power[m]):
+				if (_blank_power.has(m) and not _powered(_blank_power[m])) or (emer and _emer_dark.has(m)):
 					m.emission_energy_multiplier = 0.0
 	# The display knobs (DISPLAY_KNOBS) in Modern IAF's F-16s; the 1998 game's 3D F-16 cockpit moves them only.
 	var knobs := _rest.has(HUD_BRT) and _ours()
@@ -791,6 +795,8 @@ func _lighting() -> void:
 		# the F-15I's: each display by its own power rocker too (<model>.json blank_power)
 		var rocker: String = meta.get("blank_power", {}).get(String(e[2].name), "")
 		if rocker != "" and not _powered(rocker):
+			m.emission_energy_multiplier = 0.0
+		if emer and meta.has("emer_gen_lit") and not String(e[2].name) in meta.emer_gen_lit:
 			m.emission_energy_multiplier = 0.0
 		e[0].map_dim = Mfd.MAP_NIGHT if cockpit.night else 0.0
 		if knobs and e[0].index < 2:  # CON lifts the black (added under the page), GAIN the sensor picture's gain
@@ -1085,6 +1091,8 @@ func _blank_screens(model: Node3D) -> void:
 		_screen_mats.append(mat)
 		if meta.get("blank_power", {}).has(name):
 			_blank_power[mat] = meta.blank_power[name]
+		if meta.has("emer_gen_lit") and not name in meta.emer_gen_lit:
+			_emer_dark[mat] = true
 
 
 ## Ours, the F-15I's UFC (cockpit.mpd's jet; docs/f15i.md §4.5): its rows (f15_ufc.gd) drawn over the UFC_LCD glass's

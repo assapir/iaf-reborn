@@ -1558,6 +1558,11 @@ impl IafFlight {
             d.set("lightoff_rpm", ac.lightoff_rpm() / 100.0);
         }
         d.set("vortex", ac.vortex());
+        // A twin in the air on its emergency generator alone, both main generators off line (TO 1F-15E-1 p. 3-23).
+        if let Fm::SixDof(f) = ac {
+            let p = f.twin_sys.power;
+            d.set("emer_gen_only", f.twin_split() && p.emer_gen && !p.main && !s.on_ground);
+        }
         // Which model flies (iaf_flight::fm::Fm): "original" or "6dof".
         d.set("model", if ac.original_ref().is_some() { "original" } else { "6dof" });
         d

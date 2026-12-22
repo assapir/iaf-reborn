@@ -158,7 +158,7 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   its symbol on the HSI, pointing at a base's tower, the Eitam or the tanker (f15i.md §4.4); its display frame with the ADI, HSI, radar, TSD, ARMT, TEWS, TF and
   TGT IR formats on the MPDs and MPCD, live since 2026-12-21 (f15i.md §4.2, §4.3, §4.6), and the ENG, OWS (the stored
   overload matrix), BIT (initiated and AUTO BIT), VTRS (programmed and non-programmed recording), DTM and HUD repeater
-  formats (f15i.md §4.2); the warning lights right of
+  formats (f15i.md §4.2); on the emergency generator alone only the MPCD lit, in the ADI (§4.2); the warning lights right of
   the UFC, EMIS LMT and the caution lights panel's seven rows lit by the sim's causes, their legends' places the DCS
   manual's (second-hand, f15i.md "The warning and caution lights' legends", 2026-12-21). Open (searched
   again 2026-11-08, f15i.md §9): the F-15I's own weights and fuel, the roll rate, the -229's thrust lapse, the

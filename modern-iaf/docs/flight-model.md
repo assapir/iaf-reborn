@@ -1808,7 +1808,7 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
   takes the left generator (L GEN OUT; which side is inferred), and the emergency generator comes on in AUTO;
   `gen_both` takes both, and the emergency generator holds the essential buses; `gen_epu` takes both and keeps the
   emergency generator off in AUTO, so only MAN or ISOLATE bring it. In the air the running emergency generator keeps
-  the displays' power, as the F-16's EPU does (the TO powers only the front MPCD); on the ground it powers only the
+  the displays' power, and the cockpit lights only the front MPCD, in the ADI format (TO p. 3-23; f15i.md §4.2); on the ground it powers only the
   engine monitor. `hyd_a` empties PC1, with no other effect (no crew action, p. 3-32). `hyd_b` shuts UTL A: the gear
   handle no longer moves the gear (the emergency gear handle lowers it, and once pulled it stays pulled), and the
   brakes, the holding brake (inferred) and the nose wheel steering are lost until the emergency brake/steering
