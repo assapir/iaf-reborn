@@ -193,6 +193,38 @@ func run() -> void:
 	var part := "built, incomplete: 3 sources missing (a, b, c); Retry fetches them"
 	check(w.reason(part) == w.s("why_incomplete") % 3, "an incomplete scenery: its reason in the page's language")
 	check("1 skipped" in w.install_note.text and w.next_button.text == "Next", "the note counts the skipped step")
+	# A failed step says what to do in the page's language, by the error's class; the tooltip keeps the error.
+	for c in [
+		["a.tif: download failed (the server sent nothing); run setup again later", "download"],
+		["a.tif: checksum mismatch (got 1, pinned 2): the file at https://x changed", "checksum"],
+		["a.tif.part: in use (os error 32)", "no_write"],
+		["writing a: No space left on device (os error 28)", "disk_full"],
+		["gdalwarp failed (exit code: 1)", "converter"]
+	]:
+		w._fill_rows([{"id": "sim-scenery", "title": "", "state": "failed", "detail": c[0]}])
+		check(
+			sc.reason.text == w.s("fail_" + c[1]) and sc.why.visible and sc.state.tooltip_text == c[0],
+			"a failed step's line: " + c[1]
+		)
+	# Its Report a problem: the step, the raw error and the log's end, the home folder as "~"; on a failed step only.
+	check(sc.report.visible, "a failed step offers the report")
+	var home := OS.get_environment("USERPROFILE" if OS.get_name() == "Windows" else "HOME")
+	var log_was: String = w.log_file
+	w.log_file = OS.get_cache_dir().path_join("iaf-setup-report-%d.log" % OS.get_process_id())
+	FileAccess.open(w.log_file, FileAccess.WRITE).store_string("first\nassets: %s/iaf\nlast line\n" % home)
+	w._fill_rows([{"id": "sim-scenery", "title": "", "state": "failed", "detail": "gdalwarp: %s/a.tif" % home}])
+	var link: String = w.report_url("sim-scenery").uri_decode()
+	for held in ["**Step:** sim-scenery", "**What failed:** gdalwarp: ~/a.tif", "assets: ~/iaf", "last line"]:
+		check(held in link, "the report holds " + held)
+	check(not home in link, "the report hides the home folder")
+	DirAccess.remove_absolute(w.log_file)
+	w.log_file = log_was
+	w._fill_rows([{"id": "sim-scenery", "title": "", "state": "skipped", "detail": "x"}])
+	check(
+		sc.retry.is_visible_in_tree() == sc.why.is_visible_in_tree() and not sc.report.visible, "a skipped step: none"
+	)
+	var pass_gone := "data.gov.il: the pass expired: https://data.gov.il/x"
+	check(w.failure(pass_gone) == pass_gone, "the expired pass keeps its text with the link")
 	# A failed optional step does not hold the player on Install; a required one, or a cancelled run, does.
 	for c in [
 		["sim-scenery", "failed", "Next"], ["sim-db", "failed", "Install"], ["sim-scenery", "cancelled", "Install"]

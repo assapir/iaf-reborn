@@ -14,6 +14,11 @@
   [A step reads #stp("state_skipped"). Under it: #stp-text("why_gdal")], [The step needs GDAL and did not find it.], [Install GDAL, then select #stp("retry").],
   [A step reads #stp("state_skipped"). Under it: #stp-text("why_offline")], [The computer is offline, or the source's server does not answer.], [Check the internet connection, then select #stp("retry").],
   [A step reads #stp("state_skipped"). Under it a line starts with "Built, incomplete" and counts sources.], [Some of the step's files could not be downloaded. The step is built without their areas.], [Select #stp("retry") later. It downloads only the missing files and builds the step again.],
+  [A step reads #stp("state_failed"). Under it: #stp-text("fail_download")], [The source's server refused the file, sent nothing or did not answer.], [Select #stp("retry") later. The files already downloaded are kept.],
+  [A step reads #stp("state_failed"). Under it: #stp-text("fail_checksum")], [The file on the source's server is another one than the file this version of the game knows.], [Install the newest version of the game, then select #stp("retry").],
+  [A step reads #stp("state_failed"). Under it: #stp-text("fail_no_write")], [Another program, for example a virus scanner, holds the file, or the data folder cannot be written.], [Wait a few minutes, then select #stp("retry").],
+  [A step reads #stp("state_failed"). Under it: #stp-text("fail_disk_full")], [The disk filled up while the step worked.], [Free space on the disk (@setup-faults-disk), then select #stp("retry").],
+  [A step reads #stp("state_failed"). Under it: #stp-text("fail_converter")], [The step ended on another error.], [Select #stp("retry"). When it fails again, select #stp("report_problem") (@crash-page-report).],
   [A step reads #stp("state_failed"), and the status line says that setup stopped.], [The step ended on an error.], [Read the end of the log (@setup-log). Select #stp("install") again: the finished steps are kept.],
   [A step reads #stp("state_blocked").], [A step that it waits for failed or was skipped.], [Solve the other step's fault first, then select #stp("install") again.],
   [A step reads #stp("state_cancelled").], [You cancelled the run.], [Select #stp("install") again (@setup-faults-cancelled).],
@@ -33,11 +38,13 @@
 
 For a step that reads #stp("state_failed"):
 
-+ Select #stp("show_log") and read the last lines.
-+ Select #stp("install") again.
++ Read the line under the step's row. It says what went wrong and what to do; the log has the error itself (#stp("show_log")).
++ Do what the line says, then select #stp("retry").
   #then[The finished steps are kept, and the failed step runs again.]
 
-When the step fails again in the same way, report it with the run's log file (@setup-log, @crash-page-report).
+A failed optional step does not hold setup: #stp("next") goes on to the #stp("page_done") page.
+
+When the step fails again in the same way, select #stp("report_problem") beside #stp("retry"). Your browser opens a report with the step, its error and the end of the log filled in (@crash-page-report). The whole log is a file (@setup-log).
 
 === Too little disk space <setup-faults-disk>
 

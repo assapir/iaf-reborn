@@ -31,6 +31,7 @@ const SURVEY_SHEETS := 79
 const SURVEY_ALL_GB := 17.27
 ## The imagery as Rust takes it (SimInputs::with_survey): the Survey over all of Israel, with Sentinel-2 elsewhere.
 const SURVEY_ID := "mapi2015"
+const CrashPage := preload("res://menu/crash_page.gd")
 var strings := {}
 var sheets := 0
 ## The GB of the sim's Sentinel-2 tiles already in the cache (IafSetup.sim_s2_cached).
@@ -612,6 +613,8 @@ func _fill_rows(steps: Array) -> void:
 			why.name = "Reason"
 			var retry := _button(why_row, s("retry"), func(): retry_step(id))
 			retry.name = "Retry"
+			var report := _button(why_row, s("report_problem"), func(): OS.shell_open(report_url(id)))
+			report.name = "Report"
 			# The Survey's expired pass: the failure names a data.gov.il link to open in Firefox.
 			var copy := _link("", "")
 			copy.name = "CopyLink"
@@ -625,6 +628,7 @@ func _fill_rows(steps: Array) -> void:
 				"why": why_row,
 				"reason": why,
 				"retry": retry,
+				"report": report,
 				"include": include,
 				"sizes": sizes,
 				"copy": copy,
@@ -638,8 +642,9 @@ func _fill_rows(steps: Array) -> void:
 			name = "excluded"
 		r.state.text = s("state_" + name)
 		r.why.visible = name in ["skipped", "failed"] and not running
+		r.report.visible = name == "failed"
 		var detail: String = st.get("detail", "")
-		r.reason.text = reason(detail)
+		r.reason.text = failure(detail) if name == "failed" else reason(detail)
 		# iaf-setup's own wording is English: left to right; ours follows the page.
 		var raw: bool = r.reason.text == detail
 		r.reason.text_direction = Control.TEXT_DIRECTION_LTR if raw else Control.TEXT_DIRECTION_INHERITED
@@ -716,7 +721,13 @@ func _show_sizes(id: String) -> void:
 	r.sizes.text = "%s · %s" % [dl, (s("disk_built") if o.built else s("disk_will")) % _gb(o.disk / 1e9)]
 
 
-## The step's failure or skip reason in the UI language where the text is ours, else as iaf-setup wrote it.
+## A failed step's line: what went wrong and what to do, by the error's class; the log and the state's tooltip keep the
+## error itself. The Survey's expired pass keeps its own text, which names the link to open.
+func failure(detail: String) -> String:
+	return detail if gov_link(detail) != "" else s("fail_" + IafSetup.error_class(detail))
+
+
+## The step's skip reason in the UI language where the text is ours, else as iaf-setup wrote it.
 func reason(detail: String) -> String:
 	if detail.begins_with("GDAL is needed"):
 		return s("why_gdal")
@@ -798,6 +809,15 @@ func _forget_run() -> void:
 func retry_step(id: String) -> void:
 	rows[id].redo.set_pressed_no_signal(true)
 	start_install()
+
+
+## A failed step's "Report a problem": the crash page's prefilled GitHub issue (menu/crash_page.gd issue_link, the
+## home folder as "~") with the step, its error as setup wrote it and the end of this run's log.
+func report_url(id: String) -> String:
+	var lines: Array[String] = []
+	lines.assign(FileAccess.get_file_as_string(log_file).strip_edges().split("\n").slice(-60))
+	# A GDAL error holds its whole command: cut, so the log's end fits too (the home folder hidden before the cut).
+	return CrashPage.issue_link(CrashPage.hide_home(rows[id].state.tooltip_text).left(1200), id, lines)
 
 
 func _run(redo: PackedStringArray) -> String:

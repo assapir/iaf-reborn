@@ -119,7 +119,8 @@ static func hide_home(text: String) -> String:
 			text = RegEx.create_from_string("(?i)(?<=[/\\\\])\\Q%s\\E(?=[/\\\\\\s\"'),:;|\\]]|$)" % user).sub(
 				text, "~", true
 			)
-	return text
+	# Windows' short form of the name (C:\Users\JOHNSM~1), as TEMP can hold it.
+	return RegEx.create_from_string("(?i)[a-z]:[/\\\\]+users[/\\\\]+[^/\\\\\"'\\n]+(?=[/\\\\])").sub(text, "~", true)
 
 
 func _fit() -> void:

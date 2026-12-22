@@ -3,9 +3,9 @@
 #     --resolution 1100x720 -s ../modern-iaf/tests/_setup_wizard_shot.gd
 # Writes SHOT_DIR/<page>_<lang>.png and attributions_<lang>.png (the dialog over Welcome), install_end_<lang>.png (the
 # rows scrolled to the optional steps), install_skipped_<lang>.png (a finished run with the buildings' step skipped for
-# want of GDAL) and install_remove_<lang>.png (that step, built, unticked: Remove its data?), both staged in the page
-# alone, nothing written. The Install page shows the preview of the assets root (IAF_ASSETS_DIR or the repo's
-# assets/); nothing runs.
+# want of GDAL), install_failed_<lang>.png (that step failed) and install_remove_<lang>.png (that step, built,
+# unticked: Remove its data?), staged in the page alone, nothing written. The Install page shows the preview of the
+# assets root (IAF_ASSETS_DIR or the repo's assets/); nothing runs.
 extends "res://../tests/godot/base.gd"
 
 
@@ -70,6 +70,15 @@ func _install_states(w: Control, dir: String, lang: String) -> void:
 	w._update()
 	await frames(8)
 	var path := dir.path_join("install_skipped_%s.png" % lang)
+	check(get_root().get_texture().get_image().save_png(path) == OK, "saved " + path)
+	# The same step failed, its download refused.
+	for st in steps:
+		if st.id == id:
+			st.merge({"state": "failed", "detail": "a.tif: download failed (the server sent nothing)"}, true)
+	w._finished({"steps": steps})
+	w.rows_box.get_parent().ensure_control_visible(w.rows[id].box)
+	await frames(8)
+	path = dir.path_join("install_failed_%s.png" % lang)
 	check(get_root().get_texture().get_image().save_png(path) == OK, "saved " + path)
 	w.finished = false
 	w.last_steps = []

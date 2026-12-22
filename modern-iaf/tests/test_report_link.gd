@@ -57,11 +57,13 @@ func run() -> void:
 		"assets: /run/media/dana/disk/iaf | x",
 		"/media/Dana: full",
 		"/x/danas/y",
-		'"C:\\\\Users\\\\Dana\\\\d"'
+		'"C:\\\\Users\\\\Dana\\\\d"',
+		"C:\\Users\\DANALO~1\\AppData\\e"
 	]
 	var link: String = CrashPage.issue_link("No file /home/dana/x", "", lines).uri_decode()
 	for k in was:
 		OS.set_environment(k, was[k])
 	check(not "dana" in link.to_lower().replace("/x/danas/y", ""), "no user name in the issue")
 	check("/run/media/~/disk/iaf | x" in link and "/x/danas/y" in link, "a drive's folder of that name, no other word")
+	check("~\\AppData\\e" in link, "the short form of a Windows home reads ~ too")
 	check("title=No file ~/x" in link and "blackbox: ~/.local/a.jsonl" in link, "the home folder reads ~")

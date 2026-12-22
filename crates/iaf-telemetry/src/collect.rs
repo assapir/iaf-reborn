@@ -173,18 +173,33 @@ pub fn campaign(id: &str, day: i64, result: &str) -> Option<Value> {
     (1..=1000).contains(&day).then(|| json!({"t": "campaign", "id": id, "day": day, "result": result}))
 }
 
-/// A step's failure as a class (§2.6), never its text.
+/// A step's failure as a class (§2.6), never its text. The setup wizard picks its line by it too. Paths and URLs are
+/// left out first: a game in `Downloads` or a GDAL command's `https://` says nothing about the failure.
 pub fn error_class(why: &str) -> &'static str {
-    let w = why.to_lowercase();
+    let words: Vec<&str> = why.split_whitespace().filter(|w| !w.contains(['/', '\\'])).collect();
+    let w = words.join(" ").to_lowercase();
     let has = |words: &[&str]| words.iter().any(|x| w.contains(x));
     if has(&["no space", "disk full", "not enough space", "os error 28", "os error 112"]) {
         "disk_full"
     } else if has(&["permission denied", "access is denied", "read-only", "os error 13", "os error 5)", "os error 32)"])
     {
         "no_write"
-    } else if has(&["checksum", "sha256", "sha-256", "hash", "size mismatch", "corrupt"]) {
+    } else if has(&["checksum", "sha256", "sha-256", "hash mismatch", "size mismatch", "corrupt"]) {
         "checksum"
-    } else if has(&["curl", "download", "http", "timed out", "resolve host", "connection", "network"]) {
+    } else if has(&[
+        "curl",
+        "download failed",
+        "download it again",
+        "the download holds",
+        "bytes, want",
+        "http ",
+        "http_code",
+        "timed out",
+        "resolve host",
+        "connection",
+        "network",
+        "offline",
+    ]) {
         "download"
     } else {
         "converter"
@@ -482,6 +497,14 @@ mod tests {
         // Windows: another program (a virus scanner) holds the file.
         assert_eq!(error_class("a.tif.part: The process cannot access the file (os error 32)"), "no_write");
         assert_eq!(error_class("gdal: bad tile"), "converter");
+        assert_eq!(error_class("https://x.org/a.tif: HTTP 503 (busy); run again to resume it"), "download");
+        assert_eq!(error_class("https://x.org/a.zip: 10 bytes, want 20"), "download");
+        let gdal = "gdalwarp /vsicurl/https://x.org/a.tif C:\\Users\\a\\Downloads\\hash\\b.tif failed (exit code: 1): bad tile";
+        assert_eq!(error_class(gdal), "converter");
+        assert_eq!(
+            error_class("a.tif: download failed (disk full: curl could not write, curl exit code 23)"),
+            "disk_full"
+        );
     }
 
     #[test]

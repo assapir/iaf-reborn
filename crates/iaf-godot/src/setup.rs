@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use godot::prelude::*;
 use iaf_setup::{CdKind, Ctx, Events, SimCtx, SimInputs, State, Step};
-use iaf_telemetry::collect::{SetupRun, StepState};
+use iaf_telemetry::collect::{SetupRun, StepState, error_class};
 use iaf_tools::progress::Progress;
 
 struct Row {
@@ -451,6 +451,13 @@ impl IafSetup {
             .iter()
             .map(|s| vdict! { "id" => s.id, "title" => s.title, "required" => s.required }.to_variant())
             .collect()
+    }
+
+    /// A failed step's error as a class (`iaf_telemetry::collect::error_class`: download, checksum, no_write,
+    /// disk_full, converter), for the wizard's line about it.
+    #[func]
+    fn error_class(why: GString) -> GString {
+        error_class(&why.to_string()).into()
     }
 
     /// The optional steps the player left out at the last run (`iaf_setup::sim_excluded`).

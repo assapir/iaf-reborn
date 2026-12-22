@@ -1497,6 +1497,7 @@ pub fn curl_error(status: std::process::ExitStatus) -> String {
     let what = match status.code() {
         Some(6 | 7) => "no connection to the server (offline?)",
         Some(22) => "the server answered with an error",
+        Some(23) => "disk full: curl could not write",
         Some(28) => "the connection stalled",
         Some(33) => "the server cannot resume the download",
         Some(35 | 60) => "the secure connection failed",
