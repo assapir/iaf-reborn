@@ -337,10 +337,8 @@ func _laser(unit: String, base: String) -> void:
 	w.safety_off = true
 	w.release_pairs = false
 	w._ripple.set_values(1, 10)
-	tv._press([290, 0, 0])
-	tv._press([290, 0, 0])
 	await fly(tv, 0.2)
-	check(w.ag_submode() == "CCRP" and int(w.stores.current_type()) == 650, "GBU-12 in CCRP")
+	check(w.ag_submode() == "CCRP" and int(w.stores.current_type()) == 650, "GBU-12: starts in CCRP")
 	var before: int = w.stores.total(650, "GBU-12")
 	w.fire_selected()
 	var t0: float = tv._sim_time

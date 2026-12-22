@@ -51,6 +51,20 @@ pub struct GuidedMotion {
     pub terminal_dist: f64,
     /// _debugParam011: the DLZ's dive angle (degrees).
     pub dive_deg: f64,
+    /// Ours (Modern IAF): the errors wrap below −π too, so it turns the short way on every heading.
+    pub short_way: bool,
+}
+
+/// The angle `a`, the difference of two within ±π, wrapped above π; below −π only the `short_way` (ours): the original
+/// leaves it (`FUN_00564fe0`, `FUN_005805e0`), so across south it is a whole turn off.
+pub(crate) fn wrap(a: f64, short_way: bool) -> f64 {
+    if a > PI {
+        a - TAU
+    } else if short_way && a < -PI {
+        a + TAU
+    } else {
+        a
+    }
 }
 
 impl Default for GuidedMotion {
@@ -70,6 +84,7 @@ impl Default for GuidedMotion {
             burst_dist: 200.0,
             terminal_dist: 200.0,
             dive_deg: 70.0,
+            short_way: false,
         }
     }
 }
@@ -191,11 +206,11 @@ impl Guided {
     }
 
     /// The heading / pitch errors toward the aim (`FUN_00564fe0`): heading = atan2(dx, dy) − the velocity's heading,
-    /// wrapped only above π (original quirk: below −π it turns the long way); the pitch target asin(LOS z), in the
+    /// wrapped only above π (original quirk: below −π it turns the long way; ours, `short_way`: both ways); the pitch target asin(LOS z), in the
     /// far phase the maximum up angle, never above it; its error wrapped the same way.
     pub fn errors(&self, p: Vec3, v: Vec3) -> (f64, f64) {
         let u = (self.aim - p).try_normalize().unwrap_or(Vec3::NORTH);
-        let wrap = |e: f64| if e > PI { e - TAU } else { e };
+        let wrap = |e: f64| wrap(e, self.motion.short_way);
         let pitch = v.try_normalize().map_or(0.0, |d| d.z.clamp(-1.0, 1.0).asin());
         let target_pitch = if self.phase == Phase::Far { self.motion.max_up } else { u.z.clamp(-1.0, 1.0).asin() };
         (wrap(u.x.atan2(u.y) - v.x.atan2(v.y)), wrap(target_pitch.min(self.motion.max_up) - pitch))
@@ -294,5 +309,27 @@ mod tests {
             assert!(t < 120.0, "never ended");
         }
         assert!(g.last_pos().distance(aim) < 1.0, "burst {:?} at {t} s", g.last_pos());
+    }
+
+    /// Dropped on `heading` (degrees) at an aim 5° to its right: the distance of its end from the aim.
+    fn miss(heading: f64, short_way: bool) -> f64 {
+        let along = |deg: f64, r: f64, z: f64| Vec3::new(deg.to_radians().sin() * r, deg.to_radians().cos() * r, z);
+        let aim = along(heading + 5.0, 8000.0, 0.0);
+        let motion = GuidedMotion { short_way, ..Default::default() };
+        let mut g = Guided::launch(motion, 0.0, Vec3::new(0.0, 0.0, 3000.0), along(heading, 250.0, 0.0), aim);
+        let mut t = 0.0;
+        while !g.update(t, &|_| Some(0.0)) {
+            t = g.next_update();
+            assert!(t < 500.0, "never ended");
+        }
+        g.last_pos().distance(aim)
+    }
+
+    #[test]
+    fn turns_the_short_way_on_every_heading() {
+        for heading in [0.0, 90.0, 176.0, 179.0, -179.0, -176.0, -90.0] {
+            assert!(miss(heading, true) < 1.0, "{heading}: {} m", miss(heading, true));
+        }
+        assert!(miss(179.0, false) > 1000.0, "the original's long way: {} m", miss(179.0, false));
     }
 }

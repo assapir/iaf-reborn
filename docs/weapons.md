@@ -1060,7 +1060,7 @@ Explosion class 0x19: the falling store's (flash + streamers, no trail). Code: `
   reset; the pose = the position and the velocity's heading / pitch. At or below the terrain: z held at the terrain,
   no steering. Else (from age +0x90, UNCERTAIN: the release push via +0x80 / +0x90 reads fields nothing sets, taken as
   none): the errors (`FUN_00564fe0`): heading = atan2(dx, dy) − heading, wrapped only above π (original quirk: below −π
-  it turns the long way, kept); pitch target = asin(LOS z), in mode 0 the maximum up angle, never above it. Then
+  it turns the long way, kept; Modern IAF wraps both ways, `short_way`); pitch target = asin(LOS z), in mode 0 the maximum up angle, never above it. Then
   - lateral: right (D × U, roll 0) · turn gain · heading error;
   - mode 0: (0, 0, −9.806) + up · (x > 0 ? up accel : down accel) · x, x = min(pitch error + 24°, 40°) (0x60cf58 /
     0x60cf5c); modes 1 / 2: up · 2 · down accel · pitch error, no gravity;
