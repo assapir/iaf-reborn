@@ -197,12 +197,13 @@ The Nightly workflow runs every day at 02:41 UTC:
 1. **changed**: compares `main` with the commit of the `nightly` tag; when they are the same and that nightly has every
    download from one build, nothing else runs.
 2. **bundle**, on Linux, macOS (arm64) and Windows: builds the extension, installs Godot 4.7.2 and this system's
-   export templates (`tools/ci_install_godot.sh templates`, the templates file cached), imports both projects, runs
+   export templates (`tools/ci_install_godot.sh templates`), imports both projects, runs
    `tools/release/bundle.sh` for each game and starts each bundle headless (`tools/release/smoke.sh`). On Windows it
    then installs Inno Setup and builds each game's installer from its zip (`tools/release/installer.sh`). The
    bundles stay as the run's artifacts for 7 days. macOS has one job for each game, side by side: baking the Metal
-   shaders takes about 25 minutes for each ("Baked shaders" below). Baking and packing stop after 65 minutes, a job after 90; its Rust cache is
-   kept also when it fails or is stopped, so the next run does not build from nothing.
+   shaders is the longest step ("Baked shaders" below). Baking and packing stop after 65 minutes, a job after 90. Two
+   caches make it shorter: the Rust dependencies, which it takes from CI's godot job ([ci.md](ci.md) "Caches"), and the
+   baked shaders.
 3. **publish**, on `main` only: deletes the `nightly` pre-release and its tag, then creates them again at this commit
    with the six bundles, the two Windows installers and `nightly.json`. The notes list the commits since the last
    nightly and the two unsigned-program notes. A bundle job that failed or ran out of time does not hold back the
@@ -256,7 +257,25 @@ runner's Metal, on Windows with Direct3D 12's software adapter when Vulkan has n
 `fallback_to_d3d12`). It checks the `.pck` for baked shaders (`shader_cache/….vulkan.cache`, `.metal.cache` or
 `.d3d12.cache`); when there are none it exports again headless, unbaked, with a `::warning::` in the run's log, so the
 nightly still ships. `IAF_BAKE=0` skips the baker. Baking makes the `.pck` larger (Modern IAF: 2.1 to 4.2 MB on Linux,
-2.1 to 39 MB on macOS) and adds a few seconds to an export.
+2.1 to 39 MB on macOS).
+
+A whole bake is 2402 steps. On Linux and Windows it takes about half a minute. On macOS each step starts Apple's Metal
+compiler twice for each shader stage: about 18 minutes on the runner. So the bake is kept from one run to the
+next:
+
+- Godot keeps it in the project's `.godot/exported`. The next export takes the shaders of an unchanged material from
+  there and bakes only Godot's own shaders again (332 steps). The `.pck` holds the same shader files.
+- Godot compares a material's own file only, not the shaders it uses. So the workflow's cache has one key over every
+  tracked shader, material, scene, `project.godot` and `export_presets.cfg`, the Godot version and, on macOS, the
+  Metal compiler's version (its first line only: another line names a folder that differs between runners). When one
+  of them changes, the whole bake runs.
+- `bundle.sh` exports the scenes anew each time, because a saved scene also depends on its scripts' defaults. It
+  deletes a bake that stopped early or left a shader out, so such a bake is never reused.
+
+On macOS `bundle.sh` also sets `GODOT_MTL_SHADER_LOAD_STRATEGY=lazy` for the export. The export's own editor then
+compiles a shader only when it draws with it. Without it the editor compiles every variant of every material it loads,
+for the runner's virtual GPU, which has too few samplers for them ("'sampler' attribute parameter is out of bounds").
+The baker does not use these variants.
 
 ## 5. Building a bundle by hand
 

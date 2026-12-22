@@ -65,7 +65,7 @@ jobs:
         include:
           - { os: ubuntu-latest, games: modern-iaf iaf-reborn }
           - { os: windows-latest, games: modern-iaf iaf-reborn }
-          # One job a game: the Metal shader bake takes up to 30 minutes for each (docs/release.md "Baked shaders").
+          # One job a game: a whole Metal shader bake takes many minutes for each (docs/release.md "Baked shaders").
           - { os: macos-latest, games: modern-iaf }
           - { os: macos-latest, games: iaf-reborn }
     runs-on: ${{ matrix.os }}
@@ -77,17 +77,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          cache-on-failure: true # a run stopped by its time limit too: the next one does not build from nothing
+          # CI's godot job builds the same library on every push to main: its cache, which is always fresh.
+          shared-key: godot
+          save-if: false
       - run: cargo build --release -p iaf-godot
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/godot-templates.tpz
-          key: godot-templates-${{ env.GODOT_VERSION }}
       - run: tools/ci_install_godot.sh templates
-        env:
-          GODOT_TEMPLATES_TPZ: ${{ runner.temp }}/godot-templates.tpz
       - run: godot --headless --path modern-iaf --import
       - run: godot --headless --path iaf-reborn --import
+      # The shaders baked by an earlier run, only when everything they are made from is the same (docs/release.md "Baked
+      # shaders"): every shader, material, scene and project setting, Godot, and on macOS the Metal compiler.
+      - name: The kept bake's key
+        id: bake
+        run: |
+          files=$(git ls-files -s '*.gdshader' '*.gdshaderinc' '*.glsl' '*.tres' '*.tscn' '*project.godot' '*export_presets.cfg')
+          metal= # the version line only: InstalledDir differs between runners
+          if [[ $RUNNER_OS == macOS ]]; then metal=$(xcrun metal --version | head -1 || true); fi
+          echo "key=$(printf '%s\n' "$files" "$metal" | git hash-object --stdin)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            modern-iaf/.godot/exported
+            iaf-reborn/.godot/exported
+          key: bake-${{ runner.os }}-${{ matrix.games }}-${{ env.GODOT_VERSION }}-${{ steps.bake.outputs.key }}
       # The shader baker needs a rendering device (docs/release.md "Baked shaders"): on Linux Mesa's software Vulkan
       # under Xvfb; macOS and Windows use the runner's own (Metal; Direct3D 12's software adapter).
       - name: The shader baker's Vulkan (Linux)
@@ -123,10 +134,14 @@ jobs:
             "/LOG=$(cygpath -w "$RUNNER_TEMP/inno.log")" "/DIR=$(cygpath -w "$RUNNER_TEMP/inno")" ||
             { cat "$RUNNER_TEMP/inno.log"; exit 1; }
           echo "Inno Setup $INNO installed"
+          # Side by side: each compresses on one or two of the runner's four cores.
+          pids=()
           for z in "$RUNNER_TEMP"/bundles/*.zip; do
             echo "installer: $z"
-            ISCC="$RUNNER_TEMP/inno/ISCC.exe" timeout 1800 tools/release/installer.sh "$z" "$RUNNER_TEMP/bundles"
+            ISCC="$RUNNER_TEMP/inno/ISCC.exe" timeout 1800 tools/release/installer.sh "$z" "$RUNNER_TEMP/bundles" &
+            pids+=($!)
           done
+          for p in "${pids[@]}"; do wait "$p"; done
           ls -l "$RUNNER_TEMP/bundles"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

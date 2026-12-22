@@ -10,6 +10,7 @@
 # The export bakes the shaders into the .pck (Godot's shader baker, docs/release.md "Baked shaders"): it needs a
 # rendering device, so it runs without --headless (on Linux under xvfb-run, with Mesa's software Vulkan where no GPU
 # is). Where no device starts it exports again headless, unbaked, with a warning. $IAF_BAKE=0: headless, unbaked.
+# Godot keeps the bake in <project>/.godot/exported, and the next export takes the shaders of unchanged resources from it.
 # On macOS it imports the project again with ETC2 / ASTC textures (Apple silicon's) and leaves that import in its
 # .godot folder: run `godot --headless --path <project> --import` after it in a checkout you play from.
 set -euo pipefail
@@ -49,7 +50,13 @@ trap 'cp "$keep" "$project/project.godot"; rm -rf "$stage" "$keep"' EXIT
 sed -i.bak "s|^config/version=.*|config/version=\"$version\"|" "$project/project.godot" && rm "$project/project.godot.bak"
 echo "$project $version: exporting for $os"
 # export_game <out file>: the export, baked when it can be; baked() tells from the .pck's file list.
-baked() { grep -aqE 'shader_cache/[^ ]*\.(vulkan|metal|d3d12)\.cache' "$1" 2>/dev/null; }
+# LC_ALL=C: a byte search; in a UTF-8 locale macOS' grep takes minutes on the binary.
+baked() { LC_ALL=C grep -aqE 'shader_cache/[^ ]*\.(vulkan|metal|d3d12)\.cache' "$1" 2>/dev/null; }
+# What the baker prints about a shader it left out (Godot 4.7.2's shader_baker_export_plugin.cpp and
+# rendering_shader_container_metal.cpp).
+bake_error="Metal compiler (returned|exited|created)|metal-dsymutil (tool|Compiler) |Unable to (create|write) temporary"
+bake_error+="|Failed to compile code to native|Unable to retrieve SPIR-V|will be compiled at runtime on the device"
+bake_error+="|limited to SPIR-V|Failed to determine Metal toolchain"
 export_game() {
 	if [[ ${IAF_BAKE:-1} == 1 ]]; then
 		local run=("$godot") to
@@ -59,22 +66,42 @@ export_game() {
 		[[ -n $to ]] && run=("$to" 2700 "${run[@]}")
 		local log
 		log=$(mktemp)
+		# Scenes are exported anew with a kept bake: a saved scene leaves out what equals its scripts' defaults, and Godot
+		# compares only the scene's own file.
+		local kept=("$project"/.godot/exported/*/file_cache)
+		if [[ -f ${kept[0]} ]]; then
+			sed -i.bak '/\.tscn::/d' "${kept[@]}"
+			rm "$project"/.godot/exported/*/file_cache.bak
+		fi
+		# Metal: the export's own editor compiles a shader only when it draws with it, not every variant of every material
+		# it loads. The baker compiles all of them for the player either way.
+		[[ $os == macos ]] && export GODOT_MTL_SHADER_LOAD_STRATEGY=lazy
 		"${run[@]}" --audio-driver Dummy --path "$project" --export-release "$preset" "$1" 2>&1 | tee "$log" || true
-		# Shaders the baker's target cannot hold are left to the first start (docs/release.md "Baked shaders").
-		grep -q "will be compiled at runtime on the device" "$log" &&
+		# Shaders the baker's target cannot hold, or that failed, are left to the first start (docs/release.md "Baked
+		# shaders"). Such a bake is not kept: the next export tries them again.
+		if grep -qE "$bake_error" "$log"; then
 			echo "::warning::$project ($os): the shader baker left shaders unbaked; the first start compiles them"
-		rm -f "$log"
+			rm -rf "$project/.godot/exported"
+		fi
+		echo "$project: exported, looking for the baked shaders"
 		local pck=${1%.*}.pck ok=0
 		[[ $os == macos && -s $1 ]] && unzip -p "$1" '*.pck' >"$pck" || true
 		[[ -s $1 ]] && baked "$pck" && ok=1
 		[[ $os == macos ]] && rm -f "$pck"
+		local packed
+		packed=$(grep -c "Storing File: .*/shader_cache/" "$log" || true)
+		rm -f "$log"
 		if ((ok)); then
-			echo "$project: shaders baked"
+			echo "$project: shaders baked ($packed files)"
 			return
 		fi
 		echo "::warning::$project ($os): no rendering device for the shader baker; this bundle compiles its shaders on the first start"
 	fi
+	# Godot lists the resources as done before it bakes: a stopped bake must not be taken for a whole one. Nor is this
+	# unbaked export kept.
+	rm -rf "$project/.godot/exported"
 	"$godot" --headless --path "$project" --export-release "$preset" "$1"
+	rm -rf "$project/.godot/exported"
 }
 if [[ $os == macos ]]; then
 	# Apple silicon needs the ETC2 / ASTC textures: imported for this export only (the checkout imports S3TC / BPTC).

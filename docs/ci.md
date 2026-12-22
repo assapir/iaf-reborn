@@ -33,6 +33,13 @@ and SHA-256 are `TYPST_VERSION` and `TYPST_SHA256` at its top.
 showcase page (`site/`, the logo and font it copies, the workflow itself), or by hand, it builds the page
 (`site/src/build.py`) and publishes it on GitHub Pages.
 
+## Caches
+
+GitHub keeps 10 GB of caches for the repository and deletes the ones unused for longest. The jobs that build Rust keep
+the compiled dependencies there (`Swatinem/rust-cache`). Only a run on `main` saves them, about 2.7 GB for all jobs and
+systems. A branch reads `main`'s and saves none, so branches cannot push `main`'s out. The Nightly workflow reads the
+godot job's cache (`shared-key: godot`): it builds the same library.
+
 ## Godot tests without data
 
 `tools/ci_godot_tests.sh [tests…]` runs the given tests (default: every `tests/godot/test_*.gd` and
