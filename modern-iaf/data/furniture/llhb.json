@@ -560,29 +560,29 @@
   {
    "ref": "G1",
    "kind": "gpu",
-   "lat": 31.2404339,
-   "lon": 34.6610893,
-   "heading": 105,
+   "lat": 31.2284602,
+   "lon": 34.674836,
+   "heading": 102,
    "source": "inferred",
-   "note": "beside the F-15I leader's spot by the cockpit (inferred)"
+   "note": "beside the player's jet in the shelter S7, left of the cockpit (inferred, as Ramon's S2)"
   },
   {
    "ref": "FT1",
    "kind": "fuel_truck",
-   "lat": 31.2403355,
-   "lon": 34.66095,
-   "heading": 105,
+   "lat": 31.2285869,
+   "lon": 34.674846,
+   "heading": 102,
    "source": "inferred",
-   "note": "parked beside and behind the F-15I leader's spot, clear of its way out (inferred)"
+   "note": "parked beside the shelter S7, off its left wall, clear of the way out (inferred, as Ramon's S2)"
   },
   {
    "ref": "X1",
    "kind": "extinguisher",
-   "lat": 31.2404347,
-   "lon": 34.6611659,
-   "heading": 105,
+   "lat": 31.2284679,
+   "lon": 34.6749453,
+   "heading": 102,
    "source": "inferred",
-   "note": "off the wingtip, as on a flight line (inferred)"
+   "note": "inside the shelter S7 by its door, off the left wingtip (inferred, as Ramon's S2)"
   },
   {
    "ref": "FN1",

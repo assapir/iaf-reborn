@@ -127,7 +127,7 @@ a 20 × 14 m footprint on the apron. The leader takes the first spot and its win
 | base | point | where | first spot: lat, lon, heading |
 |---|---|---|---|
 | Ramon | Sufa shelters | four loop-end shelters of the north-east dispersal, S2, S3, S1, S5 ([base-furniture.md](base-furniture.md) §2), the shortest taxi to 25R (1.4–1.7 km) | S2: 30.7743545, 34.6811917, 138° |
-| Hatzerim | F-15I parking | the western of two sunshade rows by the parallel taxiway (OSM apron 1157437942): down the row's middle from the south end, noses east to the row's eastern lane | 31.2405291, 34.6611625, 105° |
+| Hatzerim | F-15I shelters | S7, S13, S14, S11 (taxi 0.75–2.7 km to 28L) | S7: 31.2284112, 34.6748023, 102° |
 | Hatzerim | Sufa shelters | S5, S6, S1, S4 by 28L's end (taxi 0.25–0.5 km to 28L) | S5: 31.2265472, 34.6793885, 172° |
 | Nevatim | F-35I shelters | S8, S7, S9, S6 (taxi about 3.0 km to 26L) | S8: 31.2047489, 35.0054906, 192° |
 | Nevatim | tower | the compound midfield between 08L/26R and 08R/26L (2015 photo) | 31.2058009, 35.0125383 |
@@ -142,23 +142,22 @@ may name a shelter of the base's furniture file instead of a place: `{"unit": "f
 ([data-formats.md](data-formats.md) §10). The jet then starts at the shelter's middle, nose to the door, cold; the
 parked jet the furniture file puts there gives way to it (`sim_bases::base`: any furniture row but the shelter within
 5 m of a spot). A base whose furniture file has shelters names four of them per unit in parking.json; a base without
-one keeps its apron row. Since 2026-11-19 the units of Ramon, Nevatim, Ramat David, Tel Nof and Hatzerim's Sufas start in shelters:
+one keeps its apron row. The units of Ramon, Nevatim, Ramat David, Tel Nof and Hatzerim start in shelters:
 per unit the four whose door leads straight (within 10°) onto a taxiway 15–60 m ahead, whose taxi has no unpaved
 metre and room past everything standing (`the_furniture_stands_clear`), with the shortest taxi to the take-off end;
 the shelter must hold the jet (Ramat David's 11 m deep S19 does not). `sim_bases::tests::dump_shelter_starts` lists
 every shelter's figures.
 
-At Hatzerim five of the 14 shelters leave with room to spare: S5, S6, S1 and S4 by 28L's end (taxi 250–525 m) and
-S2 (3.8 km); the taxis from the other nine pass a sunshade row 5–9 m nearer than `room_needed` allows, and S3 has no
-taxiway route. The Sufas take the four by 28L. Open: Hatzerim's F-15I unit (the Ra'am) stays on its
-sunshade row, for want of three more shelters with room besides S2.
-
-Checked again on 21 December 2026 (`dump_shelter_starts`, the user's "FINISH THE F15I"): room to spare (m, after
-`room_needed`) at the 14 shelters is 58, 32, 14, 5 (the Sufas' four), 34 (S2, taxi 3.8 km), and -5, -6, -6, -6, -6,
--7, -7, -9 for the other eight, with one shelter (31.2629555, 34.6544087) on no taxiway route. Every short one fails
-on a sunshade row of the OSM data; no source moves a sunshade or adds a taxiway, `room_needed` stays and the Sufas
-stay, so the Ra'am keeps its row until a source shows the shelters' real taxi lanes. At Ramon the ground power unit, the fuel
-truck and the fire extinguisher stand by the leader's shelter S2; at Hatzerim they stay by the F-15I row.
+At Hatzerim the taxis from eight shelters pass the sunshade rows' lanes. A sunshade is a roof on posts over a parking
+row, and the wing passes its edge, so it needs the half span's room, 6.5 m, where a building needs 14 m (inferred).
+OpenStreetMap's rows, their roofs and lanes traced together from one image in 2023,[^osm-hb] draw each row's own lane
+4.5–9 m from its roof: jets taxi that close to the rows to reach them. Room to spare (m, after `room_needed`;
+`dump_shelter_starts`) at the 14 shelters: 58, 32, 14 and 5 (S5, S6, S1 and S4, the Sufas'), 41 (S2, taxi 3.8 km),
+0 (S7), 1 (S13), 1 (S14), 0 (S11), 3 (S9), −2 (S8), and S10 and S12 face their taxiway 81° and 45° off; S3 is on no
+taxiway route. The Ra'am takes S7, S13, S14 and S11, the shortest taxis after the Sufas'. No open photo shows the lanes
+sharper: the Survey of Israel's 2015 photo blanks the base, and Sentinel-2's 10 m pixels blur roof and lane into one
+band. At Ramon the ground power unit, the fuel
+truck and the fire extinguisher stand by the leader's shelter S2, at Hatzerim by the Ra'am's S7.
 
 **Each spot's own taxi route** (2026-11-19). Every spot leaves along its nose to the first taxiway within 60 m (its
 "way out": out of a shelter's door, across its apron to the loop taxiway) and from there takes the shortest way along
@@ -271,7 +270,9 @@ code reads ([data-formats.md](data-formats.md) §12):
   direction sign and hid it): a holding sign and a direction sign facing the same way within 25 m become one array,
   the holding sign keeping its place in line with the holding position, the direction boards left to right in turn
   order ("clockwise starting from the first taxiway on the pilot's left", FAA AIM 2-3-10[^aim]), the holding board
-  last, nearest the taxiway (as AIM 2-3-9's location sign; inferred for direction boards). A sign that would crowd
+  last, nearest the taxiway (as AIM 2-3-9's location sign; inferred for direction boards). Where the wider array would
+  hide another sign or stand hidden behind one (Hatzerim's 28R, two holding positions 21 m apart), the boards
+  stand on their own sign 15–45 m before the holding position, beside the same taxi (inferred). A sign that would crowd
   another (8 m apart, or a board in the last quarter of the line of sight from the centreline 15–150 m before it,
   `HIDE_SHARE`: the pilot looks over a nearer board) takes the next place out or across the taxiway; where junctions
   crowd (Hatzerim's sunshade rows) a direction sign takes the first place 8 m from every sign. No holding sign is
@@ -352,3 +353,4 @@ has a talking tower (`Settings.tower_bases`, [training.md](training.md) §8).
 [^he-116]: Wikipedia (Hebrew), "טייסת 116" ("אריות הדרום"; English: "Lions of the South Squadron"), read 2026-11-13, https://he.wikipedia.org/wiki/טייסת_116
 [^he-69]: Wikipedia (Hebrew), "טייסת 69", read 2026-11-10, https://he.wikipedia.org/wiki/טייסת_69
 [^he-133]: Wikipedia (Hebrew), "טייסת 133", read 2026-11-10, https://he.wikipedia.org/wiki/טייסת_133
+[^osm-hb]: OpenStreetMap changeset 134140439, 26 March 2023 (Hatzerim's sunshade rows and lanes, source "Maxar Premium Imagery"), © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/changeset/134140439

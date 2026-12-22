@@ -862,9 +862,10 @@ fn place(out: &mut Vec<Sign>, d: [f64; 2], spots: Vec<([f64; 2], [f64; 2], f64)>
     let new = Sign { at, facing, panels, road, read };
     let directions = |s: &Sign| s.panels.iter().any(|p| p.style == "direction");
     let joins = |o: &Sign| o.same_lane(&new) && dist(o.at, new.at) < SIGN_GAP_M && !(directions(o) && directions(&new));
-    if let Some(o) = out.iter_mut().find(|o| joins(o)) {
+    let hold = |x: &Sign| x.panels.iter().any(|p| p.style == "mandatory");
+    if let Some(i) = out.iter().position(joins) {
         let mut all: Vec<Panel> = Vec::new();
-        for q in o.panels.iter().chain(new.panels.iter()) {
+        for q in out[i].panels.iter().chain(new.panels.iter()) {
             if !all.iter().any(|a| a.style == q.style && a.text == q.text) {
                 all.push(q.clone());
             }
@@ -875,8 +876,14 @@ fn place(out: &mut Vec<Sign>, d: [f64; 2], spots: Vec<([f64; 2], [f64; 2], f64)>
                 .then(a.arrow.unwrap_or(0.0).total_cmp(&b.arrow.unwrap_or(0.0)))
                 .then(a.text.cmp(&b.text))
         });
-        o.panels = all;
-        return true;
+        // The wider array (a holding sign) never hides another sign or stands hidden behind one (Hatzerim's 28R, two
+        // holding positions 21 m apart): else the boards take a place of their own.
+        let wide = Sign { panels: all, ..out[i].clone() };
+        let blocks = |k: usize, o: &Sign| k != i && (hold(o) || hold(&wide)) && (wide.hides(o) || o.hides(&wide));
+        if !out.iter().enumerate().any(|(k, o)| blocks(k, o)) {
+            out[i] = wide;
+            return true;
+        }
     }
     for &(at, road, read) in &spots {
         let s = Sign { at, road, read, ..new.clone() };
@@ -886,10 +893,12 @@ fn place(out: &mut Vec<Sign>, d: [f64; 2], spots: Vec<([f64; 2], [f64; 2], f64)>
         }
     }
     // Where junctions crowd (Hatzerim's sunshade rows), the first place SIGN_APART_M from every sign: a sign that may
-    // stand in another's line of sight beats a junction without one.
+    // stand in another's line of sight beats a junction without one, but never hides a holding sign or stands hidden
+    // behind one.
     for (at, road, read) in spots {
         let s = Sign { at, road, read, ..new.clone() };
-        if !out.iter().any(|o| dist(o.at, s.at) < SIGN_APART_M) {
+        let blocks = |o: &Sign| (hold(o) || hold(&s)) && (s.hides(o) || o.hides(&s));
+        if !out.iter().any(|o| dist(o.at, s.at) < SIGN_APART_M || blocks(o)) {
             out.push(s);
             return true;
         }
@@ -1143,7 +1152,16 @@ pub fn signs(b: &Base) -> Vec<Sign> {
                     continue;
                 }
             }
-            place(&mut out, dh, vec![(at, road, read)], boards(dh));
+            // The holding sign's array, else (where the wider array would hide another holding sign) a sign of their
+            // own before the holding position, on the taxi still (inferred).
+            let mut spots = vec![(at, road, read)];
+            for k in [15.0, 30.0, 45.0] {
+                let p = [road[0] - dh[0] * k, road[1] - dh[1] * k];
+                if approach.iter().any(|t| seg_dist(p, t[0], t[1]) < 1.0) {
+                    spots.extend(sign_spots(p, dh, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])));
+                }
+            }
+            place(&mut out, dh, spots, boards(dh));
         }
         place(&mut out, d, spots, boards(d));
     }
@@ -2471,10 +2489,12 @@ mod tests {
                     let hold = |x: &Sign| x.panels.iter().any(|p| p.style == "mandatory");
                     assert!(
                         !((hold(o) || hold(s)) && (s.hides(o) || o.hides(s))),
-                        "{}: {:?} hides {:?}",
+                        "{}: {:?} at {:?} hides {:?} at {:?}",
                         b.icao,
                         s.panels,
-                        o.panels
+                        utm36n_geo(s.at[0], s.at[1]),
+                        o.panels,
+                        utm36n_geo(o.at[0], o.at[1])
                     );
                 }
                 let m = s.panels.iter().position(|p| p.style == "mandatory");
@@ -3110,14 +3130,19 @@ mod tests {
 
     /// The least room between a taxi and a building's footprint (m; inferred: an F-15's 6.5 m half span and Annex 14's
     /// 7.5 m stand clearance), between a taxi and a parked jet or vehicle's middle (m; inferred: a span and margin), and
-    /// between a taxi and a ramp prop (m).
+    /// between a taxi and a ramp prop (m). A sunshade, a roof on posts over a parking row, needs the half span only
+    /// (inferred: the wing passes the roof's edge; OpenStreetMap's Hatzerim rows, roofs and lanes traced together from
+    /// one image, draw each row's own lane 4.5–9 m from its roof; modern-iaf/docs/airbases.md §5).
     const ROOM_FOOTPRINT_M: f64 = 14.0;
     const ROOM_POINT_M: f64 = 25.0;
     const ROOM_PROP_M: f64 = 5.0;
+    const ROOM_ROOF_M: f64 = 6.5;
 
     fn room_needed(f: &Item) -> f64 {
         if ["gpu", "fuel_truck", "extinguisher"].contains(&f.kind.as_str()) {
             ROOM_PROP_M
+        } else if f.kind == "sunshade" {
+            ROOM_ROOF_M
         } else if f.size.is_some() {
             ROOM_FOOTPRINT_M
         } else {
@@ -3185,13 +3210,9 @@ mod tests {
                 );
             }
         }
-        // The user's rule (2026-11-17): every spot of a base with shelters is in one, but Hatzerim's F-15Is (open,
-        // airbases.md §5: five of its shelters have room for a taxi, and the Sufas take the four by 28L).
-        let want: usize = bases
-            .iter()
-            .filter(|b| b.furniture.iter().any(|f| f.kind == "shelter"))
-            .flat_map(|b| b.parking.iter().filter(move |p| !(b.icao == "LLHB" && p.unit == "f15i")))
-            .count();
+        // The user's rule (2026-11-17): every spot of a base with shelters is in one.
+        let want: usize =
+            bases.iter().filter(|b| b.furniture.iter().any(|f| f.kind == "shelter")).map(|b| b.parking.len()).sum();
         assert_eq!(n, want, "a base with shelters has a spot outside them");
     }
 

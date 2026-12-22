@@ -1716,8 +1716,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   it ([airbases.md](airbases.md) §5). A base names its start shelters in `data/parking.json`. Nevatim's taxi
   is now about 3 km (from 0.3 km). Hatzerim's Sufas since a later change the same day, in S5, S6, S1 and S4 by 28L:
   the sign builder no longer puts a board on a shelter's concrete or an arrow that fits two ways
-  ([airbases.md](airbases.md) §9). Open: Hatzerim's F-15I unit (the Ra'am) stays on its sunshade row, for want
-  of three more shelters with room for a taxi besides S2 ([airbases.md](airbases.md) §5). A rebuild of the airbases and missions
+  ([airbases.md](airbases.md) §9). Hatzerim's Ra'am in S7, S13, S14 and S11, past the sunshade rows' lanes with the
+  half span's room ([airbases.md](airbases.md) §5). A rebuild of the airbases and missions
   steps (nothing to download).
 - **The airbases from the air (2026-11-14, built, awaiting the user's yes on the pictures):** the bases' Sentinel-2
   fill toned to the photo around (no tan block; one colour map per base from the medians of the ground around, an odd
