@@ -485,6 +485,21 @@ func dms(dir: int) -> void:
 			mfds[i].real_fmt.show_format(f)
 
 
+## Ours, the FLIR page key: the display with the pod's picture takes command, so the cursor keys move the pod (eo_pan).
+## The F-35I's cursor goes to the TFLIR's portal, the F-15I's castle switch (pressed, then moved) to the TGT IR's
+## display; the F-16's SOI stays with the DMS.
+func command_pod() -> void:
+	if pcd != null:
+		pcd.command_tflir()
+	elif mpd != null:
+		for u in 3:
+			if String(mpd.state(u).shown) == "TGT_IR":
+				mpd.set_mc_held(false)  # with MASTER CAUTION held the castle switch would move the cautions there
+				mpd.castle_press()
+				mpd.castle([2, 3, 1][u])
+				return
+
+
 # --- Ours, Modern IAF's F-16 up-front controls and HUD control panel (modern-iaf/docs/ufc.md) -------------
 
 ## The ICP and DED (IafUfc), with the modern F-16 MFDs and Modern IAF's F-35I (its CNI); reborn's jets: null.

@@ -125,6 +125,13 @@ func _process(_delta: float) -> void:
 	modulate = Color(0.8, 0.8, 0.8) if cockpit != null and cockpit.night else Color.WHITE  # dimmed at night
 	if layer == 0 and cockpit != null:
 		_follow_pages()
+		if _to_tflir:
+			_to_tflir = false
+			var i: int = main.find("TFLIR")
+			if i >= 0:
+				if not shown(i):
+					_show(_beside(i), "TFLIR")
+				_do(func(): lay.set_focus(main.find("TFLIR")))
 	queue_redraw()
 
 
@@ -215,12 +222,15 @@ func _follow_pages() -> void:
 				if shown(i):
 					_show(i, want)
 				else:
-					# A page set on a hidden portal shows on its half's large one (on the other half's first when that
-					# one shows the radar); the hidden node keeps its page.
-					var to := i - 1 if main[i - 1] != "SRCH" else (i + 1) % 4
-					m.page = was
+					m.page = was  # the hidden node keeps its page
 					_page_seen[i] = was
-					_show(to, want)
+					_show(_beside(i), want)
+
+
+## The shown portal that takes hidden portal `i`'s format: its half's large one, the other half's first when that one
+## shows the radar.
+func _beside(i: int) -> int:
+	return i - 1 if main[i - 1] != "SRCH" else (i + 1) % 4
 
 
 ## Portal `i` shows format `f` (IafPcd.show: where `f` is, it takes `i`'s format in exchange); "MENU" opens the grid.
@@ -273,6 +283,14 @@ func flir_key() -> bool:
 		if shown(i) and main[i] == "TFLIR" and i < cockpit.mfds.size():
 			return _start_flir(cockpit.mfds[i])
 	return false
+
+
+## The FLIR page key: the cursor goes to the portal with TFLIR, once _follow_pages has placed it there.
+func command_tflir() -> void:
+	_to_tflir = true
+
+
+var _to_tflir := false
 
 
 ## The strip's MENU page's CRUS: the layout the display starts with, the strip unswapped, every page open closed
