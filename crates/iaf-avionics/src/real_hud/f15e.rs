@@ -176,6 +176,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     } else if ag {
         let m = match mode {
             4 => "GUN",
+            5 | 6 if w.ag_auto => "AUTO",
             5 | 6 => gps.map_or("CDIP", |g| if g.pre { "PRE" } else { "VIS" }),
             7 => "GUIDED",
             _ => "",
@@ -285,7 +286,8 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         }
         5 | 6 if gps.is_some() => gps_cues(p, o, i, f, (sx, sy, half), i.mr(4.0), false),
         4..=6 => {
-            if let Some(c) = w.pipper {
+            // AUTO: the reticle on the velocity vector (p. 1-71).
+            if let Some(c) = if w.ag_auto { i.fpm } else { w.pipper } {
                 reticle(p, i, c);
             }
             if let Some(t) = w.delay.and_then(|d| d.target) {
@@ -654,6 +656,15 @@ mod tests {
         let fr = frame(FIELD, &i, false, false);
         assert!(texts(&fr.outer).contains(&"CDIP   RALT"), "{:?}", texts(&fr.outer));
         assert!(fr.field.iter().any(|p| matches!(p, Prim::Circle { c, .. } if *c == (0.0, 30.0))));
+        // A laser bomb's held release at the pod's point: AUTO, the reticle on the velocity vector, the time to release.
+        let mut auto = i.clone();
+        auto.fpm = Some((4.0, 12.0));
+        auto.weapons.ag_auto = true;
+        auto.weapons.delay = Some(super::super::Delay { ttg: 35.0, target: Some((0.0, 60.0)), designated: true });
+        let fa = frame(FIELD, &auto, false, false);
+        assert!(texts(&fa.outer).contains(&"AUTO   RALT"), "{:?}", texts(&fa.outer));
+        assert!(texts(&fa.outer).iter().any(|t| t.ends_with(" TREL")), "{:?}", texts(&fa.outer));
+        assert!(fa.field.iter().any(|p| matches!(p, Prim::Circle { c, .. } if *c == (4.0, 12.0))));
         let long = |fr: &Frame| {
             fr.field.iter().filter(|p| matches!(p, Prim::Line { a, b } if (b.0 - a.0).abs() > 100.0)).count()
         };

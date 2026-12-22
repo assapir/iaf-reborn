@@ -307,6 +307,7 @@ fn input_of(i: &VarDictionary) -> Input {
                 target: pt(&w, "delay_at"),
                 designated: get(&w, "designated").unwrap_or(false),
             }),
+            ag_auto: get(&w, "ag_auto").unwrap_or(false),
             gps: get::<VarDictionary>(&w, "gps").filter(|g| !g.is_empty()).map(|g| GpsCue {
                 pre: get(&g, "pre").unwrap_or(false),
                 at: pt(&g, "at"),

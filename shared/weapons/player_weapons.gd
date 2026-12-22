@@ -3101,13 +3101,19 @@ func _update_ag() -> void:
 	ag.delivery = _delivery_state(o, w) if delivery_on() else {}
 
 
-## Ours, Modern IAF's jets without release submodes (the F-15I, the F-35I): a laser bomb's delayed release goes at the
-## pod's point, tracked with the laser on, as the F-15E's AUTO mode does (docs/f15i.md); else at `target`, the ground
-## under the HUD's edge.
+## Ours, Modern IAF's F-15I (no release submodes): a laser bomb's delayed release goes at the pod's point, tracked with
+## the laser on (`ag.auto`), as the F-15E's AUTO mode does (docs/f15i.md); else at `target`, the ground under the HUD's
+## edge.
 func _spot(target: Vector3) -> Vector3:
-	if not Settings.modern_mfds() or modern_f16 or stores.current_type() != 650 or not eo.laser:
-		return target
-	return eo_centre if eo.mode == EoSensor.FLIR and eo.track == eo.TRACK else target
+	ag.auto = (
+		Settings.modern_mfds()
+		and not modern_f16
+		and stores.current_type() == 650
+		and eo.laser
+		and eo.mode == EoSensor.FLIR
+		and eo.track == eo.TRACK
+	)
+	return eo_centre if ag.auto else target
 
 
 static func _hdist(a: Vector3, b: Vector3) -> float:

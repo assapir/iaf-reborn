@@ -18,7 +18,7 @@ The IAF's F-15I carries the GBU-31 (the JDAM, with the BLU-109 warhead in its GB
 === Guided bombs
 
 - *GPS bombs (GBU-31, BLU-109, SPICE 1000).* Select the bomb; the sim's keys #key("GPS bomb PRE / VIS") and #key("GPS bomb next PRE target") choose between them. Fly to the release range the HUD gives and release.
-- *Laser bombs (GBU-28).* Select the bomb. The FLIR page comes up. With TGT IR on a display, #key("FLIR page") gives it command; point the camera at the target with the cursor keys and fire the laser with #key("Laser designator"), after #key("Laser arm"). In level flight hold the release key: the bomb leaves by itself when it can reach the spot. The bomb flies to the laser spot; with the laser off it falls on the CDIP aim. On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
+- *Laser bombs (GBU-28).* Select the bomb. The FLIR page comes up. With TGT IR on a display, #key("FLIR page") gives it command; point the camera at the target with the cursor keys and fire the laser with #key("Laser designator"). In level flight the HUD shows AUTO and the time to release (TREL): hold the release key until the bomb leaves by itself. The bomb flies to the laser spot; with the laser off it falls on the CDIP aim. On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
 - *Small diameter bombs (GBU-39).* Four to a rack in the sim's record; they are released as a bomb.
 
 === The gun on the ground
