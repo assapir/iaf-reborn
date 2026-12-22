@@ -50,10 +50,7 @@ func run() -> void:
 	check(u.line.text.contains(NEW) and u.update_button.visible, "its dialog names the version, with Update")
 	check(u.dont_ask.visible and u.block.visible, "with Don't ask me again, over the screen")
 	u._on_update()
-	for i in 300:
-		if u.state in ["unpacked", "failed"]:
-			break
-		await process_frame
+	await _answered(u, ["unpacked", "failed"])
 	var new := IafSetup.update_stage_dir(app).path_join("Modern IAF")
 	check(u.state == "unpacked", "downloaded, checked and unpacked: " + u.state + " " + u.line.text)
 	check(FileAccess.get_file_as_string(new.path_join("v")) == "2", "the new version is beside the game")
@@ -70,10 +67,7 @@ func run() -> void:
 	u = _updater(updater, app, release, tmp)
 	await frames(2)
 	check(not u.update_button.visible, "Always download asks nothing")
-	for i in 300:
-		if u.state in ["unpacked", "failed"]:
-			break
-		await process_frame
+	await _answered(u, ["unpacked", "failed"])
 	check(u.state == "unpacked", "Always download downloads and unpacks: " + u.state)
 	u.queue_free()
 	IafSetup.update_cleanup(app)
@@ -116,10 +110,7 @@ func run() -> void:
 	u = _updater(updater, app, release, tmp)
 	await frames(2)
 	u._on_update()
-	for i in 300:
-		if u.state in ["unpacked", "failed"]:
-			break
-		await process_frame
+	await _answered(u, ["unpacked", "failed"])
 	check(u.state == "failed" and u.bar.visible, "a download with another SHA-256 is refused: " + u.line.text)
 	u.queue_free()
 
@@ -148,11 +139,8 @@ func run() -> void:
 	var mode: String = settings().update_mode
 	settings().update_mode = "always"
 	u = _stale_check(updater, release)
-	for i in 600:
-		if not is_instance_valid(u) or u.state == "":
-			break
-		await process_frame
-	check(not is_instance_valid(u) or u.stale.is_empty(), "never set up: no steps")
+	await _answered(u, [""])
+	check(not is_instance_valid(u), "never set up: no steps")
 	check(not settings().setup_update, "never set up: Always download starts no setup")
 	if is_instance_valid(u):
 		u.queue_free()
@@ -160,25 +148,27 @@ func run() -> void:
 	# The Include boxes' choice alone (no run): still nothing.
 	IafSetup.sim_save_excluded(assets, PackedStringArray())
 	u = _stale_check(updater, release)
-	for i in 600:
-		if not is_instance_valid(u) or u.state == "":
-			break
-		await process_frame
-	check(not is_instance_valid(u) or u.stale.is_empty(), "a choice but no run: no steps")
+	await _answered(u, [""])
+	check(not is_instance_valid(u), "a choice but no run: no steps")
 	if is_instance_valid(u):
 		u.queue_free()
 	FileAccess.open(assets.path_join("converted/modern-iaf/sim-db.stamp"), FileAccess.WRITE).store_string("older")
 	u = _stale_check(updater, release)
-	for i in 600:
-		if u.state == "" or not is_instance_valid(u):
-			break
-		await process_frame
+	await _answered(u, [""])
 	check(is_instance_valid(u) and u.offer.is_empty(), "no newer nightly: no offer")
 	check(is_instance_valid(u) and u.stale.size() >= 6 and u.bar.visible, "setup's steps to run again: " + u.line.text)
 	if is_instance_valid(u):
 		u.queue_free()
 	OS.unset_environment("IAF_ASSETS_DIR")
 	OS.execute("rm", ["-rf", tmp])
+
+
+## Waits until updater `u` is in one of `states` or freed (setup's check found nothing). By the clock: its jobs run on
+## threads, and headless frames go by faster than a busy machine answers.
+func _answered(u, states: Array) -> void:
+	var end := Time.get_ticks_msec() + 20000
+	while is_instance_valid(u) and not u.state in states and Time.get_ticks_msec() < end:
+		await process_frame
 
 
 ## An updater of version NEW (no newer one in the release), added to the tree: it goes on to setup's check.
