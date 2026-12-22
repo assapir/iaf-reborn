@@ -791,9 +791,9 @@ func _step_flight_ai(now: float) -> void:
 	var shot = w.get("last_launched") if w != null else null
 	if shot != null and shot != _player_shot:
 		_player_shot = shot
-		var key := String(shot.get("target_key"))  # (a guided weapon's object has none)
+		var key = shot.get("target_key")  # (null: a guided weapon's object, TV missile or laser bomb, has none)
 		for m in _ai_members:
-			if m[1].player and runtime.store.has_bandit(key):
+			if m[1].player and key != null and runtime.store.has_bandit(key):
 				flight_ai.fired(m[0])
 	# Each AI jet's weapons against its foe (state "foe": the bandit's id; the last frame's decision).
 	for m in _ai_members:

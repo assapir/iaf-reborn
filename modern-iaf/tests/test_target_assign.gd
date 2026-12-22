@@ -64,6 +64,11 @@ func run() -> void:
 			m[1].shield = true
 	s.invulnerable = true
 	check(_wing.size() == 3, "three wingmen (%d)" % _wing.size())
+	# The player's release of an object with no target_key (a TV missile or laser bomb): a SCRIPT ERROR
+	# fails the test.
+	tv.weapons.last_launched = tv.weapons.Guided.new()
+	await frames(2)
+	tv.weapons.last_launched = null
 	process_frame.connect(_watch)
 	await _orders(tv)
 	process_frame.disconnect(_watch)
