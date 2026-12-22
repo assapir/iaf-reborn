@@ -353,10 +353,110 @@ impl F15Brakes {
     }
 }
 
+/// MAAS's greatest engagement ground speed (kt; TO 1F-15A-1 figure 3-3, "Arrestment gear data": MAAS 150 knots; the
+/// same table in our copy of TO 1F-15E-1, table 3-1, lost its numbers in the scan). The IAF's arresting gear is MAAS
+/// (BAK-12 based; modern-iaf/docs/research/f15i.md).
+pub const ARREST_MAX_KT: f64 = 150.0;
+/// Over this ground speed the hook fails at the cable (kt; inferred from figure 3-3's note: "engagements may be made
+/// at speeds slightly higher ... but there is then a possibility of hook failure").
+pub const ARREST_FAIL_KT: f64 = 165.0;
+/// The cable's runout: a standard BAK-12's 950 ft (m, inferred for MAAS).
+pub const ARREST_RUNOUT_M: f64 = 290.0;
+/// The hook's point behind the c.g. (m, inferred from the F-15's drawings: the hook hangs under the engines' nozzles).
+pub const HOOK_ARM_M: f64 = 6.0;
+/// Below this ground speed the cable's pull fades out: the jet stops on it, held, not pulled back (m/s, inferred).
+const ARREST_HOLD_MS: f64 = 0.5;
+
+/// The runways' arresting cables and the hook's catch: the hook down on the ground crossing a cable engages it, and
+/// the cable then pulls the jet to a stop in its runout; the hook up lets it go.
+#[derive(Clone, Debug, Default)]
+pub struct Arrest {
+    /// Each cable's two ends (NED north, east).
+    pub cables: Vec<[[f64; 2]; 2]>,
+    /// The hook's point the step before (NED north, east), while it is down on the ground.
+    last: Option<[f64; 2]>,
+    /// Engaged: the cable's deceleration (m/s²), set by the speed at the catch.
+    pub engaged: Option<f64>,
+    /// The hook failed at a cable taken too fast: it catches nothing more.
+    pub hook_failed: bool,
+}
+
+impl Arrest {
+    /// The scene's origin moved by `d` (east, north): the cables keep their place.
+    pub fn rebase_origin(&mut self, d: [f64; 2]) {
+        for p in self.cables.iter_mut().flatten().chain(self.last.iter_mut()) {
+            p[0] -= d[1];
+            p[1] -= d[0];
+        }
+    }
+
+    /// A step: the hook's point `hook` (NED north, east), the hook down on the ground `down`, the ground speed `gs`
+    /// (m/s).
+    pub fn step(&mut self, hook: [f64; 2], down: bool, gs: f64) {
+        if !down {
+            (self.engaged, self.last) = (None, None);
+            return;
+        }
+        if let Some(a) = self.last.filter(|_| self.engaged.is_none() && !self.hook_failed)
+            && self.cables.iter().any(|c| crosses(a, hook, c[0], c[1]))
+        {
+            if gs * KT > ARREST_FAIL_KT {
+                self.hook_failed = true;
+            } else {
+                self.engaged = Some(gs * gs / (2.0 * ARREST_RUNOUT_M));
+            }
+        }
+        self.last = Some(hook);
+    }
+
+    /// The cable's pull on a jet of `mass` kg moving at `v` (NED, m/s): against its ground track (NED, N).
+    pub fn force(&self, mass: f64, v: Vec3) -> Vec3 {
+        let (Some(a), s) = (self.engaged, v.x.hypot(v.y)) else { return Vec3::ZERO };
+        if s < 1.0e-3 {
+            return Vec3::ZERO;
+        }
+        let f = mass * a * (s / ARREST_HOLD_MS).min(1.0) / s;
+        Vec3::new(-v.x * f, -v.y * f, 0.0)
+    }
+}
+
+/// m/s → kt.
+const KT: f64 = 1.943_844;
+
+/// The segment a–b crosses the segment c–d.
+fn crosses(a: [f64; 2], b: [f64; 2], c: [f64; 2], d: [f64; 2]) -> bool {
+    let side = |p: [f64; 2], q: [f64; 2], r: [f64; 2]| (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::sixdof::Quat;
+
+    /// A cable across the runway at 100 m: the hook down rolling over it at 140 kt catches it and the jet stops in the
+    /// runout; at 170 kt the hook fails; the hook up lets the jet go.
+    #[test]
+    fn the_hook_catches_a_cable() {
+        let mass = 20_000.0;
+        let run = |kt: f64| {
+            let mut a = Arrest { cables: vec![[[100.0, -20.0], [100.0, 20.0]]], ..Arrest::default() };
+            let (mut x, mut v, dt) = (0.0, kt / KT, 0.01);
+            for _ in 0..6000 {
+                a.step([x, 0.0], true, v);
+                v += a.force(mass, Vec3::new(v, 0.0, 0.0)).x / mass * dt;
+                x += v * dt;
+            }
+            (a, x, v)
+        };
+        let (a, x, v) = run(140.0);
+        assert!(a.engaged.is_some() && v < 0.6 && x > 100.0 && x < 100.0 + ARREST_RUNOUT_M + 5.0, "{x} {v}");
+        let (a, x, _) = run(170.0);
+        assert!(a.hook_failed && a.engaged.is_none() && x > 1000.0);
+        let mut a = run(140.0).0;
+        a.step([400.0, 0.0], false, 0.0);
+        assert!(a.engaged.is_none() && a.force(mass, Vec3::new(1.0, 0.0, 0.0)) == Vec3::ZERO);
+    }
 
     #[test]
     fn nose_first_impact_pushes_back() {

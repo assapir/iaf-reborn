@@ -10,7 +10,7 @@ use super::engine::Engine;
 use super::failures::{Failure, Failures, Inputs as FailureInputs};
 use super::fcs::{Fcs, Pilot, Sensors};
 use super::fuel::{F15Feed, TankSet, Tanks};
-use super::gear::Anchors;
+use super::gear::{Anchors, Arrest, HOOK_ARM_M};
 use super::jets::{self, Jet, Split};
 use super::limits::{self, Brakes, Stress};
 use super::start::{Phase, Start as Sequence};
@@ -230,6 +230,8 @@ pub struct SixDof {
     brakes: Brakes,
     /// The F-15E's own systems (a jet with its tank set, [`TankSet::F15e`]).
     f15: Option<F15Systems>,
+    /// The runways' arresting cables and the hook's catch (the F-15E's hook; `gear.rs` [`Arrest`]).
+    pub arrest: Arrest,
 }
 
 /// One engine of a twin as the cockpit reads it ([`SixDof::engines`]).
@@ -293,6 +295,7 @@ impl SixDof {
         }
         self.jet.gear.ground_at[0] -= d[1];
         self.jet.gear.ground_at[1] -= d[0];
+        self.arrest.rebase_origin(d);
     }
 
     /// Starts `jet` as the original's `Aircraft::start` does (`st`): on the ground with the gear down, brakes on,
@@ -319,6 +322,7 @@ impl SixDof {
                 TankSet::F15e => Tanks::f15e(jet.fuel_lb),
             },
             f15: (jet.tank_set == TankSet::F15e).then(F15Systems::default),
+            arrest: Arrest::default(),
             stores_kg: 0.0,
             stores_cd: 0.0,
             stores_moment: 0.0,
@@ -894,6 +898,11 @@ impl SixDof {
         let Some(r) = self.f15.as_mut() else { return };
         // The hook retracts on utility pressure.
         r.brakes.step(dt, self.on_ground, utl);
+        // The hook down on the runway catches a cable it rolls over.
+        let b = &self.body;
+        let hook = b.pos + b.att.rotate(Vec3::new(-HOOK_ARM_M, 0.0, 0.0));
+        let v = b.att.rotate(b.vel);
+        self.arrest.step([hook.x, hook.y], r.brakes.hook >= 1.0 && self.on_ground, v.x.hypot(v.y));
         let rate = crate::aircraft::ROLL_TRIM_RATE as f64;
         r.cas.step(dt, self.on_ground, self.parking_brake, &mut self.roll_trim, rate);
         let b = &self.body;
@@ -1521,12 +1530,15 @@ impl SixDof {
         let twin = self.twin_split();
         let (jet, engine, anchors, split) = (&self.jet, self.engine, self.anchors, self.split);
         let engines = [self.engine, self.engine2];
+        let (arrest, mass) = (&self.arrest, af.mass);
         let forces_at = |s: &Body, anchors: &Anchors| {
-            if twin {
+            let (f, m, l) = if twin {
                 jet.forces_split(s, &jc, &engines, &split, ground_z, anchors)
             } else {
                 jet.forces(s, &jc, &engine, ground_z, anchors)
-            }
+            };
+            // An engaged cable's pull (ponytail: at the c.g., no moment from the hook's arm).
+            (f + s.att.rotate_inv(arrest.force(mass, s.att.rotate(s.vel))), m, l)
         };
         let forces = |s: &Body| {
             let (f, m, _) = forces_at(s, &anchors);

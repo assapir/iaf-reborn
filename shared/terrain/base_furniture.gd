@@ -83,6 +83,10 @@ const ROOF := Color(0.62, 0.62, 0.60)
 const DOOR := Color(0.42, 0.44, 0.45)
 const GLASS := Color(0.12, 0.18, 0.22)
 const STEEL := Color(0.55, 0.56, 0.55)
+## An arresting cable's diameter and its middle's height over the runway (m, inferred: a 1.25 in pendant on rubber
+## supports).
+const CABLE_D := 0.032
+const CABLE_UP := 0.05
 const OLIVE := Color(0.33, 0.36, 0.24)
 const YELLOW := Color(0.78, 0.62, 0.12)
 const RED := Color(0.62, 0.08, 0.06)
@@ -105,6 +109,19 @@ static var _jet_meshes := {}
 static var _jet_frames := {}  # kind -> the flying model's frame in its parked mesh's (_jet)
 static var _shelter_meshes := {}  # Vector2(length, width) -> [shell, inside] (_shelter)
 static var _shelter_mat: ShaderMaterial
+
+
+## The runways' arresting cables of base `b` (airbases.json runways' `cables`) as furniture rows: each across its
+## runway, along the runway's heading.
+static func cables(b: Dictionary) -> Array:
+	var out := []
+	for r: Dictionary in b.get("runways", []):
+		for c: Array in r.get("cables", []):
+			var mid := [(float(c[0][0]) + float(c[1][0])) / 2.0, (float(c[0][1]) + float(c[1][1])) / 2.0]
+			out.append(
+				{"kind": "arresting_cable", "at": mid, "heading": float(r.heading), "size": [1.0, float(r.width)]}
+			)
+	return out
 
 
 ## The base's furniture but the fence (fence()) under one node, or null while the ground under any of it is still
@@ -132,7 +149,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 				# Built at its size in metres (_shelter), one mesh per size: the doors, lamps and markings unstretched.
 				kind = "shelter %d %d" % [roundi(size.z), roundi(size.x)]
 				size = Vector3.ONE
-			"hangar", "building", "tower", "sunshade":
+			"hangar", "building", "tower", "sunshade", "arresting_cable":
 				pass
 			_:
 				size = Vector3.ONE
@@ -338,6 +355,10 @@ static func _mesh(kind: String) -> Mesh:
 			for i in n + 1:
 				for x in [-0.45, 0.45]:
 					_box(st, Vector3(x, SHADE_H / 2, -0.5 + float(i) / n), Vector3(0.02, SHADE_H, 0.01), STEEL)
+		"arresting_cable":
+			# Across a unit width (the runway's), the pendant lifted off the runway on its rubber supports (inferred: a
+			# 1.25 in steel cable about 5 cm up).
+			_box(st, Vector3(0, CABLE_UP, 0), Vector3(1, CABLE_D, CABLE_D), SHADOW)
 		"gpu":
 			_box(st, Vector3(0, 0.75, 0), Vector3(1.4, 1.1, 2.4), YELLOW)
 			_wheels(st, 1.4, 2.4)

@@ -639,7 +639,7 @@ item also holds `"osm"`, its element (`"way/188475529"`).
 | `icao`, `name` {`en`, `he`}, `osm` | the base; `osm` is its aerodrome way |
 | `elevation_m`, `reference` {`lat`, `lon`} | the field elevation and reference point |
 | `boundary` | the aerodrome way's ring |
-| `runways` | `designator` ("07L/25R"), `osm`, `length_m` (the way's), `length_published_m` (null: none), `width_m`, `surface`, `ends`, `sources` |
+| `runways` | `designator` ("07L/25R"), `osm`, `length_m` (the way's), `length_published_m` (null: none), `width_m`, `surface`, `ends`, `sources`; `arresting_gear` [{`from` (an end's designator), `m` (from that end along the centreline)}] when the base's chart shows cables |
 | `runways[].ends` | two, the low number first: `designator`, `lat`, `lon` (the way's end), `heading` (toward the other end), `displaced_threshold_m`, `elevation_m` (null: none), `ils` (null: none known), `taxiway_entry_m` (the first taxiway joining from this end, null: none), `runway_start_m` (where the declared runway starts; B2b puts the lineup point from it), `sources` |
 | `stopways`, `taxiways` | `osm`, `points` (the centreline); a taxiway may hold `name`, `ref`, `width_m`, `note` |
 | `holding_positions` | `osm`, `lat`, `lon` |
@@ -789,7 +789,7 @@ a runway rather than back-taxi on it.
 original (`airbases.gd`, `airbase_lights.gd`, the tower's wind turn), found through `Settings.airbases_file()`:
 `name`, `lineup`, `runway_deg`, `runways` (the take-off runway first: `ends`, `width`, `heading` from ends[0], `length`,
 `numbers`, `letters`, `thresholds` = the declared runway's start from each end; ours also `designators` and `lineups`
-per end), `taxi` (the OSM taxiway centrelines), `mask` {`file` (under `converted/terrain`), `origin` (north-west
+per end, and `cables`: each arresting cable's two ends at the runway's edges), `taxi` (the OSM taxiway centrelines), `mask` {`file` (under `converted/terrain`), `origin` (north-west
 corner), `px_m` 2, `w`, `h`}; ours also `icao`, `tower`, `parking` [{`unit`, `at`, `heading`}] and `signs`
 [{`at`, `facing` (grid degrees: the way the face looks, toward the taxiing jet), `panels` [{`style` "mandatory" or
 "direction", `text`, `arrow` (the turn in degrees, positive right; null on a mandatory board)}, left to right]}]: the

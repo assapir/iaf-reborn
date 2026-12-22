@@ -113,6 +113,8 @@ pub struct Runway {
     pub starts: [f64; 2],
     /// The traffic circuit from each end is right-hand (`circuits.json`, data-formats.md §10a); false: left-hand.
     pub right: [bool; 2],
+    /// The arresting cables across it: each one's distance from end 0 (m along the centreline; `arresting_gear`).
+    pub cables: Vec<f64>,
 }
 
 impl Runway {
@@ -338,6 +340,13 @@ pub fn load(dir: &Path) -> Result<Vec<Base>> {
         .collect()
 }
 
+/// An arresting cable `m` along runway `r` from end 0: its two ends at the runway's edges.
+fn cable(r: &Runway, m: f64) -> [[f64; 2]; 2] {
+    let ([x, y], [dx, dy], h) = (r.ends[0], r.dir(0), r.width / 2.0);
+    let c = [x + dx * m, y + dy * m];
+    [[c[0] + dy * h, c[1] - dx * h], [c[0] - dy * h, c[1] + dx * h]]
+}
+
 /// One base of BASES from its airbase file `v` (`what` names it in errors).
 pub fn base(v: &Value, what: &str) -> Result<Base> {
     let icao = v["icao"].as_str().unwrap_or("");
@@ -356,7 +365,17 @@ pub fn base(v: &Value, what: &str) -> Result<Base> {
             width: r["width_m"].as_f64().with_context(|| format!("{what}: a runway needs width_m"))?,
             starts: [0, 1].map(|k| e[k]["runway_start_m"].as_f64().unwrap_or(0.0)),
             right: [0, 1].map(|k| v["circuits"][e[k]["designator"].as_str().unwrap_or("")] == "right"),
+            cables: Vec::new(),
         });
+        let rw = runways.last_mut().expect("pushed");
+        let length = rw.length();
+        for g in r["arresting_gear"].as_array().into_iter().flatten() {
+            let k = rw.designators.iter().position(|d| g["from"] == d.as_str());
+            let (Some(k), Some(m)) = (k, g["m"].as_f64()) else {
+                anyhow::bail!("{what}: arresting gear {g} needs an end of {:?} and m", rw.designators);
+            };
+            rw.cables.push(if k == 0 { m } else { length - m });
+        }
     }
     let polys = |k: &str| -> Vec<Vec<[f64; 2]>> {
         v[k].as_array().into_iter().flatten().map(|a| line(&a["polygon"])).filter(|p| p.len() >= 3).collect()
@@ -1944,6 +1963,7 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
                     "ends": [pt(r.ends[0]), pt(r.ends[1])], "width": r1(r.width), "heading": (r.heading(0) * 100.0).round() / 100.0,
                     "length": r1(r.length()), "numbers": [n0, n1], "letters": [l0, l1], "thresholds": [r1(r.starts[0]), r1(r.starts[1])],
                     "designators": r.designators, "lineups": [pt(r.lineup(0)), pt(r.lineup(1))],
+                    "cables": r.cables.iter().map(|&m| cable(r, m).map(pt)).collect::<Vec<_>>(),
                 })
             })
             .collect();
@@ -2547,6 +2567,7 @@ mod tests {
             width: 45.0,
             starts: [300.0, 0.0],
             right: [false; 2],
+            cables: vec![],
         };
         assert_eq!(r.entry_end([-50.0, 0.0]), Some(0));
         assert_eq!(r.entry_end([650.0, 30.0]), Some(0));
@@ -3147,6 +3168,27 @@ mod tests {
             ROOM_FOOTPRINT_M
         } else {
             ROOM_POINT_M
+        }
+    }
+
+    /// Hatzerim's arresting cables (the IAF chart's bars): three across 10L/28R, five across 10R/28L, each on the
+    /// runway, its ends at the edges.
+    #[test]
+    fn hatzerims_arresting_cables() {
+        let bases = load(&data()).unwrap();
+        let b = bases.iter().find(|b| b.icao == "LLHB").unwrap();
+        let n: Vec<usize> = b.runways.iter().map(|r| r.cables.len()).collect();
+        assert_eq!(&n[..2], &[3, 5], "{n:?}");
+        for r in &b.runways {
+            for &m in &r.cables {
+                assert!((0.0..=r.length()).contains(&m), "{:?}: {m}", r.designators);
+                let [p, q] = cable(r, m);
+                assert!(
+                    (dist(p, q) - r.width).abs() < 0.01 && (r.dist(p) - r.width / 2.0).abs() < 0.01,
+                    "{:?}: {m}",
+                    r.designators
+                );
+            }
         }
     }
 

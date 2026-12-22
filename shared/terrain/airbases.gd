@@ -203,7 +203,7 @@ static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
 		if is_instance_valid(_furniture):
 			_furniture.queue_free()
 		_furniture = null
-		_furniture_waiting = _bases[best].get("furniture", []) if best >= 0 else []
+		_furniture_waiting = _bases[best].get("furniture", []) + BaseFurniture.cables(_bases[best]) if best >= 0 else []
 		_fence_waiting = []
 		for f: Dictionary in _furniture_waiting:
 			if f.has("line"):

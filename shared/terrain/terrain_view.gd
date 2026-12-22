@@ -2488,6 +2488,14 @@ func _start_flight() -> void:
 	print("Flight model: %s (%s)" % [flight.state().get("model", ""), player.fm_section])
 	_apply_player_prefs()
 	_setup_autopilot(install)
+	# The runways' arresting cables (airbases.json `cables`), in the scene frame, for the 6-DoF's hook.
+	var cables := PackedFloat64Array()
+	for b: Dictionary in Airbases.bases():
+		for r: Dictionary in b.get("runways", []):
+			for c: Array in r.get("cables", []):
+				for pt: Array in c:
+					cables.append_array([float(pt[0]) - terrain.world_origin.x, float(pt[1]) - terrain.world_origin.y])
+	flight.set_cables(cables)
 
 
 ## The player's options on the player's flight model: the "Better physics" set and the Gameplay preferences.

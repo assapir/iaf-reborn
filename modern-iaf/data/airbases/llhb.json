@@ -123,6 +123,7 @@
  "runways": [
   {
    "designator": "10L/28R",
+   "arresting_gear": [{"from": "10L", "m": 20}, {"from": "10L", "m": 260}, {"from": "28R", "m": 640}],
    "osm": "way/130238555",
    "length_m": 2900.0,
    "length_published_m": 2423,
@@ -178,11 +179,13 @@
     "width_m": "osm",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "10R/28L",
+   "arresting_gear": [{"from": "10R", "m": 30}, {"from": "10R", "m": 470}, {"from": "10R", "m": 1220}, {"from": "28L", "m": 590}, {"from": "28L", "m": 20}],
    "osm": "way/130238556",
    "length_m": 3154.3,
    "length_published_m": 2943,
@@ -238,7 +241,8 @@
     "width_m": "osm",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
@@ -1961,6 +1965,7 @@
   "tower": "open"
  },
  "footnotes": {
+  "iaf_chart": "IAF GCU HQ, \"Transport\" air-base chart LLHB Hazerim T-06-01, 13 Oct 2025 (marked NOT TO SCALE), https://web.archive.org/web/20260410221222id_/https://www.gov.il/BlobFolder/guide/aip/he/HAZERIM%20TRANSPORT%20CHARTS%2006.pdf; its bars with squares across the runways read as arresting gear (the FLIP symbol; inferred, the chart has no legend); each distance (m from the named end) was measured on the drawing at its 2900 m label, so it holds to about 150 m (inferred)",
   "osm": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, data of 2026-11-02); each item's \"osm\" names its element: https://www.openstreetmap.org/<osm>",
   "oa": "OurAirports, airports.csv and runways.csv (public domain), https://davidmegginson.github.io/ourairports-data/",
   "he_69": "Wikipedia, טייסת 69 (\"טייסת הפטישים\", flies the F-15I Ra'am from Hatzerim), https://he.wikipedia.org/wiki/טייסת_69"

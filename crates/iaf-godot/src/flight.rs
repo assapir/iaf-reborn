@@ -426,6 +426,15 @@ impl IafFlight {
         }
     }
 
+    /// The runways' arresting cables in the scene frame (east, north of one end, then of the other, per cable): the
+    /// 6-DoF's hook catches them (`gear.rs` `Arrest`).
+    #[func]
+    fn set_cables(&mut self, ends: PackedFloat64Array) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.arrest.cables = ends.as_slice().as_chunks::<4>().0.iter().map(|c| [[c[1], c[0]], [c[3], c[2]]]).collect();
+        }
+    }
+
     /// The ground's slope under the jet: its height's rise per metre east and per metre north (the 6-DoF's wheels each
     /// meet the ground under themselves; the original model has one ground height).
     #[func]
