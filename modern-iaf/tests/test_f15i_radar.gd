@@ -115,9 +115,9 @@ func _apg70(f) -> void:
 	f.press(_osb(12))
 	await frames(1)
 	sh = (await _drawn(0)).get("aa", {})
-	check(w.vtrs.has(0) and not sh.legends.has("RCD"), "PB12: the left MPD records, its clock time for RCD")
+	check(c.mpd.vtrs().rcd[0] and not sh.legends.has("RCD"), "PB12: the left MPD records, its clock time for RCD")
 	f.press(_osb(12))
-	check(not w.vtrs.has(0), "PB12 again: recording stops")
+	check(not c.mpd.vtrs().rcd[0], "PB12 again: recording stops")
 	await fly(tv, 0.5)
 
 

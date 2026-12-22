@@ -121,6 +121,32 @@ pub fn allowable_g_with(weight_lb: f64, mach: f64, c: Config) -> f64 {
     chart_g(weight_lb, mach, AIRPLANE[w]).min(chart_g(weight_lb, mach, INTERFACE[c.cft as usize][w]))
 }
 
+/// The CFT / airplane interface chart is the lower (it sets the limit) rather than the airplane chart.
+pub fn interface_limits(weight_lb: f64, mach: f64, c: Config) -> bool {
+    let w = usize::from(c.wing);
+    chart_g(weight_lb, mach, INTERFACE[c.cft as usize][w]) < chart_g(weight_lb, mach, AIRPLANE[w])
+}
+
+/// The weapon types that hang by their lugs (`shared/weapons/stores.gd` `LUGGED`): bombs, guided bombs, tanks, pods.
+const LUGGED: [i32; 4] = [500, 510, 650, 660];
+
+/// The stations as `Config::of` takes them from each station's store's weapon type (0 empty): a bomb, guided bomb,
+/// tank or pod hangs on its lugs (2), the rest (missiles) on a rail (1).
+pub fn station_kinds(types: &[i32]) -> Vec<u8> {
+    types
+        .iter()
+        .map(|t| {
+            if *t == 0 {
+                0
+            } else if LUGGED.contains(t) {
+                2
+            } else {
+                1
+            }
+        })
+        .collect()
+}
+
 /// The allowable g clean (no wing or CFT stores: fig. A9-28's, the airplane chart allowing more).
 pub fn allowable_g(weight_lb: f64, mach: f64) -> f64 {
     allowable_g_with(weight_lb, mach, Config::default())

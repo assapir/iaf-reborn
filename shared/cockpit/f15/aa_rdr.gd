@@ -225,9 +225,9 @@ func _apg70_legends(d, ap: Dictionary, real: Dictionary, vsr: bool, mode: int) -
 		d.legend_pb(9, "BCN", bool(ap.bcn))
 		out += ["RGH", "VS", "BCN"]
 	# The right side's legends run down the edge, a letter a row (the figure's); RCD's time while recording.
-	_vertical(d, RIGHT, 25.0, "SNIFF", bool(ap.sniff))
-	_vertical(d, RIGHT, 61.0, "FLOOD", bool(ap.flood))
-	var rec: bool = d.cockpit.radar.get("vtrs", {}).has(d.unit)
+	d.vertical(RIGHT, 25.0, "SNIFF", bool(ap.sniff))
+	d.vertical(RIGHT, 61.0, "FLOOD", bool(ap.flood))
+	var rec: bool = d.rcd_on()
 	var tod := int(float(d.cockpit.state.get("tod", 0.0)))
 	if rec:  # the central computer's clock time beside the record button (TO "Video tape recorder set")
 		var c: Vector2 = d.pb_centre(12)
@@ -235,15 +235,15 @@ func _apg70_legends(d, ap: Dictionary, real: Dictionary, vsr: bool, mode: int) -
 			var t := "%02d" % ([(tod / 3600) % 24, (tod / 60) % 60][i])
 			d.text(Vector2(RIGHT - d.text_width(t, SMALL), c.y - 1 + 6 * i), t, SMALL, d.ink())
 	else:
-		_vertical(d, RIGHT, 88.0, "RCD", false)
+		d.vertical(RIGHT, 88.0, "RCD", false)
 	out += ["SNIFF", "FLOOD", "%02d" % ((tod / 3600) % 24) if rec else "RCD"]
 	# The left side: EL and FS over their values, GMTR down the edge with its setting beside it, VI.
 	_stack(d, 2, "EL", "%d" % int(real.bars))
 	var fs: PackedInt64Array = real.get("cntl", PackedInt64Array())
 	_stack(d, 3, "FS", "%d" % (fs[6] + 1 if fs.size() > 6 else 1))
-	_vertical(d, 3.0, 86.0, "GMTR", false, true)
-	_vertical(d, 8.5, 86.0, String(ap.gmtr), false, true)
-	_vertical(d, 3.0, 107.0, "VI", bool(ap.vi), true)
+	d.vertical(3.0, 86.0, "GMTR", false, true)
+	d.vertical(8.5, 86.0, String(ap.gmtr), false, true)
+	d.vertical(3.0, 107.0, "VI", bool(ap.vi), true)
 	out += ["EL", "FS", "GMTR", String(ap.gmtr), "VI"]
 	return out
 
@@ -253,23 +253,6 @@ func _stack(d, pb: int, a: String, b: String) -> void:
 	var c: Vector2 = d.pb_centre(pb)
 	d.text(Vector2(3, c.y - 1), a, SMALL, d.ink())
 	d.text(Vector2(3, c.y + 5), b, SMALL, d.ink())
-
-
-## A legend a letter a row down the edge, centred on `y` (the right edge's letters against `x`, the left's from it);
-## `boxed` a box around it.
-func _vertical(d, x: float, y: float, t: String, boxed: bool, left := false) -> void:
-	var step := 5.5
-	var y0 := y - (t.length() - 1) * step / 2.0 + SMALL * 0.35
-	var w := 0.0
-	for i in t.length():
-		w = maxf(w, d.text_width(t[i], SMALL))
-	for i in t.length():
-		var lw: float = d.text_width(t[i], SMALL)
-		var lx := x + (w - lw) / 2.0 if left else x - w + (w - lw) / 2.0
-		d.text(Vector2(lx, y0 + i * step), t[i], SMALL, d.ink())
-	if boxed:
-		var bx := x - 1.0 if left else x - w - 1.0
-		d.box(Rect2(bx, y0 - SMALL * 0.85, w + 2.0, (t.length() - 1) * step + SMALL * 1.1), d.ink(), d.THIN)
 
 
 ## The horizon line, broken in the middle with end ticks, rolled and moved 1 px per degree of pitch (the VSD's).
@@ -328,4 +311,4 @@ func press(d, pb: int) -> void:
 		3:
 			d.m._radar_event(Radar.EV_CNTL, 18)  # the frame store is the shared FCR's TGT HIS
 		12:
-			d.m._radar_event(Radar.EV_APG70, "rcd%d" % d.unit)
+			d.rcd_press()

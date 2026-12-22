@@ -101,4 +101,63 @@ func run() -> void:
 	c.dms(4)
 	c.dms(3)
 	check(c.mpd.state(1).commanded, "A/G RDR commanded with no release near and the radar in A/G")
+	await _formats(c)
 	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
+
+
+## The formats' own logic (A7-A13; iaf_avionics::f15_formats): MENU 1's OWS, ENG, OWS, BIT, VTRS, DTM and the HUD
+## repeater on the right MPD, their push buttons through the frame.
+func _formats(c: Control) -> void:
+	var f = c.mfds[1].f15
+	c.mpd.press(1, 11)
+	check(c.mpd.state(1).legends[15] == "OWS", "MENU 1 PB16: OWS (fig. 1-48)")
+	c.mpd.press(1, 11)
+	c.mpd.press(1, 11)
+	c.mpd.show(1, "ENG")
+	var sh: Dictionary = await _drawn(c, 1)
+	check(sh.get("eng", []).size() == 5 and String(sh.eng[0].name) == "RPM%", "ENG: the five rows (fig. 1-4)")
+	f.press(_osb(f, 20))
+	check(bool(c.mpd.atdp(true, 0.0).on), "ENG PB20: ATDP TEST on the ground")
+	f.press(_osb(f, 13))
+	check(bool(c.mpd.vtrs().rcd[1]), "ENG PB13: RCD records the display")
+	f.press(_osb(f, 13))
+	c.mpd.show(1, "OWS")
+	sh = await _drawn(c, 1)
+	check(sh.has("ows") and c.mpd.ows_clear(true), "OWS: drawn, CLR with weight on wheels")
+	c.mpd.show(1, "BIT")
+	f.press(_osb(f, 20))
+	sh = await _drawn(c, 1)
+	check(bool(sh.bit.auto) and sh.bit.in_test.size() > 0, "BIT PB20: AUTO BIT, systems in test")
+	f.press(_osb(f, 19))
+	check(not bool(c.mpd.bit([], true, false).auto), "BIT PB19: STOP")
+	c.mpd.show(1, "VTRS")
+	f.press(_osb(f, 7))
+	check(bool(c.mpd.vtrs().cue) and int(c.mpd.vtrs().mode) == 0, "VTRS: STBY with no record option, the cue")
+	f.press(_osb(f, 2))
+	f.press(_osb(f, 8))
+	await frames(2)
+	var v: Dictionary = c.mpd.vtrs()
+	check(int(v.mode) == 2 and bool(v.programmed[0]), "VTRS: LEFT MPD picked, RUN records it")
+	f.press(_osb(f, 6))
+	c.mpd.press(1, 11)
+	c.mpd.press(1, 11)
+	c.mpd.press(1, 19)
+	f.press(_osb(f, 1))
+	sh = await _drawn(c, 1)
+	check(c.mpd.state(1).shown == "DTM" and bool(sh.dtm.busy), "DTM (MENU 2 PB19): PB1 LOAD in progress")
+	c.mpd.show(1, "HUD")
+	sh = await _drawn(c, 1)
+	check(sh.has("hud"), "HUD: the repeater drawn")
+
+
+func _drawn(c: Control, u: int) -> Dictionary:
+	c.mfds[u].queue_redraw()
+	await frames(2)
+	return c.mfds[u].f15.shown
+
+
+func _osb(f, pb: int) -> int:
+	for osb in range(1, 21):
+		if f.pb_of(osb) == pb:
+			return osb
+	return 0

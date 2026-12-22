@@ -25,6 +25,28 @@ const OUT := 9.0
 const MPCD_SIDE := [33.0, 54.5, 76.0, 98.0, 120.0]
 const MPCD_TOP := 9.0
 
+## The formats with the non-programmed record cue (TO 1F-15E-1 p. 1-133), its push button: PB13 (figs. 1-4 and 1-10),
+## the HSI's PB12 (its PB13 steps the course); the A/A radar draws its own at PB12.
+const RCD_PB := {
+	"TGT_IR": 13,
+	"AG_RDR": 13,
+	"WPN1": 13,
+	"WPN2": 13,
+	"ADI": 13,
+	"HSI": 12,
+	"OWS": 13,
+	"TF": 13,
+	"ENG": 13,
+	"TSD": 13,
+	"HUD": 13,
+	"TEWS": 13
+}
+## No recording cue on these formats (p. 1-136: PACS, BIT, DTM; p. 1-133: VTRS and the menus).
+const NO_CUE := ["ARMT", "BIT", "DTM", "VTRS"]
+## The right edge's vertical legends end here (aa_rdr.gd RIGHT).
+const RIGHT := 126.5
+const SMALL := 5.0
+
 static var _font: Font
 static var _font_of: Script
 ## The format drawings by id (null: none built), loaded once.
@@ -123,10 +145,12 @@ func draw_format(s: float) -> void:
 	if int(d.menu) > 0:
 		_menu(d)
 	else:
-		var f = _fmt(String(d.shown))
+		var id := String(d.shown)
+		var f = _fmt(id)
 		if f != null:
 			f.draw(self)
 		legend_pb(11, "M")
+		_record_cues(id)
 		if d.commanded:
 			# Take command: the vertical bars between the bottom row's options (fig. 1-28).
 			for k in 4:
@@ -159,6 +183,87 @@ func _menu(d: Dictionary) -> void:
 		y += SIZE * 1.5
 
 
+## The VTRS's state this frame (IafMpd vtrs).
+func vtrs() -> Dictionary:
+	return cockpit.mpd.vtrs()
+
+
+## This display records (non-programmed: its RCD push button).
+func rcd_on() -> bool:
+	return bool(vtrs().rcd[unit])
+
+
+## The RCD push button: this display's non-programmed recording on or off; the flight recorder keeps each start and
+## stop.
+func rcd_press() -> void:
+	var was := rcd_on()
+	cockpit.mpd.rcd_press(unit)
+	if rcd_on() != was:
+		blackbox(
+			cockpit,
+			{"event": "vtrs", "display": ["MPD L", "MPD R", "MPCD"][unit], "format": String(st().shown), "on": not was}
+		)
+
+
+## Weight on wheels: the jet below 10 ft above the ground (as the Sufa's FLCS BIT, f16_mfd.gd).
+func on_ground() -> bool:
+	return float(cockpit.state.get("agl_ft", 0.0)) < 10.0
+
+
+## The central computer's clock (the time of day): [hours, minutes] as two digits each.
+func clock() -> Array:
+	var tod := int(float(cockpit.state.get("tod", 0.0)))
+	return ["%02d" % ((tod / 3600) % 24), "%02d" % ((tod / 60) % 60)]
+
+
+## A legend a letter a row down the edge, centred on `y` (the right edge's letters against `x`, the left's from it);
+## `boxed` a box around it.
+func vertical(x: float, y: float, t: String, boxed := false, left := false) -> void:
+	var step := 5.5
+	var y0 := y - (t.length() - 1) * step / 2.0 + SMALL * 0.35
+	var w := 0.0
+	for i in t.length():
+		w = maxf(w, text_width(t[i], SMALL))
+	for i in t.length():
+		var lw: float = text_width(t[i], SMALL)
+		var lx := x + (w - lw) / 2.0 if left else x - w + (w - lw) / 2.0
+		text(Vector2(lx, y0 + i * step), t[i], SMALL, ink())
+	if boxed:
+		var bx := x - 1.0 if left else x - w - 1.0
+		box(Rect2(bx, y0 - SMALL * 0.85, w + 2.0, (t.length() - 1) * step + SMALL * 1.1), ink(), THIN)
+
+
+## The recording cues (TO p. 1-133, 1-136): RCD down the right edge by its push button, the clock time beside it while
+## the display records non-programmed; programmed recording: the clock time on the right side with an asterisk above
+## and below (at PB14's height: inferred).
+func _record_cues(id: String) -> void:
+	if id in NO_CUE:
+		return
+	var v := vtrs()
+	var t := clock()
+	if RCD_PB.has(id):
+		var y: float = pb_centre(RCD_PB[id]).y
+		if bool(v.rcd[unit]):
+			for i in 2:
+				text(Vector2(RIGHT - text_width(t[i], SMALL), y - 1.0 + 6.0 * i), t[i], SMALL, ink())
+		else:
+			vertical(RIGHT, y, "RCD")
+	if bool(v.programmed[unit]):
+		var y: float = pb_centre(14).y - 8.0
+		for i in 4:
+			var s: String = ["*", t[0], t[1], "*"][i]
+			text(Vector2(RIGHT - text_width(s, SMALL), y + 5.5 * i), s, SMALL, ink())
+
+
+## A flight recorder (the blackbox) event from the cockpit's host (terrain_view.gd blackbox_event), when it has one.
+static func blackbox(c: Node, e: Dictionary) -> void:
+	var host = c.get_parent()
+	while host != null and not host.has_method("blackbox_event"):
+		host = host.get_parent()
+	if host != null:
+		host.blackbox_event(e)
+
+
 ## The format's drawing on this display (null: not built).
 func _fmt(id: String):
 	if not _fmts.has(id):
@@ -177,7 +282,11 @@ func press(osb: int) -> void:
 		_event_mark()
 	if r <= 0:
 		return
-	var f = _fmt(String(st().shown))
+	var id := String(st().shown)
+	if RCD_PB.get(id, -1) == pb:
+		rcd_press()
+		return
+	var f = _fmt(id)
 	if f != null and f.has_method("press"):
 		f.press(self, pb)
 
@@ -185,11 +294,7 @@ func press(osb: int) -> void:
 ## EVENT (MENU 1 PB19): a mark in the flight recorder (the blackbox's `event` mark; inferred: the TO names the
 ## legend only, fig. 1-24).
 func _event_mark() -> void:
-	var host = cockpit.get_parent()
-	while host != null and not host.has_method("blackbox_event"):
-		host = host.get_parent()
-	if host != null:
-		host.blackbox_event({"event": "event_mark", "display": ["MPD L", "MPD R", "MPCD"][clampi(unit, 0, 2)]})
+	blackbox(cockpit, {"event": "event_mark", "display": ["MPD L", "MPD R", "MPCD"][clampi(unit, 0, 2)]})
 
 
 ## The picture under the format's symbols (mfd.gd _draw_pictures), MFD px.

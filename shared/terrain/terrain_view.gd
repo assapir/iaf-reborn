@@ -5277,13 +5277,14 @@ func _process(delta: float) -> void:
 			for i in 9:
 				var stn = sto.stations.get(i) if sto != null else null
 				loads.append(int(stn.w.type) if stn != null and float(stn.count) > 0.0 else 0)
-			cockpit.ows_g = ClassDB.class_call_static(
-				"IafFlightSounds",
-				"allowable_g_stores",
-				float(st.get("mass_kg", 0.0)) / 0.45359237,
-				float(st.get("mach", 0.0)),
-				loads
-			)
+			var lb := float(st.get("mass_kg", 0.0)) / 0.45359237
+			if cockpit.mpd != null:  # the display frame's OWS matrix takes the load too (IafMpd ows_step, fig. 1-10)
+				var g := float(cockpit.state.get("normal_g", 1.0))
+				cockpit.ows_g = cockpit.mpd.ows_step(lb, float(st.get("mach", 0.0)), loads, g)
+			else:
+				cockpit.ows_g = ClassDB.class_call_static(
+					"IafFlightSounds", "allowable_g_stores", lb, float(st.get("mach", 0.0)), loads
+				)
 		cockpit.power = int(st.get("power", 2))  # the 6-DoF's ground start (Modern IAF); always 2 in the original game
 		cockpit.systems = st.get("systems", {})
 		cockpit.state["start_phase"] = String(st.get("start_phase", "running"))  # the 3D cockpit's ENGINE, ELEC lamps

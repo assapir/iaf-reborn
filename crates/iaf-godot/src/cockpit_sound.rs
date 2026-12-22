@@ -39,9 +39,6 @@ impl IafCockpitSound {
     }
 }
 
-/// The weapon types that hang by their lugs (`shared/weapons/stores.gd` `LUGGED`): bombs, guided bombs, tanks, pods.
-const LUGGED: [i32; 4] = [500, 510, 650, 660];
-
 /// `IafFlightSounds`: the flight sounds' per-frame rules (`iaf_flight::sound_rules`) for `shared/audio/flight_sounds.gd`,
 /// which keeps the players and applies what these return.
 #[derive(GodotClass)]
@@ -61,24 +58,11 @@ impl IafFlightSounds {
     }
 
     /// The same with the stores: `types` the nine pylon stations', unit stations 1–9, each its store's weapon type (0
-    /// empty): a bomb, guided bomb, tank or pod (`LUGGED`) hangs on its lugs, the rest (missiles) on a rail
+    /// empty): a bomb, guided bomb, tank or pod (`ows::station_kinds`) hangs on its lugs, the rest (missiles) on a rail
     /// (`ows::Config::of`).
     #[func]
     fn allowable_g_stores(weight_lb: f64, mach: f64, types: PackedInt32Array) -> f64 {
-        let st: Vec<u8> = types
-            .as_slice()
-            .iter()
-            .map(|t| {
-                if *t == 0 {
-                    0
-                } else if LUGGED.contains(t) {
-                    2
-                } else {
-                    1
-                }
-            })
-            .collect();
-        ows::allowable_g_with(weight_lb, mach, ows::Config::of(&st))
+        ows::allowable_g_with(weight_lb, mach, ows::Config::of(&ows::station_kinds(types.as_slice())))
     }
 
     /// The F-15I's warnings this frame (`iaf_flight::ows`): `i` {g, allowable_g, alpha_deg, yaw_rate_dps, gear_down,

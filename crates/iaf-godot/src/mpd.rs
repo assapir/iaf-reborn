@@ -3,7 +3,9 @@
 //! upper left).
 
 use godot::prelude::*;
+use iaf_avionics::f15_formats as fm;
 use iaf_avionics::mpd::{self, Mpd};
+use iaf_flight::ows;
 
 fn unit(u: i64) -> usize {
     u.clamp(0, 2) as usize
@@ -119,4 +121,152 @@ impl IafMpd {
     fn soi(&self) -> GString {
         GString::from(self.mpd.soi())
     }
+
+    // --- the formats' own logic (iaf_avionics::f15_formats) ---
+
+    /// The formats' time (`Mpd::tick_formats`): `flags` the damage flags (BIT), `consent` the pickle held in A/G and
+    /// `gun_close` the gun selected with a radar target within 10 NM (the VTRS).
+    #[func]
+    fn tick_formats(&mut self, dt: f64, flags: VarArray, consent: bool, gun_close: bool) {
+        let failed = fm::failed_systems(&bools(&flags));
+        self.mpd.tick_formats(dt, &failed, consent, gun_close);
+    }
+
+    /// ENG (fig. 1-4): the rows [{name, l, lb, r, rb}] (each engine's text and boxed) from the instruments
+    /// (`fm::eng_values`: `better` engines_better, `temp_c` engine_temp_c, `noz_oil` nozzle_oil, `ff_pph` the flow).
+    #[func]
+    fn eng(
+        better: PackedFloat32Array,
+        temp_c: PackedFloat32Array,
+        noz_oil: PackedFloat32Array,
+        ff_pph: f64,
+    ) -> VarArray {
+        let v = fm::eng_values(better.as_slice(), temp_c.as_slice(), noz_oil.as_slice(), ff_pph);
+        (0..fm::ENG_ROWS.len())
+            .map(|r| {
+                let (l, lb) = fm::eng_cell(r, v[r][0]);
+                let (rt, rb) = fm::eng_cell(r, v[r][1]);
+                vdict! { "name" => fm::ENG_ROWS[r].0, "l" => l, "lb" => lb, "r" => rt, "rb" => rb }.to_variant()
+            })
+            .collect()
+    }
+
+    /// ATDP TEST (ENG PB20) on or off; offered on the ground below `fm::ATDP_MAX_KT` only, off once airborne.
+    #[func]
+    fn atdp_press(&mut self, on_ground: bool, gs_kt: f64) {
+        self.mpd.atdp = on_ground && gs_kt < fm::ATDP_MAX_KT && !self.mpd.atdp;
+    }
+
+    /// ATDP TEST selected, and whether it is offered now.
+    #[func]
+    fn atdp(&mut self, on_ground: bool, gs_kt: f64) -> VarDictionary {
+        let offered = on_ground && gs_kt < fm::ATDP_MAX_KT;
+        self.mpd.atdp &= offered;
+        vdict! { "on" => self.mpd.atdp, "offered" => offered }
+    }
+
+    /// The OWS's frame: its allowable g by gross weight, Mach and the stores (`types`: the nine pylons' weapon types,
+    /// as IafFlightSounds.allowable_g_stores) returned; load factor `g` into the stored matrix (fig. 1-10).
+    #[func]
+    fn ows_step(&mut self, weight_lb: f64, mach: f64, types: PackedInt32Array, g: f64) -> f64 {
+        let c = ows::Config::of(&ows::station_kinds(types.as_slice()));
+        let lim = ows::allowable_g_with(weight_lb, mach, c);
+        self.mpd.ows.step(g, lim, fm::ows_parts(ows::interface_limits(weight_lb, mach, c), c.wing));
+        lim
+    }
+
+    /// The OWS matrix: {rows [[acc, ovl, [7 codes, -1 none]]] (the worst, the latest, then the stored ones, latest
+    /// first), parts, min_g, max_g}.
+    #[func]
+    fn ows(&self) -> VarDictionary {
+        let o = &self.mpd.ows;
+        let row = |e: &fm::OwsEntry| {
+            let codes: PackedInt32Array = e.codes.iter().map(|c| c.map_or(-1, i32::from)).collect();
+            varray![e.acc, e.ovl, &codes].to_variant()
+        };
+        let worst: VarArray = o.worst.iter().map(row).collect();
+        let latest: VarArray = o.latest.iter().map(row).collect();
+        let list: VarArray = o.list.iter().rev().map(row).collect();
+        vdict! {
+            "worst" => &worst, "latest" => &latest, "list" => &list,
+            "parts" => &fm::OWS_PARTS.iter().map(|s| GString::from(*s)).collect::<PackedStringArray>(),
+            "min_g" => o.min_g, "max_g" => o.max_g,
+        }
+    }
+
+    /// CLR on the OWS format: the matrix cleared with weight on wheels.
+    #[func]
+    fn ows_clear(&mut self, on_ground: bool) -> bool {
+        self.mpd.ows.clear(on_ground)
+    }
+
+    /// A BIT format push button (`fm::Bit::press`).
+    #[func]
+    fn bit_press(&mut self, pb: i64, on_ground: bool, tf_armed: bool, radar_on: bool) {
+        self.mpd.bit.press(pb.clamp(1, 20) as u8, on_ground, tf_armed, radar_on);
+    }
+
+    /// The BIT format: {options [[pb, text]], in_test [names], failures [names] (`flags` the damage flags), auto,
+    /// testing, page (0 BIT, 1 MAINT, 2 DETAIL), latched [names], detail [[name, go]]}.
+    #[func]
+    fn bit(&self, flags: VarArray, on_ground: bool, tf_armed: bool) -> VarDictionary {
+        let fl = bools(&flags);
+        let b = &self.mpd.bit;
+        let names = |v: Vec<String>| v.iter().map(GString::from).collect::<PackedStringArray>();
+        let options: VarArray =
+            b.options(on_ground, tf_armed).into_iter().map(|(pb, t)| varray![i64::from(pb), t].to_variant()).collect();
+        let detail: VarArray = fm::detail(&fl).into_iter().map(|(n, go)| varray![n, go].to_variant()).collect();
+        vdict! {
+            "options" => &options, "in_test" => &names(b.in_test.iter().map(|t| t.0.clone()).collect()),
+            "failures" => &names(b.failures(&fm::failed_systems(&fl))), "auto" => b.auto, "testing" => b.testing(),
+            "page" => i64::from(b.page), "latched" => &names(b.latched.clone()), "detail" => &detail,
+        }
+    }
+
+    /// A VTRS format push button (`fm::Vtrs::press`).
+    #[func]
+    fn vtrs_press(&mut self, pb: i64) {
+        self.mpd.vtrs.press(pb.clamp(1, 20) as u8);
+    }
+
+    /// Display `u`'s RCD push button: its non-programmed recording on or off (two displays at most).
+    #[func]
+    fn rcd_press(&mut self, u: i64) {
+        self.mpd.vtrs.rcd_press(unit(u));
+    }
+
+    /// A weapon released (the pickle): `aa` an air-to-air missile, `tof_s` its time of flight (`fm::Vtrs::release`).
+    #[func]
+    fn vtrs_release(&mut self, aa: bool, tof_s: f64) {
+        self.mpd.vtrs.release(aa, tof_s);
+    }
+
+    /// The record switch at ENABLE (the VTRS panel).
+    #[func]
+    fn vtrs_enable(&mut self, on: bool) {
+        self.mpd.vtrs.enabled = on;
+    }
+
+    /// The VTRS: {picks [option indexes, priority order], options [[pb, name]], mode (0 OFF, 1 STBY, 2 RUN), auto, cue,
+    /// rcd [3] (non-programmed, by display), recording: {options [8], hud, rcd [3], any}, programmed [3] (each front
+    /// display recording programmed), tape_min, eot}.
+    #[func]
+    fn vtrs(&self) -> VarDictionary {
+        let v = &self.mpd.vtrs;
+        let r = &self.mpd.rec;
+        let b = |x: &[bool]| x.iter().map(|y| y.to_variant()).collect::<VarArray>();
+        let options: VarArray =
+            fm::REC_OPTIONS.iter().map(|(pb, n)| varray![i64::from(*pb), *n].to_variant()).collect();
+        let programmed = fm::FRONT_OPTION.map(|o| r.options[o as usize]);
+        vdict! {
+            "picks" => &v.picks.iter().map(|p| i64::from(*p)).collect::<PackedInt64Array>(), "options" => &options,
+            "mode" => i64::from(v.mode), "auto" => v.auto, "cue" => v.cue, "rcd" => &b(&v.rcd),
+            "recording" => &vdict! { "options" => &b(&r.options), "hud" => r.hud, "rcd" => &b(&r.rcd), "any" => r.any() },
+            "programmed" => &b(&programmed), "tape_min" => v.tape_min, "eot" => v.tape_min <= 0.0,
+        }
+    }
+}
+
+fn bools(a: &VarArray) -> Vec<bool> {
+    a.iter_shared().map(|v| v.booleanize()).collect()
 }

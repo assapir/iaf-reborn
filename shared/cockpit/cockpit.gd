@@ -1089,6 +1089,8 @@ func release_panel() -> void:
 	_glance_from = -1.0
 
 
+## The VTRS recording last frame (the flight recorder keeps each start and stop).
+var _vtrs_rec := false
 ## A V press held this long (s) is a glance; shorter is a tap (the jump stays).
 const GLANCE_S := 0.3
 var _glance_from := -1.0
@@ -1110,6 +1112,15 @@ func _process(delta: float) -> void:
 		if ttr == null:
 			ttr = float(ag.get("ttg", -1.0)) if ag.get("off", false) else -1.0
 		mpd.set_ag_refusal(bool(radar.get("aa", false)), float(ttr))
+		# Ours, the formats' own time (IafMpd tick_formats): BIT's tests, the VTRS (weapon consent: the trigger held in
+		# A/G; AUTO: the gun selected with a radar target within 10 NM, TO 1F-15E-1 p. 1-136).
+		var lock_m := float(radar.get("lock_m", -1.0))
+		var gun_close: bool = int(weapons.get("selected", -1)) == 9 and lock_m >= 0.0 and lock_m <= 18520.0
+		mpd.tick_formats(delta, damage_flags, bool(weapons.get("firing", false)) and _mpd_master == 2, gun_close)
+		var rec := bool(mpd.vtrs().recording.any)
+		if rec != _vtrs_rec:
+			_vtrs_rec = rec
+			preload("res://shared/cockpit/f15_mpd.gd").blackbox(self, {"event": "vtrs", "recording": rec})
 	panel_shift = move_toward(panel_shift, panel_target, PANEL_SLIDE_SPEED * delta)
 	position = (view_shift if three_d() else head_pan() * ui_scale()) if view_mode == 0 else Vector2.ZERO
 	# The mission computer draws the HUD's symbology. Ours, the full MFD view (focal_3d): the display alone, without the

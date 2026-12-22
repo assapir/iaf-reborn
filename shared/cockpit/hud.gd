@@ -237,6 +237,11 @@ func _draw_ils(st: Dictionary, w: float) -> void:
 
 
 ## The field in original pixels from the HUD centre: Rect2(−LeftBorder, −TopBorder, L + R, T + B).
+## The HUD's field (original pixels from its centre; the HUD repeater fits it, shared/cockpit/f15/hud.gd).
+func field() -> Rect2:
+	return _field()
+
+
 func _field() -> Rect2:
 	var l := _key("LeftBorder", 98)
 	var t := _key("TopBorder", 70)

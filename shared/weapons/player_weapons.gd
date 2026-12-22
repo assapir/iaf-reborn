@@ -1841,6 +1841,7 @@ func _release_missile() -> void:
 			host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", WEAPON_OST.get(int(w.type), "OST_RADARMISSILE")), mis.p0
 		)
 		_log_fire(w)
+		_vtrs_release(w, mis)
 	stores.fired(i)
 	_push_stores()
 	_update_store_nodes()
@@ -1878,6 +1879,7 @@ func _release_tv() -> void:
 			g.layers = 1 << (EoSensor.SELF_LAYER - 1)
 	_place_sound(host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", WEAPON_OST.get(int(w.type), "OST_TVMISSILE")), pos)
 	_log_fire(w)
+	_vtrs_release(w, null)
 	stores.fired(i)
 	_push_stores()
 	_update_store_nodes()
@@ -2504,6 +2506,7 @@ func _ripple_tick() -> void:
 		if delivery_on():
 			_arm_fuze(t)
 		_log_fire(stores.station(k).w)
+		_vtrs_release(stores.station(k).w, null)
 		stores.fired(k)
 		_released[k] = int(_released.get(k, 0)) + 1
 		if t == 650 and not gps:
@@ -3316,10 +3319,7 @@ func radar_event(ev: int, arg = null) -> void:
 		RADAR_GROUND:
 			radar.set_ground_cursor(arg)
 		RADAR_APG70:
-			if String(arg).begins_with("rcd"):
-				_vtrs(int(String(arg).substr(3)))
-			else:
-				radar.apg70_press(String(arg))
+			radar.apg70_press(String(arg))
 		0x21:
 			radar.step_range(1, now)
 		0x22:
@@ -3407,22 +3407,12 @@ func _rwr_search() -> void:
 	rwr.search(sites, host.mission_ground)
 
 
-## Ours, the F-15I's VTRS (TO 1F-15E-1 "Video tape recorder set"; docs/f15i.md §4.3): the displays recording, display
-## (0 the left MPD, 1 the right MPD, 2 the MPCD) -> true. The format's RCD push button starts and stops a display's
-## recording; the flight recorder (the blackbox) keeps each start and stop.
-var vtrs := {}
-
-
-func _vtrs(unit: int) -> void:
-	var on := not vtrs.has(unit)
-	if on:
-		vtrs[unit] = true
-	else:
-		vtrs.erase(unit)
-	if host.has_method("blackbox_event"):
-		host.blackbox_event(
-			{"event": "vtrs", "display": ["MPD L", "MPD R", "MPCD"][clampi(unit, 0, 2)], "format": "A/A RDR", "on": on}
-		)
+## Ours, the F-15I's VTRS (IafMpd vtrs_release; TO 1F-15E-1 p. 1-135): a release starts STBY's recording (an A/A
+## missile's time of flight plus 5 s, an A/G release plus 10 s) and AUTO's (an A/A missile's).
+func _vtrs_release(w: Dictionary, mis) -> void:
+	var c = host.get("cockpit")
+	if c != null and c.mpd != null:
+		c.mpd.vtrs_release(int(w.get("type", 0)) in AA_TYPES, float(mis.time_left(now)) if mis != null else 0.0)
 
 
 ## Ours, the F-15I's BCN mode (docs/f15i.md §4.3): the tanker's beacon replies, its world position; none outside BCN.
@@ -3467,8 +3457,8 @@ func radar_snapshot() -> Dictionary:
 		"dlz": s348,
 		"emit": radar.emit,
 		"real": radar.real,
-		# Ours, the F-15I's VTRS: the displays recording (display 0..2 -> true).
-		"vtrs": vtrs
+		# Ours, the F-15I's VTRS AUTO: the locked target's range (m; -1 none).
+		"lock_m": o.pos.distance_to(lk.pos) if not lk.is_empty() else -1.0
 	}
 
 

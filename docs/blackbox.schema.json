@@ -134,8 +134,9 @@
         "short": { "type": "boolean", "description": "eject: below the original's short-ejection limit (in IAF 2026 the seat flies anyway)." },
         "paved": { "type": "boolean", "description": "surface: the jet's centre on the base's pavement (a runway, stopway, taxiway, apron or shelter pad)." },
         "display": { "enum": ["MPD L", "MPD R", "MPCD"], "description": "vtrs: the display recorded; event_mark: the display whose EVENT was pressed." },
-        "format": { "type": "string", "description": "vtrs: the format it showed (\"A/A RDR\")." },
-        "on": { "type": "boolean", "description": "vtrs: recording started (true) or stopped." }
+        "format": { "type": "string", "description": "vtrs: the format it showed, by its id (\"AA_RDR\"), for a display's non-programmed recording." },
+        "on": { "type": "boolean", "description": "vtrs: a display's non-programmed recording started (true) or stopped." },
+        "recording": { "type": "boolean", "description": "vtrs: the recorder started (true) or stopped, any recording (programmed, AUTO, non-programmed)." }
       }
     }
   }

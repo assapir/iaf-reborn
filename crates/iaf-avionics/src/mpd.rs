@@ -9,6 +9,8 @@
 //! 2 the MPCD (the colour one), in `mfd.gd`'s index order. Only the front seat: the player flies it (docs/research/
 //! f15i.md §3.3).
 
+use crate::f15_formats::{Bit, OwsMatrix, Recording, Vtrs};
+
 /// Master modes (the HUD control panel's A/A, A/G, NAV and INST buttons, fig. 1-27).
 pub const NAV: u8 = 0;
 pub const AA: u8 = 1;
@@ -59,7 +61,9 @@ const fn cmd(mut x: Format, soi: &'static str) -> Format {
 }
 
 /// MENU 1 and MENU 2 (fig. 1-24 and its list; the TO's names: the F-15I's own are open). TEWS is the F-15E's; on the
-/// Ra'am the legend opens its threat display (inferred).
+/// Ra'am the legend opens its threat display (inferred). The TO counts 18 selections on MENU 1, fig. 1-24 shows 16 with
+/// PB16 blank; fig. 1-48's MENU 1 has OWS on PB16 and DTM on PB19: OWS goes on PB16, DTM stays on MENU 2 so that EVENT
+/// keeps fig. 1-24's PB19 (inferred).
 pub const FORMATS: [Format; 18] = [
     f("ADI", "ADI", 1, 1),
     f("ARMT", "ARMT", 1, 2),
@@ -77,7 +81,7 @@ pub const FORMATS: [Format; 18] = [
     f("ENG", "ENG", 1, 18),
     Format { action: true, ..f("EVENT", "EVENT", 1, 19) },
     f("BIT", "BIT", 1, 20),
-    f("OWS", "OWS", 2, 16),
+    f("OWS", "OWS", 1, 16),
     f("DTM", "DTM", 2, 19),
 ];
 
@@ -145,6 +149,13 @@ pub struct Mpd {
     pub ag_refused: bool,
     /// EVENT presses so far: each marks the flight recorder (the caller compares the count).
     pub marks: u32,
+    /// The formats' own logic (`f15_formats`): the VTRS, BIT, the OWS matrix, ATDP TEST selected (ENG).
+    pub vtrs: Vtrs,
+    pub bit: Bit,
+    pub ows: OwsMatrix,
+    pub atdp: bool,
+    /// What the VTRS records this frame.
+    pub rec: Recording,
 }
 
 /// Command of the A/G radar is refused within this time to release (s; TO p. 1-81 "Take command operation").
@@ -174,6 +185,11 @@ impl Default for Mpd {
             arm: 0.0,
             ag_refused: false,
             marks: 0,
+            vtrs: Vtrs::default(),
+            bit: Bit::default(),
+            ows: OwsMatrix::default(),
+            atdp: false,
+            rec: Recording::default(),
         }
     }
 }
@@ -309,6 +325,14 @@ impl Mpd {
         self.arm = (self.arm - dt).max(0.0);
     }
 
+    /// The formats' time: BIT's tests (`failed` the systems failed now), the VTRS (`consent` the pickle held in A/G,
+    /// `gun_close` the gun with a radar target within 10 NM) with the front displays' formats.
+    pub fn tick_formats(&mut self, dt: f64, failed: &[&str], consent: bool, gun_close: bool) {
+        self.bit.tick(dt, failed);
+        let shown = [0, 1, 2].map(|u| FORMATS[self.units[u].shown].id);
+        self.rec = self.vtrs.tick(dt, consent, gun_close, shown);
+    }
+
     /// The castle switch pressed and released: the next move takes command (within ARM_S).
     pub fn castle_press(&mut self) {
         self.arm = ARM_S;
@@ -425,9 +449,10 @@ mod tests {
         assert_eq!(id(&m, LEFT), "MENU");
         let (t, _) = m.legends(LEFT);
         assert_eq!((t[0].as_str(), t[14].as_str(), t[10].as_str(), t[19].as_str()), ("ADI", "A/A RDR", "M2", "BIT"));
+        assert_eq!(t[15], "OWS", "PB16 (fig. 1-48)");
         m.press(LEFT, PB_MENU);
         let (t, _) = m.legends(LEFT);
-        assert_eq!((t[15].as_str(), t[18].as_str(), t[10].as_str()), ("OWS", "DTM", "M"));
+        assert_eq!((t[15].as_str(), t[18].as_str(), t[10].as_str()), ("", "DTM", "M"));
         m.press(LEFT, PB_MENU);
         m.press(LEFT, 5);
         assert_eq!(id(&m, LEFT), "TSD");
