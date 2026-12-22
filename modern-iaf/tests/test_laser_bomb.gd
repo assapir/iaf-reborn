@@ -1,15 +1,24 @@
 # The guided-bomb lesson's laser bomb as its briefing says it, on the lesson's own mission, headless: level at 3,600 m
-# towards Target 3, the bomb selected, I (the FLIR page), the cursor keys on the target, LASER ARM, the laser on, the
-# release held: the bomb leaves by itself in level flight, hits, and the lesson's `guided_hits` counts it. North, and
-# across south both ways, where the angle to the target wraps: the nose on one side of 180°, the target on the other.
+# towards Target 3 on the autopilot, the bomb selected, I (the FLIR page), the F-16s' TGP the SOI, the cursor keys on
+# the target, LASER ARM, the laser on, the release held: the bomb leaves by itself in level flight, hits, and the
+# lesson's `guided_hits` counts it. North, and across south both ways, where the angle to the target wraps: the nose on
+# one side of 180°, the target on the other.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_laser_bomb.gd --log-file <temp> [-- --jet f15i]
 extends "res://../tests/godot/base.gd"
 
 ## Per jet its bomb. The Ra'am's lesson, where it is not compiled: its base's range, unscored.
 const BOMBS := {"f16i": "GBU-12", "f16d": "GBU-12", "f15i": "GBU-28"}
-## [the heading, the target's bearing].
-const RUNS := [[0.0, 0.0], [179.8, 180.2], [180.2, 179.8]]
+## [the heading, the target's bearing, seen from outside]: the last ones 3° off the track, and from the outside view.
+const RUNS := [
+	[0.0, 0.0, false],
+	[176.0, 176.0, false],
+	[184.0, 184.0, false],
+	[179.8, 180.2, false],
+	[180.2, 179.8, false],
+	[0.0, 3.0, false],
+	[0.0, 0.0, true]
+]
 const RUN_IN := 14000.0
 const SPEED := 222.0  # the lesson's 800 km/h
 
@@ -25,25 +34,27 @@ func run() -> void:
 	for jet: String in BOMBS:
 		if only in ["", jet]:
 			for r in RUNS:
-				await _drop(jet, r[0], r[1])
+				await _drop(jet, r[0], r[1], r[2])
 
 
-func _drop(jet: String, heading: float, bearing: float) -> void:
-	var what := "%s heading %.1f" % [jet, heading]
+func _drop(jet: String, heading: float, bearing: float, outside: bool) -> void:
+	var what := "%s heading %.1f to %.1f%s" % [jet, heading, bearing, ", outside" if outside else ""]
 	var s := settings()
 	s.sim_jet = jet
 	s.mpd_frame = true
 	var id := sim_mission(jet + "_ground_attack_guided")
-	var lesson := id >= 0
+	var lesson := id >= 0 and FileAccess.file_exists(s.readable_mission(jet + "_ground_attack_guided"))
 	if not lesson:
 		id = sim_mission("hatzerim_range")
-		var rec := ProjectSettings.globalize_path("res://data/db/units/%s.json" % jet)
+	if jet == "f15i":  # its lesson's bombs, also where the lesson's own file with its load is missing
+		var rec := ProjectSettings.globalize_path("res://data/db/units/f15i.json")
 		IafPilotLog.set_loadout(s.records_db(), s.pilot(), jet, IafBriefing.put(rec, "", 2, "gbu-28", true))
 	load("res://flight/fly.gd").prepare(id)
 	tv = await start_mission(id)
 	s.mission_files_override = []
-	if not lesson:
+	if jet == "f15i":
 		IafPilotLog.set_loadout(s.records_db(), s.pilot(), jet, "")
+	tv.addon.result = {"pass": true}  # the lesson's own checks (the start-up's clearance) are not flown here
 	tv.addon.out_dir = DirAccess.create_temp("modern-iaf-laser", false).get_current_dir()
 	w = tv.weapons
 	c = tv.cockpit
@@ -53,24 +64,26 @@ func _drop(jet: String, heading: float, bearing: float) -> void:
 	if hits.is_empty():
 		return
 	var target: Vector3 = hits[0].world
-	target.z = float(tv.mission_ground(target))
-	var h := deg_to_rad(heading)
 	var b := deg_to_rad(bearing)
 	var from := target - Vector3(sin(b), cos(b), 0.0) * RUN_IN
-	tv.rig.position = tv.world_to_scene(Vector3(from.x, from.y, 3600.0))
-	tv.flight.start(
-		s.own_dir(),
-		tv.player.fm_section,
-		tv.rig.position,
-		Vector3(0, 0, heading),
-		Vector3(sin(h), 0, -cos(h)) * SPEED,
-		airborne_flags()
-	)
+	var at := Vector3(from.x, from.y, 3600.0)
+	_level_at(at, heading)
+	for i in 60:  # until the range's ground has loaded
+		if tv.mission_ground(target) != null:
+			break
+		await fly(tv, 0.5)
+	var ground = tv.mission_ground(target)
+	check(ground != null, "%s: the range's ground" % what)
+	if ground == null:
+		return
+	target.z = float(ground)
+	_level_at(at, heading)
 	tv.gear_down = false
 	tv.throttle = 0.85
 	w.release_pairs = false  # SGL: one bomb a press
 	w.pod_power_at = w.now - 3600.0  # cooled down on the way to the range
 	await fly(tv, 0.5)
+	await _key(18)  # the autopilot level: the pod's 45° to each side keep the target only with the wings level
 	for i in 12:
 		if String(w.stores.current_name()) == BOMBS[jet]:
 			break
@@ -78,6 +91,14 @@ func _drop(jet: String, heading: float, bearing: float) -> void:
 	check(String(w.stores.current_name()) == BOMBS[jet], "%s: %s selected" % [what, w.stores.current_name()])
 	await _key(41)
 	check(w.eo.mode == w.EoSensor.FLIR, "%s: I: the pod's picture" % what)
+	if jet != "f15i":  # the F-16s: DMS left to the TGP format on the left MFD, DMS down to make it the SOI
+		for i in 4:
+			if String(c.mfds[0].real.shown()) != "TGP":
+				await _key(149)
+		for i in 2:
+			if c.soi_format() != "TGP":
+				await _key(148)
+	check(c.soi_format() == ("TGP"), "%s: the pod commanded (%s)" % [what, c.soi_format()])
 	await _point(target)
 	for i in 3:
 		w.eo.zoom_step(true)
@@ -87,11 +108,15 @@ func _drop(jet: String, heading: float, bearing: float) -> void:
 	await _key(151)
 	await _key(125)
 	await _key(44)
+	if outside:
+		await _key(220)
+		await frames(3)
+		check(not tv.views.cockpit_like(), "%s: the outside view" % what)
 	var n: int = w.stores.total(650, BOMBS[jet])
 	var t0: float = tv._sim_time
 	tv._press([64, 0, 0])
 	await fly(tv, 0.5)
-	if jet == "f15i":
+	if jet == "f15i" and not outside:
 		var shown := str(c.hud.real_hud_prims().get("outer", []))
 		check("AUTO" in shown and "TREL" in shown, "%s: held: the HUD shows AUTO and the time to release" % what)
 	while w.stores.total(650, BOMBS[jet]) == n and tv._sim_time - t0 < 60.0:
@@ -111,9 +136,22 @@ func _drop(jet: String, heading: float, bearing: float) -> void:
 	check(off < 15.0, "%s: it hits %.0f m from the target" % [what, off])
 	await fly(tv, 1.0)
 	if lesson:
-		var got: Array = tv.addon.score().get("graded", []).filter(func(x): return String(x.id) == "guided_hits")
-		check(got.size() == 1 and String(got[0].flown).begins_with("100"), "%s: the score counts it (%s)" % [what, got])
-	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
+		var got: Array = tv.addon.score().get("graded", []).filter(func(x): return str(x.id) == "guided_hits")
+		check(got.size() == 1 and str(got[0].flown).begins_with("100"), "%s: the score counts it (%s)" % [what, got])
+
+
+## The jet in level flight at world `at` on `heading` (degrees).
+func _level_at(at: Vector3, heading: float) -> void:
+	var h := deg_to_rad(heading)
+	tv.rig.position = tv.world_to_scene(at)
+	tv.flight.start(
+		settings().own_dir(),
+		tv.player.fm_section,
+		tv.rig.position,
+		Vector3(0, 0, heading),
+		Vector3(sin(h), 0, -cos(h)) * SPEED,
+		airborne_flags()
+	)
 
 
 ## The pod's (az, el) to world point `p`, wrapped.

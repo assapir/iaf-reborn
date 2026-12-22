@@ -3064,10 +3064,11 @@ func _update_ag() -> void:
 			. point
 		)
 		var c: Dictionary = hud_clip.call(ag.impact) if hud_clip.is_valid() else {}
-		ag.off = bool(c.get("off", false))
+		# Ours: outside the cockpit no HUD tells the aim; AUTO waits for the pod's point there too.
+		ag.off = bool(c.get("off", false)) or (not cockpit and _auto())
 		ag.pipper = ag.impact
 		if ag.off:
-			var t = _ray_ground(host.to_local(c.origin), c.dir)  # the camera's ray: global
+			var t = _ray_ground(host.to_local(c.origin), c.dir) if c.has("origin") else null  # the camera's ray: global
 			if t != null:
 				ag.target = t
 			ag.target = _spot(ag.target)
@@ -3105,7 +3106,12 @@ func _update_ag() -> void:
 ## the laser on (`ag.auto`), as the F-15E's AUTO mode does (docs/f15i.md); else at `target`, the ground under the HUD's
 ## edge.
 func _spot(target: Vector3) -> Vector3:
-	ag.auto = (
+	ag.auto = _auto()
+	return eo_centre if ag.auto else target
+
+
+func _auto() -> bool:
+	return (
 		Settings.modern_mfds()
 		and not modern_f16
 		and stores.current_type() == 650
@@ -3114,7 +3120,6 @@ func _spot(target: Vector3) -> Vector3:
 		and eo.mode == EoSensor.FLIR
 		and eo.track == eo.TRACK
 	)
-	return eo_centre if ag.auto else target
 
 
 ## The time (s) until the impact reaches the target at world velocity `vel`: |I − T| / ground speed. Ours, in AUTO
