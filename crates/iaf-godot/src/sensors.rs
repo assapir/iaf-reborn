@@ -40,6 +40,12 @@ impl IafEo {
         self.eo.pan_k = k;
     }
 
+    /// Ours (Modern IAF): the tracking angles wrap both ways.
+    #[func]
+    fn set_short_way(&mut self, on: bool) {
+        self.eo.short_way = on;
+    }
+
     /// `mode` 1 TV, 2 FLIR; `aim` null / a unit key / a world point.
     #[func]
     fn start(&mut self, mode: i64, pod: bool, aim_at: Variant, t: f64) {
