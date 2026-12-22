@@ -20,10 +20,10 @@ use image::imageops::{FilterType, resize};
 
 use crate::imagery::{self, read_envi, save};
 use crate::imagery_run::{
-    BUCKET, Edges, Sheet, gdal, list_sheets, list_tiles, tile_box, tile_sources, tile_whole, tiles_begun,
+    BUCKET, Edges, Sheet, Unpacked, gdal, list_sheets, list_tiles, tile_box, tile_sources, tile_whole, tiles_begun,
 };
 use crate::log;
-use crate::progress::{Part, Progress, check, utf8};
+use crate::progress::{Part, Progress, check, par_map, utf8};
 use crate::sim_bases::{utm36n, utm36n_geo};
 pub mod iran;
 
@@ -91,6 +91,51 @@ fn photo_px(sheets: &[SheetLevels], itm: [f64; 2], rgb: [f32; 3]) -> [f32; 3] {
         (0..3).for_each(|c| g[c] += k * half[c]);
     }
     [0, 1, 2].map(|c| (v[c] * g[c].exp()).min(255.0))
+}
+
+/// `photo_px` for the many pixels of one unit, to the same bits: only the sheets near it, a table of each byte through a
+/// sheet's levels (the power), and the gain's exponential once per sheet where no seam reaches.
+struct UnitPhoto<'a>(Vec<SheetTable<'a>>);
+
+struct SheetTable<'a> {
+    sheet: &'a SheetLevels,
+    levels: Vec<[f32; 3]>,
+    gain: [f32; 3],
+}
+
+impl<'a> UnitPhoto<'a> {
+    /// For the pixels inside the ITM box `b`.
+    fn new(sheets: &'a [SheetLevels], b: [f64; 4]) -> Self {
+        let near = |s: &&SheetLevels| {
+            let r = s.bbox;
+            r[0] <= b[2] + 1.0 && b[0] - 1.0 <= r[2] && r[1] <= b[3] + 1.0 && b[1] - 1.0 <= r[3]
+        };
+        let table = |s: &'a SheetLevels| SheetTable {
+            sheet: s,
+            levels: (0..=255u8).map(|v| imagery::photo_levels([f32::from(v); 3], s.levels)).collect(),
+            gain: s.gain.map(f32::exp),
+        };
+        Self(sheets.iter().filter(near).map(table).collect())
+    }
+
+    fn px(&self, itm: [f64; 2], rgb: [u8; 3]) -> [f32; 3] {
+        let Some(t) = self.0.iter().rev().find(|t| holds(&t.sheet.bbox, itm[0], itm[1])) else {
+            return rgb.map(f32::from);
+        };
+        let (mut g, mut seam) = (t.sheet.gain, false);
+        for (b, half) in &t.sheet.seams {
+            let dx = (b[0] - itm[0]).max(itm[0] - b[2]).max(0.0);
+            let dy = (b[1] - itm[1]).max(itm[1] - b[3]).max(0.0);
+            // Out of the seam's reach it adds 0.
+            if dx < SEAM_FADE_M && dy < SEAM_FADE_M {
+                let k = (1.0 - dx.hypot(dy) / SEAM_FADE_M).max(0.0) as f32;
+                (0..3).for_each(|c| g[c] += k * half[c]);
+                seam = true;
+            }
+        }
+        let g = if seam { g.map(f32::exp) } else { t.gain };
+        [0, 1, 2].map(|c| (t.levels[usize::from(rgb[c])][c] * g[c]).min(255.0))
+    }
 }
 
 /// A node: level, i (east), j (south); it covers units [i, i+1) × [j, j+1) · (1024 << level).
@@ -290,6 +335,15 @@ fn geo_bbox(r: [f64; 4]) -> Result<[f64; 4]> {
     let g: Vec<[f64; 2]> = pts.iter().map(|p| utm36n_geo(p[0], p[1])).collect();
     Ok(crate::bbox(&g))
 }
+
+/// gdalwarp on every core: for a warp that runs alone (the units run one warp per core as it is). Its blocks are the
+/// same as on one core, and so are the pixels.
+const EVERY_CORE: [&str; 3] = ["-multi", "-wo", "NUM_THREADS=ALL_CPUS"];
+/// The Survey photo's mean over the cells, its white no-data left out, on every core.
+const PHOTO_MEAN: [&str; 10] = {
+    let [a, b, c] = EVERY_CORE;
+    ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha", a, b, c]
+};
 
 /// gdalwarp of `src` to the UTM rect `te` at `size` pixels into ENVI (band-interleaved by pixel) at `bin`.
 fn warp(src: &str, te: [f64; 4], size: [usize; 2], extra: &[&str], bin: &Path) -> Result<imagery::Envi> {
@@ -519,6 +573,11 @@ fn write_whole(p: &Path, text: &str) -> Result<()> {
     Ok(std::fs::rename(&tmp, p)?)
 }
 
+/// Waits until `p` lies on the disk, before a stamp says so: a power cut then never leaves the stamp without it.
+fn on_disk(p: &Path) -> Result<()> {
+    Ok(std::fs::OpenOptions::new().write(true).open(p)?.sync_all()?)
+}
+
 /// The JSON object of `p`, empty without one.
 fn json_map(p: &Path) -> serde_json::Map<String, serde_json::Value> {
     std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
@@ -609,6 +668,23 @@ fn repaint_sea(out: &Path, work: &Path, threads: usize, cancel: &AtomicBool) -> 
     })?;
     std::fs::write(mark, "")?;
     Ok(())
+}
+
+/// How far (m) from a Survey unit's box a sheet may lie and still be read by its warp (its margin, FILL_FEATHER_M, and
+/// the resampling's reach, well inside).
+const UNIT_REACH_M: f64 = 2000.0;
+
+/// Whether Survey unit `k` is done under any of its marks. A unit whose kind changed since (its base's outline) is
+/// taken as done here: its sheets are then read from their ZIPs.
+fn survey_done(work: &Path, k: Key) -> bool {
+    [
+        format!("survey_2m_{BASE_FILL}_{SHEET_TONE}"),
+        format!("survey_2m_border_{BORDER_FILL}_{SHEET_TONE}"),
+        format!("survey_2m_{SHEET_TONE}"),
+        format!("survey_2m_sea_{SHEET_TONE}"),
+    ]
+    .iter()
+    .any(|m| done(work, m, k).exists())
 }
 
 /// A unit's mark: its nodes are written (a run after a failure skips it).
@@ -744,8 +820,7 @@ impl BaseTone {
         let (w, h) = (((r[2] - r[0]) / c).ceil() as usize, ((r[3] - r[1]) / c).ceil() as usize);
         let r = [r[0], r[3] - h as f64 * c, r[0] + w as f64 * c, r[3]];
         let bin = work.join(format!("tone_{:.0}_{:.0}.bin", r[0], r[1]));
-        let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
-        let e = warp(sv.vrt, r, [w, h], &extra, &bin)?;
+        let e = warp(sv.vrt, r, [w, h], &PHOTO_MEAN, &bin)?;
         if e.bands != 4 || e.raw.len() != w * h * 4 {
             bail!("base tone: want RGBA bytes, got {} bands", e.bands);
         }
@@ -995,12 +1070,12 @@ impl BorderTone {
         let c = BORDER_CELL_M;
         let (w, h) = (((area[2] - area[0]) / c).ceil() as usize, ((area[3] - area[1]) / c).ceil() as usize);
         let r = [area[0], area[3] - h as f64 * c, area[0] + w as f64 * c, area[3]];
-        let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
-        let photo = warp(sv_vrt, r, [w, h], &extra, &work.join("border_photo.bin"))?;
+        let photo = warp(sv_vrt, r, [w, h], &PHOTO_MEAN, &work.join("border_photo.bin"))?;
         if photo.bands != 4 || photo.raw.len() != w * h * 4 {
             bail!("border tone: want RGBA bytes from the Survey, got {} bands", photo.bands);
         }
-        let extra = ["-r", "average", "-srcnodata", "0", "-dstnodata", "0", "-wo", "UNIFIED_SRC_NODATA=YES"];
+        let mut extra = vec!["-r", "average", "-srcnodata", "0", "-dstnodata", "0", "-wo", "UNIFIED_SRC_NODATA=YES"];
+        extra.extend(EVERY_CORE);
         let s2 = warp(s2_vrt, r, [w, h], &extra, &work.join("border_s2.bin"))?;
         if s2.bands != 4 || s2.dtype != "12" || s2.raw.len() != w * h * 8 {
             bail!("border tone: want 4 bands of u16 from Sentinel-2, got {} / type {}", s2.bands, s2.dtype);
@@ -1505,6 +1580,7 @@ fn split_lakes(
     geo: [f64; 4],
     work: &Path,
     pr: &dyn Progress,
+    cancel: &AtomicBool,
 ) -> Result<Vec<crate::sim_bases::Rings>> {
     let (file, stamp_file) = (work.join("lakes.json"), work.join("lakes.stamp"));
     let stamp = format!(
@@ -1528,9 +1604,7 @@ fn split_lakes(
     }
     let _ = std::fs::remove_file(&stamp_file);
     let water = crate::sim_bases::water_polygons(pbfs, geo, work)?;
-    let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
-    let mut split = Vec::new();
-    for w in water {
+    let photo_cells = |(i, w): &(usize, crate::sim_bases::Water)| -> Result<Option<(usize, usize)>> {
         let b = crate::bbox(&w.rings[0]);
         let itm = crate::bbox([[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(|p| {
             let g = utm36n_geo(p[0], p[1]);
@@ -1538,12 +1612,13 @@ fn split_lakes(
         }));
         if !sheets.iter().any(|s| s.bbox[0] < itm[2] && itm[0] < s.bbox[2] && s.bbox[1] < itm[3] && itm[1] < s.bbox[3])
         {
-            continue;
+            return Ok(None);
         }
         let c = LAKE_CELL_M;
         let te = [(b[0] / c).floor() * c, (b[1] / c).floor() * c, (b[2] / c).ceil() * c, (b[3] / c).ceil() * c];
         let (cw, ch) = (((te[2] - te[0]) / c).round() as usize, ((te[3] - te[1]) / c).round() as usize);
-        let e = warp(utf8(vrt)?, te, [cw, ch], &extra, &work.join("lake.bin"))?;
+        let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
+        let e = warp(utf8(vrt)?, te, [cw, ch], &extra, &work.join(format!("lake_{i}.bin")))?;
         if e.bands != 4 || e.raw.len() != cw * ch * 4 {
             bail!("lakes: want RGBA bytes from the Survey, got {} bands", e.bands);
         }
@@ -1558,19 +1633,20 @@ fn split_lakes(
                 }
             }
         });
-        if is_split(photo, none) {
-            let name = if w.name.is_empty() { &w.id } else { &w.name };
-            log!(
-                pr,
-                "survey: {name} ({:.1} km²) the photo's in part ({photo} of {} cells)",
-                w.area / 1e6,
-                photo + none
-            );
-            split.push(w);
-        }
+        Ok(Some((photo, none)))
+    };
+    let water: Vec<_> = water.into_iter().enumerate().collect();
+    let cells = par_map(&water, cancel, photo_cells)?;
+    let mut split = Vec::new();
+    for ((_, w), n) in water.into_iter().zip(cells) {
+        let Some((photo, none)) = n.filter(|&(photo, none)| is_split(photo, none)) else { continue };
+        let name = if w.name.is_empty() { &w.id } else { &w.name };
+        log!(pr, "survey: {name} ({:.1} km²) the photo's in part ({photo} of {} cells)", w.area / 1e6, photo + none);
+        split.push(w);
     }
     log!(pr, "survey: {} water bodies the photo covers in part take Sentinel-2", split.len());
     crate::sim_bases::save_water(&file, &split)?;
+    on_disk(&file)?;
     std::fs::write(&stamp_file, stamp)?;
     Ok(split.into_iter().map(|w| w.rings).collect())
 }
@@ -1716,6 +1792,7 @@ fn survey_unit(sv: &Survey, f: &Frame, unit: Key, itm: [[f64; 2]; 4], work: &Pat
         }
         (a, base)
     };
+    let photo = UnitPhoto::new(&sv.levels, crate::bbox(itm.iter()));
     let m = NODE_PIXELS as usize;
     for sj in 0..1u32 << d {
         for si in 0..1u32 << d {
@@ -1723,18 +1800,18 @@ fn survey_unit(sv: &Survey, f: &Frame, unit: Key, itm: [[f64; 2]; 4], work: &Pat
             let (ox, oy) = (si as usize * m, sj as usize * m);
             // A node written before with the photo is written again (as Sentinel-2 when none of the photo is left);
             // one on a base's cover is written with its toned Sentinel-2.
-            if k.1 * 2048 >= f.w
-                || k.2 * 2048 >= f.h
-                || (!colour_path(out, k).exists()
-                    && (0..m).all(|y| (0..m).all(|x| weight((oy + y) * n + ox + x) == (0.0, 0.0))))
-            {
+            if k.1 * 2048 >= f.w || k.2 * 2048 >= f.h {
+                continue;
+            }
+            let weights: Vec<(f32, f32)> = (0..m * m).map(|q| weight((oy + q / m) * n + ox + q % m)).collect();
+            if !colour_path(out, k).exists() && weights.iter().all(|w| *w == (0.0, 0.0)) {
                 continue;
             }
             let mut img = ancestor_crop(out, k, 3)?;
             for y in 0..m {
                 for x in 0..m {
                     let i = (oy + y) * n + ox + x;
-                    let (a, base) = weight(i);
+                    let (a, base) = weights[y * m + x];
                     if base > 0.0 {
                         let p = centre(i);
                         let q = img.get_pixel_mut(x as u32, y as u32);
@@ -1747,7 +1824,7 @@ fn survey_unit(sv: &Survey, f: &Frame, unit: Key, itm: [[f64; 2]; 4], work: &Pat
                     }
                     let [ie, inn] = at((ox + x) as f64 / n as f64, (oy + y) as f64 / n as f64);
                     let j = ri(i);
-                    let rgb = photo_px(&sv.levels, [ie, inn], [0, 1, 2].map(|c| f32::from(e.raw[j * 4 + c])));
+                    let rgb = photo.px([ie, inn], [e.raw[j * 4], e.raw[j * 4 + 1], e.raw[j * 4 + 2]]);
                     if lake.as_ref().is_some_and(|l| l.drops(i % n + mg, i / n + mg, rgb)) {
                         continue;
                     }
@@ -2155,10 +2232,11 @@ fn near(sheets: &[Sheet], boxes: &[[f64; 4]], pad: f64) -> Vec<Sheet> {
     sheets.iter().filter(|s| boxes.iter().any(|b| touches(s, b))).cloned().collect()
 }
 
-/// The VRT over the given sheets, `<work>/soi.vrt`. Building it opens every sheet inside its ZIP, so it is kept
-/// with a stamp (`soi.vrt.stamp`) and reused while the stamp is the same. With no sheets there is no VRT (no unit
-/// reads it).
-fn soi_vrt(sheets: &[Sheet], dir: &Path, work: &Path, pr: &dyn Progress) -> Result<PathBuf> {
+/// The VRT over the given sheets: over the unpacked files (`Unpacked`) in their folder, gone with them; with none
+/// unpacked `<work>/soi.vrt` over the ZIPs, kept and reused while its stamp (`soi.vrt.stamp`) is the same, as building
+/// it opens every sheet inside its ZIP. The stamp names the ZIPs either way: the tone and the lakes are kept by it. With
+/// no sheets there is no VRT (no unit reads it).
+fn soi_vrt(sheets: &[Sheet], dir: &Path, work: &Path, up: &Unpacked, pr: &dyn Progress) -> Result<PathBuf> {
     let (vrt, stamp_file) = (work.join("soi.vrt"), work.join("soi.vrt.stamp"));
     if sheets.is_empty() {
         return Ok(vrt);
@@ -2166,15 +2244,26 @@ fn soi_vrt(sheets: &[Sheet], dir: &Path, work: &Path, pr: &dyn Progress) -> Resu
     let mut a = vec!["-q", "-overwrite", "-a_srs", "EPSG:2039", "-allow_projection_difference"];
     a.extend(["-b", "1", "-b", "2", "-b", "3", "-srcnodata", "255 255 255", utf8(&vrt)?]);
     let stamp = vrt_stamp(&a, sheets, dir)?;
-    if vrt.is_file() && std::fs::read_to_string(&stamp_file).is_ok_and(|s| s == stamp) {
+    let same = std::fs::read_to_string(&stamp_file).is_ok_and(|s| s == stamp);
+    let unpacked = up.any(sheets);
+    if !unpacked && vrt.is_file() && same {
         log!(pr, "survey: the VRT over {} sheets reused", sheets.len());
         return Ok(vrt);
     }
+    // The stamp first: a VRT cut short while it is written has none, so it is never reused.
     let _ = std::fs::remove_file(&stamp_file);
-    a.extend(sheets.iter().map(|s| s.gdal.as_str()));
+    if !same {
+        let _ = std::fs::remove_file(&vrt);
+    }
+    let to = if unpacked { up.dir().join("soi.vrt") } else { vrt.clone() };
+    a.pop();
+    a.push(utf8(&to)?);
+    let paths: Vec<String> = sheets.iter().map(|s| up.gdal(s)).collect();
+    a.extend(paths.iter().map(String::as_str));
     gdal("gdalbuildvrt", &a)?;
+    on_disk(&to)?;
     std::fs::write(&stamp_file, stamp)?;
-    Ok(vrt)
+    Ok(to)
 }
 
 /// `soi_vrt`'s stamp: gdalbuildvrt's options, then per sheet its GDAL path (`/vsizip/<absolute ZIP>/<tif>`) and its
@@ -2210,6 +2299,8 @@ const SEAM_FADE_M: f64 = 2000.0;
 /// marks: a new rule makes them again. "sheets1" (2026-11-25): the gains; "sheets2" (2026-11-25): each pixel by its
 /// own sheet, with the seams; "sheets3" (2026-12-06): and the water the photo covers in part Sentinel-2's (`split_lakes`).
 const SHEET_TONE: &str = "sheets3";
+/// `sheet_tone`'s stamp file.
+const TONE_STAMP: &str = "sheet_tone.stamp";
 
 /// Per sheet a log gain per band that brings it to its neighbours: the Survey's sheets were flown on different days,
 /// and their levels (`imagery::sheet_levels`) leave them darker or lighter than the ground around, rectangles 10 to
@@ -2222,7 +2313,7 @@ const SHEET_TONE: &str = "sheets3";
 /// `sheet_tone.tsv` (a sheet's line: its name, its gains; a seam's: the two sheets, the step) while the VRT's stamp is
 /// the same (the 100 m warp reads every sheet whole: about 10 minutes).
 fn sheet_tone(sheets: &[Sheet], vrt: &Path, work: &Path, pr: &dyn Progress) -> Result<Vec<SheetLevels>> {
-    let (file, stamp_file) = (work.join("sheet_tone.tsv"), work.join("sheet_tone.stamp"));
+    let (file, stamp_file) = (work.join("sheet_tone.tsv"), work.join(TONE_STAMP));
     // The rule, the VRT's stamp (the sheets' files) and each sheet's levels (the cells are levelled by them).
     let mut stamp =
         format!("{SHEET_TONE}\n{}", std::fs::read_to_string(work.join("soi.vrt.stamp")).unwrap_or_default());
@@ -2264,8 +2355,7 @@ fn sheet_tone(sheets: &[Sheet], vrt: &Path, work: &Path, pr: &dyn Progress) -> R
     });
     let (w, h) = (((b[2] - b[0]) / c).ceil() as usize, ((b[3] - b[1]) / c).ceil() as usize);
     let r = [b[0], b[3] - h as f64 * c, b[0] + w as f64 * c, b[3]];
-    let extra = ["-r", "average", "-srcnodata", "255 255 255", "-wo", "UNIFIED_SRC_NODATA=YES", "-dstalpha"];
-    let e = warp_in("EPSG:2039", utf8(vrt)?, r, [w, h], &extra, &work.join("sheet_tone.bin"))?;
+    let e = warp_in("EPSG:2039", utf8(vrt)?, r, [w, h], &PHOTO_MEAN, &work.join("sheet_tone.bin"))?;
     if e.bands != 4 || e.raw.len() != w * h * 4 {
         bail!("sheet tone: want RGBA bytes from the Survey, got {} bands", e.bands);
     }
@@ -2306,7 +2396,7 @@ fn sheet_tone(sheets: &[Sheet], vrt: &Path, work: &Path, pr: &dyn Progress) -> R
     for (a, b, d) in &seams {
         text += &format!("{}\t{}\t{} {} {}\n", sheets[*a].name, sheets[*b].name, d[0], d[1], d[2]);
     }
-    std::fs::write(&file, text)?;
+    write_whole(&file, &text)?;
     std::fs::write(&stamp_file, stamp)?;
     let grey = |g: &[f32; 3]| ((g[0] + g[1] + g[2]) / 3.0).abs();
     let most = gain.iter().map(grey).fold(0f32, f32::max).exp();
@@ -2416,7 +2506,7 @@ fn balance(n: usize, borders: &[Border]) -> Vec<[f32; 3]> {
 /// run has none yet.
 fn seed_sheets(work: &Path, index: &Path, pr: &dyn Progress) -> Result<()> {
     if !work.join("sheets.tsv").exists() && index.is_file() {
-        std::fs::copy(index, work.join("sheets.tsv"))?;
+        write_whole(&work.join("sheets.tsv"), &std::fs::read_to_string(index)?)?;
         log!(pr, "survey: the sheet measurements reused from {}", index.display());
     }
     Ok(())
@@ -2700,19 +2790,23 @@ pub fn would_fetch(r: &Run) -> Result<Vec<String>> {
     Ok(v)
 }
 
-/// The Sentinel-2 nodes: the tiles from the cache (fetched or cut when missing, `tile_sources`), their VRTs and the
-/// units still to do; the colour branch's progress parts (`part_ends`) and its log line.
-fn sentinel(
-    r: &Run,
-    f: &Frame,
-    geo: [f64; 4],
-    work: &Path,
-    survey: Option<(&str, &[SheetLevels])>,
-    pr: &dyn Progress,
-    cancel: &AtomicBool,
-) -> Result<([f32; 5], String)> {
-    let has_zips = survey.is_some();
-    let (t0, out, f) = (std::time::Instant::now(), r.out.as_path(), *f);
+/// The Sentinel-2 tiles of a run (`s2_tiles`).
+struct S2Tiles {
+    /// The colour branch's progress parts (`part_ends`) and its log line.
+    ends: [f32; 5],
+    line: String,
+    /// The bucket's tiles over the theatre and their sizes.
+    listed: BTreeMap<String, u64>,
+    /// Only the border's units are to do, from the tiles on disk.
+    local: bool,
+    /// The GDAL paths to read; none: nothing to build.
+    urls: Vec<String>,
+}
+
+/// The tiles the Sentinel-2 nodes read, from the cache (fetched or cut when missing, `tile_sources`).
+fn s2_tiles(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<S2Tiles> {
+    let has_zips = has_zips(&r.sheets);
+    let (t0, f) = (std::time::Instant::now(), *f);
     // Sentinel-2: one VRT over the WorldCover tiles (their overviews serve the 32 m nodes).
     log!(pr, "sentinel-2: WorldCover tiles from {}", r.s2_cache.display());
     let tiles = list_tiles(&r.s2_cache, BUCKET, geo[1].floor() as i32, geo[3].floor() as i32)?;
@@ -2731,7 +2825,8 @@ fn sentinel(
         if fine.is_empty() {
             write_border_units(work, &BTreeSet::new(), &BTreeSet::new())?;
             log!(pr, "sentinel-2: no 10 m tile on disk, the border left as it is");
-            return Ok((part_ends(0, has_zips), "no tile on disk".to_string()));
+            let line = "no tile on disk".to_string();
+            return Ok(S2Tiles { ends: part_ends(0, has_zips), line, listed: tiles, local, urls: Vec::new() });
         }
     }
     let coarse: Vec<String> = names.iter().filter(|n| !fine.contains(n)).cloned().collect();
@@ -2740,16 +2835,35 @@ fn sentinel(
     let fetch: u64 =
         fine.iter().filter(|n| !tile_whole(&r.s2_cache, &tiles, n)).map(|n| tiles.get(n).copied().unwrap_or(0)).sum();
     let ends = part_ends(fetch, has_zips);
-    let part = |i: usize| Part { pr, from: ends[i], to: ends[i + 1] };
     // The edge tiles' window: the theatre's level-5 nodes (the last row and column reach past its box), a little
     // wider for the resampling.
     let span5 = f64::from(NODE_PIXELS << 5);
     let (w5, h5) = ((f64::from(f.w) / span5).ceil() * span5, (f64::from(f.h) / span5).ceil() * span5);
     let g = geo_bbox([f.e0, f.n1 - h5, f.e0 + w5, f.n1])?;
     let edges = Edges { names: &coarse, window: [g[0] - 0.01, g[1] - 0.01, g[2] + 0.01, g[3] + 0.01] };
-    let (paths, s2_line) = tile_sources(&r.s2_cache, BUCKET, &tiles, &names, &edges, &part(0), cancel)?;
-    log!(pr, "sentinel-2: {s2_line} ({})", crate::progress::duration(t0.elapsed()));
-    let urls: Vec<String> = paths.into_values().collect();
+    let part = Part { pr, from: ends[0], to: ends[1] };
+    let (paths, line) = tile_sources(&r.s2_cache, BUCKET, &tiles, &names, &edges, &part, cancel)?;
+    log!(pr, "sentinel-2: {line} ({})", crate::progress::duration(t0.elapsed()));
+    Ok(S2Tiles { ends, line, listed: tiles, local, urls: paths.into_values().collect() })
+}
+
+/// The Sentinel-2 nodes from their tiles `s2`: the VRTs and the units still to do.
+fn sentinel(
+    r: &Run,
+    f: &Frame,
+    s2: &S2Tiles,
+    work: &Path,
+    survey: Option<(&str, &[SheetLevels])>,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<()> {
+    let S2Tiles { ends, listed: tiles, local, urls, .. } = s2;
+    if urls.is_empty() {
+        return Ok(());
+    }
+    let (out, f) = (r.out.as_path(), *f);
+    let part = |i: usize| Part { pr, from: ends[i], to: ends[i + 1] };
+    let whole = |n: &String| tile_whole(&r.s2_cache, tiles, n);
     // The 8 m nodes read the 10 m tiles; the 32 m nodes read every tile at 20 m: each 10 m tile through its first
     // overview (a one-line VRT), each edge tile's kept 20 m extract as it is (the same pixels).
     let (full, edge): (Vec<&String>, Vec<&String>) = urls.iter().partition(|u| !u.ends_with("_20m.tif"));
@@ -2784,7 +2898,7 @@ fn sentinel(
     // ponytail: a kept unit misses the change that renamed its mark; a first build downloads every 10 m tile under the
     // 8 m nodes, so only a cache that never held one keeps a unit. A 32 m unit reads the edge tiles, never whole on
     // disk: local, it is always kept (rename "s2_32m_rim" only with its tiles in mind).
-    let has = |k: Key| !local || geo_bbox(f.utm(k)).is_ok_and(|g| tiles_in(&tiles, g).iter().all(whole));
+    let has = |k: Key| !*local || geo_bbox(f.utm(k)).is_ok_and(|g| tiles_in(tiles, g).iter().all(whole));
     // With the Survey: the border's tone over the detail area and BORDER_FEATHER_M around (in the theatre), and the
     // units it touches listed for the runs after.
     let border = match survey {
@@ -2824,7 +2938,7 @@ fn sentinel(
             if has(u) { sentinel_unit((s2, bt), &f, u, 3, &fine, work, out) } else { Ok(()) }
         })?;
     }
-    Ok((ends, s2_line))
+    Ok(())
 }
 
 /// The colour branch: Sentinel-2 from the shared tile cache (the missing tiles fetched into it), its 32 m and 8 m
@@ -2839,10 +2953,14 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
     let fine = |k: Key| inside(k) && detail5.contains(&(5, k.1 >> (5 - k.0), k.2 >> (5 - k.0)));
     // The Survey of Israel 2 m sheets already downloaded: their units, levels and VRT, before Sentinel-2 (its units at
     // the border are toned to the photo, BorderTone).
-    let survey = if has_zips {
+    let sheets = |cancel: &AtomicBool| -> Result<Option<_>> {
+        if !has_zips {
+            return Ok(None);
+        }
         seed_sheets(&work, &r.sheet_index, pr)?;
         log!(pr, "survey: the sheet ZIPs in {}", r.sheets.display());
-        let (sheets, _) = list_sheets(&r.sheets, &work, pr, cancel)?;
+        let up = Unpacked::new(&work)?;
+        let (sheets, _) = list_sheets(&r.sheets, &work, Some(&up), pr, cancel)?;
         let u4: Vec<Key> = f.nodes(4).into_iter().filter(|&k| fine(k)).collect();
         let corners: Vec<[f64; 2]> = u4
             .iter()
@@ -2869,36 +2987,49 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
         }
         let keys: Vec<Key> = list.iter().map(|u| u.0).collect();
         // The sheets in a unit and those within 2 km (the sheets' tone and its seams are fitted over them).
-        let sheets = near(&sheets, &list.iter().map(|u| u.2).collect::<Vec<_>>(), 2000.0);
-        let vrt = soi_vrt(&sheets, &r.sheets, &work, pr)?;
+        let (all, sheets) = (&sheets, near(&sheets, &list.iter().map(|u| u.2).collect::<Vec<_>>(), 2000.0));
+        all.iter().filter(|a| !sheets.iter().any(|s| s.name == a.name)).for_each(|s| up.remove(s));
+        // Unpacked while something reads them: all of them for the tone, else those under the units still to do (a run
+        // with every unit done unpacks none).
+        let first = !work.join(TONE_STAMP).exists();
+        let to_do: Vec<[f64; 4]> = list.iter().filter(|u| !survey_done(&work, u.0)).map(|u| u.2).collect();
+        let read = if first { sheets.clone() } else { near(&sheets, &to_do, UNIT_REACH_M) };
+        up.fill(&read, &r.sheets, pr, cancel)?;
+        let vrt = soi_vrt(&sheets, &r.sheets, &work, &up, pr)?;
         log!(pr, "survey: {} sheets ({})", sheets.len(), crate::progress::duration(t0.elapsed()));
         let levels = sheet_tone(&sheets, &vrt, &work, pr)?;
-        Some((list, keys, levels, vrt))
-    } else {
-        None
+        Ok(Some((list, keys, levels, vrt, sheets, up)))
     };
     // Sentinel-2 only while one of its units is still to do: a theatre rebuilt for its photo (or any later change)
     // reads no tile and fetches nothing (the user, 2026-11-13: a code change never makes the player download again).
     // Or while a 10 m tile's download was begun and not finished (`s2_begun`): `sentinel` finishes it and redoes the
     // border's units over it, which the border's list left out while the tile was not whole.
-    let (ends, s2_line) = if s2_pending(r) || s2_left(&f, r.detail, &base_outlines(&r.airbases)?, &work, has_zips) {
-        let sv = match &survey {
-            Some((_, _, levels, vrt)) => Some((utf8(vrt)?, levels.as_slice())),
-            None => None,
-        };
-        sentinel(r, &f, geo, &work, sv, pr, cancel)?
-    } else {
-        log!(pr, "sentinel-2: every node built, no tile read");
-        (part_ends(0, has_zips), "every node built".to_string())
+    // The tiles download while the sheets are unpacked, measured and toned.
+    let s2 = s2_pending(r) || s2_left(&f, r.detail, &base_outlines(&r.airbases)?, &work, has_zips);
+    let tiles = |cancel: &AtomicBool| s2.then(|| s2_tiles(r, &f, geo, &work, pr, cancel)).transpose();
+    let (tiles, survey) = both(cancel, tiles, sheets)?;
+    let (ends, s2_line) = match tiles {
+        Some(s2) => {
+            let sv = match &survey {
+                Some((_, _, levels, vrt, ..)) => Some((utf8(vrt)?, levels.as_slice())),
+                None => None,
+            };
+            sentinel(r, &f, &s2, &work, sv, pr, cancel)?;
+            (s2.ends, s2.line)
+        }
+        None => {
+            log!(pr, "sentinel-2: every node built, no tile read");
+            (part_ends(0, has_zips), "every node built".to_string())
+        }
     };
     let part = |i: usize| Part { pr, from: ends[i], to: ends[i + 1] };
 
-    if let Some((list, keys, levels, vrt)) = survey {
+    if let Some((list, keys, levels, vrt, sheets, up)) = survey {
         let bases = base_outlines(&r.airbases)?;
         let pbfs = crate::sim_coast::fetch_extracts(&r.osm, geo, pr, cancel)?;
         log!(pr, "survey: the coastline from {} OpenStreetMap extracts", pbfs.len());
         let coast = crate::sim_coast::Coast::load(&pbfs, geo, &work)?;
-        let lakes = split_lakes(&vrt, &levels, &pbfs, geo, &work, pr)?;
+        let lakes = split_lakes(&vrt, &levels, &pbfs, geo, &work, pr, cancel)?;
         let mut sv =
             Survey { vrt: utf8(&vrt)?, coast: &coast, levels, bases: &bases, tones: Vec::new(), lakes: &lakes };
         // The units on a base's cover have their own marks (BASE_FILL), as their 8 m Sentinel-2 units (s2_units): they
@@ -2937,16 +3068,33 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
             log!(pr, "survey: {} bases' Sentinel-2 toned to the photo", sv.tones.len());
         }
         let sv = sv;
-        units(&base_mark, &on_base, &work, r.threads, &part(3), cancel, |k: Key| {
-            let (_, c, _) = list.iter().find(|u| u.0 == k).context("unit")?;
-            survey_unit(&sv, &f, k, *c, &work, out)
-        })?;
         // The units the coastline comes near have their own marks: they run again once when the photo's sea rule
         // changes (cut to the coastline, then the sea beyond its reach Sentinel-2's; 2026-11-08).
         let (shore, inland): (Vec<Key>, Vec<Key>) = keys.iter().partition(|&&k| coast.touches(f.utm(k)));
+        let marks = [
+            (base_mark, on_base),
+            (border_mark, on_border),
+            (format!("survey_2m_{SHEET_TONE}"), inland),
+            (format!("survey_2m_sea_{SHEET_TONE}"), shore),
+        ];
+        // Each sheet with the units still to read it: the last one removes its unpacked file.
+        let left: BTreeSet<Key> =
+            marks.iter().flat_map(|(m, l)| l.iter().copied().filter(|&k| !done(&work, m, k).exists())).collect();
+        let reads = |s: &Sheet, b: [f64; 4]| !near(std::slice::from_ref(s), &[b], UNIT_REACH_M).is_empty();
+        let readers: Vec<(&Sheet, AtomicUsize)> = sheets
+            .iter()
+            .map(|s| (s, AtomicUsize::new(list.iter().filter(|u| left.contains(&u.0) && reads(s, u.2)).count())))
+            .collect();
+        readers.iter().filter(|(_, n)| n.load(Ordering::Relaxed) == 0).for_each(|(s, _)| up.remove(s));
         let run = |k: Key| {
-            let (_, c, _) = list.iter().find(|u| u.0 == k).context("unit")?;
-            survey_unit(&sv, &f, k, *c, &work, out)
+            let (_, c, b) = list.iter().find(|u| u.0 == k).context("unit")?;
+            survey_unit(&sv, &f, k, *c, &work, out)?;
+            for (s, n) in readers.iter().filter(|(s, _)| reads(s, *b)) {
+                if n.fetch_sub(1, Ordering::Relaxed) == 1 {
+                    up.remove(s);
+                }
+            }
+            Ok(())
         };
         // "_lv" (2026-11-13): the photo by its sheets' levels alone (before, matched to Sentinel-2); "_sheets1",
         // "_sheets2" (2026-11-25): and the sheets' tone (`sheet_tone`); "_sheets3" (2026-12-06): the water the photo
@@ -2954,9 +3102,10 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
         // Their base (`ancestor_crop(.., 3)`) is Sentinel-2 only until the first `parents(out, 3, ..)` below writes
         // the photo into level 3: renaming these marks again, rename S2_8M with them, or the units run over the old
         // photo at 8 m (the airbases' made-up ground, the sea's no-data).
-        units(&border_mark, &on_border, &work, r.threads, &part(3), cancel, run)?;
-        units(&format!("survey_2m_{SHEET_TONE}"), &inland, &work, r.threads, &part(3), cancel, run)?;
-        units(&format!("survey_2m_sea_{SHEET_TONE}"), &shore, &work, r.threads, &part(3), cancel, run)?;
+        for (mark, list) in &marks {
+            units(mark, list, &work, r.threads, &part(3), cancel, run)?;
+        }
+        drop(up);
         // The coarser levels over the photo are the photo's, as the original game's Survey layer (its own pyramid):
         // level 2 from the 2 m nodes, level 3 from level 2, each over Sentinel-2's level-3 node where no sheet is.
         // Level 3 is its own fallback: a node is read before it is written.
@@ -2977,6 +3126,7 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let t0 = std::time::Instant::now();
     let f = Frame::new(r.area)?;
     let (out, work) = (r.out.as_path(), r.out.join(".work"));
+    Unpacked::clear(&work);
     let (now, was) = (stamp(r), built_from(out));
     let grade = grade_text(&r.airbases);
     let same = !half_made(&work) && same_built_from(&was, &now, &r.airbases);
@@ -3330,18 +3480,27 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
-    /// One failing item stops the other workers at their next item.
+    /// One failing item stops the other workers: they wait for the failure, so only the items run after it count,
+    /// however late the system wakes its thread.
     #[test]
     fn par_stops_after_a_failure() {
-        let done = AtomicUsize::new(0);
+        let (done, failed) = (AtomicUsize::new(0), AtomicBool::new(false));
         let items: Vec<usize> = (0..1000).collect();
         let r = par(&items, 4, &AtomicBool::new(false), |&i| {
+            if i == 0 {
+                failed.store(true, Ordering::Release);
+                bail!("fails")
+            }
+            while !failed.load(Ordering::Acquire) {
+                std::thread::yield_now();
+            }
             std::thread::sleep(std::time::Duration::from_millis(2));
             done.fetch_add(1, Ordering::Relaxed);
-            if i == 0 { bail!("fails") } else { Ok(()) }
+            Ok(())
         });
         assert!(r.is_err());
-        assert!(done.load(Ordering::Relaxed) < 20, "{} items ran", done.load(Ordering::Relaxed));
+        let n = done.load(Ordering::Relaxed);
+        assert!(n < items.len() / 2, "{n} items ran after the failure");
     }
 
     /// The shore between Tel Aviv and Ashdod in a built theatre (data: `IAF_ASSETS` or the repo's assets, with the
@@ -3876,6 +4035,31 @@ mod tests {
         assert!((px(10_000.0 - SEAM_FADE_M) - 2.0).abs() < 1e-3, "a beyond the seam's fade: its gain alone");
         assert!((px(10_000.0 + SEAM_FADE_M) - 0.5).abs() < 1e-3, "b beyond the seam's fade: its gain alone");
         assert_eq!(photo_px(&t, [25_000.0, 5_000.0], [100.0; 3]), [100.0; 3], "no sheet: the pixel as it is");
+    }
+
+    /// The units' faster `photo_px` gives its bits: across sheets, seams and their ends, in no sheet, for every byte.
+    #[test]
+    fn a_units_photo_is_photo_px() {
+        let b = [
+            [0.0, 0.0, 10_000.0, 10_000.0],
+            [10_000.0, 0.0, 20_000.0, 10_000.0],
+            [9_000.0, 9_500.0, 21_000.0, 20_000.0],
+            [90_000.0, 0.0, 99_000.0, 10_000.0],
+        ];
+        let lv = [[3.0, 7.0, 12.0, 201.0], [0.0, 0.0, 0.0, 255.0], [20.0, 18.0, 31.0, 160.0], [1.0, 2.0, 3.0, 90.0]];
+        let sheets: Vec<Sheet> = (0..4).map(|k| Sheet { levels: lv[k], ..sheet("s", b[k]) }).collect();
+        let gain = [[0.12, -0.03, 0.4], [-0.2, 0.0, 0.07], [0.0; 3], [0.5; 3]];
+        let seams = [(0, 1, [0.09, -0.02, 0.01]), (0, 2, [-0.3, 0.2, 0.1]), (1, 2, [0.05; 3])];
+        let t = toned_sheets(&sheets, &gain, &seams);
+        let u = UnitPhoto::new(&t, [-500.0, -500.0, 21_500.0, 20_500.0]);
+        assert_eq!(u.0.len(), 3, "the far sheet left out");
+        for i in 0..200_000u32 {
+            let q = i.wrapping_mul(2_654_435_761);
+            let itm = [f64::from(q % 22_000) - 499.75, f64::from(q / 22_000 % 21_000) - 500.0];
+            let rgb = [i as u8, (i >> 3) as u8, (q >> 24) as u8];
+            let (a, b) = (u.px(itm, rgb), photo_px(&t, itm, rgb.map(f32::from)));
+            assert_eq!(a.map(f32::to_bits), b.map(f32::to_bits), "{itm:?} {rgb:?}");
+        }
     }
 
     /// A sheet beyond the pad is left out; one that crosses the padded box's edge is kept.

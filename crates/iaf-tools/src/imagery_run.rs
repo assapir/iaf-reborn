@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use crate::georef::Georef;
 use crate::imagery::{self, Cache, Imagery, Key, Photo, ROOT_LEVEL, Rules, Source, Theatre};
 use crate::log;
-use crate::progress::{Part, Progress, check, utf8};
+use crate::progress::{Part, Progress, check, par_map, utf8};
 use crate::{bbox, itm};
 use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
@@ -170,11 +170,23 @@ fn tile_file(name: &str) -> String {
     format!("ESA_WorldCover_10m_2021_v200_{name}_S2RGBNIR.tif")
 }
 
-/// Free bytes on the disk holding `dir` (`df -Pk`; None where there is no df).
+/// Free bytes on the disk holding `dir`: `df -Pk`, and where there is no df (Windows) the system's list of disks (the
+/// longest mount point `dir` is under). None: not known.
 fn free_bytes(dir: &Path) -> Option<u64> {
-    let o = Command::new("df").arg("-Pk").arg(dir).output().ok()?;
-    let text = String::from_utf8_lossy(&o.stdout);
-    text.lines().last()?.split_whitespace().nth(3)?.parse::<u64>().ok().map(|k| k * 1024)
+    let df = || {
+        let o = Command::new("df").arg("-Pk").arg(dir).output().ok()?;
+        let text = String::from_utf8_lossy(&o.stdout);
+        text.lines().last()?.split_whitespace().nth(3)?.parse::<u64>().ok().map(|k| k * 1024)
+    };
+    df().or_else(|| {
+        let dir = std::path::absolute(dir).ok()?;
+        let disks = sysinfo::Disks::new_with_refreshed_list().ok()?;
+        disks
+            .iter()
+            .filter(|d| dir.starts_with(d.mount_point()))
+            .max_by_key(|d| d.mount_point().as_os_str().len())
+            .map(|d| d.available_space())
+    })
 }
 
 /// `url` into `dest` through `<dest>.part` (resumed), checked against `bytes` (0: unknown); curl's stall rule, `cancel`
@@ -248,7 +260,6 @@ pub fn tile_sources(
     let path = |n: &str| cache.join(tile_file(n));
     let (reused, missing): (Vec<&String>, Vec<&String>) = names.iter().partition(|n| tile_whole(cache, tiles, n));
     // ponytail: the room is measured once per run; another job filling the disk meanwhile ends in curl's "disk full".
-    // Without df (Windows) there is no room check (docs/imagery.md §2).
     let mut room = free_bytes(cache).map_or(u64::MAX, |f| f.saturating_sub(S2_KEEP_FREE));
     let (mut fetch, mut stream, mut overview) = (Vec::new(), Vec::new(), Vec::new());
     for n in missing {
@@ -614,12 +625,192 @@ pub(crate) fn gdal(cmd: &str, args: &[&str]) -> Result<()> {
     gdal_output(cmd, args).map(|_| ())
 }
 
+/// The free disk space `Unpacked` leaves: the Sentinel-2 tiles (8.3 GB), the Epic Fury map's sources (15 GB), what the
+/// steps write and `S2_KEEP_FREE`, which arrive while the sheets lie unpacked.
+const UNPACK_KEEP_FREE: u64 = 35_000_000_000;
+
+/// The sheets out of their ZIPs for one run, in `<work>/unpacked/<ZIP name>/`: GDAL reads a file at any place, where a
+/// sheet in its ZIP is inflated again from the start at every read. A ZIP the disk has no room for (or that does not
+/// unpack) is read as it is, with the same pixels. The folder goes when this is dropped, and what a crash left when the
+/// next run starts (`clear`).
+pub(crate) struct Unpacked {
+    dir: PathBuf,
+    /// The bytes that may still be written.
+    room: AtomicU64,
+}
+
+impl Unpacked {
+    pub(crate) fn new(work: &Path) -> Result<Self> {
+        Self::clear(work);
+        // A file another program still holds keeps the old folder on Windows: what is left in it is not trusted.
+        let mut dir = work.join("unpacked");
+        if dir.exists() {
+            dir = work.join(format!("unpacked-{}", std::process::id()));
+        }
+        std::fs::create_dir_all(&dir)?;
+        let room = free_bytes(&dir).unwrap_or(0).saturating_sub(UNPACK_KEEP_FREE);
+        Ok(Self { dir, room: AtomicU64::new(room) })
+    }
+
+    /// Removes the folders of runs that were killed.
+    pub(crate) fn clear(work: &Path) {
+        for e in std::fs::read_dir(work).into_iter().flatten().flatten() {
+            if e.file_name().to_string_lossy().starts_with("unpacked") {
+                let _ = std::fs::remove_dir_all(e.path());
+            }
+        }
+    }
+
+    pub(crate) fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    /// The file of the sheet `name` ("<ZIP>/<tif inside>"), when it is unpacked.
+    fn file(&self, name: &str) -> Option<PathBuf> {
+        // Part by part: the system's own separators in GDAL's paths.
+        Some(name.split('/').fold(self.dir.clone(), |d, n| d.join(n))).filter(|p| p.is_file())
+    }
+
+    /// The GDAL path to read `s` by.
+    pub(crate) fn gdal(&self, s: &Sheet) -> String {
+        self.file(&s.name).map_or_else(|| s.gdal.clone(), |p| p.display().to_string())
+    }
+
+    /// Whether any of `sheets` is unpacked.
+    pub(crate) fn any(&self, sheets: &[Sheet]) -> bool {
+        sheets.iter().any(|s| self.file(&s.name).is_some())
+    }
+
+    /// Unpacks the ZIPs of `sheets` not yet unpacked, as far as there is room.
+    pub(crate) fn fill(&self, sheets: &[Sheet], dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+        let zips: BTreeSet<&str> = sheets.iter().filter_map(|s| s.name.split('/').next()).collect();
+        let zips: Vec<PathBuf> = zips.iter().filter(|z| !self.dir.join(z).exists()).map(|z| dir.join(z)).collect();
+        par_map(&zips, cancel, |z| self.zip(z, pr, cancel)).map(|_| ())
+    }
+
+    /// Unpacks the sheets of the ZIP `z` and their side files (`.tfw`, `.aux`, `.ovr`), those that GDAL finds in the
+    /// ZIP too: named as the sheet, letter case included. On a disk that ignores the case it would also take ATL's
+    /// `atl_res200-m.aux`, whose overviews have other colours than the photo. Only a cancel is an error; anything else
+    /// leaves the ZIP to be read as it is. Unpacked beside its place and moved there once whole.
+    fn zip(&self, z: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
+        let Some(name) = z.file_name() else { return Ok(()) };
+        let to = self.dir.join(format!("{}.part", name.to_string_lossy()));
+        let unpack = || -> Result<()> {
+            let mut a = zip::ZipArchive::new(std::fs::File::open(z)?)?;
+            let mut bytes = 0;
+            for i in 0..a.len() {
+                bytes += a.by_index(i)?.size();
+            }
+            let take = |r: u64| r.checked_sub(bytes);
+            if self.room.try_update(Ordering::Relaxed, Ordering::Relaxed, take).is_err() {
+                bail!("no room on the disk");
+            }
+            let names: Vec<String> = a.file_names().filter_map(Result::ok).map(String::from).collect();
+            let sheets: Vec<&str> =
+                names.iter().filter(|n| n.to_ascii_lowercase().ends_with(".tif")).map(|n| &n[..n.len() - 4]).collect();
+            for i in 0..a.len() {
+                check(cancel)?;
+                let mut e = a.by_index(i)?;
+                let p = to.join(e.enclosed_name().context("a path out of the ZIP")?);
+                let n = e.name()?.to_string();
+                if !sheets.iter().any(|s| n.starts_with(s)) {
+                    continue;
+                }
+                std::fs::create_dir_all(p.parent().context("no folder")?)?;
+                std::io::copy(&mut e, &mut std::fs::File::create(&p)?)?;
+            }
+            Ok(std::fs::rename(&to, self.dir.join(name))?)
+        };
+        let done = unpack();
+        check(cancel)?;
+        if let Err(e) = done {
+            let _ = std::fs::remove_dir_all(&to);
+            log!(pr, "  {}: read from its ZIP ({e})", name.to_string_lossy());
+        }
+        Ok(())
+    }
+
+    /// Removes the unpacked `s`: its last reader is done.
+    pub(crate) fn remove(&self, s: &Sheet) {
+        if let Some(p) = self.file(&s.name) {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+impl Drop for Unpacked {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+/// The GeoTIFFs of one ZIP: each one's name inside, extent and levels (`Sheet`).
+type Measured = Vec<(String, [f64; 4], [f32; 4])>;
+
+/// `list_sheets`' measurement of the ZIP `abs` (`zname`), unpacked first when `up` has the room; None: not a whole ZIP.
+fn measure(
+    abs: &Path,
+    zname: &str,
+    work: &Path,
+    up: Option<&Unpacked>,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<Option<Measured>> {
+    log!(pr, "  measuring {zname}");
+    let names: Vec<String> =
+        match std::fs::File::open(abs).map_err(anyhow::Error::from).and_then(|f| Ok(zip::ZipArchive::new(f)?)) {
+            Ok(a) => a
+                .file_names()
+                .filter_map(Result::ok)
+                .filter(|n| n.to_ascii_lowercase().ends_with(".tif"))
+                .map(String::from)
+                .collect(),
+            Err(e) => {
+                pr.warn(&format!("  skipping {} (not a complete ZIP: {e})", abs.display()));
+                return Ok(None);
+            }
+        };
+    if let Some(up) = up {
+        up.zip(abs, pr, cancel)?;
+    }
+    let mut found = Vec::new();
+    for (k, n) in names.into_iter().enumerate() {
+        let path = up
+            .and_then(|u| u.file(&format!("{zname}/{n}")))
+            .map_or_else(|| format!("/vsizip/{}/{n}", abs.display()), |p| p.display().to_string());
+        let info: serde_json::Value =
+            serde_json::from_str(&gdal_output("gdalinfo", &["-json", "-nomd", "-norat", "-noct", &path])?)?;
+        let (gt, size) = (&info["geoTransform"], &info["size"]);
+        let f = |v: &serde_json::Value| v.as_f64().unwrap_or(0.0);
+        let (e0, n1, px) = (f(&gt[0]), f(&gt[3]), f(&gt[1]));
+        // RGB, some sheets RGBA (alpha all opaque; the fill is white as in the others).
+        if px <= 0.0 || info["bands"].as_array().map_or(0, |b| b.len()) < 3 {
+            pr.warn(&format!("  skipping {zname}/{n}: not an RGB georeferenced sheet"));
+            continue;
+        }
+        let (w, h) = (f(&size[0]), f(&size[1]));
+        // The levels from a 40 m version of the sheet.
+        let tmp = work.join(format!("levels_{zname}_{k}.bin"));
+        let mut a = vec!["-q", "-of", "ENVI", "-co", "INTERLEAVE=BIP", "-b", "1", "-b", "2", "-b", "3"];
+        a.extend(["-tr", "40", "40", "-r", "nearest", &path, utf8(&tmp)?]);
+        gdal("gdal_translate", &a)?;
+        let small = Photo::read_envi(&tmp, itm::from_wgs84)?;
+        for f in [tmp.clone(), tmp.with_extension("hdr"), PathBuf::from(format!("{}.aux.xml", tmp.display()))] {
+            let _ = std::fs::remove_file(f);
+        }
+        found.push((n, [e0, n1 - h * px, e0 + w * px, n1], imagery::sheet_levels(&small.data)));
+    }
+    Ok(Some(found))
+}
+
 /// The complete sheet ZIPs in `dir` (`*.zip`; a browser's `*.part` / `*.crdownload` are still downloading)
 /// and the GeoTIFFs in them with their Israeli TM Grid extents. The extents are cached in `<work>/sheets.tsv`
-/// (per ZIP name, size and time; `gdalinfo` on a sheet in a ZIP takes a second or two).
+/// (per ZIP name, size and time; `gdalinfo` on a sheet in a ZIP takes a second or two), each ZIP's as soon as it is
+/// measured. The ZIPs to measure are unpacked into `up`, several at a time.
 pub(crate) fn list_sheets(
     dir: &Path,
     work: &Path,
+    up: Option<&Unpacked>,
     pr: &dyn Progress,
     cancel: &AtomicBool,
 ) -> Result<(Vec<Sheet>, Vec<PathBuf>)> {
@@ -636,12 +827,29 @@ pub(crate) fn list_sheets(
         .lines()
         .map(|l| l.split('\t').map(String::from).collect())
         .collect();
-    let mut cache_out = String::new();
-    let mut sheets = Vec::new();
-    let mut ok = Vec::new();
-    for z in zips {
-        check(cancel)?;
-        let abs = std::fs::canonicalize(&z)?;
+    let lines = |zname: &str, stamp: &[String; 2], found: &Measured| -> String {
+        let line = |(n, b, d): &(String, [f64; 4], [f32; 4])| {
+            format!(
+                "{zname}\t{}\t{}\t{n}\t{} {} {} {}\t{} {} {} {}\n",
+                stamp[0], stamp[1], b[0], b[1], b[2], b[3], d[0], d[1], d[2], d[3]
+            )
+        };
+        found.iter().map(line).collect()
+    };
+    // Written whole and to the disk under another name, then renamed: a line cut short would still read as an extent
+    // or a level. It is only a cache: a file that cannot be written means those sheets are measured again next time.
+    let save = |text: &str| {
+        let tmp = work.join("sheets.tmp");
+        let written = std::fs::File::create(&tmp)
+            .and_then(|mut f| std::io::Write::write_all(&mut f, text.as_bytes()).and_then(|()| f.sync_all()))
+            .and_then(|()| std::fs::rename(&tmp, &cache_file));
+        if let Err(e) = written {
+            log!(pr, "  sheets.tsv not saved: {e}");
+        }
+    };
+    let cache = Mutex::new(std::fs::read_to_string(&cache_file).unwrap_or_default());
+    let all = par_map(&zips, cancel, |z| {
+        let abs = std::fs::canonicalize(z)?;
         let zname = z
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
@@ -649,7 +857,7 @@ pub(crate) fn list_sheets(
         let meta = std::fs::metadata(&abs)?;
         let stamp =
             [meta.len().to_string(), meta.modified()?.duration_since(std::time::UNIX_EPOCH)?.as_secs().to_string()];
-        let mut found: Vec<(String, [f64; 4], [f32; 4])> = cached
+        let mut found: Measured = cached
             .iter()
             .filter(|c| c.len() == 6 && c[0] == zname && c[1] == stamp[0] && c[2] == stamp[1])
             .filter_map(|c| {
@@ -659,81 +867,24 @@ pub(crate) fn list_sheets(
             })
             .collect();
         if found.is_empty() {
-            log!(pr, "  measuring {zname}");
-            let names: Vec<String> =
-                match std::fs::File::open(&abs).map_err(anyhow::Error::from).and_then(|f| Ok(zip::ZipArchive::new(f)?))
-                {
-                    Ok(a) => a
-                        .file_names()
-                        .filter_map(Result::ok)
-                        .filter(|n| n.to_ascii_lowercase().ends_with(".tif"))
-                        .map(String::from)
-                        .collect(),
-                    Err(e) => {
-                        pr.warn(&format!("  skipping {} (not a complete ZIP: {e})", z.display()));
-                        continue;
-                    }
-                };
-            for n in names {
-                let path = format!("/vsizip/{}/{n}", abs.display());
-                let info: serde_json::Value =
-                    serde_json::from_str(&gdal_output("gdalinfo", &["-json", "-nomd", "-norat", "-noct", &path])?)?;
-                let (gt, size) = (&info["geoTransform"], &info["size"]);
-                let f = |v: &serde_json::Value| v.as_f64().unwrap_or(0.0);
-                let (e0, n1, px) = (f(&gt[0]), f(&gt[3]), f(&gt[1]));
-                // RGB, some sheets RGBA (alpha all opaque; the fill is white as in the others).
-                if px <= 0.0 || info["bands"].as_array().map_or(0, |b| b.len()) < 3 {
-                    pr.warn(&format!("  skipping {zname}/{n}: not an RGB georeferenced sheet"));
-                    continue;
-                }
-                let (w, h) = (f(&size[0]), f(&size[1]));
-                // The levels from a 40 m version of the sheet.
-                let tmp = work.join("levels.bin");
-                gdal(
-                    "gdal_translate",
-                    &[
-                        "-q",
-                        "-of",
-                        "ENVI",
-                        "-co",
-                        "INTERLEAVE=BIP",
-                        "-b",
-                        "1",
-                        "-b",
-                        "2",
-                        "-b",
-                        "3",
-                        "-tr",
-                        "40",
-                        "40",
-                        "-r",
-                        "nearest",
-                        &path,
-                        utf8(&tmp)?,
-                    ],
-                )?;
-                let small = Photo::read_envi(&tmp, itm::from_wgs84)?;
-                for f in [tmp.clone(), tmp.with_extension("hdr"), PathBuf::from(format!("{}.aux.xml", tmp.display()))] {
-                    let _ = std::fs::remove_file(f);
-                }
-                found.push((n, [e0, n1 - h * px, e0 + w * px, n1], imagery::sheet_levels(&small.data)));
-            }
+            let Some(f) = measure(&abs, &zname, work, up, pr, cancel)? else { return Ok(None) };
+            found = f;
+            let mut text = cache.lock().map_err(|_| anyhow::anyhow!("worker panicked"))?;
+            *text += &lines(&zname, &stamp, &found);
+            save(&text);
         }
-        for (n, b, d) in found {
-            cache_out += &format!(
-                "{zname}\t{}\t{}\t{n}\t{} {} {} {}\t{} {} {} {}\n",
-                stamp[0], stamp[1], b[0], b[1], b[2], b[3], d[0], d[1], d[2], d[3]
-            );
-            sheets.push(Sheet {
-                name: format!("{zname}/{n}"),
-                gdal: format!("/vsizip/{}/{n}", abs.display()),
-                bbox: b,
-                levels: d,
-            });
+        Ok(Some((abs, zname, stamp, found)))
+    })?;
+    let (mut cache_out, mut sheets, mut ok) = (String::new(), Vec::new(), Vec::new());
+    for (abs, zname, stamp, found) in all.into_iter().flatten() {
+        cache_out += &lines(&zname, &stamp, &found);
+        for (n, bbox, levels) in found {
+            let gdal = format!("/vsizip/{}/{n}", abs.display());
+            sheets.push(Sheet { name: format!("{zname}/{n}"), gdal, bbox, levels });
         }
         ok.push(abs);
     }
-    std::fs::write(&cache_file, cache_out)?;
+    save(&cache_out);
     if sheets.is_empty() {
         bail!("{}: no sheets (iaf-imagery fetch-mapi2015)", dir.display());
     }
@@ -824,7 +975,7 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
     let mut prep = match spec.id {
         "sentinel2" => Prep::Sentinel { tiles: BTreeMap::new(), paths: BTreeMap::new() },
         _ => {
-            let (sheets, zips) = list_sheets(sheets_dir, &work, pr, cancel)?;
+            let (sheets, zips) = list_sheets(sheets_dir, &work, None, pr, cancel)?;
             Prep::Mapi { sheets, zips }
         }
     };
@@ -1270,6 +1421,59 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
     use super::*;
+
+    /// A sheet's ZIP is unpacked whole while there is room, read as it is without, and gone after its last reader,
+    /// after the run and after a killed one. A side file GDAL does not find in the ZIP (other letter case) stays there.
+    #[test]
+    fn sheets_unpack_for_one_run() {
+        use std::io::Write as _;
+        let d = tmp("unpack");
+        let no = AtomicBool::new(false);
+        let zip = |name: &str, inside: &str| {
+            let mut z = zip::ZipWriter::new(std::fs::File::create(d.join(name)).unwrap());
+            let other_case = format!("{}.aux", inside.replace("A_res200-M", "a_res200-m"));
+            for (n, b) in [
+                (format!("{inside}.tif"), &b"photo"[..]),
+                (format!("{inside}.tfw"), &b"2"[..]),
+                (other_case, &b"x"[..]),
+            ] {
+                z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+                z.write_all(b).unwrap();
+            }
+            z.finish().unwrap();
+        };
+        zip("a.zip", "A/A_res200-M");
+        zip("b.zip", "../out");
+        let sheet =
+            |name: &str| Sheet { name: name.into(), gdal: format!("/vsizip/{name}"), bbox: [0.0; 4], levels: [0.0; 4] };
+        let (a, b) = (sheet("a.zip/A/A_res200-M.tif"), sheet("b.zip/../out.tif"));
+        let both = [a.clone(), b.clone()];
+        // A killed run's folder.
+        std::fs::create_dir_all(d.join("unpacked/old.zip")).unwrap();
+        std::fs::create_dir_all(d.join("unpacked-1/old.zip")).unwrap();
+        let mut up = Unpacked::new(&d).unwrap();
+        assert!(!d.join("unpacked/old.zip").exists() && !d.join("unpacked-1").exists());
+        up.room = AtomicU64::new(5);
+        up.fill(&both, &d, &crate::progress::Stdout, &no).unwrap();
+        assert!(!up.any(&both), "no room for 7 bytes: read from the ZIPs");
+        assert_eq!(up.gdal(&a), a.gdal);
+        up.room = AtomicU64::new(1000);
+        up.fill(&both, &d, &crate::progress::Stdout, &no).unwrap();
+        let p = d.join("unpacked").join("a.zip").join("A").join("A_res200-M.tif");
+        assert_eq!(up.gdal(&a), p.display().to_string());
+        assert_eq!(std::fs::read(&p).unwrap(), b"photo");
+        assert!(p.with_extension("tfw").is_file(), "the side files too");
+        assert!(!p.with_extension("aux").exists() && !p.with_file_name("a_res200-m.aux").exists());
+        assert_eq!(up.gdal(&b), b.gdal, "a path out of the folder is not written");
+        assert!(!d.join("out.tif").exists() && !d.join("unpacked/out.tif").exists());
+        up.remove(&a);
+        assert!(!p.exists());
+        assert_eq!(up.gdal(&a), a.gdal);
+        assert!(up.fill(&both, &d, &crate::progress::Stdout, &AtomicBool::new(true)).is_err(), "cancelled");
+        drop(up);
+        assert!(!d.join("unpacked").exists());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     /// A bucket nothing answers on: any network call fails.
     const OFFLINE: &str = "http://127.0.0.1:9";

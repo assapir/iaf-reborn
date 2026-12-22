@@ -52,8 +52,8 @@ the pixels are the same as the 20 m overview read over the network before (check
 the 32 m warp identical, byte for byte). Without the network, cutting a missing extract stops the build with "the
 20 m extract (offline? run again when online)". A tile download must leave 5 GB free on the disk
 (`imagery_run::S2_KEEP_FREE`); a tile with no room is read over the network as before (`/vsicurl/`, range reads)
-and the log warns. The free space is measured once per run (with `df`; Windows has none, so there is no check
-there): if another job fills the disk meanwhile, the download stops with "disk full: free space and run again". The sim's theatre reads 21 WorldCover tiles (10.62 GB whole) and downloads 14 of them (8.28 GB, 2026-11-09; before, all 21); the original's whole `sentinel2` layer
+and the log warns. The free space is measured once per run (with `df`, on Windows by the system's list of
+disks): if another job fills the disk meanwhile, the download stops with "disk full: free space and run again". The sim's theatre reads 21 WorldCover tiles (10.62 GB whole) and downloads 14 of them (8.28 GB, 2026-11-09; before, all 21); the original's whole `sentinel2` layer
 up to about 28 GB. The original game's imagery setup uses the same cache (docs/imagery.md §2), and an uninstall keeps
 it (`iaf_setup::KEPT` holds `source/imagery`).
 
@@ -143,7 +143,17 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
 4. **Survey of Israel**: one VRT over the sheets within 2 km of a work unit (EPSG:2039, white = no data), kept as
    `.work/soi.vrt` and reused while its stamp (`soi.vrt.stamp`: gdalbuildvrt's options, each sheet's full GDAL path,
    its ZIP's size and modification time) is the same. A ZIP replaced by one of the same size and modification time
-   keeps the old VRT, as it keeps its line in `sheets.tsv`; delete `.work/soi.vrt` then. Work units: level-4 nodes
+   keeps the old VRT, as it keeps its line in `sheets.tsv`; delete `.work/soi.vrt` then.
+   While the WorldCover tiles download, the sheets are unpacked, measured and toned.
+   For the run the sheets are unpacked into `.work/unpacked/` (`imagery_run::Unpacked`: 24 GB for all 102, several ZIPs
+   at a time), because GDAL inflates a sheet in its ZIP again from the start at every read; the VRT is then
+   `.work/unpacked/soi.vrt`. A run unpacks only the sheets under the units still to do (all of them for the tone), each
+   file goes when its last unit is built, and the folder goes at the end of the run, after a failure or a cancel too;
+   the next run removes what a killed one left. A ZIP that would leave less than 35 GB free (`UNPACK_KEEP_FREE`: the
+   other downloads' room) is read as it is, slower, with the same pixels. Of a sheet's side files only those named
+   exactly as the sheet are unpacked, because names in a ZIP have a letter case and names on Windows do not: ATL's
+   `atl_res200-m.aux` would bring overviews of other colours. The passes over the whole photo (the sheets'
+   tone, the border's, the bases') run one `gdalwarp` on every core (`EVERY_CORE`). Work units: level-4 nodes
    (16.4 km, 8192² px at 2 m). Per pixel: its own sheet's levels (`imagery::sheet_levels`, haze and exposure:
    `imagery::photo_levels`, the same pixel as the original game's `mapi2015_modern`,
    docs/imagery.md §4), laid over the 8 m node upsampled. Until 2026-11-13 the sheet's colours were then matched to

@@ -713,6 +713,7 @@ dependencies = [
  "rustybuzz",
  "serde_json",
  "sha2",
+ "sysinfo",
  "texpresso",
  "unicode-bidi",
  "unicode-linebreak",

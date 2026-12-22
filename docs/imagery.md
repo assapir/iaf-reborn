@@ -52,7 +52,7 @@ The tool converts a source in seven steps:
    tile with no room on the disk (a download must leave 5 GB free) is read over the network by **HTTP range reads**
    (`/vsicurl/`). The S3 listing API (`curl`) lists the tiles once per latitude band (`listing_N<lat>.tsv`
    in the same folder, written whole and only from a complete answer); a listed band needs no network. The free
-   space is measured once per run with `df`; Windows has no `df`, so there the tiles download with no room check.
+   space is measured once per run with `df` (on Windows by the system's list of disks).
    The sim's output was compared byte for byte before and after this cache (modern-iaf/docs/terrain.md §7); this
    layer's was not measured again (inferred the same: GDAL reads the same tile bytes, locally instead of by range).
 3. **Warp**, per layer node (level 3: 1024², 9.9 m/px; `mapi2015`: level 1, 2.5 m/px):
