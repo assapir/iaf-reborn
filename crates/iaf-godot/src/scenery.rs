@@ -90,6 +90,12 @@ pub(crate) fn top(w: Vector3) -> f64 {
     SCENERY.read().unwrap().top(w.x.into(), w.y.into(), &ground)
 }
 
+/// The first building or tree between two world points: what stops Modern IAF's bombs (`iaf_avionics::bombs::Solid`).
+pub(crate) fn solid(a: Vec3, b: Vec3) -> Option<Vec3> {
+    let d = (b - a).try_normalize()?;
+    SCENERY.read().unwrap().ray(a, d, a.distance(b), &ground).map(|t| a + d * t)
+}
+
 pub(crate) fn ground(p: Vec3) -> Option<f64> {
     FIELD.read().unwrap().height(p)
 }

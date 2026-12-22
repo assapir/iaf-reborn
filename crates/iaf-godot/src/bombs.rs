@@ -3,7 +3,7 @@
 
 use crate::world::{get, num, terrain, vec3, vector3};
 use godot::prelude::*;
-use iaf_avionics::bombs::{self, Bomb};
+use iaf_avionics::bombs::{self, Bomb, Solid};
 use iaf_avionics::gps::{self, GpsBomb, Kit};
 use iaf_avionics::master::{self, Hud, Master, MasterKey, Modes, Override};
 
@@ -303,18 +303,22 @@ fn kit(d: &VarDictionary) -> Kit {
 #[class(init, base = RefCounted)]
 pub struct IafGpsBomb {
     bomb: Option<GpsBomb>,
+    /// Modern IAF: buildings and trees stop it.
+    modern: bool,
 }
 
 #[godot_api]
 impl IafGpsBomb {
     /// The bomb leaves `pos` at `vel` for `aim`. Weapon data Real: `gps` also holds "cep" (m) and two uniform draws
-    /// "u1", "u2", and the bomb flies to `aim` moved by its random miss (`gps::cep_miss`).
+    /// "u1", "u2", and the bomb flies to `aim` moved by its random miss (`gps::cep_miss`). Modern IAF:
+    /// "modern" true, and a building or a tree in its way stops it.
     #[func]
     fn launch(&mut self, gps: VarDictionary, now: f64, pos: Vector3, vel: Vector3, aim: Vector3) {
         let miss = match (num(&gps, "cep"), num(&gps, "u1"), num(&gps, "u2")) {
             (Some(cep), Some(u1), Some(u2)) => gps::cep_miss(cep, u1, u2),
             _ => iaf_avionics::Vec3::ZERO,
         };
+        self.modern = gps.get("modern").is_some_and(|v| v.booleanize());
         self.bomb = Some(GpsBomb::launch(kit(&gps), now, vec3(pos), vec3(vel), vec3(aim) + miss));
     }
 
@@ -322,7 +326,8 @@ impl IafGpsBomb {
     #[func]
     fn advance(&mut self, now: f64, ground: Callable) -> bool {
         let t = terrain(Some(ground));
-        self.bomb.as_mut().is_none_or(|b| b.advance(now, &t))
+        let solid: Solid = if self.modern { &crate::scenery::solid } else { &|_, _| None };
+        self.bomb.as_mut().is_none_or(|b| b.advance(now, &t, solid))
     }
 
     #[func]

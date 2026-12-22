@@ -2980,7 +2980,7 @@ func _launch_gps(w: Dictionary, p0: Vector3, vel: Vector3, aim: Vector3, owner: 
 	var kit: Dictionary = w.gps
 	if db.real:  # the published CEP as a random miss (docs/real-weapons.md §1.6)
 		kit = kit.merged({"u1": 1.0 - randf(), "u2": randf()})
-	g.launch(kit, now, p0, vel, aim)
+	g.launch(kit.merged({"modern": Settings.modern_mfds()}), now, p0, vel, aim)
 	var node := _instance(String(w.model_path), w.get("detailed", true))
 	if node != null:
 		host.add_child(node)
