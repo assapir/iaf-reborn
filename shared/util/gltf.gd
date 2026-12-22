@@ -570,9 +570,11 @@ const IMPORTED := "imported"
 
 ## Surface `s` of `mesh` as arrays (Mesh.surface_get_arrays): a model's from its parse in memory, else read back from
 ## the GPU (each read waits for the GPU's frame: the flight's loading read its jet's model so for 0.1–0.3 s a time).
+## The caller's own to change: the parse's arrays serve every later flight. The deep duplicate shares each packed
+## array's data until it is written, so a caller that only reads copies no vertices.
 static func surface_arrays(mesh: Mesh, s: int) -> Array:
 	var im = mesh.get_meta(IMPORTED).get_ref() if mesh.has_meta(IMPORTED) else null
-	return im.get_surface_arrays(s) if im is ImporterMesh else mesh.surface_get_arrays(s)
+	return im.get_surface_arrays(s).duplicate(true) if im is ImporterMesh else mesh.surface_get_arrays(s)
 
 
 ## Where model_aabb() measures each mesh: its own frame (no transform), the model node's frame, the world.
