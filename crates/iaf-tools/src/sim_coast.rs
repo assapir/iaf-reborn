@@ -9,7 +9,7 @@ use std::sync::atomic::AtomicBool;
 use anyhow::{Context, Result};
 use serde_json::Value;
 
-use crate::progress::Progress;
+use crate::progress::{Progress, par_map};
 use crate::scenery;
 use crate::sim_bases::utm36n;
 use crate::thirdparty::{self, Download};
@@ -86,6 +86,46 @@ pub struct Coast {
     cells: HashMap<(i64, i64), Vec<u32>>,
 }
 
+/// The features of extract `pbf`'s `layer` that `filter` takes, over the box `geo`: `work`/osm_<what>_<pbf>.geojsonl.
+/// Kept for the step after this one (the terrain and the airbases read the same cuts) until `forget_cuts`; the file
+/// beside it (`.key`, written last) says what it was cut from.
+pub(crate) fn cut(
+    pbf: &Path,
+    what: &str,
+    layer: &str,
+    filter: &str,
+    select: &str,
+    geo: [f64; 4],
+    work: &Path,
+) -> Result<PathBuf> {
+    std::fs::create_dir_all(work)?;
+    let name = pbf.file_name().unwrap_or_default().to_string_lossy();
+    let size = std::fs::metadata(pbf).with_context(|| format!("{}", pbf.display()))?.len();
+    let key = format!("{name} {size} {layer} {filter} {select} {geo:?}\n");
+    let base = format!("osm_{what}_{}", name.split('.').next().unwrap_or_default());
+    let (out, mark) = (work.join(format!("{base}.geojsonl")), work.join(format!("{base}.key")));
+    if out.is_file() && std::fs::read_to_string(&mark).is_ok_and(|k| k == key) {
+        return Ok(out);
+    }
+    for p in [&mark, &out] {
+        let _ = std::fs::remove_file(p);
+    }
+    scenery::run(scenery::ogr_cut(pbf, layer, filter, select, geo, &out))?;
+    // On the disk before the key says so.
+    std::fs::File::options().write(true).open(&out)?.sync_all()?;
+    std::fs::write(&mark, key)?;
+    Ok(out)
+}
+
+/// Deletes the cuts kept in `work` (`cut`).
+pub(crate) fn forget_cuts(work: &Path) {
+    for e in std::fs::read_dir(work).into_iter().flatten().flatten() {
+        if e.file_name().to_string_lossy().starts_with("osm_") {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
 impl Coast {
     /// From coastline ways (each a list of UTM points), a segment in two extracts kept once.
     pub fn new(ways: &[Vec<[f64; 2]>]) -> Self {
@@ -112,14 +152,10 @@ impl Coast {
 
     /// The coastline over the box `geo` (lon / lat) from the extracts (ogr2ogr's `lines`, into `work`).
     pub fn load(pbfs: &[PathBuf], geo: [f64; 4], work: &Path) -> Result<Self> {
-        std::fs::create_dir_all(work)?;
-        let out = work.join("coast.geojsonl");
-        let mut ways = Vec::new();
-        for pbf in pbfs {
-            let _ = std::fs::remove_file(&out);
+        let one = |pbf: &PathBuf| -> Result<Vec<Vec<[f64; 2]>>> {
             let filter = "other_tags LIKE '%\"natural\"=>\"coastline\"%'";
-            scenery::run(scenery::ogr_cut(pbf, "lines", filter, "osm_id", geo, &out))?;
-            for v in scenery::geojsonl(&out)? {
+            let mut ways = Vec::new();
+            for v in scenery::geojsonl(&cut(pbf, "coast", "lines", filter, "osm_id", geo, work)?)? {
                 let g = &v["geometry"];
                 let lines: Vec<&Value> = match g["type"].as_str() {
                     Some("LineString") => vec![&g["coordinates"]],
@@ -138,9 +174,9 @@ impl Coast {
                     }
                 }
             }
-        }
-        let _ = std::fs::remove_file(&out);
-        Ok(Coast::new(&ways))
+            Ok(ways)
+        };
+        Ok(Coast::new(&par_map(pbfs, &AtomicBool::new(false), one)?.concat()))
     }
 
     pub fn segments(&self) -> &[[[f64; 2]; 2]] {
@@ -207,6 +243,28 @@ mod tests {
 
     /// A coast running north with the sea to the west (land on the left of a northward way is west... so the way runs
     /// south): the water side and the land side, a corner, and nothing beyond the reach.
+    /// A kept cut is used again only for the same extract, filter and box, and goes with `forget_cuts`.
+    #[test]
+    fn a_kept_cut_is_used_again() {
+        let d = std::env::temp_dir().join(format!("iaf-osm-cut-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let pbf = d.join("x-260101.osm.pbf");
+        std::fs::write(&pbf, "no extract").unwrap();
+        let geo = [34.0, 31.0, 35.0, 32.0];
+        let kept = d.join("osm_coast_x-260101.geojsonl");
+        std::fs::write(&kept, "kept").unwrap();
+        std::fs::write(d.join("osm_coast_x-260101.key"), format!("x-260101.osm.pbf 10 lines f s {geo:?}\n")).unwrap();
+        assert_eq!(cut(&pbf, "coast", "lines", "f", "s", geo, &d).unwrap(), kept);
+        assert_eq!(std::fs::read_to_string(&kept).unwrap(), "kept");
+        // Another box: cut again, which this extract (or a machine without GDAL) cannot.
+        assert!(cut(&pbf, "coast", "lines", "f", "s", [34.0, 31.0, 35.0, 33.0], &d).is_err());
+        assert!(!d.join("osm_coast_x-260101.key").exists());
+        std::fs::write(&kept, "kept").unwrap();
+        forget_cuts(&d);
+        assert!(!kept.exists() && pbf.exists());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
     #[test]
     fn coast_sides() {
         // Running south along x = 1000: its right is the west (the sea), its left the east (the land).

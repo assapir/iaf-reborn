@@ -50,7 +50,7 @@ reference point lands 0.5 m or less from GDAL's UTM, the test's bound is 5 m).
 |---|---|
 | `converted/terrain/israel/scenery/L1/s_<i>_<j>.bin` | one cell per level-1 node of the theatre with a building or tree |
 | `converted/terrain/israel/scenery/lights/L1/s_<i>_<j>.bin` | the city lights' stand-ins where a town's footprints are sparse (docs/rendering.md §5.1) |
-| `converted/terrain/israel/scenery/manifest.json` | `release`, `generator`, `kinds` (both), `made_from` (the stamp), `frame` ("EPSG:32636"), `attribution`, `licence`, the counts |
+| `converted/terrain/israel/scenery/manifest.json` | `release`, `generator`, `kinds` (both), `made_from` (the stamp), `inputs` (its parts, §5), `frame` ("EPSG:32636"), `attribution`, `licence`, the counts |
 | `converted/terrain/israel/scenery/theatre.json` | the cells under `israel`: `shared/terrain/scenery.gd` streams them whatever the imagery |
 | `converted/terrain/israel/places.json` | OpenStreetMap's cities, towns and villages with their English and Hebrew names, UTM 36N: the briefing's map |
 | `converted/terrain/israel/roads/` | the road layer (docs/scenery.md §6): `main.bin`, `L3/r_<i>_<j>.bin`, `manifest.json` with `frame` |
@@ -102,14 +102,17 @@ open: a clearance for units placed among buildings.
 
 1. Reads the theatre's `meta.json` (it must be the UTM theatre), the sim's `terraintype.dat` and the five bases.
 2. Downloads what the shared cache lacks (§1).
-3. The stamps: the road layer's and the cells' `made_from` each hash the scenery's release (the original's
-   generator and pinned inputs), this step's version (`sim_scenery::VERSION`), the SHA-256 of each file that layer
-   reads (a file that failed to download counts as missing, so the next run tries it again), the theatre's
-   `meta.json`, the `terraintype.dat` bytes, `water.json` and the bases' outlines; the cells' also each roof image's
-   name, size and modification time (the theatre's `L1`, `L3`, `L5` colour nodes). `meta.json`'s `built_from` holds
-   the terrain's inputs, not its code: a redo or new terrain code rewrites the nodes with the same `meta.json`, so the
-   images' times are what tells the cells their roofs changed. When both match, the step ends at once ("scenery: up
-   to date"), before any download.
+3. The stamps (`Parts`): the road layer's and the cells' `made_from` each hash
+   - the rules: the scenery's release, this step's version (`sim_scenery::VERSION`), the SHA-256 of each file that layer
+     reads (one that failed to download counts as missing, so the next run tries it again), the theatre's frame, `water.json`;
+   - `terraintype.dat`;
+   - each base's outline, pavement, shelters and parking spots;
+   - for the cells, the content of the roof images (the theatre's `L1`, `L3`, `L5` colour nodes) by block of 16 × 16 cells.
+     Their checksums are kept in `pictures.tsv` beside `meta.json`, so only a new or changed file is read.
+
+   When both match, the step ends at once ("scenery: up to date"), before any download. The cells' manifest holds the
+   parts (`inputs`). When only bases or images differ, the cells of the blocks within 1 km of those bases and of those
+   images are made again and the others stay; any other difference makes all of them.
 4. The road layer (`roads::make`, the original's), cut to the theatre's box.
 5. The cells: the original's `scenery::sources` (ogr2ogr per OSM extract, the Microsoft files, GHS-BUILT-H, the canopy
    VRT) gathered per node, then per block of 16 × 16 nodes on every core `scenery::build_cell` and

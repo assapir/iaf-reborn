@@ -237,6 +237,48 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
     ("sim-textures", &[BASE, &["crates/iaf-tools/src/thirdparty.rs", "crates/iaf-tools/src/foliage.rs"]]),
 ];
 
+/// The steps whose stamp holds a number, not their code's fingerprint: the ground, the bases and the scenery take an
+/// hour or more, and most changes of their files change nothing they make. **A change that makes another output raises the
+/// step's number**; a test holds a fingerprint of the files that decide it, so none goes by unseen.
+const RULES: &[(&str, u32)] = &[("sim-terrain", 1), (crate::sim::IRAN, 1), ("sim-airbases", 1), ("sim-scenery", 1)];
+
+/// The first line of step `id`'s stamp: its rules' number, else its code's fingerprint.
+fn head(id: &str) -> String {
+    match RULES.iter().find(|r| r.0 == id) {
+        Some((_, n)) => format!("rules {n}"),
+        None => format!("iaf-setup {:016x}", code(id, SOURCES)),
+    }
+}
+
+/// The fingerprints the airbases' code had from 2026-12-20 (the arresting cables) until its stamp held a number: it
+/// made the same files.
+const OLD_AIRBASES: &[&str] = &[
+    "c3c0f0206fb4b241",
+    "61fbc3d6ddbc3120",
+    "ee1ed92941d73e3b",
+    "936c3aceca912fbe",
+    "8e8c525d3fe2470d",
+    "ec3166be3e7ac9f7",
+    "11dce91aeddc0862",
+    "40f3d21325b5155b",
+];
+
+/// Whether `old`, an airbases stamp of the form before 2026-12-22, is `now` but for its first line.
+fn old_airbases(old: &str, now: &str) -> bool {
+    let (Some((head, old)), Some((_, now))) = (old.split_once('\n'), now.split_once('\n')) else { return false };
+    old == now && head.strip_prefix("iaf-setup ").is_some_and(|h| OLD_AIRBASES.contains(&h))
+}
+
+type Counts = dyn Fn(&str, &str) -> bool + Send + Sync;
+
+/// A stamp of the form before 2026-12-22 (a fingerprint of the code) that still counts.
+pub(crate) struct Old {
+    /// (the text on disk, today's text) → what the step made is what it would make now.
+    pub counts: Box<Counts>,
+    /// The step runs all the same: it finds its output current, brings its own marks to today's form and ends at once.
+    pub runs: bool,
+}
+
 /// One `code <path> <hash>` line per source file of step `id` (from `sources`, the build's `SOURCES`), a folder's
 /// files each; a listed source not in `sources`: `code <path> missing`. The stamp holds their hash ([`code`]).
 fn code_lines(id: &str, sources: &[(&str, u64)]) -> String {
@@ -276,6 +318,8 @@ pub(crate) struct Stamp {
     /// Something optional is missing in its output (the scenery's building heights): the step runs at every run and
     /// asks for it, though the stamp holds. The stamp stays meanwhile, so a run stopped there leaves it finished.
     pub again: bool,
+    /// None: only the same text holds.
+    pub old: Option<Old>,
 }
 
 impl Stamp {
@@ -285,8 +329,15 @@ impl Stamp {
     }
     pub fn holds(&self) -> bool {
         !self.pending
-            && std::fs::read_to_string(&self.path).is_ok_and(|t| t == self.text)
+            && std::fs::read_to_string(&self.path).is_ok_and(|t| {
+                t == self.text
+                    || t.starts_with("iaf-setup ") && self.old.as_ref().is_some_and(|o| (o.counts)(&t, &self.text))
+            })
             && self.output.as_ref().is_none_or(|o| o.exists())
+    }
+    /// The stamp on disk is of the form before 2026-12-22 (asked when it holds).
+    pub fn is_old(&self) -> bool {
+        self.old.is_some() && std::fs::read_to_string(&self.path).is_ok_and(|t| t != self.text)
     }
     /// Beside the stamp while the step runs, and after a run that did not finish: what it left is half made, so
     /// `adopt_with` does not take it for a build without a stamp.
@@ -470,7 +521,7 @@ fn of_with(step: &Step, ctx: &Ctx, quick: bool) -> Result<Option<Stamp>> {
             };
         }
     }
-    Ok(Some(Stamp { path: stamp, text, output: out, view: None, pending: false, again: false }))
+    Ok(Some(Stamp { path: stamp, text, output: out, view: None, pending: false, again: false, old: None }))
 }
 
 /// Where Modern IAF's step `id` keeps its stamp.
@@ -478,25 +529,35 @@ pub(crate) fn sim_stamp_path(assets: &Path, id: &str) -> PathBuf {
     assets.join("converted/modern-iaf").join(format!("{id}.stamp"))
 }
 
-/// The stamp of one of Modern IAF's steps (`sim::sim_plan`), in `converted/modern-iaf/`: the code, the authored data it
-/// reads; for the terrain, what `iaf-sim terrain` itself compares (the box and the Survey sheets' names and sizes); for
-/// the airbases, the OpenStreetMap extracts' hashes.
+/// The stamp of one of Modern IAF's steps (`sim::sim_plan`), in `converted/modern-iaf/`: the code or the rules' number
+/// (`head`), the authored data it reads; for the terrain, what `iaf-sim terrain` itself compares (the box, the Survey
+/// sheets' names and sizes, the bases' outlines and pavement); for the airbases, the OpenStreetMap extracts' hashes; for
+/// the scenery, the ground's stamp, its sources' hashes and the bases' layouts.
 pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
+    use iaf_tools::{sim_bases, sim_coast, sim_scenery, sim_terrain};
     let a = &ctx.assets;
     let Some((out, inputs)) = sim_io(step.id, ctx) else { return Ok(None) };
-    let mut text = format!("iaf-setup {:016x}\nstep {}\n", code(step.id, SOURCES), step.id);
+    let (run, data) = (ctx.terrain(), ctx.data());
+    let geo = sim_bases::theatre_geo(run.area);
+    let mut text = format!("{}\nstep {}\n", head(step.id), step.id);
     // The terrain's inputs and rules; the scenery's too: its roofs and walls take the photo's colours (the steps after
     // the terrain see only its frame and heights, `view`).
     if step.id == "sim-terrain" || step.id == "sim-scenery" {
-        text += &format!("built_from {}\n", iaf_tools::sim_terrain::stamp(&ctx.terrain()));
+        text += &format!("built_from {}\n", sim_terrain::stamp(&run));
+    }
+    if step.id == "sim-terrain" {
+        text += &format!("grade {}\n", sim_terrain::grade_text(&run.airbases));
+    }
+    if step.id == "sim-scenery" {
+        text += &format!("sources {}\nbases {}\n", sim_scenery::sources_stamp(geo), sim_scenery::bases_stamp(&data));
     }
     if step.id == crate::sim::IRAN {
-        text += &format!("built_from {}\n", iaf_tools::sim_terrain::iran::stamp());
+        text += &format!("built_from {}\n", sim_terrain::iran::stamp());
     }
     if step.id == "sim-airbases" {
         // The OpenStreetMap extracts the coastline and the inland water are cut from, by their pinned hashes (one that
         // cannot be downloaded fails the step).
-        for l in iaf_tools::sim_coast::extracts_stamp(iaf_tools::sim_bases::theatre_geo(ctx.terrain().area)) {
+        for l in sim_coast::extracts_stamp(geo) {
             text += &format!("osm {l}\n");
         }
     }
@@ -504,24 +565,48 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
         // The repo's path is not part of what the data is.
         text += &describe_under(p, &ctx.repo)?;
     }
-    // The terrain as the steps after it read it: its box and its height nodes (the airbases' heights, the scenery's
-    // ground), not its colour or its code (2026-11-13: a rebuild of the photo alone made every later step run again).
-    let view: Option<Box<dyn Fn() -> String + Send + Sync>> = (step.id == "sim-terrain").then(|| {
-        let (theatre, area) = (a.join(THEATRE), ctx.terrain().area);
-        Box::new(move || terrain_view(&theatre, area)) as Box<dyn Fn() -> String + Send + Sync>
-    });
+    type View = Box<dyn Fn() -> String + Send + Sync>;
+    let view: Option<View> = match step.id {
+        // The terrain as the steps after it read it: its box and its height nodes (the airbases' heights, the scenery's
+        // ground), not its colour or its code (2026-11-13: a rebuild of the photo alone made every later step run again).
+        "sim-terrain" => {
+            let (theatre, area) = (a.join(THEATRE), run.area);
+            Some(Box::new(move || terrain_view(&theatre, area)))
+        }
+        // The bases' step as the scenery reads it: the ground types and the inland water.
+        "sim-airbases" => {
+            let files = [a.join("converted/own/terraintype.dat"), a.join(THEATRE).join(sim_bases::WATER_FILE)];
+            Some(Box::new(move || files.iter().map(|f| format!("{:08x}\n", crc_file(f).unwrap_or(0))).collect()))
+        }
+        _ => None,
+    };
     // A Sentinel-2 tile whose download stopped short (`sim_terrain::s2_pending`): the terrain runs until it is whole.
-    let pending = step.id == "sim-terrain" && iaf_tools::sim_terrain::s2_pending(&ctx.terrain());
-    let again = step.id == "sim-scenery" && !iaf_tools::sim_scenery::missing(a).is_empty();
-    Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending, again }))
+    let pending = step.id == "sim-terrain" && sim_terrain::s2_pending(&run);
+    let again = step.id == "sim-scenery" && !sim_scenery::missing(a).is_empty();
+    // The stamps of before 2026-12-22 held the code's hash and every byte of the authored files: what the steps' own
+    // marks find current stays.
+    let assets = a.clone();
+    let old = match step.id {
+        "sim-terrain" => Some(Old { counts: Box::new(move |_, _| sim_terrain::current(&run)), runs: true }),
+        crate::sim::IRAN => {
+            let theatre = a.join(sim_terrain::iran::THEATRE);
+            Some(Old { counts: Box::new(move |_, _| sim_terrain::iran::built(&theatre)), runs: true })
+        }
+        "sim-scenery" => {
+            Some(Old { counts: Box::new(move |_, _| sim_scenery::old_current(&data, &assets)), runs: true })
+        }
+        "sim-airbases" => Some(Old { counts: Box::new(old_airbases), runs: false }),
+        _ => None,
+    };
+    Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending, again, old }))
 }
 
 /// Sim step `id`'s output (it must exist for the stamp to hold) and the authored inputs its stamp describes.
 pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> {
     let (a, data) = (&ctx.assets, ctx.data());
     Some(match id {
-        // The furniture's shelter pads are graded into the bases' ground (`sim_terrain::grade_base`).
-        "sim-terrain" => (a.join(THEATRE).join("meta.json"), vec![data.join("airbases"), data.join("furniture")]),
+        // What it reads of the bases is in its stamp's "built_from" and "grade".
+        "sim-terrain" => (a.join(THEATRE).join("meta.json"), vec![]),
         // Nothing authored: its stamp's "built_from" is all it is made from.
         crate::sim::IRAN => (a.join(iaf_tools::sim_terrain::iran::THEATRE).join("meta.json"), vec![]),
         "sim-db" => (a.join("converted/missions/sim.bdb.json"), vec![data.join("db")]),
@@ -544,7 +629,7 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
         // Its inputs are code and the data built into it (STEP_SOURCES). Its output: the 3D cockpit's shell, written
         // last (reborn's `models` writes the Ra'am's f15i.glb too, without it).
         "sim-models" => (a.join(iaf_tools::raam::DIR).join(iaf_tools::raam::COCKPIT_FG), vec![]),
-        "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![data.join("airbases")]),
+        "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![]),
         // The ambientCG materials and the trees' foliage, composed last (`steps::textures_into`).
         "sim-textures" => (a.join("thirdparty/ambientcg/trees/foliage.json"), vec![]),
         "sim-missions" => (
@@ -760,6 +845,115 @@ mod tests {
         // The voices step (`iaf-sim voices`) is the clip makers' tool: no step's code.
         let voices = "crates/iaf-tools/src/sim_voices.rs";
         assert!(SOURCES.iter().any(|(f, _)| *f == voices) && STEP_SOURCES.iter().all(|(id, _)| !differs(id, voices)));
+    }
+
+    /// A step with a number (RULES): the files that decide its output, and their fingerprint when the number was last
+    /// looked at. The test fails on a change of one of them (comments, blank lines and tests apart). Then ask: does the
+    /// step make the same files? If not, raise its number in RULES (a new ground type or a new building rule raises
+    /// sim_scenery.rs's VERSION too, the ground's own rules its stamp's: the steps' own marks decide what is made
+    /// again). Either way write the fingerprint the failure prints.
+    const DECIDES: &[(&str, u64, &[&str])] = &[
+        (
+            "sim-terrain",
+            0xa6a2d2eb456ba88b,
+            &[
+                "crates/iaf-tools/src/sim_terrain.rs",
+                "crates/iaf-tools/src/imagery.rs",
+                "crates/iaf-tools/src/imagery_run.rs",
+                "crates/iaf-tools/src/itm.rs",
+                "crates/iaf-tools/src/georef.rs",
+                "crates/iaf-tools/src/sim_coast.rs",
+                "crates/iaf-tools/src/sim_bases.rs",
+                "crates/iaf-tools/src/scenery.rs",
+            ],
+        ),
+        (
+            "sim-terrain-iran",
+            0x88ef03dc19b5fc36,
+            &[
+                "crates/iaf-tools/src/sim_terrain/iran.rs",
+                "crates/iaf-tools/src/sim_terrain.rs",
+                "crates/iaf-tools/src/imagery.rs",
+                "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/roads.rs",
+                "crates/iaf-tools/src/sim_bases.rs",
+                "crates/iaf-tools/src/sim_scenery.rs",
+                "crates/iaf-formats/src/terrain_types.rs",
+                "crates/iaf-avionics/src/scenery.rs",
+                "crates/iaf-avionics/src/roads.rs",
+            ],
+        ),
+        (
+            "sim-airbases",
+            0x4735c2df97b62030,
+            &[
+                "crates/iaf-tools/src/sim_bases.rs",
+                "crates/iaf-tools/src/sim_coast.rs",
+                "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/mission_edit.rs",
+                "crates/iaf-tools/src/airbases.rs",
+                "crates/iaf-formats/src/terrain_types.rs",
+            ],
+        ),
+        (
+            "sim-scenery",
+            0x99a4fec072eba15b,
+            &[
+                "crates/iaf-tools/src/sim_scenery.rs",
+                "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/roads.rs",
+                "crates/iaf-tools/src/sim_bases.rs",
+                "crates/iaf-tools/src/sim_coast.rs",
+                "crates/iaf-tools/src/sim_terrain.rs",
+                "crates/iaf-tools/src/georef.rs",
+                "crates/iaf-formats/src/terrain_types.rs",
+                "crates/iaf-avionics/src/scenery.rs",
+                "crates/iaf-avionics/src/roads.rs",
+            ],
+        ),
+    ];
+
+    /// The FNV-1a hash of `files` without comment lines, blank lines and what follows the first `#[cfg(test)]` that
+    /// opens a module.
+    fn fingerprint(files: &[&str]) -> u64 {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut h = 0xcbf29ce484222325u64;
+        for f in files {
+            let text = std::fs::read_to_string(root.join(f)).unwrap().replace("\r\n", "\n");
+            let code = text.split("\n#[cfg(test)]\nmod ").next().unwrap();
+            for l in code.lines().filter(|l| !l.trim().is_empty() && !l.trim().starts_with("//")) {
+                for b in l.bytes().chain(*b"\n") {
+                    h = (h ^ u64::from(b)).wrapping_mul(0x100000001b3);
+                }
+            }
+        }
+        h
+    }
+
+    #[test]
+    fn a_change_of_the_ground_code_is_looked_at() {
+        let ids = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let (numbered, held): (Vec<&str>, Vec<&str>) =
+            (RULES.iter().map(|r| r.0).collect(), DECIDES.iter().map(|d| d.0).collect());
+        assert_eq!(ids(&numbered), ids(&held));
+        let new: Vec<String> = DECIDES
+            .iter()
+            .filter(|d| fingerprint(d.2) != d.1)
+            .map(|d| format!("{}: 0x{:016x}", d.0, fingerprint(d.2)))
+            .collect();
+        assert!(new.is_empty(), "read DECIDES's comment, then write these fingerprints:\n{}", new.join("\n"));
+    }
+
+    /// An airbases stamp of before 2026-12-22 counts when only the code's fingerprint, one of the known, differs.
+    #[test]
+    fn an_old_airbases_stamp_counts() {
+        let now = "rules 1\nstep sim-airbases\ninput a 1 2\nafter sim-terrain 3\n";
+        let old = |hash: &str, rest: &str| format!("iaf-setup {hash}\nstep sim-airbases\n{rest}");
+        let same = "input a 1 2\nafter sim-terrain 3\n";
+        assert!(old_airbases(&old(OLD_AIRBASES[0], same), now));
+        assert!(!old_airbases(&old("0000000000000000", same), now), "code from before the cables");
+        assert!(!old_airbases(&old(OLD_AIRBASES[0], "input a 1 9\nafter sim-terrain 3\n"), now), "another layout");
+        assert!(!old_airbases(&old(OLD_AIRBASES[0], "input a 1 2\nafter sim-terrain 4\n"), now), "other heights");
     }
 
     /// The voices' lock lies outside every sim step's inputs: a voices run that makes no clip leaves the player's

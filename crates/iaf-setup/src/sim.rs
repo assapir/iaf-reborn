@@ -411,7 +411,7 @@ pub fn sim_adopt(steps: &[Step], ctx: &SimCtx) -> Vec<&'static str> {
 /// Whether sim step `id`'s output on disk is what a run would make now (`sim_adopt`).
 fn sim_current(id: &str, ctx: &SimCtx) -> bool {
     match id {
-        "sim-terrain" => terrain_built(ctx),
+        "sim-terrain" => sim_terrain::current(&ctx.terrain()),
         IRAN => sim_terrain::iran::built(&ctx.assets.join(sim_terrain::iran::THEATRE)),
         "sim-scenery" => iaf_tools::sim_scenery::current(&ctx.data(), &ctx.assets),
         _ => {
@@ -421,14 +421,6 @@ fn sim_current(id: &str, ctx: &SimCtx) -> bool {
             built.is_some() && inputs.into_iter().chain(code).all(|p| newest(&p) <= built)
         }
     }
-}
-
-/// Whether the theatre's `meta.json` holds the `built_from` a terrain run for `ctx`'s choices compares.
-fn terrain_built(ctx: &SimCtx) -> bool {
-    let run = ctx.terrain();
-    let meta: serde_json::Value =
-        std::fs::read(run.out.join("meta.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    meta["built_from"] == sim_terrain::stamp(&run)
 }
 
 /// The newest modification time of `p` or of any file under it; None when it does not exist.
@@ -483,7 +475,11 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
             if redo {
                 forget_terrain(&run.out)?;
             }
-            sim_terrain::terrain(&run, pr, cancel)?
+            let up = sim_terrain::current(&run);
+            sim_terrain::terrain(&run, pr, cancel)?;
+            if up {
+                return Ok(Outcome::UpToDate);
+            }
         }
         "sim-db" => sim::db(&data, assets, pr, cancel)?,
         "sim-own" => {
@@ -500,7 +496,11 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
             if redo {
                 forget_terrain(&assets.join(sim_terrain::iran::THEATRE))?;
             }
-            sim_terrain::iran::terrain(assets, iaf_tools::progress::threads(), pr, cancel)?
+            let up = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
+            sim_terrain::iran::terrain(assets, iaf_tools::progress::threads(), pr, cancel)?;
+            if up {
+                return Ok(Outcome::UpToDate);
+            }
         }
         SURVEY_FETCH => {
             if ctx.inputs.survey_missing(assets) == 0 {
@@ -517,7 +517,7 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
 /// The scenery and road layer (`iaf-sim scenery`, modern-iaf/docs/scenery.md): skipped without GDAL, or offline with a
 /// file to download.
 fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
-    if !crate::tools().gdal {
+    if !crate::tools().gdal && !sim_scenery::current(data, assets) {
         return Ok(Outcome::Skipped("GDAL is needed (gdalwarp, ogr2ogr)".into()));
     }
     match sim_scenery::scenery(data, assets, pr, cancel) {
@@ -949,6 +949,8 @@ mod tests {
         std::fs::create_dir_all(dir.join(THEATRE)).unwrap();
         let meta = serde_json::json!({ "built_from": sim_terrain::stamp(&ctx.terrain()) });
         std::fs::write(dir.join(THEATRE).join("meta.json"), meta.to_string()).unwrap();
+        let grade = sim_terrain::grade_text(&ctx.terrain().airbases);
+        std::fs::write(dir.join(THEATRE).join("grade.txt"), grade).unwrap();
         for f in [
             "converted/missions/sim.bdb.json",
             "converted/own/keys.json",
@@ -1110,6 +1112,75 @@ mod tests {
         assert!(stamp::sim_of(terrain, &ctx).unwrap().unwrap().holds());
         std::fs::write(bases.join("ramon.json"), "{\"boundary\": []}").unwrap();
         assert!(!stamp::sim_of(terrain, &ctx).unwrap().unwrap().holds());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// A ground with a stamp of before 2026-12-22 (the code's hash, every byte of the layouts) is current for the
+    /// wizard, the game's start and a run, which writes today's stamp; one of another box is not.
+    #[test]
+    fn an_old_terrain_stamp_counts_while_the_ground_is_current() {
+        struct Quiet;
+        impl Events for Quiet {
+            fn state(&self, _: &Step, _: &State) {}
+            fn log(&self, _: &Step, _: &str) {}
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-sim-old-stamp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = SimCtx { assets: dir.clone(), repo, inputs: SimInputs::default() };
+        let steps = crate::only(&sim_plan(&ctx.inputs), &["sim-terrain"]);
+        std::fs::create_dir_all(dir.join(THEATRE)).unwrap();
+        let grade = sim_terrain::grade_text(&ctx.terrain().airbases);
+        std::fs::write(dir.join(THEATRE).join("grade.txt"), grade).unwrap();
+        let built = |meta: serde_json::Value| {
+            std::fs::write(dir.join(THEATRE).join("meta.json"), meta.to_string()).unwrap();
+            let path = stamp::sim_stamp_path(&dir, "sim-terrain");
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "iaf-setup 0123456789abcdef\nstep sim-terrain\n").unwrap();
+        };
+        let up = || sim_preview(&steps, &ctx)[0].1;
+        built(serde_json::json!({ "built_from": { "box": [0, 0, 1, 1] } }));
+        assert!(!up(), "another box");
+        built(serde_json::json!({ "built_from": sim_terrain::stamp(&ctx.terrain()) }));
+        assert!(up());
+        let stamp = |s: &Step| stamp::sim_of(s, &ctx);
+        let exec = |s: &Step, pr: &dyn Progress| exec(s, &ctx, false, pr, &AtomicBool::new(false));
+        let go = || crate::run_graph(&steps, &|_| false, &Quiet, &AtomicBool::new(false), &stamp, &exec).remove(0).1;
+        assert_eq!(go(), State::UpToDate);
+        let text = std::fs::read_to_string(stamp::sim_stamp_path(&dir, "sim-terrain")).unwrap();
+        assert!(text.starts_with("rules ") && up(), "{text}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What of a base's layout each step sees: a cable or a name nothing of the ground, a parking spot the scenery
+    /// alone, a taxiway the heights and the scenery, the outline both.
+    #[test]
+    fn a_layout_change_redoes_only_what_reads_it() {
+        let root = std::env::temp_dir().join(format!("iaf-sim-layout-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let bases = root.join("modern-iaf/data/airbases");
+        std::fs::create_dir_all(&bases).unwrap();
+        let ctx = SimCtx { assets: root.join("assets"), repo: root.clone(), inputs: SimInputs::default() };
+        let texts = |layout: serde_json::Value| {
+            std::fs::write(bases.join("a.json"), layout.to_string()).unwrap();
+            let steps = sim_plan(&ctx.inputs);
+            ["sim-terrain", "sim-scenery"]
+                .map(|id| stamp::sim_of(steps.iter().find(|s| s.id == id).unwrap(), &ctx).unwrap().unwrap().text)
+        };
+        let layout = serde_json::json!({ "icao": "LLXX", "boundary": [[31.0, 34.0], [31.0, 34.1], [31.1, 34.1]],
+            "parking": [{ "ref": "1", "lat": 31.0, "lon": 34.0 }], "taxiways": [] });
+        let was = texts(layout.clone());
+        let changes = |key: &str, v: serde_json::Value| {
+            let mut l = layout.clone();
+            l[key] = v;
+            let now = texts(l);
+            [now[0] != was[0], now[1] != was[1]]
+        };
+        assert_eq!(changes("cables", serde_json::json!([1])), [false, false]);
+        assert_eq!(changes("name", serde_json::json!("other")), [false, false]);
+        assert_eq!(changes("parking", serde_json::json!([])), [false, true]);
+        assert_eq!(changes("taxiways", serde_json::json!([{ "points": [[31.0, 34.0]], "width_m": 9 }])), [true, true]);
+        assert_eq!(changes("boundary", serde_json::json!([[31.0, 34.0]])), [true, true]);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

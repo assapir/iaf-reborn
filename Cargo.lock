@@ -699,6 +699,7 @@ name = "iaf-tools"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "crc32fast",
  "dirs",
  "flate2",
  "iaf-ai",

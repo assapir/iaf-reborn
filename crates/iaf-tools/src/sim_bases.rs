@@ -2038,6 +2038,7 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
     }
     // The inland water: OpenStreetMap's lakes and reservoirs (the sea keeps its flag where both are).
     let water = water_polygons(&pbfs, geo, &theatre.join(".work"))?;
+    crate::sim_coast::forget_cuts(&theatre.join(".work"));
     // The polygons themselves for the scenery (a tree tests them, not the 64 m grid: modern-iaf/docs/scenery.md §4).
     save_water(&theatre.join(WATER_FILE), &water)?;
     let mut inland = vec![false; nx * ny];
@@ -2255,20 +2256,16 @@ pub fn theatre_geo(r: [f64; 4]) -> [f64; 4] {
 
 /// OpenStreetMap's standing water over the box `geo` (lon / lat) from the extracts `pbfs` (`sim_coast::fetch_extracts`): `natural=water`, `landuse=reservoir` and
 /// `landuse=salt_pond` polygons of WATER_MIN_M2 or more (`water_from`), a body in two extracts kept once. ogr2ogr writes
-/// each cut into `work`.
+/// each cut into `work` (`sim_coast::cut`).
 pub fn water_polygons(pbfs: &[std::path::PathBuf], geo: [f64; 4], work: &Path) -> Result<Vec<Water>> {
-    std::fs::create_dir_all(work)?;
-    let out = work.join("water.geojsonl");
-    let mut all = Vec::new();
-    for pbf in pbfs {
-        let _ = std::fs::remove_file(&out);
+    let one = |pbf: &std::path::PathBuf| -> Result<Vec<Water>> {
         let filter = "natural = 'water' OR landuse IN ('reservoir','salt_pond')";
         let select = "osm_id,osm_way_id,name,other_tags";
-        crate::scenery::run(crate::scenery::ogr_cut(pbf, "multipolygons", filter, select, geo, &out))?;
-        all.extend(crate::scenery::geojsonl(&out)?.flat_map(|v| water_from(&v)));
-    }
-    let _ = std::fs::remove_file(&out);
-    Ok(drop_twin_waters(all))
+        let cut = crate::sim_coast::cut(pbf, "water", "multipolygons", filter, select, geo, work)?;
+        Ok(crate::scenery::geojsonl(&cut)?.flat_map(|v| water_from(&v)).collect())
+    };
+    let all = crate::progress::par_map(pbfs, &std::sync::atomic::AtomicBool::new(false), one)?;
+    Ok(drop_twin_waters(all.into_iter().flatten().collect()))
 }
 
 /// The bodies minus the second copy of one that two extracts both hold (they overlap at the borders): the same outer

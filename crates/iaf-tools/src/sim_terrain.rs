@@ -110,15 +110,16 @@ fn base_outlines(dir: &Path) -> Result<Vec<Vec<[f64; 2]>>> {
             continue;
         }
         let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&p)?)?;
-        let pts: Vec<[f64; 2]> = v["boundary"]
-            .as_array()
-            .with_context(|| format!("{}: no boundary", p.display()))?
-            .iter()
-            .filter_map(|q| Some([q[1].as_f64()?, q[0].as_f64()?]))
-            .collect();
-        out.push(pts.iter().map(|p| utm36n(p[0], p[1])).collect());
+        v["boundary"].as_array().with_context(|| format!("{}: no boundary", p.display()))?;
+        out.push(ring(&v["boundary"]));
     }
     Ok(out)
+}
+
+/// A layout's `boundary` ([lat, lon] a point) in UTM 36N.
+fn ring(v: &serde_json::Value) -> Vec<[f64; 2]> {
+    let points = v.as_array().into_iter().flatten();
+    points.filter_map(|q| Some([q[1].as_f64()?, q[0].as_f64()?])).map(|p| utm36n(p[0], p[1])).collect()
 }
 
 /// One `iaf-sim terrain` run.
@@ -210,7 +211,7 @@ impl HeightGrid {
 /// which the scenery's stamp reads, as it was; the scenery reads no ground height). The grid points
 /// within GRADE_IN m of the pavement take the graded surface, fading back to the DEM at GRADE_OUT (a 64 m texel's
 /// diagonal is 91 m: every texel touching the pavement is graded whole).
-const GRADE: &str = "runway quadratic, smoothed apron, 96-320 m shoulder";
+pub(crate) const GRADE: &str = "runway quadratic, smoothed apron, 96-320 m shoulder";
 const GRADE_FILE: &str = "grade.txt";
 const GRADE_IN: f64 = 96.0;
 const GRADE_OUT: f64 = 320.0;
@@ -417,14 +418,20 @@ fn written(out: &Path, level: u32) -> Result<BTreeSet<Key>> {
     Ok(v)
 }
 
-/// Every parent of the nodes of `level − 1`, from the children.
-fn parents(out: &Path, level: u32, fallback: Option<u32>, threads: usize, cancel: &AtomicBool) -> Result<()> {
-    let ps: Vec<Key> = written(out, level - 1)?
-        .into_iter()
-        .map(|c| (level, c.1 >> 1, c.2 >> 1))
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
+/// Every parent of the nodes of `level − 1`, from the children; `over`: only those above or under these units.
+fn parents(
+    out: &Path,
+    level: u32,
+    fallback: Option<u32>,
+    over: Option<&BTreeSet<Key>>,
+    threads: usize,
+    cancel: &AtomicBool,
+) -> Result<()> {
+    let mut ps: BTreeSet<Key> = written(out, level - 1)?.into_iter().map(|c| (level, c.1 >> 1, c.2 >> 1)).collect();
+    if let Some(o) = over {
+        ps.retain(|&p| o.iter().any(|&u| related(p, u)));
+    }
+    let ps: Vec<Key> = ps.into_iter().collect();
     // A missing child is `fallback`'s (None: black, outside the theatre).
     par(&ps, threads, cancel, |&p| {
         let img = imagery::compose_parent(p, |c| {
@@ -438,6 +445,142 @@ fn parents(out: &Path, level: u32, fallback: Option<u32>, threads: usize, cancel
         })?;
         save(&img, &colour_path(out, p))
     })
+}
+
+/// One of the two nodes covers the other.
+fn related(a: Key, b: Key) -> bool {
+    let (lo, hi) = if a.0 <= b.0 { (a, b) } else { (b, a) };
+    let d = hi.0 - lo.0;
+    (lo.1 >> d, lo.2 >> d) == (hi.1, hi.2)
+}
+
+/// In the work folder: LEVELS_DONE once the coarser levels were finished over all the units; LEVELS_TODO the units
+/// (`level i j`, one a line) made or begun since: only the nodes over them are written again.
+const LEVELS_DONE: &str = "levels_done";
+const LEVELS_TODO: &str = "levels_todo";
+/// The outlines the finished ground was made with, by layout file: the units to make again when one changes.
+const OUTLINES: &str = "outlines.json";
+
+/// While a run makes units: each layout file's outlines the units may be of, the latest last. A run with another outline
+/// than the latest (also back to the finished ground's) makes the units near any of them again, once.
+const OUTLINES_BEGUN: &str = "outlines_begun.json";
+
+/// The units whose coarser levels are still to write; None: all (never finished, or not known).
+fn levels_left(work: &Path) -> Option<BTreeSet<Key>> {
+    let key = |l: &str| {
+        let mut p = l.split(' ').map(|x| x.parse::<u32>().ok());
+        Some((p.next()??, p.next()??, p.next()??))
+    };
+    let todo = || std::fs::read_to_string(work.join(LEVELS_TODO)).unwrap_or_default();
+    work.join(LEVELS_DONE).exists().then(|| todo().lines().filter_map(key).collect())
+}
+
+/// Units about to be made: their coarser levels are to write, also after a stop.
+fn levels_todo(work: &Path, units: &[Key]) -> Result<()> {
+    use std::io::Write;
+    let text: String = units.iter().map(|k| format!("{} {} {}\n", k.0, k.1, k.2)).collect();
+    let mut f = std::fs::File::options().create(true).append(true).open(work.join(LEVELS_TODO))?;
+    f.write_all(text.as_bytes())?;
+    Ok(f.sync_all()?)
+}
+
+/// The ground is finished: its levels are over every unit, and its bases' outlines are kept beside the marks. Nothing
+/// without a work folder.
+fn note_finished(r: &Run, work: &Path) -> Result<()> {
+    if !work.is_dir() {
+        return Ok(());
+    }
+    let rings = layouts(&r.airbases).into_iter().map(|(n, v)| (n, v["boundary"].clone()));
+    let text = serde_json::Value::Object(rings.collect()).to_string();
+    if !std::fs::read_to_string(work.join(OUTLINES)).is_ok_and(|t| t == text) {
+        write_whole(&work.join(OUTLINES), &text)?;
+    }
+    if !work.join(LEVELS_DONE).exists() {
+        std::fs::write(work.join(LEVELS_DONE), "")?;
+    }
+    forget_file(&work.join(OUTLINES_BEGUN))?;
+    forget_file(&work.join(LEVELS_TODO))
+}
+
+/// Removes `p`, there or not.
+fn forget_file(p: &Path) -> Result<()> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e).with_context(|| format!("{}", p.display())),
+        _ => Ok(()),
+    }
+}
+
+/// Writes `p` beside its place, onto the disk, then moves it there: whole or not at all, also after a power cut.
+fn write_whole(p: &Path, text: &str) -> Result<()> {
+    let tmp = p.with_extension("tmp");
+    let mut file = std::fs::File::create(&tmp)?;
+    std::io::Write::write_all(&mut file, text.as_bytes())?;
+    file.sync_all()?;
+    Ok(std::fs::rename(&tmp, p)?)
+}
+
+/// The JSON object of `p`, empty without one.
+fn json_map(p: &Path) -> serde_json::Map<String, serde_json::Value> {
+    std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// Before a run makes units: forgets the finished ones near each base whose outline is not the one they were made with
+/// (`changed` since the finished ground, or another in a stopped run, OUTLINES_BEGUN) and notes today's outlines as begun.
+/// Returns those bases' files with how many marks went.
+fn new_outlines(r: &Run, f: &Frame, work: &Path, changed: BTreeSet<String>) -> Result<Vec<(String, usize)>> {
+    let today: BTreeMap<String, serde_json::Value> =
+        layouts(&r.airbases).into_iter().map(|(n, v)| (n, v["boundary"].clone())).collect();
+    let (finished, mut begun) = (json_map(&work.join(OUTLINES)), json_map(&work.join(OUTLINES_BEGUN)));
+    let names: BTreeSet<String> = today.keys().chain(&changed).chain(begun.keys()).cloned().collect();
+    let mut out = Vec::new();
+    for name in names {
+        let ring = today.get(&name).cloned().unwrap_or_default();
+        let mut rings = begun.get(&name).and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        if rings.last() == Some(&ring) {
+            continue;
+        }
+        let other = !rings.is_empty() || changed.contains(&name);
+        rings.push(ring);
+        if other {
+            let near = rings.iter().chain(finished.get(&name)).filter_map(base_reach).collect::<Vec<_>>();
+            out.push((name.clone(), forget_near(f, work, &near)?));
+        }
+        begun.insert(name, rings.into());
+    }
+    // Written whole and before any unit: a stop before it forgets the same marks again.
+    write_whole(&work.join(OUTLINES_BEGUN), &serde_json::Value::Object(begun).to_string())?;
+    Ok(out)
+}
+
+/// The UTM rect that the fill and tone of a base reach by its outline (a layout's `boundary`); None without one.
+fn base_reach(boundary: &serde_json::Value) -> Option<[f64; 4]> {
+    let p = ring(boundary);
+    let b = crate::bbox(p.iter());
+    let m = TONE_REACH_M + BASE_COVER_M + BASE_FEATHER_M;
+    (!p.is_empty()).then_some([b[0] - m, b[1] - m, b[2] + m, b[3] + m])
+}
+
+/// Forgets the finished 8 m units (level 5) that meet the rects and the Survey's units (level 4) over them: a base's
+/// tone reads Sentinel-2 from its level-3 nodes, so both are made again together. Returns how many marks went.
+fn forget_near(f: &Frame, work: &Path, rects: &[[f64; 4]]) -> Result<usize> {
+    let near: BTreeSet<Key> = rects.iter().flat_map(|r| f.nodes_in(5, *r)).collect();
+    let mut n = 0;
+    for e in std::fs::read_dir(work)?.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let Some(k) = name.strip_prefix("done_").and_then(mark_key) else { continue };
+        if (k.0 == 5 && near.contains(&k)) || (k.0 == 4 && near.contains(&(5, k.1 >> 1, k.2 >> 1))) {
+            std::fs::remove_file(e.path())?;
+            n += 1;
+        }
+    }
+    Ok(n)
+}
+
+/// The unit of a mark's name (`done`).
+fn mark_key(name: &str) -> Option<Key> {
+    let mut p = name.rsplit('_').map(|x| x.parse::<u32>().ok());
+    let (j, i, l) = (p.next()??, p.next()??, p.next()??);
+    Some((l, i, j))
 }
 
 /// Every colour node's OLD_SEA pixels (within JPEG's noise) made SEA, once per theatre (its mark in `work`).
@@ -1633,6 +1776,9 @@ fn units(
     let t0 = std::time::Instant::now();
     let todo: Vec<Key> = list.iter().copied().filter(|&k| !done(work, what, k).exists()).collect();
     log!(pr, "{what}: {} units, {} to do", list.len(), todo.len());
+    if !todo.is_empty() {
+        levels_todo(work, &todo)?;
+    }
     let n = AtomicUsize::new(0);
     par(&todo, threads, cancel, |&k| {
         f(k).with_context(|| format!("{what} unit {k:?}"))?;
@@ -1646,25 +1792,233 @@ fn units(
     })
 }
 
-/// GRADE_FILE's text: GRADE and a hash of the bases' furniture files (`data/furniture/*.json`, beside the airbases:
-/// the shelters' pads are graded with the pavement), so a furniture change re-grades the height nodes only.
-fn grade_text(r: &Run) -> String {
-    let mut files: Vec<_> = std::fs::read_dir(r.airbases.with_file_name("furniture"))
-        .map(|d| {
-            d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "json")).collect()
+/// GRADE_FILE's text: GRADE and a hash of what the grading reads of the bases (`pavement`, `shelters`), so a new
+/// taxiway re-grades the height nodes only, and a cable, a sign or a parked truck nothing.
+pub fn grade_text(airbases: &Path) -> String {
+    let files = layouts(airbases);
+    if files.is_empty() {
+        return GRADE.to_string();
+    }
+    let paved: Vec<u64> = files.iter().map(|(_, v)| pavement(v)).collect();
+    format!("{GRADE}; ground {:016x}", fnv(format!("{paved:x?} {:016x}", shelters(airbases)).bytes()))
+}
+
+fn fnv(bytes: impl IntoIterator<Item = u8>) -> u64 {
+    bytes.into_iter().fold(0xcbf29ce484222325, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3))
+}
+
+/// The JSON files of `dir` by name, in order.
+fn layouts(dir: &Path) -> Vec<(String, serde_json::Value)> {
+    let mut v: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .map(|p| {
+            let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            (name, std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default())
         })
-        .unwrap_or_default();
-    files.sort();
-    let h = files
+        .collect();
+    v.sort_by(|a, b| a.0.cmp(&b.0));
+    v
+}
+
+/// The hash of an airbase layout's outline: all the ground's colour reads of it (`base_outlines`).
+fn outline(v: &serde_json::Value) -> u64 {
+    fnv(v["boundary"].to_string().bytes())
+}
+
+/// The hash of what the grading reads of an airbase layout (`grade_base`): its runways, taxiways, stopways, aprons and
+/// OpenStreetMap shelters.
+fn pavement(v: &serde_json::Value) -> u64 {
+    use serde_json::{Value, json};
+    let rows = |k: &str, f: &dyn Fn(&Value) -> Value| -> Value {
+        v[k].as_array().into_iter().flatten().map(f).collect::<Vec<_>>().into()
+    };
+    let runway = |r: &Value| -> Value {
+        let ends = r["ends"].as_array().into_iter().flatten();
+        let mut a: Vec<Value> = ends.map(|e| json!([e["lat"], e["lon"], e["runway_start_m"]])).collect();
+        a.push(r["width_m"].clone());
+        a.into()
+    };
+    let read = json!([
+        rows("runways", &runway),
+        rows("taxiways", &|t| json!([t["points"], t["width_m"]])),
+        rows("stopways", &|t| t["points"].clone()),
+        rows("aprons", &|t| t["polygon"].clone()),
+        rows("shelters", &|t| t["polygon"].clone()),
+    ]);
+    fnv(read.to_string().bytes())
+}
+
+/// The hash of the furniture's shelters (`data/furniture/*.json`, beside the airbases): their pads are graded with the
+/// pavement.
+fn shelters(airbases: &Path) -> u64 {
+    use serde_json::{Value, json};
+    let of = |v: &Value| -> Value {
+        let rows = v["rows"].as_array().into_iter().flatten().filter(|r| r["kind"] == "shelter");
+        rows.map(|r| json!([r["lat"], r["lon"], r["heading"], r["size_m"]])).collect::<Vec<_>>().into()
+    };
+    let files = layouts(&airbases.with_file_name("furniture"));
+    fnv(json!(files.iter().map(|(_, v)| json!([v["icao"], of(v)])).collect::<Vec<_>>()).to_string().bytes())
+}
+
+/// The hash of a base's layout (`sim_bases::files`) as the scenery sees it: the outline, the pavement with the
+/// shelters, the parking spots (the taxi paths from them).
+pub(crate) fn layout_hash(v: &serde_json::Value) -> u64 {
+    use serde_json::json;
+    let rows = |k: &str, only: &str| -> Vec<serde_json::Value> {
+        let rows = v[k].as_array().into_iter().flatten().filter(|r| only.is_empty() || r["kind"] == only);
+        rows.map(|r| json!([r["ref"], r["lat"], r["lon"], r["heading"], r["size_m"], r["shelter"]])).collect()
+    };
+    let text = json!([outline(v), pavement(v), rows("furniture", "shelter"), rows("parking", "")]).to_string();
+    fnv(text.bytes())
+}
+
+/// The layouts whose whole files the stamps before 2026-12-22 hashed: each file's outline and pavement, and the
+/// hashes of its versions with these two (with either line end). A ground stamped with one of them is current while
+/// the file of today has the same outline and pavement.
+const OLD_LAYOUTS: &[(&str, u64, u64, &[u64])] = &[
+    (
+        "llek.json",
+        0x7cbf250f2de52cd3,
+        0xf9f5d8deadec8298,
+        &[0x0d123bced46baf97, 0x6571e797cf03d757, 0xdd781371addf504c, 0x7d0e39710866ffa4],
+    ),
+    (
+        "llhb.json",
+        0xae9b33b74c1d7b14,
+        0xaf8704042d088059,
+        &[
+            0xe135b71fb31d7dc7,
+            0xef4cbaecccdfcb8e,
+            0x4b4fd17241e2d2d1,
+            0x2e3b52dd25410a81,
+            0x983f72e5c80f7508,
+            0xcf215e7ccca024dc,
+        ],
+    ),
+    (
+        "llnv.json",
+        0x619cc7e9d8dc51cd,
+        0x6d51eb71ecd1d70f,
+        &[0x877b732370087adc, 0x77a7de2a198bb9ce, 0xe16f4fddbf9a460f, 0x4e496af0dd879f5b],
+    ),
+    (
+        "llrd.json",
+        0x458213f4d09197ab,
+        0x2af2dd35a839de31,
+        &[
+            0x579340f5630e2700,
+            0xbe13414ce81f71ba,
+            0xb64a96e5af0e4dfa,
+            0xc6b71606df84a4e6,
+            0x98225860e3c6d5ac,
+            0xe1fab10115954dae,
+        ],
+    ),
+    (
+        "llrm.json",
+        0x1b71bdd788854033,
+        0xdeb75e68209f6f4d,
+        &[0xb56121fbfd5527b6, 0x143e0220887aebb3, 0x15906c1234a919a0, 0xedc08862ab4c7d7b],
+    ),
+];
+/// The same for the furniture files together: their shelters, the versions' hashes.
+const OLD_FURNITURE: (u64, &[u64]) = (
+    0x20d3a08b7cead824,
+    &[
+        0xeb78208c7e6f1785,
+        0xdde768f9b4bd6f03,
+        0x7cbdb997a752191e,
+        0xa8f3331cbbe53afa,
+        0x84f457f9acb5c6ee,
+        0x938d0208f33a7eaa,
+        0xf06e457f63d39285,
+        0x77c3cf1b212f5633,
+    ],
+);
+
+/// Whether a ground built from `was` (`meta.json` "built_from") is the one a run with `now` (`stamp`) would build: the
+/// one comparison of every caller. A base's entry of the form before 2026-12-22 counts by OLD_LAYOUTS.
+pub fn same_built_from(was: &serde_json::Value, now: &serde_json::Value, airbases: &Path) -> bool {
+    // "grade": the stamp of the grading's first build (2026-11-16, now GRADE_FILE).
+    let rest = |v: &serde_json::Value, skip: &[&str]| {
+        let mut m = v.as_object()?.clone();
+        m.retain(|k, _| !skip.contains(&k.as_str()));
+        Some(m)
+    };
+    let now_rest = rest(now, &["airbases"]);
+    now_rest.is_some()
+        && rest(was, &["airbases", "grade", "s2_begun"]) == now_rest
+        && changed_layouts(&was["airbases"], &now["airbases"], airbases).is_some_and(|c| c.is_empty())
+}
+
+/// The layout files whose outline is another in `now` than in `was` (two stamps' "airbases"), or that only one of them
+/// has; None: one of them is no stamp.
+fn changed_layouts(was: &serde_json::Value, now: &serde_json::Value, airbases: &Path) -> Option<BTreeSet<String>> {
+    let list = |v: &serde_json::Value| -> Option<BTreeMap<String, String>> {
+        v.as_array()?.iter().map(|e| e.as_str()?.split_once(' ').map(|(n, h)| (n.to_string(), h.to_string()))).collect()
+    };
+    let (was, now) = (list(was)?, list(now)?);
+    let files = layouts(airbases);
+    let same = |n: &String| match (was.get(n), now.get(n)) {
+        (Some(a), Some(b)) => a == b || old_layout(n, a, &files, false),
+        _ => false,
+    };
+    Some(was.keys().chain(now.keys()).filter(|n| !same(n)).cloned().collect())
+}
+
+/// `hash` is that of a whole file `name` with the outline (`paved`: the pavement) of the one in `files`.
+fn old_layout(name: &str, hash: &str, files: &[(String, serde_json::Value)], paved: bool) -> bool {
+    let Ok(h) = u64::from_str_radix(hash, 16) else { return false };
+    let Some((_, v)) = files.iter().find(|f| f.0 == name) else { return false };
+    OLD_LAYOUTS
         .iter()
-        .flat_map(|p| std::fs::read(p).unwrap_or_default())
-        .fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
-    if files.is_empty() { GRADE.to_string() } else { format!("{GRADE}; furniture {h:016x}") }
+        .any(|o| o.0 == name && o.3.contains(&h) && if paved { o.2 == pavement(v) } else { o.1 == outline(v) })
+}
+
+/// Whether the ground in `out` is graded for the bases of today: GRADE_FILE holds `grade_text`, or its form before
+/// 2026-12-22 (a hash of the furniture files) beside a "built_from" `was` of the same pavement.
+pub fn same_grade(out: &Path, was: &serde_json::Value, airbases: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(out.join(GRADE_FILE)) else { return false };
+    if text == grade_text(airbases) {
+        return true;
+    }
+    let Some(h) = text.strip_prefix(GRADE).and_then(|t| t.strip_prefix("; furniture ")) else { return false };
+    let files = layouts(airbases);
+    let paved = |e: &serde_json::Value| {
+        e.as_str().and_then(|e| e.split_once(' ')).is_some_and(|(n, h)| old_layout(n, h, &files, true))
+    };
+    u64::from_str_radix(h, 16).is_ok_and(|h| OLD_FURNITURE.1.contains(&h))
+        && OLD_FURNITURE.0 == shelters(airbases)
+        && was["airbases"].as_array().is_some_and(|a| a.len() == files.len() && a.iter().all(paved))
+}
+
+/// The "built_from" of the ground in `out` (Null: none).
+fn built_from(out: &Path) -> serde_json::Value {
+    let meta = std::fs::read(out.join("meta.json")).ok().and_then(|b| serde_json::from_slice(&b).ok());
+    meta.map_or(serde_json::Value::Null, |mut v: serde_json::Value| v["built_from"].take())
+}
+
+/// Whether a run of `r` has nothing to do: the ground is finished, of the same inputs and rules, and graded.
+pub fn current(r: &Run) -> bool {
+    let was = built_from(&r.out);
+    !half_made(&r.out.join(".work"))
+        && same_built_from(&was, &stamp(r), &r.airbases)
+        && same_grade(&r.out, &was, &r.airbases)
+}
+
+/// A run over a finished ground (its `meta.json` still there) stopped: with units made and their levels not, or units
+/// of another outline.
+fn half_made(work: &Path) -> bool {
+    [LEVELS_TODO, OUTLINES_BEGUN].iter().any(|f| work.join(f).exists())
 }
 
 /// What a finished run was built from (`meta.json` "built_from"): the box, the detail area, the sheet ZIPs (name and
-/// size) and the airbases' layouts (name and a hash of the content: their outlines mask the Survey photo). A run whose
-/// inputs are the same as the stamp's has nothing to do.
+/// size) and the airbases' outlines (file name and hash: they mask the Survey photo). A run whose inputs are the same as
+/// the stamp's (`same_built_from`) has nothing to do.
 pub fn stamp(r: &Run) -> serde_json::Value {
     let mut zips: Vec<String> = std::fs::read_dir(&r.sheets)
         .map(|d| {
@@ -1675,21 +2029,8 @@ pub fn stamp(r: &Run) -> serde_json::Value {
         })
         .unwrap_or_default();
     zips.sort();
-    let mut bases: Vec<String> = std::fs::read_dir(&r.airbases)
-        .map(|d| {
-            d.filter_map(|e| e.ok())
-                .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
-                .map(|e| {
-                    let h = std::fs::read(e.path())
-                        .unwrap_or_default()
-                        .iter()
-                        .fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x100000001b3));
-                    format!("{} {h:016x}", e.file_name().to_string_lossy())
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-    bases.sort();
+    let bases: Vec<String> =
+        layouts(&r.airbases).iter().map(|(n, v)| format!("{n} outline {:016x}", outline(v))).collect();
     // With the Survey, the coastline's extracts (the photo is cut to it).
     let osm = if zips.is_empty() {
         Vec::new()
@@ -2308,11 +2649,7 @@ fn s2_built(work: &Path) -> BTreeSet<Key> {
     names
         .filter_map(|e| e.file_name().into_string().ok())
         .filter(|n| n.starts_with("done_s2_"))
-        .filter_map(|n| {
-            let mut p = n.rsplit('_').map(|x| x.parse::<u32>().ok());
-            let (j, i, l) = (p.next()??, p.next()??, p.next()??);
-            Some((l, i, j))
-        })
+        .filter_map(|n| mark_key(&n))
         .collect()
 }
 
@@ -2623,8 +2960,11 @@ fn colour(r: &Run, f: &Frame, geo: [f64; 4], work: &Path, pr: &dyn Progress, can
         // The coarser levels over the photo are the photo's, as the original game's Survey layer (its own pyramid):
         // level 2 from the 2 m nodes, level 3 from level 2, each over Sentinel-2's level-3 node where no sheet is.
         // Level 3 is its own fallback: a node is read before it is written.
-        parents(out, 2, Some(3), r.threads, cancel)?;
-        parents(out, 3, Some(3), r.threads, cancel)?;
+        // Only over the units made since the levels were last finished: a node written again over its own photo would
+        // lose a little each time.
+        let over = levels_left(&work);
+        parents(out, 2, Some(3), over.as_ref(), r.threads, cancel)?;
+        parents(out, 3, Some(3), over.as_ref(), r.threads, cancel)?;
     } else {
         log!(pr, "{}: no sheet ZIPs, no 2 m nodes", r.sheets.display());
     }
@@ -2637,29 +2977,32 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let t0 = std::time::Instant::now();
     let f = Frame::new(r.area)?;
     let (out, work) = (r.out.as_path(), r.out.join(".work"));
-    let built_from = stamp(r);
-    let old: serde_json::Value =
-        std::fs::read(out.join("meta.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    // The same theatre (a "grade" key: the stamp of the grading's first build, 2026-11-16, now GRADE_FILE).
-    let mut was = old["built_from"].clone();
-    if let Some(o) = was.as_object_mut() {
-        o.remove("grade");
-        o.remove("s2_begun");
+    let (now, was) = (stamp(r), built_from(out));
+    let grade = grade_text(&r.airbases);
+    let same = !half_made(&work) && same_built_from(&was, &now, &r.airbases);
+    if same {
+        // `meta.json` stays as it is, an older stamp too: the scenery's stamp before 2026-12-22 holds its bytes.
+        note_finished(r, &work)?;
     }
-    let grade = grade_text(r);
-    let graded = std::fs::read_to_string(out.join(GRADE_FILE)).is_ok_and(|g| g == grade);
-    if was == built_from && graded {
+    if same && same_grade(out, &was, &r.airbases) {
         log!(pr, "{}: up to date (same box, detail area and sheets)", out.display());
         return Ok(());
     }
     std::fs::create_dir_all(&work)?;
-    if was == built_from {
+    if same {
         log!(pr, "{}: the bases' grading changed: their height nodes only", out.display());
+        // Written last: a stop leaves no grading named.
+        forget_file(&out.join(GRADE_FILE))?;
         heights(r, &f, geo_bbox(r.area)?, &work, true, pr, cancel)?;
         return Ok(std::fs::write(out.join(GRADE_FILE), grade)?);
     }
     for l in 0..=ROOT_LEVEL {
         std::fs::create_dir_all(out.join(format!("L{l}")))?;
+    }
+    forget_file(&out.join(GRADE_FILE))?;
+    let changed = changed_layouts(&was["airbases"], &now["airbases"], &r.airbases).unwrap_or_default();
+    for (name, n) in new_outlines(r, &f, &work, changed)? {
+        log!(pr, "{name}: a new outline, {n} finished units near it to make again");
     }
     let geo = geo_bbox(r.area)?;
     log!(
@@ -2681,16 +3024,19 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
 
     // A theatre finished with the old fill (its stamp has no "sea"); a fresh one has only SEA, and the composite's own
     // pixels near OLD_SEA stay.
-    if old["built_from"].is_object() && old["built_from"]["sea"].is_null() {
+    if was.is_object() && was["sea"].is_null() {
         repaint_sea(out, &work, r.threads, cancel)?;
     }
     // The coarser levels from their children (level 4 exists in the detail area only, so the 32 m level-5 nodes
     // stay the source's).
-    log!(pr, "levels: the coarser levels 4–{ROOT_LEVEL} from their children");
+    let over = levels_left(&work);
+    let only = over.as_ref().map_or_else(String::new, |o| format!(", over the {} units made now", o.len()));
+    log!(pr, "levels: the coarser levels 4–{ROOT_LEVEL} from their children{only}");
     for l in 4..=ROOT_LEVEL {
-        parents(out, l, None, r.threads, cancel)?;
+        parents(out, l, None, over.as_ref(), r.threads, cancel)?;
     }
-    write_meta(&f, out, built_from)?;
+    write_meta(&f, out, now)?;
+    note_finished(r, &work)?;
     std::fs::write(out.join(GRADE_FILE), grade)?;
     let mut bytes = 0u64;
     let mut counts = String::new();
@@ -2716,6 +3062,115 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The repo's bases with a stamp of before 2026-12-22 (whole files' hashes): current while each outline is the
+    /// known one, not with an unknown hash or another box.
+    #[test]
+    fn an_old_built_from_counts() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases");
+        let files = layouts(&dir);
+        assert!(files.iter().all(|(_, v)| v["boundary"].is_array() && v["runways"].is_array()));
+        let now: Vec<String> = files.iter().map(|(n, v)| format!("{n} outline {:016x}", outline(v))).collect();
+        let known = |n: &str, v: &serde_json::Value| OLD_LAYOUTS.iter().find(|o| o.0 == n && o.1 == outline(v));
+        let was: Vec<String> = files
+            .iter()
+            .zip(&now)
+            .map(|((n, v), e)| known(n, v).map_or(e.clone(), |o| format!("{n} {:016x}", o.3[0])))
+            .collect();
+        let of = |bases: &[String], b: i32| serde_json::json!({ "box": [b], "airbases": bases });
+        assert!(same_built_from(&of(&was, 1), &of(&now, 1), &dir));
+        assert!(!same_built_from(&of(&was, 2), &of(&now, 1), &dir), "another box");
+        assert!(!same_built_from(&of(&was[1..], 1), &of(&now, 1), &dir), "a base more");
+        assert!(!same_built_from(&serde_json::Value::Null, &of(&now, 1), &dir), "no ground");
+        let mut other = was.clone();
+        other[0] = format!("{} 0000000000000001", files[0].0);
+        assert!(!same_built_from(&of(&other, 1), &of(&now, 1), &dir), "an unknown layout");
+        let changed = |was: &[String]| {
+            changed_layouts(&of(was, 1)["airbases"], &of(&now, 1)["airbases"], &dir)
+                .unwrap()
+                .into_iter()
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(changed(&other), [files[0].0.clone()]);
+        assert_eq!(changed(&other[..files.len() - 1]), [files[0].0.clone(), files[files.len() - 1].0.clone()]);
+    }
+
+    /// A base's new outline forgets the finished units near it alone; the levels then to write are those over them.
+    #[test]
+    fn a_new_outline_makes_only_its_units_again() {
+        let work = std::env::temp_dir().join(format!("iaf-terrain-forget-{}", std::process::id()));
+        std::fs::create_dir_all(&work).unwrap();
+        let f = Frame::new(BOX).unwrap();
+        // A point of the box's middle, and the level-5 node it is in.
+        let p = [(BOX[0] + BOX[2]) / 2.0 + 100.0, (BOX[1] + BOX[3]) / 2.0 + 100.0];
+        let k = f.nodes_in(5, [p[0], p[1], p[0] + 1.0, p[1] + 1.0]);
+        assert_eq!(k.len(), 1);
+        let (_, i, j) = k[0];
+        let marks = [(5, i, j), (5, i + 3, j), (4, i * 2, j * 2 + 1), (4, i * 2 + 2, j * 2)];
+        for m in marks {
+            std::fs::write(work.join(format!("done_x_{}_{}_{}", m.0, m.1, m.2)), "").unwrap();
+        }
+        assert_eq!(forget_near(&f, &work, &[[p[0], p[1], p[0] + 1.0, p[1] + 1.0]]).unwrap(), 2);
+        let left = |m: &Key| work.join(format!("done_x_{}_{}_{}", m.0, m.1, m.2)).exists();
+        assert_eq!(marks.iter().map(left).collect::<Vec<_>>(), [false, true, false, true]);
+
+        // The same through the bases' files: an outline that changes, stops half way, goes on, and goes back.
+        let bases = work.join("airbases");
+        std::fs::create_dir_all(&bases).unwrap();
+        let r = Run {
+            out: work.clone(),
+            dem_cache: work.join("dem"),
+            s2_cache: work.join("s2"),
+            sheet_index: work.join("sheets.tsv"),
+            sheets: work.join("sheets"),
+            airbases: bases.clone(),
+            osm: work.clone(),
+            area: BOX,
+            detail: DETAIL,
+            threads: 1,
+        };
+        let mark = |m: Key| work.join(format!("done_x_{}_{}_{}", m.0, m.1, m.2));
+        let at = |x: f64| crate::sim_bases::utm36n_geo(p[0] + x, p[1]);
+        let outline_at = |x: f64| {
+            let q = [at(x), at(x + 10.0)].map(|g| [g[1], g[0]]);
+            std::fs::write(bases.join("a.json"), serde_json::json!({ "boundary": q }).to_string()).unwrap();
+        };
+        let east = 3.0 * span(5);
+        let (a, b) = ((5, i, j), (5, i + 3, j));
+        let go = |changed: &[&str]| {
+            std::fs::write(mark(a), "").unwrap();
+            std::fs::write(mark(b), "").unwrap();
+            let names = changed.iter().map(|n| n.to_string()).collect();
+            new_outlines(&r, &f, &work, names).unwrap();
+            [mark(a).exists(), mark(b).exists()]
+        };
+        outline_at(0.0);
+        assert_eq!(go(&[]), [true, true], "a first build");
+        assert!(half_made(&work));
+        assert_eq!(go(&[]), [true, true], "stopped, and on with the same outline");
+        note_finished(&r, &work).unwrap();
+        assert!(!half_made(&work));
+        outline_at(east);
+        assert_eq!(go(&["a.json"]), [false, false], "moved: the old place and the new");
+        assert_eq!(go(&["a.json"]), [true, true], "stopped, and on: forgotten once");
+        outline_at(0.0);
+        assert_eq!(go(&[]), [false, false], "back to the finished outline after a stop");
+        std::fs::remove_file(bases.join("a.json")).unwrap();
+        assert_eq!(go(&["a.json"]), [false, false], "the base gone");
+        for f in [OUTLINES, OUTLINES_BEGUN, LEVELS_DONE] {
+            let _ = std::fs::remove_file(work.join(f));
+        }
+
+        assert_eq!(levels_left(&work), None, "never finished: all of them");
+        std::fs::write(work.join(LEVELS_DONE), "").unwrap();
+        assert_eq!(levels_left(&work), Some(BTreeSet::new()));
+        levels_todo(&work, &[(5, i, j)]).unwrap();
+        levels_todo(&work, &[(4, 1, 2)]).unwrap();
+        assert_eq!(levels_left(&work), Some([(5, i, j), (4, 1, 2)].into()));
+        assert!(related((6, i >> 1, j >> 1), (5, i, j)) && related((3, i * 4 + 3, j * 4), (5, i, j)));
+        assert!(!related((6, (i >> 1) + 1, j >> 1), (5, i, j)) && !related((5, i + 1, j), (5, i, j)));
+        std::fs::remove_dir_all(&work).unwrap();
+    }
 
     fn tmp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("iaf-sim-terrain-{name}-{}", std::process::id()));
@@ -3129,7 +3584,7 @@ mod tests {
         };
         let f = Frame::new(run.area).unwrap();
         write_meta(&f, &out, stamp(&run)).unwrap();
-        std::fs::write(out.join(GRADE_FILE), grade_text(&run)).unwrap();
+        std::fs::write(out.join(GRADE_FILE), grade_text(&run.airbases)).unwrap();
         terrain(&run, &crate::progress::Stdout, &AtomicBool::new(false)).unwrap();
         assert!(!out.join(".work").exists(), "returned before any work");
         std::fs::remove_dir_all(&out).unwrap();
@@ -3352,7 +3807,7 @@ mod tests {
             .unwrap();
         }
         for l in 6..=ROOT_LEVEL {
-            parents(&out, l, None, 2, &AtomicBool::new(false)).unwrap();
+            parents(&out, l, None, None, 2, &AtomicBool::new(false)).unwrap();
         }
         write_meta(&f, &out, serde_json::json!({ "box": area })).unwrap();
         let meta: serde_json::Value = serde_json::from_slice(&std::fs::read(out.join("meta.json")).unwrap()).unwrap();

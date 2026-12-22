@@ -1636,7 +1636,8 @@ pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary>
     let files: Vec<PathBuf> = kinds.inputs(&src)?;
     std::fs::create_dir_all(&work)?;
     log!(pr, "scenery ({}): {} nodes of the Survey 2 m layer", kinds.name(), keys.len());
-    let Sources { warp, nodes, node_geos, heights, chm } = sources(GAME, &keys, kinds, &files, &work, pr, cancel)?;
+    let Sources { warp, nodes, node_geos, heights, chm } =
+        sources(GAME, (&keys, &|_| true), kinds, &files, &work, pr, cancel)?;
 
     // The places nothing may stand.
     let install = a.join("install");
@@ -1798,11 +1799,15 @@ pub(crate) struct Sources {
     pub chm: Option<String>,
 }
 
+/// Nodes of a tree, and which of them to make.
+pub(crate) type Wanted<'a> = (&'a [(u32, u32)], &'a dyn Fn((u32, u32)) -> bool);
+
 /// The warp over the nodes `keys`, every source the kinds need cut to them and gathered per node, the building
-/// heights and the canopy (trees).
+/// heights and the canopy (trees). Only the nodes `make` wants are gathered; the warp and the grids stay those of all, so
+/// a node comes out the same in any part of them.
 pub(crate) fn sources(
     frame: Frame,
-    keys: &[(u32, u32)],
+    (keys, make): Wanted,
     kinds: Kinds,
     files: &[PathBuf],
     work: &Path,
@@ -1827,6 +1832,14 @@ pub(crate) fn sources(
     let geo = [geo[0] - 0.01, geo[1] - 0.01, geo[2] + 0.01, geo[3] + 0.01];
     let warp = Warp::new(&to_engine, geo, 0.005);
     pr.fraction(0.02);
+    let cut = keys
+        .iter()
+        .zip(&node_geos)
+        .filter(|(k, _)| make(**k))
+        .fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, (_, g)| {
+            [b[0].min(g[0]), b[1].min(g[1]), b[2].max(g[2]), b[3].max(g[3])]
+        });
+    let cut = [cut[0] - 0.01, cut[1] - 0.01, cut[2] + 0.01, cut[3] + 0.01];
 
     // The sources, gathered per node.
     let nodes = {
@@ -1835,6 +1848,7 @@ pub(crate) fn sources(
             warp: &warp,
             nodes: keys
                 .iter()
+                .filter(|&&k| make(k))
                 .map(|&k| (k, NodeIn { key: k, rect: rect_in(frame, k.0, k.1), ..NodeIn::default() }))
                 .collect(),
             geo,
@@ -1849,7 +1863,7 @@ pub(crate) fn sources(
                 work.join(pbf.file_name().unwrap_or_default().to_string_lossy().replace(".osm.pbf", ""))
             };
             std::fs::create_dir_all(&dir)?;
-            let osm = osm_extract(pbf, geo, &dir, pr)?;
+            let osm = osm_extract(pbf, cut, &dir, pr)?;
             check(cancel)?;
             read_osm(&osm, &mut g, cancel)?;
         }
@@ -1933,7 +1947,7 @@ pub fn build_lights(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<S
     let work = a.join("converted/scenery/.work");
     std::fs::create_dir_all(&work)?;
     log!(pr, "city lights: {} nodes of the Survey 2 m layer", keys.len());
-    let Sources { warp, nodes, heights, .. } = sources(GAME, &keys, kinds, &files, &work, pr, cancel)?;
+    let Sources { warp, nodes, heights, .. } = sources(GAME, (&keys, &|_| true), kinds, &files, &work, pr, cancel)?;
     let units = airbases::mission_units(&a.join("converted/missions"));
     let lineups = airbases::ibx_lineups(&std::fs::read(install.join("iaf.ibx")).unwrap_or_default());
     let all_clears =
@@ -2105,7 +2119,8 @@ pub fn build_theatre(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<
         extra.len(),
         roads.len() + 1
     );
-    let Sources { warp, nodes, node_geos, heights, chm } = sources(GAME, &keys, r.kinds, &files, &work, pr, cancel)?;
+    let Sources { warp, nodes, node_geos, heights, chm } =
+        sources(GAME, (&keys, &|_| true), r.kinds, &files, &work, pr, cancel)?;
     let geos: HashMap<(u32, u32), [f64; 4]> = keys.iter().copied().zip(node_geos).collect();
 
     let rules = Rules::load(&install, false, &theatre)?;

@@ -332,7 +332,14 @@ pub(crate) fn textures_into(assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
 fn textures(src: &Path, dir: &Path, base: &str, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
     let all = || thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter());
     if all().all(|m| thirdparty::is_done(dir, m)) && foliage::is_done(dir) {
+        forget_unpacked(src, dir)?;
         return Ok(Outcome::UpToDate);
+    }
+    // The foliage is composed from its materials' pictures: gone, those materials are unpacked again from their zips.
+    for m in thirdparty::TREE_TEXTURES.iter().filter(|_| !foliage::is_done(dir)) {
+        if thirdparty::is_done(dir, m) && unpacked(&dir.join(m.id)).is_empty() {
+            std::fs::remove_file(dir.join(m.id).join("material.json"))?;
+        }
     }
     // Every zip still to pack kept in `src`: no network at all.
     if !all().all(|m| thirdparty::is_done(dir, m) || thirdparty::zip_kept(src, m)) && !reachable(base) {
@@ -347,7 +354,30 @@ fn textures(src: &Path, dir: &Path, base: &str, pr: &dyn Progress, cancel: &Atom
         pr.log("composing the scenery trees' foliage");
         foliage::build(dir)?;
     }
+    forget_unpacked(src, dir)?;
     Ok(Outcome::Done)
+}
+
+/// The pictures of a material's zip as unpacked (`<id>_2K-JPG_*.jpg`): only the foliage reads them, the game the
+/// packed ones.
+fn unpacked(material: &Path) -> Vec<PathBuf> {
+    let files = std::fs::read_dir(material).into_iter().flatten().flatten().map(|e| e.path());
+    files.filter(|p| p.extension().is_some_and(|e| e == "jpg") && p.to_string_lossy().contains("_2K-JPG_")).collect()
+}
+
+/// Deletes them once the foliage is made. A material whose zip is not kept in `src` (packed before the zips were) keeps
+/// its pictures: a new foliage would have to download it again.
+fn forget_unpacked(src: &Path, dir: &Path) -> Result<()> {
+    for m in thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()) {
+        let files = unpacked(&dir.join(m.id));
+        if files.is_empty() || !thirdparty::zip_kept(src, m) {
+            continue;
+        }
+        for p in files {
+            std::fs::remove_file(&p).with_context(|| format!("{}", p.display()))?;
+        }
+    }
+    Ok(())
 }
 
 /// True when `url`'s server answers: any answer will do (no -f); no connection is offline.
@@ -543,6 +573,27 @@ mod tests {
 #[cfg(test)]
 mod textures_tests {
     use super::*;
+
+    #[test]
+    fn pictures_without_their_zip_stay() {
+        let dir = std::env::temp_dir().join(format!("iaf-setup-unpacked-{}", std::process::id()));
+        let id = thirdparty::TREE_TEXTURES[0].id;
+        let m = dir.join(id);
+        std::fs::create_dir_all(&m).unwrap();
+        for f in [format!("{id}_2K-JPG_Color.jpg"), "material.json".into(), "color.dds".into()] {
+            std::fs::write(m.join(f), "x").unwrap();
+        }
+        assert_eq!(unpacked(&m), [m.join(format!("{id}_2K-JPG_Color.jpg"))], "the zip's pictures only");
+        forget_unpacked(&dir.join("src"), &dir).unwrap();
+        assert_eq!(unpacked(&m).len(), 1);
+        let zip = dir.join("src").join(format!("{id}_2K-JPG.zip"));
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(&zip, "z").unwrap();
+        std::fs::write(zip.with_extension("zip.ok"), thirdparty::TREE_TEXTURES[0].sha256).unwrap();
+        forget_unpacked(&dir.join("src"), &dir).unwrap();
+        assert!(unpacked(&m).is_empty() && m.join("material.json").exists() && m.join("color.dds").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn textures_skip_offline() {

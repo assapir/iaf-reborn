@@ -18,8 +18,9 @@ target/release/iaf-sim terrain [assets] [--box E0 N0 E1 N1] [--out DIR] [--threa
 The setup wizard runs it as its first step ([setup.md](setup.md)). A run resumes: finished work units are marked in
 `<out>/.work/`, and every download stays in `assets/source/` (§1.1), so a second build, or the original game's
 imagery setup, reads it from there. A finished run is stamped in `meta.json` (`built_from`: the box, the
-detail area and the sheet ZIPs' names and sizes); a run with the same inputs ends at once ("up to date"). To build
-again, delete `meta.json` (and `.work/done_*` for the units to redo).
+detail area, the sheet ZIPs' names and sizes and each airbase's outline); a run with the same inputs ends at once ("up to
+date"). A base's new outline makes only the units near it again (`forget_near`), and the coarser levels only over the units
+made (`.work/levels_done`, `.work/levels_todo`). To build all of it again, use the wizard's **Run again**.
 
 ## 1. Sources
 
@@ -800,7 +801,7 @@ Across the width (edge, centre, edge) it stays within a 1.5 % crown's (0.015 per
 0.31–1.08 m along and up to 0.025 per metre across; after: 0.08–0.14 m and at most 0.001. The scripted take-off of
 all three jets (`test_mvp.gd`) keeps its wheels on the runway until the rotation and leaves it once.
 
-The grading's version is in `grade.txt` beside `meta.json`. A theatre built before it rebuilds only the 12 height nodes
+`grade.txt` beside `meta.json` holds the grading's version and a hash of the pavement and shelters it reads. A theatre built before it rebuilds only the 12 height nodes
 around the bases (about 20 s, no colour, no download) and keeps its `meta.json`, so the scenery stays up to date: its
 cells read no ground height (the game sets them on the ground as it loads them).
 

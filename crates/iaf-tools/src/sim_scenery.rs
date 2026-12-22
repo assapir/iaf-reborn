@@ -12,7 +12,7 @@
 //! runways, taxiways and aprons (`scenery::build_cell`). Over the Survey of Israel's 2 m nodes the trees come from the
 //! 10 m canopy, elsewhere from the 20 m one, as the original's rest of the theatre (docs/scenery.md §1.7).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -148,13 +148,12 @@ fn photo_water(c: [u8; 3]) -> bool {
     b >= r && g - r >= 20
 }
 
-/// The roofs' colour images (the theatre's 2 m, 8 m and 32 m colour nodes, L1 / L3 / L5): each file's name, size and
-/// modification time, one line each. A terrain rebuild that rewrites a node changes its time even when `meta.json`
-/// stays the same (a redo, or new terrain code with the same inputs), so the cells are made again.
-fn roof_images(theatre: &Path) -> String {
-    let mut lines = Vec::new();
-    for l in ["L1", "L3", "L5"] {
-        for e in std::fs::read_dir(theatre.join(l)).into_iter().flatten().flatten() {
+/// The roofs' colour images (the theatre's 2 m, 8 m and 32 m colour nodes, L1 / L3 / L5), sorted: each file's name
+/// (`L1/c_i_j.jpg`), size and modification time (ns).
+fn colour_files(theatre: &Path) -> Vec<(String, u64, u128)> {
+    let mut v = Vec::new();
+    for l in COLOUR_LEVELS {
+        for e in std::fs::read_dir(theatre.join(format!("L{l}"))).into_iter().flatten().flatten() {
             let n = e.file_name().to_string_lossy().to_string();
             if !n.starts_with("c_") {
                 continue;
@@ -162,11 +161,45 @@ fn roof_images(theatre: &Path) -> String {
             let m = e.metadata().ok();
             let t =
                 m.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-            lines.push(format!("{l}/{n} {} {}", m.map_or(0, |m| m.len()), t.map_or(0, |t| t.as_nanos())));
+            v.push((format!("L{l}/{n}"), m.map_or(0, |m| m.len()), t.map_or(0, |t| t.as_nanos())));
         }
     }
-    lines.sort();
-    lines.join("\n")
+    v.sort();
+    v
+}
+
+/// Beside the theatre's `meta.json`: the colour images' checksums (`pictures`), so only a new or changed file is read.
+const PICTURES_FILE: &str = "pictures.tsv";
+
+/// The CRC-32 of the colour images by block of the scenery (`scenery::THEATRE_BLOCK`): their names and contents. A
+/// file's time only says whether PICTURES_FILE's checksum of it still counts.
+fn pictures(theatre: &Path, cancel: &AtomicBool) -> Result<BTreeMap<(u32, u32), u32>> {
+    let kept = std::fs::read_to_string(theatre.join(PICTURES_FILE)).unwrap_or_default();
+    let known: HashMap<&str, u32> =
+        kept.lines().filter_map(|l| l.rsplit_once(' ')).filter_map(|(f, c)| Some((f, c.parse().ok()?))).collect();
+    let sums = crate::progress::par_map(&colour_files(theatre), cancel, |(name, size, time)| {
+        let key = format!("{name} {size} {time}");
+        let sum = match known.get(key.as_str()) {
+            Some(c) => *c,
+            None => crc32fast::hash(&std::fs::read(theatre.join(name)).with_context(|| name.clone())?),
+        };
+        Ok((name.clone(), key, sum))
+    })?;
+    let text: String = sums.iter().map(|(_, key, c)| format!("{key} {c}\n")).collect();
+    if text != kept {
+        let tmp = theatre.join(PICTURES_FILE).with_extension("tmp");
+        std::fs::write(&tmp, text)?;
+        std::fs::rename(&tmp, theatre.join(PICTURES_FILE))?;
+    }
+    let mut blocks: BTreeMap<(u32, u32), crc32fast::Hasher> = BTreeMap::new();
+    for (name, _, sum) in &sums {
+        let mut p = name.trim_end_matches(".jpg").split(['L', '/', '_']).filter_map(|x| x.parse::<u32>().ok());
+        let (Some(l), Some(i), Some(j)) = (p.next(), p.next(), p.next()) else { continue };
+        // A block is THEATRE_BLOCK level-1 nodes a side: one level-5 node.
+        let k = (i >> (5 - l), j >> (5 - l));
+        blocks.entry(k).or_default().update(format!("{name} {sum:08x}\n").as_bytes());
+    }
+    Ok(blocks.into_iter().map(|(k, h)| (k, h.finalize())).collect())
 }
 
 /// What `scenery` made.
@@ -186,57 +219,271 @@ pub struct Summary {
     pub missing: Vec<&'static str>,
 }
 
-/// What a scenery layer's stamp is made of besides its sources: the theatre's frame, the terrain types, the water
-/// and the bases' outlines (the scenery's roof colours also read the theatre's colour images, `roof_images`).
+/// What the layers are made from besides their sources: the theatre's frame, the terrain types, the water, the bases.
 struct StampInputs<'a> {
     theatre: &'a Path,
-    meta: &'a [u8],
+    meta: &'a Meta,
     types: &'a [u8],
     water: &'a [u8],
     bases: &'a [sim_bases::Base],
+    /// Each base's hash: the outline, the paved ground and the parking spots (the taxi paths) of its layout.
+    base_hashes: Vec<(String, u64)>,
 }
 
-/// A layer's stamp ("roads" or "scenery"): its version and release, each of the files it reads (a missing file counts
-/// as missing: the next run tries it again; `all`: as if every one were there), the frame's inputs.
-fn layer_stamp(i: &StampInputs, what: &str, files: &[(Download, &Path)], all: bool) -> String {
+/// How far (m) from a base's layout its cells and the ground types may change with it: a footprint's reach and margin.
+const BASE_REACH_M: f64 = 1000.0;
+
+/// What a layer is made from, in parts (the scenery's in its manifest, "inputs"): `rules` (the version, the release, each
+/// source, the frame, the water, the height grading), `surface` (terraintype.dat), `bases` (each one's hash and
+/// box) and, for the scenery, `pictures` (the roofs' colour images by block).
+struct Parts {
+    rules: String,
+    surface: String,
+    bases: BTreeMap<String, (String, [f64; 4])>,
+    pictures: BTreeMap<(u32, u32), u32>,
+}
+
+impl Parts {
+    /// Layer `what`'s parts from the `files` it reads (a missing file counts as missing: the next run tries it again;
+    /// `all`: as if every one were there).
+    fn new(
+        i: &StampInputs,
+        what: &str,
+        files: &[(Download, &Path)],
+        all: bool,
+        pictures: &BTreeMap<(u32, u32), u32>,
+    ) -> Self {
+        let mut h = Sha256::new();
+        h.update(format!("sim {what} {VERSION} {}\n", scenery::release(Kinds::BOTH)).as_bytes());
+        for (d, dir) in files {
+            let here = all || thirdparty::file_done(dir, d);
+            h.update(format!("{} {}\n", d.file, if here { d.sha256 } else { "missing" }).as_bytes());
+        }
+        h.update(format!("{:?} {:?} {}\n", i.meta.frame, i.meta.rect, crate::sim_terrain::GRADE).as_bytes());
+        h.update(i.water);
+        let layout = |b: &sim_bases::Base| {
+            let pts = b.runways.iter().flat_map(|r| r.ends).chain(b.taxiways.iter().flat_map(|t| t.0.iter().copied()));
+            let areas = b.aprons.iter().chain(&b.shelters).chain(&b.stopways).flatten().chain(&b.boundary).copied();
+            let c = crate::bbox(pts.chain(areas).chain(b.parking.iter().map(|p| p.at)));
+            [c[0].floor(), c[1].floor(), c[2].ceil(), c[3].ceil()]
+        };
+        let hash = |icao: &str| i.base_hashes.iter().find(|h| h.0 == icao).map_or(0, |h| h.1);
+        Parts {
+            rules: format!("{:x}", h.finalize()),
+            surface: format!("{:08x}", crc32fast::hash(i.types)),
+            bases: i.bases.iter().map(|b| (b.icao.clone(), (format!("{:016x}", hash(&b.icao)), layout(b)))).collect(),
+            pictures: if what == "scenery" { pictures.clone() } else { BTreeMap::new() },
+        }
+    }
+
+    /// The layer's stamp (`made_from`).
+    fn stamp(&self) -> String {
+        let bases: Vec<_> = self.bases.iter().map(|(k, b)| (k, &b.0)).collect();
+        let text = format!("{}\n{}\n{bases:?}\n{:?}\n", self.rules, self.surface, self.pictures);
+        format!("{:x}", Sha256::digest(text.as_bytes()))
+    }
+
+    fn json(&self) -> serde_json::Value {
+        let bases: serde_json::Map<_, _> =
+            self.bases.iter().map(|(k, (h, b))| (k.clone(), json!({ "hash": h, "box": b }))).collect();
+        let pictures: serde_json::Map<_, _> =
+            self.pictures.iter().map(|(k, c)| (format!("{}_{}", k.0, k.1), json!(c))).collect();
+        json!({ "rules": self.rules, "surface": self.surface, "bases": bases, "pictures": pictures })
+    }
+
+    /// The parts a manifest holds (`json`); None without them.
+    fn read(v: &serde_json::Value) -> Option<Self> {
+        let text = |v: &serde_json::Value| v.as_str().map(str::to_string);
+        let base = |(k, b): (&String, &serde_json::Value)| {
+            let c: Vec<f64> = b["box"].as_array()?.iter().filter_map(|x| x.as_f64()).collect();
+            Some((k.clone(), (text(&b["hash"])?, c.try_into().ok()?)))
+        };
+        let picture = |(k, c): (&String, &serde_json::Value)| {
+            let (i, j) = k.split_once('_')?;
+            Some(((i.parse().ok()?, j.parse().ok()?), c.as_u64()? as u32))
+        };
+        Some(Parts {
+            rules: text(&v["rules"])?,
+            surface: text(&v["surface"])?,
+            bases: v["bases"].as_object()?.iter().map(base).collect::<Option<_>>()?,
+            pictures: v["pictures"].as_object()?.iter().map(picture).collect::<Option<_>>()?,
+        })
+    }
+
+    /// The blocks to make again on a scenery made from `was`: those whose pictures changed and those near a base whose
+    /// layout did. None: all of them (other rules or sources, or ground types that changed without a base).
+    fn changed(&self, was: &Parts, nodes: &[(u32, u32)], frame: scenery::Frame) -> Option<BTreeSet<(u32, u32)>> {
+        let bases: BTreeSet<&String> = self
+            .bases
+            .keys()
+            .chain(was.bases.keys())
+            .filter(|k| self.bases.get(*k).map(|b| &b.0) != was.bases.get(*k).map(|b| &b.0))
+            .collect();
+        if self.rules != was.rules || (self.surface != was.surface && bases.is_empty()) {
+            return None;
+        }
+        let near: Vec<[f64; 4]> = bases
+            .iter()
+            .flat_map(|k| [self.bases.get(*k), was.bases.get(*k)])
+            .flatten()
+            .map(|(_, b)| [b[0] - BASE_REACH_M, b[1] - BASE_REACH_M, b[2] + BASE_REACH_M, b[3] + BASE_REACH_M])
+            .collect();
+        let meets = |k: &(u32, u32)| {
+            let n = scenery::rect_in(frame, k.0, k.1);
+            near.iter().any(|b| b[0] < n[2] && n[0] < b[2] && b[1] < n[3] && n[1] < b[3])
+        };
+        let pictures = self.pictures.keys().chain(was.pictures.keys());
+        Some(
+            pictures
+                .filter(|k| self.pictures.get(k) != was.pictures.get(k))
+                .copied()
+                .chain(nodes.iter().filter(|k| meets(k)).map(|&k| block_of(k)))
+                .collect(),
+        )
+    }
+}
+
+/// The block (`scenery::THEATRE_BLOCK` nodes a side) of a level-1 node.
+fn block_of(k: (u32, u32)) -> (u32, u32) {
+    (k.0 / scenery::THEATRE_BLOCK, k.1 / scenery::THEATRE_BLOCK)
+}
+
+/// A layer's stamp ("roads" or "scenery") as it was before 2026-12-22 (`Parts::stamp` now): the theatre's `meta.json`
+/// whole, the bases' outlines, the colour images' names, sizes and times. A scenery with it is current, and gets the new
+/// one without a build.
+fn old_stamp(i: &StampInputs, what: &str, files: &[(Download, &Path)], all: bool) -> String {
     let mut h = Sha256::new();
     h.update(format!("sim {what} {VERSION} {}\n", scenery::release(Kinds::BOTH)).as_bytes());
     for (d, dir) in files {
         let here = all || thirdparty::file_done(dir, d);
         h.update(format!("{} {}\n", d.file, if here { d.sha256 } else { "missing" }).as_bytes());
     }
-    h.update(i.meta);
+    h.update(&i.meta.bytes);
     h.update(i.types);
     h.update(i.water);
     for b in i.bases {
         h.update(format!("{} {:?}\n", b.icao, b.boundary).as_bytes());
     }
     if what == "scenery" {
-        h.update(roof_images(i.theatre).as_bytes());
+        let lines: Vec<String> = colour_files(i.theatre).iter().map(|(n, s, t)| format!("{n} {s} {t}")).collect();
+        h.update(lines.join("\n").as_bytes());
     }
     format!("{:x}", h.finalize())
 }
 
+/// The two layers' sources and what decides them besides (`StampInputs`), read once for a check or a run.
+struct Layers {
+    th: Meta,
+    types: Vec<u8>,
+    water: Vec<u8>,
+    bases: Vec<sim_bases::Base>,
+    base_hashes: Vec<(String, u64)>,
+    theatre: PathBuf,
+    src: PathBuf,
+    roads_src: PathBuf,
+}
+
+impl Layers {
+    fn load(data: &Path, assets: &Path) -> Result<Self> {
+        let th = Meta::load(&assets.join(THEATRE))?;
+        if th.crs != "EPSG:32636" {
+            bail!("{THEATRE}: not Modern IAF's UTM 36N theatre");
+        }
+        let dir = data.join("airbases");
+        let hash = |v: &serde_json::Value| {
+            (v["icao"].as_str().unwrap_or_default().to_string(), crate::sim_terrain::layout_hash(v))
+        };
+        Ok(Layers {
+            th,
+            types: std::fs::read(assets.join("converted/own/terraintype.dat"))
+                .context("no terraintype.dat of the sim (iaf-sim airbases)")?,
+            water: std::fs::read(assets.join(THEATRE).join(sim_bases::WATER_FILE)).unwrap_or_default(),
+            bases: sim_bases::load(&dir)?,
+            base_hashes: sim_bases::files(&dir)?.iter().map(hash).collect(),
+            theatre: assets.join(THEATRE),
+            src: assets.join("source/scenery"),
+            roads_src: assets.join("source/roads"),
+        })
+    }
+
+    fn geo(&self) -> [f64; 4] {
+        sim_bases::theatre_geo(self.th.rect)
+    }
+
+    fn inputs(&self) -> StampInputs<'_> {
+        StampInputs {
+            theatre: &self.theatre,
+            meta: &self.th,
+            types: &self.types,
+            water: &self.water,
+            bases: &self.bases,
+            base_hashes: self.base_hashes.clone(),
+        }
+    }
+
+    /// The road layer's files and the scenery's, each with its folder.
+    fn files(&self) -> [Vec<(Download, &Path)>; 2] {
+        let geo = self.geo();
+        let extracts = || sim_coast::road_downloads(geo).into_iter().map(|d| (d, self.roads_src.as_path()));
+        [
+            std::iter::once((sim_coast::osm_extract(), self.src.as_path())).chain(extracts()).collect(),
+            downloads(geo).into_iter().map(|d| (d, self.src.as_path())).chain(extracts()).collect(),
+        ]
+    }
+
+    /// Layer `what` on disk carries its stamp of before 2026-12-22 (`old_stamp`), with every file (`Some(true)`) or with
+    /// those there now (`Some(false)`).
+    fn old(&self, assets: &Path, what: &str) -> Option<bool> {
+        let ([roads_files, files], i) = (self.files(), self.inputs());
+        let (dir, files) = if what == "roads" { (ROADS_DIR, roads_files) } else { (SCENERY_DIR, files) };
+        [true, false].into_iter().find(|&all| roads::up_to_date(&assets.join(dir), &old_stamp(&i, what, &files, all)))
+    }
+}
+
+/// Every scenery and road source by its pinned hash (setup's stamp of the step).
+pub fn sources_stamp(geo: [f64; 4]) -> String {
+    let mut h = Sha256::new();
+    for d in downloads(geo).iter().chain(&sim_coast::road_downloads(geo)).chain([&sim_coast::osm_extract()]) {
+        h.update(format!("{} {}\n", d.file, d.sha256).as_bytes());
+    }
+    format!("{:x}", h.finalize())
+}
+
+/// The bases' layouts as the scenery reads them (setup's stamp of the step).
+pub fn bases_stamp(data: &Path) -> String {
+    let files = sim_bases::files(&data.join("airbases")).unwrap_or_default();
+    let hash = |v: &serde_json::Value| format!("{} {:016x}", v["icao"], crate::sim_terrain::layout_hash(v));
+    files.iter().map(hash).collect::<Vec<_>>().join(", ")
+}
+
+/// Whether the scenery and the road layer on disk are finished with their stamp of before 2026-12-22 (`old_stamp`),
+/// also with optional files missing then as now; the roads also with today's (a run stopped between the two). Reads no
+/// picture.
+pub fn old_current(data: &Path, assets: &Path) -> bool {
+    Layers::load(data, assets).is_ok_and(|l| {
+        let new = |all| Parts::new(&l.inputs(), "roads", &l.files()[0], all, &BTreeMap::new()).stamp();
+        l.old(assets, "scenery").is_some()
+            && (l.old(assets, "roads").is_some()
+                || [true, false].iter().any(|&all| roads::up_to_date(&assets.join(ROADS_DIR), &new(all))))
+    })
+}
+
 /// Whether the scenery and the road layer on disk are up to date for `data` and `assets` (what `scenery` checks
-/// before any work, with nothing written): setup adopts a scenery built without its stamp (`iaf_setup::sim_adopt`).
+/// before any work): setup adopts a scenery built without its stamp (`iaf_setup::sim_adopt`).
 pub fn current(data: &Path, assets: &Path) -> bool {
     let check = || -> Result<bool> {
-        let th = Meta::load(&assets.join(THEATRE))?;
-        let types = std::fs::read(assets.join("converted/own/terraintype.dat"))?;
-        let bases = sim_bases::load(&data.join("airbases"))?;
-        let water = std::fs::read(assets.join(THEATRE).join(sim_bases::WATER_FILE)).unwrap_or_default();
-        let geo = sim_bases::theatre_geo(th.rect);
-        let (src, roads_src) = (assets.join("source/scenery"), assets.join("source/roads"));
-        let road_list = sim_coast::road_downloads(geo);
-        let road_files: Vec<(Download, &Path)> = std::iter::once((sim_coast::osm_extract(), src.as_path()))
-            .chain(road_list.iter().map(|d| (*d, roads_src.as_path())))
-            .collect();
-        let scenery_files: Vec<(Download, &Path)> =
-            downloads(geo).iter().map(|d| (*d, src.as_path())).chain(road_files.iter().skip(1).copied()).collect();
-        let theatre = assets.join(THEATRE);
-        let i = StampInputs { theatre: &theatre, meta: &th.bytes, types: &types, water: &water, bases: &bases };
-        Ok(roads::up_to_date(&assets.join(ROADS_DIR), &layer_stamp(&i, "roads", &road_files, true))
-            && roads::up_to_date(&assets.join(SCENERY_DIR), &layer_stamp(&i, "scenery", &scenery_files, true)))
+        let (roads_out, out) = (assets.join(ROADS_DIR), assets.join(SCENERY_DIR));
+        if !roads_out.join("manifest.json").is_file() || !out.join("manifest.json").is_file() {
+            return Ok(false);
+        }
+        let l = Layers::load(data, assets)?;
+        let old = |what: &str| l.old(assets, what) == Some(true);
+        let ([roads_files, files], i) = (l.files(), l.inputs());
+        let new = |dir: &Path, what: &str, files: &[(Download, &Path)], pics: &BTreeMap<(u32, u32), u32>| {
+            roads::up_to_date(dir, &Parts::new(&i, what, files, true, pics).stamp())
+        };
+        Ok((old("roads") || new(&roads_out, "roads", &roads_files, &BTreeMap::new()))
+            && (old("scenery") || new(&out, "scenery", &files, &pictures(&l.theatre, &AtomicBool::new(false))?)))
     };
     check().unwrap_or(false)
 }
@@ -301,6 +548,10 @@ fn write_manifest(p: &Path, m: &serde_json::Value) -> Result<()> {
     Ok(std::fs::rename(&tmp, p)?)
 }
 
+fn read_json(p: &Path) -> serde_json::Value {
+    std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
 /// Writes the files `left` out into the scenery's manifest (`missing`).
 fn note_missing(manifest: &Path, left: &[&str]) -> Result<()> {
     let mut m: serde_json::Value = serde_json::from_slice(&std::fs::read(manifest)?)?;
@@ -328,33 +579,18 @@ pub fn missing(assets: &Path) -> Vec<String> {
 /// `terraintype.dat` (`iaf-sim airbases`) and GDAL.
 pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary> {
     let started = std::time::Instant::now();
-    let th = Meta::load(&assets.join(THEATRE))?;
-    if th.crs != "EPSG:32636" {
-        bail!("{THEATRE}: not Modern IAF's UTM 36N theatre");
-    }
+    let layers = Layers::load(data, assets)?;
+    let (th, bases, src) = (&layers.th, &layers.bases, &layers.src);
     let survey = th.nodes.get(&1).cloned().unwrap_or_default();
-    let types = std::fs::read(assets.join("converted/own/terraintype.dat"))
-        .context("no terraintype.dat of the sim (iaf-sim airbases)")?;
-    let tt = TerrainTypes::parse(&types).map_err(|e| anyhow::anyhow!("terraintype.dat: {e:?}"))?;
-    let bases = sim_bases::load(&data.join("airbases"))?;
-    let geo = sim_bases::theatre_geo(th.rect);
-
+    let tt = TerrainTypes::parse(&layers.types).map_err(|e| anyhow::anyhow!("terraintype.dat: {e:?}"))?;
+    let geo = layers.geo();
     // The sources the theatre needs: the scenery's files and the countries' road extracts whose box meets it.
-    let (src, roads_src) = (assets.join("source/scenery"), assets.join("source/roads"));
     let list = downloads(geo);
-    let osm = sim_coast::osm_extract();
-    let road_list = sim_coast::road_downloads(geo);
     let outlines: Vec<Vec<[f64; 2]>> = bases.iter().map(|b| b.boundary.clone()).collect();
-    let water_bytes = std::fs::read(assets.join(THEATRE).join(sim_bases::WATER_FILE)).unwrap_or_default();
     let water = sim_bases::WaterIndex::load(&assets.join(THEATRE).join(sim_bases::WATER_FILE))?;
     let open = |p: [f64; 2]| open_at(&tt, &water, &outlines, p);
-    let theatre = assets.join(THEATRE);
-    let inputs = StampInputs { theatre: &theatre, meta: &th.bytes, types: &types, water: &water_bytes, bases: &bases };
-    let stamp = |what: &str, files: &[(Download, &Path)], all: bool| layer_stamp(&inputs, what, files, all);
-    let road_files: Vec<(Download, &Path)> =
-        std::iter::once((osm, src.as_path())).chain(road_list.iter().map(|d| (*d, roads_src.as_path()))).collect();
-    let scenery_files: Vec<(Download, &Path)> =
-        list.iter().map(|d| (*d, src.as_path())).chain(road_files.iter().skip(1).copied()).collect();
+    let inputs = layers.inputs();
+    let [road_files, scenery_files] = layers.files();
     let (roads_out, out) = (assets.join(ROADS_DIR), assets.join(SCENERY_DIR));
     let mut s = Summary::default();
     // The towns' names: from the road extracts, whenever the file is missing (the step's stamps leave it out) and
@@ -366,23 +602,37 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
             Err(e) => log!(pr, "places: not written ({e:#})"),
         }
     }
-    if roads::up_to_date(&roads_out, &stamp("roads", &road_files, true))
-        && roads::up_to_date(&out, &stamp("scenery", &scenery_files, true))
+    let pics = pictures(&layers.theatre, cancel)?;
+    let parts = |what: &str, all: bool| {
+        Parts::new(&inputs, what, if what == "roads" { &road_files } else { &scenery_files }, all, &pics)
+    };
+    // Built before 2026-12-22 and still what a build would make: the new stamps in the manifests, no build.
+    for (dir, what) in [(&roads_out, "roads"), (&out, "scenery")] {
+        let Some(all) = layers.old(assets, what) else { continue };
+        let (p, parts) = (dir.join("manifest.json"), parts(what, all));
+        let mut m = read_json(&p);
+        m["made_from"] = json!(parts.stamp());
+        if what == "scenery" {
+            m["inputs"] = parts.json();
+        }
+        write_manifest(&p, &m)?;
+    }
+    if roads::up_to_date(&roads_out, &parts("roads", true).stamp())
+        && roads::up_to_date(&out, &parts("scenery", true).stamp())
     {
         s.up_to_date = true;
         return Ok(s);
     }
 
-    s.missing = fetch(&scenery_files, &bases, OPTIONAL_WAIT, pr, cancel)?;
-    let files: Vec<PathBuf> =
-        list.iter().filter(|d| thirdparty::file_done(&src, d)).map(|d| src.join(d.file)).collect();
+    s.missing = fetch(&scenery_files, bases, OPTIONAL_WAIT, pr, cancel)?;
+    let files: Vec<PathBuf> = list.iter().filter(|d| thirdparty::file_done(src, d)).map(|d| src.join(d.file)).collect();
     let pbfs: Vec<(&Download, PathBuf)> = road_files
         .iter()
         .filter(|(d, dir)| thirdparty::file_done(dir, d))
         .map(|(d, dir)| (d, dir.join(d.file)))
         .collect();
 
-    let made = stamp("roads", &road_files, false);
+    let made = parts("roads", false).stamp();
     if !roads::up_to_date(&roads_out, &made) {
         let t = roads::Target {
             out: roads_out,
@@ -396,11 +646,21 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         };
         s.roads = Some(roads::make(&t, &pbfs, pr, cancel)?);
     }
-    let made = stamp("scenery", &scenery_files, false);
+    let made_of = parts("scenery", false);
+    let made = made_of.stamp();
     if roads::up_to_date(&out, &made) {
         note_missing(&out.join("manifest.json"), &s.missing)?;
         return Ok(s);
     }
+    // Every level-1 node of the theatre, and the blocks of them to make: all, or on a finished scenery those that change.
+    let n = [th.rect[2] - th.rect[0], th.rect[3] - th.rect[1]]
+        .map(|v| (v / (th.frame.span(1) * th.frame.m_per_unit)).ceil() as u32);
+    let keys: Vec<(u32, u32)> = (0..n[0]).flat_map(|i| (0..n[1]).map(move |j| (i, j))).collect();
+    let old = read_json(&out.join("manifest.json"));
+    let todo = Parts::read(&old["inputs"])
+        .filter(|w| old["made_from"] == w.stamp().as_str())
+        .and_then(|w| made_of.changed(&w, &keys, th.frame));
+    let make = |k: (u32, u32)| todo.as_ref().is_none_or(|t| t.contains(&block_of(k)));
     // First, and only with it gone the cells: what is left half way is never taken for a finished scenery.
     match std::fs::remove_file(out.join("manifest.json")) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
@@ -408,24 +668,52 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         }
         _ => {}
     }
-    for d in ["L1", "lights/L1"] {
-        if out.join(d).is_dir() {
-            std::fs::remove_dir_all(out.join(d))?;
+    let mut cells: Vec<[u32; 2]> = Vec::new();
+    match &todo {
+        None => {
+            for d in ["L1", "lights/L1"] {
+                if out.join(d).is_dir() {
+                    std::fs::remove_dir_all(out.join(d))?;
+                }
+                std::fs::create_dir_all(out.join(d))?;
+            }
         }
-        std::fs::create_dir_all(out.join(d))?;
+        // The other blocks' cells stay, and their counts.
+        Some(t) => {
+            log!(pr, "scenery: {} of its blocks of 32 km changed, only they are made again", t.len());
+            let count = |k: &str| old[k].as_u64().unwrap_or(0) as usize;
+            (s.buildings, s.trees) = (count("buildings"), count("trees"));
+            (s.light_cells, s.lights) = (count("light_cells"), count("light_buildings"));
+            let k = |v: &serde_json::Value| Some([v[0].as_u64()? as u32, v[1].as_u64()? as u32]);
+            let was = read_json(&out.join("theatre.json"));
+            cells = was["israel"].as_array().into_iter().flatten().filter_map(k).collect();
+            cells.retain(|c| !make((c[0], c[1])));
+            s.cells = cells.len();
+            for &(i, j) in keys.iter().filter(|&&k| make(k)) {
+                let take = |p: PathBuf| -> Result<Option<Cell>> {
+                    let Ok(b) = std::fs::read(&p) else { return Ok(None) };
+                    std::fs::remove_file(&p)?;
+                    Ok(Cell::decode(&b))
+                };
+                if let Some(c) = take(out.join(format!("L1/s_{i}_{j}.bin")))? {
+                    s.buildings = s.buildings.saturating_sub(c.buildings.len());
+                    s.trees = s.trees.saturating_sub(c.trees.len());
+                }
+                if let Some(c) = take(out.join(format!("lights/L1/s_{i}_{j}.bin")))? {
+                    s.lights = s.lights.saturating_sub(c.buildings.len());
+                    s.light_cells = s.light_cells.saturating_sub(1);
+                }
+            }
+        }
     }
     let work = out.join(".work");
     std::fs::create_dir_all(&work)?;
 
-    // Every level-1 node of the theatre.
-    let n = [th.rect[2] - th.rect[0], th.rect[3] - th.rect[1]]
-        .map(|v| (v / (th.frame.span(1) * th.frame.m_per_unit)).ceil() as u32);
-    let keys: Vec<(u32, u32)> = (0..n[0]).flat_map(|i| (0..n[1]).map(move |j| (i, j))).collect();
     log!(pr, "scenery: {} nodes ({} over the Survey 2 m), {} files", keys.len(), survey.len(), files.len());
     let mut all_files = files.clone();
     all_files.extend(pbfs.iter().skip(1).map(|(_, p)| p.clone()));
     let Sources { warp, nodes, node_geos, heights, chm } =
-        scenery::sources(th.frame, &keys, Kinds::BOTH, &all_files, &work, pr, cancel)?;
+        scenery::sources(th.frame, (&keys, &make), Kinds::BOTH, &all_files, &work, pr, cancel)?;
     let geos: HashMap<(u32, u32), [f64; 4]> = keys.iter().copied().zip(node_geos).collect();
     let built = |g: [f64; 2]| heights.at(g);
     let w = |lon: f64, lat: f64| warp.at(lon, lat);
@@ -442,64 +730,64 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     };
     // The colour nodes the roofs read: a 2 m node is a node's own (dropped after it), the 8 m and 32 m ones are shared
     // by the block (16 and 1 of them at most): about 60 MB a worker.
-    let cells = |images: &mut HashMap<(u32, u32, u32), Option<Arc<RgbImage>>>, node: NodeIn| -> Result<(Cell, Cell)> {
-        images.retain(|k, _| k.0 > 1);
-        // The roofs' colour: the theatre's own colour node under the footprint (both looks: the sim has one).
-        for f in node.osm.iter().chain(&node.ms) {
-            let c = scenery::centroid(&f.pts);
-            if let Some(k) = colour_node(&th, th.frame.units(c[0], c[1])) {
-                images.entry(k).or_insert_with(|| {
+    let cell_of =
+        |images: &mut HashMap<(u32, u32, u32), Option<Arc<RgbImage>>>, node: NodeIn| -> Result<(Cell, Cell)> {
+            images.retain(|k, _| k.0 > 1);
+            // The roofs' colour: the theatre's own colour node under the footprint (both looks: the sim has one).
+            for f in node.osm.iter().chain(&node.ms) {
+                let c = scenery::centroid(&f.pts);
+                if let Some(k) = colour_node(th, th.frame.units(c[0], c[1])) {
+                    images.entry(k).or_insert_with(|| {
+                        let p = colour_dir.join(format!("L{}/c_{}_{}.jpg", k.0, k.1, k.2));
+                        image::open(p).ok().map(|m| Arc::new(m.to_rgb8()))
+                    });
+                }
+            }
+            let roof = |pts: &[[f64; 2]]| {
+                let c = scenery::centroid(pts);
+                let Some(k) = colour_node(th, th.frame.units(c[0], c[1])) else { return ([0; 3], [0; 3]) };
+                let Some(Some(img)) = images.get(&k) else { return ([0; 3], [0; 3]) };
+                let (px, span) = (f64::from(1u32 << k.0), th.frame.span(k.0));
+                let o = [k.1 as f64 * span, k.2 as f64 * span];
+                let q: Vec<[f64; 2]> = pts
+                    .iter()
+                    .map(|&p| {
+                        let t = th.frame.units(p[0], p[1]);
+                        [(t[0] - o[0]) / px, (t[1] - o[1]) / px]
+                    })
+                    .collect();
+                // The roof: the photo's median inside the footprint (the modern slot); the walls: its median in a ring
+                // RING_M wide around it (the 1998 slot: the sim has one photo; iaf_avionics::scenery::Colours::Ring).
+                let ring = RING_M / (px * th.frame.m_per_unit);
+                (scenery::median_ring(img, &q, ring), scenery::median_inside(img, &q))
+            };
+            let env = Env { open: &open, clears: &[], built_height: &built, roof: &roof, warp: &w };
+            let mut cell = scenery::build_cell(&node, &env);
+            // Near the inland water, no tree on the photo's water where OpenStreetMap's outline stops short of it (the
+            // canopy map reads 30 m "trees" over the Dead Sea's pans; scenery.md §4).
+            cell.trees.retain(|t| {
+                let p = [f64::from(t.x), f64::from(t.y)];
+                if !water.near(p, WATER_NEAR_M) {
+                    return true;
+                }
+                let tp = th.frame.units(p[0], p[1]);
+                let Some(k) = colour_node(th, tp) else { return true };
+                let img = images.entry(k).or_insert_with(|| {
                     let p = colour_dir.join(format!("L{}/c_{}_{}.jpg", k.0, k.1, k.2));
                     image::open(p).ok().map(|m| Arc::new(m.to_rgb8()))
                 });
-            }
-        }
-        let roof = |pts: &[[f64; 2]]| {
-            let c = scenery::centroid(pts);
-            let Some(k) = colour_node(&th, th.frame.units(c[0], c[1])) else { return ([0; 3], [0; 3]) };
-            let Some(Some(img)) = images.get(&k) else { return ([0; 3], [0; 3]) };
-            let (px, span) = (f64::from(1u32 << k.0), th.frame.span(k.0));
-            let o = [k.1 as f64 * span, k.2 as f64 * span];
-            let q: Vec<[f64; 2]> = pts
-                .iter()
-                .map(|&p| {
-                    let t = th.frame.units(p[0], p[1]);
-                    [(t[0] - o[0]) / px, (t[1] - o[1]) / px]
-                })
-                .collect();
-            // The roof: the photo's median inside the footprint (the modern slot); the walls: its median in a ring
-            // RING_M wide around it (the 1998 slot: the sim has one photo; iaf_avionics::scenery::Colours::Ring).
-            let ring = RING_M / (px * th.frame.m_per_unit);
-            (scenery::median_ring(img, &q, ring), scenery::median_inside(img, &q))
-        };
-        let env = Env { open: &open, clears: &[], built_height: &built, roof: &roof, warp: &w };
-        let mut cell = scenery::build_cell(&node, &env);
-        // Near the inland water, no tree on the photo's water where OpenStreetMap's outline stops short of it (the
-        // canopy map reads 30 m "trees" over the Dead Sea's pans; scenery.md §4).
-        cell.trees.retain(|t| {
-            let p = [f64::from(t.x), f64::from(t.y)];
-            if !water.near(p, WATER_NEAR_M) {
-                return true;
-            }
-            let tp = th.frame.units(p[0], p[1]);
-            let Some(k) = colour_node(&th, tp) else { return true };
-            let img = images.entry(k).or_insert_with(|| {
-                let p = colour_dir.join(format!("L{}/c_{}_{}.jpg", k.0, k.1, k.2));
-                image::open(p).ok().map(|m| Arc::new(m.to_rgb8()))
+                let Some(img) = img else { return true };
+                let (px, span) = (f64::from(1u32 << k.0), th.frame.span(k.0));
+                let (x, y) = ((tp[0] - k.1 as f64 * span) / px, (tp[1] - k.2 as f64 * span) / px);
+                let c = img.get_pixel((x as u32).min(img.width() - 1), (y as u32).min(img.height() - 1)).0;
+                !photo_water(c)
             });
-            let Some(img) = img else { return true };
-            let (px, span) = (f64::from(1u32 << k.0), th.frame.span(k.0));
-            let (x, y) = ((tp[0] - k.1 as f64 * span) / px, (tp[1] - k.2 as f64 * span) / px);
-            let c = img.get_pixel((x as u32).min(img.width() - 1), (y as u32).min(img.height() - 1)).0;
-            !photo_water(c)
-        });
-        // The city lights' stand-ins where a town's footprints are sparse (docs/rendering.md §5.1).
-        let lights =
-            Cell { buildings: scenery::fill_lights(&node, &heights, geos[&node.key], &w, &open), trees: vec![] };
-        Ok((cell, lights))
-    };
-    let results = scenery::write_blocks(&blocks, step, cells, pr, cancel)?;
-    let mut cells = Vec::new();
+            // The city lights' stand-ins where a town's footprints are sparse (docs/rendering.md §5.1).
+            let lights =
+                Cell { buildings: scenery::fill_lights(&node, &heights, geos[&node.key], &w, &open), trees: vec![] };
+            Ok((cell, lights))
+        };
+    let results = scenery::write_blocks(&blocks, step, cell_of, pr, cancel)?;
     for (k, nb, osm, nt, nl, bytes) in results {
         if nb + nt > 0 {
             s.cells += 1;
@@ -518,6 +806,7 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         "GHS-BUILT-H R2023A, European Commission, Joint Research Centre (JRC)",
         "Global Canopy Height 2020, Lang et al., ETH Zürich (EcoVision Lab)",
     ]);
+    cells.sort_unstable();
     // The game lists the cells by theatre.json's "israel" (drawn whatever the imagery, shared/terrain/scenery.gd).
     std::fs::write(out.join("theatre.json"), serde_json::to_string(&json!({ "israel": cells }))? + "\n")?;
     let mut manifest = json!({
@@ -526,6 +815,7 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         "generator": scenery::GENERATOR,
         "kinds": "both",
         "made_from": made,
+        "inputs": made_of.json(),
         "frame": "EPSG:32636",
         "attribution": attribution,
         "licence": "OpenStreetMap: ODbL 1.0; Microsoft footprints: CDLA-Permissive-2.0; GHSL: free re-use with credit (CC BY 4.0); canopy height: CC BY 4.0",
@@ -559,6 +849,68 @@ mod tests {
     use super::*;
     use crate::scenery::{Footprint, Warp};
     use iaf_avionics::scenery::{Roof, SOURCE_OSM};
+
+    fn meta() -> Meta {
+        let frame = iaf_avionics::frame::Frame {
+            x_shift: 507_904.0,
+            y_shift: 3_766_272.0,
+            m_per_unit: 1.0,
+            node_pixels: 1024.0,
+        };
+        let rect = [507_904.0, 3_700_736.0, 573_440.0, 3_766_272.0];
+        Meta { frame, rect, nodes: Default::default(), crs: "EPSG:32636".into(), bytes: b"m".to_vec() }
+    }
+
+    /// What makes the cells again: nothing changed, nothing; one base's layout or one picture, the blocks there; other
+    /// rules, or ground types that changed without a base, everything. The times of the pictures do not count.
+    #[test]
+    fn only_what_changed_is_made_again() {
+        let d = std::env::temp_dir().join(format!("iaf-sim-scenery-parts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        for (f, text) in [("L1/c_0_0.jpg", "a"), ("L1/c_16_3.jpg", "b"), ("L3/c_4_4.jpg", "c"), ("L5/c_1_1.jpg", "d")] {
+            std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            std::fs::write(d.join(f), text).unwrap();
+        }
+        let pics = || pictures(&d, &AtomicBool::new(false)).unwrap();
+        let first = pics();
+        assert_eq!(first.keys().copied().collect::<Vec<_>>(), [(0, 0), (1, 0), (1, 1)]);
+        // Copied or unpacked again: other times, the same pictures.
+        let touch = std::fs::File::options().write(true).open(d.join("L1/c_0_0.jpg")).unwrap();
+        touch.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(86400)).unwrap();
+        assert_eq!(pics(), first);
+        std::fs::remove_file(d.join(PICTURES_FILE)).unwrap();
+        assert_eq!(pics(), first, "without the kept checksums");
+
+        let (meta, data) = (meta(), Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases"));
+        let mut base = sim_bases::load(&data).unwrap().remove(0);
+        // Its layout in the box's north-west block.
+        let at = |x: f64, y: f64| [507_904.0 + x, 3_766_272.0 - y];
+        base.boundary = vec![at(2000.0, 2000.0), at(4000.0, 2000.0), at(4000.0, 4000.0)];
+        (base.runways, base.taxiways, base.aprons) = (vec![], vec![], vec![]);
+        (base.stopways, base.shelters, base.parking) = (vec![], vec![], vec![]);
+        let bases = [base];
+        let nodes: Vec<(u32, u32)> = (0..32).flat_map(|i| (0..32).map(move |j| (i, j))).collect();
+        let parts = |hash: u64, types: &[u8], pics: &BTreeMap<(u32, u32), u32>, water: &[u8]| {
+            let base_hashes = vec![(bases[0].icao.clone(), hash)];
+            let i = StampInputs { theatre: &d, meta: &meta, types, water, bases: &bases, base_hashes };
+            Parts::new(&i, "scenery", &[], true, pics)
+        };
+        let was = parts(1, b"t", &first, b"w");
+        let read = Parts::read(&serde_json::from_str(&was.json().to_string()).unwrap()).unwrap();
+        assert_eq!(read.stamp(), was.stamp(), "the manifest holds it whole");
+        let changed = |p: &Parts| {
+            let c = p.changed(&read, &nodes, meta.frame);
+            assert_eq!(p.stamp() == was.stamp(), c.as_ref().is_some_and(|c| c.is_empty()), "stamp and blocks agree");
+            c.map(|c| c.into_iter().collect::<Vec<_>>())
+        };
+        assert_eq!(changed(&parts(1, b"t", &first, b"w")), Some(vec![]), "nothing changed");
+        assert_eq!(changed(&parts(2, b"u", &first, b"w")), Some(vec![(0, 0)]), "the base's layout");
+        std::fs::write(d.join("L3/c_4_4.jpg"), "C").unwrap();
+        assert_eq!(changed(&parts(1, b"t", &pics(), b"w")), Some(vec![(1, 1)]), "a picture");
+        assert_eq!(changed(&parts(1, b"u", &first, b"w")), None, "the ground types alone");
+        assert_eq!(changed(&parts(1, b"t", &first, b"x")), None, "the water");
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     /// A building lands where its lat / lon says in UTM 36N (gdaltransform's numbers for Ramon's reference point,
     /// sim_bases::utm_matches_gdal), within 5 m, through the warp, the gathering into the node and the cell's f32
@@ -680,9 +1032,11 @@ mod tests {
         let real = |f: &str| std::fs::write(web.join(f), format!("the bytes of {f}")).unwrap();
         let fetch = |wait| fetch(&files, &[], wait, &crate::progress::Stdout, &AtomicBool::new(false));
         let go = || fetch(OPTIONAL_WAIT);
+        let meta = meta();
         let stamps = || {
-            let i = StampInputs { theatre: &d, meta: b"m", types: b"t", water: b"w", bases: &[] };
-            (layer_stamp(&i, "roads", &files[..1], false), layer_stamp(&i, "scenery", &files, false))
+            let i = StampInputs { theatre: &d, meta: &meta, types: b"t", water: b"w", bases: &[], base_hashes: vec![] };
+            let of = |what: &str, f: &[(Download, &Path)]| Parts::new(&i, what, f, false, &BTreeMap::new()).stamp();
+            (of("roads", &files[..1]), of("scenery", &files))
         };
 
         heights.iter().for_each(|f| page(f));

@@ -1000,7 +1000,7 @@ fn ground(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool)
         sentinel_unit((s2.as_str(), None), &f, k, LEVEL - 1, &|c| area.full.contains(&c), &work, &out)
     })?;
     // The level-6 nodes over full-detail ground from their children (a missing child: the node's own 64 m colour).
-    parents(&out, LEVEL, Some(LEVEL), threads, cancel)?;
+    parents(&out, LEVEL, Some(LEVEL), None, threads, cancel)?;
     check(cancel)?;
 
     // The roads of the target areas, in today's road frame.
@@ -1119,7 +1119,7 @@ fn buildings(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()
     let keys: Vec<(u32, u32)> = keys.into_iter().collect();
     log!(pr, "buildings: {} level-1 nodes over the target areas", keys.len());
     let kinds = scenery::Kinds { buildings: false, trees: false };
-    let src = scenery::sources(own, &keys, kinds, &files, &work, pr, cancel)?;
+    let src = scenery::sources(own, (&keys, &|_| true), kinds, &files, &work, pr, cancel)?;
     let geos: std::collections::HashMap<(u32, u32), [f64; 4]> = keys.iter().copied().zip(src.node_geos).collect();
     let blocks = scenery::Blocks { nodes: &src.nodes, geos: &geos, chm: None, work: &work, out: &out };
     let open = |_: [f64; 2]| true;
@@ -1904,7 +1904,7 @@ fn overview(out: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool) 
             std::fs::remove_dir_all(&dir)?;
         }
         std::fs::create_dir_all(&dir)?;
-        parents(out, l, None, threads, cancel)?;
+        parents(out, l, None, None, threads, cancel)?;
         let v: Vec<[u32; 2]> = written(out, l)?.into_iter().map(|k| [k.1, k.2]).collect();
         nodes.insert(l.to_string(), serde_json::json!(v));
     }

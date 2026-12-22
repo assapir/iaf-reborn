@@ -19,8 +19,7 @@ that stopped resumes where it stopped.
 Data built before 10 November 2026 sits in `assets/converted/iaf-2026` (the folder's old name). The launchers
 (`./start-modern-iaf`, `./modern-iaf-setup` through the wizard, the `.ps1` twins) and `iaf-sim` move it to
 `assets/converted/modern-iaf` on their first run and point the steps' stamps there at the new data path, so nothing is
-built or downloaded again. A step whose code changed since its last run still runs again in the wizard, as after any
-update.
+built or downloaded again. After an update a step runs again when what it makes may have changed (§3).
 
 ## 1. What it needs
 
@@ -205,7 +204,7 @@ dependency graph as the original game's setup: independent steps run at once, a 
 | `sim-airbases` | `iaf-sim airbases`: the five bases (Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof) on the terrain ([airbases.md](airbases.md) §9) | `sim-terrain` |
 | `sim-missions` | `iaf-sim missions`: the training missions on the bases ([training.md](training.md)) | `sim-airbases`, `sim-db` |
 | `sim-scenery` (optional) | `iaf-sim scenery`: the buildings, trees, roads and city lights ([scenery.md](scenery.md)); skipped without GDAL's `ogr2ogr`, or offline with a file still to download; the sim flies without it; built without some optional files (their server is down, or the 15 minutes for them are up; [scenery.md](scenery.md) §1) it is done and stamped, the row says in one line that a later run adds them, and every later run asks for them and then builds the scenery alone again (`missing` in its `manifest.json`) | `sim-airbases` |
-| `sim-textures` (optional) | the ambientCG CC0 materials (the original game's `textures` step, shared): the zips (about 310 MB) kept in `assets/source/ambientcg`, packed into `assets/thirdparty/ambientcg`: the Ground textures, the Model detail and the scenery trees' foliage; skipped offline, and up to date when the original game's setup already fetched them | — |
+| `sim-textures` (optional) | the ambientCG CC0 materials (the original game's `textures` step, shared): the zips (about 310 MB) kept in `assets/source/ambientcg`, packed into `assets/thirdparty/ambientcg`: the Ground textures, the Model detail and the scenery trees' foliage; the zips' unpacked pictures are deleted once the foliage is made (not those whose zip is not kept); skipped offline, and up to date when the original game's setup already fetched them | — |
 | `sim-terrain-iran` (optional, off until ticked) | `iaf-sim terrain-iran`: the Epic Fury map east of the theatre, Jordan, Iraq and Iran ([terrain.md](terrain.md) §18): about 15 GB of downloads (range reads of the overviews, the GLO-30 and GLO-90 tiles, two OpenStreetMap extracts, Microsoft's building footprints over the target areas), kept in `assets/source`, and 0.81 GB on disk (the ground and the target areas' buildings). Unticked by default: a player who never flies the campaign downloads nothing for it; the choice file (`setup.json`) lists it under "included" once ticked, and `iaf-sim terrain-iran` ticks it. A map built on another machine and copied in is up to date (terrain.md §18.5) | — |
 
 The same steps from a terminal, from the repo root. `iaf-sim <step>` runs that step through the same graph and stamps
@@ -237,16 +236,27 @@ Sentinel-2 tiles' download by the bytes still to fetch (at 13.8 MB/s), then the 
 Survey's 2 m when chosen, each by its expected seconds (`part_ends` in `sim_terrain.rs`), so the wizard's time left
 holds steady through the step.
 
-Each step keeps a stamp, `assets/converted/modern-iaf/<step>.stamp`: the fingerprint of the code that makes its output
-(`stamp::STEP_SOURCES`), the authored data it reads (each file's size and CRC-32) and the
-stamps of the steps it waits for; paths are relative to the repo, so a stamp is the same in every checkout and on every
-system. The terrain's stamp holds what `iaf-sim terrain` itself compares (the box, the detail area, the Survey sheets'
-names and sizes, the airbases' layouts, whose outlines mask the Survey photo, the rules of its photo). The steps after
-the terrain take only its box and its height nodes' CRC-32s into their stamps (`Stamp::view`), so a change of the
-terrain's colour alone (the other imagery, the photo's levelling) runs the terrain and the scenery, whose roofs and
-walls take the photo's colours (its stamp holds the terrain's `built_from`), and not the airbases or the missions. A theatre built before the airbases were part of
-its `built_from` (3 November 2026) runs once more: its finished units' marks make that a matter of minutes. Inside a step the terrain resumes by its own marks (`.work/`): a cancelled or failed run keeps its finished
-units and DEM tiles.
+Each step keeps a stamp, `assets/converted/modern-iaf/<step>.stamp`: the code that makes its output, the authored data it
+reads (each file's size and CRC-32) and the stamps of the steps it waits for. Paths are relative to the repo, so a stamp
+is the same in every checkout and on every system. The step runs again when the stamp would be another.
+
+- **The code.** The short steps hold a fingerprint of their source files (`stamp::STEP_SOURCES`). The long ones (both
+  terrains, the airbases, the scenery) hold a number, `rules N` (`stamp::RULES`): a code change that makes the same files
+  runs nothing again. A change that makes other files raises the number. The test `a_change_of_the_ground_code_is_looked_at`
+  fails on every change of the files that decide them, so the author decides each time.
+- **The terrain**: the box, the detail area, the Survey sheets' names and sizes, the photo's rules, each airbase's outline
+  (it masks the Survey photo) and the pavement and shelters its heights are graded to. New pavement makes only the height
+  nodes at the bases again, a new outline only the units near that base.
+- **After the terrain**, the airbases take its box and its height nodes' CRC-32s (`Stamp::view`), not its colour.
+- **The scenery**: the terrain's inputs (its roofs and walls take the photo's colours), its sources' hashes, the bases'
+  outlines, pavement and parking spots, and the airbases' ground types and inland water. It makes again only the
+  blocks that changed ([scenery.md](scenery.md) §5).
+
+A stamp written before 22 December 2026 holds a fingerprint of the code and every byte of the airbases' files. It still
+counts when what the step made is what it would make now (`stamp::Old`), and the next run writes it in today's form.
+
+Inside a step the terrain resumes by its own marks (`.work/`): a cancelled or failed run keeps its finished units and DEM
+tiles. The OpenStreetMap coastline and water it cuts stay there for the airbases' step, which deletes them.
 
 Downloads are never fetched again because the code changed (the rule: [../../docs/setup.md](../../docs/setup.md)
 "Running only what changed"). The stamps cover the compilers only: the GLO-30 tiles, the Sentinel-2 tiles and their listings, the Survey sheets and the OpenStreetMap extracts are found by name in

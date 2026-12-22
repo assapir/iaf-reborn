@@ -37,6 +37,7 @@ from glb_ktx2 import read_glb, write_glb  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ACG = os.path.join(ROOT, "assets", "thirdparty", "ambientcg")
+ACG_ZIPS = os.path.join(ROOT, "assets", "source", "ambientcg")
 EMAD = os.path.join(ROOT, "shared", "extra", "models", "emad", "emad.glb")
 TRAKKER = os.path.join(ROOT, "assets", "source", "campaign_models", "2007_iveco_trakker_420_6x4.zip")
 T = 512  # the source textures' side (px)
@@ -63,9 +64,15 @@ def acg(mid, kind):
     """An ambientCG map (Color, NormalGL) at T px wide."""
     k = (mid, kind)
     if k not in _acg:
-        im = bpy.data.images.load(os.path.join(ACG, mid, "%s_2K-JPG_%s.jpg" % (mid, kind)))
-        w, h = im.size
-        im.scale(T, max(1, T * h // w))
+        name = "%s_2K-JPG_%s.jpg" % (mid, kind)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(ACG, mid, name)
+            if not os.path.exists(p):  # setup keeps the zip and deletes its pictures
+                with zipfile.ZipFile(os.path.join(ACG_ZIPS, "%s_2K-JPG.zip" % mid)) as z:
+                    p = z.extract(name, d)
+            im = bpy.data.images.load(p)
+            w, h = im.size  # reads the file before the folder goes
+            im.scale(T, max(1, T * h // w))
         a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
         im.pixels.foreach_get(a)
         _acg[k] = a.reshape(im.size[1], im.size[0], 4)[:, :, :3].copy()

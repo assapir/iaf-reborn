@@ -510,7 +510,11 @@ fn run_one(
     };
     if let Some(s) = &s {
         let holds = !redo && s.holds();
-        if holds && !s.again {
+        let old = holds && s.is_old();
+        if holds && !s.again && !(old && s.old.as_ref().is_some_and(|o| o.runs)) {
+            if old {
+                s.write()?;
+            }
             record(s.for_dependents());
             return Ok(State::UpToDate);
         }
@@ -672,6 +676,7 @@ mod tests {
                     view: None,
                     pending: false,
                     again: false,
+                    old: None,
                 }))
             };
             let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
@@ -740,6 +745,7 @@ mod tests {
                 view: None,
                 pending: false,
                 again: false,
+                old: None,
             }))
         };
         let go =
@@ -757,6 +763,7 @@ mod tests {
             view: None,
             pending: true,
             again: false,
+            old: None,
         };
         assert!(!pending.holds(), "a pending stamp does not hold");
         // A step under way in another process, or stopped half way, is not adopted; one built without a stamp is.
@@ -786,6 +793,7 @@ mod tests {
                     view: None,
                     pending: false,
                     again: false,
+                    old: None,
                 }))
             };
             let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
