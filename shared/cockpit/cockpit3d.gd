@@ -1337,7 +1337,12 @@ func _process(delta: float) -> void:
 		if _needs.has("eng_fire_l"):  # the F-15I: its own cautions light MASTER CAUTION (docs/f15i.md §4.1)
 			var tv := _tv()
 			if tv != null and tv.get("flight") != null:
-				_rules.set_jet_cautions(tv.flight.f15_cautions())
+				var names: PackedStringArray = tv.flight.f15_cautions()
+				_rules.set_jet_cautions(names)
+				if cockpit.mpd != null:  # the MPD / MPCD cautions (IafMpd; only the MPCD on the emergency generator)
+					var p: Dictionary = tv.flight.twin_power()
+					var gens: Array = p.get("gen_on", [true, true])
+					cockpit.mpd.set_cautions(names, not gens[0] and not gens[1] and bool(p.get("emer_gen", false)))
 		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
 		var moved: PackedInt32Array = _frame[0]
 		var xfs: Array = _frame[1]

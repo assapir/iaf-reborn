@@ -20,6 +20,9 @@
 # the HSI; SHOT_MPD=menu the left MPD's MENU 1 too.
 # SHOT_STICK=x,y: the stick held there (-1..1: x roll right, y pull) for the powered views, the files
 #   *_stick<x>_<y>: the centre stick, the right glove on it and the control surfaces seen from the seat moving with it.
+# SHOT_CAUTIONS=1: MPD cautions on (fig. 1-11, docs/f15i.md §4.2): the left generator OFF, the bingo at 12,700 lb, the
+# yaw CAS OFF and the hook DOWN (L GEN, BINGO FUEL, CAS YAW, HOOK on the right MPD); SHOT_CAUTIONS=left moves them to
+# the left MPD (MASTER CAUTION held, the castle left).
 # SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
 # FlightGear shell).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
@@ -101,6 +104,19 @@ func run() -> void:
 		tv._command([250, 12, 0])
 	for k in OS.get_environment("SHOT_UFC_KEYS").split(",", false):  # UFC keys by command 250's numbers
 		tv._command([250, int(k), 0])
+	if OS.get_environment("SHOT_CAUTIONS") != "":
+		tv.flight.set_switch("gen_l", 0)
+		tv._command([326, 2, 127])  # the bingo up to its top, 12,700 lb
+		tv.flight.set_fuel(4000.0)  # 8,800 lb: under the bingo (BINGO FUEL)
+		tv._command([326, 8, 0])  # yaw CAS OFF
+		tv._command([326, 5, 1])  # the hook DOWN
+		await fly(tv, 2.0)
+		if OS.get_environment("SHOT_CAUTIONS") == "left":
+			tv._command([327, 1, -1])
+			tv.cockpit.dms(2)
+			tv._command([327, 0, -1])
+		await fly(tv, 1.0)
+		print("cautions ", tv.flight.f15_cautions(), " ", tv.cockpit.mpd.state(1).cautions)
 	if OS.get_environment("SHOT_ADF") != "":
 		for k in [13, 32]:  # UHF 1's submenu, PB2: ADF on (preset 1, Ramon's tower; docs/f15i.md §4.4)
 			tv._command([250, k, 0])

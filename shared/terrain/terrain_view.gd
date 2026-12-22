@@ -4065,6 +4065,16 @@ func _command(cmd: Array) -> bool:
 				var tw: Array = TWIN_SWITCHES[p1]
 				if flight.set_switch(tw[0], int(cmd[2])):
 					_cockpit_note("%s %s" % [tw[1], tw[2][clampi(flight.switch(tw[0]), 0, tw[2].size() - 1)]])
+		327:
+			# Ours, Modern IAF: MASTER CAUTION held (keys.json record 319, Ctrl + Alt + A; p1 1 pressed, 0 let go): the
+			# lamp out until the next caution, as the 3D cockpit's push-light; the F-15I's castle switch moves the MPD
+			# cautions while it is held (IafMpd, docs/f15i.md §4.2).
+			if cockpit.mpd != null:
+				cockpit.mpd.set_mc_held(p1 == 1)
+			if p1 == 1:
+				cockpit.indicators[0] = false
+				if cockpit_3d != null:
+					cockpit_3d.acknowledge()
 		326:
 			# Ours, Modern IAF: an F-15I system switch (keys.json records 306-318, Ctrl + Alt; the 3D cockpit's switches,
 			# cockpit3d_controls.gd): p1 its index in F15_SWITCHES, p2 its position (-1 the next one round); the bingo

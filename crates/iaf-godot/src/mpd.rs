@@ -36,7 +36,7 @@ impl IafMpd {
 
     /// Display `u`: {shown (a format id, "MENU" on a menu), format (the format under a menu), menu (0, 1, 2), prog,
     /// mm (-1 none), program [[id, master-mode bits]], legends [20, PB1 first], boxed [20], commanded (the take
-    /// command bars), master, hud_cmd (the HUD commanded: "IN CMD")}.
+    /// command bars), master, hud_cmd (the HUD commanded: "IN CMD"), cautions [[column, row, legend]] (fig. 1-11)}.
     #[func]
     fn state(&self, u: i64) -> VarDictionary {
         let u = unit(u);
@@ -45,12 +45,15 @@ impl IafMpd {
         let (t, b) = m.legends(u);
         let program: VarArray =
             d.program.iter().map(|p| varray![mpd::FORMATS[p.0].id, i64::from(p.1)].to_variant()).collect();
+        let cautions: VarArray =
+            m.caution_lines(u).iter().map(|c| varray![i64::from(c.0), i64::from(c.1), c.2].to_variant()).collect();
         vdict! {
             "shown" => m.shown(u), "format" => mpd::FORMATS[d.shown].id, "menu" => i64::from(d.menu),
             "prog" => d.prog, "mm" => d.mm.map_or(-1, i64::from), "program" => &program,
             "legends" => &t.iter().map(GString::from).collect::<PackedStringArray>(),
             "boxed" => &b.iter().map(|x| x.to_variant()).collect::<VarArray>(),
             "commanded" => m.commanded(u), "master" => i64::from(m.master), "hud_cmd" => m.command.0.is_none(),
+            "cautions" => &cautions,
         }
     }
 
@@ -101,6 +104,19 @@ impl IafMpd {
     #[func]
     fn tick(&mut self, dt: f64) {
         self.mpd.tick(dt);
+    }
+
+    /// The jet's cautions on now (`IafFlight.f15_cautions`); `emer_only` both generators off line with the emergency
+    /// generator running (the cautions then only on the MPCD).
+    #[func]
+    fn set_cautions(&mut self, names: PackedStringArray, emer_only: bool) {
+        self.mpd.set_cautions(&names.as_slice().iter().map(|n| n.to_string()).collect::<Vec<_>>(), emer_only);
+    }
+
+    /// MASTER CAUTION held: the castle switch moves the cautions toward a display.
+    #[func]
+    fn set_mc_held(&mut self, held: bool) {
+        self.mpd.mc_held = held;
     }
 
     /// The castle switch pressed: the next move within two seconds takes command.

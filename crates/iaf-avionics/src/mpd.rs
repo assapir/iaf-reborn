@@ -156,7 +156,23 @@ pub struct Mpd {
     pub atdp: bool,
     /// What the VTRS records this frame.
     pub rec: Recording,
+    /// The MPD / MPCD cautions on now, in the order they came (fig. 1-11; `set_cautions`).
+    pub cautions: Vec<String>,
+    /// The display the cautions are on (the right MPD at first; MASTER CAUTION held with the castle switch moves them).
+    pub caution_unit: usize,
+    /// MASTER CAUTION held (the castle switch then moves the cautions).
+    pub mc_held: bool,
+    /// Both generators off line with the emergency generator running: the cautions only on the MPCD, the castle aft
+    /// removing them and a second move restoring them (`off`).
+    emer_only: bool,
+    cautions_off: bool,
 }
+
+/// The cautions that are lights only, not MPD / MPCD cautions (TO 1F-15E-1 p. 1-37: ENGINE, FLT CONTR and HYD the
+/// caution lights panel's major category lights that prompt the MPD cautions; only EMER BST ON and BST SYS MAL are
+/// both a light and an MPD caution, so FUEL LOW and OXYGEN are lights only). L GEN and R GEN show on the MPD as fig.
+/// 1-11 draws L GEN there (the text's "only two" and the figure differ: the figure taken).
+pub const LIGHT_ONLY: [&str; 5] = ["ENGINE", "FLT CONTR", "HYD", "FUEL LOW", "OXYGEN"];
 
 /// Command of the A/G radar is refused within this time to release (s; TO p. 1-81 "Take command operation").
 pub const AG_REFUSE_S: f64 = 15.0;
@@ -190,6 +206,11 @@ impl Default for Mpd {
             ows: OwsMatrix::default(),
             atdp: false,
             rec: Recording::default(),
+            cautions: Vec::new(),
+            caution_unit: RIGHT,
+            mc_held: false,
+            emer_only: false,
+            cautions_off: false,
         }
     }
 }
@@ -341,6 +362,16 @@ impl Mpd {
     /// The castle switch moved (FWD, AFT, TO_LEFT, TO_RIGHT): take command after its press, else the display's next
     /// programmed format (fig. 1-26; the MPCD's first aft move the ADI). True when something changed.
     pub fn castle(&mut self, dir: u8) -> bool {
+        // MASTER CAUTION held: the castle switch moves the cautions toward a display (p. 1-37).
+        if self.mc_held && matches!(dir, AFT | TO_LEFT | TO_RIGHT) && !self.emer_only {
+            self.caution_unit = [MPCD, LEFT, RIGHT][usize::from(dir - AFT)];
+            return true;
+        }
+        // On the emergency generator the aft move removes the cautions, a second one restores them (p. 1-38).
+        if self.emer_only && dir == AFT && self.arm <= 0.0 && !self.cautions.is_empty() {
+            self.cautions_off = !self.cautions_off;
+            return true;
+        }
         let u = match dir {
             FWD => None,
             AFT => Some(MPCD),
@@ -356,6 +387,41 @@ impl Mpd {
             Some(u) => self.scroll(u),
             None => false,
         }
+    }
+
+    /// The cautions on now (the jet's `cautions15` legends, the light-only ones left out); `emer_only` both generators
+    /// off line with the emergency generator running. A caution keeps its place while it stays on; new ones join at
+    /// the end.
+    pub fn set_cautions(&mut self, on: &[String], emer_only: bool) {
+        self.cautions.retain(|c| on.contains(c));
+        for c in on {
+            if !LIGHT_ONLY.contains(&c.as_str()) && !self.cautions.contains(c) {
+                self.cautions.push(c.clone());
+            }
+        }
+        if emer_only != self.emer_only {
+            (self.emer_only, self.cautions_off) = (emer_only, false);
+        }
+    }
+
+    /// The display showing the cautions now (None: removed on the emergency generator).
+    pub fn cautions_on(&self) -> Option<usize> {
+        match (self.emer_only, self.cautions_off) {
+            (true, true) => None,
+            (true, false) => Some(MPCD),
+            _ => Some(self.caution_unit),
+        }
+    }
+
+    /// Display `u`'s caution lines: (column 0..3, row from the top, legend). Fig. 1-11: three columns written left to
+    /// right as they come, the latest at the top of the right column; read as columns filled top down, left to right,
+    /// each as tall as a third of the list (inferred: it gives the figure's five, two, two and one).
+    pub fn caution_lines(&self, u: usize) -> Vec<(u8, u8, &str)> {
+        if self.cautions_on() != Some(u) {
+            return Vec::new();
+        }
+        let rows = self.cautions.len().div_ceil(3).max(1);
+        self.cautions.iter().enumerate().map(|(k, c)| ((k / rows) as u8, (k % rows) as u8, c.as_str())).collect()
     }
 
     /// Take command of the HUD (None) or of the format display `u` shows, when that format can be commanded.
@@ -457,6 +523,35 @@ mod tests {
         m.press(LEFT, 5);
         assert_eq!(id(&m, LEFT), "TSD");
         assert_eq!(m.legends(LEFT).0[10], "M");
+    }
+
+    #[test]
+    fn cautions_in_three_columns_and_moved() {
+        let mut m = Mpd::default();
+        let n = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        m.set_cautions(&n(&["L GEN", "UTL B", "ENGINE", "CAS YAW", "BINGO FUEL"]), false);
+        m.set_cautions(&n(&["L GEN", "UTL B", "ENGINE", "CAS YAW", "BINGO FUEL", "ECS"]), false);
+        assert!(m.caution_lines(LEFT).is_empty());
+        assert_eq!(
+            m.caution_lines(RIGHT),
+            vec![(0, 0, "L GEN"), (0, 1, "UTL B"), (1, 0, "CAS YAW"), (1, 1, "BINGO FUEL"), (2, 0, "ECS")],
+            "fig. 1-11's five, the light-only ENGINE left out"
+        );
+        m.castle(TO_LEFT);
+        assert_eq!(m.caution_unit, RIGHT, "the castle alone steps the format");
+        m.mc_held = true;
+        assert!(m.castle(TO_LEFT));
+        assert_eq!(m.cautions_on(), Some(LEFT));
+        m.mc_held = false;
+        m.set_cautions(&n(&["ECS", "L GEN", "R GEN"]), true);
+        assert_eq!(m.caution_lines(MPCD), vec![(0, 0, "L GEN"), (1, 0, "ECS"), (2, 0, "R GEN")], "on the MPCD only");
+        let shown = m.shown(MPCD);
+        assert!(m.castle(AFT));
+        assert_eq!((m.cautions_on(), m.shown(MPCD)), (None, shown), "aft removes them");
+        m.castle(AFT);
+        assert_eq!(m.cautions_on(), Some(MPCD), "a second move restores them");
+        m.set_cautions(&n(&["ECS"]), false);
+        assert_eq!(m.cautions_on(), Some(LEFT));
     }
 
     #[test]

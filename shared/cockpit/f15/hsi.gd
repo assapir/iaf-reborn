@@ -135,7 +135,10 @@ func draw(d) -> void:
 	if title != "":
 		d.text(Vector2(66.0 - d.text_width(title, 4.5) / 2.0, 110.0), title, 4.5, ink)
 	# The data blocks: the TACAN's lower left, the steerpoint's lower right (fig. 1-29: "TCN 105X / 305 / 16.0 /
-	# 0:02:20", "STR 14B / 105 / 12.0 / 0:01:48").
+	# 0:02:20", "STR 14B / 105 / 12.0 / 0:01:48"). With the MPD cautions on this display they take that space: fig. 1-11
+	# draws the HSI with the cautions and without the data blocks (inferred; the text gives no rule).
+	if not Array(d.st().get("cautions", [])).is_empty():
+		return
 	if not tcn.is_empty():
 		_block(d, Vector2(4.0, 106.0), "TCN %s" % String(tcn.name).left(6), tcn.bearing, float(tcn.range_m), ink)
 	if not stp.is_empty():

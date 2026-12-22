@@ -212,6 +212,9 @@ Terms used on this page:
   compass's PUSH TO SYNC (held). Shift + U (record 211, FUEL QTY SEL) turns its fuel quantity selector; Shift + M
   (record 224) on the ground is its nose gear steering button (the manoeuvring range, again: the normal one). The
   other F-15I console switches are start-up or rare ones and are clicked.
+  Ctrl + Alt + A (record 319, command 327) is MASTER CAUTION, held: the lamp goes out until the next caution, and on
+  the F-15I a castle switch move (the DMS keys) while it is held moves the MPD / MPCD cautions to that display
+  ([f15i.md](f15i.md) §4.2).
 * **Modern IAF's four-ship orders** (the formations, rejoin, RTB, the split into pairs and the regroup, engage my
   target, sort, weapons free, cover me, low level and back to altitude: `IafAi.command` / `IafAi.split` /
   `IafAi.engage` / `IafAi.attack` / `IafAi.sort` / `IafAi.weapons_free`, [ai.md](ai.md) §8.8–§8.11, §20): the radio

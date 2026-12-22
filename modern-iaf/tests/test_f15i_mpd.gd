@@ -102,6 +102,20 @@ func run() -> void:
 	c.dms(3)
 	check(c.mpd.state(1).commanded, "A/G RDR commanded with no release near and the radar in A/G")
 	await _formats(c)
+	# The cautions (fig. 1-11): on the right MPD in three columns, the light-only ones left out; MASTER CAUTION held
+	# (Ctrl + Alt + A, command 327) and the castle left move them to the left MPD.
+	c.mpd.set_cautions(PackedStringArray(["L GEN", "ENGINE", "CAS YAW", "BINGO FUEL"]), false)
+	var cl: Array = c.mpd.state(1).cautions
+	check(
+		cl.size() == 3 and cl[0] == [0, 0, "L GEN"] and cl[2] == [2, 0, "BINGO FUEL"],
+		"the right MPD's cautions %s" % [cl]
+	)
+	tv._command([327, 1, -1])
+	c.dms(2)
+	tv._command([327, 0, -1])
+	check(c.mpd.state(0).cautions.size() == 3 and c.mpd.state(1).cautions.is_empty(), "moved to the left MPD")
+	c.mfds[0].queue_redraw()  # drawn over its format: no script error
+	await frames(2)
 	tv.addon.result = {"pass": true}  # not flown on: no sortie logged at the exit
 
 

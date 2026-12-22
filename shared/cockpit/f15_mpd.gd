@@ -24,6 +24,11 @@ const OUT := 9.0
 ## the close-up render, `_f15i_cockpit_shot.gd` SHOT_MPCD=menu).
 const MPCD_SIDE := [33.0, 54.5, 76.0, 98.0, 120.0]
 const MPCD_TOP := 9.0
+## The MPD / MPCD cautions (fig. 1-11): three columns' centres as the figure draws them over the bottom row's legends
+## (the first over TCN, the second between ILST and GT, the third over ILSN) and the text size, MFD px (the size
+## inferred: the figure is line art; it keeps an 11-letter legend inside its column).
+const CAUTION_X := [25.0, 55.5, 86.0]
+const CAUTION_SIZE := 5.0
 
 ## The formats with the non-programmed record cue (TO 1F-15E-1 p. 1-133), its push button: PB13 (figs. 1-4 and 1-10),
 ## the HSI's PB12 (its PB13 steps the course); the A/A radar draws its own at PB12.
@@ -158,7 +163,21 @@ func draw_format(s: float) -> void:
 			for k in 4:
 				var x: float = (ALONG[k] + ALONG[k + 1]) / 2.0
 				line(Vector2(x, 122.0), Vector2(x, 131.0), MONO, LINE)
+	_cautions(d)
 	end()
+
+
+## The MPD / MPCD cautions on this display (IafMpd state cautions: [column, row, legend], fig. 1-11): three columns,
+## the last row just over the bottom row's legends.
+func _cautions(d: Dictionary) -> void:
+	var lines: Array = d.get("cautions", [])
+	var rows := 0
+	for c in lines:
+		rows = maxi(rows, int(c[1]) + 1)
+	for c in lines:
+		var t := String(c[2])
+		var y := 120.0 - (rows - 1 - int(c[1])) * CAUTION_SIZE * 1.25
+		text(Vector2(CAUTION_X[int(c[0])] - text_width(t, CAUTION_SIZE) / 2.0, y), t, CAUTION_SIZE, MONO)
 
 
 ## MENU 1 / 2: the legends (PROG and the programmed formats boxed while programming), the program in the middle: each

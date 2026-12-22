@@ -882,6 +882,8 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"lamp_test":  # MAL & IND LTS: every lamp lit while held
 			tv.cockpit_3d.lamp_test = on
 		"master_caution":  # the push-light: the MASTER CAUTION lamp out until the next caution
+			if tv.cockpit.mpd != null:  # the F-15I: held, the castle switch moves the MPD cautions (IafMpd)
+				tv.cockpit.mpd.set_mc_held(on)
 			if on:
 				tv.cockpit.indicators[0] = false
 				tv.cockpit_3d.acknowledge()
