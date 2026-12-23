@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-16s' and the F-35I's cabin air, oxygen, fog and canopy (2026-12-23, the user: "2 also need to be done for
+  F16s/F35?"; [cockpit.md](cockpit.md) §5.14):** on the Sufa and the Barak the oxygen regulator, AIR SOURCE, TEMP, the
+  new DEFOG lever and the new CANOPY JETTISON T-handle work: the crew can lack oxygen, the canopy can fog, and it can be
+  thrown off without ejecting. On the F-35I CABIN PRESSURE, DEFOG and IPP EMER OFF do, with a backup oxygen supply, and
+  green formation strips glow with the Lights Master. One system for every jet, the F-15I's. A normal start and flight
+  never fog or lack oxygen. Inferred: the fog's times, the F-35I's cabin schedule. Open: the Sufa's
+  own oxygen system, the F-35I's messages and its backup's duration. `modern-iaf/tests/test_jets_cabin.gd`.
 - **The F-15I Ra'am's console and panel controls (2026-12-23, the user, 21 Dec: "FINISH THE F15I. there should be
   NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.8):** ATDP TEST, the VTRS panel and the HUD's recording clock,
   the secure radio, IFF and volume controls, the throttle levers apart, the fuel panel and indicator, the flight

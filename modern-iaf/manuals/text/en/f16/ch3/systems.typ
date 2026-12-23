@@ -80,4 +80,4 @@ A second failure of the air data puts the #term("FLCS") on its standby gains: *t
 - *Cabin pressure lost or too hot:* oxygen to 100~%, below 25,000 ft and 500 kt, AIR SOURCE to OFF for 10 to 15 seconds and back to NORM#fm[section III, "Cockpit pressure/temperature malfunction", page 3-39].
 - *Smoke or fumes:* any unknown smell is taken as toxic. Oxygen on, 100~% and EMER#fm[section III, "Smoke or fumes", page 3-131].
 
-#in-sim[The CANOPY light shows a canopy that is open or not locked on the ground. With #row("AirSource_knob") at NORM the cabin altitude stays under 27,000 ft. At OFF, DUMP or RAM the cabin has the jet's own altitude #sym.arrow.r *#row("lamp_caution_cabin_press_0") lights above 27,000 ft.*]
+#in-sim[The CANOPY light shows a canopy that is open or not locked on the ground, or jettisoned. No air blast is modelled. With #row("AirSource_knob") at NORM the cabin altitude stays under 27,000 ft. At OFF, DUMP or RAM the cabin has the jet's own altitude #sym.arrow.r *#row("lamp_caution_cabin_press_0") lights above 27,000 ft.* The view narrows when the pilot lacks oxygen: check that #row("PBG") is at ON, and descend below 10,000 ft.]

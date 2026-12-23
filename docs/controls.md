@@ -216,15 +216,16 @@ Terms used on this page:
   288 (command 307), Ctrl + Alt + Q, is the intercom panel's voice warning silence, a minute
   ([f15i.md](f15i.md) §4.5, §6). Records 266–279 are empty slots. The VOL and BRT knobs are clicked in the 3D
   cockpit. Shift + N (record 255) flips its night-vision goggles too.
-  The F-15I's console switches used in flight (command 326, `terrain_view.gd F15_SWITCHES`, [f15i.md](f15i.md) §4.1)
+  The F-15I's console switches used in flight (command 326, `terrain_view.gd JET_SWITCHES`, [f15i.md](f15i.md) §4.1)
   take Ctrl + Alt keys, records 306–318: F the fuel dump, C the CFT emergency transfer's next position, B / V the
   bingo index 100 lb up / down (the sim's one bingo setting, `Settings.bingo_lbs`, as the F-16's DED BINGO), K the
   anti-skid's next position, E the emergency brake / steering handle (pull / reset), G the arresting hook, P / R / Y
-  the pitch, roll and yaw CAS (OFF / ON: ON is the RESET), O the oxygen regulator's 100 %, X its emergency lever's next position (EMERGENCY, NORMAL, TEST MASK), S the
+  the pitch, roll and yaw CAS (OFF / ON: ON is the RESET), O the oxygen regulator's 100 %, X its emergency lever's next position (EMERGENCY, NORMAL, TEST MASK; O and X work on the F-16s too), S the
   compass's PUSH TO SYNC (held). Shift + U (record 211, FUEL QTY SEL) turns its fuel quantity selector; Shift + M
   (record 224) on the ground is its nose gear steering button (the manoeuvring range, again: the normal one). The
   other F-15I console switches are start-up or rare ones and are clicked, as are its lights' knobs, the emergency vent
-  handle and the canopy jettison handle. With the TSD commanded, or the HUD in an A/G master mode, the cursor keys move
+  handle and the canopy jettison handle. So are the F-16s' supply lever, AIR SOURCE, TEMP, DEFOG and CANOPY JETTISON and
+  the F-35I's CABIN PRESSURE and DEFOG ([modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.14). With the TSD commanded, or the HUD in an A/G master mode, the cursor keys move
   its designated ground point.
   Ctrl + Alt + A (record 319, command 327) is MASTER CAUTION, held: the lamp goes out until the next caution, and on
   the F-15I a castle switch move (the DMS keys) while it is held moves the MPD / MPCD cautions to that display

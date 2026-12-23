@@ -15,7 +15,7 @@ use super::gear::{Anchors, Gear, TYRES, Wheels};
 use super::limits::{self, Limits};
 use super::start::{IPP, JFS, RAAM_JFS, StartSpec};
 use crate::Vec3;
-use crate::airframe::TailStrike;
+use crate::airframe::{EcsSpec, TailStrike};
 use crate::atmosphere::air;
 use crate::units::{FT, G, LB, LBF};
 
@@ -145,6 +145,8 @@ pub struct Jet {
     /// Where the tail meets the runway (the airframe definition's `tail_strike`, `SixDof::check_ground`); None: the
     /// touchdown's pitch limit only (the AI-only jets and the Ra'am: no figure).
     pub tail_strike: Option<TailStrike>,
+    /// The cabin's air and the oxygen (the airframe definition's `ecs`, [`super::ecs`]); None: none (the AI-only jets).
+    pub ecs: Option<&'static EcsSpec>,
     /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
     /// ([`Jet::forces_split`]). The Ra'am's 0.71 m: its drawn model's nozzles (FlightGear's F-15 fitted to the true
     /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
@@ -155,6 +157,11 @@ pub struct Jet {
 /// The airframe definition `id`'s tail strike (`shared/extra/planes/<id>/airframe.json`).
 fn tail_strike(id: &str) -> Option<TailStrike> {
     crate::airframe::get(id)?.tail_strike
+}
+
+/// The airframe definition `id`'s cabin air and oxygen.
+fn ecs(id: &str) -> Option<&'static EcsSpec> {
+    crate::airframe::get(id)?.ecs.as_ref()
 }
 
 /// A jet's speed brake: its opening in flight and with the main gear down and locked, deg of the F-16's split
@@ -301,6 +308,7 @@ pub fn mig29a() -> Jet {
         limits: limits::MIG29,
         high_aspect: false,
         tail_strike: None,
+        ecs: None,
         engine_y: 0.0,
     }
 }
@@ -364,6 +372,7 @@ pub fn yak130() -> Jet {
         limits: limits::YAK130,
         high_aspect: true,
         tail_strike: None,
+        ecs: None,
         engine_y: 0.0,
     }
 }
@@ -433,6 +442,7 @@ pub fn g550() -> Jet {
         limits: limits::G550,
         high_aspect: true,
         tail_strike: None,
+        ecs: None,
         engine_y: 0.0,
     }
 }
@@ -466,6 +476,7 @@ pub fn tp1538() -> Jet {
         limits: limits::F16,
         high_aspect: false,
         tail_strike: tail_strike("f16"),
+        ecs: ecs("f16"),
         engine_y: 0.0,
     }
 }
@@ -586,6 +597,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F16,
             high_aspect: false,
             tail_strike: tail_strike("f16"),
+            ecs: ecs("f16"),
             engine_y: 0.0,
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
@@ -618,6 +630,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F16,
             high_aspect: false,
             tail_strike: tail_strike("f16i"),
+            ecs: ecs("f16i"),
             engine_y: 0.0,
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
@@ -653,6 +666,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F35,
             high_aspect: false,
             tail_strike: tail_strike("f35i"),
+            ecs: ecs("f35i"),
             engine_y: 0.0,
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
@@ -699,6 +713,7 @@ pub fn all() -> [Jet; 4] {
             limits: limits::F15,
             high_aspect: false,
             tail_strike: tail_strike("f15i"),
+            ecs: ecs("f15i"),
             engine_y: 0.71,
         },
     ]

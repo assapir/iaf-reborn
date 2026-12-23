@@ -14,6 +14,23 @@
   "wso": true,
   "front_seat_delay": 0.4,
   "canopy_sound": "F15",
+  "ecs": {
+    "switches": ["oxy_supply", "oxy_100", "oxy_emerg", "lox_test", "air_source", "temp_mode", "temp_knob", "anti_fog", "anti_g_test", "emer_vent", "canopy_jett"],
+    "oxygen": {"lox": {"full_l": 10.0, "low_l": 4.0, "crew": 2, "hours": [
+      [30.2, 5.5, 3.2], [30.2, 6.8, 3.9], [30.2, 8.6, 4.8], [30.2, 10.7, 6.0],
+      [25.0, 13.3, 7.6], [22.0, 17.5, 9.8], [23.3, 22.7, 12.8], [31.4, 31.4, 12.8]
+    ]}},
+    "air_source": [
+      {"name": "BOTH", "engines": [true, true], "pressure": true},
+      {"name": "L ENG", "engines": [true, false], "pressure": true},
+      {"name": "R ENG", "engines": [false, true], "pressure": true},
+      {"name": "OFF", "engines": [false, false], "pressure": false}
+    ],
+    "air_start": 0,
+    "fog_at": [0.0, 1.2, -6.2],
+    "fog_size": [1.0, 0.5],
+    "temp_c": [15.0, 30.0]
+  },
   "engine_spool": [3.0, 5.0, 0.0, 0.9],
   "gear_limit": { "kcas": 300, "mach": 0.65 },
   "tail_strike": { "deg": 15, "aft_m": 7.3 },
@@ -41,13 +58,14 @@
     }
   },
   "course": { "empty_kg": 16783, "takeoff_kt": [[16783, 143], [22680, 158], [27063, 167]], "final_aoa_deg": 10.8, "slow_kt": 200, "corner_kt": 420 },
-  "exterior_lights": {"formation": [[-6.45, 0.168, 4.12, 0.44, 0.03], [6.45, 0.168, 4.12, 0.44, 0.03], [-0.64, -0.45, -6.1, 0.9, 0.09], [0.64, -0.45, -6.1, 0.9, 0.09], [-1.85, 0.3, 5.7, 0.9, 0.1], [1.85, 0.3, 5.7, 0.9, 0.1]], "anti_collision": [[-2.3, 0.42, -0.48], [2.3, 0.42, -0.48], [1.82, 3.05, 7.8]], "tail_flood": [[[-1.2, 0.55, 5.2], [-1.75, 2.1, 7.2]], [[1.2, 0.55, 5.2], [1.75, 2.1, 7.2]]]},
+  "exterior_lights": {"formation": [[-6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [-0.64, -0.45, -6.1, 0.9, 0.09, 0.0], [0.64, -0.45, -6.1, 0.9, 0.09, 0.0], [-1.85, 0.3, 5.7, 0.9, 0.1, 0.0], [1.85, 0.3, 5.7, 0.9, 0.1, 0.0]], "anti_collision": [[-2.3, 0.42, -0.48], [2.3, 0.42, -0.48], [1.82, 3.05, 7.8]], "tail_flood": [[[-1.2, 0.55, 5.2], [-1.75, 2.1, 7.2]], [[1.2, 0.55, 5.2], [1.75, 2.1, 7.2]]]},
   "cursor_designates": true,
   "chart_light": {"at": [0.36, 1.29, -5.78], "aim": [0.14, 0.65, -5.71]},
   "below_light": 0.25,
   "notes": {
+    "ecs": "TO 1F-15E-1 pp. 1-141 to 1-147: OXY LOW below 4 l (p. 1-141). The converter's 10 l inferred (its gauge reads litres to 10); the hours 5 l last one of the crew by cabin altitude at NORMAL, 100 % and EMERGENCY are the F-100D manual's oxygen duration table (docs/f15i.md [^f100-lox]; the F-15E on it inferred, its own TO gives no figure); the cockpit's 15 to 30 deg C inferred",
     "cursor_designates": "The cursor keys move the designated ground point with the TSD commanded, or the HUD in an air-to-ground mode (the F-15E's TDC; TO 1F-15E-1 fig. 1-14, the handling inferred).",
-    "exterior_lights": "Points on the exterior model (+X right, +Y up, +Z aft, m), read off TO 1F-15E-1 p. 1-137's places; the exact spots inferred. tail_flood: [lamp, aim]. formation: strips [x (its side), y, z, length, height] laid on the skin.",
+    "exterior_lights": "Points on the exterior model (+X right, +Y up, +Z aft, m), read off TO 1F-15E-1 p. 1-137's places; the exact spots inferred. tail_flood: [lamp, aim]. formation: strips [x (its side), y, z, length, height, the aft end's rise] laid on the skin.",
     "chart_light": "The chart light on the canopy bow, in the cockpit model's frame (the airframe's), inferred.",
     "front_seat_delay": "a dual ejection fires the rear seat first, \"0.4 second delay between rear and front seat catapult initiation\" (TO 1F-15E-1 fig. 1-54); docs/f15i.md §4.7",
     "canopy_sound": "the F-15's clamshell canopy moves on a hydraulic actuator and locks on latches along the sill (TO 1F-15E-1 p. 1-155): its own door sounds, soundprop.json rows SFX_DOOR_CLOSE / SFX_DOOR_OPEN sub F15 (modern-iaf/docs/sound.md §1.7)",

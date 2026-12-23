@@ -245,21 +245,19 @@ func _start(tv: Node, id: String) -> void:
 	check(_lit_now("caution_equip_hot"), "%s: AIR SOURCE OFF, EQUIP HOT" % id)
 	_ctl.put(air, 1.0)
 	check(not _lit_now("caution_equip_hot"), "%s: AIR SOURCE NORM, EQUIP HOT dark" % id)
-	_faults(tv, id, air)
+	_faults(tv, id)
 
 
 ## On the generators: the lamps whose cause is damage or the unpressurised cabin (manuals.md §7, group B).
-func _faults(tv: Node, id: String, air: Dictionary) -> void:
+func _faults(tv: Node, id: String) -> void:
 	var c: Control = tv.cockpit
 	var st: Dictionary = c.state.duplicate()
 	c.state["alt_ft"] = 30000.0
 	c.state["cabin_alt_ft"] = 13000.0
 	check(not _lit_now("caution_cabin_press"), "%s: 30,000 ft at NORM, CABIN PRESS dark" % id)
-	for pos in [0.0, 2.0, 3.0]:
-		_ctl.put(air, pos)
-		var gauge: float = _c3d._prop("f16/cockpit/pressure-ft")
-		check(_lit_now("caution_cabin_press") and gauge == 30000.0, "%s: AIR SOURCE at %d, CABIN PRESS" % [id, pos])
-	_ctl.put(air, 1.0)
+	c.state["cabin_alt_ft"] = 30000.0  # AIR SOURCE's part: ecs.rs and test_jets_cabin.gd
+	check(_lit_now("caution_cabin_press"), "%s: no cabin pressure, CABIN PRESS" % id)
+	check(_c3d._prop("f16/cockpit/pressure-ft") == 30000.0, "%s: its gauge at 30,000 ft" % id)
 	c.state = st
 	var flags: Array = c.damage_flags
 	var lit := func(flag: int, keys: Array) -> bool:

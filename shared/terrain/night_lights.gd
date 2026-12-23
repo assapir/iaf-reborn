@@ -548,9 +548,10 @@ static func add_spots(frame: Node3D, name: String, pts: Array, col: Color) -> Me
 	return _points(frame, "Panel_" + name, at, cols)
 
 
-## Formation lights (electroluminescent strips, not points; TO 1F-15E-1, the look read off a night take-off photo,
-## docs/f15i.md §4.1): each [x, y, z, length, height] a ribbon fore and aft lying on the skin of the side `x` points to,
-## STRIP_LIFT out, glowing evenly and gone by STRIP_GONE_M.
+## Formation lights (electroluminescent strips, not points; TO 1F-15E-1, the look read off night take-off photos,
+## docs/f15i.md §4.1, docs/f35i.md §5.1): each [x, y, z, length, width, rise of the aft end] a ribbon fore and aft
+## lying on the skin of the side `x` points to, STRIP_LIFT out, glowing evenly and gone by STRIP_GONE_M. A slanted one
+## lies on a fin: flat, on the strip the model itself has there (its middle's x, one lean across for its whole length).
 const STRIP_GREEN := Color(0.25, 0.85, 0.65)
 const STRIP_STEPS := 8
 const STRIP_LIFT := 0.015
@@ -560,35 +561,29 @@ const STRIP_GONE_M := 1500.0
 
 
 static func add_strips(frame: Node3D, name: String, strips: Array) -> MeshInstance3D:
-	var skin := []  # [TriangleMesh, frame -> its mesh's space, back]
-	var meshes: Array = frame.find_children("*", "MeshInstance3D", true, false)
-	if frame is MeshInstance3D:
-		meshes.push_front(frame)
-	for mi: MeshInstance3D in meshes:
-		var n := str(mi.name)
-		if mi.mesh == null or not _shown(frame, mi) or n.begins_with("Ldg") or n.begins_with("Panel_"):
-			continue
-		var tris := mi.mesh.generate_triangle_mesh()  # null for the light points
-		if tris != null:
-			var t := _rel(frame, mi)
-			skin.append([tris, t.affine_inverse(), t])
+	var skin := _airframe(frame)
 	var verts := PackedVector3Array()
 	for s: Array in strips:
 		var side := signf(s[0])
+		var over := Vector2(s[3], -s[5]).normalized()  # (y, z) across the strip
+		var lean := _lean(skin, s, over) if s[5] != 0.0 else NAN
 		var last := []
 		for k in STRIP_STEPS + 1:
 			var z: float = s[2] + s[3] * (float(k) / STRIP_STEPS - 0.5)
-			var mid := _skin_x(skin, side, s[1], z)
+			var y: float = s[1] + s[5] * (float(k) / STRIP_STEPS - 0.5)
+			var mid := _skin_x(skin, side, y, z)
 			if is_nan(mid) or absf(mid - s[0]) > STRIP_REACH:
 				last = []
 				continue
 			var edge := []
 			for dy: float in [s[4] * 0.5, -s[4] * 0.5]:
-				var x := _skin_x(skin, side, s[1] + dy, z)
+				var ey := y + dy * over.x
+				var ez := z + dy * over.y
+				var x := mid + lean * dy if not is_nan(lean) else _skin_x(skin, side, ey, ez)
 				# Past an edge of the skin (a wingtip's few cm) the ribbon stands on the middle's x.
 				if is_nan(x) or absf(x - mid) > s[4]:
 					x = mid
-				edge.append(Vector3(x + side * STRIP_LIFT, s[1] + dy, z))
+				edge.append(Vector3(x + side * STRIP_LIFT, ey, ez))
 			if not last.is_empty():
 				verts.append_array([last[0], edge[0], edge[1], last[0], edge[1], last[1]])
 			last = edge
@@ -613,6 +608,34 @@ static func add_strips(frame: Node3D, name: String, strips: Array) -> MeshInstan
 	m.visible = false
 	frame.add_child(m)
 	return m
+
+
+## The airframe's outer meshes, [TriangleMesh, frame -> its mesh's space, back] each: the gear, the lights left out.
+static func _airframe(frame: Node3D) -> Array:
+	var skin := []
+	var meshes: Array = frame.find_children("*", "MeshInstance3D", true, false)
+	if frame is MeshInstance3D:
+		meshes.push_front(frame)
+	for mi: MeshInstance3D in meshes:
+		var n := str(mi.name)
+		if mi.mesh == null or not _shown(frame, mi) or n.begins_with("Ldg") or n.begins_with("Panel_"):
+			continue
+		var tris := mi.mesh.generate_triangle_mesh()  # null for the light points
+		if tris != null:
+			var t := _rel(frame, mi)
+			skin.append([tris, t.affine_inverse(), t])
+	return skin
+
+
+## The skin's mean slope across the strip `s`: x per m along `over` (y, z).
+static func _lean(skin: Array, s: Array, over: Vector2) -> float:
+	var lean := 0.0
+	for k in STRIP_STEPS + 1:
+		var at := Vector2(s[1], s[2]) + Vector2(s[5], s[3]) * (float(k) / STRIP_STEPS - 0.5)
+		var up: Vector2 = at + over * s[4]
+		var down: Vector2 = at - over * s[4]
+		lean += _skin_x(skin, signf(s[0]), up.x, up.y) - _skin_x(skin, signf(s[0]), down.x, down.y)
+	return lean / (2.0 * s[4] * (STRIP_STEPS + 1))
 
 
 ## The outermost skin's x on `side` (±1) at height `y`, station `z` (frame space); NAN where there is none.

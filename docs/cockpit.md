@@ -726,7 +726,8 @@ occlusion, 2.0 MB; built by
   reads the cockpit's table `<model>_controls.json` (node -> `click` / `turn` key command): the pointer over a
   control lights it, a click, the wheel or a drag sends its command through the key path. The F-16's: the SYM wheel,
   the HUD's DAY / AUTO BRT / NIGHT switch (node `HUD_MODE`, cut out of the console body by
-  `tools/f16d/split_control.py` after each build), the CMDS panel's PRGM knob (added by `tools/f16d/cmds_knobs.py` after
+  `tools/f16d/split_control.py` after each build), DEFOG and CANOPY JETTISON (added by
+  `tools/f16d/side_controls.py` after each build), the CMDS panel's PRGM knob (added by `tools/f16d/cmds_knobs.py` after
   each build) and the start-up switches (modern-iaf/docs/cockpit.md §5.1, §5.2, §5.13).
 * **HUD mask, tried and dropped (2026-10-30):** a `clip_children` parent drawing the glass's outline. Its canvas
   group showed a stale copy of the 3D view in a rectangle over the screen while the DASH drew; the shader mask
@@ -797,7 +798,8 @@ occlusion, 2.0 MB; built by
     earlier fighters' systems hold 5 psi above 23,000 ft[^f22-press]; the F-16's own manual figure is open;
   * the EPU fuel gauge: the hydrazine left (`cockpit3d.gd` `_epu`);
   * the liquid oxygen quantity: 5 L (full) and the oxygen regulator's pressure 75 psi (FlightGear's values with
-    oxygen aboard): fixed, the game has no oxygen system (inferred).
+    oxygen aboard): fixed, the original game has no oxygen system (inferred);
+    Modern IAF's cabin and oxygen are [modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.14.
 * **Lamps** (`iaf-avionics` `cockpit3d.rs` `Cockpit3d::raw`; a lit lamp glows with its own art, a `select` lamp shows
   only when lit), from the state the 2D panel's lamps read:
 

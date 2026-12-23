@@ -30,12 +30,28 @@
   "gear_limit": { "kcas": 300, "mach": 0.65 },
   "tail_strike": { "deg": 21, "aft_m": 3.9 },
   "cg_aft_m": 0.55,
+  "exterior_lights": {"formation": [[1.64, 0.1, -4.05, 0.4, 0.07, 0.0], [-1.64, 0.1, -4.05, 0.4, 0.07, 0.0], [1.69, 0.1, -3.55, 0.4, 0.07, 0.0], [-1.69, 0.1, -3.55, 0.4, 0.07, 0.0], [1.977, 1.645, 4.125, 0.59, 0.07, 0.61], [-1.977, 1.645, 4.125, 0.59, 0.07, 0.61]]},
+  "ecs": {
+    "switches": ["cabin_press", "defog"],
+    "oxygen": "generator",
+    "air_source": [
+      {"name": "DUMP", "engines": [true, true], "pressure": false},
+      {"name": "NORM", "engines": [true, true], "pressure": true},
+      {"name": "ALTN", "engines": [true, true], "pressure": true}
+    ],
+    "air_start": 1,
+    "fog_at": [0.0, 1.3, -5.95],
+    "fog_size": [2.6, 1.2],
+    "temp_c": [15.0, 30.0]
+  },
   "jammer": { "burn_through": 0.3 },
   "rcs": { "front_m2": 0.0015, "side_m2": 0.05, "rear_m2": 0.01, "bays_open_m2": 1.0, "store_m2": 0.5 },
   "receptacle": [2.5, 0.0, 1.15],
   "receptacle_door": "up",
   "course": {"empty_kg": 13290, "takeoff_kt": [[13290, 153], [21568, 181], [29000, 202]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 360},
   "notes": {
+    "exterior_lights": "the green formation strips, points on the exterior model (+X right, +Y up, +Z aft, m), as on the F-15I: two on each side just behind the intake's lip and one on each fin's outer face, on the model's own strip; number, place, length and slant measured on a US Air Force night photo of an F-35A with them lit, 17 August 2022 (docs/f35i.md §5.1 [^lak-night])",
+    "ecs": "the power and thermal management system cools and pressurises the cockpit, supplies the pilot's oxygen and defogs the canopy; with its integrated power package (IPP) lost the oxygen generator and the pressure go and a backup oxygen supply takes over (sources: modern-iaf/docs/cockpit.md 5.14). ALTN as NORM and the 15 to 30 deg C inferred; the backup's duration is open, so it does not run out",
     "receptacle": "on the spine behind the cockpit (modern-iaf/docs/research/air-refuelling.md §6): read off the model, 1.4 m behind the canopy's aft end on the spine's top (inferred)",
     "jammer": "Modern IAF only: the self-protection jamming of the AN/ASQ-239 suite (BAE: \"evasion, engagement, countermeasure, and jamming options\") and the AN/APG-81's electronic attack (Northrop Grumman, via Wikipedia), with Israel's own Elbit EW equipment in the F-35I (Aviation Week 2011, Flight International 2012; via Wikipedia, second-hand; details not public): docs/f35i.md §7.1. The J key stands in for its controls (open); the share is the Sufa's 0.3 (inferred: no jammer's power is published); against the jet's small cross-section it holds a radar to a short burn-through (docs/ai.md §15.6)",
     "receptacle_door": "its doors open upward (modern-iaf/docs/research/air-refuelling.md §6, second-hand); one leaf about its aft edge: inferred",

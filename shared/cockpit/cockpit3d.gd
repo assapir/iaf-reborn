@@ -864,10 +864,9 @@ func _lighting() -> void:
 		mat.emission = (e[0] * n.x + e[2] * n.y) if cockpit.night else e[1] * day
 
 
-## Ours, the F-15I's windshield fog (TO 1F-15E-1 p. 1-143; iaf-flight ecs.rs): a soft pane just behind the HUD's
-## combiner, made at its first use. `fog_shown` holds it for the screenshots (-1: the flight model's).
-const FOG_AT := Vector3(0.0, 1.2, -6.2)
-const FOG_SIZE := Vector2(1.0, 0.5)
+## Ours, the windshield's or canopy's fog (iaf-flight ecs.rs; modern-iaf/docs/cockpit.md §5.14): a soft pane before the
+## pilot (airframe.json `ecs.fog_at`, `fog_size`), made at its first use. `fog_shown` holds it for the screenshots (-1:
+## the flight model's).
 const FOG_SHADER := preload("res://shared/cockpit/windshield_fog.gdshader")
 var fog_shown := -1.0
 var _fog_pane: MeshInstance3D
@@ -879,8 +878,11 @@ func _fog(level: float) -> void:
 	if _fog_pane == null:
 		if _cabin == null:
 			return
+		var ecs: Dictionary = Settings.airframe(_type).get("ecs", {})
+		if ecs.is_empty():
+			return
 		var q := QuadMesh.new()
-		q.size = FOG_SIZE
+		q.size = Vector2(ecs.fog_size[0], ecs.fog_size[1])
 		var m := ShaderMaterial.new()
 		m.shader = FOG_SHADER
 		_fog_pane = MeshInstance3D.new()
@@ -889,7 +891,7 @@ func _fog(level: float) -> void:
 		_fog_pane.material_override = m
 		_fog_pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_cabin.add_child(_fog_pane)
-		_fog_pane.position = FOG_AT
+		_fog_pane.position = Vector3(ecs.fog_at[0], ecs.fog_at[1], ecs.fog_at[2])
 	_fog_pane.visible = level > 0.001
 	var mat := _fog_pane.material_override as ShaderMaterial
 	mat.set_shader_parameter("fog", level * 0.9)
@@ -1078,6 +1080,7 @@ func _dimmer(prop: String) -> float:
 const EXT := "controls/lighting/ext-lighting-panel/"
 const LAND_TAXI := "f35i/lights/land-taxi"
 const LIGHTS_MASTER := "f35i/lights/master"
+const FORMATION := "f15i/console/lt_formation"  # the F-15I's own exterior lights panel
 const FLOOD_DIM := 0.35  # the tail floods' DIM (inferred)
 var _type := 0
 var _canopy_off := false
@@ -1090,7 +1093,7 @@ func lights_master() -> int:
 	if not _rest.has(LAND_TAXI):
 		return -1
 	# The F-15I's key goes to BRT (its POSITION knob's sixth step).
-	var bright := 6.0 if Settings.airframe(_type).has("exterior_lights") else 1.0
+	var bright := 6.0 if _rest.has(FORMATION) else 1.0
 	switches[LIGHTS_MASTER] = 0.0 if _knob(LIGHTS_MASTER) > 0.5 else bright
 	return roundi(switches[LIGHTS_MASTER])
 
@@ -1103,15 +1106,17 @@ func ext_lights() -> Dictionary:
 		_ext.wing = 1.0 if on else 0.0
 		_ext.strobe = on
 		var spots: Dictionary = Settings.airframe(_type).get("exterior_lights", {})
-		if not spots.is_empty():  # the F-15I's own panel (TO 1F-15E-1 p. 1-137)
+		_ext.spots = spots
+		if not _rest.has(FORMATION):  # the F-35I's formation strips with its navigation lights
+			_ext.merge({"form": _ext.wing, "flash": false, "anti_coll": false, "flood": 0.0}, true)
+		else:  # the F-15I's own panel (TO 1F-15E-1 p. 1-137)
 			var powered: bool = cockpit.power >= 2
 			# POSITION: 0 OFF, 1-5, 6 BRT, 7 FLASH
 			var p := roundi(_knob(LIGHTS_MASTER)) if powered else 0
 			_ext.wing = minf(p / 6.0, 1.0)
 			_ext.flash = p == 7
 			_ext.strobe = false
-			_ext.spots = spots
-			_ext.form = clampf(_knob("f15i/console/lt_formation"), 0.0, 1.0) if powered else 0.0
+			_ext.form = clampf(_knob(FORMATION), 0.0, 1.0) if powered else 0.0
 			_ext.anti_coll = powered and _knob("f15i/console/lt_anti_coll") > 0.5
 			if _ext.anti_coll:  # the position lights go steady and bright, whatever the knob (TO)
 				_ext.wing = 1.0
@@ -2048,15 +2053,21 @@ func _inputs() -> PackedFloat64Array:
 	var ecs_air := -1.0
 	var av_bit := false
 	var lox := _lox
+	var oxy_psi := OXY_PSI
+	var cabin: Dictionary = {}
+	if tv != null and tv.get("flight") != null and tv.flight.has_method("cabin"):
+		cabin = tv.flight.cabin()
+	if not cabin.is_empty():
+		ecs_air = float(bool(cabin.ecs_air))
+		lox = float(cabin.lox_shown)
+		oxy_psi = float(cabin.oxy_psi)
+		_fog(float(cabin.fog) if fog_shown < 0.0 else fog_shown)
 	var flaps := 0.0
 	var to_trim := false
 	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
-		ecs_air = float(bool(f15.get("ecs_air", true)))
-		_fog(float(f15.get("fog", 0.0)) if fog_shown < 0.0 else fog_shown)
 		av_bit = int(f15.get("bit", 0)) == 3
-		lox = float(f15.get("lox_shown", lox))
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
 		cockpit.cas_bit = int(f15.get("bit", 0))
@@ -2152,7 +2163,8 @@ func _inputs() -> PackedFloat64Array:
 			float(int(legs[2])),
 			float(String(cockpit.nav.get("fly_up", "")) == "TF FAIL"),
 			float(bool(cockpit.nav.get("active", false)) and bool(cockpit.nav.get("operating", false))),
-			float(a.get("canopy_open")) if a != null else 0.0,
+			# The F-16's CANOPY light with its canopy jettisoned: not down and locked (the F-15I's stays as it was).
+			1.0 if _canopy_off and cockpit.mpd == null else (float(a.get("canopy_open")) if a != null else 0.0),
 			float(bit),
 			float(cockpit.up("ufc")),
 			float(bool(twd.get("open", true))),
@@ -2196,6 +2208,7 @@ func _inputs() -> PackedFloat64Array:
 			float(to_trim),
 			float(bool(vtrs.get("recording", {}).get("any", false))),
 			float(bool(vtrs.get("eot", false))),
+			oxy_psi,
 		]
 	)
 
@@ -2554,9 +2567,11 @@ const HYD_PSI := 3000.0
 ## The EPU fuel (hydrazine) gauge's full tank: FlightGear's 10 min (f16-base.xml hydrazine-minutes), the flight
 ## manual's "minimum operation of 10 minutes (HYDRAZN light on)" (_epu).
 const EPU_FULL_MIN := 10.0
-## The liquid oxygen quantity (FlightGear's full 5 L): full, the sim breathes none (inferred); the OXY QTY test drives
-## the quantity's pointer down (_systems).
+## The liquid oxygen quantity (FlightGear's full 5 L) where the flight model has no oxygen system (the 1998 one): full;
+## the OXY QTY test drives the quantity's pointer down (_systems).
 const LOX_FULL_L := 5.0
+## The oxygen regulator's supply pressure, psi (FlightGear's), where the flight model has no oxygen system.
+const OXY_PSI := 75.0
 
 # The F-16s' controls that moved only until 2026-11-19 (modern-iaf/docs/cockpit.md §5.9), read each frame from
 # `switches`: the EPU, the OXY QTY test, the LG warning horn and its silencer, the AUDIO panels' knobs, VOICE MESSAGE,

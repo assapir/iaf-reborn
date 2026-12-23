@@ -1093,9 +1093,9 @@
 		{
 			"doubleSided":true,
 			"emissiveFactor":[
-				0.004,
-				0.02,
-				0.004
+				0.0,
+				0.0,
+				0.0
 			],
 			"name":"Glowing_green",
 			"pbrMetallicRoughness":{
@@ -4732,7 +4732,7 @@
 		{
 			"bufferView":279,
 			"componentType":5123,
-			"count":552,
+			"count":276,
 			"type":"SCALAR"
 		},
 		{
@@ -4766,7 +4766,7 @@
 		{
 			"bufferView":283,
 			"componentType":5123,
-			"count":72,
+			"count":36,
 			"type":"SCALAR"
 		},
 		{

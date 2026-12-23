@@ -21,8 +21,8 @@ No climb schedule of the F-35 is public: open. Two public rules shape the first 
   [Cautions], [The messages of the caution and warning system (@warnings).], [#ctl("lamp_master_caution_0") and the display's messages.],
   [Fuel], [The total fuel, read from the display's fuel page. In a formation each pilot calls it; "same" means within 500 lb of the leader's#afi[paragraph 3.14.3].], [The display shows the fuel (@pcd). One jet: nothing to call.],
   [G-suit], [The hose is connected.], [Not modelled.],
-  [Oxygen], [The supply to the mask.], [Not modelled.],
-  [Cabin altitude], [The cabin's pressure, against the jet's height.], [Not modelled.],
+  [Oxygen], [The supply to the mask.], [Always on: the generator, or its backup.],
+  [Cabin altitude], [The cabin's pressure, against the jet's height.], [Modelled (@canopy-seat); no display shows it.],
   [Largest g], [The largest g the jet has recorded so far.], [Not modelled.],
 )
 

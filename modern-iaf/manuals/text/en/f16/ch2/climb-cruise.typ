@@ -20,12 +20,12 @@ The real jet climbs on a schedule: an airspeed held until it meets a Mach number
   table.header(..([Check], [In the real jet], [In the sim]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
   [Fuel], [The quantity, that the external tanks feed, and that the forward and aft tanks stay in balance. The pilot turns #row("FQS_sel-knob") through its positions and adds the pointers up against the total.], [#row("anim110") shows the fuel, and every position of the knob shows its tanks (@fuel).],
   [FUEL QTY SEL], [Back to NORM. Only there the jet moves fuel forward by itself, warns of trapped fuel, and counts the bingo warning from the fuel in the fuselage#fm[section II, "Climb/in-flight/operational checks", the note under item 2, page 2-22].], [At NORM the jet moves fuel forward by itself; out of NORM it does not. The bingo counts all the fuel, which is the fuselage's once the other tanks are empty, as they empty first. External fuel is never trapped, so there is no trapped-fuel warning (@fuel).],
-  [Oxygen], [The regulator's flow and pressure.], [Not modelled.],
+  [Oxygen], [The regulator's flow and pressure.], [#row("anim149") and #row("anim120") work.],
   [Cabin pressure], [#row("anim104") against the jet's height.], [The gauge works. #row("lamp_caution_cabin_press_0") works.],
   [Engine], [#term("RPM"), #term("FTIT"), nozzle, oil pressure: steady and inside their limits (@limits-engine).], [The gauges show the engine's values.],
 )
 
-#idx("Cabin pressure")#warning[The CABIN PRESS caution light comes on only when the cabin is above 27,000 ft#fm[section II, "Climb/in-flight/operational checks", the warning under item 4, page 2-23]. A cabin that loses its pressure more slowly gives no light on the way: the pilot loses oxygen without a warning (hypoxia) and thinks ever less clearly. This is why the gauge is read in every check, and why the mask stays on at height. The action is in @emergency-systems. In the sim the pilot is not affected.]
+#idx("Cabin pressure")#warning[The CABIN PRESS caution light comes on only when the cabin is above 27,000 ft#fm[section II, "Climb/in-flight/operational checks", the warning under item 4, page 2-23]. A cabin that loses its pressure more slowly gives no light on the way: the pilot loses oxygen without a warning (hypoxia) and thinks ever less clearly. This is why the gauge is read in every check, and why the mask stays on at height. The action is in @emergency-systems. In the sim the view narrows, and then the pilot passes out (@emergency-cockpit).]
 
 === Fuel against bingo <cruise-bingo>
 

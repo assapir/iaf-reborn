@@ -5,7 +5,7 @@
 use super::aero::{Flow, Surfaces, add_drag, coefficients, lef_schedule};
 use super::autopilot::{self, F16Autopilot, Panel as ApPanel, Sensed};
 use super::body::{Body, MAX_FRAME, MAX_STEP, Quat};
-use super::ecs::{EcsInputs, F15Systems};
+use super::ecs::{Ecs, EcsInputs, F15Systems};
 use super::engine::Engine;
 use super::failures::{Failure, Failures, Inputs as FailureInputs};
 use super::fcs::{Fcs, Pilot, Sensors};
@@ -232,6 +232,8 @@ pub struct SixDof {
     brakes: Brakes,
     /// The F-15E's own systems (a jet with its tank set, [`TankSet::F15e`]).
     f15: Option<F15Systems>,
+    /// The cabin's air and the oxygen (a jet whose definition has them: [`Jet::ecs`]).
+    ecs: Option<Ecs>,
     /// The runways' arresting cables and the hook's catch (the F-15E's hook; `gear.rs` [`Arrest`]).
     pub arrest: Arrest,
 }
@@ -324,6 +326,7 @@ impl SixDof {
                 TankSet::F15e => Tanks::f15e(jet.fuel_lb),
             },
             f15: (jet.tank_set == TankSet::F15e).then(F15Systems::default),
+            ecs: jet.ecs.map(Ecs::new),
             arrest: Arrest::default(),
             stores_kg: 0.0,
             stores_cd: 0.0,
@@ -525,6 +528,7 @@ impl SixDof {
                 self.start_seq.shutdown(); // stopped since its last start: from the beginning
             }
             self.start_seq.begin(&self.jet.start);
+            self.ipp_cut(false);
         }
     }
 
@@ -723,7 +727,18 @@ impl SixDof {
         if step == "engine" && !self.fuel_feeds() {
             return Err("no_fuel"); // MASTER FUEL or ENG FEED off, or an empty tank: nothing to light
         }
-        self.start_seq.press(&self.jet.start, step)
+        let r = self.start_seq.press(&self.jet.start, step);
+        if step == "starter" && r != Err("no_power") {
+            self.ipp_cut(false);
+        }
+        r
+    }
+
+    /// The F-35I's IPP, whose air the cockpit breathes, switched off (its switch or EMER OFF) or on again.
+    fn ipp_cut(&mut self, cut: bool) {
+        if let Some(e) = self.ecs.as_mut().filter(|_| self.jet.start.starter_emergency) {
+            e.ipp_cut = cut;
+        }
     }
 
     /// A checklist switch set: `want` 1 on ([`SixDof::start_step`]), -1 off, 0 the other way from its position
@@ -737,19 +752,22 @@ impl SixDof {
             self.start_seq.canopy_set(want); // the lever, the key's whole sequence (`want` 0)
             return Ok(());
         }
-        if want > 0 || (want == 0 && !self.start_seq.on(step)) {
+        if want > 0 || (want == 0 && !self.start_on(step)) {
             return self.start_step(step);
         }
         if step == "engine" {
             return self.start_step("cutoff");
         }
+        if step == "starter" {
+            self.ipp_cut(true);
+        }
         self.start_seq.release(step);
         Ok(())
     }
 
-    /// The position of checklist step `step`'s switch ([`Sequence::on`]).
+    /// The position of checklist step `step`'s switch ([`Sequence::on`]; an IPP switched off is off with the engine lit).
     pub fn start_on(&self, step: &str) -> bool {
-        self.start_seq.on(step)
+        self.start_seq.on(step) && !(step == "starter" && self.ecs.is_some_and(|e| e.ipp_cut))
     }
 
     /// The position of a switch of three positions ([`Sequence::position`]: MAIN PWR, the JFS, RDR ALT).
@@ -899,8 +917,29 @@ impl SixDof {
         }
     }
 
-    /// The F-15E's systems over a frame of `dt` s: the hook and the steering range, the T/O TRIM and the BIT, the ECS
-    /// and the oxygen, the AHRS.
+    /// The cabin's air and the oxygen over a frame of `dt` s.
+    fn ecs_step(&mut self, dt: f64) {
+        let running = self.engine_on && self.start_seq.phase == Phase::Running;
+        // The F-35I's air comes from its IPP, which runs on with the engine out.
+        let air = running || (self.jet.start.starter_emergency && self.power() == 2);
+        let Some(e) = self.ecs.as_mut() else { return };
+        let b = &self.body;
+        let (_, _, sound) = atmosphere(-b.pos.z);
+        let i = EcsInputs {
+            alt_ft: -b.pos.z / super::FT,
+            engines: [air; 2],
+            oat_c: sound * sound / (1.4 * 287.05) - 273.15,
+            g: -self.accel_g.z,
+        };
+        e.step(dt, &i);
+    }
+
+    /// The cabin's air and the oxygen, None on a jet without them.
+    pub fn ecs(&self) -> Option<&Ecs> {
+        self.ecs.as_ref()
+    }
+
+    /// The F-15E's systems over a frame of `dt` s: the hook and the steering range, the T/O TRIM and the BIT, the AHRS.
     fn f15_step(&mut self, dt: f64) {
         let (_, utl) = self.f15_hyd();
         let Some(r) = self.f15.as_mut() else { return };
@@ -918,15 +957,6 @@ impl SixDof {
         }
         r.fuel.pump_failed |= self.failures.on(Failure::XferPump);
         let b = &self.body;
-        let (_, _, sound) = atmosphere(-b.pos.z);
-        let running = self.engine_on && self.start_seq.phase == Phase::Running;
-        let i = EcsInputs {
-            alt_ft: -b.pos.z / super::FT,
-            engines: [running; 2],
-            oat_c: sound * sound / (1.4 * 287.05) - 273.15,
-            g: -self.accel_g.z,
-        };
-        r.ecs.step(dt, &i);
         // The magnetic heading: the true one (the game's world has no magnetic variation).
         r.ahrs.step(dt, b.att.euler().2.to_degrees(), r.lat_deg);
     }
@@ -1028,7 +1058,7 @@ impl SixDof {
         flt |= rat.1 || rat.2;
         add(r.brakes.caution(self.controls().gear_down), "ANTI-SKID");
         add(r.brakes.hook_caution(), "HOOK");
-        add(r.ecs.oxy_low(), "OXY LOW");
+        add(self.ecs.is_some_and(|e| e.oxy_low()), "OXY LOW");
         add(engine, "ENGINE");
         add(flt, "FLT CONTR");
         add(hyd, "HYD");
@@ -1092,6 +1122,9 @@ impl SixDof {
         {
             return true;
         }
+        if self.ecs.as_mut().is_some_and(|e| e.set(name, pos)) {
+            return true;
+        }
         let n = match name {
             "eng_feed" => ENG_FEED.len(),
             "fuel_qty_sel" => FUEL_QTY_SEL.len(),
@@ -1136,6 +1169,9 @@ impl SixDof {
     /// A fuel or brake switch's position ([`SixDof::set_switch`]'s values), -1 for another name.
     pub fn switch(&self, name: &str) -> i8 {
         if let Some(v) = self.f15.as_ref().and_then(|r| r.get(name)) {
+            return v;
+        }
+        if let Some(v) = self.ecs.as_ref().and_then(|e| e.get(name)) {
             return v;
         }
         match name {
@@ -1270,6 +1306,7 @@ impl SixDof {
             }
         }
         self.f15_step(dt);
+        self.ecs_step(dt);
         // A trim runaway: the roll trim runs to its stop at the trim's rate.
         if self.failures.on(Failure::TrimRunaway) {
             self.roll_trim = crate::aircraft::step_roll_trim(self.roll_trim as f32, 1.0, dt as f32, 100) as f64;
@@ -1491,7 +1528,7 @@ impl SixDof {
             _ => self.surfaces.dsb,
         };
         // An unconscious crew lets go of the stick and pedals (`ecs.rs`).
-        let out = self.f15.is_some_and(|r| r.ecs.unconscious());
+        let out = self.ecs.is_some_and(|e| e.unconscious());
         // The autopilot's commands stand in the stick's place, so only a hand-flown stick goes slack.
         let (stick_x, stick_y) = if out && !self.ap_flying { (0.0, 0.0) } else { (stick_x, stick_y) };
         let pilot = Pilot {
@@ -2233,7 +2270,7 @@ fn travel_to_lever(travel: f64) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{SB_MAX_UNITS, SixDof, probe_aoa};
+    use super::{EcsInputs, SB_MAX_UNITS, SixDof, probe_aoa};
     use crate::aircraft::Crash;
     use crate::sixdof::Flow;
     use crate::sixdof::{Quat, jets};
@@ -3015,6 +3052,45 @@ mod tests {
         }
     }
 
+    /// An AI's jet leaves its cabin's switches alone: its engine out at any height, its crew keep flying it.
+    #[test]
+    fn an_ai_jets_crew_stay_awake() {
+        for jet in jets::all() {
+            let mut f = airborne(jet);
+            f.set_ap_flying(true);
+            f.engine_off();
+            for _ in 0..600 {
+                f.ecs_step(1.0);
+            }
+            let mut e = f.ecs.unwrap();
+            for _ in 0..600 {
+                e.step(1.0, &EcsInputs { alt_ft: 40_000.0, oat_c: -56.0, g: 1.0, ..EcsInputs::default() });
+            }
+            assert!(f.ecs.unwrap().hypoxia == 0.0 && e.hypoxia == 0.0 && e.cabin_ft > 39_000.0, "{}", f.jet.name);
+        }
+    }
+
+    /// The IPP switched off with the engine lit stays off (EMER OFF springs back) until its switch turns it on; the
+    /// F-16's JFS has no part in the cabin.
+    #[test]
+    fn the_f35is_ipp_switched_off_takes_its_cabin_air() {
+        for jet in jets::all() {
+            let mut f = airborne(jet);
+            let ipp = jet.start.starter_emergency;
+            f.start_switch("starter", -1).unwrap();
+            f.ecs_step(1.0);
+            assert_eq!((f.start_on("starter"), f.ecs.unwrap().air_on), (!ipp, !ipp), "{}", jet.name);
+            f.start_switch("starter", 0).unwrap();
+            f.ecs_step(1.0);
+            assert!(f.start_on("starter") && f.ecs.unwrap().air_on, "{}", jet.name);
+            // The start engine command flies the whole checklist, the IPP's switch too.
+            f.start_switch("starter", -1).unwrap();
+            f.engine_off();
+            f.start_engine();
+            assert!(!f.ecs.unwrap().ipp_cut, "{}", jet.name);
+        }
+    }
+
     #[test]
     fn the_f15s_speed_brake_retracts_past_25_units_and_an_unconscious_crew_lets_go() {
         let mut f = airborne(raam());
@@ -3040,19 +3116,19 @@ mod tests {
         // Out of oxygen (held: the test flies too low to stay so) the stick does nothing.
         let mut last = most;
         for _ in 0..240 {
-            if let Some(r) = f.f15.as_mut() {
-                r.ecs.hypoxia = 1.0;
+            if let Some(e) = f.ecs.as_mut() {
+                e.hypoxia = 1.0;
             }
             last = run(&mut f, 0, 1.0).0;
         }
-        assert!(f.f15.unwrap().ecs.unconscious());
+        assert!(f.ecs.unwrap().unconscious());
         assert!(last < SB_MAX_UNITS, "the full pull still flies the jet: {last}");
         // The autopilot's commands still fly it.
         f.set_ap_flying(true);
         let mut most = last;
         for _ in 0..120 {
-            if let Some(r) = f.f15.as_mut() {
-                r.ecs.hypoxia = 1.0;
+            if let Some(e) = f.ecs.as_mut() {
+                e.hypoxia = 1.0;
             }
             most = most.max(run(&mut f, 0, 1.0).0);
         }

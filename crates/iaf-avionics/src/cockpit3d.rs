@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 100] = [
+pub const INPUTS: [&str; 101] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -94,7 +94,7 @@ pub const INPUTS: [&str; 100] = [
     "flare_bingo",
     "chaff_ago_s", // seconds since the last chaff release (player_weapons.gd dispensed_at)
     "flare_ago_s",
-    "ecs_air",     // the F-15I's ECS has bleed air (IafFlight.f15_systems ecs_air), -1 on another jet
+    "ecs_air",     // conditioned air reaches the cockpit (IafFlight.cabin ecs_air), -1 on a jet without an ECS
     "av_bit_fail", // a BIT ended in NO GO (the F-15I's CAS BIT, IafFlight.f15_systems bit 3)
     "ind_ai",      // the RWR's AI / SAM lamps (cockpit.indicators[3], [4]; rwr.gd lamps)
     "ind_sam",
@@ -110,6 +110,7 @@ pub const INPUTS: [&str; 100] = [
     "to_trim_light", // the F-15I's T/O TRIM light (IafFlight.f15_systems to_trim_light)
     "vtrs_rec",      // the F-15I's VTRS recording (IafMpd vtrs)
     "vtrs_eot",      // its tape at the end
+    "oxy_psi",       // the oxygen regulator's supply pressure, psi (IafFlight.cabin)
 ];
 
 fn slot(name: &str) -> usize {
@@ -126,8 +127,6 @@ pub const PHASE_OTHER: f64 = 3.0;
 pub const HYD_PSI: f64 = 3000.0;
 /// HYD / OIL PRESS's threshold: 1000 psi in the game's pressure (bar).
 pub const HYD_LOW: f64 = 1000.0 / 14.504;
-/// The oxygen regulator's pressure, psi.
-pub const OXY_PSI: f64 = 75.0;
 /// FlightGear's slip ball: our specific forces in g to ft/s².
 const FT_S2_PER_G: f64 = 32.174;
 /// OXY LOW below this, L.
@@ -690,7 +689,7 @@ impl Cockpit3d {
             "f16/cockpit/pressure-ft" => Src::CabinAlt,
             "f16/cockpit/hydrazine-minutes" => s("hydrazine_min"),
             "f16/cockpit/oxygen-liters-output" => s("lox_l"),
-            "f16/avionics/oxy-psi" => Src::Const(OXY_PSI),
+            "f16/avionics/oxy-psi" => s("oxy_psi"),
             "controls/gear/gear-down" => Src::GearDown,
             "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated" => s("aoa"),
             "f16/fuel/hand-fwd-lag" => s("fuel_fwd"),
@@ -763,9 +762,10 @@ impl Cockpit3d {
         }
     }
 
-    /// The cabin's altitude, ft: the pressure schedule's with AIR SOURCE at NORM; the jet's own at OFF, DUMP and RAM.
+    /// The cabin's altitude, ft: the flight model's on a jet with an ECS; without one (the original game's F-16) the
+    /// pressure schedule's with AIR SOURCE at NORM and the jet's own at OFF, DUMP and RAM.
     fn cabin_alt(&self, f: &Frame) -> f64 {
-        let norm = self.sw_or(f, AIR_SOURCE, 1.0).round() == 1.0;
+        let norm = f.inputs[slot("ecs_air")] >= 0.0 || self.sw_or(f, AIR_SOURCE, 1.0).round() == 1.0;
         f.inputs[slot(if norm { "cabin_alt_ft" } else { "jet_alt_ft" })]
     }
 
@@ -1129,6 +1129,7 @@ mod tests {
         v[slot("twd_open")] = 1.0;
         v[slot("hyd_bar")] = HYD_LOW;
         v[slot("lox_l")] = 5.0;
+        v[slot("ecs_air")] = -1.0;
         v
     }
 

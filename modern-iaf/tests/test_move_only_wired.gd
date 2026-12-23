@@ -29,10 +29,11 @@ func run() -> void:
 	var sw: Dictionary = c3d.switches
 	# OXY QTY test.
 	check(not c3d._lamp_on("caution_oxy_low"), "OXY LOW dark")
-	sw[c3d.OXY_TEST] = 1.0
+	var oxy: Dictionary = c3d.clickable._controls.filter(func(e): return e[0].name == "SW_TEST_OXY")[0][1]
+	c3d.clickable.put(oxy, 1.0)
 	await fly(tv, 3.0)
 	check(c3d._lamp_on("caution_oxy_low"), "OXY QTY held: OXY LOW lit (%.2f L)" % c3d._lox)
-	sw[c3d.OXY_TEST] = 0.0
+	c3d.clickable.put(oxy, 0.0)
 	await fly(tv, 3.0)
 	check(not c3d._lamp_on("caution_oxy_low"), "OXY QTY let go: OXY LOW out (%.2f L)" % c3d._lox)
 	# EPU.

@@ -110,6 +110,7 @@
   "PROF": "Profile"
  },
  "words": [
+  "MIN",
   "CONTACT", "DISC", "DOOR", "OPEN", "POINT", "AREA",
   "BRAKES", "DEGD", "ELEC", "FAIL", "FLAPS", "GUN", "LEAK", "RADAR", "RECOVERY", "WPN",
   "DOORS", "DOWN", "IDENT", "LEFT", "LOAD", "NEXT", "PAIR", "RIGHT", "SPICE",
@@ -274,7 +275,8 @@
       "NORM",
       "ALTN"
      ],
-     "does": "Sets the cabin's pressure: let out, held by the system, or held by the alternate control."
+     "does": "Sets the cabin's pressure: let out, held by the system, or held by the alternate control (inferred from the positions' names).",
+     "sim": "At DUMP the cabin altitude becomes the jet's. ALTN acts as NORM."
     },
     {
      "node": "IPP_EMER_OFF_GUARD",
@@ -383,7 +385,8 @@
      "positions": [
       "Slider"
      ],
-     "does": "Blows warm air onto the canopy."
+     "does": "Blows warm air onto the canopy.",
+     "sim": "Near MIN the canopy can fog; from mid-range on it clears, fastest at MAX."
     }
    ]
   },

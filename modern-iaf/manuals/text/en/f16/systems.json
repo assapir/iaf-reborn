@@ -189,7 +189,9 @@
   "CHAN": "Channel",
   "BRK": "Brake"
  },
- "words": ["MENU", "SET", "FLY", "HARD", "HI", "LIMIT", "LO", "OBSTACLE", "SOFT", "NOSE", "A3", "A6", "AREA", "B1", "B2", "B4", "BAND", "BINGO", "BLANK", "BORE", "COMPLETE", "CONTROLS", "DBS1", "DBS2", "DEGR", "EXP1", "EXP2", "FAULTS", "HOME", "LOAD", "LVL", "M1", "MK", "NAV1", "NM", "NO", "OK", "PAIR", "PASS", "PM", "POD", "PROF1", "PROF2", "PROG", "RAD", "RINGS", "SEA", "SIM", "SLEW", "SWAP", "TR", "TRK", "WIDE", 
+ "words": [
+  "MIN",
+  "DEFOG","MENU", "SET", "FLY", "HARD", "HI", "LIMIT", "LO", "OBSTACLE", "SOFT", "NOSE", "A3", "A6", "AREA", "B1", "B2", "B4", "BAND", "BINGO", "BLANK", "BORE", "COMPLETE", "CONTROLS", "DBS1", "DBS2", "DEGR", "EXP1", "EXP2", "FAULTS", "HOME", "LOAD", "LVL", "M1", "MK", "NAV1", "NM", "NO", "OK", "PAIR", "PASS", "PM", "POD", "PROF1", "PROF2", "PROG", "RAD", "RINGS", "SEA", "SIM", "SLEW", "SWAP", "TR", "TRK", "WIDE", 
   "VI", "JP", "NATO", "A1",
   "ACTIVE",
   "AERIAL",
@@ -2701,7 +2703,8 @@
      "positions": [
       "Light"
      ],
-     "does": "Little liquid oxygen is left, or its pressure is low."
+     "does": "Little liquid oxygen is left, or its pressure is low.",
+     "sim": "On below half a litre."
     },
     {
      "node": "lamp_caution_adc_0",
@@ -2729,7 +2732,7 @@
       "Light"
      ],
      "does": "The cabin's altitude is above 27,000 ft.",
-     "sim": "On with the cabin above 27,000 ft: AIR SOURCE at OFF, DUMP or RAM."
+     "sim": "On with the cabin above 27,000 ft: AIR SOURCE at OFF, DUMP or RAM, or the canopy gone."
     },
     {
      "node": "lamp_caution_fwd_fuel_low_0",
@@ -2867,7 +2870,7 @@
       "Gauge"
      ],
      "does": "The liquid oxygen left, in litres.",
-     "sim": "Always full."
+     "sim": "Falls as the two pilots breathe; the OXY QTY test runs it down."
     },
     {
      "node": "anim108",
@@ -3225,10 +3228,11 @@
      "label": "TEMP",
      "name": "Cabin temperature",
      "positions": [
-      "AUTO",
-      "MAN"
+      "TEMP OFF",
+      "AUTO"
      ],
-     "does": "Sets the cabin's temperature, by itself or by hand."
+     "does": "Sets the cabin's temperature: by itself at AUTO, by hand at MAN; TEMP OFF gives cold air only.",
+     "sim": "A click goes between TEMP OFF and AUTO; MAN is not modelled. At TEMP OFF the cockpit cools to about 2 °C."
     },
     {
      "node": "AirSource_knob",
@@ -3241,7 +3245,7 @@
       "RAM"
      ],
      "does": "Chooses the air for the cockpit's pressure and cooling: engine bleed air at NORM; DUMP lets the cabin pressure out; RAM takes outside air; OFF shuts the bleed air.",
-     "sim": "The EQUIP HOT caution at OFF, or at RAM below 70 knots. At OFF, DUMP and RAM the cabin altitude is the jet's, so CABIN PRESS lights above 27,000 ft. The pilot feels no pressure or temperature."
+     "sim": "The EQUIP HOT caution at OFF, or at RAM below 70 knots. At OFF, DUMP and RAM the cabin altitude is the jet's, so CABIN PRESS lights above 27,000 ft. At OFF and RAM the canopy can fog."
     },
     {
      "node": "voice-msg-switch",
@@ -3448,14 +3452,15 @@
    "controls": [
     {
      "node": "PBG",
-     "label": "PBG",
-     "name": "Pressure breathing for g",
+     "label": "Supply lever",
+     "name": "Oxygen supply",
      "positions": [
-      "off",
+      "PBG",
       "ON",
       "OFF"
      ],
-     "does": "Raises the mask's pressure under g."
+     "does": "Opens the oxygen to the mask; at PBG (pressure breathing for g) it also raises the mask's pressure under g.",
+     "sim": "OFF: no oxygen. PBG acts as ON."
     },
     {
      "node": "O2",
@@ -3465,7 +3470,8 @@
       "NORM",
       "100%"
      ],
-     "does": "Gives oxygen mixed with cabin air, or pure oxygen."
+     "does": "Gives oxygen mixed with cabin air, or pure oxygen.",
+     "sim": "100% uses the oxygen faster."
     },
     {
      "node": "EM-NO-TE",
@@ -3476,7 +3482,8 @@
       "NORM",
       "TEST MASK"
      ],
-     "does": "EMER gives pure oxygen under pressure, also for the pilot's leak check of the mask; TEST MASK does the same for the mask's test by the ground crew."
+     "does": "EMER gives pure oxygen under pressure, also for the pilot's leak check of the mask; TEST MASK does the same for the mask's test by the ground crew.",
+     "sim": "EMER and TEST MASK use the oxygen fastest."
     },
     {
      "node": "anim149",
@@ -3486,7 +3493,36 @@
       "Gauge"
      ],
      "does": "The pressure of the oxygen at the regulator.",
-     "sim": "Always normal."
+     "sim": "Normal, and 0 with the converter empty."
+    }
+   ]
+  },
+  {
+   "id": "side_panel",
+   "area": "left",
+   "title": "Left side panel",
+   "where": "outboard of the left console",
+   "controls": [
+    {
+     "node": "DEFOG",
+     "label": "DEFOG",
+     "name": "Canopy defog",
+     "positions": [
+      "Slider"
+     ],
+     "does": "Turns the cockpit's air to the front of the canopy: MAX forward, MIN aft.",
+     "sim": "Near MIN the canopy can fog; from mid-range on it clears, fastest at MAX."
+    },
+    {
+     "node": "CANOPY_JETT",
+     "label": "CANOPY JETTISON",
+     "name": "Canopy jettison T-handle",
+     "positions": [
+      "In",
+      "Pulled"
+     ],
+     "does": "Throws the canopy off without ejecting.",
+     "sim": "One click pulls it. The canopy is gone for the rest of the flight."
     }
    ]
   },
@@ -3517,7 +3553,7 @@
       "Down"
      ],
      "does": "Down, over a closed canopy, it locks the canopy and inflates its seal; the CANOPY light goes out. Down, it also guards the canopy switch.",
-     "sim": "A click puts it down or up. It goes down only when the canopy is fully down. The seal and the cabin pressure do not follow it."
+     "sim": "A click puts it down or up. It goes down only when the canopy is fully down. The seal does not follow it."
     }
    ]
   }

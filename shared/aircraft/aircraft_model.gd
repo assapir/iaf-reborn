@@ -65,7 +65,7 @@ var crew_visible := true
 var ejected := false
 var canopy_offset := Vector3.ZERO
 var canopy_gone := false
-var canopy_off := false  # the canopy jettisoned without an ejection (the F-15I's internal handle)
+var canopy_off := false  # the canopy jettisoned without an ejection (the F-15I's and the F-16s' internal handle)
 ## Ours (Modern IAF's cold start, modern-iaf/docs/training.md §7.1): the canopy open, 0 shut .. 1 up by canopy_up
 ## about its hinge (the F-16's aft, the F-35I's forward); the flight sets it, 0 elsewhere.
 var canopy_open := 0.0
@@ -737,8 +737,8 @@ func _panel_lights(e: Dictionary) -> void:
 
 
 ## The lights of a jet that has its own (airframe.json `exterior_lights`, points in the model's frame; the F-15I's, TO
-## 1F-15E-1 p. 1-137): "formation" (green, the knob's level), "anti_collision" (red, flashing) and "tail_flood"
-## ([lamp, aim] pairs, two lamps lighting the fins), made at their first use.
+## 1F-15E-1 p. 1-137, the F-35I's formation strips): "formation" (green, the knob's level), "anti_collision" (red,
+## flashing) and "tail_flood" ([lamp, aim] pairs, two lamps lighting the fins), made at their first use.
 var _spot := {}
 
 
@@ -746,9 +746,8 @@ func _spot_lights(e: Dictionary) -> void:
 	if _spot.is_empty():
 		var d: Dictionary = e.spots
 		_spot.form = NightLights.add_strips(root_frame, "formation", d.get("formation", []))
-		_spot.anti = NightLights.add_spots(
-			root_frame, "anti_collision", d.get("anti_collision", []), NightLights.NAV_RED
-		)
+		if not d.get("anti_collision", []).is_empty():
+			_spot.anti = NightLights.add_spots(root_frame, "anti_collision", d.anti_collision, NightLights.NAV_RED)
 		_spot.flood = []
 		for f: Array in d.get("tail_flood", []):
 			var at := Vector3(f[0][0], f[0][1], f[0][2])
@@ -764,7 +763,8 @@ func _spot_lights(e: Dictionary) -> void:
 	_spot.form.visible = _lit and float(e.form) > 0.0
 	_spot.form.material_override.albedo_color = NightLights.STRIP_GREEN * clampf(float(e.form), 0.0, 1.0)
 	_spot.form.material_override.albedo_color.a = 1.0
-	_shown_at(_spot.anti, 1.0 if e.anti_coll and NightLights.strobe_on(_time, _strobe_phase) else 0.0)
+	if _spot.has("anti"):
+		_shown_at(_spot.anti, 1.0 if e.anti_coll and NightLights.strobe_on(_time, _strobe_phase) else 0.0)
 	for l: SpotLight3D in _spot.flood:
 		l.visible = _lit and float(e.flood) > 0.0
 		l.light_energy = FLOOD_ENERGY * float(e.flood)
@@ -887,7 +887,7 @@ func _apply() -> void:
 			if p.has("hinge"):
 				at = p.hinge + r * (at - p.hinge)
 		p.node.transform = Transform3D(b, at)
-		if (ejected or canopy_off) and p.id in [0x16, 0x17] and is_inside_tree():
+		if (ejected or canopy_off) and not canopy_gone and p.id in [0x16, 0x17] and is_inside_tree():
 			p.node.global_position += global_basis.orthonormalized() * canopy_offset
 		i += 2
 	var c = parts.get("Canopy")

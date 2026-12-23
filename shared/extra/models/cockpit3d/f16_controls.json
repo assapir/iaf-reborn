@@ -1,4 +1,12 @@
 {
+"PBG": {"system": "sys:oxy_supply/1/1"},
+"O2": {"system": "sys:oxy_100/0.5/0.5", "mode": "cycle", "step": 2, "modelled": -1},
+"EM-NO-TE": {"system": "sys:oxy_emerg/-1/1"},
+"SW_TEST_OXY": {"system": "sys:lox_test"},
+"AirSource_knob": {"system": "sys:air_source"},
+"TEMP_knob": {"system": "sys:temp_mode/-2/2", "modelled": 1},
+"DEFOG": {"system": "sys:defog/100"},
+"CANOPY_JETT": {"system": "sys:canopy_jett"},
 "SYM": {"turn": [123, 25, 0], "drag_px": 10},
 "HUD_MODE": {"click": [217, 0, 0], "turn": [217, 1, 0]},
 "MAIN_PWR": {"system": "main_power", "click": [210, 0, 0], "prop": "fdm/jsbsim/elec/switches/main-pwr", "on": 2, "off": 0},

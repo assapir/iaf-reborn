@@ -24,9 +24,11 @@ pub struct ChartLight {
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ExteriorLights {
-    /// Strips on the skin: [x (its side), y, z, length, height], m.
-    pub formation: Vec<[f32; 5]>,
+    /// Strips on the skin: [x (its side), y, z, length, height, its aft end's rise over its fore end], m.
+    pub formation: Vec<[f32; 6]>,
+    #[serde(default)]
     pub anti_collision: Vec<[f32; 3]>,
+    #[serde(default)]
     pub tail_flood: Vec<[[f32; 3]; 2]>,
 }
 
@@ -80,6 +82,8 @@ pub struct Airframe {
     /// The 6-DoF's tail strike: where the tail meets the runway (`sixdof::SixDof::check_ground`); a jet without one
     /// strikes only by the touchdown's pitch limit.
     pub tail_strike: Option<TailStrike>,
+    /// The 6-DoF's oxygen, cabin pressure, cockpit temperature and fog (`sixdof::ecs::Ecs`); a jet without it has none.
+    pub ecs: Option<EcsSpec>,
     /// The 6-DoF's c.g., m behind the model's origin: the flight draws the model this far ahead of the flight model's
     /// position, so the drawn main wheels stand where the 6-DoF's touch (terrain_view.gd `_fit_model_to_flight`,
     /// docs/aircraft-models.md §1.1); none: the model at the flight model's position.
@@ -200,6 +204,47 @@ pub struct GearLimit {
 pub struct TailStrike {
     pub deg: f64,
     pub aft_m: f64,
+}
+
+/// `ecs`: a jet's environmental control system and oxygen (`sixdof::ecs`).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct EcsSpec {
+    /// The switches the jet has, of `sixdof::ecs::Ecs::set`'s names.
+    pub switches: Vec<String>,
+    pub oxygen: Oxygen,
+    /// The air source's positions in the switch's order, and the one a flight starts at.
+    pub air_source: Vec<AirSource>,
+    pub air_start: u8,
+    /// The cockpit temperature at the knob's cold and hot ends, °C.
+    pub temp_c: [f64; 2],
+    /// The air's temperature with the temperature switch at OFF, °C; none: no air to the cockpit.
+    pub temp_off_c: Option<f64>,
+    /// The fog's pane before the pilot in the 3D cockpit model's frame (cockpit3d.gd `_fog`): its centre and its width
+    /// and height, m.
+    pub fog_at: [f32; 3],
+    pub fog_size: [f32; 2],
+}
+
+/// [`EcsSpec::oxygen`].
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, rename_all = "snake_case")]
+pub enum Oxygen {
+    /// Liquid oxygen: the converter's litres, OXY LOW's level, the crew breathing it, and the hours 5 l last one of them
+    /// by cabin altitude (every 5,000 ft from 0 to 35,000): at NORMAL, at 100 %, under pressure.
+    Lox { full_l: f64, low_l: f64, crew: f64, hours: Box<[[f64; 3]; 8]> },
+    /// An on-board generator with a backup supply that takes over when it stops.
+    Generator,
+}
+
+/// One position of [`EcsSpec::air_source`]: its placard, the engines whose bleed air it takes [left, right] (both: a
+/// single engine's), and whether it pressurises the cabin.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AirSource {
+    pub name: String,
+    pub engines: [bool; 2],
+    pub pressure: bool,
 }
 
 /// `course`: the jet's empty mass (kg) and its take-off speed by gross mass (`[[kg, kt]]`, linear between), the final's
@@ -474,7 +519,7 @@ mod tests {
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
     /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
-    /// 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
+    /// 6-DoF reads, `ecs`, which only the 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
     /// which only Modern IAF's Loadout screen reads, and `front_seat_delay`, which only Modern IAF's ejection reads
     /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together).
     #[test]
@@ -501,6 +546,7 @@ mod tests {
                         "receptacle",
                         "tail_strike",
                         "cg_aft_m",
+                        "ecs",
                         "course",
                         "below_light",
                         "front_seat_delay",

@@ -10,11 +10,30 @@
   "cg_aft_m": 1.064,
   "canopy_deg": 34,
   "front_seat_delay": 0.4,
+  "ecs": {
+    "switches": ["oxy_supply", "oxy_100", "oxy_emerg", "lox_test", "air_source", "temp_mode", "defog", "canopy_jett"],
+    "oxygen": {"lox": {"full_l": 5.0, "low_l": 0.5, "crew": 2, "hours": [
+      [29.86, 8.53, 4.8], [29.86, 8.53, 4.8], [29.86, 8.53, 4.8], [29.86, 10.62, 5.9],
+      [24.43, 13.19, 7.4], [21.72, 17.48, 9.8], [23.0, 22.63, 12.7], [30.94, 30.94, 17.3]
+    ]}},
+    "air_source": [
+      {"name": "OFF", "engines": [false, false], "pressure": false},
+      {"name": "NORM", "engines": [true, true], "pressure": true},
+      {"name": "DUMP", "engines": [true, true], "pressure": false},
+      {"name": "RAM", "engines": [false, false], "pressure": false}
+    ],
+    "air_start": 1,
+    "temp_c": [10.0, 26.7],
+    "fog_at": [0.0, 1.0, -3.9],
+    "fog_size": [2.6, 1.2],
+    "temp_off_c": 1.7
+  },
   "below_light": 0.25,
   "rcs": { "front_m2": 1.2, "side_m2": 6.0, "rear_m2": 3.0, "store_m2": 0.5 },
   "receptacle": [-0.4, 0.0, 0.9],
   "course": {"empty_kg": 8573, "takeoff_kt": [[9072, 147], [21772, 197]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 355},
   "notes": {
+    "ecs": "T.O. GR1F-16CJ-1: AIR SOURCE and TEMP pp. 1-78 to 1-81 (AUTO 50 to 80 deg F, TEMP OFF about 35 deg F), OXY LOW below 0.5 l p. 1-177, the 5 l converter's duration figure 1-72 (hours for one of the crew at NORM and 100 %; under 10,000 ft its 10,000 ft row, inferred). Under pressure (EMER, TEST MASK) the figure gives no hours: 0.56 of the 100 % ones, the F-100D table's share (docs/f15i.md [^f100-lox]; inferred). Both F-16s on liquid oxygen, as the cockpit's LIQUID OXYGEN gauge; the real Sufa's kind is open (modern-iaf/docs/cockpit.md 5.14)",
     "front_seat_delay": "an ejection pulled in the front cockpit, EJECTION MODE SEL at NORM: \"aft seat ejection, and a .4-second delay followed by forward seat ejection\" (T.O. GR1F-16CJ-1, the F-16D, p. 1-220); the F-16I inherits it, inferred the same; docs/f15i.md §4.7",
     "below_light": "the Loadout screen's light from beneath (turntable.gd): weak daylight on the belly, matched by eye to a ground photo of F-15I 232 (21 Dec 2026; the F-16s share the pale grey belly); the full sun drew the pale grey near white",
     "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on a side photo of an F-16AM with its canopy up (the frame's lower edge 32.7 deg over the sill's 2.5 deg, seen a little from ahead; Wikimedia Commons, F-16 Vipers NL Air Force Days 9320352297), matched on the Barak from the same camera (modern-iaf/tests/_canopy_shot.gd SHOT_FOV)",

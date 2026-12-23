@@ -804,7 +804,7 @@ it:
 | `speedbrake` | the speed brakes `closed` (also when never opened), or `cycled`: seen open since the flight began and closed now |
 | `ar` | the air refuelling door `open` or `closed`, or `contact`: the tanker's boom latched (the AIR REFUEL tab, §11) |
 
-An item with no `check` is read and acknowledged: its system is not modelled (the oxygen, the IFF, the trim, the
+An item with no `check` is read and acknowledged: its system is not modelled or needs no switch moved (the oxygen, the IFF, the trim, the
 F-16's ejection safety lever). It ticks as its section opens and its phase is on, as an item whose control is already
 in place does (the user, 3 Dec 2026: "ok so tick also the not simulated ones"); a jet that starts cold ticks those of
 the first section at once. Before that the notebook shows it with ○; under its line "Read and acknowledge: not

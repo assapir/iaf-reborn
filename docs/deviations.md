@@ -150,7 +150,8 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   (`assets/converted/own/resource/md/bd.ibx`, whose sections say `Model = 6dof`; `Settings.sixdof_data`). The 1998
   jets, the AI's jets and the autopilot's bases keep the original game's data. On the 6-DoF a store's drag grows
   with Mach (modern-iaf/docs/flight-model.md §9.18); on the original model a drag index holds at every Mach. A tank on station E (the centreline)
-  burns before the wing tanks and shows at FUEL QTY SEL's EXT CTR (since 2026-11-20). Without the sim's data (built by
+  burns before the wing tanks and shows at FUEL QTY SEL's EXT CTR (since 2026-11-20). On the 6-DoF these jets also
+  have a cabin (modern-iaf/docs/cockpit.md §5.14): pressure, temperature, the pilot's oxygen, canopy fog. Without the sim's data (built by
   `./modern-iaf-setup`) the 6-DoF choice reads "Not built", greyed; a saved 6-DoF choice then flies the original model
   and logs "Flight model 6-DoF: Modern IAF's data is not built". Each flight logs "Flight model: original|6dof".
   The autopilot's landing circuit flies its legs with laws of their own on the 6-DoF and lands it (2026-11-18,

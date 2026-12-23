@@ -39,9 +39,10 @@ const SCREENSHOT_TIMEOUT_MS := 20000
 ## position is the scene position − render_shift: to_local() / to_global() convert. The shaders that anchor a pattern
 ## to the ground read the global shader parameter `world_shift` (= origin_shift + render_shift).
 const REBASE_M := 4096.0
-## The F-15I's system switches by command 326's p1 (iaf-flight `sixdof::ecs::F15Systems`, docs/f15i.md §4.1): the
+## The modern jets' system switches by command 326's p1 (iaf-flight `sixdof::ecs`: `F15Systems`, docs/f15i.md §4.1, and
+## the cabin's `Ecs`, modern-iaf/docs/cockpit.md §5.14): the
 ## flight model's name, the cockpit note's words and its positions' words (none: no note, a push button).
-const F15_SWITCHES := [
+const JET_SWITCHES := [
 	["fuel_dump", "Fuel dump ", ["NORM", "DUMP"]],
 	["cft_emerg", "CFT emergency transfer ", ["NORM", "L", "R"]],
 	["bingo", "Bingo ", []],
@@ -64,9 +65,9 @@ const F15_SWITCHES := [
 	["roll_ratio", "ROLL RATIO ", ["AUTO", "EMERG"]],
 	["to_trim", "", []],
 	["cas_bit", "", []],
-	["oxy_supply", "Oxygen supply ", ["OFF", "ON"]],
+	["oxy_supply", "Oxygen supply ", ["OFF", "ON", "PBG"]],
 	["lox_test", "", []],
-	["air_source", "AIR SOURCE ", ["BOTH", "L ENG", "R ENG", "OFF"]],
+	["air_source", "AIR SOURCE ", ["air_source"]],  # its words the definition's (airframe.json `ecs.air_source`)
 	["temp_mode", "Cockpit temperature ", ["AUTO", "MAN", "OFF"]],
 	["temp_knob", "", []],
 	["anti_fog", "Anti-fog ", ["COLD", "NORMAL", "HOT"]],
@@ -80,6 +81,8 @@ const F15_SWITCHES := [
 	["rud_trim", "", []],
 	["emer_vent", "Emergency vent ", ["IN", "pulled"]],
 	["canopy_jett", "Canopy ", ["on", "jettisoned"]],
+	["defog", "", []],
+	["cabin_press", "CABIN PRESSURE ", ["air_source"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -4264,7 +4267,7 @@ func _command(cmd: Array) -> bool:
 				if not flight.set_switch(sw, to):
 					pass
 				elif p1 == 3 and flight.switch("fuel_qty15") >= 0:  # the F-15I's selector
-					_cockpit_note("Fuel quantity " + F15_SWITCHES[17][2][flight.switch("fuel_qty15")])
+					_cockpit_note("Fuel quantity " + JET_SWITCHES[17][2][flight.switch("fuel_qty15")])
 				else:
 					var shown: Array = [
 						["off", "set"],
@@ -4293,11 +4296,11 @@ func _command(cmd: Array) -> bool:
 				if cockpit_3d != null:
 					cockpit_3d.acknowledge()
 		326:
-			# Ours, Modern IAF: an F-15I system switch (keys.json records 306-318, Ctrl + Alt; the 3D cockpit's switches,
-			# cockpit3d_controls.gd): p1 its index in F15_SWITCHES, p2 its position (-1 the next one round); the bingo
-			# (p1 2) steps Settings.bingo_lbs by p2 × 100 lb.
-			if flight != null and p1 >= 0 and p1 < F15_SWITCHES.size() and flight.switch(F15_SWITCHES[p1][0]) >= 0:
-				var e: Array = F15_SWITCHES[p1]
+			# Ours, Modern IAF: a jet system's switch, on a jet that has it (keys.json records 306-318, Ctrl + Alt; the
+			# 3D cockpit's switches, cockpit3d_controls.gd): p1 its index in JET_SWITCHES, p2 its position (-1 the next one
+			# round); the bingo (p1 2) steps Settings.bingo_lbs by p2 × 100 lb.
+			if flight != null and p1 >= 0 and p1 < JET_SWITCHES.size() and flight.switch(JET_SWITCHES[p1][0]) >= 0:
+				var e: Array = JET_SWITCHES[p1]
 				var to := int(cmd[2])
 				if e[0] == "bingo":
 					Settings.bingo_lbs = clampi(Settings.bingo_lbs + 100 * to, 0, 12700)
@@ -4307,7 +4310,10 @@ func _command(cmd: Array) -> bool:
 					if flight.f15_systems().get("bleed", false):
 						_cockpit_note("The anti-g suit inflates")
 				elif flight.set_switch(e[0], to) and not e[2].is_empty() and e[0] != "bingo":
-					_cockpit_note(e[1] + e[2][clampi(flight.switch(e[0]), 0, e[2].size() - 1)])
+					var words: Array = e[2]
+					if words[0] == "air_source":
+						words = Settings.airframe(player.type).ecs.air_source.map(func(a): return a.name)
+					_cockpit_note(e[1] + words[clampi(flight.switch(e[0]), 0, words.size() - 1)])
 				if e[0] == "emer_ar" and flight.switch("emer_ar") == 1 and not refuel_door:
 					_press([296, 1, 0])
 		271:
@@ -5587,7 +5593,7 @@ func _process(delta: float) -> void:
 		_update_looks()
 		_update_full_screen()
 		g_effects.g = st.g
-		_f15_cabin(delta)
+		_cabin_air(delta)
 		# Real Betty: the real jets have no Over-G voice (FlightSounds.betty_call).
 		g_effects.over_g = st.over_g and (sounds == null or sounds.betty_call("BTY_OVER_G") != "")
 		cockpit.state["ap_mode"] = autopilot.mode if autopilot != null and cockpit.indicators[8] else 0
@@ -6261,23 +6267,23 @@ func _front_seat_delay() -> float:
 	return 0.0 if Settings.original_art() else float(Settings.airframe(player.type).get("front_seat_delay", 0.0))
 
 
-## The F-15I's cockpit on the crew (docs/f15i.md §4.1; nothing on a jet without its systems): hypoxia darkens the view,
-## the jettisoned canopy goes up as an ejection's, and what the crew would feel is said in one line.
+## The cabin's air on the crew (IafFlight.cabin, modern-iaf/docs/cockpit.md §5.14; nothing on a jet without it): hypoxia
+## darkens the view, the jettisoned canopy goes up as an ejection's, and what the crew would feel is said in one line.
 var _cabin_said := ""
 
 
-func _f15_cabin(delta: float) -> void:
-	if flight == null or flight.switch("canopy_jett") < 0:
-		g_effects.hypoxia = 0.0  # a Fly into another jet leaves the last one's behind
-		return
-	var s: Dictionary = flight.f15_systems()
-	g_effects.hypoxia = float(s.get("hypoxia", 0.0))
+func _cabin_air(delta: float) -> void:
+	var s: Dictionary = flight.cabin() if flight != null else {}
+	g_effects.hypoxia = float(s.get("hypoxia", 0.0))  # 0 on a jet without it: a Fly into another jet resets it
 	if bool(s.get("canopy_off", false)):
 		if aircraft != null and not ejected:
 			aircraft.canopy_off = true
 			_throw_canopy(delta / EJECT_TICK)
 		if cockpit_3d != null:
 			cockpit_3d.jettison_canopy()
+		var frame := own_bc.find_child("Canopy", true, false) as Node3D if is_instance_valid(own_bc) else null
+		if frame != null:  # the F-16's cut model's
+			frame.visible = false
 	var felt := String(s.get("cabin_felt", ""))
 	if felt != _cabin_said:
 		_cabin_said = felt

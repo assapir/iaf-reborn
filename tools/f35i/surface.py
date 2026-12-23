@@ -29,8 +29,10 @@ TAPE_W = 0.045  # m, half width of the lighter edging (RAM tape / sealant) along
 TOOTH = 0.11  # m, the pitch of a door's saw-tooth
 TOOTH_AMP = 0.03  # m, their depth
 # The fins' formation ("slime") light strips, two layers in the download, both lit green: real ones are
-# electroluminescent panels, a pale grey-green barely seen by day (photos), lit only at night.
-LIGHT_STRIPS = {"Glowing_green": [0.004, 0.02, 0.004], "Grey": [0.0, 0.0, 0.0]}
+# electroluminescent panels, a pale grey-green barely seen by day (photos). The game's formation lights light them
+# (night_lights.gd add_strips); the fins' inner faces carry none (docs/f35i.md §5.1), so theirs are cut.
+LIGHT_STRIPS = ("Glowing_green", "Grey")
+FIN_CANT, FIN_MID = 0.351, 1.366  # the fin's middle plane: |x| = FIN_MID + FIN_CANT * height (m, glTF frame)
 STRIP_COLOUR = (0.28, 0.34, 0.22, 1.0)  # linear
 MARKINGS = ("iaf_roundel", "sqn116")  # rig.py's low-visibility markings: paint on the coating, its specular level
 ENC = 0.02  # the position bake's scale (m -> 0..1 round 0.5)
@@ -275,6 +277,41 @@ def _uvs(doc, mat_names):
     return out
 
 
+def cut_inner_strips(doc):
+    """Drops the strips on the fins' inner faces (LIGHT_STRIPS): each strip is a few loose pieces, whole pieces go."""
+    for mesh in doc["meshes"]:
+        for prim in mesh["primitives"]:
+            if doc["materials"][prim["material"]]["name"] not in LIGHT_STRIPS:
+                continue
+            views = []
+            for a, kind, n in ((prim["attributes"]["POSITION"], np.float32, 3), (prim["indices"], np.uint16, 1)):
+                acc = doc["accessors"][a]
+                bv = doc["bufferViews"][acc["bufferView"]]
+                path = os.path.join(DIR, doc["buffers"][bv["buffer"]]["uri"])
+                off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+                views.append((acc, path, off, np.fromfile(path, kind, acc["count"] * n, offset=off).reshape(-1, n)))
+            pos = views[0][3]
+            acc, path, off, idx = views[1]
+            tris = idx.reshape(-1, 3)
+            _, at = np.unique(pos.round(4), axis=0, return_inverse=True)
+            piece = at.ravel()[tris]  # each corner's piece: the lowest vertex it hangs together with
+            low = np.arange(piece.max() + 1)
+            while True:
+                least = low[piece].min(axis=1)
+                was = low.copy()
+                np.minimum.at(low, piece, least[:, None])
+                if (low == was).all():
+                    break
+            of = low[piece[:, 0]]
+            out = np.abs(pos[tris][..., 0]) - FIN_CANT * pos[tris][..., 1]
+            keep = np.array([out[of == o].mean() > FIN_MID for o in of])
+            left = tris[keep]
+            with open(path, "r+b") as f:
+                f.seek(off)
+                f.write(left.tobytes())
+            acc["count"] = int(left.size)
+
+
 def widen():
     """rig.py's UV atlas leaves some skin textures mostly empty: their islands sit in a strip a sixth to three fifths of
     the width (the wings' texels 3.5 cm across). Stretches each such texture's UVs across the width in both models
@@ -388,7 +425,7 @@ def main():
         doc = json.load(open(path))
         for m in doc["materials"]:
             if m["name"] in LIGHT_STRIPS:  # the fins' formation strips: pale and unlit by day
-                m["emissiveFactor"] = LIGHT_STRIPS[m["name"]]
+                m["emissiveFactor"] = [0.0, 0.0, 0.0]
                 m["pbrMetallicRoughness"]["baseColorFactor"] = list(STRIP_COLOUR)
             if m["name"] in MARKINGS:
                 m.setdefault("extras", {})["specular"] = SPECULAR
@@ -406,6 +443,7 @@ def main():
             m.setdefault("extras", {})["specular"] = SPECULAR
             m["pbrMetallicRoughness"]["metallicFactor"] = 1.0
             m["pbrMetallicRoughness"]["roughnessFactor"] = 1.0
+        cut_inner_strips(doc)
         json.dump(doc, open(path, "w"), indent="\t", separators=(",", ":"), ensure_ascii=False)
         open(path, "a").write("\n")
 

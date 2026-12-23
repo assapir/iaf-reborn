@@ -644,13 +644,13 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
 				var p := int(tv.flight.switch(name))
 				return float(GND_PWR_NODE[p] if name in GND_PWR_THREE else p)
-		_ when name.begins_with("f15:"):  # an F-15I system switch (IafFlight.switch; -1 none); a "!" row is a push
+		_ when name.begins_with("sys:"):  # a jet system's switch (IafFlight.switch; -1 none); a "!" row is a push
 			# that toggles the flight model's latch, shown at rest
 			if tv.flight != null and not name.ends_with("!"):
-				var f := _f15(name)
+				var f := _sys(name)
 				var p := int(tv.flight.switch(f[0]))
 				if p >= 0:
-					return float(p) / float(f[1])
+					return (float(p) - float(f[2])) / float(f[1])
 		"canopy_lock":  # the F-16's lock lever: 0 down, the canopy closed and locked (the flight model's step); 1 up
 			if tv.flight != null:
 				return 0.0 if tv.flight.start_on("canopy") else 1.0
@@ -701,10 +701,15 @@ func system_value(name: String) -> float:
 	return NAN
 
 
-## An F-15I system row's flight model switch and its scale: "f15:<switch>[/<scale>][!]" (a slide's 0…1 × scale).
-static func _f15(name: String) -> Array:
-	var parts := name.trim_prefix("f15:").trim_suffix("!").split("/")
-	return [parts[0], float(parts[1]) if parts.size() > 1 else 1.0]
+## A jet system row's flight model switch, scale and offset: "sys:<switch>[/<scale>[/<offset>]][!]" (the switch's
+## position is the control's × scale + offset: a slide's 0…1, the F-16's oxygen levers' -1…1).
+static func _sys(name: String) -> Array:
+	var parts := name.trim_prefix("sys:").trim_suffix("!").split("/")
+	return [
+		parts[0],
+		float(parts[1]) if parts.size() > 1 else 1.0,
+		float(parts[2]) if parts.size() > 2 else 0.0,
+	]
 
 
 ## The F-15I's switches of a system beginning `system` set ON (the generators' "gen_l" / "gen_r", the display power
@@ -762,13 +767,13 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		var mid := -1 if name == "starter" else 1  # START 1, BATT, STBY
 		cmd.call([START_CMD[name][0], -1 if p == 0 else (2 if p == mid else 1), START_CMD[name][1]])
 		return
-	if name.begins_with("f15:"):  # an F-15I system switch: command 326 (terrain_view.gd F15_SWITCHES), p2 the position;
+	if name.begins_with("sys:"):  # a jet system's switch: command 326 (terrain_view.gd JET_SWITCHES), p2 the position;
 		# a "!" row toggles on its press
-		var f := _f15(name)
+		var f := _sys(name)
 		var tv1: Object = cmd.get_object() if cmd.is_valid() else null
-		var i: int = tv1.F15_SWITCHES.map(func(e): return e[0]).find(f[0]) if tv1 != null else -1
+		var i: int = tv1.JET_SWITCHES.map(func(e): return e[0]).find(f[0]) if tv1 != null else -1
 		if i >= 0 and not name.ends_with("!"):
-			cmd.call([326, i, roundi(v * float(f[1]))])
+			cmd.call([326, i, roundi(v * float(f[1]) + float(f[2]))])
 		elif i >= 0 and v > 0.5 and not was > 0.5:
 			cmd.call([326, i, -1])
 		return

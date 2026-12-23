@@ -833,7 +833,8 @@ starts dark until the pilot sets the lights.
 lights?"). The real jet has no exterior lights panel: its light modes are set on the PCD and the throttle carries a
 Lights Master button ([research/f35-cockpit.md](research/f35-cockpit.md) §2.8, §2.9 T11). The sim has the button as a
 key: **Lights Master** (Alt + F6, record 258, command 302 p1 4; `cockpit3d.gd` `lights_master`) turns the wingtips'
-red and green, the tail's white and the strobe on or off together, on the generators as the F-16's MASTER; it rests
+red and green, the tail's white, the green formation strips (two on each side behind the intake's lip, one on each
+fin's outer face; [docs/f35i.md](../../docs/f35i.md) §5.1) and the strobe on or off together, on the generators as the F-16's MASTER; it rests
 off, so the jet starts dark. The PCD's light modes are not modelled. LAND/TAXI LIGHTS lights the lamp at the top of the
 nose gear's strut, facing ahead ([docs/f35i.md](../../docs/f35i.md) §4 row 2; the descriptor's `landing_light`).
 
@@ -901,8 +902,8 @@ are our own geometry, made by the model builder (`tools/f16d/cockpit3d.py` `cano
 | a home cockpit with the lever up, and the part on a bench[^ravico-canopy] | a builder's replica | the lever up stands level into the cockpit over the throttle's forward travel; a toggle switch under it on the wall |
 | a printed replica down, half up and up[^dcs-spider] | a builder's replica | the outline seen square on; the toggle stands between the paddle's arm and the long leg, so the lever down holds it centred |
 
-No picture shows a marking on the switch or the lever, so ours carry none. The canopy jettison T-handle is in none of
-the pictures and is not modelled. No picture of a two-seater's front cockpit wall was found; the Sufa's and the
+No picture shows a marking on the switch or the lever, so ours carry none. The canopy jettison T-handle is
+in none of the pictures; it stands on the left side panel (§5.14). No picture of a two-seater's front cockpit wall was found; the Sufa's and the
 Barak's are taken to be the single-seater's (inferred, open). The switch's positions (OPEN up, CLOSE down, sprung to
 the centre) and the lever's work (down: the canopy locked and sealed, the CANOPY light out) are the builders' and a
 maintainer forum's account[^f16net-canopy], second-hand; the real switch may latch at OPEN (the same builder).
@@ -1066,8 +1067,7 @@ The lamps and gauges they drive work too: EPU run, AIR, HYDRAZN, EPU GEN, EPU PM
 OXYGEN.
 
 These stay "moves only", each with its reason in the status data: AB RESET / ENG DATA, PBG test, TANK INERTING, COMM
-2, the clock's elapsed-time button, TEMP, LEFT HDPT, ENGINE ANTI-ICE, the two ANT SEL switches, the oxygen
-regulator's three levers, the KY-58's four knobs and PLAIN / CIPHER, the nuclear consent switch and its cover, the
+2, the clock's elapsed-time button, LEFT HDPT, ENGINE ANTI-ICE, the two ANT SEL switches, the KY-58's four knobs and PLAIN / CIPHER, the nuclear consent switch and its cover, the
 ICP's WX and FLIR rocker, EXT FUEL TRANS, and the CMDS's JMR, O1 and O2 (parked, or no system behind them);
 the HUD's TEST switch (ON the first of four test patterns, STEP the others, OFF the normal symbology[^d34-hudtest]: no
 picture of the patterns is public, so none is drawn) and GPS power (the GPS corrects the INS's errors[^fm-gps]; the
@@ -1187,7 +1187,7 @@ These stay as they are, each with its reason in the status data:
 - F-35I, moves: COM B and C/BUR (the radio calls are on COM A), the SFD's knob, ALIGN and BRT (true altitude, no
   drift, no brightness of its own), PEDAL ADJ, HOOK (no hook in the sim and no source for its cockpit indication),
   ZEROIZE, FCS RESET (the sim's flight control faults are battle damage), VS BIT, the throttle's friction and THROTTLE
-  ACTIVE, STICK ACTIVE (the keys' and the joystick's), ICC1, ICC2, CABIN PRESSURE, DEFOG, MDC, SEAT HEIGHT (the eye's
+  ACTIVE, STICK ACTIVE (the keys' and the joystick's), ICC1, ICC2, MDC, SEAT HEIGHT (the eye's
   height is the lean keys'), MFD NIGHT / DAY (the sim dims the display at night by itself). Partly: the HMD knob's
   NIGHT / AUTO / DAY act alike, ENGINE's MOTOR and BATT's RESET move the switch only.
 - F-16, lamps lit in the lamp test only: RADAR ALT (the radar altimeter does not fail; the flight manual gives the
@@ -1196,7 +1196,7 @@ These stay as they are, each with its reason in the status data:
   panel's eleven (its programs are not modelled, and the model lights them only all together), FLCS FAIL A-D (the
   battery does not fail), the marker beacon (no beacons), HANDOFF, AFT NOT ENGAGED, BUC, EEC,
   SEC, FUEL/OIL HOT, INLET ICING, NUCLEAR and the blank legends.
-- The F-16's card: Oxygen, IFF, trim (the sim has the roll trim only) and the ejection safety lever stay read and
+- The F-16's card: Oxygen (the regulator starts at ON, §5.14), IFF, trim (the sim has the roll trim only) and the ejection safety lever stay read and
   acknowledged.
 - The mouse (status.md, the notebook's open line): the throttle's OFF stays the keys' (Shift + 1, the user, 15 Nov:
   "shouldn't be able to move the throttle or stick from the mouse"); the toe brakes are the keys' and the joystick's
@@ -1228,6 +1228,65 @@ The original game's optional 3D F-16 cockpit shows the PRGM knob at 1 and the MO
 
 Test: `modern-iaf/tests/test_sim_ews.gd` `_cmds` (the knob shows the key's program; turned to 4 and back, the program
 follows).
+
+### 5.14 The cabin's air, oxygen, fog and the canopy jettison (2026-12-23)
+
+The user, 23 December 2026, on the F-15I's cabin systems: "2 also need to be done for F16s/F35?". The F-16s, the F-35I
+and the F-15I share one system, `crates/iaf-flight/src/sixdof/ecs.rs` `Ecs`; what differs per jet is the `ecs` record of
+its `airframe.json` ([docs/adding-a-plane.md](../../docs/adding-a-plane.md)). The common rules (the cabin's schedule,
+hypoxia, the fog, the temperature) are in [docs/f15i.md](../../docs/f15i.md) §4.1 "ECS and oxygen". A control is a row of
+the cockpit's control table with the system `sys:<switch>`; `IafFlight.cabin()` gives the gauges, lamps and the view what
+they show. Only a jet the player flies has the system: an AI jet's crew never lacks oxygen.
+
+**The F-16s** (T.O. GR1F-16CJ-1[^fm-ecs])
+
+| Control (node) | What it does |
+|---|---|
+| AIR SOURCE (`AirSource_knob`: OFF, NORM, DUMP, RAM) | NORM keeps the cabin on its schedule; DUMP lets the pressure out and keeps the conditioned air; OFF and RAM have no bleed air: no pressure, and no air on the canopy |
+| TEMP (`TEMP_knob`: TEMP OFF, AUTO) | AUTO holds 18 °C, the middle of the manual's 10 to 26.7 °C; TEMP OFF gives air of 1.7 °C. FlightGear's knob has two positions, so MAN is not modelled |
+| DEFOG (`DEFOG`, a slide) | under a quarter of its travel the canopy can fog (in a descent, the glass still cold from height); above, it clears in 30 s, from three quarters on in 8 s (inferred) |
+| supply lever (`PBG`: PBG, ON, OFF) | OFF shuts the oxygen; PBG acts as ON |
+| diluter (`O2`: NORM, 100 %), emergency lever (`EM-NO-TE`: EMER, NORM, TEST MASK) | how fast the crew draw the liquid oxygen |
+| OXY QTY (`SW_TEST_OXY`, held) | the pointer runs to 0 and OXY LOW lights below 0.5 l |
+| CANOPY JETTISON (`CANOPY_JETT`) | the canopy flies off, both seats stay; the CANOPY light comes on, the cabin has the jet's altitude |
+
+- The converter holds 5 l and two crew draw on it, by the hours of the manual's figure 1-72; under pressure the figure
+  gives no hours, so ours are 0.56 of the 100 % ones (inferred, the F-100D table's share). The regulator's pressure gauge
+  shows 75 psi, and 0 with the converter empty.
+- OXY LOW lights below 0.5 l, CABIN PRESS above a 27,000 ft cabin. The voice has no call for either.
+- Both F-16s carry liquid oxygen, as their shared cockpit's LIQUID OXYGEN gauge. The real Sufa's system is open: the
+  Block 50/52+ list names an on-board oxygen generating system as an option[^w-f16var].
+- DEFOG and CANOPY JETTISON stand outboard of the left console, where the manual's figure 1-3 (sheet 2, items 13 and 17)
+  draws them. FlightGear's cockpit has neither; `tools/f16d/side_controls.py` adds them to `f16.glb` after each build
+  (its header has the command). Their sizes and the handle's stripes are read off the drawing (inferred).
+
+**The F-35I.** Open sources give these facts, and the sim has no more than them:
+
+- The power and thermal management system cools and pressurises the cockpit, supplies the pilot's oxygen and helps to
+  defog the canopy[^ie-ptms]; in an emergency ram air cools the cockpit[^hon-ptms].
+- The oxygen comes from an on-board generator that the integrated power package (IPP) powers, with a backup supply[^w-f35].
+  Losing the IPP "means loss of OBOGS, cabin pressurization, cooling functions"[^usaf-ipp].
+- The seat's maker lists no canopy jettison ([research/f35-cockpit.md](research/f35-cockpit.md) §2.10), so there is none.
+
+| Control (node) | What it does |
+|---|---|
+| CABIN PRESSURE (`CABIN_PRESS`: DUMP, NORM, ALTN) | DUMP lets the pressure out; NORM and ALTN hold the schedule (ALTN's meaning and the schedule inferred) |
+| DEFOG (`DEFOG`, a slide) | as the F-16s' (inferred) |
+| IPP EMER OFF (`IPP_EMER_OFF`), or the IPP switch at OFF | shuts the IPP down: no cabin pressure, no air on the canopy, the backup oxygen; the IPP switch at ON brings them back |
+
+The backup oxygen takes over by itself and does not run out: its duration is open. The jet shows no oxygen or cabin
+message: the real ones' wording is open. The electro-hydrostatic flight controls have no central hydraulic circuit to
+fail, so the F-15I's level sensing has no counterpart.
+
+**A normal flight is never punished.** Every start (cold, hot, in the air, a lesson) finds the switches where the
+start-up checklist leaves them: oxygen ON and NORM, AIR SOURCE or CABIN PRESSURE at NORM, TEMP at AUTO, DEFOG at
+mid-range. An engine failure alone never fogs the canopy of a jet with a DEFOG lever;
+the cabin of any jet then climbs and cools to the outside air's, and a line says "The cockpit is cold".
+
+Not started: AIR SOURCE's effect on the external tanks' transfer, the canopy's seal, the g-suit's air, the wind and drag
+without a canopy, the emergency oxygen bottle, DEFOG MAX's three minutes of full heat.
+
+Tests: `modern-iaf/tests/test_jets_cabin.gd`, `ecs.rs`. Pictures: `modern-iaf/tests/_jets_cabin_shot.gd`.
 
 ### 5.4 The AoA probe (2026-11-11, from the user's Mac)
 
@@ -1732,6 +1791,12 @@ the side view beside it;
 [^fm-warn]: T.O. GR1F-16CJ-1, page 1-77 (the FUEL mnemonic "may be manually reset by placing the WARN RESET switch to WARN RESET"), page 1-145 (WARN RESET resets the voice warnings) and figure 3-1, sheet 5 (a flashing FUEL reset by WARN RESET on the ICP).
 [^fm-drift]: Inferred from the switch's name and FlightGear's F-16 (`Nasal/HUD/HUD_main.nas`: at DRIFT C/O the marker's x is the HUD's centre); T.O. GR1F-16CJ-1 does not describe the switch (open).
 [^fm-icp]: Inferred from the wheel's label and FlightGear's F-16 (`Nasal/HUD/HUD_main.nas`, the CONT and BRT wheels set the HUD's FLIR picture); T.O. GR1F-16CJ-1 does not describe the wheels (open).
+[^fm-ecs]: T.O. GR1F-16CJ-1 (the HAF F-16C/D flight manual, public copy https://archive.org/details/haf-f-16), pages 1-78 to 1-82 (air conditioning, pressurisation, AIR SOURCE, TEMP, DEFOG, CABIN PRESS), 1-160 and 1-161 (CANOPY JETTISON T-handle), 1-177 to 1-180 with figures 1-71 and 1-72 (oxygen), section II "Before starting engine" (DEFOG lever at mid-range).
+[^w-f16var]: Wikipedia, "General Dynamics F-16 Fighting Falcon variants", https://en.wikipedia.org/wiki/General_Dynamics_F-16_Fighting_Falcon_variants, read 23 December 2026.
+[^ie-ptms]: Interesting Engineering, "40-kilowatt cooling boost for F-35", https://interestingengineering.com/military/40-kilowatt-cooling-boost-for-f-35, read 23 December 2026.
+[^hon-ptms]: Honeywell, "F-35 PTMS myth-busting", https://aerospace.honeywell.com/content/dam/aerobt/en/documents/landing-pages/read-more/hon-aero-ptms-f-35-myth-busting-en.pdf, read 23 December 2026.
+[^w-f35]: Wikipedia, "Lockheed Martin F-35 Lightning II", section "Cockpit", https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II, read 23 December 2026.
+[^usaf-ipp]: US Air Force, "Keeping cool over Salt Lake", https://www.af.mil/News/Commentaries/Display/Article/1941943/keeping-cool-over-salt-lake/, second-hand from a search engine's quote, 23 December 2026.
 [^fm-oxy]: T.O. GR1F-16CJ-1 (https://archive.org/details/haf-f-16), figure 1-71, sheet 3, page 1-179 (OXY QTY "Drives pointer ccw toward 0. As pointer passes 0.5 liter, OXY LOW caution light comes on"; OXY LOW below 0.5 liter).
 [^fm-epu]: T.O. GR1F-16CJ-1, page 1-99 (the EPU switch's OFF, NORM and ON; the guard holds it at NORM; the EPU run, HYDRAZN and AIR lights; EPU FUEL in percent of hydrazine) and section III, page 3-100 ("the EPU should provide a minimum operation of 10 minutes (HYDRAZN light on)").
 [^fm-epu-check]: T.O. GR1F-16CJ-1, section II, page 2-19 (the EPU check: if the run light does not come on, "advance the throttle to idle rpm plus … 10 percent (85 percent rpm maximum)").

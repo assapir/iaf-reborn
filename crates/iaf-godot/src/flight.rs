@@ -779,19 +779,46 @@ impl IafFlight {
         self.aircraft.as_ref().map_or(-1, |ac| i64::from(ac.switch(&name.to_string())))
     }
 
+    /// The cabin's air and the oxygen (iaf-flight `sixdof::ecs::Ecs`; modern-iaf/docs/cockpit.md §5.14): `cabin_alt_ft`,
+    /// `cabin_c`, `cabin_felt` ("hot", "cold", ""), `hypoxia` (0…1), `oxygen` (reaching the mask), `lox_l`, `lox_shown`
+    /// (the gauge), `oxy_psi`, `oxy_low`, `ecs_air`, `suit` (0…1), `bleed`, `fog` (the glass's, 0…1), `canopy_off`
+    /// (jettisoned). Empty on a jet without them.
+    #[func]
+    fn cabin(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        let Some(Fm::SixDof(s)) = self.aircraft.as_ref() else { return d };
+        let Some(e) = s.ecs() else { return d };
+        d.set("cabin_alt_ft", e.cabin_ft);
+        d.set("cabin_c", e.cabin_c);
+        d.set("cabin_felt", e.felt());
+        d.set("hypoxia", e.hypoxia);
+        d.set("oxygen", e.oxygen());
+        d.set("lox_l", e.lox_l);
+        d.set("lox_shown", e.lox_shown);
+        d.set("oxy_psi", e.oxy_psi());
+        d.set("oxy_low", e.oxy_low());
+        d.set("ecs_air", e.air_on);
+        d.set("suit", e.suit);
+        d.set("bleed", e.bleed);
+        d.set("fog", e.fog);
+        d.set("canopy_off", e.canopy_off);
+        d
+    }
+
     /// The F-15I's own systems (iaf-flight `sixdof::ecs::F15Systems`; docs/f15i.md §4.1): `fuel_gauge` (pointer,
     /// TOTAL, LEFT, RIGHT, lb, at the quantity selector), `fuel_low`, `bingo`, `xfer_pump`, `dump`, `emer_ar`;
     /// `anti_skid` (its caution with the gear down), `emer_brake`, `nws_high`, `hook` (0 up … 1 down), `hook_caution`;
     /// `cas_off` (pitch, roll, yaw disengaged), `pitch_ratio` (the indicator, 0…1), `pitch_ratio_caution`,
     /// `roll_ratio_caution`, `rudder_limited`, `to_trim_light`, `bit` (0 not run, 1 in test, 2 GO, 3 NO GO);
-    /// `cabin_alt_ft`, `cabin_c`, `cabin_felt` ("hot", "cold", ""), `hypoxia` (0…1), `oxygen` (reaching the mask), `lox_l`, `lox_shown` (the gauge),
-    /// `oxy_low`, `ecs_air`, `suit` (0…1), `bleed`, `fog` (the windshield's, 0…1), `canopy_off` (jettisoned); `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`. Empty on
+    /// [`Self::cabin`]'s; `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`. Empty on
     /// another jet.
     #[func]
     fn f15_systems(&self) -> VarDictionary {
-        let mut d = VarDictionary::new();
+        let mut d = self.cabin();
         let Some(Fm::SixDof(s)) = self.aircraft.as_ref() else { return d };
-        let (Some(r), Some(g), Some(rat)) = (s.f15(), s.fuel_gauge15(), s.ratios15()) else { return d };
+        let (Some(r), Some(g), Some(rat)) = (s.f15(), s.fuel_gauge15(), s.ratios15()) else {
+            return VarDictionary::new();
+        };
         let gear_down = s.controls().gear_down;
         let [bingo, xfer] = s.fuel_cautions15();
         d.set("fuel_gauge", &PackedFloat32Array::from(&g.map(|x| x as f32)[..]));
@@ -813,20 +840,6 @@ impl IafFlight {
         d.set("rudder_limited", rat.3);
         d.set("to_trim_light", rat.4);
         d.set("bit", r.cas.bit as i64);
-        let e = &r.ecs;
-        d.set("cabin_alt_ft", e.cabin_ft);
-        d.set("cabin_c", e.cabin_c);
-        d.set("cabin_felt", e.felt());
-        d.set("hypoxia", e.hypoxia);
-        d.set("oxygen", e.oxygen());
-        d.set("lox_l", e.lox_l);
-        d.set("lox_shown", e.lox_shown);
-        d.set("oxy_low", e.oxy_low());
-        d.set("ecs_air", e.air_on);
-        d.set("suit", e.suit);
-        d.set("bleed", e.bleed);
-        d.set("fog", e.fog);
-        d.set("canopy_off", e.canopy_off);
         d.set("flaps", s.flap_travel());
         let heading = s.heading_deg();
         d.set("ahrs_heading", r.ahrs.heading(heading));
@@ -1407,9 +1420,9 @@ impl IafFlight {
         d.set("yaw_rate_dps", self.turn_slip.yaw_rate_dps);
         d.set("lateral_g", self.turn_slip.lateral_g);
         d.set("normal_g", self.turn_slip.normal_g);
-        // The F-15I's ECS keeps its own cabin (AIR SOURCE OFF depressurises it); the others' the schedule.
+        // A jet's ECS keeps its own cabin (AIR SOURCE OFF depressurises it); without one the schedule.
         let cabin = match self.aircraft.as_ref() {
-            Some(Fm::SixDof(f)) => f.f15().map(|r| r.ecs.cabin_ft as f32),
+            Some(Fm::SixDof(f)) => f.ecs().map(|e| e.cabin_ft as f32),
             _ => None,
         };
         d.set("cabin_alt_ft", cabin.unwrap_or_else(|| instruments::cabin_altitude_ft(s.position[2] as f32 * 3.281)));

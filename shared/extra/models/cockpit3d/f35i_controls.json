@@ -1,4 +1,6 @@
 {
+"CABIN_PRESS": {"system": "sys:cabin_press"},
+"DEFOG": {"system": "sys:defog/100"},
 "BATT": {"system": "batt", "click": [210, 0, 0]},
 "IPP": {"click": [211, 0, 0], "prop": "f35i/engine/ipp", "on": 1, "off": 0},
 "ENG": {"system": "eng", "click": [212, 0, 0]},

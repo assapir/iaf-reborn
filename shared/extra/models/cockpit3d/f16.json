@@ -4222,6 +4222,42 @@
      -0.68582
     ]
    }
+  ],
+  "DEFOG": [
+   {
+    "prop": "f16/ecs/defog",
+    "factor": 0.08,
+    "offset": -0.04,
+    "centre": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "type": "translate"
+   }
+  ],
+  "CANOPY_JETT": [
+   {
+    "prop": "f16/canopy/jettison",
+    "factor": 0.03,
+    "offset": 0.0,
+    "centre": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0.17,
+     0.98544,
+     -0.0
+    ],
+    "type": "translate"
+   }
   ]
  },
  "buttons": {
@@ -7016,6 +7052,24 @@
    "step": 1.0,
    "wrap": true,
    "modelled": 1.0
+  },
+  "DEFOG": {
+   "prop": "f16/ecs/defog",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.1,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "CANOPY_JETT": {
+   "prop": "f16/canopy/jettison",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": false,
+   "modelled": 0.0
   }
  }
 }
