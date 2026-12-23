@@ -50,10 +50,13 @@ pub enum Failure {
     /// An internal fuel transfer pump fails (XFER PUMP; TO 1F-15E-1 section III): the left wing tank's (inferred).
     /// The F-15I only.
     XferPump,
+    /// The F-15E's hydraulic leak in a circuit of its reservoir level sensing ([`super::twin::Hydraulics::rls_off`]:
+    /// PC1 A, PC1 B, PC2 A, PC2 B, UTL B; UTL A's is [`Failure::HydB`]).
+    Leak(u8),
 }
 
 impl Failure {
-    pub const ALL: [Failure; 11] = [
+    pub const ALL: [Failure; 16] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -65,6 +68,11 @@ impl Failure {
         Failure::GearFault,
         Failure::TrimRunaway,
         Failure::XferPump,
+        Failure::Leak(0),
+        Failure::Leak(1),
+        Failure::Leak(2),
+        Failure::Leak(3),
+        Failure::Leak(5),
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -81,6 +89,11 @@ impl Failure {
             Failure::GearFault => "gear_fault",
             Failure::TrimRunaway => "trim_runaway",
             Failure::XferPump => "xfer_pump",
+            Failure::Leak(0) => "leak_pc1_a",
+            Failure::Leak(1) => "leak_pc1_b",
+            Failure::Leak(2) => "leak_pc2_a",
+            Failure::Leak(3) => "leak_pc2_b",
+            Failure::Leak(_) => "leak_utl_b",
         }
     }
 
@@ -97,6 +110,7 @@ impl Failure {
     pub fn warning(self, systems: Systems) -> bool {
         match self {
             Failure::HydA | Failure::HydB => systems != Systems::F15,
+            Failure::Leak(_) => false,
             _ => !matches!(
                 self,
                 Failure::GenMain
@@ -118,6 +132,7 @@ impl Failure {
             Failure::HydA | Failure::HydB if systems == Systems::None => Err("no_hydraulic_systems"),
             Failure::GenBoth | Failure::GenEpu if systems == Systems::None => Err("no_epu"),
             Failure::XferPump if systems != Systems::F15 => Err("no_transfer_pump_caution"),
+            Failure::Leak(_) if systems != Systems::F15 => Err("no_hydraulic_systems"),
             _ => Ok(()),
         }
     }
@@ -192,6 +207,9 @@ pub const FIRE_SPREAD_S: f64 = 60.0;
 /// The brake/JFS accumulators hold "at least 75 seconds of continuous brake application" (p. 3-123).
 pub const ACCUMULATOR_S: f64 = 75.0;
 
+/// A circuit B leak's time from circuit A shut to A restored and B shut, s (inferred: the TO gives none).
+pub const RLS_B_S: f64 = 5.0;
+
 /// What the failures read from the flight each frame.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
@@ -224,6 +242,8 @@ pub struct Failures {
     seized: bool,
     /// The brake accumulators' application left, s.
     accumulator_s: f64,
+    /// When each level-sensing circuit's leak began ([`Failures::rls_off`]'s order).
+    leak_at: [Option<f64>; 6],
 }
 
 impl Failures {
@@ -243,6 +263,7 @@ impl Failures {
         match f {
             Failure::EngineFire => (self.fire, self.fire_low_s, self.fire_high_s) = (true, 0.0, 0.0),
             Failure::HydB => self.accumulator_s = ACCUMULATOR_S,
+            Failure::Leak(c) => self.leak_at[usize::from(c)] = Some(self.t),
             _ => {}
         }
     }
@@ -316,7 +337,22 @@ impl Failures {
 
     /// Hydraulic systems A and B up (their pumps' own state; the engine's RPM is the gauge's).
     pub fn hyd_ok(&self) -> [bool; 2] {
-        [!self.on(Failure::HydA) && !self.burnt_hyd, !self.on(Failure::HydB)]
+        // System B is the utility system's circuit A: a leak that shuts it takes what the lesson's failure takes.
+        [!self.on(Failure::HydA) && !self.burnt_hyd, !self.rls_off()[4]]
+    }
+
+    /// The circuits the reservoir level sensing has shut (PC1 A, PC1 B, PC2 A, PC2 B, UTL A, UTL B; TO 1F-15E-1
+    /// p. 1-20): a leak in circuit A shuts it; one in circuit B shuts A first, then, the level still dropping,
+    /// restores it and shuts B.
+    pub fn rls_off(&self) -> [bool; 6] {
+        let mut off = [false; 6];
+        off[4] = self.on(Failure::HydB);
+        for (c, at) in self.leak_at.iter().enumerate() {
+            if let Some(at) = at {
+                off[if c % 2 == 1 && self.t - at < RLS_B_S { c - 1 } else { c }] = true;
+            }
+        }
+        off
     }
 
     /// The main and the standby generator up.
@@ -370,7 +406,12 @@ mod tests {
     fn ids_round_trip_and_the_f35i_has_its_own() {
         for f in Failure::ALL {
             assert_eq!(Failure::from_id(f.id()), Some(f));
-            assert_eq!(f.allowed(Systems::F16).is_ok(), f != Failure::XferPump, "{f:?}");
+            let f16 = match f {
+                Failure::Leak(_) => Err("no_hydraulic_systems"),
+                Failure::XferPump => Err("no_transfer_pump_caution"),
+                _ => Ok(()),
+            };
+            assert_eq!(f.allowed(Systems::F16), f16, "the Ra'am's own, {f:?}");
             assert_eq!(f.allowed(Systems::F15), Ok(()), "the Ra'am's in its own terms");
         }
         assert_eq!(Failure::HydB.allowed(Systems::None), Err("no_hydraulic_systems"));
@@ -496,5 +537,26 @@ mod tests {
         assert_eq!(f.brakes(0.0, 100.0), 1.0, "unused, the accumulators keep their charge");
         assert_eq!(f.brakes(1.0, 1.0), 1.0);
         assert_eq!(f.brakes(1.0, 1.0), 0.0, "spent");
+    }
+
+    #[test]
+    fn a_circuit_b_leak_shuts_a_first_then_b() {
+        let mut f = Failures::default();
+        let i = Inputs::default();
+        f.start(Failure::Leak(1));
+        assert_eq!(f.rls_off(), [true, false, false, false, false, false]);
+        f.step(&i, RLS_B_S + 0.1);
+        assert_eq!(f.rls_off(), [false, true, false, false, false, false]);
+        f.start(Failure::Leak(2));
+        f.start(Failure::HydB);
+        assert_eq!(f.rls_off(), [false, true, true, false, true, false]);
+        assert!(!f.hyd_ok()[1]);
+        let mut utl = Failures::default();
+        utl.start(Failure::Leak(5));
+        assert_eq!(utl.hyd_ok(), [true, false], "a utility leak shuts A first, and its users with it");
+        utl.step(&i, RLS_B_S + 0.1);
+        assert_eq!(utl.hyd_ok(), [true, true], "a circuit B leak gives A back");
+        assert_eq!(Failure::from_id("leak_utl_b"), Some(Failure::Leak(5)));
+        assert!(Failure::Leak(0).allowed(Systems::F16).is_err() && !Failure::Leak(0).warning(Systems::F15));
     }
 }

@@ -224,7 +224,7 @@ impl ModelPose {
             LDG_DOORS_UP => (0.0, !gear_out),
             19 => (r[HOOK], r[HOOK].abs() >= EPS),
             0x14 | 0x15 => (0.0, crew.visible && !crew.ejected),
-            0x16 | 0x17 if crew.ejected => (0.0, !crew.canopy_gone),
+            0x16 | 0x17 if crew.ejected || crew.canopy_gone => (0.0, !crew.canopy_gone),
             0x16 | 0x17 => (crew.canopy_angle, crew.visible),
             0x27 => (crew.chute_angle, crew.chute_state == 2),
             0x90..=0x93 => (r[BAY], true),

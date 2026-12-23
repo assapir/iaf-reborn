@@ -93,8 +93,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   MANUAL TF FLYUP key); the armament safety switch's OVERRIDE bypasses the gear handle's interlock for every store and
   drops to SAFE with the gear handle up or the power off (TO 1F-15E-1 p. 1-144, `release.rs` `armt_override_held`);
   SEAT ADJUST held moves the seat and the eye over 5 inches (its speed inferred). VMAX moves only: the F100-PW-229
-  does not respond to it. NCTR and EWWS ENABLE work (A3: the COOLIE inboard, Alt + F3, activates; NCTR names an STT lock, the EWWS arms the jammer). Open, with the rows that own them: the IFF antenna (B7), the canopy's
-  internal jettison and the boarding steps (no canopy jettison or ladder in the sim; C23 waits on the user).
+  does not respond to it. NCTR and EWWS ENABLE work (A3: the COOLIE inboard, Alt + F3, activates; NCTR names an STT lock, the EWWS arms the jammer). Open, with the rows that own them: the IFF antenna (B7), the boarding
+  steps (no photo shows them out). C23 waits on the user.
 - **The F-15I Ra'am's INS and navigation, IFF and JTIDS modes (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there
   should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.3, §4.5, §6):** the INS drifts 0.8 NM an hour once it
   navigates (the definition's `ins.drift_nm_h`; the Sufa none), and the steering uses the PP keeping source's position
@@ -2291,6 +2291,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The Ra'am in the Hangar:** the FlightGear F-15 made by setup, with 69 Squadron's
   paint (docs/f15i.md §7.1), flyable from the Hangar and its Scramble start at Hatzerim, in the course and in
   Epic Fury (strike, hunt, and the defensive days' CAP turns, [campaign-plan.md](campaign-plan.md) §14). Open: the paint's points listed there.
+- **The Ra'am's lights, cabin and handles** (docs/f15i.md §4.1, 2026-12-23): the exterior and interior lighting
+  panels, the windshield's fog, the emergency vent and canopy jettison handles, hypoxia on the pilot,
+  the hydraulic circuits' leaks, offset points, the cursor on the designated point and BCN. Open: the boarding
+  steps (no openly licensed photo shows the built-in ones out, so they are not drawn) and their cockpit indicator, the
+  paint's camouflage edges.
 - **The core sounds' open points** ([sound.md](sound.md) §1.3–§1.8): the cockpit's idle-to-military step, the
   wind's real spectrum, the gun's spin-up, a real canopy's run time, the gear and flaps clips against a real F-16, the
   F-35I's own IPP.

@@ -553,6 +553,19 @@ pub fn f15_mode(mode: i32, vsr: bool, acm: i64) -> &'static str {
     }
 }
 
+/// The F-15I's cursor with the HUD or the TSD commanded moves the designated ground point `p`: `x` (± 100, the keys)
+/// across the jet's line of sight to it, `y` along it (away positive), a share of its range a second (inferred: the
+/// designation's handling is in TO 1F-15E-34, not public).
+const DESIG_RATE: f64 = 0.25;
+const DESIG_MIN_M: f64 = 3_000.0;
+pub fn cursor_step(p: Vec3, own: Vec3, x: f64, y: f64, dt: f64) -> Vec3 {
+    let (de, dn) = (p.x - own.x, p.y - own.y);
+    let r = de.hypot(dn);
+    let (fe, fnorth) = if r > 1.0 { (de / r, dn / r) } else { (0.0, 1.0) };
+    let v = DESIG_RATE * r.max(DESIG_MIN_M) * dt / 100.0;
+    Vec3::new(p.x + (fnorth * x + fe * y) * v, p.y + (fnorth * y - fe * x) * v, p.z)
+}
+
 /// The F-15I's A/G radar format's legend for the shared ground map's mode `name` (GM, GMT, SEA, AGR) and field of
 /// view `fov` (`AG_FOV`): GM is the real beam map (RBM), its DBS patches the high resolution map (HRM; TO 1F-15E-1,
 /// docs/f15i.md §2); the other modes keep the shared names (inferred).
@@ -4017,5 +4030,14 @@ mod tests {
         r.override_mode(Mode::Lrs, 13.0, &sc);
         r.update(13.5, &sc);
         assert!(!r.apg70().unwrap().pvu.on, "leaving the ground mode leaves the PVU");
+    }
+
+    #[test]
+    fn the_cursor_moves_the_point_across_and_along_the_line_of_sight() {
+        let (own, p) = (Vec3::new(0.0, 0.0, 5000.0), Vec3::new(10_000.0, 0.0, 100.0));
+        let right = cursor_step(p, own, 100.0, 0.0, 1.0);
+        assert!((right.y + 2500.0).abs() < 1e-6 && (right.x - p.x).abs() < 1e-6, "east: right is south {right:?}");
+        let away = cursor_step(p, own, 0.0, 100.0, 1.0);
+        assert!((away.x - 12_500.0).abs() < 1e-6 && away.y.abs() < 1e-6 && away.z == 100.0, "{away:?}");
     }
 }

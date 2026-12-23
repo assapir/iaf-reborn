@@ -538,6 +538,96 @@ static func _on_skin(skin: PackedVector3Array, fin: Vector3) -> Dictionary:
 	return out
 
 
+## A jet's own lights (aircraft_model.gd _spot_lights): one hidden points mesh at `pts` ([x, y, z] in `frame`'s space).
+static func add_spots(frame: Node3D, name: String, pts: Array, col: Color) -> MeshInstance3D:
+	var at := PackedVector3Array()
+	var cols := PackedColorArray()
+	for p: Array in pts:
+		at.append(Vector3(p[0], p[1], p[2]))
+		cols.append(col)
+	return _points(frame, "Panel_" + name, at, cols)
+
+
+## Formation lights (electroluminescent strips, not points; TO 1F-15E-1, the look read off a night take-off photo,
+## docs/f15i.md §4.1): each [x, y, z, length, height] a ribbon fore and aft lying on the skin of the side `x` points to,
+## STRIP_LIFT out, glowing evenly and gone by STRIP_GONE_M.
+const STRIP_GREEN := Color(0.25, 0.85, 0.65)
+const STRIP_STEPS := 8
+const STRIP_LIFT := 0.015
+const STRIP_NEAR_M := 300.0
+const STRIP_REACH := 0.4  # skin further than this from the strip's x is another part (a ray past a thin wingtip)
+const STRIP_GONE_M := 1500.0
+
+
+static func add_strips(frame: Node3D, name: String, strips: Array) -> MeshInstance3D:
+	var skin := []  # [TriangleMesh, frame -> its mesh's space, back]
+	var meshes: Array = frame.find_children("*", "MeshInstance3D", true, false)
+	if frame is MeshInstance3D:
+		meshes.push_front(frame)
+	for mi: MeshInstance3D in meshes:
+		var n := str(mi.name)
+		if mi.mesh == null or not _shown(frame, mi) or n.begins_with("Ldg") or n.begins_with("Panel_"):
+			continue
+		var tris := mi.mesh.generate_triangle_mesh()  # null for the light points
+		if tris != null:
+			var t := _rel(frame, mi)
+			skin.append([tris, t.affine_inverse(), t])
+	var verts := PackedVector3Array()
+	for s: Array in strips:
+		var side := signf(s[0])
+		var last := []
+		for k in STRIP_STEPS + 1:
+			var z: float = s[2] + s[3] * (float(k) / STRIP_STEPS - 0.5)
+			var mid := _skin_x(skin, side, s[1], z)
+			if is_nan(mid) or absf(mid - s[0]) > STRIP_REACH:
+				last = []
+				continue
+			var edge := []
+			for dy: float in [s[4] * 0.5, -s[4] * 0.5]:
+				var x := _skin_x(skin, side, s[1] + dy, z)
+				# Past an edge of the skin (a wingtip's few cm) the ribbon stands on the middle's x.
+				if is_nan(x) or absf(x - mid) > s[4]:
+					x = mid
+				edge.append(Vector3(x + side * STRIP_LIFT, s[1] + dy, z))
+			if not last.is_empty():
+				verts.append_array([last[0], edge[0], edge[1], last[0], edge[1], last[1]])
+			last = edge
+	var m := MeshInstance3D.new()
+	m.name = "Panel_" + name
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var mesh := ArrayMesh.new()
+	if not verts.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = STRIP_GONE_M
+	mat.distance_fade_max_distance = STRIP_NEAR_M
+	m.material_override = mat
+	m.layers = LAYER
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visible = false
+	frame.add_child(m)
+	return m
+
+
+## The outermost skin's x on `side` (±1) at height `y`, station `z` (frame space); NAN where there is none.
+static func _skin_x(skin: Array, side: float, y: float, z: float) -> float:
+	var best := NAN
+	for s: Array in skin:
+		var to: Transform3D = s[1]
+		var hit: Dictionary = s[0].intersect_segment(to * Vector3(side * 12.0, y, z), to * Vector3(0.0, y, z))
+		if not hit.is_empty():
+			var x: float = (s[2] * Vector3(hit.position)).x
+			if is_nan(best) or x * side > best * side:
+				best = x
+	return best
+
+
 static func _points(frame: Node3D, name: String, pts: PackedVector3Array, cols: PackedColorArray) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = name

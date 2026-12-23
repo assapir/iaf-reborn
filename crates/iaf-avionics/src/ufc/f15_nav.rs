@@ -5,7 +5,7 @@
 //! M5 the markpoints, B the base). `f15.rs` hands these pages here.
 
 use super::f15::{Air, F15Page, ROWS, row};
-use super::{Effect, MARK_FIRST, NM, Nav, STATIONS, Stpt, Ufc, deg_min, parse_deg_min, parse_hms};
+use super::{Effect, FT, MARK_FIRST, NM, Nav, STATIONS, Stpt, Ufc, deg_min, parse_deg_min, parse_hms};
 use crate::frame::{utm36n, utm36n_geo};
 use crate::ins::{Align, Fix, InsNav, PpSource, Truth, fix_text};
 
@@ -134,6 +134,9 @@ pub struct F15Nav {
     /// point's own (east, north).
     pub utm_caret: bool,
     pub utm_sq: [i32; 2],
+    /// The offset points stored: (the point's number, the offset's 1..7, the way from the offset to the point, m east
+    /// and north).
+    pub offsets: Vec<(u8, u8, [f64; 2])>,
 }
 
 impl Default for F15Nav {
@@ -159,6 +162,7 @@ impl Default for F15Nav {
             mer: Vec::new(),
             utm_caret: false,
             utm_sq: [0; 2],
+            offsets: Vec::new(),
         }
     }
 }
@@ -178,6 +182,13 @@ pub fn parse_pt(s: &str, home: u8) -> Option<u8> {
         Some(m) => m.parse::<u8>().ok().filter(|m| (1..=super::MARKS).contains(m)).map(|m| MARK_FIRST + m - 1),
         None => s.parse().ok(),
     }
+}
+
+/// An offset point typed (`17.01`, `17.01A`): its point's number and its own, 1..7 (TO p. 1-108).
+fn parse_offset(s: &str) -> Option<(u8, u8)> {
+    let (no, k) = s.trim_end_matches(['A', '.']).split_once('.')?;
+    let k = (k.len() == 2).then(|| k.parse::<u8>().ok()).flatten().filter(|k| (1..=7).contains(k))?;
+    Some((no.parse().ok()?, k))
 }
 
 /// A latitude (`deg` 2) or longitude (3) typed with or without its hemisphere letter (SHF N / S, E / W: TO p. 1-130),
@@ -480,9 +491,54 @@ impl Ufc {
                     }
                 }
             }
+            F15Page::Offset(no, k) | F15Page::RngBrg(no, k) | F15Page::DirRng(no, k) => {
+                // PB4 steps LAT/LONG, RNG/BRG, DIR/RNG ("Coordinate button - press until RNG/BRG is displayed").
+                r[0] = row(&format!("OFS {}.{k:02}A", no), "");
+                let found = (Self::pt_index(nav, no), self.offset(no, k));
+                let (Some(i), Some(d)) = found else { return true };
+                match f.page {
+                    F15Page::Offset(..) => {
+                        let [lon, lat] = utm36n_geo(nav.route[i].e - d[0], nav.route[i].n - d[1]);
+                        r[1] = row(&deg_min(lat, 'N', 'S', 2).replace(' ', ""), "");
+                        r[2] = row(&deg_min(lon, 'E', 'W', 3).replace(' ', ""), "");
+                        r[3] = row("RNG/BRG", "");
+                    }
+                    F15Page::RngBrg(..) => {
+                        let brg = (d[0].atan2(d[1]).to_degrees() - MAGV_E).rem_euclid(360.0).round() % 360.0;
+                        r[1] = row(&format!("RNG {:.1}NM", d[0].hypot(d[1]) / NM), "");
+                        r[2] = row(&format!("BRG {brg:03}\u{b0}"), "");
+                        r[3] = row("DIR/RNG", "");
+                    }
+                    _ => {
+                        let ft = |v: f64, pos: char, neg: char| {
+                            format!("{}{} FT", if v < 0.0 { neg } else { pos }, (v.abs() / FT).round() as i64)
+                        };
+                        r[1] = row(&format!("N/S {}", ft(d[1], 'N', 'S')), "");
+                        r[2] = row(&format!("E/W {}", ft(d[0], 'E', 'W')), "");
+                        r[3] = row("LAT/LONG", "");
+                    }
+                }
+            }
             _ => return false,
         }
         true
+    }
+
+    /// The stored TACAN stations' places, UTM 36N m: the ground beacons the A/G radar's BCN mode draws (inferred:
+    /// the sim has no other ground beacon).
+    pub fn beacons(&self) -> Vec<[f64; 2]> {
+        self.f15.nav.tcn.iter().flatten().map(|s| utm36n(s.lon, s.lat)).collect()
+    }
+
+    /// Offset `k` of point `no`: the way from it to the point, m.
+    pub fn offset(&self, no: u8, k: u8) -> Option<[f64; 2]> {
+        self.f15.nav.offsets.iter().find(|o| (o.0, o.1) == (no, k)).map(|o| o.2)
+    }
+
+    fn set_offset(&mut self, no: u8, k: u8, d: [f64; 2]) {
+        if let Some(o) = self.f15.nav.offsets.iter_mut().find(|o| (o.0, o.1) == (no, k)) {
+            o.2 = d;
+        }
     }
 
     /// The IFF phase in effect now (0 none).
@@ -760,6 +816,55 @@ impl Ufc {
                 let k = usize::from(n.utm_caret);
                 n.utm_sq[k] += if pb == 4 { 1 } else { -1 };
             }
+            // An offset point typed (17.01A): stored at its point until its range and bearing are entered.
+            (F15Page::Point(_) | F15Page::Offset(..) | F15Page::RngBrg(..) | F15Page::DirRng(..), 1)
+                if parse_offset(s).is_some() =>
+            {
+                let (no, k) = parse_offset(s)?;
+                Self::pt_index(nav, no)?;
+                if self.offset(no, k).is_none() {
+                    self.f15.nav.offsets.push((no, k, [0.0; 2]));
+                }
+                self.f15.page = F15Page::Offset(no, k);
+            }
+            (F15Page::Offset(_, _) | F15Page::RngBrg(_, _) | F15Page::DirRng(_, _), 1) if !blank => {
+                let v = parse_pt(s, self.home)?;
+                Self::pt_index(nav, v)?;
+                self.f15.page = F15Page::Point(v);
+            }
+            (F15Page::Offset(no, k), 4) if blank => self.f15.page = F15Page::RngBrg(no, k),
+            (F15Page::RngBrg(no, k), 4) if blank => self.f15.page = F15Page::DirRng(no, k),
+            (F15Page::DirRng(no, k), 4) if blank => self.f15.page = F15Page::Offset(no, k),
+            // The range (NM) on PB2 and the magnetic bearing on PB3, from the offset to the point; DIR/RNG's N or S
+            // and E or W distances in feet.
+            (F15Page::RngBrg(no, k), 2 | 3) if !blank => {
+                let d = self.offset(no, k)?;
+                let max = if pb == 2 { 999.0 } else { 360.0 };
+                let v: f64 = s.parse().ok().filter(|v: &f64| (0.0..=max).contains(v))?;
+                let (mut rng, mut brg) = (d[0].hypot(d[1]), d[0].atan2(d[1]));
+                if pb == 2 {
+                    rng = v * NM;
+                } else {
+                    brg = (v + MAGV_E).to_radians();
+                    // A millimetre of range keeps a bearing typed before its range.
+                    rng = rng.max(1e-3);
+                }
+                self.set_offset(no, k, [rng * brg.sin(), rng * brg.cos()]);
+            }
+            (F15Page::DirRng(no, k), 2 | 3) if !blank => {
+                let mut d = self.offset(no, k)?;
+                let (axis, pos, neg) = if pb == 2 { (1, 'N', 'S') } else { (0, 'E', 'W') };
+                let sign = if s.starts_with(pos) {
+                    1.0
+                } else if s.starts_with(neg) {
+                    -1.0
+                } else {
+                    return Some(None);
+                };
+                let ft: u32 = s[1..].parse().ok().filter(|v| *v <= 999_999)?;
+                d[axis] = sign * f64::from(ft) * FT;
+                self.set_offset(no, k, d);
+            }
             (F15Page::Point(no) | F15Page::Utm(no) | F15Page::UtmProg(no), 1) if !blank => {
                 let v = parse_pt(s, self.home)?;
                 Self::pt_index(nav, v)?;
@@ -820,7 +925,10 @@ impl Ufc {
                 | F15Page::FlirBst
                 | F15Page::Point(_)
                 | F15Page::Utm(_)
-                | F15Page::UtmProg(_),
+                | F15Page::UtmProg(_)
+                | F15Page::Offset(..)
+                | F15Page::RngBrg(..)
+                | F15Page::DirRng(..),
                 _,
             ) => return ok(blank),
             _ => return None,
@@ -1026,5 +1134,45 @@ mod tests {
         assert_eq!((u.f15.page, u.f15.nav.bst), (F15Page::FlirBst, [0.0, 2.5]));
         keys(&mut u, &n, &a, &[34, 39]);
         assert_eq!((u.f15.page, u.f15.nav.bst), (F15Page::NavFlir, [0.0, 0.0]));
+    }
+
+    #[test]
+    fn an_offset_point_takes_its_range_bearing_and_direction() {
+        let mut u = Ufc::default();
+        let (n, a) = (nav(), navigating());
+        let typed = |u: &mut Ufc, t: &str, pb: i64| {
+            u.scratch = t.into();
+            keys(u, &n, &a, &[30 + pb]);
+        };
+        u.f15.page = F15Page::Point(2);
+        typed(&mut u, "2.01", 1);
+        assert_eq!(u.f15.page, F15Page::Offset(2, 1));
+        keys(&mut u, &n, &a, &[34]);
+        typed(&mut u, "10", 2);
+        typed(&mut u, "90", 3);
+        let l = lines(&u, &n, &a);
+        assert!(
+            l[0].starts_with("OFS 2.01A") && l[1].starts_with("RNG 10.0NM") && l[2].starts_with("BRG 090"),
+            "{l:?}"
+        );
+        keys(&mut u, &n, &a, &[34]);
+        typed(&mut u, "S1000", 2);
+        let d = u.offset(2, 1).unwrap();
+        assert!((d[1] + 1000.0 * FT).abs() < 0.1, "{d:?}");
+        let l = lines(&u, &n, &a);
+        assert!(l[1].starts_with("N/S S1000 FT") && l[2].starts_with("E/W E"), "{l:?}");
+        // A bearing typed before its range is kept.
+        typed(&mut u, "2.02", 1);
+        u.f15.page = F15Page::RngBrg(2, 2);
+        typed(&mut u, "90", 3);
+        typed(&mut u, "10", 2);
+        let l = lines(&u, &n, &a);
+        assert!(l[2].starts_with("BRG 090"), "{l:?}");
+        u.f15.page = F15Page::Offset(2, 1);
+        // A point's own number goes back to it; an offset of a point not in the route is refused.
+        typed(&mut u, "2", 1);
+        assert_eq!(u.f15.page, F15Page::Point(2));
+        typed(&mut u, "9.01", 1);
+        assert_eq!(u.f15.page, F15Page::Point(2));
     }
 }

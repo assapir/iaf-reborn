@@ -74,5 +74,7 @@
  "ecs":{"LOX_TEST":1,"ANTI_FOG":2},
  "air_cond":{"TEMP_MODE":1,"ECS_FLOW":2,"TEMP_KNOB":3,"AIR_SOURCE":4},
  "left_wall":{"VMAX":1,"NCTR_ENABLE":2,"FLYUP_ENABLE":3,"FLYUP_ENABLE_GUARD":4,"SEAT_ADJUST":5,"IFF_ANT_SEL":6,"EWWS_ENABLE":7,"EWWS_ENABLE_GUARD":8,"ARMT_SAFETY_ORIDE":9,"EMER_AR":10},
- "hud_panel":{"HUD_SYM":1,"HUD_DAY":2,"HUD_TEST":3,"hud_bit_white":4,"HUD_VID_BRT":5,"HUD_VID_CONT":6,"HUD_AA":7,"HUD_BRT":8}}
+ "hud_panel":{"HUD_SYM":1,"HUD_DAY":2,"HUD_TEST":3,"hud_bit_white":4,"HUD_VID_BRT":5,"HUD_VID_CONT":6,"HUD_AA":7,"HUD_BRT":8},
+ "canopy_jett":{"CANOPY_JETT":1},
+ "emer_vent":{"EMER_VENT":1}}
 }

@@ -14,6 +14,14 @@ var idx := 2
 func draw(d) -> void:
 	d.mono = null if d.colour() else d.ink()
 	d.tsd(AREA, RANGES[idx])
+	# The designated ground point, which the cursor keys move with the TSD commanded (player_weapons.gd).
+	var r: Dictionary = d.cockpit.radar
+	if bool(r.get("designated", false)):
+		var place: Array = d.tsd_place(AREA, RANGES[idx])
+		var w: Vector3 = r.desig
+		var p: Vector2 = d.to_scope(Vector2(w.x, w.y), place[0], place[2])
+		if AREA.has_point(p):
+			d._diamond(p, d.WHITE)
 	d.mono = null
 	d.legend_pb(20, "%d" % RANGES[idx])
 

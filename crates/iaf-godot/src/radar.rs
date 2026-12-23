@@ -430,6 +430,18 @@ impl IafRadar {
         iaf_avionics::radar::f15_mode(i32::try_from(mode).unwrap_or(0), vsr, acm).into()
     }
 
+    /// The designated point moved by the cursor keys (`radar::cursor_step`).
+    #[func]
+    fn cursor_step(p: Vector3, own: Vector3, x: f64, y: f64, dt: f64) -> Vector3 {
+        crate::world::vector3(iaf_avionics::radar::cursor_step(
+            crate::world::vec3(p),
+            crate::world::vec3(own),
+            x,
+            y,
+            dt,
+        ))
+    }
+
     /// The F-15I's A/G radar format's mode legend (`radar::f15_ag_mode`).
     #[func]
     fn f15_ag_mode(name: GString, fov: GString) -> GString {

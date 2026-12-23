@@ -896,13 +896,23 @@ func eo_pan(x: int, y: int) -> void:
 	var o := own()
 	if soi in ["FCR", "HSD"] and eo.mode != EoSensor.NONE and eo.track == eo.FREE and eo.rate != Vector2.ZERO:
 		eo.pan(0, 0, now, _eo_base(o), _eo_from(o), eo_centre, tv_flying())
+	var moves_point: bool = (
+		(soi == "TSD" or (soi == "" and master in AG_MASTERS))
+		and bool(Settings.airframe(jet_type).get("cursor_designates", false))
+	)
+	desig_rate = Vector2.ZERO
 	# Ours: with no sensor's display commanded (the HUD, the F-15I's TSD) and the navigation FLIR's picture on the HUD,
 	# the cursor is snap-look (held; nav_pod.gd).
 	if nav != null:
-		var look: bool = not soi in ["FCR", "HSD", "TGP", "WPN"] and nav.picture_on()
+		var look: bool = not moves_point and not soi in ["FCR", "HSD", "TGP", "WPN"] and nav.picture_on()
 		nav.snap = Vector2(signf(x), signf(y)) if look else Vector2.ZERO
 		if nav.snap != Vector2.ZERO:
 			return
+	# Ours, the F-15I's (definition `cursor_designates`): with the TSD commanded, or the HUD in an air-to-ground master
+	# mode, the cursor keys move the designated ground point (the HUD's and the TSD's mark).
+	if moves_point:
+		desig_rate = Vector2(x, y)
+		return
 	if soi == "HSD":
 		return
 	if soi == "FCR" and not radar.real.is_empty():
@@ -921,6 +931,9 @@ func eo_pan(x: int, y: int) -> void:
 
 ## The HSD cursor's slew (MFD px/s per key unit of ±100; inferred).
 const HSD_SLEW := 0.4
+const AG_MASTERS := [1, 2, 5, 6]  # IafModes' bombs, A/G gun, laser bomb, TV
+## The F-15I's cursor keys on the designated point (IafRadar.cursor_step), ± 100 across and away.
+var desig_rate := Vector2.ZERO
 
 
 ## Ours, the modern MFDs: TMS with the TGP the SOI (the DCS F-16 manual, a simulator manual; inferred for the Sufa's
@@ -995,6 +1008,18 @@ func _modern_update() -> void:
 		var pairs = _ripple.recall_profile(name)
 		if pairs != null:
 			release_pairs = pairs
+
+
+## The designated point (else the current steerpoint, which the first move designates) moved by the cursor keys.
+func _slew_designation() -> void:
+	var from = spi()
+	if from == null:
+		return
+	var p: Vector3 = ClassDB.class_call_static(
+		"IafRadar", "cursor_step", from, own().pos, desig_rate.x, desig_rate.y, _dt
+	)
+	var g = host.mission_ground(Vector3(p.x, p.y, 0.0))
+	radar.designate(p.x, p.y, float(g) if g != null else 0.0, now)
 
 
 ## The modern F-16s' pod per update (modern-iaf/docs/weapons.md §7.2): its power with the avionics (powered on the
@@ -3925,6 +3950,8 @@ func _update(t: float) -> void:
 			ews.update()  # ours, Modern IAF's other jets: their EW set alone (ews.gd)
 		if nav != null:
 			nav.update()  # ours, the Ra'am's built-in navigation pod (nav_pod.gd)
+	if desig_rate != Vector2.ZERO:
+		_slew_designation()
 	_eo_update()
 	_update_full_screen()
 	# FUN_00461680: an A-A radar lock slaves the IR seeker (any lock clears the seeker's own target).

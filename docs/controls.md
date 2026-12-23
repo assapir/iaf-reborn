@@ -223,7 +223,9 @@ Terms used on this page:
   the pitch, roll and yaw CAS (OFF / ON: ON is the RESET), O the oxygen regulator's 100 %, X its emergency lever's next position (EMERGENCY, NORMAL, TEST MASK), S the
   compass's PUSH TO SYNC (held). Shift + U (record 211, FUEL QTY SEL) turns its fuel quantity selector; Shift + M
   (record 224) on the ground is its nose gear steering button (the manoeuvring range, again: the normal one). The
-  other F-15I console switches are start-up or rare ones and are clicked.
+  other F-15I console switches are start-up or rare ones and are clicked, as are its lights' knobs, the emergency vent
+  handle and the canopy jettison handle. With the TSD commanded, or the HUD in an A/G master mode, the cursor keys move
+  its designated ground point.
   Ctrl + Alt + A (record 319, command 327) is MASTER CAUTION, held: the lamp goes out until the next caution, and on
   the F-15I a castle switch move (the DMS keys) while it is held moves the MPD / MPCD cautions to that display
   ([f15i.md](f15i.md) §4.2).

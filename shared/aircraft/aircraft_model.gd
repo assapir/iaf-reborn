@@ -65,6 +65,7 @@ var crew_visible := true
 var ejected := false
 var canopy_offset := Vector3.ZERO
 var canopy_gone := false
+var canopy_off := false  # the canopy jettisoned without an ejection (the F-15I's internal handle)
 ## Ours (Modern IAF's cold start, modern-iaf/docs/training.md §7.1): the canopy open, 0 shut .. 1 up by canopy_up
 ## about its hinge (the F-16's aft, the F-35I's forward); the flight sets it, 0 elsewhere.
 var canopy_open := 0.0
@@ -714,9 +715,15 @@ func _panel_lights(e: Dictionary) -> void:
 	if e.get("land_only", false):  # the F-35I: the F-16's panel lights hidden, its own lights by their controls
 		for k in PANEL_GROUPS.keys() + ["inlet"]:
 			_shown_at(_panel[k], 0.0)
+		var blink: bool = e.get("flash", false) and fposmod(_time, FLASH_PERIOD) >= FLASH_PERIOD * 0.5
 		for n: Node3D in _lights:
 			if n.name == "NavLights":
-				n.visible = _lit and float(e.wing) > 0.0
+				if e.has("spots"):  # the F-15I's knob: dimmed and flashing
+					_shown_at(n, 0.0 if blink else float(e.wing))
+				else:
+					n.visible = _lit and float(e.wing) > 0.0
+		if e.has("spots"):
+			_spot_lights(e)
 		_landing_light(int(e.land))
 		return
 	var wing: float = 0.0 if e.flash and fposmod(_time, FLASH_PERIOD) >= FLASH_PERIOD * 0.5 else float(e.wing)
@@ -727,6 +734,43 @@ func _panel_lights(e: Dictionary) -> void:
 	for k in PANEL_GROUPS:
 		_shown_at(_panel[k], float(e[PANEL_GROUPS[k]]))
 	_landing_light(int(e.land))
+
+
+## The lights of a jet that has its own (airframe.json `exterior_lights`, points in the model's frame; the F-15I's, TO
+## 1F-15E-1 p. 1-137): "formation" (green, the knob's level), "anti_collision" (red, flashing) and "tail_flood"
+## ([lamp, aim] pairs, two lamps lighting the fins), made at their first use.
+var _spot := {}
+
+
+func _spot_lights(e: Dictionary) -> void:
+	if _spot.is_empty():
+		var d: Dictionary = e.spots
+		_spot.form = NightLights.add_strips(root_frame, "formation", d.get("formation", []))
+		_spot.anti = NightLights.add_spots(
+			root_frame, "anti_collision", d.get("anti_collision", []), NightLights.NAV_RED
+		)
+		_spot.flood = []
+		for f: Array in d.get("tail_flood", []):
+			var at := Vector3(f[0][0], f[0][1], f[0][2])
+			var l := SpotLight3D.new()
+			l.name = "TailFlood%d" % _spot.flood.size()
+			l.spot_range = 5.0
+			l.spot_angle = 35.0
+			l.light_color = Color(1.0, 0.96, 0.9)
+			root_frame.add_child(l)
+			l.look_at_from_position(at, Vector3(f[1][0], f[1][1], f[1][2]), Vector3.FORWARD, true)
+			l.position = at
+			_spot.flood.append(l)
+	_spot.form.visible = _lit and float(e.form) > 0.0
+	_spot.form.material_override.albedo_color = NightLights.STRIP_GREEN * clampf(float(e.form), 0.0, 1.0)
+	_spot.form.material_override.albedo_color.a = 1.0
+	_shown_at(_spot.anti, 1.0 if e.anti_coll and NightLights.strobe_on(_time, _strobe_phase) else 0.0)
+	for l: SpotLight3D in _spot.flood:
+		l.visible = _lit and float(e.flood) > 0.0
+		l.light_energy = FLOOD_ENERGY * float(e.flood)
+
+
+const FLOOD_ENERGY := 2.0
 
 
 ## The landing (1) or taxi (-1) light on, with the gear down at night; 0 off.
@@ -843,7 +887,7 @@ func _apply() -> void:
 			if p.has("hinge"):
 				at = p.hinge + r * (at - p.hinge)
 		p.node.transform = Transform3D(b, at)
-		if ejected and p.id in [0x16, 0x17] and is_inside_tree():
+		if (ejected or canopy_off) and p.id in [0x16, 0x17] and is_inside_tree():
 			p.node.global_position += global_basis.orthonormalized() * canopy_offset
 		i += 2
 	var c = parts.get("Canopy")

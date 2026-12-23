@@ -251,9 +251,10 @@ func track_kind(c: Dictionary) -> String:
 ## = the range; the map's outlines grey; the route white with the steerpoint; the radar's tracks and the known SAM
 ## sites with their threat rings (red, dashed). `range_nm` = the rose's radius.
 func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
-	var c := Vector2(r.get_center().x, r.position.y + r.size.y * 0.54)
-	var rad := minf(r.size.x * 0.46, minf(c.y - r.position.y, r.end.y - c.y) * 0.95)  # inside a wide portal too
-	var mpp := range_nm * 1852.0 / rad
+	var place := tsd_place(r, range_nm)
+	var c: Vector2 = place[0]
+	var rad: float = place[1]
+	var mpp: float = place[2]
 	var clip := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	if show_map and layer == 0:
 		# The map's outlines (grey), cut at the portal's edge (the cut itself not drawn).
@@ -343,6 +344,13 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 			if ct.get("locked", false):
 				circle(p, 5.0, WHITE, THIN)
 	ownship(c, 4.0)
+
+
+## [centre, rose radius (px), metres per px] of tsd() over `r` at `range_nm`.
+func tsd_place(r: Rect2, range_nm: float) -> Array:
+	var c := Vector2(r.get_center().x, r.position.y + r.size.y * 0.54)
+	var rad := minf(r.size.x * 0.46, minf(c.y - r.position.y, r.end.y - c.y) * 0.95)  # inside a wide portal too
+	return [c, rad, range_nm * 1852.0 / rad]
 
 
 ## The arcs of a circle inside the clip polygon.

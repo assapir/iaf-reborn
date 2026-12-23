@@ -24,6 +24,8 @@ use crate::{Envelope, Params, Vec3};
 const MILITARY: f32 = 0.74;
 /// The F-15E's L / R OIL PRESS caution: the oil at or under 8 psi (TO 1F-15E-1 p. 1-8).
 const OIL_PRESS_PSI: f32 = 8.0;
+/// The F-15E's speed brake does not extend, and retracts, above this angle of attack, units (TO 1F-15E-1 p. 1-23).
+const SB_MAX_UNITS: f64 = 25.0;
 /// A twin's throttle held at mid-range for an airstart (TO 1F-15E-1 p. 3-14, the -229's restart): halfway from IDLE to
 /// MIL on the lever (inferred: the TO gives no figure).
 const MID_RANGE: f32 = MILITARY / 2.0;
@@ -605,6 +607,7 @@ impl SixDof {
             thrust_loss,
             hyd_damaged: self.damage & (1 << 18) != 0,
             hyd_ok: self.failures.hyd_ok(),
+            rls_off: self.failures.rls_off(),
         });
         let p = self.twin_sys.power;
         // The first engine's generator: its switch; the other's or external power keeps the displays, and in the air
@@ -1005,7 +1008,10 @@ impl SixDof {
             }
             add(t.atdps, "ATDP");
             engine |= t.atdps;
-            t.hyd.pump_low.contains(&true) || t.hyd.pc_low.contains(&true)
+            for (k, legend) in ["PC1 A", "PC1 B", "PC2 A", "PC2 B", "UTL A", "UTL B"].into_iter().enumerate() {
+                add(t.hyd.rls_off[k], legend);
+            }
+            t.hyd.pump_low.contains(&true) || t.hyd.pc_low.contains(&true) || t.hyd.rls_off.contains(&true)
         } else {
             !self.f15_hyd().0
         };
@@ -1475,7 +1481,8 @@ impl SixDof {
         // (p. 1-23): on "either a hydraulic or electric failure" it "will be closed by air pressure" (p. 3-26). Its
         // electric failure here: no generator of any kind on line (the bus is not given; inferred).
         let speed_brake = match self.jet.systems {
-            jets::Systems::F15 if !hyd[1] || self.power() < 2 => {
+            // Above 25 units of angle of attack it does not extend, and retracts when extended (p. 1-23).
+            jets::Systems::F15 if !hyd[1] || self.power() < 2 || crate::ows::units(flow.alpha) > SB_MAX_UNITS => {
                 self.sb_cmd = 0.0;
                 0.0
             }
@@ -1483,10 +1490,18 @@ impl SixDof {
             _ if hyd[0] => speed_brake,
             _ => self.surfaces.dsb,
         };
+        // An unconscious crew lets go of the stick and pedals (`ecs.rs`).
+        let out = self.f15.is_some_and(|r| r.ecs.unconscious());
+        // The autopilot's commands stand in the stick's place, so only a hand-flown stick goes slack.
+        let (stick_x, stick_y) = if out && !self.ap_flying { (0.0, 0.0) } else { (stick_x, stick_y) };
         let pilot = Pilot {
             stick_x,
             stick_y,
-            pedal: (c.rudder as f64 + self.f15.as_ref().map_or(0.0, |r| r.cas.trim_pedal())).clamp(-1.0, 1.0),
+            pedal: if out {
+                0.0
+            } else {
+                (c.rudder as f64 + self.f15.as_ref().map_or(0.0, |r| r.cas.trim_pedal())).clamp(-1.0, 1.0)
+            },
             speed_brake,
             // The autopilot's stick is linear in g (its ApView: centre 1 g, full stick MaxG / MinG) and in roll rate
             // (full stick the flight data's MaxRollRate, the original's roll channel `p_cmd`).
@@ -2218,8 +2233,9 @@ fn travel_to_lever(travel: f64) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{SixDof, probe_aoa};
+    use super::{SB_MAX_UNITS, SixDof, probe_aoa};
     use crate::aircraft::Crash;
+    use crate::sixdof::Flow;
     use crate::sixdof::{Quat, jets};
     use crate::{Envelope, Params, Start, Vec3};
 
@@ -2997,5 +3013,49 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn the_f15s_speed_brake_retracts_past_25_units_and_an_unconscious_crew_lets_go() {
+        let mut f = airborne(raam());
+        let run = |f: &mut SixDof, sw: i8, pull: f32| {
+            f.sb_switch = Some(sw);
+            f.set_controls(crate::aircraft::Controls { stick_y: pull, ..f.controls() });
+            f.step(1.0 / 60.0);
+            (crate::ows::units(Flow::from_body(&f.body).alpha), f.surfaces().dsb)
+        };
+        for _ in 0..120 {
+            run(&mut f, 1, 0.0);
+        }
+        assert!(f.surfaces().dsb > 10.0);
+        let mut most: f64 = 0.0;
+        for _ in 0..240 {
+            let (units, _) = run(&mut f, 1, 1.0);
+            most = most.max(units);
+            if units > SB_MAX_UNITS + 2.0 {
+                assert!(f.sb_cmd == 0.0);
+            }
+        }
+        assert!(most > SB_MAX_UNITS + 2.0, "{most}");
+        // Out of oxygen (held: the test flies too low to stay so) the stick does nothing.
+        let mut last = most;
+        for _ in 0..240 {
+            if let Some(r) = f.f15.as_mut() {
+                r.ecs.hypoxia = 1.0;
+            }
+            last = run(&mut f, 0, 1.0).0;
+        }
+        assert!(f.f15.unwrap().ecs.unconscious());
+        assert!(last < SB_MAX_UNITS, "the full pull still flies the jet: {last}");
+        // The autopilot's commands still fly it.
+        f.set_ap_flying(true);
+        let mut most = last;
+        for _ in 0..120 {
+            if let Some(r) = f.f15.as_mut() {
+                r.ecs.hypoxia = 1.0;
+            }
+            most = most.max(run(&mut f, 0, 1.0).0);
+        }
+        assert!(most > last + 3.0, "the autopilot's pull does nothing: {last} {most}");
     }
 }

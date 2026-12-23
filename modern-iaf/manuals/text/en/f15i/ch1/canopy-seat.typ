@@ -14,6 +14,10 @@ The canopy control handle (#row("CANOPY")), under the right canopy sill in each 
 The red CANOPY UNLOCKED light, at the upper right of the instrument panel in each cockpit, is on whenever the canopy is not locked#to[section I, "Canopy unlocked warning lights"].
 The black and yellow canopy jettison handle under the left canopy sill fires a charge that throws the canopy off; it works only with the canopy closed and locked#to[section I, "Emergency canopy system" and "Internal canopy jettison handle"].
 
+#in-sim[
+  - #row("CANOPY_JETT") pulled throws the canopy off; the handle stays aft.
+]
+
 === Ejection seats
 
 Each cockpit has an ACES II ejection seat, a catapult and a rocket that work by themselves once fired#to[section I, "Ejection seat system", and figure 1-54]. The seat chooses one of three modes by itself#to[section I, "Ejection seat system", and figure 1-54]:

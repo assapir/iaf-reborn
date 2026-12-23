@@ -327,9 +327,17 @@
 "status": "works",
 "note": "The landing and taxi lights."
 },
+"EMER_VENT": {
+"status": "works",
+"note": "Pulled: cabin pressure dumped, the ECS air to the cockpit off, the windshield's air hot (TO p. 1-143)."
+},
+"CANOPY_JETT": {
+"status": "works",
+"note": "Unlocked and pulled aft, the canopy leaves and the handle stays (TO p. 1-158)."
+},
 "EXT_LIGHTS": {
-"status": "partly",
-"note": "Out of OFF the position lights and the strobe come on with the generators; DIM and BRT are the same."
+"status": "works",
+"note": "OFF, 1 to 5, BRT, FLASH: the position lights' brightness, with the generators' power (TO p. 1-137)."
 },
 "HOOK": {
 "status": "works",
@@ -511,16 +519,16 @@
 "note": "The rudder trim, a quarter of the pedal at its stops; T/O TRIM centres it."
 },
 "LT_FORMATION": {
-"status": "moves",
-"note": "The sim's jet has no formation lights."
+"status": "works",
+"note": "The six green formation lights, from off to full (TO p. 1-137)."
 },
 "LT_ANTI_COLL": {
-"status": "moves",
-"note": "The sim's anti-collision light follows POSITION."
+"status": "works",
+"note": "The three red anti-collision lights, flashing (TO p. 1-137; the rate inferred)."
 },
 "LT_TAIL_FLOOD": {
-"status": "moves",
-"note": "The sim's jet has no tail flood lights."
+"status": "works",
+"note": "OFF, DIM, BRT: the two lamps lighting the vertical tails."
 },
 "CC_RESET": {
 "status": "moves",
@@ -587,20 +595,20 @@
 "note": "OFF, NORM, RESET (springs back to NORM; TO p. 1-19): with the ground power unit plugged in (a cold jet on the ground), NORM puts external power on the buses until the left generator comes on line. Its positions' order on the switch (OFF down, RESET up) is inferred."
 },
 "LT_UFC": {
-"status": "moves",
-"note": "The sim's UFC lighting has no control."
+"status": "works",
+"note": "At night the up front control's brightness."
 },
 "LT_STBY_COMP": {
-"status": "moves",
-"note": "The cockpit has no lit standby compass."
+"status": "works",
+"note": "ON lights the standby compass, its brightness by INST PNL (TO p. 1-138)."
 },
 "LT_CHART": {
-"status": "moves",
-"note": "The sim's cockpit has no chart light."
+"status": "works",
+"note": "The chart light on the canopy bow, from off to full (TO p. 1-138)."
 },
 "LT_DISPLAY": {
-"status": "moves",
-"note": "The sim's displays have no day and night ranges."
+"status": "works",
+"note": "DAY or NIGHT: the displays' highest brightness (TO p. 1-138; NIGHT's half is inferred)."
 },
 "LT_WARN_CAUT": {
 "status": "works",
@@ -719,8 +727,8 @@
 "note": "Held: the liquid oxygen gauge's needle runs to 0, with the OXY LOW caution below 4 litres, and back on release."
 },
 "ANTI_FOG": {
-"status": "partly",
-"note": "COLD, NORMAL or HOT is held for the windshield's fog, which a later slice draws."
+"status": "works",
+"note": "COLD, NORMAL, HOT: the windshield's fog (docs/f15i.md §4.1)."
 },
 "TEMP_MODE": {
 "status": "works",

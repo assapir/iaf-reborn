@@ -18,5 +18,5 @@ What each system powers, and what its loss costs, is in @emergency-systems.
   - *A hit.* It can damage the hydraulics: #sym.arrow.r *the stick moves the controls a quarter as far.*
   - *Cautions.* A utility pump's output low lights L PUMP or R PUMP; that or a PC pump low lights the HYD light on the caution lights panel and MASTER CAUTION (@warnings).
   - *Failures.* The course's hydraulic emergency takes PC1, or shuts the utility system's circuit A by its reservoir level sensing: the gear comes down only by #row("ALT_GEAR") (@gear), and the brakes and steering work by #row("EMER_BRAKE").
-  - *#term("Not modelled").* The other circuits' leaks and their reservoir level sensing.
+  - *Leaks.* Any level-sensing circuit can leak: it is shut off and its caution comes on; a circuit B leak shuts A first and gives it back. A shut utility circuit A takes its users with it, as the hydraulic emergency does; in the other systems the second circuit keeps them working.
 ]

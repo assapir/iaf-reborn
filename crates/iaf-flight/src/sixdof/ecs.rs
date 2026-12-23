@@ -37,11 +37,25 @@ const TUC: [(f64, f64); 7] = [
 /// Hypoxia's onset altitude and its recovery on oxygen, s from full to none (inferred).
 const HYPOXIA_FT: f64 = 10_000.0;
 const RECOVER_S: f64 = 15.0;
+/// The hypoxia past which the crew no longer flies the jet (inferred).
+const UNCONSCIOUS: f64 = 0.95;
 /// The cockpit's temperature: the knob's range, °C, and its time constant, s (inferred: the TO gives no figures).
 const TEMP_C: (f64, f64) = (15.0, 30.0);
 const TEMP_S: f64 = 60.0;
+/// The cockpit's air past which the crew says so (°C; inferred).
+const HOT_C: f64 = 30.0;
+const COLD_C: f64 = 10.0;
 /// The anti-g test's suit inflation, 0…1 per s (inferred).
 const ANTI_G_S: f64 = 1.0;
+
+/// The windshield's fog (inferred throughout: the TO names the anti-fog air and "a condition where windshield fogging
+/// is anticipated", p. 1-143, no figures): the glass follows the outside air (time constant, s), mists when it is this
+/// much colder than that air (°C) without enough anti-fog air, and clears on it (s from full, NORMAL and HOT).
+const GLASS_S: f64 = 180.0;
+const FOG_DT_C: f64 = 8.0;
+const FOG_ON_S: f64 = 20.0;
+const FOG_CLEAR_S: f64 = 30.0;
+const FOG_CLEAR_HOT_S: f64 = 8.0;
 
 /// [`LOX_HOURS`]' column at a cabin altitude, straight between its rows.
 fn lox_hours(cabin_ft: f64, col: usize) -> f64 {
@@ -72,9 +86,18 @@ pub struct Ecs {
     pub cabin_c: f64,
     /// The anti-fog switch: 0 COLD, 1 NORMAL, 2 HOT (the cockpit's node's order).
     pub anti_fog: u8,
+    /// The emergency vent handle pulled: the cabin dumped, ram air in the cockpit, hot anti-fog air (p. 1-143).
+    pub emer_vent: bool,
+    /// The canopy jettisoned (the internal jettison handle, pulled aft, stays: p. 1-158).
+    pub canopy_off: bool,
+    /// The windshield's glass, °C (None before the first step), and its fog 0…1.
+    pub glass_c: Option<f64>,
+    pub fog: f64,
     /// The anti-g valve's test button held, and the suit's inflation 0…1.
     pub anti_g_test: bool,
     pub suit: f64,
+    /// Bleed air in the last step (the suit's too).
+    pub bleed: bool,
     /// The cabin's altitude, ft, and the crew's hypoxia 0 (none) … 1 (unconscious).
     pub cabin_ft: f64,
     pub hypoxia: f64,
@@ -95,8 +118,13 @@ impl Default for Ecs {
             temp_knob: 0.5,
             cabin_c: 22.5,
             anti_fog: 1,
+            emer_vent: false,
+            canopy_off: false,
+            glass_c: None,
+            fog: 0.0,
             anti_g_test: false,
             suit: 0.0,
+            bleed: false,
             cabin_ft: 0.0,
             hypoxia: 0.0,
         }
@@ -116,7 +144,8 @@ pub struct EcsInputs {
 impl Ecs {
     /// A switch set: "oxy_supply", "oxy_100", "lox_test", "anti_g_test" 0 / 1; "oxy_emerg"
     /// 0 EMERGENCY, 1 NORMAL, 2 TEST MASK; "temp_mode" 0 AUTO, 1 MAN, 2 OFF;
-    /// "air_source" 0 BOTH … 3 OFF; "anti_fog" 0 COLD, 1 NORMAL, 2 HOT; "temp_knob" 0…100. False for another name.
+    /// "air_source" 0 BOTH … 3 OFF; "anti_fog" 0 COLD, 1 NORMAL, 2 HOT; "emer_vent" 0 / 1; "canopy_jett" 1 (once);
+    /// "temp_knob" 0…100. False for another name.
     pub fn set(&mut self, name: &str, pos: i8) -> bool {
         let b = |now: bool| super::fuel::next_pos(i8::from(now), pos, 2) == 1;
         match name {
@@ -128,6 +157,8 @@ impl Ecs {
             "anti_g_test" => self.anti_g_test = b(self.anti_g_test),
             "air_source" => self.air_source = super::fuel::next_pos(self.air_source as i8, pos, 4) as u8,
             "anti_fog" => self.anti_fog = super::fuel::next_pos(self.anti_fog as i8, pos, 3) as u8,
+            "emer_vent" => self.emer_vent = b(self.emer_vent),
+            "canopy_jett" => self.canopy_off |= pos != 0,
             "temp_knob" => self.temp_knob = pos.clamp(0, 100) as f64 / 100.0,
             _ => return false,
         }
@@ -145,6 +176,8 @@ impl Ecs {
             "anti_g_test" => i8::from(self.anti_g_test),
             "air_source" => self.air_source as i8,
             "anti_fog" => self.anti_fog as i8,
+            "emer_vent" => i8::from(self.emer_vent),
+            "canopy_jett" => i8::from(self.canopy_off),
             "temp_knob" => (self.temp_knob * 100.0).round() as i8,
             _ => return None,
         })
@@ -167,11 +200,14 @@ impl Ecs {
 
     /// A step of `dt` s.
     pub fn step(&mut self, dt: f64, i: &EcsInputs) {
-        let air = self.air(i.engines);
+        // The vent handle shuts the cockpit's ECS air; the anti-fog air stays.
+        let bleed = self.air(i.engines);
+        self.bleed = bleed;
+        let air = bleed && !self.emer_vent && !self.canopy_off;
         self.air_on = air;
         // The cabin: the pressure schedule with bleed air, else it leaks up (down) to the jet's altitude.
         let target = if air { cabin_altitude_ft(i.alt_ft as f32) as f64 } else { i.alt_ft };
-        let k = if air { 1.0 } else { 1.0 - (-dt / DEPRESS_S).exp() };
+        let k = if air || self.canopy_off { 1.0 } else { 1.0 - (-dt / DEPRESS_S).exp() };
         self.cabin_ft += (target - self.cabin_ft) * k;
         // The oxygen: two crew, each on half the converter.
         if self.oxygen() {
@@ -199,9 +235,42 @@ impl Ecs {
             _ => i.oat_c,
         };
         self.cabin_c += (goal - self.cabin_c) * (1.0 - (-dt / TEMP_S).exp());
+        // The windshield: COLD's air is the temperature knob's (its lower half too cold to keep the glass clear).
+        let glass = self.glass_c.unwrap_or(i.oat_c);
+        let glass = glass + (i.oat_c - glass) * (1.0 - (-dt / GLASS_S).exp());
+        self.glass_c = Some(glass);
+        let clear_s = match (bleed, self.emer_vent, self.anti_fog) {
+            (false, ..) => None,
+            (true, true, _) | (true, false, 2) => Some(FOG_CLEAR_HOT_S),
+            (true, false, 0) if self.temp_knob < 0.5 => None,
+            _ => Some(FOG_CLEAR_S),
+        };
+        self.fog = match clear_s {
+            Some(s) => (self.fog - dt / s).max(0.0),
+            None if i.oat_c - glass > FOG_DT_C => (self.fog + dt / FOG_ON_S).min(1.0),
+            None => (self.fog - dt / FOG_CLEAR_S).max(0.0),
+        };
         // The anti-g suit: the test inflates it fully, else with the load factor above 2 g (inferred schedule).
-        let suit = if self.anti_g_test { 1.0 } else { ((i.g - 2.0) / 5.0).clamp(0.0, 1.0) };
+        let suit = match (bleed, self.anti_g_test) {
+            (false, _) => 0.0,
+            (_, true) => 1.0,
+            _ => ((i.g - 2.0) / 5.0).clamp(0.0, 1.0),
+        };
         self.suit += (suit - self.suit).clamp(-dt / ANTI_G_S, dt / ANTI_G_S);
+    }
+
+    /// What the crew feels of the cockpit's air: "hot", "cold" or "".
+    pub fn felt(&self) -> &'static str {
+        match self.cabin_c {
+            c if c > HOT_C => "hot",
+            c if c < COLD_C => "cold",
+            _ => "",
+        }
+    }
+
+    /// Hypoxia has taken the crew's consciousness (they come to as it falls back).
+    pub fn unconscious(&self) -> bool {
+        self.hypoxia > UNCONSCIOUS
     }
 
     /// The OXY LOW caution: the gauge's needle under 4 l (the test lights it too, p. 1-141).
@@ -311,5 +380,51 @@ mod tests {
         let used = |l: f64, hours: f64| (10.0 - l - 10.0 / hours).abs() < 0.01;
         assert!(used(a.lox_l, 30.2) && used(b.lox_l, 6.8), "{} {}", a.lox_l, b.lox_l);
         assert!((lox_hours(22_500.0, 2) - 15.4).abs() < 1e-9 && lox_hours(50_000.0, 3) == 12.8);
+    }
+
+    #[test]
+    fn the_windshield_fogs_on_cold_air_and_hot_or_the_vent_clears_it() {
+        let mut e = Ecs::default();
+        let high = EcsInputs { alt_ft: 30_000.0, engines: [true; 2], oat_c: -44.0, g: 1.0 };
+        let low = EcsInputs { alt_ft: 1_000.0, engines: [true; 2], oat_c: 25.0, g: 1.0 };
+        let run = |e: &mut Ecs, i: &EcsInputs, s: u32| (0..s).for_each(|_| e.step(1.0, i));
+        // NORMAL (the start's position) never mists.
+        run(&mut e, &high, 600);
+        run(&mut e, &low, 30);
+        assert!(e.fog == 0.0);
+        e.set("anti_fog", 0);
+        e.set("temp_knob", 0);
+        run(&mut e, &high, 600);
+        run(&mut e, &low, 30);
+        assert!(e.fog > 0.9, "{}", e.fog);
+        e.set("anti_fog", 2);
+        run(&mut e, &low, 10);
+        assert!(e.fog == 0.0);
+        // The vent handle dumps the cabin, shuts the cockpit's air and blows hot anti-fog air.
+        e.set("anti_fog", 0);
+        run(&mut e, &high, 600);
+        run(&mut e, &low, 30);
+        e.set("emer_vent", 1);
+        run(&mut e, &low, 10);
+        assert!(e.fog == 0.0 && !e.air_on && e.cabin_ft < 1_100.0);
+        // The canopy jettisoned: the cockpit at the jet's altitude at once, and the handle stays pulled.
+        e.set("canopy_jett", 1);
+        e.set("canopy_jett", 0);
+        e.step(0.1, &high);
+        assert!(e.get("canopy_jett") == Some(1) && (e.cabin_ft - 30_000.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn no_suit_without_bleed_air_and_no_crew_without_oxygen() {
+        let mut e = Ecs::default();
+        let i = EcsInputs { alt_ft: 40_000.0, engines: [true; 2], oat_c: -56.0, g: 6.0 };
+        e.step(2.0, &i);
+        assert!(e.suit > 0.7);
+        e.set("air_source", 3);
+        e.set("oxy_supply", 0);
+        e.step(2.0, &i);
+        assert!(e.suit == 0.0 && !e.unconscious());
+        (0..60).for_each(|_| e.step(1.0, &i));
+        assert!(e.unconscious());
     }
 }

@@ -18,6 +18,10 @@ var over_g := false
 var disabled := false
 var blackout := 0.0
 var redout := 0.0
+## The F-15I's crew without oxygen (iaf-flight ecs.rs): 0 … 1, the tunnel from HYPOXIA_FROM to black at HYPOXIA_BLACK.
+var hypoxia := 0.0
+const HYPOXIA_FROM := 0.3
+const HYPOXIA_BLACK := 0.95
 var _voice_next := 0.0
 var _gsound_next := 0.0
 var _now := 0.0
@@ -72,7 +76,7 @@ func _play(player: AudioStreamPlayer, file: String) -> void:
 func _draw() -> void:
 	if disabled:
 		return
-	var b := (blackout - 15.0) * 0.125
+	var b := maxf((blackout - 15.0) * 0.125, (hypoxia - HYPOXIA_FROM) / (HYPOXIA_BLACK - HYPOXIA_FROM))
 	var r := (redout + 1.0) * 0.5 if redout < 0.0 else 0.0
 	var full := Rect2(Vector2.ZERO, size)
 	if b >= 0.01:

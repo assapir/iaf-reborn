@@ -1435,6 +1435,32 @@
     "offset": 0.0
    }
   ],
+  "CANOPY_JETT": [
+   {
+    "prop": "f15i/canopy/jettison",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "EMER_VENT": [
+   {
+    "prop": "f15i/ecs/emer-vent",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.51868,
+     0.85497
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
   "JFS_HANDLE": [
    {
     "prop": "f15i/engine/jfs-handle",
@@ -2292,7 +2318,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -2309,8 +2335,8 @@
      1.0,
      -0.0
     ],
-    "factor": -40.0,
-    "offset": 40.0
+    "factor": -36.0,
+    "offset": 126.0
    }
   ],
   "TF_RADAR": [
@@ -4269,6 +4295,24 @@
    "rest": 0.0,
    "modelled": 0.0
   },
+  "CANOPY_JETT": {
+   "prop": "f15i/canopy/jettison",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EMER_VENT": {
+   "prop": "f15i/ecs/emer-vent",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
   "JFS_HANDLE": {
    "prop": "f15i/engine/jfs-handle",
    "mode": "push",
@@ -4706,7 +4750,7 @@
    "max": 1.0,
    "step": 0.05,
    "wrap": false,
-   "modelled": 0.5
+   "modelled": 0.0
   },
   "LT_ANTI_COLL": {
    "prop": "f15i/console/lt_anti_coll",
@@ -4721,7 +4765,7 @@
    "prop": "f15i/console/lt_tail_flood",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
@@ -4730,7 +4774,7 @@
    "prop": "f35i/lights/master",
    "mode": "cycle",
    "min": 0.0,
-   "max": 2.0,
+   "max": 7.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
@@ -5370,7 +5414,7 @@
    "max": 1.0,
    "step": 0.05,
    "wrap": false,
-   "modelled": 0.5
+   "modelled": 0.0
   },
   "LT_DISPLAY": {
    "prop": "f15i/console/lt_display",
@@ -5379,7 +5423,7 @@
    "max": 1.0,
    "step": 1.0,
    "wrap": true,
-   "modelled": 0.0
+   "modelled": 1.0
   },
   "LT_WARN_CAUT": {
    "prop": "f15i/console/lt_warn_caut",

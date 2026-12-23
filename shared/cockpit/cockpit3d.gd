@@ -341,6 +341,12 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 		_sight_todo = top.find_children("*", "MeshInstance3D", true, false)
 	_setup_instruments(n)
 	_setup_light(n)
+	_type = type_code
+	_cabin = n
+	_chart = null
+	_compass = null
+	_fog_pane = null
+	_canopy_off = false
 	var table := path.get_basename() + "_controls.json"
 	if Settings.cockpit_controls() and FileAccess.file_exists(Settings.readable(table)):
 		clickable = Controls.new()
@@ -787,6 +793,9 @@ func _lighting() -> void:
 		twd = _knob(RWR_INT)
 	var emer := bool(cockpit.state.get("emer_gen_only", false))
 	var power := _blank_power.values().map(_powered) + [emer]
+	# The F-15I's UFC light dims the up front control's glass at night.
+	var ufc_k := maxf(_dimmer(F15_UFC_LT), UFC_FLOOR) if cockpit.night else 1.0
+	power.append(ufc_k)
 	if Vector4(on, ded, dk, twd) != _on_shown or power != _power_shown:
 		_on_shown = Vector4(on, ded, dk, twd)
 		_power_shown = power
@@ -797,12 +806,17 @@ func _lighting() -> void:
 				)
 				if (_blank_power.has(m) and not _powered(_blank_power[m])) or (emer and _emer_dark.has(m)):
 					m.emission_energy_multiplier = 0.0
+		if not _ufc.is_empty():
+			(_ufc[2].material_override as StandardMaterial3D).emission_energy_multiplier *= ufc_k
 	# The display knobs (DISPLAY_KNOBS) in Modern IAF's F-16s; the 1998 game's 3D F-16 cockpit moves them only.
 	var knobs := _rest.has(HUD_BRT) and _ours()
 	if _rest.has(HUD_BRT):
 		cockpit.hud.modulate.a = clampf(_knob(HUD_BRT), 0.0, 1.0)
 		cockpit.hud.contrast = _knob("f16/avionics/hud-cont") if knobs else 1.0
 	var mfd: float = on if cockpit.up("mfd") else 0.0
+	if _rest.has(F15_DISPLAY) and _knob(F15_DISPLAY) < 0.5:  # the F-15I's DISPLAY switch at NIGHT
+		mfd *= DISPLAY_NIGHT
+	_cabin_lamps(on > 0.0)
 	for e in _screens:  # the MFDs turned down at night (MFD_NIGHT), their map fill darker (MAP_NIGHT)
 		var m := e[2].material_override as StandardMaterial3D
 		# the F-15I's: each display's BRT and CONT rockers under its glass (its own props; CONT lifts the black)
@@ -848,6 +862,98 @@ func _lighting() -> void:
 	for mat: BaseMaterial3D in _night_mats:
 		var e: Array = _night_mats[mat]
 		mat.emission = (e[0] * n.x + e[2] * n.y) if cockpit.night else e[1] * day
+
+
+## Ours, the F-15I's windshield fog (TO 1F-15E-1 p. 1-143; iaf-flight ecs.rs): a soft pane just behind the HUD's
+## combiner, made at its first use. `fog_shown` holds it for the screenshots (-1: the flight model's).
+const FOG_AT := Vector3(0.0, 1.2, -6.2)
+const FOG_SIZE := Vector2(1.0, 0.5)
+const FOG_SHADER := preload("res://shared/cockpit/windshield_fog.gdshader")
+var fog_shown := -1.0
+var _fog_pane: MeshInstance3D
+
+
+func _fog(level: float) -> void:
+	if level <= 0.0 and _fog_pane == null:
+		return
+	if _fog_pane == null:
+		if _cabin == null:
+			return
+		var q := QuadMesh.new()
+		q.size = FOG_SIZE
+		var m := ShaderMaterial.new()
+		m.shader = FOG_SHADER
+		_fog_pane = MeshInstance3D.new()
+		_fog_pane.name = "WindshieldFog"
+		_fog_pane.mesh = q
+		_fog_pane.material_override = m
+		_fog_pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_cabin.add_child(_fog_pane)
+		_fog_pane.position = FOG_AT
+	_fog_pane.visible = level > 0.001
+	var mat := _fog_pane.material_override as ShaderMaterial
+	mat.set_shader_parameter("fog", level * 0.9)
+	mat.set_shader_parameter("tint", Color(0.12, 0.13, 0.14) if cockpit.night else Color(0.75, 0.77, 0.8))
+
+
+## Ours: the canopy jettisoned (the internal handle): its frame and what rides it gone from the view.
+func jettison_canopy() -> void:
+	_canopy_off = true
+	if _cabin != null:
+		var frame := _cabin.find_child("canopy_frame", true, false) as Node3D
+		if frame != null and frame.visible:
+			frame.visible = false
+
+
+## The F-15I's UFC, DISPLAY, STBY COMP and CHART LT controls (TO 1F-15E-1 p. 1-138; docs/f15i.md §4.1): DISPLAY at
+## NIGHT holds the MPDs and the MPCD to DISPLAY_NIGHT of their brightness, the UFC light never takes its glass below
+## UFC_FLOOR (both inferred).
+const F15_UFC_LT := "f15i/console/lt_ufc"
+const F15_DISPLAY := "f15i/console/lt_display"
+const F15_STBY := "f15i/console/lt_stby_comp"
+const F15_CHART := "f15i/console/lt_chart"
+const DISPLAY_NIGHT := 0.5
+const UFC_FLOOR := 0.15
+const CHART_ENERGY := 0.6
+const COMPASS_ENERGY := 0.08
+var _chart: SpotLight3D
+var _compass: OmniLight3D
+
+
+## The chart light on the canopy bow (<airframe.json> `chart_light`, the cockpit model's frame) and the standby
+## compass's light, each made at its first use and hidden while off.
+func _cabin_lamps(powered: bool) -> void:
+	var chart := _knob(F15_CHART) if powered and not _canopy_off and _rest.has(F15_CHART) else 0.0  # on the bow
+	if chart > 0.0 and _chart == null:
+		var d: Dictionary = Settings.airframe(_type).get("chart_light", {})
+		var at: Array = d.get("at", [])
+		var aim: Array = d.get("aim", [])
+		if at.size() == 3 and aim.size() == 3 and _cabin != null:
+			_chart = SpotLight3D.new()
+			_chart.spot_range = 1.2
+			_chart.spot_angle = 24.0
+			_chart.light_color = Color(1.0, 0.93, 0.82)
+			_cabin.add_child(_chart)
+			var from := Vector3(at[0], at[1], at[2])
+			_chart.look_at_from_position(from, Vector3(aim[0], aim[1], aim[2]), Vector3.UP, true)
+			_chart.position = from
+	if _chart != null:
+		_chart.visible = chart > 0.0
+		_chart.light_energy = CHART_ENERGY * chart
+	var stby := 0.0
+	if powered and _rest.has(F15_STBY) and _knob(F15_STBY) > 0.5:
+		stby = _dimmer(F15_LABELS[1])
+	if stby > 0.0 and _compass == null and _cabin != null:
+		var card := _cabin.find_child("compass_card", true, false) as Node3D
+		if card != null:
+			_compass = OmniLight3D.new()
+			_compass.omni_range = 0.08
+			_compass.light_color = Color(1.0, 0.85, 0.6)
+			card.get_parent().add_child(_compass)
+			_compass.position = card.position + Vector3(0.0, -0.01, 0.025)
+	if _compass != null:
+		_compass.visible = stby > 0.0
+		_compass.light_energy = COMPASS_ENERGY * stby
 
 
 ## The F-16's FUEL QTY SEL knob (its FlightGear property: 0 TEST, 1 NORM, 2 RSVR, 3 INT WING, 4 EXT WING, 5 EXT CTR;
@@ -972,6 +1078,10 @@ func _dimmer(prop: String) -> float:
 const EXT := "controls/lighting/ext-lighting-panel/"
 const LAND_TAXI := "f35i/lights/land-taxi"
 const LIGHTS_MASTER := "f35i/lights/master"
+const FLOOD_DIM := 0.35  # the tail floods' DIM (inferred)
+var _type := 0
+var _canopy_off := false
+var _cabin: Node3D  # the model's scene, kept
 var _ext := {}
 
 
@@ -979,7 +1089,9 @@ var _ext := {}
 func lights_master() -> int:
 	if not _rest.has(LAND_TAXI):
 		return -1
-	switches[LIGHTS_MASTER] = 0.0 if _knob(LIGHTS_MASTER) > 0.5 else 1.0
+	# The F-15I's key goes to BRT (its POSITION knob's sixth step).
+	var bright := 6.0 if Settings.airframe(_type).has("exterior_lights") else 1.0
+	switches[LIGHTS_MASTER] = 0.0 if _knob(LIGHTS_MASTER) > 0.5 else bright
 	return roundi(switches[LIGHTS_MASTER])
 
 
@@ -990,6 +1102,22 @@ func ext_lights() -> Dictionary:
 		_ext.land = [0, -1, 1][clampi(roundi(_knob(LAND_TAXI)), 0, 2)] if cockpit.power >= 2 else 0
 		_ext.wing = 1.0 if on else 0.0
 		_ext.strobe = on
+		var spots: Dictionary = Settings.airframe(_type).get("exterior_lights", {})
+		if not spots.is_empty():  # the F-15I's own panel (TO 1F-15E-1 p. 1-137)
+			var powered: bool = cockpit.power >= 2
+			# POSITION: 0 OFF, 1-5, 6 BRT, 7 FLASH
+			var p := roundi(_knob(LIGHTS_MASTER)) if powered else 0
+			_ext.wing = minf(p / 6.0, 1.0)
+			_ext.flash = p == 7
+			_ext.strobe = false
+			_ext.spots = spots
+			_ext.form = clampf(_knob("f15i/console/lt_formation"), 0.0, 1.0) if powered else 0.0
+			_ext.anti_coll = powered and _knob("f15i/console/lt_anti_coll") > 0.5
+			if _ext.anti_coll:  # the position lights go steady and bright, whatever the knob (TO)
+				_ext.wing = 1.0
+				_ext.flash = false
+			var flood := roundi(_knob("f15i/console/lt_tail_flood")) if powered else 0
+			_ext.flood = [0.0, FLOOD_DIM, 1.0][clampi(flood, 0, 2)]
 		return _ext
 	if clickable == null or not Settings.cockpit_controls() or not _rest.has(EXT + "master"):
 		return {}  # the 1998 game (its switches not clickable): the lights stay on as before
@@ -1925,6 +2053,7 @@ func _inputs() -> PackedFloat64Array:
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
 		ecs_air = float(bool(f15.get("ecs_air", true)))
+		_fog(float(f15.get("fog", 0.0)) if fog_shown < 0.0 else fog_shown)
 		av_bit = int(f15.get("bit", 0)) == 3
 		lox = float(f15.get("lox_shown", lox))
 		flaps = float(f15.get("flaps", 0.0))

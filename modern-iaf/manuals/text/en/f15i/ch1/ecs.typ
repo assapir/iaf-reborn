@@ -31,8 +31,10 @@ The engine anti-ice is described with the engines (@engine). The windshield anti
 #in-sim[
   - *Pressure.* AIR SOURCE (BOTH, L ENG, R ENG, OFF) with its engine running keeps the cabin on its schedule; at OFF the cabin climbs to the jet's height. The cockpit pressure altimeter (#row("CABIN_ALT")) shows it.
   - *Oxygen.* #row("OXY_SUPPLY") at ON, the 100 % lever (#key("Oxygen regulator 100% / NORMAL")) and the emergency lever (#key("Oxygen emergency lever: next position (EMERGENCY / NORMAL / TEST MASK)")) draw on the 10 litres of LOX; the gauge on the right console shows what is left. The OXY TEST button held runs its needle to 0. Without oxygen above a cabin height of 10,000 ft #sym.arrow.r *the crew loses consciousness within the time of useful consciousness.*
-  - *Temperature and anti-g.* TEMP AUTO holds the knob's temperature, MAN lets the outside air pull on it. The ANTI-G TEST button fills the suit.
+  - *Temperature and anti-g.* TEMP AUTO holds the knob's temperature, MAN lets the outside air pull on it. The ANTI-G TEST button fills the suit. A cockpit above 30 °C or below 10 °C is called out.
+  - *Hypoxia.* The view narrows into a tunnel before consciousness is lost.
+  - *Fog and vent.* The windshield fogs when the air is much warmer than the glass and no hot air reaches it; #row("ANTI_FOG") at HOT clears it fast. #row("EMER_VENT") pulled dumps the cabin's pressure, shuts off the cockpit's ECS air and sends hot air to the windshield.
   - The windshield anti-ice and the pitot heat switches are drawn and move only: the sim has no icing (#row("ANTI_ICE_WSHLD"), #row("ANTI_ICE_PITOT")).
   - *Caution.* OXY LOW shows on the displays with MASTER CAUTION when the gauge reads under 4 litres, in the test too (@warnings).
-  - #term("Not modelled"): the avionics' cooling, the ECS, bleed air and display flow cautions, the emergency vent, the windshield's fog.
+  - #term("Not modelled"): the avionics' cooling, the ECS, bleed air and display flow cautions.
 ]

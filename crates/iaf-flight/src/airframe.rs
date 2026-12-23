@@ -11,6 +11,25 @@ use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// [`Airframe::chart_light`]: the lamp and the point it aims at.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChartLight {
+    pub at: [f32; 3],
+    pub aim: [f32; 3],
+}
+
+/// [`Airframe::exterior_lights`]: the green formation lights, the red anti-collision lights and the tail floods' [lamp,
+/// aim] pairs.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExteriorLights {
+    /// Strips on the skin: [x (its side), y, z, length, height], m.
+    pub formation: Vec<[f32; 5]>,
+    pub anti_collision: Vec<[f32; 3]>,
+    pub tail_flood: Vec<[[f32; 3]; 2]>,
+}
+
 /// A resolved aircraft definition (docs/adding-a-plane.md "Modern planes": what each field decides and who reads it).
 /// Every field is optional: a reader without it falls back to the 1998 type-code table.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
@@ -88,6 +107,14 @@ pub struct Airframe {
     /// How the receptacle's door opens, as drawn on the model (shared/aircraft/ar_door.gd): `slipway` (the F-16's: its
     /// aft end down into the fuselage) or `up` (the F-35's: up about its aft edge); none: `slipway`.
     pub receptacle_door: Option<String>,
+    /// The cursor keys move the designated ground point with the TSD commanded, or the HUD in an A/G mode
+    /// (player_weapons.gd `eo_pan`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cursor_designates: bool,
+    /// The chart light's place and aim in the cockpit model's frame (cockpit3d.gd `_cabin_lamps`).
+    pub chart_light: Option<ChartLight>,
+    /// The jet's own exterior lights (aircraft_model.gd `_spot_lights`), points on its model.
+    pub exterior_lights: Option<ExteriorLights>,
     pub guide: Option<String>,
     /// A weapon systems officer in the back seat speaks the radar, threat and bomb-timing calls on the intercom
     /// (modern-iaf/flight/wso.gd, `iaf_tools::calls::Wso`; modern-iaf/docs/research/f15i.md §3.3).

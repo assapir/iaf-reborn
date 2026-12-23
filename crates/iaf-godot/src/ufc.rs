@@ -417,6 +417,12 @@ impl IafUfc {
         self.ufc.backup_channel();
     }
 
+    /// The F-15I's ground beacons, UTM 36N (e, n): the stored TACAN stations (the A/G radar's beacon mode).
+    #[func]
+    fn beacons(&self) -> PackedVector2Array {
+        self.ufc.beacons().into_iter().map(|p| Vector2::new(p[0] as f32, p[1] as f32)).collect()
+    }
+
     /// UTM 36N (e, n) → (lon, lat) degrees.
     #[func]
     fn geo(e: f64, n: f64) -> Vector2 {

@@ -13,6 +13,9 @@ const Mfd := preload("res://shared/cockpit/mfd.gd")
 const SMALL := 5.0
 ## The top row's push buttons and the ground map's OSBs they press (radar.rs ag_press: 7 FZ, 8 SP, 9 CZ, 10 STP / TGT).
 const TOP := {20: 7, 19: 8, 18: 9, 17: 10}
+## PB9 BCN: the beacon mode, the ground map's picture replaced by the beacons' replies (inferred: the mode is in TO
+## 1F-15E-34).
+var beacon := false
 
 
 func draw(d) -> void:
@@ -28,6 +31,7 @@ func draw(d) -> void:
 		_pvu(d, pvu, col)
 		return
 	if ag.is_empty():
+		beacon = false
 		d.legend_pb(6, "STBY" if mode == 1 else ("OFF" if mode == 0 else "A/A"))
 		return
 	var name: String = ClassDB.class_call_static("IafRadar", "f15_ag_mode", String(ag.name), String(ag.fov))
@@ -35,6 +39,7 @@ func draw(d) -> void:
 	d.legend_pb(6, name)
 	d.legend_pb(7, String(ag.fov))
 	d.legend_pb(8, "PVU")
+	d.legend_pb(9, "BCN", beacon)
 	d.legend_pb(20, "FZ", ag.frozen)
 	d.legend_pb(19, "SP", ag.snowplow)
 	d.legend_pb(18, "CZ")
@@ -57,6 +62,17 @@ func draw(d) -> void:
 		d.line(p + Vector2(0, -4), p + Vector2(0, 4), col, d.LINE)
 		d.line(p + Vector2(-4, -0.5), p + Vector2(4, -0.5), col, d.LINE)
 	d.ag_symbols(r, ag, nm, func(_role: String) -> Color: return col, SMALL, sp, own)
+	if beacon and not ag.frame.is_empty():
+		# The beacons' replies (the UFC's TACAN stations; inferred): two bars each, on the map's frame.
+		var on_map := Rect2(12, 12, 108, 106)
+		var shown := 0
+		for w: Vector2 in d.cockpit.ufc.beacons():
+			var p: Vector2 = Mfd.ag_px(ag.frame, Vector3(w.x, w.y, 0.0))
+			if on_map.has_point(p):
+				for dy in [-1.5, 1.5]:
+					d.line(p + Vector2(-3, dy), p + Vector2(3, dy), col, d.LINE)
+				shown += 1
+		d.shown.ag.beacons = shown
 
 
 ## The A/G PVU display (TO 1F-15E-1 fig. 1-45, pp. 2-25, 2-26; the layout inferred from the figure's header and
@@ -96,7 +112,8 @@ func _pvu(d, pvu: Dictionary, col: Color) -> void:
 func under(d, ci: CanvasItem) -> void:
 	var r: Dictionary = d.cockpit.radar
 	var ag: Dictionary = r.get("real", {}).get("ag", {})
-	if not ag.is_empty() and not bool(r.get("real", {}).get("apg70", {}).get("pvu", {}).get("on", false)):
+	var pvu_on := bool(r.get("real", {}).get("apg70", {}).get("pvu", {}).get("on", false))
+	if not ag.is_empty() and not pvu_on and not beacon:
 		d.m._draw_ag_picture(r, ag, ci)
 
 
@@ -113,6 +130,8 @@ func press(d, pb: int) -> void:
 		return
 	if pb == 8:
 		d.m._radar_event(Radar.EV_APG70, "pvu")
+	elif pb == 9:
+		beacon = not beacon
 	elif pb == 6:
 		d.m.cycle_radar_mode()
 	elif pb == 7:

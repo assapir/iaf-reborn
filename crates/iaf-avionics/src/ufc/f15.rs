@@ -69,6 +69,10 @@ pub enum F15Page {
     /// Point data's UTM submenu and its program (fig. 1-36 sheet 3) of point number n.
     Utm(u8),
     UtmProg(u8),
+    /// Offset point k of point n (fig. 1-36's offsets, 1..7): LAT/LONG, RNG/BRG and DIR/RNG (pp. 1-108, 1-112).
+    Offset(u8, u8),
+    RngBrg(u8, u8),
+    DirRng(u8, u8),
     /// The KY-58 submenu (MENU 2 PB10, fig. 1-42).
     Ky58,
     /// The A/G delivery submenu (MENU 2 PB2).
@@ -101,6 +105,9 @@ impl F15Page {
             F15Page::FlirBst => "NAV FLIR BORESIGHT",
             F15Page::Utm(_) => "UTM",
             F15Page::UtmProg(_) => "UTM PROGRAM",
+            F15Page::Offset(..) => "OFFSET",
+            F15Page::RngBrg(..) => "RNG/BRG",
+            F15Page::DirRng(..) => "DIR/RNG",
             F15Page::Ky58 => "KY-58",
             F15Page::AgDlvry => "A/G DLVRY",
         }
@@ -1111,6 +1118,9 @@ mod tests {
             F15Page::FlirBst,
             F15Page::Utm(2),
             F15Page::UtmProg(2),
+            F15Page::Offset(2, 1),
+            F15Page::RngBrg(2, 1),
+            F15Page::DirRng(2, 1),
             F15Page::Ky58,
             F15Page::AgDlvry,
         ] {

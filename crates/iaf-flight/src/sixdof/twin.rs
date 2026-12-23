@@ -166,7 +166,7 @@ pub struct Hydraulics {
     /// PC1 or PC2's pump low.
     pub pc_low: [bool; 2],
     /// The reservoir level sensing's circuits shut off (PC1 A, PC1 B, PC2 A, PC2 B, UTL A, UTL B): a leak in a circuit
-    /// shuts it. The lesson's UTL A failure (`failures::Failure::HydB`) is the one leak: [`UTL_A`] shut.
+    /// shuts it (`failures::Failures::rls_off`; the lesson's UTL A failure is `Failure::HydB`, [`UTL_A`]).
     pub rls_off: [bool; 6],
 }
 
@@ -195,6 +195,8 @@ pub struct Inputs {
     /// The lessons' hydraulic failures (`Failures::hyd_ok`): system A's up (PC1), system B's (the utility system's
     /// circuit A).
     pub hyd_ok: [bool; 2],
+    /// The level sensing's shut circuits (`Failures::rls_off`).
+    pub rls_off: [bool; 6],
 }
 
 impl TwinSystems {
@@ -287,7 +289,7 @@ impl TwinSystems {
             utl: utl_l.max(utl_r),
             pump_low: [utl_r < PUMP_LOW_PSI, utl_l < PUMP_LOW_PSI],
             pc_low: [pc1 < PUMP_LOW_PSI, PC_PSI * kr < PUMP_LOW_PSI],
-            rls_off: std::array::from_fn(|c| c == UTL_A && !i.hyd_ok[1]),
+            rls_off: i.rls_off,
         };
         // The generators: on line with the switch ON and the engine at speed, unless failed.
         let gen_on = [0, 1].map(|e| self.gens[e] && !i.gens_failed[e] && i.rpm[e] >= i.generator_rpm);
@@ -446,7 +448,9 @@ mod tests {
         s.step(&both);
         assert!(s.power.emer_gen && s.power.essential && s.power.emer_bst_on && !s.power.main);
         // UTL A (`Failure::HydB`): its circuit shut, PC2 and the utility pumps' pressure kept; PC1 (`HydA`) at zero.
-        s.step(&Inputs { hyd_ok: [false, false], ..air });
+        let mut rls_off = [false; 6];
+        rls_off[UTL_A] = true;
+        s.step(&Inputs { hyd_ok: [false, false], rls_off, ..air });
         assert!(s.hyd.rls_off[UTL_A] && s.hyd.rls_off.iter().filter(|c| **c).count() == 1);
         assert_eq!((s.hyd.pc1, s.hyd.pc2, s.hyd.utl), (0.0, PC_PSI, UTL_L_PSI));
         assert_eq!(s.hyd.pc_low, [true, false]);

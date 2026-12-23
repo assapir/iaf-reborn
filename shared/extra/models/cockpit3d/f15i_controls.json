@@ -61,6 +61,8 @@
 "FUEL_EXT_CTR": {"system": "f15:fuel_ctr"},
 "ANTI_SKID": {"system": "f15:anti_skid"},
 "EMER_BRAKE": {"system": "f15:emer_brake!"},
+"EMER_VENT": {"system": "f15:emer_vent"},
+"CANOPY_JETT": {"system": "f15:canopy_jett"},
 "HOOK": {"system": "f15:hook"},
 "CAS_PITCH": {"system": "f15:cas_pitch"},
 "CAS_ROLL": {"system": "f15:cas_roll"},

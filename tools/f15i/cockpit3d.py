@@ -637,7 +637,21 @@ def main_panel(mats):
 
         f35.placed(Matrix.Translation((-0.045, 0.0375, 0.018)), grip)
 
+    before = set(bpy.data.objects)
     f35.placed(wall, canopy_jett)
+    # The handle and what moves with it: unlocked and pulled aft, it stays there (TO p. 1-158).
+    jett = [o.name for o in set(bpy.data.objects) - before if o.name != "canopy_jett_plate"]
+    f35.put_push("CANOPY_JETT", wall, mats, "f15i/canopy/jettison", pull=True, travel=f35.PULL_M, parts=jett)
+    f35.REG["CANOPY_JETT"]["anim"][0]["axis"] = f35.gltf(Vector((0.0, -1.0, 0.0)))  # aft
+    _latching("CANOPY_JETT")
+    # The emergency vent handle (FO-3, the right main instrument sub panel, "TURN / PULL"): a T grip pulled out.
+    vm = fo3(872, 1420, 0.004, "WR")
+    vent = []
+    f35.placed(vm, lambda: vent.extend((
+        kit.box("emer_vent_stem", (0, 0, 0.008), (0.008, 0.008, 0.016), mats.alu, bevel=0.001).name,
+        kit.box("emer_vent_grip", (0, 0, 0.020), (0.016, 0.044, 0.012), mats.yellow, bevel=0.004).name)))
+    f35.put_push("EMER_VENT", vm, mats, "f15i/ecs/emer-vent", pull=True, travel=f35.PULL_M, parts=vent)
+    _latching("EMER_VENT")
     # The wall around it: P1 shows it mid grey (63 / 255 sRGB) where the shell is black. P1's polygon there cast through
     # its camera onto the shell, 4 mm proud (sill_wall.json); the handle's black placard (P1 (115-138, 423-455), about
     # 3.5 x 7.5 cm) on it, 3 mm proud of the wall.
@@ -1171,6 +1185,17 @@ CONSOLE_LAMPS = {"lamp_jfs_ready_0": ("jfs_run", "ready", 0.010, 0.010),
                  "lamp_vtrs_eot_0": ("vtrs_eot", "caution", 0.017, 0.009)}
 
 
+def _latching(node):
+    """A handle that stays where a click puts it (a push handle returns when let go)."""
+    c = f35.REG[node]["control"]
+    f35.REG[node]["control"] = {"prop": c["prop"], "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True,
+                                "modelled": 0.0}
+
+
+# Where a light's or a handle's control stands when the flight starts, where the drawing's kind would differ.
+MODELLED = {"LT_FORMATION": 0.0, "LT_CHART": 0.0, "LT_TAIL_FLOOD": 0.0, "LT_DISPLAY": 1.0}
+
+
 def _wired(node, m, mats):
     """The controls the sim works or moves (their props, modes and commands as before the rebuild; their legends are
     the texture's)."""
@@ -1182,7 +1207,8 @@ def _wired(node, m, mats):
     elif node == "LAND_TAXI":  # the exterior lights' shared properties (cockpit3d.gd LAND_TAXI, LIGHTS_MASTER)
         t(node, m, mats, "f35i/lights/land-taxi", lo=0.0, hi=2.0, modelled=0.0, length=0.011)
     elif node == "EXT_LIGHTS":
-        rot(node, m, mats, "f35i/lights/master", ("", "", ""), deg=40.0, modelled=0.0, r=0.0055)
+        # OFF, 1-5, BRT, FLASH (TO p. 1-137)
+        rot(node, m, mats, "f35i/lights/master", ("",) * 8, deg=36.0, modelled=0.0, r=0.0055)
     elif node == "INS":  # the sim's INS alignment (command 214)
         rot(node, m, mats, "f15i/sensor/ins", ("",) * 6, deg=36.0, modelled=0.0, r=0.0075, ribs=8)
     elif node == "RADAR":  # the radar's power (OFF / on), as the F-16's switches: between the drawing's OFF and ON
@@ -1255,7 +1281,7 @@ KNOB_STEPS = {"AIR_SOURCE": 4, "COMPASS_SLAVE": 3, "CFT_EMERG_TRANS": 3, "EXT_TR
 THREE_WAY = "T"  # consoles.json's 3-position toggle, drawn at its centre
 # The 2-position kinds (t, g, L) of three positions on the real jet (TO section I), drawn at the centre too
 THREE_POS = {"NUC_CONSENT", "RIC_CRYPTO", "RIC_MIC", "UHF_ANT", "IFF_MODE4", "IFF_M4_LIGHT", "SEAT_ADJUST",
-             "IFF_ANT_SEL", "OXY_EMERG", "TEMP_MODE"}
+             "IFF_ANT_SEL", "OXY_EMERG", "TEMP_MODE", "LT_TAIL_FLOOD"}
 SPRING_CENTRE = {"SEAT_ADJUST"}  # held up or down, back to the centre when let go (TO section I)
 
 
@@ -1372,6 +1398,8 @@ def consoles(mats):
             readout("vtrs_min", cpage(side, 132, 517, 0.0032))
         bpy.context.view_layer.update()
         console_print(side, mats, dial=True)
+    for node, v in MODELLED.items():
+        f35.REG[node]["control"]["modelled"] = v
     throttles(mats)
     # The canopy control handle (item 4) on the right wall over the console: OPEN aft, CLOSE forward.
     cm = Matrix.Translation((SILL_X - 0.06, 0.05, CZ + 0.12))

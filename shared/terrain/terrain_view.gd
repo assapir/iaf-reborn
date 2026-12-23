@@ -78,6 +78,8 @@ const F15_SWITCHES := [
 	["fire_push_r", "R ENG FIRE push-light ", ["out", "pressed: fuel and bleed air off"]],
 	["emer_ar", "Emergency air refuelling ", ["NORM", "OPEN"]],
 	["rud_trim", "", []],
+	["emer_vent", "Emergency vent ", ["IN", "pulled"]],
+	["canopy_jett", "Canopy ", ["on", "jettisoned"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -4301,7 +4303,10 @@ func _command(cmd: Array) -> bool:
 					Settings.bingo_lbs = clampi(Settings.bingo_lbs + 100 * to, 0, 12700)
 					to = int(Settings.bingo_lbs / 100.0)
 					_cockpit_note("Bingo %d lb" % Settings.bingo_lbs)
-				if flight.set_switch(e[0], to) and not e[2].is_empty() and e[0] != "bingo":
+				if e[0] == "anti_g_test" and to > 0 and flight.set_switch(e[0], to):
+					if flight.f15_systems().get("bleed", false):
+						_cockpit_note("The anti-g suit inflates")
+				elif flight.set_switch(e[0], to) and not e[2].is_empty() and e[0] != "bingo":
 					_cockpit_note(e[1] + e[2][clampi(flight.switch(e[0]), 0, e[2].size() - 1)])
 				if e[0] == "emer_ar" and flight.switch("emer_ar") == 1 and not refuel_door:
 					_press([296, 1, 0])
@@ -5582,6 +5587,7 @@ func _process(delta: float) -> void:
 		_update_looks()
 		_update_full_screen()
 		g_effects.g = st.g
+		_f15_cabin(delta)
 		# Real Betty: the real jets have no Over-G voice (FlightSounds.betty_call).
 		g_effects.over_g = st.over_g and (sounds == null or sounds.betty_call("BTY_OVER_G") != "")
 		cockpit.state["ap_mode"] = autopilot.mode if autopilot != null and cockpit.indicators[8] else 0
@@ -6203,6 +6209,13 @@ func _eject_seen() -> bool:
 	return _sim_time - _eject_t0 >= IafMissionRules.eject_end(open, KIT_WAIT + KIT_FALL)
 
 
+## The canopy `ticks` throw ticks further up, gone past the top.
+func _throw_canopy(ticks: float) -> void:
+	if aircraft != null and not aircraft.canopy_gone:
+		aircraft.canopy_offset += EJECT_STEP * ticks
+		aircraft.canopy_gone = aircraft.canopy_offset.y > EJECT_TOP
+
+
 ## Per frame after a full ejection: the 0.05 s throw ticks, the seat, the parachuter and the radio.
 func _eject_update(delta: float) -> void:
 	if eject_short:
@@ -6211,10 +6224,7 @@ func _eject_update(delta: float) -> void:
 	_eject_ticks += delta
 	while _eject_ticks >= EJECT_TICK:
 		_eject_ticks -= EJECT_TICK
-		if aircraft != null and not aircraft.canopy_gone:
-			aircraft.canopy_offset += EJECT_STEP
-			if aircraft.canopy_offset.y > EJECT_TOP:
-				aircraft.canopy_gone = true
+		_throw_canopy(1.0)
 		for seat in _seats.duplicate():
 			seat.offset += EJECT_STEP
 			if seat.offset.y > EJECT_TOP:
@@ -6249,6 +6259,30 @@ func _eject_update(delta: float) -> void:
 ## `front_seat_delay`). 0 in the original game, whose seats leave together.
 func _front_seat_delay() -> float:
 	return 0.0 if Settings.original_art() else float(Settings.airframe(player.type).get("front_seat_delay", 0.0))
+
+
+## The F-15I's cockpit on the crew (docs/f15i.md §4.1; nothing on a jet without its systems): hypoxia darkens the view,
+## the jettisoned canopy goes up as an ejection's, and what the crew would feel is said in one line.
+var _cabin_said := ""
+
+
+func _f15_cabin(delta: float) -> void:
+	if flight == null or flight.switch("canopy_jett") < 0:
+		g_effects.hypoxia = 0.0  # a Fly into another jet leaves the last one's behind
+		return
+	var s: Dictionary = flight.f15_systems()
+	g_effects.hypoxia = float(s.get("hypoxia", 0.0))
+	if bool(s.get("canopy_off", false)):
+		if aircraft != null and not ejected:
+			aircraft.canopy_off = true
+			_throw_canopy(delta / EJECT_TICK)
+		if cockpit_3d != null:
+			cockpit_3d.jettison_canopy()
+	var felt := String(s.get("cabin_felt", ""))
+	if felt != _cabin_said:
+		_cabin_said = felt
+		if felt != "":
+			_cockpit_note("The cockpit is " + felt)
 
 
 ## The parachuters fall on, also after a Fly into another jet.
