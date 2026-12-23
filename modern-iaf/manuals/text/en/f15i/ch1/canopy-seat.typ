@@ -15,7 +15,7 @@ The red CANOPY UNLOCKED light, at the upper right of the instrument panel in eac
 The black and yellow canopy jettison handle under the left canopy sill fires a charge that throws the canopy off; it works only with the canopy closed and locked#to[section I, "Emergency canopy system" and "Internal canopy jettison handle"].
 
 #in-sim[
-  - #row("CANOPY_JETT") pulled throws the canopy off, open or closed; the handle stays aft.
+  - #row("CANOPY_JETT") pulled throws the canopy off; the handle stays aft. With the canopy not closed and locked it does nothing.
 ]
 
 === Ejection seats

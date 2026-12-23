@@ -1497,11 +1497,11 @@ func _uv(entry: Array, world: Vector3) -> Vector2:
 func display_frame(i: int) -> Array:
 	var e := _pcd
 	if e.is_empty():
-		var by_x := _screens.duplicate()
-		by_x.sort_custom(func(a, b): return _centre_l(a).x < _centre_l(b).x)
-		if i < 0 or i >= by_x.size():
+		# By the display's own index (mfd.gd: 0 left, 1 right, 2 the F-15I's centre one), not by its place.
+		var at := _screens.filter(func(x): return x[0].index == i)
+		if at.is_empty():
 			return []
-		e = by_x[i]
+		e = at[0]
 	var box := Rect2(0, 0, 1, 1)
 	for osb in e[6] if e.size() > 6 else {}:
 		box = box.expand(e[6][osb] / Mfd.SIZE)
@@ -1526,10 +1526,6 @@ const DISPLAY_EDGE := 0.08
 func _to_top(n: Node3D) -> Transform3D:
 	var top: Node3D = get_parent() if get_parent() is Node3D else self
 	return top.global_transform.affine_inverse() * n.global_transform
-
-
-func _centre_l(e: Array) -> Vector3:
-	return _to_top(e[2]) * (e[3] + e[4] * 0.5 + e[5] * 0.5)
 
 
 ## The MFD nodes back on the 2D panel (the jet changed): they outlive this node.

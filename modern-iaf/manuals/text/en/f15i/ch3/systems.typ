@@ -22,7 +22,7 @@ Treat any odour you cannot name as toxic, and do not take the air conditioning's
 
 The CANOPY UNLOCKED caution means the lock has moved to unlocked, or the canopy's initiator lanyard has come off: slow below 250 kt, turn the emergency vent handle below 25,000 ft, and move the canopy control handle fully forward. With the canopy gone the radio may still work up to about 400 kt, but slow as much as you can and keep inside the cockpit's shelter; the rear seat has the worst of the wind. Slow to 200 kt at most, descend as low as practical, and land as soon as practical#to[section III, "Canopy unlocked inflight/loss of canopy", page 3-20].
 
-#in-sim[The CAN UNLKD light is on while the canopy is not closed and locked; #row("CANOPY_JETT") throws it off (@canopy-seat). #term("Not modelled"): a canopy lost by itself.]
+#in-sim[The CAN UNLKD light is on while the canopy is not closed and locked; #row("CANOPY_JETT") throws the canopy off, only while it is closed and locked (@canopy-seat). #term("Not modelled"): a canopy lost by itself.]
 
 === Air conditioning and bleed air <emergency-ecs>
 #state("none")
@@ -54,7 +54,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 #in-sim[
   - A leak after a hit #sym.arrow.r *the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,* with the engines running or not.
   - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. FUEL LOW lights its light; FUEL LOW and the bingo caution light MASTER CAUTION (@fuel).
-  - #term("Not modelled"): a transfer pump's failure, an external or conformal tank that will not transfer, the venting.
+  - A course's check ride can fail a wing tank's transfer pump #sym.arrow.r *the XFER PUMP caution and the voice "Warning, transfer pump"; the left wing tank feeds by gravity alone.* Watch the fuel and land.
+  - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
 ]
 
 === Generator failure <emergency-generator>
@@ -101,7 +102,7 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
   - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
   - A utility pump low lights L PUMP or R PUMP, and a pump low the HYD light, with MASTER CAUTION (@hydraulic).
   - The course's hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
-  - #term("Not modelled"): a failure of the other circuits.
+  - A course's check ride can give a hydraulic leak in PC1 A or B, PC2 A or B, or UTL B #sym.arrow.r *the reservoir level sensing shuts the circuit and its caution lights; no action.* A leak in a B circuit shuts its A circuit first, for a few seconds.
 ]
 
 === Flight control failures <emergency-flight-controls>
@@ -118,7 +119,8 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 #in-sim[
   - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls.
   - Damage to the flight controls #sym.arrow.r *the console says "Total flight control": the control surfaces stay where they are, and the stick does nothing.* Eject.
-  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables, a trim runaway.
+  - A course's check ride can give a trim runaway #sym.arrow.r *the roll trim runs to its stop and the trim switch has no effect.* Hold the stick against the roll and land.
+  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

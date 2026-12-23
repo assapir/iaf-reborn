@@ -138,4 +138,4 @@ Agree with the rear seat on how you leave before you start. If time is very shor
 + G-suit: disconnect.
 + Canopy: open#to[section III, "Ground egress", page 3-7].
 
-#in-sim[The canopy opens and shuts: #row("CANOPY"). #row("CANOPY_JETT") throws it off. #term("Not modelled"): the harness and leaving the seat.]
+#in-sim[The canopy opens and shuts: #row("CANOPY"). #row("CANOPY_JETT") throws it off, only while it is closed and locked. #term("Not modelled"): the harness and leaving the seat.]

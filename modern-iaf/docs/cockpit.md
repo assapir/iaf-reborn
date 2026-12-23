@@ -1248,7 +1248,7 @@ they show. Only a jet the player flies has the system: an AI jet's crew never la
 | supply lever (`PBG`: PBG, ON, OFF) | OFF shuts the oxygen; PBG acts as ON |
 | diluter (`O2`: NORM, 100 %), emergency lever (`EM-NO-TE`: EMER, NORM, TEST MASK) | how fast the crew draw the liquid oxygen |
 | OXY QTY (`SW_TEST_OXY`, held) | the pointer runs to 0 and OXY LOW lights below 0.5 l |
-| CANOPY JETTISON (`CANOPY_JETT`) | the canopy flies off, both seats stay; the CANOPY light comes on, the cabin has the jet's altitude |
+| CANOPY JETTISON (`CANOPY_JETT`) | the canopy flies off, both seats stay; the CANOPY light comes on, the cabin has the jet's altitude. The F-15I's handle works only with the canopy closed and locked (its definition's `ecs.jett_locked`) |
 
 - The converter holds 5 l and two crew draw on it, by the hours of the manual's figure 1-72; under pressure the figure
   gives no hours, so ours are 0.56 of the 100 % ones (inferred, the F-100D table's share). The regulator's pressure gauge

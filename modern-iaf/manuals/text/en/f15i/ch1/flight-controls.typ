@@ -49,5 +49,5 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
   - *Autopilot.* The UFC's A/P button or #key("Autopilot: level / nav / off") engages the autopilot: it holds the attitude and the heading, or, with NAV selected on its UFC submenu, steers to the steerpoint (@ufc). Engaged between 7° and 60° of bank it holds the bank, then the heading once within 7°. With the HSI at TCN or GT and that line selected it steers the TACAN course or the ground track; ILS is shown and not coupled. ALT HOLD holds the barometric altitude; with its source at RDR (the button beside ALT HOLD) it holds the radar height, and a height typed on that button (1,000 to 50,000 ft) is flown to. The paddle switch (#key("Paddle switch: autopilot interrupted (hold)")) disengages the autopilot and lights AUTO PLT until MASTER CAUTION is pushed.
   - *A hit.* #sym.arrow.r *Flaps damaged: the flap key does nothing. Speed brake damaged: it closes and stays closed. All flight controls lost: the surfaces stay where they were.*
   - *Cautions.* A CAS axis off or a ratio at EMERG lights its caution: the FLT CONTR light on the caution lights panel and MASTER CAUTION (@warnings).
-  - *#term("Not modelled").* The spin recovery aid and a trim runaway.
+  - *#term("Not modelled").* The spin recovery aid. A trim runaway is in @emergency-flight-controls.
 ]

@@ -43,6 +43,12 @@ func run() -> void:
 			var mat: StandardMaterial3D = e[0][2].material_override
 			check(mat.emission_texture is ViewportTexture, "%s shows its viewport, not the blank glow" % names[i])
 			check(e[0][6].size() == 20, "%s: 20 buttons to click" % names[i])
+	# The full view of the left display (0) and of the right one (1) stand on the MPDs, not on the MPCD between them.
+	var seen: Array = [0, 1].map(func(i): return c3.display_frame(i))
+	check(
+		seen[0][0].x < -0.05 and seen[1][0].x > 0.05,
+		"full views on the left and right MPDs: %s %s" % [seen[0][0], seen[1][0]]
+	)
 	# Powered (the developer's start: the whole start), drawn: the left MPD's A/A radar (no drawing yet: the lit blank
 	# display with M on PB11).
 	tv._command([200, 0, 0])

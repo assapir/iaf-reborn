@@ -171,7 +171,8 @@ pub const ROLL_START_KT: f64 = 40.0;
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
 /// `course::Course::check_ride_emergency`: its id, its moment `at` "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
-/// EPU or the F-15's emergency generator starting by itself or not). None: an unknown emergency.
+/// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit). None: an unknown
+/// emergency.
 pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failure, When)> {
     let either = |a, b| if seed.is_multiple_of(2) { a } else { b };
     let f = match id {
@@ -184,6 +185,8 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "gear_fault" => Failure::GearFault,
         "trim_runaway" => Failure::TrimRunaway,
         "xfer_pump" => Failure::XferPump,
+        // Utility A's loss is "hydraulic"'s: the other five circuits.
+        "hydraulic_leak" => Failure::Leak([0, 1, 2, 3, 5][(seed % 5) as usize]),
         _ => return None,
     };
     let when = match at {

@@ -212,6 +212,9 @@ pub struct TailStrike {
 pub struct EcsSpec {
     /// The switches the jet has, of `sixdof::ecs::Ecs::set`'s names.
     pub switches: Vec<String>,
+    /// The canopy jettison handle works only with the canopy closed and locked.
+    #[serde(default)]
+    pub jett_locked: bool,
     pub oxygen: Oxygen,
     /// The air source's positions in the switch's order, and the one a flight starts at.
     pub air_source: Vec<AirSource>,

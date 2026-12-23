@@ -775,8 +775,11 @@ impl Course {
     pub fn graded_items(&self, phase: usize, lesson: usize, mission: &Value, failures: &[(&str, bool)]) -> Vec<String> {
         let came = |e: &String| {
             let roll = self.emergency(e).is_some_and(|x| x.at == "roll");
-            iaf_flight::sixdof::failures::from_course(e, "airborne", 0.0, 0)
-                .is_some_and(|(f, _)| failures.contains(&(f.id(), roll)))
+            // Any of the failures the emergency stands for (the seeds cover its picks: two, or the leak's five).
+            (0..5).any(|seed| {
+                iaf_flight::sixdof::failures::from_course(e, "airborne", 0.0, seed)
+                    .is_some_and(|(f, _)| failures.contains(&(f.id(), roll)))
+            })
         };
         let jet = mission["start"]["unit"].as_str().unwrap_or("");
         let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons).filter(|x| Self::flies(x, jet));
@@ -1018,11 +1021,46 @@ mod tests {
         };
         for (id, e) in &course().emergencies {
             for jet in course().jets.keys().map(String::as_str).filter(|j| e.of(j)) {
-                for seed in [0, 1] {
+                for seed in 0..5 {
                     let (f, _) =
                         from_course(id, &e.at, e.window_s[0], seed).unwrap_or_else(|| panic!("{id}: no failure"));
                     assert_eq!(f.allowed(jets(jet).unwrap().systems), Ok(()), "{id} on {jet}");
                 }
+            }
+        }
+    }
+
+    /// Every failure built for a jet has a way into its course (a lesson teaches an emergency that starts it, so a
+    /// check ride can give it): the F-15I all of its failures, every jet the trim runaway. A failure that came is
+    /// recognised for its grade, whichever of the emergency's failures the pick chose.
+    #[test]
+    fn built_failures_have_a_way_into_the_course() {
+        use iaf_flight::sixdof::failures::{Failure, from_course};
+        use iaf_flight::sixdof::jets::Systems;
+        let c = course();
+        for (jet, systems) in [("f15i", Systems::F15), ("f16i", Systems::F16), ("f35i", Systems::None)] {
+            let taught = c.taught(c.phases.len() - 1, jet);
+            let starts: Vec<(Failure, &str, bool)> = taught
+                .iter()
+                .flat_map(|id| {
+                    let at = c.emergency(id).unwrap().at.clone();
+                    (0..10).map(move |seed| (from_course(id, &at, 0.0, seed).unwrap().0, id.as_str(), at == "roll"))
+                })
+                .collect();
+            let want = Failure::ALL.into_iter().filter(|f| f.allowed(systems).is_ok());
+            let lacking: Vec<&str> = want
+                .filter(|f| jet == "f15i" || *f == Failure::TrimRunaway)
+                .filter(|f| !starts.iter().any(|s| s.0 == *f))
+                .map(Failure::id)
+                .collect();
+            assert!(lacking.is_empty(), "{jet}: no way in for {lacking:?}");
+            let (phase, lesson) = (2, c.phases[2].lessons.iter().position(|l| l.id == "systems").unwrap());
+            let mission = json!({"start": {"unit": jet}});
+            for (f, id, roll) in
+                starts.iter().filter(|s| c.phases[phase].lessons[lesson].emergencies.iter().any(|e| e == s.1))
+            {
+                let graded = c.graded_items(phase, lesson, &mission, &[(f.id(), *roll)]);
+                assert!(graded.iter().any(|i| i == "emergency_checklist"), "{jet} {id}: {} not graded", f.id());
             }
         }
     }

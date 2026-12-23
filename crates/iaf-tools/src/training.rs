@@ -2499,7 +2499,10 @@ fn flown(
                             .all(|x| field.gear_kcas.is_none_or(|g| kcas(x) <= g + 10.0)),
                         touchdowns().any(|(_, k, _)| k > i),
                     ],
-                    "hyd_a" | "hyd_b" | "gen_main" | "gen_both" => vec![touchdowns().any(|(_, k, _)| k > i)],
+                    "hyd_a" | "hyd_b" | "gen_main" | "gen_both" | "trim_runaway" | "xfer_pump" => {
+                        vec![touchdowns().any(|(_, k, _)| k > i)]
+                    }
+                    l if l.starts_with("leak_") => vec![touchdowns().any(|(_, k, _)| k > i)],
                     _ => vec![],
                 };
                 of += steps.len();
@@ -3498,6 +3501,13 @@ mod tests {
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(50.0));
         f2.samples[20].power = Some(2);
         assert_eq!(flown(&f2, "emergency_checklist", &field, None).0, Some(100.0));
+        // The F-15I's trim runaway, transfer pump and hydraulic leaks: the step is the landing.
+        for id in ["trim_runaway", "xfer_pump", "leak_pc1_a", "leak_utl_b"] {
+            let mut f4 = Flight { samples: f2.samples.clone(), ..Default::default() };
+            f4.events.push(f2.events[0].clone());
+            f4.events.push(json!({"t": f4.samples[5].t, "event": "failure", "failure": id}));
+            assert_eq!(flown(&f4, "emergency_checklist", &field, None).0, Some(100.0), "{id}");
+        }
         // A twin's flameout: the other engine keeps the throttles up; the failed one's own throttle (not recorded)
         // cut and relit counts its OFF step. No relight: neither step, no air start.
         let mut f3 = Flight { samples: f.samples.clone(), ..Default::default() };

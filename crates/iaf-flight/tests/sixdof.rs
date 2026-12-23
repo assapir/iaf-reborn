@@ -2715,3 +2715,19 @@ const A5_28: [A5Height; 4] = [
         [557.7, 547.2, 523.1, 0., 0., 0., 0., 0., 0.],
     ),
 ];
+
+#[test]
+fn the_f15i_canopy_jettison_works_only_closed_and_locked() {
+    // TO 1F-15E-1 section I, "Internal canopy jettison handle". No such rule is known for the F-16's T-handle.
+    let pulled = |jet: &str, open: bool| {
+        let mut f = flight(jets::by_type(jet).unwrap(), 0.0, 0.0, false);
+        if open {
+            f.start_switch("canopy", -1).unwrap();
+        }
+        f.set_switch("canopy_jett", 1);
+        f.switch("canopy_jett")
+    };
+    assert_eq!(pulled("F-15I", false), 1);
+    assert_eq!(pulled("F-15I", true), 0, "open: the handle does not work");
+    assert_eq!(pulled("F-16", true), 1);
+}

@@ -13,7 +13,7 @@ use super::fuel::{F15Feed, TankSet, Tanks};
 use super::gear::{Anchors, Arrest, HOOK_ARM_M};
 use super::jets::{self, Jet, Split};
 use super::limits::{self, Brakes, Stress};
-use super::start::{Phase, Start as Sequence};
+use super::start::{Canopy, Phase, Start as Sequence};
 use super::twin::{self, LEFT, RIGHT, TwinSystems};
 use crate::aircraft::{ApView, Controls, Crash, Euler, Start, State};
 use crate::atmosphere::air;
@@ -1121,6 +1121,13 @@ impl SixDof {
             && r.set(name, pos, self.on_ground)
         {
             return true;
+        }
+        // A definition's `jett_locked`: the handle does nothing with the canopy open.
+        if name == "canopy_jett"
+            && self.ecs.is_some_and(|e| e.spec.jett_locked)
+            && self.start_seq.canopy() != Canopy::Locked
+        {
+            return false; // nothing set: no screen note
         }
         if self.ecs.as_mut().is_some_and(|e| e.set(name, pos)) {
             return true;

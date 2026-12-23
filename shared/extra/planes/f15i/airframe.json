@@ -16,6 +16,7 @@
   "canopy_sound": "F15",
   "ecs": {
     "switches": ["oxy_supply", "oxy_100", "oxy_emerg", "lox_test", "air_source", "temp_mode", "temp_knob", "anti_fog", "anti_g_test", "emer_vent", "canopy_jett"],
+    "jett_locked": true,
     "oxygen": {"lox": {"full_l": 10.0, "low_l": 4.0, "crew": 2, "hours": [
       [30.2, 5.5, 3.2], [30.2, 6.8, 3.9], [30.2, 8.6, 4.8], [30.2, 10.7, 6.0],
       [25.0, 13.3, 7.6], [22.0, 17.5, 9.8], [23.3, 22.7, 12.8], [31.4, 31.4, 12.8]
@@ -63,7 +64,7 @@
   "chart_light": {"at": [0.36, 1.29, -5.78], "aim": [0.14, 0.65, -5.71]},
   "below_light": 0.25,
   "notes": {
-    "ecs": "TO 1F-15E-1 pp. 1-141 to 1-147: OXY LOW below 4 l (p. 1-141). The converter's 10 l inferred (its gauge reads litres to 10); the hours 5 l last one of the crew by cabin altitude at NORMAL, 100 % and EMERGENCY are the F-100D manual's oxygen duration table (docs/f15i.md [^f100-lox]; the F-15E on it inferred, its own TO gives no figure); the cockpit's 15 to 30 deg C inferred",
+    "ecs": "jett_locked: the internal canopy jettison handle works only with the canopy closed and locked (TO 1F-15E-1 section I). TO 1F-15E-1 pp. 1-141 to 1-147: OXY LOW below 4 l (p. 1-141). The converter's 10 l inferred (its gauge reads litres to 10); the hours 5 l last one of the crew by cabin altitude at NORMAL, 100 % and EMERGENCY are the F-100D manual's oxygen duration table (docs/f15i.md [^f100-lox]; the F-15E on it inferred, its own TO gives no figure); the cockpit's 15 to 30 deg C inferred",
     "cursor_designates": "The cursor keys move the designated ground point with the TSD commanded, or the HUD in an air-to-ground mode (the F-15E's TDC; TO 1F-15E-1 fig. 1-14, the handling inferred).",
     "exterior_lights": "Points on the exterior model (+X right, +Y up, +Z aft, m), read off TO 1F-15E-1 p. 1-137's places; the exact spots inferred. tail_flood: [lamp, aim]. formation: strips [x (its side), y, z, length, height, the aft end's rise] laid on the skin.",
     "chart_light": "The chart light on the canopy bow, in the cockpit model's frame (the airframe's), inferred.",

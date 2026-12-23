@@ -100,6 +100,10 @@
           {"en": "FLCS RESET — RESET", "he": "FLCS RESET — RESET"},
           {"en": "LAND AS SOON AS PRACTICAL; above 240 kt until the gear is down", "he": "נחיתה בהקדם המעשי; מעל 240 קשר עד הורדת הכן"}
         ]},
+        {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
+          {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handle, between the knees — PULL", "he": "ידית הנטישה, בין הברכיים — משיכה"}
         ]}
@@ -158,6 +162,10 @@
         {"title": {"en": "GEAR FAIL", "he": "GEAR FAIL"}, "steps": [
           {"en": "The gear stays where it is: below 300 kt with it down", "he": "כן הנסע נשאר במקומו: מתחת ל־300 קשר כשהוא למטה"},
           {"en": "Hold, then a planned full-stop landing, straight in", "he": "המתנה, ואז נחיתה מתוכננת עד עצירה מלאה, בגישה ישירה"}
+        ]},
+        {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
+          {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handle, between the knees — PULL", "he": "ידית הנטישה, בין הברכיים — משיכה"}
@@ -243,6 +251,7 @@
           {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
         ]},
         {"title": {"en": "HYDRAULIC: PC1, PC2, UTL A", "he": "הידראוליקה: PC1, ‏PC2, ‏UTL A"}, "steps": [
+          {"en": "A circuit's light (PC1 A / B, PC2 A / B, UTL B; UTL A turning to UTL B too): the leak is shut off; LAND AS SOON AS PRACTICAL", "he": "נורית של מעגל (PC1 A / B, ‏PC2 A / B, ‏UTL B; גם UTL A שמתחלפת ב־UTL B): הדליפה נסגרה; נחיתה בהקדם המעשי"},
           {"en": "PC1 or PC2 alone: no action; LAND AS SOON AS PRACTICAL", "he": "PC1 או PC2 לבד: אין פעולה; נחיתה בהקדם המעשי"},
           {"en": "UTL A: gear — EMERGENCY EXTENSION (the emergency gear handle)", "he": "UTL A: כן הנסע — הורדת חירום (ידית החירום של כן הנסע)"},
           {"en": "After the nose wheel is down, below 70 kt: EMERGENCY BRAKE/STEER HANDLE — PULL", "he": "אחרי שגלגל האף על הקרקע, מתחת ל־70 קשר: ידית בלם/היגוי החירום — משיכה"}
@@ -251,6 +260,15 @@
           {"en": "Odd handling: do not turn the CAS off", "he": "טיסה חריגה: אין לכבות את ה־CAS"},
           {"en": "Slow below 250 kt; smooth inputs", "he": "האטה אל מתחת ל־250 קשר; תנועות עדינות"},
           {"en": "LAND STRAIGHT-IN", "he": "נחיתה בגישה ישירה"}
+        ]},
+        {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
+          {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "TRANSFER PUMP", "he": "תקלה במשאבת העברת הדלק"}, "steps": [
+          {"en": "Fuel gauge and selector — CHECK; a wing tank feeds by gravity alone", "he": "מד הדלק והבורר — בדיקה; מכל כנף מזין בכוח הכובד בלבד"},
+          {"en": "THROTTLES — back, below 3,500 lb an hour an engine; about 250 kt", "he": "מצערות — אחורה, פחות מ־3,500 ליברות לשעה לכל מנוע; כ־250 קשר"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
@@ -286,14 +304,14 @@
     "calls": "the tower's answers (modern-iaf/docs/training.md §8)",
     "pages.f16.landing": "inferred, the on-speed AOA 13° open",
     "pages.f16.weapons": "the F-16 cockpit's switch places as the 3D cockpit draws them (ST STA on the AVIONIC POWER panel, MASTER ARM on the MISC panel); the keys are the sim's key table (data/keys.json); the steps are the shared weapons code's (docs/weapons.md)",
-    "pages.f16.emergency": "the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15)",
-    "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15)",
+    "pages.f16.emergency": "the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15); the trim runaway inferred",
+    "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15); the trim runaway inferred",
     "pages.f35i": "inferred",
     "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13; the F-15I's at the same offset from its eye (shared/extra/models/cockpit3d/f15i.json) as the F-16's and the F-35I's",
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
-    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground and the ejection inferred"
+    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",
