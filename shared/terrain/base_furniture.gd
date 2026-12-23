@@ -87,6 +87,7 @@ const STEEL := Color(0.55, 0.56, 0.55)
 ## supports).
 const CABLE_D := 0.032
 const CABLE_UP := 0.05
+const CABLE_STEP := 2.0  # the longest piece of a drawn cable (m): each follows the ground (cable_pieces)
 const OLIVE := Color(0.33, 0.36, 0.24)
 const YELLOW := Color(0.78, 0.62, 0.12)
 const RED := Color(0.62, 0.08, 0.06)
@@ -111,16 +112,34 @@ static var _shelter_meshes := {}  # Vector2(length, width) -> [shell, inside] (_
 static var _shelter_mat: ShaderMaterial
 
 
-## The runways' arresting cables of base `b` (airbases.json runways' `cables`) as furniture rows: each across its
-## runway, along the runway's heading.
+## The runways' arresting cables of base `b` (airbases.json runways' `cables`) as furniture rows: each its middle and
+## its two `ends`, at the runway's edges.
 static func cables(b: Dictionary) -> Array:
 	var out := []
 	for r: Dictionary in b.get("runways", []):
 		for c: Array in r.get("cables", []):
 			var mid := [(float(c[0][0]) + float(c[1][0])) / 2.0, (float(c[0][1]) + float(c[1][1])) / 2.0]
-			out.append(
-				{"kind": "arresting_cable", "at": mid, "heading": float(r.heading), "size": [1.0, float(r.width)]}
-			)
+			out.append({"kind": "arresting_cable", "at": mid, "ends": c})
+	return out
+
+
+## The cable between `ends` (engine points) as transforms of its unit mesh, end to end along the ground `terrain`
+## answers (height_at()), CABLE_STEP long at most; null while the ground under any of it is loading.
+static func cable_pieces(ends: Array, o: Vector2, terrain: Object) -> Variant:
+	var a := _scene(ends[0], o)
+	var b := _scene(ends[1], o)
+	var n := ceili(a.distance_to(b) / CABLE_STEP)
+	var pts := PackedVector3Array()
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		var h = terrain.height_at(p)
+		if h == null:
+			return null
+		pts.append(Vector3(p.x, float(h), p.z))
+	var out := []
+	for i in n:
+		var x := pts[i + 1] - pts[i]
+		out.append(Transform3D(Basis(x, Vector3.UP, x.cross(Vector3.UP).normalized()), (pts[i] + pts[i + 1]) / 2.0))
 	return out
 
 
@@ -141,6 +160,12 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		if h == null:
 			return null
 		var kind := String(f.kind)
+		if kind == "arresting_cable":
+			var pieces = cable_pieces(f.ends, o, terrain)
+			if pieces == null:
+				return null
+			placed[kind] = placed.get(kind, []) + pieces
+			continue
 		var a := deg_to_rad(float(f.heading))
 		var s: Array = f.get("size", [1.0, 1.0])
 		var size := Vector3(float(s[1]), 1.0, float(s[0]))  # across, up, along the heading
@@ -149,7 +174,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 				# Built at its size in metres (_shelter), one mesh per size: the doors, lamps and markings unstretched.
 				kind = "shelter %d %d" % [roundi(size.z), roundi(size.x)]
 				size = Vector3.ONE
-			"hangar", "building", "tower", "sunshade", "arresting_cable":
+			"hangar", "building", "tower", "sunshade":
 				pass
 			_:
 				size = Vector3.ONE
@@ -356,7 +381,7 @@ static func _mesh(kind: String) -> Mesh:
 				for x in [-0.45, 0.45]:
 					_box(st, Vector3(x, SHADE_H / 2, -0.5 + float(i) / n), Vector3(0.02, SHADE_H, 0.01), STEEL)
 		"arresting_cable":
-			# Across a unit width (the runway's), the pendant lifted off the runway on its rubber supports (inferred: a
+			# A unit length of it (cable_pieces), the pendant lifted off the runway on its rubber supports (inferred: a
 			# 1.25 in steel cable about 5 cm up).
 			_box(st, Vector3(0, CABLE_UP, 0), Vector3(1, CABLE_D, CABLE_D), SHADOW)
 		"gpu":

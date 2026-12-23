@@ -639,7 +639,7 @@ item also holds `"osm"`, its element (`"way/188475529"`).
 | `icao`, `name` {`en`, `he`}, `osm` | the base; `osm` is its aerodrome way |
 | `elevation_m`, `reference` {`lat`, `lon`} | the field elevation and reference point |
 | `boundary` | the aerodrome way's ring |
-| `runways` | `designator` ("07L/25R"), `osm`, `length_m` (the way's), `length_published_m` (null: none), `width_m`, `surface`, `ends`, `sources`; `arresting_gear` [{`from` (an end's designator), `m` (from that end along the centreline)}] when the base's chart shows cables |
+| `runways` | `designator` ("07L/25R"), `osm`, `length_m` (the way's), `length_published_m` (null: none), `width_m`, `surface`, `ends`, `sources`; `arresting_gear` [{`from` (an end's designator), `m` (from that end along the centreline; negative: on the stopway before it)}] when the base's chart shows cables |
 | `runways[].ends` | two, the low number first: `designator`, `lat`, `lon` (the way's end), `heading` (toward the other end), `displaced_threshold_m`, `elevation_m` (null: none), `ils` (null: none known), `taxiway_entry_m` (the first taxiway joining from this end, null: none), `runway_start_m` (where the declared runway starts; B2b puts the lineup point from it), `sources` |
 | `stopways`, `taxiways` | `osm`, `points` (the centreline); a taxiway may hold `name`, `ref`, `width_m`, `note` |
 | `holding_positions` | `osm`, `lat`, `lon` |

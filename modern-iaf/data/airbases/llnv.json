@@ -59,6 +59,7 @@
  "runways": [
   {
    "designator": "08L/26R",
+   "arresting_gear": [{"from": "08L", "m": 300}, {"from": "08L", "m": 980}, {"from": "26R", "m": 1110}, {"from": "26R", "m": 290}],
    "osm": "way/130240673",
    "length_m": 3165.2,
    "length_published_m": 2600,
@@ -114,11 +115,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "08R/26L",
+   "arresting_gear": [{"from": "08R", "m": 280}, {"from": "08R", "m": 1080}, {"from": "08R", "m": 1620}, {"from": "26L", "m": 1360}, {"from": "26L", "m": 360}],
    "osm": "way/130240674",
    "length_m": 3949.0,
    "length_published_m": 3350,
@@ -174,7 +177,8 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
@@ -1293,6 +1297,7 @@
   "reference": "oa"
  },
  "footnotes": {
+  "iaf_chart": "IAF GCU HQ, \"Transport\" air-base chart LLNV Nevatim & Negev T-28-01, 16 Apr 2026 (marked NOT TO SCALE), https://www.gov.il/BlobFolder/guide/aip/he/LLNV.pdf (read 23 Dec 2026). Its bars with squares across the runways read as arresting gear (the FLIP symbol; inferred, the chart has no legend). Each distance (m from the named end) was measured on the drawing, the drawn runways laid on the OpenStreetMap ways by the chart's threshold coordinates. The chart draws no bar on 07/25. It holds to about 200 m (inferred: taxiway joins measured the same way fall within 100 m of OpenStreetMap on the western halves, 100 to 220 m west of it on the eastern)",
   "osm": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, data of 2026-11-02); each item's \"osm\" names its element: https://www.openstreetmap.org/<osm>",
   "oa": "OurAirports, airports.csv and runways.csv (public domain), https://davidmegginson.github.io/ourairports-data/",
   "he_116": "Wikipedia, טייסת 116 (\"אריות הדרום\", flies the F-35I Adir from Nevatim since January 2020; the Adir's model wears its badge), https://he.wikipedia.org/wiki/טייסת_116"

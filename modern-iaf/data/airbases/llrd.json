@@ -72,6 +72,7 @@
  "runways": [
   {
    "designator": "11/29",
+   "arresting_gear": [{"from": "11", "m": 310}, {"from": "11", "m": 1140}, {"from": "29", "m": 1220}, {"from": "29", "m": 350}],
    "osm": "way/193609938",
    "length_m": 3148.2,
    "length_published_m": 2431,
@@ -127,11 +128,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "15/33",
+   "arresting_gear": [{"from": "15", "m": 220}, {"from": "15", "m": 810}, {"from": "33", "m": 1220}, {"from": "33", "m": 240}],
    "osm": "way/193609945",
    "length_m": 2942.5,
    "length_published_m": 2406,
@@ -187,11 +190,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "09/27",
+   "arresting_gear": [{"from": "09", "m": 300}, {"from": "09", "m": 880}, {"from": "27", "m": 1320}],
    "osm": "way/193609947",
    "length_m": 2927.9,
    "length_published_m": 2606,
@@ -247,7 +252,8 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   }
  ],
@@ -1429,6 +1435,7 @@
   "tower": "open"
  },
  "footnotes": {
+  "iaf_chart": "IAF GCU HQ, \"Transport\" air-base chart LLRD Ramat David T-01-01, 9 Aug 2026 (marked NOT TO SCALE), https://www.gov.il/BlobFolder/guide/aip/he/LLRD.pdf (read 23 Dec 2026). Its bars with squares across the runways read as arresting gear (the FLIP symbol; inferred, the chart has no legend). Each distance (m from the named end) was measured on the drawing, the drawn runways laid on the OpenStreetMap ways 200 m outside the chart's displaced threshold coordinates (11, 29, 15, 33 and 09), 27 at its way's end. It holds to about 100 m (inferred: taxiway joins and runway crossings measured the same way fall within 90 m of OpenStreetMap)",
   "osm": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, data of 2026-11-02); each item's \"osm\" names its element: https://www.openstreetmap.org/<osm>",
   "oa": "OurAirports, airports.csv and runways.csv (public domain), https://davidmegginson.github.io/ourairports-data/",
   "he_109": "Wikipedia, טייסת 109 (\"טייסת העמק\", flies the two-seat F-16D Barak from Ramat David; the Barak's fin wears its art), https://he.wikipedia.org/wiki/טייסת_109"

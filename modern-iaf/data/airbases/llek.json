@@ -61,6 +61,7 @@
  "runways": [
   {
    "designator": "15L/33R",
+   "arresting_gear": [{"from": "15L", "m": 240}, {"from": "15L", "m": 1080}, {"from": "33R", "m": 1130}, {"from": "33R", "m": 330}],
    "osm": "way/292231592",
    "length_m": 3053.9,
    "length_published_m": 2387,
@@ -116,11 +117,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "open"
+    "surface": "open",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "15R/33L",
+   "arresting_gear": [{"from": "15R", "m": 380}, {"from": "15R", "m": 1200}, {"from": "33L", "m": 1160}, {"from": "33L", "m": 380}],
    "osm": "way/292231603",
    "length_m": 3205.9,
    "length_published_m": 2388,
@@ -176,11 +179,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "open"
+    "surface": "open",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "18/36",
+   "arresting_gear": [{"from": "18", "m": 210}, {"from": "18", "m": 930}, {"from": "36", "m": 1080}, {"from": "36", "m": 350}],
    "osm": "way/292231604",
    "length_m": 3029.5,
    "length_published_m": 2402,
@@ -236,7 +241,8 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   }
  ],
@@ -561,6 +567,7 @@
   "tower": "open"
  },
  "footnotes": {
+  "iaf_chart": "IAF GCU HQ, \"Transport\" air-base chart LLEK Tel-Nof T-08-01, 9 Aug 2026 (marked NOT TO SCALE), https://www.gov.il/BlobFolder/guide/aip/he/LLEK.pdf (read 23 Dec 2026). Its bars with squares across the runways read as arresting gear (the FLIP symbol; inferred, the chart has no legend). Each distance (m from the named end) was measured on the drawing, the drawn runways laid on the OpenStreetMap ways by the chart's threshold coordinates. The chart draws no bar on 09/27, an emergency strip that is no runway in this file. It holds to about 100 m (inferred: taxiway joins and runway crossings measured the same way fall within 90 m of OpenStreetMap)",
   "osm": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, data of 2026-11-03); each item's \"osm\" names its element: https://www.openstreetmap.org/<osm>",
   "oa": "OurAirports, airports.csv and runways.csv (public domain), https://davidmegginson.github.io/ourairports-data/",
   "he_133": "Wikipedia, טייסת 133 (\"אבירי הזנב הכפול\", flies the F-15 Baz from Tel Nof), https://he.wikipedia.org/wiki/טייסת_133"

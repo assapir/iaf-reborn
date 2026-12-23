@@ -240,6 +240,7 @@
  "runways": [
   {
    "designator": "07L/25R",
+   "arresting_gear": [{"from": "07L", "m": -40}, {"from": "07L", "m": 750}, {"from": "25R", "m": 750}, {"from": "25R", "m": -40}],
    "osm": "way/188475529",
    "length_m": 2684.9,
    "length_published_m": 2700,
@@ -295,11 +296,13 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   },
   {
    "designator": "07R/25L",
+   "arresting_gear": [{"from": "07R", "m": -150}, {"from": "07R", "m": 1000}, {"from": "25L", "m": 800}, {"from": "25L", "m": -160}],
    "osm": "way/188475532",
    "length_m": 2992.3,
    "length_published_m": 3010,
@@ -355,7 +358,8 @@
     "width_m": "oa",
     "length_published_m": "oa",
     "length_m": "osm",
-    "surface": "osm"
+    "surface": "osm",
+    "arresting_gear": "iaf_chart"
    }
   }
  ],
@@ -964,6 +968,7 @@
   "tower": "open"
  },
  "footnotes": {
+  "iaf_chart": "IAF GCU HQ, \"Transport\" air-base chart LLRM Ramon T-25-01, 9 Aug 2026 (marked NOT TO SCALE), https://www.gov.il/BlobFolder/guide/aip/he/LLRM.pdf (read 23 Dec 2026). Its bars with squares across the runways read as arresting gear (the FLIP symbol; inferred, the chart has no legend). Each distance (m from the named end) was measured on the drawing, the drawn runways laid end to end on the OpenStreetMap ways, where the chart's threshold coordinates put them (all but its 25L longitude, a misprint). A negative distance lies on the stopway before the end. It holds to about 100 m (inferred: taxiway joins and runway crossings measured the same way fall within 90 m of OpenStreetMap)",
   "osm": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (Overpass API, data of 2026-07-24); each item's \"osm\" names its element: https://www.openstreetmap.org/<osm>",
   "oa": "OurAirports, airports.csv and runways.csv (public domain), https://davidmegginson.github.io/ourairports-data/",
   "he_201": "Wikipedia, טייסת 201 (\"האחת\", flies the F-16I Sufa from Ramon; the Sufa's model wears its tail art), https://he.wikipedia.org/wiki/טייסת_201"

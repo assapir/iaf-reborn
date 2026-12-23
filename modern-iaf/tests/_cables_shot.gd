@@ -1,6 +1,8 @@
-# Dev helper (not run by tools/test.sh): Hatzerim's arresting cables (docs/f15i.md §4.1, llhb.json `arresting_gear`)
-# in a real render, from Hatzerim's free flight: each cable from overhead (SHOT_DIR/cable_<runway>_<n>_top.png) and,
-# for each runway's first, at runway level from 30 m along the runway (..._level.png). The camera is the chase camera
+# Dev helper (not run by tools/test.sh): a base's arresting cables (docs/f15i.md §4.1, its file's `arresting_gear`)
+# in a real render: Hatzerim's from its free flight, base SHOT_ICAO's from a free flight started over it
+# (`-- --at <X> <Y> 1500 0 0`, its lineup in airbases.json). Each cable from overhead
+# (SHOT_DIR/cable_<runway>_<n>_top.png) and, for each runway's first, at runway level from 30 m along the runway
+# (..._level.png). The camera is the chase camera
 # placed by us. A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_cables_shot.gd
@@ -29,8 +31,10 @@ func run() -> void:
 	settings().show_info = false
 	var dir := OS.get_environment("SHOT_DIR")
 	DirAccess.make_dir_recursive_absolute(dir)
-	var tv: Node = await start_mission(sim_mission("hatzerim_free"))
-	tv.addon.ui.visible = false
+	var icao := _env("SHOT_ICAO", "LLHB")
+	var tv: Node = await start_mission(sim_mission("hatzerim_free") if icao == "LLHB" else -1)
+	if tv.addon != null:
+		tv.addon.ui.visible = false
 	await fly(tv, 2.0)
 	await ground_streamed(tv, 30000, 10)
 	var furniture: Node = null
@@ -39,7 +43,7 @@ func run() -> void:
 		if furniture != null and furniture.has_meta("done"):
 			break
 		await process_frame
-	check(furniture != null, "Hatzerim's furniture built")
+	check(furniture != null, "the base's furniture built")
 	tv.in_cockpit = false
 	tv.views.set_orbit(tv.rig, tv.CHASE_OFFS, 1.0, tv.views.CHASE, false)
 	var cam: Camera3D = tv.chase
@@ -48,7 +52,7 @@ func run() -> void:
 	var airbases: GDScript = load("res://shared/terrain/airbases.gd")
 	var count := 0
 	for b: Dictionary in airbases.bases():
-		if String(b.get("icao", "")) != "LLHB":
+		if String(b.get("icao", "")) != icao:
 			continue
 		var ri := 0
 		for r: Dictionary in b.get("runways", []):
@@ -68,7 +72,7 @@ func run() -> void:
 					await _shoot(tv, cam, mid - along * 30.0 + Vector3.UP * 1.2, mid, dir, name + "_level")
 				n += 1
 				count += 1
-	check(count > 0, "Hatzerim's cables (%d)" % count)
+	check(count > 0, "%s's cables (%d)" % [icao, count])
 
 
 func _shoot(tv: Node, cam: Camera3D, eye: Vector3, at: Vector3, dir: String, name: String) -> void:

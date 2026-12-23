@@ -253,8 +253,8 @@
 "note": "Out of OFF the position lights and the strobe come on with the generators; DIM and BRT are the same."
 },
 "HOOK": {
-"status": "partly",
-"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). No runway cable: where the bases' cables lie is not sourced."
+"status": "works",
+"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). Down on the runway it catches a cable (docs/f15i.md §4.1)."
 },
 "PITCH_RATIO": {
 "status": "works",
