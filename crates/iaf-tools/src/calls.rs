@@ -310,10 +310,6 @@ pub fn clips(bases: &[Base]) -> Result<Vec<Clip>> {
                 let ends: Vec<&str> =
                     base.runways.iter().flat_map(|r| r.designators.iter().map(|d| d.as_str())).collect();
                 for (n, l) in call.lines.iter().enumerate() {
-                    // A line with no voice yet: no clip, its text shows alone (sound.md §5.5).
-                    if l["no_voice"].as_bool() == Some(true) {
-                        continue;
-                    }
                     let (en, he) = (l["en"].as_str().unwrap_or(""), l["he"].as_str().unwrap_or(""));
                     let he_f = l["he_f"].as_str();
                     ensure!(
