@@ -5,8 +5,9 @@
 #   pdfimages -f 590 -l 590 -j <TO pdf> p590; pdfimages -f 593 -l 593 -j <TO pdf> p593
 #   python3 consoles.py p590-000.jpg p593-000.jpg     (writes console_tex.png, console_legend.png)
 # The texture holds both crops side by side (consoles.json "crop"), the left first, at twice the page's pixels (the
-# page upsampled before its ink is read). console_legend.png: the white print alone (its cover as alpha: the legends,
-# the drawn marks), the legends' own layer over the faces, the one that glows at night (cockpit3d.py console_legends).
+# page upsampled before its ink is read). console_legend.png: the drawn marks alone (their cover as alpha: dial
+# figures, position marks, brackets), their own layer over the faces, which glows at night (cockpit3d.py
+# console_legends).
 import json
 import math
 import os
@@ -27,10 +28,10 @@ DECK = srgb([0.06, 0.06, 0.065])  # between the panels (the model's seams and de
 # page px: the drawing's art hidden under each part (an ellipse rx, ry) and the dark nut or skirt painted there (r)
 DISC = {"t": (12, 16, 7), "T": (12, 16, 7), "g": (13, 17, 8), "k": (15, 15, 12), "K": (19, 19, 16), "b": (11, 11, 9),
         "r": (9, 9, 7)}
-# The printed legends, typeset: the scan draws them 4-6 page px tall, too blurred to read once its ink is turned white.
+# The printed legends: the scan draws them 4-6 page px tall, too blurred to read once its ink is turned white.
 # console_legends.json holds each as text with its page place, cap height and turn, read off the sources it names; the
-# scan's ink under each is erased (ERASE page px round its letters) and the text set in the Hershey sans (plain stroke
-# letters, as the drawing's). A legend no source reads stays as the drawing's ink.
+# scan's ink under each is erased (ERASE page px round its letters, here the Hershey sans's) and cockpit3d.py
+# (console_print) sets the text on the panel. A legend no source reads is left blank.
 LEGENDS = json.load(open(os.path.join(HERE, "console_legends.json")))["legends"]
 FONT = FontProperties(fname=os.path.join(HERE, "..", "..", "..", "modern-iaf", "data", "fonts", "HersheySimplex.ttf"))
 CAP = TextPath((0, 0), "H", size=1, prop=FONT).get_extents().height
@@ -90,16 +91,17 @@ def coverage(paths, k=2, ss=4):
     return i0, j0, hit.reshape(i1 - i0, j1 - j0, ss * ss).mean(axis=2)
 
 
-def print_ink(ink, cov, keep):
-    """Which of the drawing's kept ink is print, the part that glows at night (its art, the outlines and hoses, does
-    not): each patch of ink (k = 2 px a page px) at most MARK page px across (a position mark, a dot, a figure), or a
+def print_ink(ink, cov, inside):
+    """Which of the drawing's ink is print (its art, the outlines and hoses, is not): each patch of ink (k = 2 px a page px) at most MARK page px across (a position mark, a dot, a figure), or a
     straight line along the page's axes (off its axis at most LINE page px) that comes within NEAR page px of a typeset
-    legend (a title's bracket); `keep` (the dials, PRINT's placards) all print."""
+    legend (a title's bracket)."""
     lab, n = nd.label(ink, structure=np.ones((3, 3)))
     near = nd.binary_dilation(cov > 0, iterations=2 * NEAR)
     ok = np.zeros(n + 1, bool)
     for i, sl in enumerate(nd.find_objects(lab), 1):
         m = lab[sl] == i
+        if not inside[sl][m].all() and not (near[sl][m].any() and np.ptp(np.nonzero(m)[1]) > 2 * MARK):
+            continue  # (a title's bracket may run to the edge)
         ys, xs = np.nonzero(m)
         if max(np.ptp(ys), np.ptp(xs)) + 1 <= 2 * MARK:
             ok[i] = True
@@ -108,14 +110,17 @@ def print_ink(ink, cov, keep):
         pts -= pts.mean(0)
         ax = np.linalg.svd(pts, full_matrices=False)[2][1]
         ok[i] = np.abs(pts @ ax).max() <= LINE and min(abs(ax[0]), abs(ax[1])) <= 0.05 and near[sl][m].any()
-    return np.where(keep, 1.0, ok[lab])
+    return ok[lab]
 
 
 MARK, LINE, NEAR = 10, 2.0, 5
-# page px: placards whose ink is all print, left as ink (no source reads them): item 13A's maintenance code table, the
-# rudder trim switch's placard on the throttle quadrant
-PRINT = {"left": [(868, 1163, 1015, 1230), (1159, 720, 1187, 737)]}
-
+# page px: ink no source reads, left blank: item 13A's maintenance code table, the rudder trim switch's placard on the
+# throttle quadrant, the words down beside the oxygen regulator's two right levers, and the crumbs of the pressure gauge, the
+# minutes counter, the FAST ERECT button and the LAT knob; and the panels' edge art (tabs, screws) within EDGE of an outline
+BLANK = {"left": [(868, 1163, 1015, 1230), (1159, 720, 1187, 737)],
+         "right": [(151, 326, 160, 338), (192, 326, 200, 341), (200, 283, 208, 298), (118, 505, 148, 523),
+                   (120, 558, 147, 581), (216, 555, 232, 612)]}
+EDGE = 8
 
 def side_tex(side, g_page, rng):
     S = C[side]
@@ -133,10 +138,12 @@ def side_tex(side, g_page, rng):
     edge = nd.binary_dilation(edge, iterations=6)
     a = np.clip((0.70 - g) / 0.25, 0, 1)[..., None]  # (tex.py's 0.75 / 0.45 read soft at the consoles' range)
     ink = (g < 0.6) & pan & ~edge
+    inside = nd.distance_transform_edt(~edge) > 2 * EDGE
+    for x0_, y0_, x1_, y1_ in BLANK.get(side, []):
+        inside &= ~((xx >= x0_) & (xx <= x1_) & (yy >= y0_) & (yy <= y1_))
     hide = np.zeros(g.shape, bool)  # the drawn art the built parts stand on
     dark = np.zeros(g.shape, bool)
     dials = []
-    dialm = np.zeros(g.shape, bool)
     for c in S["controls"] + S.get("wall_controls", []):
         k, px, py = c[0], c[1], c[2]
         if k in DISC:
@@ -184,34 +191,28 @@ def side_tex(side, g_page, rng):
     erase = nd.binary_dilation(cov > 0, iterations=int(2 * ERASE))
     print(side, sum(lg["side"] == side for lg in LEGENDS), "legends")
     drawn = (ink & ~hide & ~erase)[..., None] * a  # the drawing's own white ink kept
+    # (read on the whole ink: the parts hidden under controls and erased round legends cut the outlines into crumbs)
+    drawn[..., 0] *= print_ink(ink & (a[..., 0] > 0.25), cov, inside)
     img = img * (1 - drawn) + WHITE * drawn
     img[dark] = BEZEL
-    cov[dark] = 0  # (a legend beside a part keeps its letters; only the nut's disc covers them)
     for x0_, y0_, x1_, y1_ in S.get("hazard", []):  # a pull handle's stripes: black on yellow, as tex.py's
         m = (xx >= x0_) & (xx <= x1_) & (yy >= y0_) & (yy <= y1_)
         bars = m & nd.binary_opening(g < 0.45, iterations=2)
         img[m] = YEL
-        img[bars] = BLACK
+        img[bars & ~erase] = BLACK  # (a black legend stands on the plain yellow)
         drawn[m] = 0
     for px, py, r in dials:  # the dials: black faces, their drawn ticks and figures white
         m = (xx - px) ** 2 + (yy - py) ** 2 <= r * r
-        dialm |= m
         img[m] = BLACK
         drawn[m] = 0
         lg = m & (g < 0.6) & ~erase & ((xx - px) ** 2 + (yy - py) ** 2 <= (r - 2) ** 2)
         img = np.where(lg[..., None], BLACK * (1 - a) + WHITE * 0.85 * a, img)
         drawn[lg] = 0.85 * a[lg]
-    # (read on the whole ink: the parts hidden under controls and erased round legends cut the outlines into crumbs)
-    for x0_, y0_, x1_, y1_ in PRINT.get(side, []):
-        dialm |= (xx >= x0_) & (xx <= x1_) & (yy >= y0_) & (yy <= y1_)
-    drawn[..., 0] *= print_ink(ink & (a[..., 0] > 0.25), cov, dialm)
     amp, sig = MOTTLE
     mott = nd.gaussian_filter(rng.standard_normal(g.shape), 2 * sig)
     mott /= mott.std()
     img[pan] *= 1 + amp * mott[pan][:, None]
-    cv = cov[..., None]
-    img = img * (1 - cv) + WHITE * cv
-    return img, np.maximum(drawn[..., 0], cov)
+    return img, drawn[..., 0]
 
 
 def main():

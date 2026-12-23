@@ -59,7 +59,7 @@
    ["L", 788, 542, "VMAX", "VMAX"], ["t", 835, 620, "NCTR_ENABLE", "NCTR ENABLE"], ["g", 790, 725, "FLYUP_ENABLE", "FLYUP ENABLE"], ["t", 825, 762, "SEAT_ADJUST", "SEAT ADJUST"],
    ["t", 815, 860, "IFF_ANT_SEL", "IFF ANT SEL"], ["g", 787, 958, "EWWS_ENABLE", "EWWS ENABLE"], ["t", 810, 1240, "ARMT_SAFETY_ORIDE", "ARMT SAFETY OVERRIDE"]
   ],
-  "hazard": [[800, 1000, 850, 1070]],
+  "hazard": [[797, 1003, 850, 1091]],
   "beside": "The wall items are drawn folded out beside the console (FO-2): built on the left wall between the deck and the sill, the drawing's x outward as up the wall (inferred from the fold). 26 canopy jettison handle: the yellow grip; 10 boarding steps indicator: outside the cockpit, not built."
  },
  "right": {
@@ -90,13 +90,13 @@
    ["t", 189, 391, "ENG_CONTR_L", "L ENG CONTR"], ["t", 214, 391, "ENG_CONTR_R", "R ENG CONTR"],
    ["r", 165, 423, "lamp_jfs_ready_0", "READY"], ["t", 165, 451, "JFS", "JFS"], ["T", 130, 445, "EXT_PWR", "EXT PWR"],
    ["g", 90, 441, "ENG_MASTER_L", "L MASTER"], ["g", 207, 441, "ENG_MASTER_R", "R MASTER"],
-   ["B", 107, 507, "VTRS_REC", "REC"], ["w", 107, 522, "", "EOT"], ["w", 130, 512, "", "MIN REMAIN"], ["b", 165, 517, "VTRS_RESET", "RESET"],
+   ["B", 100, 504, "VTRS_REC", "RCD"], ["w", 100, 521.5, "", "EOT"], ["w", 132, 517, "", "MIN REMAIN"], ["b", 165.5, 529, "VTRS_RESET", "RESET"],
    ["t", 197, 520, "VTRS_MODE", "RECORD"],
    ["r", 95, 570, "", "SYNC METER"], ["b", 97, 600, "COMPASS_SYNC", "PUSH TO SYNC"], ["K", 140, 590, "COMPASS_SLAVE", "COMP / DG / SLAVED"],
    ["t", 170, 562, "COMPASS_NS", "N / S"], ["K", 202, 582, "COMPASS_LAT", "LAT"],
    ["X", 150, 792, "", "AERP connector housing", 160, 75], ["b", 152, 790, "AERP_1", "AERP"], ["b", 142, 917, "AERP_2", "AERP"], ["k", 207, 915, "AERP_KNOB", "AERP"],
    ["K", 120, 962, "OXY_COMM_OXY", "OXY"], ["K", 172, 962, "OXY_COMM_COMM", "COMM"],
-   ["d", 310, 330, "", "LIQUID OXYGEN", 28], ["b", 265, 360, "LOX_TEST", "OXY TEST"], ["T", 365, 345, "ANTI_FOG", "ANTI-FOG"],
+   ["d", 309, 338.5, "lox_needle", "LIQUID OXYGEN", 29, 0, 0.42], ["b", 266, 362, "LOX_TEST", "OXY TEST"], ["T", 365, 345, "ANTI_FOG", "ANTI-FOG"],
    ["t", 270, 425, "ANTI_ICE_WSHLD", "WINDSHIELD"], ["t", 320, 425, "ANTI_ICE_PITOT", "PITOT HEAT"],
    ["t", 365, 425, "ANTI_ICE_ENG", "ENG HEAT"],
    ["t", 292, 475, "TEMP_MODE", "TEMP AUTO / MAN"], ["k", 360, 472, "ECS_FLOW", "FLOW"], ["K", 287, 517, "TEMP_KNOB", "TEMP"], ["K", 360, 520, "AIR_SOURCE", "AIR SOURCE"],

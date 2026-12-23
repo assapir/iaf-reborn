@@ -1,7 +1,7 @@
 # The Ra'am's left wall switches at work (docs/f15i.md §4.1): from the cold jet of its check ride (f15i_ground_check),
 # FLYUP ENABLE sets the TF's manual flyup; the armament safety switch's OVERRIDE holds the safety off with the gear
 # handle down and drops to SAFE when the handle goes up (release.rs armt_override_held); SEAT ADJUST held UP raises the
-# eye, and stops at the top of its travel.
+# eye, and stops at the top of its travel; the standby compass rides the canopy.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15i_wall.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -16,6 +16,14 @@ func run() -> void:
 	tv.addon.rules = {}
 	await fly(tv, 1.0)
 	var cl = tv.cockpit_3d.clickable
+	# The standby compass on the canopy's front frame (tools/f15i/arch.py): it rises with the canopy, its card turns.
+	var card := tv.cockpit_3d.find_child("compass_card", true, false) as Node3D
+	check(card != null, "the standby compass has its card")
+	if card != null:
+		check(card.get_parent().get_parent().name == "canopy_frame", "the compass hangs on the canopy's frame")
+		var nose: Vector3 = -tv.aircraft.global_transform.basis.z
+		var off := rad_to_deg(angle_difference(card.transform.basis.get_euler().y, atan2(nose.x, -nose.z)))
+		check(absf(off) < 8.0, "the card shows the jet's heading (%.1f deg off, the variation in it)" % off)
 	var nav = tv.weapons.nav
 	check(nav != null, "the Ra'am has its navigation pod")
 	if nav != null:

@@ -207,6 +207,14 @@ impl IafCockpit3d {
         d
     }
 
+    /// The F-15I's WARNING CAUTION, INST PNL and STORM FLOOD knobs (0..1): the light of the lamps (x), MASTER CAUTION (y)
+    /// and LOCK / SHOOT (z).
+    #[func]
+    fn warn_lights(&mut self, knob: f64, inst: f64, flood: f64, power: bool) -> Vector3 {
+        let [a, b, c] = self.c.warn_lights(knob, inst, flood, power);
+        Vector3::new(a as f32, b as f32, c as f32)
+    }
+
     /// The jet's own cautions on this frame (the F-15I's `IafFlight.f15_cautions`): each new one lights MASTER CAUTION
     /// until it is pushed.
     #[func]

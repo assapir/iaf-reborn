@@ -3,6 +3,24 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's last warning lights and its oxygen gauge (2026-12-23, the user, 21 Dec: "FINISH THE F15I. there
+  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** LOW ALT lights by the LAW height and the terrain
+  following's set clearance, CAN UNLKD with the canopy, the two FLAP lights with the flaps moving and down. AMAD FIRE and
+  L / R BURN THRU light with FIRE EXT at TEST and the lamp test only: the sim has neither failure. The liquid oxygen
+  gauge follows the converter and OXY TEST, and OXY LOW shows on the displays under 4 l. Inferred: the converter's 10 l,
+  the use rate (the F-100D's table), the yellow FLAP light over the green. `modern-iaf/tests/test_f15i_lights.gd`.
+- **The F-15I Ra'am's printed cockpit legends (2026-12-23, the user, 21 Dec: "FINISH THE F15I. there should be NO
+  GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** every legend of the front panel and the consoles that a source
+  gives is sharp text and glows at night: the UFC's keypad, the displays' bezels, the lamps' lenses, the armament, fire,
+  gear, jettison, hook, JFS and pedestal panels, all console panels. Seven controls and lights stand where FO-3 draws
+  them, beside their legends. Open: the placards no source reads.
+- **The F-15I Ra'am's canopy bow lights and HUD control panel in the 3D cockpit (2026-12-23, the user, 21 Dec: "FINISH
+  THE F15I. there should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** READY lights with the refuelling
+  door open and goes out in contact; LOCK / SHOOT are steady with a radar lock and flash with the shoot cue, in A/A; the
+  WARNING CAUTION knob has its day and night ranges. The HUD control panel's switches, knobs, test button and four
+  master mode buttons take clicks, the selected mode's button is lit, and the BIT indicator turns white with the HUD
+  failed. Inferred: the flash's rate, the night range's top, the lit legends' green, the knobs' angles.
+  `modern-iaf/tests/test_f15i_lights.gd`.
 - **The ground comes ready-made (2026-12-22, the user: "maybe in cloudflare behind the cdn", "both is a must";
   [ground-package.md](ground-package.md)):** setup downloads the theatre's ground, its scenery and the optional Epic Fury
   map as finished packages (3.75, 0.52 and 0.68 GB) with both photo sets at full quality. Without the server it builds
@@ -62,7 +80,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   fuel flow, nozzle and oil pressure are computed and drawn on the engine monitor display. Open: the split
   throttle's look; the JFS's air-start chart (TO figure 3-1, not in the text layer); the
   ATDP test; a lost hydraulic system's flight effects (C6). The caution legends (GEN, EMER BST ON, BST SYS MAL, ENG
-  CONTR, OIL PRESS, ATDP, pumps, fuel, CAS, ratios, ANTI-SKID, HOOK, OXYGEN) are computed and light MASTER CAUTION;
+  CONTR, OIL PRESS, ATDP, pumps, fuel, CAS, ratios, ANTI-SKID, HOOK, OXY LOW) are computed and light MASTER CAUTION;
   the MPD caution page (TO figure 1-11) shows them; the voice warnings speak with them
   (../../docs/f15i.md §6); open: their own lamps on the caution panel, the ENGINE / FLT CONTR / HYD lights (C8b).
 - **The F-15I Ra'am's wall switches at work (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO
@@ -228,7 +246,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   MPCD, the UFC, the standby instruments (their dials FlightGear's photo faces, through the shell's texture), stick and throttles,
   ours in Blender; the tub, walls, seat, pedals,
   windscreen arch and canopy the FlightGear F-15's, made by setup into the shell the model sits in (`raam.rs`
-  `cockpit`); 109,994 triangles, 8.1 MB (the shell 14,077 triangles, 2.7 MB, made by setup). Frame cost (Ramon,
+  `cockpit`), with our own arch and canopy front frame over them (`tools/f15i/arch.py`: the seal, the standby compass
+  with a turning card, the mirrors, the grips, the LOCK / SHOOT and READY lights; the mirrors reflect the
+  jet, the ground and the sky, docs/f15i.md §4.1); 83,339 triangles, 9.1 MB (the shell 14,077 triangles, 2.7 MB, made by setup). Frame cost (Ramon,
   1920 × 1080, the Iris Xe laptop, `_cockpit_sharp_shot.gd`, two interleaved runs each): the main view and the
   cockpit's own viewport together 22.1 ms of GPU time against the F-16I's 21.8-23.0 ms, the frame 23.5 ms against
   23.6-24.6 ms; the main view alone is 0.4-1.0 ms longer, the cockpit's viewport 0.7-1.4 ms shorter. The cut exterior
@@ -1330,7 +1350,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The Sufa's up-front controls, HUD panel, navigation and DGFT (2026-11-17, avionics-plan.md slice 5 part A,
   G2, G17, G18, G28, G29; [ufc.md](ufc.md)):** every DED page the sim can feed with data entry on keys and the 3D
   ICP (STPT editing, markpoints 26–30, BINGO, ALOW, CRUS, TIME, T-ILS with TACAN to the bases, INS, BULL, LASR,
-  COM1 / COM2 and the backup UHF); the F-16s' HUD control panel's switches (the Ra'am's work by keys), ALIGN, SIM and the SOI asterisk; no steering
+  COM1 / COM2 and the backup UHF); the F-16s' HUD control panel's switches (the Ra'am's work), ALIGN, SIM and the SOI asterisk; no steering
   until the INS navigates; DGFT / MSL OVRD on V / Shift + V; the EHSI's TCN. The break X (G2): steady on a lock inside
   Rmin, flashing at the GAAF advisory from the radar altitude, none with RDR ALT off; the frame is reborn's F-16 Real
   HUD's (`modern-iaf/tests/test_sim_hud.gd`).

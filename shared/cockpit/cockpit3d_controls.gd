@@ -562,6 +562,13 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"jett_knob":  # the F-15I's SELECT JETT knob: OFF, COMBAT, A/A, A/G (IafMpd, jettison.rs)
 			if tv.cockpit.mpd != null:
 				return float(tv.cockpit.mpd.jett_position())
+		"hud_sym":  # the F-15I's HUD control panel (IafMpd hud_ctl; docs/f15i.md): SYM at NORM (2), REJ 1 or REJ 2 (one
+			# function: the position kept where it was put)
+			if tv.cockpit.mpd != null:
+				return minf(now, 1.0) if tv.cockpit.mpd.hud_ctl().rej else 2.0
+		"hud_vid_brt", "hud_vid_cont":  # its VID BRT and VID CONT knobs' steps
+			if tv.cockpit.mpd != null:
+				return float(tv.cockpit.mpd.hud_ctl()[name.trim_prefix("hud_vid_") + "_at"])
 		"rdr_alt15":  # the F-15I's RDR ALT: ON while the radar altimeter's switch is on (start.rs Start::position, as
 			# "rdr_alt": it follows the click at once); off, OVERRIDE if the switch was put there
 			if tv.flight != null:
@@ -786,6 +793,18 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"jett_knob":
 			if tv.cockpit.mpd != null:
 				tv.cockpit.mpd.jett_knob(roundi(v))
+		"hud_sym":  # the F-15I's HUD control panel, its keys' commands: 305 p1 6 SYM between NORM and REJ
+			if tv.cockpit.mpd != null and (v < 1.5) != bool(tv.cockpit.mpd.hud_ctl().rej):
+				tv._press([305, 6, 0])
+		"hud_vid_cont", "hud_vid_brt":  # p1 7 / 8 with p2 the knob's step from 1
+			tv._press([305, 7 if name == "hud_vid_cont" else 8, roundi(v) + 1])
+		"hud_test":  # p1 9 the test button held, 10 let go
+			tv._press([305, 9 if on else 10, 0])
+		"hud_aa", "hud_ag", "hud_nav", "hud_inst":  # the master mode buttons: the ']' / '[' keys' (which in the mode
+			# itself step its weapons: not sent then), the N key's and p1 5
+			var mode := ["hud_nav", "hud_aa", "hud_ag", "hud_inst"].find(name)
+			if on and tv.cockpit.mpd != null and int(tv.cockpit.mpd.state(0).master) != mode:
+				tv._press([[98, 0, 0], [62, 0, 0], [60, 0, 0], [305, 5, 0]][mode])
 		"emer_jett":  # the push: command 72
 			if on:
 				tv._press([72, 0, 0])

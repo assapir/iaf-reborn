@@ -2,7 +2,8 @@
 
 `f35i.glb`, `f35i.json` (`tools/f35i/cockpit3d.py --glb`) and `f35i_controls.json` (hand-written; docs/f35i.md §4.5), the F-35I's, are our own.
 `f15i.glb`, `f15i.json` (`tools/f15i/cockpit3d.py --glb`, its front panel from `tools/f15i/panel/`: TO 1F-15E-1's
-foldout FO-3, US Government work, public domain), `f15i_controls.json` and `f15i_status.json` (hand-written;
+foldout FO-3, US Government work, public domain; its windscreen arch and canopy frame from `tools/f15i/arch.py`, modelled after the
+photographs named in docs/f15i.md §4.1, none of them in the file), `f15i_controls.json` and `f15i_status.json` (hand-written;
 docs/f15i.md §4.1), the F-15I's, are our own. Its shell (`f15i.json` `shell`, the FlightGear F-15's tub, seat and
 canopy, GPL 2.0 only) is made by setup on the player's machine and is not in this folder. The dials' faces it shares
 with that F-15 (material `fg_photo`) carry only UV coordinates into the shell's texture: the game takes the texture

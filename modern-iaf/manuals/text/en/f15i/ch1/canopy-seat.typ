@@ -35,7 +35,7 @@ When to eject is in @ejection.
 Later jets breathe from an oxygen concentrator (#term("MSOGS")), which takes the oxygen out of engine bleed air while either engine runs, with a backup supply in it; earlier ones from a liquid oxygen converter, with OXY LOW below 4 litres. Each seat also carries an emergency bottle of about 10 minutes' oxygen, which opens by itself in an ejection or with its green ring#to[section I, "Oxygen system", "Emergency oxygen supply" and "Molecular sieve oxygen generating system (MSOGS)"]. A regulator on each right console, with its supply lever #row("OXY_SUPPLY"), sets the flow and pressure by demand and cockpit altitude#to[section I, "Oxygen regulator"].
 
 #in-sim[
-  - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CANOPY UNLOCKED light is not in the cockpit.
+  - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CAN UNLKD light, over the right #term("MPD"), is on until the canopy is closed and locked.
   - *Seat height.* #row("SEAT_ADJUST") held UP or DN moves the seat, and your eye with it, up or down: 5 inches in all, from the middle of the travel at the start.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects both seats: the rear leaves first, the front 0.4 seconds later, as with the command selector valve at AFT INITIATION.
   - *#term("Not modelled").* The seat's modes, its safety lever and the command selector valve's other positions; the canopy's seal, its jettison and the accumulator. The oxygen system is in @ecs.

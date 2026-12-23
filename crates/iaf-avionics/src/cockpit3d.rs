@@ -6,8 +6,10 @@
 
 use std::collections::HashMap;
 
+use iaf_flight::ows::Law;
+
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 89] = [
+pub const INPUTS: [&str; 97] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -96,7 +98,15 @@ pub const INPUTS: [&str; 89] = [
     "av_bit_fail", // a BIT ended in NO GO (the F-15I's CAS BIT, IafFlight.f15_systems bit 3)
     "ind_ai",      // the RWR's AI / SAM lamps (cockpit.indicators[3], [4]; rwr.gd lamps)
     "ind_sam",
-    "cm_running", // the CMDS runs a program (IafEws cmds_state running)
+    "cm_running",  // the CMDS runs a program (IafEws cmds_state running)
+    "ar_ready",    // the air refuelling door open on its hydraulics (cockpit3d.gd ar_ready, the tanker's rule)
+    "master_mode", // the F-15I's master mode (IafMpd: 0 NAV, 1 A/A, 2 A/G, 3 INST), -1 on another jet
+    "radar_lock",
+    "shoot",       // the HUD's shoot cue
+    "hud_on",      // the HUD powered
+    "hud_failed",  // the HUD's damage flag
+    "flaps",       // the F-15I's flaps' travel, 0 up … 1 down (IafFlight.f15_systems flaps), 0 on another jet
+    "tf_clear_ft", // the set clearance the terrain following radar holds, -1 with it not operating
 ];
 
 fn slot(name: &str) -> usize {
@@ -126,6 +136,11 @@ const BLINK_MS: f64 = 300.0;
 /// The F-15I's CHAFF / FLARE lights flash this long after a release ("dispensing", TO 1F-15E-1 p. 3-45; inferred).
 const DISPENSING_S: f64 = 1.0;
 
+/// The LOW ALT light's share of the terrain following's set clearance (TO 1F-15E-1 pp. 1-89, 3-44).
+const TF_LOW: f64 = 0.75;
+/// The flaps this near an end of their travel (0…1) are at it (inferred).
+const FLAP_END: f64 = 0.01;
+
 const CLOCK_OFFSET: &str = "instrumentation/clock/offset-sec";
 const AIR_SOURCE: &str = "controls/ventilation/airconditioning-source";
 const LE_FLAPS: &str = "f16/fcs/le-flaps-switch";
@@ -142,7 +157,6 @@ const EPU_TEST: &str = "controls/test/test-panel/epu-test";
 const BIT: &str = "f16/fcs/bit";
 const AVTR: &str = "controls/test/avtr-test";
 const HOOK: &str = "f16/cockpit/tailhook-handle";
-const AIR_REFUEL: &str = "systems/refuel/switch";
 
 /// The pilot fault list's lines by the damage flags (docs/damage.md §5.2), warnings first: the flags that raise it (the
 /// damage flags 0..24, the autopilot's 32 A/P FAIL, 33 A/P DEGR, a lesson's failures 34..40: cockpit.gd pfl_flags),
@@ -376,9 +390,15 @@ enum Lamp {
     AntiSkid,
     StbyGains,
     ArRdy,
+    LockShoot,
+    /// A master mode button's light (the HUD control panel's NAV, A/A, A/G, INST by `master_mode`).
+    MasterMode(u8),
+    HudBit,
     EngFireL,
     EngFireR,
     LowAlt,
+    FlapTransit,
+    FlapDown,
     EmisLmt,
     FireTest,
     RwrAi,
@@ -396,7 +416,7 @@ enum Lamp {
 /// The F-15I's caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
 /// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights): (lamp key, legend in
 /// iaf-flight `SixDof::cautions15`).
-pub const JET_LAMPS: [(&str, &str); 9] = [
+pub const JET_LAMPS: [(&str, &str); 8] = [
     ("jet_engine", "ENGINE"),
     ("jet_flt_contr", "FLT CONTR"),
     ("jet_hyd", "HYD"),
@@ -405,7 +425,6 @@ pub const JET_LAMPS: [(&str, &str); 9] = [
     ("jet_fuel_low", "FUEL LOW"),
     ("jet_l_gen", "L GEN"),
     ("jet_r_gen", "R GEN"),
-    ("jet_oxygen", "OXYGEN"),
 ];
 
 fn lamp_of(key: &str) -> Option<Lamp> {
@@ -472,7 +491,15 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "caution_anti_skid" => AntiSkid,
         "stby_gains" => StbyGains,
         "ar_rdy" => ArRdy,
+        "lock_shoot" => LockShoot,
+        "mode_nav" => MasterMode(0),
+        "mode_aa" => MasterMode(1),
+        "mode_ag" => MasterMode(2),
+        "mode_inst" => MasterMode(3),
+        "hud_bit" => HudBit,
         "low_alt" => LowAlt,
+        "flap_transit" => FlapTransit,
+        "flap_down" => FlapDown,
         "emis_lmt" => EmisLmt,
         "amad_fire" | "burn_thru_l" | "burn_thru_r" => FireTest,
         "rwr_ai" => RwrAi,
@@ -488,7 +515,7 @@ fn lamp_of(key: &str) -> Option<Lamp> {
 }
 
 /// The switches the lamp rules read, with the position each has unset (the model's rest).
-const LAMP_SWITCHES: [(&str, f64); 16] = [
+const LAMP_SWITCHES: [(&str, f64); 15] = [
     (FIRE_TEST, 0.0),
     (FIRE_EXT, 0.0),
     (ADV_MODE, 0.0),
@@ -503,7 +530,6 @@ const LAMP_SWITCHES: [(&str, f64); 16] = [
     (HOOK, 0.0),
     (PROBE_HEAT, 0.0),
     (AIR_SOURCE, 1.0),
-    (AIR_REFUEL, 0.0),
     (CLOCK_OFFSET, 0.0),
 ];
 
@@ -542,6 +568,34 @@ pub struct Cockpit3d {
     jet: Vec<(String, bool)>,
     /// AV BIT put out by MASTER CAUTION (until the failure is over).
     av_bit_acked: bool,
+    hud_bit: bool, // the HUD's BIT indicator's last setting
+    /// The LOW ALT light's memory of the LAW height.
+    law: Law,
+    warn: WarnLights,
+}
+
+/// The night range's brightest light (inferred: the F-16's LAMP_DIM, cockpit3d.gd).
+pub const WARN_DIM: f64 = 0.5;
+
+/// The F-15I's warning, caution and advisory lights' day and night modes (TO 1F-15E-1 p. 1-151, "Warning/Caution Lights
+/// Control Knob").
+#[derive(Default)]
+struct WarnLights {
+    night: bool,
+    knob: f64,
+}
+
+impl WarnLights {
+    /// WARNING CAUTION at `knob` (0 OFF to 1, its momentary RESET), INST PNL at `inst` and STORM FLOOD at `flood` (0 OFF
+    /// to 1 BRT), main `power` on: the light of [the lights, MASTER CAUTION, LOCK / SHOOT], 1 the bright day mode's.
+    /// RESET takes the night mode, where the knob varies the lights but MASTER CAUTION, and LOCK / SHOOT are disabled;
+    /// INST PNL at OFF, STORM FLOOD at BRT or no power brings the day mode back, where it varies LOCK / SHOOT alone.
+    fn step(&mut self, knob: f64, inst: f64, flood: f64, power: bool) -> [f64; 3] {
+        let reset = knob >= 1.0 && self.knob < 1.0;
+        self.knob = knob;
+        self.night = (self.night || reset) && inst > 0.0 && flood < 1.0 && power;
+        if self.night { [WARN_DIM * knob, WARN_DIM, 0.0] } else { [1.0, 1.0, 2.0 * knob] }
+    }
 }
 
 impl Cockpit3d {
@@ -557,6 +611,9 @@ impl Cockpit3d {
             caution_keys: vec![],
             faults_acked: vec![],
             av_bit_acked: false,
+            hud_bit: false,
+            law: Law::default(),
+            warn: WarnLights::default(),
             jet: vec![],
         };
         for (n, _) in LAMP_SWITCHES {
@@ -812,6 +869,8 @@ impl Cockpit3d {
             self.faults_acked.retain(|r| active.contains(r));
         }
         let powered = f.inputs[slot("power")] >= 1.0;
+        let some = |n: &str| Some(f.inputs[slot(n)]).filter(|v| *v >= 0.0);
+        self.law.step(some("law_ft"), some("agl_ft"), f.inputs[slot("airborne")] > 0.5);
         self.av_bit_acked &= f.inputs[slot("av_bit_fail")] > 0.5;
         for (key, l) in self.caution_keys.clone() {
             let lit = powered && self.raw(l, f);
@@ -825,7 +884,23 @@ impl Cockpit3d {
             }
         }
         let test = f.inputs[slot("lamp_test")] > 0.5;
-        self.keys.iter().map(|(l, _)| powered && (test || l.is_some_and(|l| self.raw(l, f)))).collect()
+        // The HUD's BIT indicator is no light: LT TEST leaves it, and it holds its last setting without the HUD's power
+        // (TO 1F-15E-1 p. 1-68).
+        if f.inputs[slot("hud_on")] > 0.5 {
+            self.hud_bit = self.raw(Lamp::HudBit, f);
+        }
+        self.keys
+            .iter()
+            .map(|(l, _)| match l {
+                Some(Lamp::HudBit) => self.hud_bit,
+                _ => powered && (test || l.is_some_and(|l| self.raw(l, f))),
+            })
+            .collect()
+    }
+
+    /// The F-15I's WARNING CAUTION knob ([`WarnLights::step`]).
+    pub fn warn_lights(&mut self, knob: f64, inst: f64, flood: f64, power: bool) -> [f64; 3] {
+        self.warn.step(knob, inst, flood, power)
     }
 
     /// The jet's own cautions on this frame (the F-15I's: iaf-flight `SixDof::cautions15`): a new one lights MASTER
@@ -965,11 +1040,32 @@ impl Cockpit3d {
             OxyLow => i("lox_l") < LOX_LOW_L,
             AntiSkid => flag(5),
             StbyGains => flag(11) || fail(5),
-            // AIR REFUEL at OPEN on hydraulic system B; out while the boom is latched and while DISC is lit.
-            ArRdy => self.on(f, AIR_REFUEL) && HYD_PSI * i("hyd_b") > 1000.0 && !b("ar_contact") && !b("ar_disc"),
-            // The F-15I's LOW ALT light (TO 1F-15E-1 pp. 1-88, 3-44): on while airborne below the LAW height, or with
-            // LAW enabled and no radar height (the radar altimeter OFF or at OVERRIDE), until that is over.
-            LowAlt => b("airborne") && i("law_ft") >= 0.0 && (i("agl_ft") < 0.0 || i("agl_ft") < i("law_ft")),
+            // The door open on its hydraulics (the F-15I's READY: TO 1F-15E-1 pp. 1-16, 3-49); out while the boom is
+            // latched and while DISC is lit.
+            ArRdy => b("ar_ready") && !b("ar_contact") && !b("ar_disc"),
+            // The F-15I's LOCK / SHOOT lights (TO 1F-15E-1 p. 3-46): steady with the radar locked on, flashing with the
+            // shoot cue; in the A/A master mode (the DCS F-15E manual, second-hand).
+            LockShoot => {
+                i("master_mode") == 1.0
+                    && if b("shoot") { (i("ticks_ms") / BLINK_MS).floor() as i64 % 2 == 0 } else { b("radar_lock") }
+            }
+            // The button's light shows the mode selected (p. 1-69).
+            MasterMode(m) => i("master_mode") == f64::from(m),
+            // The HUD's BIT indicator, a magnetic ball (`lamps` keeps its last setting without the HUD's power).
+            HudBit => b("hud_failed"),
+            // The F-15I's LOW ALT light (TO 1F-15E-1 pp. 1-88, 1-89, 3-44): from the descent through the LAW height until
+            // above it (the voice call's own rule); with LAW enabled and no radar height (the radar altimeter OFF or at
+            // OVERRIDE); and below 75 % of the terrain following's set clearance, with the gear up as its fly-ups (no
+            // radar height there is TF FAIL's).
+            LowAlt => {
+                let agl = i("agl_ft");
+                let lost = i("law_ft") >= 0.0 && agl < 0.0;
+                let clearance = !b("gear_down") && agl >= 0.0 && agl < TF_LOW * i("tf_clear_ft");
+                b("airborne") && (self.law.low() || lost || clearance)
+            }
+            // The two FLAP lights (section I, "Flap position lights"; p. 3-49): yellow in transit, green down.
+            FlapTransit => i("flaps") > FLAP_END && i("flaps") < 1.0 - FLAP_END,
+            FlapDown => i("flaps") >= 1.0 - FLAP_END,
             // EMIS LMT (TO 1F-15E-1, the UFC's EMIS LMT key): on while it is selected.
             EmisLmt => b("emis_lmt"),
             // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): FIRE EXT at TEST; the sim's failures have no
@@ -1169,10 +1265,16 @@ mod tests {
         assert_eq!(c.lamps(&f, true)[3..], [false, true, false], "LOW ALT only airborne");
         v[slot("airborne")] = 1.0;
         let f = Frame { inputs: &v, switches: &s, flags: &[] };
-        assert!(c.lamps(&f, true)[3], "below the LAW height");
+        assert!(!c.lamps(&f, true)[3], "the climb after take-off: not above the LAW height yet");
         v[slot("agl_ft")] = 800.0;
         let f = Frame { inputs: &v, switches: &s, flags: &[] };
         assert!(!c.lamps(&f, true)[3], "above it");
+        v[slot("agl_ft")] = 300.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(c.lamps(&f, true)[3] && c.lamps(&f, true)[3], "down through the LAW height, until above it");
+        v[slot("agl_ft")] = 800.0;
+        let f = Frame { inputs: &v, switches: &s, flags: &[] };
+        assert!(!c.lamps(&f, true)[3], "above it again");
         v[slot("agl_ft")] = -1.0;
         let f = Frame { inputs: &v, switches: &s, flags: &[] };
         assert!(c.lamps(&f, true)[3], "no radar height with LAW enabled");
@@ -1188,6 +1290,82 @@ mod tests {
         v[slot("lamp_test")] = 1.0;
         let f = Frame { inputs: &v, switches: &s, flags: &[] };
         assert!(c.lamps(&f, true)[5], "a light with no cause in the sim lights on the lamp test");
+    }
+
+    #[test]
+    fn the_f15i_low_alt_flap_and_canopy_lights() {
+        let mut c = cockpit(&["low_alt", "flap_transit", "flap_down", "canopy", "canopy_unlit"]);
+        let s = sw(&c, &[]);
+        let mut v = frame_inputs();
+        v[slot("law_ft")] = -1.0;
+        v[slot("tf_clear_ft")] = -1.0;
+        v[slot("airborne")] = 1.0;
+        let mut lit = |set: &[(&str, f64)]| {
+            for (k, x) in set {
+                v[slot(k)] = *x;
+            }
+            c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)
+        };
+        assert!(!lit(&[("agl_ft", 900.0)])[0] && !lit(&[("agl_ft", 700.0)])[0], "no LAW, no terrain following");
+        assert!(lit(&[("law_ft", 500.0), ("agl_ft", -1.0)])[0], "LAW on, never a radar height");
+        assert!(!lit(&[("law_ft", -1.0)])[0], "LAW off");
+        assert!(!lit(&[("tf_clear_ft", 1000.0), ("agl_ft", 900.0)])[0]);
+        assert!(!lit(&[("agl_ft", 760.0)])[0] && lit(&[("agl_ft", 740.0)])[0], "75 % of the set clearance");
+        assert!(!lit(&[("agl_ft", -1.0)])[0], "no radar height: TF FAIL's");
+        assert!(!lit(&[("agl_ft", 900.0)])[0] && !lit(&[("agl_ft", 500.0), ("gear_down", 1.0)])[0], "the approach");
+        assert_eq!(lit(&[])[1..3], [false, false], "the flaps up");
+        assert_eq!(lit(&[("flaps", 0.4)])[1..3], [true, false], "in transit");
+        assert_eq!(lit(&[("flaps", 1.0)])[1..3], [false, true], "down");
+        assert!(!lit(&[])[3], "the canopy closed and locked");
+        assert!(lit(&[("canopy_open", 0.5)])[3]);
+        assert_eq!(lit(&[("canopy_open", 0.0), ("lamp_test", 1.0)]), vec![true; 5], "LT TEST");
+        assert_eq!(lit(&[("power", 0.0)]), vec![false; 5], "no power");
+    }
+
+    #[test]
+    fn the_f15i_warning_caution_knob() {
+        let mut w = WarnLights::default();
+        assert_eq!(w.step(0.5, 0.5, 0.5, true), [1.0, 1.0, 1.0], "day: all bright");
+        assert_eq!(w.step(0.1, 0.5, 0.5, true), [1.0, 1.0, 0.2], "day: the knob varies LOCK / SHOOT alone");
+        assert_eq!(w.step(0.5, 0.0, 0.5, true)[0], 1.0);
+        assert_eq!(w.step(1.0, 0.0, 0.5, true)[0], 1.0, "INST PNL at OFF: RESET does nothing");
+        assert_eq!(w.step(1.0, 0.5, 0.5, true)[0], 1.0, "RESET is momentary: not taken later");
+        w.step(0.9, 0.5, 0.5, true);
+        assert_eq!(w.step(1.0, 0.5, 0.5, true), [WARN_DIM, WARN_DIM, 0.0], "RESET: night, LOCK / SHOOT disabled");
+        assert_eq!(w.step(0.5, 0.5, 0.5, true), [WARN_DIM / 2.0, WARN_DIM, 0.0], "MASTER CAUTION's does not vary");
+        for (inst, flood, power) in [(0.0, 0.5, true), (0.5, 1.0, true), (0.5, 0.5, false)] {
+            assert_eq!(w.step(0.5, inst, flood, power)[0], 1.0, "back to day");
+            w.step(1.0, 0.5, 0.5, true);
+            assert_eq!(w.step(0.5, 0.5, 0.5, true)[0], WARN_DIM / 2.0);
+        }
+    }
+
+    #[test]
+    fn the_f15i_canopy_bow_and_master_mode_lights() {
+        let mut c = cockpit(&["ar_rdy", "lock_shoot", "mode_nav", "mode_aa", "mode_ag", "mode_inst", "hud_bit"]);
+        let s = sw(&c, &[]);
+        let mut v = frame_inputs();
+        v[slot("master_mode")] = -1.0;
+        let mut lit = |set: &[(&str, f64)]| {
+            for (k, x) in set {
+                v[slot(k)] = *x;
+            }
+            c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)
+        };
+        assert_eq!(lit(&[]), vec![false; 7]);
+        assert!(lit(&[("ar_ready", 1.0)])[0], "READY: the door open on its hydraulics");
+        assert!(!lit(&[("ar_contact", 1.0)])[0], "out while the boom is latched");
+        assert_eq!(lit(&[("master_mode", 0.0), ("radar_lock", 1.0)])[1..6], [false, true, false, false, false]);
+        assert_eq!(lit(&[("master_mode", 1.0)])[1..6], [true, false, true, false, false], "steady on a lock in A/A");
+        assert!(lit(&[("ticks_ms", BLINK_MS + 1.0)])[1]);
+        assert!(!lit(&[("shoot", 1.0)])[1], "the shoot cue flashes it: the dark half");
+        assert!(lit(&[("ticks_ms", 0.0)])[1], "and the lit half");
+        assert!(lit(&[("master_mode", 2.0)])[4] && lit(&[("master_mode", 3.0)])[5]);
+        assert!(!lit(&[("lamp_test", 1.0)])[6], "LT TEST leaves the BIT ball black");
+        assert!(!lit(&[("hud_failed", 1.0)])[6], "no HUD power: the ball holds");
+        assert!(lit(&[("hud_on", 1.0)])[6], "white with the HUD failed");
+        assert!(lit(&[("hud_on", 0.0), ("hud_failed", 0.0), ("power", 0.0)])[6], "held without power");
+        assert!(!lit(&[("hud_on", 1.0)])[6]);
     }
 
     #[test]

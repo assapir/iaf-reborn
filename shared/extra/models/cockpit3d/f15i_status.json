@@ -89,6 +89,58 @@
 "status": "works",
 "note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD; NORM refreshes them every 4 s, POLL every 12 s, SIL receives only, HOLD keeps the last picture (inferred; docs/f15i.md §4.3). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
 },
+"HUD_SYM": {
+"status": "works",
+"note": "NORM, REJ 1 and REJ 2, as the HUD SYM switch key."
+},
+"HUD_DAY": {
+"status": "works",
+"note": "As the HUD DAY / AUTO / NIGHT switch key."
+},
+"HUD_VID_BRT": {
+"status": "works",
+"note": "A click or the wheel, five steps, as the HUD VID BRT key."
+},
+"HUD_VID_CONT": {
+"status": "works",
+"note": "A click or the wheel, four steps with OFF, as the HUD VID CONT key."
+},
+"HUD_TEST": {
+"status": "works",
+"note": "Held, the HUD's test pattern."
+},
+"HUD_AA": {
+"status": "works",
+"note": "Selects its master mode; lit in it."
+},
+"HUD_AG": {
+"status": "works",
+"note": "Selects its master mode; lit in it."
+},
+"HUD_NAV": {
+"status": "works",
+"note": "Selects its master mode; lit in it."
+},
+"HUD_INST": {
+"status": "works",
+"note": "Selects its master mode; lit in it."
+},
+"hud_bit_white": {
+"status": "works",
+"note": "White when the HUD has failed."
+},
+"lamp_lock_shoot_l": {
+"status": "works",
+"note": "In A/A: steady with a radar lock, flashing with the shoot cue."
+},
+"lamp_lock_shoot_r": {
+"status": "works",
+"note": "In A/A: steady with a radar lock, flashing with the shoot cue."
+},
+"lamp_ar_ready": {
+"status": "works",
+"note": "Lit with the slipway door open and utility pressure, out in contact."
+},
 "HUD_BRT": {
 "status": "works",
 "note": "The HUD's power: OFF and on by a click; the wheel turns its brightness."
@@ -149,7 +201,35 @@
 },
 "FIRE_EXT": {
 "status": "partly",
-"note": "A click holds TEST (the switch springs back): both engine fire lights and the voice warning; a drag up DISCH fires the extinguisher. No AMAD fire or burn-through lights on the panel."
+"note": "A click holds TEST (the switch springs back): the engine fire, AMAD FIRE and BURN THRU lights and the voice warning; a drag up DISCH fires the extinguisher."
+},
+"lamp_amad_fire": {
+"status": "partly",
+"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no AMAD fire. It cannot be pressed."
+},
+"lamp_burn_thru_l": {
+"status": "partly",
+"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no afterburner burn-through."
+},
+"lamp_burn_thru_r": {
+"status": "partly",
+"note": "As the left one."
+},
+"wca_1": {
+"status": "works",
+"note": "LOW ALT: from the way down through the LAW height until above it, with LAW on and the radar height lost, and below 75 % of the terrain following's set clearance."
+},
+"wca_4": {
+"status": "works",
+"note": "CAN UNLKD: lit with the canopy not closed and locked."
+},
+"lamp_flap_transit": {
+"status": "works",
+"note": "FLAP, yellow: lit while the flaps move."
+},
+"lamp_flap_down": {
+"status": "works",
+"note": "FLAP, green: lit with the flaps down."
 },
 "lamp_eng_fire_0": {
 "status": "works",
@@ -175,11 +255,11 @@
 "status": "works",
 "note": "SAM (the lower half): the RWR's SAM threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
 },
-"wca_1": {
-"status": "partly",
-"note": "The row's third lens: spare in the DCS manual, OBST on the real jet is open; it lights on the lamp test only."
-},
 "wca_2": {
+"status": "partly",
+"note": "OBST, the TO's obstacle caution (a spare in the DCS manual): it lights on the lamp test only."
+},
+"wca_3": {
 "status": "works",
 "note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
 },
@@ -289,7 +369,7 @@
 },
 "SLIPWAY": {
 "status": "partly",
-"note": "CLOSE and OPEN: the refuelling door (the Air refuelling door key's). ORIDE is left out; the READY light and the receptacle's lights are not drawn."
+"note": "CLOSE and OPEN: the refuelling door (the Air refuelling door key's), its READY light on the canopy bow. ORIDE is left out; the receptacle's lights are not drawn."
 },
 "OXY_SUPPLY": {
 "status": "works",
@@ -523,8 +603,8 @@
 "note": "The sim's displays have no day and night ranges."
 },
 "LT_WARN_CAUT": {
-"status": "moves",
-"note": "The sim's warning and caution lights have no dimming."
+"status": "works",
+"note": "By day it varies the LOCK/SHOOT lights. Turned to its top (RESET) it dims the warning, caution and advisory lights and then varies them; INST PNL at OFF or STORM FLOOD at BRT brings them back bright."
 },
 "NUC_CONSENT": {
 "status": "moves",
@@ -632,7 +712,7 @@
 },
 "OXY_COMM_OXY": {
 "status": "moves",
-"note": "The sim has no oxygen system for this jet."
+"note": "The outlet's cover moves only; the oxygen system is on the regulator and the ECS panel."
 },
 "OXY_COMM_COMM": {
 "status": "moves",
@@ -640,7 +720,7 @@
 },
 "LOX_TEST": {
 "status": "works",
-"note": "Held: the LOX gauge runs to 0 (OXY LOW) and back on release."
+"note": "Held: the liquid oxygen gauge's needle runs to 0, with the OXY LOW caution below 4 litres, and back on release."
 },
 "ANTI_FOG": {
 "status": "partly",

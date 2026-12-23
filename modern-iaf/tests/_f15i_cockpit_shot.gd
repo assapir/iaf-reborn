@@ -9,6 +9,7 @@
 #   - "hsi": the right MPD close (the HSI in INST);
 #   - "emd": the engine monitor display close (docs/f15i.md §4.1);
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
+#   - arch, arch_l, arch_r: the windscreen's arch and the canopy's front frame with its parts, close and to each side;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
@@ -21,6 +22,7 @@
 # the HSI; SHOT_MPD=menu the left MPD's MENU 1 too.
 # SHOT_STICK=x,y: the stick held there (-1..1: x roll right, y pull) for the powered views, the files
 #   *_stick<x>_<y>: the centre stick, the right glove on it and the control surfaces seen from the seat moving with it.
+# SHOT_CANOPY=1: the powered views with the canopy open (the files *_open), as the photo from the seat.
 # SHOT_CAUTIONS=1: MPD cautions on (fig. 1-11, docs/f15i.md §4.2): the left generator OFF, the bingo at 12,700 lb, the
 # yaw CAS OFF and the hook DOWN (L GEN, BINGO FUEL, CAS YAW, HOOK on the right MPD); SHOT_CAUTIONS=left moves them to
 # the left MPD (MASTER CAUTION held, the castle left).
@@ -34,6 +36,9 @@ const VIEWS := [
 	["photo", -1.98, -4.41, 83.3],
 	["ahead", 0.0, 0.0, 0.0],
 	["up", 0.0, 10.0, 0.0],
+	["arch", 0.0, 16.0, 60.0],
+	["arch_l", -42.0, 8.0, 0.0],
+	["arch_r", 42.0, 8.0, 0.0],
 	["down", 0.0, -30.0, 0.0],
 	["console_l", -50.0, -45.0, 0.0],
 	["console_r", 50.0, -45.0, 0.0],
@@ -129,6 +134,9 @@ func run() -> void:
 		tv.scripted_stick = Vector2(float(held[0]), float(held[1]))
 		night += "_stick%s_%s" % [held[0], held[1]]
 		await fly(tv, 2.0)  # the surfaces' ramps
+	if OS.get_environment("SHOT_CANOPY") != "":
+		tv.aircraft.canopy_open = 1.0  # the flight model takes it (sim_flight.gd _canopy_pull)
+		night += "_open"
 	for v in VIEWS:
 		if only.is_empty() or v[0] in only:
 			await _shot(tv, v, dir, night)

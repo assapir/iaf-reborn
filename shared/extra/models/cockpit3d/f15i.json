@@ -32,6 +32,9 @@
   0.4
  ],
  "night_atlas": 2.6,
+ "night_fills": {
+  "f15e_arch": 1.2
+ },
  "night_glow": {
   "label": [
    0.18,
@@ -54,6 +57,15 @@
     0.05
    ]
   },
+  "unlit_lamp_master_caution_0": {
+   "key": "master_caution_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "emis_lmt": {
    "key": "emis_lmt",
    "hide": false,
@@ -61,6 +73,15 @@
     1.0,
     0.62,
     0.05
+   ]
+  },
+  "unlit_emis_lmt": {
+   "key": "emis_lmt_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
    ]
   },
   "wca_0_0": {
@@ -72,6 +93,15 @@
     0.04
    ]
   },
+  "unlit_wca_0_0": {
+   "key": "rwr_ai_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "wca_0_1": {
    "key": "rwr_sam",
    "hide": false,
@@ -81,7 +111,34 @@
     0.04
    ]
   },
+  "unlit_wca_0_1": {
+   "key": "rwr_sam_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "wca_1": {
+   "key": "low_alt",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_wca_1": {
+   "key": "low_alt_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "wca_2": {
    "key": "wca_spare",
    "hide": false,
    "colour": [
@@ -90,7 +147,16 @@
     0.04
    ]
   },
-  "wca_2": {
+  "unlit_wca_2": {
+   "key": "wca_spare_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "wca_3": {
    "key": "tf_fail",
    "hide": false,
    "colour": [
@@ -99,13 +165,49 @@
     0.04
    ]
   },
+  "unlit_wca_3": {
+   "key": "tf_fail_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "wca_4": {
+   "key": "canopy",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_wca_4": {
+   "key": "canopy_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "lamp_eng_fire_0": {
    "key": "eng_fire_l",
    "hide": false,
    "colour": [
     1.0,
-    0.6,
-    0.55
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_eng_fire_0": {
+   "key": "eng_fire_l_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
    ]
   },
   "lamp_eng_fire_1": {
@@ -113,8 +215,53 @@
    "hide": false,
    "colour": [
     1.0,
-    0.6,
-    0.55
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_eng_fire_1": {
+   "key": "eng_fire_r_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_amad_fire": {
+   "key": "amad_fire",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_amad_fire": {
+   "key": "amad_fire_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_burn_thru_l": {
+   "key": "burn_thru_l",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "lamp_burn_thru_r": {
+   "key": "burn_thru_r",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
    ]
   },
   "lamp_gear_transit_0": {
@@ -135,6 +282,15 @@
     0.2
    ]
   },
+  "unlit_lamp_gear_nose_0": {
+   "key": "gear_nose_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "lamp_gear_left_0": {
    "key": "gear_left",
    "hide": false,
@@ -144,6 +300,15 @@
     0.2
    ]
   },
+  "unlit_lamp_gear_left_0": {
+   "key": "gear_left_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "lamp_gear_right_0": {
    "key": "gear_right",
    "hide": false,
@@ -151,6 +316,51 @@
     0.1,
     1.0,
     0.2
+   ]
+  },
+  "unlit_lamp_gear_right_0": {
+   "key": "gear_right_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_flap_transit": {
+   "key": "flap_transit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_lamp_flap_transit": {
+   "key": "flap_transit_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_flap_down": {
+   "key": "flap_down",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "unlit_lamp_flap_down": {
+   "key": "flap_down_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
    ]
   },
   "caution_0_0": {
@@ -277,6 +487,78 @@
     1.0,
     0.62,
     0.05
+   ]
+  },
+  "hud_bit_white": {
+   "key": "hud_bit",
+   "hide": true,
+   "colour": [
+    0.15,
+    0.15,
+    0.15
+   ]
+  },
+  "lamp_mode_aa": {
+   "key": "mode_aa",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_mode_ag": {
+   "key": "mode_ag",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_mode_nav": {
+   "key": "mode_nav",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_mode_inst": {
+   "key": "mode_inst",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_lock_shoot_l": {
+   "key": "lock_shoot",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "lamp_lock_shoot_r": {
+   "key": "lock_shoot",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "lamp_ar_ready": {
+   "key": "ar_rdy",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
    ]
   },
   "lamp_jfs_ready_0": {
@@ -798,6 +1080,40 @@
     "offset": 15.0
    }
   ],
+  "compass_card": [
+   {
+    "prop": "instrumentation/magnetic-compass/indicated-heading-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "lox_needle": [
+   {
+    "prop": "f16/cockpit/oxygen-liters-output",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 18.0,
+    "offset": -90.0
+   }
+  ],
   "FIRE_EXT": [
    {
     "prop": "f15i/fire/ext",
@@ -980,6 +1296,139 @@
     ],
     "factor": -120.0,
     "offset": 120.0
+   }
+  ],
+  "HUD_VID_BRT": [
+   {
+    "prop": "f15i/hud/vid-brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.40131,
+     0.91594
+    ],
+    "factor": -50.0,
+    "offset": 100.0
+   }
+  ],
+  "HUD_VID_CONT": [
+   {
+    "prop": "f15i/hud/vid-cont",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.40131,
+     0.91594
+    ],
+    "factor": -40.0,
+    "offset": 120.0
+   }
+  ],
+  "HUD_SYM": [
+   {
+    "prop": "f15i/hud/sym",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "HUD_DAY": [
+   {
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 20.0,
+    "offset": 0.0,
+    "prop": "f16/avionics/hud-brt-switch"
+   }
+  ],
+  "HUD_TEST": [
+   {
+    "prop": "f15i/hud/test",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.40131,
+     -0.91594
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "HUD_AA": [
+   {
+    "prop": "f15i/hud/mode-aa",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.40131,
+     -0.91594
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "HUD_AG": [
+   {
+    "prop": "f15i/hud/mode-ag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.40131,
+     -0.91594
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "HUD_NAV": [
+   {
+    "prop": "f15i/hud/mode-nav",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.40131,
+     -0.91594
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "HUD_INST": [
+   {
+    "prop": "f15i/hud/mode-inst",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.40131,
+     -0.91594
+    ],
+    "factor": 0.001,
+    "offset": 0.0
    }
   ],
   "PWR_MPD_L": [
@@ -3432,6 +3881,68 @@
    "step": 1.0,
    "wrap": true,
    "modelled": 1.0
+  },
+  "HUD_VID_BRT": {
+   "prop": "f15i/hud/vid-brt",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 4.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 2.0
+  },
+  "HUD_VID_CONT": {
+   "prop": "f15i/hud/vid-cont",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 3.0
+  },
+  "HUD_SYM": {
+   "prop": "f15i/hud/sym",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 2.0
+  },
+  "HUD_TEST": {
+   "prop": "f15i/hud/test",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "HUD_AA": {
+   "prop": "f15i/hud/mode-aa",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "HUD_AG": {
+   "prop": "f15i/hud/mode-ag",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "HUD_NAV": {
+   "prop": "f15i/hud/mode-nav",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "HUD_INST": {
+   "prop": "f15i/hud/mode-inst",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
   },
   "PWR_MPD_L": {
    "prop": "f15i/power/mpd_l",

@@ -877,9 +877,9 @@ arming greens as the Sufa's (`tools/plane/kit.py` `arm_front_view`, f16i.md §8.
 C, D, F and G on the tanks' racks.
 
 **Measurements.** The Ra'am's 3D cockpit commits measurements taken on this model: points sampled on its shell
-(`tools/f15i/arch.json`, `sill_wall.json`, `sill_cap.json`, `wall_r.json`, `panel/coaming_fit.json`, `cockpit3d.py`
-`BOW`), the strips cast on it in `shared/extra/models/cockpit3d/f15i.glb`, and UVs into its atlas (`build.py`
-`FG_DECALS`). The model and its textures are never committed; setup makes the shell (`cockpit_fg.glb`).
+(`tools/f15i/arch.py` `INNER` and `FACE_Y`, `sill_wall.json`, `sill_cap.json`, `wall_r.json`,
+`panel/coaming_fit.json`), the strips cast on it in `shared/extra/models/cockpit3d/f15i.glb`, and UVs into its atlas
+(`build.py` `FG_DECALS`). The model and its textures are never committed; setup makes the shell (`cockpit_fg.glb`).
 
 The real F-15I[^raam-side][^raam-front][^raam-rear]: two seats under one canopy, conformal fuel tanks with tangential
 pylons, F100-PW-229 engines, a desert camouflage of sand, tan and green over light grey, and an eagle's head on the

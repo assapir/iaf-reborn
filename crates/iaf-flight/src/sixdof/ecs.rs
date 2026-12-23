@@ -9,10 +9,18 @@ use crate::instruments::cabin_altitude_ft;
 pub const LOX_FULL_L: f64 = 10.0;
 /// The OXY LOW caution's level, l (p. 1-141).
 pub const LOX_LOW_L: f64 = 4.0;
-/// Two crew on 100 % oxygen use the full converter in this many hours; NORMAL dilutes it with cabin air, more oxygen
-/// as the cabin climbs; EMERGENCY's continuous positive pressure uses more (all inferred: no consumption figure).
-const LOX_HOURS_100: f64 = 5.0;
-const EMERG_K: f64 = 1.5;
+/// The hours 5 l last one crew member by cabin altitude, ft: at NORMAL, at 100 %, at EMERGENCY. The F-100D manual's
+/// oxygen duration table (docs/f15i.md); the F-15E on it is inferred, its own TO gives no figure.
+const LOX_HOURS: [[f64; 4]; 8] = [
+    [0.0, 30.2, 5.5, 3.2],
+    [5_000.0, 30.2, 6.8, 3.9],
+    [10_000.0, 30.2, 8.6, 4.8],
+    [15_000.0, 30.2, 10.7, 6.0],
+    [20_000.0, 25.0, 13.3, 7.6],
+    [25_000.0, 22.0, 17.5, 9.8],
+    [30_000.0, 23.3, 22.7, 12.8],
+    [35_000.0, 31.4, 31.4, 12.8],
+];
 /// The cabin's altitude follows the jet's with the pressurisation off (AIR SOURCE OFF), time constant, s (inferred).
 const DEPRESS_S: f64 = 20.0;
 /// The time of useful consciousness without oxygen by cabin altitude (ft, s): FAA AC 61-107B's table (the lower
@@ -34,6 +42,13 @@ const TEMP_C: (f64, f64) = (15.0, 30.0);
 const TEMP_S: f64 = 60.0;
 /// The anti-g test's suit inflation, 0…1 per s (inferred).
 const ANTI_G_S: f64 = 1.0;
+
+/// [`LOX_HOURS`]' column at a cabin altitude, straight between its rows.
+fn lox_hours(cabin_ft: f64, col: usize) -> f64 {
+    let x = (cabin_ft / 5_000.0).clamp(0.0, 7.0);
+    let i = (x as usize).min(6);
+    LOX_HOURS[i][col] + (LOX_HOURS[i + 1][col] - LOX_HOURS[i][col]) * (x - i as f64)
+}
 
 /// The ECS panel, the oxygen regulator and their state.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -158,12 +173,11 @@ impl Ecs {
         let target = if air { cabin_altitude_ft(i.alt_ft as f32) as f64 } else { i.alt_ft };
         let k = if air { 1.0 } else { 1.0 - (-dt / DEPRESS_S).exp() };
         self.cabin_ft += (target - self.cabin_ft) * k;
-        // The oxygen: NORMAL's share of oxygen grows with the cabin's altitude (inferred: from 30 % to 100 % at 35,000 ft).
+        // The oxygen: two crew, each on half the converter.
         if self.oxygen() {
-            let pressure = self.oxy_emerg != 1;
-            let share = if self.oxy_100 || pressure { 1.0 } else { (0.3 + self.cabin_ft / 50_000.0).min(1.0) };
-            let k = if pressure { EMERG_K } else { 1.0 };
-            self.lox_l = (self.lox_l - LOX_FULL_L / (LOX_HOURS_100 * 3_600.0) * share * k * dt).max(0.0);
+            let col = if self.oxy_emerg != 1 { 3 } else { 1 + self.oxy_100 as usize };
+            let hours = lox_hours(self.cabin_ft, col);
+            self.lox_l = (self.lox_l - LOX_FULL_L / (hours * 3_600.0) * dt).max(0.0);
         }
         // The gauge's test runs the needle to 0, the release back (inferred: 2 l/s).
         let to = if self.lox_test { 0.0 } else { self.lox_l };
@@ -276,7 +290,14 @@ mod tests {
         for _ in 0..10 {
             e.step(1.0, &i);
         }
-        assert!(e.oxy_low() && e.lox_l > 9.9);
+        assert!(e.oxy_low() && e.lox_shown == 0.0 && e.lox_l > 9.9);
+        e.set("lox_test", 0);
+        e.step(1.0, &i);
+        assert!(e.oxy_low() && e.lox_shown == 2.0, "on its way back");
+        for _ in 0..5 {
+            e.step(1.0, &i);
+        }
+        assert!(!e.oxy_low() && (e.lox_shown - e.lox_l).abs() < 1e-9, "the quantity again");
     }
 
     #[test]
@@ -287,6 +308,8 @@ mod tests {
             a.step(1.0, &i);
             b.step(1.0, &i);
         }
-        assert!((b.lox_l - 8.0).abs() < 0.01 && a.lox_l > 9.0, "{} {}", a.lox_l, b.lox_l);
+        let used = |l: f64, hours: f64| (10.0 - l - 10.0 / hours).abs() < 0.01;
+        assert!(used(a.lox_l, 30.2) && used(b.lox_l, 6.8), "{} {}", a.lox_l, b.lox_l);
+        assert!((lox_hours(22_500.0, 2) - 15.4).abs() < 1e-9 && lox_hours(50_000.0, 3) == 12.8);
     }
 }

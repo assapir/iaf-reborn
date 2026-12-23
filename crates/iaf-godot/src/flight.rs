@@ -756,7 +756,7 @@ impl IafFlight {
     /// `cas_off` (pitch, roll, yaw disengaged), `pitch_ratio` (the indicator, 0…1), `pitch_ratio_caution`,
     /// `roll_ratio_caution`, `rudder_limited`, `to_trim_light`, `bit` (0 not run, 1 in test, 2 GO, 3 NO GO);
     /// `cabin_alt_ft`, `cabin_c`, `hypoxia` (0…1), `oxygen` (reaching the mask), `lox_l`, `lox_shown` (the gauge),
-    /// `oxy_low`, `ecs_air`, `suit` (0…1); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`. Empty on
+    /// `oxy_low`, `ecs_air`, `suit` (0…1); `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`. Empty on
     /// another jet.
     #[func]
     fn f15_systems(&self) -> VarDictionary {
@@ -793,6 +793,7 @@ impl IafFlight {
         d.set("oxy_low", e.oxy_low());
         d.set("ecs_air", e.air_on);
         d.set("suit", e.suit);
+        d.set("flaps", s.flap_travel());
         let heading = s.heading_deg();
         d.set("ahrs_heading", r.ahrs.heading(heading));
         d.set("ahrs_sync", r.ahrs.sync_error(heading));

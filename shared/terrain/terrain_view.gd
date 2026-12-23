@@ -4131,11 +4131,13 @@ func _command(cmd: Array) -> bool:
 			elif p1 == 4 and weapons != null and cockpit.mpd != null:
 				_cockpit_note(weapons.ewws_nctr_activate())
 			# The HUD control panel (TO fig. 1-21): p1 5 its INST master mode button; 6 the SYM switch, 7 VID CONT and 8
-			# VID BRT to their next step, 9 the test button held, 10 let go (IafMpd hud_press). Its NAV button is the N key,
-			# A/A and A/G the ']' and '[' keys.
+			# VID BRT to their next step (p2 over 0: to step p2 - 1, the 3D cockpit's knobs), 9 the test button held, 10 let go
+			# (IafMpd hud_press, hud_knob). Its NAV button is the N key, A/A and A/G the ']' and '[' keys.
 			elif p1 == 5 and weapons != null and cockpit.mpd != null:
 				weapons.nav_key(0)
 				cockpit.master_button(3)
+			elif p1 in [7, 8] and int(cmd[2]) > 0 and cockpit.mpd != null:
+				cockpit.mpd.hud_knob(p1 - 6, int(cmd[2]) - 1)
 			elif p1 >= 6 and p1 <= 10 and cockpit.mpd != null:
 				cockpit.mpd.hud_press(p1 - 6)
 			# The SELECT JETT knob (TO figs. 1-55 to 1-57): p1 11 / 12 turned clockwise / back, 13 its JETT button.

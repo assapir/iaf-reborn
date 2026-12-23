@@ -12,7 +12,7 @@
 #   - The notebook's AIR REFUEL tab (training.md §11) only with a tanker; its items tick: MASTER ARM OFF and the door
 #     open (BEFORE CONTACT), the contact, the door closed (AFTER REFUELLING).
 #   - JET=f15i: the Ra'am's four-ship instead (its Scramble mission hatzerim_free in the air; its receptacle in the
-#     left wing root, its card's SLIPWAY items; no refuelling lamps: the F-16's lamp checks are skipped).
+#     left wing root, its card's SLIPWAY items; its READY light, not the F-16's three lamps).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_air_refuel.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -25,7 +25,7 @@ const ALT := 9144.0
 const ROOM := 500.0
 
 var _tv: Node
-## The F-16's refuelling lamps (AR/NWS, RDY, DISC) in the 3D cockpit: the Sufa's, not the Ra'am's.
+## The F-16's refuelling lamps (AR/NWS, RDY, DISC) in the 3D cockpit: the Sufa's; the Ra'am has READY alone.
 var _lamps := true
 
 
@@ -139,6 +139,9 @@ func _far(tk: Node) -> void:
 ## The player's refuelling, the jet held on the tanker's stations by the test.
 func _player(tv: Node, tk: Node) -> void:
 	var me: int = tk._player_id()
+	if not _lamps:
+		tv._command([254, -1, 0])  # Shift + Alt + U: UHF 2 from the flight's preset 8 to 7, the tanker
+		tv._command([306, 1, 0])  # the microphone switch aft: transmit on UHF 2
 	tv.addon.set_open(true)
 	tv.addon.choose(tv.addon.shown.find("m:tanker") + 1)
 	check(tv.addon.shown == ["tanker:request"], "the Tanker page: %s" % [tv.addon.shown])
@@ -154,6 +157,7 @@ func _player(tv: Node, tk: Node) -> void:
 		await frames(2)
 	check(tv.refuel_door, "the door open (command 296)")
 	await frames(2)
+	check(tv.cockpit_3d == null or tv.cockpit_3d._lamp_on("ar_rdy"), "RDY / READY lit with the door open")
 	var card: Node = tv.addon.refuel_card
 	check(card.done.has("ar_door_open"), "notebook: AIR REFUEL – OPEN ticked (%s)" % [card.done])
 	var door_line := "AIR REFUEL – OPEN" if _lamps else "SLIPWAY – OPEN"
@@ -176,6 +180,8 @@ func _player(tv: Node, tk: Node) -> void:
 	await frames(3)
 	check(card.done.has("ar_contact"), "notebook: the contact ticked")
 	var c3 = tv.get("cockpit_3d") if _lamps else null
+	if not _lamps:
+		check(not tv.cockpit_3d._lamp_on("ar_rdy"), "the Ra'am's READY out in contact")
 	if c3 != null:
 		check(c3._lamp_on("ar_nws") and not c3._lamp_on("ar_rdy"), "AR/NWS lit, RDY out in contact")
 	check(tk.tk.boom().get("pdl") == Vector2i(0, 0), "the PDLs centred: %s" % [tk.tk.boom().get("pdl")])
@@ -235,6 +241,8 @@ func _wingmen(tv: Node, tk: Node) -> void:
 		if not m[1].player and m[1].get("pilot") != null:
 			var f = m[1].pilot.flight
 			f.set_fuel(float(f.state().internal_fuel_kg) - ROOM)
+	if not _lamps:
+		tv._command([254, 0, 0])  # Alt + U: back on the flight's preset
 	var t0: float = tv.runtime.now
 	check(_menu(tv, ["to:0", "refuel"]), "Refuel from the radio menu, to the flight")
 	var acked := func(): return _ack(2, t0) and _ack(3, t0) and _ack(4, t0)

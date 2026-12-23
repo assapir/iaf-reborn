@@ -164,7 +164,13 @@ func _fire_test(tv: Node) -> void:
 	c3d._process(0.0)
 	var both := func() -> bool: return c3d.lamps_lit.get("eng_fire_l", false) and c3d.lamps_lit.get("eng_fire_r", false)
 	check(both.call(), "f15i: FIRE EXT at TEST lights the fire lights")
-	check(tv.sounds.played.slice(n).has("VOC_BBETTY/BTY_FIRE"), "f15i: TEST sounds the fire voice warning")
+	# The F-15E's own call (TO p. 1-9; the left engine's first, iaf_flight::ows::Call), once any call before it is over.
+	var said := func() -> bool: return tv.sounds.played.slice(n).has("VOC_BBETTY/BTY_ENGINE_FIRE_L")
+	for i in 600:
+		if said.call():
+			break
+		await frames(1)
+	check(said.call(), "f15i: TEST sounds WARNING, ENGINE FIRE LEFT: %s" % [tv.sounds.played.slice(n)])
 	c3d.clickable.release()
 	c3d._process(0.0)
 	check(not c3d.lamps_lit.get("eng_fire_l", true), "f15i: FIRE EXT back at OFF, the fire lights dark")

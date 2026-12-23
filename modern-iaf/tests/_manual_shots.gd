@@ -47,6 +47,10 @@ const SQUARE_FOV := 30.0
 const CLEAR := 0.04
 ## The least half height (m) a square picture shows: a panel of one switch keeps its surroundings.
 const LEAST := 0.07
+## Its own least half height: a panel of small controls close together, taken nearer.
+const LEAST_OF := {"p_hud_panel": 0.02}
+## The front panels that lean back so far that they would count as a console: their picture's top is the jet's up.
+const FRONT := ["p_hud_panel"]
 
 ## The throttle and the stick of the two cockpits (control-table nodes), hidden in every picture but their own, the
 ## whole cockpit's and one that marks them.
@@ -60,6 +64,8 @@ const GRID := ["p_caution"]
 const TURN := {"p_gear": 25.0, "p_left_wall": 40.0, "p_intercom": 20.0}
 
 var _turn := 0.0  # the next square picture's camera is turned about its top by this many degrees (TURN)
+var _front := false  # the next square picture's top is the jet's up (FRONT)
+var _least := LEAST  # the next square picture's least half height (LEAST_OF)
 var _grid := false  # the next square picture's top follows its marks' grid (GRID)
 var _pose = null  # a square picture's camera, [Transform3D, the near plane (m)]; null the game's
 var _near := 0.05  # the game's near plane
@@ -91,6 +97,8 @@ func run() -> void:
 			tv = current_scene
 		await create_timer(2.0).timeout
 		tv.addon.ui.visible = false
+		if tv.addon.kneeboard != null:
+			tv.addon.kneeboard.set_raised(true)  # off the knee, and hidden with the overlays
 		var c3d = tv.cockpit_3d
 		c3d.body_off = true  # the body covers the consoles
 		if OS.get_environment("SHOT_NO_EXTERIOR") != "":
@@ -187,6 +195,8 @@ func run() -> void:
 				_eye = _cam.global_position
 				_grid = shot in GRID
 				_turn = TURN.get(shot, 0.0)
+				_front = shot in FRONT
+				_least = LEAST_OF.get(shot, LEAST)
 				_pose = _square(parts)
 			marks[shot] = await _shot(tv, parts, names, file, overview or panel)
 			_pose = null
@@ -272,7 +282,7 @@ func _square(parts: Array) -> Array:
 	seen -= n * n.dot(seen)
 	var top := _up
 	if not _sides:
-		top = _fwd if absf(n.dot(_up)) >= 0.5 else _up
+		top = _fwd if absf(n.dot(_up)) >= 0.5 and not _front else _up
 	else:
 		for axis in [_fwd, _fwd.cross(_up), _up.cross(_fwd)]:
 			if axis.dot(seen) > top.dot(seen):
@@ -292,7 +302,7 @@ func _square(parts: Array) -> Array:
 			sxy += d.x * d.y
 		var turn := wrapf(0.5 * atan2(2.0 * sxy, sxx - syy), -PI / 4.0, PI / 4.0)
 		basis = Basis.looking_at(-n, top.rotated(n, turn))
-	var half := Vector2(LEAST, LEAST)
+	var half := Vector2(_least, _least)
 	var front := 0.0
 	for p in corners:
 		var d := (p - c) * basis  # in the camera's axes: x right, y up, z toward the camera

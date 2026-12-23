@@ -54,6 +54,23 @@ for k,v in it.items():
 outl=nd.binary_dilation(outl,iterations=2)
 a=np.clip((0.75-g)/0.45,0,1)[...,None]
 legend=ink&~outl&~scr&~nd.binary_dilation(lab==98,iterations=4)  # not FO-3's line round the UFC's window (read a pale line over it, P1 none; review 29)
+# the legends themselves are text on the panel (front_legends.json, cockpit3d.py front_legends): their ink here erased,
+# 2 px round each; under a black one a yellow plate
+plates=[]
+for p in json.load(open('front_legends.json'))['parts']:
+    for t,x,y,*r in p['legends']:
+        cap,rot,stack=(r+[4,0,0][len(r):])[:3]; ls=list(t) if stack else t.split('|')
+        w=0.45*cap*max(map(len,ls))+2; h=((stack or 1.65*cap)*(len(ls)-1)+cap)/2+2; h+=w*abs(np.sin(np.radians(rot)))
+        b=(abs(xx-x)<=w)&(abs(yy-y)<=h); legend&=~b
+        if p.get('ink')=='black': plates.append(b)
+# and the drawn art the built parts stand on: the gear lights' boxes and handle, AMAD FIRE's box, the jettison knob, the
+# MASTER ARM, hook and brake hold switches, the JFS handle, the UFC's knobs; the two FLAP lights and the
+# radio call's number (not legible), the words on MASTER CAUTION and the engine fire lights, the valve drawn under EMERG LG (not built); then the crumbs under 10 px left beside erased legends
+for x,y,X,Y in ((80,1107,157,1138),(80,1139,126,1190),(140,771,170,802),(122,942,168,988),(146,1013,172,1047),(368,1277,390,1303),(986,1144,1014,1172),(922,1106,970,1184),(355,1358,394,1390),(368,1412,415,1428),(112,805,203,845),(355,594,396,624),(294,1361,348,1421)): legend&=~mask({'r':[x,y,X,Y]})
+for x,y,rd in json.load(open('panel_data.json'))['knobs']: legend&=(xx-x)**2+(yy-y)**2>(rd+8)**2
+lb,n=nd.label(legend,np.ones((3,3)))
+for i,sl in enumerate(nd.find_objects(lb),1):
+    if max(q.stop-q.start for q in sl)<10: legend[sl]&=lb[sl]!=i
 img=np.where(legend[...,None],img*(1-a)+WHITE*a,img)
 img=np.where((ink&outl)[...,None],img*(1-a)+BLACK*a,img)
 # between the UFC's option buttons P1 shows dim grey ridges (60-85 of 255), not white legends (review 24)
@@ -65,9 +82,9 @@ for k in ['31','35']:  # 39 (the emergency gear handle) is the yellow grip itsel
     near=nd.binary_dilation(hat,iterations=6)&m
     img[near&~hat]=YEL; img[hat]=BLACK
 for k,c in (('6',AMBER),('2',srgb([0.05,0.25,0.08]))): 
-    m=mask(it[k]); img[m]=np.where(ink[m][:,None],WHITE*0.8,c)
+    m=mask(it[k]); img[m]=c  # (MASTER CAUTION's words are on its lens)
 for k in ['1L','1R']: img[mask(it[k])]=BEZEL
-# the push buttons' caps: P1's pale grey (114-123 / 255), their legends dark
+# the push buttons' caps: P1's pale grey (114-123 / 255), plain (P1)
 rng=np.random.default_rng(15)
 # Review 25 (P1 of 1420 x 950, ours read with 0.45): the UFC's caps flat pale (140-160, ours 91 with FO-3's ink as a
 # black slit), the MPDs' top caps in the hood's shade (55-70, ours 103-116), their bottom caps 125-145 (ours 104) on a
@@ -78,22 +95,18 @@ PD=json.load(open('panel_data.json'))
 for k,sn in (('9L','MPD_L'),('9R','MPD_R')):
     img[mask(it[k])&(yy>=int(PD['screens'][sn][3])+2)&(yy<=869)]=srgb([0.26,0.26,0.27])
 img[mask(it['9R'])&(xx>=919)&(yy>=850)&(yy<=869)]=srgb([0.36,0.36,0.37])
-caps=np.zeros((H,W),bool)
 for x,y,X,Y,h in PD['buttons']:
-    c=(slice(int(y)+1,int(Y)),slice(int(x)+1,int(X))); caps[c]=True
+    c=(slice(int(y)+1,int(Y)),slice(int(x)+1,int(X)))
     img[c]=srgb([0.45,0.46,0.48])*(1.4 if h=='5' else 0.55 if h in ('9L','9R') and y<650 else 1.3 if h in ('9L','9R') else 1.45 if h=='20' else 1.0)
-    if h=='5': caps[c]=False  # (no legend ink: P1's UFC caps read plain)
-img=np.where((caps&ink)[...,None],img*(1-a)+BLACK*a,img)
 for x,y,X,Y,h in PD.get('rockers',[]): img[int(y)+1:int(Y),int(x)+1:int(X)]=srgb([0.14,0.14,0.15])
 # the UFC's keypad (FO-3 item 5's 5 x 4 keys; FO-3 draws their outlines as ink, which read as a white grid): P1's dark
-# black caps in black gaps (P1), pale legends, each cap's lower lip catching the light
+# black caps in black gaps (P1), each cap's lower lip catching the light
 KX=[501,526,551,576,601,627]; KY=[661,685,710,735,758]
 img[KY[0]:KY[-1],KX[0]:KX[-1]]=BLACK
 for x0,x1 in zip(KX,KX[1:]):
     for y0,y1 in zip(KY,KY[1:]):
         c=(slice(y0+3,y1-2),slice(x0+3,x1-2)); cell=np.zeros((H,W),bool); cell[c]=True
         img[cell]=srgb([0.12,0.11,0.11]); img[y1-5:y1-2,x0+3:x1-2]=srgb([0.55,0.55,0.55])  # P1: keys 55/51/49
-        lg=cell&ink; img=np.where(lg[...,None],img*(1-a)+WHITE*0.8*a,img)
 # the emergency jettison button's plate (item 30, P1): yellow with sparse black diagonal bars, the round button in a
 # yellow ring inside the plate, the legend black on the yellow along the bottom
 pl=mask(it['30']); bar=((xx+yy)%18)<4; cx,cy=408,1042  # the ring: 56 % down the plate (P1: its dark centre at (595, 863) of 1420 x 950; review 26)
@@ -103,7 +116,8 @@ rr=np.hypot(xx-cx,yy-cy)
 # review 29), no dark line round the ring (P1's ring yellow to the grey)
 yl=pl&(mask({'p':it['30']['p_old']})|(rr<=23)); img[pl]=srgb([0.40,0.42,0.43]); img[yl]=YEL; img[yl&bar&(xx<385)&(yy>=1038)]=BLACK
 img[pl&(rr<14.5)]=BLACK  # P1: a wide yellow ring (43 px) round the dark button
-bot=pl&(yy>=1066); img[bot]=YEL; img=np.where((bot&ink)[...,None],img*(1-a)+BLACK*a,img)
+img[pl&(yy>=1066)]=YEL
+for b in plates: img[b]=YEL
 img[UB]=srgb([0.10,0.06,0.04])
 # the lower right group's bar under its gauges: P1 a pale blue-grey band, 98-116 of 255, 8-10 px tall (review 27)
 img[(xx>=700)&(xx<=918)&(yy>=1099)&(yy<=1111)]=srgb([0.40,0.42,0.46])

@@ -21,6 +21,7 @@ const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
 const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const Mfd := preload("res://shared/cockpit/mfd.gd")
+const Mirrors := preload("res://shared/cockpit/cockpit3d_mirrors.gd")
 ## A 3D cockpit's model (the aircraft definition's `cockpit_3d`) has beside it <model>.json (its animations, its MFD
 ## push buttons' centres MFD_<side>_<T|B|L|R><n> in the root's frame, its lamps) and optional art. The model's nodes
 ## the game reads: MFD_L / MFD_R / MFD_M (screens drawn by the MFD of that index), PCD / ESIS (the panoramic display's
@@ -265,6 +266,11 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	if _rest.has(HUD_BRT):  # the F-16's display knobs (DISPLAY_KNOBS)
 		for k in DISPLAY_KNOBS:
 			_rest[k] = DISPLAY_KNOBS[k][2]
+	var mirrors := Mirrors.new()  # the canopy bow's (the F-15I's)
+	if mirrors.setup(n, _tv() as Node3D):
+		add_child(mirrors)
+	else:
+		mirrors.free()
 	_materials(n, path, Settings.airframe_id(type_code) == "f16")
 	var anims: Dictionary = meta.get("animations", {})
 	# The model's controls' properties (<model>.json `controls`): unset, a control shows as modelled.
@@ -636,6 +642,8 @@ func _setup_light(model: Node3D) -> void:
 						if mat.albedo_texture != null and not mat.has_meta("shell")
 						else 1.0
 					)
+					# <model>.json `night_fills` (material name -> its own factor in `night_atlas`'s place)
+					k = float(meta.get("night_fills", {}).get(mat.resource_name, k))
 					# <model>.json `day_fills` (material name -> its own day fill, over `day_fill`)
 					var fill := float(meta.get("day_fill", 0.0))
 					var dk := (
@@ -1844,10 +1852,14 @@ func _inputs() -> PackedFloat64Array:
 	var agl = s.get("agl_ft") if cockpit.up("rdr_alt") else null
 	var ecs_air := -1.0
 	var av_bit := false
-	if (_needs.has("displ_flo_lo") or _needs.has("av_bit")) and tv != null and tv.get("flight") != null:
+	var lox := _lox
+	var flaps := 0.0
+	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
 		ecs_air = float(bool(f15.get("ecs_air", true)))
 		av_bit = int(f15.get("bit", 0)) == 3
+		lox = float(f15.get("lox_shown", lox))
+		flaps = float(f15.get("flaps", 0.0))
 	# The F-15I's CHAFF / FLARE / MINIMUM lights: the counts (-1 no dispenser), the CMDS's BINGO, the time since a release.
 	var cm := [-1.0, -1.0, 0.0, 0.0, 1e9, 1e9]
 	var cm_running := false
@@ -1914,7 +1926,7 @@ func _inputs() -> PackedFloat64Array:
 			float(s.get("cabin_alt_ft", 0.0)),
 			float(s.get("alt_ft", 0.0)),
 			_hydrazine_min,
-			_lox,
+			lox,
 			float(cockpit.gear_handle_down),
 			float(s.get("aoa", 0.0)),
 			q.x,
@@ -1972,6 +1984,14 @@ func _inputs() -> PackedFloat64Array:
 			float(bool(ind[3])),
 			float(bool(ind[4])),
 			float(cm_running),
+			float(bool(ar.get("door", false)) and ar_hydraulics()),
+			float(cockpit.mpd.state(0).master) if cockpit.mpd != null else -1.0,
+			float(float(cockpit.radar.get("lock_m", -1.0)) >= 0.0),
+			float(bool(cockpit.weapons.get("shoot", false))),
+			float(cockpit.up("mmc")),
+			float(cockpit.hud.hud_failed()),
+			flaps,
+			float(cockpit.nav.get("scp_ft", -1.0)) if bool(cockpit.nav.get("operating", false)) else -1.0,
 		]
 	)
 
@@ -2196,8 +2216,20 @@ func _lamp_level() -> float:
 	return minf(lamp_level, LAMP_DIM if nvis() else 1.0)
 
 
+## The F-15I's WARNING CAUTION knob (IafCockpit3d warn_lights, TO 1F-15E-1): the light of its lamps, MASTER CAUTION and
+## the canopy bow's LOCK / SHOOT lights; ONE without the knob.
+const F15_WARN := "f15i/console/lt_warn_caut"
+
+
+func _warn_lights() -> Vector3:
+	if not _rest.has(F15_WARN):
+		return Vector3.ONE
+	return _rules.warn_lights(_knob(F15_WARN), _knob(F15_LABELS[1]), _knob(F15_FLOOD), cockpit.power >= 1)
+
+
 func _update_instruments() -> void:
-	var level := _lamp_level()
+	var warn := _lamp_level() * _warn_lights()
+	var level := warn.x
 	var indexers := lerpf(1.0, INDEXER_DIM, clampf(_knob(INDEXER_KNOB), 0.0, 1.0)) if _rest.has(INDEXER_KNOB) else 1.0
 	var lit: PackedByteArray = _frame[2]
 	var n := _lamp_keys.size()
@@ -2221,11 +2253,19 @@ func _update_instruments() -> void:
 		lamps_lit[key] = on
 		var bright: float = 1.0 if cockpit.night else float(INDEXER_GAIN.get(key, 1.0))
 		var off: float = INDEXER_OFF if INDEXER_GAIN.has(key) else LAMP_OFF
+		var lit_at := indexers if INDEXER_GAIN.has(key) else level
+		match key:
+			"master_caution":
+				lit_at = warn.y
+			"lock_shoot":
+				lit_at = warn.z
+			"hud_bit":
+				lit_at = 1.0  # a magnetic ball, no light
 		for l in _lamps[key]:
 			if l[1]:
 				l[0].visible = on
 			for m in l[2]:
-				m.emission_energy_multiplier = bright * (indexers if INDEXER_GAIN.has(key) else level) if on else 0.0
+				m.emission_energy_multiplier = bright * lit_at if on else 0.0
 				if _lamp_albedo.has(m):
 					m.albedo_color = _lamp_albedo[m] if on else _lamp_albedo[m].darkened(off)
 	var ils := _ils_live()
@@ -2254,9 +2294,13 @@ func lamps_now(keys: PackedStringArray) -> PackedByteArray:
 	return _rules.lamps_on(keys, _in, switches, cockpit.pfl_flags())
 
 
-## The air refuelling door's hydraulics: system B up (the slipway door, T.O. 1F-16A-1 p. 1-79; shared/ai/tanker.gd).
+## The air refuelling door's hydraulics: system B up (the slipway door, T.O. 1F-16A-1 p. 1-79; shared/ai/tanker.gd); the
+## F-15I's utility system with its circuit A (TO 1F-15E-1 fig. 3-2; the lesson's second hydraulic failure shuts it).
 func ar_hydraulics() -> bool:
 	var ab: PackedFloat32Array = cockpit.state.get("hyd_ab", PackedFloat32Array([0.0, 0.0]))
+	if ab.size() > 2:
+		var utl_a: bool = cockpit.state.get("failures", {}).get("hyd", [true, true])[1]
+		return utl_a and HYD_PSI * ab[2] > 1000.0
 	return ab.size() > 1 and HYD_PSI * ab[1] > 1000.0
 
 

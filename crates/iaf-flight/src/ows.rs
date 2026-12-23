@@ -294,6 +294,46 @@ pub struct In {
     pub dt: f64,
 }
 
+/// A low altitude warning's memory: the LAW voice call's and, in the cockpit, the LOW ALT light's.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Law {
+    /// Above the height since the last warning.
+    armed: bool,
+    /// The radar height was valid last frame.
+    had_agl: bool,
+    /// Below the height since the warning, until above it again.
+    low: bool,
+}
+
+impl Law {
+    /// Armed above its height `law` (ft, None: off), the warning on from the way down through it until above it again;
+    /// the radar altimeter turned off (OFF or OVERRIDE) or losing track with LAW enabled (`agl_ft` None) warns too (TO
+    /// pp. 1-88, 1-99). True while it warns.
+    pub fn step(&mut self, law: Option<f64>, agl_ft: Option<f64>, airborne: bool) -> bool {
+        match (law, agl_ft) {
+            (Some(law), Some(h)) if airborne => {
+                if h > law {
+                    (self.armed, self.low) = (true, false);
+                } else if self.armed {
+                    (self.armed, self.low) = (false, true);
+                }
+            }
+            (Some(_), None) if airborne => {
+                self.armed = false;
+                self.low |= self.had_agl;
+            }
+            _ => (self.armed, self.low) = (false, false),
+        }
+        self.had_agl = agl_ft.is_some();
+        self.low
+    }
+
+    /// Warning now.
+    pub fn low(&self) -> bool {
+        self.low
+    }
+}
+
 /// The warnings' memory.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Warnings {
@@ -301,12 +341,7 @@ pub struct Warnings {
     aoa_level: u8,
     /// The OVER G voice's time in all (s).
     voice_s: f64,
-    /// Above the LAW height since the last warning.
-    law_armed: bool,
-    /// The radar height was valid last frame.
-    had_agl: bool,
-    /// Below the LAW height since the warning, until above it again.
-    law_low: bool,
+    law: Law,
     /// The calls said once whose condition still holds.
     said: u16,
     /// VW SILENCE's time left (s).
@@ -355,32 +390,15 @@ impl Warnings {
         } else {
             None
         };
-        // LAW: armed above its height, the call once on the way down through it; the radar altimeter turned off (OFF
-        // or OVERRIDE) or losing track with LAW enabled calls it too (TO p. 1-88).
-        match (i.law, i.agl_ft) {
-            (Some(law), Some(h)) if i.airborne => {
-                if h > law {
-                    self.law_armed = true;
-                    self.law_low = false;
-                } else if self.law_armed {
-                    self.law_armed = false;
-                    self.law_low = true;
-                }
-            }
-            (Some(_), None) if i.airborne => {
-                self.law_armed = false;
-                self.law_low |= self.had_agl;
-            }
-            _ => (self.law_armed, self.law_low) = (false, false),
-        }
-        self.had_agl = i.agl_ft.is_some();
+        // LAW: the call once as the warning comes on.
+        self.law.step(i.law, i.agl_ft, i.airborne);
         // The voice: the first call by the order whose condition holds and that has power, a once-only call not yet
         // said; VW SILENCE hushes the voice and the tones for a minute, then the calls still on are heard again.
         let l = &i.lights;
         let holds = |c: Call| match c {
             Call::ObstacleAhead => l.obstacle,
             Call::TfFailed => l.tf_fail,
-            Call::LowAltitude => self.law_low,
+            Call::LowAltitude => self.law.low(),
             Call::EngineFireL => l.fire[0],
             Call::EngineFireR => l.fire[1],
             Call::AmadFire => l.amad_fire,

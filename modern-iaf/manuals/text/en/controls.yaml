@@ -71,6 +71,11 @@ f15i:
   PWR_MPD_R: {name: right MPD power rocker, where: "the right MPD's top right corner"}
   PWR_MPCD: {name: MPCD power rocker, where: "the MPCD's top right corner"}
   HUD_BRT: {name: HUD BRT knob, where: "HUD control panel, under the UFC"}
+  HUD_SYM: {name: HUD SYM switch, where: "HUD control panel, under the UFC"}
+  HUD_DAY: {name: HUD DAY/AUTO/NIGHT switch, where: "HUD control panel, under the UFC"}
+  HUD_VID_BRT: {name: HUD VID BRT knob, where: "HUD control panel, under the UFC"}
+  HUD_VID_CONT: {name: HUD VID CONT knob, where: "HUD control panel, under the UFC"}
+  HUD_TEST: {name: HUD test button, where: "HUD control panel, under the UFC"}
   INS: {name: INS knob, where: "sensor control panel, left console"}
   CANOPY: {name: CANOPY handle, where: "right wall, over the console"}
   FLAP: {name: FLAP switch, where: "throttle quadrant, left console"}

@@ -154,8 +154,9 @@ No iaf.org.il page came up for these (open). The radio calls' Hebrew (§8.4) is 
   PCD function, §6, whose page is open); the PCD's FUEL portal shows the door's state: AR DOOR OPEN, AR CONTACT, AR
   DISC (inferred: no source shows the real indication). The same disconnect key.
 - **The Ra'am:** the SLIPWAY switch on the fuel control panel (CLOSE / OPEN; the real switch's ORIDE left out) or
-  the same key opens the slipway door; its READY light, the receptacle's lights and the slipway lights are not
-  drawn. The same disconnect key (the real jet's air refuelling release button).
+  the same key opens the slipway door, on the utility system's circuit A; the READY light on the canopy frame shows it
+  open and goes out in contact ([../../../docs/f15i.md](../../../docs/f15i.md) §4.1). The receptacle's lights and the
+  slipway lights are not drawn. The same disconnect key (the real jet's air refuelling release button).
 - **The receptacle's place:** each jet's aircraft definition (`airframe.json` `receptacle`: forward, right, up metres
   from the model's centre), read off the models (inferred).
 - **Fuel:** the offload fills the jet's tanks from the engine out, at most to their capacity.

@@ -360,6 +360,24 @@ func _detail_factor() -> float:
 	return split_factor * DETAIL_SCALE[detail]
 
 
+## The colour node of level `level` (or the root's, a lower one) under the scene position `p`, in this tree or one
+## beside it: [the tree, the node]; empty off them all. photo_file() names its picture (the 3D cockpit's mirrors).
+func photo_node(p: Vector3, level: int) -> Array:
+	for t in [self] + _extras:
+		if t.meta.is_empty():
+			continue
+		var at: Vector2 = t.godot_to_terrain(p)
+		var z := mini(level, t._root_level)
+		var n := Vector3i(floori(at.x / t._span(z)), floori(at.y / t._span(z)), z)
+		if Rect2(0, 0, t._theatre[2], t._theatre[3]).has_point(at) and t._colour_nodes.has(n):
+			return [t, n]
+	return []
+
+
+func photo_file(n: Vector3i) -> String:
+	return _path(_key(0, n))
+
+
 ## The node whose texture colours `n`: itself or its nearest ancestor with imagery.
 func _colour_source(n: Vector3i) -> Vector3i:
 	while not _colour_nodes.has(n) and n.z < _root_level:

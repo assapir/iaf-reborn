@@ -29,4 +29,5 @@ The interior lights' controls are on the interior lights control panel on the ri
 #in-sim[
   - *Exterior.* #row("LAND_TAXI") works the landing and taxi lights; #row("EXT_LIGHTS") out of OFF turns on the position lights and the strobe, with the generators on line (DIM and BRT the same).
   - *Cockpit.* At night the cockpit is lit by the sim's own flood lights and backlit legends; #row("LT_CONSOLE") and #row("LT_INST") dim the backlit legends together (their mean); #row("LT_FLOOD") dims the flood lights. OFF is dark, full brighter than the middle.
+  - *Warning lights.* #row("LT_WARN_CAUT") at its top (RESET) puts the warning, caution and advisory lights in the night range and then varies them; by day it varies the LOCK/SHOOT lights alone. The night range's greatest brightness, half the day's, is inferred.
 ]

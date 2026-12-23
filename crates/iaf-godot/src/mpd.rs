@@ -259,11 +259,25 @@ impl IafMpd {
         }
     }
 
-    /// {rej, test, brt, cont}: brt and cont the knobs' factors (cont 0 the raster off).
+    /// VID CONT (`what` 1) or VID BRT (2) turned to step `at` (the 3D cockpit's knobs).
+    #[func]
+    fn hud_knob(&mut self, what: i64, at: i64) {
+        let h = &mut self.mpd.hud;
+        match what {
+            1 => h.cont = at.clamp(0, fm::VID_CONT.len() as i64 - 1) as usize,
+            _ => h.brt = at.clamp(0, fm::VID_BRT.len() as i64 - 1) as usize,
+        }
+    }
+
+    /// {rej, test, brt, cont, brt_at, cont_at}: brt and cont the knobs' factors (cont 0 the raster off), brt_at and
+    /// cont_at their steps.
     #[func]
     fn hud_ctl(&self) -> VarDictionary {
         let h = self.mpd.hud;
-        vdict! { "rej" => h.rej, "test" => h.test, "brt" => fm::VID_BRT[h.brt], "cont" => fm::VID_CONT[h.cont] }
+        vdict! {
+            "rej" => h.rej, "test" => h.test, "brt" => fm::VID_BRT[h.brt], "cont" => fm::VID_CONT[h.cont],
+            "brt_at" => h.brt as i64, "cont_at" => h.cont as i64,
+        }
     }
 
     /// The ARMT format's push button on its jettison pages (`jettison.rs`; `facts`: per pylon 0..8, STORE 1, AAM 2,

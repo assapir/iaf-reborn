@@ -174,9 +174,9 @@ pub struct Mpd {
 
 /// The cautions that are lights only, not MPD / MPCD cautions (TO 1F-15E-1 p. 1-37: ENGINE, FLT CONTR and HYD the
 /// caution lights panel's major category lights that prompt the MPD cautions; only EMER BST ON and BST SYS MAL are
-/// both a light and an MPD caution, so FUEL LOW and OXYGEN are lights only). L GEN and R GEN show on the MPD as fig.
+/// both a light and an MPD caution, so FUEL LOW is a light only). L GEN and R GEN show on the MPD as fig.
 /// 1-11 draws L GEN there (the text's "only two" and the figure differ: the figure taken).
-pub const LIGHT_ONLY: [&str; 5] = ["ENGINE", "FLT CONTR", "HYD", "FUEL LOW", "OXYGEN"];
+pub const LIGHT_ONLY: [&str; 4] = ["ENGINE", "FLT CONTR", "HYD", "FUEL LOW"];
 
 /// Command of the A/G radar is refused within this time to release (s; TO p. 1-81 "Take command operation").
 pub const AG_REFUSE_S: f64 = 15.0;

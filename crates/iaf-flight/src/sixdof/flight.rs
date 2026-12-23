@@ -958,12 +958,17 @@ impl SixDof {
         Some((ratio, cas.pitch_emerg, cas.roll_emerg, limited, r.cas.to_trim_light(self.roll_trim)))
     }
 
+    /// The flaps' travel, 0 up … 1 down (the flap position lights: the surfaces, not the switch).
+    pub fn flap_travel(&self) -> f64 {
+        if self.jet.tef_deg > 0.0 { self.tef / self.jet.tef_deg } else { 0.0 }
+    }
+
     /// The F-15E's cautions on now, each by its MPD / MPCD legend (TO 1F-15E-1 pp. 1-37 to 1-38, fig. 1-11, and each
     /// system's own page), then the caution lights panel's major category lights ENGINE, FLT CONTR and HYD that they
     /// light. Empty on another jet. The sim's systems give these: the generators and the boost system (p. 1-18A), the
     /// engine controls in SEC (L / R ENG CONTR, ATDP), the oil at or under 8 psi (L / R OIL PRESS, p. 1-8), the
     /// utility pumps (L / R PUMP) and a PC pump low (HYD alone, "an indication", p. 1-21), FUEL LOW, BINGO FUEL, XFER
-    /// PUMP, the CAS axes off, the ratios at EMERG, ANTI-SKID, HOOK, OXYGEN.
+    /// PUMP, the CAS axes off, the ratios at EMERG, ANTI-SKID, HOOK, OXY LOW (p. 3-48).
     pub fn cautions15(&self) -> Vec<&'static str> {
         let (Some(r), Some(rat)) = (self.f15.as_ref(), self.ratios15()) else { return Vec::new() };
         let mut c = Vec::new();
@@ -1013,7 +1018,7 @@ impl SixDof {
         flt |= rat.1 || rat.2;
         add(r.brakes.caution(self.controls().gear_down), "ANTI-SKID");
         add(r.brakes.hook_caution(), "HOOK");
-        add(r.ecs.oxy_low(), "OXYGEN");
+        add(r.ecs.oxy_low(), "OXY LOW");
         add(engine, "ENGINE");
         add(flt, "FLT CONTR");
         add(hyd, "HYD");

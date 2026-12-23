@@ -551,8 +551,10 @@ def decal(name, mat, origin, direction, w, h, right, grid=8):
     return o
 
 
-def text_decal(name, body, mat, origin, direction, height, right, off=0.014):
-    """Text (Blender's built-in font) as a flat mesh on the surface hit from `origin`, `off` above it."""
+def text_decal(name, body, mat, origin, direction, height, right, off=0.014, curve=None, line=None):
+    """Text (Blender's built-in font) as a flat mesh on the surface hit from `origin`, `off` above it. `curve`: the
+    segments of a letter's curve (Blender's 12 when left out); `line`: the lines' pitch (m), the text then centred by
+    its letters' outline."""
     loc, n = _hit(origin, direction)
     r = (Vector(right) - n * n.dot(Vector(right))).normalized()
     up = n.cross(r)
@@ -562,9 +564,16 @@ def text_decal(name, body, mat, origin, direction, height, right, off=0.014):
     t.data.align_x = 'CENTER'
     t.data.align_y = 'CENTER'
     t.data.size = height
+    if curve:
+        t.data.resolution_u = curve
+    if line:
+        t.data.space_line = line / height
     bpy.ops.object.convert(target='MESH')
     o = bpy.context.active_object
     o.name = name
+    if line:
+        vs = [v.co for v in o.data.vertices]
+        o.data.transform(Matrix.Translation(-(Vector(map(min, *vs)) + Vector(map(max, *vs))) / 2))
     o.data.transform(Matrix.Translation(loc + n * off) @ Matrix((r, up, n)).transposed().to_4x4())
     o.matrix_world = Matrix.Identity(4)
     o.data.materials.clear()

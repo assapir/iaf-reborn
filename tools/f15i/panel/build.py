@@ -224,6 +224,7 @@ for k, it in D["items"].items():
     prism(f"item{k}", shape(it["shape"]), 0.0, d, g, side=M_SCREEN if kd == "lamp" or k == "12" else M_SIDE)
 # buttons (their host's depth + 4 mm), knobs
 for i, (x, y, X, Y, host) in enumerate(D["buttons"]):
+    if host == "10": continue  # the HUD control panel's knobs' index marks, traced as buttons: the knobs draw their own
     # (their sides near black: the UFC's tilted face shows their up-facing sides, M_SIDE read pale wedges, P1's face 45-50)
     hd = D["items"][host]["depth"]; prism(f"btn{i}_{host}", rect([x, y, X, Y]), hd, hd + 0.004, grp(host, D["items"][host]), side=M_SCREEN)
 # the MPDs' BRT / CONT rockers (P1: dark rockers at their bottom corners)
@@ -246,10 +247,17 @@ def knob(i, x, y, r, g, hd, t):
     prism(f"knob{i}_body", knurl, hd + 0.003, hd + 0.003 + t, g, front=M_KNOB, side=M_KNOB)
     prism(f"knob{i}_cap", circ((x, y, r * 0.8), 20), hd + 0.003 + t, hd + 0.005 + t, g, front=M_KNOB_CAP, side=M_KNOB_CAP)
     prism(f"knob{i}_index", rect([x - 0.6, y - r * 0.75, x + 0.6, y - r * 0.1]), hd + 0.005 + t, hd + 0.0054 + t, g, front=M_INDEX, side=M_INDEX)
+# The HUD control panel (item 10; TO Fig 1-21): its black face 26 mm proud, under the knobs' bases, between its two feet
+# (FO-3's outline: the feet's tops at page y 804.6, their inner edges at x 488.7 and 637.8); cockpit3d.py hud_panel
+# prints its legends and builds its switches.
+M_HUD_PANEL = _matte(mat("f15e_hud_panel", (0.011, 0.010, 0.010)))  # P1: near black, as the UFC's face over it
+prism("hud_panel_face", [(454.5, 760), (673.5, 760), (673.5, 804.6), (637.8, 804.6), (637.8, 822), (488.7, 822), (488.7, 804.6), (454.5, 804.6)],
+      0.0041, 0.026, "U", front=M_HUD_PANEL, side=M_SCREEN)
 for i, (x, y, r) in enumerate(D["knobs"]):
-    # the UFC's: on its body (item 5, 30 mm proud) above its foot; the row under it on item 10, its bases 20 mm proud
+    if i in (6, 7): continue  # the HUD panel's SYM and DAY / AUTO / NIGHT toggles (cockpit3d.py hud_panel)
+    # the UFC's: on its body (item 5, 30 mm proud) above its foot; the row under it on the HUD panel, its bases 26 mm proud
     # (P1: their caps at its y 700-705 of 1420 x 950); the volume knobs (the two columns by the keypad) 2 cm tall
-    knob(i, x, y, r, "U", 0.03 if y < 760 else 0.020, 0.008 if y not in (692.5, 742) else 0.020)
+    knob(i, x, y, r, "U", 0.03 if y < 760 else 0.026, 0.008 if y not in (692.5, 742) else 0.020)
 # the fuel quantity indicator's selector (FO-3's round knob at the foot of item 18, 18 px up to where P1 shows it among
 # the photo face's labels: a tall chrome knob)
 knob(len(D["knobs"]), 959, 1040, 10, grp("18", D["items"]["18"]), D["items"]["18"]["depth"], 0.020)
@@ -566,7 +574,24 @@ if MODE == "fold":
     # the posts (edges 5, 9) inward of the wire's line, wider than it, as P1 shows them. Each bar runs on past its ends
     # by half its width, so the corners close (not past the lower corners: there the bars meet on the outline).
     bm = bmesh.new()
+    # The upper wires and the top bar (edges 0-4) are one piece, its two corners rounded as P1 shows them (~8 px of
+    # 1420 x 950, 6 mm outside; 2 mm inside): (outer, inner) points along it, the inner corners the offset edges' miters.
+    V = [np.array(p) for p in P2]; I2 = {j: np.array(offl(j)[0]) for j in range(n)}
+    def fillet(v, a, b, r):  # the corner a-v-b rounded, 9 points
+        ua, ub = ((k_ - v) / np.linalg.norm(k_ - v) for k_ in (a, b))
+        tl = r / math.tan(math.acos(np.clip(ua @ ub, -1, 1)) / 2)
+        return [(1 - t) ** 2 * (v + ua * tl) + 2 * t * (1 - t) * v + t * t * (v + ub * tl) for t in np.linspace(0, 1, 9)]
+    def miter(v):  # where the inner edges of (v-1, v) and (v, v+1) meet
+        (p1, d1), (p2, d2) = offl(v), offl(v + 1)
+        return np.array(p1) + np.array(d1) * ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / (d1[0] * d2[1] - d1[1] * d2[0])
+    M4 = [miter(v) for v in range(4)]; w0, w4 = I2[0], I2[4] + V[4] - V[3]  # (the wires' inner ends at the posts)
+    line = [(V[9], w0), *zip(fillet(V[0], V[9], V[1], 0.006), fillet(M4[0], w0, M4[1], 0.002)), (V[1], M4[1]), (V[2], M4[2]),
+            *zip(fillet(V[3], V[2], V[4], 0.006), fillet(M4[3], M4[2], w4, 0.002)), (V[4], w4)]
+    rows_ = [[bm.verts.new(c + ex_ * q_[0] + ey_ * q_[1] + nrm * h_) for h_ in (0.0, 0.008) for q_ in pair] for pair in line]
+    for r0, r1 in zip(rows_, rows_[1:]):
+        for a_, b_ in ((0, 1), (1, 3), (3, 2), (2, 0)): bm.faces.new((r0[a_], r0[b_], r1[b_], r1[a_]))
     for j in range(n):
+        if j < 5: continue
         (ax, ay), (bx, by) = P2[j - 1], P2[j]; L = math.hypot(bx - ax, by - ay); dx, dy = (bx - ax) / L, (by - ay) / L
         nx, ny = -dy, dx
         if nx * -ax + ny * -ay < 0: nx, ny = -nx, -ny
@@ -577,7 +602,8 @@ if MODE == "fold":
                 (bx + dx * eb + nx * (ob + WID[j]), by + dy * eb + ny * (ob + WID[j])),
                 (ax - dx * ea + nx * (oa + WID[j]), ay - dy * ea + ny * (oa + WID[j]))]
         a, b, ib, ia = (c + ex_ * u + ey_ * v for u, v in quad)
-        q = [bm.verts.new(p + nrm * t) for t in (0.0, 0.008) for p in (a, b, ib, ia)]
+        z_ = 0.0012 if j in DROP else 0.0  # (the grey lower bars' ends behind the posts' feet)
+        q = [bm.verts.new(p + nrm * (t - z_)) for t in (0.0, 0.008) for p in (a, b, ib, ia)]
         # (the lower bars' sides in the hood's dark: P1's bars carry a dark line along both edges, review 32)
         for fi, f in enumerate(((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0))):
             bm.faces.new([q[i] for i in f]).material_index = int(j in DROP and fi < 2)
@@ -587,8 +613,11 @@ if MODE == "fold":
         (p1, d1), (p2, d2) = offl(v_), offl((v_ + 1) % n)
         den = d1[0] * d2[1] - d1[1] * d2[0]; t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den
         q = (p1[0] + d1[0] * t, p1[1] + d1[1] * t)
-        tri = [c + ex_ * u + ey_ * w for u, w in (q, (q[0] - d1[0] * la, q[1] - d1[1] * la), (q[0] + d2[0] * lb, q[1] + d2[1] * lb))]
-        g_ = [bm.verts.new(p + nrm * t) for t in (0.0, 0.008) for p in tri]
+        tri = [np.array(q), np.array(q) - np.array(d1) * la, np.array(q) + np.array(d2) * lb]
+        up, bar = (1, 2) if v_ == 5 else (2, 1)
+        tri[up] = tri[up] + (tri[up] - tri[bar]) * 0.25; tri[0] = tri[0] - (tri[bar] - tri[0]) * 0.25  # (its side behind the post)
+        tri = [c + ex_ * u + ey_ * w for u, w in tri]
+        g_ = [bm.verts.new(p + nrm * (t - 0.0024)) for t in (0.0, 0.008) for p in tri]  # (behind the bars' faces)
         for f in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)): bm.faces.new([g_[i] for i in f])
     me = bpy.data.meshes.new("hud_frame"); bm.to_mesh(me); bm.free(); me.materials.append(M_HOOD); me.materials.append(M_HUD_LOW)
     gl_ = bpy.data.meshes.new("HUD_glass3"); gl_.from_pydata(INN, [], [tuple(range(len(INN)))]); gl_.materials.append(M_GLASS)  # the frame's inner edge: the HUD drawn on it stays inside the frame
