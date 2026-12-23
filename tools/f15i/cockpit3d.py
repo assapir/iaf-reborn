@@ -21,6 +21,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -208,6 +209,7 @@ class Mats(f35.Mats):
         self.jett_yellow_dim = m("jett_yellow_dim", (0.105, 0.075, 0.022), roughness=0.85)
         self.jett_band = m("jett_band", (0.075, 0.068, 0.062), roughness=0.7)  # its bands: P1 grey 113 / 109 / 101 (0.11 / 0.085 / 0.075 read 139 / 122 / 112, review 32), not black (0.22 / 0.20 / 0.25 read 173 / 166 / 171; reviews 29, 30)
         self.gear_knob = m("gear_knob", (0.055, 0.060, 0.068), roughness=0.5)  # P1's pale blue-grey jettison knob
+        self.lever_grey = m("lever_grey", (1, 1, 1), roughness=0.5, image=lever_tones())  # the fuel selector
         self.hud_mount = m("hud_mount", (0.13, 0.125, 0.12), roughness=0.5)  # P1's HUD mount fittings: 150 / 145 / 140
         self.hud_mount_l = m("hud_mount_l", (0.055, 0.05, 0.058), roughness=0.6)  # P1's left arm darker: 85-120 (review 24), lilac grey ~105/95/105 (review 29: 0.06/0.052/0.044 read tan)
         self.red_cap = m("red_cap", (0.035, 0.004, 0.003), roughness=0.5)  # its red centre (P1)
@@ -330,6 +332,78 @@ def readout(name, m):
                                                                    for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
 
 
+# lever_knob's sections, the panel up: (height, half width, circle radius, the front face's inset) in mm, and the grey
+# there (its red of 255): the cockpit's shade falls evenly, so the photo's dark flare over the base, the light edge
+# round the top and the top lighter than the sides are painted on.
+LEVER = (((0.0, 11.0, 11.0, 0.0), 56), ((2.0, 11.0, 11.0, 0.0), 64), ((2.5, 10.6, 10.6, 0.0), 72),
+         ((3.4, 8.7, 10.6, 0.0), 46), ((4.8, 7.2, 10.6, 0.0), 44), ((6.8, 6.1, 10.5, 0.0), 50),
+         ((9.5, 5.4, 10.5, 0.0), 57), ((13.0, 5.0, 10.4, 0.0), 62), ((18.9, 4.9, 10.3, 0.0), 66),
+         ((19.6, 4.7, 10.1, 0.2), 104), ((20.0, 4.2, 9.6, 0.7), 98), ((20.0, 3.8, 9.2, 1.1), 82))
+
+
+LEVER_FACTOR = 0.2  # lever_grey's base colour factor: its texels stored lighter, as the panel face's (FACE_FACTOR)
+
+
+def lever_tones():
+    """lever_grey's texture: LEVER's greys, a section each eighth of its rows, a little blue as in the photos."""
+    n = 8 * (len(LEVER) - 1) + 1
+    grey = np.interp(np.arange(n) / 8, range(len(LEVER)), [g for _, g in LEVER]) / 255
+    lin = ((np.stack([grey, grey * 1.07, grey * 1.13], 1) + 0.055) / 1.055) ** 2.4 / LEVER_FACTOR
+    rows = np.hstack([1.055 * lin ** (1 / 2.4) - 0.055, np.ones((n, 1))])[::-1]
+    return kit.image("lever_grey", np.repeat(rows[:, None], 8, 1))
+
+
+def lever_knob(name, mats):
+    """The fuel quantity selector: a bar handle across a round base, its pointer end +y. Its shape and sizes are read
+    off an F-15 panel photo from the seat (docs/f15i.md §4.1): the base 22 mm across, the handle 10 mm wide and 20 mm
+    off the panel, its sides flaring into the base, its tail rounded over the rim, its front face sloping down to the
+    rim; the white pointer on its black inlay runs from the rim up that slope and ends in an arrow on the top."""
+    mm = 0.001
+    front = lambda z: 10.9 - 3.6 * max(0.0, z - 2.5) / 17.5  # the front face's y at height z
+
+    def ring(z, w, r, inset=0.0):
+        """The section at height z: a bar of half width w (its front corners rounded) cut by the circle r."""
+        f, c = r if w >= r else front(z) - inset, 1.4  # (the base: a full circle)
+        half = [((w - c) * k / 6, f) for k in range(6)] + [(w - c + c * math.sin(a), f - c + c * math.cos(a))
+                                               for a in (0.0, math.pi / 8, math.pi / 4, math.pi * 3 / 8, math.pi / 2)]
+        half += [(w, f - c - (f - c + r) * k / 10) for k in range(1, 11)] + [(w * (1 - k / 6), -r) for k in range(1, 7)]
+        pts = half + [(-x, y) for x, y in half[-2:0:-1]]
+        k = [min(1.0, r / math.hypot(x, y)) for x, y in pts]
+        return [(x * a * mm, y * a * mm, z * mm) for (x, y), a in zip(pts, k)]
+
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    rows = [[bm.verts.new(p) for p in ring(*sec)] for sec, _ in LEVER]
+    v = {p: (8 * k + 0.5) / (8 * (len(LEVER) - 1) + 1) for k, row in enumerate(rows) for p in row}
+    for a, b in zip(rows, rows[1:]):
+        for i in range(len(a)):
+            bm.faces.new((a[i - 1], b[i - 1], b[i], a[i]))
+    bm.faces.new(rows[-1])
+    for face in bm.faces:
+        for loop in face.loops:
+            loop[uv].uv = (0.5, v[loop.vert])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = f35._mesh(name, bm, mats.lever_grey)
+    o.data.shade_smooth()
+    o.data.set_sharp_from_angle(angle=math.radians(40))
+
+    def strip(suffix, path, off, mat):
+        """A ribbon on the front face and the top through `path` [(y, z, half width)], `off` mm proud."""
+        bm = bmesh.new()
+        rows = [[bm.verts.new((s * w * mm, (y + (off if z < 20.0 else 0.0)) * mm, (z + (off if z > 18.9 else 0.0)) * mm))
+                 for s in (1, -1)] for y, z, w in path]
+        for (a, b), (c, d) in zip(rows, rows[1:]):
+            bm.faces.new((a, c, d, b))
+        f35._mesh(name + suffix, bm, mat)
+        return name + suffix
+
+    edge = [(front(z) - d, z) for z, d in ((2.5, 0.0), (18.9, 0.0), (19.6, 0.2), (20.0, 0.7))]
+    return [name,
+            strip("_inlay", [(y, z, 1.9) for y, z in edge] + [(-2.4, 20.0, 1.9)], 0.15, mats.dial),
+            strip("_index", [(y, z, 0.65) for y, z in edge] + [(3.6, 20.0, 0.65), (1.4, 20.0, 1.4), (0.7, 20.0, 1.4),
+                                                             (0.6, 20.0, 0.7), (-1.0, 20.0, 0.7)], 0.3, mats.label)]
+
+
 def label(m, text, u, v, mats, size=0.0046):
     f35.lab(m @ Matrix.Translation((u, v, 0.0)), text, 0, 0, mats, size=size)
 
@@ -391,7 +465,7 @@ def main_panel(mats):
     # The selector at the centre of the face's printed arc, its seven positions 45 deg apart (BIT to CONF TANK,
     # TANK 1 up); the bingo knob under "BINGO".
     f35.put_rotary("FUEL_QTY_SEL", fo3(963, 1060, 0.012, "R"), mats, "f15i/fuel/qty-sel", ("",) * 7, deg=45.0,
-                   r=0.0085, h=0.012, ribs=8, mat=mats.hud_mount)
+                   knob=lever_knob)
     f35.put_rotary("FUEL_BINGO_SET", fo3(1002, 983, 0.012, "R"), mats, "f15i/fuel/bingo-set", ("", ""), r=0.0042)
     # The counters' windows where the face leaves room for them (P1): TOTAL over "TOTAL LBS", LEFT and RIGHT under
     # their words, either side of "LBS" (cockpit3d.gd _f15_levers writes the figures).
@@ -1702,6 +1776,8 @@ def export(out):
             m["pbrMetallicRoughness"]["baseColorFactor"] = [FACE_FACTOR] * 3 + [1.0]
         if m["name"] == "f15e_arch":
             m["pbrMetallicRoughness"]["baseColorFactor"] = [arch.TEX_FACTOR] * 3 + [1.0]
+        if m["name"] == "lever_grey":
+            m["pbrMetallicRoughness"]["baseColorFactor"] = [LEVER_FACTOR] * 3 + [1.0]
     glb_ktx2.write_glb(tmp, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])
                                   for v in doc["bufferViews"]])
     if os.environ.get("KEEP_PNG"):  # a research render's copy (Blender cannot read the KTX2 textures)
@@ -1713,7 +1789,7 @@ def export(out):
         # (the face's and the hood's dark tone images stay PNG: see FACE_FACTOR's note)
         glb_ktx2.convert(tmp, out, uastc_all=True,
                          keep_mats=("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit",
-                                    "f15e_mpd_top_lit", "f15e_arch"))
+                                    "f15e_mpd_top_lit", "f15e_arch", "lever_grey"))
         os.remove(tmp)
 
     def lens(key):
@@ -1725,8 +1801,8 @@ def export(out):
             "day_fill": DAY_FILL, "day_fills": DAY_FILLS,
             "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
             "night_atlas": f35.NIGHT_ATLAS,
-            # the arch as the plain colours beside it (at NIGHT_ATLAS it outshone them)
-            "night_fills": {"f15e_arch": 1.2},
+            # the arch and the fuel selector as the plain colours beside them (at NIGHT_ATLAS they outshone them)
+            "night_fills": {"f15e_arch": 1.2, "lever_grey": 1.2},
             "night_glow": {"label": [0.18, 0.6, 0.25], "f15e_console_legend": CONSOLE_GLOW},
             "lamps": {node: {"key": key, "hide": key == "hud_bit", "colour": lens(colour)}
                       for node, (o, key, colour) in LAMPS.items()},

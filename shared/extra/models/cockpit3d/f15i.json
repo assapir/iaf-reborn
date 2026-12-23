@@ -33,7 +33,8 @@
  ],
  "night_atlas": 2.6,
  "night_fills": {
-  "f15e_arch": 1.2
+  "f15e_arch": 1.2,
+  "lever_grey": 1.2
  },
  "night_glow": {
   "label": [

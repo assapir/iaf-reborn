@@ -644,13 +644,13 @@ def put_toggle(node, m, mats, prop, lo=0.0, hi=1.0, modelled=None, rest=None, gu
 
 
 def put_rotary(node, m, mats, prop, labels, deg=45.0, modelled=0.0, r=0.0065, h=0.010, mat=None, ribs=0, rest=None,
-               size=0.0030, radius=None, slide=False, spring=None, label_at=None, skirt=True):
+               size=0.0030, radius=None, slide=False, spring=None, label_at=None, skirt=True, knob=None):
     """A rotary of len(labels) positions `deg` apart printed round it (clockwise from the first), or with `slide` a
-    continuous knob 0..1 over 300 deg."""
+    continuous knob 0..1 over 300 deg. `knob(name, mats)`: builds another knob than rotary_knob, returns its parts."""
     p = "c_" + node
     parts = []
-    placed(m, lambda: parts.extend(rotary_knob(p, mats, r, h, mat or mats.knob, ribs=ribs,
-                                              skirt=skirt)))
+    placed(m, lambda: parts.extend(knob(p, mats) if knob else
+                                   rotary_knob(p, mats, r, h, mat or mats.knob, ribs=ribs, skirt=skirt)))
     if slide:
         anim = {"factor": -300.0, "offset": 150.0}
         c = {"prop": prop, "mode": "slide", "min": 0.0, "max": 1.0, "step": 0.05, "wrap": False, "modelled": 0.5}

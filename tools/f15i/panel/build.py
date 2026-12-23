@@ -257,8 +257,7 @@ for i, (x, y, r) in enumerate(D["knobs"]):
     # the UFC's: on its body (item 5, 30 mm proud) above its foot; the row under it on the HUD panel, its bases 26 mm proud
     # (P1: their caps at its y 700-705 of 1420 x 950); the volume knobs (the two columns by the keypad) 2 cm tall
     knob(i, x, y, r, "U", 0.03 if y < 760 else 0.026, 0.008 if y not in (692.5, 742) else 0.020)
-# The fuel quantity indicator's selector (FO-3's round knob at the foot of item 18):
-# (cockpit3d.py's FUEL_QTY_SEL, a knob of its own)
+# The fuel quantity indicator's selector at the foot of item 18: cockpit3d.py's FUEL_QTY_SEL
 # The UFC's display: six windows, one a row of option buttons, divided by the bezel's dark bars (P1: ~16 px tall of a
 # 28 px pitch, ~38/28/28 of 255, their top edges ~54; at P1's y 452-579 through the U fold, reviews 24, 25), from the
 # glass to 1 mm proud of the bezel
