@@ -261,7 +261,7 @@ func _hc() -> Color:
 	if c != null:
 		return c
 	if _glow:
-		return p43(Settings.hud_brightness, mode_light(Settings.hud_brt_switch, cockpit.daylight))
+		return p43(Settings.hud_brightness * vid_brt(), mode_light(Settings.hud_brt_switch, cockpit.daylight))
 	var h: Color = cockpit.hud_colour()
 	if cockpit.night and not real.is_empty() and h.r == 0.0 and h.g < REAL_NIGHT_GREEN.g:
 		return REAL_NIGHT_GREEN
@@ -270,6 +270,12 @@ func _hc() -> Color:
 
 ## The Real HUD's darkest green at night (cockpit.gd HUD_COLOURS' fifth).
 const REAL_NIGHT_GREEN := Color8(0, 0x88, 0)
+
+
+## Ours, the F-15I's VID BRT knob on the HUD control panel: its factor on the symbols and the raster (1 elsewhere).
+func vid_brt() -> float:
+	return float(cockpit.mpd.hud_ctl().brt) if cockpit.mpd != null else 1.0
+
 
 # --- Modern IAF's HUD light (Settings.hud_daylight; docs/real-hud.md "Modern IAF's HUD light") ---------------------
 

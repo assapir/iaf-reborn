@@ -141,8 +141,7 @@
 "status": "works"
 },
 "JETT_KNOB": {
-"status": "moves",
-"note": "The selective jettison is not built for this jet."
+"status": "works"
 },
 "EMER_JETT": {
 "status": "works",

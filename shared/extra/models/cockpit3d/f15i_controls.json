@@ -35,6 +35,7 @@
 "MASTER_ARM": {"system": "master_arm"},
 "SLIPWAY": {"system": "air_refuel"},
 "EMER_JETT": {"system": "emer_jett"},
+"JETT_KNOB": {"system": "jett_knob"},
 "FIRE_EXT": {"system": "fire_push", "click_to": -1},
 "lamp_master_caution_0": {"system": "master_caution"},
 "lamp_eng_fire_0": {"system": "f15:fire_push_l!"},

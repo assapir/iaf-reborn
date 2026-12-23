@@ -559,6 +559,9 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 				if not tv.flight.start_on("l_hdpt"):
 					return 0.0
 				return 1.0 if tv.weapons.nav == null or tv.weapons.nav.flir_stby else 2.0
+		"jett_knob":  # the F-15I's SELECT JETT knob: OFF, COMBAT, A/A, A/G (IafMpd, jettison.rs)
+			if tv.cockpit.mpd != null:
+				return float(tv.cockpit.mpd.jett_position())
 		"rdr_alt15":  # the F-15I's RDR ALT: ON while the radar altimeter's switch is on (start.rs Start::position, as
 			# "rdr_alt": it follows the click at once); off, OVERRIDE if the switch was put there
 			if tv.flight != null:
@@ -780,6 +783,9 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"flcs_reset":  # the FLT CONTROL panel's FLCS RESET, spring-loaded to OFF: command 295 at RESET
 			if on:
 				tv._press([295, 0, 0])
+		"jett_knob":
+			if tv.cockpit.mpd != null:
+				tv.cockpit.mpd.jett_knob(roundi(v))
 		"emer_jett":  # the push: command 72
 			if on:
 				tv._press([72, 0, 0])

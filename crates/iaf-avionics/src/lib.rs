@@ -31,6 +31,7 @@ pub mod heights;
 pub mod hud;
 pub mod imode;
 pub mod ins;
+pub mod jettison;
 pub mod lod;
 pub mod map_clip;
 pub mod master;

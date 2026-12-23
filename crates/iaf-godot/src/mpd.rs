@@ -4,6 +4,7 @@
 
 use godot::prelude::*;
 use iaf_avionics::f15_formats as fm;
+use iaf_avionics::jettison::{self, Page, Susp};
 use iaf_avionics::mpd::{self, Mpd};
 use iaf_flight::ows;
 
@@ -243,6 +244,109 @@ impl IafMpd {
     #[func]
     fn vtrs_press(&mut self, pb: i64) {
         self.mpd.vtrs.press(pb.clamp(1, 20) as u8);
+    }
+
+    /// The HUD control panel's switches: 0 the SYM switch (NORM / REJ), 1 VID CONT and 2 VID BRT to their next step,
+    /// 3 the test button held, 4 let go.
+    #[func]
+    fn hud_press(&mut self, what: i64) {
+        let h = &mut self.mpd.hud;
+        match what {
+            0 => h.rej = !h.rej,
+            1 => h.step_cont(),
+            2 => h.step_brt(),
+            _ => h.test = what == 3,
+        }
+    }
+
+    /// {rej, test, brt, cont}: brt and cont the knobs' factors (cont 0 the raster off).
+    #[func]
+    fn hud_ctl(&self) -> VarDictionary {
+        let h = self.mpd.hud;
+        vdict! { "rej" => h.rej, "test" => h.test, "brt" => fm::VID_BRT[h.brt], "cont" => fm::VID_CONT[h.cont] }
+    }
+
+    /// The ARMT format's push button on its jettison pages (`jettison.rs`; `facts`: per pylon 0..8, STORE 1, AAM 2,
+    /// POD 4, RACK 8). False: the format's own button (a station select).
+    #[func]
+    fn jett_press(&mut self, pb: i64, facts: PackedInt32Array) -> bool {
+        self.mpd.jett.press(pb.clamp(1, 20) as u8, facts.as_slice())
+    }
+
+    /// {knob (0 OFF, 1 COMBAT, 2 A/A, 3 A/G), page (0 the ARMT format, 1 CBT JETT, 2 A/A, 3 A/G JETTISON), trng,
+    /// edit (the program being entered, -1 none), groups (the picks: bit per top button, PB20 first), susp (0 STORE,
+    /// 1 RACK, 2 PYLON, -1 none), store (a store aboard), programs [2 lines], aa_sel (-1), aa [6 loaded]: PB1, PB5,
+    /// PB15, PB12, LEFT PYLON PB2, RIGHT PYLON PB14}.
+    #[func]
+    fn jett_state(&self, facts: PackedInt32Array) -> VarDictionary {
+        let (j, f) = (&self.mpd.jett, facts.as_slice());
+        let page = j.page();
+        let (groups, susp) = match (page, j.editing) {
+            (Page::Cbt, Some((_, p))) => (p.groups, Some(p.susp)),
+            (Page::Cbt, None) => (0, Some(Susp::Store)), // fig. 1-55: STORE boxed as it opens
+            (Page::Ag, _) => (j.ag_groups, Some(j.ag_effective(f))),
+            _ => (0, None),
+        };
+        let programs: PackedStringArray =
+            (0..2).map(|n| GString::from(&jettison::program_line(n, j.programs[n]))).collect();
+        let aa: VarArray = (0..6).map(|k| jettison::aa_item_loaded(f, k).to_variant()).collect();
+        vdict! {
+            "knob" => i64::from(j.knob), "trng" => j.trng, "page" => match page {
+                Page::Main => 0,
+                Page::Cbt => 1,
+                Page::Aa => 2,
+                Page::Ag => 3,
+            },
+            "edit" => j.editing.map_or(-1, |e| e.0 as i64), "groups" => i64::from(groups),
+            "susp" => susp.map_or(-1, |s| s as i64), "store" => jettison::store_aboard(f), "programs" => &programs,
+            "aa_sel" => j.aa_sel.map_or(-1, |k| k as i64), "aa" => &aa,
+        }
+    }
+
+    /// The SELECT JETT knob to position `v`.
+    #[func]
+    fn jett_knob(&mut self, v: i64) {
+        self.mpd.jett.knob = v.clamp(0, 3) as u8;
+    }
+
+    #[func]
+    fn jett_position(&self) -> i64 {
+        i64::from(self.mpd.jett.knob)
+    }
+
+    #[func]
+    fn jett_turn(&mut self, d: i64) {
+        self.mpd.jett.turn(d);
+    }
+
+    /// The UFC's ENTR: the combat jettison program being entered is stored.
+    #[func]
+    fn jett_enter(&mut self) {
+        self.mpd.jett.enter();
+    }
+
+    /// The PACS is in its training mode: the releases are simulated (HUD window 21 TRNG).
+    #[func]
+    fn trng(&self) -> bool {
+        self.mpd.jett.trng
+    }
+
+    /// The JETT button: the pylons that leave, [[station, level (0 STORE, 1 RACK, 2 PYLON), late]].
+    #[func]
+    fn jett(&mut self, facts: PackedInt32Array, gear_down: bool, oride: bool) -> VarArray {
+        self.mpd
+            .jett
+            .jett(facts.as_slice(), gear_down, oride)
+            .iter()
+            .map(|d| {
+                let level = match d.susp {
+                    Susp::Store => 0,
+                    Susp::Rack => 1,
+                    Susp::Pylon => 2,
+                };
+                varray![d.station as i64, level, d.late].to_variant()
+            })
+            .collect()
     }
 
     /// Display `u`'s RCD push button: its non-programmed recording on or off (two displays at most).

@@ -72,7 +72,7 @@ displays (MPD / MPCD frame, menus, rotation, take command), the UFC, the HUD, th
 the IFF and the interference blanker, and the stores jettison systems with the armament panel. Where the flight manual
 holds only a reference (radar, the LANTIRN pods, TEWS, PACS, the weapons: "Refer to TO 1F-15E-34-1-1", which is not
 public), the section says so, gives what the project's own sources record (docs/f15i.md) and marks the rest open. The
-Ra'am's displays, radar format, UFC, selective jettison and navigation formats are not built (docs/f15i.md §4,
+Ra'am's displays, radar format, UFC and navigation formats are not built (docs/f15i.md §4,
 research/f15i.md §10 phases 4a to 4h and 5): each section's "In the sim" box says "not in the game yet" and lists
 what is not modelled; chapter 6 therefore describes the real jet's controls first and the sim's keys after. Pictures
 of the cockpit show it as the player sees it, the shell setup makes from the FlightGear F-15 included (the user, 19

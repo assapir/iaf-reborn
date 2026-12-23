@@ -376,6 +376,18 @@ impl Fm {
         }
     }
 
+    /// Ours: external tanks leave with their fuel, `ext_kg` of capacity staying (6-DoF). False: the original model,
+    /// which has one total (`set_fuel`).
+    pub fn jettison_tanks(&mut self, ext_kg: f32, centre_kg: f32) -> bool {
+        match self {
+            Fm::Original(_) => false,
+            Fm::SixDof(s) => {
+                s.jettison_tanks(ext_kg, centre_kg);
+                true
+            }
+        }
+    }
+
     pub fn set_stores(&mut self, mass_kg: f32, di_left: f32, di_right: f32) {
         match self {
             Fm::Original(a) => a.set_stores(mass_kg, di_left, di_right),

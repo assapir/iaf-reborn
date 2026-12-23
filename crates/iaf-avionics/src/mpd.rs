@@ -9,7 +9,8 @@
 //! 2 the MPCD (the colour one), in `mfd.gd`'s index order. Only the front seat: the player flies it (docs/research/
 //! f15i.md §3.3).
 
-use crate::f15_formats::{Bit, OwsMatrix, Recording, Vtrs};
+use crate::f15_formats::{Bit, HudPanel, OwsMatrix, Recording, Vtrs};
+use crate::jettison::Jettison;
 
 /// Master modes (the HUD control panel's A/A, A/G, NAV and INST buttons, fig. 1-27).
 pub const NAV: u8 = 0;
@@ -152,6 +153,9 @@ pub struct Mpd {
     /// The formats' own logic (`f15_formats`): the VTRS, BIT, the OWS matrix, ATDP TEST selected (ENG).
     pub vtrs: Vtrs,
     pub bit: Bit,
+    pub hud: HudPanel,
+    /// The selective jettison and the PACS training mode.
+    pub jett: Jettison,
     pub ows: OwsMatrix,
     pub atdp: bool,
     /// What the VTRS records this frame.
@@ -203,6 +207,8 @@ impl Default for Mpd {
             marks: 0,
             vtrs: Vtrs::default(),
             bit: Bit::default(),
+            hud: HudPanel::default(),
+            jett: Jettison::default(),
             ows: OwsMatrix::default(),
             atdp: false,
             rec: Recording::default(),

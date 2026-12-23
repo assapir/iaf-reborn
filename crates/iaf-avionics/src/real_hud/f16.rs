@@ -227,7 +227,9 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
             marker(p, fpm, i.mr(5.0), i.mr(10.0), i.mr(5.0));
         }
         if let Some(tf) = &pn.tf {
-            tf_cues(p, i, f, fpm, tf);
+            // The fly-up's legend stays over the heading scale in its lower position.
+            let low = if mode != 3 && scales && hdg_y > f.centre_y() { hdg_y - 16.0 } else { f.bottom };
+            tf_cues(p, i, f, fpm, tf, low);
         }
         // LOW beside the marker: a bomb released now hits before its fuze arms (dash-34 p. 1-173; ours right of it).
         if dv.is_some_and(|d| d.low) {
@@ -347,10 +349,12 @@ pub(super) fn tf_box(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue)
 
 /// The TFR's cues (modern-iaf/docs/weapons.md §7.4; research/pods.md §3.3, secondary; sizes and places ours): the TF
 /// box, which the pilot flies the flight path marker into, held inside the field; LIMIT left of it and NO TER right of
-/// it; the fly-up's legend flashing under the field's centre. The F-15E HUD (the Ra'am's) draws the same box, its legends
+/// it; the fly-up's legend flashing under the field's centre, its baseline never below `low`.
+/// The F-15E HUD (the Ra'am's) draws the same box, its legends
 /// in windows 8 and 9 (`f15e`).
-pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue) {
-    let (c, h) = tf_box(p, i, f, fpm, tf);
+pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue, low: f64) {
+    // TF FAIL: the box is gone with the TFR; the legend stands where it would have it.
+    let (c, h) = if tf.failed() { (fpm, i.mr(5.0)) } else { tf_box(p, i, f, fpm, tf) };
     if tf.limit {
         p.push(text((c.0 - h - 4.0, c.1 + 3.0), "LIMIT", Align::Right));
     }
@@ -360,7 +364,7 @@ pub(super) fn tf_cues(p: &mut Vec<Prim>, i: &Input, f: Field, fpm: P, tf: &TfCue
     if let Some(s) = tf.fly_up
         && flash_on(i.time_s)
     {
-        p.push(text((0.5 * (f.left + f.right), f.centre_y() + i.mr(40.0)), s, Align::Centre));
+        p.push(text((0.5 * (f.left + f.right), (f.centre_y() + i.mr(40.0)).min(low)), s, Align::Centre));
     }
 }
 
@@ -1197,6 +1201,25 @@ mod tests {
             assert!(t.contains(&want), "{want} in {t:?}");
         }
         assert!(!t.contains(&"ARM"), "NAV: no ARM");
+    }
+
+    #[test]
+    fn tf_fail_stays_over_the_heading_scale() {
+        let mut i = input(Jet::F16);
+        i.fpm = Some((0.0, 0.0));
+        i.time_s = 0.0;
+        i.panel.tf = Some(TfCue { fly_up: Some("TF FAIL"), ..TfCue::default() });
+        let fr = frame(FIELD, &i, 1.0, false);
+        let at = |list: &[Prim], want: &str| {
+            list.iter().find_map(|p| match p {
+                Prim::Text { text, .. } if text == want => Some(bbox(p)),
+                _ => None,
+            })
+        };
+        let legend = at(&fr.field, "TF FAIL").expect("the legend");
+        let heading = at(&fr.outer, "352").expect("the boxed heading");
+        // The scale's ticks reach 12 px over its labels' baseline.
+        assert!(legend.3 <= heading.3 - 12.0 || legend.1 >= heading.3, "{legend:?} on {heading:?}");
     }
 
     #[test]

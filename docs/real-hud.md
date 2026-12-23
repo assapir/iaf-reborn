@@ -362,7 +362,7 @@ Ours (what `f15e.rs` draws):
   than the real HUD's; inferred). The heading scale is 90 px wide (the figure's would put its labels 3 px apart at
   the game's font; inferred).
 - Drawn: window 2A (`T 450` / `G 450` while the UFC selects it), 3 and 15 (`OBST`, a turn's obstacle), 4 (`IN CMD`),
-  8 and 9 (above and below the velocity vector: the fly-up's legend; `LIMIT` `NO TER`, side by side: ours, the TO shows one at a time and gives no order), 16 (the INS titling, f15i.md);
+  8 and 9 (above and below the velocity vector: the fly-up's legend, `TF FAIL` among them; `LIMIT` `NO TER`, side by side: ours, the TO shows one at a time and gives no order), 16 (the INS titling, f15i.md);
   the TF bank limit carets on the bank scale; the
   velocity vector caged by the laser fire button (NAV, the HUD in command, TO p. 1-69; p. 1-102 also names A/G, not built;
   flashing, with the dashed ghost vector at the true velocity; also while snap-look or look-into-turn shifts the picture); in A-G the TD box on the designated point (the radar's, or the one the targeting pod tracks),
@@ -385,9 +385,9 @@ Ours (what `f15e.rs` draws):
   without one, its flight data's MaxG.
 - The missile letter: P for the Python 5 (inferred; the manual lists no Python); none for the Python 3 / 4 and the
   AIM-9X (the manual lists none; open).
-- Not drawn: window 21, `TRNG` in all master modes while the armament control system (PACS) is in a training mode
-  (TO p. 1-81); its training programs and loads come with the mission data from the data transfer module (p. 1-44), and
-  the sim has no training stores or training releases. Also not drawn: PDT altitude, command velocity,
+- Window 21, under window 20: `TRNG` in all master modes while the armament control system (PACS) is in a training
+  mode (TO p. 1-81), which the ARMT format's TRNG button sets ([f15i.md](f15i.md) §4.2; the button inferred).
+- Not drawn: PDT altitude, command velocity,
   a laser firing legend (the TO shows none; lasing draws the range bar).
 - Held symbols (the TF command box or bar, windows 8 and 9, the ghost vector, the MRM steering dot, the GPS bomb's
   box) stay whole inside the field and above the HUD camera, which stands in front of the combiner's foot in our

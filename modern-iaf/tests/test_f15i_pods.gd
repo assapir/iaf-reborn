@@ -105,6 +105,18 @@ func _nav(tv: Node, nav, ctl) -> void:
 	sw[nav.TF_RDR] = 1.0
 	await frames(5)
 	check(String(nav.out.get("fly_up", "")) == "TF FAIL", "TF RDR STBY under automatic TF: TF FAIL (%s)" % [nav.out])
+	check(nav.hud_tf() != null, "TF FAIL reaches the HUD")
+	# The frame the HUD draws, over a second: the legend flashes.
+	var on := 0
+	var frames_n := 0
+	var until := float(tv.cockpit.state.get("time", 0.0)) + 1.0
+	while float(tv.cockpit.state.get("time", 0.0)) < until:
+		await frames(1)
+		frames_n += 1
+		var drawn: Dictionary = tv.cockpit.hud.real_hud()
+		for layer in ["field", "outer"]:
+			on += int("TF FAIL" in drawn.get(layer, [null, null, []])[2])
+	check(on > 0 and on < frames_n, "TF FAIL flashes on the drawn HUD (%d of %d frames)" % [on, frames_n])
 	sw[nav.TF_RDR] = 0.0
 	tv._command([242, 0, 0])
 	await frames(3)

@@ -185,5 +185,6 @@ func jet(unit: String, pod: String, kind: int) -> void:
 		nav.rf = 2
 	await frames(5)
 	check(String(nav.out.get("fly_up", "")) == "TF FAIL", "RF SILENT under automatic TF: TF FAIL (%s)" % [nav.out])
+	check(nav.hud_tf() != null, "TF FAIL reaches the HUD")
 	tv.queue_free()
 	await frames(3)

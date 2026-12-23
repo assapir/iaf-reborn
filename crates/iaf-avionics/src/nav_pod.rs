@@ -229,6 +229,8 @@ impl Tfr {
         if !operating {
             self.was_active = false;
             self.over_s = 0.0;
+            // A fly-up the TFR called ends with it: only TF FAIL holds.
+            self.fly_up = self.fly_up.filter(|f| *f == FlyUp::Fail);
             c.fly_up = self.fly_up.filter(|_| !sw.paddle);
             c.g_cmd = FLY_UP_G;
             c.flies = c.fly_up.is_some();
@@ -442,6 +444,12 @@ mod tests {
 
     #[test]
     fn tf_fail_when_the_tfr_stops_under_automatic_tf() {
+        // A manual TF fly-up goes with the TFR.
+        let manual = Switches { adv: false, man_flyup: true, ..ON };
+        let mut m = Tfr::default();
+        assert_eq!(m.step(&flat(100.0, 0.0), manual, 0.1).fly_up, Some(FlyUp::Low));
+        assert_eq!(m.step(&flat(100.0, 0.0), Switches { rf: Rf::Silent, ..manual }, 0.1).fly_up, None);
+
         let mut t = Tfr::default();
         t.step(&flat(300.0, 0.0), ON, 0.1);
         let c = t.step(&flat(300.0, 0.0), Switches { rf: Rf::Silent, ..ON }, 0.1);

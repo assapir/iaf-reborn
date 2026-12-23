@@ -3,6 +3,14 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's HUD control panel and TF FAIL (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be
+  NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** INST, DAY / AUTO / NIGHT, the SYM switch at REJ, VID BRT
+  and VID CONT, the test pattern, and the back-up HUD with the central computer off (the HUD format reads STBY). `TF
+  FAIL` shows on the F-15I's and the F-16s' HUD when the TF radar stops under automatic terrain following.
+- **The F-15I Ra'am's selective jettison and PACS training mode (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there
+  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.2):** the SELECT JETT knob and its button, the CBT
+  JETT programs, the A/A and A/G jettison pages of the ARMT format, and TRNG (HUD window 21; releases simulated).
+  Tests: `jettison.rs`, `test_f15i_jettison.gd`. Inferred: the list in that section.
 - **Setup mends a bad download (2026-12-22, the user: "important: fix the setup!"; GitHub issue 5;
   [../../docs/setup.md](../../docs/setup.md) "Running only what changed"):** ETH's canopy tiles come from the share's
   direct addresses, so the scenery step downloads again; an empty or short answer is a failed download, asked for
@@ -1303,7 +1311,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The Sufa's up-front controls, HUD panel, navigation and DGFT (2026-11-17, avionics-plan.md slice 5 part A,
   G2, G17, G18, G28, G29; [ufc.md](ufc.md)):** every DED page the sim can feed with data entry on keys and the 3D
   ICP (STPT editing, markpoints 26–30, BINGO, ALOW, CRUS, TIME, T-ILS with TACAN to the bases, INS, BULL, LASR,
-  COM1 / COM2 and the backup UHF); the HUD control panel's switches, ALIGN, SIM and the SOI asterisk; no steering
+  COM1 / COM2 and the backup UHF); the F-16s' HUD control panel's switches (the Ra'am's work by keys), ALIGN, SIM and the SOI asterisk; no steering
   until the INS navigates; DGFT / MSL OVRD on V / Shift + V; the EHSI's TCN. The break X (G2): steady on a lock inside
   Rmin, flashing at the GAAF advisory from the radar altitude, none with RDR ALT off; the frame is reborn's F-16 Real
   HUD's (`modern-iaf/tests/test_sim_hud.gd`).

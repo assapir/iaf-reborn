@@ -3798,6 +3798,8 @@ func _command(cmd: Array) -> bool:
 			weapons.dispense(550)  # flare (event 0x45)
 		98:
 			weapons.nav_key(p1)
+			if p1 == 0 and cockpit.mpd != null:  # the F-15I's NAV master mode button: out of INST too
+				cockpit.master_button(0)
 		99:
 			weapons.master_key()
 		107:
@@ -3920,6 +3922,9 @@ func _command(cmd: Array) -> bool:
 			# Ours, Modern IAF's F-16 ICP (its keys.json Alt + digits and the rest, the 3D cockpit's ICP buttons): p1 the
 			# key (IafUfc.press's numbers; modern-iaf/docs/ufc.md).
 			# The F-15I's UFC takes the same numbers (IafUfc.f15_press; docs/f15i.md §4.5).
+			# The F-15I's ENTR also stores the combat jettison program being entered on the ARMT format.
+			if p1 == 10 and cockpit.mpd != null:
+				cockpit.mpd.jett_enter()
 			if cockpit.ufc != null:
 				# The F-15I's TOD taken from the net: its tones in the headset (TO 1F-15E-1 p. 1-121).
 				if cockpit.ufc_press(p1) == "tod" and radio != null:
@@ -4005,6 +4010,19 @@ func _command(cmd: Array) -> bool:
 			# p1 4 the COOLIE switch inboard: the NCTR and the EWWS on or off (TO fig. 1-17 sheet 1).
 			elif p1 == 4 and weapons != null and cockpit.mpd != null:
 				_cockpit_note(weapons.ewws_nctr_activate())
+			# The HUD control panel (TO fig. 1-21): p1 5 its INST master mode button; 6 the SYM switch, 7 VID CONT and 8
+			# VID BRT to their next step, 9 the test button held, 10 let go (IafMpd hud_press). Its NAV button is the N key,
+			# A/A and A/G the ']' and '[' keys.
+			elif p1 == 5 and weapons != null and cockpit.mpd != null:
+				weapons.nav_key(0)
+				cockpit.master_button(3)
+			elif p1 >= 6 and p1 <= 10 and cockpit.mpd != null:
+				cockpit.mpd.hud_press(p1 - 6)
+			# The SELECT JETT knob (TO figs. 1-55 to 1-57): p1 11 / 12 turned clockwise / back, 13 its JETT button.
+			elif p1 in [11, 12] and cockpit.mpd != null:
+				cockpit.mpd.jett_turn(1 if p1 == 11 else -1)
+			elif p1 == 13 and weapons != null and cockpit.mpd != null:
+				weapons.jett_button()
 		300:
 			# Ours, the F-35I's panoramic display keys (Modern IAF's keys.json; pcd.gd key): p1 0 MENU, 1 / 2 its cursor,
 			# 3 select, 4 the next window, 5 widen, 6 enlarge, 7 SWAP, 8 the next preset.
@@ -4186,7 +4204,7 @@ func _command(cmd: Array) -> bool:
 			if addon != null and addon.has_method("throttle_off"):
 				addon.throttle_off()
 		217:
-			# Ours, Modern IAF: the F-16's HUD DAY / AUTO BRT / NIGHT switch (cockpit3d_controls.gd; no key sends it):
+			# Ours, Modern IAF: the HUD's DAY / AUTO BRT / NIGHT switch (cockpit3d_controls.gd; record 269 steps it):
 			# p1 0 the next position down, NIGHT back to DAY (a click); p1 > 0 one up toward DAY, < 0 one down toward
 			# NIGHT (the wheel). Kept in the settings file as a switch stays thrown.
 			var m := (
@@ -4821,7 +4839,7 @@ func _release_command(cmd: Array) -> void:
 		205:
 			if cockpit_3d != null:
 				cockpit_3d.body_held = false
-		17:
+		17, 305:  # 305 10: the F-15I's HUD test button let go
 			_command(cmd)  # ours: the held wheel brakes let go (a joystick button; a key's is _apply_held)
 		206, 230, 231, 293:
 			_switch_key(cmd)
@@ -5404,6 +5422,8 @@ func _process(delta: float) -> void:
 				)
 		cockpit.power = int(st.get("power", 2))  # the 6-DoF's ground start (Modern IAF); always 2 in the original game
 		cockpit.systems = st.get("systems", {})
+		# Ours, the F-15I: the CC failed (the GND PWR panel's CC switch at OFF): the HUD's back-up mode (inferred).
+		cockpit.cc_failed = int(flight.switch("gnd_pwr_cc")) == 2
 		# The F-15I in the air on its emergency generator alone (both main generators off line): only the front MPCD
 		# is lit, in the ADI format with the cautions (TO 1F-15E-1 p. 3-23; cockpit3d.gd, f15_mpd.gd).
 		# The jet's model JSON lists what stays lit (emer_gen_lit); a jet without the list keeps everything lit.

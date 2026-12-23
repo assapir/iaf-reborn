@@ -962,8 +962,8 @@ before. The autopilot drives either through the `autopilot::Host` trait (the `Ai
   F100-PW-229 0.76 / 1.94, F110-GE-100 0.64 / 2.05, F135 0.79 / 2.0 lb/lbf/h, the REAL rows' fuel flows over the
   ratings), never below the idle flow (military's TSFC × the static idle thrust × the density ratio, inferred); the
   mass and the inertia fall with the fuel (fuel and stores at the c.g., inferred). The game's stores add their mass,
-  and their drag index × 10⁻⁴ as ΔCD on the F-16's 300 ft² wing (§9.18). Drop tanks fill at the start and the jettison sets the fuel
-  and its maximum, as `Aircraft::set_fuel_capacity` / `set_fuel`. A dead engine gives no thrust.
+  and their drag index × 10⁻⁴ as ΔCD on the F-16's 300 ft² wing (§9.18). Drop tanks fill at the start and a jettisoned tank takes its
+  own fuel and capacity (`jettison_tanks`). A dead engine gives no thrust.
 * **Mach** (inferred: TP-1538 is low-speed data and no public F-16 table covers high Mach): the normal force × the
   lift-curve slope's Mach factor of a wing of the jet's aspect ratio (DATCOM's subsonic 2πA / (2 + √(4 + A²(1 − M²)))
   relative to Mach 0, up to Mach 1.0; Ackeret's 4 / √(M² − 1) from Mach 1.4; linear between); the wave drag rising

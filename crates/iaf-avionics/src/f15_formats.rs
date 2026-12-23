@@ -3,6 +3,42 @@
 //! fig. 1-12, pp. 1-39 to 1-41) and the video tape recorder set (VTRS, fig. 1-48, pp. 1-132 to 1-136). The frame
 //! (`mpd.rs`) holds one of each; `shared/cockpit/f15/<id>.gd` draws them.
 
+// --- The HUD control panel ------------------------------------------------------------------------------------------
+
+/// VID BRT's steps, the third the 12 o'clock it is usually left at (TO p. 1-69); the values are ours.
+pub const VID_BRT: [f64; 5] = [0.7, 0.85, 1.0, 1.15, 1.3];
+/// VID CONT's steps, the first its detented OFF (no raster; TO p. 1-69); the values are ours.
+pub const VID_CONT: [f64; 4] = [0.0, 0.5, 0.75, 1.0];
+
+/// The HUD control panel's switches (fig. 1-21) the sim keeps here: the SYM switch at REJ, VID BRT, VID CONT and the
+/// test button held. SYM BRT and DAY / AUTO / NIGHT are the sim's settings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HudPanel {
+    pub rej: bool,
+    pub brt: usize,
+    pub cont: usize,
+    pub test: bool,
+}
+
+impl Default for HudPanel {
+    /// NORM, VID BRT at 12 o'clock, VID CONT full (inferred).
+    fn default() -> Self {
+        HudPanel { rej: false, brt: 2, cont: VID_CONT.len() - 1, test: false }
+    }
+}
+
+impl HudPanel {
+    /// The next VID BRT step, round to the first.
+    pub fn step_brt(&mut self) {
+        self.brt = (self.brt + 1) % VID_BRT.len();
+    }
+
+    /// The next VID CONT step, round to OFF.
+    pub fn step_cont(&mut self) {
+        self.cont = (self.cont + 1) % VID_CONT.len();
+    }
+}
+
 // --- ENG ------------------------------------------------------------------------------------------------------------
 
 /// The engine format's rows with the F100-PW-229's display ranges and steps (TO p. 1-8A, "-229 ENGINES"): name, the
@@ -599,5 +635,17 @@ mod tests {
         v.rcd_press(2);
         assert_eq!(v.rcd, [true, true, false], "two displays at most");
         assert!(v.tape_min < TAPE_MIN);
+    }
+
+    #[test]
+    fn hud_panel_knobs_go_round_from_their_start() {
+        let mut p = HudPanel::default();
+        assert_eq!((VID_BRT[p.brt], VID_CONT[p.cont]), (1.0, 1.0));
+        p.step_cont();
+        assert_eq!(VID_CONT[p.cont], 0.0, "the detented OFF");
+        for _ in 0..VID_BRT.len() {
+            p.step_brt();
+        }
+        assert_eq!(p.brt, 2);
     }
 }

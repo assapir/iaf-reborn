@@ -69,6 +69,10 @@ fn panel(p: &VarDictionary) -> Panel {
         ins_title: get::<GString>(p, "ins_title").map(|s| s.to_string()).unwrap_or_default(),
         vv_caged: get(p, "vv_caged").unwrap_or(false),
         in_cmd: get(p, "in_cmd").unwrap_or(false),
+        trng: get(p, "trng").unwrap_or(false),
+        rej: get(p, "rej").unwrap_or(false),
+        test: get(p, "test").unwrap_or(false),
+        backup: get(p, "backup").unwrap_or(false),
     }
 }
 

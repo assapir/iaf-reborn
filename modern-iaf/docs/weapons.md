@@ -412,7 +412,7 @@ The ICP's FLIR rocker moves only: the format's OSBs set the gain.
 | Cues | LIMIT left of the TF box (the climb needed past the ride), NO TER right of it (terrain unknown ahead), the airspeed scale flashing outside 300–600 KCAS (ours) | — |
 | Fly-ups | 2 g (the source's "about 2 g"): FLY UP below half the SCP (ours), OBSTACLE when the path needed is 10° above the jet's, G-LIMIT past the ride for 1 s (ours); over once above the SCP with nothing ahead. The name flashes on the HUD and the voice calls "Pull up" (the GAAF's call). With automatic TF always; in manual TF with MANUAL TF FLYUP at ENABLE (DISABLE at the start, ours: no fly-up after take-off) | MANUAL TF FLYUP (Shift + F9) |
 | Paddle | held: no fly-up (the autopilot's paddle, one switch) | Shift + I (held) |
-| TF FAIL | the TFR stops (SILENT, the power lost) under automatic TF: wings level and a 2 g pull until ADV MODE is let go; the eyebrow's TF FAIL lamp lights | — |
+| TF FAIL | the TFR stops (SILENT, the power lost) under automatic TF: wings level and a 2 g pull until ADV MODE is let go; the eyebrow's TF FAIL lamp lights and `TF FAIL` flashes on the HUD, as every fly-up's name under its centre and over the heading scale in the lower position (place ours: no public source) | — |
 
 Open (no source found): LO TF's meaning; the dash-34's FLIR and TFR format layouts. **Tests:**
 `crates/iaf-avionics/src/nav_pod.rs` (the warm-up, the command, the fly-ups, TF FAIL, the stick law),
@@ -604,8 +604,8 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
     The record's `needs` `!tank` keeps the Loadout screen's Fly off and names the tank to take off (§7.1). In flight
     the release is held until the tanks are jettisoned.
   - *The emergency jettison* ejects the AIM-7s with the other stores ("all AIM-7 missiles"); it keeps the other
-    air-to-air missiles. The record's `jettison` says so. The selective jettison keeps them, as every air-to-air
-    missile (inferred).
+    air-to-air missiles. The record's `jettison` says so. The selective jettison drops them on its A/A page or with
+    their wing pylon; its A/G page keeps them ([../../docs/f15i.md](../../docs/f15i.md) §4.2).
   - *The HUD* shows M for it in the missile count (window 5).
   - *The HUD's window 19* shows the MRM time to go (`35 SEC`): before the launch, steady, the predicted time of flight
     in radar track between Rmax and Rmin; after it, flashing, the time to go of the AIM-7 or AIM-120 in flight; `LOST`

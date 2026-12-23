@@ -638,7 +638,6 @@ impl Ufc {
         let shift = std::mem::take(&mut self.f15.shift);
         match key {
             F15Key::Chord => {
-                // Hook for the combat jettison program (package A's A20, not built): its ENTER would select it here.
                 self.f15.chord_at = Some(nav.tod_s);
                 Effect::None
             }

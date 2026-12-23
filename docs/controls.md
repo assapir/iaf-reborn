@@ -178,6 +178,11 @@ Terms used on this page:
   back (modern-iaf/docs/cockpit.md §5.8, [mfd.md](mfd.md) §9). DMS left / right (records 149 / 150, Ctrl + `[` / `]`) move the cursor between its
   portals; DMS up / down give the sensor of interest to the helmet and back. The F-16's ICP keys (records 152–172)
   work the CNI; record 173 is the EHSI mode, 174 the backup UHF channel.
+  Records 268–273 are the F-15I's HUD control panel ([f15i.md](f15i.md) §4.1): Ctrl + Alt + I its INST master mode
+  button, Ctrl + Alt + Z the DAY / AUTO / NIGHT switch, Ctrl + Alt + J the SYM switch (REJ / NORM), Ctrl + Alt + N VID
+  CONT, Ctrl + Alt + U VID BRT, Ctrl + Alt + 0 the test button (held).
+  Records 274–276 are the F-15I's SELECT JETT knob ([f15i.md](f15i.md) §4.2): Ctrl + Alt + 5 turns it clockwise,
+  Ctrl + Alt + 6 back, Ctrl + Alt + 7 presses its JETT button.
   The F-15I's castle switch is the DMS records (147–150): forward the HUD, aft the MPCD, left and right the MPDs,
   each display stepping through its programmed formats. Record 264 (command 240 p1 4), Alt + F5, presses the castle
   switch; a move within 2 s then takes command of that display's format ([f15i.md](f15i.md) §4.2).

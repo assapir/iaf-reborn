@@ -62,6 +62,51 @@ const BREAK_PULL_G: f64 = 4.0;
 const BREAK_ONSET_S: f64 = 1.0;
 const BREAK_FLOOR_FT: f64 = 200.0;
 
+fn ladder_style(i: &Input) -> LadderStyle {
+    LadderStyle {
+        gap: i.deg(1.2),
+        len: i.deg(2.4),
+        horizon_len: i.deg(5.0),
+        tip: i.deg(0.35),
+        inner_tips: false,
+        bend: true,
+        both_labels: true,
+        signed: false,
+        bottom_band: 0.0,
+        top_band: 16.0,
+        zenith: Zenith::F15E,
+        horizon_tabs: true,
+    }
+}
+
+/// The test button's raster pattern (TO p. 1-69: an internally generated 18 x 28 test pattern; its content is not
+/// given, so a frame with a grid, inferred).
+fn test_pattern(p: &mut Vec<Prim>, f: Field) {
+    let (w, h) = (f.right - f.left, f.bottom - f.top);
+    for k in 0..=7 {
+        let x = f.left + w * f64::from(k) / 7.0;
+        p.push(line((x, f.top), (x, f.bottom)));
+    }
+    for k in 0..=6 {
+        let y = f.top + h * f64::from(k) / 6.0;
+        p.push(line((f.left, y), (f.right, y)));
+    }
+}
+
+/// HUD back-up mode (TO p. 1-82): the CC failed, the MPDP drawing. The gear-up format whatever the gear: the INS's
+/// pitch and bank (the ladder about the boresight and the bank scale) and the radar's altitude (their places and that
+/// nothing else is drawn: inferred).
+fn backup(fr: &mut Frame, f: Field, i: &Input) {
+    let fit =
+        Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
+    let (rx, _) = fit.at(RIGHT_X, 0.0);
+    let (_, by) = fit.at(LEFT_X, BOX_Y);
+    let agl = i.agl_ft.map_or("R OFF".into(), |a| format!("R {}", (a / 10.0).round() as i64 * 10));
+    fr.outer.push(text((rx, by + 3.0), agl, Align::Left));
+    bank_scale(&mut fr.outer, &fit, i.roll_deg, None);
+    ladder(&mut fr.field, i, i.boresight, f, ladder_style(i));
+}
+
 /// The field's centre and half sizes.
 struct Fit {
     c: P,
@@ -90,6 +135,14 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         _ => i,
     };
     let mut fr = Frame::default();
+    if i.panel.test {
+        test_pattern(&mut fr.field, f);
+        return fr;
+    }
+    if i.panel.backup {
+        backup(&mut fr, f, i);
+        return fr;
+    }
     let w = &i.weapons;
     let mode = w.hud_mode;
     let aa = matches!(mode, 1..=3);
@@ -99,12 +152,19 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     let fit =
         Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
     // The LANTIRN navigation pod's terrain following while its TFR works (`Panel::tf`, the F-16's cues: the pod's).
-    let tf = i.panel.tf.as_ref();
+    // Under TF FAIL only windows 8/9 stay: the box, the carets and the obstacle windows go with the TFR.
+    let tf_any = i.panel.tf.as_ref();
+    let tf = tf_any.filter(|t| !t.failed());
     let o = &mut fr.outer;
     // The part of the field a held symbol is held in: all of it above the HUD camera.
     let held_in = Field { bottom: fit.at(0.0, CAMERA_TOP).1, ..f };
 
-    heading(o, f, i);
+    // REJ drops the heading scale, the command heading, the pitch ladder and the bank scale, with the TF radar off
+    // (TO p. 1-68); in A-A the velocity vector too (p. 1-69).
+    let rej = i.panel.rej && tf_any.is_none();
+    if !rej {
+        heading(o, f, i);
+    }
     // Left: window 1 (boxed CAS), 2 (AoA); 5 (rounds / missiles), 6 (Mach, gear up), 7 (g, gear up).
     let (lx, by) = fit.at(LEFT_X, BOX_Y);
     // Outside the TF speed band the airspeed flashes (inferred: as the F-16's scale, research/pods.md §3.3).
@@ -232,8 +292,13 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
             right.push(format!("{m:<7}{}", if i.agl_ft.is_some() { "RALT" } else { "BARO" }));
         }
     }
+    // 21: TRNG while the PACS is in a training mode, in every master mode (TO "HUD Window 21"), under window 20.
+    let trng_row = right.len().max(4);
     for (k, t) in right.into_iter().enumerate() {
         o.push(text((rx, ly + k as f64 * ROW), t, Align::Left));
+    }
+    if i.panel.trng {
+        o.push(text((rx, ly + trng_row as f64 * ROW), "TRNG", Align::Left));
     }
     // The radar altimeter thermometer (NAV and A-G, a valid radar altitude up to its 1,500 ft top: ours, above it the
     // full bar would say nothing).
@@ -249,7 +314,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         o.push(text((sx + 3.0, sy + 3.0), format!("{}", (top_nm / 2.0) as i64), Align::Left));
     }
     // The bank scale in NAV, and in terrain following with NAV or A/G (p. 1-70).
-    if (mode == 0 || (ag && tf.is_some())) && !i.gear_down {
+    if (mode == 0 || (ag && tf.is_some())) && !i.gear_down && !rej {
         bank_scale(o, &fit, i.roll_deg, tf.map(|t| t.bank_limit_deg));
     }
 
@@ -280,21 +345,9 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         p.push(line((gx, gy - l), (gx, gy + l)));
     }
     if let Some(fpm) = i.fpm {
-        let style = LadderStyle {
-            gap: i.deg(1.2),
-            len: i.deg(2.4),
-            horizon_len: i.deg(5.0),
-            tip: i.deg(0.35),
-            inner_tips: false,
-            bend: true,
-            both_labels: true,
-            signed: false,
-            bottom_band: 0.0,
-            top_band: 16.0,
-            zenith: Zenith::F15E,
-            horizon_tabs: true,
-        };
-        ladder(p, i, fpm, f, style);
+        if !rej {
+            ladder(p, i, fpm, f, ladder_style(i));
+        }
         // The caged vector flashes (p. 1-69).
         if !caged || f16::flash_on(i.time_s) {
             marker(p, fpm, i.mr(6.0), i.mr(8.0), i.mr(5.0));
@@ -324,7 +377,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     }
     // Windows 8 (the TF warnings: the fly-up) above and 9 (its cautions) below the velocity vector, which they follow
     // (p. 1-72), held inside the field above the HUD camera.
-    if let Some(t) = tf {
+    if let Some(t) = tf_any {
         let (x, y) = held_in.inset(TF_WINDOW_INSET).clamp_from(i.boresight, i.fpm.unwrap_or(i.boresight)).0;
         // Held on the field vertically too (inferred: the TO gives no rule): on its top or bottom edge, and on the other
         // side of the velocity vector once that edge would put them on its symbol.
@@ -699,6 +752,50 @@ mod tests {
             assert!(at.1 - CAPS >= FIELD.top, "{y}: {at:?}");
             assert!(at.1 < y - i.mr(11.0) || at.1 - CAPS > y + i.mr(6.0), "{y}: {at:?} on the symbol");
         }
+    }
+
+    /// TF FAIL: its legend alone; the TF box, carets and obstacle windows are gone with the TFR.
+    #[test]
+    fn tf_fail_shows_its_legend_alone() {
+        let mut i = nav();
+        i.time_s = 0.0;
+        i.panel.tf = None;
+        let off = frame(FIELD, &i, false, false);
+        i.panel.tf = Some(TfCue { fly_up: Some("TF FAIL"), ..TfCue::default() });
+        let fr = frame(FIELD, &i, false, false);
+        assert!(texts(&fr.field).contains(&"TF FAIL"), "{:?}", texts(&fr.field));
+        assert_eq!(fr.field.len(), off.field.len() + 1);
+        assert_eq!(fr.outer.len(), off.outer.len());
+    }
+
+    /// The HUD control panel: REJ takes the heading scale, ladder and bank scale with the TF radar off; the test
+    /// button the raster pattern alone; back-up the attitude and radar altitude, gear down too.
+    #[test]
+    fn hud_control_panel() {
+        let mut i = nav();
+        i.panel.tf = None;
+        let norm = frame(FIELD, &i, false, false);
+        i.panel.rej = true;
+        let rej = frame(FIELD, &i, false, false);
+        assert!(rej.outer.len() < norm.outer.len() && rej.field.len() < norm.field.len());
+        i.panel.tf = Some(TfCue::default());
+        assert!(frame(FIELD, &i, false, false).outer.len() > rej.outer.len(), "the TF radar keeps them");
+        i.panel.test = true;
+        assert!(texts(&frame(FIELD, &i, false, false).field).is_empty());
+        (i.panel.test, i.panel.backup, i.gear_down, i.agl_ft) = (false, true, true, Some(1234.0));
+        let b = frame(FIELD, &i, false, false);
+        assert!(texts(&b.outer).contains(&"R 1230"), "{:?}", texts(&b.outer));
+        assert!(b.outer.len() < norm.outer.len() && !b.field.is_empty());
+    }
+
+    /// Window 21: TRNG under window 20's row in NAV too.
+    #[test]
+    fn trng_in_window_21() {
+        let mut i = nav();
+        let plain = frame(FIELD, &i, false, false);
+        i.panel.trng = true;
+        let fr = frame(FIELD, &i, false, false);
+        assert!(texts(&fr.outer).contains(&"TRNG") && fr.outer.len() == plain.outer.len() + 1);
     }
 
     /// LIMIT / NO TER stay on the field and off the velocity vector's symbol at high angles of attack.

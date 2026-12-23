@@ -270,7 +270,7 @@ ambient light, NIGHT the night range[^fg-hud][^hoggit-icp]. Ours, in the Sufa's 
   body, where it has no object of its own, and adds its turn to `f16.json`: 25° forward at DAY, upright at AUTO, 25°
   aft at NIGHT);
 - the pointer over it lights it; a click throws it one position down (DAY, AUTO, NIGHT, then back to DAY); the mouse
-  wheel up moves it toward DAY, down toward NIGHT; each through command `[217, p1, 0]` (no key sends it);
+  wheel up moves it toward DAY, down toward NIGHT; each through command `[217, p1, 0]` (record 269, Ctrl + Alt + Z, steps it as a click);
 - the position is kept in the sim's settings file (`Settings.hud_brt_switch`, section `graphics`, 0 DAY, 1 AUTO, 2 NIGHT),
   as a switch stays thrown, with no Settings row. The original game never reads it.
 
@@ -982,8 +982,8 @@ started. With one wing tank and the centreline tank, the wing tank's rolling mom
 left, so it lightens while the centreline tank burns (an inferred simplification of `tank_share`). The
 F-16D's automatic forward transfer, at NORM: on with the forward fuselage fuel under 1,500 lb and the aft heavier by
 more than 900 lb, off at 750 lb[^fm-transfer]. The FWD and AFT FUEL LOW lights: the reservoir under 250 and 400 lb (the
-D's figures)[^fm-low], or the knob at TEST. The tank jettison (`set_fuel`) leaves the internal tanks as they are and
-drops the external ones. Bingo stays on the total: the real jet's NORM counts the fuselage fuel, the same here since the
+D's figures)[^fm-low], or the knob at TEST. The tank jettison (`jettison_tanks`) takes the dropped tanks' own fuel: the
+internal tanks and a tank still aboard keep their capacity and fuel. Bingo stays on the total: the real jet's NORM counts the fuselage fuel, the same here since the
 fuselage tanks empty last. The original game's model keeps its one tank: the gauge at NORM shows half its internal fuel
 on each pointer, FWD FUEL LOW below 800 lb and AFT below 500 lb in all (`fm.rs` `fuel_gauge`, `fuel_low`).
 

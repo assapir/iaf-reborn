@@ -91,6 +91,18 @@ impl Tanks {
         self.fill(total_lb);
     }
 
+    /// External tanks jettisoned with their fuel: `ext_lb` of capacity stays, `ctr_lb` of it the centreline tank's.
+    pub fn jettison(&mut self, ext_lb: f64, ctr_lb: f64) {
+        let ctr_cap = ctr_lb.clamp(0.0, self.ctr_cap);
+        let old: f64 = self.cap[EXT].iter().sum();
+        let wing = (ext_lb - ctr_cap).clamp(0.0, old);
+        let kept = if old > 0.0 { wing / old } else { 0.0 };
+        self.cap[EXT] = [wing / 2.0; 2];
+        self.lb[EXT] = self.lb[EXT].map(|lb| lb * kept);
+        self.ctr_cap = ctr_cap;
+        self.ctr = self.ctr.min(ctr_cap);
+    }
+
     /// `total_lb` aboard, the tanks filled from the engine out: the reservoirs first, the external tanks last, the
     /// centreline tank after the wing tanks.
     pub fn fill(&mut self, total_lb: f64) {
@@ -523,6 +535,17 @@ impl Tanks {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_jettisoned_tank_takes_its_own_fuel() {
+        let mut t = Tanks::new(5_800.0);
+        t.set(3_000.0, 1_000.0, 8_300.0); // the wings full, the centreline half
+        t.jettison(2_000.0, 0.0); // the centreline
+        assert_eq!((t.total(), t.ctr_cap, t.capacity()), (7_800.0, 0.0, 7_800.0));
+        t.set(3_000.0, 1_000.0, 8_300.0);
+        t.jettison(1_000.0, 1_000.0); // the wings
+        assert_eq!((t.total(), t.ctr, t.capacity()), (6_300.0, 500.0, 6_800.0));
+    }
 
     #[test]
     fn the_barak_and_the_sufa_fill_the_manuals_tanks() {

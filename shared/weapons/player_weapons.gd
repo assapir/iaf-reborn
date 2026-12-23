@@ -1394,6 +1394,8 @@ func fire_selected() -> void:
 	# FUN_00454270
 	if _weapons_down() or releasing or stores.total(stores.current_type(), stores.current_name()) == 0:
 		return
+	if _training_mode():
+		return
 	# Ours, Modern IAF: the F-16's ST STA switch off, no store releases; the gun fires (cockpit.md §5.2, inferred).
 	if stores.current_type() != Stores.GUN and not _up("st_sta"):
 		return
@@ -1490,6 +1492,9 @@ var _racks_gone := {}
 var _bay_jett := []
 ## Weapon data Real: the F-16 SMS's selective jettison page is up (S-J, OSB 11): WPN REL jettisons, it does not fire.
 var sel_jett := false
+## The F-15I's late jettisons: [their time, jettison.rs's rows], 65 ms after the CFT stations.
+var _late_jett := []
+const LATE_S := 0.065
 ## The F-16's GND JETT ENABLE switch at ENABLE (cockpit3d.gd _systems): the jettisons work on the ground too.
 var gnd_jett := false
 ## The F-35I's JETTISON knob (cockpit3d_controls.gd "jett_sel"): JETT_ALL, JETT_EXT or JETT_SEL; ALL on every other jet.
@@ -1539,11 +1544,48 @@ func selective_jettison() -> void:
 	_jettison_stations(sel)
 
 
+## The F-15I's armament control system in its training mode (the ARMT format's TRNG; jettison.rs): releases and the
+## gun are simulated, nothing leaves the jet (inferred: the TO names the HUD's TRNG cue alone). The jettisons work.
+func _training_mode() -> bool:
+	return host.cockpit != null and host.cockpit.mpd != null and host.cockpit.mpd.trng()
+
+
+## The F-15I's pylons 0..8 for its selective jettison (jettison.rs): STORE 1, AAM 2, POD 4, RACK 8.
+func jett_facts() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in 9:
+		var f := 0
+		if stores.stations.has(i):
+			f = 1 if stores.displayed(i) > 0 else 0
+			f |= 2 if int(stores.type_of(i)) in AA_TYPES else 0
+			f |= 4 if _is_pod(i) else 0
+			f |= 8 if float(stores.station(i).get("rack_kg", 0.0)) > 0.0 else 0
+		out.append(f)
+	return out
+
+
+## The F-15I's JETT button, the SELECT JETT knob's centre: what jettison.rs picks by the knob leaves, the CFT stations
+## first and their wing station LATE_S later (TO 1F-15E-1 fig. 1-57).
+func jett_button() -> void:
+	var late := []
+	for d in host.cockpit.mpd.jett(jett_facts(), host.gear_down, safety_off):
+		if d[2]:
+			late.append(d)
+		else:
+			_drop_stations([d[0]], d[1] > 0)
+	if not late.is_empty():
+		_late_jett = [now + LATE_S, late]
+
+
 ## Stations `list` (pylons, Stores.PYLONS) jettisoned the Real way: each store but the A-A missiles and the pods falls
 ## unarmed (no burst) and unguided, a tank's fuel goes (as FUN_00458760), the station's rack goes too. Bay stations
 ## wait for their doors (_bay_wait; update() goes on with them once open).
 func _jettison_stations(list: Array, emergency := false) -> void:
-	list = list.filter(func(i): return _jettisonable(i, emergency))
+	_drop_stations(list.filter(func(i): return _jettisonable(i, emergency)), true)
+
+
+## `list`'s stores leave; with `rack`, their racks too.
+func _drop_stations(list: Array, rack: bool) -> void:
 	var bays := list.filter(func(i): return _internal(i))
 	if not bays.is_empty() and _bay_wait(bays[0]):
 		_bay_jett = bays
@@ -1561,13 +1603,20 @@ func _jettison_stations(list: Array, emergency := false) -> void:
 				tank = true
 			else:
 				stores.fired(i)
-		stores.jettison_rack(i)
-		_racks_gone[i] = true
-	stores.set_unlimited(was)
+		if rack:
+			stores.jettison_rack(i)
+			_racks_gone[i] = true
 	if tank:
 		_tank_fuel_gone()
+	stores.set_unlimited(was)
 	_push_stores()
 	_update_store_nodes()
+
+
+## Station i holds a pod: the 1998 game's by name, Modern IAF's by their record.
+func _is_pod(i: int) -> bool:
+	var n: String = stores.name_of(i)
+	return "FLIR" in n or "ECM" in n or bool(stores.station(i).get("w", {}).get("pod", false))
 
 
 ## Station i holds what a Real jettison drops: a store but an A-A missile (in an `emergency` jettison, save one whose
@@ -1575,10 +1624,8 @@ func _jettison_stations(list: Array, emergency := false) -> void:
 func _jettisonable(i: int, emergency := false) -> bool:
 	# The pods stay too (the F-16's targeting, navigation and ECM pods hang on stations the jettison does not release;
 	# inferred), so the laser and the ECM keep their pod: the 1998 game's by name, Modern IAF's by their record.
-	var n: String = stores.name_of(i)
 	var w: Dictionary = stores.station(i).get("w", {})
-	var pod: bool = "FLIR" in n or "ECM" in n or bool(w.get("pod", false))
-	if (stores.type_of(i) in AA_TYPES and not (emergency and bool(w.get("jettison", false)))) or pod:
+	if (stores.type_of(i) in AA_TYPES and not (emergency and bool(w.get("jettison", false)))) or _is_pod(i):
 		return false
 	return stores.displayed(i) > 0 or float(stores.station(i).get("rack_kg", 0.0)) > 0.0
 
@@ -1596,19 +1643,32 @@ func _jettison_tanks() -> void:
 		if stores.stations.has(i) and "LB" in stores.name_of(i) and stores.displayed(i) > 0:
 			_drop_store(i, _jettison_aim(int(stores.type_of(i))))
 			stores.jettisoned(i)
-	stores.set_unlimited(was)
 	_tank_fuel_gone()
+	stores.set_unlimited(was)
 	tanks_jettisoned = true
 	_push_stores()
 	_update_store_nodes()
 
 
 ## FUN_00458760: when the fuel is at or above FuelWeight, the fuel and its maximum become FuelWeight (motion 0x18).
+## Ours, the 6-DoF: the gone tanks' own capacity and fuel leave; a tank still aboard (a selective jettison) keeps its
+## own. Called with Unlimited ammo still off, so the counts are the stations'.
 func _tank_fuel_gone() -> void:
-	if host.flight != null:
-		var st: Dictionary = host.flight.state()
-		if float(st.fuel_lbs) >= float(st.internal_fuel_kg) * 2.2046:
-			host.flight.set_fuel(float(st.internal_fuel_kg))
+	if host.flight == null:
+		return
+	var keep := 0.0
+	var centre := 0.0
+	for i in Stores.PYLONS:
+		if stores.stations.has(i) and "LB" in stores.name_of(i) and stores.displayed(i) > 0:
+			var kg := float(stores.station(i).w.weight_lb) * 0.4536
+			keep += kg
+			if i in [4, 12, 13]:  # stores.rs centre stations
+				centre += kg
+	if host.flight.jettison_tanks(keep, centre):
+		return
+	var st: Dictionary = host.flight.state()
+	if float(st.fuel_lbs) >= float(st.internal_fuel_kg) * 2.2046:
+		host.flight.set_fuel(float(st.internal_fuel_kg))
 
 
 ## FUN_00458d10 (with the release permission; Unlimited ammo off meanwhile): every round of the
@@ -1660,7 +1720,7 @@ func gun_key() -> void:
 
 ## FUN_004579f0: the first round at once, then the 0.2 s timer and the gun sound loop.
 func gun_trigger() -> bool:
-	if not _may_fire() or _weapons_down() or _flag(DMG_GUN) or firing:
+	if not _may_fire() or _weapons_down() or _flag(DMG_GUN) or firing or _training_mode():
 		return false
 	firing = true
 	if stores.station(9).is_empty():
@@ -3772,6 +3832,10 @@ func _update(t: float) -> void:
 		var bays := _bay_jett
 		_bay_jett = []
 		_jettison_stations(bays)
+	if not _late_jett.is_empty() and now >= _late_jett[0]:
+		for d in _late_jett[1]:
+			_drop_stations([d[0]], d[1] > 0)
+		_late_jett = []
 	if stores.releases != _releases:
 		_releases = stores.releases
 		if _internal(stores.last_fired):
@@ -4078,6 +4142,8 @@ func _publish() -> void:
 		"interval": ripple_int,
 		"release": "" if Settings.bomb_release != "real" else ("PAIR" if release_pairs else "SGL"),
 		"sel_jett": sel_jett,
+		# The F-15I's stations for the ARMT format's jettison pages (jettison.rs).
+		"jett_facts": jett_facts() if host.cockpit != null and host.cockpit.mpd != null else PackedInt32Array(),
 		"profile": _ripple.profile(stores.current_name()),
 		"seeker": seeker.symbol,
 		"lock": seeker.lock,

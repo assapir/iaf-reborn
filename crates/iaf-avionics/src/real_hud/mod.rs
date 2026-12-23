@@ -483,6 +483,13 @@ pub struct Panel {
     /// The F-15E's: the velocity vector caged (the laser fire button) and the pilot in command of the HUD (window 4).
     pub vv_caged: bool,
     pub in_cmd: bool,
+    /// The F-15E's armament control system (PACS) in a training mode: `TRNG`, window 21.
+    pub trng: bool,
+    /// The F-15E's HUD control panel: the SYM switch at REJ, the test button held, and the back-up mode (the CC
+    /// failed).
+    pub rej: bool,
+    pub test: bool,
+    pub backup: bool,
 }
 
 /// The TFR's HUD cues (research/pods.md §3.3, secondary; places ours): the TF box this far above the flight path marker
@@ -500,6 +507,13 @@ pub struct TfCue {
     pub bank_limit_deg: f64,
     pub obst_left: bool,
     pub obst_right: bool,
+}
+
+impl TfCue {
+    /// TF FAIL: the TFR stopped under automatic TF, so the warning is the only cue left.
+    pub fn failed(&self) -> bool {
+        self.fly_up == Some(crate::nav_pod::FlyUp::Fail.label())
+    }
 }
 
 /// SCALES: VV/VAH (the vertical velocity scale too), VAH (airspeed, altitude, heading), OFF.

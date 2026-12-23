@@ -825,6 +825,11 @@ impl SixDof {
         }
     }
 
+    /// Ours: external tanks leave with their fuel (`Tanks::jettison`), `ext_kg` of capacity staying.
+    pub fn jettison_tanks(&mut self, ext_kg: f32, centre_kg: f32) {
+        self.tanks.jettison(ext_kg.max(0.0) as f64 / LB, centre_kg.max(0.0) as f64 / LB);
+    }
+
     /// Ours (Modern IAF's air refuelling): `kg` more fuel, the tanks filled from the engine out up to their capacity
     /// (the capacity kept, unlike [`Self::set_fuel`]).
     pub fn add_fuel(&mut self, kg: f32) {

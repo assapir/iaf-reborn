@@ -102,6 +102,8 @@ var harm := {}
 var nav := {}
 ## Ours, the F-15I: the HUD's velocity vector caged by the laser fire button (player_weapons.gd laser_button).
 var vv_caged := false
+## Ours, the F-15I: the central computer failed (the HUD's back-up mode, TO p. 1-82).
+var cc_failed := false
 var on_mfd_event: Callable
 var on_flir: Callable
 ## The RWR copy (FUN_00446200 → state+0xe80..: the first `count` slots): [{type, pos: Vector2, launch, active}].
@@ -802,6 +804,13 @@ func failure_flags() -> Array:
 	]
 
 
+## Ours, the F-15I's HUD control panel's NAV and INST buttons: the display frame's master mode `m` (IafMpd), the
+## store's next change taking it back.
+func master_button(m: int) -> void:
+	_mpd_master = 0
+	mpd.set_master(m)
+
+
 ## The Real HUD's panel input (real_hud.rs `panel`), {} without the UFC (reborn's HUD as it is).
 func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
@@ -813,7 +822,10 @@ func hud_panel_input() -> Dictionary:
 			"flir_shift": bool(nav.get("shifted", false)),
 			"vv_caged": vv_caged,
 			"in_cmd": bool(mpd.state(0).hud_cmd),
+			"backup": cc_failed,
+			"trng": mpd.trng(),
 		}
+		p.merge(mpd.hud_ctl())
 		if not ins15.is_empty():
 			p.ins_title = String(ins15.title)  # the F-15I's INS titling, HUD window 16
 		return p

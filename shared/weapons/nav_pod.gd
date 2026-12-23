@@ -203,9 +203,9 @@ func obst_tracks() -> bool:
 	return rf_pos() != 2 and weapons.host.get("cockpit") != null and weapons.host.cockpit.mpd != null
 
 
-## The HUD's TF cues (real_hud.rs panel "tf"), null while the TFR does not work.
+## The HUD's TF cues (real_hud.rs panel "tf"), null while the TFR does not work and no TF FAIL holds.
 func hud_tf() -> Variant:
-	return out.tf if tfr() and not out.is_empty() and out.operating else null
+	return out.tf if tfr() and not out.is_empty() and (out.operating or out.fly_up != "") else null
 
 
 ## The picture shifted (snap-look held, or look-into-turn past a degree): the flight path marker dashed.
@@ -217,7 +217,13 @@ func picture_shift_deg() -> Vector2:
 
 func picture_on() -> bool:
 	var c = weapons.host.get("cockpit")
-	return flir_state() == 3 and c != null and c.hud.visible and not c.hud.hud_failed()
+	return flir_state() == 3 and c != null and c.hud.visible and not c.hud.hud_failed() and _vid_cont() > 0.0
+
+
+## The F-15I's VID CONT knob (the HUD control panel): the raster's contrast factor, 0 its OFF (TO p. 1-69).
+func _vid_cont() -> float:
+	var mpd = weapons.host.get("cockpit").get("mpd")
+	return float(mpd.hud_ctl().cont) if mpd != null else 1.0
 
 
 func shifted() -> bool:
@@ -253,7 +259,8 @@ func _update_picture() -> void:
 	mat.set_shader_parameter("level", level)
 	mat.set_shader_parameter("black_hot", black_hot)
 	if built_in:  # the F-15I's raster over its whole field: the cool ground see-through (ours, inferred)
-		mat.set_shader_parameter("strength", RAAM_STRENGTH)
+		mat.set_shader_parameter("strength", RAAM_STRENGTH * c.hud.vid_brt())
+		mat.set_shader_parameter("gain", GAINS[gain_i] * _vid_cont())
 		mat.set_shader_parameter("curve", RAAM_CURVE)
 		mat.set_shader_parameter("cold_lo", 0.0)
 		mat.set_shader_parameter("cold_hi", 0.15)  # a soft edge at the horizon

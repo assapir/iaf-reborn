@@ -39,7 +39,7 @@ The format shows the TF state at the top (ATF ACTIVE, ATF STBY, MAN TF, SILENT),
 
 The HUD shows LIMIT beside the TF box when the climb needed is past the ride, and NO TER where the terrain ahead is unknown.
 
-*Fly-ups.* The TFR pulls up at 2 g below half the clearance (FLY UP), at a slope too steep ahead (OBSTACLE) and when the climb has been past the ride for a second (G-LIMIT). The name flashes on the HUD and the voice calls "Pull up". In manual TF a fly-up comes only with MANUAL TF FLYUP at ENABLE (#key("MANUAL TF FLYUP switch")). Hold #key("Paddle switch: autopilot interrupted (hold)"), the one paddle switch on the stick, to hold a fly-up off. If the TFR stops under automatic TF (the RF switch at SILENT, the power lost), TF FAIL rolls the wings level and pulls up until ADV MODE is let go.
+*Fly-ups.* The TFR pulls up at 2 g below half the clearance (FLY UP), at a slope too steep ahead (OBSTACLE) and when the climb has been past the ride for a second (G-LIMIT). The name flashes on the HUD and the voice calls "Pull up". In manual TF a fly-up comes only with MANUAL TF FLYUP at ENABLE (#key("MANUAL TF FLYUP switch")). Hold #key("Paddle switch: autopilot interrupted (hold)"), the one paddle switch on the stick, to hold a fly-up off. If the TFR stops under automatic TF (the RF switch at SILENT, the power lost), TF FAIL flashes on the HUD, rolls the wings level and pulls up until ADV MODE is let go.
 
 #in-sim[
   - The FLIR's heat is drawn from the view: the brightness, with the sky and the water cold.

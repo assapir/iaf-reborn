@@ -19,6 +19,10 @@ func draw(d) -> void:
 		d.text(Vector2(66.0 - d.text_width("NO HUD", 6.0) / 2.0, 66.0), "NO HUD", 6.0, ink)
 		d.shown.hud = {"prims": 0}
 		return
+	if d.cockpit.cc_failed:  # the back-up mode's format is the HUD's alone, no repeater (TO p. 1-82)
+		d.text(Vector2(66.0 - d.text_width("STBY", 6.0) / 2.0, 66.0), "STBY", 6.0, ink)
+		d.shown.hud = {"prims": 0, "stby": true}
+		return
 	var f: Rect2 = hud.field()
 	var s := WIDTH / f.size.x
 	var c := Vector2(66.0, 66.0) - f.get_center() * s

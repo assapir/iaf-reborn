@@ -609,6 +609,13 @@ impl IafFlight {
         }
     }
 
+    /// Ours: tanks jettisoned with their fuel, `ext_kg` of external capacity staying, `centre_kg` of it the
+    /// centreline's (6-DoF; false: use `set_fuel`).
+    #[func]
+    fn jettison_tanks(&mut self, ext_kg: f64, centre_kg: f64) -> bool {
+        self.aircraft.as_mut().is_some_and(|ac| ac.jettison_tanks(ext_kg as f32, centre_kg as f32))
+    }
+
     /// Motion 0x18: fuel and its maximum := `kg` (tank jettison).
     #[func]
     fn set_fuel(&mut self, kg: f64) {
