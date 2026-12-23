@@ -8,7 +8,7 @@
 # Needs curl, jq and a network; micromamba is fetched into a temp folder.
 set -euo pipefail
 dest=${1:?usage: tools/release/tools_env.sh <dest>}
-MAMBA=2.10.0-0  # micromamba release (github.com/mamba-org/micromamba-releases)
+MAMBA=2.10.0-1  # micromamba release (github.com/mamba-org/micromamba-releases)
 GDAL=3.13.3     # libgdal-core, the GDAL the checkout's setup is checked with
 case $(uname -s)-$(uname -m) in
 Linux-x86_64) plat=linux-64 ;;

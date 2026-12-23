@@ -105,11 +105,33 @@ cost of about a minute per system decided it.
   16 GB of memory and 14 GB of disk[^gh-runners]. The sim's import and parse step takes about a minute per system
   (inferred from the `iaf-reborn` step's time).
 
-## Actions and their versions
+## Dependencies and their versions
+
+Once a month Dependabot (`.github/dependabot.yml`) opens one pull request for each kind that has newer releases:
+
+| Kind | Where the versions are |
+|---|---|
+| Actions | the workflows |
+| Rust crates | the crates' `Cargo.toml`, `Cargo.lock` |
+| The telemetry server's npm packages | `backend/telemetry/package.json`, `package-lock.json` |
+| Python tools (gdtoolkit) | `tools/requirements.txt` |
+
+The crates that setup's stamps name (`explode`, `image`, `rayon`; [setup.md](setup.md) "A step's sources") come in a
+pull request of their own: a new version makes every player's setup run the steps that use it again. `sha2` stays on
+0.10: the change to 0.11 edits the converters' sources, which runs several setup steps again.
+
+Dependabot updates the crates that a `Cargo.toml` names. The crates below them move with `cargo update`. `zune-jpeg`
+stays on 0.5.15, with `zune-core` 0.5.4: 0.5.17 decodes a JPEG to other pixels, so a new setup would write other
+pictures than the players have. After any update of a crate that reads or writes pictures or compressed files (`image`,
+`zune-jpeg`, `png`, `flate2`, `zlib-rs`), check that it still gives the same bytes. Return a crate that does not:
+`cargo update -p zune-jpeg --precise 0.5.15`.
+
+These are checked by hand: Typst (`manuals.yml`), Inno Setup (`nightly.yml`), Godot (`ci.yml`, `nightly.yml`),
+micromamba and GDAL (`tools/release/tools_env.sh`). GDAL writes the terrain and the imagery, so a new GDAL needs the
+same check of the bytes.
 
 Each action is pinned to the full commit of its latest release, with the version in a comment:
-`uses: actions/checkout@<sha> # v7.0.1`. Dependabot (`.github/dependabot.yml`) opens a pull request each week when a
-newer release comes out. To bump one by hand, look up the latest release and its commit:
+`uses: actions/checkout@<sha> # v7.0.1`. To bump one by hand, look up the latest release and its commit:
 
 ```sh
 tag=$(gh api repos/actions/checkout/releases/latest -q .tag_name)

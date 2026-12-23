@@ -1,7 +1,43 @@
-# Keeps the CI workflow's actions at their latest release (docs/ci.md).
+# Once a month: one pull request for each kind of dependency (docs/ci.md "Dependencies and their versions").
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # Named as `Cargo.lock:<crate>` in crates/iaf-setup/src/stamp.rs: a new version makes every player's setup run the
+      # steps that use it again. In a pull request of their own, so the others never wait for that decision.
+      setup-steps:
+        patterns: ["explode", "image", "rayon"]
+      crates:
+        patterns: ["*"]
+    ignore:
+      # 0.11's digest has no `{:x}`: the change would touch converters' sources, and so run several setup steps again.
+      - dependency-name: sha2
+        versions: [">=0.11"]
+
+  - package-ecosystem: npm
+    directory: /backend/telemetry
+    schedule:
+      interval: monthly
+    groups:
+      telemetry:
+        patterns: ["*"]
+
+  # tools/requirements.txt: the Python tools CI installs.
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: monthly
+    groups:
+      python-tools:
+        patterns: ["*"]

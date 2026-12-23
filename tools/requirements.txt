@@ -1,0 +1,2 @@
+# The Python tools CI's lint job installs (docs/ci.md).
+gdtoolkit==4.8.0
