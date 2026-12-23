@@ -561,6 +561,24 @@
     0.2
    ]
   },
+  "lamp_to_trim_0": {
+   "key": "to_trim_light",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_m4_reply_0": {
+   "key": "m4_reply",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
   "lamp_jfs_ready_0": {
    "key": "jfs_run",
    "hide": false,
@@ -568,6 +586,24 @@
     0.1,
     1.0,
     0.2
+   ]
+  },
+  "lamp_vtrs_rec_0": {
+   "key": "vtrs_rec",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_vtrs_eot_0": {
+   "key": "vtrs_eot",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
    ]
   }
  },
@@ -607,13 +643,50 @@
   "throttle": [
    {
     "type": "translate",
-    "prop": "controls/engines/engine/throttle-movement",
+    "prop": "f15i/throttle/r",
     "axis": [
      0,
      0,
      -1
     ],
     "table": [
+     [
+      -0.3,
+      -0.0408
+     ],
+     [
+      0.0,
+      -0.0255
+     ],
+     [
+      0.74,
+      0.0
+     ],
+     [
+      0.75,
+      0.012400000000000001
+     ],
+     [
+      1.0,
+      0.031
+     ]
+    ]
+   }
+  ],
+  "throttle_l": [
+   {
+    "type": "translate",
+    "prop": "f15i/throttle/l",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "table": [
+     [
+      -0.3,
+      -0.0408
+     ],
      [
       0.0,
       -0.0255
@@ -920,6 +993,23 @@
     ]
    }
   ],
+  "FUEL_BINGO": [
+   {
+    "prop": "f15i/fuel/bingo-index",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.015857142857142858,
+    "offset": 245.0
+   }
+  ],
   "FUEL_QTY": [
    {
     "prop": "f16/fuel/hand-fwd-lag",
@@ -1097,6 +1187,23 @@
     "offset": 0.0
    }
   ],
+  "SYNC_METER": [
+   {
+    "prop": "f15i/compass/sync-meter",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 9.0,
+    "offset": 0.0
+   }
+  ],
   "lox_needle": [
    {
     "prop": "f16/cockpit/oxygen-liters-output",
@@ -1112,6 +1219,108 @@
     ],
     "factor": 18.0,
     "offset": -90.0
+   }
+  ],
+  "FUEL_QTY_SEL": [
+   {
+    "prop": "f15i/fuel/qty-sel",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "factor": -45.0,
+    "offset": 135.0
+   }
+  ],
+  "FUEL_BINGO_SET": [
+   {
+    "prop": "f15i/fuel/bingo-set",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "factor": -45.0,
+    "offset": 22.5
+   }
+  ],
+  "MPD_L_BRT": [
+   {
+    "prop": "f15i/mpd/l-brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": 12.0,
+    "offset": -6.0
+   }
+  ],
+  "MPD_L_CON": [
+   {
+    "prop": "f15i/mpd/l-con",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": 12.0,
+    "offset": -6.0
+   }
+  ],
+  "MPD_R_BRT": [
+   {
+    "prop": "f15i/mpd/r-brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": 12.0,
+    "offset": -6.0
+   }
+  ],
+  "MPD_R_CON": [
+   {
+    "prop": "f15i/mpd/r-con",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.99985,
+     0.01227,
+     -0.01198
+    ],
+    "factor": 12.0,
+    "offset": -6.0
    }
   ],
   "FIRE_EXT": [
@@ -1618,6 +1827,40 @@
     "offset": 40.0
    }
   ],
+  "EMER_AR_GUARD": [
+   {
+    "prop": "f15i/console/emer_ar-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "EMER_AR": [
+   {
+    "prop": "f15i/console/emer_ar",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
   "ARMT_SAFETY_ORIDE": [
    {
     "prop": "f15i/console/armt_safety_oride",
@@ -1733,7 +1976,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1750,7 +1993,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1767,7 +2010,7 @@
      0.0,
      -0.0
     ],
-    "factor": -40.0,
+    "factor": -20.0,
     "offset": 40.0
    }
   ],
@@ -1802,7 +2045,7 @@
      -0.0
     ],
     "factor": -45.0,
-    "offset": 22.5
+    "offset": 45.0
    }
   ],
   "CFT_EMERG_TRANS": [
@@ -2218,6 +2461,23 @@
     "offset": 150.0
    }
   ],
+  "TEWS_LAUNCH_VOL": [
+   {
+    "prop": "f15i/comm/tews_launch_vol",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
   "RIC_ICS": [
    {
     "prop": "f15i/console/ric_ics",
@@ -2235,9 +2495,43 @@
     "offset": 150.0
    }
   ],
+  "RIC_WPN": [
+   {
+    "prop": "f15i/comm/ric_wpn",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
   "RIC_ILS": [
    {
     "prop": "f15i/console/ric_ils",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "RIC_TACAN": [
+   {
+    "prop": "f15i/comm/ric_tacan",
     "centre": [
      0,
      0,
@@ -2786,19 +3080,6 @@
     ],
     "factor": -40.0,
     "offset": 40.0
-   }
-  ],
-  "VTRS_REC": [
-   {
-    "prop": "f15i/console/vtrs_rec",
-    "type": "translate",
-    "axis": [
-     0.0,
-     -1.0,
-     -0.0
-    ],
-    "factor": 0.0015,
-    "offset": 0.0
    }
   ],
   "VTRS_RESET": [
@@ -3760,6 +4041,96 @@
    0.072
   ]
  },
+ "readouts": {
+  "fuel_total": [
+   [
+    0.33065,
+    -0.49414,
+    -0.64245
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.99991,
+    -0.01319
+   ],
+   [
+    0.0,
+    0.01319,
+    0.99991
+   ]
+  ],
+  "fuel_left": [
+   [
+    0.31535,
+    -0.51029,
+    -0.64224
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.99991,
+    -0.01319
+   ],
+   [
+    0.0,
+    0.01319,
+    0.99991
+   ]
+  ],
+  "fuel_right": [
+   [
+    0.3451,
+    -0.51029,
+    -0.64224
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.99991,
+    -0.01319
+   ],
+   [
+    0.0,
+    0.01319,
+    0.99991
+   ]
+  ],
+  "vtrs_min": [
+   [
+    0.3096,
+    -0.5918,
+    -0.30325
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  ]
+ },
  "emer_gen_lit": [
   "MPCD",
   "EMD"
@@ -3783,6 +4154,60 @@
   "specular": 0.03
  },
  "controls": {
+  "FUEL_QTY_SEL": {
+   "prop": "f15i/fuel/qty-sel",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 6.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "FUEL_BINGO_SET": {
+   "prop": "f15i/fuel/bingo-set",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "MPD_L_BRT": {
+   "prop": "f15i/mpd/l-brt",
+   "mode": "cycle",
+   "min": 0.25,
+   "max": 1.0,
+   "step": 0.25,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "MPD_L_CON": {
+   "prop": "f15i/mpd/l-con",
+   "mode": "cycle",
+   "min": 0.25,
+   "max": 1.0,
+   "step": 0.25,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "MPD_R_BRT": {
+   "prop": "f15i/mpd/r-brt",
+   "mode": "cycle",
+   "min": 0.25,
+   "max": 1.0,
+   "step": 0.25,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "MPD_R_CON": {
+   "prop": "f15i/mpd/r-con",
+   "mode": "cycle",
+   "min": 0.25,
+   "max": 1.0,
+   "step": 0.25,
+   "wrap": true,
+   "modelled": 1.0
+  },
   "FIRE_EXT": {
    "prop": "f15i/fire/ext",
    "mode": "cycle",
@@ -4048,6 +4473,26 @@
    "guard": "f15i/console/ewws_enable-guard",
    "safe": 0.0
   },
+  "EMER_AR_GUARD": {
+   "prop": "f15i/console/emer_ar-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EMER_AR": {
+   "prop": "f15i/console/emer_ar",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "guard": "f15i/console/emer_ar-guard",
+   "safe": 0.0
+  },
   "ARMT_SAFETY_ORIDE": {
    "prop": "f15i/console/armt_safety_oride",
    "mode": "cycle",
@@ -4106,7 +4551,7 @@
    "prop": "f15i/fuel/ext_wing",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 1.0
@@ -4115,7 +4560,7 @@
    "prop": "f15i/fuel/ext_ctr",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 1.0
@@ -4124,7 +4569,7 @@
    "prop": "f15i/fuel/cft",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 1.0
@@ -4142,7 +4587,7 @@
    "prop": "f15i/fuel/slipway",
    "mode": "cycle",
    "min": 0.0,
-   "max": 1.0,
+   "max": 2.0,
    "step": 1.0,
    "wrap": true,
    "modelled": 0.0
@@ -4368,6 +4813,15 @@
    "wrap": false,
    "modelled": 0.5
   },
+  "TEWS_LAUNCH_VOL": {
+   "prop": "f15i/comm/tews_launch_vol",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
   "RIC_ICS": {
    "prop": "f15i/console/ric_ics",
    "mode": "slide",
@@ -4377,8 +4831,26 @@
    "wrap": false,
    "modelled": 0.5
   },
+  "RIC_WPN": {
+   "prop": "f15i/comm/ric_wpn",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
   "RIC_ILS": {
    "prop": "f15i/console/ric_ils",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "RIC_TACAN": {
+   "prop": "f15i/comm/ric_tacan",
    "mode": "slide",
    "min": 0.0,
    "max": 1.0,
@@ -4673,13 +5145,6 @@
    "modelled": 1.0,
    "guard": "f15i/engine/master-r-guard",
    "safe": 0.0
-  },
-  "VTRS_REC": {
-   "prop": "f15i/console/vtrs_rec",
-   "mode": "push",
-   "press": 1.0,
-   "rest": 0.0,
-   "modelled": 0.0
   },
   "VTRS_RESET": {
    "prop": "f15i/console/vtrs_reset",

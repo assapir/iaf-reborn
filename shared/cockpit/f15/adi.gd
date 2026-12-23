@@ -71,7 +71,8 @@ func draw(d) -> void:
 		d.BOLD
 	)
 	# The heading scale (±25°, numbers every 10°) and the command heading caret (the steerpoint's bearing).
-	var hdg: float = d.cockpit.true_deg(float(st.get("heading", 0.0)))
+	var h := float(st.get("heading", 0.0))  # PB4's source, as the HSI card's
+	var hdg: float = d.cockpit.true_deg(d.cockpit.ahrs_hdg if d.cockpit.att_ahrs else h)
 	for deg in range(int(hdg) - 25, int(hdg) + 26):
 		if posmod(deg, 5) != 0:
 			continue
@@ -98,7 +99,12 @@ func draw(d) -> void:
 	_ils(d, st, ink)
 	_flight_path(d, st, ink)
 	_turn_slip(d, st, ink)
-	d.text(Vector2(4.0, 90.0), "INS", 4.5, ink)
+	d.legend_pb(4, "AHRS" if d.cockpit.att_ahrs else "INS")  # the attitude and heading source (TO p. 1-112)
+
+
+func press(d, pb: int) -> void:
+	if pb == 4:
+		d.cockpit.att_ahrs = not d.cockpit.att_ahrs
 
 
 ## The flight path symbol (fig. 1-29): a circle with wings at the jet's flight path in the body's axes (the ball

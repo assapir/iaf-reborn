@@ -207,6 +207,8 @@ pub struct F15 {
     pub adf: bool,
     /// The autopilot submenu's NAV steer mode selected: coupled when the A/P key engages (TO p. 1-30, preselection).
     pub ap_nav: bool,
+    /// ALT HOLD's source selected: the radar altimeter (RDR), else barometric.
+    pub ap_ralt: bool,
     /// The AAI's mode (1–3) and each mode's code (octal digits, as the IFF's), kept: the sim's interrogator answers
     /// by side, not by code.
     pub aai: u8,
@@ -247,6 +249,7 @@ impl Default for F15 {
             uhf2: Radio { preset: crate::comms::FLIGHT_PRESET, manual: None },
             adf: false,
             ap_nav: false,
+            ap_ralt: false,
             aai: 3,
             aai_codes: [0; 3],
             jvc: String::new(),
@@ -267,6 +270,10 @@ pub struct Air {
     pub agl_ft: Option<f64>,
     /// The autopilot's mode: 0 off, 1 level, 2 NAV (shared/controls/autopilot.gd).
     pub ap: u8,
+    /// The autopilot flies a radar altitude.
+    pub ap_ralt: bool,
+    /// The HSI's steer mode the autopilot would couple: 0 NAV, 1 TCN, 2 GT, 3 ILS (which inhibits coupling).
+    pub steer: u8,
     /// The TF RDR switch (0 OFF, 1 STBY, 2 ON), None without a terrain-following radar.
     pub tf_rdr: Option<u8>,
     /// The TFR follows the terrain (nav_pod.rs `operating`), in its mode `tf_mode` (NORM, WX, LPI, VLC).
@@ -529,13 +536,19 @@ impl Ufc {
                     r[3] = row(&format!("{}U1", star(k.radio == 0)), &format!("{}U2", star(k.radio == 1)));
                 }
                 F15Page::Ap => {
-                    // TO p. 1-30: the status centred on the top line, the HSI's steer mode on line 2 (the sim's autopilot
-                    // couples NAV only), ALT HOLD and its source: the sim's level mode holds a level path on the
-                    // barometric altitude (inferred).
+                    // TO pp. 1-30 to 1-32: the status centred on the top line, the HSI's steer mode on line 2 (ILS not
+                    // coupled), ALT HOLD and its source, BARO or RDR; a radar altitude typed on PB3 is flown to.
                     let st = ap_status(air.ap);
                     r[0] = format!("{st:^W15$}");
-                    r[1] = row(if f.ap_nav { "*NAV" } else { " NAV" }, "");
-                    r[2] = row(if air.ap == 1 { "*ALT HOLD" } else { " ALT HOLD" }, "BARO");
+                    let mode = ["NAV", "TCN", "GT", "ILS"][usize::from(air.steer.min(3))];
+                    // Engaged, what flies (the coupling may have dropped); off, the preselection.
+                    let coupled = if air.ap > 0 { air.ap == 2 } else { f.ap_nav };
+                    let star = if coupled && air.steer < 3 { "*" } else { " " };
+                    r[1] = row(&format!("{star}{mode}"), "");
+                    r[2] = row(
+                        if air.ap == 1 { "*ALT HOLD" } else { " ALT HOLD" },
+                        if (air.ap > 0 && air.ap_ralt) || (air.ap == 0 && f.ap_ralt) { "RDR" } else { "BARO" },
+                    );
                 }
                 F15Page::Aai => {
                     let on = nav.ews.as_ref().is_some_and(|e| e.aiff);
@@ -718,10 +731,15 @@ impl Ufc {
                 Effect::None
             }
             F15Key::Ap => {
-                // TO p. 1-30: the basic autopilot engaged (with the NAV steer mode preselected, coupled), the autopilot
+                // TO p. 1-30: the basic autopilot engaged (with the steer mode preselected, coupled), the autopilot
                 // submenu shown.
                 self.f15.page = F15Page::Ap;
-                if air.ap == 0 { Effect::Autopilot(if self.f15.ap_nav { 2 } else { 1 }) } else { Effect::None }
+                let coupled = self.f15.ap_nav && air.steer < 3;
+                match (air.ap, coupled) {
+                    (0, false) if self.f15.ap_ralt => Effect::ApRadar(0.0), // RDR preselected
+                    (0, _) => Effect::Autopilot(if coupled { 2 } else { 1 }),
+                    _ => Effect::None,
+                }
             }
             F15Key::Emis => {
                 // EMIS LMT: the TACAN's transmitter and the transponder's modes off; pressed again they stay so until
@@ -941,8 +959,20 @@ impl Ufc {
                     u.wod = Some(((v - 300_000) / 1000) as u8);
                 }
             }
-            (F15Page::Ap, 2) if blank => {
-                f.ap_nav = !f.ap_nav;
+            (F15Page::Ap, 3) if blank => {
+                // What the page shows, the other one.
+                f.ap_ralt = if air.ap > 0 { !air.ap_ralt } else { !f.ap_ralt };
+                if air.ap > 0 {
+                    return Some(Effect::ApRadar(if f.ap_ralt { 0.0 } else { -1.0 }));
+                }
+            }
+            (F15Page::Ap, 3) => {
+                let ft = s.parse().ok().filter(|v| (1_000.0..=50_000.0).contains(v))?;
+                f.ap_ralt = true;
+                return Some(Effect::ApRadar(ft));
+            }
+            (F15Page::Ap, 2) if blank && air.steer < 3 => {
+                f.ap_nav = if air.ap > 0 { air.ap != 2 } else { !f.ap_nav };
                 if air.ap > 0 {
                     return Some(Effect::Autopilot(if f.ap_nav { 2 } else { 1 }));
                 }
@@ -1353,6 +1383,24 @@ mod tests {
         assert!(!u.f15.ap_nav);
         keys_in(&mut u, &n, &off, &[32]);
         assert_eq!(keys_in(&mut u, &n, &off, &[43]), Effect::Autopilot(2), "the preselected NAV coupled on engaging");
+    }
+
+    #[test]
+    fn the_ap_submenu_radar_altitude_and_steer_modes() {
+        let mut u = Ufc::default();
+        let n = nav();
+        let on = Air { ap: 1, steer: 2, ..air() };
+        keys_in(&mut u, &n, &on, &[43]);
+        assert!(u.f15_lines(&n, &on)[1].starts_with(" GT"));
+        assert_eq!(keys_in(&mut u, &n, &on, &[33]), Effect::ApRadar(0.0), "BARO to RDR: held where it is");
+        let rdr = Air { ap_ralt: true, ..on.clone() };
+        assert_eq!(keys_in(&mut u, &n, &rdr, &[33]), Effect::ApRadar(-1.0));
+        assert!(u.f15_lines(&n, &on)[2].ends_with("BARO"), "uncoupled to the barometric level: BARO shown");
+        assert_eq!(keys_in(&mut u, &n, &on, &[5, 0, 0, 0, 33]), Effect::ApRadar(5_000.0), "selected");
+        assert!(u.f15_lines(&n, &on)[1].starts_with(" GT"), "the coupling dropped: no *");
+        assert_eq!(keys_in(&mut u, &n, &on, &[32]), Effect::Autopilot(2), "one press couples it again");
+        let ils = Air { steer: 3, ..on };
+        assert_eq!(keys_in(&mut u, &n, &ils, &[32]), Effect::None, "ILS not coupled");
     }
 
     #[test]

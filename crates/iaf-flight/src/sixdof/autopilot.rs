@@ -27,6 +27,13 @@ const ROLL_RATE_MAX: f64 = 20.0;
 /// ALT HOLD engaged below 2,000 ft/min selects an altitude it can capture within its g limits (p. 1-136), m/s; the
 /// climb or dive it flies back to its altitude at (inferred: the same rate).
 const CAPTURE_VS: f64 = 2000.0 * 0.3048 / 60.0;
+/// The F-15E's radar altitude modes disengage beyond this bank (p. 1-32), heading hold takes over within this one
+/// (p. 1-30), a selected radar altitude is flown to at this climb (6,000 ft/min, p. 1-32), and TACAN steering's degrees
+/// of intercept per degree off the course (inferred).
+const RALT_BANK: f64 = 55.0;
+const HDG_REVERT: f64 = 7.0;
+const SELECT_VS: f64 = 30.48;
+const K_TCN: f64 = 3.0;
 /// ALT FLAPS at EXTEND drops the autopilot below this calibrated airspeed, kt (p. 1-135).
 const ALT_FLAPS_KT: f64 = 400.0;
 /// FLCS A/P DEGR after this long (s): outside the attitude limits with no stick input; the roll command at its
@@ -78,6 +85,8 @@ pub struct Sensed {
     pub speed: f64,
     pub cas_kt: f64,
     pub alpha: f64,
+    /// The radar altimeter's height, m.
+    pub ralt: f64,
     /// The stick, −1…1: x right, y pulled.
     pub stick: (f64, f64),
     pub gear_handle_down: bool,
@@ -100,6 +109,12 @@ pub struct F16Autopilot {
     pub fail: bool,
     /// FLCS A/P DEGR: the autopilot is not providing its mode (p. 3-112); it stays engaged.
     pub degr: bool,
+    /// The F-15E's radar altitude modes (TO 1F-15E-1 pp. 1-31, 1-32), flown by ALT HOLD: the height above ground, m,
+    /// and whether it was selected (typed: flown to at 6,000 ft/min) or held (the height at engagement).
+    pub radar: Option<(f64, bool)>,
+    /// The F-15E's basic engagement beyond 7° of bank (p. 1-30): attitude hold in roll until the bank is back within
+    /// 7°, then heading hold.
+    pub bank_then_hdg: bool,
     alt_ref: f64,
     pitch_ref: f64,
     bank_ref: f64,
@@ -144,6 +159,34 @@ pub fn inhibit(s: &Sensed, p: &Panel) -> Option<&'static str> {
     }
 }
 
+/// The F-15E's radar altitude modes' vertical speed limit, m/s (p. 1-32, gear up: 8,000 ft/min below 17,000 ft,
+/// falling to 5,600 ft/min above 20,000 ft).
+fn ralt_vs_limit(s: &Sensed) -> f64 {
+    let ft = s.alt / crate::units::FT;
+    (8_000.0 - 2_400.0 * ((ft - 17_000.0) / 3_000.0).clamp(0.0, 1.0)) * crate::units::FT / 60.0
+}
+
+/// The F-15E's ground-track steering (HSI GT, TO 1F-15E-1): the heading that makes the ground track the
+/// course selected, deg. The heading and the track the jet flies now give its drift.
+pub fn gt_heading(course: f64, heading: f64, track: f64) -> f64 {
+    (course + wrap(heading - track)).rem_euclid(360.0)
+}
+
+/// The F-15E's TACAN steering (p. 1-31): the ground track that intercepts and tracks the course selected to or from
+/// the station at `bearing`, at most 45° of intercept (inferred: the TO gives no gains); over the station (the zone of
+/// confusion) it parallels the course.
+pub fn tcn_track(course: f64, bearing: f64) -> f64 {
+    let to = wrap(bearing - course);
+    let cut = if to.abs() < 60.0 {
+        to
+    } else if to.abs() > 120.0 {
+        -wrap(bearing + 180.0 - course)
+    } else {
+        0.0
+    };
+    (course + (K_TCN * cut).clamp(-45.0, 45.0)).rem_euclid(360.0)
+}
+
 /// The autopilot fails: α above 15° or its data missing (p. 3-112).
 fn fails(s: &Sensed) -> bool {
     s.alpha > AOA_LIMIT || !s.data_ok
@@ -175,12 +218,16 @@ impl F16Autopilot {
             self.capture(s, true, self.take_roll);
         }
         self.pitch_sw = pos;
+        if pos != ALT_HOLD {
+            self.radar = None;
+        }
         Ok(())
     }
 
     /// The ROLL switch moved to `pos`: the new mode takes its reference now.
     pub fn set_roll(&mut self, pos: i8, s: &Sensed) {
         self.roll_sw = pos.clamp(-1, 1);
+        self.bank_then_hdg = false;
         self.capture(s, false, true);
     }
 
@@ -214,6 +261,10 @@ impl F16Autopilot {
         if self.pitch_sw != 0 && inhibit(s, p).is_some() {
             self.pitch_sw = 0;
         }
+        // Radar altitude: off beyond 55° of bank or past the vertical speed limits (p. 1-32).
+        if self.radar.is_some() && (s.roll.abs() > RALT_BANK || s.vs.abs() > ralt_vs_limit(s)) {
+            (self.pitch_sw, self.radar) = (0, None);
+        }
         if self.pitch_sw == 0 || p.paddle {
             // Off, or interrupted while the paddle is held: the references are taken anew when it is let go.
             (self.take_pitch, self.take_roll) = (true, true);
@@ -235,8 +286,15 @@ impl F16Autopilot {
         let bank = s.roll.clamp(-ATT_LIMIT, ATT_LIMIT).to_radians();
         let level = s.pitch.to_radians().cos() / bank.cos() - 1.0;
         let (want, err) = if self.pitch_sw == ALT_HOLD {
-            let e = self.alt_ref - s.alt;
-            let vs_cmd = (K_ALT * e).clamp(-CAPTURE_VS, CAPTURE_VS);
+            let (e, vs_max) = match self.radar {
+                // The commanded rate stays inside the one that disengages it.
+                Some((agl, selected)) => {
+                    let vs = if selected { SELECT_VS } else { CAPTURE_VS };
+                    (agl - s.ralt, vs.min(0.9 * ralt_vs_limit(s)))
+                }
+                None => (self.alt_ref - s.alt, CAPTURE_VS),
+            };
+            let vs_cmd = (K_ALT * e).clamp(-vs_max, vs_max);
             (level + K_VS * (vs_cmd - s.vs) / G, e.abs())
         } else {
             let e = self.pitch_ref - s.pitch;
@@ -249,6 +307,10 @@ impl F16Autopilot {
             want.clamp(lo_hi.0, lo_hi.1)
         };
         let pitch_max = dg <= lo_hi.0 || dg >= lo_hi.1;
+
+        if self.bank_then_hdg && self.roll_sw == 0 && s.roll.abs() <= HDG_REVERT {
+            (self.roll_sw, self.hdg_ref, self.bank_then_hdg) = (HDG_SEL, s.heading, false);
+        }
 
         // Roll: ATT HOLD the bank it took; HDG SEL / STRG SEL a bank toward the heading, at most 30°.
         let toward = |h: f64| (K_HDG * wrap(h - s.heading)).clamp(-BANK_MAX, BANK_MAX);
@@ -299,6 +361,33 @@ mod tests {
         ap.set_roll(roll, &level());
         assert_eq!(ap.set_pitch(pitch, &level(), &Panel::default()), Ok(()));
         ap
+    }
+
+    #[test]
+    fn the_f15es_bank_radar_altitude_and_steering() {
+        // Engaged in a 30° bank: the bank is held, heading hold once it is within 7°.
+        let banked = Sensed { roll: 30.0, ralt: 500.0, ..level() };
+        let mut ap = F16Autopilot::default();
+        ap.set_roll(0, &banked);
+        ap.bank_then_hdg = true;
+        ap.set_pitch(ATT_HOLD, &banked, &Panel::default()).unwrap();
+        ap.step(&banked, &Panel::default(), 0.1);
+        assert_eq!(ap.roll_sw, 0);
+        ap.step(&Sensed { roll: 5.0, ..banked }, &Panel::default(), 0.1);
+        assert_eq!(ap.roll_sw, HDG_SEL);
+        // Radar altitude held 500 m up: 100 m low of it, it climbs; beyond 55° of bank it lets go.
+        let mut ap = engaged(ALT_HOLD, 0);
+        ap.radar = Some((500.0, false));
+        let (dg, _) = ap.step(&Sensed { ralt: 400.0, ..level() }, &Panel::default(), 0.1);
+        assert!(dg > 0.0);
+        ap.step(&Sensed { roll: 60.0, ..banked }, &Panel::default(), 0.1);
+        assert_eq!((ap.pitch_sw, ap.radar), (0, None));
+        // Ground track: 5° of left drift is crabbed into.
+        assert_eq!(gt_heading(90.0, 95.0, 90.0), 95.0);
+        // TACAN: the station right of the course turns the track right, and left of an outbound course's radial.
+        assert_eq!(tcn_track(90.0, 100.0), 120.0);
+        assert_eq!(tcn_track(90.0, 280.0), 60.0);
+        assert_eq!(tcn_track(90.0, 180.0), 90.0);
     }
 
     #[test]

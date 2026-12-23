@@ -70,6 +70,7 @@ fn panel(p: &VarDictionary) -> Panel {
         vv_caged: get(p, "vv_caged").unwrap_or(false),
         in_cmd: get(p, "in_cmd").unwrap_or(false),
         trng: get(p, "trng").unwrap_or(false),
+        rec_s: num(p, "rec_s"),
         rej: get(p, "rej").unwrap_or(false),
         test: get(p, "test").unwrap_or(false),
         backup: get(p, "backup").unwrap_or(false),

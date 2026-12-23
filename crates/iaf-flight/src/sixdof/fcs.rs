@@ -257,11 +257,15 @@ pub struct CasPanel {
     /// The T/O TRIM and BIT buttons held.
     pub to_trim: bool,
     pub bit_held: bool,
-    /// The AFCS BIT: 0 not run, 1 in test, 2 passed, 3 failed; the test's time, s.
+    /// The AFCS BIT: 0 not run, 1 in test, 2 passed, 3 failed, 4 interrupted (INCOMPLETE); the test's time, s.
     pub bit: u8,
+    /// The rudder trim knob: 0 full left, 10 centred, 20 full right.
+    pub rudder_trim: u8,
     bit_t: f64,
 }
 
+/// The rudder trim's authority, of the full pedal (inferred: the TO gives none).
+const RUDDER_TRIM_PEDAL: f64 = 0.25;
 /// The AFCS BIT's run, s (inferred: the TO gives no time).
 const BIT_S: f64 = 20.0;
 
@@ -276,13 +280,15 @@ impl Default for CasPanel {
             bit_held: false,
             bit: 0,
             bit_t: 0.0,
+            rudder_trim: 10,
         }
     }
 }
 
 impl CasPanel {
     /// A switch set: "cas_pitch", "cas_roll", "cas_yaw" 0 OFF, 1 ON (ON engages the axis: the RESET); "pitch_ratio"
-    /// 0 EMERG, 1 AUTO; "roll_ratio" 0 AUTO, 1 EMERG (as the cockpit's switches stand); "to_trim", "cas_bit" 1 held.
+    /// 0 EMERG, 1 AUTO; "roll_ratio" 0 AUTO, 1 EMERG (as the cockpit's switches stand); "to_trim", "cas_bit" 1 held;
+    /// "rud_trim" 0 … 20, 10 centred.
     /// False for another name.
     pub fn set(&mut self, name: &str, pos: i8) -> bool {
         let b = |now: bool| super::fuel::next_pos(i8::from(now), pos, 2) == 1;
@@ -298,6 +304,7 @@ impl CasPanel {
             "pitch_ratio" => self.pitch_emerg = !b(!self.pitch_emerg),
             "roll_ratio" => self.roll_emerg = b(self.roll_emerg),
             "to_trim" => self.to_trim = b(self.to_trim),
+            "rud_trim" => self.rudder_trim = pos.clamp(0, 20) as u8,
             "cas_bit" => {
                 let held = b(self.bit_held);
                 if held && !self.bit_held && self.bit != 1 {
@@ -312,6 +319,9 @@ impl CasPanel {
 
     /// A switch's position ([`CasPanel::set`]'s values); None for another name.
     pub fn get(&self, name: &str) -> Option<i8> {
+        if name == "rud_trim" {
+            return Some(self.rudder_trim as i8);
+        }
         Some(i8::from(match name {
             "cas_pitch" => self.sw[0],
             "cas_roll" => self.sw[1],
@@ -330,6 +340,7 @@ impl CasPanel {
     pub fn step(&mut self, dt: f64, on_ground: bool, holding_brake: bool, roll_trim: &mut f64, trim_rate: f64) {
         if self.to_trim {
             *roll_trim -= roll_trim.clamp(-trim_rate * dt, trim_rate * dt);
+            self.rudder_trim = 10;
         }
         if !on_ground {
             if self.bit == 1 {
@@ -342,6 +353,18 @@ impl CasPanel {
             if self.bit_t >= BIT_S {
                 self.bit = if self.engaged == [true; 3] { 2 } else { 3 };
             }
+        }
+    }
+
+    /// The pedal the rudder trim holds, −1…1.
+    pub fn trim_pedal(&self) -> f64 {
+        (f64::from(self.rudder_trim) - 10.0) / 10.0 * RUDDER_TRIM_PEDAL
+    }
+
+    /// The paddle switch: a BIT in test ends INCOMPLETE (TO p. 1-124).
+    pub fn interrupt_bit(&mut self) {
+        if self.bit == 1 {
+            self.bit = 4;
         }
     }
 
@@ -684,6 +707,11 @@ mod tests {
         assert!((trim - 0.1).abs() < 1e-12 && !c.to_trim_light(trim));
         c.step(1.0, true, false, &mut trim, 0.2);
         assert!(c.to_trim_light(trim));
+        c.set("rud_trim", 20);
+        assert_eq!((c.get("rud_trim"), c.trim_pedal()), (Some(20), RUDDER_TRIM_PEDAL));
+        c.set("to_trim", 1);
+        c.step(0.1, true, false, &mut trim, 0.2);
+        assert_eq!(c.trim_pedal(), 0.0, "T/O TRIM centres it");
         c.set("cas_bit", 1);
         c.step(0.1, true, false, &mut trim, 0.2);
         assert_eq!(c.bit, 0, "holding brake off");

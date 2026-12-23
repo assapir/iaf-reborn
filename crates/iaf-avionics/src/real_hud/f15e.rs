@@ -219,8 +219,15 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
             rows.push(format!("{:.2} TGT", v * i.mach / i.tas_ms));
         }
     }
+    let rec_row = rows.len().max(3);
     for (k, t) in rows.into_iter().enumerate() {
         o.push(text((lx, ly + k as f64 * ROW), t, Align::Right));
+    }
+    // The HUD's recording cue: the clock time at the lower left (TO p. 1-133), under windows 5 to 7.
+    if let Some(t) = i.panel.rec_s {
+        let t = t.rem_euclid(86_400.0) as i64;
+        let clock = format!("{:02}:{:02}:{:02}", t / 3600, t / 60 % 60, t % 60);
+        o.push(text((lx, ly + rec_row as f64 * ROW), clock, Align::Right));
     }
 
     // Right: window 13 (boxed baro altitude, to 10 ft), 14 (vertical velocity: NAV, gear down), 14A (radar altitude,

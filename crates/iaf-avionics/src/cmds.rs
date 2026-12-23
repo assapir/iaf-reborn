@@ -80,6 +80,8 @@ pub enum Cms {
     Forward,
     Aft,
     Right,
+    /// The F-15E's throttle and stick switches: run manual program `n` (0..=3), the selected one kept.
+    Program(usize),
 }
 
 /// What one step asks of the host: the expendables to release now and the VMS calls to say (the sim's Betty sub
@@ -202,6 +204,9 @@ impl Cmds {
             Cms::Forward if self.mode == Mode::Byp => {
                 let one = Dispense { bq: 1, bi: 0.0, sq: 1, si: 0.0 };
                 self.start(Program { chaff: one, flare: one }, now)
+            }
+            Cms::Program(n) if matches!(self.mode, Mode::Man | Mode::Semi | Mode::Auto) => {
+                self.start(self.programs[n.min(3)], now)
             }
             Cms::Aft => {
                 self.queue.clear();

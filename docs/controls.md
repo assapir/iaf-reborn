@@ -184,6 +184,9 @@ Terms used on this page:
   buttons take clicks, and the A/A, A/G and NAV master mode buttons too.
   Records 274–276 are the F-15I's SELECT JETT knob ([f15i.md](f15i.md) §4.2): Ctrl + Alt + 5 turns it clockwise,
   Ctrl + Alt + 6 back, Ctrl + Alt + 7 presses its JETT button.
+  Records 277–279 are the F-15I's ([f15i.md](f15i.md) §4.8): Ctrl + Alt + 8 countermeasure program 1 (the trim
+  switch pressed, the pinky switch down), Ctrl + Alt + 9 program 2 (the pinky switch up), Ctrl + Shift + T the gun
+  trigger's first detent, held.
   The F-15I's castle switch is the DMS records (147–150): forward the HUD, aft the MPCD, left and right the MPDs,
   each display stepping through its programmed formats. Record 264 (command 240 p1 4), Alt + F5, presses the castle
   switch; a move within 2 s then takes command of that display's format ([f15i.md](f15i.md) §4.2).

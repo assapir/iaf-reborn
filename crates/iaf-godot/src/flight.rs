@@ -329,6 +329,35 @@ impl IafFlight {
         }
     }
 
+    /// The F-15I's autopilot modes of its own (`SixDof::f15_ap`): 0 off, 1 basic in a bank, 2 coupled steering, 3
+    /// radar altitude hold, 4 radar altitude select of `ft`. False: refused.
+    #[func]
+    fn f15_ap(&mut self, mode: i64, ft: f64) -> bool {
+        match self.aircraft.as_mut() {
+            Some(Fm::SixDof(s)) => s.f15_ap(mode.clamp(0, 4) as u8, ft),
+            _ => false,
+        }
+    }
+
+    #[func]
+    fn f15_ap_ralt(&self) -> bool {
+        matches!(self.aircraft.as_ref(), Some(Fm::SixDof(s)) if s.f15_ap_ralt())
+    }
+
+    #[func]
+    fn f15_ap_on(&self) -> bool {
+        matches!(self.aircraft.as_ref(), Some(Fm::SixDof(s)) if s.f15_ap_on())
+    }
+
+    /// The coupled steering this frame (`SixDof::f15_ap_steer`): the course (deg, grid) and, TCN, the station's
+    /// bearing (-1: GT).
+    #[func]
+    fn f15_ap_steer(&mut self, course: f64, bearing: f64) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.f15_ap_steer(course, (bearing >= 0.0).then_some(bearing));
+        }
+    }
+
     /// The FLCS RESET switch: clears the autopilot's A/P FAIL (once its cause has) and A/P DEGR.
     #[func]
     fn flcs_reset(&mut self) {
@@ -768,6 +797,7 @@ impl IafFlight {
         d.set("fuel_gauge", &PackedFloat32Array::from(&g.map(|x| x as f32)[..]));
         d.set("fuel_low", s.fuel_low().contains(&true));
         d.set("bingo", bingo);
+        d.set("bingo_lb", r.fuel.bingo_lb);
         d.set("xfer_pump", xfer);
         d.set("dump", r.fuel.dump);
         d.set("emer_ar", r.fuel.emer_ar);

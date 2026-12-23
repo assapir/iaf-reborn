@@ -331,6 +331,7 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	_blank_screens(n)
 	_attach_ufc(n)
 	_attach_emd(n)
+	_attach_readouts(n)
 	cockpit.hud_clip = PackedVector2Array()
 	cockpit.hud_on_glass = _glass != null
 	_sight_room.clear()
@@ -374,11 +375,15 @@ func setup_more() -> bool:
 	return true
 
 
+const F15_PROPS := ["f15i/throttle/l", "f15i/throttle/r", "f15i/compass/sync-meter", "f15i/fuel/bingo-index"]
+
+
 ## The cockpit's rules handed to Rust (IafCockpit3d): the animated parts, the scrolled textures, the lamp keys (the
 ## panel's, then the legend lamps').
 func _setup_rules() -> void:
 	var props := PackedStringArray(SWITCH_PROPS) + PackedStringArray(meta.controls_props.keys())
 	props += PackedStringArray(meta.get("hotas", {}).values().map(func(h): return h.prop))  # the grips' (_hotas)
+	props += PackedStringArray(F15_PROPS)  # the F-15I's own moved parts (_f15_levers)
 	_rules = ClassDB.class_call_static("IafCockpit3d", "create", props)
 	for a in _anims:
 		_rules.add_anim(a[1], a[2])
@@ -800,7 +805,12 @@ func _lighting() -> void:
 	var mfd: float = on if cockpit.up("mfd") else 0.0
 	for e in _screens:  # the MFDs turned down at night (MFD_NIGHT), their map fill darker (MAP_NIGHT)
 		var m := e[2].material_override as StandardMaterial3D
-		m.emission_energy_multiplier = (MFD_NIGHT if cockpit.night else 1.0) * mfd
+		# the F-15I's: each display's BRT and CONT rockers under its glass (its own props; CONT lifts the black)
+		var f15_side: String = {"MPD_L": "l", "MPD_R": "r"}.get(String(e[2].name), "")
+		var f15_brt := float(switches.get("f15i/mpd/%s-brt" % f15_side, 1.0))
+		m.emission_energy_multiplier = (MFD_NIGHT if cockpit.night else 1.0) * mfd * f15_brt
+		if f15_side != "" and switches.has("f15i/mpd/%s-con" % f15_side):
+			m.emission = Color.WHITE * (MFD_CON_FLOOR * (1.0 - float(switches["f15i/mpd/%s-con" % f15_side])))
 		# the F-15I's: each display by its own power rocker too (<model>.json blank_power)
 		var rocker: String = meta.get("blank_power", {}).get(String(e[2].name), "")
 		if rocker != "" and not _powered(rocker):
@@ -861,6 +871,10 @@ static func _under(node: Node3D, top: Node3D) -> Transform3D:
 func _fuel_qty() -> Vector3:
 	var tv := _tv()
 	if tv != null and tv.get("flight") != null:
+		var f15: Dictionary = tv.flight.f15_systems() if _needs.has("flap_down") else {}
+		if f15.has("fuel_gauge"):  # the F-15I's needle and TOTAL at its selector (BIT 6,000 both)
+			var g: PackedFloat32Array = f15.fuel_gauge
+			return Vector3(g[0] / 2.0, g[0] / 2.0, g[1])
 		return tv.flight.fuel_gauge()
 	var s: Dictionary = cockpit.state
 	var fuel := float(s.get("fuel_lbs", 0.0))
@@ -1145,6 +1159,47 @@ var _emd_mat: StandardMaterial3D
 ## (modern-iaf/flight/kneeboard.gd _emd_ring); [] on every other jet.
 var _emd := []
 
+## Ours, the F-15I's counters (<model>.json `readouts`: name -> [where, right, up, face]): the fuel quantity
+## indicator's TOTAL, LEFT and RIGHT and the VTRS panel's MIN REMAIN, name -> Label3D.
+var _readouts := {}
+
+
+func _attach_readouts(model: Node3D) -> void:
+	_readouts = {}
+	var root := model.get_child(0) as Node3D
+	# A readout's place and size are the jet's, from the eye; the model is built at meta.scale of that about it.
+	var eye := _v3(meta.get("eye", [0.0, 0.0, 0.0]))
+	var k := float(meta.get("scale", 1.0))
+	for name in meta.get("readouts", {}):
+		var r: Array = meta.readouts[name].map(_v3)
+		var l := Label3D.new()
+		l.transform = Transform3D(Basis(r[1], r[2], r[3]).scaled(Vector3.ONE * k), eye + r[0] * k)
+		l.pixel_size = 0.0001
+		l.font_size = 56
+		l.outline_size = 0
+		l.modulate = Color(0.85, 0.87, 0.82)
+		root.add_child(l)
+		_readouts[name] = l
+
+
+## The F-15I's own each frame: its two throttle levers (OFF aft of IDLE, MID held apart), the compass panel's sync
+## meter, the fuel indicator's bingo index and the counters.
+func _f15_levers(tv: Object) -> void:
+	var at := float(cockpit.state.get("throttle", 0.0))
+	for side in ["l", "r"]:
+		var sw := int(tv.flight.switch("throttle_" + side))
+		switches["f15i/throttle/" + side] = -0.3 if sw == 0 else (0.4 if sw == 2 else at)
+	var f15: Dictionary = tv.flight.f15_systems()
+	switches["f15i/compass/sync-meter"] = clampf(float(f15.get("ahrs_sync", 0.0)), -5.0, 5.0)
+	switches["f15i/fuel/bingo-index"] = clampf(float(f15.get("bingo_lb", 0.0)), 0.0, 14000.0)
+	var g: PackedFloat32Array = f15.get("fuel_gauge", PackedFloat32Array([0, 0, 0, 0]))
+	for i in 3:
+		var l: Label3D = _readouts.get(["fuel_total", "fuel_left", "fuel_right"][i])
+		if l != null:
+			l.text = "%05d" % (roundi(g[i + 1] / 10.0) * 10)
+	if _readouts.has("vtrs_min") and cockpit.mpd != null:
+		_readouts.vtrs_min.text = "%02d" % ceili(float(cockpit.mpd.vtrs().tape_min))
+
 
 func _attach_emd(model: Node3D) -> void:
 	_emd_mat = null
@@ -1382,6 +1437,16 @@ func _process(delta: float) -> void:
 			var tv := _tv()
 			if tv != null and tv.get("flight") != null:
 				jet_cautions = tv.flight.f15_cautions()
+				if cockpit.ufc != null and cockpit.ufc.f15_mode4_caution():
+					jet_cautions.append("IFF MODE 4")
+				if tv.get("f15_auto_plt"):  # the paddle's disengagement (TO 1F-15E-1 p. 1-124)
+					jet_cautions.append_array(["AUTO PLT", "FLT CONTR"])
+				if cockpit.mpd != null:  # ATDP TEST selected on the ENG format
+					var on := bool(
+						cockpit.mpd.atdp(tv.flight_state().on_ground, float(cockpit.state.get("ground_kt", 0.0))).on
+					)
+					if on != (int(tv.flight.switch("atdp_test")) == 1):
+						tv.flight.set_switch("atdp_test", int(on))
 				_rules.set_jet_cautions(jet_cautions)
 				if cockpit.mpd != null:  # the MPD / MPCD cautions (IafMpd; only the MPCD on the emergency generator)
 					var p: Dictionary = tv.flight.twin_power()
@@ -1389,6 +1454,7 @@ func _process(delta: float) -> void:
 					cockpit.mpd.set_cautions(
 						jet_cautions, not gens[0] and not gens[1] and bool(p.get("emer_gen", false))
 					)
+				_f15_levers(tv)
 		_frame = _rules.step(_in, switches, cockpit.pfl_flags(), clickable != null and switches.has(EPU_SW))
 		var moved: PackedInt32Array = _frame[0]
 		var xfs: Array = _frame[1]
@@ -1854,12 +1920,17 @@ func _inputs() -> PackedFloat64Array:
 	var av_bit := false
 	var lox := _lox
 	var flaps := 0.0
+	var to_trim := false
+	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
 		ecs_air = float(bool(f15.get("ecs_air", true)))
 		av_bit = int(f15.get("bit", 0)) == 3
 		lox = float(f15.get("lox_shown", lox))
 		flaps = float(f15.get("flaps", 0.0))
+		to_trim = bool(f15.get("to_trim_light", false))
+		cockpit.cas_bit = int(f15.get("bit", 0))
+		cockpit.ahrs_hdg = float(f15.get("ahrs_heading", 0.0))
 	# The F-15I's CHAFF / FLARE / MINIMUM lights: the counts (-1 no dispenser), the CMDS's BINGO, the time since a release.
 	var cm := [-1.0, -1.0, 0.0, 0.0, 1e9, 1e9]
 	var cm_running := false
@@ -1984,7 +2055,7 @@ func _inputs() -> PackedFloat64Array:
 			float(bool(ind[3])),
 			float(bool(ind[4])),
 			float(cm_running),
-			float(bool(ar.get("door", false)) and ar_hydraulics()),
+			float(bool(ar.get("door", false)) and not bool(ar.get("oride", false)) and ar_hydraulics()),  # READY
 			float(cockpit.mpd.state(0).master) if cockpit.mpd != null else -1.0,
 			float(float(cockpit.radar.get("lock_m", -1.0)) >= 0.0),
 			float(bool(cockpit.weapons.get("shoot", false))),
@@ -1992,6 +2063,9 @@ func _inputs() -> PackedFloat64Array:
 			float(cockpit.hud.hud_failed()),
 			flaps,
 			float(cockpit.nav.get("scp_ft", -1.0)) if bool(cockpit.nav.get("operating", false)) else -1.0,
+			float(to_trim),
+			float(bool(vtrs.get("recording", {}).get("any", false))),
+			float(bool(vtrs.get("eot", false))),
 		]
 	)
 
@@ -2332,6 +2406,9 @@ func _twd() -> Dictionary:
 ## new one lights MASTER CAUTION until pushed, FlightGear's failures.nas; ELEC SYS by the ELEC panel's CAUTION RESET
 ## only).
 func acknowledge(elec := false) -> void:
+	var tv := _tv()
+	if not elec and tv != null and tv.get("f15_auto_plt"):  # MASTER CAUTION resets AUTO PLT
+		tv.f15_auto_plt = false
 	if _rules != null:
 		_rules.acknowledge(elec)
 
@@ -2391,6 +2468,8 @@ var _epu_armed := true
 
 func _systems(delta: float) -> void:
 	if not switches.has(EPU_SW):
+		if cockpit.mpd != null and _tv() != null:
+			ap_inputs(_tv())  # the F-15I's autopilot, every frame
 		return
 	_lox = move_toward(_lox, 0.0 if _sw(OXY_TEST) else LOX_FULL_L, LOX_TEST_LPS * delta)
 	var tv := _tv()
@@ -2418,7 +2497,12 @@ func _systems(delta: float) -> void:
 ## navigates); and its FLCS A/P FAIL / DEGR for the fault list (cockpit.gd pfl_flags). `tv` is the command's target
 ## (_tv): the flight scene, or a test's stand-in without a flight, which leaves the autopilot alone.
 func ap_inputs(tv: Object) -> void:
-	if tv.get("flight") == null or not tv.has_method("set_ap_switch") or not tv._ap_switches():
+	if tv.get("flight") == null or not tv.has_method("set_ap_switch"):
+		return
+	if cockpit.mpd != null:
+		tv.f15_ap_frame()
+		return
+	if not tv._ap_switches():
 		return
 	var steer := -1.0
 	var route: Array = cockpit.steer_points() if cockpit.ins_nav() else []

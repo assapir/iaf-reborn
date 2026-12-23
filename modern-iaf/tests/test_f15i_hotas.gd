@@ -18,7 +18,7 @@ func run() -> void:
 	var c3 = tv.cockpit_3d
 	check(c3.meta.get("hotas", {}).size() == 16, "16 grip switches")
 	var node: Node3D = c3.find_child("hotas_spdbrk", true, false)
-	check(node != null and node.get_parent().name == "throttle", "the speed brake switch rides on the throttle")
+	check(node != null and node.get_parent().name == "throttle_l", "the speed brake switch rides on the left throttle")
 	if node == null:
 		return
 	var rest := node.transform
@@ -37,7 +37,7 @@ func run() -> void:
 	var cons: Dictionary = settings().load_json("res://../tools/f15i/panel/consoles.json")
 	for side in ["left", "right"]:
 		for k in cons[side].controls + cons[side].get("wall_controls", []):
-			if str(k[3]) != "" and not str(k[3]).begins_with("lamp_"):
+			if str(k[3]) not in ["", "SYNC_METER", "lox_needle"] and not str(k[3]).begins_with("lamp_"):  # gauges, lamps
 				names.append(str(k[3]))
 	var clickable: Array = c3.clickable._controls.map(func(x): return String(x[0].name))
 	var status: Dictionary = settings().load_json("res://shared/extra/models/cockpit3d/f15i_status.json").controls

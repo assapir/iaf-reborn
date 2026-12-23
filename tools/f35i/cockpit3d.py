@@ -580,9 +580,10 @@ def toggle(name, x, y, mats, guard=None, z0=CZ, bat=None, lean=20, length=0.014,
         kit.box(name + "_guardbar", (x, y + 0.009, z0 + 0.0125), (0.0154, 0.0024, 0.0022), guard, bevel=0.0006)
 
 
-def rotary_knob(name, mats, r, h, mat, pointer=True, ribs=0):
+def rotary_knob(name, mats, r, h, mat, pointer=True, ribs=0, skirt=True):
     """A rotary's knob at the local origin on its skirt (its parts `name`, `name`_index), knurled with `ribs`."""
-    kit.cyl(name + "_skirt", (0, 0, 0.0012), r * 1.3, 0.0024, mats.knob, rot=(0, 0, 0), verts=24)
+    if skirt:  # (none under a dual knob's two parts: it hides the ring)
+        kit.cyl(name + "_skirt", (0, 0, 0.0012), r * 1.3, 0.0024, mats.knob, rot=(0, 0, 0), verts=24)
     kit.cyl(name, (0, 0, h / 2), r, h, mat, rot=(0, 0, 0), verts=24)
     parts = [name]
     for k in range(ribs):
@@ -643,12 +644,13 @@ def put_toggle(node, m, mats, prop, lo=0.0, hi=1.0, modelled=None, rest=None, gu
 
 
 def put_rotary(node, m, mats, prop, labels, deg=45.0, modelled=0.0, r=0.0065, h=0.010, mat=None, ribs=0, rest=None,
-               size=0.0030, radius=None, slide=False, spring=None, label_at=None):
+               size=0.0030, radius=None, slide=False, spring=None, label_at=None, skirt=True):
     """A rotary of len(labels) positions `deg` apart printed round it (clockwise from the first), or with `slide` a
     continuous knob 0..1 over 300 deg."""
     p = "c_" + node
     parts = []
-    placed(m, lambda: parts.extend(rotary_knob(p, mats, r, h, mat or mats.knob, ribs=ribs)))
+    placed(m, lambda: parts.extend(rotary_knob(p, mats, r, h, mat or mats.knob, ribs=ribs,
+                                              skirt=skirt)))
     if slide:
         anim = {"factor": -300.0, "offset": 150.0}
         c = {"prop": prop, "mode": "slide", "min": 0.0, "max": 1.0, "step": 0.05, "wrap": False, "modelled": 0.5}

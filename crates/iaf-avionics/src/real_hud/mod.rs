@@ -489,6 +489,8 @@ pub struct Panel {
     pub in_cmd: bool,
     /// The F-15E's armament control system (PACS) in a training mode: `TRNG`, window 21.
     pub trng: bool,
+    /// The F-15E's clock time, s, while the VTRS records the HUD: the recording cue at the lower left.
+    pub rec_s: Option<f64>,
     /// The F-15E's HUD control panel: the SYM switch at REJ, the test button held, and the back-up mode (the CC
     /// failed).
     pub rej: bool,

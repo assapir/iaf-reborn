@@ -375,6 +375,23 @@ impl IafMpd {
         self.mpd.vtrs.release(aa, tof_s);
     }
 
+    /// The stick trigger's first detent held (the HUD's recording).
+    #[func]
+    fn vtrs_trigger(&mut self, on: bool) {
+        self.mpd.vtrs.trigger = on;
+    }
+
+    /// The VTRS panel's reset knob.
+    #[func]
+    fn vtrs_reset(&mut self) {
+        self.mpd.vtrs.reset_counter();
+    }
+
+    #[func]
+    fn vtrs_enabled(&self) -> bool {
+        self.mpd.vtrs.enabled
+    }
+
     /// The record switch at ENABLE (the VTRS panel).
     #[func]
     fn vtrs_enable(&mut self, on: bool) {

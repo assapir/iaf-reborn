@@ -245,7 +245,11 @@ const F15_CYCLE_LB: f64 = 3_000.0;
 const F15_SHORT_LB: f64 = 500.0;
 /// The dump rates, lb/min: right internal wing tank, left internal wing tank, tank 1 (p. 1-16; 910 together).
 const F15_DUMP_PPM: [f64; 3] = [390.0, 260.0, 260.0];
-/// The fuel control switches' order in [`F15Fuel::norm`]: CONF TANK, WING, CTR.
+/// A fuel control switch's positions, bottom to top: STOP REFUEL (no filling), NORM, STOP TRANS (no transfer).
+pub const STOP_REFUEL: u8 = 0;
+pub const NORM: u8 = 1;
+pub const STOP_TRANS: u8 = 2;
+/// The fuel control switches' order in [`F15Fuel::ctl`]: CONF TANK, WING, CTR.
 pub const SW_CFT: usize = 0;
 pub const SW_WING: usize = 1;
 pub const SW_CTR: usize = 2;
@@ -255,9 +259,8 @@ pub const F15_QTY_SEL: [&str; 7] = ["BIT", "FEED", "INT WING", "TANK 1", "EXT WI
 /// The F-15E's fuel control panel and fuel quantity indicator (TO 1F-15E-1 pp. 1-11 to 1-17).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct F15Fuel {
-    /// The fuel control switches CONF TANK, WING, CTR at NORM; false: STOP TRANS / STOP REFUEL (one position here:
-    /// the cockpit's switches have two).
-    pub norm: [bool; 3],
+    /// The fuel control switches CONF TANK, WING, CTR ([`STOP_REFUEL`], [`NORM`], [`STOP_TRANS`]; TO pp. 1-11, 1-12).
+    pub ctl: [u8; 3],
     /// The external transfer switch at CONF TANK; false: WING/CTR.
     pub ext_cft: bool,
     /// The CFT emergency transfer switch: 0 NORM, 1 L, 2 R.
@@ -268,6 +271,9 @@ pub struct F15Fuel {
     pub qty_sel: u8,
     /// The bingo index, lb of internal fuel.
     pub bingo_lb: f64,
+    /// The slipway switch at ORIDE (OPEN's effects, the boom locked without the tanker's disconnect and READY off;
+    /// TO p. 1-16).
+    pub ar_oride: bool,
     /// The emergency air refuelling switch at OPEN: the slipway door blown open for good (p. 1-17).
     pub emer_ar: bool,
     /// A transfer pump failed (the TRANSFER PUMP failure): the left internal wing tank's (inferred: the TO's caution
@@ -280,12 +286,13 @@ pub struct F15Fuel {
 impl Default for F15Fuel {
     fn default() -> F15Fuel {
         F15Fuel {
-            norm: [true; 3],
+            ctl: [NORM; 3],
             ext_cft: false,
             cft_emerg: 0,
             dump: false,
             qty_sel: 1,
             bingo_lb: 1_500.0,
+            ar_oride: false,
             emer_ar: false,
             pump_failed: false,
             cycle: false,
@@ -313,7 +320,8 @@ pub fn next_pos(now: i8, pos: i8, n: i8) -> i8 {
 }
 
 impl F15Fuel {
-    /// A switch set (`SixDof::set_switch`): "fuel_cft", "fuel_wing", "fuel_ctr" 0 STOP, 1 NORM; "ext_trans" 0
+    /// A switch set (`SixDof::set_switch`): "fuel_cft", "fuel_wing", "fuel_ctr" 0 STOP REFUEL, 1 NORM, 2 STOP TRANS;
+    /// "ar_oride" 1 the slipway switch at ORIDE; "ext_trans" 0
     /// WING/CTR, 1 CONF TANK; "cft_emerg" 0 NORM, 1 L, 2 R; "fuel_dump" 0 NORM, 1 DUMP; "fuel_qty15" the selector;
     /// "bingo" the index in hundreds of lb; "emer_ar" 1 OPEN (it stays open); "xfer_pump_fail" 1 the TRANSFER PUMP
     /// failure (a dev hook's and a lesson's). False for another name.
@@ -322,13 +330,14 @@ impl F15Fuel {
         match name {
             "fuel_cft" | "fuel_wing" | "fuel_ctr" => {
                 let i = ["fuel_cft", "fuel_wing", "fuel_ctr"].iter().position(|n| *n == name).unwrap_or(0);
-                self.norm[i] = b(self.norm[i]);
+                self.ctl[i] = next_pos(self.ctl[i] as i8, pos, 3) as u8;
             }
             "ext_trans" => self.ext_cft = b(self.ext_cft),
             "cft_emerg" => self.cft_emerg = next_pos(self.cft_emerg as i8, pos, 3) as u8,
             "fuel_dump" => self.dump = b(self.dump),
             "fuel_qty15" => self.qty_sel = next_pos(self.qty_sel as i8, pos, F15_QTY_SEL.len() as i8) as u8,
             "bingo" => self.bingo_lb = 100.0 * pos.max(0) as f64,
+            "ar_oride" => self.ar_oride = b(self.ar_oride),
             "emer_ar" => self.emer_ar |= b(self.emer_ar),
             "xfer_pump_fail" => self.pump_failed = b(self.pump_failed),
             _ => return false,
@@ -339,14 +348,15 @@ impl F15Fuel {
     /// A switch's position ([`F15Fuel::set`]'s values); None for another name.
     pub fn get(&self, name: &str) -> Option<i8> {
         Some(match name {
-            "fuel_cft" => i8::from(self.norm[SW_CFT]),
-            "fuel_wing" => i8::from(self.norm[SW_WING]),
-            "fuel_ctr" => i8::from(self.norm[SW_CTR]),
+            "fuel_cft" => self.ctl[SW_CFT] as i8,
+            "fuel_wing" => self.ctl[SW_WING] as i8,
+            "fuel_ctr" => self.ctl[SW_CTR] as i8,
             "ext_trans" => i8::from(self.ext_cft),
             "cft_emerg" => self.cft_emerg as i8,
             "fuel_dump" => i8::from(self.dump),
             "fuel_qty15" => self.qty_sel as i8,
             "bingo" => (self.bingo_lb / 100.0).round().min(127.0) as i8,
+            "ar_oride" => i8::from(self.ar_oride),
             "emer_ar" => i8::from(self.emer_ar),
             "xfer_pump_fail" => i8::from(self.pump_failed),
             _ => return None,
@@ -448,14 +458,14 @@ impl Tanks {
             self.lb[RSVR][s] += from1 + fromw;
         }
         // The external tanks: the wing and centreline tanks by bleed air with the gear handle UP and the slipway
-        // closed (FUEL LOW overrides the slipway and their STOP); the CFTs by their pumps with power and the slipway
-        // closed (FUEL LOW overrides their STOP only), or one by the emergency transfer switch on the emergency
+        // closed (FUEL LOW overrides the slipway and their STOP TRANS); the CFTs by their pumps with power and the slipway
+        // closed (FUEL LOW overrides their STOP TRANS only), or one by the emergency transfer switch on the emergency
         // generator. On the ground the CFTs keep the internal tanks full whatever EXT TRANS says (p. 1-12).
         let a_ok = i.gear_up && (!i.slipway_open || low);
-        let wing = a_ok && (sw.norm[SW_WING] || low);
-        let ctr = a_ok && (sw.norm[SW_CTR] || low);
+        let wing = a_ok && (sw.ctl[SW_WING] != STOP_TRANS || low);
+        let ctr = a_ok && (sw.ctl[SW_CTR] != STOP_TRANS || low);
         let cft = if i.main_power {
-            [!i.slipway_open && (sw.norm[SW_CFT] || low); 2]
+            [!i.slipway_open && (sw.ctl[SW_CFT] != STOP_TRANS || low); 2]
         } else {
             [i.emer_power && sw.cft_emerg == 1, i.emer_power && sw.cft_emerg == 2]
         };
@@ -489,17 +499,17 @@ impl Tanks {
     }
 
     /// `lb` of air or ground refuelling: the internal tanks first, then the CFTs, the external wing tanks and the
-    /// centreline tank, each at NORM only (STOP REFUEL keeps it as it is, p. 1-17); the rest does not fit.
+    /// centreline tank, but those at STOP REFUEL (p. 1-17); the rest does not fit.
     pub fn refuel_f15(&mut self, lb: f64, sw: &F15Fuel) {
         let mut left = self.f15_put(lb.max(0.0));
-        for (level, on) in [(CFT, sw.norm[SW_CFT]), (EXT, sw.norm[SW_WING])] {
+        for (level, on) in [(CFT, sw.ctl[SW_CFT] != STOP_REFUEL), (EXT, sw.ctl[SW_WING] != STOP_REFUEL)] {
             for s in [L, R] {
                 let put = if on { left.min(self.cap[level][s] - self.lb[level][s]).max(0.0) } else { 0.0 };
                 self.lb[level][s] += put;
                 left -= put;
             }
         }
-        if sw.norm[SW_CTR] {
+        if sw.ctl[SW_CTR] != STOP_REFUEL {
             self.ctr += left.min(self.ctr_cap - self.ctr).max(0.0);
         }
     }
@@ -535,6 +545,19 @@ impl Tanks {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stop_refuel_keeps_a_tank_empty_and_stop_trans_fills_it() {
+        let mut t = Tanks::f15e(22_665.0);
+        t.lb[CFT] = [0.0; 2];
+        let mut sw = F15Fuel::default();
+        sw.set("fuel_cft", STOP_REFUEL as i8);
+        t.refuel_f15(2_000.0, &sw);
+        assert_eq!(t.lb[CFT], [0.0; 2]);
+        sw.set("fuel_cft", STOP_TRANS as i8);
+        t.refuel_f15(2_000.0, &sw);
+        assert!(t.lb[CFT][L] > 900.0);
+    }
 
     #[test]
     fn a_jettisoned_tank_takes_its_own_fuel() {
@@ -667,10 +690,10 @@ mod tests {
             t.feed_f15(10.0, 1.0 / 3_600.0, &mut sw, &i);
         }
         assert!(t.lb[EXT][L] == wing && t.lb[CFT][L] < t.cap[CFT][L]);
-        // Gear handle down: no external wing transfer; STOP on the CFTs: none either.
+        // Gear handle down: no external wing transfer; STOP TRANS on the CFTs: none either.
         let gear = F15Feed { gear_up: false, ..i };
         sw.ext_cft = false;
-        sw.norm[SW_CFT] = false;
+        sw.ctl[SW_CFT] = STOP_TRANS;
         let before = t.total() - t.f15_internal();
         for _ in 0..100 {
             t.feed_f15(10.0, 1.0 / 3_600.0, &mut sw, &gear);
@@ -682,7 +705,7 @@ mod tests {
     fn the_f15e_cg_kick_dump_bingo_and_low() {
         let mut t = Tanks::f15e(22_665.0);
         let (mut sw, i) = (F15Fuel::default(), F15Feed { main_power: true, gear_up: true, ..F15Feed::default() });
-        sw.norm = [false; 3];
+        sw.ctl = [STOP_TRANS; 3];
         let t1 = t.lb[FUSELAGE][L] + t.lb[FUSELAGE][R];
         t.feed_f15(150.0, 0.1, &mut sw, &i);
         assert!((t1 - t.lb[FUSELAGE][L] - t.lb[FUSELAGE][R] - 150.0).abs() < 1e-6, "tank 1 alone first");
@@ -714,7 +737,7 @@ mod tests {
     fn the_f15e_refuels_at_norm_only() {
         let mut t = Tanks::f15e(22_665.0);
         t.set(2.0 * F15_EXT_TANK_LB, F15_EXT_TANK_LB, 5_000.0);
-        let sw = F15Fuel { norm: [false, true, false], ..F15Fuel::default() };
+        let sw = F15Fuel { ctl: [STOP_REFUEL, NORM, STOP_REFUEL], ..F15Fuel::default() };
         t.refuel_f15(40_000.0, &sw);
         let int: f64 = t.cap[RSVR..=WING].iter().flatten().sum();
         assert!((t.f15_internal() - int).abs() < 1e-6);

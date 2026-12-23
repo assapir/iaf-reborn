@@ -55,9 +55,9 @@ const F15_SWITCHES := [
 	["oxy_emerg", "Oxygen emergency lever ", ["EMERGENCY", "NORMAL", "TEST MASK"]],
 	["compass_sync", "", []],
 	["nws_high", "Nose-wheel steering: ", ["normal range", "manoeuvring range"]],
-	["fuel_cft", "CONF TANK ", ["STOP", "NORM"]],
-	["fuel_wing", "WING tanks ", ["STOP", "NORM"]],
-	["fuel_ctr", "CTR tank ", ["STOP", "NORM"]],
+	["fuel_cft", "CONF TANK ", ["STOP REFUEL", "NORM", "STOP TRANS"]],
+	["fuel_wing", "WING tanks ", ["STOP REFUEL", "NORM", "STOP TRANS"]],
+	["fuel_ctr", "CTR tank ", ["STOP REFUEL", "NORM", "STOP TRANS"]],
 	["ext_trans", "EXT TRANS ", ["WING/CTR", "CONF TANK"]],
 	["fuel_qty15", "Fuel quantity ", ["BIT", "FEED", "INT WING", "TANK 1", "EXT WING", "EXT CTR", "CONF TANK"]],
 	["pitch_ratio", "PITCH RATIO ", ["EMERG", "AUTO"]],
@@ -76,6 +76,8 @@ const F15_SWITCHES := [
 	["compass_lat", "", []],
 	["fire_push_l", "L ENG FIRE push-light ", ["out", "pressed: fuel and bleed air off"]],
 	["fire_push_r", "R ENG FIRE push-light ", ["out", "pressed: fuel and bleed air off"]],
+	["emer_ar", "Emergency air refuelling ", ["NORM", "OPEN"]],
+	["rud_trim", "", []],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -1116,11 +1118,7 @@ func _setup_weapons() -> void:
 		else:
 			weapons.select_ag()
 	# The F-15I's A/P key and autopilot submenu: the A key's cycle (off, level, NAV) stepped to the mode asked for.
-	cockpit.on_autopilot = func(m: int):
-		for _i in 3:
-			if autopilot == null or autopilot.mode == m:
-				break
-			autopilot.key()
+	cockpit.on_autopilot = _on_autopilot
 	cockpit.mark_points = mark_points
 	cockpit.on_ripple_event = weapons.ripple_event
 	weapons.bomb_burst_fix = Settings.better.get("fix_bomb_burst", false)
@@ -3323,9 +3321,11 @@ func _record(st: Dictionary, delta: float) -> void:
 	if air:
 		_log_vs = float(st.get("vs_fpm", 0.0)) * 0.3048 / 60.0
 	var ap: int = autopilot.mode if autopilot != null else 0
+	if cockpit.mpd != null and flight != null and flight.f15_ap_on():
+		ap = 3  # the F-15I's own modes
 	if ap != _log_ap:
 		_log_ap = ap
-		_log_event(st, {"event": "autopilot", "mode": ["off", "level", "nav"][clampi(ap, 0, 2)]})
+		_log_event(st, {"event": "autopilot", "mode": ["off", "level", "nav", "f15"][clampi(ap, 0, 3)]})
 	if weapons != null and weapons.stores != null:
 		var wpn := "%d %s" % [weapons.master, weapons.stores.current_name()]
 		if wpn != _log_weapon:
@@ -4122,6 +4122,10 @@ func _command(cmd: Array) -> bool:
 			else:
 				cockpit.dms(p1)
 		305:
+			# p1 14 / 15: the gun trigger's first detent pulled / let go, the HUD's recording (TO 1F-15E-1 p. 1-133).
+			if p1 in [14, 15] and cockpit.mpd != null:
+				cockpit.mpd.vtrs_trigger(p1 == 14)
+				return true
 			# Ours, the F-15I's HOTAS switches with no other key (Modern IAF's keys.json, docs/f15i.md §4.3): p1 0 / 1 / 2
 			# the weapon mode select switch's MRM / SRM / GUN.
 			if weapons != null and cockpit.mpd != null and p1 in [0, 1, 2]:
@@ -4184,6 +4188,10 @@ func _command(cmd: Array) -> bool:
 			# close, 0 the other way.
 			if receptacle() != Vector3.INF:
 				refuel_door = p1 > 0 or (p1 == 0 and not refuel_door)
+				if flight != null and flight.switch("emer_ar") == 1:
+					refuel_door = true  # blown open for good (the F-15I, TO 1F-15E-1 p. 1-18)
+				if flight != null and not refuel_door and flight.switch("ar_oride") == 1:
+					flight.set_switch("ar_oride", 0)  # the slipway switch is at CLOSE
 				ArDoor.set_open(aircraft, Settings.airframe(player.get("type", 0)), refuel_door)
 				_cockpit_note("Air refuel door " + ("open" if refuel_door else "closed"))
 		297:
@@ -4215,7 +4223,8 @@ func _command(cmd: Array) -> bool:
 					_cockpit_note("Manual TF fly-up " + ("enabled" if nav.man_flyup else "disabled"))
 		260, 261, 262, 263, 264, 265:
 			# Ours, the modern F-16s' EW and identification keys (Modern IAF's keys.json; modern-iaf/docs/ews.md): 260
-			# the AIFF (p1 0 SCAN, 1 LOS); 261 the CMS (p1 0 forward, 1 aft, 2 right); 262 the CMDS MODE knob, the next
+			# the AIFF (p1 0 SCAN, 1 LOS); 261 the CMS (p1 0 forward, 1 aft, 2 right; 3 / 4 the F-15I's
+			# manual program 1 / 2); 262 the CMDS MODE knob, the next
 			# position; 263 the CMDS's next manual program; 264 the threat warning prime panel (p1 0 HANDOFF, 1 MODE PRI /
 			# OPEN, 2 UNKNOWN, 3 TGT SEP while held, 4 SYS TEST); 265 the DL switch.
 			if weapons == null or weapons.ews == null:
@@ -4225,8 +4234,10 @@ func _command(cmd: Array) -> bool:
 				260:
 					e.interrogate(p1 == 1)
 				261:
+					if p1 >= 3 and cockpit.mpd == null:
+						return true  # the F-15I's pinky and trim press
 					if p1 != 1:
-						_log_countermeasure("program" if p1 == 0 else "consent")
+						_log_countermeasure("consent" if p1 == 2 else "program")
 					e.cms(p1)
 				262:
 					e.cmds_mode()
@@ -4292,6 +4303,8 @@ func _command(cmd: Array) -> bool:
 					_cockpit_note("Bingo %d lb" % Settings.bingo_lbs)
 				if flight.set_switch(e[0], to) and not e[2].is_empty() and e[0] != "bingo":
 					_cockpit_note(e[1] + e[2][clampi(flight.switch(e[0]), 0, e[2].size() - 1)])
+				if e[0] == "emer_ar" and flight.switch("emer_ar") == 1 and not refuel_door:
+					_press([296, 1, 0])
 		271:
 			# Ours, Modern IAF's F-16s: the display knobs (keys Ctrl + H, Shift + 7 / 8 / 9 / 0, Shift + F10 / F12; the
 			# 3D cockpit's own CONT wheel and CON / GAIN rockers set them directly): p1 cockpit3d.gd DISPLAY_KNOBS'
@@ -5514,6 +5527,7 @@ func _process(delta: float) -> void:
 		# The air refuelling door and the boom (the F-16's AR status lamps, the F-35I's PCD; shared/ai/tanker.gd).
 		cockpit.state["ar"] = {
 			"door": refuel_door,
+			"oride": flight != null and flight.switch("ar_oride") == 1,
 			"contact": tanker != null and tanker.in_contact(),
 			"disc": tanker != null and tanker.disc_lit(),
 		}
@@ -5571,6 +5585,9 @@ func _process(delta: float) -> void:
 		# Real Betty: the real jets have no Over-G voice (FlightSounds.betty_call).
 		g_effects.over_g = st.over_g and (sounds == null or sounds.betty_call("BTY_OVER_G") != "")
 		cockpit.state["ap_mode"] = autopilot.mode if autopilot != null and cockpit.indicators[8] else 0
+		cockpit.state["ap_ralt"] = flight.f15_ap_ralt()
+		if cockpit.mpd != null and flight.f15_ap_on():  # the F-15I's own modes
+			cockpit.state["ap_mode"] = 2 if f15_coupled else 1
 		cockpit.state["world"] = Vector2(
 			terrain.world_origin.x + rig.position.x, terrain.world_origin.y - rig.position.z
 		)
@@ -5792,6 +5809,103 @@ func _switch_key(cmd: Array) -> void:
 ## DISC (keys.json records 235 / 236; the 3D cockpit's _systems hands them to the flight model each frame).
 var ap_paddle := false
 var ap_disc := false
+
+## Ours, the F-15I's autopilot (docs/f15i.md §4.5): level and NAV are the 1998 loops; TACAN and ground track steering,
+## the engagement in a bank and the radar altitude modes are the flight model's (IafFlight.f15_ap). The paddle
+## disengages either and lights AUTO PLT until MASTER CAUTION (TO 1F-15E-1 p. 1-124), as an engagement refused does.
+var f15_coupled := false
+var f15_auto_plt := false
+var _f15_steer := 4  # the HSI's steer mode last frame
+
+
+func _on_autopilot(m: int) -> void:
+	if cockpit.mpd != null and _sixdof and flight != null:
+		if flight.state().on_ground:
+			m = 0  # as the A key: no engagement on the ground
+		var coupled: bool = m == 2 and cockpit.hsi_mode in [0, 2]  # TCN, GT
+		var bank := absf(float(cockpit.state.get("roll", 0.0)))
+		var banked := m == 1 and bank > 7.0 and bank <= 60.0
+		f15_coupled = coupled
+		if coupled or banked:
+			_ap_1998_to(0)
+			flight.f15_ap(2 if coupled else 1, 0.0)
+			f15_auto_plt = not flight.f15_ap_on()
+			return
+		flight.f15_ap(0, 0.0)
+	_ap_1998_to(m)
+
+
+## ALT HOLD on the radar altimeter (IafUfc "ap_radar"): 0 the height held, over 0 the altitude selected, -1 back to the
+## barometric level. Refused (below 400 ft), the autopilot lets go and lights AUTO PLT.
+func f15_ap_radar(ft: float) -> void:
+	if not _sixdof or flight == null:
+		return
+	f15_coupled = false
+	if ft < 0.0:
+		flight.f15_ap(0, 0.0)
+		_ap_1998_to(1)
+		return
+	_ap_1998_to(0)
+	if not flight.f15_ap(3 if ft == 0.0 else 4, ft):
+		flight.f15_ap(0, 0.0)
+		f15_auto_plt = true
+	else:
+		f15_auto_plt = false
+
+
+## The player's autopilot set to `m` (off, level, NAV) with no A key cycle, which would pass through NAV and move the
+## throttle; only leaving NAV gives the throttle back.
+func _ap_1998_to(m: int) -> void:
+	if autopilot == null or autopilot.mode == m or player_damage.flags[6] or (m != 0 and flight.state().on_ground):
+		return
+	var nav: bool = autopilot.mode == 2
+	autopilot._engage(m)
+	if nav:
+		autopilot._resync_throttle()
+
+
+## Each frame on the F-15I (cockpit3d.gd ap_inputs): the paddle, a steer mode changed while coupled, and the coupled
+## steering to the HSI's course. A mode that does not couple (ILS), or a TACAN lost, leaves heading hold (inferred).
+func f15_ap_frame() -> void:
+	var on: bool = flight.f15_ap_on()
+	var old: bool = autopilot != null and autopilot.mode != 0
+	if on and old:  # the A key's: the 1998 loops take over
+		flight.f15_ap(0, 0.0)
+		on = false
+	if ap_paddle and (on or old):
+		flight.f15_ap(0, 0.0)
+		_ap_1998_to(0)
+		on = false
+		old = false
+		f15_auto_plt = true
+	f15_coupled = f15_coupled and on
+	flight.set_ap_panel(ap_paddle, ap_disc, refuel_door, -1.0, -1.0)
+	var steer: int = cockpit.hsi_mode  # 0 TCN, 2 GT, 4 NAV, else ILS
+	# TCN or GT picked while the NAV mode flies couples it; the A key's own cycle and a NAV approach are left alone.
+	var picked := steer != _f15_steer and steer in [0, 2]
+	_f15_steer = steer
+	if picked and old and autopilot.mode == 2:
+		_on_autopilot(2)
+		return
+	if not f15_coupled:
+		return
+	if steer == 4:
+		_on_autopilot(2)
+		return
+	var north := float(cockpit.state.get("north", 0.0))
+	var bearing := -1.0
+	var lost := steer != 0 and steer != 2
+	if steer == 0 and cockpit.ufc != null:
+		var tcn: Dictionary = cockpit.ufc.tacan(cockpit.ufc_nav())
+		lost = tcn.is_empty()
+		if not lost:
+			bearing = fposmod(float(tcn.bearing) - north, 360.0)
+	if lost:
+		f15_coupled = false
+		flight.f15_ap(1, 0.0)
+		return
+	flight.f15_ap_steer(fposmod(cockpit.hsi_crs - north, 360.0), bearing)
+
 
 ## Ours, Modern IAF's air refuelling (modern-iaf/docs/research/air-refuelling.md §8): the player's refuelling door
 ## open (command 296: the F-16's AIR REFUEL switch, the F-35I's door), the A/R disconnect pressed since the tanker's

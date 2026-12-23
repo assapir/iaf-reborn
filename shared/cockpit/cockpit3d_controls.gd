@@ -514,6 +514,10 @@ func sync() -> void:
 				sw[r.prop] = v
 
 
+## The F-15I's IFF switches whose value 0 is the switch's top position (LOW, HOLD, UPPER): 2 - value bottom to top.
+const IFF_TOP_FIRST := ["iff_crypto", "iff_master", "iff_antenna"]
+
+
 ## System `name`'s state as its switch's position (`now` the switch's own); NAN: the switch keeps its own. `memo` keeps
 ## the state dictionaries read (the autopilot's, the TWD's, the CMDS's) for the other switches of the same sync.
 static func _system_state(tv: Object, name: String, now: float, memo := {}) -> float:
@@ -617,6 +621,16 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"cipher_text":  # the F-15I's KY-58 cipher text selector: 0 NORM, 1 ONLY (TO 1F-15E-1 p. 1-120)
 			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
 				return 1.0 if tv.cockpit.ufc.comms_state().only else 0.0
+		"iff_m4", "iff_crypto", "iff_master", "iff_reply", "iff_antenna":
+			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+				var at := int(tv.cockpit.ufc.f15_iff_state(name.trim_prefix("iff_")))
+				return float(2 - at if name in IFF_TOP_FIRST else at)
+		"slipway":  # the F-15I's slipway switch: 0 CLOSE, 1 OPEN, 2 ORIDE (TO 1F-15E-1 p. 1-16)
+			if tv.flight != null and int(tv.flight.switch("ar_oride")) >= 0:
+				return 2.0 if int(tv.flight.switch("ar_oride")) == 1 else float(bool(tv.refuel_door))
+		"vtrs_enable":  # the F-15I's VTRS record switch: 0 UNTHREAD, 1 ENABLE
+			if tv.cockpit.mpd != null:
+				return 1.0 if tv.cockpit.mpd.vtrs_enabled() else 0.0
 		"threat_vol", "msl_vol":  # the RWR's tones (rwr.gd), on the modern F-16s
 			if tv.weapons.ews != null:
 				return tv.weapons.rwr.threat_volume if name == "threat_vol" else tv.weapons.rwr.launch_volume
@@ -889,7 +903,19 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 				tv.weapons.ews.link_mode(roundi(v))
 		"iff_m4", "iff_crypto", "iff_master", "iff_reply", "iff_antenna":  # the F-15I's remote intercom panel's IFF
 			if tv.get("cockpit") != null and tv.cockpit.ufc != null and tv.cockpit.mpd != null:  # (IafUfc.f15_iff_switch)
-				tv.cockpit.ufc.f15_iff_switch(name.trim_prefix("iff_"), roundi(v))
+				var at := roundi(v)
+				tv.cockpit.ufc.f15_iff_switch(name.trim_prefix("iff_"), 2 - at if name in IFF_TOP_FIRST else at)
+		"slipway":
+			if tv.flight != null:
+				tv.flight.set_switch("ar_oride", 1 if roundi(v) == 2 else 0)
+				if on != bool(tv.refuel_door):
+					tv._press([296, 1 if on else -1, 0])
+		"vtrs_enable":
+			if tv.cockpit.mpd != null:
+				tv.cockpit.mpd.vtrs_enable(on)
+		"vtrs_reset":  # held or clicked: the minutes remaining counter back to a full tape
+			if on and tv.cockpit.mpd != null:
+				tv.cockpit.mpd.vtrs_reset()
 		"nav_flir_gain":  # the F-15I's NAV FLIR GAIN knob (the knob keeps its own turn): the FLIR's gain step over it
 			if tv.weapons.nav != null:
 				tv.weapons.nav.gain_i = roundi(v * (tv.weapons.nav.GAINS.size() - 1))

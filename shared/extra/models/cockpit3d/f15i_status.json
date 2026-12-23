@@ -245,11 +245,11 @@
 },
 "emis_lmt": {
 "status": "works",
-"note": "EMIS LMT: lit while the UFC's EMIS LMT is selected; it does not light MASTER CAUTION (TO p. 1-38). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "EMIS LMT: lit while the UFC's EMIS LMT is selected; it does not light MASTER CAUTION (TO p. 1-38). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "wca_0_0": {
 "status": "works",
-"note": "AI (the upper half of the row's first lens): the RWR's air intercept threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "AI (the upper half of the row's first lens): the RWR's air intercept threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "wca_0_1": {
 "status": "works",
@@ -261,63 +261,63 @@
 },
 "wca_3": {
 "status": "works",
-"note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_0_0": {
 "status": "works",
-"note": "Caution lights panel, row 1 left: PROGRAM: lit while the CMDS runs a program (the cause inferred). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 1 left: PROGRAM: lit while the CMDS runs a program (the cause inferred). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_0_1": {
 "status": "works",
-"note": "Caution lights panel, row 1 right: MINIMUM: the chaff or flares at or under the CMDS's BINGO quantity. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 1 right: MINIMUM: the chaff or flares at or under the CMDS's BINGO quantity. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_1_0": {
 "status": "works",
-"note": "Caution lights panel, row 2 left: CHAFF: flashes for 1 s after a release, steady with the chaff gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 2 left: CHAFF: flashes for 1 s after a release, steady with the chaff gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_1_1": {
 "status": "works",
-"note": "Caution lights panel, row 2 right: FLARE: flashes for 1 s after a release, steady with the flares gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 2 right: FLARE: flashes for 1 s after a release, steady with the flares gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_2_0": {
 "status": "works",
-"note": "Caution lights panel, row 3 left: EMER BST ON: the emergency boost pump runs. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 3 left: EMER BST ON: the emergency boost pump runs. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_2_1": {
 "status": "works",
-"note": "Caution lights panel, row 3 right: BST SYS MAL: a boost pump fault. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 3 right: BST SYS MAL: a boost pump fault. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_3_0": {
 "status": "partly",
-"note": "Caution lights panel, row 4 left: NUCLEAR: the sim carries no nuclear stores, so it lights on the lamp test only. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 4 left: NUCLEAR: the sim carries no nuclear stores, so it lights on the lamp test only. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_3_1": {
 "status": "works",
-"note": "Caution lights panel, row 4 right: FUEL LOW: the jet's fuel low caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 4 right: FUEL LOW: the jet's fuel low caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_4_0": {
 "status": "works",
-"note": "Caution lights panel, row 5 left: L GEN: the left generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 5 left: L GEN: the left generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_4_1": {
 "status": "works",
-"note": "Caution lights panel, row 5 right: R GEN: the right generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 5 right: R GEN: the right generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_5_0": {
 "status": "works",
-"note": "Caution lights panel, row 6 left: ENGINE: an engine caution (the engine controls and oil). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 6 left: ENGINE: an engine caution (the engine controls and oil). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_5_1": {
 "status": "works",
-"note": "Caution lights panel, row 6 right: FLT CONTR: a flight control caution (CAS and the ratios). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 6 right: FLT CONTR: a flight control caution (CAS and the ratios). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_6_0": {
 "status": "works",
-"note": "Caution lights panel, row 7 left: HYD: a hydraulic caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 7 left: HYD: a hydraulic caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "caution_6_1": {
 "status": "works",
-"note": "Caution lights panel, row 7 right: AV BIT: a BIT ended NO GO, until MASTER CAUTION is pressed; it does not light MASTER CAUTION. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "Caution lights panel, row 7 right: AV BIT: a BIT ended NO GO, until MASTER CAUTION is pressed; it does not light MASTER CAUTION. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
 },
 "LT_TEST": {
 "status": "works",
@@ -357,19 +357,19 @@
 },
 "FUEL_CFT": {
 "status": "works",
-"note": "NORM transfers and fills the CFTs, STOP holds them (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
 },
 "FUEL_EXT_WING": {
 "status": "works",
-"note": "NORM transfers and fills the external wing tanks, STOP holds them (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
 },
 "FUEL_EXT_CTR": {
 "status": "works",
-"note": "NORM transfers and fills the centreline tank, STOP holds it (FUEL LOW overrides it); the switch's STOP TRANS and STOP REFUEL are one position."
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
 },
 "SLIPWAY": {
-"status": "partly",
-"note": "CLOSE and OPEN: the refuelling door (the Air refuelling door key's), its READY light on the canopy bow. ORIDE is left out; the receptacle's lights are not drawn."
+"status": "works",
+"note": "CLOSE, OPEN and ORIDE (the boom kept, READY off)."
 },
 "OXY_SUPPLY": {
 "status": "works",
@@ -451,8 +451,8 @@
 "status": "works"
 },
 "FUEL_QTY": {
-"status": "partly",
-"note": "The pointer shows the internal fuel. The selector (Shift + U), its counters, BIT and the bingo index are in the systems' data for the gauge's later slice."
+"status": "works",
+"note": "The selector, the needle, TOTAL, LEFT and RIGHT, BIT and the bingo index."
 },
 "HYD_UTL": {
 "status": "works",
@@ -468,7 +468,7 @@
 },
 "throttle": {
 "status": "partly",
-"note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. The model has one node for both levers: the split is not drawn; the mouse does not move them."
+"note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. Each lever is drawn at its own place; the mouse does not move them."
 },
 "side_stick": {
 "status": "works",
@@ -507,8 +507,8 @@
 "note": "WING/CTR or CONF TANK: which external tanks transfer first."
 },
 "RUD_TRIM": {
-"status": "moves",
-"note": "The sim's flight controls have no rudder trim here."
+"status": "works",
+"note": "The rudder trim, a quarter of the pedal at its stops; T/O TRIM centres it."
 },
 "LT_FORMATION": {
 "status": "moves",
@@ -527,16 +527,16 @@
 "note": "The sim's central computer has no faults to reset."
 },
 "RIC_ICS": {
-"status": "moves",
-"note": "The sim has no intercom."
+"status": "works",
+"note": "The intercom's volume."
 },
 "RIC_ILS": {
-"status": "moves",
-"note": "The sim's ILS has no audio."
+"status": "partly",
+"note": "The knob sets the ILS audio's level; no ILS ident tone is modelled."
 },
 "RIC_CRYPTO": {
-"status": "moves",
-"note": "The sim's IFF has no mode 4 codes."
+"status": "works",
+"note": "HOLD, NORM, ZERO: the IFF mode 4 codes."
 },
 "RIC_MIC": {
 "status": "moves",
@@ -559,20 +559,20 @@
 "note": "The sim's radios send no tone."
 },
 "RIC_CIPHER": {
-"status": "moves",
-"note": "The sim's radios have no secure speech (KY-58)."
+"status": "works",
+"note": "CIPHER TEXT ONLY / NORM on the radios."
 },
 "IFF_MODE4": {
-"status": "moves",
-"note": "The sim's IFF has no mode 4."
+"status": "works",
+"note": "Mode 4 OUT, A, B."
 },
 "IFF_M4_LIGHT": {
-"status": "moves",
-"note": "The sim's IFF has no mode 4."
+"status": "partly",
+"note": "The reply switch is kept; the sim has no mode 4 interrogator, so REPLY lights on the lamp test only."
 },
 "IFF_MASTER": {
-"status": "moves",
-"note": "The sim's IFF transponder has no settings."
+"status": "partly",
+"note": "LOW, NORM, EMERG: EMERG and NORM work; LOW's reduced sensitivity has no interrogator to read it."
 },
 "OXY_EMERG": {
 "status": "works",
@@ -659,8 +659,8 @@
 "note": "Held UP or DN the seat, and the eye with it, moves up or down; 5 inches of travel, from the middle (inferred)."
 },
 "IFF_ANT_SEL": {
-"status": "moves",
-"note": "The sim's IFF has no antennas to select."
+"status": "partly",
+"note": "The antenna selected is kept; no interrogator reads it."
 },
 "EWWS_ENABLE": {
 "status": "works",
@@ -670,17 +670,13 @@
 "status": "works",
 "note": "OVERRIDE bypasses the gear handle's interlock for every store; it drops to SAFE when the gear handle goes up or power goes off."
 },
-"VTRS_REC": {
-"status": "moves",
-"note": "The sim has no video recorder."
-},
 "VTRS_RESET": {
-"status": "moves",
-"note": "The sim has no video recorder."
+"status": "works",
+"note": "The minutes counter back to a full tape."
 },
 "VTRS_MODE": {
-"status": "moves",
-"note": "The sim has no video recorder."
+"status": "works",
+"note": "ENABLE records; UNTHREAD stops the recorder."
 },
 "COMPASS_SYNC": {
 "status": "works",
@@ -753,6 +749,74 @@
 "EWWS_ENABLE_GUARD": {
 "status": "works",
 "note": "The guard lifts and closes; closing it puts the EWWS ENABLE switch to OFF."
+},
+"RIC_WPN": {
+"status": "works",
+"note": "The weapon tones' volume."
+},
+"RIC_TACAN": {
+"status": "partly",
+"note": "The knob sets the TACAN audio's level; no TACAN ident tone is modelled."
+},
+"TEWS_LAUNCH_VOL": {
+"status": "works",
+"note": "The threat warning's launch tone."
+},
+"FUEL_QTY_SEL": {
+"status": "works",
+"note": "The quantity indicator's selector (also Shift + U)."
+},
+"FUEL_BINGO_SET": {
+"status": "works",
+"note": "The bingo index 100 lb up by a click, down by the wheel."
+},
+"FUEL_BINGO": {
+"status": "works",
+"note": "The bingo index on the dial."
+},
+"EMER_AR_GUARD": {
+"status": "works",
+"note": "The guard over the emergency air refuelling switch lifts and closes."
+},
+"EMER_AR": {
+"status": "works",
+"note": "Guarded: opens emergency air refuelling for good."
+},
+"MPD_L_BRT": {
+"status": "works",
+"note": "The left MPD's brightness."
+},
+"MPD_L_CON": {
+"status": "works",
+"note": "The left MPD's contrast."
+},
+"MPD_R_BRT": {
+"status": "works",
+"note": "The right MPD's brightness."
+},
+"MPD_R_CON": {
+"status": "works",
+"note": "The right MPD's contrast."
+},
+"SYNC_METER": {
+"status": "works",
+"note": "The compass's sync error, ±5 degrees."
+},
+"lamp_to_trim_0": {
+"status": "works",
+"note": "T/O TRIM: the trims at the take-off position while the button is held."
+},
+"lamp_m4_reply_0": {
+"status": "partly",
+"note": "Lights on the lamp test only: the sim has no mode 4 interrogator."
+},
+"lamp_vtrs_rec_0": {
+"status": "works",
+"note": "Lit while the recorder records."
+},
+"lamp_vtrs_eot_0": {
+"status": "works",
+"note": "The tape at its end."
 }
 }
 }

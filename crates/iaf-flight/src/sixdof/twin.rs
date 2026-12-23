@@ -89,6 +89,10 @@ pub struct TwinSystems {
     pub sec_locked: [bool; 2],
     /// The ATDPS has both engines in SEC.
     pub atdps: bool,
+    /// ATDP TEST selected on the ENG format (TO p. 1-8A), and the secondary mode it holds: with the test selected, one
+    /// ENG CONTR at OFF puts both engines in SEC; primary returns with both switches ON and the test deselected.
+    pub atdp_test: bool,
+    pub test_sec: bool,
     /// The first main generator came on line on the ground at this time (s of the flight), for the emergency
     /// generator's ground shut-off.
     first_gen_at: Option<f64>,
@@ -112,6 +116,8 @@ impl Default for TwinSystems {
             gnd_pwr: [0; 7],
             sec_locked: [false; 2],
             atdps: false,
+            atdp_test: false,
+            test_sec: false,
             first_gen_at: None,
             power: Power::default(),
             hyd: Hydraulics::default(),
@@ -194,7 +200,7 @@ pub struct Inputs {
 impl TwinSystems {
     /// Engine `i` in the secondary mode: its ENG CONTR at OFF, locked there, or the ATDPS.
     pub fn sec(&self, i: usize) -> bool {
-        !self.contr[i] || self.sec_locked[i] || self.atdps
+        !self.contr[i] || self.sec_locked[i] || self.atdps || self.test_sec
     }
 
     /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l" (0 out, 1 pressed), "eng_contr_r" / "_l", "gen_r" / "_l" (0 OFF, 1 ON), "emer_gen"
@@ -229,6 +235,8 @@ impl TwinSystems {
                 if pos < 0 { 1 - self.ext_pwr.min(1) } else { next(self.ext_pwr, EXT_PWR.len() as u8).min(1) };
         } else if name == "ext_connected" {
             self.ext_connected = flip(self.ext_connected);
+        } else if name == "atdp_test" {
+            self.atdp_test = flip(self.atdp_test);
         } else {
             let i = GND_PWR.iter().position(|n| *n == name)?;
             self.gnd_pwr[i] = next(self.gnd_pwr[i], if GND_PWR_THREE[i] { 3 } else { 2 });
@@ -257,6 +265,8 @@ impl TwinSystems {
             self.ext_pwr as i8
         } else if name == "ext_connected" {
             i8::from(self.ext_connected)
+        } else if name == "atdp_test" {
+            i8::from(self.atdp_test)
         } else {
             self.gnd_pwr[GND_PWR.iter().position(|n| *n == name)?] as i8
         })
@@ -335,6 +345,13 @@ impl TwinSystems {
                 self.sec_locked[e] = true;
             }
         }
+        // ATDP TEST: a low-speed ground test (TO p. 1-8A), dropped airborne.
+        self.atdp_test &= i.on_ground;
+        if self.atdp_test && self.contr.contains(&false) {
+            self.test_sec = true;
+        } else if !i.on_ground || (!self.atdp_test && self.contr == [true; 2]) {
+            self.test_sec = false;
+        }
         // The ATDPS: a large thrust loss on one engine in the critical region puts both in SEC; out of the region it
         // gives primary back (TO section I, "Engine").
         if i.qbar < ATDPS_QBAR {
@@ -351,6 +368,24 @@ mod tests {
 
     fn inputs(t: f64, rpm: [f64; 2]) -> Inputs {
         Inputs { t, on_ground: true, rpm, generator_rpm: 57.0, hyd_ok: [true; 2], ..Inputs::default() }
+    }
+
+    #[test]
+    fn atdp_test_takes_both_engines_to_secondary() {
+        let mut s = TwinSystems::default();
+        let i = inputs(0.0, [65.0, 65.0]);
+        s.set("eng_contr_l", 0);
+        s.step(&i);
+        assert!(s.sec(LEFT) && !s.sec(RIGHT), "no test: the one engine");
+        s.set("atdp_test", 1);
+        s.step(&i);
+        assert!(s.sec(LEFT) && s.sec(RIGHT), "both under test");
+        s.set("eng_contr_l", 1);
+        s.step(&i);
+        assert!(s.sec(RIGHT), "held while the test is selected");
+        s.set("atdp_test", 0);
+        s.step(&i);
+        assert!(!s.sec(LEFT) && !s.sec(RIGHT));
     }
 
     #[test]

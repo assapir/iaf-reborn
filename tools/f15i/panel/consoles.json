@@ -30,7 +30,7 @@
    ["k", 912, 532, "CFT_EMERG_TRANS", "CONF TANK EMERG TRANS"], ["k", 960, 532, "EXT_TRANS", "EXT TRANS"],
    ["t", 1074, 311, "CAS_YAW", "YAW"], ["t", 1118, 311, "CAS_ROLL", "ROLL"], ["t", 1163, 311, "CAS_PITCH", "PITCH"],
    ["B", 1077, 356, "CAS_BIT", "BIT"], ["t", 1110, 354, "TF_COUPLE", "TF COUPLE"], ["b", 1149, 351, "TO_TRIM", "T/O TRIM"],
-   ["r", 1176, 351, "", "T/O TRIM light"],
+   ["r", 1176, 351, "lamp_to_trim_0", "T/O TRIM light"],
    ["g", 1150, 412, "NUC_CONSENT", "NUCLEAR CONSENT"],
    ["t", 1047, 752, "FLAP", "FLAP"], ["k", 1195, 755, "RUD_TRIM", "RUD TRIM"],
    ["k", 1070, 821, "LT_FORMATION", "FORMATION"], ["t", 1123, 808, "LT_ANTI_COLL", "ANTI COLLISION"], ["t", 1123, 846, "LT_TAIL_FLOOD", "VERT TAIL FLOOD"],
@@ -39,10 +39,10 @@
    ["r", 1190, 905, "", "RADAR EMERG light"],
    ["K", 1072, 946, "INS", "INS"], ["K", 1133, 950, "NAV_FLIR_GAIN", "NAV FLIR GAIN"], ["T", 1173, 950, "NAV_FLIR", "NAV FLIR"],
    ["K", 1077, 998, "JTIDS", "JTIDS"], ["b", 1170, 998, "CC_RESET", "CC RESET"],
-   ["K", 890, 820, "TEWS_VOL", "TEWS"], ["K", 941, 820, "RIC_ICS", "ICS"], ["K", 992, 820, "RIC_ILS", "ILS"],
+   ["K", 890, 820, "TEWS_VOL", "TEWS"], ["K", 890, 820, "TEWS_LAUNCH_VOL", ""], ["K", 941, 820, "RIC_ICS", "ICS"], ["K", 941, 820, "RIC_WPN", "WPN"], ["K", 992, 820, "RIC_ILS", "ILS"], ["K", 992, 820, "RIC_TACAN", "TACAN"],
    ["t", 892, 868, "RIC_CRYPTO", "CRYPTO"], ["t", 945, 868, "RIC_MIC", "MIC"], ["b", 997, 877, "RIC_VW_SILENCE", "VW TONE SILENCE"],
    ["t", 882, 927, "UHF_ANT", "UHF ANT"], ["t", 922, 927, "VHF_ANT", "VHF ANT"], ["t", 962, 927, "RIC_TONE", "TONE"], ["t", 1000, 927, "RIC_CIPHER", "CIPHER TEXT"],
-   ["t", 885, 982, "IFF_MODE4", "MODE"], ["t", 925, 982, "IFF_M4_LIGHT", "LIGHT"], ["w", 962, 965, "", "REPLY"], ["T", 1000, 982, "IFF_MASTER", "MASTER"],
+   ["t", 885, 982, "IFF_MODE4", "MODE"], ["t", 925, 982, "IFF_M4_LIGHT", "LIGHT"], ["w", 962, 965, "lamp_m4_reply_0", "REPLY"], ["T", 1000, 982, "IFF_MASTER", "MASTER"],
    ["t", 895, 1282, "GND_PWR_4", "GND PWR 4"], ["t", 895, 1315, "GND_PWR_3", "GND PWR 3"], ["t", 895, 1347, "GND_PWR_2", "GND PWR 2"],
    ["T", 950, 1292, "GND_PWR_CC", "CC"], ["T", 950, 1330, "GND_PWR_PACS", "PACS"], ["T", 1000, 1292, "GND_PWR_MPDP", "MPDP/AIU1"],
    ["T", 1000, 1347, "GND_PWR_1", "GND PWR 1"],
@@ -57,7 +57,7 @@
   ],
   "wall_controls": [
    ["L", 788, 542, "VMAX", "VMAX"], ["t", 835, 620, "NCTR_ENABLE", "NCTR ENABLE"], ["g", 790, 725, "FLYUP_ENABLE", "FLYUP ENABLE"], ["t", 825, 762, "SEAT_ADJUST", "SEAT ADJUST"],
-   ["t", 815, 860, "IFF_ANT_SEL", "IFF ANT SEL"], ["g", 787, 958, "EWWS_ENABLE", "EWWS ENABLE"], ["t", 810, 1240, "ARMT_SAFETY_ORIDE", "ARMT SAFETY OVERRIDE"]
+   ["t", 815, 860, "IFF_ANT_SEL", "IFF ANT SEL"], ["g", 787, 958, "EWWS_ENABLE", "EWWS ENABLE"], ["g", 823, 1040, "EMER_AR", "EMERGENCY AIR REFUELING"], ["t", 810, 1240, "ARMT_SAFETY_ORIDE", "ARMT SAFETY OVERRIDE"]
   ],
   "hazard": [[797, 1003, 850, 1091]],
   "beside": "The wall items are drawn folded out beside the console (FO-2): built on the left wall between the deck and the sill, the drawing's x outward as up the wall (inferred from the fold). 26 canopy jettison handle: the yellow grip; 10 boarding steps indicator: outside the cockpit, not built."
@@ -90,9 +90,9 @@
    ["t", 189, 391, "ENG_CONTR_L", "L ENG CONTR"], ["t", 214, 391, "ENG_CONTR_R", "R ENG CONTR"],
    ["r", 165, 423, "lamp_jfs_ready_0", "READY"], ["t", 165, 451, "JFS", "JFS"], ["T", 130, 445, "EXT_PWR", "EXT PWR"],
    ["g", 90, 441, "ENG_MASTER_L", "L MASTER"], ["g", 207, 441, "ENG_MASTER_R", "R MASTER"],
-   ["B", 100, 504, "VTRS_REC", "RCD"], ["w", 100, 521.5, "", "EOT"], ["w", 132, 517, "", "MIN REMAIN"], ["b", 165.5, 529, "VTRS_RESET", "RESET"],
+   ["B", 100, 504, "lamp_vtrs_rec_0", "RCD"], ["w", 100, 521.5, "lamp_vtrs_eot_0", "EOT"], ["w", 132, 517, "", "MIN REMAIN"], ["b", 165.5, 529, "VTRS_RESET", "RESET"],
    ["t", 197, 520, "VTRS_MODE", "RECORD"],
-   ["r", 95, 570, "", "SYNC METER"], ["b", 97, 600, "COMPASS_SYNC", "PUSH TO SYNC"], ["K", 140, 590, "COMPASS_SLAVE", "COMP / DG / SLAVED"],
+   ["r", 95, 570, "SYNC_METER", "SYNC METER"], ["b", 97, 600, "COMPASS_SYNC", "PUSH TO SYNC"], ["K", 140, 590, "COMPASS_SLAVE", "COMP / DG / SLAVED"],
    ["t", 170, 562, "COMPASS_NS", "N / S"], ["K", 202, 582, "COMPASS_LAT", "LAT"],
    ["X", 150, 792, "", "AERP connector housing", 160, 75], ["b", 152, 790, "AERP_1", "AERP"], ["b", 142, 917, "AERP_2", "AERP"], ["k", 207, 915, "AERP_KNOB", "AERP"],
    ["K", 120, 962, "OXY_COMM_OXY", "OXY"], ["K", 172, 962, "OXY_COMM_COMM", "COMM"],

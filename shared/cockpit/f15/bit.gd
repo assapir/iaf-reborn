@@ -54,8 +54,17 @@ func _main(d, b: Dictionary, ink: Color) -> void:
 	var tests := PackedStringArray()
 	for n in b.in_test:
 		tests.append("%s IN TEST" % n)
+	var failures := Array(b.failures)
+	# The CAS panel's AFCS BIT (the CAS BIT button; IafFlight.f15_systems bit): in test, failed or interrupted.
+	match int(d.cockpit.cas_bit):
+		1:
+			tests.append("AFCS IN TEST")
+		3:
+			failures.append("AFCS")
+		4:
+			failures.append("AFCS INCOMP")
 	_list(d, Array(tests), IN_TEST_Y, ink, 2)
-	_list(d, Array(b.failures), FAIL_Y, _warn(d))
+	_list(d, failures, FAIL_Y, _warn(d))
 
 
 ## A push button's systems, a name a line: down the side beside the button, up from the bottom row's.

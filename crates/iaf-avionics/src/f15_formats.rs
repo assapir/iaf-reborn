@@ -428,8 +428,10 @@ pub struct Vtrs {
     auto_s: f64,
     /// Tape left (min).
     pub tape_min: f64,
-    /// The record switch at ENABLE (the VTRS panel; C13 wires the switch).
+    /// The record switch at ENABLE (the VTRS panel).
     pub enabled: bool,
+    /// The stick trigger's first detent held: the HUD's non-programmed recording (p. 1-133).
+    pub trigger: bool,
 }
 
 impl Default for Vtrs {
@@ -444,6 +446,7 @@ impl Default for Vtrs {
             auto_s: 0.0,
             tape_min: TAPE_MIN,
             enabled: true,
+            trigger: false,
         }
     }
 }
@@ -490,6 +493,11 @@ impl Vtrs {
             PB_VAUTO => self.auto = !self.auto,
             _ => {}
         }
+    }
+
+    /// The panel's reset knob: the minutes remaining counter back to a full tape.
+    pub fn reset_counter(&mut self) {
+        self.tape_min = TAPE_MIN;
     }
 
     /// A display's RCD push button: its non-programmed recording on or off (two displays at most).
@@ -543,6 +551,7 @@ impl Vtrs {
         }
         if !auto {
             r.rcd = self.rcd;
+            r.hud |= self.trigger;
         }
         if r.any() {
             self.tape_min = (self.tape_min - dt / 60.0).max(0.0);
@@ -647,5 +656,16 @@ mod tests {
             p.step_brt();
         }
         assert_eq!(p.brt, 2);
+    }
+
+    #[test]
+    fn the_trigger_records_the_hud_and_the_reset_refills_the_tape() {
+        let mut v = Vtrs { trigger: true, ..Vtrs::default() };
+        assert!(v.tick(60.0, false, false, [""; 3]).hud);
+        assert!(v.tape_min < TAPE_MIN);
+        v.reset_counter();
+        assert_eq!(v.tape_min, TAPE_MIN);
+        v.enabled = false;
+        assert!(!v.tick(1.0, false, false, [""; 3]).hud);
     }
 }

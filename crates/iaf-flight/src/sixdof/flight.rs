@@ -3,7 +3,7 @@
 //! flight-model.md §9.12). The original game never builds one ([`crate::fm::Fm`]).
 
 use super::aero::{Flow, Surfaces, add_drag, coefficients, lef_schedule};
-use super::autopilot::{F16Autopilot, Panel as ApPanel, Sensed};
+use super::autopilot::{self, F16Autopilot, Panel as ApPanel, Sensed};
 use super::body::{Body, MAX_FRAME, MAX_STEP, Quat};
 use super::ecs::{EcsInputs, F15Systems};
 use super::engine::Engine;
@@ -910,6 +910,10 @@ impl SixDof {
         self.arrest.step([hook.x, hook.y], r.brakes.hook >= 1.0 && self.on_ground, v.x.hypot(v.y));
         let rate = crate::aircraft::ROLL_TRIM_RATE as f64;
         r.cas.step(dt, self.on_ground, self.parking_brake, &mut self.roll_trim, rate);
+        if self.ap_panel.paddle {
+            r.cas.interrupt_bit();
+        }
+        r.fuel.pump_failed |= self.failures.on(Failure::XferPump);
         let b = &self.body;
         let (_, _, sound) = atmosphere(-b.pos.z);
         let running = self.engine_on && self.start_seq.phase == Phase::Running;
@@ -1312,6 +1316,7 @@ impl SixDof {
             stick: (c.stick_x as f64, c.stick_y as f64),
             gear_handle_down: c.gear_down,
             alt_flaps: c.flaps > 0.0,
+            ralt: -b.pos.z - self.ground_height as f64,
             mpo: self.mpo,
             data_ok: self.power() >= 1 && self.ins_status().2 && self.damage & (1 << 6) == 0,
             other_ap: self.ap_flying,
@@ -1328,6 +1333,75 @@ impl SixDof {
             self.autopilot.set_roll(pos, &s);
             Ok(())
         }
+    }
+
+    /// The F-15E's autopilot modes beyond the 1998 loops' level and NAV (TO 1F-15E-1 pp. 1-30 to 1-33), flown by the
+    /// same controller as the F-16's: 0 off; 1 the basic engagement in a bank (attitude hold, heading hold within 7°);
+    /// 2 coupled steering ([`SixDof::f15_ap_steer`]); 3 radar altitude hold (400–50,000 ft, not beyond 55° of bank);
+    /// 4 radar altitude select of `ft` (1,000–50,000; flown from below 950 ft it is radar altitude hold).
+    pub fn f15_ap(&mut self, mode: u8, ft: f64) -> bool {
+        let s = self.ap_sensed();
+        if mode == 0 {
+            (self.autopilot.pitch_sw, self.autopilot.roll_sw) = (0, 0);
+            (self.autopilot.radar, self.autopilot.bank_then_hdg, self.ap_panel.steer) = (None, false, None);
+            return true;
+        }
+        // The F-15E has no FLCS RESET switch: a new engagement clears a failure whose cause has passed (inferred).
+        self.autopilot.reset(&s);
+        let engaged = self.autopilot.pitch_sw != 0;
+        let now_ft = s.ralt / crate::units::FT;
+        match mode {
+            // On a radar altitude only the roll axis changes: the altitude stays.
+            1 if engaged && self.autopilot.radar.is_some() => {
+                self.autopilot.set_roll(0, &s);
+                (self.autopilot.bank_then_hdg, self.ap_panel.steer) = (true, None);
+            }
+            1 => {
+                self.autopilot.set_roll(0, &s);
+                let _ = self.autopilot.set_pitch(autopilot::ATT_HOLD, &s, &self.ap_panel);
+                self.autopilot.bank_then_hdg = true;
+            }
+            2 => {
+                self.autopilot.set_roll(autopilot::STRG_SEL, &s);
+                if !engaged {
+                    let _ = self.autopilot.set_pitch(autopilot::ATT_HOLD, &s, &self.ap_panel);
+                }
+            }
+            _ => {
+                let select = mode == 4 && (1_000.0..=50_000.0).contains(&ft) && now_ft >= 950.0;
+                let ok = select || ((400.0..=50_000.0).contains(&now_ft) && s.roll.abs() <= 55.0);
+                if ok && self.autopilot.set_pitch(autopilot::ALT_HOLD, &s, &self.ap_panel).is_ok() {
+                    let target = if select { ft * crate::units::FT } else { s.ralt };
+                    self.autopilot.radar = Some((target, select));
+                    // The basic engagement's roll: the bank held, then heading hold (TO p. 1-30).
+                    self.autopilot.set_roll(0, &s);
+                    (self.autopilot.bank_then_hdg, self.ap_panel.steer) = (true, None);
+                    return true;
+                }
+                return false;
+            }
+        }
+        self.autopilot.pitch_sw != 0
+    }
+
+    /// An F-15E radar altitude mode flies.
+    pub fn f15_ap_ralt(&self) -> bool {
+        self.f15_ap_on() && self.autopilot.radar.is_some()
+    }
+
+    /// The F-15E's autopilot flies its own modes ([`SixDof::f15_ap`]).
+    pub fn f15_ap_on(&self) -> bool {
+        self.f15.is_some() && self.autopilot.pitch_sw != 0
+    }
+
+    /// The coupled steering's heading this frame: `course` (deg, the flight's grid) as a ground track (GT), or with a
+    /// TACAN station at `bearing` (TCN) its intercept.
+    pub fn f15_ap_steer(&mut self, course: f64, bearing: Option<f64>) {
+        let v = self.body.att.rotate(self.body.vel);
+        let heading = self.ap_sensed().heading;
+        let track = if v.x.hypot(v.y) > 1.0 { v.y.atan2(v.x).to_degrees() } else { heading };
+        let want = bearing.map_or(course, |b| autopilot::tcn_track(course, b));
+        self.ap_panel.steer = Some(autopilot::gt_heading(want, heading, track));
     }
 
     /// The FLCS RESET switch ([`F16Autopilot::reset`]).
@@ -1412,7 +1486,7 @@ impl SixDof {
         let pilot = Pilot {
             stick_x,
             stick_y,
-            pedal: c.rudder as f64,
+            pedal: (c.rudder as f64 + self.f15.as_ref().map_or(0.0, |r| r.cas.trim_pedal())).clamp(-1.0, 1.0),
             speed_brake,
             // The autopilot's stick is linear in g (its ApView: centre 1 g, full stick MaxG / MinG) and in roll rate
             // (full stick the flight data's MaxRollRate, the original's roll channel `p_cmd`).

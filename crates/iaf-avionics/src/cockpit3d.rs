@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 97] = [
+pub const INPUTS: [&str; 100] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -102,11 +102,14 @@ pub const INPUTS: [&str; 97] = [
     "ar_ready",    // the air refuelling door open on its hydraulics (cockpit3d.gd ar_ready, the tanker's rule)
     "master_mode", // the F-15I's master mode (IafMpd: 0 NAV, 1 A/A, 2 A/G, 3 INST), -1 on another jet
     "radar_lock",
-    "shoot",       // the HUD's shoot cue
-    "hud_on",      // the HUD powered
-    "hud_failed",  // the HUD's damage flag
-    "flaps",       // the F-15I's flaps' travel, 0 up … 1 down (IafFlight.f15_systems flaps), 0 on another jet
-    "tf_clear_ft", // the set clearance the terrain following radar holds, -1 with it not operating
+    "shoot",         // the HUD's shoot cue
+    "hud_on",        // the HUD powered
+    "hud_failed",    // the HUD's damage flag
+    "flaps",         // the F-15I's flaps' travel, 0 up … 1 down (IafFlight.f15_systems flaps), 0 on another jet
+    "tf_clear_ft",   // the set clearance the terrain following radar holds, -1 with it not operating
+    "to_trim_light", // the F-15I's T/O TRIM light (IafFlight.f15_systems to_trim_light)
+    "vtrs_rec",      // the F-15I's VTRS recording (IafMpd vtrs)
+    "vtrs_eot",      // its tape at the end
 ];
 
 fn slot(name: &str) -> usize {
@@ -411,6 +414,11 @@ enum Lamp {
     AvBit,
     /// The F-15I's caution lights panel light lit by its MPD / MPCD cautions ([`JET_LAMPS`]' index).
     Jet(u8),
+    /// The F-15I's CAS panel's T/O TRIM light, the IFF panel's MODE 4 REPLY light, the VTRS panel's RCD and EOT.
+    ToTrimLight,
+    M4Reply,
+    VtrsRec,
+    VtrsEot,
 }
 
 /// The F-15I's caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
@@ -510,6 +518,10 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "cm_minimum" => CmMinimum,
         "displ_flo_lo" => DisplFloLo,
         "av_bit" => AvBit,
+        "to_trim_light" => ToTrimLight,
+        "m4_reply" => M4Reply,
+        "vtrs_rec" => VtrsRec,
+        "vtrs_eot" => VtrsEot,
         k => return JET_LAMPS.iter().position(|j| j.0 == k).map(|i| Jet(i as u8)),
     })
 }
@@ -1076,6 +1088,11 @@ impl Cockpit3d {
             RwrSam => b("ind_sam"),
             // PROGRAM: the CMDS runs a program (the DCS F-15E manual's legend, second-hand; its cause inferred).
             CmProgram => b("cm_running"),
+            ToTrimLight => b("to_trim_light"),
+            // No mode 4 interrogator in the sim: LT TEST alone lights it.
+            M4Reply => false,
+            VtrsRec => b("vtrs_rec"),
+            VtrsEot => b("vtrs_eot"),
             Jet(k) => self.jet.iter().any(|c| c.0 == JET_LAMPS[k as usize].1),
             // CHAFF / FLARE (p. 3-45): flashing while dispensing, steady with the dispenser empty.
             CmChaff | CmFlare => {

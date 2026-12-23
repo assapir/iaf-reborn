@@ -12,16 +12,16 @@ const R := 38.0
 const MODES := ["TCN", "ILST", "GT", "ILSN", "NAV"]
 const RANGES := [5, 10, 20, 40, 80, 160]
 
-var mode := 4
 var cmd_hdg := 0.0
-var crs := 0.0
 var rng := 2
 
 
 func draw(d) -> void:
 	var ink: Color = d.ink()
 	var c: Control = d.cockpit
-	var hdg: float = c.true_deg(float(c.state.get("heading", 0.0)))
+	var mode: int = c.hsi_mode
+	var crs: float = c.hsi_crs
+	var hdg: float = c.true_deg(c.ahrs_hdg if c.att_ahrs else float(c.state.get("heading", 0.0)))
 	# The card: ticks every 5°, longer every 10°, the numbers every 30° (N, E, S, W at the cardinals).
 	for deg in range(0, 360, 5):
 		var u := Vector2.from_angle(deg_to_rad(deg - hdg - 90.0))
@@ -171,13 +171,13 @@ func _steer(d) -> Dictionary:
 	}
 
 
-func press(_d, pb: int) -> void:
+func press(d, pb: int) -> void:
 	match pb:
 		1, 3:
 			cmd_hdg = fposmod(cmd_hdg + (1.0 if pb == 1 else -1.0), 360.0)
 		15, 13:
-			crs = fposmod(crs + (1.0 if pb == 15 else -1.0), 360.0)
+			d.cockpit.hsi_crs = fposmod(d.cockpit.hsi_crs + (1.0 if pb == 15 else -1.0), 360.0)
 		17, 18:
 			rng = clampi(rng + (1 if pb == 17 else -1), 0, RANGES.size() - 1)
 		6, 7, 8, 9, 10:
-			mode = pb - 6
+			d.cockpit.hsi_mode = pb - 6

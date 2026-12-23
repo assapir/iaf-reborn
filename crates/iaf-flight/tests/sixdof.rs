@@ -460,6 +460,19 @@ fn fly_for(f: &mut SixDof, secs: f64, mut ctl: impl FnMut(&SixDof) -> iaf_flight
 }
 
 #[test]
+fn the_raam_keeps_its_radar_altitude_when_the_steering_drops() {
+    let mut f = flight(jets::all()[3], 3048.0, 180.0, true);
+    assert!(f.f15_ap(3, 0.0), "radar altitude hold");
+    assert!(f.f15_ap(2, 0.0), "coupled on top of it");
+    assert!(f.f15_ap(1, 0.0) && f.f15_ap_ralt(), "the coupling dropped: the altitude stays");
+    // The gear handle down drops the autopilot; handle up, a new engagement is taken.
+    fly_for(&mut f, 0.1, |_| iaf_flight::Controls { gear_down: true, ..Default::default() });
+    assert!(!f.f15_ap_on(), "dropped");
+    fly_for(&mut f, 0.1, |_| Default::default());
+    assert!(f.f15_ap(1, 0.0), "engaged again");
+}
+
+#[test]
 fn control_system_holds_one_g_and_its_limits() {
     // Neutral stick: the g command holds 1 g, so the jet holds its height (the Barak, 350 kt, 10,000 ft, 60 s).
     // Full aft stick: the g command stops at 8 g incremental (figure 62(a)'s limit). At 200 kt the α limiter holds α

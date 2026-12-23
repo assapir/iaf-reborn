@@ -387,6 +387,8 @@ pub enum Effect {
     Cmds(CmdsEdit),
     /// The F-15I's UFC: the autopilot to this mode (0 off, 1 level, 2 NAV; shared/controls/autopilot.gd).
     Autopilot(u8),
+    /// The F-15E's radar altitude ALT HOLD: 0 the height held, over 0 the altitude selected (ft), -1 back to BARO.
+    ApRadar(f64),
     /// The F-15I's UFC: a NAV FLIR action of the navigation pod (nav_pod.gd osb: "stby", "polarity").
     NavFlir(&'static str),
     /// The F-15I's UFC: the TF set clearance (ft, one of nav_pod::SCP_FT).

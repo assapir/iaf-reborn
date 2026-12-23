@@ -29,5 +29,6 @@ The interference blanker system prevents or reduces electromagnetic interference
   - The radio menu's calls (#other("game", "tower")) go out on the radio the microphone switch chose: #key("Microphone switch forward: transmit on UHF 1 and call") for UHF 1, #key("Microphone switch aft: transmit on UHF 2 and call") for UHF 2; both also open the menu. When the one called is not on that radio's channel, no one answers, and the menu says why.
   - The KY-58 ciphers UHF 2 at the start. The Eitam, the tanker and the flight talk ciphered, the air bases in the clear (inferred); a ciphered call on a radio in the clear is heard as noise. Have Quick's anti-jam needs the time of day and the word of the day. The sim models the enemy's jamming of the radios.
   - The #term("WSO") is on the intercom, at its ICS level, whatever the radios' channels. #key("Voice warnings and tones silenced for a minute") is the voice warning silence pushbutton.
-  - #term("Not modelled"): the intercom's MIC switch and RAD ORIDE, the antenna selectors, the tone selector, the JTIDS voice and radio 4, the IFF's modes and codes beyond the sim's own, and the interference blanker. #nig
+  - The intercom panel works CIPHER TEXT, CRYPTO (ZERO zeroizes the mode 4 codes) and its volume knobs; the IFF panel MODE 4, the reply switch, MASTER and the antenna.
+  - #term("Not modelled"): the intercom's MIC switch and RAD ORIDE, the UHF antenna selectors, the tone selector, the JTIDS voice and radio 4, the mode 4 interrogator (REPLY lights on the lamp test only), and the interference blanker. #nig
 ]

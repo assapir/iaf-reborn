@@ -272,7 +272,8 @@ func _receiver(id: int, ai, delta: float) -> Dictionary:
 		if test_player_state == null and ai != null and ai.oracle != null:
 			ai.oracle.check_state(host.flight.state(), st)
 		var ready: bool = host.refuel_door and _door_ready()
-		return _rx(id, st, rc, ready, host.flight.fuel_room(), host.ar_disconnect)
+		var disc: bool = host.ar_disconnect and host.flight.switch("ar_oride") != 1  # ORIDE: no disconnect (F-15I)
+		return _rx(id, st, rc, ready, host.flight.fuel_room(), disc)
 	var m = _member(id, ai)
 	if m == null or int(m[1].state) >= 3 or m[1].get("pilot") == null:
 		return {}

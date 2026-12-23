@@ -678,7 +678,9 @@ func ufc15_lines() -> PackedStringArray:
 ## navigation pod's TF and NAV FLIR (nav_pod.gd state, `nav`).
 func _ufc15_nav() -> Dictionary:
 	var n := ufc_nav()
+	n.steer_mode = [1, 3, 2, 3, 0][hsi_mode]  # TCN, ILST, GT, ILSN, NAV as the autopilot's (IafUfc air_of)
 	n.kcas = float(state.get("ias_kt", 0.0))
+	n.ap_ralt = bool(state.get("ap_ralt", false))
 	n.ktas = float(state.get("tas_kt", 0.0))
 	if up("rdr_alt") and state.get("agl_ft") != null:
 		n.agl_ft = float(state.agl_ft)
@@ -731,6 +733,12 @@ func _ufc_effect(fx: Dictionary) -> String:
 		"cmds_program", "cmds_bingo", "cmds_opts":
 			if on_cmds.is_valid():
 				on_cmds.call(fx)
+		"ap_radar":  # its ALT HOLD on the radar altimeter (terrain_view.gd f15_ap_radar)
+			var h := get_parent()
+			while h != null and not h.has_method("f15_ap_radar"):
+				h = h.get_parent()
+			if h != null:
+				h.f15_ap_radar(float(fx.ft))
 		"autopilot":  # the F-15I's A/P key and autopilot submenu
 			if on_autopilot.is_valid():
 				on_autopilot.call(int(fx.mode))
@@ -838,6 +846,8 @@ func hud_panel_input() -> Dictionary:
 			"backup": cc_failed,
 			"trng": mpd.trng(),
 		}
+		if bool(mpd.vtrs().recording.hud):  # the HUD's recording cue, the clock time
+			p.rec_s = float(state.get("tod", state.get("time", 0.0)))
 		p.merge(mpd.hud_ctl())
 		if not ins15.is_empty():
 			p.ins_title = String(ins15.title)  # the F-15I's INS titling, HUD window 16
@@ -1189,6 +1199,15 @@ func release_panel() -> void:
 		panel_target = _glance_from
 	_glance_from = -1.0
 
+
+## Ours, the F-15I's, one for both displays: the HSI's steer mode (f15/hsi.gd MODES) and course, deg; the attitude
+## and heading source (the ADI's PB4: false INS, true AHRS) with the AHRS heading, deg grid; the CAS BIT's state
+## (IafFlight.f15_systems bit).
+var hsi_mode := 4
+var hsi_crs := 0.0
+var att_ahrs := false
+var ahrs_hdg := 0.0
+var cas_bit := 0
 
 ## The VTRS recording last frame (the flight recorder keeps each start and stop).
 var _vtrs_rec := false

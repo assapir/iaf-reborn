@@ -121,9 +121,11 @@ fn air_of(d: &VarDictionary) -> Air {
             airborne: get(d, "airborne").unwrap_or(false),
         },
         kcas: num(d, "kcas").unwrap_or_default(),
+        steer: small("steer_mode").unwrap_or_default(),
         ktas: num(d, "ktas").unwrap_or_default(),
         agl_ft: num(d, "agl_ft"),
         ap: small("ap").unwrap_or(0),
+        ap_ralt: get(d, "ap_ralt").unwrap_or(false),
         tf_rdr: small("tf_rdr"),
         tf_operating: get(d, "tf_operating").unwrap_or(false),
         tf_mode: get::<GString>(d, "tf_mode").map(|s| s.to_string()).unwrap_or_default(),
@@ -206,6 +208,26 @@ impl IafUfc {
     #[func]
     fn f15_iff_switch(&mut self, name: GString, v: i64) -> bool {
         self.ufc.f15_iff_switch(&name.to_string(), v.clamp(0, 2) as u8)
+    }
+
+    /// The remote intercom panel's IFF switch `name` ([`Self::f15_iff_switch`]'s names and values), -1 for another.
+    #[func]
+    fn f15_iff_state(&self, name: GString) -> i64 {
+        let i = &self.ufc.f15.nav.iff;
+        match name.to_string().as_str() {
+            "m4" => i.m4.into(),
+            "crypto" => i.crypto.into(),
+            "master" => i.master.into(),
+            "reply" => i.reply.into(),
+            "antenna" => i.antenna.into(),
+            _ => -1,
+        }
+    }
+
+    /// The MODE 4 caution: a mode 4 selected with the codes zeroized.
+    #[func]
+    fn f15_mode4_caution(&self) -> bool {
+        self.ufc.f15.nav.iff.mode4_caution()
     }
 
     /// The precision velocity update (A/G radar PVU): the INS's drift rate taken out (`ins::InsNav::pvu`).
@@ -438,6 +460,7 @@ fn effect(fx: Effect) -> VarDictionary {
             vdict! { "kind" => "cmds_opts", "opts" => &PackedByteArray::from(&o.map(u8::from)) }
         }
         Effect::Autopilot(m) => vdict! { "kind" => "autopilot", "mode" => i64::from(m) },
+        Effect::ApRadar(ft) => vdict! { "kind" => "ap_radar", "ft" => ft },
         Effect::NavFlir(a) => vdict! { "kind" => "nav_flir", "action" => a },
         Effect::TfScp(ft) => vdict! { "kind" => "tf_scp", "ft" => ft },
         Effect::Dlvry(m) => vdict! { "kind" => "dlvry", "sub" => m.name() },

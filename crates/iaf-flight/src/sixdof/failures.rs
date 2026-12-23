@@ -47,10 +47,13 @@ pub enum Failure {
     /// The roll trim runs away to its stop (a trim runaway, TO 1F-15E-1 section III; inferred for the other jets'
     /// roll trim): the trim switch no longer moves it; the pilot holds the stick against it.
     TrimRunaway,
+    /// An internal fuel transfer pump fails (XFER PUMP; TO 1F-15E-1 section III): the left wing tank's (inferred).
+    /// The F-15I only.
+    XferPump,
 }
 
 impl Failure {
-    pub const ALL: [Failure; 10] = [
+    pub const ALL: [Failure; 11] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -61,6 +64,7 @@ impl Failure {
         Failure::StandbyGains,
         Failure::GearFault,
         Failure::TrimRunaway,
+        Failure::XferPump,
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -76,6 +80,7 @@ impl Failure {
             Failure::StandbyGains => "standby_gains",
             Failure::GearFault => "gear_fault",
             Failure::TrimRunaway => "trim_runaway",
+            Failure::XferPump => "xfer_pump",
         }
     }
 
@@ -94,7 +99,12 @@ impl Failure {
             Failure::HydA | Failure::HydB => systems != Systems::F15,
             _ => !matches!(
                 self,
-                Failure::GenMain | Failure::GenBoth | Failure::GenEpu | Failure::GearFault | Failure::TrimRunaway
+                Failure::GenMain
+                    | Failure::GenBoth
+                    | Failure::GenEpu
+                    | Failure::GearFault
+                    | Failure::TrimRunaway
+                    | Failure::XferPump
             ),
         }
     }
@@ -107,6 +117,7 @@ impl Failure {
         match self {
             Failure::HydA | Failure::HydB if systems == Systems::None => Err("no_hydraulic_systems"),
             Failure::GenBoth | Failure::GenEpu if systems == Systems::None => Err("no_epu"),
+            Failure::XferPump if systems != Systems::F15 => Err("no_transfer_pump_caution"),
             _ => Ok(()),
         }
     }
@@ -156,6 +167,8 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "electrical" => Failure::GenMain,
         "flight_controls" => Failure::StandbyGains,
         "gear_fault" => Failure::GearFault,
+        "trim_runaway" => Failure::TrimRunaway,
+        "xfer_pump" => Failure::XferPump,
         _ => return None,
     };
     let when = match at {
@@ -357,7 +370,7 @@ mod tests {
     fn ids_round_trip_and_the_f35i_has_its_own() {
         for f in Failure::ALL {
             assert_eq!(Failure::from_id(f.id()), Some(f));
-            assert_eq!(f.allowed(Systems::F16), Ok(()));
+            assert_eq!(f.allowed(Systems::F16).is_ok(), f != Failure::XferPump, "{f:?}");
             assert_eq!(f.allowed(Systems::F15), Ok(()), "the Ra'am's in its own terms");
         }
         assert_eq!(Failure::HydB.allowed(Systems::None), Err("no_hydraulic_systems"));
@@ -373,6 +386,12 @@ mod tests {
         assert_eq!(from_course("engine_fire_roll", "roll", 5.0, 0), Some((Failure::EngineFire, When::RollAfter(5.0))));
         assert_eq!(from_course("gear_fault", "airborne", 300.0, 0), Some((Failure::GearFault, When::Airborne(300.0))));
         let mut f = Failures::default();
+        assert_eq!(
+            from_course("trim_runaway", "airborne", 60.0, 0),
+            Some((Failure::TrimRunaway, When::Airborne(60.0)))
+        );
+        assert_eq!(Failure::XferPump.allowed(Systems::F15), Ok(()));
+        assert!(Failure::XferPump.allowed(Systems::F16).is_err());
         f.start(Failure::GearFault);
         assert!(f.gear_held(true) && !Failure::GearFault.warning(Systems::F16));
     }

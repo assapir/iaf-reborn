@@ -38,5 +38,5 @@ The rear cockpit's stick has a paddle switch, a weapon release button, a trim sw
   - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close"), #key("Drop chaff") and #key("Drop flares") do the trigger's, the weapon release button's, the speed brake switch's and the dispenser's functions. That COOLIE down's boresight stands for the missile boresight is inferred.
   - The pinky switch moves with #key("CMDS program (1-4)") and #key("Drop chaff") and #key("Drop flares"); the auto acquisition switch with #key("Radar submode / ACM pattern"); the communications switch with the radio menu's key (#other("game", "tower")).
   - The COOLIE switch inboard activates the NCTR and the EWWS on #key("NCTR / EWWS activate (COOLIE inboard)"), each when its wall switch is enabled. The auto acquisition switch forward is #key("Radar: HDR TWS / RAM (TMS forward)"): the high data rate in TWS, the raid assessment in the long-range search, SS and BST in the short air combat mode.
-  - #term("Not modelled"): the pinky switch's own programs.
+  - The pinky switch down, or the trim switch pressed, runs countermeasure program 1; the pinky switch up runs program 2. The gun trigger's first detent records the HUD while held.
 ]

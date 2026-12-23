@@ -152,11 +152,16 @@ func _ready_light() -> void:
 	await frames(2)
 	_lit("lamp_ar_ready", false, "the door shut")
 	await _click_control(tv, "SLIPWAY")
-	await frames(3)
+	await frames(10)
 	check(tv.refuel_door, "SLIPWAY at OPEN: the door")
 	_lit("lamp_ar_ready", true, "the door open")
 	await _click_control(tv, "SLIPWAY")
-	await frames(3)
+	await frames(10)
+	check(tv.refuel_door, "SLIPWAY at ORIDE: the door stays open")
+	_lit("lamp_ar_ready", false, "ORIDE")
+	await _click_control(tv, "SLIPWAY")
+	await frames(10)
+	check(not tv.refuel_door, "SLIPWAY at CLOSE")
 	_lit("lamp_ar_ready", false, "the door shut again")
 
 

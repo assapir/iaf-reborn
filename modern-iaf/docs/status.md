@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I Ra'am's console and panel controls (2026-12-23, the user, 21 Dec: "FINISH THE F15I. there should be
+  NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.8):** ATDP TEST, the VTRS panel and the HUD's recording clock,
+  the secure radio, IFF and volume controls, the throttle levers apart, the fuel panel and indicator, the flight
+  control and compass panels, the MPD rockers, the pinky and trim presses, the paddle, and the autopilot's bank, TACAN,
+  ground track and radar altitude modes. `modern-iaf/tests/test_f15i_panels.gd`.
 - **The F-15I Ra'am's last warning lights and its oxygen gauge (2026-12-23, the user, 21 Dec: "FINISH THE F15I. there
   should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** LOW ALT lights by the LAW height and the terrain
   following's set clearance, CAN UNLKD with the canopy, the two FLAP lights with the flaps moving and down. AMAD FIRE and

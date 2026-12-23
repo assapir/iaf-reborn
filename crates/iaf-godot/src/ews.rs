@@ -209,7 +209,11 @@ impl IafEws {
     /// The CMS: 0 forward, 1 aft, 2 right.
     #[func]
     fn cms(&mut self, dir: i64, now: f64) {
-        let d = [Cms::Forward, Cms::Aft, Cms::Right][dir.clamp(0, 2) as usize];
+        // 3 and 4: the F-15E's switches' manual programs 1 and 2.
+        let d = match dir {
+            3 | 4 => Cms::Program(dir as usize - 3),
+            _ => [Cms::Forward, Cms::Aft, Cms::Right][dir.clamp(0, 2) as usize],
+        };
         self.cmds.cms(d, now);
     }
 

@@ -228,8 +228,7 @@ for i, (x, y, X, Y, host) in enumerate(D["buttons"]):
     # (their sides near black: the UFC's tilted face shows their up-facing sides, M_SIDE read pale wedges, P1's face 45-50)
     hd = D["items"][host]["depth"]; prism(f"btn{i}_{host}", rect([x, y, X, Y]), hd, hd + 0.004, grp(host, D["items"][host]), side=M_SCREEN)
 # the MPDs' BRT / CONT rockers (P1: dark rockers at their bottom corners)
-for i, (x, y, X, Y, host) in enumerate(D.get("rockers", [])):
-    hd = D["items"][host]["depth"]; prism(f"rocker{i}_{host}", rect([x, y, X, Y]), hd, hd + 0.003, grp(host, D["items"][host]), side=M_SCREEN)
+# (the rockers themselves: cockpit3d.py's MPD_*_BRT / CON controls)
 # Each display's power rocker at its top right corner, ON up (TO Fig 1-24; FO-3 draws all three, MPCD included), the
 # size of the bottom ones: the switches the 3D cockpit works (tools/f15i/cockpit3d.py PWR_*), their page place and
 # group handed on in PLACES. FO-3 at 150 dpi: the left MPD's 17 px in from its bezel's right edge and 27 px under its
@@ -258,9 +257,8 @@ for i, (x, y, r) in enumerate(D["knobs"]):
     # the UFC's: on its body (item 5, 30 mm proud) above its foot; the row under it on the HUD panel, its bases 26 mm proud
     # (P1: their caps at its y 700-705 of 1420 x 950); the volume knobs (the two columns by the keypad) 2 cm tall
     knob(i, x, y, r, "U", 0.03 if y < 760 else 0.026, 0.008 if y not in (692.5, 742) else 0.020)
-# the fuel quantity indicator's selector (FO-3's round knob at the foot of item 18, 18 px up to where P1 shows it among
-# the photo face's labels: a tall chrome knob)
-knob(len(D["knobs"]), 959, 1040, 10, grp("18", D["items"]["18"]), D["items"]["18"]["depth"], 0.020)
+# The fuel quantity indicator's selector (FO-3's round knob at the foot of item 18):
+# (cockpit3d.py's FUEL_QTY_SEL, a knob of its own)
 # The UFC's display: six windows, one a row of option buttons, divided by the bezel's dark bars (P1: ~16 px tall of a
 # 28 px pitch, ~38/28/28 of 255, their top edges ~54; at P1's y 452-579 through the U fold, reviews 24, 25), from the
 # glass to 1 mm proud of the bezel

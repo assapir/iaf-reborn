@@ -53,5 +53,6 @@ The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the w
   - DTM loads the flight's data (LOAD) and clears the central computer's buffer (CLR); the HUD format repeats the HUD's symbols.
   - WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon.
   - The engine monitor display shows each engine's #term("RPM"), temperature, fuel flow, nozzle position and oil pressure.
-  - #term("Not modelled"): the rear cockpit's displays and its take command, the fallback when the central computer fails, the BIT balls, the displays' brightness and contrast rockers, and the VTRS control panel (its record switch stays at ENABLE).
+  - BRT and CONT rockers under each MPD set its brightness and contrast. The VTRS panel's RECORD switch, RESET, RCD and EOT lights and minutes counter work.
+  - #term("Not modelled"): the rear cockpit's displays and its take command, the fallback when the central computer fails, and the BIT balls.
 ]
