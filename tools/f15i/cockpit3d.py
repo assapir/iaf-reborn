@@ -1501,6 +1501,8 @@ def _grip_head(name, pts, z0, z1, mat, slope_out=0.0):
 HOTAS = {}
 # The parts' prefix of each grip's switches (the left throttle, `throttle_l`, outboard; the right, `throttle`).
 HOTAS_PREFIX = {"stick": "stickh_", "throttle": "throttleh_", "throttle_l": "throttlelh_"}
+# The prefix of each grip's own parts: export_glb joins them into the grip's node.
+HOTAS_BODY = {"stick": "stickm_", "throttle": "throttlem_", "throttle_l": "throttlel_"}
 HOTAS_TRAVEL = 0.0015  # m (inferred: a hat's throw)
 HOTAS_WHEEL_DEG = 25.0  # the thumbwheel's turn at full up or down (inferred)
 
@@ -1519,10 +1521,10 @@ HOTAS_KEYS = {"trigger": [[66]], "pickle": [[64]], "castle": [[240]], "trim": [[
 
 
 def hotas_hat(grip_, name, c, nrm, r, mats, four_way=False):
-    """f35.hat as a grip switch: its boss stays on the grip, the cap moves."""
+    """f35.hat as a grip switch: its boss stays on the grip (and slides with it), the cap moves."""
     pre = HOTAS_PREFIX[grip_] + name
     f35.hat(pre, c, nrm, r, mats, four_way=four_way)
-    bpy.data.objects[pre + "_boss"].name = pre.replace("h_", "m_", 1) + "_boss"
+    bpy.data.objects[pre + "_boss"].name = HOTAS_BODY[grip_] + name + "_boss"
     hotas_reg(grip_, name, -Vector(nrm).normalized())
 
 

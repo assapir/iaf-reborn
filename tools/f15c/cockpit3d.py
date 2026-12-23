@@ -967,9 +967,6 @@ def build_all(mats):
     walls(mats)
     stick(mats)
     tub(mats)
-    for o in kit.scene().objects:  # the hats' bosses of the outboard throttle ride on it (its parts: throttlel_*)
-        if o.name.startswith("throttlelm_"):
-            o.name = o.name.replace("throttlelm_", "throttlel_m_")
     bpy.context.view_layer.update()
     if hidden := hidden_labels():
         raise SystemExit("hidden legend " + "; hidden legend ".join(hidden))

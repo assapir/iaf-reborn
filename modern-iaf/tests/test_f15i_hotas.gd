@@ -22,6 +22,7 @@ func run() -> void:
 	if node == null:
 		return
 	var rest := node.transform
+	_check_bosses_on_grips(c3)
 	await _key(KEY_B, true)
 	check(float(c3.switches.get("f15i/hotas/spdbrk", 0.0)) == 1.0, "B held: the switch pressed")
 	check(not node.transform.is_equal_approx(rest), "B held: the switch moved")
@@ -45,6 +46,22 @@ func run() -> void:
 		check(n in clickable, "%s: clickable" % n)
 		check(status.has(n), "%s: a status row" % n)
 	tv.addon.result = {"pass": true}
+
+
+## Each throttle hat's boss is part of its grip's mesh, so it slides with the grip (the left throttle's once stayed on
+## the console and floated clear at idle).
+func _check_bosses_on_grips(c3: Node) -> void:
+	for n: String in ["hotas_mic", "hotas_spdbrk", "hotas_tdc", "hotas_laser"]:
+		var cap: MeshInstance3D = c3.find_child(n, true, false)
+		var grip: MeshInstance3D = cap.get_parent()
+		var near := (cap.global_transform * cap.mesh.get_aabb()).grow(0.0015)
+		var found := false
+		for i in grip.mesh.get_surface_count():
+			if grip.mesh.surface_get_material(i).resource_name != "knob":  # a boss's; the grip's own skin is near too
+				continue
+			for v: Vector3 in grip.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				found = found or near.has_point(grip.global_transform * v)
+		check(found, "%s: its boss on the %s" % [n, grip.name])
 
 
 ## Key `k` pressed or let go (with Alt), then a few frames.
