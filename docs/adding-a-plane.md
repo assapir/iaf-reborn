@@ -186,6 +186,8 @@ above); `plane-checklist` lists the definitions too.
   `<planes>/<plane>/aircraft.json` (the descriptor, `load_descriptor()`).
 - It opens the glTF at run time with `res://shared/util/gltf.gd` and finds the node named `root`.
 - Each **direct child** of the root is a part when the descriptor's `parts` lists it, and hidden otherwise.
+  List every piece of the jet; `modern-iaf/tests/test_model_parts.gd` fails on a hidden one, and its `HIDDEN` holds the
+  few that something else shows (store pylons, lights), each with the reason.
 - A part turns about its own node origin, around the descriptor's `axis` (the `pivot` field is informational).
 - The jet is drawn at the bdb Present scale (`0x65e`, `terrain_view.gd` `_player_model_scale()`): 2.0 for every
   flyable jet, 1.0 when there is no bdb object.

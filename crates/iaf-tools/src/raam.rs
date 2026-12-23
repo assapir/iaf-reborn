@@ -79,9 +79,25 @@ const EYE_AC: V = [-5.0, 1.40, 0.0];
 /// The front cockpit's pieces (f15.rs COCKPIT) go into their own part `cockpit`, which the cockpit view's cut leaves
 /// out: the 3D cockpit draws them (tools/f15i/cockpit3d.py).
 const FRONT_COCKPIT: &str = "cockpit";
+/// FlightGear's tub lies within 1 cm of the skin, which a far jet's reduced mesh cuts deeper into. So the tub ends at
+/// the windscreen's foot (z, m), and its walls below the sill (y, m) lean in by up to TUB_IN (m).
+const TUB_FRONT: f32 = -6.95;
+const TUB_SILL: f32 = 0.72;
+const TUB_IN: f32 = 0.15;
+/// The ejection seats, front and rear, each its own part: it leaves with its crew member ([`CREW`]).
+const SEATS: [&str; 2] = ["seat", "seatB"];
+const CREW: [&str; 2] = ["pilot", "pilotB"];
+/// FlightGear's objects a seat is made of.
+const SEAT_OBJECTS: &[&str] = &["aces2", "seat-cushion"];
+/// The gear's doors shut ([`f15::assemble`]).
+const DOORS_UP: &str = "LdgDrUp";
 /// Our HUD on FlightGear's glare shield (tools/f15i/raam.py `hud`, tools/f15i/hud.py: the combiner's frame, posts and glass), in
 /// parts.glb about the eye; it joins [`FRONT_COCKPIT`], so the cockpit view shows the 3D cockpit's own.
 const HUD: &str = "hud";
+/// The HUD projector's lens, about the eye: it closes the opening in FlightGear's glare shield under the combiner.
+const LENS: Mat = Mat { texture: "", rgba: [8, 10, 14, 255], two_sided: true };
+const LENS_QUAD: [V; 4] =
+    [[-0.13, -0.183, -0.69], [0.13, -0.183, -0.69], [0.13, -0.167, -0.985], [-0.13, -0.167, -0.985]];
 
 /// The roundels: the Sufa's and the F-16D's IAF roundel (`data/f15-livery/roundel_f16.png`, cut from FlightGear's F-16
 /// livery: a white disc with a navy Star of David, as on 232), put on the skin by the detailed F-15C's painter
@@ -367,9 +383,24 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
     // On the centre line (the back-seater's FlightGear offset is 9 mm to the left).
     let eye = [0.0, place(f15::ac(EYE_AC))[1], place(f15::ac(EYE_AC))[2]];
     // The front cockpit its own part, with our HUD (made about the eye); the rest is the body, with our pods.
-    let (front, rest): (Vec<_>, Vec<_>) = body.into_iter().partition(|p| p.top == "cockpit");
+    let (seats, body): (Vec<_>, Vec<_>) =
+        body.into_iter().partition(|p| p.top.starts_with(FRONT_COCKPIT) && p.is(SEAT_OBJECTS));
+    let (front_seat, rear_seat): (Vec<_>, Vec<_>) = seats.into_iter().partition(|p| p.top == FRONT_COCKPIT);
+    for (name, seat) in SEATS.into_iter().zip([front_seat, rear_seat]) {
+        let tris: Vec<Tri> = seat.into_iter().flat_map(|p| p.tris).collect();
+        if !tris.is_empty() {
+            nodes.push(Node { name: name.into(), at: centre(&tris), tris });
+        }
+    }
+    let (front, rest): (Vec<_>, Vec<_>) = body.into_iter().partition(|p| p.top == FRONT_COCKPIT);
     let mut body_tris: Vec<Tri> = rest.into_iter().flat_map(|p| p.tris).collect();
     let mut front: Vec<Tri> = front.into_iter().flat_map(|p| p.tris).collect();
+    front.retain(|t| t.1.iter().any(|v| v[2] > TUB_FRONT));
+    for v in front.iter_mut().flat_map(|t| t.1.iter_mut()) {
+        let lean = (TUB_SILL - v[1]).clamp(0.0, TUB_IN);
+        v[0] -= lean.min(v[0].abs()).copysign(v[0]);
+        v[2] = v[2].max(TUB_FRONT);
+    }
     for n in &ours {
         if n.name == ours[0].name {
             body_tris.extend(n.tris.iter().cloned());
@@ -380,6 +411,8 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         }
     }
     ensure!(ours.iter().any(|n| n.name == HUD && !n.tris.is_empty()), "parts.glb: no {HUD}");
+    let [a, b, c, d] = LENS_QUAD.map(|v| add(v, eye));
+    front.extend([[a, b, c], [a, c, d]].map(|q| (LENS, q, [[0.0, 1.0, 0.0]; 3], [[0.0; 2]; 3])));
     let front_at = centre(&front);
     nodes.push(Node { name: FRONT_COCKPIT.into(), at: front_at, tris: front });
     let back = add(eye, scale(f15::fg(f15::BACKSEATER), s));
@@ -427,6 +460,7 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         .filter(|t| t.0 != f15::GLASS)
         .cloned()
         .collect();
+    let drawn: Vec<String> = nodes.iter().filter(|n| !n.tris.is_empty()).map(|n| n.name.clone()).collect();
     let glb = f15::write_glb(
         body,
         [0.0; 3],
@@ -437,6 +471,9 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         true,
     )?;
     let desc = descriptor(&glb, &points, eye, eye_rear, canopy_hinge)?;
+    for n in &drawn {
+        ensure!(desc["parts"].get(n).is_some(), "{n}: not in the descriptor's parts, so the game would not draw it");
+    }
     write(&dir.join("f15i.glb"), &glb)?;
     write(&dir.join("aircraft.json"), serde_json::to_string_pretty(&desc)?.as_bytes())?;
     write(&dir.join("f15i.tail.json"), TAIL.as_bytes())?;
@@ -514,9 +551,23 @@ fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V) -> Resu
             d["parts"][k]["pivot"] = r(at);
         }
     }
+    // Parts of ours, which AircraftModel draws only when they are listed: the tub (always), the seats (as their crew),
+    // the gear's doors shut (with the gear up).
+    d["parts"][FRONT_COCKPIT] = json!({"id": 0x95, "axis": null});
+    d["part_rules"][FRONT_COCKPIT] = json!({"visible": true});
+    for (seat, crew) in SEATS.into_iter().zip(CREW) {
+        if d["parts"].get(crew).is_some() {
+            d["parts"][seat] = json!({"id": d["parts"][crew]["id"], "axis": null});
+        }
+    }
+    d["parts"][DOORS_UP] = json!({"id": iaf_flight::model_pose::LDG_DOORS_UP, "axis": null});
+    let listed = d["parts"].clone();
+    d["dropped"].as_array_mut().context("dropped")?.retain(|n| listed.get(n.as_str().unwrap_or("")).is_none());
     let drop = d["cockpit_cut"]["drop"].as_array_mut().context("cockpit_cut.drop")?;
-    if !drop.contains(&json!(FRONT_COCKPIT)) {
-        drop.push(json!(FRONT_COCKPIT));
+    for part in [FRONT_COCKPIT, SEATS[0], DOORS_UP] {
+        if !drop.contains(&json!(part)) {
+            drop.push(json!(part));
+        }
     }
     Ok(d)
 }
@@ -1132,7 +1183,10 @@ mod tests {
         assert!((st.scale - 1.0).abs() < 0.08, "scale {}", st.scale);
         assert!(st.shared < 0.002, "texels shared by two triangles: {}", st.shared);
         let d: Value = serde_json::from_slice(&std::fs::read(dir.join("aircraft.json")).unwrap()).unwrap();
-        for p in ["AilerL", "Rudde", "SpdbrU", "LdgF", "LdgL", "LdgDr", "canopy", "pilot", "pilotB"] {
+        for p in [
+            "AilerL", "Rudde", "SpdbrU", "LdgF", "LdgL", "LdgDr", "canopy", "pilot", "pilotB", "cockpit", "seat",
+            "seatB", "LdgDrUp",
+        ] {
             assert!(d["parts"].get(p).is_some(), "part {p}");
         }
         assert!(

@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I's front cockpit from outside, and its gear's doors shut (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md)
+  §7.1):** the tub, glare shield, HUD and ejection seat show through the canopy; with the gear up the doors close its
+  wells; each seat leaves with its crew member. Setup stops on a model with a piece in no part, and
+  `modern-iaf/tests/test_model_parts.gd` checks every jet.
 - **The F-15I's canopy opens upward (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md) "The canopy"):** about its aft
   hinge, 22° as on two photos, from outside and from the seat. `modern-iaf/tests/test_canopy_spider.gd` checks every
   jet's canopy.
